@@ -66,6 +66,53 @@ on:
         default: ''
         type: string
 
+  workflow_call:
+    inputs:
+      tag_name:
+        description: 'Target Release Tag (leave empty for latest release)'
+        required: false
+        default: ''
+        type: string
+      release_sha:
+        description: 'Candidate commit SHA passed by release pipeline for summary binding'
+        required: false
+        default: ''
+        type: string
+      skip_marketing_deploy:
+        description: 'Skip triggering deploy-marketing.yml (set true for Pre-release cascade E2E)'
+        required: false
+        default: true
+        type: boolean
+      region:
+        description: 'Target region edition to test (cn / intl)'
+        required: false
+        default: 'cn'
+        type: string
+      platform_scope:
+        description: 'Platform scope to test (all-platforms / windows-only / linux-only / macos-only)'
+        required: false
+        default: 'all-platforms'
+        type: string
+      install_branches:
+        description: 'V4 Welcome Wizard install branches to verify (both / online-only / offline-only)'
+        required: false
+        default: 'both'
+        type: string
+      offline_bundle_url:
+        description: 'Optional override URL for V4 offline plugin bundle'
+        required: false
+        default: ''
+        type: string
+      old_win_exe_url:
+        description: 'Optional override URL for previous Windows installer v(N)'
+        required: false
+        default: ''
+        type: string
+      old_win_exe_name:
+        description: 'Optional filename for previous Windows installer v(N)'
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: write
   pages: write
@@ -392,7 +439,7 @@ jobs:
       E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.win_exe_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event_name == 'release' || inputs.platform_scope == 'windows-only' || inputs.platform_scope == 'all-platforms')
     runs-on: windows-latest
     timeout-minutes: 55
     steps:
@@ -559,7 +606,7 @@ jobs:
       needs.resolve-release.outputs.diff_gate_mode == 'run' &&
       needs.resolve-release.outputs.win_exe_url != '' &&
       needs.resolve-release.outputs.old_win_exe_url != '' &&
-      (github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (inputs.platform_scope == 'windows-only' || inputs.platform_scope == 'all-platforms')
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -725,7 +772,7 @@ jobs:
       E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.linux_deb_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event_name == 'release' || inputs.platform_scope == 'linux-only' || inputs.platform_scope == 'all-platforms')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -894,7 +941,7 @@ jobs:
       E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.linux_rpm_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event_name == 'release' || inputs.platform_scope == 'linux-only' || inputs.platform_scope == 'all-platforms')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -1059,7 +1106,7 @@ jobs:
       E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.mac_arm64_dmg_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event_name == 'release' || inputs.platform_scope == 'macos-only' || inputs.platform_scope == 'all-platforms')
     # 固定 macOS 15：macOS 26 镜像下 hdiutil 挂载/卸载行为变化，会导致 DMG 校验不稳定
     runs-on: macos-15
     timeout-minutes: 55
@@ -1190,7 +1237,7 @@ jobs:
       E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.mac_x64_dmg_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event_name == 'release' || inputs.platform_scope == 'macos-only' || inputs.platform_scope == 'all-platforms')
     # 使用与构建发布完全对齐的 macOS 15 Intel 镜像环境
     runs-on: macos-15-intel
     timeout-minutes: 55
