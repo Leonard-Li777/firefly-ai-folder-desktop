@@ -115,11 +115,19 @@ export function WelcomeStep3PluginDir({
       const res = await bridge?.applyInitialPluginDir?.(chosenPath)
       if (!res?.success) {
         const code = res?.errorCode
-        setErrorMessage(
-          code === 'DIR_CHANGE_GATE_ACTIVE'
-            ? t('这个文件夹暂时不能设为安装目录，请沿用默认目录；进入主界面后可在设置里更改')
-            : formatPluginErrorMessage({ code })
-        )
+        if (code === 'DIR_CHANGE_GATE_ACTIVE') {
+          setErrorMessage(
+            dirInfo?.phase && dirInfo.phase !== 'STABLE'
+              ? t(
+                  '当前目录变更正在处理或等待重启生效，暂不能直接切换；请沿用当前目录，进入主界面后可在设置里更改'
+                )
+              : t(
+                  '当前目录已有已安装的插件或模型，引导期间无法直接切换；请先沿用当前目录，进入主界面后可在设置里迁移到新文件夹'
+                )
+          )
+        } else {
+          setErrorMessage(formatPluginErrorMessage({ code }))
+        }
         return
       }
 
@@ -238,6 +246,21 @@ export function WelcomeStep3PluginDir({
                 {t('不改也可以，直接沿用上面的默认目录')}
               </span>
             </div>
+
+            {/* 当前目录已有已安装插件或模型时的前置说明 */}
+            {(dirInfo?.usedBytes ?? 0) > 0 && !appliedPath && (
+              <div
+                data-testid="welcome-step3-existing-assets-notice"
+                className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <span>
+                  {t(
+                    '检测到当前目录已有已安装的插件或模型，向导期间无法直接更换目录；如需更换，请进入主界面后在设置里迁移'
+                  )}
+                </span>
+              </div>
+            )}
 
             {/* 设定成功：明确告诉用户无需重启，下一步就会装到这个文件夹 */}
             {appliedPath && (

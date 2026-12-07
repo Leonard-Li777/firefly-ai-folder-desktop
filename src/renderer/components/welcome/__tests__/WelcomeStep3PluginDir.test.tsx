@@ -174,13 +174,7 @@ describe('WelcomeStep3PluginDir (欢迎向导第三步：首次运行目录设�
       errorCode: 'SAME_AS_CURRENT'
     })
 
-    render(
-      <WelcomeStep3PluginDir
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-        onDirApplied={onDirApplied}
-      />
-    )
+    render(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} onDirApplied={onDirApplied} />)
     await act(async () => {
       fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
     })
@@ -205,13 +199,7 @@ describe('WelcomeStep3PluginDir (欢迎向导第三步：首次运行目录设�
       }
     })
 
-    render(
-      <WelcomeStep3PluginDir
-        onBack={vi.fn()}
-        onNext={vi.fn()}
-        onDirApplied={onDirApplied}
-      />
-    )
+    render(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} onDirApplied={onDirApplied} />)
     await act(async () => {
       fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
     })
@@ -223,7 +211,22 @@ describe('WelcomeStep3PluginDir (欢迎向导第三步：首次运行目录设�
     expect(onDirApplied).toHaveBeenCalledWith('E:\\FireflyAI')
   })
 
-  it('已有资产导致主进程拒绝跳过迁移时，给出向导语境的大白话提示', async () => {
+  it('当前目录已有已安装插件时前置说明原因，空目录时不展示该提示', () => {
+    const { rerender } = render(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} />)
+
+    const notice = screen.getByTestId('welcome-step3-existing-assets-notice')
+    expect(notice.textContent).toContain('已有已安装的插件或模型')
+    expect(notice.textContent).toContain('设置里迁移')
+
+    mocks.state.dirInfo = {
+      ...mocks.state.dirInfo,
+      usedBytes: 0
+    }
+    rerender(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} />)
+    expect(screen.queryByTestId('welcome-step3-existing-assets-notice')).toBeNull()
+  })
+
+  it('已有资产导致主进程拒绝跳过迁移时，明确提示当前目录已有已安装插件需在设置里迁移', async () => {
     applyInitialPluginDir.mockResolvedValue({
       success: false,
       errorCode: 'DIR_CHANGE_GATE_ACTIVE'
@@ -236,9 +239,31 @@ describe('WelcomeStep3PluginDir (欢迎向导第三步：首次运行目录设�
       fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
     })
 
-    expect(screen.getByTestId('welcome-step3-dir-error').textContent).toContain(
-      '请沿用默认目录'
-    )
+    const errText = screen.getByTestId('welcome-step3-dir-error').textContent
+    expect(errText).toContain('当前目录已有已安装的插件或模型')
+    expect(errText).toContain('设置里迁移')
+    expect(screen.queryByTestId('welcome-step3-applied-banner')).toBeNull()
+  })
+
+  it('目录变更待重启导致主进程拦截时，明确提示当前目录变更正在处理或等待重启生效', async () => {
+    mocks.state.dirInfo = {
+      ...mocks.state.dirInfo,
+      phase: 'PENDING_RESTART'
+    }
+    applyInitialPluginDir.mockResolvedValue({
+      success: false,
+      errorCode: 'DIR_CHANGE_GATE_ACTIVE'
+    })
+    mocks.pickDirectory.mockResolvedValue('E:\\FireflyAI')
+    mocks.validatePluginDir.mockResolvedValue({ valid: true })
+
+    render(<WelcomeStep3PluginDir onBack={vi.fn()} onNext={vi.fn()} />)
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('welcome-step3-pick-dir-btn'))
+    })
+
+    const errText = screen.getByTestId('welcome-step3-dir-error').textContent
+    expect(errText).toContain('等待重启生效')
     expect(screen.queryByTestId('welcome-step3-applied-banner')).toBeNull()
   })
 
