@@ -647,7 +647,7 @@
     "$files": [
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(26577-26586)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13033-13042)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(14211-14220)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(14294-14303)",
       "src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(8486-8495)"
     ],
     "$id": 38404,
@@ -676,7 +676,7 @@
     "$files": [
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25777-25786)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13371-13380)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(14514-14523)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(14597-14606)"
     ],
     "$id": 38402,
     "$reviewed": {
@@ -704,7 +704,7 @@
     "$files": [
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51548-51559)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13636-13647)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(14827-14838)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(14910-14921)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(14626-14637)"
     ],
     "$id": 23268,
@@ -745,7 +745,7 @@
     "ko-KR": "기본 프롬프트 단어 템플릿을 사용하려면 비워 두세요.",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13790-13806)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(14875-14891)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(14958-14974)"
     ],
     "$id": 20532,
     "$reviewed": {
@@ -772,7 +772,7 @@
     "ko-KR": "현재 디렉터리에 대한 사용자 정의 프롬프트 단어가 구성되었습니다.",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13833-13850)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(14953-14970)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(15036-15053)"
     ],
     "$id": 34985
   },
@@ -788,7 +788,7 @@
     "ko-KR": "현재 워크플로 기본 프롬프트 단어를 사용 중입니다.",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13863-13879)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(15004-15020)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(15087-15103)"
     ],
     "$id": 34986
   },
@@ -855,7 +855,7 @@
     "ko-KR": "생성 엔진을 켜야 합니다",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(14772-14784)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(15597-15609)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(15680-15692)"
     ],
     "$id": 28355,
     "$reviewed": {
@@ -967,7 +967,7 @@
     "ko-KR": "생성 엔진 활성화로 이동",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(16487-16500)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(21857-21870)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(21940-21953)"
     ],
     "$id": 28358,
     "$reviewed": {
@@ -1127,8 +1127,8 @@
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29049-29060)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(18924-18935)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(22980-22991)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(18417-18428)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(20579-20590)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(18500-18511)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(20662-20673)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(18704-18715)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38249-38260)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(9891-9902)",
@@ -1193,7 +1193,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(19366-19372)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(23419-23425)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(20966-20972)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(21049-21055)"
     ],
     "$id": 20529,
     "$reviewed": {
@@ -1221,7 +1221,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(20296-20316)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(24309-24329)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(16162-16182)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(16245-16265)"
     ],
     "$id": 28360,
     "$reviewed": {
@@ -1265,7 +1265,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(21309-21315)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(25173-25179)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(22654-22660)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(22737-22743)"
     ],
     "$id": 20533,
     "$reviewed": {
@@ -11729,9 +11729,9 @@
     "fr-FR": "Échec de l'enregistrement du commutateur d'identification minimum de l'unité",
     "ko-KR": "최소 단위 식별 스위치 저장 실패",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(6709-6725)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(7462-7478)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(8037-8053)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(6796-6812)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(7549-7565)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(8124-8140)"
     ],
     "$id": 36037
   },
@@ -11746,9 +11746,9 @@
     "fr-FR": "Échec de l'enregistrement du mot d'invite de reconnaissance d'unité minimale",
     "ko-KR": "최소 단위 인식 프롬프트 단어를 저장하지 못했습니다.",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(10302-10319)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(8916-8933)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(9707-9724)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(10389-10406)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(9003-9020)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(9794-9811)"
     ],
     "$id": 36038
   },
@@ -11762,7 +11762,7 @@
     "de-DE": "Beispiel: Merkmalsbeschreibung einer Datei-Gruppe als übergeordnete Einheit: Datei-Gruppen, deren Filenamen eine Zahlenangabe enthalten, z. B. 1.txt, 2.txt, 3.txt",
     "fr-FR": "Exemple : Les caractéristiques d'un ensemble de fichiers en tant qu'unité globale sont : un ensemble de fichiers dont les noms portent des suffixes numériques, par exemple : 1.txt, 2.txt, 3.txt",
     "ko-KR": "Example: Features of file collections treated as a single unit: file collections whose names carry numeric suffixes. For example: 1.txt, 2.txt, 3.txt",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(13504-13572)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(13591-13659)"],
     "$id": 20684,
     "$reviewed": {
       "ar-EG": "79b5f404",
@@ -11786,7 +11786,7 @@
     "de-DE": "Globale Einstellungen übernehmen",
     "fr-FR": "Hériter des paramètres globaux",
     "ko-KR": "전역 설정 상속",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(14714-14724)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(14797-14807)"],
     "$id": 36039
   },
   "当前沿用全局默认提示词": {
@@ -11799,7 +11799,7 @@
     "de-DE": "Derzeit wird das globale Standard-Eingabeaufforderungswort verwendet",
     "fr-FR": "Utilise actuellement le mot d'invite global par défaut",
     "ko-KR": "현재 전역 기본 프롬프트 단어를 사용 중입니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15024-15039)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15107-15122)"],
     "$id": 36040
   },
   "已配置全局默认提示词": {
@@ -11812,7 +11812,7 @@
     "de-DE": "Globale Standard-Eingabeaufforderungswörter konfiguriert",
     "fr-FR": "Mots d'invite globaux par défaut configurés",
     "ko-KR": "전역 기본 프롬프트 단어가 구성되었습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15058-15072)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15141-15155)"],
     "$id": 36041
   },
   "需开启上方开关方可生效": {
@@ -11825,7 +11825,7 @@
     "de-DE": "Erfordert das Aktivieren des Schalter oben, um wirksam zu werden",
     "fr-FR": "Doit être activé à l'aide de l'interrupteur ci-dessus pour prendre effet",
     "ko-KR": "위 온/오프 스위치를 켜야만 활성화됩니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15294-15309)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15377-15392)"],
     "$id": 20695,
     "$reviewed": {
       "ar-EG": "7ddb4549",
@@ -11849,7 +11849,7 @@
     "de-DE": "Die obige Umschaltfunktion ist nicht aktiviert, daher hat der Prompt vorerst keine Wirkung.",
     "fr-FR": "L'interrupteur ci-dessus n'étant pas activé, le prompt n'est pas appliqué pour le moment.",
     "ko-KR": "위쪽 스위치가 켜지지 않아 프롬프트가 일시적으로 적용되지 않습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15903-15922)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15986-16005)"],
     "$id": 20698,
     "$reviewed": {
       "ar-EG": "3f99b34f",
@@ -11875,7 +11875,7 @@
     "ko-KR": "최소 단위 식별",
     "$files": [
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16798-16808)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(16495-16505)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(16578-16588)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(3102-3112)"
     ],
     "$id": 20685,
@@ -11901,7 +11901,7 @@
     "de-DE": "Steuern Sie unabhängig den Schalter für die minimale Einheitenidentifikation und das Eingabeaufforderungswort entsprechend dem aktuellen Arbeitsverzeichnis, wodurch die Standard- und globalen Einstellungen des Workflows überschrieben werden können",
     "fr-FR": "Contrôlez indépendamment le commutateur d'identification d'unité minimale et le mot d'invite en fonction du répertoire de travail actuel, ce qui peut remplacer les paramètres par défaut et globaux du flux de travail.",
     "ko-KR": "현재 작업 디렉토리에 따라 최소 단위 식별 스위치와 프롬프트 단어를 독립적으로 제어하여 작업 흐름 기본 설정과 전역 설정을 무시할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16608-16649)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16691-16732)"],
     "$id": 36042
   },
   "配置全局默认的最小单元识别开关与提示词，可在各工作目录设置中按需单独覆盖": {
@@ -11914,7 +11914,7 @@
     "de-DE": "Konfigurieren Sie den globalen Standardschalter für die minimale Einheitenidentifikation und das Eingabeaufforderungswort, die bei Bedarf in jeder Arbeitsverzeichniseinstellung individuell überschrieben werden können.",
     "fr-FR": "Configurez le commutateur d'identification d'unité minimale par défaut global et le mot d'invite, qui peuvent être remplacés individuellement selon les besoins dans chaque paramètre de répertoire de travail.",
     "ko-KR": "각 작업 디렉터리 설정에서 필요에 따라 개별적으로 재정의할 수 있는 전역 기본 최소 단위 식별 스위치와 프롬프트 단어를 구성합니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16665-16705)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16748-16788)"],
     "$id": 36043
   },
   "启用最小单元识别": {
@@ -11928,7 +11928,7 @@
     "fr-FR": "Activer l'identification des unités minimales",
     "ko-KR": "최소 단위 식별 사용",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(17464-17476)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(17547-17559)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3022-3034)"
     ],
     "$id": 20687,
@@ -11954,7 +11954,7 @@
     "de-DE": "Die folgenden Kategorien werden erzwungenermaßen erkannt, ohne dass sie aktiviert werden müssen: Systemverzeichnisse, Softwareinstallationsverzeichnisse, Projekte, Spiele-Pakete, KI-Datensätze/Modelle, Caches und LFS, virtuelle Umgebungen",
     "fr-FR": "Les catégories suivantes sont forcées et identifiées sans activation nécessaire : répertoires système, répertoires d'installation de logiciels, projets d'ingénierie, paquets de jeux, ensembles de données/modèles IA, caches et LFS, environnements virtuels",
     "ko-KR": "다음 카테고리들은 강제로 식별되며 활성화 불필요: 시스템 디렉터리, 소프트웨어 설치 디렉터리, 프로젝트, 게임 패키지, AI 데이터셋/모델, 캐시 및 LFS, 가상 환경",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(17560-17640)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(17643-17723)"],
     "$id": 20688,
     "$reviewed": {
       "ar-EG": "439b9a25",
@@ -11978,7 +11978,7 @@
     "de-DE": "Nach der Aktivierung werden Verzeichnisse, die als Mindesteinheiten erkannt werden, übersprungen, und die Datei-einzeln-Analyse wird unterdrückt",
     "fr-FR": "Après activation, les répertoires identifiés comme unités minimales éviteront l'analyse fichier par fichier",
     "ko-KR": "사용 후, 최소 단위로 식별된 디렉터리는 개별 파일 분석을 건너뜀",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(17854-17881)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(17937-17964)"],
     "$id": 20689,
     "$reviewed": {
       "ar-EG": "f791f3a1",
@@ -12003,8 +12003,8 @@
     "fr-FR": "Restaurer les valeurs par défaut globales",
     "ko-KR": "전역 기본값 복원",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(18432-18442)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(20594-20604)"
+      "src/renderer/components/settings/unit-recognition-settings.tsx(18515-18525)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(20677-20687)"
     ],
     "$id": 36044
   },
@@ -12018,7 +12018,7 @@
     "de-DE": "Serien von Dateien: aufeinanderfolgend nummerierte Dokumente oder Bilder (z. B. 01.jpg, 02.jpg, 03.jpg)",
     "fr-FR": "Séries de fichiers : documents ou images numérotés de manière séquentielle (par ex. 01.jpg, 02.jpg, 03.jpg)",
     "ko-KR": "시리즈 파일: 연속된 번호가 매겨진 문서 또는 이미지 (예: 01.jpg, 02.jpg, 03.jpg)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(18940-18985)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19023-19068)"],
     "$id": 20690,
     "$reviewed": {
       "ar-EG": "cf807497",
@@ -12042,7 +12042,7 @@
     "de-DE": "Audio-Album: Sammlung von Audio-Dateien desselben Albums (z. B. .flac, .mp3)",
     "fr-FR": "Audio Album : Ensemble de fichiers audio appartenant au même album (par ex. .flac, .mp3)",
     "ko-KR": "오디오 앨범: 동일한 앨범의 트랙 파일 집합 (예: .flac, .mp3)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19010-19045)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19093-19128)"],
     "$id": 20691,
     "$reviewed": {
       "ar-EG": "3fc2c736",
@@ -12066,7 +12066,7 @@
     "de-DE": "Designprojekt: Designprojekt mit Projektdatei und Ressourcenverzeichnis (z. B. .prproj, .aep, .blend)",
     "fr-FR": "Projet de design : Projet de conception incluant le fichier de projet et le répertoire des ressources (par ex. .prproj, .aep, .blend)",
     "ko-KR": "디자인 엔지니어링: 엔지니어링 파일 및 리소스 디렉터리를 포함하는 디자인 프로젝트 (예: .prproj, .aep, .blend)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19070-19117)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19153-19200)"],
     "$id": 20692,
     "$reviewed": {
       "ar-EG": "91ddc5f5",
@@ -12090,7 +12090,7 @@
     "de-DE": "Hinweis: Nach dem Deaktivieren werden alle Dateien separat analysiert, geeignet für Szenarien, in denen für jede Datei individuelle Beschreibungen und Tags erstellt werden müssen",
     "fr-FR": "Astuce : Une fois désactivé, tous les fichiers seront analysés indépendamment, ce qui convient aux scénarios où une description et des étiquettes doivent être générées individuellement pour chaque fichier",
     "ko-KR": "팁: 비활성화 시 모든 파일이 독립적으로 분석되며, 각 파일에 대한 설명 및 태그를 개별적으로 생성해야 하는 시나리오에 적합합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19235-19276)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(19318-19359)"],
     "$id": 20693,
     "$reviewed": {
       "ar-EG": "9fa11302",
@@ -12115,7 +12115,7 @@
     "fr-FR": "Mot-clé de l'identification de l'unité minimale",
     "ko-KR": "최소 단위 식별 프롬프트",
     "$files": [
-      "src/renderer/components/settings/unit-recognition-settings.tsx(19809-19822)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(19892-19905)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3083-3096)"
     ],
     "$id": 20694,
@@ -12141,7 +12141,7 @@
     "de-DE": "Definiert, welche Art von Dateisammlung als eine ganzheitliche Einheit betrachtet werden soll; Justierung des Erkennungsverhaltens des Modells",
     "fr-FR": "Définit quel ensemble de fichiers doit être considéré comme une unité unique, afin d'affiner le jugement de reconnaissance du modèle",
     "ko-KR": "무슨 유형의 파일 집합이 하나의 전체 단위로 고려되어야 하는지 정의하여 모델의 식별 판단을 미세 조정합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(20030-20064)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(20113-20147)"],
     "$id": 20696,
     "$reviewed": {
       "ar-EG": "3c5a92e1",
@@ -12165,7 +12165,7 @@
     "de-DE": "Das benutzerdefinierte Eingabeaufforderungswort für die Mindesteinheit hängt von der Sprachmodellverständnisfähigkeit der generativen Engine ab und ist derzeit nicht aktiviert.",
     "fr-FR": "Le mot d’invite d’unité minimale personnalisé repose sur la capacité de compréhension du modèle de langage du moteur génératif et n’est actuellement pas activé.",
     "ko-KR": "사용자 정의 최소 단위 프롬프트 단어는 생성 엔진의 언어 모델 이해 능력에 의존하며 현재 활성화되어 있지 않습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(21494-21531)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(21577-21614)"],
     "$id": 28430,
     "$reviewed": {
       "ar-EG": "fbb52825",
@@ -12189,7 +12189,7 @@
     "de-DE": "Das als kleinste Einheit identifizierte Verzeichnis wird als ganze Datei verarbeitet, um übermäßige Fragmentierungsanalyseergebnisse zu vermeiden; Es wird nach der Bearbeitung automatisch gespeichert.",
     "fr-FR": "Le répertoire identifié comme la plus petite unité sera traité comme un fichier complet pour éviter une fragmentation excessive des résultats d'analyse ; il sera automatiquement enregistré après l'édition.",
     "ko-KR": "과도한 조각화 분석 결과를 피하기 위해 가장 작은 단위로 식별된 디렉터리는 전체 파일로 처리됩니다. 편집 후에는 자동으로 저장됩니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(22902-22965)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(22985-23048)"],
     "$id": 36045
   },
   "默认显卡": {

@@ -1571,7 +1571,7 @@
     "fr-FR": "Regroupement et tri intelligents",
     "ko-KR": "지능형 클러스터링 및 정렬",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(6818-6828)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(6953-6963)"
     ],
     "$id": 21920,
     "$reviewed": {
@@ -1597,7 +1597,7 @@
     "fr-FR": "Extension de fichier",
     "ko-KR": "파일 확장자",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24075-24084)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24210-24219)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8300-8309)"
     ],
     "$id": 35983,
@@ -1623,8 +1623,8 @@
     "fr-FR": "Nombre de fichiers",
     "ko-KR": "파일 수",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24091-24098)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24574-24581)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24226-24233)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24709-24716)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8316-8323)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8771-8778)"
     ],
@@ -1651,7 +1651,7 @@
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24546-24554)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24681-24689)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8743-8751)"
     ],
     "$id": 35989,
@@ -1677,7 +1677,7 @@
     "fr-FR": "Étiquettes",
     "ko-KR": "태그",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24561-24567)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24696-24702)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8758-8764)"
     ],
     "$id": 35990,
@@ -1704,8 +1704,8 @@
     "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
     "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25691-25715)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(26551-26575)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25910-25934)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(27096-27120)"
     ],
     "$id": 8077,
     "$reviewed": {
