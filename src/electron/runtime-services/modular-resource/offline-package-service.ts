@@ -22,7 +22,9 @@ import {
   PluginPathResolver,
   SecurityViolationError,
   normalizeCapabilitySlot,
-  normalizeForCache
+  normalizeForCache,
+  DESKTOP_PLUGIN_CONTRACT_RANGE,
+  evaluatePluginCompatibility
 } from '@firefly/shared'
 import {
   isVisualVocabPluginResource,
@@ -1029,6 +1031,31 @@ export class OfflinePackageService {
         )
       }
 
+      // v2.5 §3.5 离线总包导入单向兼容闸门（签名载荷内校验，Fail-Closed Forward）
+      const rawParsed = JSON.parse(rawManifestBytes.toString('utf-8')) as Record<string, unknown>
+      const rawMod = (rawParsed.module || rawParsed) as Record<string, unknown>
+      const runtimeDesktopVer =
+        process.env.FIREFLY_DESKTOP_VERSION ||
+        (require('electron')?.app?.getVersion?.() as string | undefined) ||
+        '4.0.2'
+      const modCompat = evaluatePluginCompatibility(
+        runtimeDesktopVer,
+        DESKTOP_PLUGIN_CONTRACT_RANGE,
+        {
+          manifest_version: (rawParsed.manifest_version ?? rawParsed.version_schema ?? 1) as number,
+          min_desktop_version: (rawMod.min_desktop_version ?? rawParsed.min_desktop_version) as
+            string | undefined,
+          plugin_contract_version: (rawMod.plugin_contract_version ??
+            rawParsed.plugin_contract_version) as number | undefined
+        },
+        'runtime'
+      )
+      if (!modCompat.compatible) {
+        throw new OfflinePackageVerificationError(
+          `[${modCompat.code}] 当前软件版本过低，请先更新软件后再导入此离线资源包 (${modId})`
+        )
+      }
+
       const meta = this.parseNormalizedModuleManifest(rawManifestBytes, modId)
       for (const res of meta.resources) {
         try {
@@ -1293,6 +1320,33 @@ export class OfflinePackageService {
     if (!isValid) {
       throw new OfflinePackageVerificationError(
         '官方公钥验签失败：离线安装包已被篡改或非官方授权签名'
+      )
+    }
+
+    // v2.5 §3.5 单插件包导入单向兼容闸门（Fail-Closed Forward）
+    const rawSingleParsed = JSON.parse(manifestBuffer.toString('utf-8')) as Record<string, unknown>
+    const rawSingleMod = (rawSingleParsed.module || rawSingleParsed) as Record<string, unknown>
+    const singleDesktopVer =
+      process.env.FIREFLY_DESKTOP_VERSION ||
+      (require('electron')?.app?.getVersion?.() as string | undefined) ||
+      '4.0.2'
+    const singleCompat = evaluatePluginCompatibility(
+      singleDesktopVer,
+      DESKTOP_PLUGIN_CONTRACT_RANGE,
+      {
+        manifest_version: (rawSingleParsed.manifest_version ??
+          rawSingleParsed.version_schema ??
+          1) as number,
+        min_desktop_version: (rawSingleMod.min_desktop_version ??
+          rawSingleParsed.min_desktop_version) as string | undefined,
+        plugin_contract_version: (rawSingleMod.plugin_contract_version ??
+          rawSingleParsed.plugin_contract_version) as number | undefined
+      },
+      'runtime'
+    )
+    if (!singleCompat.compatible) {
+      throw new OfflinePackageVerificationError(
+        `[${singleCompat.code}] 当前软件版本过低，请先更新软件后再导入此插件包`
       )
     }
 
