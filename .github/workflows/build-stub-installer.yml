@@ -1,0 +1,141 @@
+name: Build & Publish Standalone Stub Installer (在线引导器独立发布)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: '目标正式版本号（留空自动取 package.json）'
+        required: false
+        default: ''
+        type: string
+      publish_r2:
+        description: '是否上传覆盖 R2 releases/ 与 <version>/ 引导器'
+        required: false
+        default: true
+        type: boolean
+      publish_github_release:
+        description: '是否覆盖上传至对应 GitHub Release v<target_version>'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-stub:
+    name: Build & Publish Stub Installers (CN & Global)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出桌面端仓库
+        uses: actions/checkout@v4
+
+      - name: 编译 CN / Global 在线引导安装器 (Inno Setup 6)
+        id: build
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.target_version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup --no-progress -y
+          }
+
+          $version = if ($env:INPUT_VERSION -and $env:INPUT_VERSION.Trim() -ne '') {
+            $env:INPUT_VERSION.Trim().TrimStart('v', 'V')
+          } else {
+            (Get-Content package.json -Raw | ConvertFrom-Json).version
+          }
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+
+          $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+          $manifestText = (Invoke-WebRequest -UseBasicParsing -Uri "https://download.iocn.cn/firefly-ai-folder/latest-cn.ini?t=$ts").Content
+          $fallbackUrl = "https://download.iocn.cn/firefly-ai-folder/$version/firefly-ai-folder-$version-setup-full-x64.exe"
+          $fallbackSha = ""
+          foreach ($line in ($manifestText -split "`r?`n")) {
+            if ($line -match '^\s*url\s*=\s*(.+)$') { $fallbackUrl = $Matches[1].Trim() }
+            if ($line -match '^\s*sha256\s*=\s*([0-9a-fA-F]{64})\s*$') { $fallbackSha = $Matches[1].ToLower() }
+          }
+          Write-Host "🔒 锁定回退母包 URL: $fallbackUrl"
+          Write-Host "🔒 锁定回退母包 SHA-256: $fallbackSha"
+
+          $outDir = Join-Path (Get-Location).Path "dist-stub"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          iscc `
+            /DAPP_REGION=CN `
+            /DSHORTCUT_NAME="萤核智能文件夹" `
+            /DMANIFEST_URL="https://download.iocn.cn/firefly-ai-folder/latest-cn.ini" `
+            /DFALLBACK_DOWNLOAD_URL="$fallbackUrl" `
+            /DFALLBACK_SHA256="$fallbackSha" `
+            /O"$outDir" `
+            /F"Firefly-AI-Folder-Setup-CN" `
+            build/stub-installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc 编译 CN 引导器失败 (exit=$LASTEXITCODE)" }
+
+          iscc `
+            /DAPP_REGION=GLOBAL `
+            /DSHORTCUT_NAME="Firefly AI folder" `
+            /DMANIFEST_URL="https://download.iocn.cn/firefly-ai-folder/latest-global.ini" `
+            /DFALLBACK_DOWNLOAD_URL="$fallbackUrl" `
+            /DFALLBACK_SHA256="$fallbackSha" `
+            /O"$outDir" `
+            /F"Firefly-AI-Folder-Setup-Global" `
+            build/stub-installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc 编译 Global 引导器失败 (exit=$LASTEXITCODE)" }
+
+          Get-ChildItem $outDir | Select-Object Name, Length
+
+      - name: 上传构建产物 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stub-installers-v${{ steps.build.outputs.version }}
+          path: dist-stub/Firefly-AI-Folder-Setup-*.exe
+          retention-days: 14
+
+      - name: 发布引导器至 Cloudflare R2
+        if: ${{ inputs.publish_r2 }}
+        shell: pwsh
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          TARGET_VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $endpoint = "https://$($env:R2_ACCOUNT_ID).r2.cloudflarestorage.com"
+          $bucket = $env:R2_BUCKET_NAME
+          $ver = $env:TARGET_VERSION
+          foreach ($name in @("Firefly-AI-Folder-Setup-CN.exe", "Firefly-AI-Folder-Setup-Global.exe")) {
+            $local = "dist-stub/$name"
+            aws s3 cp $local "s3://$bucket/firefly-ai-folder/releases/$name" `
+              --endpoint-url $endpoint `
+              --content-type "application/vnd.microsoft.portable-executable" `
+              --cache-control "must-revalidate, no-cache, no-store, max-age=0"
+            if ($LASTEXITCODE -ne 0) { throw "R2 上传 releases/$name 失败" }
+
+            aws s3 cp $local "s3://$bucket/firefly-ai-folder/$ver/$name" `
+              --endpoint-url $endpoint `
+              --content-type "application/vnd.microsoft.portable-executable" `
+              --cache-control "public, max-age=31536000, immutable"
+            if ($LASTEXITCODE -ne 0) { throw "R2 上传 $ver/$name 失败" }
+          }
+          Write-Host "✅ R2 引导器覆盖上传完成 (releases/ & $ver/)"
+
+      - name: 覆盖上传至 GitHub Release
+        if: ${{ inputs.publish_github_release }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+          TARGET_VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release upload "v$($env:TARGET_VERSION)" `
+            dist-stub/Firefly-AI-Folder-Setup-CN.exe `
+            dist-stub/Firefly-AI-Folder-Setup-Global.exe `
+            --clobber
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release 上传失败" }
+          Write-Host "✅ GitHub Release v$($env:TARGET_VERSION) 引导器覆盖上传完成"
