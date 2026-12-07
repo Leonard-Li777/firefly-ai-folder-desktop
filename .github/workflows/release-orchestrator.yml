@@ -55,19 +55,25 @@ jobs:
           node-version: '24.15.0'
 
       - name: 检出私有根仓只读历史 (仅当配置 ROOT_REPO_READ_TOKEN 时)
-        if: ${{ secrets.ROOT_REPO_READ_TOKEN != '' }}
-        uses: actions/checkout@v4
-        with:
-          repository: Leonard-Li777/firefly-ai-folder
-          ref: ${{ inputs.root_release_sha || 'release' }}
-          token: ${{ secrets.ROOT_REPO_READ_TOKEN }}
-          fetch-depth: 0
-          path: .root-repo-ro
+        shell: bash
+        env:
+          ROOT_REPO_READ_TOKEN: ${{ secrets.ROOT_REPO_READ_TOKEN }}
+          TARGET_REF: ${{ inputs.root_release_sha || 'release' }}
+        run: |
+          if [ -z "$ROOT_REPO_READ_TOKEN" ]; then
+            echo "ℹ️ ROOT_REPO_READ_TOKEN 未配置，跳过私有根仓检出（仅影子预演）"
+            exit 0
+          fi
+          git clone --no-checkout --filter=blob:none \
+            "https://x-access-token:${ROOT_REPO_READ_TOKEN}@github.com/Leonard-Li777/firefly-ai-folder.git" \
+            .root-repo-ro
+          git -C .root-repo-ro fetch origin "$TARGET_REF" --depth=50
+          git -C .root-repo-ro checkout --detach FETCH_HEAD
 
       - name: 执行 Stage 0 变更检测与 DAG 计划 (脱敏输出)
         id: detect
         env:
-          ROOT_CHECKOUT_DIR: ${{ secrets.ROOT_REPO_READ_TOKEN != '' && '.root-repo-ro' || '' }}
+          ROOT_CHECKOUT_DIR: .root-repo-ro
           INPUT_ROOT_RELEASE_SHA: ${{ inputs.root_release_sha }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_FORCE_STAGES: ${{ inputs.force_stages }}
