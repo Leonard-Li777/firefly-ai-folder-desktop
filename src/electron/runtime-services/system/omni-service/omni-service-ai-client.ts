@@ -399,8 +399,12 @@ export async function omniAiClusterDocuments(
     guardedAbsorptionMinSimilarity?: number
   },
   timeoutMs: number = 30000,
-  skipEnsureRunning: boolean = false
+  skipEnsureRunning: boolean = false,
+  signal?: AbortSignal
 ): Promise<OmniClusterResponse | null> {
+  if (signal?.aborted) {
+    return null
+  }
   if (skipEnsureRunning) {
     if (!host.isReady()) {
       return null
@@ -409,12 +413,15 @@ export async function omniAiClusterDocuments(
     await host.ensureRunning()
   }
   const doFetch = async () => {
+    const fetchSignal = signal
+      ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal])
+      : AbortSignal.timeout(timeoutMs)
     const res = await host.omniFetch(`${host.baseUrl}/api/search/cluster`, {
       kind: 'long',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(options),
-      signal: AbortSignal.timeout(timeoutMs)
+      signal: fetchSignal
     })
     if (!res.ok) {
       const errorText = await res.text().catch(() => '')

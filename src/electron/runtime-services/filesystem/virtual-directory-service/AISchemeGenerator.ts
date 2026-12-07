@@ -25,6 +25,8 @@ import {
   SemanticTagInput
 } from '@firefly/shared'
 import { sanitizeFolderName } from './utils'
+import { createRescueVectorClusterAdapter } from './rescue-vector-cluster-adapter'
+import { HAC_FEATURE_FLAGS } from './types'
 
 const FILE_QUALITY_NAME = CANONICAL_NAMES.FILE_QUALITY
 const DEFAULT_CLUSTER_FALLBACK_NAME = SENTINEL_NAMES.UNCLASSIFIED
@@ -717,6 +719,8 @@ export class AISchemeGenerator {
     return numPredict <= 2048
   }
 
+  private readonly rescueVectorClusterAdapter = createRescueVectorClusterAdapter()
+
   async reorganize(
     virtualDirectoryId: number,
     options: DirectoryReorganizeOptions
@@ -730,10 +734,18 @@ export class AISchemeGenerator {
       virtualDirectoryId > 0 && !options.isRescue
     )
 
+    const shouldInjectVectorCluster =
+      Boolean(options.isRescue) &&
+      options.enableClusterRescue !== false &&
+      HAC_FEATURE_FLAGS.ENABLE_HAC_CLUSTERING
+
     const result = await (coreEngine as any).directoryReorganizeService.reorganize({
       ...options,
       files: filesToOrganize,
-      previousNameAndStrategy: vd ? { name: vd.name, strategy: vd.strategy } : undefined
+      previousNameAndStrategy: vd ? { name: vd.name, strategy: vd.strategy } : undefined,
+      clusterUnclassifiedFiles:
+        options.clusterUnclassifiedFiles ??
+        (shouldInjectVectorCluster ? this.rescueVectorClusterAdapter : undefined)
     })
 
     return result
