@@ -61,6 +61,8 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       编码: t('编码')
     }
     return raw
+      .replace(/[._\s-]*\{EXT\}\s*$/i, '')
+      .replace(/(?:\.(?=[a-zA-Z0-9]*[a-zA-Z])[a-zA-Z0-9]{1,8})+\s*$/, '')
       .replace(/\{TAG:([^}]+)\}/g, (full, key: string) =>
         tagMap[key] ? `{TAG:${tagMap[key]}}` : full
       )
