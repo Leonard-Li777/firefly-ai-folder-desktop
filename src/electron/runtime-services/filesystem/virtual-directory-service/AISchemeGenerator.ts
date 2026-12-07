@@ -26,7 +26,7 @@ import {
 } from '@firefly/shared'
 import { sanitizeFolderName } from './utils'
 import { createRescueVectorClusterAdapter } from './rescue-vector-cluster-adapter'
-import { HAC_FEATURE_FLAGS } from './types'
+import { HAC_FEATURE_FLAGS } from '@firefly/shared'
 
 const FILE_QUALITY_NAME = CANONICAL_NAMES.FILE_QUALITY
 const DEFAULT_CLUSTER_FALLBACK_NAME = SENTINEL_NAMES.UNCLASSIFIED
