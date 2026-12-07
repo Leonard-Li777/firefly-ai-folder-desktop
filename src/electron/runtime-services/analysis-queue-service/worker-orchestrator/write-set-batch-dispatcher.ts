@@ -636,11 +636,11 @@ export class WriteSetBatchDispatcher {
             cachedStmt(
               db,
               `INSERT INTO file_video_segments (
-                 id, file_id, segment_index, start_pts_sec, end_pts_sec,
+                 id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec,
                  frame_count, visual_embedded_count, asr_transcript_chars,
                  status, attempt_count, params_hash, error_message, created_at, updated_at
                ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
-               ON CONFLICT(file_id, segment_index) DO UPDATE SET
+               ON CONFLICT(file_fingerprint, segment_index) DO UPDATE SET
                  start_pts_sec = excluded.start_pts_sec,
                  end_pts_sec = excluded.end_pts_sec,
                  frame_count = excluded.frame_count,

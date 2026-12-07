@@ -248,7 +248,7 @@ describe('Ticket 05 Runtime Fixes (#23, #27, #32, #61, #77, #79, #92, #120)', ()
           meta TEXT DEFAULT '{}'
         );
         CREATE TABLE file_tag_relations (file_fingerprint TEXT);
-        CREATE TABLE file_video_segments (file_id TEXT);
+        CREATE TABLE file_video_segments (file_fingerprint TEXT);
         CREATE TABLE file_video_chunks (file_fingerprint TEXT, chunk_index INTEGER);
         CREATE TABLE analysis_queue (id INTEGER PRIMARY KEY, item_type TEXT, item_id INTEGER);
       `)

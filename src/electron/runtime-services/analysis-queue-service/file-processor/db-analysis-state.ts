@@ -234,7 +234,7 @@ export async function checkBasicDataCompleteness(
 /**
  * 统计待增量补齐的可恢复文件数（contextEpoch 提升时轻量扫描）。
  * Free -> Pro 长视频续跑直接复用既有 file_video_segments 外键同源事实：
- * `file_video_segments.file_id TEXT NOT NULL` 直指 `files(file_fingerprint)`（database.ts:481/495），
+ * `file_video_segments.file_fingerprint TEXT NOT NULL` 直指 `files(file_fingerprint)`（database.ts:77/94），
  * 零新表零新索引、零 ALTER TABLE。
  */
 export function countRecoverableFiles(db: any, workspaceId: number): number {
@@ -246,7 +246,7 @@ export function countRecoverableFiles(db: any, workspaceId: number): number {
          WHERE wf.workspace_id = ?
            AND EXISTS (
              SELECT 1 FROM file_video_segments fvs
-             WHERE fvs.file_id = wf.file_fingerprint AND fvs.status = 'pending'
+             WHERE fvs.file_fingerprint = wf.file_fingerprint AND fvs.status = 'pending'
            )`
       )
       .get(workspaceId) as { n?: number } | undefined

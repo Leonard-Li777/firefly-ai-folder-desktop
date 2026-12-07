@@ -306,7 +306,7 @@ describe('Wave 3b Thin Worker & AnalysisWriteSet Cutover (Ticket 04)', () => {
     const seg0 = db
       .prepare(
         `SELECT status, frame_count, visual_embedded_count, asr_transcript_chars, params_hash
-         FROM file_video_segments WHERE file_id = ? AND segment_index = 0`
+         FROM file_video_segments WHERE file_fingerprint = ? AND segment_index = 0`
       )
       .get('fp-full-video-01') as {
       status: string

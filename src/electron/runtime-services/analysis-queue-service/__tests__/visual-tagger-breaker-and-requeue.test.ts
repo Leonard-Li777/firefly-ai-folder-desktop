@@ -25,7 +25,7 @@ function seedTestQueueAndSegments(db: Database.Database): void {
   ).run()
   const now = Date.now()
   db.prepare(
-    `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+    `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
      VALUES ('seg-0', 'fp_vid_1', 0, 0, 180, 'completed', 'p1', ?, ?),
             ('seg-1', 'fp_vid_1', 1, 180, 360, 'pending', 'p1', ?, ?)`
   ).run(now, now, now, now)
@@ -275,12 +275,12 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
     expect(segRes.reason).toBe('INPUT_REJECTED')
     const seg0 = db
       .prepare(
-        `SELECT status FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 0`
+        `SELECT status FROM file_video_segments WHERE file_fingerprint = 'fp_vid_1' AND segment_index = 0`
       )
       .get() as { status: string }
     const seg1 = db
       .prepare(
-        `SELECT status, failure_code FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 1`
+        `SELECT status, failure_code FROM file_video_segments WHERE file_fingerprint = 'fp_vid_1' AND segment_index = 1`
       )
       .get() as { status: string; failure_code: string }
     expect(seg0.status).toBe('completed')

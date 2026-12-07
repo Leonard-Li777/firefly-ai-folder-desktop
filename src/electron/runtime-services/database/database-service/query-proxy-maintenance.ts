@@ -165,8 +165,8 @@ export async function resetWorkspaceDirectoryAnalysis(
         ).run(...batch)
 
         // [RV-03] 清理 file_video_segments：防止切片 completed 状态残留导致重置后调度器跳过重新分析
-        // 注：file_video_segments 创世 DDL 外键列名为 file_id (REFERENCES files(file_fingerprint))
-        db.prepare(`DELETE FROM file_video_segments WHERE file_id IN (${placeholders})`).run(
+        // 注：file_video_segments 创世 DDL 外键列名为 file_fingerprint (REFERENCES files(file_fingerprint))
+        db.prepare(`DELETE FROM file_video_segments WHERE file_fingerprint IN (${placeholders})`).run(
           ...batch
         )
 

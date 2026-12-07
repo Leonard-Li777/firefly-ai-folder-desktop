@@ -548,7 +548,7 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
           // 防止切片 completed 状态残留导致重置后调度器跳过重新分析及视频向量提取
           try {
             this.db
-              .prepare(`DELETE FROM file_video_segments WHERE file_id = ?`)
+              .prepare(`DELETE FROM file_video_segments WHERE file_fingerprint = ?`)
               .run(fileFingerprint)
           } catch {
             // 兼容未创建 file_video_segments 表的最小单测夹具

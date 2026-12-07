@@ -253,7 +253,7 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       'SELECT exif, meta FROM file_contents WHERE file_fingerprint = ?'
     )
     const segStmt = db.prepare(
-      'SELECT status, end_pts_sec FROM file_video_segments WHERE file_id = ?'
+      'SELECT status, end_pts_sec FROM file_video_segments WHERE file_fingerprint = ?'
     )
     if (
       typeof fileStmt?.get !== 'function' ||

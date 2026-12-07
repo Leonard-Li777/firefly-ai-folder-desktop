@@ -208,10 +208,10 @@ export class FileVideoMixin extends FileQueryMixin {
     this.db
       .prepare(
         `INSERT INTO file_video_segments (
-           id, file_id, segment_index, start_pts_sec, end_pts_sec,
+           id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec,
            status, attempt_count, params_hash, created_at, updated_at
          ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
-         ON CONFLICT(file_id, segment_index) DO UPDATE SET
+         ON CONFLICT(file_fingerprint, segment_index) DO UPDATE SET
            ${conflictSet}`
       )
       .run(
@@ -233,7 +233,7 @@ export class FileVideoMixin extends FileQueryMixin {
   pruneVideoSegmentsFromIndex(fileId: string, fromSegmentIndex: number): number {
     if (!fileId) return 0
     const info = this.db
-      .prepare('DELETE FROM file_video_segments WHERE file_id = ? AND segment_index >= ?')
+      .prepare('DELETE FROM file_video_segments WHERE file_fingerprint = ? AND segment_index >= ?')
       .run(fileId, fromSegmentIndex)
     return Number(info?.changes ?? 0)
   }
@@ -250,7 +250,7 @@ export class FileVideoMixin extends FileQueryMixin {
          SET status = 'processing',
              attempt_count = attempt_count + 1,
              updated_at = ?
-         WHERE file_id = ?
+         WHERE file_fingerprint = ?
            AND segment_index = ?
            AND status = 'pending'
            AND attempt_count < ${MAX_SEGMENT_ATTEMPTS}`
@@ -264,7 +264,7 @@ export class FileVideoMixin extends FileQueryMixin {
     // 若未更新成功，检查是否由于重试超限触发毒药熔断
     const row = this.db
       .prepare(
-        'SELECT status, attempt_count FROM file_video_segments WHERE file_id = ? AND segment_index = ?'
+        'SELECT status, attempt_count FROM file_video_segments WHERE file_fingerprint = ? AND segment_index = ?'
       )
       .get(fileId, segmentIndex) as { status: string; attempt_count: number } | undefined
 
@@ -280,7 +280,7 @@ export class FileVideoMixin extends FileQueryMixin {
            SET status = 'failed',
                error_message = 'Max retry attempts exceeded (poison pill guard)',
                updated_at = ?
-           WHERE file_id = ? AND segment_index = ?`
+           WHERE file_fingerprint = ? AND segment_index = ?`
         )
         .run(now, fileId, segmentIndex)
     }
@@ -300,7 +300,7 @@ export class FileVideoMixin extends FileQueryMixin {
          SET status = CASE WHEN attempt_count >= ${MAX_SEGMENT_ATTEMPTS} THEN 'failed' ELSE 'pending' END,
              error_message = ?,
              updated_at = ?
-         WHERE file_id = ? AND segment_index = ? AND status = 'processing'`
+         WHERE file_fingerprint = ? AND segment_index = ? AND status = 'processing'`
       )
       .run(errorMsg, now, fileId, segmentIndex)
   }
@@ -316,7 +316,7 @@ export class FileVideoMixin extends FileQueryMixin {
          SET status = 'failed',
              error_message = ?,
              updated_at = ?
-         WHERE file_id = ? AND segment_index = ? AND status = 'processing'`
+         WHERE file_fingerprint = ? AND segment_index = ? AND status = 'processing'`
       )
       .run(errorMsg, now, fileId, segmentIndex)
   }
@@ -333,7 +333,7 @@ export class FileVideoMixin extends FileQueryMixin {
              attempt_count = 0,
              error_message = NULL,
              updated_at = ?
-         WHERE file_id = ?
+         WHERE file_fingerprint = ?
            AND segment_index = ?
            AND status = 'completed'
            AND COALESCE(frame_count, 0) <= 0
@@ -354,7 +354,7 @@ export class FileVideoMixin extends FileQueryMixin {
          SET status = 'pending',
              attempt_count = CASE WHEN attempt_count > 0 THEN attempt_count - 1 ELSE 0 END,
              updated_at = ?
-         WHERE file_id = ? AND segment_index = ? AND status = 'processing'`
+         WHERE file_fingerprint = ? AND segment_index = ? AND status = 'processing'`
       )
       .run(now, fileId, segmentIndex)
   }
@@ -385,7 +385,7 @@ export class FileVideoMixin extends FileQueryMixin {
                params_hash = ?,
                error_message = NULL,
                updated_at = ?
-           WHERE file_id = ? AND segment_index = ?`
+           WHERE file_fingerprint = ? AND segment_index = ?`
         )
         .run(
           stats.frameCount,
@@ -407,7 +407,7 @@ export class FileVideoMixin extends FileQueryMixin {
              asr_transcript_chars = ?,
              error_message = NULL,
              updated_at = ?
-         WHERE file_id = ? AND segment_index = ?`
+         WHERE file_fingerprint = ? AND segment_index = ?`
       )
       .run(
         stats.frameCount,
@@ -424,7 +424,7 @@ export class FileVideoMixin extends FileQueryMixin {
    */
   getVideoSegments(fileId: string): Array<{
     id: string
-    file_id: string
+    file_fingerprint: string
     segment_index: number
     start_pts_sec: number
     end_pts_sec: number
@@ -436,7 +436,7 @@ export class FileVideoMixin extends FileQueryMixin {
     params_hash: string
   }> {
     return this.db
-      .prepare('SELECT * FROM file_video_segments WHERE file_id = ? ORDER BY segment_index ASC')
+      .prepare('SELECT * FROM file_video_segments WHERE file_fingerprint = ? ORDER BY segment_index ASC')
       .all(fileId) as any[]
   }
 
@@ -451,18 +451,18 @@ export class FileVideoMixin extends FileQueryMixin {
     const rows = this.db
       .prepare(
         `SELECT 
-           file_id,
+           file_fingerprint,
            COALESCE(MAX(end_pts_sec), 0) AS total_duration_sec,
            COALESCE(SUM(CASE WHEN status = 'completed' THEN (end_pts_sec - start_pts_sec) ELSE 0 END), 0) AS completed_duration_sec,
            MAX(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS has_failed,
            MIN(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS all_completed,
            COUNT(*) AS total_segments
          FROM file_video_segments
-         WHERE file_id IN (${placeholders})
-         GROUP BY file_id`
+         WHERE file_fingerprint IN (${placeholders})
+         GROUP BY file_fingerprint`
       )
       .all(...fileIds) as Array<{
-      file_id: string
+      file_fingerprint: string
       total_duration_sec: number
       completed_duration_sec: number
       has_failed: number
@@ -471,9 +471,9 @@ export class FileVideoMixin extends FileQueryMixin {
     }>
 
     for (const r of rows) {
-      map.set(r.file_id, {
-        file_id: r.file_id,
-        fileId: r.file_id,
+      map.set(r.file_fingerprint, {
+        file_id: r.file_fingerprint,
+        fileId: r.file_fingerprint,
         total_duration_sec: r.total_duration_sec,
         totalDurationSec: r.total_duration_sec,
         completed_duration_sec: r.completed_duration_sec,
@@ -534,10 +534,10 @@ export class FileVideoMixin extends FileQueryMixin {
   }> {
     return this.db
       .prepare(
-        `SELECT DISTINCT s.file_id AS fileFingerprint, wf.workspace_id AS workspaceId, wf.path, wf.name, f.size, f.extension
+        `SELECT DISTINCT s.file_fingerprint AS fileFingerprint, wf.workspace_id AS workspaceId, wf.path, wf.name, f.size, f.extension
          FROM file_video_segments s
-         JOIN workspace_files wf ON s.file_id = wf.file_fingerprint
-         JOIN files f ON s.file_id = f.file_fingerprint
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
+         JOIN files f ON s.file_fingerprint = f.file_fingerprint
          WHERE s.status = 'pending'`
       )
       .all() as any[]
@@ -551,13 +551,13 @@ export class FileVideoMixin extends FileQueryMixin {
       .prepare(
         `SELECT DISTINCT wf.workspace_id AS workspaceId
          FROM file_video_segments s
-         JOIN workspace_files wf ON s.file_id = wf.file_fingerprint
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE s.segment_index >= 1
            AND s.status = 'pending'
            AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
-             WHERE s0.file_id = s.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
+             WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
          ORDER BY wf.workspace_id ASC`
       )
@@ -584,7 +584,7 @@ export class FileVideoMixin extends FileQueryMixin {
   }> {
     return this.db
       .prepare(
-        `SELECT s.file_id AS fileFingerprint,
+        `SELECT s.file_fingerprint AS fileFingerprint,
                 s.segment_index AS segmentIndex,
                 s.start_pts_sec AS startPtsSec,
                 s.end_pts_sec AS endPtsSec,
@@ -593,7 +593,7 @@ export class FileVideoMixin extends FileQueryMixin {
                 wf.path,
                 wf.name
          FROM file_video_segments s
-         JOIN workspace_files wf ON s.file_id = wf.file_fingerprint
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?
            AND s.segment_index >= 1
            AND s.status = 'pending'
@@ -601,9 +601,9 @@ export class FileVideoMixin extends FileQueryMixin {
            AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
-             WHERE s0.file_id = s.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
+             WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
-         ORDER BY s.file_id ASC, s.segment_index ASC`
+         ORDER BY s.file_fingerprint ASC, s.segment_index ASC`
       )
       .all(workspaceId, maxStartPtsSec) as any[]
   }
@@ -630,7 +630,7 @@ export class FileVideoMixin extends FileQueryMixin {
     const rows = this.db
       .prepare(
         `SELECT
-           s.file_id AS fileFingerprint,
+           s.file_fingerprint AS fileFingerprint,
            wf.id AS workspaceFileId,
            wf.path AS path,
            wf.name AS name,
@@ -643,14 +643,14 @@ export class FileVideoMixin extends FileQueryMixin {
            SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status = 'failed' THEN 1 ELSE 0 END) AS failedSlices,
            SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status IN ('pending', 'failed') THEN 1 ELSE 0 END) AS actionableSlices
          FROM file_video_segments s
-         JOIN workspace_files wf ON s.file_id = wf.file_fingerprint
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?
            AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
-             WHERE s0.file_id = s.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
+             WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
-         GROUP BY s.file_id, wf.id, wf.path, wf.name
+         GROUP BY s.file_fingerprint, wf.id, wf.path, wf.name
          HAVING actionableSlices > 0
          ORDER BY wf.name ASC`
       )
@@ -693,7 +693,7 @@ export class FileVideoMixin extends FileQueryMixin {
          WHERE segment_index >= 1
            AND status = 'failed'
            AND start_pts_sec < ?
-           AND file_id IN (
+           AND file_fingerprint IN (
              SELECT file_fingerprint FROM workspace_files WHERE workspace_id = ?
            )`
       )
@@ -712,16 +712,16 @@ export class FileVideoMixin extends FileQueryMixin {
   ): number {
     const rows = this.db
       .prepare(
-        `SELECT s.file_id, s.segment_index, s.status, s.params_hash
+        `SELECT s.file_fingerprint, s.segment_index, s.status, s.params_hash
          FROM file_video_segments s
-         JOIN workspace_files wf ON s.file_id = wf.file_fingerprint
+         JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?
            AND s.segment_index >= 1
            AND s.status = 'completed'
            AND s.start_pts_sec < ?`
       )
       .all(workspaceId, effectiveLimitSec) as Array<{
-      file_id: string
+      file_fingerprint: string
       segment_index: number
       status: string
       params_hash: string
@@ -734,11 +734,11 @@ export class FileVideoMixin extends FileQueryMixin {
     const stmt = this.db.prepare(
       `UPDATE file_video_segments
        SET status = 'pending', attempt_count = 0, error_message = NULL, updated_at = ?
-       WHERE file_id = ? AND segment_index = ?`
+       WHERE file_fingerprint = ? AND segment_index = ?`
     )
     const tx = this.db.transaction(() => {
       for (const s of stale) {
-        stmt.run(now, s.file_id, s.segment_index)
+        stmt.run(now, s.file_fingerprint, s.segment_index)
       }
     })
     tx()

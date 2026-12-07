@@ -521,17 +521,17 @@ export class StageReusePlanner {
       try {
         const segRows = db
           .prepare(
-            `SELECT file_id, segment_index, start_pts_sec, end_pts_sec, frame_count,
+            `SELECT file_fingerprint, segment_index, start_pts_sec, end_pts_sec, frame_count,
                     visual_embedded_count, status, params_hash, error_message
              FROM file_video_segments
-             WHERE file_id IN (${fpPlaceholders})
+             WHERE file_fingerprint IN (${fpPlaceholders})
              ORDER BY segment_index ASC`
           )
           .all(...fps) as any[]
         for (const sr of segRows) {
-          const list = segmentsByFp.get(sr.file_id) ?? []
+          const list = segmentsByFp.get(sr.file_fingerprint) ?? []
           list.push(sr)
-          segmentsByFp.set(sr.file_id, list)
+          segmentsByFp.set(sr.file_fingerprint, list)
         }
       } catch (err) {
         if (!isNoSuchTableError(err)) {
@@ -906,7 +906,7 @@ export class StageReusePlanner {
       try {
         segments = db
           .prepare(
-            'SELECT segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message FROM file_video_segments WHERE file_id = ? ORDER BY segment_index ASC'
+            'SELECT segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message FROM file_video_segments WHERE file_fingerprint = ? ORDER BY segment_index ASC'
           )
           .all(fingerprint) as any[]
       } catch (err) {
