@@ -74,6 +74,7 @@ export class LocalWorkflowService {
 
       const rawBaseAi = (unifiedConfig as any)?.baseAIConfig || manifest.engineParameters || {}
       const legacyPrompts = (unifiedConfig as any)?.advancedAIPrompts
+      const legacyUnitRec = (unifiedConfig as any)?.unitRecognition
       const baseAi = {
         ...rawBaseAi,
         ...(rawBaseAi.qualityScorePrompt === undefined &&
@@ -83,6 +84,14 @@ export class LocalWorkflowService {
         ...(rawBaseAi.tagGenerationPrompt === undefined &&
         typeof legacyPrompts?.tagPrompt === 'string'
           ? { tagGenerationPrompt: legacyPrompts.tagPrompt }
+          : {}),
+        ...(rawBaseAi.enableUnitRecognition === undefined &&
+        typeof legacyUnitRec?.enabled === 'boolean'
+          ? { enableUnitRecognition: legacyUnitRec.enabled }
+          : {}),
+        ...(rawBaseAi.unitRecognitionPrompt === undefined &&
+        typeof legacyUnitRec?.unitPrompt === 'string'
+          ? { unitRecognitionPrompt: legacyUnitRec.unitPrompt }
           : {})
       }
       // .ffw 导入强制清洗 [SLICE-07]：剥离底座字段、校准枚举与数值区间、白名单过滤插件清单

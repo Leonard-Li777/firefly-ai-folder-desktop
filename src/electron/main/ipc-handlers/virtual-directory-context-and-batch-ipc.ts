@@ -12,6 +12,7 @@ import {
 } from '../state'
 import type { LanguageCode } from '@firefly/types'
 import { UnitRecognitionService } from '@firefly/core-engine'
+import { resolveUnitRecognitionConfigForPath } from '../../runtime-services/system/workspace-analysis-context'
 import { createCoreEngineAdapters } from '../../adapters'
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine'
 
@@ -76,8 +77,7 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
     try {
       const adapters = await createCoreEngineAdapters()
       const recognizer = new UnitRecognitionService(adapters.fileSystem, adapters.logger)
-      const enableUnitRecognition =
-        ConfigOrchestrator.getInstance().getValue<boolean>('ENABLE_UNIT_RECOGNITION')
+      const { enableUnitRecognition } = await resolveUnitRecognitionConfigForPath(dirPath)
       const unitResult = await recognizer.recognizeDirectory(dirPath, !enableUnitRecognition)
       if (unitResult.isUnit) {
         const existingUnit = databaseService.db

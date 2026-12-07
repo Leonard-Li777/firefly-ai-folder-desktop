@@ -1,6 +1,7 @@
 import { AnalysisQueueItem, DirectoryContextAnalysis, LanguageCode } from '@firefly/types'
 import { LogCategory, logger, isPathEqual, isSubPath, normalizeForCache } from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
+import { resolveUnitRecognitionConfigForPath } from '../system/workspace-analysis-context'
 import { databaseService } from '../database/database-service'
 import { getJ13WorkspaceGeneration } from '../database/database-service/query-proxy'
 import { quotaChecker } from '../user-tier/quota-checker-proxy'
@@ -143,9 +144,11 @@ export class DirectoryProcessor {
       this.updateItemStatus(item.id, 'analyzing', 10)
       const unitRecognitionService = this.getDependencies().unitRecognitionService!
 
-      // 检查是否启用最小单元识别（控制可选识别器：设计工程/音频专辑/系列文件）
-      const enableUnitRecognition =
-        ConfigOrchestrator.getInstance().getValue<boolean>('ENABLE_UNIT_RECOGNITION')
+      // 按工作目录有效配置检查是否启用最小单元识别（目录覆盖 > 工作流默认 > 全局配置）
+      const { enableUnitRecognition } = await resolveUnitRecognitionConfigForPath(
+        item.path,
+        rootWorkspaceDir?.id
+      )
 
       // 始终运行内置识别器（系统目录/软件安装/缓存/虚拟环境/工程项目/游戏包/数据集）
       // 开关关闭时跳过可选识别器（设计工程/音频专辑/系列文件）

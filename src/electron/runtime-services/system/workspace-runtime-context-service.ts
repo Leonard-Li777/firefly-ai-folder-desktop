@@ -96,7 +96,9 @@ export class WorkspaceRuntimeContextService {
     userTier: 'free',
     tierReady: false,
     videoInferenceBackend: 'unknown',
-    hardwareInfo: null
+    hardwareInfo: null,
+    globalEnableUnitRecognition: false,
+    globalUnitRecognitionPrompt: ''
   }
 
   static getInstance(): WorkspaceRuntimeContextService {
@@ -205,6 +207,19 @@ export class WorkspaceRuntimeContextService {
     subscribeRuntimeContextChange(reason => {
       this.notifyChanged(reason)
     })
+
+    // 订阅全局最小单元识别配置变更，确保未绑定工作流的目录基线实时刷新
+    try {
+      const orchestrator = ConfigOrchestrator.getInstance()
+      orchestrator.on('value-change:ENABLE_UNIT_RECOGNITION', () => {
+        this.notifyChanged('global_unit_recognition_changed')
+      })
+      orchestrator.on('value-change:UNIT_RECOGNITION_PROMPT', () => {
+        this.notifyChanged('global_unit_recognition_changed')
+      })
+    } catch (error) {
+      logger.warn(LogCategory.SYSTEM, '[WorkspaceRuntimeContext] 订阅最小单元配置变更失败:', error)
+    }
 
     void this.refresh('cold_start')
   }
@@ -432,6 +447,18 @@ export class WorkspaceRuntimeContextService {
       logger.warn(LogCategory.SYSTEM, '[WorkspaceRuntimeContext] 读取硬件信息失败:', error)
     }
 
+    // 6. 全局最小单元识别默认设置（未绑定工作流目录的默认基线）
+    let globalEnableUnitRecognition = Boolean(this.snapshot.globalEnableUnitRecognition)
+    let globalUnitRecognitionPrompt = this.snapshot.globalUnitRecognitionPrompt ?? ''
+    try {
+      const cfg = ConfigOrchestrator.getInstance()
+      globalEnableUnitRecognition = Boolean(cfg.getValue<boolean>('ENABLE_UNIT_RECOGNITION'))
+      const rawUnitPrompt = cfg.getValue<string>('UNIT_RECOGNITION_PROMPT')
+      globalUnitRecognitionPrompt = typeof rawUnitPrompt === 'string' ? rawUnitPrompt.trim() : ''
+    } catch (error) {
+      logger.warn(LogCategory.SYSTEM, '[WorkspaceRuntimeContext] 读取全局最小单元配置失败:', error)
+    }
+
     this.snapshot = {
       isGenerativeAiEnabled,
       globalEmbeddingProfile,
@@ -441,7 +468,9 @@ export class WorkspaceRuntimeContextService {
       tierReady,
       // 显式视频推理后端属冷启动装配事实，refresh 重建快照时必须保留，不得静默丢失
       videoInferenceBackend: this.snapshot.videoInferenceBackend ?? 'unknown',
-      hardwareInfo
+      hardwareInfo,
+      globalEnableUnitRecognition,
+      globalUnitRecognitionPrompt
     }
   }
 
