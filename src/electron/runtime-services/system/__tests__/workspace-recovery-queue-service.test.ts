@@ -52,6 +52,7 @@ import {
   enqueueRecovery,
   clearRecoverableFiles
 } from '../workspace-recovery-queue-service'
+import { logger } from '@firefly/shared'
 import { databaseService } from '../../database/database-service'
 import { GENESIS_FILE_VIDEO_SEGMENTS_DDL } from '../../database/database'
 
@@ -275,7 +276,7 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     expect(lightItems[0].missingReasons).toEqual(['missing_document_content'])
   })
 
-  it('AC-4b (#154): pendingVideoIds 副查询不使用 SQL json_extract，wf.meta 脏 JSON 不抛错且已清除视频仍被 JS isCleared 过滤', () => {
+  it('AC-4b (#155): pendingVideoIds 副查询不使用 SQL json_extract，wf.meta 脏 JSON 不抛错且经 logger.warn 上报，已清除视频仍被 JS isCleared 过滤', () => {
     const now = Date.now()
     // 1. 脏 JSON meta（含 recovery_cleared 字样以同时穿透 JS isCleared 的 JSON.parse catch 容错）
     //    + 待续跑长视频（已有 asr，仅 pending_video 缺口）：不得抛 malformed JSON，应命中 pending_video
@@ -337,6 +338,7 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     ).run('seg_cleared_1', 'fp_video_cleared', 1, 300, 600, 'pending', 'hash1', now, now)
 
     const prepareSpy = vi.spyOn(db, 'prepare')
+    const warnSpy = vi.spyOn(logger, 'warn')
     let lightItems: ReturnType<typeof scanRecoverableFilesLight>
     let executedSqls: string[]
     try {
@@ -349,6 +351,12 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     const videoSql = executedSqls.find(s => s.includes('file_video_segments'))
     expect(videoSql).toBeDefined()
     expect(videoSql).not.toContain('json_extract(')
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining('workspace_files.meta 脏 JSON'),
+      expect.anything()
+    )
+    warnSpy.mockRestore()
     expect(lightItems.map(it => it.workspaceFileId)).toEqual([711])
     expect(lightItems[0].isPendingVideo).toBe(true)
     expect(lightItems[0].missingReasons).toEqual(['pending_video'])

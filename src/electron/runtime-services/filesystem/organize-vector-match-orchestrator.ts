@@ -7,7 +7,8 @@ import {
   concept,
   DIMENSION_CODES,
   CONTROLLED_CONCEPT_DETAILS,
-  getCanonicalConceptName
+  getCanonicalConceptName,
+  normalizeLogicalPath
 } from '@firefly/shared'
 import {
   PathCosineService,
@@ -124,14 +125,6 @@ function getAuthoritativeMediaConceptCodes(): Record<MediaDomainKey, string[]> {
     archive: Array.from(result.archive)
   }
   return cachedMediaConceptCodes
-}
-
-/** 规范化虚拟目录逻辑路径（仅用于相对路径匹配） */
-function normalizeDirPath(p: string): string {
-  return p
-    .replace(/\\/g, '/')
-    .replace(/^\/+|\/+$/g, '')
-    .trim()
 }
 
 /** 向量 L2 归一化；零向量返回 null */
@@ -339,7 +332,7 @@ export class OrganizeVectorMatchOrchestrator {
     // 构建规范化目录路径 -> 原始候选路径映射
     const normToOriginalPath = new Map<string, string>()
     for (const p of paths) {
-      normToOriginalPath.set(normalizeDirPath(p), p)
+      normToOriginalPath.set(normalizeLogicalPath(p), p)
     }
 
     const dirToFps = new Map<string, string[]>()
@@ -362,7 +355,7 @@ export class OrganizeVectorMatchOrchestrator {
       }>
 
       for (const row of rows) {
-        const normRel = normalizeDirPath(row.relative_path)
+        const normRel = normalizeLogicalPath(row.relative_path)
         const lastSlash = normRel.lastIndexOf('/')
         if (lastSlash <= 0) continue
         const dirNorm = normRel.slice(0, lastSlash)
