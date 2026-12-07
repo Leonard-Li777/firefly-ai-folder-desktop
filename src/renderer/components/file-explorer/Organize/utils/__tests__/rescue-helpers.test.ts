@@ -128,4 +128,61 @@ describe('rescue-helpers 与 reshapeDirectoryTree 三层保护', () => {
     expect(clean.map(f => f.fileId)).toEqual([2])
     expect(getDirectoryStructureFingerprint(tree, { excludeUnclassified: true })).toBe('工作')
   })
+
+  it('applyRescueDelta 正确归入含空格与 & 的英文已有目录，并允许新建带空格英文目录', () => {
+    const latestTree: VirtualDirectoryNode[] = [
+      {
+        name: '01-Common software shortcuts',
+        parent: null,
+        files: [],
+        subdirectories: [
+          {
+            name: 'Gaming & Entertainment',
+            parent: '01-Common software shortcuts',
+            files: [],
+            subdirectories: [],
+            fileCount: 0,
+            totalSize: 0
+          }
+        ],
+        fileCount: 0,
+        totalSize: 0
+      },
+      {
+        name: SENTINEL_NAMES.UNCLASSIFIED,
+        parent: null,
+        files: [
+          { fileId: 101, name: 'steam.lnk' } as any,
+          { fileId: 102, name: 'notes.md' } as any
+        ],
+        subdirectories: [],
+        fileCount: 2,
+        totalSize: 0
+      }
+    ]
+
+    const { tree, appliedFileMap, createdDirPaths } = applyRescueDelta(latestTree, [
+      {
+        fileId: '101',
+        dirPath: '01-Common software shortcuts/Gaming & Entertainment',
+        isNew: false,
+        reason: 'Gaming shortcut'
+      },
+      {
+        fileId: '102',
+        dirPath: '02-Personal Notes/Daily Memo',
+        isNew: true,
+        reason: 'Daily note'
+      }
+    ])
+
+    expect(appliedFileMap.get('101')).toBe('01-Common software shortcuts/Gaming & Entertainment')
+    expect(appliedFileMap.get('102')).toBe('02-Personal Notes/Daily Memo')
+    expect(createdDirPaths).toEqual(['02-Personal Notes/Daily Memo'])
+
+    const gamingDir = tree[0].subdirectories[0]
+    expect(gamingDir.files.map((f: any) => f.fileId)).toEqual([101])
+    const unclass = tree.find(n => n.name === SENTINEL_NAMES.UNCLASSIFIED)!
+    expect(unclass.files).toHaveLength(0)
+  })
 })
