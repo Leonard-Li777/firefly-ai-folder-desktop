@@ -6,8 +6,8 @@ import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 
 export interface FooterSecondaryBannerProps {
-  secondaryBanner: 'error' | 'recommendation' | 'first_run_guide' | null
-  guideVariant: 'install_engine' | 'setup_model' | 'engine_offline' | null
+  secondaryBanner: 'error' | 'recommendation' | 'first_run_guide' | 'none' | null
+  guideVariant: 'install_engine' | 'setup_model' | 'engine_offline' | 'none' | null
   isCpuMode: boolean
   errorIdSuffix: string
   finalErrorMessage: string
