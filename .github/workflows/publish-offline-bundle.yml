@@ -1,6 +1,71 @@
 name: publish-offline-bundle
 
 on:
+  workflow_call:
+    inputs:
+      ref:
+        description: '根仓分支或 SHA（默认 release）'
+        required: false
+        type: string
+        default: 'release'
+      version:
+        description: '离线总包版本号'
+        required: false
+        type: string
+        default: ''
+      keep:
+        description: '历史版本保留数'
+        required: false
+        type: string
+        default: '2'
+      mode:
+        description: '发布运行模式 (release | local | r2 | github)'
+        required: false
+        type: string
+        default: 'release'
+      fetch_missing_resources:
+        description: '是否在缺少本地缓存时自动从 CDN / GitHub Release 拉取依赖资源'
+        required: false
+        type: boolean
+        default: true
+      deploy_marketing:
+        description: '离线包发布成功后是否跨仓回调部署官网'
+        required: false
+        type: boolean
+        default: false
+      publish_mode:
+        description: 'candidate | official'
+        required: false
+        type: string
+        default: 'official'
+      orchestration_id:
+        description: '编排器追踪 ID'
+        required: false
+        type: string
+        default: ''
+    secrets:
+      PRO_SUBMODULE_TOKEN:
+        required: true
+      OFFLINE_BUNDLE_PRIVATE_KEY:
+        required: true
+      RELEASE_PROMOTE_TOKEN:
+        required: false
+      GH_PAT:
+        required: false
+      R2_ACCOUNT_ID:
+        required: false
+      R2_ACCESS_KEY_ID:
+        required: false
+      R2_SECRET_ACCESS_KEY:
+        required: false
+      R2_BUCKET_NAME:
+        required: false
+      ENV_BASE:
+        required: false
+    outputs:
+      bundle_version:
+        description: '本次产出的离线总包版本号'
+        value: ${{ jobs.build-and-publish.outputs.bundle_version }}
   push:
     branches:
       - release
@@ -57,7 +122,9 @@ jobs:
   build-and-publish:
     name: 离线插件总包构建与双端发布 (Public Runner)
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
+    outputs:
+      bundle_version: ${{ steps.parse_ver.outputs.target_version }}
     steps:
       - name: 校验跨仓私有子模块凭据非空
         shell: bash

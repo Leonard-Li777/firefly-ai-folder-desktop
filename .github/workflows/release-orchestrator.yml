@@ -191,3 +191,63 @@ jobs:
           ORCHESTRATION_ID: ${{ needs.stage0-detect.outputs.orchestration_id }}
           SIBLING_REPOS: Leonard-Li777/firefly-omni,Leonard-Li777/firefly-ai-engine
         run: node scripts/ci/stage1-engine-dispatcher.cjs cancel
+
+  stage2-resource-pipeline:
+    name: Stage 2 · Resource & Plugin Pipeline
+    needs: [stage0-detect, stage0-5-guard, stage1-omni, stage1-engine]
+    if: >-
+      ${{ always() && !cancelled() && inputs.dry_run == false &&
+      needs.stage0-detect.result == 'success' &&
+      (needs.stage0-5-guard.result == 'success' || needs.stage0-5-guard.result == 'skipped') &&
+      (needs.stage1-omni.result == 'success' || needs.stage1-omni.result == 'skipped') &&
+      (needs.stage1-engine.result == 'success' || needs.stage1-engine.result == 'skipped') &&
+      needs.stage0-detect.outputs.need_stage2 == 'true' }}
+    uses: ./.github/workflows/resource-pipeline.yml
+    with:
+      ref: ${{ needs.stage0-detect.outputs.target_sha }}
+      mode: full-release
+      stages: auto
+      publish_mode: ${{ needs.stage0-detect.outputs.publish_mode }}
+      candidate_version: ${{ needs.stage0-detect.outputs.candidate_version }}
+      orchestration_id: ${{ needs.stage0-detect.outputs.orchestration_id }}
+    secrets:
+      PRO_SUBMODULE_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+      PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+      RELEASE_PROMOTE_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+      SEMANTIC_PACK_KEY: ${{ secrets.SEMANTIC_PACK_KEY }}
+      FFP_MASTER_KEY_HEX: ${{ secrets.FFP_MASTER_KEY_HEX }}
+      OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+
+  stage3b-offline-bundle:
+    name: Stage 3b · Offline Plugin Bundle (Pre-Desktop)
+    needs: [stage0-detect, stage0-5-guard, stage1-omni, stage1-engine, stage2-resource-pipeline]
+    if: >-
+      ${{ always() && !cancelled() && inputs.dry_run == false &&
+      needs.stage0-detect.result == 'success' &&
+      (needs.stage0-5-guard.result == 'success' || needs.stage0-5-guard.result == 'skipped') &&
+      (needs.stage1-omni.result == 'success' || needs.stage1-omni.result == 'skipped') &&
+      (needs.stage1-engine.result == 'success' || needs.stage1-engine.result == 'skipped') &&
+      (needs.stage2-resource-pipeline.result == 'success' || needs.stage2-resource-pipeline.result == 'skipped') &&
+      needs.stage0-detect.outputs.need_offline_bundle == 'true' }}
+    uses: ./.github/workflows/publish-offline-bundle.yml
+    with:
+      ref: ${{ needs.stage0-detect.outputs.target_sha }}
+      version: ${{ needs.stage0-detect.outputs.candidate_version }}
+      mode: release
+      deploy_marketing: false
+      publish_mode: ${{ needs.stage0-detect.outputs.publish_mode }}
+      orchestration_id: ${{ needs.stage0-detect.outputs.orchestration_id }}
+    secrets:
+      PRO_SUBMODULE_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+      OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
+      RELEASE_PROMOTE_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      ENV_BASE: ${{ secrets.ENV_BASE }}
