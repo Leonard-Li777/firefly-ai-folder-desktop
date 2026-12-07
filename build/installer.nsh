@@ -36,6 +36,14 @@
 ;   - 含 "-intl" 且紧邻 ".", " ", "(" 或结尾 -> 写入 app_env.json ({"region": "intl"})
 ;   - 未命中（如 GitHub Release 无后缀母包或改名转发包）-> 不写任何文件，交由 ADR-0083 启动后双区兜底
 !macro ffWriteRegionFromExeFilename
+    Push $R2
+    Push $R3
+    Push $R4
+    Push $R5
+    Push $R6
+    Push $R7
+    Push $R9
+
     ${ifNot} ${isUpdated}
         ${unless} ${FileExists} "$INSTDIR\app_env.json"
             ${unless} ${FileExists} "$INSTDIR\.region_cn"
@@ -77,13 +85,29 @@
                     FileOpen $R7 "$INSTDIR\app_env.json" w
                     ${unless} ${Errors}
                         FileWrite $R7 '{"region": "cn"}'
-                        FileClose $R7
-                    ${endunless}
-                    ClearErrors
-                    FileOpen $R7 "$INSTDIR\.region_cn" w
-                    ${unless} ${Errors}
-                        FileWrite $R7 "1"
-                        FileClose $R7
+                        ${if} ${Errors}
+                            FileClose $R7
+                            Delete "$INSTDIR\app_env.json"
+                            DetailPrint "RegionSeed: 写入 app_env.json 失败，已清理残片并交由 ADR-0083 兜底"
+                        ${else}
+                            FileClose $R7
+                            ClearErrors
+                            FileOpen $R7 "$INSTDIR\.region_cn" w
+                            ${unless} ${Errors}
+                                FileWrite $R7 "1"
+                                ${if} ${Errors}
+                                    FileClose $R7
+                                    Delete "$INSTDIR\.region_cn"
+                                    DetailPrint "RegionSeed: 写入 .region_cn 失败"
+                                ${else}
+                                    FileClose $R7
+                                ${endif}
+                            ${else}
+                                DetailPrint "RegionSeed: 打开 .region_cn 失败"
+                            ${endunless}
+                        ${endif}
+                    ${else}
+                        DetailPrint "RegionSeed: 打开 app_env.json 失败，交由 ADR-0083 兜底"
                     ${endunless}
                     ClearErrors
                 ${elseif} $R9 == "intl"
@@ -91,13 +115,29 @@
                     FileOpen $R7 "$INSTDIR\app_env.json" w
                     ${unless} ${Errors}
                         FileWrite $R7 '{"region": "intl"}'
-                        FileClose $R7
+                        ${if} ${Errors}
+                            FileClose $R7
+                            Delete "$INSTDIR\app_env.json"
+                            DetailPrint "RegionSeed: 写入 app_env.json 失败，已清理残片并交由 ADR-0083 兜底"
+                        ${else}
+                            FileClose $R7
+                        ${endif}
+                    ${else}
+                        DetailPrint "RegionSeed: 打开 app_env.json 失败，交由 ADR-0083 兜底"
                     ${endunless}
                     ClearErrors
                 ${endif}
             ${endunless}
         ${endunless}
     ${endif}
+
+    Pop $R9
+    Pop $R7
+    Pop $R6
+    Pop $R5
+    Pop $R4
+    Pop $R3
+    Pop $R2
 !macroend
 
 ; ── 三态区域解析（对齐 worktree-env.ts 与快捷方式命名判定）──
