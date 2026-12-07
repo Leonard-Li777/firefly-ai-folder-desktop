@@ -56,7 +56,8 @@ vi.mock('@firefly/shared', () => ({
     debug: vi.fn()
   },
   LogCategory: { SYSTEM: 'SYSTEM' },
-  isTestEnvironment: () => mockIsTestEnv
+  isTestEnvironment: () => mockIsTestEnv,
+  isE2ETestEnvironment: () => false
 }))
 
 vi.mock('../../../main/worktree-env', () => ({
