@@ -1025,7 +1025,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -1241,8 +1241,8 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2029,8 +2029,8 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2421,7 +2421,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -4586,7 +4586,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9006,7 +9006,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9970,7 +9970,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10620,8 +10620,8 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10944,7 +10944,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -11710,7 +11710,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -12038,7 +12038,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -13062,7 +13062,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -17210,7 +17210,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -18566,8 +18566,8 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -21867,7 +21867,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22344,8 +22344,8 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22588,8 +22588,8 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
-        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22831,7 +22831,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23094,7 +23094,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23636,7 +23636,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -24179,7 +24179,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25614,7 +25614,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25916,7 +25916,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
-        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },

@@ -75,7 +75,7 @@
     }
   },
   "useTheme must be used within a ThemeProvider": {
-    "en-US": "UseTheme must be used within a ThemeProvider",
+    "en-US": "useTheme must be used within a ThemeProvider",
     "es-ES": "useTheme debe usarse dentro de un ThemeProvider",
     "ar-EG": "يجب استخدام useTheme داخل ThemeProvider",
     "pt-PT": "useTheme deve ser utilizado dentro de um ThemeProvider",
@@ -89,6 +89,7 @@
     "$reviewed": {
       "ar-EG": "ca3829e9",
       "de-DE": "9959873b",
+      "en-US": "bab36240",
       "es-ES": "4d693ff0",
       "fr-FR": "7feabcb5",
       "ja-JP": "9b013831",

@@ -10,7 +10,7 @@
     "fr-FR": "La langue change... veuillez patienter",
     "ko-KR": "언어를 전환하는 중입니다...잠시 기다려 주십시오",
     "$files": [
-      "src/renderer/components/settings/interface-settings.tsx(20218-20235)",
+      "src/renderer/components/settings/interface-settings.tsx(20233-20250)",
       "src/renderer/components/settings/interface-settings.tsx(2871-2888)"
     ],
     "$id": 7814,
@@ -36,7 +36,7 @@
     "de-DE": "Sprache wurde gewechselt, Seite wird aktualisiert...",
     "fr-FR": "La langue a été changée, la page est en cours de rafraîchissement...",
     "ko-KR": "언어가 전환되었습니다. 페이지를 새로 고치는 중...",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(3090-3109)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(3105-3124)"],
     "$id": 2815,
     "$reviewed": {
       "ar-EG": "920ae209",
@@ -60,7 +60,7 @@
     "de-DE": "Die Sprachumschaltung ist fehlgeschlagen. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec du changement de langue, veuillez réessayer",
     "ko-KR": "언어를 전환하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(3306-3320)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(3321-3335)"],
     "$id": 2910,
     "$reviewed": {
       "ar-EG": "aa0e920e",
@@ -84,7 +84,7 @@
     "de-DE": "Helles Design",
     "fr-FR": "Thème clair",
     "ko-KR": "라이트 테마",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(3910-3918)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(3925-3933)"],
     "$id": 3118,
     "$reviewed": {
       "ar-EG": "bfccc897",
@@ -108,7 +108,7 @@
     "de-DE": "Immer helle Oberfläche verwenden",
     "fr-FR": "Utiliser toujours une interface claire",
     "ko-KR": "항상 라이트 인터페이스 사용",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(3934-3946)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(3949-3961)"],
     "$id": 3119,
     "$reviewed": {
       "ar-EG": "e0df6acd",
@@ -132,7 +132,7 @@
     "de-DE": "Dunkles Design",
     "fr-FR": "Thème sombre",
     "ko-KR": "다크 테마",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(3981-3989)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(3996-4004)"],
     "$id": 3120,
     "$reviewed": {
       "ar-EG": "b022df27",
@@ -156,7 +156,7 @@
     "de-DE": "Immer dunkle Oberfläche verwenden",
     "fr-FR": "Utiliser toujours une interface sombre",
     "ko-KR": "항상 다크 인터페이스 사용",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4005-4017)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4020-4032)"],
     "$id": 3121,
     "$reviewed": {
       "ar-EG": "c3b1ee9e",
@@ -180,7 +180,7 @@
     "de-DE": "Systemeinstellung folgen",
     "fr-FR": "Suivre le système",
     "ko-KR": "시스템 설정 따르기",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4052-4060)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4067-4075)"],
     "$id": 3122,
     "$reviewed": {
       "ar-EG": "d7376184",
@@ -204,7 +204,7 @@
     "de-DE": "Automatisch gemäß Systemeinstellung wechseln",
     "fr-FR": "Basculer automatiquement selon les paramètres du système",
     "ko-KR": "시스템 설정에 따라 자동 전환",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4076-4090)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4091-4105)"],
     "$id": 3123,
     "$reviewed": {
       "ar-EG": "344ba6e3",
@@ -228,7 +228,7 @@
     "de-DE": "Oberflächeneinstellungen",
     "fr-FR": "Paramètres de l'interface",
     "ko-KR": "인터페이스 설정",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4484-4492)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4499-4507)"],
     "$id": 3128,
     "$reviewed": {
       "ar-EG": "e742b827",
@@ -252,7 +252,7 @@
     "de-DE": "Aussehen und Verhalten der Anwendung anpassen",
     "fr-FR": "Personnaliser l'apparence et le comportement de l'interface de l'application",
     "ko-KR": "앱의 외관 및 인터페이스 동작을 사용자 정의",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4554-4571)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4569-4586)"],
     "$id": 3129,
     "$reviewed": {
       "ar-EG": "def0dcd3",
@@ -276,7 +276,7 @@
     "de-DE": "Beim Schließen in den Tray minimieren",
     "fr-FR": "Minimiser dans la barre d'état système lors de la fermeture",
     "ko-KR": "닫혀 있으면 트레이로 최소화하세요.",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(4932-4946)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(4947-4961)"],
     "$id": 7982,
     "$reviewed": {
       "ar-EG": "5fd17a04",
@@ -300,7 +300,7 @@
     "de-DE": "Bei Schließung des Hauptfensters wird die Anwendung in den Tray unten rechts ausgeblendet. Die Anwendung kann über das Tray-Symbol erneut geöffnet werden.",
     "fr-FR": "Lors de la fermeture de la fenêtre principale, l'application se cache dans la barre d'état système en bas à droite ; l'icône de la barre d'état permet de rouvrir l'application",
     "ko-KR": "메인 창이 닫히면 시스템 오른쪽 하단에 있는 트레이에 애플리케이션이 숨겨집니다. 트레이 아이콘을 통해 애플리케이션을 다시 열 수 있습니다.",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(5043-5080)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(5058-5095)"],
     "$id": 7983,
     "$reviewed": {
       "ar-EG": "edbfb27f",
@@ -324,7 +324,7 @@
     "de-DE": "Designmodus",
     "fr-FR": "Mode de thème",
     "ko-KR": "테마 모드",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(5591-5599)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(5606-5614)"],
     "$id": 3130,
     "$reviewed": {
       "ar-EG": "bb6b1708",
@@ -348,7 +348,7 @@
     "de-DE": "Visuelles Erscheinungsbild (Hell/Dunkel) der Anwendung wählen",
     "fr-FR": "Choisir l'apparence visuelle claire ou sombre de l'application",
     "ko-KR": "앱의 밝고 어두운 시각적 모양을 선택하세요.",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(5673-5688)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(5688-5703)"],
     "$id": 7984,
     "$reviewed": {
       "ar-EG": "5444590e",
@@ -372,7 +372,7 @@
     "de-DE": "Farbschema",
     "fr-FR": "Schéma de couleurs",
     "ko-KR": "색상 구성",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(11652-11660)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(11667-11675)"],
     "$id": 3132,
     "$reviewed": {
       "ar-EG": "bfe02119",
@@ -396,7 +396,7 @@
     "de-DE": "Das Farbthema der Anwendung auswählen",
     "fr-FR": "Choisir la palette de couleurs du thème de l'application",
     "ko-KR": "앱의 테마 색상 선택",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(11734-11747)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(11749-11762)"],
     "$id": 3133,
     "$reviewed": {
       "ar-EG": "5f897989",
@@ -420,7 +420,7 @@
     "de-DE": "Oberflächensprache",
     "fr-FR": "Langue de l'interface",
     "ko-KR": "인터페이스 언어",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15541-15549)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15556-15564)"],
     "$id": 3134,
     "$reviewed": {
       "ar-EG": "7cdac228",
@@ -444,7 +444,7 @@
     "de-DE": "Die Sprache für die Anzeige der Benutzeroberfläche auswählen",
     "fr-FR": "Choisir la langue d'affichage de l'interface de l'application",
     "ko-KR": "앱 인터페이스에 표시될 언어 선택",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15636-15651)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15651-15666)"],
     "$id": 3135,
     "$reviewed": {
       "ar-EG": "1fbff8d6",
@@ -468,7 +468,7 @@
     "de-DE": "Sprache auswählen",
     "fr-FR": "Sélectionner la langue",
     "ko-KR": "언어 선택",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15960-15968)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15975-15983)"],
     "$id": 3137,
     "$reviewed": {
       "ar-EG": "bf193eb5",
@@ -492,7 +492,7 @@
     "de-DE": "Etikettenanzeige",
     "fr-FR": "Affichage des étiquettes",
     "ko-KR": "태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(16798-16806)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(16813-16821)"],
     "$id": 3140,
     "$reviewed": {
       "ar-EG": "664bae25",
@@ -516,7 +516,7 @@
     "de-DE": "Das Anzeigeverhalten von Etiketten im virtuellen Verzeichnis steuern",
     "fr-FR": "Contrôler le comportement d’affichage des étiquettes dans les répertoires virtuels",
     "ko-KR": "가상 디렉터리에서 태그의 표시 방식 제어",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(16899-16917)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(16914-16932)"],
     "$id": 3141,
     "$reviewed": {
       "ar-EG": "4ae7420a",
@@ -540,7 +540,7 @@
     "de-DE": "Leere Etiketten anzeigen",
     "fr-FR": "Afficher les étiquettes vides",
     "ko-KR": "빈 태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(17562-17571)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(17577-17586)"],
     "$id": 3142,
     "$reviewed": {
       "ar-EG": "28d80505",
@@ -564,7 +564,7 @@
     "de-DE": "Etiketten mit einer Dateianzahl von 0 im Dimensions-Etikettenbaum anzeigen",
     "fr-FR": "Afficher dans l’arborescence des étiquettes dimensionnelles les étiquettes dont le nombre de fichiers est égal à 0",
     "ko-KR": "차원 태그 트리에서 파일 수가 0인 태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(17702-17723)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(17717-17738)"],
     "$id": 3143,
     "$reviewed": {
       "ar-EG": "c8871cda",
@@ -588,7 +588,7 @@
     "de-DE": "Warnung bei Sprachwechsel",
     "fr-FR": "Avertissement concernant le changement de langue",
     "ko-KR": "언어 변경 경고",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18316-18326)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18331-18341)"],
     "$id": 3148,
     "$reviewed": {
       "ar-EG": "e07972b4",
@@ -612,7 +612,7 @@
     "de-DE": "Das erstellte Arbeitsverzeichnis unterstützt keinen Sprachwechsel, da die Sprache der analysierten Dateien nicht mit der neuen Sprachumgebung übereinstimmt. Sie können jederzeit zurück zur ursprünglichen Sprache wechseln, um den Zustand wiederherzustellen",
     "fr-FR": "Le répertoire de travail créé ne prend pas en charge le changement de langue, car la langue des fichiers analysés ne correspond pas au nouveau paramètre régional. Vous pouvez à tout moment revenir à la langue précédente pour restaurer le fonctionnement.",
     "ko-KR": "생성된 작업 디렉토리는 언어 전환을 지원하지 않습니다. 분석된 파일의 언어가 새로운 언어 환경과 일치하지 않기 때문입니다. 언제든지 언어를 다시 전환하여 복구할 수 있습니다",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18482-18553)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18497-18568)"],
     "$id": 3068,
     "$reviewed": {
       "ar-EG": "f532ffcb",
@@ -636,7 +636,7 @@
     "de-DE": "Abbrechen",
     "fr-FR": "Annuler",
     "ko-KR": "취소",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18917-18923)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18932-18938)"],
     "$id": 3152,
     "$reviewed": {
       "ar-EG": "e776b020",
@@ -660,7 +660,7 @@
     "de-DE": "Fortfahren",
     "fr-FR": "Continuer",
     "ko-KR": "계속",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(19357-19363)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(19372-19378)"],
     "$id": 3153,
     "$reviewed": {
       "ar-EG": "b1f6bc26",
@@ -684,7 +684,7 @@
     "de-DE": "Initialisieren von Datenbank- und Konfigurationsdateien",
     "fr-FR": "Initialisation de la base de données et des fichiers de configuration",
     "ko-KR": "데이터베이스 및 구성 파일 초기화",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(20318-20335)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(20333-20350)"],
     "$id": 8972,
     "$reviewed": {
       "ar-EG": "5a97f714",

@@ -98,7 +98,7 @@
   "已选择 {count} 个项目": {
     "en-US": "{count} items selected",
     "es-ES": "{count} elementos seleccionados",
-    "ar-EG": "{count} العناصر المحددة",
+    "ar-EG": "تم تحديد {count} عنصر",
     "pt-PT": "{count} itens selecionados",
     "ru-RU": "Выбрано {count} элементов",
     "ja-JP": "{count} 個のアイテムが選択されました",
@@ -106,7 +106,18 @@
     "fr-FR": "{count} éléments sélectionnés",
     "ko-KR": "{count}개 항목이 선택됨",
     "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14611-14630)"],
-    "$id": 33535
+    "$id": 33535,
+    "$reviewed": {
+      "ar-EG": "8df95676",
+      "de-DE": "7caf5eb9",
+      "en-US": "28d6ab6b",
+      "es-ES": "df196ee0",
+      "fr-FR": "4d735c02",
+      "ja-JP": "68e5bb13",
+      "ko-KR": "e411cbeb",
+      "pt-PT": "e8b35cf6",
+      "ru-RU": "61c92f2a"
+    }
   },
   "批量重新分析": {
     "en-US": "Batch reanalysis",
@@ -223,11 +234,22 @@
     "pt-PT": "Limpar seleção",
     "ru-RU": "Очистить выбор",
     "ja-JP": "選択をクリア",
-    "de-DE": "Klare Auswahl",
+    "de-DE": "Auswahl aufheben",
     "fr-FR": "Effacer la sélection",
-    "ko-KR": "선택 취소",
+    "ko-KR": "선택 해제",
     "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14806-14814)"],
-    "$id": 33536
+    "$id": 33536,
+    "$reviewed": {
+      "ar-EG": "ee6697f6",
+      "de-DE": "b69fd365",
+      "en-US": "247fd631",
+      "es-ES": "b1a3de2e",
+      "fr-FR": "d8753c15",
+      "ja-JP": "6827e553",
+      "ko-KR": "bf3e2aa4",
+      "pt-PT": "1c593aea",
+      "ru-RU": "4bae737b"
+    }
   },
   "正在搜索...": {
     "en-US": "Searching...",
@@ -843,6 +865,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -1001,6 +1024,7 @@
       "en-US": "9ee51142",
       "es-ES": "28b533d5",
       "fr-FR": "e9c4d24b",
+      "ja-JP": "f947984e",
       "ko-KR": "a6e64daf",
       "pt-PT": "1127e973",
       "ru-RU": "68174efc"
@@ -1012,7 +1036,7 @@
     "ar-EG": "يصف",
     "pt-PT": "Descrever",
     "ru-RU": "описывать",
-    "ja-JP": "説明する",
+    "ja-JP": "説明",
     "de-DE": "Beschreiben",
     "fr-FR": "Décrire",
     "ko-KR": "설명하다",
@@ -1026,6 +1050,7 @@
       "en-US": "60630704",
       "es-ES": "986c26a0",
       "fr-FR": "70ccb0eb",
+      "ja-JP": "f6c2c8d0",
       "ko-KR": "1e81e222",
       "pt-PT": "537ea986",
       "ru-RU": "7b47eda2"
@@ -1103,6 +1128,7 @@
       "en-US": "89b86ab0",
       "es-ES": "00943388",
       "fr-FR": "6619264a",
+      "ja-JP": "31eecb3d",
       "ko-KR": "1a723e1d",
       "pt-PT": "00943388",
       "ru-RU": "ed3f0e50"
@@ -1128,6 +1154,7 @@
       "en-US": "18e37ac7",
       "es-ES": "fad2daf9",
       "fr-FR": "4b77b38f",
+      "ja-JP": "ceb11f85",
       "ko-KR": "0a75e4f0",
       "pt-PT": "b8a00a49",
       "ru-RU": "f7142342"
@@ -1137,16 +1164,27 @@
     "en-US": "Restore default column width",
     "es-ES": "Restaurar el ancho de columna predeterminado",
     "ar-EG": "استعادة عرض العمود الافتراضي",
-    "pt-PT": "Restaurar a largura padrão da coluna",
+    "pt-PT": "Repor a largura predefinida da coluna",
     "ru-RU": "Восстановить ширину столбца по умолчанию",
-    "ja-JP": "デフォルトの列幅を復元する",
+    "ja-JP": "デフォルトの列幅に戻す",
     "de-DE": "Standardspaltenbreite wiederherstellen",
     "fr-FR": "Restaurer la largeur de colonne par défaut",
     "ko-KR": "기본 열 너비 복원",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(3117-3127)"
     ],
-    "$id": 33543
+    "$id": 33543,
+    "$reviewed": {
+      "ar-EG": "c2210c58",
+      "de-DE": "06b405d6",
+      "en-US": "952412b4",
+      "es-ES": "d4a3f512",
+      "fr-FR": "b70559b9",
+      "ja-JP": "7b27949f",
+      "ko-KR": "971e51dd",
+      "pt-PT": "27e503d0",
+      "ru-RU": "2fca9361"
+    }
   },
   "智能文件名": {
     "en-US": "Smart file name",
@@ -1408,19 +1446,30 @@
     }
   },
   "原文件已在磁盘上丢失，无法拖出": {
-    "en-US": "The original file has been lost on the disk and cannot be dragged out",
+    "en-US": "The original file is missing from disk and cannot be dragged out",
     "es-ES": "El archivo original se ha perdido en el disco y no se puede arrastrar.",
     "ar-EG": "لقد تم فقدان الملف الأصلي على القرص ولا يمكن سحبه للخارج",
-    "pt-PT": "O arquivo original foi perdido no disco e não pode ser arrastado",
+    "pt-PT": "O ficheiro original desapareceu do disco e não pode ser arrastado",
     "ru-RU": "Исходный файл потерян на диске и его невозможно перетащить.",
     "ja-JP": "元のファイルがディスク上で失われたため、ドラッグして取り出すことができません",
     "de-DE": "Die Originaldatei ist auf der Festplatte verloren gegangen und kann nicht herausgezogen werden",
-    "fr-FR": "Le fichier original a été perdu sur le disque et ne peut pas être retiré",
+    "fr-FR": "Le fichier d'origine est introuvable sur le disque et ne peut pas être glissé hors de l'application",
     "ko-KR": "원본 파일이 디스크에서 손실되어 끌어낼 수 없습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/native-drag-utils.ts(1201-1220)"
     ],
-    "$id": 33544
+    "$id": 33544,
+    "$reviewed": {
+      "ar-EG": "f1ab4dc8",
+      "de-DE": "ee2f5063",
+      "en-US": "e5f72a4e",
+      "es-ES": "b9308c1c",
+      "fr-FR": "2cb27c7a",
+      "ja-JP": "7786c1ff",
+      "ko-KR": "ba8dc22b",
+      "pt-PT": "e68c12fa",
+      "ru-RU": "4614248c"
+    }
   },
   "相似度": {
     "en-US": "Similarity",
@@ -2137,16 +2186,27 @@
     "en-US": "Open this clip in an external player",
     "es-ES": "Abrir este clip en un reproductor externo",
     "ar-EG": "افتح هذا المقطع في مشغل خارجي",
-    "pt-PT": "Abra este clipe em um player externo",
+    "pt-PT": "Abrir este clipe num reprodutor externo",
     "ru-RU": "Откройте этот клип во внешнем проигрывателе",
-    "ja-JP": "このクリップを外部プレーヤーで開きます",
-    "de-DE": "Öffnen Sie diesen Clip in einem externen Player",
+    "ja-JP": "このクリップを外部プレーヤーで開く",
+    "de-DE": "Diesen Clip in einem externen Player öffnen",
     "fr-FR": "Ouvrir ce clip dans un lecteur externe",
-    "ko-KR": "외부 플레이어에서 이 클립을 엽니다.",
+    "ko-KR": "외부 플레이어에서 이 클립 열기",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
     ],
-    "$id": 35079
+    "$id": 35079,
+    "$reviewed": {
+      "ar-EG": "9c3e8f7a",
+      "de-DE": "fead10f0",
+      "en-US": "d5a9b8a0",
+      "es-ES": "d01aa7e0",
+      "fr-FR": "277e5fd3",
+      "ja-JP": "4f5138a4",
+      "ko-KR": "91fe2c2d",
+      "pt-PT": "87246785",
+      "ru-RU": "4c338bfa"
+    }
   },
   "复制文件路径": {
     "en-US": "Copy file path",

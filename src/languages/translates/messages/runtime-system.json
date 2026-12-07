@@ -281,7 +281,18 @@
     "fr-FR": "Ouvrir la fenêtre principale",
     "ko-KR": "메인 창 열기",
     "$files": ["src/electron/runtime-services/system/tray-service.ts(2713-2722)"],
-    "$id": 35593
+    "$id": 35593,
+    "$reviewed": {
+      "ar-EG": "8f113475",
+      "de-DE": "1cf12f6b",
+      "en-US": "4ba8e405",
+      "es-ES": "a287122d",
+      "fr-FR": "0f8b19c4",
+      "ja-JP": "bf9323f6",
+      "ko-KR": "ad812cf1",
+      "pt-PT": "5490b75e",
+      "ru-RU": "0ab4cf9b"
+    }
   },
   "未添加工作目录": {
     "en-US": "No working directory added",
@@ -294,7 +305,18 @@
     "fr-FR": "Aucun répertoire de travail ajouté",
     "ko-KR": "작업 디렉터리가 추가되지 않았습니다.",
     "$files": ["src/electron/runtime-services/system/tray-service.ts(2907-2918)"],
-    "$id": 35594
+    "$id": 35594,
+    "$reviewed": {
+      "ar-EG": "42c8f3e8",
+      "de-DE": "179b75a6",
+      "en-US": "8f03e07e",
+      "es-ES": "a1d8e6b0",
+      "fr-FR": "e5f23e70",
+      "ja-JP": "d8a5ad4c",
+      "ko-KR": "a5425e58",
+      "pt-PT": "bdf139d9",
+      "ru-RU": "fdce7dec"
+    }
   },
   "设置": {
     "en-US": "Set up",
@@ -322,16 +344,27 @@
   },
   "退出": {
     "en-US": "Quit",
-    "es-ES": "Abandonar",
-    "ar-EG": "يترك",
-    "pt-PT": "Desistir",
-    "ru-RU": "покидать",
-    "ja-JP": "やめる",
-    "de-DE": "Aufhören",
+    "es-ES": "Salir",
+    "ar-EG": "خروج",
+    "pt-PT": "Sair",
+    "ru-RU": "Выйти",
+    "ja-JP": "終了",
+    "de-DE": "Beenden",
     "fr-FR": "Quitter",
-    "ko-KR": "그만두다",
+    "ko-KR": "종료",
     "$files": ["src/electron/runtime-services/system/tray-service.ts(4030-4036)"],
-    "$id": 35596
+    "$id": 35596,
+    "$reviewed": {
+      "ar-EG": "a8bdc009",
+      "de-DE": "ce9e650e",
+      "en-US": "1a2285d8",
+      "es-ES": "e089c649",
+      "fr-FR": "3e4126f5",
+      "ja-JP": "ecc8edea",
+      "ko-KR": "cafdc61b",
+      "pt-PT": "3ffa2a9e",
+      "ru-RU": "026abb1e"
+    }
   },
   "当前软件缺少本地校验组件，无法确认离线包完整性，请重新安装软件后再试": {
     "en-US": "The current software lacks local verification components and cannot confirm the integrity of the offline package. Please reinstall the software and try again.",
@@ -418,14 +451,25 @@
     "$files": [
       "src/electron/runtime-services/system/omni-service/omni-binary-contract.ts(3654-3668)"
     ],
-    "$id": 35939
+    "$id": 35939,
+    "$reviewed": {
+      "ar-EG": "dac80028",
+      "de-DE": "e12a2037",
+      "en-US": "399c434e",
+      "es-ES": "a9f61ebe",
+      "fr-FR": "96a80c63",
+      "ja-JP": "d93807e4",
+      "ko-KR": "3328bc97",
+      "pt-PT": "42bd61c7",
+      "ru-RU": "66a18091"
+    }
   },
   "检索式引擎组件缺失": {
     "en-US": "Search engine component missing",
     "es-ES": "Falta el componente del motor de búsqueda",
     "ar-EG": "مكون محرك البحث مفقود",
-    "pt-PT": "Componente do mecanismo de pesquisa ausente",
-    "ru-RU": "Отсутствует компонент поисковой системы",
+    "pt-PT": "Componente do motor de pesquisa em falta",
+    "ru-RU": "Отсутствует компонент поискового движка",
     "ja-JP": "検索エンジンのコンポーネントがありません",
     "de-DE": "Suchmaschinenkomponente fehlt",
     "fr-FR": "Composant du moteur de recherche manquant",
@@ -433,14 +477,25 @@
     "$files": [
       "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(14908-14921)"
     ],
-    "$id": 35940
+    "$id": 35940,
+    "$reviewed": {
+      "ar-EG": "1e9ca963",
+      "de-DE": "d174383c",
+      "en-US": "bb8343ea",
+      "es-ES": "94a9ba65",
+      "fr-FR": "93a3af5b",
+      "ja-JP": "27d9c36a",
+      "ko-KR": "c4c87f55",
+      "pt-PT": "c20dec8d",
+      "ru-RU": "254eaeb6"
+    }
   },
   "检索式引擎组件缺失，文件分析能力受限": {
     "en-US": "Search engine components are missing and file analysis capabilities are limited",
     "es-ES": "Faltan componentes del motor de búsqueda y las capacidades de análisis de archivos son limitadas",
     "ar-EG": "مكونات محرك البحث مفقودة وإمكانيات تحليل الملفات محدودة",
-    "pt-PT": "Faltam componentes do mecanismo de pesquisa e os recursos de análise de arquivos são limitados",
-    "ru-RU": "Компоненты поисковой системы отсутствуют, а возможности анализа файлов ограничены.",
+    "pt-PT": "Faltam componentes do motor de pesquisa e as capacidades de análise de ficheiros estão limitadas",
+    "ru-RU": "Отсутствуют компоненты поискового движка, возможности анализа файлов ограничены",
     "ja-JP": "検索エンジンのコンポーネントが欠落しており、ファイル分析機能が制限されています",
     "de-DE": "Suchmaschinenkomponenten fehlen und die Möglichkeiten zur Dateianalyse sind eingeschränkt",
     "fr-FR": "Les composants du moteur de recherche sont manquants et les capacités d'analyse des fichiers sont limitées",
@@ -448,7 +503,18 @@
     "$files": [
       "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(14941-14963)"
     ],
-    "$id": 35941
+    "$id": 35941,
+    "$reviewed": {
+      "ar-EG": "8aec6e3c",
+      "de-DE": "8d1f4f40",
+      "en-US": "8859a504",
+      "es-ES": "4a07812e",
+      "fr-FR": "da80dcd0",
+      "ja-JP": "2dd79e9e",
+      "ko-KR": "6fc8a5c4",
+      "pt-PT": "55e2a584",
+      "ru-RU": "351a905b"
+    }
   },
   "打开组件目录": {
     "en-US": "Open component directory",
@@ -463,7 +529,18 @@
     "$files": [
       "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(15000-15010)"
     ],
-    "$id": 35942
+    "$id": 35942,
+    "$reviewed": {
+      "ar-EG": "f9de11b7",
+      "de-DE": "be9c4701",
+      "en-US": "104e415c",
+      "es-ES": "f7cfb27e",
+      "fr-FR": "676164f6",
+      "ja-JP": "c4571b95",
+      "ko-KR": "b0801f0e",
+      "pt-PT": "69cb006c",
+      "ru-RU": "16fb0348"
+    }
   },
   "知道了": {
     "en-US": "Got it",
@@ -471,7 +548,7 @@
     "ar-EG": "فهمت",
     "pt-PT": "Entendido",
     "ru-RU": "Понятно",
-    "ja-JP": "知っていた",
+    "ja-JP": "わかりました",
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
@@ -485,6 +562,7 @@
       "en-US": "5b8027fa",
       "es-ES": "ee24e6fe",
       "fr-FR": "2cf4d865",
+      "ja-JP": "e3738025",
       "ko-KR": "468266d6",
       "pt-PT": "ee24e6fe",
       "ru-RU": "f127f2a1"

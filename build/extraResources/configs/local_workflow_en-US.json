@@ -1025,7 +1025,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -1242,7 +1242,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -1649,7 +1649,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -2030,7 +2030,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2421,7 +2421,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2988,7 +2988,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -3372,7 +3372,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -4586,7 +4586,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -5266,7 +5266,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -6989,7 +6989,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -7352,7 +7352,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -8192,7 +8192,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -9006,7 +9006,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9970,7 +9970,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10621,7 +10621,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10944,7 +10944,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -11710,7 +11710,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -12038,7 +12038,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -12418,7 +12418,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on vocal clarity, effective content density and low noise floor performance",
-        "tagGenerationPrompt": "Prioritize the refining of discussion topics, speech scenarios, course/meeting titles and key conclusions.",
+        "tagGenerationPrompt": "Prioritize extracting discussion topics, speaking contexts, course/meeting titles, and key conclusions.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -13062,7 +13062,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -14197,7 +14197,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -14432,7 +14432,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -17210,7 +17210,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -17450,7 +17450,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -17939,7 +17939,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -18164,7 +18164,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -18567,7 +18567,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -20124,7 +20124,7 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -20858,7 +20858,7 @@
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -21563,7 +21563,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -21867,7 +21867,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22345,7 +22345,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22589,7 +22589,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
-        "tagGenerationPrompt": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22831,7 +22831,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23094,7 +23094,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23636,7 +23636,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -24179,7 +24179,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -24748,7 +24748,7 @@
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
-        "qualityScorePrompt": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+        "qualityScorePrompt": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
         "tagGenerationPrompt": "Prioritize extraction of document type, signing party, date and year, project or case name",
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
@@ -25045,7 +25045,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on vocal clarity, effective content density and low noise floor performance",
-        "tagGenerationPrompt": "Prioritize the refining of discussion topics, speech scenarios, course/meeting titles and key conclusions.",
+        "tagGenerationPrompt": "Prioritize extracting discussion topics, speaking contexts, course/meeting titles, and key conclusions.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25614,7 +25614,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25916,7 +25916,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
-        "tagGenerationPrompt": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
+        "tagGenerationPrompt": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
