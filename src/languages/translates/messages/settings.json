@@ -331,13 +331,7 @@
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
-      "de-DE": "5442e2b6",
-      "en-US": "5442e2b6",
-      "es-ES": "5442e2b6",
-      "fr-FR": "5442e2b6",
-      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
-      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
@@ -712,18 +706,7 @@
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069,
-    "$reviewed": {
-      "ar-EG": "35c4a4ef",
-      "de-DE": "35c4a4ef",
-      "en-US": "35c4a4ef",
-      "es-ES": "35c4a4ef",
-      "fr-FR": "35c4a4ef",
-      "ja-JP": "35c4a4ef",
-      "ko-KR": "35c4a4ef",
-      "pt-PT": "35c4a4ef",
-      "ru-RU": "35c4a4ef"
-    }
+    "$id": 35069
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -3885,7 +3868,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5338,7 +5320,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6124,7 +6105,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -11538,7 +11518,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12066,7 +12045,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -16493,7 +16471,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -20319,7 +20296,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"

@@ -3574,18 +3574,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -4589,6 +4578,30 @@
       "ru-RU": "ca6e7e05"
     }
   },
+  "系统图标与元数据": {
+    "en-US": "System icons and metadata",
+    "es-ES": "Iconos y metadatos del sistema",
+    "ar-EG": "أيقونات النظام وبيانات التعريف",
+    "pt-PT": "Ícones e metadados do sistema",
+    "ru-RU": "Системные значки и метаданные",
+    "ja-JP": "システムアイコンとメタデータ",
+    "de-DE": "Systemsymbole und Metadaten",
+    "fr-FR": "Icônes système et métadonnées",
+    "ko-KR": "시스템 아이콘 및 메타데이터",
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
+    }
+  },
   "仅列表": {
     "en-US": "List only",
     "es-ES": "Solo lista",
@@ -4960,30 +4973,6 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
-    }
-  },
-  "系统图标与元数据": {
-    "en-US": "System icons and metadata",
-    "es-ES": "Iconos y metadatos del sistema",
-    "ar-EG": "أيقونات النظام وبيانات التعريف",
-    "pt-PT": "Ícones e metadados do sistema",
-    "ru-RU": "Системные значки и метаданные",
-    "ja-JP": "システムアイコンとメタデータ",
-    "de-DE": "Systemsymbole und Metadaten",
-    "fr-FR": "Icônes système et métadonnées",
-    "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
-    "$id": 38323,
-    "$reviewed": {
-      "ar-EG": "1e58e501",
-      "de-DE": "5adf410d",
-      "en-US": "de199ed5",
-      "es-ES": "783f5734",
-      "fr-FR": "b841bdf8",
-      "ja-JP": "e2515977",
-      "ko-KR": "f85043b7",
-      "pt-PT": "e2a5db57",
-      "ru-RU": "5dc820e3"
     }
   }
 }

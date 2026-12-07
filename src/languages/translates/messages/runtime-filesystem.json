@@ -929,7 +929,6 @@
       "en-US": "70f019da",
       "es-ES": "c8ae8e64",
       "fr-FR": "6135c995",
-      "ja-JP": "6d89bf14",
       "ko-KR": "ebb3c5ac",
       "pt-PT": "c8ae8e64",
       "ru-RU": "7f992ac8"
@@ -1720,7 +1719,7 @@
     "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25910-25934)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(27308-27332)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(27388-27412)"
     ],
     "$id": 8077,
     "$reviewed": {
@@ -1781,7 +1780,6 @@
       "en-US": "7dd522f9",
       "es-ES": "4bcf3468",
       "fr-FR": "69aa18ae",
-      "ja-JP": "b8118989",
       "ko-KR": "d27597e6",
       "pt-PT": "4b2be7a5",
       "ru-RU": "3573c889"

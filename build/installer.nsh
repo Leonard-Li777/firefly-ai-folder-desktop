@@ -29,6 +29,77 @@
     Sleep 500
 !macroend
 
+; ── 从完整离线安装包文件名解析区域标记（EdgeOne 回源重写 -cn / -intl 轻量闭环）──
+; 触发条件：仅非覆盖升级（!isUpdated）且安装目录尚无既有 app_env.json / .region_cn（不覆盖在线引导器或存量配置）。
+; 匹配规则（大小写不敏感，兼容浏览器重复下载追加的 " (1)" / "(1)" 后缀）：
+;   - 含 "-cn" 且紧邻 ".", " ", "(" 或结尾 -> 写入 app_env.json ({"region": "cn"}) 与 .region_cn
+;   - 含 "-intl" 且紧邻 ".", " ", "(" 或结尾 -> 写入 app_env.json ({"region": "intl"})
+;   - 未命中（如 GitHub Release 无后缀母包或改名转发包）-> 不写任何文件，交由 ADR-0083 启动后双区兜底
+!macro ffWriteRegionFromExeFilename
+    ${ifNot} ${isUpdated}
+        ${unless} ${FileExists} "$INSTDIR\app_env.json"
+            ${unless} ${FileExists} "$INSTDIR\.region_cn"
+                StrCpy $R9 ""
+                StrLen $R6 $EXEFILE
+                StrCpy $R5 0
+                ${while} $R5 < $R6
+                    ; 优先检查 5 字符 "-intl"
+                    StrCpy $R4 $EXEFILE 5 $R5
+                    ${if} $R4 == "-intl"
+                        IntOp $R2 $R5 + 5
+                        StrCpy $R3 $EXEFILE 1 $R2
+                        ${if} $R3 == "."
+                        ${orif} $R3 == " "
+                        ${orif} $R3 == "("
+                        ${orif} $R3 == ""
+                            StrCpy $R9 "intl"
+                            ${break}
+                        ${endif}
+                    ${endif}
+                    ; 再检查 3 字符 "-cn"
+                    StrCpy $R4 $EXEFILE 3 $R5
+                    ${if} $R4 == "-cn"
+                        IntOp $R2 $R5 + 3
+                        StrCpy $R3 $EXEFILE 1 $R2
+                        ${if} $R3 == "."
+                        ${orif} $R3 == " "
+                        ${orif} $R3 == "("
+                        ${orif} $R3 == ""
+                            StrCpy $R9 "cn"
+                            ${break}
+                        ${endif}
+                    ${endif}
+                    IntOp $R5 $R5 + 1
+                ${endwhile}
+
+                ${if} $R9 == "cn"
+                    ClearErrors
+                    FileOpen $R7 "$INSTDIR\app_env.json" w
+                    ${unless} ${Errors}
+                        FileWrite $R7 '{"region": "cn"}'
+                        FileClose $R7
+                    ${endunless}
+                    ClearErrors
+                    FileOpen $R7 "$INSTDIR\.region_cn" w
+                    ${unless} ${Errors}
+                        FileWrite $R7 "1"
+                        FileClose $R7
+                    ${endunless}
+                    ClearErrors
+                ${elseif} $R9 == "intl"
+                    ClearErrors
+                    FileOpen $R7 "$INSTDIR\app_env.json" w
+                    ${unless} ${Errors}
+                        FileWrite $R7 '{"region": "intl"}'
+                        FileClose $R7
+                    ${endunless}
+                    ClearErrors
+                ${endif}
+            ${endunless}
+        ${endunless}
+    ${endif}
+!macroend
+
 ; ── 三态区域解析（对齐 worktree-env.ts 与快捷方式命名判定）──
 ; 1) 存在 .region_cn 哨兵 -> "cn"
 ; 2) 存在 app_env.json -> 读取首行内容，含 "cn" 判 "cn"，否则判 "intl"
@@ -278,6 +349,10 @@
     IfErrors 0 +2
         ClearErrors
     SetOutPath "$INSTDIR"
+
+    ; 若通过 EdgeOne 回源重写下载了带 -cn / -intl 后缀的 Windows 完整离线母包，先写入 app_env.json
+    ; （须在 ffResolveRegion 之前执行，确保快捷方式名称与客户端首启区域判定一致）
+    !insertmacro ffWriteRegionFromExeFilename
 
     ; 复用三态区域解析宏判定快捷方式显示名称，避免与用户数据目录区域判定漂移
     !insertmacro ffResolveRegion $R9
