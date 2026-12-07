@@ -213,15 +213,22 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
       const roundAppliedFiles = new Map<string, string>()
       const roundCreatedDirs = new Set<string>()
       const roundReasons: Record<string, string> = {}
+      const streamProcessedIds = new Set<string>()
 
-      const applyBatchDeltas = (deltas: RescueAssignmentDelta[]) => {
+      const applyBatchDeltas = (deltas: RescueAssignmentDelta[], isFinalReplay = false) => {
         if (!Array.isArray(deltas) || deltas.length === 0) return
+        // 终态回放时跳过已在流式批次中处理过的文件，防止找补期间被用户删目录退回未归类的文件被强行重迁
+        const effectiveDeltas = isFinalReplay
+          ? deltas.filter(d => !streamProcessedIds.has(String(d.fileId)))
+          : deltas
+        if (effectiveDeltas.length === 0) return
+
         const currentStore = useOrganizeStore.getState()
         const {
           tree: nextTree,
           appliedFileMap,
           createdDirPaths
-        } = applyRescueDelta(currentStore.finalTree, deltas, {
+        } = applyRescueDelta(currentStore.finalTree, effectiveDeltas, {
           maxDirs: RESCUE_MAX_BUSINESS_DIRS,
           maxDepth: RESCUE_MAX_DIR_DEPTH
         })
@@ -231,11 +238,12 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           const batchReasons: Record<string, string> = {}
           for (const [fid, dirPath] of appliedFileMap.entries()) {
             roundAppliedFiles.set(fid, dirPath)
+            streamProcessedIds.add(fid)
           }
           for (const dp of createdDirPaths) {
             roundCreatedDirs.add(dp)
           }
-          for (const d of deltas) {
+          for (const d of effectiveDeltas) {
             const fid = String(d.fileId)
             const trimmedReason = typeof d.reason === 'string' ? d.reason.trim() : ''
             if (appliedFileMap.has(fid) && trimmedReason) {
@@ -281,25 +289,62 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       )
 
+      // 辅助检查最新树中是否仍存在指定路径（防止找补期间用户已删除的目录在收尾时复活）
+      const collectLiveTreePaths = (nodes: any[], parent = ''): Set<string> => {
+        const set = new Set<string>()
+        const walk = (list: any[], p: string) => {
+          for (const n of list || []) {
+            if (!n || !n.name) continue
+            const cur = p ? `${p}/${n.name}` : n.name
+            set.add(cur.toLowerCase())
+            if (Array.isArray(n.subdirectories) && n.subdirectories.length > 0) {
+              walk(n.subdirectories, cur)
+            }
+          }
+        }
+        walk(nodes, parent)
+        return set
+      }
+
       // 统一将本轮已应用到内存树的找补批次写入保护层并单事实源落库（含中途停止/失败场景，防重入）
       let roundCommitted = false
       const commitAppliedRound = async () => {
         if (roundCommitted || roundAppliedFiles.size === 0) return
         roundCommitted = true
         const s = useOrganizeStore.getState()
+        const liveTreePaths = collectLiveTreePaths(s.finalTree)
         s.setLastRescueUndoSnapshot(undoSnapshot)
+        // 仅补写尚未写入保护层（如旧版 result.tree 回落）且未被用户手动接管、且目标目录仍在最新树中的条目，
+        // 绝不覆写找补期间用户并发重命名/拖拽/删目录的最新状态
         s.setRescuePinnedFileMap(prev => {
           const next = new Map(prev)
           for (const [fid, dirPath] of roundAppliedFiles.entries()) {
-            next.set(fid, [dirPath])
+            if (streamProcessedIds.has(fid)) continue
+            if (s.userPinnedFileMap.has(fid)) continue
+            if (!liveTreePaths.has(dirPath.toLowerCase())) continue
+            if (!next.has(fid)) {
+              next.set(fid, [dirPath])
+            }
           }
           return next
         })
         if (Object.keys(roundReasons).length > 0) {
-          s.setRescueReasonMap(prev => ({ ...prev, ...roundReasons }))
+          s.setRescueReasonMap(prev => {
+            const next = { ...prev }
+            for (const [fid, reason] of Object.entries(roundReasons)) {
+              if (s.userPinnedFileMap.has(fid)) continue
+              if (s.rescuePinnedFileMap.has(fid) || !streamProcessedIds.has(fid)) {
+                next[fid] = reason
+              }
+            }
+            return next
+          })
         }
-        if (roundCreatedDirs.size > 0) {
-          s.setDraftTree(prev => mergeNewDirOutlinesToDraft(prev, Array.from(roundCreatedDirs)))
+        const liveCreatedDirs = Array.from(roundCreatedDirs).filter(dp =>
+          liveTreePaths.has(dp.toLowerCase())
+        )
+        if (liveCreatedDirs.length > 0) {
+          s.setDraftTree(prev => mergeNewDirOutlinesToDraft(prev, liveCreatedDirs))
         }
         await syncTreeToDb(
           targetVDirId,
@@ -373,9 +418,9 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           }
         }
 
-        // 终态合入（Delta-First 优先，兼容旧版 result.tree）
+        // 终态合入（Delta-First 优先，兼容旧版 result.tree；传入 isFinalReplay=true 跳过已流式处理过的文件）
         if (Array.isArray(result?.rescueDelta)) {
-          applyBatchDeltas(result.rescueDelta)
+          applyBatchDeltas(result.rescueDelta, true)
         } else if (Array.isArray(result?.tree) && result.tree.length > 0) {
           const currentStore = useOrganizeStore.getState()
           const beforeIds = new Set(
@@ -436,11 +481,13 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           )
         }
 
-        // 记录本轮未能归类的顽固文件进入冷却池
-        for (const nf of normalizedFiles) {
-          const fid = String(nf.id)
-          if (!roundAppliedFiles.has(fid)) {
-            failedRescueIdsRef.current.add(fid)
+        // 记录本轮未能归类的顽固文件进入冷却池（用户主动中途停止时不污染冷却池）
+        if (!abortAutoRescueRef.current) {
+          for (const nf of normalizedFiles) {
+            const fid = String(nf.id)
+            if (!roundAppliedFiles.has(fid)) {
+              failedRescueIdsRef.current.add(fid)
+            }
           }
         }
 

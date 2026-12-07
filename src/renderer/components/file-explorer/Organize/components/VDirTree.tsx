@@ -436,13 +436,14 @@ export function VDirTree({
                 : node._rawSmartName || node._rawName || ''
               const rescueFileId = String(node.fileId ?? node.id ?? '')
               const rescueReason = rescueFileId ? rescueReasonMap?.[rescueFileId] : undefined
-              const isRescued = Boolean(
-                rescueReason || (rescueFileId && rescuePinnedFileMap?.has(rescueFileId))
-              )
+              // 当传入 rescuePinnedFileMap 时以其为徽标唯一事实源，避免用户手动拖拽/删目录后残留旧 reason 徽标
+              const isRescued = rescuePinnedFileMap
+                ? Boolean(rescueFileId && rescuePinnedFileMap.has(rescueFileId))
+                : Boolean(rescueReason)
               return (
                 <div
                   className="flex items-center gap-1.5 min-w-0 flex-1"
-                  title={rescueReason || t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
+                  title={(isRescued && rescueReason) || t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
                 >
                   <span className="truncate">{displayName}</span>
                   {isRescued && (

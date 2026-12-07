@@ -207,7 +207,39 @@ export function applyRescueDelta(
     const trimmedSeg = (seg || '').trim()
     if (!trimmedNode || !trimmedSeg) return false
     if (trimmedNode.toLowerCase() === trimmedSeg.toLowerCase()) return true
-    return sanitizeDirectoryName(trimmedNode).toLowerCase() === sanitizeDirectoryName(trimmedSeg).toLowerCase()
+    const sn = sanitizeDirectoryName(trimmedNode)
+    const ss = sanitizeDirectoryName(trimmedSeg)
+    // 严禁两个超长目录名同时回退为「未归类」哨兵后发生误碰撞
+    if (isUnclassifiedNodeName(sn) || isUnclassifiedNodeName(ss)) return false
+    return sn.toLowerCase() === ss.toLowerCase()
+  }
+
+  /**
+   * 仅校验新增尾段，已有祖先节点（含超 40 字符或含空格/& 的既有目录）直接原样复用，
+   * 杜绝在超长已有父目录下新建子目录时被 sanitizeDirectoryName 洗成「未归类」而误拦截。
+   */
+  const resolveValidatedSegmentsForCreate = (
+    roots: VirtualDirectoryNode[],
+    rawSegments: string[]
+  ): string[] | null => {
+    let level = roots
+    const resolved: string[] = []
+    let matchedPrefixEnd = 0
+    for (let i = 0; i < rawSegments.length; i++) {
+      const found = level.find(
+        n => !isUnclassifiedNodeName(n.name) && matchesSegment(n.name, rawSegments[i])
+      )
+      if (!found) break
+      resolved.push(found.name)
+      matchedPrefixEnd = i + 1
+      level = found.subdirectories || []
+    }
+
+    const tail = rawSegments.slice(matchedPrefixEnd)
+    if (tail.length === 0) return resolved
+    const validatedTail = normalizeAndValidateDirPath(tail.join('/'), maxDepth - resolved.length)
+    if (!validatedTail || validatedTail.length !== tail.length) return null
+    return [...resolved, ...validatedTail]
   }
 
   const findNodeBySegments = (
@@ -318,7 +350,7 @@ export function applyRescueDelta(
       targetNode = existingHit.node
       canonicalPath = existingHit.canonicalPath
     } else if (delta.isNew) {
-      const segments = normalizeAndValidateDirPath(delta.dirPath, maxDepth)
+      const segments = resolveValidatedSegmentsForCreate(nextTree, rawSegments)
       if (!segments) continue
       const res = findOrCreateNodeBySegments(nextTree, segments)
       targetNode = res.node
@@ -376,26 +408,59 @@ export function mergeNewDirOutlinesToDraft(
     .filter(n => !isUnclassifiedNodeName(n.name))
     .map(cloneOutline)
 
+  const matchesOutlineSegment = (nodeName: string, seg: string): boolean => {
+    const trimmedNode = (nodeName || '').trim()
+    const trimmedSeg = (seg || '').trim()
+    if (!trimmedNode || !trimmedSeg) return false
+    if (trimmedNode.toLowerCase() === trimmedSeg.toLowerCase()) return true
+    const sn = sanitizeDirectoryName(trimmedNode)
+    const ss = sanitizeDirectoryName(trimmedSeg)
+    if (isUnclassifiedNodeName(sn) || isUnclassifiedNodeName(ss)) return false
+    return sn.toLowerCase() === ss.toLowerCase()
+  }
+
   for (const dirPath of newDirPaths) {
-    const segments = normalizeAndValidateDirPath(dirPath)
-    if (!segments) continue
+    const rawSegments = String(dirPath || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .map(s => s.trim())
+      .filter(Boolean)
+    if (
+      rawSegments.length === 0 ||
+      rawSegments.length > RESCUE_MAX_DIR_DEPTH ||
+      rawSegments.some(seg => isUnclassifiedNodeName(seg))
+    ) {
+      continue
+    }
     let level = next
     let parent: VirtualDirectoryNode | null = null
-    for (const seg of segments) {
-      let found = level.find(n => sanitizeDirectoryName(n.name) === seg)
+    let failed = false
+    const pendingNodes: Array<{ targetLevel: VirtualDirectoryNode[]; node: VirtualDirectoryNode }> = []
+    for (const seg of rawSegments) {
+      let found = level.find(n => matchesOutlineSegment(n.name, seg))
       if (!found) {
+        const validated = normalizeAndValidateDirPath(seg, 1)
+        if (!validated || validated.length !== 1) {
+          failed = true
+          break
+        }
         found = {
-          name: seg,
+          name: validated[0],
           parent: parent ? parent.name : null,
           files: [],
           fileCount: 0,
           totalSize: 0,
           subdirectories: []
         }
-        level.push(found)
+        pendingNodes.push({ targetLevel: level, node: found })
       }
       parent = found
       level = found.subdirectories
+    }
+    if (!failed) {
+      for (const item of pendingNodes) {
+        item.targetLevel.push(item.node)
+      }
     }
   }
   return next
