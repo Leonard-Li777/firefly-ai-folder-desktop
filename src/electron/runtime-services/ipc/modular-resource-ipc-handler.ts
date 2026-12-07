@@ -25,9 +25,69 @@ import {
 } from '../system/modular-resource-service'
 import { safeRestartApp } from '../system/app-lifecycle'
 import {
+  gate as waitForStartupGate,
+  isStartupGatesInitialized,
+  type GateSettlement
+} from '../../main/startup-gates'
+import {
   EnvironmentVisibilityCoordinator,
   type EnvironmentVisibilityEnvelope
 } from '../modular-resource/environment-visibility'
+
+const DB_READY_GATE_TIMEOUT_MS = 10_000
+
+/**
+ * 启动期/热更新竞态防护：IPC 在 databaseService.initialize() 之前注册，
+ * 若渲染进程在正式主库就绪前提前调用模块化资源 IPC，会误命中空的 :memory: 首装暂存库，
+ * 导致 App.tsx 欢迎向导强门禁误判 base_engine_missing 并打回欢迎向导 Step 2，或写入丢失。
+ *
+ * 契约：
+ * - 单测/隔离环境未初始化 startup gates：直接放行；
+ * - 无库首装态（!isDatabaseGateReady()）：main/index.ts 在创建窗口前已 settleGateOk('dbReady')，零阻塞；
+ * - 门闸失败落地：显式抛错上浮，禁止将 DB 故障伪装成空列表触发误判；
+ * - 有界超时熔断（默认 10s）：防止底层 I/O 异常卡死渲染进程。
+ */
+export async function ensureModularResourceDbReady(
+  action: string,
+  timeoutMs = DB_READY_GATE_TIMEOUT_MS
+): Promise<void> {
+  if (!isStartupGatesInitialized()) {
+    return
+  }
+
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const timeoutSentinel = Symbol('db_ready_timeout')
+  let result: GateSettlement | typeof timeoutSentinel
+
+  try {
+    result = await Promise.race<GateSettlement | typeof timeoutSentinel>([
+      waitForStartupGate('dbReady'),
+      new Promise<typeof timeoutSentinel>(resolve => {
+        timer = setTimeout(() => resolve(timeoutSentinel), timeoutMs)
+      })
+    ])
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer)
+    }
+  }
+
+  if (result === timeoutSentinel) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[ModularResourceIPC] ${action} 等待 dbReady 门闸超时 (${timeoutMs}ms)，按 fail-closed 拒绝以避免误读/误写空暂存库`
+    )
+    throw new Error(`DB_GATE_TIMEOUT: ${action} timed out after ${timeoutMs}ms`)
+  }
+
+  if (!result.ok) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[ModularResourceIPC] ${action} 等待 dbReady 门闸失败落地 (${result.reason})`
+    )
+    throw new Error(`DB_GATE_FAILED: ${result.reason}`)
+  }
+}
 
 export function broadcastEnvironmentVisibility(envelope: EnvironmentVisibilityEnvelope): void {
   try {
@@ -93,6 +153,7 @@ export function registerModularResourceIpcHandlers(
       filter?: { scope?: 'market' | 'installed'; category?: string; includeDraft?: boolean }
     ) => {
       try {
+        await ensureModularResourceDbReady('list')
         const effectiveDevMode =
           typeof app !== 'undefined' && app.isPackaged ? false : devModeEnabled
         return service.listModules({
@@ -159,6 +220,7 @@ export function registerModularResourceIpcHandlers(
     'modular-resource:install',
     async (_event, moduleId: string, options?: { skipLocalPreset?: boolean }) => {
       try {
+        await ensureModularResourceDbReady(`install(${moduleId})`)
         const res = await service.installModule(
           moduleId,
           progressEvt => {
@@ -178,6 +240,7 @@ export function registerModularResourceIpcHandlers(
     'modular-resource:enqueue-background-installs',
     async (_event, moduleIds: string[]) => {
       try {
+        await ensureModularResourceDbReady('enqueue-background-installs')
         const res = await service.enqueueBackgroundInstalls(moduleIds)
         return res
       } catch (err: any) {
@@ -193,6 +256,7 @@ export function registerModularResourceIpcHandlers(
 
   ipcMain.handle('modular-resource:uninstall', async (_event, moduleId: string) => {
     try {
+      await ensureModularResourceDbReady(`uninstall(${moduleId})`)
       const res = await service.uninstallModule(moduleId)
       return res
     } catch (err: any) {
@@ -214,6 +278,7 @@ export function registerModularResourceIpcHandlers(
       }
     ) => {
       try {
+        await ensureModularResourceDbReady(`update-state(${moduleId})`)
         const res = await service.updateModuleState(moduleId, patch)
         return res
       } catch (err: any) {
@@ -225,6 +290,7 @@ export function registerModularResourceIpcHandlers(
 
   ipcMain.handle('modular-resource:sync-catalog', async (_event, entries: CatalogModuleEntry[]) => {
     try {
+      await ensureModularResourceDbReady('sync-catalog')
       return await service.syncCatalog(entries)
     } catch (err: any) {
       logger.error(LogCategory.MAIN, '[ModularResourceIPC] sync-catalog 失败:', err)
@@ -234,6 +300,7 @@ export function registerModularResourceIpcHandlers(
 
   ipcMain.handle('modular-resource:reconcile', async () => {
     try {
+      await ensureModularResourceDbReady('reconcile')
       return await service.reconcileOnStartup()
     } catch (err: any) {
       logger.error(LogCategory.MAIN, '[ModularResourceIPC] reconcile 失败:', err)

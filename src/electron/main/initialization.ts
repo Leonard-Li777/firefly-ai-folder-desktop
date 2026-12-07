@@ -170,7 +170,12 @@ function markEngineSkippedIfUnset(): void {
   }
   mark('engine:skipped')
 }
-import { settleGateOk, settleGateFailed } from './startup-gates'
+import {
+  isGateSettled,
+  isStartupGatesInitialized,
+  settleGateOk,
+  settleGateFailed
+} from './startup-gates'
 import { getPerfFlagsSnapshot } from './perf-flags'
 
 /**
@@ -843,6 +848,8 @@ export async function initializeMinimalServices(options?: {
 
     logger.debug(LogCategory.MAIN, '配置阶段最小服务初始化完成')
   } catch (error) {
+    // 兜底唤醒 dbReady 门闸（first-settle-wins，幂等），避免早于 initDatabaseCore 的异常导致等待方永挂
+    settleGateFailed('dbReady', error)
     logger.error(LogCategory.MAIN, '最小服务初始化失败:', error)
     try {
       require('fs').writeSync(
@@ -851,6 +858,13 @@ export async function initializeMinimalServices(options?: {
       )
     } catch {}
     throw error
+  } finally {
+    if (isStartupGatesInitialized() && !isGateSettled('dbReady')) {
+      settleGateFailed(
+        'dbReady',
+        new Error('initializeMinimalServices exited without settling dbReady')
+      )
+    }
   }
 }
 
