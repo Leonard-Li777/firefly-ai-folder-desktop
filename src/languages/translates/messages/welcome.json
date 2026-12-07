@@ -887,27 +887,49 @@
     "en-US": "The current directory change is being processed or waiting for restart to take effect, and it cannot be switched directly for the time being; please keep the current directory, and you can change it in the settings after entering the main interface.",
     "es-ES": "El cambio de directorio actual se está procesando o esperando que el reinicio surta efecto y no se puede cambiar directamente por el momento; conserve el directorio actual y podrá cambiarlo en la configuración después de ingresar a la interfaz principal.",
     "ar-EG": "تتم معالجة تغيير الدليل الحالي أو في انتظار تفعيل إعادة التشغيل، ولا يمكن تبديله مباشرة في الوقت الحالي؛ يرجى الاحتفاظ بالدليل الحالي، ويمكنك تغييره في الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
-    "pt-PT": "A alteração de diretório atual está sendo processada ou aguardando a reinicialização entrar em vigor e não pode ser alternada diretamente por enquanto; mantenha o diretório atual e você pode alterá-lo nas configurações após entrar na interface principal.",
+    "pt-PT": "A alteração do diretório atual está a ser processada ou a aguardar reinício para produzir efeito, não podendo ser alterada diretamente por agora; mantenha o diretório atual e poderá alterá-lo nas Definições após entrar na interface principal.",
     "ru-RU": "Текущее изменение каталога обрабатывается или ожидает перезапуска, чтобы вступить в силу, и в настоящее время его нельзя переключить напрямую; пожалуйста, сохраните текущий каталог, и вы можете изменить его в настройках после входа в основной интерфейс.",
     "ja-JP": "現在のディレクトリの変更は処理中であるか、再起動が有効になるのを待っているため、当面は直接切り替えることはできません。現在のディレクトリを保持してください。メインインターフェイスに入った後、設定で変更できます。",
     "de-DE": "Die aktuelle Verzeichnisänderung wird verarbeitet oder wartet darauf, dass ein Neustart wirksam wird, und kann vorerst nicht direkt umgeschaltet werden. Bitte behalten Sie das aktuelle Verzeichnis bei. Sie können es in den Einstellungen ändern, nachdem Sie die Hauptoberfläche aufgerufen haben.",
     "fr-FR": "Le changement de répertoire actuel est en cours de traitement ou attend que le redémarrage prenne effet, et il ne peut pas être commuté directement pour le moment ; veuillez conserver le répertoire actuel et vous pourrez le modifier dans les paramètres après être entré dans l'interface principale.",
     "ko-KR": "현재 디렉터리 변경 사항이 처리 중이거나 재시작이 적용되기를 기다리는 중이므로 당분간 직접 전환할 수 없습니다. 현재 디렉토리를 유지하고 메인 인터페이스에 들어간 후 설정에서 변경할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3633-3703)"],
-    "$id": 36005
+    "$id": 36005,
+    "$reviewed": {
+      "ar-EG": "b9655811",
+      "de-DE": "7f3459df",
+      "en-US": "cd2cb94c",
+      "es-ES": "1f762781",
+      "fr-FR": "7be4c8fd",
+      "ja-JP": "74d04213",
+      "ko-KR": "f2ba05ec",
+      "pt-PT": "2920bbc1",
+      "ru-RU": "e97d8394"
+    }
   },
   "当前目录已有已安装的插件或模型，引导期间无法直接切换；请先沿用当前目录，进入主界面后可在设置里迁移到新文件夹": {
-    "en-US": "There are already installed plug-ins or models in the current directory and cannot be switched directly during boot; please use the current directory first and then migrate to a new folder in the settings after entering the main interface.",
-    "es-ES": "Ya hay complementos o modelos instalados en el directorio actual y no se pueden cambiar directamente durante el arranque; utilice primero el directorio actual y luego migre a una nueva carpeta en la configuración después de ingresar a la interfaz principal.",
-    "ar-EG": "توجد مكونات إضافية أو نماذج مثبتة بالفعل في الدليل الحالي ولا يمكن تبديلها مباشرة أثناء التمهيد؛ الرجاء استخدام الدليل الحالي أولاً ثم الانتقال إلى مجلد جديد في الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
-    "pt-PT": "Já existem plug-ins ou modelos instalados no diretório atual e não podem ser alternados diretamente durante a inicialização; use o diretório atual primeiro e depois migre para uma nova pasta nas configurações após entrar na interface principal.",
-    "ru-RU": "В текущем каталоге уже установлены плагины или модели, и их нельзя переключить непосредственно во время загрузки; сначала используйте текущий каталог, а затем перейдите в новую папку в настройках после входа в основной интерфейс.",
-    "ja-JP": "現在のディレクトリにはすでにプラグインまたはモデルがインストールされているため、起動中に直接切り替えることはできません。最初に現在のディレクトリを使用し、メインインターフェイスに入った後、設定で新しいフォルダーに移行してください。",
-    "de-DE": "Im aktuellen Verzeichnis sind bereits Plug-Ins oder Modelle installiert und können beim Booten nicht direkt umgeschaltet werden; Bitte verwenden Sie zuerst das aktuelle Verzeichnis und migrieren Sie dann in den Einstellungen nach dem Aufrufen der Hauptoberfläche in einen neuen Ordner.",
-    "fr-FR": "Il existe des plug-ins ou des modèles déjà installés dans le répertoire actuel et ne peuvent pas être commutés directement lors du démarrage ; veuillez d'abord utiliser le répertoire actuel, puis migrer vers un nouveau dossier dans les paramètres après être entré dans l'interface principale.",
-    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 있으며 부팅 중에 직접 전환할 수 없습니다. 먼저 현재 디렉터리를 사용한 다음 기본 인터페이스에 들어간 후 설정에서 새 폴더로 마이그레이션하세요.",
+    "en-US": "Plugins or models are already installed in the current directory, so it cannot be switched directly during setup; please continue using the current directory and migrate to a new folder in Settings after entering the main interface.",
+    "es-ES": "Ya hay complementos o modelos instalados en el directorio actual, por lo que no se puede cambiar directamente durante la configuración inicial; conserve primero el directorio actual y migre a una nueva carpeta en Configuración tras entrar en la interfaz principal.",
+    "ar-EG": "توجد إضافات أو نماذج مثبتة بالفعل في الدليل الحالي ولا يمكن تبديله مباشرة أثناء الإعداد الأولي؛ يرجى الاستمرار باستخدام الدليل الحالي ثم الترحيل إلى مجلد جديد من الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
+    "pt-PT": "Já existem plugins ou modelos instalados no diretório atual, pelo que não é possível alterar diretamente durante a configuração inicial; continue a utilizar o diretório atual e migre para uma nova pasta nas Definições após entrar na interface principal.",
+    "ru-RU": "В текущем каталоге уже установлены плагины или модели, поэтому его нельзя сменить напрямую во время первичной настройки; сначала используйте текущий каталог, а после входа в основной интерфейс перенесите его в новую папку в настройках.",
+    "ja-JP": "現在のディレクトリにはすでにプラグインまたはモデルがインストールされているため、初期設定ウィザード中は直接切り替えられません。まず現在のディレクトリを使用し、メイン画面に入った後で設定から新しいフォルダーへ移行してください。",
+    "de-DE": "Im aktuellen Verzeichnis sind bereits Plugins oder Modelle installiert, sodass es während der Einrichtung nicht direkt gewechselt werden kann. Verwenden Sie zunächst das aktuelle Verzeichnis und migrieren Sie es nach dem Aufrufen der Hauptoberfläche in den Einstellungen in einen neuen Ordner.",
+    "fr-FR": "Des plugins ou des modèles sont déjà installés dans le répertoire actuel, il ne peut donc pas être modifié directement pendant l'assistant de configuration ; continuez d'abord avec le répertoire actuel, puis migrez vers un nouveau dossier dans les Paramètres après avoir accédé à l'interface principale.",
+    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 있어 초기 설정 중에는 직접 전환할 수 없습니다. 먼저 현재 디렉터리를 사용한 뒤 메인 화면에 진입하여 설정에서 새 폴더로 마이그레이션하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3738-3815)"],
-    "$id": 36006
+    "$id": 36006,
+    "$reviewed": {
+      "ar-EG": "fb6657fe",
+      "de-DE": "f15f8908",
+      "en-US": "df539340",
+      "es-ES": "683f7f6e",
+      "fr-FR": "a9470254",
+      "ja-JP": "38fb99fb",
+      "ko-KR": "86090b90",
+      "pt-PT": "7148b9da",
+      "ru-RU": "54766dc5"
+    }
   },
   "选择插件安装目录": {
     "en-US": "Select the plug-in installation directory",
@@ -987,7 +1009,7 @@
     "ar-EG": "مجلد محلي يخزن نماذج دماغ الذكاء الاصطناعي ومكونات التوسع الوظيفي",
     "pt-PT": "Uma pasta local que armazena modelos cerebrais de IA e componentes de expansão funcional",
     "ru-RU": "Локальная папка, в которой хранятся модели мозга ИИ и компоненты функционального расширения.",
-    "ja-JP": "存放 AI 大脑模型与功能扩展组件的本地文件夹",
+    "ja-JP": "AI ブレインモデルと機能拡張コンポーネントを保存するローカルフォルダー",
     "de-DE": "Ein lokaler Ordner, der KI-Gehirnmodelle und funktionale Erweiterungskomponenten speichert",
     "fr-FR": "Un dossier local qui stocke les modèles cérébraux d'IA et les composants d'expansion fonctionnelle",
     "ko-KR": "AI 두뇌 모델과 기능 확장 구성 요소를 저장하는 로컬 폴더",
@@ -999,6 +1021,7 @@
       "en-US": "795deb39",
       "es-ES": "78347c84",
       "fr-FR": "784b2e6b",
+      "ja-JP": "7a0d374a",
       "ko-KR": "04ebc08a",
       "pt-PT": "327fdba7",
       "ru-RU": "ff73b064"
@@ -1010,7 +1033,7 @@
     "ar-EG": "يحتوي مسار تخزين المكون الإضافي الافتراضي الحالي على أحرف صينية، مما قد يؤثر على التشغيل المستقر لبعض نماذج الذكاء الاصطناعي. يوصى بشدة بالتغيير إلى دليل القرص الإنجليزي النقي.",
     "pt-PT": "O caminho de armazenamento padrão atual do plug-in contém caracteres chineses, o que pode afetar a operação estável de alguns modelos de IA. É altamente recomendável mudar para um diretório de disco em inglês puro.",
     "ru-RU": "Текущий путь к хранилищу плагинов по умолчанию содержит китайские иероглифы, что может повлиять на стабильную работу некоторых моделей ИИ. Настоятельно рекомендуется перейти на чисто английский каталог диска.",
-    "ja-JP": "当前默认插件存储路径包含中文字符，可能影响部分 AI 模型稳定运行，强烈建议更改到纯英文磁盘目录",
+    "ja-JP": "現在のデフォルトのプラグイン保存パスに中国語文字が含まれており、一部の AI モデルの安定動作に影響する可能性があります。英数字のみのディスクディレクトリに変更することを強く推奨します",
     "de-DE": "Der aktuelle Standard-Plug-In-Speicherpfad enthält chinesische Zeichen, die den stabilen Betrieb einiger KI-Modelle beeinträchtigen können. Es wird dringend empfohlen, auf ein rein englisches Festplattenverzeichnis zu wechseln.",
     "fr-FR": "Le chemin de stockage actuel du plug-in par défaut contient des caractères chinois, ce qui peut affecter le fonctionnement stable de certains modèles d'IA. Il est fortement recommandé de passer à un répertoire de disque en anglais pur.",
     "ko-KR": "현재 기본 플러그인 저장 경로에는 중국어 문자가 포함되어 있어 일부 AI 모델의 안정적인 작동에 영향을 미칠 수 있습니다. 순수 영어 디스크 디렉터리로 변경하는 것이 좋습니다.",
@@ -1022,6 +1045,7 @@
       "en-US": "e5ee0b61",
       "es-ES": "1708eec1",
       "fr-FR": "391fc0e7",
+      "ja-JP": "b69db77f",
       "ko-KR": "66a083ca",
       "pt-PT": "87e750c5",
       "ru-RU": "845a7336"
@@ -1033,7 +1057,7 @@
     "ar-EG": "جارٍ الحصول على معلومات الدليل...",
     "pt-PT": "Obtendo informações do diretório...",
     "ru-RU": "Получение информации о каталоге...",
-    "ja-JP": "正在获取目录信息...",
+    "ja-JP": "ディレクトリ情報を取得中...",
     "de-DE": "Verzeichnisinformationen abrufen...",
     "fr-FR": "Obtention d'informations sur l'annuaire...",
     "ko-KR": "디렉터리 정보를 가져오는 중...",
@@ -1045,6 +1069,7 @@
       "en-US": "b1d55ab5",
       "es-ES": "007a2d46",
       "fr-FR": "ba8590d1",
+      "ja-JP": "4bb9dc6f",
       "ko-KR": "55214fda",
       "pt-PT": "fe3feda3",
       "ru-RU": "eaed6be9"
@@ -1056,7 +1081,7 @@
     "ar-EG": "الفضاء المحتلة",
     "pt-PT": "Espaço ocupado",
     "ru-RU": "Пространство занято",
-    "ja-JP": "已占用空间",
+    "ja-JP": "使用済み容量",
     "de-DE": "Platz belegt",
     "fr-FR": "Espace occupé",
     "ko-KR": "점유 공간",
@@ -1068,6 +1093,7 @@
       "en-US": "57a6e853",
       "es-ES": "2bd04323",
       "fr-FR": "4792ecf9",
+      "ja-JP": "f98851bc",
       "ko-KR": "3c5f5883",
       "pt-PT": "a401335c",
       "ru-RU": "5f52dece"
@@ -1079,7 +1105,7 @@
     "ar-EG": "مساحة خالية على القرص",
     "pt-PT": "Espaço livre em disco",
     "ru-RU": "Свободное место на диске",
-    "ja-JP": "磁盘可用空间",
+    "ja-JP": "ディスク空き容量",
     "de-DE": "Freier Speicherplatz auf der Festplatte",
     "fr-FR": "Espace libre sur le disque",
     "ko-KR": "디스크 여유 공간",
@@ -1091,6 +1117,7 @@
       "en-US": "8e5d4606",
       "es-ES": "6ffcc205",
       "fr-FR": "fb1a28e7",
+      "ja-JP": "265dd463",
       "ko-KR": "e024181d",
       "pt-PT": "4405ff87",
       "ru-RU": "c2aacc06"
@@ -1102,7 +1129,7 @@
     "ar-EG": "تغيير الدليل",
     "pt-PT": "Alterar diretório",
     "ru-RU": "Изменить каталог",
-    "ja-JP": "更改目录",
+    "ja-JP": "ディレクトリを変更",
     "de-DE": "Verzeichnis wechseln",
     "fr-FR": "Changer de répertoire",
     "ko-KR": "디렉토리 변경",
@@ -1114,6 +1141,7 @@
       "en-US": "0bfcd22d",
       "es-ES": "6cc356f6",
       "fr-FR": "8095559d",
+      "ja-JP": "7936c157",
       "ko-KR": "de2e7000",
       "pt-PT": "30c171ec",
       "ru-RU": "241d8a50"
@@ -1146,15 +1174,26 @@
   "检测到当前目录已有已安装的插件或模型，向导期间无法直接更换目录；如需更换，请进入主界面后在设置里迁移": {
     "en-US": "It is detected that there are already installed plug-ins or models in the current directory. The directory cannot be changed directly during the wizard. If you need to change, please enter the main interface and migrate in the settings.",
     "es-ES": "Se detecta que ya hay complementos o modelos instalados en el directorio actual. El directorio no se puede cambiar directamente durante el asistente. Si necesita realizar un cambio, ingrese a la interfaz principal y migre en la configuración.",
-    "ar-EG": "تم اكتشاف وجود مكونات إضافية أو نماذج مثبتة بالفعل في الدليل الحالي. لا يمكن تغيير الدليل مباشرة أثناء المعالج. إذا كنت بحاجة إلى التغيير، يرجى الدخول إلى الواجهة الرئيسية والانتقال إلى الإعدادات.",
-    "pt-PT": "É detectado que já existem plug-ins ou modelos instalados no diretório atual. O diretório não pode ser alterado diretamente durante o assistente. Caso precise alterar, entre na interface principal e migre nas configurações.",
-    "ru-RU": "Обнаружено, что в текущем каталоге уже установлены плагины или модели. Каталог нельзя изменить непосредственно во время работы мастера. Если вам нужно изменить, пожалуйста, войдите в основной интерфейс и перейдите в настройки.",
-    "ja-JP": "現在のディレクトリにすでにインストールされているプラ​​グインまたはモデルがあることが検出されます。ウィザード中にディレクトリを直接変更することはできません。変更する必要がある場合は、メインインターフェイスに入り、設定で移行してください。",
+    "ar-EG": "تم اكتشاف وجود إضافات أو نماذج مثبتة بالفعل في الدليل الحالي. لا يمكن تغيير الدليل مباشرة أثناء المعالج. إذا كنت بحاجة إلى تغييره، يرجى الدخول إلى الواجهة الرئيسية وتنفيذ الترحيل من الإعدادات.",
+    "pt-PT": "Foi detetado que já existem plugins ou modelos instalados no diretório atual. Não é possível alterar o diretório diretamente durante o assistente. Se precisar de alterar, entre na interface principal e faça a migração nas Definições.",
+    "ru-RU": "Обнаружено, что в текущем каталоге уже установлены плагины или модели. Каталог нельзя изменить напрямую во время работы мастера. При необходимости войдите в основной интерфейс и выполните перенос в настройках.",
+    "ja-JP": "現在のディレクトリにすでにインストール済みのプラグインまたはモデルが検出されたため、ウィザード中はディレクトリを直接変更できません。変更する場合は、メイン画面に入った後で設定から移行してください。",
     "de-DE": "Es wird erkannt, dass im aktuellen Verzeichnis bereits installierte Plug-Ins oder Modelle vorhanden sind. Das Verzeichnis kann nicht direkt während des Assistenten geändert werden. Wenn Sie Änderungen vornehmen müssen, rufen Sie bitte die Hauptoberfläche auf und migrieren Sie in den Einstellungen.",
     "fr-FR": "Il est détecté qu'il existe des plug-ins ou des modèles déjà installés dans le répertoire courant. Le répertoire ne peut pas être modifié directement pendant l'assistant. Si vous devez modifier, veuillez accéder à l'interface principale et migrer dans les paramètres.",
-    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 감지되었습니다. 마법사 중에는 디렉터리를 직접 변경할 수 없습니다. 변경이 필요한 경우 기본 인터페이스로 들어가서 설정을 마이그레이션하세요.",
+    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 감지되었습니다. 마법사 진행 중에는 디렉터리를 직접 변경할 수 없습니다. 변경이 필요한 경우 메인 화면에 진입한 뒤 설정에서 마이그레이션하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8728-8803)"],
-    "$id": 36007
+    "$id": 36007,
+    "$reviewed": {
+      "ar-EG": "825684ee",
+      "de-DE": "59d1d83d",
+      "en-US": "0092af87",
+      "es-ES": "ec034309",
+      "fr-FR": "66a42ff6",
+      "ja-JP": "a98f9baa",
+      "ko-KR": "adc62d11",
+      "pt-PT": "a2d36ab1",
+      "ru-RU": "969ba82e"
+    }
   },
   "已设定为新的安装文件夹，之后装的插件都会放在这里，无需重启软件": {
     "en-US": "It has been set as a new installation folder. All plug-ins installed in the future will be placed here without restarting the software.",
@@ -1762,129 +1801,239 @@
     "ar-EG": "الاستعداد لاستيراد حزمة التثبيت دون اتصال",
     "pt-PT": "Prepare-se para importar o pacote de instalação offline",
     "ru-RU": "Подготовьтесь к импорту пакета автономной установки.",
-    "ja-JP": "オフライン インストール パッケージをインポートする準備をする",
+    "ja-JP": "オフラインインストールパッケージのインポート準備中",
     "de-DE": "Bereiten Sie den Import des Offline-Installationspakets vor",
     "fr-FR": "Préparez-vous à importer le package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지 가져오기 준비",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15690-15703)"],
-    "$id": 33174
+    "$id": 33174,
+    "$reviewed": {
+      "ar-EG": "81802a6f",
+      "de-DE": "c8b7fc3f",
+      "en-US": "e3e184c3",
+      "es-ES": "df4f1d12",
+      "fr-FR": "07c624bb",
+      "ja-JP": "ae706f76",
+      "ko-KR": "57797334",
+      "pt-PT": "d2576c1b",
+      "ru-RU": "7cdb7d90"
+    }
   },
   "挑选你事先下载好的完整离线安装包，全程不联网，剩下的事软件会自动完成": {
     "en-US": "Select the complete offline installation package that you downloaded in advance. There will be no Internet connection during the entire process. The software will automatically complete the rest.",
     "es-ES": "Seleccione el paquete de instalación sin conexión completo que descargó con anticipación. No habrá conexión a Internet durante todo el proceso. El software completará automáticamente el resto.",
     "ar-EG": "حدد حزمة التثبيت الكاملة دون اتصال التي قمت بتنزيلها مسبقًا. لن يكون هناك اتصال بالإنترنت أثناء العملية برمتها. سيقوم البرنامج بإكمال الباقي تلقائيًا.",
-    "pt-PT": "Selecione o pacote de instalação offline completo que você baixou antecipadamente. Não haverá conexão com a Internet durante todo o processo. O software completará automaticamente o resto.",
+    "pt-PT": "Selecione o pacote de instalação offline completo que transferiu previamente. Todo o processo decorre sem ligação à Internet e o software trata automaticamente do resto.",
     "ru-RU": "Выберите полный пакет автономной установки, который вы скачали заранее. Во время всего процесса подключения к Интернету не будет. Программное обеспечение автоматически выполнит все остальное.",
     "ja-JP": "事前にダウンロードした完全なオフライン インストール パッケージを選択します。プロセス全体を通じてインターネット接続はありません。ソフトウェアが残りの部分を自動的に完了します。",
     "de-DE": "Wählen Sie das vollständige Offline-Installationspaket aus, das Sie zuvor heruntergeladen haben. Während des gesamten Vorgangs besteht keine Internetverbindung. Den Rest erledigt die Software automatisch.",
     "fr-FR": "Sélectionnez le package d'installation hors ligne complet que vous avez téléchargé à l'avance. Il n'y aura pas de connexion Internet pendant tout le processus. Le logiciel complétera automatiquement le reste.",
     "ko-KR": "미리 다운로드한 전체 오프라인 설치 패키지를 선택하세요. 전체 프로세스 동안 인터넷에 연결되지 않습니다. 소프트웨어가 자동으로 나머지 작업을 완료합니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15726-15764)"],
-    "$id": 33175
+    "$id": 33175,
+    "$reviewed": {
+      "ar-EG": "42fbce22",
+      "de-DE": "be835a87",
+      "en-US": "eda40860",
+      "es-ES": "46786659",
+      "fr-FR": "fd288f92",
+      "ja-JP": "eb1522f8",
+      "ko-KR": "e139348c",
+      "pt-PT": "c110eb8a",
+      "ru-RU": "0542dc36"
+    }
   },
   "等待选择离线安装包": {
     "en-US": "Waiting for selection of offline installation package",
     "es-ES": "Esperando la selección del paquete de instalación sin conexión",
     "ar-EG": "في انتظار اختيار حزمة التثبيت دون اتصال",
-    "pt-PT": "Aguardando seleção do pacote de instalação offline",
+    "pt-PT": "A aguardar a seleção do pacote de instalação offline",
     "ru-RU": "Ожидание выбора пакета автономной установки",
     "ja-JP": "オフライン インストール パッケージの選択を待機しています",
     "de-DE": "Warten auf Auswahl des Offline-Installationspakets",
     "fr-FR": "En attente de la sélection du package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지 선택을 기다리는 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15859-15872)"],
-    "$id": 33176
+    "$id": 33176,
+    "$reviewed": {
+      "ar-EG": "e09a7390",
+      "de-DE": "43dfd060",
+      "en-US": "175b4a6b",
+      "es-ES": "69bc05b0",
+      "fr-FR": "208c5cbe",
+      "ja-JP": "72c9693d",
+      "ko-KR": "b8b68a9f",
+      "pt-PT": "7416c402",
+      "ru-RU": "230824bc"
+    }
   },
   "请在弹出的系统文件选择框中选中离线安装包并点击「打开」": {
     "en-US": "Please select the offline installation package in the pop-up system file selection box and click \"Open\"",
     "es-ES": "Seleccione el paquete de instalación sin conexión en el cuadro de selección de archivos del sistema emergente y haga clic en \"Abrir\".",
     "ar-EG": "الرجاء تحديد حزمة التثبيت دون اتصال في مربع اختيار ملف النظام المنبثق ثم النقر فوق \"فتح\"",
-    "pt-PT": "Selecione o pacote de instalação offline na caixa pop-up de seleção de arquivos do sistema e clique em \"Abrir\"",
+    "pt-PT": "Selecione o pacote de instalação offline na janela de seleção de ficheiros do sistema e clique em \"Abrir\"",
     "ru-RU": "Пожалуйста, выберите автономный установочный пакет во всплывающем окне выбора системного файла и нажмите «Открыть».",
     "ja-JP": "ポップアップのシステム ファイル選択ボックスでオフライン インストール パッケージを選択し、[開く] をクリックしてください。",
     "de-DE": "Bitte wählen Sie das Offline-Installationspaket im Popup-Systemdateiauswahlfeld aus und klicken Sie auf „Öffnen“.",
     "fr-FR": "Veuillez sélectionner le package d'installation hors ligne dans la boîte de sélection du fichier système contextuel et cliquez sur \"Ouvrir\".",
     "ko-KR": "팝업 시스템 파일 선택 상자에서 오프라인 설치 패키지를 선택하고 \"열기\"를 클릭하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15895-15926)"],
-    "$id": 33177
+    "$id": 33177,
+    "$reviewed": {
+      "ar-EG": "7101d165",
+      "de-DE": "50b1231d",
+      "en-US": "582bc7b9",
+      "es-ES": "50bf543a",
+      "fr-FR": "9d8e2b8e",
+      "ja-JP": "fe4ed0b6",
+      "ko-KR": "e909dd65",
+      "pt-PT": "451ecfec",
+      "ru-RU": "dd37eda5"
+    }
   },
   "正在导入离线安装包": {
     "en-US": "Importing offline installation package",
     "es-ES": "Importando paquete de instalación sin conexión",
     "ar-EG": "استيراد حزمة التثبيت دون اتصال",
-    "pt-PT": "Importando pacote de instalação offline",
+    "pt-PT": "A importar o pacote de instalação offline",
     "ru-RU": "Импорт автономного установочного пакета",
-    "ja-JP": "オフライン インストール パッケージのインポート",
+    "ja-JP": "オフラインインストールパッケージをインポート中",
     "de-DE": "Offline-Installationspaket wird importiert",
     "fr-FR": "Importation du package d'installation hors ligne",
-    "ko-KR": "오프라인 설치 패키지 가져오기",
+    "ko-KR": "오프라인 설치 패키지 가져오는 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16015-16028)"],
-    "$id": 33178
+    "$id": 33178,
+    "$reviewed": {
+      "ar-EG": "7411650a",
+      "de-DE": "8c093dcf",
+      "en-US": "3926b24b",
+      "es-ES": "bcc55e28",
+      "fr-FR": "274b3dec",
+      "ja-JP": "f5055fa1",
+      "ko-KR": "f547ce7a",
+      "pt-PT": "b5f88771",
+      "ru-RU": "52f4787a"
+    }
   },
   "已接收离线安装包，正在校验签名并写入本地目录，请勿关闭窗口": {
     "en-US": "The offline installation package has been received. The signature is being verified and written to the local directory. Please do not close the window.",
-    "es-ES": "Se recibió el paquete de instalación sin conexión. La firma se está verificando y escribiendo en el directorio local. Por favor no cierres la ventana.",
+    "es-ES": "Se recibió el paquete de instalación sin conexión. Se está verificando la firma y escribiendo en el directorio local. Por favor, no cierre la ventana.",
     "ar-EG": "تم استلام حزمة التثبيت دون اتصال. يتم التحقق من التوقيع وكتابته إلى الدليل المحلي. من فضلك لا تغلق النافذة.",
-    "pt-PT": "O pacote de instalação offline foi recebido. A assinatura está sendo verificada e gravada no diretório local. Por favor, não feche a janela.",
+    "pt-PT": "O pacote de instalação offline foi recebido. A assinatura está a ser verificada e gravada no diretório local. Por favor, não feche a janela.",
     "ru-RU": "Пакет автономной установки получен. Подпись проверяется и записывается в локальный каталог. Пожалуйста, не закрывайте окно.",
-    "ja-JP": "オフライン インストール パッケージを受け取りました。署名は検証され、ローカル ディレクトリに書き込まれます。窓を閉めないでください。",
+    "ja-JP": "オフラインインストールパッケージを受信しました。署名を検証してローカルディレクトリに書き込んでいます。ウィンドウを閉じないでください。",
     "de-DE": "Das Offline-Installationspaket wurde empfangen. Die Signatur wird überprüft und in das lokale Verzeichnis geschrieben. Bitte schließen Sie das Fenster nicht.",
     "fr-FR": "Le package d'installation hors ligne a été reçu. La signature est en cours de vérification et écrite dans le répertoire local. S'il vous plaît, ne fermez pas la fenêtre.",
     "ko-KR": "오프라인 설치 패키지가 수신되었습니다. 서명이 확인되고 로컬 디렉터리에 기록됩니다. 창을 닫지 마세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16051-16084)"],
-    "$id": 33179
+    "$id": 33179,
+    "$reviewed": {
+      "ar-EG": "2348449c",
+      "de-DE": "b46f0992",
+      "en-US": "8bc70617",
+      "es-ES": "b31f167a",
+      "fr-FR": "13f03b69",
+      "ja-JP": "d795cc8c",
+      "ko-KR": "14213260",
+      "pt-PT": "cb727cd1",
+      "ru-RU": "ed3129be"
+    }
   },
   "离线包已导入，正在启动检验": {
-    "en-US": "The offline package has been imported and the inspection is starting",
+    "en-US": "Offline package imported, starting verification",
     "es-ES": "El paquete fuera de línea ha sido importado y la inspección está comenzando",
     "ar-EG": "تم استيراد الحزمة دون اتصال وبدء الفحص",
-    "pt-PT": "O pacote offline foi importado e a inspeção está começando",
+    "pt-PT": "O pacote offline foi importado e a verificação de arranque está a iniciar",
     "ru-RU": "Автономный пакет импортирован, и начинается проверка.",
     "ja-JP": "オフラインパッケージがインポートされ、検査が開始されています",
     "de-DE": "Das Offline-Paket wurde importiert und die Inspektion beginnt",
     "fr-FR": "Le package hors ligne a été importé et l'inspection commence",
     "ko-KR": "오프라인 패키지를 가져왔고 검사가 시작됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16177-16194)"],
-    "$id": 33180
+    "$id": 33180,
+    "$reviewed": {
+      "ar-EG": "0712fa26",
+      "de-DE": "0acdbd1d",
+      "en-US": "eb778b4d",
+      "es-ES": "bb1cf5a5",
+      "fr-FR": "f64ae315",
+      "ja-JP": "afe48e67",
+      "ko-KR": "f91d5716",
+      "pt-PT": "72b1a432",
+      "ru-RU": "d5c5c589"
+    }
   },
   "核心组件已全部就位，正在首次启动检索引擎并验证可用性": {
     "en-US": "The core components are all in place and the search engine is being started for the first time and availability is being verified.",
     "es-ES": "Todos los componentes principales están en su lugar y el motor de búsqueda se está iniciando por primera vez y se está verificando la disponibilidad.",
     "ar-EG": "تم وضع جميع المكونات الأساسية في مكانها الصحيح ويتم تشغيل محرك البحث لأول مرة ويتم التحقق من توفرها.",
-    "pt-PT": "Os componentes principais estão todos instalados e o mecanismo de pesquisa está sendo iniciado pela primeira vez e a disponibilidade está sendo verificada.",
+    "pt-PT": "Todos os componentes principais estão instalados; o motor de pesquisa está a ser iniciado pela primeira vez para verificar a disponibilidade.",
     "ru-RU": "Все основные компоненты установлены, поисковая система запускается впервые, а доступность проверяется.",
     "ja-JP": "コアコンポーネントはすべて配置されており、検索エンジンが初めて起動され、可用性が確認されています。",
     "de-DE": "Die Kernkomponenten sind alle vorhanden und die Suchmaschine wird erstmals gestartet und die Verfügbarkeit überprüft.",
     "fr-FR": "Les composants de base sont tous en place et le moteur de recherche est démarré pour la première fois et la disponibilité est en cours de vérification.",
     "ko-KR": "핵심 구성 요소가 모두 갖추어져 있으며 검색 엔진이 처음으로 시작되고 가용성이 확인되고 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16217-16247)"],
-    "$id": 33181
+    "$id": 33181,
+    "$reviewed": {
+      "ar-EG": "60a2d6bb",
+      "de-DE": "dc5c5faa",
+      "en-US": "d0a537a1",
+      "es-ES": "f2182001",
+      "fr-FR": "6f7cce89",
+      "ja-JP": "a18929ab",
+      "ko-KR": "7085a388",
+      "pt-PT": "edf08a41",
+      "ru-RU": "d96d30c0"
+    }
   },
   "离线安装已完成": {
     "en-US": "Offline installation completed",
     "es-ES": "Instalación sin conexión completada",
     "ar-EG": "اكتمل التثبيت دون اتصال",
-    "pt-PT": "Instalação off-line concluída",
+    "pt-PT": "Instalação offline concluída",
     "ru-RU": "Автономная установка завершена",
     "ja-JP": "オフラインインストールが完了しました",
     "de-DE": "Offline-Installation abgeschlossen",
     "fr-FR": "Installation hors ligne terminée",
     "ko-KR": "오프라인 설치 완료",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16332-16343)"],
-    "$id": 33182
+    "$id": 33182,
+    "$reviewed": {
+      "ar-EG": "6ce936eb",
+      "de-DE": "929c5d6f",
+      "en-US": "4eae6f2d",
+      "es-ES": "40389ccb",
+      "fr-FR": "a7915d0b",
+      "ja-JP": "b0a3fdb8",
+      "ko-KR": "1d5c3d42",
+      "pt-PT": "ff6f8cbc",
+      "ru-RU": "2b4a6c76"
+    }
   },
   "核心检索引擎与所选插件均已就绪，现在就可以开始使用": {
     "en-US": "The core search engine and selected plug-ins are ready and you can start using them now",
     "es-ES": "El motor de búsqueda principal y los complementos seleccionados están listos y puede comenzar a usarlos ahora.",
     "ar-EG": "محرك البحث الأساسي والمكونات الإضافية المحددة جاهزة ويمكنك البدء في استخدامها الآن",
-    "pt-PT": "O mecanismo de pesquisa principal e os plug-ins selecionados estão prontos e você pode começar a usá-los agora",
+    "pt-PT": "O motor de pesquisa principal e os plugins selecionados estão prontos; já pode começar a utilizá-los.",
     "ru-RU": "Основная поисковая система и выбранные плагины готовы, и вы можете начать использовать их прямо сейчас.",
     "ja-JP": "コア検索エンジンと選択したプラグインの準備が整ったので、今すぐ使用を開始できます。",
     "de-DE": "Die Kernsuchmaschine und ausgewählte Plug-Ins sind bereit und Sie können sie jetzt verwenden",
     "fr-FR": "Le moteur de recherche principal et les plug-ins sélectionnés sont prêts et vous pouvez commencer à les utiliser dès maintenant",
     "ko-KR": "핵심 검색 엔진과 선택된 플러그인이 준비되었으며 지금 바로 사용할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16366-16395)"],
-    "$id": 33183
+    "$id": 33183,
+    "$reviewed": {
+      "ar-EG": "2cafbf94",
+      "de-DE": "7174bcf9",
+      "en-US": "2b178764",
+      "es-ES": "21eb05ac",
+      "fr-FR": "dd2474c3",
+      "ja-JP": "0bc87e7e",
+      "ko-KR": "cd586e9f",
+      "pt-PT": "0c4e8b8d",
+      "ru-RU": "c3743760"
+    }
   },
   "离线安装遇到问题": {
     "en-US": "Problems encountered during offline installation",
@@ -1892,51 +2041,95 @@
     "ar-EG": "المشاكل التي تمت مواجهتها أثناء التثبيت دون اتصال",
     "pt-PT": "Problemas encontrados durante a instalação offline",
     "ru-RU": "Проблемы, возникшие при автономной установке",
-    "ja-JP": "オフラインインストール中に発生した問題",
+    "ja-JP": "オフラインインストールで問題が発生しました",
     "de-DE": "Bei der Offline-Installation sind Probleme aufgetreten",
     "fr-FR": "Problèmes rencontrés lors de l'installation hors ligne",
-    "ko-KR": "오프라인 설치 중 발생하는 문제",
+    "ko-KR": "오프라인 설치 중 문제가 발생했습니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16445-16457)"],
-    "$id": 33184
+    "$id": 33184,
+    "$reviewed": {
+      "ar-EG": "f0cf026b",
+      "de-DE": "ff46e98f",
+      "en-US": "52272a85",
+      "es-ES": "8273cfbf",
+      "fr-FR": "7fa9c130",
+      "ja-JP": "447715ab",
+      "ko-KR": "be1ee4a4",
+      "pt-PT": "5e0aa964",
+      "ru-RU": "087c31bb"
+    }
   },
   "请查看下方原因，重新挑选完整安装包或返回切换安装方式": {
     "en-US": "Please check the reasons below and re-select the complete installation package or return to switch the installation method.",
     "es-ES": "Verifique los motivos a continuación y vuelva a seleccionar el paquete de instalación completo o regrese para cambiar el método de instalación.",
     "ar-EG": "يرجى التحقق من الأسباب أدناه وإعادة تحديد حزمة التثبيت الكاملة أو العودة لتبديل طريقة التثبيت.",
-    "pt-PT": "Verifique os motivos abaixo e selecione novamente o pacote de instalação completo ou retorne para mudar o método de instalação.",
+    "pt-PT": "Verifique os motivos abaixo e selecione novamente o pacote de instalação completo ou volte para alterar o método de instalação.",
     "ru-RU": "Пожалуйста, проверьте причины ниже и повторно выберите полный установочный пакет или вернитесь, чтобы переключить метод установки.",
     "ja-JP": "以下の理由を確認し、完全なインストール パッケージを再選択するか、戻ってインストール方法を切り替えてください。",
     "de-DE": "Bitte überprüfen Sie die unten aufgeführten Gründe und wählen Sie das vollständige Installationspaket erneut aus oder kehren Sie zurück, um die Installationsmethode zu ändern.",
     "fr-FR": "Veuillez vérifier les raisons ci-dessous et resélectionner le package d'installation complet ou revenir pour changer de méthode d'installation.",
     "ko-KR": "아래 이유를 확인하고 전체 설치 패키지를 다시 선택하거나 돌아가서 설치 방법을 전환하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16478-16508)"],
-    "$id": 33185
+    "$id": 33185,
+    "$reviewed": {
+      "ar-EG": "cbfa19b4",
+      "de-DE": "19742272",
+      "en-US": "610cdd1c",
+      "es-ES": "84d319d0",
+      "fr-FR": "04b20798",
+      "ja-JP": "75970bbc",
+      "ko-KR": "4ab3224f",
+      "pt-PT": "0689d3e6",
+      "ru-RU": "1be4e731"
+    }
   },
   "智能文件管理已安装就绪": {
     "en-US": "Intelligent file management is installed and ready",
     "es-ES": "La gestión inteligente de archivos está instalada y lista",
     "ar-EG": "تم تثبيت إدارة الملفات الذكية وجاهزة",
-    "pt-PT": "O gerenciamento inteligente de arquivos está instalado e pronto",
+    "pt-PT": "A gestão inteligente de ficheiros está instalada e pronta",
     "ru-RU": "Интеллектуальное управление файлами установлено и готово",
     "ja-JP": "インテリジェントなファイル管理がインストールされ、準備完了",
     "de-DE": "Die intelligente Dateiverwaltung ist installiert und betriebsbereit",
     "fr-FR": "La gestion intelligente des fichiers est installée et prête",
     "ko-KR": "지능형 파일 관리가 설치되어 준비되었습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16583-16598)"],
-    "$id": 33186
+    "$id": 33186,
+    "$reviewed": {
+      "ar-EG": "47843da0",
+      "de-DE": "8b940837",
+      "en-US": "39377bfc",
+      "es-ES": "c5167634",
+      "fr-FR": "2ba606ce",
+      "ja-JP": "f5de78e2",
+      "ko-KR": "ab0bc2d7",
+      "pt-PT": "279ad269",
+      "ru-RU": "754c3c6d"
+    }
   },
   "核心检索引擎已启动通过，现在就可以开始使用": {
     "en-US": "The core search engine has been launched and can be used now.",
     "es-ES": "El motor de búsqueda principal se ha lanzado y ya se puede utilizar.",
     "ar-EG": "تم إطلاق محرك البحث الأساسي ويمكن استخدامه الآن.",
-    "pt-PT": "O mecanismo de pesquisa principal foi lançado e pode ser usado agora.",
+    "pt-PT": "O motor de pesquisa principal foi iniciado com sucesso e já está pronto a utilizar.",
     "ru-RU": "Основная поисковая система запущена и теперь может использоваться.",
     "ja-JP": "コア検索エンジンが起動され、現在使用できるようになりました。",
     "de-DE": "Die Kernsuchmaschine wurde gestartet und kann jetzt verwendet werden.",
     "fr-FR": "Le moteur de recherche principal a été lancé et peut être utilisé dès maintenant.",
-    "ko-KR": "핵심 검색 엔진이 출시되어 이제 사용할 수 있습니다.",
+    "ko-KR": "핵심 검색 엔진이 정상적으로 시작되어 이제 사용할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16619-16644)"],
-    "$id": 33187
+    "$id": 33187,
+    "$reviewed": {
+      "ar-EG": "29f62547",
+      "de-DE": "dfbcf0b2",
+      "en-US": "f3f1f995",
+      "es-ES": "7ddf1933",
+      "fr-FR": "430da903",
+      "ja-JP": "4d693a1b",
+      "ko-KR": "1dbf6b4c",
+      "pt-PT": "bfcbfb85",
+      "ru-RU": "3a783a08"
+    }
   },
   "正在为你装好智能文件管理": {
     "en-US": "Smart file management is being installed for you",
@@ -2014,14 +2207,25 @@
     "en-US": "Waiting for you to select the offline installation package from the system window...",
     "es-ES": "Esperando a que seleccione el paquete de instalación sin conexión desde la ventana del sistema...",
     "ar-EG": "في انتظار قيامك بتحديد حزمة التثبيت دون اتصال من نافذة النظام...",
-    "pt-PT": "Esperando que você selecione o pacote de instalação offline na janela do sistema...",
+    "pt-PT": "A aguardar que selecione o pacote de instalação offline na janela do sistema...",
     "ru-RU": "Ожидаем, пока вы выберете пакет автономной установки из системного окна...",
     "ja-JP": "システム ウィンドウからオフライン インストール パッケージを選択するのを待っています...",
-    "de-DE": "Wir warten darauf, dass Sie das Offline-Installationspaket im Systemfenster auswählen ...",
+    "de-DE": "Warten auf die Auswahl des Offline-Installationspakets im Systemfenster...",
     "fr-FR": "En attendant que vous sélectionniez le package d'installation hors ligne dans la fenêtre système...",
     "ko-KR": "시스템 창에서 오프라인 설치 패키지를 선택하기를 기다리는 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16903-16927)"],
-    "$id": 33188
+    "$id": 33188,
+    "$reviewed": {
+      "ar-EG": "3c9c3e25",
+      "de-DE": "b80cac2e",
+      "en-US": "cf3d5dae",
+      "es-ES": "96d5d564",
+      "fr-FR": "5a9f643c",
+      "ja-JP": "076c7fdc",
+      "ko-KR": "79980180",
+      "pt-PT": "d2df40d4",
+      "ru-RU": "5bec3202"
+    }
   },
   "核心组件已下载完成，正在初始化并装载检索引擎...": {
     "en-US": "The core components have been downloaded and the search engine is being initialized and loaded...",
@@ -2123,40 +2327,73 @@
     "en-US": "Verifying the signature and integrity of the offline installation package, please wait...",
     "es-ES": "Verificando la firma y la integridad del paquete de instalación sin conexión, espere...",
     "ar-EG": "التحقق من التوقيع وسلامة حزمة التثبيت دون اتصال، يرجى الانتظار...",
-    "pt-PT": "Verificando a assinatura e integridade do pacote de instalação offline, aguarde...",
+    "pt-PT": "A verificar a assinatura e a integridade do pacote de instalação offline, aguarde...",
     "ru-RU": "Проверка подписи и целостности автономного установочного пакета, подождите...",
     "ja-JP": "オフライン インストール パッケージの署名と整合性を確認しています。お待ちください...",
     "de-DE": "Überprüfung der Signatur und Integrität des Offline-Installationspakets, bitte warten...",
     "fr-FR": "Vérification de la signature et de l'intégrité du package d'installation hors ligne, veuillez patienter...",
     "ko-KR": "오프라인 설치 패키지의 서명과 무결성을 확인하는 중입니다. 잠시 기다려 주십시오...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17421-17447)"],
-    "$id": 33189
+    "$id": 33189,
+    "$reviewed": {
+      "ar-EG": "b24f813f",
+      "de-DE": "3ccb79f6",
+      "en-US": "a8bbb8d3",
+      "es-ES": "7129ec25",
+      "fr-FR": "baf7a329",
+      "ja-JP": "97f470d2",
+      "ko-KR": "7a42c40d",
+      "pt-PT": "b87a60c5",
+      "ru-RU": "113390bb"
+    }
   },
   "签名校验通过，正在安全解压离线安装包...": {
     "en-US": "Signature verification passed, offline installation package is being safely decompressed...",
     "es-ES": "Se pasó la verificación de firma, el paquete de instalación fuera de línea se está descomprimiendo de forma segura...",
     "ar-EG": "تم التحقق من التوقيع، ويتم الآن فك ضغط حزمة التثبيت دون اتصال بأمان...",
-    "pt-PT": "A verificação de assinatura foi aprovada, o pacote de instalação offline está sendo descompactado com segurança...",
+    "pt-PT": "Verificação da assinatura concluída; a extrair o pacote de instalação offline em segurança...",
     "ru-RU": "Проверка подписи пройдена, пакет автономной установки благополучно распаковывается...",
     "ja-JP": "署名検証に合格し、オフライン インストール パッケージが安全に解凍されています...",
     "de-DE": "Signaturüberprüfung bestanden, Offline-Installationspaket wird sicher dekomprimiert ...",
     "fr-FR": "Vérification de la signature réussie, le package d'installation hors ligne est en cours de décompression en toute sécurité...",
     "ko-KR": "서명 확인을 통과했으며 오프라인 설치 패키지의 압축을 안전하게 풀고 있습니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17527-17552)"],
-    "$id": 33190
+    "$id": 33190,
+    "$reviewed": {
+      "ar-EG": "aeccf56e",
+      "de-DE": "c190acdc",
+      "en-US": "860ee53e",
+      "es-ES": "e7cf56c8",
+      "fr-FR": "0e623530",
+      "ja-JP": "9363eb10",
+      "ko-KR": "3c4d2184",
+      "pt-PT": "8088ed24",
+      "ru-RU": "0f62d075"
+    }
   },
   "解压完成，正在写入安装目录并登记组件...": {
     "en-US": "Decompression completed, writing the installation directory and registering components...",
     "es-ES": "Descompresión completada, escritura del directorio de instalación y registro de componentes...",
     "ar-EG": "تم الانتهاء من فك الضغط وكتابة دليل التثبيت وتسجيل المكونات...",
-    "pt-PT": "Descompactação concluída, gravando o diretório de instalação e registrando os componentes...",
+    "pt-PT": "Extração concluída; a gravar no diretório de instalação e a registar os componentes...",
     "ru-RU": "Распаковка завершена, запись каталога установки и регистрация компонентов...",
-    "ja-JP": "解凍が完了し、インストールディレクトリの書き込みとコンポーネントの登録が完了しました...",
+    "ja-JP": "解凍が完了しました。インストールディレクトリへの書き込みとコンポーネントの登録を行っています...",
     "de-DE": "Dekomprimierung abgeschlossen, Installationsverzeichnis schreiben und Komponenten registrieren ...",
     "fr-FR": "Décompression terminée, écriture du répertoire d'installation et enregistrement des composants...",
     "ko-KR": "압축해제 완료, 설치 디렉터리 작성 및 컴포넌트 등록 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17632-17657)"],
-    "$id": 33191
+    "$id": 33191,
+    "$reviewed": {
+      "ar-EG": "3b5377ad",
+      "de-DE": "2e704416",
+      "en-US": "046ccfc0",
+      "es-ES": "0a2ede96",
+      "fr-FR": "ff36a478",
+      "ja-JP": "4f179fb5",
+      "ko-KR": "6eba4639",
+      "pt-PT": "f0883b65",
+      "ru-RU": "cd1ba917"
+    }
   },
   "正在校验并导入离线安装包，请稍候...": {
     "en-US": "Verifying and importing offline installation package, please wait...",
@@ -2186,14 +2423,25 @@
     "en-US": "The offline installation package has been imported and the first startup inspection is in progress...",
     "es-ES": "El paquete de instalación fuera de línea se ha importado y la primera inspección de inicio está en curso...",
     "ar-EG": "تم استيراد حزمة التثبيت دون اتصال ويجري الآن فحص بدء التشغيل الأول...",
-    "pt-PT": "O pacote de instalação offline foi importado e a primeira inspeção de inicialização está em andamento...",
+    "pt-PT": "O pacote de instalação offline foi importado; a executar a primeira verificação de arranque...",
     "ru-RU": "Пакет автономной установки импортирован, и выполняется первая проверка при запуске...",
     "ja-JP": "オフライン インストール パッケージがインポートされ、最初の起動検査が進行中です...",
     "de-DE": "Das Offline-Installationspaket wurde importiert und die erste Startup-Inspektion wird durchgeführt ...",
     "fr-FR": "Le package d'installation hors ligne a été importé et la première inspection de démarrage est en cours...",
     "ko-KR": "오프라인 설치 패키지를 가져왔고 첫 번째 시작 검사가 진행 중입니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17781-17809)"],
-    "$id": 33192
+    "$id": 33192,
+    "$reviewed": {
+      "ar-EG": "156d948e",
+      "de-DE": "7ad184f7",
+      "en-US": "663d308b",
+      "es-ES": "42abdba5",
+      "fr-FR": "43a846be",
+      "ja-JP": "f0f47ea9",
+      "ko-KR": "982186c6",
+      "pt-PT": "4cd08bf5",
+      "ru-RU": "7eeacbad"
+    }
   },
   "主检索引擎已下载完成，正在进行首次启动检验...": {
     "en-US": "The main search engine has been downloaded and is undergoing first startup verification...",
@@ -2268,56 +2516,100 @@
     }
   },
   "验签中": {
-    "en-US": "Under verification",
+    "en-US": "Verifying signature",
     "es-ES": "Bajo verificación",
     "ar-EG": "قيد التحقق",
-    "pt-PT": "Em verificação",
+    "pt-PT": "A verificar assinatura",
     "ru-RU": "На проверке",
     "ja-JP": "検証中",
     "de-DE": "Wird überprüft",
     "fr-FR": "En cours de vérification",
     "ko-KR": "확인중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18107-18114)"],
-    "$id": 33193
+    "$id": 33193,
+    "$reviewed": {
+      "ar-EG": "a8d5c7f1",
+      "de-DE": "b4df7498",
+      "en-US": "888ab7a2",
+      "es-ES": "a830ad2e",
+      "fr-FR": "70becd0b",
+      "ja-JP": "b507af9e",
+      "ko-KR": "5bc9ab4b",
+      "pt-PT": "039730a2",
+      "ru-RU": "74c344b8"
+    }
   },
   "解压中": {
     "en-US": "Unzipping",
     "es-ES": "Descomprimiendo",
     "ar-EG": "فك الضغط",
-    "pt-PT": "Descompactando",
+    "pt-PT": "A extrair",
     "ru-RU": "Разархивирование",
     "ja-JP": "解凍中",
     "de-DE": "Entpacken",
     "fr-FR": "Décompression",
     "ko-KR": "압축 해제 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18176-18183)"],
-    "$id": 33194
+    "$id": 33194,
+    "$reviewed": {
+      "ar-EG": "67f94f43",
+      "de-DE": "0c946e75",
+      "en-US": "ae84f573",
+      "es-ES": "a486d54a",
+      "fr-FR": "2a36e0e6",
+      "ja-JP": "ea2ccb43",
+      "ko-KR": "be3ad13d",
+      "pt-PT": "d894893b",
+      "ru-RU": "40ce9051"
+    }
   },
   "写入中": {
     "en-US": "Writing",
     "es-ES": "Escribiendo",
     "ar-EG": "كتابة",
-    "pt-PT": "Escrita",
-    "ru-RU": "Письмо",
-    "ja-JP": "書き込み",
+    "pt-PT": "A gravar",
+    "ru-RU": "Запись",
+    "ja-JP": "書き込み中",
     "de-DE": "Schreiben",
-    "fr-FR": "En écrivant",
-    "ko-KR": "글쓰기",
+    "fr-FR": "Écriture en cours",
+    "ko-KR": "쓰기 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18245-18252)"],
-    "$id": 33195
+    "$id": 33195,
+    "$reviewed": {
+      "ar-EG": "dcdaa734",
+      "de-DE": "f4f5c5f4",
+      "en-US": "2dabb833",
+      "es-ES": "096ff453",
+      "fr-FR": "5831f49f",
+      "ja-JP": "0c4471d6",
+      "ko-KR": "1de53c39",
+      "pt-PT": "04eb73b2",
+      "ru-RU": "fbcda469"
+    }
   },
   "导入中": {
     "en-US": "Importing",
-    "es-ES": "Importador",
+    "es-ES": "Importando",
     "ar-EG": "استيراد",
-    "pt-PT": "Importando",
+    "pt-PT": "A importar",
     "ru-RU": "Импорт",
     "ja-JP": "インポート中",
     "de-DE": "Importieren",
     "fr-FR": "Importation",
-    "ko-KR": "가져오기",
+    "ko-KR": "가져오는 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18267-18274)"],
-    "$id": 33196
+    "$id": 33196,
+    "$reviewed": {
+      "ar-EG": "5e029fef",
+      "de-DE": "7d4a3f2a",
+      "en-US": "90ab5ed3",
+      "es-ES": "3d09a584",
+      "fr-FR": "2487c7cc",
+      "ja-JP": "a5520803",
+      "ko-KR": "c8dfae72",
+      "pt-PT": "c977e88c",
+      "ru-RU": "3f8c5517"
+    }
   },
   "自检中": {
     "en-US": "Self-checking",
@@ -2364,6 +2656,7 @@
       "en-US": "1798b3ba",
       "es-ES": "76a3d55a",
       "fr-FR": "3bc59720",
+      "ja-JP": "1cae18a9",
       "ko-KR": "1f74613e",
       "pt-PT": "dbeb4db1",
       "ru-RU": "016bc923"
@@ -2380,46 +2673,90 @@
     "fr-FR": "Échec de l'importation",
     "ko-KR": "가져오기 실패",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18410-18418)"],
-    "$id": 33198
+    "$id": 33198,
+    "$reviewed": {
+      "ar-EG": "9958af61",
+      "de-DE": "667923a2",
+      "en-US": "fbae8929",
+      "es-ES": "2a223c67",
+      "fr-FR": "6d85c069",
+      "ja-JP": "20a945ae",
+      "ko-KR": "25315fdb",
+      "pt-PT": "26e81fca",
+      "ru-RU": "b61f54a8"
+    }
   },
   "校验签名": {
     "en-US": "Verify signature",
     "es-ES": "Verificar firma",
     "ar-EG": "التحقق من التوقيع",
-    "pt-PT": "Verifique a assinatura",
-    "ru-RU": "Подтвердите подпись",
+    "pt-PT": "Verificar assinatura",
+    "ru-RU": "Проверка подписи",
     "ja-JP": "署名を検証する",
     "de-DE": "Signatur überprüfen",
     "fr-FR": "Vérifier la signature",
     "ko-KR": "서명 확인",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18537-18545)"],
-    "$id": 33199
+    "$id": 33199,
+    "$reviewed": {
+      "ar-EG": "8369f673",
+      "de-DE": "ef52da7f",
+      "en-US": "0390a8f7",
+      "es-ES": "18d979d6",
+      "fr-FR": "b7267077",
+      "ja-JP": "b408ce06",
+      "ko-KR": "7d793248",
+      "pt-PT": "8d62d8a8",
+      "ru-RU": "56b6cf77"
+    }
   },
   "解压写入": {
     "en-US": "Decompress and write",
     "es-ES": "Descomprimir y escribir",
     "ar-EG": "فك الضغط والكتابة",
-    "pt-PT": "Descompacte e escreva",
-    "ru-RU": "Распакуйте и напишите",
+    "pt-PT": "Extrair e gravar",
+    "ru-RU": "Распаковка и запись",
     "ja-JP": "解凍して書き込む",
     "de-DE": "Dekomprimieren und schreiben",
     "fr-FR": "Décompresser et écrire",
     "ko-KR": "압축을 풀고 쓰기",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18969-18977)"],
-    "$id": 33200
+    "$id": 33200,
+    "$reviewed": {
+      "ar-EG": "f93940fc",
+      "de-DE": "6466c645",
+      "en-US": "f427283f",
+      "es-ES": "16d7d793",
+      "fr-FR": "7897bfd8",
+      "ja-JP": "9ca9775d",
+      "ko-KR": "3a915c50",
+      "pt-PT": "cfd43559",
+      "ru-RU": "5413035d"
+    }
   },
   "启动自检": {
-    "en-US": "Start self-test",
+    "en-US": "Startup self-check",
     "es-ES": "Iniciar la autoprueba",
     "ar-EG": "ابدأ الاختبار الذاتي",
     "pt-PT": "Iniciar autoteste",
-    "ru-RU": "Запустить самотестирование",
+    "ru-RU": "Проверка при запуске",
     "ja-JP": "セルフテストを開始する",
     "de-DE": "Selbsttest starten",
     "fr-FR": "Démarrer l'autotest",
     "ko-KR": "자가 테스트 시작",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(19460-19468)"],
-    "$id": 33201
+    "$id": 33201,
+    "$reviewed": {
+      "ar-EG": "e28dbc1e",
+      "de-DE": "bc0b045e",
+      "en-US": "1f7a6153",
+      "es-ES": "2ee8e45d",
+      "fr-FR": "89200774",
+      "ja-JP": "cdc31e5c",
+      "ko-KR": "e698f427",
+      "pt-PT": "a6003e2a",
+      "ru-RU": "02dafd51"
+    }
   },
   "导入离线安装包": {
     "en-US": "Import offline installation package",
@@ -2552,20 +2889,42 @@
     "fr-FR": "Veuillez sélectionner le package d'installation hors ligne dans la fenêtre système contextuelle",
     "ko-KR": "팝업 시스템 창에서 오프라인 설치 패키지를 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(22593-22614)"],
-    "$id": 33202
+    "$id": 33202,
+    "$reviewed": {
+      "ar-EG": "ffdec748",
+      "de-DE": "02e9cb3d",
+      "en-US": "87e0672f",
+      "es-ES": "1a3b94fb",
+      "fr-FR": "853ea6be",
+      "ja-JP": "6f427a83",
+      "ko-KR": "117ad140",
+      "pt-PT": "a6d5b519",
+      "ru-RU": "3e10b858"
+    }
   },
   "选中 .ffbundle / .ffp / .zip 离线包并点击「打开」后，软件会立刻开始校验签名并导入；如果误点取消，可回到这里重新选择。": {
     "en-US": "After selecting the .ffbundle / .ffp / .zip offline package and clicking \"Open\", the software will immediately start verifying the signature and importing it; if you cancel by mistake, you can come back here and select again.",
-    "es-ES": "Después de seleccionar el paquete fuera de línea .ffbundle / .ffp / .zip y hacer clic en \"Abrir\", el software comenzará inmediatamente a verificar la firma y a importarla; Si cancelas por error, puedes volver aquí y seleccionar nuevamente.",
+    "es-ES": "Después de seleccionar el paquete sin conexión .ffbundle / .ffp / .zip y hacer clic en \"Abrir\", el software comenzará inmediatamente a verificar la firma y a importarlo; si cancela por error, puede volver aquí y seleccionarlo de nuevo.",
     "ar-EG": "بعد تحديد حزمة .ffbundle / .ffp / .zip دون الاتصال بالإنترنت والنقر فوق \"فتح\"، سيبدأ البرنامج على الفور في التحقق من التوقيع واستيراده؛ إذا قمت بالإلغاء عن طريق الخطأ، يمكنك العودة هنا والاختيار مرة أخرى.",
-    "pt-PT": "Após selecionar o pacote offline .ffbundle / .ffp / .zip e clicar em “Abrir”, o software começará imediatamente a verificar a assinatura e importá-la; se você cancelar por engano, poderá voltar aqui e selecionar novamente.",
+    "pt-PT": "Após selecionar o pacote offline .ffbundle / .ffp / .zip e clicar em \"Abrir\", o software iniciará imediatamente a verificação da assinatura e a importação; se cancelar por engano, pode voltar aqui e selecionar novamente.",
     "ru-RU": "После выбора автономного пакета .ffbundle/.ffp/.zip и нажатия кнопки «Открыть» программа сразу же начнет проверку подписи и ее импорт; если вы отмените действие по ошибке, вы можете вернуться сюда и выбрать еще раз.",
     "ja-JP": ".ffbundle / .ffp / .zip オフライン パッケージを選択して [開く] をクリックすると、ソフトウェアはすぐに署名の検証とインポートを開始します。誤ってキャンセルした場合は、ここに戻って再度選択できます。",
     "de-DE": "Nachdem Sie das Offline-Paket .ffbundle / .ffp / .zip ausgewählt und auf „Öffnen“ geklickt haben, beginnt die Software sofort mit der Überprüfung der Signatur und dem Import; Wenn Sie versehentlich abbrechen, können Sie hierher zurückkehren und erneut auswählen.",
     "fr-FR": "Après avoir sélectionné le package hors ligne .ffbundle / .ffp / .zip et cliqué sur « Ouvrir », le logiciel commencera immédiatement à vérifier la signature et à l'importer ; si vous annulez par erreur, vous pouvez revenir ici et sélectionner à nouveau.",
     "ko-KR": ".ffbundle / .ffp / .zip 오프라인 패키지를 선택하고 \"열기\"를 클릭하면 소프트웨어가 즉시 서명 확인 및 가져오기를 시작합니다. 실수로 취소한 경우 여기로 돌아와서 다시 선택할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(22754-22854)"],
-    "$id": 33203
+    "$id": 33203,
+    "$reviewed": {
+      "ar-EG": "681f7214",
+      "de-DE": "be686b74",
+      "en-US": "79285315",
+      "es-ES": "02015c03",
+      "fr-FR": "4f253c13",
+      "ja-JP": "289d0e06",
+      "ko-KR": "f70f735d",
+      "pt-PT": "5d0391af",
+      "ru-RU": "7ceede20"
+    }
   },
   "请挑选离线安装包": {
     "en-US": "Please select the offline installation package",
@@ -2667,14 +3026,25 @@
     "en-US": "Waiting for file selection...",
     "es-ES": "Esperando la selección del archivo...",
     "ar-EG": "في انتظار اختيار الملف...",
-    "pt-PT": "Aguardando seleção de arquivo...",
+    "pt-PT": "A aguardar seleção de ficheiro...",
     "ru-RU": "Ожидание выбора файла...",
     "ja-JP": "ファイルの選択を待っています...",
     "de-DE": "Warten auf Dateiauswahl...",
     "fr-FR": "En attente de la sélection du fichier...",
     "ko-KR": "파일 선택을 기다리는 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(25684-25699)"],
-    "$id": 33204
+    "$id": 33204,
+    "$reviewed": {
+      "ar-EG": "22ed96b1",
+      "de-DE": "fa759677",
+      "en-US": "791ca435",
+      "es-ES": "7c5c04a8",
+      "fr-FR": "f031c029",
+      "ja-JP": "bab1663e",
+      "ko-KR": "6ad6d842",
+      "pt-PT": "35ec9dd8",
+      "ru-RU": "dc22cabc"
+    }
   },
   "选择离线安装包": {
     "en-US": "Select offline installation package",
@@ -2704,14 +3074,25 @@
     "en-US": "The file selection window has opened, please complete the file selection",
     "es-ES": "La ventana de selección de archivos se ha abierto, complete la selección de archivos.",
     "ar-EG": "تم فتح نافذة اختيار الملف، يرجى إكمال اختيار الملف",
-    "pt-PT": "A janela de seleção de arquivo foi aberta, conclua a seleção do arquivo",
+    "pt-PT": "A janela de seleção de ficheiros foi aberta; conclua a seleção do ficheiro",
     "ru-RU": "Открылось окно выбора файла, пожалуйста, завершите выбор файла",
     "ja-JP": "ファイル選択ウィンドウが開きましたので、ファイルの選択を完了してください",
     "de-DE": "Das Dateiauswahlfenster hat sich geöffnet. Bitte schließen Sie die Dateiauswahl ab",
     "fr-FR": "La fenêtre de sélection de fichier s'est ouverte, veuillez terminer la sélection de fichier",
     "ko-KR": "파일 선택 창이 열렸습니다. 파일 선택을 완료해 주세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(26079-26100)"],
-    "$id": 33205
+    "$id": 33205,
+    "$reviewed": {
+      "ar-EG": "f6668731",
+      "de-DE": "1746de5e",
+      "en-US": "52011744",
+      "es-ES": "50768b94",
+      "fr-FR": "91337de0",
+      "ja-JP": "e31d6d68",
+      "ko-KR": "743e4530",
+      "pt-PT": "ab11360f",
+      "ru-RU": "d05d9c66"
+    }
   },
   "也可以返回上一步改成在线安装，让软件联网自动下载": {
     "en-US": "You can also go back to the previous step and change to online installation, so that the software can be automatically downloaded online.",
@@ -2748,33 +3129,66 @@
     "fr-FR": "Package d'installation sélectionné",
     "ko-KR": "선택한 설치 패키지",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(28070-28079)"],
-    "$id": 33206
+    "$id": 33206,
+    "$reviewed": {
+      "ar-EG": "edc231ba",
+      "de-DE": "8314ed29",
+      "en-US": "dd72fa6a",
+      "es-ES": "5688dc21",
+      "fr-FR": "bf75f748",
+      "ja-JP": "5829de2b",
+      "ko-KR": "e5d251a3",
+      "pt-PT": "8006cdcc",
+      "ru-RU": "4481be26"
+    }
   },
   "正在本地校验并写入离线安装包": {
     "en-US": "Verifying and writing offline installation package locally",
     "es-ES": "Verificar y escribir el paquete de instalación fuera de línea localmente",
     "ar-EG": "التحقق من حزمة التثبيت دون اتصال وكتابتها محليًا",
-    "pt-PT": "Verificando e gravando o pacote de instalação offline localmente",
+    "pt-PT": "A verificar e gravar localmente o pacote de instalação offline",
     "ru-RU": "Проверка и запись пакета автономной установки локально",
-    "ja-JP": "オフライン インストール パッケージをローカルで検証して書き込む",
+    "ja-JP": "オフラインインストールパッケージをローカルで検証・書き込み中",
     "de-DE": "Überprüfen und lokales Schreiben des Offline-Installationspakets",
     "fr-FR": "Vérification et écriture locale du package d'installation hors ligne",
-    "ko-KR": "로컬에서 오프라인 설치 패키지 확인 및 쓰기",
+    "ko-KR": "오프라인 설치 패키지를 로컬에서 확인 및 쓰는 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(32007-32025)"],
-    "$id": 33207
+    "$id": 33207,
+    "$reviewed": {
+      "ar-EG": "76f2d7f1",
+      "de-DE": "3c683109",
+      "en-US": "1471aa76",
+      "es-ES": "9f75567e",
+      "fr-FR": "154083f9",
+      "ja-JP": "5b3d2350",
+      "ko-KR": "2704fedc",
+      "pt-PT": "c6d66c8d",
+      "ru-RU": "3d606a25"
+    }
   },
   "全程本地安全处理、不消耗流量；离线总包体积较大时解压可能需要 10~60 秒，请保持窗口打开。": {
-    "en-US": "The entire process is processed locally safely and does not consume traffic; when the offline total package size is large, decompression may take 10 to 60 seconds, so please keep the window open.",
+    "en-US": "Processed entirely locally with no network data usage; if the offline bundle is large, extraction may take 10–60 seconds, so please keep this window open.",
     "es-ES": "Todo el proceso se procesa localmente de forma segura y no consume tráfico; Cuando el tamaño total del paquete sin conexión es grande, la descompresión puede tardar entre 10 y 60 segundos, así que mantenga la ventana abierta.",
     "ar-EG": "تتم معالجة العملية بأكملها محليًا بأمان ولا تستهلك حركة المرور؛ عندما يكون إجمالي حجم الحزمة دون الاتصال بالإنترنت كبيرًا، قد يستغرق فك الضغط من 10 إلى 60 ثانية، لذا يرجى إبقاء النافذة مفتوحة.",
-    "pt-PT": "Todo o processo é processado localmente com segurança e não consome tráfego; quando o tamanho total do pacote off-line é grande, a descompressão pode levar de 10 a 60 segundos, portanto, mantenha a janela aberta.",
+    "pt-PT": "Processado integralmente de forma local e segura, sem consumo de tráfego; quando o pacote offline é grande, a extração pode demorar 10 a 60 segundos, pelo que deve manter a janela aberta.",
     "ru-RU": "Весь процесс безопасно обрабатывается локально и не потребляет трафик; Если общий размер автономного пакета велик, распаковка может занять от 10 до 60 секунд, поэтому держите окно открытым.",
     "ja-JP": "プロセス全体はローカルで安全に処理され、トラフィックを消費しません。オフラインのパッケージの合計サイズが大きい場合、解凍に 10 ～ 60 秒かかる場合があるため、ウィンドウを開いたままにしてください。",
     "de-DE": "Der gesamte Prozess wird lokal sicher verarbeitet und verbraucht keinen Datenverkehr; Wenn die Offline-Gesamtpaketgröße groß ist, kann die Dekomprimierung 10 bis 60 Sekunden dauern. Bitte lassen Sie das Fenster geöffnet.",
     "fr-FR": "L'ensemble du processus est traité localement en toute sécurité et ne consomme pas de trafic ; Lorsque la taille totale du paquet hors ligne est importante, la décompression peut prendre 10 à 60 secondes, veuillez donc garder la fenêtre ouverte.",
     "ko-KR": "전체 프로세스는 로컬에서 안전하게 처리되며 트래픽을 소비하지 않습니다. 오프라인 전체 패키지 크기가 큰 경우 압축 해제에 10~60초 정도 소요될 수 있으므로 창을 열어두시기 바랍니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(32152-32228)"],
-    "$id": 33208
+    "$id": 33208,
+    "$reviewed": {
+      "ar-EG": "a7534022",
+      "de-DE": "143c3e54",
+      "en-US": "a59ee3d2",
+      "es-ES": "8aab5aa2",
+      "fr-FR": "f6dab0ab",
+      "ja-JP": "b5337acf",
+      "ko-KR": "948a7269",
+      "pt-PT": "d73be3a2",
+      "ru-RU": "a83fe2cc"
+    }
   },
   "正在校验并安全解压安装包...": {
     "en-US": "Verifying and safely decompressing the installation package...",
@@ -2830,7 +3244,7 @@
     "ar-EG": "جارٍ التنزيل...",
     "pt-PT": "Baixando...",
     "ru-RU": "Загрузка...",
-    "ja-JP": "正在下载...",
+    "ja-JP": "ダウンロード中...",
     "de-DE": "Herunterladen...",
     "fr-FR": "Téléchargement...",
     "ko-KR": "다운로드 중...",
@@ -2842,6 +3256,7 @@
       "en-US": "66f3ac75",
       "es-ES": "6984f0fb",
       "fr-FR": "c52e6403",
+      "ja-JP": "d4c94d27",
       "ko-KR": "88ff426e",
       "pt-PT": "5fc65640",
       "ru-RU": "a90ed335"
@@ -2913,6 +3328,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -2929,7 +3345,18 @@
     "fr-FR": "Tous les packages d'installation hors ligne ont été importés !",
     "ko-KR": "모든 오프라인 설치 패키지를 가져왔습니다!",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(36206-36223)"],
-    "$id": 33209
+    "$id": 33209,
+    "$reviewed": {
+      "ar-EG": "6a106ced",
+      "de-DE": "ba332f39",
+      "en-US": "f0ab794a",
+      "es-ES": "42c6e8e7",
+      "fr-FR": "46184c96",
+      "ja-JP": "fcf51bb9",
+      "ko-KR": "60b84b3a",
+      "pt-PT": "bf8047c5",
+      "ru-RU": "c042db84"
+    }
   },
   "核心组件已全部下载完成！": {
     "en-US": "All core components have been downloaded!",
@@ -2990,33 +3417,66 @@
     "fr-FR": "Le package d'installation hors ligne a été importé avec succès et tous les composants principaux sont prêts",
     "ko-KR": "오프라인 설치 패키지를 성공적으로 가져왔고 모든 핵심 구성 요소가 준비되었습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(37122-37145)"],
-    "$id": 33210
+    "$id": 33210,
+    "$reviewed": {
+      "ar-EG": "69b6b095",
+      "de-DE": "6e6ec61e",
+      "en-US": "8f7372a1",
+      "es-ES": "4a87d788",
+      "fr-FR": "21313abc",
+      "ja-JP": "c752fbdc",
+      "ko-KR": "16076f64",
+      "pt-PT": "c7d2ba0d",
+      "ru-RU": "8c2def13"
+    }
   },
   "主检索引擎已就绪，可以开始使用": {
     "en-US": "The main search engine is ready for use",
     "es-ES": "El motor de búsqueda principal está listo para su uso.",
     "ar-EG": "محرك البحث الرئيسي جاهز للاستخدام",
-    "pt-PT": "O mecanismo de pesquisa principal está pronto para uso",
+    "pt-PT": "O motor de pesquisa principal está pronto a utilizar",
     "ru-RU": "Основная поисковая система готова к использованию",
     "ja-JP": "メインの検索エンジンが使用できるようになりました",
     "de-DE": "Die Hauptsuchmaschine ist einsatzbereit",
     "fr-FR": "Le moteur de recherche principal est prêt à l'emploi",
     "ko-KR": "기본 검색 엔진을 사용할 준비가 되었습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(37173-37192)"],
-    "$id": 33211
+    "$id": 33211,
+    "$reviewed": {
+      "ar-EG": "c5ec9ac3",
+      "de-DE": "e398708f",
+      "en-US": "e5f7cd64",
+      "es-ES": "88cecb08",
+      "fr-FR": "1fd96c71",
+      "ja-JP": "e45b95b3",
+      "ko-KR": "fe30a085",
+      "pt-PT": "bb62da9d",
+      "ru-RU": "39eed4ac"
+    }
   },
   "点击右下角「开启智能文件管理之旅」，立即体验本地智能文件搜索与整理。": {
     "en-US": "Click \"Start a journey of intelligent file management\" in the lower right corner to experience local intelligent file search and organization immediately.",
     "es-ES": "Haga clic en \"Iniciar un viaje de administración inteligente de archivos\" en la esquina inferior derecha para experimentar la búsqueda y organización inteligente de archivos locales de inmediato.",
     "ar-EG": "انقر فوق \"بدء رحلة إدارة الملفات الذكية\" في الزاوية اليمنى السفلية لتجربة البحث المحلي الذكي عن الملفات وتنظيمها على الفور.",
-    "pt-PT": "Clique em \"Iniciar uma jornada de gerenciamento inteligente de arquivos\" no canto inferior direito para experimentar imediatamente a pesquisa e organização local inteligente de arquivos.",
+    "pt-PT": "Clique em \"Iniciar a jornada de gestão inteligente de ficheiros\" no canto inferior direito para experimentar de imediato a pesquisa e organização inteligente de ficheiros locais.",
     "ru-RU": "Нажмите «Начать путешествие по интеллектуальному управлению файлами» в правом нижнем углу, чтобы немедленно приступить к локальному интеллектуальному поиску и организации файлов.",
     "ja-JP": "右下隅にある [インテリジェントなファイル管理の旅を開始する] をクリックすると、ローカルのインテリジェントなファイル検索と整理をすぐに体験できます。",
     "de-DE": "Klicken Sie unten rechts auf „Eine Reise zur intelligenten Dateiverwaltung beginnen“, um sofort die lokale intelligente Dateisuche und -organisation zu erleben.",
     "fr-FR": "Cliquez sur « Démarrer un parcours de gestion intelligente des fichiers » dans le coin inférieur droit pour découvrir immédiatement la recherche et l'organisation intelligentes des fichiers locaux.",
     "ko-KR": "오른쪽 하단에 있는 \"지능형 파일 관리 여정 시작\"을 클릭하면 로컬 지능형 파일 검색 및 구성을 즉시 경험할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(37319-37357)"],
-    "$id": 33212
+    "$id": 33212,
+    "$reviewed": {
+      "ar-EG": "7e6f566b",
+      "de-DE": "2f33f60d",
+      "en-US": "b00ca3f9",
+      "es-ES": "b87da239",
+      "fr-FR": "8bbba3a5",
+      "ja-JP": "390bfb33",
+      "ko-KR": "005bd999",
+      "pt-PT": "d7649d6b",
+      "ru-RU": "1920e931"
+    }
   },
   "主检索引擎安装完成，其它插件继续后台下载，不影响你现在就开始用": {
     "en-US": "The main search engine is installed, and other plug-ins continue to download in the background. It does not affect your ability to start using it now.",

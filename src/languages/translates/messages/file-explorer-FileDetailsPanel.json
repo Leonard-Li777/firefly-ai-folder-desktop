@@ -34,7 +34,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(7633-7640)"],
-    "$id": 8461
+    "$id": 8461,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "音频文本": {
     "en-US": "Audio text",
@@ -1304,244 +1315,420 @@
     }
   },
   "命名格式不符合规范，请检查非法字符、括号闭合或首尾分隔符": {
-    "en-US": "The naming format does not comply with the specification. Please check for illegal characters, bracket closures or head and tail delimiters.",
-    "es-ES": "El formato de denominación no cumple con la especificación. Verifique si hay caracteres ilegales, cierres de corchetes o delimitadores de cabeza y cola.",
-    "ar-EG": "تنسيق التسمية لا يتوافق مع المواصفات. يرجى التحقق من وجود أحرف غير قانونية، أو أقواس الإغلاق أو محددات الرأس والذيل.",
-    "pt-PT": "O formato de nomenclatura não está em conformidade com a especificação. Verifique se há caracteres ilegais, fechamentos de colchetes ou delimitadores de início e fim.",
-    "ru-RU": "Формат именования не соответствует спецификации. Пожалуйста, проверьте наличие недопустимых символов, закрывающих скобок или разделителей в начале и конце.",
-    "ja-JP": "命名格式不符合规范，请检查非法字符、括号闭合或首尾分隔符",
-    "de-DE": "Das Namensformat entspricht nicht der Spezifikation. Bitte prüfen Sie, ob unzulässige Zeichen, Klammerschlüsse oder Kopf- und Endtrennzeichen vorhanden sind.",
-    "fr-FR": "Le format de dénomination n'est pas conforme à la spécification. Veuillez vérifier s'il y a des caractères illégaux, des fermetures de crochets ou des délimiteurs de tête et de queue.",
-    "ko-KR": "명명 형식이 사양을 따르지 않습니다. 잘못된 문자, 대괄호 닫힘 또는 머리와 꼬리 구분 기호가 있는지 확인하세요.",
+    "en-US": "Invalid naming format. Please check for invalid characters, unclosed brackets, or leading/trailing delimiters.",
+    "es-ES": "El formato de nomenclatura no es válido. Comprueba si hay caracteres no permitidos, paréntesis sin cerrar o delimitadores al principio o al final.",
+    "ar-EG": "تنسيق التسمية غير صالح. يرجى التحقق من وجود أحرف غير مسموح بها أو أقواس غير مغلقة أو فواصل في البداية أو النهاية.",
+    "pt-PT": "O formato de nomenclatura é inválido. Verifica se existem caracteres inválidos, parênteses por fechar ou delimitadores no início ou no fim.",
+    "ru-RU": "Недопустимый формат именования. Проверьте наличие запрещённых символов, незакрытых скобок или разделителей в начале и конце.",
+    "ja-JP": "命名形式が規約に適合していません。使用できない文字、括弧の閉じ忘れ、先頭または末尾の区切り文字を確認してください。",
+    "de-DE": "Ungültiges Benennungsformat. Bitte prüfe auf unzulässige Zeichen, nicht geschlossene Klammern oder führende bzw. abschließende Trennzeichen.",
+    "fr-FR": "Le format de nommage n'est pas valide. Veuillez vérifier les caractères non autorisés, les parenthèses non fermées ou les séparateurs en début ou en fin.",
+    "ko-KR": "이름 형식이 규칙에 맞지 않습니다. 잘못된 문자, 닫히지 않은 괄호 또는 앞뒤 구분 기호를 확인하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(2768-2800)"
     ],
-    "$id": 35633
+    "$id": 35633,
+    "$reviewed": {
+      "ar-EG": "1426b49c",
+      "de-DE": "7a378311",
+      "en-US": "5a4d5e67",
+      "es-ES": "c2e9e617",
+      "fr-FR": "f5accefc",
+      "ja-JP": "cdcdfaaf",
+      "ko-KR": "057a89e6",
+      "pt-PT": "441c83b5",
+      "ru-RU": "745caf36"
+    }
   },
   "命名格式长度不能超过 200 字": {
-    "en-US": "Naming format length cannot exceed 200 characters",
-    "es-ES": "La longitud del formato de nombre no puede exceder los 200 caracteres.",
+    "en-US": "Naming format cannot exceed 200 characters",
+    "es-ES": "El formato de nomenclatura no puede superar los 200 caracteres",
     "ar-EG": "لا يمكن أن يتجاوز طول تنسيق التسمية 200 حرف",
-    "pt-PT": "O comprimento do formato de nomenclatura não pode exceder 200 caracteres",
-    "ru-RU": "Длина формата имени не может превышать 200 символов.",
-    "ja-JP": "命名形式の長さは 200 文字を超えることはできません",
-    "de-DE": "Die Länge des Namensformats darf 200 Zeichen nicht überschreiten",
-    "fr-FR": "La longueur du format de nom ne peut pas dépasser 200 caractères",
-    "ko-KR": "이름 지정 형식 길이는 200자를 초과할 수 없습니다.",
+    "pt-PT": "O formato de nomenclatura não pode exceder 200 caracteres",
+    "ru-RU": "Длина формата именования не может превышать 200 символов",
+    "ja-JP": "命名形式は 200 文字以内で入力してください",
+    "de-DE": "Das Benennungsformat darf 200 Zeichen nicht überschreiten",
+    "fr-FR": "Le format de nommage ne peut pas dépasser 200 caractères",
+    "ko-KR": "이름 형식은 200자를 초과할 수 없습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(2844-2864)"
     ],
-    "$id": 35697
+    "$id": 35697,
+    "$reviewed": {
+      "ar-EG": "92bce42e",
+      "de-DE": "2a119914",
+      "en-US": "51ab5171",
+      "es-ES": "b02a2ca3",
+      "fr-FR": "5f2e6b9c",
+      "ja-JP": "fea25a56",
+      "ko-KR": "a7cd1ba8",
+      "pt-PT": "0bd6bd73",
+      "ru-RU": "1fb547a9"
+    }
   },
   "附加属性模板必须包含核心文件名占位符": {
-    "en-US": "Attached attribute templates must contain core filename placeholders",
-    "es-ES": "Las plantillas de atributos adjuntas deben contener marcadores de posición de nombres de archivos principales",
-    "ar-EG": "يجب أن تحتوي قوالب السمات المرفقة على عناصر نائبة لأسماء الملفات الأساسية",
-    "pt-PT": "Os modelos de atributos anexados devem conter espaços reservados para nomes de arquivos principais",
-    "ru-RU": "Прикрепленные шаблоны атрибутов должны содержать заполнители основных имен файлов.",
-    "ja-JP": "添付された属性テンプレートには、コア ファイル名のプレースホルダーが含まれている必要があります",
-    "de-DE": "Angehängte Attributvorlagen müssen Kerndateinamen-Platzhalter enthalten",
-    "fr-FR": "Les modèles d'attributs joints doivent contenir des espaces réservés pour le nom de fichier principal.",
-    "ko-KR": "첨부된 속성 템플릿에는 핵심 파일 이름 자리 표시자가 포함되어야 합니다.",
+    "en-US": "Attribute template must include the core filename placeholder",
+    "es-ES": "La plantilla de atributos adicionales debe incluir el marcador de posición del nombre de archivo principal",
+    "ar-EG": "يجب أن يحتوي قالب السمات الإضافية على العنصر النائب لاسم الملف الأساسي",
+    "pt-PT": "O modelo de atributos adicionais tem de incluir o marcador de posição do nome do ficheiro principal",
+    "ru-RU": "Шаблон дополнительных атрибутов должен содержать заполнитель основного имени файла",
+    "ja-JP": "追加属性テンプレートにはコアファイル名のプレースホルダーを含める必要があります",
+    "de-DE": "Die Zusatzattribut-Vorlage muss den Platzhalter für den Kerndateinamen enthalten",
+    "fr-FR": "Le modèle d'attributs supplémentaires doit contenir l'espace réservé du nom de fichier principal",
+    "ko-KR": "추가 속성 템플릿에는 핵심 파일 이름 자리 표시자가 포함되어야 합니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(2913-2935)"
     ],
-    "$id": 35698
+    "$id": 35698,
+    "$reviewed": {
+      "ar-EG": "7ff0efe0",
+      "de-DE": "6456f90c",
+      "en-US": "1e09f6e4",
+      "es-ES": "227e6f6c",
+      "fr-FR": "187298e1",
+      "ja-JP": "2c39a28c",
+      "ko-KR": "ede2bf0f",
+      "pt-PT": "f26b5e17",
+      "ru-RU": "5072a87f"
+    }
   },
   "附加属性模板包含系统不允许的文件名字符或保留词": {
-    "en-US": "The attached attribute template contains filename characters or reserved words that are not allowed by the system",
-    "es-ES": "La plantilla de atributos adjunta contiene caracteres de nombre de archivo o palabras reservadas que no están permitidas por el sistema.",
-    "ar-EG": "يحتوي قالب السمة المرفق على أحرف اسم الملف أو الكلمات المحجوزة التي لا يسمح بها النظام",
-    "pt-PT": "O modelo de atributo anexado contém caracteres de nome de arquivo ou palavras reservadas que não são permitidas pelo sistema",
-    "ru-RU": "Прикрепленный шаблон атрибута содержит символы имени файла или зарезервированные слова, которые не разрешены системой.",
-    "ja-JP": "添付された属性テンプレートには、システムで許可されていないファイル名文字または予約語が含まれています",
-    "de-DE": "Die angehängte Attributvorlage enthält Dateinamenszeichen oder reservierte Wörter, die vom System nicht zugelassen sind",
-    "fr-FR": "Le modèle d'attribut joint contient des caractères de nom de fichier ou des mots réservés qui ne sont pas autorisés par le système.",
-    "ko-KR": "첨부된 속성 템플릿에 시스템에서 허용하지 않는 파일 이름 문자나 예약어가 포함되어 있습니다.",
+    "en-US": "Attribute template contains disallowed filename characters or reserved words",
+    "es-ES": "La plantilla de atributos adicionales contiene caracteres de nombre de archivo no permitidos o palabras reservadas del sistema",
+    "ar-EG": "يحتوي قالب السمات الإضافية على أحرف اسم ملف غير مسموح بها أو كلمات محجوزة للنظام",
+    "pt-PT": "O modelo de atributos adicionais contém caracteres de nome de ficheiro não permitidos ou palavras reservadas do sistema",
+    "ru-RU": "Шаблон дополнительных атрибутов содержит недопустимые для имени файла символы или зарезервированные системой слова",
+    "ja-JP": "追加属性テンプレートに、システムで使用できないファイル名文字または予約語が含まれています",
+    "de-DE": "Die Zusatzattribut-Vorlage enthält unzulässige Dateinamenzeichen oder vom System reservierte Wörter",
+    "fr-FR": "Le modèle d'attributs supplémentaires contient des caractères de nom de fichier non autorisés ou des mots réservés par le système",
+    "ko-KR": "추가 속성 템플릿에 시스템에서 허용하지 않는 파일 이름 문자나 예약어가 포함되어 있습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(2987-3014)"
     ],
-    "$id": 35699
+    "$id": 35699,
+    "$reviewed": {
+      "ar-EG": "644c66fe",
+      "de-DE": "3156dce3",
+      "en-US": "61e01640",
+      "es-ES": "13ed6bf1",
+      "fr-FR": "c3689932",
+      "ja-JP": "4e50c38e",
+      "ko-KR": "3bf65b77",
+      "pt-PT": "b3c54a57",
+      "ru-RU": "e86615b4"
+    }
   },
   "包含不支持的占位符写法": {
-    "en-US": "Contains unsupported placeholder writing",
-    "es-ES": "Contiene escritura de marcador de posición no admitida",
-    "ar-EG": "يحتوي على كتابة عنصر نائب غير معتمد",
-    "pt-PT": "Contém escrita de espaço reservado não suportada",
-    "ru-RU": "Содержит неподдерживаемый текст-заполнитель.",
-    "ja-JP": "サポートされていないプレースホルダーの書き込みが含まれています",
-    "de-DE": "Enthält nicht unterstützte Platzhalterschrift",
-    "fr-FR": "Contient une écriture d'espace réservé non prise en charge",
-    "ko-KR": "지원되지 않는 자리 표시자 쓰기가 포함되어 있습니다.",
+    "en-US": "Contains unsupported placeholder syntax",
+    "es-ES": "Contiene una sintaxis de marcador de posición no compatible",
+    "ar-EG": "يحتوي على صيغة عنصر نائب غير مدعومة",
+    "pt-PT": "Contém uma sintaxe de marcador de posição não suportada",
+    "ru-RU": "Содержит неподдерживаемый синтаксис заполнителя",
+    "ja-JP": "サポートされていないプレースホルダー記法が含まれています",
+    "de-DE": "Enthält eine nicht unterstützte Platzhaltersyntax",
+    "fr-FR": "Contient une syntaxe d'espace réservé non prise en charge",
+    "ko-KR": "지원되지 않는 자리 표시자 구문이 포함되어 있습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3070-3085)"
     ],
-    "$id": 35700
+    "$id": 35700,
+    "$reviewed": {
+      "ar-EG": "38818467",
+      "de-DE": "1ee8110d",
+      "en-US": "7d364955",
+      "es-ES": "c931dd48",
+      "fr-FR": "fae32cb0",
+      "ja-JP": "cb8650ae",
+      "ko-KR": "e83863c0",
+      "pt-PT": "4c097d68",
+      "ru-RU": "2f98874b"
+    }
   },
   "附加属性模板过长或占位符过多": {
-    "en-US": "The attached attribute template is too long or has too many placeholders",
-    "es-ES": "La plantilla de atributos adjunta es demasiado larga o tiene demasiados marcadores de posición.",
-    "ar-EG": "قالب السمة المرفق طويل جدًا أو يحتوي على عدد كبير جدًا من العناصر النائبة",
-    "pt-PT": "O modelo de atributo anexado é muito longo ou tem muitos espaços reservados",
-    "ru-RU": "Прикрепленный шаблон атрибута слишком длинный или содержит слишком много заполнителей.",
-    "ja-JP": "添付された属性テンプレートが長すぎるか、プレースホルダーが多すぎます",
-    "de-DE": "Die angehängte Attributvorlage ist zu lang oder enthält zu viele Platzhalter",
-    "fr-FR": "Le modèle d'attribut joint est trop long ou comporte trop d'espaces réservés.",
-    "ko-KR": "첨부된 속성 템플릿이 너무 길거나 자리 표시자가 너무 많습니다.",
+    "en-US": "Attribute template is too long or has too many placeholders",
+    "es-ES": "La plantilla de atributos adicionales es demasiado larga o tiene demasiados marcadores de posición",
+    "ar-EG": "قالب السمات الإضافية طويل جدًا أو يحتوي على عدد كبير جدًا من العناصر النائبة",
+    "pt-PT": "O modelo de atributos adicionais é demasiado longo ou tem demasiados marcadores de posição",
+    "ru-RU": "Шаблон дополнительных атрибутов слишком длинный или содержит слишком много заполнителей",
+    "ja-JP": "追加属性テンプレートが長すぎるか、プレースホルダーが多すぎます",
+    "de-DE": "Die Zusatzattribut-Vorlage ist zu lang oder enthält zu viele Platzhalter",
+    "fr-FR": "Le modèle d'attributs supplémentaires est trop long ou contient trop d'espaces réservés",
+    "ko-KR": "추가 속성 템플릿이 너무 길거나 자리 표시자가 너무 많습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3130-3148)"
     ],
-    "$id": 35701
+    "$id": 35701,
+    "$reviewed": {
+      "ar-EG": "858f9e3b",
+      "de-DE": "fbe0f726",
+      "en-US": "d43b82ac",
+      "es-ES": "4fccbc87",
+      "fr-FR": "c2927248",
+      "ja-JP": "5d1b31f8",
+      "ko-KR": "abfad135",
+      "pt-PT": "58fed27b",
+      "ru-RU": "94cb4342"
+    }
   },
   "分析重点包含不允许的控制格式，请改用纯自然语言描述": {
-    "en-US": "The focus of the analysis contains control formats that are not allowed. Please use purely natural language descriptions instead.",
-    "es-ES": "El foco del análisis contiene formatos de control que no están permitidos. Utilice en su lugar descripciones en lenguaje puramente natural.",
-    "ar-EG": "يحتوي تركيز التحليل على تنسيقات تحكم غير مسموح بها. يرجى استخدام أوصاف اللغة الطبيعية البحتة بدلاً من ذلك.",
-    "pt-PT": "O foco da análise contém formatos de controle que não são permitidos. Em vez disso, use descrições em linguagem puramente natural.",
-    "ru-RU": "В центре внимания анализа находятся недопустимые форматы управления. Вместо этого используйте описания исключительно на естественном языке.",
-    "ja-JP": "分析の焦点には、許可されていないコントロール形式が含まれています。代わりに純粋に自然言語による説明を使用してください。",
-    "de-DE": "Der Fokus der Analyse liegt auf nicht zulässigen Steuerformaten. Bitte verwenden Sie stattdessen rein natürlichsprachliche Beschreibungen.",
-    "fr-FR": "L'objet de l'analyse contient des formats de contrôle qui ne sont pas autorisés. Veuillez plutôt utiliser des descriptions en langage purement naturel.",
-    "ko-KR": "분석의 초점에는 허용되지 않는 제어 형식이 포함되어 있습니다. 대신 순수 자연어 설명을 사용하세요.",
+    "en-US": "Analysis focus contains disallowed control syntax. Please describe it in plain natural language instead.",
+    "es-ES": "El enfoque de análisis contiene formatos de control no permitidos. Descríbelo en lenguaje natural sin formato.",
+    "ar-EG": "يحتوي تركيز التحليل على صيغ تحكم غير مسموح بها. يرجى استخدام وصف بلغة طبيعية عادية بدلاً من ذلك.",
+    "pt-PT": "O foco da análise contém formatos de controlo não permitidos. Utiliza apenas linguagem natural.",
+    "ru-RU": "Фокус анализа содержит недопустимые управляющие конструкции. Опишите его обычным естественным языком.",
+    "ja-JP": "分析の重点に許可されていない制御形式が含まれています。通常の自然言語で記述してください。",
+    "de-DE": "Der Analyseschwerpunkt enthält unzulässige Steuerformate. Bitte beschreibe ihn in einfacher natürlicher Sprache.",
+    "fr-FR": "L'axe d'analyse contient des formats de contrôle non autorisés. Veuillez utiliser uniquement du langage naturel.",
+    "ko-KR": "분석 중점에 허용되지 않는 제어 형식이 포함되어 있습니다. 일반 자연어로 설명해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3202-3231)"
     ],
-    "$id": 35702
+    "$id": 35702,
+    "$reviewed": {
+      "ar-EG": "95b1c491",
+      "de-DE": "c10346d4",
+      "en-US": "47e0e589",
+      "es-ES": "5227e1b0",
+      "fr-FR": "d7ad0f76",
+      "ja-JP": "f8c18519",
+      "ko-KR": "7047ce62",
+      "pt-PT": "f1b14960",
+      "ru-RU": "611049b0"
+    }
   },
   "分析重点不能超过 200 字": {
-    "en-US": "The focus of the analysis should not exceed 200 words.",
-    "es-ES": "El enfoque del análisis no debe exceder las 200 palabras.",
-    "ar-EG": "يجب ألا يتجاوز تركيز التحليل 200 كلمة.",
-    "pt-PT": "O foco da análise não deve ultrapassar 200 palavras.",
-    "ru-RU": "Объем анализа не должен превышать 200 слов.",
-    "ja-JP": "分析の焦点は 200 ワードを超えてはなりません。",
-    "de-DE": "Der Schwerpunkt der Analyse sollte 200 Wörter nicht überschreiten.",
-    "fr-FR": "L’objet de l’analyse ne doit pas dépasser 200 mots.",
-    "ko-KR": "분석의 초점은 200단어를 초과할 수 없습니다.",
+    "en-US": "Analysis focus cannot exceed 200 characters",
+    "es-ES": "El enfoque de análisis no puede superar los 200 caracteres",
+    "ar-EG": "لا يمكن أن يتجاوز تركيز التحليل 200 حرف",
+    "pt-PT": "O foco da análise não pode exceder 200 caracteres",
+    "ru-RU": "Фокус анализа не может превышать 200 символов",
+    "ja-JP": "分析の重点は 200 文字以内で入力してください",
+    "de-DE": "Der Analyseschwerpunkt darf 200 Zeichen nicht überschreiten",
+    "fr-FR": "L'axe d'analyse ne peut pas dépasser 200 caractères",
+    "ko-KR": "분석 중점은 200자를 초과할 수 없습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3276-3294)"
     ],
-    "$id": 35703
+    "$id": 35703,
+    "$reviewed": {
+      "ar-EG": "2af75e37",
+      "de-DE": "ca545720",
+      "en-US": "31592438",
+      "es-ES": "2c40ecec",
+      "fr-FR": "ca3b9b7b",
+      "ja-JP": "f7306a62",
+      "ko-KR": "5ab740a0",
+      "pt-PT": "1ea6f414",
+      "ru-RU": "af00279f"
+    }
   },
   "该字段格式不符合要求": {
-    "en-US": "The field format does not meet the requirements",
-    "es-ES": "El formato del campo no cumple con los requisitos.",
+    "en-US": "Invalid field format",
+    "es-ES": "El formato del campo no cumple los requisitos",
     "ar-EG": "تنسيق الحقل لا يفي بالمتطلبات",
-    "pt-PT": "O formato do campo não atende aos requisitos",
+    "pt-PT": "O formato do campo não cumpre os requisitos",
     "ru-RU": "Формат поля не соответствует требованиям",
-    "ja-JP": "フィールド形式が要件を満たしていません",
+    "ja-JP": "この項目の形式が要件を満たしていません",
     "de-DE": "Das Feldformat entspricht nicht den Anforderungen",
-    "fr-FR": "Le format du champ ne répond pas aux exigences",
-    "ko-KR": "필드 형식이 요구사항을 충족하지 않습니다.",
+    "fr-FR": "Le format de ce champ ne répond pas aux exigences",
+    "ko-KR": "이 필드의 형식이 요구 사항에 맞지 않습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3322-3336)"
     ],
-    "$id": 35704
+    "$id": 35704,
+    "$reviewed": {
+      "ar-EG": "9d580bb1",
+      "de-DE": "f221b4a3",
+      "en-US": "03466562",
+      "es-ES": "db43a7ed",
+      "fr-FR": "3ee7ae7b",
+      "ja-JP": "00bfbe39",
+      "ko-KR": "e3341f8d",
+      "pt-PT": "e06ff92b",
+      "ru-RU": "6a1cb2a8"
+    }
   },
   "当前未开启生成式引擎（处于标准分析模式），请在设置中开启或切到外部助手。": {
-    "en-US": "The generative engine is currently not enabled (in standard analysis mode). Please enable it in the settings or switch to the external assistant.",
-    "es-ES": "El motor generativo no está habilitado actualmente (en modo de análisis estándar). Habilítelo en la configuración o cambie al asistente externo.",
-    "ar-EG": "المحرك التوليدي غير ممكّن حاليًا (في وضع التحليل القياسي). يرجى تمكينه في الإعدادات أو التبديل إلى المساعد الخارجي.",
-    "pt-PT": "O mecanismo generativo não está habilitado no momento (no modo de análise padrão). Ative-o nas configurações ou mude para o assistente externo.",
-    "ru-RU": "Генеративный механизм в настоящее время не включен (в стандартном режиме анализа). Пожалуйста, включите его в настройках или переключитесь на внешнего помощника.",
-    "ja-JP": "生成エンジンは現在有効になっていません (標準分析モード)。設定で有効にするか、外部アシスタントに切り替えてください。",
-    "de-DE": "Die generative Engine ist derzeit nicht aktiviert (im Standardanalysemodus). Bitte aktivieren Sie es in den Einstellungen oder wechseln Sie zum externen Assistenten.",
-    "fr-FR": "Le moteur génératif n'est actuellement pas activé (en mode d'analyse standard). Veuillez l'activer dans les paramètres ou passer à l'assistant externe.",
-    "ko-KR": "생성 엔진은 현재 활성화되어 있지 않습니다(표준 분석 모드에서). 설정에서 활성화하거나 외부 보조자로 전환하세요.",
+    "en-US": "Generative engine is disabled (Standard Analysis mode). Enable it in Settings or switch to an external assistant.",
+    "es-ES": "El motor generativo no está activado (en modo de análisis estándar). Actívalo en Configuración o cambia a un asistente externo.",
+    "ar-EG": "المحرك التوليدي غير مفعّل حاليًا (في وضع التحليل القياسي). يرجى تفعيله في الإعدادات أو التبديل إلى مساعد خارجي.",
+    "pt-PT": "O motor generativo não está ativado (em modo de análise padrão). Ativa-o nas Definições ou muda para um assistente externo.",
+    "ru-RU": "Генеративный движок сейчас выключен (активен стандартный режим анализа). Включите его в настройках или переключитесь на внешнего помощника.",
+    "ja-JP": "生成エンジンが無効です（標準分析モード）。設定で有効にするか、外部アシスタントに切り替えてください。",
+    "de-DE": "Die generative Engine ist derzeit deaktiviert (Standardanalysemodus). Aktiviere sie in den Einstellungen oder wechsle zu einem externen Assistenten.",
+    "fr-FR": "Le moteur génératif est actuellement désactivé (mode d'analyse standard). Activez-le dans les paramètres ou passez à un assistant externe.",
+    "ko-KR": "생성 엔진이 비활성화되어 있습니다(표준 분석 모드). 설정에서 활성화하거나 외부 어시스턴트로 전환하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3524-3564)"
     ],
-    "$id": 35643
+    "$id": 35643,
+    "$reviewed": {
+      "ar-EG": "947868f5",
+      "de-DE": "b97b29ef",
+      "en-US": "c4e8ba0f",
+      "es-ES": "3b27e01c",
+      "fr-FR": "d0379c42",
+      "ja-JP": "d7dbd9dc",
+      "ko-KR": "f6518586",
+      "pt-PT": "1709f736",
+      "ru-RU": "98a8224a"
+    }
   },
   "未检测到已就绪的生成式引擎，请检查本地引擎或云端模型配置，或切到外部助手。": {
-    "en-US": "No ready generative engine detected, please check the local engine or cloud model configuration, or switch to an external assistant.",
-    "es-ES": "No se detectó ningún motor generativo listo; verifique la configuración del motor local o del modelo de nube, o cambie a un asistente externo.",
-    "ar-EG": "لم يتم اكتشاف أي محرك توليدي جاهز، يرجى التحقق من تكوين المحرك المحلي أو النموذج السحابي، أو التبديل إلى مساعد خارجي.",
-    "pt-PT": "Nenhum mecanismo generativo pronto detectado. Verifique a configuração do mecanismo local ou do modelo de nuvem ou mude para um assistente externo.",
-    "ru-RU": "Готовый генеративный движок не обнаружен. Проверьте конфигурацию локального движка или облачной модели или переключитесь на внешнего помощника.",
-    "ja-JP": "準備ができた生成エンジンが検出されませんでした。ローカル エンジンまたはクラウド モデルの構成を確認するか、外部アシスタントに切り替えてください。",
-    "de-DE": "Es wurde keine fertige generative Engine erkannt. Bitte überprüfen Sie die Konfiguration der lokalen Engine oder des Cloud-Modells oder wechseln Sie zu einem externen Assistenten.",
-    "fr-FR": "Aucun moteur génératif prêt n'a été détecté. Veuillez vérifier la configuration du moteur local ou du modèle cloud, ou passer à un assistant externe.",
-    "ko-KR": "준비된 생성 엔진이 감지되지 않았습니다. 로컬 엔진 또는 클라우드 모델 구성을 확인하거나 외부 보조자로 전환하세요.",
+    "en-US": "No ready generative engine detected. Check your local engine or cloud model settings, or switch to an external assistant.",
+    "es-ES": "No se detectó ningún motor generativo listo. Comprueba la configuración del motor local o del modelo en la nube, o cambia a un asistente externo.",
+    "ar-EG": "لم يتم العثور على محرك توليدي جاهز. يرجى التحقق من إعدادات المحرك المحلي أو النموذج السحابي، أو التبديل إلى مساعد خارجي.",
+    "pt-PT": "Não foi detetado nenhum motor generativo pronto. Verifica a configuração do motor local ou do modelo na nuvem, ou muda para um assistente externo.",
+    "ru-RU": "Готовый к работе генеративный движок не обнаружен. Проверьте настройки локального движка или облачной модели либо переключитесь на внешнего помощника.",
+    "ja-JP": "利用可能な生成エンジンが見つかりません。ローカルエンジンまたはクラウドモデルの設定を確認するか、外部アシスタントに切り替えてください。",
+    "de-DE": "Keine einsatzbereite generative Engine erkannt. Prüfe die Konfiguration der lokalen Engine oder des Cloud-Modells oder wechsle zu einem externen Assistenten.",
+    "fr-FR": "Aucun moteur génératif prêt n'a été détecté. Vérifiez la configuration du moteur local ou du modèle cloud, ou passez à un assistant externe.",
+    "ko-KR": "준비된 생성 엔진이 감지되지 않았습니다. 로컬 엔진 또는 클라우드 모델 구성을 확인하거나 외부 어시스턴트로 전환하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3665-3706)"
     ],
-    "$id": 35644
+    "$id": 35644,
+    "$reviewed": {
+      "ar-EG": "13f89016",
+      "de-DE": "c50402f3",
+      "en-US": "7066ed47",
+      "es-ES": "ae979166",
+      "fr-FR": "f3b36ae5",
+      "ja-JP": "4ce2107d",
+      "ko-KR": "291c0c0b",
+      "pt-PT": "cd3d6d20",
+      "ru-RU": "952c9038"
+    }
   },
   "文件分析队列正在使用本机算力，可稍后再试或一键切到外部助手。": {
-    "en-US": "The file analysis queue is using local computing power. You can try again later or switch to an external assistant with one click.",
-    "es-ES": "La cola de análisis de archivos utiliza potencia informática local. Puedes volver a intentarlo más tarde o cambiar a un asistente externo con un solo clic.",
-    "ar-EG": "تستخدم قائمة انتظار تحليل الملف قوة الحوسبة المحلية. يمكنك المحاولة مرة أخرى لاحقًا أو التبديل إلى مساعد خارجي بنقرة واحدة.",
-    "pt-PT": "A fila de análise de arquivos está usando poder de computação local. Você pode tentar novamente mais tarde ou mudar para um assistente externo com um clique.",
-    "ru-RU": "Очередь анализа файлов использует локальную вычислительную мощность. Вы можете повторить попытку позже или переключиться на внешнего помощника одним щелчком мыши.",
-    "ja-JP": "ファイル分析キューはローカルのコンピューティング能力を使用しています。後でもう一度試すことも、ワンクリックで外部アシスタントに切り替えることもできます。",
-    "de-DE": "Die Dateianalysewarteschlange nutzt lokale Rechenleistung. Sie können es später noch einmal versuchen oder mit einem Klick zu einem externen Assistenten wechseln.",
-    "fr-FR": "La file d'attente d'analyse des fichiers utilise la puissance de calcul locale. Vous pourrez réessayer plus tard ou passer à un assistant externe en un seul clic.",
-    "ko-KR": "파일 분석 대기열은 로컬 컴퓨팅 성능을 사용하고 있습니다. 나중에 다시 시도하거나 클릭 한 번으로 외부 도우미로 전환할 수 있습니다.",
+    "en-US": "The file analysis queue is currently using local compute. Try again later or switch to an external assistant with one click.",
+    "es-ES": "La cola de análisis de archivos está usando la capacidad de cálculo local. Puedes intentarlo más tarde o cambiar a un asistente externo con un clic.",
+    "ar-EG": "تستخدم قائمة انتظار تحليل الملفات حاليًا قدرة الحوسبة المحلية. يمكنك المحاولة لاحقًا أو التبديل إلى مساعد خارجي بنقرة واحدة.",
+    "pt-PT": "A fila de análise de ficheiros está a utilizar a capacidade de cálculo local. Tenta novamente mais tarde ou muda para um assistente externo com um clique.",
+    "ru-RU": "Очередь анализа файлов сейчас использует локальные вычислительные ресурсы. Попробуйте позже или переключитесь на внешнего помощника в один клик.",
+    "ja-JP": "ファイル分析キューがローカルの計算リソースを使用中です。しばらくしてから再試行するか、ワンクリックで外部アシスタントに切り替えてください。",
+    "de-DE": "Die Dateianalyse-Warteschlange nutzt derzeit lokale Rechenleistung. Versuche es später erneut oder wechsle mit einem Klick zu einem externen Assistenten.",
+    "fr-FR": "La file d'attente d'analyse de fichiers utilise actuellement la puissance de calcul locale. Réessayez plus tard ou passez à un assistant externe en un clic.",
+    "ko-KR": "파일 분석 대기열이 현재 로컬 연산 리소스를 사용 중입니다. 나중에 다시 시도하거나 원클릭으로 외부 어시스턴트로 전환하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3792-3826)"
     ],
-    "$id": 35645
+    "$id": 35645,
+    "$reviewed": {
+      "ar-EG": "266f8971",
+      "de-DE": "05f83674",
+      "en-US": "8326f9ac",
+      "es-ES": "c0cdbcdd",
+      "fr-FR": "d5c3aa80",
+      "ja-JP": "dbf11909",
+      "ko-KR": "55c1765f",
+      "pt-PT": "b079bce3",
+      "ru-RU": "577aab79"
+    }
   },
   "已取消本次生成。": {
-    "en-US": "This generation has been cancelled.",
-    "es-ES": "Esta generación ha sido cancelada.",
-    "ar-EG": "لقد تم إلغاء هذا الجيل.",
+    "en-US": "Generation cancelled.",
+    "es-ES": "Se canceló esta generación.",
+    "ar-EG": "تم إلغاء عملية التوليد هذه.",
     "pt-PT": "Esta geração foi cancelada.",
-    "ru-RU": "Это поколение было отменено.",
-    "ja-JP": "この世代はキャンセルされました。",
-    "de-DE": "Diese Generation wurde abgebrochen.",
-    "fr-FR": "Cette génération a été annulée.",
-    "ko-KR": "이 세대는 취소되었습니다.",
+    "ru-RU": "Генерация отменена.",
+    "ja-JP": "今回の生成をキャンセルしました。",
+    "de-DE": "Die Generierung wurde abgebrochen.",
+    "fr-FR": "La génération a été annulée.",
+    "ko-KR": "이번 생성이 취소되었습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3885-3897)"
     ],
-    "$id": 35646
+    "$id": 35646,
+    "$reviewed": {
+      "ar-EG": "3e570119",
+      "de-DE": "50bba274",
+      "en-US": "5c212f19",
+      "es-ES": "8a5b82c1",
+      "fr-FR": "e4e26fbe",
+      "ja-JP": "de9892e6",
+      "ko-KR": "d34a5fd7",
+      "pt-PT": "10e74550",
+      "ru-RU": "4510c0f9"
+    }
   },
   "引擎生成超时，可重试或切到外部助手。": {
-    "en-US": "The engine generates a timeout and can be retried or switched to an external assistant.",
-    "es-ES": "El motor genera un tiempo de espera y se puede volver a intentar o cambiar a un asistente externo.",
-    "ar-EG": "يُنشئ المحرك مهلة ويمكن إعادة المحاولة أو التبديل إلى مساعد خارجي.",
-    "pt-PT": "O mecanismo gera um tempo limite e pode ser repetido ou alternado para um assistente externo.",
-    "ru-RU": "Движок генерирует тайм-аут, и его можно повторить или переключиться на внешнего помощника.",
-    "ja-JP": "エンジンはタイムアウトを生成し、再試行するか、外部アシスタントに切り替えることができます。",
-    "de-DE": "Die Engine generiert eine Zeitüberschreitung und kann erneut versucht oder auf einen externen Assistenten umgeschaltet werden.",
-    "fr-FR": "Le moteur génère un délai d'attente et peut être réessayé ou basculé vers un assistant externe.",
-    "ko-KR": "엔진은 시간 초과를 생성하고 재시도하거나 외부 보조자로 전환할 수 있습니다.",
+    "en-US": "Engine generation timed out. You can retry or switch to an external assistant.",
+    "es-ES": "Se agotó el tiempo de espera del motor. Puedes reintentarlo o cambiar a un asistente externo.",
+    "ar-EG": "انتهت مهلة التوليد في المحرك. يمكنك إعادة المحاولة أو التبديل إلى مساعد خارجي.",
+    "pt-PT": "O tempo limite de geração do motor expirou. Podes tentar novamente ou mudar para um assistente externo.",
+    "ru-RU": "Превышено время ожидания генерации. Повторите попытку или переключитесь на внешнего помощника.",
+    "ja-JP": "エンジンの生成がタイムアウトしました。再試行するか、外部アシスタントに切り替えてください。",
+    "de-DE": "Zeitüberschreitung bei der Generierung. Versuche es erneut oder wechsle zu einem externen Assistenten.",
+    "fr-FR": "Délai d'attente dépassé lors de la génération. Vous pouvez réessayer ou passer à un assistant externe.",
+    "ko-KR": "엔진 생성 시간이 초과되었습니다. 다시 시도하거나 외부 어시스턴트로 전환하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3956-3978)"
     ],
-    "$id": 35647
+    "$id": 35647,
+    "$reviewed": {
+      "ar-EG": "cbd4d97f",
+      "de-DE": "3aa7d966",
+      "en-US": "7f0ed85c",
+      "es-ES": "39d91e1c",
+      "fr-FR": "f18aaef8",
+      "ja-JP": "5dcdaa00",
+      "ko-KR": "66684906",
+      "pt-PT": "527723d2",
+      "ru-RU": "9d2c00ea"
+    }
   },
   "生成结果未通过格式校验，建议重试或切到外部助手。": {
-    "en-US": "The generated result did not pass format verification. It is recommended to try again or switch to an external assistant.",
-    "es-ES": "El resultado generado no pasó la verificación de formato. Se recomienda intentarlo nuevamente o cambiar a un asistente externo.",
-    "ar-EG": "النتيجة التي تم إنشاؤها لم تنجح في التحقق من التنسيق. يوصى بالمحاولة مرة أخرى أو التبديل إلى مساعد خارجي.",
-    "pt-PT": "O resultado gerado não passou na verificação de formato. Recomenda-se tentar novamente ou mudar para um assistente externo.",
-    "ru-RU": "Сгенерированный результат не прошел проверку формата. Рекомендуется повторить попытку или переключиться на внешнего помощника.",
-    "ja-JP": "生成された結果は形式検証に合格しませんでした。もう一度試すか、外部アシスタントに切り替えることをお勧めします。",
-    "de-DE": "Das generierte Ergebnis hat die Formatprüfung nicht bestanden. Es empfiehlt sich, es erneut zu versuchen oder auf einen externen Assistenten auszuweichen.",
-    "fr-FR": "Le résultat généré n'a pas réussi la vérification du format. Il est recommandé de réessayer ou de passer à un assistant externe.",
-    "ko-KR": "생성된 결과가 형식 확인을 통과하지 못했습니다. 다시 시도하거나 외부 보조자로 전환하는 것이 좋습니다.",
+    "en-US": "Generated output failed format validation. Please retry or switch to an external assistant.",
+    "es-ES": "El resultado generado no superó la validación de formato. Recomendamos reintentarlo o cambiar a un asistente externo.",
+    "ar-EG": "فشل الناتج المُولّد في التحقق من التنسيق. يُنصح بإعادة المحاولة أو التبديل إلى مساعد خارجي.",
+    "pt-PT": "O resultado gerado não passou na validação de formato. Recomenda-se tentar novamente ou mudar para um assistente externo.",
+    "ru-RU": "Сгенерированный результат не прошёл проверку формата. Рекомендуется повторить попытку или переключиться на внешнего помощника.",
+    "ja-JP": "生成結果が形式チェックを通過しませんでした。再試行するか、外部アシスタントに切り替えることをおすすめします。",
+    "de-DE": "Das generierte Ergebnis hat die Formatprüfung nicht bestanden. Bitte versuche es erneut oder wechsle zu einem externen Assistenten.",
+    "fr-FR": "Le résultat généré n'a pas passé la validation de format. Il est recommandé de réessayer ou de passer à un assistant externe.",
+    "ko-KR": "생성 결과가 형식 검사를 통과하지 못했습니다. 다시 시도하거나 외부 어시스턴트로 전환하는 것이 좋습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(4036-4064)"
     ],
-    "$id": 35648
+    "$id": 35648,
+    "$reviewed": {
+      "ar-EG": "7a269878",
+      "de-DE": "f1967cb3",
+      "en-US": "21cf874e",
+      "es-ES": "056d6b1a",
+      "fr-FR": "284b3ca4",
+      "ja-JP": "865db3ad",
+      "ko-KR": "d8b4a655",
+      "pt-PT": "f3fb9495",
+      "ru-RU": "3ea36774"
+    }
   },
   "生成式引擎调用出错，请检查引擎状态或切到外部助手。": {
-    "en-US": "An error occurred when calling the generative engine. Please check the engine status or switch to an external assistant.",
-    "es-ES": "Se produjo un error al llamar al motor generativo. Verifique el estado del motor o cambie a un asistente externo.",
-    "ar-EG": "حدث خطأ عند استدعاء المحرك التوليدي. يرجى التحقق من حالة المحرك أو التبديل إلى مساعد خارجي.",
-    "pt-PT": "Ocorreu um erro ao chamar o mecanismo generativo. Verifique o estado do motor ou mude para um assistente externo.",
-    "ru-RU": "Произошла ошибка при вызове генеративного механизма. Пожалуйста, проверьте состояние двигателя или переключитесь на внешнего помощника.",
-    "ja-JP": "生成エンジンを呼び出すときにエラーが発生しました。エンジンの状態を確認するか、外部アシスタントに切り替えてください。",
-    "de-DE": "Beim Aufruf der generativen Engine ist ein Fehler aufgetreten. Bitte überprüfen Sie den Motorstatus oder wechseln Sie zu einem externen Assistenten.",
-    "fr-FR": "Une erreur s'est produite lors de l'appel du moteur génératif. Veuillez vérifier l'état du moteur ou passer à un assistant externe.",
-    "ko-KR": "생성 엔진을 호출하는 중에 오류가 발생했습니다. 엔진 상태를 확인하거나 외부 보조원으로 전환하세요.",
+    "en-US": "Error calling the generative engine. Check the engine status or switch to an external assistant.",
+    "es-ES": "Error al invocar el motor generativo. Comprueba el estado del motor o cambia a un asistente externo.",
+    "ar-EG": "حدث خطأ أثناء استدعاء المحرك التوليدي. يرجى التحقق من حالة المحرك أو التبديل إلى مساعد خارجي.",
+    "pt-PT": "Erro ao chamar o motor generativo. Verifica o estado do motor ou muda para um assistente externo.",
+    "ru-RU": "Ошибка при вызове генеративного движка. Проверьте его состояние или переключитесь на внешнего помощника.",
+    "ja-JP": "生成エンジンの呼び出し中にエラーが発生しました。エンジンの状態を確認するか、外部アシスタントに切り替えてください。",
+    "de-DE": "Fehler beim Aufruf der generativen Engine. Prüfe den Engine-Status oder wechsle zu einem externen Assistenten.",
+    "fr-FR": "Erreur lors de l'appel du moteur génératif. Vérifiez l'état du moteur ou passez à un assistant externe.",
+    "ko-KR": "생성 엔진 호출 중 오류가 발생했습니다. 엔진 상태를 확인하거나 외부 어시스턴트로 전환하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(4113-4142)"
     ],
-    "$id": 35649
+    "$id": 35649,
+    "$reviewed": {
+      "ar-EG": "6bcd94f4",
+      "de-DE": "3f3f65d2",
+      "en-US": "fd3457e8",
+      "es-ES": "281c51c5",
+      "fr-FR": "e883eea1",
+      "ja-JP": "5d4df10e",
+      "ko-KR": "b9c1aa17",
+      "pt-PT": "44ece709",
+      "ru-RU": "433a520a"
+    }
   },
   "文件类型": {
     "en-US": "File type",
@@ -1575,7 +1762,7 @@
     "ar-EG": "غرض الملف",
     "pt-PT": "Finalidade do arquivo",
     "ru-RU": "Назначение файла",
-    "ja-JP": "ファイルの目的",
+    "ja-JP": "ファイル用途",
     "de-DE": "Dateizweck",
     "fr-FR": "Objectif du fichier",
     "ko-KR": "파일 목적",
@@ -1589,6 +1776,7 @@
       "en-US": "f1ac5289",
       "es-ES": "759aa3bb",
       "fr-FR": "d55cb0ae",
+      "ja-JP": "28920446",
       "ko-KR": "e739ab61",
       "pt-PT": "e9879a4a",
       "ru-RU": "431dc27d"
@@ -1667,6 +1855,7 @@
       "en-US": "0e0779f7",
       "es-ES": "cfa62f81",
       "fr-FR": "da0ba266",
+      "ja-JP": "a1c80683",
       "ko-KR": "0165d1db",
       "pt-PT": "c8a10492",
       "ru-RU": "bb112c31"
@@ -1678,7 +1867,7 @@
     "ar-EG": "النوع المالي",
     "pt-PT": "Tipo financeiro",
     "ru-RU": "финансовый тип",
-    "ja-JP": "財務タイプ",
+    "ja-JP": "財務種別",
     "de-DE": "Finanzart",
     "fr-FR": "Type financier",
     "ko-KR": "금융 유형",
@@ -1692,6 +1881,7 @@
       "en-US": "51822f28",
       "es-ES": "8bb54f9c",
       "fr-FR": "52b7f04f",
+      "ja-JP": "d41ee9ad",
       "ko-KR": "59657357",
       "pt-PT": "20565223",
       "ru-RU": "22107717"
@@ -1703,7 +1893,7 @@
     "ar-EG": "تجزئة المستند",
     "pt-PT": "Segmentação de documento",
     "ru-RU": "Детализация документа",
-    "ja-JP": "ドキュメントのセグメント化",
+    "ja-JP": "文書サブ分類",
     "de-DE": "Dokumentaufschlüsselung",
     "fr-FR": "Segmentation des documents",
     "ko-KR": "문서 세분화",
@@ -1717,6 +1907,7 @@
       "en-US": "d0563024",
       "es-ES": "06467a21",
       "fr-FR": "87464d07",
+      "ja-JP": "29d8bb5c",
       "ko-KR": "e8424afd",
       "pt-PT": "4555112b",
       "ru-RU": "bc82c489"
@@ -1728,7 +1919,7 @@
     "ar-EG": "منطقة الموضوع",
     "pt-PT": "Área de assunto",
     "ru-RU": "Предметная область",
-    "ja-JP": "対象分野",
+    "ja-JP": "専門分野",
     "de-DE": "Themenbereich",
     "fr-FR": "Domaine",
     "ko-KR": "주제 영역",
@@ -1742,6 +1933,7 @@
       "en-US": "5ad7fb5f",
       "es-ES": "ad35ac52",
       "fr-FR": "b6eb3da6",
+      "ja-JP": "ed170662",
       "ko-KR": "e18f0725",
       "pt-PT": "11ab42d2",
       "ru-RU": "54aa82c0"
@@ -1753,7 +1945,7 @@
     "ar-EG": "تصنيف العقود والفواتير",
     "pt-PT": "Desagregação Contratos e Faturas",
     "ru-RU": "Разбивка Договоров и Счетов",
-    "ja-JP": "契約ノートの内訳",
+    "ja-JP": "契約・伝票サブ分類",
     "de-DE": "Aufschlüsselung Verträge & Rechnungen",
     "fr-FR": "Ventilation Contrats & Factures",
     "ko-KR": "계약 및 어음 세부 분류",
@@ -1767,6 +1959,7 @@
       "en-US": "e8ec55c2",
       "es-ES": "b94a57a7",
       "fr-FR": "28ce6312",
+      "ja-JP": "001894e2",
       "ko-KR": "4e84dd3e",
       "pt-PT": "eecac36c",
       "ru-RU": "f10dcf1c"
@@ -1818,6 +2011,7 @@
       "en-US": "4351be02",
       "es-ES": "6b062dd9",
       "fr-FR": "4ce55d63",
+      "ja-JP": "f5db4674",
       "ko-KR": "761254f9",
       "pt-PT": "3fb0b683",
       "ru-RU": "93856f91"
@@ -1921,6 +2115,7 @@
       "en-US": "35cd7f2f",
       "es-ES": "c52c7edc",
       "fr-FR": "bd2c2bc5",
+      "ja-JP": "cd995e0e",
       "ko-KR": "403c1ebc",
       "pt-PT": "3a882139",
       "ru-RU": "f38fa3e6"
@@ -1932,7 +2127,7 @@
     "ar-EG": "الموقع الجغرافي",
     "pt-PT": "Localização geográfica",
     "ru-RU": "географическое положение",
-    "ja-JP": "地理的位置",
+    "ja-JP": "位置情報",
     "de-DE": "Geografische Lage",
     "fr-FR": "Situation géographique",
     "ko-KR": "지리적 위치",
@@ -1946,6 +2141,7 @@
       "en-US": "b6ed4417",
       "es-ES": "4f6bbb3a",
       "fr-FR": "acc01b06",
+      "ja-JP": "8b98a74f",
       "ko-KR": "3d0a23a7",
       "pt-PT": "18b2ea0a",
       "ru-RU": "beb80316"
@@ -1957,7 +2153,7 @@
     "ar-EG": "نوع الموسيقى",
     "pt-PT": "Tipo de música",
     "ru-RU": "тип музыки",
-    "ja-JP": "音楽の種類",
+    "ja-JP": "音楽ジャンル",
     "de-DE": "Musiktyp",
     "fr-FR": "Type de musique",
     "ko-KR": "음악 유형",
@@ -1971,6 +2167,7 @@
       "en-US": "0b95b2cd",
       "es-ES": "eed693e3",
       "fr-FR": "01ac01d0",
+      "ja-JP": "6b373a83",
       "ko-KR": "e1b05d00",
       "pt-PT": "4ebdc49c",
       "ru-RU": "5e967b21"
@@ -1982,7 +2179,7 @@
     "ar-EG": "منصة التشغيل",
     "pt-PT": "Plataforma operacional",
     "ru-RU": "Операционная платформа",
-    "ja-JP": "运行平台",
+    "ja-JP": "実行プラットフォーム",
     "de-DE": "Betriebsplattform",
     "fr-FR": "Plate-forme d'exploitation",
     "ko-KR": "운영 플랫폼",
@@ -1996,6 +2193,7 @@
       "en-US": "3ebe07a5",
       "es-ES": "715f01b0",
       "fr-FR": "d92dd4c8",
+      "ja-JP": "3b66e574",
       "ko-KR": "d37a3396",
       "pt-PT": "a4a872a7",
       "ru-RU": "949f7fae"
@@ -2085,7 +2283,7 @@
     "ar-EG": "مدة",
     "pt-PT": "Duração",
     "ru-RU": "продолжительность",
-    "ja-JP": "間隔",
+    "ja-JP": "再生時間",
     "de-DE": "Dauer",
     "fr-FR": "Durée",
     "ko-KR": "지속",
@@ -2099,6 +2297,7 @@
       "en-US": "1370004d",
       "es-ES": "63ce53f4",
       "fr-FR": "6feac25e",
+      "ja-JP": "68b11727",
       "ko-KR": "5b393529",
       "pt-PT": "92fabe45",
       "ru-RU": "2254ab6c"
@@ -2124,6 +2323,7 @@
       "en-US": "2df2b038",
       "es-ES": "2aad8817",
       "fr-FR": "122d66d0",
+      "ja-JP": "bd1096d3",
       "ko-KR": "d7aac068",
       "pt-PT": "2aad8817",
       "ru-RU": "090cfe19"
@@ -2156,130 +2356,218 @@
     }
   },
   "附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符": {
-    "en-US": "The format of the attached attribute template is invalid and must contain the core file name placeholder and no illegal characters",
-    "es-ES": "El formato de la plantilla de atributos adjunta no es válido y debe contener el marcador de posición del nombre del archivo principal y ningún carácter ilegal.",
-    "ar-EG": "تنسيق قالب السمة المرفق غير صالح ويجب أن يحتوي على العنصر النائب لاسم الملف الأساسي ولا يحتوي على أحرف غير قانونية",
-    "pt-PT": "O formato do modelo de atributo anexado é inválido e deve conter o espaço reservado para o nome do arquivo principal e nenhum caractere ilegal",
-    "ru-RU": "Формат прикрепленного шаблона атрибута недействителен и должен содержать заполнитель имени основного файла и не содержать недопустимых символов.",
-    "ja-JP": "添付された属性テンプレートの形式が無効です。コア ファイル名のプレースホルダーを含める必要があり、不正な文字を含めることはできません。",
-    "de-DE": "Das Format der angehängten Attributvorlage ist ungültig und muss den Platzhalter für den Kerndateinamen und keine unzulässigen Zeichen enthalten",
-    "fr-FR": "Le format du modèle d'attribut joint n'est pas valide et doit contenir l'espace réservé pour le nom du fichier principal et aucun caractère illégal.",
-    "ko-KR": "첨부된 속성 템플릿의 형식이 잘못되었으며 코어 파일 이름 자리 표시자를 포함해야 하며 잘못된 문자는 없어야 합니다.",
+    "en-US": "Invalid attribute template format. It must include the core filename placeholder and contain no invalid characters.",
+    "es-ES": "El formato de la plantilla de atributos adicionales no es válido; debe incluir el marcador de posición del nombre de archivo principal y no contener caracteres no permitidos.",
+    "ar-EG": "تنسيق قالب السمات الإضافية غير صالح؛ يجب أن يحتوي على العنصر النائب لاسم الملف الأساسي وألا يتضمن أحرفًا غير مسموح بها.",
+    "pt-PT": "O formato do modelo de atributos adicionais é inválido; tem de incluir o marcador de posição do nome do ficheiro principal e não conter caracteres inválidos.",
+    "ru-RU": "Недопустимый формат шаблона дополнительных атрибутов: он должен содержать заполнитель основного имени файла и не иметь запрещённых символов.",
+    "ja-JP": "追加属性テンプレートの形式が無効です。コアファイル名のプレースホルダーを含み、使用できない文字を含まないようにしてください。",
+    "de-DE": "Ungültiges Format der Zusatzattribut-Vorlage. Sie muss den Platzhalter für den Kerndateinamen enthalten und darf keine unzulässigen Zeichen enthalten.",
+    "fr-FR": "Format du modèle d'attributs supplémentaires invalide : il doit inclure l'espace réservé du nom de fichier principal et ne contenir aucun caractère interdit.",
+    "ko-KR": "추가 속성 템플릿 형식이 잘못되었습니다. 핵심 파일 이름 자리 표시자가 포함되어야 하며 허용되지 않는 문자가 없어야 합니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4965-4999)"
     ],
-    "$id": 35673
+    "$id": 35673,
+    "$reviewed": {
+      "ar-EG": "e34c9e50",
+      "de-DE": "d8887272",
+      "en-US": "79983658",
+      "es-ES": "8ba476dc",
+      "fr-FR": "3e36c8c2",
+      "ja-JP": "c1d643ae",
+      "ko-KR": "a6486fd7",
+      "pt-PT": "d03392d5",
+      "ru-RU": "29e5c51c"
+    }
   },
   "目录规则已保存": {
     "en-US": "Directory rules saved",
     "es-ES": "Reglas de directorio guardadas",
     "ar-EG": "تم حفظ قواعد الدليل",
-    "pt-PT": "Regras de diretório salvas",
-    "ru-RU": "Правила каталога сохранены.",
-    "ja-JP": "ディレクトリルールが保存されました",
+    "pt-PT": "Regras do diretório guardadas",
+    "ru-RU": "Правила каталога сохранены",
+    "ja-JP": "ディレクトリルールを保存しました",
     "de-DE": "Verzeichnisregeln gespeichert",
-    "fr-FR": "Règles d'annuaire enregistrées",
-    "ko-KR": "디렉터리 규칙이 저장되었습니다.",
+    "fr-FR": "Règles du répertoire enregistrées",
+    "ko-KR": "디렉터리 규칙이 저장되었습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5191-5202)"
     ],
-    "$id": 35674
+    "$id": 35674,
+    "$reviewed": {
+      "ar-EG": "a4bbe772",
+      "de-DE": "253926c9",
+      "en-US": "b4c73775",
+      "es-ES": "a06b0a13",
+      "fr-FR": "97e18163",
+      "ja-JP": "799f5980",
+      "ko-KR": "b4f1400e",
+      "pt-PT": "961b04fb",
+      "ru-RU": "5f04f487"
+    }
   },
   "保存目录规则失败": {
     "en-US": "Failed to save directory rules",
     "es-ES": "No se pudieron guardar las reglas del directorio",
     "ar-EG": "فشل حفظ قواعد الدليل",
-    "pt-PT": "Falha ao salvar regras de diretório",
-    "ru-RU": "Не удалось сохранить правила каталога.",
+    "pt-PT": "Falha ao guardar as regras do diretório",
+    "ru-RU": "Не удалось сохранить правила каталога",
     "ja-JP": "ディレクトリルールの保存に失敗しました",
     "de-DE": "Verzeichnisregeln konnten nicht gespeichert werden",
-    "fr-FR": "Échec de l'enregistrement des règles de répertoire",
-    "ko-KR": "디렉터리 규칙을 저장하지 못했습니다.",
+    "fr-FR": "Échec de l'enregistrement des règles du répertoire",
+    "ko-KR": "디렉터리 규칙을 저장하지 못했습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5323-5335)"
     ],
-    "$id": 35675
+    "$id": 35675,
+    "$reviewed": {
+      "ar-EG": "b94709cb",
+      "de-DE": "ec4e6c56",
+      "en-US": "42d8ae2d",
+      "es-ES": "78ffb5c2",
+      "fr-FR": "de537fbc",
+      "ja-JP": "9d02279b",
+      "ko-KR": "6db6624c",
+      "pt-PT": "9bd3c5a4",
+      "ru-RU": "c96b51a4"
+    }
   },
   "已更新 {count} 个文件的智能名（已保留你手动改过的名字）": {
-    "en-US": "Smart names of {count} files have been updated (your manually changed names have been retained)",
-    "es-ES": "Se han actualizado los nombres inteligentes de {count} archivos (se conservan los nombres modificados manualmente)",
-    "ar-EG": "تم تحديث الأسماء الذكية لملفات {count} (تم الاحتفاظ بالأسماء التي تم تغييرها يدويًا)",
-    "pt-PT": "Os nomes inteligentes dos arquivos {count} foram atualizados (seus nomes alterados manualmente foram mantidos)",
-    "ru-RU": "Смарт-имена файлов {count} обновлены (имена, измененные вами вручную, сохранены).",
-    "ja-JP": "{count} ファイルのスマート名が更新されました (手動で変更した名前は保持されます)",
-    "de-DE": "Intelligente Namen von {count} Dateien wurden aktualisiert (Ihre manuell geänderten Namen wurden beibehalten)",
-    "fr-FR": "Les noms intelligents de {count} fichiers ont été mis à jour (vos noms modifiés manuellement ont été conservés)",
-    "ko-KR": "{count} 파일의 스마트 이름이 업데이트되었습니다(수동으로 변경한 이름은 유지되었습니다).",
+    "en-US": "Updated smart names for {count} files (manually edited names preserved)",
+    "es-ES": "Se actualizaron los nombres inteligentes de {count} archivos (se conservaron los nombres editados manualmente)",
+    "ar-EG": "تم تحديث الأسماء الذكية لـ {count} ملفًا (مع الاحتفاظ بالأسماء المعدلة يدويًا)",
+    "pt-PT": "Nomes inteligentes atualizados para {count} ficheiros (os nomes editados manualmente foram mantidos)",
+    "ru-RU": "Умные имена обновлены для {count} файлов (имена, изменённые вручную, сохранены)",
+    "ja-JP": "{count} 件のファイルのスマート名を更新しました（手動で変更した名前は保持されます）",
+    "de-DE": "Intelligente Namen für {count} Dateien aktualisiert (manuell geänderte Namen wurden beibehalten)",
+    "fr-FR": "Noms intelligents mis à jour pour {count} fichiers (les noms modifiés manuellement ont été conservés)",
+    "ko-KR": "{count}개 파일의 스마트 이름이 업데이트되었습니다(수동으로 수정한 이름은 유지됨)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5594-5630)"
     ],
-    "$id": 35676
+    "$id": 35676,
+    "$reviewed": {
+      "ar-EG": "f6c6efbe",
+      "de-DE": "c2a56166",
+      "en-US": "bfedaa2b",
+      "es-ES": "de9d1ee1",
+      "fr-FR": "084c7815",
+      "ja-JP": "820fc8ec",
+      "ko-KR": "25116a13",
+      "pt-PT": "fe184780",
+      "ru-RU": "9cb921ed"
+    }
   },
   "批量应用附加属性模板失败": {
-    "en-US": "Batch application of attached attribute template failed",
-    "es-ES": "Error en la aplicación por lotes de la plantilla de atributos adjunta",
-    "ar-EG": "فشل التطبيق المجمع لقالب السمة المرفق",
-    "pt-PT": "Falha na aplicação em lote do modelo de atributo anexado",
-    "ru-RU": "Не удалось выполнить пакетное применение прикрепленного шаблона атрибута.",
-    "ja-JP": "アタッチされた属性テンプレートのバッチ適用に失敗しました",
-    "de-DE": "Die Stapelanwendung der angehängten Attributvorlage ist fehlgeschlagen",
-    "fr-FR": "L'application par lots du modèle d'attribut attaché a échoué",
-    "ko-KR": "첨부된 속성 템플릿의 일괄 적용이 실패했습니다.",
+    "en-US": "Failed to batch-apply attribute template",
+    "es-ES": "No se pudo aplicar por lotes la plantilla de atributos adicionales",
+    "ar-EG": "فشل التطبيق المجمع لقالب السمات الإضافية",
+    "pt-PT": "Falha ao aplicar o modelo de atributos adicionais em lote",
+    "ru-RU": "Не удалось пакетно применить шаблон дополнительных атрибутов",
+    "ja-JP": "追加属性テンプレートの一括適用に失敗しました",
+    "de-DE": "Stapelanwendung der Zusatzattribut-Vorlage fehlgeschlagen",
+    "fr-FR": "Échec de l'application par lots du modèle d'attributs supplémentaires",
+    "ko-KR": "추가 속성 템플릿 일괄 적용에 실패했습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5772-5788)"
     ],
-    "$id": 35677
+    "$id": 35677,
+    "$reviewed": {
+      "ar-EG": "56cc62f7",
+      "de-DE": "016c8043",
+      "en-US": "30638970",
+      "es-ES": "af480c7b",
+      "fr-FR": "6877e1c2",
+      "ja-JP": "4555551e",
+      "ko-KR": "66665319",
+      "pt-PT": "56d9b704",
+      "ru-RU": "c592dd76"
+    }
   },
   "继承自上级": {
-    "en-US": "Inherited from superior",
-    "es-ES": "Heredado de superior",
-    "ar-EG": "ورثت من متفوقة",
-    "pt-PT": "Herdado de superior",
-    "ru-RU": "Унаследовано от начальника",
-    "ja-JP": "先輩からの継承",
-    "de-DE": "Vom Vorgesetzten geerbt",
-    "fr-FR": "Hérité du supérieur",
-    "ko-KR": "상위에서 상속됨",
+    "en-US": "Inherited from parent",
+    "es-ES": "Heredado del directorio superior",
+    "ar-EG": "موروث من المجلد الأعلى",
+    "pt-PT": "Herdado do diretório superior",
+    "ru-RU": "Унаследовано от родительского каталога",
+    "ja-JP": "上位ディレクトリから継承",
+    "de-DE": "Vom übergeordneten Verzeichnis geerbt",
+    "fr-FR": "Hérité du répertoire parent",
+    "ko-KR": "상위 디렉터리에서 상속됨",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6459-6468)"
     ],
-    "$id": 35678
+    "$id": 35678,
+    "$reviewed": {
+      "ar-EG": "60f36397",
+      "de-DE": "5ea9de96",
+      "en-US": "d6e8ee68",
+      "es-ES": "7125cf8d",
+      "fr-FR": "e1b8198f",
+      "ja-JP": "e0ea7673",
+      "ko-KR": "7bacb576",
+      "pt-PT": "60d619ea",
+      "ru-RU": "6f255c8d"
+    }
   },
   "生效范围": {
-    "en-US": "Effective scope",
-    "es-ES": "Alcance efectivo",
-    "ar-EG": "نطاق فعال",
-    "pt-PT": "Escopo efetivo",
-    "ru-RU": "Эффективный объем",
-    "ja-JP": "有効範囲",
-    "de-DE": "Wirkungsumfang",
-    "fr-FR": "Portée effective",
-    "ko-KR": "유효 범위",
+    "en-US": "Scope",
+    "es-ES": "Ámbito de aplicación",
+    "ar-EG": "نطاق التطبيق",
+    "pt-PT": "Âmbito de aplicação",
+    "ru-RU": "Область действия",
+    "ja-JP": "適用範囲",
+    "de-DE": "Geltungsbereich",
+    "fr-FR": "Portée",
+    "ko-KR": "적용 범위",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6539-6547)"
     ],
-    "$id": 35679
+    "$id": 35679,
+    "$reviewed": {
+      "ar-EG": "44a14890",
+      "de-DE": "af96fcf1",
+      "en-US": "4651a34e",
+      "es-ES": "6e62b652",
+      "fr-FR": "f42a1d5d",
+      "ja-JP": "e87f1b9a",
+      "ko-KR": "10951c76",
+      "pt-PT": "1b71511e",
+      "ru-RU": "ffb39b8b"
+    }
   },
   "继承上级": {
-    "en-US": "Inherit from superior",
+    "en-US": "Inherit from parent",
     "es-ES": "Heredar del superior",
-    "ar-EG": "يرث من الأعلى",
+    "ar-EG": "الوراثة من الأعلى",
     "pt-PT": "Herdar do superior",
-    "ru-RU": "Наследовать от вышестоящего",
-    "ja-JP": "上司から継承",
-    "de-DE": "Vom Vorgesetzten erben",
-    "fr-FR": "Hériter du supérieur",
-    "ko-KR": "상급자로부터 상속받음",
+    "ru-RU": "Наследовать от родителя",
+    "ja-JP": "上位から継承",
+    "de-DE": "Von übergeordnetem Verzeichnis erben",
+    "fr-FR": "Hériter du parent",
+    "ko-KR": "상위에서 상속",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7027-7035)"
     ],
-    "$id": 35680
+    "$id": 35680,
+    "$reviewed": {
+      "ar-EG": "8b0e4e0d",
+      "de-DE": "a13fbbdb",
+      "en-US": "2b09229e",
+      "es-ES": "91cb5bcf",
+      "fr-FR": "e7ce58df",
+      "ja-JP": "89e471f7",
+      "ko-KR": "8d7ae208",
+      "pt-PT": "4ee948c0",
+      "ru-RU": "d903407f"
+    }
   },
   "仅当前目录": {
     "en-US": "Current directory only",
     "es-ES": "Solo directorio actual",
     "ar-EG": "الدليل الحالي فقط",
-    "pt-PT": "Somente diretório atual",
+    "pt-PT": "Apenas diretório atual",
     "ru-RU": "Только текущий каталог",
     "ja-JP": "現在のディレクトリのみ",
     "de-DE": "Nur aktuelles Verzeichnis",
@@ -2288,7 +2576,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7088-7097)"
     ],
-    "$id": 35681
+    "$id": 35681,
+    "$reviewed": {
+      "ar-EG": "9cb1fedd",
+      "de-DE": "41c27d7c",
+      "en-US": "03c58942",
+      "es-ES": "57c81b93",
+      "fr-FR": "6df43817",
+      "ja-JP": "33f58aa4",
+      "ko-KR": "61304ca0",
+      "pt-PT": "4edf725b",
+      "ru-RU": "b1491358"
+    }
   },
   "应用到子目录": {
     "en-US": "Apply to subdirectory",
@@ -2317,65 +2616,109 @@
     }
   },
   "目录分析规则": {
-    "en-US": "Directory parsing rules",
-    "es-ES": "Reglas de análisis de directorios",
+    "en-US": "Directory analysis rules",
+    "es-ES": "Reglas de análisis de directorio",
     "ar-EG": "قواعد تحليل الدليل",
-    "pt-PT": "Regras de análise de diretório",
-    "ru-RU": "Правила парсинга каталогов",
-    "ja-JP": "ディレクトリ解析ルール",
-    "de-DE": "Regeln für das Parsen von Verzeichnissen",
-    "fr-FR": "Règles d'analyse d'annuaire",
-    "ko-KR": "디렉터리 구문 분석 규칙",
+    "pt-PT": "Regras de análise do diretório",
+    "ru-RU": "Правила анализа каталога",
+    "ja-JP": "ディレクトリ分析ルール",
+    "de-DE": "Verzeichnis-Analyseregeln",
+    "fr-FR": "Règles d'analyse du répertoire",
+    "ko-KR": "디렉터리 분석 규칙",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7638-7648)"
     ],
-    "$id": 35682
+    "$id": 35682,
+    "$reviewed": {
+      "ar-EG": "810d188e",
+      "de-DE": "29185701",
+      "en-US": "eb3cc765",
+      "es-ES": "990b087a",
+      "fr-FR": "3ffc04a0",
+      "ja-JP": "28591c71",
+      "ko-KR": "9ae85da2",
+      "pt-PT": "d3b9c0d9",
+      "ru-RU": "4a7ad5b4"
+    }
   },
   "请优先配置，影响文件分析质量": {
-    "en-US": "Please give priority to configuration, which will affect the quality of file analysis.",
-    "es-ES": "Dé prioridad a la configuración, lo que afectará la calidad del análisis de archivos.",
-    "ar-EG": "يرجى إعطاء الأولوية للتكوين، مما سيؤثر على جودة تحليل الملف.",
-    "pt-PT": "Dê prioridade à configuração, o que afetará a qualidade da análise do arquivo.",
-    "ru-RU": "Пожалуйста, отдавайте приоритет настройке, которая повлияет на качество анализа файлов.",
-    "ja-JP": "ファイル分析の品質に影響するため、設定を優先してください。",
-    "de-DE": "Bitte geben Sie der Konfiguration Vorrang, da dies Auswirkungen auf die Qualität der Dateianalyse hat.",
-    "fr-FR": "Merci de donner la priorité à la configuration, ce qui affectera la qualité de l'analyse des fichiers.",
-    "ko-KR": "파일 분석 품질에 영향을 미치는 구성에 우선 순위를 두십시오.",
+    "en-US": "Configure first — directly affects file analysis quality",
+    "es-ES": "Configúralo primero; afecta directamente la calidad del análisis de archivos",
+    "ar-EG": "يُنصح بضبطه أولاً لأنه يؤثر مباشرة على جودة تحليل الملفات",
+    "pt-PT": "Configura primeiro — afeta diretamente a qualidade da análise de ficheiros",
+    "ru-RU": "Настройте в первую очередь — это влияет на качество анализа файлов",
+    "ja-JP": "ファイル分析の品質に影響するため、優先的に設定してください",
+    "de-DE": "Vorab konfigurieren – beeinflusst die Qualität der Dateianalyse",
+    "fr-FR": "À configurer en priorité — influe directement sur la qualité de l'analyse des fichiers",
+    "ko-KR": "파일 분석 품질에 직접적인 영향을 미치므로 우선 설정해 주세요",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7759-7777)"
     ],
-    "$id": 35937
+    "$id": 35937,
+    "$reviewed": {
+      "ar-EG": "9f03d643",
+      "de-DE": "7dce871c",
+      "en-US": "f9376af1",
+      "es-ES": "acac0a39",
+      "fr-FR": "a10bb0d9",
+      "ja-JP": "9350aea1",
+      "ko-KR": "1f75e46d",
+      "pt-PT": "df3f27a8",
+      "ru-RU": "f4cb26fa"
+    }
   },
   "AI帮你填写": {
-    "en-US": "AI fills it in for you",
-    "es-ES": "La IA lo completa por ti",
-    "ar-EG": "الذكاء الاصطناعي يملأها لك",
-    "pt-PT": "AI preenche para você",
-    "ru-RU": "ИИ заполняет это за вас",
-    "ja-JP": "AI が代わりに入力します",
-    "de-DE": "KI füllt es für Sie aus",
-    "fr-FR": "L'IA le remplit pour vous",
-    "ko-KR": "AI가 대신 채워드립니다",
+    "en-US": "Fill with AI",
+    "es-ES": "Rellenar con IA",
+    "ar-EG": "تعبئة بالذكاء الاصطناعي",
+    "pt-PT": "Preencher com IA",
+    "ru-RU": "Заполнить с помощью ИИ",
+    "ja-JP": "AI に入力を任せる",
+    "de-DE": "Mit KI ausfüllen",
+    "fr-FR": "Remplir avec l'IA",
+    "ko-KR": "AI로 자동 작성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8306-8316)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8170-8180)"
     ],
-    "$id": 35938
+    "$id": 35938,
+    "$reviewed": {
+      "ar-EG": "26892b9d",
+      "de-DE": "bdfb3738",
+      "en-US": "7a1f89a8",
+      "es-ES": "5d4c67f8",
+      "fr-FR": "77ce287e",
+      "ja-JP": "7c5a738c",
+      "ko-KR": "9c4f2030",
+      "pt-PT": "8d5ffbd0",
+      "ru-RU": "4579642d"
+    }
   },
   "当前模型较轻量，命名格式可能不生效，附加属性模板仍有效。": {
-    "en-US": "The current model is lightweight and the naming format may not take effect, but the attached attribute template is still valid.",
-    "es-ES": "El modelo actual es liviano y es posible que el formato de denominación no surta efecto, pero la plantilla de atributos adjunta sigue siendo válida.",
-    "ar-EG": "النموذج الحالي خفيف الوزن وقد لا يصبح تنسيق التسمية ساري المفعول، لكن قالب السمة المرفق لا يزال صالحًا.",
-    "pt-PT": "O modelo atual é leve e o formato de nomenclatura pode não ter efeito, mas o modelo de atributo anexado ainda é válido.",
-    "ru-RU": "Текущая модель является упрощенной, и формат именования может не вступить в силу, но прикрепленный шаблон атрибута по-прежнему действителен.",
-    "ja-JP": "現在のモデルは軽量であるため、命名形式が有効にならない可能性がありますが、添付された属性テンプレートは引き続き有効です。",
-    "de-DE": "Das aktuelle Modell ist leichtgewichtig und das Benennungsformat wird möglicherweise nicht wirksam, die angehängte Attributvorlage ist jedoch weiterhin gültig.",
-    "fr-FR": "Le modèle actuel est léger et le format de dénomination peut ne pas prendre effet, mais le modèle d'attribut attaché est toujours valide.",
-    "ko-KR": "현재 모델은 경량이므로 명명 형식이 적용되지 않을 수 있지만 첨부된 속성 템플릿은 여전히 유효합니다.",
+    "en-US": "The current model is lightweight, so the naming format may not take effect, while the attribute template remains active.",
+    "es-ES": "El modelo actual es ligero, por lo que el formato de nomenclatura podría no aplicarse, aunque la plantilla de atributos adicionales seguirá funcionando.",
+    "ar-EG": "النموذج الحالي خفيف الوزن، لذا قد لا يُطبّق تنسيق التسمية، بينما يظل قالب السمات الإضافية فعالاً.",
+    "pt-PT": "O modelo atual é leve, pelo que o formato de nomenclatura pode não surtir efeito, mas o modelo de atributos adicionais continua válido.",
+    "ru-RU": "Текущая модель облегчённая, поэтому формат именования может не сработать, однако шаблон дополнительных атрибутов остаётся активным.",
+    "ja-JP": "現在のモデルは軽量なため、命名形式が反映されない場合がありますが、追加属性テンプレートは引き続き有効です。",
+    "de-DE": "Das aktuelle Modell ist leichtgewichtig, daher greift das Benennungsformat möglicherweise nicht; die Zusatzattribut-Vorlage bleibt jedoch wirksam.",
+    "fr-FR": "Le modèle actuel est léger : le format de nommage peut ne pas s'appliquer, mais le modèle d'attributs supplémentaires reste actif.",
+    "ko-KR": "현재 모델이 경량 버전이므로 이름 형식이 적용되지 않을 수 있지만 추가 속성 템플릿은 계속 유효합니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8663-8695)"
     ],
-    "$id": 35684
+    "$id": 35684,
+    "$reviewed": {
+      "ar-EG": "1105a769",
+      "de-DE": "877facb7",
+      "en-US": "7c498a61",
+      "es-ES": "04af57f6",
+      "fr-FR": "b6ee284a",
+      "ja-JP": "4bed264a",
+      "ko-KR": "e692b032",
+      "pt-PT": "74e96168",
+      "ru-RU": "67811632"
+    }
   },
   "智能文件名格式": {
     "en-US": "Smart Filename Format",
@@ -2431,34 +2774,56 @@
     }
   },
   "例如：[项目]主体_内容描述": {
-    "en-US": "For example: [Project]Body_Content Description",
-    "es-ES": "Por ejemplo: [Proyecto]Body_Content Descripción",
-    "ar-EG": "على سبيل المثال: [مشروع] وصف محتوى_الجسم",
-    "pt-PT": "Por exemplo: [Projeto]Body_Content Descrição",
-    "ru-RU": "Например: [Проект]Body_Content Описание",
-    "ja-JP": "例: [プロジェクト]Body_Content 説明",
-    "de-DE": "Beispiel: [Projekt]Body_Content-Beschreibung",
-    "fr-FR": "Par exemple : [Projet]Body_Content Description",
-    "ko-KR": "예: [프로젝트]Body_Content 설명",
+    "en-US": "e.g., [Project]Subject_Description",
+    "es-ES": "Ej.: [Proyecto]Tema_Descripción",
+    "ar-EG": "مثال: [المشروع]الموضوع_وصف المحتوى",
+    "pt-PT": "Ex.: [Projeto]Assunto_Descrição",
+    "ru-RU": "Например: [Проект]Тема_Описание",
+    "ja-JP": "例：[プロジェクト]主体_内容説明",
+    "de-DE": "z. B.: [Projekt]Thema_Beschreibung",
+    "fr-FR": "Ex. : [Projet]Sujet_Description",
+    "ko-KR": "예: [프로젝트]주체_내용설명",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10041-10059)"
     ],
-    "$id": 35685
+    "$id": 35685,
+    "$reviewed": {
+      "ar-EG": "eb3d6870",
+      "de-DE": "719ac008",
+      "en-US": "104d0b64",
+      "es-ES": "edadbd96",
+      "fr-FR": "650109a1",
+      "ja-JP": "6031379d",
+      "ko-KR": "ccd8d6c1",
+      "pt-PT": "c998127d",
+      "ru-RU": "3d85008a"
+    }
   },
   "让外部助手帮生成格式": {
-    "en-US": "Let an external assistant generate the format for you",
-    "es-ES": "Deja que un asistente externo genere el formato por ti",
-    "ar-EG": "اسمح لمساعد خارجي بإنشاء التنسيق لك",
-    "pt-PT": "Deixe um assistente externo gerar o formato para você",
-    "ru-RU": "Позвольте внешнему помощнику сгенерировать формат для вас.",
-    "ja-JP": "外部アシスタントにフォーマットを生成させます",
-    "de-DE": "Lassen Sie das Format von einem externen Assistenten erstellen",
-    "fr-FR": "Laissez un assistant externe générer le format pour vous",
-    "ko-KR": "외부 보조자가 형식을 생성하도록 하세요.",
+    "en-US": "Generate format with an external assistant",
+    "es-ES": "Generar formato con un asistente externo",
+    "ar-EG": "توليد التنسيق عبر مساعد خارجي",
+    "pt-PT": "Gerar formato com um assistente externo",
+    "ru-RU": "Сгенерировать формат с внешним помощником",
+    "ja-JP": "外部アシスタントに形式を生成してもらう",
+    "de-DE": "Format mit externem Assistenten erstellen",
+    "fr-FR": "Générer le format avec un assistant externe",
+    "ko-KR": "외부 어시스턴트로 형식 생성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10503-10517)"
     ],
-    "$id": 35686
+    "$id": 35686,
+    "$reviewed": {
+      "ar-EG": "c8f60434",
+      "de-DE": "72ac9261",
+      "en-US": "5ec50f3a",
+      "es-ES": "08dc3d73",
+      "fr-FR": "cb110172",
+      "ja-JP": "de9e9b9a",
+      "ko-KR": "5a45621e",
+      "pt-PT": "55dd0e93",
+      "ru-RU": "d5eefa78"
+    }
   },
   "保存": {
     "en-US": "Save",
@@ -2482,6 +2847,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -2489,245 +2855,421 @@
   },
   "未设置（使用默认智能命名）": {
     "en-US": "Not set (uses default smart naming)",
-    "es-ES": "No configurado (utiliza nombres inteligentes predeterminados)",
-    "ar-EG": "لم يتم التعيين (يستخدم التسمية الذكية الافتراضية)",
-    "pt-PT": "Não definido (usa nomenclatura inteligente padrão)",
-    "ru-RU": "Не установлено (используется интеллектуальное именование по умолчанию)",
-    "ja-JP": "未設定 (デフォルトのスマートネーミングを使用)",
-    "de-DE": "Nicht festgelegt (verwendet standardmäßige intelligente Benennung)",
-    "fr-FR": "Non défini (utilise la dénomination intelligente par défaut)",
-    "ko-KR": "설정되지 않음(기본 스마트 이름 지정 사용)",
+    "es-ES": "Sin configurar (usa la nomenclatura inteligente predeterminada)",
+    "ar-EG": "غير محدد (يستخدم التسمية الذكية الافتراضية)",
+    "pt-PT": "Não definido (usa a nomenclatura inteligente predefinida)",
+    "ru-RU": "Не задано (используется умное именование по умолчанию)",
+    "ja-JP": "未設定（デフォルトのスマート命名を使用）",
+    "de-DE": "Nicht festgelegt (verwendet die standardmäßige intelligente Benennung)",
+    "fr-FR": "Non défini (utilise le nommage intelligent par défaut)",
+    "ko-KR": "미설정(기본 스마트 이름 지정 사용)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11235-11252)"
     ],
-    "$id": 35687
+    "$id": 35687,
+    "$reviewed": {
+      "ar-EG": "81f67cf4",
+      "de-DE": "b8183cd0",
+      "en-US": "b87b13e1",
+      "es-ES": "b78db64b",
+      "fr-FR": "98fb359d",
+      "ja-JP": "70e866b0",
+      "ko-KR": "e4dbc4e9",
+      "pt-PT": "f1bfa2d1",
+      "ru-RU": "c46de603"
+    }
   },
   "附加属性模板": {
-    "en-US": "Attached attribute template",
-    "es-ES": "Plantilla de atributos adjunta",
-    "ar-EG": "قالب السمة المرفقة",
-    "pt-PT": "Modelo de atributo anexado",
-    "ru-RU": "Прикрепленный шаблон атрибута",
-    "ja-JP": "添付された属性テンプレート",
-    "de-DE": "Angehängte Attributvorlage",
-    "fr-FR": "Modèle d'attribut joint",
-    "ko-KR": "첨부된 속성 템플릿",
+    "en-US": "Attribute template",
+    "es-ES": "Plantilla de atributos adicionales",
+    "ar-EG": "قالب السمات الإضافية",
+    "pt-PT": "Modelo de atributos adicionais",
+    "ru-RU": "Шаблон дополнительных атрибутов",
+    "ja-JP": "追加属性テンプレート",
+    "de-DE": "Zusatzattribut-Vorlage",
+    "fr-FR": "Modèle d'attributs supplémentaires",
+    "ko-KR": "추가 속성 템플릿",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11541-11551)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18325-18335)"
     ],
-    "$id": 35688
+    "$id": 35688,
+    "$reviewed": {
+      "ar-EG": "caf3ea0a",
+      "de-DE": "afb5426c",
+      "en-US": "84de5d5f",
+      "es-ES": "da20aae2",
+      "fr-FR": "8ab38ca5",
+      "ja-JP": "3fc46bb7",
+      "ko-KR": "86179bef",
+      "pt-PT": "cbf1bcfc",
+      "ru-RU": "b8b72858"
+    }
   },
   "例如：{MOD:YYYY-MM}_{SMART_NAME}": {
-    "en-US": "For example: {MOD:YYYY-MM}_{SMART_NAME}",
-    "es-ES": "Por ejemplo: {MOD:AAAA-MM}_{SMART_NAME}",
-    "ar-EG": "على سبيل المثال: {MOD:YYYY-MM}_{SMART_NAME}",
-    "pt-PT": "Por exemplo: {MOD:AAAA-MM}_{SMART_NAME}",
-    "ru-RU": "Например: {MOD:ГГГГ-ММ}_{SMART_NAME}",
-    "ja-JP": "例: {MOD:YYYY-MM}_{SMART_NAME}",
-    "de-DE": "Zum Beispiel: {MOD:YYYY-MM}_{SMART_NAME}",
-    "fr-FR": "Par exemple : {MOD :AAAA-MM}_{SMART_NAME}",
+    "en-US": "e.g., {MOD:YYYY-MM}_{SMART_NAME}",
+    "es-ES": "Ej.: {MOD:YYYY-MM}_{SMART_NAME}",
+    "ar-EG": "مثال: {MOD:YYYY-MM}_{SMART_NAME}",
+    "pt-PT": "Ex.: {MOD:YYYY-MM}_{SMART_NAME}",
+    "ru-RU": "Например: {MOD:YYYY-MM}_{SMART_NAME}",
+    "ja-JP": "例：{MOD:YYYY-MM}_{SMART_NAME}",
+    "de-DE": "z. B.: {MOD:YYYY-MM}_{SMART_NAME}",
+    "fr-FR": "Ex. : {MOD:YYYY-MM}_{SMART_NAME}",
     "ko-KR": "예: {MOD:YYYY-MM}_{SMART_NAME}",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11943-11976)"
     ],
-    "$id": 35689
+    "$id": 35689,
+    "$reviewed": {
+      "ar-EG": "2234f523",
+      "de-DE": "07bbb529",
+      "en-US": "3bd3c709",
+      "es-ES": "57b4161f",
+      "fr-FR": "e5de6ff0",
+      "ja-JP": "d83539d3",
+      "ko-KR": "ef4365d5",
+      "pt-PT": "31665f39",
+      "ru-RU": "fffb48e1"
+    }
   },
   "可立即应用到已有 {count} 个文件（保留你手动改过的名字；后续移除模板可基于原核心名恢复）。": {
-    "en-US": "Can be applied immediately to existing {count} files (retaining the name you manually changed; subsequent removal of the template can be restored based on the original core name).",
-    "es-ES": "Se puede aplicar inmediatamente a los archivos {count} existentes (conservando el nombre que cambió manualmente; la eliminación posterior de la plantilla se puede restaurar según el nombre principal original).",
-    "ar-EG": "يمكن تطبيقه على الفور على ملفات {count} الموجودة (الاحتفاظ بالاسم الذي قمت بتغييره يدويًا؛ ويمكن استعادة الإزالة اللاحقة للقالب بناءً على الاسم الأساسي الأصلي).",
-    "pt-PT": "Pode ser aplicado imediatamente a arquivos {count} existentes (mantendo o nome alterado manualmente; a remoção subsequente do modelo pode ser restaurada com base no nome principal original).",
-    "ru-RU": "Может быть немедленно применено к существующим файлам {count} (с сохранением имени, которое вы изменили вручную; последующее удаление шаблона можно восстановить на основе исходного основного имени).",
-    "ja-JP": "既存の {count} ファイルにすぐに適用できます（手動で変更した名前は保持されます。後でテンプレートを削除すると、元のコア名に基づいて復元できます）。",
-    "de-DE": "Kann sofort auf vorhandene {count}-Dateien angewendet werden (unter Beibehaltung des manuell geänderten Namens; späteres Entfernen der Vorlage kann basierend auf dem ursprünglichen Kernnamen wiederhergestellt werden).",
-    "fr-FR": "Peut être appliqué immédiatement aux fichiers {count} existants (en conservant le nom que vous avez modifié manuellement ; la suppression ultérieure du modèle peut être restaurée en fonction du nom de base d'origine).",
-    "ko-KR": "기존 {count} 파일에 즉시 적용할 수 있습니다(수동으로 변경한 이름은 유지됩니다. 나중에 템플릿을 제거하면 원래 코어 이름을 기준으로 복원할 수 있습니다).",
+    "en-US": "Can be applied immediately to {count} existing files (manually edited names are kept; removing the template later restores the original core name).",
+    "es-ES": "Se puede aplicar de inmediato a los {count} archivos existentes (se conservan los nombres editados manualmente; si luego eliminas la plantilla, se restaurará el nombre principal original).",
+    "ar-EG": "يمكن تطبيقه فورًا على {count} ملفًا موجودًا (مع الاحتفاظ بالأسماء المعدلة يدويًا؛ وعند إزالة القالب لاحقًا يمكن الاستعادة بناءً على الاسم الأساسي الأصلي).",
+    "pt-PT": "Pode ser aplicado de imediato aos {count} ficheiros existentes (os nomes editados manualmente são mantidos; ao remover o modelo mais tarde, é possível restaurar o nome principal original).",
+    "ru-RU": "Можно сразу применить к {count} существующим файлам (имена, изменённые вручную, сохранятся; при последующем удалении шаблона можно восстановить исходное основное имя).",
+    "ja-JP": "既存の {count} 件のファイルに今すぐ適用できます（手動で変更した名前は保持され、後からテンプレートを削除すると元のコア名に戻せます）。",
+    "de-DE": "Kann sofort auf {count} vorhandene Dateien angewendet werden (manuell geänderte Namen bleiben erhalten; beim späteren Entfernen der Vorlage lässt sich der ursprüngliche Kernname wiederherstellen).",
+    "fr-FR": "Peut être appliqué immédiatement aux {count} fichiers existants (les noms modifiés manuellement sont conservés ; supprimer le modèle ultérieurement permet de restaurer le nom principal d'origine).",
+    "ko-KR": "기존 {count}개 파일에 즉시 적용할 수 있습니다(수동으로 수정한 이름은 유지되며, 나중에 템플릿을 제거하면 원래 핵심 이름으로 복원할 수 있습니다).",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12859-12929)"
     ],
-    "$id": 35690
+    "$id": 35690,
+    "$reviewed": {
+      "ar-EG": "ae3715af",
+      "de-DE": "faea8362",
+      "en-US": "d4556eb3",
+      "es-ES": "e9101861",
+      "fr-FR": "c09c5587",
+      "ja-JP": "6cbeed76",
+      "ko-KR": "b49734ff",
+      "pt-PT": "6b3a86c0",
+      "ru-RU": "2dffa06e"
+    }
   },
   "正在应用…": {
     "en-US": "Applying…",
     "es-ES": "Aplicando…",
-    "ar-EG": "جارٍ التقديم…",
-    "pt-PT": "Aplicando…",
+    "ar-EG": "جارٍ التطبيق…",
+    "pt-PT": "A aplicar…",
     "ru-RU": "Применение…",
-    "ja-JP": "申請中…",
-    "de-DE": "Bewerben…",
-    "fr-FR": "Candidature…",
-    "ko-KR": "신청 중…",
+    "ja-JP": "適用中…",
+    "de-DE": "Wird angewendet…",
+    "fr-FR": "Application en cours…",
+    "ko-KR": "적용 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13366-13375)"
     ],
-    "$id": 35691
+    "$id": 35691,
+    "$reviewed": {
+      "ar-EG": "7732161d",
+      "de-DE": "56a3436e",
+      "en-US": "e578c274",
+      "es-ES": "b82f84cf",
+      "fr-FR": "4828b371",
+      "ja-JP": "ac79644a",
+      "ko-KR": "0ed34dc5",
+      "pt-PT": "8251c767",
+      "ru-RU": "ef03f80b"
+    }
   },
   "立即应用到已有文件": {
-    "en-US": "Apply immediately to existing files",
-    "es-ES": "Aplicar inmediatamente a archivos existentes",
-    "ar-EG": "تنطبق على الفور على الملفات الموجودة",
-    "pt-PT": "Aplicar imediatamente aos arquivos existentes",
-    "ru-RU": "Немедленно применить к существующим файлам",
-    "ja-JP": "既存のファイルにすぐに適用",
+    "en-US": "Apply to existing files now",
+    "es-ES": "Aplicar ahora a archivos existentes",
+    "ar-EG": "التطبيق فورًا على الملفات الموجودة",
+    "pt-PT": "Aplicar agora aos ficheiros existentes",
+    "ru-RU": "Применить к существующим файлам",
+    "ja-JP": "既存ファイルに今すぐ適用",
     "de-DE": "Sofort auf bestehende Dateien anwenden",
-    "fr-FR": "Appliquer immédiatement aux fichiers existants",
-    "ko-KR": "기존 파일에 즉시 적용",
+    "fr-FR": "Appliquer maintenant aux fichiers existants",
+    "ko-KR": "기존 파일에 지금 적용",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13379-13392)"
     ],
-    "$id": 35692
+    "$id": 35692,
+    "$reviewed": {
+      "ar-EG": "25c23508",
+      "de-DE": "1e1e47a4",
+      "en-US": "694a380e",
+      "es-ES": "2ad844e1",
+      "fr-FR": "0fc900b3",
+      "ja-JP": "a5362936",
+      "ko-KR": "61fb9e9f",
+      "pt-PT": "2f71294f",
+      "ru-RU": "ad829761"
+    }
   },
   "暂不应用": {
-    "en-US": "Not applied yet",
-    "es-ES": "Aún no aplicado",
-    "ar-EG": "لم تطبق بعد",
-    "pt-PT": "Ainda não aplicado",
-    "ru-RU": "Еще не применено",
-    "ja-JP": "まだ適用されていません",
-    "de-DE": "Noch nicht angewendet",
-    "fr-FR": "Pas encore appliqué",
-    "ko-KR": "아직 적용되지 않음",
+    "en-US": "Not now",
+    "es-ES": "Ahora no",
+    "ar-EG": "ليس الآن",
+    "pt-PT": "Agora não",
+    "ru-RU": "Не сейчас",
+    "ja-JP": "今は適用しない",
+    "de-DE": "Jetzt nicht",
+    "fr-FR": "Pas maintenant",
+    "ko-KR": "나중에 적용",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13688-13696)"
     ],
-    "$id": 35693
+    "$id": 35693,
+    "$reviewed": {
+      "ar-EG": "289acec2",
+      "de-DE": "dfd8b61f",
+      "en-US": "e4571490",
+      "es-ES": "b0e21748",
+      "fr-FR": "cf96b79c",
+      "ja-JP": "e3be9556",
+      "ko-KR": "d2c9193f",
+      "pt-PT": "98b02f10",
+      "ru-RU": "153e01d2"
+    }
   },
   "分析重点": {
     "en-US": "Analysis focus",
     "es-ES": "Enfoque de análisis",
     "ar-EG": "تركيز التحليل",
-    "pt-PT": "Foco de análise",
+    "pt-PT": "Foco da análise",
     "ru-RU": "Фокус анализа",
-    "ja-JP": "分析の焦点",
+    "ja-JP": "分析の重点",
     "de-DE": "Analyseschwerpunkt",
     "fr-FR": "Axe d'analyse",
-    "ko-KR": "분석 초점",
+    "ko-KR": "분석 중점",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14010-14018)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18365-18373)"
     ],
-    "$id": 35694
+    "$id": 35694,
+    "$reviewed": {
+      "ar-EG": "b7edc2fc",
+      "de-DE": "4bc1be8f",
+      "en-US": "4dc952b9",
+      "es-ES": "d718bebf",
+      "fr-FR": "dcd0ed30",
+      "ja-JP": "b668aa8a",
+      "ko-KR": "ea4afb79",
+      "pt-PT": "07421e5e",
+      "ru-RU": "07d40f51"
+    }
   },
   "告诉助手分析此类文件时重点关注什么，例如：优先识别项目名、签约方与文档阶段": {
-    "en-US": "Tell the assistant what to focus on when analyzing such documents, for example: Prioritize identifying project names, contracting parties, and document stages.",
-    "es-ES": "Dígale al asistente en qué centrarse al analizar dichos documentos, por ejemplo: Priorizar la identificación de los nombres de los proyectos, las partes contratantes y las etapas de los documentos.",
-    "ar-EG": "أخبر المساعد بما يجب التركيز عليه عند تحليل مثل هذه المستندات، على سبيل المثال: إعطاء الأولوية لتحديد أسماء المشاريع، وأطراف التعاقد، ومراحل الوثيقة.",
-    "pt-PT": "Diga ao assistente no que focar ao analisar tais documentos, por exemplo: Priorize a identificação de nomes de projetos, partes contratantes e etapas do documento.",
-    "ru-RU": "Расскажите помощнику, на чем следует сосредоточиться при анализе таких документов, например: отдайте приоритет определению названий проектов, контрагентов и стадий документа.",
-    "ja-JP": "このような文書を分析するときに何に焦点を当てるべきかをアシスタントに伝えます。たとえば、プロジェクト名、契約当事者、文書の段階の特定を優先します。",
-    "de-DE": "Sagen Sie dem Assistenten, worauf er sich bei der Analyse solcher Dokumente konzentrieren soll, zum Beispiel: Priorisieren Sie die Identifizierung von Projektnamen, Vertragsparteien und Dokumentphasen.",
-    "fr-FR": "Dites à l'assistant sur quoi se concentrer lors de l'analyse de tels documents, par exemple : Donnez la priorité à l'identification des noms de projets, des parties contractantes et des étapes du document.",
-    "ko-KR": "이러한 문서를 분석할 때 무엇에 중점을 두어야 하는지 조수에게 알려줍니다. 예를 들어 프로젝트 이름, 계약 당사자 및 문서 단계 식별의 우선 순위를 지정합니다.",
+    "en-US": "Tell the assistant what to focus on when analyzing these files, e.g., prioritize project names, contracting parties, and document stages",
+    "es-ES": "Indica al asistente en qué centrarse al analizar estos archivos, por ejemplo: priorizar nombres de proyecto, partes contratantes y fases del documento",
+    "ar-EG": "أخبر المساعد بما يجب التركيز عليه عند تحليل هذه الملفات، مثل: إعطاء الأولوية لتحديد أسماء المشاريع وأطراف التعاقد ومراحل المستند",
+    "pt-PT": "Indica ao assistente em que deve focar-se ao analisar estes ficheiros, por exemplo: priorizar nomes de projetos, partes contratantes e fases do documento",
+    "ru-RU": "Укажите помощнику, на чём сосредоточиться при анализе таких файлов, например: в первую очередь выделять названия проектов, контрагентов и этапы документа",
+    "ja-JP": "この種のファイルを分析する際に重視する点をアシスタントに伝えます（例：プロジェクト名、契約当事者、文書の段階を優先して識別）",
+    "de-DE": "Gib dem Assistenten vor, worauf er bei der Analyse dieser Dateien achten soll, z. B. Projektnamen, Vertragsparteien und Dokumentphasen priorisieren",
+    "fr-FR": "Indiquez à l'assistant sur quoi se concentrer lors de l'analyse de ces fichiers, par exemple : identifier en priorité les noms de projet, les parties contractantes et les étapes du document",
+    "ko-KR": "이러한 파일을 분석할 때 중점적으로 살펴볼 내용을 어시스턴트에게 알려주세요(예: 프로젝트명, 계약 당사자, 문서 단계 우선 식별)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14322-14376)"
     ],
-    "$id": 35650
+    "$id": 35650,
+    "$reviewed": {
+      "ar-EG": "95a31fd8",
+      "de-DE": "07f9e4d3",
+      "en-US": "b043fe47",
+      "es-ES": "4dda8bbb",
+      "fr-FR": "8ef8ce72",
+      "ja-JP": "d2b316c1",
+      "ko-KR": "fee854f3",
+      "pt-PT": "7d2023ec",
+      "ru-RU": "f7c1050e"
+    }
   },
   "豆包": {
-    "en-US": "Bean bag",
-    "es-ES": "Bolsa de frijol",
-    "ar-EG": "كيس فول",
-    "pt-PT": "Saco de feijão",
-    "ru-RU": "погремушка",
-    "ja-JP": "お手玉",
-    "de-DE": "Sitzsack",
-    "fr-FR": "Sac de haricots",
-    "ko-KR": "콩주머니",
+    "en-US": "Doubao",
+    "es-ES": "Doubao",
+    "ar-EG": "Doubao",
+    "pt-PT": "Doubao",
+    "ru-RU": "Doubao",
+    "ja-JP": "Doubao",
+    "de-DE": "Doubao",
+    "fr-FR": "Doubao",
+    "ko-KR": "Doubao",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(2684-2690)"
     ],
-    "$id": 35651
+    "$id": 35651,
+    "$reviewed": {
+      "ar-EG": "844eef28",
+      "de-DE": "844eef28",
+      "en-US": "844eef28",
+      "es-ES": "844eef28",
+      "fr-FR": "844eef28",
+      "ja-JP": "844eef28",
+      "ko-KR": "844eef28",
+      "pt-PT": "844eef28",
+      "ru-RU": "844eef28"
+    }
   },
   "已复制脱敏后的目录概览与定制说明": {
-    "en-US": "Copied directory overview and customization instructions after desensitization",
-    "es-ES": "Descripción general del directorio copiada e instrucciones de personalización después de la desensibilización",
-    "ar-EG": "نظرة عامة على الدليل المنسوخ وتعليمات التخصيص بعد إزالة التحسس",
-    "pt-PT": "Visão geral do diretório copiado e instruções de personalização após a dessensibilização",
-    "ru-RU": "Скопированный обзор каталога и инструкции по настройке после десенсибилизации.",
-    "ja-JP": "コピーされたディレクトリの概要と感度解除後のカスタマイズ手順",
-    "de-DE": "Kopierte Verzeichnisübersicht und Anpassungsanweisungen nach der Desensibilisierung",
-    "fr-FR": "Aperçu du répertoire copié et instructions de personnalisation après désensibilisation",
-    "ko-KR": "둔감화 후 디렉토리 개요 및 사용자 정의 지침 복사",
+    "en-US": "Copied sanitized directory overview and customization instructions",
+    "es-ES": "Se copiaron el resumen anonimizado del directorio y las instrucciones de personalización",
+    "ar-EG": "تم نسخ ملخص الدليل المنقّح وتعليمات التخصيص",
+    "pt-PT": "Resumo anonimizado do diretório e instruções de personalização copiados",
+    "ru-RU": "Скопированы обезличенный обзор каталога и инструкции по настройке",
+    "ja-JP": "機密情報を除去したディレクトリ概要とカスタマイズ手順をコピーしました",
+    "de-DE": "Bereinigte Verzeichnisübersicht und Anpassungsanweisungen kopiert",
+    "fr-FR": "Aperçu anonymisé du répertoire et instructions de personnalisation copiés",
+    "ko-KR": "민감 정보가 제거된 디렉터리 개요와 맞춤 설정 안내를 복사했습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(5321-5341)"
     ],
-    "$id": 35976
+    "$id": 35976,
+    "$reviewed": {
+      "ar-EG": "50907b41",
+      "de-DE": "7811d5b8",
+      "en-US": "361d6945",
+      "es-ES": "2877d122",
+      "fr-FR": "80dde5b4",
+      "ja-JP": "357b36c6",
+      "ko-KR": "27b4cb65",
+      "pt-PT": "82db7455",
+      "ru-RU": "a47e5e76"
+    }
   },
   "已复制目录概览与定制说明（不含本地绝对路径）": {
-    "en-US": "Directory overview and customization instructions copied (excluding local absolute paths)",
-    "es-ES": "Descripción general del directorio e instrucciones de personalización copiadas (excluidas las rutas absolutas locales)",
-    "ar-EG": "تم نسخ نظرة عامة على الدليل وتعليمات التخصيص (باستثناء المسارات المطلقة المحلية)",
-    "pt-PT": "Visão geral do diretório e instruções de personalização copiadas (excluindo caminhos absolutos locais)",
-    "ru-RU": "Скопированы инструкции по обзору каталога и настройке (за исключением локальных абсолютных путей).",
-    "ja-JP": "コピーされたディレクトリの概要とカスタマイズ手順 (ローカルの絶対パスを除く)",
+    "en-US": "Copied directory overview and customization instructions (excluding local absolute paths)",
+    "es-ES": "Se copiaron el resumen del directorio y las instrucciones de personalización (sin rutas absolutas locales)",
+    "ar-EG": "تم نسخ ملخص الدليل وتعليمات التخصيص (دون المسارات المطلقة المحلية)",
+    "pt-PT": "Resumo do diretório e instruções de personalização copiados (sem caminhos absolutos locais)",
+    "ru-RU": "Скопированы обзор каталога и инструкции по настройке (без локальных абсолютных путей)",
+    "ja-JP": "ディレクトリ概要とカスタマイズ手順をコピーしました（ローカルの絶対パスを除く）",
     "de-DE": "Verzeichnisübersicht und Anpassungsanweisungen kopiert (ohne lokale absolute Pfade)",
-    "fr-FR": "Aperçu du répertoire et instructions de personnalisation copiées (à l'exclusion des chemins absolus locaux)",
-    "ko-KR": "디렉토리 개요 및 사용자 정의 지침이 복사되었습니다(로컬 절대 경로 제외).",
+    "fr-FR": "Aperçu du répertoire et instructions de personnalisation copiés (sans les chemins absolus locaux)",
+    "ko-KR": "디렉터리 개요와 맞춤 설정 안내를 복사했습니다(로컬 절대 경로 제외)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(5355-5381)"
     ],
-    "$id": 35705
+    "$id": 35705,
+    "$reviewed": {
+      "ar-EG": "8d01111a",
+      "de-DE": "b1c4323e",
+      "en-US": "2817653f",
+      "es-ES": "9106b21a",
+      "fr-FR": "3ad8722f",
+      "ja-JP": "398e6440",
+      "ko-KR": "40f3103f",
+      "pt-PT": "40929e1d",
+      "ru-RU": "998ed139"
+    }
   },
   "复制失败，请稍后重试": {
-    "en-US": "Copy failed, please try again later",
-    "es-ES": "Error al copiar, inténtelo de nuevo más tarde",
-    "ar-EG": "فشل النسخ، يرجى المحاولة مرة أخرى في وقت لاحق",
-    "pt-PT": "Falha na cópia, tente novamente mais tarde",
-    "ru-RU": "Не удалось скопировать. Повторите попытку позже.",
-    "ja-JP": "コピーに失敗しました。後でもう一度お試しください",
-    "de-DE": "Der Kopiervorgang ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
-    "fr-FR": "Échec de la copie, veuillez réessayer plus tard",
-    "ko-KR": "복사하지 못했습니다. 나중에 다시 시도해 주세요.",
+    "en-US": "Copy failed. Please try again later.",
+    "es-ES": "Error al copiar. Inténtalo de nuevo más tarde.",
+    "ar-EG": "فشل النسخ. يرجى المحاولة لاحقًا.",
+    "pt-PT": "Falha ao copiar. Tenta novamente mais tarde.",
+    "ru-RU": "Не удалось скопировать. Попробуйте позже.",
+    "ja-JP": "コピーに失敗しました。しばらくしてからもう一度お試しください。",
+    "de-DE": "Kopieren fehlgeschlagen. Bitte versuche es später erneut.",
+    "fr-FR": "Échec de la copie. Veuillez réessayer plus tard.",
+    "ko-KR": "복사에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(5423-5437)"
     ],
-    "$id": 35706
+    "$id": 35706,
+    "$reviewed": {
+      "ar-EG": "83ed27c9",
+      "de-DE": "f349b663",
+      "en-US": "b1970b51",
+      "es-ES": "152f8685",
+      "fr-FR": "2812717d",
+      "ja-JP": "fb3a7ec7",
+      "ko-KR": "432a95df",
+      "pt-PT": "ab8cefaa",
+      "ru-RU": "889aa527"
+    }
   },
   "年度采购合同": {
-    "en-US": "Annual purchasing contract",
-    "es-ES": "Contrato de compra anual",
-    "ar-EG": "عقد الشراء السنوي",
-    "pt-PT": "Contrato de compra anual",
-    "ru-RU": "годовой контракт на закупку",
-    "ja-JP": "年間購入契約",
-    "de-DE": "Jährlicher Kaufvertrag",
+    "en-US": "Annual procurement contract",
+    "es-ES": "Contrato anual de compras",
+    "ar-EG": "عقد المشتريات السنوي",
+    "pt-PT": "Contrato anual de aquisição",
+    "ru-RU": "Годовой договор закупки",
+    "ja-JP": "年間調達契約書",
+    "de-DE": "Jährlicher Beschaffungsvertrag",
     "fr-FR": "Contrat d'achat annuel",
-    "ko-KR": "연간 구매 계약",
+    "ko-KR": "연간 구매 계약서",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7257-7267)"
     ],
-    "$id": 35652
+    "$id": 35652,
+    "$reviewed": {
+      "ar-EG": "2e4006ff",
+      "de-DE": "8104313c",
+      "en-US": "69916d25",
+      "es-ES": "6fe92594",
+      "fr-FR": "d4669166",
+      "ja-JP": "1f139d4b",
+      "ko-KR": "793f5adf",
+      "pt-PT": "5ca356b6",
+      "ru-RU": "31675409"
+    }
   },
   "项目需求评审纪要": {
     "en-US": "Project requirements review minutes",
-    "es-ES": "Actas de revisión de requisitos del proyecto.",
+    "es-ES": "Acta de revisión de requisitos del proyecto",
     "ar-EG": "محضر مراجعة متطلبات المشروع",
-    "pt-PT": "Atas de revisão de requisitos do projeto",
-    "ru-RU": "Протокол рассмотрения требований проекта",
-    "ja-JP": "プロジェクト要件のレビュー議事録",
-    "de-DE": "Protokoll zur Überprüfung der Projektanforderungen",
-    "fr-FR": "Procès-verbal d'examen des exigences du projet",
+    "pt-PT": "Ata de revisão de requisitos do projeto",
+    "ru-RU": "Протокол ревью требований проекта",
+    "ja-JP": "プロジェクト要件レビュー議事録",
+    "de-DE": "Protokoll zur Projektanforderungsprüfung",
+    "fr-FR": "Compte rendu de revue des exigences du projet",
     "ko-KR": "프로젝트 요구사항 검토 회의록",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7270-7282)"
     ],
-    "$id": 35653
+    "$id": 35653,
+    "$reviewed": {
+      "ar-EG": "2cebd841",
+      "de-DE": "3b5c8845",
+      "en-US": "9949f8ce",
+      "es-ES": "d1e3a208",
+      "fr-FR": "bb8795e5",
+      "ja-JP": "cbcc9c3d",
+      "ko-KR": "9d4512d4",
+      "pt-PT": "b4796b9d",
+      "ru-RU": "b9408d27"
+    }
   },
   "示例作者": {
     "en-US": "Sample author",
-    "es-ES": "Autor de muestra",
-    "ar-EG": "مؤلف العينة",
-    "pt-PT": "Autor da amostra",
-    "ru-RU": "образец автора",
-    "ja-JP": "サンプル作者",
+    "es-ES": "Autor de ejemplo",
+    "ar-EG": "مؤلف مثالي",
+    "pt-PT": "Autor de exemplo",
+    "ru-RU": "Пример автора",
+    "ja-JP": "サンプル作成者",
     "de-DE": "Beispielautor",
-    "fr-FR": "Exemple d'auteur",
-    "ko-KR": "샘플 작성자",
+    "fr-FR": "Auteur d'exemple",
+    "ko-KR": "예시 작성자",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7319-7327)"
     ],
-    "$id": 35654
+    "$id": 35654,
+    "$reviewed": {
+      "ar-EG": "e89477f8",
+      "de-DE": "af822e09",
+      "en-US": "c1a10650",
+      "es-ES": "cd2a431a",
+      "fr-FR": "b86140a2",
+      "ja-JP": "53faf246",
+      "ko-KR": "b2741c91",
+      "pt-PT": "9f189e4e",
+      "ru-RU": "2e483802"
+    }
   },
   "主题": {
     "en-US": "motif",
@@ -2756,50 +3298,83 @@
     }
   },
   "外部助手生成": {
-    "en-US": "External helper generation",
-    "es-ES": "Generación de ayuda externa",
-    "ar-EG": "جيل المساعد الخارجي",
-    "pt-PT": "Geração de auxiliar externo",
-    "ru-RU": "Генерация внешнего помощника",
-    "ja-JP": "外部ヘルパーの生成",
-    "de-DE": "Externe Helfergenerierung",
-    "fr-FR": "Génération d'aide externe",
-    "ko-KR": "외부 도우미 생성",
+    "en-US": "External assistant",
+    "es-ES": "Generar con asistente externo",
+    "ar-EG": "توليد عبر مساعد خارجي",
+    "pt-PT": "Gerar com assistente externo",
+    "ru-RU": "Внешний помощник",
+    "ja-JP": "外部アシスタントで生成",
+    "de-DE": "Externer Assistent",
+    "fr-FR": "Assistant externe",
+    "ko-KR": "외부 어시스턴트로 생성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8860-8870)"
     ],
-    "$id": 35713
+    "$id": 35713,
+    "$reviewed": {
+      "ar-EG": "4f1edcb4",
+      "de-DE": "b9164ac2",
+      "en-US": "83a32e45",
+      "es-ES": "f4c3aa45",
+      "fr-FR": "728c496d",
+      "ja-JP": "0b9bed05",
+      "ko-KR": "c1dbc127",
+      "pt-PT": "2dfd5c7b",
+      "ru-RU": "1426964b"
+    }
   },
   "当前引擎直出": {
-    "en-US": "Current engine straight out",
-    "es-ES": "Motor actual directamente",
-    "ar-EG": "المحرك الحالي مباشرة",
-    "pt-PT": "Motor atual direto",
-    "ru-RU": "Текущий двигатель прямо",
-    "ja-JP": "現行エンジンそのまま",
-    "de-DE": "Aktueller Motor direkt raus",
-    "fr-FR": "Moteur actuel tout droit sorti",
-    "ko-KR": "현재 엔진은 그대로",
+    "en-US": "Direct via current engine",
+    "es-ES": "Directo con motor actual",
+    "ar-EG": "مباشرة عبر المحرك الحالي",
+    "pt-PT": "Direto com o motor atual",
+    "ru-RU": "Напрямую текущим движком",
+    "ja-JP": "現在のエンジンで直接生成",
+    "de-DE": "Direkt über aktuelle Engine",
+    "fr-FR": "Direct via le moteur actuel",
+    "ko-KR": "현재 엔진으로 직접 생성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8874-8884)"
     ],
-    "$id": 35714
+    "$id": 35714,
+    "$reviewed": {
+      "ar-EG": "5a59863e",
+      "de-DE": "5cda9e10",
+      "en-US": "52584a52",
+      "es-ES": "8b4e70b1",
+      "fr-FR": "04e8a633",
+      "ja-JP": "56d128b5",
+      "ko-KR": "3a64f127",
+      "pt-PT": "de310421",
+      "ru-RU": "831896f8"
+    }
   },
   "定制说明与目录概览": {
-    "en-US": "Customized instructions and catalog overview",
-    "es-ES": "Instrucciones personalizadas y descripción general del catálogo.",
-    "ar-EG": "تعليمات مخصصة ونظرة عامة على الكتالوج",
-    "pt-PT": "Instruções personalizadas e visão geral do catálogo",
-    "ru-RU": "Индивидуальные инструкции и обзор каталога",
-    "ja-JP": "カスタマイズされた説明書とカタログの概要",
-    "de-DE": "Individuelle Anleitungen und Katalogübersicht",
-    "fr-FR": "Instructions personnalisées et aperçu du catalogue",
-    "ko-KR": "맞춤형 지침 및 카탈로그 개요",
+    "en-US": "Customization instructions & directory overview",
+    "es-ES": "Instrucciones de personalización y resumen del directorio",
+    "ar-EG": "تعليمات التخصيص وملخص الدليل",
+    "pt-PT": "Instruções de personalização e resumo do diretório",
+    "ru-RU": "Инструкции по настройке и обзор каталога",
+    "ja-JP": "カスタマイズ手順とディレクトリ概要",
+    "de-DE": "Anpassungsanweisungen & Verzeichnisübersicht",
+    "fr-FR": "Instructions de personnalisation et aperçu du répertoire",
+    "ko-KR": "맞춤 설정 안내 및 디렉터리 개요",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9543-9556)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(9725-9738)"
     ],
-    "$id": 35657
+    "$id": 35657,
+    "$reviewed": {
+      "ar-EG": "304c369b",
+      "de-DE": "63b84d1e",
+      "en-US": "ab72f206",
+      "es-ES": "06b7fdd3",
+      "fr-FR": "72ea7ca2",
+      "ja-JP": "c8dd3a1f",
+      "ko-KR": "6dc709e3",
+      "pt-PT": "96a1431e",
+      "ru-RU": "3283b5b1"
+    }
   },
   "已复制": {
     "en-US": "Copied",
@@ -2828,140 +3403,239 @@
     }
   },
   "一键复制": {
-    "en-US": "One-click copy",
-    "es-ES": "Copia con un clic",
-    "ar-EG": "نسخة بنقرة واحدة",
-    "pt-PT": "Cópia com um clique",
-    "ru-RU": "Копирование в один клик",
-    "ja-JP": "ワンクリックでコピー",
-    "de-DE": "Kopieren mit einem Klick",
-    "fr-FR": "Copie en un clic",
+    "en-US": "Copy",
+    "es-ES": "Copiar con un clic",
+    "ar-EG": "نسخ بنقرة واحدة",
+    "pt-PT": "Copiar com um clique",
+    "ru-RU": "Копировать",
+    "ja-JP": "ワンクリックコピー",
+    "de-DE": "Mit einem Klick kopieren",
+    "fr-FR": "Copier en un clic",
     "ko-KR": "원클릭 복사",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(10280-10288)"
     ],
-    "$id": 35660
+    "$id": 35660,
+    "$reviewed": {
+      "ar-EG": "a9fe07f5",
+      "de-DE": "155b925b",
+      "en-US": "af74f7c5",
+      "es-ES": "bf657b07",
+      "fr-FR": "bda26df1",
+      "ja-JP": "c6e0bf9b",
+      "ko-KR": "f9e82e4e",
+      "pt-PT": "65a4bbba",
+      "ru-RU": "4a05d861"
+    }
   },
   "脱敏，移除文件名（会降低AI对工作目录的理解）": {
-    "en-US": "Desensitization, remove file names (will reduce AI’s understanding of the working directory)",
-    "es-ES": "Desensibilización, eliminación de nombres de archivos (reducirá la comprensión de la IA del directorio de trabajo)",
-    "ar-EG": "إزالة التحسس، وإزالة أسماء الملفات (سيقلل من فهم الذكاء الاصطناعي لدليل العمل)",
-    "pt-PT": "Dessensibilização, remoção de nomes de arquivos (reduzirá a compreensão da IA sobre o diretório de trabalho)",
-    "ru-RU": "Десенсибилизация, удаление имен файлов (уменьшит понимание ИИ рабочего каталога)",
-    "ja-JP": "感度を下げ、ファイル名を削除します (作業ディレクトリに対する AI の理解力が低下します)",
-    "de-DE": "Desensibilisierung, Dateinamen entfernen (verringert das Verständnis der KI für das Arbeitsverzeichnis)",
-    "fr-FR": "Désensibilisation, suppression des noms de fichiers (réduira la compréhension par l'IA du répertoire de travail)",
-    "ko-KR": "둔감화, 파일 이름 제거(작업 디렉토리에 대한 AI의 이해가 감소함)",
+    "en-US": "Sanitize: remove filenames (reduces AI's understanding of the directory)",
+    "es-ES": "Anonimizar: omitir nombres de archivo (reduce la comprensión del directorio por parte de la IA)",
+    "ar-EG": "تنقيح البيانات: إزالة أسماء الملفات (يقلل من فهم الذكاء الاصطناعي لدليل العمل)",
+    "pt-PT": "Anonimizar: remover nomes de ficheiros (reduz a compreensão da IA sobre o diretório)",
+    "ru-RU": "Обезличить: скрыть имена файлов (снизит понимание рабочего каталога ИИ)",
+    "ja-JP": "機密情報を除去しファイル名を除外（AI のディレクトリ理解精度が低下します）",
+    "de-DE": "Anonymisieren: Dateinamen entfernen (verringert das Verständnis der KI für das Verzeichnis)",
+    "fr-FR": "Anonymiser : masquer les noms de fichiers (réduit la compréhension du répertoire par l'IA)",
+    "ko-KR": "민감 정보 제거: 파일 이름 제외(작업 디렉터리에 대한 AI의 이해도가 낮아질 수 있음)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(10547-10574)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11028-11055)"
     ],
-    "$id": 35977
+    "$id": 35977,
+    "$reviewed": {
+      "ar-EG": "705f1560",
+      "de-DE": "9c9e1700",
+      "en-US": "1f0644d5",
+      "es-ES": "88741bd8",
+      "fr-FR": "9436609a",
+      "ja-JP": "c3b430ff",
+      "ko-KR": "73c033db",
+      "pt-PT": "14ed6f62",
+      "ru-RU": "d9076294"
+    }
   },
   "正在准备目录概览说明…": {
-    "en-US": "Preparing catalog overview description...",
-    "es-ES": "Preparando descripción general del catálogo...",
-    "ar-EG": "جارٍ إعداد وصف النظرة العامة على الكتالوج...",
-    "pt-PT": "Preparando a descrição da visão geral do catálogo...",
-    "ru-RU": "Подготовка обзорного описания каталога...",
-    "ja-JP": "カタログ概要の説明を準備しています...",
-    "de-DE": "Katalogübersichtsbeschreibung wird vorbereitet...",
-    "fr-FR": "Préparation de la description générale du catalogue...",
-    "ko-KR": "카탈로그 개요 설명 준비 중...",
+    "en-US": "Preparing directory overview instructions…",
+    "es-ES": "Preparando las instrucciones del resumen del directorio…",
+    "ar-EG": "جارٍ إعداد تعليمات ملخص الدليل…",
+    "pt-PT": "A preparar as instruções de resumo do diretório…",
+    "ru-RU": "Подготовка описания обзора каталога…",
+    "ja-JP": "ディレクトリ概要の説明を準備中…",
+    "de-DE": "Verzeichnisübersicht wird vorbereitet…",
+    "fr-FR": "Préparation des instructions d'aperçu du répertoire…",
+    "ko-KR": "디렉터리 개요 안내 준비 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11509-11524)"
     ],
-    "$id": 35661
+    "$id": 35661,
+    "$reviewed": {
+      "ar-EG": "984ad8cd",
+      "de-DE": "446648a9",
+      "en-US": "cd9d9bf8",
+      "es-ES": "9acafcb8",
+      "fr-FR": "8d193159",
+      "ja-JP": "01554296",
+      "ko-KR": "3af163d7",
+      "pt-PT": "ad061aa1",
+      "ru-RU": "8e7920db"
+    }
   },
   "使用当前引擎直接生成": {
-    "en-US": "Generate directly using the current engine",
-    "es-ES": "Generar directamente usando el motor actual",
-    "ar-EG": "توليد مباشرة باستخدام المحرك الحالي",
-    "pt-PT": "Gere diretamente usando o mecanismo atual",
-    "ru-RU": "Генерировать напрямую, используя текущий движок",
-    "ja-JP": "現在のエンジンを使用して直接生成",
-    "de-DE": "Generieren Sie direkt mit der aktuellen Engine",
-    "fr-FR": "Générer directement en utilisant le moteur actuel",
-    "ko-KR": "현재 엔진을 사용하여 직접 생성",
+    "en-US": "Generate directly with current engine",
+    "es-ES": "Generar directamente con el motor actual",
+    "ar-EG": "التوليد مباشرة باستخدام المحرك الحالي",
+    "pt-PT": "Gerar diretamente com o motor atual",
+    "ru-RU": "Сгенерировать напрямую текущим движком",
+    "ja-JP": "現在のエンジンで直接生成",
+    "de-DE": "Direkt mit aktueller Engine generieren",
+    "fr-FR": "Générer directement avec le moteur actuel",
+    "ko-KR": "현재 엔진으로 직접 생성",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(11966-11980)"
     ],
-    "$id": 35662
+    "$id": 35662,
+    "$reviewed": {
+      "ar-EG": "2a05e2eb",
+      "de-DE": "ce085b9b",
+      "en-US": "2ebd3116",
+      "es-ES": "0248d02c",
+      "fr-FR": "469445f3",
+      "ja-JP": "56d128b5",
+      "ko-KR": "3a64f127",
+      "pt-PT": "e381b4ff",
+      "ru-RU": "a91da92c"
+    }
   },
   "直接调用已启用的本地或云端引擎，结合目录画像生成三合一整理规则并自动填入右侧预览。": {
-    "en-US": "Directly call the enabled local or cloud engine, combine the directory portrait to generate three-in-one sorting rules and automatically fill in the preview on the right.",
-    "es-ES": "Llame directamente al motor local o en la nube habilitado, combine el retrato del directorio para generar reglas de clasificación tres en uno y complete automáticamente la vista previa a la derecha.",
-    "ar-EG": "اتصل مباشرة بالمحرك المحلي أو السحابي الممكّن، وقم بدمج صورة الدليل لإنشاء قواعد فرز ثلاثة في واحد وملء المعاينة على اليمين تلقائيًا.",
-    "pt-PT": "Chame diretamente o mecanismo local ou de nuvem habilitado, combine o retrato do diretório para gerar regras de classificação três em um e preencha automaticamente a visualização à direita.",
-    "ru-RU": "Непосредственно вызовите включенный локальный или облачный движок, объедините портрет каталога, чтобы сгенерировать правила сортировки «три в одном», и автоматически заполните предварительный просмотр справа.",
-    "ja-JP": "有効なローカル エンジンまたはクラウド エンジンを直接呼び出し、ディレクトリのポートレートを組み合わせて 3 つを 1 つにまとめた並べ替えルールを生成し、右側のプレビューに自動的に入力します。",
-    "de-DE": "Rufen Sie direkt die aktivierte lokale oder Cloud-Engine auf, kombinieren Sie das Verzeichnisporträt, um Drei-in-Eins-Sortierregeln zu generieren, und füllen Sie die Vorschau auf der rechten Seite automatisch aus.",
-    "fr-FR": "Appelez directement le moteur local ou cloud activé, combinez le portrait de l'annuaire pour générer des règles de tri trois en un et remplissez automatiquement l'aperçu à droite.",
-    "ko-KR": "활성화된 로컬 또는 클라우드 엔진을 직접 호출하고 디렉터리 초상화를 결합하여 3-in-1 정렬 규칙을 생성하고 오른쪽의 미리 보기를 자동으로 채웁니다.",
+    "en-US": "Calls the active local or cloud engine using the directory profile to generate all three organization rules and auto-fill the preview on the right.",
+    "es-ES": "Invoca directamente el motor local o en la nube activado, combina el perfil del directorio para generar las tres reglas de organización y rellena automáticamente la vista previa a la derecha.",
+    "ar-EG": "يستدعي المحرك المحلي أو السحابي المفعّل مباشرةً بالاعتماد على ملف تعريف الدليل لتوليد قواعد التنظيم الثلاث معًا وملء المعاينة تلقائيًا على اليمين.",
+    "pt-PT": "Chama diretamente o motor local ou na nuvem ativado, combinando o perfil do diretório para gerar as três regras de organização e preencher automaticamente a pré-visualização à direita.",
+    "ru-RU": "Вызывает активный локальный или облачный движок с учётом профиля каталога, генерирует комплексное правило организации (3-в-1) и автоматически заполняет предпросмотр справа.",
+    "ja-JP": "有効なローカルまたはクラウドエンジンを直接呼び出し、ディレクトリプロファイルをもとに 3 種一括の整理ルールを生成して右側のプレビューに自動入力します。",
+    "de-DE": "Ruft die aktive lokale oder Cloud-Engine direkt auf, nutzt das Verzeichnisprofil zum Erstellen der 3-in-1-Organisationsregeln und füllt die Vorschau rechts automatisch aus.",
+    "fr-FR": "Appelle directement le moteur local ou cloud activé, s'appuie sur le profil du répertoire pour générer les trois règles d'organisation et remplit automatiquement l'aperçu à droite.",
+    "ko-KR": "활성화된 로컬 또는 클라우드 엔진을 직접 호출하여 디렉터리 프로필을 바탕으로 3-in-1 정리 규칙을 생성하고 오른쪽 미리 보기에 자동으로 채웁니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12120-12188)"
     ],
-    "$id": 35663
+    "$id": 35663,
+    "$reviewed": {
+      "ar-EG": "6a35988d",
+      "de-DE": "0b1dc0f6",
+      "en-US": "1afae83f",
+      "es-ES": "f70e9b2b",
+      "fr-FR": "72cc628f",
+      "ja-JP": "1d2929a3",
+      "ko-KR": "b6515c6e",
+      "pt-PT": "43c69bb0",
+      "ru-RU": "ba49aab0"
+    }
   },
   "正在停止…": {
     "en-US": "Stopping…",
-    "es-ES": "Parada…",
-    "ar-EG": "وقف…",
-    "pt-PT": "Parando…",
+    "es-ES": "Deteniendo…",
+    "ar-EG": "جارٍ الإيقاف…",
+    "pt-PT": "A parar…",
     "ru-RU": "Остановка…",
     "ja-JP": "停止中…",
-    "de-DE": "Anhalten…",
-    "fr-FR": "Arrêt…",
-    "ko-KR": "멎는…",
+    "de-DE": "Wird gestoppt…",
+    "fr-FR": "Arrêt en cours…",
+    "ko-KR": "중지 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12844-12853)"
     ],
-    "$id": 35885
+    "$id": 35885,
+    "$reviewed": {
+      "ar-EG": "81e4243a",
+      "de-DE": "d530f580",
+      "en-US": "827c9721",
+      "es-ES": "08c2f6a6",
+      "fr-FR": "6ca617e0",
+      "ja-JP": "b5826da4",
+      "ko-KR": "ed504b52",
+      "pt-PT": "942b9ec7",
+      "ru-RU": "0f31f425"
+    }
   },
   "生成中 ({sec}秒)…": {
-    "en-US": "Generating ({sec} seconds)…",
-    "es-ES": "Generando ({sec} segundos)…",
-    "ar-EG": "جارٍ الإنشاء ({sec} ثانية)...",
-    "pt-PT": "Gerando ({sec} segundos)…",
-    "ru-RU": "Генерация ({sec} секунд)…",
-    "ja-JP": "生成中 ({sec} 秒)…",
-    "de-DE": "Generiert ({sec} Sekunden)…",
-    "fr-FR": "Génération ({sec} secondes)…",
-    "ko-KR": "생성 중({sec}초)…",
+    "en-US": "Generating ({sec}s)…",
+    "es-ES": "Generando ({sec} s)…",
+    "ar-EG": "جارٍ التوليد ({sec} ث)…",
+    "pt-PT": "A gerar ({sec} s)…",
+    "ru-RU": "Генерация ({sec} с)…",
+    "ja-JP": "生成中 ({sec}秒)…",
+    "de-DE": "Wird generiert ({sec} s)…",
+    "fr-FR": "Génération ({sec} s)…",
+    "ko-KR": "생성 중 ({sec}초)…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12883-12900)"
     ],
-    "$id": 35886
+    "$id": 35886,
+    "$reviewed": {
+      "ar-EG": "1495591a",
+      "de-DE": "39e0e32d",
+      "en-US": "0803865a",
+      "es-ES": "1fc1f538",
+      "fr-FR": "29ad8981",
+      "ja-JP": "5f192ca9",
+      "ko-KR": "2f910c93",
+      "pt-PT": "1f0e233b",
+      "ru-RU": "66bfe600"
+    }
   },
   "开始生成规则": {
-    "en-US": "Start generating rules",
-    "es-ES": "Comience a generar reglas",
-    "ar-EG": "ابدأ في إنشاء القواعد",
-    "pt-PT": "Comece a gerar regras",
-    "ru-RU": "Начать генерировать правила",
-    "ja-JP": "ルールの生成を開始する",
-    "de-DE": "Beginnen Sie mit der Generierung von Regeln",
-    "fr-FR": "Commencez à générer des règles",
+    "en-US": "Generate rules",
+    "es-ES": "Generar reglas",
+    "ar-EG": "بدء توليد القواعد",
+    "pt-PT": "Gerar regras",
+    "ru-RU": "Создать правила",
+    "ja-JP": "ルールを生成",
+    "de-DE": "Regeln generieren",
+    "fr-FR": "Générer les règles",
     "ko-KR": "규칙 생성 시작",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12949-12959)"
     ],
-    "$id": 35664
+    "$id": 35664,
+    "$reviewed": {
+      "ar-EG": "d49fadcc",
+      "de-DE": "b9689af6",
+      "en-US": "df99110b",
+      "es-ES": "fd885e38",
+      "fr-FR": "351412b2",
+      "ja-JP": "56bcd8b1",
+      "ko-KR": "ac1aed87",
+      "pt-PT": "37c35e59",
+      "ru-RU": "b30d1700"
+    }
   },
   "前往引擎设置": {
     "en-US": "Go to engine settings",
-    "es-ES": "Ir a la configuración del motor",
-    "ar-EG": "انتقل إلى إعدادات المحرك",
-    "pt-PT": "Vá para as configurações do motor",
-    "ru-RU": "Зайти в настройки двигателя",
-    "ja-JP": "エンジン設定に移動します",
-    "de-DE": "Gehen Sie zu den Motoreinstellungen",
-    "fr-FR": "Aller dans les paramètres du moteur",
+    "es-ES": "Ir a configuración del motor",
+    "ar-EG": "الانتقال إلى إعدادات المحرك",
+    "pt-PT": "Ir para definições do motor",
+    "ru-RU": "Перейти к настройкам движка",
+    "ja-JP": "エンジン設定へ",
+    "de-DE": "Zu den Engine-Einstellungen",
+    "fr-FR": "Accéder aux paramètres du moteur",
     "ko-KR": "엔진 설정으로 이동",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14274-14284)"
     ],
-    "$id": 35665
+    "$id": 35665,
+    "$reviewed": {
+      "ar-EG": "90535725",
+      "de-DE": "c00642a4",
+      "en-US": "af867e21",
+      "es-ES": "23431e3d",
+      "fr-FR": "9641cbe3",
+      "ja-JP": "607c7567",
+      "ko-KR": "27996b94",
+      "pt-PT": "154b81c5",
+      "ru-RU": "e6131db0"
+    }
   },
   "切到外部助手": {
     "en-US": "Switch to external assistant",
@@ -2969,271 +3643,469 @@
     "ar-EG": "التبديل إلى مساعد خارجي",
     "pt-PT": "Mudar para assistente externo",
     "ru-RU": "Переключиться на внешнего помощника",
-    "ja-JP": "外部アシスタントに切り替える",
-    "de-DE": "Wechseln Sie zum externen Assistenten",
+    "ja-JP": "外部アシスタントに切替",
+    "de-DE": "Zum externen Assistenten wechseln",
     "fr-FR": "Passer à l'assistant externe",
-    "ko-KR": "외부 도우미로 전환",
+    "ko-KR": "외부 어시스턴트로 전환",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14590-14600)"
     ],
-    "$id": 35888
+    "$id": 35888,
+    "$reviewed": {
+      "ar-EG": "c9f26493",
+      "de-DE": "09df403e",
+      "en-US": "229103a9",
+      "es-ES": "401b3a04",
+      "fr-FR": "62e9443f",
+      "ja-JP": "979cfe2b",
+      "ko-KR": "54a46f55",
+      "pt-PT": "f2cf1285",
+      "ru-RU": "6d2161d3"
+    }
   },
   "粘贴结果并预览生效": {
-    "en-US": "Paste the results and preview them to take effect",
-    "es-ES": "Pegue los resultados y obtenga una vista previa para que surtan efecto.",
-    "ar-EG": "الصق النتائج وقم بمعاينتها لتصبح نافذة المفعول",
-    "pt-PT": "Cole os resultados e visualize-os para que tenham efeito",
-    "ru-RU": "Вставьте результаты и просмотрите их, чтобы они вступили в силу.",
-    "ja-JP": "結果を貼り付けてプレビューして有効にする",
-    "de-DE": "Fügen Sie die Ergebnisse ein und zeigen Sie eine Vorschau an, damit sie wirksam werden",
-    "fr-FR": "Collez les résultats et prévisualisez-les pour prendre effet",
-    "ko-KR": "결과를 붙여넣고 미리보기로 적용",
+    "en-US": "Paste results & preview",
+    "es-ES": "Pegar resultados y previsualizar",
+    "ar-EG": "لصق النتائج ومعاينتها قبل التفعيل",
+    "pt-PT": "Colar resultados e pré-visualizar",
+    "ru-RU": "Вставить результат и предпросмотреть",
+    "ja-JP": "結果を貼り付けてプレビュー",
+    "de-DE": "Ergebnisse einfügen & vorschauen",
+    "fr-FR": "Coller les résultats et prévisualiser",
+    "ko-KR": "결과 붙여넣기 및 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15124-15137)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15358-15371)"
     ],
-    "$id": 35666
+    "$id": 35666,
+    "$reviewed": {
+      "ar-EG": "a45185b6",
+      "de-DE": "89e89bf4",
+      "en-US": "b927d1d6",
+      "es-ES": "57b5d90b",
+      "fr-FR": "4caec120",
+      "ja-JP": "45d92124",
+      "ko-KR": "07a41092",
+      "pt-PT": "8330ef92",
+      "ru-RU": "edeea6e6"
+    }
   },
   "生成结果与预览": {
-    "en-US": "Generate results and preview",
-    "es-ES": "Generar resultados y vista previa",
-    "ar-EG": "توليد النتائج والمعاينة",
-    "pt-PT": "Gere resultados e visualize",
-    "ru-RU": "Генерация результатов и предварительный просмотр",
-    "ja-JP": "結果を生成してプレビューする",
-    "de-DE": "Ergebnisse generieren und Vorschau anzeigen",
-    "fr-FR": "Générer des résultats et un aperçu",
-    "ko-KR": "결과 생성 및 미리보기",
+    "en-US": "Generated rules & preview",
+    "es-ES": "Resultados generados y vista previa",
+    "ar-EG": "النتائج المُولّدة والمعاينة",
+    "pt-PT": "Resultados gerados e pré-visualização",
+    "ru-RU": "Результаты генерации и предпросмотр",
+    "ja-JP": "生成結果とプレビュー",
+    "de-DE": "Generierte Ergebnisse & Vorschau",
+    "fr-FR": "Résultats générés et aperçu",
+    "ko-KR": "생성 결과 및 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15141-15152)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15375-15386)"
     ],
-    "$id": 35984
+    "$id": 35984,
+    "$reviewed": {
+      "ar-EG": "53d25a9b",
+      "de-DE": "a4234b3e",
+      "en-US": "b4d9de71",
+      "es-ES": "2447aad9",
+      "fr-FR": "6ce2e549",
+      "ja-JP": "c663eefd",
+      "ko-KR": "8ca04f13",
+      "pt-PT": "a403ce8e",
+      "ru-RU": "ff3f22f1"
+    }
   },
   "已识别规则": {
-    "en-US": "Identified rules",
-    "es-ES": "Reglas identificadas",
-    "ar-EG": "القواعد المحددة",
-    "pt-PT": "Regras identificadas",
-    "ru-RU": "Выявленные правила",
-    "ja-JP": "特定されたルール",
-    "de-DE": "Identifizierte Regeln",
-    "fr-FR": "Règles identifiées",
-    "ko-KR": "식별된 규칙",
+    "en-US": "Detected rules",
+    "es-ES": "Reglas detectadas",
+    "ar-EG": "القواعد المكتشفة",
+    "pt-PT": "Regras detetadas",
+    "ru-RU": "Распознанные правила",
+    "ja-JP": "検出されたルール",
+    "de-DE": "Erkannte Regeln",
+    "fr-FR": "Règles détectées",
+    "ko-KR": "인식된 규칙",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15702-15711)"
     ],
-    "$id": 35667
+    "$id": 35667,
+    "$reviewed": {
+      "ar-EG": "429b3188",
+      "de-DE": "5f041495",
+      "en-US": "af2360b5",
+      "es-ES": "f0e57089",
+      "fr-FR": "fa1b2eca",
+      "ja-JP": "ee60285b",
+      "ko-KR": "8eb2e864",
+      "pt-PT": "91e93586",
+      "ru-RU": "108027b3"
+    }
   },
   "在此粘贴助手返回的规则文本…": {
     "en-US": "Paste the rule text returned by the assistant here…",
-    "es-ES": "Pegue aquí el texto de la regla devuelto por el asistente...",
-    "ar-EG": "الصق نص القاعدة الذي أعاده المساعد هنا...",
-    "pt-PT": "Cole o texto da regra retornado pelo assistente aqui…",
-    "ru-RU": "Вставьте сюда текст правила, возвращенный помощником…",
-    "ja-JP": "アシスタントから返されたルール テキストをここに貼り付けます…",
-    "de-DE": "Fügen Sie hier den vom Assistenten zurückgegebenen Regeltext ein ...",
-    "fr-FR": "Collez ici le texte de la règle renvoyé par l'assistant…",
+    "es-ES": "Pega aquí el texto de reglas devuelto por el asistente…",
+    "ar-EG": "الصق هنا نص القواعد الذي أعاده المساعد…",
+    "pt-PT": "Cola aqui o texto das regras devolvido pelo assistente…",
+    "ru-RU": "Вставьте сюда текст правил от помощника…",
+    "ja-JP": "アシスタントが返したルールテキストをここに貼り付け…",
+    "de-DE": "Vom Assistenten zurückgegebenen Regeltext hier einfügen…",
+    "fr-FR": "Collez ici le texte des règles renvoyé par l'assistant…",
     "ko-KR": "어시스턴트가 반환한 규칙 텍스트를 여기에 붙여넣으세요…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16044-16062)"
     ],
-    "$id": 35889
+    "$id": 35889,
+    "$reviewed": {
+      "ar-EG": "b2b0f56b",
+      "de-DE": "921d5a5b",
+      "en-US": "761e2c6a",
+      "es-ES": "6ce6489d",
+      "fr-FR": "8292f7e0",
+      "ja-JP": "45b8ce63",
+      "ko-KR": "fe8d58a3",
+      "pt-PT": "87d7572a",
+      "ru-RU": "4cfa7c59"
+    }
   },
   "正在由当前引擎生成目录规则…": {
-    "en-US": "Generating directory rules by current engine...",
-    "es-ES": "Generando reglas de directorio por motor actual...",
-    "ar-EG": "جارٍ إنشاء قواعد الدليل بواسطة المحرك الحالي...",
-    "pt-PT": "Gerando regras de diretório pelo mecanismo atual...",
-    "ru-RU": "Генерация правил каталога текущим движком...",
-    "ja-JP": "現在のエンジンによってディレクトリ ルールを生成しています...",
-    "de-DE": "Verzeichnisregeln werden durch die aktuelle Engine generiert...",
-    "fr-FR": "Génération de règles d'annuaire par moteur actuel...",
-    "ko-KR": "현재 엔진으로 디렉터리 규칙을 생성하는 중...",
+    "en-US": "Generating directory rules with current engine…",
+    "es-ES": "Generando reglas de directorio con el motor actual…",
+    "ar-EG": "جارٍ توليد قواعد الدليل عبر المحرك الحالي…",
+    "pt-PT": "A gerar regras do diretório com o motor atual…",
+    "ru-RU": "Генерация правил каталога текущим движком…",
+    "ja-JP": "現在のエンジンでディレクトリルールを生成中…",
+    "de-DE": "Verzeichnisregeln werden mit der aktuellen Engine generiert…",
+    "fr-FR": "Génération des règles du répertoire par le moteur actuel…",
+    "ko-KR": "현재 엔진으로 디렉터리 규칙을 생성하는 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16720-16738)"
     ],
-    "$id": 35985
+    "$id": 35985,
+    "$reviewed": {
+      "ar-EG": "bc3521ad",
+      "de-DE": "0465707e",
+      "en-US": "993a42c2",
+      "es-ES": "75aa5036",
+      "fr-FR": "097d224d",
+      "ja-JP": "4fee7d34",
+      "ko-KR": "55ac1112",
+      "pt-PT": "4a5d4f6c",
+      "ru-RU": "336de05e"
+    }
   },
   "等待生成目录规则": {
-    "en-US": "Waiting for directory rules to be generated",
-    "es-ES": "Esperando a que se generen reglas de directorio",
-    "ar-EG": "في انتظار إنشاء قواعد الدليل",
-    "pt-PT": "Aguardando a geração de regras de diretório",
-    "ru-RU": "Ожидание создания правил каталога",
-    "ja-JP": "ディレクトリルールが生成されるのを待っています",
-    "de-DE": "Warten auf die Generierung von Verzeichnisregeln",
-    "fr-FR": "En attente de la génération des règles d'annuaire",
-    "ko-KR": "디렉터리 규칙이 생성되기를 기다리는 중",
+    "en-US": "Waiting to generate directory rules",
+    "es-ES": "Esperando para generar reglas de directorio",
+    "ar-EG": "في انتظار توليد قواعد الدليل",
+    "pt-PT": "A aguardar a geração das regras do diretório",
+    "ru-RU": "Ожидание генерации правил каталога",
+    "ja-JP": "ディレクトリルールの生成待機中",
+    "de-DE": "Warten auf die Generierung der Verzeichnisregeln",
+    "fr-FR": "En attente de génération des règles du répertoire",
+    "ko-KR": "디렉터리 규칙 생성 대기 중",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16742-16754)"
     ],
-    "$id": 35986
+    "$id": 35986,
+    "$reviewed": {
+      "ar-EG": "07e5375f",
+      "de-DE": "c4dcee70",
+      "en-US": "cf6ce9f7",
+      "es-ES": "55f2ecfa",
+      "fr-FR": "d958aa33",
+      "ja-JP": "bfb4e03d",
+      "ko-KR": "ae0886e1",
+      "pt-PT": "16633766",
+      "ru-RU": "0d2b5787"
+    }
   },
   "点击左侧「开始生成规则」后，系统将自动解析命名格式、附加属性模板与分析重点并在此展示。": {
-    "en-US": "After clicking \"Start Generating Rules\" on the left, the system will automatically parse the naming format, additional attribute templates and analysis highlights and display them here.",
-    "es-ES": "Después de hacer clic en \"Comenzar a generar reglas\" a la izquierda, el sistema analizará automáticamente el formato de nombres, las plantillas de atributos adicionales y los aspectos destacados del análisis y los mostrará aquí.",
-    "ar-EG": "بعد النقر على \"بدء إنشاء القواعد\" على اليسار، سيقوم النظام تلقائيًا بتحليل تنسيق التسمية وقوالب السمات الإضافية وإبرازات التحليل وعرضها هنا.",
-    "pt-PT": "Depois de clicar em \"Iniciar geração de regras\" à esquerda, o sistema analisará automaticamente o formato de nomenclatura, modelos de atributos adicionais e destaques de análise e os exibirá aqui.",
-    "ru-RU": "После нажатия кнопки «Начать создание правил» слева система автоматически проанализирует формат именования, дополнительные шаблоны атрибутов и основные моменты анализа и отобразит их здесь.",
-    "ja-JP": "左側の「ルールの生成を開始」をクリックすると、システムは命名形式、追加の属性テンプレート、分析ハイライトを自動的に解析し、ここに表示します。",
-    "de-DE": "Nachdem Sie links auf „Regelgenerierung starten“ geklickt haben, analysiert das System automatisch das Benennungsformat, zusätzliche Attributvorlagen und Analysehervorhebungen und zeigt sie hier an.",
-    "fr-FR": "Après avoir cliqué sur « Démarrer la génération de règles » sur la gauche, le système analysera automatiquement le format de dénomination, les modèles d'attributs supplémentaires et les points forts de l'analyse et les affichera ici.",
-    "ko-KR": "왼쪽에서 \"규칙 생성 시작\"을 클릭하면 시스템이 자동으로 명명 형식, 추가 속성 템플릿 및 분석 하이라이트를 구문 분석하여 여기에 표시합니다.",
+    "en-US": "Click \"Generate rules\" on the left to automatically parse the naming format, attribute template, and analysis focus, which will appear here.",
+    "es-ES": "Tras hacer clic en «Generar reglas» a la izquierda, el sistema analizará automáticamente el formato de nomenclatura, la plantilla de atributos adicionales y el enfoque de análisis para mostrarlos aquí.",
+    "ar-EG": "بعد النقر على «بدء توليد القواعد» على اليسار، سيقوم النظام تلقائيًا بتحليل تنسيق التسمية وقالب السمات الإضافية وتركيز التحليل وعرضها هنا.",
+    "pt-PT": "Depois de clicares em «Gerar regras» à esquerda, o sistema analisará automaticamente o formato de nomenclatura, o modelo de atributos adicionais e o foco da análise, apresentando-os aqui.",
+    "ru-RU": "Нажмите «Создать правила» слева — система автоматически разберёт формат именования, шаблон дополнительных атрибутов и фокус анализа и покажет их здесь.",
+    "ja-JP": "左側の「ルールを生成」をクリックすると、命名形式・追加属性テンプレート・分析の重点が自動解析され、ここに表示されます。",
+    "de-DE": "Klicke links auf „Regeln generieren“, damit Benennungsformat, Zusatzattribut-Vorlage und Analyseschwerpunkt automatisch erkannt und hier angezeigt werden.",
+    "fr-FR": "Cliquez sur « Générer les règles » à gauche pour analyser automatiquement le format de nommage, le modèle d'attributs supplémentaires et l'axe d'analyse, puis les afficher ici.",
+    "ko-KR": "왼쪽의 '규칙 생성 시작'을 클릭하면 이름 형식, 추가 속성 템플릿, 분석 중점이 자동으로 분석되어 여기에 표시됩니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16881-16951)"
     ],
-    "$id": 35987
+    "$id": 35987,
+    "$reviewed": {
+      "ar-EG": "8f235bc4",
+      "de-DE": "8bbd34c7",
+      "en-US": "2248a966",
+      "es-ES": "7bfa13c7",
+      "fr-FR": "b5589543",
+      "ja-JP": "d446d013",
+      "ko-KR": "f1879ce0",
+      "pt-PT": "7c8a555c",
+      "ru-RU": "52b77184"
+    }
   },
   "未能识别有效的规则内容，请确认完整复制了返回的规则块": {
-    "en-US": "Unable to identify valid rule content, please confirm that you have copied the returned rule block completely.",
-    "es-ES": "No se puede identificar el contenido de la regla válida. Confirme que ha copiado completamente el bloque de reglas devuelto.",
-    "ar-EG": "غير قادر على تحديد محتوى القاعدة الصالحة، يرجى التأكد من أنك قمت بنسخ مجموعة القاعدة التي تم إرجاعها بالكامل.",
-    "pt-PT": "Não foi possível identificar o conteúdo válido da regra. Confirme se você copiou completamente o bloco de regras retornado.",
-    "ru-RU": "Не удалось определить допустимое содержание правила. Подтвердите, что вы полностью скопировали возвращенный блок правил.",
-    "ja-JP": "有効なルールの内容を識別できません。返されたルール ブロックを完全にコピーしたことを確認してください。",
-    "de-DE": "Der gültige Regelinhalt konnte nicht identifiziert werden. Bitte bestätigen Sie, dass Sie den zurückgegebenen Regelblock vollständig kopiert haben.",
-    "fr-FR": "Impossible d'identifier le contenu de la règle valide. Veuillez confirmer que vous avez copié l'intégralité du bloc de règles renvoyé.",
-    "ko-KR": "유효한 규칙 콘텐츠를 식별할 수 없습니다. 반환된 규칙 블록을 완전히 복사했는지 확인하세요.",
+    "en-US": "Could not detect valid rules. Please make sure you copied the entire rule block.",
+    "es-ES": "No se detectó contenido de reglas válido. Asegúrate de haber copiado el bloque de reglas completo.",
+    "ar-EG": "تعذّر التعرف على محتوى قواعد صالح. يرجى التأكد من نسخ كتلة القواعد المُرجعة بالكامل.",
+    "pt-PT": "Não foi possível identificar regras válidas. Confirma se copiaste o bloco de regras completo.",
+    "ru-RU": "Не удалось распознать корректные правила. Убедитесь, что блок правил скопирован полностью.",
+    "ja-JP": "有効なルール内容を認識できませんでした。返されたルールブロックをすべてコピーしたか確認してください。",
+    "de-DE": "Kein gültiger Regelinhalt erkannt. Bitte stelle sicher, dass der zurückgegebene Regelblock vollständig kopiert wurde.",
+    "fr-FR": "Aucun contenu de règle valide n'a pu être détecté. Vérifiez que vous avez copié l'intégralité du bloc de règles.",
+    "ko-KR": "유효한 규칙 내용을 인식하지 못했습니다. 반환된 규칙 블록을 모두 복사했는지 확인해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17290-17320)"
     ],
-    "$id": 35890
+    "$id": 35890,
+    "$reviewed": {
+      "ar-EG": "06221133",
+      "de-DE": "d630b30c",
+      "en-US": "20da8dc6",
+      "es-ES": "a754acff",
+      "fr-FR": "6f41845f",
+      "ja-JP": "1d6dfb0a",
+      "ko-KR": "d37eec5c",
+      "pt-PT": "544397d3",
+      "ru-RU": "3c88dc5a"
+    }
   },
   "提示：命名格式与附加属性模板似乎都包含日期，可能导致文件名出现重复日期。": {
-    "en-US": "Tip: Both the naming format and the attached attribute template seem to contain dates, which may result in duplicate dates in file names.",
-    "es-ES": "Consejo: Tanto el formato de nombre como la plantilla de atributos adjunta parecen contener fechas, lo que puede dar lugar a fechas duplicadas en los nombres de los archivos.",
-    "ar-EG": "تلميح: يبدو أن كلاً من تنسيق التسمية وقالب السمة المرفق يحتويان على تواريخ، مما قد يؤدي إلى تكرار التواريخ في أسماء الملفات.",
-    "pt-PT": "Dica: Tanto o formato de nomenclatura quanto o modelo de atributo anexado parecem conter datas, o que pode resultar em datas duplicadas em nomes de arquivos.",
-    "ru-RU": "Совет: И формат именования, и прикрепленный шаблон атрибута содержат даты, что может привести к дублированию дат в именах файлов.",
-    "ja-JP": "ヒント: 命名形式と添付された属性テンプレートの両方に日付が含まれているようです。そのため、ファイル名に日付が重複する可能性があります。",
-    "de-DE": "Tipp: Sowohl das Benennungsformat als auch die angehängte Attributvorlage scheinen Datumsangaben zu enthalten, was zu doppelten Datumsangaben in Dateinamen führen kann.",
-    "fr-FR": "Astuce : Le format de dénomination et le modèle d'attribut joint semblent contenir des dates, ce qui peut entraîner des dates en double dans les noms de fichiers.",
-    "ko-KR": "팁: 이름 지정 형식과 첨부된 속성 템플릿 모두 날짜가 포함되어 있어 파일 이름에 날짜가 중복될 수 있습니다.",
+    "en-US": "Tip: Both the naming format and attribute template appear to include a date, which may cause duplicate dates in filenames.",
+    "es-ES": "Consejo: Tanto el formato de nomenclatura como la plantilla de atributos adicionales parecen incluir una fecha, lo que podría duplicar fechas en los nombres de archivo.",
+    "ar-EG": "تلميح: يبدو أن كلاً من تنسيق التسمية وقالب السمات الإضافية يتضمنان تاريخًا، مما قد يؤدي إلى تكرار التاريخ في أسماء الملفات.",
+    "pt-PT": "Dica: Tanto o formato de nomenclatura como o modelo de atributos adicionais parecem conter datas, o que pode originar datas duplicadas nos nomes dos ficheiros.",
+    "ru-RU": "Совет: и формат именования, и шаблон дополнительных атрибутов, похоже, содержат дату — в именах файлов дата может дублироваться.",
+    "ja-JP": "ヒント：命名形式と追加属性テンプレートの両方に日付が含まれているようです。ファイル名に日付が重複する可能性があります。",
+    "de-DE": "Tipp: Sowohl das Benennungsformat als auch die Zusatzattribut-Vorlage scheinen ein Datum zu enthalten, was zu doppelten Datumsangaben in Dateinamen führen kann.",
+    "fr-FR": "Astuce : le format de nommage et le modèle d'attributs supplémentaires semblent tous deux contenir une date, ce qui peut entraîner des dates en double dans les noms de fichiers.",
+    "ko-KR": "팁: 이름 형식과 추가 속성 템플릿 모두에 날짜가 포함된 것 같습니다. 파일 이름에 날짜가 중복될 수 있습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(17688-17728)"
     ],
-    "$id": 35891
+    "$id": 35891,
+    "$reviewed": {
+      "ar-EG": "7fa2e844",
+      "de-DE": "f0c46c9f",
+      "en-US": "040e25ba",
+      "es-ES": "aed54ad8",
+      "fr-FR": "4e6f9cb5",
+      "ja-JP": "e2816662",
+      "ko-KR": "b5b933af",
+      "pt-PT": "b2fc9cc0",
+      "ru-RU": "5d73c173"
+    }
   },
   "样本效果预览：": {
-    "en-US": "Sample effect preview:",
-    "es-ES": "Vista previa del efecto de muestra:",
-    "ar-EG": "معاينة تأثير العينة:",
-    "pt-PT": "Amostra de visualização do efeito:",
-    "ru-RU": "Пример предварительного просмотра эффекта:",
-    "ja-JP": "サンプルエフェクトのプレビュー:",
-    "de-DE": "Beispieleffektvorschau:",
-    "fr-FR": "Exemple d'aperçu de l'effet :",
-    "ko-KR": "샘플 효과 미리보기:",
+    "en-US": "Sample preview:",
+    "es-ES": "Vista previa de ejemplo:",
+    "ar-EG": "معاينة نموذجية:",
+    "pt-PT": "Pré-visualização de exemplo:",
+    "ru-RU": "Пример результата:",
+    "ja-JP": "サンプルプレビュー：",
+    "de-DE": "Beispielvorschau:",
+    "fr-FR": "Aperçu d'exemple :",
+    "ko-KR": "샘플 미리보기:",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(20076-20087)"
     ],
-    "$id": 35892
+    "$id": 35892,
+    "$reviewed": {
+      "ar-EG": "a613858e",
+      "de-DE": "5b2d5bb7",
+      "en-US": "f3193b51",
+      "es-ES": "28d15681",
+      "fr-FR": "ad06af40",
+      "ja-JP": "a4781ac9",
+      "ko-KR": "3e4384ca",
+      "pt-PT": "436a3395",
+      "ru-RU": "f392c7dc"
+    }
   },
   "（文件名较长）": {
-    "en-US": "(Longer file name)",
-    "es-ES": "(Nombre de archivo más largo)",
-    "ar-EG": "(اسم الملف الأطول)",
-    "pt-PT": "(Nome de arquivo mais longo)",
-    "ru-RU": "(более длинное имя файла)",
-    "ja-JP": "(長いファイル名)",
-    "de-DE": "(Längerer Dateiname)",
-    "fr-FR": "(Nom de fichier plus long)",
-    "ko-KR": "(더 긴 파일 이름)",
+    "en-US": "(Long filename)",
+    "es-ES": "(Nombre de archivo largo)",
+    "ar-EG": "(اسم الملف طويل)",
+    "pt-PT": "(Nome de ficheiro longo)",
+    "ru-RU": "(длинное имя файла)",
+    "ja-JP": "（ファイル名が長めです）",
+    "de-DE": "(Langer Dateiname)",
+    "fr-FR": "(Nom de fichier long)",
+    "ko-KR": "(파일 이름이 김)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(20752-20763)"
     ],
-    "$id": 35893
+    "$id": 35893,
+    "$reviewed": {
+      "ar-EG": "07f80d54",
+      "de-DE": "131c4d31",
+      "en-US": "1da5833e",
+      "es-ES": "8d0e9d8e",
+      "fr-FR": "5fbab4ad",
+      "ja-JP": "25d86843",
+      "ko-KR": "e09a5664",
+      "pt-PT": "1742e6e0",
+      "ru-RU": "0cff8ae0"
+    }
   },
   "操作步骤": {
-    "en-US": "Operation steps",
-    "es-ES": "Pasos de operación",
-    "ar-EG": "خطوات العملية",
-    "pt-PT": "Etapas da operação",
-    "ru-RU": "Этапы работы",
+    "en-US": "Steps",
+    "es-ES": "Pasos",
+    "ar-EG": "خطوات الاستخدام",
+    "pt-PT": "Passos",
+    "ru-RU": "Порядок действий",
     "ja-JP": "操作手順",
-    "de-DE": "Arbeitsschritte",
-    "fr-FR": "Étapes de fonctionnement",
-    "ko-KR": "작업 단계",
+    "de-DE": "Schritte",
+    "fr-FR": "Étapes",
+    "ko-KR": "진행 단계",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21464-21472)"
     ],
-    "$id": 35668
+    "$id": 35668,
+    "$reviewed": {
+      "ar-EG": "05a33575",
+      "de-DE": "7afff4b5",
+      "en-US": "cdde4f20",
+      "es-ES": "3eb04454",
+      "fr-FR": "adabc0e0",
+      "ja-JP": "3c6e9c05",
+      "ko-KR": "58ed2566",
+      "pt-PT": "b63cd9ed",
+      "ru-RU": "8921f01a"
+    }
   },
   "1. 点击左侧「一键复制」获取目录概览与规则说明（不含本地路径）": {
-    "en-US": "1. Click \"One-click copy\" on the left to get the directory overview and rule description (excluding local paths)",
-    "es-ES": "1. Haga clic en \"Copia con un clic\" a la izquierda para obtener la descripción general del directorio y la descripción de las reglas (excluidas las rutas locales).",
-    "ar-EG": "1. انقر على \"نسخ بنقرة واحدة\" على اليسار للحصول على نظرة عامة على الدليل ووصف القاعدة (باستثناء المسارات المحلية)",
-    "pt-PT": "1. Clique em \"Cópia com um clique\" à esquerda para obter a visão geral do diretório e a descrição das regras (excluindo caminhos locais)",
-    "ru-RU": "1. Нажмите «Копировать в один клик» слева, чтобы получить обзор каталога и описание правил (за исключением локальных путей).",
-    "ja-JP": "1. 左側の「ワンクリックコピー」をクリックすると、ディレクトリの概要とルールの説明が表示されます（ローカルパスを除く）。",
-    "de-DE": "1. Klicken Sie links auf „Ein-Klick-Kopieren“, um die Verzeichnisübersicht und Regelbeschreibung (ausgenommen lokale Pfade) zu erhalten.",
-    "fr-FR": "1. Cliquez sur \"Copie en un clic\" sur la gauche pour obtenir l'aperçu du répertoire et la description des règles (hors chemins locaux)",
-    "ko-KR": "1. 왼쪽의 \"원클릭 복사\"를 클릭하여 디렉터리 개요 및 규칙 설명을 가져옵니다(로컬 경로 제외).",
+    "en-US": "1. Click \"Copy\" on the left to get the directory overview and rule instructions (without local paths)",
+    "es-ES": "1. Haz clic en «Copiar con un clic» a la izquierda para obtener el resumen del directorio y las instrucciones de reglas (sin rutas locales)",
+    "ar-EG": "1. انقر على «نسخ بنقرة واحدة» على اليسار للحصول على ملخص الدليل وتعليمات القواعد (دون المسارات المحلية)",
+    "pt-PT": "1. Clica em «Copiar com um clique» à esquerda para obteres o resumo do diretório e as instruções das regras (sem caminhos locais)",
+    "ru-RU": "1. Нажмите «Копировать» слева, чтобы получить обзор каталога и инструкции по правилам (без локальных путей)",
+    "ja-JP": "1. 左側の「ワンクリックコピー」をクリックしてディレクトリ概要とルール説明を取得（ローカルパスを除く）",
+    "de-DE": "1. Klicke links auf „Mit einem Klick kopieren“, um Verzeichnisübersicht und Regelanweisungen zu erhalten (ohne lokale Pfade)",
+    "fr-FR": "1. Cliquez sur « Copier en un clic » à gauche pour obtenir l'aperçu du répertoire et les instructions de règles (sans chemins locaux)",
+    "ko-KR": "1. 왼쪽의 '원클릭 복사'를 클릭하여 디렉터리 개요와 규칙 안내를 복사하세요(로컬 경로 제외)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21503-21539)"
     ],
-    "$id": 35926
+    "$id": 35926,
+    "$reviewed": {
+      "ar-EG": "dc04b4a3",
+      "de-DE": "fa098371",
+      "en-US": "350f20fc",
+      "es-ES": "3dbe130c",
+      "fr-FR": "f4244f42",
+      "ja-JP": "de1bd166",
+      "ko-KR": "34c41d67",
+      "pt-PT": "a1981425",
+      "ru-RU": "58474c3e"
+    }
   },
   "2. 打开任意外部助手，粘贴发送并沟通你的命名与整理想法：": {
-    "en-US": "2. Open any external assistant, paste, send and communicate your naming and organization ideas:",
-    "es-ES": "2. Abre cualquier asistente externo, pega, envía y comunica tus ideas de naming y organización:",
-    "ar-EG": "2. افتح أي مساعد خارجي، والصق وأرسل وأرسل أفكارك الخاصة بالتسمية والتنظيم:",
-    "pt-PT": "2. Abra qualquer assistente externo, cole, envie e comunique suas ideias de nomenclatura e organização:",
-    "ru-RU": "2. Откройте любой внешний помощник, вставьте, отправьте и сообщите свои идеи по именованию и организации:",
-    "ja-JP": "2. 外部アシスタントを開き、名前付けと構成のアイデアを貼り付けて送信し、伝えます。",
-    "de-DE": "2. Öffnen Sie einen beliebigen externen Assistenten, fügen Sie Ihre Namens- und Organisationsideen ein, senden Sie sie und kommunizieren Sie sie:",
-    "fr-FR": "2. Ouvrez n'importe quel assistant externe, collez, envoyez et communiquez vos idées de dénomination et d'organisation :",
-    "ko-KR": "2. 외부 보조자를 열고 이름 지정 및 조직 아이디어를 붙여넣고 전송하고 전달합니다.",
+    "en-US": "2. Open any external assistant, paste and send, then discuss your naming and organization ideas:",
+    "es-ES": "2. Abre cualquier asistente externo, pega y envía el texto, y comenta tus ideas de nomenclatura y organización:",
+    "ar-EG": "2. افتح أي مساعد خارجي، الصق النص وأرسله، ثم ناقش أفكارك حول التسمية والتنظيم:",
+    "pt-PT": "2. Abre qualquer assistente externo, cola e envia o texto, e partilha as tuas ideias de nomenclatura e organização:",
+    "ru-RU": "2. Откройте любого внешнего помощника, вставьте и отправьте текст, затем обсудите свои идеи по именованию и организации:",
+    "ja-JP": "2. 任意の外部アシスタントを開いて貼り付け・送信し、命名や整理の希望を相談します：",
+    "de-DE": "2. Öffne einen beliebigen externen Assistenten, füge den Text ein, sende ihn ab und besprich deine Ideen zur Benennung und Organisation:",
+    "fr-FR": "2. Ouvrez n'importe quel assistant externe, collez et envoyez le texte, puis discutez de vos idées de nommage et d'organisation :",
+    "ko-KR": "2. 원하는 외부 어시스턴트를 열어 붙여넣고 전송한 뒤 이름 지정 및 정리 아이디어를 논의하세요:",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21570-21603)"
     ],
-    "$id": 35927
+    "$id": 35927,
+    "$reviewed": {
+      "ar-EG": "e869149c",
+      "de-DE": "d6140316",
+      "en-US": "a1a4ce96",
+      "es-ES": "d30450f6",
+      "fr-FR": "ecbaae0f",
+      "ja-JP": "cfdaef26",
+      "ko-KR": "7cdb624c",
+      "pt-PT": "97b7abcf",
+      "ru-RU": "c9756de4"
+    }
   },
   "3. 将外部助手返回的规则结果粘贴到上方输入框，预览并勾选保存": {
-    "en-US": "3. Paste the rule results returned by the external assistant into the input box above, preview and check Save",
-    "es-ES": "3. Pegue los resultados de la regla devueltos por el asistente externo en el cuadro de entrada de arriba, obtenga una vista previa y marque Guardar",
-    "ar-EG": "3. قم بلصق نتائج القاعدة التي أعادها المساعد الخارجي في مربع الإدخال أعلاه، ثم عاينها وحدد حفظ",
-    "pt-PT": "3. Cole os resultados da regra retornados pelo assistente externo na caixa de entrada acima, visualize e marque Salvar",
-    "ru-RU": "3. Вставьте результаты правила, возвращенные внешним помощником, в поле ввода выше, просмотрите и установите флажок «Сохранить».",
-    "ja-JP": "3. 外部アシスタントから返されたルール結果を上の入力ボックスに貼り付け、プレビューして [保存] をチェックします。",
-    "de-DE": "3. Fügen Sie die vom externen Assistenten zurückgegebenen Regelergebnisse in das Eingabefeld oben ein, zeigen Sie eine Vorschau an und aktivieren Sie Speichern",
-    "fr-FR": "3. Collez les résultats de la règle renvoyés par l'assistant externe dans la zone de saisie ci-dessus, prévisualisez et cochez Enregistrer",
-    "ko-KR": "3. 외부 보조자가 반환한 규칙 결과를 위 입력란에 붙여넣고 미리보기한 후 저장을 선택하세요.",
+    "en-US": "3. Paste the rule output from the external assistant into the box above, preview, select, and save",
+    "es-ES": "3. Pega el resultado de reglas del asistente externo en el campo superior, previsualiza, marca las opciones y guarda",
+    "ar-EG": "3. الصق نتيجة القواعد التي أعادها المساعد الخارجي في المربع أعلاه، ثم عاينها وحدد المطلوب واحفظه",
+    "pt-PT": "3. Cola o resultado das regras devolvido pelo assistente externo na caixa acima, pré-visualiza, seleciona e guarda",
+    "ru-RU": "3. Вставьте правила от внешнего помощника в поле выше, проверьте предпросмотр, выберите нужные и сохраните",
+    "ja-JP": "3. 外部アシスタントから返されたルール結果を上の入力欄に貼り付け、プレビュー確認後に選択して保存します",
+    "de-DE": "3. Füge das vom externen Assistenten zurückgegebene Regelergebnis oben ein, prüfe die Vorschau, wähle aus und speichere",
+    "fr-FR": "3. Collez le résultat des règles renvoyé par l'assistant externe dans le champ ci-dessus, prévisualisez, cochez et enregistrez",
+    "ko-KR": "3. 외부 어시스턴트가 반환한 규칙 결과를 위 입력란에 붙여넣고 미리보기 후 선택하여 저장하세요",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22695-22730)"
     ],
-    "$id": 35928
+    "$id": 35928,
+    "$reviewed": {
+      "ar-EG": "6150a51e",
+      "de-DE": "71342186",
+      "en-US": "54630f2a",
+      "es-ES": "39541dfc",
+      "fr-FR": "7101fbd9",
+      "ja-JP": "5bf29069",
+      "ko-KR": "899fa3c5",
+      "pt-PT": "80272271",
+      "ru-RU": "fa10fee7"
+    }
   },
   "正在保存…": {
     "en-US": "Saving…",
-    "es-ES": "Ahorro…",
-    "ar-EG": "توفير…",
-    "pt-PT": "Salvando…",
+    "es-ES": "Guardando…",
+    "ar-EG": "جارٍ الحفظ…",
+    "pt-PT": "A guardar…",
     "ru-RU": "Сохранение…",
     "ja-JP": "保存中…",
-    "de-DE": "Sparen…",
-    "fr-FR": "Économie…",
-    "ko-KR": "절약…",
+    "de-DE": "Wird gespeichert…",
+    "fr-FR": "Enregistrement…",
+    "ko-KR": "저장 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23277-23286)"
     ],
-    "$id": 35894
+    "$id": 35894,
+    "$reviewed": {
+      "ar-EG": "97f917e1",
+      "de-DE": "129ed064",
+      "en-US": "56a2285c",
+      "es-ES": "d61b048b",
+      "fr-FR": "e7d5f232",
+      "ja-JP": "6644f061",
+      "ko-KR": "9f678504",
+      "pt-PT": "df34c678",
+      "ru-RU": "632fd0d9"
+    }
   },
   "保存所选规则": {
     "en-US": "Save selected rules",
     "es-ES": "Guardar reglas seleccionadas",
     "ar-EG": "حفظ القواعد المحددة",
-    "pt-PT": "Salvar regras selecionadas",
+    "pt-PT": "Guardar regras selecionadas",
     "ru-RU": "Сохранить выбранные правила",
-    "ja-JP": "選択したルールを保存する",
+    "ja-JP": "選択したルールを保存",
     "de-DE": "Ausgewählte Regeln speichern",
     "fr-FR": "Enregistrer les règles sélectionnées",
     "ko-KR": "선택한 규칙 저장",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23290-23300)"
     ],
-    "$id": 35895
+    "$id": 35895,
+    "$reviewed": {
+      "ar-EG": "04c8fdb0",
+      "de-DE": "eb99b580",
+      "en-US": "f1d90b36",
+      "es-ES": "badb91dc",
+      "fr-FR": "aa062d39",
+      "ja-JP": "b0893a20",
+      "ko-KR": "671984f8",
+      "pt-PT": "5dd46a97",
+      "ru-RU": "b60c2816"
+    }
   },
   "文档": {
     "en-US": "Document",
@@ -3267,7 +4139,7 @@
     "ar-EG": "صورة",
     "pt-PT": "Foto",
     "ru-RU": "картина",
-    "ja-JP": "写真",
+    "ja-JP": "画像",
     "de-DE": "Bild",
     "fr-FR": "Image",
     "ko-KR": "그림",
@@ -3281,6 +4153,7 @@
       "en-US": "61852524",
       "es-ES": "100f9979",
       "fr-FR": "50e19fda",
+      "ja-JP": "8ba657d6",
       "ko-KR": "8a512aa8",
       "pt-PT": "0f5e4f08",
       "ru-RU": "4e4cc5c9"
@@ -3370,7 +4243,7 @@
     "ar-EG": "ملف مضغوط",
     "pt-PT": "Pacote comprimido",
     "ru-RU": "Архивы",
-    "ja-JP": "圧縮パッケージ",
+    "ja-JP": "アーカイブ",
     "de-DE": "Komprimiertes Archiv",
     "fr-FR": "Archive compressée",
     "ko-KR": "압축 파일",
@@ -3384,6 +4257,7 @@
       "en-US": "b86783a2",
       "es-ES": "28183b7f",
       "fr-FR": "b9027ee6",
+      "ja-JP": "c686c1a9",
       "ko-KR": "6d63c4ff",
       "pt-PT": "35487ed9",
       "ru-RU": "0cd9b5f0"
@@ -3447,7 +4321,7 @@
     "ar-EG": "ملفات أخرى",
     "pt-PT": "Outros ficheiros",
     "ru-RU": "Другой файл",
-    "ja-JP": "その他の書類",
+    "ja-JP": "その他のファイル",
     "de-DE": "Andere Datei",
     "fr-FR": "Autre fichier",
     "ko-KR": "기타 파일",
@@ -3461,61 +4335,95 @@
       "en-US": "9b96f362",
       "es-ES": "47e26373",
       "fr-FR": "77f8cf58",
+      "ja-JP": "3822b5c4",
       "ko-KR": "9a97ab07",
       "pt-PT": "de5e0d26",
       "ru-RU": "b34e0976"
     }
   },
   "目录较大，暂未完成抽样，可稍后重试或直接开始分析。": {
-    "en-US": "The directory is large and sampling has not been completed yet. You can try again later or start analysis directly.",
-    "es-ES": "El directorio es grande y el muestreo aún no se ha completado. Puede volver a intentarlo más tarde o iniciar el análisis directamente.",
-    "ar-EG": "الدليل كبير ولم يتم الانتهاء من أخذ العينات بعد. يمكنك المحاولة مرة أخرى لاحقًا أو بدء التحليل مباشرة.",
-    "pt-PT": "O diretório é grande e a amostragem ainda não foi concluída. Você pode tentar novamente mais tarde ou iniciar a análise diretamente.",
-    "ru-RU": "Каталог большой, и выборка еще не завершена. Вы можете повторить попытку позже или начать анализ напрямую.",
-    "ja-JP": "ディレクトリが大きいため、サンプリングがまだ完了していません。後で再試行することも、分析を直接開始することもできます。",
-    "de-DE": "Das Verzeichnis ist groß und die Probenentnahme ist noch nicht abgeschlossen. Sie können es später noch einmal versuchen oder direkt mit der Analyse beginnen.",
-    "fr-FR": "Le répertoire est vaste et l'échantillonnage n'est pas encore terminé. Vous pouvez réessayer plus tard ou lancer directement l’analyse.",
-    "ko-KR": "디렉토리가 크고 샘플링이 아직 완료되지 않았습니다. 나중에 다시 시도하거나 직접 분석을 시작할 수 있습니다.",
+    "en-US": "This directory is large and sampling is not finished yet. Try again later or start analysis directly.",
+    "es-ES": "El directorio es grande y el muestreo aún no ha finalizado. Puedes intentarlo más tarde o iniciar el análisis directamente.",
+    "ar-EG": "الدليل كبير ولم يكتمل أخذ العينات بعد. يمكنك المحاولة لاحقًا أو بدء التحليل مباشرة.",
+    "pt-PT": "O diretório é grande e a amostragem ainda não terminou. Tenta novamente mais tarde ou inicia a análise diretamente.",
+    "ru-RU": "Каталог большой, выборка ещё не завершена. Попробуйте позже или начните анализ напрямую.",
+    "ja-JP": "ディレクトリが大きいためサンプリングがまだ完了していません。しばらくしてから再試行するか、直接分析を開始してください。",
+    "de-DE": "Das Verzeichnis ist groß und die Stichprobe ist noch nicht abgeschlossen. Versuche es später erneut oder starte die Analyse direkt.",
+    "fr-FR": "Ce répertoire est volumineux et l'échantillonnage n'est pas encore terminé. Réessayez plus tard ou lancez l'analyse directement.",
+    "ko-KR": "디렉터리가 커서 샘플링이 아직 완료되지 않았습니다. 나중에 다시 시도하거나 바로 분석을 시작할 수 있습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(1914-1943)"
     ],
-    "$id": 35905
+    "$id": 35905,
+    "$reviewed": {
+      "ar-EG": "c28979a5",
+      "de-DE": "a4138bd7",
+      "en-US": "a82f6010",
+      "es-ES": "555756cf",
+      "fr-FR": "7e77590b",
+      "ja-JP": "01db7c5b",
+      "ko-KR": "cf4f2718",
+      "pt-PT": "f0655fed",
+      "ru-RU": "b5d1d2d5"
+    }
   },
   "已发现 1 个文件，目录画像正在建立。": {
-    "en-US": "1 file found, directory portrait is being created.",
-    "es-ES": "Se encontró 1 archivo, se está creando el retrato del directorio.",
-    "ar-EG": "تم العثور على ملف واحد، جارٍ إنشاء صورة الدليل.",
-    "pt-PT": "1 arquivo encontrado, o retrato do diretório está sendo criado.",
-    "ru-RU": "Найден 1 файл, создается портрет каталога.",
-    "ja-JP": "1 個のファイルが見つかりました。ディレクトリ ポートレートを作成中です。",
-    "de-DE": "1 Datei gefunden, Verzeichnisporträt wird erstellt.",
-    "fr-FR": "1 fichier trouvé, le portrait du répertoire est en cours de création.",
-    "ko-KR": "파일 1개를 찾았습니다. 디렉터리 초상화를 생성하는 중입니다.",
+    "en-US": "1 file found. Building directory profile…",
+    "es-ES": "Se encontró 1 archivo; se está generando el perfil del directorio.",
+    "ar-EG": "تم العثور على ملف واحد، وجارٍ بناء ملف تعريف الدليل.",
+    "pt-PT": "1 ficheiro encontrado; o perfil do diretório está a ser criado.",
+    "ru-RU": "Найден 1 файл, формируется профиль каталога.",
+    "ja-JP": "1 件のファイルが見つかりました。ディレクトリプロファイルを作成しています。",
+    "de-DE": "1 Datei gefunden, Verzeichnisprofil wird erstellt.",
+    "fr-FR": "1 fichier trouvé, le profil du répertoire est en cours de création.",
+    "ko-KR": "파일 1개를 찾았습니다. 디렉터리 프로필을 생성하는 중입니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(1994-2017)"
     ],
-    "$id": 35906
+    "$id": 35906,
+    "$reviewed": {
+      "ar-EG": "cdbd6a3b",
+      "de-DE": "87884f87",
+      "en-US": "d0c5548c",
+      "es-ES": "b80a46c1",
+      "fr-FR": "55b9b093",
+      "ja-JP": "aef4a7de",
+      "ko-KR": "df7b33af",
+      "pt-PT": "88325cbf",
+      "ru-RU": "c030e5d3"
+    }
   },
   "抽样概览：主要包含 {types}": {
-    "en-US": "Sampling overview: mainly includes {types}",
-    "es-ES": "Descripción general del muestreo: incluye principalmente {types}",
-    "ar-EG": "نظرة عامة على العينات: تتضمن بشكل أساسي {types}",
-    "pt-PT": "Visão geral da amostragem: inclui principalmente {types}",
-    "ru-RU": "Обзор выборки: в основном включает {types}",
-    "ja-JP": "サンプリングの概要: 主に {types} が含まれます",
-    "de-DE": "Stichprobenübersicht: Enthält hauptsächlich {types}",
-    "fr-FR": "Aperçu de l'échantillonnage : comprend principalement {types}",
-    "ko-KR": "샘플링 개요: 주로 {types}를 포함합니다.",
+    "en-US": "Sample overview: mainly includes {types}",
+    "es-ES": "Resumen de muestra: incluye principalmente {types}",
+    "ar-EG": "ملخص العينة: يتضمن بشكل أساسي {types}",
+    "pt-PT": "Resumo da amostragem: inclui principalmente {types}",
+    "ru-RU": "Обзор выборки: в основном {types}",
+    "ja-JP": "サンプリング概要：主に {types} を含みます",
+    "de-DE": "Stichprobenübersicht: enthält hauptsächlich {types}",
+    "fr-FR": "Aperçu de l'échantillon : contient principalement {types}",
+    "ko-KR": "샘플링 개요: 주로 {types} 포함",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2062-2083)"
     ],
-    "$id": 35907
+    "$id": 35907,
+    "$reviewed": {
+      "ar-EG": "71855565",
+      "de-DE": "f3901251",
+      "en-US": "90d87f08",
+      "es-ES": "f1506a0e",
+      "fr-FR": "6d28978a",
+      "ja-JP": "6aee1b5f",
+      "ko-KR": "cd34259c",
+      "pt-PT": "d295c4e9",
+      "ru-RU": "123905cf"
+    }
   },
   "多种文件": {
     "en-US": "Various files",
-    "es-ES": "Varios archivos",
-    "ar-EG": "ملفات مختلفة",
-    "pt-PT": "Vários arquivos",
+    "es-ES": "Varios tipos de archivo",
+    "ar-EG": "ملفات متنوعة",
+    "pt-PT": "Vários ficheiros",
     "ru-RU": "Различные файлы",
     "ja-JP": "各種ファイル",
     "de-DE": "Verschiedene Dateien",
@@ -3524,142 +4432,252 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2105-2113)"
     ],
-    "$id": 35908
+    "$id": 35908,
+    "$reviewed": {
+      "ar-EG": "11b16ef0",
+      "de-DE": "ab1e91b8",
+      "en-US": "47743f1e",
+      "es-ES": "9bfc6d9b",
+      "fr-FR": "584e800c",
+      "ja-JP": "47910896",
+      "ko-KR": "11d2516b",
+      "pt-PT": "9a73a7e9",
+      "ru-RU": "b2ace13a"
+    }
   },
   "已分析 {analyzed} / {total} 个文件，主要涉及 {tagList}，时间跨度 {span}": {
-    "en-US": "{analyzed} / {total} files analyzed, mainly involving {tagList}, time span {span}",
-    "es-ES": "{analyzed} / {total} archivos analizados, que involucran principalmente {tagList}, período de tiempo {span}",
-    "ar-EG": "{analyzed} / {total} الملفات التي تم تحليلها، والتي تتضمن بشكل أساسي {tagList}، والفترة الزمنية {span}",
-    "pt-PT": "Arquivos {analyzed}/{total} analisados, principalmente envolvendo {tagList}, intervalo de tempo {span}",
-    "ru-RU": "Проанализировано {analyzed} / {total} файлов, в основном с участием {tagList}, временной интервал {span}",
-    "ja-JP": "{analyzed} / {total} ファイルを分析しました。主に {tagList} が関係しており、期間は {span}",
-    "de-DE": "{analyzed} / {total} Dateien analysiert, hauptsächlich mit {tagList}, Zeitspanne {span}",
-    "fr-FR": "{analyzed} / {total} dossiers analysés, impliquant principalement {tagList}, période {span}",
-    "ko-KR": "주로 {analyzed}, 기간 {total}과 관련된 {tagList} / {span} 파일을 분석했습니다.",
+    "en-US": "{analyzed} / {total} files analyzed, mainly covering {tagList}, spanning {span}",
+    "es-ES": "{analyzed} / {total} archivos analizados, principalmente sobre {tagList}, periodo {span}",
+    "ar-EG": "تم تحليل {analyzed} / {total} ملفًا، تتعلق بشكل أساسي بـ {tagList}، ضمن الفترة {span}",
+    "pt-PT": "{analyzed} / {total} ficheiros analisados, sobretudo sobre {tagList}, período {span}",
+    "ru-RU": "Проанализировано {analyzed} / {total} файлов, основные темы: {tagList}, период: {span}",
+    "ja-JP": "{analyzed} / {total} 件のファイルを分析済み。主なテーマ：{tagList}、期間：{span}",
+    "de-DE": "{analyzed} / {total} Dateien analysiert, hauptsächlich zu {tagList}, Zeitraum {span}",
+    "fr-FR": "{analyzed} / {total} fichiers analysés, portant principalement sur {tagList}, période {span}",
+    "ko-KR": "{analyzed} / {total}개 파일 분석 완료, 주요 주제: {tagList}, 기간: {span}",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2160-2219)"
     ],
-    "$id": 35909
+    "$id": 35909,
+    "$reviewed": {
+      "ar-EG": "6e2a5196",
+      "de-DE": "dda7c5b2",
+      "en-US": "6d2ad583",
+      "es-ES": "3d939f21",
+      "fr-FR": "ef0103ce",
+      "ja-JP": "5af6b9a6",
+      "ko-KR": "af71be0f",
+      "pt-PT": "dd4ea8b7",
+      "ru-RU": "4a166a3e"
+    }
   },
   "已分析 {analyzed} / {total} 个文件，主要涉及 {tagList}": {
-    "en-US": "{analyzed} / {total} files analyzed, mainly related to {tagList}",
-    "es-ES": "{analyzed} / {total} archivos analizados, principalmente relacionados con {tagList}",
-    "ar-EG": "{analyzed} / {total} الملفات التي تم تحليلها، والتي تتعلق بشكل أساسي بـ {tagList}",
-    "pt-PT": "Arquivos {analyzed} / {total} analisados, principalmente relacionados a {tagList}",
-    "ru-RU": "Проанализировано {analyzed} / {total} файлов, в основном связанных с {tagList}",
-    "ja-JP": "{analyzed} / {total} ファイルを分析しました。主に {tagList} に関連しています",
-    "de-DE": "{analyzed}/{total}-Dateien analysiert, hauptsächlich im Zusammenhang mit {tagList}",
-    "fr-FR": "{analyzed} / {total} fichiers analysés, principalement liés à {tagList}",
-    "ko-KR": "주로 {analyzed}와 관련된 {total} / {tagList} 파일이 분석되었습니다.",
+    "en-US": "{analyzed} / {total} files analyzed, mainly covering {tagList}",
+    "es-ES": "{analyzed} / {total} archivos analizados, principalmente sobre {tagList}",
+    "ar-EG": "تم تحليل {analyzed} / {total} ملفًا، تتعلق بشكل أساسي بـ {tagList}",
+    "pt-PT": "{analyzed} / {total} ficheiros analisados, sobretudo sobre {tagList}",
+    "ru-RU": "Проанализировано {analyzed} / {total} файлов, основные темы: {tagList}",
+    "ja-JP": "{analyzed} / {total} 件のファイルを分析済み。主なテーマ：{tagList}",
+    "de-DE": "{analyzed} / {total} Dateien analysiert, hauptsächlich zu {tagList}",
+    "fr-FR": "{analyzed} / {total} fichiers analysés, portant principalement sur {tagList}",
+    "ko-KR": "{analyzed} / {total}개 파일 분석 완료, 주요 주제: {tagList}",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2415-2462)"
     ],
-    "$id": 35910
+    "$id": 35910,
+    "$reviewed": {
+      "ar-EG": "264d7979",
+      "de-DE": "74365724",
+      "en-US": "89de1cd7",
+      "es-ES": "a54397fe",
+      "fr-FR": "65a36988",
+      "ja-JP": "e64c0552",
+      "ko-KR": "ddf91881",
+      "pt-PT": "ca5c7bb7",
+      "ru-RU": "8520b08c"
+    }
   },
   "已分析 {analyzed} / {total} 个文件，几乎都与 {tag} 相关（约 {pct}）": {
-    "en-US": "{analyzed} / {total} files analyzed, almost all related to {tag} (about {pct})",
-    "es-ES": "{analyzed} / {total} archivos analizados, casi todos relacionados con {tag} (sobre {pct})",
-    "ar-EG": "{analyzed} / {total} الملفات التي تم تحليلها، كلها تقريبًا مرتبطة بـ {tag} (حوالي {pct})",
-    "pt-PT": "Arquivos {analyzed} / {total} analisados, quase todos relacionados a {tag} (cerca de {pct})",
-    "ru-RU": "Проанализировано {analyzed} / {total} файлов, почти все относящиеся к {tag} (о {pct})",
-    "ja-JP": "{analyzed} / {total} ファイルが分析されました。ほぼすべてが {tag} に関連しています（{pct} について）",
-    "de-DE": "{analyzed}/{total}-Dateien analysiert, fast alle im Zusammenhang mit {tag} (ungefähr {pct})",
+    "en-US": "{analyzed} / {total} files analyzed, almost all related to {tag} (approx. {pct})",
+    "es-ES": "{analyzed} / {total} archivos analizados, casi todos relacionados con {tag} (aprox. {pct})",
+    "ar-EG": "تم تحليل {analyzed} / {total} ملفًا، جميعها تقريبًا مرتبطة بـ {tag} (نحو {pct})",
+    "pt-PT": "{analyzed} / {total} ficheiros analisados, quase todos relacionados com {tag} (cerca de {pct})",
+    "ru-RU": "Проанализировано {analyzed} / {total} файлов, почти все связаны с {tag} (около {pct})",
+    "ja-JP": "{analyzed} / {total} 件のファイルを分析済み。ほぼすべてが {tag} に関連（約 {pct}）",
+    "de-DE": "{analyzed} / {total} Dateien analysiert, fast alle im Zusammenhang mit {tag} (ca. {pct})",
     "fr-FR": "{analyzed} / {total} fichiers analysés, presque tous liés à {tag} (environ {pct})",
-    "ko-KR": "{analyzed} / {total} 파일이 분석되었으며, 거의 모두 {tag}와 관련되어 있습니다({pct}에 대해).",
+    "ko-KR": "{analyzed} / {total}개 파일 분석 완료, 대부분 {tag} 관련(약 {pct})",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2624-2679)"
     ],
-    "$id": 35911
+    "$id": 35911,
+    "$reviewed": {
+      "ar-EG": "262b5611",
+      "de-DE": "8b9443bb",
+      "en-US": "1e550fb6",
+      "es-ES": "b9b0bf54",
+      "fr-FR": "65e9b1f8",
+      "ja-JP": "53b2e9dd",
+      "ko-KR": "1b016c09",
+      "pt-PT": "e65029a5",
+      "ru-RU": "b174f78f"
+    }
   },
   "已分析 {analyzed} / {total} 个文件，主要包含 {types}": {
-    "en-US": "{analyzed} / {total} files analyzed, mainly containing {types}",
-    "es-ES": "{analyzed} / {total} archivos analizados, que contienen principalmente {types}",
-    "ar-EG": "{analyzed} / {total} الملفات التي تم تحليلها، والتي تحتوي بشكل أساسي على {types}",
-    "pt-PT": "Arquivos {analyzed} / {total} analisados, contendo principalmente {types}",
-    "ru-RU": "Проанализировано {analyzed} / {total} файлов, в основном содержащих {types}",
-    "ja-JP": "分析された {analyzed} / {total} ファイル（主に {types} を含む）",
-    "de-DE": "{analyzed}/{total}-Dateien analysiert, die hauptsächlich {types} enthalten",
+    "en-US": "{analyzed} / {total} files analyzed, mainly including {types}",
+    "es-ES": "{analyzed} / {total} archivos analizados, principalmente {types}",
+    "ar-EG": "تم تحليل {analyzed} / {total} ملفًا، تتضمن بشكل أساسي {types}",
+    "pt-PT": "{analyzed} / {total} ficheiros analisados, contendo principalmente {types}",
+    "ru-RU": "Проанализировано {analyzed} / {total} файлов, в основном {types}",
+    "ja-JP": "{analyzed} / {total} 件のファイルを分析済み。主に {types} を含みます",
+    "de-DE": "{analyzed} / {total} Dateien analysiert, hauptsächlich {types}",
     "fr-FR": "{analyzed} / {total} fichiers analysés, contenant principalement {types}",
-    "ko-KR": "주로 {analyzed}를 포함하는 {total} / {types} 파일을 분석했습니다.",
+    "ko-KR": "{analyzed} / {total}개 파일 분석 완료, 주로 {types} 포함",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(2888-2933)"
     ],
-    "$id": 35912
+    "$id": 35912,
+    "$reviewed": {
+      "ar-EG": "22ea12ae",
+      "de-DE": "d18bdf1a",
+      "en-US": "df89db5b",
+      "es-ES": "8fdc6a75",
+      "fr-FR": "ba0d488d",
+      "ja-JP": "9b624893",
+      "ko-KR": "c6fc0fd7",
+      "pt-PT": "5498c291",
+      "ru-RU": "30e7452c"
+    }
   },
   "已分析 {analyzed} / {total} 个文件": {
     "en-US": "{analyzed} / {total} files analyzed",
     "es-ES": "{analyzed} / {total} archivos analizados",
-    "ar-EG": "{analyzed} / {total} الملفات التي تم تحليلها",
-    "pt-PT": "Arquivos {analyzed} / {total} analisados",
-    "ru-RU": "{analyzed} / {total} файлов проанализировано",
-    "ja-JP": "{analyzed} / {total} ファイルを分析しました",
+    "ar-EG": "تم تحليل {analyzed} / {total} ملفًا",
+    "pt-PT": "{analyzed} / {total} ficheiros analisados",
+    "ru-RU": "Проанализировано {analyzed} / {total} файлов",
+    "ja-JP": "{analyzed} / {total} 件のファイルを分析済み",
     "de-DE": "{analyzed} / {total} Dateien analysiert",
     "fr-FR": "{analyzed} / {total} fichiers analysés",
-    "ko-KR": "{analyzed} / {total} 파일이 분석됨",
+    "ko-KR": "{analyzed} / {total}개 파일 분석 완료",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(3069-3101)"
     ],
-    "$id": 35913
+    "$id": 35913,
+    "$reviewed": {
+      "ar-EG": "67791991",
+      "de-DE": "3e2e5c9a",
+      "en-US": "b1cc6dac",
+      "es-ES": "feae4c61",
+      "fr-FR": "0fb4af6e",
+      "ja-JP": "abf9987c",
+      "ko-KR": "4ac7e37e",
+      "pt-PT": "34f004f1",
+      "ru-RU": "89c56675"
+    }
   },
   "正在加载目录画像…": {
-    "en-US": "Loading catalog images...",
-    "es-ES": "Cargando imágenes del catálogo...",
-    "ar-EG": "جارٍ تحميل صور الكتالوج...",
-    "pt-PT": "Carregando imagens do catálogo...",
-    "ru-RU": "Загрузка изображений каталога...",
-    "ja-JP": "カタログ画像を読み込み中...",
-    "de-DE": "Katalogbilder werden geladen...",
-    "fr-FR": "Chargement des images du catalogue...",
-    "ko-KR": "카탈로그 이미지 로드 중...",
+    "en-US": "Loading directory profile…",
+    "es-ES": "Cargando perfil del directorio…",
+    "ar-EG": "جارٍ تحميل ملف تعريف الدليل…",
+    "pt-PT": "A carregar o perfil do diretório…",
+    "ru-RU": "Загрузка профиля каталога…",
+    "ja-JP": "ディレクトリプロファイルを読み込み中…",
+    "de-DE": "Verzeichnisprofil wird geladen…",
+    "fr-FR": "Chargement du profil du répertoire…",
+    "ko-KR": "디렉터리 프로필 불러오는 중…",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(4100-4113)"
     ],
-    "$id": 35914
+    "$id": 35914,
+    "$reviewed": {
+      "ar-EG": "9a37ffb5",
+      "de-DE": "e9fa3519",
+      "en-US": "6d2165a2",
+      "es-ES": "9bc7801b",
+      "fr-FR": "0927fa21",
+      "ja-JP": "dd10e3c8",
+      "ko-KR": "e72f929a",
+      "pt-PT": "35e51552",
+      "ru-RU": "75e223c9"
+    }
   },
   "无权访问此目录，请检查系统文件夹权限": {
-    "en-US": "No permission to access this directory, please check system folder permissions",
-    "es-ES": "No hay permiso para acceder a este directorio; verifique los permisos de la carpeta del sistema",
-    "ar-EG": "لا يوجد إذن للوصول إلى هذا الدليل، يرجى التحقق من أذونات مجلد النظام",
-    "pt-PT": "Sem permissão para acessar este diretório, verifique as permissões da pasta do sistema",
-    "ru-RU": "Нет разрешения на доступ к этому каталогу, проверьте права доступа к системной папке.",
-    "ja-JP": "このディレクトリにアクセスする権限がありません。システム フォルダの権限を確認してください。",
-    "de-DE": "Keine Berechtigung zum Zugriff auf dieses Verzeichnis. Bitte überprüfen Sie die Systemordnerberechtigungen",
-    "fr-FR": "Aucune autorisation pour accéder à ce répertoire, veuillez vérifier les autorisations du dossier système",
-    "ko-KR": "이 디렉터리에 액세스할 수 있는 권한이 없습니다. 시스템 폴더 권한을 확인하세요.",
+    "en-US": "No permission to access this directory. Please check system folder permissions.",
+    "es-ES": "No tienes permiso para acceder a este directorio. Comprueba los permisos de carpetas del sistema.",
+    "ar-EG": "لا توجد صلاحية للوصول إلى هذا الدليل. يرجى التحقق من أذونات مجلدات النظام.",
+    "pt-PT": "Sem permissão para aceder a este diretório. Verifica as permissões das pastas do sistema.",
+    "ru-RU": "Нет прав доступа к этому каталогу. Проверьте системные разрешения для папки.",
+    "ja-JP": "このディレクトリへのアクセス権限がありません。システムのフォルダ権限を確認してください。",
+    "de-DE": "Keine Berechtigung für den Zugriff auf dieses Verzeichnis. Bitte prüfe die System-Ordnerberechtigungen.",
+    "fr-FR": "Accès refusé à ce répertoire. Veuillez vérifier les autorisations système du dossier.",
+    "ko-KR": "이 디렉터리에 접근할 권한이 없습니다. 시스템 폴더 권한을 확인해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(4233-4255)"
     ],
-    "$id": 35915
+    "$id": 35915,
+    "$reviewed": {
+      "ar-EG": "e316278b",
+      "de-DE": "ce53d992",
+      "en-US": "13e81c73",
+      "es-ES": "11b0e742",
+      "fr-FR": "7005092d",
+      "ja-JP": "33976e05",
+      "ko-KR": "cf167a86",
+      "pt-PT": "aa91b5ac",
+      "ru-RU": "4355a58e"
+    }
   },
   "该目录已不存在或已被移动": {
-    "en-US": "The directory no longer exists or has been moved",
-    "es-ES": "El directorio ya no existe o ha sido movido",
-    "ar-EG": "الدليل لم يعد موجودا أو تم نقله",
-    "pt-PT": "O diretório não existe mais ou foi movido",
-    "ru-RU": "Каталог больше не существует или был перемещен",
-    "ja-JP": "ディレクトリは存在しないか、移動されました",
-    "de-DE": "Das Verzeichnis existiert nicht mehr oder wurde verschoben",
-    "fr-FR": "Le répertoire n'existe plus ou a été déplacé",
-    "ko-KR": "디렉토리가 더 이상 존재하지 않거나 이동되었습니다.",
+    "en-US": "This directory no longer exists or has been moved",
+    "es-ES": "Este directorio ya no existe o se ha movido",
+    "ar-EG": "لم يعد هذا الدليل موجودًا أو تم نقله",
+    "pt-PT": "Este diretório já não existe ou foi movido",
+    "ru-RU": "Этот каталог больше не существует или был перемещён",
+    "ja-JP": "このディレクトリは存在しないか、移動されました",
+    "de-DE": "Dieses Verzeichnis existiert nicht mehr oder wurde verschoben",
+    "fr-FR": "Ce répertoire n'existe plus ou a été déplacé",
+    "ko-KR": "이 디렉터리가 더 이상 존재하지 않거나 이동되었습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(4310-4326)"
     ],
-    "$id": 35916
+    "$id": 35916,
+    "$reviewed": {
+      "ar-EG": "176dfecc",
+      "de-DE": "871b32da",
+      "en-US": "6f47a8d5",
+      "es-ES": "718c5dd9",
+      "fr-FR": "a33436de",
+      "ja-JP": "5d1ad540",
+      "ko-KR": "dd217b40",
+      "pt-PT": "cfcc3e73",
+      "ru-RU": "942a49b6"
+    }
   },
   "读取目录概览失败，请稍后重试": {
-    "en-US": "Failed to read directory overview, please try again later",
-    "es-ES": "No se pudo leer la descripción general del directorio. Vuelva a intentarlo más tarde.",
-    "ar-EG": "فشلت قراءة النظرة العامة على الدليل، يرجى المحاولة مرة أخرى لاحقًا",
-    "pt-PT": "Falha ao ler a visão geral do diretório. Tente novamente mais tarde",
-    "ru-RU": "Не удалось прочитать обзор каталога. Повторите попытку позже.",
-    "ja-JP": "ディレクトリの概要を読み取ることができませんでした。後でもう一度お試しください。",
-    "de-DE": "Die Verzeichnisübersicht konnte nicht gelesen werden. Bitte versuchen Sie es später noch einmal",
-    "fr-FR": "Échec de la lecture de l'aperçu du répertoire, veuillez réessayer plus tard",
-    "ko-KR": "디렉터리 개요를 읽지 못했습니다. 나중에 다시 시도해 주세요.",
+    "en-US": "Failed to read directory overview. Please try again later.",
+    "es-ES": "No se pudo leer el resumen del directorio. Inténtalo de nuevo más tarde.",
+    "ar-EG": "تعذّرت قراءة ملخص الدليل. يرجى المحاولة لاحقًا.",
+    "pt-PT": "Falha ao ler o resumo do diretório. Tenta novamente mais tarde.",
+    "ru-RU": "Не удалось загрузить обзор каталога. Попробуйте позже.",
+    "ja-JP": "ディレクトリ概要の読み込みに失敗しました。しばらくしてからもう一度お試しください。",
+    "de-DE": "Verzeichnisübersicht konnte nicht gelesen werden. Bitte versuche es später erneut.",
+    "fr-FR": "Échec de la lecture de l'aperçu du répertoire. Veuillez réessayer plus tard.",
+    "ko-KR": "디렉터리 개요를 불러오지 못했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(4340-4358)"
     ],
-    "$id": 35917
+    "$id": 35917,
+    "$reviewed": {
+      "ar-EG": "5e6dba90",
+      "de-DE": "91c65348",
+      "en-US": "d013d12d",
+      "es-ES": "0b2bead6",
+      "fr-FR": "840dac3b",
+      "ja-JP": "28f9f9dc",
+      "ko-KR": "06a02837",
+      "pt-PT": "9c1b246a",
+      "ru-RU": "684d8e2a"
+    }
   },
   "重新检测": {
     "en-US": "Re-detect",
@@ -3667,7 +4685,7 @@
     "ar-EG": "إعادة الكشف",
     "pt-PT": "Detetar novamente",
     "ru-RU": "Повторная проверка",
-    "ja-JP": "再テスト",
+    "ja-JP": "再検出",
     "de-DE": "Erneut erkennen",
     "fr-FR": "Relancer la détection",
     "ko-KR": "다시 감지",
@@ -3681,115 +4699,193 @@
       "en-US": "6275bfa1",
       "es-ES": "a209eced",
       "fr-FR": "c4cc89e6",
+      "ja-JP": "f1bb2cf3",
       "ko-KR": "6a806320",
       "pt-PT": "db224963",
       "ru-RU": "2baacd3e"
     }
   },
   "此目录下暂无可整理文件": {
-    "en-US": "There are currently no organized files in this directory",
-    "es-ES": "Actualmente no hay archivos organizados en este directorio",
-    "ar-EG": "لا توجد حاليا أية ملفات منظمة في هذا الدليل",
-    "pt-PT": "Atualmente não há arquivos organizados neste diretório",
-    "ru-RU": "В настоящее время в этом каталоге нет организованных файлов.",
-    "ja-JP": "現在、このディレクトリには整理されたファイルはありません",
-    "de-DE": "In diesem Verzeichnis befinden sich derzeit keine organisierten Dateien",
-    "fr-FR": "Il n'y a actuellement aucun fichier organisé dans ce répertoire",
-    "ko-KR": "현재 이 디렉터리에는 정리된 파일이 없습니다.",
+    "en-US": "No organizable files in this directory",
+    "es-ES": "No hay archivos organizables en este directorio",
+    "ar-EG": "لا توجد ملفات قابلة للتنظيم في هذا الدليل حاليًا",
+    "pt-PT": "Não existem ficheiros organizáveis neste diretório",
+    "ru-RU": "В этом каталоге нет файлов для организации",
+    "ja-JP": "このディレクトリには整理対象のファイルがありません",
+    "de-DE": "Keine organisierbaren Dateien in diesem Verzeichnis",
+    "fr-FR": "Aucun fichier à organiser dans ce répertoire",
+    "ko-KR": "이 디렉터리에 정리할 수 있는 파일이 없습니다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(5551-5566)"
     ],
-    "$id": 35919
+    "$id": 35919,
+    "$reviewed": {
+      "ar-EG": "04f9efc3",
+      "de-DE": "5e38f6a4",
+      "en-US": "b0269614",
+      "es-ES": "1a1f14e4",
+      "fr-FR": "47938b8c",
+      "ja-JP": "dc30330a",
+      "ko-KR": "b6b7de0b",
+      "pt-PT": "8f352bd4",
+      "ru-RU": "97343a43"
+    }
   },
   "检查工作区过滤规则": {
     "en-US": "Check workspace filter rules",
-    "es-ES": "Verifique las reglas de filtrado del espacio de trabajo",
-    "ar-EG": "تحقق من قواعد تصفية مساحة العمل",
-    "pt-PT": "Verifique as regras de filtro do espaço de trabalho",
-    "ru-RU": "Проверьте правила фильтрации рабочей области",
-    "ja-JP": "ワークスペースフィルタールールを確認してください",
-    "de-DE": "Überprüfen Sie die Filterregeln für den Arbeitsbereich",
+    "es-ES": "Comprobar reglas de filtrado del espacio de trabajo",
+    "ar-EG": "التحقق من قواعد تصفية مساحة العمل",
+    "pt-PT": "Verificar regras de filtragem da área de trabalho",
+    "ru-RU": "Проверить правила фильтрации рабочей области",
+    "ja-JP": "ワークスペースのフィルタールールを確認",
+    "de-DE": "Filterregeln des Arbeitsbereichs prüfen",
     "fr-FR": "Vérifier les règles de filtrage de l'espace de travail",
-    "ko-KR": "작업공간 필터 규칙 확인",
+    "ko-KR": "작업 공간 필터 규칙 확인",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(5819-5832)"
     ],
-    "$id": 35920
+    "$id": 35920,
+    "$reviewed": {
+      "ar-EG": "b4356318",
+      "de-DE": "079f902a",
+      "en-US": "d0fafb33",
+      "es-ES": "535eda40",
+      "fr-FR": "bdd345ee",
+      "ja-JP": "03874564",
+      "ko-KR": "0a644b78",
+      "pt-PT": "aace9ae7",
+      "ru-RU": "321539a1"
+    }
   },
   "独立单元（只读概览）": {
-    "en-US": "Stand-alone unit (read-only overview)",
-    "es-ES": "Unidad independiente (descripción general de solo lectura)",
-    "ar-EG": "وحدة قائمة بذاتها (نظرة عامة للقراءة فقط)",
-    "pt-PT": "Unidade autônoma (visão geral somente leitura)",
-    "ru-RU": "Автономное устройство (обзор только для чтения)",
-    "ja-JP": "スタンドアロン ユニット (読み取り専用の概要)",
-    "de-DE": "Standalone-Einheit (schreibgeschützte Übersicht)",
+    "en-US": "Standalone unit (read-only overview)",
+    "es-ES": "Unidad independiente (resumen de solo lectura)",
+    "ar-EG": "وحدة مستقلة (ملخص للقراءة فقط)",
+    "pt-PT": "Unidade autónoma (resumo só de leitura)",
+    "ru-RU": "Автономный модуль (обзор только для чтения)",
+    "ja-JP": "独立ユニット（読み取り専用概要）",
+    "de-DE": "Eigenständige Einheit (schreibgeschützte Übersicht)",
     "fr-FR": "Unité autonome (aperçu en lecture seule)",
-    "ko-KR": "독립형 장치(읽기 전용 개요)",
+    "ko-KR": "독립 단위(읽기 전용 개요)",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(6591-6605)"
     ],
-    "$id": 35921
+    "$id": 35921,
+    "$reviewed": {
+      "ar-EG": "4fbf0d39",
+      "de-DE": "ae63cfe8",
+      "en-US": "0602dddd",
+      "es-ES": "4cda524f",
+      "fr-FR": "1cfe844c",
+      "ja-JP": "87bca502",
+      "ko-KR": "78c229d1",
+      "pt-PT": "ef4355c0",
+      "ru-RU": "88b1ff0a"
+    }
   },
   "快速抽样": {
-    "en-US": "Fast sampling",
+    "en-US": "Quick sampling",
     "es-ES": "Muestreo rápido",
-    "ar-EG": "أخذ عينات سريعة",
+    "ar-EG": "أخذ عينات سريع",
     "pt-PT": "Amostragem rápida",
-    "ru-RU": "быстрая выборка",
-    "ja-JP": "高速サンプリング",
-    "de-DE": "Schnelle Probenahme",
-    "fr-FR": "échantillonnage rapide",
+    "ru-RU": "Быстрая выборка",
+    "ja-JP": "クイックサンプリング",
+    "de-DE": "Schnellstichprobe",
+    "fr-FR": "Échantillonnage rapide",
     "ko-KR": "빠른 샘플링",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(6861-6869)"
     ],
-    "$id": 35922
+    "$id": 35922,
+    "$reviewed": {
+      "ar-EG": "3d348a99",
+      "de-DE": "1c32d684",
+      "en-US": "fbdbd6bd",
+      "es-ES": "24fdce53",
+      "fr-FR": "96bae34b",
+      "ja-JP": "e4fed86d",
+      "ko-KR": "b61e1d3b",
+      "pt-PT": "d0906389",
+      "ru-RU": "c3113d83"
+    }
   },
   "{analyzed} / {total} 已分析": {
     "en-US": "{analyzed} / {total} analyzed",
-    "es-ES": "{analyzed} / {total} analizado",
-    "ar-EG": "{analyzed} / {total} تم تحليلها",
-    "pt-PT": "{analyzed} / {total} analisado",
+    "es-ES": "{analyzed} / {total} analizados",
+    "ar-EG": "تم تحليل {analyzed} / {total}",
+    "pt-PT": "{analyzed} / {total} analisados",
     "ru-RU": "{analyzed} / {total} проанализировано",
-    "ja-JP": "{analyzed} / {total} を分析しました",
+    "ja-JP": "{analyzed} / {total} 分析済み",
     "de-DE": "{analyzed} / {total} analysiert",
     "fr-FR": "{analyzed} / {total} analysés",
     "ko-KR": "{analyzed} / {total} 분석됨",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(7004-7032)"
     ],
-    "$id": 35923
+    "$id": 35923,
+    "$reviewed": {
+      "ar-EG": "b9c31d1a",
+      "de-DE": "65a1b9fd",
+      "en-US": "0b9e1273",
+      "es-ES": "2c9bf719",
+      "fr-FR": "1254183f",
+      "ja-JP": "18967d50",
+      "ko-KR": "f52a1cd6",
+      "pt-PT": "9239d37b",
+      "ru-RU": "9d3dc14c"
+    }
   },
   "重试抽样": {
     "en-US": "Retry sampling",
     "es-ES": "Reintentar muestreo",
-    "ar-EG": "أعد محاولة أخذ العينات",
-    "pt-PT": "Tentar novamente a amostragem",
-    "ru-RU": "повторить выборку",
-    "ja-JP": "サンプリングを再試行する",
-    "de-DE": "Versuchen Sie es erneut mit der Probenahme",
+    "ar-EG": "إعادة أخذ العينات",
+    "pt-PT": "Tentar amostragem novamente",
+    "ru-RU": "Повторить выборку",
+    "ja-JP": "サンプリングを再試行",
+    "de-DE": "Stichprobe wiederholen",
     "fr-FR": "Réessayer l'échantillonnage",
     "ko-KR": "샘플링 재시도",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(7740-7748)"
     ],
-    "$id": 35924
+    "$id": 35924,
+    "$reviewed": {
+      "ar-EG": "4261eeb4",
+      "de-DE": "4849c71e",
+      "en-US": "18585aa2",
+      "es-ES": "2438be34",
+      "fr-FR": "b78e9e00",
+      "ja-JP": "fb9e5380",
+      "ko-KR": "3ad127c3",
+      "pt-PT": "a83f1ce4",
+      "ru-RU": "37a791bf"
+    }
   },
   "高频主题标签": {
-    "en-US": "High Frequency Hashtags",
-    "es-ES": "Hashtags de alta frecuencia",
-    "ar-EG": "علامات التصنيف عالية التردد",
-    "pt-PT": "Hashtags de alta frequência",
-    "ru-RU": "Высокочастотные хэштеги",
-    "ja-JP": "高頻度のハッシュタグ",
-    "de-DE": "Hochfrequente Hashtags",
-    "fr-FR": "Hashtags haute fréquence",
-    "ko-KR": "빈도가 높은 해시태그",
+    "en-US": "Frequent topic tags",
+    "es-ES": "Etiquetas temáticas frecuentes",
+    "ar-EG": "الوسوم الموضوعية المتكررة",
+    "pt-PT": "Etiquetas temáticas frequentes",
+    "ru-RU": "Частые тематические теги",
+    "ja-JP": "頻出トピックタグ",
+    "de-DE": "Häufige Themen-Tags",
+    "fr-FR": "Étiquettes thématiques fréquentes",
+    "ko-KR": "자주 등장하는 주제 태그",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileOverviewCard.tsx(8492-8502)"
     ],
-    "$id": 35925
+    "$id": 35925,
+    "$reviewed": {
+      "ar-EG": "d5399e08",
+      "de-DE": "4d0f72e4",
+      "en-US": "a540e6c9",
+      "es-ES": "8d764a2c",
+      "fr-FR": "31cc1699",
+      "ja-JP": "4c38e163",
+      "ko-KR": "e1636241",
+      "pt-PT": "740acc06",
+      "ru-RU": "80ca20eb"
+    }
   },
   "来自云端缓存": {
     "en-US": "From cloud cache",
@@ -6151,6 +7247,7 @@
       "en-US": "77b96fe8",
       "es-ES": "f006792c",
       "fr-FR": "90196a1f",
+      "ja-JP": "579f280b",
       "ko-KR": "5834eda8",
       "pt-PT": "9f1a5c10",
       "ru-RU": "8a1424f7"

@@ -78,14 +78,25 @@
     "en-US": "Failed to download update, please try again later",
     "es-ES": "No se pudo descargar la actualización, inténtelo de nuevo más tarde",
     "ar-EG": "فشل تنزيل التحديث، يرجى المحاولة مرة أخرى لاحقًا",
-    "pt-PT": "Falha ao baixar a atualização, tente novamente mais tarde",
+    "pt-PT": "Falha ao transferir a atualização, tente novamente mais tarde",
     "ru-RU": "Не удалось загрузить обновление. Повторите попытку позже.",
     "ja-JP": "アップデートのダウンロードに失敗しました。後でもう一度お試しください",
     "de-DE": "Das Update konnte nicht heruntergeladen werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec du téléchargement de la mise à jour, veuillez réessayer plus tard",
     "ko-KR": "업데이트를 다운로드하지 못했습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(5357-5373)"],
-    "$id": 35050
+    "$id": 35050,
+    "$reviewed": {
+      "ar-EG": "f7e07f13",
+      "de-DE": "e9ca0831",
+      "en-US": "5c2ae386",
+      "es-ES": "676d4863",
+      "fr-FR": "0cdc2fb5",
+      "ja-JP": "e99a7469",
+      "ko-KR": "3d8f9d0a",
+      "pt-PT": "0b476f36",
+      "ru-RU": "d423c101"
+    }
   },
   "关于萤核智能文件夹": {
     "en-US": "About Firefly AI Folder",
@@ -112,17 +123,28 @@
     }
   },
   "查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息": {
-    "en-US": "View Firefly smart folder version, engine status, privacy commitment, open source acknowledgments and update information",
-    "es-ES": "Vea la versión de la carpeta inteligente de Firefly, el estado del motor, el compromiso de privacidad, los reconocimientos de código abierto y la información de actualización.",
-    "ar-EG": "عرض إصدار Firefly AI Folder وحالة المحرك والتزام الخصوصية وإقرارات المصدر المفتوح ومعلومات التحديث",
-    "pt-PT": "Visualize a versão da Firefly AI Folder, status do mecanismo, compromisso de privacidade, reconhecimentos de código aberto e informações de atualização",
-    "ru-RU": "Просмотр версии смарт-папки Firefly, состояния ядра, обязательств по конфиденциальности, подтверждений открытого исходного кода и информации об обновлениях.",
-    "ja-JP": "Firefly AI Folderのバージョン、エンジンのステータス、プライバシーへの取り組み、オープンソースの承認および更新情報を表示します。",
-    "de-DE": "Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, die Datenschutzverpflichtung, Open-Source-Bestätigungen und Update-Informationen an",
-    "fr-FR": "Afficher la version du Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
-    "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인 정보 보호 약속, 오픈 소스 승인 및 업데이트 정보를 확인하세요.",
+    "en-US": "View Firefly AI Folder version, engine status, privacy commitment, open-source acknowledgments, and update information",
+    "es-ES": "Ver la versión de Firefly AI Folder, el estado del motor, el compromiso de privacidad, los agradecimientos de código abierto y la información de actualización",
+    "ar-EG": "عرض إصدار Firefly AI Folder وحالة المحرك والتزام الخصوصية وشكر المصدر المفتوح ومعلومات التحديث",
+    "pt-PT": "Ver a versão do Firefly AI Folder, o estado do motor, o compromisso de privacidade, os agradecimentos de código aberto e as informações de atualização",
+    "ru-RU": "Просмотр версии Firefly AI Folder, состояния движка, обязательств по конфиденциальности, благодарностей open-source и информации об обновлениях",
+    "ja-JP": "Firefly AI Folderのバージョン、エンジン状態、プライバシーへの取り組み、オープンソース謝辞および更新情報を表示",
+    "de-DE": "Version von Firefly AI Folder, Engine-Status, Datenschutzverpflichtung, Open-Source-Danksagungen und Update-Informationen anzeigen",
+    "fr-FR": "Afficher la version de Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
+    "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인정보 보호 약속, 오픈 소스 감사 및 업데이트 정보 보기",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(5839-5874)"],
-    "$id": 35051
+    "$id": 35051,
+    "$reviewed": {
+      "ar-EG": "fc7148ee",
+      "de-DE": "6b920525",
+      "en-US": "36f47e1c",
+      "es-ES": "129a7ade",
+      "fr-FR": "e255d875",
+      "ja-JP": "f9f5dc24",
+      "ko-KR": "0c7c497d",
+      "pt-PT": "9beaeb2a",
+      "ru-RU": "338b174a"
+    }
   },
   "萤核智能文件夹": {
     "en-US": "Firefly AI Folder",
@@ -152,17 +174,28 @@
     }
   },
   "本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条": {
-    "en-US": "Local-first AI intelligent file sorting and retrieval assistant automatically keeps messy data organized",
-    "es-ES": "El asistente de recuperación y clasificación de archivos inteligente con IA local mantiene automáticamente organizados los datos desordenados",
-    "ar-EG": "مساعد فرز واسترجاع الملفات الذكي المحلي الأول الذي يعمل بالذكاء الاصطناعي يحافظ تلقائيًا على تنظيم البيانات الفوضوية",
-    "pt-PT": "O assistente local de classificação e recuperação inteligente de arquivos com IA mantém automaticamente os dados confusos organizados",
-    "ru-RU": "Локальный интеллектуальный помощник по сортировке и поиску файлов с искусственным интеллектом автоматически систематизирует беспорядочные данные.",
-    "ja-JP": "ローカル ファースト AI インテリジェントなファイルの並べ替えおよび取得アシスタントにより、乱雑なデータが自動的に整理されます",
-    "de-DE": "Der intelligente Assistent zum Sortieren und Abrufen von Dateien mit lokaler KI sorgt automatisch für die Organisation unordentlicher Daten",
-    "fr-FR": "L'assistant intelligent de tri et de récupération de fichiers IA local permet d'organiser automatiquement les données en désordre",
-    "ko-KR": "로컬 우선 AI 지능형 파일 정렬 및 검색 도우미는 지저분한 데이터를 자동으로 정리합니다.",
+    "en-US": "A local-first AI file organization and retrieval assistant that automatically keeps cluttered files in order",
+    "es-ES": "Asistente inteligente de organización y búsqueda de archivos con IA local que mantiene tus archivos ordenados automáticamente",
+    "ar-EG": "مساعد ذكي محلي أولاً لتنظيم الملفات والبحث عنها بالذكاء الاصطناعي، يحافظ على ترتيب ملفاتك تلقائيًا",
+    "pt-PT": "Assistente inteligente local-first com IA para organização e pesquisa de ficheiros, mantendo tudo organizado automaticamente",
+    "ru-RU": "Локальный ИИ-помощник для умной организации и поиска файлов, автоматически наводящий порядок в ваших материалах",
+    "ja-JP": "ローカル優先のAIスマートファイル整理・検索アシスタント。散らかった資料を自動で整頓します",
+    "de-DE": "Lokaler KI-Assistent für intelligente Dateiorganisation und -suche, der unordentliche Dateien automatisch strukturiert",
+    "fr-FR": "Assistant IA local-first d'organisation et de recherche de fichiers qui met automatiquement de l'ordre dans vos documents",
+    "ko-KR": "로컬 우선 AI 스마트 파일 정리 및 검색 도우미로, 흩어진 자료를 자동으로 깔끔하게 정리합니다",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(6749-6785)"],
-    "$id": 35052
+    "$id": 35052,
+    "$reviewed": {
+      "ar-EG": "4e0b341b",
+      "de-DE": "cbf8ba3e",
+      "en-US": "8e368a0f",
+      "es-ES": "b18edca6",
+      "fr-FR": "74d510b5",
+      "ja-JP": "b81d8242",
+      "ko-KR": "c048fd7b",
+      "pt-PT": "578132fc",
+      "ru-RU": "d386a86c"
+    }
   },
   "版本 {version}": {
     "en-US": "Version {version}",
@@ -264,14 +297,25 @@
     "en-US": "Visit official website",
     "es-ES": "Visitar sitio web oficial",
     "ar-EG": "زيارة الموقع الرسمي",
-    "pt-PT": "Visite o site oficial",
+    "pt-PT": "Visitar o site oficial",
     "ru-RU": "Посетите официальный сайт",
     "ja-JP": "公式ウェブサイトにアクセス",
     "de-DE": "Besuchen Sie die offizielle Website",
     "fr-FR": "Visitez le site officiel",
     "ko-KR": "공식 웹사이트 방문",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(8594-8602)"],
-    "$id": 35053
+    "$id": 35053,
+    "$reviewed": {
+      "ar-EG": "d0e2b998",
+      "de-DE": "1f8a232b",
+      "en-US": "9b586f99",
+      "es-ES": "186d4317",
+      "fr-FR": "3f90e03d",
+      "ja-JP": "cf5c460f",
+      "ko-KR": "7797fd2a",
+      "pt-PT": "bc39ec17",
+      "ru-RU": "4bbaf945"
+    }
   },
   "GitHub": {
     "en-US": "GitHub",
@@ -287,61 +331,111 @@
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
+      "de-DE": "5442e2b6",
+      "en-US": "5442e2b6",
+      "es-ES": "5442e2b6",
+      "fr-FR": "5442e2b6",
+      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
+      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
   "立即下载更新": {
-    "en-US": "Download updates now",
+    "en-US": "Download update now",
     "es-ES": "Descargar actualizaciones ahora",
     "ar-EG": "قم بتنزيل التحديثات الآن",
-    "pt-PT": "Baixe atualizações agora",
+    "pt-PT": "Transferir atualização agora",
     "ru-RU": "Загрузите обновления прямо сейчас",
     "ja-JP": "今すぐアップデートをダウンロード",
     "de-DE": "Jetzt Updates herunterladen",
     "fr-FR": "Téléchargez les mises à jour maintenant",
     "ko-KR": "지금 업데이트 다운로드",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(10599-10609)"],
-    "$id": 35054
+    "$id": 35054,
+    "$reviewed": {
+      "ar-EG": "27d6bb43",
+      "de-DE": "3efb435a",
+      "en-US": "fcfd2726",
+      "es-ES": "3a97b2ee",
+      "fr-FR": "051cb690",
+      "ja-JP": "2aaeb73f",
+      "ko-KR": "0277bc60",
+      "pt-PT": "db825346",
+      "ru-RU": "7a69cf2b"
+    }
   },
   "下载更新中{percent}%": {
-    "en-US": "Downloading updates{percent}%",
-    "es-ES": "Descargando actualizaciones{percent}%",
-    "ar-EG": "تنزيل التحديثات{percent}%",
-    "pt-PT": "Baixando atualizações{percent}%",
-    "ru-RU": "Загрузка обновлений{percent} %",
-    "ja-JP": "アップデートをダウンロードしています{percent}%",
-    "de-DE": "Updates werden heruntergeladen{percent}%",
-    "fr-FR": "Téléchargement des mises à jour{percent}%",
-    "ko-KR": "업데이트 다운로드 중{percent}%",
+    "en-US": "Downloading update {percent}%",
+    "es-ES": "Descargando actualización {percent}%",
+    "ar-EG": "جارٍ تنزيل التحديث {percent}%",
+    "pt-PT": "A transferir atualização {percent}%",
+    "ru-RU": "Загрузка обновления {percent}%",
+    "ja-JP": "アップデートをダウンロード中 {percent}%",
+    "de-DE": "Update wird heruntergeladen {percent}%",
+    "fr-FR": "Téléchargement de la mise à jour {percent} %",
+    "ko-KR": "업데이트 다운로드 중 {percent}%",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(11065-11084)"],
-    "$id": 35055
+    "$id": 35055,
+    "$reviewed": {
+      "ar-EG": "9dd9381f",
+      "de-DE": "acd67533",
+      "en-US": "d926e1fb",
+      "es-ES": "35566f9d",
+      "fr-FR": "dfecd267",
+      "ja-JP": "ea76d91d",
+      "ko-KR": "6e594c5b",
+      "pt-PT": "ef616ec1",
+      "ru-RU": "758b9a09"
+    }
   },
   "重启安装失败，请稍后重试": {
-    "en-US": "Restart installation failed, please try again later.",
-    "es-ES": "Error al reiniciar la instalación, inténtelo de nuevo más tarde.",
-    "ar-EG": "فشلت إعادة تشغيل التثبيت، يرجى المحاولة مرة أخرى لاحقًا.",
-    "pt-PT": "Falha ao reiniciar a instalação. Tente novamente mais tarde.",
-    "ru-RU": "Не удалось перезапустить установку. Повторите попытку позже.",
-    "ja-JP": "インストールの再開に失敗しました。後でもう一度試してください。",
-    "de-DE": "Der Neustart der Installation ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.",
-    "fr-FR": "Échec du redémarrage de l'installation, veuillez réessayer plus tard.",
-    "ko-KR": "설치를 다시 시작하지 못했습니다. 나중에 다시 시도해 주세요.",
+    "en-US": "Failed to restart and install, please try again later",
+    "es-ES": "No se pudo reiniciar para instalar, inténtelo de nuevo más tarde",
+    "ar-EG": "فشلت إعادة التشغيل للتثبيت، يرجى المحاولة مرة أخرى لاحقًا",
+    "pt-PT": "Falha ao reiniciar para instalar, tente novamente mais tarde",
+    "ru-RU": "Не удалось перезапустить для установки. Повторите попытку позже.",
+    "ja-JP": "再起動してインストールできませんでした。後でもう一度お試しください",
+    "de-DE": "Neustart zur Installation fehlgeschlagen. Bitte versuchen Sie es später erneut",
+    "fr-FR": "Échec du redémarrage pour l'installation, veuillez réessayer plus tard",
+    "ko-KR": "재시작 및 설치에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(11913-11929)"],
-    "$id": 35056
+    "$id": 35056,
+    "$reviewed": {
+      "ar-EG": "df4bea89",
+      "de-DE": "bd6cba59",
+      "en-US": "c75e416a",
+      "es-ES": "1b6af6da",
+      "fr-FR": "14d9a329",
+      "ja-JP": "e3384ac5",
+      "ko-KR": "53919b49",
+      "pt-PT": "726913ce",
+      "ru-RU": "f95b74b7"
+    }
   },
   "正在准备安装...": {
     "en-US": "Preparing to install...",
     "es-ES": "Preparándose para instalar...",
     "ar-EG": "جاري التحضير للتثبيت...",
-    "pt-PT": "Preparando para instalar...",
+    "pt-PT": "A preparar a instalação...",
     "ru-RU": "Подготовка к установке...",
     "ja-JP": "インストールの準備をしています...",
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(12344-12357)"],
-    "$id": 35057
+    "$id": 35057,
+    "$reviewed": {
+      "ar-EG": "8a0f8ed2",
+      "de-DE": "fdfa197c",
+      "en-US": "3da70674",
+      "es-ES": "9e0bc755",
+      "fr-FR": "054a2801",
+      "ja-JP": "57a39067",
+      "ko-KR": "6290bdd3",
+      "pt-PT": "4c4767c4",
+      "ru-RU": "055c4945"
+    }
   },
   "立即重启更新": {
     "en-US": "Restart and Update Now",
@@ -349,7 +443,7 @@
     "ar-EG": "إعادة التشغيل الآن للتحديث",
     "pt-PT": "Reiniciar agora para atualizar",
     "ru-RU": "Перезапустить для обновления",
-    "ja-JP": "立即重启更新",
+    "ja-JP": "今すぐ再起動して更新",
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
@@ -361,49 +455,83 @@
       "en-US": "25dea183",
       "es-ES": "c9fffbae",
       "fr-FR": "75112e6c",
+      "ja-JP": "6999c70c",
       "ko-KR": "27c90e83",
       "pt-PT": "82e68fdf",
       "ru-RU": "80508f14"
     }
   },
   "萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。": {
-    "en-US": "Firefly AI Folder was independently polished by seaeye over two years of full-time work. It is still evolving. We welcome communication and feedback at any time.",
-    "es-ES": "Firefly AI Folder fue pulida de forma independiente por seaeye durante dos años de trabajo a tiempo completo. Todavía está evolucionando. Agradecemos la comunicación y los comentarios en cualquier momento.",
-    "ar-EG": "تم صقل Firefly AI Folder بشكل مستقل بواسطة seaeye على مدار عامين من العمل بدوام كامل. انها لا تزال تتطور. نحن نرحب بالتواصل وردود الفعل في أي وقت.",
-    "pt-PT": "Firefly AI Folder foi polido de forma independente pela seaeye ao longo de dois anos de trabalho em tempo integral. Ainda está evoluindo. Agradecemos comunicação e feedback a qualquer momento.",
-    "ru-RU": "Firefly AI Folder была доработана независимой компанией seaeye в течение двух лет постоянной работы. Оно все еще развивается. Мы приветствуем общение и обратную связь в любое время.",
-    "ja-JP": "Firefly AI Folderは、seaeye が 2 年間のフルタイム作業をかけて独自に磨き上げました。それは今も進化し続けています。コミュニケーションやフィードバックはいつでも歓迎いたします。",
-    "de-DE": "Firefly AI Folder wurde von seaeye in zwei Jahren Vollzeitarbeit unabhängig verfeinert. Es entwickelt sich immer noch weiter. Wir freuen uns jederzeit über Kommunikation und Feedback.",
-    "fr-FR": "Firefly AI Folder a été peaufiné indépendamment par Seaeye au cours de deux années de travail à temps plein. Il est encore en évolution. Nous apprécions la communication et les commentaires à tout moment.",
-    "ko-KR": "Firefly AI Folder는 Seaeye가 2년 동안 정규 작업을 통해 독립적으로 다듬었습니다. 그것은 아직도 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
+    "en-US": "Firefly AI Folder was independently crafted by seaeye over two years of full-time work and continues to evolve. Feedback and discussions are always welcome.",
+    "es-ES": "Firefly AI Folder ha sido desarrollado de forma independiente por seaeye durante dos años a tiempo completo y sigue evolucionando. Agradecemos tus comentarios y sugerencias en cualquier momento.",
+    "ar-EG": "تم تطوير Firefly AI Folder بشكل مستقل بواسطة seaeye على مدار عامين من العمل بدوام كامل، ولا يزال في تطور مستمر. نرحب بتواصلكم وملاحظاتكم في أي وقت.",
+    "pt-PT": "O Firefly AI Folder foi desenvolvido de forma independente por seaeye ao longo de dois anos a tempo inteiro e continua a evoluir. Comentários e sugestões são sempre bem-vindos.",
+    "ru-RU": "Firefly AI Folder создавался независимо разработчиком seaeye в течение двух лет полной занятости и продолжает развиваться. Всегда рады общению и обратной связи.",
+    "ja-JP": "Firefly AI Folder は、seaeye が2年間フルタイムで独自に磨き上げた製品で、今も進化を続けています。ご意見やフィードバックはいつでも歓迎します。",
+    "de-DE": "Firefly AI Folder wurde von seaeye über zwei Jahre hinweg in Vollzeit unabhängig entwickelt und wird stetig weiterentwickelt. Feedback und Austausch sind jederzeit willkommen.",
+    "fr-FR": "Firefly AI Folder a été conçu de manière indépendante par seaeye pendant deux ans à temps plein et continue d'évoluer. Vos retours et échanges sont toujours les bienvenus.",
+    "ko-KR": "Firefly AI Folder는 seaeye가 2년간 전업으로 독립 개발했으며 지금도 계속 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(12820-12886)"],
-    "$id": 35059
+    "$id": 35059,
+    "$reviewed": {
+      "ar-EG": "f0581bb7",
+      "de-DE": "1f2abac7",
+      "en-US": "98e54d66",
+      "es-ES": "3d1544f6",
+      "fr-FR": "3858a902",
+      "ja-JP": "10403b43",
+      "ko-KR": "e8b1943d",
+      "pt-PT": "ad179a8b",
+      "ru-RU": "344e5d4e"
+    }
   },
   "桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布": {
-    "en-US": "The core business logic of the desktop is released as open source based on the CC BY-NC-SA 4.0 agreement.",
-    "es-ES": "La lógica empresarial central del escritorio se publica como código abierto según el acuerdo CC BY-NC-SA 4.0.",
-    "ar-EG": "يتم إصدار منطق الأعمال الأساسي لسطح المكتب كمصدر مفتوح استنادًا إلى اتفاقية CC BY-NC-SA 4.0.",
-    "pt-PT": "A principal lógica de negócios do desktop é lançada como código aberto com base no acordo CC BY-NC-SA 4.0.",
-    "ru-RU": "Основная бизнес-логика настольного компьютера выпущена с открытым исходным кодом на основе соглашения CC BY-NC-SA 4.0.",
-    "ja-JP": "デスクトップのコア ビジネス ロジックは、CC BY-NC-SA 4.0 契約に基づいてオープン ソースとしてリリースされます。",
-    "de-DE": "Die Kerngeschäftslogik des Desktops wird als Open Source basierend auf der CC BY-NC-SA 4.0-Vereinbarung veröffentlicht.",
-    "fr-FR": "La logique métier de base du bureau est publiée en open source sur la base de l'accord CC BY-NC-SA 4.0.",
-    "ko-KR": "데스크탑의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 계약을 기반으로 오픈소스로 공개됩니다.",
+    "en-US": "The core business logic of the desktop app is open-sourced under the CC BY-NC-SA 4.0 license.",
+    "es-ES": "La lógica de negocio principal de la aplicación de escritorio se publica como código abierto bajo la licencia CC BY-NC-SA 4.0.",
+    "ar-EG": "يُطرح منطق الأعمال الأساسي لتطبيق سطح المكتب كمصدر مفتوح بموجب ترخيص CC BY-NC-SA 4.0.",
+    "pt-PT": "A lógica de negócio principal da aplicação de ambiente de trabalho é publicada em código aberto sob a licença CC BY-NC-SA 4.0.",
+    "ru-RU": "Основная бизнес-логика десктоп-приложения опубликована с открытым исходным кодом под лицензией CC BY-NC-SA 4.0.",
+    "ja-JP": "デスクトップ版のコアビジネスロジックは、CC BY-NC-SA 4.0 ライセンスのもとでオープンソース公開されています。",
+    "de-DE": "Die zentrale Geschäftslogik der Desktop-App ist als Open Source unter der Lizenz CC BY-NC-SA 4.0 veröffentlicht.",
+    "fr-FR": "La logique métier principale de l'application de bureau est publiée en open source sous licence CC BY-NC-SA 4.0.",
+    "ko-KR": "데스크톱 앱의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 라이선스로 오픈 소스 공개됩니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(13087-13125)"],
-    "$id": 35060
+    "$id": 35060,
+    "$reviewed": {
+      "ar-EG": "506228c3",
+      "de-DE": "643c145d",
+      "en-US": "36c3973a",
+      "es-ES": "c5ce6880",
+      "fr-FR": "094739eb",
+      "ja-JP": "05a69e74",
+      "ko-KR": "f3894fdd",
+      "pt-PT": "9a5b30d8",
+      "ru-RU": "2ac986b5"
+    }
   },
   "© 2026 萤核智能文件夹. All rights reserved.": {
     "en-US": "© 2026 Firefly AI Folder. All rights reserved.",
     "es-ES": "© 2026 Firefly AI Folder. Reservados todos los derechos.",
     "ar-EG": "© 2026 Firefly AI Folder. جميع الحقوق محفوظة.",
-    "pt-PT": "© 2026 Pasta Inteligente Firefly. Todos os direitos reservados.",
-    "ru-RU": "© 2026 Инхэ Смарт-папка. Все права защищены.",
+    "pt-PT": "© 2026 Firefly AI Folder. Todos os direitos reservados.",
+    "ru-RU": "© 2026 Firefly AI Folder. Все права защищены.",
     "ja-JP": "© 2026 Firefly AI Folder。無断転載を禁じます。",
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
     "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(13206-13246)"],
-    "$id": 35061
+    "$id": 35061,
+    "$reviewed": {
+      "ar-EG": "d056c62e",
+      "de-DE": "9103d1c8",
+      "en-US": "9e27b054",
+      "es-ES": "00293265",
+      "fr-FR": "5e14dc5f",
+      "ja-JP": "489bd6e6",
+      "ko-KR": "1604ef7e",
+      "pt-PT": "3aa63ee7",
+      "ru-RU": "67352b3b"
+    }
   },
   "隐私与安全承诺": {
     "en-US": "Privacy and Security Commitment",
@@ -416,85 +544,162 @@
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(13847-13858)"],
-    "$id": 35062
+    "$id": 35062,
+    "$reviewed": {
+      "ar-EG": "ea98e541",
+      "de-DE": "eeadb389",
+      "en-US": "8bda297b",
+      "es-ES": "2ddfe340",
+      "fr-FR": "2ec319e7",
+      "ja-JP": "5bc58c08",
+      "ko-KR": "e45c346c",
+      "pt-PT": "4ad3500d",
+      "ru-RU": "36c82251"
+    }
   },
   "本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录": {
-    "en-US": "Local priority analysis: All analyzes of private directories are completed locally, and no file content or analysis records are uploaded.",
-    "es-ES": "Análisis de prioridad local: todos los análisis de directorios privados se completan localmente y no se carga ningún contenido de archivo ni registros de análisis.",
-    "ar-EG": "تحليل الأولويات المحلية: يتم إكمال جميع تحليلات الدلائل الخاصة محليًا، ولا يتم تحميل أي محتوى ملف أو سجلات تحليل.",
-    "pt-PT": "Análise de prioridade local: todas as análises de diretórios privados são concluídas localmente e nenhum conteúdo de arquivo ou registro de análise é carregado.",
-    "ru-RU": "Анализ локального приоритета: весь анализ частных каталогов выполняется локально, содержимое файлов или записи анализа не загружаются.",
-    "ja-JP": "ローカル優先分析: プライベート ディレクトリの分析はすべてローカルで完了し、ファイル コンテンツや分析レコードはアップロードされません。",
-    "de-DE": "Lokale Prioritätsanalyse: Alle Analysen privater Verzeichnisse werden lokal durchgeführt und es werden keine Dateiinhalte oder Analysedatensätze hochgeladen.",
-    "fr-FR": "Analyse prioritaire locale : toutes les analyses des répertoires privés sont effectuées localement et aucun contenu de fichier ou enregistrement d'analyse n'est téléchargé.",
-    "ko-KR": "로컬 우선순위 분석: 개인 디렉토리에 대한 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
+    "en-US": "Local-first analysis: All analysis of private directories runs locally; no file content or analysis records are uploaded.",
+    "es-ES": "Análisis local-first: todo el análisis de directorios privados se realiza localmente y no se sube ningún contenido de archivo ni registro de análisis.",
+    "ar-EG": "التحليل المحلي أولاً: تتم جميع تحليلات المجلدات الخاصة محليًا، ولا يتم رفع أي محتوى للملفات أو سجلات التحليل.",
+    "pt-PT": "Análise local-first: toda a análise de diretórios privados é feita localmente, sem carregar qualquer conteúdo de ficheiros ou registos de análise.",
+    "ru-RU": "Локальный анализ в приоритете: весь анализ приватных каталогов выполняется локально, содержимое файлов и записи анализа никуда не загружаются.",
+    "ja-JP": "ローカル優先分析：プライベートディレクトリの分析はすべてローカルで完結し、ファイル内容や分析履歴は一切アップロードされません。",
+    "de-DE": "Local-First-Analyse: Alle Analysen privater Verzeichnisse erfolgen lokal; es werden weder Dateiinhalte noch Analyseprotokolle hochgeladen.",
+    "fr-FR": "Analyse locale prioritaire : toute l'analyse des répertoires privés s'effectue en local ; aucun contenu de fichier ni historique d'analyse n'est envoyé.",
+    "ko-KR": "로컬 우선 분석: 개인 디렉터리의 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(14004-14044)"],
-    "$id": 35063
+    "$id": 35063,
+    "$reviewed": {
+      "ar-EG": "4a7934ac",
+      "de-DE": "d85b2d4a",
+      "en-US": "a2ae2242",
+      "es-ES": "b868947b",
+      "fr-FR": "3f34264d",
+      "ja-JP": "01b4e535",
+      "ko-KR": "0cbef386",
+      "pt-PT": "c7725925",
+      "ru-RU": "62e6b97d"
+    }
   },
   "原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件": {
-    "en-US": "Zero damage to original files: Intelligent archiving through virtual directory trees, never moving or tampering with original disk files without authorization",
+    "en-US": "Zero damage to original files: Smart archiving via virtual directory trees without moving or altering original files on disk.",
     "es-ES": "Cero daños a los archivos originales: Archivado inteligente a través de árboles de directorios virtuales, sin mover ni alterar nunca los archivos originales del disco sin autorización",
     "ar-EG": "عدم حدوث أي ضرر للملفات الأصلية: الأرشفة الذكية من خلال أشجار الدليل الظاهري، وعدم نقل ملفات القرص الأصلية أو التلاعب بها دون إذن",
-    "pt-PT": "Dano zero aos arquivos originais: arquivamento inteligente por meio de árvores de diretórios virtuais, nunca movendo ou adulterando os arquivos originais do disco sem autorização",
-    "ru-RU": "Нулевой ущерб исходным файлам: интеллектуальное архивирование с помощью деревьев виртуальных каталогов, никогда не перемещайте и не изменяйте исходные файлы на диске без авторизации.",
+    "pt-PT": "Zero danos nos ficheiros originais: arquivo inteligente através de árvores de diretórios virtuais, sem nunca mover ou alterar os ficheiros originais no disco sem autorização",
+    "ru-RU": "Сохранность исходных файлов: умная организация через виртуальное дерево каталогов без перемещения и изменения исходных файлов на диске.",
     "ja-JP": "オリジナルファイルへのダメージゼロ: 仮想ディレクトリツリーを介したインテリジェントなアーカイブにより、許可なくオリジナルのディスクファイルを移動したり改ざんしたりすることはありません。",
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(14063-14101)"],
-    "$id": 35064
+    "$id": 35064,
+    "$reviewed": {
+      "ar-EG": "93c118e5",
+      "de-DE": "4fa2da0d",
+      "en-US": "15c1deb9",
+      "es-ES": "5b40a92a",
+      "fr-FR": "2017775d",
+      "ja-JP": "91a871b8",
+      "ko-KR": "f7d8659e",
+      "pt-PT": "84504e32",
+      "ru-RU": "3d8132cf"
+    }
   },
   "最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验": {
-    "en-US": "Minimize diagnostic logs: only collect necessary desensitized exception information for troubleshooting and continuous optimization of experience",
-    "es-ES": "Minimice los registros de diagnóstico: recopile únicamente la información de excepción no sensible necesaria para la resolución de problemas y la optimización continua de la experiencia.",
-    "ar-EG": "تقليل سجلات التشخيص: قم فقط بجمع معلومات الاستثناءات الضرورية لاستكشاف الأخطاء وإصلاحها والتحسين المستمر للتجربة",
-    "pt-PT": "Minimize os logs de diagnóstico: colete apenas as informações de exceção dessensibilizadas necessárias para solução de problemas e otimização contínua da experiência",
-    "ru-RU": "Сведите к минимуму журналы диагностики: собирайте только необходимую десенсибилизированную информацию об исключениях для устранения неполадок и непрерывной оптимизации работы.",
-    "ja-JP": "診断ログを最小限に抑える: トラブルシューティングとエクスペリエンスの継続的な最適化に必要な感度の低い例外情報のみを収集します。",
-    "de-DE": "Minimieren Sie Diagnoseprotokolle: Sammeln Sie nur die erforderlichen desensibilisierten Ausnahmeinformationen zur Fehlerbehebung und kontinuierlichen Optimierung des Erlebnisses",
-    "fr-FR": "Réduisez les journaux de diagnostic : collectez uniquement les informations d'exception désensibilisées nécessaires au dépannage et à l'optimisation continue de l'expérience.",
-    "ko-KR": "진단 로그 최소화: 문제 해결 및 지속적인 경험 최적화를 위해 필요한 둔감한 예외 정보만 수집합니다.",
+    "en-US": "Minimal diagnostic logs: Only essential anonymized error details are collected for troubleshooting and continuous improvement.",
+    "es-ES": "Registros de diagnóstico mínimos: solo se recopila la información de errores anonimizada necesaria para solucionar problemas y mejorar la experiencia.",
+    "ar-EG": "تقليل سجلات التشخيص: لا يتم جمع سوى معلومات الأخطاء الضرورية بعد إخفاء البيانات الحساسة لاستكشاف الأعطال وتحسين التجربة.",
+    "pt-PT": "Registos de diagnóstico mínimos: recolhemos apenas informações de erros anonimizadas essenciais para resolução de problemas e melhoria contínua.",
+    "ru-RU": "Минимальные журналы диагностики: собираются только необходимые обезличенные данные об ошибках для устранения сбоев и улучшения работы.",
+    "ja-JP": "最小限の診断ログ：障害調査と体験の継続的な改善に必要な匿名化済みの例外情報のみを収集します。",
+    "de-DE": "Minimale Diagnoseprotokolle: Es werden nur notwendige anonymisierte Fehlerinformationen zur Fehlerbehebung und kontinuierlichen Verbesserung erfasst.",
+    "fr-FR": "Journaux de diagnostic minimaux : seules les informations d'erreur anonymisées nécessaires au dépannage et à l'amélioration continue sont collectées.",
+    "ko-KR": "진단 로그 최소화: 문제 해결과 지속적인 품질 개선에 필요한 비식별화된 오류 정보만 수집합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(14120-14158)"],
-    "$id": 35065
+    "$id": 35065,
+    "$reviewed": {
+      "ar-EG": "fb7acf68",
+      "de-DE": "613d8ff3",
+      "en-US": "d6e1182e",
+      "es-ES": "ab88a68a",
+      "fr-FR": "49fba10e",
+      "ja-JP": "3bad82b3",
+      "ko-KR": "45b1778c",
+      "pt-PT": "f4bf3ffe",
+      "ru-RU": "d53ecccd"
+    }
   },
   "数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查": {
     "en-US": "Data will never be leaked: user data will never be shared with any third party, and the core business logic is open source and can be reviewed.",
     "es-ES": "Los datos nunca se filtrarán: los datos de los usuarios nunca se compartirán con terceros y la lógica empresarial central es de código abierto y se puede revisar.",
     "ar-EG": "لن يتم تسريب البيانات أبدًا: لن تتم مشاركة بيانات المستخدم مع أي طرف ثالث، ومنطق العمل الأساسي مفتوح المصدر ويمكن مراجعته.",
-    "pt-PT": "Os dados nunca serão vazados: os dados do usuário nunca serão compartilhados com terceiros e a lógica comercial principal é de código aberto e pode ser revisada.",
-    "ru-RU": "Данные никогда не будут утечек: пользовательские данные никогда не будут переданы третьим лицам, а основная бизнес-логика имеет открытый исходный код и может быть просмотрена.",
+    "pt-PT": "Os dados nunca são divulgados: os dados do utilizador nunca são partilhados com terceiros e a lógica de negócio principal é de código aberto e auditável.",
+    "ru-RU": "Никаких утечек данных: пользовательские данные никогда не передаются третьим лицам, а основная бизнес-логика открыта для аудита.",
     "ja-JP": "データが漏洩することはありません。ユーザー データが第三者と共有されることはありません。また、コアとなるビジネス ロジックはオープンソースであり、レビューすることができます。",
-    "de-DE": "Daten werden niemals verloren gehen: Benutzerdaten werden niemals an Dritte weitergegeben, und die Kerngeschäftslogik ist Open Source und kann überprüft werden.",
+    "de-DE": "Keine Datenweitergabe: Benutzerdaten werden niemals an Dritte weitergegeben, und die zentrale Geschäftslogik ist als Open Source überprüfbar.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(14177-14214)"],
-    "$id": 35066
+    "$id": 35066,
+    "$reviewed": {
+      "ar-EG": "146a4107",
+      "de-DE": "5c9f72e8",
+      "en-US": "eb80ee43",
+      "es-ES": "e7956cca",
+      "fr-FR": "30308f10",
+      "ja-JP": "19722189",
+      "ko-KR": "3efb9635",
+      "pt-PT": "df2aac21",
+      "ru-RU": "4a96b834"
+    }
   },
   "支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景": {
     "en-US": "Support offline operation: The enterprise version supports complete offline deployment on pure intranet to meet high security compliance scenarios",
     "es-ES": "Admite operación fuera de línea: la versión empresarial admite una implementación fuera de línea completa en una intranet pura para cumplir con escenarios de cumplimiento de alta seguridad.",
     "ar-EG": "دعم التشغيل دون اتصال: يدعم إصدار المؤسسة النشر الكامل دون اتصال بالإنترنت على شبكة داخلية خالصة لتلبية سيناريوهات الامتثال عالي الأمان",
-    "pt-PT": "Suporta operação off-line: a versão empresarial oferece suporte à implantação off-line completa em intranet pura para atender a cenários de conformidade de alta segurança",
+    "pt-PT": "Suporte para funcionamento offline: a edição empresarial suporta implementação totalmente offline em intranet isolada para cenários de elevada conformidade de segurança",
     "ru-RU": "Поддержка автономной работы. Корпоративная версия поддерживает полное автономное развертывание в чистой интрасети для соответствия сценариям с высоким уровнем безопасности.",
     "ja-JP": "オフライン操作のサポート: エンタープライズ バージョンは、高度なセキュリティ コンプライアンス シナリオに対応するため、純粋なイントラネット上での完全なオフライン展開をサポートします。",
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(14233-14268)"],
-    "$id": 35067
+    "$id": 35067,
+    "$reviewed": {
+      "ar-EG": "e6725b7d",
+      "de-DE": "0693aff2",
+      "en-US": "61e00570",
+      "es-ES": "bd640606",
+      "fr-FR": "1c635142",
+      "ja-JP": "dac4b0c8",
+      "ko-KR": "d6df5ff2",
+      "pt-PT": "8c621b4a",
+      "ru-RU": "a249bd9d"
+    }
   },
   "开源致谢": {
     "en-US": "Open Source Acknowledgments",
     "es-ES": "Agradecimientos de código abierto",
     "ar-EG": "شكر وتقدير مفتوح المصدر",
     "pt-PT": "Agradecimentos de código aberto",
-    "ru-RU": "Благодарности с открытым исходным кодом",
+    "ru-RU": "Благодарности проектам с открытым исходным кодом",
     "ja-JP": "オープンソースの謝辞",
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15167-15175)"],
-    "$id": 35068
+    "$id": 35068,
+    "$reviewed": {
+      "ar-EG": "454a81ac",
+      "de-DE": "688786c7",
+      "en-US": "5b997401",
+      "es-ES": "1abbe195",
+      "fr-FR": "72ebcec3",
+      "ja-JP": "0fd8e761",
+      "ko-KR": "35777cbb",
+      "pt-PT": "8b936e1b",
+      "ru-RU": "4419017a"
+    }
   },
   "Open Source Notices": {
     "en-US": "Open Source Notices",
@@ -507,33 +712,66 @@
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069
+    "$id": 35069,
+    "$reviewed": {
+      "ar-EG": "35c4a4ef",
+      "de-DE": "35c4a4ef",
+      "en-US": "35c4a4ef",
+      "es-ES": "35c4a4ef",
+      "fr-FR": "35c4a4ef",
+      "ja-JP": "35c4a4ef",
+      "ko-KR": "35c4a4ef",
+      "pt-PT": "35c4a4ef",
+      "ru-RU": "35c4a4ef"
+    }
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
     "es-ES": "Gracias a los siguientes destacados proyectos y comunidades de código abierto por sus continuas contribuciones (extractos de algunas dependencias principales):",
     "ar-EG": "شكرًا للمشاريع والمجتمعات مفتوحة المصدر المتميزة التالية لمساهماتها المستمرة (مقتطفات من بعض التبعيات الأساسية):",
-    "pt-PT": "Agradecemos aos seguintes excelentes projetos e comunidades de código aberto por suas contribuições contínuas (trechos de algumas dependências principais):",
+    "pt-PT": "Agradecemos aos seguintes excelentes projetos e comunidades de código aberto pelas suas contribuições contínuas (excerto de algumas dependências principais):",
     "ru-RU": "Благодарим следующие выдающиеся проекты и сообщества с открытым исходным кодом за их постоянный вклад (выдержки из некоторых основных зависимостей):",
-    "ja-JP": "以下の優れたオープンソース プロジェクトとコミュニティの継続的な貢献に感謝します (いくつかの主要な依存関係の抜粋)。",
+    "ja-JP": "以下の優れたオープンソースプロジェクトとコミュニティの継続的な貢献に感謝します（主要な依存関係の一部抜粋）：",
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
-    "ko-KR": "지속적인 기여를 해주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌).",
+    "ko-KR": "지속적인 기여를 해 주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌):",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15507-15540)"],
-    "$id": 35070
+    "$id": 35070,
+    "$reviewed": {
+      "ar-EG": "9c2fd37f",
+      "de-DE": "56e8907e",
+      "en-US": "45cf1eaf",
+      "es-ES": "09ec9e7a",
+      "fr-FR": "f8cd931e",
+      "ja-JP": "e2138d4b",
+      "ko-KR": "16ccc45e",
+      "pt-PT": "3ed71303",
+      "ru-RU": "c59e55f8"
+    }
   },
   "完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。": {
-    "en-US": "The complete dependency list and license statement are subject to the source code warehouse package.json and each project license.",
-    "es-ES": "La lista completa de dependencias y la declaración de licencia están sujetas al paquete de almacén del código fuente.json y a cada licencia de proyecto.",
-    "ar-EG": "تخضع قائمة التبعيات الكاملة وبيان الترخيص إلى حزمة مستودع الكود المصدري package.json وكل ترخيص مشروع.",
-    "pt-PT": "A lista completa de dependências e a declaração de licença estão sujeitas ao código-fonte do warehouse package.json e a cada licença do projeto.",
-    "ru-RU": "Полный список зависимостей и заявление о лицензии регулируются пакетом package.json хранилища исходного кода и лицензией каждого проекта.",
-    "ja-JP": "完全な依存関係リストとライセンス ステートメントは、ソース コード ウェアハウス package.json と各プロジェクト ライセンスの対象となります。",
-    "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzerklärung unterliegen dem Quellcode-Warehouse package.json und jeder Projektlizenz.",
-    "fr-FR": "La liste complète des dépendances et la déclaration de licence sont soumises au code source Warehouse package.json et à chaque licence de projet.",
-    "ko-KR": "전체 종속성 목록과 라이선스 설명에는 소스 코드 웨어하우스 package.json 및 각 프로젝트 라이선스가 적용됩니다.",
+    "en-US": "The complete dependency list and license notices are governed by package.json in the source repository and each project's license.",
+    "es-ES": "La lista completa de dependencias y las declaraciones de licencia se rigen por el archivo package.json del repositorio fuente y la licencia de cada proyecto.",
+    "ar-EG": "تُعتمد قائمة التبعيات الكاملة وإشعارات التراخيص وفقًا لملف package.json في مستودع الشيفرة المصدرية وترخيص كل مشروع.",
+    "pt-PT": "A lista completa de dependências e as declarações de licença regem-se pelo ficheiro package.json no repositório de código-fonte e pela licença de cada projeto.",
+    "ru-RU": "Полный список зависимостей и лицензионные уведомления определяются файлом package.json в репозитории исходного кода и лицензиями соответствующих проектов.",
+    "ja-JP": "完全な依存関係一覧およびライセンス表示は、ソースリポジトリの package.json および各プロジェクトのライセンスに準拠します。",
+    "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
+    "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
+    "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(16382-16426)"],
-    "$id": 35071
+    "$id": 35071,
+    "$reviewed": {
+      "ar-EG": "afffb0e0",
+      "de-DE": "22b4c415",
+      "en-US": "3a2f373c",
+      "es-ES": "87784445",
+      "fr-FR": "e6d807fa",
+      "ja-JP": "34480981",
+      "ko-KR": "6dc95142",
+      "pt-PT": "3f694eed",
+      "ru-RU": "c28676c5"
+    }
   },
   "关闭": {
     "en-US": "Close",
@@ -571,20 +809,31 @@
     }
   },
   "保存自定义提示词失败": {
-    "en-US": "Failed to save custom prompt words",
-    "es-ES": "No se pudieron guardar las palabras de aviso personalizadas",
-    "ar-EG": "فشل في حفظ كلمات المطالبة المخصصة",
-    "pt-PT": "Falha ao salvar palavras de prompt personalizadas",
-    "ru-RU": "Не удалось сохранить пользовательские слова-подсказки.",
-    "ja-JP": "カスタム プロンプトの単語を保存できませんでした",
-    "de-DE": "Benutzerdefinierte Eingabeaufforderungswörter konnten nicht gespeichert werden",
-    "fr-FR": "Échec de l'enregistrement des mots d'invite personnalisés",
-    "ko-KR": "맞춤 프롬프트 단어를 저장하지 못했습니다.",
+    "en-US": "Failed to save custom prompt",
+    "es-ES": "No se pudo guardar el prompt personalizado",
+    "ar-EG": "فشل حفظ المطالبة المخصصة",
+    "pt-PT": "Falha ao guardar o prompt personalizado",
+    "ru-RU": "Не удалось сохранить пользовательский промпт",
+    "ja-JP": "カスタムプロンプトの保存に失敗しました",
+    "de-DE": "Benutzerdefinierter Prompt konnte nicht gespeichert werden",
+    "fr-FR": "Échec de l'enregistrement du prompt personnalisé",
+    "ko-KR": "사용자 지정 프롬프트 저장에 실패했습니다",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6822-6836)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7525-7539)"
     ],
-    "$id": 34983
+    "$id": 34983,
+    "$reviewed": {
+      "ar-EG": "cd896659",
+      "de-DE": "436cff83",
+      "en-US": "ac557c1a",
+      "es-ES": "ae2c54a6",
+      "fr-FR": "71f69240",
+      "ja-JP": "55e4b8c9",
+      "ko-KR": "018e79b1",
+      "pt-PT": "d0da3915",
+      "ru-RU": "08d95880"
+    }
   },
   "示例：为喜剧故事多加分；为技术指标降低权重; 多模态内容描述着重人物关系, 翻译为{activeLanguage}": {
     "en-US": "Examples: Add more points to comedy stories; reduce the weight of technical indicators; multi-modal content description focuses on character relationships, translated as {activeLanguage}",
@@ -724,14 +973,25 @@
     "en-US": "This step is not enabled in the current directory analysis mode. It will automatically take effect after switching to the corresponding analysis mode.",
     "es-ES": "Este paso no está habilitado en el modo de análisis de directorio actual. Entrará en vigor automáticamente después de cambiar al modo de análisis correspondiente.",
     "ar-EG": "لم يتم تمكين هذه الخطوة في وضع تحليل الدليل الحالي. وسيصبح ساري المفعول تلقائيًا بعد التبديل إلى وضع التحليل المقابل.",
-    "pt-PT": "Esta etapa não está habilitada no modo de análise de diretório atual. Ele entrará em vigor automaticamente após mudar para o modo de análise correspondente.",
-    "ru-RU": "Этот шаг неактивен в текущем режиме анализа каталога. Оно автоматически вступит в силу после перехода в соответствующий режим анализа.",
+    "pt-PT": "Esta etapa não está ativada no modo de análise de diretório atual. Entrará em vigor automaticamente ao mudar para o modo de análise correspondente.",
+    "ru-RU": "Этот шаг не включён в текущем режиме анализа каталога. Он автоматически вступит в силу после переключения на соответствующий режим анализа.",
     "ja-JP": "このステップは、現在のディレクトリ分析モードでは有効になりません。対応する分析モードに切り替えると、自動的に有効になります。",
-    "de-DE": "Dieser Schritt ist im aktuellen Verzeichnisanalysemodus nicht aktiviert. Sie wird automatisch nach dem Wechsel in den entsprechenden Analysemodus wirksam.",
-    "fr-FR": "Cette étape n'est pas activée dans le mode d'analyse d'annuaire actuel. Il prendra automatiquement effet après le passage au mode d'analyse correspondant.",
+    "de-DE": "Dieser Schritt ist im aktuellen Verzeichnisanalysemodus nicht aktiviert. Er wird automatisch wirksam, sobald Sie in den entsprechenden Analysemodus wechseln.",
+    "fr-FR": "Cette étape n'est pas activée dans le mode d'analyse de répertoire actuel. Elle prendra automatiquement effet après le passage au mode d'analyse correspondant.",
     "ko-KR": "현재 디렉터리 분석 모드에서는 이 단계가 활성화되지 않습니다. 해당 분석 모드로 전환하면 자동으로 적용됩니다.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13713-13746)"],
-    "$id": 34984
+    "$id": 34984,
+    "$reviewed": {
+      "ar-EG": "f23741d2",
+      "de-DE": "2a863c8a",
+      "en-US": "41072675",
+      "es-ES": "c7fa328e",
+      "fr-FR": "be0a7724",
+      "ja-JP": "67e83b25",
+      "ko-KR": "6e69a3ed",
+      "pt-PT": "0138aff2",
+      "ru-RU": "a11f7e82"
+    }
   },
   "留空则使用默认提示词模板": {
     "en-US": "If left blank, the default prompt template will be used",
@@ -761,36 +1021,58 @@
     }
   },
   "已配置当前目录自定义提示词": {
-    "en-US": "Custom prompt words for the current directory have been configured",
-    "es-ES": "Se han configurado palabras de aviso personalizadas para el directorio actual",
-    "ar-EG": "تم تكوين كلمات المطالبة المخصصة للدليل الحالي",
-    "pt-PT": "Palavras de prompt personalizadas para o diretório atual foram configuradas",
-    "ru-RU": "Пользовательские слова подсказки для текущего каталога настроены.",
-    "ja-JP": "現在のディレクトリのカスタム プロンプト ワードが設定されました",
-    "de-DE": "Benutzerdefinierte Eingabeaufforderungswörter für das aktuelle Verzeichnis wurden konfiguriert",
-    "fr-FR": "Des mots d'invite personnalisés pour le répertoire actuel ont été configurés",
-    "ko-KR": "현재 디렉터리에 대한 사용자 정의 프롬프트 단어가 구성되었습니다.",
+    "en-US": "Custom prompt configured for current directory",
+    "es-ES": "Prompt personalizado configurado para el directorio actual",
+    "ar-EG": "تم تكوين مطالبة مخصصة للدليل الحالي",
+    "pt-PT": "Prompt personalizado configurado para o diretório atual",
+    "ru-RU": "Настроен пользовательский промпт для текущего каталога",
+    "ja-JP": "現在のディレクトリにカスタムプロンプトが設定されています",
+    "de-DE": "Benutzerdefinierter Prompt für das aktuelle Verzeichnis konfiguriert",
+    "fr-FR": "Prompt personnalisé configuré pour le répertoire actuel",
+    "ko-KR": "현재 디렉터리에 사용자 지정 프롬프트가 구성됨",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13833-13850)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(15036-15053)"
     ],
-    "$id": 34985
+    "$id": 34985,
+    "$reviewed": {
+      "ar-EG": "34866c12",
+      "de-DE": "2f654c18",
+      "en-US": "0d59df40",
+      "es-ES": "f16bc716",
+      "fr-FR": "916e64fd",
+      "ja-JP": "9e5409ee",
+      "ko-KR": "e3a8f4a9",
+      "pt-PT": "84ce1258",
+      "ru-RU": "a6cebd47"
+    }
   },
   "当前沿用工作流默认提示词": {
-    "en-US": "Currently using workflow default prompt words",
-    "es-ES": "Actualmente se utilizan palabras de aviso predeterminadas del flujo de trabajo",
-    "ar-EG": "يتم حاليًا استخدام كلمات المطالبة الافتراضية لسير العمل",
-    "pt-PT": "Atualmente usando palavras de prompt padrão do fluxo de trabalho",
-    "ru-RU": "В настоящее время используются слова приглашения рабочего процесса по умолчанию",
-    "ja-JP": "現在、ワークフローのデフォルトのプロンプトワードを使用しています",
-    "de-DE": "Derzeit werden standardmäßige Eingabeaufforderungswörter für den Workflow verwendet",
-    "fr-FR": "Utilisation actuelle des mots d'invite par défaut du flux de travail",
-    "ko-KR": "현재 워크플로 기본 프롬프트 단어를 사용 중입니다.",
+    "en-US": "Using workflow default prompt",
+    "es-ES": "Usando el prompt predeterminado del flujo de trabajo",
+    "ar-EG": "يُستخدم حاليًا المطالبة الافتراضية لسير العمل",
+    "pt-PT": "A utilizar o prompt predefinido do fluxo de trabalho",
+    "ru-RU": "Используется стандартный промпт рабочего процесса",
+    "ja-JP": "ワークフローのデフォルトプロンプトを使用中",
+    "de-DE": "Standard-Prompt des Workflows wird verwendet",
+    "fr-FR": "Prompt par défaut du flux de travail utilisé",
+    "ko-KR": "워크플로 기본 프롬프트 사용 중",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13863-13879)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(15087-15103)"
     ],
-    "$id": 34986
+    "$id": 34986,
+    "$reviewed": {
+      "ar-EG": "7013fca1",
+      "de-DE": "4a79be82",
+      "en-US": "2073b9a5",
+      "es-ES": "10dff1b2",
+      "fr-FR": "52731aa4",
+      "ja-JP": "89e71ac8",
+      "ko-KR": "f04023b4",
+      "pt-PT": "11402c0d",
+      "ru-RU": "899a89a1"
+    }
   },
   "生成式提示词": {
     "en-US": "Generative prompt words",
@@ -798,7 +1080,7 @@
     "ar-EG": "الكلمات السريعة التوليدية",
     "pt-PT": "Palavras de alerta generativas",
     "ru-RU": "порождающие слова-подсказки",
-    "ja-JP": "生成的なプロンプトワード",
+    "ja-JP": "生成プロンプト",
     "de-DE": "Generative Aufforderungswörter",
     "fr-FR": "Mots d'invite génératifs",
     "ko-KR": "생성 프롬프트 단어",
@@ -814,6 +1096,7 @@
       "en-US": "52541df0",
       "es-ES": "49045b81",
       "fr-FR": "6bd66b3f",
+      "ja-JP": "7fa0e142",
       "ko-KR": "330d2bd3",
       "pt-PT": "781d185d",
       "ru-RU": "ac52c2cf"
@@ -895,17 +1178,28 @@
     }
   },
   "请先选择一个工作目录，再为其配置独立生效的自定义提示词。": {
-    "en-US": "Please select a working directory first, and then configure an independently effective custom prompt word for it.",
-    "es-ES": "Primero seleccione un directorio de trabajo y luego configure una palabra de aviso personalizada efectiva de forma independiente para él.",
-    "ar-EG": "الرجاء تحديد دليل العمل أولاً، ثم تكوين كلمة مطالبة مخصصة فعالة بشكل مستقل له.",
-    "pt-PT": "Selecione primeiro um diretório de trabalho e, em seguida, configure uma palavra de prompt personalizada com eficácia independente para ele.",
-    "ru-RU": "Сначала выберите рабочий каталог, а затем настройте для него независимое эффективное слово-подсказку.",
-    "ja-JP": "まず作業ディレクトリを選択してから、そのディレクトリに対して個別に有効なカスタム プロンプト ワードを構成してください。",
-    "de-DE": "Bitte wählen Sie zunächst ein Arbeitsverzeichnis aus und konfigurieren Sie dann ein unabhängig wirksames benutzerdefiniertes Eingabeaufforderungswort dafür.",
-    "fr-FR": "Veuillez d'abord sélectionner un répertoire de travail, puis configurer un mot d'invite personnalisé et efficace de manière indépendante.",
-    "ko-KR": "먼저 작업 디렉터리를 선택한 다음 해당 디렉터리에 대해 독립적으로 유효한 사용자 정의 프롬프트 단어를 구성하십시오.",
+    "en-US": "Please select a working directory first, then configure an independent custom prompt for it.",
+    "es-ES": "Seleccione primero un directorio de trabajo y luego configure un prompt personalizado independiente para él.",
+    "ar-EG": "يرجى تحديد دليل عمل أولاً، ثم تكوين مطالبة مخصصة مستقلة له.",
+    "pt-PT": "Selecione primeiro um diretório de trabalho e, em seguida, configure um prompt personalizado independente para o mesmo.",
+    "ru-RU": "Сначала выберите рабочий каталог, а затем настройте для него независимый пользовательский промпт.",
+    "ja-JP": "まず作業ディレクトリを選択してから、そのディレクトリ専用のカスタムプロンプトを設定してください。",
+    "de-DE": "Wählen Sie zuerst ein Arbeitsverzeichnis aus und konfigurieren Sie dann einen eigenständigen benutzerdefinierten Prompt dafür.",
+    "fr-FR": "Veuillez d'abord sélectionner un répertoire de travail, puis configurer un prompt personnalisé indépendant pour celui-ci.",
+    "ko-KR": "먼저 작업 디렉터리를 선택한 다음 해당 디렉터리에 독립적으로 적용되는 사용자 지정 프롬프트를 구성하세요.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(15238-15270)"],
-    "$id": 34988
+    "$id": 34988,
+    "$reviewed": {
+      "ar-EG": "48d6a7c1",
+      "de-DE": "28d22bd0",
+      "en-US": "86858c8d",
+      "es-ES": "f0609b17",
+      "fr-FR": "c3924dac",
+      "ja-JP": "1a4c61b7",
+      "ko-KR": "72e2f229",
+      "pt-PT": "060f6b21",
+      "ru-RU": "9f19a185"
+    }
   },
   "生成式引擎当前未开启，提示词暂不生效": {
     "en-US": "The generative engine is currently not enabled, and the prompt words are not currently in effect.",
@@ -1007,33 +1301,52 @@
     }
   },
   "当前使用轻量本地引擎，建议单条提示词精简至 100 字以内，只写最核心的命名或评分偏好，避免规则过长导致偏离。": {
-    "en-US": "Currently, a lightweight local engine is used. It is recommended that a single prompt word should be shortened to less than 100 words, and only the most core naming or scoring preferences should be written to avoid deviations caused by overly long rules.",
-    "es-ES": "Actualmente se utiliza un motor local ligero. Se recomienda acortar una sola palabra pauta a menos de 100 palabras, y solo se deben escribir las preferencias de nomenclatura o puntuación más básicas para evitar desviaciones causadas por reglas demasiado largas.",
-    "ar-EG": "حاليا، يتم استخدام محرك محلي خفيف الوزن. من المستحسن أن يتم اختصار الكلمة السريعة الواحدة إلى أقل من 100 كلمة، ويجب كتابة تفضيلات التسمية أو التسجيل الأساسية فقط لتجنب الانحرافات الناجمة عن القواعد الطويلة للغاية.",
+    "en-US": "Using the lightweight local engine. Keep each prompt concise (under 100 characters) and include only core naming or scoring preferences to avoid drift from overly long rules.",
+    "es-ES": "Se está utilizando el motor local ligero. Se recomienda mantener cada prompt por debajo de 100 caracteres e incluir solo las preferencias esenciales de nomenclatura o puntuación para evitar desviaciones.",
+    "ar-EG": "يُستخدم حاليًا المحرك المحلي الخفيف. يُنصح باختصار كل مطالبة إلى أقل من 100 حرف والاقتصار على تفضيلات التسمية أو التقييم الأساسية لتجنب الانحراف بسبب طول القواعد.",
     "pt-PT": "Atualmente, um mecanismo local leve é usado. Recomenda-se que uma única palavra de prompt seja encurtada para menos de 100 palavras, e apenas as preferências mais básicas de nomenclatura ou pontuação sejam escritas para evitar desvios causados por regras excessivamente longas.",
-    "ru-RU": "В настоящее время используется облегченный местный двигатель. Рекомендуется сокращать одно слово подсказки до менее чем 100 слов и записывать только самые основные параметры именования или оценки, чтобы избежать отклонений, вызванных слишком длинными правилами.",
-    "ja-JP": "現在、軽量のローカル エンジンが使用されています。 1 つのプロンプト単語は 100 単語未満に短縮し、長すぎるルールによって生じる逸脱を避けるために、最も核となる名前付けまたはスコア設定のみを記述することをお勧めします。",
-    "de-DE": "Derzeit wird eine leichte lokale Engine verwendet. Es wird empfohlen, ein einzelnes Eingabeaufforderungswort auf weniger als 100 Wörter zu kürzen und nur die wichtigsten Benennungs- oder Bewertungspräferenzen zu schreiben, um Abweichungen durch zu lange Regeln zu vermeiden.",
-    "fr-FR": "Actuellement, un moteur local léger est utilisé. Il est recommandé qu'un seul mot d'invite soit raccourci à moins de 100 mots, et que seules les préférences de dénomination ou de notation les plus essentielles soient écrites pour éviter les écarts causés par des règles trop longues.",
-    "ko-KR": "현재는 경량 로컬 엔진이 사용됩니다. 단일 프롬프트 단어는 100 단어 미만으로 줄여야 하며, 지나치게 긴 규칙으로 인해 발생하는 편차를 피하기 위해 가장 핵심적인 이름 지정 또는 채점 기본 설정만 작성하는 것이 좋습니다.",
+    "ru-RU": "Сейчас используется лёгкий локальный движок. Рекомендуется сократить каждый промпт до 100 символов и указывать только ключевые предпочтения именования или оценки, чтобы слишком длинные правила не вызывали отклонений.",
+    "ja-JP": "現在、軽量ローカルエンジンを使用しています。ルールが長すぎて意図から逸れるのを防ぐため、各プロンプトは100文字以内に収め、最も重要な命名や評価の指針のみを記述することを推奨します。",
+    "de-DE": "Derzeit wird die ressourcenschonende lokale Engine verwendet. Halten Sie jeden Prompt möglichst unter 100 Zeichen und nennen Sie nur die wichtigsten Benennungs- oder Bewertungspräferenzen, um Abweichungen durch zu lange Regeln zu vermeiden.",
+    "fr-FR": "Le moteur local léger est actuellement utilisé. Il est conseillé de limiter chaque prompt à moins de 100 caractères et de n'indiquer que les préférences essentielles de nommage ou de notation afin d'éviter toute dérive.",
+    "ko-KR": "현재 경량 로컬 엔진을 사용 중입니다. 규칙이 너무 길어 의도와 벗어나는 것을 방지하려면 각 프롬프트를 100자 이내로 간결하게 작성하고 핵심 명명 또는 평가 기준만 입력하는 것이 좋습니다.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(17016-17094)"],
     "$id": 34989,
     "$reviewed": {
-      "pt-PT": "fd98e404"
+      "ar-EG": "3a07057e",
+      "de-DE": "15bb9c3f",
+      "en-US": "e5980b59",
+      "es-ES": "145659c1",
+      "fr-FR": "a40fd372",
+      "ja-JP": "6061b9c9",
+      "ko-KR": "8a5407e6",
+      "pt-PT": "fd98e404",
+      "ru-RU": "9da46870"
     }
   },
   "当前配置仅针对所选工作目录独立生效；绑定工作流时自动继承工作流默认提示词，修改后可随时一键恢复默认。": {
-    "en-US": "The current configuration only takes effect independently for the selected working directory; the default prompt word of the workflow is automatically inherited when binding the workflow, and can be restored to the default with one click at any time after modification.",
-    "es-ES": "La configuración actual sólo tiene efecto de forma independiente para el directorio de trabajo seleccionado; la palabra de aviso predeterminada del flujo de trabajo se hereda automáticamente al vincular el flujo de trabajo y se puede restaurar al valor predeterminado con un clic en cualquier momento después de la modificación.",
-    "ar-EG": "لا يسري التكوين الحالي إلا بشكل مستقل بالنسبة لدليل العمل المحدد؛ يتم توريث كلمة المطالبة الافتراضية لسير العمل تلقائيًا عند ربط سير العمل، ويمكن استعادتها إلى الكلمة الافتراضية بنقرة واحدة في أي وقت بعد التعديل.",
-    "pt-PT": "A configuração atual só entra em vigor de forma independente para o diretório de trabalho selecionado; a palavra de prompt padrão do fluxo de trabalho é herdada automaticamente ao vincular o fluxo de trabalho e pode ser restaurada ao padrão com um clique a qualquer momento após a modificação.",
-    "ru-RU": "Текущая конфигурация вступает в силу независимо только для выбранного рабочего каталога; слово приглашения рабочего процесса по умолчанию автоматически наследуется при привязке рабочего процесса и может быть восстановлено до значения по умолчанию одним щелчком мыши в любое время после изменения.",
-    "ja-JP": "現在の設定は、選択した作業ディレクトリに対してのみ独立して有効になります。ワークフローのデフォルトのプロンプトワードは、ワークフローをバインドするときに自動的に継承され、変更後いつでもワンクリックでデフォルトに戻すことができます。",
-    "de-DE": "Die aktuelle Konfiguration wird nur für das ausgewählte Arbeitsverzeichnis unabhängig wirksam; Das Standard-Eingabeaufforderungswort des Workflows wird beim Binden des Workflows automatisch geerbt und kann nach der Änderung jederzeit mit einem Klick auf den Standardwert zurückgesetzt werden.",
-    "fr-FR": "La configuration actuelle ne prend effet indépendamment que pour le répertoire de travail sélectionné ; le mot d'invite par défaut du flux de travail est automatiquement hérité lors de la liaison du flux de travail et peut être restauré à la valeur par défaut en un clic à tout moment après la modification.",
-    "ko-KR": "현재 구성은 선택한 작업 디렉터리에 대해서만 독립적으로 적용됩니다. 워크플로 바인딩 시 워크플로의 기본 프롬프트 단어가 자동으로 상속되며, 수정 후 언제든지 클릭 한 번으로 기본 프롬프트로 복원할 수 있습니다.",
+    "en-US": "This configuration applies only to the selected working directory. Binding a workflow automatically inherits its default prompt, and you can restore the default with one click at any time.",
+    "es-ES": "Esta configuración solo se aplica al directorio de trabajo seleccionado. Al vincular un flujo de trabajo se hereda automáticamente su prompt predeterminado, y puede restaurarlo con un clic en cualquier momento.",
+    "ar-EG": "يسري هذا التكوين بشكل مستقل على دليل العمل المحدد فقط؛ وعند ربط سير عمل تُورَّث مطالبته الافتراضية تلقائيًا، ويمكن استعادة الإعداد الافتراضي بنقرة واحدة في أي وقت بعد التعديل.",
+    "pt-PT": "Esta configuração aplica-se apenas ao diretório de trabalho selecionado; ao associar um fluxo de trabalho, o respetivo prompt predefinido é herdado automaticamente e pode ser reposto com um clique a qualquer momento.",
+    "ru-RU": "Эта настройка действует только для выбранного рабочего каталога; при привязке рабочего процесса его промпт по умолчанию наследуется автоматически, а после изменения его можно в любой момент сбросить одним нажатием.",
+    "ja-JP": "この設定は選択中の作業ディレクトリにのみ独立して適用されます。ワークフローを紐付けるとデフォルトプロンプトが自動継承され、変更後もいつでもワンクリックでデフォルトに戻せます。",
+    "de-DE": "Diese Konfiguration gilt nur für das ausgewählte Arbeitsverzeichnis. Beim Verknüpfen eines Workflows wird dessen Standard-Prompt automatisch übernommen und lässt sich nach Änderungen jederzeit per Klick zurücksetzen.",
+    "fr-FR": "Cette configuration s'applique uniquement au répertoire de travail sélectionné. L'association d'un flux de travail hérite automatiquement de son prompt par défaut, que vous pouvez réinitialiser en un clic à tout moment.",
+    "ko-KR": "이 설정은 선택한 작업 디렉터리에만 독립적으로 적용됩니다. 워크플로를 연결하면 기본 프롬프트가 자동으로 상속되며, 수정 후에도 언제든지 한 번의 클릭으로 기본값으로 복원할 수 있습니다.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(17129-17202)"],
-    "$id": 34990
+    "$id": 34990,
+    "$reviewed": {
+      "ar-EG": "165e6b51",
+      "de-DE": "aa0b664b",
+      "en-US": "8abb0c7e",
+      "es-ES": "6e3b0b86",
+      "fr-FR": "662a8e1a",
+      "ja-JP": "a2b98fb9",
+      "ko-KR": "1dac6c5a",
+      "pt-PT": "3074f628",
+      "ru-RU": "53deeeb7"
+    }
   },
   "质量评分提示词": {
     "en-US": "Quality Scoring Prompt",
@@ -1237,20 +1550,31 @@
     }
   },
   "当前引擎建议精简至 {limit} 字以内以获得更稳定效果": {
-    "en-US": "The current engine recommends condensing it to within {limit} characters to achieve a more stable effect.",
-    "es-ES": "El motor actual recomienda condensarlo dentro de {limit} caracteres para lograr un efecto más estable.",
-    "ar-EG": "يوصي المحرك الحالي بتكثيفه ضمن {limit} حرفًا لتحقيق تأثير أكثر استقرارًا.",
-    "pt-PT": "O mecanismo atual recomenda condensá-lo em {limit} caracteres para obter um efeito mais estável.",
-    "ru-RU": "Текущий движок рекомендует сжимать его до {limit} символов для достижения более стабильного эффекта.",
-    "ja-JP": "現在のエンジンでは、より安定した効果を実現するために、これを {limit} 文字以内に圧縮することを推奨しています。",
-    "de-DE": "Die aktuelle Engine empfiehlt eine Komprimierung auf maximal {limit} Zeichen, um einen stabileren Effekt zu erzielen.",
-    "fr-FR": "Le moteur actuel recommande de le condenser à moins de {limit} caractères pour obtenir un effet plus stable.",
-    "ko-KR": "현재 엔진에서는 보다 안정적인 효과를 얻기 위해 {limit} 문자 이내로 압축할 것을 권장합니다.",
+    "en-US": "The current engine recommends keeping this within {limit} characters for more stable results.",
+    "es-ES": "El motor actual recomienda mantenerlo dentro de {limit} caracteres para obtener resultados más estables.",
+    "ar-EG": "يوصي المحرك الحالي باختصاره إلى {limit} حرفًا أو أقل للحصول على نتائج أكثر استقرارًا.",
+    "pt-PT": "O motor atual recomenda limitar a {limit} caracteres para obter resultados mais estáveis.",
+    "ru-RU": "Текущий движок рекомендует сократить текст до {limit} символов для более стабильного результата.",
+    "ja-JP": "現在のエンジンでは、より安定した結果を得るため {limit} 文字以内に収めることを推奨します。",
+    "de-DE": "Die aktuelle Engine empfiehlt eine Kürzung auf maximal {limit} Zeichen für stabilere Ergebnisse.",
+    "fr-FR": "Le moteur actuel recommande de limiter le texte à {limit} caractères pour des résultats plus stables.",
+    "ko-KR": "현재 엔진에서는 더 안정적인 결과를 위해 {limit}자 이내로 간결하게 작성하는 것을 권장합니다.",
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(20601-20634)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(24610-24643)"
     ],
-    "$id": 34991
+    "$id": 34991,
+    "$reviewed": {
+      "ar-EG": "d5de7697",
+      "de-DE": "fa64d7cc",
+      "en-US": "6b73e40e",
+      "es-ES": "f24b812e",
+      "fr-FR": "a07f2215",
+      "ja-JP": "fe93632f",
+      "ko-KR": "8e71f4ba",
+      "pt-PT": "e084f0a3",
+      "ru-RU": "201c87c9"
+    }
   },
   "字符": {
     "en-US": "Characters",
@@ -1332,17 +1656,28 @@
     }
   },
   "提示词修改后会自动保存至当前工作目录，并应用于后续新增或重新分析的文件任务。": {
-    "en-US": "The modified prompt words will be automatically saved to the current working directory and applied to subsequent new or reanalyzed file tasks.",
-    "es-ES": "Las palabras de aviso modificadas se guardarán automáticamente en el directorio de trabajo actual y se aplicarán a tareas posteriores de archivos nuevos o reanalizados.",
-    "ar-EG": "سيتم حفظ كلمات المطالبة المعدلة تلقائيًا في دليل العمل الحالي وتطبيقها على مهام الملف الجديدة أو المعاد تحليلها اللاحقة.",
-    "pt-PT": "As palavras de prompt modificadas serão salvas automaticamente no diretório de trabalho atual e aplicadas às tarefas de arquivo subsequentes, novas ou reanalisadas.",
-    "ru-RU": "Измененные слова подсказки будут автоматически сохранены в текущем рабочем каталоге и применены к последующим новым или повторно проанализированным файловым задачам.",
-    "ja-JP": "変更されたプロンプトの単語は現在の作業ディレクトリに自動的に保存され、後続の新規または再分析されたファイル タスクに適用されます。",
-    "de-DE": "Die geänderten Eingabeaufforderungswörter werden automatisch im aktuellen Arbeitsverzeichnis gespeichert und auf nachfolgende neue oder erneut analysierte Dateiaufgaben angewendet.",
-    "fr-FR": "Les mots d'invite modifiés seront automatiquement enregistrés dans le répertoire de travail actuel et appliqués aux tâches de fichier nouvelles ou réanalysées ultérieures.",
-    "ko-KR": "수정된 프롬프트 단어는 현재 작업 디렉터리에 자동으로 저장되고 이후의 새 파일 작업이나 재분석된 파일 작업에 적용됩니다.",
+    "en-US": "Modified prompts are automatically saved to the current working directory and applied to newly added or reanalyzed file tasks.",
+    "es-ES": "Los prompts modificados se guardarán automáticamente en el directorio de trabajo actual y se aplicarán a las nuevas tareas de archivos o reanálisis posteriores.",
+    "ar-EG": "يُحفظ تعديل المطالبة تلقائيًا في دليل العمل الحالي ويُطبَّق على مهام الملفات الجديدة أو المعاد تحليلها لاحقًا.",
+    "pt-PT": "Os prompts alterados são guardados automaticamente no diretório de trabalho atual e aplicados às tarefas de ficheiros novas ou reanalisadas.",
+    "ru-RU": "Изменённый промпт автоматически сохраняется для текущего рабочего каталога и применяется к последующим новым или повторно анализируемым файлам.",
+    "ja-JP": "変更したプロンプトは現在の作業ディレクトリに自動保存され、以降の新しいファイルや再分析タスクに適用されます。",
+    "de-DE": "Geänderte Prompts werden automatisch für das aktuelle Arbeitsverzeichnis gespeichert und auf künftige neue oder erneut analysierte Dateiaufgaben angewendet.",
+    "fr-FR": "Les prompts modifiés sont automatiquement enregistrés pour le répertoire de travail actuel et appliqués aux tâches de fichiers ajoutées ou réanalysées.",
+    "ko-KR": "수정한 프롬프트는 현재 작업 디렉터리에 자동 저장되며 이후 새로 추가되거나 재분석되는 파일 작업에 적용됩니다.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(25474-25516)"],
-    "$id": 34992
+    "$id": 34992,
+    "$reviewed": {
+      "ar-EG": "b0c76bee",
+      "de-DE": "64c3aec8",
+      "en-US": "da6a069d",
+      "es-ES": "c3856171",
+      "fr-FR": "f53416b7",
+      "ja-JP": "cb3afa4c",
+      "ko-KR": "1fd5c7a6",
+      "pt-PT": "7af29255",
+      "ru-RU": "11e83617"
+    }
   },
   "提示词依赖生成式引擎的大语言模型能力。开启生成式引擎后，此处配置将自动参与分析。": {
     "en-US": "Prompt words rely on the large language model capabilities of generative engines. After turning on the generative engine, the configuration here will automatically participate in analysis.",
@@ -2845,17 +3180,28 @@
     }
   },
   "首次使用，请先安装模型与运行组件": {
-    "en-US": "For first time use, please install the model and running components first",
-    "es-ES": "Para el uso por primera vez, instale primero el modelo y los componentes en ejecución.",
-    "ar-EG": "عند الاستخدام لأول مرة، يرجى تثبيت النموذج وتشغيل المكونات أولاً",
-    "pt-PT": "Para uso pela primeira vez, instale primeiro o modelo e os componentes em execução",
-    "ru-RU": "При первом использовании сначала установите модель и работающие компоненты.",
-    "ja-JP": "初めて使用する場合は、最初にモデルと実行コンポーネントをインストールしてください",
-    "de-DE": "Bei der ersten Verwendung installieren Sie bitte zuerst das Modell und die laufenden Komponenten",
-    "fr-FR": "Pour la première utilisation, veuillez d'abord installer le modèle et les composants en cours d'exécution.",
-    "ko-KR": "처음 사용하는 경우 먼저 모델과 실행 구성 요소를 설치하십시오.",
+    "en-US": "For first-time use, please install the models and runtime components first",
+    "es-ES": "Para el primer uso, instale primero los modelos y los componentes de ejecución",
+    "ar-EG": "عند الاستخدام لأول مرة، يرجى تثبيت النماذج ومكونات التشغيل أولاً",
+    "pt-PT": "Na primeira utilização, instale primeiro os modelos e os componentes de execução",
+    "ru-RU": "При первом использовании сначала установите модели и компоненты среды выполнения",
+    "ja-JP": "初回利用時は、まずモデルとランタイムコンポーネントをインストールしてください",
+    "de-DE": "Installieren Sie bei der ersten Verwendung bitte zuerst die Modelle und Laufzeitkomponenten",
+    "fr-FR": "Lors de la première utilisation, veuillez d'abord installer les modèles et les composants d'exécution",
+    "ko-KR": "처음 사용하는 경우 먼저 모델과 런타임 구성 요소를 설치해 주세요",
     "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44657-44677)"],
-    "$id": 33320
+    "$id": 33320,
+    "$reviewed": {
+      "ar-EG": "faff11a3",
+      "de-DE": "1fd40828",
+      "en-US": "721f756a",
+      "es-ES": "22027cf0",
+      "fr-FR": "7302147e",
+      "ja-JP": "08838c41",
+      "ko-KR": "7e0e515f",
+      "pt-PT": "bcf8e0f4",
+      "ru-RU": "0ceed5a0"
+    }
   },
   "请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。": {
     "en-US": "Please go to Firefly AI Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.",
@@ -2863,7 +3209,7 @@
     "ar-EG": "يرجى الانتقال إلى Firefly AI Engine لتنزيل نماذج الذكاء الاصطناعي ومكونات الحوسبة المطلوبة. بعد اكتمال التثبيت، ارجع إلى هنا وسيكون جاهزًا تلقائيًا. سيتم تشغيل العملية بأكملها محليًا وبدون اتصال بالإنترنت لحماية خصوصية البيانات.",
     "pt-PT": "Acesse Firefly AI Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.",
     "ru-RU": "Пожалуйста, перейдите на Firefly AI Engine, чтобы загрузить необходимые модели искусственного интеллекта и вычислительные компоненты. После завершения установки вернитесь сюда и она будет автоматически готова. Весь процесс будет выполняться локально и автономно для защиты конфиденциальности данных.",
-    "ja-JP": "Firefly AI Engine にアクセスして、必要な AI モデルとコンピューティング コンポーネントをダウンロードしてください。インストールが完了したら、ここに戻ると自動的に準備が整います。データのプライバシーを保護するために、プロセス全体がローカルおよびオフラインで実行されます。",
+    "ja-JP": "Firefly AI Engine から必要な AI モデルと計算コンポーネントをダウンロードしてください。インストール完了後にここへ戻ると自動的に準備が整います。すべてローカルでオフライン実行されるため、データプライバシーが保護されます。",
     "de-DE": "Bitte gehen Sie zur Firefly AI Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.",
     "fr-FR": "Veuillez vous rendre sur Firefly AI Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
     "ko-KR": "필요한 AI 모델과 컴퓨팅 구성요소를 다운로드하려면 Firefly AI Engine으로 이동하세요. 설치가 완료된 후 여기로 돌아오면 자동으로 준비됩니다. 데이터 개인 정보 보호를 위해 전체 프로세스는 로컬 및 오프라인으로 실행됩니다.",
@@ -2875,6 +3221,7 @@
       "en-US": "666986ab",
       "es-ES": "32a63fca",
       "fr-FR": "17cfeaee",
+      "ja-JP": "0e2e9c1b",
       "ko-KR": "ce9816f4",
       "pt-PT": "06772257",
       "ru-RU": "2a25f985"
@@ -2886,16 +3233,22 @@
     "ar-EG": "فتح محرك Firefly AI ...",
     "pt-PT": "Abrindo o mecanismo Firefly AI ...",
     "ru-RU": "Открытие движка Firefly AI...",
-    "ja-JP": "Firefly AIエンジンを開く...",
-    "de-DE": "Eröffnung der Firefly AI-Engine...",
+    "ja-JP": "Firefly AIエンジンを開いています...",
+    "de-DE": "Firefly AI-Engine wird geöffnet...",
     "fr-FR": "Ouverture du moteur Firefly AI...",
-    "ko-KR": "잉허 AI 엔진 오픈…",
+    "ko-KR": "Firefly AI 엔진을 여는 중...",
     "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45813-45830)"],
     "$id": 33322,
     "$reviewed": {
       "ar-EG": "45cbf6fa",
+      "de-DE": "1aa0c170",
       "en-US": "04fb037a",
-      "pt-PT": "cb85a1a6"
+      "es-ES": "7f165710",
+      "fr-FR": "1b5e0430",
+      "ja-JP": "ac8c8b87",
+      "ko-KR": "676dfcd4",
+      "pt-PT": "cb85a1a6",
+      "ru-RU": "6a87baed"
     }
   },
   "已安装模型": {
@@ -3532,6 +3885,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -4984,6 +5338,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -5769,6 +6124,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -7376,7 +7732,7 @@
     "ar-EG": "استثناء بدء التشغيل",
     "pt-PT": "Exceção de inicialização",
     "ru-RU": "Исключение при запуске",
-    "ja-JP": "启动异常",
+    "ja-JP": "起動異常",
     "de-DE": "Startausnahme",
     "fr-FR": "Exception de démarrage",
     "ko-KR": "시작 예외",
@@ -7388,6 +7744,7 @@
       "en-US": "49f58fc3",
       "es-ES": "dc576d71",
       "fr-FR": "cc2a461f",
+      "ja-JP": "2bb5d8c3",
       "ko-KR": "73d084be",
       "pt-PT": "7f780275",
       "ru-RU": "680970bd"
@@ -7586,20 +7943,27 @@
     }
   },
   "开启后，你常用的外部 AI 助手（如Workbuddy、Deepseek、Cursor、Claude 及各类桌面智能体）就能直接调用萤核的本地文件查找、读文字、转台词、朗读与整理能力，完全在你的电脑本地运行。": {
-    "en-US": "After it is turned on, your commonly used external AI assistants (such as Workbuddy, Deepseek, Cursor, Claude, and various desktop agents) can directly call Firefly's local file lookup, text reading, turn words, read aloud, and organize capabilities, all running locally on your computer.",
-    "es-ES": "Una vez activado, sus asistentes externos de IA de uso común (como Workbuddy, Deepseek, Cursor, Claude y varios agentes de escritorio) pueden llamar directamente a la búsqueda local de archivos, lectura de texto, giro de palabras, lectura en voz alta y capacidades de organización de Firefly, todo ejecutándose localmente en su computadora.",
+    "en-US": "When enabled, your external AI assistants (such as Workbuddy, DeepSeek, Cursor, Claude, and desktop agents) can directly invoke Firefly's local file search, text extraction, audio transcription, text-to-speech, and organization capabilities—all running locally on your computer.",
+    "es-ES": "Al activarlo, tus asistentes de IA externos habituales (como Workbuddy, DeepSeek, Cursor, Claude y agentes de escritorio) podrán invocar directamente las funciones locales de Firefly para buscar archivos, leer texto, transcribir audio, leer en voz alta y organizar, todo en local en tu ordenador.",
     "ar-EG": "بعد التفعيل، يمكن لمساعدي الذكاء الاصطناعي الخارجيين (مثل Workbuddy وDeepseek وCursor وClaude ووكلاء سطح المكتب) استدعاء قدرات Firefly المحلية للبحث في الملفات وقراءة النصوص وتحويل الصوت إلى نص والقراءة الصوتية والتنظيم — كل ذلك محليًا على جهازك.",
-    "pt-PT": "Depois de ligado, seus assistentes externos de IA comumente usados (como Workbuddy, Deepseek, Cursor, Claude e vários agentes de desktop) podem chamar diretamente a pesquisa de arquivos locais do Firefly, leitura de texto, virar palavras, ler em voz alta e organizar recursos, todos executados localmente em seu computador.",
-    "ru-RU": "После его включения ваши обычно используемые внешние помощники с искусственным интеллектом (такие как Workbuddy, Deepseek, Cursor, Claude и различные десктопные агенты) могут напрямую запускать функции локального поиска файлов Firefly, чтения текста, перевода слов, чтения вслух и организации, которые выполняются локально на вашем компьютере.",
-    "ja-JP": "オンにすると、一般的に使用される外部AIアシスタント(Workbuddy、Deepseek、Cursor、Claude、およびさまざまなデスクトップエージェントなど)は、Fireflyのローカルファイル検索、テキストの読み取り、単語の回転、読み上げ、整理機能を直接呼び出すことができ、すべてコンピューター上でローカルに実行されます。",
-    "de-DE": "Nach dem Einschalten können Ihre häufig verwendeten externen KI-Assistenten (z. B. Workbuddy, Deepseek, Cursor, Claude und verschiedene Desktop-Agenten) die lokale Dateisuche, das Lesen von Texten, das Umwandeln von Wörtern, das Vorlesen und das Organisieren von Funktionen von Firefly direkt aufrufen. alles läuft lokal auf Ihrem Computer.",
-    "fr-FR": "Une fois activé, vos assistants IA externes couramment utilisés (tels que Workbuddy, Deepseek, Cursor, Claude et divers agents de bureau) peuvent directement appeler la recherche de fichiers locaux de Firefly, lire du texte, transformer des mots, lire à haute voix et organiser les capacités, le tout s'exécutant localement sur votre ordinateur.",
+    "pt-PT": "Quando ativado, os seus assistentes de IA externos habituais (como Workbuddy, DeepSeek, Cursor, Claude e agentes de ambiente de trabalho) podem invocar diretamente as capacidades locais do Firefly de pesquisa de ficheiros, leitura de texto, transcrição de áudio, leitura em voz alta e organização, tudo executado localmente no seu computador.",
+    "ru-RU": "После включения ваши внешние ИИ-помощники (такие как Workbuddy, DeepSeek, Cursor, Claude и десктоп-агенты) смогут напрямую вызывать локальные функции Firefly для поиска файлов, чтения текста, расшифровки речи, озвучивания и организации — полностью локально на вашем компьютере.",
+    "ja-JP": "オンにすると、普段お使いの外部AIアシスタント（Workbuddy、DeepSeek、Cursor、Claude や各種デスクトップエージェントなど）から、Firefly のローカルファイル検索、テキスト読み取り、文字起こし、読み上げ、整理機能を直接呼び出せます。すべてお使いのPC上でローカル実行されます。",
+    "de-DE": "Nach dem Aktivieren können Ihre externen KI-Assistenten (wie Workbuddy, DeepSeek, Cursor, Claude und Desktop-Agenten) die lokalen Firefly-Funktionen für Dateisuche, Textauslesung, Transkription, Vorlesen und Organisation direkt aufrufen – vollständig lokal auf Ihrem Computer.",
+    "fr-FR": "Une fois activé, vos assistants IA externes habituels (tels que Workbuddy, DeepSeek, Cursor, Claude et divers agents de bureau) peuvent appeler directement les fonctions locales de Firefly pour la recherche de fichiers, la lecture de texte, la transcription audio, la lecture à voix haute et l'organisation, le tout en local sur votre ordinateur.",
     "ko-KR": "활성화하면 자주 사용하는 외부 AI 어시스턴트(Workbuddy, Deepseek, Cursor, Claude 및 각종 데스크톱 에이전트)가 Firefly의 로컬 파일 검색, 텍스트 읽기, 자막 변환, 낭독 및 정리 기능을 컴퓨터 로컬에서 직접 호출할 수 있습니다.",
     "$files": ["src/renderer/components/settings/external-api-settings.tsx(15910-16037)"],
     "$id": 39828,
     "$reviewed": {
       "ar-EG": "11044afa",
-      "ko-KR": "e8e70594"
+      "de-DE": "b85f4b7a",
+      "en-US": "25b2f662",
+      "es-ES": "f71b7f2e",
+      "fr-FR": "884df5df",
+      "ja-JP": "752f49d1",
+      "ko-KR": "e8e70594",
+      "pt-PT": "3a1209d6",
+      "ru-RU": "5f9f5647"
     }
   },
   "启动失败原因：": {
@@ -9300,7 +9664,7 @@
     "ar-EG": "اختر اللغة",
     "pt-PT": "Selecionar idioma",
     "ru-RU": "Выбор языка",
-    "ja-JP": "选择语言",
+    "ja-JP": "言語を選択",
     "de-DE": "Sprache auswählen",
     "fr-FR": "Sélectionner la langue",
     "ko-KR": "언어 선택",
@@ -9315,6 +9679,7 @@
       "en-US": "17d647c6",
       "es-ES": "566b1678",
       "fr-FR": "b80c3031",
+      "ja-JP": "78631e51",
       "ko-KR": "21295cab",
       "pt-PT": "20f086e5",
       "ru-RU": "f4d7fe39"
@@ -9677,17 +10042,28 @@
     }
   },
   "旧插件目录清理完成，已释放 {size} 空间": {
-    "en-US": "The old plug-in directory has been cleaned up and {size} space has been released",
-    "es-ES": "Se limpió el antiguo directorio de complementos y se liberó {size} espacio",
-    "ar-EG": "تم تنظيف دليل المكونات الإضافية القديم وتم تحرير مساحة {size}",
-    "pt-PT": "O antigo diretório de plug-ins foi limpo e {size} espaço foi liberado",
-    "ru-RU": "Старый каталог плагина очищен и освобождено место {size}.",
-    "ja-JP": "古いプラグイン ディレクトリがクリーンアップされ、{size} スペースが解放されました",
-    "de-DE": "Das alte Plug-in-Verzeichnis wurde bereinigt und {size} Speicherplatz wurde freigegeben",
-    "fr-FR": "L'ancien répertoire du plug-in a été nettoyé et l'espace {size} a été libéré",
-    "ko-KR": "이전 플러그인 디렉토리가 정리되었으며 {size} 공간이 해제되었습니다.",
+    "en-US": "Old plugin directory cleaned up, freeing {size} of space",
+    "es-ES": "Se limpió el antiguo directorio de complementos y se liberó {size} de espacio",
+    "ar-EG": "تم تنظيف دليل الإضافات القديم وتحرير مساحة {size}",
+    "pt-PT": "O diretório de plugins antigo foi limpo e foram libertados {size} de espaço",
+    "ru-RU": "Старый каталог плагинов очищен, освобождено {size}",
+    "ja-JP": "古いプラグインディレクトリをクリーンアップし、{size} の空き容量を解放しました",
+    "de-DE": "Das alte Plugin-Verzeichnis wurde bereinigt und {size} Speicherplatz freigegeben",
+    "fr-FR": "L'ancien répertoire des plugins a été nettoyé, libérant {size} d'espace",
+    "ko-KR": "이전 플러그인 디렉터리를 정리하여 {size} 공간을 확보했습니다",
     "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(7116-7143)"],
-    "$id": 35498
+    "$id": 35498,
+    "$reviewed": {
+      "ar-EG": "1383782a",
+      "de-DE": "a6611d13",
+      "en-US": "ddfa93ef",
+      "es-ES": "b47ce712",
+      "fr-FR": "b61d30ff",
+      "ja-JP": "2bf7eab2",
+      "ko-KR": "6b229965",
+      "pt-PT": "9ba30357",
+      "ru-RU": "f546b8a6"
+    }
   },
   "存储与节能": {
     "en-US": "Storage and energy saving",
@@ -11162,6 +11538,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -11689,6 +12066,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -11719,38 +12097,60 @@
     }
   },
   "保存最小单元识别开关失败": {
-    "en-US": "Failed to save minimum unit identification switch",
+    "en-US": "Failed to save minimum unit recognition toggle",
     "es-ES": "No se pudo guardar el interruptor de identificación de unidad mínima",
-    "ar-EG": "فشل في حفظ الحد الأدنى لمفتاح تعريف الوحدة",
-    "pt-PT": "Falha ao salvar a chave de identificação da unidade mínima",
-    "ru-RU": "Не удалось сохранить переключатель идентификации минимального устройства.",
+    "ar-EG": "فشل حفظ مفتاح التعرف على الوحدة الدنيا",
+    "pt-PT": "Falha ao guardar o interruptor de identificação de unidade mínima",
+    "ru-RU": "Не удалось сохранить переключатель распознавания минимальной единицы",
     "ja-JP": "最小単位識別スイッチの保存に失敗しました",
     "de-DE": "Der Schalter zur Identifizierung der Mindesteinheit konnte nicht gespeichert werden",
-    "fr-FR": "Échec de l'enregistrement du commutateur d'identification minimum de l'unité",
+    "fr-FR": "Échec de l'enregistrement de l'interrupteur de reconnaissance d'unité minimale",
     "ko-KR": "최소 단위 식별 스위치 저장 실패",
     "$files": [
       "src/renderer/components/settings/unit-recognition-settings.tsx(6796-6812)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(7549-7565)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(8124-8140)"
     ],
-    "$id": 36037
+    "$id": 36037,
+    "$reviewed": {
+      "ar-EG": "3d068d84",
+      "de-DE": "09a5fdf1",
+      "en-US": "e595f4b3",
+      "es-ES": "c8f9ae63",
+      "fr-FR": "469ddc9c",
+      "ja-JP": "9e42ae83",
+      "ko-KR": "9f7e9f7d",
+      "pt-PT": "7703f539",
+      "ru-RU": "5b291e37"
+    }
   },
   "保存最小单元识别提示词失败": {
-    "en-US": "Failed to save minimum unit recognition prompt word",
-    "es-ES": "No se pudo guardar la palabra del mensaje de reconocimiento de unidad mínima",
-    "ar-EG": "فشل في حفظ الحد الأدنى من كلمة المطالبة للتعرف على الوحدة",
-    "pt-PT": "Falha ao salvar a palavra de alerta de reconhecimento de unidade mínima",
-    "ru-RU": "Не удалось сохранить минимальное слово для распознавания единиц измерения.",
-    "ja-JP": "最小単位認識プロンプトワードの保存に失敗しました",
-    "de-DE": "Fehler beim Speichern des Eingabeaufforderungsworts für die Erkennung der Mindesteinheit",
-    "fr-FR": "Échec de l'enregistrement du mot d'invite de reconnaissance d'unité minimale",
-    "ko-KR": "최소 단위 인식 프롬프트 단어를 저장하지 못했습니다.",
+    "en-US": "Failed to save minimum unit recognition prompt",
+    "es-ES": "No se pudo guardar el prompt de reconocimiento de unidad mínima",
+    "ar-EG": "فشل حفظ مطالبة التعرف على الوحدة الدنيا",
+    "pt-PT": "Falha ao guardar o prompt de reconhecimento de unidade mínima",
+    "ru-RU": "Не удалось сохранить промпт распознавания минимальной единицы",
+    "ja-JP": "最小単位認識プロンプトの保存に失敗しました",
+    "de-DE": "Prompt für die Erkennung minimaler Einheiten konnte nicht gespeichert werden",
+    "fr-FR": "Échec de l'enregistrement du prompt de reconnaissance d'unité minimale",
+    "ko-KR": "최소 단위 인식 프롬프트 저장에 실패했습니다",
     "$files": [
       "src/renderer/components/settings/unit-recognition-settings.tsx(10389-10406)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(9003-9020)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(9794-9811)"
     ],
-    "$id": 36038
+    "$id": 36038,
+    "$reviewed": {
+      "ar-EG": "1869166a",
+      "de-DE": "4dc5e79a",
+      "en-US": "017ae17b",
+      "es-ES": "c7cf91fa",
+      "fr-FR": "a48e2df8",
+      "ja-JP": "e04bfa86",
+      "ko-KR": "ff6f3865",
+      "pt-PT": "925d1163",
+      "ru-RU": "59e2fe23"
+    }
   },
   "示例：作为整体单元的文件集合特征为：文件命名带数字后缀的文件集合，例如：1.txt, 2.txt, 3.txt": {
     "en-US": "Example: The characteristic of a file collection as a whole unit is: a set of files named with numeric suffixes, for example: 1.txt, 2.txt, 3.txt",
@@ -11779,41 +12179,74 @@
   "沿用全局设置": {
     "en-US": "Inherit global settings",
     "es-ES": "Heredar configuración global",
-    "ar-EG": "وراثة الإعدادات العالمية",
-    "pt-PT": "Herdar configurações globais",
+    "ar-EG": "استخدام الإعدادات العامة",
+    "pt-PT": "Herdar definições globais",
     "ru-RU": "Наследовать глобальные настройки",
     "ja-JP": "グローバル設定を継承する",
     "de-DE": "Globale Einstellungen übernehmen",
     "fr-FR": "Hériter des paramètres globaux",
     "ko-KR": "전역 설정 상속",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(14797-14807)"],
-    "$id": 36039
+    "$id": 36039,
+    "$reviewed": {
+      "ar-EG": "0d068203",
+      "de-DE": "1d209200",
+      "en-US": "dc9ef72c",
+      "es-ES": "924723d6",
+      "fr-FR": "b35a0c92",
+      "ja-JP": "d1a117c9",
+      "ko-KR": "30c905ec",
+      "pt-PT": "5e97b860",
+      "ru-RU": "712e2f48"
+    }
   },
   "当前沿用全局默认提示词": {
-    "en-US": "Currently using the global default prompt word",
-    "es-ES": "Actualmente se utiliza la palabra de aviso predeterminada global",
-    "ar-EG": "تستخدم حاليًا كلمة المطالبة الافتراضية العالمية",
-    "pt-PT": "Atualmente usando a palavra de prompt padrão global",
-    "ru-RU": "В настоящее время используется глобальное слово-подсказка по умолчанию",
-    "ja-JP": "現在、グローバルなデフォルトのプロンプトワードを使用しています",
-    "de-DE": "Derzeit wird das globale Standard-Eingabeaufforderungswort verwendet",
-    "fr-FR": "Utilise actuellement le mot d'invite global par défaut",
-    "ko-KR": "현재 전역 기본 프롬프트 단어를 사용 중입니다.",
+    "en-US": "Using global default prompt",
+    "es-ES": "Usando el prompt predeterminado global",
+    "ar-EG": "يُستخدم حاليًا المطالبة الافتراضية العامة",
+    "pt-PT": "A utilizar o prompt predefinido global",
+    "ru-RU": "Используется глобальный промпт по умолчанию",
+    "ja-JP": "グローバルのデフォルトプロンプトを使用中",
+    "de-DE": "Globaler Standard-Prompt wird verwendet",
+    "fr-FR": "Prompt global par défaut utilisé",
+    "ko-KR": "전역 기본 프롬프트 사용 중",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15107-15122)"],
-    "$id": 36040
+    "$id": 36040,
+    "$reviewed": {
+      "ar-EG": "f9fb2cf4",
+      "de-DE": "8db49370",
+      "en-US": "221df8ea",
+      "es-ES": "5a1bb8b7",
+      "fr-FR": "41165712",
+      "ja-JP": "bf4decbe",
+      "ko-KR": "7d14f3c3",
+      "pt-PT": "36d93ad7",
+      "ru-RU": "a60ee53e"
+    }
   },
   "已配置全局默认提示词": {
-    "en-US": "Global default prompt words configured",
-    "es-ES": "Palabras de aviso predeterminadas globales configuradas",
-    "ar-EG": "تم تكوين كلمات المطالبة الافتراضية العامة",
-    "pt-PT": "Palavras de prompt padrão globais configuradas",
-    "ru-RU": "Настроены глобальные слова подсказки по умолчанию",
-    "ja-JP": "グローバルに設定されたデフォルトのプロンプトワード",
-    "de-DE": "Globale Standard-Eingabeaufforderungswörter konfiguriert",
-    "fr-FR": "Mots d'invite globaux par défaut configurés",
-    "ko-KR": "전역 기본 프롬프트 단어가 구성되었습니다.",
+    "en-US": "Global default prompt configured",
+    "es-ES": "Prompt predeterminado global configurado",
+    "ar-EG": "تم تكوين المطالبة الافتراضية العامة",
+    "pt-PT": "Prompt predefinido global configurado",
+    "ru-RU": "Глобальный промпт по умолчанию настроен",
+    "ja-JP": "グローバルのデフォルトプロンプトが設定されています",
+    "de-DE": "Globaler Standard-Prompt konfiguriert",
+    "fr-FR": "Prompt global par défaut configuré",
+    "ko-KR": "전역 기본 프롬프트가 구성됨",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(15141-15155)"],
-    "$id": 36041
+    "$id": 36041,
+    "$reviewed": {
+      "ar-EG": "620605ee",
+      "de-DE": "b68c0d4c",
+      "en-US": "26d734a1",
+      "es-ES": "b0b6e015",
+      "fr-FR": "23d9d531",
+      "ja-JP": "2497f511",
+      "ko-KR": "1f3ff3cd",
+      "pt-PT": "e81901f3",
+      "ru-RU": "a0d8cd8d"
+    }
   },
   "需开启上方开关方可生效": {
     "en-US": "The upper switch needs to be turned on to take effect",
@@ -11892,30 +12325,52 @@
     }
   },
   "按当前工作目录独立控制最小单元识别开关与提示词，可覆盖工作流默认与全局设置": {
-    "en-US": "Independently control the minimum unit identification switch and prompt word according to the current working directory, which can override the workflow default and global settings",
-    "es-ES": "Controle de forma independiente el interruptor de identificación de unidad mínima y la palabra de aviso de acuerdo con el directorio de trabajo actual, lo que puede anular la configuración global y predeterminada del flujo de trabajo.",
-    "ar-EG": "التحكم بشكل مستقل في الحد الأدنى من مفتاح تعريف الوحدة وكلمة المطالبة وفقًا لدليل العمل الحالي، والذي يمكنه تجاوز الإعدادات الافتراضية لسير العمل والإعدادات العامة",
-    "pt-PT": "Controle de forma independente a chave de identificação da unidade mínima e a palavra de alerta de acordo com o diretório de trabalho atual, que pode substituir o padrão do fluxo de trabalho e as configurações globais",
-    "ru-RU": "Независимое управление переключателем минимальной идентификации устройства и словом подсказки в соответствии с текущим рабочим каталогом, которое может переопределить стандартные и глобальные настройки рабочего процесса.",
-    "ja-JP": "現在の作業ディレクトリに従って最小単位識別スイッチとプロンプトワードを個別に制御します。これにより、ワークフローのデフォルト設定とグローバル設定を上書きできます。",
-    "de-DE": "Steuern Sie unabhängig den Schalter für die minimale Einheitenidentifikation und das Eingabeaufforderungswort entsprechend dem aktuellen Arbeitsverzeichnis, wodurch die Standard- und globalen Einstellungen des Workflows überschrieben werden können",
-    "fr-FR": "Contrôlez indépendamment le commutateur d'identification d'unité minimale et le mot d'invite en fonction du répertoire de travail actuel, ce qui peut remplacer les paramètres par défaut et globaux du flux de travail.",
-    "ko-KR": "현재 작업 디렉토리에 따라 최소 단위 식별 스위치와 프롬프트 단어를 독립적으로 제어하여 작업 흐름 기본 설정과 전역 설정을 무시할 수 있습니다.",
+    "en-US": "Independently control the minimum unit recognition toggle and prompt for the current working directory, overriding workflow defaults and global settings",
+    "es-ES": "Controle de forma independiente el interruptor y el prompt de reconocimiento de unidad mínima para el directorio de trabajo actual, anulando los valores predeterminados del flujo de trabajo y la configuración global",
+    "ar-EG": "التحكم بشكل مستقل في مفتاح ومطالبة التعرف على الوحدة الدنيا لدليل العمل الحالي، مع إمكانية تجاوز إعدادات سير العمل الافتراضية والإعدادات العامة",
+    "pt-PT": "Controle de forma independente o interruptor e o prompt de reconhecimento de unidade mínima para o diretório de trabalho atual, substituindo as predefinições do fluxo de trabalho e as definições globais",
+    "ru-RU": "Независимое управление переключателем и промптом распознавания минимальной единицы для текущего рабочего каталога с возможностью переопределения настроек рабочего процесса и глобальных настроек",
+    "ja-JP": "現在の作業ディレクトリごとに最小単位認識スイッチとプロンプトを個別に制御し、ワークフローのデフォルトやグローバル設定を上書きできます",
+    "de-DE": "Schalter und Prompt für die Erkennung minimaler Einheiten unabhängig für das aktuelle Arbeitsverzeichnis steuern und Workflow-Standards sowie globale Einstellungen überschreiben",
+    "fr-FR": "Contrôlez indépendamment l'interrupteur et le prompt de reconnaissance d'unité minimale pour le répertoire de travail actuel, en remplaçant les valeurs par défaut du flux de travail et les paramètres globaux",
+    "ko-KR": "현재 작업 디렉터리별로 최소 단위 인식 스위치와 프롬프트를 독립적으로 제어하며 워크플로 기본값 및 전역 설정을 재정의할 수 있습니다",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16691-16732)"],
-    "$id": 36042
+    "$id": 36042,
+    "$reviewed": {
+      "ar-EG": "9466fdb2",
+      "de-DE": "ba708491",
+      "en-US": "e00bb6ea",
+      "es-ES": "adfe5cab",
+      "fr-FR": "9ff831e8",
+      "ja-JP": "cd6e8ed5",
+      "ko-KR": "38776cbd",
+      "pt-PT": "3fe7e43c",
+      "ru-RU": "b4154f2e"
+    }
   },
   "配置全局默认的最小单元识别开关与提示词，可在各工作目录设置中按需单独覆盖": {
-    "en-US": "Configure the global default minimum unit identification switch and prompt word, which can be individually overridden as needed in each working directory setting.",
-    "es-ES": "Configure el interruptor de identificación de unidad mínima predeterminado global y la palabra de aviso, que se pueden anular individualmente según sea necesario en cada configuración del directorio de trabajo.",
-    "ar-EG": "قم بتكوين مفتاح تعريف الحد الأدنى الافتراضي العالمي وكلمة المطالبة، والتي يمكن تجاوزها بشكل فردي حسب الحاجة في كل إعداد من إعدادات دليل العمل.",
-    "pt-PT": "Configure a chave de identificação de unidade mínima padrão global e a palavra de prompt, que podem ser substituídas individualmente conforme necessário em cada configuração do diretório de trabalho.",
-    "ru-RU": "Настройте глобальный переключатель идентификации минимального устройства по умолчанию и слово подсказки, которые при необходимости можно индивидуально переопределить в каждой настройке рабочего каталога.",
-    "ja-JP": "グローバルなデフォルトの最小単位識別スイッチとプロンプトワードを構成します。これらは、各作業ディレクトリ設定で必要に応じて個別にオーバーライドできます。",
-    "de-DE": "Konfigurieren Sie den globalen Standardschalter für die minimale Einheitenidentifikation und das Eingabeaufforderungswort, die bei Bedarf in jeder Arbeitsverzeichniseinstellung individuell überschrieben werden können.",
-    "fr-FR": "Configurez le commutateur d'identification d'unité minimale par défaut global et le mot d'invite, qui peuvent être remplacés individuellement selon les besoins dans chaque paramètre de répertoire de travail.",
-    "ko-KR": "각 작업 디렉터리 설정에서 필요에 따라 개별적으로 재정의할 수 있는 전역 기본 최소 단위 식별 스위치와 프롬프트 단어를 구성합니다.",
+    "en-US": "Configure the global default minimum unit recognition toggle and prompt, which can be overridden per working directory as needed.",
+    "es-ES": "Configure el interruptor y el prompt predeterminados globales de reconocimiento de unidad mínima; puede anularlos individualmente en cada directorio de trabajo según sea necesario.",
+    "ar-EG": "قم بتكوين المفتاح والمطالبة الافتراضيين العامين للتعرف على الوحدة الدنيا، ويمكن تجاوزهما بشكل فردي في إعدادات كل دليل عمل حسب الحاجة.",
+    "pt-PT": "Configure o interruptor e o prompt predefinidos globais de reconhecimento de unidade mínima, que podem ser substituídos individualmente nas definições de cada diretório de trabalho conforme necessário.",
+    "ru-RU": "Настройте глобальный переключатель и промпт распознавания минимальной единицы по умолчанию; при необходимости их можно переопределить отдельно для каждого рабочего каталога.",
+    "ja-JP": "グローバルのデフォルト最小単位認識スイッチとプロンプトを設定します。必要に応じて各作業ディレクトリの設定で個別に上書きできます。",
+    "de-DE": "Konfigurieren Sie den globalen Standard-Schalter und -Prompt für die Erkennung minimaler Einheiten; diese können bei Bedarf in den Einstellungen jedes Arbeitsverzeichnisses einzeln überschrieben werden.",
+    "fr-FR": "Configurez l'interrupteur et le prompt globaux par défaut de reconnaissance d'unité minimale ; ils peuvent être remplacés individuellement dans les paramètres de chaque répertoire de travail si besoin.",
+    "ko-KR": "전역 기본 최소 단위 인식 스위치와 프롬프트를 구성합니다. 필요에 따라 각 작업 디렉터리 설정에서 개별적으로 재정의할 수 있습니다.",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(16748-16788)"],
-    "$id": 36043
+    "$id": 36043,
+    "$reviewed": {
+      "ar-EG": "bed109bd",
+      "de-DE": "eec012f6",
+      "en-US": "de73701c",
+      "es-ES": "22f31e4d",
+      "fr-FR": "01599002",
+      "ja-JP": "e20de555",
+      "ko-KR": "1e5e42a6",
+      "pt-PT": "40cee157",
+      "ru-RU": "b8075275"
+    }
   },
   "启用最小单元识别": {
     "en-US": "Enable minimal unit recognition",
@@ -11995,8 +12450,8 @@
   "恢复全局默认": {
     "en-US": "Restore global default",
     "es-ES": "Restaurar valor predeterminado global",
-    "ar-EG": "استعادة الافتراضي العالمي",
-    "pt-PT": "Restaurar padrão global",
+    "ar-EG": "استعادة الإعداد الافتراضي العام",
+    "pt-PT": "Repor predefinição global",
     "ru-RU": "Восстановить глобальное значение по умолчанию",
     "ja-JP": "グローバルデフォルトを復元する",
     "de-DE": "Globale Standardeinstellung wiederherstellen",
@@ -12006,7 +12461,18 @@
       "src/renderer/components/settings/unit-recognition-settings.tsx(18515-18525)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(20677-20687)"
     ],
-    "$id": 36044
+    "$id": 36044,
+    "$reviewed": {
+      "ar-EG": "31a59403",
+      "de-DE": "5a3ed078",
+      "en-US": "27fa6ad8",
+      "es-ES": "8985f277",
+      "fr-FR": "6b897d7f",
+      "ja-JP": "53c3e3ba",
+      "ko-KR": "b1b3ce60",
+      "pt-PT": "92376dca",
+      "ru-RU": "2011354d"
+    }
   },
   "系列文件：连续编号的文档或图片（如 01.jpg, 02.jpg, 03.jpg）": {
     "en-US": "Series files: consecutively numbered documents or pictures (such as 01.jpg, 02.jpg, 03.jpg)",
@@ -12180,17 +12646,28 @@
     }
   },
   "作为最小单元识别的目录将被整体作为一个文件处理，避免产生过多碎片分析结果；编辑后将自动保存。": {
-    "en-US": "The directory identified as the smallest unit will be processed as a whole file to avoid excessive fragmentation analysis results; it will be automatically saved after editing.",
+    "en-US": "Directories identified as a minimum unit are processed as a single item to avoid fragmented analysis results; changes are saved automatically.",
     "es-ES": "El directorio identificado como la unidad más pequeña se procesará como un archivo completo para evitar resultados de análisis de fragmentación excesiva; se guardará automáticamente después de editarlo.",
     "ar-EG": "ستتم معالجة الدليل الذي تم تحديده على أنه أصغر وحدة كملف كامل لتجنب نتائج تحليل التجزئة المفرطة؛ سيتم حفظه تلقائيًا بعد التحرير.",
-    "pt-PT": "O diretório identificado como a menor unidade será processado como um arquivo inteiro para evitar fragmentação excessiva dos resultados da análise; ele será salvo automaticamente após a edição.",
+    "pt-PT": "O diretório identificado como unidade mínima será processado como um único ficheiro para evitar resultados de análise demasiado fragmentados; as alterações são guardadas automaticamente após a edição.",
     "ru-RU": "Каталог, идентифицированный как наименьшая единица, будет обработан как целый файл, чтобы избежать чрезмерных результатов анализа фрагментации; он будет автоматически сохранен после редактирования.",
     "ja-JP": "最小単位として識別されたディレクトリは、過度の断片化分析結果を避けるためにファイル全体として処理されます。編集後は自動的に保存されます。",
     "de-DE": "Das als kleinste Einheit identifizierte Verzeichnis wird als ganze Datei verarbeitet, um übermäßige Fragmentierungsanalyseergebnisse zu vermeiden; Es wird nach der Bearbeitung automatisch gespeichert.",
     "fr-FR": "Le répertoire identifié comme la plus petite unité sera traité comme un fichier complet pour éviter une fragmentation excessive des résultats d'analyse ; il sera automatiquement enregistré après l'édition.",
     "ko-KR": "과도한 조각화 분석 결과를 피하기 위해 가장 작은 단위로 식별된 디렉터리는 전체 파일로 처리됩니다. 편집 후에는 자동으로 저장됩니다.",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(22985-23048)"],
-    "$id": 36045
+    "$id": 36045,
+    "$reviewed": {
+      "ar-EG": "579b11ca",
+      "de-DE": "39c1ba7e",
+      "en-US": "229a2bf4",
+      "es-ES": "44fd151b",
+      "fr-FR": "267343ad",
+      "ja-JP": "4af7665f",
+      "ko-KR": "e5aa12a4",
+      "pt-PT": "ad59dbcb",
+      "ru-RU": "97f2fb98"
+    }
   },
   "默认显卡": {
     "en-US": "Default graphics card",
@@ -14554,14 +15031,25 @@
     "en-US": "Recognize project, album or series files as a whole unit (can override global settings)",
     "es-ES": "Reconocer archivos de proyecto, álbum o serie como una unidad completa (puede anular la configuración global)",
     "ar-EG": "التعرف على ملفات المشروع أو الألبوم أو السلسلة كوحدة كاملة (يمكن تجاوز الإعدادات العامة)",
-    "pt-PT": "Reconhecer arquivos de projeto, álbum ou série como uma unidade inteira (pode substituir configurações globais)",
+    "pt-PT": "Reconhecer projetos, álbuns ou séries de ficheiros como uma unidade única (pode substituir as definições globais)",
     "ru-RU": "Распознавание файлов проекта, альбома или серии как единого целого (может переопределять глобальные настройки)",
     "ja-JP": "プロジェクト、アルバム、またはシリーズ ファイルを全体の単位として認識します (グローバル設定をオーバーライドできます)",
     "de-DE": "Projekt-, Album- oder Seriendateien als Ganzes erkennen (kann globale Einstellungen überschreiben)",
     "fr-FR": "Reconnaître les fichiers de projet, d'album ou de série dans leur ensemble (peut remplacer les paramètres globaux)",
     "ko-KR": "프로젝트, 앨범 또는 시리즈 파일을 전체 단위로 인식합니다(전체 설정을 재정의할 수 있음)",
     "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16862-16894)"],
-    "$id": 36046
+    "$id": 36046,
+    "$reviewed": {
+      "ar-EG": "5e15548f",
+      "de-DE": "a3fb22a2",
+      "en-US": "f806160c",
+      "es-ES": "e879baa4",
+      "fr-FR": "b0a786f8",
+      "ja-JP": "85239551",
+      "ko-KR": "cffaf8b7",
+      "pt-PT": "3fb3adc0",
+      "ru-RU": "70fab091"
+    }
   },
   "目录插件配置": {
     "en-US": "Directory plug-in configuration",
@@ -15959,7 +16447,7 @@
     "ar-EG": "دقيقة",
     "pt-PT": "Minuto",
     "ru-RU": "минута",
-    "ja-JP": "分钟",
+    "ja-JP": "分",
     "de-DE": "Minute",
     "fr-FR": "Minute",
     "ko-KR": "분",
@@ -15975,6 +16463,7 @@
       "en-US": "c1335d3e",
       "es-ES": "cd69419e",
       "fr-FR": "c1335d3e",
+      "ja-JP": "0d7416e2",
       "ko-KR": "0b877b72",
       "pt-PT": "cd69419e",
       "ru-RU": "28716bc3"
@@ -16004,6 +16493,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -18099,14 +18589,25 @@
     "en-US": "The current workflow does not currently contain audio and video files, and the following voice dictation settings will not take effect.",
     "es-ES": "El flujo de trabajo actual no contiene archivos de audio y video, y las siguientes configuraciones de dictado de voz no tendrán efecto.",
     "ar-EG": "لا يحتوي سير العمل الحالي حاليًا على ملفات صوت وفيديو، ولن تصبح إعدادات الإملاء الصوتي التالية نافذة المفعول.",
-    "pt-PT": "O fluxo de trabalho atual não contém arquivos de áudio e vídeo, e as configurações de ditado de voz a seguir não terão efeito.",
+    "pt-PT": "O fluxo de trabalho atual não contém ficheiros de áudio ou vídeo, pelo que as seguintes definições de ditado de voz não terão efeito.",
     "ru-RU": "Текущий рабочий процесс в настоящее время не содержит аудио- и видеофайлов, и следующие настройки голосовой диктовки не вступят в силу.",
     "ja-JP": "現在のワークフローにはオーディオ ファイルとビデオ ファイルが含まれていないため、次の音声ディクテーション設定は有効になりません。",
     "de-DE": "Der aktuelle Workflow enthält derzeit keine Audio- und Videodateien und die folgenden Sprachdiktiereinstellungen werden nicht wirksam.",
     "fr-FR": "Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.",
     "ko-KR": "현재 워크플로에는 현재 오디오 및 비디오 파일이 포함되어 있지 않으며 다음 음성 받아쓰기 설정이 적용되지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(47454-47485)"],
-    "$id": 33660
+    "$id": 33660,
+    "$reviewed": {
+      "ar-EG": "04fa2239",
+      "de-DE": "3b1be646",
+      "en-US": "eb5ed0fd",
+      "es-ES": "186a3d23",
+      "fr-FR": "1181638e",
+      "ja-JP": "831030c8",
+      "ko-KR": "d9da9d16",
+      "pt-PT": "aa2d5c5d",
+      "ru-RU": "bdd7f92b"
+    }
   },
   "不提取台词": {
     "en-US": "Do not extract lines",
@@ -19818,6 +20319,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -20358,30 +20860,52 @@
     }
   },
   "当前智能分析模式未启用该生成项，已暂停生效": {
-    "en-US": "This generated item is not enabled in the current intelligent analysis mode and has been suspended from taking effect.",
+    "en-US": "This generated item is not enabled in the current smart analysis mode and is currently inactive.",
     "es-ES": "Este elemento generado no está habilitado en el modo de análisis inteligente actual y se ha suspendido su entrada en vigor.",
     "ar-EG": "لم يتم تمكين هذا العنصر الذي تم إنشاؤه في وضع التحليل الذكي الحالي وتم تعليقه حتى يصبح ساري المفعول.",
-    "pt-PT": "Este item gerado não está habilitado no modo de análise inteligente atual e sua entrada em vigor foi suspensa.",
+    "pt-PT": "Este item gerado não está ativado no modo de análise inteligente atual e encontra-se temporariamente inativo.",
     "ru-RU": "Этот созданный элемент не включен в текущем режиме интеллектуального анализа, и его действие приостановлено.",
     "ja-JP": "この生成されたアイテムは現在のインテリジェント分析モードでは有効になっていないため、有効化が保留されています。",
     "de-DE": "Dieses generierte Element ist im aktuellen intelligenten Analysemodus nicht aktiviert und seine Wirksamkeit wurde ausgesetzt.",
     "fr-FR": "Cet élément généré n’est pas activé dans le mode d’analyse intelligente actuel et sa prise d’effet a été suspendue.",
     "ko-KR": "이 생성된 항목은 현재 지능형 분석 모드에서 활성화되지 않으며 적용이 일시 중지되었습니다.",
     "$files": ["src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(5440-5465)"],
-    "$id": 34994
+    "$id": 34994,
+    "$reviewed": {
+      "ar-EG": "3a3db1f0",
+      "de-DE": "06bdec86",
+      "en-US": "6cb0c1b1",
+      "es-ES": "2b361c59",
+      "fr-FR": "6c84224f",
+      "ja-JP": "119d3fdd",
+      "ko-KR": "7ed0ba88",
+      "pt-PT": "db8c6ed4",
+      "ru-RU": "ee3732f3"
+    }
   },
   "最小单元识别已关闭，自定义单元识别提示词暂不生效": {
-    "en-US": "The smallest unit recognition has been turned off, and the custom unit recognition prompt words are not effective yet.",
-    "es-ES": "El reconocimiento de unidades más pequeñas se ha desactivado y las palabras de aviso de reconocimiento de unidades personalizadas aún no son efectivas.",
-    "ar-EG": "تم إيقاف تشغيل التعرف على أصغر وحدة، ولم تصبح الكلمات المطالبة بالتعرف على الوحدة المخصصة فعالة بعد.",
-    "pt-PT": "O menor reconhecimento de unidade foi desativado e as palavras de aviso de reconhecimento de unidade personalizada ainda não estão em vigor.",
-    "ru-RU": "Распознавание наименьших единиц было отключено, а слова подсказки для распознавания пользовательских единиц еще не действуют.",
-    "ja-JP": "最小単位認識はオフになっており、カスタム単位認識プロンプト ワードはまだ有効になっていません。",
-    "de-DE": "Die Erkennung der kleinsten Einheit wurde deaktiviert und die Eingabeaufforderungswörter für die benutzerdefinierte Einheitenerkennung sind noch nicht wirksam.",
-    "fr-FR": "La plus petite reconnaissance d'unité a été désactivée et les mots d'invite de reconnaissance d'unité personnalisée ne sont pas encore efficaces.",
-    "ko-KR": "최소 단위 인식이 꺼졌고, 사용자 정의 단위 인식 프롬프트 단어는 아직 유효하지 않습니다.",
+    "en-US": "Minimum unit recognition is turned off; the custom unit recognition prompt is currently inactive.",
+    "es-ES": "El reconocimiento de unidad mínima está desactivado; el prompt personalizado de reconocimiento de unidad no está activo.",
+    "ar-EG": "تم إيقاف التعرف على الوحدة الدنيا، لذا فإن مطالبة التعرف على الوحدة المخصصة غير فعالة حاليًا.",
+    "pt-PT": "O reconhecimento de unidade mínima está desativado; o prompt personalizado de reconhecimento de unidade não está ativo de momento.",
+    "ru-RU": "Распознавание минимальной единицы отключено, поэтому пользовательский промпт пока не действует.",
+    "ja-JP": "最小単位認識がオフのため、カスタム単位認識プロンプトは現在無効です。",
+    "de-DE": "Die Erkennung minimaler Einheiten ist deaktiviert; der benutzerdefinierte Prompt ist derzeit nicht aktiv.",
+    "fr-FR": "La reconnaissance d'unité minimale est désactivée ; le prompt personnalisé de reconnaissance d'unité est actuellement inactif.",
+    "ko-KR": "최소 단위 인식이 꺼져 있어 사용자 지정 단위 인식 프롬프트가 현재 적용되지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(5526-5554)"],
-    "$id": 36047
+    "$id": 36047,
+    "$reviewed": {
+      "ar-EG": "c9a52dd3",
+      "de-DE": "6858b1d1",
+      "en-US": "a4b4b037",
+      "es-ES": "c96bd49b",
+      "fr-FR": "eab20bb8",
+      "ja-JP": "24134300",
+      "ko-KR": "e28ed7aa",
+      "pt-PT": "ebbb2e26",
+      "ru-RU": "9c560072"
+    }
   },
   "高清精识（适合票据与密字截图）": {
     "en-US": "High-definition precision knowledge (suitable for screenshots of bills and secret characters)",
@@ -20714,14 +21238,25 @@
     "en-US": "Default template",
     "es-ES": "Plantilla predeterminada",
     "ar-EG": "القالب الافتراضي",
-    "pt-PT": "Modelo padrão",
+    "pt-PT": "Modelo predefinido",
     "ru-RU": "Шаблон по умолчанию",
     "ja-JP": "デフォルトのテンプレート",
     "de-DE": "Standardvorlage",
     "fr-FR": "Modèle par défaut",
     "ko-KR": "기본 템플릿",
     "$files": ["src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5636-5644)"],
-    "$id": 34995
+    "$id": 34995,
+    "$reviewed": {
+      "ar-EG": "1d21ad2c",
+      "de-DE": "4badf765",
+      "en-US": "1d947d4b",
+      "es-ES": "fc8836b4",
+      "fr-FR": "7b86aa0d",
+      "ja-JP": "de86535a",
+      "ko-KR": "f9de95f1",
+      "pt-PT": "884e809a",
+      "ru-RU": "0b041710"
+    }
   },
   "组件异常": {
     "en-US": "Component exception",
@@ -21073,20 +21608,42 @@
     "fr-FR": "Le mode actuel n'est pas activé",
     "ko-KR": "현재 모드가 활성화되어 있지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace/workspace-audit-helpers.ts(7163-7174)"],
-    "$id": 34996
+    "$id": 34996,
+    "$reviewed": {
+      "ar-EG": "18e2a5f2",
+      "de-DE": "5a0553c2",
+      "en-US": "4881de34",
+      "es-ES": "715dae3e",
+      "fr-FR": "2f268d05",
+      "ja-JP": "86baf16d",
+      "ko-KR": "2b749530",
+      "pt-PT": "432dc939",
+      "ru-RU": "8e9f4cdd"
+    }
   },
   "最小单元已关": {
-    "en-US": "The smallest unit is closed",
-    "es-ES": "La unidad más pequeña está cerrada.",
-    "ar-EG": "أصغر وحدة مغلقة",
-    "pt-PT": "A menor unidade está fechada",
-    "ru-RU": "Самый маленький блок закрыт.",
-    "ja-JP": "最小単位は閉じています",
-    "de-DE": "Die kleinste Einheit ist geschlossen",
-    "fr-FR": "La plus petite unité est fermée",
-    "ko-KR": "가장 작은 단위가 닫혀 있습니다.",
+    "en-US": "Minimum unit off",
+    "es-ES": "Unidad mínima desactivada",
+    "ar-EG": "الوحدة الدنيا متوقفة",
+    "pt-PT": "Unidade mínima desativada",
+    "ru-RU": "Мин. единица выкл.",
+    "ja-JP": "最小単位オフ",
+    "de-DE": "Mindesteinheit aus",
+    "fr-FR": "Unité minimale désactivée",
+    "ko-KR": "최소 단위 꺼짐",
     "$files": ["src/renderer/components/settings/workspace/workspace-audit-helpers.ts(7235-7245)"],
-    "$id": 36048
+    "$id": 36048,
+    "$reviewed": {
+      "ar-EG": "acacfe3b",
+      "de-DE": "d9b15b6d",
+      "en-US": "b02072ef",
+      "es-ES": "b158da58",
+      "fr-FR": "0e79430d",
+      "ja-JP": "2457afd7",
+      "ko-KR": "0f87799f",
+      "pt-PT": "e24dbf60",
+      "ru-RU": "205d83b0"
+    }
   },
   "下载中": {
     "en-US": "Downloading",
@@ -30152,7 +30709,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6934-6951)"
     ],
-    "$id": 35999
+    "$id": 35999,
+    "$reviewed": {
+      "ar-EG": "4a32f0fb",
+      "de-DE": "43db93c2",
+      "en-US": "d88d0a5e",
+      "es-ES": "e0d86106",
+      "fr-FR": "26e5239a",
+      "ja-JP": "bf52fa6c",
+      "ko-KR": "dcb3477f",
+      "pt-PT": "542b7ab6",
+      "ru-RU": "cde479d0"
+    }
   },
   "空目录 (未检测到文件)": {
     "en-US": "Empty directory (no files detected)",
@@ -30236,7 +30804,7 @@
     "en-US": "There are many files in the current directory or the disk is busy. Statistics have not been completed yet. You can directly select the workflow or try again later.",
     "es-ES": "Hay muchos archivos en el directorio actual o el disco está ocupado. Las estadísticas aún no se han completado. Puede seleccionar directamente el flujo de trabajo o volver a intentarlo más tarde.",
     "ar-EG": "يوجد العديد من الملفات في الدليل الحالي أو أن القرص مشغول. الإحصائيات لم تكتمل بعد. يمكنك تحديد سير العمل مباشرةً أو المحاولة مرة أخرى لاحقًا.",
-    "pt-PT": "Existem muitos arquivos no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Você pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.",
+    "pt-PT": "Existem muitos ficheiros no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.",
     "ru-RU": "В текущем каталоге много файлов или диск занят. Статистика еще не завершена. Вы можете напрямую выбрать рабочий процесс или повторить попытку позже.",
     "ja-JP": "現在のディレクトリに多くのファイルがあるか、ディスクがビジー状態です。統計はまだ完了していません。ワークフローを直接選択することも、後で再試行することもできます。",
     "de-DE": "Im aktuellen Verzeichnis befinden sich viele Dateien oder die Festplatte ist ausgelastet. Die Statistiken sind noch nicht abgeschlossen. Sie können den Workflow direkt auswählen oder es später noch einmal versuchen.",
@@ -30245,7 +30813,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8997-9035)"
     ],
-    "$id": 36000
+    "$id": 36000,
+    "$reviewed": {
+      "ar-EG": "4340ce5c",
+      "de-DE": "8e918c6c",
+      "en-US": "94a762da",
+      "es-ES": "e7ff589f",
+      "fr-FR": "bdd0328b",
+      "ja-JP": "41a17125",
+      "ko-KR": "45568f17",
+      "pt-PT": "eef35954",
+      "ru-RU": "085685af"
+    }
   },
   "已选定工作流:": {
     "en-US": "Selected workflow:",

@@ -16,7 +16,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(1516-1523)"
     ],
-    "$id": 32264
+    "$id": 32264,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -1201,16 +1212,27 @@
   },
   "分析太慢？切换引擎设置": {
     "en-US": "Analysis too slow? Switch engine settings",
-    "es-ES": "¿El análisis es demasiado lento? Cambiar la configuración del motor",
-    "ar-EG": "التحليل بطيء جدا؟ تبديل إعدادات المحرك",
-    "pt-PT": "Análise muito lenta? Alterar configurações do motor",
-    "ru-RU": "Анализ слишком медленный? Переключить настройки двигателя",
-    "ja-JP": "分析が遅すぎますか？エンジン設定を切り替える",
-    "de-DE": "Analyse zu langsam? Motoreinstellungen wechseln",
-    "fr-FR": "Analyse trop lente ? Changer les paramètres du moteur",
-    "ko-KR": "분석이 너무 느리나요? 엔진 설정 전환",
+    "es-ES": "¿El análisis va demasiado lento? Cambiar configuración del motor",
+    "ar-EG": "هل التحليل بطيء جدًا؟ بدّل إعدادات المحرك",
+    "pt-PT": "Análise demasiado lenta? Alterar definições do motor",
+    "ru-RU": "Анализ идет слишком медленно? Изменить настройки движка",
+    "ja-JP": "分析が遅すぎますか？エンジン設定を切り替え",
+    "de-DE": "Analyse zu langsam? Engine-Einstellungen wechseln",
+    "fr-FR": "Analyse trop lente ? Modifier les paramètres du moteur",
+    "ko-KR": "분석이 너무 느린가요? 엔진 설정 전환",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26266-26281)"],
-    "$id": 35080
+    "$id": 35080,
+    "$reviewed": {
+      "ar-EG": "a1004bcb",
+      "de-DE": "694f8adb",
+      "en-US": "863d3b6b",
+      "es-ES": "9debf58d",
+      "fr-FR": "ba1a4678",
+      "ja-JP": "84b7e12d",
+      "ko-KR": "1da37154",
+      "pt-PT": "5809635c",
+      "ru-RU": "a4d8109b"
+    }
   },
   "{count1} 项 · {count2} 单元": {
     "en-US": "{count1} items · {count2} units",
