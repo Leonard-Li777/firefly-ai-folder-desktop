@@ -280,8 +280,8 @@ jobs:
                   per_page: 100
                 });
                 // 最小支持本地回环计量源（FIREFLY_UPDATE_FEED_URL）与 E2E updater 监听绑定的基线版本
-                // 早于 v4.0.2 的旧版二进制（如 v4.0.1）在 IS_E2E_TEST=true 下会忽略本地回环源并跳过事件监听，自动跳过防误报红灯
-                const MIN_DIFF_E2E_OLD_VERSION = '4.0.2';
+                // 早于 v4.0.3 的旧版二进制（含 v4.0.2）因 isTestEnvironment() 在 E2E 态返回 false 会忽略本地回环源，自动跳过防误报红灯
+                const MIN_DIFF_E2E_OLD_VERSION = '4.0.3';
                 // 两步法（V-03）：先按数值 semver 降序取最近正式版（不按资产过滤），杜绝 v4.0.2+ 资产残缺时静默回溯到 v4.0.1
                 const prevOfficial = (allReleases || [])
                   .filter(r => !r.draft && !r.prerelease && r.tag_name !== release.tag_name && compareSemverCore(r.tag_name, release.tag_name) < 0)

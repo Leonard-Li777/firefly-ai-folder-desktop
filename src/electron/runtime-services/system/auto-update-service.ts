@@ -7,7 +7,7 @@ import * as https from 'https'
 import * as http from 'http'
 import semver from 'semver'
 import type { AppUpdater, UpdateInfo } from 'electron-updater'
-import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
+import { logger, LogCategory, isTestEnvironment, isE2ETestEnvironment } from '@firefly/shared'
 import { resolveAppRegion, isQuittingForRegionSwitch } from '../../main/worktree-env'
 import {
   runShutdownSequence,
@@ -97,7 +97,7 @@ export class AutoUpdateService {
    * 用于差分更新计量服务器端到端验证；生产态一律静默忽略并回退官方 R2_BASE_URL。
    */
   private resolveLocalFeedOverride(): string | null {
-    if (!isTestEnvironment()) {
+    if (!isTestEnvironment() && !isE2ETestEnvironment()) {
       return null
     }
     const raw = (process.env.FIREFLY_UPDATE_FEED_URL || '').trim()
@@ -125,7 +125,7 @@ export class AutoUpdateService {
    * 返回诊断错误码并阻断更新检查，杜绝测试进程静默回退公网官方 R2。
    */
   private getInvalidTestFeedOverrideError(): string | null {
-    if (!isTestEnvironment()) {
+    if (!isTestEnvironment() && !isE2ETestEnvironment()) {
       return null
     }
     const raw = (process.env.FIREFLY_UPDATE_FEED_URL || '').trim()
