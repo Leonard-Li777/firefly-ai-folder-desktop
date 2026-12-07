@@ -1719,7 +1719,7 @@ export class EngineHotUpdateService {
     const desktopVersion = this.resolveDesktopVersion()
 
     // v2.5 §3.5 引擎热更信封对称兼容闸门（独立契约号空间，Fail-Closed Forward）
-    const envPayloadAny = (envelope?.payload ?? {}) as Record<string, unknown>
+    const envPayloadAny = (envelope?.payload ?? {}) as unknown as Record<string, unknown>
     const engineCompat = evaluateEngineCompatibility(
       desktopVersion,
       DESKTOP_ENGINE_CONTRACT_RANGE,
