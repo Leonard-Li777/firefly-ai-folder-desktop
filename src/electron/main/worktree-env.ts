@@ -961,7 +961,12 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
   let appEnv = 'development'
   if (rawEnv.includes('prod')) appEnv = 'production'
   else if (rawEnv.includes('can') || rawEnv.includes('gray')) appEnv = 'canary'
-  else appEnv = 'development'
+  else appEnv = isPackaged ? 'production' : 'development'
+
+  // 将决议后的环境写回 process.env.APP_ENV，避免打包态下 process.env.APP_ENV 为空导致下游回落 development Schema
+  if (isPackaged || !process.env.APP_ENV) {
+    process.env.APP_ENV = appEnv
+  }
 
   const worktreeName = detectWorktreeName()
   const majorVersion = getAppMajorVersion()
