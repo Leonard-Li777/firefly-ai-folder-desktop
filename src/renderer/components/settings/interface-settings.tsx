@@ -81,8 +81,8 @@ export const InterfaceSettings: React.FC = () => {
       // 1. 更新语言配置并等待完成，避免与页面刷新发生竞态
       await updateConfigValue('DEFAULT_LANGUAGE', pendingLanguage)
 
-      // 3. 切换前端语言（虽然即将刷新，但为了平滑过渡）
-      changeLanguage(pendingLanguage)
+      // 3. 切换前端语言（经串行队列等待在途切换完成，避免与页面刷新竞态）
+      await changeLanguage(pendingLanguage)
 
       toast.success(t('语言已切换，正在刷新页面...'))
 
