@@ -76,14 +76,14 @@ jobs:
           fi
           echo "candidate_version=${VER#v}" >> "$GITHUB_OUTPUT"
 
-      - name: 检出私有根仓只读历史 (仅当配置 ROOT_REPO_READ_TOKEN 时)
+      - name: 检出私有根仓只读历史 (优先 ROOT_REPO_READ_TOKEN，默认复用现有只读 PRO_SUBMODULE_TOKEN)
         shell: bash
         env:
-          ROOT_REPO_READ_TOKEN: ${{ secrets.ROOT_REPO_READ_TOKEN }}
+          ROOT_REPO_READ_TOKEN: ${{ secrets.ROOT_REPO_READ_TOKEN || secrets.PRO_SUBMODULE_TOKEN }}
           TARGET_REF: ${{ inputs.root_release_sha || 'release' }}
         run: |
           if [ -z "$ROOT_REPO_READ_TOKEN" ]; then
-            echo "ℹ️ ROOT_REPO_READ_TOKEN 未配置，跳过私有根仓检出（仅影子预演）"
+            echo "ℹ️ ROOT_REPO_READ_TOKEN / PRO_SUBMODULE_TOKEN 均未配置，跳过私有根仓检出（仅影子预演）"
             exit 0
           fi
           git clone --no-checkout --filter=blob:none \
@@ -135,7 +135,7 @@ jobs:
           node-version: '24.15.0'
       - name: 派发 firefly-omni (ref=release) 并执行全平台就绪轮询
         env:
-          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN }}
+          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN || secrets.RELEASE_PROMOTE_TOKEN }}
           ORCHESTRATION_ID: ${{ needs.stage0-detect.outputs.orchestration_id }}
           TARGET_REPO: Leonard-Li777/firefly-omni
           TARGET_WORKFLOW: omni-pro-release.yml
@@ -163,7 +163,7 @@ jobs:
           node-version: '24.15.0'
       - name: 派发 firefly-ai-engine (ref=release) 并执行全平台就绪轮询
         env:
-          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN }}
+          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN || secrets.RELEASE_PROMOTE_TOKEN }}
           ORCHESTRATION_ID: ${{ needs.stage0-detect.outputs.orchestration_id }}
           TARGET_REPO: Leonard-Li777/firefly-ai-engine
           TARGET_WORKFLOW: build-ai-engine.yml
@@ -187,7 +187,7 @@ jobs:
           node-version: '24.15.0'
       - name: 编排器取消时级联取消已派发的 Stage 1 子仓 Run
         env:
-          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN }}
+          CROSS_REPO_DISPATCH_TOKEN: ${{ secrets.CROSS_REPO_DISPATCH_TOKEN || secrets.RELEASE_PROMOTE_TOKEN }}
           ORCHESTRATION_ID: ${{ needs.stage0-detect.outputs.orchestration_id }}
           SIBLING_REPOS: Leonard-Li777/firefly-omni,Leonard-Li777/firefly-ai-engine
         run: node scripts/ci/stage1-engine-dispatcher.cjs cancel
