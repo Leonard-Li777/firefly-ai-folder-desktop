@@ -129,8 +129,13 @@ function readAttemptedEmpty(
     if (stats && typeof stats.attempted_empty === 'object' && stats.attempted_empty) {
       return stats.attempted_empty
     }
-  } catch {
-    // 解析失败视为无履历，保守重报
+  } catch (err) {
+    // 解析失败视为无履历，显式告警并保守重报（禁止静默吞错）
+    logger.warn(
+      LogCategory.FILE_ANALYSIS,
+      `[RecoveryQueue] 解析 analysis_stats 脏 JSON 失败，保守按无空尝试履历处理 (fingerprint=${fingerprint ?? 'null'}):`,
+      err
+    )
   }
   return {}
 }
@@ -151,12 +156,17 @@ function hasAnalysisFootprint(
 }
 
 /** 判断某文件当前是否被标记为「已清除」（不再补全；前置子串短路避免对未清除行做无效 JSON.parse） */
-function isCleared(metaRaw: string | null): boolean {
+function isCleared(metaRaw: string | null, workspaceFileId?: number): boolean {
   if (!metaRaw || !metaRaw.includes('recovery_cleared')) return false
   try {
     const meta = JSON.parse(metaRaw)
     return meta?.recovery_cleared === true
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.FILE_ANALYSIS,
+      `[RecoveryQueue] 解析 workspace_files.meta 脏 JSON 失败，保守视为未清除 (workspaceFileId=${workspaceFileId ?? 'unknown'}):`,
+      err
+    )
     return false
   }
 }
@@ -206,7 +216,7 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
     // 尚未首次分析（无指纹）的新入库文件不属待补，见 hasAnalysisFootprint 注释
     const fingerprint = row.file_fingerprint
     if (!hasAnalysisFootprint(fingerprint)) continue
-    if (isCleared(row.meta)) continue
+    if (isCleared(row.meta, row.id)) continue
 
     const missingReasons: string[] = []
     const category = getFileCategory(row.path)
@@ -321,7 +331,7 @@ export async function listRecoverableFilesPrecise(
     for (const row of rows) {
       // 尚未首次分析（无指纹）的新入库文件不属待补，见 hasAnalysisFootprint 注释
       if (!hasAnalysisFootprint(row.file_fingerprint)) continue
-      if (isCleared(row.meta)) continue
+      if (isCleared(row.meta, row.id)) continue
       const missingReasons: string[] = []
 
       // 待续跑长视频（严格限定视觉引擎启用、k >= 1、在有效上限内且 seg_0 已完成，Spec §2.2）
@@ -533,7 +543,7 @@ export async function enqueueRecovery(
         for (const row of missingRows) {
           // 无指纹的新入库文件不属待补，交由分析队列首跑，见 hasAnalysisFootprint 注释
           if (!hasAnalysisFootprint(row.file_fingerprint)) continue
-          if (isCleared(row.meta)) continue
+          if (isCleared(row.meta, row.id)) continue
           items.push({
             workspaceFileId: row.id,
             fileFingerprint: row.file_fingerprint,

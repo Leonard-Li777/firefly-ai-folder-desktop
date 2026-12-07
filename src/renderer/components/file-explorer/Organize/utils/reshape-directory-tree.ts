@@ -1,5 +1,5 @@
 import { VirtualDirectoryNode } from '@firefly/types'
-import { SENTINEL_NAMES } from '@firefly/shared'
+import { SENTINEL_NAMES, normalizeLogicalPath } from '@firefly/shared'
 import { isUnclassifiedNodeName } from './helpers'
 
 export interface FilePathMatchItem {
@@ -31,13 +31,11 @@ export interface ReshapeResult {
   unclassifiedCount: number
 }
 
-/** 路径规范化函数：统一转为斜杠并去除首尾空斜杠（仅用于虚拟目录逻辑路径 relative_path） */
-export function normalizePathKey(p: string): string {
-  return p
-    .replace(/\\/g, '/')
-    .replace(/^\/+|\/+$/g, '')
-    .trim()
-}
+/**
+ * 路径规范化函数（单一事实源收敛自 @firefly/shared::normalizeLogicalPath）。
+ * 统一转为正斜杠并去除首尾空斜杠，仅用于虚拟目录逻辑路径 relative_path。
+ */
+export const normalizePathKey = normalizeLogicalPath
 
 /** 提取文件唯一标识（严格包含原生物理路径，防跨目录同名文件蒸发） */
 function getFileDedupKey(file: any): string {
