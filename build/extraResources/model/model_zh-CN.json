@@ -17,12 +17,19 @@
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -42,12 +49,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -67,12 +81,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -92,12 +113,21 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本", "轻量", "支持CPU运行"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本",
+        "轻量",
+        "支持CPU运行"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,12 +147,21 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本", "轻量", "支持CPU运行"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本",
+        "轻量",
+        "支持CPU运行"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -142,12 +181,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["轻量", "支持CPU运行", "极速", "仅文本"],
+      "tags": [
+        "轻量",
+        "支持CPU运行",
+        "极速",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -167,12 +213,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["轻量", "支持CPU运行", "极速", "仅文本"],
+      "tags": [
+        "轻量",
+        "支持CPU运行",
+        "极速",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -194,12 +247,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["轻量", "多模态", "越狱", "高性价比"],
+      "tags": [
+        "轻量",
+        "多模态",
+        "越狱",
+        "高性价比"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -218,12 +279,19 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["轻量", "支持CPU运行", "极速", "仅文本"],
+      "tags": [
+        "轻量",
+        "支持CPU运行",
+        "极速",
+        "仅文本"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -242,12 +310,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["轻量", "支持CPU运行", "仅文本", "中文更佳", "DSpark"],
+      "tags": [
+        "轻量",
+        "支持CPU运行",
+        "仅文本",
+        "中文更佳",
+        "DSpark"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -266,12 +342,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本", "中文更佳"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本",
+        "中文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -290,12 +374,22 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本", "轻量", "支持CPU运行", "中文更佳"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本",
+        "轻量",
+        "支持CPU运行",
+        "中文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -314,12 +408,21 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["去限制", "越狱", "NSFW", "仅文本", "轻量", "支持CPU运行"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "仅文本",
+        "轻量",
+        "支持CPU运行"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -341,12 +444,21 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["多模态", "快速", "音频", "英文更佳"],
+      "tags": [
+        "多模态",
+        "快速",
+        "音频",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -370,12 +482,23 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "多模态", "OCR", "DSpark", "中文更佳"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "多模态",
+        "OCR",
+        "DSpark",
+        "中文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -399,12 +522,23 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["去限制", "越狱", "NSFW", "多模态", "OCR", "DSpark", "中文更佳"],
+      "tags": [
+        "去限制",
+        "越狱",
+        "NSFW",
+        "多模态",
+        "OCR",
+        "DSpark",
+        "中文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -426,12 +560,21 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["多模态", "快速", "音频", "英文更佳"],
+      "tags": [
+        "多模态",
+        "快速",
+        "音频",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -453,12 +596,21 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["越狱", "NSFW", "越狱", "英文更佳"],
+      "tags": [
+        "越狱",
+        "NSFW",
+        "越狱",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -480,12 +632,23 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["多模态", "音频", "QAT量化", "MoE", "极小显存", "英文更佳"],
+      "tags": [
+        "多模态",
+        "音频",
+        "QAT量化",
+        "MoE",
+        "极小显存",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 16384,
         "numPredict": 3072
@@ -510,12 +673,23 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["多模态", "音频", "QAT量化", "MoE", "极小显存", "英文更佳"],
+      "tags": [
+        "多模态",
+        "音频",
+        "QAT量化",
+        "MoE",
+        "极小显存",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 16384,
         "numPredict": 3072
@@ -537,12 +711,20 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["多模态", "大参数", "高精度", "最强"],
+      "tags": [
+        "多模态",
+        "大参数",
+        "高精度",
+        "最强"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -564,12 +746,22 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["越狱", "越狱", "NSFW", "多模态", "大参数", "MTP"],
+      "tags": [
+        "越狱",
+        "越狱",
+        "NSFW",
+        "多模态",
+        "大参数",
+        "MTP"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -591,12 +783,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["多模态", "识图", "英文更佳"],
+      "tags": [
+        "多模态",
+        "识图",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -618,12 +817,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["多模态", "识图", "英文更佳"],
+      "tags": [
+        "多模态",
+        "识图",
+        "英文更佳"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -643,12 +849,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["嵌入", "高精度", "文本嵌入", "4096维"],
+      "tags": [
+        "嵌入",
+        "高精度",
+        "文本嵌入",
+        "4096维"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -668,12 +881,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["嵌入", "高精度", "文本嵌入", "4096维"],
+      "tags": [
+        "嵌入",
+        "高精度",
+        "文本嵌入",
+        "4096维"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
