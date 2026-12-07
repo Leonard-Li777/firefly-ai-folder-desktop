@@ -17,6 +17,7 @@ import {
   ClipboardCheck,
   FileSearch,
   Filter,
+  GitFork,
   Puzzle,
   RotateCcw,
   Sliders,
@@ -54,6 +55,7 @@ import {
   AUDIT_BASIC_AI_KEYS,
   AUDIT_CONTENT_EXTRACTION_KEYS,
   AUDIT_CUSTOM_PROMPTS_KEYS,
+  AUDIT_UNIT_RECOGNITION_KEYS,
   formatAuditCellValue,
   formatGlobalPluginStateLabel,
   getAuditFieldLabel,
@@ -103,6 +105,8 @@ function getGroupTitle(group: AuditTargetTab): string {
       return t('文件内容萃取')
     case 'advanced_ai_prompts':
       return t('生成式提示词')
+    case 'unit_recognition':
+      return t('最小单元识别')
     case 'workspace_plugins':
       return t('目录插件配置')
     case 'ignore_rules':
@@ -118,6 +122,8 @@ function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
       return <FileSearch className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'advanced_ai_prompts':
       return <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+    case 'unit_recognition':
+      return <GitFork className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'workspace_plugins':
       return <Puzzle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'ignore_rules':
@@ -129,6 +135,7 @@ const GROUP_ORDER: readonly AuditTargetTab[] = [
   'basic_ai_engine',
   'content_extraction',
   'advanced_ai_prompts',
+  'unit_recognition',
   'workspace_plugins',
   'ignore_rules'
 ]
@@ -340,6 +347,45 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
           String(fieldKey),
           DEFAULT_UNBOUND_AI_CONFIG[fieldKey]
         ),
+        workflowDefaultText: hasBoundWorkflow
+          ? formatAuditCellValue(String(fieldKey), baseDerived[fieldKey])
+          : undefined,
+        customText: isCustom ? formatAuditCellValue(String(fieldKey), field.desiredValue) : null,
+        finalText: formatAuditCellValue(String(fieldKey), field.effectiveValue),
+        finalTooltip: effectiveStr || undefined,
+        origin: field.origin,
+        applicability: field.applicability,
+        shortStatusBadge,
+        fixAction: field.fixAction,
+        relatedPluginId: field.relatedPluginId,
+        restoreKind: isCustom ? 'ai_field' : undefined
+      })
+    }
+
+    // 2.6 最小单元识别（支持目录覆盖工作流默认与全局系统设置）
+    for (const fieldKey of AUDIT_UNIT_RECOGNITION_KEYS) {
+      const field = fields[fieldKey]
+      if (!field || !field.visible) continue
+      const isCustom = field.origin === 'user_custom'
+      const effectiveStr =
+        typeof field.effectiveValue === 'string' ? field.effectiveValue.trim() : ''
+      const globalRawValue =
+        fieldKey === 'enableUnitRecognition'
+          ? (runtimeSnapshot?.globalEnableUnitRecognition ??
+            DEFAULT_UNBOUND_AI_CONFIG.enableUnitRecognition)
+          : (runtimeSnapshot?.globalUnitRecognitionPrompt ??
+            DEFAULT_UNBOUND_AI_CONFIG.unitRecognitionPrompt)
+      let shortStatusBadge: string | undefined
+      if (field.applicability === 'degraded') {
+        shortStatusBadge = getShortDegradationBadge(field.degradationReason)
+      } else if (field.applicability === 'cascaded_off') {
+        shortStatusBadge = getShortInactiveBadge(field.inactiveReason)
+      }
+      rows.push({
+        key: String(fieldKey),
+        group: 'unit_recognition',
+        label: getAuditFieldLabel(String(fieldKey)),
+        globalSettingText: formatAuditCellValue(String(fieldKey), globalRawValue),
         workflowDefaultText: hasBoundWorkflow
           ? formatAuditCellValue(String(fieldKey), baseDerived[fieldKey])
           : undefined,

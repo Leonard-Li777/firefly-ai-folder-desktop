@@ -131,6 +131,12 @@ export const systemSettingsCategories = (): ISettingsCategoryInfo[] => [
     )
   },
   {
+    id: SettingsCategory.UNIT_RECOGNITION,
+    name: t('最小单元识别'),
+    icon: 'git_fork',
+    description: t('全局默认最小单元识别开关与提示词（可在工作目录设置中单独覆盖）')
+  },
+  {
     id: SettingsCategory.EXTERNAL_API,
     name: t('对外开放给 AI 助手'),
     icon: 'share',

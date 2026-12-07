@@ -161,6 +161,8 @@ function renderInactiveReason(reason: InactiveReasonCode): string | null {
       return t('已关闭图片与文档文字提取，清晰度选项已暂停')
     case 'analysis_mode_cascade':
       return t('当前智能分析模式未启用该生成项，已暂停生效')
+    case 'unit_recognition_disabled_cascade':
+      return t('最小单元识别已关闭，自定义单元识别提示词暂不生效')
     default:
       return null
   }

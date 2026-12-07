@@ -3,7 +3,7 @@ import path from 'node:path'
 import { MinimumUnitResult } from '@firefly/types'
 import { t } from '@app/languages'
 import { FileCategory, isCategory } from '@firefly/shared'
-import { ConfigOrchestrator } from '../../config/config-orchestrator'
+import { resolveUnitRecognitionConfigForPath } from '../system/workspace-analysis-context'
 
 function isImage(ext: string) {
   return isCategory(ext, FileCategory.IMAGE)
@@ -28,9 +28,8 @@ export class MinimumUnitService {
         return { path: pathInput, isDirectory: false, decision: 'min-unit', reason: t('普通文件') }
       }
 
-      // 检查是否启用最小单元识别
-      const enableUnitRecognition =
-        ConfigOrchestrator.getInstance().getValue<boolean>('ENABLE_UNIT_RECOGNITION')
+      // 按工作目录有效配置检查是否启用最小单元识别（目录覆盖 > 工作流默认 > 全局配置）
+      const { enableUnitRecognition } = await resolveUnitRecognitionConfigForPath(pathInput)
       if (!enableUnitRecognition) {
         return {
           path: pathInput,

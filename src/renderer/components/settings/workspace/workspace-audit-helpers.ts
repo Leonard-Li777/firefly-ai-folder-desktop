@@ -19,6 +19,7 @@ export type AuditTargetTab =
   | 'basic_ai_engine'
   | 'content_extraction'
   | 'advanced_ai_prompts'
+  | 'unit_recognition'
   | 'workspace_plugins'
   | 'ignore_rules'
 
@@ -51,6 +52,12 @@ export const AUDIT_CONTENT_EXTRACTION_KEYS: readonly (keyof TechnicalEngineParam
 export const AUDIT_CUSTOM_PROMPTS_KEYS: readonly (keyof BaseAIConfig)[] = [
   'qualityScorePrompt',
   'tagGenerationPrompt'
+]
+
+/** 最小单元识别 Tab 纳入审计的参数键 */
+export const AUDIT_UNIT_RECOGNITION_KEYS: readonly (keyof BaseAIConfig)[] = [
+  'enableUnitRecognition',
+  'unitRecognitionPrompt'
 ]
 
 /** 准入规则摘要行键 */
@@ -97,6 +104,11 @@ export function getAuditFieldLabel(key: string): string {
       return t('质量评分提示词')
     case 'tagGenerationPrompt':
       return t('标签与智能文件名生成提示词')
+    // 最小单元识别
+    case 'enableUnitRecognition':
+      return t('启用最小单元识别')
+    case 'unitRecognitionPrompt':
+      return t('最小单元识别提示词')
     // 准入规则
     case AUDIT_ADMISSION_INCLUDE_KEY:
       return t('文件包含规则')
@@ -180,7 +192,8 @@ export function formatAuditCellValue(key: string, v: unknown): string {
       return `${n} ${t('张')}`
     }
     case 'qualityScorePrompt':
-    case 'tagGenerationPrompt': {
+    case 'tagGenerationPrompt':
+    case 'unitRecognitionPrompt': {
       const text = typeof v === 'string' ? v.trim() : ''
       if (!text) return t('默认模板')
       return text.length > 24 ? `${text.slice(0, 24)}…` : text
@@ -240,6 +253,8 @@ export function getShortInactiveBadge(reason?: InactiveReasonCode): string {
       return t('随上级关闭')
     case 'analysis_mode_cascade':
       return t('当前模式未启用')
+    case 'unit_recognition_disabled_cascade':
+      return t('最小单元已关')
     case 'plugin_downloading':
       return t('下载中')
     default:

@@ -86,6 +86,7 @@ export type InactiveReasonCode =
   | 'parent_plugin_off_by_user'
   | 'ocr_disabled_cascade'
   | 'analysis_mode_cascade'
+  | 'unit_recognition_disabled_cascade'
   | 'gemma_engine_required'
   | 'classic_engine_only'
   | 'plugin_downloading'
@@ -278,6 +279,10 @@ export interface WorkspaceRuntimeContextSnapshot {
   recoverableNonVideoCount?: number
   /** 待续跑长视频切片文件数 */
   recoverablePendingVideoCount?: number
+  /** 全局默认是否启用最小单元识别 */
+  globalEnableUnitRecognition?: boolean
+  /** 全局默认最小单元识别提示词 */
+  globalUnitRecognitionPrompt?: string
 }
 
 /** 触发当前工作区环境恢复增量补齐入队（通道未就绪时显式返回失败，严禁假成功） */
@@ -472,6 +477,14 @@ function normalizeRuntimeSnapshot(raw: unknown): WorkspaceRuntimeContextSnapshot
       recoverablePendingVideoCount:
         typeof obj.recoverablePendingVideoCount === 'number'
           ? obj.recoverablePendingVideoCount
+          : undefined,
+      globalEnableUnitRecognition:
+        typeof nested.globalEnableUnitRecognition === 'boolean'
+          ? nested.globalEnableUnitRecognition
+          : undefined,
+      globalUnitRecognitionPrompt:
+        typeof nested.globalUnitRecognitionPrompt === 'string'
+          ? nested.globalUnitRecognitionPrompt
           : undefined
     }
   }
@@ -586,7 +599,9 @@ function buildSharedRuntimeContext(
     userTier: runtimeSnapshot?.isProTier ? 'pro' : 'free',
     tierReady: runtimeSnapshot !== null,
     videoInferenceBackend: runtimeSnapshot?.videoInferenceBackend ?? 'unknown',
-    hardwareInfo: null
+    hardwareInfo: null,
+    globalEnableUnitRecognition: runtimeSnapshot?.globalEnableUnitRecognition,
+    globalUnitRecognitionPrompt: runtimeSnapshot?.globalUnitRecognitionPrompt
   }
 }
 

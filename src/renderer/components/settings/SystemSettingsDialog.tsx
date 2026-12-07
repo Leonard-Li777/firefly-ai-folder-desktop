@@ -34,6 +34,10 @@ const SYSTEM_CATEGORY_COMPONENTS: Array<{
     Component: SETTINGS_COMPONENT_MAP.analysis_ignore_rules
   },
   {
+    category: SettingsCategory.UNIT_RECOGNITION,
+    Component: SETTINGS_COMPONENT_MAP.unit_recognition
+  },
+  {
     category: SettingsCategory.EXTERNAL_API,
     Component: SETTINGS_COMPONENT_MAP.external_api
   },
@@ -48,6 +52,7 @@ const ICON_MAP: Record<string, string> = {
   settings_suggest: '✨',
   record_voice_over: '🎙️',
   filter: '🛡️',
+  git_fork: '🔀',
   share: '🔌',
   hard_drive: '💾'
 }
@@ -103,6 +108,7 @@ export const SystemSettingsDialog: React.FC = () => {
           category.id === SettingsCategory.INTERFACE ||
           category.id === SettingsCategory.AI_ENGINE_CONFIG ||
           category.id === SettingsCategory.ANALYSIS_IGNORE_RULES ||
+          category.id === SettingsCategory.UNIT_RECOGNITION ||
           category.id === SettingsCategory.EXTERNAL_API
         ) {
           return true

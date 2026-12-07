@@ -50,6 +50,46 @@ function buildUnboundFallbackInput() {
 }
 
 /**
+ * 解析指定目录/文件路径所属工作区的最小单元识别有效配置：
+ * - 工作目录用户覆盖 > 绑定工作流默认 > 全局系统设置（ENABLE_UNIT_RECOGNITION / UNIT_RECOGNITION_PROMPT）
+ * - 无工作区上下文时安全回退全局系统设置
+ */
+export async function resolveUnitRecognitionConfigForPath(
+  targetPath: string,
+  explicitWorkspaceId?: number | null
+): Promise<{ enableUnitRecognition: boolean; unitRecognitionPrompt: string }> {
+  let workspaceId: number | null = explicitWorkspaceId ?? null
+  if (workspaceId == null) {
+    try {
+      const rootWs = await databaseService.findRootWorkspaceDirectory(targetPath)
+      if (rootWs?.id != null) {
+        workspaceId = rootWs.id
+      }
+    } catch (error) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        '[WorkspaceAnalysisContext] 查找最小单元所属工作区失败，回退全局配置:',
+        error
+      )
+    }
+  }
+  if (workspaceId == null) {
+    const cfg = ConfigOrchestrator.getInstance()
+    const enabled = Boolean(cfg.getValue<boolean>('ENABLE_UNIT_RECOGNITION'))
+    const rawPrompt = cfg.getValue<string>('UNIT_RECOGNITION_PROMPT')
+    return {
+      enableUnitRecognition: enabled,
+      unitRecognitionPrompt: enabled && typeof rawPrompt === 'string' ? rawPrompt.trim() : ''
+    }
+  }
+  const effective = await resolveWorkspaceEffectiveConfig(workspaceId)
+  return {
+    enableUnitRecognition: Boolean(effective.effectiveParams.enableUnitRecognition),
+    unitRecognitionPrompt: (effective.effectiveParams.unitRecognitionPrompt ?? '').trim()
+  }
+}
+
+/**
  * 基于工作区 `WorkspaceConfigReady` 与主进程权威 `WorkspaceRuntimeContext`
  * 调用 `@firefly/shared::resolveEffectiveAIConfig()` 实时计算生效配置。
  * `hasInstalledAiEngine` 若由调用方显式传入 `false`，覆盖 `isGenerativeAiEnabled = false`

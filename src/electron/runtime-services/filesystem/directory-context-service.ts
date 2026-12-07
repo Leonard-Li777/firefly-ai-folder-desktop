@@ -25,6 +25,7 @@ import { invalidateDirectoryCaches } from './directory-profile-aggregator'
 import { t } from '@app/languages'
 import { magikaService } from '../system/magika-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
+import { resolveUnitRecognitionConfigForPath } from '../system/workspace-analysis-context'
 import { loadIgnoreRules, shouldIgnoreFile } from '../analysis/analysis-ignore-service'
 import { IIgnoreRule } from '@firefly/types/settings-types'
 import { DirectoryAnalyzer, IModelCapabilityAdapter, AIHelper } from '@firefly/core-engine'
@@ -383,8 +384,7 @@ export class DirectoryContextService {
   private async detectSpecialFiles(directoryPath: string): Promise<string[]> {
     const specialFiles: string[] = []
 
-    const enableUnitRecognition =
-      ConfigOrchestrator.getInstance().getValue<boolean>('ENABLE_UNIT_RECOGNITION')
+    const { enableUnitRecognition } = await resolveUnitRecognitionConfigForPath(directoryPath)
     const specialFileNames = [
       'package.json',
       '.gitignore',
@@ -495,11 +495,16 @@ export class DirectoryContextService {
         limitedFileStructure.push(`... (共 ${fileStructure.length} 个文件)`)
       }
 
-      // 使用 DirectoryAnalyzer 进行分析
+      const { unitRecognitionPrompt } = await resolveUnitRecognitionConfigForPath(
+        data.directoryPath
+      )
+
+      // 使用 DirectoryAnalyzer 进行分析（优先透传工作目录级最小单元识别提示词）
       return await this.directoryAnalyzer.analyzeDirectoryWithAI(
         {
           ...data,
-          fileStructure: limitedFileStructure
+          fileStructure: limitedFileStructure,
+          unitRecognitionPrompt
         },
         language,
         isSpeedy

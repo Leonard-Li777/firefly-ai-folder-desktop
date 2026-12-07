@@ -337,10 +337,13 @@ describe('WorkspaceSettingsDialog 美化确认对话框拦截测试 (无原生co
           reuseBasicAnalysisData: true,
           clipTextEnabled: true,
           qualityScorePrompt: '工作流默认评分提示词',
-          tagGenerationPrompt: '工作流默认标签提示词'
+          tagGenerationPrompt: '工作流默认标签提示词',
+          enableUnitRecognition: true,
+          unitRecognitionPrompt: '工作流默认单元识别提示词'
         },
         overrides: {
-          qualityScorePrompt: '用户自定义评分提示词'
+          qualityScorePrompt: '用户自定义评分提示词',
+          unitRecognitionPrompt: '用户自定义单元识别提示词'
         },
         configuredAt: Date.now()
       })
@@ -375,5 +378,14 @@ describe('WorkspaceSettingsDialog 美化确认对话框拦截测试 (无原生co
         restoreOverrideFields: ['qualityScorePrompt']
       })
     })
+
+    // 切换到「最小单元识别」Tab，验证工作流默认 + 用户自定义覆盖与恢复默认
+    const unitTabBtn = await screen.findByText('最小单元识别')
+    fireEvent.click(unitTabBtn)
+
+    const unitPromptInput = (await screen.findByLabelText(
+      '最小单元识别提示词'
+    )) as HTMLTextAreaElement
+    expect(unitPromptInput.value).toBe('用户自定义单元识别提示词')
   })
 })

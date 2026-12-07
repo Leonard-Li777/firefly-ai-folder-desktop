@@ -6,6 +6,7 @@ import { TTSSettings } from './tts-settings'
 import { M5TTSSettings } from './m5-tts-settings'
 import { AnalysisIgnoreRulesSettings } from './analysis-ignore-rules-settings'
 import { ExternalApiSettingsTab } from './external-api-settings'
+import { UnitRecognitionSettings } from './unit-recognition-settings'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 
 // 工作区作用域 Tab 采用编译期静态字面量 React.lazy 导出：
@@ -69,6 +70,7 @@ export const SETTINGS_COMPONENT_MAP: Record<string, React.ComponentType<any>> = 
   tts_moss: TTSSettings,
   tts_m5: M5TTSSettings,
   analysis_ignore_rules: AnalysisIgnoreRulesSettings,
+  unit_recognition: UnitRecognitionSettings,
   external_api: ExternalApiSettingsTab,
   basic_ai_engine: LazyBasicAIEngineTab,
   content_extraction: LazyContentExtractionTab,

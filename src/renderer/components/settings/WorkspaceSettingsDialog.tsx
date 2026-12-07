@@ -55,6 +55,7 @@ type WorkspaceTabId =
   | 'basic_ai_engine'
   | 'content_extraction'
   | 'advanced_ai_prompts'
+  | 'unit_recognition'
   | 'workspace_plugins'
   | 'pending_backfill'
   | 'ignore_rules'
@@ -105,6 +106,11 @@ const MemoizedWorkspaceConfigAuditTab = lazy(() =>
 const MemoizedAdvancedAIPromptsSettings = lazy(() =>
   import('./advanced-ai-prompts-settings').then(m => ({
     default: memo(m.AdvancedAIPromptsSettings)
+  }))
+)
+const MemoizedUnitRecognitionSettings = lazy(() =>
+  import('./unit-recognition-settings').then(m => ({
+    default: memo(m.UnitRecognitionSettings)
   }))
 )
 
@@ -486,6 +492,12 @@ export const WorkspaceSettingsDialog: React.FC = () => {
         name: t('生成式提示词'),
         icon: 'auto_awesome',
         description: t('质量评分与标签智能生成提示词')
+      },
+      {
+        id: 'unit_recognition',
+        name: t('最小单元识别'),
+        icon: 'account_tree',
+        description: t('识别工程项目、专辑或系列文件为整体单元（可覆盖全局设置）')
       },
       {
         id: 'workspace_plugins',
@@ -1031,6 +1043,32 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           resolvedFields={resolvedEffectiveConfig?.fields}
                           hasBoundWorkflow={hasBoundWorkflow}
                           isActive={activeTab === 'advanced_ai_prompts'}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                          onConfigSaved={() => {
+                            void refreshWorkspaceData()
+                            void refreshRuntime()
+                          }}
+                          onFixAction={handleDegradationFixAction}
+                        />
+                      </Suspense>
+                    </div>
+                  )}
+
+                  {effectiveVisitedTabs.has('unit_recognition') && (
+                    <div
+                      className={cn(
+                        'flex-1 flex flex-col overflow-y-auto',
+                        activeTab !== 'unit_recognition' && 'hidden'
+                      )}
+                    >
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedUnitRecognitionSettings
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          resolvedFields={resolvedEffectiveConfig?.fields}
+                          hasBoundWorkflow={hasBoundWorkflow}
+                          isActive={activeTab === 'unit_recognition'}
                           highlightedFieldKey={highlightedFieldKey}
                           highlightSeq={highlightSeq}
                           onConfigSaved={() => {
