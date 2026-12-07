@@ -8,7 +8,8 @@ import {
 } from '../../ui/dialog'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import React, { useRef, useMemo, useState, useCallback, useEffect } from 'react'
-import { SettingsCategory, WorkspaceDirectory } from '@firefly/types'
+import { SettingsCategory, WorkspaceDirectory, parseWorkspaceConfig } from '@firefly/types'
+import { isPathEqual } from '@firefly/shared'
 import { useNavigate, useLocation } from 'react-router-dom'
 
 import { Button } from '../../ui/button'
@@ -308,31 +309,81 @@ export const Organize: React.FC = () => {
   )
 
   const [workflows, setWorkflows] = useState<any[]>([])
+  // 记录已尝试补拉的工作流 ID，避免某 ID 确实不存在于 local_workflows 时无限重试
+  const retriedWorkflowIdRef = useRef<string | null>(null)
 
-  useEffect(() => {
-    let isMounted = true
-    window.electronAPI
-      ?.getLocalWorkflows?.()
-      .then((res: any) => {
-        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          setWorkflows(res.data)
-        }
-      })
-      .catch((err: unknown) => {
-        // 禁止静默降级：IPC 通道缺失或主进程异常显式打印日志
-        console.warn('[Organize] 获取本地工作流列表失败:', err)
-      })
-    return () => {
-      isMounted = false
+  const fetchLocalWorkflows = useCallback(async (isCancelled?: () => boolean) => {
+    try {
+      const res: any = await window.electronAPI?.getLocalWorkflows?.()
+      if (!isCancelled?.() && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        setWorkflows(res.data)
+      }
+    } catch (err: unknown) {
+      // 禁止静默降级：IPC 通道缺失或主进程异常显式打印日志
+      console.warn('[Organize] 获取本地工作流列表失败:', err)
     }
   }, [])
 
+  useEffect(() => {
+    let isMounted = true
+    void fetchLocalWorkflows(() => !isMounted)
+    return () => {
+      isMounted = false
+    }
+  }, [fetchLocalWorkflows])
+
+  // 优先匹配 workspaceDirectories 中最新的目录实体，避免绑定/切换工作流后同路径下
+  // useAnalyzedDirectoryStore.currentWorkspaceDirectory 未刷新导致的旧快照残留
+  const activeWorkspaceDir = useMemo(() => {
+    if (!currentWorkspaceDirectory) return null
+    const matched = workspaceDirectories.find(
+      (d: WorkspaceDirectory) =>
+        (currentWorkspaceDirectory.id != null && d.id === currentWorkspaceDirectory.id) ||
+        (Boolean(d.path) &&
+          Boolean(currentWorkspaceDirectory.path) &&
+          isPathEqual(d.path, currentWorkspaceDirectory.path))
+    )
+    return matched || currentWorkspaceDirectory
+  }, [currentWorkspaceDirectory, workspaceDirectories])
+
+  // 权威解析当前工作目录绑定的工作流 ID：优先读取 bound_workflow_id 列，兜底读取 workspace_config.workflowId
+  const boundWorkflowId = useMemo(() => {
+    if (!activeWorkspaceDir) return null
+    const fromColumn = activeWorkspaceDir.bound_workflow_id?.trim()
+    if (fromColumn) return fromColumn
+    const parsedConfig = parseWorkspaceConfig(activeWorkspaceDir.workspace_config)
+    if (parsedConfig.status === 'ready') {
+      const fromConfig = parsedConfig.workflowId?.trim()
+      if (fromConfig) return fromConfig
+    }
+    return null
+  }, [activeWorkspaceDir])
+
+  // 若已绑定工作流 ID 但当前缓存列表中未命中（例如页面挂载早于工作流种子入库或后续新增自定义工作流），补拉一次
+  useEffect(() => {
+    if (!boundWorkflowId) {
+      retriedWorkflowIdRef.current = null
+      return
+    }
+    if (workflows.some((w: any) => w.id === boundWorkflowId)) {
+      return
+    }
+    if (retriedWorkflowIdRef.current === boundWorkflowId) {
+      return
+    }
+    retriedWorkflowIdRef.current = boundWorkflowId
+    let isMounted = true
+    void fetchLocalWorkflows(() => !isMounted)
+    return () => {
+      isMounted = false
+    }
+  }, [boundWorkflowId, workflows, fetchLocalWorkflows])
+
   // 解析当前工作目录绑定的工作流实体
   const boundWorkflow = useMemo(() => {
-    const boundId = currentWorkspaceDirectory?.bound_workflow_id
-    if (!boundId) return null
-    return workflows.find((w: any) => w.id === boundId) || null
-  }, [currentWorkspaceDirectory?.bound_workflow_id, workflows])
+    if (!boundWorkflowId) return null
+    return workflows.find((w: any) => w.id === boundWorkflowId) || null
+  }, [boundWorkflowId, workflows])
 
   const handleSelectWorkflowPreset = useCallback(() => {
     if (!boundWorkflow) return
