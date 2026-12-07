@@ -1011,6 +1011,14 @@ export default defineConfig(({ command, mode }) => {
             // 其余入口按入口名输出，保证 worker 产物文件名与 fork() 路径可预测
             entryFileNames: chunkInfo => (chunkInfo.name === 'main' ? 'main.js' : '[name].js'),
             manualChunks(id): string | void {
+              // 将 i18n-content 逐条段落动态导入按语种合并（保留各语种 index.ts 在主入口以维持按语种懒加载），
+              // 避免吐出 ~1,670 个碎块 chunk 被 CI BLA 加固按文件逐个注入样板代码导致 ASAR 暴涨
+              const i18nParagraphMatch = id.match(
+                /[\\/]i18n-content[\\/](?:src|dist)[\\/]languages[\\/]paragraphs[\\/]([^\\/]+)[\\/](?!index(?:\.[cm]?[jt]s)?$)[^\\/]+$/
+              )
+              if (i18nParagraphMatch) {
+                return `i18n-paragraphs-${i18nParagraphMatch[1]}`
+              }
               if (!isProd) return
               if (
                 id.includes('apps/server') ||
@@ -1392,6 +1400,12 @@ export default defineConfig(({ command, mode }) => {
             // 其余模块（含重型预览器与 specialist renderer）继续沿用 Rollup 默认策略，
             // 由动态 import 天然形成按需 chunk，严禁把它们并入常驻首屏 vendor。
             manualChunks: (id: string) => {
+              const i18nParagraphMatch = id.match(
+                /[\\/]i18n-content[\\/](?:src|dist)[\\/]languages[\\/]paragraphs[\\/]([^\\/]+)[\\/](?!index(?:\.[cm]?[jt]s)?$)[^\\/]+$/
+              )
+              if (i18nParagraphMatch) {
+                return `i18n-paragraphs-${i18nParagraphMatch[1]}`
+              }
               if (!id.includes('node_modules')) return undefined
               if (
                 /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(
