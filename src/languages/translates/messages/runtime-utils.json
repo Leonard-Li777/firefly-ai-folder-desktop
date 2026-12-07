@@ -9,7 +9,7 @@
     "de-DE": "Normale Datei",
     "fr-FR": "Fichier ordinaire",
     "ko-KR": "일반 파일",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(942-950)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(963-971)"],
     "$id": 5533,
     "$reviewed": {
       "ar-EG": "1600cda7",
@@ -33,7 +33,7 @@
     "de-DE": "Die Erkennung der Mindesteinheit ist deaktiviert",
     "fr-FR": "La reconnaissance de l'unité minimale est désactivée",
     "ko-KR": "최소 단위 인식이 꺼졌습니다",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1264-1277)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1286-1299)"],
     "$id": 4740,
     "$reviewed": {
       "ar-EG": "c4da67e4",
@@ -57,7 +57,7 @@
     "de-DE": "Markierungsdatei vorhanden",
     "fr-FR": "Fichier de marqueur présent",
     "ko-KR": "마킹 파일 존재",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1590-1600)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1612-1622)"],
     "$id": 5534,
     "$reviewed": {
       "ar-EG": "c22a9506",
@@ -81,7 +81,7 @@
     "de-DE": "Leeres Verzeichnis",
     "fr-FR": "Répertoire vide",
     "ko-KR": "빈 디렉터리",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1870-1877)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1892-1899)"],
     "$id": 5535,
     "$reviewed": {
       "ar-EG": "91229e75",
@@ -105,7 +105,7 @@
     "de-DE": "Kleine Dateisammlung (<=3) ohne Unterverzeichnisse",
     "fr-FR": "Petit ensemble de fichiers (≤3) sans sous-répertoires",
     "ko-KR": "소규모 파일 집합(<=3)이며 하위 디렉터리 없음",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2067-2085)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2089-2107)"],
     "$id": 5536,
     "$reviewed": {
       "ar-EG": "c5dc052e",
@@ -129,7 +129,7 @@
     "de-DE": "Reines Bilderalbum (<=50)",
     "fr-FR": "Album photo uniquement composé d'images (≤50)",
     "ko-KR": "순수 이미지 앨범(<=50)",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2665-2680)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2687-2702)"],
     "$id": 5537,
     "$reviewed": {
       "ar-EG": "7459bd27",
@@ -153,7 +153,7 @@
     "de-DE": "Reine Videosammlung (<=50)",
     "fr-FR": "Collection vidéo uniquement composée de vidéos (≤50)",
     "ko-KR": "순수 동영상 컬렉션(<=50)",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2854-2869)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2876-2891)"],
     "$id": 5538,
     "$reviewed": {
       "ar-EG": "08157fd6",
@@ -177,7 +177,7 @@
     "de-DE": "Reine Dokumentensammlung (<=20)",
     "fr-FR": "Collection documentaire uniquement composée de documents (≤20)",
     "ko-KR": "순수 문서 컬렉션(<=20)",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3058-3073)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3080-3095)"],
     "$id": 5539,
     "$reviewed": {
       "ar-EG": "fef50046",
@@ -201,7 +201,7 @@
     "de-DE": "Enthält Unterverzeichnisse oder gemischte Dateitypen",
     "fr-FR": "Contient des sous-répertoires ou des types mixtes",
     "ko-KR": "하위 디렉터리 포함 또는 유형 혼합",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3235-3249)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3257-3271)"],
     "$id": 5540,
     "$reviewed": {
       "ar-EG": "da99641b",
@@ -225,7 +225,7 @@
     "de-DE": "Prüfung fehlgeschlagen, dateibasiert verarbeiten",
     "fr-FR": "Échec de la vérification, traiter par fichier",
     "ko-KR": "검사 실패, 파일별로 처리",
-    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3391-3405)"],
+    "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3413-3427)"],
     "$id": 5541,
     "$reviewed": {
       "ar-EG": "555f33f6",

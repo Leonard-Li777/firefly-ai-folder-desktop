@@ -1954,7 +1954,7 @@
     "$files": [
       "src/renderer/stores/plugin-center-store.support.ts(18807-18816)",
       "src/renderer/stores/settings-store.ts(3720-3729)",
-      "src/renderer/stores/settings-store.ts(4901-4910)"
+      "src/renderer/stores/settings-store.ts(5052-5061)"
     ],
     "$id": 28303,
     "$reviewed": {
@@ -3093,7 +3093,7 @@
     "ko-KR": "음성 합성",
     "$files": [
       "src/renderer/stores/settings-store.ts(3850-3864)",
-      "src/renderer/stores/settings-store.ts(5441-5455)"
+      "src/renderer/stores/settings-store.ts(5592-5606)"
     ],
     "$id": 21213,
     "$reviewed": {
@@ -3120,7 +3120,7 @@
     "ko-KR": "오프라인 멀티 스피커 사운드 라이브러리,기본 음성 속도 및 수집 관리",
     "$files": [
       "src/renderer/stores/settings-store.ts(3915-3938)",
-      "src/renderer/stores/settings-store.ts(5506-5529)"
+      "src/renderer/stores/settings-store.ts(5657-5680)"
     ],
     "$id": 21556,
     "$reviewed": {
@@ -3147,7 +3147,7 @@
     "ko-KR": "전역 제외 파일 규칙",
     "$files": [
       "src/renderer/stores/settings-store.ts(4007-4019)",
-      "src/renderer/stores/settings-store.ts(5598-5610)"
+      "src/renderer/stores/settings-store.ts(5749-5761)"
     ],
     "$id": 28534,
     "$reviewed": {
@@ -3174,7 +3174,7 @@
     "ko-KR": "실제 디렉터리에 표시되지 않는 파일은 AI 분석에 들어가지 않도록 구성하여 분석 효율성을 높이고, 제외된 파일을 보호하기 위해 일괄 중복 검사 및 정리를 지원합니다.",
     "$files": [
       "src/renderer/stores/settings-store.ts(4059-4116)",
-      "src/renderer/stores/settings-store.ts(5650-5707)"
+      "src/renderer/stores/settings-store.ts(5801-5858)"
     ],
     "$id": 28535,
     "$reviewed": {
@@ -3189,6 +3189,46 @@
       "ru-RU": "210812fd"
     }
   },
+  "最小单元识别": {
+    "en-US": "Minimum Unit Recognition",
+    "es-ES": "Identificación de la unidad mínima",
+    "ar-EG": "تحديد أصغر وحدة",
+    "pt-PT": "Reconhecimento da menor unidade",
+    "ru-RU": "Определение минимальных единиц",
+    "ja-JP": "最小単位の識別",
+    "de-DE": "Erkennung der kleinsten Einheiten",
+    "fr-FR": "Identification de la plus petite unité",
+    "ko-KR": "최소 단위 식별",
+    "$files": [
+      "src/renderer/stores/settings-store.ts(4185-4195)",
+      "src/renderer/stores/settings-store.ts(5332-5342)"
+    ],
+    "$id": 20503,
+    "$reviewed": {
+      "ar-EG": "70105bc5",
+      "de-DE": "95686a7e",
+      "en-US": "a506b850",
+      "es-ES": "ca724d42",
+      "fr-FR": "5e9cba82",
+      "ja-JP": "9f1360bd",
+      "ko-KR": "9d16f158",
+      "pt-PT": "d9df26e8",
+      "ru-RU": "c2fb0f3c"
+    }
+  },
+  "全局默认最小单元识别开关与提示词（可在工作目录设置中单独覆盖）": {
+    "en-US": "Global default minimum unit recognition switch and prompt word (can be overridden separately in working directory settings)",
+    "es-ES": "Interruptor de reconocimiento de unidad mínima predeterminado global y palabra de aviso (se puede anular por separado en la configuración del directorio de trabajo)",
+    "ar-EG": "الحد الأدنى الافتراضي العالمي لمفتاح التعرف على الوحدة وكلمة المطالبة (يمكن تجاوزهما بشكل منفصل في إعدادات دليل العمل)",
+    "pt-PT": "Chave de reconhecimento de unidade mínima padrão global e palavra de prompt (podem ser substituídas separadamente nas configurações do diretório de trabalho)",
+    "ru-RU": "Глобальный переключатель распознавания минимальной единицы измерения по умолчанию и слово подсказки (можно переопределить отдельно в настройках рабочего каталога)",
+    "ja-JP": "グローバルデフォルトの最小単位認識スイッチとプロンプトワード (作業ディレクトリ設定で個別に上書き可能)",
+    "de-DE": "Globaler Standard-Mindesteinheiten-Erkennungsschalter und Eingabeaufforderungswort (kann in den Arbeitsverzeichniseinstellungen separat überschrieben werden)",
+    "fr-FR": "Commutateur de reconnaissance d'unité minimale par défaut global et mot d'invite (peuvent être remplacés séparément dans les paramètres du répertoire de travail)",
+    "ko-KR": "전역 기본 최소 단위 인식 스위치 및 프롬프트 단어(작업 디렉토리 설정에서 별도로 재정의할 수 있음)",
+    "$files": ["src/renderer/stores/settings-store.ts(4237-4272)"],
+    "$id": 36036
+  },
   "对外开放给 AI 助手": {
     "en-US": "Open to AI assistants",
     "es-ES": "Abierto a asistentes de IA",
@@ -3199,7 +3239,7 @@
     "de-DE": "Offen für KI-Assistenten",
     "fr-FR": "Ouvert aux assistants IA",
     "ko-KR": "인공지능 보조자에게 개방",
-    "$files": ["src/renderer/stores/settings-store.ts(4181-4196)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4332-4347)"],
     "$id": 39456,
     "$reviewed": {
       "ar-EG": "5ad2bbfd",
@@ -3223,7 +3263,7 @@
     "de-DE": "Teilen Sie die Möglichkeit, Dateien lokal zu überprüfen, Text zu lesen und Wörter an externe KI-Assistenten weiterzuleiten",
     "fr-FR": "Partagez la possibilité de vérifier les fichiers localement, de lire du texte et de transformer des mots en assistants IA externes",
     "ko-KR": "로컬 파일을 확인 텍스트를 읽고,외부 인공 지능 조수에 단어를 설정하는 기능을 공유 할 수 있습니다",
-    "$files": ["src/renderer/stores/settings-store.ts(4235-4267)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4386-4418)"],
     "$id": 39457,
     "$reviewed": {
       "ar-EG": "7527c004",
@@ -3247,7 +3287,7 @@
     "de-DE": "Lagerung und Energieeinsparung",
     "fr-FR": "Stockage et économie d'énergie",
     "ko-KR": "저장과 에너지 절약",
-    "$files": ["src/renderer/stores/settings-store.ts(4329-4338)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4480-4489)"],
     "$id": 38299,
     "$reviewed": {
       "ar-EG": "ba4740a3",
@@ -3271,7 +3311,7 @@
     "de-DE": "Plug-In- und Modellkataloge, Cache-Kataloge und Ruhezustandskataloge",
     "fr-FR": "Catalogues de plug - ins et de modèles, catalogues de cache et catalogues d'hibernation",
     "ko-KR": "플러그인 및 모델 카탈로그,캐시 카탈로그 및 최대 절전 모드 카탈로그",
-    "$files": ["src/renderer/stores/settings-store.ts(4382-4403)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4533-4554)"],
     "$id": 38300,
     "$reviewed": {
       "ar-EG": "f5cdd390",
@@ -3295,7 +3335,7 @@
     "de-DE": "Arbeitsbereich",
     "fr-FR": "Espace de travail",
     "ko-KR": "작업 공간",
-    "$files": ["src/renderer/stores/settings-store.ts(4563-4570)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4714-4721)"],
     "$id": 3301,
     "$reviewed": {
       "ar-EG": "f9450de3",
@@ -3319,7 +3359,7 @@
     "de-DE": "Arbeitsbereichskonfiguration, Analysetiefe und Katalogverwaltung",
     "fr-FR": "Configuration de l'espace de travail, profondeur d'analyse et gestion du catalogue",
     "ko-KR": "작업 공간 구성, 분석 깊이 및 카탈로그 관리",
-    "$files": ["src/renderer/stores/settings-store.ts(4615-4634)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4766-4785)"],
     "$id": 22931,
     "$reviewed": {
       "ar-EG": "fa29e81f",
@@ -3343,7 +3383,7 @@
     "de-DE": "Suchmaschinenkonfiguration",
     "fr-FR": "Configuration du moteur de recherche",
     "ko-KR": "검색 엔진 구성",
-    "$files": ["src/renderer/stores/settings-store.ts(4704-4715)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4855-4866)"],
     "$id": 28302,
     "$reviewed": {
       "ar-EG": "3c9f1764",
@@ -3367,7 +3407,7 @@
     "de-DE": "Überblick über visuelle semantische Suche, multimodale Indexpflege und Arbeitsbereichsstrategien",
     "fr-FR": "Présentation de la recherche sémantique visuelle, de la maintenance des index multimodaux et des stratégies d'espace de travail",
     "ko-KR": "시각적 의미 검색, 다중 모드 인덱스 유지 관리 및 작업 공간 전략 개요",
-    "$files": ["src/renderer/stores/settings-store.ts(4753-4779)"],
+    "$files": ["src/renderer/stores/settings-store.ts(4904-4930)"],
     "$id": 22932,
     "$reviewed": {
       "ar-EG": "5c9c7fe4",
@@ -3391,7 +3431,7 @@
     "de-DE": "Effektive Engine-Auswahl, Cloud-Konfiguration und Denkmodus",
     "fr-FR": "Sélection du moteur actif, configuration du cloud et mode de raisonnement",
     "ko-KR": "효과적인 엔진 선택, 클라우드 구성 및 사고 모드",
-    "$files": ["src/renderer/stores/settings-store.ts(4960-4980)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5111-5131)"],
     "$id": 19418,
     "$reviewed": {
       "ar-EG": "a30b6688",
@@ -3415,7 +3455,7 @@
     "de-DE": "Konfiguration der Inhaltsextraktion",
     "fr-FR": "Paramètres d'extraction de contenu",
     "ko-KR": "내용 추출 설정",
-    "$files": ["src/renderer/stores/settings-store.ts(5046-5056)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5197-5207)"],
     "$id": 20501,
     "$reviewed": {
       "ar-EG": "1bc2ee55",
@@ -3439,7 +3479,7 @@
     "de-DE": "Text- und Dokumentenextraktion, OCR-Genauigkeit und Audiobeschneidung",
     "fr-FR": "Extraction de texte et de documents, précision de l'OCR et capture audio",
     "ko-KR": "텍스트 및 문서 추출, OCR 정확도 및 오디오 캡처",
-    "$files": ["src/renderer/stores/settings-store.ts(5095-5117)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5246-5268)"],
     "$id": 20502,
     "$reviewed": {
       "ar-EG": "40202173",
@@ -3453,30 +3493,6 @@
       "ru-RU": "312668da"
     }
   },
-  "最小单元识别": {
-    "en-US": "Minimum Unit Recognition",
-    "es-ES": "Identificación de la unidad mínima",
-    "ar-EG": "تحديد أصغر وحدة",
-    "pt-PT": "Reconhecimento da menor unidade",
-    "ru-RU": "Определение минимальных единиц",
-    "ja-JP": "最小単位の識別",
-    "de-DE": "Erkennung der kleinsten Einheiten",
-    "fr-FR": "Identification de la plus petite unité",
-    "ko-KR": "최소 단위 식별",
-    "$files": ["src/renderer/stores/settings-store.ts(5181-5191)"],
-    "$id": 20503,
-    "$reviewed": {
-      "ar-EG": "70105bc5",
-      "de-DE": "95686a7e",
-      "en-US": "a506b850",
-      "es-ES": "ca724d42",
-      "fr-FR": "5e9cba82",
-      "ja-JP": "9f1360bd",
-      "ko-KR": "9d16f158",
-      "pt-PT": "d9df26e8",
-      "ru-RU": "c2fb0f3c"
-    }
-  },
   "目录最小单元判定与单元识别提示词": {
     "en-US": "Table of contents minimum unit determination and unit recognition prompts",
     "es-ES": "Determinación de la unidad mínima del directorio y prompts de identificación de unidades",
@@ -3487,7 +3503,7 @@
     "de-DE": "Bestimmung der kleinsten Verzeichniseinheit und Eingabeaufforderung zur Einheitenidentifikation",
     "fr-FR": "Définition des unités minimales dans les répertoires et prompts d'identification des unités",
     "ko-KR": "상세목표 최소 단위 판정 및 단위 식별 프롬프트",
-    "$files": ["src/renderer/stores/settings-store.ts(5233-5253)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5384-5404)"],
     "$id": 20504,
     "$reviewed": {
       "ar-EG": "a9d7fc6d",
@@ -3511,7 +3527,7 @@
     "de-DE": "Generative Aufforderungswörter",
     "fr-FR": "Mots d'invite génératifs",
     "ko-KR": "생성 프롬프트 단어",
-    "$files": ["src/renderer/stores/settings-store.ts(5320-5330)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5471-5481)"],
     "$id": 28304,
     "$reviewed": {
       "ar-EG": "e6a917c5",
@@ -3535,7 +3551,7 @@
     "de-DE": "Eingabeaufforderungen für intelligente Generierung von Qualitätsbewertungen und Labels",
     "fr-FR": "Prompts pour le score de qualité et la génération intelligente d'étiquettes",
     "ko-KR": "품질 점수 및 태그 스마트 생성 프롬프트",
-    "$files": ["src/renderer/stores/settings-store.ts(5372-5390)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5523-5541)"],
     "$id": 20506,
     "$reviewed": {
       "ar-EG": "f0af6e23",
@@ -3559,7 +3575,7 @@
     "de-DE": "Stil und Sprache",
     "fr-FR": "Style et langage",
     "ko-KR": "스타일과 언어",
-    "$files": ["src/renderer/stores/settings-store.ts(5769-5778)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5920-5929)"],
     "$id": 4272,
     "$reviewed": {
       "ar-EG": "cdcf37d8",
@@ -3583,7 +3599,7 @@
     "de-DE": "Aussehen, Sprache und Design",
     "fr-FR": "Apparence, langue et thèmes",
     "ko-KR": "모습, 언어 및 테마",
-    "$files": ["src/renderer/stores/settings-store.ts(5819-5831)"],
+    "$files": ["src/renderer/stores/settings-store.ts(5970-5982)"],
     "$id": 3295,
     "$reviewed": {
       "ar-EG": "5845a770",
@@ -3607,7 +3623,7 @@
     "de-DE": "Listeneinstellungen",
     "fr-FR": "Paramètres de la liste",
     "ko-KR": "목록 설정",
-    "$files": ["src/renderer/stores/settings-store.ts(5891-5899)"],
+    "$files": ["src/renderer/stores/settings-store.ts(6042-6050)"],
     "$id": 4273,
     "$reviewed": {
       "ar-EG": "bd8b949f",
@@ -3631,7 +3647,7 @@
     "de-DE": "Anzeigeoptionen für Dateilisten",
     "fr-FR": "Éléments affichés dans la liste des fichiers",
     "ko-KR": "파일 목록 표시 항목",
-    "$files": ["src/renderer/stores/settings-store.ts(5942-5953)"],
+    "$files": ["src/renderer/stores/settings-store.ts(6093-6104)"],
     "$id": 3297,
     "$reviewed": {
       "ar-EG": "3e168a06",
@@ -3655,7 +3671,7 @@
     "de-DE": "Speichern der Einstellungen fehlgeschlagen",
     "fr-FR": "Échec de la sauvegarde des paramètres",
     "ko-KR": "설정 저장 실패",
-    "$files": ["src/renderer/stores/settings-store.ts(12755-12765)"],
+    "$files": ["src/renderer/stores/settings-store.ts(12906-12916)"],
     "$id": 5491,
     "$reviewed": {
       "ar-EG": "b29ad113",
@@ -3679,7 +3695,7 @@
     "de-DE": "Dieses Arbeitsverzeichnis wirklich löschen?",
     "fr-FR": "Confirmer la suppression de ce répertoire de travail ?",
     "ko-KR": "이 작업 디렉터리를 삭제하시겠습니까?",
-    "$files": ["src/renderer/stores/settings-store.ts(15448-15462)"],
+    "$files": ["src/renderer/stores/settings-store.ts(15599-15613)"],
     "$id": 3303,
     "$reviewed": {
       "ar-EG": "1cfe71f0",
@@ -3703,7 +3719,7 @@
     "de-DE": "Dieses Arbeitsverzeichnis wirklich zurücksetzen?",
     "fr-FR": "Confirmer la réinitialisation de ce répertoire de travail ?",
     "ko-KR": "이 작업 디렉터리를 재설정하시겠습니까?",
-    "$files": ["src/renderer/stores/settings-store.ts(15759-15773)"],
+    "$files": ["src/renderer/stores/settings-store.ts(15910-15924)"],
     "$id": 3304,
     "$reviewed": {
       "ar-EG": "c31624be",
@@ -3727,7 +3743,7 @@
     "de-DE": "Nicht unterstützte Spracheinstellung",
     "fr-FR": "Paramètre de langue non pris en charge",
     "ko-KR": "지원되지 않는 언어 설정",
-    "$files": ["src/renderer/stores/settings-store.ts(16216-16228)"],
+    "$files": ["src/renderer/stores/settings-store.ts(16367-16379)"],
     "$id": 5501,
     "$reviewed": {
       "ar-EG": "e110d64f",

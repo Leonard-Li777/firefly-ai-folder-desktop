@@ -3391,7 +3391,6 @@ export default {
   '20526': 'Quality Scoring Prompt',
   '20528': 'Adjust the focus and weighting logic for multimodal content scoring',
   '20529': 'Clear',
-  '20531': 'Custom prompt configured',
   '20532': 'If left blank, the default prompt template will be used',
   '20533': 'Characters',
   '20534': 'Tag and Smart Filename Generation Prompt',
@@ -3481,8 +3480,6 @@ export default {
   '20683': 'Analysis speedup; standard analysis stage information is not re-fetched',
   '20684':
     'Example: The characteristic of a file collection as a whole unit is: a set of files named with numeric suffixes, for example: 1.txt, 2.txt, 3.txt',
-  '20686':
-    'Recognize overall units such as series files, audio track albums, project directories, etc., and support custom unit recognition prompt words',
   '20687': 'Enable minimal unit recognition',
   '20688':
     'The following categories are forced to be identified and do not need to be turned on: system directory, software installation directory, engineering projects, game packages, AI data sets/models, cache and LFS, virtual environment',
@@ -3500,8 +3497,6 @@ export default {
   '20696':
     "Define what kind of file collection should be regarded as an overall unit and fine-tune the model's recognition judgment",
   '20698': 'The upper switch is not turned on, and the prompt words are temporarily ineffective.',
-  '20699':
-    'The directory identified as the smallest unit will be processed as a whole file to avoid excessive fragmentation analysis results.',
   '20701': 'An external ffprobe dependency must be installed',
   '20702': 'Organize the Home Screen',
   '20703': 'Return to feature selection and process overview',
@@ -11793,6 +11788,25 @@ export default {
     'There are already installed plug-ins or models in the current directory and cannot be switched directly during boot; please use the current directory first and then migrate to a new folder in the settings after entering the main interface.',
   '36007':
     'It is detected that there are already installed plug-ins or models in the current directory. The directory cannot be changed directly during the wizard. If you need to change, please enter the main interface and migrate in the settings.',
+  '36036':
+    'Global default minimum unit recognition switch and prompt word (can be overridden separately in working directory settings)',
+  '36037': 'Failed to save minimum unit identification switch',
+  '36038': 'Failed to save minimum unit recognition prompt word',
+  '36039': 'Inherit global settings',
+  '36040': 'Currently using the global default prompt word',
+  '36041': 'Global default prompt words configured',
+  '36042':
+    'Independently control the minimum unit identification switch and prompt word according to the current working directory, which can override the workflow default and global settings',
+  '36043':
+    'Configure the global default minimum unit identification switch and prompt word, which can be individually overridden as needed in each working directory setting.',
+  '36044': 'Restore global default',
+  '36045':
+    'The directory identified as the smallest unit will be processed as a whole file to avoid excessive fragmentation analysis results; it will be automatically saved after editing.',
+  '36046':
+    'Recognize project, album or series files as a whole unit (can override global settings)',
+  '36047':
+    'The smallest unit recognition has been turned off, and the custom unit recognition prompt words are not effective yet.',
+  '36048': 'The smallest unit is closed',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

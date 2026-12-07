@@ -448,7 +448,7 @@
     "$files": [
       "src/electron/main/ipc-handlers/ai-service.ts(16418-16433)",
       "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1211-1226)",
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1322-1337)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2327-2342)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(7406-7421)"
     ],
@@ -501,7 +501,7 @@
     "ko-KR": "AI 서비스를 초기화 중입니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/electron/main/ipc-handlers/ai-service.ts(18981-19002)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1617-1638)",
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1728-1749)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2744-2765)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3089-3110)"
     ],
@@ -905,10 +905,10 @@
     "fr-FR": "Service de contexte d'annuaire non initialisé",
     "ko-KR": "디렉터리 컨텍스트 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(2228-2243)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(5547-5562)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(6628-6643)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(8792-8807)"
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(2339-2354)",
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(5627-5642)",
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(6708-6723)",
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(8872-8887)"
     ],
     "$id": 7680,
     "$reviewed": {
