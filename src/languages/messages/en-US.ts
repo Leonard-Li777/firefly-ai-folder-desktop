@@ -11088,9 +11088,9 @@ export default {
   '33548':
     'After turning on the intelligent organization service, unclassified files can be automatically classified into appropriate directories.',
   '33549': 'To open',
-  '33550': 'AI gives priority to finding the first 1000 (total {count})',
-  '33551': 'Advanced AI Deep Compensation ({count} items)',
-  '33552': 'Stop looking for compensation',
+  '33550': 'AI Rescue Top 1000 ({count} total)',
+  '33551': 'Advanced AI Deep Rescue ({count})',
+  '33552': 'Stop Rescue',
   '33553':
     '{count} of the files lack content summaries and will be classified more accurately after additional in-depth analysis.',
   '33554':
@@ -11111,17 +11111,16 @@ export default {
   '33566': 'Optimizing...',
   '33567': 'Optimize directory names',
   '33568': 'Intelligently organizing the directory...',
-  '33569': 'AI looking for compensation',
+  '33569': 'AI Rescued',
   '33570': 'Common characteristics: {tags}',
   '33571':
     'The catalog has been updated, but the automatic save failed. Please click Save to try again.',
   '33572':
     'If there are many unclassified files ({total}), AI will give priority to finding the first {limit} high-potential files.',
-  '33575':
-    'The search has been stopped and {count} files classified by previous order have been retained.',
-  '33576': 'Smart replacement failed, please try again later.',
-  '33577': '{count} files have been intelligently found, mainly classified into: {dirs}',
-  '33578': 'Smart patching was unexpectedly interrupted, please try again later.',
+  '33575': 'Rescue stopped. Kept {count} files classified in earlier batches.',
+  '33576': 'Smart rescue failed, please try again later.',
+  '33577': 'Rescued {count} files, mainly placed into: {dirs}',
+  '33578': 'Smart rescue was interrupted, please try again later.',
   '33579': 'This search result has been cancelled.',
   '33580': 'It is suggested that the directory name or level is illegal and cannot be created.',
   '33581': 'Sort by suggested new categories',
