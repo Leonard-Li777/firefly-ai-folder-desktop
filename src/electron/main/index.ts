@@ -865,6 +865,15 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
           logger.warn(LogCategory.MAIN, 'Omni 语言切换热重连失败:', err)
         })
 
+        // 刷新引擎桥接多语言模型目录并广播最新快照，避免设置页「当前模型」残留旧语种名称
+        import('../runtime-services/engine-bridge')
+          .then(({ engineBridgeService }) =>
+            engineBridgeService.refreshLocalizedModelCatalog(newLanguage)
+          )
+          .catch(err => {
+            logger.warn(LogCategory.MAIN, '语言切换后刷新引擎模型目录失败:', err)
+          })
+
         BrowserWindow.getAllWindows().forEach(win => {
           win.webContents.send('database-switched', { language: newLanguage })
         })
