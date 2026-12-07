@@ -1,4 +1,21 @@
 import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('../../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({ getValue: vi.fn() })
+  }
+}))
+vi.mock('../../../system/omni-service', () => ({
+  omniService: {
+    isReady: vi.fn(() => true),
+    clusterDocuments: vi.fn()
+  }
+}))
+vi.mock('../../../../services/omni-client', () => ({
+  omniClient: { getVectors: vi.fn() },
+  ENCODER_FILTER_GEMMA: [3, 4]
+}))
+
 import { createRescueVectorClusterAdapter } from '../rescue-vector-cluster-adapter'
 import { ENCODER_FILTER_GEMMA } from '../../../../services/omni-client'
 

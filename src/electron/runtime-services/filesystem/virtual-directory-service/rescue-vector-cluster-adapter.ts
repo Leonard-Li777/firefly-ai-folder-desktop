@@ -1,6 +1,7 @@
 import { LogCategory, logger } from '@firefly/shared'
 import type {
   ClusterUnclassifiedFilesFn,
+  ConfigKey,
   RescueVectorClusterResult
 } from '@firefly/types'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -48,7 +49,7 @@ export function createRescueVectorClusterAdapter(
     deps?.getVectors ?? ((fps, dim, timeoutMs) => omniClient.getVectors(fps, dim, timeoutMs))
   const getConfigValue =
     deps?.getConfigValue ??
-    (<T,>(key: string) => ConfigOrchestrator.getInstance().getValue<T>(key))
+    (<T,>(key: string) => ConfigOrchestrator.getInstance().getValue<T>(key as ConfigKey))
   const now = deps?.now ?? (() => Date.now())
 
   const recordFailure = (reason: string, err?: unknown) => {
