@@ -1,0 +1,74 @@
+﻿name: Release Orchestrator (Shadow Dry-Run — Slice V2-1 PR 1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      root_release_sha:
+        description: '私有根仓 release 目标 SHA（留空时仅在 dry-run 下取根仓最新 HEAD）'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: '影子模式（true 时仅输出 Stage 0 五维矩阵与 DAG 计划，不触发任何下游构建）'
+        required: false
+        default: true
+        type: boolean
+      force_stages:
+        description: '手动重跑枚举（逗号分隔：stage0.5,stage1,stage2,stage3b,stage3a）'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: orch-release-orchestrator-global
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  stage0-detect:
+    name: Stage 0 · Change Detector (Shadow)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      target_sha: ${{ steps.detect.outputs.target_sha }}
+      prev_release_sha: ${{ steps.detect.outputs.prev_release_sha }}
+      d_omni: ${{ steps.detect.outputs.d_omni }}
+      d_engine: ${{ steps.detect.outputs.d_engine }}
+      d_resource: ${{ steps.detect.outputs.d_resource }}
+      d_plugin: ${{ steps.detect.outputs.d_plugin }}
+      d_desktop: ${{ steps.detect.outputs.d_desktop }}
+      need_stage0_5: ${{ steps.detect.outputs.need_stage0_5 }}
+      need_stage1: ${{ steps.detect.outputs.need_stage1 }}
+      need_stage2: ${{ steps.detect.outputs.need_stage2 }}
+      need_offline_bundle: ${{ steps.detect.outputs.need_offline_bundle }}
+      need_desktop: ${{ steps.detect.outputs.need_desktop }}
+      publish_mode: ${{ steps.detect.outputs.publish_mode }}
+    steps:
+      - name: 检出公开桌面仓 (含 Stage 0 纯函数脚本)
+        uses: actions/checkout@v4
+
+      - name: 配置 Node.js (24.15.0)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: 检出私有根仓只读历史 (仅当配置 ROOT_REPO_READ_TOKEN 时)
+        if: ${{ secrets.ROOT_REPO_READ_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder
+          ref: ${{ inputs.root_release_sha || 'release' }}
+          token: ${{ secrets.ROOT_REPO_READ_TOKEN }}
+          fetch-depth: 0
+          path: .root-repo-ro
+
+      - name: 执行 Stage 0 变更检测与 DAG 计划 (脱敏输出)
+        id: detect
+        env:
+          ROOT_CHECKOUT_DIR: ${{ secrets.ROOT_REPO_READ_TOKEN != '' && '.root-repo-ro' || '' }}
+          INPUT_ROOT_RELEASE_SHA: ${{ inputs.root_release_sha }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORCE_STAGES: ${{ inputs.force_stages }}
+        run: node scripts/ci/run-stage0-detector.cjs
