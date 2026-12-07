@@ -34,51 +34,95 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/electron/config/local-workflow-source.ts(3957-3964)"],
-    "$id": 34958
+    "$id": 34958,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图": {
     "en-US": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
     "es-ES": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
     "ar-EG": "ركز على وضوح الصورة وتركيبها ومستويات الضوء والظل، وتجاهل الصور ذات الجودة المنخفضة مثل لقطات الشاشة.",
-    "pt-PT": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+    "pt-PT": "Concentre-se na nitidez da imagem, na composição e nos níveis de luz e sombra, ignorando imagens de baixa qualidade como capturas de ecrã.",
     "ru-RU": "Сосредоточьтесь на четкости изображения, композиции, уровнях света и тени и игнорируйте изображения низкого качества, такие как снимки экрана.",
     "ja-JP": "画像の鮮明さ、構成、光と影のレベルに重点を置き、スクリーンショットなどの低品質の画像は無視してください。",
     "de-DE": "Konzentrieren Sie sich auf Bildschärfe, Bildkomposition sowie Licht- und Schattenverhältnisse und ignorieren Sie Bilder mit geringer Qualität, wie zum Beispiel Screenshots.",
     "fr-FR": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
     "ko-KR": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(4647-4677)"],
-    "$id": 34960
+    "$id": 34960,
+    "$reviewed": {
+      "ar-EG": "4702fd5e",
+      "de-DE": "ae325d37",
+      "en-US": "7ad34085",
+      "es-ES": "fd5eac70",
+      "fr-FR": "33c72137",
+      "ja-JP": "031fd298",
+      "ko-KR": "706f8934",
+      "pt-PT": "ce3bf551",
+      "ru-RU": "4628df3e"
+    }
   },
   "优先提炼拍摄场景、主体人物/物体、光线氛围与画面风格标签": {
-    "en-US": "Prioritize the refining of shooting scenes, main characters/objects, lighting atmosphere and picture style tags",
-    "es-ES": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
-    "ar-EG": "قم بإعطاء الأولوية لتحسين مشاهد التصوير والشخصيات/الأشياء الرئيسية وأجواء الإضاءة وعلامات نمط الصورة",
-    "pt-PT": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem",
-    "ru-RU": "Уделяйте приоритетное внимание доработке сцен съемки, главных героев/объектов, атмосферы освещения и тегов стиля изображения.",
-    "ja-JP": "撮影シーン、主要なキャラクター/オブジェクト、照明の雰囲気、ピクチャースタイルタグの洗練を優先します。",
-    "de-DE": "Priorisieren Sie die Verfeinerung von Aufnahmeszenen, Hauptfiguren/-objekten, Lichtatmosphäre und Bildstil-Tags",
-    "fr-FR": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
-    "ko-KR": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다.",
+    "en-US": "Prioritize extracting shooting scenes, main subjects/objects, lighting mood, and visual style tags",
+    "es-ES": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
+    "ar-EG": "إعطاء الأولوية لاستخلاص مشاهد التصوير، والشخصيات/العناصر الرئيسية، وأجواء الإضاءة، ووسوم النمط البصري",
+    "pt-PT": "Priorizar a extração de cenários de captura, sujeitos/objetos principais, ambiente de iluminação e etiquetas de estilo visual",
+    "ru-RU": "Приоритетно выделять сцены съёмки, главных персонажей/объекты, атмосферу освещения и теги визуального стиля",
+    "ja-JP": "撮影シーン、被写体（人物・物体）、光の雰囲気、画面スタイルのタグ抽出を優先",
+    "de-DE": "Aufnahmeszenen, Hauptmotive/-objekte, Lichtstimmung und Bildstil-Tags vorrangig extrahieren",
+    "fr-FR": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
+    "ko-KR": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
     "$files": ["src/electron/config/local-workflow-source.ts(4709-4741)"],
-    "$id": 34965
+    "$id": 34965,
+    "$reviewed": {
+      "ar-EG": "60f40d97",
+      "de-DE": "01159108",
+      "en-US": "ce5dd899",
+      "es-ES": "e22d8c10",
+      "fr-FR": "0ff62c93",
+      "ja-JP": "4298f88e",
+      "ko-KR": "ffc2a7f8",
+      "pt-PT": "d8ff1efd",
+      "ru-RU": "43cb8029"
+    }
   },
   "侧重文档清晰度、关键印章/签字与票据字段完整度，模糊残缺页降分": {
-    "en-US": "Focus on document clarity, key seals/signatures, and completeness of bill fields, and reduce points for fuzzy and incomplete pages.",
+    "en-US": "Focus on document clarity, key stamps/signatures, and completeness of receipt/invoice fields; penalize blurry or incomplete pages.",
     "es-ES": "Concéntrese en la claridad del documento, los sellos/firmas clave y la integridad de los campos de la factura, y reduzca los puntos por páginas borrosas e incompletas.",
     "ar-EG": "ركز على وضوح المستندات، والأختام/التوقيعات الرئيسية، واكتمال حقول الفاتورة، وتقليل النقاط للصفحات الغامضة وغير المكتملة.",
-    "pt-PT": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+    "pt-PT": "Concentre-se na nitidez do documento, nos carimbos/assinaturas principais e na integridade dos campos de faturas, penalizando páginas desfocadas ou incompletas.",
     "ru-RU": "Сосредоточьтесь на ясности документа, ключевых печатях/подписях и полноте полей счета, а также снизьте баллы за нечеткие и неполные страницы.",
     "ja-JP": "文書の明瞭さ、重要な印鑑/署名、請求書の記入欄の完全性に重点を置き、あいまいで不完全なページについては減点します。",
     "de-DE": "Konzentrieren Sie sich auf die Klarheit des Dokuments, wichtige Siegel/Unterschriften und die Vollständigkeit der Rechnungsfelder und reduzieren Sie Punkte für unscharfe und unvollständige Seiten.",
     "fr-FR": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
     "ko-KR": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(5523-5558)"],
-    "$id": 34966
+    "$id": 34966,
+    "$reviewed": {
+      "ar-EG": "3a12e456",
+      "de-DE": "6b843c39",
+      "en-US": "41c009a3",
+      "es-ES": "c18c51d9",
+      "fr-FR": "06d2e2ed",
+      "ja-JP": "0cbf3744",
+      "ko-KR": "7a3ccc93",
+      "pt-PT": "ea2be364",
+      "ru-RU": "2e7d81fa"
+    }
   },
   "优先提取单据类型、签署主体、日期年份、项目或案件名称": {
     "en-US": "Prioritize extraction of document type, signing party, date and year, project or case name",
     "es-ES": "Priorizar la extracción del tipo de documento, parte firmante, fecha y año, nombre del proyecto o caso",
-    "ar-EG": "إعطاء الأولوية لاستخراج نوع الوثيقة، الطرف الموقع، التاريخ والسنة، اسم المشروع أو الحالة",
+    "ar-EG": "إعطاء الأولوية لاستخراج نوع الوثيقة، الطرف الموقع، التاريخ والسنة، اسم المشروع أو القضية",
     "pt-PT": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso",
     "ru-RU": "Установите приоритетность извлечения типа документа, подписывающей стороны, даты и года, названия проекта или дела.",
     "ja-JP": "文書タイプ、署名者、日付と年、プロジェクトまたはケース名を優先的に抽出します",
@@ -86,7 +130,18 @@
     "fr-FR": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
     "ko-KR": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(5590-5620)"],
-    "$id": 34972
+    "$id": 34972,
+    "$reviewed": {
+      "ar-EG": "2de49d8e",
+      "de-DE": "21959690",
+      "en-US": "39ffedea",
+      "es-ES": "72b8a7ca",
+      "fr-FR": "33a7dad5",
+      "ja-JP": "ee2c738c",
+      "ko-KR": "2cafb586",
+      "pt-PT": "e922905c",
+      "ru-RU": "a6510cfc"
+    }
   },
   "侧重正文结构完整度、信息密度与核心结论清晰度": {
     "en-US": "Focus on the completeness of text structure, information density and clarity of core conclusions",
@@ -99,7 +154,18 @@
     "fr-FR": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
     "ko-KR": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(6358-6384)"],
-    "$id": 34973
+    "$id": 34973,
+    "$reviewed": {
+      "ar-EG": "cfb006b8",
+      "de-DE": "c01865a9",
+      "en-US": "f89cf07c",
+      "es-ES": "8c3386c7",
+      "fr-FR": "4417dfcd",
+      "ja-JP": "321ef9cd",
+      "ko-KR": "5ae49e5d",
+      "pt-PT": "a0787571",
+      "ru-RU": "596914f0"
+    }
   },
   "优先提炼文档主题、所属项目/业务模块、文档类型与版本阶段": {
     "en-US": "Prioritize the document topic, project/business module, document type and version stage",
@@ -112,33 +178,66 @@
     "fr-FR": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
     "ko-KR": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(6416-6448)"],
-    "$id": 34974
+    "$id": 34974,
+    "$reviewed": {
+      "ar-EG": "902261e1",
+      "de-DE": "84855536",
+      "en-US": "d97f72b0",
+      "es-ES": "9fca5857",
+      "fr-FR": "f118b153",
+      "ja-JP": "63c3de22",
+      "ko-KR": "cadf945c",
+      "pt-PT": "4e1de909",
+      "ru-RU": "1eb56544"
+    }
   },
   "侧重画面稳定性、清晰度与叙事完整性，黑屏或严重抖动片段降分": {
     "en-US": "Focus on picture stability, clarity, and narrative integrity. Scores will be reduced for clips with black screens or severe shaking.",
     "es-ES": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
     "ar-EG": "التركيز على ثبات الصورة ووضوحها وسلامة السرد. سيتم تخفيض النتائج للمقاطع ذات الشاشات السوداء أو الاهتزاز الشديد.",
-    "pt-PT": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+    "pt-PT": "Concentre-se na estabilidade da imagem, nitidez e integridade narrativa. As pontuações serão reduzidas para clipes com ecrãs pretos ou tremores intensos.",
     "ru-RU": "Сосредоточьтесь на стабильности изображения, ясности и целостности повествования. Баллы будут снижены за клипы с черным экраном или сильной тряской.",
     "ja-JP": "画像の安定性、明瞭さ、物語の完全性に重点を置きます。黒い画面や激しい揺れのあるクリップではスコアが減点されます。",
     "de-DE": "Konzentrieren Sie sich auf Bildstabilität, Klarheit und narrative Integrität. Für Clips mit schwarzen Bildschirmen oder starkem Verwackeln wird die Punktzahl reduziert.",
     "fr-FR": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-    "ko-KR": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+    "ko-KR": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(7254-7287)"],
-    "$id": 34975
+    "$id": 34975,
+    "$reviewed": {
+      "ar-EG": "25ebd3c2",
+      "de-DE": "5c688300",
+      "en-US": "4423cbb9",
+      "es-ES": "465036a1",
+      "fr-FR": "a1419536",
+      "ja-JP": "876025ac",
+      "ko-KR": "39c32205",
+      "pt-PT": "7733fad2",
+      "ru-RU": "ca374ff8"
+    }
   },
   "优先提炼拍摄场景、景别机位、人物动作、画面情绪与素材用途": {
-    "en-US": "Prioritize the refinement of shooting scenes, camera positions, character movements, screen emotions and material usage.",
-    "es-ES": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
-    "ar-EG": "إعطاء الأولوية لتحسين مشاهد التصوير، وأوضاع الكاميرا، وحركات الشخصيات، ومشاعر الشاشة، واستخدام المواد.",
-    "pt-PT": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais.",
-    "ru-RU": "Уделяйте приоритетное внимание доработке сцен съемки, положениям камеры, движениям персонажей, эмоциям на экране и использованию материалов.",
-    "ja-JP": "撮影シーン、カメラの位置、キャラクターの動き、画面の感情、素材の使用方法の洗練を優先します。",
-    "de-DE": "Priorisieren Sie die Verfeinerung von Aufnahmeszenen, Kamerapositionen, Charakterbewegungen, Bildschirmemotionen und Materialverwendung.",
-    "fr-FR": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
-    "ko-KR": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다.",
+    "en-US": "Prioritize extracting shooting scenes, shot framing/camera angles, subject actions, visual mood, and footage usage.",
+    "es-ES": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
+    "ar-EG": "إعطاء الأولوية لاستخلاص مشاهد التصوير، وزوايا الكاميرا واللقطات، وحركات الأشخاص، والمزاج البصري، واستخدام اللقطات.",
+    "pt-PT": "Priorizar a extração de cenários de filmagem, enquadramentos/ângulos de câmara, ações das pessoas, atmosfera visual e utilização do material.",
+    "ru-RU": "Приоритетно выделять сцены съёмки, планы и ракурсы камеры, действия персонажей, настроение кадра и назначение футажа.",
+    "ja-JP": "撮影シーン、ショットサイズ・カメラアングル、人物の動き、映像の雰囲気、素材の用途の抽出を優先します。",
+    "de-DE": "Aufnahmeszenen, Einstellungsgrößen/Kamerawinkel, Handlungen, Bildstimmung und Verwendungszweck des Filmmaterials vorrangig extrahieren.",
+    "fr-FR": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
+    "ko-KR": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(7319-7351)"],
-    "$id": 34976
+    "$id": 34976,
+    "$reviewed": {
+      "ar-EG": "d1687868",
+      "de-DE": "bce25027",
+      "en-US": "053c226c",
+      "es-ES": "4d2dcef8",
+      "fr-FR": "777c5c18",
+      "ja-JP": "1016781f",
+      "ko-KR": "d5d0452f",
+      "pt-PT": "950ab13a",
+      "ru-RU": "2a90fa16"
+    }
   },
   "侧重人声清晰度、有效内容密度与低底噪表现": {
     "en-US": "Focus on vocal clarity, effective content density and low noise floor performance",
@@ -151,10 +250,21 @@
     "fr-FR": "Concentrez-vous sur la clarté vocale, la densité de contenu efficace et les performances à faible bruit de fond",
     "ko-KR": "보컬 선명도, 효과적인 콘텐츠 밀도 및 낮은 노이즈 플로어 성능에 중점을 둡니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(8197-8221)"],
-    "$id": 34977
+    "$id": 34977,
+    "$reviewed": {
+      "ar-EG": "f485d148",
+      "de-DE": "37d14445",
+      "en-US": "682a1d14",
+      "es-ES": "02c64cbc",
+      "fr-FR": "75df471a",
+      "ja-JP": "ecd44e24",
+      "ko-KR": "41ffd9b0",
+      "pt-PT": "e36b4fa1",
+      "ru-RU": "75d4167c"
+    }
   },
   "优先提炼讨论主题、发言场景、课程/会议名称与关键结论": {
-    "en-US": "Prioritize the refining of discussion topics, speech scenarios, course/meeting titles and key conclusions.",
+    "en-US": "Prioritize extracting discussion topics, speaking contexts, course/meeting titles, and key conclusions.",
     "es-ES": "Priorice el refinamiento de los temas de discusión, escenarios de discursos, títulos de cursos/reuniones y conclusiones clave.",
     "ar-EG": "إعطاء الأولوية لتحسين موضوعات المناقشة وسيناريوهات الكلام وعناوين الدورات/الاجتماعات والاستنتاجات الرئيسية.",
     "pt-PT": "Priorize o refinamento dos tópicos de discussão, cenários de discurso, títulos de cursos/reuniões e principais conclusões.",
@@ -164,7 +274,18 @@
     "fr-FR": "Donnez la priorité à l’affinement des sujets de discussion, des scénarios de discours, des titres des cours/réunions et des principales conclusions.",
     "ko-KR": "토론 주제, 연설 시나리오, 코스/회의 제목 및 주요 결론을 다듬는 데 우선순위를 둡니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(8253-8283)"],
-    "$id": 34978
+    "$id": 34978,
+    "$reviewed": {
+      "ar-EG": "a5a5ec8c",
+      "de-DE": "c66c1f80",
+      "en-US": "7e755dc1",
+      "es-ES": "38eb47a9",
+      "fr-FR": "7ed6ee06",
+      "ja-JP": "ca134f75",
+      "ko-KR": "40d3b9c3",
+      "pt-PT": "d581ad55",
+      "ru-RU": "db400835"
+    }
   },
   "侧重技术文档与配置说明的可读性、结构清晰度与参考价值": {
     "en-US": "Focus on the readability, structural clarity and reference value of technical documents and configuration instructions",
@@ -172,12 +293,23 @@
     "ar-EG": "التركيز على سهولة القراءة والوضوح الهيكلي والقيمة المرجعية للوثائق الفنية وتعليمات التكوين",
     "pt-PT": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
     "ru-RU": "Сосредоточьтесь на читаемости, структурной ясности и справочной ценности технических документов и инструкций по настройке.",
-    "ja-JP": "技術文書と構成手順の読みやすさ、構造の明瞭さ、参考値に重点を置く",
+    "ja-JP": "技術文書や設定手順の読みやすさ、構造の明瞭さ、参考価値に重点を置く",
     "de-DE": "Konzentrieren Sie sich auf die Lesbarkeit, strukturelle Klarheit und den Referenzwert technischer Dokumente und Konfigurationsanweisungen",
     "fr-FR": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
     "ko-KR": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
     "$files": ["src/electron/config/local-workflow-source.ts(9036-9066)"],
-    "$id": 34979
+    "$id": 34979,
+    "$reviewed": {
+      "ar-EG": "6e41175e",
+      "de-DE": "d205abfa",
+      "en-US": "590b5211",
+      "es-ES": "363ff517",
+      "fr-FR": "5867ac3f",
+      "ja-JP": "b94b641f",
+      "ko-KR": "516c76a9",
+      "pt-PT": "2cefbd24",
+      "ru-RU": "4346cd49"
+    }
   },
   "优先提炼所属项目、技术栈、模块用途与环境类型": {
     "en-US": "Prioritize the project, technology stack, module usage and environment type",
@@ -190,7 +322,18 @@
     "fr-FR": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
     "ko-KR": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요.",
     "$files": ["src/electron/config/local-workflow-source.ts(9098-9124)"],
-    "$id": 34980
+    "$id": 34980,
+    "$reviewed": {
+      "ar-EG": "6c3b9bcb",
+      "de-DE": "fe2989a4",
+      "en-US": "9edc0f98",
+      "es-ES": "b7e596a6",
+      "fr-FR": "7b5dd571",
+      "ja-JP": "5f4098e7",
+      "ko-KR": "4b553455",
+      "pt-PT": "1d3cb48b",
+      "ru-RU": "93878104"
+    }
   },
   "UI/UX 设计素材库": {
     "en-US": "UI/UX design library",
@@ -1931,6 +2074,7 @@
       "en-US": "90ac5115",
       "es-ES": "a3891b2f",
       "fr-FR": "5783c1ce",
+      "ja-JP": "97ea8d37",
       "ko-KR": "0caa98d6",
       "pt-PT": "b4a2e91d",
       "ru-RU": "ac0c0146"
@@ -6704,6 +6848,7 @@
       "en-US": "1c953c1d",
       "es-ES": "af573ff4",
       "fr-FR": "4d53ca76",
+      "ja-JP": "d4874efb",
       "ko-KR": "feccdc2e",
       "pt-PT": "ac15fe80",
       "ru-RU": "21b6685e"
@@ -30550,7 +30695,18 @@
       "src/electron/config/local-workflow-source.ts(533880-533905)",
       "src/electron/config/local-workflow-source.ts(539072-539097)"
     ],
-    "$id": 38073
+    "$id": 38073,
+    "$reviewed": {
+      "ar-EG": "59fe8762",
+      "de-DE": "59fe8762",
+      "en-US": "59fe8762",
+      "es-ES": "59fe8762",
+      "fr-FR": "59fe8762",
+      "ja-JP": "59fe8762",
+      "ko-KR": "59fe8762",
+      "pt-PT": "59fe8762",
+      "ru-RU": "59fe8762"
+    }
   },
   "01-量房与原始图纸": {
     "en-US": "01-Measurement and original drawings",
@@ -38815,11 +38971,15 @@
     "$files": ["src/electron/config/local-workflow-source.ts(522884-522897)"],
     "$id": 39378,
     "$reviewed": {
+      "ar-EG": "546921f1",
       "de-DE": "53da2b7a",
       "en-US": "53da2b7a",
       "es-ES": "53da2b7a",
       "fr-FR": "53da2b7a",
-      "pt-PT": "53da2b7a"
+      "ja-JP": "546921f1",
+      "ko-KR": "546921f1",
+      "pt-PT": "53da2b7a",
+      "ru-RU": "546921f1"
     }
   },
   "05-封面视觉": {
@@ -40537,7 +40697,18 @@
     "fr-FR": "LoRA",
     "ko-KR": "LoRA",
     "$files": ["src/electron/config/local-workflow-source.ts(539602-539610)"],
-    "$id": 39450
+    "$id": 39450,
+    "$reviewed": {
+      "ar-EG": "e0dc3e0f",
+      "de-DE": "e0dc3e0f",
+      "en-US": "e0dc3e0f",
+      "es-ES": "e0dc3e0f",
+      "fr-FR": "e0dc3e0f",
+      "ja-JP": "e0dc3e0f",
+      "ko-KR": "e0dc3e0f",
+      "pt-PT": "e0dc3e0f",
+      "ru-RU": "e0dc3e0f"
+    }
   },
   "工作流配置": {
     "en-US": "Workflow configuration",
