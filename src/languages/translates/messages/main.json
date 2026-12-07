@@ -9,7 +9,7 @@
     "de-DE": "Anwendungsstart fehlgeschlagen",
     "fr-FR": "Le démarrage de l'application a échoué",
     "ko-KR": "응용 프로그램 시작 실패",
-    "$files": ["src/electron/main/index.ts(6106-6116)"],
+    "$files": ["src/electron/main/index.ts(6100-6110)"],
     "$id": 32783,
     "$reviewed": {
       "ar-EG": "1f68956b",
@@ -33,7 +33,7 @@
     "de-DE": "Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.",
     "fr-FR": "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
     "ko-KR": "로컬 데이터 초기화 실패,디스크 공간 및 파일 권한을 확인하고 다시 시도하십시오.",
-    "$files": ["src/electron/main/index.ts(26378-26408)"],
+    "$files": ["src/electron/main/index.ts(26372-26402)"],
     "$id": 32784,
     "$reviewed": {
       "ar-EG": "c970f5c5",
@@ -57,7 +57,7 @@
     "de-DE": "Initialisierung des Testmodus fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation du mode test",
     "ko-KR": "테스트 모드 초기화 실패",
-    "$files": ["src/electron/main/index.ts(39101-39114)"],
+    "$files": ["src/electron/main/index.ts(39396-39409)"],
     "$id": 32785,
     "$reviewed": {
       "ar-EG": "f8c5e9e3",
@@ -81,7 +81,7 @@
     "de-DE": "Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.",
     "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
     "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
-    "$files": ["src/electron/main/index.ts(39351-39382)"],
+    "$files": ["src/electron/main/index.ts(39646-39677)"],
     "$id": 32786,
     "$reviewed": {
       "ar-EG": "ce3fab83",

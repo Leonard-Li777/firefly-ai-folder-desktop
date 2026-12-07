@@ -10,18 +10,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/constants/api-error-i18n.ts(169-176)"],
-    "$id": 35718,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 35718
   },
   "网络开小差了，请稍后重试": {
     "en-US": "Network error. Please try again later.",
@@ -4321,18 +4310,7 @@
     "fr-FR": "Donald Trump",
     "ko-KR": "Donald Trump",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1063-1079)"],
-    "$id": 35254,
-    "$reviewed": {
-      "ar-EG": "e2787c99",
-      "de-DE": "e2787c99",
-      "en-US": "e2787c99",
-      "es-ES": "e2787c99",
-      "fr-FR": "e2787c99",
-      "ja-JP": "e2787c99",
-      "ko-KR": "e2787c99",
-      "pt-PT": "e2787c99",
-      "ru-RU": "e2787c99"
-    }
+    "$id": 35254
   },
   "English Native Male": {
     "en-US": "English Native Male",
@@ -4345,18 +4323,7 @@
     "fr-FR": "English Native Male",
     "ko-KR": "English Native Male",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1126-1149)"],
-    "$id": 35255,
-    "$reviewed": {
-      "ar-EG": "781294ba",
-      "de-DE": "781294ba",
-      "en-US": "781294ba",
-      "es-ES": "781294ba",
-      "fr-FR": "781294ba",
-      "ja-JP": "781294ba",
-      "ko-KR": "781294ba",
-      "pt-PT": "781294ba",
-      "ru-RU": "781294ba"
-    }
+    "$id": 35255
   },
   "Japanese Daily": {
     "en-US": "Japanese Daily",
@@ -4369,18 +4336,7 @@
     "fr-FR": "Japanese Daily",
     "ko-KR": "Japanese Daily",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1191-1209)"],
-    "$id": 35256,
-    "$reviewed": {
-      "ar-EG": "02bb7692",
-      "de-DE": "02bb7692",
-      "en-US": "02bb7692",
-      "es-ES": "02bb7692",
-      "fr-FR": "02bb7692",
-      "ja-JP": "02bb7692",
-      "ko-KR": "02bb7692",
-      "pt-PT": "02bb7692",
-      "ru-RU": "02bb7692"
-    }
+    "$id": 35256
   },
   "功夫·斧头帮": {
     "en-US": "Kung Fu Hustle · Axe Gang",
@@ -4849,18 +4805,7 @@
     "fr-FR": "Tim",
     "ko-KR": "Tim",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1980-1987)"],
-    "$id": 35276,
-    "$reviewed": {
-      "ar-EG": "14e4f66c",
-      "de-DE": "14e4f66c",
-      "en-US": "14e4f66c",
-      "es-ES": "14e4f66c",
-      "fr-FR": "14e4f66c",
-      "ja-JP": "14e4f66c",
-      "ko-KR": "14e4f66c",
-      "pt-PT": "14e4f66c",
-      "ru-RU": "14e4f66c"
-    }
+    "$id": 35276
   },
   "懒羊羊": {
     "en-US": "Lazy sheep",
@@ -5144,7 +5089,6 @@
       "en-US": "c70fca65",
       "es-ES": "c70fca65",
       "fr-FR": "c70fca65",
-      "ja-JP": "db0308f8",
       "ko-KR": "b5ed1cf4",
       "pt-PT": "c70fca65",
       "ru-RU": "6f7c3d70"
@@ -5209,18 +5153,7 @@
     "fr-FR": "Japanese Anime",
     "ko-KR": "Japanese Anime",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(2577-2595)"],
-    "$id": 35291,
-    "$reviewed": {
-      "ar-EG": "b4d1f31e",
-      "de-DE": "b4d1f31e",
-      "en-US": "b4d1f31e",
-      "es-ES": "b4d1f31e",
-      "fr-FR": "b4d1f31e",
-      "ja-JP": "b4d1f31e",
-      "ko-KR": "b4d1f31e",
-      "pt-PT": "b4d1f31e",
-      "ru-RU": "b4d1f31e"
-    }
+    "$id": 35291
   },
   "短视频解说": {
     "en-US": "Short Video Narrator",
@@ -5360,7 +5293,6 @@
       "en-US": "bf0b5194",
       "es-ES": "bf0b5194",
       "fr-FR": "bf0b5194",
-      "ja-JP": "3d4acc38",
       "ko-KR": "8e4e3190",
       "pt-PT": "bf0b5194",
       "ru-RU": "fc4d15b9"

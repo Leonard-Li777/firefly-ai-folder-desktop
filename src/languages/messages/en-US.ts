@@ -190,7 +190,7 @@ export default {
   '3390': 'Analysis failed: {error}',
   '3392': 'Unknown error',
   '3393': 'Failed to join the analysis queue, please try again',
-  '3415': 'useTheme must be used within a ThemeProvider',
+  '3415': 'UseTheme must be used within a ThemeProvider',
   '3416': 'Cache / Time Consumed',
   '3435': 'Open in system file browser',
   '3540': 'No models loaded',
