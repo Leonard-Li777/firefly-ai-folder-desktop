@@ -1620,9 +1620,10 @@ export class OmniService {
       guardedAbsorptionMinSimilarity?: number
     },
     timeoutMs: number = 30000,
-    skipEnsureRunning: boolean = false
+    skipEnsureRunning: boolean = false,
+    signal?: AbortSignal
   ): Promise<OmniClusterResponse | null> {
-    return omniAiClusterDocuments(this, options, timeoutMs, skipEnsureRunning)
+    return omniAiClusterDocuments(this, options, timeoutMs, skipEnsureRunning, signal)
   }
 
   /**
