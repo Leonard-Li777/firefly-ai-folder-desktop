@@ -855,8 +855,9 @@ export async function omniAiRunSmokeTest(
     }
 
     const tokens = payload.test_tokens || ['test', '向量', 'search', '检索', 'firefly']
-    // 冷启动时 Gemma 加密文本塔首次解密装载通常耗时 ~20s，旧 4000ms 硬编码会导致首次引导/切换底座被误判失败
-    const defaultTimeoutMs = payload.profile === 'gemma_unified' ? 30_000 : 15_000
+    // 冷启动时 Gemma 加密文本塔首次解密装载或 macOS ARM64 CoreML 首次编译回退串行前向均可能超过 15s，
+    // 统一给予充足冷启动预算（classic_light 45s / gemma_unified 45s），避免首次引导/离线导入被误判超时
+    const defaultTimeoutMs = 45_000
     const smokeTimeoutMs =
       typeof payload.timeoutMs === 'number' && payload.timeoutMs > 0
         ? payload.timeoutMs

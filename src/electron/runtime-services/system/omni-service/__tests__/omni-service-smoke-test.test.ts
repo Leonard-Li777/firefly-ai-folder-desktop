@@ -51,7 +51,7 @@ describe('OmniService.runSmokeTest 冷启动超时预算', () => {
     ;(OmniService as any).instance = undefined
   })
 
-  it('gemma_unified 默认给予 30000ms 预算，classic_light 默认给予 15000ms，支持显式 timeoutMs 覆盖', async () => {
+  it('gemma_unified 与 classic_light 默认均给予 45000ms 冷启动预算，支持显式 timeoutMs 覆盖', async () => {
     const svc = OmniService.getInstance()
     vi.spyOn(svc as any, 'ensureRunning').mockResolvedValue(undefined)
     vi.spyOn(svc as any, 'waitForEnginePortReady').mockResolvedValue(true)
@@ -68,7 +68,7 @@ describe('OmniService.runSmokeTest 冷启动超时预算', () => {
     expect(gemmaRes.success).toBe(true)
     expect(batchSpy).toHaveBeenNthCalledWith(1, ['test'], {
       profile: 'gemma_unified',
-      timeoutMs: 30_000
+      timeoutMs: 45_000
     })
 
     const classicRes = await svc.runSmokeTest({
@@ -78,17 +78,17 @@ describe('OmniService.runSmokeTest 冷启动超时预算', () => {
     expect(classicRes.success).toBe(true)
     expect(batchSpy).toHaveBeenNthCalledWith(2, ['test'], {
       profile: 'classic_light',
-      timeoutMs: 15_000
+      timeoutMs: 45_000
     })
 
     await svc.runSmokeTest({
       profile: 'gemma_unified',
       test_tokens: ['test'],
-      timeoutMs: 45_000
+      timeoutMs: 60_000
     })
     expect(batchSpy).toHaveBeenNthCalledWith(3, ['test'], {
       profile: 'gemma_unified',
-      timeoutMs: 45_000
+      timeoutMs: 60_000
     })
   })
 })

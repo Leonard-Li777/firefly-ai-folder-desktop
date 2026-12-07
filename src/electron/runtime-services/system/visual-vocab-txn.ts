@@ -618,6 +618,26 @@ export async function commitPluginDirectoryWithTxn(params: {
 }
 
 /**
+ * 快速检查 `.intents` 目录下是否存在待恢复的视觉插件事务日志（`.txn.json`）。
+ * 启动期 `reconcileOnStartup` 据此在无待恢复事务时 0ms 短路，避免无谓排队等待
+ * `topologyCoordinator` 中正在进行的后台选配插件下载任务导致登录激活被队头阻塞。
+ */
+export function hasPendingPluginTxns(intentsDir: string): boolean {
+  if (!fs.existsSync(intentsDir)) {
+    return false
+  }
+  try {
+    return fs
+      .readdirSync(intentsDir)
+      .some(
+        name => name.startsWith(VISUAL_TXN_FILE_PREFIX) && name.endsWith(VISUAL_TXN_FILE_SUFFIX)
+      )
+  } catch {
+    return false
+  }
+}
+
+/**
  * 启动前 `.txn.json` 崩溃恢复（必须在 `omniService.start()` 之前执行）：
  * - `dest` 缺失且 `.bak` 存在 ➔ 原子回滚 `.bak` -> `dest`；
  * - `dest` 存在但缺 `.ready.json`（或视觉插件缺 `.ready.json.visualVocab`）➔ 本地同源复验后补写标准 `.ready.json`；
