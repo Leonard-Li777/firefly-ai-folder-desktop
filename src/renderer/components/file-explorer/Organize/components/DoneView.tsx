@@ -326,6 +326,12 @@ export function DoneView({
           next.delete(fileKey)
           return next
         })
+        useOrganizeStore.getState().setRescueReasonMap(prev => {
+          if (!(fileKey in prev)) return prev
+          const next = { ...prev }
+          delete next[fileKey]
+          return next
+        })
         // 若被拖拽的文件位于增量整理历史快照中，同步迁移至目标路径防止下次滑块重塑在原目录复活
         const currentPreserved = useOrganizeStore.getState().preservedExistingFilesByPath
         if (currentPreserved && Object.keys(currentPreserved).length > 0) {

@@ -3,6 +3,7 @@ import { SENTINEL_NAMES } from '@firefly/shared'
 import type { VirtualDirectoryNode } from '@firefly/types'
 import {
   applyRescueDelta,
+  mergeNewDirOutlinesToDraft,
   cascadeDeletePinnedPaths,
   cascadeRenamePinnedPaths,
   extractCleanUnclassifiedFiles,
@@ -184,5 +185,68 @@ describe('rescue-helpers 与 reshapeDirectoryTree 三层保护', () => {
     expect(gamingDir.files.map((f: any) => f.fileId)).toEqual([101])
     const unclass = tree.find(n => n.name === SENTINEL_NAMES.UNCLASSIFIED)!
     expect(unclass.files).toHaveLength(0)
+  })
+
+  it('P0 回归：超过 40 字符的已有目录绝不互相碰撞，且支持在其下新建子目录并合入 draftTree', () => {
+    const longExistingParent = '04-Installation package and compressed package' // 46 chars (>40)
+    const anotherLongDir = '05-System configuration and backup archive files' // 48 chars (>40)
+
+    const latestTree: any[] = [
+      {
+        name: longExistingParent,
+        parent: null,
+        files: [],
+        subdirectories: [],
+        fileCount: 0,
+        totalSize: 0
+      },
+      {
+        name: SENTINEL_NAMES.UNCLASSIFIED,
+        parent: null,
+        files: [
+          { id: 201, fileId: 201, name: 'setup.exe' },
+          { id: 202, fileId: 202, name: 'backup.bak' }
+        ],
+        subdirectories: [],
+        fileCount: 2,
+        totalSize: 0
+      }
+    ]
+
+    const { tree, appliedFileMap, createdDirPaths } = applyRescueDelta(latestTree, [
+      {
+        fileId: '201',
+        dirPath: `${longExistingParent}/Installers`,
+        isNew: true,
+        reason: 'Installer'
+      },
+      {
+        fileId: '202',
+        dirPath: anotherLongDir,
+        isNew: false,
+        reason: 'Must not collide'
+      }
+    ])
+
+    expect(appliedFileMap.get('201')).toBe(`${longExistingParent}/Installers`)
+    expect(appliedFileMap.has('202')).toBe(false)
+    expect(createdDirPaths).toContain(`${longExistingParent}/Installers`)
+
+    const updatedDraft = mergeNewDirOutlinesToDraft(
+      [
+        {
+          name: longExistingParent,
+          parent: null,
+          files: [],
+          subdirectories: [],
+          fileCount: 0,
+          totalSize: 0
+        }
+      ],
+      createdDirPaths
+    )
+    const draftParent = updatedDraft.find(n => n.name === longExistingParent)
+    expect(draftParent?.subdirectories.some(s => s.name === 'Installers')).toBe(true)
+    expect(tree.find(n => n.name === SENTINEL_NAMES.UNCLASSIFIED)?.files.map((f: any) => f.id)).toEqual([202])
   })
 })
