@@ -1025,7 +1025,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -1242,7 +1242,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2030,7 +2030,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2421,7 +2421,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -4586,7 +4586,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9006,7 +9006,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9970,7 +9970,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10621,7 +10621,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10944,7 +10944,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -11710,7 +11710,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -12038,7 +12038,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -13062,7 +13062,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -17210,7 +17210,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -18567,7 +18567,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -21867,7 +21867,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22345,7 +22345,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22589,7 +22589,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de tournage, cadrages/angles de caméra, actions des personnages, ambiance visuelle et usage des rushes.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22831,7 +22831,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23094,7 +23094,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23636,7 +23636,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -24179,7 +24179,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25614,7 +25614,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25916,7 +25916,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "tagGenerationPrompt": "Prioriser l'extraction des scènes de prise de vue, sujets/objets principaux, ambiance lumineuse et étiquettes de style visuel",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },

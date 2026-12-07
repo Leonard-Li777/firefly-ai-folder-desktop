@@ -38,6 +38,7 @@
     "$reviewed": {
       "ar-EG": "28dd6cac",
       "de-DE": "a24f75c6",
+      "en-US": "47acd202",
       "es-ES": "738062e0",
       "fr-FR": "b5857657",
       "ja-JP": "05f28dfa",
@@ -61,6 +62,7 @@
     "$reviewed": {
       "ar-EG": "40820957",
       "de-DE": "ae5fba6a",
+      "en-US": "1dbd61f5",
       "es-ES": "bf99a02e",
       "fr-FR": "9abdd29e",
       "ja-JP": "ce869143",
@@ -238,17 +240,28 @@
     }
   },
   "购买道具需要先联网": {
-    "en-US": "To purchase props, you need to be online first",
-    "es-ES": "Para comprar accesorios, primero debes estar en línea.",
-    "ar-EG": "لشراء الدعائم، يجب أن تكون متصلاً بالإنترنت أولاً",
-    "pt-PT": "Para comprar adereços, você precisa primeiro estar online",
-    "ru-RU": "Чтобы приобрести реквизит, вам необходимо сначала быть онлайн",
-    "ja-JP": "小道具を購入するには、まずオンラインにする必要があります",
-    "de-DE": "Um Requisiten zu kaufen, müssen Sie zunächst online sein",
-    "fr-FR": "Pour acheter des accessoires, vous devez d'abord être en ligne",
-    "ko-KR": "소품을 구매하려면 먼저 온라인 상태여야 합니다.",
+    "en-US": "An internet connection is required to purchase items",
+    "es-ES": "Se requiere conexión a internet para comprar artículos",
+    "ar-EG": "يلزم الاتصال بالإنترنت لشراء العناصر",
+    "pt-PT": "É necessária ligação à internet para comprar itens",
+    "ru-RU": "Для покупки предметов требуется подключение к интернету",
+    "ja-JP": "アイテムを購入するにはインターネット接続が必要です",
+    "de-DE": "Zum Kauf von Artikeln ist eine Internetverbindung erforderlich",
+    "fr-FR": "Une connexion Internet est requise pour acheter des articles",
+    "ko-KR": "아이템을 구매하려면 인터넷에 연결되어 있어야 합니다",
     "$files": ["src/renderer/lib/marketing-link.ts(7896-7909)"],
-    "$id": 35354
+    "$id": 35354,
+    "$reviewed": {
+      "ar-EG": "aba6bf83",
+      "de-DE": "28564b7f",
+      "en-US": "d4359058",
+      "es-ES": "e9d96de7",
+      "fr-FR": "7cd11d5b",
+      "ja-JP": "eebdb187",
+      "ko-KR": "960ae279",
+      "pt-PT": "dd7d4488",
+      "ru-RU": "69783b37"
+    }
   },
   "系统图标与元数据": {
     "en-US": "System icons and metadata",

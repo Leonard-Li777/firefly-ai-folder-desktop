@@ -212,7 +212,7 @@
     "ar-EG": "استثناء في خدمة الذكاء الاصطناعي",
     "pt-PT": "Exceção no serviço de IA",
     "ru-RU": "Исключение AI-сервиса",
-    "ja-JP": "AI服务异常",
+    "ja-JP": "AI サービス異常",
     "de-DE": "AI-Dienstanomalie",
     "fr-FR": "Anomalie du service AI",
     "ko-KR": "AI 서비스 이상",
@@ -224,6 +224,7 @@
       "en-US": "b1c0760b",
       "es-ES": "f922a509",
       "fr-FR": "3a559280",
+      "ja-JP": "f15fc86b",
       "ko-KR": "16831dad",
       "pt-PT": "e2dc2cca",
       "ru-RU": "8604bba5"
@@ -542,17 +543,28 @@
     }
   },
   "查看 AI 服务异常原因详情与故障排查建议": {
-    "en-US": "View details of the causes of AI service exceptions and troubleshooting suggestions",
-    "es-ES": "Ver detalles de las causas de las excepciones del servicio de IA y sugerencias para la solución de problemas",
-    "ar-EG": "عرض تفاصيل أسباب استثناءات خدمة الذكاء الاصطناعي واقتراحات استكشاف الأخطاء وإصلاحها",
-    "pt-PT": "Veja detalhes das causas das exceções do serviço de IA e sugestões de solução de problemas",
-    "ru-RU": "Просмотр подробной информации о причинах исключений службы AI и предложениях по устранению неполадок.",
-    "ja-JP": "AI サービス例外の原因の詳細とトラブルシューティングの提案を表示します。",
-    "de-DE": "Sehen Sie sich Details zu den Ursachen von AI-Dienstausnahmen und Vorschläge zur Fehlerbehebung an",
-    "fr-FR": "Afficher les détails des causes des exceptions du service AI et des suggestions de dépannage",
-    "ko-KR": "AI 서비스 예외 발생 원인 및 문제 해결 제안에 대한 자세한 내용을 확인하세요.",
+    "en-US": "View AI service error details and troubleshooting suggestions",
+    "es-ES": "Ver detalles de la causa del error del servicio de IA y sugerencias de solución de problemas",
+    "ar-EG": "عرض تفاصيل سبب خطأ خدمة الذكاء الاصطناعي واقتراحات استكشاف الأخطاء وإصلاحها",
+    "pt-PT": "Ver detalhes da causa do erro do serviço de IA e sugestões de resolução de problemas",
+    "ru-RU": "Просмотреть подробности причин сбоя службы ИИ и рекомендации по устранению неполадок",
+    "ja-JP": "AI サービス異常の原因詳細とトラブルシューティングの提案を表示",
+    "de-DE": "Details zu den Ursachen von KI-Dienstfehlern und Vorschläge zur Fehlerbehebung anzeigen",
+    "fr-FR": "Afficher les détails des causes d'erreur du service d'IA et les suggestions de dépannage",
+    "ko-KR": "AI 서비스 오류 원인 상세 정보 및 문제 해결 제안 보기",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13703-13728)"],
-    "$id": 33647
+    "$id": 33647,
+    "$reviewed": {
+      "ar-EG": "c3944cd7",
+      "de-DE": "5ddca7dd",
+      "en-US": "a7d64f60",
+      "es-ES": "863889cc",
+      "fr-FR": "6d8aae56",
+      "ja-JP": "99e1c207",
+      "ko-KR": "300f8bb3",
+      "pt-PT": "95656821",
+      "ru-RU": "562820df"
+    }
   },
   "错误详情": {
     "en-US": "Error details",

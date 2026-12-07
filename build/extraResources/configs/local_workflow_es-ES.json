@@ -1025,7 +1025,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -1242,7 +1242,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2030,7 +2030,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -2421,7 +2421,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -4586,7 +4586,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9006,7 +9006,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -9970,7 +9970,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10621,7 +10621,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -10944,7 +10944,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -11710,7 +11710,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -12038,7 +12038,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -13062,7 +13062,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -17210,7 +17210,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -18567,7 +18567,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -21867,7 +21867,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22345,7 +22345,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22589,7 +22589,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la estabilidad de la imagen, la claridad y la integridad narrativa. Las puntuaciones se reducirán para los clips con pantallas negras o sacudidas severas.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de rodaje, las posiciones de la cámara, los movimientos de los personajes, las emociones en pantalla y el uso de materiales.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de rodaje, encuadres y ángulos de cámara, acciones de los sujetos, ambiente visual y uso del material.",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -22831,7 +22831,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23094,7 +23094,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -23636,7 +23636,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -24179,7 +24179,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25614,7 +25614,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
@@ -25916,7 +25916,7 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concéntrese en la claridad de la imagen, la composición y los niveles de luz y sombra, e ignore las imágenes de baja calidad, como las capturas de pantalla.",
-        "tagGenerationPrompt": "Priorice el refinamiento de las escenas de filmación, los personajes/objetos principales, la atmósfera de iluminación y las etiquetas de estilo de imagen.",
+        "tagGenerationPrompt": "Priorizar la extracción de escenas de fotografía, sujetos/objetos principales, ambiente de iluminación y etiquetas de estilo visual",
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },

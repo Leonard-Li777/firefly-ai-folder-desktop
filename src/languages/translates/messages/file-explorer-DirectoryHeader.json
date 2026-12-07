@@ -260,6 +260,7 @@
       "en-US": "9207b334",
       "es-ES": "48a0fe9f",
       "fr-FR": "838a7e57",
+      "ja-JP": "bd63f469",
       "ko-KR": "c3541032",
       "pt-PT": "48a0fe9f",
       "ru-RU": "0f8e1722"
@@ -676,6 +677,7 @@
       "en-US": "1c5b768c",
       "es-ES": "29bd1ffc",
       "fr-FR": "86a52505",
+      "ja-JP": "ca8223c5",
       "ko-KR": "e095d4f3",
       "pt-PT": "29bd1ffc",
       "ru-RU": "4faa82f5"
@@ -723,6 +725,7 @@
       "en-US": "35afae8b",
       "es-ES": "222faf08",
       "fr-FR": "0811e108",
+      "ja-JP": "da2d806e",
       "ko-KR": "268678cf",
       "pt-PT": "222faf08",
       "ru-RU": "fd3ae0ea"
@@ -1316,7 +1319,7 @@
     "ar-EG": "أضاف",
     "pt-PT": "acrescentar",
     "ru-RU": "добавлять",
-    "ja-JP": "に追加",
+    "ja-JP": "追加",
     "de-DE": "hinzufügen",
     "fr-FR": "ajouter",
     "ko-KR": "더하다",
@@ -1331,6 +1334,7 @@
       "en-US": "58d1bbce",
       "es-ES": "314398b0",
       "fr-FR": "037b7179",
+      "ja-JP": "aec344de",
       "ko-KR": "273ab337",
       "pt-PT": "c8e33e05",
       "ru-RU": "0733429d"
