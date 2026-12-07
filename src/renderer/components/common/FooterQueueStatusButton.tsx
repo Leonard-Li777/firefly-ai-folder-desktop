@@ -27,7 +27,7 @@ export function stage2BarTarget(isSimpleMode: boolean, done?: number, total?: nu
 
 export interface FooterAnalyzingItem {
   id: number
-  progress: number
+  progress?: number
   name: string
   workspaceId?: number
   stage: number
