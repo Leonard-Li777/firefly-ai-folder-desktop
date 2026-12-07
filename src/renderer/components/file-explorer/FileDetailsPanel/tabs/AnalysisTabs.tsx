@@ -163,20 +163,22 @@ const AnalysisTabsComponent: React.FC<any> = ({
 
   return (
     <div className="pt-4 mb-6">
-      <div className="flex border-b border-border/80 overflow-hidden mb-4 w-full">
+      <div className="flex flex-wrap border-b border-border/80 mb-4 w-full gap-y-0.5">
         {availableTabs.map((tab: any) => (
           <button
             key={tab.id}
+            type="button"
+            title={tab.label}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              'flex-1 min-w-0 w-0 flex items-center justify-center px-2 py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer -mb-[1px] border-b-2 rounded-t-md',
+              'flex-1 min-w-fit flex items-center justify-center px-2.5 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer -mb-[1px] border-b-2 rounded-t-md whitespace-nowrap',
               activeTab === tab.id
                 ? 'border-primary text-primary font-bold bg-primary/5'
                 : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
             )}
           >
             <MaterialIcon icon={tab.icon} className="text-sm mr-1.5 flex-shrink-0" />
-            <span className="truncate">{tab.label}</span>
+            <span>{tab.label}</span>
           </button>
         ))}
       </div>
@@ -185,20 +187,20 @@ const AnalysisTabsComponent: React.FC<any> = ({
           <div className="space-y-4">
             {analysisResult.qualityScore !== undefined && analysisResult.qualityScore !== null && (
               <>
-                <div className="flex items-center space-x-3 bg-muted/20 p-3 rounded-lg border border-border/40">
-                  <div className="flex text-yellow-500 text-xl">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-muted/20 p-3 rounded-lg border border-border/40">
+                  <div className="flex items-center text-yellow-500 text-xl shrink-0">
                     {getQualityScoreStars(analysisResult.qualityScore || 0).stars.map(
                       (starType: string, i: number) => (
                         <MaterialIcon key={i} icon={starType} className="text-xl" />
                       )
                     )}
                   </div>
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-sm font-semibold text-foreground whitespace-nowrap shrink-0">
                     {analysisResult.qualityScore.toFixed(1)} / 10
                   </span>
                   {analysisResult.qualityConfidence !== undefined &&
                     analysisResult.qualityConfidence !== null && (
-                      <span className="text-xs text-muted-foreground ml-2">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
                         {t('置信度: ')}
                         {(analysisResult.qualityConfidence * 100).toFixed(0)}%
                       </span>
@@ -207,8 +209,13 @@ const AnalysisTabsComponent: React.FC<any> = ({
 
                 {analysisResult.qualityCriteria && (
                   <div className="space-y-2.5 bg-muted/10 p-3 rounded-lg border border-border/30">
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span className="w-16 flex-shrink-0">{t('技术指标')}</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span
+                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
+                        title={t('技术指标')}
+                      >
+                        {t('技术指标')}
+                      </span>
                       <ProgressBar
                         value={analysisResult.qualityCriteria.technical}
                         max={10}
@@ -216,8 +223,13 @@ const AnalysisTabsComponent: React.FC<any> = ({
                         showValue
                       />
                     </div>
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span className="w-16 flex-shrink-0">{t('美学评估')}</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span
+                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
+                        title={t('美学评估')}
+                      >
+                        {t('美学评估')}
+                      </span>
                       <ProgressBar
                         value={analysisResult.qualityCriteria.aesthetic}
                         max={10}
@@ -225,8 +237,13 @@ const AnalysisTabsComponent: React.FC<any> = ({
                         showValue
                       />
                     </div>
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span className="w-16 flex-shrink-0">{t('内容价值')}</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span
+                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
+                        title={t('内容价值')}
+                      >
+                        {t('内容价值')}
+                      </span>
                       <ProgressBar
                         value={analysisResult.qualityCriteria.content}
                         max={10}
@@ -234,8 +251,13 @@ const AnalysisTabsComponent: React.FC<any> = ({
                         showValue
                       />
                     </div>
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span className="w-16 flex-shrink-0">{t('完整性')}</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span
+                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
+                        title={t('完整性')}
+                      >
+                        {t('完整性')}
+                      </span>
                       <ProgressBar
                         value={analysisResult.qualityCriteria.completeness}
                         max={10}

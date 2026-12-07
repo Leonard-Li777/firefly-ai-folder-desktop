@@ -186,11 +186,11 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     const inheritedFrom = effectiveConfig?.inheritedFrom?.[field]
 
     return (
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 min-w-0 shrink-0">
         {inheritedFrom && mode === 'inherit' && (
           <Badge
             variant="secondary"
-            className="text-[10px] font-normal px-1.5 py-0 h-5 max-w-[96px] truncate"
+            className="text-[10px] font-normal px-1.5 py-0 h-5 max-w-[72px] truncate shrink-0"
             title={inheritedFrom}
           >
             {t('继承自上级')}
@@ -198,13 +198,20 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         )}
         <select
           aria-label={t('生效范围')}
+          title={
+            mode === 'inherit'
+              ? t('继承上级')
+              : mode === 'current_only'
+                ? t('仅当前目录')
+                : t('应用到子目录')
+          }
           value={mode}
           onChange={e =>
             handleSaveField({
               inheritMode: { [field]: e.target.value as ConfigInheritMode }
             })
           }
-          className="h-6 text-[11px] rounded-md border border-border/60 bg-background/90 px-1.5 text-muted-foreground hover:border-primary/40 focus:outline-none focus:ring-1 focus:ring-primary/40 transition-colors cursor-pointer"
+          className="h-6 max-w-[116px] text-[11px] rounded-md border border-border/60 bg-background/90 px-1.5 text-muted-foreground hover:border-primary/40 focus:outline-none focus:ring-1 focus:ring-primary/40 transition-colors cursor-pointer truncate"
         >
           {!isRootDirectory && <option value="inherit">{t('继承上级')}</option>}
           <option value="current_only">{t('仅当前目录')}</option>
@@ -217,13 +224,16 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   return (
     <div
       data-testid="directory-policy-editor"
-      className="bg-muted/20 rounded-xl p-3 border border-border/50 space-y-3.5 text-xs"
+      className="bg-muted/20 rounded-xl p-3 border border-border/50 space-y-3.5 text-xs min-w-0 overflow-hidden"
     >
       {/* 头部标题 + AI帮你填写入口及系统持久提示气泡 */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-foreground flex items-center gap-1.5">
-          <MaterialIcon icon="tune" className="text-sm text-primary" />
-          {t('目录分析规则')}
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <span
+          className="font-semibold text-foreground flex items-center gap-1.5 min-w-0 flex-1"
+          title={t('目录分析规则')}
+        >
+          <MaterialIcon icon="tune" className="text-sm text-primary shrink-0" />
+          <span className="truncate">{t('目录分析规则')}</span>
         </span>
         <PersistentTooltip
           id="directory_policy_ai_fill_guide"
@@ -239,9 +249,9 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
             size="sm"
             data-testid="open-policy-import-btn"
             onClick={() => onOpenImportModal()}
-            className="h-6 px-2 text-[11px] gap-1 bg-primary/10 text-primary hover:bg-primary/20 border-0"
+            className="h-6 px-2 text-[11px] gap-1 bg-primary/10 text-primary hover:bg-primary/20 border-0 shrink-0 whitespace-nowrap"
           >
-            <MaterialIcon icon="auto_awesome" className="text-xs" />
+            <MaterialIcon icon="auto_awesome" className="text-xs shrink-0" />
             {t('AI帮你填写')}
           </Button>
         </PersistentTooltip>
@@ -259,9 +269,14 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
 
       {/* 1. 智能文件名格式 */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground font-medium">{t('智能文件名格式')}</span>
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span
+            className="text-muted-foreground font-medium truncate min-w-0 flex-1"
+            title={t('智能文件名格式')}
+          >
+            {t('智能文件名格式')}
+          </span>
+          <div className="flex items-center gap-1 shrink-0">
             {renderInheritSelector('namingPattern')}
             <Button
               type="button"
@@ -269,7 +284,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
               size="icon"
               title={t('编辑智能文件名格式')}
               onClick={() => setEditingPattern(v => !v)}
-              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
             >
               <MaterialIcon icon={editingPattern ? 'close' : 'edit'} className="text-sm" />
             </Button>
@@ -293,7 +308,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
               placeholder={t('例如：[项目]主体_内容描述')}
               className="h-8 text-xs bg-background"
             />
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <button
                 type="button"
                 onClick={() => onOpenImportModal()}
@@ -327,8 +342,13 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
 
       {/* 2. 附加属性模板 */}
       <div className="space-y-1.5 pt-2.5 border-t border-border/40">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground font-medium">{t('附加属性模板')}</span>
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span
+            className="text-muted-foreground font-medium truncate min-w-0 flex-1"
+            title={t('附加属性模板')}
+          >
+            {t('附加属性模板')}
+          </span>
           {renderInheritSelector('namingTemplate')}
         </div>
         <div className="flex gap-1.5">
@@ -371,7 +391,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
                 }
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 size="sm"
@@ -397,8 +417,13 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
 
       {/* 3. 分析重点（多行控件） */}
       <div className="space-y-1.5 pt-2.5 border-t border-border/40">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground font-medium">{t('分析重点')}</span>
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span
+            className="text-muted-foreground font-medium truncate min-w-0 flex-1"
+            title={t('分析重点')}
+          >
+            {t('分析重点')}
+          </span>
           {renderInheritSelector('analysisStrategy')}
         </div>
         <Textarea
