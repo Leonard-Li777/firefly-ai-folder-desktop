@@ -1,5 +1,35 @@
 name: resource-pipeline
 on:
+  workflow_call:
+    inputs:
+      ref: { description: 'Target ref/SHA', required: true, type: string }
+      mode:
+        {
+          description: 'Run mode (dry-run | proprietary-only | full-release)',
+          required: true,
+          type: string
+        }
+      stages:
+        { description: 'Stages (auto | all | csv)', required: false, default: 'auto', type: string }
+      force: { description: 'Force rebuild', required: false, default: false, type: boolean }
+      repack: { description: 'Force repack', required: false, default: false, type: boolean }
+      publish_mode:
+        { description: 'candidate | official', required: false, default: 'official', type: string }
+      candidate_version:
+        { description: 'Candidate desktop version', required: false, default: '', type: string }
+      orchestration_id:
+        { description: 'Orchestrator correlation ID', required: false, default: '', type: string }
+    secrets:
+      PRO_SUBMODULE_TOKEN: { required: true }
+      PRO_RESOURCES_READ: { required: true }
+      RELEASE_PROMOTE_TOKEN: { required: false }
+      SEMANTIC_PACK_KEY: { required: false }
+      FFP_MASTER_KEY_HEX: { required: false }
+      OFFLINE_BUNDLE_PRIVATE_KEY: { required: false }
+      R2_ACCOUNT_ID: { required: false }
+      R2_ACCESS_KEY_ID: { required: false }
+      R2_SECRET_ACCESS_KEY: { required: false }
+      R2_BUCKET_NAME: { required: false }
   workflow_dispatch:
     inputs:
       ref:
@@ -68,6 +98,9 @@ jobs:
           PIPELINE_STAGES: '${{ inputs.stages }}'
           PIPELINE_FORCE: '${{ inputs.force }}'
           PIPELINE_REPACK: '${{ inputs.repack }}'
+          PUBLISH_MODE: "${{ inputs.publish_mode || 'official' }}"
+          CANDIDATE_VERSION: "${{ inputs.candidate_version || '' }}"
+          ORCHESTRATION_ID: "${{ inputs.orchestration_id || '' }}"
           FIREFLY_PRIVATE_RESOURCES_DIR: '${{ runner.temp }}/private-res'
           PRO_SUBMODULE_TOKEN: '${{ secrets.PRO_SUBMODULE_TOKEN }}'
           PRO_RESOURCES_READ: '${{ secrets.PRO_RESOURCES_READ }}'
