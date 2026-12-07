@@ -739,9 +739,10 @@ export class AISchemeGenerator {
       options.enableClusterRescue !== false &&
       HAC_FEATURE_FLAGS.ENABLE_HAC_CLUSTERING
 
+    const { modelCapabilityAdapter } = await import('../../../adapters/model-capability-adapter')
     const resolvedContextLength =
       options.contextLength ??
-      (await (coreEngine as any).modelCapabilityAdapter?.getContextLength?.().catch(() => undefined))
+      (await modelCapabilityAdapter.getActualContextLimit().catch(() => undefined))
 
     const result = await (coreEngine as any).directoryReorganizeService.reorganize({
       ...options,
