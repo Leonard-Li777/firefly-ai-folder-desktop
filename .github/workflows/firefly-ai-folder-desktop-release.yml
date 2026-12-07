@@ -66,6 +66,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref_name }}
@@ -1531,23 +1533,6 @@ jobs:
         run: |
           node pro/scripts/ci/finalize-release.js
 
-      - name: 触发发布包端到端功能测试 (e2e-release-test.yml)
-        if: needs.plan.outputs.release_channel == 'candidate'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
-          PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
-        run: |
-          gh workflow run e2e-release-test.yml \
-            -R "${{ github.repository }}" \
-            --ref release \
-            -f "tag_name=v${PKG_VERSION}" \
-            -f "release_sha=${{ github.sha }}" \
-            -f "skip_marketing_deploy=true" \
-            -f "region=cn" \
-            -f "platform_scope=all-platforms"
-          echo "✅ 已自动触发 e2e-release-test.yml (tag=v${PKG_VERSION}, sha=${{ github.sha }}, region=cn, skip_marketing_deploy=true)"
-
       - name: 触发 Layer 2 真实鉴权与邀请码 E2E (e2e-real-auth.yml)
         if: needs.plan.outputs.release_channel == 'candidate'
         shell: bash
@@ -1562,3 +1547,20 @@ jobs:
             -f "release_sha=${{ github.sha }}" \
             -f "tracks=all"
           echo "✅ 已自动触发 e2e-real-auth.yml (ref=release, tag=v${PKG_VERSION}, sha=${{ github.sha }}, tracks=all)"
+
+  # ==============================================================================
+  # Stage D: 5-Platform Release Package E2E Gate (failure aborts release & blocks Gate 2 promotion)
+  # ==============================================================================
+  e2e-release-gate:
+    name: 5-Platform Release Package E2E Gate (Stage D)
+    needs: [plan, finalize]
+    if: needs.plan.outputs.release_channel == 'candidate'
+    uses: ./.github/workflows/e2e-release-test.yml
+    with:
+      tag_name: v${{ needs.plan.outputs.pkg_version }}
+      release_sha: ${{ needs.plan.outputs.target_sha }}
+      skip_marketing_deploy: true
+      region: cn
+      platform_scope: all-platforms
+      install_branches: both
+    secrets: inherit
