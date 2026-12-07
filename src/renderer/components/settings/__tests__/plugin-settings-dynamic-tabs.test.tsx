@@ -7,7 +7,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 // Mock 语言包
 vi.mock('@app/languages', () => ({
   t: (str: string) => str,
-  default: {}
+  i18nScope: { activeLanguage: 'zh-CN' },
+  default: { activeLanguage: 'zh-CN' }
 }))
 
 vi.mock('@voerkai18n/react', () => ({
@@ -126,10 +127,11 @@ describe('Ticket 05: 原生执行器免杀与设置声明式动态挂载测试',
 
       render(<SystemSettingsDialog />)
 
-      // 基础界面、生成式引擎与忽略规则始终常驻存在
+      // 基础界面、生成式引擎、忽略规则与最小单元识别始终常驻存在
       expect(screen.getByText('界面与显示偏好')).toBeInTheDocument()
       expect(screen.getByText('生成式引擎')).toBeInTheDocument()
       expect(screen.getByText('全局排除文件规则')).toBeInTheDocument()
+      expect(screen.getByText('最小单元识别')).toBeInTheDocument()
 
       // TTS 处于停用状态，Tab 应当被隐藏
       expect(screen.queryByText('语音合成 (TTS)')).toBeNull()

@@ -155,7 +155,7 @@
     "ko-KR": "뒤로",
     "$files": [
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4204-4210)",
-      "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4516-4522)",
+      "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4782-4788)",
       "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2366-2372)",
       "src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(20886-20892)"
     ],
@@ -184,7 +184,7 @@
     "ko-KR": "다음 단계",
     "$files": [
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4521-4528)",
-      "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4792-4799)",
+      "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5058-5065)",
       "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2612-2619)"
     ],
     "$id": 31723,
@@ -883,29 +883,31 @@
       "ru-RU": "df1e1a4e"
     }
   },
-  "这个文件夹暂时不能设为安装目录，请沿用默认目录；进入主界面后可在设置里更改": {
-    "en-US": "This folder cannot be set as the installation directory for the time being. Please use the default directory; you can change it in the settings after entering the main interface.",
-    "es-ES": "Esta carpeta no se puede configurar como directorio de instalación por el momento. Utilice el directorio predeterminado; puedes cambiarlo en la configuración después de ingresar a la interfaz principal.",
-    "ar-EG": "لا يمكن تعيين هذا المجلد كدليل التثبيت في الوقت الحالي. الرجاء استخدام الدليل الافتراضي؛ يمكنك تغييره في الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
-    "pt-PT": "Esta pasta não pode ser definida como diretório de instalação por enquanto. Por favor use o diretório padrão; você pode alterá-lo nas configurações após entrar na interface principal.",
-    "ru-RU": "В настоящее время эту папку нельзя установить в качестве каталога установки. Пожалуйста, используйте каталог по умолчанию; изменить его можно в настройках после входа в основной интерфейс.",
-    "ja-JP": "現時点では、このフォルダーをインストールディレクトリとして設定することはできません。デフォルトのディレクトリを使用してください。メインインターフェイスに入った後、設定で変更できます。",
-    "de-DE": "Dieser Ordner kann vorerst nicht als Installationsverzeichnis festgelegt werden. Please use the default directory; Sie können es in den Einstellungen ändern, nachdem Sie die Hauptoberfläche aufgerufen haben.",
-    "fr-FR": "Ce dossier ne peut pas être défini comme répertoire d'installation pour le moment. Veuillez utiliser le répertoire par défaut ; vous pouvez le modifier dans les paramètres après être entré dans l'interface principale.",
-    "ko-KR": "이 폴더는 당분간 설치 디렉터리로 설정할 수 없습니다. 기본 디렉토리를 사용하십시오. 메인 인터페이스에 들어간 후 설정에서 변경할 수 있습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3567-3608)"],
-    "$id": 31735,
-    "$reviewed": {
-      "ar-EG": "69bbbaec",
-      "de-DE": "227e5044",
-      "en-US": "f6f1a61a",
-      "es-ES": "e498a694",
-      "fr-FR": "85047a92",
-      "ja-JP": "7f1a703c",
-      "ko-KR": "6949e3bd",
-      "pt-PT": "3ad2d0e3",
-      "ru-RU": "f3a5f971"
-    }
+  "当前目录变更正在处理或等待重启生效，暂不能直接切换；请沿用当前目录，进入主界面后可在设置里更改": {
+    "en-US": "The current directory change is being processed or waiting for restart to take effect, and it cannot be switched directly for the time being; please keep the current directory, and you can change it in the settings after entering the main interface.",
+    "es-ES": "El cambio de directorio actual se está procesando o esperando que el reinicio surta efecto y no se puede cambiar directamente por el momento; conserve el directorio actual y podrá cambiarlo en la configuración después de ingresar a la interfaz principal.",
+    "ar-EG": "تتم معالجة تغيير الدليل الحالي أو في انتظار تفعيل إعادة التشغيل، ولا يمكن تبديله مباشرة في الوقت الحالي؛ يرجى الاحتفاظ بالدليل الحالي، ويمكنك تغييره في الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
+    "pt-PT": "A alteração de diretório atual está sendo processada ou aguardando a reinicialização entrar em vigor e não pode ser alternada diretamente por enquanto; mantenha o diretório atual e você pode alterá-lo nas configurações após entrar na interface principal.",
+    "ru-RU": "Текущее изменение каталога обрабатывается или ожидает перезапуска, чтобы вступить в силу, и в настоящее время его нельзя переключить напрямую; пожалуйста, сохраните текущий каталог, и вы можете изменить его в настройках после входа в основной интерфейс.",
+    "ja-JP": "現在のディレクトリの変更は処理中であるか、再起動が有効になるのを待っているため、当面は直接切り替えることはできません。現在のディレクトリを保持してください。メインインターフェイスに入った後、設定で変更できます。",
+    "de-DE": "Die aktuelle Verzeichnisänderung wird verarbeitet oder wartet darauf, dass ein Neustart wirksam wird, und kann vorerst nicht direkt umgeschaltet werden. Bitte behalten Sie das aktuelle Verzeichnis bei. Sie können es in den Einstellungen ändern, nachdem Sie die Hauptoberfläche aufgerufen haben.",
+    "fr-FR": "Le changement de répertoire actuel est en cours de traitement ou attend que le redémarrage prenne effet, et il ne peut pas être commuté directement pour le moment ; veuillez conserver le répertoire actuel et vous pourrez le modifier dans les paramètres après être entré dans l'interface principale.",
+    "ko-KR": "현재 디렉터리 변경 사항이 처리 중이거나 재시작이 적용되기를 기다리는 중이므로 당분간 직접 전환할 수 없습니다. 현재 디렉토리를 유지하고 메인 인터페이스에 들어간 후 설정에서 변경할 수 있습니다.",
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3633-3703)"],
+    "$id": 36005
+  },
+  "当前目录已有已安装的插件或模型，引导期间无法直接切换；请先沿用当前目录，进入主界面后可在设置里迁移到新文件夹": {
+    "en-US": "There are already installed plug-ins or models in the current directory and cannot be switched directly during boot; please use the current directory first and then migrate to a new folder in the settings after entering the main interface.",
+    "es-ES": "Ya hay complementos o modelos instalados en el directorio actual y no se pueden cambiar directamente durante el arranque; utilice primero el directorio actual y luego migre a una nueva carpeta en la configuración después de ingresar a la interfaz principal.",
+    "ar-EG": "توجد مكونات إضافية أو نماذج مثبتة بالفعل في الدليل الحالي ولا يمكن تبديلها مباشرة أثناء التمهيد؛ الرجاء استخدام الدليل الحالي أولاً ثم الانتقال إلى مجلد جديد في الإعدادات بعد الدخول إلى الواجهة الرئيسية.",
+    "pt-PT": "Já existem plug-ins ou modelos instalados no diretório atual e não podem ser alternados diretamente durante a inicialização; use o diretório atual primeiro e depois migre para uma nova pasta nas configurações após entrar na interface principal.",
+    "ru-RU": "В текущем каталоге уже установлены плагины или модели, и их нельзя переключить непосредственно во время загрузки; сначала используйте текущий каталог, а затем перейдите в новую папку в настройках после входа в основной интерфейс.",
+    "ja-JP": "現在のディレクトリにはすでにプラグインまたはモデルがインストールされているため、起動中に直接切り替えることはできません。最初に現在のディレクトリを使用し、メインインターフェイスに入った後、設定で新しいフォルダーに移行してください。",
+    "de-DE": "Im aktuellen Verzeichnis sind bereits Plug-Ins oder Modelle installiert und können beim Booten nicht direkt umgeschaltet werden; Bitte verwenden Sie zuerst das aktuelle Verzeichnis und migrieren Sie dann in den Einstellungen nach dem Aufrufen der Hauptoberfläche in einen neuen Ordner.",
+    "fr-FR": "Il existe des plug-ins ou des modèles déjà installés dans le répertoire actuel et ne peuvent pas être commutés directement lors du démarrage ; veuillez d'abord utiliser le répertoire actuel, puis migrer vers un nouveau dossier dans les paramètres après être entré dans l'interface principale.",
+    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 있으며 부팅 중에 직접 전환할 수 없습니다. 먼저 현재 디렉터리를 사용한 다음 기본 인터페이스에 들어간 후 설정에서 새 폴더로 마이그레이션하세요.",
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3738-3815)"],
+    "$id": 36006
   },
   "选择插件安装目录": {
     "en-US": "Select the plug-in installation directory",
@@ -917,7 +919,7 @@
     "de-DE": "Wählen Sie das Plug-in-Installationsverzeichnis aus",
     "fr-FR": "Sélectionnez le répertoire d'installation du plug-in",
     "ko-KR": "플러그인 설치 디렉터리를 선택하세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4093-4105)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4359-4371)"],
     "$id": 31736,
     "$reviewed": {
       "ar-EG": "349cf603",
@@ -941,7 +943,7 @@
     "de-DE": "Wählen Sie einen Langzeitspeicherordner für das KI-Gehirnmodell und die Funktionserweiterungskomponenten. Sie können es auch später in den Einstellungen ändern.",
     "fr-FR": "Sélectionnez un dossier de stockage à long terme pour le modèle cérébral IA et les composants d'extension fonctionnelle. Vous pourrez également le modifier ultérieurement dans les paramètres.",
     "ko-KR": "AI 뇌 모델 및 기능 확장 구성 요소에 대한 장기 저장 폴더를 선택합니다. 나중에 설정에서 변경할 수도 있습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4124-4167)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4390-4433)"],
     "$id": 31737,
     "$reviewed": {
       "ar-EG": "0238455a",
@@ -965,7 +967,7 @@
     "de-DE": "Plug-in- und Modellspeicherverzeichnis",
     "fr-FR": "Répertoire de stockage des plug-ins et des modèles",
     "ko-KR": "플러그인 및 모델 저장 디렉터리",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5154-5167)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5420-5433)"],
     "$id": 38531,
     "$reviewed": {
       "ar-EG": "461a9400",
@@ -989,7 +991,7 @@
     "de-DE": "Ein lokaler Ordner, der KI-Gehirnmodelle und funktionale Erweiterungskomponenten speichert",
     "fr-FR": "Un dossier local qui stocke les modèles cérébraux d'IA et les composants d'expansion fonctionnelle",
     "ko-KR": "AI 두뇌 모델과 기능 확장 구성 요소를 저장하는 로컬 폴더",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5259-5286)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5525-5552)"],
     "$id": 31742,
     "$reviewed": {
       "ar-EG": "2dc45d94",
@@ -1012,7 +1014,7 @@
     "de-DE": "Der aktuelle Standard-Plug-In-Speicherpfad enthält chinesische Zeichen, die den stabilen Betrieb einiger KI-Modelle beeinträchtigen können. Es wird dringend empfohlen, auf ein rein englisches Festplattenverzeichnis zu wechseln.",
     "fr-FR": "Le chemin de stockage actuel du plug-in par défaut contient des caractères chinois, ce qui peut affecter le fonctionnement stable de certains modèles d'IA. Il est fortement recommandé de passer à un répertoire de disque en anglais pur.",
     "ko-KR": "현재 기본 플러그인 저장 경로에는 중국어 문자가 포함되어 있어 일부 AI 모델의 안정적인 작동에 영향을 미칠 수 있습니다. 순수 영어 디스크 디렉터리로 변경하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5806-5879)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6072-6145)"],
     "$id": 31743,
     "$reviewed": {
       "ar-EG": "4fa35589",
@@ -1035,7 +1037,7 @@
     "de-DE": "Verzeichnisinformationen abrufen...",
     "fr-FR": "Obtention d'informations sur l'annuaire...",
     "ko-KR": "디렉터리 정보를 가져오는 중...",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6481-6496)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6747-6762)"],
     "$id": 31744,
     "$reviewed": {
       "ar-EG": "adeba7d7",
@@ -1058,7 +1060,7 @@
     "de-DE": "Platz belegt",
     "fr-FR": "Espace occupé",
     "ko-KR": "점유 공간",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6688-6697)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6954-6963)"],
     "$id": 31745,
     "$reviewed": {
       "ar-EG": "14bcf97c",
@@ -1081,7 +1083,7 @@
     "de-DE": "Freier Speicherplatz auf der Festplatte",
     "fr-FR": "Espace libre sur le disque",
     "ko-KR": "디스크 여유 공간",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6923-6933)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(7189-7199)"],
     "$id": 31746,
     "$reviewed": {
       "ar-EG": "072c2934",
@@ -1104,7 +1106,7 @@
     "de-DE": "Verzeichnis wechseln",
     "fr-FR": "Changer de répertoire",
     "ko-KR": "디렉토리 변경",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(7771-7779)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8037-8045)"],
     "$id": 31747,
     "$reviewed": {
       "ar-EG": "283444ae",
@@ -1127,7 +1129,7 @@
     "de-DE": "Sie können es unverändert lassen und einfach das oben stehende Standardverzeichnis verwenden.",
     "fr-FR": "Vous pouvez le laisser inchangé et utiliser simplement le répertoire par défaut ci-dessus.",
     "ko-KR": "변경하지 않고 그대로 두고 위의 기본 디렉터리를 사용하면 됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(7890-7911)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8156-8177)"],
     "$id": 31748,
     "$reviewed": {
       "ar-EG": "79b6f1ee",
@@ -1141,6 +1143,19 @@
       "ru-RU": "9e5c07a5"
     }
   },
+  "检测到当前目录已有已安装的插件或模型，向导期间无法直接更换目录；如需更换，请进入主界面后在设置里迁移": {
+    "en-US": "It is detected that there are already installed plug-ins or models in the current directory. The directory cannot be changed directly during the wizard. If you need to change, please enter the main interface and migrate in the settings.",
+    "es-ES": "Se detecta que ya hay complementos o modelos instalados en el directorio actual. El directorio no se puede cambiar directamente durante el asistente. Si necesita realizar un cambio, ingrese a la interfaz principal y migre en la configuración.",
+    "ar-EG": "تم اكتشاف وجود مكونات إضافية أو نماذج مثبتة بالفعل في الدليل الحالي. لا يمكن تغيير الدليل مباشرة أثناء المعالج. إذا كنت بحاجة إلى التغيير، يرجى الدخول إلى الواجهة الرئيسية والانتقال إلى الإعدادات.",
+    "pt-PT": "É detectado que já existem plug-ins ou modelos instalados no diretório atual. O diretório não pode ser alterado diretamente durante o assistente. Caso precise alterar, entre na interface principal e migre nas configurações.",
+    "ru-RU": "Обнаружено, что в текущем каталоге уже установлены плагины или модели. Каталог нельзя изменить непосредственно во время работы мастера. Если вам нужно изменить, пожалуйста, войдите в основной интерфейс и перейдите в настройки.",
+    "ja-JP": "現在のディレクトリにすでにインストールされているプラ​​グインまたはモデルがあることが検出されます。ウィザード中にディレクトリを直接変更することはできません。変更する必要がある場合は、メインインターフェイスに入り、設定で移行してください。",
+    "de-DE": "Es wird erkannt, dass im aktuellen Verzeichnis bereits installierte Plug-Ins oder Modelle vorhanden sind. Das Verzeichnis kann nicht direkt während des Assistenten geändert werden. Wenn Sie Änderungen vornehmen müssen, rufen Sie bitte die Hauptoberfläche auf und migrieren Sie in den Einstellungen.",
+    "fr-FR": "Il est détecté qu'il existe des plug-ins ou des modèles déjà installés dans le répertoire courant. Le répertoire ne peut pas être modifié directement pendant l'assistant. Si vous devez modifier, veuillez accéder à l'interface principale et migrer dans les paramètres.",
+    "ko-KR": "현재 디렉터리에 이미 설치된 플러그인이나 모델이 감지되었습니다. 마법사 중에는 디렉터리를 직접 변경할 수 없습니다. 변경이 필요한 경우 기본 인터페이스로 들어가서 설정을 마이그레이션하세요.",
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8728-8803)"],
+    "$id": 36007
+  },
   "已设定为新的安装文件夹，之后装的插件都会放在这里，无需重启软件": {
     "en-US": "It has been set as a new installation folder. All plug-ins installed in the future will be placed here without restarting the software.",
     "es-ES": "Se ha configurado como una nueva carpeta de instalación. Todos los complementos instalados en el futuro se colocarán aquí sin reiniciar el software.",
@@ -1151,7 +1166,7 @@
     "de-DE": "Es wurde als neuer Installationsordner festgelegt. Alle zukünftig installierten Plug-Ins werden hier platziert, ohne dass die Software neu gestartet werden muss.",
     "fr-FR": "Il a été défini comme nouveau dossier d'installation. Tous les plug-ins installés à l'avenir seront placés ici sans redémarrer le logiciel.",
     "ko-KR": "새로운 설치 폴더로 설정되었습니다. 앞으로 설치되는 모든 플러그인은 소프트웨어를 다시 시작하지 않고도 여기에 배치됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8422-8457)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9352-9387)"],
     "$id": 31619,
     "$reviewed": {
       "ar-EG": "b03eb702",
@@ -1175,7 +1190,7 @@
     "de-DE": "KI-Modelle und Plug-Ins sind groß. Bitte stellen Sie sicher, dass auf der ausgewählten Festplatte genügend freier Speicherplatz vorhanden ist. Es wird empfohlen, mindestens 10 GB zu reservieren; Es wird automatisch abgefangen, wenn nicht genügend Platz vorhanden ist.",
     "fr-FR": "Les modèles et plug-ins d’IA sont de grande taille. Veuillez vous assurer que le disque sélectionné dispose de suffisamment d'espace libre. Il est recommandé de réserver au moins 10 Go ; il sera automatiquement intercepté en cas de manque d'espace.",
     "ko-KR": "AI 모델과 플러그인은 크기가 큽니다. 선택한 디스크에 여유 공간이 충분한지 확인하세요. 최소 10GB를 예약하는 것이 좋습니다. 공간이 부족하면 자동으로 차단됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9475-9551)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10405-10481)"],
     "$id": 31738,
     "$reviewed": {
       "ar-EG": "4da724b9",
@@ -1199,7 +1214,7 @@
     "de-DE": "Es wird empfohlen, einen Ordner auf einem Solid State Drive (SSD) auszuwählen. Das Laden von Modellen und die Dateisuche werden deutlich schneller. Es können auch mechanische Festplatten verwendet werden, allerdings ist das erste Laden langsamer.",
     "fr-FR": "Il est recommandé de choisir un dossier sur un disque SSD (Solid State Drive). Le chargement du modèle et la recherche de fichiers seront nettement plus rapides. Des disques durs mécaniques peuvent également être utilisés, mais le premier chargement est plus lent.",
     "ko-KR": "SSD(Solid State Drive)의 폴더를 선택하는 것이 좋습니다. 모델 로딩 및 파일 검색 속도가 훨씬 빨라집니다. 기계식 하드 드라이브도 사용할 수 있지만 첫 번째 로딩 속도가 느립니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9820-9893)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10750-10823)"],
     "$id": 31739,
     "$reviewed": {
       "ar-EG": "a61f4cd0",
@@ -1223,7 +1238,7 @@
     "de-DE": "Bitte verwenden Sie einen rein englischen Pfad, enthalten Sie keine chinesischen Zeichen oder Leerzeichen und wählen Sie keinen Systemordner oder Festplattenstammverzeichnis aus.",
     "fr-FR": "Veuillez utiliser un chemin en anglais pur, ne pas contenir de caractères ou d'espaces chinois et ne pas sélectionner de dossier système ou de répertoire racine du disque.",
     "ko-KR": "순수 영문 경로를 사용하시고, 한자나 공백을 포함하지 마시고, 시스템 폴더나 디스크 루트 디렉터리를 선택하지 마세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10174-10212)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(11104-11142)"],
     "$id": 31740,
     "$reviewed": {
       "ar-EG": "6deac0b6",
