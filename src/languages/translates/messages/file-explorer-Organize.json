@@ -7196,7 +7196,7 @@
     }
   },
   "撤销本次找补": {
-    "en-US": "Cancel this request for compensation",
+    "en-US": "Undo This Rescue",
     "es-ES": "Cancelar esta solicitud de compensación",
     "ar-EG": "إلغاء هذا الطلب للحصول على التعويض",
     "pt-PT": "Cancelar este pedido de compensação",
@@ -7265,7 +7265,7 @@
     }
   },
   "已尝试找补": {
-    "en-US": "Tried to find a replacement",
+    "en-US": "Rescue Attempted",
     "es-ES": "Intentó encontrar un reemplazo",
     "ar-EG": "حاولت العثور على بديل",
     "pt-PT": "Tentei encontrar um substituto",
@@ -7414,7 +7414,7 @@
     "$id": 33549
   },
   "找补中...": {
-    "en-US": "Looking for supplement...",
+    "en-US": "Rescuing...",
     "es-ES": "Buscando suplemento...",
     "ar-EG": "أبحث عن مكملات...",
     "pt-PT": "Procurando suplemento...",
@@ -7441,7 +7441,7 @@
     }
   },
   "AI 优先找补前 1000 个 (共 {count} 个)": {
-    "en-US": "AI gives priority to finding the first 1000 (total {count})",
+    "en-US": "AI Prioritizes Rescuing First 1000 (Total {count})",
     "es-ES": "La IA da prioridad a encontrar los primeros 1000 (total {count})",
     "ar-EG": "الذكاء الاصطناعي يعطي الأولوية للعثور على أول 1000 (الإجمالي {count})",
     "pt-PT": "A IA dá prioridade para encontrar os primeiros 1.000 (total {count})",
@@ -7457,7 +7457,7 @@
     "$id": 33550
   },
   "高级 AI 深度找补 ({count} 个)": {
-    "en-US": "Advanced AI Deep Compensation ({count} items)",
+    "en-US": "Advanced AI Deep Rescue ({count})",
     "es-ES": "Compensación profunda avanzada de IA ({count} elementos)",
     "ar-EG": "التعويض العميق للذكاء الاصطناعي المتقدم ({count} عنصر)",
     "pt-PT": "Compensação profunda de IA avançada ({count} itens)",
@@ -7473,7 +7473,7 @@
     "$id": 33551
   },
   "自动找补中...": {
-    "en-US": "Automatically find the filler...",
+    "en-US": "Auto-rescuing...",
     "es-ES": "Encuentra automáticamente el relleno...",
     "ar-EG": "العثور على الحشو تلقائيا...",
     "pt-PT": "Encontre automaticamente o preenchimento...",
@@ -7500,7 +7500,7 @@
     }
   },
   "自动找补": {
-    "en-US": "Automatic replacement",
+    "en-US": "Auto Rescue",
     "es-ES": "Reemplazo automático",
     "ar-EG": "الاستبدال التلقائي",
     "pt-PT": "Substituição automática",
@@ -7579,7 +7579,7 @@
     }
   },
   "停止找补": {
-    "en-US": "Stop looking for compensation",
+    "en-US": "Stop Rescue",
     "es-ES": "Deja de buscar compensación",
     "ar-EG": "التوقف عن البحث عن التعويض",
     "pt-PT": "Pare de procurar compensação",
@@ -14368,7 +14368,7 @@
     }
   },
   "AI 找补": {
-    "en-US": "AI looking for compensation",
+    "en-US": "AI Rescued",
     "es-ES": "IA en busca de compensación",
     "ar-EG": "منظمة العفو الدولية تبحث عن التعويض",
     "pt-PT": "IA em busca de compensação",
@@ -18666,7 +18666,7 @@
     "$id": 33572
   },
   "当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试": {
-    "en-US": "It is currently in lightweight fast mode and does not support deep compensation. Please switch to standard smart mode or cloud smart mode in the settings and try again.",
+    "en-US": "It is currently in lightweight fast mode and does not support deep rescue. Please switch to standard smart mode or cloud smart mode in the settings and try again.",
     "es-ES": "Actualmente se encuentra en modo rápido liviano y no admite compensación profunda. Cambie al modo inteligente estándar o al modo inteligente en la nube en la configuración y vuelva a intentarlo.",
     "ar-EG": "إنه حاليًا في الوضع السريع خفيف الوزن ولا يدعم التعويض العميق. يرجى التبديل إلى الوضع الذكي القياسي أو الوضع الذكي السحابي في الإعدادات والمحاولة مرة أخرى.",
     "pt-PT": "Atualmente está no modo leve e rápido e não suporta compensação profunda. Mude para o modo inteligente padrão ou modo inteligente de nuvem nas configurações e tente novamente.",
@@ -18712,7 +18712,7 @@
     "$id": 33575
   },
   "智能找补失败，请稍后重试": {
-    "en-US": "Smart replacement failed, please try again later.",
+    "en-US": "Smart rescue failed, please try again later.",
     "es-ES": "Error en el reemplazo inteligente. Vuelva a intentarlo más tarde.",
     "ar-EG": "فشل الاستبدال الذكي، يرجى المحاولة مرة أخرى لاحقًا.",
     "pt-PT": "A substituição inteligente falhou. Tente novamente mais tarde.",
@@ -18768,7 +18768,7 @@
     }
   },
   "智能找补意外中断，请稍后重试": {
-    "en-US": "Smart patching was unexpectedly interrupted, please try again later.",
+    "en-US": "Smart rescue was interrupted, please try again later.",
     "es-ES": "La aplicación de parches inteligentes se interrumpió inesperadamente. Vuelva a intentarlo más tarde.",
     "ar-EG": "تمت مقاطعة عملية التصحيح الذكي بشكل غير متوقع، يرجى المحاولة مرة أخرى لاحقًا.",
     "pt-PT": "O patch inteligente foi interrompido inesperadamente. Tente novamente mais tarde.",
