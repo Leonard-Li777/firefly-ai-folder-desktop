@@ -7,7 +7,7 @@ import {
   RecommendedStructureItem
 } from '../components/IdentityBlueprintSelectView'
 
-const { mockT } = vi.hoisted(() => {
+const { mockT, i18nState } = vi.hoisted(() => {
   const tFn = (key: string, params?: any) => {
     if (params && typeof params === 'object') {
       let res = key
@@ -18,7 +18,7 @@ const { mockT } = vi.hoisted(() => {
     }
     return key
   }
-  return { mockT: tFn }
+  return { mockT: tFn, i18nState: { activeLanguage: 'zh-CN' } }
 })
 
 // Mock 语言包
@@ -31,7 +31,7 @@ vi.mock('@app/languages', () => ({
 }))
 
 vi.mock('@voerkai18n/react', () => ({
-  useVoerkaI18n: () => ({ activeLanguage: 'zh-CN', t: mockT })
+  useVoerkaI18n: () => ({ activeLanguage: i18nState.activeLanguage, t: mockT })
 }))
 
 describe('IdentityBlueprintSelectView Component', () => {
@@ -418,6 +418,9 @@ describe('IdentityBlueprintSelectView Component', () => {
     })
     expect(mockMatchPerspectives).toHaveBeenCalledTimes(1)
 
+    // 重置当前语言为默认 zh-CN
+    i18nState.activeLanguage = 'zh-CN'
+
     // 模拟后台分析队列每完成一个文件，父组件传入新的 fileIds 数组
     rerender(
       <IdentityBlueprintSelectView
@@ -443,5 +446,66 @@ describe('IdentityBlueprintSelectView Component', () => {
         language: 'zh-CN'
       })
     })
+  })
+
+  it('切换多语言后应携新 language 重新请求匹配，并按新语言刷新工作流目录树展示', async () => {
+    i18nState.activeLanguage = 'zh-CN'
+    mockMatchPerspectives.mockImplementation(async (req: { language?: string }) => {
+      if (req.language === 'en-US') {
+        return {
+          recommendedIdentities: mockIdentities,
+          recommendedStructures: [
+            {
+              templateId: 'tpl_ui_design',
+              name: 'UI/UX design library',
+              templateType: 'workflow',
+              targetIdentities: ['ui_designer'],
+              paths: ['01-Design-System/01-Tokens', '02-Delivery/01-Specs'],
+              score: 0.91,
+              rationale: 'Standardized design workflow'
+            }
+          ]
+        }
+      }
+      return {
+        recommendedIdentities: mockIdentities,
+        recommendedStructures: mockStructures
+      }
+    })
+
+    const { rerender } = render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('01_需求与调研')).toBeInTheDocument()
+    })
+
+    // 切换语言至 en-US 并触发重渲染
+    i18nState.activeLanguage = 'en-US'
+    rerender(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(mockMatchPerspectives).toHaveBeenLastCalledWith({
+        workspaceId: 1,
+        fileIds: [],
+        naturalLanguagePrompt: '',
+        language: 'en-US'
+      })
+      expect(screen.getByText('01-Design-System')).toBeInTheDocument()
+      expect(screen.getByText('01-Tokens')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('01_需求与调研')).not.toBeInTheDocument()
+    i18nState.activeLanguage = 'zh-CN'
   })
 })
