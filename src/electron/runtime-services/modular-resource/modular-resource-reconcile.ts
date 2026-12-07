@@ -64,6 +64,7 @@ import {
   getVisualVocabCatalogMeta,
   getVisualVocabEncoderId,
   hasLocalVisualVocabFiles,
+  hasPendingPluginTxns,
   isVisualVocabPluginResource,
   recoverPendingPluginTxns,
   verifyVisualVocabWithOmniCli,
@@ -286,13 +287,15 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
   const intentsDir = path.join(baseDir, '.intents')
   await reconcileDirSwitchIntents(intentsDir)
   recoverSharedVisualVocabTxns(path.join(baseDir, '_shared'))
-  await host.withSlotMutex('__startup_txn__', () =>
-    recoverPendingPluginTxns({
-      intentsDir,
-      verifyFn: host.resolveDefaultVerifyVisualVocabFn(),
-      reloadAssetsFn: host.resolveDefaultReloadAssetsFn()
-    })
-  )
+  if (hasPendingPluginTxns(intentsDir)) {
+    await host.withSlotMutex('__startup_txn__', () =>
+      recoverPendingPluginTxns({
+        intentsDir,
+        verifyFn: host.resolveDefaultVerifyVisualVocabFn(),
+        reloadAssetsFn: host.resolveDefaultReloadAssetsFn()
+      })
+    )
+  }
 
   // 自愈未完成的插件根目录大迁移意图日志 (Issue 03)
   cleanedTombstones += await host.migrationCoordinatorInstance.reconcileOnStartup(
