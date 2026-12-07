@@ -670,15 +670,17 @@ export class OmniClient {
     fileFingerprints: string[],
     dim = 384,
     timeoutMs = 10000,
-    options?: { includeVectors?: boolean }
+    options?: { includeVectors?: boolean; signal?: AbortSignal }
   ): Promise<OmniVectorGetResponse | null> {
     if (!fileFingerprints.length) return { vectors: [], count: 0 }
+    if (options?.signal?.aborted) return null
     try {
       const includeVectors = options?.includeVectors ?? true
       const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/vector/get`, {
         method: 'POST',
         kind: 'call',
         timeoutMs,
+        signal: options?.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
           includeVectors

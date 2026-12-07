@@ -145,6 +145,13 @@ describe('createRescueVectorClusterAdapter', () => {
     })
     expect(duringCooldown).toBeNull()
     expect(clusterDocuments).toHaveBeenCalledTimes(4)
+
+    // 4. 冷却到期后仅 1 次失败不应立即再次冷却（需要重新累计 2 次失败）
+    fakeNow += 60_000
+    await adapter({ documents: makeDocs(5), maxClusterSize: 30, minClusterSize: 3, maxClusters: 25 })
+    expect(clusterDocuments).toHaveBeenCalledTimes(5)
+    await adapter({ documents: makeDocs(5), maxClusterSize: 30, minClusterSize: 3, maxClusters: 25 })
+    expect(clusterDocuments).toHaveBeenCalledTimes(6)
   })
 
   it('AC-7: 主动 AbortSignal 中断绝不污染熔断计数器', async () => {

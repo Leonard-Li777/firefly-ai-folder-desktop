@@ -411,6 +411,9 @@ export async function omniAiClusterDocuments(
     }
   } else {
     await host.ensureRunning()
+    if (signal?.aborted) {
+      return null
+    }
   }
   const doFetch = async () => {
     const fetchSignal = signal

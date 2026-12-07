@@ -46,7 +46,8 @@ export function createRescueVectorClusterAdapter(
     ((opts, timeoutMs, skipEnsureRunning, signal) =>
       omniService.clusterDocuments(opts, timeoutMs, skipEnsureRunning, signal))
   const callGetVectors =
-    deps?.getVectors ?? ((fps, dim, timeoutMs) => omniClient.getVectors(fps, dim, timeoutMs))
+    deps?.getVectors ??
+    ((fps, dim, timeoutMs, opts) => omniClient.getVectors(fps, dim, timeoutMs, opts))
   const getConfigValue =
     deps?.getConfigValue ??
     (<T,>(key: string) => ConfigOrchestrator.getInstance().getValue<T>(key as ConfigKey))
@@ -56,9 +57,10 @@ export function createRescueVectorClusterAdapter(
     consecutiveFailures++
     if (consecutiveFailures >= FAILURE_THRESHOLD) {
       cooldownUntil = now() + COOLDOWN_MS
+      consecutiveFailures = 0
       logger.warn(
         LogCategory.FILE_ORGANIZATION,
-        `[rescue-vector-cluster] 连续失败 ${consecutiveFailures} 次 (${reason})，进入 ${COOLDOWN_MS}ms 冷却期`,
+        `[rescue-vector-cluster] 连续失败达到阈值 (${reason})，进入 ${COOLDOWN_MS}ms 冷却期`,
         err
       )
     } else {
@@ -83,15 +85,16 @@ export function createRescueVectorClusterAdapter(
     const deadline = now() + TOTAL_BUDGET_MS
 
     try {
-      const configuredProfile = getConfigValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+      const rawProfile = getConfigValue<unknown>('AI_EMBEDDING_PROFILE')
+      const configuredProfile = String(rawProfile ?? 'classic_light').toLowerCase()
       const isGemma = configuredProfile.includes('gemma')
       const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
-      const configuredDim = getConfigValue<number>('EMBEDDING_MRL_DIMENSION') || 512
-      const embeddingDim = isGemma ? (GEMMA_MRL_DIMS.has(configuredDim) ? configuredDim : 512) : 384
+      const parsedDim = Number(getConfigValue<unknown>('EMBEDDING_MRL_DIMENSION'))
+      const embeddingDim = isGemma ? (GEMMA_MRL_DIMS.has(parsedDim) ? parsedDim : 512) : 384
 
       let candidateDocs = documents.slice(0, MAX_INPUT_DOCS)
 
-      // gemma_unified 档位下先按单一 5s 预算分片校验 encoderId，严禁跨编码器混算余弦且严禁现场补算向量
+      // gemma_unified 档位下先按单一 5s 预算分片校验 encoderId（includeVectors: false 跳过大浮点传输），严禁跨编码器混算
       if (isGemma) {
         const allowedEncoders = new Set<number>(ENCODER_FILTER_GEMMA)
         const validFingerprints = new Set<string>()
@@ -108,7 +111,8 @@ export function createRescueVectorClusterAdapter(
           const resp = await callGetVectors(
             slice.map(d => d.fingerprint),
             embeddingDim,
-            Math.min(remainingMs, GET_VECTORS_SINGLE_TIMEOUT_MS)
+            Math.min(remainingMs, GET_VECTORS_SINGLE_TIMEOUT_MS),
+            { includeVectors: false, signal }
           )
           if (signal?.aborted) return null
           if (!resp || !Array.isArray(resp.vectors)) {
@@ -162,6 +166,7 @@ export function createRescueVectorClusterAdapter(
       )
 
       if (signal?.aborted) return null
+      if (!res && !isOmniReady()) return null
       if (!res || !res.success || !res.result || !Array.isArray(res.result.clusters)) {
         recordFailure('clusterDocuments_unsuccessful', res?.error)
         return null
