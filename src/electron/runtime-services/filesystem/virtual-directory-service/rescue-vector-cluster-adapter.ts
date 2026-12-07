@@ -75,11 +75,20 @@ export function createRescueVectorClusterAdapter(
   return async ({ documents, maxClusterSize, minClusterSize, maxClusters, signal }) => {
     if (signal?.aborted) return null
     if (!documents || documents.length < minClusterSize) return null
-    if (now() < cooldownUntil) return null
+    if (now() < cooldownUntil) {
+      logger.info(LogCategory.FILE_ORGANIZATION, '[rescue-vector-cluster] 处于 60s 冷却期内，跳过向量微簇')
+      return null
+    }
     // 实时检查 Omni 就绪态（消除 TOCTOU；未就绪不计入失败熔断）
-    if (!isOmniReady()) return null
+    if (!isOmniReady()) {
+      logger.info(LogCategory.FILE_ORGANIZATION, '[rescue-vector-cluster] Omni 未就绪，降级规则微簇')
+      return null
+    }
     // 并发槽位 <= 2，满载 fail-fast 不排队且不污染熔断器
-    if (activeCount >= MAX_CONCURRENCY) return null
+    if (activeCount >= MAX_CONCURRENCY) {
+      logger.info(LogCategory.FILE_ORGANIZATION, '[rescue-vector-cluster] 并发槽位已满，降级规则微簇')
+      return null
+    }
 
     activeCount++
     const deadline = now() + TOTAL_BUDGET_MS
@@ -126,9 +135,14 @@ export function createRescueVectorClusterAdapter(
           }
         }
 
+        const totalBeforeFilter = candidateDocs.length
         candidateDocs = candidateDocs.filter(d => validFingerprints.has(d.fingerprint))
         // 过滤后不足最小成簇数，直接短路返回空簇并重置失败计数（避免误伤熔断器）
         if (candidateDocs.length < minClusterSize) {
+          logger.info(
+            LogCategory.FILE_ORGANIZATION,
+            `[rescue-vector-cluster] gemma_unified:${embeddingDim} 同源向量不足，短路回退规则微簇 (input=${totalBeforeFilter}, valid=${candidateDocs.length})`
+          )
           consecutiveFailures = 0
           return { clusters: [], unclassifiedFingerprints: [], durationMs: 0 }
         }

@@ -739,8 +739,13 @@ export class AISchemeGenerator {
       options.enableClusterRescue !== false &&
       HAC_FEATURE_FLAGS.ENABLE_HAC_CLUSTERING
 
+    const resolvedContextLength =
+      options.contextLength ??
+      (await (coreEngine as any).modelCapabilityAdapter?.getContextLength?.().catch(() => undefined))
+
     const result = await (coreEngine as any).directoryReorganizeService.reorganize({
       ...options,
+      contextLength: resolvedContextLength,
       files: filesToOrganize,
       previousNameAndStrategy: vd ? { name: vd.name, strategy: vd.strategy } : undefined,
       clusterUnclassifiedFiles:
