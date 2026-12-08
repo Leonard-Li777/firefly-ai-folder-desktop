@@ -216,6 +216,8 @@ export const useVirtualDirectory = () => {
       }
       setSelectedNode(null)
       setActiveItem(null)
+      setSelectedFileListFiles([])
+      lastSelectedFileRef.current = null
     }
   }, [selectedId])
 
@@ -714,7 +716,7 @@ export const useVirtualDirectory = () => {
           : undefined
         if (foundFile) {
           if (
-            lastSelectedFileRef.current &&
+            lastSelectedFileRef.current?.path &&
             isPathEqual(lastSelectedFileRef.current.path, foundFile.path)
           ) {
             // 再次点击同一文件 → 取消选中，属性面板回到目录分析模式
@@ -734,8 +736,8 @@ export const useVirtualDirectory = () => {
           : undefined
         if (foundDir) {
           if (
-            lastSelectedFileRef.current &&
-            isPathEqual((lastSelectedFileRef.current as any).path, (foundDir as any).path)
+            lastSelectedFileRef.current?.path &&
+            isPathEqual(lastSelectedFileRef.current.path, (foundDir as any).path)
           ) {
             // 再次点击同一目录 → 取消选中，属性面板回到目录分析模式
             setSelectedFileListFiles([])
@@ -758,6 +760,43 @@ export const useVirtualDirectory = () => {
     },
     [fileListFiles, fileListDirectories, selectedNode, treeData]
   )
+
+  /**
+   * 原子选中虚拟目录树中的文件节点：
+   * 统一收口归一化、父节点定位、FileList 选区、activeItem 与 lastSelectedFileRef，
+   * 分栏预览交由 FileExplorerLayout 单一驱动源同步，避免侧边栏与布局层双写竞态。
+   */
+  const selectVirtualFile = useCallback(
+    (fileNode: any, parentNode?: VirtualDirectoryNode | null | 'ROOT') => {
+      const needsNormalize =
+        !fileNode?.path || fileNode.isFile !== true || '_rawName' in fileNode
+      const normalized = needsNormalize ? normalizeVirtualDirectoryFile(fileNode) : fileNode
+      if (parentNode === 'ROOT') {
+        setSelectedNode(rootNode)
+      } else if (parentNode) {
+        setSelectedNode(parentNode)
+      }
+      setSelectedFileListFiles([normalized])
+      setActiveItem(normalized)
+      lastSelectedFileRef.current = normalized
+    },
+    [rootNode]
+  )
+
+  /** 原子选中虚拟目录树中的文件夹节点 */
+  const selectVirtualDirectory = useCallback((dirNode: VirtualDirectoryNode) => {
+    setSelectedNode(dirNode)
+    setSelectedFileListFiles([])
+    setActiveItem(dirNode)
+    lastSelectedFileRef.current = null
+  }, [])
+
+  /** 切换侧边栏 Tab 或重置视图时清空文件选区，避免旧文件幽灵残留 */
+  const clearVirtualSelection = useCallback((nextActiveItem: any | null = null) => {
+    setSelectedFileListFiles([])
+    setActiveItem(nextActiveItem)
+    lastSelectedFileRef.current = null
+  }, [])
 
   const handleFileListDirectoryChange = useCallback(
     (path: string) => {
@@ -863,6 +902,9 @@ export const useVirtualDirectory = () => {
     fileListDirectories,
     handleFileListFileSelect,
     handleFileListDirectoryChange,
+    selectVirtualFile,
+    selectVirtualDirectory,
+    clearVirtualSelection,
     isSplitView,
     currentWorkspaceDirectoryPath,
     virtualBasePath,

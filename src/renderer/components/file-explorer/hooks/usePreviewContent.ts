@@ -50,7 +50,7 @@ export function usePreviewContent({
   }, [filePath])
 
   useEffect(() => {
-    if (category !== FileCategory.UNKNOWN) {
+    if (!filePath || category !== FileCategory.UNKNOWN) {
       setIsTextFile(null)
       return
     }
