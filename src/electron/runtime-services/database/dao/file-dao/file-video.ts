@@ -447,7 +447,7 @@ export class FileVideoMixin extends FileQueryMixin {
         .prepare(
           `SELECT file_fingerprint FROM workspace_files
            WHERE path = ? COLLATE NOCASE
-           ORDER BY updated_at DESC LIMIT 1`
+           ORDER BY id DESC LIMIT 1`
         )
         .get(filePath) as { file_fingerprint?: string } | undefined
       if (!row?.file_fingerprint) return []

@@ -35,7 +35,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   useEffect(() => {
     let cancelled = false
     cycleIndexByTagRef.current.clear()
-    const fetcher = (window.electronAPI?.workspace as any)?.getVideoChunkTagsByFilePath
+    const fetcher = window.electronAPI?.getVideoChunkTagsByFilePath
     if (typeof fetcher !== 'function' || !filePath) {
       setTags([])
       return
