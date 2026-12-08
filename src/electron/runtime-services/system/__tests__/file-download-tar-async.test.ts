@@ -187,7 +187,15 @@ describe('#86 safeExtractZip unzipper 单通道解压、编码边界与安全门
   })
 
   it('源码已收敛至 unzipper 单通道，无 adm-zip、tar 回退与 execFileSync 残留', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../file-download-service.ts'), 'utf8')
+    const dir = path.join(__dirname, '../file-download-service')
+    const files = [
+      path.join(__dirname, '../file-download-service.ts'),
+      ...fs
+        .readdirSync(dir)
+        .filter(f => f.endsWith('.ts'))
+        .map(f => path.join(dir, f))
+    ]
+    const src = files.map(f => fs.readFileSync(f, 'utf8')).join('\n')
     expect(src).not.toContain('adm-zip')
     expect(src).not.toContain('execFileSync')
     expect(src).not.toContain("childProcess.execFile(\n            'tar'")
