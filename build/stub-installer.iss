@@ -48,6 +48,8 @@ AppName={#SHORTCUT_NAME}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 DefaultDirName={autopf}\{#AppName}
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 ; 现代高 DPI 向导样式与品牌图标
 WizardStyle=modern
 SetupIconFile=icon.ico
@@ -511,7 +513,10 @@ begin
     else
       DeleteFile(TargetDir + '\.region_cn');
 
-    // 调用母包静默执行 (/S /D= 必须位于最后且无引号)，使用非阻塞消息泵保持窗口可拖动、不发提示音
+    // 调用 electron-builder NSIS 母包静默执行：
+    // electron-builder 的 multiUser.nsh 通过 StdUtils.GetParameter 读取 /D 参数并覆写 $INSTDIR；
+    // StdUtils.GetParameter 按空格分词，因此路径含空格（如 Program Files）时必须用双引号包裹 /D="..."，
+    // 否则会被截断为 F:\Program 导致目标目录为空。
     WizardForm.ProgressGauge.Style := npbstMarquee;
     WizardForm.StatusLabel.Caption := MsgText(
       '正在安装 {#SHORTCUT_NAME}，可能需要十几秒，请稍候…',
@@ -519,9 +524,9 @@ begin
     );
     PumpWindowMessages();
 
-    if (not ExecSilentResponsive(DownloadedFile, '/S /D=' + TargetDir, ResultCode)) or (ResultCode <> 0) then
+    if (not ExecSilentResponsive(DownloadedFile, '/S /D="' + TargetDir + '"', ResultCode)) or (ResultCode <> 0) or (not FileExists(AddBackslash(TargetDir) + 'firefly-ai-folder.exe')) then
     begin
-      Log('安装程序执行失败 | ResultCode: ' + IntToStr(ResultCode));
+      Log('安装程序执行失败或主程序未落地 | ResultCode: ' + IntToStr(ResultCode) + ' | TargetDir: ' + TargetDir);
       DeleteFile(DownloadedFile);
       SuppressibleMsgBox(
         MsgText(
