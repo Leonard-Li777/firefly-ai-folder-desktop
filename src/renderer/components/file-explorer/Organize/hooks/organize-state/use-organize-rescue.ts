@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
-import type {
-  RescueAssignmentDelta,
-  RescueFileCandidateHint,
-  RescueSuggestedDirectory,
-  VirtualDirectory
+import {
+  SettingsCategory,
+  type RescueAssignmentDelta,
+  type RescueFileCandidateHint,
+  type RescueSuggestedDirectory,
+  type VirtualDirectory
 } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
 import i18nScope from '@app/languages'
@@ -11,7 +12,9 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../../../common/Toast'
 import { useAnalyzedDirectoryStore } from '../../../../../stores/analyzed-directory-store'
 import { useOrganizeStore } from '../../../../../stores/organize-store'
-import { useConfigValue } from '../../../../../stores/settings-store'
+import { useConfigValue, useSettingsStore } from '../../../../../stores/settings-store'
+import { useEngineStore } from '../../../../../stores/engine-store'
+import { isLocalGenerativeEngineUnavailable } from '../../../../../lib/footer-engine-state'
 import {
   convertTreeForBackend,
   countUnclassified,
@@ -108,6 +111,32 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
       if (allUnclassified.length === 0) {
         store.setStage('done')
         return { rescuedCount: 0, remainingCount: 0, aborted: false, failed: false }
+      }
+
+      // 前置检测：本地生成式引擎不可用（未安装/无后端/未安装模型/离线/报错）时立即温和引导启用萤核AI引擎或云端AI引擎
+      const aiServiceMode =
+        useSettingsStore.getState().getConfigValue?.<string>('AI_SERVICE_MODE') ?? 'local'
+      if (
+        aiServiceMode === 'local' &&
+        isLocalGenerativeEngineUnavailable(useEngineStore.getState().snapshot)
+      ) {
+        toast.warning(
+          t('生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）'),
+          6000,
+          'rescue-engine-unavailable',
+          {
+            label: t('前往设置'),
+            onClick: () => {
+              useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+            }
+          }
+        )
+        return {
+          rescuedCount: 0,
+          remainingCount: allUnclassified.length,
+          aborted: true,
+          failed: false
+        }
       }
 
       // 冷却池版本键：树结构或 allowCreateNew 变更时自动清空顽固文件冷却集
@@ -372,6 +401,25 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         unsubProgress()
 
         if (result?.success === false) {
+          if (result.status === 'GENERATIVE_ENGINE_UNAVAILABLE') {
+            toast.warning(
+              t('生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）'),
+              6000,
+              'rescue-engine-unavailable',
+              {
+                label: t('前往设置'),
+                onClick: () => {
+                  useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                }
+              }
+            )
+            return {
+              rescuedCount: 0,
+              remainingCount: allUnclassified.length,
+              aborted: true,
+              failed: false
+            }
+          }
           if (
             result.status === 'GENERATIVE_DISABLED' ||
             result.status === 'GENERATIVE_CPU_UNSUPPORTED'
@@ -379,7 +427,9 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             // 不弹红错、不置 hasRescueFailed，静态大白话引导
             toast.info(
               result.status === 'GENERATIVE_CPU_UNSUPPORTED'
-                ? t('当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试')
+                ? t(
+                    '当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试'
+                  )
                 : t('请先在设置中开启智能整理服务，再使用深度找补功能')
             )
             return {

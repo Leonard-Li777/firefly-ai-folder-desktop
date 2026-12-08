@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { MaterialIcon, cn } from '../../lib/utils'
+import { useViewVisible } from '../../lib/view-visibility'
 import { t } from '@app/languages'
 
 interface PersistentTooltipProps {
@@ -37,6 +38,8 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
   dismissOnTriggerClick = false
 }) => {
   const isPersistent = duration === 0 || duration === Infinity
+  const isViewVisible = useViewVisible()
+  const effectiveVisible = visible && isViewVisible
   const [isDismissed, setIsDismissed] = useState(true)
   const [isClient, setIsClient] = useState(false)
   const [show, setShow] = useState(false)
@@ -70,8 +73,8 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
     const dismissed = localStorage.getItem(`tooltip_dismissed_${id}`) === 'true'
     setIsDismissed(dismissed)
 
-    // 只有当未被关闭、外部控制可见、且元素在视口中时，才开始计时显示
-    if (!dismissed && visible && isIntersecting) {
+    // 只有当未被关闭、外部及所属 KeepAlive 视图均可见、且元素在视口中时，才开始计时显示
+    if (!dismissed && effectiveVisible && isIntersecting) {
       const timer = setTimeout(() => {
         setShow(true)
       }, delay)
@@ -80,7 +83,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
       setShow(false)
     }
     return undefined
-  }, [id, visible, delay, isIntersecting])
+  }, [id, effectiveVisible, delay, isIntersecting])
 
   // 路由切换时仅隐藏自动消失类提示；持久提示（duration=0/Infinity）需由用户主动关闭
   useEffect(() => {
@@ -154,7 +157,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
       }
     }
     return undefined
-  }, [show, isIntersecting, isPersistent])
+  }, [show, isIntersecting, isPersistent, isViewVisible, location.pathname])
 
   const dismissPermanently = () => {
     localStorage.setItem(`tooltip_dismissed_${id}`, 'true')
@@ -171,12 +174,12 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
 
   // 点击触发目标元素时同步持久化关闭（忽略 Tooltip 浮层内部点击，避免误触正文关闭或重复回调）
   const handleTriggerClickCapture = (e: React.MouseEvent) => {
-    if (!dismissOnTriggerClick || isDismissed || !visible) return
+    if (!dismissOnTriggerClick || isDismissed || !effectiveVisible) return
     if (tooltipRef.current && tooltipRef.current.contains(e.target as Node)) return
     dismissPermanently()
   }
 
-  if (!isClient || isDismissed || !visible) {
+  if (!isClient || isDismissed || !effectiveVisible) {
     return (
       <div ref={triggerRef} className={cn('inline-flex', triggerClassName)}>
         {children}

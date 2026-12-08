@@ -18,7 +18,13 @@ vi.mock('@app/languages', () => ({
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
-    t: (str: string) => str,
+    t: (str: string, params?: Record<string, any>) => {
+      if (!params) return str
+      return Object.entries(params).reduce(
+        (acc, [k, v]) => acc.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)),
+        str
+      )
+    },
     activeLanguage: 'zh-CN'
   })
 }))
@@ -68,6 +74,7 @@ vi.mock('@/renderer/lib/marketing-link', () => ({
 import { Footer } from '@/renderer/components/common/Footer'
 import { openExternalLink } from '@/renderer/lib/external-link'
 import { useAIServiceStore } from '@/renderer/stores/ai-service-store'
+import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore } from '@/renderer/stores/engine-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
@@ -94,6 +101,43 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       loading: false,
       subscribe: () => () => {}
     } as any)
+    useAnalysisQueueStore.setState({
+      snapshot: null
+    } as any)
+  })
+
+  it('本地引擎未安装模型（needs_model + backend=cuda）且队列分析中时，Footer 显示检索式引擎分析中而非 [本地] cuda', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda',
+        modelName: null,
+        modelCount: 0,
+        hasInstalledEngines: true,
+        setupState: 'needs_model',
+        raw: { status: 'stopped' }
+      }
+    })
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        status: 'running',
+        currentAnalyzingItem: {
+          id: 1,
+          name: 'demo.pdf',
+          status: 'analyzing',
+          progress: 50,
+          workspaceId: 1
+        },
+        items: []
+      }
+    } as any)
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('AI 分析进行中...')
+    expect(container.textContent).toContain('检索式引擎')
+    expect(container.textContent).not.toContain('cuda')
   })
 
   it('生产首次态（offline + 含 GGUF 报错的 SERVER_START_FAILED）仅渲染 1 条温和引导，不暴露 GGUF 与红字报错', () => {

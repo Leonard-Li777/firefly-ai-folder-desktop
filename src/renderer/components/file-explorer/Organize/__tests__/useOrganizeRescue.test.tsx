@@ -7,6 +7,8 @@ import { useOrganizeState } from '../hooks/useOrganizeState'
 import { useOrganizeStore } from '../../../../stores/organize-store'
 import { useAnalyzedDirectoryStore } from '../../../../stores/analyzed-directory-store'
 import { useSettingsStore } from '../../../../stores/settings-store'
+import { useEngineStore } from '../../../../stores/engine-store'
+import { toast } from '../../../common/Toast'
 import { SENTINEL_NAMES } from '@firefly/shared'
 import { VirtualDirectoryNode } from '@firefly/types'
 
@@ -632,5 +634,66 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     })
 
     expect(useOrganizeStore.getState().rescuePinnedFileMap.get('2')).toEqual(['技术资料'])
+  })
+
+  it('本地生成式引擎不可用（未安装模型 needs_model）时点击找补，应提示启用萤核AI引擎或云端AI引擎并拒绝发起 IPC', async () => {
+    const reorganizeSpy = vi.fn()
+    ;(window as any).electronAPI.virtualDirectory.reorganize = reorganizeSpy
+    ;(toast.warning as any).mockClear()
+    const openSettingsSpy = vi.fn()
+    useSettingsStore.setState({
+      getConfigValue: ((key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)) as any,
+      openSettings: openSettingsSpy
+    } as any)
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda',
+        modelCount: 0,
+        hasInstalledEngines: true,
+        setupState: 'needs_model',
+        raw: { status: 'stopped' }
+      }
+    })
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ id: 10, fileId: 10, name: 'unclassified.pdf', path: '/a/unclassified.pdf' }],
+          subdirectories: [],
+          fileCount: 1
+        }
+      ],
+      draftTree: [],
+      hasRescueFailed: false
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    await act(async () => {
+      const outcome = await result.current.handleRescue(true)
+      expect(outcome.aborted).toBe(true)
+      expect(outcome.failed).toBe(false)
+    })
+
+    expect(reorganizeSpy).not.toHaveBeenCalled()
+    expect(useOrganizeStore.getState().hasRescueFailed).toBe(false)
+    expect(toast.warning).toHaveBeenCalledWith(
+      '生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）',
+      6000,
+      'rescue-engine-unavailable',
+      expect.objectContaining({
+        label: '前往设置',
+        onClick: expect.any(Function)
+      })
+    )
+    const action = (toast.warning as any).mock.calls[0][3]
+    action.onClick()
+    expect(openSettingsSpy).toHaveBeenCalled()
+    useEngineStore.setState({ snapshot: null })
   })
 })

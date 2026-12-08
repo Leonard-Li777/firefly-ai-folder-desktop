@@ -6,6 +6,9 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../../../common/Toast'
 import { useAnalyzedDirectoryStore } from '../../../../../stores/analyzed-directory-store'
 import { useOrganizeStore } from '../../../../../stores/organize-store'
+import { useSettingsStore } from '../../../../../stores/settings-store'
+import { useEngineStore } from '../../../../../stores/engine-store'
+import { isLocalGenerativeEngineUnavailable } from '../../../../../lib/footer-engine-state'
 import { OrganizeMode } from '../../types'
 import { buildSkeletonTree, sanitizeTree, parseStrategyToTree } from '../../utils/helpers'
 import { getUniqueVirtualDirectoryName } from '../../../VirtualDirectory/utils/vdir-naming-utils'
@@ -63,6 +66,21 @@ export function useOrganizeCandidates({
     }
     // 门禁：仅精细整理模式才需要调用高级 AI 语言模型生成目录方案，身份蓝图等模式严禁调用
     if (organizeMode !== 'fine-organize') {
+      return
+    }
+    // 前置检测：生成式引擎关闭或本地萤核AI引擎明确不可用（如未安装模型）时直接交由页面展示友好启用引导，避免无意义等待和报错弹窗
+    const aiServiceMode =
+      useSettingsStore.getState().getConfigValue?.<string>('AI_SERVICE_MODE') ??
+      useSettingsStore.getState().config?.aiServiceMode ??
+      'local'
+    if (
+      aiServiceMode === 'disabled' ||
+      aiServiceMode === 'none' ||
+      (aiServiceMode === 'local' &&
+        isLocalGenerativeEngineUnavailable(useEngineStore.getState().snapshot))
+    ) {
+      setCandidates([])
+      setIsGeneratingCandidates(false)
       return
     }
     setIsGeneratingCandidates(true)
@@ -157,7 +175,10 @@ export function useOrganizeCandidates({
   }, [guidancePrompt, currentWorkspaceDirectory?.id, organizeMode, toOrganizeFiles])
 
   // 计算目录数限制 n 和 x（逻辑委托给可测试的纯函数 calculateDirectoryLimits）
-  const calculateDirectoryLimits = useCallback((totalFiles: number) => calcDirectoryLimits(totalFiles), [])
+  const calculateDirectoryLimits = useCallback(
+    (totalFiles: number) => calcDirectoryLimits(totalFiles),
+    []
+  )
 
   const handleSelectCandidate = useCallback(
     async (candidate: any) => {
@@ -301,13 +322,8 @@ export function useOrganizeCandidates({
 
   // ─── 自定义方案提交 → 直接解析目录树 → 进入 State 2 ──────────────────────
   const handleCustomSubmit = useCallback(
-    async (
-      name: string,
-      strategy: string,
-      treeOrMode?: VirtualDirectoryNode[] | OrganizeMode
-    ) => {
-      const isFromExternalAi =
-        treeOrMode === 'external-ai' || organizeMode === 'external-ai'
+    async (name: string, strategy: string, treeOrMode?: VirtualDirectoryNode[] | OrganizeMode) => {
+      const isFromExternalAi = treeOrMode === 'external-ai' || organizeMode === 'external-ai'
       const targetMode = typeof treeOrMode === 'string' ? treeOrMode : undefined
       const activeMode: OrganizeMode = isFromExternalAi
         ? 'fine-organize'

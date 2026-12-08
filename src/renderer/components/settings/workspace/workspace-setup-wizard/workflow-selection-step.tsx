@@ -3,6 +3,7 @@ import type { WorkflowCategory } from '@firefly/types'
 import type { PreviewNode } from '@firefly/shared'
 import { Button } from '../../../ui/button'
 import { MaterialIcon, cn } from '../../../../lib/utils'
+import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
 import { t } from '@app/languages'
 import {
   Sparkles,
@@ -249,7 +250,10 @@ export const WorkflowSelectionStep = ({
 
                   {(() => {
                     const includedExts = extractWorkflowIncludedExtensions(wf)
-                    const wfNamingTemplate = wf.naming_template || wf.naming_pattern
+                    const rawWfNamingTemplate = wf.naming_template || wf.naming_pattern
+                    const wfNamingTemplate = rawWfNamingTemplate
+                      ? localizeNamingTemplateSlots(rawWfNamingTemplate)
+                      : ''
                     return (
                       <div className="mt-1.5 pt-1 border-t border-border/40 text-[11px] flex items-center justify-between text-muted-foreground gap-2">
                         <div className="min-w-0 flex items-center gap-1 flex-wrap">

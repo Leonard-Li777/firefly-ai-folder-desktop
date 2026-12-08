@@ -2,6 +2,7 @@ import React from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { Button } from '../../../ui/button'
 import { t } from '@app/languages'
+import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
 import { getWorkflowIconComponent, getPersonaLabels } from './helpers'
 import type { CurrentWhitelist, FileImpactStats } from './types'
 
@@ -154,9 +155,11 @@ export const RuleConfirmationStep = ({
               <span>🏷️ {t('智能规范化命名格式')}</span>
             </div>
             <div className="bg-muted/60 px-2 py-1.5 rounded-md font-mono text-xs text-primary font-bold truncate">
-              {selectedWorkflow.naming_template ||
-                selectedTemplateConfig?.namingTemplate ||
-                '{YYYYMMDD}_{SceneType}_{FileName}.{ext}'}
+              {localizeNamingTemplateSlots(
+                selectedWorkflow.naming_template ||
+                  selectedTemplateConfig?.namingTemplate ||
+                  '{YYYYMMDD}_{SceneType}_{FileName}.{ext}'
+              )}
             </div>
             <p className="text-[11px] text-muted-foreground">
               {t('整理时自动按此规律展示，原始磁盘文件名绝不受破坏。')}

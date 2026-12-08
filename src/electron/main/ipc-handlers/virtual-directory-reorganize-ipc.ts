@@ -41,9 +41,9 @@ export function registerVirtualDirectoryReorganizeIpc() {
   ipcMain.handle(
     'virtual-directory/reorganize',
     async (event, virtualDirectoryId: number, options: any) => {
-      // 前置快速模式门控：在 waitForReady(60000) 之前拦截关闭态与轻量模式，避免盲等 60 秒
+      // 前置快速模式门控：在 waitForReady(60000) 之前拦截关闭态、轻量模式与不可用的本地生成式引擎，避免盲等 60 秒
       const aiServiceMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (aiServiceMode === 'disabled') {
+      if (aiServiceMode === 'disabled' || aiServiceMode === 'none') {
         return {
           success: false,
           status: 'GENERATIVE_DISABLED',
@@ -54,7 +54,29 @@ export function registerVirtualDirectoryReorganizeIpc() {
         return {
           success: false,
           status: 'GENERATIVE_CPU_UNSUPPORTED',
-          message: t('当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试')
+          message: t(
+            '当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试'
+          )
+        }
+      }
+      if (aiServiceMode === 'local' && options?.isRescue) {
+        const { engineBridgeService } = await import('../../runtime-services/engine-bridge')
+        const engineSnap = engineBridgeService.getSnapshot()
+        const isLocalUnavailable =
+          engineSnap.setupState === 'needs_binary' ||
+          engineSnap.setupState === 'needs_backend' ||
+          engineSnap.setupState === 'needs_model' ||
+          engineSnap.setupState === 'offline' ||
+          !engineSnap.connected ||
+          engineSnap.hasInstalledEngines === false ||
+          engineSnap.modelCount === 0 ||
+          engineSnap.raw?.status === 'error'
+        if (isLocalUnavailable) {
+          return {
+            success: false,
+            status: 'GENERATIVE_ENGINE_UNAVAILABLE',
+            message: t('生成式引擎当前不可用，请先在设置中启用生成式引擎（萤核AI引擎或云端AI引擎）')
+          }
         }
       }
       if (globalLlamaIndexService?.isSwitchingService()) {

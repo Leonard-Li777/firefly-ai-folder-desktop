@@ -1,5 +1,5 @@
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
-import type { EngineSetupStateUI } from '../stores/engine-store'
+import type { EngineBridgeSnapshotUI, EngineSetupStateUI } from '../stores/engine-store'
 
 /**
  * 底部状态栏首次安装/配置引导子态
@@ -69,6 +69,58 @@ export interface FooterEnginePresentation {
   secondaryBanner: FooterSecondaryBanner
   /** 是否允许展示红色错误行（等价于 secondaryBanner === 'error'） */
   showAiError: boolean
+}
+
+/**
+ * 从桥接快照推导权威配置就绪态（向后兼容未带 setupState 字段的旧快照）
+ */
+export function deriveEngineSetupState(
+  snapshot: EngineBridgeSnapshotUI | null | undefined
+): EngineSetupStateUI | null {
+  if (!snapshot) return null
+  if (snapshot.setupState) return snapshot.setupState
+  if (snapshot.available === false) return 'needs_binary'
+  if (!snapshot.connected) return 'offline'
+  if (snapshot.hasInstalledEngines === false) return 'needs_backend'
+  if (snapshot.modelCount === 0) return 'needs_model'
+  return 'ready'
+}
+
+/**
+ * 判断本地生成式引擎（萤核AI引擎）当前是否明确不可用（未安装/未装后端/未安装模型/离线/报错）。
+ *
+ * 注意：当 snapshot 为 null/undefined（首次探活未返回或测试未注入）时返回 false，
+ * 避免在尚未拿到桥接快照前误拦截。
+ */
+export function isLocalGenerativeEngineUnavailable(
+  snapshot: EngineBridgeSnapshotUI | null | undefined,
+  effectiveErrorCode?: string | null
+): boolean {
+  const setupState = deriveEngineSetupState(snapshot)
+  if (!snapshot || setupState === null) return false
+
+  if (
+    setupState === 'needs_binary' ||
+    setupState === 'needs_backend' ||
+    setupState === 'needs_model' ||
+    setupState === 'offline'
+  ) {
+    return true
+  }
+
+  const rawStatus = snapshot.raw?.status
+  if (rawStatus === 'error') {
+    return true
+  }
+
+  const isServiceActive =
+    rawStatus === 'ready' || rawStatus === 'processing' || rawStatus === 'model_loading'
+  const errCode = effectiveErrorCode ?? snapshot.lastErrorCode ?? null
+  if (!isServiceActive && errCode !== null && SETUP_MISSING_ERROR_CODES.has(errCode)) {
+    return true
+  }
+
+  return false
 }
 
 /**
@@ -154,8 +206,7 @@ export function resolveFooterEnginePresentation(
   const showAiError = hasRawError && !suppressError
 
   // 5. CTA 严格与 showAiError 互斥（如 offline + 显卡驱动错误时仅展示故障，不叠加立即启用）
-  const showEnableEngineCta =
-    guideVariant !== 'none' && !input.engineGuideDismissed && !showAiError
+  const showEnableEngineCta = guideVariant !== 'none' && !input.engineGuideDismissed && !showAiError
 
   // 6. 次级提示单槽位严格互斥优先级：error > recommendation > first_run_guide > none
   let secondaryBanner: FooterSecondaryBanner = 'none'

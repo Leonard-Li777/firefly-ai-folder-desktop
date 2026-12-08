@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import {
+  isLocalGenerativeEngineUnavailable,
   resolveFooterEnginePresentation,
   type FooterEngineStateInput
 } from '../footer-engine-state'
@@ -232,5 +233,50 @@ describe('resolveFooterEnginePresentation', () => {
       expect(disabled.showEnableEngineCta).toBe(false)
       expect(disabled.secondaryBanner).toBe('none')
     }
+  })
+})
+
+describe('isLocalGenerativeEngineUnavailable', () => {
+  it('snapshot 未就绪（null/undefined）时返回 false，避免首次探活前误拦截', () => {
+    expect(isLocalGenerativeEngineUnavailable(null)).toBe(false)
+    expect(isLocalGenerativeEngineUnavailable(undefined)).toBe(false)
+  })
+
+  it('未安装引擎/后端/模型或离线/报错时返回 true', () => {
+    expect(isLocalGenerativeEngineUnavailable({ setupState: 'needs_binary' })).toBe(true)
+    expect(isLocalGenerativeEngineUnavailable({ setupState: 'needs_backend' })).toBe(true)
+    expect(
+      isLocalGenerativeEngineUnavailable({
+        setupState: 'needs_model',
+        backend: 'cuda',
+        modelCount: 0
+      })
+    ).toBe(true)
+    expect(isLocalGenerativeEngineUnavailable({ setupState: 'offline', connected: false })).toBe(
+      true
+    )
+    expect(
+      isLocalGenerativeEngineUnavailable({ connected: true, modelCount: 0, backend: 'cuda' })
+    ).toBe(true)
+    expect(
+      isLocalGenerativeEngineUnavailable({
+        connected: true,
+        setupState: 'ready',
+        raw: { status: 'error' }
+      })
+    ).toBe(true)
+  })
+
+  it('已就绪且有模型时返回 false', () => {
+    expect(
+      isLocalGenerativeEngineUnavailable({
+        connected: true,
+        available: true,
+        hasInstalledEngines: true,
+        modelCount: 1,
+        setupState: 'ready',
+        raw: { status: 'ready' }
+      })
+    ).toBe(false)
   })
 })
