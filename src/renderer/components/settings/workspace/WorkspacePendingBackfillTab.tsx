@@ -592,15 +592,21 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
             {t('空闲自动补全工作台')}
           </span>
           <span className="text-muted-foreground shrink-0">·</span>
-          {mainQueueRunning ? (
-            <span className="text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap">
-              {t('主队列忙碌，自动让路中')}
-            </span>
-          ) : videoBackfill?.userPaused ? (
-            <span className="text-muted-foreground whitespace-nowrap">{t('后台补全已暂停')}</span>
-          ) : videoBackfill?.running ? (
+          {videoBackfill?.running ? (
             <span className="text-cyan-600 dark:text-cyan-400 font-medium animate-pulse whitespace-nowrap">
               {t('正在后台补全')}
+            </span>
+          ) : mainQueueRunning || videoBackfill?.pauseReason === 'main_queue' ? (
+            <span className="text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap">
+              {t('正在分析新文件，后台补全自动让路中')}
+            </span>
+          ) : videoBackfill?.pauseReason === 'visual_breaker' ? (
+            <span className="text-amber-600 dark:text-amber-400 font-medium">
+              {t('画面识别组件暂未就绪，后台补全已暂停')}
+            </span>
+          ) : videoBackfill?.userPaused ? (
+            <span className="text-muted-foreground whitespace-nowrap">
+              {t('已手动暂停后台补全')}
             </span>
           ) : (
             <span className="text-muted-foreground whitespace-nowrap">

@@ -225,14 +225,14 @@ export const MODEL_CONFIG_SOURCE = () => ({
       description: t('智能最低，但能识图。'),
       source: 'modelscope',
       quantization: 'Q4_K_XL',
-      isMultiModal: false,
+      isMultiModal: true,
       contextLength: 131072,
       capabilities: ['TEXT'],
       performance: {
         speed: 'extreme',
         quality: 'medium'
       },
-      tags: [t('轻量'), t('支持CPU运行'), t('极速'), t('仅文本')],
+      tags: [t('轻量'), t('支持CPU运行'), t('极速'), t('多模态')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048

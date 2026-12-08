@@ -993,7 +993,7 @@ export class FileVideoMixin extends FileQueryMixin {
            COALESCE(SUM(CASE WHEN s.start_pts_sec < ? THEN (MIN(s.end_pts_sec, ?) - s.start_pts_sec) ELSE 0 END), 0) AS targetDurationSec,
            COALESCE(MAX(s.end_pts_sec), 0) AS totalDurationSec,
            SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status = 'failed' THEN 1 ELSE 0 END) AS failedSlices,
-           SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status IN ('pending', 'failed') THEN 1 ELSE 0 END) AS actionableSlices
+           SUM(CASE WHEN s.segment_index >= 1 AND s.start_pts_sec < ? AND s.status IN ('pending', 'processing', 'failed') THEN 1 ELSE 0 END) AS actionableSlices
          FROM file_video_segments s
          JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?

@@ -318,4 +318,31 @@ describe('FileDao Video Backfill Methods (Spec §3.5)', () => {
     expect(fileDao.getPendingVideoSegmentsForWorkspace(1, 1800)).toHaveLength(1)
     expect(fileDao.getWorkspacePendingBackfillVideos(1, 1800)).toHaveLength(1)
   })
+
+  it('8. getWorkspacePendingBackfillVideos 在最后一片处于 processing 状态时仍保留展示（避免「补全中」从列表瞬间消失）', () => {
+    fileDao.upsertVideoSegment({
+      id: 'fp_vid_1_seg_0',
+      fileId: 'fp_vid_1',
+      segmentIndex: 0,
+      startPtsSec: 0,
+      endPtsSec: 120,
+      paramsHash: 'v1_hash',
+      status: 'completed'
+    })
+    fileDao.upsertVideoSegment({
+      id: 'fp_vid_1_seg_1',
+      fileId: 'fp_vid_1',
+      segmentIndex: 1,
+      startPtsSec: 120,
+      endPtsSec: 200,
+      paramsHash: 'v1_hash',
+      status: 'processing'
+    })
+
+    const list = fileDao.getWorkspacePendingBackfillVideos(1, 300)
+    expect(list).toHaveLength(1)
+    expect(list[0].fileFingerprint).toBe('fp_vid_1')
+    expect(list[0].completedSlices).toBe(1)
+    expect(list[0].targetSlices).toBe(2)
+  })
 })

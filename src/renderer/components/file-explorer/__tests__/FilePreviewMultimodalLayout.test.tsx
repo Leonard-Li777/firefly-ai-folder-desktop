@@ -480,13 +480,15 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       expect(timeline.className).toContain('ph-mask')
       expect(timeline.style.maxHeight).toBe('')
 
-      // 宽容器 (>= 720px)：切换左右分栏
+      // 宽容器 (>= 720px)：切换左右分栏，且仅时间轴时垂直居中紧贴内容不拉伸留白
       act(() => {
         resizeCallback([{ contentRect: { width: 820, height: 600 } }])
       })
       expect(inner.getAttribute('data-layout-direction')).toBe('row')
       expect(sidePanel.className).toContain('h-full')
-      expect(timeline.className).toContain('flex-1')
+      expect(sidePanel.className).toContain('justify-center')
+      expect(timeline.className).toContain('max-h-full')
+      expect(timeline.className).not.toContain('flex-1')
 
       // 极窄容器 (< 440px)：切换上下布局并设置竖排 maxHeight，且不触发重挂载二次拉取
       act(() => {

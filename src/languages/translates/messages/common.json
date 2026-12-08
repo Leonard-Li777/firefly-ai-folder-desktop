@@ -1382,18 +1382,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/footer-display-helpers.ts(464-471)"],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -2780,7 +2769,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -2821,18 +2809,7 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(5079-5086)"],
-    "$id": 33012,
-    "$reviewed": {
-      "ar-EG": "fd470836",
-      "de-DE": "fd470836",
-      "en-US": "fd470836",
-      "es-ES": "fd470836",
-      "fr-FR": "fd470836",
-      "ja-JP": "fd470836",
-      "ko-KR": "fd470836",
-      "pt-PT": "fd470836",
-      "ru-RU": "fd470836"
-    }
+    "$id": 33012
   },
   "复用数据": {
     "en-US": "Multiplexing data",
@@ -3258,7 +3235,7 @@
     "de-DE": "Analysewarteschlange anzeigen – Aktuell: {ws}{name}",
     "fr-FR": "Afficher la file d'attente d'analyse - Actuel : {ws}{name}",
     "ko-KR": "분석 대기열 보기 - 현재: {ws}{name}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9391-9418)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9450-9477)"],
     "$id": 7806,
     "$reviewed": {
       "ar-EG": "b05d9371",
@@ -3282,7 +3259,7 @@
     "de-DE": "Videoanalyse: {done}/{total} Clips abgeschlossen",
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9604-9635)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9663-9694)"],
     "$id": 39823,
     "$reviewed": {
       "ar-EG": "16633bc5",
@@ -3306,7 +3283,7 @@
     "de-DE": "Der Import neuer Dateien wird automatisch angehalten, um Platz zu machen",
     "fr-FR": "L'importation de nouveaux fichiers s'arrêtera automatiquement pour laisser la place",
     "ko-KR": "새 파일을 가져 오기가 자동으로 방법을 만들기 위해 일시 중지됩니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9768-9784)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9827-9843)"],
     "$id": 39824,
     "$reviewed": {
       "ar-EG": "4ca0ac36",
@@ -3330,7 +3307,7 @@
     "de-DE": "Analysewarteschlange anzeigen - {count} Dateien warten",
     "fr-FR": "Voir la file d'analyse - {count} fichiers en attente",
     "ko-KR": "분석 대기열 보기 - {count}개 파일 대기 중",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9802-9829)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(9861-9888)"],
     "$id": 3910,
     "$reviewed": {
       "ar-EG": "a895ebc8",
@@ -3354,7 +3331,7 @@
     "de-DE": "Warteschlange angehalten",
     "fr-FR": "Mise en attente de la file d'attente",
     "ko-KR": "대기열 일시 중지",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(13690-13698)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(13749-13757)"],
     "$id": 11246,
     "$reviewed": {
       "ar-EG": "1b7c6422",
@@ -3379,9 +3356,9 @@
     "fr-FR": "En attente : {count}",
     "ko-KR": "기다리다: {count}",
     "$files": [
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(14288-14303)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(14844-14859)",
-      "src/renderer/components/common/FooterQueueStatusButton.tsx(16074-16089)"
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(14347-14362)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(14903-14918)",
+      "src/renderer/components/common/FooterQueueStatusButton.tsx(16637-16652)"
     ],
     "$id": 3913,
     "$reviewed": {
@@ -3406,7 +3383,7 @@
     "de-DE": "Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…",
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(14617-14637)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(14676-14696)"],
     "$id": 32706,
     "$reviewed": {
       "ar-EG": "3034c209",
@@ -3430,7 +3407,7 @@
     "de-DE": "Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet",
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(14657-14677)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(14716-14736)"],
     "$id": 32707,
     "$reviewed": {
       "ar-EG": "6d0d0382",
@@ -3454,7 +3431,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15069-15077)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15128-15136)"],
     "$id": 39825,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -3478,7 +3455,7 @@
     "de-DE": "Aufzufüllen: {count}",
     "fr-FR": "À réapprovisionner: {count}",
     "ko-KR": "보충 할:{count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15548-15563)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15607-15622)"],
     "$id": 39826,
     "$reviewed": {
       "ar-EG": "62b0be92",
@@ -3502,7 +3479,7 @@
     "de-DE": "Leerlauf",
     "fr-FR": "Inactif",
     "ko-KR": "게으른",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15742-15748)"],
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15801-15807)"],
     "$id": 3912,
     "$reviewed": {
       "ar-EG": "4a2d31a1",
@@ -3516,29 +3493,57 @@
       "ru-RU": "5813a9dd"
     }
   },
-  "待补暂停: {count}": {
-    "en-US": "Pending suspension: {count}",
-    "es-ES": "Suspensión pendiente: {count}",
-    "ar-EG": "تعليق معلق: {count}",
-    "pt-PT": "Suspensão pendente: {count}",
-    "ru-RU": "Дополнение приостановлено: {count}",
-    "ja-JP": "保留中の一時停止:{count}",
-    "de-DE": "Ausstehende Aussetzung: {count}",
-    "fr-FR": "Suspension en cours: {count}",
-    "ko-KR": "일시 중단 보류 중:{count}",
-    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(15993-16010)"],
-    "$id": 39827,
-    "$reviewed": {
-      "ar-EG": "248b0e43",
-      "de-DE": "0477bd6a",
-      "en-US": "917dc890",
-      "es-ES": "cd05170f",
-      "fr-FR": "0860fe8f",
-      "ja-JP": "92a06302",
-      "ko-KR": "620079dd",
-      "pt-PT": "b8eeb231",
-      "ru-RU": "b3959aa6"
-    }
+  "画面识别组件暂未就绪，后台补全已暂停": {
+    "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
+    "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
+    "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
+    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
+    "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
+    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
+    "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
+    "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16065-16087)"],
+    "$id": 37496
+  },
+  "已手动暂停后台补全": {
+    "en-US": "Background completion has been manually paused",
+    "es-ES": "La finalización en segundo plano se ha pausado manualmente",
+    "ar-EG": "تم إيقاف إكمال الخلفية مؤقتًا يدويًا",
+    "pt-PT": "A conclusão em segundo plano foi pausada manualmente",
+    "ru-RU": "Фоновое завершение приостановлено вручную",
+    "ja-JP": "バックグラウンド完了が手動で一時停止されました",
+    "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
+    "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
+    "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16157-16170)"],
+    "$id": 37497
+  },
+  "识别组件未就绪: {count}": {
+    "en-US": "Identify component not ready: {count}",
+    "es-ES": "Identificar el componente que no está listo: {count}",
+    "ar-EG": "تحديد المكون غير جاهز: {count}",
+    "pt-PT": "Identifique o componente que não está pronto: {count}",
+    "ru-RU": "Определите, что компонент не готов: {count}",
+    "ja-JP": "準備ができていないコンポーネントを特定します: {count}",
+    "de-DE": "Komponente identifizieren, die nicht bereit ist: {count}",
+    "fr-FR": "Identifiez le composant non prêt : {count}",
+    "ko-KR": "준비되지 않은 구성 요소 식별: {count}",
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16376-16396)"],
+    "$id": 37499
+  },
+  "待补已暂停: {count}": {
+    "en-US": "Backlog has been suspended: {count}",
+    "es-ES": "El trabajo pendiente se ha suspendido: {count}",
+    "ar-EG": "تم تعليق الأعمال المتراكمة: {count}",
+    "pt-PT": "O backlog foi suspenso: {count}",
+    "ru-RU": "Журнал невыполненной работы приостановлен: {count}",
+    "ja-JP": "バックログが一時停止されました: {count}",
+    "de-DE": "Rückstand wurde ausgesetzt: {count}",
+    "fr-FR": "Le carnet de commandes a été suspendu : {count}",
+    "ko-KR": "백로그가 일시 중지되었습니다: {count}",
+    "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16553-16571)"],
+    "$id": 37500
   },
   "AI服务出现异常，点击查看详情与修复方案": {
     "en-US": "An abnormality occurs in the AI service. Click to view details and repair plan.",

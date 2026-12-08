@@ -1022,9 +1022,15 @@ export function AnalysisQueueContent({
               >
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-foreground truncate">
-                    {snapshot.videoBackfill.current
+                    {snapshot.videoBackfill.running && snapshot.videoBackfill.current
                       ? `${snapshot.videoBackfill.current.workspaceName ? `【${snapshot.videoBackfill.current.workspaceName}】` : ''}${snapshot.videoBackfill.current.fileName}`
-                      : t('后台视频补全等待中')}
+                      : snapshot.videoBackfill.pauseReason === 'main_queue' || snapshot.running
+                        ? t('正在分析新文件，后台补全自动让路中')
+                        : snapshot.videoBackfill.pauseReason === 'visual_breaker'
+                          ? t('画面识别组件暂未就绪，后台补全已暂停')
+                          : snapshot.videoBackfill.userPaused
+                            ? t('已手动暂停后台补全')
+                            : t('后台视频补全等待中')}
                   </div>
                   <div className="text-[11px] text-muted-foreground truncate">
                     {t('待补 {videos} 个长视频（剩余 {slices} 段）', {

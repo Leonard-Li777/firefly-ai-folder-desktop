@@ -48,6 +48,19 @@ import {
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
 
+/** 切换或卸载视频预览前同步切断 Chromium 媒体管线与底层连接，避免大文件/软解流残留解码器导致界面假死 */
+function releaseVideoElementMedia(video: HTMLVideoElement | null): void {
+  if (!video) return
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
+  try {
+    if (!video.paused) video.pause()
+    video.removeAttribute('src')
+    video.load()
+  } catch {
+    // 兼容无原生多媒体实现的单测或受限环境
+  }
+}
+
 export const FilePreview: React.FC<FilePreviewProps> = ({
   filePath,
   fileName,
@@ -269,6 +282,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   /** Level 2 失败统一回落 Level 3：先释放会话，再复用 v1.7 静态帧 + 外部跳轴 */
   const fallbackToStatic = () => {
+    releaseVideoElementMedia(videoRef.current)
     seekOpGenRef.current += 1
     watchdogGenRef.current += 1
     const session = streamSessionRef.current
@@ -704,6 +718,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }, [currentTime, category, filePath])
 
+  // 切换视频或切换原生/软解 <video> 实例前，精准切断即将离场的旧 <video> 媒体管线（不误伤新挂载节点）
+  useEffect(() => {
+    const outgoingVideo = videoRef.current
+    return () => {
+      releaseVideoElementMedia(outgoingVideo)
+    }
+  }, [filePath, category, streamSession?.streamId])
+
   // 组件卸载或切文件时，将当前播放进度回写至 Store，确保分栏与全屏无缝接力
   useEffect(() => {
     return () => {
@@ -980,10 +1002,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       const videoSidePanelClasses = !hasVideoSidePanel
         ? 'hidden'
         : isSideBySide === true
-          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col gap-2.5 overflow-hidden shrink-0'
+          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col justify-center gap-2.5 overflow-hidden shrink-0'
           : isSideBySide === false
             ? 'w-full max-w-2xl shrink-0 flex flex-col gap-2 overflow-hidden'
-            : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full flex flex-col gap-2.5 overflow-hidden'
+            : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full @[600px]/preview:justify-center flex flex-col gap-2.5 overflow-hidden'
 
       const multimodalBoxClasses =
         isSideBySide === true
@@ -996,12 +1018,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         isSideBySide === true
           ? multimodalContent
             ? 'w-full max-w-none max-h-[42%] shrink-0'
-            : 'w-full max-w-none flex-1 min-h-0'
+            : 'w-full max-w-none max-h-full shrink-0'
           : isSideBySide === false
             ? 'w-full max-w-none shrink-0'
             : multimodalContent
               ? 'w-full max-w-none shrink-0 @[600px]/preview:max-h-[42%]'
-              : 'w-full max-w-none shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0 @[600px]/preview:shrink'
+              : 'w-full max-w-none shrink-0 @[600px]/preview:max-h-full'
 
       // 仅在明确判定为竖排（isSideBySide === false）时施加内联 maxHeight，
       // 避免 isSideBySide === null 初始兜底态覆盖 CSS 容器查询 @[600px]/preview；
@@ -1050,7 +1072,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                   )}
                 >
                   <video
-                    key="stream-video"
+                    key={`stream-video-${streamSession.streamId}`}
                     ref={videoRef}
                     src={streamSession.streamUrl}
                     controls={false}
@@ -1110,7 +1132,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 </div>
               ) : (
                 <video
-                  key="native-video"
+                  key={`native-video-${filePath}`}
                   ref={videoRef}
                   src={fileUrl}
                   controls
@@ -1168,12 +1190,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
               {/* 命中切片指示条与跳轴胶囊 */}
               {(hasHighlight || typeof currentTime === 'number') && (
                 <div className="w-full max-w-2xl shrink-0 px-3 py-2 bg-muted/60 rounded-lg border border-border/60 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-primary font-medium">
-                      <span className="material-icons text-[14px]">play_circle</span>
-                      <span>{t('已定位至匹配片段')}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5 text-primary font-medium min-w-0">
+                      <span className="material-icons text-[14px] shrink-0">play_circle</span>
+                      <span className="whitespace-nowrap">{t('已定位至匹配片段')}</span>
                       {startSec !== undefined && endSec !== undefined && (
-                        <span className="font-mono text-[11px] bg-primary/10 px-1.5 py-0.5 rounded text-primary">
+                        <span className="font-mono text-[11px] bg-primary/10 px-1.5 py-0.5 rounded text-primary whitespace-nowrap shrink-0">
                           {formatVideoTimestamp(startSec)} - {formatVideoTimestamp(endSec)}
                         </span>
                       )}
@@ -1182,9 +1204,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                       <button
                         type="button"
                         onClick={() => jumpToTime(startSec)}
-                        className="text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5"
+                        className="text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center gap-0.5 whitespace-nowrap shrink-0 ml-auto"
                       >
-                        <span className="material-icons text-[12px]">replay</span>
+                        <span className="material-icons text-[12px] shrink-0">replay</span>
                         {t('重新播放片段')}
                       </button>
                     )}

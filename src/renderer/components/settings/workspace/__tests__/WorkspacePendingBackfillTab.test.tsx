@@ -51,30 +51,35 @@ vi.mock('../../../../stores/tier-store', async () => {
   }
 })
 
+const createDefaultQueueSnapshot = () => ({
+  running: false,
+  items: [] as any[],
+  videoBackfill: {
+    running: true,
+    userPaused: false,
+    pauseReason: undefined as 'user' | 'visual_breaker' | 'main_queue' | undefined,
+    pendingVideoCount: 1,
+    pendingSliceCount: 4,
+    current: {
+      fileFingerprint: 'fp_v1',
+      workspaceId: 7,
+      fileName: 'vlog_30m.mp4',
+      filePath: 'D:\\media\\vlog_30m.mp4',
+      completedSlices: 2,
+      targetSlices: 6,
+      totalSlices: 6,
+      currentSliceIndex: 2,
+      progressPct: 42
+    }
+  }
+})
+
+let mockQueueSnapshot = createDefaultQueueSnapshot()
+
 vi.mock('../../../../stores/analysis-queue-store', () => ({
   useAnalysisQueueStore: (selector: any) =>
     selector({
-      snapshot: {
-        running: false,
-        items: [],
-        videoBackfill: {
-          running: true,
-          userPaused: false,
-          pendingVideoCount: 1,
-          pendingSliceCount: 4,
-          current: {
-            fileFingerprint: 'fp_v1',
-            workspaceId: 7,
-            fileName: 'vlog_30m.mp4',
-            filePath: 'D:\\media\\vlog_30m.mp4',
-            completedSlices: 2,
-            targetSlices: 6,
-            totalSlices: 6,
-            currentSliceIndex: 2,
-            progressPct: 42
-          }
-        }
-      }
+      snapshot: mockQueueSnapshot
     })
 }))
 
@@ -570,5 +575,51 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     // 实际挂载的按钮数远小于总条数（视口 + overscan 仅几十条以内）
     expect(screen.getAllByText('优先补全此文件').length).toBeLessThan(30)
     expect(screen.getAllByText('立即补全').length).toBeLessThan(30)
+  })
+
+  it('V-11: 视觉识别组件未就绪导致暂停时，顶部状态条明确展示暂停原因', async () => {
+    mockQueueSnapshot = {
+      running: false,
+      items: [],
+      videoBackfill: {
+        running: false,
+        userPaused: true,
+        pauseReason: 'visual_breaker',
+        pendingVideoCount: 1,
+        pendingSliceCount: 2,
+        current: undefined as any
+      }
+    }
+    mockFetchVideos.mockResolvedValue({
+      success: true,
+      workspaceId: 1,
+      effectiveLimitSec: 1800,
+      items: [
+        {
+          workspaceFileId: 11,
+          fileFingerprint: 'fp_breaker_pause',
+          path: 'G:\\videos\\movie.avi',
+          name: 'movie.avi',
+          completedSlices: 1,
+          targetSlices: 3,
+          totalSlices: 3,
+          completedDurationSec: 300,
+          targetDurationSec: 900,
+          totalDurationSec: 900,
+          failedSlices: 0
+        }
+      ],
+      snapshot: mockQueueSnapshot.videoBackfill
+    })
+
+    try {
+      render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
+
+      await waitFor(() => {
+        expect(screen.getByText('画面识别组件暂未就绪，后台补全已暂停')).toBeTruthy()
+      })
+    } finally {
+      mockQueueSnapshot = createDefaultQueueSnapshot()
+    }
   })
 })

@@ -10,12 +10,12 @@
 
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { app, net, protocol } from 'electron'
+import { app, protocol } from 'electron'
 import { isSubPath, isPathEqual, logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { thumbnailService } from '../filesystem/thumbnail-service'
 import { isDatabaseGateReady } from '../../main/region-lifecycle'
+import { classifyLocalFileFsError, createLocalFileRangeResponse } from './local-file-range-response'
 
 export const FF_MEDIA_SCHEME = 'ff-media'
 
@@ -44,7 +44,12 @@ function buildCorsHeaders(
   isDev?: boolean
 ): Record<string, string> {
   const allowedOrigin = resolveAllowedMediaCorsOrigin(request.headers.get('origin'), { isDev })
-  if (!allowedOrigin) return { ...extra }
+  if (!allowedOrigin) {
+    return {
+      ...extra,
+      Vary: 'Origin'
+    }
+  }
   return {
     ...extra,
     'Access-Control-Allow-Origin': allowedOrigin,
@@ -56,7 +61,6 @@ export interface LocalMediaProtocolDeps {
   getWorkspacePaths?: () => Promise<string[]>
   getCommonThumbnailsDir?: () => string
   getAppResourceDir?: () => string
-  fetchFile?: (fileUrl: string, headers: Headers) => Promise<Response>
   isDev?: boolean
   isDatabaseGateReady?: () => boolean
 }
@@ -157,31 +161,58 @@ export class LocalMediaProtocolService {
     return roots
   }
 
-  private async resolveRealpathOrNull(targetPath: string): Promise<string | null> {
+  private async resolveRootRealpathOrNull(targetPath: string): Promise<string | null> {
     try {
       return await fs.promises.realpath(targetPath)
-    } catch {
+    } catch (err: unknown) {
+      const classified = classifyLocalFileFsError(err)
+      if (classified.shouldWarn) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[LocalMediaProtocolService] 解析白名单根目录 realpath 失败 (${classified.code}): ${targetPath}`
+        )
+      }
       return null
     }
+  }
+
+  private buildFsErrorResponse(
+    request: Request,
+    isDev: boolean,
+    err: unknown,
+    actionLabel: string,
+    targetPath: string
+  ): Response {
+    const classified = classifyLocalFileFsError(err)
+    if (classified.shouldWarn) {
+      logger.warn(
+        LogCategory.MAIN,
+        `[LocalMediaProtocolService] ${actionLabel}失败 (${classified.code}): ${targetPath}`
+      )
+    }
+    return new Response(
+      classified.status === 404
+        ? 'File not found'
+        : classified.status === 403
+          ? 'Forbidden'
+          : 'Internal Media Protocol Error',
+      {
+        status: classified.status,
+        headers: buildCorsHeaders(request, {}, isDev)
+      }
+    )
   }
 
   private async isAllowedRealPath(realTarget: string, roots: string[]): Promise<boolean> {
     for (const root of roots) {
       if (!root) continue
-      const realRoot = await this.resolveRealpathOrNull(path.resolve(root))
+      const realRoot = await this.resolveRootRealpathOrNull(path.resolve(root))
       if (!realRoot) continue
       if (isPathEqual(realRoot, realTarget) || isSubPath(realRoot, realTarget)) {
         return true
       }
     }
     return false
-  }
-
-  private fetchFile(fileUrl: string, headers: Headers): Promise<Response> {
-    if (this.deps.fetchFile) {
-      return this.deps.fetchFile(fileUrl, headers)
-    }
-    return net.fetch(fileUrl, { headers })
   }
 
   private isDevMode(): boolean {
@@ -191,7 +222,8 @@ export class LocalMediaProtocolService {
   public async handleRequest(request: Request): Promise<Response> {
     const isDev = this.isDevMode()
     try {
-      if (request.method === 'OPTIONS') {
+      const method = request.method.toUpperCase()
+      if (method === 'OPTIONS') {
         const corsHeaders = buildCorsHeaders(
           request,
           {
@@ -204,6 +236,13 @@ export class LocalMediaProtocolService {
         return new Response(null, {
           status: 204,
           headers: corsHeaders
+        })
+      }
+
+      if (method !== 'GET' && method !== 'HEAD') {
+        return new Response('Method Not Allowed', {
+          status: 405,
+          headers: buildCorsHeaders(request, { Allow: 'GET, HEAD, OPTIONS' }, isDev)
         })
       }
 
@@ -224,13 +263,12 @@ export class LocalMediaProtocolService {
       }
 
       const resolvedTarget = path.resolve(rawPath)
-      // fail-closed：先解析物理真实路径，解析失败直接按 404/拒绝处理，严禁回退逻辑路径绕过符号链接检查
-      const realTarget = await this.resolveRealpathOrNull(resolvedTarget)
-      if (!realTarget) {
-        return new Response('File not found', {
-          status: 404,
-          headers: buildCorsHeaders(request, {}, isDev)
-        })
+      // fail-closed：先解析物理真实路径，解析失败按系统错误码分类（严禁回退逻辑路径绕过符号链接检查，也严禁吞掉非 ENOENT 异常）
+      let realTarget: string
+      try {
+        realTarget = await fs.promises.realpath(resolvedTarget)
+      } catch (err: unknown) {
+        return this.buildFsErrorResponse(request, isDev, err, '解析媒体 realpath ', resolvedTarget)
       }
 
       if (!this.hasLoadedWorkspaces) {
@@ -258,39 +296,29 @@ export class LocalMediaProtocolService {
       let stat: fs.Stats
       try {
         stat = await fs.promises.stat(realTarget)
-      } catch {
-        return new Response('File not found', {
-          status: 404,
-          headers: buildCorsHeaders(request, {}, isDev)
-        })
+      } catch (err: unknown) {
+        return this.buildFsErrorResponse(request, isDev, err, '读取媒体元数据', realTarget)
       }
-      if (stat.isDirectory()) {
+      if (!stat.isFile()) {
         return new Response('File not found', {
           status: 404,
           headers: buildCorsHeaders(request, {}, isDev)
         })
       }
 
-      const fileResponse = await this.fetchFile(
-        pathToFileURL(realTarget).toString(),
-        request.headers
+      const extraHeaders = buildCorsHeaders(
+        request,
+        {
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges'
+        },
+        isDev
       )
-      const headers = new Headers(fileResponse.headers)
-      const allowedOrigin = resolveAllowedMediaCorsOrigin(request.headers.get('origin'), { isDev })
-      if (allowedOrigin) {
-        headers.set('Access-Control-Allow-Origin', allowedOrigin)
-        headers.set('Vary', 'Origin')
-      } else {
-        headers.delete('Access-Control-Allow-Origin')
-      }
-      headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS')
-      headers.set('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges')
-      headers.set('Accept-Ranges', 'bytes')
-
-      return new Response(fileResponse.body, {
-        status: fileResponse.status,
-        statusText: fileResponse.statusText,
-        headers
+      return createLocalFileRangeResponse({
+        request,
+        filePath: realTarget,
+        stat,
+        extraHeaders
       })
     } catch (error: any) {
       logger.warn(LogCategory.MAIN, `[LocalMediaProtocolService] 媒体流读取失败: ${error?.message}`)
