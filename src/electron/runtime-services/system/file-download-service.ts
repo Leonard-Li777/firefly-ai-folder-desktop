@@ -860,15 +860,132 @@ export class DualTrackSourceRouter {
 
 const UTF8_FATAL_DECODER = new TextDecoder('utf-8', { fatal: true })
 
+/** 计算标准 IEEE 802.3 CRC-32（用于校验 Info-ZIP 0x7075 Unicode Path 扩展字段 NameCRC32） */
+function computeCrc32(buf: Uint8Array): number {
+  let crc = 0xffffffff
+  for (let i = 0; i < buf.length; i++) {
+    crc ^= buf[i]
+    for (let j = 0; j < 8; j++) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0)
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0
+}
+
 /**
- * 依据 ZIP 通用位 11 (UTF-8 flag / EFS) 与原始字节解码条目名：
+ * 解析 ZIP Extra Field 中的 Info-ZIP Unicode Path (0x7075)：
+ * 当 Version === 1 且 NameCRC32 与 rawEntryName 的 CRC-32 一致时返回 UTF-8 路径，否则返回 null。
+ */
+export function parseInfoZipUnicodePathExtraField(
+  extraField: Buffer | Uint8Array | undefined,
+  rawEntryName: Buffer | Uint8Array
+): string | null {
+  if (!extraField || extraField.length < 9) return null
+  const extra = Buffer.isBuffer(extraField) ? extraField : Buffer.from(extraField)
+  const rawBuf = Buffer.isBuffer(rawEntryName) ? rawEntryName : Buffer.from(rawEntryName)
+  const expectedCrc = computeCrc32(rawBuf)
+  let offset = 0
+  while (offset + 4 <= extra.length) {
+    const headerId = extra.readUInt16LE(offset)
+    const dataSize = extra.readUInt16LE(offset + 2)
+    const dataStart = offset + 4
+    const dataEnd = dataStart + dataSize
+    if (dataEnd > extra.length) break
+    if (headerId === 0x7075 && dataSize >= 5) {
+      const version = extra.readUInt8(dataStart)
+      const nameCrc32 = extra.readUInt32LE(dataStart + 1)
+      if (version === 1 && nameCrc32 === expectedCrc) {
+        const unicodeBytes = extra.subarray(dataStart + 5, dataEnd)
+        if (unicodeBytes.length > 0) {
+          return Buffer.from(unicodeBytes).toString('utf8')
+        }
+      }
+    }
+    offset = dataEnd
+  }
+  return null
+}
+
+/**
+ * 从 ZIP Central Directory 轻量读取每个条目的原始 extraField（仅读取 EOCD + CD 字节，避免全文件读入内存），
+ * 用于补齐 unzipper 仅解析 0x0001 ZIP64 而丢弃 0x7075 Info-ZIP Unicode Path 的缺口。
+ */
+async function readZipCentralDirectoryExtraFields(zipFilePath: string): Promise<Buffer[]> {
+  let fh: fs.promises.FileHandle | null = null
+  try {
+    fh = await fs.promises.open(zipFilePath, 'r')
+    const stat = await fh.stat()
+    if (stat.size < 22) return []
+    const tailLen = Math.min(stat.size, 65557)
+    const tailBuf = Buffer.alloc(tailLen)
+    await fh.read(tailBuf, 0, tailLen, stat.size - tailLen)
+
+    let eocdPos = -1
+    for (let i = tailLen - 22; i >= 0; i--) {
+      if (tailBuf.readUInt32LE(i) === 0x06054b50) {
+        eocdPos = i
+        break
+      }
+    }
+    if (eocdPos < 0) return []
+
+    const totalEntries = tailBuf.readUInt16LE(eocdPos + 10)
+    const cdSize = tailBuf.readUInt32LE(eocdPos + 12)
+    const cdOffset = tailBuf.readUInt32LE(eocdPos + 16)
+    if (
+      totalEntries === 0xffff ||
+      cdSize === 0xffffffff ||
+      cdOffset === 0xffffffff ||
+      cdSize === 0 ||
+      cdOffset + cdSize > stat.size
+    ) {
+      return []
+    }
+
+    const cdBuf = Buffer.alloc(cdSize)
+    await fh.read(cdBuf, 0, cdSize, cdOffset)
+
+    const extras: Buffer[] = []
+    let pos = 0
+    while (pos + 46 <= cdBuf.length && extras.length < totalEntries) {
+      if (cdBuf.readUInt32LE(pos) !== 0x02014b50) break
+      const nameLen = cdBuf.readUInt16LE(pos + 28)
+      const extraLen = cdBuf.readUInt16LE(pos + 30)
+      const commentLen = cdBuf.readUInt16LE(pos + 32)
+      const extraStart = pos + 46 + nameLen
+      const extraEnd = extraStart + extraLen
+      if (extraEnd > cdBuf.length) break
+      extras.push(
+        extraLen > 0 ? Buffer.from(cdBuf.subarray(extraStart, extraEnd)) : Buffer.alloc(0)
+      )
+      pos = extraEnd + commentLen
+    }
+    return extras
+  } catch (err) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[Extract] 读取 ZIP Central Directory extraField 失败 (${zipFilePath}):`,
+      err
+    )
+    return []
+  } finally {
+    if (fh) {
+      await fh.close().catch(() => undefined)
+    }
+  }
+}
+
+/**
+ * 依据 ZIP Extra Field (0x7075)、通用位 11 (UTF-8 flag / EFS) 与原始字节解码条目名：
+ * - 优先解析 extraField 中的 0x7075 (Info-ZIP Unicode Path)，CRC 校验通过即直接采用其 UTF-8 路径；
  * - 若 flags_efs === true，直接按 UTF-8 解码；
- * - 若 flags_efs === false，纯 ASCII 直接 UTF-8；含非 ASCII 字节时先用严格 UTF-8 (`fatal: true`) 探测，
+ * - 若 flags_efs === false 且缺失 0x7075，纯 ASCII 直接 UTF-8；含非 ASCII 字节时先用严格 UTF-8 (`fatal: true`) 探测，
  *   通过且无孤立拉丁怪字符误撞（含 CJK 字符或无 `\u0080-\u024F`）时采纳 UTF-8，否则按 CP936 (GBK) 解码。
  */
 export function decodeZipEntryName(entry: {
   rawEntryName?: Buffer | Uint8Array
   entryName: string
+  extraField?: Buffer | Uint8Array
   header?: { flags_efs?: boolean }
 }): string {
   const raw = entry.rawEntryName
@@ -876,6 +993,10 @@ export function decodeZipEntryName(entry: {
     return entry.entryName
   }
   const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw)
+  const unicodeFromExtra = parseInfoZipUnicodePathExtraField(entry.extraField, buf)
+  if (unicodeFromExtra) {
+    return unicodeFromExtra
+  }
   if (entry.header?.flags_efs) {
     return buf.toString('utf8')
   }
@@ -926,23 +1047,31 @@ export async function safeExtractZip(
   try {
     const unzipper = await getUnzipper()
     const directory = await unzipper.Open.file(zipFilePath)
+    const cdExtraFields = await readZipCentralDirectoryExtraFields(zipFilePath)
 
     // 统一收敛至 unzipper 单通道：
     // 1. 顺序遍历 directory.files 天然支持重复条目（LWW 后写覆盖），无需系统 tar 子进程回退；
-    // 2. 使用 entry.pathBuffer + vars.flags 位 11 (EFS) 经 decodeZipEntryName 处理缺失 0x7075 扩展字段时的 CP936/UTF-8 编码边界；
+    // 2. 优先解析 Central Directory 0x7075 (Info-ZIP Unicode Path，CRC 校验通过直接采用 UTF-8)，
+    //    仅在缺失 0x7075 且 EFS=false 时回退 pathBuffer 经 decodeZipEntryName 处理 CP936/UTF-8 编码边界；
     // 3. 每个条目落地前均经过 safeResolveZipEntry 防 ZipSlip / ADS / 设备名 / 兄弟前缀越界门禁。
-    for (const entry of directory.files) {
+    for (let entryIdx = 0; entryIdx < directory.files.length; entryIdx++) {
+      const entry = directory.files[entryIdx]
       const entryAny = entry as unknown as {
         path: string
         pathBuffer?: Buffer | Uint8Array
+        extraField?: Buffer | Uint8Array
         type?: string
+        flags?: number
+        isUnicode?: boolean
         vars?: { flags?: number }
         stream: () => NodeJS.ReadableStream
       }
-      const flagsEfs = Boolean((entryAny.vars?.flags ?? 0) & 0x0800)
+      const rawFlags = entryAny.flags ?? entryAny.vars?.flags ?? 0
+      const flagsEfs = Boolean((rawFlags & 0x0800) !== 0 || entryAny.isUnicode)
       const entryName = decodeZipEntryName({
         rawEntryName: entryAny.pathBuffer,
         entryName: entryAny.path,
+        extraField: entryAny.extraField ?? cdExtraFields[entryIdx],
         header: { flags_efs: flagsEfs }
       })
       const targetPath = safeResolveZipEntry(tmpDir, entryName)

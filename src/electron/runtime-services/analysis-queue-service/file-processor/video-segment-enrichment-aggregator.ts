@@ -243,9 +243,9 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
         start_pts_sec?: number
       }>) || []
   } catch (err) {
-    logger.debug(
+    logger.warn(
       LogCategory.ANALYSIS_QUEUE,
-      `[视频补全标签聚合] 读取数据库状态跳过 (file=${fileFingerprint}):`,
+      `[视频补全标签聚合] 读取数据库状态失败，跳过聚合 (fileFingerprint=${fileFingerprint}):`,
       err
     )
     return emptyResult

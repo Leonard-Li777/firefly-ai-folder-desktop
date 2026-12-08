@@ -437,20 +437,6 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     ResourceLocator.resolveAsset(bootImageName) ||
     path.join(ResourceLocator.getBaseResourceDir(), 'assets', bootImageName)
 
-  let bootImageDataUrl = ''
-  try {
-    if (fs.existsSync(bootImagePath)) {
-      const ext = path.extname(bootImagePath).toLowerCase()
-      const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'
-      bootImageDataUrl = `data:${mime};base64,${fs.readFileSync(bootImagePath).toString('base64')}`
-    }
-  } catch (err: any) {
-    logger.warn(
-      LogCategory.MAIN,
-      `[createSplash] 读取启动背景图失败 (${bootImagePath}): ${err?.message ?? err}`
-    )
-  }
-
   splashWindow.once('show', () => {
     mark('splash:shown')
   })
@@ -459,9 +445,27 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     mark('splash:shown')
   }
 
-  void splashWindow.loadURL(
-    `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageDataUrl, initialMessage))}`
-  )
+  void (async () => {
+    let bootImageDataUrl = ''
+    try {
+      const buf = await fs.promises.readFile(bootImagePath)
+      const ext = path.extname(bootImagePath).toLowerCase()
+      const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'
+      bootImageDataUrl = `data:${mime};base64,${buf.toString('base64')}`
+    } catch (err: any) {
+      if (err?.code !== 'ENOENT') {
+        logger.warn(
+          LogCategory.MAIN,
+          `[createSplash] 读取启动背景图失败 (${bootImagePath}): ${err?.message ?? err}`
+        )
+      }
+    }
+    if (!splashWindow.isDestroyed()) {
+      await splashWindow.loadURL(
+        `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageDataUrl, initialMessage))}`
+      )
+    }
+  })()
 
   splashWindow.once('ready-to-show', () => {
     logger.debug(LogCategory.MAIN, `[createSplash] 显示启动画面 (使用 ${bootImageName})`)

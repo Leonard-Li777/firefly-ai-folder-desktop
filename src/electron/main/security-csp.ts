@@ -12,19 +12,17 @@ import type { Session } from 'electron'
 
 export interface BuildCspOptions {
   isDev: boolean
-  /** 可选自定义 PostHog Origin（默认从 VITE_POSTHOG_HOST 解析，回落 https://app.posthog.com） */
+  /** 可选自定义 PostHog Origin（默认从 VITE_POSTHOG_HOST 解析；未配置或非法时返回空串，绝不越权放行） */
   posthogOrigin?: string
 }
 
-const DEFAULT_POSTHOG_ORIGIN = 'https://app.posthog.com'
-
 export function resolvePosthogOrigin(rawHost?: string): string {
   const candidate = (rawHost ?? process.env.VITE_POSTHOG_HOST ?? '').trim()
-  if (!candidate) return DEFAULT_POSTHOG_ORIGIN
+  if (!candidate) return ''
   try {
     return new URL(candidate).origin
   } catch {
-    return DEFAULT_POSTHOG_ORIGIN
+    return ''
   }
 }
 
@@ -33,12 +31,13 @@ export function resolvePosthogOrigin(rawHost?: string): string {
  */
 export function buildCspHeader(options: BuildCspOptions): string {
   const posthogOrigin = resolvePosthogOrigin(options.posthogOrigin)
+  const posthogSuffix = posthogOrigin ? ` ${posthogOrigin}` : ''
   const scriptSrc = options.isDev
     ? "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"
     : "script-src 'self' 'wasm-unsafe-eval'"
   const connectSrc = options.isDev
-    ? `connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:* blob: data: ff-media: ff-thumb: ff-preview: https://modelscope.cn https://huggingface.co ${posthogOrigin}`
-    : `connect-src 'self' blob: data: ff-media: ff-thumb: ff-preview: https://modelscope.cn https://huggingface.co ${posthogOrigin}`
+    ? `connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:* blob: data: ff-media: ff-thumb: ff-preview: https://modelscope.cn https://huggingface.co${posthogSuffix}`
+    : `connect-src 'self' blob: data: ff-media: ff-thumb: ff-preview: https://modelscope.cn https://huggingface.co${posthogSuffix}`
 
   return [
     "default-src 'self'",

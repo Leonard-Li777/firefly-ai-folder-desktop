@@ -66,14 +66,41 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
       fetchFile: mockFetch
     })
 
-    // 1. 白名单内文件正常流式放行并带 CORS/Range 头
+    // 1. 白名单内文件 + 白名单 Origin (ff-app://renderer) 正常流式放行并精准回显 CORS/Range 头
     const allowedPath = path.join(workspaceDir, 'sample.png')
     const okRes = await service.handleRequest(
-      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`)
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'ff-app://renderer' }
+      })
     )
     expect(okRes.status).toBe(200)
-    expect(okRes.headers.get('Access-Control-Allow-Origin')).toBe('*')
+    expect(okRes.headers.get('Access-Control-Allow-Origin')).toBe('ff-app://renderer')
     expect(okRes.headers.get('Accept-Ranges')).toBe('bytes')
+
+    // 1b. 开发态本地回环 Origin (127.0.0.1 / localhost) 放行，第三方/沙箱/空 Origin 严禁输出通配 *
+    const devOriginRes = await service.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'http://127.0.0.1:5173' }
+      })
+    )
+    expect(devOriginRes.status).toBe(200)
+    expect(devOriginRes.headers.get('Access-Control-Allow-Origin')).toBe('http://127.0.0.1:5173')
+
+    const sandboxOriginRes = await service.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'ff-preview://sandbox' }
+      })
+    )
+    expect(sandboxOriginRes.status).toBe(200)
+    expect(sandboxOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+
+    const evilOriginRes = await service.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'https://evil.example' }
+      })
+    )
+    expect(evilOriginRes.status).toBe(200)
+    expect(evilOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
 
     // 2. 白名单外绝对路径返回 403
     const outsidePath = path.join(outsideDir, 'secret.txt')
@@ -93,11 +120,39 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     const missingRes = await service.handleRequest(new Request('ff-media://local'))
     expect(missingRes.status).toBe(400)
 
-    // 5. OPTIONS 预检返回 204
+    // 5. OPTIONS 预检返回 204，且同样执行 Origin 白名单收敛
     const optRes = await service.handleRequest(
-      new Request('ff-media://local', { method: 'OPTIONS' })
+      new Request('ff-media://local', {
+        method: 'OPTIONS',
+        headers: { Origin: 'ff-app://renderer' }
+      })
     )
     expect(optRes.status).toBe(204)
+    expect(optRes.headers.get('Access-Control-Allow-Origin')).toBe('ff-app://renderer')
+
+    const optEvilRes = await service.handleRequest(
+      new Request('ff-media://local', {
+        method: 'OPTIONS',
+        headers: { Origin: 'ff-preview://sandbox' }
+      })
+    )
+    expect(optEvilRes.status).toBe(204)
+    expect(optEvilRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+
+    // 6. 工作区内指向白名单外文件的 symlink / junction 必须被 realpath 校验返回 403 拦截
+    const linkDir = path.join(workspaceDir, 'escape-link')
+    fs.symlinkSync(outsideDir, linkDir, process.platform === 'win32' ? 'junction' : 'dir')
+    const escapedViaLink = path.join(linkDir, 'secret.txt')
+    const symlinkRes = await service.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(escapedViaLink)}`, {
+        headers: { Origin: 'ff-app://renderer' }
+      })
+    )
+    expect(symlinkRes.status).toBe(403)
+    expect(mockFetch).not.toHaveBeenCalledWith(
+      expect.stringContaining('secret.txt'),
+      expect.anything()
+    )
   })
 
   it('AppProtocolService 正确服务 HTML 并注入生产态严格 CSP，拦截 .. 越界穿越', async () => {
@@ -136,17 +191,33 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     // 非法 host 返回 403
     const badHostRes = await service.handleRequest(new Request('ff-app://evil/index.html'))
     expect(badHostRes.status).toBe(403)
+
+    // renderer 目录下指向外部目录的 symlink / junction 必须被 realpath 纵深防御拦截返回 403
+    const rendererLinkDir = path.join(rendererDir, 'escape-renderer')
+    fs.symlinkSync(outsideDir, rendererLinkDir, process.platform === 'win32' ? 'junction' : 'dir')
+    const rendererSymlinkRes = await service.handleRequest(
+      new Request('ff-app://renderer/escape-renderer/secret.txt')
+    )
+    expect(rendererSymlinkRes.status).toBe(403)
   })
 
-  it('buildCspHeader 严格区分开发态与生产态，且 EgressGuard 放行 ff-media:// 与 ff-app://', () => {
-    const prodCsp = buildCspHeader({ isDev: false })
+  it('buildCspHeader 严格区分开发态与生产态，空 VITE_POSTHOG_HOST 不越权放行，且 EgressGuard 放行 ff-media:// 与 ff-app://', () => {
+    const prodCsp = buildCspHeader({ isDev: false, posthogHost: '' })
     expect(prodCsp).toContain("script-src 'self' 'wasm-unsafe-eval'")
     expect(prodCsp).not.toContain('ws://127.0.0.1')
+    expect(prodCsp).not.toContain('app.posthog.com')
     expect(prodCsp).toContain('ff-media:')
 
-    const devCsp = buildCspHeader({ isDev: true })
+    const prodWithPosthog = buildCspHeader({
+      isDev: false,
+      posthogHost: 'https://eu.posthog.com/capture'
+    })
+    expect(prodWithPosthog).toContain('https://eu.posthog.com')
+
+    const devCsp = buildCspHeader({ isDev: true, posthogHost: '' })
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'")
     expect(devCsp).toContain('ws://127.0.0.1:*')
+    expect(devCsp).not.toContain('app.posthog.com')
 
     expect(EgressGuardService.isAllowedUrl('ff-media://local?path=D%3A%2Fdemo.png')).toBe(true)
     expect(EgressGuardService.isAllowedUrl('ff-app://renderer/index.html')).toBe(true)

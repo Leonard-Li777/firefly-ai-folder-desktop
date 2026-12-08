@@ -90,18 +90,39 @@ export class AppProtocolService {
         return new Response('Forbidden', { status: 403 })
       }
 
-      if (!fs.existsSync(resolvedPath) || fs.statSync(resolvedPath).isDirectory()) {
+      let realRoot: string
+      let realTarget: string
+      let stat: fs.Stats
+      try {
+        ;[realRoot, realTarget] = await Promise.all([
+          fs.promises.realpath(rootDir),
+          fs.promises.realpath(resolvedPath)
+        ])
+        stat = await fs.promises.stat(realTarget)
+      } catch {
+        return new Response('Not Found', { status: 404 })
+      }
+
+      if (!isSubPath(realRoot, realTarget)) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AppProtocolService] 拦截符号链接越界访问: ${decodedPathname} -> ${realTarget}`
+        )
+        return new Response('Forbidden', { status: 403 })
+      }
+
+      if (stat.isDirectory()) {
         return new Response('Not Found', { status: 404 })
       }
 
       const fileResponse = await this.fetchFile(
-        pathToFileURL(resolvedPath).toString(),
+        pathToFileURL(realTarget).toString(),
         request.headers
       )
       const headers = new Headers(fileResponse.headers)
 
       // HTML 文档响应直接附带生产态严格 CSP
-      if (resolvedPath.toLowerCase().endsWith('.html')) {
+      if (realTarget.toLowerCase().endsWith('.html')) {
         headers.set(
           'Content-Security-Policy',
           buildCspHeader({ isDev: false, posthogOrigin: this.deps.posthogOrigin })

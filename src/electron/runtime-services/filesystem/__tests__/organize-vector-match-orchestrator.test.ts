@@ -448,7 +448,8 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       ])
       expect(enMap['01-常用软件快捷方式/系统小工具']).toContain('System Maintenance')
 
-      // 2. 验证 execute() 中 buildDirectoryPrompt 实际接收到物化后的关键词
+      // 2. 验证 execute() 中 buildDirectoryPrompt 与 Stage 4 calculateFilePathsCosine 均接收到物化后的关键词
+      const cosineSpy = vi.spyOn(PathCosineService.getInstance(), 'calculateFilePathsCosine')
       await orchestrator.execute({
         fileIds: [],
         paths: ['01-常用软件快捷方式/系统小工具']
@@ -457,6 +458,16 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       expect(capturedPrompts[0]).toContain('系统小工具')
       expect(capturedPrompts[0]).toContain('系统维护与清理')
       expect(capturedPrompts[0]).toContain('安全防护工具')
+
+      expect(cosineSpy).toHaveBeenCalledTimes(1)
+      const cosineArg = cosineSpy.mock.calls[0]?.[0]
+      expect(cosineArg?.templateKeywordsMap?.['01-常用软件快捷方式/系统小工具']).toContain(
+        '系统维护与清理'
+      )
+      expect(cosineArg?.templateKeywordsMap?.['01-常用软件快捷方式/系统小工具']).toContain(
+        '安全防护工具'
+      )
+      cosineSpy.mockRestore()
     })
   })
 })
