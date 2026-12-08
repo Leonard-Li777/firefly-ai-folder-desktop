@@ -1,7 +1,10 @@
 import { LogCategory, logger, getFileCategory, FileCategory } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
-import { resolveWorkspaceEffectiveConfig } from './workspace-analysis-context'
+import {
+  resolveWorkspaceEffectiveConfig,
+  type EffectiveWorkspaceAIConfigResult
+} from './workspace-analysis-context'
 import {
   checkBasicDataCompleteness,
   resolveWorkspaceVideoDurationLimits
@@ -171,8 +174,64 @@ function isCleared(metaRaw: string | null, workspaceFileId?: number): boolean {
   }
 }
 
-/** 轻量扫描：横幅计数用，纯 DB 判定、跳过向量探活、忽略能力开关，性能优先 */
-export function scanRecoverableFilesLight(db: any, workspaceId: number): RecoverableFileItem[] {
+/** 轻量扫描能力门控选项（与 StageReusePlanner.evaluateRowCompleteness 同源对齐） */
+export interface LightScanCapabilityOptions {
+  /** 是否启用图片 OCR（未传时默认 true，保持单测向后兼容） */
+  enableImageOcr?: boolean
+  /** 是否启用 Office 首页封面（未传时默认 true，保持单测向后兼容） */
+  enableOfficeCover?: boolean
+  /** 是否有效启用语音转文字（未传时默认 true，保持单测向后兼容） */
+  asrEffectivelyEnabled?: boolean
+  /** 音频目标转写时长（秒，<= 0 时不计缺口） */
+  audioAnalysisDurationSec?: number
+  /** 视频目标转写时长（秒，<= 0 时不计缺口） */
+  videoAsrDurationSec?: number
+  /** 是否启用视频画面深度分析（未传时默认 true，保持单测向后兼容） */
+  videoVisualAnalysisEnabled?: boolean
+  /** 有效视频分析时长上限（秒）；传入有限值时仅统计 start_pts_sec < effectiveVideoLimitSec 的切片 */
+  effectiveVideoLimitSec?: number
+}
+
+/** 从工作区生效配置抽取轻量扫描门控参数（缺省字段保持 undefined，交由调用侧兜底） */
+export function buildLightScanOptionsFromEffectiveConfig(
+  effectiveConfig: EffectiveWorkspaceAIConfigResult,
+  computedLimits?: unknown
+): LightScanCapabilityOptions {
+  const params = effectiveConfig?.effectiveParams
+  const caps = effectiveConfig?.capabilities
+  const hasVideoLimit =
+    typeof params?.videoAnalyzeDurationSec === 'number' ||
+    typeof caps?.videoMaxAnalyzeSec === 'number'
+  const effectiveVideoLimitSec = hasVideoLimit
+    ? resolveWorkspaceVideoDurationLimits(effectiveConfig, computedLimits as any).effectiveLimitSec
+    : undefined
+
+  return {
+    enableImageOcr: typeof params?.enableImageOcr === 'boolean' ? params.enableImageOcr : undefined,
+    enableOfficeCover:
+      typeof params?.enableOfficeCover === 'boolean' ? params.enableOfficeCover : undefined,
+    asrEffectivelyEnabled:
+      typeof caps?.asrEffectivelyEnabled === 'boolean' ? caps.asrEffectivelyEnabled : undefined,
+    audioAnalysisDurationSec:
+      typeof params?.audioAnalysisDurationSec === 'number'
+        ? params.audioAnalysisDurationSec
+        : undefined,
+    videoAsrDurationSec:
+      typeof params?.videoAsrDurationSec === 'number' ? params.videoAsrDurationSec : undefined,
+    videoVisualAnalysisEnabled:
+      typeof caps?.videoVisualAnalysisEnabled === 'boolean'
+        ? caps.videoVisualAnalysisEnabled
+        : undefined,
+    effectiveVideoLimitSec
+  }
+}
+
+/** 轻量扫描：横幅计数用，纯 DB 判定、跳过向量探活，按工作区能力开关与文件分类精准门控 */
+export function scanRecoverableFilesLight(
+  db: any,
+  workspaceId: number,
+  options?: LightScanCapabilityOptions
+): RecoverableFileItem[] {
   const rows = db
     .prepare(
       `SELECT wf.id, wf.file_fingerprint, wf.path, wf.name, wf.file_size, wf.thumbnail_path, wf.meta,
@@ -192,24 +251,50 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
   // 一次查出该工作区所有待续跑长视频切片的 file_fingerprint 集合（限定 k >= 1 且 seg_0 已完成，Spec §2.2）
   // 注意：严禁在 SQL 中对 wf.meta 调用 json_extract（脏 JSON 会令整条副查询抛 malformed JSON），
   // recovery_cleared 过滤统一交由下方循环的 JS isCleared(row.meta)（带 try/catch 容错）执行。
+  const videoVisualEnabled = options?.videoVisualAnalysisEnabled ?? true
+  const hasEffectiveVideoLimit =
+    typeof options?.effectiveVideoLimitSec === 'number' &&
+    Number.isFinite(options.effectiveVideoLimitSec)
   const pendingVideoIds = new Set<string>(
-    (
-      db
-        .prepare(
-          `SELECT DISTINCT fvs.file_fingerprint
-           FROM file_video_segments fvs
-           INNER JOIN workspace_files wf ON wf.file_fingerprint = fvs.file_fingerprint
-           WHERE wf.workspace_id = ?
-             AND fvs.segment_index >= 1
-             AND fvs.status = 'pending'
-             AND EXISTS (
-               SELECT 1 FROM file_video_segments s0
-               WHERE s0.file_fingerprint = fvs.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
-             )`
-        )
-        .all(workspaceId) as Array<{ file_fingerprint: string }>
-    ).map(r => r.file_fingerprint)
+    !videoVisualEnabled || (hasEffectiveVideoLimit && (options?.effectiveVideoLimitSec ?? 0) <= 0)
+      ? []
+      : (
+          (hasEffectiveVideoLimit
+            ? db
+                .prepare(
+                  `SELECT DISTINCT fvs.file_fingerprint
+                   FROM file_video_segments fvs
+                   INNER JOIN workspace_files wf ON wf.file_fingerprint = fvs.file_fingerprint
+                   WHERE wf.workspace_id = ?
+                     AND fvs.segment_index >= 1
+                     AND fvs.status = 'pending'
+                     AND fvs.start_pts_sec < ?
+                     AND EXISTS (
+                       SELECT 1 FROM file_video_segments s0
+                       WHERE s0.file_fingerprint = fvs.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
+                     )`
+                )
+                .all(workspaceId, options!.effectiveVideoLimitSec)
+            : db
+                .prepare(
+                  `SELECT DISTINCT fvs.file_fingerprint
+                   FROM file_video_segments fvs
+                   INNER JOIN workspace_files wf ON wf.file_fingerprint = fvs.file_fingerprint
+                   WHERE wf.workspace_id = ?
+                     AND fvs.segment_index >= 1
+                     AND fvs.status = 'pending'
+                     AND EXISTS (
+                       SELECT 1 FROM file_video_segments s0
+                       WHERE s0.file_fingerprint = fvs.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
+                     )`
+                )
+                .all(workspaceId)) as Array<{ file_fingerprint: string }>
+        ).map(r => r.file_fingerprint)
   )
+
+  const enableImageOcr = options?.enableImageOcr ?? true
+  const enableOfficeCover = options?.enableOfficeCover ?? true
+  const asrEffectivelyEnabled = options?.asrEffectivelyEnabled ?? true
 
   const items: RecoverableFileItem[] = []
   for (const row of rows) {
@@ -232,21 +317,32 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
 
     if (category === FileCategory.IMAGE) {
       if (!row.thumbnail_path) missingReasons.push('missing_thumbnail')
-      if (!hasOcr) {
+      if (enableImageOcr && !hasOcr && !hasContent) {
         const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
         if (attempted.ocrEmpty !== true) missingReasons.push('missing_image_ocr')
       }
     } else if (category === FileCategory.AUDIO || category === FileCategory.VIDEO) {
-      if (!hasLrc && !hasAsr && !hasContent) {
+      const targetAsrSec =
+        category === FileCategory.VIDEO
+          ? (options?.videoAsrDurationSec ?? 1)
+          : (options?.audioAnalysisDurationSec ?? 1)
+      if (asrEffectivelyEnabled && targetAsrSec > 0 && !hasLrc && !hasAsr && !hasContent) {
         const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
         if (attempted.asrEmpty !== true) missingReasons.push('missing_audio_transcript')
       }
-    } else {
-      // 文档 / 文本 / 代码：缺正文内容
+    } else if (
+      category === FileCategory.DOCUMENT ||
+      category === FileCategory.OFFICE ||
+      category === FileCategory.EBOOK ||
+      category === FileCategory.TEXT ||
+      category === FileCategory.CODE
+    ) {
+      // 仅文档 / Office / 电子书 / 文本 / 代码检查正文内容（严格对齐 StageReusePlanner.evaluateRowCompleteness，
+      // 严禁落入无条件 else 将 .lnk / .exe / 压缩包等 OTHER 分类误判为缺正文）
       if (!hasContent) missingReasons.push('missing_document_content')
-      // Office 封面（按扩展名判定）
+      // Office 封面（按扩展名与有效配置门控判定，未安装 LibreOffice / 关闭封面时不计缺口）
       const ext = row.path.slice(row.path.lastIndexOf('.')).toLowerCase()
-      if (OFFICE_COVER_EXTENSIONS.has(ext) && !row.thumbnail_path) {
+      if (enableOfficeCover && OFFICE_COVER_EXTENSIONS.has(ext) && !row.thumbnail_path) {
         missingReasons.push('missing_office_cover')
       }
     }
@@ -276,9 +372,9 @@ export interface RecoveryCounts {
 export function countRecoverableByCategory(
   db: any,
   workspaceId: number,
-  options?: { isFreeTier?: boolean }
+  options?: { isFreeTier?: boolean } & LightScanCapabilityOptions
 ): RecoveryCounts {
-  const items = scanRecoverableFilesLight(db, workspaceId)
+  const items = scanRecoverableFilesLight(db, workspaceId, options)
   let nonVideo = 0
   let pendingVideo = 0
   for (const it of items) {
@@ -516,7 +612,21 @@ export async function enqueueRecovery(
     return { success: false, error: 'INVALID_WORKSPACE_OR_DB' }
   }
   try {
-    let items = scanRecoverableFilesLight(db, workspaceId)
+    let scanOptions: LightScanCapabilityOptions | undefined
+    try {
+      const effectiveConfig = await resolveWorkspaceEffectiveConfig(workspaceId)
+      scanOptions = buildLightScanOptionsFromEffectiveConfig(
+        effectiveConfig,
+        userTierService.getCachedData?.()?.computed_limits
+      )
+    } catch (cfgErr) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[RecoveryQueue] enqueueRecovery 解析工作区 ${workspaceId} 有效配置失败，回退默认轻量扫描口径:`,
+        cfgErr
+      )
+    }
+    let items = scanRecoverableFilesLight(db, workspaceId, scanOptions)
     if (workspaceFileIds && workspaceFileIds.length > 0) {
       const idSet = new Set(workspaceFileIds)
       items = items.filter(it => idSet.has(it.workspaceFileId))

@@ -16,7 +16,11 @@ import { useConfigStore } from '@/renderer/stores/config-store'
 import { useShallow } from 'zustand/react/shallow'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
-import { resolveFooterEnginePresentation } from '@/renderer/lib/footer-engine-state'
+import {
+  deriveEngineSetupState,
+  isLocalGenerativeEngineUnavailable,
+  resolveFooterEnginePresentation
+} from '@/renderer/lib/footer-engine-state'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 import { useWorkspaceRuntimeContext } from '@/renderer/stores/workspace-runtime-context-store'
@@ -674,15 +678,10 @@ export function Footer() {
   const aiServiceInfo = getFooterDisplay(effectiveStatus)
 
   // 从桥接快照获取权威配置就绪态（向后兼容未带 setupState 字段的旧快照）
-  const derivedSetupState: EngineSetupStateUI | null = useMemo(() => {
-    if (!engineSnapshot) return null
-    if (engineSnapshot.setupState) return engineSnapshot.setupState
-    if (engineSnapshot.available === false) return 'needs_binary'
-    if (!engineSnapshot.connected) return 'offline'
-    if (engineSnapshot.hasInstalledEngines === false) return 'needs_backend'
-    if (engineSnapshot.modelCount === 0) return 'needs_model'
-    return 'ready'
-  }, [engineSnapshot])
+  const derivedSetupState: EngineSetupStateUI | null = useMemo(
+    () => deriveEngineSetupState(engineSnapshot),
+    [engineSnapshot]
+  )
 
   const engineReportedError = Boolean(
     engineSnapshot?.connected && engineSnapshot?.raw?.status === 'error'
@@ -807,11 +806,26 @@ export function Footer() {
     }
   }, [isQueueAnalyzing, lifecyclePhase, omniStatus, activeLanguage])
 
-  // 最终展示状态：高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
-  // 杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」。
+  // 本地生成式引擎当前明确不可用（如未安装模型/未装后端/离线/报错，或已停止且无任何可用模型）时，
+  // 队列文件分析实际由内置检索式引擎（Omni）执行，不得误报「[本地] cuda AI 分析进行中...」。
+  const isLocalEngineNotAnalyzing =
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    !isCpuMode &&
+    (isLocalGenerativeEngineUnavailable(engineSnapshot, effectiveErrorCode) ||
+      (engineSnapshot?.connected === true &&
+        engineSnapshot.raw?.status === 'stopped' &&
+        !engineSnapshot.modelName &&
+        (!modelName || modelName === 'unknown')))
+
+  // 最终展示状态：
+  // 1) 高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
+  //    杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」；
+  // 2) 本地生成式引擎不可用（如未安装任何模型）但分析队列正在运行/预热时，同样归属检索式引擎（Omni）分析中。
   const finalAiServiceInfo =
-    !isAdvancedAiEnabled &&
-    (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)
+    (!isAdvancedAiEnabled &&
+      (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)) ||
+    (isLocalEngineNotAnalyzing && (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
       ? omniAiServiceInfo
       : effectiveAiServiceInfo
 
