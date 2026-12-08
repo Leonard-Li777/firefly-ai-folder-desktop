@@ -71,6 +71,7 @@ const MONOREPO_RENDERER_DIRS = [
   'apps/desktop/src/electron/runtime-services/system/catalog-seeds.ts',
   'apps/desktop/src/electron/runtime-services/system/tray-service.ts',
   'apps/desktop/src/electron/main/window.ts',
+  'apps/desktop/pro/packages/shared/src/utils/common-utils.ts',
   'apps/firefly-ai-engine/src'
 ]
 
@@ -169,7 +170,8 @@ function resolveScanTargets() {
       'src/electron/config/local-workflow-source.ts',
       'src/electron/runtime-services/system/catalog-seeds.ts',
       'src/electron/runtime-services/system/tray-service.ts',
-      'src/electron/main/window.ts'
+      'src/electron/main/window.ts',
+      'pro/packages/shared/src/utils/common-utils.ts'
     ]
   } else {
     tsDirs = []
@@ -576,7 +578,10 @@ const PROMPT_MARKER_REGEX =
 
 function loadValidParagraphIds() {
   const candidates = [
-    path.join(ROOT_DIR, 'apps/desktop/pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts'),
+    path.join(
+      ROOT_DIR,
+      'apps/desktop/pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts'
+    ),
     path.join(ROOT_DIR, 'pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts')
   ]
   for (const idxPath of candidates) {
@@ -685,7 +690,8 @@ function inspectParagraphFile(filePath, validParagraphIds) {
       if (elems.length >= 3 && !isInsideLogOrErrorCall(node, sf)) {
         const arrText = node.expression.expression.getText(sf)
         const tCount = (arrText.match(/\bt\s*\(/g) || []).length
-        const isLongCjkArray = elems.length >= 4 && CHINESE_REGEX.test(arrText) && arrText.length >= 180
+        const isLongCjkArray =
+          elems.length >= 4 && CHINESE_REGEX.test(arrText) && arrText.length >= 180
         const isMultiTParagraph = elems.length >= 4 && tCount >= 3
         const isPromptArray = PROMPT_MARKER_REGEX.test(arrText)
         if (isMultiTParagraph || isLongCjkArray || isPromptArray) {
@@ -726,7 +732,10 @@ function inspectParagraphFile(filePath, validParagraphIds) {
     if (
       ts.isBinaryExpression(node) &&
       node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
-      !(ts.isBinaryExpression(node.parent) && node.parent.operatorToken.kind === ts.SyntaxKind.PlusToken) &&
+      !(
+        ts.isBinaryExpression(node.parent) &&
+        node.parent.operatorToken.kind === ts.SyntaxKind.PlusToken
+      ) &&
       !isInsideLogOrErrorCall(node, sf)
     ) {
       const literals = []
@@ -761,7 +770,9 @@ function inspectParagraphFile(filePath, validParagraphIds) {
 
     // 规则 7a：[HARDCODED_PROMPT_OR_PARAGRAPH] 未国际化的硬编码 AI 提示词字面量（中英文通用）
     if (
-      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) &&
+      (ts.isStringLiteral(node) ||
+        ts.isNoSubstitutionTemplateLiteral(node) ||
+        ts.isTemplateExpression(node)) &&
       !isInsideLogOrErrorCall(node, sf)
     ) {
       const raw =
@@ -787,7 +798,8 @@ function inspectParagraphFile(filePath, validParagraphIds) {
         ts.isIdentifier(node.name) || ts.isStringLiteral(node.name) ? node.name.text : ''
       if (
         propName === 'systemPrompt' &&
-        (ts.isStringLiteral(node.initializer) || ts.isNoSubstitutionTemplateLiteral(node.initializer))
+        (ts.isStringLiteral(node.initializer) ||
+          ts.isNoSubstitutionTemplateLiteral(node.initializer))
       ) {
         const val = node.initializer.text.trim()
         if (val.length >= 20) {
