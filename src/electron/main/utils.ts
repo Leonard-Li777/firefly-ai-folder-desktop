@@ -277,10 +277,12 @@ export const enrichAIStatus = async (info: any) => {
 
   // 兜底补全：如果 modelName 为空或为 generic 标识，取引擎桥接快照中当前加载的模型名
   if (enriched.modelMode === 'local') {
+    const normalizedForFallback =
+      typeof enriched.modelName === 'string' ? enriched.modelName.trim().toLowerCase() : ''
     if (
-      !enriched.modelName ||
-      enriched.modelName === 'unknown' ||
-      enriched.modelName === 'llama.cpp'
+      !normalizedForFallback ||
+      normalizedForFallback === 'unknown' ||
+      normalizedForFallback === 'llama.cpp'
     ) {
       const fallbackModelId = currentSelectedModelId
       if (fallbackModelId) {
@@ -288,7 +290,9 @@ export const enrichAIStatus = async (info: any) => {
       }
     }
   } else if (enriched.modelMode === 'cloud') {
-    if (!enriched.modelName || enriched.modelName === 'unknown') {
+    const normalizedForFallback =
+      typeof enriched.modelName === 'string' ? enriched.modelName.trim().toLowerCase() : ''
+    if (!normalizedForFallback || normalizedForFallback === 'unknown') {
       const fallbackCloudModelId = ConfigOrchestrator.getInstance().getValue<string>(
         'AI_CLOUD_SELECTED_MODEL_ID'
       )
@@ -309,90 +313,103 @@ export const enrichAIStatus = async (info: any) => {
 
   try {
     if (enriched.modelMode === 'local') {
-      // 模型元数据唯一权威来源 = 萤核AI引擎（/api/models/meta），desktop 不再读取本地 model_*.json
-      const rawModels = await engineBridgeService.fetchModelMeta()
-
-      // 1. 优先用引擎桥接快照的当前模型名反查元数据（PRD-0044：id 或 name 匹配任一即可）
-      let model = currentSelectedModelId
-        ? rawModels.find(m => m.id === currentSelectedModelId || m.name === currentSelectedModelId)
-        : undefined
-
-      // 2. 回退：如果根据配置没查到，再根据传入的 enriched.modelName 精确匹配
-      if (!model && enriched.modelName) {
-        model = rawModels.find(m => {
-          if (m.id === enriched.modelName || m.name === enriched.modelName) return true
-
-          const hasPathSep = /[/\\]/.test(enriched.modelName)
-          if (hasPathSep) {
-            const segments = enriched.modelName.split(/[/\\]/)
-            const baseName = segments[segments.length - 1] || enriched.modelName
-            if (m.id === baseName) return true
-
-            const ext = path.extname(baseName)
-            if (ext) {
-              const nameWithoutExt = baseName.slice(0, -ext.length)
-              if (m.id === nameWithoutExt) return true
-            }
-          }
-          return false
-        })
-      }
-
-      // 3. 回退：当传入的是物理路径/文件名/简写 ID 时，先经目录解析器归一化为友好名，再用友好名反查元数据
-      if (!model && rawModels.length > 0) {
-        const candidates = [currentSelectedModelId, enriched.modelName].filter(
-          (v): v is string => typeof v === 'string' && v.length > 0
-        )
-        for (const candidate of candidates) {
-          const friendly = engineBridgeService.resolveFriendlyModelName(candidate)
-          if (friendly) {
-            const matched = rawModels.find(m => m.name === friendly || m.id === friendly)
-            if (matched) {
-              model = matched
-              break
-            }
-          }
-        }
-      }
-
-      if (model) {
-        const vramRequiredGB = Math.ceil(
-          (model as any).vramRequiredGB ||
-            (model as any).vramNeededGB ||
-            parseSizeToGB(model.totalSize || model.size || '0B') * 1.15 + 0.5
-        )
-        const totalSizeBytes =
-          model.totalSize || model.size
-            ? Math.round(parseSizeToGB(model.totalSize || model.size) * 1024 ** 3)
-            : 0
-
+      const normalizedName =
+        typeof enriched.modelName === 'string' ? enriched.modelName.trim().toLowerCase() : ''
+      if (!normalizedName || normalizedName === 'unknown') {
+        // 占位名或空白模型名短路跳过元数据查表与 WARN，且禁止写入 30s 缓存
+        skipEnrichCache = true
         logger.debug(
           LogCategory.MAIN,
-          `[enrichAIStatus] 找到匹配模型: ${model.name}, Size: ${totalSizeBytes}`
+          `[enrichAIStatus] 占位或空白模型名，跳过元数据匹配与缓存: ${String(enriched.modelName)}`
         )
-        enriched.modelName = model.name
-        enriched.vramRequiredGB = vramRequiredGB
-        enriched.totalSizeBytes = totalSizeBytes
       } else {
-        // 引擎 /api/models 的 name 映射兜底（扫描到的物理模型可能不在推荐目录中）
-        const friendly = engineBridgeService.resolveFriendlyModelName(enriched.modelName)
-        if (friendly && friendly !== enriched.modelName) {
-          enriched.modelName = friendly
+        // 模型元数据唯一权威来源 = 萤核AI引擎（/api/models/meta），desktop 不再读取本地 model_*.json
+        const rawModels = await engineBridgeService.fetchModelMeta()
+
+        // 1. 优先用引擎桥接快照的当前模型名反查元数据（PRD-0044：id 或 name 匹配任一即可）
+        let model = currentSelectedModelId
+          ? rawModels.find(
+              m => m.id === currentSelectedModelId || m.name === currentSelectedModelId
+            )
+          : undefined
+
+        // 2. 回退：如果根据配置没查到，再根据传入的 enriched.modelName 精确匹配
+        if (!model && enriched.modelName) {
+          model = rawModels.find(m => {
+            if (m.id === enriched.modelName || m.name === enriched.modelName) return true
+
+            const hasPathSep = /[/\\]/.test(enriched.modelName)
+            if (hasPathSep) {
+              const segments = enriched.modelName.split(/[/\\]/)
+              const baseName = segments[segments.length - 1] || enriched.modelName
+              if (m.id === baseName) return true
+
+              const ext = path.extname(baseName)
+              if (ext) {
+                const nameWithoutExt = baseName.slice(0, -ext.length)
+                if (m.id === nameWithoutExt) return true
+              }
+            }
+            return false
+          })
         }
-        if (rawModels.length === 0) {
-          // 引擎元数据尚未拉取就绪，跳过缓存以便下次就绪后立即补全元数据，且不产生误报警告
-          skipEnrichCache = true
+
+        // 3. 回退：当传入的是物理路径/文件名/简写 ID 时，先经目录解析器归一化为友好名，再用友好名反查元数据
+        if (!model && rawModels.length > 0) {
+          const candidates = [currentSelectedModelId, enriched.modelName].filter(
+            (v): v is string => typeof v === 'string' && v.length > 0
+          )
+          for (const candidate of candidates) {
+            const friendly = engineBridgeService.resolveFriendlyModelName(candidate)
+            if (friendly) {
+              const matched = rawModels.find(m => m.name === friendly || m.id === friendly)
+              if (matched) {
+                model = matched
+                break
+              }
+            }
+          }
+        }
+
+        if (model) {
+          const vramRequiredGB = Math.ceil(
+            (model as any).vramRequiredGB ||
+              (model as any).vramNeededGB ||
+              parseSizeToGB(model.totalSize || model.size || '0B') * 1.15 + 0.5
+          )
+          const totalSizeBytes =
+            model.totalSize || model.size
+              ? Math.round(parseSizeToGB(model.totalSize || model.size) * 1024 ** 3)
+              : 0
+
           logger.debug(
             LogCategory.MAIN,
-            `[enrichAIStatus] 引擎模型元数据尚未就绪，暂跳过元数据匹配: ${enriched.modelName}`
+            `[enrichAIStatus] 找到匹配模型: ${model.name}, Size: ${totalSizeBytes}`
           )
+          enriched.modelName = model.name
+          enriched.vramRequiredGB = vramRequiredGB
+          enriched.totalSizeBytes = totalSizeBytes
         } else {
-          logger.warn(
-            LogCategory.MAIN,
-            `[enrichAIStatus] 未找到匹配的模型元数据: ${enriched.modelName}`
-          )
+          // 引擎 /api/models 的 name 映射兜底（扫描到的物理模型可能不在推荐目录中）
+          const friendly = engineBridgeService.resolveFriendlyModelName(enriched.modelName)
+          if (friendly && friendly !== enriched.modelName) {
+            enriched.modelName = friendly
+          }
+          if (rawModels.length === 0) {
+            // 引擎元数据尚未拉取就绪，跳过缓存以便下次就绪后立即补全元数据，且不产生误报警告
+            skipEnrichCache = true
+            logger.debug(
+              LogCategory.MAIN,
+              `[enrichAIStatus] 引擎模型元数据尚未就绪，暂跳过元数据匹配: ${enriched.modelName}`
+            )
+          } else {
+            logger.warn(
+              LogCategory.MAIN,
+              `[enrichAIStatus] 未找到匹配的模型元数据: ${enriched.modelName}`
+            )
+          }
+          // 未匹配时保留原始 modelName（不擅自改写），仅打印警告
         }
-        // 未匹配时保留原始 modelName（不擅自改写），仅打印警告
       }
     } else if (enriched.modelMode === 'cloud') {
       const providerId = String(enriched.provider || '')

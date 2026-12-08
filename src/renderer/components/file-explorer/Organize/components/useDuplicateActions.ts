@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from 'react'
-import { DuplicateFileItem, DuplicateGroup } from '@firefly/types'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { DuplicateDeleteResult, DuplicateFileItem, DuplicateGroup } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
@@ -11,8 +11,10 @@ import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { notifyEnqueueResult } from '../../../../utils/enqueue-notifier'
 import { resolveThumbnailUrl } from '../../FileList/components/thumbnail-url-utils'
 import {
+  BatchProcessProgress,
   ConfirmDialogConfig,
   DuplicateStatistics,
+  ExecuteTrashOptions,
   RecommendRule,
   SelectedActionSummary,
   StrategyCategory,
@@ -41,8 +43,28 @@ export interface UseDuplicateActionsParams {
   activeStrategyFilter: string
   searchKeyword: string
   ffprobeAvailable: boolean
-  onExecuteTrash: (filePaths: string[]) => Promise<void>
+  onExecuteTrash: (
+    filePaths: string[],
+    options?: ExecuteTrashOptions
+  ) => Promise<DuplicateDeleteResult | void>
   onFilesChanged?: () => Promise<void> | void
+}
+
+const TRASH_CHUNK_SIZE = 20
+const LIGHT_FIX_CHUNK_SIZE = 25
+const MEDIA_FIX_CHUNK_SIZE = 4
+
+function yieldToUiFrame(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, 0))
+}
+
+function splitIntoChunks<T>(items: T[], chunkSize: number): T[][] {
+  if (items.length <= chunkSize) return items.length > 0 ? [items] : []
+  const chunks: T[][] = []
+  for (let i = 0; i < items.length; i += chunkSize) {
+    chunks.push(items.slice(i, i + chunkSize))
+  }
+  return chunks
 }
 
 export interface UseDuplicateActionsResult {
@@ -72,6 +94,8 @@ export interface UseDuplicateActionsResult {
   selectedActionSummary: SelectedActionSummary
   confirmDialogConfig: ConfirmDialogConfig
   executeBatchProcessConfirmed: () => Promise<void>
+  batchProgress: BatchProcessProgress | null
+  handleCancelBatchProcess: () => void
 }
 
 /**
@@ -392,6 +416,45 @@ export function useDuplicateActions({
     }
   }
 
+  // 批量清理实时分片进度与取消令牌（避免一次性清理海量文件时界面长时间假死且无法中止）
+  const [batchProgress, setBatchProgress] = useState<BatchProcessProgress | null>(null)
+  const cancelBatchRef = useRef(false)
+
+  const handleCancelBatchProcess = useCallback(() => {
+    cancelBatchRef.current = true
+    setBatchProgress(prev => (prev ? { ...prev, cancelling: true } : prev))
+  }, [])
+
+  // O(N) 从分组列表中增量移除已成功处理的路径（严禁使用 Array.includes / indexOf 造成 O(N²) 卡死）
+  const removeSucceededPathsFromGroups = useCallback(
+    (succeededSet: Set<string>, targetGroupScope?: { groupId?: string; gIdx: number }) => {
+      if (succeededSet.size === 0) return
+      setDuplicateGroups(prev =>
+        prev
+          .map((g, idx) => {
+            if (
+              targetGroupScope &&
+              !(
+                (targetGroupScope.groupId && g.groupId === targetGroupScope.groupId) ||
+                idx === targetGroupScope.gIdx
+              )
+            ) {
+              return g
+            }
+            const remaining = g.files.filter(f => !succeededSet.has(f.path))
+            if (remaining.length === g.files.length) return g
+            return { ...g, files: remaining }
+          })
+          .filter(g =>
+            STANDALONE_GROUP_FILTER_STRATEGIES.has(g.strategy)
+              ? g.files.length > 0
+              : g.files.length > 1
+          )
+      )
+    },
+    [setDuplicateGroups]
+  )
+
   // 单组执行即时专属操作 (优化/清理/更名/修正/移入回收站)
   const handleExecuteGroupAction = useCallback(
     async (group: DuplicateGroup, gIdx: number) => {
@@ -405,9 +468,32 @@ export function useDuplicateActions({
         return
       }
 
+      cancelBatchRef.current = false
       setTrashingGroupId(group.groupId || String(gIdx))
       const isVideoOpt = group.strategy === 'video_optimizer'
       const isExifClean = group.strategy === 'exif_remover'
+      const isBadNames = group.strategy === 'bad_names'
+      const isBadExt = group.strategy === 'bad_extensions'
+      const shouldShowProgress = targetPaths.length > TRASH_CHUNK_SIZE || isVideoOpt || isExifClean
+      const stageLabel = isVideoOpt
+        ? t('优化视频')
+        : isExifClean
+          ? t('清理隐私信息')
+          : isBadNames
+            ? t('重命名异常文件')
+            : isBadExt
+              ? t('修正错误扩展名')
+              : t('移入回收站')
+
+      if (shouldShowProgress) {
+        setBatchProgress({
+          processed: 0,
+          total: targetPaths.length,
+          stage: stageLabel,
+          cancelling: false
+        })
+      }
+
       const loadingToastId = isVideoOpt
         ? toast.loading(
             t('正在对 {count} 个视频进行高效能优化转码，首个完成后将自动定位...', {
@@ -422,98 +508,205 @@ export function useDuplicateActions({
             )
           : null
 
+      let totalSucceeded = 0
+      let totalProcessed = 0
+      let wasCancelled = false
+      let firstErrorMsg = ''
+      const groupScope = { groupId: group.groupId, gIdx }
+
       try {
-        if (group.strategy === 'video_optimizer') {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'optimize',
-            targetPaths,
-            workspaceDirectoryPath
-          )
-          if (loadingToastId) toast.dismiss(loadingToastId)
-          if (res?.errors && res.errors.length > 0 && res.successCount === 0) {
-            toast.error(t('视频优化转码失败: {err}', { err: res.errors[0]?.error || '' }))
-            return
+        if (isVideoOpt) {
+          const chunks = splitIntoChunks(targetPaths, MEDIA_FIX_CHUNK_SIZE)
+          for (const chunk of chunks) {
+            if (cancelBatchRef.current) {
+              wasCancelled = true
+              break
+            }
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'optimize',
+              chunk,
+              workspaceDirectoryPath
+            )
+            if (res?.errors && res.errors.length > 0 && !firstErrorMsg) {
+              firstErrorMsg = res.errors[0]?.error || ''
+            }
+            const succeeded = res?.processedPaths || []
+            if (succeeded.length > 0) {
+              totalSucceeded += succeeded.length
+              removeSucceededPathsFromGroups(new Set(succeeded), groupScope)
+            }
+            totalProcessed += chunk.length
+            if (shouldShowProgress) {
+              setBatchProgress(prev => (prev ? { ...prev, processed: totalProcessed } : prev))
+            }
+            if (chunks.length > 1) await yieldToUiFrame()
           }
-          toast.success(
-            t('已完成 {count} 个视频的高效能转码优化并导出至目录', {
-              count: res?.successCount || targetPaths.length
-            })
-          )
-        } else if (group.strategy === 'exif_remover') {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'clean_exif',
-            targetPaths,
-            workspaceDirectoryPath
-          )
           if (loadingToastId) toast.dismiss(loadingToastId)
-          if (res?.errors && res.errors.length > 0 && res.successCount === 0) {
-            toast.error(t('Exif 隐私信息擦除失败: {err}', { err: res.errors[0]?.error || '' }))
+          if (wasCancelled) {
+            toast.info(t('已停止清理，已完成 {count} 个文件', { count: totalSucceeded }))
+          } else if (firstErrorMsg && totalSucceeded === 0) {
+            toast.error(t('视频优化转码失败: {err}', { err: firstErrorMsg }))
             return
+          } else {
+            toast.success(
+              t('已完成 {count} 个视频的高效能转码优化并导出至目录', {
+                count: totalSucceeded
+              })
+            )
           }
-          toast.success(
-            t('已成功生成 {count} 个无 Exif 隐私信息的图片副本至目录', {
-              count: res?.successCount || targetPaths.length
-            })
-          )
-        } else if (group.strategy === 'bad_names') {
+        } else if (isExifClean) {
+          const chunks = splitIntoChunks(targetPaths, MEDIA_FIX_CHUNK_SIZE)
+          for (const chunk of chunks) {
+            if (cancelBatchRef.current) {
+              wasCancelled = true
+              break
+            }
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'clean_exif',
+              chunk,
+              workspaceDirectoryPath
+            )
+            if (res?.errors && res.errors.length > 0 && !firstErrorMsg) {
+              firstErrorMsg = res.errors[0]?.error || ''
+            }
+            const succeeded = res?.processedPaths || []
+            if (succeeded.length > 0) {
+              totalSucceeded += succeeded.length
+              removeSucceededPathsFromGroups(new Set(succeeded), groupScope)
+            }
+            totalProcessed += chunk.length
+            if (shouldShowProgress) {
+              setBatchProgress(prev => (prev ? { ...prev, processed: totalProcessed } : prev))
+            }
+            if (chunks.length > 1) await yieldToUiFrame()
+          }
+          if (loadingToastId) toast.dismiss(loadingToastId)
+          if (wasCancelled) {
+            toast.info(t('已停止清理，已完成 {count} 个文件', { count: totalSucceeded }))
+          } else if (firstErrorMsg && totalSucceeded === 0) {
+            toast.error(t('Exif 隐私信息擦除失败: {err}', { err: firstErrorMsg }))
+            return
+          } else {
+            toast.success(
+              t('已成功生成 {count} 个无 Exif 隐私信息的图片副本至目录', {
+                count: totalSucceeded
+              })
+            )
+          }
+        } else if (isBadNames) {
           const badNameTargets = group.files
             .filter(f => f.selectedForDelete && f.path)
             .map(f => ({ path: f.path, newName: f.fingerprint || undefined }))
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'rename_bad_name',
-            badNameTargets,
-            workspaceDirectoryPath
-          )
-          toast.success(
-            t('已成功按推荐名更名 {count} 个异常文件名', {
-              count: res?.successCount || targetPaths.length
-            })
-          )
-        } else if (group.strategy === 'bad_extensions') {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'fix_extension',
-            targetPaths,
-            workspaceDirectoryPath
-          )
-          toast.success(
-            t('已成功修正 {count} 个文件的错误扩展名', {
-              count: res?.successCount || targetPaths.length
-            })
-          )
+          const chunks = splitIntoChunks(badNameTargets, LIGHT_FIX_CHUNK_SIZE)
+          for (const chunk of chunks) {
+            if (cancelBatchRef.current) {
+              wasCancelled = true
+              break
+            }
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'rename_bad_name',
+              chunk,
+              workspaceDirectoryPath
+            )
+            const succeeded = res?.processedPaths || chunk.map(item => item.path)
+            if (succeeded.length > 0) {
+              totalSucceeded += res?.successCount ?? succeeded.length
+              removeSucceededPathsFromGroups(new Set(succeeded), groupScope)
+            }
+            totalProcessed += chunk.length
+            if (shouldShowProgress) {
+              setBatchProgress(prev => (prev ? { ...prev, processed: totalProcessed } : prev))
+            }
+            if (chunks.length > 1) await yieldToUiFrame()
+          }
+          if (wasCancelled) {
+            toast.info(t('已停止清理，已完成 {count} 个文件', { count: totalSucceeded }))
+          } else {
+            toast.success(
+              t('已成功按推荐名更名 {count} 个异常文件名', {
+                count: totalSucceeded
+              })
+            )
+          }
+        } else if (isBadExt) {
+          const chunks = splitIntoChunks(targetPaths, LIGHT_FIX_CHUNK_SIZE)
+          for (const chunk of chunks) {
+            if (cancelBatchRef.current) {
+              wasCancelled = true
+              break
+            }
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'fix_extension',
+              chunk,
+              workspaceDirectoryPath
+            )
+            const succeeded = res?.processedPaths || chunk
+            if (succeeded.length > 0) {
+              totalSucceeded += res?.successCount ?? succeeded.length
+              removeSucceededPathsFromGroups(new Set(succeeded), groupScope)
+            }
+            totalProcessed += chunk.length
+            if (shouldShowProgress) {
+              setBatchProgress(prev => (prev ? { ...prev, processed: totalProcessed } : prev))
+            }
+            if (chunks.length > 1) await yieldToUiFrame()
+          }
+          if (wasCancelled) {
+            toast.info(t('已停止清理，已完成 {count} 个文件', { count: totalSucceeded }))
+          } else {
+            toast.success(
+              t('已成功修正 {count} 个文件的错误扩展名', {
+                count: totalSucceeded
+              })
+            )
+          }
         } else {
-          await onExecuteTrash(targetPaths)
+          // 移入回收站：分片执行并逐片更新进度与列表，避免单次大批量阻塞界面
+          const chunks = splitIntoChunks(targetPaths, TRASH_CHUNK_SIZE)
+          for (const chunk of chunks) {
+            if (cancelBatchRef.current) {
+              wasCancelled = true
+              break
+            }
+            const res = await onExecuteTrash(chunk, { silent: true, skipReload: true })
+            const failedSet = new Set((res?.errors || []).map(e => e.path))
+            const succeededPaths = chunk.filter(p => !failedSet.has(p))
+            totalSucceeded += res ? res.deletedCount : succeededPaths.length
+            if (succeededPaths.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeededPaths), groupScope)
+            }
+            totalProcessed += chunk.length
+            if (shouldShowProgress) {
+              setBatchProgress(prev => (prev ? { ...prev, processed: totalProcessed } : prev))
+            }
+            if (chunks.length > 1) await yieldToUiFrame()
+          }
+          if (wasCancelled) {
+            toast.info(t('已停止清理，已完成 {count} 个文件', { count: totalSucceeded }))
+          } else if (totalSucceeded > 0) {
+            toast.success(t('已安全移入系统回收站 {count} 个文件', { count: totalSucceeded }))
+          }
         }
 
-        // 操作成功后从当前状态中移除已被处理的文件或组
-        setDuplicateGroups(prev => {
-          const nextGroups = prev
-            .map(g => {
-              if (g.groupId === group.groupId || prev.indexOf(g) === gIdx) {
-                const remainingFiles = g.files.filter(f => !targetPaths.includes(f.path))
-                return { ...g, files: remainingFiles }
-              }
-              return g
-            })
-            .filter(g => {
-              return STANDALONE_GROUP_FILTER_STRATEGIES.has(g.strategy)
-                ? g.files.length > 0
-                : g.files.length > 1
-            })
-          return nextGroups
-        })
-
-        // 通知父组件和全局重新拉取最新数据库真实文件名列表
-        if (onFilesChanged) {
+        // 通知父组件和全局重新拉取最新数据库真实文件名列表（整批仅刷新一次）
+        if (onFilesChanged && totalSucceeded > 0) {
           await onFilesChanged()
         }
       } catch (err: any) {
         toast.error(err?.message || t('执行操作失败'))
       } finally {
         if (loadingToastId) toast.dismiss(loadingToastId)
+        setBatchProgress(null)
         setTrashingGroupId(null)
       }
     },
-    [workspaceDirectoryPath, onExecuteTrash, onFilesChanged, setDuplicateGroups, setTrashingGroupId]
+    [
+      workspaceDirectoryPath,
+      onExecuteTrash,
+      onFilesChanged,
+      removeSucceededPathsFromGroups,
+      setTrashingGroupId
+    ]
   )
 
   // 统计信息计算
@@ -726,190 +919,271 @@ export function useDuplicateActions({
   }, [selectedActionSummary])
 
   const executeBatchProcessConfirmed = async () => {
+    cancelBatchRef.current = false
     setIsBatchProcessing(true)
     const deletedPathsSet = new Set<string>()
+    const scheduledPaths = new Set<string>()
     let totalDeleted = 0
     let totalRenamed = 0
     let totalExtFixed = 0
     let totalOptimized = 0
     let totalExifCleaned = 0
-    const processedPaths = new Set<string>()
+    let processedSoFar = 0
+    let wasCancelled = false
 
-    const globalLoadingToastId = toast.loading(t('正在批量处理勾选的文件，请稍候...'))
+    // 预收集所有阶段的待处理目标（先去重再分片，精确统计总进度）
+    const trashGroups = duplicateGroups.filter(
+      g =>
+        g.strategy !== 'bad_names' &&
+        g.strategy !== 'bad_extensions' &&
+        g.strategy !== 'video_optimizer' &&
+        g.strategy !== 'exif_remover'
+    )
+    const allTrashPaths: string[] = []
+    for (const group of trashGroups) {
+      for (const file of group.files) {
+        if (file.selectedForDelete && file.path && !deletedPathsSet.has(file.path)) {
+          allTrashPaths.push(file.path)
+          deletedPathsSet.add(file.path)
+          scheduledPaths.add(file.path)
+        }
+      }
+    }
+
+    const badNameTargets: Array<{ path: string; newName?: string }> = []
+    for (const group of duplicateGroups) {
+      if (group.strategy !== 'bad_names') continue
+      for (const file of group.files) {
+        if (
+          file.selectedForDelete &&
+          file.path &&
+          !deletedPathsSet.has(file.path) &&
+          !scheduledPaths.has(file.path)
+        ) {
+          badNameTargets.push({ path: file.path, newName: file.fingerprint || undefined })
+          scheduledPaths.add(file.path)
+        }
+      }
+    }
+
+    const badExtPaths: string[] = []
+    for (const group of duplicateGroups) {
+      if (group.strategy !== 'bad_extensions') continue
+      for (const file of group.files) {
+        if (
+          file.selectedForDelete &&
+          file.path &&
+          !deletedPathsSet.has(file.path) &&
+          !scheduledPaths.has(file.path)
+        ) {
+          badExtPaths.push(file.path)
+          scheduledPaths.add(file.path)
+        }
+      }
+    }
+
+    const exifFiles: Array<{ path: string; size: number }> = []
+    for (const group of duplicateGroups) {
+      if (group.strategy !== 'exif_remover') continue
+      for (const file of group.files) {
+        if (
+          file.selectedForDelete &&
+          file.path &&
+          !deletedPathsSet.has(file.path) &&
+          !scheduledPaths.has(file.path)
+        ) {
+          exifFiles.push({ path: file.path, size: file.size || 0 })
+          scheduledPaths.add(file.path)
+        }
+      }
+    }
+    exifFiles.sort((a, b) => a.size - b.size)
+    const exifPaths = exifFiles.map(f => f.path)
+
+    const videoOptFiles: Array<{ path: string; size: number }> = []
+    for (const group of duplicateGroups) {
+      if (group.strategy !== 'video_optimizer') continue
+      for (const file of group.files) {
+        if (
+          file.selectedForDelete &&
+          file.path &&
+          !deletedPathsSet.has(file.path) &&
+          !scheduledPaths.has(file.path)
+        ) {
+          videoOptFiles.push({ path: file.path, size: file.size || 0 })
+          scheduledPaths.add(file.path)
+        }
+      }
+    }
+    videoOptFiles.sort((a, b) => a.size - b.size)
+    const videoOptPaths = videoOptFiles.map(f => f.path)
+
+    const grandTotal =
+      allTrashPaths.length +
+      badNameTargets.length +
+      badExtPaths.length +
+      exifPaths.length +
+      videoOptPaths.length
+
+    if (grandTotal > 0) {
+      setBatchProgress({
+        processed: 0,
+        total: grandTotal,
+        stage:
+          allTrashPaths.length > 0
+            ? t('移入回收站')
+            : badNameTargets.length > 0
+              ? t('重命名异常文件')
+              : badExtPaths.length > 0
+                ? t('修正错误扩展名')
+                : exifPaths.length > 0
+                  ? t('清理隐私信息')
+                  : t('优化视频'),
+        cancelling: false
+      })
+    }
 
     try {
-      // 阶段 1：优先执行所有「删除到回收站」类的策略组
-      const trashGroups = duplicateGroups.filter(g => {
-        return (
-          g.strategy !== 'bad_names' &&
-          g.strategy !== 'bad_extensions' &&
-          g.strategy !== 'video_optimizer' &&
-          g.strategy !== 'exif_remover'
-        )
-      })
-
-      const allTrashPaths: string[] = []
-      for (const group of trashGroups) {
-        for (const file of group.files) {
-          if (file.selectedForDelete && file.path && !deletedPathsSet.has(file.path)) {
-            allTrashPaths.push(file.path)
-            deletedPathsSet.add(file.path)
-            processedPaths.add(file.path)
-          }
-        }
-      }
-
+      // 阶段 1：分片执行所有「移入回收站」类的策略组，每片完成后立即更新进度与列表并让出 UI 帧
       if (allTrashPaths.length > 0) {
-        try {
-          await onExecuteTrash(allTrashPaths)
-          totalDeleted += allTrashPaths.length
-        } catch (err: any) {
-          logger.error(LogCategory.RENDERER, '批量删除失败:', err)
-          toast.error(t('部分文件删除失败: {message}', { message: err?.message || '' }))
-        }
-      }
-
-      // 阶段 2：依次执行专属修复类策略组（更名 -> 扩展名修正 -> Exif隐私清理 -> 视频优化转码）
-      // 耗时较短的轻量级操作优先执行，耗时最长的视频转码放到所有分类分组的最后执行
-      // 每次执行前检查文件是否已被删除（deletedPathsSet），避免处理已删除或不存在的文件
-
-      // 2.1 异常文件名更名 (bad_names)：严格采用 Omni 计算并返回的推荐名
-      const badNameGroups = duplicateGroups.filter(g => g.strategy === 'bad_names')
-      const badNameTargets: Array<{ path: string; newName?: string }> = []
-      for (const group of badNameGroups) {
-        for (const file of group.files) {
-          if (
-            file.selectedForDelete &&
-            file.path &&
-            !deletedPathsSet.has(file.path) &&
-            !processedPaths.has(file.path)
-          ) {
-            badNameTargets.push({ path: file.path, newName: file.fingerprint || undefined })
-            processedPaths.add(file.path)
+        const trashChunks = splitIntoChunks(allTrashPaths, TRASH_CHUNK_SIZE)
+        for (const chunk of trashChunks) {
+          if (cancelBatchRef.current) {
+            wasCancelled = true
+            break
           }
-        }
-      }
-      if (badNameTargets.length > 0) {
-        try {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'rename_bad_name',
-            badNameTargets
-          )
-          totalRenamed += res?.successCount || badNameTargets.length
-        } catch (err: any) {
-          logger.error(LogCategory.RENDERER, '批量更名失败:', err)
-        }
-      }
-
-      // 2.2 错误扩展名修正 (bad_extensions)
-      const badExtGroups = duplicateGroups.filter(g => g.strategy === 'bad_extensions')
-      const badExtPaths: string[] = []
-      for (const group of badExtGroups) {
-        for (const file of group.files) {
-          if (
-            file.selectedForDelete &&
-            file.path &&
-            !deletedPathsSet.has(file.path) &&
-            !processedPaths.has(file.path)
-          ) {
-            badExtPaths.push(file.path)
-            processedPaths.add(file.path)
+          try {
+            const res = await onExecuteTrash(chunk, { silent: true, skipReload: true })
+            const failedSet = new Set((res?.errors || []).map(e => e.path))
+            const succeededPaths = chunk.filter(p => !failedSet.has(p))
+            totalDeleted += res ? res.deletedCount : succeededPaths.length
+            if (succeededPaths.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeededPaths))
+            }
+          } catch (err: any) {
+            logger.error(LogCategory.RENDERER, '批量删除失败:', err)
+            toast.error(t('部分文件删除失败: {message}', { message: err?.message || '' }))
           }
-        }
-      }
-      if (badExtPaths.length > 0) {
-        try {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'fix_extension',
-            badExtPaths
+          processedSoFar += chunk.length
+          setBatchProgress(prev =>
+            prev ? { ...prev, processed: processedSoFar, stage: t('移入回收站') } : prev
           )
-          totalExtFixed += res?.successCount || badExtPaths.length
-        } catch (err: any) {
-          logger.error(LogCategory.RENDERER, '批量修正扩展名失败:', err)
+          await yieldToUiFrame()
         }
       }
 
-      // 2.3 Exif 隐私清理 (exif_remover) - 轻量级图片处理优先执行，按文件大小升序排列
-      const exifGroups = duplicateGroups.filter(g => g.strategy === 'exif_remover')
-      const exifFiles: Array<{ path: string; size: number }> = []
-      for (const group of exifGroups) {
-        for (const file of group.files) {
-          if (
-            file.selectedForDelete &&
-            file.path &&
-            !deletedPathsSet.has(file.path) &&
-            !processedPaths.has(file.path)
-          ) {
-            exifFiles.push({ path: file.path, size: file.size || 0 })
-            processedPaths.add(file.path)
+      // 阶段 2：依次分片执行专属修复类策略组（更名 -> 扩展名修正 -> Exif隐私清理 -> 视频优化转码）
+      if (!wasCancelled && badNameTargets.length > 0) {
+        setBatchProgress(prev => (prev ? { ...prev, stage: t('重命名异常文件') } : prev))
+        const chunks = splitIntoChunks(badNameTargets, LIGHT_FIX_CHUNK_SIZE)
+        for (const chunk of chunks) {
+          if (cancelBatchRef.current) {
+            wasCancelled = true
+            break
           }
-        }
-      }
-      exifFiles.sort((a, b) => a.size - b.size)
-      const exifPaths = exifFiles.map(f => f.path)
-
-      if (exifPaths.length > 0) {
-        try {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'clean_exif',
-            exifPaths,
-            workspaceDirectoryPath
-          )
-          totalExifCleaned += res?.successCount || exifPaths.length
-        } catch (err: any) {
-          logger.error(LogCategory.RENDERER, '批量清理Exif失败:', err)
-        }
-      }
-
-      // 2.4 视频优化转码 (video_optimizer) - 耗时最长的重量级任务放到所有分组最后压轴执行，内部按文件大小升序处理
-      const videoOptGroups = duplicateGroups.filter(g => g.strategy === 'video_optimizer')
-      const videoOptFiles: Array<{ path: string; size: number }> = []
-      for (const group of videoOptGroups) {
-        for (const file of group.files) {
-          if (
-            file.selectedForDelete &&
-            file.path &&
-            !deletedPathsSet.has(file.path) &&
-            !processedPaths.has(file.path)
-          ) {
-            videoOptFiles.push({ path: file.path, size: file.size || 0 })
-            processedPaths.add(file.path)
+          try {
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'rename_bad_name',
+              chunk
+            )
+            const succeeded = res?.processedPaths || chunk.map(item => item.path)
+            totalRenamed += res?.successCount ?? succeeded.length
+            if (succeeded.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeeded))
+            }
+          } catch (err: any) {
+            logger.error(LogCategory.RENDERER, '批量更名失败:', err)
           }
-        }
-      }
-      videoOptFiles.sort((a, b) => a.size - b.size)
-      const videoOptPaths = videoOptFiles.map(f => f.path)
-
-      if (videoOptPaths.length > 0) {
-        try {
-          const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
-            'optimize',
-            videoOptPaths,
-            workspaceDirectoryPath
-          )
-          totalOptimized += res?.successCount || videoOptPaths.length
-        } catch (err: any) {
-          logger.error(LogCategory.RENDERER, '批量视频优化失败:', err)
+          processedSoFar += chunk.length
+          setBatchProgress(prev => (prev ? { ...prev, processed: processedSoFar } : prev))
+          await yieldToUiFrame()
         }
       }
 
-      // 阶段 3：从前端状态中移除已成功处理的文件项并剔除空组
-      setDuplicateGroups(prev => {
-        return prev
-          .map(g => {
-            const remaining = g.files.filter(f => !processedPaths.has(f.path))
-            return { ...g, files: remaining }
-          })
-          .filter(g => {
-            return STANDALONE_GROUP_FILTER_STRATEGIES.has(g.strategy)
-              ? g.files.length > 0
-              : g.files.length > 1
-          })
-      })
+      if (!wasCancelled && badExtPaths.length > 0) {
+        setBatchProgress(prev => (prev ? { ...prev, stage: t('修正错误扩展名') } : prev))
+        const chunks = splitIntoChunks(badExtPaths, LIGHT_FIX_CHUNK_SIZE)
+        for (const chunk of chunks) {
+          if (cancelBatchRef.current) {
+            wasCancelled = true
+            break
+          }
+          try {
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'fix_extension',
+              chunk
+            )
+            const succeeded = res?.processedPaths || chunk
+            totalExtFixed += res?.successCount ?? succeeded.length
+            if (succeeded.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeeded))
+            }
+          } catch (err: any) {
+            logger.error(LogCategory.RENDERER, '批量修正扩展名失败:', err)
+          }
+          processedSoFar += chunk.length
+          setBatchProgress(prev => (prev ? { ...prev, processed: processedSoFar } : prev))
+          await yieldToUiFrame()
+        }
+      }
 
-      if (globalLoadingToastId) toast.dismiss(globalLoadingToastId)
+      if (!wasCancelled && exifPaths.length > 0) {
+        setBatchProgress(prev => (prev ? { ...prev, stage: t('清理隐私信息') } : prev))
+        const chunks = splitIntoChunks(exifPaths, MEDIA_FIX_CHUNK_SIZE)
+        for (const chunk of chunks) {
+          if (cancelBatchRef.current) {
+            wasCancelled = true
+            break
+          }
+          try {
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'clean_exif',
+              chunk,
+              workspaceDirectoryPath
+            )
+            const succeeded = res?.processedPaths || []
+            totalExifCleaned += res?.successCount ?? succeeded.length
+            if (succeeded.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeeded))
+            }
+          } catch (err: any) {
+            logger.error(LogCategory.RENDERER, '批量清理Exif失败:', err)
+          }
+          processedSoFar += chunk.length
+          setBatchProgress(prev => (prev ? { ...prev, processed: processedSoFar } : prev))
+          await yieldToUiFrame()
+        }
+      }
 
-      // 阶段 4：汇总反馈与提示
+      if (!wasCancelled && videoOptPaths.length > 0) {
+        setBatchProgress(prev => (prev ? { ...prev, stage: t('优化视频') } : prev))
+        const chunks = splitIntoChunks(videoOptPaths, MEDIA_FIX_CHUNK_SIZE)
+        for (const chunk of chunks) {
+          if (cancelBatchRef.current) {
+            wasCancelled = true
+            break
+          }
+          try {
+            const res = await window.electronAPI?.organizeBatch?.executeStrategyFix(
+              'optimize',
+              chunk,
+              workspaceDirectoryPath
+            )
+            const succeeded = res?.processedPaths || []
+            totalOptimized += res?.successCount ?? succeeded.length
+            if (succeeded.length > 0) {
+              removeSucceededPathsFromGroups(new Set(succeeded))
+            }
+          } catch (err: any) {
+            logger.error(LogCategory.RENDERER, '批量视频优化失败:', err)
+          }
+          processedSoFar += chunk.length
+          setBatchProgress(prev => (prev ? { ...prev, processed: processedSoFar } : prev))
+          await yieldToUiFrame()
+        }
+      }
+
+      // 阶段 3：汇总反馈与提示
       const detailParts: string[] = []
       if (totalDeleted > 0) detailParts.push(t('删除 {count} 个', { count: totalDeleted }))
       if (totalRenamed > 0) detailParts.push(t('更名 {count} 个', { count: totalRenamed }))
@@ -920,7 +1194,18 @@ export function useDuplicateActions({
 
       const totalCount =
         totalDeleted + totalRenamed + totalExtFixed + totalOptimized + totalExifCleaned
-      if (totalCount > 0) {
+      if (wasCancelled) {
+        if (totalCount > 0) {
+          toast.info(
+            t('已停止批量清理，已完成 {count} 个项目（{details}）', {
+              count: totalCount,
+              details: detailParts.join('，')
+            })
+          )
+        } else {
+          toast.info(t('已停止清理，已完成 {count} 个文件', { count: 0 }))
+        }
+      } else if (totalCount > 0) {
         toast.success(
           t('批量处理完成，共处理 {count} 个项目（{details}）', {
             count: totalCount,
@@ -931,15 +1216,14 @@ export function useDuplicateActions({
         toast.info(t('未检测到需要处理的有效文件'))
       }
 
-      // 阶段 5：触发父级重新拉取数据库最新真实文件
-      if (onFilesChanged) {
+      // 阶段 4：整批结束后仅触发一次父级重新拉取数据库最新真实文件
+      if (onFilesChanged && totalCount > 0) {
         await onFilesChanged()
       }
     } catch (err: any) {
-      if (globalLoadingToastId) toast.dismiss(globalLoadingToastId)
       toast.error(err?.message || t('批量处理执行失败'))
     } finally {
-      if (globalLoadingToastId) toast.dismiss(globalLoadingToastId)
+      setBatchProgress(null)
       setIsBatchProcessing(false)
     }
   }
@@ -963,6 +1247,8 @@ export function useDuplicateActions({
     totalSelectedCount,
     selectedActionSummary,
     confirmDialogConfig,
-    executeBatchProcessConfirmed
+    executeBatchProcessConfirmed,
+    batchProgress,
+    handleCancelBatchProcess
   }
 }

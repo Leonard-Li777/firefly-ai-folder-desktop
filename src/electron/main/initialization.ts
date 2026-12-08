@@ -1,24 +1,25 @@
-import { app,BrowserWindow } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import * as os from 'os'
 import {
-logger,
-LogCategory,
-ErrorNormalizer,shouldSkipAIServiceInTest,
-ResourceLocator
+  logger,
+  LogCategory,
+  ErrorNormalizer,
+  shouldSkipAIServiceInTest,
+  ResourceLocator
 } from '@firefly/shared'
-import { AIErrorType,UserTier } from '@firefly/types'
-import type { AICapabilities,LanguageCode } from '@firefly/types'
+import { AIErrorType, UserTier } from '@firefly/types'
+import type { AICapabilities, LanguageCode } from '@firefly/types'
 import { databaseService } from '../runtime-services/database/database-service'
-import { cloudAnalysisService,WORKSPACE_CONSTANTS } from '@firefly/server'
+import { cloudAnalysisService, WORKSPACE_CONSTANTS } from '@firefly/server'
 import { createSupabaseClient } from '../runtime-services/system/supabase-client-factory'
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
 import { moduleHibernationCoordinator } from '../runtime-services/hibernation/module-hibernation-coordinator'
 import { isTTSActive } from './ipc-handlers/tts'
 import {
-llamaServerService,
-LlamaIndexAIService,
-multiModalModelService,
-ConfigOrchestrator as AIPackageConfigOrchestrator
+  llamaServerService,
+  LlamaIndexAIService,
+  multiModalModelService,
+  ConfigOrchestrator as AIPackageConfigOrchestrator
 } from '@firefly/electron-llamaIndex-service'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
 import { DirectoryContextService } from '../runtime-services/filesystem/directory-context-service'
@@ -29,7 +30,7 @@ import { ffmpegService } from '../runtime-services/system/ffmpeg-service'
 import { SystemIdentityService } from '../runtime-services/system/system-identity-service'
 import { unifiedModelManager } from '../runtime-services/llama/unified-model-manager'
 import { hardwareDetectionService } from '../runtime-services/system/hardware-detection-service'
-import { LicenseService,LicenseStatus } from '../runtime-services/system/license-service'
+import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
 import { omniService } from '../runtime-services/system/omni-service'
@@ -41,39 +42,40 @@ import { dataMigrationService } from '../runtime-services/system/data-migration-
 import { createModelCapabilityAdapter } from '../adapters/model-capability-adapter'
 import * as path from 'path'
 import * as fs from 'fs'
-import { requireConfirmedRegion,setDeferredStartupPhase } from './worktree-env'
-import { isDatabaseGateReady,bootRegion } from './region-lifecycle'
+import { requireConfirmedRegion, setDeferredStartupPhase } from './worktree-env'
+import { isDatabaseGateReady, bootRegion } from './region-lifecycle'
 import {
-globalLlamaIndexService,
-setGlobalLlamaIndexService,
-coreEngine,
-setCoreEngine,
-directoryContextService,
-setDirectoryContextService,initializationPhaseStarted,
-setInitializationPhaseStarted
+  globalLlamaIndexService,
+  setGlobalLlamaIndexService,
+  coreEngine,
+  setCoreEngine,
+  directoryContextService,
+  setDirectoryContextService,
+  initializationPhaseStarted,
+  setInitializationPhaseStarted
 } from './state'
-import { enrichAIStatus,clearEnrichCache } from './utils'
+import { enrichAIStatus, clearEnrichCache } from './utils'
 import { mark } from '@pro/perf/startup-timeline'
 import {
-isGateSettled,
-isStartupGatesInitialized,
-settleGateOk,
-settleGateFailed
+  isGateSettled,
+  isStartupGatesInitialized,
+  settleGateOk,
+  settleGateFailed
 } from './startup-gates'
 import { getPerfFlagsSnapshot } from './perf-flags'
 import {
-registerConfigDbTaxonomySelfHeal,
-registerClipTextRuntimeReset,
-isExternalEngineDisabledMode,
-markEngineSkippedIfUnset,
-initializeHardwareDetection,
-initializeLlamaServer
+  registerConfigDbTaxonomySelfHeal,
+  registerClipTextRuntimeReset,
+  isExternalEngineDisabledMode,
+  markEngineSkippedIfUnset,
+  initializeHardwareDetection,
+  initializeLlamaServer
 } from './initialization/runtime-helpers'
 import {
-initDatabaseCore,
-startDatabaseRuntimeWatchers,
-initDatabaseAndDependentServices,
-registerServiceHealthChecks
+  initDatabaseCore,
+  startDatabaseRuntimeWatchers,
+  initDatabaseAndDependentServices,
+  registerServiceHealthChecks
 } from './initialization/database-bootstrap'
 
 export {
@@ -447,12 +449,17 @@ export async function initializeFullServices(): Promise<void> {
                 LogCategory.MAIN,
                 `[EngineBridge] 启动阶段自适应拉起 Tier 2 引擎模型，目标意图: ${targetMode}`
               )
-              const res = await engineBridgeService.ensureMode(targetMode, { force: true })
+              const res = await engineBridgeService.ensureMode(targetMode)
               mark(res.ok ? 'engine:ready' : 'engine:failed')
               if (res.ok) {
                 logger.debug(
                   LogCategory.MAIN,
                   `[EngineBridge] Tier 2 引擎模型推理服务已就绪 (${targetMode})`
+                )
+              } else if (res.code === 'no_model_installed' || res.code === 'no_engine_installed') {
+                logger.info(
+                  LogCategory.MAIN,
+                  `[EngineBridge] 启动阶段前置条件未满足 (${res.code}): ${res.error}`
                 )
               } else {
                 logger.warn(LogCategory.MAIN, `[EngineBridge] 引擎模型服务拉起告警: ${res.error}`)
@@ -741,6 +748,7 @@ export async function initializeFullServices(): Promise<void> {
           )
           const isNoEngineOrDegraded =
             errCode === 'no_engine_installed' ||
+            errCode === 'no_model_installed' ||
             targetError.code === AIErrorType.ENGINE_NOT_FOUND ||
             targetError.code === AIErrorType.MODEL_NOT_FOUND
 
@@ -1065,4 +1073,3 @@ export async function initializeFullServices(): Promise<void> {
 
   return deferredStartupPromise
 }
-

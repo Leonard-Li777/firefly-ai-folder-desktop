@@ -3,14 +3,19 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
-import { DuplicateGroup, DuplicateFileItem, DuplicateDetectionStrategy } from '@firefly/types'
+import {
+  DuplicateDeleteResult,
+  DuplicateGroup,
+  DuplicateFileItem,
+  DuplicateDetectionStrategy
+} from '@firefly/types'
 import { toast } from '../../../common/Toast'
 import { SplitPane } from '../../../common/SplitPane'
 import { SplitPreviewPanel } from '../../SplitPreviewPanel'
 import { PAGE_IDS } from '../../../../constants/page-ids'
 import { ContextMenu } from '../../../common/ContextMenu'
 import { DuplicateVirtualList } from './batch-duplicate-view/DuplicateVirtualList'
-import { RecommendRule } from './batch-duplicate-view/types'
+import { ExecuteTrashOptions, RecommendRule } from './batch-duplicate-view/types'
 import { DuplicateSidebarPane } from './batch-duplicate-view/DuplicateSidebarPane'
 import { DuplicateConfirmDialog } from './batch-duplicate-view/DuplicateConfirmDialog'
 import { useDuplicateActions } from './useDuplicateActions'
@@ -18,7 +23,10 @@ import { useDuplicateActions } from './useDuplicateActions'
 interface BatchDuplicateViewProps {
   files: any[]
   workspaceDirectoryPath: string
-  onExecuteTrash: (filePaths: string[]) => Promise<void>
+  onExecuteTrash: (
+    filePaths: string[],
+    options?: ExecuteTrashOptions
+  ) => Promise<DuplicateDeleteResult | void>
   isTrashing?: boolean
   onSelectedCountChange?: (count: number) => void
   onProcessingStateChange?: (isProcessing: boolean) => void
@@ -126,7 +134,9 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
     totalSelectedCount,
     selectedActionSummary,
     confirmDialogConfig,
-    executeBatchProcessConfirmed
+    executeBatchProcessConfirmed,
+    batchProgress,
+    handleCancelBatchProcess
   } = useDuplicateActions({
     files,
     workspaceDirectoryPath,
@@ -389,6 +399,79 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* 批量清理进行中实时进度 Banner（分片进度 + 可随时停止，杜绝长时间无响应假死感） */}
+                {batchProgress && (
+                  <div className="px-4 pt-3 shrink-0" data-testid="batch-cleanup-progress-banner">
+                    <div className="rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card to-background p-3.5 shadow-sm space-y-2.5">
+                      <div className="flex items-center justify-between flex-wrap gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+                            <MaterialIcon
+                              icon="cleaning_services"
+                              className="text-lg animate-pulse"
+                            />
+                          </div>
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="text-xs md:text-sm font-bold text-foreground flex items-center gap-2 flex-wrap">
+                              <span>
+                                {batchProgress.cancelling
+                                  ? t('正在停止清理...')
+                                  : t('批量清理进行中...')}
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
+                                <MaterialIcon icon="sync" className="text-xs animate-spin" />
+                                {batchProgress.stage}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-muted-foreground tabular-nums">
+                              {t('已处理 {processed} / {total} 个文件', {
+                                processed: batchProgress.processed,
+                                total: batchProgress.total
+                              })}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <span className="text-xs font-mono font-bold text-primary tabular-nums">
+                            {batchProgress.total > 0
+                              ? `${Math.min(100, Math.round((batchProgress.processed / batchProgress.total) * 100))}%`
+                              : '0%'}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={batchProgress.cancelling}
+                            onClick={handleCancelBatchProcess}
+                            className="h-7 text-xs font-semibold px-2.5 gap-1 rounded-lg border-destructive/40 text-destructive hover:bg-destructive/10 cursor-pointer"
+                          >
+                            <MaterialIcon icon="stop_circle" className="text-sm" />
+                            <span>{t('停止清理')}</span>
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all duration-200"
+                          style={{
+                            width: `${
+                              batchProgress.total > 0
+                                ? Math.min(
+                                    100,
+                                    Math.round(
+                                      (batchProgress.processed / batchProgress.total) * 100
+                                    )
+                                  )
+                                : 0
+                            }%`
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* 扫描中顶部流式状态 Banner：固定在列表上方，不随结果滚动 (不遮挡下方的实时流式结果) */}
                 {isScanning && (

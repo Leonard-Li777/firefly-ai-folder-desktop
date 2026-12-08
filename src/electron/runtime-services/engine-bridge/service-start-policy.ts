@@ -47,6 +47,33 @@ const SERVICE_TRIGGERABLE_STATUS = 'stopped'
 export const IMPLICIT_START_MIN_INTERVAL_MS = 30_000
 
 /**
+ * 缺失 GGUF 模型时的冷却探测窗口（毫秒）。
+ *
+ * 窗口内短路隐式拉起请求，避免目录无模型或所选模型缺失时触发 422/500 风暴；
+ * 显式启动（用户点击 / `force: true`）穿透该冷却窗口。
+ */
+export const MODEL_MISSING_PROBE_INTERVAL_MS = 60_000
+
+/**
+ * 目标模式是否处于「缺模型冷却窗」内（纯函数）。
+ *
+ * - `missingAt == null`：未记录缺模型，返回 `false`；
+ * - `dt = now - missingAt`：仅 `dt >= 0 && dt < cooldownMs` 返回 `true`；
+ *   若系统时钟回拨导致 `dt < 0`，视作已过期返回 `false`，防止永久封锁。
+ */
+export function isModelCooldownActive(
+  missingAt: number | null | undefined,
+  now: number,
+  cooldownMs: number = MODEL_MISSING_PROBE_INTERVAL_MS
+): boolean {
+  if (missingAt == null) {
+    return false
+  }
+  const dt = now - missingAt
+  return dt >= 0 && dt < cooldownMs
+}
+
+/**
  * 推理服务是否可用（纯函数）。
  *
  * **严禁**用「`/api/engine/status` 可响应」替代本判定。
@@ -68,16 +95,23 @@ export function shouldTriggerServiceStartAt(params: {
   lastImplicitStartAt: number
   explicit: boolean
   hasInstalledEngines?: boolean
+  modelMissingAt?: number | null
 }): boolean {
-  const { status, now, lastImplicitStartAt, explicit, hasInstalledEngines } = params
+  const { status, now, lastImplicitStartAt, explicit, hasInstalledEngines, modelMissingAt } = params
 
   // 若明确已知宿主未安装任何可用引擎（hasInstalledEngines === false），且非用户显式点击，阻断隐式自动拉起
   if (!explicit && hasInstalledEngines === false) {
     return false
   }
 
+  // 目标模式处于缺模型冷却窗内时阻断隐式自动拉起（显式意图穿透冷却）
+  if (!explicit && isModelCooldownActive(modelMissingAt, now)) {
+    return false
+  }
+
   if (status === SERVICE_TRIGGERABLE_STATUS) {
-    return explicit || now - lastImplicitStartAt >= IMPLICIT_START_MIN_INTERVAL_MS
+    const dt = now - lastImplicitStartAt
+    return explicit || dt < 0 || dt >= IMPLICIT_START_MIN_INTERVAL_MS
   }
   // 显式意图允许对「启动失败」重试：引擎侧守卫只拦 Running|Starting，Failed 可重入。
   // 否则用户点「启动」既不重试也不报错，按钮永久失效。

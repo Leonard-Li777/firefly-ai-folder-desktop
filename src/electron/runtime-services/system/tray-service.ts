@@ -3,7 +3,7 @@ import * as path from 'node:path'
 import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { t } from '@app/languages'
 import { databaseService } from '../database/database-service'
-import { markUserInitiatedQuit } from '../../main/region-lifecycle'
+import { isDatabaseGateReady, markUserInitiatedQuit } from '../../main/region-lifecycle'
 
 /**
  * 系统托盘服务
@@ -87,10 +87,17 @@ export class TrayService {
     if (!this.tray) return
 
     let workspaces: any[] = []
-    try {
-      workspaces = await databaseService.getWorkspaceDirectoriesWithStats()
-    } catch (error) {
-      logger.warn(LogCategory.SYSTEM, '[TrayService] 获取工作目录列表失败:', error)
+    if (isDatabaseGateReady()) {
+      try {
+        workspaces = await databaseService.getWorkspaceDirectoriesWithStats()
+      } catch (error) {
+        logger.warn(LogCategory.SYSTEM, '[TrayService] 获取工作目录列表失败:', error)
+      }
+    } else {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[TrayService] 数据库门控尚未就绪，以空工作区列表构建基础托盘菜单'
+      )
     }
 
     const menuItems: MenuItemConstructorOptions[] = [

@@ -2,38 +2,29 @@
  * Engine Bridge Service - 桌面端与 Tier 2 上层 AI 引擎的桥接服务
  * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
  */
-import { ChildProcess,execSync } from 'node:child_process'
+import { ChildProcess, execSync } from 'node:child_process'
 import { BrowserWindow } from 'electron'
-import {
-logger,
-LogCategory,ErrorNormalizer
-} from '@firefly/shared'
+import { logger, LogCategory, ErrorNormalizer } from '@firefly/shared'
 import { AIErrorType } from '@firefly/types'
 import { decideCrashHeal } from '../crash-heal-policy'
-import {
-EngineMetricsSnapshot,engineSwappingCoordinator
-} from '../engine-swapping-coordinator'
+import { EngineMetricsSnapshot, engineSwappingCoordinator } from '../engine-swapping-coordinator'
 import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
 import {
-OmniModuleDrainResult,
-OmniModuleLoadResult,
-OmniModuleStatusResult,
-ProcessTreeIdentity
+  OmniModuleDrainResult,
+  OmniModuleLoadResult,
+  OmniModuleStatusResult,
+  ProcessTreeIdentity
 } from '../../hibernation/types'
 import { classifyOmniModuleLoadHttpResponse } from '../../hibernation/target-adapter'
 import { omniService } from '../../system/omni-service'
-import {
-engineHotUpdateService
-} from '../../system/engine-hot-update-service'
-import type { SlotRecord,HotSwapResult } from '@firefly/shared'
-import {
-TIER2_ENGINE_PORT,STABLE_RUN_RESET_MS,STOP_CHILD_EXIT_WAIT_MS
-} from './constants'
+import { engineHotUpdateService } from '../../system/engine-hot-update-service'
+import type { SlotRecord, HotSwapResult } from '@firefly/shared'
+import { TIER2_ENGINE_PORT, STABLE_RUN_RESET_MS, STOP_CHILD_EXIT_WAIT_MS } from './constants'
 import type {
-Tier2EngineStatus,
-EngineBridgeSnapshot,
-EngineBridgeServiceOptions,
-EngineSetupState
+  Tier2EngineStatus,
+  EngineBridgeSnapshot,
+  EngineBridgeServiceOptions,
+  EngineSetupState
 } from './types'
 
 import { EngineBridgeLifecycleMixin } from './engine-bridge-lifecycle'
@@ -62,7 +53,6 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       ...options
     })
   }
-
 
   /**
    * 引擎非预期退出后的自愈调度（2026-10-22 事故修复）
@@ -445,6 +435,11 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     this.latestMetrics = null
     this.latestMetricsUpdatedAt = null
     this.lastModelCount = null
+    this.lastEmbeddingModelCount = null
+    this.modelCountDirty = false
+    this.modelMissingAt = { language: null, embedding: null }
+    this.modelCacheEpoch.language++
+    this.modelCacheEpoch.embedding++
     this.lastBackendMatchType = null
     this.hasInstalledEngines = null
     this.setLastError(null)
@@ -479,7 +474,6 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     this.resetStateAfterStop()
     this.isStopping = false
   }
-
 
   /**
    * 同步注册 firefly-ai-engine 热更新运行时适配器（由主进程初始化早期调用）
@@ -666,7 +660,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     modelId?: string,
     _opts?: { signal?: AbortSignal; onProgress?: (progress: number) => void }
   ): Promise<{ identity: ProcessTreeIdentity }> {
-    const startRes = await this.startService({ modelId })
+    const startRes = await this.startService({ modelId, explicit: true })
     if (!startRes.ok) {
       throw new Error(startRes.error || `Failed to load model for ${targetId}`)
     }

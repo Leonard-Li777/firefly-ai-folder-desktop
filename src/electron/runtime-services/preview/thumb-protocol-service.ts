@@ -15,8 +15,9 @@ import {
 } from '@pro/perf/thumb-protocol-adapter'
 import { databaseService } from '../database/database-service'
 import { thumbnailService } from '../filesystem/thumbnail-service'
+import { isDatabaseGateReady } from '../../main/region-lifecycle'
 
-class ThumbProtocolService {
+export class ThumbProtocolService {
   private static instance: ThumbProtocolService | null = null
   private adapter: ThumbProtocolAdapter
   private isRegistered = false
@@ -69,10 +70,10 @@ class ThumbProtocolService {
         typeof databaseService.onWorkspaceWhitelistChanged === 'function'
       ) {
         this.unsubscribeWhitelist = databaseService.onWorkspaceWhitelistChanged(() => {
-          void this.adapter.refreshWhitelist()
+          void this.refreshWhitelist()
         })
       }
-      void this.adapter.refreshWhitelist()
+      void this.refreshWhitelist()
       logger.info(LogCategory.MAIN, '[ThumbProtocolService] ff-thumb:// 缩略图协议处理器注册成功')
     } catch (e: any) {
       logger.error(LogCategory.MAIN, `[ThumbProtocolService] 协议处理器注册异常: ${e?.message}`)
@@ -80,6 +81,13 @@ class ThumbProtocolService {
   }
 
   public refreshWhitelist(): Promise<void> {
+    if (!isDatabaseGateReady()) {
+      logger.debug(
+        LogCategory.MAIN,
+        '[ThumbProtocolService] 数据库门控尚未就绪，跳过缩略图白名单刷新'
+      )
+      return Promise.resolve()
+    }
     return this.adapter.refreshWhitelist()
   }
 

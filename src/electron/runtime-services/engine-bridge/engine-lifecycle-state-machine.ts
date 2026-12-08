@@ -58,6 +58,7 @@ export class EngineLifecycleStateMachine {
     now?: number
     explicit?: boolean
     hasInstalledEngines?: boolean
+    modelMissingAt?: number | null
   }): ProbeEvaluationResult {
     const now = typeof params.now === 'number' ? params.now : Date.now()
     const status = params.status ?? undefined
@@ -80,7 +81,8 @@ export class EngineLifecycleStateMachine {
       now,
       lastImplicitStartAt: this.lastImplicitStartAt,
       explicit,
-      hasInstalledEngines
+      hasInstalledEngines,
+      modelMissingAt: params.modelMissingAt
     })
 
     if (shouldTriggerStart) {
@@ -102,6 +104,7 @@ export class EngineLifecycleStateMachine {
     now?: number
     explicit?: boolean
     hasInstalledEngines?: boolean
+    modelMissingAt?: number | null
   }): boolean {
     const now = typeof params.now === 'number' ? params.now : Date.now()
     return shouldTriggerServiceStartAt({
@@ -109,7 +112,8 @@ export class EngineLifecycleStateMachine {
       now,
       lastImplicitStartAt: this.lastImplicitStartAt,
       explicit: params.explicit === true,
-      hasInstalledEngines: params.hasInstalledEngines
+      hasInstalledEngines: params.hasInstalledEngines,
+      modelMissingAt: params.modelMissingAt
     })
   }
 

@@ -41,6 +41,49 @@ export function isDatabaseGateReady(): boolean {
 
 let bootRegionMutex: Promise<void> = Promise.resolve()
 
+export interface PostDbReadyRefreshers {
+  tray?: () => Promise<void> | void
+  localMedia?: () => Promise<void> | void
+  thumb?: () => Promise<void> | void
+}
+
+async function refreshServicesAfterDbReady(refreshers?: PostDbReadyRefreshers): Promise<void> {
+  try {
+    if (refreshers?.tray) {
+      await refreshers.tray()
+    } else {
+      const { trayService } = await import('../runtime-services/system/tray-service')
+      await trayService?.updateContextMenu()
+    }
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[RegionLifecycle] DB 就绪后刷新托盘菜单失败:', err)
+  }
+
+  try {
+    if (refreshers?.localMedia) {
+      await refreshers.localMedia()
+    } else {
+      const { localMediaProtocolService } =
+        await import('../runtime-services/preview/local-media-protocol-service')
+      await localMediaProtocolService?.refreshWhitelist()
+    }
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[RegionLifecycle] DB 就绪后刷新本地媒体协议白名单失败:', err)
+  }
+
+  try {
+    if (refreshers?.thumb) {
+      await refreshers.thumb()
+    } else {
+      const { thumbProtocolService } =
+        await import('../runtime-services/preview/thumb-protocol-service')
+      await thumbProtocolService?.refreshWhitelist()
+    }
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[RegionLifecycle] DB 就绪后刷新缩略图协议白名单失败:', err)
+  }
+}
+
 /**
  * 冷启动与首次激活共用的唯一区域主库引导入口（Spec §2.3 / Ticket 02）：
  * - 入口强断言 `cause` 合法且 `requireConfirmedRegion() === region`，否则抛 ERR_REGION_UNRESOLVED；
@@ -56,6 +99,7 @@ export async function bootRegion(
     timeoutMs?: number
     initCoreFn?: (language: LanguageCode, force: boolean, region: AppRegion) => Promise<void>
     hasDbFn?: () => boolean
+    postDbReadyRefreshers?: PostDbReadyRefreshers
   }
 ): Promise<void> {
   if (options.cause !== 'confirmed_cold_start' && options.cause !== 'first_activation') {
@@ -104,6 +148,7 @@ function executeBootRegionUnlocked(
     timeoutMs?: number
     initCoreFn?: (language: LanguageCode, force: boolean, region: AppRegion) => Promise<void>
     hasDbFn?: () => boolean
+    postDbReadyRefreshers?: PostDbReadyRefreshers
   }
 ): { callerPromise: Promise<void>; underlyingTask: Promise<void> } {
   const timeoutMs = options.timeoutMs ?? (options.cause === 'first_activation' ? 15_000 : 0)
@@ -129,6 +174,8 @@ function executeBootRegionUnlocked(
       : Boolean((await import('../runtime-services/database')).databaseService.db)
     if (hasDb) {
       setMountedDbRegion(region)
+      // 数据库门控就绪后主动触发托盘与协议白名单非阻断刷新（单点异常仅 warn 不阻断 bootRegion 收尾）
+      await refreshServicesAfterDbReady(options.postDbReadyRefreshers)
     }
   })()
 
@@ -140,7 +187,9 @@ function executeBootRegionUnlocked(
       underlyingTask,
       new Promise<never>((_resolve, reject) => {
         timer = setTimeout(() => {
-          const err = new Error(`ERR_STARTUP_DEFERRED: bootRegion 超时 (${timeoutMs}ms)`) as Error & {
+          const err = new Error(
+            `ERR_STARTUP_DEFERRED: bootRegion 超时 (${timeoutMs}ms)`
+          ) as Error & {
             code: string
           }
           err.code = 'ERR_STARTUP_DEFERRED'
@@ -274,7 +323,11 @@ export function executeSingleFlightRelaunch(deps?: {
   try {
     appLike.releaseSingleInstanceLock()
   } catch (err) {
-    logger.warn(LogCategory.MAIN, '[RegionSwitch] releaseSingleInstanceLock 异常（继续 relaunch）:', err)
+    logger.warn(
+      LogCategory.MAIN,
+      '[RegionSwitch] releaseSingleInstanceLock 异常（继续 relaunch）:',
+      err
+    )
   }
   appLike.relaunch({
     args: cleanedArgs,
@@ -343,7 +396,11 @@ export const REGION_SWITCH_STORAGE_CLEAR_PREFIXES = ['region:', 'auth:', 'sb-'] 
  */
 export function clearRendererStorageForRegionSwitch(storage: {
   sessionStorage?: { clear(): void }
-  localStorage?: { length: number; key(index: number): string | null; removeItem(key: string): void }
+  localStorage?: {
+    length: number
+    key(index: number): string | null
+    removeItem(key: string): void
+  }
 }): string[] {
   storage.sessionStorage?.clear()
   const removed: string[] = []

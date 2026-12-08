@@ -261,6 +261,34 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
       expect(events).toEqual(['first:start', 'first:end', 'second:run'])
       expect(getMountedDbRegion()).toBe('intl')
     })
+
+    it('AC-6: bootRegion 建库完成后主动刷新托盘与双协议白名单，单点抛错仅 warn 不阻断收尾', async () => {
+      const { logger } = await import('@firefly/shared')
+      confirmRegion('cn')
+      const trayRefresh = vi.fn().mockResolvedValue(undefined)
+      const localMediaRefresh = vi.fn().mockRejectedValue(new Error('local-media-refresh-boom'))
+      const thumbRefresh = vi.fn().mockResolvedValue(undefined)
+
+      await expect(
+        bootRegion('cn', {
+          language: 'zh-CN',
+          cause: 'first_activation',
+          initCoreFn: vi.fn().mockResolvedValue(undefined),
+          hasDbFn: () => true,
+          postDbReadyRefreshers: {
+            tray: trayRefresh,
+            localMedia: localMediaRefresh,
+            thumb: thumbRefresh
+          }
+        })
+      ).resolves.toBeUndefined()
+
+      expect(getMountedDbRegion()).toBe('cn')
+      expect(trayRefresh).toHaveBeenCalledTimes(1)
+      expect(localMediaRefresh).toHaveBeenCalledTimes(1)
+      expect(thumbRefresh).toHaveBeenCalledTimes(1)
+      expect(logger.warn).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('AC 3 · registerSafeIpcHandler 结构化单信封错误映射', () => {

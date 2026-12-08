@@ -3,34 +3,38 @@
  * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
  */
 import {
-logger,
-LogCategory,ServiceDiscoveryFile,
-type ServiceDiscoveryFileV1,
-SSE_CONNECT_TIMEOUT_MS,
-SSE_READ_WATCHDOG_MS,
-DORMANT_MAX_ATTEMPTS,
-SseWatchdogTimeoutError,
-type ConnectedTargetIdentity,
-readWithWatchdog,
-sleepCancellable,
-isPathEqual,
-isTestEnvironment
+  logger,
+  LogCategory,
+  ServiceDiscoveryFile,
+  type ServiceDiscoveryFileV1,
+  SSE_CONNECT_TIMEOUT_MS,
+  SSE_READ_WATCHDOG_MS,
+  DORMANT_MAX_ATTEMPTS,
+  SseWatchdogTimeoutError,
+  type ConnectedTargetIdentity,
+  readWithWatchdog,
+  sleepCancellable,
+  isPathEqual,
+  isTestEnvironment
 } from '@firefly/shared'
-import { isServiceUsableStatus,shouldTriggerServiceStartAt } from '../service-start-policy'
-import {
-engineSwappingCoordinator
-} from '../engine-swapping-coordinator'
+import { isServiceUsableStatus, shouldTriggerServiceStartAt } from '../service-start-policy'
+import { engineSwappingCoordinator } from '../engine-swapping-coordinator'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import {
-TIER2_ENGINE_PORT,ENGINE_MODELS_PATH,ENGINE_LIST_PATH,STATUS_TIMEOUT_MS,MODELS_TIMEOUT_MS,
-MODELS_REFRESH_TTL_MS,
-MODELS_RETRY_MS,PORT_SCAN_RANGE,
-PORT_PROBE_TIMEOUT_MS,
-PORT_RELEASE_WAIT_MS,OFFLINE_CONFIRM_FAILURES,STREAM_RECONNECT_BACKOFFS_MS
+  TIER2_ENGINE_PORT,
+  ENGINE_MODELS_PATH,
+  ENGINE_LIST_PATH,
+  STATUS_TIMEOUT_MS,
+  MODELS_TIMEOUT_MS,
+  MODELS_REFRESH_TTL_MS,
+  MODELS_RETRY_MS,
+  PORT_SCAN_RANGE,
+  PORT_PROBE_TIMEOUT_MS,
+  PORT_RELEASE_WAIT_MS,
+  OFFLINE_CONFIRM_FAILURES,
+  STREAM_RECONNECT_BACKOFFS_MS
 } from './constants'
-import type {
-Tier2EngineStatus
-} from './types'
+import type { Tier2EngineStatus } from './types'
 
 import { EngineBridgeBase } from './engine-bridge-base'
 
@@ -870,18 +874,30 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
    * 本方法自身不做节流（显式调用即视为强制刷新），节流只在探活心跳入口 `applyStatus` 处判定。
    */
   protected async refreshModelCount(): Promise<void> {
-    // 并发去重：进行中的刷新被共享，await 可等待真正完成（避免 applyStatus 触发的刷新与显式 await 竞态）
+    // 并发去重：进行中的刷新被共享，期间再收到请求置 dirty 并在当前请求结束后尾随补跑 1 次
     if (this.modelCountPromise) {
+      this.modelCountDirty = true
       return this.modelCountPromise
     }
-    this.modelCountPromise = this.doRefreshModelCount().finally(() => {
-      this.modelCountPromise = null
+    const run = async (): Promise<void> => {
+      do {
+        this.modelCountDirty = false
+        await this.doRefreshModelCount()
+      } while (this.modelCountDirty)
+    }
+    const p = run().finally(() => {
+      if (this.modelCountPromise === p) {
+        this.modelCountPromise = null
+      }
     })
-    return this.modelCountPromise
+    this.modelCountPromise = p
+    return p
   }
 
   protected async doRefreshModelCount(): Promise<void> {
     const startedAt = Date.now()
+    const startLangEpoch = this.modelCacheEpoch.language
+    const startEmbEpoch = this.modelCacheEpoch.embedding
     // 本轮是否真正拿到了引擎的模型列表（决定下一轮心跳走 TTL 还是短重试）
     let ok = false
     try {
@@ -903,13 +919,38 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           isEmbedding?: boolean
         }>
         const prev = this.lastModelCount
+        const prevEmb = this.lastEmbeddingModelCount
         const prevTotal = this.lastTotalModelCount
         const prevFirst = this.firstDownloadedModel
 
-        // 1. 已安装模型数量：合计所有已下载的模型（包含语言模型、embedding 模型和自定义模型）
-        this.lastModelCount = Array.isArray(list)
-          ? list.filter(m => m?.isDownloaded === true).length
+        // 1. 按 isEmbedding 拆分为双路真实计数：
+        //    - lastModelCount 仅统计已下载语言模型（isDownloaded && !isEmbedding），驱动 UI needs_model
+        //    - lastEmbeddingModelCount 仅统计已下载嵌入模型（isDownloaded && isEmbedding），独立维护
+        const nextLangCount = Array.isArray(list)
+          ? list.filter(m => m?.isDownloaded === true && !m?.isEmbedding).length
           : null
+        const nextEmbCount = Array.isArray(list)
+          ? list.filter(m => m?.isDownloaded === true && m?.isEmbedding === true).length
+          : null
+
+        if (this.modelCacheEpoch.language === startLangEpoch) {
+          this.lastModelCount = nextLangCount
+          if (prev !== nextLangCount) {
+            this.modelCacheEpoch.language++
+          }
+          if (prev === 0 && typeof nextLangCount === 'number' && nextLangCount > 0) {
+            this.modelMissingAt.language = null
+          }
+        }
+        if (this.modelCacheEpoch.embedding === startEmbEpoch) {
+          this.lastEmbeddingModelCount = nextEmbCount
+          if (prevEmb !== nextEmbCount) {
+            this.modelCacheEpoch.embedding++
+          }
+          if (prevEmb === 0 && typeof nextEmbCount === 'number' && nextEmbCount > 0) {
+            this.modelMissingAt.embedding = null
+          }
+        }
 
         // 2. 总可用模型数量：合计所有官方推荐模型（经 /api/models/meta 引擎元数据目录），
         //    并加上扫描到的未在内置推荐列表中的外部自定义模型
@@ -1128,14 +1169,17 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
    */
   protected shouldTriggerServiceStart(
     status: Tier2EngineStatus | null,
-    options?: { explicit?: boolean }
+    options?: { explicit?: boolean; mode?: 'language' | 'embedding' }
   ): boolean {
+    const targetMode: 'language' | 'embedding' =
+      options?.mode === 'embedding' ? 'embedding' : 'language'
     return shouldTriggerServiceStartAt({
       status: status?.status,
       now: Date.now(),
       lastImplicitStartAt: this.lastImplicitStartAt,
       explicit: options?.explicit === true,
-      hasInstalledEngines: this.hasInstalledEngines ?? undefined
+      hasInstalledEngines: this.hasInstalledEngines ?? undefined,
+      modelMissingAt: this.modelMissingAt[targetMode]
     })
   }
 
@@ -1158,7 +1202,10 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
    * 为临时释放显存，而整个客户端重启后恢复 AI 可用符合多数用户直觉预期；为此引入
    * 持久化 `user_stopped` 状态机会显著增加状态机复杂度（见 Spec Out of Scope §6）。
    */
-  protected triggerServiceStartIfNeeded(explicit: boolean, status?: Tier2EngineStatus | null): void {
+  protected triggerServiceStartIfNeeded(
+    explicit: boolean,
+    status?: Tier2EngineStatus | null
+  ): void {
     const effective = status ?? this.lastRawStatus
     if (!this.shouldTriggerServiceStart(effective, { explicit })) {
       return
@@ -1169,7 +1216,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
       LogCategory.SYSTEM,
       `[EngineBridge] 宿主在线但推理服务未就绪（status=${detail}），触发启动推理服务`
     )
-    void this.startService().catch((err: unknown) => {
+    void this.startService({ explicit }).catch((err: unknown) => {
       logger.warn(LogCategory.SYSTEM, '[EngineBridge] 触发启动推理服务失败:', err)
     })
   }

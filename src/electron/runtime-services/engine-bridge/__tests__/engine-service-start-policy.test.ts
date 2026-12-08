@@ -13,6 +13,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   IMPLICIT_START_MIN_INTERVAL_MS,
+  MODEL_MISSING_PROBE_INTERVAL_MS,
+  isModelCooldownActive,
   isServiceUsableStatus,
   shouldTriggerServiceStartAt
 } from '../service-start-policy'
@@ -168,5 +170,70 @@ describe('shouldTriggerServiceStartAt：未安装引擎前置阻断真值表', (
         hasInstalledEngines: undefined
       })
     ).toBe(true)
+  })
+})
+
+describe('isModelCooldownActive & shouldTriggerServiceStartAt：缺模型冷却真值表与时钟回拨（AC-4）', () => {
+  const base = { now: 1_000_000, lastImplicitStartAt: 0, status: 'stopped', explicit: false }
+
+  it('MODEL_MISSING_PROBE_INTERVAL_MS 固定为 60s', () => {
+    expect(MODEL_MISSING_PROBE_INTERVAL_MS).toBe(60_000)
+  })
+
+  it('isModelCooldownActive 覆盖 null/undefined、窗内、边界、超窗与时钟回拨 dt < 0', () => {
+    expect(isModelCooldownActive(null, 1_000_000)).toBe(false)
+    expect(isModelCooldownActive(undefined, 1_000_000)).toBe(false)
+    expect(isModelCooldownActive(1_000_000, 1_000_000)).toBe(true)
+    expect(isModelCooldownActive(1_000_000 - 59_999, 1_000_000)).toBe(true)
+    expect(isModelCooldownActive(1_000_000 - 60_000, 1_000_000)).toBe(false)
+    // 系统时钟回拨（dt < 0）视作已过期，防止永久封锁
+    expect(isModelCooldownActive(1_000_000 + 5_000, 1_000_000)).toBe(false)
+  })
+
+  it('隐式拉起在缺模型 60s 冷却窗内被阻断，显式拉起穿透冷却', () => {
+    expect(
+      shouldTriggerServiceStartAt({
+        ...base,
+        hasInstalledEngines: true,
+        modelMissingAt: base.now - 10_000
+      })
+    ).toBe(false)
+
+    expect(
+      shouldTriggerServiceStartAt({
+        ...base,
+        explicit: true,
+        hasInstalledEngines: true,
+        modelMissingAt: base.now - 10_000
+      })
+    ).toBe(true)
+  })
+
+  it('缺模型冷却超 60s 或时钟回拨后回落至 30s 隐式节流判定', () => {
+    expect(
+      shouldTriggerServiceStartAt({
+        ...base,
+        hasInstalledEngines: true,
+        modelMissingAt: base.now - MODEL_MISSING_PROBE_INTERVAL_MS
+      })
+    ).toBe(true)
+
+    expect(
+      shouldTriggerServiceStartAt({
+        ...base,
+        hasInstalledEngines: true,
+        modelMissingAt: base.now + 10_000 // 时钟回拨
+      })
+    ).toBe(true)
+
+    // 即使冷却已过期，仍受 30s IMPLICIT_START_MIN_INTERVAL_MS 节流约束
+    expect(
+      shouldTriggerServiceStartAt({
+        ...base,
+        hasInstalledEngines: true,
+        lastImplicitStartAt: base.now - 5_000,
+        modelMissingAt: base.now - MODEL_MISSING_PROBE_INTERVAL_MS
+      })
+    ).toBe(false)
   })
 })

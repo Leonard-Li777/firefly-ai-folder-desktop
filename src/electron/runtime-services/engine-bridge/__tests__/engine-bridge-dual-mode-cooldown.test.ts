@@ -1,0 +1,334 @@
+import * as os from 'node:os'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('electron', () => ({
+  app: {
+    on: vi.fn(),
+    isReady: vi.fn(() => true),
+    whenReady: vi.fn(() => Promise.resolve()),
+    getAppPath: vi.fn(() => process.cwd()),
+    getPath: vi.fn(() => os.tmpdir())
+  },
+  BrowserWindow: {
+    getAllWindows: vi.fn(() => [])
+  },
+  dialog: {
+    showErrorBox: vi.fn(),
+    showMessageBox: vi.fn()
+  },
+  powerMonitor: {
+    on: vi.fn()
+  },
+  shell: {
+    openPath: vi.fn()
+  }
+}))
+
+vi.mock('../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: vi.fn(() => ({
+      getValue: vi.fn(),
+      onValueChange: vi.fn(() => () => {})
+    }))
+  }
+}))
+
+import { EngineBridgeService } from '../engine-bridge-service/engine-bridge-service'
+import {
+  getNoModelHint,
+  sanitizeEngineError
+} from '../engine-bridge-service/engine-bridge-lifecycle'
+import { MODEL_MISSING_PROBE_INTERVAL_MS } from '../service-start-policy'
+
+describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消毒（AC-4 / AC-9）', () => {
+  const bridges: EngineBridgeService[] = []
+
+  afterEach(async () => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    while (bridges.length > 0) {
+      const b = bridges.pop()
+      await b?.stop()
+    }
+  })
+
+  function createBridge() {
+    const bridge = EngineBridgeService.createForTest({ disableAutoBootstrap: true })
+    bridges.push(bridge)
+    vi.spyOn(bridge, 'resolveEngineExecutable').mockReturnValue('C:\\fake\\firefly-ai-engine.exe')
+    vi.spyOn(bridge, 'ensureEventStream').mockImplementation(() => {})
+    vi.spyOn(bridge, 'syncThinkingModeFromEngine').mockResolvedValue(undefined)
+    vi.spyOn(bridge as any, 'fetchModelMeta').mockResolvedValue([])
+    return bridge
+  }
+
+  it('AC-4: 目录无模型时首次 422 后 60s 内 5 次隐式调用 0 请求；超 60s 并发 2 次到期探测仅发 1 次 /api/models 且 0 次 /api/engine/start', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-08T08:00:00.000Z'))
+
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    ;(bridge as any).lastRawStatus = { status: 'stopped' }
+    vi.spyOn(bridge, 'ensureRunning').mockResolvedValue(true)
+
+    let startCalls = 0
+    let modelsCalls = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/start')) {
+        startCalls++
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'no_model_installed',
+            mode: 'language',
+            error: '[I18N:MODEL_NO_GGUF_IN_DIR]'
+          }),
+          { status: 422 }
+        )
+      }
+      if (url.includes('/api/models')) {
+        modelsCalls++
+        return new Response(JSON.stringify([]), { status: 200 })
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    // 首次隐式调用触发 422
+    const first = await bridge.ensureMode('language')
+    expect(first.ok).toBe(false)
+    expect(first.code).toBe('no_model_installed')
+    expect(first.error).not.toContain('[I18N:')
+    expect((bridge as any).lastError).toBeNull()
+    expect(startCalls).toBe(1)
+
+    // 等待首次 422 触发的异步 refreshModelCount 落盘
+    await vi.advanceTimersByTimeAsync(10)
+    expect((bridge as any).lastModelCount).toBe(0)
+    const modelsAfterFirst = modelsCalls
+
+    // 60s 窗内连续 5 次隐式调用：均短路，0 次 HTTP 请求
+    for (let i = 0; i < 5; i++) {
+      const r = await bridge.startService({ mode: 'language', explicit: false })
+      expect(r.ok).toBe(false)
+      expect(r.code).toBe('no_model_installed')
+      expect(r.error).not.toContain('[I18N:')
+    }
+    expect(startCalls).toBe(1)
+    expect(modelsCalls).toBe(modelsAfterFirst)
+
+    // 推进超 60s，并发 2 次到期探测：同一同步段乐观续期，仅发 1 次 /api/models 且 0 次 /api/engine/start
+    vi.advanceTimersByTime(MODEL_MISSING_PROBE_INTERVAL_MS)
+    const [p1, p2] = await Promise.all([
+      bridge.startService({ mode: 'language', explicit: false }),
+      bridge.startService({ mode: 'language', explicit: false })
+    ])
+    expect(p1.code).toBe('no_model_installed')
+    expect(p2.code).toBe('no_model_installed')
+    expect(startCalls).toBe(1)
+    expect(modelsCalls).toBe(modelsAfterFirst + 1)
+  })
+
+  it('AC-4: 所选语言模型缺失但目录存在其他 GGUF 时，422 后异步刷新不自清冷却，UI 不误报 needs_model', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-08T08:10:00.000Z'))
+
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    ;(bridge as any).lastRawStatus = { status: 'stopped' }
+    ;(bridge as any).lastModelCount = 2
+
+    let startCalls = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/start')) {
+        startCalls++
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'no_model_installed',
+            mode: 'language',
+            error: '[I18N:MODEL_PATH_NOT_EXISTS|path=/models/deleted.gguf]'
+          }),
+          { status: 422 }
+        )
+      }
+      if (url.includes('/api/models')) {
+        return new Response(
+          JSON.stringify([
+            { id: 'lang-1', name: 'Qwen 7B', isDownloaded: true, isEmbedding: false },
+            { id: 'lang-2', name: 'MiniCPM', isDownloaded: true, isEmbedding: false }
+          ]),
+          { status: 200 }
+        )
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    const res = await bridge.startService({ mode: 'language', explicit: false })
+    expect(res.ok).toBe(false)
+    expect(res.code).toBe('no_model_installed')
+    expect((bridge as any).lastError).toBeNull()
+
+    await vi.advanceTimersByTimeAsync(10)
+    // 目录仍有 2 个其他语言模型，不自清冷却且 UI 不误报 needs_model
+    expect((bridge as any).lastModelCount).toBe(2)
+    expect((bridge as any).modelMissingAt.language).not.toBeNull()
+    expect(bridge.getSnapshot().setupState).toBe('ready')
+
+    // 60s 内隐式调用不再发请求
+    const res2 = await bridge.startService({ mode: 'language', explicit: false })
+    expect(res2.code).toBe('no_model_installed')
+    expect(startCalls).toBe(1)
+  })
+
+  it('AC-4: embedding 422 与 embedding=0 不影响语言模型计数与全局 setupState', async () => {
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    ;(bridge as any).lastRawStatus = { status: 'ready' }
+    ;(bridge as any).lastModelCount = 1
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/start')) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'no_model_installed',
+            mode: 'embedding',
+            error: '[I18N:EMBEDDING_MODEL_NOT_FOUND]'
+          }),
+          { status: 422 }
+        )
+      }
+      if (url.includes('/api/models')) {
+        return new Response(
+          JSON.stringify([
+            { id: 'lang-1', name: 'Qwen 7B', isDownloaded: true, isEmbedding: false },
+            { id: 'emb-1', name: 'BGE', isDownloaded: false, isEmbedding: true }
+          ]),
+          { status: 200 }
+        )
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    const res = await bridge.startService({ mode: 'embedding', explicit: false })
+    expect(res.ok).toBe(false)
+    expect(res.code).toBe('no_model_installed')
+    expect(res.error).toBe(getNoModelHint('embedding'))
+    await (bridge as any).modelCountPromise
+
+    expect((bridge as any).lastModelCount).toBe(1)
+    expect((bridge as any).lastEmbeddingModelCount).toBe(0)
+    expect((bridge as any).modelMissingAt.language).toBeNull()
+    expect((bridge as any).modelMissingAt.embedding).not.toBeNull()
+    expect(bridge.getSnapshot().setupState).toBe('ready')
+  })
+
+  it('AC-4: 在途 422 晚于 invalidateModelCountCache("language") 落地时丢弃冷却写回但仍返回大白话提示', async () => {
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+
+    let resolveStartFetch!: (r: Response) => void
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/start')) {
+        return new Promise<Response>(resolve => {
+          resolveStartFetch = resolve
+        })
+      }
+      if (url.includes('/api/models')) {
+        return new Response(
+          JSON.stringify([{ id: 'lang-1', name: 'Qwen', isDownloaded: true, isEmbedding: false }]),
+          { status: 200 }
+        )
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    const pending = bridge.startService({ mode: 'language', explicit: false })
+    // 等到 fetch 已经发出
+    await vi.waitFor(() => {
+      expect(typeof resolveStartFetch).toBe('function')
+    })
+
+    // 下载完成触发精准失效，递增 language epoch
+    bridge.invalidateModelCountCache('language')
+    expect((bridge as any).modelMissingAt.language).toBeNull()
+
+    // 旧在途 422 此时才返回
+    resolveStartFetch(
+      new Response(
+        JSON.stringify({
+          success: false,
+          code: 'no_model_installed',
+          mode: 'language',
+          error: '[I18N:MODEL_NO_GGUF_IN_DIR]'
+        }),
+        { status: 422 }
+      )
+    )
+
+    const res = await pending
+    expect(res.ok).toBe(false)
+    expect(res.code).toBe('no_model_installed')
+    expect(res.error).toBe(getNoModelHint('language'))
+    expect((bridge as any).modelMissingAt.language).toBeNull()
+  })
+
+  it('AC-4 & AC-9: 出口消毒杜绝 [I18N: 泄漏，且 500 OOM 不被误报为缺模型提示', async () => {
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+
+    // 1. 直接验证 sanitizeEngineError
+    const noModelMsg = sanitizeEngineError(
+      '[I18N:MODEL_NO_GGUF_IN_DIR]',
+      'no_model_installed',
+      'language'
+    )
+    const noEngineMsg = sanitizeEngineError(
+      '[I18N:ENGINE_NOT_INSTALLED_OR_INCOMPATIBLE]',
+      'no_engine_installed',
+      'language'
+    )
+    const oomMsg = sanitizeEngineError('[I18N:MODEL_LOAD_OOM]', 'start_failed', 'language')
+
+    expect(noModelMsg).not.toContain('[I18N:')
+    expect(noEngineMsg).not.toContain('[I18N:')
+    expect(oomMsg).not.toContain('[I18N:')
+    expect(oomMsg).not.toBe(getNoModelHint('language'))
+    expect(oomMsg).not.toBe(getNoModelHint('embedding'))
+
+    // 2. 端到端通过 doStartService 验证 HTTP 500 + [I18N:MODEL_LOAD_OOM]
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: false,
+          mode: 'language',
+          error: '[I18N:MODEL_LOAD_OOM]'
+        }),
+        { status: 500 }
+      )
+    )
+
+    const res = await bridge.startService({ mode: 'language', explicit: false })
+    expect(res.ok).toBe(false)
+    expect(res.code).toBe('start_failed')
+    expect(res.error).toBe(oomMsg)
+    expect(res.error).not.toContain('[I18N:')
+    expect((bridge as any).modelMissingAt.language).toBeNull()
+  })
+
+  it('接缝回归: ensureRunning({ mode: "embedding" }) 在宿主 stopped 时不误触发无 mode 语言服务启动', async () => {
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    vi.spyOn(bridge as any, 'shouldEngineRun').mockResolvedValue(true)
+    vi.spyOn(bridge as any, 'healthCheck').mockResolvedValue({ status: 'stopped' })
+    const startSpy = vi.spyOn(bridge, 'startService')
+
+    const ok = await bridge.ensureRunning({ mode: 'embedding', force: false })
+    expect(ok).toBe(true)
+    expect(startSpy).not.toHaveBeenCalled()
+  })
+})

@@ -15,6 +15,7 @@ import { app, net, protocol } from 'electron'
 import { isSubPath, isPathEqual, logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { thumbnailService } from '../filesystem/thumbnail-service'
+import { isDatabaseGateReady } from '../../main/region-lifecycle'
 
 export const FF_MEDIA_SCHEME = 'ff-media'
 
@@ -57,6 +58,7 @@ export interface LocalMediaProtocolDeps {
   getAppResourceDir?: () => string
   fetchFile?: (fileUrl: string, headers: Headers) => Promise<Response>
   isDev?: boolean
+  isDatabaseGateReady?: () => boolean
 }
 
 export class LocalMediaProtocolService {
@@ -65,6 +67,8 @@ export class LocalMediaProtocolService {
   private hasLoadedWorkspaces = false
   private isRegistered = false
   private unsubscribeWhitelist: (() => void) | null = null
+  private refreshPromise: Promise<void> | null = null
+  private dbGateSkipLogged = false
 
   constructor(private readonly deps: LocalMediaProtocolDeps = {}) {}
 
@@ -93,9 +97,37 @@ export class LocalMediaProtocolService {
     }
   }
 
-  public async refreshWhitelist(): Promise<void> {
-    this.cachedWorkspacePaths = await this.fetchWorkspacePaths()
-    this.hasLoadedWorkspaces = true
+  public refreshWhitelist(): Promise<void> {
+    const gateReady = this.deps.isDatabaseGateReady
+      ? this.deps.isDatabaseGateReady()
+      : isDatabaseGateReady()
+    if (!gateReady) {
+      if (!this.dbGateSkipLogged) {
+        this.dbGateSkipLogged = true
+        logger.info(
+          LogCategory.MAIN,
+          '[LocalMediaProtocolService] 数据库门控尚未就绪，暂缓加载工作区白名单'
+        )
+      } else {
+        logger.debug(
+          LogCategory.MAIN,
+          '[LocalMediaProtocolService] 数据库门控尚未就绪，跳过工作区白名单刷新'
+        )
+      }
+      return Promise.resolve()
+    }
+    this.dbGateSkipLogged = false
+
+    if (this.refreshPromise) {
+      return this.refreshPromise
+    }
+    this.refreshPromise = (async () => {
+      this.cachedWorkspacePaths = await this.fetchWorkspacePaths()
+      this.hasLoadedWorkspaces = true
+    })().finally(() => {
+      this.refreshPromise = null
+    })
+    return this.refreshPromise
   }
 
   private getAllowedRoots(): string[] {
