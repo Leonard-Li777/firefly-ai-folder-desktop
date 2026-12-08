@@ -37,7 +37,9 @@ export class EgressGuardService {
         rawUrl.startsWith('data:') ||
         rawUrl.startsWith('file:') ||
         rawUrl.startsWith('ff-preview:') ||
-        rawUrl.startsWith('ff-thumb:')
+        rawUrl.startsWith('ff-thumb:') ||
+        rawUrl.startsWith('ff-media:') ||
+        rawUrl.startsWith('ff-app:')
       ) {
         return true
       }

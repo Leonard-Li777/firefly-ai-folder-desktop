@@ -17,6 +17,7 @@ export const NATIVE_IMAGE_EXTENSIONS = new Set([
 ])
 
 export const FF_THUMB_SCHEME = 'ff-thumb'
+export const FF_MEDIA_SCHEME = 'ff-media'
 export const DEFAULT_THUMB_WIDTH = 384
 
 /**
@@ -42,22 +43,25 @@ export function toThumbProtocolUrl(filePath: string, width = DEFAULT_THUMB_WIDTH
 }
 
 /**
- * 转换本地路径为安全的 Chromium file:/// 协议 URL
- * 编码非 ASCII 字符以及 #、?、% 等特殊 URL 关键字符，防止被截断或解析错乱
+ * 转换本地路径为受控的 `ff-media://local?path=...` 协议 URL (#130 Phase 1)
+ * 在 `webSecurity: true` 下替代 `file:///`，同时安全编码非 ASCII 字符与 #/?/% 等特殊字符。
  */
 export function toSafeFileUrl(filePath: string): string {
   if (!filePath) return ''
-  if (filePath.startsWith('file://')) return filePath
+  if (
+    filePath.startsWith(`${FF_MEDIA_SCHEME}://`) ||
+    filePath.startsWith(`${FF_THUMB_SCHEME}://`) ||
+    filePath.startsWith('ff-preview://') ||
+    filePath.startsWith('file://') ||
+    filePath.startsWith('data:') ||
+    filePath.startsWith('blob:') ||
+    filePath.startsWith('http://') ||
+    filePath.startsWith('https://')
+  ) {
+    return filePath
+  }
 
-  const unified = filePath.replace(/\\/g, '/').replace(/\/+/g, '/')
-  const segments = unified.split('/')
-  const encoded = segments
-    .map((seg, i) => {
-      if (i === 0 && /^[a-zA-Z]:$/.test(seg)) return seg
-      return encodeURIComponent(seg)
-    })
-    .join('/')
-  return `file://${encoded.startsWith('/') ? '' : '/'}${encoded}`
+  return `${FF_MEDIA_SCHEME}://local?path=${encodeURIComponent(filePath)}`
 }
 
 /**

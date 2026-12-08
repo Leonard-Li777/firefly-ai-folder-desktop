@@ -16,19 +16,22 @@ vi.mock('../../../../stores/virtual-directory-store', () => ({
 }))
 
 describe('toSafeFileUrl', () => {
-  it('将 Windows 绝对路径编码为安全的 file:/// URL', () => {
-    expect(toSafeFileUrl('G:\\person\\h\\av\\10.jpg')).toBe('file:///G:/person/h/av/10.jpg')
-  })
-
-  it('编码中文、空格、方括号等特殊字符，防止 ERR_FILE_NOT_FOUND', () => {
-    expect(toSafeFileUrl('G:\\person\\h\\av\\[图片]ai 26.8mb tool & analysis.png')).toBe(
-      'file:///G:/person/h/av/%5B%E5%9B%BE%E7%89%87%5Dai%2026.8mb%20tool%20%26%20analysis.png'
+  it('将 Windows 绝对路径编码为安全的 ff-media:// URL', () => {
+    expect(toSafeFileUrl('G:\\person\\h\\av\\10.jpg')).toBe(
+      `ff-media://local?path=${encodeURIComponent('G:\\person\\h\\av\\10.jpg')}`
     )
   })
 
-  it('已是 file:// 开头的 URL 原样返回', () => {
+  it('编码中文、空格、方括号等特殊字符，防止截断或解析错乱', () => {
+    const raw = 'G:\\person\\h\\av\\[图片]ai 26.8mb tool & analysis.png'
+    expect(toSafeFileUrl(raw)).toBe(`ff-media://local?path=${encodeURIComponent(raw)}`)
+  })
+
+  it('已是 file:// 或 ff-media:// 开头的 URL 原样返回', () => {
     const url = 'file:///G:/a/b.png'
     expect(toSafeFileUrl(url)).toBe(url)
+    const mediaUrl = 'ff-media://local?path=G%3A%2Fa%2Fb.png'
+    expect(toSafeFileUrl(mediaUrl)).toBe(mediaUrl)
   })
 
   it('空值返回空字符串', () => {

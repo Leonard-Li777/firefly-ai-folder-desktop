@@ -1,9 +1,9 @@
 import * as path from 'path'
 import { ipcMain, BrowserWindow, dialog, app } from 'electron'
-import { pathToFileURL } from 'url'
 import { t } from '@app/languages'
 import { getWorktreeInfo } from '../worktree-env'
 import { getCachedPerfFlagsArguments } from '../perf-flags'
+import { buildAppProtocolUrl } from '../app-protocol-service'
 
 export function registerWindowIPCHandlers() {
   // 对话框相关
@@ -41,7 +41,6 @@ export function registerWindowIPCHandlers() {
         preload: path.join(__dirname, '../preload/preload.js'),
         contextIsolation: true,
         nodeIntegration: false,
-        webSecurity: false,
         sandbox: true,
         additionalArguments: [
           `--is-packaged=${app.isPackaged}`,
@@ -58,7 +57,7 @@ export function registerWindowIPCHandlers() {
     const rendererUrl = process.env['ELECTRON_RENDERER_URL']
     const previewUrl = rendererUrl
       ? `${rendererUrl.replace(/\/+$/, '')}/preview.html?path=${encodeURIComponent(filePath)}`
-      : `${pathToFileURL(path.join(__dirname, '../renderer/preview.html')).toString()}?path=${encodeURIComponent(filePath)}`
+      : buildAppProtocolUrl('preview.html', `?path=${encodeURIComponent(filePath)}`)
 
     previewWin.loadURL(previewUrl)
 

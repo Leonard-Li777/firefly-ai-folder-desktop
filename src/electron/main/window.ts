@@ -17,14 +17,17 @@ import { getCachedPerfFlagsArguments } from './perf-flags'
  * perf-flags 快照目录：优先取 worktree 隔离后的 userData（worktree-bootstrap 已完成
  * app.setPath('userData') 重定向），兜底 app.getPath('userData')（TM-W2 / B8 / [V-01]）。
  */
+import { buildAppProtocolUrl } from './app-protocol-service'
+
 const resolvePerfFlagsUserDataDir = (): string =>
   getWorktreeInfo()?.userDataDir || app.getPath('userData')
 
-const getSplashHtml = (imagePath: string, initialMessage = '') => `
+const getSplashHtml = (imageDataUrl: string, initialMessage = '') => `
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline';">
     <style>
         body {
             margin: 0;
@@ -42,7 +45,7 @@ const getSplashHtml = (imagePath: string, initialMessage = '') => `
             position: relative;
             width: 100%;
             height: 100%;
-            background-image: url('${imagePath}');
+            ${imageDataUrl ? `background-image: url('${imageDataUrl}');` : ''}
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -139,18 +142,15 @@ const buildCrashFallbackHtml = (reason: string, reloadUrl?: string): string => {
   const title = t('界面出现异常')
   const desc = t('界面渲染进程已退出，应用未能自动恢复。请重启应用后重试。')
   const detailLabel = t('异常原因')
-  // JSON.stringify 负责引号与反斜杠转义，但不会转义单引号；而属性用的是单引号包裹，
-  // 因此必须再把 ' 转成实体，否则 URL 里的撇号会提前闭合属性。
-  const reloadLiteral = reloadUrl
-    ? JSON.stringify(reloadUrl).replace(/</g, '\\u003c').replace(/'/g, '&#39;')
-    : ''
-  const reloadButton = reloadLiteral
-    ? `<div><button onclick='location.replace(${reloadLiteral})'>${t('重新加载')}</button></div>`
+  const safeReloadHref = reloadUrl ? escapeHtml(reloadUrl) : ''
+  const reloadButton = safeReloadHref
+    ? `<div><a class="reload-btn" href="${safeReloadHref}">${t('重新加载')}</a></div>`
     : ''
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none';" />
   <title>${title}</title>
   <style>
     html, body { height: 100%; margin: 0; }
@@ -171,11 +171,12 @@ const buildCrashFallbackHtml = (reason: string, reloadUrl?: string): string => {
       font-size: 12px; color: #71717a; background: #18181b;
       border: 1px solid #27272a; border-radius: 6px;
     }
-    button {
+    .reload-btn {
+      display: inline-block; text-decoration: none;
       margin-top: 26px; padding: 10px 26px; font-size: 14px; cursor: pointer;
       color: #fff; background: #0284c7; border: 0; border-radius: 6px;
     }
-    button:hover { background: #0369a1; }
+    .reload-btn:hover { background: #0369a1; }
   </style>
 </head>
 <body>
@@ -420,7 +421,6 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: false,
       sandbox: true
     }
   })
@@ -437,7 +437,19 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
     ResourceLocator.resolveAsset(bootImageName) ||
     path.join(ResourceLocator.getBaseResourceDir(), 'assets', bootImageName)
 
-  const bootImageUrl = pathToFileURL(bootImagePath).toString()
+  let bootImageDataUrl = ''
+  try {
+    if (fs.existsSync(bootImagePath)) {
+      const ext = path.extname(bootImagePath).toLowerCase()
+      const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'
+      bootImageDataUrl = `data:${mime};base64,${fs.readFileSync(bootImagePath).toString('base64')}`
+    }
+  } catch (err: any) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[createSplash] 读取启动背景图失败 (${bootImagePath}): ${err?.message ?? err}`
+    )
+  }
 
   splashWindow.once('show', () => {
     mark('splash:shown')
@@ -448,7 +460,7 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
   }
 
   void splashWindow.loadURL(
-    `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageUrl, initialMessage))}`
+    `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageDataUrl, initialMessage))}`
   )
 
   splashWindow.once('ready-to-show', () => {
@@ -489,7 +501,6 @@ export const createMainWindow = (): BrowserWindow => {
       preload: path.join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: false,
       sandbox: true,
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
@@ -626,9 +637,10 @@ export const createMainWindow = (): BrowserWindow => {
     logger.debug(LogCategory.MAIN, '[createWindow] 正在加载生产环境的index.html...')
     const indexHtml = path.join(__dirname, '../renderer/index.html')
     if (fs.existsSync(indexHtml)) {
-      logger.debug(LogCategory.MAIN, `[createWindow] 找到并加载生产环境index.html: ${indexHtml}`)
-      mainWindow.loadURL(pathToFileURL(indexHtml).toString())
-      logger.debug(LogCategory.MAIN, '[createWindow] 生产环境index.html加载完成。')
+      const appUrl = buildAppProtocolUrl('index.html')
+      logger.debug(LogCategory.MAIN, `[createWindow] 找到并加载生产环境入口: ${appUrl}`)
+      mainWindow.loadURL(appUrl)
+      logger.debug(LogCategory.MAIN, '[createWindow] 生产环境入口加载完成。')
     } else {
       logger.error(LogCategory.MAIN, `[createWindow] 生产环境index.html未找到: ${indexHtml}`)
       // 此处若不兜底，窗口会永远停留在 show:false（ready-to-show 不会触发，splash 也不会销毁），
@@ -715,7 +727,6 @@ export const createPreviewWindow = (params: { filePath: string; extension: strin
       preload: path.join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: false,
       sandbox: true,
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
@@ -738,8 +749,7 @@ export const createPreviewWindow = (params: { filePath: string; extension: strin
     logger.debug(LogCategory.MAIN, `[createPreviewWindow] 加载开发服务器URL: ${url}`)
     previewWindow.loadURL(url)
   } else {
-    const indexHtml = path.join(__dirname, '../renderer/index.html')
-    const url = `${pathToFileURL(indexHtml).toString()}#/preview-window?${queryParams}`
+    const url = buildAppProtocolUrl('index.html', `#/preview-window?${queryParams}`)
     logger.debug(LogCategory.MAIN, `[createPreviewWindow] 加载生产环境URL: ${url}`)
     previewWindow.loadURL(url)
   }
@@ -794,7 +804,6 @@ export const createQueueWindow = (): BrowserWindow => {
       preload: path.join(__dirname, '../preload/preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: false,
       sandbox: true,
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
@@ -812,8 +821,7 @@ export const createQueueWindow = (): BrowserWindow => {
     logger.debug(LogCategory.MAIN, `[createQueueWindow] 加载开发服务器URL: ${url}`)
     queueWindowInstance.loadURL(url)
   } else {
-    const indexHtml = path.join(__dirname, '../renderer/index.html')
-    const url = `${pathToFileURL(indexHtml).toString()}#/queue-window`
+    const url = buildAppProtocolUrl('index.html', '#/queue-window')
     logger.debug(LogCategory.MAIN, `[createQueueWindow] 加载生产环境URL: ${url}`)
     queueWindowInstance.loadURL(url)
   }
