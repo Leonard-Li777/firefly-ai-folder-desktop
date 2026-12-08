@@ -1,0 +1,511 @@
+import { DIMENSION_CODES, LogCategory, getCanonicalConceptName, logger } from '@firefly/shared'
+import {
+  TagReconciliationArbiter,
+  preResolveControlledCandidates,
+  resolveControlledTagCode
+} from '@firefly/core-engine'
+import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
+import {
+  mergePerceptionIntoContentMeta,
+  readPerceptionFromContentMeta
+} from '../../../utils/exif-sanitizer'
+
+export interface VideoSegmentEnrichmentInput {
+  db: any
+  fileFingerprint: string
+  segmentIndex: number
+  effectiveLimitSec: number
+  perception: OmniPerceptionResponse | undefined
+  language?: string
+  resolveControlledCode?: (lemma: string) => string | undefined
+  queueFtsSync?: (fileFingerprint: string) => void
+}
+
+export interface VideoSegmentEnrichmentResult {
+  signalsRecorded: boolean
+  allTargetSegmentsCompleted: boolean
+  tagsAdded: string[]
+  descriptionEnriched: boolean
+  stage34Triggered: false
+}
+
+interface StagedSegmentTag {
+  tagName: string
+  code?: string
+  confidence: number
+  viaParentCode?: string
+  parentCodes?: string[]
+}
+
+interface StagedSegmentSignal {
+  segmentIndex: number
+  tags: StagedSegmentTag[]
+  keywords: string[]
+  summarySnippet?: string
+}
+
+const MIN_SEGMENT_TAG_CONFIDENCE = 0.55
+const HIGH_CONFIDENCE_SINGLE_SLICE_THRESHOLD = 0.72
+const MULTI_SLICE_CONFIDENCE_THRESHOLD = 0.58
+const MAX_STAGED_TAGS_PER_SEGMENT = 16
+const MAX_STAGED_KEYWORDS_PER_SEGMENT = 8
+const MAX_AGGREGATED_VISUAL_TAGS = 12
+const MAX_DESCRIPTION_ENRICH_TAGS = 6
+const MAX_DESCRIPTION_TOTAL_LENGTH = 500
+
+/**
+ * 安全/分级/打码相关维度已由 `video-segment-safety-aggregator.ts` 独占负责，
+ * 视觉标签聚合器显式跳过这些维度，避免重复写入或绕过 rating_user_override。
+ */
+const SAFETY_OWNED_DIMENSION_CODES = new Set<string>([
+  DIMENSION_CODES.CONTENT_RATING,
+  DIMENSION_CODES.MOSAIC_LEVEL,
+  DIMENSION_CODES.SECURITY_LEVEL,
+  DIMENSION_CODES.SENSITIVE_CONTENT,
+  DIMENSION_CODES.PORN_SUBDIVISION,
+  DIMENSION_CODES.BLOODY_SUBDIVISION,
+  DIMENSION_CODES.POLITICAL_SUBDIVISION,
+  DIMENSION_CODES.VIOLATION_SUBDIVISION
+])
+
+function isSafetyOwnedTag(item: OmniTagChainItem): boolean {
+  const viaCode = item.via_parent_code || item.viaParentCode
+  if (viaCode && SAFETY_OWNED_DIMENSION_CODES.has(viaCode)) return true
+  if (Array.isArray(item.parent_codes)) {
+    if (item.parent_codes.some(code => SAFETY_OWNED_DIMENSION_CODES.has(code))) {
+      return true
+    }
+  }
+  if (item.engine === 'nsfw') return true
+  return false
+}
+
+function extractSegmentSignal(
+  segmentIndex: number,
+  perception: OmniPerceptionResponse | undefined
+): StagedSegmentSignal | null {
+  if (!perception) return null
+
+  const candidatePool: OmniTagChainItem[] = [
+    ...(Array.isArray(perception.visual_tags) ? perception.visual_tags : []),
+    ...(Array.isArray(perception.fused_tags) ? perception.fused_tags : []),
+    ...(Array.isArray(perception.activated_dimension_tags)
+      ? perception.activated_dimension_tags
+      : [])
+  ]
+
+  const bestByKey = new Map<string, StagedSegmentTag>()
+  for (const item of candidatePool) {
+    if (!item || typeof item !== 'object') continue
+    if (isSafetyOwnedTag(item)) continue
+    const rawName = (item.name || item.tag || '').trim()
+    const rawCode = typeof item.code === 'string' && item.code.trim() ? item.code.trim() : undefined
+    const confidence =
+      typeof item.confidence === 'number' && Number.isFinite(item.confidence) ? item.confidence : 0
+    if (!rawName || confidence < MIN_SEGMENT_TAG_CONFIDENCE) continue
+
+    const key = rawCode || rawName.toLowerCase()
+    const prev = bestByKey.get(key)
+    if (!prev || confidence > prev.confidence) {
+      bestByKey.set(key, {
+        tagName: rawName,
+        code: rawCode,
+        confidence: Number(confidence.toFixed(4)),
+        viaParentCode: item.via_parent_code || item.viaParentCode || undefined,
+        parentCodes: Array.isArray(item.parent_codes)
+          ? item.parent_codes.filter((c): c is string => typeof c === 'string' && Boolean(c.trim()))
+          : undefined
+      })
+    }
+  }
+
+  const tags = Array.from(bestByKey.values())
+    .sort((a, b) => b.confidence - a.confidence)
+    .slice(0, MAX_STAGED_TAGS_PER_SEGMENT)
+
+  const keywords = Array.from(
+    new Set(
+      (Array.isArray(perception.keywords) ? perception.keywords : [])
+        .filter((kw): kw is string => typeof kw === 'string' && kw.trim().length > 0)
+        .map(kw => kw.trim())
+    )
+  ).slice(0, MAX_STAGED_KEYWORDS_PER_SEGMENT)
+
+  const rawDesc =
+    (typeof perception.one_sentence_desc === 'string' && perception.one_sentence_desc.trim()) ||
+    (typeof perception.content_description === 'string' && perception.content_description.trim()) ||
+    undefined
+
+  if (tags.length === 0 && keywords.length === 0 && !rawDesc) {
+    return null
+  }
+
+  return {
+    segmentIndex,
+    tags,
+    keywords,
+    summarySnippet: rawDesc ? rawDesc.slice(0, 160) : undefined
+  }
+}
+
+function buildIncrementalDescription(
+  existingDescription: string | null | undefined,
+  highlightTerms: string[],
+  language: string
+): string | null {
+  const base = (existingDescription || '').trim()
+  const lowerBase = base.toLowerCase()
+  const unseenTerms = highlightTerms.filter(term => {
+    const trimmed = term.trim()
+    return trimmed.length > 0 && !lowerBase.includes(trimmed.toLowerCase())
+  })
+  if (unseenTerms.length === 0) return null
+
+  const picked = unseenTerms.slice(0, MAX_DESCRIPTION_ENRICH_TAGS)
+  const isEnglish = language.toLowerCase().startsWith('en')
+  const separator = isEnglish ? ', ' : '、'
+  const supplement = isEnglish
+    ? `Additional video scenes: ${picked.join(separator)}`
+    : `后续片段补充画面：${picked.join(separator)}`
+
+  if (!base) {
+    return supplement.slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
+  }
+
+  const joiner = isEnglish ? '; ' : '；'
+  const merged = `${base}${joiner}${supplement}`
+  return merged.length <= MAX_DESCRIPTION_TOTAL_LENGTH
+    ? merged
+    : `${merged.slice(0, MAX_DESCRIPTION_TOTAL_LENGTH - 1)}…`
+}
+
+/**
+ * 长视频全切片补齐后的确定性视觉标签聚合与摘要增量丰富器 (#44)。
+ *
+ * 严格遵循 `video-fast-first-slice-and-idle-backfill-spec.md` §1.3 / §6 零二次 LLM 浪费铁律：
+ * - Stage 3/4 LLM 调用次数严格为 0；
+ * - 绝不覆写首轮生成的 `smart_name`、`quality_score` 与既有用户/首段标签（`clearTagGroups: []` 纯增量）；
+ * - 每个 `k >= 1` 切片完成时将视觉受控标签与关键词暂存至 `file_contents.meta.perception.backfill_segment_signals`；
+ * - 当目标时长上限内的全部切片完成时，按跨片频次 + 置信度门限聚合新增视觉受控标签并无损补充 `files.description`，
+ *   同时触发 FTS5 同步与拼音索引失效，让全片后续画面立即可搜可筛。
+ */
+export async function aggregateVideoSegmentEnrichmentAfterCompletion(
+  input: VideoSegmentEnrichmentInput
+): Promise<VideoSegmentEnrichmentResult> {
+  const emptyResult: VideoSegmentEnrichmentResult = {
+    signalsRecorded: false,
+    allTargetSegmentsCompleted: false,
+    tagsAdded: [],
+    descriptionEnriched: false,
+    stage34Triggered: false
+  }
+
+  const {
+    db,
+    fileFingerprint,
+    segmentIndex,
+    effectiveLimitSec,
+    perception,
+    language = 'zh-CN'
+  } = input
+
+  if (!db || typeof db.prepare !== 'function' || !fileFingerprint) {
+    return emptyResult
+  }
+
+  let fileRow: { description?: string | null } | undefined
+  let contentRow: { meta?: unknown } | undefined
+  let segmentRows: Array<{
+    segment_index?: number
+    status?: string
+    start_pts_sec?: number
+  }> = []
+
+  try {
+    const fileStmt = db.prepare('SELECT description FROM files WHERE file_fingerprint = ?')
+    const contentStmt = db.prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?')
+    const segStmt = db.prepare(
+      'SELECT segment_index, status, start_pts_sec FROM file_video_segments WHERE file_fingerprint = ?'
+    )
+    if (
+      typeof fileStmt?.get !== 'function' ||
+      typeof contentStmt?.get !== 'function' ||
+      typeof segStmt?.all !== 'function'
+    ) {
+      return emptyResult
+    }
+    fileRow = fileStmt.get(fileFingerprint) as { description?: string | null } | undefined
+    contentRow = contentStmt.get(fileFingerprint) as { meta?: unknown } | undefined
+    segmentRows =
+      (segStmt.all(fileFingerprint) as Array<{
+        segment_index?: number
+        status?: string
+        start_pts_sec?: number
+      }>) || []
+  } catch (err) {
+    logger.debug(
+      LogCategory.ANALYSIS_QUEUE,
+      `[视频补全标签聚合] 读取数据库状态跳过 (file=${fileFingerprint}):`,
+      err
+    )
+    return emptyResult
+  }
+
+  if (!fileRow) {
+    return emptyResult
+  }
+
+  const perceptionState = readPerceptionFromContentMeta(contentRow?.meta)
+  const existingSignalsRaw =
+    perceptionState.backfill_segment_signals &&
+    typeof perceptionState.backfill_segment_signals === 'object'
+      ? (perceptionState.backfill_segment_signals as Record<string, StagedSegmentSignal>)
+      : {}
+  const stagedSignals: Record<string, StagedSegmentSignal> = { ...existingSignalsRaw }
+
+  let perceptionUpdated = false
+  let signalsRecorded = false
+
+  const segmentSignal = extractSegmentSignal(segmentIndex, perception)
+  if (segmentSignal) {
+    stagedSignals[String(segmentIndex)] = segmentSignal
+    perceptionState.backfill_segment_signals = stagedSignals
+    perceptionUpdated = true
+    signalsRecorded = true
+  }
+
+  // 检查当前有效上限内的全部目标切片是否已完成
+  const targetSegments =
+    effectiveLimitSec > 0
+      ? segmentRows.filter(
+          row =>
+            typeof row.start_pts_sec === 'number' &&
+            Number.isFinite(row.start_pts_sec) &&
+            row.start_pts_sec < effectiveLimitSec
+        )
+      : segmentRows
+
+  const allTargetSegmentsCompleted =
+    targetSegments.length > 1 && targetSegments.every(row => row.status === 'completed')
+
+  let tagsAdded: string[] = []
+  let descriptionEnriched = false
+
+  if (allTargetSegmentsCompleted) {
+    const allStaged = Object.values(stagedSignals)
+    const tagStats = new Map<
+      string,
+      {
+        tagName: string
+        code?: string
+        maxConfidence: number
+        segmentIndices: Set<number>
+        viaParentCode?: string
+        parentCodes?: string[]
+      }
+    >()
+    const keywordPool = new Set<string>()
+
+    for (const sig of allStaged) {
+      if (!sig || typeof sig !== 'object') continue
+      if (Array.isArray(sig.keywords)) {
+        for (const kw of sig.keywords) {
+          if (typeof kw === 'string' && kw.trim()) keywordPool.add(kw.trim())
+        }
+      }
+      if (!Array.isArray(sig.tags)) continue
+      for (const tag of sig.tags) {
+        if (!tag || !tag.tagName) continue
+        const key = tag.code || tag.tagName.toLowerCase()
+        const prev = tagStats.get(key)
+        if (!prev) {
+          tagStats.set(key, {
+            tagName: tag.tagName,
+            code: tag.code,
+            maxConfidence: tag.confidence,
+            segmentIndices: new Set([sig.segmentIndex]),
+            viaParentCode: tag.viaParentCode,
+            parentCodes: tag.parentCodes
+          })
+        } else {
+          prev.segmentIndices.add(sig.segmentIndex)
+          if (tag.confidence > prev.maxConfidence) {
+            prev.maxConfidence = tag.confidence
+            if (tag.code) prev.code = tag.code
+            if (tag.viaParentCode) prev.viaParentCode = tag.viaParentCode
+            if (tag.parentCodes && tag.parentCodes.length > 0) prev.parentCodes = tag.parentCodes
+          }
+        }
+      }
+    }
+
+    const admitted = Array.from(tagStats.values())
+      .filter(entry => {
+        const recurrence = entry.segmentIndices.size
+        return (
+          entry.maxConfidence >= HIGH_CONFIDENCE_SINGLE_SLICE_THRESHOLD ||
+          (recurrence >= 2 && entry.maxConfidence >= MULTI_SLICE_CONFIDENCE_THRESHOLD)
+        )
+      })
+      .sort((a, b) => {
+        const scoreA = a.maxConfidence + Math.min(0.25, (a.segmentIndices.size - 1) * 0.08)
+        const scoreB = b.maxConfidence + Math.min(0.25, (b.segmentIndices.size - 1) * 0.08)
+        return scoreB - scoreA
+      })
+      .slice(0, MAX_AGGREGATED_VISUAL_TAGS)
+
+    const preResolveBatch = Array.from(
+      new Set(admitted.map(item => item.tagName).filter(name => Boolean(name && name.trim())))
+    )
+    if (preResolveBatch.length > 0) {
+      try {
+        await preResolveControlledCandidates(preResolveBatch, language)
+      } catch (err) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[视频补全标签聚合] 前置受控词回源降级 (file=${fileFingerprint}):`,
+          err
+        )
+      }
+    }
+
+    const resolveCode = (lemma: string): string | undefined =>
+      input.resolveControlledCode?.(lemma) || resolveControlledTagCode(lemma)
+
+    // 读取既有标签，保证严格纯增量不重复写入
+    const existingTagCodes = new Set<string>()
+    try {
+      const relRows = db
+        .prepare('SELECT tag_code FROM file_tag_relations WHERE file_fingerprint = ?')
+        .all(fileFingerprint) as Array<{ tag_code?: string }>
+      for (const r of relRows) {
+        if (r?.tag_code) existingTagCodes.add(r.tag_code)
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[视频补全标签聚合] 读取既有标签失败 (file=${fileFingerprint}):`,
+        err
+      )
+    }
+
+    const groundTruthTags: Array<{
+      tagName: string
+      confidence: number
+      tagCode: string
+      code: string
+      viaParentCode?: string
+      viaParentName?: string
+      parentCodes?: string[]
+      group: 'visual'
+    }> = []
+
+    for (const candidate of admitted) {
+      const resolvedCode = candidate.code || resolveCode(candidate.tagName)
+      if (!resolvedCode || existingTagCodes.has(resolvedCode)) continue
+      existingTagCodes.add(resolvedCode)
+      const canonicalName = getCanonicalConceptName(resolvedCode) || candidate.tagName
+      const viaParentCode = candidate.viaParentCode || candidate.parentCodes?.[0]
+      groundTruthTags.push({
+        tagName: canonicalName,
+        confidence: Math.min(0.95, Number(candidate.maxConfidence.toFixed(3))),
+        tagCode: resolvedCode,
+        code: resolvedCode,
+        viaParentCode,
+        viaParentName: viaParentCode ? getCanonicalConceptName(viaParentCode) : undefined,
+        parentCodes: candidate.parentCodes,
+        group: 'visual'
+      })
+    }
+
+    if (groundTruthTags.length > 0) {
+      try {
+        TagReconciliationArbiter.reconcileAndSave({
+          db,
+          fileFingerprint,
+          groundTruthTags,
+          clearTagGroups: [],
+          language,
+          resolveControlledCode: input.resolveControlledCode
+        })
+        tagsAdded = groundTruthTags.map(t => t.tagName)
+      } catch (err) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[视频补全标签聚合] 增量落库视觉标签失败 (file=${fileFingerprint}):`,
+          err
+        )
+      }
+    }
+
+    // 摘要无损增量丰富（仅在尚未完成过摘要增量丰富且有新增画面标签/关键词时执行，绝不覆写 smart_name）
+    const prevEnrichment =
+      perceptionState.backfill_enrichment && typeof perceptionState.backfill_enrichment === 'object'
+        ? (perceptionState.backfill_enrichment as Record<string, any>)
+        : {}
+    const highlightTerms = Array.from(new Set([...tagsAdded, ...Array.from(keywordPool)]))
+
+    if (!prevEnrichment.descriptionEnriched && highlightTerms.length > 0) {
+      const nextDesc = buildIncrementalDescription(fileRow.description, highlightTerms, language)
+      if (nextDesc && nextDesc !== (fileRow.description || '').trim()) {
+        try {
+          db.prepare(
+            'UPDATE files SET description = ?, pinyin_state = 0 WHERE file_fingerprint = ?'
+          ).run(nextDesc, fileFingerprint)
+          descriptionEnriched = true
+        } catch (err) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[视频补全标签聚合] 更新增量摘要失败 (file=${fileFingerprint}):`,
+            err
+          )
+        }
+      }
+    }
+
+    perceptionState.backfill_enrichment = {
+      completedAt: new Date().toISOString(),
+      completedSegmentCount: targetSegments.length,
+      targetSegmentCount: targetSegments.length,
+      aggregatedTagCount: tagsAdded.length,
+      addedTags: tagsAdded,
+      enrichedKeywords: Array.from(keywordPool).slice(0, MAX_STAGED_KEYWORDS_PER_SEGMENT),
+      descriptionEnriched: Boolean(prevEnrichment.descriptionEnriched || descriptionEnriched),
+      stage34Triggered: false,
+      stage34DecisionReason: 'zero_llm_waste_policy'
+    }
+    perceptionUpdated = true
+
+    if (tagsAdded.length > 0 || descriptionEnriched) {
+      input.queueFtsSync?.(fileFingerprint)
+    }
+  }
+
+  if (perceptionUpdated) {
+    try {
+      const nextMeta = mergePerceptionIntoContentMeta(contentRow?.meta, perceptionState, true)
+      const updRes = db
+        .prepare('UPDATE file_contents SET meta = ? WHERE file_fingerprint = ?')
+        .run(nextMeta, fileFingerprint)
+      if (!updRes || updRes.changes === 0) {
+        db.prepare(
+          'INSERT OR IGNORE INTO file_contents (file_fingerprint, meta) VALUES (?, ?)'
+        ).run(fileFingerprint, nextMeta)
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[视频补全标签聚合] 回写 file_contents.meta 失败 (file=${fileFingerprint}):`,
+        err
+      )
+    }
+  }
+
+  return {
+    signalsRecorded,
+    allTargetSegmentsCompleted,
+    tagsAdded,
+    descriptionEnriched,
+    stage34Triggered: false
+  }
+}
