@@ -331,7 +331,13 @@
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
+      "de-DE": "5442e2b6",
+      "en-US": "5442e2b6",
+      "es-ES": "5442e2b6",
+      "fr-FR": "5442e2b6",
+      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
+      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
@@ -706,7 +712,18 @@
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069
+    "$id": 35069,
+    "$reviewed": {
+      "ar-EG": "35c4a4ef",
+      "de-DE": "35c4a4ef",
+      "en-US": "35c4a4ef",
+      "es-ES": "35c4a4ef",
+      "fr-FR": "35c4a4ef",
+      "ja-JP": "35c4a4ef",
+      "ko-KR": "35c4a4ef",
+      "pt-PT": "35c4a4ef",
+      "ru-RU": "35c4a4ef"
+    }
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -3868,6 +3885,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5320,6 +5338,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6105,6 +6124,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -11518,6 +11538,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12045,6 +12066,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -12327,17 +12349,28 @@
     }
   },
   "配置未绑定工作流目录的默认最小单元识别开关与提示词，已绑定工作流的目录默认沿用工作流预设，均可按需单独覆盖": {
-    "en-US": "Configure the default minimum unit identification switch and prompt word for directories that are not bound to workflows. Directories that are bound to workflows will use the workflow presets by default, and can be overridden individually as needed.",
-    "es-ES": "Configure el interruptor de identificación de unidad mínima predeterminado y la palabra de aviso para directorios que no están vinculados a flujos de trabajo. Los directorios vinculados a flujos de trabajo utilizarán los ajustes preestablecidos del flujo de trabajo de forma predeterminada y se pueden anular individualmente según sea necesario.",
-    "ar-EG": "قم بتكوين مفتاح تعريف الحد الأدنى الافتراضي للوحدة وكلمة المطالبة للأدلة غير المرتبطة بمهام سير العمل. ستستخدم الدلائل المرتبطة بسير العمل الإعدادات المسبقة لسير العمل بشكل افتراضي، ويمكن تجاوزها بشكل فردي حسب الحاجة.",
-    "pt-PT": "Configure a opção de identificação de unidade mínima padrão e a palavra de alerta para diretórios que não estão vinculados a fluxos de trabalho. Os diretórios vinculados a fluxos de trabalho usarão as predefinições de fluxo de trabalho por padrão e poderão ser substituídos individualmente conforme necessário.",
-    "ru-RU": "Настройте переключатель идентификации минимального устройства по умолчанию и слово подсказки для каталогов, которые не привязаны к рабочим процессам. Каталоги, привязанные к рабочим процессам, будут использовать настройки рабочего процесса по умолчанию, и при необходимости их можно переопределить индивидуально.",
-    "ja-JP": "ワークフローにバインドされていないディレクトリに対するデフォルトの最小単位識別スイッチとプロンプト ワードを構成します。ワークフローにバインドされたディレクトリは、デフォルトでワークフロー プリセットを使用し、必要に応じて個別にオーバーライドできます。",
-    "de-DE": "Konfigurieren Sie den Standardschalter für die minimale Einheitenidentifikation und das Eingabeaufforderungswort für Verzeichnisse, die nicht an Workflows gebunden sind. Verzeichnisse, die an Workflows gebunden sind, verwenden standardmäßig die Workflow-Voreinstellungen und können bei Bedarf einzeln überschrieben werden.",
-    "fr-FR": "Configurez le commutateur d'identification d'unité minimale par défaut et le mot d'invite pour les répertoires qui ne sont pas liés aux flux de travail. Les répertoires liés aux flux de travail utiliseront les préréglages de flux de travail par défaut et pourront être remplacés individuellement selon les besoins.",
-    "ko-KR": "워크플로에 바인딩되지 않은 디렉터리에 대한 기본 최소 단위 식별 스위치와 프롬프트 단어를 구성합니다. 워크플로에 바인딩된 디렉터리는 기본적으로 워크플로 사전 설정을 사용하며 필요에 따라 개별적으로 재정의할 수 있습니다.",
+    "en-US": "Configure the default minimum unit identification toggle and prompt for directories not bound to a workflow. Directories bound to a workflow use the workflow presets by default, and either can be overridden individually as needed.",
+    "es-ES": "Configure el interruptor predeterminado de identificación de unidad mínima y la instrucción para los directorios no vinculados a flujos de trabajo. Los directorios vinculados a flujos de trabajo utilizarán los ajustes preestablecidos del flujo de trabajo de forma predeterminada y se pueden anular individualmente según sea necesario.",
+    "ar-EG": "قم بتكوين مفتاح تعريف الحد الأدنى الافتراضي للوحدة والمطالبة للأدلة غير المرتبطة بمهام سير العمل. ستستخدم الأدلة المرتبطة بسير العمل الإعدادات المسبقة لسير العمل بشكل افتراضي، ويمكن تجاوزها بشكل فردي حسب الحاجة.",
+    "pt-PT": "Configure a opção predefinida de identificação de unidade mínima e a instrução (prompt) para pastas não associadas a fluxos de trabalho. As pastas associadas a fluxos de trabalho utilizam as predefinições do fluxo por predefinição, podendo ambas ser substituídas individualmente conforme necessário.",
+    "ru-RU": "Настройте переключатель определения минимальной единицы по умолчанию и промпт для каталогов, не привязанных к рабочим процессам. Каталоги, привязанные к рабочим процессам, по умолчанию используют пресеты рабочего процесса; при необходимости их можно переопределить индивидуально.",
+    "ja-JP": "ワークフローにバインドされていないディレクトリのデフォルト最小単位識別スイッチとプロンプトを設定します。ワークフローにバインドされたディレクトリはデフォルトでワークフローのプリセットを使用し、必要に応じて個別に上書きできます。",
+    "de-DE": "Konfigurieren Sie den Standardschalter für die minimale Einheitenidentifikation und den Prompt für Verzeichnisse, die nicht an Workflows gebunden sind. Verzeichnisse, die an Workflows gebunden sind, verwenden standardmäßig die Workflow-Voreinstellungen und können bei Bedarf einzeln überschrieben werden.",
+    "fr-FR": "Configurez le commutateur d'identification d'unité minimale par défaut et le prompt pour les répertoires qui ne sont pas liés aux flux de travail. Les répertoires liés aux flux de travail utiliseront les préréglages de flux de travail par défaut et pourront être remplacés individuellement selon les besoins.",
+    "ko-KR": "워크플로에 바인딩되지 않은 디렉터리의 기본 최소 단위 식별 스위치와 프롬프트를 구성합니다. 워크플로에 바인딩된 디렉터리는 기본적으로 워크플로 사전 설정을 사용하며 필요에 따라 개별적으로 재정의할 수 있습니다.",
     "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(17903-17977)"],
-    "$id": 37371
+    "$id": 37371,
+    "$reviewed": {
+      "ar-EG": "efce03ad",
+      "de-DE": "7ba8ee42",
+      "en-US": "16435718",
+      "es-ES": "30cfcb72",
+      "fr-FR": "1f1ceb39",
+      "ja-JP": "3bca9f04",
+      "ko-KR": "4e5ed9b0",
+      "pt-PT": "0e880889",
+      "ru-RU": "5197292c"
+    }
   },
   "启用最小单元识别": {
     "en-US": "Enable minimal unit recognition",
@@ -16460,6 +16493,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -20285,6 +20319,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -23587,19 +23622,30 @@
     }
   },
   "未生效": {
-    "en-US": "Not effective",
-    "es-ES": "No efectivo",
-    "ar-EG": "غير فعالة",
-    "pt-PT": "Não é eficaz",
-    "ru-RU": "Не эффективен",
-    "ja-JP": "効果がない",
-    "de-DE": "Nicht effektiv",
-    "fr-FR": "Pas efficace",
-    "ko-KR": "효과적이지 않음",
+    "en-US": "Not in effect",
+    "es-ES": "Sin efecto",
+    "ar-EG": "غير ساري المفعول",
+    "pt-PT": "Sem efeito",
+    "ru-RU": "Не действует",
+    "ja-JP": "未適用",
+    "de-DE": "Nicht wirksam",
+    "fr-FR": "Sans effet",
+    "ko-KR": "미적용",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(13737-13744)"
     ],
-    "$id": 37372
+    "$id": 37372,
+    "$reviewed": {
+      "ar-EG": "d5fd9fbe",
+      "de-DE": "570baca7",
+      "en-US": "d93e0103",
+      "es-ES": "edd3ab62",
+      "fr-FR": "fddd8f24",
+      "ja-JP": "a3400e1f",
+      "ko-KR": "b7da08c8",
+      "pt-PT": "4f5d2615",
+      "ru-RU": "8dedde99"
+    }
   },
   "推荐开启": {
     "en-US": "Recommended to open",

@@ -668,7 +668,7 @@
     "de-DE": "Ziel-Backend-Parameter fehlen",
     "fr-FR": "Paramètres du backend cible manquants",
     "ko-KR": "대상 백엔드 매개변수 누락",
-    "$files": ["src/electron/main/ipc-handlers/engine-bridge.ts(3097-3109)"],
+    "$files": ["src/electron/main/ipc-handlers/engine-bridge.ts(3115-3127)"],
     "$id": 19377,
     "$reviewed": {
       "ar-EG": "936a1efc",
@@ -1197,14 +1197,25 @@
     "en-US": "The generative engine is currently unavailable. Please enable the generative engine (Firefly AI engine or cloud AI engine) in the settings first.",
     "es-ES": "El motor generativo no está disponible actualmente. Primero habilite el motor generativo (motor de IA de Firefly o motor de IA en la nube) en la configuración.",
     "ar-EG": "المحرك التوليدي غير متوفر حاليًا. يرجى تمكين المحرك التوليدي (محرك Firefly AI أو محرك الذكاء الاصطناعي السحابي) في الإعدادات أولاً.",
-    "pt-PT": "O mecanismo generativo não está disponível no momento. Ative o mecanismo generativo (mecanismo Firefly AI ou mecanismo AI em nuvem) nas configurações primeiro.",
+    "pt-PT": "O motor generativo não está disponível de momento. Ative primeiro o motor generativo (motor Firefly AI ou motor de IA na nuvem) nas definições.",
     "ru-RU": "Генеративный движок в настоящее время недоступен. Сначала включите генеративный движок (движок Firefly AI или облачный движок AI) в настройках.",
     "ja-JP": "生成エンジンは現在利用できません。最初に設定で生成エンジン (Firefly AI エンジンまたはクラウド AI エンジン) を有効にしてください。",
     "de-DE": "Die generative Engine ist derzeit nicht verfügbar. Bitte aktivieren Sie zunächst die generative Engine (Firefly AI Engine oder Cloud AI Engine) in den Einstellungen.",
-    "fr-FR": "Le moteur génératif est actuellement indisponible. Veuillez d'abord activer le moteur génératif (moteur Firefly AI ou moteur cloud AI) dans les paramètres.",
+    "fr-FR": "Le moteur génératif est actuellement indisponible. Veuillez d'abord activer le moteur génératif (moteur Firefly AI ou moteur d'IA cloud) dans les paramètres.",
     "ko-KR": "현재 생성 엔진을 사용할 수 없습니다. 먼저 설정에서 생성 엔진(Firefly AI 엔진 또는 클라우드 AI 엔진)을 활성화하십시오.",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2900-2943)"],
-    "$id": 37369
+    "$id": 37369,
+    "$reviewed": {
+      "ar-EG": "f6e9d13e",
+      "de-DE": "03b5232c",
+      "en-US": "9b36f292",
+      "es-ES": "d6f163cb",
+      "fr-FR": "397aa63a",
+      "ja-JP": "5e21b2d7",
+      "ko-KR": "672c437c",
+      "pt-PT": "84ab9929",
+      "ru-RU": "d4abcd5c"
+    }
   },
   "虚拟目录不存在": {
     "en-US": "Virtual directory does not exist",

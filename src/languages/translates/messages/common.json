@@ -1382,7 +1382,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/footer-display-helpers.ts(464-471)"],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -2769,6 +2780,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -2809,7 +2821,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(5079-5086)"],
-    "$id": 33012
+    "$id": 33012,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "复用数据": {
     "en-US": "Multiplexing data",
@@ -3034,40 +3057,73 @@
     "en-US": "Installing plugin {percent}%",
     "es-ES": "Instalando complemento {percent}%",
     "ar-EG": "تثبيت البرنامج المساعد {percent}%",
-    "pt-PT": "Instalando o plug-in {percent}%",
+    "pt-PT": "A instalar o plug-in {percent}%",
     "ru-RU": "Установка плагина {percent}%",
     "ja-JP": "プラグイン {percent}% をインストールしています",
     "de-DE": "Plugin wird installiert {percent}%",
     "fr-FR": "Installation du plugin {percent}%",
     "ko-KR": "플러그인 설치 중 {percent}%",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(2825-2846)"],
-    "$id": 37350
+    "$id": 37350,
+    "$reviewed": {
+      "ar-EG": "8067014b",
+      "de-DE": "f366e5b9",
+      "en-US": "68185cd2",
+      "es-ES": "b0c3684a",
+      "fr-FR": "d19f8b94",
+      "ja-JP": "efe705fe",
+      "ko-KR": "307e7527",
+      "pt-PT": "6f161b19",
+      "ru-RU": "b877ec77"
+    }
   },
   "正在安装 {count} 个插件 {percent}%": {
     "en-US": "Installing {count} plugins {percent}%",
     "es-ES": "Instalando {count} complementos {percent}%",
-    "ar-EG": "تثبيت {count} المكونات الإضافية {percent}%",
-    "pt-PT": "Instalando {count} plug-ins {percent}%",
+    "ar-EG": "تثبيت {count} مكونات إضافية {percent}%",
+    "pt-PT": "A instalar {count} plug-ins {percent}%",
     "ru-RU": "Установка {count} плагинов {percent}%",
-    "ja-JP": "{count} プラグイン {percent}% をインストールしています",
+    "ja-JP": "{count} 個のプラグイン {percent}% をインストールしています",
     "de-DE": "Installiere {count} Plugins {percent}%",
     "fr-FR": "Installation de {count} plugins {percent} %",
-    "ko-KR": "{count} 플러그인 설치 중 {percent}%",
+    "ko-KR": "{count}개 플러그인 설치 중 {percent}%",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(2883-2914)"],
-    "$id": 37351
+    "$id": 37351,
+    "$reviewed": {
+      "ar-EG": "c32a20db",
+      "de-DE": "b2703abf",
+      "en-US": "39ba4af9",
+      "es-ES": "d916a774",
+      "fr-FR": "6557cb3a",
+      "ja-JP": "5b961b6b",
+      "ko-KR": "36dea8ed",
+      "pt-PT": "3eeee946",
+      "ru-RU": "e45b0f80"
+    }
   },
   "后台正在安装选配插件，点击打开插件中心查看进度": {
     "en-US": "The optional plug-in is being installed in the background. Click to open the plug-in center to view the progress.",
     "es-ES": "El complemento opcional se está instalando en segundo plano. Haga clic para abrir el centro de complementos y ver el progreso.",
     "ar-EG": "يتم الآن تثبيت المكون الإضافي الاختياري في الخلفية. انقر لفتح مركز المكونات الإضافية لعرض التقدم.",
-    "pt-PT": "O plug-in opcional está sendo instalado em segundo plano. Clique para abrir o centro de plug-ins para visualizar o progresso.",
+    "pt-PT": "O plug-in opcional está a ser instalado em segundo plano. Clique para abrir o centro de plug-ins e ver o progresso.",
     "ru-RU": "Дополнительный плагин устанавливается в фоновом режиме. Нажмите, чтобы открыть центр плагинов и просмотреть ход выполнения.",
     "ja-JP": "オプションのプラグインがバックグラウンドでインストールされています。クリックしてプラグイン センターを開き、進行状況を確認します。",
     "de-DE": "Das optionale Plug-in wird im Hintergrund installiert. Klicken Sie hier, um das Plug-in-Center zu öffnen und den Fortschritt anzuzeigen.",
     "fr-FR": "Le plug-in optionnel est installé en arrière-plan. Cliquez pour ouvrir le centre de plug-ins pour voir la progression.",
     "ko-KR": "선택적 플러그인이 백그라운드에서 설치되고 있습니다. 진행 상황을 보려면 클릭하여 플러그인 센터를 엽니다.",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(3534-3561)"],
-    "$id": 37352
+    "$id": 37352,
+    "$reviewed": {
+      "ar-EG": "e24ec4c4",
+      "de-DE": "2b7d8556",
+      "en-US": "d0506abd",
+      "es-ES": "c0351656",
+      "fr-FR": "3a385444",
+      "ja-JP": "34896403",
+      "ko-KR": "f48895a8",
+      "pt-PT": "b8524eda",
+      "ru-RU": "afca704b"
+    }
   },
   "有选配插件安装未完成，点击打开插件中心重试": {
     "en-US": "There are optional plug-ins that have not been installed. Click to open the plug-in center and try again.",
@@ -3080,7 +3136,18 @@
     "fr-FR": "Certains plug-ins facultatifs n'ont pas été installés. Cliquez pour ouvrir le centre de plug-ins et réessayez.",
     "ko-KR": "설치되지 않은 선택적 플러그인이 있습니다. 클릭하여 플러그인 센터를 열고 다시 시도하세요.",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(4480-4505)"],
-    "$id": 37353
+    "$id": 37353,
+    "$reviewed": {
+      "ar-EG": "66e133c4",
+      "de-DE": "55f8e58f",
+      "en-US": "d652fc19",
+      "es-ES": "6e384f41",
+      "fr-FR": "f2f4bc75",
+      "ja-JP": "a361ccc3",
+      "ko-KR": "7eb42245",
+      "pt-PT": "03667358",
+      "ru-RU": "3e612eac"
+    }
   },
   "插件安装未完成": {
     "en-US": "Plug-in installation not completed",
@@ -3093,7 +3160,18 @@
     "fr-FR": "L'installation du plug-in n'est pas terminée",
     "ko-KR": "플러그인 설치가 완료되지 않았습니다.",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(4611-4622)"],
-    "$id": 37354
+    "$id": 37354,
+    "$reviewed": {
+      "ar-EG": "bca51804",
+      "de-DE": "3bb4f6e0",
+      "en-US": "c5e1f04c",
+      "es-ES": "ee841497",
+      "fr-FR": "d8b7171c",
+      "ja-JP": "d6b417ac",
+      "ko-KR": "a1955adc",
+      "pt-PT": "84fe8ce9",
+      "ru-RU": "38b06494"
+    }
   },
   "收起提示": {
     "en-US": "Hide reminder",
@@ -3109,7 +3187,18 @@
       "src/renderer/components/common/FooterPluginInstallStatus.tsx(4924-4932)",
       "src/renderer/components/common/FooterPluginInstallStatus.tsx(4959-4967)"
     ],
-    "$id": 37355
+    "$id": 37355,
+    "$reviewed": {
+      "ar-EG": "78a3e06b",
+      "de-DE": "0e155e42",
+      "en-US": "c20fb5a0",
+      "es-ES": "ca8dafcc",
+      "fr-FR": "67a77b97",
+      "ja-JP": "50e2035b",
+      "ko-KR": "8381aa6c",
+      "pt-PT": "5ea11ead",
+      "ru-RU": "42711417"
+    }
   },
   "选配插件已安装完成，点击查看插件中心": {
     "en-US": "The optional plug-in has been installed, click to view the plug-in center",
@@ -3122,7 +3211,18 @@
     "fr-FR": "Le plug-in optionnel a été installé, cliquez pour afficher le centre des plug-ins",
     "ko-KR": "옵션 플러그인이 설치되었습니다. 플러그인 센터를 보려면 클릭하세요.",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(5584-5606)"],
-    "$id": 37356
+    "$id": 37356,
+    "$reviewed": {
+      "ar-EG": "4d643969",
+      "de-DE": "333094c7",
+      "en-US": "0fb09915",
+      "es-ES": "ff1aa0fa",
+      "fr-FR": "d3cbfec4",
+      "ja-JP": "556c3980",
+      "ko-KR": "7affcc42",
+      "pt-PT": "d6eaf789",
+      "ru-RU": "a91e1965"
+    }
   },
   "插件已安装就绪": {
     "en-US": "Plug-in is installed",
@@ -3135,7 +3235,18 @@
     "fr-FR": "Le plug-in est installé",
     "ko-KR": "플러그인이 설치되었습니다",
     "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(5703-5714)"],
-    "$id": 37357
+    "$id": 37357,
+    "$reviewed": {
+      "ar-EG": "81bf8cc0",
+      "de-DE": "a93638e2",
+      "en-US": "d32059de",
+      "es-ES": "de4cf003",
+      "fr-FR": "2703abe6",
+      "ja-JP": "b9b8284e",
+      "ko-KR": "2f512357",
+      "pt-PT": "4f677ccf",
+      "ru-RU": "e8407401"
+    }
   },
   "查看分析队列 - 当前: {ws}{name}": {
     "en-US": "View Analysis Queue - Current: {ws}{name}",

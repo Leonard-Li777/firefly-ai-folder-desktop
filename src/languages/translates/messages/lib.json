@@ -38,6 +38,7 @@
     "$reviewed": {
       "ar-EG": "28dd6cac",
       "de-DE": "a24f75c6",
+      "en-US": "47acd202",
       "es-ES": "738062e0",
       "fr-FR": "b5857657",
       "ja-JP": "05f28dfa",
@@ -61,6 +62,7 @@
     "$reviewed": {
       "ar-EG": "40820957",
       "de-DE": "ae5fba6a",
+      "en-US": "1dbd61f5",
       "es-ES": "bf99a02e",
       "fr-FR": "9abdd29e",
       "ja-JP": "ce869143",
@@ -267,7 +269,7 @@
     "ar-EG": "غرض الملف",
     "pt-PT": "Finalidade do arquivo",
     "ru-RU": "Назначение файла",
-    "ja-JP": "ファイルの目的",
+    "ja-JP": "ファイルの用途",
     "de-DE": "Dateizweck",
     "fr-FR": "Objectif du fichier",
     "ko-KR": "파일 목적",
@@ -279,6 +281,7 @@
       "en-US": "f1ac5289",
       "es-ES": "759aa3bb",
       "fr-FR": "d55cb0ae",
+      "ja-JP": "bb142396",
       "ko-KR": "e739ab61",
       "pt-PT": "e9879a4a",
       "ru-RU": "431dc27d"
@@ -350,6 +353,7 @@
       "en-US": "0e0779f7",
       "es-ES": "cfa62f81",
       "fr-FR": "da0ba266",
+      "ja-JP": "a1c80683",
       "ko-KR": "0165d1db",
       "pt-PT": "c8a10492",
       "ru-RU": "bb112c31"
@@ -373,6 +377,7 @@
       "en-US": "51822f28",
       "es-ES": "8bb54f9c",
       "fr-FR": "52b7f04f",
+      "ja-JP": "ee11f173",
       "ko-KR": "59657357",
       "pt-PT": "20565223",
       "ru-RU": "22107717"
@@ -384,7 +389,7 @@
     "ar-EG": "تجزئة المستند",
     "pt-PT": "Segmentação de documento",
     "ru-RU": "Детализация документа",
-    "ja-JP": "ドキュメントのセグメント化",
+    "ja-JP": "ドキュメント細分類",
     "de-DE": "Dokumentaufschlüsselung",
     "fr-FR": "Segmentation des documents",
     "ko-KR": "문서 세분화",
@@ -396,6 +401,7 @@
       "en-US": "d0563024",
       "es-ES": "06467a21",
       "fr-FR": "87464d07",
+      "ja-JP": "aba6f476",
       "ko-KR": "e8424afd",
       "pt-PT": "4555112b",
       "ru-RU": "bc82c489"
@@ -407,7 +413,7 @@
     "ar-EG": "منطقة الموضوع",
     "pt-PT": "Área de assunto",
     "ru-RU": "Предметная область",
-    "ja-JP": "対象分野",
+    "ja-JP": "学問分野",
     "de-DE": "Themenbereich",
     "fr-FR": "Domaine",
     "ko-KR": "주제 영역",
@@ -419,6 +425,7 @@
       "en-US": "5ad7fb5f",
       "es-ES": "ad35ac52",
       "fr-FR": "b6eb3da6",
+      "ja-JP": "79dbc497",
       "ko-KR": "e18f0725",
       "pt-PT": "11ab42d2",
       "ru-RU": "54aa82c0"
@@ -430,7 +437,7 @@
     "ar-EG": "تصنيف العقود والفواتير",
     "pt-PT": "Desagregação Contratos e Faturas",
     "ru-RU": "Разбивка Договоров и Счетов",
-    "ja-JP": "契約ノートの内訳",
+    "ja-JP": "契約・伝票細分類",
     "de-DE": "Aufschlüsselung Verträge & Rechnungen",
     "fr-FR": "Ventilation Contrats & Factures",
     "ko-KR": "계약 및 어음 세부 분류",
@@ -442,6 +449,7 @@
       "en-US": "e8ec55c2",
       "es-ES": "b94a57a7",
       "fr-FR": "28ce6312",
+      "ja-JP": "6060ffa4",
       "ko-KR": "4e84dd3e",
       "pt-PT": "eecac36c",
       "ru-RU": "f10dcf1c"
@@ -489,6 +497,7 @@
       "en-US": "4351be02",
       "es-ES": "6b062dd9",
       "fr-FR": "4ce55d63",
+      "ja-JP": "f5db4674",
       "ko-KR": "761254f9",
       "pt-PT": "3fb0b683",
       "ru-RU": "93856f91"
@@ -584,6 +593,7 @@
       "en-US": "084ea620",
       "es-ES": "ee0a3665",
       "fr-FR": "dfc69966",
+      "ja-JP": "8b5cd31e",
       "ko-KR": "f5575ce1",
       "pt-PT": "cc1906de",
       "ru-RU": "6a574ac2"
@@ -607,6 +617,7 @@
       "en-US": "35cd7f2f",
       "es-ES": "c52c7edc",
       "fr-FR": "bd2c2bc5",
+      "ja-JP": "cd995e0e",
       "ko-KR": "403c1ebc",
       "pt-PT": "3a882139",
       "ru-RU": "f38fa3e6"
@@ -630,6 +641,7 @@
       "en-US": "b6ed4417",
       "es-ES": "4f6bbb3a",
       "fr-FR": "acc01b06",
+      "ja-JP": "5db3a449",
       "ko-KR": "3d0a23a7",
       "pt-PT": "18b2ea0a",
       "ru-RU": "beb80316"
@@ -653,6 +665,7 @@
       "en-US": "0b95b2cd",
       "es-ES": "eed693e3",
       "fr-FR": "01ac01d0",
+      "ja-JP": "0b820e27",
       "ko-KR": "e1b05d00",
       "pt-PT": "4ebdc49c",
       "ru-RU": "5e967b21"
@@ -676,6 +689,7 @@
       "en-US": "a092be50",
       "es-ES": "68571ae9",
       "fr-FR": "b13ed471",
+      "ja-JP": "6160e98c",
       "ko-KR": "88cc42ed",
       "pt-PT": "bea8c8b2",
       "ru-RU": "032dbae8"
@@ -687,7 +701,7 @@
     "ar-EG": "منصة التشغيل",
     "pt-PT": "Plataforma operacional",
     "ru-RU": "Операционная платформа",
-    "ja-JP": "ランニングプラットフォーム",
+    "ja-JP": "動作プラットフォーム",
     "de-DE": "Betriebsplattform",
     "fr-FR": "Plate-forme d'exploitation",
     "ko-KR": "운영 플랫폼",
@@ -699,6 +713,7 @@
       "en-US": "3ebe07a5",
       "es-ES": "715f01b0",
       "fr-FR": "d92dd4c8",
+      "ja-JP": "1076d6ba",
       "ko-KR": "d37a3396",
       "pt-PT": "a4a872a7",
       "ru-RU": "949f7fae"
@@ -734,7 +749,7 @@
     "ar-EG": "تجزئة الحياة الأسرية",
     "pt-PT": "Segmentação da vida familiar",
     "ru-RU": "сегментация семейной жизни",
-    "ja-JP": "家族生活の細分化",
+    "ja-JP": "家庭生活細分類",
     "de-DE": "Segmentierung des Familienlebens",
     "fr-FR": "Segmentation de la vie familiale",
     "ko-KR": "가족 생활 세분화",
@@ -746,6 +761,7 @@
       "en-US": "12c5d2e7",
       "es-ES": "adfa01ff",
       "fr-FR": "5205ce5b",
+      "ja-JP": "f99e05e3",
       "ko-KR": "4c4b81d6",
       "pt-PT": "23474220",
       "ru-RU": "915548d6"
@@ -757,7 +773,7 @@
     "ar-EG": "انهيار ملفات النظام",
     "pt-PT": "Detalhamento do arquivo do sistema",
     "ru-RU": "Разбивка системных файлов",
-    "ja-JP": "システムファイルの内訳",
+    "ja-JP": "システムファイル細分類",
     "de-DE": "Aufschlüsselung der Systemdateien",
     "fr-FR": "Sous-catégories des fichiers système",
     "ko-KR": "시스템 파일 분석",
@@ -769,6 +785,7 @@
       "en-US": "8ab38259",
       "es-ES": "b2b88a4e",
       "fr-FR": "5c199743",
+      "ja-JP": "0d4a7438",
       "ko-KR": "4b4bd777",
       "pt-PT": "f8324211",
       "ru-RU": "6057207a"
@@ -852,7 +869,7 @@
     "ar-EG": "مدة",
     "pt-PT": "Duração",
     "ru-RU": "продолжительность",
-    "ja-JP": "間隔",
+    "ja-JP": "長さ",
     "de-DE": "Dauer",
     "fr-FR": "Durée",
     "ko-KR": "지속",
@@ -864,6 +881,7 @@
       "en-US": "1370004d",
       "es-ES": "63ce53f4",
       "fr-FR": "6feac25e",
+      "ja-JP": "3634e0c0",
       "ko-KR": "5b393529",
       "pt-PT": "92fabe45",
       "ru-RU": "2254ab6c"
@@ -887,6 +905,7 @@
       "en-US": "2df2b038",
       "es-ES": "2aad8817",
       "fr-FR": "122d66d0",
+      "ja-JP": "bd1096d3",
       "ko-KR": "d7aac068",
       "pt-PT": "2aad8817",
       "ru-RU": "090cfe19"
