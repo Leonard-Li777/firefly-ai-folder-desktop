@@ -10,7 +10,7 @@ import { net, app as electronApp } from 'electron'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as crypto from 'crypto'
-import * as childProcess from 'child_process'
+import { pipeline } from 'stream/promises'
 import * as iconv from 'iconv-lite'
 import { logger, LogCategory } from '@firefly/shared'
 
@@ -36,17 +36,17 @@ if (typeof Uint8Array !== 'undefined') {
   } catch {}
 }
 
-import type AdmZip from 'adm-zip'
+import type * as UnzipperNS from 'unzipper'
 
 /**
- * adm-zip 是 CJS 包，`module.exports` 即构造器本体。若被 Bun/rollup/vm 等环境二次包裹成
- * `{ default: AdmZip }`（命名空间对象），直接 `new` 会抛 `AdmZip is not a constructor`。
- * 这里做一次按需动态加载与构造器归一化，既避免启动热路径求值，又兼容 CJS/ESM 两种形态。
+ * 按需动态加载 unzipper 模块并兼容 CJS/ESM 命名空间包装形态，
+ * 避免启动热路径求值，并作为 safeExtractZip 的唯一解压通道。
  */
-async function getAdmZipCtor(): Promise<typeof AdmZip> {
-  const mod = (await import('adm-zip')) as unknown
-  const maybeDefault = (mod as { default?: typeof AdmZip }).default
-  return typeof maybeDefault === 'function' ? maybeDefault : (mod as typeof AdmZip)
+async function getUnzipper(): Promise<typeof UnzipperNS> {
+  const mod = (await import('unzipper')) as unknown as typeof UnzipperNS & {
+    default?: typeof UnzipperNS
+  }
+  return mod.default && typeof mod.default.Open?.file === 'function' ? mod.default : mod
 }
 
 export interface DownloadProgress {
@@ -924,85 +924,37 @@ export async function safeExtractZip(
   fs.mkdirSync(tmpDir, { recursive: true })
 
   try {
-    let entries: any[] = []
-    let useFallbackExtractor = false
-    try {
-      // 传入 latin1 字节双射 decoder 防止不同非 UTF-8 中文名在默认 UTF-8 下均解成 \uFFFD 导致构造期误判 Duplicate entry name
-      const AdmZipCtor = await getAdmZipCtor()
-      const zip = new AdmZipCtor(zipFilePath, {
-        decoder: {
-          encode: (data: string) => Buffer.from(data, 'latin1'),
-          decode: (data: Buffer | Uint8Array) => Buffer.from(data).toString('latin1')
-        }
+    const unzipper = await getUnzipper()
+    const directory = await unzipper.Open.file(zipFilePath)
+
+    // 统一收敛至 unzipper 单通道：
+    // 1. 顺序遍历 directory.files 天然支持重复条目（LWW 后写覆盖），无需系统 tar 子进程回退；
+    // 2. 使用 entry.pathBuffer + vars.flags 位 11 (EFS) 经 decodeZipEntryName 处理缺失 0x7075 扩展字段时的 CP936/UTF-8 编码边界；
+    // 3. 每个条目落地前均经过 safeResolveZipEntry 防 ZipSlip / ADS / 设备名 / 兄弟前缀越界门禁。
+    for (const entry of directory.files) {
+      const entryAny = entry as unknown as {
+        path: string
+        pathBuffer?: Buffer | Uint8Array
+        type?: string
+        vars?: { flags?: number }
+        stream: () => NodeJS.ReadableStream
+      }
+      const flagsEfs = Boolean((entryAny.vars?.flags ?? 0) & 0x0800)
+      const entryName = decodeZipEntryName({
+        rawEntryName: entryAny.pathBuffer,
+        entryName: entryAny.path,
+        header: { flags_efs: flagsEfs }
       })
-      entries = zip.getEntries()
-    } catch (zipErr: any) {
-      if (zipErr?.message?.includes('Duplicate entry name')) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[Extract] AdmZip 检测到压缩包包含重复条目 (${zipErr.message})，安全启用系统原生解压通道回退`
-        )
-        useFallbackExtractor = true
+      const targetPath = safeResolveZipEntry(tmpDir, entryName)
+
+      if (entryAny.type === 'Directory' || entryName.endsWith('/') || entryName.endsWith('\\')) {
+        fs.mkdirSync(targetPath, { recursive: true })
       } else {
-        throw zipErr
-      }
-    }
-
-    if (useFallbackExtractor) {
-      const execTarAsync = (args: string[], captureStdout: boolean): Promise<string> =>
-        new Promise((resolve, reject) => {
-          childProcess.execFile(
-            'tar',
-            args,
-            {
-              encoding: 'utf8',
-              maxBuffer: 64 * 1024 * 1024
-            },
-            (err, stdout) => {
-              if (err) {
-                const errAny = err as any
-                if (errAny.status === undefined && typeof errAny.code === 'number') {
-                  errAny.status = errAny.code
-                }
-                reject(err)
-                return
-              }
-              resolve(captureStdout ? stdout : '')
-            }
-          )
-        })
-
-      // 1. 先用 tar -tf 提取所有条目，逐项通过 safeResolveZipEntry 严格门禁检查 (防 ZipSlip 绝对路径/ADS/设备名/越界)
-      const listOutput = await execTarAsync(['-tf', zipFilePath], true)
-      const lines = listOutput
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean)
-      for (const line of lines) {
-        safeResolveZipEntry(tmpDir, line)
-      }
-      // 2. 门禁检查 100% 通过后，通过 tar -xf 原生解压到 tmpDir (天然支持 LWW 覆盖语义)
-      await execTarAsync(['-xf', zipFilePath, '-C', tmpDir], false)
-    } else {
-      for (const entry of entries) {
-        const entryName = decodeZipEntryName(entry)
-        const targetPath = safeResolveZipEntry(tmpDir, entryName)
-
-        if (entry.isDirectory) {
-          fs.mkdirSync(targetPath, { recursive: true })
-        } else {
-          const fileDir = path.dirname(targetPath)
-          if (!fs.existsSync(fileDir)) {
-            fs.mkdirSync(fileDir, { recursive: true })
-          }
-          let data: Buffer
-          try {
-            data = (entry as any).getData()
-          } catch {
-            data = Buffer.alloc(0)
-          }
-          fs.writeFileSync(targetPath, data)
+        const fileDir = path.dirname(targetPath)
+        if (!fs.existsSync(fileDir)) {
+          fs.mkdirSync(fileDir, { recursive: true })
         }
+        await pipeline(entryAny.stream(), fs.createWriteStream(targetPath))
       }
     }
 
@@ -1013,8 +965,8 @@ export async function safeExtractZip(
       if (fs.existsSync(tmpDir)) {
         fs.rmSync(tmpDir, { recursive: true, force: true })
       }
-    } catch {
-      // 忽略清理异常
+    } catch (cleanupErr) {
+      logger.warn(LogCategory.SYSTEM, `[Extract] 清理临时解压目录失败 (${tmpDir}):`, cleanupErr)
     }
     throw err
   }
