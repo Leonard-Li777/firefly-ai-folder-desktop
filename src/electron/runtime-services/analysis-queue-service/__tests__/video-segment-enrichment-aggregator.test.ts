@@ -69,8 +69,7 @@ function readTagCodes(db: Database.Database, fp: string): string[] {
 
 function readPerception(db: Database.Database, fp: string): Record<string, any> {
   const row = db.prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?').get(fp) as
-    | { meta?: string }
-    | undefined
+    { meta?: string } | undefined
   if (!row?.meta) return {}
   return JSON.parse(row.meta).perception || {}
 }
@@ -113,7 +112,7 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
         is_corrupted: false,
         audio_events: [],
         visual_tags: [
-          { code: concept('风景'), name: '风景', confidence: 0.85 },
+          { code: concept('旅行'), name: '旅行', confidence: 0.85 },
           { code: concept('美食'), name: '美食', confidence: 0.62 }
         ],
         keywords: ['夜市', '篝火']
@@ -169,7 +168,7 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
         audio_events: [],
         visual_tags: [
           { code: concept('美食'), name: '美食', confidence: 0.62 },
-          { code: concept('宠物'), name: '宠物', confidence: 0.6 },
+          { code: concept('截图'), name: '截图', confidence: 0.6 },
           // 安全维度标签必须由 safety-aggregator 独占，这里应自动过滤
           {
             code: concept('R-18'),
@@ -203,7 +202,7 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
         is_corrupted: false,
         audio_events: [],
         visual_tags: [
-          { code: concept('风景'), name: '风景', confidence: 0.88 },
+          { code: concept('旅行'), name: '旅行', confidence: 0.88 },
           { code: concept('美食'), name: '美食', confidence: 0.64 }
         ],
         keywords: ['星空露营']
@@ -217,10 +216,10 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
     expect(queueFtsSync).toHaveBeenCalledWith(fp)
 
     const codes = readTagCodes(db, fp)
-    expect(codes).toContain(concept('风景'))
+    expect(codes).toContain(concept('旅行'))
     expect(codes).toContain(concept('美食'))
     // 单片低置信噪声词与安全维度词均不应被写入
-    expect(codes).not.toContain(concept('宠物'))
+    expect(codes).not.toContain(concept('截图'))
     expect(codes).not.toContain(concept('R-18'))
 
     const fileRow = db
@@ -249,7 +248,7 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
         metadata: {},
         is_corrupted: false,
         audio_events: [],
-        visual_tags: [{ code: concept('风景'), name: '风景', confidence: 0.88 }]
+        visual_tags: [{ code: concept('旅行'), name: '旅行', confidence: 0.88 }]
       },
       queueFtsSync
     })
