@@ -1,6 +1,21 @@
 import Database from 'better-sqlite3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GENESIS_V1_SCHEMA } from '../../database/database'
+
+vi.mock('../../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: () => undefined
+    })
+  }
+}))
+
+vi.mock('../../../system/omni-service', () => ({
+  omniService: {
+    isReady: () => false
+  }
+}))
+
+import { GENESIS_V1_SCHEMA } from '../../../database/database'
 import {
   buildDimensionTreeScopeKey,
   getCurrentDimensionTreeRev,
