@@ -26,31 +26,89 @@ function safeGetPath(name: Parameters<typeof app.getPath>[0], fallbackFolder: st
   }
 }
 
-const userDataPath = safeGetPath('userData', '.firefly-user-data')
-const tempPath = safeGetPath('temp', '.firefly-temp')
-const defaultLogDirectory = path.join(userDataPath, 'logs')
-const defaultTempDirectory = path.join(tempPath, 'firefly-temp')
-const defaultPluginModulesDirectory = path.join(userDataPath, 'modules')
-const defaultCommonResourceDirectory = path.join(userDataPath, 'resources')
+/** 构建期注入的 AI 引擎常量（不触发任何 userData/temp 路径求值） */
+export const DEFAULT_BUILD_TIME_AI_ENGINE: string =
+  typeof __AI_ENGINE__ !== 'undefined' ? __AI_ENGINE__ : 'llama.cpp'
 
-export const defaultUnifiedConfig: UnifiedAppConfig = deepMerge(DEFAULT_UNIFIED_CONFIG, {
-  app: {
-    VERSION: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '3.3.2', // 注入当前真实应用版本号
-    DOWNLOAD_MIRROR: 'cn' // 默认为官方原版，后面会动态探测
-  },
-  ui: {
-    // PRD-0044：SELECTED_MODEL_ID / SELECTED_MODEL_SOURCE 默认值随配置键删除（模型身份真相 = 萤核AI引擎桥接快照）
-  },
-  ai: {
-    AI_ENGINE: typeof __AI_ENGINE__ !== 'undefined' ? __AI_ENGINE__ : 'llama.cpp'
-  },
-  paths: {
+function resolveDefaultPaths() {
+  const userDataPath = safeGetPath('userData', '.firefly-user-data')
+  const tempPath = safeGetPath('temp', '.firefly-temp')
+  return {
     // PRD-0044：MODEL_STORAGE_PATH 默认值随配置键删除，模型目录由萤核AI引擎独占管理
-    LOG_PATH: defaultLogDirectory, // 日志路径
-    TEMP_PATH: defaultTempDirectory, // 临时文件路径
-    PLUGIN_MODULES_PATH: defaultPluginModulesDirectory,
+    LOG_PATH: path.join(userDataPath, 'logs'), // 日志路径
+    TEMP_PATH: path.join(tempPath, 'firefly-temp'), // 临时文件路径
+    PLUGIN_MODULES_PATH: path.join(userDataPath, 'modules'),
     PREVIOUS_PLUGIN_MODULES_PATH: '',
-    COMMON_RESOURCE_PATH: defaultCommonResourceDirectory,
+    COMMON_RESOURCE_PATH: path.join(userDataPath, 'resources'),
     PREVIOUS_COMMON_RESOURCE_PATH: ''
   }
-})
+}
+
+/**
+ * 动态生成默认统一配置（Spec §2.3 / ADR-0083）：
+ * 严禁在模块顶层缓存 app.getPath('userData')，防止打包产物中共享 chunk 早于
+ * initWorktreeEnvironment() 求值时把默认路径永久冻结到未隔离的旧目录。
+ */
+export function getDefaultUnifiedConfig(): UnifiedAppConfig {
+  return deepMerge(DEFAULT_UNIFIED_CONFIG, {
+    app: {
+      VERSION: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '3.3.2', // 注入当前真实应用版本号
+      DOWNLOAD_MIRROR: 'cn' // 默认为官方原版，后面会动态探测
+    },
+    ui: {
+      // PRD-0044：SELECTED_MODEL_ID / SELECTED_MODEL_SOURCE 默认值随配置键删除（模型身份真相 = 萤核AI引擎桥接快照）
+    },
+    ai: {
+      AI_ENGINE: DEFAULT_BUILD_TIME_AI_ENGINE
+    },
+    paths: resolveDefaultPaths()
+  })
+}
+
+/**
+ * 兼容旧引用方的默认统一配置视图：
+ * 保留 DEFAULT_UNIFIED_CONFIG.paths 原有字段，并将 4 个依赖 userData/temp 的目录字段
+ * 定义为可枚举惰性 getter，每次读取均反映当前生效的 app.getPath('userData')。
+ * @deprecated 新代码请优先调用 getDefaultUnifiedConfig()
+ */
+export const defaultUnifiedConfig: UnifiedAppConfig = (() => {
+  const base = deepMerge(DEFAULT_UNIFIED_CONFIG, {
+    app: {
+      VERSION: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '3.3.2',
+      DOWNLOAD_MIRROR: 'cn'
+    },
+    ui: {},
+    ai: {
+      AI_ENGINE: DEFAULT_BUILD_TIME_AI_ENGINE
+    }
+  })
+  const lazyPaths = {
+    ...(base.paths || {}),
+    PREVIOUS_PLUGIN_MODULES_PATH: '',
+    PREVIOUS_COMMON_RESOURCE_PATH: ''
+  } as UnifiedAppConfig['paths']
+  Object.defineProperties(lazyPaths, {
+    LOG_PATH: {
+      enumerable: true,
+      configurable: true,
+      get: () => path.join(safeGetPath('userData', '.firefly-user-data'), 'logs')
+    },
+    TEMP_PATH: {
+      enumerable: true,
+      configurable: true,
+      get: () => path.join(safeGetPath('temp', '.firefly-temp'), 'firefly-temp')
+    },
+    PLUGIN_MODULES_PATH: {
+      enumerable: true,
+      configurable: true,
+      get: () => path.join(safeGetPath('userData', '.firefly-user-data'), 'modules')
+    },
+    COMMON_RESOURCE_PATH: {
+      enumerable: true,
+      configurable: true,
+      get: () => path.join(safeGetPath('userData', '.firefly-user-data'), 'resources')
+    }
+  })
+  base.paths = lazyPaths
+  return base
+})()

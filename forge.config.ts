@@ -1526,8 +1526,8 @@ const config: ForgeConfig = {
     derefSymlinks: true,
     // 显式指定应用名称，确保 macOS 下生成的 .app 名称正确
     name: APP_NAME,
-    // 显式指定 productName，确保 Electron app.getName() 返回带区域后缀的名称，
-    // 从而决定正确的 userData 路径（如 firefly-ai-folder_v4_cn）
+    // 显式指定 productName，确保 Electron app.getName() 返回统一母包名称（ADR-0083），
+    // 从而决定正确的 userData 路径（如 firefly-ai-folder_v4）
     ...({ productName: APP_NAME } as Record<string, unknown>),
     // 显式指定可执行文件名，防止 Linux 打包时找不到二进制文件
     executableName: EXECUTABLE_NAME,

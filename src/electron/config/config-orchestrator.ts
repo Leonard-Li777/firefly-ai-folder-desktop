@@ -19,7 +19,7 @@ import type {
   UnifiedConfigUpdate
 } from '@firefly/types/config-types'
 import type { ConfigDbManager } from '../runtime-services/config/config-db-manager'
-import { defaultUnifiedConfig } from './config.default'
+import { DEFAULT_BUILD_TIME_AI_ENGINE, getDefaultUnifiedConfig } from './config.default'
 import { AIServiceConfigManager, llamaModelManager } from '@firefly/electron-llamaIndex-service'
 import type { AIServiceConfig } from '@firefly/types/ai-config-types'
 
@@ -134,7 +134,7 @@ export class ConfigOrchestrator extends EventEmitter {
     this.rendererCache = this.rendererStore.store
 
     // 强制应用构建时指定的 AI 引擎，确保 package.json 中的设置优先于用户本地保存的配置
-    const buildTimeEngine = defaultUnifiedConfig.ai?.AI_ENGINE
+    const buildTimeEngine = DEFAULT_BUILD_TIME_AI_ENGINE
     if (buildTimeEngine) {
       this.runtimeOverrides = {
         ai: {
@@ -601,8 +601,9 @@ export class ConfigOrchestrator extends EventEmitter {
   }
 
   private rebuildCache(): UnifiedAppConfig {
+    const defaults = getDefaultUnifiedConfig()
     const merged = deepMerge<UnifiedAppConfig>(
-      defaultUnifiedConfig,
+      defaults,
       this.unifiedStore.store,
       this.runtimeOverrides
     )
@@ -624,7 +625,7 @@ export class ConfigOrchestrator extends EventEmitter {
     // 升级与兼容性逻辑：为老用户的 IGNORE_RULES 补齐 isCzkawka 字段
     if (merged.analysis?.IGNORE_RULES && Array.isArray(merged.analysis.IGNORE_RULES)) {
       const defaultRulesMap = new Map<string, any>()
-      ;(defaultUnifiedConfig.analysis?.IGNORE_RULES || []).forEach(r => {
+      ;(defaults.analysis?.IGNORE_RULES || []).forEach(r => {
         defaultRulesMap.set(r.id, r)
         if (r.value) defaultRulesMap.set(r.value.toLowerCase(), r)
       })
@@ -686,7 +687,7 @@ export class ConfigOrchestrator extends EventEmitter {
     allowed?: readonly unknown[]
   ): unknown {
     const fallback = getValueByPath(
-      defaultUnifiedConfig as unknown as Record<string, unknown>,
+      getDefaultUnifiedConfig() as unknown as Record<string, unknown>,
       path
     )
 
