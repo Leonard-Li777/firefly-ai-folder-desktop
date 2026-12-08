@@ -493,7 +493,7 @@
       "src/electron/main/ipc-handlers/ai-service.ts(16418-16433)",
       "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1322-1337)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3232-3247)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3256-3271)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(7406-7421)"
     ],
     "$id": 7900,
@@ -546,8 +546,8 @@
     "$files": [
       "src/electron/main/ipc-handlers/ai-service.ts(18981-19002)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1728-1749)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3649-3670)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3994-4015)"
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3673-3694)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(4018-4039)"
     ],
     "$id": 10179,
     "$reviewed": {
@@ -1179,7 +1179,7 @@
     "de-DE": "Im leichten Schnellmodus wird die Tiefen-Nachanalyse nicht unterstützt. Bitte wechseln Sie in den Einstellungen zum Standard-Smart-Modus oder zu Cloud-KI und versuchen Sie es erneut.",
     "fr-FR": "Le mode rapide léger ne prend pas en charge l'analyse complémentaire approfondie. Veuillez passer en mode intelligent standard ou IA cloud dans les paramètres et réessayer.",
     "ko-KR": "현재 경량 고속 모드에서는 심층 보완 분석을 지원하지 않습니다. 설정에서 표준 스마트 모드 또는 클라우드 AI로 전환한 후 다시 시도해 주세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2021-2066)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2021-2079)"],
     "$id": 33493,
     "$reviewed": {
       "ar-EG": "04b11828",
@@ -1203,7 +1203,7 @@
     "de-DE": "Die generative Engine ist derzeit nicht verfügbar. Bitte aktivieren Sie zunächst die generative Engine (Firefly AI Engine oder Cloud AI Engine) in den Einstellungen.",
     "fr-FR": "Le moteur génératif est actuellement indisponible. Veuillez d'abord activer le moteur génératif (moteur Firefly AI ou moteur cloud AI) dans les paramètres.",
     "ko-KR": "현재 생성 엔진을 사용할 수 없습니다. 먼저 설정에서 생성 엔진(Firefly AI 엔진 또는 클라우드 AI 엔진)을 활성화하십시오.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2876-2919)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2900-2943)"],
     "$id": 37369
   },
   "虚拟目录不存在": {
