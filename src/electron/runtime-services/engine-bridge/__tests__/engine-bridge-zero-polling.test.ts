@@ -823,13 +823,15 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
   })
 
   it('AC-10: 源码契约确认零周期轮询、真实接入 SSE 与 ServiceDiscoveryFile', () => {
-    const sourcePath = path.resolve(
-      __dirname,
-      '..',
-      'engine-bridge-service',
+    const sourceDir = path.resolve(__dirname, '..', 'engine-bridge-service')
+    const source = [
+      'engine-bridge-base.ts',
+      'engine-bridge-stream.ts',
+      'engine-bridge-lifecycle.ts',
       'engine-bridge-service.ts'
-    )
-    const source = fs.readFileSync(sourcePath, 'utf-8')
+    ]
+      .map(f => fs.readFileSync(path.join(sourceDir, f), 'utf-8'))
+      .join('\n')
     expect(source).not.toMatch(/startPolling\s*\(/)
     expect(source).not.toMatch(/stopPolling\s*\(/)
     expect(source).toContain('/api/engine/events')

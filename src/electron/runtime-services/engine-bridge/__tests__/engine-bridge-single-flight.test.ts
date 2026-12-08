@@ -129,9 +129,16 @@ describe('EngineBridgeService Single-Flight 与零轮询保障', () => {
     fs.rmSync(tempUserDataDir, { recursive: true, force: true })
   })
 
-  it('源码护栏：engine-bridge-service.ts 已彻底删除 waitForServiceReady 与 800ms 轮询', () => {
-    const srcPath = path.resolve(__dirname, '../engine-bridge-service/engine-bridge-service.ts')
-    const source = fs.readFileSync(srcPath, 'utf8')
+  it('源码护栏：engine-bridge-service 已彻底删除 waitForServiceReady 与 800ms 轮询', () => {
+    const srcDir = path.resolve(__dirname, '../engine-bridge-service')
+    const source = [
+      'engine-bridge-base.ts',
+      'engine-bridge-stream.ts',
+      'engine-bridge-lifecycle.ts',
+      'engine-bridge-service.ts'
+    ]
+      .map(f => fs.readFileSync(path.join(srcDir, f), 'utf8'))
+      .join('\n')
     expect(source).not.toMatch(/async\s+waitForServiceReady\s*\(/)
     expect(source).not.toMatch(/setTimeout\s*\(\s*resolve\s*,\s*800\s*\)/)
   })

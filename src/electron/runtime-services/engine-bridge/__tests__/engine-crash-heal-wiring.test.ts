@@ -14,10 +14,15 @@ import { describe, expect, it } from 'vitest'
  * 防止后续重构把自愈调用、主动 kill 标记、配额清理悄悄摘掉。
  */
 const here = path.dirname(fileURLToPath(import.meta.url))
-const serviceSource = readFileSync(
-  path.resolve(here, '..', 'engine-bridge-service', 'engine-bridge-service.ts'),
-  'utf-8'
-)
+const serviceDir = path.resolve(here, '..', 'engine-bridge-service')
+const serviceSource = [
+  'engine-bridge-base.ts',
+  'engine-bridge-stream.ts',
+  'engine-bridge-lifecycle.ts',
+  'engine-bridge-service.ts'
+]
+  .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
+  .join('\n')
 const managerSource = readFileSync(
   path.resolve(here, '..', '..', 'analysis-queue-service', 'ai-service-manager.ts'),
   'utf-8'
@@ -42,7 +47,8 @@ describe('EngineBridgeService 崩溃自愈接线', () => {
   })
 
   it('主动 kill 必须打时间戳标记（停止服务/切引擎/退出应用/热部署都走这条路）', () => {
-    const killStart = serviceSource.indexOf('private killOwnProcess')
+    const killMatch = serviceSource.match(/(?:private|protected)\s+killOwnProcess\(\):\s*void/)
+    const killStart = killMatch?.index ?? -1
     expect(killStart).toBeGreaterThan(-1)
     const body = serviceSource.slice(killStart, killStart + 600)
     expect(body).toMatch(/this\.lastSelfKillAt = Date\.now\(\)/)
