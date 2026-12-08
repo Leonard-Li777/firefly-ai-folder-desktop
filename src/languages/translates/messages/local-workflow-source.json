@@ -34,18 +34,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/electron/config/local-workflow-source.ts(4132-4139)"],
-    "$id": 34958,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 34958
   },
   "侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图": {
     "en-US": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
@@ -2074,7 +2063,6 @@
       "en-US": "90ac5115",
       "es-ES": "a3891b2f",
       "fr-FR": "5783c1ce",
-      "ja-JP": "97ea8d37",
       "ko-KR": "0caa98d6",
       "pt-PT": "b4a2e91d",
       "ru-RU": "ac0c0146"
@@ -6848,7 +6836,6 @@
       "en-US": "1c953c1d",
       "es-ES": "af573ff4",
       "fr-FR": "4d53ca76",
-      "ja-JP": "d4874efb",
       "ko-KR": "feccdc2e",
       "pt-PT": "ac15fe80",
       "ru-RU": "21b6685e"
@@ -30695,18 +30682,7 @@
       "src/electron/config/local-workflow-source.ts(537509-537534)",
       "src/electron/config/local-workflow-source.ts(542701-542726)"
     ],
-    "$id": 38073,
-    "$reviewed": {
-      "ar-EG": "59fe8762",
-      "de-DE": "59fe8762",
-      "en-US": "59fe8762",
-      "es-ES": "59fe8762",
-      "fr-FR": "59fe8762",
-      "ja-JP": "59fe8762",
-      "ko-KR": "59fe8762",
-      "pt-PT": "59fe8762",
-      "ru-RU": "59fe8762"
-    }
+    "$id": 38073
   },
   "01-量房与原始图纸": {
     "en-US": "01-Measurement and original drawings",
@@ -38971,15 +38947,11 @@
     "$files": ["src/electron/config/local-workflow-source.ts(526513-526526)"],
     "$id": 39378,
     "$reviewed": {
-      "ar-EG": "546921f1",
       "de-DE": "53da2b7a",
       "en-US": "53da2b7a",
       "es-ES": "53da2b7a",
       "fr-FR": "53da2b7a",
-      "ja-JP": "546921f1",
-      "ko-KR": "546921f1",
-      "pt-PT": "53da2b7a",
-      "ru-RU": "546921f1"
+      "pt-PT": "53da2b7a"
     }
   },
   "05-封面视觉": {
@@ -40697,18 +40669,7 @@
     "fr-FR": "LoRA",
     "ko-KR": "LoRA",
     "$files": ["src/electron/config/local-workflow-source.ts(543231-543239)"],
-    "$id": 39450,
-    "$reviewed": {
-      "ar-EG": "e0dc3e0f",
-      "de-DE": "e0dc3e0f",
-      "en-US": "e0dc3e0f",
-      "es-ES": "e0dc3e0f",
-      "fr-FR": "e0dc3e0f",
-      "ja-JP": "e0dc3e0f",
-      "ko-KR": "e0dc3e0f",
-      "pt-PT": "e0dc3e0f",
-      "ru-RU": "e0dc3e0f"
-    }
+    "$id": 39450
   },
   "工作流配置": {
     "en-US": "Workflow configuration",

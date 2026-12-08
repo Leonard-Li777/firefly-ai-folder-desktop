@@ -865,7 +865,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -2050,32 +2049,6 @@
       "ko-KR": "68b8eecb",
       "pt-PT": "0835d9eb",
       "ru-RU": "94b8df93"
-    }
-  },
-  "打开文件失败: {message}": {
-    "en-US": "Failed to open file: {message}",
-    "es-ES": "No se pudo abrir el archivo: {message}",
-    "ar-EG": "فشل في فتح الملف: {message}",
-    "pt-PT": "Falha ao abrir o arquivo: {message}",
-    "ru-RU": "Не удалось открыть файл: {message}",
-    "ja-JP": "ファイルを開けませんでした: {message}",
-    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
-    "fr-FR": "Échec de l'ouverture du fichier : {message}",
-    "ko-KR": "파일을 열지 못했습니다: {message}",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileItemActions.ts(4224-4245)"
-    ],
-    "$id": 8526,
-    "$reviewed": {
-      "ar-EG": "66e3c1f8",
-      "de-DE": "230402ff",
-      "en-US": "39987501",
-      "es-ES": "620c4de8",
-      "fr-FR": "015b29bd",
-      "ja-JP": "c3ca944b",
-      "ko-KR": "171a69ce",
-      "pt-PT": "2b59a44c",
-      "ru-RU": "6f23ff84"
     }
   },
   "未能确定待整理文件，请重新选择后再试": {
