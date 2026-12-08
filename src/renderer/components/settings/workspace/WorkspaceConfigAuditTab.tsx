@@ -390,7 +390,10 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
           ? formatAuditCellValue(String(fieldKey), baseDerived[fieldKey])
           : undefined,
         customText: isCustom ? formatAuditCellValue(String(fieldKey), field.desiredValue) : null,
-        finalText: formatAuditCellValue(String(fieldKey), field.effectiveValue),
+        finalText:
+          field.applicability === 'cascaded_off' || field.applicability === 'degraded'
+            ? t('未生效')
+            : formatAuditCellValue(String(fieldKey), field.effectiveValue),
         finalTooltip: effectiveStr || undefined,
         origin: field.origin,
         applicability: field.applicability,

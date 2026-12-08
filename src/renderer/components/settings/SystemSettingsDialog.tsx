@@ -21,7 +21,7 @@ import { SETTINGS_COMPONENT_MAP } from './settings-component-map'
 
 const SYSTEM_CATEGORY_COMPONENTS: Array<{
   category: SettingsCategory
-  Component: React.ComponentType
+  Component: React.ComponentType<{ isActive?: boolean }>
 }> = [
   { category: SettingsCategory.INTERFACE, Component: SETTINGS_COMPONENT_MAP.interface },
   {
@@ -254,7 +254,7 @@ export const SystemSettingsDialog: React.FC = () => {
                     key={category}
                     className={`h-full w-full overflow-y-auto ${isActive ? 'block' : 'hidden'}`}
                   >
-                    <Component />
+                    <Component isActive={isActive} />
                   </div>
                 )
               })}

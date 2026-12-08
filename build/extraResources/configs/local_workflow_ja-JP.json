@@ -14997,34 +14997,71 @@
       },
       {
         "name": "03-一時的なスクリーンショットと参照画像",
+        "conceptCodes": [
+          "omw.03234306.n"
+        ],
         "children": [
           {
-            "name": "スクリーンショットとチャット画像を保存"
+            "name": "スクリーンショットとチャット画像を保存",
+            "conceptCodes": [
+              "hownet.000000135085.v",
+              "omw.01038666.v",
+              "omw.03234306.n"
+            ]
           },
           {
-            "name": "一時的な画面記録と参考資料"
+            "name": "一時的な画面記録と参考資料",
+            "conceptCodes": [
+              "builtin.record_screen",
+              "builtin.reference_picture",
+              "omw.06635509.n"
+            ]
           }
         ]
       },
       {
         "name": "04-重要な契約の請求書と文書",
+        "conceptCodes": [
+          "omw.00154433.n"
+        ],
         "children": [
           {
-            "name": "契約書と償還電子請求書"
+            "name": "契約書と償還電子請求書",
+            "conceptCodes": [
+              "omw.02702656.a",
+              "omw.06516955.n",
+              "omw.06520222.n",
+              "omw.06516782.n"
+            ]
           },
           {
-            "name": "個人的な文書や重要な資格情報のスキャン"
+            "name": "個人的な文書や重要な資格情報のスキャン",
+            "conceptCodes": [
+              "builtin.family_documents"
+            ]
           }
         ]
       },
       {
         "name": "05-ソフトウェアインストールパッケージと圧縮パッケージ",
+        "conceptCodes": [
+          "builtin.installation_package",
+          "builtin.compressed_archive"
+        ],
         "children": [
           {
-            "name": "ソフトウェアインストーラーとショートカット"
+            "name": "ソフトウェアインストーラーとショートカット",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "builtin.shortcut"
+            ]
           },
           {
-            "name": "圧縮されたパッケージと解凍された一時ファイル"
+            "name": "圧縮されたパッケージと解凍された一時ファイル",
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           }
         ]
       },
@@ -15544,45 +15581,98 @@
     "preset_directory_tree": [
       {
         "name": "01-ソフトウェアインストールパッケージ",
+        "conceptCodes": [
+          "builtin.installation_package"
+        ],
         "children": [
           {
-            "name": "アプリケーションインストールパッケージ"
+            "name": "アプリケーションインストールパッケージ",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "omw.01023636.n"
+            ]
           },
           {
-            "name": "ドライバとシステムのパッチ"
+            "name": "ドライバとシステムのパッチ",
+            "conceptCodes": [
+              "omw.01181559.v",
+              "builtin.system_maintenance",
+              "builtin.system_files"
+            ]
           }
         ]
       },
       {
         "name": "02-ドキュメントと電子ブック",
+        "conceptCodes": [
+          "omw.00154433.n",
+          "hownet.000000207706.n"
+        ],
         "children": [
           {
-            "name": "オフィス文書"
+            "name": "オフィス文書",
+            "conceptCodes": [
+              "hownet.000000060276.v",
+              "omw.00154433.n",
+              "omw.06473563.n",
+              "hownet.000000195814.n"
+            ]
           },
           {
-            "name": "電子書籍-マニュアル"
+            "name": "電子書籍-マニュアル",
+            "conceptCodes": [
+              "hownet.000000207706.n",
+              "omw.06269956.n"
+            ]
           }
         ]
       },
       {
         "name": "03-写真とオーディオとビデオ",
+        "conceptCodes": [
+          "omw.03234306.n",
+          "builtin.audio_and_video"
+        ],
         "children": [
           {
-            "name": "壁紙と素材の写真"
+            "name": "壁紙と素材の写真",
+            "conceptCodes": [
+              "omw.03234306.n",
+              "builtin.design_assets",
+              "builtin.reference_picture",
+              "builtin.photography"
+            ]
           },
           {
-            "name": "音楽とビデオ"
+            "name": "音楽とビデオ",
+            "conceptCodes": [
+              "omw.00543233.n",
+              "omw.05056386.n",
+              "omw.06277280.n",
+              "builtin.audio_and_video"
+            ]
           }
         ]
       },
       {
         "name": "04-圧縮されたパッケージとイメージ",
+        "conceptCodes": [
+          "builtin.compressed_archive",
+          "builtin.system_image"
+        ],
         "children": [
           {
-            "name": "圧縮ファイル"
+            "name": "圧縮ファイル",
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           },
           {
-            "name": "光学ディスクイメージ"
+            "name": "光学ディスクイメージ",
+            "conceptCodes": [
+              "builtin.system_image"
+            ]
           }
         ]
       },
@@ -16186,60 +16276,133 @@
     "preset_directory_tree": [
       {
         "name": "01-一般的なソフトウェアショートカット",
+        "conceptCodes": [
+          "builtin.shortcut",
+          "omw.01023636.n"
+        ],
         "children": [
           {
-            "name": "オフィスとチャット"
+            "name": "オフィスとチャット",
+            "conceptCodes": [
+              "hownet.000000060276.v",
+              "omw.01038666.v",
+              "omw.00154433.n"
+            ]
           },
           {
-            "name": "インターネットアクセスとダウンロードツール"
+            "name": "インターネットアクセスとダウンロードツール",
+            "conceptCodes": [
+              "builtin.network_communication_tools",
+              "builtin.tools_utilities"
+            ]
           },
           {
-            "name": "デザインとオーディオビジュアル再生"
+            "name": "デザインとオーディオビジュアル再生",
+            "conceptCodes": [
+              "builtin.design_draft",
+              "builtin.design_assets",
+              "builtin.multimedia_support",
+              "builtin.audio_and_video"
+            ]
           },
           {
-            "name": "ゲーム・エンタメ"
+            "name": "ゲーム・エンタメ",
+            "conceptCodes": [
+              "builtin.gaming_entertainment"
+            ]
           },
           {
-            "name": "システムガジェット"
+            "name": "システムガジェット",
+            "conceptCodes": [
+              "builtin.system_maintenance",
+              "builtin.tools_utilities",
+              "builtin.data_encryption_security",
+              "omw.01181559.v",
+              "builtin.development_tools"
+            ]
           }
         ]
       },
       {
         "name": "02-仕事と個人的な文書",
+        "conceptCodes": [
+          "omw.00154433.n"
+        ],
         "children": [
           {
-            "name": "契約書類"
+            "name": "契約書類",
+            "conceptCodes": [
+              "omw.02702656.a",
+              "omw.06516955.n",
+              "omw.06520222.n",
+              "builtin.financial_archives"
+            ]
           },
           {
-            "name": "レポートと概要"
+            "name": "レポートと概要",
+            "conceptCodes": [
+              "hownet.000000139592.n",
+              "omw.06473563.n",
+              "hownet.000000195814.n"
+            ]
           },
           {
-            "name": "文書および証明書"
+            "name": "文書および証明書",
+            "conceptCodes": [
+              "builtin.family_documents"
+            ]
           },
           {
-            "name": "メモとメモ"
+            "name": "メモとメモ",
+            "conceptCodes": [
+              "builtin.memo",
+              "builtin.personal_notes"
+            ]
           }
         ]
       },
       {
         "name": "03-スクリーンショットと写真",
+        "conceptCodes": [
+          "omw.03234306.n"
+        ],
         "children": [
           {
-            "name": "スクリーンショットと画面録画"
+            "name": "スクリーンショットと画面録画",
+            "conceptCodes": [
+              "hownet.000000135085.v",
+              "builtin.record_screen"
+            ]
           },
           {
-            "name": "参考画像"
+            "name": "参考画像",
+            "conceptCodes": [
+              "builtin.reference_picture",
+              "builtin.design_assets",
+              "builtin.photography"
+            ]
           }
         ]
       },
       {
         "name": "04-インストールパッケージと圧縮パッケージ",
+        "conceptCodes": [
+          "builtin.installation_package",
+          "builtin.compressed_archive"
+        ],
         "children": [
           {
-            "name": "ソフトウェアインストールパッケージ"
+            "name": "ソフトウェアインストールパッケージ",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program"
+            ]
           },
           {
-            "name": "圧縮ファイル"
+            "name": "圧縮ファイル",
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           }
         ]
       }

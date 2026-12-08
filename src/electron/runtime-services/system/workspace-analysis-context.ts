@@ -73,15 +73,6 @@ export async function resolveUnitRecognitionConfigForPath(
       )
     }
   }
-  if (workspaceId == null) {
-    const cfg = ConfigOrchestrator.getInstance()
-    const enabled = Boolean(cfg.getValue<boolean>('ENABLE_UNIT_RECOGNITION'))
-    const rawPrompt = cfg.getValue<string>('UNIT_RECOGNITION_PROMPT')
-    return {
-      enableUnitRecognition: enabled,
-      unitRecognitionPrompt: enabled && typeof rawPrompt === 'string' ? rawPrompt.trim() : ''
-    }
-  }
   const effective = await resolveWorkspaceEffectiveConfig(workspaceId)
   return {
     enableUnitRecognition: Boolean(effective.effectiveParams.enableUnitRecognition),

@@ -387,5 +387,16 @@ describe('WorkspaceSettingsDialog 美化确认对话框拦截测试 (无原生co
       '最小单元识别提示词'
     )) as HTMLTextAreaElement
     expect(unitPromptInput.value).toBe('用户自定义单元识别提示词')
+
+    // 点击最小单元识别提示词的「恢复工作流默认」，校验通过 restoreOverrideFields 精准删键
+    mockApplyMutation.mockClear()
+    const unitRestoreBtn = screen.getAllByRole('button', { name: /恢复工作流默认/ }).pop()!
+    fireEvent.click(unitRestoreBtn)
+
+    await waitFor(() => {
+      expect(mockApplyMutation).toHaveBeenCalledWith(10, {
+        restoreOverrideFields: ['unitRecognitionPrompt']
+      })
+    })
   })
 })
