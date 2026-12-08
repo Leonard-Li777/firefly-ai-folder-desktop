@@ -15,26 +15,21 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as crypto from 'crypto'
 import * as yauzl from 'yauzl'
+import { logger, LogCategory, PluginPathResolver, normalizeForCache } from '@firefly/shared'
 import {
-logger,
-LogCategory,
-PluginPathResolver,normalizeForCache
-} from '@firefly/shared'
-import {
-isVisualVocabPluginResource,
-renameDirWithRetry,
-verifyStagedVisualVocabDir,
-writeBasicReadyMarkerCleaningLegacy,
-writePluginReadyMarkerWithVisualVocab,
-type VerifyVisualVocabResult
+  isVisualVocabPluginResource,
+  renameDirWithRetry,
+  verifyStagedVisualVocabDir,
+  writeBasicReadyMarkerCleaningLegacy,
+  writePluginReadyMarkerWithVisualVocab,
+  type VerifyVisualVocabResult
 } from '../system/visual-vocab-txn'
 import { omniService } from '../system/omni-service'
-import type { ModularResourceService } from '../system/modular-resource-service'
-import {
-safeResolveZipEntry,
-safeExtractZip
-} from '../system/file-download-service'
-import { computeFileStreamSha256,computeResourceDirSha256 } from './deterministic-hasher'
+import type { Database } from 'better-sqlite3'
+import type { ModularResourceDao } from '../database/dao/modular-resource-dao'
+import type { BuiltinModuleView, TopologyChangeNotificationOptions } from '../system/types'
+import { safeResolveZipEntry, safeExtractZip } from '../system/file-download-service'
+import { computeFileStreamSha256, computeResourceDirSha256 } from './deterministic-hasher'
 import { mkdirp } from '../../infra/fs'
 import { ResourceIoDispatcher } from './bundle-extractor-dispatcher'
 
@@ -224,11 +219,23 @@ export function computeFileSha256(filePath: string): string {
   return hash.digest('hex')
 }
 
-export class OfflinePackageServiceBase {
-  protected serviceProvider?: () => ModularResourceService
-  protected serviceInstance?: ModularResourceService
+export interface IOfflinePackageHostService {
+  getDao(): ModularResourceDao
+  getDb(): Database
+  getPluginsRootDir(): string
+  resolvePhysicalPath(targetLocalPath: string): string
+  getModule(moduleId: string): BuiltinModuleView | null
+  notifyRuntimePluginTopologyChanged?(
+    reasonOrOpts?: string | TopologyChangeNotificationOptions
+  ): Promise<void>
+  withSlotMutex?<T>(slot: string, fn: () => Promise<T>): Promise<T>
+}
 
-  constructor(serviceOrProvider?: ModularResourceService | (() => ModularResourceService)) {
+export class OfflinePackageServiceBase {
+  protected serviceProvider?: () => IOfflinePackageHostService
+  protected serviceInstance?: IOfflinePackageHostService
+
+  constructor(serviceOrProvider?: IOfflinePackageHostService | (() => IOfflinePackageHostService)) {
     if (typeof serviceOrProvider === 'function') {
       this.serviceProvider = serviceOrProvider
     } else if (serviceOrProvider) {
@@ -236,7 +243,7 @@ export class OfflinePackageServiceBase {
     }
   }
 
-  protected getService(): ModularResourceService {
+  protected getService(): IOfflinePackageHostService {
     if (this.serviceInstance) return this.serviceInstance
     if (this.serviceProvider) return this.serviceProvider()
     const { modularResourceService } = require('../system/modular-resource-service')
@@ -578,7 +585,7 @@ export class OfflinePackageServiceBase {
    * 阶段 A（仅暂存校验，零正式路径写入）：提取资源、核验 SHA-256、搬入隔离 .staging-* 路径并前置校验视觉词表
    */
   protected async prepareResourceMaterialization(
-    service: ModularResourceService,
+    service: IOfflinePackageHostService,
     stagingDir: string,
     moduleId: string,
     res: OfflinePackageManifest['resources'][number],
@@ -688,7 +695,7 @@ export class OfflinePackageServiceBase {
    * 3. 全部成功后统一清理 `.backup-*`。
    */
   protected async materializeAndCommitBatch(
-    service: ModularResourceService,
+    service: IOfflinePackageHostService,
     stagingDir: string,
     modules: Array<{
       moduleId: string

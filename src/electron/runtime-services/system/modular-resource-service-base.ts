@@ -13,80 +13,90 @@ import * as path from 'path'
 import { app as electronApp } from 'electron'
 import type { Database } from 'better-sqlite3'
 import {
-logger,
-LogCategory,BUILTIN_PLUGIN_CATALOG_META,buildResourceSpecFromCatalog,PluginPathResolver,
-READY_MARKER_FILENAME,
-LEGACY_READY_MARKER_PREFIX,computeDirectoryReadyDigest,writeReadyMarker,
-invalidateReadyMarkers,
-type BuiltinSharedResourceId
+  logger,
+  LogCategory,
+  BUILTIN_PLUGIN_CATALOG_META,
+  buildResourceSpecFromCatalog,
+  PluginPathResolver,
+  READY_MARKER_FILENAME,
+  LEGACY_READY_MARKER_PREFIX,
+  computeDirectoryReadyDigest,
+  writeReadyMarker,
+  invalidateReadyMarkers,
+  type BuiltinSharedResourceId
 } from '@firefly/shared'
 import {
-ModularResourceDao,type ResourceDownloadRecord,type ModuleInstallState,type PluginCapabilitySlot,
-type SlotPolicy,
-type BackendType,
-type EmbeddingEpochRecord,
-type DownloadState
+  ModularResourceDao,
+  type ResourceDownloadRecord,
+  type ModuleInstallState,
+  type PluginCapabilitySlot,
+  type SlotPolicy,
+  type BackendType,
+  type EmbeddingEpochRecord,
+  type DownloadState
 } from '../database/dao/modular-resource-dao'
 import {
-cleanupLegacyVocabBinSync,computeFileSha256Sync,
-getVisualVocabCatalogMeta,
-getVisualVocabEncoderId,
-hasLocalVisualVocabFiles,
-isVisualVocabPluginResource,verifyVisualVocabWithOmniCli,
-writePluginReadyMarkerWithVisualVocab,type ReloadAssetsFn,
-type VerifyVisualVocabFn
+  cleanupLegacyVocabBinSync,
+  computeFileSha256Sync,
+  getVisualVocabCatalogMeta,
+  getVisualVocabEncoderId,
+  hasLocalVisualVocabFiles,
+  isVisualVocabPluginResource,
+  verifyVisualVocabWithOmniCli,
+  writePluginReadyMarkerWithVisualVocab,
+  type ReloadAssetsFn,
+  type VerifyVisualVocabFn
 } from './visual-vocab-txn'
 import { PluginProcessManager } from './plugin-process-manager'
-import {
-TombstoneGCService,
-tombstoneGCService,
-OfflinePackageService
-} from '../modular-resource'
+import { TombstoneGCService, tombstoneGCService, OfflinePackageService } from '../modular-resource'
 import { ModuleSizeCalculator } from '../modular-resource/module-size-calculator'
 import {
-FileDownloadService,
-fileDownloadService,safeDeleteDirectory,cleanOldTrashAndOrphanParts,
-DualTrackSourceRouter,
-type VerifiedDownloadResult,
-type IDownloadTransport
+  FileDownloadService,
+  fileDownloadService,
+  safeDeleteDirectory,
+  cleanOldTrashAndOrphanParts,
+  DualTrackSourceRouter,
+  type VerifiedDownloadResult,
+  type IDownloadTransport
 } from './file-download-service'
 import {
-validatePluginDirectory,
-probeDirectoryWritableAndSpace,
-getDiskFreeSpace,
-ModularResourceError,
-RESERVED_DEVICE_REG,
-isReservedDeviceName,
-resolvePhysicalPath
+  validatePluginDirectory,
+  probeDirectoryWritableAndSpace,
+  getDiskFreeSpace,
+  ModularResourceError,
+  RESERVED_DEVICE_REG,
+  isReservedDeviceName,
+  resolvePhysicalPath
 } from './plugin-dir-validator'
 import {
-dirMigrationCoordinator,
-DirMigrationCoordinator,
-type DirMigrationProgressPayload
+  dirMigrationCoordinator,
+  DirMigrationCoordinator,
+  type DirMigrationProgressPayload
 } from './dir-migration-coordinator'
 import type {
-DirRuntimePhase,
-PluginDirErrorCode,
-PluginDirInfo,
-ValidatePluginDirResult
+  DirRuntimePhase,
+  PluginDirErrorCode,
+  PluginDirInfo,
+  ValidatePluginDirResult
 } from '@firefly/types/config-types'
 
 // ─── 目录种子 / 运行时拓扑协调器 / 共享类型：单一事实源移至独立子文件，本文件复用 ───
 import type {
-CatalogResourceSpec,ModuleDownloadProgressEvent,ResourceValidationEntry,TopologyChangeHandler
+  BuiltinModuleView,
+  CatalogResourceSpec,
+  ModuleDownloadProgressEvent,
+  ResourceValidationEntry,
+  TopologyChangeHandler,
+  TopologyChangeNotificationOptions
 } from './types'
-import {
-RuntimeTopologyCoordinator
-} from './runtime-topology-coordinator'
-import {
-mrReconcileRecordDownloadProgress
-} from '../modular-resource/modular-resource-reconcile'
+import { RuntimeTopologyCoordinator } from './runtime-topology-coordinator'
+import { mrReconcileRecordDownloadProgress } from '../modular-resource/modular-resource-reconcile'
 
 import {
-mrStagingIsUsingStagingDb,
-mrStagingPersistIfActive,
-mrStagingResolveDb,
-mrStagingSyncPendingToRealDb
+  mrStagingIsUsingStagingDb,
+  mrStagingPersistIfActive,
+  mrStagingResolveDb,
+  mrStagingSyncPendingToRealDb
 } from '../modular-resource/modular-resource-onboarding-staging'
 
 export type { PluginCapabilitySlot, SlotPolicy, BackendType, EmbeddingEpochRecord }
@@ -190,7 +200,6 @@ export interface ModularResourceServiceOptions {
 }
 
 export abstract class ModularResourceServiceBase {
-
   public readonly processManager: PluginProcessManager
   protected customDb: Database | null = null
   protected customBaseDir: string | null = null
@@ -316,9 +325,7 @@ export abstract class ModularResourceServiceBase {
     } catch {
       // ignore
     }
-    this.offlinePackageService =
-      options?.offlinePackageService ??
-      new OfflinePackageService(this as unknown as import('./modular-resource-service-core').ModularResourceService)
+    this.offlinePackageService = options?.offlinePackageService ?? new OfflinePackageService(this)
     this.topologyListener = options?.onTopologyChanged ?? null
     this.customVerifyVisualVocabFn = options?.verifyVisualVocabFn
     this.customReloadAssetsFn = options?.reloadAssetsFn
@@ -852,11 +859,14 @@ export abstract class ModularResourceServiceBase {
    */
   protected migrationCoordinatorInstance: DirMigrationCoordinator = dirMigrationCoordinator
   public abstract resolvePhysicalPath(targetLocalPath: string): string
+  public abstract getModule(moduleId: string): BuiltinModuleView | null
+  public abstract notifyRuntimePluginTopologyChanged(
+    reasonOrOpts?: string | TopologyChangeNotificationOptions
+  ): Promise<void>
   protected abstract downloadAndInstallSingleResource(
     moduleId: string,
     task: ResourceDownloadRecord,
     spec: CatalogResourceSpec,
     onProgress?: (event: ModuleDownloadProgressEvent) => void
   ): Promise<void>
-
 }

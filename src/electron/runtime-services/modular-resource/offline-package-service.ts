@@ -15,33 +15,46 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as crypto from 'crypto'
 import {
-logger,
-LogCategory,
-PluginPathResolver,
-SecurityViolationError,
-normalizeCapabilitySlot,DESKTOP_PLUGIN_CONTRACT_RANGE,
-evaluatePluginCompatibility
+  logger,
+  LogCategory,
+  PluginPathResolver,
+  SecurityViolationError,
+  normalizeCapabilitySlot,
+  DESKTOP_PLUGIN_CONTRACT_RANGE,
+  evaluatePluginCompatibility
 } from '@firefly/shared'
 import { omniService } from '../system/omni-service'
-import type { ModularResourceService,BuiltinModuleView } from '../system/modular-resource-service'
+import type { BuiltinModuleView } from '../system/modular-resource-service'
 import { ModularResourceDao } from '../database/dao/modular-resource-dao'
-import {
-fileDownloadService,
-safeResolveZipEntry
-} from '../system/file-download-service'
-import { existsAsync,mkdirp } from '../../infra/fs'
+import { fileDownloadService, safeResolveZipEntry } from '../system/file-download-service'
+import { existsAsync, mkdirp } from '../../infra/fs'
 import { ResourceIoDispatcher } from './bundle-extractor-dispatcher'
 import type { BundleManifest } from './offline-bundle-exporter'
-import { OfflinePackageServiceBase,ROOT_ED25519_PK,MAX_SINGLE_FILE_SIZE_BYTES,OfflinePackageVerificationError,ZipSlipSecurityError,verifyManifestSignature } from './offline-package-base'
-import type { OfflinePackageManifest } from './offline-package-base'
+import {
+  OfflinePackageServiceBase,
+  ROOT_ED25519_PK,
+  MAX_SINGLE_FILE_SIZE_BYTES,
+  OfflinePackageVerificationError,
+  ZipSlipSecurityError,
+  verifyManifestSignature
+} from './offline-package-base'
+import type { OfflinePackageManifest, IOfflinePackageHostService } from './offline-package-base'
 
-export { ROOT_ED25519_PK, MAX_SINGLE_FILE_SIZE_BYTES, OfflinePackageVerificationError, ZipSlipSecurityError, signManifest, verifyManifestSignature, computeFileSha256 } from './offline-package-base'
-export type { OfflinePackageManifest } from './offline-package-base'
+export {
+  ROOT_ED25519_PK,
+  MAX_SINGLE_FILE_SIZE_BYTES,
+  OfflinePackageVerificationError,
+  ZipSlipSecurityError,
+  signManifest,
+  verifyManifestSignature,
+  computeFileSha256
+} from './offline-package-base'
+export type { OfflinePackageManifest, IOfflinePackageHostService } from './offline-package-base'
 
 export class OfflinePackageService extends OfflinePackageServiceBase {
   private static instance: OfflinePackageService | null = null
 
-  static getInstance(service?: ModularResourceService): OfflinePackageService {
+  static getInstance(service?: IOfflinePackageHostService): OfflinePackageService {
     if (!OfflinePackageService.instance) {
       OfflinePackageService.instance = new OfflinePackageService(service)
     }
@@ -661,6 +674,5 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
     }
   }
 }
-
 
 export const offlinePackageService = OfflinePackageService.getInstance()
