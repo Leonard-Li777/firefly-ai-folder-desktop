@@ -6489,7 +6489,6 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
-      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -7246,7 +7245,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(23317-23330)",
       "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(39370-39383)",
-      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(6838-6851)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(6663-6676)"
     ],
     "$id": 8613,
     "$reviewed": {
@@ -8010,18 +8009,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(693-713)"
     ],
-    "$id": 38578,
-    "$reviewed": {
-      "ar-EG": "9215532b",
-      "de-DE": "9215532b",
-      "en-US": "9215532b",
-      "es-ES": "9215532b",
-      "fr-FR": "9215532b",
-      "ja-JP": "9215532b",
-      "ko-KR": "9215532b",
-      "pt-PT": "9215532b",
-      "ru-RU": "9215532b"
-    }
+    "$id": 38578
   },
   "全球顶尖大模型，架构逻辑严密": {
     "en-US": "The world's top large model with strict architectural logic",
@@ -10456,7 +10444,7 @@
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(2058-2073)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(2717-2732)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateConfirmDialog.tsx(3358-3373)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(3844-3859)"
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(3743-3758)"
     ],
     "$id": 8570,
     "$reviewed": {
@@ -11171,7 +11159,7 @@
     "fr-FR": "Suspendu",
     "ko-KR": "정지된",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(5110-5117)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(4968-4975)"
     ],
     "$id": 8670,
     "$reviewed": {
@@ -11197,7 +11185,7 @@
     "fr-FR": "Tri du lot {current}/{total}",
     "ko-KR": "배치 정렬 {current}/{total}",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(5197-5227)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(5053-5083)"
     ],
     "$id": 8671,
     "$reviewed": {
@@ -11223,7 +11211,7 @@
     "fr-FR": "Initialisation...",
     "ko-KR": "초기화 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(6109-6121)"
+      "src/renderer/components/file-explorer/Organize/components/OrganizingView.tsx(5947-5959)"
     ],
     "$id": 8672,
     "$reviewed": {
@@ -14521,7 +14509,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -15272,7 +15259,6 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
-      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"
@@ -18440,7 +18426,7 @@
     "fr-FR": "Retirez l'étiquette",
     "ko-KR": "라벨 제거",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(4242-4251)"
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(4129-4138)"
     ],
     "$id": 22084,
     "$reviewed": {
@@ -19956,8 +19942,8 @@
     "fr-FR": "Le modèle est en cours de basculement, veuillez patienter",
     "ko-KR": "모델 전환 중입니다. 기다려 주세요",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3459-3474)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5549-5564)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3377-3392)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5407-5422)"
     ],
     "$id": 8707,
     "$reviewed": {
@@ -19983,8 +19969,8 @@
     "fr-FR": "Échec de la génération de solutions candidates, veuillez réessayer",
     "ko-KR": "후보 솔루션을 생성하지 못했습니다. 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3545-3561)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3844-3860)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3461-3477)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3752-3768)"
     ],
     "$id": 8708,
     "$reviewed": {
@@ -20010,8 +19996,8 @@
     "fr-FR": "La génération a échoué, veuillez réessayer",
     "ko-KR": "생성에 실패했습니다. 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5635-5647)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5930-5942)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5491-5503)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5778-5790)"
     ],
     "$id": 8709,
     "$reviewed": {
@@ -20037,7 +20023,7 @@
     "fr-FR": "Nouveau répertoire virtuel",
     "ko-KR": "새 가상 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(6541-6550)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(6375-6384)"
     ],
     "$id": 8710,
     "$reviewed": {
@@ -20063,7 +20049,7 @@
     "fr-FR": "Échec de la prévisualisation de l'arborescence générée par l'IA : {message}",
     "ko-KR": "AI에 의한 디렉터리 트리 미리보기 실패: {message}",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(10977-11003)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(10695-10721)"
     ],
     "$id": 11275,
     "$reviewed": {
@@ -20089,7 +20075,7 @@
     "fr-FR": "Erreur lors de l'analyse de l'arborescence des répertoires, utilisation de la structure squelette par défaut",
     "ko-KR": "디렉토리 트리 분석 오류 발생. 기본 골격 트리를 사용했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(13105-13125)"
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(12759-12779)"
     ],
     "$id": 8711,
     "$reviewed": {
