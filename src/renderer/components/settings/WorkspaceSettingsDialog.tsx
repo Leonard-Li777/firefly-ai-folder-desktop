@@ -1068,6 +1068,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           workspace={activeWorkspace}
                           resolvedFields={resolvedEffectiveConfig?.fields}
                           hasBoundWorkflow={hasBoundWorkflow}
+                          isGenerativeAiEnabled={runtimeSnapshot?.generativeAiEnabled}
                           isActive={activeTab === 'unit_recognition'}
                           highlightedFieldKey={highlightedFieldKey}
                           highlightSeq={highlightSeq}

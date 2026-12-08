@@ -31,6 +31,8 @@ export interface UnitRecognitionSettingsProps {
   workspace?: WorkspaceDirectory | null
   resolvedFields?: Record<string, ResolvedTriStateField>
   hasBoundWorkflow?: boolean
+  /** 主进程运行态生成式引擎是否实际可用（工作目录模式优先消费此值，与顶栏/配置审计保持单一事实源） */
+  isGenerativeAiEnabled?: boolean
   isActive?: boolean
   highlightedFieldKey?: string | null
   highlightSeq?: number
@@ -68,6 +70,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
   workspace,
   resolvedFields,
   hasBoundWorkflow = false,
+  isGenerativeAiEnabled,
   isActive = true,
   highlightedFieldKey = null,
   highlightSeq = 0,
@@ -86,9 +89,13 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
   const isWorkspaceMode = workspace !== undefined
   const hasValidWorkspace = workspace?.id != null
 
-  // 是否开启了生成式引擎
+  // 是否开启了生成式引擎（工作目录模式优先对齐主进程运行态快照，与顶栏和配置审计页保持单一事实源）
   const aiServiceMode = getConfigValue<string>('AI_SERVICE_MODE') ?? 'disabled'
-  const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
+  const isAdvancedAiEnabled = isWorkspaceMode
+    ? (isGenerativeAiEnabled ??
+      (resolvedFields?.unitRecognitionPrompt?.degradationReason !== 'generative_ai_disabled' &&
+        aiServiceMode !== 'disabled'))
+    : aiServiceMode !== 'disabled'
 
   const globalEnabled = Boolean(getConfigValue<boolean>('ENABLE_UNIT_RECOGNITION') ?? false)
   const globalPrompt = (getConfigValue<string>('UNIT_RECOGNITION_PROMPT') || '').trim()
@@ -174,14 +181,19 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
   const persistSwitch = useCallback(
     async (checked: boolean, baseline: boolean) => {
       if (!isWorkspaceMode) {
+        const seq = switchReqSeqRef.current + 1
+        switchReqSeqRef.current = seq
         try {
           await updateConfigValue('ENABLE_UNIT_RECOGNITION', checked)
+          if (seq !== switchReqSeqRef.current) return
           lastSyncedEnabledRef.current = checked
           captureEvent('切换最小单元识别', { enabled: checked, scope: 'global' })
         } catch (err) {
           console.warn('[UnitRecognitionSettings] 保存全局最小单元开关失败:', err)
-          setIsEnabled(lastSyncedEnabledRef.current)
-          toast.error(t('保存最小单元识别开关失败'))
+          if (seq === switchReqSeqRef.current) {
+            setIsEnabled(lastSyncedEnabledRef.current)
+            toast.error(t('保存最小单元识别开关失败'))
+          }
         }
         return
       }
@@ -232,9 +244,12 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
 
       if (!isWorkspaceMode) {
         if (trimmed === lastSyncedPromptRef.current) return
+        const seq = promptReqSeqRef.current + 1
+        promptReqSeqRef.current = seq
         setSavingPrompt(true)
         try {
           await updateConfigValue('UNIT_RECOGNITION_PROMPT', trimmed)
+          if (seq !== promptReqSeqRef.current) return
           lastSyncedPromptRef.current = trimmed
           captureEvent('更新自定义提示词', {
             prompt_type: 'UNIT_RECOGNITION_PROMPT',
@@ -243,20 +258,34 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
           })
         } catch (err) {
           console.warn('[UnitRecognitionSettings] 保存全局最小单元提示词失败:', err)
-          toast.error(t('保存最小单元识别提示词失败'))
+          if (seq === promptReqSeqRef.current) {
+            toast.error(t('保存最小单元识别提示词失败'))
+          }
         } finally {
-          setSavingPrompt(false)
+          if (seq === promptReqSeqRef.current) {
+            setSavingPrompt(false)
+          }
         }
         return
       }
       if (workspace?.id == null) return
 
+      const hasExistingOverride =
+        parsedConfig?.status === 'ready' &&
+        parsedConfig.overrides?.unitRecognitionPrompt !== undefined
+      const shouldRestore = trimmed === normalizedBaseline
+      if (
+        trimmed === lastSyncedPromptRef.current.trim() &&
+        (!shouldRestore || !hasExistingOverride)
+      ) {
+        return
+      }
+
       const seq = promptReqSeqRef.current + 1
       promptReqSeqRef.current = seq
-      const mutation =
-        trimmed === normalizedBaseline
-          ? { restoreOverrideFields: ['unitRecognitionPrompt' as const] }
-          : { overridePatch: { unitRecognitionPrompt: trimmed } }
+      const mutation = shouldRestore
+        ? { restoreOverrideFields: ['unitRecognitionPrompt' as const] }
+        : { overridePatch: { unitRecognitionPrompt: trimmed } }
 
       setSavingPrompt(true)
       try {
@@ -290,7 +319,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
         }
       }
     },
-    [isWorkspaceMode, workspace?.id, updateConfigValue, onConfigSaved, t]
+    [isWorkspaceMode, workspace?.id, parsedConfig, updateConfigValue, onConfigSaved, t]
   )
 
   const persistPromptRef = useRef(persistPrompt)
@@ -489,7 +518,9 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
         <p className="text-sm text-muted-foreground">
           {isWorkspaceMode
             ? t('按当前工作目录独立控制最小单元识别开关与提示词，可覆盖工作流默认与全局设置')
-            : t('配置全局默认的最小单元识别开关与提示词，可在各工作目录设置中按需单独覆盖')}
+            : t(
+                '配置未绑定工作流目录的默认最小单元识别开关与提示词，已绑定工作流的目录默认沿用工作流预设，均可按需单独覆盖'
+              )}
         </p>
       </div>
 
