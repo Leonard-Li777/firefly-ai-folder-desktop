@@ -30089,7 +30089,7 @@
     "fr-FR": "Modèle nommé",
     "ko-KR": "명명된 템플릿",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(2040-2048)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(2060-2068)"
     ],
     "$id": 31696,
     "$reviewed": {

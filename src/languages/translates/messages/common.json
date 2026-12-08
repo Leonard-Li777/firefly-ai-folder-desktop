@@ -1260,7 +1260,7 @@
     "$files": [
       "src/renderer/components/common/EnvRecoveryBanner.tsx(4728-4735)",
       "src/renderer/components/common/Footer.tsx(32964-32971)",
-      "src/renderer/components/common/PersistentTooltip.tsx(7286-7293)"
+      "src/renderer/components/common/PersistentTooltip.tsx(7523-7530)"
     ],
     "$id": 4631,
     "$reviewed": {

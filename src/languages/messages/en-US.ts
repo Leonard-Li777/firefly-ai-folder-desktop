@@ -2494,7 +2494,6 @@ export default {
   '11371': 'The optimization process takes a long time',
   '11372':
     'Using AV1/HEVC high-efficiency encoding to transcode and compress videos, optimize and save them as high-definition lightweight copies VirtualDirectory/. video_optizer directory, fully preserving the original files.',
-  '11373': 'Batch processing of selected files, please wait ..',
   '11374': 'Batch processing execution failed',
   '11379':
     'There is insufficient video memory, and if you want to classify files correctly, you must choose me. The only drawback is that it only supports text.',
@@ -12870,6 +12869,16 @@ export default {
   '37372': 'Not effective',
   '37373':
     'The current generative engine is not available and cannot automatically deduce the directory structure from files. Please go to settings to enable "Firefly AI Engine" or "Cloud AI Engine", or switch to external AI planning.',
+  '37437': 'Stopping cleanup...',
+  '37438': 'Batch cleaning in progress...',
+  '37439': '{processed} / {total} files processed',
+  '37440': 'Stop cleaning',
+  '37441': 'Optimize video',
+  '37442': 'Clean up private information',
+  '37443': 'Rename exception file',
+  '37444': 'Move to recycle bin',
+  '37445': 'Cleanup stopped, {count} files completed',
+  '37446': 'Batch cleanup stopped, {count} items completed ({details})',
   '38069': 'Full process management of home decoration projects',
   '38070':
     'Archives of the entire decoration process from room measurement and design, budget contract to construction acceptance and move-in warranty',

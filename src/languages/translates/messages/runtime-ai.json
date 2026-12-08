@@ -266,34 +266,6 @@
       "ru-RU": "44a43033"
     }
   },
-  "baseUrl不能为空": {
-    "en-US": "BaseUrl cannot be empty",
-    "es-ES": "BaseUrl no puede estar vacío",
-    "ar-EG": "لا يمكن أن يكون baseUrl فارغًا",
-    "pt-PT": "BaseUrl não pode estar vazio",
-    "ru-RU": "baseUrl не может быть пустым",
-    "ja-JP": "baseUrl は空にできません",
-    "de-DE": "BaseUrl darf nicht leer sein",
-    "fr-FR": "BaseUrl ne peut pas être vide",
-    "ko-KR": "baseUrl은 공백일 수 없습니다.",
-    "$files": [
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(12249-12264)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(3982-3997)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(6606-6621)"
-    ],
-    "$id": 5746,
-    "$reviewed": {
-      "ar-EG": "f6d6166b",
-      "de-DE": "44c6e3ad",
-      "en-US": "f4343093",
-      "es-ES": "79379956",
-      "fr-FR": "3d26320d",
-      "ja-JP": "2b34ac37",
-      "ko-KR": "1fc8474b",
-      "pt-PT": "545596c7",
-      "ru-RU": "aabaced2"
-    }
-  },
   "API响应错误: {status} - {errorText}": {
     "en-US": "API response error: {status} - {errorText}",
     "es-ES": "Error en la respuesta de la API: {status} - {errorText}",
@@ -304,7 +276,7 @@
     "de-DE": "API-Antwortfehler: {status} - {errorText}",
     "fr-FR": "Erreur de réponse API : {status} - {errorText}",
     "ko-KR": "API 응답 오류: {status} - {errorText}",
-    "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(5849-5884)"],
+    "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(6146-6181)"],
     "$id": 5740,
     "$reviewed": {
       "ar-EG": "3771b86f",
@@ -329,9 +301,9 @@
     "fr-FR": "Le fournisseur est obligatoire",
     "ko-KR": "provider는 필수 입력 항목입니다.",
     "$files": [
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(10677-10694)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11057-11074)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11694-11711)"
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11028-11045)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11408-11425)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13544-13561)"
     ],
     "$id": 5742,
     "$reviewed": {
@@ -357,9 +329,10 @@
     "fr-FR": "Le format de baseUrl est incorrect : {baseUrl}",
     "ko-KR": "baseUrl 형식이 올바르지 않습니다: {baseUrl}",
     "$files": [
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(10821-10849)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11423-11451)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(12013-12041)"
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11172-11200)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11774-11802)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13152-13180)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13298-13326)"
     ],
     "$id": 5743,
     "$reviewed": {
@@ -385,8 +358,8 @@
     "fr-FR": "La clé API est obligatoire",
     "ko-KR": "apiKey는 필수 입력 항목입니다.",
     "$files": [
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11208-11223)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11845-11860)"
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(11559-11574)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13695-13710)"
     ],
     "$id": 5744,
     "$reviewed": {
@@ -411,7 +384,7 @@
     "de-DE": "Model ist ein Pflichtfeld",
     "fr-FR": "Le modèle est obligatoire",
     "ko-KR": "model은 필수 입력 항목입니다.",
-    "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(11282-11296)"],
+    "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(11633-11647)"],
     "$id": 5745,
     "$reviewed": {
       "ar-EG": "53aedcef",
@@ -423,6 +396,33 @@
       "ko-KR": "4125ab78",
       "pt-PT": "ccc44c05",
       "ru-RU": "ae754232"
+    }
+  },
+  "baseUrl不能为空": {
+    "en-US": "BaseUrl cannot be empty",
+    "es-ES": "BaseUrl no puede estar vacío",
+    "ar-EG": "لا يمكن أن يكون baseUrl فارغًا",
+    "pt-PT": "BaseUrl não pode estar vazio",
+    "ru-RU": "baseUrl не может быть пустым",
+    "ja-JP": "baseUrl は空にできません",
+    "de-DE": "BaseUrl darf nicht leer sein",
+    "fr-FR": "BaseUrl ne peut pas être vide",
+    "ko-KR": "baseUrl은 공백일 수 없습니다.",
+    "$files": [
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13024-13039)",
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(13948-13963)"
+    ],
+    "$id": 5746,
+    "$reviewed": {
+      "ar-EG": "f6d6166b",
+      "de-DE": "44c6e3ad",
+      "en-US": "f4343093",
+      "es-ES": "79379956",
+      "fr-FR": "3d26320d",
+      "ja-JP": "2b34ac37",
+      "ko-KR": "1fc8474b",
+      "pt-PT": "545596c7",
+      "ru-RU": "aabaced2"
     }
   }
 }
