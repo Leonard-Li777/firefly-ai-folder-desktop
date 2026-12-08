@@ -1,206 +1,52 @@
-import { FileCategory, getFileCategory, logger, LogCategory } from '@firefly/shared'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { FileCategory,getFileCategory,logger,LogCategory } from '@firefly/shared'
+import React,{ useEffect,useMemo,useRef,useState } from 'react'
 
-import { Button } from '../ui/button'
 import { StreamVideoControls } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
-import { EmptyState } from '../common/EmptyState'
 import { toast } from '../common/Toast'
-import { MaterialIcon, cn } from '../../lib/utils'
+import { MaterialIcon,cn } from '../../lib/utils'
 import { resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
 import {
-  formatVideoTimestamp,
-  clampVideoTime,
-  computeHighlightPercent
+formatVideoTimestamp,
+clampVideoTime,
+computeHighlightPercent
 } from '../../lib/video-preview-utils'
-import { TTSActionGroup } from '../common/TTSActionGroup'
 import { useIsPrivateFile } from './hooks/useIsPrivateFile'
 import {
-  useVideoFrame,
-  seekKeyOf,
-  pickFallbackSeekSec,
-  type DegradeSeekSnapshot
+useVideoFrame,
+seekKeyOf,
+pickFallbackSeekSec,
+type DegradeSeekSnapshot
 } from './hooks/useVideoFrame'
 import {
-  usePreviewOverlayStore,
-  setCurrentVideoPlaybackTime,
-  getCurrentVideoPlaybackTime,
-  type MediaFitMode
+usePreviewOverlayStore,
+setCurrentVideoPlaybackTime,
+getCurrentVideoPlaybackTime
 } from '../../stores/preview-overlay-store'
 
-interface MediaLayoutClasses {
-  outer: string
-  inner: string
-  body: string
-  streamWrapper: string
-  decodeFailedWrapper: string
-  mediaElement: string
-  multimodalBox: string
-}
+import {
+  computeMediaMultimodalSideBySide,
+  formatPreviewFileSize,
+  MEDIA_LAYOUT_BY_MODE,
+STREAM_STALL_TIMEOUT_MS,
+STREAM_STARTUP_PLAYABLE_TIMEOUT_MS,
+type ComputeSideBySideParams,
+type StreamPlaybackSession,
+type WatchdogState,
+type FilePreviewProps
+} from './FilePreview/layout-utils'
+import {
+UnsupportedPreview,
+ImagePreviewSection,
+AudioPreviewSection,
+TextPreviewSection,
+VideoDecodeFallback,
+VideoMultimodalBox
+} from './FilePreview/MediaPreviewSections'
 
-export interface ComputeSideBySideParams {
-  containerWidth: number
-  containerHeight: number
-  naturalWidth?: number | null
-  naturalHeight?: number | null
-  mediaFitMode: MediaFitMode
-  hasMultimodalContent: boolean
-}
-
-/**
- * 计算多媒体（图片/视频）预览区块是否应当与多模态描述左右分栏
- *
- * 判定原则：
- * 1. 结合外层容器宽高与多媒体本身原始尺寸/宽高比；
- * 2. 在 contain（等比全显）模式下，若图片缩放后水平宽度较窄（如竖图或小图），
- *    右侧留白空间充足（>= 200px~230px），即使容器总宽度未达 600px（如 460px~580px），亦果断切换为左右分栏；
- * 3. 若图片为横屏宽图（横向充满容器），为防止横图被左右分栏挤成细条，保持上下排布；
- * 4. 容器超宽（>= 720px）时始终左右分栏；容器极窄（< 440px）时始终上下排布；
- * 5. 尺寸尚未获取（SSR / 初始挂载阶段）返回 null，由 CSS 容器查询兜底。
- */
-export function computeMediaMultimodalSideBySide({
-  containerWidth,
-  containerHeight,
-  naturalWidth,
-  naturalHeight,
-  mediaFitMode,
-  hasMultimodalContent
-}: ComputeSideBySideParams): boolean | null {
-  if (!hasMultimodalContent) return false
-  if (containerWidth <= 0 || containerHeight <= 0) return null
-
-  if (mediaFitMode === 'fit-width') {
-    return containerWidth >= 720
-  }
-
-  if (mediaFitMode === 'original') {
-    return false
-  }
-
-  // contain 模式
-  if (!naturalWidth || !naturalHeight) {
-    return containerWidth >= 600
-  }
-
-  const effectiveWidth = Math.max(80, containerWidth - 32)
-  const effectiveHeight = Math.max(80, containerHeight - 32)
-  // CSS: max-w-full max-h-full w-auto h-auto object-contain
-  // 遵循只缩小不拉伸放大的渲染物理规律，真实还原图片在视口中所占宽度
-  const scale = Math.min(1, effectiveWidth / naturalWidth, effectiveHeight / naturalHeight)
-  const fittedImageWidth = Math.round(naturalWidth * scale)
-  const remainingWidth = containerWidth - fittedImageWidth
-  const aspectRatio = naturalWidth / naturalHeight
-
-  // 1. 容器总宽度极窄 (< 440px)，左右并排会导致两边都极度拥挤，保持上下
-  if (containerWidth < 440) {
-    return false
-  }
-
-  // 2. 容器极宽 (>= 720px)，空间充裕，左右并排
-  if (containerWidth >= 720) {
-    return true
-  }
-
-  // 3. 竖图/窄图 (aspectRatio <= 0.85)：在容器高度下图片很窄，右侧空余空间充裕
-  // 只要右侧富余空间 >= 200px 且容器 >= 460px，果断开启左右分栏
-  if (aspectRatio <= 0.85 && containerWidth >= 460 && remainingWidth >= 200) {
-    return true
-  }
-
-  // 4. 图片实际占用宽度较小 (fittedImageWidth <= containerWidth * 0.52 且 remainingWidth >= 230px)
-  // 常见于小图或较窄图片，右侧留白充足，允许左右分栏
-  if (fittedImageWidth <= containerWidth * 0.52 && remainingWidth >= 230) {
-    return true
-  }
-
-  // 5. 横图/宽图 (aspectRatio >= 1.15)：横向占用较大
-  // 若强行分栏会导致横图缩成细条，因此除非总宽度 >= 660px 且右侧有 >= 250px，否则保持上下
-  if (aspectRatio >= 1.15) {
-    return containerWidth >= 660 && remainingWidth >= 250
-  }
-
-  // 6. 普通方图/中等比例图：容器达到 600px 且剩余空间 >= 220px 时左右分栏
-  return containerWidth >= 600 && remainingWidth >= 220
-}
-
-const MEDIA_LAYOUT_BY_MODE: Record<MediaFitMode, MediaLayoutClasses> = {
-  contain: {
-    outer:
-      'h-full w-full overflow-hidden p-3 flex flex-col items-center justify-center gap-3 preview-scrollbar min-w-0 min-h-0 @container/preview',
-    inner:
-      'my-auto max-h-full min-h-0 min-w-0 w-full flex flex-col @[600px]/preview:flex-1 @[600px]/preview:flex-row items-center justify-center @[600px]/preview:items-stretch gap-3 @[600px]/preview:gap-4',
-    body: 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink @[600px]/preview:flex-1 @[600px]/preview:h-full',
-    streamWrapper:
-      'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink @[600px]/preview:flex-1 @[600px]/preview:h-full',
-    decodeFailedWrapper:
-      'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-3 shrink @[600px]/preview:flex-1 @[600px]/preview:h-full',
-    mediaElement:
-      'min-h-0 max-w-full max-h-full w-auto h-auto object-contain shadow-lg rounded transition-all duration-150',
-    multimodalBox:
-      'w-full max-w-2xl px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full flex flex-col overflow-hidden'
-  },
-  original: {
-    outer:
-      'h-full w-full overflow-auto p-4 flex preview-scrollbar min-w-0 min-h-0 @container/preview',
-    inner: 'm-auto flex flex-col items-center gap-4 shrink-0',
-    body: 'flex flex-col items-center justify-center shrink-0 gap-2',
-    streamWrapper: 'flex flex-col items-center gap-2 shrink-0',
-    decodeFailedWrapper: 'flex flex-col items-center gap-3 shrink-0',
-    mediaElement: 'max-w-none max-h-none w-auto h-auto shadow-lg rounded shrink-0',
-    multimodalBox:
-      'w-full max-w-2xl px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 h-auto'
-  },
-  'fit-width': {
-    outer:
-      'h-full w-full overflow-y-auto overflow-x-hidden p-4 flex flex-col items-center preview-scrollbar min-w-0 min-h-0 @container/preview',
-    inner:
-      'my-auto flex flex-col @[720px]/preview:flex-row items-center @[720px]/preview:items-start gap-4 max-w-full w-full min-w-0',
-    body: 'flex flex-col items-center justify-center max-w-full w-full @[720px]/preview:flex-1 gap-2 min-w-0',
-    streamWrapper:
-      'flex flex-col items-center gap-2 max-w-full w-full @[720px]/preview:flex-1 min-w-0',
-    decodeFailedWrapper:
-      'flex flex-col items-center gap-3 max-w-full w-full @[720px]/preview:flex-1 min-w-0',
-    mediaElement:
-      'w-full max-w-full h-auto object-contain shadow-lg rounded transition-all duration-150',
-    multimodalBox:
-      'w-full max-w-2xl @[720px]/preview:w-80 @[720px]/preview:max-w-[36%] px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 h-auto @[720px]/preview:sticky @[720px]/preview:top-0'
-  }
-}
-
-interface StreamPlaybackSession {
-  streamId: string
-  streamUrl: string
-  durationSec: number | null
-  actualStartSec: number
-  mode: 'remux' | 'transcode'
-}
-
-const STREAM_STALL_TIMEOUT_MS = 8_000
-const STREAM_STARTUP_PLAYABLE_TIMEOUT_MS = 12_000
-
-type WatchdogState =
-  | 'BACKGROUND_HIDDEN'
-  | 'PAUSED'
-  | 'SEEKING'
-  | 'BUFFERING_WAITING'
-  | 'PLAYING_HEALTHY'
-
-interface FilePreviewProps {
-  filePath: string
-  fileName: string
-  extension?: string
-  multimodalContent?: string | null
-  /** 视频播放跳转时间戳（秒） */
-  currentTime?: number
-  /** 视频切片高亮时间区间 [startSec, endSec] */
-  highlightRange?: [number, number]
-  /** 是否为私有工作目录（显式传入），未传入时通过所属工作区自动推断 */
-  isPrivate?: boolean
-  /** 工作目录类型（可选） */
-  workspaceDirectoryType?: 'SPEEDY' | 'PRIVATE' | 'VDIR'
-}
+export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
 
 export const FilePreview: React.FC<FilePreviewProps> = ({
   filePath,
@@ -990,14 +836,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   const fileExt = filePath.split('.').pop()?.toUpperCase() || 'UNKNOWN'
 
-  const formatSize = (bytes: number) => {
-    if (!bytes) return '0 Bytes'
-    const k = 1024
-    const sizes = ['Bytes', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-  }
-
   // 竖排模式下，多模态卡片最大高度动态感知容器尺寸（占用 ~48%，上限 360px，下限 160px），
   // 杜绝使用内部高度百分比循环导致卡片被挤压成狭缝或过早触发滚动条
   // 注意：所有 Hook 必须声明在下方的提前 return（初始/加载/错误占位）之前，
@@ -1039,126 +877,33 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     )
   }
 
+
   const renderUnsupported = () => (
-    <EmptyState
-      icon="visibility_off"
-      title={t('当前文件类型（.{ext}）暂不支持预览', { ext: fileExt })}
-      description={t(
-        '该格式暂无内置预览插件，我们将持续拓展支持的类型。建议您使用外部默认关联程序打开查看。'
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <Button
-          onClick={handleOpenExternal}
-          variant="outline"
-          className="font-bold rounded-xl shadow-md"
-        >
-          <MaterialIcon icon="open_in_new" className="mr-1.5 text-sm" />
-          {t('用系统默认程序打开')}
-        </Button>
-        <Button onClick={handleShowInFolder} variant="outline" className="font-bold rounded-xl">
-          <MaterialIcon icon="folder_open" className="mr-1.5 text-sm" />
-          {t('在文件夹中定位')}
-        </Button>
-      </div>
-    </EmptyState>
+    <UnsupportedPreview
+      fileExt={fileExt}
+      handleOpenExternal={handleOpenExternal}
+      handleShowInFolder={handleShowInFolder}
+    />
   )
 
   switch (category) {
-    case FileCategory.IMAGE: {
-      const mediaLayout = MEDIA_LAYOUT_BY_MODE[mediaFitMode]
-      const isSideBySide = computeMediaMultimodalSideBySide({
-        containerWidth: containerSize.width,
-        containerHeight: containerSize.height,
-        naturalWidth: imageNaturalSize?.width,
-        naturalHeight: imageNaturalSize?.height,
-        mediaFitMode,
-        hasMultimodalContent: Boolean(multimodalContent)
-      })
-
-      const innerClasses =
-        isSideBySide === true
-          ? 'flex-1 min-h-0 min-w-0 w-full flex flex-row items-stretch justify-center gap-4'
-          : isSideBySide === false
-            ? 'my-auto max-h-full min-h-0 min-w-0 w-full flex flex-col items-center justify-center gap-3'
-            : mediaLayout.inner
-
-      const bodyClasses =
-        isSideBySide === true
-          ? 'flex-1 min-h-0 min-w-0 w-full h-full flex flex-col items-center justify-center overflow-hidden gap-2'
-          : isSideBySide === false
-            ? 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink'
-            : mediaLayout.body
-
-      const multimodalBoxClasses =
-        isSideBySide === true
-          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col overflow-hidden px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0'
-          : isSideBySide === false
-            ? 'w-full max-w-2xl px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 flex flex-col overflow-hidden'
-            : mediaLayout.multimodalBox
-
+    case FileCategory.IMAGE:
       return (
-        <div ref={containerRef} className={mediaLayout.outer}>
-          <div
-            data-testid="preview-media-inner"
-            data-layout-direction={
-              isSideBySide === true ? 'row' : isSideBySide === false ? 'col' : 'auto'
-            }
-            className={innerClasses}
-          >
-            {/* 预览内容的正文区 */}
-            <div className={cn(bodyClasses, isPrivate && 'ph-no-capture')}>
-              <img
-                src={fileUrl}
-                alt={fileName}
-                className={mediaLayout.mediaElement}
-                style={
-                  !isSideBySide && maxVerticalMediaHeight
-                    ? { maxHeight: `${maxVerticalMediaHeight}px` }
-                    : undefined
-                }
-                onLoad={e => {
-                  const { naturalWidth, naturalHeight } = e.currentTarget
-                  if (naturalWidth && naturalHeight) {
-                    setImageNaturalSize({ width: naturalWidth, height: naturalHeight })
-                  }
-                }}
-              />
-            </div>
-            {/* 多模态描述文本区 */}
-            {multimodalContent && (
-              <div
-                data-testid="preview-multimodal-box"
-                className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
-                style={
-                  !isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined
-                }
-              >
-                <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
-                  <p className="text-[11px] text-muted-foreground font-medium">{t('多模态描述')}</p>
-                  <TTSActionGroup
-                    text={multimodalContent}
-                    textId={`image-multimodal-${filePath}`}
-                    filePath={filePath}
-                    fieldName="multimodalContent"
-                    defaultFileName={`${fileName}-description.wav`}
-                    compact
-                  />
-                </div>
-                <p
-                  className={cn(
-                    'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1',
-                    isPrivate && 'ph-mask'
-                  )}
-                >
-                  {multimodalContent}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+        <ImagePreviewSection
+          containerRef={containerRef}
+          containerSize={containerSize}
+          imageNaturalSize={imageNaturalSize}
+          setImageNaturalSize={setImageNaturalSize}
+          mediaFitMode={mediaFitMode}
+          multimodalContent={multimodalContent}
+          isPrivate={isPrivate}
+          fileUrl={fileUrl}
+          fileName={fileName}
+          filePath={filePath}
+          verticalMultimodalMaxHeight={verticalMultimodalMaxHeight}
+          maxVerticalMediaHeight={maxVerticalMediaHeight}
+        />
       )
-    }
     case FileCategory.VIDEO: {
       const startSec = highlightRange?.[0] ?? (currentTime !== undefined ? currentTime : undefined)
       const endSec = highlightRange?.[1]
@@ -1207,42 +952,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             <div className={cn(bodyClasses, isPrivate && 'ph-no-capture')}>
               {videoDecodeFailed ? (
                 /* 浏览器无法解码（AVI/MKV 等）：显示 ffmpeg 静态抽帧 + 外部播放器跳轴引导 */
-                <div className={mediaLayout.decodeFailedWrapper}>
-                  {staticFrameUrl && !staticFrameBroken ? (
-                    <img
-                      src={staticFrameUrl}
-                      alt={fileName}
-                      className={mediaLayout.mediaElement}
-                      style={
-                        !isSideBySide && maxVerticalMediaHeight
-                          ? { maxHeight: `${maxVerticalMediaHeight}px` }
-                          : undefined
-                      }
-                      onError={() => {
-                        // WebP 头合法不代表整帧完整；渲染失败时回退占位图标且不立即重试同一坏帧
-                        logger.warn(LogCategory.RENDERER, '[视频预览] 静态帧渲染失败，回退占位图标')
-                        setStaticFrameBroken(true)
-                      }}
-                    />
-                  ) : (
-                    <div className="w-72 h-40 flex items-center justify-center bg-muted/40 rounded shrink-0">
-                      <MaterialIcon icon="movie" className="text-5xl text-muted-foreground/50" />
-                    </div>
-                  )}
-                  <div className="flex flex-col items-center gap-2 text-center shrink-0">
-                    <p className="text-xs text-muted-foreground">
-                      {t('无法在应用内播放此文件，可尝试在外部播放器中打开查看。')}
-                    </p>
-                    <Button
-                      onClick={handleExternalSeek}
-                      variant="outline"
-                      className="font-bold rounded-xl"
-                    >
-                      <MaterialIcon icon="play_arrow" className="mr-1.5 text-sm" />
-                      {t('在外部播放器播放此片段')}
-                    </Button>
-                  </div>
-                </div>
+                <VideoDecodeFallback
+                  mediaLayout={mediaLayout}
+                  staticFrameUrl={staticFrameUrl}
+                  staticFrameBroken={staticFrameBroken}
+                  setStaticFrameBroken={setStaticFrameBroken}
+                  fileName={fileName}
+                  isSideBySide={isSideBySide}
+                  maxVerticalMediaHeight={maxVerticalMediaHeight}
+                  handleExternalSeek={handleExternalSeek}
+                />
               ) : streamSession ? (
                 /* 浏览器无法解码原生文件：本地 HTTP 双路流式播放 + 受控播放条 */
                 <div
@@ -1427,33 +1146,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
             {/* 多模态描述文本区 */}
             {multimodalContent && (
-              <div
-                data-testid="preview-multimodal-box"
-                className={cn(multimodalBoxClasses, isPrivate && 'ph-mask')}
-                style={
-                  !isSideBySide ? { maxHeight: `${verticalMultimodalMaxHeight}px` } : undefined
-                }
-              >
-                <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5 shrink-0">
-                  <p className="text-[11px] text-muted-foreground font-medium">{t('多模态描述')}</p>
-                  <TTSActionGroup
-                    text={multimodalContent}
-                    textId={`video-multimodal-${filePath}`}
-                    filePath={filePath}
-                    fieldName="multimodalContent"
-                    defaultFileName={`${fileName}-description.wav`}
-                    compact
-                  />
-                </div>
-                <p
-                  className={cn(
-                    'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed flex-1 min-h-0 overflow-y-auto preview-scrollbar pr-1',
-                    isPrivate && 'ph-mask'
-                  )}
-                >
-                  {multimodalContent}
-                </p>
-              </div>
+              <VideoMultimodalBox
+                multimodalContent={multimodalContent}
+                multimodalBoxClasses={multimodalBoxClasses}
+                isPrivate={isPrivate}
+                isSideBySide={isSideBySide}
+                verticalMultimodalMaxHeight={verticalMultimodalMaxHeight}
+                filePath={filePath}
+                fileName={fileName}
+              />
             )}
           </div>
         </div>
@@ -1461,51 +1162,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
     case FileCategory.AUDIO:
       return (
-        <div className="h-full w-full overflow-y-auto p-4 flex flex-col items-center preview-scrollbar">
-          <div className="my-auto flex flex-col items-center gap-4 max-w-full w-full">
-            {/* 预览内容的正文区 */}
-            <div
-              className={cn(
-                'flex flex-col items-center gap-2 max-w-md w-full shrink-0',
-                isPrivate && 'ph-no-capture'
-              )}
-            >
-              <MaterialIcon icon="audiotrack" className="text-8xl text-primary mb-2 shrink-0" />
-              <audio
-                ref={audioRef}
-                src={fileUrl}
-                controls
-                muted={isMediaMuted}
-                onPlay={handleAudioPlay}
-                onVolumeChange={handleAudioVolumeChange}
-                className="w-full shrink-0"
-              >
-                {t('您的浏览器不支持音频播放')}
-              </audio>
-            </div>
-            {/* 多模态描述文本区 */}
-            {multimodalContent && (
-              <div
-                className={cn(
-                  'w-full max-w-2xl px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 h-auto',
-                  isPrivate && 'ph-mask'
-                )}
-              >
-                <p className="text-[11px] text-muted-foreground mb-1 font-medium">
-                  {t('多模态描述')}
-                </p>
-                <p
-                  className={cn(
-                    'text-xs text-foreground/80 whitespace-pre-wrap break-words leading-relaxed',
-                    isPrivate && 'ph-mask'
-                  )}
-                >
-                  {multimodalContent}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+        <AudioPreviewSection
+          audioRef={audioRef}
+          fileUrl={fileUrl}
+          isPrivate={isPrivate}
+          isMediaMuted={isMediaMuted}
+          handleAudioPlay={handleAudioPlay}
+          handleAudioVolumeChange={handleAudioVolumeChange}
+          multimodalContent={multimodalContent}
+        />
       )
     case FileCategory.TEXT:
     case FileCategory.EBOOK:
@@ -1513,52 +1178,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     default:
       if (textContent !== null) {
         return (
-          <div className="h-full flex flex-col overflow-hidden">
-            {isTruncated && (
-              <div className="flex items-center justify-between px-6 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-700 font-medium shrink-0">
-                <div className="flex items-center min-w-0">
-                  <MaterialIcon
-                    icon="warning"
-                    className="mr-2 text-sm text-amber-600 animate-bounce"
-                  />
-                  <span className="truncate">
-                    {t(
-                      '当前文本文件体积较大（{size}），为保证流畅度系统已截断展示前 100,000 字。',
-                      {
-                        size: formatSize(fileSize)
-                      }
-                    )}
-                  </span>
-                </div>
-                <button
-                  onClick={handleOpenExternal}
-                  className="px-3 py-1 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors shadow-sm font-bold ml-3 shrink-0"
-                >
-                  {t('打开完整文件')}
-                </button>
-              </div>
-            )}
-            <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-muted/10 shrink-0">
-              <span className="text-xs text-muted-foreground font-mono truncate max-w-xs">
-                {fileName}
-              </span>
-              <TTSActionGroup
-                text={textContent}
-                textId={`filepreview-${filePath}`}
-                filePath={filePath}
-                fieldName="textContent"
-                defaultFileName={`${fileName}.wav`}
-              />
-            </div>
-            {/* 预览内容的正文区 */}
-            <div
-              className={cn('flex-1 overflow-auto p-4 bg-muted/20', isPrivate && 'ph-no-capture')}
-            >
-              <pre className="text-[15px] whitespace-pre-wrap break-words text-foreground/90 dark:text-foreground/70 leading-8 tracking-wide font-sans selection:bg-primary/20">
-                {textContent}
-              </pre>
-            </div>
-          </div>
+          <TextPreviewSection
+            textContent={textContent}
+            isTruncated={isTruncated}
+            fileSize={fileSize}
+            fileName={fileName}
+            filePath={filePath}
+            isPrivate={isPrivate}
+            formatSize={formatPreviewFileSize}
+            handleOpenExternal={handleOpenExternal}
+          />
         )
       }
       return renderUnsupported()
