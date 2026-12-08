@@ -6,124 +6,142 @@ import { ChildProcess } from 'node:child_process'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { statOrNull } from '../../../infra/fs'
-import {
-logger,
-LogCategory
-} from '@firefly/shared'
+import { logger, LogCategory } from '@firefly/shared'
 import { MagikaFileCategory } from '@firefly/types'
-import {
-shouldTriggerRestartOnFetchError,
-STATUS_VERIFY_BACKOFF_MS
-} from './mount-verify-classify'
+import { shouldTriggerRestartOnFetchError, STATUS_VERIFY_BACKOFF_MS } from './mount-verify-classify'
 import { engineHotUpdateService } from '../engine-hot-update-service'
-import type { SlotRecord,HotSwapResult } from '@firefly/shared'
-import { OmniPerceptionHttpError,type VisualVocabStatusTelemetry } from './types'
+import type { SlotRecord, HotSwapResult } from '@firefly/shared'
+import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
-OmniExtractionResponse,
-OmniGeoReversePoint,OmniGeoReverseResponse,
-OmniPerceptionOptions,
-OmniExtractOptions,OmniResolveParentResponse,OmniPerceptionResponse,OmniAudioTranscribeResponse,
-OmniAudioConvertResponse,OmniVisionInspectResponse,
-OmniFsAdsResponse,
-OmniIndexedDocument,
-OmniIndexResponse,OmniHybridSearchResponse,
-ClusteringMode,
-OmniClusterDocument,OmniClusterResponse,OmniHowNetDescribeResult,OmniTextAnalysisResult,
-InspectControlledTagItem,InspectControlledTagsResponse
+  OmniExtractionResponse,
+  OmniGeoReversePoint,
+  OmniGeoReverseResponse,
+  OmniPerceptionOptions,
+  OmniExtractOptions,
+  OmniResolveParentResponse,
+  OmniPerceptionResponse,
+  OmniAudioTranscribeResponse,
+  OmniAudioConvertResponse,
+  OmniVisionInspectResponse,
+  OmniFsAdsResponse,
+  OmniIndexedDocument,
+  OmniIndexResponse,
+  OmniHybridSearchResponse,
+  ClusteringMode,
+  OmniClusterDocument,
+  OmniClusterResponse,
+  OmniHowNetDescribeResult,
+  OmniTextAnalysisResult,
+  InspectControlledTagItem,
+  InspectControlledTagsResponse
 } from './types'
+import { probeServeContract } from './omni-binary-contract'
 import {
-probeServeContract
-} from './omni-binary-contract'
-import {
-omniAiRunSmokeTest,
-omniAiBatchEmbedText,
-omniAiResolveEmbeddingTarget,
-omniAiInspectControlledTags,
-omniAiResolveTaxonomyParent,
-omniAiAssertNsfw,
-omniAiAnalyzeText,
-omniAiGetEmbeddingProfile,
-omniAiDescribeHowNet,
-omniAiClusterDocuments,
-omniAiSearchHybrid,
-omniAiIndexDocuments,
-omniAiInspectAds,
-omniAiInspectVision,
-omniAiExtractVisualTags
+  omniAiRunSmokeTest,
+  omniAiBatchEmbedText,
+  omniAiResolveEmbeddingTarget,
+  omniAiInspectControlledTags,
+  omniAiResolveTaxonomyParent,
+  omniAiAssertNsfw,
+  omniAiAnalyzeText,
+  omniAiGetEmbeddingProfile,
+  omniAiDescribeHowNet,
+  omniAiClusterDocuments,
+  omniAiSearchHybrid,
+  omniAiIndexDocuments,
+  omniAiInspectAds,
+  omniAiInspectVision,
+  omniAiExtractVisualTags
 } from './omni-service-ai-client'
 import {
-omniMediaParsePerceptionHttpError,
-omniMediaConvertToStandardAudio,
-omniMediaTranscribeAudio,
-omniMediaPerceive,
-omniMediaGetPdfCover,
-omniMediaGetFileCover,
-omniMediaIdentifyMagika,
-omniMediaReverseGeo,
-omniMediaExtractMetadataFull,
-omniMediaExtract
+  omniMediaParsePerceptionHttpError,
+  omniMediaConvertToStandardAudio,
+  omniMediaTranscribeAudio,
+  omniMediaPerceive,
+  omniMediaGetPdfCover,
+  omniMediaGetFileCover,
+  omniMediaIdentifyMagika,
+  omniMediaReverseGeo,
+  omniMediaExtractMetadataFull,
+  omniMediaExtract
 } from './omni-service-media-client'
 import {
-omniLauncherStop,
-omniLauncherHandleTopologyChanged,
-omniLauncherReloadVisualAssets,
-omniLauncherVerifyMountManifestStatusAttempt,
-omniLauncherVerifyMountManifestStatus
+  omniLauncherStop,
+  omniLauncherHandleTopologyChanged,
+  omniLauncherReloadVisualAssets,
+  omniLauncherVerifyMountManifestStatusAttempt,
+  omniLauncherVerifyMountManifestStatus
 } from './omni-service-topology'
 import { omniLauncherDoStart } from './omni-service-launcher'
 import {
-omniDiscoveryResolveAdoptedInstanceId,
-omniDiscoveryApplyAdoptedInstanceIdentity,
-omniDiscoveryVerifyAdoptedReuseOnce,
-omniDiscoveryVerifyOmniInstance
+  omniDiscoveryResolveAdoptedInstanceId,
+  omniDiscoveryApplyAdoptedInstanceIdentity,
+  omniDiscoveryVerifyAdoptedReuseOnce,
+  omniDiscoveryVerifyOmniInstance
 } from './omni-service-discovery-stream'
 import {
-omniProberNotifyBinaryMissing,
-omniProberDescribeBinarySearch,
-omniProberResolveContractCompatibleExecutable,
-omniProberProbeCandidateServeContract,
-omniProberCollectOmniExecutableCandidatesAsync,
-omniProberCollectOmniExecutableCandidates,
-omniProberBuildOmniExecutableCandidatePaths,
-omniProberCheckBinaryUpdated,
-omniProberStopDevBinaryWatch,
-omniProberStartDevBinaryWatch
+  omniProberNotifyBinaryMissing,
+  omniProberDescribeBinarySearch,
+  omniProberResolveContractCompatibleExecutable,
+  omniProberProbeCandidateServeContract,
+  omniProberCollectOmniExecutableCandidatesAsync,
+  omniProberCollectOmniExecutableCandidates,
+  omniProberBuildOmniExecutableCandidatePaths,
+  omniProberCheckBinaryUpdated,
+  omniProberStopDevBinaryWatch,
+  omniProberStartDevBinaryWatch
 } from './omni-service-binary-prober'
 import {
-omniLifecycleReconnect,
-omniLifecycleUnloadSlot,
-omniLifecycleSyncConfigFromDesktop,
-omniLifecycleCheckHealth,
-omniLifecycleTriggerStartupVisualReconcile,
-omniLifecycleHandleStartupVisualVocabStatus,
-omniLifecycleReloadAssets,
-omniLifecycleWaitForEnginePortReady,
-omniLifecycleStopImmediately
+  omniLifecycleReconnect,
+  omniLifecycleUnloadSlot,
+  omniLifecycleSyncConfigFromDesktop,
+  omniLifecycleCheckHealth,
+  omniLifecycleTriggerStartupVisualReconcile,
+  omniLifecycleHandleStartupVisualVocabStatus,
+  omniLifecycleReloadAssets,
+  omniLifecycleWaitForEnginePortReady,
+  omniLifecycleStopImmediately
 } from './omni-service-lifecycle-ops'
+import { omniStatusQueryEnsureRunning } from './omni-service-status-queries'
 import {
-omniStatusQueryEnsureRunning
-} from './omni-service-status-queries'
-import {
-omniLaunchHelperUnlinkManifestSafe,
-omniLaunchHelperForceKillProcessTree,
-omniLaunchHelperAwaitLaunchContextClose,
-omniLaunchHelperGetLaunchStderrTail,
-omniLaunchHelperAppendLaunchStderr,
-omniLaunchHelperCreateLaunchContext
+  omniLaunchHelperUnlinkManifestSafe,
+  omniLaunchHelperForceKillProcessTree,
+  omniLaunchHelperAwaitLaunchContextClose,
+  omniLaunchHelperGetLaunchStderrTail,
+  omniLaunchHelperAppendLaunchStderr,
+  omniLaunchHelperCreateLaunchContext
 } from './omni-service-launch-helpers'
 import {
-omniRestartScheduleRestart,
-omniRestartRestart,
-omniRestartWaitForPortReleased
+  omniRestartScheduleRestart,
+  omniRestartRestart,
+  omniRestartWaitForPortReleased
 } from './omni-service-restart'
+import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { OmniServiceBase } from './omni-service-base'
-import type { LaunchContext,VerifyInstanceResult } from './omni-service-base'
+import type { LaunchContext, VerifyInstanceResult } from './omni-service-base'
 
-export type { OmniFetchKind, OmniFetchOptions, LaunchContext, VerifyInstanceResult } from './omni-service-base'
+export type {
+  OmniFetchKind,
+  OmniFetchOptions,
+  LaunchContext,
+  VerifyInstanceResult
+} from './omni-service-base'
 
 export class OmniService extends OmniServiceBase {
   private static instance: OmniService
+
+  private constructor() {
+    super()
+    try {
+      // 开发模式下开机常驻监听 Omni 原生二进制热更新（感知 omni-build-to-desktop.js --watch 的重编译与部署）
+      if (isLocalDevRuntime()) {
+        this.startDevBinaryWatch()
+      }
+    } catch (error) {
+      logger.error(LogCategory.SYSTEM, '[OmniService] 启动开发模式二进制监听失败:', error)
+    }
+  }
 
   public static getInstance(): OmniService {
     if (!OmniService.instance) {
@@ -1102,7 +1120,6 @@ export class OmniService extends OmniServiceBase {
     return omniAiRunSmokeTest(this, payload)
   }
 }
-
 
 export const omniService: OmniService = new Proxy({} as OmniService, {
   get(_target, prop) {
