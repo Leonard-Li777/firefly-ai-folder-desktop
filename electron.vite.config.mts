@@ -596,10 +596,9 @@ export default defineConfig(({ command, mode }) => {
     'setimmediate',
     'jschardet',
     // 纯 JS 运行时依赖：源码以 require/import 裸模块引用，external 化后打包态在 ASAR 里解析不到实体
-    // （jszip 被 offline-package/archive 链路使用，electron-updater 是自动更新唯一入口，adm-zip 用于
-    //  file-download-service 的重复条目探测）→ 交给 rollup 内联，彻底消除 MODULE_NOT_FOUND
+    // （jszip 被 offline-package/archive 链路使用，electron-updater 是自动更新唯一入口，unzipper 用于
+    //  file-download-service 的单通道流式解压）→ 交给 rollup 内联，彻底消除 MODULE_NOT_FOUND
     'jszip',
-    'adm-zip',
     'electron-updater',
     'undici',
     'uuid',

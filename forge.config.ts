@@ -234,7 +234,7 @@ const EXTERNAL_DEPENDENCIES = [
   'exiftool-vendored.pl',
   'batch-cluster',
   // 主进程直接外置依赖（build/.external-requires.json 实测必需，严禁被 pnpm 忽略逻辑剔除）
-  'adm-zip',
+  'unzipper',
   'electron-updater',
   'fs-extra',
   'jszip',
@@ -290,10 +290,9 @@ const FRONTEND_IGNORE_MODULES = [
   // 国际化和分析（前端由 Vite 打包；posthog-node 为主进程运行时外置依赖，已移至 EXTERNAL_DEPENDENCIES）
   '@voerkai18n',
   'posthog-js',
-  // unzipper（打包阶段工具，不是运行时依赖）
-  // 注意：fs-extra 是主进程运行时依赖（llamafile-adapter、gpu-driver-compliance-service、
+  // 注意：unzipper 已作为 safeExtractZip 唯一运行时解压通道移至 EXTERNAL_DEPENDENCIES；
+  //       fs-extra 是主进程运行时依赖（llamafile-adapter、gpu-driver-compliance-service、
   //       virtual-directory-service 等均使用），不能排除，必须保留在 ASAR node_modules 中
-  'unzipper',
   // @firefly 工作区包：由 Vite 通过 alias 从源码编译并内联到 chunk 中，
   // 物理副本（及其编译产物对 @voerkai18n/runtime 等的 require）不应出现在 ASAR 里。
   // 注意：这些包不加入 BFS 算法（它们在 pnpm-lock.yaml 的 importers 段而非 snapshots 段），
