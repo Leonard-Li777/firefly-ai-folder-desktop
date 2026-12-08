@@ -331,13 +331,7 @@
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
-      "de-DE": "5442e2b6",
-      "en-US": "5442e2b6",
-      "es-ES": "5442e2b6",
-      "fr-FR": "5442e2b6",
-      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
-      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
@@ -712,18 +706,7 @@
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069,
-    "$reviewed": {
-      "ar-EG": "35c4a4ef",
-      "de-DE": "35c4a4ef",
-      "en-US": "35c4a4ef",
-      "es-ES": "35c4a4ef",
-      "fr-FR": "35c4a4ef",
-      "ja-JP": "35c4a4ef",
-      "ko-KR": "35c4a4ef",
-      "pt-PT": "35c4a4ef",
-      "ru-RU": "35c4a4ef"
-    }
+    "$id": 35069
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -3885,7 +3868,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5338,7 +5320,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6124,7 +6105,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -10320,7 +10300,7 @@
     "ko-KR": "파일",
     "$files": [
       "src/renderer/components/settings/storage-energy-settings.tsx(11282-11289)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26989-26996)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27276-27283)"
     ],
     "$id": 38359,
     "$reviewed": {
@@ -11538,7 +11518,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12066,7 +12045,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -16493,7 +16471,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -20319,7 +20296,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -26312,7 +26288,7 @@
     "fr-FR": "En attente d'achèvement inactif",
     "ko-KR": "유휴 완료 대기 중",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22022-22032)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22309-22319)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8388-8398)"
     ],
     "$id": 39848,
@@ -26718,58 +26694,6 @@
       "ru-RU": "8d93cfc7"
     }
   },
-  "主队列忙碌，自动让路中": {
-    "en-US": "The main queue is busy and automatically gives way",
-    "es-ES": "La cola principal está ocupada y cede automáticamente",
-    "ar-EG": "قائمة الانتظار الرئيسية مشغولة وتفسح المجال تلقائيا",
-    "pt-PT": "A fila principal está ocupada e cede automaticamente",
-    "ru-RU": "Основная очередь занята и автоматически освобождает место",
-    "ja-JP": "メインキューはビジー状態であり、自動的に道を譲ります",
-    "de-DE": "Die Hauptwarteschlange ist besetzt und gibt automatisch nach",
-    "fr-FR": "La file d'attente principale est occupée et cède automatiquement",
-    "ko-KR": "메인 큐가 사용 중이며 자동으로 방법을 제공합니다",
-    "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21537-21552)"
-    ],
-    "$id": 39845,
-    "$reviewed": {
-      "ar-EG": "ce63b358",
-      "de-DE": "46487b12",
-      "en-US": "9b919ddc",
-      "es-ES": "9f0401ba",
-      "fr-FR": "f683a3c1",
-      "ja-JP": "deedf7b5",
-      "ko-KR": "4c603918",
-      "pt-PT": "4725c2a2",
-      "ru-RU": "4ee8af11"
-    }
-  },
-  "后台补全已暂停": {
-    "en-US": "Background completion has been paused",
-    "es-ES": "La finalización del fondo ha sido pausada",
-    "ar-EG": "تم إيقاف إكمال الخلفية مؤقتا",
-    "pt-PT": "A conclusão do plano de fundo foi pausada",
-    "ru-RU": "Фоновое завершение было приостановлено",
-    "ja-JP": "背景の完了が一時停止されています",
-    "de-DE": "Die Vervollständigung des Hintergrunds wurde angehalten",
-    "fr-FR": "L'achèvement de l'arrière-plan a été suspendu",
-    "ko-KR": "배경 완료가 일시 중지되었습니다",
-    "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21690-21701)"
-    ],
-    "$id": 39846,
-    "$reviewed": {
-      "ar-EG": "d8957f39",
-      "de-DE": "6b4932e7",
-      "en-US": "0858388c",
-      "es-ES": "5e13e71e",
-      "fr-FR": "f63929b8",
-      "ja-JP": "2e398daa",
-      "ko-KR": "ba6cb73f",
-      "pt-PT": "16fbd662",
-      "ru-RU": "b238e12f"
-    }
-  },
   "正在后台补全": {
     "en-US": "Completing in the background",
     "es-ES": "Completando en segundo plano",
@@ -26781,7 +26705,7 @@
     "fr-FR": "Compléter en arrière-plan",
     "ko-KR": "백그라운드에서 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21875-21885)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21555-21565)"
     ],
     "$id": 39847,
     "$reviewed": {
@@ -26796,6 +26720,51 @@
       "ru-RU": "fbe954c6"
     }
   },
+  "正在分析新文件，后台补全自动让路中": {
+    "en-US": "New files are being analyzed and background completion is automatically giving way.",
+    "es-ES": "Se están analizando nuevos archivos y la finalización en segundo plano cede automáticamente.",
+    "ar-EG": "يتم تحليل الملفات الجديدة وإكمال الخلفية تلقائيًا.",
+    "pt-PT": "Novos arquivos estão sendo analisados ​​e a conclusão do plano de fundo está cedendo automaticamente.",
+    "ru-RU": "Новые файлы анализируются, и фоновое завершение автоматически уступает место.",
+    "ja-JP": "新しいファイルが分析され、バックグラウンドでの補完が自動的に行われます。",
+    "de-DE": "Neue Dateien werden analysiert und die Hintergrundvervollständigung wird automatisch eingestellt.",
+    "fr-FR": "De nouveaux fichiers sont analysés et la complétion en arrière-plan cède automatiquement.",
+    "ko-KR": "새 파일이 분석되고 있으며 배경 완성이 자동으로 중단됩니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21781-21802)"
+    ],
+    "$id": 37502
+  },
+  "画面识别组件暂未就绪，后台补全已暂停": {
+    "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
+    "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
+    "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
+    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
+    "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
+    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
+    "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
+    "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21984-22006)"
+    ],
+    "$id": 37503
+  },
+  "已手动暂停后台补全": {
+    "en-US": "Background completion has been manually paused",
+    "es-ES": "La finalización en segundo plano se ha pausado manualmente",
+    "ar-EG": "تم إيقاف إكمال الخلفية مؤقتًا يدويًا",
+    "pt-PT": "A conclusão em segundo plano foi pausada manualmente",
+    "ru-RU": "Фоновое завершение приостановлено вручную",
+    "ja-JP": "バックグラウンド完了が手動で一時停止されました",
+    "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
+    "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
+    "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22159-22172)"
+    ],
+    "$id": 37504
+  },
   "暂无待补视频": {
     "en-US": "No video to be made up",
     "es-ES": "No hay video que inventar",
@@ -26807,7 +26776,7 @@
     "fr-FR": "Aucune vidéo à inventer",
     "ko-KR": "만들 비디오 없음",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22036-22046)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22323-22333)"
     ],
     "$id": 39849,
     "$reviewed": {
@@ -26833,8 +26802,8 @@
     "fr-FR": "Compléter automatiquement segment par segment lorsqu'il est inactif; pause automatique pour faire place lors de l'importation de nouveaux fichiers",
     "ko-KR": "유휴 상태 일 때 세그먼트별로 자동으로 세그먼트 완료;새 파일을 가져올 때 자동으로 일시 중지됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22207-22233)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22257-22283)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22494-22520)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22544-22570)"
     ],
     "$id": 41065,
     "$reviewed": {
@@ -26860,8 +26829,8 @@
     "fr-FR": "Longue analyse vidéo approfondie",
     "ko-KR": "긴 비디오 심층 분석",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23537-23548)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23693-23704)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23824-23835)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23980-23991)"
     ],
     "$id": 41066,
     "$reviewed": {
@@ -26887,7 +26856,7 @@
     "fr-FR": "Une partie de la vidéo",
     "ko-KR": "비디오의 일부",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24393-24400)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24680-24687)"
     ],
     "$id": 41067,
     "$reviewed": {
@@ -26913,7 +26882,7 @@
     "fr-FR": "Secondes à recharger",
     "ko-KR": "보충 할 초",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24819-24826)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25106-25113)"
     ],
     "$id": 32796,
     "$reviewed": {
@@ -26939,7 +26908,7 @@
     "fr-FR": "Minutes à reconstituer",
     "ko-KR": "보충 할 분",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24830-24838)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25117-25125)"
     ],
     "$id": 41068,
     "$reviewed": {
@@ -26965,8 +26934,8 @@
     "fr-FR": "Découpez automatiquement paragraphe par paragraphe pour établir une ligne de texte intégral et un index d'image",
     "ko-KR": "단락별로 단락을 자동으로 슬라이스하여 전체 텍스트 줄 및 그림 인덱스를 설정합니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25051-25072)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25108-25129)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25338-25359)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25395-25416)"
     ],
     "$id": 41069,
     "$reviewed": {
@@ -26992,8 +26961,8 @@
     "fr-FR": "Autres documents à compléter",
     "ko-KR": "기타 완료해야 할 서류",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26050-26061)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26206-26217)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26337-26348)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26493-26504)"
     ],
     "$id": 41070,
     "$reviewed": {
@@ -27019,8 +26988,8 @@
     "fr-FR": "Capacité à récupérer",
     "ko-KR": "회복 능력",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26298-26306)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26547-26555)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26585-26593)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26834-26842)"
     ],
     "$id": 41071,
     "$reviewed": {
@@ -27046,7 +27015,7 @@
     "fr-FR": "Écart de capacité d'article",
     "ko-KR": "품목 수용량 간격",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27330-27339)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27617-27626)"
     ],
     "$id": 41072,
     "$reviewed": {
@@ -27072,8 +27041,8 @@
     "fr-FR": "Lacunes dans le corps du document, le texte OCR ou la transcription vocale",
     "ko-KR": "문서 본문,원문 텍스트 또는 음성 전사의 간격",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27533-27554)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27590-27611)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27820-27841)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27877-27898)"
     ],
     "$id": 41073,
     "$reviewed": {
@@ -27099,7 +27068,7 @@
     "fr-FR": "Liste des vidéos intégrales à réaliser",
     "ko-KR": "구성될 전체 길이의 비디오 목록",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28554-28566)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28841-28853)"
     ],
     "$id": 41074,
     "$reviewed": {
@@ -27125,7 +27094,7 @@
     "fr-FR": "Prise en charge de l'achèvement prioritaire d'une seule vidéo ou de la nouvelle tentative en un clic des clips ayant échoué",
     "ko-KR": "단일 비디오의 우선 순위 완료 또는 실패한 클립의 원 클릭 재시도 지원",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28696-28720)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28983-29007)"
     ],
     "$id": 32797,
     "$reviewed": {
@@ -27151,7 +27120,7 @@
     "fr-FR": "Upgrade Mise à niveau Pro pour terminer immédiatement",
     "ko-KR": "업그레이드 프로는 즉시 완료 할 수 있습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29240-29258)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29527-29545)"
     ],
     "$id": 41076,
     "$reviewed": {
@@ -27177,7 +27146,7 @@
     "fr-FR": "Terminez toutes les longues vidéos immédiatement",
     "ko-KR": "모든 긴 비디오를 즉시 완료하십시오",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29678-29691)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29965-29978)"
     ],
     "$id": 41077,
     "$reviewed": {
@@ -27203,7 +27172,7 @@
     "fr-FR": "Suspendre l'achèvement de l'arrière-plan",
     "ko-KR": "배경 완료 일시 중지",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29695-29705)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29982-29992)"
     ],
     "$id": 39852,
     "$reviewed": {
@@ -27229,7 +27198,7 @@
     "fr-FR": "Réessayez tous les fragments ayant échoué",
     "ko-KR": "실패한 모든 조각을 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30127-30139)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30414-30426)"
     ],
     "$id": 39853,
     "$reviewed": {
@@ -27255,8 +27224,8 @@
     "fr-FR": "Effacer la liste à remplir",
     "ko-KR": "채울 목록 지우기",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30507-30517)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35902-35912)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30794-30804)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(36189-36199)"
     ],
     "$id": 40899,
     "$reviewed": {
@@ -27282,7 +27251,7 @@
     "fr-FR": "La version gratuite a terminé l'analyse de l'écran et la récupération des premiers 60% (jusqu'à 5 minutes) de chaque vidéo pour vous",
     "ko-KR": "무료 버전은 당신을 위해 각 비디오의 첫 번째 60%(최대 5 분)의 화면 분석 및 검색을 완료했습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31524-31562)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31811-31849)"
     ],
     "$id": 32798,
     "$reviewed": {
@@ -27308,7 +27277,7 @@
     "fr-FR": "Upgrading Pro peut remplir automatiquement les {seconds} secondes restantes de l'écran (pas besoin de réanalyser) et prend en charge la récupération de second niveau de n'importe quel écran du film entier.",
     "ko-KR": "업그레이드 프로는 자동으로 화면(다시 분석 할 필요가 없습니다)의 나머지{seconds}초를 채울 수 있으며,전체 필름의 모든 화면의 두 번째 수준의 검색을 지원합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31747-31834)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32034-32121)"
     ],
     "$id": 32799,
     "$reviewed": {
@@ -27334,7 +27303,7 @@
     "fr-FR": "La mise à niveau Pro peut remplir automatiquement les {minutes} minutes restantes du plein écran (pas besoin de réanalyser), et prend en charge jusqu'à 3 heures de la vidéo entière pour trouver n'importe quelle image.",
     "ko-KR": "업그레이드 프로는 자동으로 전체 화면(다시 분석 할 필요가 없습니다)의 나머지{minutes}분을 채울 수 있으며,어떤 사진을 찾기 위해 전체 비디오의 3 시간까지 지원합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31963-32060)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32250-32347)"
     ],
     "$id": 32800,
     "$reviewed": {
@@ -27360,7 +27329,7 @@
     "fr-FR": "Mise à niveau Pro maintenant pour déverrouiller →",
     "ko-KR": "이제 프로를 업그레이드하여 잠금을 해제하십시오.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32631-32648)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32918-32935)"
     ],
     "$id": 41141,
     "$reviewed": {
@@ -27386,7 +27355,7 @@
     "fr-FR": "Il n'y a pas de longs clips vidéo à poursuivre dans le répertoire actuel.",
     "ko-KR": "현재 디렉토리에 계속 될 긴 비디오 클립이 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33763-33783)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34050-34070)"
     ],
     "$id": 40902,
     "$reviewed": {
@@ -27412,7 +27381,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film seront automatiquement mises en file d'attente ici pour être remplies.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진은 자동으로 여기에 대기하여 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33894-33928)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34181-34215)"
     ],
     "$id": 32802,
     "$reviewed": {
@@ -27438,7 +27407,7 @@
     "fr-FR": "Autres documents à compléter (récupération de capacité)",
     "ko-KR": "보충해야 할 기타 서류(능력 회복)",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34861-34878)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35148-35165)"
     ],
     "$id": 39865,
     "$reviewed": {
@@ -27464,7 +27433,7 @@
     "fr-FR": "Après avoir terminé la reconnaissance du texte de l'image, la couverture du document ou la synthèse vocale, les étiquettes et les descriptions seront automatiquement réorganisées.",
     "ko-KR": "그림 텍스트 인식,문서 표지 또는 음성 텍스트 변환을 완료하면 레이블과 설명이 자동으로 재구성됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35024-35062)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35311-35349)"
     ],
     "$id": 39866,
     "$reviewed": {
@@ -27490,7 +27459,7 @@
     "fr-FR": "Complétez tout immédiatement",
     "ko-KR": "즉시 모두 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35571-35581)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35858-35868)"
     ],
     "$id": 39867,
     "$reviewed": {
@@ -27516,7 +27485,7 @@
     "fr-FR": "Il n'y a pas de fichiers à restaurer dans d'autres environnements ou de texte/OCR/transcription manquant dans le répertoire actuel.",
     "ko-KR": "다른 환경에서 복원 할 파일이 없거나 현재 디렉토리에 텍스트/오커/전사가 누락되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37021-37055)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37308-37342)"
     ],
     "$id": 40904,
     "$reviewed": {
@@ -27542,7 +27511,7 @@
     "fr-FR": "Si une lacune est détectée après la restauration de l'environnement (par exemple, terminer le modèle, installer des composants dépendants), elle sera automatiquement répertoriée ici pour une complétion en un clic.",
     "ko-KR": "환경이 복원된 후(모델 완료,종속 구성 요소 설치 등)간격이 발견되면 한 번의 클릭으로 완료하기 위해 여기에 자동으로 나열됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37166-37230)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37453-37517)"
     ],
     "$id": 40905,
     "$reviewed": {
@@ -27568,7 +27537,7 @@
     "fr-FR": "Tous les documents du catalogue actuel ont été analysés selon les normes établies, et il n'y a aucun document à compléter.",
     "ko-KR": "현재 카탈로그의 모든 문서는 설정된 표준에 따라 분석되었으며 보충 할 문서가 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37672-37704)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37959-37991)"
     ],
     "$id": 39870,
     "$reviewed": {
@@ -27594,7 +27563,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film apparaîtront automatiquement ici et seront remplies lorsqu'elles seront libres.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진이 자동으로 여기에 표시되고 무료일 때 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37793-37831)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38080-38118)"
     ],
     "$id": 32803,
     "$reviewed": {

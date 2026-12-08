@@ -190,7 +190,7 @@ export default {
   '3390': 'Analysis failed: {error}',
   '3392': 'Unknown error',
   '3393': 'Failed to join the analysis queue, please try again',
-  '3415': 'useTheme must be used within a ThemeProvider',
+  '3415': 'UseTheme must be used within a ThemeProvider',
   '3416': 'Cache / Time Consumed',
   '3435': 'Open in system file browser',
   '3540': 'No models loaded',
@@ -1513,7 +1513,6 @@ export default {
   '8523': 'Engineering projects',
   '8524': 'Confidence',
   '8525': 'The original file has been lost or moved on the disk',
-  '8526': 'Failed to open file: {message}',
   '8527': 'Lost',
   '8528': 'Unknown failure reason',
   '8529': 'Analyzed',
@@ -12885,6 +12884,14 @@ export default {
   '37465': 'The local AI engine failed to start, please try again later or check the log',
   '37466':
     'Unable to connect to local AI engine service, please check if the engine is running properly',
+  '37477': 'Open with default app',
+  '37478': 'Failed to open file: {message}',
+  '37499': 'Identify component not ready: {count}',
+  '37500': 'Backlog has been suspended: {count}',
+  '37502': 'New files are being analyzed and background completion is automatically giving way.',
+  '37503':
+    'The screen recognition component is not ready yet, and background completion has been suspended.',
+  '37504': 'Background completion has been manually paused',
   '38069': 'Full process management of home decoration projects',
   '38070':
     'Archives of the entire decoration process from room measurement and design, budget contract to construction acceptance and move-in warranty',
@@ -13812,7 +13819,6 @@ export default {
   '39824': 'Importing new files will automatically pause to make way',
   '39825': 'Video completion',
   '39826': 'To be replenished: {count}',
-  '39827': 'Pending suspension: {count}',
   '39828':
     "When enabled, your external AI assistants (such as Workbuddy, DeepSeek, Cursor, Claude, and desktop agents) can directly invoke Firefly's local file search, text extraction, audio transcription, text-to-speech, and organization capabilities—all running locally on your computer.",
   '39829': 'Analysis file to be supplemented',
@@ -13831,8 +13837,6 @@ export default {
   '39841': 'Has been set to priority completion',
   '39842': '{count} files have been added to the analysis queue to complete the content',
   '39844': 'Idle automatic completion workbench',
-  '39845': 'The main queue is busy and automatically gives way',
-  '39846': 'Background completion has been paused',
   '39847': 'Completing in the background',
   '39848': 'Waiting for idle completion',
   '39849': 'No video to be made up',

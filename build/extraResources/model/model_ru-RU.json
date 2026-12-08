@@ -17,19 +17,12 @@
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Без ограничений",
-        "Без цензуры",
-        "NSFW",
-        "только текст"
-      ],
+      "tags": ["Без ограничений", "Без цензуры", "NSFW", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -49,19 +42,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Без ограничений",
-        "Без цензуры",
-        "NSFW",
-        "только текст"
-      ],
+      "tags": ["Без ограничений", "Без цензуры", "NSFW", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -81,19 +67,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Без ограничений",
-        "Без цензуры",
-        "NSFW",
-        "только текст"
-      ],
+      "tags": ["Без ограничений", "Без цензуры", "NSFW", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -113,9 +92,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -147,9 +124,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -181,19 +156,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -213,19 +181,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -247,20 +208,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "легкий",
-        "мультимодальный",
-        "Без цензуры",
-        "Высокая стоимость исполнения"
-      ],
+      "tags": ["легкий", "мультимодальный", "Без цензуры", "Высокая стоимость исполнения"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -277,21 +230,14 @@
       "description": "Самый низкий интеллект, но картинки читать умеет.",
       "source": "modelscope",
       "quantization": "Q4_K_XL",
-      "isMultiModal": false,
+      "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "мультимодальный"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -310,9 +256,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -342,20 +286,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Без ограничений",
-        "Без цензуры",
-        "NSFW",
-        "только текст",
-        "Китайский лучше"
-      ],
+      "tags": ["Без ограничений", "Без цензуры", "NSFW", "только текст", "Китайский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -374,9 +310,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -408,9 +342,7 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -444,21 +376,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "мультимодальный",
-        "быстрый",
-        "Аудио",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "быстрый", "Аудио", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -482,10 +405,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -522,10 +442,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -560,21 +477,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "мультимодальный",
-        "быстрый",
-        "Аудио",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "быстрый", "Аудио", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -596,21 +504,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Без цензуры",
-        "NSFW",
-        "Без цензуры",
-        "английский лучше"
-      ],
+      "tags": ["Без цензуры", "NSFW", "Без цензуры", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -632,11 +531,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -673,11 +568,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -711,20 +602,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "Большие параметры",
-        "Высокая точность",
-        "сильнейший"
-      ],
+      "tags": ["мультимодальный", "Большие параметры", "Высокая точность", "сильнейший"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -746,22 +629,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Без цензуры",
-        "Без цензуры",
-        "NSFW",
-        "мультимодальный",
-        "Большие параметры",
-        "MTP"
-      ],
+      "tags": ["Без цензуры", "Без цензуры", "NSFW", "мультимодальный", "Большие параметры", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -783,19 +656,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "Распознавание изображений",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "Распознавание изображений", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -817,19 +683,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "Распознавание изображений",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "Распознавание изображений", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -849,19 +708,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Встраивания",
-        "Высокая точность",
-        "встраивание текста",
-        "4096 измерений"
-      ],
+      "tags": ["Встраивания", "Высокая точность", "встраивание текста", "4096 измерений"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -881,19 +733,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Встраивания",
-        "Высокая точность",
-        "встраивание текста",
-        "4096 измерений"
-      ],
+      "tags": ["Встраивания", "Высокая точность", "встраивание текста", "4096 измерений"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

@@ -16,18 +16,7 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(1516-1523)"
     ],
-    "$id": 32264,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32264
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -954,7 +943,7 @@
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(36073-36104)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(36499-36530)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(5800-5831)"
     ],
     "$id": 38312,
@@ -1771,6 +1760,45 @@
       "ru-RU": "02e3c0cc"
     }
   },
+  "正在分析新文件，后台补全自动让路中": {
+    "en-US": "New files are being analyzed and background completion is automatically giving way.",
+    "es-ES": "Se están analizando nuevos archivos y la finalización en segundo plano cede automáticamente.",
+    "ar-EG": "يتم تحليل الملفات الجديدة وإكمال الخلفية تلقائيًا.",
+    "pt-PT": "Novos arquivos estão sendo analisados ​​e a conclusão do plano de fundo está cedendo automaticamente.",
+    "ru-RU": "Новые файлы анализируются, и фоновое завершение автоматически уступает место.",
+    "ja-JP": "新しいファイルが分析され、バックグラウンドでの補完が自動的に行われます。",
+    "de-DE": "Neue Dateien werden analysiert und die Hintergrundvervollständigung wird automatisch eingestellt.",
+    "fr-FR": "De nouveaux fichiers sont analysés et la complétion en arrière-plan cède automatiquement.",
+    "ko-KR": "새 파일이 분석되고 있으며 배경 완성이 자동으로 중단됩니다.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35443-35464)"],
+    "$id": 37492
+  },
+  "画面识别组件暂未就绪，后台补全已暂停": {
+    "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
+    "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
+    "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
+    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
+    "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
+    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
+    "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
+    "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35576-35598)"],
+    "$id": 37493
+  },
+  "已手动暂停后台补全": {
+    "en-US": "Background completion has been manually paused",
+    "es-ES": "La finalización en segundo plano se ha pausado manualmente",
+    "ar-EG": "تم إيقاف إكمال الخلفية مؤقتًا يدويًا",
+    "pt-PT": "A conclusão em segundo plano foi pausada manualmente",
+    "ru-RU": "Фоновое завершение приостановлено вручную",
+    "ja-JP": "バックグラウンド完了が手動で一時停止されました",
+    "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
+    "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
+    "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35692-35705)"],
+    "$id": 37494
+  },
   "后台视频补全等待中": {
     "en-US": "Background video completion is waiting",
     "es-ES": "La finalización del video de fondo está esperando",
@@ -1781,7 +1809,7 @@
     "de-DE": "Die Fertigstellung des Hintergrundvideos wartet",
     "fr-FR": "L'achèvement de la vidéo d'arrière-plan est en attente",
     "ko-KR": "배경 비디오 완성이 기다리고 있습니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35311-35324)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35737-35750)"],
     "$id": 39819,
     "$reviewed": {
       "ar-EG": "4fea5729",
@@ -1805,7 +1833,7 @@
     "de-DE": "{videos} lange Videos, die erstellt werden sollen (verbleibende {slices} Segmente)",
     "fr-FR": "{videos} longues vidéos à composer (segments {slices} restants)",
     "ko-KR": "{videos}구성해야 할 긴 동영상(나머지{slices}세그먼트)",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35452-35487)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35878-35913)"],
     "$id": 39820,
     "$reviewed": {
       "ar-EG": "a5d13326",
@@ -1829,7 +1857,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36914-36922)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(37340-37348)"],
     "$id": 39821,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -1853,7 +1881,7 @@
     "de-DE": "Ausstehende Dokumente verwalten",
     "fr-FR": "Gérer les documents en attente",
     "ko-KR": "보류 중인 문서 관리",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(37679-37689)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38105-38115)"],
     "$id": 39822,
     "$reviewed": {
       "ar-EG": "d4c95250",
@@ -1878,8 +1906,8 @@
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(38887-38894)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(38919-38926)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39313-39320)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39345-39352)"
     ],
     "$id": 3877,
     "$reviewed": {
@@ -1905,8 +1933,8 @@
     "fr-FR": "Stade actuel",
     "ko-KR": "현재 단계",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39315-39323)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39348-39356)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39741-39749)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39774-39782)"
     ],
     "$id": 38314,
     "$reviewed": {
@@ -1932,8 +1960,8 @@
     "fr-FR": "Statut",
     "ko-KR": "상태",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39764-39770)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39795-39801)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40190-40196)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40221-40227)"
     ],
     "$id": 3879,
     "$reviewed": {
@@ -1959,8 +1987,8 @@
     "fr-FR": "Raison de l'échec/du saut",
     "ko-KR": "실패/건너뛰기 이유",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40196-40207)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40232-40243)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40622-40633)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40658-40669)"
     ],
     "$id": 7805,
     "$reviewed": {
@@ -1986,8 +2014,8 @@
     "fr-FR": "Cache / Temps écoulé",
     "ko-KR": "캐시/소요 시간",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40663-40672)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40697-40706)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41089-41098)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41123-41132)"
     ],
     "$id": 3416,
     "$reviewed": {
@@ -2013,8 +2041,8 @@
     "fr-FR": "Unité minimale",
     "ko-KR": "최소 단위",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41097-41105)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41130-41138)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41523-41531)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41556-41564)"
     ],
     "$id": 6232,
     "$reviewed": {
@@ -2040,8 +2068,8 @@
     "fr-FR": "Opérations",
     "ko-KR": "작업",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41555-41561)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41586-41592)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41981-41987)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(42012-42018)"
     ],
     "$id": 3881,
     "$reviewed": {

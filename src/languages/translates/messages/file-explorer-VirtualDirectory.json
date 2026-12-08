@@ -9,7 +9,7 @@
     "de-DE": "Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen",
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6071-6083)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6128-6140)"],
     "$id": 8752,
     "$reviewed": {
       "ar-EG": "9a1eb345",
@@ -33,7 +33,7 @@
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel sauvegardé pour le moment",
     "ko-KR": "저장된 가상 디렉토리가 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6782-6796)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6839-6853)"],
     "$id": 8753,
     "$reviewed": {
       "ar-EG": "95015c3d",
@@ -57,7 +57,7 @@
     "de-DE": "Bitte gehen Sie zur analysierten Seite, wählen Sie die Dateien aus und klicken Sie auf Jetzt organisieren",
     "fr-FR": "Veuillez vous rendre sur la page analysée, sélectionner les fichiers et cliquer sur Organiser maintenant",
     "ko-KR": "분석된 페이지로 이동하여 파일을 선택하고 지금 구성을 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6822-6845)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6879-6902)"],
     "$id": 8754,
     "$reviewed": {
       "ar-EG": "f75c29d9",
@@ -83,7 +83,7 @@
     "ko-KR": "가상 디렉터리 만들기",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10485-10495)",
-      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7188-7198)"
+      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7245-7255)"
     ],
     "$id": 8755,
     "$reviewed": {
@@ -108,7 +108,7 @@
     "de-DE": "Überprüfen Sie mindestens eine Datei",
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17666-17678)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17745-17757)"],
     "$id": 11478,
     "$reviewed": {
       "ar-EG": "bab2f78b",
@@ -1887,8 +1887,8 @@
     "fr-FR": "Répertoire de fichiers",
     "ko-KR": "파일 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(4926-4934)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5486-5494)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(4807-4815)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5377-5385)"
     ],
     "$id": 8756,
     "$reviewed": {
@@ -1914,8 +1914,8 @@
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5600-5608)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6154-6162)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5491-5499)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6055-6063)"
     ],
     "$id": 8757,
     "$reviewed": {
@@ -1941,7 +1941,7 @@
     "fr-FR": "Mode filtre",
     "ko-KR": "필터 모드",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6570-6578)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6471-6479)"
     ],
     "$id": 8758,
     "$reviewed": {
@@ -1967,7 +1967,7 @@
     "fr-FR": "Sélection multiple",
     "ko-KR": "다중 선택",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6726-6732)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6627-6633)"
     ],
     "$id": 8759,
     "$reviewed": {
@@ -1993,7 +1993,7 @@
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(15353-15363)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12164-12174)"
     ],
     "$id": 8761,
     "$reviewed": {
@@ -2019,7 +2019,7 @@
     "fr-FR": "Aucune donnée de dimension pour l'instant",
     "ko-KR": "아직 측정기준 데이터가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(15544-15554)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(12355-12365)"
     ],
     "$id": 8762,
     "$reviewed": {
@@ -2045,7 +2045,7 @@
     "fr-FR": "{count} sous-répertoire",
     "ko-KR": "{count} 하위 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(16715-16731)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(13526-13542)"
     ],
     "$id": 8763,
     "$reviewed": {
@@ -2071,7 +2071,7 @@
     "fr-FR": "{count} groupes de dimensions",
     "ko-KR": "{count} 차원 그룹",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(16777-16793)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(13588-13604)"
     ],
     "$id": 8764,
     "$reviewed": {
@@ -2268,6 +2268,33 @@
       "ru-RU": "4c0057aa"
     }
   },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
+    ],
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
+    }
+  },
   "正在通过拷贝模式重试...": {
     "en-US": "Retrying via copy mode...",
     "es-ES": "Reintentando a través del modo copia...",
@@ -2436,7 +2463,7 @@
     "fr-FR": "Le nom ne peut pas être vide",
     "ko-KR": "이름은 비워둘 수 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15091-15101)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15167-15177)"
     ],
     "$id": 8848,
     "$reviewed": {
@@ -2462,7 +2489,7 @@
     "fr-FR": "Le nom contient des caractères illicites",
     "ko-KR": "이름에 잘못된 문자가 포함되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15226-15238)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15302-15314)"
     ],
     "$id": 8849,
     "$reviewed": {
@@ -2488,7 +2515,7 @@
     "fr-FR": "Renommer avec succès",
     "ko-KR": "이름 변경 성공",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15538-15547)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15614-15623)"
     ],
     "$id": 8850,
     "$reviewed": {
@@ -2514,7 +2541,7 @@
     "fr-FR": "Échec du changement de nom",
     "ko-KR": "이름 바꾸기 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15634-15643)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15710-15719)"
     ],
     "$id": 8851,
     "$reviewed": {
@@ -2540,7 +2567,7 @@
     "fr-FR": "Suppression réussie",
     "ko-KR": "삭제가 완료되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15889-15897)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15965-15973)"
     ],
     "$id": 8852,
     "$reviewed": {
@@ -2566,7 +2593,7 @@
     "fr-FR": "Échec de la suppression",
     "ko-KR": "삭제 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16147-16155)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16223-16231)"
     ],
     "$id": 8853,
     "$reviewed": {
@@ -2592,7 +2619,7 @@
     "fr-FR": "Redirection vers la page de l'organisation...",
     "ko-KR": "조직 페이지로 리디렉션 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16305-16321)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16381-16397)"
     ],
     "$id": 8854,
     "$reviewed": {
@@ -2631,33 +2658,6 @@
       "ko-KR": "11c57e37",
       "pt-PT": "b4f1bf84",
       "ru-RU": "03940f35"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
-    ],
-    "$id": 8856,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
     }
   }
 }
