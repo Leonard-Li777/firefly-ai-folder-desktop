@@ -160,13 +160,12 @@ import {
 import { DEFAULT_CATALOG_SEEDS } from '../system/catalog-seeds'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
 import {
-  ModularResourceService,
   LEGACY_HEAL_MARKER_FILENAME,
   hasAnyReadyMarkerFile,
   resolveSharedSubDir,
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
-} from '../system/modular-resource-service-core'
+} from '../system/modular-resource-service-base'
 
 export async function mrStateExecuteUpdateModuleState(
   host: any,

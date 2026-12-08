@@ -227,13 +227,12 @@ import {
   omniRestartRestart,
   omniRestartWaitForPortReleased
 } from './omni-service-restart'
-import {
-  OmniService,
-  type VerifyInstanceResult,
-  type OmniFetchOptions,
-  type OmniFetchKind,
-  type LaunchContext
-} from './omni-service'
+import type {
+  VerifyInstanceResult,
+  OmniFetchOptions,
+  OmniFetchKind,
+  LaunchContext
+} from './omni-service-base'
 
 /** 解析并缓存 DirectML 崩溃标记文件路径（与主库同级；dbPath 未知时沿用上次缓存）。 */
 export function omniDmlResolveDmlCrashMarker(

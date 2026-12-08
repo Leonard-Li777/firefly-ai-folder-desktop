@@ -4,54 +4,52 @@
  */
 import { ChildProcess } from 'node:child_process'
 import { app } from 'electron'
-import { Agent as UndiciAgent,Dispatcher } from 'undici'
+import { Agent as UndiciAgent, Dispatcher } from 'undici'
 import {
-logger,
-LogCategory,
-APP_PORTS,ServiceDiscoveryFile,
-ServiceDiscoveryFileV1,isPidAlive,ConnectedTargetIdentity
+  logger,
+  LogCategory,
+  APP_PORTS,
+  ServiceDiscoveryFile,
+  ServiceDiscoveryFileV1,
+  isPidAlive,
+  ConnectedTargetIdentity
 } from '@firefly/shared'
-import { isLocalDevRuntime } from '../../../main/worktree-env'
-import { OmniInstanceLock,OmniTokenManager } from '../omni-security'
+import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
+import { OmniStatusEvent } from './omni-status-contract'
+import { ServeContractCache } from './omni-binary-contract'
 import {
-OmniStatusEvent
-} from './omni-status-contract'
-import {
-ServeContractCache
-} from './omni-binary-contract'
-import {
-omniDiscoveryPushStatus,
-omniDiscoveryApplyOffline,
-omniDiscoveryApplyStatusEvent,
-omniDiscoveryConnectOnce,
-omniDiscoveryRunStreamLoop,
-omniDiscoveryKickEventStreamReconnect,
-omniDiscoveryEnsureEventStream,
-omniDiscoveryIsCurrentTargetHealthy,
-omniDiscoveryIsCurrentOwner,
-omniDiscoveryHandleDiscoveryFileChanged,
-omniDiscoverySyncFromDiscoveryFileOnce,
-omniDiscoveryRegisterPowerResumeWakeup,
-omniDiscoveryUnmountDiscoveryWatcher,
-omniDiscoveryMountDiscoveryWatcher,
-omniDiscoveryGetDiscoveryFile,
-omniDiscoveryResolveUserDataDir
+  omniDiscoveryPushStatus,
+  omniDiscoveryApplyOffline,
+  omniDiscoveryApplyStatusEvent,
+  omniDiscoveryConnectOnce,
+  omniDiscoveryRunStreamLoop,
+  omniDiscoveryKickEventStreamReconnect,
+  omniDiscoveryEnsureEventStream,
+  omniDiscoveryIsCurrentTargetHealthy,
+  omniDiscoveryIsCurrentOwner,
+  omniDiscoveryHandleDiscoveryFileChanged,
+  omniDiscoverySyncFromDiscoveryFileOnce,
+  omniDiscoveryRegisterPowerResumeWakeup,
+  omniDiscoveryUnmountDiscoveryWatcher,
+  omniDiscoveryMountDiscoveryWatcher,
+  omniDiscoveryGetDiscoveryFile,
+  omniDiscoveryResolveUserDataDir
 } from './omni-service-discovery-stream'
 import {
-omniFetchHelperOmniFetch,
-omniFetchHelperRestartUnhealthyManaged,
-omniFetchHelperRecordManagedUnhealthyFailure
+  omniFetchHelperOmniFetch,
+  omniFetchHelperRestartUnhealthyManaged,
+  omniFetchHelperRecordManagedUnhealthyFailure
 } from './omni-service-fetch'
 import {
-omniStatusQueryIsServiceRunning,
-omniStatusQueryIsReady,
-omniStatusQueryGetVersion
+  omniStatusQueryIsServiceRunning,
+  omniStatusQueryIsReady,
+  omniStatusQueryGetVersion
 } from './omni-service-status-queries'
 import {
-omniDmlHandleKeyEpochMismatch,
-omniDmlPersistDmlCrash,
-omniDmlReadTextFileSafe,
-omniDmlResolveDmlCrashMarker
+  omniDmlHandleKeyEpochMismatch,
+  omniDmlPersistDmlCrash,
+  omniDmlReadTextFileSafe,
+  omniDmlResolveDmlCrashMarker
 } from './omni-service-dml-guard'
 
 /** Omni 本地 HTTP 四级通道类型 */
@@ -233,7 +231,9 @@ export abstract class OmniServiceBase {
 
   /** 判断是否仍处于最近一次拉起后的启动宽限期内 */
   protected isWithinStartupGrace(): boolean {
-    return this.lastSpawnedAt > 0 && Date.now() - this.lastSpawnedAt < OmniServiceBase.STARTUP_GRACE_MS
+    return (
+      this.lastSpawnedAt > 0 && Date.now() - this.lastSpawnedAt < OmniServiceBase.STARTUP_GRACE_MS
+    )
   }
 
   /** 判断请求 URL 的 origin 是否严格等于当前已采纳的 baseUrl */
@@ -401,10 +401,6 @@ export abstract class OmniServiceBase {
       this.registerPowerResumeWakeup()
       this.mountDiscoveryWatcher()
 
-      // 开发模式下开机常驻监听 Omni 原生二进制热更新（感知 omni-build-to-desktop.js --watch 的重编译与部署）
-      if (isLocalDevRuntime()) {
-        this.startDevBinaryWatch()
-      }
       if (process.platform === 'win32') {
         process.once('message', (msg: any) => {
           if (msg === 'shutdown') {
@@ -597,11 +593,9 @@ export abstract class OmniServiceBase {
   protected visualVocabRefreshQueued = false
 
   public lastSpawnedExePath: string | null = null
-  public abstract startDevBinaryWatch(intervalMs?: number): void
   public abstract stopDevBinaryWatch(): void
   public abstract stopImmediatelySync(): void
   public abstract stop(): Promise<void>
   public abstract restart(): Promise<boolean>
   public abstract syncConfigFromDesktop(): Promise<boolean>
-
 }

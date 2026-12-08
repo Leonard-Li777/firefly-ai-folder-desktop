@@ -122,12 +122,12 @@ import {
   probeServeContract
 } from './omni-binary-contract'
 import {
-  OmniService,
+  OmniServiceBase,
   type VerifyInstanceResult,
   type OmniFetchOptions,
   type OmniFetchKind,
   type LaunchContext
-} from './omni-service'
+} from './omni-service-base'
 
 /** 统一记录托管进程不健康失败并在满足 60s 且无其他在途请求时触发单飞有序重启 */
 export function omniFetchHelperRecordManagedUnhealthyFailure(
@@ -140,7 +140,7 @@ export function omniFetchHelperRecordManagedUnhealthyFailure(
   const now = Date.now()
   if (
     host.lastFailureAt !== null &&
-    now - host.lastFailureAt > (OmniService as any).UNHEALTHY_FAILURE_GAP_RESET_MS
+    now - host.lastFailureAt > (OmniServiceBase as any).UNHEALTHY_FAILURE_GAP_RESET_MS
   ) {
     host.unhealthySince = now
   } else if (host.unhealthySince === null) {
@@ -150,7 +150,7 @@ export function omniFetchHelperRecordManagedUnhealthyFailure(
 
   const otherInflight = Math.max(0, host.inflightCount - (countSelfInflight ? 1 : 0))
   if (
-    now - host.unhealthySince >= (OmniService as any).UNHEALTHY_RESTART_THRESHOLD_MS &&
+    now - host.unhealthySince >= (OmniServiceBase as any).UNHEALTHY_RESTART_THRESHOLD_MS &&
     otherInflight === 0
   ) {
     void host.restartUnhealthyManaged()
@@ -171,7 +171,7 @@ export async function omniFetchHelperRestartUnhealthyManaged(host: any): Promise
       return false
     }
     const verified = await host.verifyOmniInstance(host.actualPort, host.process?.pid, {
-      timeoutMs: (OmniService as any).PROBE_DEFAULT_TIMEOUT_MS,
+      timeoutMs: (OmniServiceBase as any).PROBE_DEFAULT_TIMEOUT_MS,
       internal: true
     })
     if (verified.ok) {
@@ -237,9 +237,9 @@ export async function omniFetchHelperOmniFetch(
   let effectiveSignal: AbortSignal | undefined = callerSignal ?? undefined
   const defaultTimeoutMs =
     kind === 'probe'
-      ? (OmniService as any).PROBE_DEFAULT_TIMEOUT_MS
+      ? (OmniServiceBase as any).PROBE_DEFAULT_TIMEOUT_MS
       : kind === 'call'
-        ? (OmniService as any).CALL_DEFAULT_TIMEOUT_MS
+        ? (OmniServiceBase as any).CALL_DEFAULT_TIMEOUT_MS
         : undefined
   const resolvedTimeoutMs =
     typeof explicitTimeoutMs === 'number' && explicitTimeoutMs > 0
