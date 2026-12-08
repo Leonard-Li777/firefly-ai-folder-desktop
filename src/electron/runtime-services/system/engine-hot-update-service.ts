@@ -1,3 +1,4 @@
+// @win-archive-contract: v1
 /**
  * 双引擎独立热更新主进程协调服务 (engine-hot-update-service.ts)
  *

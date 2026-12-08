@@ -9,12 +9,15 @@ import {
   logger,
   LogCategory,
   verifyCompanionClosure,
+  detectEngineLayout,
+  resolveEngineToolDir,
   readPeFileVersionFromBuffer,
   isVcRuntimeVersionSupported,
   OMNI_VCRT_CORE_DLLS,
   OMNI_VCRT_OPTIONAL_DLLS,
   MIN_VCRT_VERSION,
   PE_MACHINE_AMD64,
+  type EngineToolLayout,
   type PeFileInfo,
   type HotEngineId,
   type HotEnginePlatformKey
@@ -115,7 +118,9 @@ export async function readPeFileInfoSafe(filePath: string): Promise<PeFileInfo |
   }
 }
 
-export async function readVcrtVersionsInDir(dir: string): Promise<Record<string, PeFileInfo | null>> {
+export async function readVcrtVersionsInDir(
+  dir: string
+): Promise<Record<string, PeFileInfo | null>> {
   const out: Record<string, PeFileInfo | null> = {}
   for (const dll of OMNI_VCRT_CORE_DLLS) {
     const p = path.join(dir, dll)
@@ -241,30 +246,48 @@ export async function findEngineDownloaderDirsInSlot(
 }
 
 /**
- * 只读校验 firefly-ai-engine 槽位内 llama-model-download* 的 App-Local VC++ 14.40+ 全集 CRT 门禁。
- * 供 reconcileActiveSlotsOnStartup、hotSwapEngine、self-contained 与 existingCheck 四条只读路径复用。
+ * 只读校验 firefly-ai-engine 槽位内 llama-model-download 的 App-Local VC++ 14.40+ 全集 CRT 门禁。
+ * 规范依据 §3.4：
+ * - 非 Windows 首行短路返回 { ok: true, errors: [] }
+ * - Windows 下强制要求传入由 detectEngineLayout(slotDir, platform) 预解析的 layout，
+ *   消除与 verifyCompanionClosure 的路径语义漂移；未命中规范布局或缺失下载器目录必返 ok: false。
  */
 export async function verifyEngineDownloaderVcrtInSlot(
   slotDir: string,
-  platform: NodeJS.Platform
+  platform: NodeJS.Platform,
+  layout?: EngineToolLayout | null
 ): Promise<{ ok: boolean; errors: string[] }> {
   if (platform !== 'win32') return { ok: true, errors: [] }
-  const exeDir = path.dirname(
-    await resolveExecutableInsideSlot('firefly-ai-engine', slotDir, platform)
-  )
-  const downloaderDirs = await findEngineDownloaderDirsInSlot(slotDir, exeDir)
-  if (downloaderDirs.length === 0) return { ok: true, errors: [] }
+  if (layout === undefined) {
+    throw new Error(
+      'ERR_VCRT_LAYOUT_REQUIRED: verifyEngineDownloaderVcrtInSlot 在 win32 下必须传入 detectEngineLayout(slotDir, platform) 结果'
+    )
+  }
+  const missingMsg =
+    '[llama-model-download] 槽位内缺失 llama-model-download.exe，无法通过 VC++ CRT 门禁'
+  if (layout === null) {
+    return { ok: false, errors: [missingMsg] }
+  }
+
+  const dlDir = resolveEngineToolDir(slotDir, layout, 'llama-model-download')
+  const dlExe = path.join(dlDir, 'llama-model-download.exe')
+  try {
+    const st = await fs.promises.lstat(dlExe)
+    if (!st.isFile() || st.size <= 0) {
+      return { ok: false, errors: [missingMsg] }
+    }
+  } catch {
+    return { ok: false, errors: [missingMsg] }
+  }
 
   const errors: string[] = []
-  for (const dlDir of downloaderDirs) {
-    const versions = await readVcrtVersionsInDir(dlDir)
-    for (const dll of OMNI_VCRT_CORE_DLLS) {
-      const info = versions[dll]
-      if (!isVcRuntimeVersionSupported(info)) {
-        errors.push(
-          `[llama-model-download] 缺少或版本不合规的 App-Local VC++ CRT: ${dll} (${info ? `${info.text}, machine=0x${info.machine.toString(16)}` : '缺失/不可读'})`
-        )
-      }
+  const versions = await readVcrtVersionsInDir(dlDir)
+  for (const dll of OMNI_VCRT_CORE_DLLS) {
+    const info = versions[dll]
+    if (!isVcRuntimeVersionSupported(info)) {
+      errors.push(
+        `[llama-model-download] 缺少或版本不合规的 App-Local VC++ CRT: ${dll} (${info ? `${info.text}, machine=0x${info.machine.toString(16)}` : '缺失/不可读'})`
+      )
     }
   }
   return { ok: errors.length === 0, errors }
@@ -435,31 +458,65 @@ export async function verifyBaselineCompanions(
     }
   }
   const filesInSlot = Array.from(fileSet)
+  const detectedLayout =
+    detectEngineLayout(exeDir, platform) ??
+    (hostRoot ? detectEngineLayout(hostRoot, platform) : null)
   const res = verifyCompanionClosure({
     engineId,
     platform,
-    filesInSlot
+    filesInSlot,
+    engineLayout: detectedLayout
   })
   return { ok: res.ok, errors: res.errors, baselineExePath }
 }
 
+const FALLBACK_OR_TRANSIENT_CODES = new Set([
+  'ARCHIVE_NON_ASCII_PS_FALLBACK',
+  'ARCHIVE_PATH_TOO_LONG',
+  'ARCHIVE_PS_EXTERNAL_ATTRIBUTES_MISSING',
+  'ERR_ARCHIVE_TIMEOUT',
+  'ERR_ARCHIVE_DISK_INSUFFICIENT',
+  'ERR_ARCHIVE_PROBE_FAILED',
+  'ERR_ARCHIVE_ENTRY_COUNT_MISMATCH',
+  'ERR_ARCHIVE_TAR_MISSING',
+  'ERR_ARCHIVE_UNZIP_MISSING',
+  'ERR_POWERSHELL_NOT_FOUND',
+  'ENOSPC'
+])
+
 export function isTransientIoError(err: any): boolean {
   const code = String(err?.code || '')
   const msg = String(err?.message || '')
+  if (FALLBACK_OR_TRANSIENT_CODES.has(code)) return true
+  if (
+    /ARCHIVE_NON_ASCII_PS_FALLBACK|ARCHIVE_PATH_TOO_LONG|ARCHIVE_PS_EXTERNAL_ATTRIBUTES_MISSING|ERR_ARCHIVE_TIMEOUT|ERR_ARCHIVE_DISK_INSUFFICIENT|ERR_ARCHIVE_PROBE_FAILED|ERR_ARCHIVE_ENTRY_COUNT_MISMATCH/i.test(
+      msg
+    )
+  ) {
+    return true
+  }
   return (
     AV_TRANSIENT_CODES.has(code) ||
-    /\b(EPERM|EACCES|EBUSY|ETIMEDOUT|ECONNRESET|ENOTFOUND)\b/i.test(msg)
+    /\b(EPERM|EACCES|EBUSY|ENOSPC|ETIMEDOUT|ECONNRESET|ENOTFOUND)\b/i.test(msg)
+  )
+}
+
+export function isDeterministicPackageDefectError(err: any): boolean {
+  if (isTransientIoError(err)) return false
+  if (err?.deterministicDefect === true) return true
+  const code = String(err?.code || '')
+  const msg = String(err?.message || '')
+  return (
+    code === 'ERR_ARCHIVE_PATH_VIOLATION' ||
+    code === 'ERR_COMPANION_ABI_MISMATCH' ||
+    code === 'ERR_COMPANION_CLOSURE_FAILED' ||
+    code === 'ERR_HOT_ARCHIVE_SHA256_MISMATCH' ||
+    /ERR_ARCHIVE_PATH_VIOLATION|ERR_COMPANION_ABI_MISMATCH|ERR_COMPANION_CLOSURE_FAILED|ERR_HOT_ARCHIVE_SHA256_MISMATCH|invalid_signature/i.test(
+      msg
+    )
   )
 }
 
 export function isContractFailureError(err: any): boolean {
-  const code = String(err?.code || '')
-  const msg = String(err?.message || '')
-  return (
-    code === 'ERR_COMPANION_ABI_MISMATCH' ||
-    code === 'ERR_COMPANION_CLOSURE_FAILED' ||
-    /ERR_COMPANION_ABI_MISMATCH|ERR_COMPANION_CLOSURE_FAILED|ERR_HOT_ARCHIVE_SHA256_MISMATCH|invalid_signature/i.test(
-      msg
-    )
-  )
+  return isDeterministicPackageDefectError(err)
 }
