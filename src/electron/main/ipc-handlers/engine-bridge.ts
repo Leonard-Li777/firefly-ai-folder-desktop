@@ -72,7 +72,7 @@ export function registerEngineBridgeIPCHandlers() {
   // PRD-0044：启动/停止引擎侧 AI 推理服务（不退出引擎应用）
   ipcMain.handle('engine-bridge/start-service', async () => {
     logger.info(LogCategory.IPC, '[IPC] 收到启动 AI 服务请求')
-    const result = await engineBridgeService.startService()
+    const result = await engineBridgeService.startService({ explicit: true })
     engineBridgeService.broadcastStatus()
     return result
   })
@@ -96,7 +96,7 @@ export function registerEngineBridgeIPCHandlers() {
       await engineBridgeService.stopService().catch((e: unknown) => {
         logger.warn(LogCategory.IPC, '[IPC] 切换后端后停止旧服务失败（不影响切换结果）:', e)
       })
-      await engineBridgeService.startService().catch((e: unknown) => {
+      await engineBridgeService.startService({ explicit: true }).catch((e: unknown) => {
         logger.warn(LogCategory.IPC, '[IPC] 切换后端后启动新服务失败（引擎侧偏好已写入）:', e)
       })
     }

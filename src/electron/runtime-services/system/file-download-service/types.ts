@@ -20,6 +20,8 @@ export interface VerifiedDownloadResult {
   isResumed?: boolean
   errorCode?: string
   errorMessage?: string
+  /** 仅当分块非续传且全程仅单一原始源写入字节并校验失败时回填 */
+  failedUrl?: string
 }
 
 export interface DownloadWatchdogOptions {

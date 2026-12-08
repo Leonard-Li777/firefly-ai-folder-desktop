@@ -53,6 +53,10 @@ import {
 } from '@pro/perf/statement-cache'
 import { databaseService } from '../../database'
 import { DuplicateDetectionService } from '../duplicate-detection-service'
+import {
+  clearDeletedPathSuppressionForTest,
+  isDeletedPathSuppressed
+} from '../batch-delete-suppression'
 import { trashDuplicateFiles } from '../duplicate-detection/duplicate-trash'
 import {
   detectExtensionFromMagicBytes,
@@ -71,6 +75,7 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
 
   afterEach(() => {
     resetStatementCacheForTest()
+    clearDeletedPathSuppressionForTest()
     try {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     } catch {}
@@ -93,9 +98,7 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
         { id: 4, path: f3, name: 'b.txt', size: 5, fingerprint: 'fp1' }
       ])
 
-      const fetchSpy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockRejectedValue(new Error('offline'))
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
 
       const svc = new DuplicateDetectionService()
       const groups = await svc.scanDuplicates({
@@ -119,9 +122,7 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
       fs.writeFileSync(smallFile, Buffer.alloc(10, 0xbb))
 
       const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
-      const fetchSpy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockRejectedValue(new Error('omni offline'))
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('omni offline'))
 
       const res = await executeStrategyFix(
         'optimize',
@@ -147,7 +148,12 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
 
       const statSpy = vi.spyOn(fs.promises, 'stat')
 
-      const res = await executeStrategyFix('rename_bad_name', [f1, f2], 'http://127.0.0.1:1', tmpDir)
+      const res = await executeStrategyFix(
+        'rename_bad_name',
+        [f1, f2],
+        'http://127.0.0.1:1',
+        tmpDir
+      )
       expect(res.successCount).toBe(2)
       expect(res.processedPaths).toEqual([f1, f2])
       // rename_bad_name 只做 existsAsync（内部调一次 stat），不会在排序阶段额外 stat
@@ -206,6 +212,24 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
       expect(result.errors).toBeUndefined()
       expect(mockTrash).not.toHaveBeenCalled()
     })
+
+    it('大批量清理时注册 FileWatcher 删除抑制并在批内让出事件循环，保持逐文件顺序', async () => {
+      const files: string[] = []
+      for (let i = 0; i < 20; i++) {
+        const p = path.join(tmpDir, `bulk_${i}.txt`)
+        fs.writeFileSync(p, 'x')
+        files.push(p)
+      }
+
+      mockTrash.mockResolvedValue(undefined)
+      const result = await trashDuplicateFiles(files)
+
+      expect(result.deletedCount).toBe(20)
+      expect(result.errors).toBeUndefined()
+      for (const p of files) {
+        expect(isDeletedPathSuppressed(p)).toBe(true)
+      }
+    })
   })
 
   describe('P0-7: 魔数 FileHandle.read 与 spawnAsync', () => {
@@ -242,11 +266,9 @@ describe('DuplicateDetection 异步化改造 (Ticket 10 & 15)', () => {
       expect(notFoundRes.status).toBeNull()
       expect(notFoundRes.error).toBeTruthy()
 
-      const timeoutRes = await spawnAsync(
-        process.execPath,
-        ['-e', 'setTimeout(() => {}, 5000)'],
-        { timeoutMs: 50 }
-      )
+      const timeoutRes = await spawnAsync(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {
+        timeoutMs: 50
+      })
       expect(timeoutRes.status).toBeNull()
       expect(timeoutRes.error?.message).toContain('timed out')
       expect(warnSpy).toHaveBeenCalled()

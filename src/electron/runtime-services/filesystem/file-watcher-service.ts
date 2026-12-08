@@ -14,6 +14,7 @@ import { workspaceAdmissionService } from '../workspace/workspace-admission-serv
 import { databaseService } from '../database/database-service'
 import { analysisQueueService } from '../analysis-queue-service'
 import { loadIgnoreRules, shouldIgnoreFile } from '../analysis/analysis-exclusion-service'
+import { isDeletedPathSuppressed } from './batch-delete-suppression'
 import type { IIgnoreRule } from '@firefly/types'
 
 export { shouldIngressFile }
@@ -782,6 +783,11 @@ class FileWatcherService {
     filePath: string,
     skipNotify?: boolean
   ): Promise<void> {
+    // 批量清理工作台等应用内批量删除已同步解绑数据库，跳过 chokidar 冗余 unlink 风暴
+    if (isDeletedPathSuppressed(filePath)) {
+      return
+    }
+
     const lockToken = this.acquireFileLock(filePath)
     if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过删除处理: ${filePath}`)

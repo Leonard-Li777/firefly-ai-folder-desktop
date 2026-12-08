@@ -82,17 +82,25 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
    * 2. 如果获取列表失败（部分服务商不支持），则尝试发送一个极简的Chat请求进行验证
    */
   async testConfig(config: CloudModelConfig): Promise<boolean> {
+    const normalizedProvider = config.provider?.trim().toLowerCase() || ''
+    const effectiveBaseUrl = this.resolveEffectiveBaseUrl(normalizedProvider, config.baseUrl)
+    const normalizedConfig: CloudModelConfig = {
+      ...config,
+      provider: normalizedProvider as CloudModelConfig['provider'],
+      baseUrl: effectiveBaseUrl
+    }
+
     // 测试连接时不需要验证model字段，只需要验证必要的连接参数
-    this.validateConfigForTest(config)
-    logger.info(LogCategory.AI_CONFIG, `开始测试云端配置: provider=${config.provider}`)
+    this.validateConfigForTest(normalizedConfig)
+    logger.info(LogCategory.AI_CONFIG, `开始测试云端配置: provider=${normalizedConfig.provider}`)
 
     // 1. 尝试获取模型列表
     try {
       // 在测试模式下，如果获取模型列表失败，我们希望看到具体错误
       const models = await this.getProviderModels(
-        config.provider,
-        config.apiKey,
-        config.baseUrl,
+        normalizedConfig.provider,
+        normalizedConfig.apiKey,
+        normalizedConfig.baseUrl,
         true // throwOnError
       )
       if (models.length > 0) {
@@ -109,32 +117,27 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
     }
 
     // 2. 回退策略：尝试发送一个极小的对话请求
-    if (!config.baseUrl || !config.baseUrl.trim()) {
-      logger.error(LogCategory.AI_CONFIG, '测试配置失败: baseUrl不能为空')
-      throw new Error(t('baseUrl不能为空'))
-    }
-
-    const baseUrl = this.normalizeBaseUrl(config.baseUrl)
-    const apiKey = this.normalizeApiKey(config.apiKey)
+    const baseUrl = normalizedConfig.baseUrl ?? effectiveBaseUrl
+    const apiKey = this.normalizeApiKey(normalizedConfig.apiKey)
     let chatUrl = ''
     const headers: Record<string, string> = {
       'Content-Type': 'application/json'
     }
     let body: any = {}
 
-    if (config.provider === 'ollama') {
+    if (normalizedConfig.provider === 'ollama') {
       chatUrl = `${baseUrl}/api/chat`
       if (apiKey) {
         headers['Authorization'] = `Bearer ${apiKey}`
       }
       body = {
-        model: config.model || 'llama3', // Ollama 测试需要一个模型名
+        model: normalizedConfig.model || 'llama3', // Ollama 测试需要一个模型名
         messages: [{ role: 'user', content: 'Hi' }],
         stream: false
       }
-    } else if (config.provider === 'gemini') {
+    } else if (normalizedConfig.provider === 'gemini') {
       // Gemini generateContent API
-      const model = config.model || 'gemini-1.5-flash'
+      const model = normalizedConfig.model || 'gemini-1.5-flash'
       chatUrl = `${baseUrl}/models/${model}:generateContent?key=${apiKey}`
       body = {
         contents: [{ parts: [{ text: 'Hi' }] }],
@@ -147,7 +150,7 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
       chatUrl = resolveEndpointUrl(baseUrl, 'chat')
       headers['Authorization'] = `Bearer ${apiKey}`
       body = {
-        model: config.model || 'gpt-3.5-turbo',
+        model: normalizedConfig.model || 'gpt-3.5-turbo',
         messages: [{ role: 'user', content: 'Hi' }],
         max_tokens: 1,
         stream: false
@@ -193,20 +196,21 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
     baseUrl?: string,
     throwOnError = false
   ): Promise<ProviderModel[]> {
+    const normalizedProvider = provider?.trim().toLowerCase() || ''
+    const effectiveBaseUrl = this.resolveEffectiveBaseUrl(normalizedProvider, baseUrl)
     try {
-      logger.info(LogCategory.AI_CONFIG, `获取${provider}的模型列表, baseUrl=${baseUrl}`)
+      logger.info(
+        LogCategory.AI_CONFIG,
+        `获取${normalizedProvider}的模型列表, baseUrl=${effectiveBaseUrl}`
+      )
 
-      if (!baseUrl || !baseUrl.trim()) {
-        logger.error(LogCategory.AI_CONFIG, `获取模型列表失败: baseUrl不能为空`)
-        if (throwOnError) throw new Error(t('baseUrl不能为空'))
-        return []
-      }
+      this.validateBaseUrl(effectiveBaseUrl)
 
-      const normalizedUrl = this.normalizeBaseUrl(baseUrl)
+      const normalizedUrl = effectiveBaseUrl
       const safeApiKey = this.normalizeApiKey(apiKey)
       let models: ProviderModel[] = []
 
-      if (provider === 'ollama') {
+      if (normalizedProvider === 'ollama') {
         // Ollama 格式
         const timeout =
           ConfigOrchestrator.getInstance().getValue<number>('AI_REQUEST_TIMEOUT') || 60000
@@ -223,7 +227,7 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
           name: m.name,
           capabilities: { text: true } // Ollama 模型至少支持文本
         }))
-      } else if (provider === 'gemini') {
+      } else if (normalizedProvider === 'gemini') {
         // Gemini 格式
         // Google API 结构: https://generativelanguage.googleapis.com/v1beta/models?key=YOUR_API_KEY
         const targetUrl = `${normalizedUrl}/models?key=${safeApiKey}`
@@ -346,6 +350,55 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
   }
 
   /**
+   * 统一归一化 provider 对应的有效 BaseURL：
+   * - ollama 在未填写或仅空白时默认归一为 http://127.0.0.1:11434；
+   * - 其余情况先 trim 并尝试 new URL()，成功时仅裁剪 pathname 尾斜杠，
+   *   在 search 与 hash 均为空时去除末尾斜杠（保留 userinfo/query/hash）；
+   * - 解析失败时不抛错，直接返回 trim 后原串交由 validateBaseUrl 统一报错。
+   */
+  private resolveEffectiveBaseUrl(provider: string, baseUrl?: string): string {
+    const normalizedProvider = provider?.trim().toLowerCase() || ''
+    const trimmed = baseUrl?.trim() || ''
+    if (normalizedProvider === 'ollama' && !trimmed) {
+      return 'http://127.0.0.1:11434'
+    }
+    if (!trimmed) {
+      return ''
+    }
+    try {
+      const parsed = new URL(trimmed)
+      if (parsed.pathname.length > 1) {
+        parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/'
+      }
+      let href = parsed.href
+      if (!parsed.search && !parsed.hash) {
+        href = href.replace(/\/+$/, '')
+      }
+      return href
+    } catch {
+      return trimmed
+    }
+  }
+
+  /**
+   * 前置校验 BaseURL 非空、可被 new URL() 解析且协议限定为 http: 或 https:
+   */
+  private validateBaseUrl(baseUrl?: string): void {
+    if (!baseUrl || !baseUrl.trim()) {
+      throw new Error(t('baseUrl不能为空'))
+    }
+    let parsed: URL
+    try {
+      parsed = new URL(baseUrl)
+    } catch {
+      throw new Error(t('baseUrl 格式不正确: {baseUrl}', { baseUrl }))
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(t('baseUrl 格式不正确: {baseUrl}', { baseUrl }))
+    }
+  }
+
+  /**
    * 验证用于测试连接的配置
    * 测试连接时不需要验证model字段，只需要验证必要的连接参数
    */
@@ -358,14 +411,7 @@ export class CloudModelConfigServiceImpl implements CloudModelConfigService {
       throw new Error(t('apiKey 是必填项'))
     }
     // 测试连接时不需要验证model字段
-
-    if (config.baseUrl) {
-      try {
-        new URL(config.baseUrl)
-      } catch {
-        throw new Error(t('baseUrl 格式不正确: {baseUrl}', { baseUrl: config.baseUrl }))
-      }
-    }
+    this.validateBaseUrl(config.baseUrl)
   }
 
   /**

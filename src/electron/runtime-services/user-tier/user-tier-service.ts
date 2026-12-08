@@ -35,6 +35,10 @@ export class UserTierService {
   private recentSpendTxIds: Set<string> = new Set()
   /** 云端流水后台拉取飞行中句柄：并发入口复用同一次请求，杜绝同一份流水被推送两次导致列表重绘 */
   private cloudTransactionsInFlight: Promise<void> | null = null
+  /** 本地缓存同步单飞句柄：并发入口共享同一 Promise，防重复重置与并发同步 */
+  private syncInFlight: Promise<void> | null = null
+  /** TIER_CONSTANTS 未就绪限频日志标记：仅首次记录 info，门控通过后同步复位 */
+  private tierConstantsSkipLogged = false
   /** 上次已广播的运行时权益快照（#92 去重闸口：仅 tier / isProTier 实际变化时广播 user_tier_changed） */
   private lastBroadcastEntitlementSnapshot: { tier: UserTier; isProTier: boolean } | null = null
 
@@ -57,6 +61,8 @@ export class UserTierService {
       UserTierService.instance.dataManager = null
       UserTierService.instance.verifiedOfflineLicense = null
       UserTierService.instance.lastBroadcastEntitlementSnapshot = null
+      UserTierService.instance.syncInFlight = null
+      UserTierService.instance.tierConstantsSkipLogged = false
     }
   }
 
@@ -729,6 +735,8 @@ export class UserTierService {
     this.verifiedOfflineLicense = null
     this.recentSpendTxIds.clear()
     this.cloudTransactionsInFlight = null
+    this.syncInFlight = null
+    this.tierConstantsSkipLogged = false
     logger.info(LogCategory.SYSTEM, 'UserTierService services reloaded')
   }
 
@@ -910,59 +918,101 @@ export class UserTierService {
     }
   }
 
-  async syncLocalCacheAndNotify(machineId: string): Promise<void> {
-    logger.debug(
-      LogCategory.SYSTEM,
-      '[UserTierService] syncLocalCacheAndNotify 开始, machineId:',
-      machineId
-    )
-    await this.refreshVerifiedOfflineLicense()
+  /**
+   * 同步本地用户等级缓存并通知渲染进程。
+   * 保持非 async 方法以直接返回共享的 syncInFlight Promise（单飞防重入），
+   * 门控段纯内存检查且整体 try/catch 永不抛错或 reject。
+   */
+  syncLocalCacheAndNotify(machineId: string): Promise<void> {
     try {
-      // 先确保密钥已派生（可能被 activate 清空后需从新写入的 CACHE_KEY_DATA 重新派生）
-      await this.ensureKeys()
-    } catch (e) {
-      logger.warn(LogCategory.SYSTEM, '[UserTierService] 密钥派生失败，降级进行同步:', e)
-    }
-    try {
-      // 重置并重建 DataManager，确保从最新密钥、离线授权基线及最新加密缓存加载
-      UserTierDataManager.resetInstance()
-      this.dataManager = null
-      await this.getDataManager().trySync()
-    } catch (e) {
-      logger.error(LogCategory.SYSTEM, 'syncLocalCacheAndNotify failed', e)
-    }
-    this.notifyProfileChanged()
-    // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算（经去重闸口防重复广播）
-    this.emitRuntimeContextIfTierChanged()
-
-    // 启动时异步拉取云端流水记录，确保余额变更（如邀请赠送）能及时反映
-    this.fetchCloudTransactionsInBackground(machineId, false).catch(err => {
-      logger.error(LogCategory.SYSTEM, '[UserTierService] 启动时流水同步失败:', err)
-    })
-
-    // 同步后检测等级是否降级到免费/过期，通知前端触发授权弹层
-    const currentData = this.getDataManager().getData()
-    if (currentData.tier !== UserTier.FREE) {
-      // 用户具备 Pro/VIP 权益，异步唤醒待续作长视频切片重新入队 (ISS-60)
-      import('../analysis-queue-service')
-        .then(({ analysisQueueService }) => {
-          analysisQueueService.requeueIncompleteVideos().catch(err => {
-            logger.warn(LogCategory.ANALYSIS_QUEUE, '[UserTierService] 唤醒待续作长视频失败:', err)
-          })
-        })
-        .catch(() => {})
-    }
-    if (currentData.tier === UserTier.FREE) {
-      const { LicenseService, LicenseStatus } = await import('../system/license-service')
-      const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
-      if (licenseResult.status !== LicenseStatus.AUTHORIZED) {
-        const { BrowserWindow } = await import('electron')
-        BrowserWindow.getAllWindows().forEach(win => {
-          if (!win.isDestroyed()) {
-            win.webContents.send('license:unauthorized', licenseResult)
-          }
-        })
+      const tierConstants = this.getTierConstants()
+      if (!tierConstants?.tierLimits) {
+        if (!this.tierConstantsSkipLogged) {
+          this.tierConstantsSkipLogged = true
+          logger.info(
+            LogCategory.SYSTEM,
+            '[UserTierService] TIER_CONSTANTS 尚未就绪，暂跳过本地缓存同步，等待云端配置下行'
+          )
+        }
+        return Promise.resolve()
       }
+      this.tierConstantsSkipLogged = false
+    } catch (e) {
+      logger.warn(LogCategory.SYSTEM, '[UserTierService] syncLocalCacheAndNotify 门控检查异常:', e)
+      return Promise.resolve()
+    }
+
+    if (this.syncInFlight) return this.syncInFlight
+    this.syncInFlight = this.doSyncLocalCacheAndNotify(machineId).finally(() => {
+      this.syncInFlight = null
+    })
+    return this.syncInFlight
+  }
+
+  private async doSyncLocalCacheAndNotify(machineId: string): Promise<void> {
+    try {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[UserTierService] syncLocalCacheAndNotify 开始, machineId:',
+        machineId
+      )
+      await this.refreshVerifiedOfflineLicense()
+      try {
+        // 先确保密钥已派生（可能被 activate 清空后需从新写入的 CACHE_KEY_DATA 重新派生）
+        await this.ensureKeys()
+      } catch (e) {
+        logger.warn(LogCategory.SYSTEM, '[UserTierService] 密钥派生失败，降级进行同步:', e)
+      }
+      try {
+        // 重置并重建 DataManager，确保从最新密钥、离线授权基线及最新加密缓存加载
+        UserTierDataManager.resetInstance()
+        this.dataManager = null
+        await this.getDataManager().trySync()
+      } catch (e) {
+        logger.warn(LogCategory.SYSTEM, '[UserTierService] syncLocalCacheAndNotify 同步失败:', e)
+      }
+      this.notifyProfileChanged()
+      // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算（经去重闸口防重复广播）
+      this.emitRuntimeContextIfTierChanged()
+
+      // 启动时异步拉取云端流水记录，确保余额变更（如邀请赠送）能及时反映
+      this.fetchCloudTransactionsInBackground(machineId, false).catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[UserTierService] 启动时流水同步失败:', err)
+      })
+
+      // 同步后检测等级是否降级到免费/过期，通知前端触发授权弹层
+      const currentData = this.getCachedData()
+      if (!currentData) {
+        return
+      }
+      if (currentData.tier !== UserTier.FREE) {
+        // 用户具备 Pro/VIP 权益，异步唤醒待续作长视频切片重新入队 (ISS-60)
+        import('../analysis-queue-service')
+          .then(({ analysisQueueService }) => {
+            analysisQueueService.requeueIncompleteVideos().catch(err => {
+              logger.warn(
+                LogCategory.ANALYSIS_QUEUE,
+                '[UserTierService] 唤醒待续作长视频失败:',
+                err
+              )
+            })
+          })
+          .catch(() => {})
+      }
+      if (currentData.tier === UserTier.FREE) {
+        const { LicenseService, LicenseStatus } = await import('../system/license-service')
+        const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
+        if (licenseResult.status !== LicenseStatus.AUTHORIZED) {
+          const { BrowserWindow } = await import('electron')
+          BrowserWindow.getAllWindows().forEach(win => {
+            if (!win.isDestroyed()) {
+              win.webContents.send('license:unauthorized', licenseResult)
+            }
+          })
+        }
+      }
+    } catch (e) {
+      logger.warn(LogCategory.SYSTEM, '[UserTierService] doSyncLocalCacheAndNotify 执行异常:', e)
     }
   }
 
@@ -987,9 +1037,27 @@ export class UserTierService {
   }
 
   private notifyProfileChanged(): void {
-    BrowserWindow.getAllWindows().forEach(win =>
-      win.webContents.send('userTier/profileChanged', this.getDataManager().getData())
-    )
+    const data = this.getCachedData()
+    if (!data) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[UserTierService] notifyProfileChanged 跳过：本地缓存尚未就绪'
+      )
+      return
+    }
+    BrowserWindow.getAllWindows().forEach(win => {
+      const isWinDestroyed = typeof win?.isDestroyed === 'function' ? win.isDestroyed() : false
+      const isWcDestroyed =
+        typeof win?.webContents?.isDestroyed === 'function' ? win.webContents.isDestroyed() : false
+      if (isWinDestroyed || isWcDestroyed) {
+        return
+      }
+      try {
+        win.webContents.send('userTier/profileChanged', data)
+      } catch (err) {
+        logger.warn(LogCategory.SYSTEM, '[UserTierService] notifyProfileChanged 广播窗口失败:', err)
+      }
+    })
   }
 
   /**

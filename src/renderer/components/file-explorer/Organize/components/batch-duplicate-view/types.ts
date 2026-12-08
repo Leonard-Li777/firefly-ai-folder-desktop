@@ -1,9 +1,5 @@
 export type RecommendRule =
-  | 'highest_resolution'
-  | 'highest_quality'
-  | 'newest_modified'
-  | 'oldest_created'
-  | 'original_name'
+  'highest_resolution' | 'highest_quality' | 'newest_modified' | 'oldest_created' | 'original_name'
 
 /** 清理/查重策略定义项 */
 export interface StrategyDefinition {
@@ -58,4 +54,18 @@ export interface ConfirmDialogConfig {
   confirmBtnText: any
   isDestructive: boolean
   showDetailsCard: boolean
+}
+
+/** 批量清理实时分片进度状态 */
+export interface BatchProcessProgress {
+  processed: number
+  total: number
+  stage: string
+  cancelling: boolean
+}
+
+/** 移入回收站执行附加选项（供分片流水线静默调度与合并刷新） */
+export interface ExecuteTrashOptions {
+  silent?: boolean
+  skipReload?: boolean
 }

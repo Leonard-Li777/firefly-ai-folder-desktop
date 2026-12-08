@@ -651,24 +651,33 @@ export async function mrInstallerDownloadAndInstallSingleResource(
 
   host.flushProgress(task.resource_id, 'downloading', task.downloaded_bytes || 0)
 
+  // 构造去重后的局部副本，后续切源过滤绝不原地变异 candidateUrls
+  const dedupedUrls = Array.from(new Set(candidateUrls))
+  const isChecksumMismatchCode = (errorCode?: string): boolean =>
+    errorCode === 'CHECKSUM_MISMATCH' || errorCode === 'SHA256_HASH_MISMATCH'
+
   // 大文件（>4MiB）且存在可用 URL 时，默认优先启用固定 4MiB 块网格并发断点续传下载器
   const canUseFixedBlocks =
     typeof host.downloadService.downloadWithFixedBlocks === 'function' &&
-    candidateUrls.length > 0 &&
+    dedupedUrls.length > 0 &&
     task.expected_bytes > 4 * 1024 * 1024
 
   let result: VerifiedDownloadResult | null = null
+  let lastChecksumError: VerifiedDownloadResult | null = null
+  let failedChecksumUrl: string | undefined
+  // 严禁挂载至 this 或模块级对象，仅限定在本次下载调用作用域内
+  const checksumFailedUrls = new Set<string>()
 
   if (canUseFixedBlocks) {
     logger.debug(
       LogCategory.SYSTEM,
-      `[Download] 启用固定 4MiB 块网格并发断点续传下载器 (${task.resource_id}, expected: ${(task.expected_bytes / 1024 / 1024).toFixed(1)}MB, 候选源: ${candidateUrls.length})`
+      `[Download] 启用固定 4MiB 块网格并发断点续传下载器 (${task.resource_id}, expected: ${(task.expected_bytes / 1024 / 1024).toFixed(1)}MB, 候选源: ${dedupedUrls.length})`
     )
     try {
       result = await host.downloadService.downloadWithFixedBlocks({
         taskId: `${moduleId}:${task.resource_id}`,
         assetId: task.resource_id,
-        urls: candidateUrls,
+        urls: [...dedupedUrls],
         destPath: archivePath,
         expectedBytes: task.expected_bytes,
         expectedSha256: task.expected_sha256,
@@ -701,6 +710,13 @@ export async function mrInstallerDownloadAndInstallSingleResource(
         }
       })
       if (!result || !result.success) {
+        // 在清空 result 之前分离「是否发生校验失败」与「能否精确归因到单源」
+        if (result && isChecksumMismatchCode(result.errorCode)) {
+          lastChecksumError = result
+          if (result.failedUrl) {
+            failedChecksumUrl = result.failedUrl
+          }
+        }
         logger.warn(
           LogCategory.SYSTEM,
           `[Download] 并发分块下载未成功 (${task.resource_id}): ${result?.errorMessage || result?.errorCode}，平滑降级至单流重试下载...`
@@ -720,69 +736,128 @@ export async function mrInstallerDownloadAndInstallSingleResource(
     let lastDownloadError: any = null
     let successfulResult: VerifiedDownloadResult | null = null
 
-    for (let i = 0; i < candidateUrls.length; i++) {
-      const currentUrl = candidateUrls[i]
-      logger.debug(
-        LogCategory.SYSTEM,
-        `[Download] 尝试下载源 [${i + 1}/${candidateUrls.length}] (${task.resource_id}): ${currentUrl}`
-      )
-      try {
-        const attempt = await host.downloadService.downloadWithVerification({
-          taskId: `${moduleId}:${task.resource_id}`,
-          url: currentUrl,
-          destPath: archivePath,
-          expectedBytes: task.expected_bytes,
-          expectedSha256: task.expected_sha256,
-          etag: task.etag ?? undefined,
-          transport: host.transport,
-          onProgress: (prog: { receivedBytes: number; totalBytes?: number; speed: number }) => {
-            const total = prog.totalBytes || task.expected_bytes || 1
-            const pct = Math.min(92, Math.round((prog.receivedBytes / total) * 92))
-            host.recordDownloadProgress(
-              moduleId,
-              task.resource_id,
-              prog.receivedBytes,
-              pct,
-              prog.speed,
-              hadPartBefore
-            )
-            onProgress?.({
-              moduleId,
-              resourceId: task.resource_id,
-              downloadedBytes: prog.receivedBytes,
-              expectedBytes: total,
-              percentage: pct,
-              speedBytesPerSec: prog.speed,
-              isResumed: hadPartBefore,
-              state: 'downloading'
-            })
-          }
-        })
+    const attemptSingleStream = async (currentUrl: string): Promise<VerifiedDownloadResult> => {
+      return await host.downloadService.downloadWithVerification({
+        taskId: `${moduleId}:${task.resource_id}`,
+        url: currentUrl,
+        destPath: archivePath,
+        expectedBytes: task.expected_bytes,
+        expectedSha256: task.expected_sha256,
+        etag: task.etag ?? undefined,
+        transport: host.transport,
+        onProgress: (prog: { receivedBytes: number; totalBytes?: number; speed: number }) => {
+          const total = prog.totalBytes || task.expected_bytes || 1
+          const pct = Math.min(92, Math.round((prog.receivedBytes / total) * 92))
+          host.recordDownloadProgress(
+            moduleId,
+            task.resource_id,
+            prog.receivedBytes,
+            pct,
+            prog.speed,
+            hadPartBefore
+          )
+          onProgress?.({
+            moduleId,
+            resourceId: task.resource_id,
+            downloadedBytes: prog.receivedBytes,
+            expectedBytes: total,
+            percentage: pct,
+            speedBytesPerSec: prog.speed,
+            isResumed: hadPartBefore,
+            state: 'downloading'
+          })
+        }
+      })
+    }
 
+    if (dedupedUrls.length === 1) {
+      // 单源分支：不经 checksumFailedUrls 过滤，保留且仅保留 1 次单流重试兜底
+      const onlyUrl = dedupedUrls[0]
+      if (lastChecksumError) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[Download] 单源并发分块校验失败，保留 1 次单流重试兜底 (${task.resource_id}): ${onlyUrl}`
+        )
+      } else {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[Download] 尝试下载源 [1/1] (${task.resource_id}): ${onlyUrl}`
+        )
+      }
+      try {
+        const attempt = await attemptSingleStream(onlyUrl)
         if (attempt && attempt.success) {
           successfulResult = attempt
-          break
         } else {
+          if (attempt && isChecksumMismatchCode(attempt.errorCode)) {
+            lastChecksumError = attempt
+          }
           const failReason = attempt?.errorMessage || attempt?.errorCode || '校验未通过'
           lastDownloadError = new Error(failReason)
-          logger.warn(
-            LogCategory.SYSTEM,
-            `[Download] 源未成功 (${currentUrl}): ${failReason}${i < candidateUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
-          )
+          logger.warn(LogCategory.SYSTEM, `[Download] 源未成功 (${onlyUrl}): ${failReason}`)
         }
       } catch (downloadErr: any) {
         lastDownloadError = downloadErr
         logger.warn(
           LogCategory.SYSTEM,
-          `[Download] 源异常 (${currentUrl}): ${downloadErr.message}${i < candidateUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
+          `[Download] 源异常 (${onlyUrl}): ${downloadErr?.message || String(downloadErr)}`
         )
+      }
+    } else {
+      // 多源分支：已证伪校验失败的源立即入集合并跳过，仅校验失败入集合，绝不回头重下坏源
+      if (failedChecksumUrl) {
+        checksumFailedUrls.add(failedChecksumUrl)
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[Download] 源校验失败已证伪，切源跳过 (${task.resource_id}): ${failedChecksumUrl}`
+        )
+      }
+      const reorderedUrls = dedupedUrls.filter(u => !checksumFailedUrls.has(u))
+
+      for (let i = 0; i < reorderedUrls.length; i++) {
+        const currentUrl = reorderedUrls[i]
+        if (checksumFailedUrls.has(currentUrl)) continue
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[Download] 尝试下载源 [${i + 1}/${reorderedUrls.length}] (${task.resource_id}): ${currentUrl}`
+        )
+        try {
+          const attempt = await attemptSingleStream(currentUrl)
+          if (attempt && attempt.success) {
+            successfulResult = attempt
+            break
+          } else {
+            if (attempt && isChecksumMismatchCode(attempt.errorCode)) {
+              checksumFailedUrls.add(currentUrl)
+              lastChecksumError = attempt
+            }
+            const failReason = attempt?.errorMessage || attempt?.errorCode || '校验未通过'
+            lastDownloadError = new Error(failReason)
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[Download] 源未成功 (${currentUrl}): ${failReason}${i < reorderedUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
+            )
+          }
+        } catch (downloadErr: any) {
+          lastDownloadError = downloadErr
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[Download] 源异常 (${currentUrl}): ${downloadErr?.message || String(downloadErr)}${i < reorderedUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
+          )
+        }
       }
     }
 
     if (!successfulResult) {
-      throw lastDownloadError || new Error(`所有可用下载源均失败: ${task.resource_id}`)
+      if (lastChecksumError) {
+        // 所有候选耗尽后，只要发生过校验失败即确定性返回校验失败结果（由下方统一落盘与抛错）
+        result = lastChecksumError
+      } else {
+        throw lastDownloadError || new Error(`所有可用下载源均失败: ${task.resource_id}`)
+      }
+    } else {
+      result = successfulResult
     }
-    result = successfulResult
   }
 
   if (result.etag || result.lastModified) {

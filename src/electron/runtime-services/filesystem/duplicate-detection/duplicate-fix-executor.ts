@@ -7,6 +7,7 @@ import { getCachedStatement } from '@pro/perf/statement-cache'
 import { DEFAULT_CONCURRENCY, existsAsync, mapLimit, mkdirp, statOrThrow } from '../../../infra/fs'
 import { databaseService } from '../../database'
 import { isRenameProtectedExtension } from '../../../utils/extension-rename-whitelist'
+import { suppressDeletedPath } from '../batch-delete-suppression'
 import { getTrashPort } from '../trash-port'
 import {
   cleanExifForFile,
@@ -24,6 +25,12 @@ const UPDATE_FILE_EXTENSION_SQL =
 const SELECT_SMART_NAME_SQL = 'SELECT smart_name FROM files WHERE file_fingerprint = ?'
 const UPDATE_FILE_EXT_AND_SMART_NAME_SQL =
   'UPDATE files SET extension = ?, smart_name = ?, modified_at = CURRENT_TIMESTAMP WHERE file_fingerprint = ?'
+const YIELD_EVERY_ITEMS = 8
+const YIELD_INTERVAL_MS = 16
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise(resolve => setImmediate(resolve))
+}
 
 /**
  * 执行专属指标修复动作 (优化视频、清理Exif、更名异常文件名、修正扩展名)
@@ -81,18 +88,28 @@ export async function executeStrategyFix(
     sortedFileTargets = [...fileTargets]
   }
 
-  for (const item of sortedFileTargets) {
+  let lastYieldAt = Date.now()
+  for (let i = 0; i < sortedFileTargets.length; i++) {
+    const item = sortedFileTargets[i]
     const filePath = typeof item === 'string' ? item : item.path
     const suggestedNewName = typeof item === 'object' ? item.newName : undefined
 
     if (!(await existsAsync(filePath))) {
       failedCount++
       errors.push({ path: filePath, error: '文件不存在' })
+      if (
+        i + 1 < sortedFileTargets.length &&
+        ((i + 1) % YIELD_EVERY_ITEMS === 0 || Date.now() - lastYieldAt >= YIELD_INTERVAL_MS)
+      ) {
+        await yieldToEventLoop()
+        lastYieldAt = Date.now()
+      }
       continue
     }
 
     try {
       if (action === 'trash') {
+        suppressDeletedPath(filePath)
         await getTrashPort().trash(filePath)
         if (db) {
           getCachedStatement(db, DELETE_WORKSPACE_FILE_SQL).run(filePath)
@@ -352,6 +369,15 @@ export async function executeStrategyFix(
       )
       failedCount++
       errors.push({ path: filePath, error: err?.message || '修复执行失败' })
+    }
+
+    // 定期让出主进程事件循环，避免大批量修复阻塞 Electron 主线程
+    if (
+      i + 1 < sortedFileTargets.length &&
+      ((i + 1) % YIELD_EVERY_ITEMS === 0 || Date.now() - lastYieldAt >= YIELD_INTERVAL_MS)
+    ) {
+      await yieldToEventLoop()
+      lastYieldAt = Date.now()
     }
   }
 

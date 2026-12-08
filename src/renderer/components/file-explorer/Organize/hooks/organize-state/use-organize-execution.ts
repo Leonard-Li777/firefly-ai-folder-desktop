@@ -879,26 +879,49 @@ export function useOrganizeExecution({
 
   // ─── 查重清理文件 (移入回收站) ─────────────────────────────────────────────
   const [isTrashingDuplicates, setIsTrashingDuplicates] = useState(false)
-  const trashDuplicateFiles = useCallback(async (filePaths: string[]) => {
-    if (!filePaths || filePaths.length === 0) {
-      toast.warning(t('未选择要清理的冗余文件'))
-      return
-    }
-    setIsTrashingDuplicates(true)
-    try {
-      if (window.electronAPI?.organizeBatch?.trashDuplicates) {
-        const res = await window.electronAPI.organizeBatch.trashDuplicates(filePaths)
-        if (res) {
-          toast.success(t('已安全移入系统回收站 {count} 个文件', { count: res.deletedCount }))
-          await loadFilesToOrganize()
+  const trashDuplicateFiles = useCallback(
+    async (
+      filePaths: string[],
+      options?: { silent?: boolean; skipReload?: boolean }
+    ): Promise<import('@firefly/types').DuplicateDeleteResult | undefined> => {
+      if (!filePaths || filePaths.length === 0) {
+        if (!options?.silent) {
+          toast.warning(t('未选择要清理的冗余文件'))
+        }
+        return undefined
+      }
+      if (!options?.silent) {
+        setIsTrashingDuplicates(true)
+      }
+      try {
+        if (window.electronAPI?.organizeBatch?.trashDuplicates) {
+          const res = await window.electronAPI.organizeBatch.trashDuplicates(filePaths)
+          if (res) {
+            if (!options?.silent) {
+              toast.success(t('已安全移入系统回收站 {count} 个文件', { count: res.deletedCount }))
+            }
+            if (!options?.skipReload) {
+              await loadFilesToOrganize()
+            }
+            return res
+          }
+        }
+        return undefined
+      } catch (err: any) {
+        if (!options?.silent) {
+          toast.error(err?.message || t('清理冗余文件失败'))
+        } else {
+          throw err
+        }
+        return undefined
+      } finally {
+        if (!options?.silent) {
+          setIsTrashingDuplicates(false)
         }
       }
-    } catch (err: any) {
-      toast.error(err?.message || t('清理冗余文件失败'))
-    } finally {
-      setIsTrashingDuplicates(false)
-    }
-  }, [])
+    },
+    [loadFilesToOrganize]
+  )
 
   return {
     showBatchLimitConfirm,

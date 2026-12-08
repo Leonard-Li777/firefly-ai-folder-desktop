@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { DuplicateGroup } from '@firefly/types'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../../lib/utils'
@@ -46,6 +46,15 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
   enabledStrategies,
   onToggleStrategy
 }) => {
+  // 单次遍历预聚合各策略组数，避免大批量分组下每次渲染重复 O(G) 过滤 ~20 次
+  const strategyCountMap = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const g of duplicateGroups) {
+      map.set(g.strategy, (map.get(g.strategy) || 0) + 1)
+    }
+    return map
+  }, [duplicateGroups])
+
   return (
     <div className="h-full flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--surface-band-border)] overflow-hidden">
       <div className="p-4 border-b border-border/50 space-y-3.5 shrink-0">
@@ -194,9 +203,10 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
         {strategyCategories.map(category => {
           const catStrategies = strategyDefinitions.filter(s => s.category === category.key)
           const isCollapsed = collapsedCategories[category.key]
-          const catCount = duplicateGroups.filter(g =>
-            catStrategies.some(s => s.key === g.strategy)
-          ).length
+          let catCount = 0
+          for (const s of catStrategies) {
+            catCount += strategyCountMap.get(s.key) || 0
+          }
 
           return (
             <div
@@ -227,7 +237,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
               {!isCollapsed && (
                 <div className="p-2 space-y-1.5">
                   {catStrategies.map(strat => {
-                    const count = duplicateGroups.filter(g => g.strategy === strat.key).length
+                    const count = strategyCountMap.get(strat.key) || 0
                     const isActive = activeStrategyFilter === strat.key
                     const isEnabled = enabledStrategies.includes(strat.key)
                     const isDisabled = strat.disabled === true

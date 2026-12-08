@@ -2,39 +2,78 @@
  * Engine Bridge Service - 桌面端与 Tier 2 上层 AI 引擎的桥接服务
  * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
  */
-import { ChildProcess,spawn } from 'node:child_process'
+import { ChildProcess, spawn } from 'node:child_process'
 import * as path from 'node:path'
+import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
+import { t } from '@app/languages'
+import { isModelCooldownActive } from '../service-start-policy'
 import {
-logger,
-LogCategory,isTestEnvironment
-} from '@firefly/shared'
-import {
-createAbortError,
-DEFAULT_ENSURE_MODE_TIMEOUT_MS,
-matchesEngineTargetMode,
-SHARED_STARTUP_HARD_TIMEOUT_MS,
-waitForEngineStatusReactive,
-type EngineTargetMode,
-type EnsureReadyOptions,
-type EnsureReadyResult
+  createAbortError,
+  DEFAULT_ENSURE_MODE_TIMEOUT_MS,
+  matchesEngineTargetMode,
+  SHARED_STARTUP_HARD_TIMEOUT_MS,
+  waitForEngineStatusReactive,
+  type EngineTargetMode,
+  type EnsureReadyOptions,
+  type EnsureReadyResult
 } from '../engine-readiness-barrier'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import {
-engineHotUpdateService,
-verifyBaselineCompanions
+  engineHotUpdateService,
+  verifyBaselineCompanions
 } from '../../system/engine-hot-update-service'
 import {
-TIER2_ENGINE_PORT,ENGINE_OPEN_UI_PATH,
-ENGINE_SHUTDOWN_PATH,
-ENGINE_MODELS_PATH,ENGINE_SERVICE_START_PATH,
-ENGINE_SERVICE_STOP_PATH,
-ENGINE_SWITCH_PATH,
-ENGINE_THINKING_PATH,STATUS_TIMEOUT_MS,
-OPEN_UI_TIMEOUT_MS,
-SHUTDOWN_TIMEOUT_MS,SERVICE_ACTION_TIMEOUT_MS,READY_WAIT_LIMIT_MS,STDOUT_BUFFER_MAX_BYTES,FIREFLY_READY_PREFIX
+  TIER2_ENGINE_PORT,
+  ENGINE_OPEN_UI_PATH,
+  ENGINE_SHUTDOWN_PATH,
+  ENGINE_MODELS_PATH,
+  ENGINE_SERVICE_START_PATH,
+  ENGINE_SERVICE_STOP_PATH,
+  ENGINE_SWITCH_PATH,
+  ENGINE_THINKING_PATH,
+  STATUS_TIMEOUT_MS,
+  OPEN_UI_TIMEOUT_MS,
+  SHUTDOWN_TIMEOUT_MS,
+  SERVICE_ACTION_TIMEOUT_MS,
+  READY_WAIT_LIMIT_MS,
+  STDOUT_BUFFER_MAX_BYTES,
+  FIREFLY_READY_PREFIX
 } from './constants'
 
 import { EngineBridgeStreamMixin } from './engine-bridge-stream'
+
+/**
+ * 缺模型统一大白话提示（严格静态 `t('...')` 字面量，覆盖「未下载」与「所选路径缺失」双场景）
+ */
+export function getNoModelHint(mode?: 'language' | 'embedding' | string | null): string {
+  const safeMode = mode === 'embedding' ? 'embedding' : 'language'
+  if (safeMode === 'embedding') {
+    return t('未找到可用的嵌入模型文件，请在模型管理中检查或下载')
+  }
+  return t('未找到可用的语言模型文件，请在模型管理中检查或下载')
+}
+
+/**
+ * EngineBridge 错误出口按类消毒：彻底杜绝裸 `[I18N:...]` 令牌冒泡到上层对话或 UI，
+ * 且严禁将 500/OOM 等真实故障误报为缺模型提示。
+ */
+export function sanitizeEngineError(
+  rawError: string | undefined | null,
+  code?: string | null,
+  mode?: 'language' | 'embedding' | string | null
+): string {
+  if (code === 'no_model_installed') {
+    return getNoModelHint(mode)
+  }
+  if (code === 'no_engine_installed') {
+    return t('未检测到可用的本地 AI 引擎，请在模型管理中安装')
+  }
+  const trimmed = typeof rawError === 'string' ? rawError.trim() : ''
+  if (!trimmed || trimmed.includes('[I18N:')) {
+    return t('本地 AI 引擎启动失败，请稍后重试或查看日志')
+  }
+  return trimmed
+}
 
 export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin {
   /**
@@ -90,6 +129,12 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           this.broadcastStatus()
           return true
         }
+        // 当上层明确指定 embedding 模式（如 runSharedEnsureReady('embedding')）且宿主在线但推理服务未报错时，
+        // 不在此触发无 mode 参数的语言服务隐式启动，交由上层按 mode='embedding' 精准调度，避免跨模式污染
+        if (options?.mode === 'embedding' && status.status !== 'error') {
+          this.broadcastStatus()
+          return true
+        }
         const explicit = options?.force === true
         if (this.shouldTriggerServiceStart(status, { explicit })) {
           this.triggerServiceStartIfNeeded(explicit, status)
@@ -108,10 +153,17 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           this.broadcastStatus()
           return false
         }
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[EngineBridge] 引擎宿主在线但推理服务未就绪（status=${status.status ?? 'unknown'}），节流窗口内不重复触发`
-        )
+        if (isModelCooldownActive(this.modelMissingAt.language, Date.now())) {
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[EngineBridge] 引擎宿主在线但 language 模式处于缺模型冷却窗内（status=${status.status ?? 'unknown'}），跳过重复触发`
+          )
+        } else {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[EngineBridge] 引擎宿主在线但推理服务未就绪（status=${status.status ?? 'unknown'}），节流窗口内不重复触发`
+          )
+        }
         this.broadcastStatus()
         return true
       }
@@ -777,14 +829,89 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    *   早返回成功 ⇒ 返回「启动成功」但实际加载的仍是上一个模型，随后
    *   `waitForServiceReady` 必然超时。
    */
+  /**
+   * 按模式精准失效模型计数缓存与缺模型冷却窗（供模型下载完成、导入/删除、手动刷新回调调用）。
+   * - 传入 `mode`：仅递增该模式代际号并清空其缺模型冷却；
+   * - 不传参数：双模式同时递增代际号并清空冷却，随后触发异步刷新。
+   */
+  public invalidateModelCountCache(mode?: 'language' | 'embedding'): void {
+    if (mode === 'language' || mode === 'embedding') {
+      this.modelCacheEpoch[mode]++
+      this.modelMissingAt[mode] = null
+    } else {
+      this.modelCacheEpoch.language++
+      this.modelCacheEpoch.embedding++
+      this.modelMissingAt.language = null
+      this.modelMissingAt.embedding = null
+    }
+    void this.refreshModelCount()
+  }
+
+  /**
+   * 隐式拉起统一前置门控（覆盖 `runSharedEnsureReady` 与 `startService({ explicit: false })`）：
+   * 1. 冷却窗内零 HTTP 往返短路返回 `no_model_installed`；
+   * 2. 超 60s 到期放行时，在同一同步段内（无 `await` 间隔）乐观续期 `modelMissingAt[targetMode] = now`
+   *    防止多入口并发双打 `/api/models`，再执行只读 `await this.refreshModelCount()`；
+   *    仅当目标模式最新计数 `> 0` 才放行启动，仍为 `0` 则维持冷却并返回。
+   */
+  protected async probeModelsBeforeImplicitStart(
+    targetMode: 'language' | 'embedding'
+  ): Promise<{ ok: false; code: 'no_model_installed'; canDegrade: true; error: string } | null> {
+    const missingAt = this.modelMissingAt[targetMode]
+    if (missingAt == null) {
+      return null
+    }
+
+    const now = Date.now()
+    if (isModelCooldownActive(missingAt, now)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] ${targetMode} 模式处于缺模型冷却窗内，跳过隐式启动`
+      )
+      return {
+        ok: false,
+        code: 'no_model_installed',
+        canDegrade: true,
+        error: getNoModelHint(targetMode)
+      }
+    }
+
+    // 冷却窗已到期（或时钟回拨）：同一同步段内立即乐观续期，防止多入口并发双打 /api/models
+    this.modelMissingAt[targetMode] = now
+    await this.refreshModelCount().catch(() => {})
+
+    const latestCount =
+      targetMode === 'embedding' ? this.lastEmbeddingModelCount : this.lastModelCount
+    if (typeof latestCount === 'number' && latestCount > 0) {
+      return null
+    }
+
+    logger.debug(
+      LogCategory.SYSTEM,
+      `[EngineBridge] ${targetMode} 模式到期只读探测仍无可用模型（count=${latestCount ?? 'null'}），维持冷却`
+    )
+    return {
+      ok: false,
+      code: 'no_model_installed',
+      canDegrade: true,
+      error: getNoModelHint(targetMode)
+    }
+  }
+
   public async startService(options?: {
     mode?: 'language' | 'embedding'
     modelId?: string
+    forceRestart?: boolean
+    explicit?: boolean
+    force?: boolean
+    skipImplicitProbe?: boolean
   }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }> {
     const key = `${options?.mode ?? 'auto'}|${options?.modelId ?? ''}`
+    const isExplicit =
+      options?.explicit === true || options?.force === true || options?.forceRestart === true
 
     const existing = this.startServiceInFlight.get(key)
-    if (existing) {
+    if (existing && !isExplicit) {
       return existing
     }
 
@@ -810,27 +937,59 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
   protected async doStartService(options?: {
     mode?: 'language' | 'embedding'
     modelId?: string
+    forceRestart?: boolean
+    explicit?: boolean
+    force?: boolean
+    skipImplicitProbe?: boolean
   }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }> {
+    const reqMode: 'language' | 'embedding' =
+      options?.mode === 'embedding' ? 'embedding' : 'language'
+    const isExplicit = options?.explicit === true || options?.force === true
+
+    if (isExplicit) {
+      // 显式启动跳过冷却短路，先 best-effort 刷新模型计数（失败不阻断显式启动、亦不清冷却）
+      await this.refreshModelCount().catch(() => {})
+    } else if (!options?.skipImplicitProbe) {
+      const blocked = await this.probeModelsBeforeImplicitStart(reqMode)
+      if (blocked) {
+        return blocked
+      }
+    }
+
     // 启动前对齐思考模式：CLI 启动参数以引擎 config.json 为准，先拉回桌面保证请求级一致；
     // 若桌面配置与引擎不一致且桌面是用户刚改过的，setThinkingMode 路径会在配置变更时已推送。
     await this.syncThinkingModeFromEngine()
+
+    const reqEpochs = {
+      language: this.modelCacheEpoch.language,
+      embedding: this.modelCacheEpoch.embedding
+    }
+
+    const payload: Record<string, unknown> = {}
+    if (options?.mode) payload.mode = options.mode
+    if (options?.modelId) payload.modelId = options.modelId
+    if (options?.forceRestart !== undefined) payload.forceRestart = options.forceRestart
+    const hasPayload = Object.keys(payload).length > 0
+
     try {
       const res = await fetch(`${this.baseUrl}${ENGINE_SERVICE_START_PATH}`, {
         method: 'POST',
-        headers: options ? { 'Content-Type': 'application/json' } : undefined,
-        body: options ? JSON.stringify(options) : undefined,
+        headers: hasPayload ? { 'Content-Type': 'application/json' } : undefined,
+        body: hasPayload ? JSON.stringify(payload) : undefined,
         signal: AbortSignal.timeout(SERVICE_ACTION_TIMEOUT_MS)
       })
       const body = (await res.json().catch(() => ({}))) as {
         success?: boolean
         code?: string
+        mode?: string
         error?: string
       }
       const ok = res.ok && body.success !== false
       if (!ok) {
-        if (res.status === 422 || body.code === 'no_engine_installed') {
+        // 统一按 body.code 分流，禁止仅按 HTTP 422 误判 no_engine_installed
+        if (body.code === 'no_engine_installed') {
           this.hasInstalledEngines = false
-          const errMsg = body.error || '未安装本地推理引擎，将由基础引擎保底'
+          const errMsg = sanitizeEngineError(body.error, 'no_engine_installed', reqMode)
           this.setLastError(errMsg)
           this.broadcastStatus()
           logger.info(
@@ -844,25 +1003,80 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
             error: errMsg
           }
         }
-        const errMsg = body.error || 'AI 引擎服务启动失败，请检查引擎状态后重试'
+
+        if (body.code === 'no_model_installed') {
+          this.hasInstalledEngines = true
+          // 缺模型属状态非故障，不写入 this.lastError，避免 stopped 态红字残留
+          const targetMode: 'language' | 'embedding' | null =
+            body.mode === 'embedding' || body.mode === 'language'
+              ? body.mode
+              : options?.mode === 'embedding'
+                ? 'embedding'
+                : options?.mode === 'language'
+                  ? 'language'
+                  : null
+
+          if (targetMode) {
+            if (reqEpochs[targetMode] === this.modelCacheEpoch[targetMode]) {
+              this.modelMissingAt[targetMode] = Date.now()
+              logger.info(
+                LogCategory.SYSTEM,
+                `[EngineBridge] ${targetMode} 模式未找到可用模型，进入缺模型冷却窗口: ${body.error || 'no_model_installed'}`
+              )
+              void this.refreshModelCount()
+            } else {
+              logger.debug(
+                LogCategory.SYSTEM,
+                `[EngineBridge] 丢弃过期在途 ${targetMode} 缺模型 422 冷却写回 (reqEpoch=${reqEpochs[targetMode]}, currentEpoch=${this.modelCacheEpoch[targetMode]})`
+              )
+            }
+          } else {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[EngineBridge] 收到 no_model_installed 响应但缺少合法 mode，跳过冷却写回: ${body.error || ''}`
+            )
+          }
+
+          return {
+            ok: false,
+            code: 'no_model_installed',
+            canDegrade: true,
+            error: sanitizeEngineError(body.error, 'no_model_installed', targetMode ?? 'language')
+          }
+        }
+
+        const resolvedCode = body.code || 'start_failed'
+        const errMsg = sanitizeEngineError(body.error, resolvedCode, reqMode)
         this.setLastError(errMsg)
         this.broadcastStatus()
         logger.warn(
           LogCategory.SYSTEM,
-          `[EngineBridge] 启动 AI 服务失败: ${body.error || res.status}`
+          `[EngineBridge] 启动 AI 服务失败 (status=${res.status}, code=${resolvedCode}): ${body.error || res.status}`
         )
-        return { ok: false, error: errMsg }
+        return { ok: false, code: resolvedCode, error: errMsg }
       } else {
         this.hasInstalledEngines = true
         this.setLastError(null)
+        const targetMode: 'language' | 'embedding' =
+          body.mode === 'embedding' ? 'embedding' : body.mode === 'language' ? 'language' : reqMode
+        this.modelMissingAt[targetMode] = null
+        if (reqEpochs[targetMode] === this.modelCacheEpoch[targetMode]) {
+          this.modelCacheEpoch[targetMode]++
+        }
+        const currentCount =
+          targetMode === 'embedding' ? this.lastEmbeddingModelCount : this.lastModelCount
+        if (currentCount === 0 || currentCount === null) {
+          void this.refreshModelCount()
+        }
       }
       return { ok: true }
     } catch (err) {
-      const error = err instanceof Error ? err.message : String(err)
-      this.setLastError('无法连接到本地 AI 引擎服务，请检查引擎是否正常运行')
+      const rawError = err instanceof Error ? err.message : String(err)
+      const errMsg = sanitizeEngineError(rawError, 'start_failed', reqMode)
+      this.setLastError(t('无法连接到本地 AI 引擎服务，请检查引擎是否正常运行'))
       this.broadcastStatus()
-      logger.warn(LogCategory.SYSTEM, `[EngineBridge] 启动 AI 服务请求失败: ${error}`)
-      return { ok: false, error }
+      logger.warn(LogCategory.SYSTEM, `[EngineBridge] 启动 AI 服务请求失败: ${rawError}`)
+      return { ok: false, code: 'start_failed', error: errMsg }
     }
   }
 
@@ -964,6 +1178,14 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     mode: EngineTargetMode,
     force: boolean
   ): Promise<EnsureReadyResult> {
+    if (!force) {
+      const blocked = await this.probeModelsBeforeImplicitStart(mode)
+      if (blocked) {
+        this.emitEnsureFailed(mode, blocked)
+        return blocked
+      }
+    }
+
     const running = await this.ensureRunning({ mode, force })
     if (!running) {
       const res: EnsureReadyResult = {
@@ -1008,12 +1230,24 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     const needKick =
       force || snap.raw?.status !== 'starting' || !matchesEngineTargetMode(snap.raw, mode)
     if (needKick) {
-      const startRes = await this.startService({ mode })
+      const startRes = await this.startService({
+        mode,
+        explicit: force,
+        force,
+        skipImplicitProbe: !force
+      })
       if (!startRes.ok) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[EngineBridge] 启动推理服务指令失败（模式: ${mode}, code=${startRes.code ?? 'start_failed'}）: ${startRes.error ?? ''}`
-        )
+        if (startRes.code === 'no_model_installed' || startRes.code === 'no_engine_installed') {
+          logger.info(
+            LogCategory.SYSTEM,
+            `[EngineBridge] 推理服务前置条件未满足（模式: ${mode}, code=${startRes.code}）: ${startRes.error ?? ''}`
+          )
+        } else {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[EngineBridge] 启动推理服务指令失败（模式: ${mode}, code=${startRes.code ?? 'start_failed'}）: ${startRes.error ?? ''}`
+          )
+        }
         this.emitEnsureFailed(mode, startRes)
         return startRes
       }

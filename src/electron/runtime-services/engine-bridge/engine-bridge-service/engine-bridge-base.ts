@@ -9,43 +9,44 @@ import * as os from 'node:os'
 import { app } from 'electron'
 import { subscribePowerEvent } from '../../../main/power-hub'
 import {
-ResourceLocator,
-logger,
-LogCategory,ServiceDiscoveryFile,type ConnectedTargetIdentity
+  ResourceLocator,
+  logger,
+  LogCategory,
+  ServiceDiscoveryFile,
+  type ConnectedTargetIdentity
 } from '@firefly/shared'
 import { Tier2CircuitBreaker } from '../tier2-circuit-breaker'
 import { CRASH_HEAL_MAX_ATTEMPTS } from '../crash-heal-policy'
 import {
-SHARED_STARTUP_HARD_TIMEOUT_MS,type EngineTargetMode,
-type EnsureReadyOptions,
-type EnsureReadyResult
+  SHARED_STARTUP_HARD_TIMEOUT_MS,
+  type EngineTargetMode,
+  type EnsureReadyOptions,
+  type EnsureReadyResult
 } from '../engine-readiness-barrier'
 import {
-EngineCapability,
-EngineMetricsSnapshot,
-type EngineReadinessStatus,
-engineSwappingCoordinator,
-normalizeEngineMetricsPayload,registerEngineReadinessChecker
+  EngineCapability,
+  EngineMetricsSnapshot,
+  type EngineReadinessStatus,
+  engineSwappingCoordinator,
+  normalizeEngineMetricsPayload,
+  registerEngineReadinessChecker
 } from '../engine-swapping-coordinator'
 import { EngineLifecycleStateMachine } from '../engine-lifecycle-state-machine'
 import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { engineHotUpdateService } from '../../system/engine-hot-update-service'
+import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
-engineHotUpdateService
-} from '../../system/engine-hot-update-service'
-import { processTreeManager,ProcessTreeManager } from '../process-tree-manager'
-import {
-TIER2_ENGINE_PORT,
-ENGINE_STATUS_PATH,ENGINE_MODEL_META_PATH,ENGINE_METRICS_PATH,
-STATUS_TIMEOUT_MS,ENGINE_BIN_DIR_NAME,
-DEV_BINARY_WATCH_INTERVAL_MS
+  TIER2_ENGINE_PORT,
+  ENGINE_STATUS_PATH,
+  ENGINE_MODEL_META_PATH,
+  ENGINE_METRICS_PATH,
+  STATUS_TIMEOUT_MS,
+  ENGINE_BIN_DIR_NAME,
+  DEV_BINARY_WATCH_INTERVAL_MS
 } from './constants'
-import type {
-Tier2EngineStatus,
-EngineBridgeSnapshot,
-EngineBridgeServiceOptions
-} from './types'
+import type { Tier2EngineStatus, EngineBridgeSnapshot, EngineBridgeServiceOptions } from './types'
 
 export abstract class EngineBridgeBase {
   protected lastSpawnedExePath: string | null = null
@@ -74,6 +75,9 @@ export abstract class EngineBridgeBase {
     mode?: 'language' | 'embedding'
     modelId?: string
     forceRestart?: boolean
+    explicit?: boolean
+    force?: boolean
+    skipImplicitProbe?: boolean
   }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }>
   protected abstract scheduleCrashHeal(deploying: boolean, exitCode: number | null): Promise<void>
   protected abstract armStableReset(): void
@@ -146,8 +150,22 @@ export abstract class EngineBridgeBase {
   protected lastError: string | null = null
   /** 写入 lastError 时同步缓存的强类型错误码，避免 getSnapshot 热路径重复归一化 */
   protected lastErrorCode: string | null = null
-  /** 引擎已安装模型计数缓存（经 /api/models 异步汇总，包含语言模型与 embedding 模型，见 refreshModelCount） */
+  /** 引擎已安装语言模型计数缓存（经 /api/models 异步汇总，仅统计 `isDownloaded && !isEmbedding`，见 refreshModelCount） */
   protected lastModelCount: number | null = null
+  /** 引擎已安装嵌入模型计数缓存（经 /api/models 异步汇总，仅统计 `isDownloaded && isEmbedding`，不触发全局 needs_model） */
+  protected lastEmbeddingModelCount: number | null = null
+  /** 按模式独立的缺模型冷却时间戳（毫秒）；null 表示未处于缺模型冷却 */
+  protected modelMissingAt: { language: number | null; embedding: number | null } = {
+    language: null,
+    embedding: null
+  }
+  /** 按模式独立递增的模型缓存代际号（防止在途 422 或过期 refreshModelCount 覆盖最新状态） */
+  protected modelCacheEpoch: { language: number; embedding: number } = {
+    language: 0,
+    embedding: 0
+  }
+  /** refreshModelCount 在途期间收到新刷新请求时置脏，结束后尾随补跑 1 次防 UI 陈旧 */
+  protected modelCountDirty = false
   /** 支持的可用模型总数缓存（默认 33，合计语言模型与 embedding 模型） */
   protected lastTotalModelCount: number = 33
   /** model id / fileName → 展示名称映射（随 refreshModelCount 一并更新） */
@@ -833,6 +851,10 @@ export abstract class EngineBridgeBase {
     this.activePort = TIER2_ENGINE_PORT
     this.lastRawStatus = null
     this.lastModelCount = null
+    this.lastEmbeddingModelCount = null
+    this.modelMissingAt = { language: null, embedding: null }
+    this.modelCacheEpoch.language++
+    this.modelCacheEpoch.embedding++
     this.circuitBreaker.reset()
 
     if (await this.shouldEngineRun()) {
