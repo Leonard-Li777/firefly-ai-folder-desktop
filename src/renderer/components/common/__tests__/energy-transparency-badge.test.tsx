@@ -309,4 +309,56 @@ describe('Ticket 12: Footer 节能胶囊与 Hover 透视看板组件', () => {
 
     expect(screen.getByText('(已触发低内存保护)')).toBeDefined()
   })
+
+  it('浮层采用多语言自适应布局与语义化 dialog，窄屏靠左触发时夹紧防溢出', () => {
+    const origWidth = window.innerWidth
+    const origHeight = window.innerHeight
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 360 })
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 300 })
+
+    try {
+      render(<EnergyTransparencyBadge />)
+      const trigger = screen.getByTestId('energy-badge-trigger')
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+        top: 260,
+        bottom: 284,
+        left: 12,
+        right: 80,
+        width: 68,
+        height: 24,
+        x: 12,
+        y: 260,
+        toJSON: () => ({})
+      })
+
+      fireEvent.click(trigger)
+
+      const popover = screen.getByRole('dialog')
+      expect(popover.getAttribute('aria-labelledby')).toBe('energy-popover-title')
+      // 窄屏 360px 下浮层宽 328px，right 必须被夹紧为 16px，严防左侧溢出视口
+      expect(popover.style.right).toBe('16px')
+      expect(popover.style.maxHeight).toBe('236px')
+      // 外层允许矮视口兜底滚动，避免头部/按钮截断
+      expect(popover.className).toContain('overflow-y-auto')
+
+      // 模块条目与右侧用量信息均支持自然换行
+      const moduleItems = screen.getAllByTestId('energy-module-item')
+      expect(moduleItems.length).toBeGreaterThanOrEqual(3)
+      moduleItems.forEach(item => {
+        expect(item.className).toContain('flex-wrap')
+      })
+      const metaGroups = screen.getAllByTestId('energy-module-meta')
+      expect(metaGroups.length).toBe(moduleItems.length)
+      metaGroups.forEach(meta => {
+        expect(meta.className).toContain('flex-wrap')
+        expect(meta.className).toContain('tabular-nums')
+      })
+
+      // 关闭按钮具备可访问性标签
+      expect(screen.getByRole('button', { name: '关闭' })).toBeDefined()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: origWidth })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: origHeight })
+    }
+  })
 })

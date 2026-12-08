@@ -136,14 +136,23 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
     }
   }, [subscribe])
 
-  // 计算浮层坐标（始终悬浮在 Footer 触发按钮正上方，严防溢出屏幕与遮挡）
+  // 计算浮层坐标（始终悬浮在 Footer 触发按钮正上方，按动态 rem 尺寸防窄屏/矮屏溢出与遮挡）
   const updateCoords = useCallback(() => {
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect()
+      const rootFontSize =
+        typeof window !== 'undefined'
+          ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+          : 16
+      const margin = rootFontSize
+      const popoverWidth = Math.min(26 * rootFontSize, Math.max(0, window.innerWidth - 2 * margin))
+      const desiredRight = window.innerWidth - rect.right
+      const maxRight = Math.max(margin, window.innerWidth - popoverWidth - margin)
+      const availableAbove = rect.top - margin * 1.5
       setCoords({
-        bottom: Math.max(16, window.innerHeight - rect.top + 8),
-        right: Math.max(16, window.innerWidth - rect.right),
-        maxHeight: Math.max(200, Math.min(540, rect.top - 24))
+        bottom: Math.max(margin, window.innerHeight - rect.top + 8),
+        right: Math.max(margin, Math.min(desiredRight, maxRight)),
+        maxHeight: Math.max(120, Math.min(540, availableAbove))
       })
     }
   }, [])
@@ -286,6 +295,9 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
         createPortal(
           <div
             ref={popoverRef}
+            data-testid="energy-popover"
+            role="dialog"
+            aria-labelledby="energy-popover-title"
             style={{
               position: 'fixed',
               bottom: `${coords.bottom}px`,
@@ -293,54 +305,68 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
               maxHeight: `${coords.maxHeight}px`,
               zIndex: 9999
             }}
-            className="w-84 sm:w-96 rounded-xl border border-border/60 bg-popover/95 backdrop-blur-md text-popover-foreground shadow-2xl p-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-150 select-none"
+            className="w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-border/60 bg-popover/95 backdrop-blur-md text-popover-foreground shadow-2xl p-4 flex flex-col overflow-y-auto animate-in fade-in zoom-in-95 duration-150 select-none"
           >
             {/* 标题栏 */}
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/40">
-              <div className="flex items-center gap-1.5">
-                <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h4 className="text-sm font-semibold text-foreground">{t('系统内存与能耗管理')}</h4>
+            <div className="flex items-start justify-between gap-2 pb-2.5 mb-3 border-b border-border/40 shrink-0">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <Leaf
+                  className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <h4
+                  id="energy-popover-title"
+                  className="text-sm font-semibold text-foreground leading-snug i18n-wrap-text"
+                >
+                  {t('系统内存与能耗管理')}
+                </h4>
               </div>
               <button
                 type="button"
+                aria-label={t('关闭')}
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors"
+                className="shrink-0 p-1 -mr-1 -mt-0.5 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* 电脑当前可用内存透视 */}
-            <div className="mb-3 px-2.5 py-1.5 rounded-lg bg-muted/40 text-xs text-muted-foreground flex items-center justify-between">
-              <span>
+            {/* 电脑当前可用内存透视：多语言下允许状态徽章自然换行，长句型译文可在胶囊内优雅折行 */}
+            <div className="mb-3 px-3 py-2 rounded-lg bg-muted/40 border border-border/30 text-xs flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 shrink-0">
+              <span className="text-foreground/85 font-medium leading-snug i18n-wrap-text tabular-nums">
                 {t('电脑当前可用内存: {mem}', {
                   mem: formatMemoryBytes(snapshot?.availableMemoryBytes)
                 })}
               </span>
               {snapshot?.isMemoryPressured ? (
-                <span className="text-amber-500 font-medium">{t('(已触发低内存保护)')}</span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-lg max-w-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px] font-medium leading-snug i18n-wrap-text">
+                  {t('(已触发低内存保护)')}
+                </span>
               ) : hibernatedModules.length > 0 ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-lg max-w-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium leading-snug i18n-wrap-text">
                   {t('(处于闲置节能)')}
                 </span>
               ) : null}
             </div>
 
-            {/* 模块列表分区 */}
-            <div className="space-y-3 max-h-64 overflow-y-auto pr-1 text-xs">
+            {/* 模块列表分区：保底最小高度避免矮视口塌缩为 0px，同时常规视口保持内部独立滚动 */}
+            <div className="space-y-3 min-h-[7.5rem] flex-1 overflow-y-auto pr-0.5 text-xs">
               {/* 🟢 正在内存运行 */}
               {residentModules.length > 0 && (
                 <div>
-                  <div className="font-medium text-foreground flex items-center justify-between mb-1">
-                    <span className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                      <span>{t('正在内存运行')}</span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-1.5">
+                    <span className="flex items-center gap-1.5 min-w-0 font-medium text-foreground">
+                      <span
+                        className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="leading-snug i18n-wrap-text">{t('正在内存运行')}</span>
                     </span>
-                    <span className="text-muted-foreground/80 font-normal">
+                    <span className="text-[11px] text-muted-foreground/85 font-normal max-w-full i18n-wrap-text tabular-nums">
                       {t('合计占用: 约 {size}', { size: formatMemoryBytes(totalResidentBytes) })}
                     </span>
                   </div>
-                  <ul className="space-y-1 pl-3 text-muted-foreground">
+                  <ul className="space-y-1.5">
                     {residentModules.map(m => {
                       const kindLabel =
                         (m.effectiveMemoryKind ?? m.defaultMemoryKind) === 'vram'
@@ -348,16 +374,29 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
                           : t('内存')
                       const bytes = getModuleMemoryBytes(m)
                       return (
-                        <li key={m.id} className="flex items-center justify-between py-0.5">
-                          <span>• {getModuleDisplayName(m)}</span>
-                          <span className="opacity-75 flex items-center gap-1.5">
-                            <span>
+                        <li
+                          key={m.id}
+                          data-testid="energy-module-item"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-muted/25 px-2.5 py-1.5 border border-border/30"
+                        >
+                          <span className="flex items-start gap-1.5 min-w-0 flex-1 basis-32 text-foreground/85 leading-snug">
+                            <span
+                              className="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500/70 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="i18n-wrap-text">{getModuleDisplayName(m)}</span>
+                          </span>
+                          <span
+                            data-testid="energy-module-meta"
+                            className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 max-w-full tabular-nums"
+                          >
+                            <span className="text-[11px] text-muted-foreground max-w-full i18n-wrap-text text-right">
                               {t('约 {size} {kind}', {
                                 size: formatMemoryBytes(bytes),
                                 kind: kindLabel
                               })}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-600 dark:text-sky-400 font-medium border border-blue-500/20 i18n-expand-fit">
+                            <span className="text-[10px] leading-none px-1.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-sky-400 font-medium border border-blue-500/20 i18n-expand-fit">
                               {t('运行中')}
                             </span>
                           </span>
@@ -371,16 +410,18 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
               {/* 💤 已休眠节能 */}
               {hibernatedModules.length > 0 && (
                 <div>
-                  <div className="font-medium text-foreground flex items-center justify-between mb-1">
-                    <span className="flex items-center gap-1 text-muted-foreground">
-                      <span>💤</span>
-                      <span>{t('已休眠节能')}</span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-1.5">
+                    <span className="flex items-center gap-1.5 min-w-0 font-medium text-muted-foreground">
+                      <span className="shrink-0" aria-hidden="true">
+                        💤
+                      </span>
+                      <span className="leading-snug i18n-wrap-text">{t('已休眠节能')}</span>
                     </span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                    <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium max-w-full i18n-wrap-text tabular-nums">
                       {t('合计释放: 约 {size}', { size: formatMemoryBytes(totalSavedBytes) })}
                     </span>
                   </div>
-                  <ul className="space-y-1 pl-3 text-muted-foreground">
+                  <ul className="space-y-1.5">
                     {hibernatedModules.map(m => {
                       const kindLabel =
                         (m.effectiveMemoryKind ?? m.defaultMemoryKind) === 'vram'
@@ -388,16 +429,29 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
                           : t('内存')
                       const bytes = getModuleMemoryBytes(m)
                       return (
-                        <li key={m.id} className="flex items-center justify-between py-0.5">
-                          <span>• {getModuleDisplayName(m)}</span>
-                          <span className="text-emerald-600/90 dark:text-emerald-400/90 font-medium flex items-center gap-1.5">
-                            <span>
+                        <li
+                          key={m.id}
+                          data-testid="energy-module-item"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-muted/25 px-2.5 py-1.5 border border-border/30"
+                        >
+                          <span className="flex items-start gap-1.5 min-w-0 flex-1 basis-32 text-foreground/85 leading-snug">
+                            <span
+                              className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500/60 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="i18n-wrap-text">{getModuleDisplayName(m)}</span>
+                          </span>
+                          <span
+                            data-testid="energy-module-meta"
+                            className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 max-w-full tabular-nums"
+                          >
+                            <span className="text-[11px] text-emerald-600/90 dark:text-emerald-400/90 font-medium max-w-full i18n-wrap-text text-right">
                               {t('约 {size} {kind}', {
                                 size: formatMemoryBytes(bytes),
                                 kind: kindLabel
                               })}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 i18n-expand-fit">
+                            <span className="text-[10px] leading-none px-1.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium border border-emerald-500/20 i18n-expand-fit">
                               {t('已释放')}
                             </span>
                           </span>
@@ -410,24 +464,36 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
 
               {/* ⚠️ 运行异常 */}
               {errorModules.length > 0 && (
-                <div className="pt-1 border-t border-border/30">
-                  <div className="font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1 mb-1">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>{t('运行异常 (点击可重试)')}</span>
+                <div className="pt-2 border-t border-border/30">
+                  <div className="font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1.5 mb-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="leading-snug i18n-wrap-text">
+                      {t('运行异常 (点击可重试)')}
+                    </span>
                   </div>
-                  <ul className="space-y-1.5 pl-3">
+                  <ul className="space-y-1.5">
                     {errorModules.map(m => (
-                      <li key={m.id} className="flex items-center justify-between gap-2">
-                        <span className="text-muted-foreground truncate">
-                          • {getModuleDisplayName(m)}
+                      <li
+                        key={m.id}
+                        data-testid="energy-error-module-item"
+                        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-lg bg-amber-500/5 border border-amber-500/20 px-2.5 py-1.5"
+                      >
+                        <span className="flex items-start gap-1.5 min-w-0 flex-1 basis-32 text-foreground/85 leading-snug">
+                          <span
+                            className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500/80 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="i18n-wrap-text">{getModuleDisplayName(m)}</span>
                         </span>
                         <button
                           type="button"
                           disabled={retryingTarget === m.id}
                           onClick={() => handleRetry(m.id)}
-                          className="px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-medium text-xs transition-colors shrink-0 flex items-center gap-1"
+                          className="ml-auto max-w-full px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-medium text-xs transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 i18n-expand-fit"
                         >
-                          {retryingTarget === m.id && <Loader2 className="w-3 h-3 animate-spin" />}
+                          {retryingTarget === m.id && (
+                            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                          )}
                           <span>{t('重试')}</span>
                         </button>
                       </li>
@@ -439,35 +505,37 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
 
             {/* 未决异常提示 */}
             {gauges.hasUncertainMemoryModules && (
-              <div className="mt-2.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 shrink-0" />
-                <span>{t('部分内存占用正在确认中')}</span>
+              <div className="mt-2.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs flex items-start gap-1.5 shrink-0">
+                <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span className="leading-snug i18n-wrap-text">{t('部分内存占用正在确认中')}</span>
               </div>
             )}
 
             {/* 底部大白话提示 */}
-            <div className="mt-3 pt-2.5 border-t border-border/40 text-[11px] text-muted-foreground/70 leading-relaxed flex items-start gap-1">
+            <div className="mt-3 pt-2.5 border-t border-border/40 text-[11px] text-muted-foreground/80 leading-relaxed flex items-start gap-1.5 shrink-0">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span>{t('闲置时自动休眠，首次使用短暂加载，后续无需等待。')}</span>
+              <span className="i18n-wrap-text">
+                {t('闲置时自动休眠，首次使用短暂加载，后续无需等待。')}
+              </span>
             </div>
 
             {/* 一键释放单按钮 */}
-            <div className="mt-3">
+            <div className="mt-3 shrink-0">
               <button
                 type="button"
                 disabled={isReclaiming}
                 onClick={handleReclaimAll}
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs leading-snug transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isReclaiming ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>{t('正在释放...')}</span>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span className="i18n-wrap-text text-center">{t('正在释放...')}</span>
                   </>
                 ) : (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>{t('一键释放可休眠内存')}</span>
+                    <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                    <span className="i18n-wrap-text text-center">{t('一键释放可休眠内存')}</span>
                   </>
                 )}
               </button>

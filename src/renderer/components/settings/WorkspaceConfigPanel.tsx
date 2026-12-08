@@ -13,6 +13,7 @@ import { mapIntentToParameters } from '@firefly/shared'
 import { useTierStore } from '../../stores/tier-store'
 import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
+import { resolveLocalizedPluginDisplay } from '../../stores/plugin-center-store.support'
 import { Card } from '../ui/card'
 import { Button } from '../ui/button'
 import { Label } from '../ui/label'
@@ -145,16 +146,12 @@ export const WorkspaceConfigPanel: React.FC<WorkspaceConfigPanelProps> = ({
     )
   }, [pluginModules])
 
-  const currentEngineDisplayName = useMemo(() => {
-    if (activeBaseEmbeddingModule?.name) {
-      return activeBaseEmbeddingModule.name
-    }
-    const globalProfile = getConfigValue<string>('AI_EMBEDDING_PROFILE')
-    if (globalProfile === 'gemma_unified') {
-      return t('高精度全能语义搜索')
-    }
-    return t('经典轻量语义搜索')
-  }, [activeBaseEmbeddingModule, getConfigValue])
+  // 当前生效的基础语义检索引擎展示名（每次渲染按当前语言实时解析，避免 useMemo 缓存旧语种文案）
+  const currentEngineDisplayName = activeBaseEmbeddingModule
+    ? resolveLocalizedPluginDisplay(activeBaseEmbeddingModule).name
+    : getConfigValue<string>('AI_EMBEDDING_PROFILE') === 'gemma_unified'
+      ? t('高精度全能语义搜索')
+      : t('经典轻量语义搜索')
 
   const handleJumpToPlugins = useCallback(() => {
     void useSettingsStore.getState().closeWorkspaceSettings()
