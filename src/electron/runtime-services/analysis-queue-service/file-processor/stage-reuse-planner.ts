@@ -76,8 +76,7 @@ export function bumpRetagEpoch(db: any, fileFingerprint: string): number {
          WHERE file_fingerprint = ?`
       )
       .get(fileFingerprint) as
-      | { analysis_stats?: string | null; is_valid?: number; jtype?: string | null }
-      | undefined
+      { analysis_stats?: string | null; is_valid?: number; jtype?: string | null } | undefined
 
     if (!preRow) {
       return 0
@@ -194,8 +193,7 @@ export function validateRetagEpochStrict(
            AND json_type(fc.analysis_stats) = 'object'`
       )
       .get(fileFingerprint, fileFingerprint) as
-      | { cur_epoch?: number | null; has_ws?: number }
-      | undefined
+      { cur_epoch?: number | null; has_ws?: number } | undefined
     if (!row || row.has_ws !== 1) return false
     return row.cur_epoch === expectedEpoch
   } catch (err) {
@@ -1115,6 +1113,8 @@ function evaluateRowCompleteness(ctx: {
     }
   } else if (
     category === FileCategory.DOCUMENT ||
+    category === FileCategory.OFFICE ||
+    category === FileCategory.EBOOK ||
     category === FileCategory.TEXT ||
     category === FileCategory.CODE
   ) {
@@ -1173,6 +1173,8 @@ function evaluateRowCompleteness(ctx: {
 
   if (
     category === FileCategory.DOCUMENT ||
+    category === FileCategory.OFFICE ||
+    category === FileCategory.EBOOK ||
     category === FileCategory.TEXT ||
     category === FileCategory.CODE
   ) {

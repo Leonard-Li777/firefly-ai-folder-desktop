@@ -18,11 +18,13 @@ import { userTierService } from '../user-tier/user-tier-service'
 import { subscribeRuntimeContextChange } from './workspace-runtime-context-bus'
 import {
   countRecoverableByCategory,
+  buildLightScanOptionsFromEffectiveConfig,
   listRecoverableFilesPrecise,
   clearRecoverableFiles,
   dismissRecoveryBanner,
   isRecoveryBannerSilenced,
   enqueueRecovery,
+  type LightScanCapabilityOptions,
   type RecoveryQueueResult
 } from './workspace-recovery-queue-service'
 
@@ -141,7 +143,10 @@ export class WorkspaceRuntimeContextService {
     }
   }
 
-  getSnapshotEnvelope(workspaceId?: number | null): WorkspaceRuntimeContextSnapshotEnvelope {
+  getSnapshotEnvelope(
+    workspaceId?: number | null,
+    scanOptions?: LightScanCapabilityOptions
+  ): WorkspaceRuntimeContextSnapshotEnvelope {
     let recoverableCount: number | undefined
     let recoverableNonVideoCount: number | undefined
     let recoverablePendingVideoCount: number | undefined
@@ -152,7 +157,10 @@ export class WorkspaceRuntimeContextService {
       const isFreeTier =
         this.snapshot.tierReady === false ||
         !['pro', 'enterprise', 'agent', 'max'].includes(tierStr)
-      const counts = countRecoverableByCategory(databaseService.db, workspaceId, { isFreeTier })
+      const counts = countRecoverableByCategory(databaseService.db, workspaceId, {
+        isFreeTier,
+        ...scanOptions
+      })
       // 横幅 24h 静默：关闭后 24h 内即使有新文件进入待补也不再计为可提醒，
       // 三类计数一律归零，使前端横幅不显示；设置页清单仍可见（不受静默影响）。
       if (isRecoveryBannerSilenced(databaseService.db, workspaceId)) {
@@ -184,7 +192,24 @@ export class WorkspaceRuntimeContextService {
       WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_CHANNEL,
       async (_event, workspaceId?: number | null) => {
         await this.refresh()
-        return this.getSnapshotEnvelope(workspaceId)
+        let scanOptions: LightScanCapabilityOptions | undefined
+        if (workspaceId != null && databaseService.db) {
+          try {
+            const { resolveWorkspaceEffectiveConfig } = await import('./workspace-analysis-context')
+            const effectiveConfig = await resolveWorkspaceEffectiveConfig(workspaceId)
+            scanOptions = buildLightScanOptionsFromEffectiveConfig(
+              effectiveConfig,
+              userTierService.getCachedData?.()?.computed_limits
+            )
+          } catch (error) {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[WorkspaceRuntimeContext] 解析工作区 ${workspaceId} 有效配置失败，横幅计数降级默认轻量扫描口径:`,
+              error
+            )
+          }
+        }
+        return this.getSnapshotEnvelope(workspaceId, scanOptions)
       }
     )
 

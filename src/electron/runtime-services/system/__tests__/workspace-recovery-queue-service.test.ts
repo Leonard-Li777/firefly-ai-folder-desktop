@@ -48,6 +48,7 @@ vi.mock('../../user-tier/user-tier-service', () => ({
 
 import {
   scanRecoverableFilesLight,
+  countRecoverableByCategory,
   listRecoverableFilesPrecise,
   enqueueRecovery,
   clearRecoverableFiles
@@ -360,5 +361,90 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     expect(lightItems.map(it => it.workspaceFileId)).toEqual([711])
     expect(lightItems[0].isPendingVideo).toBe(true)
     expect(lightItems[0].missingReasons).toEqual(['pending_video'])
+  })
+
+  it('Bug-06: 非文档/文本/代码分类（如 .lnk/.exe/.zip）无 content 时不得误判为 missing_document_content', () => {
+    const nonDocFiles = [
+      { id: 801, fp: 'fp_lnk_1', path: 'F:/Desktop/Chrome.lnk', name: 'Chrome.lnk', ext: '.lnk' },
+      { id: 802, fp: 'fp_exe_1', path: 'F:/Desktop/setup.exe', name: 'setup.exe', ext: '.exe' },
+      { id: 803, fp: 'fp_zip_1', path: 'F:/Desktop/backup.zip', name: 'backup.zip', ext: '.zip' }
+    ]
+    for (const f of nonDocFiles) {
+      db.prepare(
+        'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+      ).run(f.fp, f.name, 2048, f.ext)
+      db.prepare(
+        'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(f.id, f.fp, 1, 10, f.path, f.name, 2048)
+      db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run(f.fp)
+    }
+
+    const items = scanRecoverableFilesLight(db, 1)
+    expect(items).toHaveLength(0)
+
+    const counts = countRecoverableByCategory(db, 1)
+    expect(counts).toEqual({ nonVideoCount: 0, pendingVideoCount: 0, totalCount: 0 })
+  })
+
+  it('Bug-07: 轻量扫描严格遵循能力开关与有效视频时长上限门控，与精确清单口径一致', () => {
+    const now = Date.now()
+    // 1. .docx 有正文但无封面（关闭 enableOfficeCover 时不应计数）
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_docx_nocover', 'report.docx', 4096, '.docx')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).run(811, 'fp_docx_nocover', 1, 10, 'D:/ws/report.docx', 'report.docx', 4096)
+    db.prepare('INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)').run(
+      'fp_docx_nocover',
+      '正文内容'
+    )
+
+    // 2. .png 有缩略图但无 OCR（关闭 enableImageOcr 时不应计数）
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_img_noocr', 'photo.png', 4096, '.png')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(812, 'fp_img_noocr', 1, 10, 'D:/ws/photo.png', 'photo.png', 4096, 'thumb.jpg')
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_img_noocr')
+
+    // 3. .mp4 无 ASR 且仅有超出 effectiveVideoLimitSec=300 的 pending 切片（start_pts_sec=300）
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_vid_capped', 'clip.mp4', 90_000_000, '.mp4')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).run(813, 'fp_vid_capped', 1, 10, 'D:/ws/clip.mp4', 'clip.mp4', 90_000_000)
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_vid_capped')
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_cap_0', 'fp_vid_capped', 0, 0, 300, 'completed', 'h1', now, now)
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_cap_1', 'fp_vid_capped', 1, 300, 600, 'pending', 'h1', now, now)
+
+    // 关闭对应能力 + 上限 300s：三者全部为 0
+    const gatedCounts = countRecoverableByCategory(db, 1, {
+      enableOfficeCover: false,
+      enableImageOcr: false,
+      asrEffectivelyEnabled: false,
+      videoVisualAnalysisEnabled: true,
+      effectiveVideoLimitSec: 300
+    })
+    expect(gatedCounts).toEqual({ nonVideoCount: 0, pendingVideoCount: 0, totalCount: 0 })
+
+    // 开启能力 + 上限 600s：三者全部命中（2 非视频 + 1 待续跑长视频）
+    const enabledCounts = countRecoverableByCategory(db, 1, {
+      enableOfficeCover: true,
+      enableImageOcr: true,
+      asrEffectivelyEnabled: true,
+      videoAsrDurationSec: 60,
+      videoVisualAnalysisEnabled: true,
+      effectiveVideoLimitSec: 600
+    })
+    expect(enabledCounts).toEqual({ nonVideoCount: 2, pendingVideoCount: 1, totalCount: 3 })
   })
 })
