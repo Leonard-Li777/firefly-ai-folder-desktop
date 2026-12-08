@@ -2,7 +2,13 @@
  * 双引擎独立热更新 — 常量与类型定义
  */
 
-import type { HotEngineEnvelope, HotEngineId, HotSwapResult } from '@firefly/shared'
+import type {
+  HotEngineEnvelope,
+  HotEngineId,
+  HotSwapResult,
+  HotUpdateRootState,
+  SlotRecord
+} from '@firefly/shared'
 
 export const HOT_ENVELOPE_BASE_URL = 'https://download.iocn.cn/firefly-resources/hot-engines'
 export const HOT_ARCHIVE_R2_BASE = 'https://download.iocn.cn/firefly-resources'
@@ -14,7 +20,9 @@ export const ORPHAN_STAGING_TTL_MS = 30 * 60 * 1000
 export const CONTRACT_FAILURE_BASE_BACKOFF_MS = 6 * 60 * 60 * 1000
 export const CONTRACT_FAILURE_MAX_BACKOFF_MS = 24 * 60 * 60 * 1000
 export const TRANSIENT_FAILURE_BASE_BACKOFF_MS = 5 * 60 * 1000
-export const TRANSIENT_FAILURE_MAX_BACKOFF_MS = 15 * 60 * 1000
+export const TRANSIENT_FAILURE_MAX_BACKOFF_MS = 30 * 60 * 1000
+export const DEFECTIVE_PACKAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+export const COLD_START_STALE_TEMP_TTL_MS = 24 * 60 * 60 * 1000
 export const AV_RENAME_BACKOFF_MS = [50, 150, 400, 1000] as const
 export const AV_TRANSIENT_CODES = new Set(['EPERM', 'EACCES', 'EBUSY'])
 
@@ -63,6 +71,35 @@ export interface BaselineVerifyResult {
   ok: boolean
   errors: string[]
   baselineExePath: string
+}
+
+export interface DefectivePackageRecord {
+  version: string
+  platform: string
+  arch: string
+  digestOrSize: string
+  reason: string
+  recordedAt: number
+  expiresAt: number
+}
+
+export interface PersistedHotUpdateRootState extends HotUpdateRootState {
+  defectivePackages?: Partial<Record<HotEngineId, DefectivePackageRecord[]>>
+}
+
+export interface SlotMetaRecord {
+  version: string
+  sha256: string
+  platform: string
+  arch: string
+  installedAt: string
+}
+
+export interface BackgroundRepairOutcome {
+  engineId: HotEngineId
+  status: 'repaired' | 'repair_superseded' | 'failed'
+  reason?: string
+  slot?: SlotRecord
 }
 
 export interface EngineHotUpdateServiceOptions {

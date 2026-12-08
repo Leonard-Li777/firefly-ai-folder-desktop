@@ -20,13 +20,18 @@ import {
 } from '@firefly/shared'
 import {
   AV_RENAME_BACKOFF_MS,
+  COLD_START_STALE_TEMP_TTL_MS,
+  DEFECTIVE_PACKAGE_TTL_MS,
   ORPHAN_STAGING_TTL_MS,
   type BaselineVerifyResult,
+  type DefectivePackageRecord,
   type EngineHotUpdateServiceOptions,
   type EngineRuntimeAdapter,
   type HotUpdateCheckOutcome,
-  type NegativeCacheEntry
+  type NegativeCacheEntry,
+  type PersistedHotUpdateRootState
 } from './types'
+import { chmodAndRemoveRecursive, WIN_ARCHIVE_TEMP_SUFFIX_RE } from './archive-extract-safe'
 import {
   getPlatformName,
   pathExists,
@@ -37,7 +42,7 @@ import {
 
 export abstract class EngineHotUpdateBase {
   protected watchdog: HotSwapWatchdogController | null = null
-  protected state: HotUpdateRootState
+  protected state: PersistedHotUpdateRootState
   protected readonly stateFilePath: string | null
   protected readonly slotsRootDir: string
   protected readonly bundledResourcesDir: string | null
@@ -46,6 +51,8 @@ export abstract class EngineHotUpdateBase {
   protected readonly adapters = new Map<HotEngineId, EngineRuntimeAdapter>()
   protected readonly activeExecutableOverrides = new Map<HotEngineId, string>()
   protected readonly inFlightChecks = new Map<HotEngineId, Promise<HotUpdateCheckOutcome>>()
+  protected readonly engineOperationQueues = new Map<HotEngineId, Promise<void>>()
+  protected readonly inFlightVersionOps = new Map<string, Promise<unknown>>()
   protected readonly negativeCache = new Map<HotEngineId, NegativeCacheEntry>()
   protected readonly fetchEnvelopeFn: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
   protected readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
@@ -99,13 +106,135 @@ export abstract class EngineHotUpdateBase {
     }
   }
 
-
   public isDisabled(): boolean {
     return this.serviceDisabled
   }
 
   public isReconcileReady(): boolean {
     return this.reconcileReady
+  }
+
+  /**
+   * 引擎启动前或外部热更入口等待启动对账完成（永不 reject）
+   */
+  public async waitForStartupReconcile(): Promise<void> {
+    if (this.startupReconcilePromise) {
+      await this.startupReconcilePromise.catch(() => {})
+    }
+  }
+
+  /**
+   * Per-engine 操作级串行队列（拒绝续链，保证上一任务异常不毒化后续任务；去重键含操作类型维度）
+   */
+  protected enqueueEngineOperation<T>(
+    engineId: HotEngineId,
+    op: () => Promise<T>,
+    dedupTag?: string
+  ): Promise<T> {
+    const dedupKey = dedupTag ? `${engineId}:${dedupTag}` : null
+    if (dedupKey) {
+      const existing = this.inFlightVersionOps.get(dedupKey)
+      if (existing) {
+        return existing as Promise<T>
+      }
+    }
+
+    const prev = this.engineOperationQueues.get(engineId) ?? Promise.resolve()
+    const run = prev.catch(() => {}).then(op)
+    this.engineOperationQueues.set(
+      engineId,
+      run.then(
+        () => {},
+        () => {}
+      )
+    )
+
+    if (dedupKey) {
+      this.inFlightVersionOps.set(dedupKey, run)
+      const cleanup = () => {
+        if (this.inFlightVersionOps.get(dedupKey) === run) {
+          this.inFlightVersionOps.delete(dedupKey)
+        }
+      }
+      run.then(cleanup, cleanup)
+    }
+
+    return run
+  }
+
+  /**
+   * 网络恢复事件回调：清空瞬态/回退类进程内负缓存，允许立即重试
+   */
+  public clearTransientNegativeCache(engineId?: HotEngineId): void {
+    if (engineId) {
+      const entry = this.negativeCache.get(engineId)
+      if (entry && entry.kind === 'transientFailure') {
+        this.negativeCache.delete(engineId)
+      }
+      return
+    }
+    for (const [id, entry] of this.negativeCache.entries()) {
+      if (entry.kind === 'transientFailure') {
+        this.negativeCache.delete(id)
+      }
+    }
+  }
+
+  /**
+   * 仅对包级确定性缺陷持久化至存活引擎级元数据（7 天 TTL，写失败仅 WARN 不阻断）
+   */
+  protected async recordDefectivePackage(
+    engineId: HotEngineId,
+    record: Omit<DefectivePackageRecord, 'recordedAt' | 'expiresAt'>,
+    nowMs: number = Date.now()
+  ): Promise<void> {
+    if (!this.state.defectivePackages) {
+      this.state.defectivePackages = {}
+    }
+    const existing = (this.state.defectivePackages[engineId] ?? []).filter(r => r.expiresAt > nowMs)
+    const filtered = existing.filter(
+      r =>
+        !(
+          r.version === record.version &&
+          r.platform === record.platform &&
+          r.arch === record.arch &&
+          r.digestOrSize === record.digestOrSize
+        )
+    )
+    filtered.push({
+      ...record,
+      recordedAt: nowMs,
+      expiresAt: nowMs + DEFECTIVE_PACKAGE_TTL_MS
+    })
+    this.state.defectivePackages[engineId] = filtered
+    await this.persistState()
+  }
+
+  /**
+   * 查询未过期的持久化包级确定性缺陷记录
+   */
+  public findActiveDefectivePackage(
+    engineId: HotEngineId,
+    query: { version: string; platform: string; arch: string; digestOrSize: string; nowMs?: number }
+  ): DefectivePackageRecord | null {
+    const nowMs = query.nowMs ?? Date.now()
+    const list = this.state.defectivePackages?.[engineId] ?? []
+    for (const r of list) {
+      if (
+        r.expiresAt > nowMs &&
+        r.version === query.version &&
+        r.platform === query.platform &&
+        r.arch === query.arch &&
+        r.digestOrSize === query.digestOrSize
+      ) {
+        return r
+      }
+    }
+    return null
+  }
+
+  public getDefectivePackages(engineId: HotEngineId): DefectivePackageRecord[] {
+    return [...(this.state.defectivePackages?.[engineId] ?? [])]
   }
 
   protected resolveDesktopVersion(): string {
@@ -202,7 +331,7 @@ export abstract class EngineHotUpdateBase {
     }
   }
 
-  private createDefaultRootState(desktopAppVersion: string): HotUpdateRootState {
+  private createDefaultRootState(desktopAppVersion: string): PersistedHotUpdateRootState {
     const mk = () =>
       typeof createDefaultEngineState === 'function'
         ? createDefaultEngineState()
@@ -226,7 +355,8 @@ export abstract class EngineHotUpdateBase {
       engines: {
         'firefly-omni': mk(),
         'firefly-ai-engine': mk()
-      }
+      },
+      defectivePackages: {}
     }
   }
 
@@ -250,14 +380,14 @@ export abstract class EngineHotUpdateBase {
     return this.stateLoadPromise
   }
 
-  private async loadState(desktopAppVersion: string): Promise<HotUpdateRootState> {
+  private async loadState(desktopAppVersion: string): Promise<PersistedHotUpdateRootState> {
     if (!this.stateFilePath || !(await pathExists(this.stateFilePath))) {
       return this.createDefaultRootState(desktopAppVersion)
     }
     try {
       const parsed = JSON.parse(
         await fs.promises.readFile(this.stateFilePath, 'utf8')
-      ) as HotUpdateRootState
+      ) as PersistedHotUpdateRootState
       if (parsed?.schemaVersion === 1 && parsed.engines) {
         return {
           schemaVersion: 1,
@@ -265,7 +395,8 @@ export abstract class EngineHotUpdateBase {
           engines: {
             'firefly-omni': parsed.engines['firefly-omni'] || createDefaultEngineState(),
             'firefly-ai-engine': parsed.engines['firefly-ai-engine'] || createDefaultEngineState()
-          }
+          },
+          defectivePackages: parsed.defectivePackages || {}
         }
       }
     } catch (err) {
@@ -390,7 +521,10 @@ export abstract class EngineHotUpdateBase {
   }
 
   /**
-   * 启动期清扫早于 30 分钟的孤儿 .s-* / .trash-* / *.fftmp-*（永不删除 activeSlot / previousSlot）
+   * 冷启动惰性 GC：
+   * 1. 对 *.old-<8hex> 先执行 recover-first：若对应目标 X 缺失，则 rename(old -> X) 恢复而不删除唯一存活副本；
+   * 2. 仅当 X 已存在时，才清理 mtime > 24h 的 *.tmp-* / *.old-* / *.orphan-* / *.probe-*；
+   * 3. 继续清扫早于 30 分钟的孤儿 .s-* / .trash-* / .staging-* / *.fftmp-*（永不删除 activeSlot / previousSlot 与符号链接）。
    */
   public async cleanupOrphanStagingDirs(nowMs: number = Date.now()): Promise<void> {
     if (this.serviceDisabled || !this.slotsRootDir || !(await pathExists(this.slotsRootDir))) return
@@ -403,24 +537,85 @@ export abstract class EngineHotUpdateBase {
         protectedDirs.add(path.resolve(st.previousSlot.slotDir).toLowerCase())
     }
 
+    const oldSuffixRe = /^(.+)\.old-[0-9a-f]{8}$/
+
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
       const engineRoot = path.join(this.slotsRootDir, engineId)
       if (!(await pathExists(engineRoot))) continue
       try {
-        for (const ent of await fs.promises.readdir(engineRoot, { withFileTypes: true })) {
+        const entries = await fs.promises.readdir(engineRoot, { withFileTypes: true })
+        // 1) 先收集所有 *.old-<8hex> 并按 mtimeMs 降序执行 recover-first（优先恢复最新备份，避免多份备份乱序）
+        const oldCandidates: Array<{
+          name: string
+          baseName: string
+          full: string
+          mtimeMs: number
+        }> = []
+        const otherEntries: fs.Dirent[] = []
+        for (const ent of entries) {
+          const full = path.join(engineRoot, ent.name)
+          if (protectedDirs.has(path.resolve(full).toLowerCase())) continue
+          const oldMatch = oldSuffixRe.exec(ent.name)
+          if (oldMatch) {
+            try {
+              const st = await fs.promises.lstat(full)
+              if (st.isSymbolicLink()) continue
+              oldCandidates.push({
+                name: ent.name,
+                baseName: oldMatch[1],
+                full,
+                mtimeMs: st.mtimeMs
+              })
+            } catch {}
+          } else {
+            otherEntries.push(ent)
+          }
+        }
+        oldCandidates.sort((a, b) => b.mtimeMs - a.mtimeMs)
+        for (const item of oldCandidates) {
+          try {
+            const originalPath = path.join(engineRoot, item.baseName)
+            if (!(await pathExists(originalPath))) {
+              await renameWithAvRetry(item.full, originalPath, this.renameFn, this.avBackoffMs)
+              logger.warn(
+                LogCategory.SYSTEM,
+                `[EngineHotUpdate] 冷启动 recover-first 已恢复孤立备份目录: ${item.name} -> ${item.baseName}`
+              )
+              continue
+            }
+            if (nowMs - item.mtimeMs >= COLD_START_STALE_TEMP_TTL_MS) {
+              await chmodAndRemoveRecursive(item.full)
+            }
+          } catch {}
+        }
+
+        for (const ent of otherEntries) {
+          const full = path.join(engineRoot, ent.name)
+
+          // 2) 统一临时/孤儿/探针后缀（24h TTL）
+          if (WIN_ARCHIVE_TEMP_SUFFIX_RE.test(ent.name)) {
+            try {
+              const st = await fs.promises.lstat(full)
+              if (st.isSymbolicLink()) continue
+              if (nowMs - st.mtimeMs >= COLD_START_STALE_TEMP_TTL_MS) {
+                await chmodAndRemoveRecursive(full)
+              }
+            } catch {}
+            continue
+          }
+
+          // 3) 历史 .s-* / .trash-* / .staging-* / *.fftmp-*（30m TTL）
           const isOrphanCandidate =
             ent.name.startsWith('.s-') ||
             ent.name.startsWith('.trash-') ||
             ent.name.startsWith('.staging-') ||
             ent.name.includes('.fftmp-')
           if (!isOrphanCandidate) continue
-          const full = path.join(engineRoot, ent.name)
-          if (protectedDirs.has(path.resolve(full).toLowerCase())) continue
           try {
             const st = await fs.promises.lstat(full)
             if (st.isSymbolicLink()) continue
             if (nowMs - st.mtimeMs >= ORPHAN_STAGING_TTL_MS) {
-              await fs.promises.rm(full, { recursive: true, force: true })
+              await chmodAndRemoveRecursive(full)
             }
           } catch {}
         }

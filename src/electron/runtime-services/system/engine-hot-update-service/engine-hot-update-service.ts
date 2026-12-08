@@ -5,8 +5,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as crypto from 'node:crypto'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 import {
   logger,
   LogCategory,
@@ -16,6 +14,7 @@ import {
   checkDiskSpace,
   evaluateHotEngineEnvelope,
   verifyCompanionClosure,
+  detectEngineLayout,
   normalizeEngineVersion,
   DESKTOP_ENGINE_CONTRACT_RANGE,
   evaluateEngineCompatibility,
@@ -38,12 +37,13 @@ import {
   TRANSIENT_FAILURE_MAX_BACKOFF_MS,
   type FailureKind,
   type HotUpdateCheckOutcome,
-  type NegativeCacheEntry
+  type NegativeCacheEntry,
+  type SlotMetaRecord
 } from './types'
 import {
   collectRelativeFilesInDir,
   getCurrentPlatformKey,
-  isContractFailureError,
+  isDeterministicPackageDefectError,
   isTransientIoError,
   pathExists,
   readVcrtVersionsInDir,
@@ -52,9 +52,8 @@ import {
   verifyBaselineCompanions,
   verifyEngineDownloaderVcrtInSlot
 } from './vcrt-and-companions'
-import { EngineHotUpdateReconcile } from './engine-hot-update-reconcile'
-
-const execFileAsync = promisify(execFile)
+import { extractArchiveSafe } from './archive-extract-safe'
+import { EngineHotUpdateReconcile, SLOT_META_FILENAME } from './engine-hot-update-reconcile'
 
 export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   private static instance: EngineHotUpdateService | null = null
@@ -82,9 +81,31 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   }
 
   /**
-   * 通过 HotSwapWatchdogController 执行单引擎全事务换装与失败回滚
+   * 对外换装入口：先等待启动对账完成，再经 per-engine 队列串行化（防与启动对账或后台修复并发冲突）
    */
   public async hotSwapEngine(
+    engineId: HotEngineId,
+    targetSlot: SlotRecord,
+    opts?: {
+      watchdogMs?: number
+      graceMs?: number
+      rollbackBudgetMs?: number
+      filesInSlot?: string[]
+      vcrtVersions?: Record<string, PeFileInfo | null>
+    }
+  ): Promise<HotSwapResult> {
+    await this.waitForStartupReconcile()
+    return this.enqueueEngineOperation(
+      engineId,
+      () => this.hotSwapEngineInternal(engineId, targetSlot, opts),
+      `hotSwap:${targetSlot.version}`
+    )
+  }
+
+  /**
+   * 内部核心换装事务（供 reconcileActiveSlotsOnStartup / enqueueBackgroundRepair 直接调用，杜绝自环死锁）
+   */
+  protected async hotSwapEngineInternal(
     engineId: HotEngineId,
     targetSlot: SlotRecord,
     opts?: {
@@ -112,15 +133,27 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
         (engineId === 'firefly-omni' && this.platformOverride === 'win32'
           ? await readVcrtVersionsInDir(exeDir)
           : undefined)
+      const detectedLayout =
+        engineId === 'firefly-ai-engine' && targetSlotExists
+          ? detectEngineLayout(targetSlot.slotDir, this.platformOverride)
+          : undefined
       const closure = verifyCompanionClosure({
         engineId,
         platform: this.platformOverride,
         filesInSlot,
-        vcrtVersions
+        vcrtVersions,
+        ...(targetSlotExists ? { slotRoot: targetSlot.slotDir } : {}),
+        ...(engineId === 'firefly-ai-engine' && targetSlotExists
+          ? { engineLayout: detectedLayout }
+          : {})
       })
       const dlVcrtCheck =
         engineId === 'firefly-ai-engine' && targetSlotExists
-          ? await verifyEngineDownloaderVcrtInSlot(targetSlot.slotDir, this.platformOverride)
+          ? await verifyEngineDownloaderVcrtInSlot(
+              targetSlot.slotDir,
+              this.platformOverride,
+              detectedLayout
+            )
           : { ok: true, errors: [] }
       if (!closure.ok || !dlVcrtCheck.ok) {
         throw new Error(
@@ -298,7 +331,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   }
 
   /**
-   * 拉取并评估单个引擎热更新信封（带 per-engine inFlight 单飞去重与分级负缓存）
+   * 拉取并评估单个引擎热更新信封（等待启动对账 + per-engine 操作级串行队列 + inFlight 单飞去重与分级负缓存）
    */
   public async checkAndApplyHotUpdate(
     engineId: HotEngineId,
@@ -316,7 +349,12 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     const existing = this.inFlightChecks.get(engineId)
     if (existing) return existing
 
-    const run = this.executeCheckAndApplyHotUpdate(engineId, options).finally(() => {
+    const run = (async () => {
+      await this.waitForStartupReconcile()
+      return this.enqueueEngineOperation(engineId, () =>
+        this.executeCheckAndApplyHotUpdate(engineId, options)
+      )
+    })().finally(() => {
       if (this.inFlightChecks.get(engineId) === run) {
         this.inFlightChecks.delete(engineId)
       }
@@ -364,7 +402,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     }
 
     const platformKey = getCurrentPlatformKey(this.platformOverride)
-    const assetSha = envelope?.payload?.platforms?.[platformKey]?.sha256 || ''
+    const platformAsset = envelope?.payload?.platforms?.[platformKey]
+    const assetSha = platformAsset?.sha256 || ''
+    const digestOrSize = assetSha || String(platformAsset?.size ?? '')
     const envVersion = envelope?.payload?.version || ''
 
     // 分级负缓存判定：信封版本或归档 SHA 变化立即重置；transientFailure 支持 manual=true 绕过
@@ -380,6 +420,24 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
             action: 'skipped_or_rejected',
             reason: `negative_cache_${neg.kind}`
           }
+        }
+      }
+    }
+
+    // 7 天持久化包级确定性缺陷门禁（跨重启生效；仅当 version + platform + arch + digestOrSize 完全匹配且未过期时拦截）
+    if (envVersion && digestOrSize) {
+      const defective = this.findActiveDefectivePackage(engineId, {
+        version: envVersion,
+        platform: this.platformOverride,
+        arch: process.arch,
+        digestOrSize,
+        nowMs
+      })
+      if (defective) {
+        return {
+          engineId,
+          action: 'skipped_or_rejected',
+          reason: 'persisted_defective_package'
         }
       }
     }
@@ -482,11 +540,30 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     try {
       slot = await options.prepareSlot(envelope)
     } catch (err: any) {
-      const kind: FailureKind = isContractFailureError(err)
-        ? 'contractFailure'
-        : isTransientIoError(err)
-          ? 'transientFailure'
-          : 'contractFailure'
+      // 失败分类契约：
+      // - 仅包级确定性缺陷持久化至引擎级元数据（7 天 TTL）并记 contractFailure
+      // - 回退/环境/瞬态失败（PS 非 ASCII、路径超长、ExternalAttributes 缺失、AV 隔离/锁、超时、网络、ENOSPC）
+      //   一律仅入进程内 negativeCache（指数退避封顶 30 分钟，可被 manual/网络恢复绕过），绝不持久化拉黑
+      const isDeterministic = isDeterministicPackageDefectError(err)
+      const kind: FailureKind = isDeterministic ? 'contractFailure' : 'transientFailure'
+      if (isDeterministic && envVersion && digestOrSize) {
+        await this.recordDefectivePackage(
+          engineId,
+          {
+            version: envVersion,
+            platform: this.platformOverride,
+            arch: process.arch,
+            digestOrSize,
+            reason: String(err?.code || err?.message || err)
+          },
+          nowMs
+        )
+      } else if (isTransientIoError(err)) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineHotUpdate] ${engineId}@${envVersion} 命中回退/环境或瞬态失败，仅写入进程内退避缓存（不持久化 7 天拉黑）: ${err?.message ?? err}`
+        )
+      }
       this.recordNegativeCache(
         engineId,
         envVersion,
@@ -498,7 +575,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       throw err
     }
 
-    const swapResult = await this.hotSwapEngine(engineId, slot)
+    const swapResult = await this.hotSwapEngineInternal(engineId, slot)
     if (swapResult.swapped) {
       this.negativeCache.delete(engineId)
       engineState.lastSeq = envelope.seq
@@ -532,21 +609,11 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   }
 
   protected async extractArchive(archivePath: string, targetDir: string): Promise<void> {
-    await fs.promises.rm(targetDir, { recursive: true, force: true })
-    await fs.promises.mkdir(targetDir, { recursive: true })
-    if (archivePath.endsWith('.zip')) {
-      if (process.platform === 'win32') {
-        await execFileAsync('powershell', [
-          '-NoProfile',
-          '-Command',
-          `Expand-Archive -Path '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`
-        ])
-      } else {
-        await execFileAsync('unzip', ['-qo', archivePath, '-d', targetDir])
-      }
-    } else {
-      await execFileAsync('tar', ['-xzf', archivePath, '-C', targetDir])
-    }
+    await extractArchiveSafe(archivePath, targetDir, {
+      platform: this.platformOverride,
+      renameFn: this.renameFn,
+      avBackoffMs: this.avBackoffMs
+    })
   }
 
   private async safeRemoveStagingDir(stagingDir: string): Promise<void> {
@@ -614,7 +681,8 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       // 1. 解压至同卷短名 Staging 目录
       await this.extractArchiveFn(archivePath, stagingDir)
 
-      // 2. Phase 2 门控：若 payload.closure === 'self-contained'，仅 verify 不 heal
+      // 2. Phase 2 门控：单次调用 detectEngineLayout(stagingDir, platform) 传入双门禁；
+      //    若 payload.closure === 'self-contained'，仅 verify 不 heal
       const isSelfContained = envelope.payload.closure === 'self-contained'
       if (isSelfContained) {
         const filesInSlot = await collectRelativeFilesInDir(stagingDir)
@@ -627,15 +695,21 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
           engineId === 'firefly-omni' && this.platformOverride === 'win32'
             ? await readVcrtVersionsInDir(path.dirname(exePath))
             : undefined
+        const layout =
+          engineId === 'firefly-ai-engine'
+            ? detectEngineLayout(stagingDir, this.platformOverride)
+            : undefined
         const closure = verifyCompanionClosure({
           engineId,
           platform: this.platformOverride,
           filesInSlot,
-          vcrtVersions
+          vcrtVersions,
+          slotRoot: stagingDir,
+          ...(engineId === 'firefly-ai-engine' ? { engineLayout: layout } : {})
         })
         const dlVcrtCheck =
           engineId === 'firefly-ai-engine'
-            ? await verifyEngineDownloaderVcrtInSlot(stagingDir, this.platformOverride)
+            ? await verifyEngineDownloaderVcrtInSlot(stagingDir, this.platformOverride, layout)
             : { ok: true, errors: [] }
         if (!closure.ok || !dlVcrtCheck.ok) {
           throw Object.assign(
@@ -653,6 +727,21 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
         }
       }
 
+      const installedAt = new Date().toISOString()
+      // 写入权威槽位元数据 .slot-meta.json（供冷启动对账基于元数据做 semver 选择，不猜目录名）
+      const slotMeta: SlotMetaRecord = {
+        version: envelope.payload.version,
+        sha256: actualSha,
+        platform: this.platformOverride,
+        arch: process.arch,
+        installedAt
+      }
+      await fs.promises.writeFile(
+        path.join(stagingDir, SLOT_META_FILENAME),
+        JSON.stringify(slotMeta, null, 2),
+        'utf8'
+      )
+
       // 3. 原子提交：目标已存在时先只读验合法性（合格直接收养复用；不合格且非活动/回滚槽先改名 .trash-*）
       if (await pathExists(slotDir)) {
         const existingFiles = await collectRelativeFilesInDir(slotDir)
@@ -665,15 +754,21 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
           engineId === 'firefly-omni' && this.platformOverride === 'win32'
             ? await readVcrtVersionsInDir(path.dirname(existingExe))
             : undefined
+        const existingLayout =
+          engineId === 'firefly-ai-engine'
+            ? detectEngineLayout(slotDir, this.platformOverride)
+            : undefined
         const existingCheck = verifyCompanionClosure({
           engineId,
           platform: this.platformOverride,
           filesInSlot: existingFiles,
-          vcrtVersions: existingVcrt
+          vcrtVersions: existingVcrt,
+          slotRoot: slotDir,
+          ...(engineId === 'firefly-ai-engine' ? { engineLayout: existingLayout } : {})
         })
         const existingDlCheck =
           engineId === 'firefly-ai-engine'
-            ? await verifyEngineDownloaderVcrtInSlot(slotDir, this.platformOverride)
+            ? await verifyEngineDownloaderVcrtInSlot(slotDir, this.platformOverride, existingLayout)
             : { ok: true, errors: [] }
         if (existingCheck.ok && existingDlCheck.ok) {
           await this.safeRemoveStagingDir(stagingDir)
@@ -681,7 +776,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
             version: envelope.payload.version,
             sha256: actualSha,
             slotDir,
-            installedAt: new Date().toISOString()
+            installedAt
           }
         }
 
