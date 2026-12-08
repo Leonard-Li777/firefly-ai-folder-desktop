@@ -379,4 +379,155 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       ).toBe(false)
     })
   })
+
+  it('点击画面时间轴标签跳轴后触发 canplay 不会被初始 currentTime 拉回开头', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    api.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'omw.03793489.n',
+        tagName: 'mountain road',
+        viaParentCode: null,
+        frequency: 2,
+        maxConfidence: 0.9,
+        firstStartSec: 54,
+        timestamps: [{ chunkIndex: 10, startSec: 54, endSec: 58, confidence: 0.9 }]
+      }
+    ])
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+
+    try {
+      const { container } = render(
+        <FilePreview
+          filePath="D:/videos/ride.mp4"
+          fileName="ride.mp4"
+          extension="mp4"
+          currentTime={2}
+        />
+      )
+
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      Object.defineProperty(video, 'duration', { value: 240, configurable: true })
+      Object.defineProperty(video, 'readyState', { value: 4, configurable: true })
+
+      // 首次 metadata + canplay 消费外部初始 currentTime=2
+      fireEvent.loadedMetadata(video)
+      fireEvent.canPlay(video)
+      expect(video.currentTime).toBe(2)
+
+      // 点击时间轴标签跳到 54s
+      const tagBtn = await screen.findByText('mountain road')
+      fireEvent.click(tagBtn)
+      expect(video.currentTime).toBe(54)
+
+      // 模拟浏览器完成 54s 缓冲后再次触发 canplay：绝不可把播放头拉回 2s
+      fireEvent.canPlay(video)
+      expect(video.currentTime).toBe(54)
+    } finally {
+      playSpy.mockRestore()
+      api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
+
+  it('视频时间线标签自适应左右/上下布局、跨视频同标签数切换不隐藏、私有遮罩与竖排双卡片共享高度预算', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    const fetcherMock = vi.fn().mockImplementation(async (fp: string) => [
+      {
+        tagCode: fp.includes('scenic2') ? 'omw.02405593.n' : 'omw.03793489.n',
+        tagName: fp.includes('scenic2') ? 'yak' : 'mountain road',
+        viaParentCode: null,
+        frequency: 2,
+        maxConfidence: 0.9,
+        firstStartSec: 54,
+        timestamps: [{ chunkIndex: 10, startSec: 54, endSec: 58, confidence: 0.9 }]
+      }
+    ])
+    api.getVideoChunkTagsByFilePath = fetcherMock
+
+    let resizeCallback: (
+      entries: Array<{ contentRect: { width: number; height: number } }>
+    ) => void = () => {}
+    const originalRO = window.ResizeObserver
+    window.ResizeObserver = class {
+      constructor(
+        cb: (entries: Array<{ contentRect: { width: number; height: number } }>) => void
+      ) {
+        resizeCallback = cb
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+
+    try {
+      const { rerender } = render(
+        <FilePreview
+          filePath="D:/videos/scenic.mp4"
+          fileName="scenic.mp4"
+          extension="mp4"
+          isPrivate={true}
+        />
+      )
+
+      await screen.findByText('mountain road')
+      const inner = screen.getByTestId('preview-media-inner')
+      const sidePanel = screen.getByTestId('video-side-panel')
+      const timeline = screen.getByTestId('video-chunk-tag-timeline')
+      expect(sidePanel.contains(timeline)).toBe(true)
+      // 私有目录施加 ph-mask 遮罩，且 isSideBySide === null 兜底态不注入内联 maxHeight
+      expect(timeline.className).toContain('ph-mask')
+      expect(timeline.style.maxHeight).toBe('')
+
+      // 宽容器 (>= 720px)：切换左右分栏
+      act(() => {
+        resizeCallback([{ contentRect: { width: 820, height: 600 } }])
+      })
+      expect(inner.getAttribute('data-layout-direction')).toBe('row')
+      expect(sidePanel.className).toContain('h-full')
+      expect(timeline.className).toContain('flex-1')
+
+      // 极窄容器 (< 440px)：切换上下布局并设置竖排 maxHeight，且不触发重挂载二次拉取
+      act(() => {
+        resizeCallback([{ contentRect: { width: 420, height: 600 } }])
+      })
+      expect(inner.getAttribute('data-layout-direction')).toBe('col')
+      expect(timeline.style.maxHeight).toBe('288px')
+      expect(fetcherMock).toHaveBeenCalledTimes(1)
+
+      // 跨视频切换且标签数相同（1 -> 1）：video-side-panel 必须恢复可见而非锁死 hidden
+      rerender(
+        <FilePreview
+          filePath="D:/videos/scenic2.mp4"
+          fileName="scenic2.mp4"
+          extension="mp4"
+          isPrivate={true}
+        />
+      )
+      await screen.findByText('yak')
+      expect(screen.getByTestId('video-side-panel').classList.contains('hidden')).toBe(false)
+
+      // 竖排模式双卡片共存（时间轴 + 多模态描述）：共享 verticalMultimodalMaxHeight(288px) 总预算
+      rerender(
+        <FilePreview
+          filePath="D:/videos/scenic2.mp4"
+          fileName="scenic2.mp4"
+          extension="mp4"
+          multimodalContent="高山草甸上奔跑的牦牛群。"
+          isPrivate={true}
+        />
+      )
+      const timelineBoth = screen.getByTestId('video-chunk-tag-timeline')
+      const multimodalBoth = screen.getByTestId('preview-multimodal-box')
+      const tH = Number.parseInt(timelineBoth.style.maxHeight, 10)
+      const mH = Number.parseInt(multimodalBoth.style.maxHeight, 10)
+      expect(tH).toBeGreaterThanOrEqual(72)
+      expect(mH).toBeGreaterThanOrEqual(88)
+      expect(tH + mH + 8).toBeLessThanOrEqual(288)
+    } finally {
+      window.ResizeObserver = originalRO
+      api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
 })

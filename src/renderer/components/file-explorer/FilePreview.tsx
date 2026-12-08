@@ -1,49 +1,49 @@
-import { FileCategory,getFileCategory,logger,LogCategory } from '@firefly/shared'
-import React,{ useEffect,useMemo,useRef,useState } from 'react'
+import { FileCategory, getFileCategory, logger, LogCategory } from '@firefly/shared'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { StreamVideoControls } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
 import { toast } from '../common/Toast'
-import { MaterialIcon,cn } from '../../lib/utils'
+import { MaterialIcon, cn } from '../../lib/utils'
 import { resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
 import {
-formatVideoTimestamp,
-clampVideoTime,
-computeHighlightPercent
+  formatVideoTimestamp,
+  clampVideoTime,
+  computeHighlightPercent
 } from '../../lib/video-preview-utils'
 import { useIsPrivateFile } from './hooks/useIsPrivateFile'
 import {
-useVideoFrame,
-seekKeyOf,
-pickFallbackSeekSec,
-type DegradeSeekSnapshot
+  useVideoFrame,
+  seekKeyOf,
+  pickFallbackSeekSec,
+  type DegradeSeekSnapshot
 } from './hooks/useVideoFrame'
 import {
-usePreviewOverlayStore,
-setCurrentVideoPlaybackTime,
-getCurrentVideoPlaybackTime
+  usePreviewOverlayStore,
+  setCurrentVideoPlaybackTime,
+  getCurrentVideoPlaybackTime
 } from '../../stores/preview-overlay-store'
 
 import {
   computeMediaMultimodalSideBySide,
   formatPreviewFileSize,
   MEDIA_LAYOUT_BY_MODE,
-STREAM_STALL_TIMEOUT_MS,
-STREAM_STARTUP_PLAYABLE_TIMEOUT_MS,
-type ComputeSideBySideParams,
-type StreamPlaybackSession,
-type WatchdogState,
-type FilePreviewProps
+  STREAM_STALL_TIMEOUT_MS,
+  STREAM_STARTUP_PLAYABLE_TIMEOUT_MS,
+  type ComputeSideBySideParams,
+  type StreamPlaybackSession,
+  type WatchdogState,
+  type FilePreviewProps
 } from './FilePreview/layout-utils'
 import {
-UnsupportedPreview,
-ImagePreviewSection,
-AudioPreviewSection,
-TextPreviewSection,
-VideoDecodeFallback,
-VideoMultimodalBox
+  UnsupportedPreview,
+  ImagePreviewSection,
+  AudioPreviewSection,
+  TextPreviewSection,
+  VideoDecodeFallback,
+  VideoMultimodalBox
 } from './FilePreview/MediaPreviewSections'
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
@@ -76,6 +76,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   /** 记录用户是否在当前音频预览内手动静音过，避免主动点播时误取消刚设置的静音 */
   const userMutedCurrentAudioRef = useRef(false)
   const [videoDuration, setVideoDuration] = useState<number>(0)
+  const [hasVideoChunkTags, setHasVideoChunkTags] = useState(false)
   /** <video> 无法解码该视频格式（如 AVI/MKV）时置 true，改用静态抽帧缩图预览 */
   const [videoDecodeFailed, setVideoDecodeFailed] = useState(false)
   /** 进入降级瞬间从当前 <video> 快照的播放位置，绑定文件+切点键，避免跨文件串位与切点锁死 */
@@ -179,6 +180,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const seekOpGenRef = useRef(0)
   const watchdogGenRef = useRef(0)
   const nativeErrorHandledRef = useRef(false)
+  /** 已消费的外部初始定位键（filePath + currentTime），防止用户手动点击时间轴标签或拖动进度条后，后续 canplay 事件将播放头强行拉回初始 currentTime */
+  const appliedExternalSeekKeyRef = useRef<string | null>(null)
+  /** 记录上一次已执行外部定位的文件路径，避免同帧切换 filePath + currentTime 时被上一视频残留的 readyState 误消费 */
+  const lastExternalFilePathRef = useRef<string>(filePath)
   /** 流式播放中触发 Seek 时记录播放意图，新流就绪后自动恢复播放（换 src 会被 HTML5 <video> 重置为 paused） */
   const resumePlayAfterSeekRef = useRef(false)
 
@@ -202,7 +207,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     resumePlayAfterSeekRef.current = false
     if (seekDebounceRef.current) clearTimeout(seekDebounceRef.current)
     nativeErrorHandledRef.current = false
+    appliedExternalSeekKeyRef.current = null
     setVideoDuration(0)
+    setHasVideoChunkTags(false)
     setVideoDecodeFailed(false)
     setStaticFrameBroken(false)
     setImageNaturalSize(null)
@@ -552,7 +559,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
-  const jumpToTime = (targetTime: number) => {
+  const jumpToTime = (targetTime: number, options?: { consumeExternalSeek?: boolean }) => {
+    const consumeExternalSeek = options?.consumeExternalSeek ?? true
+    if (consumeExternalSeek) {
+      appliedExternalSeekKeyRef.current = seekKeyOf(filePath, currentTime)
+    }
     const session = streamSessionRef.current
     if (session) {
       // 流式视频跳转切片：无论此前是否暂停，明确标记恢复播放
@@ -561,7 +572,16 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       handleStreamSeek(clampVideoTime(targetTime, dur))
       return
     }
-    if (!videoRef.current) return
+    if (!videoRef.current) {
+      // 静态抽帧降级态点击时间轴标签：同步外部播放器跳轴快照
+      if (videoDecodeFailed && Number.isFinite(targetTime) && targetTime >= 0) {
+        degradeSeekSnapshotRef.current = {
+          key: seekKeyOf(filePath, currentTime),
+          sec: targetTime
+        }
+      }
+      return
+    }
     const duration = videoRef.current.duration
     const safeTime = clampVideoTime(targetTime, duration)
     videoRef.current.currentTime = safeTime
@@ -603,7 +623,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       tryResumeStreamPlay(v)
       return
     }
-    if (typeof currentTime === 'number' && Number.isFinite(currentTime) && currentTime > 0) {
+    const externalKey = seekKeyOf(filePath, currentTime)
+    if (
+      appliedExternalSeekKeyRef.current !== externalKey &&
+      typeof currentTime === 'number' &&
+      Number.isFinite(currentTime) &&
+      currentTime > 0
+    ) {
+      appliedExternalSeekKeyRef.current = externalKey
       if (Math.abs(v.currentTime - currentTime) > 0.3) {
         const duration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : videoDuration
         v.currentTime = clampVideoTime(currentTime, duration)
@@ -638,6 +665,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       if (!resumePlayAfterSeekRef.current) {
         setStreamPlaying(!v.paused)
       }
+      if (v.videoWidth && v.videoHeight) {
+        setVideoNaturalSize({ width: v.videoWidth, height: v.videoHeight })
+      }
       v.muted = isMediaMuted
       v.volume = mediaVolume
       return
@@ -650,7 +680,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     if (v.videoWidth && v.videoHeight) {
       setVideoNaturalSize({ width: v.videoWidth, height: v.videoHeight })
     }
-    if (typeof currentTime === 'number' && Number.isFinite(currentTime)) {
+    const externalKey = seekKeyOf(filePath, currentTime)
+    if (
+      appliedExternalSeekKeyRef.current !== externalKey &&
+      typeof currentTime === 'number' &&
+      Number.isFinite(currentTime)
+    ) {
+      appliedExternalSeekKeyRef.current = externalKey
       const safeTime = clampVideoTime(currentTime, validDuration)
       v.currentTime = safeTime
     }
@@ -659,10 +695,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   // 监听外部跳转时间戳变化（如从搜索列表切换命中切片）
   useEffect(() => {
+    const fileChanged = lastExternalFilePathRef.current !== filePath
+    lastExternalFilePathRef.current = filePath
     if (category === FileCategory.VIDEO && typeof currentTime === 'number' && videoRef.current) {
-      jumpToTime(currentTime)
+      // 同帧切换文件或元数据未就绪（readyState === 0）时不提前消费 externalKey，待 loadedmetadata/canplay 补完首跳
+      const isMetadataReady = !fileChanged && videoRef.current.readyState >= 1
+      jumpToTime(currentTime, { consumeExternalSeek: isMetadataReady })
     }
-  }, [currentTime, category])
+  }, [currentTime, category, filePath])
 
   // 组件卸载或切文件时，将当前播放进度回写至 Store，确保分栏与全屏无缝接力
   useEffect(() => {
@@ -845,12 +885,17 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     return Math.min(360, Math.max(160, Math.round(containerSize.height * 0.48)))
   }, [containerSize.height])
 
-  // 竖排模式下，为媒体展示预留安全最大高度，避免超高图片挤压多模态描述卡片导致溢出
+  // 视频预览辅助面板：画面时间轴标签与多模态描述任一存在即参与自适应左右/上下分栏
+  const hasVideoSidePanel = Boolean(multimodalContent || hasVideoChunkTags)
+  const hasSidePanelForMedia =
+    category === FileCategory.VIDEO ? hasVideoSidePanel : Boolean(multimodalContent)
+
+  // 竖排模式下，为媒体展示预留安全最大高度，避免超高媒体挤压辅助卡片导致溢出
   const maxVerticalMediaHeight = useMemo(() => {
-    if (containerSize.height <= 0 || !multimodalContent) return undefined
+    if (containerSize.height <= 0 || !hasSidePanelForMedia) return undefined
     const reservedForCard = Math.min(260, Math.max(140, Math.round(containerSize.height * 0.35)))
     return Math.max(80, containerSize.height - reservedForCard - 36)
-  }, [containerSize.height, multimodalContent])
+  }, [containerSize.height, hasSidePanelForMedia])
 
   if (category === FileCategory.UNKNOWN && isTextFile === null) {
     return (
@@ -876,7 +921,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       </div>
     )
   }
-
 
   const renderUnsupported = () => (
     <UnsupportedPreview
@@ -915,7 +959,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         naturalWidth: videoNaturalSize?.width,
         naturalHeight: videoNaturalSize?.height,
         mediaFitMode,
-        hasMultimodalContent: Boolean(multimodalContent)
+        hasMultimodalContent: hasVideoSidePanel
       })
 
       const innerClasses =
@@ -932,12 +976,46 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             ? 'min-h-0 max-h-full max-w-full flex flex-col items-center justify-center gap-2 shrink'
             : mediaLayout.body
 
+      // 视频右侧/底部自适应辅助区容器（承载画面时间轴标签与多模态描述，跟随 isSideBySide 切换左右/上下）
+      const videoSidePanelClasses = !hasVideoSidePanel
+        ? 'hidden'
+        : isSideBySide === true
+          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col gap-2.5 overflow-hidden shrink-0'
+          : isSideBySide === false
+            ? 'w-full max-w-2xl shrink-0 flex flex-col gap-2 overflow-hidden'
+            : 'w-full max-w-2xl shrink-0 @[600px]/preview:max-h-full @[600px]/preview:w-80 @[600px]/preview:max-w-[40%] @[600px]/preview:h-full flex flex-col gap-2.5 overflow-hidden'
+
       const multimodalBoxClasses =
         isSideBySide === true
-          ? 'w-72 sm:w-80 max-w-[42%] h-full flex flex-col overflow-hidden px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0'
+          ? 'w-full flex-1 min-h-0 flex flex-col overflow-hidden px-4 py-3 bg-muted/40 rounded-lg border border-border/50'
           : isSideBySide === false
-            ? 'w-full max-w-2xl px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 flex flex-col overflow-hidden'
-            : mediaLayout.multimodalBox
+            ? 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 flex flex-col overflow-hidden'
+            : 'w-full px-4 py-3 bg-muted/40 rounded-lg border border-border/50 shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0 flex flex-col overflow-hidden'
+
+      const timelineCardClasses =
+        isSideBySide === true
+          ? multimodalContent
+            ? 'w-full max-w-none max-h-[42%] shrink-0'
+            : 'w-full max-w-none flex-1 min-h-0'
+          : isSideBySide === false
+            ? 'w-full max-w-none shrink-0'
+            : multimodalContent
+              ? 'w-full max-w-none shrink-0 @[600px]/preview:max-h-[42%]'
+              : 'w-full max-w-none shrink-0 @[600px]/preview:flex-1 @[600px]/preview:min-h-0 @[600px]/preview:shrink'
+
+      // 仅在明确判定为竖排（isSideBySide === false）时施加内联 maxHeight，
+      // 避免 isSideBySide === null 初始兜底态覆盖 CSS 容器查询 @[600px]/preview；
+      // 当时间轴与多模态描述在竖排共存时共享 verticalMultimodalMaxHeight 总预算，防止挤压 <video>
+      const timelineVerticalMaxHeight =
+        isSideBySide === false
+          ? multimodalContent
+            ? Math.min(112, Math.max(72, Math.round(verticalMultimodalMaxHeight * 0.38)))
+            : verticalMultimodalMaxHeight
+          : undefined
+      const videoMultimodalVerticalMaxHeight =
+        isSideBySide === false && hasVideoChunkTags && timelineVerticalMaxHeight !== undefined
+          ? Math.max(88, verticalMultimodalMaxHeight - timelineVerticalMaxHeight - 8)
+          : verticalMultimodalMaxHeight
 
       return (
         <div ref={containerRef} className={mediaLayout.outer}>
@@ -1135,27 +1213,35 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     })()}
                 </div>
               )}
+            </div>
 
-              {/* 视频时间轴切片视觉标签跳轴胶囊 (#93) */}
+            {/* 视频自适应辅助信息区：画面时间轴标签 + 多模态描述（随容器尺寸智能切换左右/上下） */}
+            <div data-testid="video-side-panel" className={videoSidePanelClasses}>
               <VideoChunkTagTimeline
                 filePath={filePath}
                 formatTimestamp={formatVideoTimestamp}
                 onJumpToTime={jumpToTime}
-              />
-            </div>
-
-            {/* 多模态描述文本区 */}
-            {multimodalContent && (
-              <VideoMultimodalBox
-                multimodalContent={multimodalContent}
-                multimodalBoxClasses={multimodalBoxClasses}
                 isPrivate={isPrivate}
-                isSideBySide={isSideBySide}
-                verticalMultimodalMaxHeight={verticalMultimodalMaxHeight}
-                filePath={filePath}
-                fileName={fileName}
+                className={timelineCardClasses}
+                style={
+                  timelineVerticalMaxHeight !== undefined
+                    ? { maxHeight: `${timelineVerticalMaxHeight}px` }
+                    : undefined
+                }
+                onTagsVisibilityChange={setHasVideoChunkTags}
               />
-            )}
+              {multimodalContent && (
+                <VideoMultimodalBox
+                  multimodalContent={multimodalContent}
+                  multimodalBoxClasses={multimodalBoxClasses}
+                  isPrivate={isPrivate}
+                  isSideBySide={isSideBySide}
+                  verticalMultimodalMaxHeight={videoMultimodalVerticalMaxHeight}
+                  filePath={filePath}
+                  fileName={fileName}
+                />
+              )}
+            </div>
           </div>
         </div>
       )
