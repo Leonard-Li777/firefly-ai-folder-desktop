@@ -1,5 +1,5 @@
 name: Layer 2 Real Auth & Invite-Code E2E (Test-Profile)
-run-name: "Layer 2 Real Auth E2E (${{ inputs.tag_name || github.ref_name }})"
+run-name: 'Layer 2 Real Auth E2E (${{ inputs.tag_name || github.ref_name }})'
 
 concurrency:
   group: e2e-real-auth-shared-test-db
@@ -47,6 +47,7 @@ jobs:
     environment: e2e-test
     timeout-minutes: 55
     outputs:
+      pro_sha: ${{ steps.resolve_pro.outputs.pro_sha }}
       installer_name: ${{ steps.locate_installer.outputs.installer_name }}
       offline_bundle_url: ${{ steps.resolve_bundle.outputs.offline_bundle_url }}
       offline_bundle_name: ${{ steps.resolve_bundle.outputs.offline_bundle_name }}
@@ -321,7 +322,7 @@ jobs:
           repository: Leonard-Li777/firefly-ai-folder-desktop-pro
           token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
           path: pro
-          ref: master
+          ref: ${{ needs.build-test-profile-windows.outputs.pro_sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -398,7 +399,7 @@ jobs:
           repository: Leonard-Li777/firefly-ai-folder-desktop-pro
           token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
           path: pro
-          ref: master
+          ref: ${{ needs.build-test-profile-windows.outputs.pro_sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -471,7 +472,7 @@ jobs:
           repository: Leonard-Li777/firefly-ai-folder-desktop-pro
           token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
           path: pro
-          ref: master
+          ref: ${{ needs.build-test-profile-windows.outputs.pro_sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
