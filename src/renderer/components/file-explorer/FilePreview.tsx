@@ -7,6 +7,7 @@ import { EmptyState } from '../common/EmptyState'
 import { toast } from '../common/Toast'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { resolvePreviewExtension } from '../../lib/preview-utils'
+import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
 import {
   formatVideoTimestamp,
@@ -179,7 +180,11 @@ const STREAM_STALL_TIMEOUT_MS = 8_000
 const STREAM_STARTUP_PLAYABLE_TIMEOUT_MS = 12_000
 
 type WatchdogState =
-  'BACKGROUND_HIDDEN' | 'PAUSED' | 'SEEKING' | 'BUFFERING_WAITING' | 'PLAYING_HEALTHY'
+  | 'BACKGROUND_HIDDEN'
+  | 'PAUSED'
+  | 'SEEKING'
+  | 'BUFFERING_WAITING'
+  | 'PLAYING_HEALTHY'
 
 interface FilePreviewProps {
   filePath: string
@@ -975,17 +980,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       typeof window.electronAPI?.utils?.normalizeForCache === 'function'
         ? window.electronAPI.utils.normalizeForCache(filePath)
         : filePath
-    // 转为 file:// URL，编码非 ASCII 字符
-    const normalized = raw.replace(/\\/g, '/')
-    const encoded = normalized
-      .split('/')
-      .map((seg, i) => {
-        if (i === 0 && /^[a-zA-Z]:$/.test(seg)) return seg
-        // eslint-disable-next-line no-control-regex
-        return /^[\x00-\x7F]*$/.test(seg) ? seg : encodeURIComponent(seg)
-      })
-      .join('/')
-    const base = `file://${encoded.startsWith('/') ? '' : '/'}${encoded}`
+    const base = toSafeFileUrl(raw)
     if (typeof currentTime === 'number' && Number.isFinite(currentTime) && currentTime > 0) {
       return `${base}#t=${currentTime}`
     }

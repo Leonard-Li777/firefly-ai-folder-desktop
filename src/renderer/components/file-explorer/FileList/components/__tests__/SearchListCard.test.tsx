@@ -46,14 +46,15 @@ vi.mock('../../../common/Toast', () => ({
 }))
 
 describe('toSafeFileUrl utility', () => {
-  it('converts Windows drive path to safe file URL', () => {
-    expect(toSafeFileUrl('D:\\workspace\\cat.png')).toBe('file:///D:/workspace/cat.png')
+  it('converts Windows drive path to safe ff-media URL', () => {
+    expect(toSafeFileUrl('D:\\workspace\\cat.png')).toBe(
+      `ff-media://local?path=${encodeURIComponent('D:\\workspace\\cat.png')}`
+    )
   })
 
   it('encodes special characters like # and spaces in paths', () => {
-    expect(toSafeFileUrl('D:\\workspace\\设计图#1 [最新].png')).toBe(
-      'file:///D:/workspace/%E8%AE%BE%E8%AE%A1%E5%9B%BE%231%20%5B%E6%9C%80%E6%96%B0%5D.png'
-    )
+    const raw = 'D:\\workspace\\设计图#1 [最新].png'
+    expect(toSafeFileUrl(raw)).toBe(`ff-media://local?path=${encodeURIComponent(raw)}`)
   })
 
   it('handles empty path safely', () => {
@@ -370,10 +371,12 @@ describe('SearchListCard Component', () => {
 
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
-      // 首次失败：ff-thumb:// 降级至原图 file:///
+      // 首次失败：ff-thumb:// 降级至原图 ff-media://
       fireEvent.error(img!)
       const fallbackImg = container.querySelector('img')
-      expect(fallbackImg?.getAttribute('src')).toBe('file:///D:/workspace/gallery/concept-car.png')
+      expect(fallbackImg?.getAttribute('src')).toBe(
+        `ff-media://local?path=${encodeURIComponent('D:\\workspace\\gallery\\concept-car.png')}`
+      )
       // 二次失败：原图亦失败，彻底退化为系统图标
       fireEvent.error(fallbackImg!)
       expect(screen.getByTestId('system-file-icon')).toBeDefined()

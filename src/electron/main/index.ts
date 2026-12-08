@@ -64,16 +64,14 @@ if (process.platform !== 'win32') {
 
 // 必须放在文件最顶部！
 if (process.platform === 'darwin') {
-  process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true' // 顺便关闭安全警告（可选）
-
   // 对应的 Chromium 环境变量
   process.env.CHROMIUM_USER_FLAGS = '--password-store=basic --use-mock-keychain'
 }
 
 // 后续逻辑...
-import { app, BrowserWindow, net, dialog, shell, protocol, powerMonitor } from 'electron'
+import { app, BrowserWindow, net, dialog, shell, protocol, powerMonitor, session } from 'electron'
 
-// 注册自定义预览与缩略图协议为特权方案（必须在 app.whenReady() 之前静态注册，全局仅一次）
+// 注册自定义预览、缩略图、本地受控媒体与应用协议为特权方案（必须在 app.whenReady() 之前静态注册，全局仅一次）
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'ff-preview',
@@ -87,6 +85,26 @@ protocol.registerSchemesAsPrivileged([
   },
   {
     scheme: 'ff-thumb',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true
+    }
+  },
+  {
+    scheme: 'ff-media',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true
+    }
+  },
+  {
+    scheme: 'ff-app',
     privileges: {
       standard: true,
       secure: true,
@@ -114,6 +132,8 @@ import {
   markSystemShutdown
 } from './region-lifecycle'
 import { registerQuitCoordinator } from './quit-coordinator'
+import { appProtocolService } from './app-protocol-service'
+import { installDevCspHeaders } from './security-csp'
 import { DesktopDevRuntimeController, extractDevServerPort } from './dev-runtime-cdp'
 
 // 仅在区域已确认时写入 process.env.APP_REGION；生产打包启动先清除 OS 继承值，严禁未确认态写入（Spec §2.1）
@@ -1025,6 +1045,12 @@ app.on('ready', async () => {
       configOrchestrator: ConfigOrchestrator.getInstance()
     })
   } catch {}
+
+  // 初始化生产态 ff-app:// 应用协议与开发态 CSP 响应头（必须在任何窗口创建之前就绪，#130）
+  appProtocolService.initProtocolHandler()
+  if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
+    installDevCspHeaders(session.defaultSession, process.env['ELECTRON_RENDERER_URL'])
+  }
 
   // 注册 IPC 处理器，确保在任何窗口创建及前端加载之前 IPC 响应就绪
   await setupIPCHandlers()
