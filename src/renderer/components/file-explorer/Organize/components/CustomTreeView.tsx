@@ -13,7 +13,12 @@ import { Input } from '../../../ui/input'
 import { Textarea } from '../../../ui/textarea'
 import { t } from '@app/languages'
 import { useI18nParagraph } from '../../../../hooks/useI18nParagraph'
-import { extractVirtualDirName, parseStrategyToTree, sanitizeDirectoryName } from '../utils/helpers'
+import {
+  extractVirtualDirName,
+  isUnclassifiedNodeName,
+  parseStrategyToTree,
+  sanitizeDirectoryName
+} from '../utils/helpers'
 
 export interface CustomTreeViewHandle {
   /** 命令式触发提交（供面包屑栏「下一步」按钮调用） */
@@ -64,7 +69,9 @@ function TreePreviewItem({ node, depth = 0 }: { node: VirtualDirectoryNode; dept
             depth === 0 ? 'text-primary' : 'text-primary/70 group-hover:text-primary'
           )}
         />
-        <span className="truncate">{node.name}</span>
+        <span className="truncate">
+          {isUnclassifiedNodeName(node.name) ? t('未归类') : node.name}
+        </span>
         {hasChildren && (
           <span className="text-[10px] text-muted-foreground/60 ml-auto font-mono">
             {node.subdirectories.length}
@@ -95,10 +102,30 @@ const getDraftName = (workspacePath?: string) => {
   }
 }
 
+/** 判定历史缓存的策略文本是否已损坏（无列表标记且全部退化为未归类节点） */
+function isCorruptedAllUnclassifiedDraft(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed || /^[\s]*[-*│├└|]/m.test(trimmed)) return false
+  const tree = parseStrategyToTree(trimmed)
+  if (!tree || tree.length === 0) return false
+  const allUnclassified = (nodes: VirtualDirectoryNode[]): boolean =>
+    nodes.every(
+      n =>
+        isUnclassifiedNodeName(n.name) &&
+        (!n.subdirectories || n.subdirectories.length === 0 || allUnclassified(n.subdirectories))
+    )
+  return allUnclassified(tree)
+}
+
 const getDraftStrategy = (workspacePath?: string) => {
   if (!workspacePath) return ''
   try {
-    return localStorage.getItem(`${DRAFT_STRATEGY_KEY_PREFIX}${workspacePath}`) || ''
+    const raw = localStorage.getItem(`${DRAFT_STRATEGY_KEY_PREFIX}${workspacePath}`) || ''
+    if (raw && isCorruptedAllUnclassifiedDraft(raw)) {
+      localStorage.removeItem(`${DRAFT_STRATEGY_KEY_PREFIX}${workspacePath}`)
+      return ''
+    }
+    return raw
   } catch {
     return ''
   }
@@ -137,9 +164,11 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
     },
     ref
   ) => {
-    const defaultStrategy = useI18nParagraph('organize-office-strategy')
-    const externalAiPlaceholder = useI18nParagraph('custom-tree-external-ai-placeholder')
-    const manualPlaceholder = useI18nParagraph('custom-tree-manual-placeholder')
+    const defaultStrategy = (useI18nParagraph('organize-office-strategy') || '').trim()
+    const externalAiPlaceholder = (
+      useI18nParagraph('custom-tree-external-ai-placeholder') || ''
+    ).trim()
+    const manualPlaceholder = (useI18nParagraph('custom-tree-manual-placeholder') || '').trim()
     const defaultFallbackName = workspaceDirectoryPath
       ? `${
           workspaceDirectoryPath

@@ -775,8 +775,10 @@ export function parseStrategyToTree(
             const nextTrimmed = lines[j].trim()
             if (nextTrimmed) {
               if (/^[│├└─|]/.test(nextTrimmed) || /^[-*]\s+/.test(nextTrimmed)) {
+                const endsWithSentenceDot = /\s/.test(trimmedLine) && /\.$/.test(trimmedLine)
                 if (
-                  !/[：:]$/.test(trimmedLine) &&
+                  !/[：:。]$/.test(trimmedLine) &&
+                  !endsWithSentenceDot &&
                   trimmedLine.length <= 40 &&
                   !trimmedLine.includes('方案') &&
                   !trimmedLine.includes('视角')

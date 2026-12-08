@@ -1719,631 +1719,6 @@
       "ru-RU": "433a520a"
     }
   },
-  "文件类型": {
-    "en-US": "File type",
-    "es-ES": "Tipo de archivo",
-    "ar-EG": "نوع الملف",
-    "pt-PT": "Tipo de arquivo",
-    "ru-RU": "Тип файла",
-    "ja-JP": "ファイルタイプ",
-    "de-DE": "Dateityp",
-    "fr-FR": "Type de fichier",
-    "ko-KR": "파일 형식",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1398-1406)"
-    ],
-    "$id": 35634,
-    "$reviewed": {
-      "ar-EG": "a05e1b06",
-      "de-DE": "62d872cf",
-      "en-US": "7072340b",
-      "es-ES": "fe7856ad",
-      "fr-FR": "58a0c10e",
-      "ja-JP": "f51296fe",
-      "ko-KR": "37e7fb6b",
-      "pt-PT": "4019a719",
-      "ru-RU": "31e483b2"
-    }
-  },
-  "文件用途": {
-    "en-US": "File purpose",
-    "es-ES": "Propósito del archivo",
-    "ar-EG": "غرض الملف",
-    "pt-PT": "Finalidade do arquivo",
-    "ru-RU": "Назначение файла",
-    "ja-JP": "ファイル用途",
-    "de-DE": "Dateizweck",
-    "fr-FR": "Objectif du fichier",
-    "ko-KR": "파일 목적",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1421-1429)"
-    ],
-    "$id": 35635,
-    "$reviewed": {
-      "ar-EG": "d4ee90e0",
-      "de-DE": "55f3fcc2",
-      "en-US": "f1ac5289",
-      "es-ES": "759aa3bb",
-      "fr-FR": "d55cb0ae",
-      "ja-JP": "28920446",
-      "ko-KR": "e739ab61",
-      "pt-PT": "e9879a4a",
-      "ru-RU": "431dc27d"
-    }
-  },
-  "内容标签": {
-    "en-US": "Content tags",
-    "es-ES": "Etiquetas de contenido",
-    "ar-EG": "علامات المحتوى",
-    "pt-PT": "Tags de conteúdo",
-    "ru-RU": "теги контента",
-    "ja-JP": "コンテンツタグ",
-    "de-DE": "Inhalts-Tags",
-    "fr-FR": "Balises de contenu",
-    "ko-KR": "콘텐츠 태그",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1444-1452)"
-    ],
-    "$id": 35636,
-    "$reviewed": {
-      "ar-EG": "8e9867e6",
-      "de-DE": "6fc1ddf2",
-      "en-US": "ea6f1dbd",
-      "es-ES": "2e2f9ae1",
-      "fr-FR": "f2aa6e6a",
-      "ja-JP": "f8e410ea",
-      "ko-KR": "b8aa4503",
-      "pt-PT": "b0a1bd80",
-      "ru-RU": "81ef7581"
-    }
-  },
-  "属性": {
-    "en-US": "attribute",
-    "es-ES": "Attribute",
-    "ar-EG": "Attribute",
-    "pt-PT": "Attribute",
-    "ru-RU": "Attribute",
-    "ja-JP": "Attribute",
-    "de-DE": "Attribute",
-    "fr-FR": "Attribute",
-    "ko-KR": "Attribute",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1465-1471)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7350-7356)"
-    ],
-    "$id": 35656,
-    "$reviewed": {
-      "ar-EG": "a086d942",
-      "de-DE": "a086d942",
-      "en-US": "2c317cd0",
-      "es-ES": "a086d942",
-      "fr-FR": "a086d942",
-      "ja-JP": "a086d942",
-      "ko-KR": "a086d942",
-      "pt-PT": "a086d942",
-      "ru-RU": "a086d942"
-    }
-  },
-  "处理状态": {
-    "en-US": "Processing status",
-    "es-ES": "Estado de procesamiento",
-    "ar-EG": "حالة المعالجة",
-    "pt-PT": "Status de processamento",
-    "ru-RU": "Статус обработки",
-    "ja-JP": "処理状況",
-    "de-DE": "Bearbeitungsstatus",
-    "fr-FR": "Statut de traitement",
-    "ko-KR": "처리상태",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1486-1494)"
-    ],
-    "$id": 35637,
-    "$reviewed": {
-      "ar-EG": "e5cc634e",
-      "de-DE": "8828c4ae",
-      "en-US": "0e0779f7",
-      "es-ES": "cfa62f81",
-      "fr-FR": "da0ba266",
-      "ja-JP": "a1c80683",
-      "ko-KR": "0165d1db",
-      "pt-PT": "c8a10492",
-      "ru-RU": "bb112c31"
-    }
-  },
-  "财务类型": {
-    "en-US": "Financial type",
-    "es-ES": "Tipo financiero",
-    "ar-EG": "النوع المالي",
-    "pt-PT": "Tipo financeiro",
-    "ru-RU": "финансовый тип",
-    "ja-JP": "財務種別",
-    "de-DE": "Finanzart",
-    "fr-FR": "Type financier",
-    "ko-KR": "금융 유형",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1509-1517)"
-    ],
-    "$id": 35638,
-    "$reviewed": {
-      "ar-EG": "d034c595",
-      "de-DE": "5d7c4b6c",
-      "en-US": "51822f28",
-      "es-ES": "8bb54f9c",
-      "fr-FR": "52b7f04f",
-      "ja-JP": "d41ee9ad",
-      "ko-KR": "59657357",
-      "pt-PT": "20565223",
-      "ru-RU": "22107717"
-    }
-  },
-  "文档细分": {
-    "en-US": "Document subdivision",
-    "es-ES": "Subdivisión de documento",
-    "ar-EG": "تجزئة المستند",
-    "pt-PT": "Segmentação de documento",
-    "ru-RU": "Детализация документа",
-    "ja-JP": "文書サブ分類",
-    "de-DE": "Dokumentaufschlüsselung",
-    "fr-FR": "Segmentation des documents",
-    "ko-KR": "문서 세분화",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1532-1540)"
-    ],
-    "$id": 35640,
-    "$reviewed": {
-      "ar-EG": "79ebfb44",
-      "de-DE": "53f3896e",
-      "en-US": "d0563024",
-      "es-ES": "06467a21",
-      "fr-FR": "87464d07",
-      "ja-JP": "29d8bb5c",
-      "ko-KR": "e8424afd",
-      "pt-PT": "4555112b",
-      "ru-RU": "bc82c489"
-    }
-  },
-  "学科领域": {
-    "en-US": "Subject area",
-    "es-ES": "Área temática",
-    "ar-EG": "منطقة الموضوع",
-    "pt-PT": "Área de assunto",
-    "ru-RU": "Предметная область",
-    "ja-JP": "専門分野",
-    "de-DE": "Themenbereich",
-    "fr-FR": "Domaine",
-    "ko-KR": "주제 영역",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1555-1563)"
-    ],
-    "$id": 35641,
-    "$reviewed": {
-      "ar-EG": "5cec94d6",
-      "de-DE": "c88cdf87",
-      "en-US": "5ad7fb5f",
-      "es-ES": "ad35ac52",
-      "fr-FR": "b6eb3da6",
-      "ja-JP": "ed170662",
-      "ko-KR": "e18f0725",
-      "pt-PT": "11ab42d2",
-      "ru-RU": "54aa82c0"
-    }
-  },
-  "合同票据细分": {
-    "en-US": "Contracts & Bills Breakdown",
-    "es-ES": "Desglose Contratos & Facturas",
-    "ar-EG": "تصنيف العقود والفواتير",
-    "pt-PT": "Desagregação Contratos e Faturas",
-    "ru-RU": "Разбивка Договоров и Счетов",
-    "ja-JP": "契約・伝票サブ分類",
-    "de-DE": "Aufschlüsselung Verträge & Rechnungen",
-    "fr-FR": "Ventilation Contrats & Factures",
-    "ko-KR": "계약 및 어음 세부 분류",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1580-1590)"
-    ],
-    "$id": 35642,
-    "$reviewed": {
-      "ar-EG": "662a04ca",
-      "de-DE": "a7a7f8d8",
-      "en-US": "e8ec55c2",
-      "es-ES": "b94a57a7",
-      "fr-FR": "28ce6312",
-      "ja-JP": "001894e2",
-      "ko-KR": "4e84dd3e",
-      "pt-PT": "eecac36c",
-      "ru-RU": "f10dcf1c"
-    }
-  },
-  "源代码细分": {
-    "en-US": "Source code segmentation",
-    "es-ES": "Segmentación del código fuente",
-    "ar-EG": "تجزئة كود المصدر",
-    "pt-PT": "Segmentação de código-fonte",
-    "ru-RU": "Сегментация исходного кода",
-    "ja-JP": "ソースコードのセグメンテーション",
-    "de-DE": "Segmentierung des Quellcodes",
-    "fr-FR": "Segmentation du code source",
-    "ko-KR": "소스 코드 분할",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1606-1615)"
-    ],
-    "$id": 35658,
-    "$reviewed": {
-      "ar-EG": "1919624c",
-      "de-DE": "b73154e9",
-      "en-US": "7c74c804",
-      "es-ES": "eaf10c3b",
-      "fr-FR": "97c952f3",
-      "ja-JP": "722f8615",
-      "ko-KR": "3ebb0405",
-      "pt-PT": "5f64a823",
-      "ru-RU": "e5c1b75e"
-    }
-  },
-  "画质等级": {
-    "en-US": "Image quality level",
-    "es-ES": "Nivel de calidad de imagen",
-    "ar-EG": "مستوى جودة الصورة",
-    "pt-PT": "Nível de qualidade da imagem",
-    "ru-RU": "Уровень качества изображения",
-    "ja-JP": "画質レベル",
-    "de-DE": "Bildqualitätsstufe",
-    "fr-FR": "Niveau de qualité d'image",
-    "ko-KR": "이미지 품질 수준",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1630-1638)"
-    ],
-    "$id": 35683,
-    "$reviewed": {
-      "ar-EG": "4d6d9af1",
-      "de-DE": "466e17a1",
-      "en-US": "4351be02",
-      "es-ES": "6b062dd9",
-      "fr-FR": "4ce55d63",
-      "ja-JP": "f5db4674",
-      "ko-KR": "761254f9",
-      "pt-PT": "3fb0b683",
-      "ru-RU": "93856f91"
-    }
-  },
-  "景别": {
-    "en-US": "Shot Size",
-    "es-ES": "Tamaño de plano",
-    "ar-EG": "حجم اللقطة",
-    "pt-PT": "Tamanho do plano",
-    "ru-RU": "Крупность плана",
-    "ja-JP": "ショットサイズ",
-    "de-DE": "Bildgröße",
-    "fr-FR": "Taille de plan",
-    "ko-KR": "샷 크기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1651-1657)"
-    ],
-    "$id": 35695,
-    "$reviewed": {
-      "ar-EG": "9619624e",
-      "de-DE": "87d94164",
-      "en-US": "3d534ba9",
-      "es-ES": "c6377569",
-      "fr-FR": "5c01fe04",
-      "ja-JP": "c082a6f3",
-      "ko-KR": "07686adc",
-      "pt-PT": "edb3bf6c",
-      "ru-RU": "395d048c"
-    }
-  },
-  "题材": {
-    "en-US": "Theme",
-    "es-ES": "Tema",
-    "ar-EG": "سمة",
-    "pt-PT": "Tema",
-    "ru-RU": "тема",
-    "ja-JP": "テーマ",
-    "de-DE": "Thema",
-    "fr-FR": "Thème",
-    "ko-KR": "주제",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1670-1676)"
-    ],
-    "$id": 35707,
-    "$reviewed": {
-      "ar-EG": "09ada65f",
-      "de-DE": "b2f1380a",
-      "en-US": "a797e309",
-      "es-ES": "6ae1bcaf",
-      "fr-FR": "f366ea6e",
-      "ja-JP": "4561c17e",
-      "ko-KR": "0fa1d7b4",
-      "pt-PT": "6ae1bcaf",
-      "ru-RU": "0300586b"
-    }
-  },
-  "作者": {
-    "en-US": "Author",
-    "es-ES": "Autor",
-    "ar-EG": "مؤلف",
-    "pt-PT": "Autor",
-    "ru-RU": "автор",
-    "ja-JP": "オーサー",
-    "de-DE": "Autor",
-    "fr-FR": "Auteur",
-    "ko-KR": "작가",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1689-1695)"
-    ],
-    "$id": 35708,
-    "$reviewed": {
-      "ar-EG": "f0b9e421",
-      "de-DE": "7cf30520",
-      "en-US": "5fda23d6",
-      "es-ES": "7cf30520",
-      "fr-FR": "06f1962f",
-      "ja-JP": "4f75db6f",
-      "ko-KR": "4f6f25ad",
-      "pt-PT": "7cf30520",
-      "ru-RU": "21857e00"
-    }
-  },
-  "作品来源": {
-    "en-US": "Source of work",
-    "es-ES": "Fuente de la obra",
-    "ar-EG": "مصدر العمل",
-    "pt-PT": "Fonte da obra",
-    "ru-RU": "Источник произведения",
-    "ja-JP": "作品の出典",
-    "de-DE": "Quelle des Werks",
-    "fr-FR": "Origine de l'œuvre",
-    "ko-KR": "작품 출처",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1710-1718)"
-    ],
-    "$id": 35709,
-    "$reviewed": {
-      "ar-EG": "1f7e9b00",
-      "de-DE": "983d6c82",
-      "en-US": "35cd7f2f",
-      "es-ES": "c52c7edc",
-      "fr-FR": "bd2c2bc5",
-      "ja-JP": "cd995e0e",
-      "ko-KR": "403c1ebc",
-      "pt-PT": "3a882139",
-      "ru-RU": "f38fa3e6"
-    }
-  },
-  "地理位置": {
-    "en-US": "Geographical location",
-    "es-ES": "Ubicación geográfica",
-    "ar-EG": "الموقع الجغرافي",
-    "pt-PT": "Localização geográfica",
-    "ru-RU": "географическое положение",
-    "ja-JP": "位置情報",
-    "de-DE": "Geografische Lage",
-    "fr-FR": "Situation géographique",
-    "ko-KR": "지리적 위치",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1733-1741)"
-    ],
-    "$id": 35710,
-    "$reviewed": {
-      "ar-EG": "c11a1842",
-      "de-DE": "8e797d5c",
-      "en-US": "b6ed4417",
-      "es-ES": "4f6bbb3a",
-      "fr-FR": "acc01b06",
-      "ja-JP": "8b98a74f",
-      "ko-KR": "3d0a23a7",
-      "pt-PT": "18b2ea0a",
-      "ru-RU": "beb80316"
-    }
-  },
-  "音乐类型": {
-    "en-US": "Music type",
-    "es-ES": "Tipo de musica",
-    "ar-EG": "نوع الموسيقى",
-    "pt-PT": "Tipo de música",
-    "ru-RU": "тип музыки",
-    "ja-JP": "音楽ジャンル",
-    "de-DE": "Musiktyp",
-    "fr-FR": "Type de musique",
-    "ko-KR": "음악 유형",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1756-1764)"
-    ],
-    "$id": 35711,
-    "$reviewed": {
-      "ar-EG": "453be20d",
-      "de-DE": "f2adbc11",
-      "en-US": "0b95b2cd",
-      "es-ES": "eed693e3",
-      "fr-FR": "01ac01d0",
-      "ja-JP": "6b373a83",
-      "ko-KR": "e1b05d00",
-      "pt-PT": "4ebdc49c",
-      "ru-RU": "5e967b21"
-    }
-  },
-  "运行平台": {
-    "en-US": "Operating platform",
-    "es-ES": "Plataforma operativa",
-    "ar-EG": "منصة التشغيل",
-    "pt-PT": "Plataforma operacional",
-    "ru-RU": "Операционная платформа",
-    "ja-JP": "実行プラットフォーム",
-    "de-DE": "Betriebsplattform",
-    "fr-FR": "Plate-forme d'exploitation",
-    "ko-KR": "운영 플랫폼",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1779-1787)"
-    ],
-    "$id": 35712,
-    "$reviewed": {
-      "ar-EG": "c3d63e9e",
-      "de-DE": "42d9bab9",
-      "en-US": "3ebe07a5",
-      "es-ES": "715f01b0",
-      "fr-FR": "d92dd4c8",
-      "ja-JP": "3b66e574",
-      "ko-KR": "d37a3396",
-      "pt-PT": "a4a872a7",
-      "ru-RU": "949f7fae"
-    }
-  },
-  "安全等级": {
-    "en-US": "Security level",
-    "es-ES": "Nivel de seguridad",
-    "ar-EG": "مستوى الأمان",
-    "pt-PT": "Nível de segurança",
-    "ru-RU": "Уровень безопасности",
-    "ja-JP": "セキュリティレベル",
-    "de-DE": "Sicherheitsstufe",
-    "fr-FR": "Niveau de sécurité",
-    "ko-KR": "보안 수준",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1802-1810)"
-    ],
-    "$id": 35715,
-    "$reviewed": {
-      "ar-EG": "bd52d6cd",
-      "de-DE": "1a7cdc5b",
-      "en-US": "0ec83514",
-      "es-ES": "0e9b6bfa",
-      "fr-FR": "fe1a7276",
-      "ja-JP": "38b6a97d",
-      "ko-KR": "e8666785",
-      "pt-PT": "ada3b3c1",
-      "ru-RU": "3e151f46"
-    }
-  },
-  "版本": {
-    "en-US": "Version",
-    "es-ES": "Versión",
-    "ar-EG": "إصدار",
-    "pt-PT": "Versão",
-    "ru-RU": "Версия",
-    "ja-JP": "バージョン",
-    "de-DE": "Version",
-    "fr-FR": "Version",
-    "ko-KR": "버전",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1874-1880)"
-    ],
-    "$id": 35716,
-    "$reviewed": {
-      "ar-EG": "25ed5f93",
-      "de-DE": "2da600bf",
-      "en-US": "2da600bf",
-      "es-ES": "c7c836dd",
-      "fr-FR": "2da600bf",
-      "ja-JP": "7b193c28",
-      "ko-KR": "593f8a81",
-      "pt-PT": "eb428e1d",
-      "ru-RU": "97c248cb"
-    }
-  },
-  "分辨率": {
-    "en-US": "Resolution",
-    "es-ES": "Resolución",
-    "ar-EG": "دقة",
-    "pt-PT": "Resolução",
-    "ru-RU": "разрешение",
-    "ja-JP": "レゾリューション",
-    "de-DE": "Auflösung",
-    "fr-FR": "Résolution",
-    "ko-KR": "해결",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1894-1901)"
-    ],
-    "$id": 35717,
-    "$reviewed": {
-      "ar-EG": "d66a2535",
-      "de-DE": "cc32da2e",
-      "en-US": "516aae52",
-      "es-ES": "6ad442b3",
-      "fr-FR": "cd26e971",
-      "ja-JP": "d8aec147",
-      "ko-KR": "35b40389",
-      "pt-PT": "7c78afcd",
-      "ru-RU": "19f8b7db"
-    }
-  },
-  "时长": {
-    "en-US": "Duration",
-    "es-ES": "Duración",
-    "ar-EG": "مدة",
-    "pt-PT": "Duração",
-    "ru-RU": "продолжительность",
-    "ja-JP": "再生時間",
-    "de-DE": "Dauer",
-    "fr-FR": "Durée",
-    "ko-KR": "지속",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1914-1920)"
-    ],
-    "$id": 35887,
-    "$reviewed": {
-      "ar-EG": "5f08c1ab",
-      "de-DE": "f6e58177",
-      "en-US": "1370004d",
-      "es-ES": "63ce53f4",
-      "fr-FR": "6feac25e",
-      "ja-JP": "68b11727",
-      "ko-KR": "5b393529",
-      "pt-PT": "92fabe45",
-      "ru-RU": "2254ab6c"
-    }
-  },
-  "页数": {
-    "en-US": "Number of pages",
-    "es-ES": "Número de páginas",
-    "ar-EG": "عدد الصفحات",
-    "pt-PT": "Número de páginas",
-    "ru-RU": "Количество страниц",
-    "ja-JP": "ページ数",
-    "de-DE": "Anzahl der Seiten",
-    "fr-FR": "Nombre de pages",
-    "ko-KR": "페이지 수",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1933-1939)"
-    ],
-    "$id": 35929,
-    "$reviewed": {
-      "ar-EG": "a623e049",
-      "de-DE": "b8d10f49",
-      "en-US": "2df2b038",
-      "es-ES": "2aad8817",
-      "fr-FR": "122d66d0",
-      "ja-JP": "bd1096d3",
-      "ko-KR": "d7aac068",
-      "pt-PT": "2aad8817",
-      "ru-RU": "090cfe19"
-    }
-  },
-  "编码": {
-    "en-US": "Coding",
-    "es-ES": "Codificación",
-    "ar-EG": "الترميز",
-    "pt-PT": "Codificação",
-    "ru-RU": "кодирование",
-    "ja-JP": "コーディング",
-    "de-DE": "Codierung",
-    "fr-FR": "Codage",
-    "ko-KR": "코딩",
-    "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(1952-1958)"
-    ],
-    "$id": 35930,
-    "$reviewed": {
-      "ar-EG": "6c720e75",
-      "de-DE": "723e6319",
-      "en-US": "224abff6",
-      "es-ES": "c7845863",
-      "fr-FR": "3083bdc2",
-      "ja-JP": "8f8ebf45",
-      "ko-KR": "7c8c0aa5",
-      "pt-PT": "698c9eba",
-      "ru-RU": "690e8c67"
-    }
-  },
   "附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符": {
     "en-US": "Invalid attribute template format. It must include the core filename placeholder and contain no invalid characters.",
     "es-ES": "El formato de la plantilla de atributos adicionales no es válido; debe incluir el marcador de posición del nombre de archivo principal y no contener caracteres no permitidos.",
@@ -2355,7 +1730,7 @@
     "fr-FR": "Format du modèle d'attributs supplémentaires invalide : il doit inclure l'espace réservé du nom de fichier principal et ne contenir aucun caractère interdit.",
     "ko-KR": "추가 속성 템플릿 형식이 잘못되었습니다. 핵심 파일 이름 자리 표시자가 포함되어야 하며 허용되지 않는 문자가 없어야 합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4965-4999)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4087-4121)"
     ],
     "$id": 35673,
     "$reviewed": {
@@ -2381,7 +1756,7 @@
     "fr-FR": "Règles du répertoire enregistrées",
     "ko-KR": "디렉터리 규칙이 저장되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5191-5202)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4313-4324)"
     ],
     "$id": 35674,
     "$reviewed": {
@@ -2407,7 +1782,7 @@
     "fr-FR": "Échec de l'enregistrement des règles du répertoire",
     "ko-KR": "디렉터리 규칙을 저장하지 못했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5323-5335)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4445-4457)"
     ],
     "$id": 35675,
     "$reviewed": {
@@ -2433,7 +1808,7 @@
     "fr-FR": "Noms intelligents mis à jour pour {count} fichiers (les noms modifiés manuellement ont été conservés)",
     "ko-KR": "{count}개 파일의 스마트 이름이 업데이트되었습니다(수동으로 수정한 이름은 유지됨)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5594-5630)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4716-4752)"
     ],
     "$id": 35676,
     "$reviewed": {
@@ -2459,7 +1834,7 @@
     "fr-FR": "Échec de l'application par lots du modèle d'attributs supplémentaires",
     "ko-KR": "추가 속성 템플릿 일괄 적용에 실패했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5772-5788)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4894-4910)"
     ],
     "$id": 35677,
     "$reviewed": {
@@ -2485,7 +1860,7 @@
     "fr-FR": "Hérité du répertoire parent",
     "ko-KR": "상위 디렉터리에서 상속됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6483-6492)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5605-5614)"
     ],
     "$id": 35678,
     "$reviewed": {
@@ -2511,7 +1886,7 @@
     "fr-FR": "Portée",
     "ko-KR": "적용 범위",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6563-6571)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5685-5693)"
     ],
     "$id": 35679,
     "$reviewed": {
@@ -2537,8 +1912,8 @@
     "fr-FR": "Hériter du parent",
     "ko-KR": "상위에서 상속",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6639-6647)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7260-7268)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5761-5769)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6382-6390)"
     ],
     "$id": 35680,
     "$reviewed": {
@@ -2564,8 +1939,8 @@
     "fr-FR": "Répertoire actuel uniquement",
     "ko-KR": "현재 디렉터리만",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6707-6716)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7321-7330)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5829-5838)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6443-6452)"
     ],
     "$id": 35681,
     "$reviewed": {
@@ -2591,8 +1966,8 @@
     "fr-FR": "Appliquer au sous-répertoire",
     "ko-KR": "하위 디렉터리에 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6736-6746)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7379-7389)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5858-5868)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6501-6511)"
     ],
     "$id": 10733,
     "$reviewed": {
@@ -2618,8 +1993,8 @@
     "fr-FR": "Règles d'analyse du répertoire",
     "ko-KR": "디렉터리 분석 규칙",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7861-7871)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8003-8013)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6983-6993)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7125-7135)"
     ],
     "$id": 35682,
     "$reviewed": {
@@ -2645,7 +2020,7 @@
     "fr-FR": "À configurer en priorité — influe directement sur la qualité de l'analyse des fichiers",
     "ko-KR": "파일 분석 품질에 직접적인 영향을 미치므로 우선 설정해 주세요",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8131-8149)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7253-7271)"
     ],
     "$id": 35937,
     "$reviewed": {
@@ -2671,7 +2046,7 @@
     "fr-FR": "Remplir avec l'IA",
     "ko-KR": "AI로 자동 작성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8714-8724)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7836-7846)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8170-8180)"
     ],
     "$id": 35938,
@@ -2698,7 +2073,7 @@
     "fr-FR": "Le modèle actuel est léger : le format de nommage peut ne pas s'appliquer, mais le modèle d'attributs supplémentaires reste actif.",
     "ko-KR": "현재 모델이 경량 버전이므로 이름 형식이 적용되지 않을 수 있지만 추가 속성 템플릿은 계속 유효합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9071-9103)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8193-8225)"
     ],
     "$id": 35684,
     "$reviewed": {
@@ -2724,8 +2099,8 @@
     "fr-FR": "Format de nom de fichier intelligent",
     "ko-KR": "스마트 파일명 형식",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9383-9394)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9422-9433)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8505-8516)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8544-8555)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18228-18239)"
     ],
     "$id": 8424,
@@ -2752,7 +2127,7 @@
     "fr-FR": "Modifier les formats de noms de fichiers intelligents",
     "ko-KR": "스마트 파일 이름 형식 편집",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9693-9706)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8815-8828)"
     ],
     "$id": 8426,
     "$reviewed": {
@@ -2778,7 +2153,7 @@
     "fr-FR": "Ex. : [Projet]Sujet_Description",
     "ko-KR": "예: [프로젝트]주체_내용설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10577-10595)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9699-9717)"
     ],
     "$id": 35685,
     "$reviewed": {
@@ -2804,7 +2179,7 @@
     "fr-FR": "Générer le format avec un assistant externe",
     "ko-KR": "외부 어시스턴트로 형식 생성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11057-11071)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10179-10193)"
     ],
     "$id": 35686,
     "$reviewed": {
@@ -2830,9 +2205,9 @@
     "fr-FR": "Sauvegarder",
     "ko-KR": "저장",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11466-11472)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13067-13073)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15743-15749)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10588-10594)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12189-12195)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14865-14871)"
     ],
     "$id": 8422,
     "$reviewed": {
@@ -2857,7 +2232,7 @@
     "fr-FR": "Non défini (utilise le nommage intelligent par défaut)",
     "ko-KR": "미설정(기본 스마트 이름 지정 사용)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11789-11806)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10911-10928)"
     ],
     "$id": 35687,
     "$reviewed": {
@@ -2883,8 +2258,8 @@
     "fr-FR": "Modèle d'attributs supplémentaires",
     "ko-KR": "추가 속성 템플릿",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12157-12167)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12195-12205)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11279-11289)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11317-11327)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18325-18335)"
     ],
     "$id": 35688,
@@ -2911,7 +2286,7 @@
     "fr-FR": "Ex. : {MOD:YYYY-MM}_{SMART_NAME}",
     "ko-KR": "예: {MOD:YYYY-MM}_{SMART_NAME}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12608-12641)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11730-11763)"
     ],
     "$id": 35689,
     "$reviewed": {
@@ -2937,7 +2312,7 @@
     "fr-FR": "Peut être appliqué immédiatement aux {count} fichiers existants (les noms modifiés manuellement sont conservés ; supprimer le modèle ultérieurement permet de restaurer le nom principal d'origine).",
     "ko-KR": "기존 {count}개 파일에 즉시 적용할 수 있습니다(수동으로 수정한 이름은 유지되며, 나중에 템플릿을 제거하면 원래 핵심 이름으로 복원할 수 있습니다).",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13524-13594)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12646-12716)"
     ],
     "$id": 35690,
     "$reviewed": {
@@ -2963,7 +2338,7 @@
     "fr-FR": "Application en cours…",
     "ko-KR": "적용 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14041-14050)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13163-13172)"
     ],
     "$id": 35691,
     "$reviewed": {
@@ -2989,7 +2364,7 @@
     "fr-FR": "Appliquer maintenant aux fichiers existants",
     "ko-KR": "기존 파일에 지금 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14054-14067)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13176-13189)"
     ],
     "$id": 35692,
     "$reviewed": {
@@ -3015,7 +2390,7 @@
     "fr-FR": "Pas maintenant",
     "ko-KR": "나중에 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14363-14371)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13485-13493)"
     ],
     "$id": 35693,
     "$reviewed": {
@@ -3041,8 +2416,8 @@
     "fr-FR": "Axe d'analyse",
     "ko-KR": "분석 중점",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14747-14755)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14783-14791)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13869-13877)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13905-13913)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18365-18373)"
     ],
     "$id": 35694,
@@ -3069,7 +2444,7 @@
     "fr-FR": "Indiquez à l'assistant sur quoi se concentrer lors de l'analyse de ces fichiers, par exemple : identifier en priorité les noms de projet, les parties contractantes et les étapes du document",
     "ko-KR": "이러한 파일을 분석할 때 중점적으로 살펴볼 내용을 어시스턴트에게 알려주세요(예: 프로젝트명, 계약 당사자, 문서 단계 우선 식별)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15106-15160)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14228-14282)"
     ],
     "$id": 35650,
     "$reviewed": {
@@ -3290,6 +2665,32 @@
       "ko-KR": "0fa1d7b4",
       "pt-PT": "20d45dbf",
       "ru-RU": "0300586b"
+    }
+  },
+  "属性": {
+    "en-US": "attribute",
+    "es-ES": "Attribute",
+    "ar-EG": "Attribute",
+    "pt-PT": "Attribute",
+    "ru-RU": "Attribute",
+    "ja-JP": "Attribute",
+    "de-DE": "Attribute",
+    "fr-FR": "Attribute",
+    "ko-KR": "Attribute",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(7350-7356)"
+    ],
+    "$id": 35656,
+    "$reviewed": {
+      "ar-EG": "a086d942",
+      "de-DE": "a086d942",
+      "en-US": "2c317cd0",
+      "es-ES": "a086d942",
+      "fr-FR": "a086d942",
+      "ja-JP": "a086d942",
+      "ko-KR": "a086d942",
+      "pt-PT": "a086d942",
+      "ru-RU": "a086d942"
     }
   },
   "外部助手生成": {
