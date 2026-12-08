@@ -17,7 +17,8 @@
  * 5. [LONG_PARAGRAPH_IN_T] 将多行（>=40字）或超长（>=120字）文本直接塞入普通 t()，必须迁入 @firefly/i18n-content
  * 6. [CONCAT_PARAGRAPH] 使用数组 join('\n')、多行模板嵌入多个 t() 或多行 '+' 链硬拼长段文本/提示词，必须整体迁入 @firefly/i18n-content
  * 7. [HARDCODED_PROMPT_OR_PARAGRAPH] 未国际化的硬编码长段 AI 提示词或面向用户的多段说明（含 systemPrompt 硬编码字面量）
- * 8. [MISSING_PARAGRAPH_ID] loadPromptParagraph/getPromptParagraphSync/useI18nParagraph/p() 引用了 @firefly/i18n-content 中不存在的段落 ID
+ * 8. [MISSING_PARAGRAPH_ID] loadPromptParagraph/getPromptParagraphSync/preloadPromptParagraphs/useI18nParagraph/p() 引用了 @firefly/i18n-content 中不存在的段落 ID
+ * 9. [PARAGRAPH_DOMAIN_MISMATCH] 渲染进程（或导入 paragraph-loader.browser 的共享模块）引用了未登记在 desktop-renderer.index.ts 中的段落 ID，或桌面主进程/引擎引用了官网专属 mh-* 段落
  *    （如确属内部调试文本或特例，允许在同行显式标注 `// i18n-paragraph-ok` 或 `// i18n-disable-line` 豁免）
  *
  * 运行环境自适应：
@@ -97,6 +98,7 @@ const MONOREPO_PARAGRAPH_TARGETS = [
   'apps/desktop/src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts',
   'apps/desktop/src/electron/runtime-services/database/database-service/migration.ts',
   'apps/desktop/pro/packages/core-engine/src/services',
+  'apps/desktop/pro/packages/shared/src/utils/directory-policy-pack.ts',
   'apps/desktop/pro/src/smart-clustering',
   'apps/marketing-home/src'
 ]
@@ -109,6 +111,7 @@ const DESKTOP_PARAGRAPH_TARGETS = [
   'src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts',
   'src/electron/runtime-services/database/database-service/migration.ts',
   'pro/packages/core-engine/src/services',
+  'pro/packages/shared/src/utils/directory-policy-pack.ts',
   'pro/src/smart-clustering'
 ]
 
@@ -599,6 +602,32 @@ function loadValidParagraphIds() {
   return null
 }
 
+function loadDesktopRendererParagraphIds() {
+  const candidates = [
+    path.join(
+      ROOT_DIR,
+      'apps/desktop/pro/packages/i18n-content/src/languages/paragraphs/desktop-renderer.index.ts'
+    ),
+    path.join(
+      ROOT_DIR,
+      'pro/packages/i18n-content/src/languages/paragraphs/desktop-renderer.index.ts'
+    )
+  ]
+  for (const idxPath of candidates) {
+    if (fs.existsSync(idxPath)) {
+      const content = fs.readFileSync(idxPath, 'utf8')
+      const ids = new Set()
+      const re = /'([a-z0-9-]+)'\s*:\s*\(\)\s*=>\s*import/g
+      let m
+      while ((m = re.exec(content)) !== null) {
+        ids.add(m[1])
+      }
+      return ids
+    }
+  }
+  return null
+}
+
 function isInsideLogOrErrorCall(node, sf) {
   let cur = node.parent
   while (cur) {
@@ -613,7 +642,7 @@ function isInsideLogOrErrorCall(node, sf) {
   return false
 }
 
-function inspectParagraphFile(filePath, validParagraphIds) {
+function inspectParagraphFile(filePath, validParagraphIds, rendererParagraphIds = null) {
   const rawContent = fs.readFileSync(filePath, 'utf8')
   const rawLines = rawContent.split(/\r?\n/)
   const sf = ts.createSourceFile(
@@ -816,7 +845,8 @@ function inspectParagraphFile(filePath, validParagraphIds) {
       }
     }
 
-    // 规则 8：[MISSING_PARAGRAPH_ID] 校验段落 ID 在 @firefly/i18n-content 编译产物中真实存在
+    // 规则 8 & 9：[MISSING_PARAGRAPH_ID] / [PARAGRAPH_DOMAIN_MISMATCH]
+    // 校验段落 ID 在 @firefly/i18n-content 编译产物中真实存在且符合消费域边界
     if (validParagraphIds && ts.isCallExpression(node) && node.arguments.length > 0) {
       const expr = node.expression
       const fnName = ts.isIdentifier(expr)
@@ -824,22 +854,64 @@ function inspectParagraphFile(filePath, validParagraphIds) {
         : ts.isPropertyAccessExpression(expr)
           ? expr.name.text
           : ''
-      if (
+      const isSingleIdCall =
         fnName === 'loadPromptParagraph' ||
         fnName === 'getPromptParagraphSync' ||
         fnName === 'useI18nParagraph' ||
         fnName === 'p'
-      ) {
+      const isBatchIdCall = fnName === 'preloadPromptParagraphs'
+
+      if (isSingleIdCall || isBatchIdCall) {
         const arg0 = node.arguments[0]
-        if (ts.isStringLiteral(arg0) && /^[a-z0-9-]+$/.test(arg0.text)) {
-          if (!validParagraphIds.has(arg0.text)) {
-            const lineNum = getLineNum(node)
+        const idLiterals = []
+        if (isSingleIdCall && ts.isStringLiteral(arg0)) {
+          idLiterals.push(arg0)
+        } else if (isBatchIdCall && ts.isArrayLiteralExpression(arg0)) {
+          for (const el of arg0.elements) {
+            if (ts.isStringLiteral(el)) idLiterals.push(el)
+          }
+        }
+
+        const normalizedRel = relFile.replace(/\\/g, '/')
+        const isRendererDomainFile =
+          /(?:^|\/)src\/renderer\//.test(normalizedRel) ||
+          /from\s+['"][^'"]*paragraph-loader\.browser['"]/.test(rawContent)
+        const isDesktopMainDomainFile =
+          /(?:^|\/)(?:src\/electron|pro\/packages\/core-engine)\//.test(normalizedRel)
+
+        for (const lit of idLiterals) {
+          if (!/^[a-z0-9-]+$/.test(lit.text)) continue
+          const lineNum = getLineNum(lit)
+          if (!validParagraphIds.has(lit.text)) {
             if (!isLineExempt(lineNum)) {
               addFinding(
                 'MISSING_PARAGRAPH_ID',
                 lineNum,
-                `${fnName}('${arg0.text}')`,
-                `段落 ID "${arg0.text}" 在 @firefly/i18n-content/languages/paragraphs/zh-CN/index.ts 中不存在，请先在 i18n-content 中新增并编译`
+                `${fnName}('${lit.text}')`,
+                `段落 ID "${lit.text}" 在 @firefly/i18n-content/languages/paragraphs/zh-CN/index.ts 中不存在，请先在 i18n-content 中新增并编译`
+              )
+            }
+          } else if (
+            rendererParagraphIds &&
+            isRendererDomainFile &&
+            fnName !== 'p' &&
+            !rendererParagraphIds.has(lit.text)
+          ) {
+            if (!isLineExempt(lineNum)) {
+              addFinding(
+                'PARAGRAPH_DOMAIN_MISMATCH',
+                lineNum,
+                `${fnName}('${lit.text}')`,
+                `渲染进程/浏览器复用模块引用的段落 ID "${lit.text}" 未登记在 desktop-renderer.index.ts 中，请将其加入 apps/desktop/pro/packages/i18n-content/scripts/postcompile.js 的 DESKTOP_RENDERER_PARAGRAPH_IDS 并重新编译`
+              )
+            }
+          } else if (isDesktopMainDomainFile && lit.text.startsWith('mh-')) {
+            if (!isLineExempt(lineNum)) {
+              addFinding(
+                'PARAGRAPH_DOMAIN_MISMATCH',
+                lineNum,
+                `${fnName}('${lit.text}')`,
+                `桌面端主进程/引擎禁止引用官网专属段落 "${lit.text}"（mh-* 已从 desktop-main.index.ts 裁剪）`
               )
             }
           }
@@ -1121,6 +1193,7 @@ function inspectRustFile(filePath) {
 function runAudit() {
   const { tsDirs, rustTargets, paragraphTargets } = resolveScanTargets()
   const validParagraphIds = loadValidParagraphIds()
+  const rendererParagraphIds = loadDesktopRendererParagraphIds()
 
   console.log(
     `🔍 开始国际化门禁扫描（TypeScript AST ${ts.version} + 长段文本/i18n-content 审计 + Rust UI 契约扫描）...\n`
@@ -1151,7 +1224,7 @@ function runAudit() {
   }
   totalParagraphFiles = paragraphFileSet.size
   for (const file of paragraphFileSet) {
-    findings.push(...inspectParagraphFile(file, validParagraphIds))
+    findings.push(...inspectParagraphFile(file, validParagraphIds, rendererParagraphIds))
   }
 
   const rustFileSet = new Set()
@@ -1188,7 +1261,8 @@ function runAudit() {
     LONG_PARAGRAPH_IN_T: 0,
     CONCAT_PARAGRAPH: 0,
     HARDCODED_PROMPT_OR_PARAGRAPH: 0,
-    MISSING_PARAGRAPH_ID: 0
+    MISSING_PARAGRAPH_ID: 0,
+    PARAGRAPH_DOMAIN_MISMATCH: 0
   }
   const groupedByFile = {}
   for (const f of findings) {
@@ -1198,7 +1272,7 @@ function runAudit() {
   }
 
   console.log(
-    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | 长段塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拼接长段: ${countByRule.CONCAT_PARAGRAPH} | 硬编码提示词/长段: ${countByRule.HARDCODED_PROMPT_OR_PARAGRAPH} | 无效段落 ID: ${countByRule.MISSING_PARAGRAPH_ID} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
+    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | 长段塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拼接长段: ${countByRule.CONCAT_PARAGRAPH} | 硬编码提示词/长段: ${countByRule.HARDCODED_PROMPT_OR_PARAGRAPH} | 无效段落 ID: ${countByRule.MISSING_PARAGRAPH_ID} | 段落域越界: ${countByRule.PARAGRAPH_DOMAIN_MISMATCH} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
   )
 
   for (const [file, items] of Object.entries(groupedByFile)) {
