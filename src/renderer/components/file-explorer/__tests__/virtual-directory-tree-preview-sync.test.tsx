@@ -83,6 +83,7 @@ describe('虚拟目录树文件切换与分栏预览防抖动同步 (v1.3 Spec A
     ;(window as any).electronAPI = {
       getFileAnalysisResult,
       getDirectoryAnalysisResult,
+      onAnalysisQueueUpdated: vi.fn(() => () => {}),
       preview: {
         mountSession,
         unmountSession: vi.fn().mockResolvedValue(true)
@@ -257,13 +258,15 @@ describe('虚拟目录树文件切换与分栏预览防抖动同步 (v1.3 Spec A
   })
 
   describe('AC-4：虚拟目录文件夹节点详情查询走目录接口而非文件接口', () => {
-    it('传入 VirtualDirectoryNode 时调用 getDirectoryAnalysisResult 1 次、getFileAnalysisResult 0 次', () => {
-      render(
-        <FileDetailsHookProbe
-          item={{ name: '快捷方式目录', subdirectories: [], files: [], fileCount: 5 }}
-          workspaceDirectoryPath="F:\\lilun\\Desktop"
-        />
-      )
+    it('传入 VirtualDirectoryNode 时调用 getDirectoryAnalysisResult 1 次、getFileAnalysisResult 0 次', async () => {
+      await act(async () => {
+        render(
+          <FileDetailsHookProbe
+            item={{ name: '快捷方式目录', subdirectories: [], files: [], fileCount: 5 }}
+            workspaceDirectoryPath={'F:\\lilun\\Desktop'}
+          />
+        )
+      })
       expect(getDirectoryAnalysisResult).toHaveBeenCalledTimes(1)
       expect(getDirectoryAnalysisResult).toHaveBeenCalledWith('F:\\lilun\\Desktop')
       expect(getFileAnalysisResult).not.toHaveBeenCalled()
