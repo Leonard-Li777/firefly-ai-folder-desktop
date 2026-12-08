@@ -1554,7 +1554,7 @@ jobs:
           touch "$PAGES_DIR/.nojekyll"
 
           # 依次复制各平台报告
-          PLATFORMS=("windows" "linux-deb" "linux-rpm" "macos-arm64" "macos-x64")
+          PLATFORMS=("windows" "linux-deb" "linux-deb-arm64" "linux-rpm" "macos-arm64" "macos-x64")
           for p in "${PLATFORMS[@]}"; do
             if [ -d "./tmp-reports/$p" ]; then
               echo "📦 整理并归档 $p 平台报告..."
@@ -1857,7 +1857,8 @@ jobs:
           echo "| :--- | :--- | :--- | :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **Windows** | x64 (NSIS 安装) | ${{ needs.e2e-windows.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/windows/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/windows/app.log) | \`playwright-report-windows\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Windows 差分升级** | ${{ needs.resolve-release.outputs.old_tag_name || 'N/A' }} ➔ ${{ needs.resolve-release.outputs.tag_name }} | ${{ needs.differential-e2e-windows.result }} | 见本地工件 | 见本地工件 | \`playwright-report-differential-windows\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Linux (DEB)** | x64/arm64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/app.log) | \`playwright-report-linux-deb\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Linux (DEB)** | x64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/app.log) | \`playwright-report-linux-deb\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Linux (DEB ARM64)** | ARM64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb-arm64.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb-arm64/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb-arm64/app.log) | \`playwright-report-linux-deb-arm64\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Linux (RPM)** | x64/arm64 (RPM / Fedora) | ${{ needs.e2e-linux-rpm.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-rpm/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-rpm/app.log) | \`playwright-report-linux-rpm\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **macOS (Apple Silicon)** | ARM64 (DMG 挂载) | ${{ needs.e2e-macos-arm64.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/macos-arm64/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/macos-arm64/app.log) | \`playwright-report-macos-arm64\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **macOS (Intel)** | x64 (DMG 挂载) | ${{ needs.e2e-macos-x64.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/macos-x64/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/macos-x64/app.log) | \`playwright-report-macos-x64\` |" >> $GITHUB_STEP_SUMMARY

@@ -622,18 +622,20 @@ export class OrganizeVectorMatchOrchestrator {
       }
     }
 
+    // 物化预置模板受控概念锚点并合并至 templateKeywordsMap（#162 Pivot-Option A）
+    // 提升至 Stage 2 try 外，确保 Stage 2 降级与 Stage 4 Factor 2 computeTagScore 均能消费物化词
+    const effectiveTemplateKeywordsMap = this.materializePresetTemplateKeywords(
+      db,
+      currentLang,
+      paths,
+      request.templateKeywordsMap
+    )
+
     // 阶段 2：双有界 LRU + 分批 64 动态超时向量补齐
     try {
       const omni = this.getOmni()
 
       // 2.1 目录路径向量（先查 pathVectorCache，未命中分批 64 动态超时调用 batchEmbedText）
-      // 物化预置模板受控概念锚点并合并至 templateKeywordsMap（#162 Pivot-Option A）
-      const effectiveTemplateKeywordsMap = this.materializePresetTemplateKeywords(
-        db,
-        currentLang,
-        paths,
-        request.templateKeywordsMap
-      )
       const missingPathPrompts: { path: string; prompt: string; cacheKey: string }[] = []
       for (const p of paths) {
         if (injectedPathVectors[p]) continue
@@ -740,6 +742,7 @@ export class OrganizeVectorMatchOrchestrator {
 
     const response = this.getCosineService().calculateFilePathsCosine({
       ...request,
+      templateKeywordsMap: effectiveTemplateKeywordsMap,
       aiProfile: cosineProfileHint as any,
       injectedFileVectors,
       injectedPathVectors,

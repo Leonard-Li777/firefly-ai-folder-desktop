@@ -288,4 +288,34 @@ describe('FileDao Video Backfill Methods (Spec §3.5)', () => {
     expect(fileDao.getPendingVideoSegmentsForWorkspace(1, 1800)).toEqual([])
     expect(fileDao.getWorkspacePendingBackfillVideos(1, 1800)).toEqual([])
   })
+
+  it('7. workspace_files.meta 含脏 JSON 时不抛 malformed JSON，且按未清除正常返回 (#155)', () => {
+    fileDao.upsertVideoSegment({
+      id: 'fp_vid_1_seg_0',
+      fileId: 'fp_vid_1',
+      segmentIndex: 0,
+      startPtsSec: 0,
+      endPtsSec: 300,
+      paramsHash: 'v1_hash',
+      status: 'completed'
+    })
+    fileDao.upsertVideoSegment({
+      id: 'fp_vid_1_seg_1',
+      fileId: 'fp_vid_1',
+      segmentIndex: 1,
+      startPtsSec: 300,
+      endPtsSec: 600,
+      paramsHash: 'v1_hash',
+      status: 'pending'
+    })
+
+    db.prepare('UPDATE workspace_files SET meta = ? WHERE file_fingerprint = ?').run(
+      '{broken-json',
+      'fp_vid_1'
+    )
+
+    expect(fileDao.getWorkspaceIdsWithPendingVideoSegments()).toEqual([1])
+    expect(fileDao.getPendingVideoSegmentsForWorkspace(1, 1800)).toHaveLength(1)
+    expect(fileDao.getWorkspacePendingBackfillVideos(1, 1800)).toHaveLength(1)
+  })
 })

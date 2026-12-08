@@ -69,7 +69,12 @@ export class FileVideoMixin extends FileQueryMixin {
             ? (() => {
                 try {
                   return JSON.parse(c.meta)
-                } catch {
+                } catch (err) {
+                  logger.warn(
+                    LogCategory.DATABASE,
+                    `[FileVideoMixin] 解析视频切片 meta JSON 失败 (fileFingerprint=${c.fileFingerprint}, chunkIndex=${c.chunkIndex}):`,
+                    err
+                  )
                   return {}
                 }
               })()
@@ -130,7 +135,12 @@ export class FileVideoMixin extends FileQueryMixin {
             ? (() => {
                 try {
                   return JSON.parse(c.meta)
-                } catch {
+                } catch (err) {
+                  logger.warn(
+                    LogCategory.DATABASE,
+                    `[FileVideoMixin] 解析视频切片 meta JSON 失败 (fileFingerprint=${c.fileFingerprint}, chunkIndex=${c.chunkIndex}):`,
+                    err
+                  )
                   return {}
                 }
               })()
@@ -214,7 +224,11 @@ export class FileVideoMixin extends FileQueryMixin {
     try {
       this.db.prepare(`DELETE FROM file_chunk_tags WHERE file_fingerprint = ?`).run(fileFingerprint)
     } catch (err) {
-      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 清理 file_chunk_tags 跳过:', err)
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 清理 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}):`,
+        err
+      )
     }
   }
 
@@ -227,7 +241,11 @@ export class FileVideoMixin extends FileQueryMixin {
         )
         .run(fileFingerprint, startSec, endSec)
     } catch (err) {
-      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 区间清理 file_chunk_tags 跳过:', err)
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 区间清理 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}, range=[${startSec},${endSec})):`,
+        err
+      )
     }
   }
 
@@ -281,7 +299,11 @@ export class FileVideoMixin extends FileQueryMixin {
         )
       }
     } catch (err) {
-      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 写入 file_chunk_tags 跳过:', err)
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 写入 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}, chunkIndex=${chunkIndex}):`,
+        err
+      )
     }
   }
 
@@ -324,7 +346,11 @@ export class FileVideoMixin extends FileQueryMixin {
         tagName: r.tagName || getCanonicalConceptName(r.tagCode) || r.tagCode
       }))
     } catch (err) {
-      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 查询 file_chunk_tags 跳过:', err)
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 查询 file_chunk_tags 失败 (fileFingerprint=${fileFingerprint}):`,
+        err
+      )
       return []
     }
   }
@@ -453,7 +479,11 @@ export class FileVideoMixin extends FileQueryMixin {
       if (!row?.file_fingerprint) return []
       return this.getAggregatedVideoChunkTags(row.file_fingerprint, opts)
     } catch (err) {
-      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 按路径查询切片标签跳过:', err)
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 按路径查询切片标签失败 (filePath=${filePath}):`,
+        err
+      )
       return []
     }
   }
@@ -826,25 +856,56 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
+   * JS 侧安全判定 workspace_files.meta.recovery_cleared === 1/true (#155)
+   * 避免 SQLite json_extract 遇到脏 JSON 时抛出 malformed JSON 异常。
+   */
+  private isRecoveryClearedMeta(rawMeta: unknown, fileFingerprint: string): boolean {
+    if (rawMeta == null || rawMeta === '') return false
+    if (typeof rawMeta === 'object') {
+      const val = (rawMeta as Record<string, unknown>).recovery_cleared
+      return val === 1 || val === true
+    }
+    if (typeof rawMeta !== 'string') return false
+    try {
+      const parsed = JSON.parse(rawMeta) as Record<string, unknown> | null
+      return Boolean(parsed && (parsed.recovery_cleared === 1 || parsed.recovery_cleared === true))
+    } catch (err) {
+      logger.warn(
+        LogCategory.DATABASE,
+        `[FileVideoMixin] 解析 workspace_files.meta 失败，按未清除处理 (fileFingerprint=${fileFingerprint}):`,
+        err
+      )
+      return false
+    }
+  }
+
+  /**
    * 查询存在 k >= 1 待补切片且 seg_0 已完成的工作区 ID 列表（Spec §2.3 / §3.5）
    */
   getWorkspaceIdsWithPendingVideoSegments(): number[] {
     const rows = this.db
       .prepare(
-        `SELECT DISTINCT wf.workspace_id AS workspaceId
+        `SELECT DISTINCT wf.workspace_id AS workspaceId,
+                s.file_fingerprint AS fileFingerprint,
+                wf.meta AS meta
          FROM file_video_segments s
          JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE s.segment_index >= 1
            AND s.status = 'pending'
-           AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
              WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
          ORDER BY wf.workspace_id ASC`
       )
-      .all() as Array<{ workspaceId: number }>
-    return rows.map(r => Number(r.workspaceId)).filter(id => Number.isFinite(id))
+      .all() as Array<{ workspaceId: number; fileFingerprint: string; meta: unknown }>
+    const ids = new Set<number>()
+    for (const r of rows) {
+      if (this.isRecoveryClearedMeta(r.meta, r.fileFingerprint)) continue
+      const id = Number(r.workspaceId)
+      if (Number.isFinite(id)) ids.add(id)
+    }
+    return Array.from(ids).sort((a, b) => a - b)
   }
 
   /**
@@ -864,7 +925,7 @@ export class FileVideoMixin extends FileQueryMixin {
     path: string
     name: string
   }> {
-    return this.db
+    const rows = this.db
       .prepare(
         `SELECT s.file_fingerprint AS fileFingerprint,
                 s.segment_index AS segmentIndex,
@@ -873,21 +934,24 @@ export class FileVideoMixin extends FileQueryMixin {
                 s.params_hash AS paramsHash,
                 wf.workspace_id AS workspaceId,
                 wf.path,
-                wf.name
+                wf.name,
+                wf.meta AS meta
          FROM file_video_segments s
          JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?
            AND s.segment_index >= 1
            AND s.status = 'pending'
            AND s.start_pts_sec < ?
-           AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
              WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
          ORDER BY s.file_fingerprint ASC, s.segment_index ASC`
       )
-      .all(workspaceId, maxStartPtsSec) as any[]
+      .all(workspaceId, maxStartPtsSec) as Array<any>
+    return rows
+      .filter(r => !this.isRecoveryClearedMeta(r.meta, r.fileFingerprint))
+      .map(({ meta: _meta, ...rest }) => rest)
   }
 
   /**
@@ -916,6 +980,7 @@ export class FileVideoMixin extends FileQueryMixin {
            wf.id AS workspaceFileId,
            wf.path AS path,
            wf.name AS name,
+           wf.meta AS meta,
            SUM(CASE WHEN s.start_pts_sec < ? AND s.status = 'completed' THEN 1 ELSE 0 END) AS completedSlices,
            SUM(CASE WHEN s.start_pts_sec < ? THEN 1 ELSE 0 END) AS targetSlices,
            COUNT(*) AS totalSlices,
@@ -927,12 +992,11 @@ export class FileVideoMixin extends FileQueryMixin {
          FROM file_video_segments s
          JOIN workspace_files wf ON s.file_fingerprint = wf.file_fingerprint
          WHERE wf.workspace_id = ?
-           AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
            AND EXISTS (
              SELECT 1 FROM file_video_segments s0
              WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
            )
-         GROUP BY s.file_fingerprint, wf.id, wf.path, wf.name
+         GROUP BY s.file_fingerprint, wf.id, wf.path, wf.name, wf.meta
          HAVING actionableSlices > 0
          ORDER BY wf.name ASC`
       )
@@ -948,19 +1012,21 @@ export class FileVideoMixin extends FileQueryMixin {
         workspaceId
       ) as any[]
 
-    return rows.map(r => ({
-      workspaceFileId: r.workspaceFileId != null ? Number(r.workspaceFileId) : undefined,
-      fileFingerprint: r.fileFingerprint,
-      path: r.path,
-      name: r.name,
-      completedSlices: Number(r.completedSlices || 0),
-      targetSlices: Number(r.targetSlices || 0),
-      totalSlices: Number(r.totalSlices || 0),
-      completedDurationSec: Math.max(0, Math.round(Number(r.completedDurationSec || 0))),
-      targetDurationSec: Math.max(0, Math.round(Number(r.targetDurationSec || 0))),
-      totalDurationSec: Math.max(0, Math.round(Number(r.totalDurationSec || 0))),
-      failedSlices: Number(r.failedSlices || 0)
-    }))
+    return rows
+      .filter(r => !this.isRecoveryClearedMeta(r.meta, r.fileFingerprint))
+      .map(r => ({
+        workspaceFileId: r.workspaceFileId != null ? Number(r.workspaceFileId) : undefined,
+        fileFingerprint: r.fileFingerprint,
+        path: r.path,
+        name: r.name,
+        completedSlices: Number(r.completedSlices || 0),
+        targetSlices: Number(r.targetSlices || 0),
+        totalSlices: Number(r.totalSlices || 0),
+        completedDurationSec: Math.max(0, Math.round(Number(r.completedDurationSec || 0))),
+        targetDurationSec: Math.max(0, Math.round(Number(r.targetDurationSec || 0))),
+        totalDurationSec: Math.max(0, Math.round(Number(r.totalDurationSec || 0))),
+        failedSlices: Number(r.failedSlices || 0)
+      }))
   }
 
   /**

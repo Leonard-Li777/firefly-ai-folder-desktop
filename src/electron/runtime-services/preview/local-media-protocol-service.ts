@@ -3,7 +3,8 @@
  *
  * 替代渲染进程直读 `file:///`，在 `webSecurity: true` 下为原图、视频、音频提供流式/Range 支持：
  * - 严格路径白名单门禁：仅放行已注册工作区目录、通用缩略图目录与应用内置资源目录内的物理文件；
- * - 遵循原生路径比较规范（`isSubPath` + `fs.realpathSync` 防符号链接逃逸）；
+ * - 遵循原生路径比较规范（异步 `fs.promises.realpath` fail-closed + `isSubPath` 防符号链接逃逸）；
+ * - CORS 仅放行受控渲染源（`ff-app://renderer` 与开发态本机端口），严禁通配 `*`；
  * - 完整支持 `OPTIONS` 预检与 `Range` 字节流（支撑 `<video src="ff-media://local?path=...#t=...">` 跳帧）。
  */
 
@@ -16,6 +17,34 @@ import { databaseService } from '../database/database-service'
 import { thumbnailService } from '../filesystem/thumbnail-service'
 
 export const FF_MEDIA_SCHEME = 'ff-media'
+
+const ALLOWED_DEV_ORIGIN_RE = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i
+
+/**
+ * 校验请求 `Origin` 是否在允许跨域读取受控本地媒体的渲染源白名单内。
+ * 仅放行生产态 `ff-app://renderer` 与开发态本机 Vite Dev Server，
+ * 拦截 `ff-preview://` 第三方沙箱 iframe 或未知来源的跨域 `fetch()`。
+ */
+export function resolveAllowedMediaCorsOrigin(originHeader: string | null): string | null {
+  const origin = (originHeader || '').trim()
+  if (!origin) return null
+  if (origin === 'ff-app://renderer') return origin
+  if (ALLOWED_DEV_ORIGIN_RE.test(origin)) return origin
+  return null
+}
+
+function buildCorsHeaders(
+  request: Request,
+  extra: Record<string, string> = {}
+): Record<string, string> {
+  const allowedOrigin = resolveAllowedMediaCorsOrigin(request.headers.get('origin'))
+  if (!allowedOrigin) return { ...extra }
+  return {
+    ...extra,
+    'Access-Control-Allow-Origin': allowedOrigin,
+    Vary: 'Origin'
+  }
+}
 
 export interface LocalMediaProtocolDeps {
   getWorkspacePaths?: () => Promise<string[]>
@@ -90,26 +119,20 @@ export class LocalMediaProtocolService {
     return roots
   }
 
-  private safeRealpath(targetPath: string): string {
+  private async resolveRealpathOrNull(targetPath: string): Promise<string | null> {
     try {
-      return fs.realpathSync(targetPath)
+      return await fs.promises.realpath(targetPath)
     } catch {
-      return path.resolve(targetPath)
+      return null
     }
   }
 
-  private isAllowedPath(resolvedTarget: string, roots: string[]): boolean {
-    const realTarget = this.safeRealpath(resolvedTarget)
+  private async isAllowedRealPath(realTarget: string, roots: string[]): Promise<boolean> {
     for (const root of roots) {
       if (!root) continue
-      const resolvedRoot = path.resolve(root)
-      const realRoot = this.safeRealpath(resolvedRoot)
-      if (
-        isPathEqual(resolvedRoot, resolvedTarget) ||
-        isSubPath(resolvedRoot, resolvedTarget) ||
-        isPathEqual(realRoot, realTarget) ||
-        isSubPath(realRoot, realTarget)
-      ) {
+      const realRoot = await this.resolveRealpathOrNull(path.resolve(root))
+      if (!realRoot) continue
+      if (isPathEqual(realRoot, realTarget) || isSubPath(realRoot, realTarget)) {
         return true
       }
     }
@@ -126,14 +149,14 @@ export class LocalMediaProtocolService {
   public async handleRequest(request: Request): Promise<Response> {
     try {
       if (request.method === 'OPTIONS') {
+        const corsHeaders = buildCorsHeaders(request, {
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Range, Content-Type, Accept',
+          'Access-Control-Max-Age': '86400'
+        })
         return new Response(null, {
           status: 204,
-          headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-            'Access-Control-Allow-Headers': 'Range, Content-Type, Accept',
-            'Access-Control-Max-Age': '86400'
-          }
+          headers: corsHeaders
         })
       }
 
@@ -142,53 +165,77 @@ export class LocalMediaProtocolService {
       if (!rawPath || !rawPath.trim()) {
         return new Response('Missing path parameter', {
           status: 400,
-          headers: { 'Access-Control-Allow-Origin': '*' }
+          headers: buildCorsHeaders(request)
         })
       }
 
       if (!path.isAbsolute(rawPath)) {
         return new Response('Path must be absolute', {
           status: 403,
-          headers: { 'Access-Control-Allow-Origin': '*' }
+          headers: buildCorsHeaders(request)
         })
       }
 
       const resolvedTarget = path.resolve(rawPath)
+      // fail-closed：先解析物理真实路径，解析失败直接按 404/拒绝处理，严禁回退逻辑路径绕过符号链接检查
+      const realTarget = await this.resolveRealpathOrNull(resolvedTarget)
+      if (!realTarget) {
+        return new Response('File not found', {
+          status: 404,
+          headers: buildCorsHeaders(request)
+        })
+      }
+
       if (!this.hasLoadedWorkspaces) {
         await this.refreshWhitelist()
       }
 
-      let allowed = this.isAllowedPath(resolvedTarget, this.getAllowedRoots())
+      let allowed = await this.isAllowedRealPath(realTarget, this.getAllowedRoots())
       if (!allowed) {
         // 首次未命中时刷新一次工作区白名单，兼容刚添加工作区的瞬态竞态
         await this.refreshWhitelist()
-        allowed = this.isAllowedPath(resolvedTarget, this.getAllowedRoots())
+        allowed = await this.isAllowedRealPath(realTarget, this.getAllowedRoots())
       }
 
       if (!allowed) {
         logger.warn(
           LogCategory.MAIN,
-          `[LocalMediaProtocolService] 拦截白名单外媒体访问: ${resolvedTarget}`
+          `[LocalMediaProtocolService] 拦截白名单外媒体访问: ${resolvedTarget} (real=${realTarget})`
         )
         return new Response('Forbidden: path outside allowed directories', {
           status: 403,
-          headers: { 'Access-Control-Allow-Origin': '*' }
+          headers: buildCorsHeaders(request)
         })
       }
 
-      if (!fs.existsSync(resolvedTarget) || fs.statSync(resolvedTarget).isDirectory()) {
+      let stat: fs.Stats
+      try {
+        stat = await fs.promises.stat(realTarget)
+      } catch {
         return new Response('File not found', {
           status: 404,
-          headers: { 'Access-Control-Allow-Origin': '*' }
+          headers: buildCorsHeaders(request)
+        })
+      }
+      if (stat.isDirectory()) {
+        return new Response('File not found', {
+          status: 404,
+          headers: buildCorsHeaders(request)
         })
       }
 
       const fileResponse = await this.fetchFile(
-        pathToFileURL(resolvedTarget).toString(),
+        pathToFileURL(realTarget).toString(),
         request.headers
       )
       const headers = new Headers(fileResponse.headers)
-      headers.set('Access-Control-Allow-Origin', '*')
+      const allowedOrigin = resolveAllowedMediaCorsOrigin(request.headers.get('origin'))
+      if (allowedOrigin) {
+        headers.set('Access-Control-Allow-Origin', allowedOrigin)
+        headers.set('Vary', 'Origin')
+      } else {
+        headers.delete('Access-Control-Allow-Origin')
+      }
       headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS')
       headers.set('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges')
       headers.set('Accept-Ranges', 'bytes')
@@ -202,7 +249,7 @@ export class LocalMediaProtocolService {
       logger.warn(LogCategory.MAIN, `[LocalMediaProtocolService] 媒体流读取失败: ${error?.message}`)
       return new Response('Internal Media Protocol Error', {
         status: 500,
-        headers: { 'Access-Control-Allow-Origin': '*' }
+        headers: buildCorsHeaders(request)
       })
     }
   }
