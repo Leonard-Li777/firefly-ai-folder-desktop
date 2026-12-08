@@ -19,18 +19,27 @@ import { describe, expect, it } from 'vitest'
  * ② `doStart` 的 `waitForReady` 只要 `/api/engine/status` 可响应就 true（`stopped` 也算）；
  * ③ `checkBinaryUpdated` 先 `killOwnProcess()` 会命中 `'self-kill'` 抑制 crash-heal，无法补位。
  */
-const servicePath = path.resolve(
+const serviceDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
-  'engine-bridge-service',
-  'engine-bridge-service.ts'
+  'engine-bridge-service'
 )
 
-const source = readFileSync(servicePath, 'utf-8')
+const source = [
+  'engine-bridge-base.ts',
+  'engine-bridge-stream.ts',
+  'engine-bridge-lifecycle.ts',
+  'engine-bridge-service.ts'
+]
+  .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
+  .join('\n')
 
 /** 取 `start = 某个方法签名` 到下一个同级 `\n  }` 之间的方法体（粗略但足够做顺序断言） */
 function methodBody(signature: string): string {
-  const start = source.indexOf(signature)
+  let start = source.indexOf(signature)
+  if (start === -1 && signature.startsWith('private ')) {
+    start = source.indexOf(signature.replace(/^private /, 'protected '))
+  }
   expect(start, `未找到方法签名：${signature}`).toBeGreaterThan(-1)
   const end = source.indexOf('\n  }\n', start)
   expect(end, `未找到方法体结尾：${signature}`).toBeGreaterThan(start)

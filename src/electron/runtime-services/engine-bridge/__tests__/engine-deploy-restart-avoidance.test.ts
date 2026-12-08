@@ -14,15 +14,21 @@ import { describe, expect, it } from 'vitest'
  * 因此必须：① `checkBinaryUpdated` 在 processing 时推迟重启（早于 killOwnProcess）；
  * ② 引擎回到 ready 后由 `applyStatus` 触发一次补检，最终仍能加载新版本。
  */
-const servicePath = path.resolve(
+const serviceDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
-  'engine-bridge-service',
-  'engine-bridge-service.ts'
+  'engine-bridge-service'
 )
 
 describe('EngineBridgeService 二进制热更新避让分析', () => {
-  const source = readFileSync(servicePath, 'utf-8')
+  const source = [
+    'engine-bridge-base.ts',
+    'engine-bridge-stream.ts',
+    'engine-bridge-lifecycle.ts',
+    'engine-bridge-service.ts'
+  ]
+    .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
+    .join('\n')
 
   it('checkBinaryUpdated 必须在 processing 时推迟重启', () => {
     expect(source).toMatch(/if \(this\.lastRawStatus\?\.status === 'processing'\)/)

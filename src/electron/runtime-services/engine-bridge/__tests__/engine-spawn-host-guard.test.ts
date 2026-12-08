@@ -12,15 +12,21 @@ import { describe, expect, it } from 'vitest'
  * 带走 llama-server。若把 stdio[0] 改回 'ignore'，引擎拿到 NUL 设备句柄，永远读不到 EOF，
  * 引擎与 llama-server 就会残留为孤儿进程（占用 38400 端口、模型文件句柄与显存）。
  */
-const servicePath = path.resolve(
+const serviceDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
-  'engine-bridge-service',
-  'engine-bridge-service.ts'
+  'engine-bridge-service'
 )
 
 describe('EngineBridgeService 引擎拉起契约', () => {
-  const source = readFileSync(servicePath, 'utf-8')
+  const source = [
+    'engine-bridge-base.ts',
+    'engine-bridge-stream.ts',
+    'engine-bridge-lifecycle.ts',
+    'engine-bridge-service.ts'
+  ]
+    .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
+    .join('\n')
 
   it('引擎子进程必须保留 stdin 管道，不得退化为 ignore（stdout 用于 FIREFLY_READY 快路径）', () => {
     expect(source).toMatch(/stdio:\s*\[\s*'pipe',\s*'pipe',\s*'ignore'\s*\]/)

@@ -1,0 +1,1038 @@
+/**
+ * Engine Bridge Service - 桌面端与 Tier 2 上层 AI 引擎的桥接服务
+ * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
+ */
+import { ChildProcess, spawn, execSync } from 'node:child_process'
+import * as path from 'node:path'
+import * as fs from 'node:fs'
+import * as os from 'node:os'
+import { app, BrowserWindow } from 'electron'
+import { subscribePowerEvent } from '../../../main/power-hub'
+import {
+  ResourceLocator,
+  logger,
+  LogCategory,
+  APP_PORTS,
+  ServiceDiscoveryFile,
+  type ServiceDiscoveryFileV1,
+  SSE_CONNECT_TIMEOUT_MS,
+  SSE_READ_WATCHDOG_MS,
+  DORMANT_MAX_ATTEMPTS,
+  SseWatchdogTimeoutError,
+  type ConnectedTargetIdentity,
+  readWithWatchdog,
+  sleepCancellable,
+  isPathEqual,
+  isTestEnvironment,
+  ErrorNormalizer
+} from '@firefly/shared'
+import { AIErrorType } from '@firefly/types'
+import { Tier2CircuitBreaker, Tier2CircuitState } from '../tier2-circuit-breaker'
+import { CRASH_HEAL_MAX_ATTEMPTS, decideCrashHeal } from '../crash-heal-policy'
+import { isServiceUsableStatus, shouldTriggerServiceStartAt } from '../service-start-policy'
+import {
+  createAbortError,
+  DEFAULT_ENSURE_MODE_TIMEOUT_MS,
+  matchesEngineTargetMode,
+  SHARED_STARTUP_HARD_TIMEOUT_MS,
+  waitForEngineStatusReactive,
+  type EngineTargetMode,
+  type EnsureReadyOptions,
+  type EnsureReadyResult
+} from '../engine-readiness-barrier'
+import {
+  EngineCapability,
+  EngineMetricsSnapshot,
+  type EngineReadinessStatus,
+  engineSwappingCoordinator,
+  normalizeEngineMetricsPayload,
+  parseRetryAfter,
+  registerEngineReadinessChecker
+} from '../engine-swapping-coordinator'
+import { EngineLifecycleStateMachine } from '../engine-lifecycle-state-machine'
+import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
+import { isLocalDevRuntime } from '../../../main/worktree-env'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import {
+  OmniModuleDrainResult,
+  OmniModuleLoadResult,
+  OmniModuleStatusResult,
+  ProcessTreeIdentity
+} from '../../hibernation/types'
+import { classifyOmniModuleLoadHttpResponse } from '../../hibernation/target-adapter'
+import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
+import { omniService } from '../../system/omni-service'
+import {
+  engineHotUpdateService,
+  verifyBaselineCompanions
+} from '../../system/engine-hot-update-service'
+import type { SlotRecord, HotSwapResult } from '@firefly/shared'
+import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
+import {
+  TIER2_ENGINE_PORT,
+  ENGINE_STATUS_PATH,
+  ENGINE_OPEN_UI_PATH,
+  ENGINE_SHUTDOWN_PATH,
+  ENGINE_MODELS_PATH,
+  ENGINE_MODEL_META_PATH,
+  ENGINE_LIST_PATH,
+  ENGINE_SERVICE_START_PATH,
+  ENGINE_SERVICE_STOP_PATH,
+  ENGINE_SWITCH_PATH,
+  ENGINE_THINKING_PATH,
+  ENGINE_METRICS_PATH,
+  STATUS_TIMEOUT_MS,
+  OPEN_UI_TIMEOUT_MS,
+  SHUTDOWN_TIMEOUT_MS,
+  MODELS_TIMEOUT_MS,
+  MODELS_REFRESH_TTL_MS,
+  MODELS_RETRY_MS,
+  SERVICE_ACTION_TIMEOUT_MS,
+  PORT_SCAN_RANGE,
+  PORT_PROBE_TIMEOUT_MS,
+  PORT_RELEASE_WAIT_MS,
+  READY_WAIT_LIMIT_MS,
+  STABLE_RUN_RESET_MS,
+  OFFLINE_CONFIRM_FAILURES,
+  ENGINE_BIN_DIR_NAME,
+  DEV_BINARY_WATCH_INTERVAL_MS
+} from './constants'
+import type {
+  Tier2EngineStatus,
+  EngineBridgeSnapshot,
+  EngineBridgeServiceOptions,
+  EngineSetupState
+} from './types'
+
+/** 有界指数退避基础延迟序列（1s, 2s, 4s, 8s, 16s；附加 0~500ms 随机微抖动） */
+const STREAM_RECONNECT_BACKOFFS_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const
+/** 受管子进程 stdout 行缓冲上限，防止异常长输出引发内存堆积 */
+const STDOUT_BUFFER_MAX_BYTES = 64 * 1024
+/** 受管子进程优雅退出等待上限（超时后强杀） */
+const STOP_CHILD_EXIT_WAIT_MS = 1_500
+/** stdout 快路径前缀（与 firefly-ai-engine server/mod.rs READY_STDOUT_PREFIX 严格对齐） */
+const FIREFLY_READY_PREFIX = 'FIREFLY_READY:'
+
+
+export abstract class EngineBridgeBase {
+  protected lastSpawnedExePath: string | null = null
+  public abstract getSnapshot(): EngineBridgeSnapshot
+  public abstract ensureReady(options: EnsureReadyOptions): Promise<EnsureReadyResult>
+  protected abstract armDiscoveryWatcher(): void
+  protected abstract bootstrapFromDiscoveryFile(): void
+  public abstract stop(): Promise<void>
+  public abstract handleWindowFocusRefresh(): void
+  public abstract handleSystemResume(): void
+  public abstract stopSyncForSignal(): void
+  public abstract setThinkingMode(enableThinking: boolean): Promise<{ ok: boolean; error?: string }>
+  public abstract broadcastStatus(): void
+  public abstract ensureRunning(options?: {
+    force?: boolean
+    mode?: 'language' | 'embedding'
+  }): Promise<boolean>
+  protected abstract killOwnProcess(): void
+  protected abstract waitForPortReleased(limitMs?: number): Promise<void>
+  public abstract applyStatus(data: Tier2EngineStatus): void
+  protected abstract adoptRunningEnginePort(epoch?: number): Promise<boolean>
+  protected abstract isSameOriginUserDataDir(candidate?: string | null): boolean
+  protected abstract setLastError(err: string | null): void
+  public abstract syncThinkingModeFromEngine(): Promise<void>
+  public abstract startService(options?: {
+    mode?: 'language' | 'embedding'
+    modelId?: string
+    forceRestart?: boolean
+  }): Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }>
+  protected abstract scheduleCrashHeal(deploying: boolean, exitCode: number | null): Promise<void>
+  protected abstract armStableReset(): void
+  public abstract subscribe(fn: (snapshot: EngineBridgeSnapshot) => void): () => void
+  protected lifecycle = new EngineLifecycleStateMachine()
+  protected process: ChildProcess | null = null
+  /** 当前实际通信端口（初始为基准端口；引擎滑动时经探测采纳实际端口） */
+  protected activePort: number = TIER2_ENGINE_PORT
+  protected isStarting = false
+  protected startPromise: Promise<boolean> | null = null
+  /**
+   * 推理服务启动请求的在途表（key = `mode|modelId`）。
+   *
+   * 同一意图的并发调用共享同一个 Promise；**不同意图不得合并** —— 隐式触发是
+   * `startService()`（无 mode，引擎侧回退到语言模型），若与
+   * `ensureMode('embedding')` 的 `startService({mode:'embedding'})` 合并，
+   * `mode` 会被静默丢弃（静默降级），随后 `waitForServiceReady('embedding')` 必然超时。
+   */
+  protected startServiceInFlight = new Map<
+    string,
+    Promise<{ ok: boolean; code?: string; canDegrade?: boolean; error?: string }>
+  >()
+  /**
+   * 推理服务启动的串行链：不同意图**排队执行**，绝不并发下发。
+   *
+   * 并发下发会让引擎侧 `start_engine_service` 在 `Starting` 态直接覆写 `active_model`
+   * 后调用 `start_service`，而后者因 `Starting` 早返回成功 ⇒ 返回「启动成功」但
+   * 实际加载的仍是上一个模型（`active_model` 与 `running_model` 从此不一致）。
+   *
+   * 链上必须吞掉前序 Reject（`then(undefined, undefined)`），否则一次启动失败会毒化
+   * 整条链，后续所有启动请求永久拒绝。
+   */
+  protected startServiceChain: Promise<unknown> = Promise.resolve()
+  /** 宿主是否已安装可用的 llama-server 引擎（null=未知/初始状态，false=明确未安装，true=已安装就绪） */
+  public hasInstalledEngines: boolean | null = null
+  /** 最近一次「隐式触发」启动的时刻（0 = 从未触发）；见 `service-start-policy.ts` */
+  protected lastImplicitStartAt = 0
+  /** 服务停止代际计数，每次 stop() 递增以拦截在途异步探活与 SSE 流回写已停止状态 */
+  protected stopEpoch = 0
+  /** SSE 连接代际计数，每次新循环或抢占重连递增，8 切面严格双代际门控 */
+  protected connectionEpoch = 0
+  /** 当前活跃单循环 `runStreamLoop` 所属连接代际（null 表示处于 Dormant 静默挂起态） */
+  protected activeLoopEpoch: number | null = null
+  /** 停机中止控制器：`stop()` 时 abort，`doStart()` 重入时重建 */
+  protected stopController: AbortController = new AbortController()
+  /** 是否正处于 `stop()` 执行窗口（期间抑制 `applyOffline` 重复广播闪烁） */
+  protected isStopping = false
+  /** 在途 `stop()` Promise，供并发 `stop()` 合并及 `doStart()` 串行等待 */
+  protected stopPromise: Promise<void> | null = null
+  /** 当前已建连（或正在建连）目标三元组，用于同端口重启身份变化识别 */
+  protected connectedTarget: ConnectedTargetIdentity | null = null
+  /** 连续连接失败计数（达 OFFLINE_CONFIRM_FAILURES=3 判离线，达 DORMANT_MAX_ATTEMPTS=5 转 Dormant） */
+  protected consecutiveFailures = 0
+  /** 最近一次已采纳的引擎状态单调版本号（用于丢弃乱序旧快照） */
+  protected lastAppliedRevision = 0
+  /** 最近一次已采纳的引擎实例 ID（切换新实例时重置 lastAppliedRevision = 0） */
+  protected lastAppliedInstanceId: string | null = null
+  /** 当前桌面实例的 userData 目录路径（用于 isPathEqual 同源校验与发现文件定位） */
+  protected readonly userDataPath: string
+  /** 跨模块服务发现文件（userData/run/engine-config.json） */
+  protected readonly discoveryFile: ServiceDiscoveryFile
+  /** DirWatcher 订阅取消函数 */
+  protected discoveryWatchUnsubscribe: (() => void) | null = null
+  /** 退避 sleep 阶段的中止控制器（被 kickEventStreamReconnect / stop 立即打断） */
+  protected reconnectAbortController: AbortController | null = null
+  /** 启动期 stdout FIREFLY_READY 快路径回调集合（用于即时唤醒 waitForReady） */
+  protected readySignalResolvers = new Set<() => void>()
+  protected lastRawStatus: Tier2EngineStatus | null = null
+  protected versionCache: string | null = null
+  protected lastError: string | null = null
+  /** 写入 lastError 时同步缓存的强类型错误码，避免 getSnapshot 热路径重复归一化 */
+  protected lastErrorCode: string | null = null
+  /** 引擎已安装模型计数缓存（经 /api/models 异步汇总，包含语言模型与 embedding 模型，见 refreshModelCount） */
+  protected lastModelCount: number | null = null
+  /** 支持的可用模型总数缓存（默认 33，合计语言模型与 embedding 模型） */
+  protected lastTotalModelCount: number = 33
+  /** model id / fileName → 展示名称映射（随 refreshModelCount 一并更新） */
+  protected lastModelNameMap: Map<string, string> = new Map()
+  /** 最近一次有效的 current_model（服务停止后保留，用于 UI 持续展示上次激活模型） */
+  protected lastKnownModel: string | null = null
+  /** 引擎本地已下载的默认激活模型（服务未启动时兜底展示激活模型） */
+  protected firstDownloadedModel: string | null = null
+  /** 当前激活引擎在引擎列表中的适配类型缓存（Footer「兼容模式」标记依据） */
+  protected lastBackendMatchType: 'best' | 'compatible' | 'fallback' | null = null
+  /** 引擎列表拉取防抖标志（与模型计数同策略，避免并发重复拉取） */
+  protected engineListFetching = false
+  /** 引擎列表请求在途期间若再次收到状态变更通知，记录脏标记并在当前请求结束后补拉一次，避免吞掉刚安装完成事件 */
+  protected pendingEngineListRefresh = false
+  /** 操作系统原生进程树与 JobObject 管理中心 (Ticket 02) */
+  protected readonly processTreeManager: ProcessTreeManager = processTreeManager
+  /** 引擎思考模式同步 in-flight Promise（并发调用共享同一次同步，均可 await 到完成） */
+  protected thinkingSyncPromise: Promise<void> | null = null
+  /** 最近一次与引擎对齐的思考模式值（防止「引擎→桌面」回写再触发「桌面→引擎」死循环） */
+  protected lastSyncedThinking: boolean | null = null
+  /** ENABLE_THINKING_MODE 变更订阅取消函数 */
+  protected thinkingConfigUnsubscribe: (() => void) | null = null
+  /** 内置模型元数据缓存（包含所有语言模型与 embedding 模型；权威来源 = engine /api/models/meta） */
+  protected builtinModelCatalog: Array<{ id: string; name: string; isEmbedding?: boolean }> | null =
+    null
+  protected builtinModelCatalogLang: string | null = null
+  protected catalogRefreshSeq = 0
+  /** 引擎 /api/models 模型列表缓存（随 refreshModelCount 更新，作为 matchSlotToCatalog 第二层匹配源） */
+  protected downloadedModelCatalog: Array<{
+    id: string
+    name: string
+    localPath?: string
+    fileName?: string
+    isEmbedding?: boolean
+  }> = []
+  /** 引擎模型元数据全量缓存（含 totalSize / vramRequiredGB / recommendedConfig 等，供 enrichAIStatus 匹配） */
+  protected modelMetaCache: { lang: string; models: any[]; fetchedAt: number } | null = null
+  /** 统一引擎最新运行时指标快照与更新时间戳缓存 */
+  protected latestMetrics: EngineMetricsSnapshot | null = null
+  protected latestMetricsUpdatedAt: number | null = null
+  /** 模型计数刷新进行中的 Promise（并发调用共享同一刷新，await 可等待真正完成） */
+  protected modelCountPromise: Promise<void> | null = null
+  /** 最近一次模型计数刷新尝试的完成时刻（0 = 从未尝试；心跳节流判据，见 shouldRefreshModelCount） */
+  protected lastModelCountFetchAt = 0
+  /** 最近一次模型计数刷新是否成功（决定下一轮用 TTL 还是短重试间隔） */
+  protected lastModelCountFetchOk = false
+  /**
+   * 本服务已拉起二进制的签名（mtimeMs:size）。
+   * 非 null 表示「本服务托管过引擎」，用于开发态感知 `engine:deploy:watch` 的重编译覆盖。
+   */
+  protected spawnedBinarySignature: string | null = null
+  /** 最近一次成功拉起子进程的时间戳，用于启动冷静期保护 */
+  protected lastSpawnedAt = 0
+  /** 热更新待确认的候选签名 */
+  protected pendingUpdateSignature: string | null = null
+  /** 候选签名首次被发现的时间戳（用于防抖稳定期判断） */
+  protected pendingUpdateSince = 0
+  /** 开发态二进制热更新轮询定时器 */
+  protected devBinaryWatchTimer: NodeJS.Timeout | null = null
+  /**
+   * 已确认有新二进制、但因引擎正在处理分析请求而推迟的重启。
+   * 待引擎回到 ready 后由 applyStatus 触发一次补检，避免在分析中途强杀引擎。
+   */
+  protected deferredBinaryRestart = false
+  /**
+   * 最近一次「我方主动 kill 子进程」的时间戳。
+   * 用户停止服务 / 切换引擎 / 退出应用 / 二进制热部署都会走 `killOwnProcess()`，
+   * 这些退出不得触发崩溃自愈（否则表现为「点了停止又自己起来」）。
+   * 用时间戳而非布尔标志：exit 事件异步到达，布尔标志容易残留并吞掉下一次真崩溃。
+   */
+  protected lastSelfKillAt = 0
+  /** 本崩溃窗口内已消耗的自愈次数（稳定运行满 STABLE_RUN_RESET_MS 后清零） */
+  protected autoHealAttempts = 0
+  /** 崩溃自愈定时器 */
+  protected autoHealTimer: NodeJS.Timeout | null = null
+  /** 是否正在执行 runCrashHeal 异步自愈流程 */
+  protected isRunningCrashHeal = false
+  /** 稳定运行重置计时器：到点归还自愈配额 */
+  protected stableResetTimer: NodeJS.Timeout | null = null
+  protected eventStreamAbortController: AbortController | null = null
+  protected listeners = new Set<(snapshot: EngineBridgeSnapshot) => void>()
+  /** 按 mode 键控的 Single-Flight 共享启动在途表（与调用方预算解耦） */
+  protected inFlightEnsureByMode = new Map<
+    EngineTargetMode,
+    { promise: Promise<EnsureReadyResult>; force: boolean }
+  >()
+  /** 共享体自身失败终态单向事件订阅者（供 AIServiceManager 记账冷却） */
+  protected ensureFailedListeners = new Set<
+    (mode: EngineTargetMode, res: EnsureReadyResult) => void
+  >()
+  readonly circuitBreaker = new Tier2CircuitBreaker()
+
+  /** 当前是否正处于拉起启动流程中 */
+  public isStartingNow(): boolean {
+    return this.isStarting
+  }
+
+  /** 当前是否处于崩溃自愈排期或自愈执行中 */
+  public isAutoHealing(): boolean {
+    return this.autoHealTimer !== null || this.isRunningCrashHeal
+  }
+
+  /**
+   * 崩溃自愈配额已耗尽、且引擎仍未恢复（无进程、无状态快照）。
+   *
+   * 供分析队列做「快速失败」短路：引擎已判定救不回来时，后续文件不应再逐个
+   * 空等 `waitForAIServiceReady` 的 120s 预算（166 个文件会累计成数小时），
+   * 直接按既有 failed 路径处理即可 —— CPU 阶段（stage 1/2）产物早已落库，不受影响。
+   *
+   * 一旦引擎被任何路径拉起（`lastRawStatus` 恢复非空），本判定自动失效。
+   */
+  public isCrashHealExhaustedAndOffline(): boolean {
+    return this.autoHealAttempts >= CRASH_HEAL_MAX_ATTEMPTS && !this.process && !this.lastRawStatus
+  }
+
+  /** 跨包 DIP 传输层就绪检查器注销函数 */
+  protected readinessCheckerDisposer: (() => void) | null = null
+
+  protected constructor(options?: EngineBridgeServiceOptions) {
+    this.userDataPath = this.resolveUserDataPath(options?.userDataPath)
+    this.discoveryFile = new ServiceDiscoveryFile({
+      fileName: 'engine-config.json',
+      serviceId: 'firefly-engine-bridge',
+      userDataPath: this.userDataPath
+    })
+    // 构造期同步注入跨包传输门闩就绪检查器（零 Electron 依赖 DIP 桥接，使 Pro 包 HttpClient 感知宿主实态）
+    this.readinessCheckerDisposer = registerEngineReadinessChecker({
+      getStatus: (): EngineReadinessStatus => {
+        const snap = this.getSnapshot()
+        if (!snap.connected) return 'unknown'
+        const status = snap.raw?.status
+        if (status === 'error') return 'error'
+        if (status === 'stopped' || status === 'stopping') return 'stopped'
+        if (
+          engineSwappingCoordinator?.isInSwapping?.() ||
+          Boolean(this.latestMetrics?.swapping?.isSwapping)
+        ) {
+          return 'swapping'
+        }
+        if (status === 'ready' || status === 'processing') return 'ready'
+        if (status === 'starting') return 'starting'
+        return 'unknown'
+      },
+      isSwapping: () =>
+        engineSwappingCoordinator.isInSwapping() ||
+        Boolean(this.latestMetrics?.swapping?.isSwapping),
+      getPort: () => {
+        const snap = this.getSnapshot()
+        return snap.connected && snap.port > 0 ? snap.port : null
+      },
+      ensureReady: (signal?: AbortSignal) =>
+        this.ensureReady({
+          mode: 'language',
+          timeoutMs: SHARED_STARTUP_HARD_TIMEOUT_MS,
+          signal
+        })
+    })
+    if (!options?.disableLifecycleHooks) {
+      this.setupLifecycleHooks()
+    }
+    this.setupThinkingConfigSync()
+    if (!options?.disableAutoBootstrap) {
+      // 启动期清理孤儿发现文件与陈旧 *.tmp.*（保留同源存活的外部引擎实例）
+      this.discoveryFile.cleanupOrphanOnStartup({ preserveAliveExternalPid: true })
+      // 启动 userData/run/engine-config.json 单例 DirWatcher 监听（纯事件驱动，0 周期定时器）
+      this.armDiscoveryWatcher()
+      // 条件式自引导：仅当同源发现文件存在且 PID 存活时建连；否则保持 Dormant 静默态（0 定时器、0 请求）
+      this.bootstrapFromDiscoveryFile()
+    }
+    // 开发模式下开机常驻监听引擎二进制热更新（感知 engine:deploy:watch 重编译与部署）
+    if (!options?.disableDevBinaryWatch && this.isDevMode()) {
+      this.startDevBinaryWatch()
+    }
+  }
+
+  protected resolveUserDataPath(override?: string): string {
+    if (override && override.trim()) {
+      return override
+    }
+    try {
+      const resolved = app && typeof app.getPath === 'function' ? app.getPath('userData') : ''
+      if (resolved && resolved.trim()) {
+        return resolved
+      }
+    } catch {
+      // 无 Electron 上下文（如独立单测环境）时回退临时目录
+    }
+    return path.join(os.tmpdir(), 'firefly-ai-folder-engine-bridge')
+  }
+
+  protected setupLifecycleHooks(): void {
+    try {
+      if (app && typeof app.on === 'function') {
+        app.on('will-quit', () => {
+          void this.stop()
+        })
+        app.on('before-quit', () => {
+          void this.stop()
+        })
+        // 唤醒源 6：主窗口获焦时单次重读发现文件（作为 fs.watch 极端丢事件的最终自愈网）
+        app.on('browser-window-focus', () => {
+          this.handleWindowFocusRefresh()
+        })
+      }
+      // 唤醒源 5：通过 PowerEventHub 订阅系统休眠唤醒（0ms 首顺位错峰，无闪烁重建 SSE 连接）
+      subscribePowerEvent(
+        'resume',
+        () => {
+          this.handleSystemResume()
+        },
+        { id: 'engine-bridge', resumeOffsetMs: 0 }
+      )
+      const cleanExitSync = () => this.stopSyncForSignal()
+      process.once('exit', cleanExitSync)
+      process.once('SIGINT', cleanExitSync)
+      process.once('SIGTERM', cleanExitSync)
+    } catch (err) {
+      // 生命周期钩子注册失败仅意味着退出回收依赖 Electron 默认行为，记日志便于排查残留进程
+      logger.warn(LogCategory.SYSTEM, '[EngineBridge] 注册退出清理钩子失败:', err)
+    }
+  }
+
+  /**
+   * 订阅桌面端 ENABLE_THINKING_MODE 变更，双向对齐引擎思考模式：
+   * - 桌面设置/云端思考开关变更 → 推送到引擎 config.json（下次启动 llama-server 注入思考参数）
+   * - 引擎 UI 变更 → 由探活路径 pull 回写桌面（见 syncThinkingModeFromEngine）
+   */
+  protected setupThinkingConfigSync(): void {
+    try {
+      this.thinkingConfigUnsubscribe = ConfigOrchestrator.getInstance().onValueChange<boolean>(
+        'ENABLE_THINKING_MODE',
+        (value: boolean) => {
+          const next = Boolean(value)
+          // 引擎→桌面回写触发的变更不再回推，避免死循环
+          if (this.lastSyncedThinking === next) {
+            return
+          }
+          void this.setThinkingMode(next)
+        }
+      )
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[EngineBridge] 订阅思考模式配置失败:', err)
+    }
+  }
+
+  /**
+   * 定位 firefly-ai-engine 可执行文件
+   *
+   * **唯一来源 = desktop 集成目录** `<extraResources>/bin/firefly-ai-engine/`（ADR-0033 1:1 镜像）：
+   * - 开发态：`apps/desktop/build/extraResources/bin/firefly-ai-engine/`（由 `pnpm engine:deploy:watch` 部署）
+   * - 生产态：`process.resourcesPath/extraResources/bin/firefly-ai-engine/`
+   *
+   * 引擎工程自身的 `src-tauri/target/{release,debug}` 产物**不再作为加载来源**：
+   * 它既不是最终发布形态，也会让引擎的资源锚点落在引擎工程目录内，
+   * 从而无法验证「只读自身安装目录 + 自身用户数据目录」这一发布约束。
+   */
+  public resolveEngineExecutable(): string | null {
+    const exeName = process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
+
+    // 0. 热更新激活槽位覆盖（生产态由 EngineHotUpdateService 管理；未激活或文件缺失时回落随包基线）
+    const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-ai-engine')
+    if (hotOverride && fs.existsSync(hotOverride)) {
+      return hotOverride
+    }
+
+    // 1. 首选 ResourceLocator：开发态解析到 apps/desktop/build/extraResources，
+    //    生产态解析到 process.resourcesPath/extraResources。
+    //    关闭 8.3 短路径转换与递归检索，保证路径可读且唯一确定。
+    const bin = ResourceLocator.resolveBin(`${ENGINE_BIN_DIR_NAME}/${exeName}`, {
+      useShortPath: false,
+      recursive: false
+    })
+    if (bin && fs.existsSync(bin)) {
+      return bin
+    }
+
+    // 2. monorepo 相对路径兜底（cwd 可能是仓库根，也可能是 apps/desktop）
+    for (const root of this.collectMonorepoRoots()) {
+      const candidates = [
+        path.join(
+          root,
+          'apps',
+          'desktop',
+          'build',
+          'extraResources',
+          'bin',
+          ENGINE_BIN_DIR_NAME,
+          exeName
+        ),
+        path.join(
+          root,
+          'apps',
+          'desktop',
+          'pro',
+          'build',
+          'extraResources',
+          'bin',
+          ENGINE_BIN_DIR_NAME,
+          exeName
+        ),
+        path.join(root, 'build', 'extraResources', 'bin', ENGINE_BIN_DIR_NAME, exeName)
+      ]
+      for (const cand of candidates) {
+        if (fs.existsSync(cand)) {
+          return cand
+        }
+      }
+    }
+
+    return null
+  }
+
+  /**
+   * 收集候选 monorepo 根：process.cwd() 及其祖先目录。
+   * 用于在 ResourceLocator 未命中时，以「仓库根 / apps/desktop」两种 cwd 起点
+   * 拼出 desktop 集成目录的候选路径。
+   */
+  protected collectMonorepoRoots(): string[] {
+    const roots: string[] = []
+    const push = (p: string) => {
+      if (p && !roots.includes(p)) roots.push(p)
+    }
+    push(process.cwd())
+    let probe = process.cwd()
+    for (let i = 0; i < 6; i++) {
+      const parent = path.dirname(probe)
+      if (parent === probe) break
+      probe = parent
+      push(probe)
+    }
+    return roots
+  }
+
+  /**
+   * 获取引擎二进制部署信息，供监控面板展示与降级提示
+   */
+  public getExeInfo(): { available: boolean; path: string | null; devMode: boolean } {
+    const exePath = this.resolveEngineExecutable()
+    return { available: exePath !== null, path: exePath, devMode: this.isDevMode() }
+  }
+
+  /** 是否开发态（未打包或非 production） */
+  protected isDevMode(): boolean {
+    return isLocalDevRuntime()
+  }
+
+  /** 获取当前应用展示语言（默认 zh-CN） */
+  protected getActiveLanguage(): string {
+    try {
+      return ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+    } catch {
+      return 'zh-CN'
+    }
+  }
+
+  /**
+   * 从引擎 /api/models/meta 拉取推荐模型元数据（model_*.json 权威落点在 engine build/extraResources/model）。
+   * desktop 一律经引擎查询模型信息，不再读取 desktop 侧 model_*.json。
+   * @param lang 语言代码（默认取当前应用语言；引擎侧缺省会回退 zh-CN）
+   * @param force 强制刷新缓存
+   */
+  public async fetchModelMeta(lang = this.getActiveLanguage(), force = false): Promise<any[]> {
+    const now = Date.now()
+    // 仅命中非空缓存：空结果视为未命中，允许下次重试（探活早期误匹配或引擎未就绪时会写入空值）
+    if (
+      !force &&
+      this.modelMetaCache &&
+      this.modelMetaCache.lang === lang &&
+      this.modelMetaCache.models.length > 0 &&
+      now - this.modelMetaCache.fetchedAt < 60_000
+    ) {
+      return this.modelMetaCache.models
+    }
+
+    try {
+      const res = await fetch(
+        `${this.baseUrl}${ENGINE_MODEL_META_PATH}?lang=${encodeURIComponent(lang)}`,
+        { method: 'GET', signal: AbortSignal.timeout(STATUS_TIMEOUT_MS) }
+      )
+      if (res.ok) {
+        const payload = (await res.json()) as { models?: any[] }
+        const models = Array.isArray(payload?.models) ? payload.models : []
+        if (models.length > 0) {
+          this.modelMetaCache = { lang, models, fetchedAt: now }
+          // 仅当响应语种与当前活跃语种一致时才写入全局目录缓存，防止慢请求乱序覆盖新语种
+          if (lang === this.getActiveLanguage()) {
+            this.builtinModelCatalog = models.map((m: any) => ({
+              id: String(m.id || ''),
+              name: String(m.name || ''),
+              isEmbedding: Boolean(m.isEmbedding)
+            }))
+            this.builtinModelCatalogLang = lang
+          }
+        }
+        return models
+      }
+      logger.debug(LogCategory.SYSTEM, `[EngineBridge] /api/models/meta 响应非 OK: ${res.status}`)
+    } catch (err) {
+      logger.debug(LogCategory.SYSTEM, '[EngineBridge] 拉取引擎模型元数据失败:', err)
+    }
+    if (force) {
+      // 强制穿透探活（如热更切槽 probe）失败时严禁回落返回旧内存缓存，杜绝 60s 假阳
+      return []
+    }
+    return this.modelMetaCache?.lang === lang ? this.modelMetaCache.models : []
+  }
+
+  /**
+   * 语言切换后刷新多语言模型目录并主动广播最新引擎状态快照，确保已打开的设置页即时刷新模型名称。
+   */
+  public async refreshLocalizedModelCatalog(lang?: string): Promise<void> {
+    const targetLang = lang || this.getActiveLanguage()
+    const seq = ++this.catalogRefreshSeq
+    this.builtinModelCatalog = null
+    this.builtinModelCatalogLang = null
+    if (this.lastRawStatus) {
+      await this.fetchModelMeta(targetLang, true).catch(() => [])
+    }
+    // 并发切换防乱序：仅最新代际且未偏离当前活跃语言时才落盘并广播
+    if (seq !== this.catalogRefreshSeq) {
+      return
+    }
+    this.loadBuiltinModelCatalog(targetLang)
+    this.broadcastStatus()
+  }
+
+  /**
+   * 获取引擎模型元数据目录（id/name/isEmbedding），供友好名映射与总模型数计算。
+   * 按当前语言命中缓存；切换语言时自动重载对应 `model_<lang>.json`（非中文先回退 `model_en-US.json` 再兜底 `model_zh-CN.json`）。
+   */
+  protected loadBuiltinModelCatalog(
+    langOverride?: string
+  ): Array<{ id: string; name: string; isEmbedding?: boolean }> {
+    const lang = langOverride || this.getActiveLanguage()
+    if (
+      this.builtinModelCatalog &&
+      this.builtinModelCatalog.length > 0 &&
+      this.builtinModelCatalogLang === lang
+    ) {
+      return this.builtinModelCatalog
+    }
+    if (
+      this.modelMetaCache &&
+      this.modelMetaCache.lang === lang &&
+      this.modelMetaCache.models.length > 0
+    ) {
+      this.builtinModelCatalog = this.modelMetaCache.models.map((m: any) => ({
+        id: String(m.id || ''),
+        name: String(m.name || ''),
+        isEmbedding: Boolean(m.isEmbedding)
+      }))
+      this.builtinModelCatalogLang = lang
+      return this.builtinModelCatalog
+    }
+    const candidates: string[] =
+      lang === 'zh-CN' || lang === 'zh'
+        ? ['model_zh-CN.json']
+        : lang === 'en-US' || lang === 'en'
+          ? ['model_en-US.json', 'model_zh-CN.json']
+          : [`model_${lang}.json`, 'model_en-US.json', 'model_zh-CN.json']
+    for (const fileName of candidates) {
+      try {
+        const configPath = ResourceLocator.resolveModelConfig(fileName)
+        const raw = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+        const models = Array.isArray(raw?.models) ? raw.models : []
+        if (models.length > 0) {
+          const catalog = models.map((m: any) => ({
+            id: String(m.id || ''),
+            name: String(m.name || ''),
+            isEmbedding: Boolean(m.isEmbedding)
+          }))
+          this.builtinModelCatalog = catalog
+          // 仅精确命中目标语种或非中文命中 en-US 时标记缓存语种，避免中文兜底伪装成外语命中
+          const isZhFallbackForNonZh =
+            fileName === 'model_zh-CN.json' && lang !== 'zh-CN' && lang !== 'zh'
+          this.builtinModelCatalogLang = isZhFallbackForNonZh ? 'zh-CN' : lang
+          return catalog
+        }
+      } catch (err: any) {
+        if (err?.code === 'ENOENT') continue
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[EngineBridge] 从本地 ${fileName} 加载 catalog 失败:`,
+          err
+        )
+      }
+    }
+    return []
+  }
+
+  /**
+   * 同步获取已缓存的模型元数据全量条目（含 totalSize / vramRequiredGB 等）。
+   * 未缓存时返回空数组；调用方可用 fetchModelMeta 异步预热。
+   */
+  public getCachedModelMeta(): any[] {
+    return this.modelMetaCache?.models || []
+  }
+
+  /**
+   * 将当前加载的原始模型标识（路径、文件名、简写 ID）解析为规范的模型展示名称
+   */
+  public resolveFriendlyModelName(identifier: string | null): string | null {
+    if (!identifier) return null
+    return (
+      EngineModelCatalogResolver.resolveFriendlyModelName(identifier, {
+        catalog: this.loadBuiltinModelCatalog(),
+        modelNameMap: this.lastModelNameMap
+      }) || null
+    )
+  }
+
+  /**
+   * 推导展示模型及其友好名称（对齐 firefly-ai-engine resolveDisplayModel 的权威优先级）
+   */
+  protected resolveDisplayModelPair(): { model: string | null; modelName: string | null } {
+    const res = EngineModelCatalogResolver.resolveDisplayModelPair(this.lastRawStatus, {
+      builtinCatalog: this.loadBuiltinModelCatalog(),
+      downloadedCatalog: this.downloadedModelCatalog,
+      modelNameMap: this.lastModelNameMap,
+      lastKnownModel: this.lastKnownModel,
+      firstDownloadedModel: this.firstDownloadedModel
+    })
+    return { model: res.model, modelName: res.modelName }
+  }
+
+  /**
+   * 将引擎激活槽位值匹配到内置模型目录或已下载/自定义模型列表条目
+   */
+  protected matchSlotToCatalog(
+    slot: string,
+    prefer: 'language' | 'embedding'
+  ): { id: string; name: string } | null {
+    return EngineModelCatalogResolver.matchSlotToCatalog(slot, prefer, [
+      this.loadBuiltinModelCatalog(),
+      this.downloadedModelCatalog
+    ])
+  }
+
+  /**
+   * 计算二进制签名（mtimeMs + size）。
+   * 集成目录被 `engine:deploy:watch` 覆盖后签名必然变化，用于判断是否需要重启引擎。
+   */
+  protected binarySignature(exePath: string): string | null {
+    try {
+      const st = fs.statSync(exePath)
+      return `${st.mtimeMs}:${st.size}`
+    } catch (err) {
+      logger.debug(LogCategory.SYSTEM, `[EngineBridge] 读取引擎二进制签名失败: ${exePath}`, err)
+      return null
+    }
+  }
+
+  /**
+   * 当前配置是否要求引擎常驻运行（高级AI引擎 = 萤核AI引擎，即 local）
+   * 读取失败时保守返回 false，避免误拉起。
+   */
+  protected async shouldEngineRun(): Promise<boolean> {
+    try {
+      const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE') || 'local'
+      return mode === 'local'
+    } catch (err) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 读取 AI_SERVICE_MODE 失败，跳过自动拉起:',
+        err
+      )
+      return false
+    }
+  }
+
+  /**
+   * 启动开发态二进制热更新监听。
+   *
+   * `pnpm engine:deploy:watch` 会在重编译后覆盖集成目录中的 exe（覆盖前先 taskkill 占锁进程），
+   * 若 desktop 不做任何处理，用户会一直跑在旧二进制上。这里周期比对签名，
+   * 发现变化即回收本服务拉起的旧进程，并在「高级AI引擎 = 萤核AI引擎」时重新拉起新二进制。
+   *
+   * 生产环境不启动该监听（打包产物不会被就地覆盖）。
+   */
+  public startDevBinaryWatch(intervalMs: number = DEV_BINARY_WATCH_INTERVAL_MS): void {
+    if (this.devBinaryWatchTimer || !this.isDevMode()) {
+      return
+    }
+    this.devBinaryWatchTimer = setInterval(() => {
+      void this.checkBinaryUpdated()
+    }, intervalMs)
+    this.devBinaryWatchTimer.unref?.()
+    logger.debug(
+      LogCategory.SYSTEM,
+      `[EngineBridge] 已开启引擎二进制热更新监听（每 ${intervalMs}ms 比对集成目录产物）`
+    )
+  }
+
+  /** 停止开发态二进制热更新监听 */
+  public stopDevBinaryWatch(): void {
+    if (this.devBinaryWatchTimer) {
+      clearInterval(this.devBinaryWatchTimer)
+      this.devBinaryWatchTimer = null
+    }
+  }
+
+  /**
+   * 比对当前二进制签名与本服务拉起时的签名；变化则重启引擎。
+   * - 本服务托管过引擎：回收旧进程 → 按当前模式决定是否重新拉起
+   * - 从未托管（引擎由外部启动）：不越权结束进程，仅提示需重启后生效
+   */
+  protected async checkBinaryUpdated(): Promise<void> {
+    if (this.isStarting) {
+      return
+    }
+    // 启动冷静期（15秒）：若子进程存在且刚启动不久，给其足够的稳定初始化时间，避免启动期抖动
+    if (this.process && this.lastSpawnedAt > 0 && Date.now() - this.lastSpawnedAt < 15_000) {
+      return
+    }
+    const exePath = this.resolveEngineExecutable()
+    if (!exePath) {
+      return
+    }
+    const signature = this.binarySignature(exePath)
+    if (!signature || signature === this.spawnedBinarySignature) {
+      this.pendingUpdateSignature = null
+      this.pendingUpdateSince = 0
+      return
+    }
+
+    // 首次检测到签名变更：进入待定状态，不立即杀死进程
+    if (this.pendingUpdateSignature !== signature) {
+      this.pendingUpdateSignature = signature
+      this.pendingUpdateSince = Date.now()
+      return
+    }
+
+    // 连续两次检测到相同新签名，且持续稳定至少 3 秒（确保外部文件复制落盘完全完毕）
+    if (Date.now() - this.pendingUpdateSince < 3_000) {
+      return
+    }
+
+    // 分析进行中不得重启：此刻回收进程会让正在分析的文件整批失败，
+    // 且会被上层错误处理误判为「引擎异常」再次重启（放大成连环重启）。
+    // 保留 pending 状态，等引擎回到 ready 后由 applyStatus 触发补检。
+    if (this.lastRawStatus?.status === 'processing') {
+      if (!this.deferredBinaryRestart) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          '[EngineBridge] 检测到引擎二进制更新，但引擎正在处理分析请求，推迟到空闲后重启'
+        )
+      }
+      this.deferredBinaryRestart = true
+      return
+    }
+
+    const previous = this.spawnedBinarySignature
+    this.spawnedBinarySignature = signature
+    this.pendingUpdateSignature = null
+    this.pendingUpdateSince = 0
+
+    if (previous === null) {
+      // 本服务未托管过引擎：若当前有外部实例在跑，不越权处理
+      if (this.lastRawStatus) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[EngineBridge] 检测到引擎二进制已更新，但当前实例非本服务拉起，需重启该实例后新版本才会生效'
+        )
+      } else if (await this.shouldEngineRun()) {
+        logger.info(
+          LogCategory.SYSTEM,
+          `[EngineBridge] 检测到新部署的引擎二进制（${signature}），主动拉起`
+        )
+        await this.ensureRunning().catch(() => false)
+        this.broadcastStatus()
+      }
+      return
+    }
+
+    logger.info(
+      LogCategory.SYSTEM,
+      `[EngineBridge] 检测到引擎二进制更新（${previous} → ${signature}），回收旧进程并重新拉起`
+    )
+    this.killOwnProcess()
+    // 先等旧实例（可能绑定在滑动端口上）真正释放端口，再复位到基准端口，
+    // 否则新实例会顺延绑定，desktop 将连不上刚拉起的引擎
+    await this.waitForPortReleased()
+    this.activePort = TIER2_ENGINE_PORT
+    this.lastRawStatus = null
+    this.lastModelCount = null
+    this.circuitBreaker.reset()
+
+    if (await this.shouldEngineRun()) {
+      const ok = await this.ensureRunning().catch(() => false)
+      logger.info(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 引擎二进制更新后重启${ok ? '成功' : '未就绪（将由 Tier 1 兜底）'}`
+      )
+    }
+    this.broadcastStatus()
+  }
+
+  /** 当前生效的引擎端点基址 */
+  protected get baseUrl(): string {
+    return `http://127.0.0.1:${this.activePort}`
+  }
+
+  /**
+   * 拉取统一引擎运行时指标与显存/Worker快照 (/v1/engine/metrics) (Ticket 3)
+   * 归一化为标准 EngineMetricsSnapshot，在超时或瞬态失败时保留上一次有效缓存且不累加探活失败计数
+   */
+  public async fetchMetrics(): Promise<EngineMetricsSnapshot | null> {
+    try {
+      const res = await fetch(`${this.baseUrl}${ENGINE_METRICS_PATH}`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(STATUS_TIMEOUT_MS)
+      })
+      if (!res.ok) {
+        return this.latestMetrics
+      }
+      const rawData = (await res.json()) as any
+      const data = normalizeEngineMetricsPayload(rawData)
+      if (data) {
+        this.latestMetrics = data
+        this.latestMetricsUpdatedAt = Date.now()
+      }
+      return this.latestMetrics
+    } catch {
+      // 超时或瞬态失败保留上一次有效 metrics，且不累加 probeFailureCount
+      return this.latestMetrics
+    }
+  }
+
+  /**
+   * 获取当前引擎能力快照 (严守 AGENTS.md §2.12：五态 starting / ready / processing / error / stopped) (Ticket 3)
+   */
+  public async getEngineCapability(): Promise<EngineCapability> {
+    const raw = this.lastRawStatus
+    const metrics = await this.fetchMetrics()
+
+    let state: 'starting' | 'ready' | 'processing' | 'error' | 'stopped' = 'stopped'
+    let reasonCode: string | undefined
+
+    if (raw?.status === 'ready') {
+      state = 'ready'
+      if (metrics?.swapping?.isSwapping) {
+        reasonCode = 'engine_swapping'
+      }
+    } else if (raw?.status === 'processing') {
+      state = 'processing'
+    } else if (raw?.status === 'starting' || this.isStarting) {
+      state = 'starting'
+    } else if (raw?.status === 'error') {
+      state = 'error'
+    } else {
+      state = 'stopped'
+    }
+
+    return {
+      state,
+      reasonCode,
+      metrics: metrics || undefined,
+      supportedChannels: ['chat', 'embeddings']
+    }
+  }
+
+  /**
+   * 探活：向 /api/engine/status 发起一次状态查询
+   * 默认每次失败都将计入熔断器（Tier 2 静默熔断）；后台轮询与启动等待可传入 `{ recordFailure: false }` 走裸探活。
+   *
+   * 基准端口不可达时会扫描 38400~38419，采纳引擎实际绑定的滑动端口，
+   * 避免引擎顺延后 desktop 永久显示「未连接」。
+   */
+  public async healthCheck(options?: {
+    recordFailure?: boolean
+  }): Promise<Tier2EngineStatus | null> {
+    const epoch = this.stopEpoch
+    const data = await this.probeStatus(this.activePort, STATUS_TIMEOUT_MS)
+    if (epoch !== this.stopEpoch) {
+      return null
+    }
+    if (data) {
+      this.circuitBreaker.recordSuccess()
+      this.applyStatus(data)
+      return data
+    }
+
+    // 基准端口不可达：引擎可能因端口占用顺延绑定，扫描区间并采纳实际端口
+    if (await this.adoptRunningEnginePort(epoch)) {
+      this.circuitBreaker.recordSuccess()
+      return this.lastRawStatus
+    }
+    if (epoch !== this.stopEpoch) {
+      return null
+    }
+
+    if (options?.recordFailure !== false) {
+      this.circuitBreaker.recordFailure()
+    }
+    return null
+  }
+
+  /** 单端口探活（不触碰熔断器与状态缓存，供探活主路径与滑动探测复用） */
+  protected async probeStatus(port: number, timeoutMs: number): Promise<Tier2EngineStatus | null> {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}${ENGINE_STATUS_PATH}`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(timeoutMs)
+      })
+      if (!res.ok) {
+        return null
+      }
+      const data = (await res.json()) as Tier2EngineStatus
+      if (!this.isSameOriginUserDataDir(data?.user_data_dir)) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineBridge] 探测端口 ${port} 命中跨 Worktree 引擎实例 (user_data_dir=${data?.user_data_dir} !== ${this.userDataPath})，拒绝采纳`
+        )
+        return null
+      }
+      return data
+    } catch (err) {
+      return null
+    }
+  }
+}
