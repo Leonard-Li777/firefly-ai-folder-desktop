@@ -201,7 +201,7 @@
     "de-DE": "Die Ressourcen der Anwendungsschnittstelle fehlen (index.html wurde nicht gefunden) und die Schnittstelle kann nicht geladen werden. Bitte installieren Sie diese Anwendung neu oder reparieren Sie sie.",
     "fr-FR": "Les ressources de l'interface de l'application sont manquantes (index.html n'a pas été trouvé) et l'interface ne peut pas être chargée. Veuillez réinstaller ou réparer l'installation de cette application.",
     "ko-KR": "애플리케이션 인터페이스 리소스가 누락되어(index.html을 찾을 수 없음) 인터페이스를 로드할 수 없습니다. 이 애플리케이션을 다시 설치하거나 복구하여 설치하세요.",
-    "$files": ["src/electron/main/window.ts(21334-21384)"],
+    "$files": ["src/electron/main/window.ts(21903-21953)"],
     "$id": 22354,
     "$reviewed": {
       "ar-EG": "e7a9ae89",
@@ -225,7 +225,7 @@
     "de-DE": "Beenden und Migration abbrechen",
     "fr-FR": "Quitter et annuler la migration",
     "ko-KR": "종료하고 마이그레이션 취소",
-    "$files": ["src/electron/main/window.ts(21941-21954)"],
+    "$files": ["src/electron/main/window.ts(22510-22523)"],
     "$id": 35586,
     "$reviewed": {
       "ar-EG": "ebc3d402",
@@ -249,7 +249,7 @@
     "de-DE": "Weiter ausführen",
     "fr-FR": "Maintenir en cours d'exécution",
     "ko-KR": "계속 실행",
-    "$files": ["src/electron/main/window.ts(21957-21965)"],
+    "$files": ["src/electron/main/window.ts(22526-22534)"],
     "$id": 35587,
     "$reviewed": {
       "ar-EG": "f7e55294",
@@ -273,7 +273,7 @@
     "de-DE": "Plugin-Verzeichnis wird migriert",
     "fr-FR": "Migration du répertoire de plugins en cours",
     "ko-KR": "플러그인 디렉터리 마이그레이션 중",
-    "$files": ["src/electron/main/window.ts(22027-22039)"],
+    "$files": ["src/electron/main/window.ts(22596-22608)"],
     "$id": 35588,
     "$reviewed": {
       "ar-EG": "5a2ccdd0",
@@ -297,7 +297,7 @@
     "de-DE": "Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?",
     "fr-FR": "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
     "ko-KR": "디렉터리 마이그레이션이 진행 중입니다. 앱을 닫으면 마이그레이션이 중단되고 복사된 데이터가 자동으로 롤백됩니다. 계속 종료하시겠습니까?",
-    "$files": ["src/electron/main/window.ts(22059-22101)"],
+    "$files": ["src/electron/main/window.ts(22628-22670)"],
     "$id": 35589,
     "$reviewed": {
       "ar-EG": "8c6f5908",
@@ -572,7 +572,7 @@
     "de-DE": "Unzureichende Berechtigungen, gehen Sie bitte zu macOS \"Systemeinstellungen-> Datenschutz und Sicherheit-> Dateien und Ordner\", um dieser Anwendung Zugriff auf dieses Verzeichnis zu gewähren: {dirPath}",
     "fr-FR": "Autorisations insuffisantes, veuillez vous rendre sur macOS \"Paramètres système - > Confidentialité et sécurité - > Fichiers et dossiers\" pour accorder à cette application l'accès à ce répertoire: {dirPath}",
     "ko-KR": "이 디렉토리에이 응용 프로그램에 액세스 권한을 부여하려면\"시스템 설정->개인 정보 및 보안->파일 및 폴더\"로 이동하십시오.{dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(365-443)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(351-428)"],
     "$id": 21855,
     "$reviewed": {
       "ar-EG": "92f160da",
@@ -596,7 +596,7 @@
     "de-DE": "Unzureichende Berechtigungen für den Zugriff auf das Verzeichnis: {dirPath}",
     "fr-FR": "Permissions insuffisantes pour accéder au répertoire : {dirPath}",
     "ko-KR": "권한이 부족하여 디렉터리에 접근할 수 없습니다: {dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(494-520)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(475-501)"],
     "$id": 8125,
     "$reviewed": {
       "ar-EG": "f95df8d1",
@@ -620,7 +620,7 @@
     "de-DE": "Das Verzeichnis existiert nicht: {dirPath}",
     "fr-FR": "Le répertoire n'existe pas : {dirPath}",
     "ko-KR": "디렉터리가 존재하지 않습니다: {dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(585-605)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(563-583)"],
     "$id": 8126,
     "$reviewed": {
       "ar-EG": "c597d79b",
@@ -644,7 +644,7 @@
     "de-DE": "Verzeichnis kann nicht gelesen werden: {dirPath} ({errorDetail})",
     "fr-FR": "Impossible de lire le répertoire : {dirPath} ({errorDetail})",
     "ko-KR": "디렉터리를 읽을 수 없습니다: {dirPath} ({errorDetail})",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(635-672)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(611-648)"],
     "$id": 8127,
     "$reviewed": {
       "ar-EG": "0581bce5",

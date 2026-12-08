@@ -489,7 +489,7 @@
     "de-DE": "Kleinste Einheit",
     "fr-FR": "La plus petite unité",
     "ko-KR": "가장 작은 단위",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1593-1601)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1537-1545)"],
     "$id": 8513,
     "$reviewed": {
       "ar-EG": "efe4f1e3",
@@ -513,7 +513,7 @@
     "de-DE": "System/Konfiguration",
     "fr-FR": "Système/Configuration",
     "ko-KR": "시스템/구성",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1701-1710)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1641-1650)"],
     "$id": 8514,
     "$reviewed": {
       "ar-EG": "a3700d06",
@@ -537,7 +537,7 @@
     "de-DE": "Softwareanwendung",
     "fr-FR": "Logiciel",
     "ko-KR": "소프트웨어 응용",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1752-1760)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1690-1698)"],
     "$id": 8515,
     "$reviewed": {
       "ar-EG": "440a6dc4",
@@ -561,7 +561,7 @@
     "de-DE": "Cache/LFS",
     "fr-FR": "Cache/LFS",
     "ko-KR": "캐시/LFS",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1803-1813)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1739-1749)"],
     "$id": 8516,
     "$reviewed": {
       "ar-EG": "02df1cee",
@@ -585,7 +585,7 @@
     "de-DE": "Virtuelle Umgebung",
     "fr-FR": "Environnement virtuel",
     "ko-KR": "가상 환경",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1858-1866)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1792-1800)"],
     "$id": 8517,
     "$reviewed": {
       "ar-EG": "d423875b",
@@ -609,7 +609,7 @@
     "de-DE": "Konstruktionstechnik",
     "fr-FR": "Ingénierie de conception",
     "ko-KR": "디자인 엔지니어링",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1910-1918)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1842-1850)"],
     "$id": 8518,
     "$reviewed": {
       "ar-EG": "5b15b0c9",
@@ -633,7 +633,7 @@
     "de-DE": "Spiele/MODs",
     "fr-FR": "Jeux/MOD",
     "ko-KR": "게임/MOD",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1960-1970)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1890-1900)"],
     "$id": 8519,
     "$reviewed": {
       "ar-EG": "cdc96080",
@@ -657,7 +657,7 @@
     "de-DE": "Datensatz/Modell",
     "fr-FR": "Ensemble de données/Modèle",
     "ko-KR": "데이터세트/모델",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2013-2023)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1941-1951)"],
     "$id": 8520,
     "$reviewed": {
       "ar-EG": "47ee0a9c",
@@ -681,7 +681,7 @@
     "de-DE": "Audioalbum",
     "fr-FR": "Album audio",
     "ko-KR": "오디오 앨범",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2058-2066)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1984-1992)"],
     "$id": 8521,
     "$reviewed": {
       "ar-EG": "131ef90a",
@@ -705,7 +705,7 @@
     "de-DE": "Dokumentenreihe",
     "fr-FR": "Série de documents",
     "ko-KR": "문서 시리즈",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2102-2110)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2026-2034)"],
     "$id": 8522,
     "$reviewed": {
       "ar-EG": "9a06f898",
@@ -729,7 +729,7 @@
     "de-DE": "Ingenieurprojekte",
     "fr-FR": "Projets d'ingénierie",
     "ko-KR": "엔지니어링 프로젝트",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2173-2181)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2095-2103)"],
     "$id": 8523,
     "$reviewed": {
       "ar-EG": "d1113739",
@@ -753,7 +753,7 @@
     "de-DE": "Vertrauen",
     "fr-FR": "Confiance",
     "ko-KR": "신뢰",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(7323-7330)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(7073-7080)"],
     "$id": 8524,
     "$reviewed": {
       "ar-EG": "d4c54e2f",
