@@ -619,20 +619,23 @@ export async function commitPluginDirectoryWithTxn(params: {
 
 /**
  * 快速检查 `.intents` 目录下是否存在待恢复的视觉插件事务日志（`.txn.json`）。
- * 启动期 `reconcileOnStartup` 据此在无待恢复事务时 0ms 短路，避免无谓排队等待
+ * 启动期 `reconcileOnStartup` 据此在无待恢复事务时非阻塞快速短路，避免无谓排队等待
  * `topologyCoordinator` 中正在进行的后台选配插件下载任务导致登录激活被队头阻塞。
  */
-export function hasPendingPluginTxns(intentsDir: string): boolean {
-  if (!fs.existsSync(intentsDir)) {
-    return false
-  }
+export async function hasPendingPluginTxns(intentsDir: string): Promise<boolean> {
   try {
-    return fs
-      .readdirSync(intentsDir)
-      .some(
-        name => name.startsWith(VISUAL_TXN_FILE_PREFIX) && name.endsWith(VISUAL_TXN_FILE_SUFFIX)
-      )
-  } catch {
+    const entries = await fs.promises.readdir(intentsDir)
+    return entries.some(
+      name => name.startsWith(VISUAL_TXN_FILE_PREFIX) && name.endsWith(VISUAL_TXN_FILE_SUFFIX)
+    )
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') {
+      return false
+    }
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[visual-vocab-txn] 读取事务日志目录失败，已跳过待恢复事务预检 (dir=${intentsDir}): code=${err?.code || 'UNKNOWN'}, error=${err?.message || String(err)}`
+    )
     return false
   }
 }

@@ -21,6 +21,7 @@ vi.mock('electron', () => ({
 
 import {
   commitPluginDirectoryWithTxn,
+  hasPendingPluginTxns,
   recoverPendingPluginTxns,
   writePluginReadyMarkerWithVisualVocab,
   writeVisualTxnRecordSync
@@ -449,5 +450,28 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     expect(verifySpy).toHaveBeenCalledTimes(2)
     expect(svc.isVisualVocabWarmingPending()).toBe(false)
     expect(svc.isVisualTaggerAvailable()).toBe(false)
+  })
+
+  it('hasPendingPluginTxns 异步检测待恢复视觉事务日志：目录缺失/空目录/无关及半匹配文件返回 false，非 ENOENT 显式告警，命中前缀与后缀返回 true', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const intentsDir = path.join(tmpRoot, '.intents-async-check')
+
+    expect(await hasPendingPluginTxns(intentsDir)).toBe(false)
+    expect(warnSpy).not.toHaveBeenCalled()
+
+    fs.mkdirSync(intentsDir, { recursive: true })
+    expect(await hasPendingPluginTxns(intentsDir)).toBe(false)
+
+    fs.writeFileSync(path.join(intentsDir, 'dir-switch-intent.json'), '{}')
+    fs.writeFileSync(path.join(intentsDir, 'visual-txn-chinese-clip.tmp'), '{}')
+    expect(await hasPendingPluginTxns(intentsDir)).toBe(false)
+
+    fs.writeFileSync(path.join(intentsDir, 'visual-txn-chinese-clip.json'), '{}')
+    expect(await hasPendingPluginTxns(intentsDir)).toBe(true)
+
+    const notADirPath = path.join(tmpRoot, '.intents-occupied-file')
+    fs.writeFileSync(notADirPath, 'not-a-directory')
+    expect(await hasPendingPluginTxns(notADirPath)).toBe(false)
+    expect(warnSpy).toHaveBeenCalledTimes(1)
   })
 })
