@@ -85,7 +85,7 @@
     "de-DE": "Redundante Dateien jetzt anzeigen",
     "fr-FR": "Afficher les fichiers redondants maintenant",
     "ko-KR": "지금 중복 파일 보기",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2144-2156)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2083-2095)"],
     "$id": 11445,
     "$reviewed": {
       "ar-EG": "c87263df",
@@ -109,7 +109,7 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2499-2506)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2431-2438)"],
     "$id": 11393,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -133,7 +133,7 @@
     "de-DE": "Eingabeaufforderung schließen",
     "fr-FR": "Fermer l'invite",
     "ko-KR": "프롬프트 닫기",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2610-2618)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2537-2545)"],
     "$id": 11446,
     "$reviewed": {
       "ar-EG": "ee3b220f",
@@ -157,7 +157,7 @@
     "de-DE": "Es wird empfohlen, vor der KI-gestützten Tiefenanalyse die Option [Ordner schlank halten] auszuführen, um temporäre Dateien und Duplikate zu bereinigen. Dies spart Analysezeit und Rechenleistung.",
     "fr-FR": "Il est recommandé d’exécuter [RÉDUCION DE DOSSIER] avant l’analyse approfondie par IA : le nettoyage des fichiers temporaires et des doublons permet de gagner du temps et de la puissance de calcul.",
     "ko-KR": "AI 심층 분석 전 [디렉터리 슬림화] 및 임시 파일, 중복 항목 삭제를 통해 분석 시간과 컴퓨팅 리소스를 절약할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2636-2684)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2561-2609)"],
     "$id": 11391,
     "$reviewed": {
       "ar-EG": "3cf365da",
@@ -258,8 +258,8 @@
     "ko-KR": "전체 선택",
     "$files": [
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25561-25567)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(53932-53938)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(54467-54473)",
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(33055-33061)",
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(33590-33596)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(40458-40464)"
     ],
     "$id": 3290,
@@ -425,126 +425,6 @@
       "ru-RU": "90681541"
     }
   },
-  "更多标签 ({{count}})": {
-    "en-US": "More tags ({{count}})",
-    "es-ES": "Más etiquetas ({{count}})",
-    "ar-EG": "المزيد من الوسوم ({{count}})",
-    "pt-PT": "Mais etiquetas ({{count}})",
-    "ru-RU": "Еще теги ({{count}})",
-    "ja-JP": "その他のタグ ({{count}})",
-    "de-DE": "Weitere Tags ({{count}})",
-    "fr-FR": "Plus d'étiquettes ({{count}})",
-    "ko-KR": "더 많은 태그 ({{count}})",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7600-7620)"],
-    "$id": 33648,
-    "$reviewed": {
-      "ar-EG": "0e565537",
-      "de-DE": "e6574db7",
-      "en-US": "b4cb7b18",
-      "es-ES": "8e356214",
-      "fr-FR": "66e21aa5",
-      "ja-JP": "96b2a02e",
-      "ko-KR": "d2282307",
-      "pt-PT": "bc901cf2",
-      "ru-RU": "601a24a9"
-    }
-  },
-  "{{name}} 等相关": {
-    "en-US": "{{name}} & related",
-    "es-ES": "{{name}} y relacionados",
-    "ar-EG": "{{name}} وما يتصل بها",
-    "pt-PT": "{{name}} e relacionados",
-    "ru-RU": "{{name}} и связанные",
-    "ja-JP": "{{name}} など関連項目",
-    "de-DE": "{{name}} und Verwandtes",
-    "fr-FR": "{{name}} et associés",
-    "ko-KR": "{{name}} 등 관련 항목",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7713-7729)"],
-    "$id": 33517,
-    "$reviewed": {
-      "ar-EG": "db509368",
-      "de-DE": "63aae00d",
-      "en-US": "9de47c58",
-      "es-ES": "5f64fd88",
-      "fr-FR": "d9dd4ca1",
-      "ja-JP": "aec6fdfc",
-      "ko-KR": "1d5e0224",
-      "pt-PT": "7e194c7f",
-      "ru-RU": "2c0ad317"
-    }
-  },
-  "已固定分组 · 包含 {{count}} 个标签": {
-    "en-US": "Pinned group · {{count}} tags",
-    "es-ES": "Grupo fijado · {{count}} etiquetas",
-    "ar-EG": "مجموعة مثبتة · تحتوي على {{count}} وسم",
-    "pt-PT": "Grupo fixado · Contém {{count}} etiquetas",
-    "ru-RU": "Закрепленная группа · {{count}} тегов",
-    "ja-JP": "ピン留め済みグループ · {{count}} 個のタグ",
-    "de-DE": "Angeheftete Gruppe · {{count}} Tags",
-    "fr-FR": "Groupe épinglé · {{count}} étiquettes",
-    "ko-KR": "고정된 그룹 · 태그 {{count}}개 포함",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7936-7964)"],
-    "$id": 33518,
-    "$reviewed": {
-      "ar-EG": "5dcc1072",
-      "de-DE": "ae130483",
-      "en-US": "5e9193c8",
-      "es-ES": "29985a28",
-      "fr-FR": "ee5e3d00",
-      "ja-JP": "6b2501ec",
-      "ko-KR": "f38dbe40",
-      "pt-PT": "bbbd7844",
-      "ru-RU": "d7dede85"
-    }
-  },
-  "自动归类 · 包含 {{count}} 个标签": {
-    "en-US": "Auto-grouped · {{count}} tags",
-    "es-ES": "Agrupado automáticamente · {{count}} etiquetas",
-    "ar-EG": "مصنّف تلقائيًا · يحتوي على {{count}} وسم",
-    "pt-PT": "Agrupado automaticamente · Contém {{count}} etiquetas",
-    "ru-RU": "Автогруппировка · {{count}} тегов",
-    "ja-JP": "自動分類 · {{count}} 個のタグ",
-    "de-DE": "Automatisch gruppiert · {{count}} Tags",
-    "fr-FR": "Groupé automatiquement · {{count}} étiquettes",
-    "ko-KR": "자동 분류 · 태그 {{count}}개 포함",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(8009-8036)"],
-    "$id": 33519,
-    "$reviewed": {
-      "ar-EG": "8c93ee0b",
-      "de-DE": "1229d960",
-      "en-US": "7e667066",
-      "es-ES": "604b0314",
-      "fr-FR": "9e1da9a3",
-      "ja-JP": "dcd4d6d2",
-      "ko-KR": "082eb594",
-      "pt-PT": "94250b4e",
-      "ru-RU": "e262216a"
-    }
-  },
-  "加载中...": {
-    "en-US": "Loading...",
-    "es-ES": "Cargando...",
-    "ar-EG": "تحميل...",
-    "pt-PT": "Carregando...",
-    "ru-RU": "загрузка...",
-    "ja-JP": "荷を積む。..",
-    "de-DE": "Laden...",
-    "fr-FR": "Chargement...",
-    "ko-KR": "로드 중...",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(18106-18116)"],
-    "$id": 33023,
-    "$reviewed": {
-      "ar-EG": "e0dd8d5e",
-      "de-DE": "f40f3bf2",
-      "en-US": "b04ba49f",
-      "es-ES": "c3ec5fdd",
-      "fr-FR": "a209b664",
-      "ja-JP": "b7ad5f70",
-      "ko-KR": "bf2f4994",
-      "pt-PT": "9e0a4030",
-      "ru-RU": "d5728167"
-    }
-  },
   "层级深度": {
     "en-US": "Hierarchy depth",
     "es-ES": "Profundidad de jerarquía",
@@ -555,7 +435,7 @@
     "de-DE": "Hierarchietiefe",
     "fr-FR": "Profondeur de la hiérarchie",
     "ko-KR": "계층 구조 깊이",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(52796-52804)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(31919-31927)"],
     "$id": 20147,
     "$reviewed": {
       "ar-EG": "aac74a86",
@@ -579,7 +459,7 @@
     "de-DE": "Ziehen Sie, um die Anzeigetiefe des Etikettenbaums anzupassen (Stufe 2 ~ 10)",
     "fr-FR": "Faites glisser pour ajuster la profondeur d'affichage de l'arborescence des étiquettes (niveau 2~10)",
     "ko-KR": "드래그하여 레이블 트리의 표시 깊이를 조정합니다(레벨 2~10).",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(53504-53528)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(32627-32651)"],
     "$id": 21228,
     "$reviewed": {
       "ar-EG": "e500d7da",
@@ -604,8 +484,8 @@
     "fr-FR": "Contre-élection",
     "ko-KR": "역선거",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(54574-54580)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(55142-55148)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(33697-33703)",
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(34265-34271)"
     ],
     "$id": 7517,
     "$reviewed": {
@@ -631,8 +511,8 @@
     "fr-FR": "Union",
     "ko-KR": "노동 조합",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(55402-55408)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(55844-55850)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(34525-34531)",
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(34967-34973)"
     ],
     "$id": 7808,
     "$reviewed": {
@@ -658,8 +538,8 @@
     "fr-FR": "Intersection",
     "ko-KR": "교차로",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(55944-55950)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(56400-56406)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(35067-35073)",
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(35523-35529)"
     ],
     "$id": 7809,
     "$reviewed": {
@@ -672,198 +552,6 @@
       "ko-KR": "3e05f929",
       "pt-PT": "8c269a4f",
       "ru-RU": "cb6d210a"
-    }
-  },
-  "输入新分组名称": {
-    "en-US": "Enter new group name",
-    "es-ES": "Introduzca el nuevo nombre del grupo",
-    "ar-EG": "أدخل اسم المجموعة الجديد",
-    "pt-PT": "Introduza o novo nome do grupo",
-    "ru-RU": "Введите новое название группы",
-    "ja-JP": "新しいグループ名を入力",
-    "de-DE": "Neuen Gruppennamen eingeben",
-    "fr-FR": "Saisissez le nouveau nom du groupe",
-    "ko-KR": "새 그룹 이름 입력",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(59678-59689)"],
-    "$id": 33520,
-    "$reviewed": {
-      "ar-EG": "f55fa216",
-      "de-DE": "3dce2e70",
-      "en-US": "390cb141",
-      "es-ES": "cf4f2d75",
-      "fr-FR": "9b4cb61c",
-      "ja-JP": "f21a7ac0",
-      "ko-KR": "b0d3d61f",
-      "pt-PT": "7c0a0eec",
-      "ru-RU": "6c0e9179"
-    }
-  },
-  "取消": {
-    "en-US": "Cancel",
-    "es-ES": "Cancelar",
-    "ar-EG": "إلغاء",
-    "pt-PT": "Cancelar",
-    "ru-RU": "Отмена",
-    "ja-JP": "キャンセル",
-    "de-DE": "Abbrechen",
-    "fr-FR": "Annuler",
-    "ko-KR": "취소",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(60291-60297)"],
-    "$id": 33521,
-    "$reviewed": {
-      "ar-EG": "e776b020",
-      "de-DE": "07af7cb3",
-      "en-US": "77dfd213",
-      "es-ES": "c111e0ab",
-      "fr-FR": "49ba3292",
-      "ja-JP": "269b0f92",
-      "ko-KR": "19b2d19b",
-      "pt-PT": "c111e0ab",
-      "ru-RU": "0ec753be"
-    }
-  },
-  "确定": {
-    "en-US": "Sure",
-    "es-ES": "Seguro",
-    "ar-EG": "بالتأكيد",
-    "pt-PT": "Claro",
-    "ru-RU": "Конечно",
-    "ja-JP": "もちろん",
-    "de-DE": "Sicher",
-    "fr-FR": "Bien sûr",
-    "ko-KR": "확신하는",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(60609-60615)"],
-    "$id": 33522,
-    "$reviewed": {
-      "ar-EG": "9c85fa71",
-      "de-DE": "1e3281be",
-      "en-US": "04b0c5f8",
-      "es-ES": "39c09230",
-      "fr-FR": "2a2a1165",
-      "ja-JP": "85140016",
-      "ko-KR": "2804d562",
-      "pt-PT": "21f72c3c",
-      "ru-RU": "39425a88"
-    }
-  },
-  "重命名分组": {
-    "en-US": "Rename group",
-    "es-ES": "Renombrar grupo",
-    "ar-EG": "إعادة تسمية المجموعة",
-    "pt-PT": "Renomear grupo",
-    "ru-RU": "Переименовать группу",
-    "ja-JP": "グループ名を変更",
-    "de-DE": "Gruppe umbenennen",
-    "fr-FR": "Renommer le groupe",
-    "ko-KR": "그룹 이름 변경",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(61295-61304)"],
-    "$id": 33523,
-    "$reviewed": {
-      "ar-EG": "8b086626",
-      "de-DE": "6de15fb7",
-      "en-US": "673e7277",
-      "es-ES": "f6dc1dc0",
-      "fr-FR": "ee84757b",
-      "ja-JP": "4ccd4556",
-      "ko-KR": "0ea7d6e9",
-      "pt-PT": "35e8bd0c",
-      "ru-RU": "001d1e6c"
-    }
-  },
-  "固定此分组": {
-    "en-US": "Pin this group",
-    "es-ES": "Fijar este grupo",
-    "ar-EG": "تثبيت هذه المجموعة",
-    "pt-PT": "Fixar este grupo",
-    "ru-RU": "Закрепить эту группу",
-    "ja-JP": "このグループをピン留め",
-    "de-DE": "Diese Gruppe anheften",
-    "fr-FR": "Épingler ce groupe",
-    "ko-KR": "이 그룹 고정",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(62309-62318)"],
-    "$id": 33524,
-    "$reviewed": {
-      "ar-EG": "fb4d3af4",
-      "de-DE": "28c5eeca",
-      "en-US": "3bc75a22",
-      "es-ES": "dd8ec0bb",
-      "fr-FR": "e640d315",
-      "ja-JP": "71d4f2bb",
-      "ko-KR": "74521e9a",
-      "pt-PT": "014bef21",
-      "ru-RU": "8f18b5b8"
-    }
-  },
-  "拆分此分组": {
-    "en-US": "Split this group",
-    "es-ES": "Dividir este grupo",
-    "ar-EG": "تقسيم هذه المجموعة",
-    "pt-PT": "Dividir este grupo",
-    "ru-RU": "Разделить эту группу",
-    "ja-JP": "このグループを分割",
-    "de-DE": "Diese Gruppe aufteilen",
-    "fr-FR": "Diviser ce groupe",
-    "ko-KR": "이 그룹 분할",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(63184-63193)"],
-    "$id": 33525,
-    "$reviewed": {
-      "ar-EG": "3f2171a3",
-      "de-DE": "2bdcc261",
-      "en-US": "3b1fa00d",
-      "es-ES": "3aa4ead1",
-      "fr-FR": "1c3e293c",
-      "ja-JP": "a93d2dc0",
-      "ko-KR": "079d2082",
-      "pt-PT": "3aa4ead1",
-      "ru-RU": "3a558f33"
-    }
-  },
-  "移动到分组": {
-    "en-US": "Move to group",
-    "es-ES": "Mover al grupo",
-    "ar-EG": "نقل إلى مجموعة",
-    "pt-PT": "Mover para grupo",
-    "ru-RU": "Переместить в группу",
-    "ja-JP": "グループへ移動",
-    "de-DE": "In Gruppe verschieben",
-    "fr-FR": "Déplacer vers un groupe",
-    "ko-KR": "그룹으로 이동",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(63437-63446)"],
-    "$id": 33526,
-    "$reviewed": {
-      "ar-EG": "e59dc1d4",
-      "de-DE": "ad253da7",
-      "en-US": "c988fe03",
-      "es-ES": "828bbb32",
-      "fr-FR": "c603ab21",
-      "ja-JP": "195efceb",
-      "ko-KR": "87c3eee5",
-      "pt-PT": "36c565b3",
-      "ru-RU": "6fe30675"
-    }
-  },
-  "暂无其他可移入分组": {
-    "en-US": "No other groups available to move into",
-    "es-ES": "No hay otros grupos disponibles para mover",
-    "ar-EG": "لا توجد مجموعات أخرى متاحة للنقل إليها",
-    "pt-PT": "Não existem outros grupos disponíveis para mover",
-    "ru-RU": "Нет других групп для перемещения",
-    "ja-JP": "移動可能な他のグループはありません",
-    "de-DE": "Keine anderen Gruppen zum Verschieben verfügbar",
-    "fr-FR": "Aucun autre groupe disponible vers lequel déplacer",
-    "ko-KR": "이동할 수 있는 다른 그룹이 없습니다",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(64778-64791)"],
-    "$id": 33527,
-    "$reviewed": {
-      "ar-EG": "507afaff",
-      "de-DE": "e82060a5",
-      "en-US": "f491989c",
-      "es-ES": "383a59be",
-      "fr-FR": "8f835775",
-      "ja-JP": "0eb853d1",
-      "ko-KR": "ab5ae158",
-      "pt-PT": "549512dc",
-      "ru-RU": "5c8ee590"
     }
   },
   "目录树": {
@@ -1365,7 +1053,7 @@
     "de-DE": "ReadTextLimit gibt einen Fehler zurück",
     "fr-FR": "ReadTextLimit renvoie un échec",
     "ko-KR": "readTextLimit이 실패를 반환합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(32055-32077)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(26076-26098)"],
     "$id": 8149,
     "$reviewed": {
       "ar-EG": "786d23de",
@@ -1390,7 +1078,7 @@
     "fr-FR": "Impossible de lire le contenu du fichier",
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(32276-32288)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(26297-26309)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(10278-10290)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(3741-3753)"
     ],
@@ -1418,7 +1106,7 @@
     "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(32997-33025)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(27018-27046)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3520-3548)"
     ],
     "$id": 21924,
@@ -1445,7 +1133,7 @@
     "fr-FR": "Échec de l'ouverture du fichier",
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(33143-33153)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(27164-27174)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3769-3779)"
     ],
     "$id": 21925,
@@ -1461,180 +1149,6 @@
       "ru-RU": "651ac1a1"
     }
   },
-  "当前文件类型（.{ext}）暂不支持预览": {
-    "en-US": "The current file type (.{ext}) does not currently support preview",
-    "es-ES": "El tipo de archivo actual (.{ext}) actualmente no admite vista previa",
-    "ar-EG": "نوع الملف الحالي (.{ext}) لا يدعم المعاينة حاليًا",
-    "pt-PT": "O tipo de arquivo atual (.{ext}) não suporta visualização",
-    "ru-RU": "Текущий тип файла (.{ext}) в настоящее время не поддерживает предварительный просмотр.",
-    "ja-JP": "現在のファイル タイプ (.{ext}) は現在プレビューをサポートしていません",
-    "de-DE": "Der aktuelle Dateityp (.{ext}) unterstützt derzeit keine Vorschau",
-    "fr-FR": "Le type de fichier actuel (.{ext}) ne prend actuellement pas en charge l'aperçu",
-    "ko-KR": "현재 파일 형식(.{ext})은 현재 미리보기를 지원하지 않습니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37172-37196)"],
-    "$id": 10248,
-    "$reviewed": {
-      "ar-EG": "25b167b7",
-      "de-DE": "6e179386",
-      "en-US": "7da04cfd",
-      "es-ES": "45a87ce2",
-      "fr-FR": "da4a7a80",
-      "ja-JP": "0427e677",
-      "ko-KR": "10d943fc",
-      "pt-PT": "76e220f9",
-      "ru-RU": "53a35077"
-    }
-  },
-  "该格式暂无内置预览插件，我们将持续拓展支持的类型。建议您使用外部默认关联程序打开查看。": {
-    "en-US": "There is currently no built-in preview plug-in for this format, and we will continue to expand the supported types. It is recommended that you use an external default associated program to open and view.",
-    "es-ES": "Actualmente no existe un complemento de vista previa integrado para este formato y continuaremos ampliando los tipos admitidos. Se recomienda que utilice un programa externo asociado predeterminado para abrir y ver.",
-    "ar-EG": "لا يوجد حاليًا أي مكون إضافي مدمج للمعاينة لهذا التنسيق، وسنستمر في توسيع الأنواع المدعومة. يوصى باستخدام برنامج افتراضي خارجي مرتبط للفتح والعرض.",
-    "pt-PT": "Atualmente não há plug-in de visualização integrado para esse formato e continuaremos a expandir os tipos suportados. É recomendado que você use um programa externo associado padrão para abrir e visualizar.",
-    "ru-RU": "В настоящее время для этого формата не существует встроенного плагина предварительного просмотра, и мы продолжим расширять поддерживаемые типы. Для открытия и просмотра рекомендуется использовать внешнюю программу, связанную по умолчанию.",
-    "ja-JP": "現在、この形式に対応する組み込みのプレビュー プラグインはありません。サポートされるタイプは引き続き拡張される予定です。開いて表示するには、外部の既定の関連プログラムを使用することをお勧めします。",
-    "de-DE": "Für dieses Format gibt es derzeit kein integriertes Vorschau-Plug-in und wir werden die unterstützten Typen weiter erweitern. Es wird empfohlen, zum Öffnen und Anzeigen ein externes Standardprogramm zu verwenden.",
-    "fr-FR": "Il n'existe actuellement aucun plug-in de prévisualisation intégré pour ce format et nous continuerons à étendre les types pris en charge. Il est recommandé d'utiliser un programme externe associé par défaut pour ouvrir et afficher.",
-    "ko-KR": "현재 이 형식에 대한 미리 보기 플러그인이 내장되어 있지 않으며 지원되는 유형을 계속 확장할 예정입니다. 외부 기본 관련 프로그램을 이용하여 열어서 보실 것을 권장합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37236-37292)"],
-    "$id": 10249,
-    "$reviewed": {
-      "ar-EG": "1571aceb",
-      "de-DE": "ab0749e7",
-      "en-US": "406484b2",
-      "es-ES": "a2e0c3bf",
-      "fr-FR": "0836c31b",
-      "ja-JP": "b4e7f160",
-      "ko-KR": "8d456439",
-      "pt-PT": "46d4dc31",
-      "ru-RU": "afbf8d90"
-    }
-  },
-  "用系统默认程序打开": {
-    "en-US": "Open with system default program",
-    "es-ES": "Abrir con el programa predeterminado del sistema",
-    "ar-EG": "فتح مع برنامج النظام الافتراضي",
-    "pt-PT": "Abra com o programa padrão do sistema",
-    "ru-RU": "Открыть с помощью системной программы по умолчанию",
-    "ja-JP": "システムのデフォルトプログラムで開く",
-    "de-DE": "Mit dem Standardprogramm des Systems öffnen",
-    "fr-FR": "Ouvrir avec le programme par défaut du système",
-    "ko-KR": "시스템 기본 프로그램으로 열기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37586-37599)"],
-    "$id": 10250,
-    "$reviewed": {
-      "ar-EG": "e86a910f",
-      "de-DE": "ceae769a",
-      "en-US": "5d16d131",
-      "es-ES": "d0b14e7a",
-      "fr-FR": "869bf844",
-      "ja-JP": "b6840f86",
-      "ko-KR": "de3bdf90",
-      "pt-PT": "cf12001b",
-      "ru-RU": "a3eb2e6e"
-    }
-  },
-  "在文件夹中定位": {
-    "en-US": "Locate in folder",
-    "es-ES": "Ubicar en carpeta",
-    "ar-EG": "تحديد موقع في المجلد",
-    "pt-PT": "Localize na pasta",
-    "ru-RU": "Найти в папке",
-    "ja-JP": "フォルダ内で検索",
-    "de-DE": "Im Ordner suchen",
-    "fr-FR": "Localiser dans le dossier",
-    "ko-KR": "폴더에서 찾기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37801-37812)"],
-    "$id": 10251,
-    "$reviewed": {
-      "ar-EG": "f8c3a90b",
-      "de-DE": "7989a6eb",
-      "en-US": "71af3dc1",
-      "es-ES": "ee73ba4f",
-      "fr-FR": "a9ce4fc8",
-      "ja-JP": "ded73e8c",
-      "ko-KR": "2b999a7c",
-      "pt-PT": "558ad042",
-      "ru-RU": "6b3be1d6"
-    }
-  },
-  "多模态描述": {
-    "en-US": "Multimodal description",
-    "es-ES": "Descripción multimodal",
-    "ar-EG": "وصف متعدد الوسائط",
-    "pt-PT": "Descrição multimodal",
-    "ru-RU": "мультимодальное описание",
-    "ja-JP": "マルチモーダルの説明",
-    "de-DE": "Multimodale Beschreibung",
-    "fr-FR": "Description multimodale",
-    "ko-KR": "다중 모드 설명",
-    "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(41031-41040)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(54442-54451)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(56599-56608)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(5764-5773)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(8774-8783)"
-    ],
-    "$id": 11420,
-    "$reviewed": {
-      "ar-EG": "a2200500",
-      "de-DE": "a211350f",
-      "en-US": "7dc67f57",
-      "es-ES": "eba0af58",
-      "fr-FR": "b030ba29",
-      "ja-JP": "3f3e3021",
-      "ko-KR": "e75fa3ae",
-      "pt-PT": "d1881fd0",
-      "ru-RU": "ba61fd09"
-    }
-  },
-  "无法在应用内播放此文件，可尝试在外部播放器中打开查看。": {
-    "en-US": "This file cannot be played within the app. Try opening it in an external player to view it.",
-    "es-ES": "No se puede reproducir este archivo dentro de la aplicación. Intenta abrirlo en un reproductor externo para verlo.",
-    "ar-EG": "لا يمكن تشغيل هذا الملف داخل التطبيق. يمكنك محاولة فتحه في مشغل خارجي لعرضه.",
-    "pt-PT": "Não é possível reproduzir este arquivo no aplicativo. Tente abri-lo em um reprodutor externo para visualizá-lo.",
-    "ru-RU": "Не удается воспроизвести этот файл в приложении. Попробуйте открыть его во внешнем проигрывателе.",
-    "ja-JP": "このファイルをアプリ内で再生することはできません。外部プレイヤーで開いて視聴してみてください。",
-    "de-DE": "Diese Datei kann nicht in der App abgespielt werden. Versuchen Sie, sie in einem externen Player zu öffnen, um sie anzusehen.",
-    "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
-    "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(45383-45414)"],
-    "$id": 38916,
-    "$reviewed": {
-      "ar-EG": "428541f6",
-      "de-DE": "05fd434e",
-      "en-US": "fadd4d10",
-      "es-ES": "3e1bd981",
-      "fr-FR": "c2219746",
-      "ja-JP": "1ce3d57c",
-      "ko-KR": "28f86e50",
-      "pt-PT": "5645c053",
-      "ru-RU": "3640b005"
-    }
-  },
-  "在外部播放器播放此片段": {
-    "en-US": "Play this clip in an external player",
-    "es-ES": "Reproducir este clip en un reproductor externo",
-    "ar-EG": "تشغيل هذا المقطع في مشغل خارجي",
-    "pt-PT": "Reproduzir este clipe em um reprodutor externo",
-    "ru-RU": "Воспроизвести этот фрагмент во внешнем плеере",
-    "ja-JP": "このクリップを外部プレイヤーで再生する",
-    "de-DE": "Diesen Clip in einem externen Player abspielen",
-    "fr-FR": "Lire ce clip dans un lecteur externe",
-    "ko-KR": "외부 플레이어에서 이 클립 재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(45745-45760)"],
-    "$id": 38917,
-    "$reviewed": {
-      "ar-EG": "51b1a651",
-      "de-DE": "3889aae2",
-      "en-US": "fe94d0a7",
-      "es-ES": "0e74a802",
-      "fr-FR": "7151c34c",
-      "ja-JP": "1a320d6f",
-      "ko-KR": "546b7d36",
-      "pt-PT": "a99fdf93",
-      "ru-RU": "90f28e8e"
-    }
-  },
   "您的浏览器不支持视频播放": {
     "en-US": "Your browser does not support video playback",
     "es-ES": "Su navegador no soporta la reproducción de vídeo",
@@ -1646,8 +1160,8 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture vidéo",
     "ko-KR": "귀하의 브라우저는 비디오 재생을 지원하지 않습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(48131-48147)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(51213-51229)"
+      "src/renderer/components/file-explorer/FilePreview.tsx(36676-36692)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(39758-39774)"
     ],
     "$id": 10252,
     "$reviewed": {
@@ -1672,7 +1186,7 @@
     "de-DE": "Passendiges Fragment gefunden",
     "fr-FR": "Segment correspondante détectée",
     "ko-KR": "일치하는 필드로 이동",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51801-51813)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(40346-40358)"],
     "$id": 20513,
     "$reviewed": {
       "ar-EG": "bd4ada32",
@@ -1696,7 +1210,7 @@
     "de-DE": "Fragment erneut abspielen",
     "fr-FR": "Rejouer le fragment",
     "ko-KR": "필드 재재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(52631-52641)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(41176-41186)"],
     "$id": 20514,
     "$reviewed": {
       "ar-EG": "0f765506",
@@ -1708,78 +1222,6 @@
       "ko-KR": "83ff3aa5",
       "pt-PT": "3d905e13",
       "ru-RU": "ea330d2e"
-    }
-  },
-  "您的浏览器不支持音频播放": {
-    "en-US": "Your browser does not support audio playback",
-    "es-ES": "Su navegador no soporta la reproducción de audio",
-    "ar-EG": "متصفحك لا يدعم تشغيل الصوت",
-    "pt-PT": "Seu navegador não suporta reprodução de áudio",
-    "ru-RU": "Ваш браузер не поддерживает воспроизведение аудио",
-    "ja-JP": "お使いのブラウザはオーディオ再生をサポートしていません",
-    "de-DE": "Ihr Browser unterstützt keine Audiowiedergabe",
-    "fr-FR": "Votre navigateur ne prend pas en charge la lecture audio",
-    "ko-KR": "귀하의 브라우저는 오디오 재생을 지원하지 않습니다",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(56134-56150)"],
-    "$id": 10253,
-    "$reviewed": {
-      "ar-EG": "bf3ca860",
-      "de-DE": "9d948307",
-      "en-US": "59e46784",
-      "es-ES": "3b26f6f7",
-      "fr-FR": "7c09ce26",
-      "ja-JP": "32a5552b",
-      "ko-KR": "cd807011",
-      "pt-PT": "be413321",
-      "ru-RU": "440d60a8"
-    }
-  },
-  "当前文本文件体积较大（{size}），为保证流畅度系统已截断展示前 100,000 字。": {
-    "en-US": "The current text file is large ({size}), and the system has truncated the first 100,000 words for display to ensure smoothness.",
-    "es-ES": "El archivo de texto actual es grande ({size}) y el sistema ha truncado las primeras 100.000 palabras para mostrarlas para garantizar la fluidez.",
-    "ar-EG": "الملف النصي الحالي كبير ({size})، وقد قام النظام باقتطاع أول 100000 كلمة للعرض لضمان السلاسة.",
-    "pt-PT": "O arquivo de texto atual é grande ({size}) e o sistema truncou as primeiras 100.000 palavras para exibição para garantir a uniformidade.",
-    "ru-RU": "Текущий текстовый файл имеет большой размер ({size}), и система обрезала первые 100 000 слов для отображения, чтобы обеспечить гладкость.",
-    "ja-JP": "現在のテキスト ファイルは大きい ({size}) ため、スムーズに表示するためにシステムは最初の 100,000 単語を切り捨てています。",
-    "de-DE": "Die aktuelle Textdatei ist groß ({size}) und das System hat die ersten 100.000 Wörter für die Anzeige gekürzt, um eine flüssige Darstellung zu gewährleisten.",
-    "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
-    "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(57704-57775)"],
-    "$id": 10306,
-    "$reviewed": {
-      "ar-EG": "25b9549f",
-      "de-DE": "3ecbbf3f",
-      "en-US": "18f38d36",
-      "es-ES": "2336a43e",
-      "fr-FR": "675b97dc",
-      "ja-JP": "c9316733",
-      "ko-KR": "955c4aae",
-      "pt-PT": "123f0de0",
-      "ru-RU": "f4d12ca5"
-    }
-  },
-  "打开完整文件": {
-    "en-US": "Open full file",
-    "es-ES": "Abrir archivo completo",
-    "ar-EG": "فتح الملف كاملا",
-    "pt-PT": "Abra o arquivo completo",
-    "ru-RU": "Открыть полный файл",
-    "ja-JP": "ファイル全体を開く",
-    "de-DE": "Vollständige Datei öffnen",
-    "fr-FR": "Ouvrir le dossier complet",
-    "ko-KR": "전체 파일 열기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(58202-58212)"],
-    "$id": 10307,
-    "$reviewed": {
-      "ar-EG": "b91b2ffc",
-      "de-DE": "7dcb25b6",
-      "en-US": "53755620",
-      "es-ES": "2d364114",
-      "fr-FR": "0e15715a",
-      "ja-JP": "3df2fa68",
-      "ko-KR": "38ce01eb",
-      "pt-PT": "40061880",
-      "ru-RU": "8332798b"
     }
   },
   "ESC 关闭": {
@@ -2239,6 +1681,36 @@
       "ko-KR": "1378945b",
       "pt-PT": "c5810768",
       "ru-RU": "8857668b"
+    }
+  },
+  "多模态描述": {
+    "en-US": "Multimodal description",
+    "es-ES": "Descripción multimodal",
+    "ar-EG": "وصف متعدد الوسائط",
+    "pt-PT": "Descrição multimodal",
+    "ru-RU": "мультимодальное описание",
+    "ja-JP": "マルチモーダルの説明",
+    "de-DE": "Multimodale Beschreibung",
+    "fr-FR": "Description multimodale",
+    "ko-KR": "다중 모드 설명",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(13726-13735)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(5522-5531)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(8196-8205)",
+      "src/renderer/components/file-explorer/PreviewContent.tsx(5764-5773)",
+      "src/renderer/components/file-explorer/PreviewContent.tsx(8774-8783)"
+    ],
+    "$id": 11420,
+    "$reviewed": {
+      "ar-EG": "a2200500",
+      "de-DE": "a211350f",
+      "en-US": "7dc67f57",
+      "es-ES": "eba0af58",
+      "fr-FR": "b030ba29",
+      "ja-JP": "3f3e3021",
+      "ko-KR": "e75fa3ae",
+      "pt-PT": "d1881fd0",
+      "ru-RU": "ba61fd09"
     }
   },
   "当前预览器渲染异常，正在尝试降级...": {
@@ -3573,7 +3045,7 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
     "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
@@ -3587,8 +3059,8 @@
     "fr-FR": "L'interface est bloquée. La file d’attente d’analyse des fichiers peut consommer plus de puissance de calcul. Le mettre en pause peut rendre l’opération en cours plus fluide.",
     "ko-KR": "인터페이스가 멈췄습니다. 파일 분석 대기열이 더 많은 컴퓨팅 성능을 차지할 수 있습니다. 일시 중지하면 현재 작업이 더 원활하게 수행될 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2359-2399)",
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(3046-3086)"
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2295-2335)",
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2966-3006)"
     ],
     "$id": 32276,
     "$reviewed": {
@@ -3613,7 +3085,7 @@
     "de-DE": "Dateianalyse pausieren",
     "fr-FR": "Mettre en pause l'analyse de fichiers",
     "ko-KR": "파일 분석 일시정지",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2948-2958)"],
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2873-2883)"],
     "$id": 22314,
     "$reviewed": {
       "ar-EG": "f201345e",
@@ -3886,7 +3358,7 @@
     "de-DE": "Bildschirmzeitleiste",
     "fr-FR": "Chronologie de l'écran",
     "ko-KR": "스크린 타임라인",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(2407-2416)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(2387-2396)"],
     "$id": 37358
   },
   "点击跳转到该画面出现的时间点": {
@@ -3899,7 +3371,7 @@
     "de-DE": "Klicken Sie, um zu dem Zeitpunkt zu springen, an dem dieser Bildschirm angezeigt wird",
     "fr-FR": "Cliquez pour passer au moment où cet écran apparaît",
     "ko-KR": "클릭하시면 이 화면이 나타나는 시간으로 이동합니다",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(2777-2795)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(2757-2775)"],
     "$id": 37359
   },
   "立即配置以开启分析 ➔": {
@@ -3948,6 +3420,344 @@
       "ko-KR": "e4f8053b",
       "pt-PT": "b879bdaa",
       "ru-RU": "ad054135"
+    }
+  },
+  "输入新分组名称": {
+    "en-US": "Enter new group name",
+    "es-ES": "Introduzca el nuevo nombre del grupo",
+    "ar-EG": "أدخل اسم المجموعة الجديد",
+    "pt-PT": "Introduza o novo nome do grupo",
+    "ru-RU": "Введите новое название группы",
+    "ja-JP": "新しいグループ名を入力",
+    "de-DE": "Neuen Gruppennamen eingeben",
+    "fr-FR": "Saisissez le nouveau nom du groupe",
+    "ko-KR": "새 그룹 이름 입력",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(2418-2429)"
+    ],
+    "$id": 33520,
+    "$reviewed": {
+      "ar-EG": "f55fa216",
+      "de-DE": "3dce2e70",
+      "en-US": "390cb141",
+      "es-ES": "cf4f2d75",
+      "fr-FR": "9b4cb61c",
+      "ja-JP": "f21a7ac0",
+      "ko-KR": "b0d3d61f",
+      "pt-PT": "7c0a0eec",
+      "ru-RU": "6c0e9179"
+    }
+  },
+  "取消": {
+    "en-US": "Cancel",
+    "es-ES": "Cancelar",
+    "ar-EG": "إلغاء",
+    "pt-PT": "Cancelar",
+    "ru-RU": "Отмена",
+    "ja-JP": "キャンセル",
+    "de-DE": "Abbrechen",
+    "fr-FR": "Annuler",
+    "ko-KR": "취소",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(3031-3037)"
+    ],
+    "$id": 33521,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
+  },
+  "确定": {
+    "en-US": "Sure",
+    "es-ES": "Seguro",
+    "ar-EG": "بالتأكيد",
+    "pt-PT": "Claro",
+    "ru-RU": "Конечно",
+    "ja-JP": "もちろん",
+    "de-DE": "Sicher",
+    "fr-FR": "Bien sûr",
+    "ko-KR": "확신하는",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(3349-3355)"
+    ],
+    "$id": 33522,
+    "$reviewed": {
+      "ar-EG": "9c85fa71",
+      "de-DE": "1e3281be",
+      "en-US": "04b0c5f8",
+      "es-ES": "39c09230",
+      "fr-FR": "2a2a1165",
+      "ja-JP": "85140016",
+      "ko-KR": "2804d562",
+      "pt-PT": "21f72c3c",
+      "ru-RU": "39425a88"
+    }
+  },
+  "重命名分组": {
+    "en-US": "Rename group",
+    "es-ES": "Renombrar grupo",
+    "ar-EG": "إعادة تسمية المجموعة",
+    "pt-PT": "Renomear grupo",
+    "ru-RU": "Переименовать группу",
+    "ja-JP": "グループ名を変更",
+    "de-DE": "Gruppe umbenennen",
+    "fr-FR": "Renommer le groupe",
+    "ko-KR": "그룹 이름 변경",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(4035-4044)"
+    ],
+    "$id": 33523,
+    "$reviewed": {
+      "ar-EG": "8b086626",
+      "de-DE": "6de15fb7",
+      "en-US": "673e7277",
+      "es-ES": "f6dc1dc0",
+      "fr-FR": "ee84757b",
+      "ja-JP": "4ccd4556",
+      "ko-KR": "0ea7d6e9",
+      "pt-PT": "35e8bd0c",
+      "ru-RU": "001d1e6c"
+    }
+  },
+  "固定此分组": {
+    "en-US": "Pin this group",
+    "es-ES": "Fijar este grupo",
+    "ar-EG": "تثبيت هذه المجموعة",
+    "pt-PT": "Fixar este grupo",
+    "ru-RU": "Закрепить эту группу",
+    "ja-JP": "このグループをピン留め",
+    "de-DE": "Diese Gruppe anheften",
+    "fr-FR": "Épingler ce groupe",
+    "ko-KR": "이 그룹 고정",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(5049-5058)"
+    ],
+    "$id": 33524,
+    "$reviewed": {
+      "ar-EG": "fb4d3af4",
+      "de-DE": "28c5eeca",
+      "en-US": "3bc75a22",
+      "es-ES": "dd8ec0bb",
+      "fr-FR": "e640d315",
+      "ja-JP": "71d4f2bb",
+      "ko-KR": "74521e9a",
+      "pt-PT": "014bef21",
+      "ru-RU": "8f18b5b8"
+    }
+  },
+  "拆分此分组": {
+    "en-US": "Split this group",
+    "es-ES": "Dividir este grupo",
+    "ar-EG": "تقسيم هذه المجموعة",
+    "pt-PT": "Dividir este grupo",
+    "ru-RU": "Разделить эту группу",
+    "ja-JP": "このグループを分割",
+    "de-DE": "Diese Gruppe aufteilen",
+    "fr-FR": "Diviser ce groupe",
+    "ko-KR": "이 그룹 분할",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(5924-5933)"
+    ],
+    "$id": 33525,
+    "$reviewed": {
+      "ar-EG": "3f2171a3",
+      "de-DE": "2bdcc261",
+      "en-US": "3b1fa00d",
+      "es-ES": "3aa4ead1",
+      "fr-FR": "1c3e293c",
+      "ja-JP": "a93d2dc0",
+      "ko-KR": "079d2082",
+      "pt-PT": "3aa4ead1",
+      "ru-RU": "3a558f33"
+    }
+  },
+  "移动到分组": {
+    "en-US": "Move to group",
+    "es-ES": "Mover al grupo",
+    "ar-EG": "نقل إلى مجموعة",
+    "pt-PT": "Mover para grupo",
+    "ru-RU": "Переместить в группу",
+    "ja-JP": "グループへ移動",
+    "de-DE": "In Gruppe verschieben",
+    "fr-FR": "Déplacer vers un groupe",
+    "ko-KR": "그룹으로 이동",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(6177-6186)"
+    ],
+    "$id": 33526,
+    "$reviewed": {
+      "ar-EG": "e59dc1d4",
+      "de-DE": "ad253da7",
+      "en-US": "c988fe03",
+      "es-ES": "828bbb32",
+      "fr-FR": "c603ab21",
+      "ja-JP": "195efceb",
+      "ko-KR": "87c3eee5",
+      "pt-PT": "36c565b3",
+      "ru-RU": "6fe30675"
+    }
+  },
+  "暂无其他可移入分组": {
+    "en-US": "No other groups available to move into",
+    "es-ES": "No hay otros grupos disponibles para mover",
+    "ar-EG": "لا توجد مجموعات أخرى متاحة للنقل إليها",
+    "pt-PT": "Não existem outros grupos disponíveis para mover",
+    "ru-RU": "Нет других групп для перемещения",
+    "ja-JP": "移動可能な他のグループはありません",
+    "de-DE": "Keine anderen Gruppen zum Verschieben verfügbar",
+    "fr-FR": "Aucun autre groupe disponible vers lequel déplacer",
+    "ko-KR": "이동할 수 있는 다른 그룹이 없습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/ClusterContextMenu.tsx(7518-7531)"
+    ],
+    "$id": 33527,
+    "$reviewed": {
+      "ar-EG": "507afaff",
+      "de-DE": "e82060a5",
+      "en-US": "f491989c",
+      "es-ES": "383a59be",
+      "fr-FR": "8f835775",
+      "ja-JP": "0eb853d1",
+      "ko-KR": "ab5ae158",
+      "pt-PT": "549512dc",
+      "ru-RU": "5c8ee590"
+    }
+  },
+  "更多标签 ({{count}})": {
+    "en-US": "More tags ({{count}})",
+    "es-ES": "Más etiquetas ({{count}})",
+    "ar-EG": "المزيد من الوسوم ({{count}})",
+    "pt-PT": "Mais etiquetas ({{count}})",
+    "ru-RU": "Еще теги ({{count}})",
+    "ja-JP": "その他のタグ ({{count}})",
+    "de-DE": "Weitere Tags ({{count}})",
+    "fr-FR": "Plus d'étiquettes ({{count}})",
+    "ko-KR": "더 많은 태그 ({{count}})",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3147-3167)"
+    ],
+    "$id": 33648,
+    "$reviewed": {
+      "ar-EG": "0e565537",
+      "de-DE": "e6574db7",
+      "en-US": "b4cb7b18",
+      "es-ES": "8e356214",
+      "fr-FR": "66e21aa5",
+      "ja-JP": "96b2a02e",
+      "ko-KR": "d2282307",
+      "pt-PT": "bc901cf2",
+      "ru-RU": "601a24a9"
+    }
+  },
+  "{{name}} 等相关": {
+    "en-US": "{{name}} & related",
+    "es-ES": "{{name}} y relacionados",
+    "ar-EG": "{{name}} وما يتصل بها",
+    "pt-PT": "{{name}} e relacionados",
+    "ru-RU": "{{name}} и связанные",
+    "ja-JP": "{{name}} など関連項目",
+    "de-DE": "{{name}} und Verwandtes",
+    "fr-FR": "{{name}} et associés",
+    "ko-KR": "{{name}} 등 관련 항목",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3260-3276)"
+    ],
+    "$id": 33517,
+    "$reviewed": {
+      "ar-EG": "db509368",
+      "de-DE": "63aae00d",
+      "en-US": "9de47c58",
+      "es-ES": "5f64fd88",
+      "fr-FR": "d9dd4ca1",
+      "ja-JP": "aec6fdfc",
+      "ko-KR": "1d5e0224",
+      "pt-PT": "7e194c7f",
+      "ru-RU": "2c0ad317"
+    }
+  },
+  "已固定分组 · 包含 {{count}} 个标签": {
+    "en-US": "Pinned group · {{count}} tags",
+    "es-ES": "Grupo fijado · {{count}} etiquetas",
+    "ar-EG": "مجموعة مثبتة · تحتوي على {{count}} وسم",
+    "pt-PT": "Grupo fixado · Contém {{count}} etiquetas",
+    "ru-RU": "Закрепленная группа · {{count}} тегов",
+    "ja-JP": "ピン留め済みグループ · {{count}} 個のタグ",
+    "de-DE": "Angeheftete Gruppe · {{count}} Tags",
+    "fr-FR": "Groupe épinglé · {{count}} étiquettes",
+    "ko-KR": "고정된 그룹 · 태그 {{count}}개 포함",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3483-3511)"
+    ],
+    "$id": 33518,
+    "$reviewed": {
+      "ar-EG": "5dcc1072",
+      "de-DE": "ae130483",
+      "en-US": "5e9193c8",
+      "es-ES": "29985a28",
+      "fr-FR": "ee5e3d00",
+      "ja-JP": "6b2501ec",
+      "ko-KR": "f38dbe40",
+      "pt-PT": "bbbd7844",
+      "ru-RU": "d7dede85"
+    }
+  },
+  "自动归类 · 包含 {{count}} 个标签": {
+    "en-US": "Auto-grouped · {{count}} tags",
+    "es-ES": "Agrupado automáticamente · {{count}} etiquetas",
+    "ar-EG": "مصنّف تلقائيًا · يحتوي على {{count}} وسم",
+    "pt-PT": "Agrupado automaticamente · Contém {{count}} etiquetas",
+    "ru-RU": "Автогруппировка · {{count}} тегов",
+    "ja-JP": "自動分類 · {{count}} 個のタグ",
+    "de-DE": "Automatisch gruppiert · {{count}} Tags",
+    "fr-FR": "Groupé automatiquement · {{count}} étiquettes",
+    "ko-KR": "자동 분류 · 태그 {{count}}개 포함",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3556-3583)"
+    ],
+    "$id": 33519,
+    "$reviewed": {
+      "ar-EG": "8c93ee0b",
+      "de-DE": "1229d960",
+      "en-US": "7e667066",
+      "es-ES": "604b0314",
+      "fr-FR": "9e1da9a3",
+      "ja-JP": "dcd4d6d2",
+      "ko-KR": "082eb594",
+      "pt-PT": "94250b4e",
+      "ru-RU": "e262216a"
+    }
+  },
+  "加载中...": {
+    "en-US": "Loading...",
+    "es-ES": "Cargando...",
+    "ar-EG": "تحميل...",
+    "pt-PT": "Carregando...",
+    "ru-RU": "загрузка...",
+    "ja-JP": "荷を積む。..",
+    "de-DE": "Laden...",
+    "fr-FR": "Chargement...",
+    "ko-KR": "로드 중...",
+    "$files": [
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(13653-13663)"
+    ],
+    "$id": 33023,
+    "$reviewed": {
+      "ar-EG": "e0dd8d5e",
+      "de-DE": "f40f3bf2",
+      "en-US": "b04ba49f",
+      "es-ES": "c3ec5fdd",
+      "fr-FR": "a209b664",
+      "ja-JP": "b7ad5f70",
+      "ko-KR": "bf2f4994",
+      "pt-PT": "9e0a4030",
+      "ru-RU": "d5728167"
     }
   },
   "正在搜索...": {
@@ -4092,6 +3902,240 @@
       "ko-KR": "3476718e",
       "pt-PT": "8181e48c",
       "ru-RU": "848c0590"
+    }
+  },
+  "当前文件类型（.{ext}）暂不支持预览": {
+    "en-US": "The current file type (.{ext}) does not currently support preview",
+    "es-ES": "El tipo de archivo actual (.{ext}) actualmente no admite vista previa",
+    "ar-EG": "نوع الملف الحالي (.{ext}) لا يدعم المعاينة حاليًا",
+    "pt-PT": "O tipo de arquivo atual (.{ext}) não suporta visualização",
+    "ru-RU": "Текущий тип файла (.{ext}) в настоящее время не поддерживает предварительный просмотр.",
+    "ja-JP": "現在のファイル タイプ (.{ext}) は現在プレビューをサポートしていません",
+    "de-DE": "Der aktuelle Dateityp (.{ext}) unterstützt derzeit keine Vorschau",
+    "fr-FR": "Le type de fichier actuel (.{ext}) ne prend actuellement pas en charge l'aperçu",
+    "ko-KR": "현재 파일 형식(.{ext})은 현재 미리보기를 지원하지 않습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(896-920)"
+    ],
+    "$id": 10248,
+    "$reviewed": {
+      "ar-EG": "25b167b7",
+      "de-DE": "6e179386",
+      "en-US": "7da04cfd",
+      "es-ES": "45a87ce2",
+      "fr-FR": "da4a7a80",
+      "ja-JP": "0427e677",
+      "ko-KR": "10d943fc",
+      "pt-PT": "76e220f9",
+      "ru-RU": "53a35077"
+    }
+  },
+  "该格式暂无内置预览插件，我们将持续拓展支持的类型。建议您使用外部默认关联程序打开查看。": {
+    "en-US": "There is currently no built-in preview plug-in for this format, and we will continue to expand the supported types. It is recommended that you use an external default associated program to open and view.",
+    "es-ES": "Actualmente no existe un complemento de vista previa integrado para este formato y continuaremos ampliando los tipos admitidos. Se recomienda que utilice un programa externo asociado predeterminado para abrir y ver.",
+    "ar-EG": "لا يوجد حاليًا أي مكون إضافي مدمج للمعاينة لهذا التنسيق، وسنستمر في توسيع الأنواع المدعومة. يوصى باستخدام برنامج افتراضي خارجي مرتبط للفتح والعرض.",
+    "pt-PT": "Atualmente não há plug-in de visualização integrado para esse formato e continuaremos a expandir os tipos suportados. É recomendado que você use um programa externo associado padrão para abrir e visualizar.",
+    "ru-RU": "В настоящее время для этого формата не существует встроенного плагина предварительного просмотра, и мы продолжим расширять поддерживаемые типы. Для открытия и просмотра рекомендуется использовать внешнюю программу, связанную по умолчанию.",
+    "ja-JP": "現在、この形式に対応する組み込みのプレビュー プラグインはありません。サポートされるタイプは引き続き拡張される予定です。開いて表示するには、外部の既定の関連プログラムを使用することをお勧めします。",
+    "de-DE": "Für dieses Format gibt es derzeit kein integriertes Vorschau-Plug-in und wir werden die unterstützten Typen weiter erweitern. Es wird empfohlen, zum Öffnen und Anzeigen ein externes Standardprogramm zu verwenden.",
+    "fr-FR": "Il n'existe actuellement aucun plug-in de prévisualisation intégré pour ce format et nous continuerons à étendre les types pris en charge. Il est recommandé d'utiliser un programme externe associé par défaut pour ouvrir et afficher.",
+    "ko-KR": "현재 이 형식에 대한 미리 보기 플러그인이 내장되어 있지 않으며 지원되는 유형을 계속 확장할 예정입니다. 외부 기본 관련 프로그램을 이용하여 열어서 보실 것을 권장합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(960-1016)"
+    ],
+    "$id": 10249,
+    "$reviewed": {
+      "ar-EG": "1571aceb",
+      "de-DE": "ab0749e7",
+      "en-US": "406484b2",
+      "es-ES": "a2e0c3bf",
+      "fr-FR": "0836c31b",
+      "ja-JP": "b4e7f160",
+      "ko-KR": "8d456439",
+      "pt-PT": "46d4dc31",
+      "ru-RU": "afbf8d90"
+    }
+  },
+  "用系统默认程序打开": {
+    "en-US": "Open with system default program",
+    "es-ES": "Abrir con el programa predeterminado del sistema",
+    "ar-EG": "فتح مع برنامج النظام الافتراضي",
+    "pt-PT": "Abra com o programa padrão do sistema",
+    "ru-RU": "Открыть с помощью системной программы по умолчанию",
+    "ja-JP": "システムのデフォルトプログラムで開く",
+    "de-DE": "Mit dem Standardprogramm des Systems öffnen",
+    "fr-FR": "Ouvrir avec le programme par défaut du système",
+    "ko-KR": "시스템 기본 프로그램으로 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(1310-1323)"
+    ],
+    "$id": 10250,
+    "$reviewed": {
+      "ar-EG": "e86a910f",
+      "de-DE": "ceae769a",
+      "en-US": "5d16d131",
+      "es-ES": "d0b14e7a",
+      "fr-FR": "869bf844",
+      "ja-JP": "b6840f86",
+      "ko-KR": "de3bdf90",
+      "pt-PT": "cf12001b",
+      "ru-RU": "a3eb2e6e"
+    }
+  },
+  "在文件夹中定位": {
+    "en-US": "Locate in folder",
+    "es-ES": "Ubicar en carpeta",
+    "ar-EG": "تحديد موقع في المجلد",
+    "pt-PT": "Localize na pasta",
+    "ru-RU": "Найти в папке",
+    "ja-JP": "フォルダ内で検索",
+    "de-DE": "Im Ordner suchen",
+    "fr-FR": "Localiser dans le dossier",
+    "ko-KR": "폴더에서 찾기",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(1525-1536)"
+    ],
+    "$id": 10251,
+    "$reviewed": {
+      "ar-EG": "f8c3a90b",
+      "de-DE": "7989a6eb",
+      "en-US": "71af3dc1",
+      "es-ES": "ee73ba4f",
+      "fr-FR": "a9ce4fc8",
+      "ja-JP": "ded73e8c",
+      "ko-KR": "2b999a7c",
+      "pt-PT": "558ad042",
+      "ru-RU": "6b3be1d6"
+    }
+  },
+  "您的浏览器不支持音频播放": {
+    "en-US": "Your browser does not support audio playback",
+    "es-ES": "Su navegador no soporta la reproducción de audio",
+    "ar-EG": "متصفحك لا يدعم تشغيل الصوت",
+    "pt-PT": "Seu navegador não suporta reprodução de áudio",
+    "ru-RU": "Ваш браузер не поддерживает воспроизведение аудио",
+    "ja-JP": "お使いのブラウザはオーディオ再生をサポートしていません",
+    "de-DE": "Ihr Browser unterstützt keine Audiowiedergabe",
+    "fr-FR": "Votre navigateur ne prend pas en charge la lecture audio",
+    "ko-KR": "귀하의 브라우저는 오디오 재생을 지원하지 않습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(7731-7747)"
+    ],
+    "$id": 10253,
+    "$reviewed": {
+      "ar-EG": "bf3ca860",
+      "de-DE": "9d948307",
+      "en-US": "59e46784",
+      "es-ES": "3b26f6f7",
+      "fr-FR": "7c09ce26",
+      "ja-JP": "32a5552b",
+      "ko-KR": "cd807011",
+      "pt-PT": "be413321",
+      "ru-RU": "440d60a8"
+    }
+  },
+  "当前文本文件体积较大（{size}），为保证流畅度系统已截断展示前 100,000 字。": {
+    "en-US": "The current text file is large ({size}), and the system has truncated the first 100,000 words for display to ensure smoothness.",
+    "es-ES": "El archivo de texto actual es grande ({size}) y el sistema ha truncado las primeras 100.000 palabras para mostrarlas para garantizar la fluidez.",
+    "ar-EG": "الملف النصي الحالي كبير ({size})، وقد قام النظام باقتطاع أول 100000 كلمة للعرض لضمان السلاسة.",
+    "pt-PT": "O arquivo de texto atual é grande ({size}) e o sistema truncou as primeiras 100.000 palavras para exibição para garantir a uniformidade.",
+    "ru-RU": "Текущий текстовый файл имеет большой размер ({size}), и система обрезала первые 100 000 слов для отображения, чтобы обеспечить гладкость.",
+    "ja-JP": "現在のテキスト ファイルは大きい ({size}) ため、スムーズに表示するためにシステムは最初の 100,000 単語を切り捨てています。",
+    "de-DE": "Die aktuelle Textdatei ist groß ({size}) und das System hat die ersten 100.000 Wörter für die Anzeige gekürzt, um eine flüssige Darstellung zu gewährleisten.",
+    "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
+    "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9602-9673)"
+    ],
+    "$id": 10306,
+    "$reviewed": {
+      "ar-EG": "25b9549f",
+      "de-DE": "3ecbbf3f",
+      "en-US": "18f38d36",
+      "es-ES": "2336a43e",
+      "fr-FR": "675b97dc",
+      "ja-JP": "c9316733",
+      "ko-KR": "955c4aae",
+      "pt-PT": "123f0de0",
+      "ru-RU": "f4d12ca5"
+    }
+  },
+  "打开完整文件": {
+    "en-US": "Open full file",
+    "es-ES": "Abrir archivo completo",
+    "ar-EG": "فتح الملف كاملا",
+    "pt-PT": "Abra o arquivo completo",
+    "ru-RU": "Открыть полный файл",
+    "ja-JP": "ファイル全体を開く",
+    "de-DE": "Vollständige Datei öffnen",
+    "fr-FR": "Ouvrir le dossier complet",
+    "ko-KR": "전체 파일 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(10100-10110)"
+    ],
+    "$id": 10307,
+    "$reviewed": {
+      "ar-EG": "b91b2ffc",
+      "de-DE": "7dcb25b6",
+      "en-US": "53755620",
+      "es-ES": "2d364114",
+      "fr-FR": "0e15715a",
+      "ja-JP": "3df2fa68",
+      "ko-KR": "38ce01eb",
+      "pt-PT": "40061880",
+      "ru-RU": "8332798b"
+    }
+  },
+  "无法在应用内播放此文件，可尝试在外部播放器中打开查看。": {
+    "en-US": "This file cannot be played within the app. Try opening it in an external player to view it.",
+    "es-ES": "No se puede reproducir este archivo dentro de la aplicación. Intenta abrirlo en un reproductor externo para verlo.",
+    "ar-EG": "لا يمكن تشغيل هذا الملف داخل التطبيق. يمكنك محاولة فتحه في مشغل خارجي لعرضه.",
+    "pt-PT": "Não é possível reproduzir este arquivo no aplicativo. Tente abri-lo em um reprodutor externo para visualizá-lo.",
+    "ru-RU": "Не удается воспроизвести этот файл в приложении. Попробуйте открыть его во внешнем проигрывателе.",
+    "ja-JP": "このファイルをアプリ内で再生することはできません。外部プレイヤーで開いて視聴してみてください。",
+    "de-DE": "Diese Datei kann nicht in der App abgespielt werden. Versuchen Sie, sie in einem externen Player zu öffnen, um sie anzusehen.",
+    "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
+    "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12644-12675)"
+    ],
+    "$id": 38916,
+    "$reviewed": {
+      "ar-EG": "428541f6",
+      "de-DE": "05fd434e",
+      "en-US": "fadd4d10",
+      "es-ES": "3e1bd981",
+      "fr-FR": "c2219746",
+      "ja-JP": "1ce3d57c",
+      "ko-KR": "28f86e50",
+      "pt-PT": "5645c053",
+      "ru-RU": "3640b005"
+    }
+  },
+  "在外部播放器播放此片段": {
+    "en-US": "Play this clip in an external player",
+    "es-ES": "Reproducir este clip en un reproductor externo",
+    "ar-EG": "تشغيل هذا المقطع في مشغل خارجي",
+    "pt-PT": "Reproduzir este clipe em um reprodutor externo",
+    "ru-RU": "Воспроизвести этот фрагмент во внешнем плеере",
+    "ja-JP": "このクリップを外部プレイヤーで再生する",
+    "de-DE": "Diesen Clip in einem externen Player abspielen",
+    "fr-FR": "Lire ce clip dans un lecteur externe",
+    "ko-KR": "외부 플레이어에서 이 클립 재생",
+    "$files": [
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12863-12878)"
+    ],
+    "$id": 38917,
+    "$reviewed": {
+      "ar-EG": "51b1a651",
+      "de-DE": "3889aae2",
+      "en-US": "fe94d0a7",
+      "es-ES": "0e74a802",
+      "fr-FR": "7151c34c",
+      "ja-JP": "1a320d6f",
+      "ko-KR": "546b7d36",
+      "pt-PT": "a99fdf93",
+      "ru-RU": "90f28e8e"
     }
   },
   "推荐": {
