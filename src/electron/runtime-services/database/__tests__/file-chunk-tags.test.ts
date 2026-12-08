@@ -1,5 +1,14 @@
 import Database from 'better-sqlite3'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: () => undefined
+    })
+  }
+}))
+
 import { concept } from '@firefly/shared'
 import { GENESIS_V1_SCHEMA } from '../database'
 import { FileDao } from '../dao/file-dao'
@@ -21,7 +30,7 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
       `INSERT INTO workspaces (workspace_id, path, name) VALUES (1, 'D:\\videos', 'videos')`
     ).run()
     db.prepare(
-      `INSERT INTO directories (id, workspace_id, path, name) VALUES (1, 1, 'D:\\videos', 'videos')`
+      `INSERT INTO workspace_directories (id, workspace_id, path, name) VALUES (1, 1, 'D:\\videos', 'videos')`
     ).run()
     db.prepare(
       `INSERT INTO files (file_fingerprint, size, extension, file_group) VALUES ('fp_vid_chunk_1', 102400, '.mp4', 'video')`
