@@ -411,7 +411,12 @@ function parsePnpmLockfileDepsMap(lockfilePath: string): Map<string, Set<string>
   return depsMap
 }
 
-const { shouldIgnorePnpmVdirPath } = require('./scripts/pnpm-vdir-utils.js')
+const {
+  shouldIgnorePnpmVdirPath,
+  computeKeepClosureSet,
+  extractAllowedScopes,
+  shouldIgnoreNodeModulesByWhitelist
+} = require('./scripts/pnpm-vdir-utils.js')
 
 /**
  * 从路径中提取【所有层级】node_modules 下的包名（用于嵌套 node_modules 场景）
@@ -612,13 +617,46 @@ function computeExpandedIgnoreSet(
 // EXTERNAL_DEPENDENCIES 中的包是原生/必需运行时包，永远不能被忽略
 const KEEP_PACKAGES_SET = new Set<string>(EXTERNAL_DEPENDENCIES)
 
+// 自动并入 Vite 打包期导出的 build/.external-requires.json（覆盖 protected-*.jsc 字节码外置依赖），
+// 确保任何主进程运行时 require() 的外置包自动纳入白名单闭包，杜绝漏打
+const EXTERNAL_REQUIRES_MANIFEST_PATH = path.resolve(__dirname, 'build/.external-requires.json')
+if (fs.existsSync(EXTERNAL_REQUIRES_MANIFEST_PATH)) {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(EXTERNAL_REQUIRES_MANIFEST_PATH, 'utf8'))
+    if (manifest && manifest.packages && typeof manifest.packages === 'object') {
+      for (const pkgName of Object.keys(manifest.packages)) {
+        if (pkgName && !pkgName.startsWith('.') && !pkgName.startsWith('/')) {
+          KEEP_PACKAGES_SET.add(pkgName)
+        }
+      }
+    }
+  } catch (err: any) {
+    console.warn(
+      `[forge] ⚠️ 读取 .external-requires.json 失败（将继续使用 EXTERNAL_DEPENDENCIES 基线）: ${err?.message || err}`
+    )
+  }
+}
+
 // pnpm-lock.yaml 路径（优先 Monorepo 根目录，兜底当前目录）
 const PNPM_LOCK_PATH = fs.existsSync(path.resolve(__dirname, '../../pnpm-lock.yaml'))
   ? path.resolve(__dirname, '../../pnpm-lock.yaml')
   : path.resolve(__dirname, 'pnpm-lock.yaml')
 
-// 在模块加载时同步计算扩展的前端忽略集合
-// 基于 pnpm-lock.yaml 分析，自动发现所有应被排除在 ASAR 之外的前端/工具包
+// 计算白名单传递依赖闭包（#127）：仅放行 KEEP_PACKAGES_SET 及其传递依赖，默认拒绝其他所有 node_modules 包
+const lockfileDepsMap = parsePnpmLockfileDepsMap(PNPM_LOCK_PATH)
+const keepClosureSet: Set<string> = computeKeepClosureSet(lockfileDepsMap, KEEP_PACKAGES_SET)
+const keepAllowedScopes: Set<string> = extractAllowedScopes(keepClosureSet)
+if (keepClosureSet.size > 0) {
+  console.log(
+    `[forge] 白名单闭包模式已激活: 核心保留包 ${KEEP_PACKAGES_SET.size} 个 -> 传递依赖闭包共 ${keepClosureSet.size} 个包放行，其余 node_modules 默认拒绝`
+  )
+} else {
+  console.warn(
+    `[forge] ⚠️ 未能从 pnpm-lock.yaml 构建白名单闭包（路径: ${PNPM_LOCK_PATH}），回退到黑名单过滤模式`
+  )
+}
+
+// 兼容无 pnpm-lock.yaml 独立仓降级场景的扩展忽略集合
 const expandedFrontendIgnoreSet = computeExpandedIgnoreSet(
   FRONTEND_IGNORE_MODULES,
   PNPM_LOCK_PATH,
@@ -1633,37 +1671,43 @@ const config: ForgeConfig = {
           return true
         }
 
-        // 排除所有前端构建工具及已被 Vite 打包的模块
-        // 使用全路径扫描：检查路径中【所有层级】node_modules 下的包名，
-        // 防止工作区包的嵌套 node_modules（如 @firefly/shared/node_modules/@voerkai18n）漏网
-        const allPkgsInPath = extractAllPkgNamesFromRelPath(relativePath)
-        for (const pkg of allPkgsInPath) {
-          if (pkg === '.pnpm') continue
-          if (expandedFrontendIgnoreSet.has(pkg)) return true
-        }
-        // 兜底：对路径中任意层级的 node_modules 做基础模式正则匹配
-        // （覆盖 pnpm-lock.yaml importers 段未被 BFS 处理的工作区包，如 @firefly/*）
-        const nestedBasePatternsRegex = new RegExp(
-          `(?:^|[/\\\\])node_modules/(${FRONTEND_IGNORE_MODULES.join('|')})(?:[/\\\\]|$)`
-        )
-        if (nestedBasePatternsRegex.test(relativePath)) {
+        // 白名单闭包优先模式（#127）：若已从 pnpm-lock.yaml 计算出有效传递依赖闭包，
+        // 仅放行 KEEP_PACKAGES_SET 及其传递依赖，彻底免疫 pnpm 升级或新增前端包导致的 ASAR 泄漏；
+        // 无锁文件降级场景返回 null，平滑回退到既有黑名单与模式匹配。
+        const whitelistDecision = shouldIgnoreNodeModulesByWhitelist(relativePath, {
+          keepClosureSet,
+          allowedScopes: keepAllowedScopes
+        })
+        if (whitelistDecision === true) {
           return true
+        }
+        if (whitelistDecision === null) {
+          // 降级回退：排除所有前端构建工具及已被 Vite 打包的模块
+          const allPkgsInPath = extractAllPkgNamesFromRelPath(relativePath)
+          for (const pkg of allPkgsInPath) {
+            if (pkg === '.pnpm') continue
+            if (expandedFrontendIgnoreSet.has(pkg)) return true
+          }
+          const nestedBasePatternsRegex = new RegExp(
+            `(?:^|[/\\\\])node_modules/(${FRONTEND_IGNORE_MODULES.join('|')})(?:[/\\\\]|$)`
+          )
+          if (nestedBasePatternsRegex.test(relativePath)) {
+            return true
+          }
+          if (
+            shouldIgnorePnpmVdirPath(relativePath, {
+              expandedIgnoreSet: expandedFrontendIgnoreSet,
+              keepPackagesSet: KEEP_PACKAGES_SET,
+              baseIgnorePatterns: FRONTEND_IGNORE_MODULES,
+              matchesIgnorePattern
+            })
+          ) {
+            return true
+          }
         }
 
         // 剔除 .pnpm 中与顶层 node_modules 版本完全一致的重复副本（dereference 副产物，实测可省 385MB）
         if (isDuplicatedPnpmCopy(relativePath)) return true
-
-        // 剔除 .pnpm/<vdir> 归属于被忽略前端/工具包的虚拟仓目录（受 KEEP_PACKAGES_SET 保护）
-        if (
-          shouldIgnorePnpmVdirPath(relativePath, {
-            expandedIgnoreSet: expandedFrontendIgnoreSet,
-            keepPackagesSet: KEEP_PACKAGES_SET,
-            baseIgnorePatterns: FRONTEND_IGNORE_MODULES,
-            matchesIgnorePattern
-          })
-        ) {
-          return true
-        }
 
         // 剔除 pnpm 虚拟仓里的纯开发期工具链：Electron 宿主本体（devDependency，运行期用内置 electron 模块）
         // 与 @electron-internal/extract-zip（仅 electron 安装器使用）。整目录剔除还能消掉 31 个跨平台 .node 噪声。
