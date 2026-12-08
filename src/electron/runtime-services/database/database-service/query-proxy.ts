@@ -783,7 +783,9 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
         } catch {}
       }
 
-      // 3) 仍未命中的受控标签，优先 AOT 概念字典兜底，再提取可读 slug
+      // 3) 仍未命中的受控标签，优先 AOT 概念字典兜底；
+      // 仅对语义可读的 builtin.<slug>（排除 builtin.h_* / builtin.t_* 哈希码）提取尾段 slug；
+      // omw.* / hownet.* 未命中时保留原 code（绝不截出 n/v/a 单字母词性尾段），交由调用方按自身兜底策略处理
       for (const code of distinctCodes) {
         if (
           result[code] === code &&
@@ -792,10 +794,10 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
           const canonical = getCanonicalConceptName(code)
           if (canonical) {
             result[code] = canonical
-          } else {
+          } else if (code.startsWith('builtin.')) {
             const parts = code.split('.')
             const readable = parts[parts.length - 1]
-            if (readable) {
+            if (readable && !/^[ht]_[0-9a-f]{6,}$/i.test(readable)) {
               result[code] = readable
             }
           }
@@ -989,10 +991,22 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   getVideoChunkTagsByFilePath(
     filePath: string,
-    opts?: { minFrequency?: number; minConfidence?: number; limit?: number }
+    opts?: { minFrequency?: number; minConfidence?: number; limit?: number; locale?: string }
   ) {
     this.ensureInitialized()
-    return this.fileDao!.getVideoChunkTagsByFilePath(filePath, opts)
+    const rows = this.fileDao!.getVideoChunkTagsByFilePath(filePath, opts)
+    if (rows.length === 0) return rows
+    // Egress 展示名反查：按当前语言（或显式 locale）解析受控码展示名，禁止透传落库时的中文 tag_name；
+    // 未命中任何字典时 resolveTagDisplayNames 保留原 code，此时安全回退落库 tagName
+    const displayMap = this.resolveTagDisplayNames(
+      rows.map(r => r.tagCode),
+      opts?.locale
+    )
+    return rows.map(r => {
+      const resolved = displayMap[r.tagCode]
+      const tagName = resolved && resolved !== r.tagCode ? resolved : r.tagName
+      return { ...r, tagName }
+    })
   }
 
   /**

@@ -12,6 +12,10 @@ vi.mock('../../../config/config-orchestrator', () => ({
 import { concept } from '@firefly/shared'
 import { GENESIS_V1_SCHEMA } from '../database'
 import { FileDao } from '../dao/file-dao'
+import { DatabaseService, databaseService } from '../database-service'
+import { ensureActiveControlledCodesHydrated } from '../../config/config-db-taxonomy-seeder'
+import type { ConfigDbTaxonomyHost } from '../../config/config-db-host'
+import { omniClient, type OmniTagAliasRow } from '../../../services/omni-client'
 
 function createInMemoryDb(): Database.Database {
   const db = new Database(':memory:')
@@ -139,5 +143,127 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     // deleteVideoChunks 级联清理 file_chunk_tags
     fileDao.deleteVideoChunks('fp_vid_chunk_1')
     expect(fileDao.getVideoChunkTags('fp_vid_chunk_1')).toEqual([])
+  })
+
+  it('DatabaseService.getVideoChunkTagsByFilePath 按目标 locale 经 tag_aliases 本地化展示名，未命中时不暴露词性尾段或哈希串', () => {
+    const yakCode = 'omw.02405593.n'
+    const offlineCode = 'omw.99887766.n'
+    const hashBuiltinCode = 'builtin.h_9d969efc'
+
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 0,
+          startSec: 20,
+          endSec: 24,
+          repPtsSec: 22,
+          meta: {
+            visual_tags: [
+              { code: yakCode, name: '旄牛', confidence: 0.88, source: 'visual' },
+              { code: offlineCode, name: '山路', confidence: 0.85, source: 'visual' },
+              { code: hashBuiltinCode, name: '自定义概念', confidence: 0.84, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 2.0
+        }
+      ],
+      0,
+      300
+    )
+
+    // 写入 en-US 规范名（仅 yakCode 有英文别名，offlineCode 与 hashBuiltinCode 模拟离线未命中）
+    db.prepare(
+      `INSERT INTO tag_aliases (locale, tag_code, lemma, is_canonical, count)
+       VALUES ('en-US', ?, 'yak', 1, 1)`
+    ).run(yakCode)
+
+    // 单测隔离注入内存 DB 与 FileDao，避免触碰全局 DatabaseService 单例
+    const svc = Object.create(DatabaseService.prototype) as DatabaseService & {
+      _db: Database.Database
+      fileDao: FileDao
+      currentLanguage: string
+      ensureInitialized: () => void
+    }
+    svc._db = db
+    svc.fileDao = fileDao
+    svc.currentLanguage = 'en-US'
+    svc.ensureInitialized = () => {}
+
+    // 源头 resolveTagDisplayNames 校验：未命中的 omw.* 与 builtin.h_* 保留原 code，绝不截出 'n' 或 'h_9d969efc'
+    const rawResolved = svc.resolveTagDisplayNames([yakCode, offlineCode, hashBuiltinCode], 'en-US')
+    expect(rawResolved[yakCode]).toBe('yak')
+    expect(rawResolved[offlineCode]).toBe(offlineCode)
+    expect(rawResolved[hashBuiltinCode]).toBe(hashBuiltinCode)
+
+    const enTags = svc.getVideoChunkTagsByFilePath('D:\\videos\\trip.mp4', { locale: 'en-US' })
+    const yakTag = enTags.find(t => t.tagCode === yakCode)
+    const offlineTag = enTags.find(t => t.tagCode === offlineCode)
+    const hashTag = enTags.find(t => t.tagCode === hashBuiltinCode)
+
+    expect(yakTag?.tagName).toBe('yak')
+    expect(offlineTag?.tagName).toBe('山路')
+    expect(hashTag?.tagName).toBe('自定义概念')
+  })
+
+  it('ensureActiveControlledCodesHydrated 将 file_chunk_tags 中的受控码纳入切语言差集补译', async () => {
+    const yakCode = 'omw.02405593.n'
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 0,
+          startSec: 20,
+          endSec: 24,
+          repPtsSec: 22,
+          meta: {
+            visual_tags: [{ code: yakCode, name: '旄牛', confidence: 0.88, source: 'visual' }]
+          },
+          samplingIntervalSeconds: 2.0
+        }
+      ],
+      0,
+      300
+    )
+
+    const mockAliasRows: OmniTagAliasRow[] = [
+      {
+        tag_code: yakCode,
+        lemma: 'yak',
+        is_canonical: true,
+        n: 1,
+        count: 1
+      }
+    ]
+    const getSpy = vi.spyOn(omniClient, 'getTaxonomyAliases').mockResolvedValue(mockAliasRows)
+
+    const host = {
+      getTaxonomySeedEpoch: () => 1,
+      getUnresolvableCodeCache: () => new Map<string, Set<string>>()
+    } as Pick<
+      ConfigDbTaxonomyHost,
+      'getTaxonomySeedEpoch' | 'getUnresolvableCodeCache'
+    > as ConfigDbTaxonomyHost
+
+    const rebuildSpy = vi
+      .spyOn(databaseService, 'rebuildDebugTagViewsForLanguage')
+      .mockImplementation(() => {})
+
+    try {
+      const ok = await ensureActiveControlledCodesHydrated(host, db, 'en-US')
+      expect(ok).toBe(true)
+      expect(getSpy).toHaveBeenCalledWith('en-US', expect.objectContaining({ codes: [yakCode] }))
+      const row = db
+        .prepare(
+          `SELECT lemma FROM tag_aliases WHERE locale = 'en-US' AND tag_code = ? AND is_canonical = 1`
+        )
+        .get(yakCode) as { lemma?: string } | undefined
+      expect(row?.lemma).toBe('yak')
+    } finally {
+      getSpy.mockRestore()
+      rebuildSpy.mockRestore()
+    }
   })
 })

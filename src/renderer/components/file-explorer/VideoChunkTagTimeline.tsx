@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import i18nScope from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
 
 export interface AggregatedVideoChunkTag {
@@ -29,6 +30,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
   formatTimestamp,
   onJumpToTime
 }) => {
+  const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
   const cycleIndexByTagRef = useRef<Map<string, number>>(new Map())
 
@@ -40,7 +42,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       setTags([])
       return
     }
-    void Promise.resolve(fetcher(filePath, 10))
+    void Promise.resolve(fetcher(filePath, 10, activeLanguage))
       .then((res: AggregatedVideoChunkTag[] | undefined) => {
         if (!cancelled) {
           setTags(Array.isArray(res) ? res : [])
@@ -55,7 +57,7 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     return () => {
       cancelled = true
     }
-  }, [filePath])
+  }, [filePath, activeLanguage])
 
   if (tags.length === 0) return null
 

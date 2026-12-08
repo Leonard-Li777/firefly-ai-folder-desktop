@@ -81,8 +81,7 @@ export async function triggerEmptyTableSelfHeal(host: ConfigDbTaxonomyHost): Pro
   const existingCnt =
     (
       db.prepare(`SELECT COUNT(*) AS cnt FROM tag_aliases WHERE locale = ?`).get(safeLocale) as
-        | { cnt: number }
-        | undefined
+        { cnt: number } | undefined
     )?.cnt ?? 0
   if (existingCnt > 0) return
   await seedTagAliasesWithBoundedRetry(host, db, currentLanguage)
@@ -367,17 +366,26 @@ export async function ensureActiveControlledCodesHydrated(
   safeLocale: string,
   options?: TaxonomyAliasHydrateOptions
 ): Promise<boolean> {
+  // 单句 UNION 合并文件级 tag_path_ancestors 与视频时间轴 file_chunk_tags 中的受控码，
+  // 切语言时由 SQLite 直接去重差集补译，避免画面时间轴回退显示落库时的中文名
   const missing = db
     .prepare(
-      `SELECT DISTINCT tpa.ancestor_code AS code
-       FROM tag_path_ancestors tpa
-       WHERE (tpa.ancestor_code GLOB 'omw.*' OR tpa.ancestor_code GLOB 'hownet.*' OR tpa.ancestor_code GLOB 'builtin.*')
-         AND NOT EXISTS (
-           SELECT 1 FROM tag_aliases ta
-           WHERE ta.locale = ? AND ta.tag_code = tpa.ancestor_code AND ta.is_canonical = 1
-         )`
+      `SELECT DISTINCT active.code AS code FROM (
+         SELECT tpa.ancestor_code AS code
+         FROM tag_path_ancestors tpa
+         WHERE (tpa.ancestor_code GLOB 'omw.*' OR tpa.ancestor_code GLOB 'hownet.*' OR tpa.ancestor_code GLOB 'builtin.*')
+         UNION
+         SELECT fct.tag_code AS code
+         FROM file_chunk_tags fct
+         WHERE (fct.tag_code GLOB 'omw.*' OR fct.tag_code GLOB 'hownet.*' OR fct.tag_code GLOB 'builtin.*')
+       ) active
+       WHERE NOT EXISTS (
+         SELECT 1 FROM tag_aliases ta
+         WHERE ta.locale = ? AND ta.tag_code = active.code AND ta.is_canonical = 1
+       )`
     )
     .all(safeLocale) as Array<{ code: string }>
+
   return ensureCodesHydrated(
     host,
     db,
@@ -410,15 +418,14 @@ export async function ensureCodesHydrated(
     )
   )
   if (controlled.length === 0 || !db) return true
-  const placeholders = controlled.map(() => '?').join(',')
   const present = new Set(
     (
       db
         .prepare(
           `SELECT tag_code FROM tag_aliases
-           WHERE locale = ? AND is_canonical = 1 AND tag_code IN (${placeholders})`
+           WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
         )
-        .all(safeLocale, ...controlled) as Array<{ tag_code: string }>
+        .all(safeLocale, JSON.stringify(controlled)) as Array<{ tag_code: string }>
     ).map(r => r.tag_code)
   )
   const unresolvableCodeCache = host.getUnresolvableCodeCache()

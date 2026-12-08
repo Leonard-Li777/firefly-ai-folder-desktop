@@ -230,7 +230,8 @@ export const workspaceApi = {
     ipcRenderer.invoke('video-backfill:retry-failed', { workspaceId }),
   getVideoChunkTagsByFilePath: (
     filePath: string,
-    limit?: number
+    limit?: number,
+    locale?: string
   ): Promise<
     Array<{
       tagCode: string
@@ -246,7 +247,7 @@ export const workspaceApi = {
         confidence: number
       }>
     }>
-  > => ipcRenderer.invoke('video-chunk-tags:get-by-path', { filePath, limit }),
+  > => ipcRenderer.invoke('video-chunk-tags:get-by-path', { filePath, limit, locale }),
   onWorkspaceRuntimeContextUpdated: (callback: (data: unknown) => void) => {
     const listener = (_event: unknown, data: unknown) => callback(data)
     ipcRenderer.on('workspace-runtime-context-updated', listener as any)
