@@ -938,6 +938,121 @@ jobs:
           retention-days: 14
 
   # ==============================================================================
+  # 2.5 Linux DEB ARM64 E2E Release Test (Native ubuntu-22.04-arm Runner · #96)
+  # ==============================================================================
+  e2e-linux-deb-arm64:
+    name: E2E Test Linux ARM64 (DEB / Ubuntu)
+    needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
+    if: |
+      needs.resolve-release.outputs.linux_deb_arm64_url != '' &&
+      (github.event_name == 'release' || inputs.platform_scope == 'linux-only' || inputs.platform_scope == 'all-platforms')
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 55
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Private Pro Module (E2E Test Suites)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.SUBMODULE_ACCESS_TOKEN || secrets.PAT || secrets.GH_PAT || secrets.RELEASE_TOKEN }}
+          path: pro
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+
+      - name: Install E2E Test Dependencies
+        run: npm --prefix pro/tests/e2e/release-pkg install
+
+      - name: Run ARM64 DEB Test inside Native Ubuntu ARM64 Container
+        env:
+          INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
+          OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
+          OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
+        run: |
+          curl -L -s -S -f -o /tmp/app-arm64.deb "${{ needs.resolve-release.outputs.linux_deb_arm64_url }}"
+
+          mkdir -p /tmp/offline-bundle
+          CONTAINER_BUNDLE_PATH=""
+          if [ "$INSTALL_BRANCHES" != "online-only" ] && [ -n "$OFFLINE_BUNDLE_URL" ]; then
+            BNAME="${OFFLINE_BUNDLE_NAME:-firefly-offline-bundle.zip}"
+            echo "Downloading V4 Offline Bundle: $OFFLINE_BUNDLE_URL -> /tmp/offline-bundle/$BNAME"
+            curl -L --retry 3 --retry-delay 5 -s -S -f -o "/tmp/offline-bundle/$BNAME" "$OFFLINE_BUNDLE_URL"
+            CONTAINER_BUNDLE_PATH="/tmp/offline-bundle/$BNAME"
+            ls -lh "$CONTAINER_BUNDLE_PATH"
+          fi
+
+          PKG_ARCH=$(dpkg-deb -f /tmp/app-arm64.deb Architecture 2>/dev/null || echo "arm64")
+          echo "Detected ARM64 DEB Architecture: $PKG_ARCH"
+
+          docker run --rm --platform linux/arm64 --ipc=host --shm-size=2g \
+            -e E2E_AUTH_MODE="${E2E_AUTH_MODE:-gate-only}" \
+            -e E2E_INSTALL_BRANCHES="$INSTALL_BRANCHES" \
+            -e E2E_OFFLINE_BUNDLE_PATH="$CONTAINER_BUNDLE_PATH" \
+            -e E2E_REGION="$E2E_REGION" \
+            -v "$(pwd):/work" \
+            -v "/tmp/app-arm64.deb:/tmp/app-arm64.deb" \
+            -v "/tmp/offline-bundle:/tmp/offline-bundle:ro" \
+            -w /work \
+            ubuntu:22.04 bash -c '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update && apt-get install -y curl ca-certificates gnupg build-essential python3
+              curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+              apt-get install -y nodejs xvfb dbus-x11 libgtk-3-0 libnss3 libgbm1 libsecret-1-0 libnotify4 libxss1
+              dpkg -i /tmp/app-arm64.deb || apt-get install -f -y
+
+              APP_BIN=""
+              for candidate in /usr/bin/firefly-ai-folder_v4_cn /usr/bin/firefly-ai-folder-v4-cn /usr/bin/firefly-ai-folder_v4_intl /usr/bin/firefly-ai-folder /usr/bin/firefly-ai-folder-cn; do
+                if [ -x "$candidate" ]; then
+                  APP_BIN="$candidate"
+                  break
+                fi
+              done
+              if [ -z "$APP_BIN" ]; then
+                APP_BIN=$(find /usr/bin /usr/lib /opt \( -type f -o -type l \) -name "firefly*" -executable 2>/dev/null | grep -v "chrome-sandbox" | grep -v "uninstall" | grep -v "/resources/bin/" | head -n 1)
+              fi
+              if [ -z "$APP_BIN" ]; then
+                echo "Failed to locate installed Linux ARM64 DEB application!"
+                exit 1
+              fi
+
+              chmod +x "$APP_BIN" || true
+              echo "Located ARM64 DEB binary: $APP_BIN"
+              export TEST_APP_EXECUTABLE="$APP_BIN"
+              RES_DIR=$(dirname "$(readlink -f "$APP_BIN")")/resources
+              echo "[Linux ARM64 DEB Diag] Testing better-sqlite3 under ELECTRON_RUN_AS_NODE=1 from $RES_DIR ..."
+              NODE_PATH="$RES_DIR/app.asar/node_modules" ELECTRON_RUN_AS_NODE=1 "$APP_BIN" -e "const DB=require(process.argv[1]);const db=new DB(process.argv[2]);db.pragma(process.argv[3]);console.log(JSON.stringify(db.prepare(process.argv[4]).get()));db.close();" "$RES_DIR/app.asar/node_modules/better-sqlite3" "/tmp/e2e_probe_arm64.db" "journal_mode = WAL" "SELECT 1 AS ok" || echo "ASAR SQLITE PROBE FAILED exit=$?"
+
+              export IS_E2E_TEST=true
+              export PLAYWRIGHT_TEST_TYPE=e2e
+              export IS_INTEGRATION_TEST=false
+              TEST_EXIT=0
+              dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
+
+              mkdir -p pro/tests/e2e/release-pkg/reports/html
+              if [ -f "pro/tests/e2e/release-pkg/reports/logs/app.log" ]; then
+                cp "pro/tests/e2e/release-pkg/reports/logs/app.log" "pro/tests/e2e/release-pkg/reports/html/app.log" || true
+              fi
+              chmod -R 777 pro/tests/e2e/release-pkg/reports || true
+              exit $TEST_EXIT
+            '
+
+      - name: Upload Linux ARM64 DEB Test Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-linux-deb-arm64
+          path: pro/tests/e2e/release-pkg/reports/html
+          retention-days: 14
+
+  # ==============================================================================
   # 3. Linux RPM E2E Release Test (Multi-Arch Container with QEMU)
   # ==============================================================================
   e2e-linux-rpm:
@@ -1378,6 +1493,7 @@ jobs:
         e2e-windows,
         differential-e2e-windows,
         e2e-linux-deb,
+        e2e-linux-deb-arm64,
         e2e-linux-rpm,
         e2e-macos-arm64,
         e2e-macos-x64
@@ -1398,6 +1514,13 @@ jobs:
         with:
           name: playwright-report-linux-deb
           path: ./tmp-reports/linux-deb
+
+      - name: Download Linux ARM64 DEB Report Artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: playwright-report-linux-deb-arm64
+          path: ./tmp-reports/linux-deb-arm64
 
       - name: Download Linux RPM Report Artifact
         uses: actions/download-artifact@v4
@@ -1755,6 +1878,7 @@ jobs:
         e2e-windows,
         differential-e2e-windows,
         e2e-linux-deb,
+        e2e-linux-deb-arm64,
         e2e-linux-rpm,
         e2e-macos-arm64,
         e2e-macos-x64
@@ -1773,6 +1897,7 @@ jobs:
           GATE_WINDOWS: ${{ needs.e2e-windows.result }}
           GATE_DIFF_WINDOWS: ${{ needs.differential-e2e-windows.result }}
           GATE_LINUX_DEB: ${{ needs.e2e-linux-deb.result }}
+          GATE_LINUX_DEB_ARM64: ${{ needs.e2e-linux-deb-arm64.result }}
           GATE_LINUX_RPM: ${{ needs.e2e-linux-rpm.result }}
           GATE_MACOS_ARM64: ${{ needs.e2e-macos-arm64.result }}
           GATE_MACOS_X64: ${{ needs.e2e-macos-x64.result }}
@@ -1806,6 +1931,7 @@ jobs:
               windows: norm(process.env.GATE_WINDOWS),
               differentialWindows: norm(process.env.GATE_DIFF_WINDOWS),
               linuxDeb: norm(process.env.GATE_LINUX_DEB),
+              linuxDebArm64: norm(process.env.GATE_LINUX_DEB_ARM64),
               linuxRpm: norm(process.env.GATE_LINUX_RPM),
               macosArm64: norm(process.env.GATE_MACOS_ARM64),
               macosX64: norm(process.env.GATE_MACOS_X64)
@@ -1841,6 +1967,7 @@ jobs:
         e2e-windows,
         differential-e2e-windows,
         e2e-linux-deb,
+        e2e-linux-deb-arm64,
         e2e-linux-rpm,
         e2e-macos-arm64,
         e2e-macos-x64
@@ -1853,6 +1980,7 @@ jobs:
       needs.e2e-windows.result == 'success' &&
       (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && (needs.resolve-release.outputs.diff_gate_mode == 'skip_below_baseline' || needs.resolve-release.outputs.diff_gate_mode == 'skip_no_prev_release'))) &&
       needs.e2e-linux-deb.result == 'success' &&
+      (needs.e2e-linux-deb-arm64.result == 'success' || (needs.e2e-linux-deb-arm64.result == 'skipped' && needs.resolve-release.outputs.linux_deb_arm64_url == '')) &&
       needs.e2e-linux-rpm.result == 'success' &&
       needs.e2e-macos-arm64.result == 'success' &&
       needs.e2e-macos-x64.result == 'success'
