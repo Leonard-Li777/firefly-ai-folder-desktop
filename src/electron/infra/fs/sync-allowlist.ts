@@ -215,6 +215,31 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     ticket: 'TEST-MOCK-ISOLATION',
     reason: '仅在测试/E2E 环境下检查 mock 夹具文件是否存在，生产主路径永不触发',
     removalCondition: '当 directory-context 测试桩全面迁出运行时目录并接入异步夹具加载时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-base.ts',
+    function: 'resolveEngineExecutable',
+    ticket: 'T0-DECOMP / f95f3b45',
+    reason:
+      '从 engine-bridge-service.ts 物理平移的存量引擎可执行文件路径探测（9→3 计数守恒，零新增同步 I/O），供冷启与集成目录定位使用',
+    removalCondition:
+      '当 EngineBridgeService 引擎可执行文件探测链整体改为异步 fs.promises 探测时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-base.ts',
+    function: 'loadBuiltinModelCatalog',
+    ticket: 'T0-DECOMP / f95f3b45',
+    reason:
+      '从 engine-bridge-service.ts 物理平移的存量内置模型目录 JSON 读取（零新增同步 I/O），被同步构造与配置查询路径调用',
+    removalCondition: '当内置模型目录加载全面改为启动期异步预热缓存并移除同步读入口时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-base.ts',
+    function: 'binarySignature',
+    ticket: 'T0-DECOMP / f95f3b45',
+    reason:
+      '从 engine-bridge-service.ts 物理平移的存量引擎二进制 statSync 指纹读取（零新增同步 I/O），用于热部署重启判定',
+    removalCondition: '当引擎热部署二进制签名比对链路改为异步 fs.promises.stat 时移除'
   }
 ]
 
