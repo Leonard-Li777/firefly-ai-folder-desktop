@@ -113,3 +113,37 @@ jobs:
           R2_SECRET_ACCESS_KEY: '${{ secrets.R2_SECRET_ACCESS_KEY }}'
           R2_BUCKET_NAME: '${{ secrets.R2_BUCKET_NAME }}'
         run: node apps/desktop/pro/scripts/ci/run-resource-pipeline.js
+      - name: Build and upload text-nsfw proprietary assets
+        if: inputs.mode == 'proprietary-only' || inputs.mode == 'full-release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::Missing RELEASE_PROMOTE_TOKEN for uploading text-nsfw proprietary assets"
+            exit 1
+          fi
+          node apps/desktop/pro/scripts/taxonomy/step11_text_nsfw.js --force
+          CONFIG_FILE="apps/desktop/build/extraResources/configs/text-nsfw-config.json"
+          RULES_FILE="apps/desktop/build/extraResources/configs/text-nsfw-rules.json"
+          test -s "$CONFIG_FILE"
+          test -s "$RULES_FILE"
+          node -e 'const fs = require("fs"); for (const f of process.argv.slice(1)) JSON.parse(fs.readFileSync(f, "utf8"));' "$CONFIG_FILE" "$RULES_FILE"
+          HTTP_STATUS="$(gh api -i repos/Leonard-Li777/firefly-resources-private/releases/tags/proprietary 2>&1 | head -n 1 || true)"
+          if echo "$HTTP_STATUS" | grep -q " 404 "; then
+            gh release create proprietary \
+              --repo "Leonard-Li777/firefly-resources-private" \
+              --title "Proprietary Assets" \
+              --notes "Auto-managed proprietary assets release" \
+              --latest=false
+          elif ! echo "$HTTP_STATUS" | grep -q " 200 "; then
+            echo "::error::Failed to verify proprietary release: ${HTTP_STATUS}"
+            exit 1
+          fi
+          gh release upload proprietary \
+            "$CONFIG_FILE" \
+            "$RULES_FILE" \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --clobber
+          ls -lh "$CONFIG_FILE" "$RULES_FILE"

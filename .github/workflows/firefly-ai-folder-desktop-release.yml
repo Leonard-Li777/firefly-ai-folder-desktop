@@ -445,12 +445,13 @@ jobs:
             git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
-      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+      - name: Fetch workspace-built resources (semantic.pack, tags_text_embeddings.bin & text-nsfw configs)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
-          mkdir -p build/extraResources/semantic build/extraResources/models
+          test -n "${GH_TOKEN:-}"
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
           gh release download proprietary \
             --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
@@ -461,7 +462,17 @@ jobs:
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
-          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "text-nsfw-config.json" \
+            --pattern "text-nsfw-rules.json" \
+            --dir build/extraResources/configs \
+            --clobber
+          test -s build/extraResources/semantic/semantic.pack
+          test -s build/extraResources/models/tags_text_embeddings.bin
+          test -s build/extraResources/configs/text-nsfw-config.json
+          test -s build/extraResources/configs/text-nsfw-rules.json
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin build/extraResources/configs/text-nsfw-config.json build/extraResources/configs/text-nsfw-rules.json
 
       - name: Setup Resources (Basic)
         shell: bash
@@ -805,12 +816,13 @@ jobs:
             git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
-      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+      - name: Fetch workspace-built resources (semantic.pack, tags_text_embeddings.bin & text-nsfw configs)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
-          mkdir -p build/extraResources/semantic build/extraResources/models
+          test -n "${GH_TOKEN:-}"
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
           gh release download proprietary \
             --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
@@ -821,7 +833,17 @@ jobs:
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
-          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "text-nsfw-config.json" \
+            --pattern "text-nsfw-rules.json" \
+            --dir build/extraResources/configs \
+            --clobber
+          test -s build/extraResources/semantic/semantic.pack
+          test -s build/extraResources/models/tags_text_embeddings.bin
+          test -s build/extraResources/configs/text-nsfw-config.json
+          test -s build/extraResources/configs/text-nsfw-rules.json
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin build/extraResources/configs/text-nsfw-config.json build/extraResources/configs/text-nsfw-rules.json
 
       - name: Setup Resources (Basic)
         shell: bash
@@ -1256,12 +1278,13 @@ jobs:
             git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
-      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+      - name: Fetch workspace-built resources (semantic.pack, tags_text_embeddings.bin & text-nsfw configs)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
-          mkdir -p build/extraResources/semantic build/extraResources/models
+          test -n "${GH_TOKEN:-}"
+          mkdir -p build/extraResources/semantic build/extraResources/models build/extraResources/configs
           gh release download proprietary \
             --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
@@ -1272,7 +1295,17 @@ jobs:
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
-          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "text-nsfw-config.json" \
+            --pattern "text-nsfw-rules.json" \
+            --dir build/extraResources/configs \
+            --clobber
+          test -s build/extraResources/semantic/semantic.pack
+          test -s build/extraResources/models/tags_text_embeddings.bin
+          test -s build/extraResources/configs/text-nsfw-config.json
+          test -s build/extraResources/configs/text-nsfw-rules.json
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin build/extraResources/configs/text-nsfw-config.json build/extraResources/configs/text-nsfw-rules.json
 
       - name: Setup Resources (Basic)
         shell: bash
