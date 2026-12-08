@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import {
+  extractEngineBridgeMethodBody,
+  readEngineBridgeServiceSources
+} from './_read-engine-bridge-sources'
 
 /**
  * 源码契约护栏：宿主重启后必须主动拉起推理服务（2026-10-30 事故）
@@ -19,31 +22,12 @@ import { describe, expect, it } from 'vitest'
  * ② `doStart` 的 `waitForReady` 只要 `/api/engine/status` 可响应就 true（`stopped` 也算）；
  * ③ `checkBinaryUpdated` 先 `killOwnProcess()` 会命中 `'self-kill'` 抑制 crash-heal，无法补位。
  */
-const serviceDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'engine-bridge-service'
-)
+const here = path.dirname(fileURLToPath(import.meta.url))
+const source = readEngineBridgeServiceSources(here)
 
-const source = [
-  'engine-bridge-base.ts',
-  'engine-bridge-stream.ts',
-  'engine-bridge-lifecycle.ts',
-  'engine-bridge-service.ts'
-]
-  .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
-  .join('\n')
-
-/** 取 `start = 某个方法签名` 到下一个同级 `\n  }` 之间的方法体（粗略但足够做顺序断言） */
+/** 取 `start = 某个方法签名` 到下一个同级 `\n  }` 之间的方法体（兼容 private/protected 与 CRLF） */
 function methodBody(signature: string): string {
-  let start = source.indexOf(signature)
-  if (start === -1 && signature.startsWith('private ')) {
-    start = source.indexOf(signature.replace(/^private /, 'protected '))
-  }
-  expect(start, `未找到方法签名：${signature}`).toBeGreaterThan(-1)
-  const end = source.indexOf('\n  }\n', start)
-  expect(end, `未找到方法体结尾：${signature}`).toBeGreaterThan(start)
-  return source.slice(start, end)
+  return extractEngineBridgeMethodBody(source, signature)
 }
 
 describe('判定逻辑必须委托纯模块（不得内联分叉）', () => {
@@ -74,15 +58,16 @@ describe('收口点覆盖：三处启动路径都必须触发推理服务启动'
   })
 
   it('【核心】doStart 必须在 armStableReset 之后收口（新宿主的推理服务是 stopped）', () => {
-    const armIndex = source.indexOf('this.armStableReset()')
-    const triggerIndex = source.indexOf('this.triggerServiceStartIfNeeded(true)', armIndex)
+    const body = methodBody('private async doStart(): Promise<boolean>')
+    const armIndex = body.indexOf('this.armStableReset()')
+    const triggerIndex = body.indexOf('this.triggerServiceStartIfNeeded(true)', armIndex)
     expect(armIndex).toBeGreaterThan(-1)
     expect(triggerIndex).toBeGreaterThan(armIndex)
     // 两者必须同在 `finalAlive || alreadyUp` 分支内，且早于 return
-    const guardIndex = source.lastIndexOf('if (finalAlive || alreadyUp)', armIndex)
+    const guardIndex = body.lastIndexOf('if (finalAlive || alreadyUp)', armIndex)
     expect(guardIndex).toBeGreaterThan(-1)
     expect(guardIndex).toBeLessThan(armIndex)
-    const returnIndex = source.indexOf('return finalAlive || alreadyUp', triggerIndex)
+    const returnIndex = body.indexOf('return finalAlive || alreadyUp', triggerIndex)
     expect(returnIndex).toBeGreaterThan(triggerIndex)
   })
 

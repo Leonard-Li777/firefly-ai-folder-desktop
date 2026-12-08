@@ -2,117 +2,50 @@
  * Engine Bridge Service - 桌面端与 Tier 2 上层 AI 引擎的桥接服务
  * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
  */
-import { ChildProcess, spawn, execSync } from 'node:child_process'
+import { ChildProcess } from 'node:child_process'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
-import { app, BrowserWindow } from 'electron'
+import { app } from 'electron'
 import { subscribePowerEvent } from '../../../main/power-hub'
 import {
-  ResourceLocator,
-  logger,
-  LogCategory,
-  APP_PORTS,
-  ServiceDiscoveryFile,
-  type ServiceDiscoveryFileV1,
-  SSE_CONNECT_TIMEOUT_MS,
-  SSE_READ_WATCHDOG_MS,
-  DORMANT_MAX_ATTEMPTS,
-  SseWatchdogTimeoutError,
-  type ConnectedTargetIdentity,
-  readWithWatchdog,
-  sleepCancellable,
-  isPathEqual,
-  isTestEnvironment,
-  ErrorNormalizer
+ResourceLocator,
+logger,
+LogCategory,ServiceDiscoveryFile,type ConnectedTargetIdentity
 } from '@firefly/shared'
-import { AIErrorType } from '@firefly/types'
-import { Tier2CircuitBreaker, Tier2CircuitState } from '../tier2-circuit-breaker'
-import { CRASH_HEAL_MAX_ATTEMPTS, decideCrashHeal } from '../crash-heal-policy'
-import { isServiceUsableStatus, shouldTriggerServiceStartAt } from '../service-start-policy'
+import { Tier2CircuitBreaker } from '../tier2-circuit-breaker'
+import { CRASH_HEAL_MAX_ATTEMPTS } from '../crash-heal-policy'
 import {
-  createAbortError,
-  DEFAULT_ENSURE_MODE_TIMEOUT_MS,
-  matchesEngineTargetMode,
-  SHARED_STARTUP_HARD_TIMEOUT_MS,
-  waitForEngineStatusReactive,
-  type EngineTargetMode,
-  type EnsureReadyOptions,
-  type EnsureReadyResult
+SHARED_STARTUP_HARD_TIMEOUT_MS,type EngineTargetMode,
+type EnsureReadyOptions,
+type EnsureReadyResult
 } from '../engine-readiness-barrier'
 import {
-  EngineCapability,
-  EngineMetricsSnapshot,
-  type EngineReadinessStatus,
-  engineSwappingCoordinator,
-  normalizeEngineMetricsPayload,
-  parseRetryAfter,
-  registerEngineReadinessChecker
+EngineCapability,
+EngineMetricsSnapshot,
+type EngineReadinessStatus,
+engineSwappingCoordinator,
+normalizeEngineMetricsPayload,registerEngineReadinessChecker
 } from '../engine-swapping-coordinator'
 import { EngineLifecycleStateMachine } from '../engine-lifecycle-state-machine'
 import { EngineModelCatalogResolver } from '../engine-model-catalog-resolver'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import {
-  OmniModuleDrainResult,
-  OmniModuleLoadResult,
-  OmniModuleStatusResult,
-  ProcessTreeIdentity
-} from '../../hibernation/types'
-import { classifyOmniModuleLoadHttpResponse } from '../../hibernation/target-adapter'
-import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
-import { omniService } from '../../system/omni-service'
-import {
-  engineHotUpdateService,
-  verifyBaselineCompanions
+engineHotUpdateService
 } from '../../system/engine-hot-update-service'
-import type { SlotRecord, HotSwapResult } from '@firefly/shared'
-import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
+import { processTreeManager,ProcessTreeManager } from '../process-tree-manager'
 import {
-  TIER2_ENGINE_PORT,
-  ENGINE_STATUS_PATH,
-  ENGINE_OPEN_UI_PATH,
-  ENGINE_SHUTDOWN_PATH,
-  ENGINE_MODELS_PATH,
-  ENGINE_MODEL_META_PATH,
-  ENGINE_LIST_PATH,
-  ENGINE_SERVICE_START_PATH,
-  ENGINE_SERVICE_STOP_PATH,
-  ENGINE_SWITCH_PATH,
-  ENGINE_THINKING_PATH,
-  ENGINE_METRICS_PATH,
-  STATUS_TIMEOUT_MS,
-  OPEN_UI_TIMEOUT_MS,
-  SHUTDOWN_TIMEOUT_MS,
-  MODELS_TIMEOUT_MS,
-  MODELS_REFRESH_TTL_MS,
-  MODELS_RETRY_MS,
-  SERVICE_ACTION_TIMEOUT_MS,
-  PORT_SCAN_RANGE,
-  PORT_PROBE_TIMEOUT_MS,
-  PORT_RELEASE_WAIT_MS,
-  READY_WAIT_LIMIT_MS,
-  STABLE_RUN_RESET_MS,
-  OFFLINE_CONFIRM_FAILURES,
-  ENGINE_BIN_DIR_NAME,
-  DEV_BINARY_WATCH_INTERVAL_MS
+TIER2_ENGINE_PORT,
+ENGINE_STATUS_PATH,ENGINE_MODEL_META_PATH,ENGINE_METRICS_PATH,
+STATUS_TIMEOUT_MS,ENGINE_BIN_DIR_NAME,
+DEV_BINARY_WATCH_INTERVAL_MS
 } from './constants'
 import type {
-  Tier2EngineStatus,
-  EngineBridgeSnapshot,
-  EngineBridgeServiceOptions,
-  EngineSetupState
+Tier2EngineStatus,
+EngineBridgeSnapshot,
+EngineBridgeServiceOptions
 } from './types'
-
-/** 有界指数退避基础延迟序列（1s, 2s, 4s, 8s, 16s；附加 0~500ms 随机微抖动） */
-const STREAM_RECONNECT_BACKOFFS_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const
-/** 受管子进程 stdout 行缓冲上限，防止异常长输出引发内存堆积 */
-const STDOUT_BUFFER_MAX_BYTES = 64 * 1024
-/** 受管子进程优雅退出等待上限（超时后强杀） */
-const STOP_CHILD_EXIT_WAIT_MS = 1_500
-/** stdout 快路径前缀（与 firefly-ai-engine server/mod.rs READY_STDOUT_PREFIX 严格对齐） */
-const FIREFLY_READY_PREFIX = 'FIREFLY_READY:'
-
 
 export abstract class EngineBridgeBase {
   protected lastSpawnedExePath: string | null = null
