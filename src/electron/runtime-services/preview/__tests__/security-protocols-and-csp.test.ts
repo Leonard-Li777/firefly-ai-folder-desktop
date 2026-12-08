@@ -4,9 +4,27 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 
 vi.mock('electron', () => ({
+  default: {
+    net: { fetch: vi.fn() },
+    protocol: { handle: vi.fn() },
+    app: { isPackaged: false, getPath: () => os.tmpdir() }
+  },
   net: { fetch: vi.fn() },
   protocol: { handle: vi.fn() },
   app: { isPackaged: false, getPath: () => os.tmpdir() }
+}))
+
+vi.mock('../../database/database-service', () => ({
+  databaseService: {
+    getWorkspaceDirectoriesWithStats: vi.fn(async () => []),
+    onWorkspaceWhitelistChanged: vi.fn(() => () => undefined)
+  }
+}))
+
+vi.mock('../../filesystem/thumbnail-service', () => ({
+  thumbnailService: {
+    getThumbnailDirPath: vi.fn(() => os.tmpdir())
+  }
 }))
 
 import { LocalMediaProtocolService } from '../local-media-protocol-service'
@@ -96,18 +114,24 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     expect(htmlRes.status).toBe(200)
     const csp = htmlRes.headers.get('Content-Security-Policy') || ''
     expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'")
-    expect(csp).not.toContain('unsafe-eval')
+    expect(csp).not.toContain("'unsafe-eval'")
     expect(csp).toContain("object-src 'none'")
 
     // 静态 JS 不强制加 HTML CSP，正常返回 200
     const jsRes = await service.handleRequest(new Request('ff-app://renderer/app.js'))
     expect(jsRes.status).toBe(200)
 
-    // 越界路径穿越返回 403
+    // 越界路径穿越（反斜杠编码绕过 WHATWG URL 归一化）必须由 isSubPath 物理拦截返回 403
     const escapeRes = await service.handleRequest(
-      new Request('ff-app://renderer/%2e%2e/outside/secret.txt')
+      new Request('ff-app://renderer/..%5coutside%5csecret.txt')
     )
     expect(escapeRes.status).toBe(403)
+
+    // 标准 %2e%2e 经 WHATWG URL 归一化后也绝不可读到越界文件
+    const normalizedEscapeRes = await service.handleRequest(
+      new Request('ff-app://renderer/%2e%2e/outside/secret.txt')
+    )
+    expect([403, 404]).toContain(normalizedEscapeRes.status)
 
     // 非法 host 返回 403
     const badHostRes = await service.handleRequest(new Request('ff-app://evil/index.html'))

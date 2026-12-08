@@ -11,10 +11,9 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { net, protocol } from 'electron'
-import { isSubPath, isPathEqual, logger, LogCategory } from '@firefly/shared'
+import { isSubPath, isPathEqual, logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { thumbnailService } from '../filesystem/thumbnail-service'
-import { ResourceLocator } from '../../config/resource-locator'
 
 export const FF_MEDIA_SCHEME = 'ff-media'
 
