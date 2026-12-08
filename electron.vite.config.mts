@@ -616,6 +616,24 @@ export default defineConfig(({ command, mode }) => {
       publicDir: assetsDir,
       plugins: [
         rewriteRelativeRequire,
+        // unzipper 内联后其未使用的 Open.s3 分支含可选 require('@aws-sdk/client-s3')，
+        // 桌面端仅使用 unzipper.Open.file()，将可选 S3 依赖桩化避免向 ASAR 泄漏悬空裸模块引用
+        {
+          name: 'stub-unzipper-optional-s3',
+          enforce: 'pre' as const,
+          resolveId(source: string) {
+            if (source === '@aws-sdk/client-s3') {
+              return '\0stub-unzipper-optional-s3'
+            }
+            return null
+          },
+          load(id: string) {
+            if (id === '\0stub-unzipper-optional-s3') {
+              return 'export default {};'
+            }
+            return null
+          }
+        },
         // IO-02 生产构建硬剥离：即使入口存在条件引用，生产打包也不把 dev-only 插桩层打入产物
         {
           name: 'strip-dev-sync-io-instrument',
