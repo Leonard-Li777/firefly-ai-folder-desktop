@@ -65,6 +65,11 @@ export class AppProtocolService {
         return new Response('Forbidden host', { status: 403 })
       }
 
+      if (/(?:^|\/)(?:\.\.|%2e%2e)(?:\/|$)/i.test(url.pathname)) {
+        logger.warn(LogCategory.MAIN, `[AppProtocolService] 拦截路径穿越片段: ${url.pathname}`)
+        return new Response('Forbidden', { status: 403 })
+      }
+
       let decodedPathname: string
       try {
         decodedPathname = decodeURIComponent(url.pathname)

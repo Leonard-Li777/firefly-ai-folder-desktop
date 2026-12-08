@@ -326,7 +326,7 @@ describe('SearchListCard Component', () => {
       // 第一次失败：缩略图损坏，平滑降级渲染原图
       fireEvent.error(img!)
       expect(container.querySelector('img')?.getAttribute('src')).toBe(
-        'file:///D:/workspace/gallery/original-photo.png'
+        `ff-media://local?path=${encodeURIComponent('D:\\workspace\\gallery\\original-photo.png')}`
       )
 
       // 第二次失败：原图也损坏，退化为系统图标
