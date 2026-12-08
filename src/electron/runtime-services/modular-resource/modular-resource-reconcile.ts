@@ -287,7 +287,7 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
   const intentsDir = path.join(baseDir, '.intents')
   await reconcileDirSwitchIntents(intentsDir)
   recoverSharedVisualVocabTxns(path.join(baseDir, '_shared'))
-  if (hasPendingPluginTxns(intentsDir)) {
+  if (await hasPendingPluginTxns(intentsDir)) {
     await host.withSlotMutex('__startup_txn__', () =>
       recoverPendingPluginTxns({
         intentsDir,
