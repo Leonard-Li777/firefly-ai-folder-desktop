@@ -969,6 +969,32 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao!.getVideoChunks(fileFingerprint)
   }
 
+  getVideoChunkTags(fileFingerprint: string) {
+    this.ensureInitialized()
+    return this.fileDao!.getVideoChunkTags(fileFingerprint)
+  }
+
+  getAggregatedVideoChunkTags(
+    fileFingerprint: string,
+    opts?: {
+      minFrequency?: number
+      minConfidence?: number
+      highConfidenceBypass?: number
+      limit?: number
+    }
+  ) {
+    this.ensureInitialized()
+    return this.fileDao!.getAggregatedVideoChunkTags(fileFingerprint, opts)
+  }
+
+  getVideoChunkTagsByFilePath(
+    filePath: string,
+    opts?: { minFrequency?: number; minConfidence?: number; limit?: number }
+  ) {
+    this.ensureInitialized()
+    return this.fileDao!.getVideoChunkTagsByFilePath(filePath, opts)
+  }
+
   /**
    * 按指纹删除视频时序切片记录
    */

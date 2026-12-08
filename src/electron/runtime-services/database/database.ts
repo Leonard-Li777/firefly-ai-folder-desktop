@@ -789,6 +789,27 @@ export const GENESIS_V1_SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_fvc_fp_start
   ON file_video_chunks(file_fingerprint, start_sec, chunk_index, end_sec, rep_pts_sec);
 
+  -- 16.5b 视频切片时间轴标签独立存储表 (#93：承载 4,333 视觉受控词表切片级瞬态标签与跳轴锚点，防止污染 file_tag_relations)
+  CREATE TABLE IF NOT EXISTS file_chunk_tags (
+    file_fingerprint TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL,
+    tag_code TEXT NOT NULL,
+    tag_name TEXT,
+    via_parent_code TEXT,
+    confidence REAL NOT NULL DEFAULT 0.0,
+    source TEXT NOT NULL DEFAULT 'visual',
+    start_sec REAL NOT NULL DEFAULT 0.0,
+    end_sec REAL NOT NULL DEFAULT 0.0,
+    FOREIGN KEY (file_fingerprint) REFERENCES files(file_fingerprint) ON DELETE CASCADE,
+    PRIMARY KEY (file_fingerprint, chunk_index, tag_code, source)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_file_chunk_tags_fp_time
+  ON file_chunk_tags(file_fingerprint, start_sec, chunk_index);
+
+  CREATE INDEX IF NOT EXISTS idx_file_chunk_tags_tag
+  ON file_chunk_tags(tag_code, file_fingerprint);
+
   -- 16.6 视频宏观时间片段切片分析作业调度表 (Genesis V1 创世基线 - 读时派生升维版)
   -- [DB-14] 建表 + 三个索引统一来自 GENESIS_FILE_VIDEO_SEGMENTS_DDL 单一事实源（严禁在此再写第二份字面量）。
   ${GENESIS_FILE_VIDEO_SEGMENTS_DDL}
