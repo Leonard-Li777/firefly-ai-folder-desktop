@@ -133,7 +133,7 @@
     "fr-FR": "Renommer le répertoire virtuel",
     "ko-KR": "가상 디렉터리 이름 바꾸기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2017-2028)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(1955-1966)"
     ],
     "$id": 8765,
     "$reviewed": {
@@ -159,7 +159,7 @@
     "fr-FR": "Veuillez saisir un nouveau nom :",
     "ko-KR": "새 이름을 입력하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2053-2065)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(1990-2002)"
     ],
     "$id": 8766,
     "$reviewed": {
@@ -185,7 +185,7 @@
     "fr-FR": "Supprimer le répertoire virtuel",
     "ko-KR": "가상 디렉터리 삭제",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2458-2468)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2385-2395)"
     ],
     "$id": 8767,
     "$reviewed": {
@@ -211,7 +211,7 @@
     "fr-FR": "Êtes-vous sûr de vouloir supprimer ce répertoire virtuel ? Cette action ne peut pas être annulée.",
     "ko-KR": "이 가상 디렉터리를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2552-2576)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2477-2501)"
     ],
     "$id": 8768,
     "$reviewed": {
@@ -237,7 +237,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2784-2790)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2704-2710)"
     ],
     "$id": 8769,
     "$reviewed": {
@@ -263,7 +263,7 @@
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2987-2993)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2903-2909)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(9794-9800)"
     ],
     "$id": 8770,
@@ -290,7 +290,7 @@
     "fr-FR": "Exportation terminée",
     "ko-KR": "내보내기 완료",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1704-1712)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1650-1658)"
     ],
     "$id": 8771,
     "$reviewed": {
@@ -316,7 +316,7 @@
     "fr-FR": "{count} fichiers ont été exportés avec succès, {failed} fichiers ont échoué",
     "ko-KR": "{count} 파일을 성공적으로 내보냈고, {failed} 파일을 실패했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1795-1830)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1739-1774)"
     ],
     "$id": 8772,
     "$reviewed": {
@@ -342,7 +342,7 @@
     "fr-FR": "Succès",
     "ko-KR": "성공",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2270-2276)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2203-2209)"
     ],
     "$id": 8773,
     "$reviewed": {
@@ -368,7 +368,7 @@
     "fr-FR": "Échec",
     "ko-KR": "실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2702-2708)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2626-2632)"
     ],
     "$id": 8774,
     "$reviewed": {
@@ -394,7 +394,7 @@
     "fr-FR": "Liste des fichiers ayant échoué",
     "ko-KR": "실패한 파일 목록",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(3243-3253)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(3152-3162)"
     ],
     "$id": 8775,
     "$reviewed": {
@@ -420,7 +420,7 @@
     "fr-FR": "{count} plus de fichiers...",
     "ko-KR": "{count}개의 추가 파일...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4285-4306)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4175-4196)"
     ],
     "$id": 8776,
     "$reviewed": {
@@ -446,7 +446,7 @@
     "fr-FR": "Les fichiers ayant échoué peuvent être dus au fait que le type de fichier ne prend pas en charge la création de liens (tels que les raccourcis .lnk) ou que le fichier a été déplacé/supprimé.",
     "ko-KR": "실패한 파일은 해당 파일 형식이 링크 생성(예: .lnk 바로가기)을 지원하지 않거나 파일이 이동/삭제되었기 때문일 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4815-4882)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4693-4759)"
     ],
     "$id": 8777,
     "$reviewed": {
@@ -472,7 +472,7 @@
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5535-5546)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5393-5404)"
     ],
     "$id": 8778,
     "$reviewed": {
@@ -498,7 +498,7 @@
     "fr-FR": "Nouvelle tentative en mode copie",
     "ko-KR": "복사 모드 재시도",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5724-5734)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5577-5587)"
     ],
     "$id": 8779,
     "$reviewed": {
@@ -524,7 +524,7 @@
     "fr-FR": "Les fichiers en échec sont réessayés par copie, ce mode prend de la place",
     "ko-KR": "실패한 파일은 복사를 통해 다시 시도됩니다. 이 모드는 공간을 차지합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(6088-6111)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5934-5957)"
     ],
     "$id": 8780,
     "$reviewed": {
@@ -550,7 +550,7 @@
     "fr-FR": "Je vois",
     "ko-KR": "알겠어요",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(6431-6439)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(6270-6278)"
     ],
     "$id": 8781,
     "$reviewed": {
@@ -1330,7 +1330,7 @@
     "ko-KR": "가상 디렉터리 내보내기",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(2056-2066)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(7942-7952)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(7720-7730)"
     ],
     "$id": 8808,
     "$reviewed": {
@@ -1515,7 +1515,7 @@
     "ko-KR": "실제 디렉터리 내보내기",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(4984-4994)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(8868-8878)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(8621-8631)"
     ],
     "$id": 8817,
     "$reviewed": {
@@ -1593,7 +1593,7 @@
     "fr-FR": "Exportation du répertoire virtuel...",
     "ko-KR": "가상 디렉터리를 내보내는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(2397-2412)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(2320-2335)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2323-2338)"
     ],
     "$id": 8820,
@@ -1620,7 +1620,7 @@
     "fr-FR": "{count} fichiers ont été exportés avec succès",
     "ko-KR": "{count} 파일을 성공적으로 내보냈습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(3080-3100)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(2988-3008)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2516-2536)"
     ],
     "$id": 8821,
@@ -1647,8 +1647,8 @@
     "fr-FR": "Échec de l'exportation",
     "ko-KR": "내보내기 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(3649-3657)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(5638-5646)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(3545-3553)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(5491-5499)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(4196-4204)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(5320-5328)"
     ],
@@ -1676,7 +1676,7 @@
     "fr-FR": "Exportation vers un répertoire réel...",
     "ko-KR": "실제 디렉터리로 내보내는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(4026-4042)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(3915-3931)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(3797-3813)"
     ],
     "$id": 8823,
@@ -1703,7 +1703,7 @@
     "fr-FR": "Exportation réussie",
     "ko-KR": "내보내기 성공",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(4825-4833)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(4697-4705)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(4672-4680)"
     ],
     "$id": 8824,
@@ -1730,8 +1730,8 @@
     "fr-FR": "Veuillez revenir à l'étape précédente pour activer l'accès au répertoire virtuel.",
     "ko-KR": "가상 디렉터리에 대한 액세스를 활성화하려면 이전 단계로 돌아가세요.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(6097-6118)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(6908-6929)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(5932-5953)",
+      "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(6718-6739)"
     ],
     "$id": 8825,
     "$reviewed": {

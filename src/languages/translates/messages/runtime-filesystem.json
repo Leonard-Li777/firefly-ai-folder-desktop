@@ -206,785 +206,6 @@
       "ru-RU": "589fdf54"
     }
   },
-  "文件类型": {
-    "en-US": "File type",
-    "es-ES": "Tipo de archivo",
-    "ar-EG": "نوع الملف",
-    "pt-PT": "Tipo de arquivo",
-    "ru-RU": "Тип файла",
-    "ja-JP": "ファイルタイプ",
-    "de-DE": "Dateityp",
-    "fr-FR": "Type de fichier",
-    "ko-KR": "파일 형식",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5162-5170)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5227-5235)"
-    ],
-    "$id": 10673,
-    "$reviewed": {
-      "ar-EG": "a05e1b06",
-      "de-DE": "62d872cf",
-      "en-US": "7072340b",
-      "es-ES": "fe7856ad",
-      "fr-FR": "58a0c10e",
-      "ja-JP": "f51296fe",
-      "ko-KR": "37e7fb6b",
-      "pt-PT": "4019a719",
-      "ru-RU": "31e483b2"
-    }
-  },
-  "智能文件名": {
-    "en-US": "Smart file names",
-    "es-ES": "Nombres de archivos inteligentes",
-    "ar-EG": "أسماء الملفات الذكية",
-    "pt-PT": "Nomes de arquivos inteligentes",
-    "ru-RU": "Умные имена файлов",
-    "ja-JP": "スマートファイル名",
-    "de-DE": "Intelligente Dateinamen",
-    "fr-FR": "Noms de fichiers intelligents",
-    "ko-KR": "스마트 파일 이름",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5177-5186)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5350-5359)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5483-5492)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5617-5626)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5725-5734)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6037-6046)"
-    ],
-    "$id": 10674,
-    "$reviewed": {
-      "ar-EG": "ea83145e",
-      "de-DE": "cfdcbc5f",
-      "en-US": "371cb9c0",
-      "es-ES": "af001a9c",
-      "fr-FR": "a4a2c1ec",
-      "ja-JP": "7a29aef2",
-      "ko-KR": "ae18cc1b",
-      "pt-PT": "e4c4c3f2",
-      "ru-RU": "0f761246"
-    }
-  },
-  "日期": {
-    "en-US": "Date",
-    "es-ES": "Fecha",
-    "ar-EG": "تاريخ",
-    "pt-PT": "Data",
-    "ru-RU": "дата",
-    "ja-JP": "日付",
-    "de-DE": "Datum",
-    "fr-FR": "Date",
-    "ko-KR": "날짜",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5193-5199)"],
-    "$id": 10675,
-    "$reviewed": {
-      "ar-EG": "6d5892d9",
-      "de-DE": "df5c3008",
-      "en-US": "eb9a4bc1",
-      "es-ES": "bcc47609",
-      "fr-FR": "eb9a4bc1",
-      "ja-JP": "d2aee2e6",
-      "ko-KR": "5caa75a8",
-      "pt-PT": "e5e429bc",
-      "ru-RU": "1355acb8"
-    }
-  },
-  "文件类型前置，后接智能文件名与修改日期": {
-    "en-US": "The file type is prepended, followed by the smart file name and modification date.",
-    "es-ES": "Se antepone el tipo de archivo, seguido del nombre del archivo inteligente y la fecha de modificación.",
-    "ar-EG": "يتم إضافة نوع الملف مسبقًا، متبوعًا باسم الملف الذكي وتاريخ التعديل.",
-    "pt-PT": "O tipo de arquivo é anexado, seguido pelo nome do arquivo inteligente e pela data de modificação.",
-    "ru-RU": "В начале указывается тип файла, за которым следует имя смарт-файла и дата изменения.",
-    "ja-JP": "ファイルの種類が先頭に追加され、その後にスマート ファイル名と変更日が続きます。",
-    "de-DE": "Der Dateityp wird vorangestellt, gefolgt vom Namen der Smart-Datei und dem Änderungsdatum.",
-    "fr-FR": "Le type de fichier est précédé du préfixe, suivi du nom du fichier intelligent et de la date de modification.",
-    "ko-KR": "파일 형식 앞에는 스마트 파일 이름과 수정 날짜가 옵니다.",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5288-5311)"],
-    "$id": 10676,
-    "$reviewed": {
-      "ar-EG": "bdced99c",
-      "de-DE": "94aa8d16",
-      "en-US": "2b404087",
-      "es-ES": "8f9f0688",
-      "fr-FR": "bde449ce",
-      "ja-JP": "cb01f781",
-      "ko-KR": "f1ccc8a4",
-      "pt-PT": "f9a977ca",
-      "ru-RU": "f7cce13c"
-    }
-  },
-  "修改日期": {
-    "en-US": "Modification date",
-    "es-ES": "Fecha de modificación",
-    "ar-EG": "تاريخ التعديل",
-    "pt-PT": "Data de modificação",
-    "ru-RU": "Дата модификации",
-    "ja-JP": "変更日",
-    "de-DE": "Änderungsdatum",
-    "fr-FR": "Date de modification",
-    "ko-KR": "수정일",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5335-5343)"],
-    "$id": 10677,
-    "$reviewed": {
-      "ar-EG": "ac0e950b",
-      "de-DE": "186353a4",
-      "en-US": "ff4730b4",
-      "es-ES": "157eaeb9",
-      "fr-FR": "c004345f",
-      "ja-JP": "7f5e7858",
-      "ko-KR": "38313ae9",
-      "pt-PT": "ee4082cf",
-      "ru-RU": "a23626bc"
-    }
-  },
-  "日期前缀，便于按时间排序": {
-    "en-US": "Date prefix to facilitate sorting by time",
-    "es-ES": "Prefijo de fecha para facilitar la clasificación por hora",
-    "ar-EG": "بادئة التاريخ لتسهيل الفرز حسب الوقت",
-    "pt-PT": "Prefixo de data para facilitar a classificação por hora",
-    "ru-RU": "Префикс даты для облегчения сортировки по времени.",
-    "ja-JP": "時間による並べ替えを容易にする日付プレフィックス",
-    "de-DE": "Datumspräfix zur Erleichterung der Sortierung nach Zeit",
-    "fr-FR": "Préfixe de date pour faciliter le tri par heure",
-    "ko-KR": "시간별로 쉽게 정렬할 수 있는 날짜 접두사",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5428-5444)"],
-    "$id": 10678,
-    "$reviewed": {
-      "ar-EG": "6a1ec216",
-      "de-DE": "fa070047",
-      "en-US": "b9c86830",
-      "es-ES": "6e153f7f",
-      "fr-FR": "8da6a74e",
-      "ja-JP": "a03dc91d",
-      "ko-KR": "b1251622",
-      "pt-PT": "87926f2e",
-      "ru-RU": "1d9cbdbb"
-    }
-  },
-  "题材维度": {
-    "en-US": "Theme dimension",
-    "es-ES": "Dimensión del tema",
-    "ar-EG": "البعد الموضوع",
-    "pt-PT": "Dimensão do tema",
-    "ru-RU": "Размер темы",
-    "ja-JP": "題材次元",
-    "de-DE": "Themendimension",
-    "fr-FR": "Dimension thématique",
-    "ko-KR": "테마 차원",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5468-5476)"],
-    "$id": 10679,
-    "$reviewed": {
-      "ar-EG": "4977d1af",
-      "de-DE": "846e3750",
-      "en-US": "741a68ef",
-      "es-ES": "0ff963ab",
-      "fr-FR": "d40d53b9",
-      "ja-JP": "f454aaa6",
-      "ko-KR": "dd781ce1",
-      "pt-PT": "bb5bf47e",
-      "ru-RU": "36678176"
-    }
-  },
-  "题材": {
-    "en-US": "Theme",
-    "es-ES": "Tema",
-    "ar-EG": "سمة",
-    "pt-PT": "Tema",
-    "ru-RU": "тема",
-    "ja-JP": "テーマ",
-    "de-DE": "Thema",
-    "fr-FR": "Thème",
-    "ko-KR": "주제",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5520-5526)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6203-6209)"
-    ],
-    "$id": 10680,
-    "$reviewed": {
-      "ar-EG": "09ada65f",
-      "de-DE": "b2f1380a",
-      "en-US": "a797e309",
-      "es-ES": "6ae1bcaf",
-      "fr-FR": "f366ea6e",
-      "ja-JP": "4561c17e",
-      "ko-KR": "0fa1d7b4",
-      "pt-PT": "6ae1bcaf",
-      "ru-RU": "0300586b"
-    }
-  },
-  "题材标签前置，强化分类属性": {
-    "en-US": "Subject tags are placed in front to strengthen classification attributes",
-    "es-ES": "Las etiquetas de asunto se colocan al frente para fortalecer los atributos de clasificación.",
-    "ar-EG": "يتم وضع علامات الموضوع في المقدمة لتعزيز سمات التصنيف",
-    "pt-PT": "As tags de assunto são colocadas na frente para fortalecer os atributos de classificação",
-    "ru-RU": "Тематические теги размещаются впереди, чтобы усилить атрибуты классификации.",
-    "ja-JP": "件名タグを前に配置して分類属性を強化",
-    "de-DE": "Betreff-Tags werden vorangestellt, um die Klassifizierungsattribute zu verstärken",
-    "fr-FR": "Les balises de sujet sont placées devant pour renforcer les attributs de classification",
-    "ko-KR": "분류 속성을 강화하기 위해 제목 태그를 앞에 배치합니다.",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5563-5580)"],
-    "$id": 10681,
-    "$reviewed": {
-      "ar-EG": "d0e86ff2",
-      "de-DE": "8c035a24",
-      "en-US": "21788387",
-      "es-ES": "f9087e2c",
-      "fr-FR": "4ab1f7b9",
-      "ja-JP": "0919bd8a",
-      "ko-KR": "0e409d3c",
-      "pt-PT": "59407570",
-      "ru-RU": "1e52cc82"
-    }
-  },
-  "作者": {
-    "en-US": "Author",
-    "es-ES": "Autor",
-    "ar-EG": "مؤلف",
-    "pt-PT": "Autor",
-    "ru-RU": "автор",
-    "ja-JP": "著者",
-    "de-DE": "Autor",
-    "fr-FR": "Auteur",
-    "ko-KR": "작가",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5604-5610)"],
-    "$id": 10682,
-    "$reviewed": {
-      "ar-EG": "f0b9e421",
-      "de-DE": "7cf30520",
-      "en-US": "5fda23d6",
-      "es-ES": "7cf30520",
-      "fr-FR": "06f1962f",
-      "ja-JP": "e3a2f33a",
-      "ko-KR": "4f6f25ad",
-      "pt-PT": "7cf30520",
-      "ru-RU": "21857e00"
-    }
-  },
-  "作者或创作者前置": {
-    "en-US": "Author or creator prefix",
-    "es-ES": "Prefijo de autor o creador",
-    "ar-EG": "بادئة المؤلف أو المنشئ",
-    "pt-PT": "Prefixo do autor ou criador",
-    "ru-RU": "Префикс автора или создателя",
-    "ja-JP": "著者または作成者の接頭辞",
-    "de-DE": "Präfix des Autors oder Erstellers",
-    "fr-FR": "Préfixe d'auteur ou de créateur",
-    "ko-KR": "작성자 또는 작성자 접두어",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5689-5701)"],
-    "$id": 10683,
-    "$reviewed": {
-      "ar-EG": "41d6b2fa",
-      "de-DE": "86305b6b",
-      "en-US": "4673626a",
-      "es-ES": "963bd6d2",
-      "fr-FR": "74a3c446",
-      "ja-JP": "01200729",
-      "ko-KR": "a0f9562a",
-      "pt-PT": "a3234bfa",
-      "ru-RU": "d21b6348"
-    }
-  },
-  "分辨率": {
-    "en-US": "Resolution",
-    "es-ES": "Resolución",
-    "ar-EG": "دقة",
-    "pt-PT": "Resolução",
-    "ru-RU": "разрешение",
-    "ja-JP": "解像度",
-    "de-DE": "Auflösung",
-    "fr-FR": "Résolution",
-    "ko-KR": "해결",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20527-20534)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(22868-22875)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5741-5748)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5803-5810)"
-    ],
-    "$id": 10684,
-    "$reviewed": {
-      "ar-EG": "d66a2535",
-      "de-DE": "cc32da2e",
-      "en-US": "516aae52",
-      "es-ES": "6ad442b3",
-      "fr-FR": "cd26e971",
-      "ja-JP": "cca07e28",
-      "ko-KR": "35b40389",
-      "pt-PT": "7c78afcd",
-      "ru-RU": "19f8b7db"
-    }
-  },
-  "序号": {
-    "en-US": "Serial number",
-    "es-ES": "Número de serie",
-    "ar-EG": "رقم سري",
-    "pt-PT": "Número de série",
-    "ru-RU": "серийный номер",
-    "ja-JP": "シリアルナンバー",
-    "de-DE": "Seriennummer",
-    "fr-FR": "Numéro de série",
-    "ko-KR": "일련번호",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5755-5761)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5912-5918)"
-    ],
-    "$id": 10685,
-    "$reviewed": {
-      "ar-EG": "0b391b85",
-      "de-DE": "22b6f6b5",
-      "en-US": "a5349d62",
-      "es-ES": "c0d1f1c4",
-      "fr-FR": "7e80d470",
-      "ja-JP": "fd44db24",
-      "ko-KR": "6b2dfe96",
-      "pt-PT": "154818fc",
-      "ru-RU": "017cee28"
-    }
-  },
-  "多模态媒体专用命名": {
-    "en-US": "Multimodal media specific naming",
-    "es-ES": "Denominación específica de medios multimodales",
-    "ar-EG": "تسمية محددة للوسائط المتعددة الوسائط",
-    "pt-PT": "Nomenclatura específica de mídia multimodal",
-    "ru-RU": "Именование, специфичное для мультимодальных носителей",
-    "ja-JP": "マルチモーダルメディア固有の命名",
-    "de-DE": "Multimodale medienspezifische Benennung",
-    "fr-FR": "Dénomination spécifique aux médias multimodaux",
-    "ko-KR": "다중 모드 미디어별 이름 지정",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5845-5858)"],
-    "$id": 10686,
-    "$reviewed": {
-      "ar-EG": "bdfbadf9",
-      "de-DE": "052c38f6",
-      "en-US": "10d0d97a",
-      "es-ES": "92d4a8f7",
-      "fr-FR": "2175ebc4",
-      "ja-JP": "885879ea",
-      "ko-KR": "d1be76b6",
-      "pt-PT": "1dcb581a",
-      "ru-RU": "6164974e"
-    }
-  },
-  "创建日期": {
-    "en-US": "Creation date",
-    "es-ES": "Fecha de creación",
-    "ar-EG": "تاريخ الإنشاء",
-    "pt-PT": "Data de criação",
-    "ru-RU": "Дата создания",
-    "ja-JP": "作成日",
-    "de-DE": "Erstellungsdatum",
-    "fr-FR": "Date de création",
-    "ko-KR": "생성일",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5882-5890)"],
-    "$id": 10687,
-    "$reviewed": {
-      "ar-EG": "070d26e1",
-      "de-DE": "be011490",
-      "en-US": "c175379b",
-      "es-ES": "2a3a94e6",
-      "fr-FR": "d5e8d1af",
-      "ja-JP": "56f68cf7",
-      "ko-KR": "a5466453",
-      "pt-PT": "e8ca6ec2",
-      "ru-RU": "9b649539"
-    }
-  },
-  "原文件名": {
-    "en-US": "Original filename",
-    "es-ES": "Nombre original del archivo",
-    "ar-EG": "اسم الملف الأصلي",
-    "pt-PT": "Nome de ficheiro original",
-    "ru-RU": "Исходное имя файла",
-    "ja-JP": "元のファイル名",
-    "de-DE": "Originaldateiname",
-    "fr-FR": "Nom de fichier d'origine",
-    "ko-KR": "원본 파일명",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5897-5905)"],
-    "$id": 10688,
-    "$reviewed": {
-      "ar-EG": "2f46c908",
-      "de-DE": "7bdbeb85",
-      "en-US": "01a63c03",
-      "es-ES": "0acf130e",
-      "fr-FR": "8c0e0304",
-      "ja-JP": "c1465811",
-      "ko-KR": "abe0d35b",
-      "pt-PT": "18a4c6ad",
-      "ru-RU": "b43e16c2"
-    }
-  },
-  "保留原文件名与三位序号": {
-    "en-US": "Keep the original file name and three-digit serial number",
-    "es-ES": "Conserve el nombre del archivo original y el número de serie de tres dígitos.",
-    "ar-EG": "احتفظ باسم الملف الأصلي والرقم التسلسلي المكون من ثلاثة أرقام",
-    "pt-PT": "Mantenha o nome do arquivo original e o número de série de três dígitos",
-    "ru-RU": "Сохраните исходное имя файла и трехзначный серийный номер.",
-    "ja-JP": "元のファイル名と 3 桁のシリアル番号を保持します。",
-    "de-DE": "Behalten Sie den ursprünglichen Dateinamen und die dreistellige Seriennummer bei",
-    "fr-FR": "Conservez le nom de fichier d'origine et le numéro de série à trois chiffres",
-    "ko-KR": "원본 파일명과 3자리 일련번호를 유지하세요.",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5998-6013)"],
-    "$id": 10689,
-    "$reviewed": {
-      "ar-EG": "9e4554d4",
-      "de-DE": "504a7231",
-      "en-US": "95dfce11",
-      "es-ES": "9ee4aa18",
-      "fr-FR": "ec25f4ea",
-      "ja-JP": "ab9b8976",
-      "ko-KR": "0fc9474d",
-      "pt-PT": "e2408e8e",
-      "ru-RU": "f41992a8"
-    }
-  },
-  "质量分": {
-    "en-US": "Quality points",
-    "es-ES": "Puntos de calidad",
-    "ar-EG": "نقاط الجودة",
-    "pt-PT": "Pontos de qualidade",
-    "ru-RU": "очки качества",
-    "ja-JP": "ひんしつぶん",
-    "de-DE": "Qualitätspunkte",
-    "fr-FR": "Points de qualité",
-    "ko-KR": "품질 포인트",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6053-6060)"],
-    "$id": 10690,
-    "$reviewed": {
-      "ar-EG": "dca530db",
-      "de-DE": "a56bb3c8",
-      "en-US": "0bfcc36d",
-      "es-ES": "9969cedc",
-      "fr-FR": "9bb90546",
-      "ja-JP": "e7745918",
-      "ko-KR": "7bbc3bfe",
-      "pt-PT": "130a0ce0",
-      "ru-RU": "c1f6041a"
-    }
-  },
-  "标记 AI 质量评分": {
-    "en-US": "Flag AI quality score",
-    "es-ES": "Marcar puntuación de calidad de IA",
-    "ar-EG": "الإبلاغ عن نقاط جودة الذكاء الاصطناعي",
-    "pt-PT": "Pontuação de qualidade da IA de sinalização",
-    "ru-RU": "Пометить показатель качества ИИ",
-    "ja-JP": "AI 品質スコアにフラグを付ける",
-    "de-DE": "Kennzeichnen Sie den KI-Qualitätsfaktor",
-    "fr-FR": "Signaler le niveau de qualité de l'IA",
-    "ko-KR": "AI 품질평가점수 신고",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6131-6145)"],
-    "$id": 10691,
-    "$reviewed": {
-      "ar-EG": "a18f135f",
-      "de-DE": "c45e406e",
-      "en-US": "f8251107",
-      "es-ES": "a181f425",
-      "fr-FR": "b78c30a0",
-      "ja-JP": "0406b858",
-      "ko-KR": "88bb2486",
-      "pt-PT": "2aff498c",
-      "ru-RU": "09b66039"
-    }
-  },
-  "全维度属性组合": {
-    "en-US": "Full-dimensional attribute combination",
-    "es-ES": "Combinación de atributos de dimensión completa",
-    "ar-EG": "تركيبة سمة كاملة الأبعاد",
-    "pt-PT": "Combinação de atributos totalmente dimensionais",
-    "ru-RU": "Полномерная комбинация атрибутов",
-    "ja-JP": "全次元属性の組合せ",
-    "de-DE": "Volldimensionale Attributkombination",
-    "fr-FR": "Combinaison d'attributs pleine dimension",
-    "ko-KR": "전체 차원 속성 조합",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6166-6177)"],
-    "$id": 10692,
-    "$reviewed": {
-      "ar-EG": "de823605",
-      "de-DE": "55685d9d",
-      "en-US": "c5fa46d6",
-      "es-ES": "9b8f9806",
-      "fr-FR": "a0897586",
-      "ja-JP": "c2fd2321",
-      "ko-KR": "13311273",
-      "pt-PT": "94265645",
-      "ru-RU": "5eaed1bf"
-    }
-  },
-  "题材、名称、日期与序号复合命名": {
-    "en-US": "Compound naming of subject, name, date and serial number",
-    "es-ES": "Denominación compuesta de sujeto, nombre, fecha y número de serie.",
-    "ar-EG": "التسمية المركبة للموضوع والاسم والتاريخ والرقم التسلسلي",
-    "pt-PT": "Nomenclatura composta de assunto, nome, data e número de série",
-    "ru-RU": "Составное наименование предмета, имени, даты и порядкового номера.",
-    "ja-JP": "件名、名前、日付、シリアル番号の複合命名",
-    "de-DE": "Zusammengesetzte Benennung aus Betreff, Name, Datum und Seriennummer",
-    "fr-FR": "Dénomination composée du sujet, du nom, de la date et du numéro de série",
-    "ko-KR": "주체, 이름, 날짜, 일련번호를 복합적으로 명명하는 것",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6274-6293)"],
-    "$id": 10693,
-    "$reviewed": {
-      "ar-EG": "a8435403",
-      "de-DE": "05f1262f",
-      "en-US": "57ce86c0",
-      "es-ES": "af9c4b6c",
-      "fr-FR": "f9e97104",
-      "ja-JP": "4533e9ba",
-      "ko-KR": "364187bd",
-      "pt-PT": "6c07e0c0",
-      "ru-RU": "1ccf1ded"
-    }
-  },
-  "时长": {
-    "en-US": "Duration",
-    "es-ES": "Duración",
-    "ar-EG": "مدة",
-    "pt-PT": "Duração",
-    "ru-RU": "продолжительность",
-    "ja-JP": "長さ",
-    "de-DE": "Dauer",
-    "fr-FR": "Durée",
-    "ko-KR": "지속",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20577-20583)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(24024-24030)"
-    ],
-    "$id": 10695,
-    "$reviewed": {
-      "ar-EG": "5f08c1ab",
-      "de-DE": "f6e58177",
-      "en-US": "1370004d",
-      "es-ES": "63ce53f4",
-      "fr-FR": "6feac25e",
-      "ja-JP": "3634e0c0",
-      "ko-KR": "5b393529",
-      "pt-PT": "92fabe45",
-      "ru-RU": "2254ab6c"
-    }
-  },
-  "页数": {
-    "en-US": "Number of pages",
-    "es-ES": "Número de páginas",
-    "ar-EG": "عدد الصفحات",
-    "pt-PT": "Número de páginas",
-    "ru-RU": "Количество страниц",
-    "ja-JP": "ページ数",
-    "de-DE": "Anzahl der Seiten",
-    "fr-FR": "Nombre de pages",
-    "ko-KR": "페이지 수",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20628-20634)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(27170-27176)"
-    ],
-    "$id": 10696,
-    "$reviewed": {
-      "ar-EG": "a623e049",
-      "de-DE": "b8d10f49",
-      "en-US": "2df2b038",
-      "es-ES": "2aad8817",
-      "fr-FR": "122d66d0",
-      "ja-JP": "bd1096d3",
-      "ko-KR": "d7aac068",
-      "pt-PT": "2aad8817",
-      "ru-RU": "090cfe19"
-    }
-  },
-  "编码": {
-    "en-US": "Coding",
-    "es-ES": "Codificación",
-    "ar-EG": "الترميز",
-    "pt-PT": "Codificação",
-    "ru-RU": "кодирование",
-    "ja-JP": "コーディング",
-    "de-DE": "Codierung",
-    "fr-FR": "Codage",
-    "ko-KR": "코딩",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20679-20685)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(29370-29376)"
-    ],
-    "$id": 10697,
-    "$reviewed": {
-      "ar-EG": "6c720e75",
-      "de-DE": "723e6319",
-      "en-US": "224abff6",
-      "es-ES": "c7845863",
-      "fr-FR": "3083bdc2",
-      "ja-JP": "8f8ebf45",
-      "ko-KR": "7c8c0aa5",
-      "pt-PT": "698c9eba",
-      "ru-RU": "690e8c67"
-    }
-  },
-  "编码格式": {
-    "en-US": "Encoding format",
-    "es-ES": "Formato de codificación",
-    "ar-EG": "تنسيق الترميز",
-    "pt-PT": "Formato de codificação",
-    "ru-RU": "формат кодирования",
-    "ja-JP": "コーディングフォーマット",
-    "de-DE": "Codierungsformat",
-    "fr-FR": "Format d'encodage",
-    "ko-KR": "인코딩 형식",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20736-20744)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(29427-29435)"
-    ],
-    "$id": 10698,
-    "$reviewed": {
-      "ar-EG": "e8c092db",
-      "de-DE": "0ceafb27",
-      "en-US": "f8b95770",
-      "es-ES": "5faa0974",
-      "fr-FR": "cb84ff15",
-      "ja-JP": "c4abad68",
-      "ko-KR": "58f3938e",
-      "pt-PT": "0e94b4f1",
-      "ru-RU": "17b50e5d"
-    }
-  },
-  "宽度": {
-    "en-US": "Width",
-    "es-ES": "Ancho",
-    "ar-EG": "عرض",
-    "pt-PT": "Largura",
-    "ru-RU": "ширина",
-    "ja-JP": "幅",
-    "de-DE": "Breite",
-    "fr-FR": "Largeur",
-    "ko-KR": "너비",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(21351-21357)"],
-    "$id": 10699,
-    "$reviewed": {
-      "ar-EG": "3c77984f",
-      "de-DE": "861387c8",
-      "en-US": "a58ddf50",
-      "es-ES": "4fb4e008",
-      "fr-FR": "43a7ce0a",
-      "ja-JP": "690c5a27",
-      "ko-KR": "bba8505e",
-      "pt-PT": "795fe2fe",
-      "ru-RU": "62bca579"
-    }
-  },
-  "高度": {
-    "en-US": "High",
-    "es-ES": "Alto",
-    "ar-EG": "عالي",
-    "pt-PT": "Alto",
-    "ru-RU": "высокий",
-    "ja-JP": "高い",
-    "de-DE": "Hoch",
-    "fr-FR": "Haut",
-    "ko-KR": "높은",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(21754-21760)"],
-    "$id": 10700,
-    "$reviewed": {
-      "ar-EG": "034d871b",
-      "de-DE": "bc2ace52",
-      "en-US": "b1a5954a",
-      "es-ES": "f46edd02",
-      "fr-FR": "9ef48e7c",
-      "ja-JP": "e9d57f21",
-      "ko-KR": "c1aed064",
-      "pt-PT": "f46edd02",
-      "ru-RU": "eaf38cfb"
-    }
-  },
-  "{hh}时{mm}分{ss}秒": {
-    "en-US": "{hh}hours{mm}minutes{ss}seconds",
-    "es-ES": "{hh}horas{mm}minutos{ss}segundos",
-    "ar-EG": "{hh}ساعات{mm}دقائق{ss}ثواني",
-    "pt-PT": "{hh}horas{mm}minutos{ss}segundos",
-    "ru-RU": "{hh}часы{mm}минуты{ss}секунды",
-    "ja-JP": "{hh}時間{mm}分{ss}秒",
-    "de-DE": "{hh}Stunden{mm}Minuten{ss}Sekunden",
-    "fr-FR": "{hh}heures{mm}minutes{ss}secondes",
-    "ko-KR": "{hh}시간{mm}분{ss}초",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(26253-26272)"],
-    "$id": 10701,
-    "$reviewed": {
-      "ar-EG": "a11bfc95",
-      "de-DE": "c99c59a1",
-      "en-US": "f1abc95b",
-      "es-ES": "2f1dfe4e",
-      "fr-FR": "d829474b",
-      "ja-JP": "486cce6d",
-      "ko-KR": "947711cc",
-      "pt-PT": "2f1dfe4e",
-      "ru-RU": "aaa0c980"
-    }
-  },
-  "{mm}分{ss}秒": {
-    "en-US": "{mm}minutes{ss}seconds",
-    "es-ES": "{mm}minutos{ss}segundos",
-    "ar-EG": "{mm}دقائق{ss}ثواني",
-    "pt-PT": "{mm}minutos{ss}segundos",
-    "ru-RU": "{mm}минуты{ss}секунды",
-    "ja-JP": "{mm}分{ss}秒",
-    "de-DE": "{mm}Minuten{ss}Sekunden",
-    "fr-FR": "{mm}minutes{ss}secondes",
-    "ko-KR": "{mm}분{ss}초",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(26323-26337)"],
-    "$id": 10702,
-    "$reviewed": {
-      "ar-EG": "c6568732",
-      "de-DE": "99621712",
-      "en-US": "70f019da",
-      "es-ES": "c8ae8e64",
-      "fr-FR": "6135c995",
-      "ko-KR": "ebb3c5ac",
-      "pt-PT": "c8ae8e64",
-      "ru-RU": "7f992ac8"
-    }
-  },
-  "生成新文件名异常": {
-    "en-US": "Generate new filename exception",
-    "es-ES": "Generar nueva excepción de nombre de archivo",
-    "ar-EG": "إنشاء استثناء اسم ملف جديد",
-    "pt-PT": "Gerar nova exceção de nome de arquivo",
-    "ru-RU": "Создать исключение для нового имени файла",
-    "ja-JP": "新しいファイル名の例外を生成する",
-    "de-DE": "Generieren Sie eine neue Dateinamenausnahme",
-    "fr-FR": "Générer une nouvelle exception de nom de fichier",
-    "ko-KR": "새 파일 이름 예외 생성",
-    "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(48053-48065)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(49178-49190)"
-    ],
-    "$id": 10705,
-    "$reviewed": {
-      "ar-EG": "259359f9",
-      "de-DE": "96bb118b",
-      "en-US": "c048ae26",
-      "es-ES": "8f7e8cd1",
-      "fr-FR": "59b16aae",
-      "ja-JP": "d6bc85a2",
-      "ko-KR": "8dbd8b15",
-      "pt-PT": "3871360d",
-      "ru-RU": "8d621ae6"
-    }
-  },
-  "更新智能文件名异常": {
-    "en-US": "Update smart filename exception",
-    "es-ES": "Actualizar excepción de nombre de archivo inteligente",
-    "ar-EG": "تحديث استثناء اسم الملف الذكي",
-    "pt-PT": "Atualizar exceção de nome de arquivo inteligente",
-    "ru-RU": "Обновить исключение интеллектуального имени файла",
-    "ja-JP": "スマート ファイル名の更新例外",
-    "de-DE": "Ausnahme für intelligente Dateinamen aktualisieren",
-    "fr-FR": "Mettre à jour l'exception de nom de fichier intelligent",
-    "ko-KR": "스마트 파일 이름 예외 업데이트",
-    "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(50247-50260)"],
-    "$id": 10706,
-    "$reviewed": {
-      "ar-EG": "2c18518a",
-      "de-DE": "08ffc4b4",
-      "en-US": "691806ee",
-      "es-ES": "924aaacb",
-      "fr-FR": "1e4ad8a1",
-      "ja-JP": "d49272ab",
-      "ko-KR": "d8c966c7",
-      "pt-PT": "15b3cf3f",
-      "ru-RU": "b73a6b2d"
-    }
-  },
   "完成": {
     "en-US": "Completed",
     "es-ES": "Completado",
@@ -1569,6 +790,827 @@
       "ko-KR": "38a8687f",
       "pt-PT": "bc9ad820",
       "ru-RU": "1ef5bf8a"
+    }
+  },
+  "生成新文件名异常": {
+    "en-US": "Generate new filename exception",
+    "es-ES": "Generar nueva excepción de nombre de archivo",
+    "ar-EG": "إنشاء استثناء اسم ملف جديد",
+    "pt-PT": "Gerar nova exceção de nome de arquivo",
+    "ru-RU": "Создать исключение для нового имени файла",
+    "ja-JP": "新しいファイル名の例外を生成する",
+    "de-DE": "Generieren Sie eine neue Dateinamenausnahme",
+    "fr-FR": "Générer une nouvelle exception de nom de fichier",
+    "ko-KR": "새 파일 이름 예외 생성",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/naming-dsl-engine.ts(10796-10808)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/naming-dsl-engine.ts(11921-11933)"
+    ],
+    "$id": 10705,
+    "$reviewed": {
+      "ar-EG": "259359f9",
+      "de-DE": "96bb118b",
+      "en-US": "c048ae26",
+      "es-ES": "8f7e8cd1",
+      "fr-FR": "59b16aae",
+      "ja-JP": "d6bc85a2",
+      "ko-KR": "8dbd8b15",
+      "pt-PT": "3871360d",
+      "ru-RU": "8d621ae6"
+    }
+  },
+  "更新智能文件名异常": {
+    "en-US": "Update smart filename exception",
+    "es-ES": "Actualizar excepción de nombre de archivo inteligente",
+    "ar-EG": "تحديث استثناء اسم الملف الذكي",
+    "pt-PT": "Atualizar exceção de nome de arquivo inteligente",
+    "ru-RU": "Обновить исключение интеллектуального имени файла",
+    "ja-JP": "スマート ファイル名の更新例外",
+    "de-DE": "Ausnahme für intelligente Dateinamen aktualisieren",
+    "fr-FR": "Mettre à jour l'exception de nom de fichier intelligent",
+    "ko-KR": "스마트 파일 이름 예외 업데이트",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/naming-dsl-engine.ts(12990-13003)"
+    ],
+    "$id": 10706,
+    "$reviewed": {
+      "ar-EG": "2c18518a",
+      "de-DE": "08ffc4b4",
+      "en-US": "691806ee",
+      "es-ES": "924aaacb",
+      "fr-FR": "1e4ad8a1",
+      "ja-JP": "d49272ab",
+      "ko-KR": "d8c966c7",
+      "pt-PT": "15b3cf3f",
+      "ru-RU": "b73a6b2d"
+    }
+  },
+  "文件类型": {
+    "en-US": "File type",
+    "es-ES": "Tipo de archivo",
+    "ar-EG": "نوع الملف",
+    "pt-PT": "Tipo de arquivo",
+    "ru-RU": "Тип файла",
+    "ja-JP": "ファイルタイプ",
+    "de-DE": "Dateityp",
+    "fr-FR": "Type de fichier",
+    "ko-KR": "파일 형식",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(4847-4855)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(4912-4920)"
+    ],
+    "$id": 10673,
+    "$reviewed": {
+      "ar-EG": "a05e1b06",
+      "de-DE": "62d872cf",
+      "en-US": "7072340b",
+      "es-ES": "fe7856ad",
+      "fr-FR": "58a0c10e",
+      "ja-JP": "f51296fe",
+      "ko-KR": "37e7fb6b",
+      "pt-PT": "4019a719",
+      "ru-RU": "31e483b2"
+    }
+  },
+  "智能文件名": {
+    "en-US": "Smart file names",
+    "es-ES": "Nombres de archivos inteligentes",
+    "ar-EG": "أسماء الملفات الذكية",
+    "pt-PT": "Nomes de arquivos inteligentes",
+    "ru-RU": "Умные имена файлов",
+    "ja-JP": "スマートファイル名",
+    "de-DE": "Intelligente Dateinamen",
+    "fr-FR": "Noms de fichiers intelligents",
+    "ko-KR": "스마트 파일 이름",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(4862-4871)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5035-5044)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5168-5177)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5302-5311)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5410-5419)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5722-5731)"
+    ],
+    "$id": 10674,
+    "$reviewed": {
+      "ar-EG": "ea83145e",
+      "de-DE": "cfdcbc5f",
+      "en-US": "371cb9c0",
+      "es-ES": "af001a9c",
+      "fr-FR": "a4a2c1ec",
+      "ja-JP": "7a29aef2",
+      "ko-KR": "ae18cc1b",
+      "pt-PT": "e4c4c3f2",
+      "ru-RU": "0f761246"
+    }
+  },
+  "日期": {
+    "en-US": "Date",
+    "es-ES": "Fecha",
+    "ar-EG": "تاريخ",
+    "pt-PT": "Data",
+    "ru-RU": "дата",
+    "ja-JP": "日付",
+    "de-DE": "Datum",
+    "fr-FR": "Date",
+    "ko-KR": "날짜",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(4878-4884)"
+    ],
+    "$id": 10675,
+    "$reviewed": {
+      "ar-EG": "6d5892d9",
+      "de-DE": "df5c3008",
+      "en-US": "eb9a4bc1",
+      "es-ES": "bcc47609",
+      "fr-FR": "eb9a4bc1",
+      "ja-JP": "d2aee2e6",
+      "ko-KR": "5caa75a8",
+      "pt-PT": "e5e429bc",
+      "ru-RU": "1355acb8"
+    }
+  },
+  "文件类型前置，后接智能文件名与修改日期": {
+    "en-US": "The file type is prepended, followed by the smart file name and modification date.",
+    "es-ES": "Se antepone el tipo de archivo, seguido del nombre del archivo inteligente y la fecha de modificación.",
+    "ar-EG": "يتم إضافة نوع الملف مسبقًا، متبوعًا باسم الملف الذكي وتاريخ التعديل.",
+    "pt-PT": "O tipo de arquivo é anexado, seguido pelo nome do arquivo inteligente e pela data de modificação.",
+    "ru-RU": "В начале указывается тип файла, за которым следует имя смарт-файла и дата изменения.",
+    "ja-JP": "ファイルの種類が先頭に追加され、その後にスマート ファイル名と変更日が続きます。",
+    "de-DE": "Der Dateityp wird vorangestellt, gefolgt vom Namen der Smart-Datei und dem Änderungsdatum.",
+    "fr-FR": "Le type de fichier est précédé du préfixe, suivi du nom du fichier intelligent et de la date de modification.",
+    "ko-KR": "파일 형식 앞에는 스마트 파일 이름과 수정 날짜가 옵니다.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(4973-4996)"
+    ],
+    "$id": 10676,
+    "$reviewed": {
+      "ar-EG": "bdced99c",
+      "de-DE": "94aa8d16",
+      "en-US": "2b404087",
+      "es-ES": "8f9f0688",
+      "fr-FR": "bde449ce",
+      "ja-JP": "cb01f781",
+      "ko-KR": "f1ccc8a4",
+      "pt-PT": "f9a977ca",
+      "ru-RU": "f7cce13c"
+    }
+  },
+  "修改日期": {
+    "en-US": "Modification date",
+    "es-ES": "Fecha de modificación",
+    "ar-EG": "تاريخ التعديل",
+    "pt-PT": "Data de modificação",
+    "ru-RU": "Дата модификации",
+    "ja-JP": "変更日",
+    "de-DE": "Änderungsdatum",
+    "fr-FR": "Date de modification",
+    "ko-KR": "수정일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5020-5028)"
+    ],
+    "$id": 10677,
+    "$reviewed": {
+      "ar-EG": "ac0e950b",
+      "de-DE": "186353a4",
+      "en-US": "ff4730b4",
+      "es-ES": "157eaeb9",
+      "fr-FR": "c004345f",
+      "ja-JP": "7f5e7858",
+      "ko-KR": "38313ae9",
+      "pt-PT": "ee4082cf",
+      "ru-RU": "a23626bc"
+    }
+  },
+  "日期前缀，便于按时间排序": {
+    "en-US": "Date prefix to facilitate sorting by time",
+    "es-ES": "Prefijo de fecha para facilitar la clasificación por hora",
+    "ar-EG": "بادئة التاريخ لتسهيل الفرز حسب الوقت",
+    "pt-PT": "Prefixo de data para facilitar a classificação por hora",
+    "ru-RU": "Префикс даты для облегчения сортировки по времени.",
+    "ja-JP": "時間による並べ替えを容易にする日付プレフィックス",
+    "de-DE": "Datumspräfix zur Erleichterung der Sortierung nach Zeit",
+    "fr-FR": "Préfixe de date pour faciliter le tri par heure",
+    "ko-KR": "시간별로 쉽게 정렬할 수 있는 날짜 접두사",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5113-5129)"
+    ],
+    "$id": 10678,
+    "$reviewed": {
+      "ar-EG": "6a1ec216",
+      "de-DE": "fa070047",
+      "en-US": "b9c86830",
+      "es-ES": "6e153f7f",
+      "fr-FR": "8da6a74e",
+      "ja-JP": "a03dc91d",
+      "ko-KR": "b1251622",
+      "pt-PT": "87926f2e",
+      "ru-RU": "1d9cbdbb"
+    }
+  },
+  "题材维度": {
+    "en-US": "Theme dimension",
+    "es-ES": "Dimensión del tema",
+    "ar-EG": "البعد الموضوع",
+    "pt-PT": "Dimensão do tema",
+    "ru-RU": "Размер темы",
+    "ja-JP": "題材次元",
+    "de-DE": "Themendimension",
+    "fr-FR": "Dimension thématique",
+    "ko-KR": "테마 차원",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5153-5161)"
+    ],
+    "$id": 10679,
+    "$reviewed": {
+      "ar-EG": "4977d1af",
+      "de-DE": "846e3750",
+      "en-US": "741a68ef",
+      "es-ES": "0ff963ab",
+      "fr-FR": "d40d53b9",
+      "ja-JP": "f454aaa6",
+      "ko-KR": "dd781ce1",
+      "pt-PT": "bb5bf47e",
+      "ru-RU": "36678176"
+    }
+  },
+  "题材": {
+    "en-US": "Theme",
+    "es-ES": "Tema",
+    "ar-EG": "سمة",
+    "pt-PT": "Tema",
+    "ru-RU": "тема",
+    "ja-JP": "テーマ",
+    "de-DE": "Thema",
+    "fr-FR": "Thème",
+    "ko-KR": "주제",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5205-5211)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5888-5894)"
+    ],
+    "$id": 10680,
+    "$reviewed": {
+      "ar-EG": "09ada65f",
+      "de-DE": "b2f1380a",
+      "en-US": "a797e309",
+      "es-ES": "6ae1bcaf",
+      "fr-FR": "f366ea6e",
+      "ja-JP": "4561c17e",
+      "ko-KR": "0fa1d7b4",
+      "pt-PT": "6ae1bcaf",
+      "ru-RU": "0300586b"
+    }
+  },
+  "题材标签前置，强化分类属性": {
+    "en-US": "Subject tags are placed in front to strengthen classification attributes",
+    "es-ES": "Las etiquetas de asunto se colocan al frente para fortalecer los atributos de clasificación.",
+    "ar-EG": "يتم وضع علامات الموضوع في المقدمة لتعزيز سمات التصنيف",
+    "pt-PT": "As tags de assunto são colocadas na frente para fortalecer os atributos de classificação",
+    "ru-RU": "Тематические теги размещаются впереди, чтобы усилить атрибуты классификации.",
+    "ja-JP": "件名タグを前に配置して分類属性を強化",
+    "de-DE": "Betreff-Tags werden vorangestellt, um die Klassifizierungsattribute zu verstärken",
+    "fr-FR": "Les balises de sujet sont placées devant pour renforcer les attributs de classification",
+    "ko-KR": "분류 속성을 강화하기 위해 제목 태그를 앞에 배치합니다.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5248-5265)"
+    ],
+    "$id": 10681,
+    "$reviewed": {
+      "ar-EG": "d0e86ff2",
+      "de-DE": "8c035a24",
+      "en-US": "21788387",
+      "es-ES": "f9087e2c",
+      "fr-FR": "4ab1f7b9",
+      "ja-JP": "0919bd8a",
+      "ko-KR": "0e409d3c",
+      "pt-PT": "59407570",
+      "ru-RU": "1e52cc82"
+    }
+  },
+  "作者": {
+    "en-US": "Author",
+    "es-ES": "Autor",
+    "ar-EG": "مؤلف",
+    "pt-PT": "Autor",
+    "ru-RU": "автор",
+    "ja-JP": "著者",
+    "de-DE": "Autor",
+    "fr-FR": "Auteur",
+    "ko-KR": "작가",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5289-5295)"
+    ],
+    "$id": 10682,
+    "$reviewed": {
+      "ar-EG": "f0b9e421",
+      "de-DE": "7cf30520",
+      "en-US": "5fda23d6",
+      "es-ES": "7cf30520",
+      "fr-FR": "06f1962f",
+      "ja-JP": "e3a2f33a",
+      "ko-KR": "4f6f25ad",
+      "pt-PT": "7cf30520",
+      "ru-RU": "21857e00"
+    }
+  },
+  "作者或创作者前置": {
+    "en-US": "Author or creator prefix",
+    "es-ES": "Prefijo de autor o creador",
+    "ar-EG": "بادئة المؤلف أو المنشئ",
+    "pt-PT": "Prefixo do autor ou criador",
+    "ru-RU": "Префикс автора или создателя",
+    "ja-JP": "著者または作成者の接頭辞",
+    "de-DE": "Präfix des Autors oder Erstellers",
+    "fr-FR": "Préfixe d'auteur ou de créateur",
+    "ko-KR": "작성자 또는 작성자 접두어",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5374-5386)"
+    ],
+    "$id": 10683,
+    "$reviewed": {
+      "ar-EG": "41d6b2fa",
+      "de-DE": "86305b6b",
+      "en-US": "4673626a",
+      "es-ES": "963bd6d2",
+      "fr-FR": "74a3c446",
+      "ja-JP": "01200729",
+      "ko-KR": "a0f9562a",
+      "pt-PT": "a3234bfa",
+      "ru-RU": "d21b6348"
+    }
+  },
+  "分辨率": {
+    "en-US": "Resolution",
+    "es-ES": "Resolución",
+    "ar-EG": "دقة",
+    "pt-PT": "Resolução",
+    "ru-RU": "разрешение",
+    "ja-JP": "解像度",
+    "de-DE": "Auflösung",
+    "fr-FR": "Résolution",
+    "ko-KR": "해결",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5426-5433)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5488-5495)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14260-14267)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(16601-16608)"
+    ],
+    "$id": 10684,
+    "$reviewed": {
+      "ar-EG": "d66a2535",
+      "de-DE": "cc32da2e",
+      "en-US": "516aae52",
+      "es-ES": "6ad442b3",
+      "fr-FR": "cd26e971",
+      "ja-JP": "cca07e28",
+      "ko-KR": "35b40389",
+      "pt-PT": "7c78afcd",
+      "ru-RU": "19f8b7db"
+    }
+  },
+  "序号": {
+    "en-US": "Serial number",
+    "es-ES": "Número de serie",
+    "ar-EG": "رقم سري",
+    "pt-PT": "Número de série",
+    "ru-RU": "серийный номер",
+    "ja-JP": "シリアルナンバー",
+    "de-DE": "Seriennummer",
+    "fr-FR": "Numéro de série",
+    "ko-KR": "일련번호",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5440-5446)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5597-5603)"
+    ],
+    "$id": 10685,
+    "$reviewed": {
+      "ar-EG": "0b391b85",
+      "de-DE": "22b6f6b5",
+      "en-US": "a5349d62",
+      "es-ES": "c0d1f1c4",
+      "fr-FR": "7e80d470",
+      "ja-JP": "fd44db24",
+      "ko-KR": "6b2dfe96",
+      "pt-PT": "154818fc",
+      "ru-RU": "017cee28"
+    }
+  },
+  "多模态媒体专用命名": {
+    "en-US": "Multimodal media specific naming",
+    "es-ES": "Denominación específica de medios multimodales",
+    "ar-EG": "تسمية محددة للوسائط المتعددة الوسائط",
+    "pt-PT": "Nomenclatura específica de mídia multimodal",
+    "ru-RU": "Именование, специфичное для мультимодальных носителей",
+    "ja-JP": "マルチモーダルメディア固有の命名",
+    "de-DE": "Multimodale medienspezifische Benennung",
+    "fr-FR": "Dénomination spécifique aux médias multimodaux",
+    "ko-KR": "다중 모드 미디어별 이름 지정",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5530-5543)"
+    ],
+    "$id": 10686,
+    "$reviewed": {
+      "ar-EG": "bdfbadf9",
+      "de-DE": "052c38f6",
+      "en-US": "10d0d97a",
+      "es-ES": "92d4a8f7",
+      "fr-FR": "2175ebc4",
+      "ja-JP": "885879ea",
+      "ko-KR": "d1be76b6",
+      "pt-PT": "1dcb581a",
+      "ru-RU": "6164974e"
+    }
+  },
+  "创建日期": {
+    "en-US": "Creation date",
+    "es-ES": "Fecha de creación",
+    "ar-EG": "تاريخ الإنشاء",
+    "pt-PT": "Data de criação",
+    "ru-RU": "Дата создания",
+    "ja-JP": "作成日",
+    "de-DE": "Erstellungsdatum",
+    "fr-FR": "Date de création",
+    "ko-KR": "생성일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5567-5575)"
+    ],
+    "$id": 10687,
+    "$reviewed": {
+      "ar-EG": "070d26e1",
+      "de-DE": "be011490",
+      "en-US": "c175379b",
+      "es-ES": "2a3a94e6",
+      "fr-FR": "d5e8d1af",
+      "ja-JP": "56f68cf7",
+      "ko-KR": "a5466453",
+      "pt-PT": "e8ca6ec2",
+      "ru-RU": "9b649539"
+    }
+  },
+  "原文件名": {
+    "en-US": "Original filename",
+    "es-ES": "Nombre original del archivo",
+    "ar-EG": "اسم الملف الأصلي",
+    "pt-PT": "Nome de ficheiro original",
+    "ru-RU": "Исходное имя файла",
+    "ja-JP": "元のファイル名",
+    "de-DE": "Originaldateiname",
+    "fr-FR": "Nom de fichier d'origine",
+    "ko-KR": "원본 파일명",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5582-5590)"
+    ],
+    "$id": 10688,
+    "$reviewed": {
+      "ar-EG": "2f46c908",
+      "de-DE": "7bdbeb85",
+      "en-US": "01a63c03",
+      "es-ES": "0acf130e",
+      "fr-FR": "8c0e0304",
+      "ja-JP": "c1465811",
+      "ko-KR": "abe0d35b",
+      "pt-PT": "18a4c6ad",
+      "ru-RU": "b43e16c2"
+    }
+  },
+  "保留原文件名与三位序号": {
+    "en-US": "Keep the original file name and three-digit serial number",
+    "es-ES": "Conserve el nombre del archivo original y el número de serie de tres dígitos.",
+    "ar-EG": "احتفظ باسم الملف الأصلي والرقم التسلسلي المكون من ثلاثة أرقام",
+    "pt-PT": "Mantenha o nome do arquivo original e o número de série de três dígitos",
+    "ru-RU": "Сохраните исходное имя файла и трехзначный серийный номер.",
+    "ja-JP": "元のファイル名と 3 桁のシリアル番号を保持します。",
+    "de-DE": "Behalten Sie den ursprünglichen Dateinamen und die dreistellige Seriennummer bei",
+    "fr-FR": "Conservez le nom de fichier d'origine et le numéro de série à trois chiffres",
+    "ko-KR": "원본 파일명과 3자리 일련번호를 유지하세요.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5683-5698)"
+    ],
+    "$id": 10689,
+    "$reviewed": {
+      "ar-EG": "9e4554d4",
+      "de-DE": "504a7231",
+      "en-US": "95dfce11",
+      "es-ES": "9ee4aa18",
+      "fr-FR": "ec25f4ea",
+      "ja-JP": "ab9b8976",
+      "ko-KR": "0fc9474d",
+      "pt-PT": "e2408e8e",
+      "ru-RU": "f41992a8"
+    }
+  },
+  "质量分": {
+    "en-US": "Quality points",
+    "es-ES": "Puntos de calidad",
+    "ar-EG": "نقاط الجودة",
+    "pt-PT": "Pontos de qualidade",
+    "ru-RU": "очки качества",
+    "ja-JP": "ひんしつぶん",
+    "de-DE": "Qualitätspunkte",
+    "fr-FR": "Points de qualité",
+    "ko-KR": "품질 포인트",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5738-5745)"
+    ],
+    "$id": 10690,
+    "$reviewed": {
+      "ar-EG": "dca530db",
+      "de-DE": "a56bb3c8",
+      "en-US": "0bfcc36d",
+      "es-ES": "9969cedc",
+      "fr-FR": "9bb90546",
+      "ja-JP": "e7745918",
+      "ko-KR": "7bbc3bfe",
+      "pt-PT": "130a0ce0",
+      "ru-RU": "c1f6041a"
+    }
+  },
+  "标记 AI 质量评分": {
+    "en-US": "Flag AI quality score",
+    "es-ES": "Marcar puntuación de calidad de IA",
+    "ar-EG": "الإبلاغ عن نقاط جودة الذكاء الاصطناعي",
+    "pt-PT": "Pontuação de qualidade da IA de sinalização",
+    "ru-RU": "Пометить показатель качества ИИ",
+    "ja-JP": "AI 品質スコアにフラグを付ける",
+    "de-DE": "Kennzeichnen Sie den KI-Qualitätsfaktor",
+    "fr-FR": "Signaler le niveau de qualité de l'IA",
+    "ko-KR": "AI 품질평가점수 신고",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5816-5830)"
+    ],
+    "$id": 10691,
+    "$reviewed": {
+      "ar-EG": "a18f135f",
+      "de-DE": "c45e406e",
+      "en-US": "f8251107",
+      "es-ES": "a181f425",
+      "fr-FR": "b78c30a0",
+      "ja-JP": "0406b858",
+      "ko-KR": "88bb2486",
+      "pt-PT": "2aff498c",
+      "ru-RU": "09b66039"
+    }
+  },
+  "全维度属性组合": {
+    "en-US": "Full-dimensional attribute combination",
+    "es-ES": "Combinación de atributos de dimensión completa",
+    "ar-EG": "تركيبة سمة كاملة الأبعاد",
+    "pt-PT": "Combinação de atributos totalmente dimensionais",
+    "ru-RU": "Полномерная комбинация атрибутов",
+    "ja-JP": "全次元属性の組合せ",
+    "de-DE": "Volldimensionale Attributkombination",
+    "fr-FR": "Combinaison d'attributs pleine dimension",
+    "ko-KR": "전체 차원 속성 조합",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5851-5862)"
+    ],
+    "$id": 10692,
+    "$reviewed": {
+      "ar-EG": "de823605",
+      "de-DE": "55685d9d",
+      "en-US": "c5fa46d6",
+      "es-ES": "9b8f9806",
+      "fr-FR": "a0897586",
+      "ja-JP": "c2fd2321",
+      "ko-KR": "13311273",
+      "pt-PT": "94265645",
+      "ru-RU": "5eaed1bf"
+    }
+  },
+  "题材、名称、日期与序号复合命名": {
+    "en-US": "Compound naming of subject, name, date and serial number",
+    "es-ES": "Denominación compuesta de sujeto, nombre, fecha y número de serie.",
+    "ar-EG": "التسمية المركبة للموضوع والاسم والتاريخ والرقم التسلسلي",
+    "pt-PT": "Nomenclatura composta de assunto, nome, data e número de série",
+    "ru-RU": "Составное наименование предмета, имени, даты и порядкового номера.",
+    "ja-JP": "件名、名前、日付、シリアル番号の複合命名",
+    "de-DE": "Zusammengesetzte Benennung aus Betreff, Name, Datum und Seriennummer",
+    "fr-FR": "Dénomination composée du sujet, du nom, de la date et du numéro de série",
+    "ko-KR": "주체, 이름, 날짜, 일련번호를 복합적으로 명명하는 것",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5959-5978)"
+    ],
+    "$id": 10693,
+    "$reviewed": {
+      "ar-EG": "a8435403",
+      "de-DE": "05f1262f",
+      "en-US": "57ce86c0",
+      "es-ES": "af9c4b6c",
+      "fr-FR": "f9e97104",
+      "ja-JP": "4533e9ba",
+      "ko-KR": "364187bd",
+      "pt-PT": "6c07e0c0",
+      "ru-RU": "1ccf1ded"
+    }
+  },
+  "时长": {
+    "en-US": "Duration",
+    "es-ES": "Duración",
+    "ar-EG": "مدة",
+    "pt-PT": "Duração",
+    "ru-RU": "продолжительность",
+    "ja-JP": "長さ",
+    "de-DE": "Dauer",
+    "fr-FR": "Durée",
+    "ko-KR": "지속",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14310-14316)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(17757-17763)"
+    ],
+    "$id": 10695,
+    "$reviewed": {
+      "ar-EG": "5f08c1ab",
+      "de-DE": "f6e58177",
+      "en-US": "1370004d",
+      "es-ES": "63ce53f4",
+      "fr-FR": "6feac25e",
+      "ja-JP": "3634e0c0",
+      "ko-KR": "5b393529",
+      "pt-PT": "92fabe45",
+      "ru-RU": "2254ab6c"
+    }
+  },
+  "页数": {
+    "en-US": "Number of pages",
+    "es-ES": "Número de páginas",
+    "ar-EG": "عدد الصفحات",
+    "pt-PT": "Número de páginas",
+    "ru-RU": "Количество страниц",
+    "ja-JP": "ページ数",
+    "de-DE": "Anzahl der Seiten",
+    "fr-FR": "Nombre de pages",
+    "ko-KR": "페이지 수",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14361-14367)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(20903-20909)"
+    ],
+    "$id": 10696,
+    "$reviewed": {
+      "ar-EG": "a623e049",
+      "de-DE": "b8d10f49",
+      "en-US": "2df2b038",
+      "es-ES": "2aad8817",
+      "fr-FR": "122d66d0",
+      "ja-JP": "bd1096d3",
+      "ko-KR": "d7aac068",
+      "pt-PT": "2aad8817",
+      "ru-RU": "090cfe19"
+    }
+  },
+  "编码": {
+    "en-US": "Coding",
+    "es-ES": "Codificación",
+    "ar-EG": "الترميز",
+    "pt-PT": "Codificação",
+    "ru-RU": "кодирование",
+    "ja-JP": "コーディング",
+    "de-DE": "Codierung",
+    "fr-FR": "Codage",
+    "ko-KR": "코딩",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14412-14418)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(23103-23109)"
+    ],
+    "$id": 10697,
+    "$reviewed": {
+      "ar-EG": "6c720e75",
+      "de-DE": "723e6319",
+      "en-US": "224abff6",
+      "es-ES": "c7845863",
+      "fr-FR": "3083bdc2",
+      "ja-JP": "8f8ebf45",
+      "ko-KR": "7c8c0aa5",
+      "pt-PT": "698c9eba",
+      "ru-RU": "690e8c67"
+    }
+  },
+  "编码格式": {
+    "en-US": "Encoding format",
+    "es-ES": "Formato de codificación",
+    "ar-EG": "تنسيق الترميز",
+    "pt-PT": "Formato de codificação",
+    "ru-RU": "формат кодирования",
+    "ja-JP": "コーディングフォーマット",
+    "de-DE": "Codierungsformat",
+    "fr-FR": "Format d'encodage",
+    "ko-KR": "인코딩 형식",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14469-14477)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(23160-23168)"
+    ],
+    "$id": 10698,
+    "$reviewed": {
+      "ar-EG": "e8c092db",
+      "de-DE": "0ceafb27",
+      "en-US": "f8b95770",
+      "es-ES": "5faa0974",
+      "fr-FR": "cb84ff15",
+      "ja-JP": "c4abad68",
+      "ko-KR": "58f3938e",
+      "pt-PT": "0e94b4f1",
+      "ru-RU": "17b50e5d"
+    }
+  },
+  "宽度": {
+    "en-US": "Width",
+    "es-ES": "Ancho",
+    "ar-EG": "عرض",
+    "pt-PT": "Largura",
+    "ru-RU": "ширина",
+    "ja-JP": "幅",
+    "de-DE": "Breite",
+    "fr-FR": "Largeur",
+    "ko-KR": "너비",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(15084-15090)"
+    ],
+    "$id": 10699,
+    "$reviewed": {
+      "ar-EG": "3c77984f",
+      "de-DE": "861387c8",
+      "en-US": "a58ddf50",
+      "es-ES": "4fb4e008",
+      "fr-FR": "43a7ce0a",
+      "ja-JP": "690c5a27",
+      "ko-KR": "bba8505e",
+      "pt-PT": "795fe2fe",
+      "ru-RU": "62bca579"
+    }
+  },
+  "高度": {
+    "en-US": "High",
+    "es-ES": "Alto",
+    "ar-EG": "عالي",
+    "pt-PT": "Alto",
+    "ru-RU": "высокий",
+    "ja-JP": "高い",
+    "de-DE": "Hoch",
+    "fr-FR": "Haut",
+    "ko-KR": "높은",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(15487-15493)"
+    ],
+    "$id": 10700,
+    "$reviewed": {
+      "ar-EG": "034d871b",
+      "de-DE": "bc2ace52",
+      "en-US": "b1a5954a",
+      "es-ES": "f46edd02",
+      "fr-FR": "9ef48e7c",
+      "ja-JP": "e9d57f21",
+      "ko-KR": "c1aed064",
+      "pt-PT": "f46edd02",
+      "ru-RU": "eaf38cfb"
+    }
+  },
+  "{hh}时{mm}分{ss}秒": {
+    "en-US": "{hh}hours{mm}minutes{ss}seconds",
+    "es-ES": "{hh}horas{mm}minutos{ss}segundos",
+    "ar-EG": "{hh}ساعات{mm}دقائق{ss}ثواني",
+    "pt-PT": "{hh}horas{mm}minutos{ss}segundos",
+    "ru-RU": "{hh}часы{mm}минуты{ss}секунды",
+    "ja-JP": "{hh}時間{mm}分{ss}秒",
+    "de-DE": "{hh}Stunden{mm}Minuten{ss}Sekunden",
+    "fr-FR": "{hh}heures{mm}minutes{ss}secondes",
+    "ko-KR": "{hh}시간{mm}분{ss}초",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(19986-20005)"
+    ],
+    "$id": 10701,
+    "$reviewed": {
+      "ar-EG": "a11bfc95",
+      "de-DE": "c99c59a1",
+      "en-US": "f1abc95b",
+      "es-ES": "2f1dfe4e",
+      "fr-FR": "d829474b",
+      "ja-JP": "486cce6d",
+      "ko-KR": "947711cc",
+      "pt-PT": "2f1dfe4e",
+      "ru-RU": "aaa0c980"
+    }
+  },
+  "{mm}分{ss}秒": {
+    "en-US": "{mm}minutes{ss}seconds",
+    "es-ES": "{mm}minutos{ss}segundos",
+    "ar-EG": "{mm}دقائق{ss}ثواني",
+    "pt-PT": "{mm}minutos{ss}segundos",
+    "ru-RU": "{mm}минуты{ss}секунды",
+    "ja-JP": "{mm}分{ss}秒",
+    "de-DE": "{mm}Minuten{ss}Sekunden",
+    "fr-FR": "{mm}minutes{ss}secondes",
+    "ko-KR": "{mm}분{ss}초",
+    "$files": [
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(20056-20070)"
+    ],
+    "$id": 10702,
+    "$reviewed": {
+      "ar-EG": "c6568732",
+      "de-DE": "99621712",
+      "en-US": "70f019da",
+      "es-ES": "c8ae8e64",
+      "fr-FR": "6135c995",
+      "ko-KR": "ebb3c5ac",
+      "pt-PT": "c8ae8e64",
+      "ru-RU": "7f992ac8"
     }
   },
   "智能聚类整理": {
