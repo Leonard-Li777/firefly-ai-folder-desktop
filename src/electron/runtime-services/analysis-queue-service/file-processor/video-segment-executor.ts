@@ -19,6 +19,7 @@ import {
   type VideoDegradedMetadata
 } from './video-degraded-state-machine'
 import { aggregateVideoSegmentSafetyAfterCompletion } from './video-segment-safety-aggregator'
+import { aggregateVideoSegmentEnrichmentAfterCompletion } from './video-segment-enrichment-aggregator'
 
 export interface VideoSegmentDescriptor {
   fileFingerprint: string
@@ -290,6 +291,20 @@ export async function executeSingleVideoSegment(
       db: deps.db,
       fileFingerprint,
       enableNsfwPerception: perceptionParams.enableNsfwPerception !== false,
+      perception: chunkResult?.perception,
+      language: deps.language,
+      resolveControlledCode: deps.databaseService.findTagCodeByLemma
+        ? (lemma: string) => deps.databaseService.findTagCodeByLemma?.(lemma)?.tagCode
+        : undefined,
+      queueFtsSync: deps.queueFtsSync
+    })
+
+    // 5g. 长视频切片视觉标签聚合与摘要无损增量丰富（#44，严格零 Stage 3/4 LLM 调用）
+    await aggregateVideoSegmentEnrichmentAfterCompletion({
+      db: deps.db,
+      fileFingerprint,
+      segmentIndex,
+      effectiveLimitSec,
       perception: chunkResult?.perception,
       language: deps.language,
       resolveControlledCode: deps.databaseService.findTagCodeByLemma
