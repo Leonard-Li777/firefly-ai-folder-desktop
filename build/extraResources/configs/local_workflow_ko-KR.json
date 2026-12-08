@@ -14828,34 +14828,47 @@
       },
       {
         "name": "03-임시 스크린 샷 및 참조 사진",
+        "conceptCodes": ["omw.03234306.n"],
         "children": [
           {
-            "name": "스크린 샷 및 채팅 사진 저장"
+            "name": "스크린 샷 및 채팅 사진 저장",
+            "conceptCodes": ["hownet.000000135085.v", "omw.01038666.v", "omw.03234306.n"]
           },
           {
-            "name": "임시 화면 녹화 및 참고 자료"
+            "name": "임시 화면 녹화 및 참고 자료",
+            "conceptCodes": ["builtin.record_screen", "builtin.reference_picture", "omw.06635509.n"]
           }
         ]
       },
       {
         "name": "04-중요한 계약 송장 및 문서",
+        "conceptCodes": ["omw.00154433.n"],
         "children": [
           {
-            "name": "계약 계약 및 상환 전자 송장"
+            "name": "계약 계약 및 상환 전자 송장",
+            "conceptCodes": ["omw.02702656.a", "omw.06516955.n", "omw.06520222.n", "omw.06516782.n"]
           },
           {
-            "name": "개인 문서 및 중요한 자격 증명 스캔"
+            "name": "개인 문서 및 중요한 자격 증명 스캔",
+            "conceptCodes": ["builtin.family_documents"]
           }
         ]
       },
       {
         "name": "05-소프트웨어 설치 패키지 및 압축 패키지",
+        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
         "children": [
           {
-            "name": "소프트웨어 설치 프로그램 및 바로 가기"
+            "name": "소프트웨어 설치 프로그램 및 바로 가기",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "builtin.shortcut"
+            ]
           },
           {
-            "name": "압축된 패키지 및 압축 해제된 임시 파일"
+            "name": "압축된 패키지 및 압축 해제된 임시 파일",
+            "conceptCodes": ["builtin.compressed_archive"]
           }
         ]
       },
@@ -15373,45 +15386,76 @@
     "preset_directory_tree": [
       {
         "name": "01-소프트웨어 설치 패키지",
+        "conceptCodes": ["builtin.installation_package"],
         "children": [
           {
-            "name": "응용 프로그램 설치 패키지"
+            "name": "응용 프로그램 설치 패키지",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "omw.01023636.n"
+            ]
           },
           {
-            "name": "드라이버 및 시스템 패치"
+            "name": "드라이버 및 시스템 패치",
+            "conceptCodes": ["omw.01181559.v", "builtin.system_maintenance", "builtin.system_files"]
           }
         ]
       },
       {
         "name": "02-문서 및 전자 책",
+        "conceptCodes": ["omw.00154433.n", "hownet.000000207706.n"],
         "children": [
           {
-            "name": "오피스 문서"
+            "name": "오피스 문서",
+            "conceptCodes": [
+              "hownet.000000060276.v",
+              "omw.00154433.n",
+              "omw.06473563.n",
+              "hownet.000000195814.n"
+            ]
           },
           {
-            "name": "전자 책 및 매뉴얼"
+            "name": "전자 책 및 매뉴얼",
+            "conceptCodes": ["hownet.000000207706.n", "omw.06269956.n"]
           }
         ]
       },
       {
         "name": "03-사진 및 오디오 및 비디오",
+        "conceptCodes": ["omw.03234306.n", "builtin.audio_and_video"],
         "children": [
           {
-            "name": "벽지 및 재료 사진"
+            "name": "벽지 및 재료 사진",
+            "conceptCodes": [
+              "omw.03234306.n",
+              "builtin.design_assets",
+              "builtin.reference_picture",
+              "builtin.photography"
+            ]
           },
           {
-            "name": "음악 및 비디오"
+            "name": "음악 및 비디오",
+            "conceptCodes": [
+              "omw.00543233.n",
+              "omw.05056386.n",
+              "omw.06277280.n",
+              "builtin.audio_and_video"
+            ]
           }
         ]
       },
       {
         "name": "04-압축 패키지 및 이미지",
+        "conceptCodes": ["builtin.compressed_archive", "builtin.system_image"],
         "children": [
           {
-            "name": "압축 파일"
+            "name": "압축 파일",
+            "conceptCodes": ["builtin.compressed_archive"]
           },
           {
-            "name": "광학 디스크 이미지"
+            "name": "광학 디스크 이미지",
+            "conceptCodes": ["builtin.system_image"]
           }
         ]
       },
@@ -16005,60 +16049,97 @@
     "preset_directory_tree": [
       {
         "name": "01-일반적인 소프트웨어 바로 가기",
+        "conceptCodes": ["builtin.shortcut", "omw.01023636.n"],
         "children": [
           {
-            "name": "사무실 및 채팅"
+            "name": "사무실 및 채팅",
+            "conceptCodes": ["hownet.000000060276.v", "omw.01038666.v", "omw.00154433.n"]
           },
           {
-            "name": "인터넷 액세스 및 다운로드 도구"
+            "name": "인터넷 액세스 및 다운로드 도구",
+            "conceptCodes": ["builtin.network_communication_tools", "builtin.tools_utilities"]
           },
           {
-            "name": "디자인 및 시청각 재생"
+            "name": "디자인 및 시청각 재생",
+            "conceptCodes": [
+              "builtin.design_draft",
+              "builtin.design_assets",
+              "builtin.multimedia_support",
+              "builtin.audio_and_video"
+            ]
           },
           {
-            "name": "게임 및 엔터테인먼트"
+            "name": "게임 및 엔터테인먼트",
+            "conceptCodes": ["builtin.gaming_entertainment"]
           },
           {
-            "name": "시스템 가젯"
+            "name": "시스템 가젯",
+            "conceptCodes": [
+              "builtin.system_maintenance",
+              "builtin.tools_utilities",
+              "builtin.data_encryption_security",
+              "omw.01181559.v",
+              "builtin.development_tools"
+            ]
           }
         ]
       },
       {
         "name": "02-작업 및 개인 문서",
+        "conceptCodes": ["omw.00154433.n"],
         "children": [
           {
-            "name": "계약서 및 증서"
+            "name": "계약서 및 증서",
+            "conceptCodes": [
+              "omw.02702656.a",
+              "omw.06516955.n",
+              "omw.06520222.n",
+              "builtin.financial_archives"
+            ]
           },
           {
-            "name": "보고서 및 요약"
+            "name": "보고서 및 요약",
+            "conceptCodes": ["hownet.000000139592.n", "omw.06473563.n", "hownet.000000195814.n"]
           },
           {
-            "name": "문서 및 인증서"
+            "name": "문서 및 인증서",
+            "conceptCodes": ["builtin.family_documents"]
           },
           {
-            "name": "메모 및 메모"
+            "name": "메모 및 메모",
+            "conceptCodes": ["builtin.memo", "builtin.personal_notes"]
           }
         ]
       },
       {
         "name": "03-스크린 샷 및 사진",
+        "conceptCodes": ["omw.03234306.n"],
         "children": [
           {
-            "name": "스크린 샷 및 화면 녹화"
+            "name": "스크린 샷 및 화면 녹화",
+            "conceptCodes": ["hownet.000000135085.v", "builtin.record_screen"]
           },
           {
-            "name": "참조 그림"
+            "name": "참조 그림",
+            "conceptCodes": [
+              "builtin.reference_picture",
+              "builtin.design_assets",
+              "builtin.photography"
+            ]
           }
         ]
       },
       {
         "name": "04-설치 패키지 및 압축 패키지",
+        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
         "children": [
           {
-            "name": "소프트웨어 설치 패키지"
+            "name": "소프트웨어 설치 패키지",
+            "conceptCodes": ["builtin.installation_package", "builtin.installation_program"]
           },
           {
-            "name": "압축 파일"
+            "name": "압축 파일",
+            "conceptCodes": ["builtin.compressed_archive"]
           }
         ]
       }

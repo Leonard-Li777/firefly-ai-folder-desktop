@@ -3047,18 +3047,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(29254-29261)"],
-    "$id": 35592,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 35592
   },
   "下载失败": {
     "en-US": "Download failed",
@@ -3070,7 +3059,7 @@
     "de-DE": "Der Download ist fehlgeschlagen",
     "fr-FR": "Le téléchargement a échoué",
     "ko-KR": "다운로드 실패",
-    "$files": ["src/renderer/stores/plugin-center-store.ts(11617-11625)"],
+    "$files": ["src/renderer/stores/plugin-center-store.ts(11845-11853)"],
     "$id": 31360,
     "$reviewed": {
       "ar-EG": "1fb1a606",
@@ -3094,7 +3083,7 @@
     "de-DE": "Der Plug-in-Host ist abgestürzt, klicken Sie zum Wiederherstellen auf Wiederholen",
     "fr-FR": "L'hôte du plug-in s'est écrasé, cliquez sur réessayer pour restaurer",
     "ko-KR": "플러그인 호스트가 충돌했습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.ts(13063-13081)"],
+    "$files": ["src/renderer/stores/plugin-center-store.ts(13669-13687)"],
     "$id": 38298,
     "$reviewed": {
       "ar-EG": "a081afb4",

@@ -707,84 +707,6 @@
       "ru-RU": "f80f85bf"
     }
   },
-  "加载工作目录失败": {
-    "en-US": "Failed to load working directory",
-    "es-ES": "No se pudo cargar el directorio de trabajo",
-    "ar-EG": "فشل تحميل دليل العمل",
-    "pt-PT": "Falha ao carregar o diretório de trabalho",
-    "ru-RU": "Не удалось загрузить рабочий каталог",
-    "ja-JP": "作業ディレクトリのロードに失敗しました",
-    "de-DE": "Das Arbeitsverzeichnis konnte nicht geladen werden",
-    "fr-FR": "Échec du chargement du répertoire de travail",
-    "ko-KR": "작업 디렉터리를 로드하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(19941-19953)"
-    ],
-    "$id": 8367,
-    "$reviewed": {
-      "ar-EG": "2c64d063",
-      "de-DE": "49899f70",
-      "en-US": "537f33cf",
-      "es-ES": "0b12da20",
-      "fr-FR": "e857e79e",
-      "ja-JP": "5df75c89",
-      "ko-KR": "8107b4c0",
-      "pt-PT": "51bb5d4e",
-      "ru-RU": "5ab6c89f"
-    }
-  },
-  "加载维度分组失败": {
-    "en-US": "Failed to load dimension grouping",
-    "es-ES": "No se pudo cargar la agrupación de dimensiones",
-    "ar-EG": "فشل تحميل تجميع الأبعاد",
-    "pt-PT": "Falha ao carregar o agrupamento de dimensões",
-    "ru-RU": "Не удалось загрузить группу измерений.",
-    "ja-JP": "ディメンションのグループ化のロードに失敗しました",
-    "de-DE": "Die Dimensionsgruppierung konnte nicht geladen werden",
-    "fr-FR": "Échec du chargement du regroupement de dimensions",
-    "ko-KR": "측정기준 그룹을 로드하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(24085-24097)"
-    ],
-    "$id": 8368,
-    "$reviewed": {
-      "ar-EG": "82568a87",
-      "de-DE": "12a9ab4f",
-      "en-US": "20609235",
-      "es-ES": "440ccfcc",
-      "fr-FR": "3ae43f4c",
-      "ja-JP": "f49449e3",
-      "ko-KR": "0fe98bd5",
-      "pt-PT": "2ebd8c50",
-      "ru-RU": "20f484eb"
-    }
-  },
-  "加载文件列表失败": {
-    "en-US": "Failed to load file list",
-    "es-ES": "No se pudo cargar la lista de archivos",
-    "ar-EG": "فشل تحميل قائمة الملفات",
-    "pt-PT": "Falha ao carregar a lista de arquivos",
-    "ru-RU": "Не удалось загрузить список файлов",
-    "ja-JP": "ファイルリストのロードに失敗しました",
-    "de-DE": "Dateiliste konnte nicht geladen werden",
-    "fr-FR": "Échec du chargement de la liste des fichiers",
-    "ko-KR": "파일 목록을 로드하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(25610-25622)"
-    ],
-    "$id": 8369,
-    "$reviewed": {
-      "ar-EG": "e861b665",
-      "de-DE": "38c5dc13",
-      "en-US": "a12f1492",
-      "es-ES": "393f4e78",
-      "fr-FR": "4aa1e7d7",
-      "ja-JP": "4f0d4c88",
-      "ko-KR": "8b5b2bdb",
-      "pt-PT": "20ca3159",
-      "ru-RU": "dbf2e2f0"
-    }
-  },
   "管理保存的虚拟目录": {
     "en-US": "Manage saved virtual directories",
     "es-ES": "Gestionar directorios virtuales guardados",
@@ -857,7 +779,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -965,6 +886,84 @@
       "ko-KR": "94b7dba1",
       "pt-PT": "7b2006fd",
       "ru-RU": "4ae50d30"
+    }
+  },
+  "加载工作目录失败": {
+    "en-US": "Failed to load working directory",
+    "es-ES": "No se pudo cargar el directorio de trabajo",
+    "ar-EG": "فشل تحميل دليل العمل",
+    "pt-PT": "Falha ao carregar o diretório de trabalho",
+    "ru-RU": "Не удалось загрузить рабочий каталог",
+    "ja-JP": "作業ディレクトリのロードに失敗しました",
+    "de-DE": "Das Arbeitsverzeichnis konnte nicht geladen werden",
+    "fr-FR": "Échec du chargement du répertoire de travail",
+    "ko-KR": "작업 디렉터리를 로드하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(19941-19953)"
+    ],
+    "$id": 8367,
+    "$reviewed": {
+      "ar-EG": "2c64d063",
+      "de-DE": "49899f70",
+      "en-US": "537f33cf",
+      "es-ES": "0b12da20",
+      "fr-FR": "e857e79e",
+      "ja-JP": "5df75c89",
+      "ko-KR": "8107b4c0",
+      "pt-PT": "51bb5d4e",
+      "ru-RU": "5ab6c89f"
+    }
+  },
+  "加载维度分组失败": {
+    "en-US": "Failed to load dimension grouping",
+    "es-ES": "No se pudo cargar la agrupación de dimensiones",
+    "ar-EG": "فشل تحميل تجميع الأبعاد",
+    "pt-PT": "Falha ao carregar o agrupamento de dimensões",
+    "ru-RU": "Не удалось загрузить группу измерений.",
+    "ja-JP": "ディメンションのグループ化のロードに失敗しました",
+    "de-DE": "Die Dimensionsgruppierung konnte nicht geladen werden",
+    "fr-FR": "Échec du chargement du regroupement de dimensions",
+    "ko-KR": "측정기준 그룹을 로드하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(24085-24097)"
+    ],
+    "$id": 8368,
+    "$reviewed": {
+      "ar-EG": "82568a87",
+      "de-DE": "12a9ab4f",
+      "en-US": "20609235",
+      "es-ES": "440ccfcc",
+      "fr-FR": "3ae43f4c",
+      "ja-JP": "f49449e3",
+      "ko-KR": "0fe98bd5",
+      "pt-PT": "2ebd8c50",
+      "ru-RU": "20f484eb"
+    }
+  },
+  "加载文件列表失败": {
+    "en-US": "Failed to load file list",
+    "es-ES": "No se pudo cargar la lista de archivos",
+    "ar-EG": "فشل تحميل قائمة الملفات",
+    "pt-PT": "Falha ao carregar a lista de arquivos",
+    "ru-RU": "Не удалось загрузить список файлов",
+    "ja-JP": "ファイルリストのロードに失敗しました",
+    "de-DE": "Dateiliste konnte nicht geladen werden",
+    "fr-FR": "Échec du chargement de la liste des fichiers",
+    "ko-KR": "파일 목록을 로드하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(25610-25622)"
+    ],
+    "$id": 8369,
+    "$reviewed": {
+      "ar-EG": "e861b665",
+      "de-DE": "38c5dc13",
+      "en-US": "a12f1492",
+      "es-ES": "393f4e78",
+      "fr-FR": "4aa1e7d7",
+      "ja-JP": "4f0d4c88",
+      "ko-KR": "8b5b2bdb",
+      "pt-PT": "20ca3159",
+      "ru-RU": "dbf2e2f0"
     }
   }
 }

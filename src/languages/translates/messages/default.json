@@ -57,7 +57,7 @@
     "de-DE": "Einige Basisdienste konnten nicht gestartet werden. Klicken Sie auf „Erneut versuchen“, um alle Funktionen wiederherzustellen.",
     "fr-FR": "Certains services de base n'ont pas pu démarrer. Cliquez sur Réessayer pour restaurer toutes les fonctionnalités.",
     "ko-KR": "일부 기본 서비스 시작에 문제가 발생했습니다. 다시 시도를 클릭하여 전체 기능을 복원하세요.",
-    "$files": ["src/renderer/App.tsx(43881-43911)"],
+    "$files": ["src/renderer/App.tsx(43965-43995)"],
     "$id": 35249,
     "$reviewed": {
       "ar-EG": "77a8affb",
@@ -81,7 +81,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(44329-44340)"],
+    "$files": ["src/renderer/App.tsx(44413-44424)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -105,7 +105,7 @@
     "de-DE": "Jetzt erneut versuchen",
     "fr-FR": "Réessayer maintenant",
     "ko-KR": "지금 다시 시도",
-    "$files": ["src/renderer/App.tsx(44344-44352)"],
+    "$files": ["src/renderer/App.tsx(44428-44436)"],
     "$id": 35251,
     "$reviewed": {
       "ar-EG": "a614a9dc",
@@ -973,7 +973,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(41828-41842)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(42654-42668)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",

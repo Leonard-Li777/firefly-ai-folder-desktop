@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(11933-11945)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12054-12066)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3633-3645)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6873-6885)"
     ],
@@ -725,18 +725,7 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2724-2731)"
     ],
-    "$id": 32695,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32695
   },
   "本次视频分析前置处理耗时较长，画面识别已暂停，可稍后点击重试": {
     "en-US": "Video pre-processing took too long, so visual recognition has been paused. Click retry later.",
@@ -801,7 +790,7 @@
     "fr-FR": "Veuillez mettre à jour l'application pour continuer à reconnaître automatiquement les balises visuelles des vidéos",
     "ko-KR": "동영상 영상 태그 자동 인식을 계속하려면 소프트웨어 버전을 업데이트해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(12910-12937)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(13514-13541)"
     ],
     "$id": 32698,
     "$reviewed": {
@@ -827,7 +816,7 @@
     "fr-FR": "Le service local de reconnaissance visuelle est temporairement occupé et réessaiera automatiquement plus tard",
     "ko-KR": "로컬 이미지 인식 서비스가 일시적으로 혼잡합니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14141-14163)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14745-14767)"
     ],
     "$id": 32699,
     "$reviewed": {
@@ -853,7 +842,7 @@
     "fr-FR": "La reconnaissance visuelle de ce clip vidéo a rencontré une erreur temporaire et sera relancée automatiquement plus tard",
     "ko-KR": "현재 동영상 클립의 영상 인식에 일시적인 오류가 발생했습니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14179-14207)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14783-14811)"
     ],
     "$id": 32700,
     "$reviewed": {
