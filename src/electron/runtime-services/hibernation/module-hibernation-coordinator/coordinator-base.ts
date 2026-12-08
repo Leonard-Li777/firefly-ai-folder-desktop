@@ -1,57 +1,21 @@
-import * as os from 'node:os'
-import { logger, LogCategory } from '@firefly/shared'
+import { logger,LogCategory } from '@firefly/shared'
 import { LeaseRegistry } from '../lease-registry'
-import { computeHibernationMemoryThreshold, MemoryProbe, memoryProbe } from '../memory-probe'
-import { IModuleRuntimeStore, moduleRuntimeStore } from '../module-runtime-store'
-import { projectMemoryGauges } from '../memory-gauges'
+import { MemoryProbe,memoryProbe } from '../memory-probe'
+import { IModuleRuntimeStore,moduleRuntimeStore } from '../module-runtime-store'
 import {
-  AdmissionToken,
-  ANALYSIS_SUITE_IDLE_TIMEOUT_MS,
-  AsyncMutex,
-  CANCEL_AWAIT_STOP_TIMEOUT_MS,
-  CANCEL_INTENT_HARD_TTL_MS,
-  CANCEL_INTENT_MIN_TTL_MS,
-  CancelSwapResult,
-  COLD_START_DEFAULT_TIMEOUT_MS,
-  COLD_START_MIN_TIMEOUT_MS,
-  CRASH_BREAKER_THRESHOLD,
-  CRASH_WINDOW_MS,
-  DRAIN_CANCELABLE_WINDOW_MS,
-  DrainTransactionContext,
-  GateQueueWaiter,
-  GateRequest,
-  HIBERNATABLE_TARGET_CATALOG,
-  HibernationColdStartError,
-  HibernationGateAbortedError,
-  HibernationLeaseHandle,
-  HibernationSnapshot,
-  IEngineBridgeService,
-  IN_FLIGHT_OP_NO_PROGRESS_HARD_TIMEOUT_MS,
-  IN_FLIGHT_OP_STALL_TIMEOUT_MS,
-  InFlightPhysicalOp,
-  InflightLoad,
-  IPowerMonitorService,
-  LEASE_SWAP_DRAIN_TIMEOUT_MS,
-  LIFECYCLE_OWNER_MAX_TTL_MS,
-  LifecycleOperation,
-  LifecycleToken,
-  MAX_GRACE_PERIOD_MS,
-  ModuleRuntimeMetric,
-  ModuleRuntimeState,
-  ProcessTreeIdentity,
-  STABLE_RESIDENT_RESET_MS,
-  STOP_COMPLETION_HARD_TIMEOUT_MS,
-  STOP_SERVICE_HARD_TIMEOUT_MS,
-  StoppingTaskEntry,
-  StopServiceResult,
-  SuppressedStoppingIdentityEntry,
-  SwapCancelContext,
-  SwapRollbackSnapshot,
-  TargetCancelIntentEntry,
-  TTS_IDLE_TIMEOUT_MS
+AsyncMutex,CRASH_BREAKER_THRESHOLD,
+CRASH_WINDOW_MS,DrainTransactionContext,
+GateQueueWaiter,HIBERNATABLE_TARGET_CATALOG,HibernationGateAbortedError,HibernationSnapshot,
+IEngineBridgeService,InFlightPhysicalOp,
+InflightLoad,
+IPowerMonitorService,LIFECYCLE_OWNER_MAX_TTL_MS,
+LifecycleOperation,
+LifecycleToken,ModuleRuntimeState,
+ProcessTreeIdentity,
+STABLE_RESIDENT_RESET_MS,StoppingTaskEntry,SuppressedStoppingIdentityEntry,
+SwapCancelContext,TargetCancelIntentEntry
 } from '../types'
-import type { ModuleHibernationCoordinatorOptions, OmniLifecycleProvider } from './types'
-import { AdapterLoadOutcome, resolveHibernationTargetAdapter } from '../target-adapter'
+import type { ModuleHibernationCoordinatorOptions,OmniLifecycleProvider } from './types'
 
 
 export abstract class ModuleHibernationCoordinatorBase {
@@ -143,6 +107,13 @@ export abstract class ModuleHibernationCoordinatorBase {
   protected readonly getSystemIdleTimeProvider?: () => number
   protected readonly getFreeMemoryProvider?: () => number
   protected readonly getTotalMemoryProvider?: () => number
+
+  /** 快照变更监听与节流广播状态（统一置于基类，防 ESNext 构造期子类字段覆写） */
+  protected readonly snapshotListeners = new Set<(snapshot: HibernationSnapshot) => void>()
+  protected snapshotBroadcastTimer?: ReturnType<typeof setTimeout>
+  /** Omni 端侧模型实时态对账节流与单飞状态 */
+  protected lastOmniLiveReconcileAt = 0
+  protected omniLiveReconcilePromise: Promise<void> | null = null
 
   constructor(options?: ModuleHibernationCoordinatorOptions) {
     this.runtimeStore = options?.runtimeStore ?? moduleRuntimeStore

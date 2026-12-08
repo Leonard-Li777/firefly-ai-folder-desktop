@@ -13,6 +13,7 @@ import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readEngineBridgeServiceSources } from './_read-engine-bridge-sources'
 
 const { mockAppState } = vi.hoisted(() => ({
   mockAppState: { userDataDir: '' }
@@ -130,15 +131,7 @@ describe('EngineBridgeService Single-Flight 与零轮询保障', () => {
   })
 
   it('源码护栏：engine-bridge-service 已彻底删除 waitForServiceReady 与 800ms 轮询', () => {
-    const srcDir = path.resolve(__dirname, '../engine-bridge-service')
-    const source = [
-      'engine-bridge-base.ts',
-      'engine-bridge-stream.ts',
-      'engine-bridge-lifecycle.ts',
-      'engine-bridge-service.ts'
-    ]
-      .map(f => fs.readFileSync(path.join(srcDir, f), 'utf8'))
-      .join('\n')
+    const source = readEngineBridgeServiceSources(__dirname)
     expect(source).not.toMatch(/async\s+waitForServiceReady\s*\(/)
     expect(source).not.toMatch(/setTimeout\s*\(\s*resolve\s*,\s*800\s*\)/)
   })

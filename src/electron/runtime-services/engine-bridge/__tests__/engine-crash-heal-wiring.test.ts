@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readEngineBridgeServiceSources } from './_read-engine-bridge-sources'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -14,15 +15,7 @@ import { describe, expect, it } from 'vitest'
  * 防止后续重构把自愈调用、主动 kill 标记、配额清理悄悄摘掉。
  */
 const here = path.dirname(fileURLToPath(import.meta.url))
-const serviceDir = path.resolve(here, '..', 'engine-bridge-service')
-const serviceSource = [
-  'engine-bridge-base.ts',
-  'engine-bridge-stream.ts',
-  'engine-bridge-lifecycle.ts',
-  'engine-bridge-service.ts'
-]
-  .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
-  .join('\n')
+const serviceSource = readEngineBridgeServiceSources(here)
 const managerSource = readFileSync(
   path.resolve(here, '..', '..', 'analysis-queue-service', 'ai-service-manager.ts'),
   'utf-8'

@@ -99,3 +99,12 @@ export const ENGINE_BIN_DIR_NAME = 'firefly-ai-engine'
  * 用于感知 `engine:deploy:watch` 重编译后覆盖集成目录中的 exe
  */
 export const DEV_BINARY_WATCH_INTERVAL_MS = 3_000
+
+/** 有界指数退避基础延迟序列（1s, 2s, 4s, 8s, 16s；附加 0~500ms 随机微抖动） */
+export const STREAM_RECONNECT_BACKOFFS_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const
+/** 受管子进程 stdout 行缓冲上限，防止异常长输出引发内存堆积 */
+export const STDOUT_BUFFER_MAX_BYTES = 64 * 1024
+/** 受管子进程优雅退出等待上限（超时后强杀） */
+export const STOP_CHILD_EXIT_WAIT_MS = 1_500
+/** stdout 快路径前缀（与 firefly-ai-engine server/mod.rs READY_STDOUT_PREFIX 严格对齐） */
+export const FIREFLY_READY_PREFIX = 'FIREFLY_READY:'

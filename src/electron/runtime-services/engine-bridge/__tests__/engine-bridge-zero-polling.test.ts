@@ -4,6 +4,7 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readEngineBridgeServiceSources } from './_read-engine-bridge-sources'
 
 const { mockAppState } = vi.hoisted(() => ({
   mockAppState: { userDataDir: '' }
@@ -823,15 +824,7 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
   })
 
   it('AC-10: 源码契约确认零周期轮询、真实接入 SSE 与 ServiceDiscoveryFile', () => {
-    const sourceDir = path.resolve(__dirname, '..', 'engine-bridge-service')
-    const source = [
-      'engine-bridge-base.ts',
-      'engine-bridge-stream.ts',
-      'engine-bridge-lifecycle.ts',
-      'engine-bridge-service.ts'
-    ]
-      .map(f => fs.readFileSync(path.join(sourceDir, f), 'utf-8'))
-      .join('\n')
+    const source = readEngineBridgeServiceSources(__dirname)
     expect(source).not.toMatch(/startPolling\s*\(/)
     expect(source).not.toMatch(/stopPolling\s*\(/)
     expect(source).toContain('/api/engine/events')

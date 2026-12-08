@@ -1,57 +1,16 @@
-import * as os from 'node:os'
-import { logger, LogCategory } from '@firefly/shared'
-import { LeaseRegistry } from '../lease-registry'
-import { computeHibernationMemoryThreshold, MemoryProbe, memoryProbe } from '../memory-probe'
-import { IModuleRuntimeStore, moduleRuntimeStore } from '../module-runtime-store'
-import { projectMemoryGauges } from '../memory-gauges'
+import { logger,LogCategory } from '@firefly/shared'
 import {
-  AdmissionToken,
-  ANALYSIS_SUITE_IDLE_TIMEOUT_MS,
-  AsyncMutex,
-  CANCEL_AWAIT_STOP_TIMEOUT_MS,
-  CANCEL_INTENT_HARD_TTL_MS,
-  CANCEL_INTENT_MIN_TTL_MS,
-  CancelSwapResult,
-  COLD_START_DEFAULT_TIMEOUT_MS,
-  COLD_START_MIN_TIMEOUT_MS,
-  CRASH_BREAKER_THRESHOLD,
-  CRASH_WINDOW_MS,
-  DRAIN_CANCELABLE_WINDOW_MS,
-  DrainTransactionContext,
-  GateQueueWaiter,
-  GateRequest,
-  HIBERNATABLE_TARGET_CATALOG,
-  HibernationColdStartError,
-  HibernationGateAbortedError,
-  HibernationLeaseHandle,
-  HibernationSnapshot,
-  IEngineBridgeService,
-  IN_FLIGHT_OP_NO_PROGRESS_HARD_TIMEOUT_MS,
-  IN_FLIGHT_OP_STALL_TIMEOUT_MS,
-  InFlightPhysicalOp,
-  InflightLoad,
-  IPowerMonitorService,
-  LEASE_SWAP_DRAIN_TIMEOUT_MS,
-  LIFECYCLE_OWNER_MAX_TTL_MS,
-  LifecycleOperation,
-  LifecycleToken,
-  MAX_GRACE_PERIOD_MS,
-  ModuleRuntimeMetric,
-  ModuleRuntimeState,
-  ProcessTreeIdentity,
-  STABLE_RESIDENT_RESET_MS,
-  STOP_COMPLETION_HARD_TIMEOUT_MS,
-  STOP_SERVICE_HARD_TIMEOUT_MS,
-  StoppingTaskEntry,
-  StopServiceResult,
-  SuppressedStoppingIdentityEntry,
-  SwapCancelContext,
-  SwapRollbackSnapshot,
-  TargetCancelIntentEntry,
-  TTS_IDLE_TIMEOUT_MS
+AdmissionToken,CANCEL_AWAIT_STOP_TIMEOUT_MS,CancelSwapResult,CRASH_BREAKER_THRESHOLD,DRAIN_CANCELABLE_WINDOW_MS,
+DrainTransactionContext,
+GateQueueWaiter,
+GateRequest,
+HIBERNATABLE_TARGET_CATALOG,
+HibernationColdStartError,
+HibernationGateAbortedError,
+HibernationLeaseHandle,InFlightPhysicalOp,LEASE_SWAP_DRAIN_TIMEOUT_MS,LifecycleOperation,
+LifecycleToken,ModuleRuntimeState,SwapCancelContext
 } from '../types'
-import type { ModuleHibernationCoordinatorOptions, OmniLifecycleProvider } from './types'
-import { AdapterLoadOutcome, resolveHibernationTargetAdapter } from '../target-adapter'
+import { resolveHibernationTargetAdapter } from '../target-adapter'
 
 import { CoordinatorProcessOpsMixin } from './coordinator-process-ops'
 

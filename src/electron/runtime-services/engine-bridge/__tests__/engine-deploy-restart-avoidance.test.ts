@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import {
+  extractEngineBridgeMethodBody,
+  readEngineBridgeServiceSources
+} from './_read-engine-bridge-sources'
 
 /**
  * 源码契约护栏：开发态二进制热更新不得在引擎处理分析请求时重启引擎。
@@ -14,30 +17,20 @@ import { describe, expect, it } from 'vitest'
  * 因此必须：① `checkBinaryUpdated` 在 processing 时推迟重启（早于 killOwnProcess）；
  * ② 引擎回到 ready 后由 `applyStatus` 触发一次补检，最终仍能加载新版本。
  */
-const serviceDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'engine-bridge-service'
-)
+const here = path.dirname(fileURLToPath(import.meta.url))
 
 describe('EngineBridgeService 二进制热更新避让分析', () => {
-  const source = [
-    'engine-bridge-base.ts',
-    'engine-bridge-stream.ts',
-    'engine-bridge-lifecycle.ts',
-    'engine-bridge-service.ts'
-  ]
-    .map(f => readFileSync(path.join(serviceDir, f), 'utf-8'))
-    .join('\n')
+  const source = readEngineBridgeServiceSources(here)
+  const checkBinaryBody = extractEngineBridgeMethodBody(source, 'private async checkBinaryUpdated()')
 
   it('checkBinaryUpdated 必须在 processing 时推迟重启', () => {
-    expect(source).toMatch(/if \(this\.lastRawStatus\?\.status === 'processing'\)/)
-    expect(source).toMatch(/this\.deferredBinaryRestart = true/)
+    expect(checkBinaryBody).toMatch(/if \(this\.lastRawStatus\?\.status === 'processing'\)/)
+    expect(checkBinaryBody).toMatch(/this\.deferredBinaryRestart = true/)
   })
 
   it('processing 判断必须早于 killOwnProcess（不得先杀后判）', () => {
-    const guardIndex = source.indexOf("if (this.lastRawStatus?.status === 'processing')")
-    const killIndex = source.indexOf('this.killOwnProcess()', guardIndex)
+    const guardIndex = checkBinaryBody.indexOf("if (this.lastRawStatus?.status === 'processing')")
+    const killIndex = checkBinaryBody.indexOf('this.killOwnProcess()', guardIndex)
     expect(guardIndex).toBeGreaterThan(-1)
     expect(killIndex).toBeGreaterThan(guardIndex)
   })
