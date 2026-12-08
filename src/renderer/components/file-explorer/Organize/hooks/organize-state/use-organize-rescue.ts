@@ -40,13 +40,27 @@ interface UseOrganizeRescueParams {
 interface SingleRescueOutcome {
   rescuedCount: number
   remainingCount: number
+  eligibleRemainingCount: number
   aborted: boolean
   failed: boolean
+  systemFailed: boolean
+}
+
+interface ExecuteRescueRoundOptions {
+  mode: 'manual-single' | 'auto-loop'
+  roundIndex?: number
+  force?: boolean
 }
 
 const SINGLE_MODE_CAP = 200
 const CLUSTER_MODE_THRESHOLD = 30
 const CLUSTER_MODE_CAP = 1000
+/** 自动找补单文件最大连续尝试轮次：超过 3 轮仍无法归类则排除并保留在「未归类」中，杜绝死循环 */
+const MAX_AUTO_RESCUE_FILE_ATTEMPTS = 3
+/** 自动找补全局轮次硬熔断（防止超大工作区极端异常循环） */
+const MAX_AUTO_RESCUE_ROUNDS = 20
+/** 自动找补第 2/3 轮降维精排批次大小 */
+const AUTO_RESCUE_ESCALATED_BATCH_SIZE = 2
 
 /**
  * 找补（Rescue）域：
@@ -70,7 +84,8 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
 
   const isRescuingRef = useRef(false)
   const abortAutoRescueRef = useRef(false)
-  const failedRescueIdsRef = useRef<Set<string>>(new Set())
+  /** 自动找补每文件失败计数（fileId -> 连续未能归类轮次，达到 3 轮即排除保留在未归类） */
+  const autoRescueAttemptCountsRef = useRef<Map<string, number>>(new Map())
   const cooldownVersionKeyRef = useRef<string>('')
 
   const syncTreeToDb = useCallback(
@@ -91,11 +106,22 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
     [t]
   )
 
-  // ─── 单轮找补执行（全量状态由 getState() 实时读取，彻底杜绝闭包陈旧） ──────
-  const handleRescue = useCallback(
-    async (force = false): Promise<SingleRescueOutcome> => {
+  // ─── 单轮找补执行引擎（manual-single 全量单轮；auto-loop 支持 3 轮计数 + 区分 NONE 拒答 + 逐轮降维） ──
+  const executeRescueRound = useCallback(
+    async ({
+      mode,
+      roundIndex = 1,
+      force = false
+    }: ExecuteRescueRoundOptions): Promise<SingleRescueOutcome> => {
       if (isRescuingRef.current) {
-        return { rescuedCount: 0, remainingCount: 0, aborted: false, failed: false }
+        return {
+          rescuedCount: 0,
+          remainingCount: 0,
+          eligibleRemainingCount: 0,
+          aborted: false,
+          failed: false,
+          systemFailed: false
+        }
       }
 
       const store = useOrganizeStore.getState()
@@ -110,7 +136,14 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
       const allUnclassified = extractCleanUnclassifiedFiles(latestFinalTree)
       if (allUnclassified.length === 0) {
         store.setStage('done')
-        return { rescuedCount: 0, remainingCount: 0, aborted: false, failed: false }
+        return {
+          rescuedCount: 0,
+          remainingCount: 0,
+          eligibleRemainingCount: 0,
+          aborted: false,
+          failed: false,
+          systemFailed: false
+        }
       }
 
       // 前置检测：本地生成式引擎不可用（未安装/无后端/未安装模型/离线/报错）时立即温和引导启用萤核AI引擎或云端AI引擎
@@ -134,41 +167,48 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         return {
           rescuedCount: 0,
           remainingCount: allUnclassified.length,
+          eligibleRemainingCount: allUnclassified.length,
           aborted: true,
-          failed: false
+          failed: false,
+          systemFailed: false
         }
       }
 
-      // 冷却池版本键：树结构或 allowCreateNew 变更时自动清空顽固文件冷却集
+      // 冷却池版本键：树结构或 allowCreateNew 变更时自动清空自动找补失败计数
       const fingerprint = getDirectoryStructureFingerprint(latestFinalTree, {
         excludeUnclassified: true
       })
       const versionKey = `${fingerprint}::${Boolean(latestOptions.allowCreateNew)}`
       if (cooldownVersionKeyRef.current !== versionKey) {
         cooldownVersionKeyRef.current = versionKey
-        failedRescueIdsRef.current.clear()
+        autoRescueAttemptCountsRef.current.clear()
       }
 
       if (force) {
         store.setHasRescueFailed(false)
       }
 
-      // 跳过本版本已确认顽固失败的文件；若全量均在冷却池且用户显式点击，则重置再试
-      let eligibleFiles = allUnclassified.filter(
-        f => !failedRescueIdsRef.current.has(String(f.fileId ?? f.id))
-      )
+      // 区分两种入口：
+      // - manual-single（高级 AI 引擎找补）：对全部当前未归类文件执行 1 轮，不跳过历史失败文件；
+      // - auto-loop（自动找补）：仅挑选连续失败 < 3 轮的未归类文件，满 3 轮者自动排除留在未归类。
+      let eligibleFiles =
+        mode === 'manual-single'
+          ? allUnclassified
+          : allUnclassified.filter(
+              f =>
+                (autoRescueAttemptCountsRef.current.get(String(f.fileId ?? f.id)) || 0) <
+                MAX_AUTO_RESCUE_FILE_ATTEMPTS
+            )
+
       if (eligibleFiles.length === 0) {
-        if (force) {
-          failedRescueIdsRef.current.clear()
-          eligibleFiles = allUnclassified
-        } else {
-          store.setHasRescueFailed(true)
-          return {
-            rescuedCount: 0,
-            remainingCount: allUnclassified.length,
-            aborted: false,
-            failed: true
-          }
+        store.setHasRescueFailed(true)
+        return {
+          rescuedCount: 0,
+          remainingCount: allUnclassified.length,
+          eligibleRemainingCount: 0,
+          aborted: false,
+          failed: true,
+          systemFailed: false
         }
       }
 
@@ -184,8 +224,13 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         })
       }
 
-      // 上限统一口径：未冷却文件 > 30 启用微簇上限 1,000；否则逐文件上限 200
-      const enableClusterRescue = eligibleFiles.length > CLUSTER_MODE_THRESHOLD
+      // 逐轮降维（Plan B）：自动找补第 2 轮起关闭微簇、强制单文件精排并收紧批大小至 <= 2
+      const isEscalatedAutoRound = mode === 'auto-loop' && roundIndex >= 2
+      const enableClusterRescue =
+        !isEscalatedAutoRound && eligibleFiles.length > CLUSTER_MODE_THRESHOLD
+      const effectiveBatchSize = isEscalatedAutoRound
+        ? Math.min(queueBatchSize, AUTO_RESCUE_ESCALATED_BATCH_SIZE)
+        : queueBatchSize
       const cap = enableClusterRescue ? CLUSTER_MODE_CAP : SINGLE_MODE_CAP
       const filesToRescue = eligibleFiles.slice(0, cap)
       if (eligibleFiles.length > cap) {
@@ -208,8 +253,10 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         return {
           rescuedCount: 0,
           remainingCount: allUnclassified.length,
+          eligibleRemainingCount: 0,
           aborted: false,
-          failed: false
+          failed: false,
+          systemFailed: false
         }
       }
 
@@ -391,7 +438,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           files: normalizedFiles,
           userInstruction: latestDraft?.strategy,
           allowCreateNew: latestOptions.allowCreateNew,
-          batchSize: queueBatchSize,
+          batchSize: effectiveBatchSize,
           isRescue: true,
           enableClusterRescue,
           rescueCandidateHints:
@@ -416,8 +463,10 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             return {
               rescuedCount: 0,
               remainingCount: allUnclassified.length,
+              eligibleRemainingCount: allUnclassified.length,
               aborted: true,
-              failed: false
+              failed: false,
+              systemFailed: false
             }
           }
           if (
@@ -435,8 +484,10 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             return {
               rescuedCount: 0,
               remainingCount: allUnclassified.length,
+              eligibleRemainingCount: allUnclassified.length,
               aborted: true,
-              failed: false
+              failed: false,
+              systemFailed: false
             }
           }
           await commitAppliedRound()
@@ -448,12 +499,15 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
                 })
               )
             }
+            const remLen = extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
+              .length
             return {
               rescuedCount: roundAppliedFiles.size,
-              remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
-                .length,
+              remainingCount: remLen,
+              eligibleRemainingCount: remLen,
               aborted: true,
-              failed: false
+              failed: false,
+              systemFailed: false
             }
           }
           logger.warn(LogCategory.FILE_ORGANIZATION, '补救整理被拒绝:', result)
@@ -463,8 +517,10 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             rescuedCount: roundAppliedFiles.size,
             remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
               .length,
+            eligibleRemainingCount: 0,
             aborted: false,
-            failed: true
+            failed: true,
+            systemFailed: true
           }
         }
 
@@ -531,20 +587,43 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           )
         }
 
-        // 记录本轮未能归类的顽固文件进入冷却池（用户主动中途停止时不污染冷却池）
-        if (!abortAutoRescueRef.current) {
+        // 自动找补每文件失败计数更新（区分主动 NONE 拒答与偶发漏单；用户中途停止不计数）
+        const treeChanged = roundAppliedFiles.size > 0 || roundCreatedDirs.size > 0
+        const declinedSet = new Set(
+          Array.isArray(result?.explicitlyDeclinedIds)
+            ? result.explicitlyDeclinedIds.map((id: any) => String(id))
+            : []
+        )
+        if (mode === 'auto-loop' && !abortAutoRescueRef.current) {
+          for (const fid of roundAppliedFiles.keys()) {
+            autoRescueAttemptCountsRef.current.delete(fid)
+          }
           for (const nf of normalizedFiles) {
             const fid = String(nf.id)
-            if (!roundAppliedFiles.has(fid)) {
-              failedRescueIdsRef.current.add(fid)
-            }
+            if (roundAppliedFiles.has(fid)) continue
+            const prevCount = autoRescueAttemptCountsRef.current.get(fid) || 0
+            // 若本轮目录树零变化且模型显式返回 dirId="NONE"，提前收敛排除避免空转；否则计数 +1（满 3 轮排除）
+            const nextCount =
+              !treeChanged && declinedSet.has(fid)
+                ? MAX_AUTO_RESCUE_FILE_ATTEMPTS
+                : prevCount + 1
+            autoRescueAttemptCountsRef.current.set(fid, nextCount)
           }
         }
 
         const remaining = extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
         postStore.setUnmatchedCount(remaining.length)
 
-        if (roundAppliedFiles.size === 0) {
+        const eligibleRemainingCount =
+          mode === 'auto-loop'
+            ? remaining.filter(
+                f =>
+                  (autoRescueAttemptCountsRef.current.get(String(f.fileId ?? f.id)) || 0) <
+                  MAX_AUTO_RESCUE_FILE_ATTEMPTS
+              ).length
+            : remaining.length
+
+        if (mode === 'manual-single' && roundAppliedFiles.size === 0) {
           postStore.setHasRescueFailed(true)
           toast.info(t('AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录'))
         }
@@ -553,8 +632,10 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         return {
           rescuedCount: roundAppliedFiles.size,
           remainingCount: remaining.length,
+          eligibleRemainingCount,
           aborted: abortAutoRescueRef.current,
-          failed: roundAppliedFiles.size === 0
+          failed: roundAppliedFiles.size === 0,
+          systemFailed: false
         }
       } catch (e) {
         unsubProgress()
@@ -573,12 +654,14 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           toast.error(t('智能找补意外中断，请稍后重试'))
         }
         useOrganizeStore.getState().setStage('done')
+        const remLen = extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree).length
         return {
           rescuedCount: roundAppliedFiles.size,
-          remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
-            .length,
+          remainingCount: remLen,
+          eligibleRemainingCount: 0,
           aborted: abortAutoRescueRef.current,
-          failed: !abortAutoRescueRef.current
+          failed: !abortAutoRescueRef.current,
+          systemFailed: !abortAutoRescueRef.current
         }
       } finally {
         isRescuingRef.current = false
@@ -595,27 +678,42 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
     ]
   )
 
-  // ─── 显式串行循环自动找补（替代 useEffect，彻底消除并发重入与陈旧闭包） ────
+  // ─── 高级 AI 引擎找补：对全部当前未归类文件执行单轮找补 ─────────────────────
+  const handleRescue = useCallback(
+    async (force = false): Promise<SingleRescueOutcome> => {
+      return executeRescueRound({ mode: 'manual-single', roundIndex: 1, force })
+    },
+    [executeRescueRound]
+  )
+
+  // ─── 自动找补：循环执行直至归类完毕或全部顽固文件满 3 轮排除（逐轮降维 + 区分 NONE 拒答） ──
   const handleAutoRescue = useCallback(async () => {
     if (isRescuingRef.current) return
     abortAutoRescueRef.current = false
+    autoRescueAttemptCountsRef.current.clear()
     setIsAutoRescuing(true)
     try {
-      let isFirst = true
-      while (!abortAutoRescueRef.current) {
-        const outcome = await handleRescue(isFirst)
-        isFirst = false
-        if (outcome.aborted || outcome.failed) break
+      for (let round = 1; round <= MAX_AUTO_RESCUE_ROUNDS && !abortAutoRescueRef.current; round++) {
+        const outcome = await executeRescueRound({
+          mode: 'auto-loop',
+          roundIndex: round,
+          force: round === 1
+        })
+        if (outcome.aborted || outcome.systemFailed) break
         if (outcome.remainingCount === 0) {
           toast.success(t('自动找补完成，所有文件均已归类！'))
           break
         }
-        if (outcome.rescuedCount === 0) break
+        if (outcome.eligibleRemainingCount === 0) {
+          useOrganizeStore.getState().setHasRescueFailed(true)
+          toast.info(t('AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录'))
+          break
+        }
       }
     } finally {
       setIsAutoRescuing(false)
     }
-  }, [handleRescue, t])
+  }, [executeRescueRound, t])
 
   // ─── 实时停止找补（触发主进程 AbortController.abort） ──────────────────────
   const handleStopRescue = useCallback(async () => {

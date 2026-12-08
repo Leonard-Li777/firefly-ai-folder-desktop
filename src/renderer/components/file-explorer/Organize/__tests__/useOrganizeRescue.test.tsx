@@ -696,4 +696,74 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     expect(openSettingsSpy).toHaveBeenCalled()
     useEngineStore.setState({ snapshot: null })
   })
+
+  it('Plan B：自动找补对偶发漏单文件最多重试 3 轮（第 2/3 轮降维单文件且 batchSize<=2）满 3 轮排除；目录零变化且显式 NONE 提前收敛；高级单轮找补始终全量覆盖', async () => {
+    mockReorganize.mockResolvedValue({
+      success: true,
+      rescueDelta: [],
+      explicitlyDeclinedIds: []
+    })
+
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [{ ...existingFile }],
+          subdirectories: [],
+          fileCount: 1
+        },
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ ...rescueFile1 }, { ...rescueFile2 }],
+          subdirectories: [],
+          fileCount: 2
+        }
+      ],
+      draftTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        }
+      ]
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    await act(async () => {
+      await result.current.handleAutoRescue()
+    })
+
+    expect(mockReorganize).toHaveBeenCalledTimes(3)
+    expect(mockReorganize.mock.calls[1][1].enableClusterRescue).toBe(false)
+    expect(mockReorganize.mock.calls[1][1].batchSize).toBeLessThanOrEqual(2)
+    expect(mockReorganize.mock.calls[2][1].enableClusterRescue).toBe(false)
+    expect(mockReorganize.mock.calls[2][1].batchSize).toBeLessThanOrEqual(2)
+
+    mockReorganize.mockClear()
+    await act(async () => {
+      await result.current.handleRescue(true)
+    })
+    expect(mockReorganize).toHaveBeenCalledTimes(1)
+    expect(mockReorganize.mock.calls[0][1].files).toHaveLength(2)
+
+    mockReorganize.mockClear()
+    mockReorganize.mockResolvedValue({
+      success: true,
+      rescueDelta: [],
+      explicitlyDeclinedIds: ['2', '3']
+    })
+    await act(async () => {
+      await result.current.handleAutoRescue()
+    })
+    expect(mockReorganize).toHaveBeenCalledTimes(1)
+  })
 })
