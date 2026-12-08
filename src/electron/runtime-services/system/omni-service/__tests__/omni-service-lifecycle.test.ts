@@ -85,7 +85,8 @@ vi.mock('../../../../config/config-orchestrator', () => ({
 }))
 
 vi.mock('@app/languages', () => ({
-  t: (s: string) => s
+  t: (s: string) => s,
+  i18nScope: { activeLanguage: 'zh-CN' }
 }))
 
 vi.mock('../../../database/database-service', () => ({
