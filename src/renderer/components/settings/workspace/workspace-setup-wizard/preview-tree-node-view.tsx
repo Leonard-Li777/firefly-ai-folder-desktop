@@ -4,6 +4,7 @@ import type { PreviewNode } from '@firefly/shared'
 import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon'
 import { t } from '@app/languages'
 import { cn } from '../../../../lib/utils'
+import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
 
 /**
  * 递归渲染 PreviewNode（支持目录与单点命名原型节点，对齐系统文件/目录预览图标样式）
@@ -40,16 +41,20 @@ export const PreviewTreeNodeView: React.FC<{
             {t('命名样例')}
           </span>
         </div>
-        {namingTemplate && (
-          <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
-            <span className="px-1 py-0.2 rounded bg-muted text-foreground/80 font-sans font-medium shrink-0">
-              {t('命名模板')}
-            </span>
-            <span className="font-mono truncate" title={namingTemplate}>
-              {namingTemplate}
-            </span>
-          </div>
-        )}
+        {namingTemplate &&
+          (() => {
+            const displayNamingTemplate = localizeNamingTemplateSlots(namingTemplate)
+            return (
+              <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
+                <span className="px-1 py-0.2 rounded bg-muted text-foreground/80 font-sans font-medium shrink-0">
+                  {t('命名模板')}
+                </span>
+                <span className="font-mono truncate" title={displayNamingTemplate}>
+                  {displayNamingTemplate}
+                </span>
+              </div>
+            )
+          })()}
       </div>
     )
   }

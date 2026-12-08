@@ -13,7 +13,10 @@ import {
 import { getPerspectiveIcon, parseStrategyToTree } from '../utils/helpers'
 import { Button } from '../../../ui/button'
 import { toast } from '../../../common/Toast'
-import { VirtualDirectoryNode } from '@firefly/types'
+import { SettingsCategory, VirtualDirectoryNode } from '@firefly/types'
+import { useSettingsStore } from '../../../../stores/settings-store'
+import { useEngineStore } from '../../../../stores/engine-store'
+import { isLocalGenerativeEngineUnavailable } from '../../../../lib/footer-engine-state'
 
 function countDirectoryNodes(nodes: VirtualDirectoryNode[]): number {
   if (!nodes) return 0
@@ -216,6 +219,15 @@ export function CandidatesView({
 }) {
   const [selectedDetail, setSelectedDetail] = useState<any>(null)
   const [loadingSeconds, setLoadingSeconds] = useState(0)
+  const aiServiceMode =
+    useSettingsStore(
+      s => s.getConfigValue?.<string>('AI_SERVICE_MODE') ?? s.config?.aiServiceMode
+    ) ?? 'local'
+  const engineSnapshot = useEngineStore(s => s.snapshot)
+  const isGenerativeEngineUnavailable =
+    aiServiceMode === 'disabled' ||
+    aiServiceMode === 'none' ||
+    (aiServiceMode === 'local' && isLocalGenerativeEngineUnavailable(engineSnapshot))
 
   // 软超时计时器：深度语义推理耗时感知
   React.useEffect(() => {
@@ -322,6 +334,54 @@ export function CandidatesView({
               onOpenDetail={setSelectedDetail}
             />
           ))
+        ) : isGenerativeEngineUnavailable ? (
+          <div
+            data-testid="candidates-engine-unavailable-card"
+            className="col-span-full py-16 px-8 rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/[0.04] flex flex-col items-center justify-center text-center max-w-xl mx-auto my-auto shadow-xs"
+          >
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-6 shadow-inner">
+              <MaterialIcon icon="auto_awesome" className="text-3xl" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-3 tracking-tight">
+              {t('请先启用生成式 AI 引擎')}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-md mb-8 leading-relaxed">
+              {t(
+                '当前生成式引擎不可用，无法由文件自动推导目录结构。请前往设置启用「萤核AI引擎」或「云端AI引擎」，也可切换为外部 AI 规划。'
+              )}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button
+                onClick={() =>
+                  useSettingsStore.getState().openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                }
+                className="rounded-xl px-5 py-4 font-bold shadow-md shadow-primary/10 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex items-center gap-2"
+              >
+                <MaterialIcon icon="settings" className="text-sm" />
+                {t('前往设置')}
+              </Button>
+              {onSwitchToExternalAi && (
+                <Button
+                  variant="outline"
+                  onClick={onSwitchToExternalAi}
+                  className="rounded-xl px-5 py-4 font-bold border-cyan-500/40 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 cursor-pointer flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <MaterialIcon icon="travel_explore" className="text-sm" />
+                  {t('切换为外部 AI 规划')}
+                </Button>
+              )}
+              {onRegenerate && (
+                <Button
+                  variant="outline"
+                  onClick={onRegenerate}
+                  className="rounded-xl px-5 py-4 font-bold cursor-pointer flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <MaterialIcon icon="refresh" className="text-sm" />
+                  {t('重新生成方案')}
+                </Button>
+              )}
+            </div>
+          </div>
         ) : (
           <div className="col-span-full py-16 px-8 rounded-2xl border border-dashed border-border/60 bg-muted/10 flex flex-col items-center justify-center text-center max-w-xl mx-auto my-auto shadow-xs">
             <div className="w-16 h-16 rounded-2xl bg-destructive/10 dark:bg-destructive/20 text-destructive flex items-center justify-center mb-6 shadow-inner">

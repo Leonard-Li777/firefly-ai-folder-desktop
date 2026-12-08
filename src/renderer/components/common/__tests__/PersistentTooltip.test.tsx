@@ -5,6 +5,7 @@ import React from 'react'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { PersistentTooltip } from '../PersistentTooltip'
+import { ViewVisibilityContext } from '../../../lib/view-visibility'
 
 vi.mock('@app/languages', () => ({
   t: (str: string) => str
@@ -177,5 +178,71 @@ describe('PersistentTooltip 持久提示行为锁', () => {
     expect(screen.queryByText('点击「已分析」查看')).toBeNull()
     expect(localStorage.getItem('tooltip_dismissed_test_trigger_click')).toBe('true')
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('KeepAlive 页面切走（ViewVisibilityContext=false）时立即隐藏 Portal 气泡，切回后恢复且不误标已读', () => {
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/real-directory']}>
+        <ViewVisibilityContext.Provider value={true}>
+          <PersistentTooltip
+            id="directory_policy_ai_fill_guide"
+            content="请优先配置，影响文件分析质量"
+            visible={true}
+            delay={500}
+            duration={0}
+            dismissOnTriggerClick={true}
+          >
+            <button type="button">AI帮你填写</button>
+          </PersistentTooltip>
+        </ViewVisibilityContext.Provider>
+      </MemoryRouter>
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.getByText('请优先配置，影响文件分析质量')).toBeTruthy()
+
+    // 切换到其他 KeepAlive 页面：气泡应立即消失，且不写入 dismissed
+    rerender(
+      <MemoryRouter initialEntries={['/organize']}>
+        <ViewVisibilityContext.Provider value={false}>
+          <PersistentTooltip
+            id="directory_policy_ai_fill_guide"
+            content="请优先配置，影响文件分析质量"
+            visible={true}
+            delay={500}
+            duration={0}
+            dismissOnTriggerClick={true}
+          >
+            <button type="button">AI帮你填写</button>
+          </PersistentTooltip>
+        </ViewVisibilityContext.Provider>
+      </MemoryRouter>
+    )
+    expect(screen.queryByText('请优先配置，影响文件分析质量')).toBeNull()
+    expect(localStorage.getItem('tooltip_dismissed_directory_policy_ai_fill_guide')).toBeNull()
+
+    // 切回原页面：气泡重新显示
+    rerender(
+      <MemoryRouter initialEntries={['/real-directory']}>
+        <ViewVisibilityContext.Provider value={true}>
+          <PersistentTooltip
+            id="directory_policy_ai_fill_guide"
+            content="请优先配置，影响文件分析质量"
+            visible={true}
+            delay={500}
+            duration={0}
+            dismissOnTriggerClick={true}
+          >
+            <button type="button">AI帮你填写</button>
+          </PersistentTooltip>
+        </ViewVisibilityContext.Provider>
+      </MemoryRouter>
+    )
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.getByText('请优先配置，影响文件分析质量')).toBeTruthy()
   })
 })
