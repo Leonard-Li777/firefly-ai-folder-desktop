@@ -377,5 +377,86 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       expect(res.activeProfile).toBe('gemma_unified')
       expect(res.activeDim).toBe(768)
     })
+
+    it('#162 Pivot-Option A: 预置模板目录受控概念码经 tag_aliases 按当前语言物化并注入目录 Prompt', async () => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS tag_aliases (
+          tag_code TEXT NOT NULL,
+          locale TEXT NOT NULL,
+          lemma TEXT NOT NULL
+        );
+      `)
+      // 模拟 en-US 与 zh-CN 下的受控词形（以「系统小工具」挂载的系统维护/数据加解密与安全运算为例）
+      const { concept } = await import('@firefly/shared')
+      db.prepare('INSERT INTO tag_aliases (tag_code, locale, lemma) VALUES (?, ?, ?)').run(
+        concept('系统维护'),
+        'zh-CN',
+        '系统维护与清理'
+      )
+      db.prepare('INSERT INTO tag_aliases (tag_code, locale, lemma) VALUES (?, ?, ?)').run(
+        concept('数据加解密与安全运算'),
+        'zh-CN',
+        '安全防护工具'
+      )
+      db.prepare('INSERT INTO tag_aliases (tag_code, locale, lemma) VALUES (?, ?, ?)').run(
+        concept('系统维护'),
+        'en-US',
+        'System Maintenance'
+      )
+
+      const capturedPrompts: string[] = []
+      const orchestrator = new OrganizeVectorMatchOrchestrator({
+        getDb: () => db,
+        getConfig: () =>
+          ({
+            getValue: (k: string) =>
+              k === 'AI_EMBEDDING_PROFILE'
+                ? 'classic_light'
+                : k === 'APP_LANGUAGE'
+                  ? 'zh-CN'
+                  : undefined
+          }) as any,
+        getOmniService: () =>
+          ({
+            batchEmbedText: vi.fn(async (texts: string[], opts: any) => {
+              capturedPrompts.push(...texts)
+              return {
+                vectors: texts.map(() => new Array(opts.dim).fill(1 / Math.sqrt(opts.dim))),
+                count: texts.length,
+                dim: opts.dim,
+                profile: opts.profile,
+                durationMs: 1
+              }
+            })
+          }) as any,
+        getOmniClient: () => ({ getVectors: vi.fn(async () => ({ vectors: [] })) }) as any
+      })
+
+      // 1. 验证 materializePresetTemplateKeywords 在 zh-CN 与 en-US 均生效且保留调用方关键词
+      const zhMap = orchestrator.materializePresetTemplateKeywords(
+        db,
+        'zh-CN',
+        ['01-常用软件快捷方式/系统小工具'],
+        { '01-常用软件快捷方式/系统小工具': ['火绒安全'] }
+      )
+      expect(zhMap['01-常用软件快捷方式/系统小工具']).toContain('火绒安全')
+      expect(zhMap['01-常用软件快捷方式/系统小工具']).toContain('系统维护与清理')
+      expect(zhMap['01-常用软件快捷方式/系统小工具']).toContain('安全防护工具')
+
+      const enMap = orchestrator.materializePresetTemplateKeywords(db, 'en-US', [
+        '01-常用软件快捷方式/系统小工具'
+      ])
+      expect(enMap['01-常用软件快捷方式/系统小工具']).toContain('System Maintenance')
+
+      // 2. 验证 execute() 中 buildDirectoryPrompt 实际接收到物化后的关键词
+      await orchestrator.execute({
+        fileIds: [],
+        paths: ['01-常用软件快捷方式/系统小工具']
+      })
+      expect(capturedPrompts.length).toBe(1)
+      expect(capturedPrompts[0]).toContain('系统小工具')
+      expect(capturedPrompts[0]).toContain('系统维护与清理')
+      expect(capturedPrompts[0]).toContain('安全防护工具')
+    })
   })
 })
