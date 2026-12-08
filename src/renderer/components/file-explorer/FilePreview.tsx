@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '../ui/button'
 import { StreamVideoControls } from './StreamVideoControls'
+import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
 import { EmptyState } from '../common/EmptyState'
 import { toast } from '../common/Toast'
 import { MaterialIcon, cn } from '../../lib/utils'
@@ -1415,6 +1416,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     })()}
                 </div>
               )}
+
+              {/* 视频时间轴切片视觉标签跳轴胶囊 (#93) */}
+              <VideoChunkTagTimeline
+                filePath={filePath}
+                formatTimestamp={formatVideoTimestamp}
+                onJumpToTime={jumpToTime}
+              />
             </div>
 
             {/* 多模态描述文本区 */}

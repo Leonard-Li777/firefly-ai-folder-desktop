@@ -1,0 +1,134 @@
+import Database from 'better-sqlite3'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { concept } from '@firefly/shared'
+import { GENESIS_V1_SCHEMA } from '../database'
+import { FileDao } from '../dao/file-dao'
+
+function createInMemoryDb(): Database.Database {
+  const db = new Database(':memory:')
+  db.exec(GENESIS_V1_SCHEMA)
+  return db
+}
+
+describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)', () => {
+  let db: Database.Database
+  let fileDao: FileDao
+
+  beforeEach(() => {
+    db = createInMemoryDb()
+    fileDao = new FileDao(db)
+    db.prepare(
+      `INSERT INTO workspaces (workspace_id, path, name) VALUES (1, 'D:\\videos', 'videos')`
+    ).run()
+    db.prepare(
+      `INSERT INTO directories (id, workspace_id, path, name) VALUES (1, 1, 'D:\\videos', 'videos')`
+    ).run()
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, size, extension, file_group) VALUES ('fp_vid_chunk_1', 102400, '.mp4', 'video')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (workspace_id, directory_id, file_fingerprint, path, name, is_analyzed)
+       VALUES (1, 1, 'fp_vid_chunk_1', 'D:\\videos\\trip.mp4', 'trip.mp4', 1)`
+    ).run()
+  })
+
+  afterEach(() => {
+    db.close()
+  })
+
+  it('replaceVideoChunksInRange 同事务落库 file_chunk_tags 且按区间幂等替换不误伤其他段', () => {
+    const foodCode = concept('美食')
+    const travelCode = concept('旅行')
+    const screenshotCode = concept('截图')
+
+    // seg_0 [0, 300)
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 0,
+          startSec: 0,
+          endSec: 4,
+          repPtsSec: 2,
+          meta: {
+            visual_tags: [
+              { code: foodCode, name: '美食', confidence: 0.68, source: 'visual' },
+              { code: screenshotCode, name: '截图', confidence: 0.55, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 2.0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 1,
+          startSec: 4,
+          endSec: 8,
+          repPtsSec: 6,
+          meta: {
+            visual_tags: [
+              { code: foodCode, name: '美食', confidence: 0.71, source: 'visual' },
+              { code: travelCode, name: '旅行', confidence: 0.86, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 2.0
+        }
+      ],
+      0,
+      300
+    )
+
+    // seg_1 [300, 600)
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 3000,
+          startSec: 300,
+          endSec: 304,
+          repPtsSec: 302,
+          meta: {
+            visual_tags: [{ code: foodCode, name: '美食', confidence: 0.74, source: 'visual' }]
+          },
+          samplingIntervalSeconds: 2.0
+        }
+      ],
+      300,
+      600
+    )
+
+    const rawTags = fileDao.getVideoChunkTags('fp_vid_chunk_1')
+    expect(rawTags).toHaveLength(5)
+    // 严格按时间升序
+    expect(rawTags[0].startSec).toBe(0)
+    expect(rawTags[rawTags.length - 1].startSec).toBe(300)
+
+    // 频次阈值聚合：美食出现 3 次（满足 minFrequency=2）；旅行出现 1 次但置信度 0.86（满足高显著直通 >=0.78）；
+    // 截图仅出现 1 次且置信度 0.55，被频次阈值拦截防止标签爆炸
+    const aggregated = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1')
+    const codes = aggregated.map(a => a.tagCode)
+    expect(codes).toContain(foodCode)
+    expect(codes).toContain(travelCode)
+    expect(codes).not.toContain(screenshotCode)
+
+    const foodAgg = aggregated.find(a => a.tagCode === foodCode)!
+    expect(foodAgg.frequency).toBe(3)
+    expect(foodAgg.firstStartSec).toBe(0)
+    expect(foodAgg.timestamps.map(t => t.startSec)).toEqual([0, 4, 300])
+
+    // 通过路径大小写不敏感反查（供播放器跳轴定位）
+    const byPath = fileDao.getVideoChunkTagsByFilePath('d:\\videos\\TRIP.MP4')
+    expect(byPath.map(a => a.tagCode)).toEqual(codes)
+
+    // 重跑 seg_0 [0, 300) 不影响 seg_1 [300, 600)
+    fileDao.replaceVideoChunksInRange('fp_vid_chunk_1', [], 0, 300)
+    const remaining = fileDao.getVideoChunkTags('fp_vid_chunk_1')
+    expect(remaining).toHaveLength(1)
+    expect(remaining[0].chunkIndex).toBe(3000)
+
+    // deleteVideoChunks 级联清理 file_chunk_tags
+    fileDao.deleteVideoChunks('fp_vid_chunk_1')
+    expect(fileDao.getVideoChunkTags('fp_vid_chunk_1')).toEqual([])
+  })
+})

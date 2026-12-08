@@ -64,6 +64,16 @@ export class FileVideoMixin extends FileQueryMixin {
     `)
     this.db.transaction(() => {
       for (const c of chunks) {
+        const parsedMeta =
+          typeof c.meta === 'string'
+            ? (() => {
+                try {
+                  return JSON.parse(c.meta)
+                } catch {
+                  return {}
+                }
+              })()
+            : c.meta || {}
         upsertStmt.run(
           c.fileFingerprint,
           c.chunkIndex,
@@ -72,6 +82,13 @@ export class FileVideoMixin extends FileQueryMixin {
           c.repPtsSec ?? null,
           typeof c.meta === 'string' ? c.meta : JSON.stringify(c.meta || {}),
           c.samplingIntervalSeconds ?? 1.0
+        )
+        this.upsertChunkVisualTagsRow(
+          c.fileFingerprint,
+          c.chunkIndex,
+          c.startSec,
+          c.endSec,
+          parsedMeta
         )
       }
     })()
@@ -106,7 +123,18 @@ export class FileVideoMixin extends FileQueryMixin {
     `)
     this.db.transaction(() => {
       deleteStmt.run(fileFingerprint, startSec, endSec)
+      this.deleteChunkTagsInRange(fileFingerprint, startSec, endSec)
       for (const c of chunks) {
+        const parsedMeta =
+          typeof c.meta === 'string'
+            ? (() => {
+                try {
+                  return JSON.parse(c.meta)
+                } catch {
+                  return {}
+                }
+              })()
+            : c.meta || {}
         insertStmt.run(
           c.fileFingerprint,
           c.chunkIndex,
@@ -115,6 +143,13 @@ export class FileVideoMixin extends FileQueryMixin {
           c.repPtsSec ?? null,
           typeof c.meta === 'string' ? c.meta : JSON.stringify(c.meta || {}),
           c.samplingIntervalSeconds ?? 1.0
+        )
+        this.upsertChunkVisualTagsRow(
+          c.fileFingerprint,
+          c.chunkIndex,
+          c.startSec,
+          c.endSec,
+          parsedMeta
         )
       }
     })()
@@ -176,6 +211,251 @@ export class FileVideoMixin extends FileQueryMixin {
   deleteVideoChunks(fileFingerprint: string): void {
     if (!fileFingerprint) return
     this.db.prepare(`DELETE FROM file_video_chunks WHERE file_fingerprint = ?`).run(fileFingerprint)
+    try {
+      this.db.prepare(`DELETE FROM file_chunk_tags WHERE file_fingerprint = ?`).run(fileFingerprint)
+    } catch (err) {
+      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 清理 file_chunk_tags 跳过:', err)
+    }
+  }
+
+  private deleteChunkTagsInRange(fileFingerprint: string, startSec: number, endSec: number): void {
+    try {
+      this.db
+        .prepare(
+          `DELETE FROM file_chunk_tags
+           WHERE file_fingerprint = ? AND start_sec >= ? AND start_sec < ?`
+        )
+        .run(fileFingerprint, startSec, endSec)
+    } catch (err) {
+      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 区间清理 file_chunk_tags 跳过:', err)
+    }
+  }
+
+  private upsertChunkVisualTagsRow(
+    fileFingerprint: string,
+    chunkIndex: number,
+    startSec: number,
+    endSec: number,
+    meta: Record<string, any>
+  ): void {
+    const visualTags = Array.isArray(meta?.visual_tags) ? meta.visual_tags : []
+    if (visualTags.length === 0) return
+    try {
+      const stmt = this.db.prepare(`
+        INSERT INTO file_chunk_tags (
+          file_fingerprint, chunk_index, tag_code, tag_name, via_parent_code, confidence, source, start_sec, end_sec
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(file_fingerprint, chunk_index, tag_code, source) DO UPDATE SET
+          tag_name = excluded.tag_name,
+          via_parent_code = excluded.via_parent_code,
+          confidence = MAX(file_chunk_tags.confidence, excluded.confidence),
+          start_sec = excluded.start_sec,
+          end_sec = excluded.end_sec
+      `)
+      for (const tag of visualTags) {
+        if (!tag || typeof tag !== 'object') continue
+        const tagCode = typeof tag.code === 'string' ? tag.code.trim() : ''
+        if (!tagCode) continue
+        const tagName =
+          (typeof tag.name === 'string' && tag.name.trim()) ||
+          getCanonicalConceptName(tagCode) ||
+          tagCode
+        const viaParentCode =
+          typeof tag.via_parent_code === 'string' && tag.via_parent_code.trim()
+            ? tag.via_parent_code.trim()
+            : null
+        const confidence =
+          typeof tag.confidence === 'number' && Number.isFinite(tag.confidence) ? tag.confidence : 0
+        const source =
+          typeof tag.source === 'string' && tag.source.trim() ? tag.source.trim() : 'visual'
+        stmt.run(
+          fileFingerprint,
+          chunkIndex,
+          tagCode,
+          tagName,
+          viaParentCode,
+          confidence,
+          source,
+          startSec,
+          endSec
+        )
+      }
+    } catch (err) {
+      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 写入 file_chunk_tags 跳过:', err)
+    }
+  }
+
+  /**
+   * 按文件指纹查询时间轴切片标签（#93，按时间升序）
+   */
+  getVideoChunkTags(fileFingerprint: string): Array<{
+    chunkIndex: number
+    startSec: number
+    endSec: number
+    tagCode: string
+    tagName: string
+    viaParentCode: string | null
+    confidence: number
+    source: string
+  }> {
+    if (!fileFingerprint) return []
+    try {
+      const rows = this.db
+        .prepare(
+          `SELECT chunk_index AS chunkIndex, start_sec AS startSec, end_sec AS endSec,
+                  tag_code AS tagCode, tag_name AS tagName, via_parent_code AS viaParentCode,
+                  confidence, source
+           FROM file_chunk_tags
+           WHERE file_fingerprint = ?
+           ORDER BY start_sec ASC, chunk_index ASC, confidence DESC`
+        )
+        .all(fileFingerprint) as Array<{
+        chunkIndex: number
+        startSec: number
+        endSec: number
+        tagCode: string
+        tagName: string | null
+        viaParentCode: string | null
+        confidence: number
+        source: string
+      }>
+      return rows.map(r => ({
+        ...r,
+        tagName: r.tagName || getCanonicalConceptName(r.tagCode) || r.tagCode
+      }))
+    } catch (err) {
+      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 查询 file_chunk_tags 跳过:', err)
+      return []
+    }
+  }
+
+  /**
+   * 按频次阈值与显著性聚合视频切片标签，供文件级收敛与播放器时间轴跳轴定位 (#93)
+   */
+  getAggregatedVideoChunkTags(
+    fileFingerprint: string,
+    opts?: {
+      minFrequency?: number
+      minConfidence?: number
+      highConfidenceBypass?: number
+      limit?: number
+    }
+  ): Array<{
+    tagCode: string
+    tagName: string
+    viaParentCode: string | null
+    frequency: number
+    maxConfidence: number
+    firstStartSec: number
+    timestamps: Array<{ chunkIndex: number; startSec: number; endSec: number; confidence: number }>
+  }> {
+    const raw = this.getVideoChunkTags(fileFingerprint)
+    if (raw.length === 0) return []
+    const minFrequency = Math.max(1, opts?.minFrequency ?? 2)
+    const minConfidence = opts?.minConfidence ?? 0.5
+    const highConfidenceBypass = opts?.highConfidenceBypass ?? 0.78
+    const limit = Math.max(1, opts?.limit ?? 16)
+
+    const grouped = new Map<
+      string,
+      {
+        tagCode: string
+        tagName: string
+        viaParentCode: string | null
+        chunkIndices: Set<number>
+        maxConfidence: number
+        firstStartSec: number
+        timestamps: Array<{
+          chunkIndex: number
+          startSec: number
+          endSec: number
+          confidence: number
+        }>
+      }
+    >()
+
+    for (const row of raw) {
+      if (row.confidence < minConfidence) continue
+      const prev = grouped.get(row.tagCode)
+      if (!prev) {
+        grouped.set(row.tagCode, {
+          tagCode: row.tagCode,
+          tagName: row.tagName,
+          viaParentCode: row.viaParentCode,
+          chunkIndices: new Set([row.chunkIndex]),
+          maxConfidence: row.confidence,
+          firstStartSec: row.startSec,
+          timestamps: [
+            {
+              chunkIndex: row.chunkIndex,
+              startSec: row.startSec,
+              endSec: row.endSec,
+              confidence: row.confidence
+            }
+          ]
+        })
+      } else {
+        if (!prev.chunkIndices.has(row.chunkIndex)) {
+          prev.chunkIndices.add(row.chunkIndex)
+          prev.timestamps.push({
+            chunkIndex: row.chunkIndex,
+            startSec: row.startSec,
+            endSec: row.endSec,
+            confidence: row.confidence
+          })
+        }
+        if (row.confidence > prev.maxConfidence) {
+          prev.maxConfidence = row.confidence
+        }
+        if (row.startSec < prev.firstStartSec) {
+          prev.firstStartSec = row.startSec
+        }
+      }
+    }
+
+    return Array.from(grouped.values())
+      .filter(
+        item => item.chunkIndices.size >= minFrequency || item.maxConfidence >= highConfidenceBypass
+      )
+      .sort((a, b) => {
+        const scoreA = a.maxConfidence + Math.min(0.4, (a.chunkIndices.size - 1) * 0.1)
+        const scoreB = b.maxConfidence + Math.min(0.4, (b.chunkIndices.size - 1) * 0.1)
+        return scoreB - scoreA
+      })
+      .slice(0, limit)
+      .map(item => ({
+        tagCode: item.tagCode,
+        tagName: item.tagName,
+        viaParentCode: item.viaParentCode,
+        frequency: item.chunkIndices.size,
+        maxConfidence: item.maxConfidence,
+        firstStartSec: item.firstStartSec,
+        timestamps: item.timestamps.sort((a, b) => a.startSec - b.startSec)
+      }))
+  }
+
+  /**
+   * 通过物理路径反查文件指纹并获取聚合后的切片时间轴标签（供播放器跳轴定位直接调用）
+   */
+  getVideoChunkTagsByFilePath(
+    filePath: string,
+    opts?: { minFrequency?: number; minConfidence?: number; limit?: number }
+  ): ReturnType<FileVideoMixin['getAggregatedVideoChunkTags']> {
+    if (!filePath) return []
+    try {
+      const row = this.db
+        .prepare(
+          `SELECT file_fingerprint FROM workspace_files
+           WHERE path = ? COLLATE NOCASE
+           ORDER BY updated_at DESC LIMIT 1`
+        )
+        .get(filePath) as { file_fingerprint?: string } | undefined
+      if (!row?.file_fingerprint) return []
+      return this.getAggregatedVideoChunkTags(row.file_fingerprint, opts)
+    } catch (err) {
+      logger.debug(LogCategory.DATABASE, '[FileVideoMixin] 按路径查询切片标签跳过:', err)
+      return []
+    }
   }
 
   /**
@@ -436,7 +716,9 @@ export class FileVideoMixin extends FileQueryMixin {
     params_hash: string
   }> {
     return this.db
-      .prepare('SELECT * FROM file_video_segments WHERE file_fingerprint = ? ORDER BY segment_index ASC')
+      .prepare(
+        'SELECT * FROM file_video_segments WHERE file_fingerprint = ? ORDER BY segment_index ASC'
+      )
       .all(fileId) as any[]
   }
 

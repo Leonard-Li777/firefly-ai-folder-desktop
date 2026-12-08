@@ -311,6 +311,18 @@ export class WorkspaceRuntimeContextService {
       }
     )
 
+    // 视频切片时间轴受控标签查询（#93，供播放器跳轴定位）
+    ipcMain.handle(
+      'video-chunk-tags:get-by-path',
+      async (_event, payload: { filePath: string; limit?: number }) => {
+        if (!payload?.filePath) return []
+        const { databaseService } = await import('../database/database-service')
+        return databaseService.getVideoChunkTagsByFilePath(payload.filePath, {
+          limit: payload.limit ?? 12
+        })
+      }
+    )
+
     ipcMain.handle(
       'video-backfill:retry-failed',
       async (_event, payload: { workspaceId: number }) => {

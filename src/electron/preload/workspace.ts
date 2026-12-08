@@ -228,6 +228,25 @@ export const workspaceApi = {
     ipcRenderer.invoke('video-backfill:prioritize', { workspaceId, fileFingerprint }),
   retryFailedVideoBackfill: (workspaceId: number): Promise<{ resetCount: number }> =>
     ipcRenderer.invoke('video-backfill:retry-failed', { workspaceId }),
+  getVideoChunkTagsByFilePath: (
+    filePath: string,
+    limit?: number
+  ): Promise<
+    Array<{
+      tagCode: string
+      tagName: string
+      viaParentCode: string | null
+      frequency: number
+      maxConfidence: number
+      firstStartSec: number
+      timestamps: Array<{
+        chunkIndex: number
+        startSec: number
+        endSec: number
+        confidence: number
+      }>
+    }>
+  > => ipcRenderer.invoke('video-chunk-tags:get-by-path', { filePath, limit }),
   onWorkspaceRuntimeContextUpdated: (callback: (data: unknown) => void) => {
     const listener = (_event: unknown, data: unknown) => callback(data)
     ipcRenderer.on('workspace-runtime-context-updated', listener as any)
