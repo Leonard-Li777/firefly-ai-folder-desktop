@@ -26,6 +26,7 @@ import { ErrorNormalizer } from '@firefly/shared'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
+import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
 import { FooterSecondaryBanner } from '@/renderer/components/common/FooterSecondaryBanner'
 import { getDevBuildLabel, pickFriendlyErrorText } from './footer-display-helpers'
@@ -67,7 +68,8 @@ export function Footer() {
         stage: item.analysisStage ?? (item.analysisStats as any)?.analysis_stage ?? 0,
         // 暴露切片进度明细，供 Footer 在 stage2 内部随切片平滑推进
         videoCompletedSlices: (item.analysisStats as any)?.video_completed_slices as
-          number | undefined,
+          | number
+          | undefined,
         videoTotalSlices: (item.analysisStats as any)?.video_total_slices as number | undefined
       }
     })
@@ -947,10 +949,8 @@ export function Footer() {
                 </>
               )
             })()}
-          <FooterUpdateStatus
-            nextVersion={nextVersion}
-            activeRegion={regionState.activeRegion}
-          />
+          <FooterPluginInstallStatus />
+          <FooterUpdateStatus nextVersion={nextVersion} activeRegion={regionState.activeRegion} />
         </div>
       </footer>
     </>

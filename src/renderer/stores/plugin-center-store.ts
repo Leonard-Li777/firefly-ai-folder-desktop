@@ -10,7 +10,19 @@ import {
   BUILTIN_PLUGIN_CATALOG_META,
   type BuiltinSharedResourceId
 } from '@firefly/shared'
-import { DownloadProgress, EnvironmentVisibilityEnvelope, PluginCenterState, getInitialPlugins, getModularResourceBridge, normalizeRemoteModuleItem, syncDevModeFromBridge } from './plugin-center-store.support'
+import {
+  DownloadProgress,
+  EnvironmentVisibilityEnvelope,
+  PluginCenterState,
+  getInitialPlugins,
+  getModularResourceBridge,
+  normalizeRemoteModuleItem,
+  syncDevModeFromBridge
+} from './plugin-center-store.support'
+
+// 全局进度订阅引用计数，避免 Footer 与 PluginCenterOverlay 同时挂载时重复注册 IPC 监听
+let progressSubRefCount = 0
+let progressUnsubscribe: (() => void) | null = null
 
 export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
   isOverlayOpen: false,
@@ -401,37 +413,50 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
     if (!bridge || typeof bridge.onProgress !== 'function') {
       return () => undefined
     }
-    return bridge.onProgress(evt => {
-      if (evt.state === 'failed') {
-        set(state => ({
-          modules: state.modules.map(m =>
-            m.id === evt.moduleId
-              ? {
-                  ...m,
-                  install_state: 'error',
-                  error_message: evt.errorMessage || t('下载失败')
-                }
-              : m
-          )
-        }))
-        return
-      }
-      if (evt.state === 'completed') {
-        // 先将进度置为 100%（防止资源解压完成后等待 Omni 挂载激活期间界面一直停在 0%），再拉取权威事实源刷新状态
+    if (progressSubRefCount === 0) {
+      progressUnsubscribe = bridge.onProgress(evt => {
+        if (evt.state === 'failed') {
+          set(state => ({
+            modules: state.modules.map(m =>
+              m.id === evt.moduleId
+                ? {
+                    ...m,
+                    install_state: 'error',
+                    error_message: evt.errorMessage || t('下载失败')
+                  }
+                : m
+            )
+          }))
+          return
+        }
+        if (evt.state === 'completed') {
+          // 先将进度置为 100%（防止资源解压完成后等待 Omni 挂载激活期间界面一直停在 0%），再拉取权威事实源刷新状态
+          get().updateDownloadProgress(evt.moduleId, {
+            percentage: 100,
+            speed_bytes_per_sec: 0,
+            is_resumed: false
+          })
+          void get().loadModules()
+          return
+        }
         get().updateDownloadProgress(evt.moduleId, {
-          percentage: 100,
-          speed_bytes_per_sec: 0,
-          is_resumed: false
+          percentage: evt.percentage,
+          speed_bytes_per_sec: evt.speedBytesPerSec,
+          is_resumed: evt.isResumed
         })
-        void get().loadModules()
-        return
-      }
-      get().updateDownloadProgress(evt.moduleId, {
-        percentage: evt.percentage,
-        speed_bytes_per_sec: evt.speedBytesPerSec,
-        is_resumed: evt.isResumed
       })
-    })
+    }
+    progressSubRefCount += 1
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      progressSubRefCount = Math.max(0, progressSubRefCount - 1)
+      if (progressSubRefCount === 0 && progressUnsubscribe) {
+        progressUnsubscribe()
+        progressUnsubscribe = null
+      }
+    }
   },
 
   checkPendingTombstones: async () => {
@@ -628,6 +653,11 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
   },
 
   resetForTest: () => {
+    if (progressUnsubscribe) {
+      progressUnsubscribe()
+      progressUnsubscribe = null
+    }
+    progressSubRefCount = 0
     set({
       isOverlayOpen: false,
       configuringModuleId: null,
@@ -672,7 +702,6 @@ if (typeof window !== 'undefined') {
     e2eApi.onPluginCrash(onCrashHandler)
   }
 }
-
 
 /**
  * 兼容出口（R-27 拆分后）：类型与纯工具函数仍从本模块统一导入，

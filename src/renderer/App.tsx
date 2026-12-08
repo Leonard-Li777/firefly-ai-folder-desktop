@@ -1189,7 +1189,8 @@ const App: React.FC = () => {
               setProbeOutcome(null)
               setUserForcedOfflineGateway(false)
               setUserForcedOnlineLogin(false)
-              // 立即进入初始化阶段，隐藏欢迎向导；后台异步执行授权/模型检查
+              // 立即进入初始化阶段，隐藏欢迎向导；后台异步执行授权/模型检查，并刷新插件状态以即时呈现后台安装进度
+              void usePluginCenterStore.getState().loadModules()
               markPhaseDetermined()
               startupPhaseRef.current = 'initializing'
               setStartupPhase('initializing')
