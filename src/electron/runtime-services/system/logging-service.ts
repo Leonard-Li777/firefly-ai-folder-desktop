@@ -49,6 +49,8 @@ export class LoggingService {
   public getCurrentSessionId(): string | null {
     return this.currentSessionId
   }
+  private customFilePath: string | null = null
+  private ensuredLogDir: string | null = null
   private config: {
     level: LogLevel
     maxFileSize: number
@@ -58,6 +60,39 @@ export class LoggingService {
     filePath: string
     enableStructuredLogging: boolean
     enableErrorTracking: boolean
+  }
+
+  /** 动态解析默认日志文件路径 */
+  private resolveDefaultLogFilePath(): string {
+    return path.join(platformAdapter.getAppDataPath(), 'logs', 'app.log')
+  }
+
+  /** 动态解析当前日志文件路径（显式配置优先，否则随当前 userData 实时解析） */
+  private resolveLogFilePath(): string {
+    return this.customFilePath ?? this.resolveDefaultLogFilePath()
+  }
+
+  private normalizeCustomFilePath(value: unknown): string | null {
+    if (typeof value !== 'string') return null
+    const trimmed = value.trim()
+    if (!trimmed) return null
+    // 回传当前动态默认路径（如 updateConfig({ ...getConfig(), level })）时保持惰性求值，不固化为静态路径
+    if (path.resolve(trimmed) === path.resolve(this.resolveDefaultLogFilePath())) {
+      return null
+    }
+    return trimmed
+  }
+
+  private attachDynamicFilePath(target: typeof this.config): typeof this.config {
+    Object.defineProperty(target, 'filePath', {
+      enumerable: true,
+      configurable: true,
+      get: () => this.resolveLogFilePath(),
+      set: (value: string) => {
+        this.customFilePath = this.normalizeCustomFilePath(value)
+      }
+    })
+    return target
   }
 
   private constructor() {
@@ -77,22 +112,18 @@ export class LoggingService {
       initialLevel = LogLevel.ERROR
     }
 
-    this.config = {
+    // 严禁在构造期固化 userData 或提前 mkdirSync，防止打包 chunk 早于
+    // initWorktreeEnvironment() 求值时在未隔离目录下创建空 logs/ 目录（ADR-0083）
+    this.config = this.attachDynamicFilePath({
       level: initialLevel,
       maxFileSize: 10 * 1024 * 1024, // 10MB
       maxFiles: 5,
       enableConsole: isDebugMode,
       enableFile: true,
-      filePath: path.join(platformAdapter.getAppDataPath(), 'logs', 'app.log'),
+      filePath: '',
       enableStructuredLogging: true,
       enableErrorTracking: false
-    }
-
-    // 确保日志目录存在
-    const logDir = path.dirname(this.config.filePath)
-    if (!fs.existsSync(logDir)) {
-      fs.mkdirSync(logDir, { recursive: true })
-    }
+    })
 
     // 设置全局错误处理
     this.setupGlobalErrorHandling()
@@ -518,12 +549,19 @@ export class LoggingService {
     }
 
     try {
-      fs.appendFileSync(this.config.filePath, linesToFlush.join(''), 'utf8')
-      const stats = fs.statSync(this.config.filePath)
+      const logFilePath = this.config.filePath
+      const logDir = path.dirname(logFilePath)
+      if (this.ensuredLogDir !== logDir) {
+        fs.mkdirSync(logDir, { recursive: true })
+        this.ensuredLogDir = logDir
+      }
+      fs.appendFileSync(logFilePath, linesToFlush.join(''), 'utf8')
+      const stats = fs.statSync(logFilePath)
       if (stats.size > this.config.maxFileSize) {
         this.rotateLogFile()
       }
     } catch (error) {
+      this.ensuredLogDir = null
       console.error('写入日志文件失败:', error)
     }
   }
@@ -740,7 +778,11 @@ export class LoggingService {
    * 更新配置
    */
   public updateConfig(config: Partial<typeof this.config>): void {
-    this.config = { ...this.config, ...config }
+    const { filePath, ...rest } = config
+    if ('filePath' in config) {
+      this.customFilePath = this.normalizeCustomFilePath(filePath)
+    }
+    this.config = this.attachDynamicFilePath({ ...this.config, ...rest })
     this.info(LogCategory.LOGGING_SERVICE, '日志配置已更新')
   }
 

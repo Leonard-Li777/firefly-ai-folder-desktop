@@ -472,7 +472,6 @@ const queryProcessIdentitiesAsync = async (
 export class ProcessReaper {
   private static instance: ProcessReaper
   private pids: Map<number, PidRecord> = new Map()
-  private lockFilePath = ''
   private isCleanedUp = false
   private isQuitting = false
   /**
@@ -487,11 +486,19 @@ export class ProcessReaper {
 
   private constructor() {
     try {
-      const userData = app.getPath('userData')
-      this.lockFilePath = path.join(userData, 'runtime-pids.json')
       this.registerExitHooks()
     } catch (err) {
       // ignore in test
+    }
+  }
+
+  /** 动态解析 runtime-pids.json 路径，避免打包 chunk 早于 initWorktreeEnvironment() 固化旧 userData */
+  private resolveLockFilePath(): string {
+    try {
+      const userData = app?.getPath ? app.getPath('userData') : ''
+      return userData ? path.join(userData, 'runtime-pids.json') : ''
+    } catch {
+      return ''
     }
   }
 
@@ -586,9 +593,10 @@ export class ProcessReaper {
    * （进程名 + 可执行文件路径 + 实际启动时间），而不只是比对进程名。
    */
   public cleanupStaleProcesses(): void {
-    if (!this.lockFilePath || !fs.existsSync(this.lockFilePath)) return
+    const lockFilePath = this.resolveLockFilePath()
+    if (!lockFilePath || !fs.existsSync(lockFilePath)) return
     try {
-      const content = fs.readFileSync(this.lockFilePath, 'utf-8')
+      const content = fs.readFileSync(lockFilePath, 'utf-8')
       const records = sanitizeRecords(JSON.parse(content))
       if (records.length > 0) {
         logger.info(
@@ -606,7 +614,7 @@ export class ProcessReaper {
       // 否则退出时 cleanup() 会用 fast 模式（仅比对进程名）再处理一遍这批记录，
       // 把刚刚因「路径不一致 / 同名不同代」被深度校验拒绝的进程重新杀掉。
       this.pids.clear()
-      fs.writeFileSync(this.lockFilePath, '[]', 'utf-8')
+      fs.writeFileSync(lockFilePath, '[]', 'utf-8')
     } catch (err: any) {
       // 解析或回写失败意味着历史记录会原样留到下次启动，属于必须可见的现场
       logger.warn(
@@ -624,9 +632,10 @@ export class ProcessReaper {
    *    严禁 pids.clear() 或写旧快照覆盖新登记记录。
    */
   public async cleanupStaleProcessesAsync(): Promise<void> {
-    if (!this.lockFilePath || !(await existsAsync(this.lockFilePath))) return
+    const lockFilePath = this.resolveLockFilePath()
+    if (!lockFilePath || !(await existsAsync(lockFilePath))) return
     try {
-      const content = await fsp.readFile(this.lockFilePath, 'utf-8')
+      const content = await fsp.readFile(lockFilePath, 'utf-8')
       const records = sanitizeRecords(JSON.parse(content))
       if (records.length > 0) {
         logger.info(
@@ -649,7 +658,7 @@ export class ProcessReaper {
 
       if (this.isQuitting || this.isCleanedUp) return
       const latestRecords = Array.from(this.pids.values())
-      await writeFileAtomic(this.lockFilePath, JSON.stringify(latestRecords, null, 2), {
+      await writeFileAtomic(lockFilePath, JSON.stringify(latestRecords, null, 2), {
         encoding: 'utf8'
       })
     } catch (err: any) {
@@ -874,10 +883,11 @@ export class ProcessReaper {
 
   /** 退出与子进程登记路径专用同步原子写盘（已具名登记 sync-allowlist） */
   private writePidsAtomically(): void {
-    if (!this.lockFilePath) return
+    const lockFilePath = this.resolveLockFilePath()
+    if (!lockFilePath) return
     try {
       const records = Array.from(this.pids.values())
-      writeFileAtomicSync(this.lockFilePath, JSON.stringify(records, null, 2), {
+      writeFileAtomicSync(lockFilePath, JSON.stringify(records, null, 2), {
         encoding: 'utf8'
       })
     } catch (err) {

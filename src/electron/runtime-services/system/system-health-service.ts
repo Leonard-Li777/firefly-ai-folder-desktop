@@ -52,6 +52,37 @@ export class SystemHealthService extends EventEmitter {
     return SystemHealthService.instance
   }
 
+  private customLogFilePath: string | null = null
+  private ensuredLogDir: string | null = null
+
+  private resolveDefaultHealthLogFilePath(): string {
+    return path.join(platformAdapter.getAppDataPath(), 'logs', 'system-health.log')
+  }
+
+  private normalizeCustomLogFilePath(value: unknown): string | null {
+    if (typeof value !== 'string') return null
+    const trimmed = value.trim()
+    if (!trimmed) return null
+    if (path.resolve(trimmed) === path.resolve(this.resolveDefaultHealthLogFilePath())) {
+      return null
+    }
+    return trimmed
+  }
+
+  private attachDynamicLoggingFilePath(
+    target: SystemHealthConfig['logging']
+  ): SystemHealthConfig['logging'] {
+    Object.defineProperty(target, 'filePath', {
+      enumerable: true,
+      configurable: true,
+      get: () => this.customLogFilePath ?? this.resolveDefaultHealthLogFilePath(),
+      set: (value: string) => {
+        this.customLogFilePath = this.normalizeCustomLogFilePath(value)
+      }
+    })
+    return target
+  }
+
   /**
    * 初始化配置
    */
@@ -71,6 +102,15 @@ export class SystemHealthService extends EventEmitter {
     const retryDelay =
       ConfigOrchestrator.getInstance().getValue<number>('ERROR_RETRY_DELAY') || 1000
 
+    const loggingConfig = this.attachDynamicLoggingFilePath({
+      level: LogLevel.ERROR,
+      maxFileSize: 10 * 1024 * 1024, // 10MB
+      maxFiles: 5,
+      enableConsole: false,
+      enableFile: true,
+      filePath: ''
+    })
+
     this.config = {
       monitoring: {
         enabled: true,
@@ -86,14 +126,7 @@ export class SystemHealthService extends EventEmitter {
           disk: 85
         }
       },
-      logging: {
-        level: LogLevel.ERROR,
-        maxFileSize: 10 * 1024 * 1024, // 10MB
-        maxFiles: 5,
-        enableConsole: false,
-        enableFile: true,
-        filePath: path.join(platformAdapter.getAppDataPath(), 'logs', 'system-health.log')
-      },
+      logging: loggingConfig,
       recovery: {
         enabled: true,
         maxRetries: maxRetries,
@@ -106,12 +139,6 @@ export class SystemHealthService extends EventEmitter {
           ConfigOrchestrator.getInstance().getValue<number>('CONNECTION_IDLE_TIMEOUT') || 5000,
         criticalServices: ['database', 'ai', 'config']
       }
-    }
-
-    // 确保日志目录存在
-    const logDir = path.dirname(this.config.logging.filePath)
-    if (!fs.existsSync(logDir)) {
-      fs.mkdirSync(logDir, { recursive: true })
     }
   }
 
@@ -722,15 +749,22 @@ export class SystemHealthService extends EventEmitter {
    */
   private writeLogToFile(logEntry: LogEntry): void {
     try {
+      const logFilePath = this.config.logging.filePath
+      const logDir = path.dirname(logFilePath)
+      if (this.ensuredLogDir !== logDir) {
+        fs.mkdirSync(logDir, { recursive: true })
+        this.ensuredLogDir = logDir
+      }
       const logLine = JSON.stringify(logEntry) + '\n'
-      fs.appendFileSync(this.config.logging.filePath, logLine)
+      fs.appendFileSync(logFilePath, logLine)
 
       // 检查文件大小，如果超过限制则轮转
-      const stats = fs.statSync(this.config.logging.filePath)
+      const stats = fs.statSync(logFilePath)
       if (stats.size > this.config.logging.maxFileSize) {
         this.rotateLogFile()
       }
     } catch (error) {
+      this.ensuredLogDir = null
       logger.error(LogCategory.SYSTEM_HEALTH, '写入日志文件失败:', error)
     }
   }
@@ -858,7 +892,16 @@ export class SystemHealthService extends EventEmitter {
    * 更新配置
    */
   public updateConfig(config: Partial<SystemHealthConfig>): void {
-    this.config = { ...this.config, ...config }
+    const nextLogging = config.logging
+      ? (() => {
+          const { filePath, ...restLogging } = config.logging
+          if ('filePath' in config.logging) {
+            this.customLogFilePath = this.normalizeCustomLogFilePath(filePath)
+          }
+          return this.attachDynamicLoggingFilePath({ ...this.config.logging, ...restLogging })
+        })()
+      : this.config.logging
+    this.config = { ...this.config, ...config, logging: nextLogging }
     this.log(LogLevel.INFO, 'system-health', '配置已更新')
   }
 
