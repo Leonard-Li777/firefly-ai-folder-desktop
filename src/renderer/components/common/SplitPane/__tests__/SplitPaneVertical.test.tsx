@@ -399,4 +399,96 @@ describe('SplitPane Vertical Mode & Gesture Protocol (Ticket 01)', () => {
       cancelSpy.mockRestore()
     }
   })
+
+  it('回归: flex+flex 拖拽过程中若父组件触发重渲染，严禁弹回拖拽前原宽度', () => {
+    const rafQueue: FrameRequestCallback[] = []
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        rafQueue.push(cb)
+        return rafQueue.length
+      })
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const makeSections = (tick: number): SplitPaneSection[] => [
+      {
+        id: 'file-list-main',
+        type: 'flex',
+        defaultSize: 1.5,
+        minSize: 200,
+        content: <div data-testid="left-flex">List-{tick}</div>
+      },
+      {
+        id: 'companion',
+        type: 'flex',
+        defaultSize: 2,
+        minSize: 360,
+        content: <div data-testid="right-flex">Companion-{tick}</div>
+      }
+    ]
+
+    const { container, rerender } = render(
+      <SplitPane
+        storageKey="drag-rerender-guard"
+        sections={makeSections(0)}
+        direction="horizontal"
+      />
+    )
+    const wrapper = container.firstChild as HTMLElement
+    const rectSpy = vi
+      .spyOn(wrapper, 'getBoundingClientRect')
+      .mockReturnValue({ width: 1000, height: 600 } as DOMRect)
+
+    try {
+      const handle = screen.getByRole('separator')
+      const leftPanel = screen.getByTestId('left-flex').parentElement!
+      const rightPanel = screen.getByTestId('right-flex').parentElement!
+
+      // 向左拖动 200px 以加宽右侧 companion 区域
+      act(() => {
+        fireEvent.mouseDown(handle, { clientX: 500, buttons: 1 })
+        fireEvent.mouseMove(document, { clientX: 300, buttons: 1 })
+        while (rafQueue.length > 0) {
+          rafQueue.shift()!(performance.now())
+        }
+      })
+
+      const draggedLeftGrow = parseFloat(leftPanel.style.flexGrow)
+      const draggedRightGrow = parseFloat(rightPanel.style.flexGrow)
+      expect(draggedLeftGrow).toBeCloseTo(0.8, 3)
+      expect(draggedRightGrow).toBeCloseTo(2.7, 3)
+
+      // 模拟拖拽进行中父组件因响应式宽度变化触发重渲染（松手前）
+      act(() => {
+        rerender(
+          <SplitPane
+            storageKey="drag-rerender-guard"
+            sections={makeSections(1)}
+            direction="horizontal"
+          />
+        )
+      })
+
+      // 关键断言：重渲染后绝不能弹回初始 1.5 / 2
+      expect(parseFloat(leftPanel.style.flexGrow)).toBeCloseTo(0.8, 3)
+      expect(parseFloat(rightPanel.style.flexGrow)).toBeCloseTo(2.7, 3)
+
+      // 继续松手提交并持久化
+      act(() => {
+        fireEvent.mouseUp(document)
+      })
+
+      expect(parseFloat(leftPanel.style.flexGrow)).toBeCloseTo(0.8, 3)
+      expect(parseFloat(rightPanel.style.flexGrow)).toBeCloseTo(2.7, 3)
+      const persisted = JSON.parse(
+        localStorage.getItem('split-pane:drag-rerender-guard:file-list-main,companion') || '{}'
+      )
+      expect(persisted['file-list-main']).toBeCloseTo(0.8, 3)
+      expect(persisted['companion']).toBeCloseTo(2.7, 3)
+    } finally {
+      rectSpy.mockRestore()
+      rafSpy.mockRestore()
+      cancelSpy.mockRestore()
+    }
+  })
 })

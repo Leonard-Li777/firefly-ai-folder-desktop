@@ -9,6 +9,7 @@ import {
 } from '@firefly/shared'
 import type {
   VideoBackfillCurrentTask,
+  VideoBackfillPauseReason,
   VideoBackfillSnapshot,
   WorkspaceBackfillListResult
 } from '@firefly/types'
@@ -141,9 +142,20 @@ export class VideoSegmentBackfillWorker {
   constructor(private readonly deps: VideoSegmentBackfillWorkerDeps) {}
 
   public getSnapshot(): VideoBackfillSnapshot {
+    let pauseReason: VideoBackfillPauseReason | undefined
+    if (!this.running) {
+      if (this.userPaused) {
+        pauseReason = 'user'
+      } else if (this.visualBreakerPaused) {
+        pauseReason = 'visual_breaker'
+      } else if (this.deps.hasMainQueuePendingOrRunning()) {
+        pauseReason = 'main_queue'
+      }
+    }
     return {
       running: this.running,
       userPaused: this.userPaused || this.visualBreakerPaused,
+      pauseReason,
       current: this.current ? { ...this.current } : undefined,
       pendingVideoCount: this.pendingVideoCount,
       pendingSliceCount: this.pendingSliceCount
@@ -315,7 +327,13 @@ export class VideoSegmentBackfillWorker {
     try {
       const ctx = await this.deps.resolveWorkspaceContext(workspaceId)
       const effectiveLimitSec = ctx?.effectiveLimitSec ?? 300
-      const displayLimitSec = ctx?.configuredLimitSec ?? effectiveLimitSec
+      const configuredLimitSec = ctx?.configuredLimitSec ?? effectiveLimitSec
+      // 免费态工作区默认上限常为 300s，若直接传 300 会令总长 >= 500s 的视频（seg_1.start_pts_sec = 300）
+      // 因 300 < 300 被展示查询过滤；免费态展示窗口放宽至至少 10800s（3 小时，对齐升级漏斗文案），
+      // 执行侧仍由 isWorkspaceEligibleForExecution 物理阻断零偷跑。
+      const displayLimitSec = ctx?.isFreeTier
+        ? Math.max(configuredLimitSec, 10800)
+        : configuredLimitSec
       const items =
         ctx && ctx.videoVisualAnalysisEnabled && displayLimitSec > 0
           ? this.deps.getWorkspacePendingBackfillVideos(workspaceId, displayLimitSec)

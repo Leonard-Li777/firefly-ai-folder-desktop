@@ -809,6 +809,24 @@ export class LocalVideoStreamService {
       }
     }, LocalVideoStreamService.startupTimeoutMs)
 
+    // 背压联动：FFmpeg 转码速率常远高于播放器消费速率，res.write 返回 false 时必须暂停 stdout，
+    // 待底层 socket 触发 drain 再恢复读取，防止主进程响应写缓冲无限膨胀引发 GC 停顿或卡死。
+    const onResponseDrain = () => {
+      if (
+        !instance.intentionalKill &&
+        !instance.closed &&
+        session.activeInstances.has(requestId) &&
+        !res.writableEnded &&
+        !res.destroyed
+      ) {
+        proc.stdout?.resume()
+      }
+    }
+    res.on('drain', onResponseDrain)
+    const detachDrainListener = () => {
+      res.off('drain', onResponseDrain)
+    }
+
     proc.stdout?.on('data', chunk => {
       if (!gotFirstByte) {
         gotFirstByte = true
@@ -825,11 +843,15 @@ export class LocalVideoStreamService {
           'X-Stream-Actual-Start-Sec': plan.actualStartSec.toFixed(3)
         })
       }
-      res.write(chunk)
+      const canContinue = res.write(chunk)
+      if (!canContinue) {
+        proc.stdout?.pause()
+      }
     })
 
     proc.stdout?.on('error', err => {
       this.clearStartupTimer(instance)
+      detachDrainListener()
       if ((err as NodeJS.ErrnoException).code !== 'ECONNRESET') {
         logger.warn(LogCategory.MAIN, `[视频流] stdout 异常: ${String(err)}`)
       }
@@ -837,6 +859,7 @@ export class LocalVideoStreamService {
     proc.stderr?.on('error', () => {})
     proc.on('error', err => {
       this.clearStartupTimer(instance)
+      detachDrainListener()
       logger.warn(LogCategory.MAIN, `[视频流] ffmpeg 进程错误: ${String(err)}`)
       if (!res.headersSent && !res.writableEnded && !res.destroyed) {
         this.writeJsonError(res, 502, 'SPAWN_ERROR')
@@ -847,6 +870,7 @@ export class LocalVideoStreamService {
     })
     proc.on('close', code => {
       this.clearStartupTimer(instance)
+      detachDrainListener()
       session.activeInstances.delete(requestId)
       instance.releaseSlot()
       this.wakeSlotWaiter(session)
@@ -867,6 +891,7 @@ export class LocalVideoStreamService {
 
     res.on('close', () => {
       this.clearStartupTimer(instance)
+      detachDrainListener()
       if (session.activeInstances.has(requestId)) {
         session.activeInstances.delete(requestId)
         void terminateInstanceAndWait(

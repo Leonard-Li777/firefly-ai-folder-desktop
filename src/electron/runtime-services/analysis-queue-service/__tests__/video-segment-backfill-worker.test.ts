@@ -597,4 +597,76 @@ describe('VideoSegmentBackfillWorker (Ticket 02)', () => {
     expect(proHarness.executedSegments).toEqual([{ fp: 'fp_short', segIndex: 1 }])
     expect(segs[1].status).toBe('completed')
   })
+
+  it('U-12: 免费用户默认工作区上限 300s 时，总长 > 500s 视频 (seg_1.start_pts_sec=300) 在待补列表仍可见且执行器严禁偷跑', async () => {
+    const segs: SegRow[] = [
+      {
+        fileFingerprint: 'fp_free_long',
+        segmentIndex: 0,
+        startPtsSec: 0,
+        endPtsSec: 300,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'free-long.mp4',
+        name: 'free-long.mp4',
+        status: 'completed'
+      },
+      {
+        fileFingerprint: 'fp_free_long',
+        segmentIndex: 1,
+        startPtsSec: 300,
+        endPtsSec: 600,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'free-long.mp4',
+        name: 'free-long.mp4',
+        status: 'pending'
+      }
+    ]
+
+    const freeHarness = createHarness({
+      segments: segs,
+      isFreeTier: true,
+      effectiveLimitSec: 300,
+      configuredLimitSec: 300
+    })
+    const res = await freeHarness.worker.listWorkspacePendingVideos(1)
+    expect(res.success).toBe(true)
+    expect(res.items).toHaveLength(1)
+    expect(res.items[0].fileFingerprint).toBe('fp_free_long')
+    expect(res.items[0].completedDurationSec).toBe(300)
+    expect(res.items[0].targetDurationSec).toBe(600)
+    expect(await freeHarness.worker.pickNextEligibleSegment()).toBeNull()
+  })
+
+  it('U-13: getSnapshot 按 user / visual_breaker / main_queue 准确输出 pauseReason', async () => {
+    let mainBusy = true
+    const worker = new VideoSegmentBackfillWorker({
+      hasMainQueuePendingOrRunning: () => mainBusy,
+      emitSnapshotUpdate: () => {},
+      resolveWorkspaceContext: async () => null,
+      getWorkspaceIdsWithPendingVideoSegments: () => [],
+      getPendingVideoSegmentsForWorkspace: () => [],
+      getWorkspacePendingBackfillVideos: () => [],
+      resetFailedVideoSegmentsForWorkspace: () => 0,
+      getVideoSegments: () => []
+    })
+
+    expect(worker.getSnapshot().pauseReason).toBe('main_queue')
+
+    await worker.pauseByVisualBreaker()
+    expect(worker.getSnapshot().pauseReason).toBe('visual_breaker')
+
+    await worker.pauseByUser()
+    expect(worker.getSnapshot().pauseReason).toBe('user')
+
+    worker.resumeByUser()
+    expect(worker.getSnapshot().pauseReason).toBe('visual_breaker')
+
+    worker.resumeFromVisualBreaker()
+    expect(worker.getSnapshot().pauseReason).toBe('main_queue')
+
+    mainBusy = false
+    expect(worker.getSnapshot().pauseReason).toBeUndefined()
+  })
 })

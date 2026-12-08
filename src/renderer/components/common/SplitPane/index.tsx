@@ -62,7 +62,9 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
         } as React.CSSProperties
       }
 
-      const size = sizes[section.id] ?? section.defaultSize
+      // 优先读取 sizesRef.current，确保拖拽期若父组件触发重渲染时不会用未提交的旧 sizes 覆写 DOM 导致瞬间弹回
+      const liveSizes = sizesRef.current
+      const size = liveSizes[section.id] ?? sizes[section.id] ?? section.defaultSize
       const minSize = section.minSize
       const hasFlexSection = sections.some(s => s.type === 'flex')
       const isLast = index === sections.length - 1
@@ -101,7 +103,7 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
       }
 
       // flex type
-      const flexGrow = sizes[section.id] ?? section.defaultSize
+      const flexGrow = liveSizes[section.id] ?? sizes[section.id] ?? section.defaultSize
       const style: React.CSSProperties = {
         flex: `${flexGrow} 1 0%`,
         overflow: 'hidden',
@@ -113,7 +115,7 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
       }
       return style
     },
-    [sizes, isHorizontal, sections, visibleSections]
+    [sizes, sizesRef, isHorizontal, sections, visibleSections]
   )
 
   const readContainerSize = useCallback((): number => {

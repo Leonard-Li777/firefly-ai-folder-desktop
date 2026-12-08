@@ -44,6 +44,7 @@ export interface FooterQueueStatusButtonProps {
   videoBackfill?: {
     running?: boolean
     userPaused?: boolean
+    pauseReason?: 'user' | 'visual_breaker' | 'main_queue'
     pendingVideoCount?: number
     current?: {
       workspaceId?: number
@@ -418,10 +419,22 @@ export function FooterQueueStatusButton({
           <>
             <span className="text-muted-foreground font-medium">{t('空闲')}</span>
             <span className="text-muted-foreground/40">·</span>
-            <span className="text-muted-foreground font-normal">
-              {videoBackfill?.userPaused && (videoBackfill?.pendingVideoCount ?? 0) > 0
-                ? t('待补暂停: {count}', { count: videoBackfill.pendingVideoCount })
-                : t('等待: {count}', { count: waiting })}
+            <span
+              className="text-muted-foreground font-normal"
+              title={
+                videoBackfill?.pauseReason === 'visual_breaker'
+                  ? t('画面识别组件暂未就绪，后台补全已暂停')
+                  : videoBackfill?.userPaused
+                    ? t('已手动暂停后台补全')
+                    : undefined
+              }
+            >
+              {(videoBackfill?.pendingVideoCount ?? 0) > 0 &&
+              videoBackfill?.pauseReason === 'visual_breaker'
+                ? t('识别组件未就绪: {count}', { count: videoBackfill.pendingVideoCount })
+                : videoBackfill?.userPaused && (videoBackfill?.pendingVideoCount ?? 0) > 0
+                  ? t('待补已暂停: {count}', { count: videoBackfill.pendingVideoCount })
+                  : t('等待: {count}', { count: waiting })}
             </span>
           </>
         )}

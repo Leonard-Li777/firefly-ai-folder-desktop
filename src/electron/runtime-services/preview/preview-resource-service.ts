@@ -4,9 +4,10 @@
  * 遵循规格书 docs/specs/file-previewer-engine-and-custom-extensions-spec.md (v1.2 §4)
  */
 
-import { net, protocol } from 'electron'
-import { pathToFileURL } from 'node:url'
+import * as fs from 'node:fs'
+import { protocol } from 'electron'
 import { logger, LogCategory } from '@firefly/shared'
+import { classifyLocalFileFsError, createLocalFileRangeResponse } from './local-file-range-response'
 
 export interface ActiveSessionEntry {
   filePath: string
@@ -89,7 +90,8 @@ export class PreviewResourceService {
   async handleRequest(request: Request): Promise<Response> {
     try {
       // 处理 CORS OPTIONS 预检请求（沙箱 opaque origin 带 Range 时由 Chromium 发起）
-      if (request.method === 'OPTIONS') {
+      const method = request.method.toUpperCase()
+      if (method === 'OPTIONS') {
         return new Response(null, {
           status: 204,
           headers: {
@@ -97,6 +99,16 @@ export class PreviewResourceService {
             'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
             'Access-Control-Allow-Headers': 'Range, Content-Type, Accept',
             'Access-Control-Max-Age': '86400'
+          }
+        })
+      }
+
+      if (method !== 'GET' && method !== 'HEAD') {
+        return new Response('Method Not Allowed', {
+          status: 405,
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            Allow: 'GET, HEAD, OPTIONS'
           }
         })
       }
@@ -121,24 +133,59 @@ export class PreviewResourceService {
         })
       }
 
-      // 通过 Electron net.fetch 流式读取本地文件并转发 Range 头
-      const fileUrl = pathToFileURL(session.filePath).toString()
-      const fileResponse = await net.fetch(fileUrl, {
-        headers: request.headers,
-        signal: session.abortController.signal
-      })
+      let realTarget: string
+      let stat: fs.Stats
+      try {
+        realTarget = await fs.promises.realpath(session.filePath)
+        stat = await fs.promises.stat(realTarget)
+      } catch (err: unknown) {
+        const classified = classifyLocalFileFsError(err)
+        if (classified.shouldWarn) {
+          logger.warn(
+            LogCategory.MAIN,
+            `[PreviewResourceService] 读取预览文件元数据失败 (${classified.code}): ${session.filePath}`
+          )
+        }
+        return new Response(
+          classified.status === 404
+            ? 'Preview File Not Found'
+            : classified.status === 403
+              ? 'Preview File Forbidden'
+              : 'Internal Preview Stream Error',
+          {
+            status: classified.status,
+            headers: { 'Access-Control-Allow-Origin': '*' }
+          }
+        )
+      }
 
-      const headers = new Headers(fileResponse.headers)
-      // 强制注入 CORS 头，支持 null opaque origin
-      headers.set('Access-Control-Allow-Origin', '*')
-      headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS')
-      headers.set('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges')
-      headers.set('Accept-Ranges', 'bytes')
+      // 异步 I/O 期间若会话已卸载/中止，直接阻断不再构造 200/206 响应
+      if (session.abortController.signal.aborted) {
+        return new Response('Preview Session Not Found or Expired', {
+          status: 404,
+          headers: { 'Access-Control-Allow-Origin': '*' }
+        })
+      }
 
-      return new Response(fileResponse.body, {
-        status: fileResponse.status,
-        statusText: fileResponse.statusText,
-        headers
+      if (!stat.isFile()) {
+        return new Response('Preview File Not Found', {
+          status: 404,
+          headers: { 'Access-Control-Allow-Origin': '*' }
+        })
+      }
+
+      // 直接按字节区间流式读取本地文件（真正返回 206/Content-Range/Content-Length，避免 net.fetch('file://') 忽略 Range）
+      return createLocalFileRangeResponse({
+        request,
+        filePath: realTarget,
+        stat,
+        signal: session.abortController.signal,
+        extraHeaders: {
+          // 强制注入 CORS 头，支持 null opaque origin
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges'
+        }
       })
     } catch (error: any) {
       logger.warn(LogCategory.MAIN, `[PreviewResourceService] 流式读取失败: ${error?.message}`)

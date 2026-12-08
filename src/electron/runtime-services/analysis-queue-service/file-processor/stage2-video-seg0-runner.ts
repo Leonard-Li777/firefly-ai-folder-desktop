@@ -535,7 +535,9 @@ export async function runStage2VideoAndPerceive(params: {
     // 视频切片流水线与断点续作调度 (升维架构：读时派生 + 一次性登记 + 24h物理防爆 + 尾片容差合并，FIN-01 / FIN-03 / FIN-14)
     // [V11-01] classic_light 彻底跳过视觉切片调度，杜绝空指纹永久投毒
     if (isVideo && capabilities.videoVisualAnalysisEnabled) {
-      const probedDuration = resolveVideoDurationSec(anydocResult.metadata)
+      // 与 seg_0 完成态口径对齐：当 /api/perceive 返回的 metadata 缺时长时，回退免费版前置探针 preProbedDuration，
+      // 防止免费用户分析完前 60% 后因 probedDuration=0 跳过 seg_1..seg_N 登记而从「待补分析文件」列表彻底消失
+      const probedDuration = resolveVideoDurationSec(anydocResult.metadata) || preProbedDuration
       if (probedDuration > 0) {
         // 24 小时物理防爆门禁 (FIN-03)：超过 24h 的异常视频全量置为 failed，不进入调度
         if (probedDuration > 86400) {

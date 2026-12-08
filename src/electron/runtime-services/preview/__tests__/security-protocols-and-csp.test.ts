@@ -14,6 +14,10 @@ vi.mock('electron', () => ({
   app: { isPackaged: false, getPath: () => os.tmpdir() }
 }))
 
+vi.mock('../../../main/region-lifecycle', () => ({
+  isDatabaseGateReady: () => true
+}))
+
 vi.mock('../../database/database-service', () => ({
   databaseService: {
     getWorkspaceDirectoriesWithStats: vi.fn(async () => []),
@@ -58,12 +62,10 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
   })
 
   it('LocalMediaProtocolService 放行白名单工作区文件，拦截越界路径与路径穿越', async () => {
-    const mockFetch = vi.fn(async () => new Response('PNGDATA', { status: 200 }))
     const service = new LocalMediaProtocolService({
       getWorkspacePaths: async () => [workspaceDir],
       getCommonThumbnailsDir: () => path.join(tmpRoot, 'thumbs'),
-      getAppResourceDir: () => path.join(tmpRoot, 'res'),
-      fetchFile: mockFetch
+      getAppResourceDir: () => path.join(tmpRoot, 'res')
     })
 
     // 1. 白名单内文件 + 白名单 Origin (ff-app://renderer) 正常流式放行并精准回显 CORS/Range 头
@@ -75,7 +77,9 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(okRes.status).toBe(200)
     expect(okRes.headers.get('Access-Control-Allow-Origin')).toBe('ff-app://renderer')
+    expect(okRes.headers.get('Vary')).toBe('Origin')
     expect(okRes.headers.get('Accept-Ranges')).toBe('bytes')
+    expect(await okRes.text()).toBe('PNGDATA')
 
     // 1b. 开发态本地回环 Origin (127.0.0.1 / localhost) 放行，第三方/沙箱/空 Origin 严禁输出通配 *
     const devOriginRes = await service.handleRequest(
@@ -85,6 +89,7 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(devOriginRes.status).toBe(200)
     expect(devOriginRes.headers.get('Access-Control-Allow-Origin')).toBe('http://127.0.0.1:5173')
+    await devOriginRes.body?.cancel()
 
     const sandboxOriginRes = await service.handleRequest(
       new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
@@ -93,6 +98,8 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(sandboxOriginRes.status).toBe(200)
     expect(sandboxOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    expect(sandboxOriginRes.headers.get('Vary')).toBe('Origin')
+    await sandboxOriginRes.body?.cancel()
 
     const evilOriginRes = await service.handleRequest(
       new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
@@ -101,13 +108,13 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(evilOriginRes.status).toBe(200)
     expect(evilOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    await evilOriginRes.body?.cancel()
 
     // 1c. 生产态 (isDev: false) 下仅放行 ff-app://renderer，拒绝 localhost / 127.0.0.1 跨域头
     const prodService = new LocalMediaProtocolService({
       getWorkspacePaths: async () => [workspaceDir],
       getCommonThumbnailsDir: () => path.join(tmpRoot, 'thumbs'),
       getAppResourceDir: () => path.join(tmpRoot, 'res'),
-      fetchFile: mockFetch,
       isDev: false
     })
     const prodLocalhostRes = await prodService.handleRequest(
@@ -117,6 +124,7 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(prodLocalhostRes.status).toBe(200)
     expect(prodLocalhostRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    await prodLocalhostRes.body?.cancel()
 
     const prodAppRes = await prodService.handleRequest(
       new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
@@ -125,6 +133,7 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     )
     expect(prodAppRes.status).toBe(200)
     expect(prodAppRes.headers.get('Access-Control-Allow-Origin')).toBe('ff-app://renderer')
+    await prodAppRes.body?.cancel()
 
     // 2. 白名单外绝对路径返回 403
     const outsidePath = path.join(outsideDir, 'secret.txt')
@@ -173,10 +182,7 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
       })
     )
     expect(symlinkRes.status).toBe(403)
-    expect(mockFetch).not.toHaveBeenCalledWith(
-      expect.stringContaining('secret.txt'),
-      expect.anything()
-    )
+    expect(await symlinkRes.text()).not.toContain('SECRET')
   })
 
   it('AppProtocolService 正确服务 HTML 并注入生产态严格 CSP，拦截 .. 越界穿越', async () => {

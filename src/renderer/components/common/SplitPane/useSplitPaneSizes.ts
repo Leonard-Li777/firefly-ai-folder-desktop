@@ -89,8 +89,10 @@ export function useSplitPaneSizes(
   }
 
   const [sizes, setSizes] = useState<Record<string, number>>(getInitialSizes)
+  // sizesRef 始终保存最新尺寸（含拖拽期尚未 commit 到 React state 的实时尺寸）。
+  // 严禁在 render 期间执行 `sizesRef.current = sizes`，否则拖拽过程中若父组件触发重渲染，
+  // 会把未提交的拖拽增量覆写回拖拽前的旧 state，导致面板瞬间弹回原宽度。
   const sizesRef = useRef<Record<string, number>>(sizes)
-  sizesRef.current = sizes
 
   // 跟踪上一次的 compositeStorageKey
   const prevCompositeKeyRef = useRef<string>(compositeStorageKey)
