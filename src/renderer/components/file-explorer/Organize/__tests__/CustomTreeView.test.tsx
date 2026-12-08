@@ -3,6 +3,15 @@ import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { CustomTreeView } from '../components/CustomTreeView'
 import type { CustomTreeViewHandle } from '../components/CustomTreeView'
+import { parseStrategyToTree, isUnclassifiedNodeName } from '../utils/helpers'
+import desktopRendererParagraphs from '@firefly/i18n-content/languages/paragraphs/desktop-renderer.index'
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    activeLanguage: 'zh-CN',
+    t: (s: string) => s
+  })
+}))
 
 // Mock 语言包
 vi.mock('@app/languages', () => ({
@@ -87,7 +96,10 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
       />
     )
 
-    // 默认示例已解析出目录树：句柄可用且应上报可提交态
+    // 等待异步段落加载并解析出真实目录树后再经句柄提交
+    await waitFor(() => {
+      expect(screen.getByText('办公文档')).toBeDefined()
+    })
     expect(ref.current).not.toBeNull()
 
     await act(async () => {
@@ -100,6 +112,8 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
     expect(calledStrategy).toContain('办公文档')
     expect(Array.isArray(calledTree)).toBe(true)
     expect(calledTree.length).toBeGreaterThan(0)
+    expect(calledTree[0].name).toBe('办公文档')
+    expect(calledTree[0].subdirectories.length).toBe(4)
   })
 
   it('首行包含【虚拟目录名称：xxxx】时应当自动提取并填入目录名', async () => {
@@ -138,16 +152,10 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
     })
   })
 
-  it('点击返回按钮应当正确触发 onBack 回调', () => {
-    render(
-      <CustomTreeView
-        onBack={mockOnBack}
-        onSubmit={mockOnSubmit}
-      />
-    )
+  it('主操作与返回按钮已迁至面包屑栏，视图内不再渲染旧版返回模式选择按钮', () => {
+    render(<CustomTreeView onBack={mockOnBack} onSubmit={mockOnSubmit} />)
 
-    fireEvent.click(screen.getByText('返回模式选择'))
-    expect(mockOnBack).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('返回模式选择')).toBeNull()
   })
 
   it('应当能够从 localStorage 恢复缓存的目录名称和策略草稿', () => {
@@ -156,14 +164,12 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
     localStorage.setItem(`organize_custom_strategy_${wsPath}`, '- 缓存目录1\n- 缓存目录2')
 
     render(
-      <CustomTreeView
-        onBack={mockOnBack}
-        onSubmit={mockOnSubmit}
-        workspaceDirectoryPath={wsPath}
-      />
+      <CustomTreeView onBack={mockOnBack} onSubmit={mockOnSubmit} workspaceDirectoryPath={wsPath} />
     )
 
-    const input = screen.getByPlaceholderText('例：办公文员视角、行政综合、研发项目') as HTMLInputElement
+    const input = screen.getByPlaceholderText(
+      '例：办公文员视角、行政综合、研发项目'
+    ) as HTMLInputElement
     expect(input.value).toBe('缓存的草稿方案')
     expect(screen.getByText('缓存目录1')).toBeDefined()
   })
@@ -174,16 +180,109 @@ describe('CustomTreeView 自定义目录树 Stage 组件', () => {
     localStorage.setItem(`organize_custom_strategy_${wsPath}`, '- 待清空目录')
 
     render(
-      <CustomTreeView
-        onBack={mockOnBack}
-        onSubmit={mockOnSubmit}
-        workspaceDirectoryPath={wsPath}
-      />
+      <CustomTreeView onBack={mockOnBack} onSubmit={mockOnSubmit} workspaceDirectoryPath={wsPath} />
     )
 
     fireEvent.click(screen.getByText('清空'))
 
     expect(localStorage.getItem(`organize_custom_name_${wsPath}`)).toBeNull()
+    expect(localStorage.getItem(`organize_custom_strategy_${wsPath}`)).toBeNull()
+  })
+
+  it('全 10 种语言的默认整理策略与占位符段落均须保留多行缩进且可正确解析为多级目录树', async () => {
+    const locales = Object.keys(desktopRendererParagraphs) as Array<
+      keyof typeof desktopRendererParagraphs
+    >
+    expect(locales.length).toBeGreaterThanOrEqual(10)
+
+    const collectAllNames = (nodes: any[]): string[] =>
+      nodes.flatMap(n => [n.name, ...collectAllNames(n.subdirectories || [])])
+
+    for (const locale of locales) {
+      const bundle = desktopRendererParagraphs[locale]
+
+      // 1. organize-office-strategy: 1 根 + 4 二级 + 12 三级 = 17 个目录，严禁出现未归类节点
+      const officeMod = await bundle['organize-office-strategy']()
+      const officeTree = parseStrategyToTree(officeMod.default.trim())
+      expect(officeTree, `office strategy failed to parse for ${locale}`).not.toBeNull()
+      const officeNames = collectAllNames(officeTree!)
+      expect(officeNames.length, `office dir count mismatch for ${locale}`).toBe(17)
+      expect(
+        officeNames.some(name => isUnclassifiedNodeName(name)),
+        `office strategy produced unclassified node for ${locale}: ${officeNames.join(', ')}`
+      ).toBe(false)
+      expect(officeTree!.length, `office root count for ${locale}`).toBe(1)
+      expect(officeTree![0].subdirectories.length, `office L2 count for ${locale}`).toBe(4)
+      expect(
+        officeTree![0].subdirectories[0].subdirectories.length,
+        `office L3 count for ${locale}`
+      ).toBe(3)
+
+      // 2. organize-designer-strategy: 1 根 + 5 二级 + 15 三级 = 21 个目录，严禁出现未归类节点
+      const designerMod = await bundle['organize-designer-strategy']()
+      const designerTree = parseStrategyToTree(designerMod.default.trim())
+      expect(designerTree, `designer strategy failed to parse for ${locale}`).not.toBeNull()
+      const designerNames = collectAllNames(designerTree!)
+      expect(designerNames.length, `designer dir count mismatch for ${locale}`).toBe(21)
+      expect(
+        designerNames.some(name => isUnclassifiedNodeName(name)),
+        `designer strategy produced unclassified node for ${locale}: ${designerNames.join(', ')}`
+      ).toBe(false)
+      expect(designerTree!.length, `designer root count for ${locale}`).toBe(1)
+      expect(designerTree![0].subdirectories.length, `designer L2 count for ${locale}`).toBe(5)
+      expect(
+        designerTree![0].subdirectories[0].subdirectories.length,
+        `designer L3 count for ${locale}`
+      ).toBe(3)
+
+      // 3. 两个自定义目录树占位符均须保留多行 Markdown 列表结构（4 行）
+      for (const phId of [
+        'custom-tree-external-ai-placeholder',
+        'custom-tree-manual-placeholder'
+      ] as const) {
+        const phMod = await bundle[phId]()
+        const lines = phMod.default
+          .trim()
+          .split('\n')
+          .filter(l => l.trim())
+        expect(lines.length, `${phId} collapsed lines for ${locale}`).toBe(4)
+        expect(lines[1].startsWith('- '), `${phId} L1 list marker for ${locale}`).toBe(true)
+        expect(lines[2].startsWith('  - '), `${phId} L2 indent marker for ${locale}`).toBe(true)
+      }
+    }
+  })
+
+  it('parseStrategyToTree 应当过滤多词句号导语但保留合法缩写与版本号根目录名', () => {
+    const withSentenceIntro = parseStrategyToTree(
+      'Organize files by project.\n- Alpha\n  - Docs\n- Beta'
+    )
+    expect(withSentenceIntro?.map(n => n.name)).toEqual(['Alpha', 'Beta'])
+
+    const withAbbrevRoot = parseStrategyToTree('Dept.\n  - HR\n  - Finance')
+    expect(withAbbrevRoot?.length).toBe(1)
+    expect(withAbbrevRoot?.[0].name).toBe('Dept')
+    expect(withAbbrevRoot?.[0].subdirectories.map(n => n.name)).toEqual(['HR', 'Finance'])
+
+    const withVersionRoot = parseStrategyToTree('Misc.\n  - Notes\n  - Archive')
+    expect(withVersionRoot?.length).toBe(1)
+    expect(withVersionRoot?.[0].name).toBe('Misc')
+    expect(withVersionRoot?.[0].subdirectories.map(n => n.name)).toEqual(['Notes', 'Archive'])
+  })
+
+  it('localStorage 中存在已损坏的全未归类折叠草稿时应当自动清理并回退默认示例', async () => {
+    const wsPath = '/path/to/corrupted-ws'
+    localStorage.setItem(
+      `organize_custom_strategy_${wsPath}`,
+      'From an office clerk perspective organize documents according to the following directory\n  structure: - Office Documents - Administration & HR - Attendance Records - Leave Approvals'
+    )
+
+    render(
+      <CustomTreeView onBack={mockOnBack} onSubmit={mockOnSubmit} workspaceDirectoryPath={wsPath} />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('办公文档')).toBeDefined()
+    })
     expect(localStorage.getItem(`organize_custom_strategy_${wsPath}`)).toBeNull()
   })
 })
