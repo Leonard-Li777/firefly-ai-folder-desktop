@@ -43,8 +43,17 @@ vi.mock('../../../stores/config-store', () => ({
   useConfigStore: (selector: any) => selector({ config: {} })
 }))
 
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (key: string) => key,
+    activeLanguage: 'zh-CN'
+  })
+}))
+
 vi.mock('@app/languages', () => ({
-  t: (key: string) => key
+  default: {},
+  t: (key: string) => key,
+  i18nScope: {}
 }))
 
 import { FirecoresRulesDialog } from '../FirecoresRulesDialog'
