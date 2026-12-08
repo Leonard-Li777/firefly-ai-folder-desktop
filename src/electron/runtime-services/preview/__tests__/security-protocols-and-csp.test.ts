@@ -202,7 +202,7 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
   })
 
   it('buildCspHeader 严格区分开发态与生产态，空 VITE_POSTHOG_HOST 不越权放行，且 EgressGuard 放行 ff-media:// 与 ff-app://', () => {
-    const prodCsp = buildCspHeader({ isDev: false, posthogHost: '' })
+    const prodCsp = buildCspHeader({ isDev: false, posthogOrigin: '' })
     expect(prodCsp).toContain("script-src 'self' 'wasm-unsafe-eval'")
     expect(prodCsp).not.toContain('ws://127.0.0.1')
     expect(prodCsp).not.toContain('app.posthog.com')
@@ -210,11 +210,11 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
 
     const prodWithPosthog = buildCspHeader({
       isDev: false,
-      posthogHost: 'https://eu.posthog.com/capture'
+      posthogOrigin: 'https://eu.posthog.com/capture'
     })
     expect(prodWithPosthog).toContain('https://eu.posthog.com')
 
-    const devCsp = buildCspHeader({ isDev: true, posthogHost: '' })
+    const devCsp = buildCspHeader({ isDev: true, posthogOrigin: '' })
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'")
     expect(devCsp).toContain('ws://127.0.0.1:*')
     expect(devCsp).not.toContain('app.posthog.com')
