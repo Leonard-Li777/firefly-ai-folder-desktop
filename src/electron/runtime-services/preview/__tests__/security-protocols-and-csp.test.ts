@@ -102,6 +102,30 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     expect(evilOriginRes.status).toBe(200)
     expect(evilOriginRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
 
+    // 1c. 生产态 (isDev: false) 下仅放行 ff-app://renderer，拒绝 localhost / 127.0.0.1 跨域头
+    const prodService = new LocalMediaProtocolService({
+      getWorkspacePaths: async () => [workspaceDir],
+      getCommonThumbnailsDir: () => path.join(tmpRoot, 'thumbs'),
+      getAppResourceDir: () => path.join(tmpRoot, 'res'),
+      fetchFile: mockFetch,
+      isDev: false
+    })
+    const prodLocalhostRes = await prodService.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'http://127.0.0.1:5173' }
+      })
+    )
+    expect(prodLocalhostRes.status).toBe(200)
+    expect(prodLocalhostRes.headers.get('Access-Control-Allow-Origin')).toBeNull()
+
+    const prodAppRes = await prodService.handleRequest(
+      new Request(`ff-media://local?path=${encodeURIComponent(allowedPath)}`, {
+        headers: { Origin: 'ff-app://renderer' }
+      })
+    )
+    expect(prodAppRes.status).toBe(200)
+    expect(prodAppRes.headers.get('Access-Control-Allow-Origin')).toBe('ff-app://renderer')
+
     // 2. 白名单外绝对路径返回 403
     const outsidePath = path.join(outsideDir, 'secret.txt')
     const blockedRes = await service.handleRequest(
@@ -213,6 +237,20 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
       posthogOrigin: 'https://eu.posthog.com/capture'
     })
     expect(prodWithPosthog).toContain('https://eu.posthog.com')
+
+    // 非 HTTP(S) URI（会解析出 origin === 'null'）绝不可拼入 connect-src
+    const prodFileUriCsp = buildCspHeader({
+      isDev: false,
+      posthogOrigin: 'file:///etc/passwd'
+    })
+    expect(prodFileUriCsp).not.toContain('null')
+    expect(prodFileUriCsp).not.toContain('file:')
+
+    const prodDataUriCsp = buildCspHeader({
+      isDev: false,
+      posthogOrigin: 'data:text/html,hi'
+    })
+    expect(prodDataUriCsp).not.toContain('null')
 
     const devCsp = buildCspHeader({ isDev: true, posthogOrigin: '' })
     expect(devCsp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'")

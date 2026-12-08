@@ -125,7 +125,11 @@ export function parseInfoZipUnicodePathExtraField(
       if (version === 1 && nameCrc32 === expectedCrc) {
         const unicodeBytes = extra.subarray(dataStart + 5, dataEnd)
         if (unicodeBytes.length > 0) {
-          return Buffer.from(unicodeBytes).toString('utf8')
+          try {
+            return UTF8_FATAL_DECODER.decode(unicodeBytes)
+          } catch {
+            return null
+          }
         }
       }
     }
@@ -148,11 +152,15 @@ async function readZipCentralDirectoryExtraFields(zipFilePath: string): Promise<
     const tailBuf = Buffer.alloc(tailLen)
     await fh.read(tailBuf, 0, tailLen, stat.size - tailLen)
 
+    const MAX_ZIP_CD_BYTES = 32 * 1024 * 1024
     let eocdPos = -1
     for (let i = tailLen - 22; i >= 0; i--) {
       if (tailBuf.readUInt32LE(i) === 0x06054b50) {
-        eocdPos = i
-        break
+        const commentLen = tailBuf.readUInt16LE(i + 20)
+        if (i + 22 + commentLen === tailLen) {
+          eocdPos = i
+          break
+        }
       }
     }
     if (eocdPos < 0) return []
@@ -165,6 +173,7 @@ async function readZipCentralDirectoryExtraFields(zipFilePath: string): Promise<
       cdSize === 0xffffffff ||
       cdOffset === 0xffffffff ||
       cdSize === 0 ||
+      cdSize > MAX_ZIP_CD_BYTES ||
       cdOffset + cdSize > stat.size
     ) {
       return []

@@ -203,7 +203,12 @@ export class FileVideoMixin extends FileQueryMixin {
       if (r.meta) {
         try {
           parsedMeta = typeof r.meta === 'string' ? JSON.parse(r.meta) : r.meta
-        } catch {
+        } catch (err) {
+          logger.warn(
+            LogCategory.DATABASE,
+            `[FileVideoMixin] 读取视频切片 meta JSON 失败 (fileFingerprint=${r.fileFingerprint}, chunkIndex=${r.chunkIndex}):`,
+            err
+          )
           parsedMeta = {}
         }
       }

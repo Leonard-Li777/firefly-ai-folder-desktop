@@ -461,9 +461,23 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
       }
     }
     if (!splashWindow.isDestroyed()) {
-      await splashWindow.loadURL(
-        `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageDataUrl, initialMessage))}`
-      )
+      try {
+        await splashWindow.loadURL(
+          `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageDataUrl, initialMessage))}`
+        )
+      } catch (err: any) {
+        const isExpectedAbort =
+          splashWindow.isDestroyed() ||
+          err?.code === 'ERR_ABORTED' ||
+          err?.errno === -3 ||
+          String(err?.message ?? err).includes('ERR_ABORTED')
+        if (!isExpectedAbort) {
+          logger.warn(
+            LogCategory.MAIN,
+            `[createSplash] 加载启动画面失败: ${err?.message ?? err}`
+          )
+        }
+      }
     }
   })()
 

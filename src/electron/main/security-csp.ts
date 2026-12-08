@@ -20,7 +20,15 @@ export function resolvePosthogOrigin(rawHost?: string): string {
   const candidate = (rawHost ?? process.env.VITE_POSTHOG_HOST ?? '').trim()
   if (!candidate) return ''
   try {
-    return new URL(candidate).origin
+    const parsed = new URL(candidate)
+    if (
+      (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+      !parsed.origin ||
+      parsed.origin === 'null'
+    ) {
+      return ''
+    }
+    return parsed.origin
   } catch {
     return ''
   }

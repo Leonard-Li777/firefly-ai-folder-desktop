@@ -1723,13 +1723,25 @@ jobs:
                 <!-- Linux DEB -->
                 <div class="card">
                   <div class="card-header">
-                    <span class="platform-name">🐧 Linux (Ubuntu / DEB)</span>
+                    <span class="platform-name">🐧 Linux (Ubuntu / DEB x64)</span>
                     <span class="badge badge-DEB_STATUS_LOWER">DEB_STATUS</span>
                   </div>
-                  <div class="desc">Ubuntu 多架构容器、dpkg 安装、V4 欢迎向导双分支（在线 + 离线总包）与工作区文件分析闭环。</div>
+                  <div class="desc">Ubuntu x64 容器、dpkg 安装、V4 欢迎向导双分支（在线 + 离线总包）与工作区文件分析闭环。</div>
                   <div class="btn-group">
                     DEB_BUTTON
                     DEB_LOG_BUTTON
+                  </div>
+                </div>
+                <!-- Linux DEB ARM64 -->
+                <div class="card">
+                  <div class="card-header">
+                    <span class="platform-name">🐧 Linux (Ubuntu / DEB ARM64)</span>
+                    <span class="badge badge-DEB_ARM64_STATUS_LOWER">DEB_ARM64_STATUS</span>
+                  </div>
+                  <div class="desc">Ubuntu ARM64 容器、dpkg 安装、V4 欢迎向导双分支（在线 + 离线总包）与工作区文件分析闭环。</div>
+                  <div class="btn-group">
+                    DEB_ARM64_BUTTON
+                    DEB_ARM64_LOG_BUTTON
                   </div>
                 </div>
                 <!-- Linux RPM -->
@@ -1810,6 +1822,7 @@ jobs:
 
           render_card "WIN" "${{ needs.e2e-windows.result }}" "windows"
           render_card "DEB" "${{ needs.e2e-linux-deb.result }}" "linux-deb"
+          render_card "DEB_ARM64" "${{ needs.e2e-linux-deb-arm64.result }}" "linux-deb-arm64"
           render_card "RPM" "${{ needs.e2e-linux-rpm.result }}" "linux-rpm"
           render_card "MAC_ARM64" "${{ needs.e2e-macos-arm64.result }}" "macos-arm64"
           render_card "MAC_X64" "${{ needs.e2e-macos-x64.result }}" "macos-x64"
