@@ -1,612 +1,89 @@
-import { app, BrowserWindow } from 'electron'
+import { app,BrowserWindow } from 'electron'
 import * as os from 'os'
 import {
-  logger,
-  LogCategory,
-  ErrorNormalizer,
-  isTestEnvironment,
-  shouldSkipAIServiceInTest,
-  ResourceLocator,
-  APP_PORTS
+logger,
+LogCategory,
+ErrorNormalizer,shouldSkipAIServiceInTest,
+ResourceLocator
 } from '@firefly/shared'
-import { AIErrorType, AIServiceStatus, StartupPhase, UserTier } from '@firefly/types'
-import type { AICapabilities, LanguageCode } from '@firefly/types'
+import { AIErrorType,UserTier } from '@firefly/types'
+import type { AICapabilities,LanguageCode } from '@firefly/types'
 import { databaseService } from '../runtime-services/database/database-service'
-import { cloudAnalysisService, WORKSPACE_CONSTANTS } from '@firefly/server'
+import { cloudAnalysisService,WORKSPACE_CONSTANTS } from '@firefly/server'
 import { createSupabaseClient } from '../runtime-services/system/supabase-client-factory'
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
 import { moduleHibernationCoordinator } from '../runtime-services/hibernation/module-hibernation-coordinator'
 import { isTTSActive } from './ipc-handlers/tts'
-import { systemHealthService } from '../runtime-services/system/system-health-service'
 import {
-  llamaServerService,
-  LlamaIndexAIService,
-  multiModalModelService,
-  ConfigOrchestrator as AIPackageConfigOrchestrator
+llamaServerService,
+LlamaIndexAIService,
+multiModalModelService,
+ConfigOrchestrator as AIPackageConfigOrchestrator
 } from '@firefly/electron-llamaIndex-service'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
-import { fileDownloadService } from '../runtime-services/system/file-download-service'
 import { DirectoryContextService } from '../runtime-services/filesystem/directory-context-service'
-import { OrganizeRealDirectoryService } from '../runtime-services/filesystem/organize-real-directory-service/index'
-import { FileCleanupService } from '../runtime-services/filesystem/file-cleanup-service'
 import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-service'
-import { workspaceAdmissionService } from '../runtime-services/workspace/workspace-admission-service'
-import { loadIgnoreRules } from '../runtime-services/analysis/analysis-exclusion-service'
 import { createCoreEngine } from '@firefly/core-engine'
 import { createCoreEngineAdapters } from '../adapters'
 import { ffmpegService } from '../runtime-services/system/ffmpeg-service'
 import { SystemIdentityService } from '../runtime-services/system/system-identity-service'
 import { unifiedModelManager } from '../runtime-services/llama/unified-model-manager'
 import { hardwareDetectionService } from '../runtime-services/system/hardware-detection-service'
-import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
-import { checkLicenseAndNotify } from './utils'
+import { LicenseService,LicenseStatus } from '../runtime-services/system/license-service'
 import { userTierService } from '../runtime-services/user-tier/user-tier-service'
 import { networkInterceptorService } from '../services/network-interceptor-service'
 import { omniService } from '../runtime-services/system/omni-service'
-import { omniClient } from '../services/omni-client'
-import { invalidateClipTextWarmState } from '../runtime-services/filesystem/virtual-directory-service/HybridSearchArbiter'
-
-/** CLIP 文本陈旧状态复位监听是否已注册（幂等保护：重复初始化/热重载都不得重复注册） */
-let clipTextRuntimeResetRegistered = false
-
-/** ConfigDbManager 词表自愈监听是否已延迟绑定（幂等保护） */
-let configDbTaxonomySelfHealRegistered = false
-
-/**
- * 延迟绑定 ConfigDbManager 词表空表自愈（Spec §3.3 / Ticket 04）：
- * - Push：订阅 `omniService.onInstanceChanged`（不受 Coordinator 的 `observedGeneration` 过滤影响），
- *   实例就绪或重启切换时清空负缓存并触发空表补灌与有界退避重试；
- * - Pull：订阅后立即 `await omniService.ensureRunning()` 确认当前是否已就绪，消除错失早期事件导致的空表死锁；
- * - 受控码补译：两条通路都在补灌之后放行 `onOmniAliasHydrationReady()`，把「启动期必失败的批次回源」
- *   收敛为「Omni 就绪后一次差集回源 + 落本地 tag_aliases」，后续启动差集归零、零请求。
- */
-export async function registerConfigDbTaxonomySelfHeal(): Promise<void> {
-  if (!configDbTaxonomySelfHealRegistered) {
-    configDbTaxonomySelfHealRegistered = true
-    omniService.onInstanceChanged(() => {
-      const manager = ConfigDbManager.getInstance()
-      manager.clearUnresolvableCodeCache()
-      void (async () => {
-        await manager.triggerEmptyTableSelfHeal()
-        await manager.onOmniAliasHydrationReady()
-      })().catch(err => {
-        logger.warn(
-          LogCategory.CONFIG,
-          '[ConfigDbManager] onInstanceChanged 触发词表自愈异常:',
-          err
-        )
-      })
-    })
-  }
-
-  const ready = await omniService.ensureRunning().catch(() => false)
-  if (ready) {
-    const manager = ConfigDbManager.getInstance()
-    await manager.triggerEmptyTableSelfHeal().catch(err => {
-      logger.warn(LogCategory.CONFIG, '[ConfigDbManager] ensureRunning pull 触发词表自愈异常:', err)
-    })
-    await manager.onOmniAliasHydrationReady().catch(err => {
-      logger.warn(
-        LogCategory.CONFIG,
-        '[ConfigDbManager] ensureRunning pull 触发受控码补译异常:',
-        err
-      )
-    })
-  }
-}
-
-/**
- * 注册「Omni 就绪 ⇒ CLIP 文本第 5 路陈旧状态复位」。
- *
- * 必要性：`firefly-omni` 进程（重）启动后，`/health.clipText` 缓存（5 分钟）与 3 个
- * `HybridSearchArbiter` 实例热态时间戳都会停留在一个已经消失的进程上 —— 于是用 800ms
- * 热态预算去打一次真实 1045~1195ms 的冷加载，超时失败后还会计入本路熔断。
- *
- * 挂点选 `omniService.onReady`：它是**事件**（复用已运行实例 / 端口顺延复用 / 新进程探活就绪
- * 三条路径），不是轮询，因此稳态检索不会反复触发复位；且不放进任何懒单例的构造函数，
- * 避免「单例没被用到就永远不注册」。
- */
-function registerClipTextRuntimeReset(): void {
-  if (clipTextRuntimeResetRegistered) return
-  clipTextRuntimeResetRegistered = true
-  omniService.onReady(() => {
-    omniClient.clearClipTextHealthCache()
-    invalidateClipTextWarmState()
-    logger.info(LogCategory.MAIN, '[CLIP] Omni 已就绪，已复位文本塔探活缓存与热态纪元')
-    // 延迟 3s 后台静默预热 70 套官方工作流向量缓存，避免用户首次打开工作目录向导时现场编码 70 套触发超时降级
-    setTimeout(() => {
-      import('../runtime-services/workflow/workflow-semantic-matcher-service')
-        .then(({ WorkflowSemanticMatcherService }) =>
-          WorkflowSemanticMatcherService.getInstance().tryPrewarm()
-        )
-        .catch(() => {})
-    }, 3000)
-  })
-}
 import { invitationService } from '../runtime-services/invitation/invitation-service'
 import { modelMigrationService } from '../runtime-services/llama/model-migration-service'
 import { deploymentIntegrityVerifier } from '../runtime-services/llama/deployment-integrity-verifier'
 import { aiErrorHandler } from '../runtime-services/ai/ai-error-handler'
-import { cloudSyncWorker } from '../runtime-services/ai/cloud-sync-worker'
-import { AISkillApiService } from '../runtime-services/ai-skill-api-service'
 import { dataMigrationService } from '../runtime-services/system/data-migration-service'
-import { ConfigDbManager } from '../runtime-services/config/config-db-manager'
 import { createModelCapabilityAdapter } from '../adapters/model-capability-adapter'
 import * as path from 'path'
 import * as fs from 'fs'
-import { requireConfirmedRegion, setDeferredStartupPhase, type AppRegion } from './worktree-env'
-import { isDatabaseGateReady, bootRegion } from './region-lifecycle'
+import { requireConfirmedRegion,setDeferredStartupPhase } from './worktree-env'
+import { isDatabaseGateReady,bootRegion } from './region-lifecycle'
 import {
-  globalLlamaIndexService,
-  setGlobalLlamaIndexService,
-  coreEngine,
-  setCoreEngine,
-  directoryContextService,
-  setDirectoryContextService,
-  setOrganizeRealDirectoryService,
-  setFileCleanupService,
-  setOrphanGcScheduler,
-  orphanGcScheduler,
-  initializationPhaseStarted,
-  setInitializationPhaseStarted,
-  virtualDirectoryService
+globalLlamaIndexService,
+setGlobalLlamaIndexService,
+coreEngine,
+setCoreEngine,
+directoryContextService,
+setDirectoryContextService,initializationPhaseStarted,
+setInitializationPhaseStarted
 } from './state'
-import { OrphanGcScheduler } from './orphan-gc-scheduler'
-import { recoverPendingFsJournals } from '../runtime-services/filesystem/fs-journal-recovery'
-import { enrichAIStatus, clearEnrichCache } from './utils'
-import { t, changeLanguage } from '@app/languages'
-import { mark, getMarks } from '@pro/perf/startup-timeline'
-
-/** 判定当前 AI 运行模式是否禁用或无需启动外置 Tier 2 引擎（与 engine-bridge.shouldEngineRun 同源） */
-function isExternalEngineDisabledMode(mode?: unknown): boolean {
-  return mode === 'cloud' || mode === 'disabled' || mode === 'cpu'
-}
-
-/** 仅当尚未记录 engine:ready / engine:failed 时打点 engine:skipped，防止串联初始化覆盖既定状态 */
-function markEngineSkippedIfUnset(): void {
-  const existing = getMarks().marks
-  if (existing.some(m => m.name === 'engine:ready' || m.name === 'engine:failed')) {
-    return
-  }
-  mark('engine:skipped')
-}
+import { enrichAIStatus,clearEnrichCache } from './utils'
+import { mark } from '@pro/perf/startup-timeline'
 import {
-  isGateSettled,
-  isStartupGatesInitialized,
-  settleGateOk,
-  settleGateFailed
+isGateSettled,
+isStartupGatesInitialized,
+settleGateOk,
+settleGateFailed
 } from './startup-gates'
 import { getPerfFlagsSnapshot } from './perf-flags'
+import {
+registerConfigDbTaxonomySelfHeal,
+registerClipTextRuntimeReset,
+isExternalEngineDisabledMode,
+markEngineSkippedIfUnset,
+initializeHardwareDetection,
+initializeLlamaServer
+} from './initialization/runtime-helpers'
+import {
+initDatabaseCore,
+startDatabaseRuntimeWatchers,
+initDatabaseAndDependentServices,
+registerServiceHealthChecks
+} from './initialization/database-bootstrap'
 
-/**
- * 初始化硬件检测并更新统一配置
- */
-export async function initializeHardwareDetection(wait = false): Promise<void> {
-  try {
-    logger.debug(LogCategory.STARTUP, `正在${wait ? '同步' : '异步'}检测系统硬件资源...`)
-
-    const config = ConfigOrchestrator.getInstance()
-    const oldInfo = {
-      cpu: config.getValue('HARDWARE_CPU_INFO'),
-      memory: config.getValue('HARDWARE_MEMORY_INFO'),
-      gpu: config.getValue('HARDWARE_GPU_INFO'),
-      storage: config.getValue('HARDWARE_STORAGE_INFO')
-    }
-
-    const runDetection = async () => {
-      const resources = await hardwareDetectionService.detectSystemResources(true)
-      logger.debug(LogCategory.STARTUP, '硬件资源检测完成，正在对比变更...', {
-        cpu: resources.cpu.model,
-        memory: resources.memory.total,
-        gpus: resources.gpus.length
-      })
-
-      const newInfo = {
-        cpu: resources.cpu,
-        memory: resources.memory,
-        gpu: resources.gpus,
-        storage: resources.storage
-      }
-
-      const hasChanged = JSON.stringify(oldInfo) !== JSON.stringify(newInfo)
-
-      if (hasChanged) {
-        logger.info(LogCategory.STARTUP, '检测到硬件信息变更，更新本地配置并同步云端')
-
-        config.updateValues(
-          {
-            HARDWARE_CPU_INFO: resources.cpu,
-            HARDWARE_MEMORY_INFO: resources.memory,
-            HARDWARE_GPU_INFO: resources.gpus,
-            HARDWARE_STORAGE_INFO: resources.storage
-          },
-          { source: 'runtime' }
-        )
-      }
-
-      // 若未显式设置嵌入画像档位（首次运行），按硬件能力自适应推荐并持久化 (Spec §3.4.1 & AC 4.2)
-      if (!config.hasUserConfig('AI_EMBEDDING_PROFILE')) {
-        const memRaw = resources?.memory?.total || 0
-        const totalMemGB = memRaw > 1024 * 1024 ? memRaw / (1024 * 1024 * 1024) : memRaw / 1024
-        const cpuCores = resources?.cpu?.cores || os.cpus().length
-
-        const settings = hardwareDetectionService.getRecommendedEmbeddingSettings?.({
-          totalMemGB,
-          cpu: { cores: cpuCores }
-        }) || {
-          profile: totalMemGB >= 7.5 && cpuCores > 4 ? 'gemma_unified' : 'classic_light',
-          mrlDimension: totalMemGB >= 15.5 ? 768 : totalMemGB >= 7.5 ? 512 : 256,
-          videoSoftTokenBudget: totalMemGB < 7.5 || cpuCores <= 4 ? 70 : 140
-        }
-        config.updateValue('AI_EMBEDDING_PROFILE', settings.profile)
-        config.updateValue('EMBEDDING_MRL_DIMENSION', settings.mrlDimension)
-        // 抽帧间隔已改由引擎按 120s 单文件预算自决，不再持久化（避免与引擎求解值冲突）
-        config.updateValue('VIDEO_SOFT_TOKEN_BUDGET', settings.videoSoftTokenBudget)
-        logger.debug(
-          LogCategory.STARTUP,
-          `[Profile] 首次启动自适应推荐嵌入画像: profile=${settings.profile}, mrl=${settings.mrlDimension}, videoTokens=${settings.videoSoftTokenBudget} (内存: ${totalMemGB.toFixed(1)}GB, CPU: ${cpuCores}核)`
-        )
-      }
-
-      if (hasChanged || wait) {
-        try {
-          await cloudAnalysisService.syncFeatures()
-          if (cloudAnalysisService.isDeviceRegistered()) {
-            LicenseService.getInstance().setOnlineAuthorized(true)
-          }
-        } catch (syncError) {
-          logger.warn(LogCategory.STARTUP, '同步硬件特征到云端失败:', syncError)
-        }
-      }
-      mark('hw:detected')
-    }
-
-    if (wait) {
-      await runDetection()
-    } else {
-      runDetection().catch(err => {
-        logger.error(LogCategory.STARTUP, '硬件资源检测异步执行失败:', err)
-      })
-    }
-  } catch (error) {
-    logger.error(LogCategory.STARTUP, '发起硬件检测失败:', error)
-  }
-}
-
-/**
- * 初始化 llama-server 服务
- */
-export async function initializeLlamaServer(): Promise<void> {
-  try {
-    logger.log(LogCategory.STARTUP, '正在初始化 llama-server 服务...')
-
-    const health = await llamaServerService.checkHealth()
-    logger.log(LogCategory.STARTUP, '健康检查结果:', health)
-
-    if (health.healthy) {
-      logger.log(LogCategory.STARTUP, '✅ llama-server 服务已就绪')
-    } else {
-      logger.log(LogCategory.STARTUP, '⚠️ llama-server 服务未启动，将在需要时启动')
-    }
-  } catch (error) {
-    logger.error(LogCategory.STARTUP, 'llama-server 初始化失败:', error)
-  }
-}
-
-/**
- * 初始化数据库及依赖于数据库的服务
- */
-/**
- * Critical 层纯本地数据库初始化（ST-P0-2：零网络、零外部进程，必须在 createMainWindow 之前完成）。
- * 含 databaseService.initialize + ConfigDbManager + recoverPendingFsJournals + reloadDatabase。
- * 任何致命失败均原样上浮并 settle dbReady 失败，绝不伪兜底。
- */
-export async function initDatabaseCore(
-  language: LanguageCode,
-  force = false,
-  region?: AppRegion
-): Promise<void> {
-  try {
-    logger.debug(
-      LogCategory.MAIN,
-      `正在初始化数据库核心服务 (语言: ${language}${region ? `, 区域: ${region}` : ''}${force ? ', 强制重新初始化' : ''})...`
-    )
-
-    if (force && databaseService.db) {
-      logger.debug(LogCategory.MAIN, '强制重新初始化：释放 Omni 只读连接并关闭旧数据库连接...')
-      const currentDbPath =
-        (databaseService.db as any)?.name || (databaseService.db as any)?.filename
-      await omniClient.releaseTaxonomyDb(currentDbPath)
-      await databaseService.close()
-      virtualDirectoryService.reset()
-      databaseService.clearPostMigrationCallbacks()
-    }
-
-    databaseService.registerPostMigrationCallback((db, currentLang) => {
-      ConfigDbManager.getInstance().loadFromJson(db, currentLang)
-    })
-
-    ConfigOrchestrator.registerConfigDbManager(ConfigDbManager.getInstance())
-
-    if (typeof changeLanguage === 'function') {
-      try {
-        await changeLanguage(language)
-      } catch (err) {
-        logger.warn(LogCategory.SYSTEM, '主进程切换 i18n 语言失败:', err)
-      }
-    }
-
-    await databaseService.initialize(language, region)
-    await ConfigDbManager.getInstance().initialize(language, force)
-
-    workspaceAdmissionService.configureRuntimeDependencies({
-      getDb: () => databaseService.db,
-      systemRulesProvider: () => loadIgnoreRules()
-    })
-
-    const { modularResourceService } =
-      await import('../runtime-services/system/modular-resource-service')
-    modularResourceService.configureRuntimeDependencies({
-      getDb: () => databaseService.db,
-      configOrchestrator: ConfigOrchestrator.getInstance()
-    })
-    modularResourceService.setConfigOrchestrator(ConfigOrchestrator.getInstance())
-    // 正式区域主库刚初始化完成：同步消费欢迎向导无库首装期暂存的插件状态（内存或磁盘 JSON）
-    const onboardingSync = modularResourceService.syncPendingOnboardingStateToRealDb()
-    if (onboardingSync.error) {
-      logger.warn(
-        LogCategory.MAIN,
-        '[Initialization] 首装暂存插件状态同步至正式主库异常（已保留快照待对账重试）:',
-        onboardingSync.error
-      )
-    }
-
-    const { workspacePolicyCommitService } =
-      await import('../runtime-services/workspace/workspace-policy-commit-service')
-    workspacePolicyCommitService.configureDependencies({
-      getDb: () => databaseService.db
-    })
-
-    unifiedModelManager.ensureLoaded(true)
-
-    if (databaseService.db) {
-      try {
-        databaseService.db
-          .prepare("DELETE FROM builtin_modules WHERE id = 'ai_organize_skill'")
-          .run()
-      } catch (cleanErr) {
-        logger.warn(LogCategory.MAIN, '[Initialization] 清理 ai_organize_skill 记录失败:', cleanErr)
-      }
-
-      if (globalLlamaIndexService) {
-        setDirectoryContextService(new DirectoryContextService(globalLlamaIndexService))
-      }
-
-      setOrganizeRealDirectoryService(new OrganizeRealDirectoryService(databaseService.db as any))
-      const cleanupService = new FileCleanupService(databaseService.db)
-      setFileCleanupService(cleanupService)
-
-      orphanGcScheduler?.stop()
-      const gcScheduler = new OrphanGcScheduler(cleanupService)
-      setOrphanGcScheduler(gcScheduler)
-      gcScheduler.start()
-
-      // [Issue 04 收尾 / ST-P0-2] 启动期 fs_operation_journal 自愈必须在开放业务前完成；
-      // 若抛出不可恢复致命异常，绝不吞掉伪兜底，由上层销毁 splash 并受控 exit(1)。
-      await recoverPendingFsJournals(databaseService.db!)
-      mark('db:journal-recovered')
-
-      await analysisQueueService.reloadDatabase()
-      mark('db:ready')
-      settleGateOk('dbReady')
-    } else {
-      throw new Error('数据库初始化失败，未获得有效的数据库实例')
-    }
-  } catch (error) {
-    settleGateFailed('dbReady', error)
-    logger.error(LogCategory.MAIN, '初始化数据库核心服务失败:', error)
-    throw error
-  }
-}
-
-/**
- * Deferred 链 1：数据库就绪后的后台监听器、对账与云端配置同步（ST-P0-2 / ST-P1-5 / J-11）。
- * 在 recoverPendingFsJournals 与 reloadDatabase 之后执行，切语言与向导首启共用本入口。
- */
-export async function startDatabaseRuntimeWatchers(): Promise<void> {
-  if (!databaseService.db) return
-
-  // J-11 第 2 步：在 journal 自愈与 reloadDatabase 之后串行启动文件监听
-  await fileWatcherService.startAllAutoWatchers().catch(err => {
-    logger.error(LogCategory.MAIN, '启动文件监听失败:', err)
-  })
-
-  setImmediate(() => {
-    void workspaceAdmissionService.reconcileAllWorkspacesOnStartup().catch(err => {
-      logger.warn(LogCategory.MAIN, '启动期工作区准入对账自愈异常:', err)
-    })
-  })
-
-  try {
-    const { workspaceRuntimeContextService } =
-      await import('../runtime-services/system/workspace-runtime-context-service')
-    workspaceRuntimeContextService.initialize()
-    workspaceRuntimeContextService.notifyChanged('database_ready')
-  } catch (err) {
-    logger.warn(
-      LogCategory.MAIN,
-      '[Initialization] 初始化 WorkspaceRuntimeContextService 异常:',
-      err
-    )
-  }
-
-  try {
-    const { tombstoneGCService } = await import('../runtime-services/modular-resource/tombstone-gc')
-    const { modularResourceService } =
-      await import('../runtime-services/system/modular-resource-service')
-    const persistenceFile = path.join(
-      app.getPath('userData'),
-      'modules',
-      '_pending_tombstones.json'
-    )
-    tombstoneGCService.setPersistenceFile(persistenceFile)
-    setImmediate(() => {
-      modularResourceService.reconcileOnStartup().catch(err => {
-        logger.warn(LogCategory.MAIN, '[Initialization] 插件模块启动期对账自愈异常:', err)
-      })
-    })
-  } catch (err) {
-    logger.warn(LogCategory.MAIN, '[Initialization] 配置 Tombstone 持久化异常:', err)
-  }
-
-  try {
-    const { userTierService } = await import('../runtime-services/user-tier/user-tier-service')
-    await userTierService.initialize()
-  } catch (e) {
-    logger.error(LogCategory.MAIN, '[Initialization] tier 服务初始化失败:', e)
-  }
-
-  // 云端依赖（cloudSyncWorker + ConfigDbManager.syncFromCloud）严格等待 cloudReady 门闸后再触发
-  void import('./startup-gates').then(async ({ gate }) => {
-    const cloudSettlement = await gate('cloudReady')
-    if (cloudSettlement.ok) {
-      cloudSyncWorker.start()
-      ConfigDbManager.getInstance()
-        .syncFromCloud()
-        .catch(err => {
-          logger.error(LogCategory.CONFIG, '数据库初始化后同步云端配置失败:', err)
-        })
-    }
-  })
-}
-
-export async function initDatabaseAndDependentServices(
-  language: LanguageCode,
-  force = false,
-  region?: AppRegion
-): Promise<void> {
-  await initDatabaseCore(language, force, region)
-  await startDatabaseRuntimeWatchers()
-  logger.debug(LogCategory.MAIN, '依赖数据库的业务服务初始化完成')
-}
-
-/**
- * 注册服务健康检查
- *
- * [N3] 周期健康巡检已停用（2026-11-27 决策），systemHealthService.start() 不再恢复；
- * 可用性由各能力用时检查与按需拉起保证，保留以下注册代码作命名防腐。
- */
-export function registerServiceHealthChecks(): void {
-  systemHealthService.registerServiceHealthCheck('database', async () => {
-    try {
-      const isConnected = await databaseService.isConnected()
-      return {
-        name: 'database',
-        status: isConnected ? 'healthy' : 'critical',
-        responseTime: 10,
-        lastCheck: new Date(),
-        details: { connected: isConnected }
-      }
-    } catch (error) {
-      return {
-        name: 'database',
-        status: 'critical',
-        responseTime: 0,
-        lastCheck: new Date(),
-        error: error instanceof Error ? error.message : String(error)
-      }
-    }
-  })
-
-  systemHealthService.registerServiceHealthCheck('ai', async () => {
-    try {
-      if (!globalLlamaIndexService) {
-        return {
-          name: 'ai',
-          status: 'warning',
-          responseTime: 0,
-          lastCheck: new Date(),
-          details: { initialized: false, message: 'AI服务未创建' }
-        }
-      }
-
-      const isInitialized = globalLlamaIndexService.isInitialized()
-      return {
-        name: 'ai',
-        status: isInitialized ? 'healthy' : 'warning',
-        responseTime: 5,
-        lastCheck: new Date(),
-        details: { initialized: isInitialized }
-      }
-    } catch (error) {
-      return {
-        name: 'ai',
-        status: 'critical',
-        responseTime: 0,
-        lastCheck: new Date(),
-        error: error instanceof Error ? error.message : String(error)
-      }
-    }
-  })
-
-  systemHealthService.registerServiceHealthCheck('config', async () => {
-    try {
-      const config = ConfigOrchestrator.getInstance().getConfig()
-      return {
-        name: 'config',
-        status: 'healthy',
-        responseTime: 1,
-        lastCheck: new Date(),
-        details: { configLoaded: true }
-      }
-    } catch (error) {
-      return {
-        name: 'config',
-        status: 'critical',
-        responseTime: 0,
-        lastCheck: new Date(),
-        error: error instanceof Error ? error.message : String(error)
-      }
-    }
-  })
-
-  systemHealthService.registerServiceHealthCheck('core-engine', async () => {
-    try {
-      if (!coreEngine) {
-        return {
-          name: 'core-engine',
-          status: 'warning',
-          responseTime: 0,
-          lastCheck: new Date(),
-          details: { initialized: false, message: '引擎未初始化' }
-        }
-      }
-
-      const isInitialized = coreEngine.isInitialized()
-      const snapshot = coreEngine.getQueueSnapshot()
-
-      return {
-        name: 'core-engine',
-        status: isInitialized ? 'healthy' : 'warning',
-        responseTime: 2,
-        lastCheck: new Date(),
-        details: {
-          initialized: isInitialized,
-          queueStatus: snapshot
-        }
-      }
-    } catch (error) {
-      return {
-        name: 'core-engine',
-        status: 'critical',
-        responseTime: 0,
-        lastCheck: new Date(),
-        error: error instanceof Error ? error.message : String(error)
-      }
-    }
-  })
-
-  logger.debug(LogCategory.MAIN, '服务健康检查注册完成')
+export {
+  registerConfigDbTaxonomySelfHeal,
+  initializeHardwareDetection,
+  initializeLlamaServer,
+  initDatabaseCore,
+  startDatabaseRuntimeWatchers,
+  initDatabaseAndDependentServices,
+  registerServiceHealthChecks
 }
 
 /**
@@ -1588,3 +1065,4 @@ export async function initializeFullServices(): Promise<void> {
 
   return deferredStartupPromise
 }
+
