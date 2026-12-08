@@ -9,7 +9,7 @@
     "de-DE": "Anwendungsstart fehlgeschlagen",
     "fr-FR": "Le démarrage de l'application a échoué",
     "ko-KR": "응용 프로그램 시작 실패",
-    "$files": ["src/electron/main/index.ts(6100-6110)"],
+    "$files": ["src/electron/main/index.ts(6500-6510)"],
     "$id": 32783,
     "$reviewed": {
       "ar-EG": "1f68956b",
@@ -33,7 +33,7 @@
     "de-DE": "Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.",
     "fr-FR": "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
     "ko-KR": "로컬 데이터 초기화 실패,디스크 공간 및 파일 권한을 확인하고 다시 시도하십시오.",
-    "$files": ["src/electron/main/index.ts(26372-26402)"],
+    "$files": ["src/electron/main/index.ts(26772-26802)"],
     "$id": 32784,
     "$reviewed": {
       "ar-EG": "c970f5c5",
@@ -57,7 +57,7 @@
     "de-DE": "Initialisierung des Testmodus fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation du mode test",
     "ko-KR": "테스트 모드 초기화 실패",
-    "$files": ["src/electron/main/index.ts(39396-39409)"],
+    "$files": ["src/electron/main/index.ts(40055-40068)"],
     "$id": 32785,
     "$reviewed": {
       "ar-EG": "f8c5e9e3",
@@ -81,7 +81,7 @@
     "de-DE": "Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.",
     "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
     "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
-    "$files": ["src/electron/main/index.ts(39646-39677)"],
+    "$files": ["src/electron/main/index.ts(40305-40336)"],
     "$id": 32786,
     "$reviewed": {
       "ar-EG": "ce3fab83",
@@ -105,7 +105,7 @@
     "de-DE": "In der Schnittstelle tritt eine Ausnahme auf",
     "fr-FR": "Une exception se produit dans l'interface",
     "ko-KR": "인터페이스에서 예외가 발생했습니다.",
-    "$files": ["src/electron/main/window.ts(4446-4456)"],
+    "$files": ["src/electron/main/window.ts(4659-4669)"],
     "$id": 22350,
     "$reviewed": {
       "ar-EG": "c1a9cbb5",
@@ -129,7 +129,7 @@
     "de-DE": "Der Schnittstellen-Rendering-Prozess wurde beendet und die Anwendung konnte nicht automatisch fortgesetzt werden. Bitte starten Sie die App neu und versuchen Sie es erneut.",
     "fr-FR": "Le processus de rendu de l'interface s'est terminé et l'application n'a pas pu reprendre automatiquement. Veuillez redémarrer l'application et réessayer.",
     "ko-KR": "인터페이스 렌더링 프로세스가 종료되었으며 애플리케이션이 자동으로 재개되지 못했습니다. 앱을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/electron/main/window.ts(4473-4505)"],
+    "$files": ["src/electron/main/window.ts(4686-4718)"],
     "$id": 22351,
     "$reviewed": {
       "ar-EG": "1788d89a",
@@ -153,7 +153,7 @@
     "de-DE": "Abnormale Ursache",
     "fr-FR": "Cause anormale",
     "ko-KR": "비정상적인 원인",
-    "$files": ["src/electron/main/window.ts(4529-4537)"],
+    "$files": ["src/electron/main/window.ts(4742-4750)"],
     "$id": 22352,
     "$reviewed": {
       "ar-EG": "177bb1c1",
@@ -177,7 +177,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/electron/main/window.ts(4858-4866)"],
+    "$files": ["src/electron/main/window.ts(4915-4923)"],
     "$id": 22353,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -201,7 +201,7 @@
     "de-DE": "Die Ressourcen der Anwendungsschnittstelle fehlen (index.html wurde nicht gefunden) und die Schnittstelle kann nicht geladen werden. Bitte installieren Sie diese Anwendung neu oder reparieren Sie sie.",
     "fr-FR": "Les ressources de l'interface de l'application sont manquantes (index.html n'a pas été trouvé) et l'interface ne peut pas être chargée. Veuillez réinstaller ou réparer l'installation de cette application.",
     "ko-KR": "애플리케이션 인터페이스 리소스가 누락되어(index.html을 찾을 수 없음) 인터페이스를 로드할 수 없습니다. 이 애플리케이션을 다시 설치하거나 복구하여 설치하세요.",
-    "$files": ["src/electron/main/window.ts(20711-20761)"],
+    "$files": ["src/electron/main/window.ts(21334-21384)"],
     "$id": 22354,
     "$reviewed": {
       "ar-EG": "e7a9ae89",
@@ -225,7 +225,7 @@
     "de-DE": "Beenden und Migration abbrechen",
     "fr-FR": "Quitter et annuler la migration",
     "ko-KR": "종료하고 마이그레이션 취소",
-    "$files": ["src/electron/main/window.ts(21318-21331)"],
+    "$files": ["src/electron/main/window.ts(21941-21954)"],
     "$id": 35586,
     "$reviewed": {
       "ar-EG": "ebc3d402",
@@ -249,7 +249,7 @@
     "de-DE": "Weiter ausführen",
     "fr-FR": "Maintenir en cours d'exécution",
     "ko-KR": "계속 실행",
-    "$files": ["src/electron/main/window.ts(21334-21342)"],
+    "$files": ["src/electron/main/window.ts(21957-21965)"],
     "$id": 35587,
     "$reviewed": {
       "ar-EG": "f7e55294",
@@ -273,7 +273,7 @@
     "de-DE": "Plugin-Verzeichnis wird migriert",
     "fr-FR": "Migration du répertoire de plugins en cours",
     "ko-KR": "플러그인 디렉터리 마이그레이션 중",
-    "$files": ["src/electron/main/window.ts(21404-21416)"],
+    "$files": ["src/electron/main/window.ts(22027-22039)"],
     "$id": 35588,
     "$reviewed": {
       "ar-EG": "5a2ccdd0",
@@ -297,7 +297,7 @@
     "de-DE": "Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?",
     "fr-FR": "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
     "ko-KR": "디렉터리 마이그레이션이 진행 중입니다. 앱을 닫으면 마이그레이션이 중단되고 복사된 데이터가 자동으로 롤백됩니다. 계속 종료하시겠습니까?",
-    "$files": ["src/electron/main/window.ts(21436-21478)"],
+    "$files": ["src/electron/main/window.ts(22059-22101)"],
     "$id": 35589,
     "$reviewed": {
       "ar-EG": "8c6f5908",
@@ -1276,9 +1276,9 @@
     "fr-FR": "Impossible d'obtenir la fenêtre du navigateur",
     "ko-KR": "브라우저 창을 가져올 수 없습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/window.ts(1020-1033)",
-      "src/electron/main/ipc-handlers/window.ts(546-559)",
-      "src/electron/main/ipc-handlers/window.ts(783-796)"
+      "src/electron/main/ipc-handlers/window.ts(1046-1059)",
+      "src/electron/main/ipc-handlers/window.ts(572-585)",
+      "src/electron/main/ipc-handlers/window.ts(809-822)"
     ],
     "$id": 7681,
     "$reviewed": {

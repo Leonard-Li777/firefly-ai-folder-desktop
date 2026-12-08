@@ -190,7 +190,7 @@ export default {
   '3390': 'Analysis failed: {error}',
   '3392': 'Unknown error',
   '3393': 'Failed to join the analysis queue, please try again',
-  '3415': 'useTheme must be used within a ThemeProvider',
+  '3415': 'UseTheme must be used within a ThemeProvider',
   '3416': 'Cache / Time Consumed',
   '3435': 'Open in system file browser',
   '3540': 'No models loaded',
@@ -12852,6 +12852,18 @@ export default {
   '37322': '03-Papers and Literature',
   '37323': '04-Questions and Exercises',
   '37324': '05-Topics and Research Reports',
+  '37350': 'Installing plugin {percent}%',
+  '37351': 'Installing {count} plugins {percent}%',
+  '37352':
+    'The optional plug-in is being installed in the background. Click to open the plug-in center to view the progress.',
+  '37353':
+    'There are optional plug-ins that have not been installed. Click to open the plug-in center and try again.',
+  '37354': 'Plug-in installation not completed',
+  '37355': 'Hide reminder',
+  '37356': 'The optional plug-in has been installed, click to view the plug-in center',
+  '37357': 'Plug-in is installed',
+  '37358': 'Screen timeline',
+  '37359': 'Click to jump to the time when this screen appears',
   '38069': 'Full process management of home decoration projects',
   '38070':
     'Archives of the entire decoration process from room measurement and design, budget contract to construction acceptance and move-in warranty',

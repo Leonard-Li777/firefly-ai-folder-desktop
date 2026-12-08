@@ -14828,34 +14828,47 @@
       },
       {
         "name": "03-Capturas de pantalla temporales e imágenes de referencia",
+        "conceptCodes": ["omw.03234306.n"],
         "children": [
           {
-            "name": "Capturas de pantalla y chat guardar imágenes"
+            "name": "Capturas de pantalla y chat guardar imágenes",
+            "conceptCodes": ["hownet.000000135085.v", "omw.01038666.v", "omw.03234306.n"]
           },
           {
-            "name": "Grabación de pantalla temporal y materiales de referencia"
+            "name": "Grabación de pantalla temporal y materiales de referencia",
+            "conceptCodes": ["builtin.record_screen", "builtin.reference_picture", "omw.06635509.n"]
           }
         ]
       },
       {
         "name": "04-Facturas y documentos importantes del contrato",
+        "conceptCodes": ["omw.00154433.n"],
         "children": [
           {
-            "name": "Acuerdo de contrato y reembolso factura electrónica"
+            "name": "Acuerdo de contrato y reembolso factura electrónica",
+            "conceptCodes": ["omw.02702656.a", "omw.06516955.n", "omw.06520222.n", "omw.06516782.n"]
           },
           {
-            "name": "Escaneo de documentos personales y credenciales importantes"
+            "name": "Escaneo de documentos personales y credenciales importantes",
+            "conceptCodes": ["builtin.family_documents"]
           }
         ]
       },
       {
         "name": "05-Paquete de instalación de software y paquete comprimido",
+        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
         "children": [
           {
-            "name": "Instaladores de software y accesos directos"
+            "name": "Instaladores de software y accesos directos",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "builtin.shortcut"
+            ]
           },
           {
-            "name": "Paquetes comprimidos y archivos temporales descomprimidos"
+            "name": "Paquetes comprimidos y archivos temporales descomprimidos",
+            "conceptCodes": ["builtin.compressed_archive"]
           }
         ]
       },
@@ -15373,45 +15386,76 @@
     "preset_directory_tree": [
       {
         "name": "01-Paquete de instalación de software",
+        "conceptCodes": ["builtin.installation_package"],
         "children": [
           {
-            "name": "Paquete de instalación de la aplicación"
+            "name": "Paquete de instalación de la aplicación",
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program",
+              "omw.01023636.n"
+            ]
           },
           {
-            "name": "Parches de controladores y sistemas"
+            "name": "Parches de controladores y sistemas",
+            "conceptCodes": ["omw.01181559.v", "builtin.system_maintenance", "builtin.system_files"]
           }
         ]
       },
       {
         "name": "02-Documentos y Libros Electrónicos",
+        "conceptCodes": ["omw.00154433.n", "hownet.000000207706.n"],
         "children": [
           {
-            "name": "Documento de oficina"
+            "name": "Documento de oficina",
+            "conceptCodes": [
+              "hownet.000000060276.v",
+              "omw.00154433.n",
+              "omw.06473563.n",
+              "hownet.000000195814.n"
+            ]
           },
           {
-            "name": "Libros electrónicos y manuales"
+            "name": "Libros electrónicos y manuales",
+            "conceptCodes": ["hownet.000000207706.n", "omw.06269956.n"]
           }
         ]
       },
       {
         "name": "03-Imágenes y audio y video",
+        "conceptCodes": ["omw.03234306.n", "builtin.audio_and_video"],
         "children": [
           {
-            "name": "Imágenes de papel tapiz y material"
+            "name": "Imágenes de papel tapiz y material",
+            "conceptCodes": [
+              "omw.03234306.n",
+              "builtin.design_assets",
+              "builtin.reference_picture",
+              "builtin.photography"
+            ]
           },
           {
-            "name": "Música y video"
+            "name": "Música y video",
+            "conceptCodes": [
+              "omw.00543233.n",
+              "omw.05056386.n",
+              "omw.06277280.n",
+              "builtin.audio_and_video"
+            ]
           }
         ]
       },
       {
         "name": "04-Paquete comprimido e imagen",
+        "conceptCodes": ["builtin.compressed_archive", "builtin.system_image"],
         "children": [
           {
-            "name": "Archivo comprimido"
+            "name": "Archivo comprimido",
+            "conceptCodes": ["builtin.compressed_archive"]
           },
           {
-            "name": "Imagen de disco óptico"
+            "name": "Imagen de disco óptico",
+            "conceptCodes": ["builtin.system_image"]
           }
         ]
       },
@@ -16005,60 +16049,97 @@
     "preset_directory_tree": [
       {
         "name": "01-Atajos de software comunes",
+        "conceptCodes": ["builtin.shortcut", "omw.01023636.n"],
         "children": [
           {
-            "name": "Oficina y chat"
+            "name": "Oficina y chat",
+            "conceptCodes": ["hownet.000000060276.v", "omw.01038666.v", "omw.00154433.n"]
           },
           {
-            "name": "Acceso a Internet y herramientas de descarga"
+            "name": "Acceso a Internet y herramientas de descarga",
+            "conceptCodes": ["builtin.network_communication_tools", "builtin.tools_utilities"]
           },
           {
-            "name": "Diseño y reproducción audiovisual"
+            "name": "Diseño y reproducción audiovisual",
+            "conceptCodes": [
+              "builtin.design_draft",
+              "builtin.design_assets",
+              "builtin.multimedia_support",
+              "builtin.audio_and_video"
+            ]
           },
           {
-            "name": "Juegos y entretenimiento"
+            "name": "Juegos y entretenimiento",
+            "conceptCodes": ["builtin.gaming_entertainment"]
           },
           {
-            "name": "Gadgets del sistema"
+            "name": "Gadgets del sistema",
+            "conceptCodes": [
+              "builtin.system_maintenance",
+              "builtin.tools_utilities",
+              "builtin.data_encryption_security",
+              "omw.01181559.v",
+              "builtin.development_tools"
+            ]
           }
         ]
       },
       {
         "name": "02-Documentos laborales y personales",
+        "conceptCodes": ["omw.00154433.n"],
         "children": [
           {
-            "name": "Contratos y facturas"
+            "name": "Contratos y facturas",
+            "conceptCodes": [
+              "omw.02702656.a",
+              "omw.06516955.n",
+              "omw.06520222.n",
+              "builtin.financial_archives"
+            ]
           },
           {
-            "name": "Informe y resumen"
+            "name": "Informe y resumen",
+            "conceptCodes": ["hownet.000000139592.n", "omw.06473563.n", "hownet.000000195814.n"]
           },
           {
-            "name": "Documentos y certificados"
+            "name": "Documentos y certificados",
+            "conceptCodes": ["builtin.family_documents"]
           },
           {
-            "name": "Notas y memorandos"
+            "name": "Notas y memorandos",
+            "conceptCodes": ["builtin.memo", "builtin.personal_notes"]
           }
         ]
       },
       {
         "name": "03-Capturas de pantalla e imágenes",
+        "conceptCodes": ["omw.03234306.n"],
         "children": [
           {
-            "name": "Capturas de pantalla y grabaciones de pantalla"
+            "name": "Capturas de pantalla y grabaciones de pantalla",
+            "conceptCodes": ["hownet.000000135085.v", "builtin.record_screen"]
           },
           {
-            "name": "Imagen de referencia"
+            "name": "Imagen de referencia",
+            "conceptCodes": [
+              "builtin.reference_picture",
+              "builtin.design_assets",
+              "builtin.photography"
+            ]
           }
         ]
       },
       {
         "name": "04-Paquete de instalación y paquete comprimido",
+        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
         "children": [
           {
-            "name": "Paquete de instalación de software"
+            "name": "Paquete de instalación de software",
+            "conceptCodes": ["builtin.installation_package", "builtin.installation_program"]
           },
           {
-            "name": "Archivo comprimido"
+            "name": "Archivo comprimido",
+            "conceptCodes": ["builtin.compressed_archive"]
           }
         ]
       }
