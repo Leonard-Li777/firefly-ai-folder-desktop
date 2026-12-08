@@ -10,6 +10,7 @@
  */
 
 import { t } from '@app/languages'
+import { concept, normalizeLogicalPath } from '@firefly/shared'
 import type {
   WorkspaceConfigReady,
   BaseAIConfig,
@@ -21,6 +22,8 @@ import type {
 /** 目录树节点定义 */
 export interface DirectoryTreeNode {
   name: string
+  /** 可选受控概念码数组（#162 Pivot-Option A）：经 tag_aliases 按当前语言物化并注入 templateKeywordsMap */
+  conceptCodes?: string[]
   children?: DirectoryTreeNode[]
 }
 
@@ -11799,15 +11802,45 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       },
       {
         name: t('03-临时截图与参考图片'),
-        children: [{ name: t('屏幕截图与聊天保存图片') }, { name: t('临时录屏与参考素材') }]
+        conceptCodes: [concept('图片')],
+        children: [
+          {
+            name: t('屏幕截图与聊天保存图片'),
+            conceptCodes: [concept('截图'), concept('聊天'), concept('图片')]
+          },
+          {
+            name: t('临时录屏与参考素材'),
+            conceptCodes: [concept('录屏'), concept('参考图'), concept('素材')]
+          }
+        ]
       },
       {
         name: t('04-重要合同发票与证件'),
-        children: [{ name: t('合同协议与报销电子发票') }, { name: t('个人证件扫描与重要凭据') }]
+        conceptCodes: [concept('文档')],
+        children: [
+          {
+            name: t('合同协议与报销电子发票'),
+            conceptCodes: [concept('合同'), concept('发票'), concept('收据'), concept('对账单')]
+          },
+          {
+            name: t('个人证件扫描与重要凭据'),
+            conceptCodes: [concept('家庭证件')]
+          }
+        ]
       },
       {
         name: t('05-软件安装包与压缩包'),
-        children: [{ name: t('软件安装程序与快捷方式') }, { name: t('压缩包与已解压临时文件') }]
+        conceptCodes: [concept('安装包'), concept('压缩包')],
+        children: [
+          {
+            name: t('软件安装程序与快捷方式'),
+            conceptCodes: [concept('安装包'), concept('安装程序'), concept('快捷方式')]
+          },
+          {
+            name: t('压缩包与已解压临时文件'),
+            conceptCodes: [concept('压缩包')]
+          }
+        ]
       },
       { name: t('06-旧桌面历史打包存档'), children: [{ name: t('往期桌面文件集中封存') }] }
     ],
@@ -12074,17 +12107,59 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     preset_directory_tree: [
       {
         name: t('01-软件安装包'),
-        children: [{ name: t('应用程序安装包') }, { name: t('驱动与系统补丁') }]
+        conceptCodes: [concept('安装包')],
+        children: [
+          {
+            name: t('应用程序安装包'),
+            conceptCodes: [concept('安装包'), concept('安装程序'), concept('程序')]
+          },
+          {
+            name: t('驱动与系统补丁'),
+            conceptCodes: [concept('驱动'), concept('系统维护'), concept('系统文件')]
+          }
+        ]
       },
       {
         name: t('02-文档与电子书'),
-        children: [{ name: t('办公文档') }, { name: t('电子书与说明书') }]
+        conceptCodes: [concept('文档'), concept('电子书')],
+        children: [
+          {
+            name: t('办公文档'),
+            conceptCodes: [concept('办公'), concept('文档'), concept('表格'), concept('演示文稿')]
+          },
+          {
+            name: t('电子书与说明书'),
+            conceptCodes: [concept('电子书'), concept('论文')]
+          }
+        ]
       },
       {
         name: t('03-图片与音视频'),
-        children: [{ name: t('壁纸与素材图片') }, { name: t('音乐与视频') }]
+        conceptCodes: [concept('图片'), concept('影音')],
+        children: [
+          {
+            name: t('壁纸与素材图片'),
+            conceptCodes: [
+              concept('图片'),
+              concept('设计素材'),
+              concept('参考图'),
+              concept('摄影照片')
+            ]
+          },
+          {
+            name: t('音乐与视频'),
+            conceptCodes: [concept('音乐'), concept('音频'), concept('视频'), concept('影音')]
+          }
+        ]
       },
-      { name: t('04-压缩包与镜像'), children: [{ name: t('压缩文件') }, { name: t('光盘镜像') }] },
+      {
+        name: t('04-压缩包与镜像'),
+        conceptCodes: [concept('压缩包'), concept('系统镜像')],
+        children: [
+          { name: t('压缩文件'), conceptCodes: [concept('压缩包')] },
+          { name: t('光盘镜像'), conceptCodes: [concept('系统镜像')] }
+        ]
+      },
       {
         name: t('05-过期文件待清理'),
         children: [{ name: t('长期未用的旧下载') }, { name: t('重复下载与残留') }]
@@ -12798,30 +12873,90 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     preset_directory_tree: [
       {
         name: t('01-常用软件快捷方式'),
+        conceptCodes: [concept('快捷方式'), concept('程序')],
         children: [
-          { name: t('办公与聊天') },
-          { name: t('上网与下载工具') },
-          { name: t('设计与影音播放') },
-          { name: t('游戏娱乐') },
-          { name: t('系统小工具') }
+          {
+            name: t('办公与聊天'),
+            conceptCodes: [concept('办公'), concept('聊天'), concept('文档')]
+          },
+          {
+            name: t('上网与下载工具'),
+            conceptCodes: [concept('网络通信工具'), concept('工具应用')]
+          },
+          {
+            name: t('设计与影音播放'),
+            conceptCodes: [
+              concept('设计稿'),
+              concept('设计素材'),
+              concept('多媒体音视频支持'),
+              concept('影音')
+            ]
+          },
+          {
+            name: t('游戏娱乐'),
+            conceptCodes: [concept('游戏娱乐')]
+          },
+          {
+            name: t('系统小工具'),
+            conceptCodes: [
+              concept('系统维护'),
+              concept('工具应用'),
+              concept('数据加解密与安全运算'),
+              concept('驱动'),
+              concept('开发工具')
+            ]
+          }
         ]
       },
       {
         name: t('02-工作与个人文档'),
+        conceptCodes: [concept('文档')],
         children: [
-          { name: t('合同票据') },
-          { name: t('报表与总结') },
-          { name: t('证件与证明') },
-          { name: t('便签与备忘') }
+          {
+            name: t('合同票据'),
+            conceptCodes: [concept('合同'), concept('发票'), concept('收据'), concept('财务档案')]
+          },
+          {
+            name: t('报表与总结'),
+            conceptCodes: [concept('报表'), concept('表格'), concept('演示文稿')]
+          },
+          {
+            name: t('证件与证明'),
+            conceptCodes: [concept('家庭证件')]
+          },
+          {
+            name: t('便签与备忘'),
+            conceptCodes: [concept('备忘'), concept('个人笔记')]
+          }
         ]
       },
       {
         name: t('03-截图与图片'),
-        children: [{ name: t('屏幕截图与录屏') }, { name: t('参考图片') }]
+        conceptCodes: [concept('图片')],
+        children: [
+          {
+            name: t('屏幕截图与录屏'),
+            conceptCodes: [concept('截图'), concept('录屏')]
+          },
+          {
+            name: t('参考图片'),
+            conceptCodes: [concept('参考图'), concept('设计素材'), concept('摄影照片')]
+          }
+        ]
       },
       {
         name: t('04-安装包与压缩包'),
-        children: [{ name: t('软件安装包') }, { name: t('压缩文件') }]
+        conceptCodes: [concept('安装包'), concept('压缩包')],
+        children: [
+          {
+            name: t('软件安装包'),
+            conceptCodes: [concept('安装包'), concept('安装程序')]
+          },
+          {
+            name: t('压缩文件'),
+            conceptCodes: [concept('压缩包')]
+          }
+        ]
       }
     ],
     icon_svg:
@@ -20779,9 +20914,12 @@ export function validateWorkflowMediaConsistency(
         `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件` // i18n-disable-line: 构建期内部断言，非用户 UI 文案
       )
     }
-    if (!(
-      final.baseAIConfig.videoAsrDurationSec > 0 || final.baseAIConfig.audioAnalysisDurationSec > 0
-    )) {
+    if (
+      !(
+        final.baseAIConfig.videoAsrDurationSec > 0 ||
+        final.baseAIConfig.audioAnalysisDurationSec > 0
+      )
+    ) {
       throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`) // i18n-disable-line: 构建期内部断言，非用户 UI 文案
     }
   }
@@ -20879,6 +21017,48 @@ export const LOCAL_WORKFLOW_SOURCE = (): Array<{
     preview_tree: null,
     icon_svg: def.icon_svg
   }))
+}
+
+/**
+ * 从官方预置工作流目录树收集声明了 `conceptCodes` 的节点，
+ * 返回 `normalizeLogicalPath(fullPath) -> deduplicated conceptCodes[]` 映射表，
+ * 供批量整理向量编排器按当前语言从 `tag_aliases` 物化注入 `templateKeywordsMap`（#162）。
+ */
+export function buildPresetDirectoryConceptCodesMap(): Map<string, string[]> {
+  const result = new Map<string, Set<string>>()
+
+  const walk = (nodes: DirectoryTreeNode[] | undefined, parentPath: string) => {
+    if (!nodes || nodes.length === 0) return
+    for (const node of nodes) {
+      const seg = (node.name || '').trim()
+      if (!seg) continue
+      const fullPath = parentPath ? `${parentPath}/${seg}` : seg
+      if (node.conceptCodes && node.conceptCodes.length > 0) {
+        const key = normalizeLogicalPath(fullPath)
+        let codeSet = result.get(key)
+        if (!codeSet) {
+          codeSet = new Set<string>()
+          result.set(key, codeSet)
+        }
+        for (const code of node.conceptCodes) {
+          if (code) codeSet.add(code)
+        }
+      }
+      if (node.children && node.children.length > 0) {
+        walk(node.children, fullPath)
+      }
+    }
+  }
+
+  for (const def of getWorkflowDefinitions()) {
+    walk(def.preset_directory_tree, '')
+  }
+
+  const normalized = new Map<string, string[]>()
+  for (const [key, codes] of result) {
+    normalized.set(key, Array.from(codes))
+  }
+  return normalized
 }
 
 /** 兼容别名：与旧事实源工厂签名对齐 */

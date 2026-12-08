@@ -19,6 +19,7 @@ import {
   type MediaDomainKey
 } from '@firefly/core-engine'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
+import { buildPresetDirectoryConceptCodesMap } from '../../config/local-workflow-source'
 import { databaseService } from '../database/database-service'
 import { normalizeSupportedLocale } from '../database/database'
 import { OmniService } from '../system/omni-service'
@@ -299,6 +300,104 @@ export class OrganizeVectorMatchOrchestrator {
   }
 
   /**
+   * 按当前语言将预置模板目录节点声明的受控概念码物化为关键词并合并至 templateKeywordsMap（#162 Pivot-Option A）。
+   * - 优先查询 SQLite `tag_aliases` 中当前语言（targetLocale）的词形；
+   * - 若无 DB 或未命中 `tag_aliases`，安全回退至 `getCanonicalConceptName(code)`；
+   * - 与调用方显式传入的 `callerTemplateKeywordsMap` 去重合并，调用方关键词优先。
+   */
+  public materializePresetTemplateKeywords(
+    db: Database.Database | null | undefined,
+    locale: string,
+    candidatePaths: string[],
+    callerTemplateKeywordsMap?: Record<string, string[]>
+  ): Record<string, string[]> {
+    const merged: Record<string, string[]> = {}
+    if (callerTemplateKeywordsMap) {
+      for (const [k, v] of Object.entries(callerTemplateKeywordsMap)) {
+        if (Array.isArray(v) && v.length > 0) {
+          merged[k] = [...v]
+        }
+      }
+    }
+    if (!candidatePaths || candidatePaths.length === 0) {
+      return merged
+    }
+
+    const presetCodesByNormPath = buildPresetDirectoryConceptCodesMap()
+    const pathToCodes = new Map<string, string[]>()
+    const allNeededCodes = new Set<string>()
+
+    for (const p of candidatePaths) {
+      const norm = normalizeLogicalPath(p)
+      const codes = presetCodesByNormPath.get(norm)
+      if (codes && codes.length > 0) {
+        pathToCodes.set(p, codes)
+        for (const c of codes) allNeededCodes.add(c)
+      }
+    }
+
+    if (allNeededCodes.size === 0) {
+      return merged
+    }
+
+    const targetLocale = normalizeSupportedLocale(locale || 'zh-CN')
+    const codeToLemmas = new Map<string, Set<string>>()
+
+    if (db) {
+      try {
+        const hasTagAliases = Boolean(
+          db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_aliases'").get()
+        )
+        if (hasTagAliases) {
+          const rows = db
+            .prepare(
+              `SELECT tag_code, lemma FROM tag_aliases
+               WHERE locale = ?
+                 AND tag_code IN (SELECT value FROM json_each(?))`
+            )
+            .all(targetLocale, JSON.stringify(Array.from(allNeededCodes))) as Array<{
+            tag_code: string
+            lemma: string | null
+          }>
+          for (const row of rows) {
+            const lemma = (row.lemma || '').trim()
+            if (!lemma) continue
+            let set = codeToLemmas.get(row.tag_code)
+            if (!set) {
+              set = new Set<string>()
+              codeToLemmas.set(row.tag_code, set)
+            }
+            set.add(lemma)
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[OrganizeVectorMatchOrchestrator] 查询 tag_aliases 物化预设目录受控概念失败: ${err?.message ?? err}`
+        )
+      }
+    }
+
+    for (const [rawPath, codes] of pathToCodes) {
+      const dedup = new Set<string>(merged[rawPath] || [])
+      for (const code of codes) {
+        const aliases = codeToLemmas.get(code)
+        if (aliases && aliases.size > 0) {
+          for (const lemma of aliases) dedup.add(lemma)
+        } else {
+          const canonical = getCanonicalConceptName(code)
+          if (canonical) dedup.add(canonical)
+        }
+      }
+      if (dedup.size > 0) {
+        merged[rawPath] = Array.from(dedup)
+      }
+    }
+
+    return merged
+  }
+
+  /**
    * 增量整理目录质心融合：直查 virtual_directory_files（排 .keep 与未归类哨兵）
    */
   private async fuseExistingDirectoryCentroids(
@@ -528,13 +627,20 @@ export class OrganizeVectorMatchOrchestrator {
       const omni = this.getOmni()
 
       // 2.1 目录路径向量（先查 pathVectorCache，未命中分批 64 动态超时调用 batchEmbedText）
+      // 物化预置模板受控概念锚点并合并至 templateKeywordsMap（#162 Pivot-Option A）
+      const effectiveTemplateKeywordsMap = this.materializePresetTemplateKeywords(
+        db,
+        currentLang,
+        paths,
+        request.templateKeywordsMap
+      )
       const missingPathPrompts: { path: string; prompt: string; cacheKey: string }[] = []
       for (const p of paths) {
         if (injectedPathVectors[p]) continue
         const prompt = buildDirectoryPrompt(
           p,
           request.identityName,
-          request.templateKeywordsMap?.[p]
+          effectiveTemplateKeywordsMap[p]
         )
         const cacheKey = `${activeProfile}:${activeDim}:${prompt}`
         const cached = this.pathVectorCache.get(cacheKey)
