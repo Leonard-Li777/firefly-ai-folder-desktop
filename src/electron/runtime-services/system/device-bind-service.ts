@@ -1,646 +1,64 @@
 // @doc-anchor: docs/specs/user-membership-and-multi-device-management-spec.md#44-已登录设备离线冷启动与-30-天软提示
 // @doc-anchor: docs/specs/user-based-invitation-and-mandatory-email-binding-spec.md
 import os from 'os'
-import fs from 'node:fs'
-import path from 'node:path'
 import crypto from 'crypto'
-import { app, safeStorage } from 'electron'
-import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import {
-  API_ERROR_CODES,
-  logger,
-  LogCategory,
-  getSharedSchemaName,
-  parseApiError,
-  parseFunctionInvokeError,
-  type ApiErrorCode,
-  type ApiErrorParams
+API_ERROR_CODES,
+logger,
+LogCategory,
+getSharedSchemaName,
+parseApiError,
+parseFunctionInvokeError,
+type ApiErrorCode,
+type ApiErrorParams
 } from '@firefly/shared'
 import { SystemIdentityService } from './system-identity-service'
-import { RemoteConfigService } from './remote-config-service'
-import { createSupabaseClient } from './supabase-client-factory'
-import { ConfigOrchestrator } from '../../config/config-orchestrator'
-import { SupabaseClient } from '@supabase/supabase-js'
 import { getMainWindow } from '../../main/window'
 import {
-  isRegionConfirmed,
-  resolveAppRegion,
-  resolveAuthTargetRegion,
-  beginAuthAttempt,
-  getCurrentAuthAttempt,
-  isCurrentAttempt,
-  getAuthAbortSignal,
-  setPendingDeviceToken,
-  type AppRegion
+isRegionConfirmed,
+resolveAppRegion,isCurrentAttempt,
+getAuthAbortSignal
 } from '../../main/worktree-env'
 
-/**
- * 统一映射桌面端平台枚举：Windows 下 `win32` 映射为 `windows`，避免撞数据库 `devices.platform` CHECK 约束
- */
-export function normalizeDevicePlatform(
-  platform: NodeJS.Platform | string = process.platform
-): string {
-  return platform === 'win32' ? 'windows' : platform
+import { DeviceBindServiceBase } from './device-bind-service/device-bind-base'
+import {
+normalizeDevicePlatform,
+type DeviceBindStatus,
+type UnseatedSessionStatus,
+type DeviceBindCodeResult,
+type PollBindResultResponse,
+type SeatedDeviceItem,
+type ListSeatedDevicesResponse,
+type SeatDeviceResponse,
+type SendEmailOtpResponse,
+type CompleteEmailBindingResponse
+} from './device-bind-service/types'
+
+export {
+  normalizeDevicePlatform,
+  type DeviceBindStatus,
+  type UnseatedSessionStatus,
+  type DeviceBindCodeResult,
+  type PollBindResultResponse,
+  type SeatedDeviceItem,
+  type ListSeatedDevicesResponse,
+  type SeatDeviceResponse,
+  type SendEmailOtpResponse,
+  type CompleteEmailBindingResponse
 }
 
-export interface DeviceBindStatus {
-  success: boolean
-  bound: boolean
-  requires_device_token?: boolean
-  slot_index?: number
-  account_tier?: string
-  device_tier?: string
-  status?: 'active' | 'unclaimed' | 'unbound' | 'bound_token_required'
-  device_consumed_invitation?: boolean
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface UnseatedSessionStatus {
-  unseated: boolean
-  seated?: boolean
-  sessionToken?: string
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface DeviceBindCodeResult {
-  success: boolean
-  code?: string
-  pollSecret?: string
-  imageDataUrl?: string
-  expiresAt?: string
-  deviceLabel?: string
-  platform?: string
-  machineIdTail?: string
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface PollBindResultResponse {
-  success: boolean
-  status?: 'pending' | 'bound' | 'need_evict' | 'requires_email_binding' | 'expired' | 'error'
-  bind_session_token?: string
-  session_expires_at?: string
-  device_token?: string
-  session_id?: string
-  seated?: boolean
-  user?: {
-    id: string
-    ref_code?: string
-    email_canonical?: string
-  }
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface SeatedDeviceItem {
-  id: string
-  machine_id_tail: string
-  slot_index: number
-  device_label: string
-  platform: string
-  is_locked: boolean
-  zombie_exempt?: boolean
-  bound_at: string
-  last_seen_at?: string
-  is_current_machine: boolean
-}
-
-export interface ListSeatedDevicesResponse {
-  success: boolean
-  devices?: SeatedDeviceItem[]
-  slot_limit?: number
-  active_count?: number
-  monthly_unbind_limit?: number
-  monthly_unbind_remaining?: number
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface SeatDeviceResponse {
-  success: boolean
-  seated?: boolean
-  takeover?: boolean
-  need_evict?: boolean
-  slot_index?: number
-  monthly_unbind_limit?: number
-  monthly_unbind_remaining?: number
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface SendEmailOtpResponse {
-  success: boolean
-  cooldown_seconds?: number
-  expires_in_seconds?: number
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export interface CompleteEmailBindingResponse {
-  success: boolean
-  status?: string
-  seated?: boolean
-  need_evict?: boolean
-  contact_channel?: 'email' | 'wechat_oa'
-  device_token?: string
-  user?: {
-    id: string
-    ref_code?: string
-    email_canonical?: string
-    contact_channel?: 'email' | 'wechat_oa'
-  }
-  invitation_result?: {
-    success: boolean
-    error_code?: ApiErrorCode | (string & {})
-    params?: ApiErrorParams
-    message?: string
-  }
-  error_code?: ApiErrorCode | (string & {})
-  params?: ApiErrorParams
-  message?: string
-}
-
-export class DeviceBindService {
+export class DeviceBindService extends DeviceBindServiceBase {
   private static instance: DeviceBindService | null = null
-  /**
-   * 独立未入座（unseated）凭据槽内存缓存：
-   * 满槽 SLOT_LIMIT_REACHED 返回的临时 device_token 仅驻留此独立槽位（并经 safeStorage 加密落盘），
-   * 绝不覆盖既有 30 天正式 seated 凭据（DEVICE_AUTH_TOKEN），也绝不下发给渲染进程。
-   */
-  private unseatedDeviceToken: string | null = null
-  private unseatedTokenLoaded = false
 
-  private constructor() {}
+  private constructor() {
+    super()
+  }
 
   public static getInstance(): DeviceBindService {
     if (!DeviceBindService.instance) {
       DeviceBindService.instance = new DeviceBindService()
     }
     return DeviceBindService.instance
-  }
-
-  private getClient(): SupabaseClient {
-    const sharedClient = RemoteConfigService.getInstance().getSupabaseClient()
-    if (sharedClient) {
-      return sharedClient
-    }
-    const identityService = SystemIdentityService.getInstance()
-    return createSupabaseClient(
-      WORKSPACE_CONSTANTS.SUPABASE_URL,
-      WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
-      identityService.getMachineId(),
-      identityService.getSignature()
-    )
-  }
-
-  /**
-   * 尝试无损读取 Edge Function 4xx/5xx 响应体中的业务附加字段（如 need_evict / monthly_unbind_*），
-   * 避免消耗 error.context.json() 影响 parseFunctionInvokeError 解析。
-   */
-  private async peekFunctionErrorExtras(error: any): Promise<Record<string, any> | null> {
-    try {
-      const ctx = error?.context
-      if (ctx && typeof ctx.clone === 'function') {
-        const parsed = await ctx.clone().json()
-        if (parsed && typeof parsed === 'object') {
-          return parsed
-        }
-      }
-    } catch {
-      // ignore clone/parse errors; parseFunctionInvokeError will handle the primary body
-    }
-    return null
-  }
-
-  /**
-   * 获取独立 unseated 凭据加密存储文件路径（位于当前 worktree 隔离后的 userData 目录）
-   */
-  private getUnseatedTokenFilePath(): string | null {
-    try {
-      if (typeof app !== 'undefined' && typeof app?.getPath === 'function') {
-        const userDataDir = app.getPath('userData')
-        if (userDataDir) {
-          return path.join(userDataDir, '.intl-unseated-token.enc')
-        }
-      }
-    } catch {
-      // 单测或非完整 Electron 环境下回退至纯内存槽位
-    }
-    return null
-  }
-
-  /**
-   * 持久化满槽未入座（unseated）临时凭据至独立 safeStorage 槽位，不覆盖既有 seated DEVICE_AUTH_TOKEN
-   */
-  public async setUnseatedDeviceToken(token: string): Promise<void> {
-    const trimmed = (token || '').trim()
-    this.unseatedDeviceToken = trimmed.length > 0 ? trimmed : null
-    this.unseatedTokenLoaded = true
-
-    const filePath = this.getUnseatedTokenFilePath()
-
-    try {
-      if (!this.unseatedDeviceToken) {
-        if (filePath) {
-          await fs.promises.unlink(filePath).catch((err: any) => {
-            if (err?.code !== 'ENOENT') throw err
-          })
-        }
-        return
-      }
-      if (
-        typeof safeStorage !== 'undefined' &&
-        typeof safeStorage?.isEncryptionAvailable === 'function' &&
-        safeStorage.isEncryptionAvailable()
-      ) {
-        if (!filePath) return
-        await fs.promises.mkdir(path.dirname(filePath), { recursive: true })
-        const encrypted = safeStorage.encryptString(this.unseatedDeviceToken)
-        await fs.promises.writeFile(filePath, encrypted)
-      } else {
-        logger.warn(
-          LogCategory.SYSTEM,
-          '[DeviceBindService] safeStorage 不可用，unseated 凭据仅驻留内存，不落明文盘'
-        )
-        if (filePath) {
-          await fs.promises.unlink(filePath).catch((err: any) => {
-            if (err?.code !== 'ENOENT') throw err
-          })
-        }
-      }
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 持久化独立 unseated 凭据槽异常:', err)
-    }
-  }
-
-  /**
-   * 异步懒加载独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
-   */
-  private async ensureUnseatedDeviceTokenLoaded(): Promise<string | null> {
-    if (!this.unseatedTokenLoaded) {
-      this.unseatedTokenLoaded = true
-      const filePath = this.getUnseatedTokenFilePath()
-      if (
-        filePath &&
-        typeof safeStorage !== 'undefined' &&
-        typeof safeStorage?.isEncryptionAvailable === 'function' &&
-        safeStorage.isEncryptionAvailable()
-      ) {
-        try {
-          const raw = await fs.promises.readFile(filePath)
-          if (raw.length > 0) {
-            const decrypted = safeStorage.decryptString(raw)
-            this.unseatedDeviceToken = decrypted.trim() || null
-          }
-        } catch (err: any) {
-          if (err?.code !== 'ENOENT') {
-            logger.warn(
-              LogCategory.SYSTEM,
-              '[DeviceBindService] 读取独立 unseated 凭据槽异常:',
-              err
-            )
-          }
-          this.unseatedDeviceToken = null
-        }
-      }
-    }
-    return this.unseatedDeviceToken
-  }
-
-  /**
-   * 读取内存中的独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
-   */
-  public getUnseatedDeviceToken(): string | null {
-    return this.unseatedDeviceToken
-  }
-
-  /**
-   * 仅清理独立 unseated 凭据槽（绝不触碰既有 30 天正式 seated DEVICE_AUTH_TOKEN）
-   */
-  public async clearUnseatedDeviceToken(): Promise<void> {
-    this.unseatedDeviceToken = null
-    this.unseatedTokenLoaded = true
-    const filePath = this.getUnseatedTokenFilePath()
-    if (!filePath) return
-    try {
-      await fs.promises.unlink(filePath).catch((err: any) => {
-        if (err?.code !== 'ENOENT') throw err
-      })
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理独立 unseated 凭据槽异常:', err)
-    }
-  }
-
-  /**
-   * 安全持久化正式 seated 设备凭据 (Windows 平台通过 safeStorage 自动加密，直写 ConfigOrchestrator 单一事实源)
-   */
-  public async setDeviceToken(token: string): Promise<void> {
-    try {
-      await ConfigOrchestrator.getInstance().updateValue('DEVICE_AUTH_TOKEN', token)
-    } catch (err) {
-      logger.error(LogCategory.SYSTEM, '[DeviceBindService] 持久化 DEVICE_AUTH_TOKEN 异常:', err)
-      throw err
-    }
-  }
-
-  public getDeviceToken(): string | null {
-    try {
-      const token = ConfigOrchestrator.getInstance().getValue('DEVICE_AUTH_TOKEN') as string
-      return token && token.trim().length > 0 ? token : null
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 读取 DEVICE_AUTH_TOKEN 异常:', err)
-      return null
-    }
-  }
-
-  /**
-   * 单点解析本次认证目标区域与云端 Schema（Spec §3.3 / Ticket 03）
-   */
-  private getTargetRegion(): AppRegion {
-    return resolveAuthTargetRegion({ isAccountBound: Boolean(this.getDeviceToken()) })
-  }
-
-  private getTargetSchema(): string {
-    return getSharedSchemaName({ region: this.getTargetRegion() })
-  }
-
-  private ensureActiveAttemptId(targetRegion: AppRegion): number {
-    const existing = getCurrentAuthAttempt()
-    if (existing && existing.targetRegion === targetRegion) {
-      return existing.attemptId
-    }
-    return beginAuthAttempt({
-      targetRegion,
-      isAccountBound: Boolean(this.getDeviceToken())
-    }).attemptId
-  }
-
-  /**
-   * 凭据延迟落盘铁律（Spec §2.3 / Ticket 03）：
-   * 当区域未确认或认证目标区域与当前活跃区域不一致时，严禁直调 setDeviceToken() 写盘，
-   * 改为暂存至主进程内存 AuthAttemptSnapshot.pendingDeviceToken（不下发渲染层），
-   * 交由 region:confirmAndActivate 按 persist-first 顺序落盘。
-   */
-  private async commitOrStageSeatedDeviceToken(
-    token: string,
-    targetRegion: AppRegion,
-    attemptId?: number
-  ): Promise<{ staged: boolean; stale: boolean; attemptId?: number }> {
-    if (attemptId !== undefined && !isCurrentAttempt(attemptId)) {
-      logger.debug(
-        LogCategory.SYSTEM,
-        `[DeviceBindService] 忽略过期认证尝试的凭据写入 (attemptId=${attemptId})`
-      )
-      return { staged: false, stale: true, attemptId }
-    }
-    const shouldDefer = !isRegionConfirmed() || targetRegion !== resolveAppRegion()
-    if (shouldDefer) {
-      const activeAttemptId = attemptId ?? this.ensureActiveAttemptId(targetRegion)
-      const ok = setPendingDeviceToken(activeAttemptId, token)
-      if (!ok) {
-        return { staged: false, stale: true, attemptId: activeAttemptId }
-      }
-      logger.info(
-        LogCategory.SYSTEM,
-        `[DeviceBindService] 区域未确认或跨区认证，凭据已暂存至主进程内存槽 (attemptId=${activeAttemptId}, targetRegion=${targetRegion})`
-      )
-      return { staged: true, stale: false, attemptId: activeAttemptId }
-    }
-    await this.setDeviceToken(token)
-    return { staged: false, stale: false, attemptId }
-  }
-
-  /**
-   * 仅清理正式 seated 设备凭据（仅供退出登录 / 解绑本机 / 正式会话失效时内部调用）
-   */
-  private async clearSeatedDeviceToken(): Promise<void> {
-    try {
-      await ConfigOrchestrator.getInstance().updateValue('DEVICE_AUTH_TOKEN', '')
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理 DEVICE_AUTH_TOKEN 异常:', err)
-    }
-  }
-
-  /**
-   * 供换绑弹窗「改用其他账号登录」调用：严格仅清理独立 unseated 凭据槽，绝不误删既有 30 天 seated 凭据
-   */
-  public async clearDeviceToken(): Promise<void> {
-    await this.clearUnseatedDeviceToken()
-  }
-
-  /**
-   * 安全持久化绑定会话凭据 (供阶段二邮箱绑定使用)
-   */
-  public async setBindSessionToken(token: string): Promise<void> {
-    try {
-      await ConfigOrchestrator.getInstance().updateValue('BIND_SESSION_TOKEN', token)
-    } catch (err) {
-      logger.error(LogCategory.SYSTEM, '[DeviceBindService] 持久化 BIND_SESSION_TOKEN 异常:', err)
-      throw err
-    }
-  }
-
-  public getBindSessionToken(): string | null {
-    try {
-      const token = ConfigOrchestrator.getInstance().getValue('BIND_SESSION_TOKEN') as string
-      return token && token.trim().length > 0 ? token : null
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 读取 BIND_SESSION_TOKEN 异常:', err)
-      return null
-    }
-  }
-
-  /**
-   * 清理绑定会话凭据
-   */
-  public async clearBindSessionToken(): Promise<void> {
-    try {
-      await ConfigOrchestrator.getInstance().updateValue('BIND_SESSION_TOKEN', '')
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理 BIND_SESSION_TOKEN 异常:', err)
-    }
-  }
-
-  /**
-   * 重置绑定状态回退至阶段一微信扫码（清理本地失效的 BIND_SESSION_TOKEN）
-   */
-  public async resetToQr(): Promise<void> {
-    await this.clearBindSessionToken()
-  }
-
-  /**
-   * 检查本地是否存在有效且尚未消费的 BIND_SESSION_TOKEN
-   */
-  public hasActiveBindSession(): boolean {
-    const token = this.getBindSessionToken()
-    return !!token && token.trim().length > 0
-  }
-
-  /**
-   * 检查本地是否存在尚未入席（seated=false）的活跃会话：
-   * 1. 优先检查独立 unseated 凭据槽（国际版满槽换绑），过期时仅清理 unseated 槽，绝不误删既有 seated 凭据；
-   * 2. 若无独立 unseated 凭据，再检查既有 DEVICE_AUTH_TOKEN（兼容国内版存量未入席会话）；
-   * 3. 统一透传 schema 与 region；国际版场景绝不向渲染进程回传 token 明文。
-   */
-  public async getUnseatedSession(): Promise<UnseatedSessionStatus> {
-    const unseatedToken = await this.ensureUnseatedDeviceTokenLoaded()
-    const isFromUnseatedSlot = !!unseatedToken
-    const token = unseatedToken || this.getDeviceToken()
-    if (!token) {
-      return { unseated: false }
-    }
-
-    const region = this.getTargetRegion()
-    const attemptId = this.ensureActiveAttemptId(region)
-    const authSignal = getAuthAbortSignal()
-    try {
-      const client = this.getClient()
-      const schema = getSharedSchemaName({ region })
-      const { data, error } = await client.functions.invoke('seat-device', {
-        headers: {
-          authorization: `Bearer ${token}`
-        },
-        body: {
-          action: 'status',
-          schema,
-          region
-        }
-      })
-
-      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
-      }
-
-      if (error) {
-        const parsed = await parseFunctionInvokeError(data, error)
-        const errCode = parsed.error_code
-        if (
-          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
-          errCode === API_ERROR_CODES.UNAUTHORIZED ||
-          errCode === API_ERROR_CODES.DEVICE_UNBOUND ||
-          errCode === API_ERROR_CODES.USER_INVALID
-        ) {
-          if (isFromUnseatedSlot) {
-            await this.clearUnseatedDeviceToken()
-          } else {
-            await this.clearSeatedDeviceToken()
-          }
-          return { unseated: false, error_code: errCode }
-        }
-        logger.warn(
-          LogCategory.SYSTEM,
-          '[DeviceBindService] getUnseatedSession 调用失败:',
-          parsed.debug_message || error.message
-        )
-        return {
-          unseated: false,
-          error_code: errCode,
-          ...(parsed.params ? { params: parsed.params } : {})
-        }
-      }
-
-      if (data?.success) {
-        // 若独立 unseated 凭据已被云端标记为入座，按延迟落盘规则提升为正式凭据或暂存内存槽
-        if (isFromUnseatedSlot && data.seated) {
-          const commitRes = await this.commitOrStageSeatedDeviceToken(token, region, attemptId)
-          if (commitRes.stale) {
-            return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
-          }
-          if (!commitRes.staged) {
-            await this.clearUnseatedDeviceToken()
-          }
-        }
-        return {
-          unseated: !data.seated,
-          seated: !!data.seated,
-          // 仅国内版存量路径保留向后兼容字段；国际版/独立 unseated 槽绝不下发 token 明文给渲染层
-          sessionToken: !isFromUnseatedSlot && !data.seated && region === 'cn' ? token : undefined
-        }
-      }
-
-      const parsed = parseApiError(data)
-      return {
-        unseated: false,
-        error_code: parsed.error_code,
-        ...(parsed.params ? { params: parsed.params } : {})
-      }
-    } catch (err: any) {
-      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
-      }
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] getUnseatedSession 异常:', err)
-      const parsed = parseApiError(null, err)
-      return {
-        unseated: false,
-        error_code: parsed.error_code,
-        ...(parsed.params ? { params: parsed.params } : {})
-      }
-    }
-  }
-
-  /**
-   * 查询当前设备在云端的绑定状态 (Resolve-on-Read)
-   */
-  public async getDeviceBindStatus(): Promise<DeviceBindStatus> {
-    try {
-      const machineId = SystemIdentityService.getInstance().getMachineId()
-      if (!machineId) {
-        return { success: false, bound: false, error_code: API_ERROR_CODES.MACHINE_ID_MISSING }
-      }
-
-      const client = this.getClient()
-      const schema = this.getTargetSchema()
-      const { data, error } = await (client as any).schema(schema).rpc('rpc_get_device_snapshot', {
-        p_machine_id: machineId
-      })
-
-      if (error) {
-        logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 查询设备绑定状态失败:', error)
-        const parsed = parseApiError(data, error)
-        return {
-          success: false,
-          bound: false,
-          error_code: parsed.error_code,
-          ...(parsed.params ? { params: parsed.params } : {})
-        }
-      }
-
-      // 失败封闭（fail-closed）：云端虽有该 machine_id 的活跃绑定槽位，但未通过 x-device-token 校验
-      // （例如清理 userData / 本地凭据丢失或失效）时返回 bound_token_required + requires_device_token=true。
-      // 此时本地未持有有效登录会话，bound 必须判为 false，强制触发重新登录取回 device_token。
-      const requiresDeviceToken =
-        data?.requires_device_token === true || data?.status === 'bound_token_required'
-      const isAuthenticatedBound = !!data?.bound && !requiresDeviceToken
-
-      return {
-        success: true,
-        bound: isAuthenticatedBound,
-        requires_device_token: requiresDeviceToken,
-        slot_index: data?.slot_index,
-        account_tier: data?.account_tier ?? data?.effective_tier,
-        device_tier: data?.device_tier ?? data?.effective_tier,
-        status: data?.status,
-        device_consumed_invitation: !!data?.device_consumed_invitation
-      }
-    } catch (err: any) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 异常:', err)
-      const parsed = parseApiError(null, err)
-      return {
-        success: false,
-        bound: false,
-        error_code: parsed.error_code,
-        ...(parsed.params ? { params: parsed.params } : {})
-      }
-    }
   }
 
   /**
@@ -1602,3 +1020,4 @@ export class DeviceBindService {
     }
   }
 }
+
