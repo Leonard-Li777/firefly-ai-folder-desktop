@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, getFileNameFromPath } from '@firefly/shared'
 import { FileItem, DirectoryItem } from '@firefly/types'
 import { FileList } from '../FileList'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
 import { FileDetailsPanel } from '../FileDetailsPanel'
 import { FilePreviewPanel } from '../FilePreviewPanel'
-import { SplitPreviewPanel } from '../SplitPreviewPanel'
+import { SplitPreviewPanel, UnsupportedPreviewHint } from '../SplitPreviewPanel'
+import { isDirectoryLikeItem } from '../utils/item-type'
 import { SplitPane } from '../../common/SplitPane'
 import { EmptyState } from '../../common/EmptyState'
 import { Loading } from '../../common/Loading'
@@ -319,11 +320,33 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
 
   const currentFile = useMemo(() => {
     const item = activeItem || (selectedFiles.length === 1 ? selectedFiles[0] : null)
-    if (item && !('isDirectory' in item && item.isDirectory)) {
+    if (item && !isDirectoryLikeItem(item)) {
       return item as FileItem
     }
     return null
   }, [activeItem, selectedFiles])
+
+  // 与下方分栏预览同步 effect 严格同源（仅消费 activeItem，不经 currentFile 回退 selectedFiles[0]），
+  // 防止切 Tab 或切虚拟目录后残留旧不可预览文件卡片。
+  const unsupportedPreviewFile = useMemo<UnsupportedPreviewHint | null>(() => {
+    const item = activeItem
+    if (!item || isDirectoryLikeItem(item)) return null
+    const filePath = (item as any).originalPath || item.path
+    if (!filePath) return null
+    const fileName =
+      (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
+    const ext = resolvePreviewExtension({
+      filePath,
+      extension: (item as any).extension,
+      fileName
+    })
+    if (getPreviewRouteType(ext) !== 'unsupported') return null
+    return {
+      filePath,
+      fileName,
+      extension: ext
+    }
+  }, [activeItem])
 
   const getSelectedFiles = useCallback((): FileItem[] => {
     if (externalGetSelectedFiles) return externalGetSelectedFiles()
@@ -336,15 +359,14 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
       const splitState = usePreviewOverlayStore.getState()
       const pageMode = splitState.pageStates[pageId]?.mode ?? 'split'
       if (pageMode === 'split') {
+        const hasPagePreview =
+          Boolean(splitState.pageStates[pageId]?.filePath) ||
+          (splitState.activePageId === pageId && Boolean(splitState.filePath))
         const item = activeItem
-        if (
-          item &&
-          (item.path || (item as any).originalPath) &&
-          !('isDirectory' in item && item.isDirectory)
-        ) {
+        if (item && (item.path || (item as any).originalPath) && !isDirectoryLikeItem(item)) {
           const filePath = (item as any).originalPath || item.path
           const fileName =
-            (item as any).smartName || item.name || filePath.split(/[\\/]/).pop() || ''
+            (item as any).smartName || item.name || getFileNameFromPath(filePath) || ''
           const ext = resolvePreviewExtension({
             filePath,
             extension: (item as any).extension,
@@ -370,10 +392,10 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                 highlightRange: targetHighlightRange
               })
             }
-          } else if (splitState.activePageId === pageId && splitState.filePath) {
+          } else if (hasPagePreview) {
             splitState.clearPreview(pageId)
           }
-        } else if (splitState.activePageId === pageId && splitState.filePath) {
+        } else if (hasPagePreview) {
           splitState.clearPreview(pageId)
         }
       }
@@ -617,6 +639,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                       >
                         <SplitPreviewPanel
                           pageId={targetPageId}
+                          unsupportedFile={unsupportedPreviewFile}
                           onClose={() =>
                             closePanel(
                               targetPageId,

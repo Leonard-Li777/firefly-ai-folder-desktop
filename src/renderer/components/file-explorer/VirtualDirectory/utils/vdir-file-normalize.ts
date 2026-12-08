@@ -22,14 +22,18 @@ export function normalizeVirtualDirectoryFile(f: any): any {
       parsedTags = []
     }
   }
+  const baseName = getFileNameFromPath(originalPath) || ''
+  const dotIdx = baseName.lastIndexOf('.')
+  const extension =
+    dotIdx > 0 && dotIdx < baseName.length - 1 ? '.' + baseName.slice(dotIdx + 1).toLowerCase() : ''
   return {
     id: f?.fileId ?? f?.id,
     path: originalPath,
     // 树节点在 getTreeChildren 中已把 name 改写为智能文件名，这里优先取回物理文件名，
     // 保证与 FileList 条目字段语义一致（name=物理名、smartName=智能名）。
-    name: f?._rawName || f?.name || getFileNameFromPath(originalPath) || 'unknown',
+    name: f?._rawName || f?.name || baseName || 'unknown',
     size: f?.size || 0,
-    extension: '.' + (originalPath?.split('.').pop()?.toLowerCase() || ''),
+    extension,
     isFile: true,
     fileFingerprint: f?.fileFingerprint,
     originalPath,

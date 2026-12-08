@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
 import { LogCategory, logger } from '@firefly/shared'
-import { t } from '@app/languages'
-import { toast } from '../../../common/Toast'
+import { openFileExternally } from '../../utils/open-file-externally'
 import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
 import { getPreviewRouteType, resolvePreviewExtension } from '../../../../lib/preview-utils'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
@@ -111,22 +110,7 @@ export function ensurePreviewPanelOpen(pageId?: string): void {
     .openPanel(pageId, PANEL_IDS.PREVIEW, effectiveWorkspaceId, effectiveWorkspaceConfig)
 }
 
-/**
- * 使用系统默认应用打开外部文件，统一上报错误日志与大白话提示
- */
-export async function openFileExternally(filePath: string): Promise<void> {
-  if (!filePath) return
-  try {
-    if (window.electronAPI?.utils?.openFileWithDefaultApp) {
-      await window.electronAPI.utils.openFileWithDefaultApp(filePath)
-    }
-  } catch (error: any) {
-    logger.error(LogCategory.RENDERER, '打开文件失败:', error)
-    const message =
-      error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') || String(error)
-    toast.error(t('打开文件失败: {message}', { message }))
-  }
-}
+export { openFileExternally }
 
 export interface UseFileItemActionsParams {
   item: any

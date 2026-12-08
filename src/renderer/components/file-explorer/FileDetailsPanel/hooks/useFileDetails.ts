@@ -6,6 +6,7 @@ import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
 import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { notifyEnqueueResult } from '../../../../utils/enqueue-notifier'
+import { isDirectoryLikeItem } from '../../utils/item-type'
 
 /** 单文件/目录分析详情客户端 LRU 缓存（命中时 0ms 秒开，后台静默校验更新） */
 const DETAILS_CACHE_MAX = 60
@@ -83,12 +84,8 @@ export function useFileDetails(
   const analysisResultRef = useRef<any>(null)
   analysisResultRef.current = analysisResult
 
-  // isDirectory 兼容两种对象：FileItem（有 isDirectory 字段）和虚拟目录树节点（有 isFile 字段）
-  const isDirectory = item
-    ? (item as any).isFile === true
-      ? false
-      : 'isDirectory' in item && item.isDirectory
-    : !!workspaceDirectoryPath
+  // isDirectory 兼容两种对象：FileItem（有 isDirectory 字段）和虚拟目录树节点（有 subdirectories/files 且无 isFile: true）
+  const isDirectory = item ? isDirectoryLikeItem(item) : !!workspaceDirectoryPath
 
   const refreshAnalysis = useCallback(
     async (options?: { bypassCache?: boolean }) => {

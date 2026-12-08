@@ -505,31 +505,40 @@ export const usePreviewOverlayStore = create<PreviewOverlayState>((set, get) => 
 
   /** 清空预览内容但不改变页面模式（用于单击不可预览文件时回到提示页面） */
   clearPreview: pageId => {
-    setCurrentVideoPlaybackTime(undefined)
     const state = get()
-    if (pageId && state.activePageId !== pageId && !state.filePath) return
-    if (
-      !state.filePath &&
-      !state.fileName &&
-      !state.extension &&
-      state.activePageId === (pageId || '')
-    )
+    const pageHasFile = Boolean(pageId && state.pageStates[pageId]?.filePath)
+    const isTopLevelTarget = !pageId || state.activePageId === pageId
+    const topLevelHasFile = Boolean(state.filePath || state.fileName || state.extension)
+
+    if (!pageId) {
+      if (!topLevelHasFile && state.activePageId === '') return
+    } else if (!pageHasFile && (!isTopLevelTarget || !topLevelHasFile)) {
       return
+    }
+
+    if (isTopLevelTarget) {
+      setCurrentVideoPlaybackTime(undefined)
+    }
 
     set({
-      filePath: '',
-      fileName: '',
-      extension: '',
-      currentTime: undefined,
-      highlightRange: undefined,
-      activePageId: pageId || '',
-      // 同步清空页面独立状态中的文件信息
+      ...(isTopLevelTarget
+        ? {
+            filePath: '',
+            fileName: '',
+            extension: '',
+            currentTime: undefined,
+            highlightRange: undefined,
+            activePageId: pageId || ''
+          }
+        : {}),
+      // 同步清空目标页面独立状态中的文件信息（不误伤其他活跃页顶层状态）
       ...(pageId
         ? {
             pageStates: {
               ...state.pageStates,
               [pageId]: {
                 ...state.pageStates[pageId],
+                mode: state.pageStates[pageId]?.mode ?? loadPagePreviewMode(pageId),
                 filePath: '',
                 fileName: '',
                 extension: '',

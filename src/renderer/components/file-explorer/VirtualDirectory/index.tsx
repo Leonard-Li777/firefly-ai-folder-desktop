@@ -70,7 +70,6 @@ export const VirtualDirectory: React.FC = () => {
     vdirSlotLimit,
     treeData,
     selectedNode,
-    setSelectedNode,
     rootNode,
     sidebarCollapsed,
     setSidebarCollapsed,
@@ -106,6 +105,9 @@ export const VirtualDirectory: React.FC = () => {
     fileListDirectories,
     handleFileListFileSelect,
     handleFileListDirectoryChange,
+    selectVirtualFile,
+    selectVirtualDirectory,
+    clearVirtualSelection,
     isSplitView,
     currentWorkspaceDirectoryPath,
     virtualBasePath,
@@ -264,10 +266,10 @@ export const VirtualDirectory: React.FC = () => {
                   treeData={treeData}
                   rootNode={rootNode}
                   selectedNode={selectedNode}
-                  setSelectedNode={setSelectedNode}
                   activeItem={activeItem}
-                  setActiveItem={setActiveItem}
-                  setSelectedFileListFiles={setSelectedFileListFiles}
+                  onSelectVirtualFile={selectVirtualFile}
+                  onSelectVirtualDirectory={selectVirtualDirectory}
+                  onClearVirtualSelection={clearVirtualSelection}
                   fileListFiles={fileListFiles}
                   sidebarCollapsed={sidebarCollapsed}
                   setSidebarCollapsed={setSidebarCollapsed}
@@ -434,6 +436,7 @@ export const VirtualDirectory: React.FC = () => {
                                 showOrganizeButton={false}
                                 unionMode={unionMode}
                                 isDetailsUnavailable={!currentWorkspaceDirectory}
+                                showPreviewPanel={isSplitView}
                                 pageId={PAGE_IDS.VIRTUAL_DIRECTORY}
                                 currentPath={location.pathname}
                               />

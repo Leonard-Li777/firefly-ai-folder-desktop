@@ -1,18 +1,20 @@
 import React, { useMemo, useCallback } from 'react'
 import { getFileNameFromPath } from '@firefly/shared'
 import { VirtualDirectoryNode } from '@firefly/types'
-import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
-import { PAGE_IDS } from '../../../../constants/page-ids'
-import { normalizeVirtualDirectoryFile } from '../utils/vdir-file-normalize'
+
+/** 原生路径安全比较（禁止比较层做分隔符归一化） */
+function isPathEqualSafe(p1: string, p2: string): boolean {
+  const fn = window.electronAPI?.utils?.isPathEqual
+  return fn ? fn(p1, p2) : p1 === p2
+}
 
 interface UseKeyboardNavigationProps {
   treeData: VirtualDirectoryNode[]
   rootNode?: VirtualDirectoryNode | null
   expandedKeys: Set<string>
   activeItem: any | null
-  setActiveItem: (item: any | null) => void
-  setSelectedNode: (node: VirtualDirectoryNode | null) => void
-  setSelectedFileListFiles: (files: any[]) => void
+  onSelectVirtualFile: (fileNode: any, parentNode?: VirtualDirectoryNode | null | 'ROOT') => void
+  onSelectVirtualDirectory: (dirNode: VirtualDirectoryNode) => void
   fileListFiles: any[]
 }
 
@@ -21,16 +23,13 @@ export const findParentDirectoryForFile = (
   rootNode: VirtualDirectoryNode | null | undefined,
   fileNode: any
 ): VirtualDirectoryNode | null | 'ROOT' => {
-  const isPathEqual =
-    window.electronAPI?.utils?.isPathEqual ||
-    ((p1: string, p2: string) => p1 === p2 || p1.replace(/\\/g, '/') === p2.replace(/\\/g, '/'))
   const filePath = fileNode.originalPath || fileNode.path
   const fileId = fileNode.fileId || fileNode.id
 
   if (rootNode?.rootFiles) {
     const isRootFile = rootNode.rootFiles.some((f: any) => {
       if (fileId && (f.fileId === fileId || f.id === fileId)) return true
-      if (filePath && f.originalPath && isPathEqual(f.originalPath, filePath)) return true
+      if (filePath && f.originalPath && isPathEqualSafe(f.originalPath, filePath)) return true
       return false
     })
     if (isRootFile) return 'ROOT'
@@ -41,7 +40,7 @@ export const findParentDirectoryForFile = (
       if (node.files) {
         const match = node.files.some((f: any) => {
           if (fileId && (f.fileId === fileId || f.id === fileId)) return true
-          if (filePath && f.originalPath && isPathEqual(f.originalPath, filePath)) return true
+          if (filePath && f.originalPath && isPathEqualSafe(f.originalPath, filePath)) return true
           return false
         })
         if (match) return node
@@ -62,9 +61,8 @@ export const useKeyboardNavigation = ({
   rootNode,
   expandedKeys,
   activeItem,
-  setActiveItem,
-  setSelectedNode,
-  setSelectedFileListFiles,
+  onSelectVirtualFile,
+  onSelectVirtualDirectory,
   fileListFiles
 }: UseKeyboardNavigationProps) => {
   // 将树节点扁平化为可见的有序列表（按展开状态），用于键盘导航
@@ -77,13 +75,15 @@ export const useKeyboardNavigation = ({
         if (expandedKeys.has(key) && node.subdirectories) {
           traverse(node.subdirectories)
         }
-        // 展开状态下也加入文件
+        // 展开状态下也加入文件（与 VirtualDirectorySidebar 保持一致，保留 _rawName / _rawSmartName）
         if (expandedKeys.has(key) && node.files) {
           for (const f of node.files) {
             result.push({
               ...f,
               isFile: true,
-              name: f.smartName || getFileNameFromPath(f.originalPath) || 'unknown',
+              _rawName: f.name,
+              _rawSmartName: f.smartName,
+              name: f.smartName || f.name || getFileNameFromPath(f.originalPath) || 'unknown',
               subdirectories: [],
               files: []
             })
@@ -95,7 +95,7 @@ export const useKeyboardNavigation = ({
     return result
   }, [treeData, expandedKeys])
 
-  // 树目录键盘导航处理
+  // 树目录键盘导航处理（纯选区派发，分栏预览交由 FileExplorerLayout 单一驱动源同步）
   const handleTreeKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
@@ -108,13 +108,9 @@ export const useKeyboardNavigation = ({
       if (activeItem) {
         currentIndex = flatVisibleNodes.findIndex(node => {
           if ((node as any).isFile) {
-            const isPathEqual =
-              window.electronAPI?.utils?.isPathEqual ||
-              ((p1: string, p2: string) =>
-                p1 === p2 || p1.replace(/\\/g, '/') === p2.replace(/\\/g, '/'))
             const p1 = (node as any).originalPath
             const p2 = (activeItem as any).originalPath
-            return p1 && p2 ? isPathEqual(p1, p2) : p1 === p2
+            return p1 && p2 ? isPathEqualSafe(p1, p2) : p1 === p2
           }
           return node === activeItem
         })
@@ -132,56 +128,24 @@ export const useKeyboardNavigation = ({
 
       if ((nextNode as any).isFile) {
         const parentRes = findParentDirectoryForFile(treeData, rootNode, nextNode)
-        if (parentRes === 'ROOT') {
-          setSelectedNode(null)
-        } else if (parentRes) {
-          setSelectedNode(parentRes)
-        }
-
-        // 优先从 fileListFiles 中找到对应的文件对象（确保有 path 属性供 FileList 使用）
-        const { isPathEqual } = window.electronAPI!.utils
+        // 优先从 fileListFiles 中命中已归一化文件对象，未命中时交由 onSelectVirtualFile 统一归一化
         const origPath = (nextNode as any).originalPath
         const matchedFile = origPath
-          ? fileListFiles.find(f => f.path && isPathEqual(f.path, origPath))
+          ? fileListFiles.find(f => f.path && isPathEqualSafe(f.path, origPath))
           : undefined
-        if (matchedFile) {
-          setActiveItem(matchedFile)
-          setSelectedFileListFiles([matchedFile])
-        } else {
-          // 与目录树点击、FileList 点击共用同一归一化：缺 path/extension 会让属性面板与选中态失联
-          const formatted = normalizeVirtualDirectoryFile(nextNode)
-          setActiveItem(formatted)
-          setSelectedFileListFiles([formatted])
-        }
+        onSelectVirtualFile(matchedFile ?? nextNode, parentRes)
       } else {
-        setActiveItem(nextNode)
-        setSelectedNode(nextNode)
-        setSelectedFileListFiles([])
-      }
-
-      // 分栏预览模式下，单击可预览文件则切换预览
-      const splitState = usePreviewOverlayStore.getState()
-      const pageMode = splitState.pageStates[PAGE_IDS.VIRTUAL_DIRECTORY]?.mode ?? 'split'
-      if (pageMode === 'split' && (nextNode as any).isFile) {
-        const filePath = (nextNode as any).originalPath
-        if (filePath) {
-          const ext = filePath.split('.').pop() || ''
-          splitState.openPreview(
-            filePath,
-            (nextNode as any).name || (nextNode as any).smartName || '',
-            ext,
-            PAGE_IDS.VIRTUAL_DIRECTORY
-          )
-        }
+        onSelectVirtualDirectory(nextNode)
       }
     },
     [
       activeItem,
       flatVisibleNodes,
       fileListFiles,
-      setActiveItem,
-      setSelectedNode,
-      setSelectedFileListFiles
+      treeData,
+      rootNode,
+      onSelectVirtualFile,
+      onSelectVirtualDirectory
     ]
   )
 

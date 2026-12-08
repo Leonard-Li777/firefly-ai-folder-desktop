@@ -14,10 +14,7 @@ import {
 } from '@firefly/types'
 import { DimensionTreeSidebar } from '../../DimensionTreeSidebar'
 import { useSettingsStore } from '../../../../stores/settings-store'
-import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation'
-import { PAGE_IDS } from '../../../../constants/page-ids'
-import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
-import { normalizeVirtualDirectoryFile } from '../utils/vdir-file-normalize'
+import { useKeyboardNavigation, findParentDirectoryForFile } from '../hooks/useKeyboardNavigation'
 
 export interface VirtualDirectorySidebarProps {
   virtualDirectories: VirtualDirectoryType[]
@@ -41,10 +38,10 @@ export interface VirtualDirectorySidebarProps {
   treeData: VirtualDirectoryNode[]
   rootNode: VirtualDirectoryNode | null
   selectedNode: VirtualDirectoryNode | null
-  setSelectedNode: (node: VirtualDirectoryNode | null) => void
   activeItem: any | null
-  setActiveItem: (item: any | null) => void
-  setSelectedFileListFiles: (files: any[]) => void
+  onSelectVirtualFile: (fileNode: any, parentNode?: VirtualDirectoryNode | null | 'ROOT') => void
+  onSelectVirtualDirectory: (dirNode: VirtualDirectoryNode) => void
+  onClearVirtualSelection: (nextActiveItem?: any | null) => void
   fileListFiles: any[]
   sidebarCollapsed: boolean
   setSidebarCollapsed: (collapsed: boolean) => void
@@ -80,10 +77,10 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
     treeData,
     rootNode,
     selectedNode,
-    setSelectedNode,
     activeItem,
-    setActiveItem,
-    setSelectedFileListFiles,
+    onSelectVirtualFile,
+    onSelectVirtualDirectory,
+    onClearVirtualSelection,
     fileListFiles,
     sidebarCollapsed,
     setSidebarCollapsed,
@@ -108,9 +105,8 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
       rootNode,
       expandedKeys,
       activeItem,
-      setActiveItem,
-      setSelectedNode,
-      setSelectedFileListFiles,
+      onSelectVirtualFile,
+      onSelectVirtualDirectory,
       fileListFiles
     })
 
@@ -149,7 +145,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
             title={t('文件目录')}
             onClick={() => {
               setVdirSidebarTab('directory')
-              setActiveItem(selectedNode)
+              onClearVirtualSelection(selectedNode)
             }}
             className={cn(
               'flex-1 min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
@@ -165,7 +161,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
             title={t('分类维度')}
             onClick={() => {
               setVdirSidebarTab('dimensions')
-              setActiveItem(null)
+              onClearVirtualSelection(null)
             }}
             className={cn(
               'flex-1 min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
@@ -270,78 +266,12 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                 }}
                 onSelect={(_: any, node: VirtualDirectoryNode) => {
                   if ((node as any).isFile) {
-                    const { isPathEqual } = window.electronAPI!.utils
-                    const filePath = (node as any).originalPath || (node as any).path
-                    const fileId = (node as any).fileId || (node as any).file_id || (node as any).id
-
-                    // 查找文件对应的父级目录节点
-                    let parentNode: VirtualDirectoryNode | null | 'ROOT' = null
-                    if (
-                      rootNode?.rootFiles?.some(
-                        f =>
-                          f.fileId === fileId ||
-                          f.id === fileId ||
-                          (filePath && f.originalPath && isPathEqual(f.originalPath, filePath))
-                      )
-                    ) {
-                      parentNode = 'ROOT'
-                    } else {
-                      const searchDir = (
-                        dirs: VirtualDirectoryNode[]
-                      ): VirtualDirectoryNode | null => {
-                        for (const d of dirs) {
-                          if (
-                            d.files?.some(
-                              f =>
-                                f.fileId === fileId ||
-                                f.id === fileId ||
-                                (filePath &&
-                                  f.originalPath &&
-                                  isPathEqual(f.originalPath, filePath))
-                            )
-                          ) {
-                            return d
-                          }
-                          if (d.subdirectories && d.subdirectories.length > 0) {
-                            const found = searchDir(d.subdirectories)
-                            if (found) return found
-                          }
-                        }
-                        return null
-                      }
-                      parentNode = searchDir(treeData)
-                    }
-
-                    // 树节点是快照原始记录（只有 fileId/originalPath），必须归一化为与右侧 FileList 同源的
-                    // FileItem 形状，否则属性面板缺 path、缩略图与迷你预览失效、列表选中态也无法匹配。
-                    const normalizedFile = normalizeVirtualDirectoryFile(node)
-                    if (parentNode === 'ROOT') {
-                      setSelectedNode(rootNode)
-                    } else if (parentNode) {
-                      setSelectedNode(parentNode)
-                    }
-                    setSelectedFileListFiles([normalizedFile])
-                    setActiveItem(normalizedFile)
-
-                    // 与 FileList / 键盘导航入口保持一致：分栏模式下一次点击直接驱动预览，
-                    // 不再依赖 FileExplorerLayout 的同步效应（该效应受 showPreviewPanel 门控）。
-                    const splitState = usePreviewOverlayStore.getState()
-                    const pageMode =
-                      splitState.pageStates[PAGE_IDS.VIRTUAL_DIRECTORY]?.mode ?? 'split'
-                    const targetPath = normalizedFile.path
-                    if (pageMode === 'split' && targetPath) {
-                      splitState.openPreview(
-                        targetPath,
-                        normalizedFile.smartName || normalizedFile.name || '',
-                        normalizedFile.extension?.replace(/^\./, '') || '',
-                        PAGE_IDS.VIRTUAL_DIRECTORY
-                      )
-                    }
+                    const parentNode = findParentDirectoryForFile(treeData, rootNode, node)
+                    // 原子更新选区与 activeItem；分栏预览同步由 FileExplorerLayout 单一驱动源负责，
+                    // 彻底避免侧边栏对不可预览文件（如 .lnk）先 openPreview 再被布局层 clearPreview 引发抖动。
+                    onSelectVirtualFile(node, parentNode)
                   } else {
-                    setSelectedNode(node)
-                    // 与 FileList 目录切换保持一致：进入目录即清空文件选中集，避免把原始快照记录当成选中文件
-                    setSelectedFileListFiles([])
-                    setActiveItem(node)
+                    onSelectVirtualDirectory(node)
 
                     // 点击目录节点时，自动展开/折叠
                     setExpandedKeys(prev => {
