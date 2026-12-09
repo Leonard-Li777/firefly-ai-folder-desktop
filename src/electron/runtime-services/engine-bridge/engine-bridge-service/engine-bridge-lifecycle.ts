@@ -76,6 +76,20 @@ export function sanitizeEngineError(
 }
 
 export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin {
+  /** 严格单调递增的子进程纪元计数器（永不复用），隔离跨代际停机意图与崩溃自愈 */
+  protected spawnEpoch = 0
+  /** 被明确下达主动停机意图的具体进程纪元 */
+  protected intentStopEpoch = 0
+  /** 最近一次主动停机意图写入时间戳（ms，配合 60s 上限兜底） */
+  protected intentStopAt = 0
+
+  protected abstract markIntentionalStop(epoch?: number): void
+  protected abstract scheduleCrashHeal(
+    deploying: boolean,
+    exitCode: number | null,
+    exitEpoch?: number
+  ): Promise<void>
+
   /**
    * 确保引擎在线：在线则直接复用；离线则尝试静默拉起（受熔断器保护）
    * @param options.force 显式启动（用户点击）时跳过熔断冷却，避免「点了没反应」
@@ -299,6 +313,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         env
       })
       this.process = child
+      const childEpoch = ++this.spawnEpoch
+      this.lastSelfKillAt = 0
       this.lastSpawnedExePath = exePath
       this.attachStdoutReadyListener(child)
       child.unref()
@@ -372,7 +388,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         // 非预期退出（非主动停止 / 非热部署）时自愈一次。
         // 2026-10-22 事故：引擎以 0xC0000005 崩溃后无人拉起，分析队列 166 个文件
         // 全部连接被拒，直到用户手动点开引擎面板才恢复。
-        void this.scheduleCrashHeal(deploying, code)
+        void this.scheduleCrashHeal(deploying, code, childEpoch)
       })
 
       // 等待引擎就绪（支持 stdout FIREFLY_READY 即时唤醒 + /api/engine/status 兜底）
@@ -669,7 +685,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
    * 请求引擎优雅退出（不影响引擎管理面板自启），随后清理自己拉起的进程
    */
   public async shutdown(): Promise<{ ok: boolean }> {
-    // 用户显式停用引擎：撤销待执行的崩溃自愈，避免 8s 后被自己重新拉起
+    // 用户显式停用引擎：同步标记主动停机意图并撤销待执行的崩溃自愈，避免 8s 后被自己重新拉起
+    this.markIntentionalStop(this.spawnEpoch)
     if (this.autoHealTimer) {
       clearTimeout(this.autoHealTimer)
       this.autoHealTimer = null
