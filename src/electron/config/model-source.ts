@@ -14,7 +14,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
   models: [
     {
       id: 'unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL',
-      name: `Qwen3.5-0.8B`,
+      name: `Qwen 3.5 0.8B (${t('轻量识图')})`,
       company: 'unsloth',
       parameterSize: '0.8B',
       intelligenceLevel: 3,
@@ -33,7 +33,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'fast',
         quality: 'high'
       },
-      tags: [t('多模态'), t('识图')],
+      tags: [t('轻量'), t('支持CPU运行'), t('极速'), t('多模态')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
@@ -41,7 +41,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL',
-      name: `Qwen3.5-0.8B`,
+      name: `Qwen 3.5 0.8B (${t('轻量识图')})`,
       company: 'unsloth',
       parameterSize: '0.8B',
       intelligenceLevel: 3,
@@ -60,7 +60,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'fast',
         quality: 'high'
       },
-      tags: [t('多模态'), t('识图')],
+      tags: [t('轻量'), t('支持CPU运行'), t('极速'), t('多模态')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048

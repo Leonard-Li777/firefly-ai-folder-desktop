@@ -974,7 +974,6 @@ export default {
   '7354': 'Libro separado',
   '7357': 'Sin cortar',
   '7358': 'Extra',
-  '7359': 'Presentado',
   '7360': 'Versión abreviada',
   '7361': 'Oferta especial',
   '7362': 'Estado de publicación y liberación de los documentos.',
@@ -1772,7 +1771,6 @@ export default {
   '9451': 'Descripción del contenido',
   '9457': 'Al mismo tiempo',
   '9458': 'Orden',
-  '9475': 'Reconocimiento de imágenes ligero',
   '9476': 'Audio de soporte',
   '9481': 'Potencia visual compacta',
   '9483': 'Todoterreno',
@@ -3275,7 +3273,6 @@ export default {
   '20125': 'Error al unirse a la cola de análisis: {message}',
   '20126':
     'No se ha llevado a cabo un análisis en profundidad de IA, presione el nombre del archivo',
-  '20142': 'La inteligencia más baja, pero puede leer imágenes.',
   '20143': 'Tamaño pequeño',
   '20144': 'Mejor',
   '20145': 'Versión sin censura de MiniCPM5 1B: tamaño ultracompacto, solo análisis de texto.',
@@ -4539,8 +4536,6 @@ export default {
   '23175': 'Ampliar el ajuste',
   '23176': 'Número máximo de capturas de pantalla para un solo vídeo',
   '23177': 'Abierto',
-  '23178':
-    '(Se recomiendan entre 40 y 60 fotografías para uso diario, y se pueden ajustar a 120 y 240 fotografías para una búsqueda detallada de materiales)',
   '23179':
     'Cuántos fotogramas clave se pueden extraer de un solo vídeo y enviarlos a la IA para su comprensión. Cuantas más capturas de pantalla capture, es menos probable que se pierda tomas detalladas en videos largos, pero el tiempo que lleva ordenarlas y analizarlas por primera vez aumentará en consecuencia.',
   '23180': 'El cambio de lentes captura la agudeza',
@@ -10952,8 +10947,6 @@ export default {
   '32293': 'Reglas de acceso e inclusión de archivos.',
   '32689': 'El servicio de IA está temporalmente ocupado, inténtelo de nuevo más tarde',
   '32690': 'Las etiquetas de IA no están disponibles',
-  '32691':
-    'El archivo de imagen o vídeo está dañado y no se puede completar el reconocimiento visual',
   '32692': 'Debe actualizar la aplicación para continuar usando la etiqueta AI',
   '32693': 'El servicio de reconocimiento visual devolvió un error; inténtelo de nuevo más tarde',
   '32694': 'El reconocimiento visual falló temporalmente; inténtelo de nuevo más tarde',
@@ -13145,6 +13138,18 @@ export default {
   '37503':
     'El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.',
   '37504': 'La finalización en segundo plano se ha pausado manualmente',
+  '37517': 'Modelo de código abierto Qwen3.5-0.8B.',
+  '37518':
+    'Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento de pantalla.',
+  '37519':
+    'El formato de archivo no es compatible o está dañado y no se puede completar el reconocimiento de pantalla.',
+  '37520': 'Presentado',
+  '37521': 'Por tiempo',
+  '37522': 'Todas las etiquetas',
+  '37523': 'Modo de visualización de la línea de tiempo de la pantalla',
+  '37532': 'Reconocimiento de imágenes ligero',
+  '37533':
+    '(Se recomiendan entre 24 y 40 fotografías para uso diario, y se pueden ajustar a 120 y 240 fotografías para una búsqueda detallada de materiales)',
   '38069': 'Gestión completa del proceso de proyectos de decoración del hogar.',
   '38070':
     'Archivos de todo el proceso de decoración, desde la medición y el diseño de la habitación, el contrato presupuestario hasta la aceptación de la construcción y la garantía de mudanza.',

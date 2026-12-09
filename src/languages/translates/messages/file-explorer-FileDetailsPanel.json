@@ -1236,7 +1236,7 @@
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsPinnedBanner.tsx(3202-3209)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/TagList.tsx(5783-5790)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/TagList.tsx(7422-7429)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20516-20523)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(19180-19187)"
     ],
     "$id": 8381,
     "$reviewed": {
@@ -6085,8 +6085,7 @@
     "fr-FR": "Indicateurs techniques",
     "ko-KR": "기술 지표",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8166-8174)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8226-8234)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8148-8156)"
     ],
     "$id": 8442,
     "$reviewed": {
@@ -6112,8 +6111,7 @@
     "fr-FR": "Évaluation esthétique",
     "ko-KR": "미적 평가",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8778-8786)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8838-8846)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8353-8361)"
     ],
     "$id": 8443,
     "$reviewed": {
@@ -6139,8 +6137,7 @@
     "fr-FR": "Valeur du contenu",
     "ko-KR": "내용 가치",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(9390-9398)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(9450-9458)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8556-8564)"
     ],
     "$id": 8444,
     "$reviewed": {
@@ -6166,8 +6163,7 @@
     "fr-FR": "Intégrité",
     "ko-KR": "완전성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(10000-10007)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(10059-10066)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8762-8769)"
     ],
     "$id": 8445,
     "$reviewed": {
@@ -6193,7 +6189,7 @@
     "fr-FR": "Actualité",
     "ko-KR": "시의성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(10524-10531)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(8970-8977)"
     ],
     "$id": 8446,
     "$reviewed": {
@@ -6219,7 +6215,7 @@
     "fr-FR": "Description de l'évaluation multimodale",
     "ko-KR": "다중 모드 평가에 대한 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(11176-11187)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(9840-9851)"
     ],
     "$id": 21278,
     "$reviewed": {
@@ -6245,7 +6241,7 @@
     "fr-FR": "Description de la dérivation de notation",
     "ko-KR": "점수 유도 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(12405-12415)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(11069-11079)"
     ],
     "$id": 21279,
     "$reviewed": {
@@ -6271,7 +6267,7 @@
     "fr-FR": "Aucune note disponible (veuillez cliquer sur \"Réanalyser\" ci-dessous pour obtenir la note)",
     "ko-KR": "평가 데이터 없음 (하단의 \"재분석\"을 클릭하여 가져오세요)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(13501-13527)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(12165-12191)"
     ],
     "$id": 8447,
     "$reviewed": {
@@ -6297,7 +6293,7 @@
     "fr-FR": "Aucun résultat de reconnaissance OCR pour l'instant",
     "ko-KR": "아직 OCR 인식 결과가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(14484-14499)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(13148-13163)"
     ],
     "$id": 9545,
     "$reviewed": {
@@ -6323,7 +6319,7 @@
     "fr-FR": "Pas encore de texte de transcription vocale",
     "ko-KR": "아직 음성 전사 텍스트가 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(15493-15505)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(14157-14169)"
     ],
     "$id": 19983,
     "$reviewed": {
@@ -6349,7 +6345,7 @@
     "fr-FR": "Pas encore de données sur les paroles",
     "ko-KR": "아직 가사 데이터가 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(16496-16506)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(15160-15170)"
     ],
     "$id": 19984,
     "$reviewed": {
@@ -6375,7 +6371,7 @@
     "fr-FR": "Étiquettes de type",
     "ko-KR": "유형 태그",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20082-20090)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(18746-18754)"
     ],
     "$id": 8448,
     "$reviewed": {
@@ -6401,7 +6397,7 @@
     "fr-FR": "Décrire",
     "ko-KR": "설명하다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20155-20161)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(18819-18825)"
     ],
     "$id": 8449,
     "$reviewed": {
@@ -6427,7 +6423,7 @@
     "fr-FR": "Type MIME",
     "ko-KR": "MIME 유형",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20230-20240)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(18894-18904)"
     ],
     "$id": 8450,
     "$reviewed": {
@@ -6453,7 +6449,7 @@
     "fr-FR": "Extension",
     "ko-KR": "확대",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20303-20310)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(18967-18974)"
     ],
     "$id": 8451,
     "$reviewed": {
@@ -6479,7 +6475,7 @@
     "fr-FR": "Regroupement de fichiers",
     "ko-KR": "파일 그룹화",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20379-20387)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(19043-19051)"
     ],
     "$id": 8452,
     "$reviewed": {
@@ -6505,7 +6501,7 @@
     "fr-FR": "Que ce soit du texte",
     "ko-KR": "텍스트 여부",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(20448-20456)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(19112-19120)"
     ],
     "$id": 8453,
     "$reviewed": {
@@ -6531,8 +6527,8 @@
     "fr-FR": "Oui",
     "ko-KR": "예",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21281-21286)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(25327-25332)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(19945-19950)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(23991-23996)"
     ],
     "$id": 8454,
     "$reviewed": {
@@ -6558,8 +6554,8 @@
     "fr-FR": "Non",
     "ko-KR": "아니오",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21290-21295)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(25336-25341)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(19954-19959)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(24000-24005)"
     ],
     "$id": 8455,
     "$reviewed": {
@@ -6585,7 +6581,7 @@
     "fr-FR": "Encodage de texte",
     "ko-KR": "텍스트 인코딩",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(23079-23087)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21743-21751)"
     ],
     "$id": 11247,
     "$reviewed": {
@@ -6611,7 +6607,7 @@
     "fr-FR": "Nombre de caractères",
     "ko-KR": "문자 수",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(23154-23161)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21818-21825)"
     ],
     "$id": 11248,
     "$reviewed": {
@@ -6637,7 +6633,7 @@
     "fr-FR": "Nombre de lignes",
     "ko-KR": "라인 수",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(23229-23235)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21893-21899)"
     ],
     "$id": 11249,
     "$reviewed": {
@@ -6662,7 +6658,7 @@
     "fr-FR": "Nombre de mots",
     "ko-KR": "단어 수",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(23303-23309)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(21967-21973)"
     ],
     "$id": 11250,
     "$reviewed": {

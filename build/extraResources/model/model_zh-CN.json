@@ -5,7 +5,7 @@
   "models": [
     {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
-      "name": "Qwen3.5-0.8B",
+      "name": "Qwen 3.5 0.8B (轻量识图)",
       "company": "unsloth",
       "parameterSize": "0.8B",
       "intelligenceLevel": 3,
@@ -24,7 +24,7 @@
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["多模态", "识图"],
+      "tags": ["轻量", "支持CPU运行", "极速", "多模态"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -32,7 +32,7 @@
     },
     {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
-      "name": "Qwen3.5-0.8B",
+      "name": "Qwen 3.5 0.8B (轻量识图)",
       "company": "unsloth",
       "parameterSize": "0.8B",
       "intelligenceLevel": 3,
@@ -51,7 +51,7 @@
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["多模态", "识图"],
+      "tags": ["轻量", "支持CPU运行", "极速", "多模态"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048

@@ -979,7 +979,6 @@ export default {
   '7354': 'Separates Buch',
   '7357': 'Ungeschnitten',
   '7358': 'Extra',
-  '7359': 'Hervorgehoben',
   '7360': 'Kurzfassung',
   '7361': 'Sonderangebot',
   '7362': 'Veröffentlichungs- und Freigabestatus von Dokumenten',
@@ -1785,7 +1784,6 @@ export default {
   '9451': 'Inhaltsbeschreibung',
   '9457': 'Gleichzeitig',
   '9458': 'Befehl',
-  '9475': 'Leichte Bilderkennung',
   '9476': 'Unterstützt Audio',
   '9481': 'Kompaktes Vision-Kraftpaket',
   '9483': 'Allround',
@@ -3284,7 +3282,6 @@ export default {
   '20122': 'Letzte Ausnahmen',
   '20125': 'Fehler beim Beitritt zur Analysewarteschlange: {message}',
   '20126': 'AI eingehende Analyse wurde nicht durchgeführt, drücken Sie den Dateinamen',
-  '20142': 'Die geringste Intelligenz, kann aber Bilder lesen.',
   '20143': 'Kleine Größe',
   '20144': 'Besser',
   '20145': 'Unzensierte Version von MiniCPM5 1B — extrem kompakt, nur für Textanalyse.',
@@ -4552,8 +4549,6 @@ export default {
   '23175': 'Erweitern Sie die Feinabstimmung',
   '23176': 'Maximale Anzahl von Screenshots für ein einzelnes Video',
   '23177': 'Offen',
-  '23178':
-    '(40 bis 60 Fotos werden für den täglichen Gebrauch empfohlen und können für eine detaillierte Materialsuche auf 120 bis 240 Fotos angepasst werden.)',
   '23179':
     'Wie viele Schlüsselbilder können aus einem einzelnen Video extrahiert und zum Verständnis an die KI gesendet werden? Je mehr Screenshots Sie aufnehmen, desto unwahrscheinlicher ist es, dass Ihnen in langen Videos Detailaufnahmen entgehen, aber die Zeit, die zum ersten Sortieren und Analysieren benötigt wird, erhöht sich entsprechend.',
   '23180': 'Der Objektivwechsel erfasst die Schärfe',
@@ -10960,8 +10955,6 @@ export default {
   '32293': 'Dateizugriffs- und Einschlussregeln',
   '32689': 'Der AI-Dienst ist vorübergehend ausgelastet, bitte versuchen Sie es später erneut',
   '32690': 'AI-Tags sind nicht verfügbar',
-  '32691':
-    'Die Bild- oder Videodatei ist beschädigt; die visuelle Erkennung konnte nicht abgeschlossen werden',
   '32692': 'Sie müssen die App aktualisieren, um das AI-Tag weiterhin verwenden zu können',
   '32693':
     'Der visuelle Erkennungsdienst hat einen Fehler gemeldet, bitte versuchen Sie es später erneut',
@@ -13175,6 +13168,18 @@ export default {
   '37503':
     'Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.',
   '37504': 'Die Hintergrundvervollständigung wurde manuell angehalten',
+  '37517': 'Qwen3.5-0.8B Open-Source-Modell.',
+  '37518':
+    'Dieses Dateiformat wird derzeit nicht unterstützt und die Bildschirmerkennung kann nicht abgeschlossen werden.',
+  '37519':
+    'Das Dateiformat wird nicht unterstützt oder ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden.',
+  '37520': 'Hervorgehoben',
+  '37521': 'Nach Zeit',
+  '37522': 'Alle Tags',
+  '37523': 'Anzeigemodus der Bildschirm-Timeline',
+  '37532': 'Leichte Bilderkennung',
+  '37533':
+    '(24 bis 40 Fotos werden für den täglichen Gebrauch empfohlen und können für eine präzise Materialsuche auf 120 bis 240 Fotos angepasst werden.)',
   '38069': 'Vollständiges Prozessmanagement von Heimdekorationsprojekten',
   '38070':
     'Archiv des gesamten Dekorationsprozesses von der Raumvermessung und -gestaltung, dem Budgetvertrag bis zur Bauabnahme und Einzugsgarantie',

@@ -5,7 +5,7 @@
   "models": [
     {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
-      "name": "Qwen3.5-0.8B",
+      "name": "Qwen 3.5 0.8B (轻量识图)",
       "company": "unsloth",
       "parameterSize": "0.8B",
       "intelligenceLevel": 3,
@@ -14,7 +14,7 @@
       "mmprojSize": "195MB",
       "totalSize": "728MB",
       "recommended": false,
-      "description": "Qwen3.5-0.8B 开源模型。",
+      "description": "Qwen3.5-0.8B open source model.",
       "source": "huggingface",
       "quantization": "Q4_K_XL",
       "isMultiModal": true,
@@ -24,7 +24,7 @@
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Multimodal", "Image recognition"],
+      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Multimodal"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -32,7 +32,7 @@
     },
     {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
-      "name": "Qwen3.5-0.8B",
+      "name": "Qwen 3.5 0.8B (轻量识图)",
       "company": "unsloth",
       "parameterSize": "0.8B",
       "intelligenceLevel": 3,
@@ -41,7 +41,7 @@
       "mmprojSize": "195MB",
       "totalSize": "728MB",
       "recommended": false,
-      "description": "Qwen3.5-0.8B 开源模型。",
+      "description": "Qwen3.5-0.8B open source model.",
       "source": "modelscope",
       "quantization": "Q4_K_XL",
       "isMultiModal": true,
@@ -51,7 +51,7 @@
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Multimodal", "Image recognition"],
+      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Multimodal"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048

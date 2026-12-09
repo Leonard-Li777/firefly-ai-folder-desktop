@@ -168,8 +168,8 @@
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12054-12066)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3633-3645)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6873-6885)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
     ],
     "$id": 32690,
     "$reviewed": {
@@ -328,7 +328,7 @@
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10921-10939)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1930-1948)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1964-1982)"
     ],
     "$id": 2977,
     "$reviewed": {
@@ -593,7 +593,7 @@
     "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
     "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1966-1993)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2000-2027)"
     ],
     "$id": 11054,
     "$reviewed": {
@@ -608,31 +608,35 @@
       "ru-RU": "ed23f9c4"
     }
   },
-  "图片或视频文件已损坏，无法完成画面识别": {
-    "en-US": "The image or video file is corrupted and visual recognition cannot be completed",
-    "es-ES": "El archivo de imagen o vídeo está dañado y no se puede completar el reconocimiento visual",
-    "ar-EG": "ملف الصورة أو الفيديو تالف ولا يمكن إكمال التعرف البصري",
-    "pt-PT": "O ficheiro de imagem ou vídeo está danificado e não é possível concluir o reconhecimento visual",
-    "ru-RU": "Файл изображения или видео повреждён — невозможно выполнить визуальное распознавание",
-    "ja-JP": "画像または動画ファイルが破損しているため、映像認識を完了できません",
-    "de-DE": "Die Bild- oder Videodatei ist beschädigt; die visuelle Erkennung konnte nicht abgeschlossen werden",
-    "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée",
-    "ko-KR": "이미지 또는 동영상 파일이 손상되어 영상 인식을 완료할 수 없습니다",
+  "暂不支持该文件格式，无法完成画面识别": {
+    "en-US": "This file format is not currently supported and screen recognition cannot be completed.",
+    "es-ES": "Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento de pantalla.",
+    "ar-EG": "تنسيق الملف هذا غير مدعوم حاليًا ولا يمكن إكمال التعرف على الشاشة.",
+    "pt-PT": "Este formato de arquivo não é suportado atualmente e o reconhecimento de tela não pode ser concluído.",
+    "ru-RU": "Этот формат файла в настоящее время не поддерживается, и распознавание экрана невозможно завершить.",
+    "ja-JP": "このファイル形式は現在サポートされていないため、画面認識を完了できません。",
+    "de-DE": "Dieses Dateiformat wird derzeit nicht unterstützt und die Bildschirmerkennung kann nicht abgeschlossen werden.",
+    "fr-FR": "Ce format de fichier n'est actuellement pas pris en charge et la reconnaissance d'écran ne peut pas être effectuée.",
+    "ko-KR": "이 파일 형식은 현재 지원되지 않으며 화면 인식을 완료할 수 없습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2836-2859)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3072-3094)"
     ],
-    "$id": 32691,
-    "$reviewed": {
-      "ar-EG": "114898cf",
-      "de-DE": "76eb49ec",
-      "en-US": "4d1c3eb9",
-      "es-ES": "3cc331ff",
-      "fr-FR": "a0cd88d3",
-      "ja-JP": "bccff011",
-      "ko-KR": "9b11413a",
-      "pt-PT": "909ac95b",
-      "ru-RU": "42aa6f62"
-    }
+    "$id": 37518
+  },
+  "文件格式暂不支持或已损坏，无法完成画面识别": {
+    "en-US": "The file format is not supported or is damaged, and the screen recognition cannot be completed.",
+    "es-ES": "El formato de archivo no es compatible o está dañado y no se puede completar el reconocimiento de pantalla.",
+    "ar-EG": "تنسيق الملف غير مدعوم أو تالف، ولا يمكن إكمال التعرف على الشاشة.",
+    "pt-PT": "O formato do arquivo não é compatível ou está danificado e o reconhecimento da tela não pode ser concluído.",
+    "ru-RU": "Формат файла не поддерживается или поврежден, и распознавание экрана невозможно завершить.",
+    "ja-JP": "ファイル形式がサポートされていないか破損しているため、画面認識を完了できません。",
+    "de-DE": "Das Dateiformat wird nicht unterstützt oder ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden.",
+    "fr-FR": "Le format de fichier n'est pas pris en charge ou est endommagé et la reconnaissance d'écran ne peut pas être effectuée.",
+    "ko-KR": "지원하지 않는 파일 형식이거나 파일 형식이 손상되어 화면 인식이 완료되지 않습니다.",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3110-3135)"
+    ],
+    "$id": 37519
   },
   "需要更新应用后才能继续使用 AI 标签": {
     "en-US": "You need to update the app to continue using the AI tag",
@@ -645,7 +649,7 @@
     "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
     "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6834-6857)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7110-7133)"
     ],
     "$id": 32692,
     "$reviewed": {
@@ -671,7 +675,7 @@
     "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
     "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8075-8095)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8351-8371)"
     ],
     "$id": 32693,
     "$reviewed": {
@@ -697,7 +701,7 @@
     "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
     "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8924-8942)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(9200-9218)"
     ],
     "$id": 32694,
     "$reviewed": {
@@ -790,7 +794,7 @@
     "fr-FR": "Veuillez mettre à jour l'application pour continuer à reconnaître automatiquement les balises visuelles des vidéos",
     "ko-KR": "동영상 영상 태그 자동 인식을 계속하려면 소프트웨어 버전을 업데이트해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(13514-13541)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(13672-13699)"
     ],
     "$id": 32698,
     "$reviewed": {
@@ -816,7 +820,7 @@
     "fr-FR": "Le service local de reconnaissance visuelle est temporairement occupé et réessaiera automatiquement plus tard",
     "ko-KR": "로컬 이미지 인식 서비스가 일시적으로 혼잡합니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14745-14767)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14903-14925)"
     ],
     "$id": 32699,
     "$reviewed": {
@@ -842,7 +846,7 @@
     "fr-FR": "La reconnaissance visuelle de ce clip vidéo a rencontré une erreur temporaire et sera relancée automatiquement plus tard",
     "ko-KR": "현재 동영상 클립의 영상 인식에 일시적인 오류가 발생했습니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14783-14811)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14941-14969)"
     ],
     "$id": 32700,
     "$reviewed": {

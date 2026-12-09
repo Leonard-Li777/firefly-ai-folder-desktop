@@ -975,7 +975,6 @@ export default {
   '7354': 'Livre séparé',
   '7357': 'Non coupé',
   '7358': 'Supplémentaire',
-  '7359': 'En vedette',
   '7360': 'Version abrégée',
   '7361': 'Offre spéciale',
   '7362': 'Statut de publication et de diffusion des documents',
@@ -1775,7 +1774,6 @@ export default {
   '9451': 'Description du contenu',
   '9457': 'En même temps',
   '9458': 'Commande',
-  '9475': "Reconnaissance d'image légère",
   '9476': 'Prise en charge audio',
   '9481': 'Champion compact de la vision',
   '9483': 'Polyvalent',
@@ -3278,7 +3276,6 @@ export default {
   '20122': 'Exceptions récentes',
   '20125': "Impossible de rejoindre la file d'attente d'analyse: {message}",
   '20126': "L'analyse approfondie de l'IA n'a pas été effectuée, appuyez sur le nom du fichier",
-  '20142': "L'intelligence la plus basse, mais peut lire des images.",
   '20143': 'Petite taille',
   '20144': 'Mieux',
   '20145':
@@ -4556,8 +4553,6 @@ export default {
   '23175': 'Développer le réglage fin',
   '23176': "Nombre maximum de captures d'écran pour une seule vidéo",
   '23177': 'Ouvrir',
-  '23178':
-    '(40 à 60 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche détaillée du matériel)',
   '23179':
     "Combien d’images clés peuvent être extraites d’une seule vidéo et envoyées à l’IA pour compréhension. Plus vous capturez de captures d'écran, moins il est probable que vous manquiez des images détaillées dans de longues vidéos, mais le temps nécessaire pour les trier et les analyser pour la première fois augmentera en conséquence.",
   '23180': "Le changement d'objectif capture l'acuité",
@@ -10983,8 +10978,6 @@ export default {
   '32293': "Règles d'accès et d'inclusion aux fichiers",
   '32689': "Le service d'IA est temporairement occupé, veuillez réessayer plus tard",
   '32690': 'Les balises AI ne sont pas disponibles',
-  '32691':
-    'Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée',
   '32692': "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
   '32693':
     'Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard',
@@ -13186,6 +13179,18 @@ export default {
   '37503':
     "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
   '37504': "L'achèvement en arrière-plan a été manuellement suspendu",
+  '37517': 'Modèle open source Qwen3.5-0.8B.',
+  '37518':
+    "Ce format de fichier n'est actuellement pas pris en charge et la reconnaissance d'écran ne peut pas être effectuée.",
+  '37519':
+    "Le format de fichier n'est pas pris en charge ou est endommagé et la reconnaissance d'écran ne peut pas être effectuée.",
+  '37520': 'En vedette',
+  '37521': 'Par le temps',
+  '37522': 'Toutes les balises',
+  '37523': "Mode d'affichage de la chronologie de l'écran",
+  '37532': "Reconnaissance d'image légère",
+  '37533':
+    '(24 à 40 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche précise du matériel)',
   '38069': "Gestion complète du processus des projets de décoration d'intérieur",
   '38070':
     "Archives de l'ensemble du processus de décoration, depuis la mesure et la conception de la pièce, le contrat budgétaire jusqu'à l'acceptation de la construction et la garantie d'emménagement.",

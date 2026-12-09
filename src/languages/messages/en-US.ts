@@ -958,7 +958,6 @@ export default {
   '7354': 'Separate Book',
   '7357': 'Uncut',
   '7358': 'Extra',
-  '7359': 'Featured',
   '7360': 'Abridged Version',
   '7361': 'Special offer',
   '7362': 'Publication and release status of documents',
@@ -1737,7 +1736,6 @@ export default {
   '9451': 'Content description',
   '9457': 'At the same time',
   '9458': 'Order',
-  '9475': 'Lightweight image recognition',
   '9476': 'Support audio',
   '9481': 'Compact Vision Powerhouse',
   '9483': 'All-round',
@@ -3207,7 +3205,6 @@ export default {
   '20122': 'Recent Exceptions',
   '20125': 'Failed to join the analysis queue: {message}',
   '20126': 'AI in-depth analysis has not been carried out, hit the file name',
-  '20142': 'The lowest intelligence, but can read pictures.',
   '20143': 'Small size',
   '20144': 'Better',
   '20145': 'MiniCPM5 1B uncensored version — ultra-compact size, text analysis only.',
@@ -4433,8 +4430,6 @@ export default {
   '23175': 'Expand fine-tuning',
   '23176': 'Maximum number of screenshots for a single video',
   '23177': 'Open',
-  '23178':
-    '(40~60 photos are recommended for daily use, and can be adjusted to 120~240 photos for detailed material search)',
   '23179':
     'How many key frames can be extracted from a single video and sent to AI for understanding. The more screenshots you capture, the less likely it is that you will miss detailed shots in long videos, but the time it takes to sort and analyze them for the first time will increase accordingly.',
   '23180': 'Lens switching captures acuity',
@@ -10779,7 +10774,6 @@ export default {
   '32293': 'File access and inclusion rules',
   '32689': 'The AI service is temporarily busy, please try again later',
   '32690': 'AI tags are not available',
-  '32691': 'The image or video file is corrupted and visual recognition cannot be completed',
   '32692': 'You need to update the app to continue using the AI tag',
   '32693': 'Visual recognition service returned an error, please try again later',
   '32694': 'Visual recognition temporarily failed, please try again later',
@@ -12892,6 +12886,18 @@ export default {
   '37503':
     'The screen recognition component is not ready yet, and background completion has been suspended.',
   '37504': 'Background completion has been manually paused',
+  '37517': 'Qwen3.5-0.8B open source model.',
+  '37518':
+    'This file format is not currently supported and screen recognition cannot be completed.',
+  '37519':
+    'The file format is not supported or is damaged, and the screen recognition cannot be completed.',
+  '37520': 'Featured',
+  '37521': 'By time',
+  '37522': 'All tags',
+  '37523': 'Screen timeline display mode',
+  '37532': 'Lightweight image recognition',
+  '37533':
+    '(24~40 photos are recommended for daily use, and can be adjusted to 120~240 photos for detailed material search)',
   '38069': 'Full process management of home decoration projects',
   '38070':
     'Archives of the entire decoration process from room measurement and design, budget contract to construction acceptance and move-in warranty',
