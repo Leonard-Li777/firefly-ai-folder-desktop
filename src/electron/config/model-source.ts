@@ -13,6 +13,60 @@ export const MODEL_CONFIG_SOURCE = () => ({
   lastUpdated: '2026-09-26',
   models: [
     {
+      id: 'unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL',
+      name: `Qwen3.5-0.8B`,
+      company: 'unsloth',
+      parameterSize: '0.8B',
+      intelligenceLevel: 3,
+      modelSize: '533MB',
+      mmproj: 'F16',
+      mmprojSize: '195MB',
+      totalSize: '728MB',
+      recommended: false,
+      description: t('Qwen3.5-0.8B 开源模型。'),
+      source: 'huggingface',
+      quantization: 'Q4_K_XL',
+      isMultiModal: true,
+      contextLength: 131072,
+      capabilities: ['TEXT', 'IMAGE'],
+      performance: {
+        speed: 'fast',
+        quality: 'high'
+      },
+      tags: [t('多模态'), t('识图')],
+      recommendedConfig: {
+        numCtx: 8192,
+        numPredict: 2048
+      }
+    },
+    {
+      id: 'unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL',
+      name: `Qwen3.5-0.8B`,
+      company: 'unsloth',
+      parameterSize: '0.8B',
+      intelligenceLevel: 3,
+      modelSize: '533MB',
+      mmproj: 'F16',
+      mmprojSize: '195MB',
+      totalSize: '728MB',
+      recommended: false,
+      description: t('Qwen3.5-0.8B 开源模型。'),
+      source: 'modelscope',
+      quantization: 'Q4_K_XL',
+      isMultiModal: true,
+      contextLength: 131072,
+      capabilities: ['TEXT', 'IMAGE'],
+      performance: {
+        speed: 'fast',
+        quality: 'high'
+      },
+      tags: [t('多模态'), t('识图')],
+      recommendedConfig: {
+        numCtx: 8192,
+        numPredict: 2048
+      }
+    },
+    {
       id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS',
       name: `MiniCPM5-15B-A2.5B-IQ3（${t('越狱')}•${t('最强')}•${t('瘦身')}）`,
       company: 'AtomicChat',
@@ -209,30 +263,6 @@ export const MODEL_CONFIG_SOURCE = () => ({
         quality: 'high'
       },
       tags: [t('轻量'), t('多模态'), t('越狱'), t('高性价比')],
-      recommendedConfig: {
-        numCtx: 8192,
-        numPredict: 2048
-      }
-    },
-    {
-      id: 'unsloth/Qwen3.5-0.8B-GGUF:UD-Q4_K_XL',
-      name: `Qwen 3.5 0.8B (${t('轻量识图')})`,
-      company: 'unsloth',
-      parameterSize: '0.8B',
-      intelligenceLevel: 1,
-      totalSize: '858MB',
-      recommended: true,
-      description: t('智能最低，但能识图。'),
-      source: 'modelscope',
-      quantization: 'Q4_K_XL',
-      isMultiModal: true,
-      contextLength: 131072,
-      capabilities: ['TEXT'],
-      performance: {
-        speed: 'extreme',
-        quality: 'medium'
-      },
-      tags: [t('轻量'), t('支持CPU运行'), t('极速'), t('多模态')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
