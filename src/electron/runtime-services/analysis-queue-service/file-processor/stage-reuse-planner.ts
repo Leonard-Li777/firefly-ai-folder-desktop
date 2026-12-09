@@ -17,6 +17,7 @@ import { isAiStageEnabled, resolveEffectiveAnalysisMode } from '../../../config/
 import { omniClient } from '../../../services/omni-client'
 import { decompressText } from '../../../utils/text-compressor'
 import type { EffectiveWorkspaceAIConfigResult } from '../../system/workspace-analysis-context'
+import { isDegenerateBlankMeta } from './omni-vector-persistence'
 
 const PLAN_CHUNK_SIZE = 256
 const MAX_GET_VECTORS_BATCH = 512
@@ -76,7 +77,8 @@ export function bumpRetagEpoch(db: any, fileFingerprint: string): number {
          WHERE file_fingerprint = ?`
       )
       .get(fileFingerprint) as
-      { analysis_stats?: string | null; is_valid?: number; jtype?: string | null } | undefined
+      | { analysis_stats?: string | null; is_valid?: number; jtype?: string | null }
+      | undefined
 
     if (!preRow) {
       return 0
@@ -193,7 +195,8 @@ export function validateRetagEpochStrict(
            AND json_type(fc.analysis_stats) = 'object'`
       )
       .get(fileFingerprint, fileFingerprint) as
-      { cur_epoch?: number | null; has_ws?: number } | undefined
+      | { cur_epoch?: number | null; has_ws?: number }
+      | undefined
     if (!row || row.has_ws !== 1) return false
     return row.cur_epoch === expectedEpoch
   } catch (err) {
@@ -494,7 +497,7 @@ export class StageReusePlanner {
       try {
         const chunkRows = db
           .prepare(
-            `SELECT file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec
+            `SELECT file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec, meta
              FROM file_video_chunks
              WHERE file_fingerprint IN (${fpPlaceholders})
              ORDER BY chunk_index ASC`
@@ -685,7 +688,10 @@ export class StageReusePlanner {
       if (category === FileCategory.VIDEO) {
         const chunks = videoChunksByFp.get(fp)
         if (chunks && chunks.length > 0) {
-          probeKeysSet.add(`${fp}:c${chunks[0].chunk_index ?? 0}`)
+          const firstNonBlank = chunks.find(c => !isDegenerateBlankMeta(c.meta))
+          if (firstNonBlank) {
+            probeKeysSet.add(`${fp}:c${firstNonBlank.chunk_index ?? 0}`)
+          }
         }
       } else {
         probeKeysSet.add(fp)
@@ -889,7 +895,7 @@ export class StageReusePlanner {
       try {
         videoChunks = db
           .prepare(
-            'SELECT chunk_index, sampling_interval_seconds, start_sec, end_sec FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index ASC'
+            'SELECT chunk_index, sampling_interval_seconds, start_sec, end_sec, meta FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index ASC'
           )
           .all(fingerprint) as any[]
       } catch (err) {
@@ -938,7 +944,10 @@ export class StageReusePlanner {
     const probeKeys: string[] = []
     if (category === FileCategory.VIDEO) {
       if (videoChunks && videoChunks.length > 0) {
-        probeKeys.push(`${fingerprint}:c${videoChunks[0].chunk_index ?? 0}`)
+        const firstNonBlank = videoChunks.find(c => !isDegenerateBlankMeta(c.meta))
+        if (firstNonBlank) {
+          probeKeys.push(`${fingerprint}:c${firstNonBlank.chunk_index ?? 0}`)
+        }
       }
     } else {
       probeKeys.push(fingerprint)
@@ -1063,11 +1072,15 @@ function evaluateRowCompleteness(ctx: {
       if (isSpanOutdated) {
         missingReasons.push(`video_chunk_span_outdated_${firstSpan}_vs_${expectedSpan}`)
       } else {
-        const probeFp = `${fingerprint}:c${firstChunk.chunk_index ?? 0}`
-        if (vectorProbeErrored && !presentVectorKeys.has(probeFp)) {
-          missingReasons.push('video_vector_probe_error')
-        } else if (!presentVectorKeys.has(probeFp)) {
-          missingReasons.push('missing_video_chunk_vectors')
+        // 探测第一条非 degenerate_blank 切片：避免 seg_0 占位片头遮蔽 seg_1 正片向量缺失，同时全黑占位视频不触发无限重跑
+        const firstNonBlank = videoChunks.find(c => !isDegenerateBlankMeta(c.meta))
+        if (firstNonBlank) {
+          const probeFp = `${fingerprint}:c${firstNonBlank.chunk_index ?? 0}`
+          if (vectorProbeErrored && !presentVectorKeys.has(probeFp)) {
+            missingReasons.push('video_vector_probe_error')
+          } else if (!presentVectorKeys.has(probeFp)) {
+            missingReasons.push('missing_video_chunk_vectors')
+          }
         }
       }
     }

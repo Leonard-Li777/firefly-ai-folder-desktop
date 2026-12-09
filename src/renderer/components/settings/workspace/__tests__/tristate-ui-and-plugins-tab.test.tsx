@@ -636,7 +636,7 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
     expect(restoreCall?.[1]?.overridePatch).toBeUndefined()
   })
 
-  // AC-4/5/9：升维 B 后 VIDEO_CREATOR 新基准 60/medium/48/60 的组件级门禁
+  // AC-4/5/9：VIDEO_CREATOR 基准 40/medium/48/60 的组件级门禁
   const makeVideoWorkspace = (overrides?: Record<string, unknown>) => ({
     id: 12,
     name: 'VideoCreator',
@@ -648,7 +648,7 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
       baseAIConfig: {
         analysisMode: 'full',
         clipTextEnabled: false,
-        videoQuotaMax: 60,
+        videoQuotaMax: 40,
         videoCutSensitivity: 'medium',
         videoSoftTokenBudget: 48,
         videoAsrDurationSec: 60,

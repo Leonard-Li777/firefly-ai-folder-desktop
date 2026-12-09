@@ -117,8 +117,8 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     expect(rawTags[0].startSec).toBe(0)
     expect(rawTags[rawTags.length - 1].startSec).toBe(300)
 
-    // 频次阈值聚合：美食出现 3 次（满足 minFrequency=2）；旅行出现 1 次但置信度 0.86（满足高显著直通 >=0.78）；
-    // 截图仅出现 1 次且置信度 0.55，被频次阈值拦截防止标签爆炸
+    // 区间合并聚合：美食 [0,4] 与 [4,8] 无黑场边界自动合并为 [0,8]，加上 [300,304] 共 2 个连续 episode（满足 minFrequency=2）；
+    // 旅行出现 1 次但置信度 0.86（满足高显著直通 >=0.78）；截图仅出现 1 次且置信度 0.55，被门限拦截防止标签爆炸
     const aggregated = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1')
     const codes = aggregated.map(a => a.tagCode)
     expect(codes).toContain(foodCode)
@@ -126,9 +126,14 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     expect(codes).not.toContain(screenshotCode)
 
     const foodAgg = aggregated.find(a => a.tagCode === foodCode)!
-    expect(foodAgg.frequency).toBe(3)
+    expect(foodAgg.frequency).toBe(2)
+    expect(foodAgg.episodeCount).toBe(2)
     expect(foodAgg.firstStartSec).toBe(0)
-    expect(foodAgg.timestamps.map(t => t.startSec)).toEqual([0, 4, 300])
+    expect(foodAgg.timestamps.map(t => [t.startSec, t.endSec])).toEqual([
+      [0, 8],
+      [300, 304]
+    ])
+    expect(foodAgg.rawUnionDurationSec).toBe(12)
 
     // 通过路径大小写不敏感反查（供播放器跳轴定位）
     const byPath = fileDao.getVideoChunkTagsByFilePath('d:\\videos\\TRIP.MP4')
@@ -299,5 +304,208 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
 
     expect(timeline).toHaveLength(18)
     expect(timeline.map(t => t.firstStartSec)).toEqual(chunks.map(c => c.startSec))
+  })
+
+  it('Ticket 04: 跨 300s 分段合并、黑场 natural_break_before 阻断、真实并集时长与精选准入门限', () => {
+    const crossSegCode = 'omw.70000001.n'
+    const blackSplitCode = 'omw.70000002.n'
+    const gapBridgeCode = 'omw.70000003.n'
+    const overlapCode = 'omw.70000004.n'
+    const longShotCode = 'omw.70000005.n'
+    const shortNoiseCode = 'omw.70000006.n'
+    const lowConfLongCode = 'omw.70000007.n'
+
+    // 1. 跨 300s 分段 (chunkIndex 39 -> 3000) 时间连续自动合并，且 viaParentCode 取最高置信度片的值
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 39,
+          startSec: 295,
+          endSec: 300,
+          repPtsSec: 297.5,
+          meta: {
+            visual_tags: [
+              {
+                code: crossSegCode,
+                name: '海浪',
+                via_parent_code: 'builtin.nature_low',
+                confidence: 0.65,
+                source: 'visual'
+              }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        }
+      ],
+      0,
+      300
+    )
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 3000,
+          startSec: 300,
+          endSec: 305,
+          repPtsSec: 302.5,
+          meta: {
+            visual_tags: [
+              {
+                code: crossSegCode,
+                name: '海浪',
+                via_parent_code: 'builtin.nature_high',
+                confidence: 0.82,
+                source: 'visual'
+              }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        }
+      ],
+      300,
+      600
+    )
+
+    const crossAgg = fileDao
+      .getAggregatedVideoChunkTags('fp_vid_chunk_1', { minFrequency: 1, minConfidence: 0 })
+      .find(t => t.tagCode === crossSegCode)!
+    expect(crossAgg.episodeCount).toBe(1)
+    expect(crossAgg.timestamps).toEqual([
+      { chunkIndex: 3000, startSec: 295, endSec: 305, confidence: 0.82 }
+    ])
+    expect(crossAgg.viaParentCode).toBe('builtin.nature_high')
+
+    // 2. 遇 natural_break_before: true 严禁跨黑场合并；间隔 6s 的 [0,4] 与 [10,14] 展示合并为 [0,14] 但 rawUnionDurationSec === 8.0；
+    //    重叠区间 [0,10] 与 [5,15] 并集时长 === 15.0；长镜头连续段进精选，短噪点与低置信长段被过滤
+    fileDao.deleteVideoChunks('fp_vid_chunk_1')
+    fileDao.replaceVideoChunksInRange(
+      'fp_vid_chunk_1',
+      [
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 0,
+          startSec: 0,
+          endSec: 4,
+          repPtsSec: 2,
+          meta: {
+            visual_tags: [
+              { code: gapBridgeCode, name: '咖啡馆', confidence: 0.8, source: 'visual' },
+              { code: blackSplitCode, name: '黑场前', confidence: 0.81, source: 'visual' },
+              { code: shortNoiseCode, name: '短噪点', confidence: 0.62, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 1,
+          startSec: 6,
+          endSec: 10,
+          repPtsSec: 8,
+          meta: {
+            natural_break_before: true,
+            visual_tags: [
+              { code: blackSplitCode, name: '黑场前', confidence: 0.83, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 2,
+          startSec: 10,
+          endSec: 14,
+          repPtsSec: 12,
+          meta: {
+            visual_tags: [
+              { code: gapBridgeCode, name: '咖啡馆', confidence: 0.85, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 3,
+          startSec: 0,
+          endSec: 10,
+          repPtsSec: 5,
+          meta: {
+            visual_tags: [
+              { code: overlapCode, name: '重叠测试', confidence: 0.8, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 4,
+          startSec: 5,
+          endSec: 15,
+          repPtsSec: 10,
+          meta: {
+            visual_tags: [
+              { code: overlapCode, name: '重叠测试', confidence: 0.84, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        },
+        {
+          fileFingerprint: 'fp_vid_chunk_1',
+          chunkIndex: 5,
+          startSec: 40,
+          endSec: 56,
+          repPtsSec: 48,
+          meta: {
+            visual_tags: [
+              { code: longShotCode, name: '长镜头海景', confidence: 0.6, source: 'visual' },
+              { code: lowConfLongCode, name: '低置信长段', confidence: 0.4, source: 'visual' }
+            ]
+          },
+          samplingIntervalSeconds: 0
+        }
+      ],
+      0,
+      300
+    )
+
+    // medianSpanSec of [4, 4, 4, 10, 10, 16] = (4 + 10) / 2 = 7.0 -> gapToleranceSec = min(10, 10.5) = 10.0;
+    // curated duration threshold = max(12, min(20, 14)) = 14.0 -> longShotCode (16s, conf=0.60) 达标进精选！
+    const allCoalesced = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1', {
+      minFrequency: 1,
+      minConfidence: 0
+    })
+    const blackTag = allCoalesced.find(t => t.tagCode === blackSplitCode)!
+    expect(blackTag.episodeCount).toBe(2)
+    expect(blackTag.timestamps.map(t => [t.startSec, t.endSec])).toEqual([
+      [0, 4],
+      [6, 10]
+    ])
+
+    const gapTag = allCoalesced.find(t => t.tagCode === gapBridgeCode)!
+    expect(gapTag.episodeCount).toBe(1)
+    expect(gapTag.timestamps).toEqual([
+      { chunkIndex: 2, startSec: 0, endSec: 14, confidence: 0.85 }
+    ])
+    expect(gapTag.rawUnionDurationSec).toBe(8)
+
+    const overlapTag = allCoalesced.find(t => t.tagCode === overlapCode)!
+    expect(overlapTag.rawUnionDurationSec).toBe(15)
+
+    // 精选过滤（默认 minFrequency=2, minConfidence=0.50, highConfidenceBypass=0.78）
+    const curated = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1')
+    const curatedCodes = curated.map(t => t.tagCode)
+    expect(curatedCodes).toContain(longShotCode)
+    expect(curatedCodes).not.toContain(shortNoiseCode)
+    expect(curatedCodes).not.toContain(lowConfLongCode)
+
+    // 3. 畸形 JSON 容错：单行损坏 meta 不得导致 json_extract 抛错令整条视频标签返空
+    db.prepare(
+      `UPDATE file_video_chunks SET meta = '{broken_json' WHERE file_fingerprint = 'fp_vid_chunk_1' AND chunk_index = 0`
+    ).run()
+    const afterCorruptMeta = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1')
+    expect(afterCorruptMeta.length).toBeGreaterThan(0)
   })
 })

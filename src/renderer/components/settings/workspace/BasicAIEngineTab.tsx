@@ -342,7 +342,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
 
   // 工作流基线所属档位（与 videoProfile 推导同区间逻辑，但以纯基线 baseDerived 为准、不含用户覆盖）。
   // 三档全局预设 (VIDEO_ANALYSIS_PRESETS) 与工作流个性化基线可能不一致（如基线 quotaMax=16 落在
-  // 9~79 区间被推导为「均衡搜索」，但 balanced 预设 quotaMax=60），切回基线档必须恢复工作流基线
+  // 9~79 区间被推导为「均衡搜索」，但 balanced 预设 quotaMax=40），切回基线档必须恢复工作流基线
   // 而非写入全局预设值，否则会残留「用户自定义」覆盖键（等值回退语义）。
   const baselineVideoProfile = useMemo<VideoAnalysisProfile>(
     () => deriveVideoProfileByQuota(baseDerived.videoQuotaMax),
@@ -985,7 +985,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                           {videoQuotaMax} {t('张')}
                         </span>
                         <span className="text-[11px] text-muted-foreground">
-                          {t('(日常推荐 40~60 张，精细找素材可调至 120~240 张)')}
+                          {t('(日常推荐 24~40 张，精细找素材可调至 120~240 张)')}
                         </span>
                       </div>
                     </div>

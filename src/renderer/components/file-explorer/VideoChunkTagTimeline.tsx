@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, shouldCurateCoalescedTag } from '@firefly/shared'
 import { cn } from '../../lib/utils'
 
 export type VideoTimelineViewMode = 'curated' | 'timeline' | 'chunks'
@@ -11,8 +11,11 @@ export interface AggregatedVideoChunkTag {
   tagName: string
   viaParentCode: string | null
   frequency: number
+  episodeCount?: number
   maxConfidence: number
   firstStartSec: number
+  rawUnionDurationSec?: number
+  medianSpanSec?: number
   timestamps: Array<{ chunkIndex: number; startSec: number; endSec: number; confidence: number }>
 }
 
@@ -33,18 +36,28 @@ const CURATED_HIGH_CONFIDENCE_BYPASS = 0.78
 const CURATED_LIMIT = 12
 
 function computeCuratedScore(tag: AggregatedVideoChunkTag): number {
-  return tag.maxConfidence + Math.min(0.4, Math.max(0, tag.frequency - 1) * 0.1)
+  const episodes = tag.episodeCount ?? tag.frequency
+  return tag.maxConfidence + Math.min(0.4, Math.max(0, episodes - 1) * 0.1)
 }
 
+/**
+ * 精选视图投影：直接消费 DAO 单点合并结果，不做二次区间合并；
+ * 复用 @firefly/shared 的 shouldCurateCoalescedTag 保持精选准入与 DAO 单一事实源一致。
+ */
 export function buildCuratedTimelineTags(
   tags: AggregatedVideoChunkTag[]
 ): AggregatedVideoChunkTag[] {
   if (tags.length === 0) return []
-  const qualified = tags.filter(
-    item =>
-      item.maxConfidence >= CURATED_MIN_CONFIDENCE &&
-      (item.frequency >= CURATED_MIN_FREQUENCY ||
-        item.maxConfidence >= CURATED_HIGH_CONFIDENCE_BYPASS)
+  const qualified = tags.filter(item =>
+    shouldCurateCoalescedTag({
+      maxConfidence: item.maxConfidence,
+      episodeCount: item.episodeCount ?? item.frequency,
+      rawUnionDurationSec: item.rawUnionDurationSec,
+      medianSpanSec: item.medianSpanSec,
+      minFrequency: CURATED_MIN_FREQUENCY,
+      minConfidence: CURATED_MIN_CONFIDENCE,
+      highConfidenceBypass: CURATED_HIGH_CONFIDENCE_BYPASS
+    })
   )
   const source = qualified.length > 0 ? qualified : tags
   return [...source]

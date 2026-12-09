@@ -10,6 +10,7 @@ import { classifyVisualPerceptionError } from './analysis-error-classifier'
 import { visualTaggerCoordinator } from '../visual-tagger-coordinator'
 import {
   cleanupOrphanedVideoChunksDiff,
+  isDegenerateBlankMeta,
   persistOmniVectors,
   type OmniVectorPersistenceParams
 } from './omni-vector-persistence'
@@ -240,7 +241,10 @@ export async function executeSingleVideoSegment(
     }
 
     const segSamplingInterval = chunkResult?.perception?.video_sampling_interval_seconds ?? 1.0
-    const newChunkIndices = chunkFrames.map(c => c.chunk_index ?? c.chunkIndex ?? 0)
+    // 排除 degenerate_blank 全黑占位片，确保同 chunk_index 从真向量变为全黑占位时旧 zvec 向量被差集删净
+    const newChunkIndices = chunkFrames
+      .filter(c => !isDegenerateBlankMeta(c.meta))
+      .map(c => c.chunk_index ?? c.chunkIndex ?? 0)
 
     // 5a-5b. 写 SQLite 前差集清理旧区间孤儿向量（old \ new），杜绝态 1 误删刚写入的新向量
     await cleanupOrphanedVideoChunksDiff(

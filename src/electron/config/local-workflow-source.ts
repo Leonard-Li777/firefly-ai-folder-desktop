@@ -224,7 +224,7 @@ export function getWorkflowAiPresets(): Record<WorkflowAIPresetKey, WorkflowAIPr
       baseAIConfig: {
         analysisMode: 'full',
         // 升维 B：对齐 balanced_search 预设，根治「深参数基准 + 个别工作流降 quota」错配
-        videoQuotaMax: 60,
+        videoQuotaMax: 40,
         videoCutSensitivity: 'medium',
         videoSoftTokenBudget: 48,
         videoAsrDurationSec: 60,
@@ -6490,7 +6490,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     aiPresetKey: 'OFFICE_RESEARCH_DOC',
-    aiOverrides: { videoQuotaMax: 48, videoAsrDurationSec: 60, audioAnalysisDurationSec: 90 },
+    aiOverrides: { videoQuotaMax: 40, videoAsrDurationSec: 60, audioAnalysisDurationSec: 90 },
     enabledWorkspacePlugins: ['asr_sensevoice_onnx', 'archive_vfs_parser', 'object_detection_pro']
   },
   {
@@ -7501,7 +7501,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       }
     ],
     aiPresetKey: 'PHOTO_GALLERY',
-    aiOverrides: { videoQuotaMax: 48, videoAsrDurationSec: 30 },
+    aiOverrides: { videoQuotaMax: 40, videoAsrDurationSec: 30 },
     enabledWorkspacePlugins: ['asr_sensevoice_onnx', 'archive_vfs_parser', 'object_detection_pro']
   },
   {
