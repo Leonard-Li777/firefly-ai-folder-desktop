@@ -14271,5 +14271,10 @@ export default {
     '[Deep UI optimization] Refactored the setting page architecture, added guidance and help entry and layout switching functions, and the operation is more intuitive',
   '41141': 'Upgrade Pro now to unlock →',
   '41142':
-    "Don't have an installation package? Go to the official download page to get the offline bundle:"
+    "Don't have an installation package? Go to the official download page to get the offline bundle:",
+  '41143': 'Firefly AI Folder - Sign-In Complete',
+  '41144': 'Authorization Received',
+  '41145': 'You can close this tab and return to the app.',
+  '41146': 'Sign-In Not Completed',
+  '41147': 'You can close this tab and return to the app to try again.'
 }

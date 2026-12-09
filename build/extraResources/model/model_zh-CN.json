@@ -4,6 +4,60 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "huggingface",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["多模态", "识图"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "modelscope",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["多模态", "识图"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
       "name": "MiniCPM5-15B-A2.5B-IQ3（越狱•最强•瘦身）",
       "company": "AtomicChat",
@@ -200,30 +254,6 @@
         "quality": "high"
       },
       "tags": ["轻量", "多模态", "越狱", "高性价比"],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 2048
-      }
-    },
-    {
-      "id": "unsloth/Qwen3.5-0.8B-GGUF:UD-Q4_K_XL",
-      "name": "Qwen 3.5 0.8B (轻量识图)",
-      "company": "unsloth",
-      "parameterSize": "0.8B",
-      "intelligenceLevel": 1,
-      "totalSize": "858MB",
-      "recommended": true,
-      "description": "智能最低，但能识图。",
-      "source": "modelscope",
-      "quantization": "Q4_K_XL",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": ["TEXT"],
-      "performance": {
-        "speed": "extreme",
-        "quality": "medium"
-      },
-      "tags": ["轻量", "支持CPU运行", "极速", "多模态"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
