@@ -167,52 +167,143 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
+import {
+  type DownloadedArchiveArtifact,
+  type DownloadLease,
+  createDownloadCancelledError,
+  getModuleInstallFlights,
+  getPluginsRootGeneration,
+  isDownloadCancelledError,
+  mrFlightAcquireResourceDownloadLease
+} from './modular-resource-download-flight'
+
+interface PendingResourceDownloadItem {
+  spec: CatalogResourceSpec
+  task: ResourceDownloadRecord
+  targetAbsDir: string
+  archivePath: string
+  partPath: string
+}
+
+async function activateInstalledModuleInLock(
+  host: any,
+  dao: ModularResourceDao,
+  moduleId: string,
+  record: BuiltinModuleRecord
+): Promise<BuiltinModuleView> {
+  const slot = record.capability_slot ?? 'general'
+  const policy = record.slot_policy ?? 'multi_active'
+  const isExclusive = policy === 'exclusive_required' || policy === 'exclusive_optional'
+  let becameActive = false
+
+  if (isExclusive) {
+    const currentActive = dao.modules.findActiveBySlotSync(slot)
+    if (currentActive && currentActive.id !== moduleId) {
+      dao.modules.updateInstallStateSync(moduleId, 'installed_inactive')
+    } else {
+      dao.modules.activateExclusiveModuleSync(moduleId)
+      becameActive = true
+      if (slot === 'base_embedding') {
+        const serving = dao.epochs.findServingEpochSync()
+        if (!serving) {
+          const isClassic = moduleId.includes('classic')
+          dao.epochs.createEpochSync({
+            epoch: 1,
+            module_id: moduleId,
+            text_dim: isClassic ? 384 : 768,
+            image_dim: isClassic ? 512 : 768,
+            status: 'serving',
+            reindex_cursor: null
+          })
+        }
+      }
+    }
+  } else {
+    dao.modules.updateInstallStateSync(moduleId, 'active')
+    becameActive = true
+  }
+
+  if (becameActive) {
+    await host.notifyRuntimePluginTopologyChanged({
+      moduleId,
+      reason: 'module_install',
+      restartPolicy: 'restart'
+    })
+    if (slot === 'base_embedding') {
+      await host.syncEmbeddingProfileToConfig()
+    }
+  }
+
+  host.liveProgress.delete(moduleId)
+  host.invalidateUsedBytesCache(moduleId)
+  host.persistOnboardingStateIfStaging?.()
+  return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
+}
 
 /**
- * 幂等下载并安装模块（引用计数复用 -> Range 206 -> SHA-256 -> Zip Slip 解压 -> 原子 rename）
+ * 幂等下载并安装模块（三阶段拆锁：Phase 1 短锁预检 -> Phase 2 无锁 Singleflight 下载 -> Phase 3 短锁校验与原子提交）
  */
 export async function mrInstallerInstallModule(
   host: any,
   moduleId: string,
   onProgress?: (event: ModuleDownloadProgressEvent) => void,
-  options?: { skipLocalPreset?: boolean }
+  options?: { skipLocalPreset?: boolean; signal?: AbortSignal }
 ): Promise<BuiltinModuleView> {
   host.assertWriteGateAllowed()
   host.ensureDefaultSeeds()
   emitRuntimeContextChange('module_installing')
 
-  return await host.topologyCoordinator.execute(async () => {
+  const moduleInstallFlights = getModuleInstallFlights(host)
+  const externalSignal = options?.signal
+
+  type Phase1Outcome =
+    | { kind: 'reused'; promise: Promise<BuiltinModuleView> }
+    | { kind: 'immediate'; view: BuiltinModuleView }
+    | {
+        kind: 'proceed'
+        record: BuiltinModuleRecord
+        previousState: ModuleInstallState
+        rootGenSnapshot: number
+        pendingDownloads: PendingResourceDownloadItem[]
+        installToken: symbol
+        installAbortController: AbortController
+        resolveFlight: (view: BuiltinModuleView) => void
+        rejectFlight: (err: unknown) => void
+      }
+
+  // ─── Phase 1: 短持全局锁（写门禁、幂等复用、L1/L2 预检、锁内登记 moduleInstallFlights） ───
+  const phase1 = await host.topologyCoordinator.execute<Phase1Outcome>(async () => {
+    const existingFlight = moduleInstallFlights.get(moduleId)
+    if (existingFlight) {
+      return { kind: 'reused', promise: existingFlight.promise }
+    }
+
     const dao: ModularResourceDao = host.getDao()
     const record = dao.modules.findByIdSync(moduleId)
     if (!record) {
       throw new Error(`未找到模块定义: ${moduleId}`)
     }
 
-    // 1. 将模块置为 downloading
-    dao.modules.updateInstallStateSync(moduleId, 'downloading')
+    if (record.install_state === 'active') {
+      return { kind: 'immediate', view: host.buildModuleView(record) }
+    }
 
     const resourceSpecs = host.resolveModuleResourceSpecs(record)
     if (resourceSpecs.length === 0) {
       // 无外部物理资产依赖的模块，按排他规则标记为 active 或 installed_inactive
-      const slot = record.capability_slot ?? 'general'
-      const policy = record.slot_policy ?? 'multi_active'
-      const isExclusive = policy === 'exclusive_required' || policy === 'exclusive_optional'
-      if (isExclusive) {
-        const currentActive = dao.modules.findActiveBySlotSync(slot)
-        if (currentActive && currentActive.id !== moduleId) {
-          dao.modules.updateInstallStateSync(moduleId, 'installed_inactive')
-        } else {
-          dao.modules.activateExclusiveModuleSync(moduleId)
-        }
-      } else {
-        dao.modules.updateInstallStateSync(moduleId, 'active')
-      }
-      host.liveProgress.delete(moduleId)
-      host.invalidateUsedBytesCache(moduleId)
-      host.persistOnboardingStateIfStaging?.()
-      return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
+      const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
+      return { kind: 'immediate', view }
     }
 
+    // 归一化前序状态：不允许把异常残留的 downloading 当作回滚目标
+    const previousState: ModuleInstallState =
+      record.install_state === 'downloading' ? 'not_installed' : record.install_state
+    const rootGenSnapshot = getPluginsRootGeneration(host)
+
+    // 先将模块置为 downloading
+    dao.modules.updateInstallStateSync(moduleId, 'downloading')
+
+    const pendingDownloads: PendingResourceDownloadItem[] = []
     try {
       for (const spec of resourceSpecs) {
         const targetLocalPath =
@@ -239,7 +330,7 @@ export async function mrInstallerInstallModule(
 
         const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
 
-        // 2. 确定性三级物理探活拓扑 (L1 目标解压目录 -> L2 本地预置包 -> L3 网络下载)
+        // 确定性三级物理探活拓扑 (L1 目标解压目录 -> L2 本地预置包 -> L3 网络下载)
         // L1: 目标解压目录探活 (快路径毫秒放行 + 慢路径自愈补标记)
         const l1Result = await host.checkL1TargetDirPreflight(targetAbsDir, spec)
         if (l1Result === 'fast_hit' || l1Result === 'slow_healed') {
@@ -349,86 +440,241 @@ export async function mrInstallerInstallModule(
           continue
         }
 
-        // L3: 网络分块并发断点下载与 Singleflight 保护
-        let flight = host.inFlightResources.get(spec.resource_id)
-        if (!flight) {
-          flight = host
-            .downloadAndInstallSingleResource(moduleId, task, spec, onProgress)
-            .finally(() => {
-              host.inFlightResources.delete(spec.resource_id)
-            })
-          host.inFlightResources.set(spec.resource_id, flight)
-        }
-        await flight
-      }
-
-      // 5. 全部依赖资源就绪，将模块状态流转为 active 或 installed_inactive (若已有同槽位 active)
-      const slot = record.capability_slot ?? 'general'
-      const policy = record.slot_policy ?? 'multi_active'
-      const isExclusive = policy === 'exclusive_required' || policy === 'exclusive_optional'
-      let becameActive = false
-
-      if (isExclusive) {
-        const currentActive = dao.modules.findActiveBySlotSync(slot)
-        if (currentActive && currentActive.id !== moduleId) {
-          dao.modules.updateInstallStateSync(moduleId, 'installed_inactive')
-        } else {
-          dao.modules.activateExclusiveModuleSync(moduleId)
-          becameActive = true
-          if (slot === 'base_embedding') {
-            const serving = dao.epochs.findServingEpochSync()
-            if (!serving) {
-              const isClassic = moduleId.includes('classic')
-              dao.epochs.createEpochSync({
-                epoch: 1,
-                module_id: moduleId,
-                text_dim: isClassic ? 384 : 768,
-                image_dim: isClassic ? 512 : 768,
-                status: 'serving',
-                reindex_cursor: null
-              })
-            }
-          }
-        }
-      } else {
-        dao.modules.updateInstallStateSync(moduleId, 'active')
-        becameActive = true
-      }
-
-      if (becameActive) {
-        await host.notifyRuntimePluginTopologyChanged({
-          moduleId,
-          reason: 'module_install',
-          restartPolicy: 'restart'
+        // 需要进入 Phase 2 无锁下载
+        const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
+        const partPath = `${archivePath}.part`
+        pendingDownloads.push({
+          spec,
+          task,
+          targetAbsDir,
+          archivePath,
+          partPath
         })
-        if (slot === 'base_embedding') {
-          await host.syncEmbeddingProfileToConfig()
-        }
       }
 
-      host.liveProgress.delete(moduleId)
-      host.invalidateUsedBytesCache(moduleId)
-      host.persistOnboardingStateIfStaging?.()
-      return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
-    } catch (err: any) {
-      const errorMsg = err?.message || String(err)
-      const latest = dao.modules.findByIdSync(moduleId)
-      // 若所有资源实际上已下载完毕、仅在通知激活阶段出错，保留 installed_inactive 以免丢失已下载权重
-      const bound = dao.resources.findResourcesByModuleSync(moduleId)
-      const allResourcesCompleted =
-        bound.length > 0 && bound.every((r: any) => r.download_state === 'completed')
-      dao.modules.updateInstallStateSync(
-        moduleId,
-        allResourcesCompleted && latest?.install_state !== 'downloading'
-          ? 'installed_inactive'
-          : 'error',
-        errorMsg
-      )
+      // 所有依赖资源均已在 L1/L2 就绪：直接跳过 Phase 2，在当前锁内完成激活
+      if (pendingDownloads.length === 0) {
+        const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
+        return { kind: 'immediate', view }
+      }
+    } catch (phase1Err: any) {
+      const errorMsg = phase1Err?.message || String(phase1Err)
+      dao.modules.updateInstallStateSync(moduleId, 'error', errorMsg)
       host.liveProgress.delete(moduleId)
       host.persistOnboardingStateIfStaging?.()
-      throw err
+      throw phase1Err
+    }
+
+    // 在释放 Phase 1 全局锁之前，原子登记 moduleInstallFlights 防止同模块重入竞态
+    const installToken = Symbol(`install:${moduleId}`)
+    const installAbortController = new AbortController()
+    let resolveFlight!: (view: BuiltinModuleView) => void
+    let rejectFlight!: (err: unknown) => void
+    const flightPromise = new Promise<BuiltinModuleView>((resolve, reject) => {
+      resolveFlight = resolve
+      rejectFlight = reject
+    })
+    // 防止无人 await 时触发 unhandledRejection
+    flightPromise.catch(() => {})
+
+    moduleInstallFlights.set(moduleId, {
+      promise: flightPromise,
+      token: installToken,
+      cancel: () => installAbortController.abort()
+    })
+
+    return {
+      kind: 'proceed',
+      record,
+      previousState,
+      rootGenSnapshot,
+      pendingDownloads,
+      installToken,
+      installAbortController,
+      resolveFlight,
+      rejectFlight
     }
   })
+
+  if (phase1.kind === 'reused') {
+    return await phase1.promise
+  }
+  if (phase1.kind === 'immediate') {
+    return phase1.view
+  }
+
+  const {
+    record,
+    previousState,
+    rootGenSnapshot,
+    pendingDownloads,
+    installToken,
+    installAbortController,
+    resolveFlight,
+    rejectFlight
+  } = phase1
+
+  const onExternalAbort = () => installAbortController.abort()
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      installAbortController.abort()
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+  }
+
+  const acquired: Array<{ item: PendingResourceDownloadItem; lease: DownloadLease }> = []
+  const releaseAllLeases = () => {
+    for (const entry of acquired) {
+      entry.lease.release()
+    }
+    acquired.length = 0
+  }
+
+  try {
+    // ─── Phase 2: 完全不持有全局锁，经由 ResourceDownloadFlightCoordinator 获取 RAII DownloadLease ───
+    for (const item of pendingDownloads) {
+      if (installAbortController.signal.aborted) {
+        throw createDownloadCancelledError(moduleId)
+      }
+      const lease = await mrFlightAcquireResourceDownloadLease(host, {
+        moduleId,
+        task: item.task,
+        spec: item.spec,
+        rootGenSnapshot,
+        archivePath: item.archivePath,
+        partPath: item.partPath,
+        targetAbsDir: item.targetAbsDir,
+        cancelSignal: installAbortController.signal,
+        onProgress
+      })
+      acquired.push({ item, lease })
+    }
+
+    if (installAbortController.signal.aborted) {
+      throw createDownloadCancelledError(moduleId)
+    }
+
+    // ─── Phase 3: 重新进入短全局锁，校验 token/代次、幂等解压提交与激活 ───
+    const finalView = await host.topologyCoordinator.execute<BuiltinModuleView>(async () => {
+      const dao: ModularResourceDao = host.getDao()
+      const currentEntry = moduleInstallFlights.get(moduleId)
+
+      // ① 校验 token 与卸载/取消状态
+      if (
+        !currentEntry ||
+        currentEntry.token !== installToken ||
+        installAbortController.signal.aborted
+      ) {
+        throw createDownloadCancelledError(moduleId)
+      }
+
+      const latestRecord = dao.modules.findByIdSync(moduleId)
+      if (!latestRecord || latestRecord.install_state !== 'downloading') {
+        throw createDownloadCancelledError(moduleId)
+      }
+
+      // ② 校验 pluginsRootGeneration === rootGenSnapshot（防根目录迁移 TOCTOU）
+      if (getPluginsRootGeneration(host) !== rootGenSnapshot) {
+        throw new Error(`PLUGINS_ROOT_CHANGED: 安装期间插件根目录已切换，中止提交 (${moduleId})`)
+      }
+
+      // ③ & ④ 幂等跳过已就绪资源，否则解压 / 视觉校验事务 / 写入 .ready.json
+      for (const { item, lease } of acquired) {
+        const latestTask = dao.resources.findByIdSync(item.spec.resource_id) ?? item.task
+        const alreadyReady =
+          latestTask.download_state === 'completed' && Boolean(readReadyMarker(item.targetAbsDir))
+        if (!alreadyReady) {
+          await mrInstallerExtractAndCommitSingleResource(
+            host,
+            moduleId,
+            latestTask,
+            item.spec,
+            lease.artifact,
+            onProgress
+          )
+        } else {
+          onProgress?.({
+            moduleId,
+            resourceId: item.spec.resource_id,
+            downloadedBytes: item.spec.expected_bytes,
+            expectedBytes: item.spec.expected_bytes,
+            percentage: 100,
+            speedBytesPerSec: 0,
+            isResumed: false,
+            state: 'completed'
+          })
+        }
+      }
+
+      // ⑤ 全部依赖资源就绪，激活并刷新拓扑
+      const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
+      if (moduleInstallFlights.get(moduleId)?.token === installToken) {
+        moduleInstallFlights.delete(moduleId)
+      }
+      return view
+    })
+
+    resolveFlight(finalView)
+    return finalView
+  } catch (err: any) {
+    // 严格顺序：先释放自身持有的 DownloadLease，再重入全局锁按 token 校验执行回滚与删键
+    releaseAllLeases()
+
+    const isCancelled = isDownloadCancelledError(err)
+    const isRootChanged =
+      typeof err?.message === 'string' && err.message.includes('PLUGINS_ROOT_CHANGED')
+
+    try {
+      await host.topologyCoordinator.execute(async () => {
+        const currentEntry = moduleInstallFlights.get(moduleId)
+        if (!currentEntry || currentEntry.token !== installToken) {
+          return
+        }
+
+        const dao: ModularResourceDao = host.getDao()
+        const errorMsg = err?.message || String(err)
+        const latest = dao.modules.findByIdSync(moduleId)
+
+        if (isCancelled || isRootChanged) {
+          if (latest?.install_state === 'downloading') {
+            dao.modules.updateInstallStateSync(moduleId, previousState)
+          }
+        } else {
+          // 若所有资源实际上已下载完毕、仅在通知激活阶段出错，保留 installed_inactive 以免丢失已下载权重
+          const bound = dao.resources.findResourcesByModuleSync(moduleId)
+          const allResourcesCompleted =
+            bound.length > 0 && bound.every((r: any) => r.download_state === 'completed')
+          dao.modules.updateInstallStateSync(
+            moduleId,
+            allResourcesCompleted && latest?.install_state !== 'downloading'
+              ? 'installed_inactive'
+              : 'error',
+            errorMsg
+          )
+        }
+
+        // 先清 liveProgress 与持久化状态，最后再摘除 moduleInstallFlights 键
+        host.liveProgress.delete(moduleId)
+        host.persistOnboardingStateIfStaging?.()
+        moduleInstallFlights.delete(moduleId)
+      })
+    } catch (rollbackErr) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[ModularResource] 安装异常回滚失败 (${moduleId}):`,
+        rollbackErr
+      )
+    }
+
+    rejectFlight(err)
+    throw err
+  } finally {
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort)
+    }
+    releaseAllLeases()
+  }
 }
 
 /**
@@ -541,355 +787,23 @@ export async function mrInstallerProcessBackgroundInstallQueue(host: any): Promi
 }
 
 /**
- * 执行单个物理资源的下载、流式 SHA-256 校验、安全解压与状态落库
+ * 在 Phase 3 全局锁内将已校验归档安全解压/复制到目标目录并落盘 `.ready.json` 与 DB 状态
+ *
+ * 注意：禁止在此直接删除或 `rename` 移走共享 `archivePath`，归档文件生命周期由
+ * `DownloadLease.release()` 在 `archiveHolders` 归零时通过 `renameSync + 同步摘键 + 异步 unlink` 统一回收。
  */
-export async function mrInstallerDownloadAndInstallSingleResource(
+export async function mrInstallerExtractAndCommitSingleResource(
   host: any,
   moduleId: string,
   task: ResourceDownloadRecord,
   spec: CatalogResourceSpec,
+  artifact: DownloadedArchiveArtifact,
   onProgress?: (event: ModuleDownloadProgressEvent) => void
 ): Promise<void> {
   const dao: ModularResourceDao = host.getDao()
-  const isIntl = resolveAppRegion() === 'intl'
-  const candidateUrls: string[] = []
-
-  const builtinMeta =
-    BUILTIN_PLUGIN_CATALOG_META[spec.resource_id as BuiltinSharedResourceId] ||
-    BUILTIN_PLUGIN_CATALOG_META[task.resource_id as BuiltinSharedResourceId]
-
-  const isOfficialPreset =
-    Boolean(builtinMeta) &&
-    (!spec.active_url || spec.active_url === builtinMeta.defaultActiveUrl) &&
-    (!task.active_url || task.active_url === builtinMeta.defaultActiveUrl)
-
-  if (isOfficialPreset && builtinMeta) {
-    const assetName = builtinMeta.assetName || task.asset_name || spec.asset_name
-    const shaTag = (task.expected_sha256 || spec.expected_sha256 || '').trim().slice(0, 8)
-    const githubUrl =
-      builtinMeta.defaultActiveUrl ||
-      (assetName
-        ? `https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/${assetName}`
-        : null)
-    // R2 文件名以发布源（defaultActiveUrl）的文件名为准，避免 sensevoice-onnx / moss-tts 等沿用旧 assetName 导致 404
-    let r2AssetName = assetName
-    if (githubUrl) {
-      try {
-        const base = path.posix.basename(new URL(githubUrl).pathname)
-        if (base.endsWith('.zip') || base.endsWith('.ffp')) {
-          r2AssetName = base
-        }
-      } catch {}
-    }
-    const r2Url = r2AssetName
-      ? `https://download.iocn.cn/firefly-resources/${r2AssetName}${shaTag ? `?v=${shaTag}` : ''}`
-      : null
-
-    // 双轨下载调度策略（对齐 engine 资源下载）：
-    // - 国际版 (intl): 海外网络环境优先直连 GitHub Releases，若失败/超时平滑回退 R2 CDN；
-    // - 国内版 (cn): 国内优先腾讯云 EdgeOne CDN 加速的 R2 镜像，若失败平滑回退 GitHub Releases。
-    if (isIntl) {
-      if (githubUrl) candidateUrls.push(githubUrl)
-      if (r2Url && !candidateUrls.includes(r2Url)) candidateUrls.push(r2Url)
-    } else {
-      if (r2Url) candidateUrls.push(r2Url)
-      if (githubUrl && !candidateUrls.includes(githubUrl)) candidateUrls.push(githubUrl)
-    }
-  } else {
-    if (spec.active_url) candidateUrls.push(spec.active_url)
-    if (task.active_url && !candidateUrls.includes(task.active_url)) {
-      candidateUrls.push(task.active_url)
-    }
-  }
-
-  // 收集额外的备选 URL（如有）
-  const rawUrls: string[] = []
-  if (task.active_url && !candidateUrls.includes(task.active_url)) rawUrls.push(task.active_url)
-  if (spec.active_url && !candidateUrls.includes(spec.active_url)) rawUrls.push(spec.active_url)
-  if (Array.isArray((spec as any).urls)) {
-    for (const u of (spec as any).urls) {
-      if (u && !rawUrls.includes(u) && !candidateUrls.includes(u)) rawUrls.push(u)
-    }
-  }
-  if (Array.isArray((task as any).urls)) {
-    for (const u of (task as any).urls) {
-      if (u && !rawUrls.includes(u) && !candidateUrls.includes(u)) rawUrls.push(u)
-    }
-  }
-  for (const u of rawUrls) {
-    candidateUrls.push(u)
-  }
-
-  if (candidateUrls.length === 0) {
-    dao.resources.markVerifiedSync(
-      task.resource_id,
-      false,
-      undefined,
-      'MISSING_ACTIVE_DOWNLOAD_URL'
-    )
-    throw new Error(`MISSING_ACTIVE_DOWNLOAD_URL: ${task.resource_id}`)
-  }
-
-  const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
-  const partPath = `${archivePath}.part`
-  const hadPartBefore = fs.existsSync(partPath) && fs.statSync(partPath).size > 0
   const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
+  const { archivePath, result } = artifact
 
-  // ISS-12: 动态磁盘门禁扣减检查
-  const partDiskBytes = fs.existsSync(partPath) ? fs.statSync(partPath).size : 0
-  const diskCheck = checkDiskSpace(targetAbsDir, {
-    archiveBytes: task.expected_bytes,
-    existingPartDiskBytes: partDiskBytes,
-    maxUncompressedBytes: Math.round(task.expected_bytes * 1.5),
-    isLocalPreset: false
-  })
-  if (!diskCheck.sufficient) {
-    const errMsg = `ENOSPC: 磁盘剩余空间不足 (需要 ${(diskCheck.requiredBytes / 1024 / 1024).toFixed(1)}MB, 可用 ${(diskCheck.availableBytes / 1024 / 1024).toFixed(1)}MB)`
-    dao.resources.markVerifiedSync(task.resource_id, false, undefined, errMsg)
-    throw new Error(errMsg)
-  }
-
-  host.flushProgress(task.resource_id, 'downloading', task.downloaded_bytes || 0)
-
-  // 构造去重后的局部副本，后续切源过滤绝不原地变异 candidateUrls
-  const dedupedUrls = Array.from(new Set(candidateUrls))
-  const isChecksumMismatchCode = (errorCode?: string): boolean =>
-    errorCode === 'CHECKSUM_MISMATCH' || errorCode === 'SHA256_HASH_MISMATCH'
-
-  // 大文件（>4MiB）且存在可用 URL 时，默认优先启用固定 4MiB 块网格并发断点续传下载器
-  const canUseFixedBlocks =
-    typeof host.downloadService.downloadWithFixedBlocks === 'function' &&
-    dedupedUrls.length > 0 &&
-    task.expected_bytes > 4 * 1024 * 1024
-
-  let result: VerifiedDownloadResult | null = null
-  let lastChecksumError: VerifiedDownloadResult | null = null
-  let failedChecksumUrl: string | undefined
-  // 严禁挂载至 this 或模块级对象，仅限定在本次下载调用作用域内
-  const checksumFailedUrls = new Set<string>()
-
-  if (canUseFixedBlocks) {
-    logger.debug(
-      LogCategory.SYSTEM,
-      `[Download] 启用固定 4MiB 块网格并发断点续传下载器 (${task.resource_id}, expected: ${(task.expected_bytes / 1024 / 1024).toFixed(1)}MB, 候选源: ${dedupedUrls.length})`
-    )
-    try {
-      result = await host.downloadService.downloadWithFixedBlocks({
-        taskId: `${moduleId}:${task.resource_id}`,
-        assetId: task.resource_id,
-        urls: [...dedupedUrls],
-        destPath: archivePath,
-        expectedBytes: task.expected_bytes,
-        expectedSha256: task.expected_sha256,
-        maxConcurrency: 8,
-        maxInflightBlocks: 8,
-        router: host.sourceRouter,
-        transport: host.transport,
-        onProgress: (prog: { receivedBytes: number; totalBytes?: number; speed: number }) => {
-          // ISS-13: 字节加权下载阶段 0 ~ 92%
-          const total = prog.totalBytes || task.expected_bytes || 1
-          const pct = Math.min(92, Math.round((prog.receivedBytes / total) * 92))
-          host.recordDownloadProgress(
-            moduleId,
-            task.resource_id,
-            prog.receivedBytes,
-            pct,
-            prog.speed,
-            hadPartBefore
-          )
-          onProgress?.({
-            moduleId,
-            resourceId: task.resource_id,
-            downloadedBytes: prog.receivedBytes,
-            expectedBytes: total,
-            percentage: pct,
-            speedBytesPerSec: prog.speed,
-            isResumed: hadPartBefore,
-            state: 'downloading'
-          })
-        }
-      })
-      if (!result || !result.success) {
-        // 在清空 result 之前分离「是否发生校验失败」与「能否精确归因到单源」
-        if (result && isChecksumMismatchCode(result.errorCode)) {
-          lastChecksumError = result
-          if (result.failedUrl) {
-            failedChecksumUrl = result.failedUrl
-          }
-        }
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[Download] 并发分块下载未成功 (${task.resource_id}): ${result?.errorMessage || result?.errorCode}，平滑降级至单流重试下载...`
-        )
-        result = null
-      }
-    } catch (blockErr: any) {
-      logger.warn(
-        LogCategory.SYSTEM,
-        `[Download] 并发分块下载异常 (${task.resource_id}): ${blockErr.message}，平滑降级至单流重试下载...`
-      )
-      result = null
-    }
-  }
-
-  if (!result) {
-    let lastDownloadError: any = null
-    let successfulResult: VerifiedDownloadResult | null = null
-
-    const attemptSingleStream = async (currentUrl: string): Promise<VerifiedDownloadResult> => {
-      return await host.downloadService.downloadWithVerification({
-        taskId: `${moduleId}:${task.resource_id}`,
-        url: currentUrl,
-        destPath: archivePath,
-        expectedBytes: task.expected_bytes,
-        expectedSha256: task.expected_sha256,
-        etag: task.etag ?? undefined,
-        transport: host.transport,
-        onProgress: (prog: { receivedBytes: number; totalBytes?: number; speed: number }) => {
-          const total = prog.totalBytes || task.expected_bytes || 1
-          const pct = Math.min(92, Math.round((prog.receivedBytes / total) * 92))
-          host.recordDownloadProgress(
-            moduleId,
-            task.resource_id,
-            prog.receivedBytes,
-            pct,
-            prog.speed,
-            hadPartBefore
-          )
-          onProgress?.({
-            moduleId,
-            resourceId: task.resource_id,
-            downloadedBytes: prog.receivedBytes,
-            expectedBytes: total,
-            percentage: pct,
-            speedBytesPerSec: prog.speed,
-            isResumed: hadPartBefore,
-            state: 'downloading'
-          })
-        }
-      })
-    }
-
-    if (dedupedUrls.length === 1) {
-      // 单源分支：不经 checksumFailedUrls 过滤，保留且仅保留 1 次单流重试兜底
-      const onlyUrl = dedupedUrls[0]
-      if (lastChecksumError) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[Download] 单源并发分块校验失败，保留 1 次单流重试兜底 (${task.resource_id}): ${onlyUrl}`
-        )
-      } else {
-        logger.debug(
-          LogCategory.SYSTEM,
-          `[Download] 尝试下载源 [1/1] (${task.resource_id}): ${onlyUrl}`
-        )
-      }
-      try {
-        const attempt = await attemptSingleStream(onlyUrl)
-        if (attempt && attempt.success) {
-          successfulResult = attempt
-        } else {
-          if (attempt && isChecksumMismatchCode(attempt.errorCode)) {
-            lastChecksumError = attempt
-          }
-          const failReason = attempt?.errorMessage || attempt?.errorCode || '校验未通过'
-          lastDownloadError = new Error(failReason)
-          logger.warn(LogCategory.SYSTEM, `[Download] 源未成功 (${onlyUrl}): ${failReason}`)
-        }
-      } catch (downloadErr: any) {
-        lastDownloadError = downloadErr
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[Download] 源异常 (${onlyUrl}): ${downloadErr?.message || String(downloadErr)}`
-        )
-      }
-    } else {
-      // 多源分支：已证伪校验失败的源立即入集合并跳过，仅校验失败入集合，绝不回头重下坏源
-      if (failedChecksumUrl) {
-        checksumFailedUrls.add(failedChecksumUrl)
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[Download] 源校验失败已证伪，切源跳过 (${task.resource_id}): ${failedChecksumUrl}`
-        )
-      }
-      const reorderedUrls = dedupedUrls.filter(u => !checksumFailedUrls.has(u))
-
-      for (let i = 0; i < reorderedUrls.length; i++) {
-        const currentUrl = reorderedUrls[i]
-        if (checksumFailedUrls.has(currentUrl)) continue
-        logger.debug(
-          LogCategory.SYSTEM,
-          `[Download] 尝试下载源 [${i + 1}/${reorderedUrls.length}] (${task.resource_id}): ${currentUrl}`
-        )
-        try {
-          const attempt = await attemptSingleStream(currentUrl)
-          if (attempt && attempt.success) {
-            successfulResult = attempt
-            break
-          } else {
-            if (attempt && isChecksumMismatchCode(attempt.errorCode)) {
-              checksumFailedUrls.add(currentUrl)
-              lastChecksumError = attempt
-            }
-            const failReason = attempt?.errorMessage || attempt?.errorCode || '校验未通过'
-            lastDownloadError = new Error(failReason)
-            logger.warn(
-              LogCategory.SYSTEM,
-              `[Download] 源未成功 (${currentUrl}): ${failReason}${i < reorderedUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
-            )
-          }
-        } catch (downloadErr: any) {
-          lastDownloadError = downloadErr
-          logger.warn(
-            LogCategory.SYSTEM,
-            `[Download] 源异常 (${currentUrl}): ${downloadErr?.message || String(downloadErr)}${i < reorderedUrls.length - 1 ? '，平滑回退下一个备用源...' : ''}`
-          )
-        }
-      }
-    }
-
-    if (!successfulResult) {
-      if (lastChecksumError) {
-        // 所有候选耗尽后，只要发生过校验失败即确定性返回校验失败结果（由下方统一落盘与抛错）
-        result = lastChecksumError
-      } else {
-        throw lastDownloadError || new Error(`所有可用下载源均失败: ${task.resource_id}`)
-      }
-    } else {
-      result = successfulResult
-    }
-  }
-
-  if (result.etag || result.lastModified) {
-    dao.resources.updateHeadersSync(task.resource_id, result.etag, result.lastModified)
-  }
-
-  if (!result.success) {
-    const errMsg = result.errorMessage || result.errorCode || '资源下载或校验失败'
-    // 失败即状态跃迁：必须先经节流镜像立即落盘 failed 并树终态哨兵，
-    // 否则 in-flight 迟到回调会把 DB 状态覆盖回 downloading。
-    host.flushProgress(task.resource_id, 'failed', result.finalBytes, errMsg)
-    dao.resources.markVerifiedSync(
-      task.resource_id,
-      false,
-      result.actualSha256 || undefined,
-      errMsg
-    )
-    onProgress?.({
-      moduleId,
-      resourceId: task.resource_id,
-      downloadedBytes: result.finalBytes,
-      expectedBytes: task.expected_bytes,
-      percentage: 0,
-      speedBytesPerSec: 0,
-      isResumed: Boolean(result.isResumed),
-      state: 'failed',
-      errorMessage: errMsg
-    })
-    throw new Error(errMsg)
-  }
-
-  // 4. 若为 .zip 或 .ffp 归档，调用 safeExtractZip（视觉插件走暂存 .txn.json 事务与 Omni 同源校验+回滚闭环）
   const lowerAsset = task.asset_name.toLowerCase()
   const intentsDir = path.join(host.getBaseDir(), '.intents')
   const sharedSubDir = resolveSharedSubDir(task.resource_id)
@@ -925,24 +839,18 @@ export async function mrInstallerDownloadAndInstallSingleResource(
         state: 'extracting'
       })
       await safeExtractZip(archivePath, stagingDir, intentsDir)
-      // 解压成功后清理归档包临时文件
-      if (fs.existsSync(archivePath)) {
-        try {
-          fs.unlinkSync(archivePath)
-        } catch {
-          // ignore
-        }
-      }
     } else {
-      // 非压缩包单文件资源：直接移入目标/暂存目录 (使用 renameWithRetry 防止杀软冲突)
+      // 非压缩包单文件资源：先复制到临时文件再原子 rename，避免移走仍在被其他 archiveHolders 复用的共享 archivePath
       if (!fs.existsSync(stagingDir)) {
         fs.mkdirSync(stagingDir, { recursive: true })
       }
       const destFile = path.join(stagingDir, task.asset_name)
+      const tempCopy = `${destFile}.copy-${process.pid}-${Date.now()}`
+      fs.copyFileSync(archivePath, tempCopy)
       if (fs.existsSync(destFile)) {
         fs.unlinkSync(destFile)
       }
-      await renameWithRetry(archivePath, destFile)
+      await renameWithRetry(tempCopy, destFile)
     }
 
     if (useVisualTxn) {
@@ -979,17 +887,10 @@ export async function mrInstallerDownloadAndInstallSingleResource(
     const errMsg = extractErr?.message || String(extractErr)
     host.flushProgress(task.resource_id, 'failed', result.finalBytes, errMsg)
     dao.resources.markVerifiedSync(task.resource_id, false, result.actualSha256, errMsg)
-    if (fs.existsSync(archivePath)) {
-      try {
-        fs.unlinkSync(archivePath)
-      } catch {
-        // ignore
-      }
-    }
     throw extractErr
   }
 
-  // 5. 标记资源已完成验证并落库 actual_sha256
+  // 标记资源已完成验证并落库 actual_sha256
   let finalSha256 = result.actualSha256
   if (!finalSha256 && task.expected_sha256) {
     finalSha256 = task.expected_sha256
@@ -1007,6 +908,46 @@ export async function mrInstallerDownloadAndInstallSingleResource(
     isResumed: Boolean(result.isResumed),
     state: 'completed'
   })
+}
+
+/**
+ * 执行单个物理资源的下载、流式 SHA-256 校验、安全解压与状态落库（统一经由 DownloadFlight 协调器）
+ */
+export async function mrInstallerDownloadAndInstallSingleResource(
+  host: any,
+  moduleId: string,
+  task: ResourceDownloadRecord,
+  spec: CatalogResourceSpec,
+  onProgress?: (event: ModuleDownloadProgressEvent) => void
+): Promise<void> {
+  const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
+  const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
+  const partPath = `${archivePath}.part`
+  const rootGenSnapshot = getPluginsRootGeneration(host)
+
+  const lease = await mrFlightAcquireResourceDownloadLease(host, {
+    moduleId,
+    task,
+    spec,
+    rootGenSnapshot,
+    archivePath,
+    partPath,
+    targetAbsDir,
+    onProgress
+  })
+
+  try {
+    await mrInstallerExtractAndCommitSingleResource(
+      host,
+      moduleId,
+      task,
+      spec,
+      lease.artifact,
+      onProgress
+    )
+  } finally {
+    lease.release()
+  }
 }
 
 /**
@@ -1179,6 +1120,14 @@ export async function mrInstallerUninstallModule(
     const record = dao.modules.findByIdSync(moduleId)
     if (!record) {
       throw new Error(`未找到模块定义: ${moduleId}`)
+    }
+
+    // 锁内同步失效并取消该模块在飞安装，杜绝并发 Phase 2/Phase 3 覆写卸载态
+    const moduleInstallFlights = getModuleInstallFlights(host)
+    const inFlightInstall = moduleInstallFlights.get(moduleId)
+    if (inFlightInstall) {
+      moduleInstallFlights.delete(moduleId)
+      inFlightInstall.cancel()
     }
 
     // 核心底座物理防空拦截：必选槽位必须先检验是否存在健康就绪备选（Ready Backup）
