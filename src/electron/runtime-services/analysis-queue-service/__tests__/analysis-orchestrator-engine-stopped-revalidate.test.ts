@@ -7,14 +7,16 @@ vi.mock('electron', () => ({
       getName: vi.fn(() => 'desktop'),
       getVersion: vi.fn(() => '1.0.0')
     },
-    ipcMain: { on: vi.fn(), handle: vi.fn() }
+    ipcMain: { on: vi.fn(), handle: vi.fn() },
+    powerMonitor: { on: vi.fn(), off: vi.fn(), removeListener: vi.fn() }
   },
   app: {
     getPath: vi.fn(() => 'D:/mock-path'),
     getName: vi.fn(() => 'desktop'),
     getVersion: vi.fn(() => '1.0.0')
   },
-  ipcMain: { on: vi.fn(), handle: vi.fn() }
+  ipcMain: { on: vi.fn(), handle: vi.fn() },
+  powerMonitor: { on: vi.fn(), off: vi.fn(), removeListener: vi.fn() }
 }))
 
 vi.mock('electron-conf', () => ({
@@ -155,7 +157,10 @@ function createQueueItem(id: number): AnalysisQueueItem {
 describe('isEngineServiceStoppedError 精准识别器', () => {
   it('匹配结构化 code / errorCode / error.code 与规范消息，且严格为 isTransientInfraError 子集', () => {
     const nestedCodeErr = { error: { code: 'engine_service_stopped' } }
-    const wrappedMsgErr = { message: 'HTTP 503', error: { message: 'AI engine service is not started' } }
+    const wrappedMsgErr = {
+      message: 'HTTP 503',
+      error: { message: 'AI engine service is not started' }
+    }
 
     expect(isEngineServiceStoppedError({ code: 'engine_service_stopped' })).toBe(true)
     expect(isEngineServiceStoppedError({ errorCode: 'engine_service_stopped' })).toBe(true)
@@ -163,9 +168,9 @@ describe('isEngineServiceStoppedError 精准识别器', () => {
     expect(isEngineServiceStoppedError(wrappedMsgErr)).toBe(true)
     expect(isTransientInfraError(nestedCodeErr)).toBe(true)
     expect(isTransientInfraError(wrappedMsgErr)).toBe(true)
-    expect(isEngineServiceStoppedError(new Error('HTTP 503: AI engine service is not started'))).toBe(
-      true
-    )
+    expect(
+      isEngineServiceStoppedError(new Error('HTTP 503: AI engine service is not started'))
+    ).toBe(true)
     expect(
       isEngineServiceStoppedError(
         '{"error":{"code":"engine_service_stopped","message":"AI engine service is not started"}}'
@@ -233,9 +238,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     healthCheckSpy = vi
       .spyOn(engineBridgeService, 'healthCheck')
       .mockImplementation(async () => currentSnap.raw ?? null)
-    ensureReadySpy = vi
-      .spyOn(engineBridgeService, 'ensureReady')
-      .mockResolvedValue({ ok: true })
+    ensureReadySpy = vi.spyOn(engineBridgeService, 'ensureReady').mockResolvedValue({ ok: true })
 
     manager = new AIServiceManager(
       () => ({}) as ILlamaIndexAIService,
@@ -261,7 +264,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     expect(manager.getActiveCooldown('local')?.reason).toBe('engine_proxy_desync')
 
     // revalidateOnStaleReady 路径：冷却前置拦断，绝不探活
-    const revalidateLease = await manager.acquireStage3Capability('hybrid', undefined, {
+    const revalidateLease = await manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true
     })
     expect(revalidateLease).toEqual({
@@ -272,7 +275,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     expect(healthCheckSpy).not.toHaveBeenCalled()
 
     // 后续新文件普通路径（缓存快照仍为 ready）：同样受 engine_proxy_desync 冷却阻断，不抢跑也不清冷却
-    const nextFileLease = await manager.acquireStage3Capability('hybrid')
+    const nextFileLease = await manager.acquireStage3Capability('full')
     expect(nextFileLease).toEqual({
       granted: false,
       reason: 'engine_proxy_desync',
@@ -291,7 +294,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     )
 
     const promises = Array.from({ length: 40 }, () =>
-      manager.acquireStage3Capability('hybrid', undefined, { revalidateOnStaleReady: true })
+      manager.acquireStage3Capability('full', undefined, { revalidateOnStaleReady: true })
     )
 
     // 微任务调度后，40 并发只触发 1 次 healthCheck
@@ -308,7 +311,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
 
     // 槽位已清理：下一轮调用可发起新探活
     healthCheckSpy.mockResolvedValue(currentSnap.raw ?? null)
-    const p2 = manager.acquireStage3Capability('hybrid', undefined, {
+    const p2 = manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true
     })
     await vi.advanceTimersByTimeAsync(500)
@@ -325,7 +328,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
       return null
     })
 
-    const p1 = manager.acquireStage3Capability('hybrid', controller.signal, {
+    const p1 = manager.acquireStage3Capability('full', controller.signal, {
       revalidateOnStaleReady: true,
       timeoutMs: 5000
     })
@@ -341,24 +344,42 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     })
     expect(manager.getActiveCooldown('local')).toBeNull()
 
-    // 场景 2：探活成功但刷新后模式不匹配（vision）→ 分支 A
+    // 场景 2：探活成功但刷新后为 stopped 或模式不匹配（embedding）→ 分支 A
     healthCheckSpy.mockImplementation(async () => {
       currentSnap = createBridgeSnapshot({
-        raw: { status: 'ready', mode: 'vision', instance_id: 'inst-1', revision: 2 }
+        raw: { status: 'stopped', mode: 'language', instance_id: 'inst-1', revision: 2 }
       })
       return currentSnap.raw ?? null
     })
-    const lease2 = await manager.acquireStage3Capability('hybrid', controller.signal, {
+    const lease2 = await manager.acquireStage3Capability('full', controller.signal, {
       revalidateOnStaleReady: true,
       timeoutMs: 3000
     })
     expect(lease2).toEqual({ granted: true })
     expect(ensureReadySpy).toHaveBeenCalledTimes(2)
 
+    healthCheckSpy.mockImplementation(async () => {
+      currentSnap = createBridgeSnapshot({
+        raw: {
+          status: 'ready',
+          current_model: 'bge-m3-embedding',
+          instance_id: 'inst-1',
+          revision: 3
+        }
+      })
+      return currentSnap.raw ?? null
+    })
+    const lease2b = await manager.acquireStage3Capability('full', controller.signal, {
+      revalidateOnStaleReady: true,
+      timeoutMs: 3000
+    })
+    expect(lease2b).toEqual({ granted: true })
+    expect(ensureReadySpy).toHaveBeenCalledTimes(3)
+
     // 场景 3：探活直接 reject → 异常隔离，走分支 A 不崩溃
     healthCheckSpy.mockRejectedValueOnce(new Error('probe network failure'))
     ensureReadySpy.mockResolvedValueOnce({ ok: false, code: 'engine_start_timeout' })
-    const lease3 = await manager.acquireStage3Capability('hybrid', undefined, {
+    const lease3 = await manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true,
       timeoutMs: 4000
     })
@@ -374,10 +395,10 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     const abortCtrl = new AbortController()
     const survivorCtrl = new AbortController()
 
-    const abortedPromise = manager.acquireStage3Capability('hybrid', abortCtrl.signal, {
+    const abortedPromise = manager.acquireStage3Capability('full', abortCtrl.signal, {
       revalidateOnStaleReady: true
     })
-    const survivorPromise = manager.acquireStage3Capability('hybrid', survivorCtrl.signal, {
+    const survivorPromise = manager.acquireStage3Capability('full', survivorCtrl.signal, {
       revalidateOnStaleReady: true
     })
 
@@ -398,7 +419,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     manager.reportLocalProxyDesyncFailure() // #2
     vi.advanceTimersByTime(500)
 
-    const pDuringCooldown = manager.acquireStage3Capability('hybrid', undefined, {
+    const pDuringCooldown = manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true
     })
     // 推进 100ms 确保已完成探活并进入 500ms 共享退避窗口
@@ -423,7 +444,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
       await new Promise(resolve => setTimeout(resolve, 300))
       return null
     })
-    const timeoutPromise = manager.acquireStage3Capability('hybrid', undefined, {
+    const timeoutPromise = manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true,
       timeoutMs: 100
     })
@@ -443,7 +464,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     })
     healthCheckSpy.mockClear()
     expect(
-      await manager.acquireStage3Capability('hybrid', undefined, { revalidateOnStaleReady: true })
+      await manager.acquireStage3Capability('full', undefined, { revalidateOnStaleReady: true })
     ).toEqual({
       granted: false,
       reason: 'no_installed_engine',
@@ -458,7 +479,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     // 3. isCrashHealExhaustedAndOffline() 优先返回 crash_heal_exhausted，不发探活
     vi.spyOn(engineBridgeService, 'isCrashHealExhaustedAndOffline').mockReturnValueOnce(true)
     expect(
-      await manager.acquireStage3Capability('hybrid', undefined, { revalidateOnStaleReady: true })
+      await manager.acquireStage3Capability('full', undefined, { revalidateOnStaleReady: true })
     ).toEqual({
       granted: false,
       reason: 'crash_heal_exhausted',
@@ -475,7 +496,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     })
     healthCheckSpy.mockResolvedValue(currentSnap.raw ?? null)
 
-    const afterSwapRevalidate = manager.acquireStage3Capability('hybrid', undefined, {
+    const afterSwapRevalidate = manager.acquireStage3Capability('full', undefined, {
       revalidateOnStaleReady: true
     })
     await vi.advanceTimersByTimeAsync(500)
@@ -491,7 +512,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     expect(manager.getActiveCooldown('local')?.reason).toBe('engine_proxy_desync')
 
     swapping = true
-    const afterSwapNormal = await manager.acquireStage3Capability('hybrid')
+    const afterSwapNormal = await manager.acquireStage3Capability('full')
     expect(afterSwapNormal).toEqual({
       granted: false,
       reason: 'engine_proxy_desync',
@@ -602,7 +623,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
 
   it('AC-4 Worker 集成: 单文件遇 engine_service_stopped 最多重试 1 次，失败后上报 desync 并走 completeAsCpuOnly', async () => {
     mockResolveWorkspaceEffectiveConfig.mockResolvedValue({
-      effectiveParams: { analysisMode: 'hybrid', reuseBasicAnalysisData: true }
+      effectiveParams: { analysisMode: 'full', reuseBasicAnalysisData: true }
     })
 
     const completeAsCpuOnly = vi.fn(async () => 'done' as const)
@@ -635,12 +656,9 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
     expect(gpuCalls).toHaveLength(2)
 
     // 重仲裁透传 revalidateOnStaleReady: true
-    expect(acquireSpy).toHaveBeenNthCalledWith(
-      2,
-      'hybrid',
-      expect.any(AbortSignal),
-      { revalidateOnStaleReady: true }
-    )
+    expect(acquireSpy).toHaveBeenNthCalledWith(2, 'full', expect.any(AbortSignal), {
+      revalidateOnStaleReady: true
+    })
 
     // 重试仍失败：上报 desync 并终态走 completeAsCpuOnly
     expect(reportFailureSpy).toHaveBeenCalledTimes(1)
@@ -658,7 +676,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
 
   it('AC-4 Worker 集成: 重试成功时调用 reportLocalInferenceSuccess 且不降级 CPU', async () => {
     mockResolveWorkspaceEffectiveConfig.mockResolvedValue({
-      effectiveParams: { analysisMode: 'hybrid', reuseBasicAnalysisData: true }
+      effectiveParams: { analysisMode: 'full', reuseBasicAnalysisData: true }
     })
 
     let gpuAttempt = 0
@@ -698,7 +716,7 @@ describe('P1-1: Local Proxy Desync 单飞探活、双分支处置与 15s 冷却�
 
   it('AC-4 Worker 集成: 冷却期重仲裁返回 granted=false 时直接降级 CPU，不发第 2 次 GPU 调用', async () => {
     mockResolveWorkspaceEffectiveConfig.mockResolvedValue({
-      effectiveParams: { analysisMode: 'hybrid', reuseBasicAnalysisData: true }
+      effectiveParams: { analysisMode: 'full', reuseBasicAnalysisData: true }
     })
 
     const completeAsCpuOnly = vi.fn(async () => 'done' as const)
