@@ -1050,7 +1050,6 @@ export const Organize: React.FC = () => {
                             files={toOrganizeFiles}
                             highFrequencyTags={highFrequencyTags}
                             workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
-                            onBack={() => setStage('mode-select')}
                           />
                         )}
 
