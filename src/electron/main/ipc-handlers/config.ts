@@ -4,7 +4,7 @@ import { engineBridgeService } from '../../runtime-services/engine-bridge'
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
 import { initializeFullServices } from '../initialization'
 import { registerSafeIpcHandler } from './safe-ipc-handler'
-import { StartupPhase } from '@firefly/types'
+import { AIServiceStatus, StartupPhase } from '@firefly/types'
 import { globalLlamaIndexService } from '../state'
 import type { AppConfig, ConfigKey } from '@firefly/types'
 import {
@@ -76,9 +76,22 @@ export function registerConfigIPCHandlers() {
 
       if (key === 'IS_FIRST_RUN' && value === false && globalLlamaIndexService) {
         const currentPhase = globalLlamaIndexService.getCurrentPhaseState()
-        if (currentPhase.currentPhase === StartupPhase.CONFIGURATION && !currentPhase.isCompleted) {
-          logger.info(LogCategory.MAIN, '检测到首次运行结束，标记 AI 服务配置阶段为已完成')
-          globalLlamaIndexService.completeCurrentPhase()
+        if (currentPhase.currentPhase === StartupPhase.CONFIGURATION) {
+          if (!currentPhase.isCompleted) {
+            logger.info(LogCategory.MAIN, '检测到首次运行结束，标记 AI 服务配置阶段为已完成')
+            globalLlamaIndexService.completeCurrentPhase()
+          }
+          // 首次运行结束后立即推进状态机至 RUNTIME，避免后续 reorganize/找补在 waitForReady(60000) 死等超时
+          const status = globalLlamaIndexService.getServiceStatus()
+          if (status === AIServiceStatus.IDLE || status === AIServiceStatus.PROCESSING) {
+            void globalLlamaIndexService.waitForReady(5000).catch(err => {
+              logger.warn(LogCategory.MAIN, '首次运行结束后推进 AI 服务至 RUNTIME 阶段失败:', err)
+            })
+          } else if (status !== AIServiceStatus.INITIALIZING && status !== AIServiceStatus.LOADING) {
+            void globalLlamaIndexService.initialize().catch(err => {
+              logger.warn(LogCategory.MAIN, '首次运行结束后初始化 AI 服务失败:', err)
+            })
+          }
         }
       }
     }
