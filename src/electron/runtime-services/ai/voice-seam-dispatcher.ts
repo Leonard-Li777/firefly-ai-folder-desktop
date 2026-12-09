@@ -26,6 +26,8 @@ export interface TranscriptionResult {
   text: string
   language: string
   durationSec: number
+  /** 是否因 duration_seconds 上限触发截断 */
+  truncated: boolean
   /** 底层音频无法解码出任何有效样本（用于与真静音区分，映射到 400 UNSUPPORTED_FILE_TYPE） */
   decodeFailed?: boolean
   segments?: Array<{
@@ -398,6 +400,7 @@ export class VoiceSeamDispatcher implements IVoiceSeamService {
           text,
           language: res.language || options?.language || 'zh',
           durationSec,
+          truncated: Boolean(res.truncated),
           segments,
           ...(decodeFailed ? { decodeFailed: true } : {})
         }
