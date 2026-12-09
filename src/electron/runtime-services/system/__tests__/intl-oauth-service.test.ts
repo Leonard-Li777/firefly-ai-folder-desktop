@@ -74,7 +74,7 @@ import {
   type IntlAuthEventPayload,
   type IntlOAuthServiceDeps
 } from '../intl-oauth-service'
-import { CALLBACK_HTML_COPY, buildCallbackHtml } from '../intl-oauth-loopback'
+import { buildCallbackHtml } from '../intl-oauth-loopback'
 import { appendLangQueryIfSafe, createIsolatedAuthClient } from '../supabase-client-factory'
 
 /**
@@ -746,7 +746,6 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
   })
 
   it('中文回调页标题为 Firefly AI Folder - 登录完成 且不含旧品牌名「萤核」', () => {
-    expect(CALLBACK_HTML_COPY.zh.title).toBe('Firefly AI Folder - 登录完成')
     const successHtml = buildCallbackHtml('zh-CN', false)
     const errorHtml = buildCallbackHtml('zh-CN', true)
     expect(successHtml).toContain('<title>Firefly AI Folder - 登录完成</title>')

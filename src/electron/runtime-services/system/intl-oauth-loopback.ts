@@ -1,6 +1,7 @@
 // @doc-anchor: docs/specs/intl-zero-cost-oauth-and-resend-auth-spec.md#36-桌面端-electron-接口与模块契约
 import http from 'node:http'
 import { logger, LogCategory } from '@firefly/shared'
+import { t } from '@app/languages'
 
 /**
  * DEC-02 冻结：与 GOTRUE_URI_ALLOW_LIST 同源枚举的 20 个固定 Loopback 端口（43100~43119）
@@ -22,37 +23,6 @@ export type LoopbackAcquireResult =
   | { mode: 'loopback'; port: number; redirectTo: string; server: http.Server }
   | { mode: 'deeplink'; redirectTo: string }
 
-interface CallbackHtmlCopy {
-  lang: string
-  title: string
-  headingSuccess: string
-  bodySuccess: string
-  headingError: string
-  bodyError: string
-}
-
-/**
- * 主进程静态多语言回调页文案字典（渲染层 t() AST 宏不在主进程运行，禁加载外部 CDN）
- */
-export const CALLBACK_HTML_COPY: Record<'zh' | 'en', CallbackHtmlCopy> = {
-  zh: {
-    lang: 'zh-CN',
-    title: 'Firefly AI Folder - 登录完成',
-    headingSuccess: '已收到授权结果',
-    bodySuccess: '您可以关闭此页面并返回应用。',
-    headingError: '登录未完成',
-    bodyError: '您可以关闭此页面并返回应用重试。'
-  },
-  en: {
-    lang: 'en',
-    title: 'Firefly AI Folder - Sign-In Complete',
-    headingSuccess: 'Authorization Received',
-    bodySuccess: 'You can close this tab and return to the app.',
-    headingError: 'Sign-In Not Completed',
-    bodyError: 'You can close this tab and return to the app to try again.'
-  }
-}
-
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -63,20 +33,21 @@ function escapeHtml(text: string): string {
 }
 
 /**
- * 构建自包含多语言静态回调 HTML（零外部资源、零脚本依赖）
+ * 构建自包含多语言静态回调 HTML（零外部资源、零脚本依赖，文案走 VoerkaI18n t()）
  */
 export function buildCallbackHtml(locale: string, isError: boolean): string {
-  const copy = locale.toLowerCase().startsWith('zh') ? CALLBACK_HTML_COPY.zh : CALLBACK_HTML_COPY.en
-  const heading = isError ? copy.headingError : copy.headingSuccess
-  const body = isError ? copy.bodyError : copy.bodySuccess
+  const htmlLang = (locale || 'zh-CN').trim() || 'zh-CN'
+  const title = t('Firefly AI Folder - 登录完成')
+  const heading = isError ? t('登录未完成') : t('已收到授权结果')
+  const body = isError ? t('您可以关闭此页面并返回应用重试。') : t('您可以关闭此页面并返回应用。')
   const accent = isError ? '#dc2626' : '#16a34a'
 
   return `<!DOCTYPE html>
-<html lang="${copy.lang}">
+<html lang="${escapeHtml(htmlLang)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(copy.title)}</title>
+  <title>${escapeHtml(title)}</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
     .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px 28px; max-width: 420px; width: calc(100% - 32px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); text-align: center; }
