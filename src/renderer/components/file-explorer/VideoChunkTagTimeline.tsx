@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
 import { cn } from '../../lib/utils'
+
+export type VideoTimelineViewMode = 'curated' | 'timeline' | 'chunks'
 
 export interface AggregatedVideoChunkTag {
   tagCode: string
@@ -12,6 +14,89 @@ export interface AggregatedVideoChunkTag {
   maxConfidence: number
   firstStartSec: number
   timestamps: Array<{ chunkIndex: number; startSec: number; endSec: number; confidence: number }>
+}
+
+export interface VideoChunkSliceGroup {
+  chunkIndex: number
+  startSec: number
+  endSec: number
+  tags: Array<{
+    tagCode: string
+    tagName: string
+    confidence: number
+  }>
+}
+
+const CURATED_MIN_FREQUENCY = 2
+const CURATED_MIN_CONFIDENCE = 0.5
+const CURATED_HIGH_CONFIDENCE_BYPASS = 0.78
+const CURATED_LIMIT = 12
+
+function computeCuratedScore(tag: AggregatedVideoChunkTag): number {
+  return tag.maxConfidence + Math.min(0.4, Math.max(0, tag.frequency - 1) * 0.1)
+}
+
+export function buildCuratedTimelineTags(
+  tags: AggregatedVideoChunkTag[]
+): AggregatedVideoChunkTag[] {
+  if (tags.length === 0) return []
+  const qualified = tags.filter(
+    item =>
+      item.maxConfidence >= CURATED_MIN_CONFIDENCE &&
+      (item.frequency >= CURATED_MIN_FREQUENCY ||
+        item.maxConfidence >= CURATED_HIGH_CONFIDENCE_BYPASS)
+  )
+  const source = qualified.length > 0 ? qualified : tags
+  return [...source]
+    .sort(
+      (a, b) => computeCuratedScore(b) - computeCuratedScore(a) || a.firstStartSec - b.firstStartSec
+    )
+    .slice(0, CURATED_LIMIT)
+}
+
+export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChunkSliceGroup[] {
+  if (tags.length === 0) return []
+  const sliceMap = new Map<number, VideoChunkSliceGroup>()
+
+  for (const tag of tags) {
+    const entries =
+      tag.timestamps.length > 0
+        ? tag.timestamps
+        : [
+            {
+              chunkIndex: Math.round(tag.firstStartSec),
+              startSec: tag.firstStartSec,
+              endSec: tag.firstStartSec,
+              confidence: tag.maxConfidence
+            }
+          ]
+    for (const ts of entries) {
+      let group = sliceMap.get(ts.chunkIndex)
+      if (!group) {
+        group = {
+          chunkIndex: ts.chunkIndex,
+          startSec: ts.startSec,
+          endSec: ts.endSec,
+          tags: []
+        }
+        sliceMap.set(ts.chunkIndex, group)
+      }
+      if (!group.tags.some(item => item.tagCode === tag.tagCode)) {
+        group.tags.push({
+          tagCode: tag.tagCode,
+          tagName: tag.tagName,
+          confidence: ts.confidence
+        })
+      }
+    }
+  }
+
+  return Array.from(sliceMap.values())
+    .sort((a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex)
+    .map(group => ({
+      ...group,
+      tags: [...group.tags].sort((a, b) => b.confidence - a.confidence)
+    }))
 }
 
 interface VideoChunkTagTimelineProps {
@@ -45,9 +130,13 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
+  const [viewMode, setViewMode] = useState<VideoTimelineViewMode>('curated')
   const cycleIndexByTagRef = useRef<Map<string, number>>(new Map())
   const onVisibilityChangeRef = useRef(onTagsVisibilityChange)
   onVisibilityChangeRef.current = onTagsVisibilityChange
+
+  const curatedTags = useMemo(() => buildCuratedTimelineTags(tags), [tags])
+  const chunkSlices = useMemo(() => buildChunkSliceGroups(tags), [tags])
 
   useEffect(() => {
     let cancelled = false
@@ -59,10 +148,14 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     if (typeof fetcher !== 'function' || !filePath) {
       return
     }
-    void Promise.resolve(fetcher(filePath, 10, activeLanguage))
+    void Promise.resolve(fetcher(filePath, undefined, activeLanguage))
       .then((res: AggregatedVideoChunkTag[] | undefined) => {
         if (!cancelled) {
-          const nextTags = Array.isArray(res) ? res : []
+          const nextTags = Array.isArray(res)
+            ? [...res].sort(
+                (a, b) => a.firstStartSec - b.firstStartSec || b.maxConfidence - a.maxConfidence
+              )
+            : []
           setTags(nextTags)
           // 在异步落定后直接同步父级可见性，彻底免疫 React 自动批处理与父子 effect 执行时序竞争
           onVisibilityChangeRef.current?.(nextTags.length > 0)
@@ -90,36 +183,111 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     onJumpToTime(list[nextIdx].startSec)
   }
 
+  const displayTags = viewMode === 'curated' ? curatedTags : tags
+
+  const modeTabs: Array<{ id: VideoTimelineViewMode; label: string }> = [
+    { id: 'curated', label: t('精选') },
+    { id: 'timeline', label: t('按时间') },
+    { id: 'chunks', label: t('全部标签') }
+  ]
+
   return (
     <div
       data-testid="video-chunk-tag-timeline"
       className={cn(
-        'w-full max-w-2xl px-3 py-2 bg-muted/40 rounded-lg border border-border/50 flex flex-col gap-1.5 overflow-hidden',
+        'w-full max-w-2xl flex flex-col gap-1.5 overflow-hidden',
         isPrivate && 'ph-mask',
         className
       )}
       style={style}
     >
-      <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 shrink-0">
-        <span className="material-icons text-[13px]">local_offer</span>
-        {t('画面时间轴')}
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 shrink-0">
+          <span className="material-icons text-[13px]">local_offer</span>
+          {t('画面时间轴')}
+        </div>
+        <div
+          role="tablist"
+          aria-label={t('画面时间轴展示模式')}
+          className="inline-flex items-center gap-0.5 shrink-0"
+        >
+          {modeTabs.map(tab => {
+            const active = viewMode === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`video-timeline-tab-${tab.id}`}
+                onClick={() => setViewMode(tab.id)}
+                className={cn(
+                  'px-1.5 py-0.5 rounded text-[11px] transition-colors',
+                  active
+                    ? 'bg-primary/10 text-primary font-medium'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                )}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
-        {tags.map(tag => (
-          <button
-            key={tag.tagCode}
-            type="button"
-            onClick={() => handleTagClick(tag)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
-            title={t('点击跳转到该画面出现的时间点')}
-          >
-            <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {formatTimestamp(tag.firstStartSec)}
-            </span>
-          </button>
-        ))}
-      </div>
+
+      {viewMode === 'chunks' ? (
+        <div
+          data-testid="video-timeline-chunks-view"
+          className="flex flex-col gap-1.5 min-h-0 overflow-y-auto preview-scrollbar"
+        >
+          {chunkSlices.map(slice => (
+            <div
+              key={`${slice.chunkIndex}-${slice.startSec}`}
+              data-testid={`video-timeline-slice-${slice.chunkIndex}`}
+              className="flex items-start gap-1.5 text-[11px]"
+            >
+              <button
+                type="button"
+                onClick={() => onJumpToTime(slice.startSec)}
+                className="shrink-0 font-mono text-[10px] text-muted-foreground hover:text-primary pt-0.5 tabular-nums transition-colors"
+                title={t('点击跳转到该画面出现的时间点')}
+              >
+                {formatTimestamp(slice.startSec)}：
+              </button>
+              <div className="flex flex-wrap items-center gap-1 min-w-0">
+                {slice.tags.map(tag => (
+                  <button
+                    key={`${slice.chunkIndex}-${tag.tagCode}`}
+                    type="button"
+                    onClick={() => onJumpToTime(slice.startSec)}
+                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
+                    title={t('点击跳转到该画面出现的时间点')}
+                  >
+                    <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
+          {displayTags.map(tag => (
+            <button
+              key={tag.tagCode}
+              type="button"
+              onClick={() => handleTagClick(tag)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
+              title={t('点击跳转到该画面出现的时间点')}
+            >
+              <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                {formatTimestamp(tag.firstStartSec)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

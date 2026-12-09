@@ -369,7 +369,8 @@ export class FileVideoMixin extends FileQueryMixin {
       minFrequency?: number
       minConfidence?: number
       highConfidenceBypass?: number
-      limit?: number
+      limit?: number | null
+      sortBy?: 'time' | 'score'
     }
   ): Array<{
     tagCode: string
@@ -385,7 +386,9 @@ export class FileVideoMixin extends FileQueryMixin {
     const minFrequency = Math.max(1, opts?.minFrequency ?? 2)
     const minConfidence = opts?.minConfidence ?? 0.5
     const highConfidenceBypass = opts?.highConfidenceBypass ?? 0.78
-    const limit = Math.max(1, opts?.limit ?? 16)
+    const sortBy = opts?.sortBy ?? 'time'
+    const hasNoLimit = opts?.limit === 0 || opts?.limit === null
+    const limit = hasNoLimit ? Number.POSITIVE_INFINITY : Math.max(1, opts?.limit ?? 16)
 
     const grouped = new Map<
       string,
@@ -444,25 +447,33 @@ export class FileVideoMixin extends FileQueryMixin {
       }
     }
 
-    return Array.from(grouped.values())
-      .filter(
-        item => item.chunkIndices.size >= minFrequency || item.maxConfidence >= highConfidenceBypass
-      )
-      .sort((a, b) => {
+    const filtered = Array.from(grouped.values()).filter(
+      item => item.chunkIndices.size >= minFrequency || item.maxConfidence >= highConfidenceBypass
+    )
+
+    if (sortBy === 'score') {
+      filtered.sort((a, b) => {
         const scoreA = a.maxConfidence + Math.min(0.4, (a.chunkIndices.size - 1) * 0.1)
         const scoreB = b.maxConfidence + Math.min(0.4, (b.chunkIndices.size - 1) * 0.1)
-        return scoreB - scoreA
+        return scoreB - scoreA || a.firstStartSec - b.firstStartSec
       })
-      .slice(0, limit)
-      .map(item => ({
-        tagCode: item.tagCode,
-        tagName: item.tagName,
-        viaParentCode: item.viaParentCode,
-        frequency: item.chunkIndices.size,
-        maxConfidence: item.maxConfidence,
-        firstStartSec: item.firstStartSec,
-        timestamps: item.timestamps.sort((a, b) => a.startSec - b.startSec)
-      }))
+    } else {
+      filtered.sort(
+        (a, b) => a.firstStartSec - b.firstStartSec || b.maxConfidence - a.maxConfidence
+      )
+    }
+
+    const sliced = Number.isFinite(limit) ? filtered.slice(0, limit) : filtered
+
+    return sliced.map(item => ({
+      tagCode: item.tagCode,
+      tagName: item.tagName,
+      viaParentCode: item.viaParentCode,
+      frequency: item.chunkIndices.size,
+      maxConfidence: item.maxConfidence,
+      firstStartSec: item.firstStartSec,
+      timestamps: item.timestamps.sort((a, b) => a.startSec - b.startSec)
+    }))
   }
 
   /**
@@ -470,7 +481,13 @@ export class FileVideoMixin extends FileQueryMixin {
    */
   getVideoChunkTagsByFilePath(
     filePath: string,
-    opts?: { minFrequency?: number; minConfidence?: number; limit?: number }
+    opts?: {
+      minFrequency?: number
+      minConfidence?: number
+      highConfidenceBypass?: number
+      limit?: number | null
+      sortBy?: 'time' | 'score'
+    }
   ): ReturnType<FileVideoMixin['getAggregatedVideoChunkTags']> {
     if (!filePath) return []
     try {

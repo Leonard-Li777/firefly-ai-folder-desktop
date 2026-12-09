@@ -117,5 +117,22 @@ describe('buildPreviewTree (Spec v1.1 §2.3 & AC-4.1)', () => {
         expect(preview.length).toBe(1)
       }).not.toThrow()
     })
+
+    it('英文界面（locale=en-US）下命名样例不得回落中文“示例”，应输出英文占位词', () => {
+      const formatted = formatPrototypeFileName('{date}_{topic}_{desc}', '.aup3', {
+        locale: 'en-US'
+      })
+      expect(formatted).toBe('20261110_Topic_Description.aup3')
+      expect(formatted).not.toContain('示例')
+
+      const genericFallback = formatPrototypeFileName('{custom_slot}', '.wav', {
+        locale: 'en-US'
+      })
+      expect(genericFallback).toBe('Sample.wav')
+
+      const rootPreview = buildPreviewTree([], '{SMART_NAME}', '.md', { locale: 'en-US' })
+      expect(rootPreview[0].name).toBe('[Current Workspace]')
+      expect(rootPreview[0].children?.[0].name).toBe('ProjectDraft.md')
+    })
   })
 })

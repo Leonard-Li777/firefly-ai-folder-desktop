@@ -8,6 +8,7 @@ import { OmniPerceptionHttpError } from '../../system/omni-service/types'
 import { visualTaggerCoordinator } from '../visual-tagger-coordinator'
 import {
   classifyAnalysisError,
+  classifyInputRejected422Reason,
   classifyVisualPerceptionError,
   isTransientInfraError
 } from './analysis-error-classifier'
@@ -58,7 +59,15 @@ export async function handleProcessFileError(params: {
       })
       const fp = filePath ? databaseService.getFileFingerprintByPath(filePath) : null
       if (visualDecision.kind === 'input_rejected_422') {
-        const plainErrMsg = t('图片或视频文件已损坏，无法完成画面识别')
+        const rejectReason = classifyInputRejected422Reason({
+          filePath,
+          fileName: item.name,
+          error
+        })
+        const plainErrMsg =
+          rejectReason === 'unsupported_format'
+            ? t('暂不支持该文件格式，无法完成画面识别')
+            : t('文件格式暂不支持或已损坏，无法完成画面识别')
         databaseService.recordQueueVisualFailureTx({
           queueId: item.id,
           errorMessage: plainErrMsg,

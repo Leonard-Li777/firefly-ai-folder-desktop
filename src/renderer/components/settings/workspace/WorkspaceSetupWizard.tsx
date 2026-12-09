@@ -543,6 +543,9 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     return resolveWorkflowNamingTemplate(selectedWorkflow, selectedTemplateConfig)
   }, [selectedWorkflow, selectedTemplateConfig])
 
+  // 当前界面语言（用于同步本地化右侧预览树的命名样例占位词）
+  const previewLocale = useSettingsStore(s => s.config?.language) || 'zh-CN'
+
   // 纯函数 buildPreviewTree 动态构建单点原型预览树
   const previewTreeNodes = useMemo<PreviewNode[]>(() => {
     if (!selectedWorkflow) return []
@@ -563,8 +566,10 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     const includedExts = extractWorkflowIncludedExtensions(selectedWorkflow)
     const commonExt = includedExts[0] || '.dat'
 
-    return buildPreviewTree(treeNodes, selectedNamingTemplate, commonExt)
-  }, [selectedWorkflow, selectedNamingTemplate])
+    return buildPreviewTree(treeNodes, selectedNamingTemplate, commonExt, {
+      locale: previewLocale
+    })
+  }, [selectedWorkflow, selectedNamingTemplate, previewLocale])
 
   // 提取当前选定工作流的包含白名单规则（labels 用于展示，extensions 用于扩展名命中统计）
   const currentWhitelist = useMemo(() => {

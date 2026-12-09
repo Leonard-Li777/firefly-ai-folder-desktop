@@ -63,7 +63,9 @@ import {
   queryFtsCandidates as queryFtsCandidatesImpl,
   queryShortHanInvertedIndexCandidates as queryShortHanInvertedIndexCandidatesImpl,
   queryTagBTreeCandidates as queryTagBTreeCandidatesImpl,
-  resolveWorkspaceIdFromPath as resolveWorkspaceIdFromPathImpl
+  queryVideoChunkTagCandidates as queryVideoChunkTagCandidatesImpl,
+  resolveWorkspaceIdFromPath as resolveWorkspaceIdFromPathImpl,
+  type VideoChunkTagMatchHit
 } from './hybrid-candidates-lexical'
 import {
   alignPassages as alignPassagesImpl,
@@ -471,12 +473,17 @@ export class HybridSearchArbiter {
           queryPinyinCandidates(this.db, plan, whereClauses, queryParams, poolSize)
         )
       : Promise.resolve<string[]>([])
+    // 视频切片时间轴标签路：纯本地 SQLite 查询 file_chunk_tags，Phase 1 首屏即可命中并携带切片时间戳
+    const chunkTagPromise = Promise.resolve().then(() =>
+      queryVideoChunkTagCandidatesImpl(this.db, keyword, whereClauses, queryParams, poolSize)
+    )
 
     // Phase 1: 容错屏障（Promise.allSettled），单路异常记 warn 降级为空，绝不阻断首屏
-    const [ftsSettled, exactSettled, pinyinSettled] = await Promise.allSettled([
+    const [ftsSettled, exactSettled, pinyinSettled, chunkTagSettled] = await Promise.allSettled([
       ftsPromise,
       exactPromise,
-      pinyinPromise
+      pinyinPromise,
+      chunkTagPromise
     ])
 
     let ftsResult: string[] | null = null
@@ -517,6 +524,16 @@ export class HybridSearchArbiter {
 
     const pinyinRankMap = new Map<string, number>()
     for (const [idx, fp] of (pinyinResult ?? []).entries()) pinyinRankMap.set(fp, idx + 1)
+
+    const chunkTagMap: Map<string, VideoChunkTagMatchHit> =
+      chunkTagSettled.status === 'fulfilled'
+        ? chunkTagSettled.value
+        : (logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 1 视频切片标签路异常降级:',
+            chunkTagSettled.reason
+          ),
+          new Map())
 
     // 拼音路校验回填（设计文档 §5.3；Top-30 限量，主线程阻塞压在 10ms 内）
     let pinyinVerifyMap: Map<string, PinyinVerifyHit> | undefined
@@ -638,7 +655,8 @@ export class HybridSearchArbiter {
         exactRankMap,
         vecRankMap: new Map(),
         pinyinRankMap,
-        pinyinVerifyMap
+        pinyinVerifyMap,
+        chunkTagMap
       })
       p1NameMap = p1.nameMap
       try {
@@ -738,6 +756,7 @@ export class HybridSearchArbiter {
       clipRankMap,
       pinyinRankMap,
       pinyinVerifyMap,
+      chunkTagMap,
       existingNameMap: p1NameMap,
       thresholds
     })

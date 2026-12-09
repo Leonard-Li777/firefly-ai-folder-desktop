@@ -266,4 +266,38 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
       rebuildSpy.mockRestore()
     }
   })
+
+  it('画面时间轴全量模式（minFrequency=1, minConfidence=0, limit=0, sortBy=time）返回全部切片标签并严格按时间升序排列', () => {
+    const chunks = Array.from({ length: 18 }, (_, i) => ({
+      fileFingerprint: 'fp_vid_chunk_1',
+      chunkIndex: i,
+      startSec: i * 10,
+      endSec: i * 10 + 10,
+      repPtsSec: i * 10 + 5,
+      meta: {
+        visual_tags: [
+          {
+            code: `omw.900000${String(i).padStart(2, '0')}.n`,
+            name: `场景${i}`,
+            // 故意让后出现的切片置信度更高，验证仍按 firstStartSec 升序而非分数降序，且保留 <0.5 的低置信度单次标签
+            confidence: Number((0.35 + i * 0.03).toFixed(2)),
+            source: 'visual'
+          }
+        ]
+      },
+      samplingIntervalSeconds: 2.0
+    }))
+
+    fileDao.replaceVideoChunksInRange('fp_vid_chunk_1', chunks, 0, 300)
+
+    const timeline = fileDao.getVideoChunkTagsByFilePath('D:\\videos\\trip.mp4', {
+      minFrequency: 1,
+      minConfidence: 0,
+      limit: 0,
+      sortBy: 'time'
+    })
+
+    expect(timeline).toHaveLength(18)
+    expect(timeline.map(t => t.firstStartSec)).toEqual(chunks.map(c => c.startSec))
+  })
 })

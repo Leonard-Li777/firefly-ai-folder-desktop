@@ -346,9 +346,12 @@ export class WorkspaceRuntimeContextService {
         const targetLocale = normalizeSupportedLocale(
           payload.locale || databaseService.getCurrentLanguage() || 'zh-CN'
         )
-        const limit = payload.limit ?? 12
+        const limit = payload.limit && payload.limit > 0 ? payload.limit : 0
         const items = databaseService.getVideoChunkTagsByFilePath(payload.filePath, {
+          minFrequency: 1,
+          minConfidence: 0,
           limit,
+          sortBy: 'time',
           locale: targetLocale
         })
         if (items.length === 0) return items

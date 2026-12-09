@@ -31,7 +31,7 @@ import {
   SHORT_HAN_INVERTED_MIN_HITS,
   SHORT_HAN_TOKEN_PATTERN
 } from './hybrid-search-constants'
-import type { HybridSearchHost } from './hybrid-search-host'
+import type { HybridSearchHost, VectorMatch } from './hybrid-search-host'
 
 /**
  * 包装精确短语查询字符串，转义内部引号并包裹双引号
@@ -303,6 +303,220 @@ export function queryTagBTreeCandidates(
       msg
     )
     return []
+  }
+}
+
+export interface VideoChunkTagMatchHit {
+  fileFingerprint: string
+  rank: number
+  maxConfidence: number
+  matchedChunk: NonNullable<VectorMatch['matchedChunk']>
+  matchedChunks: NonNullable<VectorMatch['matchedChunks']>
+}
+
+const MAX_CHUNK_TAG_SLICES_PER_VIDEO = 12
+const CJK_CHAR_RE = /[\u3400-\u9fff\uf900-\ufaff]/
+
+/**
+ * Phase 1 纯本地 SQLite 视频切片标签检索（`file_chunk_tags`）：
+ * 命中 `tag_aliases`（按当前语言反查受控码）、`CONTROLLED_CONCEPTS` 静态字典或 `file_chunk_tags.tag_name`，
+ * 直接返回命中的视频指纹及对应切片时间戳（`matchedChunk` / `matchedChunks`），
+ * 使视频画面时间轴标签在 Phase 1 毫秒级首屏即可搜到并在搜索卡片中展示对应切片。
+ */
+export function queryVideoChunkTagCandidates(
+  db: Database.Database,
+  keyword: string,
+  whereClauses: string[],
+  queryParams: any[],
+  poolSize: number,
+  resolvedAliasLocale?: string
+): Map<string, VideoChunkTagMatchHit> {
+  const result = new Map<string, VideoChunkTagMatchHit>()
+  try {
+    const trimmed = keyword.trim()
+    if (!trimmed) return result
+
+    const searchStopwords = getSearchStopwordsSet()
+    const analyzed = analyzeSearchQuery(trimmed, { extraStopwords: searchStopwords })
+    const rawTokens = [
+      ...(analyzed.coreRecallTokens ?? []),
+      ...(analyzed.highlightTokens ?? []),
+      trimmed
+    ]
+    const safeTokens = Array.from(
+      new Set(
+        rawTokens
+          .map(t => t.trim())
+          .filter(t => (CJK_CHAR_RE.test(t) ? t.length >= 1 : t.length >= 2))
+      )
+    ).slice(0, 8)
+    if (safeTokens.length === 0) return result
+
+    let aliasLocale = resolvedAliasLocale || 'zh-CN'
+    if (!resolvedAliasLocale) {
+      try {
+        aliasLocale = normalizeSupportedLocale(
+          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+        )
+      } catch {
+        aliasLocale = normalizeSupportedLocale('zh-CN')
+      }
+    }
+
+    const exactCodes = new Set<string>()
+    for (const token of safeTokens) {
+      const code = CONTROLLED_CONCEPTS[token as keyof typeof CONTROLLED_CONCEPTS]
+      if (code) exactCodes.add(code)
+    }
+
+    const patterns = safeTokens.map(token => `%${token.replace(/([%_\\])/g, '\\$1')}%`)
+    const aliasLike = safeTokens.map(() => "lemma LIKE ? ESCAPE '\\'").join(' OR ')
+    const tagNameLike = safeTokens.map(() => "fct.tag_name LIKE ? ESCAPE '\\'").join(' OR ')
+    const exactCodeList = Array.from(exactCodes)
+    const exactCodeClause =
+      exactCodeList.length > 0
+        ? ` OR fct.tag_code IN (${exactCodeList.map(() => '?').join(',')})`
+        : ''
+
+    const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+    const rowLimit = Math.max(poolSize * 4, 400)
+
+    const rows = db
+      .prepare(
+        `
+        SELECT
+          fct.file_fingerprint AS file_fingerprint,
+          fct.chunk_index AS chunk_index,
+          fct.start_sec AS start_sec,
+          fct.end_sec AS end_sec,
+          fct.confidence AS confidence,
+          COALESCE(fvc.rep_pts_sec, fct.start_sec) AS rep_pts_sec
+        FROM file_chunk_tags fct
+        JOIN workspace_files wf ON wf.file_fingerprint = fct.file_fingerprint
+        LEFT JOIN file_video_chunks fvc
+          ON fvc.file_fingerprint = fct.file_fingerprint
+         AND fvc.chunk_index = fct.chunk_index
+        WHERE (
+          fct.tag_code IN (
+            SELECT tag_code FROM tag_aliases WHERE locale = ? AND (${aliasLike})
+          )
+          OR (${tagNameLike})${exactCodeClause}
+        )
+        ${extraWhere}
+        ORDER BY fct.confidence DESC, fct.start_sec ASC
+        LIMIT ?
+      `
+      )
+      .all(
+        aliasLocale,
+        ...patterns,
+        ...patterns,
+        ...exactCodeList,
+        ...queryParams,
+        rowLimit
+      ) as Array<{
+      file_fingerprint: string
+      chunk_index: number
+      start_sec: number
+      end_sec: number
+      confidence: number
+      rep_pts_sec: number
+    }>
+
+    if (rows.length === 0) return result
+
+    // 按视频指纹聚合命中切片（同一 chunk_index 保留最高置信度）
+    const byFile = new Map<
+      string,
+      {
+        maxConfidence: number
+        chunks: Map<
+          number,
+          {
+            chunkIndex: number
+            startSec: number
+            endSec: number
+            repPtsSec: number
+            seekSec: number
+            similarity: number
+          }
+        >
+      }
+    >()
+
+    for (const r of rows) {
+      if (!r.file_fingerprint) continue
+      const startSec = Number(r.start_sec) || 0
+      const endSec = Math.max(startSec, Number(r.end_sec) || startSec)
+      const rawRep = Number.isFinite(Number(r.rep_pts_sec)) ? Number(r.rep_pts_sec) : startSec
+      const repPtsSec = Math.min(endSec, Math.max(startSec, rawRep))
+      const duration = endSec - startSec
+      const targetSeek = duration <= 5.0 ? startSec : Math.max(startSec, repPtsSec - 1.5)
+      const seekSec = Math.min(endSec, targetSeek)
+      const similarity = Math.max(0, Math.min(1, Number(r.confidence) || 0))
+
+      let entry = byFile.get(r.file_fingerprint)
+      if (!entry) {
+        entry = { maxConfidence: similarity, chunks: new Map() }
+        byFile.set(r.file_fingerprint, entry)
+      }
+      if (similarity > entry.maxConfidence) {
+        entry.maxConfidence = similarity
+      }
+      const prevChunk = entry.chunks.get(r.chunk_index)
+      if (!prevChunk || similarity > prevChunk.similarity) {
+        entry.chunks.set(r.chunk_index, {
+          chunkIndex: r.chunk_index,
+          startSec,
+          endSec,
+          repPtsSec,
+          seekSec,
+          similarity
+        })
+      }
+    }
+
+    const sortedFiles = Array.from(byFile.entries())
+      .sort(
+        (a, b) =>
+          b[1].maxConfidence - a[1].maxConfidence ||
+          b[1].chunks.size - a[1].chunks.size ||
+          a[0].localeCompare(b[0])
+      )
+      .slice(0, poolSize)
+
+    sortedFiles.forEach(([fp, entry], idx) => {
+      const allChunks = Array.from(entry.chunks.values())
+      // 最多保留 MAX_CHUNK_TAG_SLICES_PER_VIDEO 个切片：优先高置信度，再按时间升序展示
+      const topChunks = [...allChunks]
+        .sort((a, b) => b.similarity - a.similarity || a.startSec - b.startSec)
+        .slice(0, MAX_CHUNK_TAG_SLICES_PER_VIDEO)
+      const bestChunk = topChunks[0]
+      const orderedChunks = [...topChunks].sort(
+        (a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex
+      )
+
+      result.set(fp, {
+        fileFingerprint: fp,
+        rank: idx + 1,
+        maxConfidence: entry.maxConfidence,
+        matchedChunk: bestChunk,
+        matchedChunks: orderedChunks
+      })
+    })
+
+    return result
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    // 兼容极简单测库未建 file_chunk_tags / file_video_chunks / tag_aliases 表的情况，静默降级不阻断主检索
+    if (!msg.includes('no such table')) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[HybridSearchArbiter] Phase 1 视频切片标签召回异常降级:',
+        msg
+      )
+    }
+    return result
   }
 }
 

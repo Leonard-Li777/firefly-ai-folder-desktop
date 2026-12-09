@@ -39,6 +39,7 @@ import type {
   PinyinVerifyHit,
   VectorMatch
 } from './hybrid-search-host'
+import type { VideoChunkTagMatchHit } from './hybrid-candidates-lexical'
 
 export interface BuildRankedCandidatesOptions {
   keyword: string
@@ -59,6 +60,8 @@ export interface BuildRankedCandidatesOptions {
   pinyinRankMap?: Map<string, number>
   /** 拼音路校验回填结果（fingerprint → 音节边界对齐的中文命中词），供高亮与回显 */
   pinyinVerifyMap?: Map<string, PinyinVerifyHit>
+  /** Phase 1 本地 SQLite 视频切片标签命中（`file_chunk_tags`），携带命中切片时间戳 */
+  chunkTagMap?: Map<string, VideoChunkTagMatchHit>
   existingNameMap?: Map<string, NameMapEntry>
   /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
   thresholds?: ResolvedSearchThresholds
@@ -82,6 +85,7 @@ export function buildRankedCandidates(
     clipRankMap,
     pinyinRankMap,
     pinyinVerifyMap,
+    chunkTagMap,
     existingNameMap,
     thresholds
   } = opts
@@ -95,6 +99,8 @@ export function buildRankedCandidates(
   if (clipRankMap) for (const fp of clipRankMap.keys()) fpSet.add(fp)
   // 拼音第 6 路同理：不回填 nameMap 会导致 Phase 1 回调缺名称
   if (pinyinRankMap) for (const fp of pinyinRankMap.keys()) fpSet.add(fp)
+  // Phase 1 视频切片标签路：确保命中视频进入候选池与 nameMap
+  if (chunkTagMap) for (const fp of chunkTagMap.keys()) fpSet.add(fp)
 
   let nameMap: Map<string, NameMapEntry>
   if (existingNameMap) {
@@ -118,6 +124,8 @@ export function buildRankedCandidates(
     const vec = vecRankMap.get(fp)
     const exactRank = exactRankMap.get(fp)
     const clip = clipRankMap?.get(fp)
+    const chunkTagHit = chunkTagMap?.get(fp)
+    const effectiveFtsRank = ftsRank ?? chunkTagHit?.rank
     // §5.3-4：未通过音节边界校验的候选（跨音节假阳性 / 超出 Top-30 回填限额）不得加权、不计 literal——
     // 假阳性在索引侧必然被 trigram 召回，但校验层按音节边界硬约束判负时其拼音贡献必须剥离
     const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
@@ -151,6 +159,7 @@ export function buildRankedCandidates(
     const hasLiteral =
       exactRank !== undefined ||
       ftsRank !== undefined ||
+      chunkTagHit !== undefined ||
       pinyinRank !== undefined ||
       nameBoost >= 0.85
     // 工单 12：CLIP 命中只有达到准入分才算「有语义依据」，否则等同未命中，
@@ -165,9 +174,31 @@ export function buildRankedCandidates(
       }
     }
 
+    // 合并 Phase 1 视频切片标签命中与 Phase 2 向量切片命中：
+    // 优先保留切片标签命中的精确片段，并去重合并向量补充片段，按时间升序展示
+    let mergedMatchedChunks: VectorMatch['matchedChunks'] = vec?.matchedChunks
+    if (chunkTagHit?.matchedChunks && chunkTagHit.matchedChunks.length > 0) {
+      if (!vec?.matchedChunks || vec.matchedChunks.length === 0) {
+        mergedMatchedChunks = chunkTagHit.matchedChunks
+      } else {
+        const seenChunkIdx = new Set(chunkTagHit.matchedChunks.map(c => c.chunkIndex))
+        const combined = [...chunkTagHit.matchedChunks]
+        for (const vc of vec.matchedChunks) {
+          if (!seenChunkIdx.has(vc.chunkIndex)) {
+            seenChunkIdx.add(vc.chunkIndex)
+            combined.push(vc)
+          }
+        }
+        mergedMatchedChunks = combined
+          .slice(0, 12)
+          .sort((a, b) => a.startSec - b.startSec || a.chunkIndex - b.chunkIndex)
+      }
+    }
+    const mergedMatchedChunk = chunkTagHit?.matchedChunk ?? vec?.matchedChunk
+
     candidates.push({
       fileFingerprint: fp,
-      ftsRank,
+      ftsRank: effectiveFtsRank,
       vecRank: vec?.rank,
       exactRank,
       vecScore: vec?.score,
@@ -180,7 +211,7 @@ export function buildRankedCandidates(
       nameBoost,
       score: weightedRrfScore(
         {
-          ftsRank,
+          ftsRank: effectiveFtsRank,
           vecRank: vec?.rank,
           nameBoost,
           exactRank,
@@ -194,8 +225,8 @@ export function buildRankedCandidates(
         HYBRID_SEARCH_WEIGHTS_WITH_PINYIN
       ),
       hasLiteral,
-      matchedChunk: vec?.matchedChunk,
-      matchedChunks: vec?.matchedChunks
+      matchedChunk: mergedMatchedChunk,
+      matchedChunks: mergedMatchedChunks
     })
   }
   candidates.sort((a, b) => {
