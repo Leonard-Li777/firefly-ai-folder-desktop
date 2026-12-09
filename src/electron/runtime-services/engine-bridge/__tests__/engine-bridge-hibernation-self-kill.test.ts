@@ -37,8 +37,18 @@ vi.mock('../../../config/config-orchestrator', () => ({
   }
 }))
 
+vi.mock('../../system/engine-hot-update-service', () => ({
+  engineHotUpdateService: {
+    isBaselineDegraded: vi.fn(() => false),
+    getActiveExecutableOverride: vi.fn(() => null),
+    markBaselineDegraded: vi.fn(),
+    registerRuntimeAdapter: vi.fn(),
+    hotSwapEngine: vi.fn()
+  },
+  verifyBaselineCompanions: vi.fn(async () => ({ ok: true, errors: [] }))
+}))
+
 import { EngineBridgeService } from '../engine-bridge-service/engine-bridge-service'
-import { engineHotUpdateService } from '../../system/engine-hot-update-service'
 
 /** 测试辅助视图：暴露受保护状态与方法以便精确构造竞态与边界条件 */
 interface EngineBridgeTestAccess {
@@ -103,7 +113,6 @@ describe('EngineBridgeService 休眠唤醒自杀与进程纪元隔离 (P0-1)', (
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-09T12:00:00.000Z'))
-    vi.spyOn(engineHotUpdateService, 'isBaselineDegraded').mockReturnValue(false)
   })
 
   afterEach(async () => {
