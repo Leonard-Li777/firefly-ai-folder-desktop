@@ -23,7 +23,7 @@ const managerSource = readFileSync(
 
 describe('EngineBridgeService 崩溃自愈接线', () => {
   it('子进程 exit 后必须调度自愈', () => {
-    expect(serviceSource).toMatch(/void this\.scheduleCrashHeal\(deploying, code\)/)
+    expect(serviceSource).toMatch(/void this\.scheduleCrashHeal\(deploying, code,\s*childEpoch\)/)
   })
 
   it('调度必须经过统一策略（不得在服务里另写一套判定）', () => {

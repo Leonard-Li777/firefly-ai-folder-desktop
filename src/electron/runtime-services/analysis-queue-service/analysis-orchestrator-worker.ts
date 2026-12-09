@@ -26,7 +26,11 @@ import { t } from '@app/languages'
 import { resolveEffectiveAnalysisMode, type AnalysisMode } from '../../config/analysis-mode'
 import { engineBridgeService } from '../engine-bridge'
 import { runWithEngineGateContext } from '../engine-bridge/engine-swapping-coordinator'
-import { isTimeoutError, isTransientInfraError } from './file-processor/analysis-error-classifier'
+import {
+  isEngineServiceStoppedError,
+  isTimeoutError,
+  isTransientInfraError
+} from './file-processor/analysis-error-classifier'
 import { cloudSyncWorker } from '../ai/cloud-sync-worker'
 import { moduleHibernationCoordinator } from '../hibernation/module-hibernation-coordinator'
 import { queueFtsSync } from './fts-sync-hooks'
@@ -176,6 +180,7 @@ export class AnalysisOrchestratorWorker {
     this.updateItemStatus(item.id, 'analyzing', 51, undefined, { analysisStage: 3 })
     try {
       await this.executeGpuPhaseInBatchContext(item, signal, ctx.cpuSkipped)
+      this.aiServiceManager.reportLocalInferenceSuccess?.()
       // 收口 FTS 同步至防抖 Hook，避免绕过窗口聚合高频写盘
       const fp = ctx.fingerprint || databaseService.getFileFingerprintByPath(item.path)
       if (fp) queueFtsSync(fp)
@@ -187,13 +192,15 @@ export class AnalysisOrchestratorWorker {
         return 'aborted'
       }
       if (isTransientInfraError(err)) {
+        const isStoppedError = isEngineServiceStoppedError(err)
         // 严禁先置 pending(0) 防止与调度主循环竞态双跑：保持 analyzing 原地重仲裁
         let retryLease: Stage3CapabilityLease
         try {
-          retryLease = await this.aiServiceManager.acquireStage3Capability(
-            ctx.effectiveMode,
-            signal
-          )
+          retryLease = isStoppedError
+            ? await this.aiServiceManager.acquireStage3Capability(ctx.effectiveMode, signal, {
+                revalidateOnStaleReady: true
+              })
+            : await this.aiServiceManager.acquireStage3Capability(ctx.effectiveMode, signal)
         } catch (abortErr) {
           if (isAbortErrorLike(abortErr, signal)) {
             this.updateItemStatus(item.id, 'pending', 0)
@@ -215,9 +222,15 @@ export class AnalysisOrchestratorWorker {
           this.updateItemStatus(item.id, 'pending', 0)
           return 'aborted'
         }
+        const retrySnapInstanceId = engineBridgeService?.getSnapshot?.()?.raw?.instance_id
+        const attemptInstanceId =
+          typeof retrySnapInstanceId === 'string' && retrySnapInstanceId.length > 0
+            ? retrySnapInstanceId
+            : undefined
         try {
           this.updateItemStatus(item.id, 'analyzing', 51, undefined, { analysisStage: 3 })
           await this.executeGpuPhaseInBatchContext(item, signal, ctx.cpuSkipped)
+          this.aiServiceManager.reportLocalInferenceSuccess?.()
           const fp = ctx.fingerprint || databaseService.getFileFingerprintByPath(item.path)
           if (fp) queueFtsSync(fp)
           cloudSyncWorker.triggerSync(2000)
@@ -225,6 +238,9 @@ export class AnalysisOrchestratorWorker {
           if (isAbortErrorLike(retryErr, signal)) {
             this.updateItemStatus(item.id, 'pending', 0)
             return 'aborted'
+          }
+          if (isEngineServiceStoppedError(retryErr)) {
+            this.aiServiceManager.reportLocalProxyDesyncFailure?.(attemptInstanceId)
           }
           logger.warn(
             LogCategory.ANALYSIS_QUEUE,

@@ -40,6 +40,8 @@ export interface CooldownLatch {
   failedAt: number
   reason: string
   permanent: boolean
+  /** 可选逐条冷却时长（ms），缺省回退 TRANSIENT_COOLDOWN_MS (60_000) */
+  ttlMs?: number
   instanceId?: string
   warnedCount: number
 }
@@ -50,6 +52,26 @@ export interface AcquireStage3CapabilityOptions {
   timeoutMs?: number
   /** 队列统一预热栅栏下抑制零散 Toast，由队列相位状态统一反馈 */
   silentToast?: boolean
+  /** 遭遇 engine_service_stopped 瞬态错误后原地重仲裁时置 true */
+  revalidateOnStaleReady?: boolean
+}
+
+/** `'local'` 通道反代失步（Proxy Desync）单实例状态 */
+interface LocalProxyDesyncState {
+  instanceId?: string
+  consecutiveCount: number
+  lastDesyncAt: number
+  lastFailureReportAt: number
+  backoffInFlight: Promise<void> | null
+  backoffTimer: ReturnType<typeof setTimeout> | null
+  backoffResolve: (() => void) | null
+}
+
+/** 从引擎桥接快照提取非空 instance_id */
+function extractInstanceId(snap?: EngineBridgeSnapshot): string | undefined {
+  return typeof snap?.raw?.instance_id === 'string' && snap.raw.instance_id.length > 0
+    ? snap.raw.instance_id
+    : undefined
 }
 
 /** 永久类失败码集合（需等待配置/模型安装/事件清除，不靠 60s 自动过期） */
@@ -102,8 +124,26 @@ export class AIServiceManager {
   private lastObservedLocalStatus: Tier2EngineStatus['status'] | undefined
   private unsubEnsureFailed?: () => void
   private unsubBridgeStatus?: () => void
+  private localProxyDesync: LocalProxyDesyncState = {
+    instanceId: undefined,
+    consecutiveCount: 0,
+    lastDesyncAt: 0,
+    lastFailureReportAt: 0,
+    backoffInFlight: null,
+    backoffTimer: null,
+    backoffResolve: null
+  }
+  private revalidateProbeInFlight: Promise<{
+    probeOk: boolean
+    snap: EngineBridgeSnapshot | undefined
+  }> | null = null
 
   private static readonly TRANSIENT_COOLDOWN_MS = 60_000
+  private static readonly PROXY_DESYNC_BACKOFF_MS = 500
+  private static readonly PROXY_DESYNC_BUCKET_MS = 500
+  private static readonly PROXY_DESYNC_DECAY_MS = 30_000
+  private static readonly PROXY_DESYNC_THRESHOLD = 3
+  private static readonly PROXY_DESYNC_COOLDOWN_MS = 15_000
 
   constructor(
     private getAIService: () => ILlamaIndexAIService | undefined,
@@ -120,6 +160,7 @@ export class AIServiceManager {
     // 初始化观测到的本地引擎状态基线
     const initialSnap = engineBridgeService?.getSnapshot?.()
     this.lastObservedLocalStatus = initialSnap?.raw?.status
+    this.localProxyDesync.instanceId = extractInstanceId(initialSnap)
 
     // 单向订阅 EngineBridgeService 共享体失败终态：统一写入 local 通道冷却 Latch
     if (typeof engineBridgeService?.onEnsureFailed === 'function') {
@@ -158,6 +199,22 @@ export class AIServiceManager {
       this.unsubBridgeStatus()
       this.unsubBridgeStatus = undefined
     }
+    this.clearBackoffTimer()
+    this.revalidateProbeInFlight = null
+  }
+
+  /** 清理在途 500ms 共享退避定时器并释放挂起等待者 */
+  private clearBackoffTimer(): void {
+    if (this.localProxyDesync.backoffTimer) {
+      clearTimeout(this.localProxyDesync.backoffTimer)
+      this.localProxyDesync.backoffTimer = null
+    }
+    if (this.localProxyDesync.backoffResolve) {
+      const resolve = this.localProxyDesync.backoffResolve
+      this.localProxyDesync.backoffResolve = null
+      resolve()
+    }
+    this.localProxyDesync.backoffInFlight = null
   }
 
   /**
@@ -187,16 +244,116 @@ export class AIServiceManager {
   }
 
   /**
-   * 查询指定通道当前生效的冷却 Latch（瞬态冷却超过 60s 时自动过期清除）
+   * 查询指定通道当前生效的冷却 Latch（按逐条 ttlMs 或默认 60s 自动过期清除）
    */
   getActiveCooldown(channel: CooldownChannel): CooldownLatch | null {
     const latch = this.cooldownByChannel.get(channel)
     if (!latch) return null
-    if (!latch.permanent && Date.now() - latch.failedAt >= AIServiceManager.TRANSIENT_COOLDOWN_MS) {
+    const ttlMs = latch.ttlMs ?? AIServiceManager.TRANSIENT_COOLDOWN_MS
+    if (!latch.permanent && Date.now() - latch.failedAt >= ttlMs) {
       this.cooldownByChannel.delete(channel)
       return null
     }
     return latch
+  }
+
+  /**
+   * 重置本地反代失步状态（实例变更时调用）
+   */
+  private resetLocalProxyDesyncState(nextInstanceId?: string): void {
+    this.clearBackoffTimer()
+    this.localProxyDesync.instanceId = nextInstanceId
+    this.localProxyDesync.consecutiveCount = 0
+    this.localProxyDesync.lastDesyncAt = 0
+    this.localProxyDesync.lastFailureReportAt = 0
+  }
+
+  /**
+   * 本地 GPU 推理成功完成时调用：清除反代失步计数，并在当前冷却原因为 engine_proxy_desync 时解除冷却
+   */
+  reportLocalInferenceSuccess(): void {
+    this.localProxyDesync.consecutiveCount = 0
+    this.localProxyDesync.lastDesyncAt = 0
+    this.localProxyDesync.lastFailureReportAt = 0
+    const latch = this.cooldownByChannel.get('local')
+    if (latch?.reason === 'engine_proxy_desync') {
+      this.resetStartupCooldown('local')
+    }
+  }
+
+  /**
+   * 单计数点确认失败：仅在重试仍遭遇 `503 engine_service_stopped` 时调用。
+   * - 丢弃旧实例迟到上报（避免污染新实例）；
+   * - 30 秒滑动衰减（基于 lastDesyncAt）；
+   * - 500ms 独立桶并发合并（基于 lastFailureReportAt，严格 `< 500` 合并，恰好 500ms 计为新一次）；
+   * - 累计达 3 次触发 15_000ms `engine_proxy_desync` 短冷却并立即归零计数。
+   */
+  reportLocalProxyDesyncFailure(reportedInstanceId?: string): void {
+    const state = this.localProxyDesync
+    const snap = engineBridgeService?.getSnapshot?.()
+    const currInstanceId = extractInstanceId(snap)
+
+    // 实例隔离与迟到上报丢弃：
+    // 1. 若调用方显式携带了 reportedInstanceId：
+    //    - 与当前快照实例冲突 → 必为旧实例迟到上报，立即丢弃；
+    //    - 与当前快照一致但 state.instanceId 滞后（SSE 延迟）→ 同步重置至新实例后继续记账；
+    //    - 快照无实例 ID 时与 state.instanceId 冲突 → 丢弃。
+    // 2. 若无参调用：按 Spec 契约核对 currInstanceId 与 state.instanceId，不一致即忽略迟到上报。
+    if (reportedInstanceId) {
+      if (currInstanceId && reportedInstanceId !== currInstanceId) {
+        return
+      }
+      if (currInstanceId && state.instanceId && currInstanceId !== state.instanceId) {
+        this.resetLocalProxyDesyncState(currInstanceId)
+        this.resetStartupCooldown('local')
+      } else if (!currInstanceId && state.instanceId && reportedInstanceId !== state.instanceId) {
+        return
+      }
+    } else if (currInstanceId && state.instanceId && currInstanceId !== state.instanceId) {
+      return
+    }
+    if (!state.instanceId && (currInstanceId ?? reportedInstanceId)) {
+      state.instanceId = currInstanceId ?? reportedInstanceId
+    }
+
+    const now = Date.now()
+    if (
+      state.lastDesyncAt > 0 &&
+      now - state.lastDesyncAt > AIServiceManager.PROXY_DESYNC_DECAY_MS
+    ) {
+      state.consecutiveCount = 0
+    }
+
+    if (
+      state.lastFailureReportAt > 0 &&
+      now - state.lastFailureReportAt < AIServiceManager.PROXY_DESYNC_BUCKET_MS
+    ) {
+      return
+    }
+
+    state.consecutiveCount += 1
+    state.lastFailureReportAt = now
+    state.lastDesyncAt = now
+
+    if (state.consecutiveCount >= AIServiceManager.PROXY_DESYNC_THRESHOLD) {
+      const instId = state.instanceId ?? currInstanceId
+      this.markStartupFailure('local', 'engine_proxy_desync', {
+        permanent: false,
+        ttlMs: AIServiceManager.PROXY_DESYNC_COOLDOWN_MS,
+        instanceId: instId
+      })
+      state.consecutiveCount = 0
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 本地引擎反代失步累计 ${AIServiceManager.PROXY_DESYNC_THRESHOLD} 轮，触发 ${AIServiceManager.PROXY_DESYNC_COOLDOWN_MS}ms 短冷却`,
+        {
+          status: snap?.raw?.status,
+          mode: snap?.raw?.mode,
+          port: snap?.port,
+          instanceId: instId
+        }
+      )
+    }
   }
 
   /**
@@ -444,19 +601,35 @@ export class AIServiceManager {
     const snap = engineBridgeService?.getSnapshot?.()
     const raw = snap?.raw
     const currStatus = raw?.status
-    const currInstanceId =
-      typeof raw?.instance_id === 'string' && raw.instance_id.length > 0
-        ? raw.instance_id
-        : undefined
+    const currInstanceId = extractInstanceId(snap)
 
-    // ① 已就绪前置：直接清零 local 冷却并放行（优先于冷却；置换加载中绝不抢跑）
+    // 实时同步检测实例变更：若当前快照已是新实例，提前重置旧实例的反代失步与冷却状态
+    const existingLocalLatch = this.cooldownByChannel.get('local')
+    const knownInstanceId = existingLocalLatch?.instanceId ?? this.localProxyDesync.instanceId
+    if (currInstanceId && knownInstanceId && currInstanceId !== knownInstanceId) {
+      this.resetLocalProxyDesyncState(currInstanceId)
+      if (existingLocalLatch) {
+        this.resetStartupCooldown('local')
+      }
+    }
+
+    // ① 已就绪前置：直接清零 local 冷却并放行（优先于冷却；置换加载中、revalidateOnStaleReady 或 engine_proxy_desync 冷却期绝不抢跑）
     const inSwapping = Boolean(engineSwappingCoordinator?.isInSwapping?.())
     if (
+      !options?.revalidateOnStaleReady &&
       !inSwapping &&
       snap?.connected === true &&
       (currStatus === 'ready' || currStatus === 'processing') &&
       matchesEngineTargetMode(raw, 'language')
     ) {
+      if (!options?.bypassCooldown) {
+        const activeLatch = this.getActiveCooldown('local')
+        if (activeLatch?.reason === 'engine_proxy_desync') {
+          this.lastObservedLocalStatus = currStatus
+          this.recordDegradeLog('local', activeLatch)
+          return { granted: false, reason: activeLatch.reason, terminalKind: 'tier1_fallback' }
+        }
+      }
       this.lastObservedLocalStatus = currStatus
       this.resetStartupCooldown('local')
       this.lastHealthCheckOkTime = Date.now()
@@ -491,16 +664,38 @@ export class AIServiceManager {
       if (signal?.aborted) {
         throw createAbortError()
       }
-      if (!barrierFailed) {
+      if (!barrierFailed && !options?.revalidateOnStaleReady) {
         if (!engineSwappingCoordinator?.isInSwapping?.()) {
           const afterSnap = engineBridgeService?.getSnapshot?.()
           const afterRaw = afterSnap?.raw
           const afterStatus = afterRaw?.status
+          const afterInstanceId = extractInstanceId(afterSnap)
+          const postSwapLatch = this.cooldownByChannel.get('local')
+          const postSwapKnownInstanceId =
+            postSwapLatch?.instanceId ?? this.localProxyDesync.instanceId
+          if (
+            afterInstanceId &&
+            postSwapKnownInstanceId &&
+            afterInstanceId !== postSwapKnownInstanceId
+          ) {
+            this.resetLocalProxyDesyncState(afterInstanceId)
+            if (postSwapLatch) {
+              this.resetStartupCooldown('local')
+            }
+          }
           if (
             afterSnap?.connected === true &&
             (afterStatus === 'ready' || afterStatus === 'processing') &&
             matchesEngineTargetMode(afterRaw, 'language')
           ) {
+            if (!options?.bypassCooldown) {
+              const activeLatch = this.getActiveCooldown('local')
+              if (activeLatch?.reason === 'engine_proxy_desync') {
+                this.lastObservedLocalStatus = afterStatus
+                this.recordDegradeLog('local', activeLatch)
+                return { granted: false, reason: activeLatch.reason, terminalKind: 'tier1_fallback' }
+              }
+            }
             this.lastObservedLocalStatus = afterStatus
             this.resetStartupCooldown('local')
             this.lastHealthCheckOkTime = Date.now()
@@ -539,6 +734,12 @@ export class AIServiceManager {
       return { granted: false, reason: 'crash_heal_exhausted', terminalKind: 'tier1_fallback' }
     }
 
+    // ③.5 遭遇 engine_service_stopped 瞬态错误后原地重仲裁：
+    // 已过置换门闩（②）与静态不可用守卫（③），进入冷却门控前置 + 实时单飞探活 + 双分支分流
+    if (options?.revalidateOnStaleReady === true) {
+      return this.revalidateLocalOnStaleReady(signal, options)
+    }
+
     // ④ 边沿迁移进入 starting 或宿主 instance_id 变更：清零并绕过冷却
     // 持续停留在旧 starting（即使 revision 递增）绝不绕过冷却，杜绝 100×120s 雪崩
     const prevStatus = this.lastObservedLocalStatus
@@ -550,6 +751,9 @@ export class AIServiceManager {
         currInstanceId && existingLatch.instanceId && currInstanceId !== existingLatch.instanceId
       )
       if (isEdgeIntoStarting || isNewInstance) {
+        if (isNewInstance) {
+          this.resetLocalProxyDesyncState(currInstanceId)
+        }
         this.resetStartupCooldown('local')
       }
     }
@@ -586,18 +790,189 @@ export class AIServiceManager {
   }
 
   /**
+   * `revalidateOnStaleReady === true` 专属路径：
+   * 1. 冷却门控前置（冷却期不探活，直接降级）；
+   * 2. 单飞实时 `healthCheck()`（同步置位 + 异常隔离 + 身份校验清槽）；
+   * 3. 分支 A（探活失败/超时或非 ready/processing 或模式不匹配）→ `ensureReady` 真实恢复（不计 desync）；
+   * 4. 分支 B（探活仍为 ready/processing 且 language）→ 共享 500ms 退避 + 退避后二次冷却复核。
+   */
+  private async revalidateLocalOnStaleReady(
+    signal?: AbortSignal,
+    options?: AcquireStage3CapabilityOptions
+  ): Promise<Stage3CapabilityLease> {
+    if (signal?.aborted) {
+      throw createAbortError()
+    }
+
+    // 1. 冷却门控前置：已在冷却期内不发起探活，直接秒降级
+    if (!options?.bypassCooldown) {
+      const activeLatch = this.getActiveCooldown('local')
+      if (activeLatch) {
+        this.recordDegradeLog('local', activeLatch)
+        return { granted: false, reason: activeLatch.reason, terminalKind: 'tier1_fallback' }
+      }
+    }
+
+    const totalBudgetMs = options?.timeoutMs ?? SHARED_STARTUP_HARD_TIMEOUT_MS
+    const startedAt = Date.now()
+
+    // 2. 单飞实时探活（同步 check-and-set，异常显式告警隔离，finally 身份校验清槽）
+    let probePromise = this.revalidateProbeInFlight
+    if (!probePromise) {
+      const p = Promise.resolve()
+        .then(() => engineBridgeService.healthCheck())
+        .then(rawRes => ({
+          probeOk: rawRes !== null,
+          snap: engineBridgeService?.getSnapshot?.()
+        }))
+        .catch(probeErr => {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[分析队列] 反代失步实时探活异常，转入 ensureReady 恢复:',
+            probeErr
+          )
+          return {
+            probeOk: false,
+            snap: engineBridgeService?.getSnapshot?.()
+          }
+        })
+        .finally(() => {
+          if (this.revalidateProbeInFlight === p) {
+            this.revalidateProbeInFlight = null
+          }
+        })
+      this.revalidateProbeInFlight = p
+      probePromise = p
+    }
+
+    // 结合调用方剩余 timeoutMs 预算与 AbortSignal 等待单飞探活（不破坏共享 probePromise）
+    let budgetTimer: ReturnType<typeof setTimeout> | null = null
+    let timedOut = false
+    const probeWait =
+      options?.timeoutMs !== undefined
+        ? Promise.race([
+            probePromise,
+            new Promise<null>(resolve => {
+              budgetTimer = setTimeout(() => {
+                timedOut = true
+                resolve(null)
+              }, Math.max(1, totalBudgetMs))
+            })
+          ])
+        : probePromise
+
+    let probeResult: { probeOk: boolean; snap: EngineBridgeSnapshot | undefined } | null
+    try {
+      probeResult = await raceWithAbort(probeWait, signal)
+    } finally {
+      if (budgetTimer) {
+        clearTimeout(budgetTimer)
+        budgetTimer = null
+      }
+    }
+    if (signal?.aborted) {
+      throw createAbortError()
+    }
+    if (timedOut || !probeResult) {
+      return { granted: false, reason: 'revalidate_timeout', terminalKind: 'tier1_fallback' }
+    }
+
+    const { probeOk, snap: probedSnap } = probeResult
+    const probedRaw = probedSnap?.raw
+    const probedStatus = probedRaw?.status
+    const probedInstanceId = extractInstanceId(probedSnap)
+    this.lastObservedLocalStatus = probedStatus
+
+    // 3. 分支 A：探活失败/超时/异常，或刷新后非就绪/模式不匹配 → 走既有 ensureReady 恢复（不计入 desync）
+    const isProbedReadyLanguage =
+      probeOk &&
+      probedSnap?.connected === true &&
+      (probedStatus === 'ready' || probedStatus === 'processing') &&
+      matchesEngineTargetMode(probedRaw, 'language')
+
+    if (!isProbedReadyLanguage) {
+      const elapsedMs = Date.now() - startedAt
+      const remainingMs = totalBudgetMs - elapsedMs
+      if (remainingMs <= 0) {
+        return { granted: false, reason: 'revalidate_timeout', terminalKind: 'tier1_fallback' }
+      }
+      const res = await engineBridgeService.ensureReady({
+        mode: 'language',
+        timeoutMs: remainingMs,
+        signal
+      })
+      if (res.ok) {
+        this.resetStartupCooldown('local')
+        this.lastHealthCheckOkTime = Date.now()
+        return { granted: true }
+      }
+      const reason = res.code || res.error || 'engine_start_failed'
+      return { granted: false, reason, terminalKind: 'tier1_fallback' }
+    }
+
+    // 4. 分支 B：探活成功且宿主仍报 ready/processing 且匹配 language → 真正 Proxy Desync
+    // 实例切换检查：已有实例且与新探测不一致时才重置，空值仅做首次绑定
+    if (probedInstanceId) {
+      if (
+        this.localProxyDesync.instanceId &&
+        probedInstanceId !== this.localProxyDesync.instanceId
+      ) {
+        this.resetLocalProxyDesyncState(probedInstanceId)
+      } else if (!this.localProxyDesync.instanceId) {
+        this.localProxyDesync.instanceId = probedInstanceId
+      }
+    }
+
+    // 仅做共享 500ms 退避（不在此处计数；不绑定单个调用方 signal；finally 身份校验清槽）
+    let backoff = this.localProxyDesync.backoffInFlight
+    if (!backoff) {
+      const p = new Promise<void>(resolve => {
+        this.localProxyDesync.backoffResolve = resolve
+        this.localProxyDesync.backoffTimer = setTimeout(() => {
+          this.localProxyDesync.backoffTimer = null
+          this.localProxyDesync.backoffResolve = null
+          resolve()
+        }, AIServiceManager.PROXY_DESYNC_BACKOFF_MS)
+      }).finally(() => {
+        if (this.localProxyDesync.backoffInFlight === p) {
+          this.localProxyDesync.backoffInFlight = null
+        }
+      })
+      this.localProxyDesync.backoffInFlight = p
+      backoff = p
+    }
+
+    await raceWithAbort(backoff, signal)
+    if (signal?.aborted) {
+      throw createAbortError()
+    }
+
+    // 退避后二次授权复核（熔断优先于授权）
+    if (!options?.bypassCooldown) {
+      const postBackoffLatch = this.getActiveCooldown('local')
+      if (postBackoffLatch) {
+        this.recordDegradeLog('local', postBackoffLatch)
+        return { granted: false, reason: postBackoffLatch.reason, terminalKind: 'tier1_fallback' }
+      }
+    }
+
+    return { granted: true }
+  }
+
+  /**
    * 写入指定通道冷却 Latch
    */
   private markStartupFailure(
     channel: CooldownChannel,
     reason: string,
-    opts: { permanent: boolean; instanceId?: string }
+    opts: { permanent: boolean; instanceId?: string; ttlMs?: number }
   ): void {
     const prev = this.cooldownByChannel.get(channel)
     this.cooldownByChannel.set(channel, {
       failedAt: Date.now(),
       reason,
       permanent: opts.permanent,
+      ttlMs: opts.ttlMs,
       instanceId: opts.instanceId,
       warnedCount: prev && prev.reason === reason ? prev.warnedCount : 0
     })
@@ -612,31 +987,38 @@ export class AIServiceManager {
     const prevStatus = this.lastObservedLocalStatus
     this.lastObservedLocalStatus = currStatus
 
+    const currInstanceId = extractInstanceId(snap)
     const latch = this.cooldownByChannel.get('local')
+
+    // 宿主 instance_id 变更（重启）：同步重置 localProxyDesync 历史计数并清零旧冷却 Latch
+    const knownInstanceId = latch?.instanceId ?? this.localProxyDesync.instanceId
+    if (currInstanceId && knownInstanceId && currInstanceId !== knownInstanceId) {
+      this.resetLocalProxyDesyncState(currInstanceId)
+      if (latch) {
+        this.resetStartupCooldown('local')
+      }
+      return
+    }
+    if (currInstanceId && !this.localProxyDesync.instanceId) {
+      this.localProxyDesync.instanceId = currInstanceId
+    }
+
     if (!latch) return
 
-    // 就绪即刻清零冷却
+    // 就绪即刻清零冷却（同实例心跳严禁冲掉 engine_proxy_desync 短冷却）
     if (
       snap?.connected === true &&
       (currStatus === 'ready' || currStatus === 'processing') &&
       matchesEngineTargetMode(raw, 'language')
     ) {
-      this.resetStartupCooldown('local')
+      if (latch.reason !== 'engine_proxy_desync') {
+        this.resetStartupCooldown('local')
+      }
       return
     }
 
     // 真实边沿迁移进入 starting（非持续旧 starting）清零冷却
     if (prevStatus !== 'starting' && currStatus === 'starting') {
-      this.resetStartupCooldown('local')
-      return
-    }
-
-    // 宿主 instance_id 变更（重启）清零冷却
-    const currInstanceId =
-      typeof raw?.instance_id === 'string' && raw.instance_id.length > 0
-        ? raw.instance_id
-        : undefined
-    if (currInstanceId && latch.instanceId && currInstanceId !== latch.instanceId) {
       this.resetStartupCooldown('local')
     }
   }
