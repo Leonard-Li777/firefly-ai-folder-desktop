@@ -65,11 +65,24 @@ describe('schema-utils: 严格区域路由与禁止静默回落 CN (Spec §2.1)'
     process.env.FF_IS_PACKAGED = '1'
     delete process.env.APP_ENV
     delete process.env.NODE_ENV
+    delete process.env.IS_E2E_TEST
     process.env.APP_REGION = 'cn'
     expect(getSharedSchemaName()).toBe('aifolder_v4_cn_production')
 
     process.env.APP_ENV = 'canary'
     expect(getSharedSchemaName()).toBe('aifolder_v4_cn_canary')
+  })
+
+  it('Layer 2 Test-Profile 打包态仅在 IS_E2E_TEST=true 且 APP_ENV=development 时允许解析 development Schema', () => {
+    process.env.FF_IS_PACKAGED = '1'
+    process.env.APP_ENV = 'development'
+    process.env.APP_REGION = 'intl'
+    delete process.env.IS_E2E_TEST
+    expect(getSharedSchemaName()).toBe('aifolder_v4_intl_production')
+
+    process.env.IS_E2E_TEST = 'true'
+    expect(getSharedSchemaName()).toBe('aifolder_v4_intl_development')
+    expect(getSharedSchemaName({ region: 'cn' })).toBe('aifolder_v4_cn_development')
   })
 
   it('非法区域字符串显式抛出 ERR_REGION_UNRESOLVED（不静默归为 intl 或 cn）', () => {
