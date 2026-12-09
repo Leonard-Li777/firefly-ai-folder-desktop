@@ -29,6 +29,9 @@ import type {
 
 import { EngineBridgeLifecycleMixin } from './engine-bridge-lifecycle'
 
+/** 主动停机意图纪元抑制上限（ms）：覆盖 >5s 慢杀/延迟退出，同时防止 kill 失败进程长期存活后真实崩溃被永久抑制 */
+const INTENT_STOP_SUPPRESS_MAX_MS = 60_000
+
 export class EngineBridgeService extends EngineBridgeLifecycleMixin {
   private static instance: EngineBridgeService
 
@@ -55,13 +58,72 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
   }
 
   /**
-   * 引擎非预期退出后的自愈调度（2026-10-22 事故修复）
+   * 同步标记当前进程纪元的主动停机意图，并立即清除任何在臂的崩溃自愈定时器。
+   * 硬约束：与进程归属校验必须在同一同步 tick 内完成，二者间严禁插入 await。
+   */
+  protected markIntentionalStop(epoch = this.spawnEpoch): void {
+    const now = Date.now()
+    this.intentStopEpoch = epoch
+    this.intentStopAt = now
+    this.lastSelfKillAt = now
+    if (this.autoHealTimer !== null) {
+      clearTimeout(this.autoHealTimer)
+      this.autoHealTimer = null
+    }
+  }
+
+  /**
+   * 判断指定退出纪元是否仍处于 60s 主动停机抑制期内（严格 `< 60_000`，仅抑制 scheduleCrashHeal）
+   */
+  protected isIntentionalStopForEpoch(exitEpoch: number): boolean {
+    return (
+      exitEpoch > 0 &&
+      exitEpoch === this.intentStopEpoch &&
+      Date.now() - this.intentStopAt < INTENT_STOP_SUPPRESS_MAX_MS
+    )
+  }
+
+  /**
+   * 活体进程归属核验：当且仅当活体句柄存在且 pid + 单调 generation 均与当前本引擎一致时返回 true
+   */
+  protected isOwnProcessIdentity(identity: ProcessTreeIdentity): boolean {
+    if (this.process == null || this.process.pid !== identity.pid) {
+      return false
+    }
+    const current = this.currentIdentity('firefly-ai-engine')
+    if (!current || current.pid !== identity.pid || current.generation !== identity.generation) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 进程归属不匹配，跳过主动停机标记 (identity pid=${identity.pid}, gen=${identity.generation}; current pid=${current?.pid ?? 'none'}, gen=${current?.generation ?? 'none'})`
+      )
+      return false
+    }
+    return true
+  }
+
+  /**
+   * 崩溃自愈统一三重守卫：纪元变更 / 60s 主动停机意图 / 正在启动
+   */
+  private isCrashHealSuppressed(exitEpoch: number): boolean {
+    return (
+      exitEpoch !== this.spawnEpoch ||
+      this.isIntentionalStopForEpoch(exitEpoch) ||
+      this.isStarting
+    )
+  }
+
+  /**
+   * 引擎非预期退出后的自愈调度（2026-10-22 事故修复；2026-12-09 纪元隔离与延迟落账加固）
    *
    * 策略见 `crash-heal-policy.ts`：只治愈一次、留出间隔让崩溃残留条件（显存/端口/句柄）
-   * 释放，主动 kill / 热部署 / 引擎已禁用一律不自愈。
+   * 释放，主动 kill / 休眠排空 / 热部署 / 引擎已禁用一律不自愈。
    * **自愈失败不重试** —— 队列按既有 failed 路径处理，CPU 阶段（stage 1/2）产物不受影响。
    */
-  protected async scheduleCrashHeal(deploying: boolean, exitCode: number | null): Promise<void> {
+  protected async scheduleCrashHeal(
+    deploying: boolean,
+    exitCode: number | null,
+    exitEpoch: number = this.spawnEpoch
+  ): Promise<void> {
     if (engineHotUpdateService.isBaselineDegraded('firefly-ai-engine')) {
       logger.error(
         LogCategory.SYSTEM,
@@ -69,8 +131,16 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       )
       return
     }
-    // 已有待执行的自愈：同一次崩溃的重复 exit 事件不重复安排
-    if (this.autoHealTimer) {
+    // 已有待执行或正在执行的自愈：同一次崩溃的重复/并发 exit 事件不重复安排
+    if (this.autoHealTimer || this.isRunningCrashHeal) {
+      return
+    }
+    // 守卫 1（await shouldEngineRun() 前）：纪元变更 / 60s 主动停机意图 / 正在启动
+    if (this.isCrashHealSuppressed(exitEpoch)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 引擎退出后跳过自愈调度（前置守卫拦截，exitEpoch=${exitEpoch}, spawnEpoch=${this.spawnEpoch}, code=${exitCode}）`
+      )
       return
     }
 
@@ -82,6 +152,19 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       shouldRun = false
     }
 
+    // 守卫 2（await shouldEngineRun() 后）：防止等待期间并发排期、重入、停机意图落地或新进程启动
+    if (this.autoHealTimer || this.isRunningCrashHeal) {
+      return
+    }
+    if (this.isCrashHealSuppressed(exitEpoch)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 引擎退出后跳过自愈调度（异步复核守卫拦截，exitEpoch=${exitEpoch}, spawnEpoch=${this.spawnEpoch}, code=${exitCode}）`
+      )
+      return
+    }
+
+    // 调度阶段仅用 decideCrashHeal 计算延迟，不提前落账 autoHealAttempts（避免定时器被取消白耗配额）
     const decision = decideCrashHeal({
       msSinceSelfKill: this.lastSelfKillAt > 0 ? Date.now() - this.lastSelfKillAt : null,
       deploying,
@@ -97,7 +180,6 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       return
     }
 
-    this.autoHealAttempts = decision.nextAttempts
     logger.warn(
       LogCategory.SYSTEM,
       `[EngineBridge] 引擎非预期退出 (code=${exitCode})，${decision.delayMs}ms 后自动治愈一次`
@@ -105,25 +187,47 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
 
     this.autoHealTimer = setTimeout(() => {
       this.autoHealTimer = null
-      void this.runCrashHeal()
+      void this.runCrashHeal(deploying, exitCode, exitEpoch)
     }, decision.delayMs)
     // 不因自愈定时器阻止应用退出
     this.autoHealTimer.unref?.()
   }
 
   /** 执行一次崩溃自愈（force 拉起会复位熔断器，避免冷却期把恢复路径拦住） */
-  private async runCrashHeal(): Promise<void> {
+  private async runCrashHeal(
+    deploying: boolean,
+    exitCode: number | null,
+    exitEpoch: number
+  ): Promise<void> {
+    if (this.isRunningCrashHeal || this.isCrashHealSuppressed(exitEpoch)) {
+      return
+    }
     this.isRunningCrashHeal = true
     try {
-      // 延迟窗口内用户可能已停用高级引擎或切到云端：执行前必须重新确认意图。
-      // ensureRunning({force:true}) 会跳过 shouldEngineRun 检查，故这里必须自己拦一道。
-      if (!(await this.shouldEngineRun())) {
+      let shouldRun = false
+      try {
+        shouldRun = await this.shouldEngineRun()
+      } catch {
+        shouldRun = false
+      }
+      if (!shouldRun || this.isCrashHealSuppressed(exitEpoch)) {
+        logger.debug(LogCategory.SYSTEM, '[EngineBridge] 崩溃自愈取消：引擎已停用、纪元变更或主动停机')
+        return
+      }
+      const freshDecision = decideCrashHeal({
+        msSinceSelfKill: this.lastSelfKillAt > 0 ? Date.now() - this.lastSelfKillAt : null,
+        deploying,
+        attempts: this.autoHealAttempts,
+        shouldRun
+      })
+      if (!freshDecision.heal) {
         logger.debug(
           LogCategory.SYSTEM,
-          '[EngineBridge] 崩溃自愈取消：当前已停用高级AI引擎或切至云端模式'
+          `[EngineBridge] 崩溃自愈取消（${freshDecision.reason}，code=${exitCode}）`
         )
         return
       }
+      this.autoHealAttempts = freshDecision.nextAttempts
       const ok = await this.ensureRunning({ force: true })
       if (ok) {
         logger.info(LogCategory.SYSTEM, '[EngineBridge] 崩溃自愈成功，引擎已重新拉起')
@@ -161,10 +265,13 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    */
   protected killOwnProcess(): void {
     const proc = this.process
+    if (proc != null) {
+      // 仅当活体句柄存在时同步标记主动停机意图（覆盖用户停止/切引擎/退出/热部署）
+      this.markIntentionalStop(this.spawnEpoch)
+      // 显式保留时间戳赋值，满足源码接线护栏对 killOwnProcess 的静态校验
+      this.lastSelfKillAt = Date.now()
+    }
     this.process = null
-    // 主动 kill 标记：抑制窗口内到达的 exit 事件不得触发崩溃自愈。
-    // 覆盖「用户停止服务 / 切换引擎 / 退出应用 / 二进制热部署」四类主动退出。
-    this.lastSelfKillAt = Date.now()
     // 宿主即将消失：清空在途启动表，避免旧请求残留挡住新进程拉起后的下一次启动。
     // 串行链本身不重置——旧请求会因连接被拒快速 settle 后自然排空。
     this.startServiceInFlight.clear()
@@ -466,6 +573,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    * 进程收到 SIGINT/SIGTERM/exit 时的同步退场路径（复用 stop 同步段 + 同步撤销发现文件）
    */
   public stopSyncForSignal(): void {
+    this.markIntentionalStop(this.spawnEpoch)
     const { childPid, lastInstanceId } = this.beginStopSync()
     this.killOwnProcess()
     if (childPid) {
@@ -523,6 +631,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       return this.stopPromise
     }
 
+    this.markIntentionalStop(this.spawnEpoch)
     const { childPid, lastInstanceId, proc } = this.beginStopSync()
     // 显式保留在 stop() 主体内，便于静态契约护栏验证（实际清理由 beginStopSync 已执行）
     if (this.autoHealTimer) {
@@ -632,6 +741,9 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
 
   /** 终止整棵进程树 */
   public async stopProcessTree(identity: ProcessTreeIdentity): Promise<void> {
+    if (this.isOwnProcessIdentity(identity)) {
+      this.markIntentionalStop(this.spawnEpoch)
+    }
     await this.processTreeManager.stopProcessTree(identity)
   }
 
@@ -651,6 +763,24 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     generation: number,
     jobHandle?: string
   ): Promise<'killed' | 'no_handle' | 'unknown'> {
+    if (targetId === 'firefly-ai-engine') {
+      if (this.process != null) {
+        const current = this.currentIdentity('firefly-ai-engine')
+        if (current && current.generation === generation && this.process.pid === current.pid) {
+          this.markIntentionalStop(this.spawnEpoch)
+        } else {
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[EngineBridge] forceKillOldGeneration 代际/PID 不匹配，跳过主动停机标记 (targetGen=${generation}, currentGen=${current?.generation ?? 'none'}, processPid=${this.process.pid ?? 'none'}, currentPid=${current?.pid ?? 'none'})`
+          )
+        }
+      } else {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[EngineBridge] forceKillOldGeneration 活体进程已空 (targetGen=${generation})，跳过主动停机标记`
+        )
+      }
+    }
     return this.processTreeManager.forceKillOldGeneration(targetId, generation, jobHandle)
   }
 
