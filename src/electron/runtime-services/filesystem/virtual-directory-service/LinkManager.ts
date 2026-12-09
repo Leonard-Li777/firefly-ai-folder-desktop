@@ -23,7 +23,23 @@ const THUMBNAIL_FOLDER = '.thumbnail'
  */
 const LINK_LEVEL_CONCURRENCY = 8
 
+interface CleanupRunStats {
+  skippedProtected: number
+}
+
 export class LinkManager {
+  /** 按规范化后的虚拟目录根路径串行化清理，避免并发重叠清理触发 ENOENT/rmdir 竞态 */
+  private readonly cleanupInFlightByRoot = new Map<string, Promise<void>>()
+
+  /** rmdir 并发/权限预期错误码：降级为 debug，真实 I/O 异常保留 warn */
+  private static readonly EXPECTED_RMDIR_ERROR_CODES: ReadonlySet<string> = new Set([
+    'ENOENT',
+    'ENOTEMPTY',
+    'EBUSY',
+    'EPERM',
+    'EACCES'
+  ])
+
   constructor(
     private db: Database.Database,
     private getFilteredFiles: (params: any) => Promise<FileItem[]>,
@@ -343,11 +359,50 @@ export class LinkManager {
   }
 
   /**
+   * 规范化虚拟目录根路径作为串行队列键：
+   * Win32 下统一解析绝对路径、剥离尾部路径分隔符并小写折叠；POSIX 下仅解析并剥离尾斜杠。
+   */
+  private normalizeCleanupRootKey(root: string): string {
+    const resolved = path.resolve(root)
+    return process.platform === 'win32'
+      ? resolved.replace(/[\\/]+$/, '').toLowerCase()
+      : resolved.replace(/\/+$/, '')
+  }
+
+  /**
+   * 按根目录串行化清理任务：
+   * 采用 prev.catch(() => {}).then(...) 实现错误隔离（单次失败不毒化后续链路），
+   * 并在 finally 中按 Promise 身份校验后驱逐，保证 Map 零泄漏。
+   */
+  private serializeCleanupByRoot(root: string, doCleanup: () => Promise<void>): Promise<void> {
+    const key = this.normalizeCleanupRootKey(root)
+    const prev = this.cleanupInFlightByRoot.get(key)
+    const next = (prev ?? Promise.resolve()).catch(() => {}).then(() => doCleanup())
+    let tracked!: Promise<void>
+    tracked = next.finally(() => {
+      if (this.cleanupInFlightByRoot.get(key) === tracked) {
+        this.cleanupInFlightByRoot.delete(key)
+      }
+    })
+    this.cleanupInFlightByRoot.set(key, tracked)
+    return tracked
+  }
+
+  /**
    * 清理虚拟目录（移除已不存在于数据库中的文件）
    */
   async cleanupVirtualDirectory(workspaceDirectoryPath: string): Promise<void> {
+    const virtualDirPath = path.join(workspaceDirectoryPath, VIRTUAL_DIRECTORY_FOLDER)
+    return this.serializeCleanupByRoot(virtualDirPath, () =>
+      this.runCleanupVirtualDirectory(workspaceDirectoryPath, virtualDirPath)
+    )
+  }
+
+  private async runCleanupVirtualDirectory(
+    workspaceDirectoryPath: string,
+    virtualDirPath: string
+  ): Promise<void> {
     try {
-      const virtualDirPath = path.join(workspaceDirectoryPath, VIRTUAL_DIRECTORY_FOLDER)
       if (!(await statOrNull(virtualDirPath))) return
 
       const directory = this.db
@@ -363,47 +418,159 @@ export class LinkManager {
 
       const analyzedFileNames = new Set(analyzedFiles.map(f => f.name))
       const analyzedFilePaths = new Set(analyzedFiles.map(f => f.path))
+      const stats: CleanupRunStats = { skippedProtected: 0 }
 
-      await this.cleanupDirectoryRecursive(virtualDirPath, analyzedFileNames, analyzedFilePaths)
+      await this.cleanupDirectoryRecursive(
+        virtualDirPath,
+        analyzedFileNames,
+        analyzedFilePaths,
+        stats
+      )
+
+      if (stats.skippedProtected > 0) {
+        logger.info(
+          LogCategory.FILE_ORGANIZATION,
+          `[虚拟目录] 清理完成，已跳过受保护文件: skippedProtected=${stats.skippedProtected}, root=${virtualDirPath}`
+        )
+      }
     } catch (error) {
       logger.warn(LogCategory.FILE_ORGANIZATION, '[虚拟目录] 清理虚拟目录失败:', error)
+    }
+  }
+
+  /**
+   * 带只读回退的安全删除（仅限 Win32 独立 .lnk 快捷方式）：
+   * - 严禁对硬链接（nlink > 1）、符号链接或非 .lnk 普通只读文件调用 chmod，确保用户原始文件权限零损伤。
+   * - ENOENT 静默；EBUSY 降级 debug；受保护 EPERM/EACCES 降级 debug 并累计 skippedProtected；
+   *   真实底层 I/O 异常（EIO/EMFILE/ENOSPC 等）保留 warn 上报。
+   */
+  private async unlinkWithReadonlyFallback(
+    fullPath: string,
+    stats?: CleanupRunStats
+  ): Promise<void> {
+    try {
+      await fsp.unlink(fullPath)
+      return
+    } catch (error) {
+      const err = error as NodeJS.ErrnoException
+      const code = err?.code
+
+      if (code === 'ENOENT') return
+
+      if (code === 'EBUSY') {
+        logger.debug(
+          LogCategory.FILE_ORGANIZATION,
+          `[虚拟目录] 跳过被占用文件 (${code}): ${fullPath}`
+        )
+        return
+      }
+
+      if (code === 'EPERM' || code === 'EACCES') {
+        try {
+          const st = await fsp.lstat(fullPath)
+          const isStandaloneWin32Lnk =
+            process.platform === 'win32' &&
+            path.extname(fullPath).toLowerCase() === '.lnk' &&
+            !st.isSymbolicLink() &&
+            st.isFile() &&
+            st.nlink === 1
+
+          if (isStandaloneWin32Lnk) {
+            await fsp.chmod(fullPath, 0o666)
+            await fsp.unlink(fullPath)
+            return
+          }
+
+          if (stats) stats.skippedProtected += 1
+          logger.debug(
+            LogCategory.FILE_ORGANIZATION,
+            `[虚拟目录] 跳过受保护文件 (${code}, 保留原权限): ${fullPath}`
+          )
+          return
+        } catch (fallbackError) {
+          const fbErr = fallbackError as NodeJS.ErrnoException
+          const fbCode = fbErr?.code
+          if (fbCode === 'ENOENT') return
+          if (fbCode === 'EBUSY') {
+            logger.debug(
+              LogCategory.FILE_ORGANIZATION,
+              `[虚拟目录] 只读回退时文件被占用 (${fbCode}): ${fullPath}`
+            )
+            return
+          }
+          if (fbCode === 'EPERM' || fbCode === 'EACCES') {
+            if (stats) stats.skippedProtected += 1
+            logger.debug(
+              LogCategory.FILE_ORGANIZATION,
+              `[虚拟目录] 受保护文件清理受限 (${fbCode}): ${fullPath}`
+            )
+            return
+          }
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            '[虚拟目录] 递归清理未分析文件失败:',
+            fullPath,
+            fallbackError
+          )
+          return
+        }
+      }
+
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        '[虚拟目录] 递归清理未分析文件失败:',
+        fullPath,
+        error
+      )
     }
   }
 
   private async cleanupDirectoryRecursive(
     dirPath: string,
     analyzedFileNames: Set<string>,
-    analyzedFilePaths: Set<string>
+    analyzedFilePaths: Set<string>,
+    stats?: CleanupRunStats
   ): Promise<void> {
+    let entries
     try {
-      const entries = await readdirTyped(dirPath)
-      for (const entry of entries) {
-        const fullPath = path.join(dirPath, entry.name)
-        if (entry.isDirectory()) {
-          if (entry.name === THUMBNAIL_FOLDER || entry.name === '.tts') continue
-          await this.cleanupDirectoryRecursive(fullPath, analyzedFileNames, analyzedFilePaths)
-          try {
-            if ((await readdirTyped(fullPath)).length === 0) await fsp.rmdir(fullPath)
-          } catch (error) {
+      entries = await readdirTyped(dirPath)
+    } catch (error) {
+      const err = error as NodeJS.ErrnoException
+      if (err?.code === 'ENOENT') {
+        logger.debug(
+          LogCategory.FILE_ORGANIZATION,
+          `[虚拟目录] 目录已不存在，跳过清理 (${err.code}): ${dirPath}`
+        )
+        return
+      }
+      logger.warn(LogCategory.FILE_ORGANIZATION, '[虚拟目录] 递归清理目录异常:', dirPath, error)
+      return
+    }
+
+    for (const entry of entries) {
+      const fullPath = path.join(dirPath, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name === THUMBNAIL_FOLDER || entry.name === '.tts') continue
+        await this.cleanupDirectoryRecursive(fullPath, analyzedFileNames, analyzedFilePaths, stats)
+        try {
+          if ((await readdirTyped(fullPath)).length === 0) await fsp.rmdir(fullPath)
+        } catch (error) {
+          const err = error as NodeJS.ErrnoException
+          if (err?.code && LinkManager.EXPECTED_RMDIR_ERROR_CODES.has(err.code)) {
+            logger.debug(
+              LogCategory.FILE_ORGANIZATION,
+              `[虚拟目录] 跳过空目录清理 (${err.code}): ${fullPath}`
+            )
+          } else {
             logger.warn(LogCategory.FILE_ORGANIZATION, '[虚拟目录] 递归清理空目录失败:', error)
           }
-        } else if (entry.isFile()) {
-          if (/^ReadMe_[a-zA-Z\-]{5}\.txt$/.test(entry.name)) continue
-          if (!analyzedFileNames.has(entry.name)) {
-            try {
-              await safeUnlink(fullPath)
-            } catch (error) {
-              logger.warn(
-                LogCategory.FILE_ORGANIZATION,
-                '[虚拟目录] 递归清理未分析文件失败:',
-                error
-              )
-            }
-          }
+        }
+      } else if (entry.isFile() || entry.isSymbolicLink()) {
+        if (/^ReadMe_[a-zA-Z\-]{5}\.txt$/.test(entry.name)) continue
+        if (!analyzedFileNames.has(entry.name)) {
+          await this.unlinkWithReadonlyFallback(fullPath, stats)
         }
       }
-    } catch (error) {
-      logger.warn(LogCategory.FILE_ORGANIZATION, '[虚拟目录] 递归清理目录异常:', dirPath, error)
     }
   }
 
