@@ -160,6 +160,11 @@ import {
   runtimeTopologyCoordinator
 } from '../system/runtime-topology-coordinator'
 import { DEFAULT_CATALOG_SEEDS } from '../system/catalog-seeds'
+import {
+  getPluginsRootGeneration,
+  mrFlightAcquireResourceDownloadLease
+} from './modular-resource-download-flight'
+import { mrInstallerExtractAndCommitSingleResource } from './modular-resource-installer'
 import { emitRuntimeContextChange } from '../system/workspace-runtime-context-bus'
 import {
   ModularResourceService,
@@ -631,25 +636,85 @@ export function mrCatalogIsClassicEngineCoreReady(
 }
 
 /**
- * 后台静默补下载伴随资源（如存量 engine_classic_light 缺失的 mobile-clip），完成后热刷新挂载
+ * 执行伴随资源静默补齐（Phase 1 短锁快照 -> Phase 2 无锁共享 DownloadLease -> Phase 3 短锁校验与落盘）
+ *
+ * 严格约束：
+ * - 统一经由 ResourceDownloadFlightCoordinator 复用下载与归档租约，禁止另写 host.inFlightResources；
+ * - 不占用 moduleInstallFlights，也不修改宿主模块的 install_state；
+ * - 严格遵守单向锁序 topologyCoordinator -> flightMap，finally 幂等释放 DownloadLease。
  */
-export function mrCatalogTriggerCompanionBackfill(
+export async function mrCatalogRunCompanionBackfill(
   host: any,
   moduleId: string,
-  resourceId: BuiltinSharedResourceId
-): void {
-  if (process.env.NODE_ENV === 'test' || process.env.VITEST) {
-    return
-  }
+  resourceId: BuiltinSharedResourceId,
+  options?: { cancelSignal?: AbortSignal }
+): Promise<boolean> {
   const dao: ModularResourceDao = host.getDao()
-  const task = dao.resources.findByIdSync(resourceId)
-  if (!task || task.download_state === 'completed') return
-  if (host.inFlightResources.has(resourceId)) return
-
   const spec = buildResourceSpecFromCatalog(resourceId)
-  const flight = host
-    .downloadAndInstallSingleResource(moduleId, task, spec)
-    .then(async () => {
+
+  // Phase 1：短持全局锁，检查状态并快照代次与路径
+  const snapshot = await host.topologyCoordinator.execute(async () => {
+    const task = dao.resources.findByIdSync(resourceId)
+    if (!task || task.download_state === 'completed') {
+      return null
+    }
+    const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
+    const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
+    const partPath = `${archivePath}.part`
+    const rootGenSnapshot = getPluginsRootGeneration(host)
+    return {
+      task,
+      targetAbsDir,
+      archivePath,
+      partPath,
+      rootGenSnapshot
+    }
+  })
+
+  if (!snapshot) {
+    return false
+  }
+
+  // Phase 2：锁外获取资源级 Singleflight DownloadLease（与 installModule 共享同一归档）
+  const lease = await mrFlightAcquireResourceDownloadLease(host, {
+    moduleId,
+    task: snapshot.task,
+    spec,
+    rootGenSnapshot: snapshot.rootGenSnapshot,
+    archivePath: snapshot.archivePath,
+    partPath: snapshot.partPath,
+    targetAbsDir: snapshot.targetAbsDir,
+    cancelSignal: options?.cancelSignal
+  })
+
+  try {
+    // Phase 3：重入短全局锁，校验代次并完成落盘与拓扑刷新
+    return await host.topologyCoordinator.execute(async () => {
+      if (getPluginsRootGeneration(host) !== snapshot.rootGenSnapshot) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[ModularResource] 伴随资源补齐检测到插件根目录已切换，放弃提交 (${moduleId}/${resourceId})`
+        )
+        return false
+      }
+
+      const latestTask = dao.resources.findByIdSync(resourceId)
+      if (!latestTask) {
+        return false
+      }
+
+      const alreadyCompleted =
+        latestTask.download_state === 'completed' && Boolean(readReadyMarker(snapshot.targetAbsDir))
+      if (!alreadyCompleted) {
+        await mrInstallerExtractAndCommitSingleResource(
+          host,
+          moduleId,
+          latestTask,
+          spec,
+          lease.artifact
+        )
+      }
+
       const mod = dao.modules.findByIdSync(moduleId)
       if (mod?.install_state === 'active') {
         await host.notifyRuntimePluginTopologyChanged({
@@ -658,19 +723,36 @@ export function mrCatalogTriggerCompanionBackfill(
           restartPolicy: 'restart'
         })
       }
+      return true
     })
-    .catch((err: unknown) => {
-      logger.warn(
-        LogCategory.SYSTEM,
-        `[ModularResource] 伴随资源后台补齐失败 (${moduleId}/${resourceId}):`,
-        err
-      )
-    })
-    .finally(() => {
-      host.inFlightResources.delete(resourceId)
-    })
+  } finally {
+    lease.release()
+  }
+}
 
-  host.inFlightResources.set(resourceId, flight)
+/**
+ * 后台静默补下载伴随资源（如存量 engine_classic_light 缺失的 mobile-clip），完成后热刷新挂载
+ */
+export function mrCatalogTriggerCompanionBackfill(
+  host: any,
+  moduleId: string,
+  resourceId: BuiltinSharedResourceId,
+  options?: { allowInTest?: boolean }
+): void {
+  if (!options?.allowInTest && (process.env.NODE_ENV === 'test' || process.env.VITEST)) {
+    return
+  }
+  const dao: ModularResourceDao = host.getDao()
+  const task = dao.resources.findByIdSync(resourceId)
+  if (!task || task.download_state === 'completed') return
+
+  void mrCatalogRunCompanionBackfill(host, moduleId, resourceId).catch((err: unknown) => {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[ModularResource] 伴随资源后台补齐失败 (${moduleId}/${resourceId}):`,
+      err
+    )
+  })
 }
 
 /**
