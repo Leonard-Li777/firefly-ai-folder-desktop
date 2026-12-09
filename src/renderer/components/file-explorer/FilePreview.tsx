@@ -30,13 +30,10 @@ import {
   computeMediaMultimodalSideBySide,
   formatPreviewFileSize,
   MEDIA_LAYOUT_BY_MODE,
-  STREAM_STALL_TIMEOUT_MS,
-  STREAM_STARTUP_PLAYABLE_TIMEOUT_MS,
   type ComputeSideBySideParams,
-  type StreamPlaybackSession,
-  type WatchdogState,
   type FilePreviewProps
 } from './FilePreview/layout-utils'
+import { useVideoStreamPlayback, releaseVideoElementMedia } from './hooks/useVideoStreamPlayback'
 import {
   UnsupportedPreview,
   ImagePreviewSection,
@@ -47,19 +44,6 @@ import {
 } from './FilePreview/MediaPreviewSections'
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
-
-/** 切换或卸载视频预览前同步切断 Chromium 媒体管线与底层连接，避免大文件/软解流残留解码器导致界面假死 */
-function releaseVideoElementMedia(video: HTMLVideoElement | null): void {
-  if (!video) return
-  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
-  try {
-    if (!video.paused) video.pause()
-    video.removeAttribute('src')
-    video.load()
-  } catch {
-    // 兼容无原生多媒体实现的单测或受限环境
-  }
-}
 
 export const FilePreview: React.FC<FilePreviewProps> = ({
   filePath,
@@ -104,23 +88,55 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   /** 静态帧渲染失败时本地降级（不重试同一坏 data URL） */
   const [staticFrameBroken, setStaticFrameBroken] = useState(false)
 
-  // Level 2：本地 HTTP 双路流式播放会话
-  const [streamSession, setStreamSession] = useState<StreamPlaybackSession | null>(null)
-  const streamSessionRef = useRef<StreamPlaybackSession | null>(null)
-  const actualStartSecRef = useRef(0)
-  const logicalTimeRef = useRef(0)
-  const [streamLogicalTime, setStreamLogicalTime] = useState(0)
-  const [streamPlaying, setStreamPlaying] = useState(false)
   const isMediaMuted = usePreviewOverlayStore(s => s.isMediaMuted)
   const setMediaMuted = usePreviewOverlayStore(s => s.setMediaMuted)
   const mediaVolume = usePreviewOverlayStore(s => s.mediaVolume)
   const setMediaVolume = usePreviewOverlayStore(s => s.setMediaVolume)
   const mediaFitMode = usePreviewOverlayStore(s => s.mediaFitMode)
+
+  // Level 2：本地 HTTP 双路流式播放会话、Watchdog 与全屏控制
+  const {
+    streamSession,
+    streamSessionRef,
+    actualStartSecRef,
+    logicalTimeRef,
+    streamLogicalTime,
+    setStreamLogicalTime,
+    streamPlaying,
+    setStreamPlaying,
+    streamWrapperRef,
+    isStreamFullscreen,
+    handleToggleStreamFullscreen,
+    pendingSeekRef,
+    streamLoadedRef,
+    setStreamLoaded,
+    resumePlayAfterSeekRef,
+    markStreamActivity,
+    resetStreamState,
+    fallbackToStatic,
+    startStreamPlayback,
+    handleStreamSeek,
+    tryResumeStreamPlay,
+    handleStreamError,
+    handleStreamEnded,
+    toggleStreamPlay,
+    toggleStreamMute,
+    handleStreamVolumeChange
+  } = useVideoStreamPlayback({
+    filePath,
+    category,
+    currentTime,
+    videoRef,
+    isMediaMuted,
+    setMediaMuted,
+    mediaVolume,
+    setMediaVolume,
+    degradeSeekSnapshotRef,
+    setVideoDecodeFailed,
+    setVideoDuration
+  })
+
   const containerRef = useRef<HTMLDivElement>(null)
-  /** 软解流式播放容器的全屏锚点：视频与受控播放条一起进入全屏 */
-  const streamWrapperRef = useRef<HTMLDivElement>(null)
-  /** 是否处于全屏播放（全屏按钮点击与用户按 Esc 退出双向同步） */
-  const [isStreamFullscreen, setIsStreamFullscreen] = useState(false)
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0
@@ -154,72 +170,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     return () => ro.disconnect()
   }, [])
 
-  // 全屏状态以浏览器 fullscreenchange 为唯一事实源：用户按 Esc 或系统退出时按钮图标同步回位
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsStreamFullscreen(document.fullscreenElement === streamWrapperRef.current)
-    }
-    document.addEventListener('fullscreenchange', handleFullscreenChange)
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange)
-      const el = streamWrapperRef.current
-      if (el && document.fullscreenElement === el) {
-        void document.exitFullscreen().catch(() => undefined)
-      }
-    }
-  }, [])
-
-  const handleToggleStreamFullscreen = () => {
-    const wrapper = streamWrapperRef.current
-    if (!wrapper) return
-    if (document.fullscreenElement === wrapper) {
-      void document.exitFullscreen().catch(() => undefined)
-      return
-    }
-    const request = wrapper.requestFullscreen?.()
-    if (request && typeof request.catch === 'function') {
-      request.catch(err => {
-        logger.warn(LogCategory.RENDERER, `[视频预览] 进入全屏失败: ${String(err)}`)
-      })
-    }
-  }
-
-  const lastStreamActivityRef = useRef(Date.now())
-  const pendingSeekRef = useRef(false)
-  /** 8s 停滞看门狗仅在 loadeddata 后启用，避免冷启动与后端 10s 看门狗竞态 */
-  const streamLoadedRef = useRef(false)
-  const [streamLoaded, setStreamLoaded] = useState(false)
-  const seekDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const seekOpGenRef = useRef(0)
-  const watchdogGenRef = useRef(0)
-  const nativeErrorHandledRef = useRef(false)
   /** 已消费的外部初始定位键（filePath + currentTime），防止用户手动点击时间轴标签或拖动进度条后，后续 canplay 事件将播放头强行拉回初始 currentTime */
   const appliedExternalSeekKeyRef = useRef<string | null>(null)
   /** 记录上一次已执行外部定位的文件路径，避免同帧切换 filePath + currentTime 时被上一视频残留的 readyState 误消费 */
   const lastExternalFilePathRef = useRef<string>(filePath)
-  /** 流式播放中触发 Seek 时记录播放意图，新流就绪后自动恢复播放（换 src 会被 HTML5 <video> 重置为 paused） */
-  const resumePlayAfterSeekRef = useRef(false)
 
   // 切换文件路径时重置视频时长、流式会话与抽帧降级状态
   useEffect(() => {
-    seekOpGenRef.current += 1
-    watchdogGenRef.current += 1
-    const previous = streamSessionRef.current
-    if (previous) {
-      Promise.resolve(window.electronAPI?.utils?.releaseVideoStream?.(previous.streamId)).catch(
-        () => undefined
-      )
-    }
-    streamSessionRef.current = null
-    setStreamSession(null)
-    setStreamPlaying(false)
-    setStreamLogicalTime(0)
-    pendingSeekRef.current = false
-    streamLoadedRef.current = false
-    setStreamLoaded(false)
-    resumePlayAfterSeekRef.current = false
-    if (seekDebounceRef.current) clearTimeout(seekDebounceRef.current)
-    nativeErrorHandledRef.current = false
+    resetStreamState()
     appliedExternalSeekKeyRef.current = null
     setVideoDuration(0)
     setHasVideoChunkTags(false)
@@ -276,286 +234,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }
 
-  const markStreamActivity = () => {
-    lastStreamActivityRef.current = Date.now()
-  }
-
-  /** Level 2 失败统一回落 Level 3：先释放会话，再复用 v1.7 静态帧 + 外部跳轴 */
-  const fallbackToStatic = () => {
-    releaseVideoElementMedia(videoRef.current)
-    seekOpGenRef.current += 1
-    watchdogGenRef.current += 1
-    const session = streamSessionRef.current
-    if (session) {
-      Promise.resolve(window.electronAPI?.utils?.releaseVideoStream?.(session.streamId)).catch(
-        () => undefined
-      )
-    }
-    const hadStreamSession = Boolean(session)
-    streamSessionRef.current = null
-    setStreamSession(null)
-    setStreamPlaying(false)
-    pendingSeekRef.current = false
-    streamLoadedRef.current = false
-    setStreamLoaded(false)
-    resumePlayAfterSeekRef.current = false
-    // 原生 error 已写入的快照必须保留；只有 Stream 模式才用逻辑时间覆盖
-    if (hadStreamSession && logicalTimeRef.current > 0) {
-      degradeSeekSnapshotRef.current = {
-        key: seekKeyOf(filePath, currentTime),
-        sec: logicalTimeRef.current
-      }
-    }
-    setVideoDecodeFailed(true)
-  }
-
-  /** 原生解码失败后进入 Level 2；任一失败都直接回落 Level 3 */
-  const startStreamPlayback = async (startSec: number) => {
-    if (nativeErrorHandledRef.current) return
-    nativeErrorHandledRef.current = true
-    const myOpGen = ++seekOpGenRef.current
-    try {
-      const result = await window.electronAPI?.utils?.prepareVideoStream?.(filePath, startSec)
-      if (myOpGen !== seekOpGenRef.current) return
-      if (!result?.success || !result.streamId || !result.streamUrl) {
-        logger.warn(LogCategory.RENDERER, '[视频预览] 流式播放准备失败:', result?.error)
-        fallbackToStatic()
-        return
-      }
-      const session: StreamPlaybackSession = {
-        streamId: result.streamId,
-        streamUrl: result.streamUrl,
-        durationSec: result.durationSec ?? null,
-        actualStartSec: result.actualStartSec ?? startSec,
-        mode: result.mode ?? 'transcode'
-      }
-      actualStartSecRef.current = session.actualStartSec
-      logicalTimeRef.current = session.actualStartSec
-      setStreamLogicalTime(session.actualStartSec)
-      lastStreamActivityRef.current = Date.now()
-      pendingSeekRef.current = true
-      streamLoadedRef.current = false
-      setStreamLoaded(false)
-      // 切换视频/首播启动时自动起播
-      resumePlayAfterSeekRef.current = true
-      streamSessionRef.current = session
-      setVideoDuration(session.durationSec ?? 0)
-      setStreamSession(session)
-    } catch (err: unknown) {
-      if (myOpGen !== seekOpGenRef.current) return
-      logger.warn(LogCategory.RENDERER, '[视频预览] 流式播放准备异常:', err)
-      fallbackToStatic()
-    }
-  }
-
-  /** Seek 唯一入口：200ms 防抖，代际守卫 + 三错误码细分收敛 */
-  const handleStreamSeek = (targetSec: number) => {
-    if (!streamSessionRef.current) return
-    // 记录 Seek 发起前的播放意图：连续快速拖动时沿用已置位的 resumePlayAfterSeekRef，避免被换 src 后的瞬态 paused 冲掉
-    const wasPlaying =
-      Boolean(videoRef.current && !videoRef.current.paused) ||
-      streamPlaying ||
-      resumePlayAfterSeekRef.current
-    if (wasPlaying) {
-      resumePlayAfterSeekRef.current = true
-    }
-    setStreamLogicalTime(targetSec)
-    pendingSeekRef.current = true
-    streamLoadedRef.current = false
-    setStreamLoaded(false)
-    if (seekDebounceRef.current) clearTimeout(seekDebounceRef.current)
-    const mySeekGen = ++seekOpGenRef.current
-    seekDebounceRef.current = setTimeout(() => {
-      void (async () => {
-        if (mySeekGen !== seekOpGenRef.current) return
-        const current = streamSessionRef.current
-        if (!current) {
-          if (mySeekGen === seekOpGenRef.current) pendingSeekRef.current = false
-          return
-        }
-        try {
-          const result = await window.electronAPI?.utils?.seekVideoStream?.(
-            current.streamId,
-            targetSec
-          )
-          // 仅旧代际或显式 SEEK_REQUEST_SUPERSEDED 静默忽略，且绝不清理新代际 pendingSeekRef
-          if (mySeekGen !== seekOpGenRef.current || result?.error === 'SEEK_REQUEST_SUPERSEDED') {
-            return
-          }
-          if (!result?.success || !result.streamUrl) {
-            logger.warn(LogCategory.RENDERER, '[视频预览] 流式 Seek 失败，收敛降级:', result?.error)
-            pendingSeekRef.current = false
-            fallbackToStatic()
-            return
-          }
-          const actualStartSec = result.actualStartSec ?? targetSec
-          actualStartSecRef.current = actualStartSec
-          logicalTimeRef.current = actualStartSec
-          setStreamLogicalTime(actualStartSec)
-          pendingSeekRef.current = true
-          streamLoadedRef.current = false
-          setStreamLoaded(false)
-          lastStreamActivityRef.current = Date.now()
-          const next: StreamPlaybackSession = {
-            ...current,
-            streamUrl: result.streamUrl,
-            actualStartSec,
-            mode: result.mode ?? current.mode
-          }
-          streamSessionRef.current = next
-          setStreamSession(next)
-        } catch (err: unknown) {
-          if (mySeekGen !== seekOpGenRef.current) return
-          logger.warn(LogCategory.RENDERER, '[视频预览] 流式 Seek 异常:', err)
-          pendingSeekRef.current = false
-          fallbackToStatic()
-        }
-      })()
-    }, 200)
-  }
-
-  // 门槛 A：独立 12s 起播看门狗（从 <video key="stream-video"> 挂载且 src 赋值开始计时，代际绑定）
-  useEffect(() => {
-    if (!streamSession || streamLoaded) return
-    const myGen = ++watchdogGenRef.current
-    const startupTimer = setTimeout(() => {
-      if (watchdogGenRef.current !== myGen || streamLoadedRef.current) return
-      logger.warn(LogCategory.RENDERER, '[视频预览] 12s 内未触发 loadeddata，起播超时降级 Level 3')
-      fallbackToStatic()
-    }, STREAM_STARTUP_PLAYABLE_TIMEOUT_MS)
-    return () => {
-      clearTimeout(startupTimer)
-    }
-  }, [streamSession?.streamId, streamSession?.streamUrl, streamLoaded])
-
-  // 门槛 B：rVFC 链式自重注册 + 1s 独立定时器实时读五态 Watchdog（Frozen v1.7 Approved / R12-01）
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video || !streamSession || !streamLoaded) return
-
-    const myGen = ++watchdogGenRef.current
-    let disposed = false
-    let degraded = false
-    let rvfcHandle: number | null = null
-    let lastPresentedFrames = -1
-    let lastPlayheadTime = video.currentTime
-    let lastAdvanceAt = performance.now()
-    let isWaitingOrStalled = false
-    let rvfcActive = typeof (video as any).requestVideoFrameCallback === 'function'
-
-    const cancelRvfcSafe = () => {
-      if (rvfcHandle !== null && typeof (video as any).cancelVideoFrameCallback === 'function') {
-        try {
-          ;(video as any).cancelVideoFrameCallback(rvfcHandle)
-        } catch {}
-      }
-      rvfcHandle = null
-    }
-
-    const scheduleNextFrameCallback = () => {
-      if (disposed || degraded || watchdogGenRef.current !== myGen || !rvfcActive) return
-      try {
-        rvfcHandle = (video as any).requestVideoFrameCallback(
-          (_now: number, meta: { presentedFrames: number }) => {
-            if (disposed || degraded || watchdogGenRef.current !== myGen) return
-            if (meta.presentedFrames > lastPresentedFrames) {
-              lastPresentedFrames = meta.presentedFrames
-              lastAdvanceAt = performance.now()
-            }
-            scheduleNextFrameCallback()
-          }
-        )
-      } catch (err) {
-        rvfcActive = false
-        rvfcHandle = null
-        logger.warn(
-          LogCategory.RENDERER,
-          `[视频预览] rVFC 注册失败，回退 currentTime 停滞检测: ${String(err)}`
-        )
-      }
-    }
-    if (rvfcActive) scheduleNextFrameCallback()
-
-    const resetBaseline = () => {
-      lastAdvanceAt = performance.now()
-      lastPlayheadTime = video.currentTime
-    }
-    const onWaiting = () => {
-      isWaitingOrStalled = true
-    }
-    const onPlayingOrCanPlay = () => {
-      isWaitingOrStalled = false
-      resetBaseline()
-    }
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') resetBaseline()
-    }
-
-    video.addEventListener('waiting', onWaiting)
-    video.addEventListener('stalled', onWaiting)
-    video.addEventListener('playing', onPlayingOrCanPlay)
-    video.addEventListener('canplay', onPlayingOrCanPlay)
-    video.addEventListener('play', resetBaseline)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    const resolveWatchdogState = (): WatchdogState => {
-      if (document.visibilityState !== 'visible') return 'BACKGROUND_HIDDEN'
-      if (video.paused || video.ended) return 'PAUSED'
-      if (video.seeking || pendingSeekRef.current) return 'SEEKING'
-      if (isWaitingOrStalled || video.readyState < 3) return 'BUFFERING_WAITING'
-      return 'PLAYING_HEALTHY'
-    }
-
-    let intervalId: ReturnType<typeof setInterval> | null = null
-    const degradeOnce = (reason: string) => {
-      if (disposed || degraded || watchdogGenRef.current !== myGen) return
-      degraded = true
-      if (intervalId !== null) {
-        clearInterval(intervalId)
-        intervalId = null
-      }
-      cancelRvfcSafe()
-      logger.warn(LogCategory.RENDERER, reason)
-      fallbackToStatic()
-    }
-
-    intervalId = setInterval(() => {
-      if (disposed || degraded || watchdogGenRef.current !== myGen) return
-      if (resolveWatchdogState() !== 'PLAYING_HEALTHY') {
-        resetBaseline()
-        return
-      }
-      if (rvfcActive) {
-        if (performance.now() - lastAdvanceAt >= STREAM_STALL_TIMEOUT_MS) {
-          degradeOnce(
-            `[视频预览] rVFC 8s 无新帧呈现，降级 Level 3 (frames=${lastPresentedFrames}, diagTime=${video.currentTime.toFixed(3)})` // i18n-disable-line: 内部诊断日志，仅写入 logger.warn 非用户 UI 文案
-          )
-        }
-      } else {
-        if (video.currentTime !== lastPlayheadTime) {
-          lastPlayheadTime = video.currentTime
-          lastAdvanceAt = performance.now()
-        } else if (performance.now() - lastAdvanceAt >= STREAM_STALL_TIMEOUT_MS) {
-          degradeOnce(
-            `[视频预览] currentTime 8s 无推进(回退模式)，降级 Level 3 (time=${video.currentTime.toFixed(3)})` // i18n-disable-line: 内部诊断日志，仅写入 logger.warn 非用户 UI 文案
-          )
-        }
-      }
-    }, 1000)
-
-    return () => {
-      disposed = true
-      if (intervalId !== null) clearInterval(intervalId)
-      cancelRvfcSafe()
-      video.removeEventListener('waiting', onWaiting)
-      video.removeEventListener('stalled', onWaiting)
-      video.removeEventListener('playing', onPlayingOrCanPlay)
-      video.removeEventListener('canplay', onPlayingOrCanPlay)
-      video.removeEventListener('play', resetBaseline)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
-  }, [streamSession?.streamId, streamSession?.streamUrl, streamLoaded])
-
   /** 原生视频自动播放防御性尝试（静默忽略策略阻断与快切打断） */
   const tryPlayNative = (v: HTMLVideoElement) => {
     if (!v.paused || v.ended) return
@@ -603,30 +281,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     videoRef.current.volume = mediaVolume
     videoRef.current.muted = isMediaMuted
     tryPlayNative(videoRef.current)
-  }
-
-  /** Seek 切换新流就绪后自动恢复播放（仅消费一次，避免与 loadeddata/canplay 双触发） */
-  const tryResumeStreamPlay = (v: HTMLVideoElement) => {
-    if (!resumePlayAfterSeekRef.current) return
-    resumePlayAfterSeekRef.current = false
-    try {
-      const playPromise = v.play()
-      if (playPromise && typeof playPromise.then === 'function') {
-        void playPromise.then(
-          () => setStreamPlaying(true),
-          err => {
-            // 连续快拖切流触发的 AbortError 属正常打断，绝不误降级 Level 3
-            if ((err as { name?: string })?.name === 'AbortError') return
-            setStreamPlaying(false)
-            logger.warn(LogCategory.RENDERER, '[视频预览] Seek 后自动恢复播放失败:', err)
-          }
-        )
-      } else {
-        setStreamPlaying(true)
-      }
-    } catch {
-      // 兼容无原生多媒体实现的测试或特殊环境
-    }
   }
 
   const handleCanPlay = (e: React.SyntheticEvent<HTMLVideoElement>) => {
@@ -823,60 +477,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     } catch (err: unknown) {
       logger.error(LogCategory.RENDERER, '外部播放器跳轴失败:', err)
       toast.error(t('打开文件失败'))
-    }
-  }
-
-  const handleStreamError = () => {
-    logger.warn(LogCategory.RENDERER, '[视频预览] 流媒体解码失败，回落静态预览')
-    fallbackToStatic()
-  }
-
-  const handleStreamEnded = (e: React.SyntheticEvent<HTMLVideoElement>) => {
-    const duration = streamSessionRef.current?.durationSec ?? null
-    const logicalTime = actualStartSecRef.current + e.currentTarget.currentTime
-    if (duration !== null && duration > 0 && logicalTime < duration - 2) {
-      logger.warn(LogCategory.RENDERER, '[视频预览] 流媒体异常提前结束，回落静态预览')
-      fallbackToStatic()
-    }
-  }
-
-  const toggleStreamPlay = () => {
-    const video = videoRef.current
-    if (!video) return
-    if (video.paused) {
-      void video.play().then(
-        () => setStreamPlaying(true),
-        () => fallbackToStatic()
-      )
-    } else {
-      resumePlayAfterSeekRef.current = false
-      video.pause()
-      setStreamPlaying(false)
-    }
-  }
-
-  const toggleStreamMute = () => {
-    const next = !isMediaMuted
-    setMediaMuted(next)
-    if (videoRef.current) {
-      videoRef.current.muted = next
-      if (!next && mediaVolume === 0) {
-        setMediaVolume(0.5)
-        videoRef.current.volume = 0.5
-      }
-    }
-  }
-
-  const handleStreamVolumeChange = (value: number) => {
-    const safe = Math.min(1, Math.max(0, value))
-    setMediaVolume(safe)
-    const nextMuted = safe === 0
-    if (nextMuted !== isMediaMuted) {
-      setMediaMuted(nextMuted)
-    }
-    if (videoRef.current) {
-      videoRef.current.volume = safe
-      videoRef.current.muted = nextMuted
     }
   }
 

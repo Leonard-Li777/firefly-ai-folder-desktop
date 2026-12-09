@@ -240,6 +240,228 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     reason:
       '从 engine-bridge-service.ts 物理平移的存量引擎二进制 statSync 指纹读取（零新增同步 I/O），用于热部署重启判定',
     removalCondition: '当引擎热部署二进制签名比对链路改为异步 fs.promises.stat 时移除'
+  },
+  // --- 以下为 #205 大文件拆分后的存量合法同步 I/O 路径迁移登记（零新增行为，仅对齐基线） ---
+  {
+    file: 'apps/desktop/src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts',
+    function: 'renderTemplate',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 naming-dsl-engine.ts（2→0）物理平移的存量模板渲染兜底文件元信息读取（existsSync/statSync），仅在 context 缺省元数据时触发',
+    removalCondition: '当模板渲染全面改为异步预读取文件元信息且不再同步 stat 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'rollbackSwappedTargetPath',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 offline-package-service.ts（69→19）物理平移的离线包目录原子回滚保护，失败恢复路径需同步完成目录回切',
+    removalCondition: '当离线包目录回滚链全面异步化并由事务日志托管恢复时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'computeFileSha256',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 offline-package-service.ts 物理平移的存量单文件 SHA-256 校验，供离线包导出与导入校验链路使用',
+    removalCondition: '当全面切换为流式异步 computeFileStreamSha256 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'exportOfflinePackage',
+    ticket: 'DECOMP / #205',
+    reason: '从 offline-package-service.ts 物理平移的离线包原签导出逻辑（manifest 读取与目录归档）',
+    removalCondition: '当离线包导出流程重构为全异步 fs.promises 流水线时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'addFolderToZip',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 offline-package-service.ts 物理平移的离线包递归打包辅助函数，受 exportOfflinePackage 同步打包契约约束',
+    removalCondition: '随 exportOfflinePackage 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: '<anonymous>',
+    ticket: 'DECOMP / #205',
+    reason: '从 offline-package-service.ts 物理平移的离线包解压/导入回调内目录创建（mkdirSync）',
+    removalCondition: '当 offline-package-base.ts 解压回调改为异步 mkdirp 并提取具名函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'prepareResourceMaterialization',
+    ticket: 'DECOMP / #205',
+    reason: '从 offline-package-service.ts 物理平移的离线包 Phase 1 暂存物化与校验',
+    removalCondition: '当离线包物化准备阶段改为全异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'executePhase2Commit',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 offline-package-service.ts 物理平移的离线包 Phase 2 原子切换与 DB 事务提交（防半成品撕裂）',
+    removalCondition: '当 Phase 2 目录切换与事务提交整体重构为异步原子队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/offline-package-base.ts',
+    function: 'materializeAndCommitBatch',
+    ticket: 'DECOMP / #205',
+    reason: '从 offline-package-service.ts 物理平移的批量离线资源物化提交入口',
+    removalCondition: '随 prepareResourceMaterialization 与 executePhase2Commit 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/engine-hot-update-service/archive-extract-safe.ts',
+    function: 'resolveCanonicalPath',
+    ticket: 'ARCHIVE-HARDENING / #205',
+    reason:
+      '归档解压安全边界校验（isWithinRoot）的纯路径规范化函数，使用 fs.realpathSync 解析符号链接防 Zip-Slip 逃逸',
+    removalCondition: '当 isWithinRoot 边界校验全面改为异步 fs.promises.realpath 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/file-download-service.ts',
+    function: 'downloadWithVerification',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts（94→0）物理平移的存量单文件下载与落盘校验逻辑',
+    removalCondition: '当下载服务单文件校验链路改为异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/file-download-service.ts',
+    function: '<anonymous>',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 file-download-service.ts 物理平移的流事件回调内临时分片清理（existsSync/unlinkSync）',
+    removalCondition: '当下载流回调清理逻辑重构为异步清理并提取具名函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/file-download-service.ts',
+    function: 'onStreamFinish',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的下载流结束事件内文件完整性校验与原子落盘',
+    removalCondition: '当 onStreamFinish 改为异步流水线处理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fixed-block-downloader.ts',
+    function: 'executeFixedBlockDownload',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的固定 4MiB 分块断点续传调度器存量文件操作',
+    removalCondition: '当固定块下载器全面迁移至 fs.promises 异步句柄操作时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fixed-block-downloader.ts',
+    function: 'flushMeta',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 file-download-service.ts 物理平移的分块下载进度元数据原子刷盘（防断点续传状态丢失）',
+    removalCondition: '当元数据刷盘改为异步原子写队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: '<anonymous>',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的目录原子操作辅助回调内存在性检查',
+    removalCondition: '当 fs-atomics.ts 回调重构为异步并提取具名函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'writeDirSwitchIntent',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的目录切换意图文件写入（崩溃恢复 WAL 哨兵）',
+    removalCondition: '当目录切换意图日志改为异步 fs.promises 并确保刷盘顺序时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'atomicDirectorySwitch',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的目录原子替换原语（防切换窗口期半成品状态）',
+    removalCondition: '当目录原子替换原语整体异步化并保留退避重试时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'reconcileDirSwitchIntents',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的启动期目录切换意图恢复与一致性对账',
+    removalCondition: '当启动期自愈对账改为异步初始化屏障时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'recoverSharedVisualVocabTxns',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的共享视觉词表事务崩溃恢复检查',
+    removalCondition: '当共享视觉词表事务恢复改为异步自愈管线时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'checkDiskSpace',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的下载前磁盘剩余空间同步探针',
+    removalCondition: '当磁盘空间检查改为 fs.promises.statfs 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'cleanOldTrashAndOrphanParts',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的遗留废纸篓与孤儿分片清理逻辑',
+    removalCondition: '当后台孤儿分片清理改为异步 fs.promises 遍历时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'safeDeleteDirectory',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的目录安全删除原语（先 rename 后 rmSync 防占用）',
+    removalCondition: '当 safeDeleteDirectory 改为异步 fs.promises.rename/rm 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/fs-atomics.ts',
+    function: 'cleanOrphanTombstones',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的孤儿墓碑标记清理逻辑',
+    removalCondition: '当墓碑清理改为异步后台任务时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/file-download-service/zip-extractor.ts',
+    function: 'safeExtractZip',
+    ticket: 'DECOMP / #205',
+    reason: '从 file-download-service.ts 物理平移的安全 ZIP 解压目录预检与准备（mkdirSync/rmSync）',
+    removalCondition: '当 safeExtractZip 全面迁移至异步 archive-extract-safe 流水线时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-base.ts',
+    function: 'writeReadyMarkerGuardedForVisual',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 modular-resource-service-core.ts（23→4）物理平移的视觉词表就绪标记受控写入（受同步调用链约束）',
+    removalCondition: '当 ModularResourceService 初始化与就绪标记写入全面异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-base.ts',
+    function: '<anonymous>',
+    ticket: 'DECOMP / #205',
+    reason: '从 modular-resource-service-core.ts 物理平移的事务回调内同步资源状态对账与词表校验',
+    removalCondition: '当事务内状态对账改为异步初始化屏障并提取具名函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-base.ts',
+    function: 'flushProgress',
+    ticket: 'DECOMP / #205',
+    reason: '从 modular-resource-service-core.ts 物理平移的下载进度同步刷库（updateProgressSync）',
+    removalCondition: '当进度持久化改为异步批量队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/omni-service/omni-service-base.ts',
+    function: '<anonymous>',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 omni-service.ts（4→1）物理平移的进程退出钩子（will-quit / shutdown message）同步停机清理（stopImmediatelySync）',
+    removalCondition: '仅当 Omni 生命周期完全由外部独立守护进程托管时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/omni-service/omni-service-base.ts',
+    function: 'cleanExit',
+    ticket: 'DECOMP / #205',
+    reason:
+      '从 omni-service.ts 物理平移的 Node exit/SIGINT/SIGTERM 退出钩子同步停机清理（事件循环即将退出异步来不及）',
+    removalCondition: '仅当 Omni 生命周期完全由外部独立守护进程托管时移除'
   }
 ]
 
