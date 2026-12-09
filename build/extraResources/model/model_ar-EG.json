@@ -4,6 +4,60 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "huggingface",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["الوسائط المتعددة", "التعرف على الصور"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "modelscope",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["الوسائط المتعددة", "التعرف على الصور"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
       "name": "MiniCPM5-15B-A2.5B-IQ3（غير خاضع للرقابة•الأقوى•خفيف الحجم）",
       "company": "AtomicChat",
@@ -214,35 +268,6 @@
         "quality": "high"
       },
       "tags": ["خفيفة الوزن", "الوسائط المتعددة", "غير خاضع للرقابة", "أداء عالي التكلفة"],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 2048
-      }
-    },
-    {
-      "id": "unsloth/Qwen3.5-0.8B-GGUF:UD-Q4_K_XL",
-      "name": "Qwen 3.5 0.8B (التعرف على الصور خفيفة الوزن)",
-      "company": "unsloth",
-      "parameterSize": "0.8B",
-      "intelligenceLevel": 1,
-      "totalSize": "858MB",
-      "recommended": true,
-      "description": "أقل نسبة ذكاء، لكنه يستطيع قراءة الصور.",
-      "source": "modelscope",
-      "quantization": "Q4_K_XL",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": ["TEXT"],
-      "performance": {
-        "speed": "extreme",
-        "quality": "medium"
-      },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "الوسائط المتعددة"
-      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048

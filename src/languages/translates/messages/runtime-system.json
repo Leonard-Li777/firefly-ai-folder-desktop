@@ -567,5 +567,125 @@
       "pt-PT": "ee24e6fe",
       "ru-RU": "f127f2a1"
     }
+  },
+  "Firefly AI Folder - 登录完成": {
+    "en-US": "Firefly AI Folder - Sign-In Complete",
+    "es-ES": "Firefly AI Folder - Inicio de sesión completado",
+    "ar-EG": "Firefly AI Folder - اكتمل تسجيل الدخول",
+    "pt-PT": "Firefly AI Folder - Início de sessão concluído",
+    "ru-RU": "Firefly AI Folder — Вход выполнен",
+    "ja-JP": "Firefly AI Folder - ログイン完了",
+    "de-DE": "Firefly AI Folder - Anmeldung abgeschlossen",
+    "fr-FR": "Firefly AI Folder - Connexion terminée",
+    "ko-KR": "Firefly AI Folder - 로그인 완료",
+    "$files": ["src/electron/runtime-services/system/intl-oauth-loopback.ts"],
+    "$id": 41143,
+    "$reviewed": {
+      "ar-EG": "dfda091b",
+      "de-DE": "575f5049",
+      "en-US": "bcc484f3",
+      "es-ES": "2a0c6bde",
+      "fr-FR": "65143778",
+      "ja-JP": "63fce57f",
+      "ko-KR": "5c87392d",
+      "pt-PT": "14bfd401",
+      "ru-RU": "d1197ec1"
+    }
+  },
+  "已收到授权结果": {
+    "en-US": "Authorization Received",
+    "es-ES": "Autorización recibida",
+    "ar-EG": "تم استلام نتيجة التفويض",
+    "pt-PT": "Autorização recebida",
+    "ru-RU": "Авторизация получена",
+    "ja-JP": "認証結果を受信しました",
+    "de-DE": "Autorisierung erhalten",
+    "fr-FR": "Autorisation reçue",
+    "ko-KR": "인증 결과를 받았습니다",
+    "$files": ["src/electron/runtime-services/system/intl-oauth-loopback.ts"],
+    "$id": 41144,
+    "$reviewed": {
+      "ar-EG": "d0c53012",
+      "de-DE": "732705a2",
+      "en-US": "a82b9721",
+      "es-ES": "ecefc9b9",
+      "fr-FR": "bb20ef64",
+      "ja-JP": "b9b288b6",
+      "ko-KR": "07739652",
+      "pt-PT": "2966167d",
+      "ru-RU": "5b1653de"
+    }
+  },
+  "您可以关闭此页面并返回应用。": {
+    "en-US": "You can close this tab and return to the app.",
+    "es-ES": "Puede cerrar esta pestaña y volver a la aplicación.",
+    "ar-EG": "يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق.",
+    "pt-PT": "Pode fechar este separador e voltar à aplicação.",
+    "ru-RU": "Вы можете закрыть эту вкладку и вернуться в приложение.",
+    "ja-JP": "このページを閉じてアプリに戻ることができます。",
+    "de-DE": "Sie können diesen Tab schließen und zur App zurückkehren.",
+    "fr-FR": "Vous pouvez fermer cet onglet et revenir à l'application.",
+    "ko-KR": "이 페이지를 닫고 앱으로 돌아가실 수 있습니다.",
+    "$files": ["src/electron/runtime-services/system/intl-oauth-loopback.ts"],
+    "$id": 41145,
+    "$reviewed": {
+      "ar-EG": "808c960d",
+      "de-DE": "74403273",
+      "en-US": "a863be64",
+      "es-ES": "041a84b5",
+      "fr-FR": "6813d020",
+      "ja-JP": "79d6107b",
+      "ko-KR": "9e9738bf",
+      "pt-PT": "28a9f576",
+      "ru-RU": "1fc05b78"
+    }
+  },
+  "登录未完成": {
+    "en-US": "Sign-In Not Completed",
+    "es-ES": "Inicio de sesión no completado",
+    "ar-EG": "لم يكتمل تسجيل الدخول",
+    "pt-PT": "Início de sessão não concluído",
+    "ru-RU": "Вход не завершён",
+    "ja-JP": "ログインが完了しませんでした",
+    "de-DE": "Anmeldung nicht abgeschlossen",
+    "fr-FR": "Connexion non terminée",
+    "ko-KR": "로그인이 완료되지 않았습니다",
+    "$files": ["src/electron/runtime-services/system/intl-oauth-loopback.ts"],
+    "$id": 41146,
+    "$reviewed": {
+      "ar-EG": "c1913d4a",
+      "de-DE": "34f499b9",
+      "en-US": "50094598",
+      "es-ES": "3b031cc7",
+      "fr-FR": "459929ac",
+      "ja-JP": "c0276d41",
+      "ko-KR": "43eda6c1",
+      "pt-PT": "def50ec6",
+      "ru-RU": "8ab18f94"
+    }
+  },
+  "您可以关闭此页面并返回应用重试。": {
+    "en-US": "You can close this tab and return to the app to try again.",
+    "es-ES": "Puede cerrar esta pestaña y volver a la aplicación para intentarlo de nuevo.",
+    "ar-EG": "يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق للمحاولة مرة أخرى.",
+    "pt-PT": "Pode fechar este separador e voltar à aplicação para tentar novamente.",
+    "ru-RU": "Вы можете закрыть эту вкладку и вернуться в приложение, чтобы попробовать снова.",
+    "ja-JP": "このページを閉じてアプリに戻り、もう一度お試しください。",
+    "de-DE": "Sie können diesen Tab schließen und zur App zurückkehren, um es erneut zu versuchen.",
+    "fr-FR": "Vous pouvez fermer cet onglet et revenir à l'application pour réessayer.",
+    "ko-KR": "이 페이지를 닫고 앱으로 돌아가 다시 시도하세요.",
+    "$files": ["src/electron/runtime-services/system/intl-oauth-loopback.ts"],
+    "$id": 41147,
+    "$reviewed": {
+      "ar-EG": "134eb2ce",
+      "de-DE": "e2451a72",
+      "en-US": "6a72b0bd",
+      "es-ES": "8d280798",
+      "fr-FR": "e48d246a",
+      "ja-JP": "c4b2083b",
+      "ko-KR": "09c0a9c4",
+      "pt-PT": "c10ec2e7",
+      "ru-RU": "576585de"
+    }
   }
 }

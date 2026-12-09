@@ -4,6 +4,60 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "huggingface",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["Multimodal", "Bilderkennung"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
+      "name": "Qwen3.5-0.8B",
+      "company": "unsloth",
+      "parameterSize": "0.8B",
+      "intelligenceLevel": 3,
+      "modelSize": "533MB",
+      "mmproj": "F16",
+      "mmprojSize": "195MB",
+      "totalSize": "728MB",
+      "recommended": false,
+      "description": "Qwen3.5-0.8B 开源模型。",
+      "source": "modelscope",
+      "quantization": "Q4_K_XL",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": ["TEXT", "IMAGE"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["Multimodal", "Bilderkennung"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
       "name": "MiniCPM5-15B-A2.5B-IQ3（Unzensiert•Am stärksten•Schlank）",
       "company": "AtomicChat",
@@ -214,30 +268,6 @@
         "quality": "high"
       },
       "tags": ["Leicht", "Multimodal", "Unzensiert", "Hohe Kostenleistung"],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 2048
-      }
-    },
-    {
-      "id": "unsloth/Qwen3.5-0.8B-GGUF:UD-Q4_K_XL",
-      "name": "Qwen 3.5 0.8B (Leichte Bilderkennung)",
-      "company": "unsloth",
-      "parameterSize": "0.8B",
-      "intelligenceLevel": 1,
-      "totalSize": "858MB",
-      "recommended": true,
-      "description": "Die geringste Intelligenz, kann aber Bilder lesen.",
-      "source": "modelscope",
-      "quantization": "Q4_K_XL",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": ["TEXT"],
-      "performance": {
-        "speed": "extreme",
-        "quality": "medium"
-      },
-      "tags": ["Leicht", "Unterstützt den CPU-Betrieb", "Blitzschnell", "Multimodal"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
