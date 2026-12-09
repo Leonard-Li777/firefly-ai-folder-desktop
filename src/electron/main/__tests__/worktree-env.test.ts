@@ -169,6 +169,16 @@ describe('worktree-env: 统一 userData 目录与主分支/特性分支隔离', 
     expect(process.env.APP_REGION).toBeUndefined()
   })
 
+  it('Layer 2 Test-Profile 打包态仅在 IS_E2E_TEST=true 且 APP_ENV=development 时保留 development', () => {
+    mockIsPackaged = true
+    process.env.APP_ENV = 'development'
+    process.env.IS_E2E_TEST = 'true'
+
+    const info = initWorktreeEnvironment()
+    expect(info.appEnv).toBe('development')
+    expect(process.env.APP_ENV).toBe('development')
+  })
+
   it('开发态主分支 (main / master) 保留 _[env] 且严禁带 _main/_master 或区域后缀', () => {
     mockIsPackaged = false
     process.env.APP_ENV = 'development'
