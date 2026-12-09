@@ -396,6 +396,8 @@ export interface OmniAudioTranscribeResponse {
   duration_ms: number
   /** 本次实际解码送入 ASR 的真实音频时长（秒，受 duration_seconds 截断窗口约束） */
   audio_duration_sec?: number
+  /** 是否因 duration_seconds 上限触发截断（缺省视为 false） */
+  truncated?: boolean
 }
 
 export interface OmniAudioConvertResponse {
