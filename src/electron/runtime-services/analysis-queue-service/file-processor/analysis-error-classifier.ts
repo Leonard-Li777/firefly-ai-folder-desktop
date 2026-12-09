@@ -125,6 +125,44 @@ const TRANSIENT_ENGINE_ERROR_CODES = new Set([
   'engine_swapping'
 ])
 
+/**
+ * 精准识别反代回报的 `engine_service_stopped`（Proxy Desync / 引擎推理服务未启动）错误。
+ * 匹配结构化错误码 `code`/`errorCode`/`error.code === 'engine_service_stopped'`，
+ * 或错误消息包含 `'AI engine service is not started'` / `'engine_service_stopped'`。
+ */
+export function isEngineServiceStoppedError(err: unknown): boolean {
+  if (!err) return false
+  if (typeof err === 'string') {
+    return (
+      err.includes('AI engine service is not started') || err.includes('engine_service_stopped')
+    )
+  }
+  if (typeof err !== 'object') return false
+
+  const e = err as {
+    code?: unknown
+    errorCode?: unknown
+    message?: unknown
+    error?: { code?: unknown; message?: unknown }
+  }
+  if (
+    e.code === 'engine_service_stopped' ||
+    e.errorCode === 'engine_service_stopped' ||
+    e.error?.code === 'engine_service_stopped'
+  ) {
+    return true
+  }
+
+  const topMsg = typeof e.message === 'string' ? e.message : ''
+  const nestedMsg = typeof e.error?.message === 'string' ? e.error.message : ''
+  return (
+    topMsg.includes('AI engine service is not started') ||
+    topMsg.includes('engine_service_stopped') ||
+    nestedMsg.includes('AI engine service is not started') ||
+    nestedMsg.includes('engine_service_stopped')
+  )
+}
+
 /** 是否为基础设施未就绪等瞬态错误（不可静默降级为完成，必须等待就绪或重试） */
 export function isTransientInfraError(err: unknown): boolean {
   if (!err) return false
@@ -158,8 +196,8 @@ export function isTransientInfraError(err: unknown): boolean {
     return false
   }
 
-  // 唯一权威 503 模型置换判定原语
-  if (isEngineSwappingError(err)) {
+  // 唯一权威 503 模型置换与反代失步判定原语
+  if (isEngineSwappingError(err) || isEngineServiceStoppedError(err)) {
     return true
   }
 

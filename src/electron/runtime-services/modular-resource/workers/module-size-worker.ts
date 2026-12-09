@@ -6,16 +6,33 @@
  * 2. 跳过 `.deleting-*` / `.migrating-*` 隔离目录与 `.part` / `.deleting-*` / `.migrating-*` 临时文件；
  * 3. 同时导出纯异步计算函数，供 Worker 不可用时的主进程异步回退路径复用（INV-2）。
  */
-import { promises as fsp } from 'node:fs'
+import { promises as fsp, type Dirent } from 'node:fs'
 import * as path from 'node:path'
 import { isMainThread, parentPort } from 'node:worker_threads'
-import { LEGACY_READY_MARKER_PREFIX, READY_MARKER_FILENAME } from '@firefly/shared'
 
-function hasAnyReadyMarkerFile(files: string[]): boolean {
+/**
+ * 独立 Worker 线程与回退函数的默认就绪标记兜底常量。
+ * 权威定义位于 `@firefly/shared`，由 `ModuleSizeCalculator` 在 Worker 路径与主进程回退路径显式透传，
+ * 并由单测断言二者严格一致（严禁在此文件值级导入 `@firefly/shared` 或任何非 `node:` 模块，
+ * 以免生产构建将其合入含 `electron` 依赖的共享 chunk 导致纯 Node worker_threads 崩溃）。
+ */
+export const DEFAULT_READY_MARKER_FILENAME = '.ready.json'
+export const DEFAULT_LEGACY_READY_MARKER_PREFIX = '.ready-'
+
+export interface CalculateSharedModulesBytesOptions {
+  readyMarkerFilename?: string
+  legacyReadyMarkerPrefix?: string
+}
+
+function hasAnyReadyMarkerFile(
+  files: string[],
+  readyMarkerFilename = DEFAULT_READY_MARKER_FILENAME,
+  legacyReadyMarkerPrefix = DEFAULT_LEGACY_READY_MARKER_PREFIX
+): boolean {
   return files.some(
     f =>
-      f === READY_MARKER_FILENAME ||
-      (f.startsWith(LEGACY_READY_MARKER_PREFIX) && f.endsWith('.json'))
+      f === readyMarkerFilename ||
+      (f.startsWith(legacyReadyMarkerPrefix) && f.endsWith('.json'))
   )
 }
 
@@ -23,6 +40,8 @@ export interface ModuleSizeWorkerInMessage {
   type: 'CALCULATE'
   sharedDir: string
   targetModules?: string[]
+  readyMarkerFilename?: string
+  legacyReadyMarkerPrefix?: string
 }
 
 export type ModuleSizeWorkerOutMessage =
@@ -43,7 +62,7 @@ export async function calculateDirBytesAsync(
 
   while (stack.length > 0) {
     const currentDir = stack.pop()!
-    let entries: import('node:fs').Dirent[]
+    let entries: Dirent[]
     try {
       entries = await fsp.readdir(currentDir, { withFileTypes: true })
     } catch {
@@ -96,11 +115,15 @@ export async function calculateModuleBytes(moduleDir: string): Promise<number> {
  */
 export async function calculateSharedModulesBytes(
   sharedDir: string,
-  targetModules?: string[]
+  targetModules?: string[],
+  options?: CalculateSharedModulesBytesOptions
 ): Promise<Record<string, number>> {
   const result: Record<string, number> = {}
+  const readyMarkerFilename = options?.readyMarkerFilename ?? DEFAULT_READY_MARKER_FILENAME
+  const legacyReadyMarkerPrefix =
+    options?.legacyReadyMarkerPrefix ?? DEFAULT_LEGACY_READY_MARKER_PREFIX
 
-  let entries: import('node:fs').Dirent[]
+  let entries: Dirent[]
   try {
     entries = await fsp.readdir(sharedDir, { withFileTypes: true })
   } catch {
@@ -119,7 +142,7 @@ export async function calculateSharedModulesBytes(
       if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) continue
 
       const files = await fsp.readdir(moduleDir)
-      if (!hasAnyReadyMarkerFile(files)) continue
+      if (!hasAnyReadyMarkerFile(files, readyMarkerFilename, legacyReadyMarkerPrefix)) continue
 
       result[entry.name] = await calculateModuleBytes(moduleDir)
     } catch {
@@ -136,7 +159,10 @@ if (!isMainThread && parentPort) {
   port.on('message', async (msg: ModuleSizeWorkerInMessage) => {
     if (!msg || msg.type !== 'CALCULATE') return
     try {
-      const moduleBytes = await calculateSharedModulesBytes(msg.sharedDir, msg.targetModules)
+      const moduleBytes = await calculateSharedModulesBytes(msg.sharedDir, msg.targetModules, {
+        readyMarkerFilename: msg.readyMarkerFilename,
+        legacyReadyMarkerPrefix: msg.legacyReadyMarkerPrefix
+      })
       const out: ModuleSizeWorkerOutMessage = { type: 'DONE', moduleBytes }
       port.postMessage(out)
     } catch (err) {
