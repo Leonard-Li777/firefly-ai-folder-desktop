@@ -27,6 +27,7 @@ function hasAnyReadyMarkerFile(files: string[]): boolean {
 }
 import {
   calculateSharedModulesBytes,
+  type CalculateSharedModulesBytesOptions,
   type ModuleSizeWorkerInMessage,
   type ModuleSizeWorkerOutMessage
 } from './workers/module-size-worker'
@@ -45,7 +46,8 @@ export interface ModuleSizeCacheStats {
 
 export type WorkerSizeExecutor = (
   sharedDir: string,
-  targetModules: string[]
+  targetModules: string[],
+  options?: CalculateSharedModulesBytesOptions
 ) => Promise<Record<string, number>>
 
 async function resolveModuleSizeWorkerPath(): Promise<string | null> {
@@ -77,6 +79,7 @@ async function resolveModuleSizeWorkerPath(): Promise<string | null> {
 async function executeInSizeWorker(
   sharedDir: string,
   targetModules: string[],
+  options?: CalculateSharedModulesBytesOptions,
   timeoutMs = 15000
 ): Promise<Record<string, number>> {
   const scriptPath = await resolveModuleSizeWorkerPath()
@@ -153,7 +156,9 @@ async function executeInSizeWorker(
     const payload: ModuleSizeWorkerInMessage = {
       type: 'CALCULATE',
       sharedDir,
-      targetModules
+      targetModules,
+      readyMarkerFilename: options?.readyMarkerFilename ?? READY_MARKER_FILENAME,
+      legacyReadyMarkerPrefix: options?.legacyReadyMarkerPrefix ?? LEGACY_READY_MARKER_PREFIX
     }
     worker.postMessage(payload)
   })
@@ -170,7 +175,8 @@ export class ModuleSizeCalculator {
   private readonly workerExecutor: WorkerSizeExecutor
 
   constructor(workerExecutor?: WorkerSizeExecutor) {
-    this.workerExecutor = workerExecutor ?? (async (dir, mods) => executeInSizeWorker(dir, mods))
+    this.workerExecutor =
+      workerExecutor ?? (async (dir, mods, opts) => executeInSizeWorker(dir, mods, opts))
   }
 
   private makeCacheKey(sharedDir: string, moduleId: string): string {
@@ -186,7 +192,11 @@ export class ModuleSizeCalculator {
     dirStat: import('node:fs').Stats,
     topLevelFiles: string[]
   ): Promise<string> {
-    const markerFile = topLevelFiles.find(f => f.startsWith('.ready'))
+    const markerFile = topLevelFiles.find(
+      f =>
+        f === READY_MARKER_FILENAME ||
+        (f.startsWith(LEGACY_READY_MARKER_PREFIX) && f.endsWith('.json'))
+    )
     let markerSig = 'no-marker'
     if (markerFile) {
       const mst = await statOrNull(path.join(moduleDir, markerFile))
@@ -250,17 +260,21 @@ export class ModuleSizeCalculator {
 
     if (dirtyModules.length > 0) {
       const targetIds = dirtyModules.map(m => m.id)
+      const markerOptions: CalculateSharedModulesBytesOptions = {
+        readyMarkerFilename: READY_MARKER_FILENAME,
+        legacyReadyMarkerPrefix: LEGACY_READY_MARKER_PREFIX
+      }
       let calculated: Record<string, number>
       try {
         this.stats.workerDispatchCount += 1
-        calculated = await this.workerExecutor(sharedDir, targetIds)
+        calculated = await this.workerExecutor(sharedDir, targetIds, markerOptions)
       } catch (err) {
         this.stats.fallbackCount += 1
         logger.warn(
           LogCategory.SYSTEM,
           `[ModuleSizeCalculator] Worker 统计模块体积失败，回退主进程异步统计: ${err instanceof Error ? err.message : String(err)}`
         )
-        calculated = await calculateSharedModulesBytes(sharedDir, targetIds)
+        calculated = await calculateSharedModulesBytes(sharedDir, targetIds, markerOptions)
       }
 
       for (const mod of dirtyModules) {
