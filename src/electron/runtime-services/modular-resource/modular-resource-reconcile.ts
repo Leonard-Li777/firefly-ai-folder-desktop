@@ -218,6 +218,9 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
+import { getModuleInstallFlights } from './modular-resource-download-flight'
+
+const ORPHAN_ARCHIVE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 /**
  * 启动期自愈与孤儿清理：
@@ -313,6 +316,68 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
 
   // 1. 单资源隔离对账物理资源记录
   const allResources = dao.resources.listAllSync()
+
+  // 1.0 清理下载临时目录中的 .del-* 残片（无条件）及超 24h 的无主/已终结孤儿归档与 .part（保留活跃未完成任务的 4MiB 断点 .part）
+  const downloadsTmpDir = path.join(baseDir, 'downloads', 'tmp')
+  if (fs.existsSync(downloadsTmpDir)) {
+    const activeArchiveBasenames = new Set<string>()
+    for (const res of allResources) {
+      if (
+        res.download_state === 'downloading' ||
+        res.download_state === 'pending' ||
+        res.download_state === 'paused' ||
+        res.download_state === 'verifying' ||
+        res.download_state === 'extracting'
+      ) {
+        try {
+          const expectedArchive = host.resolveDownloadArchivePath(res.resource_id, res.asset_name)
+          activeArchiveBasenames.add(path.basename(expectedArchive))
+        } catch {}
+      }
+    }
+
+    const nowMs = Date.now()
+    try {
+      for (const entry of fs.readdirSync(downloadsTmpDir)) {
+        const fullPath = path.join(downloadsTmpDir, entry)
+        let stat: fs.Stats
+        try {
+          stat = fs.lstatSync(fullPath)
+        } catch {
+          continue
+        }
+        if (!stat.isFile()) continue
+
+        // 无条件清理 renameSync 隔离后残留的 .del-* 残片
+        if (entry.includes('.del-')) {
+          try {
+            fs.unlinkSync(fullPath)
+            cleanedTombstones++
+          } catch {}
+          continue
+        }
+
+        // 仅清理 mtime 超 24h 且无主/已终结任务的孤儿归档与 .part
+        if (nowMs - stat.mtimeMs <= ORPHAN_ARCHIVE_MAX_AGE_MS) {
+          continue
+        }
+
+        let baseArchiveName = entry
+        if (baseArchiveName.endsWith('.part.meta.json')) {
+          baseArchiveName = baseArchiveName.slice(0, -'.part.meta.json'.length)
+        } else if (baseArchiveName.endsWith('.part')) {
+          baseArchiveName = baseArchiveName.slice(0, -'.part'.length)
+        }
+
+        if (!activeArchiveBasenames.has(baseArchiveName)) {
+          try {
+            fs.unlinkSync(fullPath)
+            cleanedTombstones++
+          } catch {}
+        }
+      }
+    } catch {}
+  }
   for (const res of allResources) {
     if (host.repairPendingResources.has(res.resource_id)) {
       continue
@@ -420,10 +485,12 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
       mod.install_state === 'installed_inactive' ||
       mod.install_state === 'downloading'
     ) {
-      // 关键时序防护：如果模块正处于后台静默安装队列或正在进行安装执行，绝不能在启动对账中重置，保持其生命周期正常完成
+      // 关键时序防护：如果模块正处于后台静默安装队列、或正在进行安装执行（含 moduleInstallFlights 占位），绝不能在启动对账中重置，保持其生命周期正常完成
       if (
         mod.install_state === 'downloading' &&
-        (host.backgroundInstallQueue.includes(mod.id) || host.activeInstallingModuleId === mod.id)
+        (host.backgroundInstallQueue.includes(mod.id) ||
+          host.activeInstallingModuleId === mod.id ||
+          getModuleInstallFlights(host).has(mod.id))
       ) {
         continue
       }
