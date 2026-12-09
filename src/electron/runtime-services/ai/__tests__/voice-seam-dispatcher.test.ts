@@ -139,6 +139,7 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
         text: '你好世界',
         language: 'zh',
         durationSec: 1.5,
+        truncated: false,
         segments: [{ startMs: 0, endMs: 1500, text: '你好世界' }]
       })
       expect(mockTranscribeAudio).toHaveBeenCalledWith(
@@ -192,6 +193,50 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
       } catch (err: any) {
         expect(err.code).toBe('ABORTED')
       }
+    })
+
+    it('正确映射 Omni truncated 字段（true / false / 缺省 undefined 归并为 false）', async () => {
+      mockActiveModules['voice_asr'] = {
+        id: 'asr_sensevoice_onnx',
+        capability_slot: 'voice_asr',
+        backend_type: 'omni_onnx'
+      }
+
+      mockTranscribeAudio
+        .mockResolvedValueOnce({
+          file_path: 'C:/test/long.wav',
+          transcript: '截断音频内容',
+          events: [],
+          language: 'zh',
+          duration_ms: 500,
+          audio_duration_sec: 10,
+          truncated: true
+        })
+        .mockResolvedValueOnce({
+          file_path: 'C:/test/short.wav',
+          transcript: '完整音频内容',
+          events: [],
+          language: 'zh',
+          duration_ms: 300,
+          audio_duration_sec: 4,
+          truncated: false
+        })
+        .mockResolvedValueOnce({
+          file_path: 'C:/test/legacy.wav',
+          transcript: '旧版响应内容',
+          events: [],
+          language: 'zh',
+          duration_ms: 250,
+          audio_duration_sec: 3
+        })
+
+      const resTrue = await voiceSeamDispatcher.transcribe('C:/test/long.wav')
+      const resFalse = await voiceSeamDispatcher.transcribe('C:/test/short.wav')
+      const resDefault = await voiceSeamDispatcher.transcribe('C:/test/legacy.wav')
+
+      expect(resTrue.truncated).toBe(true)
+      expect(resFalse.truncated).toBe(false)
+      expect(resDefault.truncated).toBe(false)
     })
   })
 

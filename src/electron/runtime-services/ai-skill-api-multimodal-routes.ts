@@ -332,7 +332,8 @@ export async function handleMultimodalRequest(
           text: result.text || '',
           segments,
           timestamps: segments.length > 0 ? 'span_only' : 'none',
-          durationSec: result.durationSec
+          durationSec: result.durationSec,
+          truncated: result.truncated
         })
       } catch (err: any) {
         if (err instanceof VoiceSeamError) {
