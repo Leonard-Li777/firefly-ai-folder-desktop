@@ -211,6 +211,7 @@ import {
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
 import { removeOnboardingStagingSnapshot } from './modular-resource-onboarding-staging'
+import { incrementPluginsRootGeneration } from './modular-resource-download-flight'
 
 /**
  * 校验候选插件存储目录合法性
@@ -324,13 +325,17 @@ export async function mrDirChangePluginDirectory(
         host.setDirRuntimePhase(phase)
       },
       onConfigCommit: async (newPath: string, oldPath: string) => {
-        try {
-          const orchestrator = host.getConfigOrchestrator()
-          orchestrator?.setValue('PREVIOUS_PLUGIN_MODULES_PATH', oldPath)
-          orchestrator?.setValue('PLUGIN_MODULES_PATH', newPath)
-        } catch (err) {
-          logger.warn(LogCategory.MAIN, '[ModularResourceService] 更新配置失败:', err)
-        }
+        await host.topologyCoordinator.execute(async () => {
+          try {
+            const orchestrator = host.getConfigOrchestrator()
+            orchestrator?.setValue('PREVIOUS_PLUGIN_MODULES_PATH', oldPath)
+            orchestrator?.setValue('PLUGIN_MODULES_PATH', newPath)
+          } catch (err) {
+            logger.warn(LogCategory.MAIN, '[ModularResourceService] 更新配置失败:', err)
+          }
+          // 根目录切换提交时在全局锁内自增 pluginsRootGeneration 并中止旧世代活跃下载 flight
+          incrementPluginsRootGeneration(host)
+        })
       }
     }
   )
@@ -409,20 +414,23 @@ export async function mrDirApplyInitialPluginDirectory(
     return { success: false, errorCode: 'PATH_NOT_WRITABLE' }
   }
 
-  // 4. 对齐本进程内存根目录与子进程可见的环境变量。
+  // 4. 在全局锁内对齐本进程内存根目录与子进程可见的环境变量，并自增 pluginsRootGeneration 中止旧世代活跃 flight。
   //    PluginPathResolver 的启动期锁定保持不变：安装链路全部经由
   //    ModularResourceService.getPluginsRootDir() 取得根目录。
-  host.effectivePluginsRootDir = resolvedTarget
-  process.env.FIREFLY_MODULES_ROOT = resolvedTarget
-  host.invalidateUsedBytesCache()
-  host.fastReadySnapshot.clear()
-  host.repairPendingResources.clear()
+  await host.topologyCoordinator.execute(async () => {
+    host.effectivePluginsRootDir = resolvedTarget
+    process.env.FIREFLY_MODULES_ROOT = resolvedTarget
+    incrementPluginsRootGeneration(host)
+    host.invalidateUsedBytesCache()
+    host.fastReadySnapshot.clear()
+    host.repairPendingResources.clear()
 
-  // 若旧目录存在无库首装暂存快照或当前正处于首装暂存态，同步清理旧目录快照并落盘至新目录
-  if (!isPathEqual(currentDir, resolvedTarget)) {
-    removeOnboardingStagingSnapshot(currentDir)
-    host.persistOnboardingStateIfStaging?.()
-  }
+    // 若旧目录存在无库首装暂存快照或当前正处于首装暂存态，同步清理旧目录快照并落盘至新目录
+    if (!isPathEqual(currentDir, resolvedTarget)) {
+      removeOnboardingStagingSnapshot(currentDir)
+      host.persistOnboardingStateIfStaging?.()
+    }
+  })
 
   return { success: true, appliedPath: resolvedTarget }
 }
