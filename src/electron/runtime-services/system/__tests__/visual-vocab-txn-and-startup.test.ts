@@ -139,9 +139,8 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     expect(fs.existsSync(path.join(destDir, 'vocab_v.bin'))).toBe(false)
     const marker = readReadyMarkerSync(destDir)
     expect(marker?.visualVocab?.encoderId).toBe(2)
-    expect(marker?.visualVocab?.pluginVersion).toBe(
-      BUILTIN_PLUGIN_CATALOG_META['chinese-clip'].visualVocabMeta?.version
-    )
+    // 磁盘 vocab_v.meta.json 写入 version='2.0.0'，应优先保留磁盘真实版本而非被 catalog 覆写
+    expect(marker?.visualVocab?.pluginVersion).toBe('2.0.0')
     expect(fs.existsSync(backupDir)).toBe(false)
   })
 
@@ -473,5 +472,46 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     fs.writeFileSync(notADirPath, 'not-a-directory')
     expect(await hasPendingPluginTxns(notADirPath)).toBe(false)
     expect(warnSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('Ticket 03 (#198): buildReadyVisualVocabMeta 优先写入磁盘非空 trim 版本，空串/非法 JSON 告警并回退 catalog 版本', async () => {
+    const { buildReadyVisualVocabMeta } = await import('../visual-vocab-txn')
+    const catalogVersion = BUILTIN_PLUGIN_CATALOG_META['chinese-clip'].visualVocabMeta?.version
+
+    // 1. 磁盘存在非空 version（含首尾空白）时，优先写入 trim 后的磁盘版本，不被 catalog 覆写
+    const diskVerDir = path.join(tmpRoot, '_shared', 'emb-disk-ver')
+    writeDummyClipFiles(diskVerDir)
+    fs.writeFileSync(
+      path.join(diskVerDir, 'vocab_v.meta.json'),
+      JSON.stringify({ version: '  20261001-old  ', schema_version: 2, bake_revision: 1 })
+    )
+    const warnSpy1 = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const meta1 = buildReadyVisualVocabMeta('chinese-clip', diskVerDir)
+    expect(meta1?.pluginVersion).toBe('20261001-old')
+    expect(warnSpy1).not.toHaveBeenCalled()
+    warnSpy1.mockRestore()
+
+    // 2. 磁盘 version 为空串/纯空白时，记 logger.warn 并回退 vMeta?.version
+    const blankVerDir = path.join(tmpRoot, '_shared', 'emb-blank-ver')
+    writeDummyClipFiles(blankVerDir)
+    fs.writeFileSync(
+      path.join(blankVerDir, 'vocab_v.meta.json'),
+      JSON.stringify({ version: '   ', schema_version: 2, bake_revision: 1 })
+    )
+    const warnSpy2 = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const meta2 = buildReadyVisualVocabMeta('chinese-clip', blankVerDir)
+    expect(meta2?.pluginVersion).toBe(catalogVersion)
+    expect(warnSpy2).toHaveBeenCalled()
+    warnSpy2.mockRestore()
+
+    // 3. 磁盘 vocab_v.meta.json 为非法 JSON 时，记 logger.warn 并回退 vMeta?.version
+    const invalidJsonDir = path.join(tmpRoot, '_shared', 'emb-invalid-json')
+    writeDummyClipFiles(invalidJsonDir)
+    fs.writeFileSync(path.join(invalidJsonDir, 'vocab_v.meta.json'), '{not-valid-json')
+    const warnSpy3 = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const meta3 = buildReadyVisualVocabMeta('chinese-clip', invalidJsonDir)
+    expect(meta3?.pluginVersion).toBe(catalogVersion)
+    expect(warnSpy3).toHaveBeenCalled()
+    warnSpy3.mockRestore()
   })
 })
