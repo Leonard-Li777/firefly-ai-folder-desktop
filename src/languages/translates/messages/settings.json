@@ -13616,7 +13616,7 @@
     "ko-KR": "잘못된 작업공간 ID",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(8978-8991)",
-      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23597-23610)"
+      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23755-23768)"
     ],
     "$id": 23072,
     "$reviewed": {
@@ -18370,29 +18370,18 @@
       "ru-RU": "0adc5bdd"
     }
   },
-  "(日常推荐 40~60 张，精细找素材可调至 120~240 张)": {
-    "en-US": "(40~60 photos are recommended for daily use, and can be adjusted to 120~240 photos for detailed material search)",
-    "es-ES": "(Se recomiendan entre 40 y 60 fotografías para uso diario, y se pueden ajustar a 120 y 240 fotografías para una búsqueda detallada de materiales)",
-    "ar-EG": "(يوصى باستخدام 40 إلى 60 صورة للاستخدام اليومي، ويمكن تعديلها إلى 120 إلى 240 صورة للبحث التفصيلي عن المواد)",
-    "pt-PT": "(40 ~ 60 fotos são recomendadas para uso diário e podem ser ajustadas para 120 ~ 240 fotos para pesquisa detalhada de material)",
-    "ru-RU": "(для ежедневного использования рекомендуется 40–60 фотографий, для детального поиска материала можно увеличить количество до 120–240 фотографий)",
-    "ja-JP": "（日常使用には40～60枚程度が推奨ですが、詳細な素材検索の場合は120～240枚まで調整可能）",
-    "de-DE": "(40 bis 60 Fotos werden für den täglichen Gebrauch empfohlen und können für eine detaillierte Materialsuche auf 120 bis 240 Fotos angepasst werden.)",
-    "fr-FR": "(40 à 60 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche détaillée du matériel)",
-    "ko-KR": "(데일리용으로는 40~60장을 권장하며, 자세한 자료 검색을 위해서는 120~240장으로 조정 가능)",
+  "(日常推荐 24~40 张，精细找素材可调至 120~240 张)": {
+    "en-US": "(24~40 photos are recommended for daily use, and can be adjusted to 120~240 photos for detailed material search)",
+    "es-ES": "(Se recomiendan entre 24 y 40 fotografías para uso diario, y se pueden ajustar a 120 y 240 fotografías para una búsqueda detallada de materiales)",
+    "ar-EG": "(يوصى باستخدام 24 إلى 40 صورة للاستخدام اليومي، ويمكن تعديلها إلى 120 إلى 240 صورة للبحث التفصيلي عن المواد)",
+    "pt-PT": "(24 ~ 40 fotos são recomendadas para uso diário e podem ser ajustadas para 120 ~ 240 fotos para pesquisa precisa de material)",
+    "ru-RU": "(Для ежедневного использования рекомендуется 24–40 фотографий, для точного поиска материала можно увеличить количество фотографий до 120–240)",
+    "ja-JP": "(日常使用には 24 ～ 40 枚の写真が推奨されますが、正確な素材検索の場合は 120 ～ 240 枚まで調整できます)",
+    "de-DE": "(24 bis 40 Fotos werden für den täglichen Gebrauch empfohlen und können für eine präzise Materialsuche auf 120 bis 240 Fotos angepasst werden.)",
+    "fr-FR": "(24 à 40 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche précise du matériel)",
+    "ko-KR": "(데일리용으로는 24~40장을 권장하며, 정확한 자료 검색을 위해 120~240장까지 조정 가능)",
     "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40017-40054)"],
-    "$id": 23178,
-    "$reviewed": {
-      "ar-EG": "3f11339c",
-      "de-DE": "7803023e",
-      "en-US": "ba1708e4",
-      "es-ES": "324fc023",
-      "fr-FR": "5d485024",
-      "ja-JP": "7284578b",
-      "ko-KR": "e6432669",
-      "pt-PT": "2b8a2329",
-      "ru-RU": "de16fa88"
-    }
+    "$id": 37533
   },
   "单个视频最多提取多少张关键画面送入 AI 理解。抓图越多，长视频里的细碎镜头越不容易漏，但首次整理分析耗时会相应增加。": {
     "en-US": "How many key frames can be extracted from a single video and sent to AI for understanding. The more screenshots you capture, the less likely it is that you will miss detailed shots in long videos, but the time it takes to sort and analyze them for the first time will increase accordingly.",
@@ -28797,7 +28786,7 @@
     "de-DE": "Das aktuelle Arbeitsverzeichnis ist leer oder der Scan ist noch nicht abgeschlossen",
     "fr-FR": "Le répertoire de travail actuel est vide ou l'analyse n'est pas encore terminée",
     "ko-KR": "현재 작업 디렉터리가 비어 있거나 스캔이 아직 완료되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21757-21776)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21915-21934)"],
     "$id": 31440,
     "$reviewed": {
       "ar-EG": "1a09c46a",
@@ -28821,7 +28810,7 @@
     "de-DE": "Basierend auf dem aktuellen Verzeichnisscan werden voraussichtlich alle {totalFiles}-Dateien angezeigt (die Formatfilterung ist nicht aktiviert, alle verwalteten Dateien werden normal gerendert).",
     "fr-FR": "Sur la base de l'analyse du répertoire en cours, tous les fichiers {totalFiles} devraient être affichés (le filtrage des formats n'est pas activé, tous les fichiers gérés sont rendus normalement)",
     "ko-KR": "현재 디렉터리 검색을 기반으로 모든 {totalFiles} 파일이 표시될 것으로 예상됩니다(형식 필터링이 활성화되지 않고 모든 관리되는 파일이 정상적으로 렌더링됨)",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21989-22058)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22147-22216)"],
     "$id": 31441,
     "$reviewed": {
       "ar-EG": "a20b638a",
@@ -28845,7 +28834,7 @@
     "de-DE": "Basierend auf der aktuellen Verzeichnissuche wird erwartet, dass {matchedCount} / {totalFiles}-Dateien angezeigt werden (die verbleibenden {hiddenCount} nicht solchen Dateien werden in der Software ausgeblendet und die Originaldateien auf der Festplatte werden niemals geändert).",
     "fr-FR": "Sur la base de l'analyse actuelle du répertoire, il est prévu que les fichiers {matchedCount} / {totalFiles} soient affichés (les {hiddenCount} fichiers non similaires restants seront masqués dans le logiciel et les fichiers originaux sur le disque ne seront jamais modifiés)",
     "ko-KR": "현재 디렉터리 검색에 따르면 {matchedCount} / {totalFiles} 파일이 표시될 것으로 예상됩니다(해당 파일이 아닌 나머지 {hiddenCount} 파일은 소프트웨어에서 숨겨지며 디스크의 원본 파일은 절대 수정되지 않습니다).",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23218-23322)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23376-23480)"],
     "$id": 31837,
     "$reviewed": {
       "ar-EG": "e7b054f7",
@@ -28869,7 +28858,7 @@
     "de-DE": "Die Workflow-Daten sind noch nicht fertig. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Les données du workflow ne sont pas encore prêtes, veuillez réessayer plus tard",
     "ko-KR": "워크플로 데이터가 아직 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23679-23698)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23837-23856)"],
     "$id": 28559,
     "$reviewed": {
       "ar-EG": "d61b06fa",
@@ -28893,7 +28882,7 @@
     "de-DE": "Die Übermittlung der Richtlinie ist fehlgeschlagen",
     "fr-FR": "Échec de la soumission de la politique",
     "ko-KR": "정책 제출 실패",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25186-25197)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25344-25355)"],
     "$id": 31444,
     "$reviewed": {
       "ar-EG": "cea1e3e3",
@@ -28917,7 +28906,7 @@
     "de-DE": "„{name}“ erfolgreich zusammengestellt, Arbeitsverzeichnis wird eingegeben ...",
     "fr-FR": "\"{name}\" assemblé avec succès, entrant dans le répertoire de travail...",
     "ko-KR": "\"{name}\"을(를) 성공적으로 어셈블했습니다. 작업 디렉터리에 들어갑니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25973-26002)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26131-26160)"],
     "$id": 31446,
     "$reviewed": {
       "ar-EG": "b895c457",
@@ -28941,7 +28930,7 @@
     "de-DE": "„{name}“ wurde angewendet und das detaillierte Feinabstimmungsfenster wird für Sie geöffnet …",
     "fr-FR": "\"{name}\" a été appliqué et le panneau de réglage détaillé s'ouvre pour vous...",
     "ko-KR": "\"{name}\"가 적용되었으며, 세부적인 미세 조정 패널이 열립니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26095-26126)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26253-26284)"],
     "$id": 31447,
     "$reviewed": {
       "ar-EG": "24795421",
@@ -28965,7 +28954,7 @@
     "de-DE": "Fehlerdiagnoseinformationen in die Zwischenablage kopiert",
     "fr-FR": "Informations de diagnostic d'erreur copiées dans le presse-papiers",
     "ko-KR": "오류 진단 정보가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26771-26789)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26929-26947)"],
     "$id": 31448,
     "$reviewed": {
       "ar-EG": "a92e7780",
@@ -28989,7 +28978,7 @@
     "de-DE": "Offizielle Workflow-Liste wird geladen...",
     "fr-FR": "Chargement de la liste officielle des workflows...",
     "ko-KR": "공식 워크플로우 목록 로드 중...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27895-27913)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28053-28071)"],
     "$id": 28560,
     "$reviewed": {
       "ar-EG": "b2907edb",
@@ -29013,7 +29002,7 @@
     "de-DE": "Die Workflow-Liste ist nicht verfügbar. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut",
     "fr-FR": "La liste des workflows n'est pas disponible, veuillez redémarrer l'application et réessayer",
     "ko-KR": "워크플로 목록을 사용할 수 없습니다. 애플리케이션을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27929-27950)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28087-28108)"],
     "$id": 28561,
     "$reviewed": {
       "ar-EG": "ed46e82f",
@@ -29037,7 +29026,7 @@
     "de-DE": "Überspringen Sie den Assistenten und gehen Sie direkt zu den Einstellungen",
     "fr-FR": "Ignorez l'assistant et accédez directement aux paramètres",
     "ko-KR": "마법사를 건너뛰고 바로 설정으로 이동하세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28367-28382)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28525-28540)"],
     "$id": 32288,
     "$reviewed": {
       "ar-EG": "825b3e90",

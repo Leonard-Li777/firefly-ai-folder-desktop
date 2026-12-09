@@ -15260,6 +15260,666 @@
       "ru-RU": "bc5431b5"
     }
   },
+  "更名效果实时对照": {
+    "en-US": "Real-time comparison of name change effects",
+    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
+    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
+    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
+    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
+    "ja-JP": "名前変更効果のリアルタイム比較",
+    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
+    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
+    "ko-KR": "이름 변경 효과 실시간 비교",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2705-2717)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2864-2876)"
+    ],
+    "$id": 11085,
+    "$reviewed": {
+      "ar-EG": "100544b4",
+      "de-DE": "0530b982",
+      "en-US": "b811af61",
+      "es-ES": "3019729d",
+      "fr-FR": "6e3d231e",
+      "ja-JP": "22b6023c",
+      "ko-KR": "f1ceeb42",
+      "pt-PT": "e550b8eb",
+      "ru-RU": "75c4fb77"
+    }
+  },
+  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
+    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
+    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
+    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
+    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
+    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
+    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
+    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
+    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
+    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11804-11847)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(15005-15048)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3196-3239)"
+    ],
+    "$id": 11086,
+    "$reviewed": {
+      "ar-EG": "60549481",
+      "de-DE": "ec2c40e8",
+      "en-US": "d7f3e110",
+      "es-ES": "dc9d66d6",
+      "fr-FR": "cd3bfc12",
+      "ja-JP": "3b77cc5a",
+      "ko-KR": "a5cd9048",
+      "pt-PT": "bdb04e61",
+      "ru-RU": "55c78de4"
+    }
+  },
+  "仅展示前 {max} 项": {
+    "en-US": "Show only first {max} items",
+    "es-ES": "Mostrar solo los primeros {max} elementos",
+    "ar-EG": "إظهار أول {max} عنصر فقط",
+    "pt-PT": "Mostrar apenas os primeiros {max} itens",
+    "ru-RU": "Показать только первые {max} элементы",
+    "ja-JP": "最初の {max} 項目のみを表示",
+    "de-DE": "Nur die ersten {max} Elemente anzeigen",
+    "fr-FR": "Afficher uniquement les {max} premiers éléments",
+    "ko-KR": "처음 {max}개 항목만 표시",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3390-3406)"
+    ],
+    "$id": 11087,
+    "$reviewed": {
+      "ar-EG": "4ee66e59",
+      "de-DE": "ccb6ec54",
+      "en-US": "b41b2fd4",
+      "es-ES": "1c4a0987",
+      "fr-FR": "9359c9d7",
+      "ja-JP": "0c3e6a44",
+      "ko-KR": "9ac1ec6f",
+      "pt-PT": "857b7e69",
+      "ru-RU": "b000b66e"
+    }
+  },
+  "变更率: {rate}%": {
+    "en-US": "Change rate: {rate}%",
+    "es-ES": "Tasa de cambio: {rate}%",
+    "ar-EG": "معدل التغيير: {rate}%",
+    "pt-PT": "Taxa de alteração: {rate}%",
+    "ru-RU": "Коэффициент изменения: {rate}%",
+    "ja-JP": "変化率: {rate}%",
+    "de-DE": "Änderungsrate: {rate} %",
+    "fr-FR": "Taux de modification : {rate} %",
+    "ko-KR": "변경률: {rate}%",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3675-3691)"
+    ],
+    "$id": 11088,
+    "$reviewed": {
+      "ar-EG": "648c6523",
+      "de-DE": "9a45f87d",
+      "en-US": "c2e27232",
+      "es-ES": "19a7efe9",
+      "fr-FR": "cc455d75",
+      "ja-JP": "f9e76b79",
+      "ko-KR": "68526f0a",
+      "pt-PT": "78da2190",
+      "ru-RU": "2c12486c"
+    }
+  },
+  "卡片对照视图": {
+    "en-US": "Card comparison view",
+    "es-ES": "Vista comparativa de tarjetas",
+    "ar-EG": "عرض مقارنة البطاقة",
+    "pt-PT": "Visualização de comparação de cartões",
+    "ru-RU": "Просмотр сравнения карточек",
+    "ja-JP": "カード比較ビュー",
+    "de-DE": "Kartenvergleichsansicht",
+    "fr-FR": "Vue de comparaison des cartes",
+    "ko-KR": "카드 비교 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4406-4416)"
+    ],
+    "$id": 11089,
+    "$reviewed": {
+      "ar-EG": "ac48ecf1",
+      "de-DE": "64b6cf77",
+      "en-US": "74f13087",
+      "es-ES": "f99d24ea",
+      "fr-FR": "b115838f",
+      "ja-JP": "84fcd8be",
+      "ko-KR": "fedddab0",
+      "pt-PT": "4e0be926",
+      "ru-RU": "5b8204fd"
+    }
+  },
+  "表格视图": {
+    "en-US": "Table view",
+    "es-ES": "Vista de tabla",
+    "ar-EG": "عرض الجدول",
+    "pt-PT": "Visualização de tabela",
+    "ru-RU": "вид таблицы",
+    "ja-JP": "テーブルビュー",
+    "de-DE": "Tabellenansicht",
+    "fr-FR": "Vue du tableau",
+    "ko-KR": "테이블 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4796-4804)"
+    ],
+    "$id": 11090,
+    "$reviewed": {
+      "ar-EG": "f38dd439",
+      "de-DE": "f9a5261e",
+      "en-US": "135aeb7c",
+      "es-ES": "375eed30",
+      "fr-FR": "b3a60bc3",
+      "ja-JP": "79a7971a",
+      "ko-KR": "3aff6e3e",
+      "pt-PT": "03a7ed88",
+      "ru-RU": "cebf69ef"
+    }
+  },
+  "全部 ({count})": {
+    "en-US": "All ({count})",
+    "es-ES": "Todo ({count})",
+    "ar-EG": "الجميع ({count})",
+    "pt-PT": "Todos ({count})",
+    "ru-RU": "все ({count})",
+    "ja-JP": "全て （{count}）",
+    "de-DE": "Alle ({count})",
+    "fr-FR": "Tous ({count})",
+    "ko-KR": "모두 ({count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5281-5297)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5771-5787)"
+    ],
+    "$id": 11091,
+    "$reviewed": {
+      "ar-EG": "45b367df",
+      "de-DE": "d7c01419",
+      "en-US": "0dd5c8d8",
+      "es-ES": "83571b22",
+      "fr-FR": "55768d95",
+      "ja-JP": "d3de7a49",
+      "ko-KR": "b03f6ccd",
+      "pt-PT": "e6ee7b4e",
+      "ru-RU": "822ed7ab"
+    }
+  },
+  "已变动": {
+    "en-US": "Changed",
+    "es-ES": "Cambió",
+    "ar-EG": "تغير",
+    "pt-PT": "Mudado",
+    "ru-RU": "измененный",
+    "ja-JP": "変わった",
+    "de-DE": "Geändert",
+    "fr-FR": "Modifié",
+    "ko-KR": "변경됨",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5915-5922)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6460-6467)"
+    ],
+    "$id": 11092,
+    "$reviewed": {
+      "ar-EG": "742972d5",
+      "de-DE": "01de835d",
+      "en-US": "cb5424f6",
+      "es-ES": "ea39321b",
+      "fr-FR": "6ea4efa0",
+      "ja-JP": "7cbb3609",
+      "ko-KR": "72b57f60",
+      "pt-PT": "992e45d2",
+      "ru-RU": "dfbcef1a"
+    }
+  },
+  "未改变": {
+    "en-US": "Unchanged",
+    "es-ES": "Sin alterar",
+    "ar-EG": "دون تغيير",
+    "pt-PT": "Inalterado",
+    "ru-RU": "неизменный",
+    "ja-JP": "変わらない",
+    "de-DE": "Unverändert",
+    "fr-FR": "Inchangé",
+    "ko-KR": "변하지 않은",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6666-6673)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7200-7207)"
+    ],
+    "$id": 11093,
+    "$reviewed": {
+      "ar-EG": "2abdead9",
+      "de-DE": "cfb6a830",
+      "en-US": "51ed6511",
+      "es-ES": "a309dbbe",
+      "fr-FR": "22a0c078",
+      "ja-JP": "7f93c878",
+      "ko-KR": "1b7c6a11",
+      "pt-PT": "22cfaf42",
+      "ru-RU": "ff79dabc"
+    }
+  },
+  "搜索文件名...": {
+    "en-US": "Search file name...",
+    "es-ES": "Buscar nombre de archivo...",
+    "ar-EG": "اسم ملف البحث...",
+    "pt-PT": "Pesquisar nome do arquivo...",
+    "ru-RU": "Поиск по имени файла...",
+    "ja-JP": "ファイル名を検索...",
+    "de-DE": "Dateinamen suchen...",
+    "fr-FR": "Rechercher le nom du fichier...",
+    "ko-KR": "파일 이름 검색...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7555-7567)"
+    ],
+    "$id": 11094,
+    "$reviewed": {
+      "ar-EG": "f7b23b01",
+      "de-DE": "971283ae",
+      "en-US": "8c6e1962",
+      "es-ES": "2fd0c318",
+      "fr-FR": "af6e5978",
+      "ja-JP": "5e009acf",
+      "ko-KR": "265a225c",
+      "pt-PT": "a692d861",
+      "ru-RU": "e7f92c38"
+    }
+  },
+  "没有符合筛选条件的待重命名文件": {
+    "en-US": "There are no files to be renamed that match the filter criteria",
+    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
+    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
+    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
+    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
+    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
+    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
+    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
+    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(8260-8279)"
+    ],
+    "$id": 11095,
+    "$reviewed": {
+      "ar-EG": "2734dbec",
+      "de-DE": "41b47f0a",
+      "en-US": "8f7a730e",
+      "es-ES": "c0710d53",
+      "fr-FR": "d1006038",
+      "ja-JP": "c746a231",
+      "ko-KR": "df09873a",
+      "pt-PT": "370e637d",
+      "ru-RU": "a6282355"
+    }
+  },
+  "异常": {
+    "en-US": "Abnormal",
+    "es-ES": "Anómalo",
+    "ar-EG": "غير طبيعي",
+    "pt-PT": "Anormal",
+    "ru-RU": "Аномальное",
+    "ja-JP": "異常",
+    "de-DE": "Fehlerhaft",
+    "fr-FR": "Anormale",
+    "ko-KR": "비정상",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14180-14186)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9688-9694)"
+    ],
+    "$id": 11096,
+    "$reviewed": {
+      "ar-EG": "434d4aeb",
+      "de-DE": "a47149cd",
+      "en-US": "218b3182",
+      "es-ES": "14034a1c",
+      "fr-FR": "3b276d5c",
+      "ja-JP": "09e85e11",
+      "ko-KR": "0c32367a",
+      "pt-PT": "9938631f",
+      "ru-RU": "09ab2a67"
+    }
+  },
+  "原始智能文件名": {
+    "en-US": "Original smart file name",
+    "es-ES": "Nombre de archivo inteligente original",
+    "ar-EG": "اسم الملف الذكي الأصلي",
+    "pt-PT": "Nome do arquivo inteligente original",
+    "ru-RU": "Исходное смарт-имя файла",
+    "ja-JP": "元のスマートファイル名",
+    "de-DE": "Ursprünglicher Smart-Dateiname",
+    "fr-FR": "Nom de fichier intelligent d'origine",
+    "ko-KR": "원본 스마트 파일 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12432-12443)"
+    ],
+    "$id": 11097,
+    "$reviewed": {
+      "ar-EG": "fed80b8c",
+      "de-DE": "4a7f5db6",
+      "en-US": "b0713e3e",
+      "es-ES": "f147dd7b",
+      "fr-FR": "9c44443b",
+      "ja-JP": "e0bb9b9c",
+      "ko-KR": "060caee8",
+      "pt-PT": "47081697",
+      "ru-RU": "6fbb9c01"
+    }
+  },
+  "拟更名新名称": {
+    "en-US": "Proposed name change to new name",
+    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
+    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
+    "pt-PT": "Mudança de nome proposta para novo nome",
+    "ru-RU": "Предлагаемое изменение имени на новое имя",
+    "ja-JP": "新しい名前への名前変更案",
+    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
+    "fr-FR": "Changement de nom proposé en nouveau nom",
+    "ko-KR": "새 이름으로 이름 변경 제안",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12504-12514)"
+    ],
+    "$id": 11098,
+    "$reviewed": {
+      "ar-EG": "fc71f398",
+      "de-DE": "d2913e83",
+      "en-US": "3463fc2f",
+      "es-ES": "718cf02d",
+      "fr-FR": "6790d8a7",
+      "ja-JP": "61186379",
+      "ko-KR": "f4417a9e",
+      "pt-PT": "2fc283b6",
+      "ru-RU": "58ec2e4e"
+    }
+  },
+  "状态": {
+    "en-US": "Status",
+    "es-ES": "Estado",
+    "ar-EG": "الحالة",
+    "pt-PT": "Estado",
+    "ru-RU": "Статус",
+    "ja-JP": "状態",
+    "de-DE": "Status",
+    "fr-FR": "Statut",
+    "ko-KR": "상태",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12591-12597)"
+    ],
+    "$id": 11099,
+    "$reviewed": {
+      "ar-EG": "d6370401",
+      "de-DE": "bae7d5be",
+      "en-US": "bae7d5be",
+      "es-ES": "87cf2a84",
+      "fr-FR": "659499f3",
+      "ja-JP": "74785537",
+      "ko-KR": "2926977b",
+      "pt-PT": "87cf2a84",
+      "ru-RU": "f7f293b5"
+    }
+  },
+  "变更": {
+    "en-US": "Change",
+    "es-ES": "Cambiar",
+    "ar-EG": "يتغير",
+    "pt-PT": "Mudar",
+    "ru-RU": "изменять",
+    "ja-JP": "変化",
+    "de-DE": "ändern",
+    "fr-FR": "Changement",
+    "ko-KR": "변화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14310-14316)"
+    ],
+    "$id": 11100,
+    "$reviewed": {
+      "ar-EG": "c9cbe318",
+      "de-DE": "35c5322f",
+      "en-US": "64fbd995",
+      "es-ES": "82d4e43d",
+      "fr-FR": "2a736a1a",
+      "ja-JP": "0a920496",
+      "ko-KR": "5ba0495f",
+      "pt-PT": "75508004",
+      "ru-RU": "e7ab8899"
+    }
+  },
+  "同名": {
+    "en-US": "Same name",
+    "es-ES": "Mismo nombre",
+    "ar-EG": "نفس الاسم",
+    "pt-PT": "Mesmo nome",
+    "ru-RU": "То же имя",
+    "ja-JP": "同じ名前",
+    "de-DE": "Gleicher Name",
+    "fr-FR": "Même nom",
+    "ko-KR": "같은 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14426-14432)"
+    ],
+    "$id": 11101,
+    "$reviewed": {
+      "ar-EG": "6898f80c",
+      "de-DE": "2ad9e6b2",
+      "en-US": "f4796515",
+      "es-ES": "faeb53b3",
+      "fr-FR": "7ada0994",
+      "ja-JP": "b9d1a216",
+      "ko-KR": "cc2e2782",
+      "pt-PT": "4edcb2dc",
+      "ru-RU": "d58d8675"
+    }
+  },
+  "已选入命名模板: {desc}": {
+    "en-US": "Selected naming template: {desc}",
+    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
+    "ar-EG": "قالب التسمية المحدد: {desc}",
+    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
+    "ru-RU": "Добавлено в шаблон именования: {desc}",
+    "ja-JP": "選択された命名テンプレート:{desc}",
+    "de-DE": "Ausgewählte Namensvorlage: {desc}",
+    "fr-FR": "Modèle de nommage sélectionné: {desc}",
+    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
+    ],
+    "$id": 22082,
+    "$reviewed": {
+      "ar-EG": "45f582d8",
+      "de-DE": "2b06a381",
+      "en-US": "a246f779",
+      "es-ES": "b92a1054",
+      "fr-FR": "7baec47e",
+      "ja-JP": "2e432d3c",
+      "ko-KR": "b7957f28",
+      "pt-PT": "e5751a2f",
+      "ru-RU": "a1878c75"
+    }
+  },
+  "所属「{parent}」维度: {desc}": {
+    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
+    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
+    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
+    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
+    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
+    "ja-JP": "\"{parent}\"次元に属します:{desc}",
+    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
+    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
+    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
+    ],
+    "$id": 22083,
+    "$reviewed": {
+      "ar-EG": "0eaaaf7a",
+      "de-DE": "22e52f41",
+      "en-US": "370dd3cd",
+      "es-ES": "8d3a02a0",
+      "fr-FR": "e06ff444",
+      "ja-JP": "b59fc90b",
+      "ko-KR": "5173cefd",
+      "pt-PT": "4ed061e0",
+      "ru-RU": "025fcd67"
+    }
+  },
+  "属性标签资源池": {
+    "en-US": "Property tag resource pool",
+    "es-ES": "Grupo de recursos de etiquetas de propiedad",
+    "ar-EG": "تجمع موارد علامة الخاصية",
+    "pt-PT": "Pool de recursos de tags de propriedade",
+    "ru-RU": "Пул ресурсов тега свойства",
+    "ja-JP": "プロパティタグリソースプール",
+    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
+    "fr-FR": "Pool de ressources de balise de propriété",
+    "ko-KR": "속성 태그 리소스 풀",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4323-4334)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4477-4488)"
+    ],
+    "$id": 11078,
+    "$reviewed": {
+      "ar-EG": "2a55688d",
+      "de-DE": "8590f1b0",
+      "en-US": "8407dfb7",
+      "es-ES": "d05009eb",
+      "fr-FR": "8a5efdf1",
+      "ja-JP": "062ad736",
+      "ko-KR": "0b5696ac",
+      "pt-PT": "99bdbf09",
+      "ru-RU": "840ffa0f"
+    }
+  },
+  "过滤属性...": {
+    "en-US": "Filter properties...",
+    "es-ES": "Propiedades del filtro...",
+    "ar-EG": "خصائص التصفية...",
+    "pt-PT": "Filtrar propriedades...",
+    "ru-RU": "Фильтровать свойства...",
+    "ja-JP": "フィルターのプロパティ...",
+    "de-DE": "Eigenschaften filtern...",
+    "fr-FR": "Propriétés du filtre...",
+    "ko-KR": "속성 필터링...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4712-4723)"
+    ],
+    "$id": 11079,
+    "$reviewed": {
+      "ar-EG": "949d95e3",
+      "de-DE": "a4d22168",
+      "en-US": "e4a3831a",
+      "es-ES": "2c15a284",
+      "fr-FR": "29df40a0",
+      "ja-JP": "a36e7414",
+      "ko-KR": "23ef58b6",
+      "pt-PT": "0f72e93a",
+      "ru-RU": "d8857568"
+    }
+  },
+  "全部": {
+    "en-US": "All",
+    "es-ES": "Todo",
+    "ar-EG": "الجميع",
+    "pt-PT": "Todos",
+    "ru-RU": "все",
+    "ja-JP": "全て",
+    "de-DE": "Alle",
+    "fr-FR": "Tous",
+    "ko-KR": "모두",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5241-5247)"
+    ],
+    "$id": 11080,
+    "$reviewed": {
+      "ar-EG": "a87fc684",
+      "de-DE": "4c7a986f",
+      "en-US": "6a720856",
+      "es-ES": "fdebf667",
+      "fr-FR": "b97ae3b4",
+      "ja-JP": "35e9fb44",
+      "ko-KR": "3efcb4f1",
+      "pt-PT": "a4114a83",
+      "ru-RU": "ef8ff207"
+    }
+  },
+  "没有找到匹配的属性": {
+    "en-US": "No matching attribute found",
+    "es-ES": "No se encontró ningún atributo coincidente",
+    "ar-EG": "لم يتم العثور على سمة مطابقة",
+    "pt-PT": "Nenhum atributo correspondente encontrado",
+    "ru-RU": "Соответствующий атрибут не найден",
+    "ja-JP": "一致する属性が見つかりません",
+    "de-DE": "Kein passendes Attribut gefunden",
+    "fr-FR": "Aucun attribut correspondant trouvé",
+    "ko-KR": "일치하는 속성이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6900-6913)"
+    ],
+    "$id": 11082,
+    "$reviewed": {
+      "ar-EG": "3db2ff96",
+      "de-DE": "4df1a9aa",
+      "en-US": "2d9c0803",
+      "es-ES": "dad69e89",
+      "fr-FR": "c372e5dd",
+      "ja-JP": "6c0527b7",
+      "ko-KR": "43142226",
+      "pt-PT": "5bd566bd",
+      "ru-RU": "6c4ae85d"
+    }
+  },
+  "所有属性标签均已添加至上方模板": {
+    "en-US": "All attribute tags have been added to the template above",
+    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
+    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
+    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
+    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
+    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
+    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
+    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
+    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6917-6936)"
+    ],
+    "$id": 11083,
+    "$reviewed": {
+      "ar-EG": "e149e5ee",
+      "de-DE": "9b920889",
+      "en-US": "f834f91b",
+      "es-ES": "63ffbf50",
+      "fr-FR": "6c5d4c00",
+      "ja-JP": "c7dafac8",
+      "ko-KR": "bc3f26ca",
+      "pt-PT": "b0404982",
+      "ru-RU": "ab889578"
+    }
+  },
+  "{count} 个可用": {
+    "en-US": "{count} available",
+    "es-ES": "{count} disponible",
+    "ar-EG": "{count} متاح",
+    "pt-PT": "{count} disponível",
+    "ru-RU": "{count} доступный",
+    "ja-JP": "{count} 利用可能",
+    "de-DE": "{count} verfügbar",
+    "fr-FR": "{count} disponible",
+    "ko-KR": "{count} 사용 가능",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12547-12562)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8914-8929)"
+    ],
+    "$id": 11084,
+    "$reviewed": {
+      "ar-EG": "2cdf2de7",
+      "de-DE": "df7ec198",
+      "en-US": "8b3330cc",
+      "es-ES": "8465fa48",
+      "fr-FR": "8465fa48",
+      "ja-JP": "faa1392a",
+      "ko-KR": "d8f37d89",
+      "pt-PT": "f542b6ff",
+      "ru-RU": "f2f8546c"
+    }
+  },
   "待处理项目明细：": {
     "en-US": "Pending project details:",
     "es-ES": "Detalles del proyecto pendiente:",
@@ -17564,666 +18224,6 @@
       "ru-RU": "72c7ebec"
     }
   },
-  "更名效果实时对照": {
-    "en-US": "Real-time comparison of name change effects",
-    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
-    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
-    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
-    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
-    "ja-JP": "名前変更効果のリアルタイム比較",
-    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
-    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
-    "ko-KR": "이름 변경 효과 실시간 비교",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2705-2717)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2864-2876)"
-    ],
-    "$id": 11085,
-    "$reviewed": {
-      "ar-EG": "100544b4",
-      "de-DE": "0530b982",
-      "en-US": "b811af61",
-      "es-ES": "3019729d",
-      "fr-FR": "6e3d231e",
-      "ja-JP": "22b6023c",
-      "ko-KR": "f1ceeb42",
-      "pt-PT": "e550b8eb",
-      "ru-RU": "75c4fb77"
-    }
-  },
-  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
-    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
-    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
-    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
-    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
-    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
-    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
-    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
-    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
-    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11804-11847)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(15005-15048)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3196-3239)"
-    ],
-    "$id": 11086,
-    "$reviewed": {
-      "ar-EG": "60549481",
-      "de-DE": "ec2c40e8",
-      "en-US": "d7f3e110",
-      "es-ES": "dc9d66d6",
-      "fr-FR": "cd3bfc12",
-      "ja-JP": "3b77cc5a",
-      "ko-KR": "a5cd9048",
-      "pt-PT": "bdb04e61",
-      "ru-RU": "55c78de4"
-    }
-  },
-  "仅展示前 {max} 项": {
-    "en-US": "Show only first {max} items",
-    "es-ES": "Mostrar solo los primeros {max} elementos",
-    "ar-EG": "إظهار أول {max} عنصر فقط",
-    "pt-PT": "Mostrar apenas os primeiros {max} itens",
-    "ru-RU": "Показать только первые {max} элементы",
-    "ja-JP": "最初の {max} 項目のみを表示",
-    "de-DE": "Nur die ersten {max} Elemente anzeigen",
-    "fr-FR": "Afficher uniquement les {max} premiers éléments",
-    "ko-KR": "처음 {max}개 항목만 표시",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3390-3406)"
-    ],
-    "$id": 11087,
-    "$reviewed": {
-      "ar-EG": "4ee66e59",
-      "de-DE": "ccb6ec54",
-      "en-US": "b41b2fd4",
-      "es-ES": "1c4a0987",
-      "fr-FR": "9359c9d7",
-      "ja-JP": "0c3e6a44",
-      "ko-KR": "9ac1ec6f",
-      "pt-PT": "857b7e69",
-      "ru-RU": "b000b66e"
-    }
-  },
-  "变更率: {rate}%": {
-    "en-US": "Change rate: {rate}%",
-    "es-ES": "Tasa de cambio: {rate}%",
-    "ar-EG": "معدل التغيير: {rate}%",
-    "pt-PT": "Taxa de alteração: {rate}%",
-    "ru-RU": "Коэффициент изменения: {rate}%",
-    "ja-JP": "変化率: {rate}%",
-    "de-DE": "Änderungsrate: {rate} %",
-    "fr-FR": "Taux de modification : {rate} %",
-    "ko-KR": "변경률: {rate}%",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3675-3691)"
-    ],
-    "$id": 11088,
-    "$reviewed": {
-      "ar-EG": "648c6523",
-      "de-DE": "9a45f87d",
-      "en-US": "c2e27232",
-      "es-ES": "19a7efe9",
-      "fr-FR": "cc455d75",
-      "ja-JP": "f9e76b79",
-      "ko-KR": "68526f0a",
-      "pt-PT": "78da2190",
-      "ru-RU": "2c12486c"
-    }
-  },
-  "卡片对照视图": {
-    "en-US": "Card comparison view",
-    "es-ES": "Vista comparativa de tarjetas",
-    "ar-EG": "عرض مقارنة البطاقة",
-    "pt-PT": "Visualização de comparação de cartões",
-    "ru-RU": "Просмотр сравнения карточек",
-    "ja-JP": "カード比較ビュー",
-    "de-DE": "Kartenvergleichsansicht",
-    "fr-FR": "Vue de comparaison des cartes",
-    "ko-KR": "카드 비교 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4406-4416)"
-    ],
-    "$id": 11089,
-    "$reviewed": {
-      "ar-EG": "ac48ecf1",
-      "de-DE": "64b6cf77",
-      "en-US": "74f13087",
-      "es-ES": "f99d24ea",
-      "fr-FR": "b115838f",
-      "ja-JP": "84fcd8be",
-      "ko-KR": "fedddab0",
-      "pt-PT": "4e0be926",
-      "ru-RU": "5b8204fd"
-    }
-  },
-  "表格视图": {
-    "en-US": "Table view",
-    "es-ES": "Vista de tabla",
-    "ar-EG": "عرض الجدول",
-    "pt-PT": "Visualização de tabela",
-    "ru-RU": "вид таблицы",
-    "ja-JP": "テーブルビュー",
-    "de-DE": "Tabellenansicht",
-    "fr-FR": "Vue du tableau",
-    "ko-KR": "테이블 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4796-4804)"
-    ],
-    "$id": 11090,
-    "$reviewed": {
-      "ar-EG": "f38dd439",
-      "de-DE": "f9a5261e",
-      "en-US": "135aeb7c",
-      "es-ES": "375eed30",
-      "fr-FR": "b3a60bc3",
-      "ja-JP": "79a7971a",
-      "ko-KR": "3aff6e3e",
-      "pt-PT": "03a7ed88",
-      "ru-RU": "cebf69ef"
-    }
-  },
-  "全部 ({count})": {
-    "en-US": "All ({count})",
-    "es-ES": "Todo ({count})",
-    "ar-EG": "الجميع ({count})",
-    "pt-PT": "Todos ({count})",
-    "ru-RU": "все ({count})",
-    "ja-JP": "全て （{count}）",
-    "de-DE": "Alle ({count})",
-    "fr-FR": "Tous ({count})",
-    "ko-KR": "모두 ({count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5281-5297)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5771-5787)"
-    ],
-    "$id": 11091,
-    "$reviewed": {
-      "ar-EG": "45b367df",
-      "de-DE": "d7c01419",
-      "en-US": "0dd5c8d8",
-      "es-ES": "83571b22",
-      "fr-FR": "55768d95",
-      "ja-JP": "d3de7a49",
-      "ko-KR": "b03f6ccd",
-      "pt-PT": "e6ee7b4e",
-      "ru-RU": "822ed7ab"
-    }
-  },
-  "已变动": {
-    "en-US": "Changed",
-    "es-ES": "Cambió",
-    "ar-EG": "تغير",
-    "pt-PT": "Mudado",
-    "ru-RU": "измененный",
-    "ja-JP": "変わった",
-    "de-DE": "Geändert",
-    "fr-FR": "Modifié",
-    "ko-KR": "변경됨",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5915-5922)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6460-6467)"
-    ],
-    "$id": 11092,
-    "$reviewed": {
-      "ar-EG": "742972d5",
-      "de-DE": "01de835d",
-      "en-US": "cb5424f6",
-      "es-ES": "ea39321b",
-      "fr-FR": "6ea4efa0",
-      "ja-JP": "7cbb3609",
-      "ko-KR": "72b57f60",
-      "pt-PT": "992e45d2",
-      "ru-RU": "dfbcef1a"
-    }
-  },
-  "未改变": {
-    "en-US": "Unchanged",
-    "es-ES": "Sin alterar",
-    "ar-EG": "دون تغيير",
-    "pt-PT": "Inalterado",
-    "ru-RU": "неизменный",
-    "ja-JP": "変わらない",
-    "de-DE": "Unverändert",
-    "fr-FR": "Inchangé",
-    "ko-KR": "변하지 않은",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6666-6673)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7200-7207)"
-    ],
-    "$id": 11093,
-    "$reviewed": {
-      "ar-EG": "2abdead9",
-      "de-DE": "cfb6a830",
-      "en-US": "51ed6511",
-      "es-ES": "a309dbbe",
-      "fr-FR": "22a0c078",
-      "ja-JP": "7f93c878",
-      "ko-KR": "1b7c6a11",
-      "pt-PT": "22cfaf42",
-      "ru-RU": "ff79dabc"
-    }
-  },
-  "搜索文件名...": {
-    "en-US": "Search file name...",
-    "es-ES": "Buscar nombre de archivo...",
-    "ar-EG": "اسم ملف البحث...",
-    "pt-PT": "Pesquisar nome do arquivo...",
-    "ru-RU": "Поиск по имени файла...",
-    "ja-JP": "ファイル名を検索...",
-    "de-DE": "Dateinamen suchen...",
-    "fr-FR": "Rechercher le nom du fichier...",
-    "ko-KR": "파일 이름 검색...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7555-7567)"
-    ],
-    "$id": 11094,
-    "$reviewed": {
-      "ar-EG": "f7b23b01",
-      "de-DE": "971283ae",
-      "en-US": "8c6e1962",
-      "es-ES": "2fd0c318",
-      "fr-FR": "af6e5978",
-      "ja-JP": "5e009acf",
-      "ko-KR": "265a225c",
-      "pt-PT": "a692d861",
-      "ru-RU": "e7f92c38"
-    }
-  },
-  "没有符合筛选条件的待重命名文件": {
-    "en-US": "There are no files to be renamed that match the filter criteria",
-    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
-    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
-    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
-    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
-    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
-    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
-    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
-    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(8260-8279)"
-    ],
-    "$id": 11095,
-    "$reviewed": {
-      "ar-EG": "2734dbec",
-      "de-DE": "41b47f0a",
-      "en-US": "8f7a730e",
-      "es-ES": "c0710d53",
-      "fr-FR": "d1006038",
-      "ja-JP": "c746a231",
-      "ko-KR": "df09873a",
-      "pt-PT": "370e637d",
-      "ru-RU": "a6282355"
-    }
-  },
-  "异常": {
-    "en-US": "Abnormal",
-    "es-ES": "Anómalo",
-    "ar-EG": "غير طبيعي",
-    "pt-PT": "Anormal",
-    "ru-RU": "Аномальное",
-    "ja-JP": "異常",
-    "de-DE": "Fehlerhaft",
-    "fr-FR": "Anormale",
-    "ko-KR": "비정상",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14180-14186)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9688-9694)"
-    ],
-    "$id": 11096,
-    "$reviewed": {
-      "ar-EG": "434d4aeb",
-      "de-DE": "a47149cd",
-      "en-US": "218b3182",
-      "es-ES": "14034a1c",
-      "fr-FR": "3b276d5c",
-      "ja-JP": "09e85e11",
-      "ko-KR": "0c32367a",
-      "pt-PT": "9938631f",
-      "ru-RU": "09ab2a67"
-    }
-  },
-  "原始智能文件名": {
-    "en-US": "Original smart file name",
-    "es-ES": "Nombre de archivo inteligente original",
-    "ar-EG": "اسم الملف الذكي الأصلي",
-    "pt-PT": "Nome do arquivo inteligente original",
-    "ru-RU": "Исходное смарт-имя файла",
-    "ja-JP": "元のスマートファイル名",
-    "de-DE": "Ursprünglicher Smart-Dateiname",
-    "fr-FR": "Nom de fichier intelligent d'origine",
-    "ko-KR": "원본 스마트 파일 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12432-12443)"
-    ],
-    "$id": 11097,
-    "$reviewed": {
-      "ar-EG": "fed80b8c",
-      "de-DE": "4a7f5db6",
-      "en-US": "b0713e3e",
-      "es-ES": "f147dd7b",
-      "fr-FR": "9c44443b",
-      "ja-JP": "e0bb9b9c",
-      "ko-KR": "060caee8",
-      "pt-PT": "47081697",
-      "ru-RU": "6fbb9c01"
-    }
-  },
-  "拟更名新名称": {
-    "en-US": "Proposed name change to new name",
-    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
-    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
-    "pt-PT": "Mudança de nome proposta para novo nome",
-    "ru-RU": "Предлагаемое изменение имени на новое имя",
-    "ja-JP": "新しい名前への名前変更案",
-    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
-    "fr-FR": "Changement de nom proposé en nouveau nom",
-    "ko-KR": "새 이름으로 이름 변경 제안",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12504-12514)"
-    ],
-    "$id": 11098,
-    "$reviewed": {
-      "ar-EG": "fc71f398",
-      "de-DE": "d2913e83",
-      "en-US": "3463fc2f",
-      "es-ES": "718cf02d",
-      "fr-FR": "6790d8a7",
-      "ja-JP": "61186379",
-      "ko-KR": "f4417a9e",
-      "pt-PT": "2fc283b6",
-      "ru-RU": "58ec2e4e"
-    }
-  },
-  "状态": {
-    "en-US": "Status",
-    "es-ES": "Estado",
-    "ar-EG": "الحالة",
-    "pt-PT": "Estado",
-    "ru-RU": "Статус",
-    "ja-JP": "状態",
-    "de-DE": "Status",
-    "fr-FR": "Statut",
-    "ko-KR": "상태",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12591-12597)"
-    ],
-    "$id": 11099,
-    "$reviewed": {
-      "ar-EG": "d6370401",
-      "de-DE": "bae7d5be",
-      "en-US": "bae7d5be",
-      "es-ES": "87cf2a84",
-      "fr-FR": "659499f3",
-      "ja-JP": "74785537",
-      "ko-KR": "2926977b",
-      "pt-PT": "87cf2a84",
-      "ru-RU": "f7f293b5"
-    }
-  },
-  "变更": {
-    "en-US": "Change",
-    "es-ES": "Cambiar",
-    "ar-EG": "يتغير",
-    "pt-PT": "Mudar",
-    "ru-RU": "изменять",
-    "ja-JP": "変化",
-    "de-DE": "ändern",
-    "fr-FR": "Changement",
-    "ko-KR": "변화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14310-14316)"
-    ],
-    "$id": 11100,
-    "$reviewed": {
-      "ar-EG": "c9cbe318",
-      "de-DE": "35c5322f",
-      "en-US": "64fbd995",
-      "es-ES": "82d4e43d",
-      "fr-FR": "2a736a1a",
-      "ja-JP": "0a920496",
-      "ko-KR": "5ba0495f",
-      "pt-PT": "75508004",
-      "ru-RU": "e7ab8899"
-    }
-  },
-  "同名": {
-    "en-US": "Same name",
-    "es-ES": "Mismo nombre",
-    "ar-EG": "نفس الاسم",
-    "pt-PT": "Mesmo nome",
-    "ru-RU": "То же имя",
-    "ja-JP": "同じ名前",
-    "de-DE": "Gleicher Name",
-    "fr-FR": "Même nom",
-    "ko-KR": "같은 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14426-14432)"
-    ],
-    "$id": 11101,
-    "$reviewed": {
-      "ar-EG": "6898f80c",
-      "de-DE": "2ad9e6b2",
-      "en-US": "f4796515",
-      "es-ES": "faeb53b3",
-      "fr-FR": "7ada0994",
-      "ja-JP": "b9d1a216",
-      "ko-KR": "cc2e2782",
-      "pt-PT": "4edcb2dc",
-      "ru-RU": "d58d8675"
-    }
-  },
-  "已选入命名模板: {desc}": {
-    "en-US": "Selected naming template: {desc}",
-    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
-    "ar-EG": "قالب التسمية المحدد: {desc}",
-    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
-    "ru-RU": "Добавлено в шаблон именования: {desc}",
-    "ja-JP": "選択された命名テンプレート:{desc}",
-    "de-DE": "Ausgewählte Namensvorlage: {desc}",
-    "fr-FR": "Modèle de nommage sélectionné: {desc}",
-    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
-    ],
-    "$id": 22082,
-    "$reviewed": {
-      "ar-EG": "45f582d8",
-      "de-DE": "2b06a381",
-      "en-US": "a246f779",
-      "es-ES": "b92a1054",
-      "fr-FR": "7baec47e",
-      "ja-JP": "2e432d3c",
-      "ko-KR": "b7957f28",
-      "pt-PT": "e5751a2f",
-      "ru-RU": "a1878c75"
-    }
-  },
-  "所属「{parent}」维度: {desc}": {
-    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
-    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
-    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
-    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
-    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
-    "ja-JP": "\"{parent}\"次元に属します:{desc}",
-    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
-    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
-    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
-    ],
-    "$id": 22083,
-    "$reviewed": {
-      "ar-EG": "0eaaaf7a",
-      "de-DE": "22e52f41",
-      "en-US": "370dd3cd",
-      "es-ES": "8d3a02a0",
-      "fr-FR": "e06ff444",
-      "ja-JP": "b59fc90b",
-      "ko-KR": "5173cefd",
-      "pt-PT": "4ed061e0",
-      "ru-RU": "025fcd67"
-    }
-  },
-  "属性标签资源池": {
-    "en-US": "Property tag resource pool",
-    "es-ES": "Grupo de recursos de etiquetas de propiedad",
-    "ar-EG": "تجمع موارد علامة الخاصية",
-    "pt-PT": "Pool de recursos de tags de propriedade",
-    "ru-RU": "Пул ресурсов тега свойства",
-    "ja-JP": "プロパティタグリソースプール",
-    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
-    "fr-FR": "Pool de ressources de balise de propriété",
-    "ko-KR": "속성 태그 리소스 풀",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4323-4334)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4477-4488)"
-    ],
-    "$id": 11078,
-    "$reviewed": {
-      "ar-EG": "2a55688d",
-      "de-DE": "8590f1b0",
-      "en-US": "8407dfb7",
-      "es-ES": "d05009eb",
-      "fr-FR": "8a5efdf1",
-      "ja-JP": "062ad736",
-      "ko-KR": "0b5696ac",
-      "pt-PT": "99bdbf09",
-      "ru-RU": "840ffa0f"
-    }
-  },
-  "过滤属性...": {
-    "en-US": "Filter properties...",
-    "es-ES": "Propiedades del filtro...",
-    "ar-EG": "خصائص التصفية...",
-    "pt-PT": "Filtrar propriedades...",
-    "ru-RU": "Фильтровать свойства...",
-    "ja-JP": "フィルターのプロパティ...",
-    "de-DE": "Eigenschaften filtern...",
-    "fr-FR": "Propriétés du filtre...",
-    "ko-KR": "속성 필터링...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4712-4723)"
-    ],
-    "$id": 11079,
-    "$reviewed": {
-      "ar-EG": "949d95e3",
-      "de-DE": "a4d22168",
-      "en-US": "e4a3831a",
-      "es-ES": "2c15a284",
-      "fr-FR": "29df40a0",
-      "ja-JP": "a36e7414",
-      "ko-KR": "23ef58b6",
-      "pt-PT": "0f72e93a",
-      "ru-RU": "d8857568"
-    }
-  },
-  "全部": {
-    "en-US": "All",
-    "es-ES": "Todo",
-    "ar-EG": "الجميع",
-    "pt-PT": "Todos",
-    "ru-RU": "все",
-    "ja-JP": "全て",
-    "de-DE": "Alle",
-    "fr-FR": "Tous",
-    "ko-KR": "모두",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5241-5247)"
-    ],
-    "$id": 11080,
-    "$reviewed": {
-      "ar-EG": "a87fc684",
-      "de-DE": "4c7a986f",
-      "en-US": "6a720856",
-      "es-ES": "fdebf667",
-      "fr-FR": "b97ae3b4",
-      "ja-JP": "35e9fb44",
-      "ko-KR": "3efcb4f1",
-      "pt-PT": "a4114a83",
-      "ru-RU": "ef8ff207"
-    }
-  },
-  "没有找到匹配的属性": {
-    "en-US": "No matching attribute found",
-    "es-ES": "No se encontró ningún atributo coincidente",
-    "ar-EG": "لم يتم العثور على سمة مطابقة",
-    "pt-PT": "Nenhum atributo correspondente encontrado",
-    "ru-RU": "Соответствующий атрибут не найден",
-    "ja-JP": "一致する属性が見つかりません",
-    "de-DE": "Kein passendes Attribut gefunden",
-    "fr-FR": "Aucun attribut correspondant trouvé",
-    "ko-KR": "일치하는 속성이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6900-6913)"
-    ],
-    "$id": 11082,
-    "$reviewed": {
-      "ar-EG": "3db2ff96",
-      "de-DE": "4df1a9aa",
-      "en-US": "2d9c0803",
-      "es-ES": "dad69e89",
-      "fr-FR": "c372e5dd",
-      "ja-JP": "6c0527b7",
-      "ko-KR": "43142226",
-      "pt-PT": "5bd566bd",
-      "ru-RU": "6c4ae85d"
-    }
-  },
-  "所有属性标签均已添加至上方模板": {
-    "en-US": "All attribute tags have been added to the template above",
-    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
-    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
-    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
-    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
-    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
-    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
-    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
-    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6917-6936)"
-    ],
-    "$id": 11083,
-    "$reviewed": {
-      "ar-EG": "e149e5ee",
-      "de-DE": "9b920889",
-      "en-US": "f834f91b",
-      "es-ES": "63ffbf50",
-      "fr-FR": "6c5d4c00",
-      "ja-JP": "c7dafac8",
-      "ko-KR": "bc3f26ca",
-      "pt-PT": "b0404982",
-      "ru-RU": "ab889578"
-    }
-  },
-  "{count} 个可用": {
-    "en-US": "{count} available",
-    "es-ES": "{count} disponible",
-    "ar-EG": "{count} متاح",
-    "pt-PT": "{count} disponível",
-    "ru-RU": "{count} доступный",
-    "ja-JP": "{count} 利用可能",
-    "de-DE": "{count} verfügbar",
-    "fr-FR": "{count} disponible",
-    "ko-KR": "{count} 사용 가능",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12547-12562)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8914-8929)"
-    ],
-    "$id": 11084,
-    "$reviewed": {
-      "ar-EG": "2cdf2de7",
-      "de-DE": "df7ec198",
-      "en-US": "8b3330cc",
-      "es-ES": "8465fa48",
-      "fr-FR": "8465fa48",
-      "ja-JP": "faa1392a",
-      "ko-KR": "d8f37d89",
-      "pt-PT": "f542b6ff",
-      "ru-RU": "f2f8546c"
-    }
-  },
   "{count} 个标签": {
     "en-US": "{count} tags",
     "es-ES": "{count} etiquetas",
@@ -18799,6 +18799,1496 @@
       "ko-KR": "10d838a6",
       "pt-PT": "b2419d0c",
       "ru-RU": "12e63fff"
+    }
+  },
+  "按年份与财务类型归类": {
+    "en-US": "Classified by year and financial type",
+    "es-ES": "Clasificados por año y tipo financiero",
+    "ar-EG": "مصنفة حسب السنة والنوع المالي",
+    "pt-PT": "Classificado por ano e tipo financeiro",
+    "ru-RU": "Классификация по годам и финансовым типам",
+    "ja-JP": "年度と財務タイプごとに分類",
+    "de-DE": "Geordnet nach Jahr und Finanzart",
+    "fr-FR": "Classé par année et type financier",
+    "ko-KR": "연도별, 금융유형별 분류",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1009-1023)"
+    ],
+    "$id": 22007,
+    "$reviewed": {
+      "ar-EG": "281d87ef",
+      "de-DE": "6f997240",
+      "en-US": "e45dee48",
+      "es-ES": "d179d03c",
+      "fr-FR": "637a7bc2",
+      "ja-JP": "22f7ca6f",
+      "ko-KR": "92a192e6",
+      "pt-PT": "e6cd2a56",
+      "ru-RU": "6f1a025b"
+    }
+  },
+  "按项目与设计稿归档": {
+    "en-US": "Archive by project and design draft",
+    "es-ES": "Archivo por proyecto y borrador de diseño.",
+    "ar-EG": "الأرشفة حسب المشروع ومسودة التصميم",
+    "pt-PT": "Arquivo por projeto e rascunho de design",
+    "ru-RU": "Архив по проектам и дизайн-проектам",
+    "ja-JP": "プロジェクトおよびデザインドラフトごとにアーカイブ",
+    "de-DE": "Archiv nach Projekt und Entwurfsentwurf",
+    "fr-FR": "Archiver par projet et ébauche de conception",
+    "ko-KR": "프로젝트 및 설계 초안별로 보관",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1030-1043)"
+    ],
+    "$id": 22008,
+    "$reviewed": {
+      "ar-EG": "e48806a9",
+      "de-DE": "f8e1379b",
+      "en-US": "328d280a",
+      "es-ES": "2a9f5d07",
+      "fr-FR": "ee1dca88",
+      "ja-JP": "000afba6",
+      "ko-KR": "d98df896",
+      "pt-PT": "c6fe0049",
+      "ru-RU": "4b6dcc68"
+    }
+  },
+  "个人学习与技术笔记": {
+    "en-US": "Personal study and technical notes",
+    "es-ES": "Estudio personal y notas técnicas.",
+    "ar-EG": "الدراسة الشخصية والملاحظات الفنية",
+    "pt-PT": "Estudo pessoal e notas técnicas",
+    "ru-RU": "Личное изучение и технические заметки",
+    "ja-JP": "個人的な研究と技術的なメモ",
+    "de-DE": "Persönliche Studie und technische Hinweise",
+    "fr-FR": "Etude personnelle et notes techniques",
+    "ko-KR": "개인 연구 및 기술 노트",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1050-1063)"
+    ],
+    "$id": 22009,
+    "$reviewed": {
+      "ar-EG": "5c483c8c",
+      "de-DE": "a4eaa1bb",
+      "en-US": "6637f01d",
+      "es-ES": "ef442ef3",
+      "fr-FR": "f37efe55",
+      "ja-JP": "96e5dcd5",
+      "ko-KR": "6393649f",
+      "pt-PT": "bf0a8488",
+      "ru-RU": "99073a7f"
+    }
+  },
+  "合同与商务往来凭据": {
+    "en-US": "Contracts and business dealings documents",
+    "es-ES": "Contratos y documentos de negocios.",
+    "ar-EG": "وثائق العقود والمعاملات التجارية",
+    "pt-PT": "Contratos e documentos de negociações comerciais",
+    "ru-RU": "Контракты и деловые документы",
+    "ja-JP": "契約書や取引書類",
+    "de-DE": "Verträge und Geschäftsunterlagen",
+    "fr-FR": "Contrats et documents de relations commerciales",
+    "ko-KR": "계약서 및 사업 거래 문서",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1070-1083)"
+    ],
+    "$id": 22010,
+    "$reviewed": {
+      "ar-EG": "57731ebf",
+      "de-DE": "a79750b5",
+      "en-US": "3294118a",
+      "es-ES": "ee0aa737",
+      "fr-FR": "b90d94b3",
+      "ja-JP": "99d5ba48",
+      "ko-KR": "a68559e4",
+      "pt-PT": "0630d12e",
+      "ru-RU": "542a927c"
+    }
+  },
+  "媒体素材与拍摄产出": {
+    "en-US": "Media materials and filming output",
+    "es-ES": "Materiales multimedia y resultados de filmación.",
+    "ar-EG": "المواد الإعلامية والمخرجات التصويرية",
+    "pt-PT": "Materiais de mídia e produção de filmagem",
+    "ru-RU": "Медиа-материалы и кинопродукция",
+    "ja-JP": "メディア素材と撮影出力",
+    "de-DE": "Medienmaterialien und Dreharbeiten",
+    "fr-FR": "Matériel médiatique et résultats de tournage",
+    "ko-KR": "미디어 자료 및 촬영 결과물",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1090-1103)"
+    ],
+    "$id": 22011,
+    "$reviewed": {
+      "ar-EG": "c5c85a57",
+      "de-DE": "3f4c1813",
+      "en-US": "40441f3d",
+      "es-ES": "45c16bbb",
+      "fr-FR": "dfbb6e1f",
+      "ja-JP": "045eed06",
+      "ko-KR": "7336c74f",
+      "pt-PT": "a10ba7cc",
+      "ru-RU": "943f3cc3"
+    }
+  },
+  "会议纪要与周报总结": {
+    "en-US": "Meeting minutes and weekly summary",
+    "es-ES": "Actas de reuniones y resumen semanal",
+    "ar-EG": "محضر الاجتماع والملخص الأسبوعي",
+    "pt-PT": "Atas de reunião e resumo semanal",
+    "ru-RU": "Протоколы совещаний и итоги за неделю",
+    "ja-JP": "会議の議事録と週ごとの概要",
+    "de-DE": "Sitzungsprotokoll und wöchentliche Zusammenfassung",
+    "fr-FR": "Procès-verbaux de réunion et résumé hebdomadaire",
+    "ko-KR": "회의록 및 주간 요약",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1110-1123)"
+    ],
+    "$id": 22012,
+    "$reviewed": {
+      "ar-EG": "09efa486",
+      "de-DE": "dfbbb8f9",
+      "en-US": "e13d7073",
+      "es-ES": "75877ca6",
+      "fr-FR": "7083730c",
+      "ja-JP": "c8d7c0db",
+      "ko-KR": "a95da962",
+      "pt-PT": "7778a31f",
+      "ru-RU": "3a2eb21c"
+    }
+  },
+  "精细匹配": {
+    "en-US": "Fine match",
+    "es-ES": "Buen partido",
+    "ar-EG": "مباراة جيدة",
+    "pt-PT": "Boa combinação",
+    "ru-RU": "прекрасная пара",
+    "ja-JP": "ファインマッチ",
+    "de-DE": "Feine Übereinstimmung",
+    "fr-FR": "Bon match",
+    "ko-KR": "좋은 일치",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1237-1245)"
+    ],
+    "$id": 22170,
+    "$reviewed": {
+      "ar-EG": "f7897e0a",
+      "de-DE": "43822d29",
+      "en-US": "69b5b4e0",
+      "es-ES": "4881c69e",
+      "fr-FR": "a394256c",
+      "ja-JP": "8146e100",
+      "ko-KR": "1f7b2a0a",
+      "pt-PT": "ca55c270",
+      "ru-RU": "5aeb7e7f"
+    }
+  },
+  "松散匹配": {
+    "en-US": "Loose match",
+    "es-ES": "Partido suelto",
+    "ar-EG": "مباراة فضفاضة",
+    "pt-PT": "Fósforo solto",
+    "ru-RU": "свободная спичка",
+    "ja-JP": "ルーズマッチ",
+    "de-DE": "Lockeres Spiel",
+    "fr-FR": "Match lâche",
+    "ko-KR": "느슨한 일치",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1293-1301)"
+    ],
+    "$id": 22171,
+    "$reviewed": {
+      "ar-EG": "8e9d15e6",
+      "de-DE": "f1e0cb85",
+      "en-US": "671b1a97",
+      "es-ES": "c6fd3dee",
+      "fr-FR": "0f77f3a9",
+      "ja-JP": "2d6635f2",
+      "ko-KR": "9bd92a7a",
+      "pt-PT": "806af3aa",
+      "ru-RU": "dfd121a9"
+    }
+  },
+  "标准匹配": {
+    "en-US": "Standard match",
+    "es-ES": "Partido estándar",
+    "ar-EG": "مباراة قياسية",
+    "pt-PT": "Correspondência padrão",
+    "ru-RU": "стандартное совпадение",
+    "ja-JP": "標準一致",
+    "de-DE": "Standardübereinstimmung",
+    "fr-FR": "Correspondance standard",
+    "ko-KR": "표준 경기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1331-1339)"
+    ],
+    "$id": 22172,
+    "$reviewed": {
+      "ar-EG": "c255a4bd",
+      "de-DE": "dff166a1",
+      "en-US": "710e8469",
+      "es-ES": "497479c9",
+      "fr-FR": "cd43fa3d",
+      "ja-JP": "fe64ce1b",
+      "ko-KR": "d2ede241",
+      "pt-PT": "faad3042",
+      "ru-RU": "b23f35f0"
+    }
+  },
+  "仅一级": {
+    "en-US": "Only level one",
+    "es-ES": "Solo nivel uno",
+    "ar-EG": "المستوى الأول فقط",
+    "pt-PT": "Apenas nível um",
+    "ru-RU": "Только первый уровень",
+    "ja-JP": "レベル1だけ",
+    "de-DE": "Nur Stufe eins",
+    "fr-FR": "Seulement le premier niveau",
+    "ko-KR": "레벨 1만",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11921-11928)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1434-1441)"
+    ],
+    "$id": 22015,
+    "$reviewed": {
+      "ar-EG": "14e3425b",
+      "de-DE": "85dc2c4d",
+      "en-US": "de45eb7f",
+      "es-ES": "ab9c116e",
+      "fr-FR": "fbebb6b3",
+      "ja-JP": "460092e5",
+      "ko-KR": "08897074",
+      "pt-PT": "92a46d2b",
+      "ru-RU": "a7bfc8f7"
+    }
+  },
+  "≤ {count} 个": {
+    "en-US": "≤ {count} items",
+    "es-ES": "≤ {count} artículos",
+    "ar-EG": "≥ {count} العناصر",
+    "pt-PT": "≤ {count} itens",
+    "ru-RU": "≤ {count} элементов",
+    "ja-JP": "≤ {count} 個のアイテム",
+    "de-DE": "≤ {count} Elemente",
+    "fr-FR": "≤ {count} éléments",
+    "ko-KR": "≤ {count}개 항목",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1452-1467)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1555-1570)"
+    ],
+    "$id": 22016,
+    "$reviewed": {
+      "ar-EG": "785b9bb1",
+      "de-DE": "ffa6bf6a",
+      "en-US": "bd16e796",
+      "es-ES": "c049eb7b",
+      "fr-FR": "8f1fd135",
+      "ja-JP": "6469e616",
+      "ko-KR": "1cef85ff",
+      "pt-PT": "18e41083",
+      "ru-RU": "c9de97e7"
+    }
+  },
+  "{depth} 级": {
+    "en-US": "{depth} class",
+    "es-ES": "{depth} clase",
+    "ar-EG": "{depth} فصل",
+    "pt-PT": "{depth} aula",
+    "ru-RU": "{depth} сорт",
+    "ja-JP": "{depth} クラス",
+    "de-DE": "{depth} Klasse",
+    "fr-FR": "{depth} classe",
+    "ko-KR": "{depth} 수업",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1653-1666)"
+    ],
+    "$id": 22017,
+    "$reviewed": {
+      "ar-EG": "2e8c66e8",
+      "de-DE": "1056dedd",
+      "en-US": "afab5038",
+      "es-ES": "4a859d1d",
+      "fr-FR": "23dd8b1e",
+      "ja-JP": "6bdc1336",
+      "ko-KR": "9a425d0d",
+      "pt-PT": "e13f6be2",
+      "ru-RU": "e76b96fd"
+    }
+  },
+  "智能聚类整理_{date}": {
+    "en-US": "Intelligent clustering_{date}",
+    "es-ES": "Agrupación inteligente_ {date}",
+    "ar-EG": "التجميع الذكي _ {date}",
+    "pt-PT": "Clustering inteligente_{date}",
+    "ru-RU": "Интеллектуальная кластеризация_{date}",
+    "ja-JP": "インテリジェントなクラスタリング_{date}",
+    "de-DE": "Intelligentes Clustering_{date}",
+    "fr-FR": "Clustering intelligent_{date}",
+    "ko-KR": "지능형 클러스터링_{date}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(2922-2939)"
+    ],
+    "$id": 22020,
+    "$reviewed": {
+      "ar-EG": "4411c282",
+      "de-DE": "051f5d62",
+      "en-US": "ae096ca5",
+      "es-ES": "05f19b2b",
+      "fr-FR": "540bbf42",
+      "ja-JP": "a4f2c0a7",
+      "ko-KR": "0c7e6554",
+      "pt-PT": "b6518b71",
+      "ru-RU": "2a5402bf"
+    }
+  },
+  "部分文件特征较分散，可适当调低相似度或输入整理意图重新分组": {
+    "en-US": "The characteristics of some files are scattered, and the similarity can be appropriately lowered or the intention of sorting can be entered to regroup them.",
+    "es-ES": "Las características de algunos archivos están dispersas y la similitud se puede reducir adecuadamente o se puede ingresar la intención de ordenarlos para reagruparlos.",
+    "ar-EG": "خصائص بعض الملفات متناثرة، ويمكن تقليل التشابه بشكل مناسب أو يمكن إدخال غرض الفرز لإعادة تجميعها.",
+    "pt-PT": "As características de alguns ficheiros estão dispersas; pode reduzir ligeiramente a semelhança ou introduzir uma intenção de organização para os reagrupar.",
+    "ru-RU": "Характеристики некоторых файлов разбросаны, и сходство можно соответствующим образом уменьшить или ввести намерение сортировки для их перегруппировки.",
+    "ja-JP": "ファイルによっては特徴が分散しているため、適宜類似度を下げたり、ソートの意図を入力して再まとめたりすることができます。",
+    "de-DE": "Die Merkmale einiger Dateien sind verstreut, und die Ähnlichkeit kann entsprechend verringert werden oder es kann eine Sortierabsicht eingegeben werden, um sie neu zu gruppieren.",
+    "fr-FR": "Les caractéristiques de certains fichiers sont dispersées et la similarité peut être réduite de manière appropriée ou l'intention de tri peut être saisie pour les regrouper.",
+    "ko-KR": "일부 파일의 특성은 분산되어 있어 유사도를 적절하게 낮추거나 정렬 의도를 입력하여 재그룹화할 수 있습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(7973-8006)"
+    ],
+    "$id": 33559,
+    "$reviewed": {
+      "ar-EG": "99e2a0d9",
+      "de-DE": "c550986c",
+      "en-US": "05fd910b",
+      "es-ES": "1fc87ec5",
+      "fr-FR": "5e27287d",
+      "ja-JP": "c7157f67",
+      "ko-KR": "3f23a940",
+      "pt-PT": "187453a8",
+      "ru-RU": "b2ec9942"
+    }
+  },
+  "大部分文件归在同一目录，可调高相似度或增加目录层级进一步细分": {
+    "en-US": "Most files are placed in the same directory. You can increase the similarity or increase the directory level to further subdivide it.",
+    "es-ES": "La mayoría de los archivos se colocan en el mismo directorio. Puede aumentar la similitud o aumentar el nivel del directorio para subdividirlo aún más.",
+    "ar-EG": "يتم وضع معظم الملفات في نفس الدليل. يمكنك زيادة التشابه أو زيادة مستوى الدليل لتقسيمه بشكل أكبر.",
+    "pt-PT": "A maioria dos ficheiros ficou no mesmo diretório. Pode aumentar a semelhança ou adicionar níveis de diretório para subdividir ainda mais.",
+    "ru-RU": "Большинство файлов размещаются в одном каталоге. Вы можете увеличить сходство или повысить уровень каталога для дальнейшего его разделения.",
+    "ja-JP": "ほとんどのファイルは同じディレクトリに配置されます。類似性を高めたり、ディレクトリ レベルを上げてさらに細分化することができます。",
+    "de-DE": "Die meisten Dateien werden im selben Verzeichnis abgelegt. Sie können die Ähnlichkeit erhöhen oder die Verzeichnisebene erhöhen, um es weiter zu unterteilen.",
+    "fr-FR": "La plupart des fichiers sont placés dans le même répertoire. Vous pouvez augmenter la similarité ou augmenter le niveau du répertoire pour le subdiviser davantage.",
+    "ko-KR": "대부분의 파일은 동일한 디렉토리에 배치됩니다. 유사성을 높이거나 디렉터리 수준을 높여 더 세분화할 수 있습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(8095-8129)"
+    ],
+    "$id": 33560,
+    "$reviewed": {
+      "ar-EG": "929d768b",
+      "de-DE": "619525e2",
+      "en-US": "0e1cc626",
+      "es-ES": "fa568d8c",
+      "fr-FR": "8c3377da",
+      "ja-JP": "6e285235",
+      "ko-KR": "fc130aa8",
+      "pt-PT": "26e1f054",
+      "ru-RU": "fc83af34"
+    }
+  },
+  "整理意图或主题 (可选)": {
+    "en-US": "Organize intent or theme (optional)",
+    "es-ES": "Organizar intención o tema (opcional)",
+    "ar-EG": "تنظيم النية أو الموضوع (اختياري)",
+    "pt-PT": "Organizar a intenção ou o tema (opcional)",
+    "ru-RU": "Организуйте намерение или тему (необязательно)",
+    "ja-JP": "意図またはテーマを整理する（オプション）",
+    "de-DE": "Absicht oder Thema organisieren (optional)",
+    "fr-FR": "Organiser l'intention ou le thème (facultatif)",
+    "ko-KR": "의도 또는 테마 구성(선택 사항)",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(2272-2288)"
+    ],
+    "$id": 21531,
+    "$reviewed": {
+      "ar-EG": "912e5530",
+      "de-DE": "1746ed4f",
+      "en-US": "4b310853",
+      "es-ES": "67a9fd27",
+      "fr-FR": "9287113d",
+      "ja-JP": "fcf7ac69",
+      "ko-KR": "8680fe3f",
+      "pt-PT": "82d19dba",
+      "ru-RU": "89465267"
+    }
+  },
+  "如：按年份和财务归类、项目文档归档... ": {
+    "en-US": "Such as: classification by year and finance, project document archiving...",
+    "es-ES": "Tales como: clasificación por año y financiación, archivo de documentos del proyecto...",
+    "ar-EG": "مثل: التصنيف حسب السنة والتمويل، أرشفة وثائق المشروع...",
+    "pt-PT": "Tais como: classificação por ano e finanças, arquivamento de documentos de projetos...",
+    "ru-RU": "Такие как: классификация по годам и финансам, архивация проектной документации...",
+    "ja-JP": "例: 年と財務による分類、プロジェクト文書のアーカイブ...",
+    "de-DE": "Zum Beispiel: Klassifizierung nach Jahr und Finanzen, Archivierung von Projektdokumenten ...",
+    "fr-FR": "Tels que : classement par année et par finance, archivage des documents de projet...",
+    "ko-KR": "예: 연도 및 재정별 분류, 프로젝트 문서 보관...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(2987-3012)"
+    ],
+    "$id": 22316,
+    "$reviewed": {
+      "ar-EG": "ef8b4b36",
+      "de-DE": "22d08f8d",
+      "en-US": "6c7233c7",
+      "es-ES": "18d917f6",
+      "fr-FR": "8f3448ab",
+      "ja-JP": "03efe78a",
+      "ko-KR": "2bf1fe23",
+      "pt-PT": "f9717d86",
+      "ru-RU": "70aac44c"
+    }
+  },
+  "正在聚类分析...": {
+    "en-US": "Clustering analysis is under way...",
+    "es-ES": "El análisis de agrupamiento está en marcha...",
+    "ar-EG": "ويجري حاليا تحليل تجميعي...",
+    "pt-PT": "A análise de agrupamento está em curso...",
+    "ru-RU": "В настоящее время проводится кластерный анализ...",
+    "ja-JP": "クラスタリング解析が進行中です。..",
+    "de-DE": "Clusteranalyse ist im Gange...",
+    "fr-FR": "L'analyse de regroupement est en cours...",
+    "ko-KR": "클러스터링 분석이 진행 중입니다...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(3809-3822)"
+    ],
+    "$id": 21534,
+    "$reviewed": {
+      "ar-EG": "d9c7519e",
+      "de-DE": "972c12c0",
+      "en-US": "8cd72dbc",
+      "es-ES": "5bb612b0",
+      "fr-FR": "e06d6b74",
+      "ja-JP": "2080d64a",
+      "ko-KR": "ef1199b4",
+      "pt-PT": "aec8c8ad",
+      "ru-RU": "e4f92b1a"
+    }
+  },
+  "重新生成聚类": {
+    "en-US": "Regenerate clusters",
+    "es-ES": "Regenerar clústeres",
+    "ar-EG": "تجديد العناقيد",
+    "pt-PT": "Regenerar clusters",
+    "ru-RU": "Регенерировать кластеры",
+    "ja-JP": "クラスターの再生成",
+    "de-DE": "Cluster neu generieren",
+    "fr-FR": "Régénérer les clusters",
+    "ko-KR": "클러스터 재생성",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(3826-3836)"
+    ],
+    "$id": 21535,
+    "$reviewed": {
+      "ar-EG": "58440693",
+      "de-DE": "130a3a5a",
+      "en-US": "ee307a65",
+      "es-ES": "2e359f79",
+      "fr-FR": "b3b66c8a",
+      "ja-JP": "0618d234",
+      "ko-KR": "e6697d21",
+      "pt-PT": "ce606d00",
+      "ru-RU": "6ff9d438"
+    }
+  },
+  "精选示例 (点击一键填入)": {
+    "en-US": "Featured examples (click one button to fill in)",
+    "es-ES": "Ejemplos destacados (haga clic en un botón para completar)",
+    "ar-EG": "أمثلة مميزة (انقر على زر واحد لملء)",
+    "pt-PT": "Exemplos em destaque (clique em um botão para preencher)",
+    "ru-RU": "Рекомендуемые примеры (нажмите одну кнопку, чтобы заполнить)",
+    "ja-JP": "注目の例（1つのボタンをクリックして記入してください）",
+    "de-DE": "Ausgewählte Beispiele (klicken Sie zum Ausfüllen auf eine Schaltfläche)",
+    "fr-FR": "Exemples présentés (cliquez sur un bouton pour remplir)",
+    "ko-KR": "주요 예(채우기 위해 하나의 버튼을 클릭)",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(4113-4130)"
+    ],
+    "$id": 21536,
+    "$reviewed": {
+      "ar-EG": "2c445066",
+      "de-DE": "7c8c771f",
+      "en-US": "2b02d739",
+      "es-ES": "1a74ceb1",
+      "fr-FR": "1ca0b8e0",
+      "ja-JP": "3df7cd83",
+      "ko-KR": "b65707d7",
+      "pt-PT": "564cd57a",
+      "ru-RU": "fa805dbc"
+    }
+  },
+  "结构与聚类参数微调": {
+    "en-US": "Structural and clustering parameter fine-tuning",
+    "es-ES": "Ajuste de parámetros estructurales y de agrupamiento",
+    "ar-EG": "ضبط المعلمة الهيكلية والتجمعية",
+    "pt-PT": "Ajuste fino de parâmetros estruturais e de cluster",
+    "ru-RU": "Точная настройка параметров структуры и кластеризации",
+    "ja-JP": "構造パラメータとクラスタリングパラメータの微調整",
+    "de-DE": "Feinabstimmung der Struktur- und Clusterparameter",
+    "fr-FR": "Ajustement des paramètres structurels et de clustering",
+    "ko-KR": "구조 및 클러스터링 매개변수 미세 조정",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5174-5187)"
+    ],
+    "$id": 22021,
+    "$reviewed": {
+      "ar-EG": "e530eaec",
+      "de-DE": "ab252b94",
+      "en-US": "559ce4ad",
+      "es-ES": "d99c4b44",
+      "fr-FR": "e8e8ab02",
+      "ja-JP": "9ece06d2",
+      "ko-KR": "4fbbc5b8",
+      "pt-PT": "4d8166d6",
+      "ru-RU": "a0480379"
+    }
+  },
+  "聚类策略": {
+    "en-US": "Clustering strategy",
+    "es-ES": "Estrategia de agrupamiento",
+    "ar-EG": "استراتيجية التجميع",
+    "pt-PT": "Estratégia de agrupamento",
+    "ru-RU": "стратегия кластеризации",
+    "ja-JP": "クラスタリング戦略",
+    "de-DE": "Clustering-Strategie",
+    "fr-FR": "Stratégie de regroupement",
+    "ko-KR": "클러스터링 전략",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5484-5492)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5915-5923)"
+    ],
+    "$id": 22173,
+    "$reviewed": {
+      "ar-EG": "a81e5ee2",
+      "de-DE": "7b0da784",
+      "en-US": "69111a22",
+      "es-ES": "3cd6f5aa",
+      "fr-FR": "1007acba",
+      "ja-JP": "34a6bb5d",
+      "ko-KR": "4ed2b8b1",
+      "pt-PT": "31f533ee",
+      "ru-RU": "2498d168"
+    }
+  },
+  "单轮单阈值，不降级": {
+    "en-US": "Strict threshold, no fallback",
+    "es-ES": "Umbral estricto, sin relajación",
+    "ar-EG": "عتبة صارمة دون تخفيف",
+    "pt-PT": "Limite rigoroso, sem relaxamento",
+    "ru-RU": "Строгий порог, без снижения",
+    "ja-JP": "厳密な閾値・緩和なし",
+    "de-DE": "Strenger Schwellenwert, keine Lockerung",
+    "fr-FR": "Seuil strict, sans assouplissement",
+    "ko-KR": "엄격한 기준, 완화 없음",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5662-5675)"
+    ],
+    "$id": 22174,
+    "$reviewed": {
+      "ar-EG": "8dd3a681",
+      "de-DE": "1ef0ffdb",
+      "en-US": "ae54c0ae",
+      "es-ES": "8c03f546",
+      "fr-FR": "ab298d77",
+      "ja-JP": "941a0515",
+      "ko-KR": "e27b362e",
+      "pt-PT": "566c8b68",
+      "ru-RU": "563af7b6"
+    }
+  },
+  "降级车门焊死，仅抱团": {
+    "en-US": "Keep main folders pure; group rest separately",
+    "es-ES": "Carpetas principales puras; agrupar el resto aparte",
+    "ar-EG": "إبقاء المجلدات الأساسية نقية وتجميع الباقي منفصلاً",
+    "pt-PT": "Pastas principais puras; agrupar o resto à parte",
+    "ru-RU": "Основные папки чистые; остальное группируется отдельно",
+    "ja-JP": "主要フォルダを汚染せず、残りのみ別途グループ化",
+    "de-DE": "Hauptordner rein halten; Rest separat gruppieren",
+    "fr-FR": "Dossiers principaux purs ; regrouper le reste à part",
+    "ko-KR": "기존 폴더 유지, 나머지 파일만 별도 그룹화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5726-5740)"
+    ],
+    "$id": 22175,
+    "$reviewed": {
+      "ar-EG": "fb99aeab",
+      "de-DE": "3e8b40e7",
+      "en-US": "c34526fa",
+      "es-ES": "5a51b711",
+      "fr-FR": "295477fc",
+      "ja-JP": "033b8686",
+      "ko-KR": "caa11ce2",
+      "pt-PT": "4a36b281",
+      "ru-RU": "e7d48c07"
+    }
+  },
+  "降级吸收+抱团，全收纳": {
+    "en-US": "Absorb & group all to minimize unclassified",
+    "es-ES": "Absorber y agrupar todo para minimizar sin clasificar",
+    "ar-EG": "استيعاب وتجميع الكل لتقليل الملفات غير المصنفة",
+    "pt-PT": "Absorver e agrupar tudo para minimizar não classificados",
+    "ru-RU": "Распределить и сгруппировать всё, минимум без категории",
+    "ja-JP": "既存フォルダへの吸収とグループ化で未分類を最小化",
+    "de-DE": "Alle Dateien zuordnen & gruppieren, kaum Unsortierte",
+    "fr-FR": "Tout intégrer et regrouper pour minimiser les non classés",
+    "ko-KR": "흡수 및 그룹화로 미분류 파일 최소화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5791-5806)"
+    ],
+    "$id": 22176,
+    "$reviewed": {
+      "ar-EG": "41784972",
+      "de-DE": "176b78ed",
+      "en-US": "0b7f088d",
+      "es-ES": "e68893f4",
+      "fr-FR": "6b0f47fa",
+      "ja-JP": "8596158d",
+      "ko-KR": "1756a3b9",
+      "pt-PT": "d2579525",
+      "ru-RU": "2b4b71f9"
+    }
+  },
+  "🎯 精准严谨：单轮严格按相似度基准聚类，不触发任何降级，未达到阈值的文件全量归入「未归类」": {
+    "en-US": "🎯 Strict: Clusters strictly by the similarity threshold in a single pass with no fallback. Files below the threshold go to \"Unclassified\".",
+    "es-ES": "🎯 Estricto: agrupa estrictamente según el umbral de similitud en una sola pasada, sin relajación. Los archivos por debajo del umbral pasan a «Sin clasificar».",
+    "ar-EG": "🎯 دقيق: يجمّع الملفات بدقة وفق عتبة التشابه في جولة واحدة دون تخفيف، وتُصنّف الملفات دون العتبة ضمن «غير مصنّف».",
+    "pt-PT": "🎯 Rigoroso: agrupa estritamente pelo limite de similaridade numa única passagem, sem relaxamento. Ficheiros abaixo do limite vão para «Não classificados».",
+    "ru-RU": "🎯 Точный: кластеризация строго по порогу сходства за один проход без снижения. Файлы ниже порога попадают в «Без категории».",
+    "ja-JP": "🎯 厳密：類似度基準に基づき1回のみで厳密にクラスタリングし、緩和は行いません。基準未満のファイルはすべて「未分類」に入ります。",
+    "de-DE": "🎯 Präzise: Clustert streng nach dem Ähnlichkeitsschwellenwert in einem Durchgang ohne Lockerung. Dateien unterhalb des Werts landen in „Unklassifiziert“.",
+    "fr-FR": "🎯 Précis : regroupe strictement selon le seuil de similarité en une seule passe, sans assouplissement. Les fichiers sous le seuil vont dans « Non classés ».",
+    "ko-KR": "🎯 정밀: 유사도 기준에 따라 단일 단계로 엄격하게 분류하며 기준을 완화하지 않습니다. 기준 미달 파일은 모두 '미분류'로 이동합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(6691-6758)"
+    ],
+    "$id": 22177,
+    "$reviewed": {
+      "ar-EG": "08b73256",
+      "de-DE": "e0da04b1",
+      "en-US": "f04a9623",
+      "es-ES": "3e6c84f6",
+      "fr-FR": "acbaff1a",
+      "ja-JP": "b851d276",
+      "ko-KR": "0d986fac",
+      "pt-PT": "08fd667c",
+      "ru-RU": "83accb19"
+    }
+  },
+  "精准严谨": {
+    "en-US": "Strict",
+    "es-ES": "Estricto",
+    "ar-EG": "دقيق",
+    "pt-PT": "Rigoroso",
+    "ru-RU": "Точный",
+    "ja-JP": "厳密",
+    "de-DE": "Präzise",
+    "fr-FR": "Précis",
+    "ko-KR": "정밀",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(6883-6891)"
+    ],
+    "$id": 22178,
+    "$reviewed": {
+      "ar-EG": "2d85d0e8",
+      "de-DE": "3b5d73a9",
+      "en-US": "47ed8fde",
+      "es-ES": "86073e4e",
+      "fr-FR": "9f1d958e",
+      "ja-JP": "036a7153",
+      "ko-KR": "f705a801",
+      "pt-PT": "ec5defc8",
+      "ru-RU": "fb9e7e01"
+    }
+  },
+  "⭐ 平衡推荐：多轮阶梯降级且车门焊死，降级文件绝不掺入已有目录，仅自行抱团；同名同路径自然汇入": {
+    "en-US": "⭐ Balanced: Relaxes similarity in stages while keeping existing folders isolated—fallback files never mix into main folders and only form their own groups, merging naturally if names match.",
+    "es-ES": "⭐ Equilibrado: relaja la similitud por etapas manteniendo aisladas las carpetas existentes; los archivos restantes no se mezclan en carpetas principales y solo se agrupan entre sí.",
+    "ar-EG": "⭐ متوازن: يخفّف معيار التشابه على مراحل مع إبقاء المجلدات القائمة معزولة، فلا تختلط الملفات المتبقية بالمجلدات الرئيسية بل تتجمّع فيما بينها فقط.",
+    "pt-PT": "⭐ Equilibrado: relaxa a similaridade por etapas mantendo as pastas existentes isoladas; os ficheiros restantes não se misturam nas pastas principais e apenas se agrupam entre si.",
+    "ru-RU": "⭐ Баланс: поэтапное снижение порога с изоляцией основных папок — оставшиеся файлы не подмешиваются в существующие папки, а группируются отдельно (совпадающие пути объединяются естественно).",
+    "ja-JP": "⭐ バランス：段階的に基準を緩和しつつ既存フォルダを隔離します。残りのファイルは主要フォルダに混ざらず独自にグループ化され、同名パスのみ自然に統合されます。",
+    "de-DE": "⭐ Ausgewogen: Lockert die Ähnlichkeit schrittweise, hält bestehende Ordner aber isoliert — übrige Dateien werden nicht in Hauptordner gemischt, sondern nur separat gruppiert.",
+    "fr-FR": "⭐ Équilibré : assouplit la similarité par étapes tout en isolant les dossiers existants — les fichiers restants ne se mélangent pas aux dossiers principaux et se regroupent entre eux.",
+    "ko-KR": "⭐ 균형: 유사도 기준을 단계적으로 완화하되 기존 폴더는 격리합니다. 나머지 파일은 기존 폴더에 섞이지 않고 별도로 그룹화되며, 동일 경로만 자연스럽게 합쳐집니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(7573-7641)"
+    ],
+    "$id": 22179,
+    "$reviewed": {
+      "ar-EG": "f27282ea",
+      "de-DE": "227cbd15",
+      "en-US": "c2fbcef0",
+      "es-ES": "cb8d6d80",
+      "fr-FR": "670d6962",
+      "ja-JP": "67cda11b",
+      "ko-KR": "582f24a7",
+      "pt-PT": "81d50509",
+      "ru-RU": "5014c6b1"
+    }
+  },
+  "平衡推荐": {
+    "en-US": "Balanced",
+    "es-ES": "Equilibrado",
+    "ar-EG": "متوازن",
+    "pt-PT": "Equilibrado",
+    "ru-RU": "Баланс",
+    "ja-JP": "バランス",
+    "de-DE": "Ausgewogen",
+    "fr-FR": "Équilibré",
+    "ko-KR": "균형",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(7765-7773)"
+    ],
+    "$id": 22180,
+    "$reviewed": {
+      "ar-EG": "fc882c8d",
+      "de-DE": "059ab86d",
+      "en-US": "03342dbb",
+      "es-ES": "091f0ddf",
+      "fr-FR": "4e3141e0",
+      "ja-JP": "b53db1ea",
+      "ko-KR": "45c89bab",
+      "pt-PT": "091f0ddf",
+      "ru-RU": "5266d4a0"
+    }
+  },
+  "📦 全量收纳：阶梯降级双引擎（种子内向吸收 + 剩余抱团），最大化收敛消灭未归类文件": {
+    "en-US": "📦 Complete: Uses staged threshold relaxation to absorb files into existing folders and group the rest, maximizing coverage and minimizing unclassified files.",
+    "es-ES": "📦 Completo: aplica relajación por etapas para absorber archivos en carpetas existentes y agrupar el resto, maximizando la cobertura y reduciendo los archivos sin clasificar.",
+    "ar-EG": "📦 شامل: يستخدم تخفيف العتبة على مراحل لاستيعاب الملفات في المجلدات القائمة وتجميع الباقي، لتحقيق أقصى تغطية وتقليل الملفات غير المصنفة.",
+    "pt-PT": "📦 Completo: usa relaxamento por etapas para absorver ficheiros em pastas existentes e agrupar os restantes, maximizando a cobertura e reduzindo os não classificados.",
+    "ru-RU": "📦 Полный: поэтапное снижение порога с поглощением файлов в существующие папки и группировкой остатка для максимального охвата и минимума неразобранных файлов.",
+    "ja-JP": "📦 全収納：段階的な基準緩和で既存フォルダへの吸収と残りファイルのグループ化を併用し、未分類ファイルを最小限に抑えます。",
+    "de-DE": "📦 Vollständig: Nutzt schrittweise Schwellenwert-Lockerung, um Dateien in bestehende Ordner aufzunehmen und den Rest zu gruppieren — für minimale unklassifizierte Dateien.",
+    "fr-FR": "📦 Complet : utilise un assouplissement par étapes pour intégrer les fichiers aux dossiers existants et regrouper le reste, afin de minimiser les fichiers non classés.",
+    "ko-KR": "📦 전체: 단계적 기준 완화로 기존 폴더 흡수 및 나머지 그룹화를 병행해 미분류 파일을 최소화합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8455-8519)"
+    ],
+    "$id": 22181,
+    "$reviewed": {
+      "ar-EG": "68411c4f",
+      "de-DE": "d8ba5cc1",
+      "en-US": "3acc40b8",
+      "es-ES": "804040a2",
+      "fr-FR": "c536a667",
+      "ja-JP": "573570ef",
+      "ko-KR": "50bbce75",
+      "pt-PT": "29830469",
+      "ru-RU": "5cd66dfb"
+    }
+  },
+  "全量收纳": {
+    "en-US": "Complete",
+    "es-ES": "Completo",
+    "ar-EG": "شامل",
+    "pt-PT": "Completo",
+    "ru-RU": "Полный",
+    "ja-JP": "全収納",
+    "de-DE": "Vollständig",
+    "fr-FR": "Complet",
+    "ko-KR": "전체",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8644-8652)"
+    ],
+    "$id": 22182,
+    "$reviewed": {
+      "ar-EG": "0595c5b1",
+      "de-DE": "25181d34",
+      "en-US": "1f5a1abf",
+      "es-ES": "35e01c79",
+      "fr-FR": "26275ebd",
+      "ja-JP": "d350943d",
+      "ko-KR": "934dd25e",
+      "pt-PT": "35e01c79",
+      "ru-RU": "3f70e411"
+    }
+  },
+  "相似度基准": {
+    "en-US": "Similarity benchmark",
+    "es-ES": "Punto de referencia de similitud",
+    "ar-EG": "معيار التشابه",
+    "pt-PT": "Referência de similaridade",
+    "ru-RU": "эталон сходства",
+    "ja-JP": "類似性ベンチマーク",
+    "de-DE": "Ähnlichkeitsmaßstab",
+    "fr-FR": "Test de similarité",
+    "ko-KR": "유사성 벤치마크",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8913-8922)"
+    ],
+    "$id": 22183,
+    "$reviewed": {
+      "ar-EG": "71f4ffc7",
+      "de-DE": "19e65540",
+      "en-US": "f16350c5",
+      "es-ES": "c96c81e6",
+      "fr-FR": "e384d802",
+      "ja-JP": "344d2439",
+      "ko-KR": "0cddd411",
+      "pt-PT": "c316657c",
+      "ru-RU": "71833b34"
+    }
+  },
+  "松散": {
+    "en-US": "Loose",
+    "es-ES": "Perder",
+    "ar-EG": "مرتخي",
+    "pt-PT": "Solto",
+    "ru-RU": "свободный",
+    "ja-JP": "ゆるい",
+    "de-DE": "Lose",
+    "fr-FR": "Lâche",
+    "ko-KR": "헐렁한",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9437-9443)"
+    ],
+    "$id": 22014,
+    "$reviewed": {
+      "ar-EG": "80e48587",
+      "de-DE": "44cae1f1",
+      "en-US": "1634c464",
+      "es-ES": "b8c14299",
+      "fr-FR": "aac2d275",
+      "ja-JP": "6219276b",
+      "ko-KR": "2a1288a0",
+      "pt-PT": "46d5fec8",
+      "ru-RU": "5e7d78cd"
+    }
+  },
+  "精细": {
+    "en-US": "Fine",
+    "es-ES": "Bien",
+    "ar-EG": "بخير",
+    "pt-PT": "Multar",
+    "ru-RU": "отлично",
+    "ja-JP": "大丈夫",
+    "de-DE": "Bußgeld",
+    "fr-FR": "Bien",
+    "ko-KR": "괜찮은",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9520-9526)"
+    ],
+    "$id": 22184,
+    "$reviewed": {
+      "ar-EG": "3a134903",
+      "de-DE": "4e5a16ff",
+      "en-US": "226d7ec9",
+      "es-ES": "638d1029",
+      "fr-FR": "638d1029",
+      "ja-JP": "b4e6d4a5",
+      "ko-KR": "c5ca3d61",
+      "pt-PT": "21da6e26",
+      "ru-RU": "68a77ea3"
+    }
+  },
+  "目录层级深度": {
+    "en-US": "Directory hierarchy depth",
+    "es-ES": "Profundidad de la jerarquía de directorios",
+    "ar-EG": "عمق التسلسل الهرمي للدليل",
+    "pt-PT": "Profundidade da hierarquia de diretórios",
+    "ru-RU": "Глубина иерархии каталогов",
+    "ja-JP": "ディレクトリ階層の深さ",
+    "de-DE": "Tiefe der Verzeichnishierarchie",
+    "fr-FR": "Profondeur de la hiérarchie des répertoires",
+    "ko-KR": "디렉터리 계층 구조 깊이",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9764-9774)"
+    ],
+    "$id": 22022,
+    "$reviewed": {
+      "ar-EG": "ae7a402d",
+      "de-DE": "9a9256b3",
+      "en-US": "c6a4060b",
+      "es-ES": "ff5b4f07",
+      "fr-FR": "8b394807",
+      "ja-JP": "80dff73a",
+      "ko-KR": "a4634bfb",
+      "pt-PT": "6b4c787b",
+      "ru-RU": "5385528b"
+    }
+  },
+  "默认": {
+    "en-US": "Default",
+    "es-ES": "Por defecto",
+    "ar-EG": "تقصير",
+    "pt-PT": "Padrão",
+    "ru-RU": "по умолчанию",
+    "ja-JP": "デフォルト",
+    "de-DE": "Standard",
+    "fr-FR": "Défaut",
+    "ko-KR": "기본",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(10288-10294)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11121-11127)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11960-11966)"
+    ],
+    "$id": 22023,
+    "$reviewed": {
+      "ar-EG": "b9024e69",
+      "de-DE": "2dfa6607",
+      "en-US": "808d7dca",
+      "es-ES": "577cdf5a",
+      "fr-FR": "47456751",
+      "ja-JP": "97da98f2",
+      "ko-KR": "7f1d8c41",
+      "pt-PT": "d8e00743",
+      "ru-RU": "0d558f8d"
+    }
+  },
+  "根目录数上限": {
+    "en-US": "Maximum number of root directories",
+    "es-ES": "Número máximo de directorios raíz",
+    "ar-EG": "الحد الأقصى لعدد الدلائل الجذر",
+    "pt-PT": "Número máximo de diretórios raiz",
+    "ru-RU": "Максимальное количество корневых каталогов",
+    "ja-JP": "ルートディレクトリの最大数",
+    "de-DE": "Maximale Anzahl von Stammverzeichnissen",
+    "fr-FR": "Nombre maximum de répertoires racine",
+    "ko-KR": "최대 루트 디렉터리 수",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(10561-10571)"
+    ],
+    "$id": 22024,
+    "$reviewed": {
+      "ar-EG": "732455cd",
+      "de-DE": "a6f3dc68",
+      "en-US": "cfa85861",
+      "es-ES": "b0376c50",
+      "fr-FR": "79513bdd",
+      "ja-JP": "9928890f",
+      "ko-KR": "452613e1",
+      "pt-PT": "4cca445b",
+      "ru-RU": "de60c623"
+    }
+  },
+  "子目录数上限": {
+    "en-US": "Maximum number of subdirectories",
+    "es-ES": "Número máximo de subdirectorios",
+    "ar-EG": "الحد الأقصى لعدد الدلائل الفرعية",
+    "pt-PT": "Número máximo de subdiretórios",
+    "ru-RU": "Максимальное количество подкаталогов",
+    "ja-JP": "サブディレクトリの最大数",
+    "de-DE": "Maximale Anzahl an Unterverzeichnissen",
+    "fr-FR": "Nombre maximum de sous-répertoires",
+    "ko-KR": "최대 하위 디렉터리 수",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11395-11405)"
+    ],
+    "$id": 22025,
+    "$reviewed": {
+      "ar-EG": "c50d39e6",
+      "de-DE": "536d06be",
+      "en-US": "939bf079",
+      "es-ES": "c0418632",
+      "fr-FR": "863ba40f",
+      "ja-JP": "266b4396",
+      "ko-KR": "95762f32",
+      "pt-PT": "cdaa89fb",
+      "ru-RU": "48f0f354"
+    }
+  },
+  "新文件自动按此结构归类": {
+    "en-US": "New files are automatically classified according to this structure",
+    "es-ES": "Los archivos nuevos se clasifican automáticamente según esta estructura.",
+    "ar-EG": "يتم تصنيف الملفات الجديدة تلقائيًا وفقًا لهذا الهيكل",
+    "pt-PT": "Os novos ficheiros são classificados automaticamente segundo esta estrutura",
+    "ru-RU": "Новые файлы автоматически классифицируются в соответствии с этой структурой.",
+    "ja-JP": "新しいファイルはこの構造に従って自動的に分類されます",
+    "de-DE": "Neue Dateien werden automatisch nach dieser Struktur klassifiziert",
+    "fr-FR": "Les nouveaux fichiers sont automatiquement classés selon cette structure",
+    "ko-KR": "새 파일은 이 구조에 따라 자동으로 분류됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(12492-12507)"
+    ],
+    "$id": 33561,
+    "$reviewed": {
+      "ar-EG": "09fb2ea0",
+      "de-DE": "cea2da4b",
+      "en-US": "d11cac6a",
+      "es-ES": "5b0658e5",
+      "fr-FR": "f8017114",
+      "ja-JP": "27a08f25",
+      "ko-KR": "2578e937",
+      "pt-PT": "dd8529a6",
+      "ru-RU": "380bee44"
+    }
+  },
+  "已手动微调目录树，重新聚类将自动融合保留修改。": {
+    "en-US": "The directory tree has been manually fine-tuned, and reclustering will automatically incorporate retained modifications.",
+    "es-ES": "El árbol de directorios se ha ajustado manualmente y el reagrupamiento incorporará automáticamente las modificaciones retenidas.",
+    "ar-EG": "لقد تم ضبط شجرة الدليل يدويًا، وسوف تتضمن عملية إعادة التجميع تلقائيًا التعديلات التي تم الاحتفاظ بها.",
+    "pt-PT": "A árvore de diretórios foi ajustada manualmente e o reagrupamento incorporará automaticamente as modificações retidas.",
+    "ru-RU": "Дерево каталогов было настроено вручную, а повторная кластеризация автоматически включит сохраненные изменения.",
+    "ja-JP": "ディレクトリ ツリーは手動で微調整されており、再クラスタリングでは保持された変更が自動的に組み込まれます。",
+    "de-DE": "Der Verzeichnisbaum wurde manuell verfeinert und beim Reclustering werden beibehaltene Änderungen automatisch übernommen.",
+    "fr-FR": "L'arborescence des répertoires a été affinée manuellement et le reclustering intégrera automatiquement les modifications conservées.",
+    "ko-KR": "디렉터리 트리는 수동으로 미세 조정되었으며 리클러스터링에는 유지된 수정 사항이 자동으로 통합됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(12959-12986)"
+    ],
+    "$id": 22273,
+    "$reviewed": {
+      "ar-EG": "1815bc2f",
+      "de-DE": "277ecd41",
+      "en-US": "b2967184",
+      "es-ES": "6410d797",
+      "fr-FR": "44c72ab1",
+      "ja-JP": "0c233a92",
+      "ko-KR": "91bd04a6",
+      "pt-PT": "4d15de96",
+      "ru-RU": "06c78397"
+    }
+  },
+  "清空微调": {
+    "en-US": "Clear spinner",
+    "es-ES": "Borrar hilandero",
+    "ar-EG": "سبينر واضح",
+    "pt-PT": "Girador claro",
+    "ru-RU": "Очистить спиннер",
+    "ja-JP": "クリアスピナー",
+    "de-DE": "Klarer Spinner",
+    "fr-FR": "Effacer la roulette",
+    "ko-KR": "스피너 지우기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(13230-13238)"
+    ],
+    "$id": 22274,
+    "$reviewed": {
+      "ar-EG": "aa942d18",
+      "de-DE": "1c99293d",
+      "en-US": "b7808be8",
+      "es-ES": "90696a48",
+      "fr-FR": "fe8649f5",
+      "ja-JP": "dd9695b3",
+      "ko-KR": "91450c36",
+      "pt-PT": "7383e3ff",
+      "ru-RU": "69a75d19"
+    }
+  },
+  "生成结果目录树": {
+    "en-US": "Generate result directory tree",
+    "es-ES": "Generar árbol de directorio de resultados",
+    "ar-EG": "توليد شجرة دليل النتائج",
+    "pt-PT": "Gerar árvore de directórios de resultados",
+    "ru-RU": "Сгенерировать результирующее дерево каталогов",
+    "ja-JP": "結果ディレクトリツリーの生成",
+    "de-DE": "Ergebnisverzeichnisbaum generieren",
+    "fr-FR": "Générer l'arborescence des répertoires de résultats",
+    "ko-KR": "결과 디렉토리 트리 생성",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(1858-1869)"
+    ],
+    "$id": 21538,
+    "$reviewed": {
+      "ar-EG": "7a938828",
+      "de-DE": "9a71e9e3",
+      "en-US": "e1a8544b",
+      "es-ES": "a312efea",
+      "fr-FR": "a08a0f8f",
+      "ja-JP": "a0a9e7e8",
+      "ko-KR": "41d864a3",
+      "pt-PT": "4d681965",
+      "ru-RU": "d709b06d"
+    }
+  },
+  "按偏好重排": {
+    "en-US": "Rearrange by preference",
+    "es-ES": "Reorganizar por preferencia",
+    "ar-EG": "إعادة الترتيب حسب التفضيل",
+    "pt-PT": "Reorganizar por preferência",
+    "ru-RU": "Переупорядочить по предпочтениям",
+    "ja-JP": "好みに合わせて並べ替えます",
+    "de-DE": "Nach Wunsch neu anordnen",
+    "fr-FR": "Réorganiser par préférence",
+    "ko-KR": "선호도에 따라 재배열",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(2636-2645)"
+    ],
+    "$id": 33562,
+    "$reviewed": {
+      "ar-EG": "bb3a6935",
+      "de-DE": "538a64c6",
+      "en-US": "c8e0bd42",
+      "es-ES": "e5b63df0",
+      "fr-FR": "b136e2de",
+      "ja-JP": "47350e89",
+      "ko-KR": "71fde825",
+      "pt-PT": "111e64b8",
+      "ru-RU": "a0fca8a1"
+    }
+  },
+  "撤销优化": {
+    "en-US": "Undo optimization",
+    "es-ES": "Deshacer optimización",
+    "ar-EG": "التراجع عن التحسين",
+    "pt-PT": "Desfazer otimização",
+    "ru-RU": "Отменить оптимизацию",
+    "ja-JP": "最適化を元に戻す",
+    "de-DE": "Optimierung rückgängig machen",
+    "fr-FR": "Annuler l'optimisation",
+    "ko-KR": "최적화 취소",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3019-3027)"
+    ],
+    "$id": 33563,
+    "$reviewed": {
+      "ar-EG": "4754ee06",
+      "de-DE": "d586da32",
+      "en-US": "ec7c6596",
+      "es-ES": "c36a84a3",
+      "fr-FR": "e5448361",
+      "ja-JP": "40c50565",
+      "ko-KR": "ed9589c6",
+      "pt-PT": "a91e0b73",
+      "ru-RU": "fbe82a04"
+    }
+  },
+  "请先在设置中启用 AI 文本模型后再优化目录名": {
+    "en-US": "Please enable the AI text model in the settings before optimizing the directory name.",
+    "es-ES": "Habilite el modelo de texto AI en la configuración antes de optimizar el nombre del directorio.",
+    "ar-EG": "يرجى تمكين نموذج النص AI في الإعدادات قبل تحسين اسم الدليل.",
+    "pt-PT": "Ative primeiro o modelo de texto de IA nas definições antes de otimizar os nomes dos diretórios.",
+    "ru-RU": "Пожалуйста, включите текстовую модель AI в настройках перед оптимизацией имени каталога.",
+    "ja-JP": "ディレクトリ名を最適化する前に、設定でAIテキストモデルを有効にしてください。",
+    "de-DE": "Bitte aktivieren Sie das AI-Textmodell in den Einstellungen, bevor Sie den Verzeichnisnamen optimieren.",
+    "fr-FR": "Veuillez activer le modèle de texte AI dans les paramètres avant d'optimiser le nom du répertoire.",
+    "ko-KR": "디렉터리 이름을 최적화하기 전에 설정에서 AI 텍스트 모델을 활성화하십시오.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3374-3401)"
+    ],
+    "$id": 33564,
+    "$reviewed": {
+      "ar-EG": "766a72f1",
+      "de-DE": "d03e3f72",
+      "en-US": "2caab883",
+      "es-ES": "2d20f7a1",
+      "fr-FR": "d884dbe7",
+      "ja-JP": "d138a7eb",
+      "ko-KR": "4c89167a",
+      "pt-PT": "d65bfed3",
+      "ru-RU": "34905c13"
+    }
+  },
+  "使用 AI 优化目录名称，不改变文件归属": {
+    "en-US": "Use AI to optimize directory names without changing file placement",
+    "es-ES": "Use la IA para optimizar los nombres de directorios sin cambiar la ubicación de los archivos",
+    "ar-EG": "استخدم الذكاء الاصطناعي لتحسين أسماء الأدلة دون تغيير تصنيف الملفات",
+    "pt-PT": "Use IA para otimizar os nomes dos diretórios sem alterar a colocação dos ficheiros",
+    "ru-RU": "Использовать ИИ для оптимизации имён каталогов без изменения распределения файлов",
+    "ja-JP": "AI でディレクトリ名を最適化（ファイルの振り分け先は変更しません）",
+    "de-DE": "Verzeichnisnamen mit KI optimieren, ohne die Dateizuordnung zu ändern",
+    "fr-FR": "Utiliser l'IA pour optimiser les noms des répertoires sans modifier le classement des fichiers",
+    "ko-KR": "AI로 디렉터리 이름 최적화(파일 분류 위치는 변경하지 않음)",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3421-3445)"
+    ],
+    "$id": 33565,
+    "$reviewed": {
+      "ar-EG": "dd5787ad",
+      "de-DE": "6f7a4ae4",
+      "en-US": "3c498335",
+      "es-ES": "70b9ff81",
+      "fr-FR": "753a44e3",
+      "ja-JP": "0f62bcf8",
+      "ko-KR": "7a3f5900",
+      "pt-PT": "0755c445",
+      "ru-RU": "14b4976b"
+    }
+  },
+  "正在优化...": {
+    "en-US": "Optimizing...",
+    "es-ES": "Optimizando...",
+    "ar-EG": "جارٍ التحسين...",
+    "pt-PT": "A otimizar...",
+    "ru-RU": "Оптимизация...",
+    "ja-JP": "最適化中...",
+    "de-DE": "Optimierung...",
+    "fr-FR": "Optimisation...",
+    "ko-KR": "최적화 중...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3679-3690)"
+    ],
+    "$id": 33566,
+    "$reviewed": {
+      "ar-EG": "5d746eef",
+      "de-DE": "39a9399a",
+      "en-US": "c7084bd4",
+      "es-ES": "20bf58a8",
+      "fr-FR": "11d50548",
+      "ja-JP": "590f07a7",
+      "ko-KR": "63fcc791",
+      "pt-PT": "bbf02291",
+      "ru-RU": "2456be94"
+    }
+  },
+  "优化目录名": {
+    "en-US": "Optimize directory names",
+    "es-ES": "Optimizar el nombre del directorio",
+    "ar-EG": "تحسين أسماء الدليل",
+    "pt-PT": "Otimizar nomes de diretório",
+    "ru-RU": "Оптимизировать имена каталогов",
+    "ja-JP": "ディレクトリ名を最適化する",
+    "de-DE": "Verzeichnisnamen optimieren",
+    "fr-FR": "Optimiser les noms de répertoires",
+    "ko-KR": "디렉터리 이름 최적화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3694-3703)"
+    ],
+    "$id": 33567,
+    "$reviewed": {
+      "ar-EG": "23531197",
+      "de-DE": "2bf6fbb7",
+      "en-US": "1f5812f7",
+      "es-ES": "1d70c7e9",
+      "fr-FR": "95f215fe",
+      "ja-JP": "5c77875f",
+      "ko-KR": "6cf96dd6",
+      "pt-PT": "4183a72c",
+      "ru-RU": "cdb688f5"
+    }
+  },
+  "正在智能整理目录...": {
+    "en-US": "Intelligently organizing the directory...",
+    "es-ES": "Organizando inteligentemente el directorio...",
+    "ar-EG": "تنظيم الدليل بذكاء...",
+    "pt-PT": "A organizar o diretório de forma inteligente...",
+    "ru-RU": "Грамотная организация каталога...",
+    "ja-JP": "ディレクトリを賢く整理する...",
+    "de-DE": "Das Verzeichnis intelligent organisieren...",
+    "fr-FR": "Organisation intelligente du répertoire en cours...",
+    "ko-KR": "디렉토리를 지능적으로 정리합니다...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4125-4140)"
+    ],
+    "$id": 33568,
+    "$reviewed": {
+      "ar-EG": "8597422d",
+      "de-DE": "8995926a",
+      "en-US": "fa35f84a",
+      "es-ES": "651c98c1",
+      "fr-FR": "fc903f44",
+      "ja-JP": "eeb85f6e",
+      "ko-KR": "51cb4efd",
+      "pt-PT": "bae21b47",
+      "ru-RU": "ff75ed89"
+    }
+  },
+  "未生成有效聚类": {
+    "en-US": "No valid cluster was generated",
+    "es-ES": "No se generó ningún clúster válido",
+    "ar-EG": "لم يتم إنشاء مجموعة صالحة",
+    "pt-PT": "Nenhum cluster válido foi gerado",
+    "ru-RU": "Не был создан допустимый кластер",
+    "ja-JP": "有効なクラスターが生成されませんでした",
+    "de-DE": "Es wurde kein gültiger Cluster generiert",
+    "fr-FR": "Aucun cluster valide n'a été généré",
+    "ko-KR": "유효한 클러스터가 생성되지 않았습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4590-4601)"
+    ],
+    "$id": 21541,
+    "$reviewed": {
+      "ar-EG": "70177e08",
+      "de-DE": "15ed8b3a",
+      "en-US": "78df6964",
+      "es-ES": "f8814e71",
+      "fr-FR": "790b8557",
+      "ja-JP": "76c8fd0c",
+      "ko-KR": "6b922c5f",
+      "pt-PT": "5d779765",
+      "ru-RU": "f70ee9b8"
+    }
+  },
+  "重试聚类": {
+    "en-US": "Retry clustering",
+    "es-ES": "Reintentar la agrupación en clústeres",
+    "ar-EG": "إعادة محاولة التجميع",
+    "pt-PT": "Repetir agrupamento",
+    "ru-RU": "Повторите попытку кластеризации",
+    "ja-JP": "クラスタリングの再試行",
+    "de-DE": "Clustering wiederholen",
+    "fr-FR": "Réessayer le clustering",
+    "ko-KR": "클러스터링 재시도",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4882-4890)"
+    ],
+    "$id": 21542,
+    "$reviewed": {
+      "ar-EG": "de211543",
+      "de-DE": "04ced1ff",
+      "en-US": "9f486f54",
+      "es-ES": "92a6e7e2",
+      "fr-FR": "cf26deb1",
+      "ja-JP": "549fe1aa",
+      "ko-KR": "cc176bb6",
+      "pt-PT": "68a0f44f",
+      "ru-RU": "bef62333"
+    }
+  },
+  "暂无目录数据，请点击左侧重新生成聚类": {
+    "en-US": "There is no catalog data, please click on the left to regenerate the cluster",
+    "es-ES": "No hay datos de catálogo, haga clic a la izquierda para regenerar el clúster",
+    "ar-EG": "لا توجد بيانات كتالوج ، يرجى النقر على اليسار لتجديد الكتلة",
+    "pt-PT": "Não há dados de catálogo, clique à esquerda para regenerar o cluster",
+    "ru-RU": "Нет данных каталога, пожалуйста, нажмите слева, чтобы восстановить кластер",
+    "ja-JP": "カタログデータはありませんので、左をクリックしてクラスタを再生成してください",
+    "de-DE": "Es gibt keine Katalogdaten, bitte klicken Sie links, um den Cluster neu zu generieren",
+    "fr-FR": "Il n'y a pas de données de catalogue, veuillez cliquer sur la gauche pour régénérer le cluster",
+    "ko-KR": "카탈로그 데이터가 없으므로 클러스터를 다시 생성하려면 왼쪽을 클릭하십시오",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(5963-5985)"
+    ],
+    "$id": 21543,
+    "$reviewed": {
+      "ar-EG": "7d4e96d4",
+      "de-DE": "b1fab158",
+      "en-US": "1cbd6115",
+      "es-ES": "28823964",
+      "fr-FR": "839c3cd8",
+      "ja-JP": "3661bc92",
+      "ko-KR": "de01567e",
+      "pt-PT": "90a4b015",
+      "ru-RU": "c401b2c2"
+    }
+  },
+  "目录名称不能包含斜杠字符": {
+    "en-US": "Directory names cannot contain slash characters",
+    "es-ES": "Los nombres de directorio no pueden contener caracteres de barra",
+    "ar-EG": "لا يمكن أن تحتوي أسماء الدليل على أحرف مائلة",
+    "pt-PT": "Os nomes de diretório não podem conter caracteres de barra",
+    "ru-RU": "Имена каталогов не могут содержать символы косой черты.",
+    "ja-JP": "ディレクトリ名にはスラッシュ文字を含めることはできません",
+    "de-DE": "Verzeichnisnamen dürfen keine Schrägstriche enthalten",
+    "fr-FR": "Les noms de répertoire ne peuvent pas contenir de barres obliques",
+    "ko-KR": "디렉터리 이름에는 슬래시 문자를 포함할 수 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(2646-2662)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(7883-7899)"
+    ],
+    "$id": 22268,
+    "$reviewed": {
+      "ar-EG": "f40c0022",
+      "de-DE": "ba4e177f",
+      "en-US": "a89f958e",
+      "es-ES": "f50a5590",
+      "fr-FR": "68a3caf3",
+      "ja-JP": "9e4a9844",
+      "ko-KR": "554e3ab8",
+      "pt-PT": "35b19a98",
+      "ru-RU": "d3fa70a0"
+    }
+  },
+  "已达到最大目录数量上限": {
+    "en-US": "The maximum number of directories has been reached",
+    "es-ES": "Se ha alcanzado el número máximo de directorios.",
+    "ar-EG": "تم الوصول إلى الحد الأقصى لعدد الدلائل",
+    "pt-PT": "O número máximo de diretórios foi atingido",
+    "ru-RU": "Достигнуто максимальное количество каталогов",
+    "ja-JP": "ディレクトリの最大数に達しました",
+    "de-DE": "Die maximale Anzahl an Verzeichnissen wurde erreicht",
+    "fr-FR": "Le nombre maximum de répertoires a été atteint",
+    "ko-KR": "최대 디렉터리 수에 도달했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(8262-8277)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9935-9950)"
+    ],
+    "$id": 22269,
+    "$reviewed": {
+      "ar-EG": "23a4d5a0",
+      "de-DE": "9f85331e",
+      "en-US": "4fbc14fc",
+      "es-ES": "4d1ed283",
+      "fr-FR": "7a1b94ab",
+      "ja-JP": "828cdfb2",
+      "ko-KR": "aedde80b",
+      "pt-PT": "e01d2510",
+      "ru-RU": "5d2a26df"
+    }
+  },
+  "已自动调整滑块目录数量以适应新增加的目录": {
+    "en-US": "The number of slider directories has been automatically adjusted to accommodate the newly added directories",
+    "es-ES": "La cantidad de directorios deslizantes se ha ajustado automáticamente para adaptarse a los directorios recién agregados.",
+    "ar-EG": "تم ضبط عدد أدلة شريط التمرير تلقائيًا لاستيعاب الدلائل المضافة حديثًا",
+    "pt-PT": "O número de diretórios do controle deslizante foi ajustado automaticamente para acomodar os diretórios recém-adicionados",
+    "ru-RU": "Количество каталогов ползунков было автоматически скорректировано с учетом вновь добавленных каталогов.",
+    "ja-JP": "スライダー ディレクトリの数は、新しく追加されたディレクトリに合わせて自動的に調整されます。",
+    "de-DE": "Die Anzahl der Slider-Verzeichnisse wurde automatisch angepasst, um die neu hinzugefügten Verzeichnisse aufzunehmen",
+    "fr-FR": "Le nombre de répertoires de curseurs a été automatiquement ajusté pour s'adapter aux répertoires nouvellement ajoutés",
+    "ko-KR": "새로 추가된 디렉토리를 수용하도록 슬라이더 디렉토리 수가 자동으로 조정되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(11533-11557)",
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9140-9164)"
+    ],
+    "$id": 22270,
+    "$reviewed": {
+      "ar-EG": "29058957",
+      "de-DE": "496f88e1",
+      "en-US": "9f9a4aa2",
+      "es-ES": "a961ff2d",
+      "fr-FR": "d8401cd0",
+      "ja-JP": "9adf0e8f",
+      "ko-KR": "e8e6b553",
+      "pt-PT": "6bab69ee",
+      "ru-RU": "4f2044dc"
+    }
+  },
+  "已达到最大目录层级上限": {
+    "en-US": "Maximum directory level limit reached",
+    "es-ES": "Se alcanzó el límite máximo de nivel de directorio",
+    "ar-EG": "تم الوصول إلى الحد الأقصى لمستوى الدليل",
+    "pt-PT": "Limite máximo de nível de diretório atingido",
+    "ru-RU": "Достигнут максимальный предел уровня каталога",
+    "ja-JP": "ディレクトリレベルの最大制限に達しました",
+    "de-DE": "Maximale Grenze auf Verzeichnisebene erreicht",
+    "fr-FR": "Limite maximale du niveau de répertoire atteinte",
+    "ko-KR": "최대 디렉터리 수준 제한에 도달했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9836-9851)"
+    ],
+    "$id": 22271,
+    "$reviewed": {
+      "ar-EG": "090cce80",
+      "de-DE": "a5bade80",
+      "en-US": "00ed82bc",
+      "es-ES": "272db73c",
+      "fr-FR": "4c87b490",
+      "ja-JP": "ed16e367",
+      "ko-KR": "877cbc78",
+      "pt-PT": "ae1bd0d4",
+      "ru-RU": "4e6144d1"
+    }
+  },
+  "已解锁文件，下次重新聚类时将交还 AI 自动整理": {
+    "en-US": "Unlocked files will be returned to AI automatic sorting the next time they are re-clustered",
+    "es-ES": "Los archivos desbloqueados volverán a la clasificación automática de IA la próxima vez que se vuelvan a agrupar",
+    "ar-EG": "سيتم إرجاع الملفات غير المؤمنة إلى الفرز التلقائي بالذكاء الاصطناعي في المرة التالية التي يتم فيها إعادة تجميعها",
+    "pt-PT": "Os arquivos desbloqueados retornarão à classificação automática de IA na próxima vez que forem agrupados novamente",
+    "ru-RU": "Разблокированные файлы будут возвращены в автоматическую сортировку AI при следующей повторной кластеризации.",
+    "ja-JP": "ロックが解除されたファイルは、次回再クラスタリングされるときに AI 自動ソートに戻されます。",
+    "de-DE": "Entsperrte Dateien werden bei der nächsten Neugruppierung wieder an die automatische KI-Sortierung zurückgegeben",
+    "fr-FR": "Les fichiers déverrouillés seront renvoyés au tri automatique de l'IA la prochaine fois qu'ils seront regroupés",
+    "ko-KR": "잠금 해제된 파일은 다음에 다시 클러스터링될 때 AI 자동 정렬로 반환됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(15204-15232)"
+    ],
+    "$id": 22272,
+    "$reviewed": {
+      "ar-EG": "8d4d3507",
+      "de-DE": "4a745bf3",
+      "en-US": "c559f7be",
+      "es-ES": "a571cf0d",
+      "fr-FR": "e3527882",
+      "ja-JP": "30d66247",
+      "ko-KR": "05b4f620",
+      "pt-PT": "497fd5ec",
+      "ru-RU": "b0865d78"
     }
   },
   "模型正在切换中，请等待": {
@@ -20395,1496 +21885,6 @@
       "ko-KR": "af6a488b",
       "pt-PT": "2e718540",
       "ru-RU": "e9330052"
-    }
-  },
-  "按年份与财务类型归类": {
-    "en-US": "Classified by year and financial type",
-    "es-ES": "Clasificados por año y tipo financiero",
-    "ar-EG": "مصنفة حسب السنة والنوع المالي",
-    "pt-PT": "Classificado por ano e tipo financeiro",
-    "ru-RU": "Классификация по годам и финансовым типам",
-    "ja-JP": "年度と財務タイプごとに分類",
-    "de-DE": "Geordnet nach Jahr und Finanzart",
-    "fr-FR": "Classé par année et type financier",
-    "ko-KR": "연도별, 금융유형별 분류",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1009-1023)"
-    ],
-    "$id": 22007,
-    "$reviewed": {
-      "ar-EG": "281d87ef",
-      "de-DE": "6f997240",
-      "en-US": "e45dee48",
-      "es-ES": "d179d03c",
-      "fr-FR": "637a7bc2",
-      "ja-JP": "22f7ca6f",
-      "ko-KR": "92a192e6",
-      "pt-PT": "e6cd2a56",
-      "ru-RU": "6f1a025b"
-    }
-  },
-  "按项目与设计稿归档": {
-    "en-US": "Archive by project and design draft",
-    "es-ES": "Archivo por proyecto y borrador de diseño.",
-    "ar-EG": "الأرشفة حسب المشروع ومسودة التصميم",
-    "pt-PT": "Arquivo por projeto e rascunho de design",
-    "ru-RU": "Архив по проектам и дизайн-проектам",
-    "ja-JP": "プロジェクトおよびデザインドラフトごとにアーカイブ",
-    "de-DE": "Archiv nach Projekt und Entwurfsentwurf",
-    "fr-FR": "Archiver par projet et ébauche de conception",
-    "ko-KR": "프로젝트 및 설계 초안별로 보관",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1030-1043)"
-    ],
-    "$id": 22008,
-    "$reviewed": {
-      "ar-EG": "e48806a9",
-      "de-DE": "f8e1379b",
-      "en-US": "328d280a",
-      "es-ES": "2a9f5d07",
-      "fr-FR": "ee1dca88",
-      "ja-JP": "000afba6",
-      "ko-KR": "d98df896",
-      "pt-PT": "c6fe0049",
-      "ru-RU": "4b6dcc68"
-    }
-  },
-  "个人学习与技术笔记": {
-    "en-US": "Personal study and technical notes",
-    "es-ES": "Estudio personal y notas técnicas.",
-    "ar-EG": "الدراسة الشخصية والملاحظات الفنية",
-    "pt-PT": "Estudo pessoal e notas técnicas",
-    "ru-RU": "Личное изучение и технические заметки",
-    "ja-JP": "個人的な研究と技術的なメモ",
-    "de-DE": "Persönliche Studie und technische Hinweise",
-    "fr-FR": "Etude personnelle et notes techniques",
-    "ko-KR": "개인 연구 및 기술 노트",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1050-1063)"
-    ],
-    "$id": 22009,
-    "$reviewed": {
-      "ar-EG": "5c483c8c",
-      "de-DE": "a4eaa1bb",
-      "en-US": "6637f01d",
-      "es-ES": "ef442ef3",
-      "fr-FR": "f37efe55",
-      "ja-JP": "96e5dcd5",
-      "ko-KR": "6393649f",
-      "pt-PT": "bf0a8488",
-      "ru-RU": "99073a7f"
-    }
-  },
-  "合同与商务往来凭据": {
-    "en-US": "Contracts and business dealings documents",
-    "es-ES": "Contratos y documentos de negocios.",
-    "ar-EG": "وثائق العقود والمعاملات التجارية",
-    "pt-PT": "Contratos e documentos de negociações comerciais",
-    "ru-RU": "Контракты и деловые документы",
-    "ja-JP": "契約書や取引書類",
-    "de-DE": "Verträge und Geschäftsunterlagen",
-    "fr-FR": "Contrats et documents de relations commerciales",
-    "ko-KR": "계약서 및 사업 거래 문서",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1070-1083)"
-    ],
-    "$id": 22010,
-    "$reviewed": {
-      "ar-EG": "57731ebf",
-      "de-DE": "a79750b5",
-      "en-US": "3294118a",
-      "es-ES": "ee0aa737",
-      "fr-FR": "b90d94b3",
-      "ja-JP": "99d5ba48",
-      "ko-KR": "a68559e4",
-      "pt-PT": "0630d12e",
-      "ru-RU": "542a927c"
-    }
-  },
-  "媒体素材与拍摄产出": {
-    "en-US": "Media materials and filming output",
-    "es-ES": "Materiales multimedia y resultados de filmación.",
-    "ar-EG": "المواد الإعلامية والمخرجات التصويرية",
-    "pt-PT": "Materiais de mídia e produção de filmagem",
-    "ru-RU": "Медиа-материалы и кинопродукция",
-    "ja-JP": "メディア素材と撮影出力",
-    "de-DE": "Medienmaterialien und Dreharbeiten",
-    "fr-FR": "Matériel médiatique et résultats de tournage",
-    "ko-KR": "미디어 자료 및 촬영 결과물",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1090-1103)"
-    ],
-    "$id": 22011,
-    "$reviewed": {
-      "ar-EG": "c5c85a57",
-      "de-DE": "3f4c1813",
-      "en-US": "40441f3d",
-      "es-ES": "45c16bbb",
-      "fr-FR": "dfbb6e1f",
-      "ja-JP": "045eed06",
-      "ko-KR": "7336c74f",
-      "pt-PT": "a10ba7cc",
-      "ru-RU": "943f3cc3"
-    }
-  },
-  "会议纪要与周报总结": {
-    "en-US": "Meeting minutes and weekly summary",
-    "es-ES": "Actas de reuniones y resumen semanal",
-    "ar-EG": "محضر الاجتماع والملخص الأسبوعي",
-    "pt-PT": "Atas de reunião e resumo semanal",
-    "ru-RU": "Протоколы совещаний и итоги за неделю",
-    "ja-JP": "会議の議事録と週ごとの概要",
-    "de-DE": "Sitzungsprotokoll und wöchentliche Zusammenfassung",
-    "fr-FR": "Procès-verbaux de réunion et résumé hebdomadaire",
-    "ko-KR": "회의록 및 주간 요약",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1110-1123)"
-    ],
-    "$id": 22012,
-    "$reviewed": {
-      "ar-EG": "09efa486",
-      "de-DE": "dfbbb8f9",
-      "en-US": "e13d7073",
-      "es-ES": "75877ca6",
-      "fr-FR": "7083730c",
-      "ja-JP": "c8d7c0db",
-      "ko-KR": "a95da962",
-      "pt-PT": "7778a31f",
-      "ru-RU": "3a2eb21c"
-    }
-  },
-  "精细匹配": {
-    "en-US": "Fine match",
-    "es-ES": "Buen partido",
-    "ar-EG": "مباراة جيدة",
-    "pt-PT": "Boa combinação",
-    "ru-RU": "прекрасная пара",
-    "ja-JP": "ファインマッチ",
-    "de-DE": "Feine Übereinstimmung",
-    "fr-FR": "Bon match",
-    "ko-KR": "좋은 일치",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1237-1245)"
-    ],
-    "$id": 22170,
-    "$reviewed": {
-      "ar-EG": "f7897e0a",
-      "de-DE": "43822d29",
-      "en-US": "69b5b4e0",
-      "es-ES": "4881c69e",
-      "fr-FR": "a394256c",
-      "ja-JP": "8146e100",
-      "ko-KR": "1f7b2a0a",
-      "pt-PT": "ca55c270",
-      "ru-RU": "5aeb7e7f"
-    }
-  },
-  "松散匹配": {
-    "en-US": "Loose match",
-    "es-ES": "Partido suelto",
-    "ar-EG": "مباراة فضفاضة",
-    "pt-PT": "Fósforo solto",
-    "ru-RU": "свободная спичка",
-    "ja-JP": "ルーズマッチ",
-    "de-DE": "Lockeres Spiel",
-    "fr-FR": "Match lâche",
-    "ko-KR": "느슨한 일치",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1293-1301)"
-    ],
-    "$id": 22171,
-    "$reviewed": {
-      "ar-EG": "8e9d15e6",
-      "de-DE": "f1e0cb85",
-      "en-US": "671b1a97",
-      "es-ES": "c6fd3dee",
-      "fr-FR": "0f77f3a9",
-      "ja-JP": "2d6635f2",
-      "ko-KR": "9bd92a7a",
-      "pt-PT": "806af3aa",
-      "ru-RU": "dfd121a9"
-    }
-  },
-  "标准匹配": {
-    "en-US": "Standard match",
-    "es-ES": "Partido estándar",
-    "ar-EG": "مباراة قياسية",
-    "pt-PT": "Correspondência padrão",
-    "ru-RU": "стандартное совпадение",
-    "ja-JP": "標準一致",
-    "de-DE": "Standardübereinstimmung",
-    "fr-FR": "Correspondance standard",
-    "ko-KR": "표준 경기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1331-1339)"
-    ],
-    "$id": 22172,
-    "$reviewed": {
-      "ar-EG": "c255a4bd",
-      "de-DE": "dff166a1",
-      "en-US": "710e8469",
-      "es-ES": "497479c9",
-      "fr-FR": "cd43fa3d",
-      "ja-JP": "fe64ce1b",
-      "ko-KR": "d2ede241",
-      "pt-PT": "faad3042",
-      "ru-RU": "b23f35f0"
-    }
-  },
-  "仅一级": {
-    "en-US": "Only level one",
-    "es-ES": "Solo nivel uno",
-    "ar-EG": "المستوى الأول فقط",
-    "pt-PT": "Apenas nível um",
-    "ru-RU": "Только первый уровень",
-    "ja-JP": "レベル1だけ",
-    "de-DE": "Nur Stufe eins",
-    "fr-FR": "Seulement le premier niveau",
-    "ko-KR": "레벨 1만",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11921-11928)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1434-1441)"
-    ],
-    "$id": 22015,
-    "$reviewed": {
-      "ar-EG": "14e3425b",
-      "de-DE": "85dc2c4d",
-      "en-US": "de45eb7f",
-      "es-ES": "ab9c116e",
-      "fr-FR": "fbebb6b3",
-      "ja-JP": "460092e5",
-      "ko-KR": "08897074",
-      "pt-PT": "92a46d2b",
-      "ru-RU": "a7bfc8f7"
-    }
-  },
-  "≤ {count} 个": {
-    "en-US": "≤ {count} items",
-    "es-ES": "≤ {count} artículos",
-    "ar-EG": "≥ {count} العناصر",
-    "pt-PT": "≤ {count} itens",
-    "ru-RU": "≤ {count} элементов",
-    "ja-JP": "≤ {count} 個のアイテム",
-    "de-DE": "≤ {count} Elemente",
-    "fr-FR": "≤ {count} éléments",
-    "ko-KR": "≤ {count}개 항목",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1452-1467)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1555-1570)"
-    ],
-    "$id": 22016,
-    "$reviewed": {
-      "ar-EG": "785b9bb1",
-      "de-DE": "ffa6bf6a",
-      "en-US": "bd16e796",
-      "es-ES": "c049eb7b",
-      "fr-FR": "8f1fd135",
-      "ja-JP": "6469e616",
-      "ko-KR": "1cef85ff",
-      "pt-PT": "18e41083",
-      "ru-RU": "c9de97e7"
-    }
-  },
-  "{depth} 级": {
-    "en-US": "{depth} class",
-    "es-ES": "{depth} clase",
-    "ar-EG": "{depth} فصل",
-    "pt-PT": "{depth} aula",
-    "ru-RU": "{depth} сорт",
-    "ja-JP": "{depth} クラス",
-    "de-DE": "{depth} Klasse",
-    "fr-FR": "{depth} classe",
-    "ko-KR": "{depth} 수업",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(1653-1666)"
-    ],
-    "$id": 22017,
-    "$reviewed": {
-      "ar-EG": "2e8c66e8",
-      "de-DE": "1056dedd",
-      "en-US": "afab5038",
-      "es-ES": "4a859d1d",
-      "fr-FR": "23dd8b1e",
-      "ja-JP": "6bdc1336",
-      "ko-KR": "9a425d0d",
-      "pt-PT": "e13f6be2",
-      "ru-RU": "e76b96fd"
-    }
-  },
-  "智能聚类整理_{date}": {
-    "en-US": "Intelligent clustering_{date}",
-    "es-ES": "Agrupación inteligente_ {date}",
-    "ar-EG": "التجميع الذكي _ {date}",
-    "pt-PT": "Clustering inteligente_{date}",
-    "ru-RU": "Интеллектуальная кластеризация_{date}",
-    "ja-JP": "インテリジェントなクラスタリング_{date}",
-    "de-DE": "Intelligentes Clustering_{date}",
-    "fr-FR": "Clustering intelligent_{date}",
-    "ko-KR": "지능형 클러스터링_{date}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(2922-2939)"
-    ],
-    "$id": 22020,
-    "$reviewed": {
-      "ar-EG": "4411c282",
-      "de-DE": "051f5d62",
-      "en-US": "ae096ca5",
-      "es-ES": "05f19b2b",
-      "fr-FR": "540bbf42",
-      "ja-JP": "a4f2c0a7",
-      "ko-KR": "0c7e6554",
-      "pt-PT": "b6518b71",
-      "ru-RU": "2a5402bf"
-    }
-  },
-  "部分文件特征较分散，可适当调低相似度或输入整理意图重新分组": {
-    "en-US": "The characteristics of some files are scattered, and the similarity can be appropriately lowered or the intention of sorting can be entered to regroup them.",
-    "es-ES": "Las características de algunos archivos están dispersas y la similitud se puede reducir adecuadamente o se puede ingresar la intención de ordenarlos para reagruparlos.",
-    "ar-EG": "خصائص بعض الملفات متناثرة، ويمكن تقليل التشابه بشكل مناسب أو يمكن إدخال غرض الفرز لإعادة تجميعها.",
-    "pt-PT": "As características de alguns ficheiros estão dispersas; pode reduzir ligeiramente a semelhança ou introduzir uma intenção de organização para os reagrupar.",
-    "ru-RU": "Характеристики некоторых файлов разбросаны, и сходство можно соответствующим образом уменьшить или ввести намерение сортировки для их перегруппировки.",
-    "ja-JP": "ファイルによっては特徴が分散しているため、適宜類似度を下げたり、ソートの意図を入力して再まとめたりすることができます。",
-    "de-DE": "Die Merkmale einiger Dateien sind verstreut, und die Ähnlichkeit kann entsprechend verringert werden oder es kann eine Sortierabsicht eingegeben werden, um sie neu zu gruppieren.",
-    "fr-FR": "Les caractéristiques de certains fichiers sont dispersées et la similarité peut être réduite de manière appropriée ou l'intention de tri peut être saisie pour les regrouper.",
-    "ko-KR": "일부 파일의 특성은 분산되어 있어 유사도를 적절하게 낮추거나 정렬 의도를 입력하여 재그룹화할 수 있습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(7973-8006)"
-    ],
-    "$id": 33559,
-    "$reviewed": {
-      "ar-EG": "99e2a0d9",
-      "de-DE": "c550986c",
-      "en-US": "05fd910b",
-      "es-ES": "1fc87ec5",
-      "fr-FR": "5e27287d",
-      "ja-JP": "c7157f67",
-      "ko-KR": "3f23a940",
-      "pt-PT": "187453a8",
-      "ru-RU": "b2ec9942"
-    }
-  },
-  "大部分文件归在同一目录，可调高相似度或增加目录层级进一步细分": {
-    "en-US": "Most files are placed in the same directory. You can increase the similarity or increase the directory level to further subdivide it.",
-    "es-ES": "La mayoría de los archivos se colocan en el mismo directorio. Puede aumentar la similitud o aumentar el nivel del directorio para subdividirlo aún más.",
-    "ar-EG": "يتم وضع معظم الملفات في نفس الدليل. يمكنك زيادة التشابه أو زيادة مستوى الدليل لتقسيمه بشكل أكبر.",
-    "pt-PT": "A maioria dos ficheiros ficou no mesmo diretório. Pode aumentar a semelhança ou adicionar níveis de diretório para subdividir ainda mais.",
-    "ru-RU": "Большинство файлов размещаются в одном каталоге. Вы можете увеличить сходство или повысить уровень каталога для дальнейшего его разделения.",
-    "ja-JP": "ほとんどのファイルは同じディレクトリに配置されます。類似性を高めたり、ディレクトリ レベルを上げてさらに細分化することができます。",
-    "de-DE": "Die meisten Dateien werden im selben Verzeichnis abgelegt. Sie können die Ähnlichkeit erhöhen oder die Verzeichnisebene erhöhen, um es weiter zu unterteilen.",
-    "fr-FR": "La plupart des fichiers sont placés dans le même répertoire. Vous pouvez augmenter la similarité ou augmenter le niveau du répertoire pour le subdiviser davantage.",
-    "ko-KR": "대부분의 파일은 동일한 디렉토리에 배치됩니다. 유사성을 높이거나 디렉터리 수준을 높여 더 세분화할 수 있습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/smart-clustering-helpers.ts(8095-8129)"
-    ],
-    "$id": 33560,
-    "$reviewed": {
-      "ar-EG": "929d768b",
-      "de-DE": "619525e2",
-      "en-US": "0e1cc626",
-      "es-ES": "fa568d8c",
-      "fr-FR": "8c3377da",
-      "ja-JP": "6e285235",
-      "ko-KR": "fc130aa8",
-      "pt-PT": "26e1f054",
-      "ru-RU": "fc83af34"
-    }
-  },
-  "整理意图或主题 (可选)": {
-    "en-US": "Organize intent or theme (optional)",
-    "es-ES": "Organizar intención o tema (opcional)",
-    "ar-EG": "تنظيم النية أو الموضوع (اختياري)",
-    "pt-PT": "Organizar a intenção ou o tema (opcional)",
-    "ru-RU": "Организуйте намерение или тему (необязательно)",
-    "ja-JP": "意図またはテーマを整理する（オプション）",
-    "de-DE": "Absicht oder Thema organisieren (optional)",
-    "fr-FR": "Organiser l'intention ou le thème (facultatif)",
-    "ko-KR": "의도 또는 테마 구성(선택 사항)",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(2272-2288)"
-    ],
-    "$id": 21531,
-    "$reviewed": {
-      "ar-EG": "912e5530",
-      "de-DE": "1746ed4f",
-      "en-US": "4b310853",
-      "es-ES": "67a9fd27",
-      "fr-FR": "9287113d",
-      "ja-JP": "fcf7ac69",
-      "ko-KR": "8680fe3f",
-      "pt-PT": "82d19dba",
-      "ru-RU": "89465267"
-    }
-  },
-  "如：按年份和财务归类、项目文档归档... ": {
-    "en-US": "Such as: classification by year and finance, project document archiving...",
-    "es-ES": "Tales como: clasificación por año y financiación, archivo de documentos del proyecto...",
-    "ar-EG": "مثل: التصنيف حسب السنة والتمويل، أرشفة وثائق المشروع...",
-    "pt-PT": "Tais como: classificação por ano e finanças, arquivamento de documentos de projetos...",
-    "ru-RU": "Такие как: классификация по годам и финансам, архивация проектной документации...",
-    "ja-JP": "例: 年と財務による分類、プロジェクト文書のアーカイブ...",
-    "de-DE": "Zum Beispiel: Klassifizierung nach Jahr und Finanzen, Archivierung von Projektdokumenten ...",
-    "fr-FR": "Tels que : classement par année et par finance, archivage des documents de projet...",
-    "ko-KR": "예: 연도 및 재정별 분류, 프로젝트 문서 보관...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(2987-3012)"
-    ],
-    "$id": 22316,
-    "$reviewed": {
-      "ar-EG": "ef8b4b36",
-      "de-DE": "22d08f8d",
-      "en-US": "6c7233c7",
-      "es-ES": "18d917f6",
-      "fr-FR": "8f3448ab",
-      "ja-JP": "03efe78a",
-      "ko-KR": "2bf1fe23",
-      "pt-PT": "f9717d86",
-      "ru-RU": "70aac44c"
-    }
-  },
-  "正在聚类分析...": {
-    "en-US": "Clustering analysis is under way...",
-    "es-ES": "El análisis de agrupamiento está en marcha...",
-    "ar-EG": "ويجري حاليا تحليل تجميعي...",
-    "pt-PT": "A análise de agrupamento está em curso...",
-    "ru-RU": "В настоящее время проводится кластерный анализ...",
-    "ja-JP": "クラスタリング解析が進行中です。..",
-    "de-DE": "Clusteranalyse ist im Gange...",
-    "fr-FR": "L'analyse de regroupement est en cours...",
-    "ko-KR": "클러스터링 분석이 진행 중입니다...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(3809-3822)"
-    ],
-    "$id": 21534,
-    "$reviewed": {
-      "ar-EG": "d9c7519e",
-      "de-DE": "972c12c0",
-      "en-US": "8cd72dbc",
-      "es-ES": "5bb612b0",
-      "fr-FR": "e06d6b74",
-      "ja-JP": "2080d64a",
-      "ko-KR": "ef1199b4",
-      "pt-PT": "aec8c8ad",
-      "ru-RU": "e4f92b1a"
-    }
-  },
-  "重新生成聚类": {
-    "en-US": "Regenerate clusters",
-    "es-ES": "Regenerar clústeres",
-    "ar-EG": "تجديد العناقيد",
-    "pt-PT": "Regenerar clusters",
-    "ru-RU": "Регенерировать кластеры",
-    "ja-JP": "クラスターの再生成",
-    "de-DE": "Cluster neu generieren",
-    "fr-FR": "Régénérer les clusters",
-    "ko-KR": "클러스터 재생성",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(3826-3836)"
-    ],
-    "$id": 21535,
-    "$reviewed": {
-      "ar-EG": "58440693",
-      "de-DE": "130a3a5a",
-      "en-US": "ee307a65",
-      "es-ES": "2e359f79",
-      "fr-FR": "b3b66c8a",
-      "ja-JP": "0618d234",
-      "ko-KR": "e6697d21",
-      "pt-PT": "ce606d00",
-      "ru-RU": "6ff9d438"
-    }
-  },
-  "精选示例 (点击一键填入)": {
-    "en-US": "Featured examples (click one button to fill in)",
-    "es-ES": "Ejemplos destacados (haga clic en un botón para completar)",
-    "ar-EG": "أمثلة مميزة (انقر على زر واحد لملء)",
-    "pt-PT": "Exemplos em destaque (clique em um botão para preencher)",
-    "ru-RU": "Рекомендуемые примеры (нажмите одну кнопку, чтобы заполнить)",
-    "ja-JP": "注目の例（1つのボタンをクリックして記入してください）",
-    "de-DE": "Ausgewählte Beispiele (klicken Sie zum Ausfüllen auf eine Schaltfläche)",
-    "fr-FR": "Exemples présentés (cliquez sur un bouton pour remplir)",
-    "ko-KR": "주요 예(채우기 위해 하나의 버튼을 클릭)",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(4113-4130)"
-    ],
-    "$id": 21536,
-    "$reviewed": {
-      "ar-EG": "2c445066",
-      "de-DE": "7c8c771f",
-      "en-US": "2b02d739",
-      "es-ES": "1a74ceb1",
-      "fr-FR": "1ca0b8e0",
-      "ja-JP": "3df7cd83",
-      "ko-KR": "b65707d7",
-      "pt-PT": "564cd57a",
-      "ru-RU": "fa805dbc"
-    }
-  },
-  "结构与聚类参数微调": {
-    "en-US": "Structural and clustering parameter fine-tuning",
-    "es-ES": "Ajuste de parámetros estructurales y de agrupamiento",
-    "ar-EG": "ضبط المعلمة الهيكلية والتجمعية",
-    "pt-PT": "Ajuste fino de parâmetros estruturais e de cluster",
-    "ru-RU": "Точная настройка параметров структуры и кластеризации",
-    "ja-JP": "構造パラメータとクラスタリングパラメータの微調整",
-    "de-DE": "Feinabstimmung der Struktur- und Clusterparameter",
-    "fr-FR": "Ajustement des paramètres structurels et de clustering",
-    "ko-KR": "구조 및 클러스터링 매개변수 미세 조정",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5174-5187)"
-    ],
-    "$id": 22021,
-    "$reviewed": {
-      "ar-EG": "e530eaec",
-      "de-DE": "ab252b94",
-      "en-US": "559ce4ad",
-      "es-ES": "d99c4b44",
-      "fr-FR": "e8e8ab02",
-      "ja-JP": "9ece06d2",
-      "ko-KR": "4fbbc5b8",
-      "pt-PT": "4d8166d6",
-      "ru-RU": "a0480379"
-    }
-  },
-  "聚类策略": {
-    "en-US": "Clustering strategy",
-    "es-ES": "Estrategia de agrupamiento",
-    "ar-EG": "استراتيجية التجميع",
-    "pt-PT": "Estratégia de agrupamento",
-    "ru-RU": "стратегия кластеризации",
-    "ja-JP": "クラスタリング戦略",
-    "de-DE": "Clustering-Strategie",
-    "fr-FR": "Stratégie de regroupement",
-    "ko-KR": "클러스터링 전략",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5484-5492)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5915-5923)"
-    ],
-    "$id": 22173,
-    "$reviewed": {
-      "ar-EG": "a81e5ee2",
-      "de-DE": "7b0da784",
-      "en-US": "69111a22",
-      "es-ES": "3cd6f5aa",
-      "fr-FR": "1007acba",
-      "ja-JP": "34a6bb5d",
-      "ko-KR": "4ed2b8b1",
-      "pt-PT": "31f533ee",
-      "ru-RU": "2498d168"
-    }
-  },
-  "单轮单阈值，不降级": {
-    "en-US": "Strict threshold, no fallback",
-    "es-ES": "Umbral estricto, sin relajación",
-    "ar-EG": "عتبة صارمة دون تخفيف",
-    "pt-PT": "Limite rigoroso, sem relaxamento",
-    "ru-RU": "Строгий порог, без снижения",
-    "ja-JP": "厳密な閾値・緩和なし",
-    "de-DE": "Strenger Schwellenwert, keine Lockerung",
-    "fr-FR": "Seuil strict, sans assouplissement",
-    "ko-KR": "엄격한 기준, 완화 없음",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5662-5675)"
-    ],
-    "$id": 22174,
-    "$reviewed": {
-      "ar-EG": "8dd3a681",
-      "de-DE": "1ef0ffdb",
-      "en-US": "ae54c0ae",
-      "es-ES": "8c03f546",
-      "fr-FR": "ab298d77",
-      "ja-JP": "941a0515",
-      "ko-KR": "e27b362e",
-      "pt-PT": "566c8b68",
-      "ru-RU": "563af7b6"
-    }
-  },
-  "降级车门焊死，仅抱团": {
-    "en-US": "Keep main folders pure; group rest separately",
-    "es-ES": "Carpetas principales puras; agrupar el resto aparte",
-    "ar-EG": "إبقاء المجلدات الأساسية نقية وتجميع الباقي منفصلاً",
-    "pt-PT": "Pastas principais puras; agrupar o resto à parte",
-    "ru-RU": "Основные папки чистые; остальное группируется отдельно",
-    "ja-JP": "主要フォルダを汚染せず、残りのみ別途グループ化",
-    "de-DE": "Hauptordner rein halten; Rest separat gruppieren",
-    "fr-FR": "Dossiers principaux purs ; regrouper le reste à part",
-    "ko-KR": "기존 폴더 유지, 나머지 파일만 별도 그룹화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5726-5740)"
-    ],
-    "$id": 22175,
-    "$reviewed": {
-      "ar-EG": "fb99aeab",
-      "de-DE": "3e8b40e7",
-      "en-US": "c34526fa",
-      "es-ES": "5a51b711",
-      "fr-FR": "295477fc",
-      "ja-JP": "033b8686",
-      "ko-KR": "caa11ce2",
-      "pt-PT": "4a36b281",
-      "ru-RU": "e7d48c07"
-    }
-  },
-  "降级吸收+抱团，全收纳": {
-    "en-US": "Absorb & group all to minimize unclassified",
-    "es-ES": "Absorber y agrupar todo para minimizar sin clasificar",
-    "ar-EG": "استيعاب وتجميع الكل لتقليل الملفات غير المصنفة",
-    "pt-PT": "Absorver e agrupar tudo para minimizar não classificados",
-    "ru-RU": "Распределить и сгруппировать всё, минимум без категории",
-    "ja-JP": "既存フォルダへの吸収とグループ化で未分類を最小化",
-    "de-DE": "Alle Dateien zuordnen & gruppieren, kaum Unsortierte",
-    "fr-FR": "Tout intégrer et regrouper pour minimiser les non classés",
-    "ko-KR": "흡수 및 그룹화로 미분류 파일 최소화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(5791-5806)"
-    ],
-    "$id": 22176,
-    "$reviewed": {
-      "ar-EG": "41784972",
-      "de-DE": "176b78ed",
-      "en-US": "0b7f088d",
-      "es-ES": "e68893f4",
-      "fr-FR": "6b0f47fa",
-      "ja-JP": "8596158d",
-      "ko-KR": "1756a3b9",
-      "pt-PT": "d2579525",
-      "ru-RU": "2b4b71f9"
-    }
-  },
-  "🎯 精准严谨：单轮严格按相似度基准聚类，不触发任何降级，未达到阈值的文件全量归入「未归类」": {
-    "en-US": "🎯 Strict: Clusters strictly by the similarity threshold in a single pass with no fallback. Files below the threshold go to \"Unclassified\".",
-    "es-ES": "🎯 Estricto: agrupa estrictamente según el umbral de similitud en una sola pasada, sin relajación. Los archivos por debajo del umbral pasan a «Sin clasificar».",
-    "ar-EG": "🎯 دقيق: يجمّع الملفات بدقة وفق عتبة التشابه في جولة واحدة دون تخفيف، وتُصنّف الملفات دون العتبة ضمن «غير مصنّف».",
-    "pt-PT": "🎯 Rigoroso: agrupa estritamente pelo limite de similaridade numa única passagem, sem relaxamento. Ficheiros abaixo do limite vão para «Não classificados».",
-    "ru-RU": "🎯 Точный: кластеризация строго по порогу сходства за один проход без снижения. Файлы ниже порога попадают в «Без категории».",
-    "ja-JP": "🎯 厳密：類似度基準に基づき1回のみで厳密にクラスタリングし、緩和は行いません。基準未満のファイルはすべて「未分類」に入ります。",
-    "de-DE": "🎯 Präzise: Clustert streng nach dem Ähnlichkeitsschwellenwert in einem Durchgang ohne Lockerung. Dateien unterhalb des Werts landen in „Unklassifiziert“.",
-    "fr-FR": "🎯 Précis : regroupe strictement selon le seuil de similarité en une seule passe, sans assouplissement. Les fichiers sous le seuil vont dans « Non classés ».",
-    "ko-KR": "🎯 정밀: 유사도 기준에 따라 단일 단계로 엄격하게 분류하며 기준을 완화하지 않습니다. 기준 미달 파일은 모두 '미분류'로 이동합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(6691-6758)"
-    ],
-    "$id": 22177,
-    "$reviewed": {
-      "ar-EG": "08b73256",
-      "de-DE": "e0da04b1",
-      "en-US": "f04a9623",
-      "es-ES": "3e6c84f6",
-      "fr-FR": "acbaff1a",
-      "ja-JP": "b851d276",
-      "ko-KR": "0d986fac",
-      "pt-PT": "08fd667c",
-      "ru-RU": "83accb19"
-    }
-  },
-  "精准严谨": {
-    "en-US": "Strict",
-    "es-ES": "Estricto",
-    "ar-EG": "دقيق",
-    "pt-PT": "Rigoroso",
-    "ru-RU": "Точный",
-    "ja-JP": "厳密",
-    "de-DE": "Präzise",
-    "fr-FR": "Précis",
-    "ko-KR": "정밀",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(6883-6891)"
-    ],
-    "$id": 22178,
-    "$reviewed": {
-      "ar-EG": "2d85d0e8",
-      "de-DE": "3b5d73a9",
-      "en-US": "47ed8fde",
-      "es-ES": "86073e4e",
-      "fr-FR": "9f1d958e",
-      "ja-JP": "036a7153",
-      "ko-KR": "f705a801",
-      "pt-PT": "ec5defc8",
-      "ru-RU": "fb9e7e01"
-    }
-  },
-  "⭐ 平衡推荐：多轮阶梯降级且车门焊死，降级文件绝不掺入已有目录，仅自行抱团；同名同路径自然汇入": {
-    "en-US": "⭐ Balanced: Relaxes similarity in stages while keeping existing folders isolated—fallback files never mix into main folders and only form their own groups, merging naturally if names match.",
-    "es-ES": "⭐ Equilibrado: relaja la similitud por etapas manteniendo aisladas las carpetas existentes; los archivos restantes no se mezclan en carpetas principales y solo se agrupan entre sí.",
-    "ar-EG": "⭐ متوازن: يخفّف معيار التشابه على مراحل مع إبقاء المجلدات القائمة معزولة، فلا تختلط الملفات المتبقية بالمجلدات الرئيسية بل تتجمّع فيما بينها فقط.",
-    "pt-PT": "⭐ Equilibrado: relaxa a similaridade por etapas mantendo as pastas existentes isoladas; os ficheiros restantes não se misturam nas pastas principais e apenas se agrupam entre si.",
-    "ru-RU": "⭐ Баланс: поэтапное снижение порога с изоляцией основных папок — оставшиеся файлы не подмешиваются в существующие папки, а группируются отдельно (совпадающие пути объединяются естественно).",
-    "ja-JP": "⭐ バランス：段階的に基準を緩和しつつ既存フォルダを隔離します。残りのファイルは主要フォルダに混ざらず独自にグループ化され、同名パスのみ自然に統合されます。",
-    "de-DE": "⭐ Ausgewogen: Lockert die Ähnlichkeit schrittweise, hält bestehende Ordner aber isoliert — übrige Dateien werden nicht in Hauptordner gemischt, sondern nur separat gruppiert.",
-    "fr-FR": "⭐ Équilibré : assouplit la similarité par étapes tout en isolant les dossiers existants — les fichiers restants ne se mélangent pas aux dossiers principaux et se regroupent entre eux.",
-    "ko-KR": "⭐ 균형: 유사도 기준을 단계적으로 완화하되 기존 폴더는 격리합니다. 나머지 파일은 기존 폴더에 섞이지 않고 별도로 그룹화되며, 동일 경로만 자연스럽게 합쳐집니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(7573-7641)"
-    ],
-    "$id": 22179,
-    "$reviewed": {
-      "ar-EG": "f27282ea",
-      "de-DE": "227cbd15",
-      "en-US": "c2fbcef0",
-      "es-ES": "cb8d6d80",
-      "fr-FR": "670d6962",
-      "ja-JP": "67cda11b",
-      "ko-KR": "582f24a7",
-      "pt-PT": "81d50509",
-      "ru-RU": "5014c6b1"
-    }
-  },
-  "平衡推荐": {
-    "en-US": "Balanced",
-    "es-ES": "Equilibrado",
-    "ar-EG": "متوازن",
-    "pt-PT": "Equilibrado",
-    "ru-RU": "Баланс",
-    "ja-JP": "バランス",
-    "de-DE": "Ausgewogen",
-    "fr-FR": "Équilibré",
-    "ko-KR": "균형",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(7765-7773)"
-    ],
-    "$id": 22180,
-    "$reviewed": {
-      "ar-EG": "fc882c8d",
-      "de-DE": "059ab86d",
-      "en-US": "03342dbb",
-      "es-ES": "091f0ddf",
-      "fr-FR": "4e3141e0",
-      "ja-JP": "b53db1ea",
-      "ko-KR": "45c89bab",
-      "pt-PT": "091f0ddf",
-      "ru-RU": "5266d4a0"
-    }
-  },
-  "📦 全量收纳：阶梯降级双引擎（种子内向吸收 + 剩余抱团），最大化收敛消灭未归类文件": {
-    "en-US": "📦 Complete: Uses staged threshold relaxation to absorb files into existing folders and group the rest, maximizing coverage and minimizing unclassified files.",
-    "es-ES": "📦 Completo: aplica relajación por etapas para absorber archivos en carpetas existentes y agrupar el resto, maximizando la cobertura y reduciendo los archivos sin clasificar.",
-    "ar-EG": "📦 شامل: يستخدم تخفيف العتبة على مراحل لاستيعاب الملفات في المجلدات القائمة وتجميع الباقي، لتحقيق أقصى تغطية وتقليل الملفات غير المصنفة.",
-    "pt-PT": "📦 Completo: usa relaxamento por etapas para absorver ficheiros em pastas existentes e agrupar os restantes, maximizando a cobertura e reduzindo os não classificados.",
-    "ru-RU": "📦 Полный: поэтапное снижение порога с поглощением файлов в существующие папки и группировкой остатка для максимального охвата и минимума неразобранных файлов.",
-    "ja-JP": "📦 全収納：段階的な基準緩和で既存フォルダへの吸収と残りファイルのグループ化を併用し、未分類ファイルを最小限に抑えます。",
-    "de-DE": "📦 Vollständig: Nutzt schrittweise Schwellenwert-Lockerung, um Dateien in bestehende Ordner aufzunehmen und den Rest zu gruppieren — für minimale unklassifizierte Dateien.",
-    "fr-FR": "📦 Complet : utilise un assouplissement par étapes pour intégrer les fichiers aux dossiers existants et regrouper le reste, afin de minimiser les fichiers non classés.",
-    "ko-KR": "📦 전체: 단계적 기준 완화로 기존 폴더 흡수 및 나머지 그룹화를 병행해 미분류 파일을 최소화합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8455-8519)"
-    ],
-    "$id": 22181,
-    "$reviewed": {
-      "ar-EG": "68411c4f",
-      "de-DE": "d8ba5cc1",
-      "en-US": "3acc40b8",
-      "es-ES": "804040a2",
-      "fr-FR": "c536a667",
-      "ja-JP": "573570ef",
-      "ko-KR": "50bbce75",
-      "pt-PT": "29830469",
-      "ru-RU": "5cd66dfb"
-    }
-  },
-  "全量收纳": {
-    "en-US": "Complete",
-    "es-ES": "Completo",
-    "ar-EG": "شامل",
-    "pt-PT": "Completo",
-    "ru-RU": "Полный",
-    "ja-JP": "全収納",
-    "de-DE": "Vollständig",
-    "fr-FR": "Complet",
-    "ko-KR": "전체",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8644-8652)"
-    ],
-    "$id": 22182,
-    "$reviewed": {
-      "ar-EG": "0595c5b1",
-      "de-DE": "25181d34",
-      "en-US": "1f5a1abf",
-      "es-ES": "35e01c79",
-      "fr-FR": "26275ebd",
-      "ja-JP": "d350943d",
-      "ko-KR": "934dd25e",
-      "pt-PT": "35e01c79",
-      "ru-RU": "3f70e411"
-    }
-  },
-  "相似度基准": {
-    "en-US": "Similarity benchmark",
-    "es-ES": "Punto de referencia de similitud",
-    "ar-EG": "معيار التشابه",
-    "pt-PT": "Referência de similaridade",
-    "ru-RU": "эталон сходства",
-    "ja-JP": "類似性ベンチマーク",
-    "de-DE": "Ähnlichkeitsmaßstab",
-    "fr-FR": "Test de similarité",
-    "ko-KR": "유사성 벤치마크",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(8913-8922)"
-    ],
-    "$id": 22183,
-    "$reviewed": {
-      "ar-EG": "71f4ffc7",
-      "de-DE": "19e65540",
-      "en-US": "f16350c5",
-      "es-ES": "c96c81e6",
-      "fr-FR": "e384d802",
-      "ja-JP": "344d2439",
-      "ko-KR": "0cddd411",
-      "pt-PT": "c316657c",
-      "ru-RU": "71833b34"
-    }
-  },
-  "松散": {
-    "en-US": "Loose",
-    "es-ES": "Perder",
-    "ar-EG": "مرتخي",
-    "pt-PT": "Solto",
-    "ru-RU": "свободный",
-    "ja-JP": "ゆるい",
-    "de-DE": "Lose",
-    "fr-FR": "Lâche",
-    "ko-KR": "헐렁한",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9437-9443)"
-    ],
-    "$id": 22014,
-    "$reviewed": {
-      "ar-EG": "80e48587",
-      "de-DE": "44cae1f1",
-      "en-US": "1634c464",
-      "es-ES": "b8c14299",
-      "fr-FR": "aac2d275",
-      "ja-JP": "6219276b",
-      "ko-KR": "2a1288a0",
-      "pt-PT": "46d5fec8",
-      "ru-RU": "5e7d78cd"
-    }
-  },
-  "精细": {
-    "en-US": "Fine",
-    "es-ES": "Bien",
-    "ar-EG": "بخير",
-    "pt-PT": "Multar",
-    "ru-RU": "отлично",
-    "ja-JP": "大丈夫",
-    "de-DE": "Bußgeld",
-    "fr-FR": "Bien",
-    "ko-KR": "괜찮은",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9520-9526)"
-    ],
-    "$id": 22184,
-    "$reviewed": {
-      "ar-EG": "3a134903",
-      "de-DE": "4e5a16ff",
-      "en-US": "226d7ec9",
-      "es-ES": "638d1029",
-      "fr-FR": "638d1029",
-      "ja-JP": "b4e6d4a5",
-      "ko-KR": "c5ca3d61",
-      "pt-PT": "21da6e26",
-      "ru-RU": "68a77ea3"
-    }
-  },
-  "目录层级深度": {
-    "en-US": "Directory hierarchy depth",
-    "es-ES": "Profundidad de la jerarquía de directorios",
-    "ar-EG": "عمق التسلسل الهرمي للدليل",
-    "pt-PT": "Profundidade da hierarquia de diretórios",
-    "ru-RU": "Глубина иерархии каталогов",
-    "ja-JP": "ディレクトリ階層の深さ",
-    "de-DE": "Tiefe der Verzeichnishierarchie",
-    "fr-FR": "Profondeur de la hiérarchie des répertoires",
-    "ko-KR": "디렉터리 계층 구조 깊이",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(9764-9774)"
-    ],
-    "$id": 22022,
-    "$reviewed": {
-      "ar-EG": "ae7a402d",
-      "de-DE": "9a9256b3",
-      "en-US": "c6a4060b",
-      "es-ES": "ff5b4f07",
-      "fr-FR": "8b394807",
-      "ja-JP": "80dff73a",
-      "ko-KR": "a4634bfb",
-      "pt-PT": "6b4c787b",
-      "ru-RU": "5385528b"
-    }
-  },
-  "默认": {
-    "en-US": "Default",
-    "es-ES": "Por defecto",
-    "ar-EG": "تقصير",
-    "pt-PT": "Padrão",
-    "ru-RU": "по умолчанию",
-    "ja-JP": "デフォルト",
-    "de-DE": "Standard",
-    "fr-FR": "Défaut",
-    "ko-KR": "기본",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(10288-10294)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11121-11127)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11960-11966)"
-    ],
-    "$id": 22023,
-    "$reviewed": {
-      "ar-EG": "b9024e69",
-      "de-DE": "2dfa6607",
-      "en-US": "808d7dca",
-      "es-ES": "577cdf5a",
-      "fr-FR": "47456751",
-      "ja-JP": "97da98f2",
-      "ko-KR": "7f1d8c41",
-      "pt-PT": "d8e00743",
-      "ru-RU": "0d558f8d"
-    }
-  },
-  "根目录数上限": {
-    "en-US": "Maximum number of root directories",
-    "es-ES": "Número máximo de directorios raíz",
-    "ar-EG": "الحد الأقصى لعدد الدلائل الجذر",
-    "pt-PT": "Número máximo de diretórios raiz",
-    "ru-RU": "Максимальное количество корневых каталогов",
-    "ja-JP": "ルートディレクトリの最大数",
-    "de-DE": "Maximale Anzahl von Stammverzeichnissen",
-    "fr-FR": "Nombre maximum de répertoires racine",
-    "ko-KR": "최대 루트 디렉터리 수",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(10561-10571)"
-    ],
-    "$id": 22024,
-    "$reviewed": {
-      "ar-EG": "732455cd",
-      "de-DE": "a6f3dc68",
-      "en-US": "cfa85861",
-      "es-ES": "b0376c50",
-      "fr-FR": "79513bdd",
-      "ja-JP": "9928890f",
-      "ko-KR": "452613e1",
-      "pt-PT": "4cca445b",
-      "ru-RU": "de60c623"
-    }
-  },
-  "子目录数上限": {
-    "en-US": "Maximum number of subdirectories",
-    "es-ES": "Número máximo de subdirectorios",
-    "ar-EG": "الحد الأقصى لعدد الدلائل الفرعية",
-    "pt-PT": "Número máximo de subdiretórios",
-    "ru-RU": "Максимальное количество подкаталогов",
-    "ja-JP": "サブディレクトリの最大数",
-    "de-DE": "Maximale Anzahl an Unterverzeichnissen",
-    "fr-FR": "Nombre maximum de sous-répertoires",
-    "ko-KR": "최대 하위 디렉터리 수",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(11395-11405)"
-    ],
-    "$id": 22025,
-    "$reviewed": {
-      "ar-EG": "c50d39e6",
-      "de-DE": "536d06be",
-      "en-US": "939bf079",
-      "es-ES": "c0418632",
-      "fr-FR": "863ba40f",
-      "ja-JP": "266b4396",
-      "ko-KR": "95762f32",
-      "pt-PT": "cdaa89fb",
-      "ru-RU": "48f0f354"
-    }
-  },
-  "新文件自动按此结构归类": {
-    "en-US": "New files are automatically classified according to this structure",
-    "es-ES": "Los archivos nuevos se clasifican automáticamente según esta estructura.",
-    "ar-EG": "يتم تصنيف الملفات الجديدة تلقائيًا وفقًا لهذا الهيكل",
-    "pt-PT": "Os novos ficheiros são classificados automaticamente segundo esta estrutura",
-    "ru-RU": "Новые файлы автоматически классифицируются в соответствии с этой структурой.",
-    "ja-JP": "新しいファイルはこの構造に従って自動的に分類されます",
-    "de-DE": "Neue Dateien werden automatisch nach dieser Struktur klassifiziert",
-    "fr-FR": "Les nouveaux fichiers sont automatiquement classés selon cette structure",
-    "ko-KR": "새 파일은 이 구조에 따라 자동으로 분류됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(12492-12507)"
-    ],
-    "$id": 33561,
-    "$reviewed": {
-      "ar-EG": "09fb2ea0",
-      "de-DE": "cea2da4b",
-      "en-US": "d11cac6a",
-      "es-ES": "5b0658e5",
-      "fr-FR": "f8017114",
-      "ja-JP": "27a08f25",
-      "ko-KR": "2578e937",
-      "pt-PT": "dd8529a6",
-      "ru-RU": "380bee44"
-    }
-  },
-  "已手动微调目录树，重新聚类将自动融合保留修改。": {
-    "en-US": "The directory tree has been manually fine-tuned, and reclustering will automatically incorporate retained modifications.",
-    "es-ES": "El árbol de directorios se ha ajustado manualmente y el reagrupamiento incorporará automáticamente las modificaciones retenidas.",
-    "ar-EG": "لقد تم ضبط شجرة الدليل يدويًا، وسوف تتضمن عملية إعادة التجميع تلقائيًا التعديلات التي تم الاحتفاظ بها.",
-    "pt-PT": "A árvore de diretórios foi ajustada manualmente e o reagrupamento incorporará automaticamente as modificações retidas.",
-    "ru-RU": "Дерево каталогов было настроено вручную, а повторная кластеризация автоматически включит сохраненные изменения.",
-    "ja-JP": "ディレクトリ ツリーは手動で微調整されており、再クラスタリングでは保持された変更が自動的に組み込まれます。",
-    "de-DE": "Der Verzeichnisbaum wurde manuell verfeinert und beim Reclustering werden beibehaltene Änderungen automatisch übernommen.",
-    "fr-FR": "L'arborescence des répertoires a été affinée manuellement et le reclustering intégrera automatiquement les modifications conservées.",
-    "ko-KR": "디렉터리 트리는 수동으로 미세 조정되었으며 리클러스터링에는 유지된 수정 사항이 자동으로 통합됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(12959-12986)"
-    ],
-    "$id": 22273,
-    "$reviewed": {
-      "ar-EG": "1815bc2f",
-      "de-DE": "277ecd41",
-      "en-US": "b2967184",
-      "es-ES": "6410d797",
-      "fr-FR": "44c72ab1",
-      "ja-JP": "0c233a92",
-      "ko-KR": "91bd04a6",
-      "pt-PT": "4d15de96",
-      "ru-RU": "06c78397"
-    }
-  },
-  "清空微调": {
-    "en-US": "Clear spinner",
-    "es-ES": "Borrar hilandero",
-    "ar-EG": "سبينر واضح",
-    "pt-PT": "Girador claro",
-    "ru-RU": "Очистить спиннер",
-    "ja-JP": "クリアスピナー",
-    "de-DE": "Klarer Spinner",
-    "fr-FR": "Effacer la roulette",
-    "ko-KR": "스피너 지우기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(13230-13238)"
-    ],
-    "$id": 22274,
-    "$reviewed": {
-      "ar-EG": "aa942d18",
-      "de-DE": "1c99293d",
-      "en-US": "b7808be8",
-      "es-ES": "90696a48",
-      "fr-FR": "fe8649f5",
-      "ja-JP": "dd9695b3",
-      "ko-KR": "91450c36",
-      "pt-PT": "7383e3ff",
-      "ru-RU": "69a75d19"
-    }
-  },
-  "生成结果目录树": {
-    "en-US": "Generate result directory tree",
-    "es-ES": "Generar árbol de directorio de resultados",
-    "ar-EG": "توليد شجرة دليل النتائج",
-    "pt-PT": "Gerar árvore de directórios de resultados",
-    "ru-RU": "Сгенерировать результирующее дерево каталогов",
-    "ja-JP": "結果ディレクトリツリーの生成",
-    "de-DE": "Ergebnisverzeichnisbaum generieren",
-    "fr-FR": "Générer l'arborescence des répertoires de résultats",
-    "ko-KR": "결과 디렉토리 트리 생성",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(1858-1869)"
-    ],
-    "$id": 21538,
-    "$reviewed": {
-      "ar-EG": "7a938828",
-      "de-DE": "9a71e9e3",
-      "en-US": "e1a8544b",
-      "es-ES": "a312efea",
-      "fr-FR": "a08a0f8f",
-      "ja-JP": "a0a9e7e8",
-      "ko-KR": "41d864a3",
-      "pt-PT": "4d681965",
-      "ru-RU": "d709b06d"
-    }
-  },
-  "按偏好重排": {
-    "en-US": "Rearrange by preference",
-    "es-ES": "Reorganizar por preferencia",
-    "ar-EG": "إعادة الترتيب حسب التفضيل",
-    "pt-PT": "Reorganizar por preferência",
-    "ru-RU": "Переупорядочить по предпочтениям",
-    "ja-JP": "好みに合わせて並べ替えます",
-    "de-DE": "Nach Wunsch neu anordnen",
-    "fr-FR": "Réorganiser par préférence",
-    "ko-KR": "선호도에 따라 재배열",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(2636-2645)"
-    ],
-    "$id": 33562,
-    "$reviewed": {
-      "ar-EG": "bb3a6935",
-      "de-DE": "538a64c6",
-      "en-US": "c8e0bd42",
-      "es-ES": "e5b63df0",
-      "fr-FR": "b136e2de",
-      "ja-JP": "47350e89",
-      "ko-KR": "71fde825",
-      "pt-PT": "111e64b8",
-      "ru-RU": "a0fca8a1"
-    }
-  },
-  "撤销优化": {
-    "en-US": "Undo optimization",
-    "es-ES": "Deshacer optimización",
-    "ar-EG": "التراجع عن التحسين",
-    "pt-PT": "Desfazer otimização",
-    "ru-RU": "Отменить оптимизацию",
-    "ja-JP": "最適化を元に戻す",
-    "de-DE": "Optimierung rückgängig machen",
-    "fr-FR": "Annuler l'optimisation",
-    "ko-KR": "최적화 취소",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3019-3027)"
-    ],
-    "$id": 33563,
-    "$reviewed": {
-      "ar-EG": "4754ee06",
-      "de-DE": "d586da32",
-      "en-US": "ec7c6596",
-      "es-ES": "c36a84a3",
-      "fr-FR": "e5448361",
-      "ja-JP": "40c50565",
-      "ko-KR": "ed9589c6",
-      "pt-PT": "a91e0b73",
-      "ru-RU": "fbe82a04"
-    }
-  },
-  "请先在设置中启用 AI 文本模型后再优化目录名": {
-    "en-US": "Please enable the AI text model in the settings before optimizing the directory name.",
-    "es-ES": "Habilite el modelo de texto AI en la configuración antes de optimizar el nombre del directorio.",
-    "ar-EG": "يرجى تمكين نموذج النص AI في الإعدادات قبل تحسين اسم الدليل.",
-    "pt-PT": "Ative primeiro o modelo de texto de IA nas definições antes de otimizar os nomes dos diretórios.",
-    "ru-RU": "Пожалуйста, включите текстовую модель AI в настройках перед оптимизацией имени каталога.",
-    "ja-JP": "ディレクトリ名を最適化する前に、設定でAIテキストモデルを有効にしてください。",
-    "de-DE": "Bitte aktivieren Sie das AI-Textmodell in den Einstellungen, bevor Sie den Verzeichnisnamen optimieren.",
-    "fr-FR": "Veuillez activer le modèle de texte AI dans les paramètres avant d'optimiser le nom du répertoire.",
-    "ko-KR": "디렉터리 이름을 최적화하기 전에 설정에서 AI 텍스트 모델을 활성화하십시오.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3374-3401)"
-    ],
-    "$id": 33564,
-    "$reviewed": {
-      "ar-EG": "766a72f1",
-      "de-DE": "d03e3f72",
-      "en-US": "2caab883",
-      "es-ES": "2d20f7a1",
-      "fr-FR": "d884dbe7",
-      "ja-JP": "d138a7eb",
-      "ko-KR": "4c89167a",
-      "pt-PT": "d65bfed3",
-      "ru-RU": "34905c13"
-    }
-  },
-  "使用 AI 优化目录名称，不改变文件归属": {
-    "en-US": "Use AI to optimize directory names without changing file placement",
-    "es-ES": "Use la IA para optimizar los nombres de directorios sin cambiar la ubicación de los archivos",
-    "ar-EG": "استخدم الذكاء الاصطناعي لتحسين أسماء الأدلة دون تغيير تصنيف الملفات",
-    "pt-PT": "Use IA para otimizar os nomes dos diretórios sem alterar a colocação dos ficheiros",
-    "ru-RU": "Использовать ИИ для оптимизации имён каталогов без изменения распределения файлов",
-    "ja-JP": "AI でディレクトリ名を最適化（ファイルの振り分け先は変更しません）",
-    "de-DE": "Verzeichnisnamen mit KI optimieren, ohne die Dateizuordnung zu ändern",
-    "fr-FR": "Utiliser l'IA pour optimiser les noms des répertoires sans modifier le classement des fichiers",
-    "ko-KR": "AI로 디렉터리 이름 최적화(파일 분류 위치는 변경하지 않음)",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3421-3445)"
-    ],
-    "$id": 33565,
-    "$reviewed": {
-      "ar-EG": "dd5787ad",
-      "de-DE": "6f7a4ae4",
-      "en-US": "3c498335",
-      "es-ES": "70b9ff81",
-      "fr-FR": "753a44e3",
-      "ja-JP": "0f62bcf8",
-      "ko-KR": "7a3f5900",
-      "pt-PT": "0755c445",
-      "ru-RU": "14b4976b"
-    }
-  },
-  "正在优化...": {
-    "en-US": "Optimizing...",
-    "es-ES": "Optimizando...",
-    "ar-EG": "جارٍ التحسين...",
-    "pt-PT": "A otimizar...",
-    "ru-RU": "Оптимизация...",
-    "ja-JP": "最適化中...",
-    "de-DE": "Optimierung...",
-    "fr-FR": "Optimisation...",
-    "ko-KR": "최적화 중...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3679-3690)"
-    ],
-    "$id": 33566,
-    "$reviewed": {
-      "ar-EG": "5d746eef",
-      "de-DE": "39a9399a",
-      "en-US": "c7084bd4",
-      "es-ES": "20bf58a8",
-      "fr-FR": "11d50548",
-      "ja-JP": "590f07a7",
-      "ko-KR": "63fcc791",
-      "pt-PT": "bbf02291",
-      "ru-RU": "2456be94"
-    }
-  },
-  "优化目录名": {
-    "en-US": "Optimize directory names",
-    "es-ES": "Optimizar el nombre del directorio",
-    "ar-EG": "تحسين أسماء الدليل",
-    "pt-PT": "Otimizar nomes de diretório",
-    "ru-RU": "Оптимизировать имена каталогов",
-    "ja-JP": "ディレクトリ名を最適化する",
-    "de-DE": "Verzeichnisnamen optimieren",
-    "fr-FR": "Optimiser les noms de répertoires",
-    "ko-KR": "디렉터리 이름 최적화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(3694-3703)"
-    ],
-    "$id": 33567,
-    "$reviewed": {
-      "ar-EG": "23531197",
-      "de-DE": "2bf6fbb7",
-      "en-US": "1f5812f7",
-      "es-ES": "1d70c7e9",
-      "fr-FR": "95f215fe",
-      "ja-JP": "5c77875f",
-      "ko-KR": "6cf96dd6",
-      "pt-PT": "4183a72c",
-      "ru-RU": "cdb688f5"
-    }
-  },
-  "正在智能整理目录...": {
-    "en-US": "Intelligently organizing the directory...",
-    "es-ES": "Organizando inteligentemente el directorio...",
-    "ar-EG": "تنظيم الدليل بذكاء...",
-    "pt-PT": "A organizar o diretório de forma inteligente...",
-    "ru-RU": "Грамотная организация каталога...",
-    "ja-JP": "ディレクトリを賢く整理する...",
-    "de-DE": "Das Verzeichnis intelligent organisieren...",
-    "fr-FR": "Organisation intelligente du répertoire en cours...",
-    "ko-KR": "디렉토리를 지능적으로 정리합니다...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4125-4140)"
-    ],
-    "$id": 33568,
-    "$reviewed": {
-      "ar-EG": "8597422d",
-      "de-DE": "8995926a",
-      "en-US": "fa35f84a",
-      "es-ES": "651c98c1",
-      "fr-FR": "fc903f44",
-      "ja-JP": "eeb85f6e",
-      "ko-KR": "51cb4efd",
-      "pt-PT": "bae21b47",
-      "ru-RU": "ff75ed89"
-    }
-  },
-  "未生成有效聚类": {
-    "en-US": "No valid cluster was generated",
-    "es-ES": "No se generó ningún clúster válido",
-    "ar-EG": "لم يتم إنشاء مجموعة صالحة",
-    "pt-PT": "Nenhum cluster válido foi gerado",
-    "ru-RU": "Не был создан допустимый кластер",
-    "ja-JP": "有効なクラスターが生成されませんでした",
-    "de-DE": "Es wurde kein gültiger Cluster generiert",
-    "fr-FR": "Aucun cluster valide n'a été généré",
-    "ko-KR": "유효한 클러스터가 생성되지 않았습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4590-4601)"
-    ],
-    "$id": 21541,
-    "$reviewed": {
-      "ar-EG": "70177e08",
-      "de-DE": "15ed8b3a",
-      "en-US": "78df6964",
-      "es-ES": "f8814e71",
-      "fr-FR": "790b8557",
-      "ja-JP": "76c8fd0c",
-      "ko-KR": "6b922c5f",
-      "pt-PT": "5d779765",
-      "ru-RU": "f70ee9b8"
-    }
-  },
-  "重试聚类": {
-    "en-US": "Retry clustering",
-    "es-ES": "Reintentar la agrupación en clústeres",
-    "ar-EG": "إعادة محاولة التجميع",
-    "pt-PT": "Repetir agrupamento",
-    "ru-RU": "Повторите попытку кластеризации",
-    "ja-JP": "クラスタリングの再試行",
-    "de-DE": "Clustering wiederholen",
-    "fr-FR": "Réessayer le clustering",
-    "ko-KR": "클러스터링 재시도",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(4882-4890)"
-    ],
-    "$id": 21542,
-    "$reviewed": {
-      "ar-EG": "de211543",
-      "de-DE": "04ced1ff",
-      "en-US": "9f486f54",
-      "es-ES": "92a6e7e2",
-      "fr-FR": "cf26deb1",
-      "ja-JP": "549fe1aa",
-      "ko-KR": "cc176bb6",
-      "pt-PT": "68a0f44f",
-      "ru-RU": "bef62333"
-    }
-  },
-  "暂无目录数据，请点击左侧重新生成聚类": {
-    "en-US": "There is no catalog data, please click on the left to regenerate the cluster",
-    "es-ES": "No hay datos de catálogo, haga clic a la izquierda para regenerar el clúster",
-    "ar-EG": "لا توجد بيانات كتالوج ، يرجى النقر على اليسار لتجديد الكتلة",
-    "pt-PT": "Não há dados de catálogo, clique à esquerda para regenerar o cluster",
-    "ru-RU": "Нет данных каталога, пожалуйста, нажмите слева, чтобы восстановить кластер",
-    "ja-JP": "カタログデータはありませんので、左をクリックしてクラスタを再生成してください",
-    "de-DE": "Es gibt keine Katalogdaten, bitte klicken Sie links, um den Cluster neu zu generieren",
-    "fr-FR": "Il n'y a pas de données de catalogue, veuillez cliquer sur la gauche pour régénérer le cluster",
-    "ko-KR": "카탈로그 데이터가 없으므로 클러스터를 다시 생성하려면 왼쪽을 클릭하십시오",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringTreePanel.tsx(5963-5985)"
-    ],
-    "$id": 21543,
-    "$reviewed": {
-      "ar-EG": "7d4e96d4",
-      "de-DE": "b1fab158",
-      "en-US": "1cbd6115",
-      "es-ES": "28823964",
-      "fr-FR": "839c3cd8",
-      "ja-JP": "3661bc92",
-      "ko-KR": "de01567e",
-      "pt-PT": "90a4b015",
-      "ru-RU": "c401b2c2"
-    }
-  },
-  "目录名称不能包含斜杠字符": {
-    "en-US": "Directory names cannot contain slash characters",
-    "es-ES": "Los nombres de directorio no pueden contener caracteres de barra",
-    "ar-EG": "لا يمكن أن تحتوي أسماء الدليل على أحرف مائلة",
-    "pt-PT": "Os nomes de diretório não podem conter caracteres de barra",
-    "ru-RU": "Имена каталогов не могут содержать символы косой черты.",
-    "ja-JP": "ディレクトリ名にはスラッシュ文字を含めることはできません",
-    "de-DE": "Verzeichnisnamen dürfen keine Schrägstriche enthalten",
-    "fr-FR": "Les noms de répertoire ne peuvent pas contenir de barres obliques",
-    "ko-KR": "디렉터리 이름에는 슬래시 문자를 포함할 수 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(2646-2662)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(7883-7899)"
-    ],
-    "$id": 22268,
-    "$reviewed": {
-      "ar-EG": "f40c0022",
-      "de-DE": "ba4e177f",
-      "en-US": "a89f958e",
-      "es-ES": "f50a5590",
-      "fr-FR": "68a3caf3",
-      "ja-JP": "9e4a9844",
-      "ko-KR": "554e3ab8",
-      "pt-PT": "35b19a98",
-      "ru-RU": "d3fa70a0"
-    }
-  },
-  "已达到最大目录数量上限": {
-    "en-US": "The maximum number of directories has been reached",
-    "es-ES": "Se ha alcanzado el número máximo de directorios.",
-    "ar-EG": "تم الوصول إلى الحد الأقصى لعدد الدلائل",
-    "pt-PT": "O número máximo de diretórios foi atingido",
-    "ru-RU": "Достигнуто максимальное количество каталогов",
-    "ja-JP": "ディレクトリの最大数に達しました",
-    "de-DE": "Die maximale Anzahl an Verzeichnissen wurde erreicht",
-    "fr-FR": "Le nombre maximum de répertoires a été atteint",
-    "ko-KR": "최대 디렉터리 수에 도달했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(8262-8277)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9935-9950)"
-    ],
-    "$id": 22269,
-    "$reviewed": {
-      "ar-EG": "23a4d5a0",
-      "de-DE": "9f85331e",
-      "en-US": "4fbc14fc",
-      "es-ES": "4d1ed283",
-      "fr-FR": "7a1b94ab",
-      "ja-JP": "828cdfb2",
-      "ko-KR": "aedde80b",
-      "pt-PT": "e01d2510",
-      "ru-RU": "5d2a26df"
-    }
-  },
-  "已自动调整滑块目录数量以适应新增加的目录": {
-    "en-US": "The number of slider directories has been automatically adjusted to accommodate the newly added directories",
-    "es-ES": "La cantidad de directorios deslizantes se ha ajustado automáticamente para adaptarse a los directorios recién agregados.",
-    "ar-EG": "تم ضبط عدد أدلة شريط التمرير تلقائيًا لاستيعاب الدلائل المضافة حديثًا",
-    "pt-PT": "O número de diretórios do controle deslizante foi ajustado automaticamente para acomodar os diretórios recém-adicionados",
-    "ru-RU": "Количество каталогов ползунков было автоматически скорректировано с учетом вновь добавленных каталогов.",
-    "ja-JP": "スライダー ディレクトリの数は、新しく追加されたディレクトリに合わせて自動的に調整されます。",
-    "de-DE": "Die Anzahl der Slider-Verzeichnisse wurde automatisch angepasst, um die neu hinzugefügten Verzeichnisse aufzunehmen",
-    "fr-FR": "Le nombre de répertoires de curseurs a été automatiquement ajusté pour s'adapter aux répertoires nouvellement ajoutés",
-    "ko-KR": "새로 추가된 디렉토리를 수용하도록 슬라이더 디렉토리 수가 자동으로 조정되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(11533-11557)",
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9140-9164)"
-    ],
-    "$id": 22270,
-    "$reviewed": {
-      "ar-EG": "29058957",
-      "de-DE": "496f88e1",
-      "en-US": "9f9a4aa2",
-      "es-ES": "a961ff2d",
-      "fr-FR": "d8401cd0",
-      "ja-JP": "9adf0e8f",
-      "ko-KR": "e8e6b553",
-      "pt-PT": "6bab69ee",
-      "ru-RU": "4f2044dc"
-    }
-  },
-  "已达到最大目录层级上限": {
-    "en-US": "Maximum directory level limit reached",
-    "es-ES": "Se alcanzó el límite máximo de nivel de directorio",
-    "ar-EG": "تم الوصول إلى الحد الأقصى لمستوى الدليل",
-    "pt-PT": "Limite máximo de nível de diretório atingido",
-    "ru-RU": "Достигнут максимальный предел уровня каталога",
-    "ja-JP": "ディレクトリレベルの最大制限に達しました",
-    "de-DE": "Maximale Grenze auf Verzeichnisebene erreicht",
-    "fr-FR": "Limite maximale du niveau de répertoire atteinte",
-    "ko-KR": "최대 디렉터리 수준 제한에 도달했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(9836-9851)"
-    ],
-    "$id": 22271,
-    "$reviewed": {
-      "ar-EG": "090cce80",
-      "de-DE": "a5bade80",
-      "en-US": "00ed82bc",
-      "es-ES": "272db73c",
-      "fr-FR": "4c87b490",
-      "ja-JP": "ed16e367",
-      "ko-KR": "877cbc78",
-      "pt-PT": "ae1bd0d4",
-      "ru-RU": "4e6144d1"
-    }
-  },
-  "已解锁文件，下次重新聚类时将交还 AI 自动整理": {
-    "en-US": "Unlocked files will be returned to AI automatic sorting the next time they are re-clustered",
-    "es-ES": "Los archivos desbloqueados volverán a la clasificación automática de IA la próxima vez que se vuelvan a agrupar",
-    "ar-EG": "سيتم إرجاع الملفات غير المؤمنة إلى الفرز التلقائي بالذكاء الاصطناعي في المرة التالية التي يتم فيها إعادة تجميعها",
-    "pt-PT": "Os arquivos desbloqueados retornarão à classificação automática de IA na próxima vez que forem agrupados novamente",
-    "ru-RU": "Разблокированные файлы будут возвращены в автоматическую сортировку AI при следующей повторной кластеризации.",
-    "ja-JP": "ロックが解除されたファイルは、次回再クラスタリングされるときに AI 自動ソートに戻されます。",
-    "de-DE": "Entsperrte Dateien werden bei der nächsten Neugruppierung wieder an die automatische KI-Sortierung zurückgegeben",
-    "fr-FR": "Les fichiers déverrouillés seront renvoyés au tri automatique de l'IA la prochaine fois qu'ils seront regroupés",
-    "ko-KR": "잠금 해제된 파일은 다음에 다시 클러스터링될 때 AI 자동 정렬로 반환됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/useSmartClusteringTreeEdits.ts(15204-15232)"
-    ],
-    "$id": 22272,
-    "$reviewed": {
-      "ar-EG": "8d4d3507",
-      "de-DE": "4a745bf3",
-      "en-US": "c559f7be",
-      "es-ES": "a571cf0d",
-      "fr-FR": "e3527882",
-      "ja-JP": "30d66247",
-      "ko-KR": "05b4f620",
-      "pt-PT": "497fd5ec",
-      "ru-RU": "b0865d78"
     }
   }
 }

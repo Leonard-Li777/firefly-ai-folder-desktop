@@ -967,7 +967,6 @@ export default {
   '7354': 'Livro separado',
   '7357': 'Sem cortes',
   '7358': 'Extra',
-  '7359': 'Destaque',
   '7360': 'Versão resumida',
   '7361': 'Oferta especial',
   '7362': 'Publicação e status de liberação de documentos',
@@ -1757,7 +1756,6 @@ export default {
   '9451': 'Descrição do conteúdo',
   '9457': 'Ao mesmo tempo',
   '9458': 'Ordem',
-  '9475': 'Reconhecimento de imagem leve',
   '9476': 'Áudio de suporte',
   '9481': 'Potência visual compacta',
   '9483': 'Versátil',
@@ -3245,7 +3243,6 @@ export default {
   '20122': 'Exceções recentes',
   '20125': 'Falha ao entrar na fila de análise: {message}',
   '20126': 'Ai análise aprofundada não foi realizada, bateu o nome do arquivo',
-  '20142': 'A inteligência mais baixa, mas pode ler imagens.',
   '20143': 'Tamanho pequeno',
   '20144': 'Melhorar',
   '20145': 'Versão sem censura do MiniCPM5 1B: tamanho ultracompacto, apenas análise de texto.',
@@ -4498,8 +4495,6 @@ export default {
   '23175': 'Expanda o ajuste fino',
   '23176': 'Número máximo de capturas de tela para um único vídeo',
   '23177': 'Abrir',
-  '23178':
-    '(40 ~ 60 fotos são recomendadas para uso diário e podem ser ajustadas para 120 ~ 240 fotos para pesquisa detalhada de material)',
   '23179':
     'Quantos quadros-chave podem ser extraídos de um único vídeo e enviados à IA para compreensão. Quanto mais capturas de tela você capturar, menor será a probabilidade de perder cenas detalhadas em vídeos longos, mas o tempo necessário para classificá-las e analisá-las pela primeira vez aumentará proporcionalmente.',
   '23180': 'A troca de lentes captura acuidade',
@@ -10891,8 +10886,6 @@ export default {
   '32293': 'Regras de acesso e inclusão de arquivos',
   '32689': 'O serviço de IA está temporariamente ocupado, tente novamente mais tarde',
   '32690': 'Tags AI não estão disponíveis',
-  '32691':
-    'O ficheiro de imagem ou vídeo está danificado e não é possível concluir o reconhecimento visual',
   '32692': 'Você precisa atualizar o aplicativo para continuar usando a tag AI',
   '32693': 'O serviço de reconhecimento visual devolveu um erro; tente novamente mais tarde',
   '32694': 'O reconhecimento visual falhou temporariamente; tente novamente mais tarde',
@@ -13055,6 +13048,18 @@ export default {
   '37503':
     'O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.',
   '37504': 'A conclusão em segundo plano foi pausada manualmente',
+  '37517': 'Modelo de código aberto Qwen3.5-0.8B.',
+  '37518':
+    'Este formato de arquivo não é suportado atualmente e o reconhecimento de tela não pode ser concluído.',
+  '37519':
+    'O formato do arquivo não é compatível ou está danificado e o reconhecimento da tela não pode ser concluído.',
+  '37520': 'Destaque',
+  '37521': 'Por tempo',
+  '37522': 'Todas as tags',
+  '37523': 'Modo de exibição da linha do tempo da tela',
+  '37532': 'Reconhecimento de imagem leve',
+  '37533':
+    '(24 ~ 40 fotos são recomendadas para uso diário e podem ser ajustadas para 120 ~ 240 fotos para pesquisa precisa de material)',
   '38069': 'Gestão completa do processo de projetos de decoração residencial',
   '38070':
     'Arquivos de todo o processo de decoração, desde a medição e design do ambiente, contrato de orçamento até aceitação da construção e garantia de mudança',
