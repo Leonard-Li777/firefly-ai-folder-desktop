@@ -1,4 +1,5 @@
 import {
+  DEFAULT_VIDEO_QUOTA_MAX,
   LogCategory,
   logger,
   computeVideoVisualParamsHash,
@@ -23,7 +24,7 @@ import {
   serializeVideoDegradedMetadata,
   type VideoDegradedRecord
 } from './video-degraded-state-machine'
-import { cleanupOrphanedVideoChunksDiff } from './omni-vector-persistence'
+import { cleanupOrphanedVideoChunksDiff, isDegenerateBlankMeta } from './omni-vector-persistence'
 import type { CpuPhaseOutcome, FileProcessorHost, Stage1Artifact } from './stage-shared'
 import { getExistingBasicData } from './stage-persistence-helpers'
 
@@ -125,7 +126,7 @@ export async function runStage2VideoAndPerceive(params: {
     benchmark: undefined
   }
 
-  const videoFrameQuotaMax = isVideo ? effectiveVideoFrameQuotaMax : 60
+  const videoFrameQuotaMax = isVideo ? effectiveVideoFrameQuotaMax : DEFAULT_VIDEO_QUOTA_MAX
   const videoCutSensitivity = isVideo ? effectiveVideoCutSensitivity : 'medium'
   // [V11-01] classic_light 禁写 file_video_segments 且禁调 computeVideoVisualParamsHash(0)：
   // 否则会生成 v1_60_... 脏指纹，用户后续切 gemma_unified 时永久跳过帧向量提取。
@@ -441,7 +442,10 @@ export async function runStage2VideoAndPerceive(params: {
               : seg0AnalyzeCapSec
           const cleanupEndSec = Math.max(actualSeg0End, seg0?.end_pts_sec ?? 0)
           const seg0Chunks = anydocResult.perception?.video_chunks || []
-          const newChunkIndices = seg0Chunks.map((c: any) => c.chunk_index ?? 0)
+          // 排除 degenerate_blank 全黑占位片，确保同 chunk_index 从真向量变为全黑占位时旧 zvec 向量被差集删净
+          const newChunkIndices = seg0Chunks
+            .filter((c: any) => !isDegenerateBlankMeta(c.meta))
+            .map((c: any) => c.chunk_index ?? c.chunkIndex ?? 0)
 
           // 仅清理不在新 chunks 中的旧区间孤儿向量，兼容态 1 (vector_saved=true) 且清除缩容尾段残留
           await cleanupOrphanedVideoChunksDiff(

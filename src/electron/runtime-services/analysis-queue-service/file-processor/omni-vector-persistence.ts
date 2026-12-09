@@ -139,7 +139,10 @@ export async function persistOmniVectors(params: OmniVectorPersistenceParams): P
           encoderId: number
         }> = []
         for (const c of videoChunks) {
-          if (Array.isArray(c.vector) && c.vector.length > 0) {
+          if (isDegenerateBlankMeta((c as any).meta)) {
+            continue
+          }
+          if (Array.isArray(c.vector) && c.vector.length > 0 && isValidFiniteVector(c.vector)) {
             const idx = c.chunk_index ?? c.chunkIndex ?? 0
             // 切片编码器出处逐条取自 perceive 响应，缺失的切片跳过回传并 warn（禁止猜值）
             const chunkEncoderId = c.encoder_id ?? c.encoderId
@@ -172,6 +175,40 @@ export async function persistOmniVectors(params: OmniVectorPersistenceParams): P
       }
     }
   }
+}
+
+/**
+ * 判断视频切片元数据是否为全黑/退化占位片（`meta.degenerate_blank === true`）。
+ * 兼容已解析对象与 SQLite 读取的 JSON 字符串。
+ */
+export function isDegenerateBlankMeta(meta: unknown): boolean {
+  if (!meta) return false
+  if (typeof meta === 'string') {
+    const trimmed = meta.trim()
+    if (!trimmed || !trimmed.includes('degenerate_blank')) return false
+    try {
+      const parsed = JSON.parse(trimmed)
+      return Boolean(parsed && typeof parsed === 'object' && parsed.degenerate_blank === true)
+    } catch {
+      return false
+    }
+  }
+  if (typeof meta === 'object') {
+    return (meta as Record<string, unknown>).degenerate_blank === true
+  }
+  return false
+}
+
+/** 校验切片浮点向量全部有限且 L2 范数 > 1e-6，防止零向量或 NaN/Inf 污染 zvec */
+function isValidFiniteVector(vec: number[]): boolean {
+  if (vec.length === 0) return false
+  let normSq = 0
+  for (let i = 0; i < vec.length; i++) {
+    const v = vec[i]
+    if (!Number.isFinite(v)) return false
+    normSq += v * v
+  }
+  return Number.isFinite(normSq) && Math.sqrt(normSq) > 1e-6
 }
 
 /**

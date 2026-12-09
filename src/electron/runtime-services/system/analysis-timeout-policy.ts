@@ -1,4 +1,9 @@
-import { getFileCategory, FileCategory, computeDynamicVideoTimeoutMs } from '@firefly/shared'
+import {
+  DEFAULT_VIDEO_QUOTA_MAX,
+  getFileCategory,
+  FileCategory,
+  computeDynamicVideoTimeoutMs
+} from '@firefly/shared'
 
 /**
  * 单文件分析超时预算策略
@@ -162,7 +167,7 @@ export function resolveAnalysisTimeoutBudget(
   // 视频分析动态看门狗水位上浮：若用户配置了高配额抓图，自动同步撑大总超时与 CPU 上限 (Spec §9)
   if (kind === 'video') {
     if (videoParams) {
-      const quota = videoParams.videoFrameQuotaMax ?? 60
+      const quota = videoParams.videoFrameQuotaMax ?? DEFAULT_VIDEO_QUOTA_MAX
       const tokens = videoParams.videoSoftTokenBudget ?? 140
       const asrSec = videoParams.videoAsrDurationSec ?? 60
       totalMs = computeDynamicVideoTimeoutMs(quota, tokens, asrSec, totalMs)
@@ -172,9 +177,9 @@ export function resolveAnalysisTimeoutBudget(
         const mod =
           require('../../config/config-orchestrator') as typeof import('../../config/config-orchestrator')
         const orchestrator = mod.ConfigOrchestrator.getInstance()
-        const quota = orchestrator.getValue<number>('VIDEO_FRAME_QUOTA_MAX' as any) ?? 60
+        const quota = DEFAULT_VIDEO_QUOTA_MAX
         const tokens = orchestrator.getValue<number>('VIDEO_SOFT_TOKEN_BUDGET') ?? 140
-        const asrSec = orchestrator.getValue<number>('VIDEO_ASR_DURATION' as any) ?? 60
+        const asrSec = 60
         totalMs = computeDynamicVideoTimeoutMs(quota, tokens, asrSec, totalMs)
       } catch {
         // 单测或未初始化且未传 videoParams 时回落基线

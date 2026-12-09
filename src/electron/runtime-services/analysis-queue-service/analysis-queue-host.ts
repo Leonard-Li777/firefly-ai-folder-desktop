@@ -12,7 +12,7 @@ import {
   UnitRecognitionService,
   FileProcessorService
 } from '@firefly/core-engine'
-import { LogCategory, logger } from '@firefly/shared'
+import { DEFAULT_VIDEO_QUOTA_MAX, LogCategory, logger } from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { cloudSyncWorker } from '../ai/cloud-sync-worker'
 import { databaseService } from '../database/database-service'
@@ -161,7 +161,8 @@ export function createVideoSegmentBackfillWorker(deps: {
       const cachedTierData = userTierService.getCachedData?.()
       const { isFreeTier, configuredLimitSec, effectiveLimitSec } =
         resolveWorkspaceVideoDurationLimits(effectiveConfig, cachedTierData?.computed_limits)
-      const videoFrameQuotaMax = effectiveConfig.effectiveParams.videoFrameQuotaMax ?? 60
+      const videoFrameQuotaMax =
+        effectiveConfig.effectiveParams.videoFrameQuotaMax ?? DEFAULT_VIDEO_QUOTA_MAX
       const videoSoftTokenBudget = effectiveConfig.effectiveParams.videoSoftTokenBudget ?? 140
       const videoCutSensitivity =
         (effectiveConfig.effectiveParams.videoCutSensitivity as any) || 'medium'
@@ -566,11 +567,7 @@ export async function disposeAnalysisQueueResources(deps: {
     try {
       deps.canonicalMaintenanceUnsubscribe()
     } catch (err) {
-      logger.warn(
-        LogCategory.ANALYSIS_QUEUE,
-        '[分析队列] 取消 canonicalMaintenance 监听失败:',
-        err
-      )
+      logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 取消 canonicalMaintenance 监听失败:', err)
     }
   }
 }

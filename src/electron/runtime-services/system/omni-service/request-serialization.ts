@@ -53,8 +53,7 @@ export function buildPerceiveRequestBody(
     generate_thumbnail: options?.generateThumbnail ?? options?.enableCover,
     video_frame_interval_seconds: options?.videoFrameIntervalSeconds,
     video_soft_token_budget: options?.videoSoftTokenBudget,
-    video_frame_quota_max:
-      options?.videoFrameQuotaMax ?? getConfigValue<number>('VIDEO_FRAME_QUOTA_MAX'),
+    video_frame_quota_max: options?.videoFrameQuotaMax,
     video_cut_sensitivity:
       options?.videoCutSensitivity ?? getConfigValue<string>('VIDEO_CUT_SENSITIVITY'),
     video_max_analyze_sec: options?.videoMaxAnalyzeSec,

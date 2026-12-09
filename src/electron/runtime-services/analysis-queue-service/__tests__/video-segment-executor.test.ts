@@ -191,4 +191,111 @@ describe('executeSingleVideoSegment (Ticket 01)', () => {
     expect(rollbackVideoSegmentProcessing).toHaveBeenCalledWith('fp_vid_3', 5)
     expect(markVideoSegmentFailedOrPending).not.toHaveBeenCalled()
   })
+
+  it('Ticket 03: 同 chunk_index 真向量重分析变为 degenerate_blank 全黑占位时差集删净旧向量，且态 3 跳过占位向量回传', async () => {
+    const deleteVectors = vi.fn().mockResolvedValue(undefined)
+    const upsertFileVectorsToOmni = vi.fn().mockResolvedValue(undefined)
+    const markVideoSegmentCompleted = vi.fn()
+
+    // 场景 A：旧库存在 chunk 10 真向量，本次重分析产出 chunk 10 全黑占位片 -> newChunkIndices=[]，差集删净 fp_vid_blank:c10
+    const resA = await executeSingleVideoSegment({
+      segment: {
+        fileFingerprint: 'fp_vid_blank',
+        filePath: 'D:\\videos\\blank.mp4',
+        segmentIndex: 1,
+        startPtsSec: 300,
+        endPtsSec: 600
+      },
+      effectiveLimitSec: 1800,
+      paramsHash: 'v2_40_48_medium',
+      perceptionParams: { enableVideoVisualAnalysis: true },
+      deps: {
+        db: createMockDb([10]),
+        existsSync: () => true,
+        omniClient: { deleteVectors },
+        anydocService: {
+          perceive: vi.fn().mockResolvedValue({
+            perception: {
+              vector_saved: undefined,
+              video_sampling_interval_seconds: 0,
+              video_chunks: [
+                {
+                  chunk_index: 10,
+                  start_sec: 300,
+                  end_sec: 600,
+                  vector: [0.0, 0.0, 0.0],
+                  encoder_id: 4,
+                  meta: { degenerate_blank: true }
+                }
+              ]
+            }
+          })
+        },
+        databaseService: {
+          markVideoSegmentProcessing: vi.fn(() => true),
+          markVideoSegmentCompleted,
+          markVideoSegmentFailedOrPending: vi.fn(),
+          rollbackVideoSegmentProcessing: vi.fn(),
+          replaceVideoChunksInRange: vi.fn(),
+          insertVideoChunks: vi.fn(),
+          upsertFileVectorToOmni: vi.fn(),
+          upsertFileVectorsToOmni
+        }
+      }
+    })
+
+    expect(resA).toEqual({ outcome: 'completed', frameCount: 1 })
+    expect(deleteVectors).toHaveBeenCalledWith(['fp_vid_blank:c10'])
+    expect(upsertFileVectorsToOmni).not.toHaveBeenCalled()
+
+    // 场景 B：原本无旧向量时，全黑占位不报错且不调 deleteVectors
+    deleteVectors.mockClear()
+    const resB = await executeSingleVideoSegment({
+      segment: {
+        fileFingerprint: 'fp_vid_blank_fresh',
+        filePath: 'D:\\videos\\blank2.mp4',
+        segmentIndex: 1,
+        startPtsSec: 300,
+        endPtsSec: 600
+      },
+      effectiveLimitSec: 1800,
+      paramsHash: 'v2_40_48_medium',
+      perceptionParams: { enableVideoVisualAnalysis: true },
+      deps: {
+        db: createMockDb([]),
+        existsSync: () => true,
+        omniClient: { deleteVectors },
+        anydocService: {
+          perceive: vi.fn().mockResolvedValue({
+            perception: {
+              vector_saved: true,
+              video_sampling_interval_seconds: 0,
+              video_chunks: [
+                {
+                  chunk_index: 10,
+                  start_sec: 300,
+                  end_sec: 600,
+                  vector: [],
+                  encoder_id: 4,
+                  meta: { degenerate_blank: true }
+                }
+              ]
+            }
+          })
+        },
+        databaseService: {
+          markVideoSegmentProcessing: vi.fn(() => true),
+          markVideoSegmentCompleted: vi.fn(),
+          markVideoSegmentFailedOrPending: vi.fn(),
+          rollbackVideoSegmentProcessing: vi.fn(),
+          replaceVideoChunksInRange: vi.fn(),
+          insertVideoChunks: vi.fn(),
+          upsertFileVectorToOmni: vi.fn(),
+          upsertFileVectorsToOmni
+        }
+      }
+    })
+    expect(resB).toEqual({ outcome: 'completed', frameCount: 1 })
+    expect(deleteVectors).not.toHaveBeenCalled()
+  })
 })

@@ -96,7 +96,8 @@ function createMemoryDb() {
       chunk_index INTEGER NOT NULL,
       sampling_interval_seconds REAL,
       start_sec REAL,
-      end_sec REAL
+      end_sec REAL,
+      meta TEXT
     );
     CREATE TABLE file_tag_relations (
       file_fingerprint TEXT NOT NULL,
@@ -208,7 +209,9 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
         }
       })
     )
-    db.prepare(`INSERT INTO file_video_chunks VALUES ('fp-vid', 0, 1.0, 0, 4)`).run()
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec) VALUES ('fp-vid', 0, 1.0, 0, 4)`
+    ).run()
     const paramsHash = computeVideoVisualParamsHash(30, 140, 'medium')
     const nowIso = new Date().toISOString()
     db.prepare(
@@ -399,5 +402,80 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
 
     expect(warnSpy).toHaveBeenCalled()
     warnSpy.mockRestore()
+  })
+
+  it('Ticket 03: 全黑占位视频跳过向量探测不触发死循环；seg_0 占位片头 + seg_1 正片缺向量仍准确触发 missing_video_chunk_vectors', async () => {
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, extension) VALUES ('fp-all-blank', '.mp4'), ('fp-blank-head', '.mp4')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name, thumbnail_path, is_analyzed)
+       VALUES
+         (1, 'fp-all-blank', 10, 'D:/ws/all_blank.mp4', 'all_blank.mp4', 'thumb/b1.webp', 0),
+         (2, 'fp-blank-head', 10, 'D:/ws/blank_head.mp4', 'blank_head.mp4', 'thumb/b2.webp', 0)`
+    ).run()
+    const statsJson = JSON.stringify({
+      analysis_stage: 4,
+      appliedCapabilities: {
+        ocrSize: 'tiny',
+        asrApplied: true,
+        officeCoverApplied: false,
+        analysisStage: 4,
+        visualTagsApplied: true,
+        nsfwApplied: true,
+        embeddingProfile: 'gemma_unified'
+      }
+    })
+    db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content, analysis_stats) VALUES (?, ?, ?), (?, ?, ?)`
+    ).run('fp-all-blank', compressText(''), statsJson, 'fp-blank-head', compressText(''), statsJson)
+    // 1. 全黑占位视频：仅有一条 degenerate_blank: true 占位片
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec, meta)
+       VALUES ('fp-all-blank', 0, 0.0, 0, 30, '{"degenerate_blank":true}')`
+    ).run()
+    // 2. seg_0 占位片头 + seg_1 正片（chunk_index=3000）
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec, meta)
+       VALUES
+         ('fp-blank-head', 0, 0.0, 0, 300, '{"degenerate_blank":true}'),
+         ('fp-blank-head', 3000, 0.0, 300, 310, '{"natural_break_before":true}')`
+    ).run()
+
+    const paramsHash = computeVideoVisualParamsHash(40, 48, 'medium')
+    const nowIso = new Date().toISOString()
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message, created_at, updated_at)
+       VALUES
+         ('fp-all-blank_seg_0', 'fp-all-blank', 0, 0, 30, 1, 1, 'completed', ?, NULL, ?, ?),
+         ('fp-blank-head_seg_0', 'fp-blank-head', 0, 0, 300, 1, 1, 'completed', ?, NULL, ?, ?),
+         ('fp-blank-head_seg_1', 'fp-blank-head', 1, 300, 600, 1, 1, 'completed', ?, NULL, ?, ?)`
+    ).run(paramsHash, nowIso, nowIso, paramsHash, nowIso, nowIso, paramsHash, nowIso, nowIso)
+
+    // zvec 返回空（两者均无向量）
+    mockGetVectors.mockResolvedValue({ vectors: [], count: 0 })
+
+    const decisions = await StageReusePlanner.planBatch(
+      db,
+      10,
+      [
+        { id: 401, workspaceId: 10, path: 'D:/ws/all_blank.mp4', name: 'all_blank.mp4' } as any,
+        { id: 402, workspaceId: 10, path: 'D:/ws/blank_head.mp4', name: 'blank_head.mp4' } as any
+      ],
+      makeEffectiveConfig({
+        effectiveParams: {
+          reuseBasicAnalysisData: true,
+          videoFrameQuotaMax: 40,
+          videoSoftTokenBudget: 48,
+          videoCutSensitivity: 'medium'
+        }
+      })
+    )
+
+    const dAllBlank = decisions.get(401)!
+    expect(dAllBlank.missingReasons).not.toContain('missing_video_chunk_vectors')
+
+    const dBlankHead = decisions.get(402)!
+    expect(dBlankHead.missingReasons).toContain('missing_video_chunk_vectors')
   })
 })

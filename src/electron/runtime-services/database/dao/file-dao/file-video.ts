@@ -9,6 +9,9 @@ import {
   getCanonicalConceptName,
   isTagAdmissible,
   normalizeFileExtension,
+  coalesceTagIntervals,
+  computeMedianChunkSpanSec,
+  shouldCurateCoalescedTag,
   type TagProvenanceGroup
 } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -324,17 +327,24 @@ export class FileVideoMixin extends FileQueryMixin {
     viaParentCode: string | null
     confidence: number
     source: string
+    naturalBreakBefore: boolean
   }> {
     if (!fileFingerprint) return []
     try {
       const rows = this.db
         .prepare(
-          `SELECT chunk_index AS chunkIndex, start_sec AS startSec, end_sec AS endSec,
-                  tag_code AS tagCode, tag_name AS tagName, via_parent_code AS viaParentCode,
-                  confidence, source
-           FROM file_chunk_tags
-           WHERE file_fingerprint = ?
-           ORDER BY start_sec ASC, chunk_index ASC, confidence DESC`
+          `SELECT fct.chunk_index AS chunkIndex, fct.start_sec AS startSec, fct.end_sec AS endSec,
+                  fct.tag_code AS tagCode, fct.tag_name AS tagName, fct.via_parent_code AS viaParentCode,
+                  fct.confidence, fct.source,
+                  CASE
+                    WHEN json_valid(fvc.meta) THEN COALESCE(json_extract(fvc.meta, '$.natural_break_before'), 0)
+                    ELSE 0
+                  END AS naturalBreakBefore
+           FROM file_chunk_tags fct
+           LEFT JOIN file_video_chunks fvc
+             ON fvc.file_fingerprint = fct.file_fingerprint AND fvc.chunk_index = fct.chunk_index
+           WHERE fct.file_fingerprint = ?
+           ORDER BY fct.start_sec ASC, fct.chunk_index ASC, fct.confidence DESC`
         )
         .all(fileFingerprint) as Array<{
         chunkIndex: number
@@ -345,10 +355,12 @@ export class FileVideoMixin extends FileQueryMixin {
         viaParentCode: string | null
         confidence: number
         source: string
+        naturalBreakBefore: number | boolean | null
       }>
       return rows.map(r => ({
         ...r,
-        tagName: r.tagName || getCanonicalConceptName(r.tagCode) || r.tagCode
+        tagName: r.tagName || getCanonicalConceptName(r.tagCode) || r.tagCode,
+        naturalBreakBefore: Boolean(r.naturalBreakBefore)
       }))
     } catch (err) {
       logger.warn(
@@ -361,7 +373,7 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
-   * 按频次阈值与显著性聚合视频切片标签，供文件级收敛与播放器时间轴跳轴定位 (#93)
+   * 按区间合并 (Interval Coalescing) + 真实并集覆盖时长与显著性聚合视频切片标签，供文件级收敛与播放器时间轴跳轴定位 (#93 / Spec v1.4.1 §2.4)
    */
   getAggregatedVideoChunkTags(
     fileFingerprint: string,
@@ -377,8 +389,11 @@ export class FileVideoMixin extends FileQueryMixin {
     tagName: string
     viaParentCode: string | null
     frequency: number
+    episodeCount: number
     maxConfidence: number
     firstStartSec: number
+    rawUnionDurationSec: number
+    medianSpanSec: number
     timestamps: Array<{ chunkIndex: number; startSec: number; endSec: number; confidence: number }>
   }> {
     const raw = this.getVideoChunkTags(fileFingerprint)
@@ -390,71 +405,52 @@ export class FileVideoMixin extends FileQueryMixin {
     const hasNoLimit = opts?.limit === 0 || opts?.limit === null
     const limit = hasNoLimit ? Number.POSITIVE_INFINITY : Math.max(1, opts?.limit ?? 16)
 
-    const grouped = new Map<
-      string,
-      {
-        tagCode: string
-        tagName: string
-        viaParentCode: string | null
-        chunkIndices: Set<number>
-        maxConfidence: number
-        firstStartSec: number
-        timestamps: Array<{
-          chunkIndex: number
-          startSec: number
-          endSec: number
-          confidence: number
-        }>
-      }
-    >()
-
-    for (const row of raw) {
-      if (row.confidence < minConfidence) continue
-      const prev = grouped.get(row.tagCode)
-      if (!prev) {
-        grouped.set(row.tagCode, {
-          tagCode: row.tagCode,
-          tagName: row.tagName,
-          viaParentCode: row.viaParentCode,
-          chunkIndices: new Set([row.chunkIndex]),
-          maxConfidence: row.confidence,
-          firstStartSec: row.startSec,
-          timestamps: [
-            {
-              chunkIndex: row.chunkIndex,
-              startSec: row.startSec,
-              endSec: row.endSec,
-              confidence: row.confidence
-            }
-          ]
-        })
-      } else {
-        if (!prev.chunkIndices.has(row.chunkIndex)) {
-          prev.chunkIndices.add(row.chunkIndex)
-          prev.timestamps.push({
-            chunkIndex: row.chunkIndex,
-            startSec: row.startSec,
-            endSec: row.endSec,
-            confidence: row.confidence
-          })
-        }
-        if (row.confidence > prev.maxConfidence) {
-          prev.maxConfidence = row.confidence
-        }
-        if (row.startSec < prev.firstStartSec) {
-          prev.firstStartSec = row.startSec
-        }
-      }
+    let medianSpanSec = computeMedianChunkSpanSec([])
+    try {
+      const spanRows = this.db
+        .prepare(
+          `SELECT start_sec AS startSec, end_sec AS endSec,
+                  CASE
+                    WHEN json_valid(meta) THEN COALESCE(json_extract(meta, '$.degenerate_blank'), 0)
+                    ELSE 0
+                  END AS degenerateBlank
+           FROM file_video_chunks
+           WHERE file_fingerprint = ?`
+        )
+        .all(fileFingerprint) as Array<{
+        startSec: number
+        endSec: number
+        degenerateBlank: number | boolean | null
+      }>
+      medianSpanSec = computeMedianChunkSpanSec(
+        spanRows.map(r => ({
+          startSec: r.startSec,
+          endSec: r.endSec,
+          isDegenerateBlank: Boolean(r.degenerateBlank)
+        }))
+      )
+    } catch {
+      // 缺表或最小测试夹具下平稳回退默认 5.0s
     }
 
-    const filtered = Array.from(grouped.values()).filter(
-      item => item.chunkIndices.size >= minFrequency || item.maxConfidence >= highConfidenceBypass
+    const coalesced = coalesceTagIntervals(raw, { medianSpanSec, minConfidence })
+
+    const filtered = coalesced.filter(item =>
+      shouldCurateCoalescedTag({
+        maxConfidence: item.maxConfidence,
+        episodeCount: item.episodeCount,
+        rawUnionDurationSec: item.rawUnionDurationSec,
+        medianSpanSec,
+        minFrequency,
+        minConfidence,
+        highConfidenceBypass
+      })
     )
 
     if (sortBy === 'score') {
       filtered.sort((a, b) => {
-        const scoreA = a.maxConfidence + Math.min(0.4, (a.chunkIndices.size - 1) * 0.1)
-        const scoreB = b.maxConfidence + Math.min(0.4, (b.chunkIndices.size - 1) * 0.1)
+        const scoreA = a.maxConfidence + Math.min(0.4, (a.episodeCount - 1) * 0.1)
+        const scoreB = b.maxConfidence + Math.min(0.4, (b.episodeCount - 1) * 0.1)
         return scoreB - scoreA || a.firstStartSec - b.firstStartSec
       })
     } else {
@@ -469,10 +465,13 @@ export class FileVideoMixin extends FileQueryMixin {
       tagCode: item.tagCode,
       tagName: item.tagName,
       viaParentCode: item.viaParentCode,
-      frequency: item.chunkIndices.size,
+      frequency: item.episodeCount,
+      episodeCount: item.episodeCount,
       maxConfidence: item.maxConfidence,
       firstStartSec: item.firstStartSec,
-      timestamps: item.timestamps.sort((a, b) => a.startSec - b.startSec)
+      rawUnionDurationSec: item.rawUnionDurationSec,
+      medianSpanSec,
+      timestamps: item.timestamps
     }))
   }
 

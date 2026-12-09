@@ -238,8 +238,11 @@ export const workspaceApi = {
       tagName: string
       viaParentCode: string | null
       frequency: number
+      episodeCount?: number
       maxConfidence: number
       firstStartSec: number
+      rawUnionDurationSec?: number
+      medianSpanSec?: number
       timestamps: Array<{
         chunkIndex: number
         startSec: number
