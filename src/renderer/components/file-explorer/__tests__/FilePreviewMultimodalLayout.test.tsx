@@ -532,4 +532,93 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       api.getVideoChunkTagsByFilePath = prevFetcher
     }
   })
+
+  it('画面时间轴支持 精选 / 按时间 / 全部标签 三种 Tab 模式切换并支持逐切片标签跳轴', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    api.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'omw.1001.n',
+        tagName: '街景',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.55,
+        firstStartSec: 0,
+        timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 4, confidence: 0.55 }]
+      },
+      {
+        tagCode: 'omw.1002.n',
+        tagName: '海滩',
+        viaParentCode: null,
+        frequency: 2,
+        maxConfidence: 0.85,
+        firstStartSec: 10,
+        timestamps: [
+          { chunkIndex: 1, startSec: 10, endSec: 14, confidence: 0.82 },
+          { chunkIndex: 2, startSec: 20, endSec: 24, confidence: 0.85 }
+        ]
+      },
+      {
+        tagCode: 'omw.1003.n',
+        tagName: '日落',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.92,
+        firstStartSec: 20,
+        timestamps: [{ chunkIndex: 2, startSec: 20, endSec: 24, confidence: 0.92 }]
+      }
+    ])
+
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementation(() => Promise.resolve())
+
+    try {
+      const { container } = render(
+        <FilePreview filePath="D:/videos/tabs.mp4" fileName="tabs.mp4" extension="mp4" />
+      )
+
+      // 1. 默认「精选」：按 置信度+频次 综合分降序（海滩 0.85+0.1=0.95 > 日落 0.92），单次低置信度「街景」不展示
+      await screen.findByText('海滩')
+      expect(screen.queryByText('街景')).toBeNull()
+      const timelineEl = screen.getByTestId('video-chunk-tag-timeline')
+      const curatedButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
+        b => b.getAttribute('role') !== 'tab'
+      )
+      expect(curatedButtons[0].textContent).toContain('海滩')
+      expect(curatedButtons[1].textContent).toContain('日落')
+
+      // 2. 切换「按时间」：全量去重标签按 firstStartSec 升序（街景 00:00 -> 海滩 00:10 -> 日落 00:20）
+      fireEvent.click(screen.getByTestId('video-timeline-tab-timeline'))
+      const timelineButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
+        b => b.getAttribute('role') !== 'tab'
+      )
+      expect(timelineButtons.map(b => b.textContent)).toEqual([
+        expect.stringContaining('街景'),
+        expect.stringContaining('海滩'),
+        expect.stringContaining('日落')
+      ])
+
+      // 3. 切换「全部标签」：按切片时间分组展示（chunk 0 / chunk 1 / chunk 2），点击切片2内任意标签跳转到 20s
+      fireEvent.click(screen.getByTestId('video-timeline-tab-chunks'))
+      const slice0 = screen.getByTestId('video-timeline-slice-0')
+      const slice2 = screen.getByTestId('video-timeline-slice-2')
+      expect(slice0.textContent).toContain('00:00')
+      expect(slice0.textContent).toContain('街景')
+      expect(slice2.textContent).toContain('00:20')
+      expect(slice2.textContent).toContain('日落')
+      expect(slice2.textContent).toContain('海滩')
+
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      const slice2SunsetBtn = Array.from(slice2.querySelectorAll('button')).find(b =>
+        b.textContent?.includes('日落')
+      )!
+      fireEvent.click(slice2SunsetBtn)
+      expect(video.currentTime).toBe(20)
+    } finally {
+      playSpy.mockRestore()
+      api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
 })

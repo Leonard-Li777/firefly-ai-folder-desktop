@@ -267,13 +267,26 @@ export function classifyAnalysisError(err: unknown): AnalysisErrorClassification
     //   它们是逐文件复发的系统性故障，必须 surfaced 为 failed + 错误原因；
     // 仅 slice-3 规格 sanction 的「Tier 2 超时」类允许 Tier 1 兜底（崩溃走瞬态重试路径）。
     allowTier1Fallback:
-      !(err instanceof OmniPerceptionHttpError) && errorPhase === 'inference' && isTimeout && !isTransient
+      !(err instanceof OmniPerceptionHttpError) &&
+      errorPhase === 'inference' &&
+      isTimeout &&
+      !isTransient
   }
 }
 
 export type VisualPerceptionErrorDecision =
-  | { kind: 'reconcile_409'; failureCode: 'needs_plugin_update' | 'needs_app_update'; reason?: string; encoderId?: number }
-  | { kind: 'asset_failure_500'; failureCode: 'ASSET_MISSING' | 'ASSET_CORRUPT'; countsForBreaker: true; encoderId?: number }
+  | {
+      kind: 'reconcile_409'
+      failureCode: 'needs_plugin_update' | 'needs_app_update'
+      reason?: string
+      encoderId?: number
+    }
+  | {
+      kind: 'asset_failure_500'
+      failureCode: 'ASSET_MISSING' | 'ASSET_CORRUPT'
+      countsForBreaker: true
+      encoderId?: number
+    }
   | { kind: 'input_rejected_422'; failureCode: 'INPUT_REJECTED'; countsForBreaker: false }
   | { kind: 'transient_retry'; status: number }
   | { kind: 'inference_bounded_retry'; failureCode: string; maxRetries: 2 }
@@ -314,7 +327,8 @@ export function classifyVisualPerceptionError(err: unknown): VisualPerceptionErr
   }
   if (
     err.code === 'INFERENCE_FAILED' ||
-    ((err.status === 500 || err.status === 502 || err.status === 504) && err.code.startsWith('HTTP_'))
+    ((err.status === 500 || err.status === 502 || err.status === 504) &&
+      err.code.startsWith('HTTP_'))
   ) {
     return {
       kind: 'inference_bounded_retry',
@@ -334,4 +348,62 @@ export function classifyVisualPerceptionError(err: unknown): VisualPerceptionErr
     failureCode: err.code || `HTTP_${err.status}`,
     maxRetries: 2
   }
+}
+
+const UNSUPPORTED_VISUAL_MEDIA_EXTS = new Set([
+  '.rmvb',
+  '.rm',
+  '.swf',
+  '.f4v',
+  '.vob',
+  '.asf',
+  '.divx',
+  '.xvid',
+  '.dat',
+  '.heic',
+  '.heif',
+  '.avif',
+  '.raw',
+  '.cr2',
+  '.nef',
+  '.arw',
+  '.dng',
+  '.psd'
+])
+
+const UNSUPPORTED_FORMAT_ERROR_RE =
+  /unsupported|not\s+supported|unknown\s+decoder|decoder\b.*\bnot\s+found|could\s+not\s+find\s+codec|invalid\s+format|格式.*不支持|不支持.*格式/i
+
+/**
+ * 细分视觉 422 (`INPUT_REJECTED`) 的用户提示原因。
+ *
+ * Omni 对「解码失败 / 不支持的容器或编码（如 .rmvb）」与「文件本身损坏」统一返回 HTTP 422
+ * `INPUT_REJECTED`，因此不得一概断言“文件已损坏”：
+ * - `'unsupported_format'`：命中已知不支持/旧版容器扩展名，或后端报错明确指出格式/解码器不支持；
+ * - `'unsupported_or_corrupt'`：其余无法区分是编码不支持还是文件损坏的 422 解码拒绝场景。
+ */
+export function classifyInputRejected422Reason(params: {
+  filePath?: string | null
+  fileName?: string | null
+  error?: unknown
+}): 'unsupported_format' | 'unsupported_or_corrupt' {
+  const candidateName = (params.filePath || params.fileName || '').trim().toLowerCase()
+  const lastSep = Math.max(candidateName.lastIndexOf('/'), candidateName.lastIndexOf('\\'))
+  const dotIdx = candidateName.lastIndexOf('.')
+  const ext = dotIdx > lastSep ? candidateName.slice(dotIdx) : ''
+  if (ext && UNSUPPORTED_VISUAL_MEDIA_EXTS.has(ext)) {
+    return 'unsupported_format'
+  }
+
+  const rawErrMsg =
+    params.error instanceof Error
+      ? params.error.message
+      : typeof params.error === 'string'
+        ? params.error
+        : ''
+  if (rawErrMsg && UNSUPPORTED_FORMAT_ERROR_RE.test(rawErrMsg)) {
+    return 'unsupported_format'
+  }
+
+  return 'unsupported_or_corrupt'
 }

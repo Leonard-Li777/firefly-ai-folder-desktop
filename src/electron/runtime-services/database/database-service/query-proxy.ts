@@ -982,7 +982,8 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       minFrequency?: number
       minConfidence?: number
       highConfidenceBypass?: number
-      limit?: number
+      limit?: number | null
+      sortBy?: 'time' | 'score'
     }
   ) {
     this.ensureInitialized()
@@ -991,7 +992,14 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   getVideoChunkTagsByFilePath(
     filePath: string,
-    opts?: { minFrequency?: number; minConfidence?: number; limit?: number; locale?: string }
+    opts?: {
+      minFrequency?: number
+      minConfidence?: number
+      highConfidenceBypass?: number
+      limit?: number | null
+      sortBy?: 'time' | 'score'
+      locale?: string
+    }
   ) {
     this.ensureInitialized()
     const rows = this.fileDao!.getVideoChunkTagsByFilePath(filePath, opts)

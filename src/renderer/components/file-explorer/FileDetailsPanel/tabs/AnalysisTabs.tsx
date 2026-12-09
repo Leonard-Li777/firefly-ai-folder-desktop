@@ -208,72 +208,41 @@ const AnalysisTabsComponent: React.FC<any> = ({
                 </div>
 
                 {analysisResult.qualityCriteria && (
-                  <div className="space-y-2.5 bg-muted/10 p-3 rounded-lg border border-border/30">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span
-                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
-                        title={t('技术指标')}
-                      >
-                        {t('技术指标')}
-                      </span>
-                      <ProgressBar
-                        value={analysisResult.qualityCriteria.technical}
-                        max={10}
-                        className="flex-1 h-1.5"
-                        showValue
-                      />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span
-                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
-                        title={t('美学评估')}
-                      >
-                        {t('美学评估')}
-                      </span>
-                      <ProgressBar
-                        value={analysisResult.qualityCriteria.aesthetic}
-                        max={10}
-                        className="flex-1 h-1.5"
-                        showValue
-                      />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span
-                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
-                        title={t('内容价值')}
-                      >
-                        {t('内容价值')}
-                      </span>
-                      <ProgressBar
-                        value={analysisResult.qualityCriteria.content}
-                        max={10}
-                        className="flex-1 h-1.5"
-                        showValue
-                      />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span
-                        className="min-w-[64px] max-w-[45%] truncate flex-shrink-0"
-                        title={t('完整性')}
-                      >
-                        {t('完整性')}
-                      </span>
-                      <ProgressBar
-                        value={analysisResult.qualityCriteria.completeness}
-                        max={10}
-                        className="flex-1 h-1.5"
-                        showValue
-                      />
-                    </div>
-                    <div className="flex items-center text-xs text-muted-foreground">
-                      <span className="w-16 flex-shrink-0">{t('时效性')}</span>
-                      <ProgressBar
-                        value={analysisResult.qualityCriteria.timeliness}
-                        max={10}
-                        className="flex-1 h-1.5"
-                        showValue
-                      />
-                    </div>
+                  <div className="grid grid-cols-[fit-content(45%)_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 bg-muted/10 p-3 rounded-lg border border-border/30 text-xs text-muted-foreground">
+                    {[
+                      {
+                        key: 'technical',
+                        label: t('技术指标'),
+                        value: analysisResult.qualityCriteria.technical
+                      },
+                      {
+                        key: 'aesthetic',
+                        label: t('美学评估'),
+                        value: analysisResult.qualityCriteria.aesthetic
+                      },
+                      {
+                        key: 'content',
+                        label: t('内容价值'),
+                        value: analysisResult.qualityCriteria.content
+                      },
+                      {
+                        key: 'completeness',
+                        label: t('完整性'),
+                        value: analysisResult.qualityCriteria.completeness
+                      },
+                      {
+                        key: 'timeliness',
+                        label: t('时效性'),
+                        value: analysisResult.qualityCriteria.timeliness
+                      }
+                    ].map(item => (
+                      <React.Fragment key={item.key}>
+                        <span className="min-w-[64px] truncate" title={item.label}>
+                          {item.label}
+                        </span>
+                        <ProgressBar value={item.value} max={10} className="h-1.5" showValue />
+                      </React.Fragment>
+                    ))}
                   </div>
                 )}
               </>
