@@ -1227,7 +1227,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -2015,7 +2015,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -7777,7 +7777,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 48,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "low",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -8991,7 +8991,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 48,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "low",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 30,
@@ -10606,7 +10606,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -18633,7 +18633,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -22411,7 +22411,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
@@ -22655,7 +22655,7 @@
       ],
       "baseAIConfig": {
         "analysisMode": "full",
-        "videoQuotaMax": 60,
+        "videoQuotaMax": 40,
         "videoCutSensitivity": "medium",
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
