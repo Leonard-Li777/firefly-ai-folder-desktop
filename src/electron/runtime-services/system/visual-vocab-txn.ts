@@ -181,15 +181,25 @@ export function buildReadyVisualVocabMeta(
     ) {
       diskMetaBakeRevision = parsedMeta.bake_revision
     }
-    if (typeof parsedMeta.version === 'string' && parsedMeta.version.trim()) {
-      diskMetaVersion = parsedMeta.version.trim()
+    const rawDiskVersion = typeof parsedMeta.version === 'string' ? parsedMeta.version.trim() : ''
+    if (rawDiskVersion.length > 0) {
+      diskMetaVersion = rawDiskVersion
+    } else {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[visual-vocab-txn] vocab_v.meta.json 缺少有效 version 字段，回退 catalog/默认版本 (resourceId=${resourceId}, metaPath=${metaPath})`
+      )
     }
-  } catch {
-    // 交给 verify-visual-vocab 校验处理
+  } catch (err) {
+    logger.warn(
+      LogCategory.SYSTEM,
+      `[visual-vocab-txn] 读取或解析 vocab_v.meta.json 失败，保持 diskMetaVersion=undefined 并交由 verify-visual-vocab 校验 (resourceId=${resourceId}, metaPath=${metaPath})`,
+      err instanceof Error ? err.message : String(err)
+    )
   }
 
   return {
-    pluginVersion: vMeta?.version || diskMetaVersion || '2.0.0',
+    pluginVersion: diskMetaVersion ?? vMeta?.version ?? '2.0.0',
     encoderId: verifyRes?.encoderId ?? catalogEntry.encoderId,
     bakeRevision: verifyRes?.bakeRevision ?? diskMetaBakeRevision ?? vMeta?.bakeRevision ?? 1,
     matrixSha256,
