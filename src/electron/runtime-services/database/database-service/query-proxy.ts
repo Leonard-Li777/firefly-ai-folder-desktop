@@ -783,7 +783,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
         } catch {}
       }
 
-      // 3) 仍未命中的受控标签，优先 AOT 概念字典兜底；
+      // 3) 仍未命中的受控标签，仅中文环境走 AOT 概念字典兜底；
       // 仅对语义可读的 builtin.<slug>（排除 builtin.h_* / builtin.t_* 哈希码）提取尾段 slug；
       // omw.* / hownet.* 未命中时保留原 code（绝不截出 n/v/a 单字母词性尾段），交由调用方按自身兜底策略处理
       for (const code of distinctCodes) {
@@ -791,7 +791,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
           result[code] === code &&
           (code.startsWith('builtin.') || code.startsWith('omw.') || code.startsWith('hownet.'))
         ) {
-          const canonical = getCanonicalConceptName(code)
+          const canonical = isZh ? getCanonicalConceptName(code) : undefined
           if (canonical) {
             result[code] = canonical
           } else if (code.startsWith('builtin.')) {
