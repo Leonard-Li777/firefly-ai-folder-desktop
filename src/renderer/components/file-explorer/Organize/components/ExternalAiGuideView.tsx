@@ -10,7 +10,6 @@ interface ExternalAiGuideViewProps {
   files: any[]
   highFrequencyTags?: any
   workspaceDirectoryPath?: string
-  onBack: () => void
 }
 
 const getAiPlatforms = () => [
@@ -46,8 +45,7 @@ const getAiPlatforms = () => [
 
 export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   files = [],
-  highFrequencyTags,
-  onBack
+  highFrequencyTags
 }) => {
   const [promptText, setPromptText] = useState('')
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true)
