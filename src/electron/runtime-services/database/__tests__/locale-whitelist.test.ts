@@ -3,7 +3,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SUPPORTED_LANGUAGES_KEY } from '@firefly/shared'
 
-const warnMock = vi.fn()
+const { warnMock } = vi.hoisted(() => ({
+  warnMock: vi.fn()
+}))
 
 vi.mock('@firefly/shared', async importOriginal => {
   const actual = await importOriginal<typeof import('@firefly/shared')>()
