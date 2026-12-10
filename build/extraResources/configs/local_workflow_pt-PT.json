@@ -111,7 +111,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Módulo de negócios]_[Nome da página]_[Variante de status]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "10-Especificações de design e biblioteca de componentes",
@@ -300,7 +300,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Código fonte e componentes do projeto",
@@ -504,7 +504,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Design do sistema e documentação da API",
@@ -682,7 +682,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Projetos (projetos em andamento)",
@@ -857,7 +857,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "10-19 Governança e Regulamentos Organizacionais",
@@ -1057,7 +1057,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[cena de filmagem]_[assunto]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Filmagem original RAW",
@@ -1291,7 +1291,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Câmera de cena]_[Tema do clipe]_[Ação do personagem]",
-    "naming_template": "[{TAG:画质等级}]{SMART_NAME}_{TAG:景别}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.image_quality_level}]{SMART_NAME}_{TAG:builtin.shot_size}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Registro de filmagem",
@@ -1489,7 +1489,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Biblioteca Núcleo",
@@ -1693,7 +1693,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assinatura das partes]_[Natureza do negócio]_[Pontos-chave do assunto]",
-    "naming_template": "[{TAG:财务类型}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
+    "naming_template": "[{TAG:builtin.financial_type}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
     "preset_directory_tree": [
       {
         "name": "01-Reembolso da fatura original",
@@ -1879,7 +1879,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Identidade e certificados principais",
@@ -2103,7 +2103,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Inspiração de tópicos e biblioteca de planejamento",
@@ -2290,7 +2290,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Pesquisa de seleção de produtos e amostras",
@@ -2502,7 +2502,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Documento de design de jogo GDD",
@@ -2683,7 +2683,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Listagem de produtos e listagem multilíngue",
@@ -3099,7 +3099,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do processo]_[Parte]_[tipo de Documento]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-atribuição e depósito",
@@ -3482,7 +3482,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Número do doente ou sujeito]_[tipo de Dados]_[pontos de conteúdo]",
-    "naming_template": "[{TAG:文档细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.document_subdivision}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-registos médicos e relatórios de exames",
@@ -3856,7 +3856,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Grau da disciplina]_[unidade ou disciplina]_[tipo de dados]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-planos de aula e material didático",
@@ -4241,7 +4241,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do projecto ou da empresa]_[tema da investigação]_[tipo de dados]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-investigação da indústria e da concorrência",
@@ -4714,7 +4714,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do projecto]_[conteúdo do desenho]_[fase de concepção]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-plano e representações",
@@ -5058,7 +5058,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Título Do Trabalho]_[Volume Capítulo]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-definição e esboço",
@@ -5394,7 +5394,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Número do cliente]_[conteúdo do ficheiro]_[fase de condicionamento]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-registos de Saúde e avaliação",
@@ -5744,7 +5744,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Produto ou módulo]_[tópico funcional]_[tipo de Documento]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-Planeamento Do Produto",
@@ -6281,7 +6281,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Projecto ou conjunto de dados]_[passos de análise]_[tipo de saída]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-dados brutos",
@@ -6770,7 +6770,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Versão do produto] _ [Módulo de ensaio]_[tipo de Registo]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-plano de ensaio",
@@ -7142,7 +7142,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do cliente]_[oportunidade de negócio ou projecto]_[tipo de dados]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-clientes e oportunidades de Negócio",
@@ -7507,7 +7507,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Departamento ou nome]_[assuntos de pessoal]_[Tipo de dados]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-organização e posição",
@@ -7961,7 +7961,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Marca ou evento]_[tema do conteúdo]_[Tipo de Material]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-posicionamento do mercado e da marca",
@@ -8358,7 +8358,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do artigo]_[empresa contraparte]_[tipo de ficheiro]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Revisão Do Contrato",
@@ -8779,7 +8779,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Quadro do projecto] _ [módulo de função]_[conteúdo do ficheiro]",
-    "naming_template": "[{TAG:源代码细分}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.source_code_segmentation}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-design de Hardware",
@@ -9185,7 +9185,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Tipo de Ativo]_[corpo do modelo]_[Equipamento de precisão]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-referência e definição",
@@ -9518,7 +9518,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do cliente]_[conteúdo do projecto]_[finalidade do ficheiro]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-receção de encomendas e cotações",
@@ -9752,7 +9752,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Tema do conhecimento]_[Ponto de vista Central]_[Fonte Fonte]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Caixa De Recolha Prática",
@@ -10155,7 +10155,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do jogo]_[tema do conteúdo]_[cena ou gravação]",
-    "naming_template": "[{TAG:游戏类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.game_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-ficheiro de instalação do jogo",
@@ -10420,7 +10420,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Título]_[Assunto e género]_[volume de informação]",
-    "naming_template": "《{SMART_NAME}》_[{TAG:作者}]_[{TAG:出版状态}]",
+    "naming_template": "《{SMART_NAME}》_[{TAG:hownet.000000043396.n}]_[{TAG:builtin.publication_status}]",
     "preset_directory_tree": [
       {
         "name": "01-Leitura e acompanhamento recentes",
@@ -10815,7 +10815,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Título da obra cinematográfica e televisiva]_[ano]_[época ou versão]",
-    "naming_template": "{SMART_NAME}_[{TAG:画质等级}]",
+    "naming_template": "{SMART_NAME}_[{TAG:builtin.image_quality_level}]",
     "preset_directory_tree": [
       {
         "name": "01-Coleção De Filmes",
@@ -11129,7 +11129,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Título do trabalho]_[Volume ou número de palavras]_[assunto do conteúdo]",
-    "naming_template": "[{TAG:作者}]{SMART_NAME}_[{TAG:作品来源}]",
+    "naming_template": "[{TAG:hownet.000000043396.n}]{SMART_NAME}_[{TAG:builtin.source_of_work}]",
     "preset_directory_tree": [
       {
         "name": "01-lista de perseguição",
@@ -11422,7 +11422,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Modelo da marca de Hardware]_[tipo de Dados]_[pontos-chave]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-lista de configuração instalada",
@@ -11670,7 +11670,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do prato]_[cozinha ou cena]_[ingredientes-chave]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-comida caseira e alimentos básicos",
@@ -11901,7 +11901,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do animal de estimação]_[assunto do evento]_[cena]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Arquivos de Saúde e vacinas",
@@ -12249,7 +12249,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Destino ou evento]_[assunto do Conteúdo]_[detalhes ou hora]",
-    "naming_template": "[{TAG:地理位置}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.geographical_location}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-itinerário e ordem",
@@ -12635,7 +12635,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do projeto]_[faixa ou faixa de áudio]_[fase de produção]",
-    "naming_template": "[{TAG:音乐类型}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.music_type}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-Projecto De Organização",
@@ -12944,7 +12944,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Marca do Cliente]_[Nome do Material]_[cenário de Utilização]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-especificação Da Marca",
@@ -13283,7 +13283,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Projecto de Projecto]_[carácter ou tema]_[fase de desenho]",
-    "naming_template": "[{TAG:作品来源}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.source_of_work}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-nomeação e autorização",
@@ -13752,7 +13752,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do projecto]_[módulo de função]_[pontos de conteúdo]",
-    "naming_template": "[{TAG:运行平台}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.operating_platform}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-código fonte do projeto iOS",
@@ -14143,7 +14143,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do serviço]_[Ambiente]_[finalidade]",
-    "naming_template": "[{TAG:安全等级}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.security_level}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-implementação de contentores e clusters",
@@ -14424,7 +14424,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Fornecedor ou projecto]_[tipo de Documento]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Gestão De Fornecedores",
@@ -14658,7 +14658,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Escola de candidatura]_[nome do Material]_[finalidade]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-seleção escolar e requisitos de candidatura",
@@ -15011,7 +15011,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto do conteúdo]_[finalidade]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-necessidade urgente de tratar hoje",
@@ -15617,7 +15617,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto do conteúdo]_[fonte ou finalidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-pacote de instalação de Software",
@@ -15984,7 +15984,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Objecto]_[acção seguinte]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Caixa De Entrada",
@@ -16312,7 +16312,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto do conteúdo]_[finalidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-atalhos de software comuns",
@@ -16760,7 +16760,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Sistema em teste]_[Conteúdo do teste]_[número da versão]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-casos de teste e scripts",
@@ -17087,7 +17087,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto]_[Grau] _ [Assunto Material]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Material Didáctico",
@@ -17329,7 +17329,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto]_[Fase Semestral]_[Tema Do Conteúdo]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Plano De Início Da Escola",
@@ -17649,7 +17649,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Pessoa]_[ocasião ou evento]_[idade]",
-    "naming_template": "[{TAG:家庭生活细分}]{SMART_NAME}",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}",
     "preset_directory_tree": [
       {
         "name": "01-fotografias antigas de família e álbuns fotográficos",
@@ -17879,7 +17879,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Doente]_[Hospital ou Serviço]_[ nome do relatório ou documento]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Prepare-se antes de consultar um médico",
@@ -18132,7 +18132,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Departamento]_[Assuntos]_[Tipo De Ficheiro]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-documentos oficiais e correspondência",
@@ -18374,7 +18374,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Unidade]_[matéria]_[número do documento]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-registo do recibo",
@@ -18602,7 +18602,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Membro da família]_[nome do certificado ou documento]",
-    "naming_template": "[{TAG:家庭生活细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-ID da família",
@@ -19030,7 +19030,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome da obra]_[número da coleção ou do Volume da estação]_[características da versão]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}[_{TAG:画质等级}]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_[{TAG:builtin.image_quality_level}]",
     "preset_directory_tree": [
       {
         "name": "01-filme",
@@ -19467,7 +19467,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Pilha de tecnologia]_[Função componente]_[Cenário aplicável]",
-    "naming_template": "[{TAG:源代码细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.source_code_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-andaimes do projecto",
@@ -19715,7 +19715,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do Software]_[gerar cena]",
-    "naming_template": "[{TAG:系统文件细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.system_file_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-registo de funcionamento do Software",
@@ -20057,7 +20057,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto do ficheiro]_[pessoa ou grupo relacionado]_[finalidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-documentos e formulários",
@@ -20377,7 +20377,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Conteúdo] _ [equipamento de origem]_[finalidade]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-fotografias e vídeos de telemóveis",
@@ -20572,7 +20572,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Interface ou software]_[Conteúdo-chave]_[finalidade]",
-    "naming_template": "[{TAG:截图细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.screenshot_categories}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Screenshots de chat e comunicação",
@@ -20746,7 +20746,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto]_[Pontos Principais]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-notas aleatórias",
@@ -21143,7 +21143,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Assunto do conteúdo]_[finalidade]_[fonte]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-documentos de escritório portáteis",
@@ -21316,7 +21316,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Nome do documento]_[proprietário]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-digitalização de documentos",
@@ -21522,7 +21522,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Projecto a que pertence]_[objecto do documento]_[objecto]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-contratos e acordos",
@@ -21813,7 +21813,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[Tópico ou curso]_[assunto Material]_[autor ou fonte]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-cursos e materiais didáticos",
@@ -22039,8 +22039,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Medição e desenhos originais",
@@ -22340,8 +22340,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Papel de parede e área de trabalho",
@@ -22565,8 +22565,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Múltiplas versões de currículo",
@@ -22829,8 +22829,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Esboço e Script do Curso",
@@ -23078,8 +23078,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-reprodução ao vivo",
@@ -23327,8 +23327,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-imagem do produto acabado do prato",
@@ -23601,8 +23601,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.geographical_location}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-itinerário e assento",
@@ -23842,8 +23842,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-plano e programação do itinerário",
@@ -24160,8 +24160,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 – Fotos de casamento originais e retocadas",
@@ -24442,8 +24442,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 – Documentos para compra de veículo",
@@ -24711,8 +24711,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 — Vídeo com fotos do crescimento",
@@ -25006,8 +25006,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.financial_type}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
     "preset_directory_tree": [
       {
         "name": "01 – Conta e extrato",
@@ -25290,8 +25290,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 – Apólice de seguro eletrônica",
@@ -25596,8 +25596,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.music_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 — Gravação original",
@@ -25901,8 +25901,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 – Arquivo do modelo",
@@ -26175,8 +26175,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 – Lista de itens da coleção",
@@ -26490,8 +26490,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-gerar imagem",
@@ -26810,8 +26810,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.image_quality_level}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Vídeos finais e exportações",
@@ -27113,8 +27113,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Documentos de escritório recebidos",
@@ -27397,8 +27397,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Vídeos e áudio de canais",
@@ -27656,8 +27656,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "AAAAMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[Atribuição comercial]_[Nome da entidade]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-Documentos e relatórios de projeto",

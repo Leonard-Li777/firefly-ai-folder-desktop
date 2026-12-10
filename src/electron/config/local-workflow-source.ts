@@ -350,7 +350,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'designer',
     category: 'creative',
     naming_pattern: t('[业务模块]_[页面名称]_[状态变体]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('10-设计规范与组件库'),
@@ -467,7 +467,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-工程源码与组件'),
@@ -596,7 +596,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-系统设计与API文档'),
@@ -737,7 +737,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-Projects (进行中项目)'),
@@ -846,7 +846,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('10-19 组织治理与规章'),
@@ -950,7 +950,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'photographer',
     category: 'creative',
     naming_pattern: t('[拍摄场景]_[主题主体]'),
-    naming_template: `[{TAG:${t('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-原始拍片RAW'),
@@ -1092,7 +1092,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'videographer',
     category: 'creative',
     naming_pattern: t('[场景机位]_[片段主题]_[人物动作]'),
-    naming_template: `[{TAG:${t('画质等级')}}]{SMART_NAME}_{TAG:${t('景别')}}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('画质等级')}}]{SMART_NAME}_{TAG:${concept('景别')}}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-拍摄实录Footage'),
@@ -1252,7 +1252,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'researcher',
     category: 'creative',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-核心文献库'),
@@ -1369,7 +1369,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'financial',
     category: 'office',
     naming_pattern: t('[签署双方]_[业务性质]_[标的要点]'),
-    naming_template: `[{TAG:${t('财务类型')}}]{SMART_NAME}_{MOD:YYYY-MM-DD}`,
+    naming_template: `[{TAG:${concept('财务类型')}}]{SMART_NAME}_{MOD:YYYY-MM-DD}`,
     preset_directory_tree: [
       {
         name: t('01-原始发票报销'),
@@ -1503,7 +1503,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-核心身份与证照'),
@@ -1625,7 +1625,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'creator',
     category: 'entertainment',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-选题灵感与策划库'),
@@ -1779,7 +1779,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'operator',
     category: 'office',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-选品调研与样品'),
@@ -1883,7 +1883,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-游戏设计文档GDD'),
@@ -2016,7 +2016,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'operator',
     category: 'office',
     naming_pattern: t('[业务归属]_[主题名称]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-产品刊登与多语Listing'),
@@ -2112,7 +2112,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'legal',
     category: 'office',
     naming_pattern: t('[案件名称]_[当事人]_[文书类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-委托与立案'),
@@ -2470,7 +2470,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'medical',
     category: 'office',
     naming_pattern: t('[患者编号或课题]_[资料类型]_[内容要点]'),
-    naming_template: `[{TAG:${t('文档细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文档细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-病历与检查报告'),
@@ -2786,7 +2786,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'teacher',
     category: 'office',
     naming_pattern: t('[学科年级]_[单元或主题]_[资料类型]'),
-    naming_template: `[{TAG:${t('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-教案与课件'),
@@ -3099,7 +3099,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'consultant',
     category: 'office',
     naming_pattern: t('[项目或公司名]_[研究主题]_[资料类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-行业与竞品研究'),
@@ -3428,7 +3428,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'architect',
     category: 'creative',
     naming_pattern: t('[项目名称]_[图纸内容]_[设计阶段]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-方案与效果图'),
@@ -3831,7 +3831,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'writer',
     category: 'entertainment',
     naming_pattern: t('[作品名]_[卷次章节]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-设定与大纲'),
@@ -4108,7 +4108,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'medical',
     category: 'entertainment',
     naming_pattern: t('[客户编号]_[档案内容]_[调理阶段]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-健康档案与评估'),
@@ -4378,7 +4378,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'product',
     category: 'office',
     naming_pattern: t('[产品或模块]_[功能主题]_[文档类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-产品规划'),
@@ -4668,7 +4668,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'data_scientist',
     category: 'office',
     naming_pattern: t('[项目或数据集]_[分析步骤]_[产出类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-原始数据'),
@@ -5132,7 +5132,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'qa',
     category: 'office',
     naming_pattern: t('[产品版本]_[测试模块]_[记录类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-测试计划'),
@@ -5561,7 +5561,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'sales',
     category: 'office',
     naming_pattern: t('[客户名称]_[商机或项目]_[资料类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-客户与商机'),
@@ -5872,7 +5872,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'hr',
     category: 'office',
     naming_pattern: t('[部门或姓名]_[人事事项]_[资料类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-组织与岗位'),
@@ -6166,7 +6166,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'marketer',
     category: 'office',
     naming_pattern: t('[品牌或活动]_[内容主题]_[物料类型]'),
-    naming_template: `[{TAG:${t('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-市场与品牌定位'),
@@ -6548,7 +6548,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'legal',
     category: 'office',
     naming_pattern: t('[事项名称]_[对方公司]_[文件类型]'),
-    naming_template: `[{TAG:${t('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-合同审查'),
@@ -6883,7 +6883,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[项目板卡]_[功能模块]_[文件内容]'),
-    naming_template: `[{TAG:${t('源代码细分')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('源代码细分')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-硬件设计'),
@@ -7224,7 +7224,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'modeler',
     category: 'creative',
     naming_pattern: t('[资产类型]_[模型主体]_[精度档位]'),
-    naming_template: `[{TAG:${t('内容标签')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-参考与设定'),
@@ -7559,7 +7559,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'freelancer',
     category: 'creative',
     naming_pattern: t('[客户名称]_[项目内容]_[文件用途]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-接单与报价'),
@@ -7822,7 +7822,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[知识主题]_[核心观点]_[来源出处]'),
-    naming_template: `[{TAG:${t('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-随手记收集箱'),
@@ -7986,7 +7986,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'gamer',
     category: 'entertainment',
     naming_pattern: t('[游戏名称]_[内容主题]_[场景或战绩]'),
-    naming_template: `[{TAG:${t('游戏类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('游戏类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-游戏安装文件'),
@@ -8317,7 +8317,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'reader',
     category: 'entertainment',
     naming_pattern: t('[书名]_[题材流派]_[卷册信息]'),
-    naming_template: `《{SMART_NAME}》_[{TAG:${t('作者')}}]_[{TAG:${t('出版状态')}}]`,
+    naming_template: `《{SMART_NAME}》_[{TAG:${concept('作者')}}]_[{TAG:${concept('出版状态')}}]`,
     preset_directory_tree: [
       { name: t('01-最近在读与追更'), children: [{ name: t('连载网文最新更新') }] },
       {
@@ -8520,7 +8520,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'cinephile',
     category: 'entertainment',
     naming_pattern: t('[影视作品名]_[年份]_[季集或版本]'),
-    naming_template: `{SMART_NAME}_[{TAG:${t('画质等级')}}]`,
+    naming_template: `{SMART_NAME}_[{TAG:${concept('画质等级')}}]`,
     preset_directory_tree: [
       {
         name: t('01-电影收藏'),
@@ -8838,7 +8838,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'otaku',
     category: 'entertainment',
     naming_pattern: t('[作品名称]_[卷册或话数]_[内容主题]'),
-    naming_template: `[{TAG:${t('作者')}}]{SMART_NAME}_[{TAG:${t('作品来源')}}]`,
+    naming_template: `[{TAG:${concept('作者')}}]{SMART_NAME}_[{TAG:${concept('作品来源')}}]`,
     preset_directory_tree: [
       { name: t('01-追番清单'), children: [{ name: t('本季新番与待看') }] },
       {
@@ -9078,7 +9078,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'tech_geek',
     category: 'entertainment',
     naming_pattern: t('[硬件品牌型号]_[资料类型]_[要点]'),
-    naming_template: `[{TAG:${t('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-装机配置单'),
@@ -9302,7 +9302,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'foodie',
     category: 'entertainment',
     naming_pattern: t('[菜名]_[菜系或场景]_[关键食材]'),
-    naming_template: `[{TAG:${t('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-家常菜与主食'),
@@ -9477,7 +9477,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'pet_owner',
     category: 'entertainment',
     naming_pattern: t('[宠物名字]_[事件主题]_[场景]'),
-    naming_template: `[{TAG:${t('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-健康与疫苗档案'),
@@ -9636,7 +9636,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'traveler',
     category: 'entertainment',
     naming_pattern: t('[目的地或活动]_[内容主题]_[细节或时间]'),
-    naming_template: `[{TAG:${t('地理位置')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('地理位置')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-行程与订单'),
@@ -9921,7 +9921,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'audiophile',
     category: 'creative',
     naming_pattern: t('[项目名称]_[曲目或音轨]_[制作阶段]'),
-    naming_template: `[{TAG:${t('音乐类型')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('音乐类型')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-编曲工程'),
@@ -10238,7 +10238,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'designer',
     category: 'creative',
     naming_pattern: t('[客户品牌]_[物料名称]_[使用场景]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-品牌规范'),
@@ -10475,7 +10475,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'illustrator',
     category: 'creative',
     naming_pattern: t('[约稿项目]_[角色或主题]_[绘制阶段]'),
-    naming_template: `[{TAG:${t('作品来源')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('作品来源')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-约稿与授权'),
@@ -10739,7 +10739,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[项目名称]_[功能模块]_[内容要点]'),
-    naming_template: `[{TAG:${t('运行平台')}}]{SMART_NAME}_v{META:${t('版本')}}`,
+    naming_template: `[{TAG:${concept('运行平台')}}]{SMART_NAME}_v{META:${t('版本')}}`,
     preset_directory_tree: [
       {
         name: t('01-iOS 工程源码'),
@@ -11138,7 +11138,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'sre',
     category: 'office',
     naming_pattern: t('[服务名称]_[环境]_[用途]'),
-    naming_template: `[{TAG:${t('安全等级')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('安全等级')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-容器与集群部署'),
@@ -11460,7 +11460,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'logistics',
     category: 'office',
     naming_pattern: t('[供应商或项目]_[单据类型]'),
-    naming_template: `[{TAG:${t('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-供应商管理'),
@@ -11669,7 +11669,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'student',
     category: 'office',
     naming_pattern: t('[申请学校]_[材料名称]_[用途]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-选校与申请要求'),
@@ -11833,7 +11833,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[内容主题]_[用途]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-今日急需处理'),
@@ -12146,7 +12146,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[内容主题]_[来源或用途]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-软件安装包'),
@@ -12685,7 +12685,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[事项主题]_[下一步动作]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-收件箱'), children: [] },
       { name: t('02-马上要办'), children: [] },
@@ -12912,7 +12912,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[内容主题]_[用途]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-常用软件快捷方式'),
@@ -13268,7 +13268,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'qa',
     category: 'office',
     naming_pattern: t('[被测系统]_[测试内容]_[版本号]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-测试用例与脚本'),
@@ -13580,7 +13580,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'parent',
     category: 'entertainment',
     naming_pattern: t('[科目]_[年级]_[资料主题]'),
-    naming_template: `[{TAG:${t('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-学科教辅资料'),
@@ -13835,7 +13835,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'parent',
     category: 'entertainment',
     naming_pattern: t('[科目]_[学期阶段]_[内容主题]'),
-    naming_template: `[{TAG:${t('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-开学计划'),
@@ -14015,7 +14015,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'senior',
     category: 'entertainment',
     naming_pattern: t('[人物]_[场合或事项]_[年代]'),
-    naming_template: `[{TAG:${t('家庭生活细分')}}]{SMART_NAME}`,
+    naming_template: `[{TAG:${concept('家庭生活细分')}}]{SMART_NAME}`,
     preset_directory_tree: [
       {
         name: t('01-家庭老照片与相册'),
@@ -14279,7 +14279,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'senior',
     category: 'entertainment',
     naming_pattern: t('[就诊人]_[医院或科室]_[报告或单据名称]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-看病前准备'),
@@ -14445,7 +14445,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[部门]_[事项]_[文件种类]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-公文与函件'),
@@ -14636,7 +14636,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'clerk',
     category: 'office',
     naming_pattern: t('[单位]_[事项]_[文号]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-收文登记'),
@@ -14803,7 +14803,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[家庭成员]_[证件或单据名称]'),
-    naming_template: `[{TAG:${t('家庭生活细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('家庭生活细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-家人证件'),
@@ -14972,7 +14972,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'collector',
     category: 'entertainment',
     naming_pattern: t('[作品名]_[季集或卷号]_[版本特色]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}[_{TAG:${t('画质等级')}}]`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_[{TAG:${concept('画质等级')}}]`,
     preset_directory_tree: [
       {
         name: t('01-电影'),
@@ -15333,7 +15333,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'engineer',
     category: 'office',
     naming_pattern: t('[技术栈]_[组件功能]_[适用场景]'),
-    naming_template: `[{TAG:${t('源代码细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('源代码细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-项目脚手架'),
@@ -15704,7 +15704,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[软件名]_[产生场景]'),
-    naming_template: `[{TAG:${t('系统文件细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('系统文件细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-软件运行日志'), children: [] },
       { name: t('02-崩溃与错误记录'), children: [] },
@@ -15866,7 +15866,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[文件主题]_[相关人或群]_[用途]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-文档与表格'), children: [] },
       { name: t('02-图片'), children: [] },
@@ -16159,7 +16159,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[内容]_[来源设备]_[用途]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-手机照片与视频'), children: [] },
       { name: t('02-手机录音'), children: [] },
@@ -16426,7 +16426,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[界面或软件]_[关键内容]_[用途]'),
-    naming_template: `[{TAG:${t('截图细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('截图细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-聊天与沟通截图'), children: [] },
       { name: t('02-网页与资料截图'), children: [] },
@@ -16575,7 +16575,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[主题]_[要点]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-随手记的便签'), children: [] },
       { name: t('02-写了一半的草稿'), children: [] },
@@ -16699,7 +16699,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'entertainment',
     naming_pattern: t('[内容主题]_[用途]_[来源]'),
-    naming_template: `[{TAG:${t('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-随身办公文档'), children: [] },
       { name: t('02-照片与视频'), children: [] },
@@ -17051,7 +17051,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[单据名称]_[归属人]'),
-    naming_template: `[{TAG:${t('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-证件扫描'), children: [] },
       { name: t('02-合同与协议扫描'), children: [] },
@@ -17175,7 +17175,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'general',
     category: 'office',
     naming_pattern: t('[所属项目]_[文档主题]_[用途]'),
-    naming_template: `[{TAG:${t('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-合同与协议'), children: [] },
       { name: t('02-方案与汇报'), children: [] },
@@ -17332,7 +17332,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     persona: 'researcher',
     category: 'office',
     naming_pattern: t('[课题或课程]_[资料主题]_[作者或出处]'),
-    naming_template: `[{TAG:${t('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       { name: t('01-课程与教材'), children: [] },
       { name: t('02-学习笔记'), children: [] },
@@ -17574,8 +17574,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-量房与原始图纸'),
@@ -17790,8 +17790,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-壁纸与桌面'),
@@ -17987,8 +17987,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-简历多版本'),
@@ -18128,8 +18128,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'creative',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('学科领域')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-课程大纲与脚本'),
@@ -18293,8 +18293,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.89L15 14"/><rect x="1" y="6" width="14" height="12" rx="2"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-直播回放'),
@@ -18442,8 +18442,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'creative',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-菜品成品图'),
@@ -18591,8 +18591,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'creative',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('地理位置')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-行程与机位'),
@@ -18764,8 +18764,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v3M14 2v3M9 5h6l1 3H8z"/><path d="M12 8v13M8 21h8"/><path d="M12 11l6-4M12 11l-6-4"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-行程方案与课表'),
@@ -18907,8 +18907,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('处理状态')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-婚纱照原片与精修'),
@@ -19137,8 +19137,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17l-1-5 2-5h10l2 5-1 5"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-购车文件'),
@@ -19334,8 +19334,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/><path d="M9 8h.01M15 8h.01"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('家庭生活细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-成长照片视频'),
@@ -19507,8 +19507,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('财务类型')}}]{SMART_NAME}_{MOD:YYYY-MM-DD}`,
     preset_directory_tree: [
       {
         name: t('01-账户与对账单'),
@@ -19718,8 +19718,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('合同票据细分')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-保单电子件'),
@@ -19922,8 +19922,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('音乐类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-原始录音'),
@@ -20152,8 +20152,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-模型文件'),
@@ -20354,8 +20354,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('内容标签')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-藏品清单'),
@@ -20540,8 +20540,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-生成图像'),
@@ -20767,8 +20767,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'creative',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('画质等级')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-成片与导出视频'),
@@ -20993,8 +20993,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-接收办公文档'),
@@ -21231,8 +21231,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'entertainment',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-频道视频与音频'),
@@ -21456,8 +21456,8 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     category: 'office',
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>',
-    naming_pattern: t('YYYYMMDD_主题_描述'),
-    naming_template: t('{date}_{topic}_{desc}'),
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
     preset_directory_tree: [
       {
         name: t('01-项目文档与报表'),

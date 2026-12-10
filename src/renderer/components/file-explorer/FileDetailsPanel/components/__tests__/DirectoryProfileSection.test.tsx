@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { toast } from '../../../../common/Toast'
 
 const mockUpdateDirectoryContextAnalysis = vi.fn().mockResolvedValue(undefined)
 const mockGetDirectoryProfileView = vi.fn()
@@ -329,5 +330,60 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     expect(tip.getAttribute('data-duration')).toBe('0')
     const strategyInput = screen.getByTestId('analysis-strategy-input')
     expect(strategyInput.tagName).toBe('TEXTAREA')
+  })
+
+  it('手动编辑附加属性模板：code 查表显示中文、输入中文转 code 保存、未知维度 toast 拦截不保存', async () => {
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 1,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'cold_start',
+        dataSource: 'probe',
+        isSampled: true,
+        totalFileCount: 1,
+        analyzedFileCount: 0,
+        fileTypeDistribution: { document: 1 },
+        topTags: [],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
+    mockGetEffectiveDirectoryConfig.mockResolvedValue({
+      namingTemplate: '[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}'
+    })
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath={'D:\\docs'} />
+      </MemoryRouter>
+    )
+
+    const templateInput = (await screen.findByTestId('naming-template-input')) as HTMLInputElement
+    await waitFor(() => {
+      expect(templateInput.value).toBe('[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}')
+    })
+
+    const saveButtons = screen.getAllByRole('button', { name: '保存' })
+    const templateSaveBtn = saveButtons[0]
+
+    // 1. 输入未知维度 -> toast.error 且绝不调用保存
+    fireEvent.change(templateInput, { target: { value: '[{TAG:不存在维度}]{SMART_NAME}' } })
+    fireEvent.click(templateSaveBtn)
+
+    expect(toast.error).toHaveBeenCalled()
+    expect(mockUpdateDirectoryContextAnalysis).not.toHaveBeenCalled()
+
+    // 2. 输入受控中文维度 -> 查表转换为 code 后保存
+    fireEvent.change(templateInput, {
+      target: { value: '[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}' }
+    })
+    fireEvent.click(templateSaveBtn)
+
+    await waitFor(() => {
+      expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\docs', {
+        namingTemplate: '[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}'
+      })
+    })
   })
 })

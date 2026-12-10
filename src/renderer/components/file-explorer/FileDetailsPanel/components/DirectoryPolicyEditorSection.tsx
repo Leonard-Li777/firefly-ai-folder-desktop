@@ -102,17 +102,24 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     },
     options?: { checkTemplateBatch?: boolean }
   ) => {
+    let payload = updates
     if (updates.namingTemplate !== undefined && updates.namingTemplate.trim()) {
       const check = validateNamingTemplateField(updates.namingTemplate)
       if (!check.valid) {
-        setTemplateError(t('附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符'))
+        const errMsg =
+          check.errorCode === 'TEMPLATE_UNKNOWN_TAG_DIMENSION'
+            ? t('附加属性模板中的维度标签未匹配到系统受控编码，请检查后重试')
+            : t('附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符')
+        setTemplateError(errMsg)
+        toast.error(errMsg)
         return
       }
+      payload = { ...updates, namingTemplate: check.value }
     }
     setTemplateError(null)
     setSaving(true)
     try {
-      await window.electronAPI?.updateDirectoryContextAnalysis?.(dirPath, updates)
+      await window.electronAPI?.updateDirectoryContextAnalysis?.(dirPath, payload)
       toast.success(t('目录规则已保存'))
       if (options?.checkTemplateBatch) await refreshEligibleCount()
       onSaved?.()
