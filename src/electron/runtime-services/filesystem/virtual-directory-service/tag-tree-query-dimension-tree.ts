@@ -23,6 +23,7 @@ import {
 import {
   LogCategory,
   logger,
+  isControlledTagCode,
   getCanonicalConceptName,
   concept,
   resolveSubdimensionRoot,
@@ -897,7 +898,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         if (!isZhLocale && fallbackName && fallbackName !== code) {
           return fallbackName
         }
-        if (code.startsWith('builtin.') || code.startsWith('omw.') || code.startsWith('hownet.')) {
+        if (isControlledTagCode(code)) {
           const canonical = getCanonicalConceptName(code)
           if (canonical) return canonical
         }

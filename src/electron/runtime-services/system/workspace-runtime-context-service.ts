@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import {
   LogCategory,
   logger,
+  isControlledTagCode,
   type GlobalPluginRuntimeState,
   type WorkspaceRuntimeContext,
   type WorkspaceRuntimeContextSnapshot as SharedRuntimeContextSnapshot
@@ -361,16 +362,7 @@ export class WorkspaceRuntimeContextService {
         const db = databaseService.db
         if (db) {
           const controlledCodes = Array.from(
-            new Set(
-              items
-                .map(i => i.tagCode)
-                .filter(
-                  code =>
-                    code.startsWith('omw.') ||
-                    code.startsWith('hownet.') ||
-                    code.startsWith('builtin.')
-                )
-            )
+            new Set(items.map(i => i.tagCode).filter(code => isControlledTagCode(code)))
           )
           if (controlledCodes.length > 0) {
             try {

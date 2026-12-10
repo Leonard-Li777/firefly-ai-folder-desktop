@@ -22,6 +22,7 @@ import {
   resolveRuntimeMaterializedPath,
   normalizeLangCode,
   isControlledConcept,
+  isControlledTagCode,
   CONTROLLED_CONCEPT_DETAILS,
   ensureTagPath,
   getParentDimensionCodeOfTag,
@@ -471,12 +472,7 @@ export async function saveCloudResult(
               localDimCode = autoParent || localDimCode || CONTENT_DIM_CODE
             }
 
-            const isControlled = Boolean(
-              tagCode &&
-              (tagCode.startsWith('builtin.') ||
-                tagCode.startsWith('omw.') ||
-                tagCode.startsWith('hownet.'))
-            )
+            const isControlled = Boolean(tagCode && isControlledTagCode(tagCode))
 
             if (isControlled) {
               // PRD-0060 B-3b / D9 / AC-12：受控标签直写 file_tag_relations，

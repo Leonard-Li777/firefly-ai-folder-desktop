@@ -10,7 +10,7 @@ import {
   type LocalWorkflowRecord,
   parseWorkspaceConfig
 } from '@firefly/types'
-import { LogCategory, logger, getCanonicalConceptName } from '@firefly/shared'
+import { LogCategory, logger, getCanonicalConceptName, isControlledTagCode } from '@firefly/shared'
 import {
   findTagCodeTwoStage,
   normalizeSupportedLocale,
@@ -723,11 +723,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       // 0) 中文环境下优先 AOT 受控权威词条（仅针对受控代码：omw.*, hownet.*, builtin.*）
       if (isZh) {
         for (const code of distinctCodes) {
-          if (
-            code.startsWith('builtin.') ||
-            code.startsWith('omw.') ||
-            code.startsWith('hownet.')
-          ) {
+          if (isControlledTagCode(code)) {
             const canonical = getCanonicalConceptName(code)
             if (canonical) {
               result[code] = canonical
@@ -772,10 +768,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
             .all(JSON.stringify(stillMissing)) as { code: string; name: string }[]
           for (const row of tagRows) {
             if (row.name) {
-              const isControlled =
-                row.code.startsWith('builtin.') ||
-                row.code.startsWith('omw.') ||
-                row.code.startsWith('hownet.')
+              const isControlled = isControlledTagCode(row.code)
               const canonical = isZh && isControlled ? getCanonicalConceptName(row.code) : undefined
               result[row.code] = canonical || row.name
             }
@@ -787,10 +780,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       // 仅对语义可读的 builtin.<slug>（排除 builtin.h_* / builtin.t_* 哈希码）提取尾段 slug；
       // omw.* / hownet.* 未命中时保留原 code（绝不截出 n/v/a 单字母词性尾段），交由调用方按自身兜底策略处理
       for (const code of distinctCodes) {
-        if (
-          result[code] === code &&
-          (code.startsWith('builtin.') || code.startsWith('omw.') || code.startsWith('hownet.'))
-        ) {
+        if (result[code] === code && isControlledTagCode(code)) {
           const canonical = isZh ? getCanonicalConceptName(code) : undefined
           if (canonical) {
             result[code] = canonical

@@ -1,4 +1,4 @@
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, isControlledTagCode } from '@firefly/shared'
 import type Database from 'better-sqlite3'
 import { databaseService } from '../database/database-service'
 import { normalizeSupportedLocale, seedTagAliasesSingleTable } from '../database/database'
@@ -81,7 +81,8 @@ export async function triggerEmptyTableSelfHeal(host: ConfigDbTaxonomyHost): Pro
   const existingCnt =
     (
       db.prepare(`SELECT COUNT(*) AS cnt FROM tag_aliases WHERE locale = ?`).get(safeLocale) as
-        { cnt: number } | undefined
+        | { cnt: number }
+        | undefined
     )?.cnt ?? 0
   if (existingCnt > 0) return
   await seedTagAliasesWithBoundedRetry(host, db, currentLanguage)
@@ -411,10 +412,7 @@ export async function ensureCodesHydrated(
     new Set(
       codes
         .map(code => (typeof code === 'string' ? code.trim() : ''))
-        .filter(
-          code =>
-            code.startsWith('omw.') || code.startsWith('hownet.') || code.startsWith('builtin.')
-        )
+        .filter(code => isControlledTagCode(code))
     )
   )
   if (controlled.length === 0 || !db) return true

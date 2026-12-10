@@ -3,6 +3,7 @@ import {
   concept,
   CONTROLLED_DIMENSION_ROOT_CODES,
   isControlledConcept,
+  isControlledTagCode,
   getCanonicalConceptName
 } from '@firefly/shared'
 import { FILE_DIMENSION_DATA } from '@app/electron/config/file-dimension-source'
@@ -303,7 +304,7 @@ function resolveConceptCode(
 ): string | undefined {
   if (!dim) return undefined
   if (typeof dim === 'string') {
-    if (dim.startsWith('builtin.') || dim.startsWith('omw.') || dim.startsWith('hownet.')) {
+    if (isControlledTagCode(dim)) {
       return dim
     }
     return isControlledConcept(dim) ? concept(dim) : undefined
@@ -314,11 +315,7 @@ function resolveConceptCode(
     return CONTROLLED_DIMENSION_ROOT_CODES[numId]
   }
   if (dim.name) {
-    if (
-      dim.name.startsWith('builtin.') ||
-      dim.name.startsWith('omw.') ||
-      dim.name.startsWith('hownet.')
-    ) {
+    if (isControlledTagCode(dim.name)) {
       return dim.name
     }
     if (isControlledConcept(dim.name)) {
