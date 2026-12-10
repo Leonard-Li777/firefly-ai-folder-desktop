@@ -11,7 +11,7 @@ vi.mock('../../../config/config-orchestrator', () => ({
 
 import { concept } from '@firefly/shared'
 import {
-  setActiveControlledPreResolveHooks,
+  configureControlledPreResolver,
   getActiveControlledPreResolveHooks
 } from '@firefly/core-engine'
 import { GENESIS_V1_SCHEMA } from '../database'
@@ -518,7 +518,11 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
   it('Ticket 05: 同码多父级/多 source 共存、零长度单帧按 [startSec, endSec) 原子替换不误删右端点、私有词与孤儿解析及提交后 hook 上报', () => {
     const persistedBatches: string[][] = []
     const prevHooks = getActiveControlledPreResolveHooks()
-    setActiveControlledPreResolveHooks({
+    configureControlledPreResolver({
+      ...(prevHooks ?? {
+        isReady: () => false,
+        inspectTags: async () => []
+      }),
       onControlledCodesPersisted: codes => persistedBatches.push(codes)
     })
 
@@ -635,7 +639,7 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
       expect(rawAfter[0].chunkIndex).toBe(3000)
       expect(rawAfter[0].startSec).toBe(300)
     } finally {
-      setActiveControlledPreResolveHooks(prevHooks)
+      configureControlledPreResolver(prevHooks)
     }
   })
 })
