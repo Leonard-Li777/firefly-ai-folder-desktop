@@ -1,13 +1,13 @@
 {
   "version": "1.0.0",
-  "count": 87,
+  "count": 91,
   "dimensions": {
     "bekko": 384,
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "e0077f3df3ccd43136e6b69c4212f58b8bfcb4092d65c9cef1a661c8fba6d710",
-  "bake_fingerprint": "7336bc7aafe5394e9a9ecc8c4d21c7633db4ed4a1f9e83662ea8a88c29868cc2",
+  "canonical_sha256": "464489e3dc4c927caca36f714641a7d8e2bf7684022884c0edfb9d50e6a573d9",
+  "bake_fingerprint": "2e6319eefa132cf4eae2e0be4d695674a00f51ba4f55217890c93f4fc4efda10",
   "media_type_code_by_extension": {
     "3ga": "omw.05056386.n",
     "3gp": "omw.06277280.n",
@@ -21334,6 +21334,597 @@
         "omw.04728604.n",
         "omw.06277280.n",
         "omw.13809207.n"
+      ]
+    },
+    {
+      "template_id": "tpl_capcut_short_video",
+      "name": {
+        "zh-CN": "剪映 / CapCut 短视频素材与草稿库",
+        "en-US": "Jianying / CapCut Short Video Assets & Drafts",
+        "ja-JP": "剪映 / CapCut ショート動画素材・ドラフトライブラリ",
+        "fr-FR": "Bibliothèque de brouillons et ressources vidéo courtes Jianying / CapCut",
+        "de-DE": "Jianying / CapCut Kurzvideo-Assets & Entwürfe",
+        "es-ES": "Biblioteca de recursos y borradores de video corto Jianying / CapCut",
+        "ko-KR": "Jianying / CapCut 숏폼 영상 소재 및 초안 라이브러리",
+        "pt-PT": "Biblioteca de recursos e rascunhos de vídeo curto Jianying / CapCut",
+        "ru-RU": "Библиотека черновиков и материалов коротких видео Jianying / CapCut",
+        "ar-EG": "مكتبة مسودات ومواد الفيديو القصير Jianying / CapCut"
+      },
+      "description": {
+        "zh-CN": "专为剪映与 CapCut 草稿目录打造，自动屏蔽工程碎片、抠图与波形缓存，聚焦视频成片、口播配音、封面贴图与字幕素材检索",
+        "en-US": "Built for Jianying and CapCut draft directories; automatically excludes project fragments, matting, and waveform caches to focus on exported videos, voiceovers, covers, and subtitles",
+        "ja-JP": "剪映・CapCut のドラフトディレクトリ専用。プロジェクト断片や切り抜き・波形キャッシュを自動除外し、完成動画・ナレーション・カバー画像・字幕素材の検索に集中できます",
+        "fr-FR": "Conçu pour les répertoires de brouillons Jianying et CapCut ; exclut automatiquement les fragments de projet, caches de détourage et de formes d'onde pour cibler vidéos finales, voix off, miniatures et sous-titres",
+        "de-DE": "Speziell für Jianying- und CapCut-Entwurfsverzeichnisse entwickelt; blendet Projektfragmente, Matting- und Wellenform-Caches automatisch aus und fokussiert fertige Videos, Voiceovers, Cover und Untertitel",
+        "es-ES": "Diseñado para directorios de borradores de Jianying y CapCut; excluye automáticamente fragmentos de proyecto, recorte y caché de ondas para centrarse en videos finales, locuciones, portadas y subtítulos",
+        "ko-KR": "Jianying 및 CapCut 초안 디렉터리 전용으로 프로젝트 조각, 매팅 및 파형 캐시를 자동 제외하고 완성 영상, 내레이션, 썸네일 및 자막 소재 검색에 집중합니다",
+        "pt-PT": "Criado para diretórios de rascunhos do Jianying e CapCut; exclui automaticamente fragmentos de projeto, recorte e caches de forma de onda para focar em vídeos finais, locuções, capas e legendas",
+        "ru-RU": "Создано для каталогов черновиков Jianying и CapCut; автоматически исключает фрагменты проектов, кеш кеинга и звуковых волн, фокусируясь на готовых видео, озвучке, обложках и субтитрах",
+        "ar-EG": "مصمم خصيصًا لمجلدات مسودات Jianying وCapCut؛ يستبعد تلقائيًا بقايا المشاريع وذاكرة التخزين المؤقت للقص والموجات الصوتية للتركيز على الفيديوهات النهائية والتعليق الصوتي والأغلفة والترجمة"
+      },
+      "template_type": "workflow",
+      "target_identities": [
+        "id.hobby.vlogger",
+        "id.scene.video_production_clips"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-成片与导出视频/成片导出",
+        "01-成片与导出视频/口播与剪辑片段",
+        "02-配音与背景音乐/口播配音",
+        "02-配音与背景音乐/BGM与音效",
+        "03-封面与字幕素材/封面与贴图",
+        "03-封面与字幕素材/字幕文件"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-成片与导出视频/成片导出",
+          "01-成片与导出视频/口播与剪辑片段",
+          "02-配音与背景音乐/口播配音",
+          "02-配音与背景音乐/BGM与音效",
+          "03-封面与字幕素材/封面与贴图",
+          "03-封面与字幕素材/字幕文件"
+        ],
+        "en-US": [
+          "01-Exports & Final Videos/Final Exports",
+          "01-Exports & Final Videos/Talking-Head & Edit Clips",
+          "02-Voiceovers & BGM/Voiceover Audio",
+          "02-Voiceovers & BGM/BGM & Sound Effects",
+          "03-Covers & Subtitles/Covers & Overlays",
+          "03-Covers & Subtitles/Subtitle file"
+        ],
+        "ja-JP": [
+          "01-完成・書き出し動画/完成書き出し",
+          "01-完成・書き出し動画/トーク・編集クリップ",
+          "02-ナレーション・BGM/ナレーション音声",
+          "02-ナレーション・BGM/BGM・効果音",
+          "03-カバー・字幕素材/カバー・ステッカー画像",
+          "03-カバー・字幕素材/字幕ファイル"
+        ],
+        "fr-FR": [
+          "01-Vidéos finales et exports/Exports finaux",
+          "01-Vidéos finales et exports/Séquences face-caméra et montage",
+          "02-Voix off et musique de fond/Voix off",
+          "02-Voix off et musique de fond/BGM et effets sonores",
+          "03-Miniatures et sous-titres/Miniatures et visuels",
+          "03-Miniatures et sous-titres/Fichier de sous-titres"
+        ],
+        "de-DE": [
+          "01-Fertige & exportierte Videos/Finale Exporte",
+          "01-Fertige & exportierte Videos/Talking-Head- & Schnittclips",
+          "02-Voiceover & Hintergrundmusik/Sprachaufnahmen",
+          "02-Voiceover & Hintergrundmusik/BGM & Soundeffekte",
+          "03-Cover & Untertitel/Cover & Grafiken",
+          "03-Cover & Untertitel/Untertitel-Datei"
+        ],
+        "es-ES": [
+          "01-Videos finales y exportaciones/Exportaciones finales",
+          "01-Videos finales y exportaciones/Clips de locución y edición",
+          "02-Locuciones y música de fondo/Audio de locución",
+          "02-Locuciones y música de fondo/BGM y efectos de sonido",
+          "03-Portadas y subtítulos/Portadas y gráficos",
+          "03-Portadas y subtítulos/Archivo de subtítulos"
+        ],
+        "ko-KR": [
+          "01-완성 및 내보내기 영상/완성본 내보내기",
+          "01-완성 및 내보내기 영상/토킹헤드 및 편집 클립",
+          "02-더빙 및 배경음악/내레이션 녹음",
+          "02-더빙 및 배경음악/BGM 및 효과음",
+          "03-썸네일 및 자막 소재/썸네일 및 그래픽",
+          "03-썸네일 및 자막 소재/자막 파일"
+        ],
+        "pt-PT": [
+          "01-Vídeos finais e exportações/Exportações finais",
+          "01-Vídeos finais e exportações/Clipes de fala e edição",
+          "02-Locuções e música de fundo/Áudio de locução",
+          "02-Locuções e música de fundo/BGM e efeitos sonoros",
+          "03-Capas e legendas/Capas e sobreposições",
+          "03-Capas e legendas/Ficheiro subtítulo"
+        ],
+        "ru-RU": [
+          "01-Готовые и экспортированные видео/Финальный экспорт",
+          "01-Готовые и экспортированные видео/Разговорные и монтажные клипы",
+          "02-Озвучка и фоновая музыка/Голосовая озвучка",
+          "02-Озвучка и фоновая музыка/BGM и звуковые эффекты",
+          "03-Обложки и субтитры/Обложки и графика",
+          "03-Обложки и субтитры/Файл субтитров"
+        ],
+        "ar-EG": [
+          "01-الفيديوهات النهائية والتصدير/التصدير النهائي",
+          "01-الفيديوهات النهائية والتصدير/مقاطع التحدث والمونتاج",
+          "02-التعليق الصوتي والموسيقى الخلفية/التعليق الصوتي",
+          "02-التعليق الصوتي والموسيقى الخلفية/الموسيقى الخلفية والمؤثرات الصوتية",
+          "03-الأغلفة والترجمات/الأغلفة والملصقات",
+          "03-الأغلفة والترجمات/ملف الترجمة"
+        ]
+      },
+      "extension_weights": {
+        "mp4": 0.34,
+        "mov": 0.14,
+        "mkv": 0.06,
+        "mp3": 0.1,
+        "wav": 0.08,
+        "aac": 0.04,
+        "m4a": 0.04,
+        "jpg": 0.06,
+        "png": 0.06,
+        "webp": 0.02,
+        "srt": 0.04,
+        "ass": 0.02
+      },
+      "concept_codes": [
+        "builtin.completed_film",
+        "builtin.texture",
+        "hownet.000000201115.n",
+        "omw.00392582.n",
+        "omw.00543233.n",
+        "omw.00960562.v",
+        "omw.01002297.v",
+        "omw.02840619.n",
+        "omw.04921417.n",
+        "omw.05917869.n",
+        "omw.06277280.n",
+        "omw.06347588.n",
+        "omw.06635509.n"
+      ]
+    },
+    {
+      "template_id": "tpl_wechat_files",
+      "name": {
+        "zh-CN": "微信 / 企业微信接收文件库",
+        "en-US": "WeChat / WeCom Received Files",
+        "ja-JP": "WeChat / WeCom 受信ファイルライブラリ",
+        "fr-FR": "Fichiers reçus WeChat / WeCom",
+        "de-DE": "WeChat / WeCom Empfangene Dateien",
+        "es-ES": "Archivos recibidos de WeChat / WeCom",
+        "ko-KR": "WeChat / WeCom 수신 파일 라이브러리",
+        "pt-PT": "Ficheiros recebidos do WeChat / WeCom",
+        "ru-RU": "Полученные файлы WeChat / WeCom",
+        "ar-EG": "ملفات WeChat / WeCom المستلمة"
+      },
+      "description": {
+        "zh-CN": "专为微信与企业微信本地文件目录打造，自动屏蔽加密图片缓存、消息库与小程序碎片，聚焦合同文档、表格、可读图片与视频归档",
+        "en-US": "Built for local WeChat and WeCom directories; automatically excludes encrypted image caches, message databases, and mini-program fragments to focus on contracts, spreadsheets, readable images, and videos",
+        "ja-JP": "WeChat・WeCom のローカルディレクトリ専用。暗号化画像キャッシュやメッセージDB、ミニプログラム断片を自動除外し、契約書・表計算・閲覧可能な画像や動画の整理に集中できます",
+        "fr-FR": "Conçu pour les répertoires locaux WeChat et WeCom ; exclut automatiquement les caches d'images chiffrées, bases de messages et fragments de mini-programmes pour cibler contrats, tableaux, images lisibles et vidéos",
+        "de-DE": "Speziell für lokale WeChat- und WeCom-Verzeichnisse entwickelt; blendet verschlüsselte Bildcaches, Nachrichtendatenbanken und Mini-Programm-Fragmente automatisch aus und fokussiert Verträge, Tabellen, lesbare Bilder und Videos",
+        "es-ES": "Diseñado para directorios locales de WeChat y WeCom; excluye automáticamente cachés de imágenes cifradas, bases de mensajes y fragmentos de miniprogramas para centrarse en contratos, hojas de cálculo, imágenes legibles y videos",
+        "ko-KR": "WeChat 및 WeCom 로컬 디렉터리 전용으로 암호화된 이미지 캐시, 메시지 DB 및 미니프로그램 조각을 자동 제외하고 계약서, 스프레드시트, 열람 가능한 이미지 및 영상 정리에 집중합니다",
+        "pt-PT": "Criado para diretórios locais do WeChat e WeCom; exclui automaticamente caches de imagens encriptadas, bases de mensagens e fragmentos de miniprogramas para focar em contratos, folhas de cálculo, imagens legíveis e vídeos",
+        "ru-RU": "Создано для локальных каталогов WeChat и WeCom; автоматически исключает зашифрованный кэш изображений, базы сообщений и фрагменты мини-программ, фокусируясь на договорах, таблицах, читаемых изображениях и видео",
+        "ar-EG": "مصمم لمجلدات WeChat وWeCom المحلية؛ يستبعد تلقائيًا ذاكرة الصور المشفرة وقواعد بيانات الرسائل وبقايا البرامج المصغرة للتركيز على العقود والجداول والصور المقروءة والفيديوهات"
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.scene.chat_software_files",
+        "id.office.general_clerk"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-接收办公文档/合同与PDF",
+        "01-接收办公文档/表格与演示稿",
+        "02-图片与视频素材/可读图片与截图",
+        "02-图片与视频素材/接收视频与语音",
+        "03-压缩包与资料归档/压缩资料包"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-接收办公文档/合同与PDF",
+          "01-接收办公文档/表格与演示稿",
+          "02-图片与视频素材/可读图片与截图",
+          "02-图片与视频素材/接收视频与语音",
+          "03-压缩包与资料归档/压缩资料包"
+        ],
+        "en-US": [
+          "01-Received Office Documents/Contracts & PDFs",
+          "01-Received Office Documents/Spreadsheets & Presentations",
+          "02-Images & Video Assets/Readable Images & Screenshots",
+          "02-Images & Video Assets/Received Videos & Voice",
+          "03-Archives & Document Packages/Compressed Resource Packs"
+        ],
+        "ja-JP": [
+          "01-受信オフィス文書/契約書・PDF",
+          "01-受信オフィス文書/表計算・プレゼン資料",
+          "02-画像・動画素材/閲覧可能な画像・スクリーンショット",
+          "02-画像・動画素材/受信動画・音声",
+          "03-圧縮ファイル・資料アーカイブ/圧縮資料パック"
+        ],
+        "fr-FR": [
+          "01-Documents bureautiques reçus/Contrats et PDF",
+          "01-Documents bureautiques reçus/Tableurs et présentations",
+          "02-Images et vidéos/Images lisibles et captures d'écran",
+          "02-Images et vidéos/Vidéos et messages vocaux reçus",
+          "03-Archives et dossiers compressés/Archives de documents"
+        ],
+        "de-DE": [
+          "01-Empfangene Bürodokumente/Verträge & PDFs",
+          "01-Empfangene Bürodokumente/Tabellen & Präsentationen",
+          "02-Bilder & Videomaterial/Lesbare Bilder & Screenshots",
+          "02-Bilder & Videomaterial/Empfangene Videos & Sprachnachrichten",
+          "03-Archive & Materialpakete/Komprimierte Materialpakete"
+        ],
+        "es-ES": [
+          "01-Documentos de oficina recibidos/Contratos y PDF",
+          "01-Documentos de oficina recibidos/Hojas de cálculo y presentaciones",
+          "02-Imágenes y videos/Imágenes legibles y capturas",
+          "02-Imágenes y videos/Videos y audios recibidos",
+          "03-Archivos comprimidos y paquetes/Paquetes comprimidos"
+        ],
+        "ko-KR": [
+          "01-수신 업무 문서/계약서 및 PDF",
+          "01-수신 업무 문서/스프레드시트 및 프레젠테이션",
+          "02-이미지 및 영상 소재/열람 가능한 이미지 및 스크린샷",
+          "02-이미지 및 영상 소재/수신 영상 및 음성",
+          "03-압축 파일 및 자료 아카이브/압축 자료 패키지"
+        ],
+        "pt-PT": [
+          "01-Documentos de escritório recebidos/Contratos e PDFs",
+          "01-Documentos de escritório recebidos/Folhas de cálculo e apresentações",
+          "02-Imagens e vídeos/Imagens legíveis e capturas de ecrã",
+          "02-Imagens e vídeos/Vídeos e áudios recebidos",
+          "03-Arquivos comprimidos e pacotes/Pacotes comprimidos"
+        ],
+        "ru-RU": [
+          "01-Полученные офисные документы/Договоры и PDF",
+          "01-Полученные офисные документы/Таблицы и презентации",
+          "02-Изображения и видеоматериалы/Читаемые изображения и скриншоты",
+          "02-Изображения и видеоматериалы/Полученные видео и аудио",
+          "03-Архивы и пакеты материалов/Сжатые архивы материалов"
+        ],
+        "ar-EG": [
+          "01-مستندات المكتب المستلمة/العقود وملفات PDF",
+          "01-مستندات المكتب المستلمة/الجداول والعروض التقديمية",
+          "02-الصور ومقاطع الفيديو/الصور المقروءة ولقطات الشاشة",
+          "02-الصور ومقاطع الفيديو/الفيديوهات والصوتيات المستلمة",
+          "03-الملفات المضغوطة والأرشيف/حزم الملفات المضغوطة"
+        ]
+      },
+      "extension_weights": {
+        "pdf": 0.18,
+        "docx": 0.14,
+        "xlsx": 0.12,
+        "pptx": 0.08,
+        "jpg": 0.14,
+        "png": 0.12,
+        "mp4": 0.1,
+        "mp3": 0.04,
+        "zip": 0.08
+      },
+      "concept_codes": [
+        "builtin.compressed_archive",
+        "hownet.000000060276.v",
+        "hownet.000000126374.n",
+        "hownet.000000135085.v",
+        "omw.00117346.v",
+        "omw.00154433.n",
+        "omw.00244416.v",
+        "omw.01405047.s",
+        "omw.01444230.a",
+        "omw.02702656.a",
+        "omw.03234306.n",
+        "omw.06277280.n",
+        "omw.06470073.n",
+        "omw.06473563.n",
+        "omw.06635509.n"
+      ]
+    },
+    {
+      "template_id": "tpl_telegram_desktop",
+      "name": {
+        "zh-CN": "Telegram Desktop 媒体与下载库",
+        "en-US": "Telegram Desktop Media & Downloads",
+        "ja-JP": "Telegram Desktop メディア・ダウンロード庫",
+        "fr-FR": "Médias et téléchargements Telegram Desktop",
+        "de-DE": "Telegram Desktop Medien & Downloads",
+        "es-ES": "Medios y descargas de Telegram Desktop",
+        "ko-KR": "Telegram Desktop 미디어 및 다운로드 라이브러리",
+        "pt-PT": "Multimédia e transferências do Telegram Desktop",
+        "ru-RU": "Медиа и загрузки Telegram Desktop",
+        "ar-EG": "وسائط وتنزيلات Telegram Desktop"
+      },
+      "description": {
+        "zh-CN": "专为 Telegram Desktop 媒体下载目录打造，自动屏蔽 tdata 会话、贴纸与未完成分片，聚焦视频、图片、电子书与资料包检索",
+        "en-US": "Built for Telegram Desktop download directories; automatically excludes tdata sessions, stickers, and incomplete chunks to focus on videos, images, e-books, and archives",
+        "ja-JP": "Telegram Desktop のダウンロードディレクトリ専用。tdata セッションやスタンプ、未完了ファイルを自動除外し、動画・画像・電子書籍・資料パックの検索に集中できます",
+        "fr-FR": "Conçu pour les répertoires de téléchargement Telegram Desktop ; exclut automatiquement les sessions tdata, autocollants et fichiers incomplets pour cibler vidéos, images, livres numériques et archives",
+        "de-DE": "Speziell für Telegram-Desktop-Downloadverzeichnisse entwickelt; blendet tdata-Sitzungen, Sticker und unvollständige Dateien automatisch aus und fokussiert Videos, Bilder, E-Books und Archive",
+        "es-ES": "Diseñado para directorios de descarga de Telegram Desktop; excluye automáticamente sesiones tdata, stickers y fragmentos incompletos para centrarse en videos, imágenes, libros electrónicos y archivos",
+        "ko-KR": "Telegram Desktop 다운로드 디렉터리 전용으로 tdata 세션, 스티커 및 미완료 조각 파일을 자동 제외하고 영상, 이미지, 전자책 및 자료 패키지 검색에 집중합니다",
+        "pt-PT": "Criado para diretórios de transferências do Telegram Desktop; exclui automaticamente sessões tdata, autocolantes e ficheiros incompletos para focar em vídeos, imagens, e-books e arquivos",
+        "ru-RU": "Создано для каталогов загрузок Telegram Desktop; автоматически исключает сессии tdata, стикеры и незавершенные файлы, фокусируясь на видео, изображениях, электронных книгах и архивах",
+        "ar-EG": "مصمم لمجلدات تنزيل Telegram Desktop؛ يستبعد تلقائيًا جلسات tdata والملصقات والملفات غير المكتملة للتركيز على الفيديوهات والصور والكتب الإلكترونية والأرشيف"
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.media.collector_hoarder",
+        "id.scene.chat_software_files"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-频道视频与音频/下载视频",
+        "01-频道视频与音频/音频与播客",
+        "02-图片与壁纸/频道图片",
+        "03-文档与压缩资料/PDF与电子书",
+        "03-文档与压缩资料/压缩资源包"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-频道视频与音频/下载视频",
+          "01-频道视频与音频/音频与播客",
+          "02-图片与壁纸/频道图片",
+          "03-文档与压缩资料/PDF与电子书",
+          "03-文档与压缩资料/压缩资源包"
+        ],
+        "en-US": [
+          "01-Channel Videos & Audio/Downloaded Videos",
+          "01-Channel Videos & Audio/Audio & Podcasts",
+          "02-Images & Wallpapers/Channel Images",
+          "03-Documents & Archives/PDFs & E-books",
+          "03-Documents & Archives/Compressed Resource Archives"
+        ],
+        "ja-JP": [
+          "01-チャンネル動画・音声/ダウンロード動画",
+          "01-チャンネル動画・音声/音声・ポッドキャスト",
+          "02-画像・壁紙/チャンネル画像",
+          "03-文書・圧縮資料/PDF・電子書籍",
+          "03-文書・圧縮資料/圧縮リソースパック"
+        ],
+        "fr-FR": [
+          "01-Vidéos et audio de chaînes/Vidéos téléchargées",
+          "01-Vidéos et audio de chaînes/Audio et podcasts",
+          "02-Images et fonds d'écran/Images de chaînes",
+          "03-Documents et archives/PDF et livres numériques",
+          "03-Documents et archives/Packs de ressources compressés"
+        ],
+        "de-DE": [
+          "01-Kanal-Videos & Audio/Heruntergeladene Videos",
+          "01-Kanal-Videos & Audio/Audio & Podcasts",
+          "02-Bilder & Hintergrundbilder/Kanalbilder",
+          "03-Dokumente & Archive/PDFs & E-Books",
+          "03-Dokumente & Archive/Komprimierte Ressourcenarchive"
+        ],
+        "es-ES": [
+          "01-Videos y audio de canales/Videos descargados",
+          "01-Videos y audio de canales/Audio y pódcasts",
+          "02-Imágenes y fondos de pantalla/Imágenes de canales",
+          "03-Documentos y archivos comprimidos/PDF y libros electrónicos",
+          "03-Documentos y archivos comprimidos/Paquetes de recursos comprimidos"
+        ],
+        "ko-KR": [
+          "01-채널 영상 및 오디오/다운로드 영상",
+          "01-채널 영상 및 오디오/오디오 및 팟캐스트",
+          "02-이미지 및 배경화면/채널 이미지",
+          "03-문서 및 압축 자료/PDF 및 전자책",
+          "03-문서 및 압축 자료/압축 리소스 패키지"
+        ],
+        "pt-PT": [
+          "01-Vídeos e áudio de canais/Vídeos transferidos",
+          "01-Vídeos e áudio de canais/Áudio e podcasts",
+          "02-Imagens e papéis de parede/Imagens de canais",
+          "03-Documentos e arquivos comprimidos/PDFs e e-books",
+          "03-Documentos e arquivos comprimidos/Arquivos de recursos comprimidos"
+        ],
+        "ru-RU": [
+          "01-Видео и аудио из каналов/Загруженные видео",
+          "01-Видео и аудио из каналов/Аудио и подкасты",
+          "02-Изображения и обои/Изображения из каналов",
+          "03-Документы и архивы/PDF и электронные книги",
+          "03-Документы и архивы/Сжатые пакеты ресурсов"
+        ],
+        "ar-EG": [
+          "01-فيديوهات وصوتيات القنوات/الفيديوهات المنزلة",
+          "01-فيديوهات وصوتيات القنوات/الصوتيات والبودكاست",
+          "02-الصور والخلفيات/صور القنوات",
+          "03-المستندات والملفات المضغوطة/ملفات PDF والكتب الإلكترونية",
+          "03-المستندات والملفات المضغوطة/أرشيف الموارد المضغوطة"
+        ]
+      },
+      "extension_weights": {
+        "mp4": 0.22,
+        "mov": 0.06,
+        "mkv": 0.06,
+        "jpg": 0.14,
+        "png": 0.1,
+        "webp": 0.06,
+        "pdf": 0.08,
+        "epub": 0.04,
+        "docx": 0.04,
+        "xlsx": 0.04,
+        "zip": 0.06,
+        "rar": 0.02,
+        "7z": 0.02,
+        "mp3": 0.04,
+        "m4a": 0.02
+      },
+      "concept_codes": [
+        "hownet.000000090601.n",
+        "hownet.000000207706.n",
+        "hownet.000000291834.n",
+        "omw.00154433.n",
+        "omw.00244416.v",
+        "omw.00968962.v",
+        "omw.02233704.v",
+        "omw.03234306.n",
+        "omw.05056386.n",
+        "omw.05154676.n",
+        "omw.06277280.n",
+        "omw.07136206.n"
+      ]
+    },
+    {
+      "template_id": "tpl_im_office_recv",
+      "name": {
+        "zh-CN": "QQ / 钉钉 / 飞书办公接收文件库",
+        "en-US": "QQ / DingTalk / Feishu Office Received Files",
+        "ja-JP": "QQ / DingTalk / Feishu 業務受信ファイル庫",
+        "fr-FR": "Fichiers professionnels reçus QQ / DingTalk / Feishu",
+        "de-DE": "QQ / DingTalk / Feishu Empfangene Bürodateien",
+        "es-ES": "Archivos de oficina recibidos de QQ / DingTalk / Feishu",
+        "ko-KR": "QQ / DingTalk / Feishu 업무 수신 파일 라이브러리",
+        "pt-PT": "Ficheiros de escritório recebidos do QQ / DingTalk / Feishu",
+        "ru-RU": "Полученные рабочие файлы QQ / DingTalk / Feishu",
+        "ar-EG": "ملفات العمل المستلمة من QQ / DingTalk / Feishu"
+      },
+      "description": {
+        "zh-CN": "专为 QQ FileRecv、钉钉与飞书办公接收目录打造，自动屏蔽客户端缓存与群聊表情碎片，聚焦办公文档、表格、截图与项目资料包",
+        "en-US": "Built for QQ FileRecv, DingTalk, and Feishu received file directories; automatically excludes client caches and group emoji fragments to focus on office docs, spreadsheets, screenshots, and project packages",
+        "ja-JP": "QQ FileRecv・DingTalk・Feishu の業務受信ディレクトリ専用。クライアントキャッシュやグループ絵文字断片を自動除外し、オフィス文書・表計算・スクリーンショット・案件資料パックに集中できます",
+        "fr-FR": "Conçu pour les répertoires de réception QQ FileRecv, DingTalk et Feishu ; exclut automatiquement les caches clients et fragments d'emojis pour cibler documents bureautiques, tableurs, captures d'écran et dossiers projet",
+        "de-DE": "Speziell für Empfangsverzeichnisse von QQ FileRecv, DingTalk und Feishu entwickelt; blendet Client-Caches und Gruppen-Emoji-Fragmente automatisch aus und fokussiert Bürodokumente, Tabellen, Screenshots und Projektpakete",
+        "es-ES": "Diseñado para directorios de archivos recibidos de QQ FileRecv, DingTalk y Feishu; excluye automáticamente cachés del cliente y fragmentos de emojis grupales para centrarse en documentos, hojas de cálculo, capturas y paquetes de proyecto",
+        "ko-KR": "QQ FileRecv, DingTalk 및 Feishu 업무 수신 디렉터리 전용으로 클라이언트 캐시와 그룹 이모티콘 조각을 자동 제외하고 업무 문서, 표, 스크린샷 및 프로젝트 자료 패키지에 집중합니다",
+        "pt-PT": "Criado para diretórios de ficheiros recebidos do QQ FileRecv, DingTalk e Feishu; exclui automaticamente caches de cliente e fragmentos de emojis de grupo para focar em documentos, folhas de cálculo, capturas e pacotes de projeto",
+        "ru-RU": "Создано для каталогов полученных файлов QQ FileRecv, DingTalk и Feishu; автоматически исключает кэш клиента и фрагменты стикеров, фокусируясь на офисных документах, таблицах, скриншотах и проектных архивах",
+        "ar-EG": "مصمم لمجلدات الملفات المستلمة في QQ FileRecv وDingTalk وFeishu؛ يستبعد تلقائيًا ذاكرة التخزين المؤقت للعميل وبقايا الرموز التعبيرية للتركيز على مستندات العمل والجداول ولقطات الشاشة وحزم المشاريع"
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.scene.chat_software_files",
+        "id.office.general_clerk"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-项目文档与报表/办公文档与PDF",
+        "01-项目文档与报表/数据表格与PPT",
+        "02-群聊截图与录屏/沟通截图",
+        "02-群聊截图与录屏/演示视频",
+        "03-项目交付压缩包/群传资料包"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-项目文档与报表/办公文档与PDF",
+          "01-项目文档与报表/数据表格与PPT",
+          "02-群聊截图与录屏/沟通截图",
+          "02-群聊截图与录屏/演示视频",
+          "03-项目交付压缩包/群传资料包"
+        ],
+        "en-US": [
+          "01-Project Docs & Reports/Office Docs & PDFs",
+          "01-Project Docs & Reports/Spreadsheets & Slides",
+          "02-Chat Screenshot & Recordings/Chat Screenshot",
+          "02-Chat Screenshot & Recordings/Demo Videos",
+          "03-Project Delivery Archives/Group Shared Packages"
+        ],
+        "ja-JP": [
+          "01-案件文書・レポート/オフィス文書・PDF",
+          "01-案件文書・レポート/データ表・PPT資料",
+          "02-チャット画面キャプチャ・録画/連絡スクリーンショット",
+          "02-チャット画面キャプチャ・録画/デモ動画",
+          "03-案件納品アーカイブ/グループ共有資料パック"
+        ],
+        "fr-FR": [
+          "01-Documents et rapports de projet/Documents bureautiques et PDF",
+          "01-Documents et rapports de projet/Tableurs et présentations PPT",
+          "02-Captures et enregistrements de discussion/Captures de conversation",
+          "02-Captures et enregistrements de discussion/Vidéos de démonstration",
+          "03-Archives de livraison projet/Dossiers partagés en groupe"
+        ],
+        "de-DE": [
+          "01-Projektdokumente & Berichte/Bürodokumente & PDFs",
+          "01-Projektdokumente & Berichte/Tabellen & Präsentationen",
+          "02-Chat-Screenshots & Aufnahmen/Kommunikations-Screenshots",
+          "02-Chat-Screenshots & Aufnahmen/Demovideos",
+          "03-Projektlieferungs-Archive/In Gruppen geteilte Pakete"
+        ],
+        "es-ES": [
+          "01-Documentos e informes de proyecto/Documentos de oficina y PDF",
+          "01-Documentos e informes de proyecto/Hojas de cálculo y PPT",
+          "02-Capturas y grabaciones de chat/Capturas de conversación",
+          "02-Capturas y grabaciones de chat/Videos de demostración",
+          "03-Archivos de entrega de proyecto/Paquetes compartidos en grupo"
+        ],
+        "ko-KR": [
+          "01-프로젝트 문서 및 보고서/업무 문서 및 PDF",
+          "01-프로젝트 문서 및 보고서/데이터 표 및 PPT",
+          "02-채팅 스크린샷 및 화면 녹화/대화 스크린샷",
+          "02-채팅 스크린샷 및 화면 녹화/데모 영상",
+          "03-프로젝트 납품 압축 파일/그룹 공유 자료 패키지"
+        ],
+        "pt-PT": [
+          "01-Documentos e relatórios de projeto/Documentos de escritório e PDFs",
+          "01-Documentos e relatórios de projeto/Folhas de cálculo e PPT",
+          "02-Capturas e gravações de chat/Capturas de conversa",
+          "02-Capturas e gravações de chat/Vídeos de demonstração",
+          "03-Arquivos de entrega de projeto/Pacotes partilhados em grupo"
+        ],
+        "ru-RU": [
+          "01-Проектные документы и отчеты/Офисные документы и PDF",
+          "01-Проектные документы и отчеты/Таблицы и презентации PPT",
+          "02-Скриншоты и записи из чатов/Скриншоты переписки",
+          "02-Скриншоты и записи из чатов/Демонстрационные видео",
+          "03-Архивы сдачи проектов/Групповые пакеты материалов"
+        ],
+        "ar-EG": [
+          "01-مستندات وتقارير المشاريع/مستندات المكتب وPDF",
+          "01-مستندات وتقارير المشاريع/جداول البيانات وعروض PPT",
+          "02-لقطات وتسجيلات الدردشة/لقطات المحادثة",
+          "02-لقطات وتسجيلات الدردشة/فيديوهات توضيحية",
+          "03-أرشيفات تسليم المشاريع/حزم الملفات المشتركة في المجموعات"
+        ]
+      },
+      "extension_weights": {
+        "pdf": 0.2,
+        "docx": 0.18,
+        "xlsx": 0.16,
+        "pptx": 0.12,
+        "jpg": 0.1,
+        "png": 0.1,
+        "mp4": 0.06,
+        "zip": 0.05,
+        "rar": 0.03
+      },
+      "concept_codes": [
+        "builtin.compressed_archive",
+        "builtin.data_sheet",
+        "builtin.record_screen",
+        "hownet.000000060276.v",
+        "hownet.000000135085.v",
+        "hownet.000000139592.n",
+        "omw.00154433.n",
+        "omw.00740577.v",
+        "omw.06277280.n",
+        "omw.06470073.n",
+        "omw.06473563.n"
       ]
     }
   ]
