@@ -78,6 +78,12 @@ export class AnydocService {
     filePath: string,
     options?: import('./omni-service').OmniPerceptionOptions
   ): Promise<AnydocResult> {
+    if (options?.signal?.aborted) {
+      return {
+        content: '',
+        assets: []
+      }
+    }
     let failureReason: string | null = null
     try {
       const perception = await omniService.perceive(filePath, options)
@@ -107,6 +113,13 @@ export class AnydocService {
             : {})
         }
       }
+      // 主动取消（如后台待补切片为新入队视频让路）直接返回空结果，不触发无意义的 /api/extract 回退与误导告警
+      if (options?.signal?.aborted) {
+        return {
+          content: '',
+          assets: []
+        }
+      }
       // 返回 null 同样是失败（如引擎在视频推理中原生崩溃、自愈后仍不可用）。
       // 历史上这里直接静默回退 extract，导致「分析完成但搜不到切片」且日志无线索 —— 必须显式上报。
       failureReason = 'perceive_unavailable'
@@ -115,6 +128,12 @@ export class AnydocService {
         `[AnydocService] 原生多模态感知返回空（引擎未就绪/推理失败），回退基础提取；视频将无法产出视觉切片: ${filePath}`
       )
     } catch (error: any) {
+      if (options?.signal?.aborted) {
+        return {
+          content: '',
+          assets: []
+        }
+      }
       if (error instanceof OmniPerceptionHttpError) {
         throw error
       }

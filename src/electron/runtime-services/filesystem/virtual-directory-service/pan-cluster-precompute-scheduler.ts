@@ -16,16 +16,13 @@ export interface PanClusterPrecomputeRequest {
   reason: string
   debounceMs?: number
   shouldYield?: () => boolean
+  /** 预计算自然结束（含 up_to_date / precomputed / skipped / error）后回调，用于错峰唤醒视频后台回填器 */
+  onSettled?: (outcome: PanClusterPrecomputeOutcome) => void
 }
 
 export interface PanClusterPrecomputeOutcome {
   status:
-    | 'precomputed'
-    | 'up_to_date'
-    | 'skipped_omni_not_ready'
-    | 'yielded'
-    | 'in_flight'
-    | 'error'
+    'precomputed' | 'up_to_date' | 'skipped_omni_not_ready' | 'yielded' | 'in_flight' | 'error'
   workspaceId: number
   reason: string
   durationMs: number
@@ -198,7 +195,15 @@ export class PanClusterPrecomputeScheduler {
     const timer = setTimeout(
       () => {
         this.pendingTimers.delete(workspaceId)
-        void this.executeWorkspacePrecomputeNow(req)
+        void this.executeWorkspacePrecomputeNow(req).then(outcome => {
+          if (outcome.status !== 'yielded') {
+            try {
+              req.onSettled?.(outcome)
+            } catch {
+              // ignore callback error
+            }
+          }
+        })
       },
       Math.max(0, debounceMs)
     )
