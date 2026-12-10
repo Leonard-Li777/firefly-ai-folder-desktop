@@ -21,7 +21,11 @@
         "template_id": "tpl_ui_ux_standard",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.design-dev",
-        "target_identity_ids": ["id.researcher.ux", "id.designer.ui", "id.designer.graphic"],
+        "target_identity_ids": [
+          "id.researcher.ux",
+          "id.designer.ui",
+          "id.designer.graphic"
+        ],
         "slug": "design-dev",
         "name": "UI/UX 设计素材库",
         "summary": "基于项目与基础资产解耦的标准化设计团队工作流",
@@ -48,7 +52,10 @@
           "svg": 0.1,
           "png": 0.1
         },
-        "tags": ["{TAG:设计软件}", "{TAG:文档类型}"],
+        "tags": [
+          "{TAG:设计软件}",
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -261,7 +268,9 @@
           "html": 0.0769,
           "json": 0.0772
         },
-        "tags": ["{TAG:编程语言}"],
+        "tags": [
+          "{TAG:编程语言}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -502,7 +511,10 @@
           "yml": 0.0833,
           "yaml": 0.0834
         },
-        "tags": ["{TAG:设计软件}", "{TAG:文档类型}"],
+        "tags": [
+          "{TAG:设计软件}",
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -722,7 +734,9 @@
           "md": 0.1667,
           "txt": 0.1665
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -937,7 +951,9 @@
           "txt": 0.1667,
           "zip": 0.1665
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -1150,7 +1166,9 @@
           "tif": 0.0625,
           "lrtemplate": 0.0625
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -1398,7 +1416,9 @@
           "jpg": 0.02,
           "png": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -1643,7 +1663,9 @@
           "pptx": 0.0909,
           "xlsx": 0.091
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -1884,7 +1906,9 @@
           "pdf": 0.1111,
           "docx": 0.1112
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -2126,7 +2150,9 @@
           "docx": 0.2125,
           "mp4": 0.2125
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -2371,7 +2397,9 @@
           "aep": 0.02,
           "prproj": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -2577,7 +2605,10 @@
         "template_id": "tpl_ecommerce_ops",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.ecommerce-ops",
-        "target_identity_ids": ["id.ops.ecommerce", "id.ops.cross_border"],
+        "target_identity_ids": [
+          "id.ops.ecommerce",
+          "id.ops.cross_border"
+        ],
         "slug": "ecommerce-ops",
         "name": "电商全平台店铺运营与选品归档",
         "summary": "电商选品打样、直通车投流物料、商品主图详情页与大促活动复盘",
@@ -2607,7 +2638,9 @@
           "docx": 0.15,
           "pdf": 0.15
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -2813,7 +2846,10 @@
         "template_id": "tpl_game_dev_assets",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.game-dev-assets",
-        "target_identity_ids": ["id.hobby.gamer", "id.designer.3d"],
+        "target_identity_ids": [
+          "id.hobby.gamer",
+          "id.designer.3d"
+        ],
         "slug": "game-dev-assets",
         "name": "独立游戏开发与素材资源组织架构",
         "summary": "覆盖Unity/Unreal/Godot策划案、美术精灵图、音效音频与构建Demo包",
@@ -2846,7 +2882,11 @@
           "cs": 0.0714,
           "cpp": 0.0714
         },
-        "tags": ["{TAG:设计软件}", "{TAG:文档类型}", "{TAG:模型格式}"],
+        "tags": [
+          "{TAG:设计软件}",
+          "{TAG:文档类型}",
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -3083,7 +3123,9 @@
           "png": 0.125,
           "jpg": 0.125
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -3259,7 +3301,11 @@
         "template_id": "tpl_legal_case_dossier",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.legal-case-dossier",
-        "target_identity_ids": ["id.legal.compliance", "id.legal.attorney", "id.legal.ip_agent"],
+        "target_identity_ids": [
+          "id.legal.compliance",
+          "id.legal.attorney",
+          "id.legal.ip_agent"
+        ],
         "slug": "legal-case-dossier",
         "name": "律师诉讼卷宗库",
         "summary": "按当事人起诉状、原告证据链、庭审笔录、代理词、裁决判决书严谨归类",
@@ -3308,7 +3354,9 @@
           "rar": 0.02,
           "7z": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -3484,7 +3532,11 @@
         "template_id": "tpl_clinical_medical_records",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.clinical-medical-records",
-        "target_identity_ids": ["id.health.doctor", "id.health.nurse", "id.health.psychologist"],
+        "target_identity_ids": [
+          "id.health.doctor",
+          "id.health.nurse",
+          "id.health.psychologist"
+        ],
         "slug": "clinical-medical-records",
         "name": "病历随访与科研档案",
         "summary": "规范患者化验单影像报告、专病队列随访表、伦理审查批件与SCI论文草稿",
@@ -3529,7 +3581,9 @@
           "zip": 0.03,
           "rtf": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -3705,7 +3759,10 @@
         "template_id": "tpl_teacher_lesson_prep",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.teacher-lesson-prep",
-        "target_identity_ids": ["id.edu.k12_teacher", "id.edu.trainer"],
+        "target_identity_ids": [
+          "id.edu.k12_teacher",
+          "id.edu.trainer"
+        ],
         "slug": "teacher-lesson-prep",
         "name": "老师备课与班级管理",
         "summary": "包含教学大纲课件PPT、单元试卷与解析、公开课录像、家校互访沟通记录",
@@ -3749,7 +3806,9 @@
           "rar": 0.02,
           "epub": 0.01
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -3978,7 +4037,9 @@
           "zip": 0.04,
           "rar": 0.03
         },
-        "tags": ["{TAG:模型格式}"],
+        "tags": [
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -4239,7 +4300,9 @@
           "rar": 0.01,
           "7z": 0.01
         },
-        "tags": ["{TAG:模型格式}"],
+        "tags": [
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -4415,7 +4478,11 @@
         "template_id": "tpl_writing_publishing_pipeline",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.writing-publishing-pipeline",
-        "target_identity_ids": ["id.ops.newmedia", "id.creator.freelance", "id.creator.writer"],
+        "target_identity_ids": [
+          "id.ops.newmedia",
+          "id.creator.freelance",
+          "id.creator.writer"
+        ],
         "slug": "writing-publishing-pipeline",
         "name": "小说创作与出版档案",
         "summary": "世界观大纲设定、角色小传关系图、分卷正文草稿、采风摄影资料与出版审校意见",
@@ -4455,7 +4522,9 @@
           "zip": 0.06,
           "rar": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -4675,7 +4744,9 @@
           "txt": 0.02,
           "zip": 0.05
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -4851,7 +4922,10 @@
         "template_id": "tpl_pm_product_workflow",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.pm-product-workflow",
-        "target_identity_ids": ["id.pm.product", "id.researcher.ux"],
+        "target_identity_ids": [
+          "id.pm.product",
+          "id.researcher.ux"
+        ],
         "slug": "pm-product-workflow",
         "name": "产品经理需求与PRD文档库",
         "summary": "覆盖产品愿景规划、PRD功能规格书、原型与交互设计、用户调研反馈与敏捷迭代交付的端到端管理架构",
@@ -4895,7 +4969,9 @@
           "mp4": 0.01,
           "zip": 0.03
         },
-        "tags": ["{TAG:文档类型}"],
+        "tags": [
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -5101,7 +5177,10 @@
         "template_id": "tpl_data_science_analytics",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.data-science-analytics",
-        "target_identity_ids": ["id.data.analyst", "id.dev.ai_ml"],
+        "target_identity_ids": [
+          "id.data.analyst",
+          "id.dev.ai_ml"
+        ],
         "slug": "data-science-analytics",
         "name": "数据分析与建模项目库",
         "summary": "遵循CRISP-DM工业标准的数据挖掘与商业智能架构 (原始数据、特征清洗、Notebook实验、模型沉淀与BI看板)",
@@ -5165,7 +5244,11 @@
           "yaml": 0.01,
           "yml": 0.01
         },
-        "tags": ["{TAG:文件类型}", "{TAG:模型格式}", "{TAG:文档类型}"],
+        "tags": [
+          "{TAG:文件类型}",
+          "{TAG:模型格式}",
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -5371,7 +5454,9 @@
         "template_id": "tpl_qa_testing_lifecycle",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.qa-testing-lifecycle",
-        "target_identity_ids": ["id.qa.tester"],
+        "target_identity_ids": [
+          "id.qa.tester"
+        ],
         "slug": "qa-testing-lifecycle",
         "name": "软件测试与缺陷档案库",
         "summary": "涵盖测试策略大纲、手工与自动化测试用例集、缺陷Bug复现与排查日志、性能压测指标及版本准出报告",
@@ -5429,7 +5514,9 @@
           "mov": 0.01,
           "zip": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -5635,7 +5722,9 @@
         "template_id": "tpl_sales_pipeline_crm",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.sales-pipeline-crm",
-        "target_identity_ids": ["id.sales.bd"],
+        "target_identity_ids": [
+          "id.sales.bd"
+        ],
         "slug": "sales-pipeline-crm",
         "name": "销售客户与商机跟进档案",
         "summary": "覆盖销售全漏斗生命周期：潜客线索挖掘、客户画像与拜访纪要、商业方案报价、招投标资质文件、签约合同与发票回款对账",
@@ -5680,7 +5769,9 @@
           "zip": 0.04,
           "rar": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -5886,7 +5977,10 @@
         "template_id": "tpl_hr_people_operations",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.hr-people-operations",
-        "target_identity_ids": ["id.hr.admin", "id.hr.recruiter"],
+        "target_identity_ids": [
+          "id.hr.admin",
+          "id.hr.recruiter"
+        ],
         "slug": "hr-people-operations",
         "name": "人事管理与员工档案",
         "summary": "人力资源经典模块全覆盖：组织架构与岗位JD、招聘简历与面试评估、入转调离手续合规、薪酬绩效考核、员工培训与企业文化",
@@ -5930,7 +6024,9 @@
           "txt": 0.01,
           "mp4": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -6136,7 +6232,11 @@
         "template_id": "tpl_marketing_campaign_imc",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.marketing-campaign-imc",
-        "target_identity_ids": ["id.marketing.planner", "id.ops.private_domain", "id.ops.sem_seo"],
+        "target_identity_ids": [
+          "id.marketing.planner",
+          "id.ops.private_domain",
+          "id.ops.sem_seo"
+        ],
         "slug": "marketing-campaign-imc",
         "name": "品牌营销与活动策划全案",
         "summary": "4A与互联网品牌营销全流程：行业竞品调研、整合营销全案、创意文案与宣发物料、KOL与渠道媒介排期、活动ROI结案",
@@ -6191,7 +6291,9 @@
           "rar": 0.02,
           "7z": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -6397,7 +6499,10 @@
         "template_id": "tpl_corporate_legal_compliance",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.corporate-legal-compliance",
-        "target_identity_ids": ["id.legal.compliance", "id.legal.ip_agent"],
+        "target_identity_ids": [
+          "id.legal.compliance",
+          "id.legal.ip_agent"
+        ],
         "slug": "corporate-legal-compliance",
         "name": "企业法务与知识产权档案",
         "summary": "专为公司法务打造的合同全生命周期管理、合规制度审查、知识产权商标专利布局与法律纠纷争议处理体系",
@@ -6445,7 +6550,9 @@
           "rar": 0.02,
           "7z": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -6651,7 +6758,9 @@
         "template_id": "tpl_embedded_iot_firmware",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.embedded-iot-firmware",
-        "target_identity_ids": ["id.dev.embedded"],
+        "target_identity_ids": [
+          "id.dev.embedded"
+        ],
         "slug": "embedded-iot-firmware",
         "name": "嵌入式与物联网开发库",
         "summary": "软硬件协同开发工业标准：硬件原理图PCB与BOM、底层BSP驱动与SDK、RTOS固件源码、通信协议抓包与量产固件烧录包",
@@ -6701,7 +6810,9 @@
           "md": 0.02,
           "zip": 0.02
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -6867,7 +6978,10 @@
         "template_id": "tpl_3d_cg_animation",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.creative-assets",
-        "target_identity_ids": ["id.designer.3d", "id.designer.industrial"],
+        "target_identity_ids": [
+          "id.designer.3d",
+          "id.designer.industrial"
+        ],
         "slug": "creative-assets",
         "name": "三维建模与动画渲染库",
         "summary": "专业CG视觉制作管线：概念原画参考、高低模模型工程(Blender/C4D/Maya)、材质贴图与PBR纹理、骨骼动画与高画质成片渲染",
@@ -6918,7 +7032,9 @@
           "mov": 0.01,
           "zip": 0.02
         },
-        "tags": ["{TAG:模型格式}"],
+        "tags": [
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -7084,7 +7200,10 @@
         "template_id": "tpl_freelance_business_delivery",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.freelance-business-delivery",
-        "target_identity_ids": ["id.creator.freelance", "id.edu.trainer"],
+        "target_identity_ids": [
+          "id.creator.freelance",
+          "id.edu.trainer"
+        ],
         "slug": "freelance-business-delivery",
         "name": "自由职业接单与交付库",
         "summary": "适合独立创作者、自由职业者与独立顾问的商业管理架构：客户Brief与报价排期、签约合同、过程版交付、结算发票与作品集归档",
@@ -7124,7 +7243,9 @@
           "mov": 0.01,
           "ofd": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -7315,7 +7436,9 @@
           "png": 0.08,
           "jpg": 0.05
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -7471,7 +7594,10 @@
         "template_id": "tpl_gamer_library",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.gaming",
-        "target_identity_ids": ["id.hobby.gamer", "id.life.acg_fan"],
+        "target_identity_ids": [
+          "id.hobby.gamer",
+          "id.life.acg_fan"
+        ],
         "slug": "gaming",
         "name": "游戏玩家资料库",
         "summary": "专为单机/主机玩家设计，涵盖游戏安装本体、本地通关存档备份、MOD补丁与汉化、精彩录屏及攻略Wiki",
@@ -7521,7 +7647,9 @@
           "pdf": 0.07,
           "txt": 0.04
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -7677,7 +7805,9 @@
         "template_id": "tpl_novel_reading_library",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.novel",
-        "target_identity_ids": ["id.life.novel_reader"],
+        "target_identity_ids": [
+          "id.life.novel_reader"
+        ],
         "slug": "novel",
         "name": "小说与电子书书库",
         "summary": "专为小说读者与书友打造，分类收录网络小说连载、精排EPUB/TXT、出版物经典、轻小说与个人推书书单",
@@ -7710,7 +7840,9 @@
           "rar": 0.03,
           "7z": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -7918,7 +8050,9 @@
           "jpg": 0.03,
           "png": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8074,7 +8208,9 @@
         "template_id": "tpl_acg_anime_manga",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.anime-comic",
-        "target_identity_ids": ["id.life.acg_fan"],
+        "target_identity_ids": [
+          "id.life.acg_fan"
+        ],
         "slug": "anime-comic",
         "name": "动漫与同人收藏库",
         "summary": "专为动漫爱好者与ACG同好打造，涵盖季度新番追番、高清漫画分卷、Pixiv插画壁纸、广播剧Drama与展会周边",
@@ -8112,7 +8248,9 @@
           "m4a": 0.01,
           "txt": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8258,7 +8396,9 @@
         "template_id": "tpl_pc_hardware_gear",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.pc-hardware-gear",
-        "target_identity_ids": ["id.life.tech_geek"],
+        "target_identity_ids": [
+          "id.life.tech_geek"
+        ],
         "slug": "pc-hardware-gear",
         "name": "电脑装机与硬件资料库",
         "summary": "收录装机方案配置单、主板显卡BIOS固件、外设按键宏、基准跑分截图与数码发票电子保修卡",
@@ -8294,7 +8434,9 @@
           "csv": 0.02,
           "html": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8440,7 +8582,10 @@
         "template_id": "tpl_cooking_recipes_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.cooking-recipes-vault",
-        "target_identity_ids": ["id.life.cooking_foodie", "id.health.nutritionist"],
+        "target_identity_ids": [
+          "id.life.cooking_foodie",
+          "id.health.nutritionist"
+        ],
         "slug": "cooking-recipes-vault",
         "name": "家常菜谱与烘焙食谱库",
         "summary": "管理私房家常快手菜、西式烘焙配方表、养生靓汤清单、精选调饮鸡尾酒与美食探店打卡记录",
@@ -8471,7 +8616,9 @@
           "mp4": 0.1095,
           "mov": 0.0437
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8617,7 +8764,9 @@
         "template_id": "tpl_pet_care_diary",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.pet-care-diary",
-        "target_identity_ids": ["id.life.pet_owner"],
+        "target_identity_ids": [
+          "id.life.pet_owner"
+        ],
         "slug": "pet-care-diary",
         "name": "宠物健康档案与成长相册",
         "summary": "全面记录宠物疫苗免疫簿、驱虫化验单、日常高清萌照、主粮成分评测与每月养宠开销记账",
@@ -8645,7 +8794,9 @@
           "xlsx": 0.0667,
           "txt": 0.05
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8781,7 +8932,9 @@
         "template_id": "tpl_travel_outdoor_journey",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.travel-outdoor-journey",
-        "target_identity_ids": ["id.life.traveler"],
+        "target_identity_ids": [
+          "id.life.traveler"
+        ],
         "slug": "travel-outdoor-journey",
         "name": "旅行规划与户外记录库",
         "summary": "涵盖自驾游路书、机票酒店订单凭单、相机RAW原始底片、精修风景照、GPX徒步轨迹与纪念票根",
@@ -8825,7 +8978,9 @@
           "prproj": 0.01,
           "drp": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -8981,7 +9136,10 @@
         "template_id": "tpl_audio_sound_engineering",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.music-audio",
-        "target_identity_ids": ["id.creator.sound_designer", "id.scene.voice_recordings_audio"],
+        "target_identity_ids": [
+          "id.creator.sound_designer",
+          "id.scene.voice_recordings_audio"
+        ],
         "slug": "music-audio",
         "name": "音乐制作与录音工程库",
         "summary": "支持DAW编曲宿主工程、采样音效库Loops、人声分轨干声、合成器音色预设、混音母带与商用版权",
@@ -9029,7 +9187,9 @@
           "docx": 0.02,
           "zip": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -9229,7 +9389,9 @@
           "woff2": 0.01,
           "zip": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -9385,7 +9547,10 @@
         "template_id": "tpl_illustration_cg_art",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.illustration-cg-art",
-        "target_identity_ids": ["id.designer.illustrator", "id.scene.design_graphics_assets"],
+        "target_identity_ids": [
+          "id.designer.illustrator",
+          "id.scene.design_graphics_assets"
+        ],
         "slug": "illustration-cg-art",
         "name": "插画与原画作品库",
         "summary": "针对商业插画师与原画设计师，涵盖构图线稿草图、分层工程PSD/Procreate、专属笔刷与商用授权书",
@@ -9428,7 +9593,9 @@
           "docx": 0.01,
           "zip": 0.015
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -9584,7 +9751,9 @@
         "template_id": "tpl_mobile_app_dev",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.mobile-app-dev",
-        "target_identity_ids": ["id.dev.mobile"],
+        "target_identity_ids": [
+          "id.dev.mobile"
+        ],
         "slug": "mobile-app-dev",
         "name": "手机 App 开发与上架工程库",
         "summary": "支持iOS/Android原生与Flutter/RN跨平台，包含双端工程、开发者打包证书、商店提审截图与发布包",
@@ -9640,7 +9809,9 @@
           "md": 0.02,
           "zip": 0.015
         },
-        "tags": ["{TAG:图片格式}"],
+        "tags": [
+          "{TAG:图片格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -9796,7 +9967,9 @@
         "template_id": "tpl_cloud_native_sre",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.cloud-native-sre",
-        "target_identity_ids": ["id.ops.sre"],
+        "target_identity_ids": [
+          "id.ops.sre"
+        ],
         "slug": "cloud-native-sre",
         "name": "服务器运维与故障复盘库",
         "summary": "覆盖Kubernetes集群编排清单、Terraform/Ansible脚本、Prometheus告警看板与生产巡检故障复盘",
@@ -9844,7 +10017,9 @@
           "gz": 0.01,
           "zip": 0.015
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10000,7 +10175,9 @@
         "template_id": "tpl_supply_chain_logistics",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.supply-chain-logistics",
-        "target_identity_ids": ["id.mgmt.supply_chain"],
+        "target_identity_ids": [
+          "id.mgmt.supply_chain"
+        ],
         "slug": "supply-chain-logistics",
         "name": "采购与仓库管理单据库",
         "summary": "包含供应商准入考核表、采购订单PO合同、来料IQC质检单、WMS实物盘点与国际货运报关凭单",
@@ -10036,7 +10213,9 @@
           "zip": 0.03,
           "txt": 0.015
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10192,7 +10371,9 @@
         "template_id": "tpl_study_abroad_application",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.study-abroad-application",
-        "target_identity_ids": ["id.student.study_abroad"],
+        "target_identity_ids": [
+          "id.student.study_abroad"
+        ],
         "slug": "study-abroad-application",
         "name": "留学申请与签证材料库",
         "summary": "专为出国留学学子规划，收录择校方案清单、语言标化成绩、个人陈述PS/推荐信RL、中英成绩单与签证面签资料",
@@ -10222,7 +10403,9 @@
           "txt": 0.02,
           "pptx": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10378,7 +10561,9 @@
         "template_id": "tpl_desktop_declutter",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.desktop-declutter",
-        "target_identity_ids": ["id.scene.desktop_declutter"],
+        "target_identity_ids": [
+          "id.scene.desktop_declutter"
+        ],
         "slug": "desktop-declutter",
         "name": "桌面文件快速整理",
         "summary": "专为电脑桌面设计，快速收纳今日待办、当前工作草稿、临时截图、安装包与历史旧桌面备份",
@@ -10422,7 +10607,11 @@
           "rar": 0.0273,
           "7z": 0.0164
         },
-        "tags": ["{TAG:文档类型}", "{TAG:文件类型}", "{TAG:图片格式}"],
+        "tags": [
+          "{TAG:文档类型}",
+          "{TAG:文件类型}",
+          "{TAG:图片格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10588,7 +10777,9 @@
         "template_id": "tpl_downloads_triage",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.downloads-triage",
-        "target_identity_ids": ["id.scene.downloads_triage"],
+        "target_identity_ids": [
+          "id.scene.downloads_triage"
+        ],
         "slug": "downloads-triage",
         "name": "下载文件夹自动分类",
         "summary": "根据介质与用途全景分流：软件安装程序、办公文档、图片影音、压缩归档包，并设立过期清理缓冲期",
@@ -10656,7 +10847,11 @@
           "aac": 0.0043,
           "torrent": 0.0054
         },
-        "tags": ["{TAG:文档类型}", "{TAG:图片格式}", "{TAG:音频格式}"],
+        "tags": [
+          "{TAG:文档类型}",
+          "{TAG:图片格式}",
+          "{TAG:音频格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10825,7 +11020,13 @@
         "slug": "inbox-staging-universal",
         "name": "个人文件收件箱与待办整理",
         "summary": "基于GTD工作法建立收集箱、待行动、等待跟进、随时参考与冷归档全生命周期中转",
-        "paths": ["01-收件箱", "02-马上要办", "03-等人回复", "04-常用参考", "05-办完归档"],
+        "paths": [
+          "01-收件箱",
+          "02-马上要办",
+          "03-等人回复",
+          "04-常用参考",
+          "05-办完归档"
+        ],
         "extension_weights": {
           "docx": 0.1595,
           "doc": 0.0266,
@@ -10849,7 +11050,9 @@
           "eml": 0.0319,
           "msg": 0.0213
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -10879,7 +11082,13 @@
           "ar-EG": "إنشاء صناديق تجميع بناءً على طريقة عمل GTD، وانتظار الإجراء، وانتظار المتابعة، والمرجع في أي وقت، ونقل دورة حياة الأرشيف البارد"
         },
         "paths_i18n": {
-          "zh-CN": ["01-收件箱", "02-马上要办", "03-等人回复", "04-常用参考", "05-办完归档"],
+          "zh-CN": [
+            "01-收件箱",
+            "02-马上要办",
+            "03-等人回复",
+            "04-常用参考",
+            "05-办完归档"
+          ],
           "en-US": [
             "01-Inbox",
             "02-Going to do it soon",
@@ -10949,7 +11158,9 @@
         "template_id": "tpl_desktop_classic_classification",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.desktop-classic-classification",
-        "target_identity_ids": ["id.scene.desktop_declutter"],
+        "target_identity_ids": [
+          "id.scene.desktop_declutter"
+        ],
         "slug": "desktop-classic-classification",
         "name": "桌面软件与文件分类整理",
         "summary": "针对电脑桌面高频堆积的应用快捷方式、各业务文档、临时截图素材与安装包进行物理实体功能分类",
@@ -10997,7 +11208,11 @@
           "rar": 0.0263,
           "7z": 0.0147
         },
-        "tags": ["{TAG:设计软件}", "{TAG:文档类型}", "{TAG:图片格式}"],
+        "tags": [
+          "{TAG:设计软件}",
+          "{TAG:文档类型}",
+          "{TAG:图片格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -11183,7 +11398,9 @@
         "template_id": "tpl_qa_testing_asset_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.qa-testing-asset-vault",
-        "target_identity_ids": ["id.qa.tester"],
+        "target_identity_ids": [
+          "id.qa.tester"
+        ],
         "slug": "qa-testing-asset-vault",
         "name": "软件测试用例与报告库",
         "summary": "归档自动化测试脚本工程、手工用例脑图、Bug复现截图抓包、压测基准与版本准出清单",
@@ -11233,7 +11450,9 @@
           "side": 0.004,
           "zip": 0.015
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -11409,7 +11628,9 @@
         "template_id": "tpl_k12_education_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.k12-education-vault",
-        "target_identity_ids": ["id.life.k12_student_parent"],
+        "target_identity_ids": [
+          "id.life.k12_student_parent"
+        ],
         "slug": "k12-education-vault",
         "name": "中小学学习资料与成长记录库",
         "summary": "收纳语数英主科学科教辅、日常课后作业、错题重难点归纳、名师网课讲义与课外才艺考级",
@@ -11448,7 +11669,9 @@
           "epub": 0.012,
           "txt": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -11594,7 +11817,9 @@
         "template_id": "tpl_k12_school_term_pipeline",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.k12-school-term-pipeline",
-        "target_identity_ids": ["id.life.k12_student_parent"],
+        "target_identity_ids": [
+          "id.life.k12_student_parent"
+        ],
         "slug": "k12-school-term-pipeline",
         "name": "学期学习计划与备考整理",
         "summary": "按学期生命周期分阶段管理：新学期规划课表、日常上课作业打卡、期中期末冲刺与寒暑假实践",
@@ -11624,7 +11849,9 @@
           "zip": 0.025,
           "txt": 0.015
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -11760,7 +11987,9 @@
         "template_id": "tpl_senior_life_archive",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.senior-life-archive",
-        "target_identity_ids": ["id.life.senior_citizen"],
+        "target_identity_ids": [
+          "id.life.senior_citizen"
+        ],
         "slug": "senior-life-archive",
         "name": "长辈生活档案与家庭回忆录",
         "summary": "家庭老照片数字化、历年体检病历单据、处方常用药品清单与经典戏曲养生音画库",
@@ -11799,7 +12028,9 @@
           "txt": 0.0204,
           "zip": 0.0318
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -11935,7 +12166,9 @@
         "template_id": "tpl_senior_medical_care_pipeline",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.senior-medical-care-pipeline",
-        "target_identity_ids": ["id.life.senior_citizen"],
+        "target_identity_ids": [
+          "id.life.senior_citizen"
+        ],
         "slug": "senior-medical-care-pipeline",
         "name": "长辈就医与体检记录库",
         "summary": "按就医挂号、门诊检查进行中、医保报销结算与年度随访长期建档全流程管理",
@@ -11964,7 +12197,9 @@
           "dcm": 0.0117,
           "dicom": 0.0117
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -12100,7 +12335,9 @@
         "template_id": "tpl_office_general_archive",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.office-docs",
-        "target_identity_ids": ["id.office.general_clerk"],
+        "target_identity_ids": [
+          "id.office.general_clerk"
+        ],
         "slug": "office-docs",
         "name": "行政办公资料库",
         "summary": "收纳规范行政红头公文、办公物资盘点表、收发台账、日常报销发票与常用合同盖章审批件",
@@ -12137,7 +12374,9 @@
           "jpeg": 0.02,
           "png": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -12313,7 +12552,10 @@
         "template_id": "tpl_office_document_dispatch_flow",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.office-document-dispatch-flow",
-        "target_identity_ids": ["id.office.general_clerk", "id.scene.personal_office_docs"],
+        "target_identity_ids": [
+          "id.office.general_clerk",
+          "id.scene.personal_office_docs"
+        ],
         "slug": "office-document-dispatch-flow",
         "name": "公文收发与督办",
         "summary": "外来文书收文承办、领导批示传阅交办、在办催办督查与办结归档销号全流程",
@@ -12347,7 +12589,9 @@
           "tif": 0.05,
           "tiff": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -12523,7 +12767,10 @@
         "template_id": "tpl_household_dossier_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.household-dossier-vault",
-        "target_identity_ids": ["id.life.household_assets", "id.scene.finance_tax_docs"],
+        "target_identity_ids": [
+          "id.life.household_assets",
+          "id.scene.finance_tax_docs"
+        ],
         "slug": "household-dossier-vault",
         "name": "家庭重要文件保险箱",
         "summary": "家庭核心成员身份户口簿、房产土地契税合同、医疗人身车险保单与水电账单分类留存",
@@ -12555,7 +12802,9 @@
           "xlsx": 0.0869,
           "xls": 0.029
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -12787,7 +13036,9 @@
           "ssa": 0.01,
           "nfo": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13020,7 +13271,9 @@
           "css": 0.02,
           "scss": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13196,7 +13449,9 @@
         "template_id": "tpl_system_cache_appdata_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.system-cache-appdata-vault",
-        "target_identity_ids": ["id.scene.system_cache_appdata"],
+        "target_identity_ids": [
+          "id.scene.system_cache_appdata"
+        ],
         "slug": "system-cache-appdata-vault",
         "name": "软件日志与临时缓存整理",
         "summary": "针对应用运行日志、崩溃转储Dump、解压临时缓存与历史未删残留的分类隔离体系",
@@ -13222,7 +13477,9 @@
           "chk": 0.02,
           "etl": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13328,11 +13585,19 @@
         "template_id": "tpl_chat_software_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.chat-software-vault",
-        "target_identity_ids": ["id.scene.chat_software_files"],
+        "target_identity_ids": [
+          "id.scene.chat_software_files"
+        ],
         "slug": "chat-software-vault",
         "name": "聊天接收文件库",
         "summary": "针对微信WeChat Files、QQ、钉钉接收文档、发票、音视频与压缩包的结构化收敛体系",
-        "paths": ["01-文档与表格", "02-图片", "03-视频与语音", "04-压缩包", "05-待处理暂存"],
+        "paths": [
+          "01-文档与表格",
+          "02-图片",
+          "03-视频与语音",
+          "04-压缩包",
+          "05-待处理暂存"
+        ],
         "extension_weights": {
           "pdf": 0.1364,
           "docx": 0.1362,
@@ -13361,7 +13626,11 @@
           "7z": 0.0114,
           "apk": 0.0227
         },
-        "tags": ["{TAG:文档类型}", "{TAG:文件类型}", "{TAG:图片格式}"],
+        "tags": [
+          "{TAG:文档类型}",
+          "{TAG:文件类型}",
+          "{TAG:图片格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13391,7 +13660,13 @@
           "ar-EG": "نظام تقارب منظم لتلقي المستندات والفواتير والصوت والفيديو والحزم المضغوطة من WeChat Files وQQ وDingTalk"
         },
         "paths_i18n": {
-          "zh-CN": ["01-文档与表格", "02-图片", "03-视频与语音", "04-压缩包", "05-待处理暂存"],
+          "zh-CN": [
+            "01-文档与表格",
+            "02-图片",
+            "03-视频与语音",
+            "04-压缩包",
+            "05-待处理暂存"
+          ],
           "en-US": [
             "01-Documents and Forms",
             "02-Picture",
@@ -13461,7 +13736,9 @@
         "template_id": "tpl_cross_device_transfer_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.cross-device-transfer-vault",
-        "target_identity_ids": ["id.scene.cross_device_transfer"],
+        "target_identity_ids": [
+          "id.scene.cross_device_transfer"
+        ],
         "slug": "cross-device-transfer-vault",
         "name": "手机电脑互传中转站",
         "summary": "针对手机通过AirDrop、局域网快传传到电脑的照片、录音备忘与单据的中转分类体系",
@@ -13500,7 +13777,9 @@
           "7z": 0.0145,
           "apk": 0.0434
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13606,7 +13885,9 @@
         "template_id": "tpl_screenshots_screenrecord_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.screenshots-screenrecord-vault",
-        "target_identity_ids": ["id.scene.screenshots_recordings"],
+        "target_identity_ids": [
+          "id.scene.screenshots_recordings"
+        ],
         "slug": "screenshots-screenrecord-vault",
         "name": "截图与录屏库",
         "summary": "针对快捷键截图、微信截图、Snipaste与录屏素材的按用途分流归档体系",
@@ -13626,7 +13907,9 @@
           "mkv": 0.06,
           "mov": 0.06
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13732,11 +14015,18 @@
         "template_id": "tpl_scratchpad_drafts_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.scratchpad-drafts-vault",
-        "target_identity_ids": ["id.scene.scratchpad_drafts"],
+        "target_identity_ids": [
+          "id.scene.scratchpad_drafts"
+        ],
         "slug": "scratchpad-drafts-vault",
         "name": "草稿与便签收纳箱",
         "summary": "针对散落的新建文本文档、未命名表格、副本文件与随手记事草稿的收敛急救体系",
-        "paths": ["01-随手记的便签", "02-写了一半的草稿", "03-摘抄与素材", "04-写完待归档"],
+        "paths": [
+          "01-随手记的便签",
+          "02-写了一半的草稿",
+          "03-摘抄与素材",
+          "04-写完待归档"
+        ],
         "extension_weights": {
           "txt": 0.2731,
           "md": 0.1637,
@@ -13749,7 +14039,9 @@
           "jpg": 0.0555,
           "jpeg": 0.0208
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13779,7 +14071,12 @@
           "ar-EG": "نظام إنقاذ متقارب للمستندات النصية الجديدة المتفرقة والجداول غير المسماة والملفات المكررة ومسودات الملاحظات العشوائية"
         },
         "paths_i18n": {
-          "zh-CN": ["01-随手记的便签", "02-写了一半的草稿", "03-摘抄与素材", "04-写完待归档"],
+          "zh-CN": [
+            "01-随手记的便签",
+            "02-写了一半的草稿",
+            "03-摘抄与素材",
+            "04-写完待归档"
+          ],
           "en-US": [
             "01-Random notes",
             "02-Half of the draft was written",
@@ -13840,7 +14137,9 @@
         "template_id": "tpl_external_storage_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.external-storage-vault",
-        "target_identity_ids": ["id.scene.external_media_triage"],
+        "target_identity_ids": [
+          "id.scene.external_media_triage"
+        ],
         "slug": "external-storage-vault",
         "name": "U盘与移动硬盘整理",
         "summary": "针对从他人U盘、移动硬盘或相机卡拷出的临时散乱数据文件夹的分流体系",
@@ -13889,7 +14188,9 @@
           "mobi": 0.0109,
           "apk": 0.0109
         },
-        "tags": ["{TAG:文档类型}"],
+        "tags": [
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -13995,7 +14296,9 @@
         "template_id": "tpl_scanned_documents_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.scanned-documents-vault",
-        "target_identity_ids": ["id.scene.scanned_documents"],
+        "target_identity_ids": [
+          "id.scene.scanned_documents"
+        ],
         "slug": "scanned-documents-vault",
         "name": "扫描与翻拍文件库",
         "summary": "针对手机扫描全能王PDF、证件翻拍、合同盖章件与报销发票的数字化归档体系",
@@ -14017,7 +14320,9 @@
           "heic": 0.0271,
           "ofd": 0.111
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -14123,7 +14428,9 @@
         "template_id": "tpl_docs_office_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.docs-office-vault",
-        "target_identity_ids": ["id.scene.personal_office_docs"],
+        "target_identity_ids": [
+          "id.scene.personal_office_docs"
+        ],
         "slug": "docs-office-vault",
         "name": "个人工作文档库",
         "summary": "针对个人Documents文档库中沉淀的日常办公文件的高效分类收纳体系",
@@ -14150,7 +14457,9 @@
           "rtf": 0.02,
           "ofd": 0.04
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -14256,7 +14565,9 @@
         "template_id": "tpl_docs_study_research_vault",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.docs-study-research-vault",
-        "target_identity_ids": ["id.scene.study_research_docs"],
+        "target_identity_ids": [
+          "id.scene.study_research_docs"
+        ],
         "slug": "docs-study-research-vault",
         "name": "学习与科研资料库",
         "summary": "针对学生、自学者与科研人员课程讲义、电子书、学术论文与练习题库的归集体系",
@@ -14291,7 +14602,9 @@
           "py": 0.03,
           "r": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -14445,7 +14758,9 @@
           "txt": 0.02,
           "zip": 0.02
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -14711,7 +15026,10 @@
         "template_id": "tpl_visual_appreciation_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.visual-appreciation-vault",
-        "target_identity_ids": ["id.media.collector_hoarder", "id.scene.personal_photos_album"],
+        "target_identity_ids": [
+          "id.media.collector_hoarder",
+          "id.scene.personal_photos_album"
+        ],
         "slug": "visual-appreciation-vault",
         "name": "图片欣赏与灵感收藏库",
         "summary": "壁纸、插画、AI出图、同人图等纯欣赏收藏图片的统一图墙归档",
@@ -14746,7 +15064,9 @@
           "heic": 0.01,
           "svg": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -14952,7 +15272,10 @@
         "template_id": "tpl_career_jobhunt_portfolio",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.career-jobhunt-portfolio",
-        "target_identity_ids": ["id.office.general_clerk", "id.student.grad"],
+        "target_identity_ids": [
+          "id.office.general_clerk",
+          "id.student.grad"
+        ],
         "slug": "career-jobhunt-portfolio",
         "name": "求职与职业发展档案",
         "summary": "简历多版本、作品集、面试复盘与Offer对比的职业跃迁档案",
@@ -14987,7 +15310,9 @@
           "txt": 0.02,
           "zip": 0.02
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -15223,7 +15548,10 @@
         "template_id": "tpl_online_course_production",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.online-course-production",
-        "target_identity_ids": ["id.edu.trainer", "id.student.self_learner"],
+        "target_identity_ids": [
+          "id.edu.trainer",
+          "id.student.self_learner"
+        ],
         "slug": "online-course-production",
         "name": "在线课程与网课制作",
         "summary": "课程大纲、录课原片、课件讲义到剪辑交付的网课生产线",
@@ -15261,7 +15589,9 @@
           "mp3": 0.02,
           "zip": 0.01
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -15497,7 +15827,11 @@
         "template_id": "tpl_livestream_creator_ops",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.livestream-creator-ops",
-        "target_identity_ids": ["id.ops.newmedia", "id.ops.private_domain", "id.ops.ecommerce"],
+        "target_identity_ids": [
+          "id.ops.newmedia",
+          "id.ops.private_domain",
+          "id.ops.ecommerce"
+        ],
         "slug": "livestream-creator-ops",
         "name": "直播与主播运营",
         "summary": "直播回放、高光切片、场控脚本到带货数据复盘的主播运营档案",
@@ -15533,7 +15867,9 @@
           "psd": 0.04,
           "txt": 0.04
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -15769,7 +16105,10 @@
         "template_id": "tpl_foodblogger_recipe_studio",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.foodblogger-recipe-studio",
-        "target_identity_ids": ["id.life.cooking_foodie", "id.hobby.vlogger"],
+        "target_identity_ids": [
+          "id.life.cooking_foodie",
+          "id.hobby.vlogger"
+        ],
         "slug": "foodblogger-recipe-studio",
         "name": "美食博主与食谱研发",
         "summary": "菜品拍摄、配方研发、探店素材到图文成稿的美食创作档案",
@@ -15805,7 +16144,9 @@
           "xlsx": 0.04,
           "txt": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -16041,7 +16382,11 @@
         "template_id": "tpl_travelblogger_shoot_studio",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.travelblogger-shoot-studio",
-        "target_identity_ids": ["id.hobby.photographer", "id.hobby.vlogger", "id.life.traveler"],
+        "target_identity_ids": [
+          "id.hobby.photographer",
+          "id.hobby.vlogger",
+          "id.life.traveler"
+        ],
         "slug": "travelblogger-shoot-studio",
         "name": "旅行博主与旅拍工作室",
         "summary": "行程机位、原片精修、视频航拍到图文商单的旅拍创作档案",
@@ -16080,7 +16425,9 @@
           "docx": 0.03,
           "xlsx": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -16316,7 +16663,10 @@
         "template_id": "tpl_study_tour_camp_organizer",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.study-tour-camp-organizer",
-        "target_identity_ids": ["id.edu.k12_teacher", "id.edu.trainer"],
+        "target_identity_ids": [
+          "id.edu.k12_teacher",
+          "id.edu.trainer"
+        ],
         "slug": "study-tour-camp-organizer",
         "name": "研学营地与亲子活动组织",
         "summary": "行程方案、安全预案、家长通知到活动复盘的研学营地组织档案",
@@ -16351,7 +16701,9 @@
           "mov": 0.04,
           "pptx": 0.04
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -16587,7 +16939,9 @@
         "template_id": "tpl_wedding_planning",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.wedding-planning",
-        "target_identity_ids": ["id.life.homemaker"],
+        "target_identity_ids": [
+          "id.life.homemaker"
+        ],
         "slug": "wedding-planning",
         "name": "婚礼策划全案档案",
         "summary": "备婚全周期6-12个月，婚纱照原片精修、场地供应商、预算合同、请柬视觉与当天跟拍素材一站归档",
@@ -16631,7 +16985,9 @@
           "zip": 0.03,
           "rar": 0.02
         },
-        "tags": ["{TAG:设计软件}"],
+        "tags": [
+          "{TAG:设计软件}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -16877,7 +17233,10 @@
         "template_id": "tpl_car_lifecycle",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.car-lifecycle",
-        "target_identity_ids": ["id.life.household_assets", "id.life.homemaker"],
+        "target_identity_ids": [
+          "id.life.household_assets",
+          "id.life.homemaker"
+        ],
         "slug": "car-lifecycle",
         "name": "汽车全生命周期档案",
         "summary": "私家车购车到卖车5-10年，购车合同保险年检保养维修事故理赔改装记录一站留存，卖车最值钱的完整证据链",
@@ -16916,7 +17275,9 @@
           "eml": 0.04,
           "csv": 0.04
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -17162,7 +17523,10 @@
         "template_id": "tpl_baby_growth_archive",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.baby-growth-archive",
-        "target_identity_ids": ["id.life.k12_student_parent", "id.life.homemaker"],
+        "target_identity_ids": [
+          "id.life.k12_student_parent",
+          "id.life.homemaker"
+        ],
         "slug": "baby-growth-archive",
         "name": "宝宝成长与育儿档案",
         "summary": "0-6岁新手父母，成长照片视频、疫苗体检、医疗就诊、早教记录与成长纪念册归档，对应长辈端senior-life-archive的婴幼儿缺口",
@@ -17196,7 +17560,9 @@
           "txt": 0.02,
           "zip": 0.03
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -17443,7 +17809,9 @@
           "ofx": 0.02,
           "json": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -17649,7 +18017,10 @@
         "template_id": "tpl_insurance_policy_vault",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.insurance-policy-vault",
-        "target_identity_ids": ["id.life.household_assets", "id.life.homemaker"],
+        "target_identity_ids": [
+          "id.life.household_assets",
+          "id.life.homemaker"
+        ],
         "slug": "insurance-policy-vault",
         "name": "家庭保险保单中枢",
         "summary": "给全家配置保险的决策人，重疾医疗意外寿险车险家财险电子保单、条款责任、缴费续保与理赔材料一站管理，出险时秒调保单",
@@ -17683,7 +18054,9 @@
           "msg": 0.02,
           "rtf": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -17928,7 +18301,9 @@
           "pdf": 0.04,
           "zip": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -18164,7 +18539,11 @@
         "template_id": "tpl_3dprint_maker",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.3dprint-maker",
-        "target_identity_ids": ["id.dev.embedded", "id.designer.3d", "id.life.tech_geek"],
+        "target_identity_ids": [
+          "id.dev.embedded",
+          "id.designer.3d",
+          "id.life.tech_geek"
+        ],
         "slug": "3dprint-maker",
         "name": "3D打印与创客工坊",
         "summary": "3D打印爱好者与Arduino树莓派创客，模型文件、切片参数、失败复盘照片、开源电子项目与耗材清单归档，与工程开发及动画渲染边界清晰",
@@ -18203,7 +18582,9 @@
           "json": 0.03,
           "zip": 0.05
         },
-        "tags": ["{TAG:模型格式}"],
+        "tags": [
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -18409,7 +18790,10 @@
         "template_id": "tpl_collectible_model_archive",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.collectible-model-archive",
-        "target_identity_ids": ["id.media.collector_hoarder", "id.life.digital_hoarder"],
+        "target_identity_ids": [
+          "id.media.collector_hoarder",
+          "id.life.digital_hoarder"
+        ],
         "slug": "collectible-model-archive",
         "name": "模型手办与收藏品档案",
         "summary": "高达乐高兵人雕像球鞋潮玩收藏者，素组进度照、涂装成品、盒照、购买凭证与藏品清单估值归档，区别于玩家资料的实体收藏线",
@@ -18446,7 +18830,9 @@
           "zip": 0.05,
           "rar": 0.05
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -18652,7 +19038,11 @@
         "template_id": "tpl_ai_generated_content",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.ai-generated-content",
-        "target_identity_ids": ["id.designer.graphic", "id.hobby.vlogger", "id.dev.ai_ml"],
+        "target_identity_ids": [
+          "id.designer.graphic",
+          "id.hobby.vlogger",
+          "id.dev.ai_ml"
+        ],
         "slug": "ai-generated-content",
         "name": "AI生成内容与提示词库",
         "summary": "重度AI用户MJ与SD出图、AI视频、GPT对话产物，生成图视频、提示词参数、模型版本工作流配置与精选作品集归档，当下增长最快的新型资产",
@@ -18694,7 +19084,9 @@
           "docx": 0.02,
           "zip": 0.05
         },
-        "tags": ["{TAG:模型格式}"],
+        "tags": [
+          "{TAG:模型格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -18900,7 +19292,10 @@
         "template_id": "tpl_capcut_short_video",
         "template_type": "workflow",
         "workflow_id": "builtin.workflow.capcut-short-video",
-        "target_identity_ids": ["id.hobby.vlogger", "id.media.video_editor"],
+        "target_identity_ids": [
+          "id.hobby.vlogger",
+          "id.media.video_editor"
+        ],
         "slug": "capcut-short-video",
         "name": "剪映 / CapCut 短视频素材与草稿库",
         "summary": "专为剪映与 CapCut 草稿目录打造，自动屏蔽工程碎片、抠图与波形缓存，聚焦视频成片、口播配音、封面贴图与字幕素材检索",
@@ -18926,7 +19321,9 @@
           "srt": 0.04,
           "ass": 0.02
         },
-        "tags": ["{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -19042,7 +19439,9 @@
         "template_id": "tpl_wechat_files",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.wechat-files",
-        "target_identity_ids": ["id.office.general"],
+        "target_identity_ids": [
+          "id.office.general"
+        ],
         "slug": "wechat-files",
         "name": "微信 / 企业微信接收文件库",
         "summary": "专为微信与企业微信本地文件目录打造，自动屏蔽加密图片缓存、消息库与小程序碎片，聚焦合同文档、表格、可读图片与视频归档",
@@ -19064,7 +19463,11 @@
           "mp3": 0.04,
           "zip": 0.08
         },
-        "tags": ["{TAG:文档类型}", "{TAG:文件类型}", "{TAG:图片格式}"],
+        "tags": [
+          "{TAG:文档类型}",
+          "{TAG:文件类型}",
+          "{TAG:图片格式}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -19170,7 +19573,9 @@
         "template_id": "tpl_telegram_desktop",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.telegram-desktop",
-        "target_identity_ids": ["id.hobby.collector"],
+        "target_identity_ids": [
+          "id.hobby.collector"
+        ],
         "slug": "telegram-desktop",
         "name": "Telegram Desktop 媒体与下载库",
         "summary": "专为 Telegram Desktop 媒体下载目录打造，自动屏蔽 tdata 会话、贴纸与未完成分片，聚焦视频、图片、电子书与资料包检索",
@@ -19198,7 +19603,10 @@
           "mp3": 0.04,
           "m4a": 0.02
         },
-        "tags": ["{TAG:图片格式}", "{TAG:文档类型}"],
+        "tags": [
+          "{TAG:图片格式}",
+          "{TAG:文档类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -19304,7 +19712,9 @@
         "template_id": "tpl_im_office_recv",
         "template_type": "classification",
         "workflow_id": "builtin.workflow.im-office-recv",
-        "target_identity_ids": ["id.office.general"],
+        "target_identity_ids": [
+          "id.office.general"
+        ],
         "slug": "im-office-recv",
         "name": "QQ / 钉钉 / 飞书办公接收文件库",
         "summary": "专为 QQ FileRecv、钉钉与飞书办公接收目录打造，自动屏蔽客户端缓存与群聊表情碎片，聚焦办公文档、表格、截图与项目资料包",
@@ -19326,7 +19736,10 @@
           "zip": 0.05,
           "rar": 0.03
         },
-        "tags": ["{TAG:文档类型}", "{TAG:文件类型}"],
+        "tags": [
+          "{TAG:文档类型}",
+          "{TAG:文件类型}"
+        ],
         "template": "{SMART_NAME}",
         "analysis_mode": "full",
         "embedding_profile": "",
@@ -19366,8 +19779,8 @@
           "en-US": [
             "01-Project Docs & Reports/Office Docs & PDFs",
             "01-Project Docs & Reports/Spreadsheets & Slides",
-            "02-Chat Screenshots & Recordings/Chat Screenshots",
-            "02-Chat Screenshots & Recordings/Demo Videos",
+            "02-Chat Screenshot & Recordings/Chat Screenshot",
+            "02-Chat Screenshot & Recordings/Demo Videos",
             "03-Project Delivery Archives/Group Shared Packages"
           ],
           "ja-JP": [
