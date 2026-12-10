@@ -496,7 +496,7 @@
     "de-DE": "Der aktuellen Software fehlen lokale Überprüfungskomponenten und sie kann die Integrität des Offline-Pakets nicht bestätigen. Bitte installieren Sie die Software neu und versuchen Sie es erneut.",
     "fr-FR": "Le logiciel actuel manque de composants de vérification locaux et ne peut pas confirmer l'intégrité du package hors ligne. Veuillez réinstaller le logiciel et réessayer.",
     "ko-KR": "현재 소프트웨어에는 로컬 확인 구성 요소가 없으며 오프라인 패키지의 무결성을 확인할 수 없습니다. 소프트웨어를 다시 설치하고 다시 시도하십시오.",
-    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(9566-9604)"],
+    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(10043-10081)"],
     "$id": 32701,
     "$reviewed": {
       "ar-EG": "41718cca",
@@ -520,7 +520,7 @@
     "de-DE": "Die Offline-Paketversion ist zu alt oder der Inhalt ist unvollständig und die für die Bilderkennung erforderliche Vokabeldatei fehlt. Bitte besorgen Sie sich die neue Version des Offline-Pakets erneut, bevor Sie es importieren.",
     "fr-FR": "La version du package hors ligne est trop ancienne ou le contenu est incomplet et le fichier de vocabulaire requis pour la reconnaissance d'image est manquant. Veuillez récupérer la nouvelle version du package hors ligne avant de l'importer.",
     "ko-KR": "오프라인 패키지 버전이 너무 오래되었거나 콘텐츠가 불완전하여 이미지 인식에 필요한 어휘 파일이 없습니다. 가져 오기 전에 오프라인 패키지의 새 버전을 다시 구하십시오.",
-    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(9763-9809)"],
+    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(10240-10286)"],
     "$id": 32702,
     "$reviewed": {
       "ar-EG": "0accbdd4",
@@ -544,7 +544,7 @@
     "de-DE": "Die Bilderkennungsdaten im Offline-Paket sind beschädigt oder nicht mit der aktuellen Softwareversion kompatibel. Bitte besorgen Sie sich vor dem Import die neue Version des Offline-Pakets erneut",
     "fr-FR": "Les données de reconnaissance d'image dans le package hors ligne sont corrompues ou incompatibles avec la version actuelle du logiciel, veuillez récupérer la nouvelle version du package hors ligne avant de l'importer",
     "ko-KR": "오프라인 패키지의 이미지 인식 데이터가 손상되었거나 현재 소프트웨어 버전과 호환되지 않으므로 가져오기 전에 오프라인 패키지의 새 버전을 다시 구하십시오",
-    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(9824-9868)"],
+    "$files": ["src/electron/runtime-services/system/visual-vocab-txn.ts(10301-10345)"],
     "$id": 32703,
     "$reviewed": {
       "ar-EG": "a8de18c5",
