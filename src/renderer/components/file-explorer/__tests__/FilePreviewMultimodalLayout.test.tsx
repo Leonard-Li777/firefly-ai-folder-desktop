@@ -621,4 +621,57 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       api.getVideoChunkTagsByFilePath = prevFetcher
     }
   })
+
+  it('全部标签视图按秒级时间轴归并：同秒不同 chunkIndex 或短切片不重复展示两个 00:11，且不污染后续 00:16 切片', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    api.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'omw.2001.n',
+        tagName: '人物',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.86,
+        firstStartSec: 11.1,
+        timestamps: [{ chunkIndex: 2, startSec: 11.1, endSec: 16, confidence: 0.86 }]
+      },
+      {
+        tagCode: 'omw.2002.n',
+        tagName: '户外',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.91,
+        firstStartSec: 11.8,
+        timestamps: [{ chunkIndex: 3, startSec: 11.8, endSec: 21, confidence: 0.91 }]
+      },
+      {
+        tagCode: 'omw.2003.n',
+        tagName: '桥梁',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.88,
+        firstStartSec: 16,
+        timestamps: [{ chunkIndex: 3, startSec: 16, endSec: 21, confidence: 0.88 }]
+      }
+    ])
+
+    try {
+      render(<FilePreview filePath="D:/videos/dedup.mp4" fileName="dedup.mp4" extension="mp4" />)
+      await screen.findByText('户外')
+      fireEvent.click(screen.getByTestId('video-timeline-tab-chunks'))
+
+      const chunksView = screen.getByTestId('video-timeline-chunks-view')
+      const rows = Array.from(chunksView.children)
+      // 仅两行：00:11（聚合「户外」「人物」）与 00:16（独立「桥梁」），绝不出现两个 00:11
+      expect(rows).toHaveLength(2)
+      expect(rows[0].textContent).toContain('00:11')
+      expect(rows[0].textContent).toContain('户外')
+      expect(rows[0].textContent).toContain('人物')
+      expect(rows[0].textContent).not.toContain('桥梁')
+      expect(rows[1].textContent).toContain('00:16')
+      expect(rows[1].textContent).toContain('桥梁')
+    } finally {
+      api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
 })
