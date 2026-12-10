@@ -10,7 +10,8 @@ import {
   type LocalWorkflowRecord,
   parseWorkspaceConfig
 } from '@firefly/types'
-import { LogCategory, logger, getCanonicalConceptName, isControlledTagCode } from '@firefly/shared'
+import { LogCategory, logger } from '@firefly/shared'
+import { resolveTagDisplayNamesSSOT } from './tag-display-ssot'
 import {
   findTagCodeTwoStage,
   normalizeSupportedLocale,
@@ -706,98 +707,13 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     locale?: string,
     dbInstance?: Database.Database
   ): Record<string, string> {
-    const result: Record<string, string> = {}
-    if (!tagCodes || tagCodes.length === 0) return result
-    for (const code of tagCodes) {
-      result[code] = code // 默认兜底为 code 本身
-    }
-
-    const distinctCodes = Array.from(new Set(tagCodes.filter(Boolean)))
-    if (distinctCodes.length === 0) return result
-
-    try {
-      const activeDb = dbInstance || this._db
-      const targetLocale = normalizeSupportedLocale(locale || this.currentLanguage || 'zh-CN')
-      const isZh = targetLocale.toLowerCase().startsWith('zh')
-
-      // 0) 中文环境下优先 AOT 受控权威词条（仅针对受控代码：omw.*, hownet.*, builtin.*）
-      if (isZh) {
-        for (const code of distinctCodes) {
-          if (isControlledTagCode(code)) {
-            const canonical = getCanonicalConceptName(code)
-            if (canonical) {
-              result[code] = canonical
-            }
-          }
-        }
-      }
-
-      // 1) 受控 + 动态标签统一查当前语言分表（使用 json_each 单参数绑定防变量上限溢出）
-      if (activeDb && distinctCodes.length > 0) {
-        try {
-          // 优先规范名（is_canonical=1），其次首个词形
-          const aliasRows = activeDb
-            .prepare(
-              `SELECT tag_code, lemma FROM tag_aliases
-               WHERE locale = ? AND tag_code IN (SELECT value FROM json_each(?))
-               ORDER BY is_canonical DESC, count DESC`
-            )
-            .all(targetLocale, JSON.stringify(distinctCodes)) as {
-            tag_code: string
-            lemma: string
-          }[]
-          for (const r of aliasRows) {
-            if (r.lemma && result[r.tag_code] === r.tag_code) {
-              result[r.tag_code] = r.lemma
-            }
-          }
-        } catch {
-          // 若当前分表在 mock DB 中不存在，平滑降级到 private 表或原名
-        }
-      }
-
-      // 2) 未命中分表时，以本地 file_tags_private.name（默认名）兜底
-      const stillMissing = distinctCodes.filter(c => result[c] === c)
-      if (activeDb && stillMissing.length > 0) {
-        try {
-          const tagRows = activeDb
-            .prepare(
-              `SELECT code, name FROM file_tags_private
-               WHERE code IN (SELECT value FROM json_each(?))`
-            )
-            .all(JSON.stringify(stillMissing)) as { code: string; name: string }[]
-          for (const row of tagRows) {
-            if (row.name) {
-              const isControlled = isControlledTagCode(row.code)
-              const canonical = isZh && isControlled ? getCanonicalConceptName(row.code) : undefined
-              result[row.code] = canonical || row.name
-            }
-          }
-        } catch {}
-      }
-
-      // 3) 仍未命中的受控标签，仅中文环境走 AOT 概念字典兜底；
-      // 仅对语义可读的 builtin.<slug>（排除 builtin.h_* / builtin.t_* 哈希码）提取尾段 slug；
-      // omw.* / hownet.* 未命中时保留原 code（绝不截出 n/v/a 单字母词性尾段），交由调用方按自身兜底策略处理
-      for (const code of distinctCodes) {
-        if (result[code] === code && isControlledTagCode(code)) {
-          const canonical = isZh ? getCanonicalConceptName(code) : undefined
-          if (canonical) {
-            result[code] = canonical
-          } else if (code.startsWith('builtin.')) {
-            const parts = code.split('.')
-            const readable = parts[parts.length - 1]
-            if (readable && !/^[ht]_[0-9a-f]{6,}$/i.test(readable)) {
-              result[code] = readable
-            }
-          }
-        }
-      }
-    } catch (error) {
-      logger.error(LogCategory.DATABASE_SERVICE, 'resolveTagDisplayNames 解析失败:', error)
-    }
-
-    return result
+    if (!tagCodes || tagCodes.length === 0) return {}
+    const activeDb = dbInstance ?? this._db ?? null
+    return resolveTagDisplayNamesSSOT(
+      activeDb,
+      tagCodes,
+      locale || this.currentLanguage || undefined
+    )
   }
 
   /**

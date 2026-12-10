@@ -13,6 +13,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import type Database from 'better-sqlite3'
+import { resolveTagDisplayNamesSSOT } from '../database/database-service/tag-display-ssot'
 import type {
   DirectoryProfileErrorCode,
   DirectoryProfilePhase,
@@ -28,7 +29,6 @@ import {
   LogCategory,
   buildSubtreeLikePattern,
   escapeSqlLikeLiteral,
-  getCanonicalConceptName,
   getFileCategory,
   logger,
   normalizeForCache,
@@ -130,48 +130,17 @@ export function buildExclusiveDistributionFromProbeStats(
   return dist
 }
 
-function resolveActiveLocale(locale?: string): string {
-  if (locale) return locale
-  try {
-    // 延迟按需加载 ConfigOrchestrator，避免纯 Node/Vitest 测试环境触发 electron-conf 顶层导入
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { ConfigOrchestrator } = require('../../config/config-orchestrator')
-    return ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') || 'zh-CN'
-  } catch {
-    return 'zh-CN'
-  }
-}
-
 /**
- * 根据当前语言解析受控 tagCode 的展示名（永不用于等值判定，仅作只读展示）
+ * 根据当前语言解析标签 tagCode 的展示名（统一委托读侧 SSOT 解析器，永不用于等值判定）
  */
 export function resolveControlledTagDisplayName(
   db: Database.Database,
   tagCode: string,
   locale?: string
 ): string {
-  const activeLocale = resolveActiveLocale(locale)
-  const isZh = activeLocale.toLowerCase().startsWith('zh')
-
-  if (isZh) {
-    const canonical = getCanonicalConceptName(tagCode)
-    if (canonical) return canonical
-  }
-
-  try {
-    const safeLocale = activeLocale.trim() || 'zh-CN'
-    const row = db
-      .prepare(
-        `SELECT lemma FROM tag_aliases
-         WHERE locale = ? AND tag_code = ? AND is_canonical = 1 LIMIT 1`
-      )
-      .get(safeLocale, tagCode) as { lemma?: string } | undefined
-    if (row?.lemma) return row.lemma
-  } catch {
-    // 别名表不可用时安全降级到 AOT 规范名
-  }
-
-  return getCanonicalConceptName(tagCode) || tagCode.split('.').pop() || tagCode
+  if (!tagCode) return ''
+  const displayMap = resolveTagDisplayNamesSSOT(db, [tagCode], locale)
+  return displayMap[tagCode] ?? ''
 }
 
 /**

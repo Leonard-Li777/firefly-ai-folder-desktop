@@ -8,6 +8,11 @@ import {
   normalizeSupportedLocale,
   isAliasLemmaAllowedForLocale
 } from './database-service/locale-whitelist'
+import {
+  markAllFilesPinyinDirty,
+  markFilesPinyinDirtyForTagCodes,
+  PINYIN_DIRTY_FULL_SCAN_THRESHOLD
+} from './fts-projection'
 // 保持原导出路径兼容：实现已下沉至纯模块 locale-whitelist.ts（Stage2 S-B 子进程安全化）
 export {
   normalizeSupportedLocale,
@@ -1369,6 +1374,12 @@ export function seedTagAliasesSingleTable(
   })
   if (controlled.length === 0) return 0
 
+  const isZhLocale = safeLocale.toLowerCase().startsWith('zh')
+  const probeExisting = isZhLocale
+    ? db.prepare(
+        `SELECT is_canonical FROM tag_aliases WHERE locale = ? AND tag_code = ? AND lemma = ?`
+      )
+    : null
   const downgrade = db.prepare(
     `UPDATE tag_aliases SET is_canonical = 0
      WHERE locale = ? AND tag_code = ? AND is_canonical = 1 AND lemma <> ?`
@@ -1383,11 +1394,32 @@ export function seedTagAliasesSingleTable(
   )
   return db.transaction(() => {
     let written = 0
+    const changedZhCodes = isZhLocale ? new Set<string>() : null
     for (const r of controlled) {
       const canonical = r.isCanonical ? 1 : 0
-      if (canonical === 1) downgrade.run(safeLocale, r.tagCode, r.lemma)
+      if (canonical === 1) {
+        const dgRes = downgrade.run(safeLocale, r.tagCode, r.lemma)
+        if (changedZhCodes && Number(dgRes?.changes ?? 0) > 0) {
+          changedZhCodes.add(r.tagCode)
+        }
+      }
+      if (changedZhCodes && probeExisting && !changedZhCodes.has(r.tagCode)) {
+        const existing = probeExisting.get(safeLocale, r.tagCode, r.lemma) as
+          | { is_canonical?: number }
+          | undefined
+        if (!existing || (canonical === 1 && existing.is_canonical !== 1)) {
+          changedZhCodes.add(r.tagCode)
+        }
+      }
       upsert.run(safeLocale, r.tagCode, r.lemma, canonical, r.n ?? 1, r.count ?? 0)
       written++
+    }
+    if (changedZhCodes && changedZhCodes.size > 0) {
+      if (changedZhCodes.size > PINYIN_DIRTY_FULL_SCAN_THRESHOLD) {
+        markAllFilesPinyinDirty(db)
+      } else {
+        markFilesPinyinDirtyForTagCodes(db, Array.from(changedZhCodes))
+      }
     }
     return written
   })()
