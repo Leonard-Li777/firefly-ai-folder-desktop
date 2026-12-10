@@ -26143,5 +26143,1079 @@
     ],
     "preview_tree": null,
     "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.capcut-short-video",
+    "templateId": "tpl_capcut_short_video",
+    "templateType": "workflow",
+    "targetIdentityIds": ["id.hobby.vlogger", "id.media.video_editor"],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Biblioteca de recursos e rascunhos de vídeo curto Jianying / CapCut",
+    "version": "1.0.0",
+    "persona": "Editor de vídeos curtos e criador CapCut",
+    "category": "creative",
+    "summary": "Criado para diretórios de rascunhos do Jianying e CapCut; exclui automaticamente fragmentos de projeto, recorte e caches de forma de onda para focar em vídeos finais, locuções, capas e legendas",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.capcut-short-video",
+      "defaultLayout": "tri",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-1",
+          "type": "directory",
+          "value": "audioAlg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-2",
+          "type": "directory",
+          "value": "videoAlg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-3",
+          "type": "directory",
+          "value": "matting",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-4",
+          "type": "directory",
+          "value": "smart_crop",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-5",
+          "type": "directory",
+          "value": "subdraft",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-6",
+          "type": "directory",
+          "value": "adjust_mask",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-7",
+          "type": "directory",
+          "value": "common_attachment",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-dir-8",
+          "type": "directory",
+          "value": "Timelines",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-wc-1",
+          "type": "wildcard",
+          "value": "draft_*.json",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-file-1",
+          "type": "file",
+          "value": "key_value.json",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-ignore-ext-1",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.capcut-short-video-common-1",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-2",
+          "type": "extension",
+          "value": ".mov",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-3",
+          "type": "extension",
+          "value": ".mkv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-4",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-5",
+          "type": "extension",
+          "value": ".wav",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-6",
+          "type": "extension",
+          "value": ".aac",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-7",
+          "type": "extension",
+          "value": ".m4a",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-8",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-9",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-10",
+          "type": "extension",
+          "value": ".webp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-11",
+          "type": "extension",
+          "value": ".srt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.capcut-short-video-common-12",
+          "type": "extension",
+          "value": ".ass",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 40,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 180,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 90,
+        "enableImageOcr": false,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, nitidez e integridade narrativa. As pontuações serão reduzidas para clipes com ecrãs pretos ou tremores intensos.",
+        "tagGenerationPrompt": "Priorizar a extração de cenários de filmagem, enquadramentos/ângulos de câmara, ações das pessoas, atmosfera visual e utilização do material.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "extensionWeights": {
+        ".mp4": 0.34,
+        ".mov": 0.14,
+        ".mkv": 0.06,
+        ".mp3": 0.1,
+        ".wav": 0.08,
+        ".aac": 0.04,
+        ".m4a": 0.04,
+        ".jpg": 0.06,
+        ".png": 0.06,
+        ".webp": 0.02,
+        ".srt": 0.04,
+        ".ass": 0.02
+      },
+      "matchMarkers": {
+        "anyOf": ["jianyingpro drafts", "capcut drafts"],
+        "combo": [
+          "draft_content.json",
+          "draft_meta_info.json",
+          "draft_info.json",
+          "draft_virtual_store.json"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "AAAAMMDD_theme_description",
+    "naming_template": "{date}_{topic}_{desc}",
+    "preset_directory_tree": [
+      {
+        "name": "01-Vídeos finais e exportações",
+        "children": [
+          {
+            "name": "Exportações finais"
+          },
+          {
+            "name": "Clipes de fala e edição"
+          }
+        ]
+      },
+      {
+        "name": "02-Locuções e música de fundo",
+        "children": [
+          {
+            "name": "Áudio de locução"
+          },
+          {
+            "name": "BGM e efeitos sonoros"
+          }
+        ]
+      },
+      {
+        "name": "03-Capas e legendas",
+        "children": [
+          {
+            "name": "Capas e sobreposições"
+          },
+          {
+            "name": "Ficheiro subtítulo"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M10 9l5 3-5 3V9z\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.wechat-files",
+    "templateId": "tpl_wechat_files",
+    "templateType": "classification",
+    "targetIdentityIds": ["id.office.general"],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Ficheiros recebidos do WeChat / WeCom",
+    "version": "1.0.0",
+    "persona": "Utilizador frequente de escritório no WeChat e WeCom",
+    "category": "office",
+    "summary": "Criado para diretórios locais do WeChat e WeCom; exclui automaticamente caches de imagens encriptadas, bases de mensagens e fragmentos de miniprogramas para focar em contratos, folhas de cálculo, imagens legíveis e vídeos",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.wechat-files",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-1",
+          "type": "directory",
+          "value": "Msg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-2",
+          "type": "directory",
+          "value": "MsgAttach",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-3",
+          "type": "directory",
+          "value": "Thumb",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-4",
+          "type": "directory",
+          "value": "Cache",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-5",
+          "type": "directory",
+          "value": "Applet",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-6",
+          "type": "directory",
+          "value": "Backup",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-7",
+          "type": "directory",
+          "value": "CustomEmotion",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-8",
+          "type": "directory",
+          "value": "Fav",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-9",
+          "type": "directory",
+          "value": "Sns",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-10",
+          "type": "directory",
+          "value": "Temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-dir-11",
+          "type": "directory",
+          "value": "Log",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-1",
+          "type": "extension",
+          "value": ".dat",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-2",
+          "type": "extension",
+          "value": ".db",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-3",
+          "type": "extension",
+          "value": ".wal",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-4",
+          "type": "extension",
+          "value": ".shm",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-5",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-ignore-ext-6",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.wechat-files-common-1",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-2",
+          "type": "extension",
+          "value": ".docx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-3",
+          "type": "extension",
+          "value": ".xlsx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-4",
+          "type": "extension",
+          "value": ".pptx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-5",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-6",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-7",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-8",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.wechat-files-common-9",
+          "type": "extension",
+          "value": ".zip",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 24,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 30,
+        "videoAnalyzeDurationSec": 10800,
+        "audioAnalysisDurationSec": 60,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 3,
+        "maxDocumentOcrItems": 3,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser", "perception_nsfw"],
+      "extensionWeights": {
+        ".pdf": 0.18,
+        ".docx": 0.14,
+        ".xlsx": 0.12,
+        ".pptx": 0.08,
+        ".jpg": 0.14,
+        ".png": 0.12,
+        ".mp4": 0.1,
+        ".mp3": 0.04,
+        ".zip": 0.08
+      },
+      "matchMarkers": {
+        "anyOf": ["wechat files", "xwechat_files", "wxwork"],
+        "combo": ["filestorage", "msg", "msgattach", "accinfo.dat"],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "AAAAMMDD_theme_description",
+    "naming_template": "{date}_{topic}_{desc}",
+    "preset_directory_tree": [
+      {
+        "name": "01-Documentos de escritório recebidos",
+        "children": [
+          {
+            "name": "Contratos e PDFs"
+          },
+          {
+            "name": "Folhas de cálculo e apresentações"
+          }
+        ]
+      },
+      {
+        "name": "02-Imagens e vídeos",
+        "children": [
+          {
+            "name": "Imagens legíveis e capturas de ecrã"
+          },
+          {
+            "name": "Vídeos e áudios recebidos"
+          }
+        ]
+      },
+      {
+        "name": "03-Arquivos comprimidos e pacotes",
+        "children": [
+          {
+            "name": "Pacotes comprimidos"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.telegram-desktop",
+    "templateId": "tpl_telegram_desktop",
+    "templateType": "classification",
+    "targetIdentityIds": ["id.hobby.collector"],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Multimédia e transferências do Telegram Desktop",
+    "version": "1.0.0",
+    "persona": "Colecionador de recursos e multimédia de canais Telegram",
+    "category": "entertainment",
+    "summary": "Criado para diretórios de transferências do Telegram Desktop; exclui automaticamente sessões tdata, autocolantes e ficheiros incompletos para focar em vídeos, imagens, e-books e arquivos",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.telegram-desktop",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-dir-1",
+          "type": "directory",
+          "value": "tdata",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-dir-2",
+          "type": "directory",
+          "value": "temp_data",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-dir-3",
+          "type": "directory",
+          "value": "dumps",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-dir-4",
+          "type": "directory",
+          "value": "emoji",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-dir-5",
+          "type": "directory",
+          "value": "stickers",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-ext-1",
+          "type": "extension",
+          "value": ".tgs",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-ext-2",
+          "type": "extension",
+          "value": ".part",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-ext-3",
+          "type": "extension",
+          "value": ".crdownload",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-ignore-ext-4",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.telegram-desktop-common-1",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-2",
+          "type": "extension",
+          "value": ".mov",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-3",
+          "type": "extension",
+          "value": ".mkv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-4",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-5",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-6",
+          "type": "extension",
+          "value": ".webp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-7",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-8",
+          "type": "extension",
+          "value": ".epub",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-9",
+          "type": "extension",
+          "value": ".docx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-10",
+          "type": "extension",
+          "value": ".xlsx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-11",
+          "type": "extension",
+          "value": ".zip",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-12",
+          "type": "extension",
+          "value": ".rar",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-13",
+          "type": "extension",
+          "value": ".7z",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-14",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.telegram-desktop-common-15",
+          "type": "extension",
+          "value": ".m4a",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 24,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 30,
+        "videoAnalyzeDurationSec": 10800,
+        "audioAnalysisDurationSec": 60,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 3,
+        "maxDocumentOcrItems": 3,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser", "perception_nsfw"],
+      "extensionWeights": {
+        ".mp4": 0.22,
+        ".mov": 0.06,
+        ".mkv": 0.06,
+        ".jpg": 0.14,
+        ".png": 0.1,
+        ".webp": 0.06,
+        ".pdf": 0.08,
+        ".epub": 0.04,
+        ".docx": 0.04,
+        ".xlsx": 0.04,
+        ".zip": 0.06,
+        ".rar": 0.02,
+        ".7z": 0.02,
+        ".mp3": 0.04,
+        ".m4a": 0.02
+      },
+      "matchMarkers": {
+        "anyOf": ["telegram desktop", "tdata"]
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "AAAAMMDD_theme_description",
+    "naming_template": "{date}_{topic}_{desc}",
+    "preset_directory_tree": [
+      {
+        "name": "01-Vídeos e áudio de canais",
+        "children": [
+          {
+            "name": "Vídeos transferidos"
+          },
+          {
+            "name": "Áudio e podcasts"
+          }
+        ]
+      },
+      {
+        "name": "02-Imagens e papéis de parede",
+        "children": [
+          {
+            "name": "Imagens de canais"
+          }
+        ]
+      },
+      {
+        "name": "03-Documentos e arquivos comprimidos",
+        "children": [
+          {
+            "name": "PDFs e e-books"
+          },
+          {
+            "name": "Arquivos de recursos comprimidos"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 2L11 13\"/><path d=\"M22 2l-7 20-4-9-9-4 20-7z\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.im-office-recv",
+    "templateId": "tpl_im_office_recv",
+    "templateType": "classification",
+    "targetIdentityIds": ["id.office.general"],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Ficheiros de escritório recebidos do QQ / DingTalk / Feishu",
+    "version": "1.0.0",
+    "persona": "Utilizador de colaboração empresarial e múltiplos IM",
+    "category": "office",
+    "summary": "Criado para diretórios de ficheiros recebidos do QQ FileRecv, DingTalk e Feishu; exclui automaticamente caches de cliente e fragmentos de emojis de grupo para focar em documentos, folhas de cálculo, capturas e pacotes de projeto",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.im-office-recv",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-1",
+          "type": "directory",
+          "value": "nt_data",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-2",
+          "type": "directory",
+          "value": "Group2",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-3",
+          "type": "directory",
+          "value": "Thumb",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-4",
+          "type": "directory",
+          "value": "Emoji",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-5",
+          "type": "directory",
+          "value": "Cache",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-6",
+          "type": "directory",
+          "value": "Log",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-dir-7",
+          "type": "directory",
+          "value": "Temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-ext-1",
+          "type": "extension",
+          "value": ".db",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-ext-2",
+          "type": "extension",
+          "value": ".qdb",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-ext-3",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-ignore-ext-4",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.im-office-recv-common-1",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-2",
+          "type": "extension",
+          "value": ".docx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-3",
+          "type": "extension",
+          "value": ".xlsx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-4",
+          "type": "extension",
+          "value": ".pptx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-5",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-6",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-7",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-8",
+          "type": "extension",
+          "value": ".zip",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.im-office-recv-common-9",
+          "type": "extension",
+          "value": ".rar",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 30,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 5,
+        "maxDocumentOcrItems": 5,
+        "enableOfficeCover": true,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "extensionWeights": {
+        ".pdf": 0.2,
+        ".docx": 0.18,
+        ".xlsx": 0.16,
+        ".pptx": 0.12,
+        ".jpg": 0.1,
+        ".png": 0.1,
+        ".mp4": 0.06,
+        ".zip": 0.05,
+        ".rar": 0.03
+      },
+      "matchMarkers": {
+        "anyOf": ["tencent files", "filerecv", "nt_qq", "dingtalkfiles"],
+        "combo": ["feishu", "lark", "dingtalk", "received files", "file_recv"],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "AAAAMMDD_theme_description",
+    "naming_template": "{date}_{topic}_{desc}",
+    "preset_directory_tree": [
+      {
+        "name": "01-Documentos e relatórios de projeto",
+        "children": [
+          {
+            "name": "Documentos de escritório e PDFs"
+          },
+          {
+            "name": "Folhas de cálculo e PPT"
+          }
+        ]
+      },
+      {
+        "name": "02-Capturas e gravações de chat",
+        "children": [
+          {
+            "name": "Capturas de conversa"
+          },
+          {
+            "name": "Vídeos de demonstração"
+          }
+        ]
+      },
+      {
+        "name": "03-Arquivos de entrega de projeto",
+        "children": [
+          {
+            "name": "Pacotes partilhados em grupo"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 4h16v12H5.17L4 17.17V4z\"/><path d=\"M8 9h8\"/><path d=\"M8 13h5\"/></svg>"
   }
 ]
