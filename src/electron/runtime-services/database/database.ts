@@ -4,10 +4,14 @@ import {
   registerAnalysisSqlFunctions,
   DEFAULT_SQLITE_PRAGMAS
 } from './database-service/sqlite-connection-setup'
-import { normalizeSupportedLocale } from './database-service/locale-whitelist'
+import {
+  normalizeSupportedLocale,
+  isAliasLemmaAllowedForLocale
+} from './database-service/locale-whitelist'
 // 保持原导出路径兼容：实现已下沉至纯模块 locale-whitelist.ts（Stage2 S-B 子进程安全化）
 export {
   normalizeSupportedLocale,
+  isAliasLemmaAllowedForLocale,
   TAG_ALIASES_FALLBACK_LOCALE
 } from './database-service/locale-whitelist'
 import { detectTagLanguage, LogCategory, logger } from '@firefly/shared'
@@ -1312,20 +1316,26 @@ export function seedTagAliasesSingleTable(
   if (!db || !Array.isArray(rows) || rows.length === 0) return 0
   const safeLocale = normalizeSupportedLocale(locale)
   const controlled = rows.filter(r => {
-    const ok =
+    const isControlledCode =
       typeof r?.tagCode === 'string' &&
-      typeof r?.lemma === 'string' &&
-      r.lemma.length > 0 &&
       (r.tagCode.startsWith('omw.') ||
         r.tagCode.startsWith('hownet.') ||
         r.tagCode.startsWith('builtin.'))
-    if (!ok) {
+    if (!isControlledCode) {
       logger.warn(
         LogCategory.DATABASE,
         `[seedTagAliasRows] 非受控码拒绝入镜像表: code=${r?.tagCode}, lemma=${r?.lemma}`
       )
+      return false
     }
-    return ok
+    if (!isAliasLemmaAllowedForLocale(safeLocale, r?.lemma)) {
+      logger.warn(
+        LogCategory.DATABASE,
+        `[seedTagAliasRows] 跨语言/非法词形拒绝入镜像表: locale=${safeLocale}, code=${r?.tagCode}, lemma=${r?.lemma}`
+      )
+      return false
+    }
+    return true
   })
   if (controlled.length === 0) return 0
 

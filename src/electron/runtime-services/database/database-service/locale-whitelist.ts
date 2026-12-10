@@ -96,7 +96,8 @@ function warnUnknownLocale(locale: unknown): void {
     return
   }
   const safeDisplay = sanitizeLocaleForLog(locale)
-  const dedupKey = typeof locale === 'string' ? `s:${safeDisplay}` : `n:${typeof locale}:${safeDisplay}`
+  const dedupKey =
+    typeof locale === 'string' ? `s:${safeDisplay}` : `n:${typeof locale}:${safeDisplay}`
   if (warnedUnknownLocales.has(dedupKey)) {
     return
   }
@@ -147,4 +148,30 @@ export function normalizeSupportedLocale(locale: unknown): string {
   // Step 4（非法兜底 + 有界去重与日志清洗）
   warnUnknownLocale(locale)
   return TAG_ALIASES_FALLBACK_LOCALE
+}
+
+/** 汉字 Unicode 范围（与 build-semantic-pack.ts R-E 守门及 core-engine 写入闸对齐） */
+const CJK_HAN_REGEX = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/
+/** 裸机器码前缀（严禁把受控码/扩展码当作可读 lemma 写入 tag_aliases） */
+const MACHINE_CODE_LEMMA_REGEX = /^(?:omw|hownet|builtin|_ext|dim)\./i
+
+/**
+ * 写入侧严格语言隔离闸：校验待写入 tag_aliases 的 lemma 是否允许落入目标 locale。
+ * 非中/日语言（如 en-US、ko-KR、de-DE 等）严禁写入含汉字的 lemma 或裸受控码。
+ */
+export function isAliasLemmaAllowedForLocale(locale: string, lemma: string): boolean {
+  if (typeof lemma !== 'string') return false
+  const trimmed = lemma.trim()
+  if (!trimmed) return false
+  if (MACHINE_CODE_LEMMA_REGEX.test(trimmed)) return false
+  const lowerLocale = (locale || '').trim().toLowerCase()
+  const allowsHan =
+    lowerLocale.startsWith('zh') ||
+    lowerLocale.startsWith('cmn') ||
+    lowerLocale.startsWith('ja') ||
+    lowerLocale.startsWith('jpn')
+  if (!allowsHan && CJK_HAN_REGEX.test(trimmed)) {
+    return false
+  }
+  return true
 }
