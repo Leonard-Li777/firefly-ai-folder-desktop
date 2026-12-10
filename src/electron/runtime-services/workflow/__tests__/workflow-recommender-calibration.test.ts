@@ -8,6 +8,8 @@
  *    小样本 < 3 置空、同梯队确定性 tie-breaker。
  */
 
+import fs from 'node:fs/promises'
+import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import type {
   DirectoryMediaHeaderProfile,
@@ -437,6 +439,36 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
       const r2 = recommendWorkflowByProfile(stats, synthTemplates)
       expect(r1).toEqual(r2)
       expect(r1[0].workflowId).toBe('custom.alpha')
+    })
+
+    it('运行时派生 JSON (local_workflow_en-US.json) 与 F:\\lilun\\Videos 实盘 34 文件画像首推 newmedia-content', async () => {
+      const jsonPath = path.resolve(
+        process.cwd(),
+        'build/extraResources/configs/local_workflow_en-US.json'
+      )
+      const runtimeWorkflows = JSON.parse(await fs.readFile(jsonPath, 'utf-8'))
+      const realVideosStats: DirectoryProfileStats = {
+        totalFiles: 34,
+        countsByExt: {
+          '.mp4': 23,
+          '.jpg': 5,
+          '.wav': 2,
+          '.mp3': 1,
+          '.srt': 1,
+          '.exe_': 1,
+          '.pftconfig': 1
+        },
+        mediaSizeProfile: makeSizeProfile({
+          videoSampleCount: 15,
+          videoMedianBytes: Math.round(7.3 * MB),
+          videoP90Bytes: Math.round(460 * MB),
+          smallVideoRatio: 0.87,
+          largeVideoRatio: 0.09
+        })
+      }
+      const recs = recommendWorkflowByProfile(realVideosStats, runtimeWorkflows)
+      expect(recs[0].workflowId).toBe('builtin.workflow.newmedia-content')
+      expect(recs[0].score).toBeGreaterThanOrEqual(80)
     })
   })
 })
