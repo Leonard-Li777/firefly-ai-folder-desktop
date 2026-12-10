@@ -463,12 +463,20 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
           videoMedianBytes: Math.round(7.3 * MB),
           videoP90Bytes: Math.round(460 * MB),
           smallVideoRatio: 0.87,
-          largeVideoRatio: 0.09
+          largeVideoRatio: 0.09,
+          audioSampleCount: 3,
+          audioMedianBytes: Math.round(32 * MB),
+          largeAudioRatio: 0.67
         })
       }
       const recs = recommendWorkflowByProfile(realVideosStats, runtimeWorkflows)
       expect(recs[0].workflowId).toBe('builtin.workflow.newmedia-content')
+      expect(recs[0].isTopRecommendation).toBe(true)
       expect(recs[0].score).toBeGreaterThanOrEqual(80)
+      const collectorRec = recs.find(r => r.workflowId === 'builtin.workflow.media-collector-vault')
+      if (collectorRec) {
+        expect(collectorRec.tier).toBe('T3')
+      }
     })
   })
 })
