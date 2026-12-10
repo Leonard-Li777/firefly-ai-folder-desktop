@@ -127,7 +127,7 @@ export class ConfigDbManager {
     }
 
     // 绑定 50ms 前沿按语种分桶微批聚合器的主进程冲刷处理器
-    controlledCodeHydrationMicrobatch.setFlushHandler(async (locale, codes) => {
+    controlledCodeHydrationMicrobatch.setFlushHandler(async (codes, locale) => {
       const db = databaseService.db
       if (!db || codes.length === 0) return
       await this.ensureCodesHydrated(db, codes, locale, {
@@ -305,8 +305,8 @@ export class ConfigDbManager {
   /**
    * 触发活跃受控码补译（在途期间标记 dirty，待当前轮完成后自动按最新语种再跑一轮）。
    */
-  requestActiveControlledCodesHydration(language?: string): Promise<boolean> {
-    return requestActiveControlledCodesHydrationImpl(this.taxonomyHost, language)
+  requestActiveControlledCodesHydration(language?: string): void {
+    requestActiveControlledCodesHydrationImpl(this.taxonomyHost, language ?? this.currentLanguage)
   }
 
   /**

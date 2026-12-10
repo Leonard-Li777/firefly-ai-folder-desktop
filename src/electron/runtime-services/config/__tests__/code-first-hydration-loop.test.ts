@@ -223,7 +223,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
 
     // 绑定首码到 fp_1 以验证 zh-* 补译同事务自动标脏 files.pinyin_state = 0
     db.prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 1)`).run(
-      allCodes[0],
+      `/${allCodes[0]}`,
       allCodes[0]
     )
     const pathId = (
@@ -256,8 +256,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     const flushResults: Array<{ ok: boolean; count: number }> = []
     const microbatch = new HydrationMicrobatchAggregator({
       windowMs: 50,
-      readDisplayLocale: () => 'zh-CN',
-      onFlush: async (locale, codes) => {
+      onFlush: async (codes, locale) => {
         const res = await ensureCodesHydrated(state.host, db, codes, locale, {
           timeoutMs: 2500,
           retries: 0,
@@ -311,6 +310,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     expect(getWritePreResolveBreakerState().unavailableUntil).toBe(0)
 
     // 2. 写侧触发 2 个独立失败波次（未达 3 波次上限，不打开写侧熔断）
+    vi.useFakeTimers()
     let writeCalls = 0
     configureControlledPreResolver({
       findLocalCode: () => undefined,
@@ -321,6 +321,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       seedAliasRows: () => 0
     })
     await preResolveControlledCandidates(['wolf'], 'en-US')
+    vi.advanceTimersByTime(5)
     await preResolveControlledCandidates(['fox'], 'en-US')
     expect(writeCalls).toBe(2)
     expect(getWritePreResolveBreakerState().consecutiveFailureWaves).toBe(2)
@@ -340,6 +341,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     expect(getWritePreResolveBreakerState().consecutiveFailureWaves).toBe(2)
 
     // 4. 写侧第 3 个失败波次 → 打开写侧熔断器
+    vi.advanceTimersByTime(5)
     await preResolveControlledCandidates(['bear'], 'en-US')
     expect(getWritePreResolveBreakerState().unavailableUntil).toBeGreaterThan(Date.now())
 
@@ -361,7 +363,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     const resolvableCode = 'omw.02084071.n'
     const unresolvableCode = 'omw.99999999.n'
     db.prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 1)`).run(
-      resolvableCode,
+      `/${resolvableCode}`,
       resolvableCode
     )
     const p1 = (
@@ -375,7 +377,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     ).run(resolvableCode, p1)
     // 孤儿 tag_paths.leaf_code（无 file_tag_relations 行，验证四源 UNION 覆盖）
     db.prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 1)`).run(
-      unresolvableCode,
+      `/${unresolvableCode}`,
       unresolvableCode
     )
 
@@ -396,8 +398,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
 
     const microbatch = new HydrationMicrobatchAggregator({
       windowMs: 50,
-      readDisplayLocale: () => activeLocale,
-      onFlush: async (locale, codes) => {
+      onFlush: async (codes, locale) => {
         await ensureCodesHydrated(state.host, db, codes, locale, {
           timeoutMs: 2500,
           retries: 0,
@@ -412,25 +413,27 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     activeLocale = 'en-US'
     state.currentLanguage = 'en-US'
     bumpDisplayLocaleEpoch()
-    void requestActiveControlledCodesHydration(state.host, 'en-US')
+    requestActiveControlledCodesHydration(state.host, 'en-US')
 
     vi.advanceTimersByTime(15)
     activeLocale = 'zh-CN'
     state.currentLanguage = 'zh-CN'
     bumpDisplayLocaleEpoch()
-    void requestActiveControlledCodesHydration(state.host, 'zh-CN')
+    requestActiveControlledCodesHydration(state.host, 'zh-CN')
 
     vi.advanceTimersByTime(15)
     activeLocale = 'en-US'
     state.currentLanguage = 'en-US'
     bumpDisplayLocaleEpoch()
-    void requestActiveControlledCodesHydration(state.host, 'en-US')
+    requestActiveControlledCodesHydration(state.host, 'en-US')
 
     // 推进 200ms 让微批与 trailing dirty 全部收敛
     await vi.advanceTimersByTimeAsync(200)
 
     // 校验重入队指标（requeueCount 最多 1 次，不会无限弹跳）
-    expect(microbatch.getRequeueMetricCount()).toBeLessThanOrEqual(2)
+    expect(
+      microbatch.getMetrics().hydration_microbatch_requeued_on_locale_switch
+    ).toBeLessThanOrEqual(2)
 
     // 校验终态 B (en-US) 不变量：四源 UNION 全部受控码 ∈ tag_aliases(B) ∨ ∈ unresolvableCodes[B]
     const enAlias = db
@@ -446,7 +449,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     activeLocale = 'zh-CN'
     state.currentLanguage = 'zh-CN'
     bumpDisplayLocaleEpoch()
-    await requestActiveControlledCodesHydration(state.host, 'zh-CN')
+    await hydrateActiveControlledCodes(state.host, 'zh-CN')
     const zhAlias = db
       .prepare(
         `SELECT lemma FROM tag_aliases WHERE locale = 'zh-CN' AND tag_code = ? AND is_canonical = 1`
@@ -467,7 +470,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     const warnSpy = vi.spyOn(logger, 'warn')
 
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('omw.02084071.n', 'omw.02084071.n', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/omw.02084071.n', 'omw.02084071.n', 1)`
     ).run()
 
     // 连续 3 次 Omni 返回 null → 第 3 次超限移出 pendingLocales 并打 warn
@@ -501,7 +504,7 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
     setDisplayLocaleReader(() => state.currentLanguage)
 
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('omw.02084071.n', 'omw.02084071.n', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/omw.02084071.n', 'omw.02084071.n', 1)`
     ).run()
 
     let resolveFirst!: (rows: OmniTagAliasRow[]) => void
@@ -517,17 +520,20 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       ])
 
     // 1. 启动第一轮 en-US 补译（挂起在途）
-    const p1 = requestActiveControlledCodesHydration(state.host, 'en-US')
+    const p1 = hydrateActiveControlledCodes(state.host, 'en-US')
     // 2. 在途期间切换至 de-DE 并再次触发 → 置 dirty=true
     state.currentLanguage = 'de-DE'
-    const p2 = requestActiveControlledCodesHydration(state.host, 'de-DE')
+    requestActiveControlledCodesHydration(state.host, 'de-DE')
     expect(state.host.getActiveHydrationDirtyFlag!()).toBe(true)
 
     // 3. 放行第一轮 → 自动以最新语种 de-DE 补跑第二轮
     resolveFirst([
       { tag_code: 'omw.02084071.n', lemma: 'dog', is_canonical: true, n: 1, count: 10 }
     ])
-    await Promise.all([p1, p2])
+    await p1
+    await vi.waitFor(() => {
+      expect(getSpy).toHaveBeenCalledTimes(2)
+    })
 
     expect(getSpy).toHaveBeenCalledTimes(2)
     expect(getSpy.mock.calls[0]?.[0]).toBe('en-US')
@@ -604,16 +610,16 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
 
   it('collectMissingActiveControlledCodes 四源 UNION 前置受控前缀过滤（排除 _ext./user./custom.）', () => {
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('_ext.foo.12345678', '_ext.foo.12345678', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/_ext.foo.12345678', '_ext.foo.12345678', 1)`
     ).run()
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('omw.02084071.n', 'omw.02084071.n', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/omw.02084071.n', 'omw.02084071.n', 1)`
     ).run()
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('hownet.123', 'hownet.123', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/hownet.123', 'hownet.123', 1)`
     ).run()
     db.prepare(
-      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('builtin.photo', 'builtin.photo', 1)`
+      `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.photo', 'builtin.photo', 1)`
     ).run()
     seedTagAliasesSingleTable(db, 'en-US', [
       { tagCode: 'builtin.photo', lemma: 'Photo', isCanonical: true }

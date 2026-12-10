@@ -70,11 +70,14 @@ export class HydrationMicrobatchAggregator {
   }
 
   /**
-   * 仅入队合法受控码，不可变绑定当前 readDisplayLocale()，前沿非重置启动 50ms 定时器。
+   * 仅入队合法受控码，默认不可变绑定当前 readDisplayLocale()（可选显式传入 locale），前沿非重置启动 50ms 定时器。
    */
-  enqueue(codes: ReadonlyArray<string | undefined | null>): void {
+  enqueue(codes: ReadonlyArray<string | undefined | null>, localeOverride?: string): void {
     if (!Array.isArray(codes) || codes.length === 0) return
-    const targetLocale = resolveCurrentBucketLocale()
+    const normalizedOverride =
+      typeof localeOverride === 'string' ? normalizeLocaleTag(localeOverride) : 'und'
+    const targetLocale =
+      normalizedOverride !== 'und' ? normalizedOverride : resolveCurrentBucketLocale()
     let bucket = this.buckets.get(targetLocale)
     let added = false
 

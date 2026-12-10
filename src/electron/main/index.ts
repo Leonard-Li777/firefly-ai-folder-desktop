@@ -854,11 +854,7 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
         await analysisQueueService.reloadDatabase()
 
         // 切语种后触发活跃受控码全量差集补译（支持在途期间 trailing dirty 续跑 + zh-* 拼音对账）
-        void ConfigDbManager.getInstance()
-          .requestActiveControlledCodesHydration(newLanguage)
-          .catch(err => {
-            logger.warn(LogCategory.MAIN, '[LanguageSwitch] 活跃受控码补译失败:', err)
-          })
+        ConfigDbManager.getInstance().requestActiveControlledCodesHydration(newLanguage)
 
         // 核心：多语言切换完成后，按新语言重建动态调试视图（v_* 只读视图，零数据行写入）。
         // 模型 B 下 name_path 物化已退役，展示名由 code_path 按段实时译名，无需再回写物化路径。
