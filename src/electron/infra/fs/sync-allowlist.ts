@@ -462,6 +462,44 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     reason:
       '从 omni-service.ts 物理平移的 Node exit/SIGINT/SIGTERM 退出钩子同步停机清理（事件循环即将退出异步来不及）',
     removalCondition: '仅当 Omni 生命周期完全由外部独立守护进程托管时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-download-flight.ts',
+    function: 'tryEvictFlight',
+    ticket: 'B2-09 / #200',
+    reason:
+      '从 modular-resource-installer.ts（65→53）拆分出的并发下载去重隔离层，在取消/淘汰阶段同步原子移出孤儿临时文件',
+    removalCondition: '当下载临时目录清理改为纯异步 fs.promises 队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-download-flight.ts',
+    function: 'executeDownload',
+    ticket: 'B2-09 / #200',
+    reason:
+      '从 modular-resource-installer.ts（65→53）物理平移的下载校验状态落库（markVerifiedSync/updateHeadersSync）与临时产物大小检查',
+    removalCondition: '当资源下载元数据与产物校验全面迁移至异步写队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-catalog.ts',
+    function: '<anonymous>',
+    ticket: 'B2-09 / #200',
+    reason:
+      '拆分锁后在 mrCatalogRunCompanionBackfill 的 topologyCoordinator.execute 回调内通过 better-sqlite3 DAO（findByIdSync）做短锁状态快照与代次二次校验',
+    removalCondition: '当伴随资源补齐的状态快照回调提取为具名函数或全面异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-catalog.ts',
+    function: 'mrCatalogTriggerCompanionBackfill',
+    ticket: 'B2-09 / #200',
+    reason: '拆分锁后触发伴随资源补全前通过 better-sqlite3 DAO（findByIdSync）幂等查重',
+    removalCondition: '当伴随资源补全触发入口改为异步查询时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-reconcile.ts',
+    function: 'mrReconcileReconcileOnStartup',
+    ticket: 'B2-09 / #200',
+    reason: '拆分锁后在应用启动对账阶段一次性扫描并清理 downloadsTmpDir 残留的崩溃孤儿临时文件',
+    removalCondition: '当启动对账清理改为后台异步 fs.promises 扫描时移除'
   }
 ]
 
