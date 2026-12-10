@@ -443,7 +443,7 @@ describe('Workflow Preset & Recommender Engine (Spec v1.1 §3.2)', () => {
       expect(res[0].workflowId).toBe('builtin.workflow.downloads-triage')
     })
 
-    it('Spec §4.1.1 用例 1: 96% 图片目录断言截图录屏稳居榜首且与第二名拉开 >= 15 分', () => {
+    it('Spec §4.1.1 用例 1 (v1.4 校准): 96% 纯图片目录首推图片欣赏库且弱垂类 <= 70，叠加 L1 屏幕分辨率无 EXIF 特征后截图录屏反超登顶', () => {
       const stats: DirectoryProfileStats = {
         totalFiles: 100,
         countsByExt: {
@@ -459,11 +459,10 @@ describe('Workflow Preset & Recommender Engine (Spec v1.1 §3.2)', () => {
       expect(results.length).toBeGreaterThanOrEqual(2)
 
       const top1 = results[0]
-      const top2 = results[1]
 
-      // 1. 首推必须是 screenshots-screenrecord-vault
-      expect(top1.workflowId).toBe('builtin.workflow.screenshots-screenrecord-vault')
-      expect(top1.score).toBeGreaterThanOrEqual(85)
+      // 1. 纯图片目录（无 L1 屏幕分辨率信号）首推 visual-appreciation-vault，不再被 screenshots-screenrecord-vault 伪独占压制
+      expect(top1.workflowId).toBe('builtin.workflow.visual-appreciation-vault')
+      expect(top1.score).toBeGreaterThanOrEqual(80)
       expect(top1.isTopRecommendation).toBe(true)
 
       // 2. 弱垂类 senior-medical-care-pipeline 必须 <= 70
@@ -474,9 +473,19 @@ describe('Workflow Preset & Recommender Engine (Spec v1.1 §3.2)', () => {
         expect(medicalRec.score).toBeLessThanOrEqual(70)
       }
 
-      // 3. 全量第二名 s2 必须 <= 70，分差严格 >= 15
-      expect(top2.score).toBeLessThanOrEqual(70)
-      expect(top1.score - top2.score).toBeGreaterThanOrEqual(15)
+      // 3. 叠加 L1 高比例无 EXIF 屏幕分辨率特征后，screenshots-screenrecord-vault 稳居榜首
+      const screenshotResults = recommendWorkflowByProfile({
+        ...stats,
+        mediaHeaderProfile: {
+          sampledHeaderCount: 6,
+          imageExifRatio: 0,
+          imageScreenResRatio: 0.9
+        }
+      })
+      expect(screenshotResults[0].workflowId).toBe(
+        'builtin.workflow.screenshots-screenrecord-vault'
+      )
+      expect(screenshotResults[0].score).toBeGreaterThanOrEqual(85)
     })
 
     it('桌面相关工作流契约：desktop-declutter 与 desktop-classic-classification 必须包含 .lnk/.url 扩展名，且绝不置于排除名单中', () => {

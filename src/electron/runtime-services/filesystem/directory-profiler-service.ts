@@ -659,10 +659,15 @@ export class DirectoryProfiler {
       paths: string[]
       count: number
     }> = [
-      { modality: 'video', paths: candidateVideoPaths, count: videoCount },
-      { modality: 'audio', paths: candidateAudioPaths, count: audioCount },
-      { modality: 'pdf', paths: candidatePdfPaths, count: extensionCounts.get('pdf') ?? 0 }
-    ].sort((a, b) => b.count - a.count)
+      { modality: 'video' as const, paths: candidateVideoPaths, count: videoCount },
+      { modality: 'audio' as const, paths: candidateAudioPaths, count: audioCount },
+      {
+        modality: 'pdf' as const,
+        paths: candidatePdfPaths,
+        count: extensionCounts.get('pdf') ?? 0
+      }
+    ]
+    l0Buckets.sort((a, b) => b.count - a.count)
 
     const l0Targets: Array<{ modality: 'video' | 'audio' | 'pdf'; filePath: string }> = []
     for (const bucket of l0Buckets) {
