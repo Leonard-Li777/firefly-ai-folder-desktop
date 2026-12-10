@@ -102,12 +102,23 @@ export const workspaceApi = {
       ipcRenderer.invoke('deviceBind/hasActiveBindSession'),
     resetToQr: (): Promise<any> => ipcRenderer.invoke('deviceBind/resetToQr'),
     getUnseatedSession: (): Promise<any> => ipcRenderer.invoke('deviceBind/getUnseatedSession'),
-    seatDevice: (payload: { sessionToken?: string; evictDeviceId?: string | null }): Promise<any> =>
-      ipcRenderer.invoke('deviceBind/seatDevice', payload),
+    seatDevice: (payload: {
+      sessionToken?: string
+      evictDeviceId?: string | null
+      idempotencyKey?: string | null
+    }): Promise<any> => ipcRenderer.invoke('deviceBind/seatDevice', payload),
+    buySlotAddon: (payload: {
+      sessionToken?: string
+      clientOpId?: string
+      mode: 'buy_only' | 'buy_and_seat'
+    }): Promise<any> => ipcRenderer.invoke('deviceBind/buySlotAddon', payload),
     listSeatedDevices: (payload?: { sessionToken?: string }): Promise<any> =>
       ipcRenderer.invoke('deviceBind/listSeatedDevices', payload),
-    unbindDevice: (payload?: { deviceId?: string; machineId?: string }): Promise<any> =>
-      ipcRenderer.invoke('deviceBind/unbindDevice', payload),
+    unbindDevice: (payload?: {
+      deviceId?: string
+      machineId?: string
+      idempotencyKey?: string
+    }): Promise<any> => ipcRenderer.invoke('deviceBind/unbindDevice', payload),
     logout: (): Promise<any> => ipcRenderer.invoke('deviceBind/logout'),
     // 国际版零成本 OAuth + Resend Email OTP 认证通道
     startIntlOAuth: (payload: {

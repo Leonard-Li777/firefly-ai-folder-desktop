@@ -11,7 +11,9 @@
       "spend_download_file": 5,
       "spend_cloud_decompress": 2,
       "spend_get_password": 5,
-      "spend_regenerate_vdir": 20
+      "spend_regenerate_vdir": 20,
+      "spend_device_unbind": 100,
+      "spend_device_slot_addon": 300
     },
     "tierLimits": {
       "free": {
@@ -71,7 +73,7 @@
         "private_dir_slot_limit": 999999999,
         "vdir_slot_limit": 999999999,
         "vdir_slot_limit_by_workspace": {},
-        "invite_reward": true,
+        "invite_reward": false,
         "can_offline": true,
         "sync_analysis_to_cloud": false,
         "telemetry": false,
@@ -292,8 +294,9 @@
     "spend_download_file": 5,
     "spend_cloud_decompress": 2,
     "spend_get_password": 5,
-    "spend_regenerate_vdir": 20
+    "spend_regenerate_vdir": 20,
+    "spend_device_unbind": 100,
+    "spend_device_slot_addon": 300
   },
-  "IOS_VIRTUAL_PAY_ENABLED": false,
-  "MONTHLY_DEVICE_UNBIND_LIMIT": 2
+  "IOS_VIRTUAL_PAY_ENABLED": false
 }

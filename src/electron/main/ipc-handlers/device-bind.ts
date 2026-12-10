@@ -103,14 +103,41 @@ export function registerDeviceBindIPCHandlers(): void {
 
   ipcMain.handle(
     'deviceBind/seatDevice',
-    async (_event, payload?: { sessionToken?: string; evictDeviceId?: string | null }) => {
+    async (
+      _event,
+      payload?: {
+        sessionToken?: string
+        evictDeviceId?: string | null
+        idempotencyKey?: string | null
+      }
+    ) => {
       try {
         return await DeviceBindService.getInstance().seatThisDevice(
           payload?.sessionToken,
-          payload?.evictDeviceId
+          payload?.evictDeviceId,
+          payload?.idempotencyKey
         )
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/seatDevice failed:', err)
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
+      }
+    }
+  )
+
+  ipcMain.handle(
+    'deviceBind/buySlotAddon',
+    async (
+      _event,
+      payload: {
+        sessionToken?: string
+        clientOpId?: string
+        mode: 'buy_only' | 'buy_and_seat'
+      }
+    ) => {
+      try {
+        return await DeviceBindService.getInstance().buyDeviceSlotAddon(payload)
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/buySlotAddon failed:', err)
         return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
@@ -130,7 +157,10 @@ export function registerDeviceBindIPCHandlers(): void {
 
   ipcMain.handle(
     'deviceBind/unbindDevice',
-    async (_event, payload?: { deviceId?: string; machineId?: string }) => {
+    async (
+      _event,
+      payload?: { deviceId?: string; machineId?: string; idempotencyKey?: string }
+    ) => {
       try {
         return await DeviceBindService.getInstance().unbindDevice(payload)
       } catch (err: any) {

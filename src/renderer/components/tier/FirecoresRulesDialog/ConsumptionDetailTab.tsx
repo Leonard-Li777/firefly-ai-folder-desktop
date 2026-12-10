@@ -3,23 +3,15 @@
  * 大文件模块化拆分：从 FirecoresRulesDialog.tsx 原样迁出
  */
 
-import React,{ useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { t } from '@app/languages'
-import {
-Loader2,Copy,Crown,
-RotateCcw,
-SlidersHorizontal
-} from 'lucide-react'
+import { Loader2, Copy, Crown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { formatPrice } from '../../../lib/utils'
 import { Badge } from '../../ui/badge'
-import {
-formatDateTime,
-parseAdminAdjustAxes
-} from '@firefly/shared'
+import { formatDateTime, parseAdminAdjustAxes } from '@firefly/shared'
 import { toast } from '../../common/Toast'
 import { useTierStore } from '../../../stores/tier-store'
 import { EmptyState } from '../../common/EmptyState'
-
 
 /**
  * 收支流水 Tab 内容
@@ -121,6 +113,8 @@ export const ConsumptionDetailTab: React.FC = () => {
         return t('获取密码')
       case 'spend_regenerate_vdir':
         return t('重新生成虚拟目录')
+      case 'spend_device_unbind':
+        return t('解绑设备')
       case 'spend_device_slot_addon':
         return t('购买额外设备名额')
       case 'analyze_file':
@@ -685,4 +679,3 @@ export const ConsumptionDetailTab: React.FC = () => {
     </div>
   )
 }
-

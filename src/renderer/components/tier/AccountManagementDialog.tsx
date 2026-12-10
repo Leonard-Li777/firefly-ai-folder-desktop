@@ -1,6 +1,6 @@
 // @doc-anchor: docs/specs/user-membership-and-multi-device-management-spec.md#22-权益双作用域模型-entitlement-scopes
 // @doc-anchor: docs/specs/user-membership-and-multi-device-management-spec.md#44-已登录设备离线冷启动与-30-天软提示
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
@@ -24,7 +24,8 @@ import {
   Sparkle,
   Layers,
   Laptop,
-  LogOut
+  LogOut,
+  PlusCircle
 } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
@@ -61,9 +62,30 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
   const [isSyncing, setIsSyncing] = useState<boolean>(false)
   const [isEvictOpen, setIsEvictOpen] = useState<boolean>(false)
   const [isUnbindingSelf, setIsUnbindingSelf] = useState<boolean>(false)
+  const [isBuyingSlot, setIsBuyingSlot] = useState<boolean>(false)
   const [isDeviceBound, setIsDeviceBound] = useState<boolean>(false)
   const [isEnterpriseOffline, setIsEnterpriseOffline] = useState<boolean>(false)
   const [slotLimit, setSlotLimit] = useState<number>(2)
+  const [unbindCost, setUnbindCost] = useState<number | null>(null)
+  const [slotAddonCost, setSlotAddonCost] = useState<number | null>(null)
+  const [accountLocked, setAccountLocked] = useState<boolean>(false)
+  const unbindOpIdRef = useRef<string | null>(null)
+  const buySlotOpIdRef = useRef<string | null>(null)
+
+  const createOpId = () =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`
+
+  const hasPaidUnbindCapability = typeof unbindCost === 'number'
+  const canBuySlotAddon =
+    !isEnterpriseOffline &&
+    isDeviceBound &&
+    !accountLocked &&
+    slotLimit < 20 &&
+    hasPaidUnbindCapability &&
+    typeof slotAddonCost === 'number' &&
+    slotAddonCost > 0
 
   const handleSyncStatus = async () => {
     setIsSyncing(true)
@@ -114,8 +136,15 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
           if (bindStatus?.bound && window.electronAPI?.deviceBind?.listSeatedDevices) {
             try {
               const listRes = await window.electronAPI.deviceBind.listSeatedDevices({})
-              if (listRes?.success && typeof listRes.slot_limit === 'number') {
-                setSlotLimit(listRes.slot_limit)
+              if (listRes?.success) {
+                if (typeof listRes.slot_limit === 'number') {
+                  setSlotLimit(listRes.slot_limit)
+                }
+                setUnbindCost(typeof listRes.unbind_cost === 'number' ? listRes.unbind_cost : null)
+                setSlotAddonCost(
+                  typeof listRes.slot_addon_cost === 'number' ? listRes.slot_addon_cost : null
+                )
+                setAccountLocked(Boolean(listRes.is_locked))
               }
             } catch {}
           }
@@ -674,7 +703,67 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                {canBuySlotAddon && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isBuyingSlot || isUnbindingSelf}
+                    onClick={async () => {
+                      const confirmed = window.confirm(
+                        t(
+                          '确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（上限 20 台，不可退换或转移）',
+                          { cost: slotAddonCost }
+                        )
+                      )
+                      if (!confirmed) return
+                      setIsBuyingSlot(true)
+                      try {
+                        if (!buySlotOpIdRef.current) {
+                          buySlotOpIdRef.current = createOpId()
+                        }
+                        const res = await window.electronAPI?.deviceBind?.buySlotAddon?.({
+                          clientOpId: buySlotOpIdRef.current,
+                          mode: 'buy_only'
+                        })
+                        if (res?.success) {
+                          buySlotOpIdRef.current = null
+                          if (typeof res.slot_limit === 'number') {
+                            setSlotLimit(res.slot_limit)
+                          }
+                          toast.success(t('已成功加购 1 个永久设备席位'))
+                          if (window.electronAPI?.deviceBind?.listSeatedDevices) {
+                            const listRes = await window.electronAPI.deviceBind.listSeatedDevices(
+                              {}
+                            )
+                            if (listRes?.success && typeof listRes.slot_limit === 'number') {
+                              setSlotLimit(listRes.slot_limit)
+                            }
+                          }
+                          await handleSyncStatus()
+                        } else {
+                          toast.error(
+                            translateApiError(
+                              res?.error_code || API_ERROR_CODES.SEAT_FAILED,
+                              res?.params,
+                              t
+                            )
+                          )
+                        }
+                      } catch {
+                        toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
+                      } finally {
+                        setIsBuyingSlot(false)
+                      }
+                    }}
+                    className="h-7 text-xs px-2.5 rounded-lg border-primary/30 text-primary hover:bg-primary/10 font-medium cursor-pointer"
+                  >
+                    <PlusCircle className="w-3 h-3 mr-1" />
+                    {isBuyingSlot
+                      ? t('加购中...')
+                      : t('加购永久席位（{cost} 萤火）', { cost: slotAddonCost })}
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -687,16 +776,27 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                 <Button
                   variant="ghost"
                   size="sm"
-                  disabled={isUnbindingSelf}
+                  disabled={isUnbindingSelf || isBuyingSlot}
                   onClick={async () => {
-                    const confirmed = window.confirm(
-                      t('确定要解绑本机吗？解绑后本机需重新扫码授权才能使用完整权益。')
-                    )
+                    const confirmText =
+                      hasPaidUnbindCapability && (unbindCost ?? 0) > 0
+                        ? t(
+                            '解绑本机将消耗 {cost} 萤火并立即退出本机席位，仅建议在更换或停用本机前操作。确定继续吗？',
+                            { cost: unbindCost }
+                          )
+                        : t('确定要解绑本机吗？解绑后本机需重新扫码授权才能使用完整权益。')
+                    const confirmed = window.confirm(confirmText)
                     if (!confirmed) return
                     setIsUnbindingSelf(true)
                     try {
-                      const res = await window.electronAPI?.deviceBind?.unbindDevice?.()
+                      if (!unbindOpIdRef.current) {
+                        unbindOpIdRef.current = createOpId()
+                      }
+                      const res = await window.electronAPI?.deviceBind?.unbindDevice?.({
+                        idempotencyKey: unbindOpIdRef.current
+                      })
                       if (res?.success) {
+                        unbindOpIdRef.current = null
                         toast.success(t('本机已解绑成功'))
                         setIsDeviceBound(false)
                         onOpenChange(false)

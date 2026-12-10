@@ -14,12 +14,9 @@ function makeTranslator(dict: Record<string, string> = {}) {
 describe('translateApiError (api-error-i18n)', () => {
   const zhT = makeTranslator()
 
-  it('支持带参错误码插值渲染（EMAIL_OTP_INVALID / MONTHLY_UNBIND_LIMIT_REACHED / OTP_COOLDOWN / AGENT_COMMISSION_BELOW_MIN）', () => {
+  it('支持带参错误码插值渲染（EMAIL_OTP_INVALID / OTP_COOLDOWN / AGENT_COMMISSION_BELOW_MIN）', () => {
     expect(translateApiError('EMAIL_OTP_INVALID', { remaining: 3 }, zhT)).toBe(
       '验证码不正确，还可尝试 3 次'
-    )
-    expect(translateApiError('MONTHLY_UNBIND_LIMIT_REACHED', { limit: 5 }, zhT)).toBe(
-      '本月设备自助解绑次数已达上限（5 次）'
     )
     expect(translateApiError('OTP_COOLDOWN', { cooldown_seconds: 42 }, zhT)).toBe(
       '验证码发送过于频繁，请等待 42 秒后再试'
@@ -33,10 +30,6 @@ describe('translateApiError (api-error-i18n)', () => {
     const otpFallback = translateApiError('EMAIL_OTP_INVALID', undefined, zhT)
     expect(otpFallback).toBe('验证码不正确，请重新输入')
     expect(otpFallback).not.toContain('{remaining}')
-
-    const unbindFallback = translateApiError('MONTHLY_UNBIND_LIMIT_REACHED', {}, zhT)
-    expect(unbindFallback).toBe('本月设备自助解绑次数已达上限，请下月再试或联系客服')
-    expect(unbindFallback).not.toContain('{limit}')
 
     const cooldownFallback = translateApiError('OTP_COOLDOWN', null, zhT)
     expect(cooldownFallback).toBe('验证码发送过于频繁，请稍后再试')

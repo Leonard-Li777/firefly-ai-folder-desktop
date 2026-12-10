@@ -243,11 +243,6 @@ export function translateApiError(
       return t('订阅信息不完整，请联系客服核查')
     case 'MISSING_SESSION_TOKEN':
       return t('未获取到有效登录信息，请刷新后重试')
-    case 'MONTHLY_UNBIND_LIMIT_REACHED':
-      if (isValidParam(params?.limit)) {
-        return t('本月设备自助解绑次数已达上限（{limit} 次）', { limit: params.limit })
-      }
-      return t('本月设备自助解绑次数已达上限，请下月再试或联系客服')
     case 'MUTUAL_INVITATION_FORBIDDEN':
       return t('你和该好友已经互相邀请过，不能重复兑换')
     case 'NEED_EVICT':
