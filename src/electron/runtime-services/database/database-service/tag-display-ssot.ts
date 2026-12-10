@@ -101,17 +101,38 @@ export function resolveTagDisplayNamesSSOT(
 
   // 1) 受控词：全 10 语统一先查 tag_aliases，同分按 length(lemma) ASC, lemma COLLATE NOCASE ASC 并首行锁定
   if (controlledCodes.length > 0) {
+    let omitCountColumn = false
     for (let i = 0; i < controlledCodes.length; i += TAG_DISPLAY_SSOT_BATCH_SIZE) {
       const batch = controlledCodes.slice(i, i + TAG_DISPLAY_SSOT_BATCH_SIZE)
       const placeholders = batch.map(() => '?').join(',')
-      try {
-        const rows = db
+      const queryAliases = (withoutCount: boolean) =>
+        db
           .prepare(
-            `SELECT tag_code, lemma FROM tag_aliases
-             WHERE locale = ? AND tag_code IN (${placeholders})
-             ORDER BY is_canonical DESC, count DESC, length(lemma) ASC, lemma COLLATE NOCASE ASC`
+            withoutCount
+              ? `SELECT tag_code, lemma FROM tag_aliases
+                 WHERE locale = ? AND tag_code IN (${placeholders})
+                 ORDER BY is_canonical DESC, length(lemma) ASC, lemma COLLATE NOCASE ASC`
+              : `SELECT tag_code, lemma FROM tag_aliases
+                 WHERE locale = ? AND tag_code IN (${placeholders})
+                 ORDER BY is_canonical DESC, count DESC, length(lemma) ASC, lemma COLLATE NOCASE ASC`
           )
           .all(targetLocale, ...batch) as Array<{ tag_code: string; lemma: string | null }>
+
+      try {
+        let rows: Array<{ tag_code: string; lemma: string | null }>
+        try {
+          rows = queryAliases(omitCountColumn)
+        } catch (firstErr: any) {
+          if (
+            !omitCountColumn &&
+            /no such column:\s*count/i.test(String(firstErr?.message || ''))
+          ) {
+            omitCountColumn = true
+            rows = queryAliases(true)
+          } else {
+            throw firstErr
+          }
+        }
         for (const row of rows) {
           if (row.lemma && !(row.tag_code in result)) {
             result[row.tag_code] = row.lemma

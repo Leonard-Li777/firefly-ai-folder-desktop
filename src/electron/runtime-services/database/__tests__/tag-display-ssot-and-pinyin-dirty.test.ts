@@ -42,11 +42,12 @@ describe('Ticket 02: resolveTagDisplayNamesSSOT 6 合 1 收口与拼音标脏基
     it('tag-display-ssot.ts 不得静态导入 electron / electron-conf / ConfigOrchestrator', () => {
       const ssotPath = path.resolve(__dirname, '../database-service/tag-display-ssot.ts')
       const source = fs.readFileSync(ssotPath, 'utf8')
-      expect(source).not.toMatch(/from\s+['"]electron['"]/)
-      expect(source).not.toMatch(/from\s+['"]electron-conf['"]/)
-      expect(source).not.toMatch(/ConfigOrchestrator/)
-      expect(source).not.toMatch(/require\(\s*['"]electron/)
-      expect(source).not.toMatch(/readableCodeSegment/)
+      const codeWithoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+      expect(codeWithoutComments).not.toMatch(/from\s+['"]electron['"]/)
+      expect(codeWithoutComments).not.toMatch(/from\s+['"]electron-conf['"]/)
+      expect(codeWithoutComments).not.toMatch(/ConfigOrchestrator/)
+      expect(codeWithoutComments).not.toMatch(/require\(\s*['"]electron/)
+      expect(codeWithoutComments).not.toMatch(/readableCodeSegment/)
     })
   })
 
@@ -238,7 +239,10 @@ describe('Ticket 02: resolveTagDisplayNamesSSOT 6 合 1 收口与拼音标脏基
 
         // 入口 5: tag-unit-dao
         const tagUnitDao = new TagUnitDao(db)
-        const fileTags = tagUnitDao.getFileTags('fp_1') as Array<{ code: string; name: string }>
+        const fileTags = (await tagUnitDao.getFileTagsByFileId('fp_1')) as Array<{
+          code: string
+          name: string
+        }>
         const tagUnitMap = Object.fromEntries(fileTags.map(t => [t.code, t.name]))
         expect(tagUnitMap).toEqual(expected)
 
