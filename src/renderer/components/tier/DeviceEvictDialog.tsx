@@ -1,12 +1,21 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
-import { Laptop, ShieldAlert, Clock, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
+import {
+  Laptop,
+  ShieldAlert,
+  Clock,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+  PlusCircle
+} from 'lucide-react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { API_ERROR_CODES } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
+import { useTierStore } from '../../stores/tier-store'
 
 export interface SeatedDevice {
   id: string
@@ -15,10 +24,16 @@ export interface SeatedDevice {
   device_label: string
   platform: string
   is_locked: boolean
-  zombie_exempt?: boolean
   bound_at: string
   last_seen_at?: string
   is_current_machine?: boolean
+}
+
+function createClientOpId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`
 }
 
 interface DeviceEvictDialogProps {
@@ -44,15 +59,41 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
   const { t } = useVoerkaI18n(i18nScope)
   const [loading, setLoading] = useState<boolean>(false)
   const [submitting, setSubmitting] = useState<boolean>(false)
+  const [buyingSlot, setBuyingSlot] = useState<boolean>(false)
   const [switchingAccount, setSwitchingAccount] = useState<boolean>(false)
   const [devices, setDevices] = useState<SeatedDevice[]>([])
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
   const [errorState, setErrorState] = useState<ApiErrorState | null>(null)
-  const [monthlyUnbindLimit, setMonthlyUnbindLimit] = useState<number | null>(null)
-  const [monthlyUnbindRemaining, setMonthlyUnbindRemaining] = useState<number | null>(null)
   const [slotLimit, setSlotLimit] = useState<number>(2)
+  const [unbindCost, setUnbindCost] = useState<number | null>(null)
+  const [slotAddonCost, setSlotAddonCost] = useState<number | null>(null)
+  const [accountLocked, setAccountLocked] = useState<boolean>(false)
+
+  // 单意图幂等流水号：网络超时重试沿用同一 UUID v4，仅在弹窗关闭或切换目标设备时重置
+  const evictOpIdRef = useRef<string | null>(null)
+  const buyOpIdRef = useRef<string | null>(null)
 
   const errorMessage = errorState ? translateApiError(errorState.code, errorState.params, t) : null
+  const hasPaidUnbindCapability = typeof unbindCost === 'number'
+  const hasFreeSlot = devices.length < slotLimit
+  const canBuySlotAddon =
+    !hasFreeSlot &&
+    hasPaidUnbindCapability &&
+    !accountLocked &&
+    slotLimit < 20 &&
+    typeof slotAddonCost === 'number' &&
+    slotAddonCost > 0
+
+  const refreshWalletAndProfile = useCallback(() => {
+    try {
+      const store = useTierStore.getState()
+      if (typeof store.syncFromCloud === 'function') {
+        store.syncFromCloud().catch(() => {})
+      } else if (typeof store.fetchProfile === 'function') {
+        store.fetchProfile().catch(() => {})
+      }
+    } catch {}
+  }, [])
 
   const loadDevices = useCallback(async () => {
     setLoading(true)
@@ -69,12 +110,11 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         if (typeof (res as any).slot_limit === 'number') {
           setSlotLimit((res as any).slot_limit)
         }
-        if (typeof res.monthly_unbind_limit === 'number') {
-          setMonthlyUnbindLimit(res.monthly_unbind_limit)
-        }
-        if (typeof res.monthly_unbind_remaining === 'number') {
-          setMonthlyUnbindRemaining(res.monthly_unbind_remaining)
-        }
+        setUnbindCost(typeof (res as any).unbind_cost === 'number' ? (res as any).unbind_cost : null)
+        setSlotAddonCost(
+          typeof (res as any).slot_addon_cost === 'number' ? (res as any).slot_addon_cost : null
+        )
+        setAccountLocked(Boolean((res as any).is_locked))
         // 默认不主动选中锁定的设备
         const firstReplaceable = res.devices.find(
           (d: SeatedDevice) => !d.is_locked && !d.is_current_machine
@@ -104,19 +144,14 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
       setDevices([])
       setSelectedDeviceId(null)
       setErrorState(null)
-      setMonthlyUnbindLimit(null)
-      setMonthlyUnbindRemaining(null)
       setSlotLimit(2)
+      setUnbindCost(null)
+      setSlotAddonCost(null)
+      setAccountLocked(false)
+      evictOpIdRef.current = null
+      buyOpIdRef.current = null
     }
   }, [open, loadDevices])
-
-  // 判断是否闲置超过 90 天
-  const isIdleOver90Days = (lastSeen?: string, boundAt?: string): boolean => {
-    const timeStr = lastSeen || boundAt
-    if (!timeStr) return false
-    const diffDays = (Date.now() - new Date(timeStr).getTime()) / (1000 * 60 * 60 * 24)
-    return diffDays >= 90
-  }
 
   // 格式化时间展示
   const formatDate = (dateStr?: string): string => {
@@ -129,8 +164,101 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     }
   }
 
+  // 直接入座（当检测到已有空闲席位时，0 萤火）
+  const handleDirectSeat = async () => {
+    setSubmitting(true)
+    setErrorState(null)
+    try {
+      if (!window.electronAPI?.deviceBind?.seatDevice) {
+        setErrorState({ code: API_ERROR_CODES.INTERNAL_ERROR })
+        return
+      }
+      const res = await window.electronAPI.deviceBind.seatDevice({
+        sessionToken,
+        evictDeviceId: null
+      })
+      if (res.success && res.seated) {
+        toast.success(t('设备入座成功，已完成登录！'))
+        refreshWalletAndProfile()
+        onEvictedSuccess?.()
+        onOpenChange(false)
+      } else {
+        const errCode = (res?.error_code || '').trim().toUpperCase()
+        setErrorState({ code: errCode || API_ERROR_CODES.SEAT_FAILED, params: res?.params })
+        await loadDevices()
+      }
+    } catch {
+      setErrorState({ code: API_ERROR_CODES.NETWORK_ERROR })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // 购买永久设备席位并原地入座（buy_and_seat）
+  const handleBuySlotAndSeat = async () => {
+    if (buyingSlot || submitting) return
+    setBuyingSlot(true)
+    setErrorState(null)
+    try {
+      const buyApi = window.electronAPI?.deviceBind?.buySlotAddon
+      if (!buyApi) {
+        setErrorState({ code: API_ERROR_CODES.INTERNAL_ERROR })
+        return
+      }
+      if (!buyOpIdRef.current) {
+        buyOpIdRef.current = createClientOpId()
+      }
+      const res = await buyApi({
+        sessionToken,
+        clientOpId: buyOpIdRef.current,
+        mode: 'buy_and_seat'
+      })
+      const errCode = (res?.error_code || '').trim().toUpperCase()
+      if (res?.success && res?.seated) {
+        buyOpIdRef.current = null
+        if (res.replayed || res.already_seated) {
+          await loadDevices()
+        }
+        refreshWalletAndProfile()
+        toast.success(
+          res.already_seated
+            ? t('当前设备已在席位中，已完成登录！')
+            : t('已成功加购永久设备席位并完成登录！')
+        )
+        onEvictedSuccess?.()
+        onOpenChange(false)
+      } else if (
+        errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+        errCode === API_ERROR_CODES.LOGIN_SESSION_EXPIRED ||
+        errCode === API_ERROR_CODES.UNAUTHORIZED
+      ) {
+        buyOpIdRef.current = null
+        toast.error(translateApiError(errCode, res?.params, t))
+        onOpenChange(false)
+      } else {
+        if (
+          errCode === API_ERROR_CODES.SLOT_LIMIT_REACHED ||
+          errCode === API_ERROR_CODES.DEVICE_LOCKED ||
+          errCode === API_ERROR_CODES.DEVICE_LOCKED_BY_OTHER
+        ) {
+          buyOpIdRef.current = null
+          await loadDevices()
+        }
+        setErrorState({ code: errCode || API_ERROR_CODES.SEAT_FAILED, params: res?.params })
+      }
+    } catch {
+      setErrorState({ code: API_ERROR_CODES.NETWORK_ERROR })
+    } finally {
+      setBuyingSlot(false)
+    }
+  }
+
   // 执行换绑踢线
   const handleConfirmEvict = async () => {
+    if (hasFreeSlot) {
+      await handleDirectSeat()
+      return
+    }
     if (!selectedDeviceId) {
       toast.error(t('请先选择一台需要替换的旧电脑'))
       return
@@ -151,33 +279,37 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         return
       }
 
+      if (!evictOpIdRef.current) {
+        evictOpIdRef.current = createClientOpId()
+      }
+
       const res = await window.electronAPI.deviceBind.seatDevice({
         sessionToken,
-        evictDeviceId: selectedDeviceId
+        evictDeviceId: selectedDeviceId,
+        idempotencyKey: evictOpIdRef.current
       })
 
       const errCode = (res?.error_code || '').trim().toUpperCase()
       if (res.success && res.seated) {
+        evictOpIdRef.current = null
+        if (res.replayed || res.already_seated) {
+          await loadDevices()
+        }
+        refreshWalletAndProfile()
         toast.success(t('设备替换成功，已完成登录！'))
         onEvictedSuccess?.()
         onOpenChange(false)
       } else if (errCode === API_ERROR_CODES.EVICT_TARGET_INVALID) {
+        evictOpIdRef.current = null
         toast.warning(translateApiError(errCode, res?.params, t))
         await loadDevices()
       } else if (
         errCode === API_ERROR_CODES.DEVICE_LOCKED ||
         errCode === API_ERROR_CODES.DEVICE_LOCKED_BY_OTHER
       ) {
+        evictOpIdRef.current = null
         toast.error(translateApiError(errCode, res?.params, t))
         await loadDevices()
-      } else if (errCode === API_ERROR_CODES.EVICT_QUOTA_EXCEEDED) {
-        if (typeof res.monthly_unbind_limit === 'number') {
-          setMonthlyUnbindLimit(res.monthly_unbind_limit)
-        }
-        if (typeof res.monthly_unbind_remaining === 'number') {
-          setMonthlyUnbindRemaining(res.monthly_unbind_remaining)
-        }
-        setErrorState({ code: errCode, params: res?.params })
       } else if (errCode === API_ERROR_CODES.CONCURRENT_LOCK_RETRY) {
         setErrorState({ code: errCode, params: res?.params })
       } else if (
@@ -185,6 +317,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         errCode === API_ERROR_CODES.LOGIN_SESSION_EXPIRED ||
         errCode === API_ERROR_CODES.UNAUTHORIZED
       ) {
+        evictOpIdRef.current = null
         toast.error(translateApiError(errCode, res?.params, t))
         onOpenChange(false)
       } else {
@@ -284,16 +417,15 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
               {devices.map(device => {
                 const isSelected = selectedDeviceId === device.id
                 const isLocked = device.is_locked
-                const zombieExempt =
-                  typeof device.zombie_exempt === 'boolean'
-                    ? device.zombie_exempt
-                    : isIdleOver90Days(device.last_seen_at, device.bound_at)
 
                 return (
                   <div
                     key={device.id}
                     onClick={() => {
-                      if (!isLocked && !submitting) {
+                      if (!isLocked && !submitting && !buyingSlot) {
+                        if (selectedDeviceId !== device.id) {
+                          evictOpIdRef.current = null
+                        }
                         setSelectedDeviceId(device.id)
                       }
                     }}
@@ -323,11 +455,6 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                           {isLocked && (
                             <span className="px-1.5 py-0.2 rounded text-[10px] bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold border border-purple-500/20">
                               {t('已被锁定 · 禁止替换')}
-                            </span>
-                          )}
-                          {!isLocked && zombieExempt && (
-                            <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold border border-amber-500/20">
-                              {t('闲置超90天 · 免费换绑')}
                             </span>
                           )}
                         </div>
@@ -360,27 +487,61 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
               })}
             </div>
 
-            <div className="pt-2 flex gap-2">
+            {canBuySlotAddon && (
+              <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 space-y-2">
+                <Button
+                  type="button"
+                  className="w-full text-xs h-9 font-bold"
+                  data-testid="evict-buy-slot-btn"
+                  onClick={handleBuySlotAndSeat}
+                  disabled={buyingSlot || submitting || switchingAccount}
+                >
+                  {buyingSlot ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                      {t('正在加购永久席位并登录...')}
+                    </>
+                  ) : (
+                    <>
+                      <PlusCircle className="w-3.5 h-3.5 mr-1.5" />
+                      {t('购买永久席位并继续（{cost} 萤火）', { cost: slotAddonCost })}
+                    </>
+                  )}
+                </Button>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {t(
+                    '永久增加 1 个设备席位（上限 20 台，不可退换或转移；若其他设备恰好释放席位不会自动取消本次加购）。'
+                  )}
+                </p>
+              </div>
+            )}
+
+            <div className="pt-1 flex gap-2">
               <Button
                 type="button"
                 variant="outline"
                 className="flex-1 text-xs h-9"
                 onClick={() => onOpenChange(false)}
-                disabled={submitting || switchingAccount}
+                disabled={submitting || buyingSlot || switchingAccount}
               >
                 {t('取消')}
               </Button>
               <Button
                 type="button"
+                variant={canBuySlotAddon ? 'secondary' : 'default'}
                 className="flex-1 text-xs h-9 font-bold"
                 onClick={handleConfirmEvict}
-                disabled={submitting || switchingAccount || !selectedDeviceId}
+                disabled={submitting || buyingSlot || switchingAccount || (!hasFreeSlot && !selectedDeviceId)}
               >
                 {submitting ? (
                   <>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                    {t('正在替换并登录...')}
+                    {hasFreeSlot ? t('正在入座...') : t('正在替换并登录...')}
                   </>
+                ) : hasFreeSlot ? (
+                  t('直接入座（0 萤火）')
+                ) : hasPaidUnbindCapability && (unbindCost ?? 0) > 0 ? (
+                  t('消耗 {cost} 萤火解绑旧设备', { cost: unbindCost })
                 ) : (
                   t('替换所选设备并登录')
                 )}
