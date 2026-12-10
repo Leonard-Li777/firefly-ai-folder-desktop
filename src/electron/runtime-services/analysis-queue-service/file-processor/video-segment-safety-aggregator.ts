@@ -5,13 +5,19 @@ import {
   LogCategory,
   concept,
   getCanonicalConceptName,
+  isControlledTagCode,
   logger,
-  resolveVideoDurationSec
+  resolveVideoDurationSec,
+  type ControlledTagPrefix,
+  type PrivateTagPrefix
 } from '@firefly/shared'
 import {
   TagReconciliationArbiter,
+  normalizeAndAssertPipelineTagInput,
   preResolveControlledCandidates,
-  resolveControlledTagCode
+  resolveControlledTagCode,
+  type NormalizedPipelineTagInput,
+  type PipelineTagInput
 } from '@firefly/core-engine'
 import type { OmniPerceptionResponse } from '../../system/omni-service/types'
 import { decompressJson } from '../../../utils/text-compressor'
@@ -295,16 +301,53 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
   let escalatedMosaicLevel: number | undefined
   let backfilledAllAges = false
 
-  const groundTruthTags: Array<{
-    tagName: string
-    confidence: number
-    tagCode?: string
-    code?: string
-    viaParentCode?: string
-    viaParentName?: string
-    parentCodes?: string[]
-    group: 'fact'
-  }> = []
+  const normalizedTags: NormalizedPipelineTagInput[] = []
+  const preResolveSeedLabels: string[] = []
+
+  const pushNormalizedFactTag = (
+    rawCode: string | undefined,
+    fallbackLabel: string,
+    viaParentCode: string
+  ): void => {
+    const cleanCode = (rawCode || '').trim().toLowerCase()
+    let rawInput: PipelineTagInput
+    if (cleanCode && isControlledTagCode(cleanCode)) {
+      rawInput = {
+        kind: 'controlled',
+        code: cleanCode as `${ControlledTagPrefix}${string}`,
+        confidence: FACT_TAG_CONFIDENCE,
+        viaParentCode,
+        parentCodes: [viaParentCode],
+        group: 'fact'
+      }
+    } else {
+      const label = fallbackLabel.trim()
+      if (!label) return
+      const hasPrivatePrefix =
+        cleanCode.startsWith('_ext.') ||
+        cleanCode.startsWith('user.') ||
+        cleanCode.startsWith('custom.')
+      rawInput = {
+        kind: 'ext',
+        ...(hasPrivatePrefix ? { code: cleanCode as `${PrivateTagPrefix}${string}` } : {}),
+        originLabel: label,
+        originLocale: language,
+        confidence: FACT_TAG_CONFIDENCE,
+        viaParentCode,
+        parentCodes: [viaParentCode],
+        group: 'fact'
+      }
+    }
+    try {
+      normalizedTags.push(normalizeAndAssertPipelineTagInput(rawInput))
+    } catch (normErr) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[视频补全安全聚合] 非法标签输入已拦截跳过 (file=${fileFingerprint}, code=${cleanCode}):`,
+        normErr
+      )
+    }
+  }
 
   // 待前置回源的动态词列表（确保 preResolve 先执行，再查 resolveTagCode）
   let pendingMosaicTagName: string | undefined
@@ -388,17 +431,12 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       perceptionUpdated = true
       escalatedRating = incomingRiskSpec.tagName
 
-      const ratingDimName = getCanonicalConceptName(DIMENSION_CODES.CONTENT_RATING) || '内容分级'
-      groundTruthTags.push({
-        tagName: incomingRiskSpec.tagName,
-        confidence: FACT_TAG_CONFIDENCE,
-        code: incomingRiskSpec.tagCode,
-        tagCode: incomingRiskSpec.tagCode,
-        viaParentCode: DIMENSION_CODES.CONTENT_RATING,
-        viaParentName: ratingDimName,
-        parentCodes: [DIMENSION_CODES.CONTENT_RATING],
-        group: 'fact'
-      })
+      preResolveSeedLabels.push(incomingRiskSpec.tagName)
+      pushNormalizedFactTag(
+        incomingRiskSpec.tagCode,
+        incomingRiskSpec.tagName,
+        DIMENSION_CODES.CONTENT_RATING
+      )
     }
 
     const totalSensitiveTypes = Array.isArray(perceptionState.sensitive_types)
@@ -460,16 +498,12 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
         perceptionUpdated = true
         backfilledAllAges = true
       }
-      groundTruthTags.push({
-        tagName: CANONICAL_NAMES.ALL_AGE,
-        confidence: FACT_TAG_CONFIDENCE,
-        code: RATING_SPECS.safe.tagCode,
-        tagCode: RATING_SPECS.safe.tagCode,
-        viaParentCode: DIMENSION_CODES.CONTENT_RATING,
-        viaParentName: getCanonicalConceptName(DIMENSION_CODES.CONTENT_RATING) || '内容分级',
-        parentCodes: [DIMENSION_CODES.CONTENT_RATING],
-        group: 'fact'
-      })
+      preResolveSeedLabels.push(CANONICAL_NAMES.ALL_AGE)
+      pushNormalizedFactTag(
+        RATING_SPECS.safe.tagCode,
+        CANONICAL_NAMES.ALL_AGE,
+        DIMENSION_CODES.CONTENT_RATING
+      )
     } else if (
       allSegmentsCompleted &&
       visualTailCovered &&
@@ -492,7 +526,7 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
         pendingSecurityConfName,
         ...pendingSensCategories,
         ...pendingSubTags,
-        ...groundTruthTags.map(t => t.tagName)
+        ...preResolveSeedLabels
       ].filter((w): w is string => Boolean(w && w.trim()))
     )
   )
@@ -512,18 +546,8 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
     input.resolveControlledCode?.(lemma) || resolveControlledTagCode(lemma)
 
   if (pendingMosaicTagName) {
-    const mosaicDimName = getCanonicalConceptName(DIMENSION_CODES.MOSAIC_LEVEL) || '打码程度'
     const mosaicCode = resolveCode(pendingMosaicTagName) || concept(pendingMosaicTagName as any)
-    groundTruthTags.push({
-      tagName: pendingMosaicTagName,
-      confidence: FACT_TAG_CONFIDENCE,
-      code: mosaicCode,
-      tagCode: mosaicCode,
-      viaParentCode: DIMENSION_CODES.MOSAIC_LEVEL,
-      viaParentName: mosaicDimName,
-      parentCodes: [DIMENSION_CODES.MOSAIC_LEVEL],
-      group: 'fact'
-    })
+    pushNormalizedFactTag(mosaicCode, pendingMosaicTagName, DIMENSION_CODES.MOSAIC_LEVEL)
   }
 
   if (pendingSecurityConfName) {
@@ -534,32 +558,13 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       perceptionState.security_level = confName
       perceptionUpdated = true
     }
-    groundTruthTags.push({
-      tagName: confName,
-      confidence: FACT_TAG_CONFIDENCE,
-      code: confCode,
-      tagCode: confCode,
-      viaParentCode: DIMENSION_CODES.SECURITY_LEVEL,
-      viaParentName: getCanonicalConceptName(DIMENSION_CODES.SECURITY_LEVEL) || '安全等级',
-      parentCodes: [DIMENSION_CODES.SECURITY_LEVEL],
-      group: 'fact'
-    })
+    pushNormalizedFactTag(confCode, confName, DIMENSION_CODES.SECURITY_LEVEL)
   }
 
   if (pendingSensCategories.length > 0) {
-    const sensDimName = getCanonicalConceptName(DIMENSION_CODES.SENSITIVE_CONTENT) || '敏感内容'
     for (const cat of pendingSensCategories) {
       const catCode = resolveCode(cat)
-      groundTruthTags.push({
-        tagName: cat,
-        confidence: FACT_TAG_CONFIDENCE,
-        code: catCode,
-        tagCode: catCode,
-        viaParentCode: DIMENSION_CODES.SENSITIVE_CONTENT,
-        viaParentName: sensDimName,
-        parentCodes: [DIMENSION_CODES.SENSITIVE_CONTENT],
-        group: 'fact'
-      })
+      pushNormalizedFactTag(catCode, cat, DIMENSION_CODES.SENSITIVE_CONTENT)
     }
   }
 
@@ -577,27 +582,13 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
         perceptionState.sensitive_types = [...knownCats, mapping.parentCategoryName]
         perceptionUpdated = true
         const catCode = resolveCode(mapping.parentCategoryName)
-        groundTruthTags.push({
-          tagName: mapping.parentCategoryName,
-          confidence: FACT_TAG_CONFIDENCE,
-          code: catCode,
-          tagCode: catCode,
-          viaParentCode: DIMENSION_CODES.SENSITIVE_CONTENT,
-          viaParentName: getCanonicalConceptName(DIMENSION_CODES.SENSITIVE_CONTENT) || '敏感内容',
-          parentCodes: [DIMENSION_CODES.SENSITIVE_CONTENT],
-          group: 'fact'
-        })
+        pushNormalizedFactTag(
+          catCode,
+          mapping.parentCategoryName,
+          DIMENSION_CODES.SENSITIVE_CONTENT
+        )
       }
-      groundTruthTags.push({
-        tagName: subTag,
-        confidence: FACT_TAG_CONFIDENCE,
-        code: subCode,
-        tagCode: subCode,
-        viaParentCode: mapping.rootCode,
-        viaParentName: mapping.dimName,
-        parentCodes: [mapping.rootCode],
-        group: 'fact'
-      })
+      pushNormalizedFactTag(subCode, subTag, mapping.rootCode)
     }
   }
 
@@ -614,11 +605,11 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
   }
 
   let tagsUpdated = false
-  if (groundTruthTags.length > 0) {
-    TagReconciliationArbiter.reconcileAndSave({
+  if (normalizedTags.length > 0) {
+    TagReconciliationArbiter.reconcileAndSaveNormalized({
       db,
       fileFingerprint,
-      groundTruthTags,
+      groundTruthTags: normalizedTags,
       clearTagGroups: [],
       language,
       resolveControlledCode: input.resolveControlledCode
