@@ -227,8 +227,10 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       allCodes[0]
     )
     const pathId = (
-      db.prepare(`SELECT id FROM tag_paths WHERE leaf_code = ?`).get(allCodes[0]) as { id: number }
-    ).id
+      db.prepare(`SELECT path_id FROM tag_paths WHERE leaf_code = ?`).get(allCodes[0]) as {
+        path_id: number
+      }
+    ).path_id
     db.prepare(
       `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source)
        VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai')`
@@ -367,10 +369,10 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       resolvableCode
     )
     const p1 = (
-      db.prepare(`SELECT id FROM tag_paths WHERE leaf_code = ?`).get(resolvableCode) as {
-        id: number
+      db.prepare(`SELECT path_id FROM tag_paths WHERE leaf_code = ?`).get(resolvableCode) as {
+        path_id: number
       }
-    ).id
+    ).path_id
     db.prepare(
       `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source)
        VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai')`
