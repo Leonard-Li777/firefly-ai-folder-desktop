@@ -2,7 +2,7 @@
   "轻量识图": {
     "en-US": "Lightweight image recognition",
     "es-ES": "Reconocimiento de imágenes ligero",
-    "ar-EG": "التعرف على الصور خفيفة الوزن",
+    "ar-EG": "التعرف الخفيف على الصور",
     "pt-PT": "Reconhecimento de imagem leve",
     "ru-RU": "Легкое распознавание изображений",
     "ja-JP": "軽量な画像認識",
@@ -13,13 +13,24 @@
       "src/electron/config/model-source.ts(1214-1222)",
       "src/electron/config/model-source.ts(483-491)"
     ],
-    "$id": 37532
+    "$id": 37532,
+    "$reviewed": {
+      "ar-EG": "b5a85c53",
+      "de-DE": "10d0aa5e",
+      "en-US": "a7c3187c",
+      "es-ES": "4bdba5cb",
+      "fr-FR": "8f88ce10",
+      "ja-JP": "9fe2258f",
+      "ko-KR": "085f2429",
+      "pt-PT": "5c9b0c9a",
+      "ru-RU": "2f15e224"
+    }
   },
   "Qwen3.5-0.8B 最小识图模型，经典款。": {
     "en-US": "Qwen3.5-0.8B is the smallest image recognition model, a classic model.",
     "es-ES": "Qwen3.5-0.8B es el modelo de reconocimiento de imágenes más pequeño, un modelo clásico.",
     "ar-EG": "Qwen3.5-0.8B هو أصغر نموذج للتعرف على الصور، وهو نموذج كلاسيكي.",
-    "pt-PT": "Qwen3.5-0.8B é o menor modelo de reconhecimento de imagem, um modelo clássico.",
+    "pt-PT": "Qwen3.5-0.8B é o modelo de reconhecimento de imagem mais pequeno, um modelo clássico.",
     "ru-RU": "Qwen3.5-0.8B — самая маленькая модель распознавания изображений, классическая модель.",
     "ja-JP": "Qwen3.5-0.8Bは画像認識モデルの中で最小クラスの定番モデルです。",
     "de-DE": "Qwen3.5-0.8B ist das kleinste Bilderkennungsmodell, ein klassisches Modell.",
@@ -29,7 +40,18 @@
       "src/electron/config/model-source.ts(1455-1483)",
       "src/electron/config/model-source.ts(724-752)"
     ],
-    "$id": 37644
+    "$id": 37644,
+    "$reviewed": {
+      "ar-EG": "55a3a84e",
+      "de-DE": "1c377009",
+      "en-US": "426fffb6",
+      "es-ES": "956396b1",
+      "fr-FR": "3dcf3cbb",
+      "ja-JP": "0dbbffc7",
+      "ko-KR": "c3f79329",
+      "pt-PT": "0268f765",
+      "ru-RU": "f5fd38c3"
+    }
   },
   "轻量": {
     "en-US": "Lightweight",

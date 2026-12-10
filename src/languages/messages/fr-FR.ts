@@ -13167,20 +13167,20 @@ export default {
     "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
   '37477': "Ouvrir avec l'application par défaut",
   '37478': "Échec de l'ouverture du fichier : {message}",
-  '37499': 'Identifiez le composant non prêt : {count}',
-  '37500': 'Le carnet de commandes a été suspendu : {count}',
+  '37499': 'Composant de reconnaissance non prêt : {count}',
+  '37500': 'Complétion en attente suspendue : {count}',
   '37502':
-    'De nouveaux fichiers sont analysés et la complétion en arrière-plan cède automatiquement.',
+    "De nouveaux fichiers sont en cours d'analyse et la complétion en arrière-plan cède automatiquement la priorité.",
   '37503':
-    "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
+    "Le composant de reconnaissance visuelle n'est pas encore prêt et la complétion en arrière-plan a été suspendue.",
   '37504': "L'achèvement en arrière-plan a été manuellement suspendu",
   '37518':
-    "Ce format de fichier n'est actuellement pas pris en charge et la reconnaissance d'écran ne peut pas être effectuée.",
+    "Ce format de fichier n'est actuellement pas pris en charge ; la reconnaissance visuelle ne peut donc pas être effectuée.",
   '37519':
-    "Le format de fichier n'est pas pris en charge ou est endommagé et la reconnaissance d'écran ne peut pas être effectuée.",
+    "Le format de fichier n'est pas pris en charge ou est endommagé ; la reconnaissance visuelle ne peut donc pas être effectuée.",
   '37520': 'En vedette',
   '37521': 'Par le temps',
-  '37522': 'Toutes les balises',
+  '37522': 'Toutes les étiquettes',
   '37523': "Mode d'affichage de la chronologie de l'écran",
   '37532': "Reconnaissance d'image légère",
   '37533':
@@ -13237,29 +13237,29 @@ export default {
   '37645':
     'Forte correspondance détectée avec la structure du répertoire et les fichiers caractéristiques ; association précise effectuée et fragments de cache internes exclus automatiquement',
   '37646':
-    'Êtes-vous sûr de vouloir utiliser {cost} Firefly pour ajouter définitivement 1 poste sur appareil ? (Maximum 20 unités, non retournables ni transférables)',
+    "Êtes-vous sûr de vouloir consommer {cost} Firecores pour ajouter définitivement 1 poste d'appareil ? (Maximum 20 appareils, non remboursable ni transférable)",
   '37647': "Achat réussi d'un siège d'appareil permanent supplémentaire",
   '37648': "Ajout à l'achat...",
-  '37649': 'Acheter des sièges permanents ({cost} Firefly)',
+  '37649': 'Acheter un poste permanent ({cost} Firecores)',
   '37650':
-    'Délier la machine consommera {cost} lucioles et quittera immédiatement le siège de la machine. Ceci est uniquement recommandé avant de remplacer ou de désactiver la machine. Êtes-vous sûr de vouloir continuer ?',
-  '37651': "L'appareil a été installé avec succès et la connexion est terminée !",
+    "Dissocier cet appareil consommera {cost} Firecores et libérera immédiatement son poste. Cela n'est recommandé qu'avant de remplacer ou de désactiver cet appareil. Voulez-vous vraiment continuer ?",
+  '37651': "Poste de l'appareil attribué avec succès et connexion terminée !",
   '37652': "L'appareil actuel est déjà installé sur le siège et la connexion est terminée !",
   '37653':
     "Vous avez acheté avec succès un siège d'appareil permanent et terminé votre connexion !",
   '37654': 'Achat de sièges permanents et connexion...',
-  '37655': 'Achetez un siège permanent et continuez ({cost} Firefly)',
+  '37655': 'Acheter un poste permanent et continuer ({cost} Firecores)',
   '37656':
     "Ajoutez définitivement 1 siège d'appareil (maximum 20 unités, non retournables ou transférables ; si d'autres appareils libèrent des sièges, cet achat supplémentaire ne sera pas automatiquement annulé).",
   '37657': 'Prendre place...',
-  '37658': 'Assis directement (0 lucioles)',
-  '37659': "Consommez {cost} pour dissocier l'ancien appareil de Firefox",
+  '37658': 'Prendre place directement (0 Firecores)',
+  '37659': "Consommer {cost} Firecores pour dissocier l'ancien appareil",
   '37660': "Dissocier l'appareil",
   '37721': "Pas d'adresse IP, complètement anonyme",
   '37722': '100 % de confidentialité et de sécurité, le code est open source et auditable',
   '37723': 'Réanalyser le répertoire',
   '37724': 'Analyser {name}',
-  '37725': "Annuaire d'analyse",
+  '37725': 'Analyser le répertoire',
   '37726': 'Réanalyser les fichiers dans tout le répertoire',
   '38069': "Gestion complète du processus des projets de décoration d'intérieur",
   '38070':

@@ -1382,7 +1382,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/footer-display-helpers.ts(464-471)"],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -2769,6 +2780,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -2809,7 +2821,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(5079-5086)"],
-    "$id": 33012
+    "$id": 33012,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "复用数据": {
     "en-US": "Multiplexing data",
@@ -3497,14 +3520,25 @@
     "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
     "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
     "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
-    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
+    "pt-PT": "O componente de reconhecimento de ecrã ainda não está pronto e a conclusão em segundo plano foi suspensa.",
     "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
-    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
+    "ja-JP": "画面認識コンポーネントの準備がまだ整っていないため、バックグラウンド補完は一時停止されています。",
     "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
     "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
-    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 보완이 일시 중지되었습니다.",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16063-16085)"],
-    "$id": 37496
+    "$id": 37496,
+    "$reviewed": {
+      "ar-EG": "90ab9dc2",
+      "de-DE": "87e3fe77",
+      "en-US": "b9f63071",
+      "es-ES": "206d347f",
+      "fr-FR": "2b8a4079",
+      "ja-JP": "325849d7",
+      "ko-KR": "b279de84",
+      "pt-PT": "98bcbb0b",
+      "ru-RU": "48d4dd4f"
+    }
   },
   "已手动暂停后台补全": {
     "en-US": "Background completion has been manually paused",
@@ -3512,38 +3546,71 @@
     "ar-EG": "تم إيقاف إكمال الخلفية مؤقتًا يدويًا",
     "pt-PT": "A conclusão em segundo plano foi pausada manualmente",
     "ru-RU": "Фоновое завершение приостановлено вручную",
-    "ja-JP": "バックグラウンド完了が手動で一時停止されました",
+    "ja-JP": "バックグラウンド補完が手動で一時停止されました",
     "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
     "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
-    "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
+    "ko-KR": "백그라운드 보완이 수동으로 일시 중지되었습니다",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16155-16168)"],
-    "$id": 37497
+    "$id": 37497,
+    "$reviewed": {
+      "ar-EG": "3d1308ef",
+      "de-DE": "05679b28",
+      "en-US": "9b6c393f",
+      "es-ES": "bef226b2",
+      "fr-FR": "434ed0fb",
+      "ja-JP": "b39f8f56",
+      "ko-KR": "d29523fd",
+      "pt-PT": "c923bd1c",
+      "ru-RU": "ae7024b3"
+    }
   },
   "识别组件未就绪: {count}": {
-    "en-US": "Identify component not ready: {count}",
-    "es-ES": "Identificar el componente que no está listo: {count}",
-    "ar-EG": "تحديد المكون غير جاهز: {count}",
-    "pt-PT": "Identifique o componente que não está pronto: {count}",
-    "ru-RU": "Определите, что компонент не готов: {count}",
-    "ja-JP": "準備ができていないコンポーネントを特定します: {count}",
-    "de-DE": "Komponente identifizieren, die nicht bereit ist: {count}",
-    "fr-FR": "Identifiez le composant non prêt : {count}",
-    "ko-KR": "준비되지 않은 구성 요소 식별: {count}",
+    "en-US": "Recognition component not ready: {count}",
+    "es-ES": "Componente de reconocimiento no listo: {count}",
+    "ar-EG": "مكون التعرف غير جاهز: {count}",
+    "pt-PT": "Componente de reconhecimento não está pronto: {count}",
+    "ru-RU": "Компонент распознавания не готов: {count}",
+    "ja-JP": "認識コンポーネントが未準備: {count}",
+    "de-DE": "Erkennungskomponente nicht bereit: {count}",
+    "fr-FR": "Composant de reconnaissance non prêt : {count}",
+    "ko-KR": "인식 구성 요소 준비 안 됨: {count}",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16374-16394)"],
-    "$id": 37499
+    "$id": 37499,
+    "$reviewed": {
+      "ar-EG": "f4f96692",
+      "de-DE": "dc2c6b5a",
+      "en-US": "ba63270f",
+      "es-ES": "102cc0fd",
+      "fr-FR": "a3bcc303",
+      "ja-JP": "012ed265",
+      "ko-KR": "376052e9",
+      "pt-PT": "5e490248",
+      "ru-RU": "1382fbb7"
+    }
   },
   "待补已暂停: {count}": {
-    "en-US": "Backlog has been suspended: {count}",
-    "es-ES": "El trabajo pendiente se ha suspendido: {count}",
-    "ar-EG": "تم تعليق الأعمال المتراكمة: {count}",
-    "pt-PT": "O backlog foi suspenso: {count}",
-    "ru-RU": "Журнал невыполненной работы приостановлен: {count}",
-    "ja-JP": "バックログが一時停止されました: {count}",
-    "de-DE": "Rückstand wurde ausgesetzt: {count}",
-    "fr-FR": "Le carnet de commandes a été suspendu : {count}",
-    "ko-KR": "백로그가 일시 중지되었습니다: {count}",
+    "en-US": "Pending completion paused: {count}",
+    "es-ES": "Completado pendiente en pausa: {count}",
+    "ar-EG": "تم إيقاف الإكمال المعلق مؤقتًا: {count}",
+    "pt-PT": "Conclusão pendente em pausa: {count}",
+    "ru-RU": "Ожидающее дополнение приостановлено: {count}",
+    "ja-JP": "未補完の処理が一時停止中: {count}",
+    "de-DE": "Ausstehende Vervollständigung angehalten: {count}",
+    "fr-FR": "Complétion en attente suspendue : {count}",
+    "ko-KR": "대기 중인 보완 작업 일시 중지됨: {count}",
     "$files": ["src/renderer/components/common/FooterQueueStatusButton.tsx(16551-16569)"],
-    "$id": 37500
+    "$id": 37500,
+    "$reviewed": {
+      "ar-EG": "4f7de8a7",
+      "de-DE": "885f33c7",
+      "en-US": "018d4bd4",
+      "es-ES": "e4bb3b84",
+      "fr-FR": "40e17616",
+      "ja-JP": "18681269",
+      "ko-KR": "9c2b6cee",
+      "pt-PT": "67248fd8",
+      "ru-RU": "3a7a3cd2"
+    }
   },
   "AI服务出现异常，点击查看详情与修复方案": {
     "en-US": "An abnormality occurs in the AI service. Click to view details and repair plan.",
@@ -4788,14 +4855,25 @@
     "en-US": "No IP, completely anonymous",
     "es-ES": "Sin IP, completamente anónimo",
     "ar-EG": "لا يوجد IP، مجهول تماما",
-    "pt-PT": "Sem IP, completamente anônimo",
+    "pt-PT": "Sem IP, completamente anónimo",
     "ru-RU": "Нет IP, полная анонимность",
     "ja-JP": "IPなし、完全匿名",
     "de-DE": "Keine IP, völlig anonym",
     "fr-FR": "Pas d'adresse IP, complètement anonyme",
     "ko-KR": "IP 없음, 완전 익명",
     "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(3465-3477)"],
-    "$id": 37721
+    "$id": 37721,
+    "$reviewed": {
+      "ar-EG": "4f1459a9",
+      "de-DE": "eacdc936",
+      "en-US": "177ca2dc",
+      "es-ES": "4738d91e",
+      "fr-FR": "52a5c4c8",
+      "ja-JP": "f2c6fc28",
+      "ko-KR": "3847915e",
+      "pt-PT": "6a6be82f",
+      "ru-RU": "f79522c8"
+    }
   },
   "如果你待分析的文件是他人分析过的，可使用服务器脱敏缓存，": {
     "en-US": "If the file you're analyzing has already been processed by someone else, you can use the server's de-identified cache",
@@ -5315,7 +5393,18 @@
     "fr-FR": "100 % de confidentialité et de sécurité, le code est open source et auditable",
     "ko-KR": "100% 개인 정보 보호 및 보안, 코드는 오픈 소스이며 감사 가능합니다.",
     "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9677-9698)"],
-    "$id": 37722
+    "$id": 37722,
+    "$reviewed": {
+      "ar-EG": "4cc02edc",
+      "de-DE": "56844716",
+      "en-US": "6a234f62",
+      "es-ES": "12e920f4",
+      "fr-FR": "0cf15300",
+      "ja-JP": "d4ca996c",
+      "ko-KR": "7601cfb5",
+      "pt-PT": "661f224b",
+      "ru-RU": "49ffa5b7"
+    }
   },
   "你的分析结果仅保存在本地，不缓存服务器，守护数据主权。但无法享受服务器缓存带来的提速效果。": {
     "en-US": "Your analysis results are only saved locally and not cached on the server, protecting data sovereignty. However, you cannot enjoy the speed improvement brought by server caching.",

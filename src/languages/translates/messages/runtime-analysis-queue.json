@@ -609,34 +609,56 @@
     }
   },
   "暂不支持该文件格式，无法完成画面识别": {
-    "en-US": "This file format is not currently supported and screen recognition cannot be completed.",
-    "es-ES": "Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento de pantalla.",
-    "ar-EG": "تنسيق الملف هذا غير مدعوم حاليًا ولا يمكن إكمال التعرف على الشاشة.",
-    "pt-PT": "Este formato de arquivo não é suportado atualmente e o reconhecimento de tela não pode ser concluído.",
-    "ru-RU": "Этот формат файла в настоящее время не поддерживается, и распознавание экрана невозможно завершить.",
-    "ja-JP": "このファイル形式は現在サポートされていないため、画面認識を完了できません。",
-    "de-DE": "Dieses Dateiformat wird derzeit nicht unterstützt und die Bildschirmerkennung kann nicht abgeschlossen werden.",
-    "fr-FR": "Ce format de fichier n'est actuellement pas pris en charge et la reconnaissance d'écran ne peut pas être effectuée.",
+    "en-US": "This file format is not currently supported, so visual recognition cannot be completed.",
+    "es-ES": "Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento visual.",
+    "ar-EG": "تنسيق الملف هذا غير مدعوم حاليًا، لذا لا يمكن إكمال التعرف البصري.",
+    "pt-PT": "Este formato de ficheiro não é suportado atualmente, pelo que não é possível concluir o reconhecimento visual.",
+    "ru-RU": "Этот формат файла в настоящее время не поддерживается, поэтому визуальное распознавание невозможно завершить.",
+    "ja-JP": "このファイル形式は現在サポートされていないため、画像認識を完了できません。",
+    "de-DE": "Dieses Dateiformat wird derzeit nicht unterstützt, daher kann die visuelle Erkennung nicht abgeschlossen werden.",
+    "fr-FR": "Ce format de fichier n'est actuellement pas pris en charge ; la reconnaissance visuelle ne peut donc pas être effectuée.",
     "ko-KR": "이 파일 형식은 현재 지원되지 않으며 화면 인식을 완료할 수 없습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3072-3094)"
     ],
-    "$id": 37518
+    "$id": 37518,
+    "$reviewed": {
+      "ar-EG": "68fe2568",
+      "de-DE": "6e7e39a8",
+      "en-US": "fbdb34ba",
+      "es-ES": "2bdd4346",
+      "fr-FR": "1293affe",
+      "ja-JP": "92c51c73",
+      "ko-KR": "2bd9f3af",
+      "pt-PT": "ef7e66ce",
+      "ru-RU": "a7dad0ea"
+    }
   },
   "文件格式暂不支持或已损坏，无法完成画面识别": {
-    "en-US": "The file format is not supported or is damaged, and the screen recognition cannot be completed.",
-    "es-ES": "El formato de archivo no es compatible o está dañado y no se puede completar el reconocimiento de pantalla.",
-    "ar-EG": "تنسيق الملف غير مدعوم أو تالف، ولا يمكن إكمال التعرف على الشاشة.",
-    "pt-PT": "O formato do arquivo não é compatível ou está danificado e o reconhecimento da tela não pode ser concluído.",
-    "ru-RU": "Формат файла не поддерживается или поврежден, и распознавание экрана невозможно завершить.",
-    "ja-JP": "ファイル形式がサポートされていないか破損しているため、画面認識を完了できません。",
-    "de-DE": "Das Dateiformat wird nicht unterstützt oder ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden.",
-    "fr-FR": "Le format de fichier n'est pas pris en charge ou est endommagé et la reconnaissance d'écran ne peut pas être effectuée.",
+    "en-US": "The file format is not supported or the file is damaged, so visual recognition cannot be completed.",
+    "es-ES": "El formato de archivo no es compatible o está dañado, por lo que no se puede completar el reconocimiento visual.",
+    "ar-EG": "تنسيق الملف غير مدعوم أو تالف، ولا يمكن إكمال التعرف البصري.",
+    "pt-PT": "O formato do ficheiro não é suportado ou está danificado, pelo que não é possível concluir o reconhecimento visual.",
+    "ru-RU": "Формат файла не поддерживается или файл поврежден, поэтому визуальное распознавание невозможно завершить.",
+    "ja-JP": "ファイル形式がサポートされていないか破損しているため、画像認識を完了できません。",
+    "de-DE": "Das Dateiformat wird nicht unterstützt oder ist beschädigt, daher kann die visuelle Erkennung nicht abgeschlossen werden.",
+    "fr-FR": "Le format de fichier n'est pas pris en charge ou est endommagé ; la reconnaissance visuelle ne peut donc pas être effectuée.",
     "ko-KR": "지원하지 않는 파일 형식이거나 파일 형식이 손상되어 화면 인식이 완료되지 않습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3110-3135)"
     ],
-    "$id": 37519
+    "$id": 37519,
+    "$reviewed": {
+      "ar-EG": "67eb1b2e",
+      "de-DE": "235b1fd0",
+      "en-US": "9e296aa7",
+      "es-ES": "0e47c815",
+      "fr-FR": "a41f7572",
+      "ja-JP": "dd1e20c7",
+      "ko-KR": "678d0079",
+      "pt-PT": "f9481644",
+      "ru-RU": "d8cbbad7"
+    }
   },
   "需要更新应用后才能继续使用 AI 标签": {
     "en-US": "You need to update the app to continue using the AI tag",
@@ -729,7 +751,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2724-2731)"
     ],
-    "$id": 32695
+    "$id": 32695,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "本次视频分析前置处理耗时较长，画面识别已暂停，可稍后点击重试": {
     "en-US": "Video pre-processing took too long, so visual recognition has been paused. Click retry later.",

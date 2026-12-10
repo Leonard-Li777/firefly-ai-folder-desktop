@@ -13156,17 +13156,17 @@ export default {
     'Es konnte keine Verbindung zum lokalen KI-Engine-Dienst hergestellt werden. Bitte überprüfen Sie, ob die Engine ordnungsgemäß läuft',
   '37477': 'Mit der Standard-App öffnen',
   '37478': 'Datei konnte nicht geöffnet werden: {message}',
-  '37499': 'Komponente identifizieren, die nicht bereit ist: {count}',
-  '37500': 'Rückstand wurde ausgesetzt: {count}',
+  '37499': 'Erkennungskomponente nicht bereit: {count}',
+  '37500': 'Ausstehende Vervollständigung angehalten: {count}',
   '37502':
-    'Neue Dateien werden analysiert und die Hintergrundvervollständigung wird automatisch eingestellt.',
+    'Neue Dateien werden analysiert, und die Hintergrundvervollständigung tritt automatisch zurück.',
   '37503':
-    'Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.',
+    'Die Komponente zur visuellen Erkennung ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.',
   '37504': 'Die Hintergrundvervollständigung wurde manuell angehalten',
   '37518':
-    'Dieses Dateiformat wird derzeit nicht unterstützt und die Bildschirmerkennung kann nicht abgeschlossen werden.',
+    'Dieses Dateiformat wird derzeit nicht unterstützt, daher kann die visuelle Erkennung nicht abgeschlossen werden.',
   '37519':
-    'Das Dateiformat wird nicht unterstützt oder ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden.',
+    'Das Dateiformat wird nicht unterstützt oder ist beschädigt, daher kann die visuelle Erkennung nicht abgeschlossen werden.',
   '37520': 'Hervorgehoben',
   '37521': 'Nach Zeit',
   '37522': 'Alle Tags',
@@ -13226,30 +13226,30 @@ export default {
   '37645':
     'Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen',
   '37646':
-    'Sind Sie sicher, dass Sie {cost} Firefly nutzen möchten, um dauerhaft einen Geräteplatz hinzuzufügen? (Maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar)',
+    'Sind Sie sicher, dass Sie {cost} Firecores verbrauchen möchten, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 20 Geräte, nicht erstattungsfähig oder übertragbar)',
   '37647': '1 zusätzlicher permanenter Geräteplatz wurde erfolgreich erworben',
   '37648': 'Zum Kauf hinzufügen...',
-  '37649': 'Kaufen Sie dauerhafte Sitzplätze ({cost} Firefly)',
+  '37649': 'Dauerhaften Platz hinzukaufen ({cost} Firecores)',
   '37650':
-    'Das Lösen der Bindung der Maschine wird {cost} Glühwürmchen verzehren und den Maschinensitz sofort verlassen. Es wird nur vor dem Austausch oder der Außerbetriebnahme der Maschine empfohlen. Sind Sie sicher, dass Sie fortfahren möchten?',
-  '37651': 'Das Gerät wurde erfolgreich installiert und die Anmeldung ist abgeschlossen!',
+    'Das Aufheben der Bindung dieses Geräts verbraucht {cost} Firecores und gibt den Geräteplatz sofort frei. Dies wird nur vor dem Austausch oder der Stilllegung dieses Geräts empfohlen. Möchten Sie wirklich fortfahren?',
+  '37651': 'Geräteplatz erfolgreich zugewiesen und Anmeldung abgeschlossen!',
   '37652':
     'Das aktuelle Gerät befindet sich bereits im Sitzplatz und die Anmeldung ist abgeschlossen!',
   '37653':
     'Sie haben erfolgreich einen dauerhaften Geräteplatz erworben und Ihre Anmeldung abgeschlossen!',
   '37654': 'Permanente Plätze kaufen und anmelden...',
-  '37655': 'Kaufen Sie einen festen Platz und fahren Sie fort ({cost} Firefly)',
+  '37655': 'Dauerhaften Platz kaufen und fortfahren ({cost} Firecores)',
   '37656':
-    'Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).',
+    'Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, nicht erstattungsfähig oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).',
   '37657': 'Platz nehmen...',
-  '37658': 'Direkt sitzend (0 Glühwürmchen)',
-  '37659': 'Verwenden Sie {cost}, um die Bindung des alten Geräts an Firefox aufzuheben',
+  '37658': 'Platz direkt belegen (0 Firecores)',
+  '37659': '{cost} Firecores verbrauchen, um die Bindung des alten Geräts aufzuheben',
   '37660': 'Gerät entbinden',
   '37721': 'Keine IP, völlig anonym',
   '37722': '100 % Datenschutz und Sicherheit, der Code ist Open Source und überprüfbar',
   '37723': 'Verzeichnis erneut analysieren',
-  '37724': 'Analysieren {name}',
-  '37725': 'Analyseverzeichnis',
+  '37724': '{name} analysieren',
+  '37725': 'Verzeichnis analysieren',
   '37726': 'Dateien im gesamten Verzeichnis erneut analysieren',
   '38069': 'Vollständiges Prozessmanagement von Heimdekorationsprojekten',
   '38070':

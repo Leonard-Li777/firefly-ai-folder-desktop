@@ -34,7 +34,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(8493-8500)"],
-    "$id": 8461
+    "$id": 8461,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "音频文本": {
     "en-US": "Audio text",
@@ -1139,38 +1150,71 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(1366-1376)"
     ],
-    "$id": 37723
+    "$id": 37723,
+    "$reviewed": {
+      "ar-EG": "0d0c9d3a",
+      "de-DE": "7b341346",
+      "en-US": "419e8266",
+      "es-ES": "224af635",
+      "fr-FR": "6fdedb86",
+      "ja-JP": "7e6e60f5",
+      "ko-KR": "7c312870",
+      "pt-PT": "712a915b",
+      "ru-RU": "8bc6ded1"
+    }
   },
   "分析 {name}": {
     "en-US": "Analyze {name}",
     "es-ES": "Analizar {name}",
     "ar-EG": "تحليل {name}",
     "pt-PT": "Analisar {name}",
-    "ru-RU": "анализировать {name}",
+    "ru-RU": "Анализировать {name}",
     "ja-JP": "{name}を分析する",
-    "de-DE": "Analysieren {name}",
+    "de-DE": "{name} analysieren",
     "fr-FR": "Analyser {name}",
-    "ko-KR": "{name}를 분석하다",
+    "ko-KR": "{name} 분석",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(1412-1425)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4196-4209)"
     ],
-    "$id": 37724
+    "$id": 37724,
+    "$reviewed": {
+      "ar-EG": "f11d5df7",
+      "de-DE": "0a96bae7",
+      "en-US": "f4d7e0af",
+      "es-ES": "ce6d4381",
+      "fr-FR": "a6b38c22",
+      "ja-JP": "df811f67",
+      "ko-KR": "f139a645",
+      "pt-PT": "d8e1078b",
+      "ru-RU": "95101664"
+    }
   },
   "分析目录": {
-    "en-US": "Analysis directory",
-    "es-ES": "Directorio de análisis",
-    "ar-EG": "دليل التحليل",
-    "pt-PT": "Diretório de análise",
-    "ru-RU": "Каталог анализа",
-    "ja-JP": "分析ディレクトリ",
-    "de-DE": "Analyseverzeichnis",
-    "fr-FR": "Annuaire d'analyse",
-    "ko-KR": "분석 디렉토리",
+    "en-US": "Analyze directory",
+    "es-ES": "Analizar directorio",
+    "ar-EG": "تحليل الدليل",
+    "pt-PT": "Analisar diretório",
+    "ru-RU": "Анализировать каталог",
+    "ja-JP": "ディレクトリを分析",
+    "de-DE": "Verzeichnis analysieren",
+    "fr-FR": "Analyser le répertoire",
+    "ko-KR": "디렉터리 분석",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(1466-1474)"
     ],
-    "$id": 37725
+    "$id": 37725,
+    "$reviewed": {
+      "ar-EG": "c01e6d01",
+      "de-DE": "f9760b7d",
+      "en-US": "baf4b8fb",
+      "es-ES": "8b16ad75",
+      "fr-FR": "c2ccf048",
+      "ja-JP": "e87a7eba",
+      "ko-KR": "25791c46",
+      "pt-PT": "3c05151f",
+      "ru-RU": "cd192e20"
+    }
   },
   "队列排队中...": {
     "en-US": "The queue is queuing...",
@@ -1385,7 +1429,7 @@
     "en-US": "Reanalyze files in entire directory",
     "es-ES": "Volver a analizar archivos en todo el directorio",
     "ar-EG": "إعادة تحليل الملفات في الدليل بأكمله",
-    "pt-PT": "Reanalisar arquivos em todo o diretório",
+    "pt-PT": "Reanalisar ficheiros em todo o diretório",
     "ru-RU": "Повторный анализ файлов во всем каталоге",
     "ja-JP": "ディレクトリ全体のファイルを再分析する",
     "de-DE": "Dateien im gesamten Verzeichnis erneut analysieren",
@@ -1394,7 +1438,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4116-4132)"
     ],
-    "$id": 37726
+    "$id": 37726,
+    "$reviewed": {
+      "ar-EG": "4a820b86",
+      "de-DE": "6881cd2f",
+      "en-US": "c86918b9",
+      "es-ES": "a98863e7",
+      "fr-FR": "fe498c7e",
+      "ja-JP": "184b8655",
+      "ko-KR": "8c119bba",
+      "pt-PT": "14066081",
+      "ru-RU": "50f485b2"
+    }
   },
   "分析整个目录中的文件": {
     "en-US": "Analyze files in entire directory",
@@ -2676,6 +2731,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -3435,6 +3491,7 @@
       "en-US": "0803865a",
       "es-ES": "1fc1f538",
       "fr-FR": "29ad8981",
+      "ja-JP": "5f192ca9",
       "ko-KR": "2f910c93",
       "pt-PT": "1f0e233b",
       "ru-RU": "66bfe600"
@@ -6676,6 +6733,7 @@
       "en-US": "77b96fe8",
       "es-ES": "f006792c",
       "fr-FR": "90196a1f",
+      "ja-JP": "579f280b",
       "ko-KR": "5834eda8",
       "pt-PT": "9f1a5c10",
       "ru-RU": "8a1424f7"
