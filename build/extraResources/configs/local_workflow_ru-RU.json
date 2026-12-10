@@ -1223,6 +1223,20 @@
           "value": ".srt",
           "isActive": true,
           "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.video-production-common-7",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.video-production-common-8",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
         }
       ],
       "baseAIConfig": {
@@ -1253,16 +1267,18 @@
         "object_detection_pro"
       ],
       "extensionWeights": {
-        ".prproj": 0.1429,
-        ".drp": 0.1429,
-        ".aep": 0.1429,
-        ".fcpxml": 0.1429,
-        ".mp4": 0.0714,
-        ".mov": 0.0714,
-        ".mkv": 0.0714,
-        ".wav": 0.0714,
-        ".cube": 0.0714,
-        ".srt": 0.0714
+        ".prproj": 0.13,
+        ".drp": 0.13,
+        ".aep": 0.13,
+        ".fcpxml": 0.13,
+        ".mp4": 0.12,
+        ".mov": 0.1,
+        ".mkv": 0.06,
+        ".wav": 0.06,
+        ".cube": 0.05,
+        ".srt": 0.05,
+        ".jpg": 0.02,
+        ".png": 0.02
       },
       "configuredAt": 1762425600000
     },
@@ -1957,20 +1973,6 @@
       "customExcludeRules": [],
       "customIncludeRules": [
         {
-          "id": "builtin.workflow.newmedia-content-exclusive-1",
-          "type": "extension",
-          "value": ".aep",
-          "isActive": true,
-          "isSystem": true
-        },
-        {
-          "id": "builtin.workflow.newmedia-content-exclusive-2",
-          "type": "extension",
-          "value": ".prproj",
-          "isActive": true,
-          "isSystem": true
-        },
-        {
           "id": "builtin.workflow.newmedia-content-common-1",
           "type": "extension",
           "value": ".mp4",
@@ -2011,6 +2013,41 @@
           "value": ".psd",
           "isActive": true,
           "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.newmedia-content-common-7",
+          "type": "extension",
+          "value": ".aep",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.newmedia-content-common-8",
+          "type": "extension",
+          "value": ".prproj",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.newmedia-content-common-9",
+          "type": "extension",
+          "value": ".srt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.newmedia-content-common-10",
+          "type": "extension",
+          "value": ".wav",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.newmedia-content-common-11",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
         }
       ],
       "baseAIConfig": {
@@ -2020,7 +2057,7 @@
         "videoSoftTokenBudget": 48,
         "videoAsrDurationSec": 60,
         "videoAnalyzeDurationSec": 10800,
-        "audioAnalysisDurationSec": 0,
+        "audioAnalysisDurationSec": 90,
         "enableImageOcr": true,
         "ocrModelSize": "tiny",
         "maxContentSizeKb": 2048,
@@ -2041,14 +2078,17 @@
         "object_detection_pro"
       ],
       "extensionWeights": {
-        ".aep": 0.2,
-        ".prproj": 0.2,
-        ".mp4": 0.1,
-        ".png": 0.1,
-        ".jpg": 0.1,
-        ".mov": 0.1,
-        ".docx": 0.1,
-        ".psd": 0.1
+        ".mp4": 0.36,
+        ".mov": 0.08,
+        ".jpg": 0.14,
+        ".png": 0.12,
+        ".srt": 0.08,
+        ".wav": 0.06,
+        ".mp3": 0.06,
+        ".docx": 0.04,
+        ".psd": 0.02,
+        ".aep": 0.02,
+        ".prproj": 0.02
       },
       "configuredAt": 1762425600000
     },
@@ -5473,7 +5513,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.pm-product-workflow-exclusive-5",
+          "id": "builtin.workflow.pm-product-workflow-common-17",
           "type": "extension",
           "value": ".fig",
           "isActive": true,
@@ -7628,14 +7668,14 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.marketing-campaign-imc-exclusive-2",
+          "id": "builtin.workflow.marketing-campaign-imc-common-28",
           "type": "extension",
           "value": ".cdr",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.marketing-campaign-imc-exclusive-3",
+          "id": "builtin.workflow.marketing-campaign-imc-common-29",
           "type": "extension",
           "value": ".indd",
           "isActive": true,
@@ -7719,14 +7759,14 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.marketing-campaign-imc-exclusive-4",
+          "id": "builtin.workflow.marketing-campaign-imc-common-30",
           "type": "extension",
           "value": ".aep",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.marketing-campaign-imc-exclusive-5",
+          "id": "builtin.workflow.marketing-campaign-imc-common-31",
           "type": "extension",
           "value": ".prproj",
           "isActive": true,
@@ -7802,28 +7842,28 @@
         "object_detection_pro"
       ],
       "extensionWeights": {
-        ".pptx": 0.11,
+        ".pptx": 0.13,
         ".ppt": 0.03,
-        ".pdf": 0.09,
-        ".docx": 0.06,
+        ".pdf": 0.1,
+        ".docx": 0.07,
         ".doc": 0.02,
         ".xlsx": 0.06,
         ".xls": 0.02,
         ".csv": 0.02,
-        ".psd": 0.08,
-        ".ai": 0.05,
+        ".psd": 0.05,
+        ".ai": 0.03,
         ".eps": 0.01,
-        ".cdr": 0.02,
+        ".cdr": 0.01,
         ".indd": 0.01,
         ".svg": 0.02,
-        ".jpg": 0.07,
+        ".jpg": 0.08,
         ".jpeg": 0.03,
         ".png": 0.06,
         ".gif": 0.01,
         ".webp": 0.01,
         ".tif": 0.02,
         ".tiff": 0.01,
-        ".mp4": 0.05,
+        ".mp4": 0.06,
         ".mov": 0.02,
         ".avi": 0.01,
         ".aep": 0.01,
@@ -9245,14 +9285,14 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.freelance-business-delivery-exclusive-1",
+          "id": "builtin.workflow.freelance-business-delivery-common-21",
           "type": "extension",
           "value": ".fig",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.freelance-business-delivery-exclusive-2",
+          "id": "builtin.workflow.freelance-business-delivery-common-22",
           "type": "extension",
           "value": ".indd",
           "isActive": true,
@@ -9356,18 +9396,18 @@
         "password_vault_cracker"
       ],
       "extensionWeights": {
-        ".pdf": 0.2,
-        ".docx": 0.1,
+        ".pdf": 0.23,
+        ".docx": 0.13,
         ".doc": 0.02,
-        ".xlsx": 0.08,
+        ".xlsx": 0.1,
         ".xls": 0.01,
         ".pptx": 0.03,
         ".md": 0.02,
         ".txt": 0.02,
-        ".psd": 0.07,
-        ".ai": 0.05,
-        ".fig": 0.04,
-        ".indd": 0.02,
+        ".psd": 0.05,
+        ".ai": 0.03,
+        ".fig": 0.01,
+        ".indd": 0.01,
         ".svg": 0.02,
         ".png": 0.08,
         ".jpg": 0.06,
@@ -20112,14 +20152,14 @@
       ],
       "customIncludeRules": [
         {
-          "id": "builtin.workflow.screenshots-screenrecord-vault-exclusive-1",
+          "id": "builtin.workflow.screenshots-screenrecord-vault-common-10",
           "type": "extension",
           "value": ".png",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.screenshots-screenrecord-vault-exclusive-2",
+          "id": "builtin.workflow.screenshots-screenrecord-vault-common-11",
           "type": "extension",
           "value": ".jpg",
           "isActive": true,
@@ -20212,11 +20252,13 @@
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
-        ".png": 0.48,
-        ".jpg": 0.36,
-        ".gif": 0.08,
-        ".mp4": 0.05,
-        ".mov": 0.03
+        ".png": 0.36,
+        ".jpg": 0.22,
+        ".webp": 0.06,
+        ".gif": 0.06,
+        ".mp4": 0.18,
+        ".mkv": 0.06,
+        ".mov": 0.06
       },
       "configuredAt": 1762425600000
     },
@@ -20860,7 +20902,7 @@
       ],
       "customIncludeRules": [
         {
-          "id": "builtin.workflow.scanned-documents-vault-exclusive-1",
+          "id": "builtin.workflow.scanned-documents-vault-common-9",
           "type": "extension",
           "value": ".pdf",
           "isActive": true,
@@ -22126,7 +22168,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.career-jobhunt-portfolio-exclusive-1",
+          "id": "builtin.workflow.career-jobhunt-portfolio-common-8",
           "type": "extension",
           "value": ".pptx",
           "isActive": true,
@@ -22339,7 +22381,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.online-course-production-exclusive-1",
+          "id": "builtin.workflow.online-course-production-common-8",
           "type": "extension",
           "value": ".mkv",
           "isActive": true,
@@ -22353,7 +22395,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.online-course-production-exclusive-2",
+          "id": "builtin.workflow.online-course-production-common-9",
           "type": "extension",
           "value": ".pptx",
           "isActive": true,
@@ -22381,21 +22423,21 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.online-course-production-exclusive-3",
+          "id": "builtin.workflow.online-course-production-common-10",
           "type": "extension",
           "value": ".srt",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.online-course-production-exclusive-4",
+          "id": "builtin.workflow.online-course-production-common-11",
           "type": "extension",
           "value": ".wav",
           "isActive": true,
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.online-course-production-exclusive-5",
+          "id": "builtin.workflow.online-course-production-common-12",
           "type": "extension",
           "value": ".mp3",
           "isActive": true,
@@ -22625,7 +22667,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.livestream-creator-ops-exclusive-2",
+          "id": "builtin.workflow.livestream-creator-ops-common-8",
           "type": "extension",
           "value": ".csv",
           "isActive": true,
@@ -22639,7 +22681,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.livestream-creator-ops-exclusive-3",
+          "id": "builtin.workflow.livestream-creator-ops-common-9",
           "type": "extension",
           "value": ".psd",
           "isActive": true,
@@ -23389,7 +23431,7 @@
           "isSystem": true
         },
         {
-          "id": "builtin.workflow.study-tour-camp-organizer-exclusive-1",
+          "id": "builtin.workflow.study-tour-camp-organizer-common-9",
           "type": "extension",
           "value": ".pptx",
           "isActive": true,
