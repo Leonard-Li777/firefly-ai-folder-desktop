@@ -1342,6 +1342,20 @@ export function resolveAndMigrateDatabasePath(userDataPath: string, region?: App
  *
  * @returns 实际写入行数（被过滤的非受控码不计）
  */
+/**
+ * 单调递增的 zh-* 别名变更代际：仅当 seedTagAliasesSingleTable 在同步事务内实际新增或变更了 zh-* 别名时递增。
+ * 供 UI 切回 zh-* 时与 lastPinyinAliasEpoch 比对，避免无变更往返全库重算拼音 FTS。
+ */
+let zhAliasEpoch = 0
+
+export function getZhAliasEpoch(): number {
+  return zhAliasEpoch
+}
+
+export function resetZhAliasEpochForTest(): void {
+  zhAliasEpoch = 0
+}
+
 export function seedTagAliasesSingleTable(
   db: any,
   locale: string,
@@ -1415,6 +1429,7 @@ export function seedTagAliasesSingleTable(
       written++
     }
     if (changedZhCodes && changedZhCodes.size > 0) {
+      zhAliasEpoch += 1
       if (changedZhCodes.size > PINYIN_DIRTY_FULL_SCAN_THRESHOLD) {
         markAllFilesPinyinDirty(db)
       } else {

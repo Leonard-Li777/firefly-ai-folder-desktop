@@ -22,7 +22,10 @@ import {
   applySqliteConnectionPragmas,
   registerAnalysisSqlFunctions
 } from '../../database/database-service/sqlite-connection-setup'
-import { setDisplayLocaleReader } from '../../database/database-service/display-locale-seam'
+import {
+  applyDisplayLocaleSnapshot,
+  setDisplayLocaleReader
+} from '../../database/database-service/display-locale-seam'
 import { WriteSetBatchDispatcher, type WriteAckItem } from './write-set-batch-dispatcher'
 import type {
   WriterInMessage,
@@ -43,15 +46,65 @@ let db: Database.Database | null = null
 let dispatcher: WriteSetBatchDispatcher | null = null
 
 /** 汇总尾钩子累积桶（防抖在主进程宿主侧执行，子进程只做短暂聚合回传） */
-const tailHookAccumulator: WriterTailHookPayload = {
+const tailHookAccumulator: {
+  canonicalWakeups: string[]
+  workspaceDeletes: number[]
+  controlledCodesToHydrate: string[]
+} = {
   canonicalWakeups: [],
-  workspaceDeletes: []
+  workspaceDeletes: [],
+  controlledCodesToHydrate: []
 }
 let tailHookTimer: ReturnType<typeof setTimeout> | null = null
 const TAIL_HOOK_FLUSH_MS = 500
+const MAX_CONTROLLED_CODES_PER_TAIL_HOOK = 500
 
 function log(level: WriterLogLevel, msg: string, ctx?: unknown): void {
   parentPort?.postMessage({ type: 'LOG', level, msg, ctx })
+}
+
+/** 立即冲刷已累积的尾钩子（受控码按 ≤ 500 分片回传主进程） */
+function flushTailHookAccumulator(): void {
+  if (tailHookTimer) {
+    clearTimeout(tailHookTimer)
+    tailHookTimer = null
+  }
+  if (
+    tailHookAccumulator.canonicalWakeups.length === 0 &&
+    tailHookAccumulator.workspaceDeletes.length === 0 &&
+    tailHookAccumulator.controlledCodesToHydrate.length === 0
+  ) {
+    return
+  }
+  const canonicalWakeups = Array.from(new Set(tailHookAccumulator.canonicalWakeups))
+  const workspaceDeletes = Array.from(new Set(tailHookAccumulator.workspaceDeletes))
+  const controlledCodes = Array.from(new Set(tailHookAccumulator.controlledCodesToHydrate))
+  tailHookAccumulator.canonicalWakeups = []
+  tailHookAccumulator.workspaceDeletes = []
+  tailHookAccumulator.controlledCodesToHydrate = []
+
+  if (controlledCodes.length === 0) {
+    const payload: WriterTailHookPayload = {
+      canonicalWakeups,
+      workspaceDeletes,
+      cloudSyncDelayMs: 2000
+    }
+    parentPort?.postMessage({ type: 'TAIL_HOOK', payload })
+    return
+  }
+
+  for (let i = 0; i < controlledCodes.length; i += MAX_CONTROLLED_CODES_PER_TAIL_HOOK) {
+    const chunk = controlledCodes.slice(i, i + MAX_CONTROLLED_CODES_PER_TAIL_HOOK)
+    const isFirst = i === 0
+    const payload: WriterTailHookPayload = {
+      canonicalWakeups: isFirst ? canonicalWakeups : [],
+      workspaceDeletes: isFirst ? workspaceDeletes : [],
+      cloudSyncDelayMs:
+        isFirst && (canonicalWakeups.length > 0 || workspaceDeletes.length > 0) ? 2000 : undefined,
+      controlledCodesToHydrate: chunk
+    }
+    parentPort?.postMessage({ type: 'TAIL_HOOK', payload })
+  }
 }
 
 /** 短暂聚合回传尾钩子（避免高频刷 IPC） */
@@ -59,20 +112,7 @@ function scheduleTailHookFlush(): void {
   if (tailHookTimer) return
   tailHookTimer = setTimeout(() => {
     tailHookTimer = null
-    if (
-      tailHookAccumulator.canonicalWakeups.length === 0 &&
-      tailHookAccumulator.workspaceDeletes.length === 0
-    ) {
-      return
-    }
-    const payload: WriterTailHookPayload = {
-      canonicalWakeups: Array.from(new Set(tailHookAccumulator.canonicalWakeups)),
-      workspaceDeletes: Array.from(new Set(tailHookAccumulator.workspaceDeletes)),
-      cloudSyncDelayMs: 2000
-    }
-    tailHookAccumulator.canonicalWakeups = []
-    tailHookAccumulator.workspaceDeletes = []
-    parentPort?.postMessage({ type: 'TAIL_HOOK', payload })
+    flushTailHookAccumulator()
   }, TAIL_HOOK_FLUSH_MS)
   tailHookTimer.unref?.()
 }
@@ -89,8 +129,12 @@ function handleInit(msg: Extract<WriterInMessage, { type: 'INIT' }>): void {
     dispatcher = null
   }
 
-  // FTS 展示 locale 经握手显式注入（S0 边界裁决：子进程严禁读 electron-conf）
-  setDisplayLocaleReader(() => msg.displayLocale)
+  // FTS 展示 locale 与单调代际经握手显式注入（S0 边界裁决：子进程严禁读 electron-conf）
+  if (typeof msg.localeEpoch === 'number') {
+    applyDisplayLocaleSnapshot(msg.displayLocale, msg.localeEpoch)
+  } else {
+    setDisplayLocaleReader(() => msg.displayLocale)
+  }
 
   db = new Database(msg.dbPath)
   registerAnalysisSqlFunctions(db)
@@ -119,6 +163,11 @@ function handleInit(msg: Extract<WriterInMessage, { type: 'INIT' }>): void {
     onWorkspaceDeletes: ids => {
       tailHookAccumulator.workspaceDeletes.push(...ids)
       scheduleTailHookFlush()
+    },
+    onControlledCodesPersisted: codes => {
+      if (codes.length === 0) return
+      tailHookAccumulator.controlledCodesToHydrate.push(...codes)
+      scheduleTailHookFlush()
     }
   })
 
@@ -129,6 +178,16 @@ function handleMessage(msg: WriterInMessage): void {
   switch (msg.type) {
     case 'INIT': {
       handleInit(msg)
+      break
+    }
+    case 'SET_DISPLAY_LOCALE': {
+      const applied = applyDisplayLocaleSnapshot(msg.displayLocale, msg.localeEpoch)
+      if (!applied) {
+        log(
+          'debug',
+          `[DbWriterProcess] 忽略过期 SET_DISPLAY_LOCALE (locale=${msg.displayLocale}, epoch=${msg.localeEpoch})`
+        )
+      }
       break
     }
     case 'WRITE_SET': {
@@ -220,6 +279,7 @@ function shutdown(): void {
       .flush()
       .then(() => {
         dispatcher?.flushTailHooks()
+        flushTailHookAccumulator()
       })
       .catch(err => {
         log('warn', '[DbWriterProcess] SHUTDOWN 冲刷写集失败:', err)

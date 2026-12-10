@@ -8,6 +8,7 @@ import {
   TAG_PROVENANCE_GROUPS,
   getCanonicalConceptName,
   isTagAdmissible,
+  isControlledTagCode,
   normalizeFileExtension,
   coalesceTagIntervals,
   computeMedianChunkSpanSec,
@@ -32,6 +33,7 @@ import {
 } from '../../../../utils/text-compressor'
 import { buildPinyinIndexRow, computePinyinSrcHash } from '../../../utils/pinyin-text'
 
+import { getActiveControlledPreResolveHooks } from '@firefly/core-engine'
 import { FileQueryMixin } from './file-query'
 import { MAX_SEGMENT_ATTEMPTS, type VideoCoverageStats } from './shared'
 
@@ -65,6 +67,7 @@ export class FileVideoMixin extends FileQueryMixin {
         meta = excluded.meta,
         sampling_interval_seconds = excluded.sampling_interval_seconds
     `)
+    const persistedControlledCodes = new Set<string>()
     this.db.transaction(() => {
       for (const c of chunks) {
         const parsedMeta =
@@ -96,10 +99,16 @@ export class FileVideoMixin extends FileQueryMixin {
           c.chunkIndex,
           c.startSec,
           c.endSec,
-          parsedMeta
+          parsedMeta,
+          persistedControlledCodes
         )
       }
     })()
+    if (persistedControlledCodes.size > 0) {
+      getActiveControlledPreResolveHooks()?.onControlledCodesPersisted?.(
+        Array.from(persistedControlledCodes)
+      )
+    }
   }
 
   /**
@@ -129,6 +138,7 @@ export class FileVideoMixin extends FileQueryMixin {
         meta = excluded.meta,
         sampling_interval_seconds = excluded.sampling_interval_seconds
     `)
+    const persistedControlledCodes = new Set<string>()
     this.db.transaction(() => {
       deleteStmt.run(fileFingerprint, startSec, endSec)
       this.deleteChunkTagsInRange(fileFingerprint, startSec, endSec)
@@ -162,10 +172,16 @@ export class FileVideoMixin extends FileQueryMixin {
           c.chunkIndex,
           c.startSec,
           c.endSec,
-          parsedMeta
+          parsedMeta,
+          persistedControlledCodes
         )
       }
     })()
+    if (persistedControlledCodes.size > 0) {
+      getActiveControlledPreResolveHooks()?.onControlledCodesPersisted?.(
+        Array.from(persistedControlledCodes)
+      )
+    }
   }
 
   /**
@@ -262,7 +278,8 @@ export class FileVideoMixin extends FileQueryMixin {
     chunkIndex: number,
     startSec: number,
     endSec: number,
-    meta: Record<string, any>
+    meta: Record<string, any>,
+    persistedControlledCodes?: Set<string>
   ): void {
     const visualTags = Array.isArray(meta?.visual_tags) ? meta.visual_tags : []
     if (visualTags.length === 0) return
@@ -305,6 +322,9 @@ export class FileVideoMixin extends FileQueryMixin {
           startSec,
           endSec
         )
+        if (persistedControlledCodes && isControlledTagCode(tagCode)) {
+          persistedControlledCodes.add(tagCode)
+        }
       }
     } catch (err) {
       logger.warn(

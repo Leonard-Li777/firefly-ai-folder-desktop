@@ -58,10 +58,14 @@ export interface AnalysisDbWriterProcessDeps {
   getDbPath: () => string
   /** FTS 展示 locale 快照读取（经 INIT 握手显式下发子进程） */
   getDisplayLocale: () => string
+  /** 当前展示语种单调代际读取（经 INIT 握手显式下发子进程，供旧 epoch 丢弃） */
+  getDisplayLocaleEpoch?: () => number
   /** 写集回执上抛（调用方接回 workerBridge.sendWriteAck 闭环） */
   onWriteAck?: (ack: WriteAckItem) => void
   /** COMMIT 尾钩子上抛（canonicalMaintenance / cloudSync 驻留主进程） */
   onTailHook?: (payload: WriterTailHookPayload) => void
+  /** 写进程任意重启（含崩溃重启与主动重启）重新 READY 时的回调（时机 ② 补译收口） */
+  onWriterRestarted?: () => void
   /** 批级量化指标上抛（工单 05 ≤10ms 验收采集） */
   onBatchMetrics?: (metrics: WriterBatchMetrics) => void
   /**
@@ -129,6 +133,7 @@ export class AnalysisDbWriterProcess {
   private child: UtilityProcess | null = null
   private state: WriterProcessState = 'idle'
   private restartCount = 0
+  private hasBeenReadyOnce = false
   private restartTimer: ReturnType<typeof setTimeout> | null = null
   private readyTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -212,7 +217,8 @@ export class AnalysisDbWriterProcess {
     child.postMessage({
       type: 'INIT',
       dbPath: this.deps.getDbPath(),
-      displayLocale: this.deps.getDisplayLocale()
+      displayLocale: this.deps.getDisplayLocale(),
+      localeEpoch: this.deps.getDisplayLocaleEpoch?.() ?? 0
     } satisfies WriterInMessage)
 
     this.readyTimer = setTimeout(() => {
@@ -229,6 +235,23 @@ export class AnalysisDbWriterProcess {
     this.readyTimer.unref?.()
 
     return true
+  }
+
+  /** 广播展示语种变更至常驻写进程（携带单调 localeEpoch，子进程严格丢弃旧代际乱序消息） */
+  updateDisplayLocale(displayLocale: string, localeEpoch: number): void {
+    if (this.state === 'disposed' || this.state === 'exhausted') return
+    const msg: WriterInMessage = {
+      type: 'SET_DISPLAY_LOCALE',
+      displayLocale,
+      localeEpoch
+    }
+    if (this.state === 'ready' && this.child) {
+      this.postToChild(msg)
+      return
+    }
+    if (this.state === 'starting' || this.state === 'crashed') {
+      this.outbox.push(msg)
+    }
   }
 
   /** 投递单个文件写集（bridge WRITE_SET 数据面唯一入口；不可用时显式降级留痕） */
@@ -499,10 +522,23 @@ export class AnalysisDbWriterProcess {
         // R1 盲审发现 8 + R2 建议 4：仅 starting 态可接受 READY——
         // disposed / crashed（ready_timeout kill 后迟到 READY）/ exhausted 一律严禁复活状态机
         if (this.state !== 'starting') return
+        const isRestart = this.hasBeenReadyOnce
+        this.hasBeenReadyOnce = true
         this.state = 'ready'
         this.restartCount = 0
         logger.info(LogCategory.ANALYSIS_QUEUE, `[DbWriterProcess] 写进程就绪 (pid=${msg.pid})`)
         this.flushCrashOrphansAndOutbox()
+        if (isRestart) {
+          try {
+            this.deps.onWriterRestarted?.()
+          } catch (err) {
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              '[DbWriterProcess] onWriterRestarted 回调异常:',
+              err
+            )
+          }
+        }
         break
       }
       case 'WRITE_ACK': {

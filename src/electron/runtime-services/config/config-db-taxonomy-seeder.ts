@@ -1,15 +1,52 @@
-import { LogCategory, logger, isControlledTagCode } from '@firefly/shared'
+import { LogCategory, logger, isControlledTagCode, normalizeLocaleTag } from '@firefly/shared'
+import {
+  onOmniReadyResetPreResolver,
+  onSemanticPackVersionChangedResetPreResolver
+} from '@firefly/core-engine'
 import type Database from 'better-sqlite3'
 import { databaseService } from '../database/database-service'
-import { normalizeSupportedLocale, seedTagAliasesSingleTable } from '../database/database'
+import {
+  getDisplayLocaleEpoch,
+  readDisplayLocale
+} from '../database/database-service/display-locale-seam'
+import {
+  getZhAliasEpoch,
+  normalizeSupportedLocale,
+  seedTagAliasesSingleTable
+} from '../database/database'
+import {
+  markAllFilesPinyinDirty,
+  markFilesPinyinDirtyForTagCodes,
+  PINYIN_DIRTY_FULL_SCAN_THRESHOLD
+} from '../database/fts-projection'
 import { omniClient, OmniTagAliasRow } from '../../services/omni-client'
 import type {
   ConfigDbTaxonomyHost,
+  HydrationDeltaResult,
   TaxonomyAliasHydrateOptions,
   TaxonomySeedAttemptOutcome
 } from './config-db-host'
 
 export const TAXONOMY_RETRY_DELAYS_MS = [1000, 4000, 16000] as const
+/** 差集补译分片上限（Spec §2.2：≤ 500 码/批） */
+export const HYDRATION_CHUNK_SIZE = 500
+/** pendingLocales 单次恢复周期最大重试次数（超限移出记 warn，等待下一生命周期事件重置） */
+export const PENDING_LOCALE_MAX_RETRIES = 3
+/** 读修复专用熔断窗口（5s），与写侧 writePreResolveUnavailableUntil 物理隔离 */
+export const READ_REPAIR_BREAKER_DURATION_MS = 5_000
+/** tag_paths 全量扫描退化阈值（Spec §2.2：≥ 5,000 行退化为仅扫描活跃文件引用的 leaf_code） */
+export const TAG_PATHS_FULL_SCAN_THRESHOLD = 5_000
+
+/**
+ * 解析目标补译语种：保留合法 BCP 47（含 zh-TW 等），仅对非法/缺失/und 回退 normalizeSupportedLocale。
+ */
+function resolveHydrationLocale(locale?: string | null): string {
+  const normalized = normalizeLocaleTag(locale)
+  if (normalized && normalized !== 'und') {
+    return normalized
+  }
+  return normalizeSupportedLocale(locale ?? 'zh-CN')
+}
 
 export function isModuleNotInstalledFailure(err?: unknown): boolean {
   const lastErr = omniClient.getLastTaxonomyAliasesError?.()
@@ -33,8 +70,7 @@ export function isModuleNotInstalledFailure(err?: unknown): boolean {
 
 /**
  * R2-4 成对规范名三步 Upsert（单事务，防 uq_tag_aliases_one_canonical 撞约束）：
- * ① 规范名写入前降级同 (locale,tag_code) 旧规范名；② 规范名 ON CONFLICT 保 count 不回退；
- * ③ 同义词冲突绝不降级既有规范名。所有 tag_code 经受控前缀过滤（撞 CHECK 物理免疫 _ext/user）。
+ * 底层收口至 seedTagAliasesSingleTable，zh-* 新增/变更别名在同一同步 SQLite 事务内原子标脏 pinyin_state = 0 并递增 zhAliasEpoch。
  */
 export function seedAliasRowsToSingleTable(
   db: Database.Database,
@@ -55,11 +91,33 @@ export function seedAliasRowsToSingleTable(
 }
 
 /**
+ * 检测到 semantic.pack 版本变更并完成回源后，同步清空正负缓存与读修复 unresolvableCodes。
+ */
+export function handleSemanticPackVersionChange(
+  host: ConfigDbTaxonomyHost,
+  nextVersion: string | null | undefined
+): boolean {
+  const trimmed = typeof nextVersion === 'string' ? nextVersion.trim() : ''
+  if (!trimmed) return false
+  const prev = host.getLastSemanticPackVersion?.() ?? null
+  if (prev === trimmed) return false
+  host.setLastSemanticPackVersion?.(trimmed)
+  if (prev !== null) {
+    host.getUnresolvableCodeCache().clear()
+    onSemanticPackVersionChangedResetPreResolver()
+    logger.info(
+      LogCategory.CONFIG,
+      `ConfigDbManager: 检测到 semantic.pack 版本变更 (${prev} -> ${trimmed})，已清空正负缓存与 unresolvableCodes`
+    )
+    return true
+  }
+  return false
+}
+
+/**
  * 分表初值灌表（主设计 §2/§7）：
- * - 仅当目标语言分表**首次创建**（表为空）时，以 `source=dimension,tag` 拉受控分类树全集建表；
- * - 分表已有数据（含运行时动态/_ext 词）一律幂等跳过，绝不回源——防止启动重复请求 Omni、
- *   也防止把其它语言分表的运行时词倒灌进来。
- * 分类树外的词库开放概念不在启动期灌入（防 13 万词膨胀），由运行时「首见回源」按需补镜像。
+ * - 仅当目标语言在 tag_aliases 中尚无记录时拉受控分类树全集；
+ * - 已有数据一律幂等跳过，并挂起活跃受控码差集补译。
  */
 export async function seedTagAliasesLangTable(
   host: ConfigDbTaxonomyHost,
@@ -77,7 +135,7 @@ export async function triggerEmptyTableSelfHeal(host: ConfigDbTaxonomyHost): Pro
   const db = databaseService.db
   if (!db) return
   const currentLanguage = host.getCurrentLanguage()
-  const safeLocale = normalizeSupportedLocale(currentLanguage)
+  const safeLocale = resolveHydrationLocale(currentLanguage)
   const existingCnt =
     (
       db.prepare(`SELECT COUNT(*) AS cnt FROM tag_aliases WHERE locale = ?`).get(safeLocale) as
@@ -98,7 +156,7 @@ export async function seedTagAliasesWithBoundedRetry(
 ): Promise<void> {
   host.clearTaxonomyRetryTimer()
   const startEpoch = host.getTaxonomySeedEpoch()
-  const safeLocale = normalizeSupportedLocale(language)
+  const safeLocale = resolveHydrationLocale(language)
   const outcome = await seedTagAliasesLangTableInternal(host, db, safeLocale, {
     timeoutMs: 3000,
     retries: 0,
@@ -172,7 +230,7 @@ export async function seedTagAliasesLangTableInternal(
   language: string,
   options?: TaxonomyAliasHydrateOptions
 ): Promise<TaxonomySeedAttemptOutcome> {
-  const safeLocale = normalizeSupportedLocale(language)
+  const safeLocale = resolveHydrationLocale(language)
   const startEpoch = host.getTaxonomySeedEpoch()
   const singleFlightKey = `${startEpoch}:${safeLocale}`
   const inFlightSeedPromises = host.getInFlightSeedPromises()
@@ -212,9 +270,6 @@ export async function runSeedTagAliasesLangTable(
       LogCategory.CONFIG,
       `ConfigDbManager: tag_aliases[${safeLocale}] 已有 ${existingCnt} 行，跳过初值灌表`
     )
-    // 已有基础种子时仍需补译本库活跃但缺该 locale 规范名的受控码（切语言 <1ms 差集）。
-    // ⚠️ 启动瞬间 Omni 尚未监听（ECONNREFUSED），此处只登记挂起、不发请求：
-    //    由 Omni 就绪事件驱动 requestActiveControlledCodesHydration 一次性差集回源并落库。
     requestActiveControlledCodesHydration(host, safeLocale)
     return { succeeded: true, stopRetry: false }
   }
@@ -276,43 +331,144 @@ export async function runSeedTagAliasesLangTable(
   if (startEpoch !== host.getTaxonomySeedEpoch()) {
     return { succeeded: false, stopRetry: true }
   }
-  // 基础种子后补译本库已挂载活跃码（切语言场景）；此时 Omni 已实证可用，闸门直接放行
+  // 时机 ①：排在 seedTagAliasesSingleTable 创世播种完成之后，此时 Omni 已实证可用
   host.setAliasHydrationGateOpen(true)
   await ensureActiveControlledCodesHydrated(host, db, safeLocale, options)
   return { succeeded: true, stopRetry: false }
 }
 
 /**
- * Omni 就绪（首次启动 / 崩溃重启 / 实例接管）后放行受控码补译，并冲刷启动期挂起的语种。
- *
- * 为什么不在启动期直接补译：启动瞬间 Omni 尚未监听（ECONNREFUSED / fetch failed），
- * 而该链路自带 bypassEnsureRunning 不会主动拉起引擎，等于每次启动都白打一次 530 码批次请求；
- * 改由本事件驱动后，「启动一次 → 就绪后补一次 → 差集归零」，后续启动零请求。
+ * 登记失败语种入 pendingLocales，并在单次恢复周期内强制执行最多 3 次重试上限：
+ * 超限时移出 pendingLocales 并输出 warn 日志（等待下一生命周期事件重置）。
  */
-export async function onOmniAliasHydrationReady(host: ConfigDbTaxonomyHost): Promise<void> {
-  host.setAliasHydrationGateOpen(true)
-  const db = databaseService.db
-  if (!db) return
-  const pendingLocales = host.getPendingAliasHydrationLocales()
-  const locales = new Set(pendingLocales)
-  pendingLocales.clear()
-  // 当前语言始终补一次：兼容「从未触发过 seed」的边缘时序（差集为空时零请求）
-  locales.add(normalizeSupportedLocale(host.getCurrentLanguage()))
-  for (const locale of locales) {
-    const succeeded = await hydrateActiveControlledCodes(host, locale)
-    if (succeeded) continue
-    pendingLocales.add(locale)
+export function recordPendingLocaleFailure(host: ConfigDbTaxonomyHost, locale: string): boolean {
+  const safeLocale = resolveHydrationLocale(locale)
+  const pendingLocales = host.getPendingAliasHydrationLocales?.()
+  const retryCounts = host.getPendingAliasHydrationRetryCounts?.()
+  const nextCount = (retryCounts?.get(safeLocale) ?? 0) + 1
+  if (nextCount >= PENDING_LOCALE_MAX_RETRIES) {
+    pendingLocales?.delete(safeLocale)
+    retryCounts?.set(safeLocale, nextCount)
     logger.warn(
       LogCategory.CONFIG,
-      `ConfigDbManager: ${locale} 受控码补译未完成，已挂起至下一次 Omni 就绪事件重试`
+      `ConfigDbManager: ${safeLocale} 受控码补译连续失败已达上限 (${PENDING_LOCALE_MAX_RETRIES} 次)，已移出 pendingLocales 等待下一生命周期事件重置`
     )
+    return false
+  }
+  retryCounts?.set(safeLocale, nextCount)
+  pendingLocales?.add(safeLocale)
+  return true
+}
+
+/**
+ * 生命周期事件（切语种 / Omni 重启恢复）重置 pendingLocales 重试计数。
+ */
+export function resetPendingLocaleRetryCounts(host: ConfigDbTaxonomyHost, locale?: string): void {
+  const retryCounts = host.getPendingAliasHydrationRetryCounts?.()
+  if (!retryCounts) return
+  if (locale) {
+    retryCounts.delete(resolveHydrationLocale(locale))
+  } else {
+    retryCounts.clear()
   }
 }
 
 /**
+ * 时机 ④：Omni 恢复就绪后放行受控码补译：
+ * - 同步清空 negativeCache 与双熔断器（readRepairUnavailableUntil / writePreResolveUnavailableUntil 与连续失败计数）；
+ * - 冲刷 pendingLocales（单次恢复周期最多重试 3 次，超限移出记 warn）。
+ */
+export async function onOmniAliasHydrationReady(host: ConfigDbTaxonomyHost): Promise<void> {
+  host.setAliasHydrationGateOpen(true)
+  host.setReadRepairUnavailableUntil?.(0)
+  onOmniReadyResetPreResolver()
+
+  const db = databaseService.db
+  if (!db) return
+  const pendingLocales = host.getPendingAliasHydrationLocales()
+  const retryCounts = host.getPendingAliasHydrationRetryCounts?.()
+  const locales = new Set(pendingLocales)
+  pendingLocales.clear()
+  // 当前语言始终补一次：兼容「从未触发过 seed」或之前超限移出后由新一轮 Omni 就绪事件重新自愈的场景
+  const currentLocale = resolveHydrationLocale(host.getCurrentLanguage())
+  locales.add(currentLocale)
+  // 若当前语种之前因超限移出，新一次 Omni 就绪生命周期事件重置其计数以允许重新自愈
+  if ((retryCounts?.get(currentLocale) ?? 0) >= PENDING_LOCALE_MAX_RETRIES) {
+    retryCounts?.delete(currentLocale)
+  }
+
+  for (const locale of locales) {
+    const succeeded = await hydrateActiveControlledCodes(host, locale)
+    if (succeeded) {
+      retryCounts?.delete(locale)
+      continue
+    }
+    const kept = recordPendingLocaleFailure(host, locale)
+    if (kept) {
+      logger.warn(
+        LogCategory.CONFIG,
+        `ConfigDbManager: ${locale} 受控码补译未完成，已挂起至下一次 Omni 就绪事件重试`
+      )
+    }
+  }
+}
+
+/**
+ * 切至 zh-* 语种时，在补译完成回调内按 lastPinyinAliasEpoch 判断是否需对受控码关联文件分片标脏 pinyin_state = 0：
+ * - 避免 zh-CN ↔ en-US 无变更往返反复全库重算；
+ * - 若离开 zh-* 期间有新 zh-* 别名写入或发生 zh-CN ↔ zh-TW 切换，则原子标脏受控码关联文件。
+ */
+export function reconcileZhPinyinAfterLocaleSwitch(
+  host: ConfigDbTaxonomyHost,
+  db: Database.Database,
+  targetLocale: string
+): boolean {
+  const safeLocale = resolveHydrationLocale(targetLocale)
+  if (!safeLocale.toLowerCase().startsWith('zh')) {
+    return false
+  }
+  const currentZhEpoch = getZhAliasEpoch()
+  const lastEpoch = host.getLastPinyinAliasEpoch?.() ?? -1
+  const lastZhLocale = host.getLastPinyinZhLocale?.() ?? null
+
+  if (lastEpoch === currentZhEpoch && lastZhLocale === safeLocale) {
+    return false
+  }
+
+  // 首次初始化建立基线或检测到 epoch / zh 变体变化时标脏受控码关联文件
+  const activeControlledRows = db
+    .prepare(
+      `SELECT DISTINCT code FROM (
+         SELECT tag_code AS code FROM file_tag_relations
+         WHERE tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*'
+         UNION
+         SELECT tag_code AS code FROM file_chunk_tags
+         WHERE tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*'
+       )`
+    )
+    .all() as Array<{ code: string }>
+
+  let dirtied = false
+  if (activeControlledRows.length > PINYIN_DIRTY_FULL_SCAN_THRESHOLD) {
+    dirtied = markAllFilesPinyinDirty(db) > 0
+  } else if (activeControlledRows.length > 0) {
+    dirtied =
+      markFilesPinyinDirtyForTagCodes(
+        db,
+        activeControlledRows.map(r => r.code)
+      ) > 0
+  }
+
+  host.setLastPinyinAliasEpoch?.(currentZhEpoch)
+  host.setLastPinyinZhLocale?.(safeLocale)
+  return dirtied
+}
+
+/**
  * 补译当前已挂载但本语言缺规范名的受控码（差集回源 + canonical 行落 tag_aliases）。
- * 幂等：差集为空时零请求；单飞保证 onInstanceChanged 与 pull 双通路不会并发重复回源。
- * @returns 是否已达成「无待补译差集」终态（失败返回 false，供调用方重新挂起）
+ * 实施 per-locale singleflight + 原子 trailing `dirty` 重武装：
+ * - 在途期间再次触发时置位 `dirty = true` 并复用在途 Promise；
+ * - `finally` 内清理 `inFlight` 前原子消费 `dirty`，并在重试瞬间重新读取最新 `readDisplayLocale()` 与 `getDisplayLocaleEpoch()` 启动下一轮。
  */
 export async function hydrateActiveControlledCodes(
   host: ConfigDbTaxonomyHost,
@@ -320,15 +476,48 @@ export async function hydrateActiveControlledCodes(
 ): Promise<boolean> {
   const db = databaseService.db
   if (!db) return false
-  const safeLocale = normalizeSupportedLocale(language ?? host.getCurrentLanguage())
+  const safeLocale = resolveHydrationLocale(language ?? host.getCurrentLanguage())
   const inFlightAliasHydration = host.getInFlightAliasHydration()
   const existing = inFlightAliasHydration.get(safeLocale)
-  if (existing) return existing
-  const task = ensureActiveControlledCodesHydrated(host, db, safeLocale).finally(() => {
-    if (inFlightAliasHydration.get(safeLocale) === task) {
-      inFlightAliasHydration.delete(safeLocale)
-    }
-  })
+  if (existing) {
+    host.setActiveHydrationDirtyFlag?.(true)
+    return existing
+  }
+
+  const task = ensureActiveControlledCodesHydrated(host, db, safeLocale)
+    .then(succeeded => {
+      if (succeeded && safeLocale.toLowerCase().startsWith('zh')) {
+        try {
+          reconcileZhPinyinAfterLocaleSwitch(host, db, safeLocale)
+        } catch (err) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `ConfigDbManager: 切至 ${safeLocale} 后同步拼音标脏异常（不阻断补译）:`,
+            err
+          )
+        }
+      }
+      return succeeded
+    })
+    .finally(() => {
+      // 原子消费 trailing dirty（在清理 inFlight 前读取并复位，严禁闭包捕获首次触发的旧语种）
+      const shouldRearm = Boolean(host.getActiveHydrationDirtyFlag?.())
+      host.setActiveHydrationDirtyFlag?.(false)
+      if (inFlightAliasHydration.get(safeLocale) === task) {
+        inFlightAliasHydration.delete(safeLocale)
+      }
+      if (shouldRearm) {
+        const latestLocale = resolveHydrationLocale(
+          readDisplayLocale() || host.getCurrentLanguage()
+        )
+        const latestEpoch = getDisplayLocaleEpoch()
+        logger.debug(
+          LogCategory.CONFIG,
+          `ConfigDbManager: 消费 trailing dirty，按最新语种重武装补译 (locale=${latestLocale}, localeEpoch=${latestEpoch})`
+        )
+        void hydrateActiveControlledCodes(host, latestLocale)
+      }
+    })
   inFlightAliasHydration.set(safeLocale, task)
   return task
 }
@@ -340,7 +529,7 @@ export function requestActiveControlledCodesHydration(
   host: ConfigDbTaxonomyHost,
   locale: string
 ): void {
-  const safeLocale = normalizeSupportedLocale(locale)
+  const safeLocale = resolveHydrationLocale(locale)
   const pendingLocales = host.getPendingAliasHydrationLocales()
   if (!host.isAliasHydrationGateOpen()) {
     pendingLocales.add(safeLocale)
@@ -351,34 +540,55 @@ export function requestActiveControlledCodesHydration(
     return
   }
   void hydrateActiveControlledCodes(host, safeLocale).then(succeeded => {
-    if (!succeeded) pendingLocales.add(safeLocale)
+    if (!succeeded) {
+      recordPendingLocaleFailure(host, safeLocale)
+    } else {
+      host.getPendingAliasHydrationRetryCounts?.().delete(safeLocale)
+    }
   })
 }
 
 /**
- * Issue 02 Step 5：切语言后 < 1ms 精准补译活跃受控码。
- * 经 tag_path_ancestors 单句 SQL 提取本库已挂载、但新 locale 尚缺 is_canonical=1 的受控码，
- * 一次性向 Omni 批量拉取规范名落单表（仅差集，绝不 13 万全库膨胀）。
- * @returns 是否已达成终态（差集为空或成功落库）
+ * 扫描四源 UNION 活跃受控码并显式前置受控前缀过滤：
+ * 1) file_tag_relations.tag_code
+ * 2) file_chunk_tags.tag_code
+ * 3) tag_path_ancestors.ancestor_code
+ * 4) tag_paths.leaf_code（tag_paths < 5,000 行全量纳入；≥ 5,000 行退化为仅扫描活跃文件引用的 leaf_code）
  */
-export async function ensureActiveControlledCodesHydrated(
-  host: ConfigDbTaxonomyHost,
+export function collectMissingActiveControlledCodes(
   db: Database.Database,
-  safeLocale: string,
-  options?: TaxonomyAliasHydrateOptions
-): Promise<boolean> {
-  // 单句 UNION 合并文件级 tag_path_ancestors 与视频时间轴 file_chunk_tags 中的受控码，
-  // 切语言时由 SQLite 直接去重差集补译，避免画面时间轴回退显示落库时的中文名
-  const missing = db
+  safeLocale: string
+): string[] {
+  const tagPathsCnt =
+    (db.prepare(`SELECT COUNT(*) AS cnt FROM tag_paths`).get() as { cnt: number } | undefined)
+      ?.cnt ?? 0
+
+  const tagPathsBranch =
+    tagPathsCnt >= TAG_PATHS_FULL_SCAN_THRESHOLD
+      ? `SELECT tp.leaf_code AS code
+         FROM tag_paths tp
+         JOIN file_tag_relations ftr ON ftr.path_id = tp.path_id
+         WHERE (tp.leaf_code GLOB 'omw.*' OR tp.leaf_code GLOB 'hownet.*' OR tp.leaf_code GLOB 'builtin.*')`
+      : `SELECT tp.leaf_code AS code
+         FROM tag_paths tp
+         WHERE (tp.leaf_code GLOB 'omw.*' OR tp.leaf_code GLOB 'hownet.*' OR tp.leaf_code GLOB 'builtin.*')`
+
+  const rows = db
     .prepare(
       `SELECT DISTINCT active.code AS code FROM (
-         SELECT tpa.ancestor_code AS code
-         FROM tag_path_ancestors tpa
-         WHERE (tpa.ancestor_code GLOB 'omw.*' OR tpa.ancestor_code GLOB 'hownet.*' OR tpa.ancestor_code GLOB 'builtin.*')
+         SELECT ftr.tag_code AS code
+         FROM file_tag_relations ftr
+         WHERE (ftr.tag_code GLOB 'omw.*' OR ftr.tag_code GLOB 'hownet.*' OR ftr.tag_code GLOB 'builtin.*')
          UNION
          SELECT fct.tag_code AS code
          FROM file_chunk_tags fct
          WHERE (fct.tag_code GLOB 'omw.*' OR fct.tag_code GLOB 'hownet.*' OR fct.tag_code GLOB 'builtin.*')
+         UNION
+         SELECT tpa.ancestor_code AS code
+         FROM tag_path_ancestors tpa
+         WHERE (tpa.ancestor_code GLOB 'omw.*' OR tpa.ancestor_code GLOB 'hownet.*' OR tpa.ancestor_code GLOB 'builtin.*')
+         UNION
+         ${tagPathsBranch}
        ) active
        WHERE NOT EXISTS (
          SELECT 1 FROM tag_aliases ta
@@ -387,18 +597,31 @@ export async function ensureActiveControlledCodesHydrated(
     )
     .all(safeLocale) as Array<{ code: string }>
 
-  return ensureCodesHydrated(
-    host,
-    db,
-    missing.map(r => r.code),
-    safeLocale,
-    options
-  )
+  return rows.map(r => r.code)
 }
 
 /**
- * 按显式 code 列表补齐当前语言规范名（云端缓存下行回灌 Step 5 同源入口）。
- * 先在本地单表做差集，仅对缺失规范名的受控码发一次批量请求，绝不写 _ext/user 污染码。
+ * 切语言 / 启动 / 子进程重启 / Omni 恢复时的活跃受控码全量差集补译。
+ * @returns 是否已达成终态（差集为空或全部分片成功落库）
+ */
+export async function ensureActiveControlledCodesHydrated(
+  host: ConfigDbTaxonomyHost,
+  db: Database.Database,
+  safeLocale: string,
+  options?: TaxonomyAliasHydrateOptions
+): Promise<boolean> {
+  const resolvedLocale = resolveHydrationLocale(safeLocale)
+  const missingCodes = collectMissingActiveControlledCodes(db, resolvedLocale)
+  const res = await ensureCodesHydrated(host, db, missingCodes, resolvedLocale, options)
+  return res.ok
+}
+
+/**
+ * 按显式 code 列表分片（≤ 500 码/批）补齐目标语种规范名。
+ * - 严禁跨增量调用复用 singleflight，避免丢码；
+ * - 不在此处重复执行拼音标脏（已收口至 seedTagAliasesSingleTable 同事务内部）；
+ * - 部分分片失败时，已成功分片的码照常返回 hydratedCodes，失败分片登记 pendingLocales，仅全成功返回 ok: true；
+ * - 读修复路径（options.isReadRepair = true）受独立 readRepairUnavailableUntil (5s) 保护，绝不影响写侧熔断器。
  */
 export async function ensureCodesHydrated(
   host: ConfigDbTaxonomyHost,
@@ -406,8 +629,8 @@ export async function ensureCodesHydrated(
   codes: Array<string | undefined | null>,
   locale: string,
   options?: TaxonomyAliasHydrateOptions
-): Promise<boolean> {
-  const safeLocale = normalizeSupportedLocale(locale)
+): Promise<HydrationDeltaResult> {
+  const safeLocale = resolveHydrationLocale(locale)
   const controlled = Array.from(
     new Set(
       codes
@@ -415,91 +638,135 @@ export async function ensureCodesHydrated(
         .filter(code => isControlledTagCode(code))
     )
   )
-  if (controlled.length === 0 || !db) return true
-  const present = new Set(
-    (
-      db
-        .prepare(
-          `SELECT tag_code FROM tag_aliases
-           WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
-        )
-        .all(safeLocale, JSON.stringify(controlled)) as Array<{ tag_code: string }>
-    ).map(r => r.tag_code)
-  )
+  if (controlled.length === 0 || !db) {
+    return { ok: true, hydratedCodes: [] }
+  }
+
+  // 读修复专用熔断器：熔断期内快速失败，仅登记受影响 locale 入 pendingLocales，绝不干扰写侧
+  if (options?.isReadRepair && (host.getReadRepairUnavailableUntil?.() ?? 0) > Date.now()) {
+    host.getPendingAliasHydrationLocales?.().add(safeLocale)
+    return { ok: false, hydratedCodes: [] }
+  }
+
   const unresolvableCodeCache = host.getUnresolvableCodeCache()
-  const unresolvable = unresolvableCodeCache.get(safeLocale)
-  const missing = controlled.filter(code => !present.has(code) && !unresolvable?.has(code))
-  if (missing.length === 0) return true
-
   const startEpoch = host.getTaxonomySeedEpoch()
-  const t0 = Date.now()
-  try {
-    const reqOptions: {
-      codes: string[]
-      timeoutMs?: number
-      retries?: number
-      bypassEnsureRunning?: boolean
-    } = { codes: missing }
-    if (options?.timeoutMs !== undefined) reqOptions.timeoutMs = options.timeoutMs
-    if (options?.retries !== undefined) reqOptions.retries = options.retries
-    if (options?.bypassEnsureRunning !== undefined) {
-      reqOptions.bypassEnsureRunning = options.bypassEnsureRunning
+  const hydratedCodesSet = new Set<string>()
+  let allChunksOk = true
+
+  for (let offset = 0; offset < controlled.length; offset += HYDRATION_CHUNK_SIZE) {
+    const chunk = controlled.slice(offset, offset + HYDRATION_CHUNK_SIZE)
+
+    if (options?.isReadRepair && (host.getReadRepairUnavailableUntil?.() ?? 0) > Date.now()) {
+      allChunksOk = false
+      host.getPendingAliasHydrationLocales?.().add(safeLocale)
+      break
     }
 
-    const rows = await omniClient.getTaxonomyAliases(safeLocale, reqOptions)
-    if (startEpoch !== host.getTaxonomySeedEpoch()) {
-      logger.debug(
-        LogCategory.CONFIG,
-        `ConfigDbManager: 语种代际已切换 (${startEpoch} -> ${host.getTaxonomySeedEpoch()})，丢弃过期受控码补译结果 (${safeLocale})`
-      )
-      return true
-    }
-    if (rows === null) {
-      // 请求失败/服务未就绪：仅记 warn，绝不入 unresolvableCodeCache 负缓存，返回 false 供调用方重新挂起
-      logger.warn(
-        LogCategory.CONFIG,
-        `ConfigDbManager: 显式受控码补译未返回数据 (${safeLocale}, count=${missing.length})，保留待重试状态、绝不入负缓存`
-      )
-      return false
-    }
+    const present = new Set(
+      (
+        db
+          .prepare(
+            `SELECT tag_code FROM tag_aliases
+             WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
+          )
+          .all(safeLocale, JSON.stringify(chunk)) as Array<{ tag_code: string }>
+      ).map(r => r.tag_code)
+    )
+    const unresolvable = unresolvableCodeCache.get(safeLocale)
+    const missing = chunk.filter(code => !present.has(code) && !unresolvable?.has(code))
+    if (missing.length === 0) continue
 
-    if (rows.length > 0) {
-      seedAliasRowsToSingleTable(db, safeLocale, rows)
-      // 视图规范名子查询依赖单表 canonical 行，补译后立即重建（语言白名单由视图内部负责）
-      databaseService.rebuildDebugTagViewsForLanguage(safeLocale)
-    }
-
-    const returnedCodes = new Set(rows.map(r => r.tag_code))
-    const unresolved = missing.filter(code => !returnedCodes.has(code))
-    if (unresolved.length > 0) {
-      let localeUnresolvable = unresolvableCodeCache.get(safeLocale)
-      if (!localeUnresolvable) {
-        localeUnresolvable = new Set<string>()
-        unresolvableCodeCache.set(safeLocale, localeUnresolvable)
+    const t0 = Date.now()
+    try {
+      const reqOptions: {
+        codes: string[]
+        timeoutMs?: number
+        retries?: number
+        bypassEnsureRunning?: boolean
+      } = { codes: missing }
+      if (options?.timeoutMs !== undefined) reqOptions.timeoutMs = options.timeoutMs
+      if (options?.retries !== undefined) reqOptions.retries = options.retries
+      if (options?.bypassEnsureRunning !== undefined) {
+        reqOptions.bypassEnsureRunning = options.bypassEnsureRunning
       }
-      const newlyAdded: string[] = []
-      for (const code of unresolved) {
-        if (!localeUnresolvable.has(code)) {
-          localeUnresolvable.add(code)
-          newlyAdded.push(code)
+
+      const rows = await omniClient.getTaxonomyAliases(safeLocale, reqOptions)
+      if (startEpoch !== host.getTaxonomySeedEpoch()) {
+        logger.debug(
+          LogCategory.CONFIG,
+          `ConfigDbManager: 语种代际已切换 (${startEpoch} -> ${host.getTaxonomySeedEpoch()})，丢弃过期受控码补译结果 (${safeLocale})`
+        )
+        break
+      }
+
+      if (rows === null) {
+        allChunksOk = false
+        if (options?.isReadRepair) {
+          host.setReadRepairUnavailableUntil?.(Date.now() + READ_REPAIR_BREAKER_DURATION_MS)
         }
-      }
-      if (newlyAdded.length > 0) {
+        host.getPendingAliasHydrationLocales?.().add(safeLocale)
         logger.warn(
           LogCategory.CONFIG,
-          `ConfigDbManager: Omni 未收录受控码 (${safeLocale})，已写入会话负缓存: ${newlyAdded.join(', ')}`
+          `ConfigDbManager: 显式受控码补译未返回数据 (${safeLocale}, count=${missing.length})，保留待重试状态、绝不入负缓存`
         )
+        continue
       }
-    }
 
-    logger.debug(
-      LogCategory.CONFIG,
-      `ConfigDbManager: 显式受控码补译 ${missing.length}→${rows.length} 行 (${safeLocale}), 耗时=${Date.now() - t0}ms`
-    )
-    return true
-  } catch (err) {
-    // 补译失败不阻塞切语言/回灌（离线可降级到 code slug），显式告警不静默吞且不入负缓存
-    logger.warn(LogCategory.CONFIG, 'ConfigDbManager: 显式受控码补译失败:', err)
-    return false
+      if (rows.length > 0) {
+        // zh-* 拼音标脏与 zhAliasEpoch 递增已原子收口至 seedTagAliasesSingleTable 同事务内部
+        seedAliasRowsToSingleTable(db, safeLocale, rows)
+        for (const r of rows) {
+          if (r?.tag_code) hydratedCodesSet.add(r.tag_code)
+        }
+      }
+
+      const returnedCodes = new Set(rows.map(r => r.tag_code))
+      const unresolved = missing.filter(code => !returnedCodes.has(code))
+      if (unresolved.length > 0) {
+        let localeUnresolvable = unresolvableCodeCache.get(safeLocale)
+        if (!localeUnresolvable) {
+          localeUnresolvable = new Set<string>()
+          unresolvableCodeCache.set(safeLocale, localeUnresolvable)
+        }
+        const newlyAdded: string[] = []
+        for (const code of unresolved) {
+          if (!localeUnresolvable.has(code)) {
+            localeUnresolvable.add(code)
+            newlyAdded.push(code)
+          }
+        }
+        if (newlyAdded.length > 0) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `ConfigDbManager: Omni 未收录受控码 (${safeLocale})，已写入会话负缓存: ${newlyAdded.join(', ')}`
+          )
+        }
+      }
+
+      logger.debug(
+        LogCategory.CONFIG,
+        `ConfigDbManager: 显式受控码补译分片 ${missing.length}→${rows.length} 行 (${safeLocale}), 耗时=${Date.now() - t0}ms`
+      )
+    } catch (err) {
+      allChunksOk = false
+      if (options?.isReadRepair) {
+        host.setReadRepairUnavailableUntil?.(Date.now() + READ_REPAIR_BREAKER_DURATION_MS)
+      }
+      host.getPendingAliasHydrationLocales?.().add(safeLocale)
+      logger.warn(LogCategory.CONFIG, 'ConfigDbManager: 显式受控码补译失败:', err)
+    }
+  }
+
+  if (hydratedCodesSet.size > 0) {
+    try {
+      databaseService.rebuildDebugTagViewsForLanguage(safeLocale)
+    } catch (err) {
+      logger.warn(LogCategory.CONFIG, 'ConfigDbManager: 补译后重建调试视图失败:', err)
+    }
+  }
+
+  return {
+    ok: allChunksOk,
+    hydratedCodes: Array.from(hydratedCodesSet)
   }
 }
