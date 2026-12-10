@@ -10,7 +10,7 @@
     "fr-FR": "Le moteur CPU léger est anormal, veuillez revérifier l'auto-test dans les paramètres.",
     "ko-KR": "경량 CPU 엔진이 비정상입니다. 설정에서 자체 테스트를 다시 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(9767-9790)"
+      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(15116-15139)"
     ],
     "$id": 32061,
     "$reviewed": {
@@ -36,7 +36,7 @@
     "fr-FR": "En démarrant le moteur CPU léger, l'analyse est sur le point de commencer...",
     "ko-KR": "경량 CPU 엔진을 가동하여 분석이 시작됩니다...",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(11111-11136)"
+      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(16460-16485)"
     ],
     "$id": 32283,
     "$reviewed": {
@@ -62,7 +62,7 @@
     "fr-FR": "Le modèle de CPU léger est en cours d'échauffement et l'analyse est sur le point de commencer...",
     "ko-KR": "경량 CPU 모델이 워밍업 중이며 분석이 곧 시작됩니다...",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(11454-11479)"
+      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(16803-16828)"
     ],
     "$id": 32062,
     "$reviewed": {
@@ -88,7 +88,7 @@
     "fr-FR": "Le moteur CPU léger est prêt à démarrer l'analyse",
     "ko-KR": "경량 CPU 엔진이 분석을 시작할 준비가 되었습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(12007-12026)"
+      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(17356-17375)"
     ],
     "$id": 32063,
     "$reviewed": {
@@ -114,7 +114,7 @@
     "fr-FR": "Échec du préchauffage du moteur du processeur léger. Veuillez réessayer.",
     "ko-KR": "경량 CPU 엔진 워밍업에 실패했습니다. 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(12685-12704)"
+      "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(18034-18053)"
     ],
     "$id": 32064,
     "$reviewed": {
@@ -140,8 +140,8 @@
     "fr-FR": "Le service d'IA est temporairement occupé, veuillez réessayer plus tard",
     "ko-KR": "인공 지능 서비스는 일시적으로 사용 중입니다,나중에 다시 시도하십시오",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11038-11057)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17642-17661)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11830-11849)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(18434-18453)"
     ],
     "$id": 32689,
     "$reviewed": {
