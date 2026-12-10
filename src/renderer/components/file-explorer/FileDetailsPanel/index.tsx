@@ -82,6 +82,28 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
   const showDirectory = !item
   const isDir = Boolean(isDirectory)
 
+  // 解析目录模式下底部按钮展示的目录名：
+  // 1. 选中目录项时取该目录名；
+  // 2. 未选中项时，真实目录页感知当前所在目录（currentDirectoryPath），其它页面取工作目录名（workspaceDirectoryPath）
+  const targetDirectoryName = useMemo(() => {
+    const extractBasename = (dirPath?: string): string => {
+      if (!dirPath) return ''
+      const trimmed = dirPath.replace(/[\\/]+$/, '')
+      if (!trimmed) return dirPath
+      const parts = trimmed.split(/[\\/]/)
+      return parts[parts.length - 1] || trimmed
+    }
+
+    if (item && isDir) {
+      return item.name?.trim() || extractBasename(item.path || (item as any)?.originalPath)
+    }
+
+    const effectiveDirPath = isRealDirectory
+      ? currentDirectoryPath || workspaceDirectoryPath
+      : workspaceDirectoryPath || currentDirectoryPath
+    return extractBasename(effectiveDirPath)
+  }, [item, isDir, isRealDirectory, currentDirectoryPath, workspaceDirectoryPath])
+
   // 监听全局布局状态中预览面板的开启/折叠态
   const isPreviewInStore = useLayoutSwitcherStore(s =>
     (s.visiblePanels[pageId] ?? []).includes(PANEL_IDS.PREVIEW)
@@ -374,6 +396,7 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
         <DetailsBottomActions
           isDirectory={isDir}
           showDirectory={showDirectory}
+          targetDirectoryName={targetDirectoryName}
           analysisResult={analysisResult}
           reanalyzing={reanalyzing}
           queueStatus={queueStatus}

@@ -7,6 +7,8 @@ import { Button } from '../../../ui/button'
 interface DetailsBottomActionsProps {
   isDirectory: boolean
   showDirectory: boolean
+  /** 当前目录模式下对应的目标目录名称（真实目录页感知当前所在目录，其它页面为工作目录名） */
+  targetDirectoryName?: string
   analysisResult: any
   reanalyzing: boolean
   queueStatus?: string | null
@@ -22,6 +24,7 @@ interface DetailsBottomActionsProps {
 export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
   isDirectory,
   showDirectory,
+  targetDirectoryName,
   analysisResult,
   reanalyzing,
   queueStatus,
@@ -35,6 +38,15 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
   const isDirMode = isDirectory || showDirectory
+  const isDirAnalyzed = Boolean(
+    analysisResult && isDirAnalysis(analysisResult) && analysisResult.analyzedFileCount > 0
+  )
+  // 目录按钮文案：已分析显示「重新分析目录」，未分析显示「分析 {目录名}」（无目录名时回退「分析目录」）
+  const dirAnalyzeButtonLabel = isDirAnalyzed
+    ? t('重新分析目录')
+    : targetDirectoryName
+      ? t('分析 {name}', { name: targetDirectoryName })
+      : t('分析目录')
 
   // 分析状态文本指示
   const statusText = React.useMemo(() => {
@@ -91,23 +103,23 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
               <span className="truncate">{t('目录画像')}</span>
             </Button>
 
-            {/* 批量分析子文件 */}
+            {/* 批量分析子文件 / 目录分析 */}
             <Button
               variant="default"
               size="sm"
-              className="h-8 px-3 min-w-[96px] text-xs font-medium flex-1 @[540px]/details:flex-initial i18n-expand-fit"
+              className="h-8 px-3 min-w-[96px] max-w-[200px] text-xs font-medium flex-1 @[540px]/details:flex-initial i18n-expand-fit"
               onClick={handleBatchAnalyzeSubfiles}
               disabled={reanalyzing}
-              title={t('分析整个目录中的文件')}
+              title={
+                isDirAnalyzed
+                  ? t('重新分析整个目录中的文件')
+                  : targetDirectoryName
+                    ? t('分析 {name}', { name: targetDirectoryName })
+                    : t('分析整个目录中的文件')
+              }
             >
               <MaterialIcon icon="refresh" className="text-sm mr-1.5 shrink-0" />
-              <span className="truncate">
-                {analysisResult &&
-                isDirAnalysis(analysisResult) &&
-                analysisResult.analyzedFileCount > 0
-                  ? t('重新分析')
-                  : t('分析子文件')}
-              </span>
+              <span className="truncate">{dirAnalyzeButtonLabel}</span>
             </Button>
           </>
         ) : (

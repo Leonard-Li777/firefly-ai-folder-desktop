@@ -25,41 +25,62 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
   const isEnterprise = licenseType === 'ENTERPRISE'
 
   return (
-    <div className="flex flex-col items-center justify-center h-full w-full bg-background p-8">
-      <h2 className="text-3xl font-bold mb-8 text-foreground">
-        {t('请选择您要整理的文件夹（工作目录）')}
-      </h2>
-      <p className="text-base mb-8 text-foreground">
-        {t('文件需经过AI分析才能分类，过多会比较耗时，工作模式决定了分析结果是否缓存到服务器')}
-      </p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
+    <div className="flex flex-col items-center justify-center h-full w-full bg-background px-6 py-8 overflow-y-auto">
+      <div className="max-w-2xl text-center mb-8">
+        <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3 text-foreground">
+          {t('请选择您要整理的文件夹（工作目录）')}
+        </h2>
+        <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+          {t('文件需经过AI分析才能分类，过多会比较耗时，工作模式决定了分析结果是否缓存到服务器')}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full items-stretch">
         {/* 极速目录 */}
         <Card
           className={cn(
-            'transition-colors border-4 border-border/50 group',
+            'relative flex flex-col justify-between transition-all duration-200 border-2 border-border/60 group',
             isEnterprise
               ? 'opacity-30 cursor-not-allowed grayscale'
-              : 'hover:border-primary/50 cursor-pointer'
+              : 'hover:border-primary/60 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 cursor-pointer'
           )}
           onClick={() => !isEnterprise && onAddWorkspaceDirectory('SPEEDY')}
           title={isEnterprise ? t('企业版暂不支持极速目录') : undefined}
         >
-          <CardHeader>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-3 rounded-full bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary group-hover:scale-110 transition-transform">
-                <MaterialIcon icon="rocket_launch" className="text-2xl" />
+          <CardHeader className="pb-3 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 rounded-xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary group-hover:scale-105 transition-transform shrink-0">
+                  <MaterialIcon icon="rocket_launch" className="text-2xl" />
+                </div>
+                <div className="min-w-0">
+                  <CardTitle className="text-xl font-bold tracking-tight">
+                    {t('极速目录')}
+                  </CardTitle>
+                  <CardDescription className="text-sm font-medium text-foreground/80 mt-0.5">
+                    {t('互助共享，秒级完成')}
+                  </CardDescription>
+                </div>
               </div>
-              <CardTitle className="text-xl">{t('极速目录')}</CardTitle>
+              {!isEnterprise && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
+                  {t('推荐')}
+                </span>
+              )}
             </div>
-            <CardDescription className="text-base font-medium text-foreground/80">
-              {t('互助共享，秒级完成')}
-            </CardDescription>
+            {/* 核心安全与匿名特性亮点条 */}
+            <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-medium">
+              <MaterialIcon icon="verified_user" className="text-sm shrink-0" />
+              <span>{t('无 IP，全匿名')}</span>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-muted-foreground mb-4 text-sm">
+          <CardContent className="flex-1 flex flex-col justify-between gap-4 pt-1">
+            <div className="text-muted-foreground text-sm leading-relaxed">
               {t('如果你待分析的文件是他人分析过的，可使用服务器脱敏缓存，')}
               <span className="inline-flex items-center gap-1 relative group/tooltip">
-                <span className="font-medium text-foreground">{t('大幅提升处理速度')}</span>
+                <span className="font-medium text-foreground underline decoration-dotted underline-offset-4">
+                  {t('大幅提升处理速度')}
+                </span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -141,43 +162,54 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
               </span>
               。
             </div>
-            <div className="text-sm bg-muted p-3 rounded-md">
-              <span className="font-semibold block mb-1">{t('适用场景：')}</span>
-              {t('下载目录、网络资源、电子书、漫画、音乐等公共文件。')}
+            <div className="mt-auto text-xs sm:text-sm bg-muted/60 border border-border/50 p-3.5 rounded-lg leading-relaxed">
+              <span className="font-semibold text-foreground block mb-1">{t('适用场景：')}</span>
+              <span className="text-muted-foreground">
+                {t('下载目录、网络资源、电子书、漫画、音乐等公共文件。')}
+              </span>
             </div>
           </CardContent>
         </Card>
 
         {/* 私有目录 */}
         <Card
-          className="hover:border-primary/50 transition-colors cursor-pointer border-4 border-border/50 group"
+          className="relative flex flex-col justify-between hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:shadow-lg hover:shadow-violet-500/5 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer border-2 border-border/60 group"
           onClick={() => onAddWorkspaceDirectory('PRIVATE')}
         >
-          <CardHeader>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-3 rounded-full bg-muted text-muted-foreground group-hover:scale-110 transition-transform">
+          <CardHeader className="pb-3 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400 group-hover:scale-105 transition-transform shrink-0">
                 <MaterialIcon icon="lock" className="text-2xl" />
               </div>
-              <CardTitle className="text-xl">{t('私有目录')}</CardTitle>
+              <div className="min-w-0">
+                <CardTitle className="text-xl font-bold tracking-tight">{t('私有目录')}</CardTitle>
+                <CardDescription className="text-sm font-medium text-foreground/80 mt-0.5">
+                  {t('本地分析，数据不出端')}
+                </CardDescription>
+              </div>
             </div>
-            <CardDescription className="text-base font-medium text-foreground/80">
-              {t('本地分析，数据不出端')}
-            </CardDescription>
+            {/* 核心隐私安全与开源可审计亮点条 */}
+            <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 text-xs font-medium">
+              <MaterialIcon icon="shield_lock" className="text-sm shrink-0" />
+              <span>{t('100% 隐私安全，代码开源可审计')}</span>
+            </div>
           </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
+          <CardContent className="flex-1 flex flex-col justify-between gap-4 pt-1">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               {t(
                 '你的分析结果仅保存在本地，不缓存服务器，守护数据主权。但无法享受服务器缓存带来的提速效果。'
               )}
             </p>
-            <div className="text-sm bg-muted p-3 rounded-md">
-              <span className="font-semibold block mb-1">{t('适用场景：')}</span>
-              {t('个人原创作品、照片、财务报表、隐私文档。')}
+            <div className="mt-auto text-xs sm:text-sm bg-muted/60 border border-border/50 p-3.5 rounded-lg leading-relaxed">
+              <span className="font-semibold text-foreground block mb-1">{t('适用场景：')}</span>
+              <span className="text-muted-foreground">
+                {t('个人原创作品、照片、财务报表、隐私文档。')}
+              </span>
             </div>
           </CardContent>
         </Card>
       </div>
-      <p className="mt-10 text-xs text-muted-foreground text-center">
+      <p className="mt-8 text-xs text-muted-foreground/80 text-center">
         {t('注：所有数据都是脱敏的，无IP，全匿名')}
       </p>
     </div>

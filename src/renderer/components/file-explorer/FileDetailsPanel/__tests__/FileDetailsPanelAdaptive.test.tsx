@@ -5,6 +5,15 @@ import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
+// Mock IntersectionObserver（jsdom 未提供，DirectoryProfileSection 内的 PersistentTooltip 依赖）
+if (typeof (globalThis as any).IntersectionObserver === 'undefined') {
+  ;(globalThis as any).IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
 // Mock window.electronAPI
 ;(window as any).electronAPI = {
   userTier: {
@@ -19,15 +28,17 @@ import { MemoryRouter } from 'react-router-dom'
   getFileAnalysis: vi.fn().mockResolvedValue(null)
 }
 
-// Mock 语言包
+// Mock 语言包（支持 {key} 占位符插值）
 vi.mock('@app/languages', () => ({
-  t: (str: string) => str,
+  t: (str: string, params?: Record<string, any>) =>
+    params ? str.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? '')) : str,
   default: {}
 }))
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
-    t: (str: string) => str,
+    t: (str: string, params?: Record<string, any>) =>
+      params ? str.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? '')) : str,
     activeLanguage: 'zh-CN'
   })
 }))
@@ -236,22 +247,64 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
     expect(btnCluster?.className).toContain('justify-end')
   })
 
-  it('AC-7: 目录态多态水合与子文件批量分析', () => {
-    render(
+  it('AC-7: 目录态多态水合与子文件批量分析（未分析按目录名展示，已分析展示「重新分析目录」）', async () => {
+    ;(window as any).electronAPI.getDirectoryAnalysisResult = vi.fn().mockResolvedValue(null)
+
+    const { unmount } = render(
       <MemoryRouter>
         <FileDetailsPanel pageId="test_page" item={mockDir} />
       </MemoryRouter>
     )
 
-    // 底部工具栏展示“目录画像”与“分析子文件”
+    // 底部工具栏展示“目录画像”与“分析 photos”
     expect(screen.getByText('目录画像')).toBeDefined()
-    expect(screen.getByText('分析子文件')).toBeDefined()
+    expect(screen.getByText('分析 photos')).toBeDefined()
 
     // 目录画像按钮限宽契约
     const dirProfileBtn = screen.getByText('目录画像').closest('button')
     expect(dirProfileBtn?.className).toContain('min-w-[88px]')
     expect(dirProfileBtn?.className).toContain('i18n-expand-fit')
     expect(dirProfileBtn?.className).toContain('h-8')
+    unmount()
+
+    // 未选中项时，真实目录页感知当前所在目录名
+    const { unmount: unmountRealDir } = render(
+      <MemoryRouter>
+        <FileDetailsPanel
+          pageId="test_page"
+          workspaceDirectoryPath="D:\\workspace"
+          currentDirectoryPath="D:\\workspace\\vacation-2026"
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getByText('分析 vacation-2026')).toBeDefined()
+    unmountRealDir()
+
+    // 未选中项时，其它页面（布局层传入 workspaceDirectoryPath）展示工作目录名
+    const { unmount: unmountOtherPage } = render(
+      <MemoryRouter>
+        <FileDetailsPanel
+          pageId="test_page"
+          workspaceDirectoryPath="D:\\my-workspace"
+          currentDirectoryPath="D:\\my-workspace"
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getByText('分析 my-workspace')).toBeDefined()
+    unmountOtherPage()
+
+    // 目录已分析时展示「重新分析目录」
+    ;(window as any).electronAPI.getDirectoryAnalysisResult = vi.fn().mockResolvedValue({
+      path: 'D:/test/photos',
+      fileCount: 5,
+      analyzedFileCount: 3
+    })
+    render(
+      <MemoryRouter>
+        <FileDetailsPanel pageId="test_page" item={mockDir} />
+      </MemoryRouter>
+    )
+    expect(await screen.findByText('重新分析目录')).toBeDefined()
   })
 
   it('AC-8: 迷你预览卡片根据大预览区块开启状态动态排序（开启排末尾，关闭排首位）', () => {

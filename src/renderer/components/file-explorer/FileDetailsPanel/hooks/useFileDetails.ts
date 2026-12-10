@@ -432,8 +432,9 @@ export function useFileDetails(
     let targetPath = ''
     if (item && 'path' in item) {
       targetPath = item.path
-    } else if (!item && workspaceDirectoryPath) {
-      targetPath = workspaceDirectoryPath
+    } else if (!item) {
+      // 未选中具体项时，优先使用当前浏览目录（真实目录页为所在子目录，其它页面由布局层传入工作目录）
+      targetPath = currentDirectoryPath || workspaceDirectoryPath || ''
     }
 
     if (!targetPath) return
@@ -442,7 +443,8 @@ export function useFileDetails(
       const { addItems, start } = useAnalysisQueueStore.getState()
 
       // 将目录本身作为 folder 类型加入队列，由后端 processDirectory 进行单元识别和展开
-      const dirName = item?.name || targetPath.split(/[/\\]/).pop() || ''
+      const trimmedPath = targetPath.replace(/[\\/]+$/, '')
+      const dirName = item?.name || trimmedPath.split(/[/\\]/).pop() || targetPath
       const allToAdd = [{ path: targetPath, name: dirName, size: 0, type: 'folder' as const }]
 
       if (allToAdd.length > 0) {
