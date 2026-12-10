@@ -6,7 +6,6 @@ import {
   cleanSmartName,
   isTagProvenanceGroup,
   TAG_PROVENANCE_GROUPS,
-  getCanonicalConceptName,
   isTagAdmissible,
   normalizeFileExtension,
   type TagProvenanceGroup
@@ -15,8 +14,7 @@ import { t } from '@app/languages'
 import * as path from 'path'
 import * as fs from 'fs'
 import { AccessTimeBatchUpdater } from '../../access-time-batch-updater'
-import { normalizeSupportedLocale } from '../../database'
-import { ConfigOrchestrator } from '../../../../config/config-orchestrator'
+import { resolveTagDisplayNamesSSOT } from '../../database-service/tag-display-ssot'
 import {
   isAnalyzedForMode,
   normalizeAnalysisMode,
@@ -93,57 +91,12 @@ export abstract class FileDaoSharedBase {
   constructor(protected db: Database) {}
 
   /**
-   * 受控标签展示名解析（DAO 层直查主库当前语言分表 tag_aliases）
-   * 受控标签展示名解析（AOT 概念字典与主库当前语言分表 tag_aliases 联合解析）
-   * 1. 中文环境下，凡命中 AOT 受控权威词条（Canonical Concept）的受控代码，强制采用规范中文展示名；
-   * 2. 本地语言分表 tag_aliases 规范名（is_canonical=1）其次；
-   * 3. 本地 file_tags_private.name 再次（动态标签/扩展标签，中文环境下拦截过滤常见英文机器码）；
-   * 4. 仍未命中时以受控词表或 code 的可读 slug 兜底，绝不暴露未处理的技术代码。
-   * @param code 标签 code（受控 builtin.* / omw.* / dim.xxx 或本地动态标签）
-   * @param ftName 已从 file_tags_private 取到的本地展示名（无则传 null）
+   * 统一委托读侧 SSOT 解析器 resolveTagDisplayNamesSSOT（零本地分支、零跨语种简体回退）。
    */
   protected resolveDisplayName(code: string, ftName: string | null): string {
     if (!code) return ftName || ''
-    const locale = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-    const isZh = locale.toLowerCase().startsWith('zh')
-
-    // 1. 中文环境下，凡命中 AOT 受控权威概念字典 (Canonical Concept) 的受控代码，
-    // 强制采用规范中文展示名（由 concepts.generated 单一事实源统一解析，零硬编码）
-    if (isZh) {
-      const canonical = getCanonicalConceptName(code)
-      if (canonical) return canonical
-    }
-
-    // 2. 本地 file_tags_private.name（用于自定义标签、动态扩展标签）
-    if (ftName) {
-      return ftName
-    }
-
-    // 3. 本地主库别名单表 tag_aliases 直查（Issue 02：locale 普通列，参数化零拼表）
-    let safeLocale = locale
-    try {
-      safeLocale = normalizeSupportedLocale(locale)
-      const row = this.db
-        .prepare(
-          `SELECT lemma FROM tag_aliases
-           WHERE locale = ? AND tag_code = ? AND is_canonical = 1 LIMIT 1`
-        )
-        .get(safeLocale, code) as { lemma?: string } | undefined
-      if (row?.lemma) return row.lemma
-    } catch (error) {
-      // 别名表不可用时降级到 AOT 规范名 / slug，但必须留痕，严禁静默吞异常
-      logger.warn(
-        LogCategory.DATABASE_SERVICE,
-        `[FileDao] tag_aliases 展示名解析失败 (locale=${safeLocale}, code=${code}):`,
-        error
-      )
-    }
-
-    // 4. 非中文环境或分表未收录时的 AOT 规范名兜底
-    const canonicalFallback = getCanonicalConceptName(code)
-    if (canonicalFallback) return canonicalFallback
-
-    return readableCode(code)
+    const displayMap = resolveTagDisplayNamesSSOT(this.db, [code])
+    return displayMap[code] ?? ''
   }
 
   clearDimensionsCache(): void {

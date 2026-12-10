@@ -1,21 +1,112 @@
 import { buildPinyinIndexRow } from '../utils/pinyin-text'
-import { LogCategory, logger, getCanonicalConceptName } from '@firefly/shared'
-// Stage2 S-B：展示 locale 经纯缝读取（主进程由 ConfigOrchestrator 注册读取器，
-// 写进程子入口由 INIT 握手注入），严禁在本文件静态引入 electron-conf 依赖链
-import { readDisplayLocale } from './database-service/display-locale-seam'
-import { normalizeSupportedLocale } from './database-service/locale-whitelist'
+import { LogCategory, logger } from '@firefly/shared'
+// Stage2 S-B：展示名与 locale 经纯 Node SSOT 模块解析（零 electron-conf 依赖链）
+import { resolveTagDisplayNamesSSOT } from './database-service/tag-display-ssot'
 import * as path from 'node:path'
 
+export const PINYIN_DIRTY_BATCH_SIZE = 450
+export const PINYIN_DIRTY_FULL_SCAN_THRESHOLD = 5_000
+
 /**
- * 从受控标签 code 提取可读 slug 作为展示名兜底（builtin.* / omw.* / dim.xxx）
- * 对齐 file-dao/shared.ts 的同名实现，避免在索引中暴露技术代码。
- * （本服务不在 FileDaoSharedBase 继承链内，无法复用其受保护方法，故就地落一份。）
+ * 全表将非 0 的 `files.pinyin_state` 置为 0（用于单批变更受控码 > 5,000 时替代大 IN 反查）。
+ * 可直接在外部 SQLite 事务内复用。
  */
-function readableCode(code: string): string {
-  if (!code) return code
-  const parts = code.split('.')
-  const slug = parts[parts.length - 1] || code
-  return slug.replace(/_/g, ' ')
+export function markAllFilesPinyinDirty(db: any): number {
+  if (!db) return 0
+  try {
+    const hasFiles = db
+      .prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'files'`)
+      .get()
+    if (!hasFiles) return 0
+    const res = db.prepare(`UPDATE files SET pinyin_state = 0 WHERE pinyin_state != 0`).run()
+    return Number(res?.changes ?? 0)
+  } catch (error) {
+    logger.warn(LogCategory.DATABASE_SERVICE, '[FtsProjection] 全表标脏 pinyin_state 失败:', error)
+    return 0
+  }
+}
+
+/**
+ * 在外部 SQLite 事务内可复用的拼音标脏辅助函数：
+ * 按 `file_tag_relations UNION file_chunk_tags` 以 ≤ 500 码分片反查受影响文件，
+ * 持久化置位 `UPDATE files SET pinyin_state = 0 WHERE pinyin_state != 0`。
+ */
+export function markFilesPinyinDirtyForTagCodes(db: any, codes: readonly string[]): number {
+  if (!db || !Array.isArray(codes) || codes.length === 0) return 0
+  const uniqueCodes = Array.from(new Set(codes.filter(c => typeof c === 'string' && c.length > 0)))
+  if (uniqueCodes.length === 0) return 0
+
+  try {
+    const tables = new Set(
+      (
+        db
+          .prepare(
+            `SELECT name FROM sqlite_master
+             WHERE type = 'table' AND name IN ('files', 'file_tag_relations', 'file_chunk_tags')`
+          )
+          .all() as Array<{ name: string }>
+      ).map(r => r.name)
+    )
+    if (!tables.has('files')) return 0
+    const hasRelations = tables.has('file_tag_relations')
+    const hasChunkTags = tables.has('file_chunk_tags')
+    if (!hasRelations && !hasChunkTags) return 0
+
+    let totalChanges = 0
+    for (let i = 0; i < uniqueCodes.length; i += PINYIN_DIRTY_BATCH_SIZE) {
+      const batch = uniqueCodes.slice(i, i + PINYIN_DIRTY_BATCH_SIZE)
+      const placeholders = batch.map(() => '?').join(',')
+      let res: { changes?: number }
+      if (hasRelations && hasChunkTags) {
+        res = db
+          .prepare(
+            `UPDATE files
+             SET pinyin_state = 0
+             WHERE pinyin_state != 0
+               AND file_fingerprint IN (
+                 SELECT file_fingerprint FROM file_tag_relations WHERE tag_code IN (${placeholders})
+                 UNION
+                 SELECT file_fingerprint FROM file_chunk_tags WHERE tag_code IN (${placeholders})
+               )`
+          )
+          .run(...batch, ...batch)
+      } else if (hasRelations) {
+        res = db
+          .prepare(
+            `UPDATE files
+             SET pinyin_state = 0
+             WHERE pinyin_state != 0
+               AND file_fingerprint IN (
+                 SELECT file_fingerprint FROM file_tag_relations WHERE tag_code IN (${placeholders})
+               )`
+          )
+          .run(...batch)
+      } else {
+        res = db
+          .prepare(
+            `UPDATE files
+             SET pinyin_state = 0
+             WHERE pinyin_state != 0
+               AND file_fingerprint IN (
+                 SELECT file_fingerprint FROM file_chunk_tags WHERE tag_code IN (${placeholders})
+               )`
+          )
+          .run(...batch)
+      }
+      totalChanges += Number(res?.changes ?? 0)
+    }
+    return totalChanges
+  } catch (error) {
+    logger.warn(
+      LogCategory.DATABASE_SERVICE,
+      '[FtsProjection] 按 tag_code 标脏 pinyin_state 失败:',
+      {
+        error,
+        codeCount: uniqueCodes.length
+      }
+    )
+    return 0
+  }
 }
 
 /**
@@ -72,74 +163,21 @@ export class FtsProjectionService {
   }
 
   /**
-   * 受控标签展示名解析（与 file-dao/shared.ts resolveDisplayName 同口径）：
-   * 1. 中文环境下命中 AOT 受控权威概念字典（Canonical Concept）的受控代码 → 规范中文展示名；
-   * 2. 本地 file_tags_private.name（动态/扩展标签）其次；
-   * 3. 主库当前语言分表 tag_aliases 直查再次；
-   * 4. 仍未命中时以受控词表规范名或 code 可读 slug 兜底，绝不暴露技术代码。
-   * @param code 标签 code（受控 builtin.* / omw.* / dim.xxx 或本地动态标签）
-   * @param ftName 已从 file_tags_private 取到的本地展示名（无则传 null）
-   */
-  private resolveDisplayName(code: string, ftName: string | null): string {
-    if (!code) return ftName || ''
-    // Stage2 S-B：经纯缝读取展示 locale（主进程=ConfigOrchestrator 注册；子进程=INIT 握手注入）
-    const locale = readDisplayLocale()
-    const isZh = locale.toLowerCase().startsWith('zh')
-
-    // 1. 中文环境下，凡命中 AOT 受控权威概念字典的受控代码，强制采用规范中文展示名
-    if (isZh) {
-      const canonical = getCanonicalConceptName(code)
-      if (canonical) return canonical
-    }
-
-    // 2. 本地 file_tags_private.name（自定义标签、动态扩展标签）
-    if (ftName) {
-      return ftName
-    }
-
-    // 3. 主库当前语言别名单表 tag_aliases 直查（Issue 02：locale 普通列，参数化零拼表）
-    try {
-      const safeLocale = normalizeSupportedLocale(locale)
-      const row = this.db
-        .prepare(
-          `SELECT lemma FROM tag_aliases
-           WHERE locale = ? AND tag_code = ? AND is_canonical = 1 LIMIT 1`
-        )
-        .get(safeLocale, code) as { lemma?: string } | undefined
-      if (row?.lemma) return row.lemma
-    } catch (error) {
-      // 分表不可用时降级，记录告警并走下方 canonical / slug 兜底，严禁静默吞错
-      logger.warn(
-        LogCategory.DATABASE_SERVICE,
-        `[FtsProjection] 查询语言分表解析标签名失败 (code=${code}):`,
-        error
-      )
-    }
-
-    // 4. 非中文环境或分表未收录时的 AOT 规范名兜底
-    const canonicalFallback = getCanonicalConceptName(code)
-    if (canonicalFallback) return canonicalFallback
-
-    return readableCode(code)
-  }
-
-  /**
    * 聚合某文件指纹的标签展示名文本（files_pinyin_fts.tags_py 列，热元数据 FTS 不再存 tags 裸码列）。
-   * 受控标签展示名经主库语言分表 resolveDisplayName 解析（SQL 层无法访问该动态分表），故在 JS 侧聚合。
+   * 一次性将全量 tagCodes 批量委托给读侧 SSOT 解析器 resolveTagDisplayNamesSSOT。
    */
   collectTagsText(fingerprint: string): string {
     try {
       const relationRows = this.db
-        .prepare(
-          `
-          SELECT ftr.tag_code as id, ft.name as ft_name
-          FROM file_tag_relations ftr
-          LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-          WHERE ftr.file_fingerprint = ?
-        `
-        )
-        .all(fingerprint) as Array<{ id: string; ft_name: string | null }>
-      return relationRows.map(r => this.resolveDisplayName(r.id, r.ft_name)).join(' ')
+        .prepare(`SELECT tag_code AS id FROM file_tag_relations WHERE file_fingerprint = ?`)
+        .all(fingerprint) as Array<{ id: string }>
+      if (relationRows.length === 0) return ''
+      const tagCodes = relationRows.map(r => r.id).filter(Boolean)
+      const displayMap = resolveTagDisplayNamesSSOT(this.db, tagCodes)
+      return tagCodes
+        .map(code => displayMap[code] || '')
+        .filter(Boolean)
+        .join(' ')
     } catch (error) {
       logger.warn(LogCategory.DATABASE_SERVICE, '聚合文件标签展示名失败', { error, fingerprint })
       return ''
@@ -153,30 +191,38 @@ export class FtsProjectionService {
   collectTagsTextBatch(fingerprints: string[]): Map<string, string> | null {
     if (fingerprints.length === 0) return new Map()
     const CHUNK = 400
-    const grouped = new Map<string, string[]>()
+    const fpToCodes = new Map<string, string[]>()
+    const allCodes: string[] = []
     try {
       for (let i = 0; i < fingerprints.length; i += CHUNK) {
         const chunk = fingerprints.slice(i, i + CHUNK)
         const placeholders = chunk.map(() => '?').join(',')
         const rows = this.db
           .prepare(
-            `
-            SELECT ftr.file_fingerprint AS fp, ftr.tag_code AS id, ft.name AS ft_name
-            FROM file_tag_relations ftr
-            LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-            WHERE ftr.file_fingerprint IN (${placeholders})
-          `
+            `SELECT file_fingerprint AS fp, tag_code AS id
+             FROM file_tag_relations
+             WHERE file_fingerprint IN (${placeholders})`
           )
-          .all(...chunk) as Array<{ fp: string; id: string; ft_name: string | null }>
+          .all(...chunk) as Array<{ fp: string; id: string }>
         for (const r of rows) {
-          const display = this.resolveDisplayName(r.id, r.ft_name)
-          const arr = grouped.get(r.fp)
-          if (arr) arr.push(display)
-          else grouped.set(r.fp, [display])
+          if (!r.id) continue
+          allCodes.push(r.id)
+          const arr = fpToCodes.get(r.fp)
+          if (arr) arr.push(r.id)
+          else fpToCodes.set(r.fp, [r.id])
         }
       }
+      const displayMap = resolveTagDisplayNamesSSOT(this.db, allCodes)
       const out = new Map<string, string>()
-      for (const [fp, arr] of grouped) out.set(fp, arr.join(' '))
+      for (const [fp, codes] of fpToCodes) {
+        out.set(
+          fp,
+          codes
+            .map(code => displayMap[code] || '')
+            .filter(Boolean)
+            .join(' ')
+        )
+      }
       return out
     } catch (error) {
       logger.warn(LogCategory.DATABASE_SERVICE, '批量聚合文件标签展示名失败，回退逐行查询', {
@@ -185,6 +231,17 @@ export class FtsProjectionService {
       })
       return null
     }
+  }
+
+  /**
+   * 同事务可复用拼音标脏入口：按受控码集合置位受影响文件 `files.pinyin_state = 0`。
+   */
+  markFilesPinyinDirtyForTagCodes(codes: readonly string[]): number {
+    return markFilesPinyinDirtyForTagCodes(this.db, codes)
+  }
+
+  static markFilesPinyinDirtyForTagCodes(db: any, codes: readonly string[]): number {
+    return markFilesPinyinDirtyForTagCodes(db, codes)
   }
 
   /**

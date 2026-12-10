@@ -6,7 +6,6 @@ import {
   logger,
   DIMENSION_CODES,
   buildSemanticText,
-  getCanonicalConceptName,
   isCandidateWordAdmissible,
   getFileCategory,
   isTestEnvironment,
@@ -16,10 +15,10 @@ import {
 } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { normalizeSupportedLocale } from '../database/database'
+import { resolveTagDisplayNamesSSOT } from '../database/database-service/tag-display-ssot'
 import {
   parseCreatedYear,
   inferQualityLevel,
-  readableCodeSegment,
   isHashLikeCodeSegment,
   isRawTagCode
 } from '../database/dao/canonical-dao'
@@ -242,9 +241,6 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'")
         .get()
     )
-    const hasTagAliases = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_aliases'").get()
-    )
     const filesCols = new Set(
       (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
     )
@@ -386,96 +382,29 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             tag_group: string | null
           }>
 
-          // 先汇总本批来自 file_tags_private 的已知可读名称，并对未命中 AOT 词表的受控码批量回查 tag_aliases
-          const codeToName = new Map<string, string>()
-          const unresolvedCodes = new Set<string>()
+          // 统一收集本批叶子码与路径祖先段，单次委托读侧 SSOT 解析器 resolveTagDisplayNamesSSOT
+          const allCodesToResolve = new Set<string>()
           for (const rel of tagRows) {
             if (!SEMANTIC_TAG_GROUPS.has(rel.tag_group || '')) continue
-            if (
-              rel.private_tag_name &&
-              !isRawTagCode(rel.private_tag_name) &&
-              !isHashLikeCodeSegment(rel.private_tag_name)
-            ) {
-              codeToName.set(rel.tag_code, rel.private_tag_name.trim())
-            } else if (!getCanonicalConceptName(rel.tag_code)) {
-              unresolvedCodes.add(rel.tag_code)
-            }
+            if (rel.tag_code) allCodesToResolve.add(rel.tag_code)
             for (const seg of (rel.code_path || '').split('/').filter(Boolean)) {
-              if (!getCanonicalConceptName(seg) && !codeToName.has(seg)) {
-                unresolvedCodes.add(seg)
-              }
+              allCodesToResolve.add(seg)
             }
           }
 
-          // 移除已被 file_tags_private 覆盖的 code 后，先批量回查 file_tags_private 解析祖先路径段名称
-          for (const code of codeToName.keys()) {
-            unresolvedCodes.delete(code)
-          }
-
-          if (hasTagsPrivate && unresolvedCodes.size > 0) {
-            const codeArr = Array.from(unresolvedCodes)
-            for (let j = 0; j < codeArr.length; j += dbChunkSize) {
-              const codeChunk = codeArr.slice(j, j + dbChunkSize)
-              try {
-                const privateRows = db
-                  .prepare(
-                    `SELECT code, name FROM file_tags_private
-                     WHERE code IN (SELECT value FROM json_each(?))`
-                  )
-                  .all(JSON.stringify(codeChunk)) as Array<{
-                  code: string
-                  name: string | null
-                }>
-                for (const p of privateRows) {
-                  if (p.name && !isRawTagCode(p.name) && !isHashLikeCodeSegment(p.name)) {
-                    codeToName.set(p.code, p.name.trim())
-                    unresolvedCodes.delete(p.code)
-                  }
-                }
-              } catch (privateErr: any) {
-                logger.warn(
-                  LogCategory.FILE_ORGANIZATION,
-                  `[FileSemanticRepresentationService] 读取 file_tags_private 祖先标签名失败: ${privateErr?.message ?? privateErr}`
-                )
-              }
-            }
-          }
-
-          if (hasTagAliases && unresolvedCodes.size > 0) {
-            const codeArr = Array.from(unresolvedCodes)
-            for (let j = 0; j < codeArr.length; j += dbChunkSize) {
-              const codeChunk = codeArr.slice(j, j + dbChunkSize)
-              try {
-                const aliasRows = db
-                  .prepare(
-                    `SELECT tag_code, lemma FROM tag_aliases
-                     WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
-                  )
-                  .all(locale, JSON.stringify(codeChunk)) as Array<{
-                  tag_code: string
-                  lemma: string | null
-                }>
-                for (const a of aliasRows) {
-                  if (a.lemma && !isRawTagCode(a.lemma) && !isHashLikeCodeSegment(a.lemma)) {
-                    codeToName.set(a.tag_code, a.lemma.trim())
-                  }
-                }
-              } catch (aliasErr: any) {
-                logger.warn(
-                  LogCategory.FILE_ORGANIZATION,
-                  `[FileSemanticRepresentationService] 批量回查 tag_aliases 失败: ${aliasErr?.message ?? aliasErr}`
-                )
-              }
-            }
-          }
+          const displayMap = resolveTagDisplayNamesSSOT(db, Array.from(allCodesToResolve), locale)
 
           const resolveSegmentName = (seg: string): string => {
-            const resolved =
-              getCanonicalConceptName(seg) || codeToName.get(seg) || readableCodeSegment(seg)
-            if (!resolved || isRawTagCode(resolved) || isHashLikeCodeSegment(resolved)) {
+            const resolved = displayMap[seg] ?? ''
+            if (
+              !resolved ||
+              resolved === seg ||
+              isRawTagCode(resolved) ||
+              isHashLikeCodeSegment(resolved)
+            ) {
               return ''
             }
-            return resolved
+            return resolved.trim()
           }
 
           for (const rel of tagRows) {
@@ -1012,36 +941,18 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       }
     }
 
-    // 单次批量解析所有去重受控码（消除 N+1 SQLite 查询）
-    const displayMap: Record<string, string> = {}
-    if (allCodesToResolve.size > 0) {
-      const codeList = Array.from(allCodesToResolve)
-      try {
-        if (typeof databaseService.resolveTagDisplayNames === 'function') {
-          const resolved = databaseService.resolveTagDisplayNames(codeList, targetLocale, db)
-          Object.assign(displayMap, resolved)
-        } else {
-          for (const c of codeList) {
-            displayMap[c] = getCanonicalConceptName(c) || c.split('.').pop() || c
-          }
-        }
-      } catch (err: any) {
-        logger.warn(
-          LogCategory.FILE_ORGANIZATION,
-          `[FileSemanticRepresentationService] 批量解析标签展示名失败: ${err?.message ?? err}`
-        )
-      }
-    }
+    // 单次批量委托读侧 SSOT 解析器 resolveTagDisplayNamesSSOT（消除 N+1 SQLite 查询与多套解析分叉）
+    const displayMap: Record<string, string> =
+      allCodesToResolve.size > 0
+        ? resolveTagDisplayNamesSSOT(db, Array.from(allCodesToResolve), targetLocale)
+        : {}
 
     const resolveReadable = (code: string): string => {
-      const mapped = displayMap[code] || getCanonicalConceptName(code) || ''
+      const mapped = displayMap[code] ?? ''
       if (mapped && mapped !== code && !isRawTagCode(mapped) && !isHashLikeCodeSegment(mapped)) {
         return mapped.trim()
       }
-      const fallback = readableCodeSegment(code)
-      return fallback && !isRawTagCode(fallback) && !isHashLikeCodeSegment(fallback)
-        ? fallback.trim()
-        : ''
+      return ''
     }
 
     for (const row of pendingTagRows) {

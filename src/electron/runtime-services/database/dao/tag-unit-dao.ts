@@ -1,8 +1,7 @@
 import type { Database } from 'better-sqlite3'
-import { LogCategory, logger, getCanonicalConceptName } from '@firefly/shared'
+import { LogCategory, logger } from '@firefly/shared'
 import type { Unit, UnitCreationData } from '@firefly/types'
-import { ConfigOrchestrator } from '../../../config/config-orchestrator'
-import { databaseService } from '../database-service'
+import { resolveTagDisplayNamesSSOT } from '../database-service/tag-display-ssot'
 import * as path from 'path'
 
 export class TagUnitDao {
@@ -210,20 +209,22 @@ export class TagUnitDao {
       >
       // 云端 `file_tags_private.parent_codes` 为 JSONB（数组），本地列是 TEXT（JSON 字符串）。
       // 为兑现「与云端 RPC 同形」契约，此处统一解析为数组；解析失败退回 `[]`（与列默认值一致）。
-      const targetLocale =
-        ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-      const isZh = targetLocale.toLowerCase().startsWith('zh')
-      // 模型 B：name_path 物化列已删除，展示路径按 code_path 拆段实时译名（禁物化）
+      // 模型 B：name_path 物化列已删除，统一批量委托读侧 SSOT 解析器 resolveTagDisplayNamesSSOT
+      const allCodes: string[] = []
+      for (const row of rows) {
+        const code = String(row.code || '')
+        if (code) allCodes.push(code)
+        const codePath = typeof row.code_path === 'string' ? row.code_path : ''
+        for (const seg of codePath.split('/').filter(Boolean)) {
+          allCodes.push(seg)
+        }
+      }
+      const displayMap = resolveTagDisplayNamesSSOT(this.db, allCodes)
       const translateCodePath = (codePath: string): string => {
         const segs = codePath.split('/').filter(Boolean)
         if (segs.length === 0) return ''
-        const displayMap = databaseService.resolveTagDisplayNames(segs, targetLocale)
-        return (
-          '/' +
-          segs
-            .map(seg => displayMap[seg] || (isZh ? getCanonicalConceptName(seg) : '') || seg)
-            .join('/')
-        )
+        const translated = segs.map(seg => displayMap[seg] ?? '').filter(Boolean)
+        return translated.length > 0 ? '/' + translated.join('/') : ''
       }
       return rows.map(row => {
         let parentCodes: unknown = []
@@ -234,21 +235,8 @@ export class TagUnitDao {
           parentCodes = []
         }
 
-        let displayName = typeof row.name === 'string' && row.name ? row.name : ''
         const code = String(row.code || '')
-        if (!displayName && code) {
-          if (isZh) {
-            displayName = getCanonicalConceptName(code) || ''
-          }
-          if (!displayName) {
-            const displayMap = databaseService.resolveTagDisplayNames([code], targetLocale)
-            displayName = displayMap[code] || ''
-          }
-          if (!displayName || displayName === code) {
-            const parts = code.split('.')
-            displayName = parts[parts.length - 1] || code
-          }
-        }
+        const displayName = code ? (displayMap[code] ?? '') : ''
 
         const codePath = typeof row.code_path === 'string' ? row.code_path : ''
         return {

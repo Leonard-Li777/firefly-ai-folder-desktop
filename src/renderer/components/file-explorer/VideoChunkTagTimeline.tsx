@@ -181,9 +181,11 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
       .then((res: AggregatedVideoChunkTag[] | undefined) => {
         if (!cancelled) {
           const nextTags = Array.isArray(res)
-            ? [...res].sort(
-                (a, b) => a.firstStartSec - b.firstStartSec || b.maxConfidence - a.maxConfidence
-              )
+            ? [...res]
+                .filter(tag => typeof tag?.tagName === 'string' && tag.tagName.trim() !== '')
+                .sort(
+                  (a, b) => a.firstStartSec - b.firstStartSec || b.maxConfidence - a.maxConfidence
+                )
             : []
           setTags(nextTags)
           // 在异步落定后直接同步父级可见性，彻底免疫 React 自动批处理与父子 effect 执行时序竞争
