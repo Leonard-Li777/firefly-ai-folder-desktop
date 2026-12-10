@@ -158,7 +158,8 @@ export const useTierStore = create<TierState>()(
       const seq = ++fetchProfileSeq
       const epoch = authEpoch
       set({ isLoading: true })
-      const task = (async () => {
+      let task!: Promise<void>
+      task = (async () => {
         try {
           const profile = await window.electronAPI.userTier.getProfile()
           if (epoch !== authEpoch) return
@@ -203,7 +204,8 @@ export const useTierStore = create<TierState>()(
       const epoch = authEpoch
       const seq = ++fetchProfileSeq
       set({ isLoading: true })
-      const task = (async () => {
+      let task!: Promise<void>
+      task = (async () => {
         try {
           const profile = await window.electronAPI.userTier.syncFromCloud()
           // 仅在账号未发生登出/解绑时采纳云端权威结果；写入时递增 fetchProfileSeq 防止并发的旧本地读反杀

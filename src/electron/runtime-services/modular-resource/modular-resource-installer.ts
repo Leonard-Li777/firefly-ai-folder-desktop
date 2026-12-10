@@ -272,229 +272,234 @@ export async function mrInstallerInstallModule(
       }
 
   // ─── Phase 1: 短持全局锁（写门禁、幂等复用、L1/L2 预检、锁内登记 moduleInstallFlights） ───
-  const phase1 = await host.topologyCoordinator.execute<Phase1Outcome>(async () => {
-    const existingFlight = moduleInstallFlights.get(moduleId)
-    if (existingFlight) {
-      return { kind: 'reused', promise: existingFlight.promise }
-    }
-
-    const dao: ModularResourceDao = host.getDao()
-    const record = dao.modules.findByIdSync(moduleId)
-    if (!record) {
-      throw new Error(`未找到模块定义: ${moduleId}`)
-    }
-
-    if (record.install_state === 'active') {
-      return { kind: 'immediate', view: host.buildModuleView(record) }
-    }
-
-    const resourceSpecs = host.resolveModuleResourceSpecs(record)
-    if (resourceSpecs.length === 0) {
-      // 无外部物理资产依赖的模块，按排他规则标记为 active 或 installed_inactive
-      const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
-      return { kind: 'immediate', view }
-    }
-
-    // 归一化前序状态：不允许把异常残留的 downloading 当作回滚目标
-    const previousState: ModuleInstallState =
-      record.install_state === 'downloading' ? 'not_installed' : record.install_state
-    const rootGenSnapshot = getPluginsRootGeneration(host)
-
-    // 先将模块置为 downloading
-    dao.modules.updateInstallStateSync(moduleId, 'downloading')
-
-    const pendingDownloads: PendingResourceDownloadItem[] = []
-    try {
-      for (const spec of resourceSpecs) {
-        const targetLocalPath =
-          spec.target_local_path ||
-          deriveTargetLocalPath(spec.resource_id) ||
-          path.posix.join('modules', '_shared', spec.resource_id)
-        const existingTask = dao.resources.findByIdSync(spec.resource_id)
-
-        const task = existingTask
-          ? existingTask
-          : dao.resources.createOrGetTaskSync({
-              resource_id: spec.resource_id,
-              asset_name: spec.asset_name,
-              target_local_path: targetLocalPath,
-              active_source_key: spec.active_source_key ?? 'auto',
-              active_url: spec.active_url ?? null,
-              expected_bytes: spec.expected_bytes,
-              expected_sha256: spec.expected_sha256,
-              download_state: 'pending'
-            })
-
-        // 建立模块与物理资源的引用绑定
-        dao.resources.bindResourceToModuleSync(moduleId, spec.resource_id)
-
-        const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
-
-        // 确定性三级物理探活拓扑 (L1 目标解压目录 -> L2 本地预置包 -> L3 网络下载)
-        // L1: 目标解压目录探活 (快路径毫秒放行 + 慢路径自愈补标记)
-        const l1Result = await host.checkL1TargetDirPreflight(targetAbsDir, spec)
-        if (l1Result === 'fast_hit' || l1Result === 'slow_healed') {
-          dao.resources.markVerifiedSync(spec.resource_id, true)
-          host.flushProgress(spec.resource_id, 'completed', spec.expected_bytes)
-          host.repairPendingResources.delete(spec.resource_id)
-          host.fastReadySnapshot.set(spec.resource_id, {
-            resourceId: spec.resource_id,
-            sharedSubDir: resolveSharedSubDir(spec.resource_id),
-            physicalDir: targetAbsDir,
-            status: 'ready_fast',
-            validationLevel: 'full',
-            checkedAt: Date.now()
-          })
-
-          if (l1Result === 'fast_hit') {
-            // 后台异步低优先级流式 SHA-256 核验兜底
-            const asyncVerifyPromise = (async () => {
-              const expectedFiles = host.loadBomFilesForResource(spec.resource_id)
-              for (const ef of expectedFiles) {
-                const p = path.join(targetAbsDir, ef.name)
-                if (!fs.existsSync(p)) return false
-                const v = await streamVerifySha256(p, ef.sha256)
-                if (!v.valid) {
-                  await host.isolateCorruptDirectory(targetAbsDir)
-                  host.fastReadySnapshot.set(spec.resource_id, {
-                    resourceId: spec.resource_id,
-                    sharedSubDir: resolveSharedSubDir(spec.resource_id),
-                    physicalDir: null,
-                    status: 'pending_repair',
-                    validationLevel: 'full',
-                    reason: 'background_bom_mismatch',
-                    checkedAt: Date.now()
-                  })
-                  await host
-                    .notifyRuntimePluginTopologyChanged({
-                      moduleId,
-                      reason: 'background_verified',
-                      restartPolicy: 'restart'
-                    })
-                    .catch(() => {})
-                  return false
-                }
-              }
-              return true
-            })()
-            host.verificationPromises.set(moduleId, asyncVerifyPromise)
-          }
-
-          const completedEvt: ModuleDownloadProgressEvent = {
-            moduleId,
-            resourceId: spec.resource_id,
-            downloadedBytes: spec.expected_bytes,
-            expectedBytes: spec.expected_bytes,
-            percentage: 100,
-            speedBytesPerSec: 0,
-            isResumed: false,
-            state: 'completed'
-          }
-          host.liveProgress.set(moduleId, {
-            percentage: 100,
-            speed_bytes_per_sec: 0,
-            is_resumed: false
-          })
-          onProgress?.(completedEvt)
-          continue
-        }
-
-        // L2: 本地后备预置包打捞 (apps/desktop/build/presetResources 等)；
-        // 当显式传入 skipLocalPreset 或全局开发环境变量 FIREFLY_SKIP_LOCAL_PRESET=1 时跳过，强制走真实网络下载测试
-        const envSkipRaw = process.env.FIREFLY_SKIP_LOCAL_PRESET?.trim().toLowerCase()
-        const envSkipLocalPreset =
-          envSkipRaw === '1' || envSkipRaw === 'true' || envSkipRaw === 'yes' || envSkipRaw === 'on'
-        const l2Hit =
-          options?.skipLocalPreset || envSkipLocalPreset
-            ? false
-            : await host.checkL2LocalPresetPreflight(spec, targetAbsDir)
-        if (l2Hit) {
-          dao.resources.markVerifiedSync(spec.resource_id, true)
-          host.flushProgress(spec.resource_id, 'completed', spec.expected_bytes)
-          host.repairPendingResources.delete(spec.resource_id)
-          host.fastReadySnapshot.set(spec.resource_id, {
-            resourceId: spec.resource_id,
-            sharedSubDir: resolveSharedSubDir(spec.resource_id),
-            physicalDir: targetAbsDir,
-            status: 'ready_fast',
-            validationLevel: 'full',
-            checkedAt: Date.now()
-          })
-
-          const completedEvt: ModuleDownloadProgressEvent = {
-            moduleId,
-            resourceId: spec.resource_id,
-            downloadedBytes: spec.expected_bytes,
-            expectedBytes: spec.expected_bytes,
-            percentage: 100,
-            speedBytesPerSec: 0,
-            isResumed: false,
-            state: 'completed'
-          }
-          host.liveProgress.set(moduleId, {
-            percentage: 100,
-            speed_bytes_per_sec: 0,
-            is_resumed: false
-          })
-          onProgress?.(completedEvt)
-          continue
-        }
-
-        // 需要进入 Phase 2 无锁下载
-        const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
-        const partPath = `${archivePath}.part`
-        pendingDownloads.push({
-          spec,
-          task,
-          targetAbsDir,
-          archivePath,
-          partPath
-        })
+  const phase1: Phase1Outcome = await host.topologyCoordinator.execute(
+    async (): Promise<Phase1Outcome> => {
+      const existingFlight = moduleInstallFlights.get(moduleId)
+      if (existingFlight) {
+        return { kind: 'reused', promise: existingFlight.promise }
       }
 
-      // 所有依赖资源均已在 L1/L2 就绪：直接跳过 Phase 2，在当前锁内完成激活
-      if (pendingDownloads.length === 0) {
+      const dao: ModularResourceDao = host.getDao()
+      const record = dao.modules.findByIdSync(moduleId)
+      if (!record) {
+        throw new Error(`未找到模块定义: ${moduleId}`)
+      }
+
+      if (record.install_state === 'active') {
+        return { kind: 'immediate', view: host.buildModuleView(record) }
+      }
+
+      const resourceSpecs = host.resolveModuleResourceSpecs(record)
+      if (resourceSpecs.length === 0) {
+        // 无外部物理资产依赖的模块，按排他规则标记为 active 或 installed_inactive
         const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
         return { kind: 'immediate', view }
       }
-    } catch (phase1Err: any) {
-      const errorMsg = phase1Err?.message || String(phase1Err)
-      dao.modules.updateInstallStateSync(moduleId, 'error', errorMsg)
-      host.liveProgress.delete(moduleId)
-      host.persistOnboardingStateIfStaging?.()
-      throw phase1Err
+
+      // 归一化前序状态：不允许把异常残留的 downloading 当作回滚目标
+      const previousState: ModuleInstallState =
+        record.install_state === 'downloading' ? 'not_installed' : record.install_state
+      const rootGenSnapshot = getPluginsRootGeneration(host)
+
+      // 先将模块置为 downloading
+      dao.modules.updateInstallStateSync(moduleId, 'downloading')
+
+      const pendingDownloads: PendingResourceDownloadItem[] = []
+      try {
+        for (const spec of resourceSpecs) {
+          const targetLocalPath =
+            spec.target_local_path ||
+            deriveTargetLocalPath(spec.resource_id) ||
+            path.posix.join('modules', '_shared', spec.resource_id)
+          const existingTask = dao.resources.findByIdSync(spec.resource_id)
+
+          const task = existingTask
+            ? existingTask
+            : dao.resources.createOrGetTaskSync({
+                resource_id: spec.resource_id,
+                asset_name: spec.asset_name,
+                target_local_path: targetLocalPath,
+                active_source_key: spec.active_source_key ?? 'auto',
+                active_url: spec.active_url ?? null,
+                expected_bytes: spec.expected_bytes,
+                expected_sha256: spec.expected_sha256,
+                download_state: 'pending'
+              })
+
+          // 建立模块与物理资源的引用绑定
+          dao.resources.bindResourceToModuleSync(moduleId, spec.resource_id)
+
+          const targetAbsDir = host.resolvePhysicalPath(task.target_local_path)
+
+          // 确定性三级物理探活拓扑 (L1 目标解压目录 -> L2 本地预置包 -> L3 网络下载)
+          // L1: 目标解压目录探活 (快路径毫秒放行 + 慢路径自愈补标记)
+          const l1Result = await host.checkL1TargetDirPreflight(targetAbsDir, spec)
+          if (l1Result === 'fast_hit' || l1Result === 'slow_healed') {
+            dao.resources.markVerifiedSync(spec.resource_id, true)
+            host.flushProgress(spec.resource_id, 'completed', spec.expected_bytes)
+            host.repairPendingResources.delete(spec.resource_id)
+            host.fastReadySnapshot.set(spec.resource_id, {
+              resourceId: spec.resource_id,
+              sharedSubDir: resolveSharedSubDir(spec.resource_id),
+              physicalDir: targetAbsDir,
+              status: 'ready_fast',
+              validationLevel: 'full',
+              checkedAt: Date.now()
+            })
+
+            if (l1Result === 'fast_hit') {
+              // 后台异步低优先级流式 SHA-256 核验兜底
+              const asyncVerifyPromise = (async () => {
+                const expectedFiles = host.loadBomFilesForResource(spec.resource_id)
+                for (const ef of expectedFiles) {
+                  const p = path.join(targetAbsDir, ef.name)
+                  if (!fs.existsSync(p)) return false
+                  const v = await streamVerifySha256(p, ef.sha256)
+                  if (!v.valid) {
+                    await host.isolateCorruptDirectory(targetAbsDir)
+                    host.fastReadySnapshot.set(spec.resource_id, {
+                      resourceId: spec.resource_id,
+                      sharedSubDir: resolveSharedSubDir(spec.resource_id),
+                      physicalDir: null,
+                      status: 'pending_repair',
+                      validationLevel: 'full',
+                      reason: 'background_bom_mismatch',
+                      checkedAt: Date.now()
+                    })
+                    await host
+                      .notifyRuntimePluginTopologyChanged({
+                        moduleId,
+                        reason: 'background_verified',
+                        restartPolicy: 'restart'
+                      })
+                      .catch(() => {})
+                    return false
+                  }
+                }
+                return true
+              })()
+              host.verificationPromises.set(moduleId, asyncVerifyPromise)
+            }
+
+            const completedEvt: ModuleDownloadProgressEvent = {
+              moduleId,
+              resourceId: spec.resource_id,
+              downloadedBytes: spec.expected_bytes,
+              expectedBytes: spec.expected_bytes,
+              percentage: 100,
+              speedBytesPerSec: 0,
+              isResumed: false,
+              state: 'completed'
+            }
+            host.liveProgress.set(moduleId, {
+              percentage: 100,
+              speed_bytes_per_sec: 0,
+              is_resumed: false
+            })
+            onProgress?.(completedEvt)
+            continue
+          }
+
+          // L2: 本地后备预置包打捞 (apps/desktop/build/presetResources 等)；
+          // 当显式传入 skipLocalPreset 或全局开发环境变量 FIREFLY_SKIP_LOCAL_PRESET=1 时跳过，强制走真实网络下载测试
+          const envSkipRaw = process.env.FIREFLY_SKIP_LOCAL_PRESET?.trim().toLowerCase()
+          const envSkipLocalPreset =
+            envSkipRaw === '1' ||
+            envSkipRaw === 'true' ||
+            envSkipRaw === 'yes' ||
+            envSkipRaw === 'on'
+          const l2Hit =
+            options?.skipLocalPreset || envSkipLocalPreset
+              ? false
+              : await host.checkL2LocalPresetPreflight(spec, targetAbsDir)
+          if (l2Hit) {
+            dao.resources.markVerifiedSync(spec.resource_id, true)
+            host.flushProgress(spec.resource_id, 'completed', spec.expected_bytes)
+            host.repairPendingResources.delete(spec.resource_id)
+            host.fastReadySnapshot.set(spec.resource_id, {
+              resourceId: spec.resource_id,
+              sharedSubDir: resolveSharedSubDir(spec.resource_id),
+              physicalDir: targetAbsDir,
+              status: 'ready_fast',
+              validationLevel: 'full',
+              checkedAt: Date.now()
+            })
+
+            const completedEvt: ModuleDownloadProgressEvent = {
+              moduleId,
+              resourceId: spec.resource_id,
+              downloadedBytes: spec.expected_bytes,
+              expectedBytes: spec.expected_bytes,
+              percentage: 100,
+              speedBytesPerSec: 0,
+              isResumed: false,
+              state: 'completed'
+            }
+            host.liveProgress.set(moduleId, {
+              percentage: 100,
+              speed_bytes_per_sec: 0,
+              is_resumed: false
+            })
+            onProgress?.(completedEvt)
+            continue
+          }
+
+          // 需要进入 Phase 2 无锁下载
+          const archivePath = host.resolveDownloadArchivePath(task.resource_id, task.asset_name)
+          const partPath = `${archivePath}.part`
+          pendingDownloads.push({
+            spec,
+            task,
+            targetAbsDir,
+            archivePath,
+            partPath
+          })
+        }
+
+        // 所有依赖资源均已在 L1/L2 就绪：直接跳过 Phase 2，在当前锁内完成激活
+        if (pendingDownloads.length === 0) {
+          const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
+          return { kind: 'immediate', view }
+        }
+      } catch (phase1Err: any) {
+        const errorMsg = phase1Err?.message || String(phase1Err)
+        dao.modules.updateInstallStateSync(moduleId, 'error', errorMsg)
+        host.liveProgress.delete(moduleId)
+        host.persistOnboardingStateIfStaging?.()
+        throw phase1Err
+      }
+
+      // 在释放 Phase 1 全局锁之前，原子登记 moduleInstallFlights 防止同模块重入竞态
+      const installToken = Symbol(`install:${moduleId}`)
+      const installAbortController = new AbortController()
+      let resolveFlight!: (view: BuiltinModuleView) => void
+      let rejectFlight!: (err: unknown) => void
+      const flightPromise = new Promise<BuiltinModuleView>((resolve, reject) => {
+        resolveFlight = resolve
+        rejectFlight = reject
+      })
+      // 防止无人 await 时触发 unhandledRejection
+      flightPromise.catch(() => {})
+
+      moduleInstallFlights.set(moduleId, {
+        promise: flightPromise,
+        token: installToken,
+        cancel: () => installAbortController.abort()
+      })
+
+      return {
+        kind: 'proceed',
+        record,
+        previousState,
+        rootGenSnapshot,
+        pendingDownloads,
+        installToken,
+        installAbortController,
+        resolveFlight,
+        rejectFlight
+      }
     }
-
-    // 在释放 Phase 1 全局锁之前，原子登记 moduleInstallFlights 防止同模块重入竞态
-    const installToken = Symbol(`install:${moduleId}`)
-    const installAbortController = new AbortController()
-    let resolveFlight!: (view: BuiltinModuleView) => void
-    let rejectFlight!: (err: unknown) => void
-    const flightPromise = new Promise<BuiltinModuleView>((resolve, reject) => {
-      resolveFlight = resolve
-      rejectFlight = reject
-    })
-    // 防止无人 await 时触发 unhandledRejection
-    flightPromise.catch(() => {})
-
-    moduleInstallFlights.set(moduleId, {
-      promise: flightPromise,
-      token: installToken,
-      cancel: () => installAbortController.abort()
-    })
-
-    return {
-      kind: 'proceed',
-      record,
-      previousState,
-      rootGenSnapshot,
-      pendingDownloads,
-      installToken,
-      installAbortController,
-      resolveFlight,
-      rejectFlight
-    }
-  })
+  )
 
   if (phase1.kind === 'reused') {
     return await phase1.promise
@@ -556,64 +561,66 @@ export async function mrInstallerInstallModule(
     }
 
     // ─── Phase 3: 重新进入短全局锁，校验 token/代次、幂等解压提交与激活 ───
-    const finalView = await host.topologyCoordinator.execute<BuiltinModuleView>(async () => {
-      const dao: ModularResourceDao = host.getDao()
-      const currentEntry = moduleInstallFlights.get(moduleId)
+    const finalView: BuiltinModuleView = await host.topologyCoordinator.execute(
+      async (): Promise<BuiltinModuleView> => {
+        const dao: ModularResourceDao = host.getDao()
+        const currentEntry = moduleInstallFlights.get(moduleId)
 
-      // ① 校验 token 与卸载/取消状态
-      if (
-        !currentEntry ||
-        currentEntry.token !== installToken ||
-        installAbortController.signal.aborted
-      ) {
-        throw createDownloadCancelledError(moduleId)
-      }
-
-      const latestRecord = dao.modules.findByIdSync(moduleId)
-      if (!latestRecord || latestRecord.install_state !== 'downloading') {
-        throw createDownloadCancelledError(moduleId)
-      }
-
-      // ② 校验 pluginsRootGeneration === rootGenSnapshot（防根目录迁移 TOCTOU）
-      if (getPluginsRootGeneration(host) !== rootGenSnapshot) {
-        throw new Error(`PLUGINS_ROOT_CHANGED: 安装期间插件根目录已切换，中止提交 (${moduleId})`)
-      }
-
-      // ③ & ④ 幂等跳过已就绪资源，否则解压 / 视觉校验事务 / 写入 .ready.json
-      for (const { item, lease } of acquired) {
-        const latestTask = dao.resources.findByIdSync(item.spec.resource_id) ?? item.task
-        const alreadyReady =
-          latestTask.download_state === 'completed' && Boolean(readReadyMarker(item.targetAbsDir))
-        if (!alreadyReady) {
-          await mrInstallerExtractAndCommitSingleResource(
-            host,
-            moduleId,
-            latestTask,
-            item.spec,
-            lease.artifact,
-            onProgress
-          )
-        } else {
-          onProgress?.({
-            moduleId,
-            resourceId: item.spec.resource_id,
-            downloadedBytes: item.spec.expected_bytes,
-            expectedBytes: item.spec.expected_bytes,
-            percentage: 100,
-            speedBytesPerSec: 0,
-            isResumed: false,
-            state: 'completed'
-          })
+        // ① 校验 token 与卸载/取消状态
+        if (
+          !currentEntry ||
+          currentEntry.token !== installToken ||
+          installAbortController.signal.aborted
+        ) {
+          throw createDownloadCancelledError(moduleId)
         }
-      }
 
-      // ⑤ 全部依赖资源就绪，激活并刷新拓扑
-      const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
-      if (moduleInstallFlights.get(moduleId)?.token === installToken) {
-        moduleInstallFlights.delete(moduleId)
+        const latestRecord = dao.modules.findByIdSync(moduleId)
+        if (!latestRecord || latestRecord.install_state !== 'downloading') {
+          throw createDownloadCancelledError(moduleId)
+        }
+
+        // ② 校验 pluginsRootGeneration === rootGenSnapshot（防根目录迁移 TOCTOU）
+        if (getPluginsRootGeneration(host) !== rootGenSnapshot) {
+          throw new Error(`PLUGINS_ROOT_CHANGED: 安装期间插件根目录已切换，中止提交 (${moduleId})`)
+        }
+
+        // ③ & ④ 幂等跳过已就绪资源，否则解压 / 视觉校验事务 / 写入 .ready.json
+        for (const { item, lease } of acquired) {
+          const latestTask = dao.resources.findByIdSync(item.spec.resource_id) ?? item.task
+          const alreadyReady =
+            latestTask.download_state === 'completed' && Boolean(readReadyMarker(item.targetAbsDir))
+          if (!alreadyReady) {
+            await mrInstallerExtractAndCommitSingleResource(
+              host,
+              moduleId,
+              latestTask,
+              item.spec,
+              lease.artifact,
+              onProgress
+            )
+          } else {
+            onProgress?.({
+              moduleId,
+              resourceId: item.spec.resource_id,
+              downloadedBytes: item.spec.expected_bytes,
+              expectedBytes: item.spec.expected_bytes,
+              percentage: 100,
+              speedBytesPerSec: 0,
+              isResumed: false,
+              state: 'completed'
+            })
+          }
+        }
+
+        // ⑤ 全部依赖资源就绪，激活并刷新拓扑
+        const view = await activateInstalledModuleInLock(host, dao, moduleId, record)
+        if (moduleInstallFlights.get(moduleId)?.token === installToken) {
+          moduleInstallFlights.delete(moduleId)
+        }
+        return view
       }
-      return view
-    })
+    )
 
     resolveFlight(finalView)
     return finalView
