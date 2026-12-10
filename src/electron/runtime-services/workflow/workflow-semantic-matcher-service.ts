@@ -19,6 +19,7 @@ import type {
 import { logger, LogCategory, stripTrailingSlash } from '@firefly/shared'
 import { ConfigDbManager } from '../config/config-db-manager'
 import { OmniService } from '../system/omni-service'
+import { probeDirectoryMediaHeaders } from './media-header-probe-helper'
 
 interface OfficialVectorsCacheEntry {
   cacheKey: string
@@ -133,7 +134,7 @@ export class WorkflowSemanticMatcherService {
       }
     }
 
-    // 2. Singleflight 在途去重
+    // 2. Singleflight 在途去重：语义打分与 L1 文件头探测使用独立 AbortController 并行执行
     const inflightKey = this.buildInflightKey(req)
     return this.runSingleflight(inflightKey, async () => {
       // 若全量官方工作流(>=16套)尚无缓存（首次冷启动需编码 70 套），放宽单次等待至 4500ms；热路径保持 1200ms 极速熔断
@@ -141,46 +142,74 @@ export class WorkflowSemanticMatcherService {
       const hasAnyOfficialCache = this.lruCache.size > 0
       const timeoutBudgetMs = officialCount >= 16 && !hasAnyOfficialCache ? 4500 : 1200
 
-      const abortController = new AbortController()
+      const semanticAbortController = new AbortController()
+      const l1AbortController = new AbortController()
       const timer = setTimeout(() => {
-        abortController.abort()
+        semanticAbortController.abort()
       }, timeoutBudgetMs)
 
-      try {
-        const result = await this.doScore(req, abortController.signal, startMs, timeoutBudgetMs)
-        return result
-      } catch (err: any) {
-        const durationMs = Date.now() - startMs
-        if (abortController.signal.aborted || err?.name === 'AbortError') {
+      const semanticTask = async (): Promise<WorkflowSemanticsScoreResult> => {
+        try {
+          return await this.doScore(req, semanticAbortController.signal, startMs, timeoutBudgetMs)
+        } catch (err: any) {
+          const durationMs = Date.now() - startMs
+          if (semanticAbortController.signal.aborted || err?.name === 'AbortError') {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[WorkflowSemanticMatcherService] ${timeoutBudgetMs}ms 超时中止: ${err?.message}`
+            )
+            return { status: 'degraded', reason: 'timeout', durationMs }
+          }
+          if (
+            err?.message === 'http_503' ||
+            err?.message?.startsWith('http_503') ||
+            err?.message?.includes('http_503') ||
+            err?.code === 'HTTP_503' ||
+            err?.code === 'AEAD_DECRYPT_FAILED' ||
+            (err as any)?.status === 503
+          ) {
+            logger.warn(LogCategory.SYSTEM, '[WorkflowSemanticMatcherService] 引擎 503 瞬态不可用')
+            return { status: 'degraded', reason: 'http_503', durationMs }
+          }
+          if (err?.message === 'engine_not_ready') {
+            logger.warn(LogCategory.SYSTEM, '[WorkflowSemanticMatcherService] 引擎尚未就绪')
+            return { status: 'degraded', reason: 'engine_not_ready', durationMs }
+          }
           logger.warn(
             LogCategory.SYSTEM,
-            `[WorkflowSemanticMatcherService] ${timeoutBudgetMs}ms 超时中止: ${err?.message}`
+            `[WorkflowSemanticMatcherService] 语义打分内部异常: ${err?.message}`
           )
-          return { status: 'degraded', reason: 'timeout', durationMs }
+          return { status: 'degraded', reason: 'internal_error', durationMs }
+        } finally {
+          clearTimeout(timer)
         }
-        if (
-          err?.message === 'http_503' ||
-          err?.message?.startsWith('http_503') ||
-          err?.message?.includes('http_503') ||
-          err?.code === 'HTTP_503' ||
-          err?.code === 'AEAD_DECRYPT_FAILED' ||
-          (err as any)?.status === 503
-        ) {
-          logger.warn(LogCategory.SYSTEM, '[WorkflowSemanticMatcherService] 引擎 503 瞬态不可用')
-          return { status: 'degraded', reason: 'http_503', durationMs }
-        }
-        if (err?.message === 'engine_not_ready') {
-          logger.warn(LogCategory.SYSTEM, '[WorkflowSemanticMatcherService] 引擎尚未就绪')
-          return { status: 'degraded', reason: 'engine_not_ready', durationMs }
-        }
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[WorkflowSemanticMatcherService] 语义打分内部异常: ${err?.message}`
-        )
-        return { status: 'degraded', reason: 'internal_error', durationMs }
-      } finally {
-        clearTimeout(timer)
       }
+
+      const l1Task = () =>
+        probeDirectoryMediaHeaders(req.dirPath, {
+          signal: l1AbortController.signal,
+          timeoutMs: 30
+        })
+
+      const [semanticSettled, l1Settled] = await Promise.allSettled([semanticTask(), l1Task()])
+      const mediaHeaderProfile = l1Settled.status === 'fulfilled' ? l1Settled.value : undefined
+
+      const baseResult: WorkflowSemanticsScoreResult =
+        semanticSettled.status === 'fulfilled'
+          ? semanticSettled.value
+          : {
+              status: 'degraded',
+              reason: 'internal_error',
+              durationMs: Date.now() - startMs
+            }
+
+      if (mediaHeaderProfile) {
+        return {
+          ...baseResult,
+          mediaHeaderProfile
+        }
+      }
+      return baseResult
     })
   }
 

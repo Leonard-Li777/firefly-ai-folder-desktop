@@ -63,6 +63,7 @@ export function registerFileIPCHandlers() {
         confidence: 0,
         stats: {
           totalSampled: 0,
+          countsByExt: {},
           docCount: 0,
           imageCount: 0,
           videoCount: 0,
@@ -84,6 +85,7 @@ export function registerFileIPCHandlers() {
         confidence: 0,
         stats: {
           totalSampled: 0,
+          countsByExt: {},
           docCount: 0,
           imageCount: 0,
           videoCount: 0,

@@ -8,15 +8,22 @@
  * 4. 悲观防穿透与 I/O 硬超时：遭遇空目录、权限拒绝、网络盘断链时安全返回 partial 结果或 confidence: 0，杜绝拖死主进程。
  */
 
+import * as crypto from 'crypto'
 import * as fs from 'fs'
 import * as path from 'path'
-import type { WorkspaceConfigIntent, SampledFileStemCount } from '@firefly/types'
+import type {
+  WorkspaceConfigIntent,
+  SampledFileStemCount,
+  DirectoryMediaSizeProfile
+} from '@firefly/types'
 import {
   LogCategory,
   logger,
   extensionFromFileName,
   getFileCategory,
   normalizeProfileCategoryKey,
+  normalizeForCache,
+  stripTrailingSlash,
   FileCategory,
   SHORTCUT_LINK_EXTENSIONS
 } from '@firefly/shared'
@@ -237,8 +244,86 @@ export interface DirectoryProfileStats {
   representativeFileNames?: string[]
   sampledFileNames?: SampledFileStemCount[]
   sampledSubDirNames?: string[]
+  /** L0 体积分位数画像（视频/音频/PDF 抽样 stat 聚合） */
+  mediaSizeProfile?: DirectoryMediaSizeProfile
   durationMs: number
   hitTimeBudget: boolean
+}
+
+/** 供 Stage B L1 媒体头采样复用的短生命周期样本路径条目 */
+export interface CachedSamplePathEntry {
+  readonly filePath: string
+  readonly size?: number
+}
+
+const L0_MIN_REMAINING_BUDGET_MS = 15
+const L0_MAX_PER_MODALITY = 15
+const L0_MAX_TOTAL_FILES = 30
+const L0_CONCURRENCY = 4
+const L0_MIN_SAMPLE_COUNT = 3
+const LARGE_VIDEO_THRESHOLD_BYTES = 400 * 1024 * 1024
+const SMALL_VIDEO_THRESHOLD_BYTES = 150 * 1024 * 1024
+const LARGE_AUDIO_THRESHOLD_BYTES = 25 * 1024 * 1024
+
+const SAMPLE_PATH_CACHE_MAX_DIRS = 16
+const SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR = 8
+const SAMPLE_PATH_CACHE_TTL_MS = 30_000
+
+/** 独立样本路径短 TTL LRU 缓存（仅 Stage A 写入、Stage B 只读消费，与 L1 结果缓存严格隔离） */
+const samplePathCache = new Map<
+  string,
+  { entries: readonly CachedSamplePathEntry[]; cachedAt: number }
+>()
+
+function getSamplePathCacheKey(dirPath: string): string {
+  return normalizeForCache(stripTrailingSlash(dirPath))
+}
+
+function hashDirKey(normalizedKey: string): string {
+  return crypto.createHash('sha256').update(normalizedKey).digest('hex').slice(0, 12)
+}
+
+function setCachedSamplePaths(dirPath: string, entries: readonly CachedSamplePathEntry[]): void {
+  const key = getSamplePathCacheKey(dirPath)
+  if (samplePathCache.has(key)) {
+    samplePathCache.delete(key)
+  } else if (samplePathCache.size >= SAMPLE_PATH_CACHE_MAX_DIRS) {
+    const oldestKey = samplePathCache.keys().next().value
+    if (oldestKey !== undefined) {
+      samplePathCache.delete(oldestKey)
+    }
+  }
+  samplePathCache.set(key, { entries, cachedAt: Date.now() })
+}
+
+/**
+ * 读取指定目录在短 TTL 窗口内缓存的样本文件路径（供 Stage B L1 复用，避免重复遍历目录）
+ */
+export function getCachedSamplePaths(
+  dirPath: string
+): ReadonlyArray<CachedSamplePathEntry> | undefined {
+  const key = getSamplePathCacheKey(dirPath)
+  const hit = samplePathCache.get(key)
+  if (!hit) return undefined
+  if (Date.now() - hit.cachedAt > SAMPLE_PATH_CACHE_TTL_MS) {
+    samplePathCache.delete(key)
+    return undefined
+  }
+  // 刷新 LRU 顺序
+  samplePathCache.delete(key)
+  samplePathCache.set(key, hit)
+  return hit.entries
+}
+
+function computeMedian(sortedAsc: readonly number[]): number {
+  const len = sortedAsc.length
+  const mid = Math.floor(len / 2)
+  return len % 2 === 1 ? sortedAsc[mid] : Math.round((sortedAsc[mid - 1] + sortedAsc[mid]) / 2)
+}
+
+function computeP90(sortedAsc: readonly number[]): number {
+  const idx = Math.min(sortedAsc.length - 1, Math.floor((sortedAsc.length - 1) * 0.9))
+  return sortedAsc[idx]
 }
 
 /**
@@ -337,6 +422,11 @@ export class DirectoryProfiler {
     const sampledSubDirNames: string[] = []
     const subtreeSampledCounts = new Map<string, number>()
     let perSubtreeQuota = maxFiles
+    // L0 / L1 候选文件路径池（按模态限流，避免大目录内存膨胀）
+    const candidateVideoPaths: string[] = []
+    const candidateAudioPaths: string[] = []
+    const candidatePdfPaths: string[] = []
+    const candidateImagePaths: string[] = []
 
     // 内部实际执行遍历的异步任务
     const traverseTask = async (): Promise<void> => {
@@ -462,6 +552,26 @@ export class DirectoryProfiler {
 
             const category = getFileCategory(fileName)
             const catBucketKey = normalizeProfileCategoryKey(category)
+
+            // 收集 L0 体积抽样与 L1 媒体头抽样候选路径（每模态上限 30 条）
+            if (
+              (category === FileCategory.VIDEO || VIDEO_EXTENSIONS.has(extNoDot)) &&
+              candidateVideoPaths.length < L0_MAX_TOTAL_FILES
+            ) {
+              candidateVideoPaths.push(path.join(current.dirPath, fileName))
+            } else if (
+              (category === FileCategory.AUDIO || AUDIO_EXTENSIONS.has(extNoDot)) &&
+              candidateAudioPaths.length < L0_MAX_TOTAL_FILES
+            ) {
+              candidateAudioPaths.push(path.join(current.dirPath, fileName))
+            } else if (extNoDot === 'pdf' && candidatePdfPaths.length < L0_MAX_TOTAL_FILES) {
+              candidatePdfPaths.push(path.join(current.dirPath, fileName))
+            } else if (
+              (category === FileCategory.IMAGE || IMAGE_EXTENSIONS.has(extNoDot)) &&
+              candidateImagePaths.length < L0_MAX_TOTAL_FILES
+            ) {
+              candidateImagePaths.push(path.join(current.dirPath, fileName))
+            }
             const resBucket = reservoirByCategory.get(catBucketKey) || { items: [], seen: 0 }
             resBucket.seen++
             if (resBucket.items.length < 5) {
@@ -540,6 +650,172 @@ export class DirectoryProfiler {
       if (coldStartTimer) clearTimeout(coldStartTimer)
     }
 
+    // L0 体积分位数采集（仅在剩余预算 >= 15ms 时启动，并发 <= 4，严格受请求级 aborted 守卫约束）
+    const sizeByPath = new Map<string, number>()
+    let mediaSizeProfile: DirectoryMediaSizeProfile | undefined
+
+    const l0Buckets: Array<{
+      modality: 'video' | 'audio' | 'pdf'
+      paths: string[]
+      count: number
+    }> = [
+      { modality: 'video', paths: candidateVideoPaths, count: videoCount },
+      { modality: 'audio', paths: candidateAudioPaths, count: audioCount },
+      { modality: 'pdf', paths: candidatePdfPaths, count: extensionCounts.get('pdf') ?? 0 }
+    ].sort((a, b) => b.count - a.count)
+
+    const l0Targets: Array<{ modality: 'video' | 'audio' | 'pdf'; filePath: string }> = []
+    for (const bucket of l0Buckets) {
+      const remainingSlots = L0_MAX_TOTAL_FILES - l0Targets.length
+      if (remainingSlots <= 0) break
+      const quota = Math.min(L0_MAX_PER_MODALITY, remainingSlots)
+      for (let i = 0; i < Math.min(quota, bucket.paths.length); i++) {
+        l0Targets.push({ modality: bucket.modality, filePath: bucket.paths[i] })
+      }
+    }
+
+    const remainingBeforeL0 = timeBudgetMs - (Date.now() - startTime)
+    if (remainingBeforeL0 >= L0_MIN_REMAINING_BUDGET_MS && l0Targets.length > 0) {
+      const l0TimeoutMs = Math.min(15, Math.max(5, remainingBeforeL0 - 5))
+      const l0Start = Date.now()
+      const videoSizes: number[] = []
+      const audioSizes: number[] = []
+      const pdfSizes: number[] = []
+      let sampledStatCount = 0
+      let aborted = false
+      let timedOut = false
+      let nextIdx = 0
+
+      const worker = async (): Promise<void> => {
+        while (!aborted) {
+          const idx = nextIdx++
+          if (idx >= l0Targets.length) break
+          const target = l0Targets[idx]
+          try {
+            const st = await fs.promises.stat(target.filePath)
+            if (aborted) break
+            const size = st.size
+            sizeByPath.set(target.filePath, size)
+            sampledStatCount++
+            if (target.modality === 'video') {
+              videoSizes.push(size)
+            } else if (target.modality === 'audio') {
+              audioSizes.push(size)
+            } else {
+              pdfSizes.push(size)
+            }
+          } catch {
+            // 单个文件删移或权限异常时跳过，继续采样其余样本
+          }
+        }
+      }
+
+      const workerCount = Math.min(L0_CONCURRENCY, l0Targets.length)
+      const workers = Array.from({ length: workerCount }, () => worker())
+      let l0Timer: ReturnType<typeof setTimeout> | null = null
+      const l0TimeoutPromise = new Promise<void>(resolve => {
+        l0Timer = setTimeout(() => {
+          aborted = true
+          timedOut = true
+          resolve()
+        }, l0TimeoutMs)
+      })
+
+      try {
+        await Promise.race([Promise.all(workers), l0TimeoutPromise])
+      } finally {
+        if (l0Timer) clearTimeout(l0Timer)
+      }
+
+      if (timedOut) {
+        const dirHash = hashDirKey(getSamplePathCacheKey(targetPath))
+        logger.warn(LogCategory.FILE_SCANNER, '[DirectoryProfiler] L0 体积采样超时降级', {
+          dirHash,
+          reason: 'l0_timeout',
+          elapsedMs: Date.now() - l0Start
+        })
+      }
+
+      if (sampledStatCount > 0) {
+        const profile: {
+          sampledStatCount: number
+          videoSampleCount: number
+          videoMedianBytes?: number
+          videoP90Bytes?: number
+          largeVideoRatio?: number
+          smallVideoRatio?: number
+          audioSampleCount: number
+          audioMedianBytes?: number
+          largeAudioRatio?: number
+          pdfSampleCount: number
+          pdfMedianBytes?: number
+        } = {
+          sampledStatCount,
+          videoSampleCount: videoSizes.length,
+          audioSampleCount: audioSizes.length,
+          pdfSampleCount: pdfSizes.length
+        }
+
+        if (videoSizes.length >= L0_MIN_SAMPLE_COUNT) {
+          videoSizes.sort((a, b) => a - b)
+          profile.videoMedianBytes = computeMedian(videoSizes)
+          profile.videoP90Bytes = computeP90(videoSizes)
+          profile.largeVideoRatio =
+            videoSizes.filter(s => s >= LARGE_VIDEO_THRESHOLD_BYTES).length / videoSizes.length
+          profile.smallVideoRatio =
+            videoSizes.filter(s => s <= SMALL_VIDEO_THRESHOLD_BYTES).length / videoSizes.length
+        }
+
+        if (audioSizes.length >= L0_MIN_SAMPLE_COUNT) {
+          audioSizes.sort((a, b) => a - b)
+          profile.audioMedianBytes = computeMedian(audioSizes)
+          profile.largeAudioRatio =
+            audioSizes.filter(s => s >= LARGE_AUDIO_THRESHOLD_BYTES).length / audioSizes.length
+        }
+
+        if (pdfSizes.length >= L0_MIN_SAMPLE_COUNT) {
+          pdfSizes.sort((a, b) => a - b)
+          profile.pdfMedianBytes = computeMedian(pdfSizes)
+        }
+
+        mediaSizeProfile = profile
+      }
+    }
+
+    // 写入短 TTL 样本路径缓存（按主模态优先均衡选取 <= 8 条，透传 L0 已获 size 供 Stage B L1 复用）
+    const l1Buckets = [
+      { paths: candidateVideoPaths, count: videoCount },
+      { paths: candidateImagePaths, count: imageCount },
+      { paths: candidateAudioPaths, count: audioCount },
+      { paths: candidatePdfPaths, count: extensionCounts.get('pdf') ?? 0 }
+    ]
+      .filter(b => b.paths.length > 0)
+      .sort((a, b) => b.count - a.count)
+
+    const cachedEntries: CachedSamplePathEntry[] = []
+    const cursors = l1Buckets.map(() => 0)
+    while (cachedEntries.length < SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR) {
+      let progressed = false
+      for (let bIdx = 0; bIdx < l1Buckets.length; bIdx++) {
+        if (cachedEntries.length >= SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR) break
+        const bucket = l1Buckets[bIdx]
+        const cur = cursors[bIdx]
+        if (cur < bucket.paths.length) {
+          const fp = bucket.paths[cur]
+          cursors[bIdx] = cur + 1
+          const knownSize = sizeByPath.get(fp)
+          cachedEntries.push(
+            knownSize !== undefined ? { filePath: fp, size: knownSize } : { filePath: fp }
+          )
+          progressed = true
+        }
+      }
+      if (!progressed) break
+    }
+    if (cachedEntries.length > 0) {
+      setCachedSamplePaths(targetPath, cachedEntries)
+    }
+
     const durationMs = Date.now() - startTime
 
     // 统计频率最高的前 5 个扩展名与完整扩展名频次字典
@@ -594,6 +870,7 @@ export class DirectoryProfiler {
       sampledFileNames,
       representativeFileNames,
       sampledSubDirNames,
+      ...(mediaSizeProfile ? { mediaSizeProfile } : {}),
       durationMs,
       hitTimeBudget
     }
