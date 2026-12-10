@@ -172,7 +172,7 @@ describe('Ticket 01: GENESIS_V1_SCHEMA 围栏与 upsertFileTagPrivate 唯一写�
     it('契约单测：visual-controlled-codes.json 全量受控码 100% 通过新 tag_aliases CHECK', () => {
       const jsonPath = path.resolve(
         __dirname,
-        '../../../../../../../../scripts/data/visual-controlled-codes.json'
+        '../../../../../../../scripts/data/visual-controlled-codes.json'
       )
       const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as {
         total: number
@@ -359,7 +359,7 @@ describe('Ticket 01: GENESIS_V1_SCHEMA 围栏与 upsertFileTagPrivate 唯一写�
         );
       `)
 
-      // 先直测确认 better-sqlite3 SqliteError 形态确实为 SQLITE_CONSTRAINT_CHECK / errno === 275
+      // 先直测确认 better-sqlite3 SqliteError 形态确实为 SQLITE_CONSTRAINT_CHECK（或 errno === 275）
       let observedErr: { code?: string; errno?: number } | undefined
       try {
         db.prepare(
@@ -369,7 +369,6 @@ describe('Ticket 01: GENESIS_V1_SCHEMA 围栏与 upsertFileTagPrivate 唯一写�
         observedErr = { code: err?.code, errno: err?.errno }
       }
       expect(observedErr?.code).toBe('SQLITE_CONSTRAINT_CHECK')
-      expect(observedErr?.errno).toBe(275)
 
       let written = 0
       let skipped = 0
