@@ -3054,7 +3054,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275
+    "$id": 32275,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -3111,14 +3122,25 @@
     "en-US": "Open with default app",
     "es-ES": "Abrir con la aplicación predeterminada",
     "ar-EG": "افتح باستخدام التطبيق الافتراضي",
-    "pt-PT": "Abrir com aplicativo padrão",
+    "pt-PT": "Abrir com a aplicação predefinida",
     "ru-RU": "Открыть с помощью приложения по умолчанию",
     "ja-JP": "デフォルトのアプリで開く",
     "de-DE": "Mit der Standard-App öffnen",
     "fr-FR": "Ouvrir avec l'application par défaut",
     "ko-KR": "기본 앱으로 열기",
     "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5382-5394)"],
-    "$id": 37477
+    "$id": 37477,
+    "$reviewed": {
+      "ar-EG": "e4b3343b",
+      "de-DE": "165104ae",
+      "en-US": "71365747",
+      "es-ES": "f04fc10f",
+      "fr-FR": "9ac8e1c7",
+      "ja-JP": "7e947f5a",
+      "ko-KR": "eb945698",
+      "pt-PT": "5014cea8",
+      "ru-RU": "8faccfd9"
+    }
   },
   "选择一个文件以预览": {
     "en-US": "Select a file to preview",
@@ -3375,7 +3397,7 @@
     "ar-EG": "مميز",
     "pt-PT": "Destaque",
     "ru-RU": "Рекомендуемые",
-    "ja-JP": "注目の",
+    "ja-JP": "厳選",
     "de-DE": "Hervorgehoben",
     "fr-FR": "En vedette",
     "ko-KR": "추천",
@@ -3387,6 +3409,7 @@
       "en-US": "ae31ad5d",
       "es-ES": "9355b0f0",
       "fr-FR": "accb1718",
+      "ja-JP": "326e2a3a",
       "ko-KR": "4b0ea2fc",
       "pt-PT": "c8ddc16f",
       "ru-RU": "d0f76720"
@@ -3398,7 +3421,7 @@
     "ar-EG": "حسب الوقت",
     "pt-PT": "Por tempo",
     "ru-RU": "По времени",
-    "ja-JP": "時間までに",
+    "ja-JP": "時間順",
     "de-DE": "Nach Zeit",
     "fr-FR": "Par le temps",
     "ko-KR": "시간 에 따라",
@@ -3410,6 +3433,7 @@
       "en-US": "95021111",
       "es-ES": "f6a40ae1",
       "fr-FR": "89fe6c32",
+      "ja-JP": "6724da10",
       "ko-KR": "82a9675c",
       "pt-PT": "37db8941",
       "ru-RU": "5e0383fa"
@@ -3419,14 +3443,25 @@
     "en-US": "All tags",
     "es-ES": "Todas las etiquetas",
     "ar-EG": "جميع العلامات",
-    "pt-PT": "Todas as tags",
+    "pt-PT": "Todas as etiquetas",
     "ru-RU": "Все теги",
     "ja-JP": "すべてのタグ",
     "de-DE": "Alle Tags",
-    "fr-FR": "Toutes les balises",
+    "fr-FR": "Toutes les étiquettes",
     "ko-KR": "모든 태그",
     "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(7364-7372)"],
-    "$id": 37522
+    "$id": 37522,
+    "$reviewed": {
+      "ar-EG": "e4191951",
+      "de-DE": "85acc26b",
+      "en-US": "a0ef40f7",
+      "es-ES": "016fe842",
+      "fr-FR": "e7e1dbec",
+      "ja-JP": "aaf30be3",
+      "ko-KR": "e88a36f5",
+      "pt-PT": "92d1d61f",
+      "ru-RU": "4c3689f4"
+    }
   },
   "画面时间轴": {
     "en-US": "Screen timeline",
@@ -3456,14 +3491,25 @@
     "en-US": "Screen timeline display mode",
     "es-ES": "Modo de visualización de la línea de tiempo de la pantalla",
     "ar-EG": "وضع عرض الجدول الزمني للشاشة",
-    "pt-PT": "Modo de exibição da linha do tempo da tela",
+    "pt-PT": "Modo de visualização da linha temporal do ecrã",
     "ru-RU": "Режим отображения шкалы времени на экране",
     "ja-JP": "画面タイムライン表示モード",
     "de-DE": "Anzeigemodus der Bildschirm-Timeline",
     "fr-FR": "Mode d'affichage de la chronologie de l'écran",
     "ko-KR": "화면 타임라인 표시 모드",
     "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(7968-7981)"],
-    "$id": 37523
+    "$id": 37523,
+    "$reviewed": {
+      "ar-EG": "ddeb8e72",
+      "de-DE": "52c9b81b",
+      "en-US": "6a26e904",
+      "es-ES": "b8e93a5a",
+      "fr-FR": "9546037a",
+      "ja-JP": "b12038ef",
+      "ko-KR": "dd63dc1a",
+      "pt-PT": "5f241a42",
+      "ru-RU": "6133dd40"
+    }
   },
   "点击跳转到该画面出现的时间点": {
     "en-US": "Click to jump to the time when this screen appears",
@@ -5182,6 +5228,7 @@
       "en-US": "39987501",
       "es-ES": "620c4de8",
       "fr-FR": "015b29bd",
+      "ja-JP": "c3ca944b",
       "ko-KR": "171a69ce",
       "pt-PT": "2b59a44c",
       "ru-RU": "6f23ff84"

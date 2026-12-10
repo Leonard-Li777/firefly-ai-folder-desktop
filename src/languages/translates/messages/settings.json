@@ -331,7 +331,13 @@
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
+      "de-DE": "5442e2b6",
+      "en-US": "5442e2b6",
+      "es-ES": "5442e2b6",
+      "fr-FR": "5442e2b6",
+      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
+      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
@@ -706,7 +712,18 @@
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069
+    "$id": 35069,
+    "$reviewed": {
+      "ar-EG": "35c4a4ef",
+      "de-DE": "35c4a4ef",
+      "en-US": "35c4a4ef",
+      "es-ES": "35c4a4ef",
+      "fr-FR": "35c4a4ef",
+      "ja-JP": "35c4a4ef",
+      "ko-KR": "35c4a4ef",
+      "pt-PT": "35c4a4ef",
+      "ru-RU": "35c4a4ef"
+    }
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -3868,6 +3885,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5320,6 +5338,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6105,6 +6124,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -11518,6 +11538,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12045,6 +12066,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -16471,6 +16493,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -18381,7 +18404,18 @@
     "fr-FR": "(24 à 40 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche précise du matériel)",
     "ko-KR": "(데일리용으로는 24~40장을 권장하며, 정확한 자료 검색을 위해 120~240장까지 조정 가능)",
     "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40017-40054)"],
-    "$id": 37533
+    "$id": 37533,
+    "$reviewed": {
+      "ar-EG": "f63610de",
+      "de-DE": "bf157ceb",
+      "en-US": "db07d44f",
+      "es-ES": "90564fad",
+      "fr-FR": "315253cf",
+      "ja-JP": "f1dc046c",
+      "ko-KR": "aae31133",
+      "pt-PT": "34c2f114",
+      "ru-RU": "261093f7"
+    }
   },
   "单个视频最多提取多少张关键画面送入 AI 理解。抓图越多，长视频里的细碎镜头越不容易漏，但首次整理分析耗时会相应增加。": {
     "en-US": "How many key frames can be extracted from a single video and sent to AI for understanding. The more screenshots you capture, the less likely it is that you will miss detailed shots in long videos, but the time it takes to sort and analyze them for the first time will increase accordingly.",
@@ -20285,6 +20319,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -26712,32 +26747,54 @@
   "正在分析新文件，后台补全自动让路中": {
     "en-US": "New files are being analyzed and background completion is automatically giving way.",
     "es-ES": "Se están analizando nuevos archivos y la finalización en segundo plano cede automáticamente.",
-    "ar-EG": "يتم تحليل الملفات الجديدة وإكمال الخلفية تلقائيًا.",
-    "pt-PT": "Novos arquivos estão sendo analisados ​​e a conclusão do plano de fundo está cedendo automaticamente.",
+    "ar-EG": "يتم تحليل الملفات الجديدة، ويتوقف الإكمال في الخلفية تلقائيًا لإفساح المجال.",
+    "pt-PT": "Novos ficheiros estão a ser analisados e a conclusão em segundo plano está a ceder automaticamente.",
     "ru-RU": "Новые файлы анализируются, и фоновое завершение автоматически уступает место.",
-    "ja-JP": "新しいファイルが分析され、バックグラウンドでの補完が自動的に行われます。",
-    "de-DE": "Neue Dateien werden analysiert und die Hintergrundvervollständigung wird automatisch eingestellt.",
-    "fr-FR": "De nouveaux fichiers sont analysés et la complétion en arrière-plan cède automatiquement.",
-    "ko-KR": "새 파일이 분석되고 있으며 배경 완성이 자동으로 중단됩니다.",
+    "ja-JP": "新しいファイルを分析中のため、バックグラウンド補完は自動的に待機しています。",
+    "de-DE": "Neue Dateien werden analysiert, und die Hintergrundvervollständigung tritt automatisch zurück.",
+    "fr-FR": "De nouveaux fichiers sont en cours d'analyse et la complétion en arrière-plan cède automatiquement la priorité.",
+    "ko-KR": "새 파일을 분석 중이므로 백그라운드 보완이 자동으로 양보합니다.",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21781-21802)"
     ],
-    "$id": 37502
+    "$id": 37502,
+    "$reviewed": {
+      "ar-EG": "c8ba7387",
+      "de-DE": "1c5e4562",
+      "en-US": "120465e2",
+      "es-ES": "3551af96",
+      "fr-FR": "2768626f",
+      "ja-JP": "420ec25d",
+      "ko-KR": "924d0857",
+      "pt-PT": "d566ad36",
+      "ru-RU": "d9cad52e"
+    }
   },
   "画面识别组件暂未就绪，后台补全已暂停": {
-    "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
-    "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
-    "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
-    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
-    "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
-    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
-    "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
-    "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
-    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "en-US": "The visual recognition component is not ready yet, and background completion has been paused.",
+    "es-ES": "El componente de reconocimiento visual aún no está listo y se ha pausado la finalización en segundo plano.",
+    "ar-EG": "مكوّن التعرف البصري ليس جاهزًا بعد، وتم إيقاف الإكمال في الخلفية مؤقتًا.",
+    "pt-PT": "O componente de reconhecimento visual ainda não está pronto e a conclusão em segundo plano foi pausada.",
+    "ru-RU": "Компонент визуального распознавания еще не готов, поэтому фоновое завершение приостановлено.",
+    "ja-JP": "画像認識コンポーネントがまだ準備できていないため、バックグラウンド補完を一時停止しました。",
+    "de-DE": "Die Komponente zur visuellen Erkennung ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
+    "fr-FR": "Le composant de reconnaissance visuelle n'est pas encore prêt et la complétion en arrière-plan a été suspendue.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않아 백그라운드 보완이 일시 중지되었습니다.",
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21984-22006)"
     ],
-    "$id": 37503
+    "$id": 37503,
+    "$reviewed": {
+      "ar-EG": "b860ee5c",
+      "de-DE": "2386fb74",
+      "en-US": "70c39471",
+      "es-ES": "f4e2367a",
+      "fr-FR": "94f0d4a2",
+      "ja-JP": "206b3ef0",
+      "ko-KR": "02775080",
+      "pt-PT": "51f8eb75",
+      "ru-RU": "118493de"
+    }
   },
   "已手动暂停后台补全": {
     "en-US": "Background completion has been manually paused",
@@ -26752,7 +26809,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22159-22172)"
     ],
-    "$id": 37504
+    "$id": 37504,
+    "$reviewed": {
+      "ar-EG": "3d1308ef",
+      "de-DE": "05679b28",
+      "en-US": "9b6c393f",
+      "es-ES": "bef226b2",
+      "fr-FR": "434ed0fb",
+      "ja-JP": "a72451fb",
+      "ko-KR": "5d8b8a30",
+      "pt-PT": "c923bd1c",
+      "ru-RU": "ae7024b3"
+    }
   },
   "暂无待补视频": {
     "en-US": "No video to be made up",
@@ -29833,7 +29901,18 @@
     "$files": [
       "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9192-9231)"
     ],
-    "$id": 37645
+    "$id": 37645,
+    "$reviewed": {
+      "ar-EG": "fec5a1b3",
+      "de-DE": "cf79702c",
+      "en-US": "2cfefa36",
+      "es-ES": "806bf60d",
+      "fr-FR": "b17ef266",
+      "ja-JP": "58a06fe6",
+      "ko-KR": "87eec0f5",
+      "pt-PT": "638ec7a6",
+      "ru-RU": "7ed21a18"
+    }
   },
   "文件格式与当前工作流预设高度契合": {
     "en-US": "The file format is highly consistent with the current workflow preset",

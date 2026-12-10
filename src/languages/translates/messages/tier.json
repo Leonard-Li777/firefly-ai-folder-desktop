@@ -1397,17 +1397,28 @@
     }
   },
   "确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（上限 20 台，不可退换或转移）": {
-    "en-US": "Are you sure you want to consume {cost} Firefly to permanently add 1 device seat? (Maximum 20 units, non-returnable or transferable)",
-    "es-ES": "¿Estás seguro de que deseas consumir {cost} Firefly para agregar permanentemente 1 puesto de dispositivo? (Máximo 20 unidades, no retornables ni transferibles)",
-    "ar-EG": "هل أنت متأكد أنك تريد استخدام {cost} Firefly لإضافة مقعد جهاز واحد بشكل دائم؟ (الحد الأقصى 20 وحدة، غير قابلة للإرجاع أو التحويل)",
-    "pt-PT": "Tem certeza de que deseja consumir o {cost} Firefly para adicionar permanentemente 1 licença de dispositivo? (Máximo 20 unidades, não retornáveis ​​ou transferíveis)",
-    "ru-RU": "Вы уверены, что хотите использовать {cost} Firefly, чтобы навсегда добавить 1 место для устройства? (Максимум 20 единиц, не подлежащих возврату или передаче)",
-    "ja-JP": "{cost} Firefly を消費してデバイス シートを 1 つ永続的に追加してもよろしいですか? （最大20個、返品・譲渡不可）",
-    "de-DE": "Sind Sie sicher, dass Sie {cost} Firefly nutzen möchten, um dauerhaft einen Geräteplatz hinzuzufügen? (Maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar)",
-    "fr-FR": "Êtes-vous sûr de vouloir utiliser {cost} Firefly pour ajouter définitivement 1 poste sur appareil ? (Maximum 20 unités, non retournables ni transférables)",
-    "ko-KR": "{cost} Firefly를 사용하여 기기 시트 1개를 영구적으로 추가하시겠습니까? (최대 20개, 반품 및 양도 불가)",
+    "en-US": "Are you sure you want to consume {cost} Firecores to permanently add 1 device seat? (Maximum 20 devices, non-refundable and non-transferable)",
+    "es-ES": "¿Estás seguro de que deseas consumir {cost} Firecores para añadir permanentemente 1 puesto de dispositivo? (Máximo 20 dispositivos, no reembolsable ni transferible)",
+    "ar-EG": "هل أنت متأكد أنك تريد استهلاك {cost} Firecores لإضافة مقعد جهاز واحد بشكل دائم؟ (الحد الأقصى 20 جهازًا، غير قابل للاسترداد أو التحويل)",
+    "pt-PT": "Tem a certeza de que pretende consumir {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo 20 dispositivos, não reembolsável nem transferível)",
+    "ru-RU": "Вы уверены, что хотите потратить {cost} Firecores, чтобы навсегда добавить 1 место для устройства? (Максимум 20 устройств, не подлежит возврату или передаче)",
+    "ja-JP": "{cost} Firecores を消費してデバイス枠を 1 つ永続的に追加してもよろしいですか？（上限 20 台、返品・譲渡不可）",
+    "de-DE": "Sind Sie sicher, dass Sie {cost} Firecores verbrauchen möchten, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 20 Geräte, nicht erstattungsfähig oder übertragbar)",
+    "fr-FR": "Êtes-vous sûr de vouloir consommer {cost} Firecores pour ajouter définitivement 1 poste d'appareil ? (Maximum 20 appareils, non remboursable ni transférable)",
+    "ko-KR": "{cost} Firecores를 소모하여 기기 좌석 1개를 영구적으로 추가하시겠습니까? (최대 20대, 환불 및 양도 불가)",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31084-31160)"],
-    "$id": 37646
+    "$id": 37646,
+    "$reviewed": {
+      "ar-EG": "902e439e",
+      "de-DE": "ae1a0575",
+      "en-US": "b5cd6551",
+      "es-ES": "b4dd2aa2",
+      "fr-FR": "0a344d5d",
+      "ja-JP": "1444717e",
+      "ko-KR": "070f6a66",
+      "pt-PT": "caa2c1c5",
+      "ru-RU": "48cc634a"
+    }
   },
   "已成功加购 1 个永久设备席位": {
     "en-US": "Successfully purchased 1 additional permanent device seat",
@@ -1420,7 +1431,18 @@
     "fr-FR": "Achat réussi d'un siège d'appareil permanent supplémentaire",
     "ko-KR": "추가 영구 장치 시트 1개를 성공적으로 구매했습니다.",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(32040-32059)"],
-    "$id": 37647
+    "$id": 37647,
+    "$reviewed": {
+      "ar-EG": "c4e9abdc",
+      "de-DE": "e3ef0b14",
+      "en-US": "fc581d61",
+      "es-ES": "9063a6b1",
+      "fr-FR": "f07c7303",
+      "ja-JP": "e11c44e7",
+      "ko-KR": "8c66ea6d",
+      "pt-PT": "f7795909",
+      "ru-RU": "e1f063ff"
+    }
   },
   "加购中...": {
     "en-US": "Adding to purchase...",
@@ -1433,20 +1455,42 @@
     "fr-FR": "Ajout à l'achat...",
     "ko-KR": "구매 항목에 추가 중...",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33692-33702)"],
-    "$id": 37648
+    "$id": 37648,
+    "$reviewed": {
+      "ar-EG": "d007939a",
+      "de-DE": "ad448878",
+      "en-US": "6645225a",
+      "es-ES": "c34be457",
+      "fr-FR": "71b71277",
+      "ja-JP": "6752ea32",
+      "ko-KR": "48ccbc3c",
+      "pt-PT": "5bc3ac01",
+      "ru-RU": "40551996"
+    }
   },
   "加购永久席位（{cost} 萤火）": {
-    "en-US": "Purchase permanent seats ({cost} Firefly)",
-    "es-ES": "Comprar asientos permanentes ({cost} Firefly)",
-    "ar-EG": "شراء مقاعد دائمة ({cost} Firefly)",
-    "pt-PT": "Comprar licenças permanentes ({cost} Firefly)",
-    "ru-RU": "Приобретение постоянных мест ({cost} Firefly)",
-    "ja-JP": "永久シートを購入する（{cost} Firefly）",
-    "de-DE": "Kaufen Sie dauerhafte Sitzplätze ({cost} Firefly)",
-    "fr-FR": "Acheter des sièges permanents ({cost} Firefly)",
-    "ko-KR": "영구 좌석 구매({cost} Firefly)",
+    "en-US": "Purchase permanent seat ({cost} Firecores)",
+    "es-ES": "Comprar puesto permanente ({cost} Firecores)",
+    "ar-EG": "شراء مقعد دائم ({cost} Firecores)",
+    "pt-PT": "Comprar lugar permanente ({cost} Firecores)",
+    "ru-RU": "Купить постоянное место ({cost} Firecores)",
+    "ja-JP": "永久枠を追加購入（{cost} Firecores）",
+    "de-DE": "Dauerhaften Platz hinzukaufen ({cost} Firecores)",
+    "fr-FR": "Acheter un poste permanent ({cost} Firecores)",
+    "ko-KR": "영구 좌석 추가 구매({cost} Firecores)",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33728-33749)"],
-    "$id": 37649
+    "$id": 37649,
+    "$reviewed": {
+      "ar-EG": "93e9c62e",
+      "de-DE": "461464ab",
+      "en-US": "8e61f3bb",
+      "es-ES": "90db336d",
+      "fr-FR": "9a30e730",
+      "ja-JP": "99b7ab4d",
+      "ko-KR": "3bd34ebe",
+      "pt-PT": "1c6f7729",
+      "ru-RU": "3c94c888"
+    }
   },
   "管理设备席位": {
     "en-US": "Manage device seats",
@@ -1473,17 +1517,28 @@
     }
   },
   "解绑本机将消耗 {cost} 萤火并立即退出本机席位，仅建议在更换或停用本机前操作。确定继续吗？": {
-    "en-US": "Unbinding the machine will consume {cost} fireflies and exit the machine seat immediately. It is only recommended before replacing or deactivating the machine. Are you sure you want to continue?",
-    "es-ES": "Desatar la máquina consumirá {cost} luciérnagas y saldrá del asiento de la máquina inmediatamente. Sólo se recomienda antes de sustituir o desactivar la máquina. ¿Estás seguro de que quieres continuar?",
-    "ar-EG": "سيؤدي فك ربط الآلة إلى استهلاك {cost} اليراعات والخروج من مقعد الآلة على الفور. يوصى به فقط قبل استبدال الجهاز أو إلغاء تنشيطه. هل أنت متأكد أنك تريد الاستمرار؟",
-    "pt-PT": "Desvincular a máquina consumirá {cost} vaga-lumes e sairá do assento da máquina imediatamente. Só é recomendado antes de substituir ou desativar a máquina. Tem certeza de que deseja continuar?",
-    "ru-RU": "Отвязывание машины поглотит {cost} светлячков и немедленно покинет сиденье машины. Это рекомендуется делать только перед заменой или отключением машины. Вы уверены, что хотите продолжить?",
-    "ja-JP": "マシンのバインドを解除すると、{cost} のホタルが消費され、すぐにマシンの座席から離れます。これは、マシンを交換または停止する前にのみ推奨されます。続行してもよろしいですか?",
-    "de-DE": "Das Lösen der Bindung der Maschine wird {cost} Glühwürmchen verzehren und den Maschinensitz sofort verlassen. Es wird nur vor dem Austausch oder der Außerbetriebnahme der Maschine empfohlen. Sind Sie sicher, dass Sie fortfahren möchten?",
-    "fr-FR": "Délier la machine consommera {cost} lucioles et quittera immédiatement le siège de la machine. Ceci est uniquement recommandé avant de remplacer ou de désactiver la machine. Êtes-vous sûr de vouloir continuer ?",
-    "ko-KR": "기계 바인딩을 해제하면 {cost}개의 반딧불이를 소비하고 기계 좌석에서 즉시 나옵니다. 이는 기계를 교체하거나 비활성화하기 전에만 권장됩니다. 계속하시겠습니까?",
+    "en-US": "Unbinding this device will consume {cost} Firecores and immediately release this device's seat. This is only recommended before replacing or retiring this device. Are you sure you want to continue?",
+    "es-ES": "Desvincular este dispositivo consumirá {cost} Firecores y liberará su puesto de inmediato. Solo se recomienda antes de reemplazar o dar de baja este dispositivo. ¿Seguro que deseas continuar?",
+    "ar-EG": "سيؤدي إلغاء ربط هذا الجهاز إلى استهلاك {cost} Firecores وإخلاء مقعد هذا الجهاز فورًا. يُنصح بذلك فقط قبل استبدال هذا الجهاز أو إيقاف استخدامه. هل أنت متأكد أنك تريد المتابعة؟",
+    "pt-PT": "Desvincular este dispositivo consumirá {cost} Firecores e libertará imediatamente o lugar deste dispositivo. Só é recomendado antes de substituir ou desativar este dispositivo. Tem a certeza de que pretende continuar?",
+    "ru-RU": "Отвязка этого устройства потратит {cost} Firecores и немедленно освободит его место. Это рекомендуется делать только перед заменой или выводом устройства из эксплуатации. Вы уверены, что хотите продолжить?",
+    "ja-JP": "このデバイスのバインドを解除すると {cost} Firecores を消費し、現在のデバイス枠から直ちに退出します。デバイスの交換や利用停止前にのみ推奨されます。続行してもよろしいですか？",
+    "de-DE": "Das Aufheben der Bindung dieses Geräts verbraucht {cost} Firecores und gibt den Geräteplatz sofort frei. Dies wird nur vor dem Austausch oder der Stilllegung dieses Geräts empfohlen. Möchten Sie wirklich fortfahren?",
+    "fr-FR": "Dissocier cet appareil consommera {cost} Firecores et libérera immédiatement son poste. Cela n'est recommandé qu'avant de remplacer ou de désactiver cet appareil. Voulez-vous vraiment continuer ?",
+    "ko-KR": "이 기기의 바인딩을 해제하면 {cost} Firecores가 소모되며 즉시 이 기기의 좌석에서 나갑니다. 기기를 교체하거나 사용을 중지하기 전에만 권장됩니다. 계속하시겠습니까?",
     "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34618-34699)"],
-    "$id": 37650
+    "$id": 37650,
+    "$reviewed": {
+      "ar-EG": "c902d796",
+      "de-DE": "eaded3d4",
+      "en-US": "f351d82e",
+      "es-ES": "4998273a",
+      "fr-FR": "2de518f1",
+      "ja-JP": "e531b364",
+      "ko-KR": "65fa85ea",
+      "pt-PT": "5797c98b",
+      "ru-RU": "c7f53c40"
+    }
   },
   "确定要解绑本机吗？解绑后本机需重新扫码授权才能使用完整权益。": {
     "en-US": "Are you sure you want to unbind this machine? After unbinding, the machine needs to re-scan the QR code for authorization to use the full rights.",
@@ -4368,43 +4423,76 @@
     }
   },
   "设备入座成功，已完成登录！": {
-    "en-US": "The device has been successfully installed and the login has been completed!",
-    "es-ES": "¡El dispositivo se ha instalado correctamente y se ha completado el inicio de sesión!",
-    "ar-EG": "تم تثبيت الجهاز بنجاح وتم إكمال تسجيل الدخول!",
-    "pt-PT": "O dispositivo foi instalado com sucesso e o login foi concluído!",
-    "ru-RU": "Устройство успешно установлено и вход выполнен!",
-    "ja-JP": "デバイスが正常にインストールされ、ログインが完了しました。",
-    "de-DE": "Das Gerät wurde erfolgreich installiert und die Anmeldung ist abgeschlossen!",
-    "fr-FR": "L'appareil a été installé avec succès et la connexion est terminée !",
-    "ko-KR": "장치가 성공적으로 설치되었으며 로그인이 완료되었습니다!",
+    "en-US": "Device seat assigned successfully, and login is complete!",
+    "es-ES": "¡Se ha asignado el puesto del dispositivo correctamente y se ha completado el inicio de sesión!",
+    "ar-EG": "تم تخصيص مقعد الجهاز بنجاح، واكتمل تسجيل الدخول!",
+    "pt-PT": "Lugar do dispositivo atribuído com sucesso e início de sessão concluído!",
+    "ru-RU": "Место для устройства успешно занято, вход выполнен!",
+    "ja-JP": "デバイス枠の割り当てに成功し、ログインが完了しました！",
+    "de-DE": "Geräteplatz erfolgreich zugewiesen und Anmeldung abgeschlossen!",
+    "fr-FR": "Poste de l'appareil attribué avec succès et connexion terminée !",
+    "ko-KR": "기기 좌석 배정에 성공했으며 로그인이 완료되었습니다!",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(6389-6406)"],
-    "$id": 37651
+    "$id": 37651,
+    "$reviewed": {
+      "ar-EG": "7d9c9a08",
+      "de-DE": "34ec6808",
+      "en-US": "8e67c9a6",
+      "es-ES": "713edfb5",
+      "fr-FR": "731efcd1",
+      "ja-JP": "03ecd61c",
+      "ko-KR": "23616343",
+      "pt-PT": "b4a027e9",
+      "ru-RU": "175820d9"
+    }
   },
   "当前设备已在席位中，已完成登录！": {
     "en-US": "The current device is already in the seat and the login has been completed!",
     "es-ES": "¡El dispositivo actual ya está en el asiento y el inicio de sesión se ha completado!",
     "ar-EG": "الجهاز الحالي موجود بالفعل في المقعد وتم إكمال تسجيل الدخول!",
-    "pt-PT": "O dispositivo atual já está instalado e o login foi concluído!",
+    "pt-PT": "O dispositivo atual já está num lugar e o início de sessão foi concluído!",
     "ru-RU": "Текущее устройство уже находится на месте, и вход в систему завершен!",
     "ja-JP": "現在のデバイスはすでに座席にあり、ログインは完了しています。",
     "de-DE": "Das aktuelle Gerät befindet sich bereits im Sitzplatz und die Anmeldung ist abgeschlossen!",
     "fr-FR": "L'appareil actuel est déjà installé sur le siège et la connexion est terminée !",
     "ko-KR": "현재 기기는 이미 자리에 있어 로그인이 완료되었습니다!",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7747-7767)"],
-    "$id": 37652
+    "$id": 37652,
+    "$reviewed": {
+      "ar-EG": "dd3b0db9",
+      "de-DE": "57e9df6e",
+      "en-US": "eca2bbed",
+      "es-ES": "8960ca38",
+      "fr-FR": "01bb0fc6",
+      "ja-JP": "e4910348",
+      "ko-KR": "0b75b448",
+      "pt-PT": "26767c4c",
+      "ru-RU": "204e91dc"
+    }
   },
   "已成功加购永久设备席位并完成登录！": {
     "en-US": "You have successfully purchased a permanent device seat and completed your login!",
     "es-ES": "¡Has comprado con éxito un asiento de dispositivo permanente y has completado tu inicio de sesión!",
     "ar-EG": "لقد قمت بشراء مقعد جهاز دائم بنجاح وأكملت تسجيل الدخول الخاص بك!",
-    "pt-PT": "Você comprou com sucesso uma licença de dispositivo permanente e completou seu login!",
+    "pt-PT": "Comprou com sucesso um lugar de dispositivo permanente e concluiu o início de sessão!",
     "ru-RU": "Вы успешно приобрели постоянное место для устройства и завершили вход в систему!",
     "ja-JP": "永久デバイス シートを購入し、ログインが完了しました。",
     "de-DE": "Sie haben erfolgreich einen dauerhaften Geräteplatz erworben und Ihre Anmeldung abgeschlossen!",
     "fr-FR": "Vous avez acheté avec succès un siège d'appareil permanent et terminé votre connexion !",
     "ko-KR": "영구 장치 시트를 성공적으로 구매하고 로그인을 완료했습니다!",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7783-7804)"],
-    "$id": 37653
+    "$id": 37653,
+    "$reviewed": {
+      "ar-EG": "31442bac",
+      "de-DE": "2966364c",
+      "en-US": "1897a7d0",
+      "es-ES": "f245fd8f",
+      "fr-FR": "f098899b",
+      "ja-JP": "0f63bde1",
+      "ko-KR": "547a6bcc",
+      "pt-PT": "c309a284",
+      "ru-RU": "c3ea187e"
+    }
   },
   "请先选择一台需要替换的旧电脑": {
     "en-US": "Please first select an old computer that needs to be replaced",
@@ -4660,20 +4748,42 @@
     "fr-FR": "Achat de sièges permanents et connexion...",
     "ko-KR": "영구석 구매 및 로그인 중...",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(18778-18796)"],
-    "$id": 37654
+    "$id": 37654,
+    "$reviewed": {
+      "ar-EG": "c816c461",
+      "de-DE": "a7ec8025",
+      "en-US": "e81a13d8",
+      "es-ES": "f5ab3b80",
+      "fr-FR": "95e38612",
+      "ja-JP": "e843daaa",
+      "ko-KR": "ee0ce41b",
+      "pt-PT": "d354c077",
+      "ru-RU": "eec09ac2"
+    }
   },
   "购买永久席位并继续（{cost} 萤火）": {
-    "en-US": "Buy a permanent seat and continue ({cost} Firefly)",
-    "es-ES": "Compre un asiento permanente y continúe ({cost} Firefly)",
-    "ar-EG": "اشتري مقعدًا دائمًا واستمر ({cost} Firefly)",
-    "pt-PT": "Compre um assento permanente e continue ({cost} Firefly)",
-    "ru-RU": "Купите постоянное место и продолжайте ({cost} Firefly)",
-    "ja-JP": "永久シートを購入して続行します（{cost} Firefly）",
-    "de-DE": "Kaufen Sie einen festen Platz und fahren Sie fort ({cost} Firefly)",
-    "fr-FR": "Achetez un siège permanent et continuez ({cost} Firefly)",
-    "ko-KR": "영구 좌석을 구매하고 계속하세요({cost} Firefly)",
+    "en-US": "Buy a permanent seat and continue ({cost} Firecores)",
+    "es-ES": "Comprar un puesto permanente y continuar ({cost} Firecores)",
+    "ar-EG": "اشترِ مقعدًا دائمًا وتابع ({cost} Firecores)",
+    "pt-PT": "Comprar um lugar permanente e continuar ({cost} Firecores)",
+    "ru-RU": "Купить постоянное место и продолжить ({cost} Firecores)",
+    "ja-JP": "永久枠を購入して続行（{cost} Firecores）",
+    "de-DE": "Dauerhaften Platz kaufen und fortfahren ({cost} Firecores)",
+    "fr-FR": "Acheter un poste permanent et continuer ({cost} Firecores)",
+    "ko-KR": "영구 좌석을 구매하고 계속하기 ({cost} Firecores)",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(18961-18985)"],
-    "$id": 37655
+    "$id": 37655,
+    "$reviewed": {
+      "ar-EG": "7af038b1",
+      "de-DE": "1844885c",
+      "en-US": "6013c50b",
+      "es-ES": "bf5e5e92",
+      "fr-FR": "99e5e8a0",
+      "ja-JP": "0ba8f1ec",
+      "ko-KR": "4b8e3760",
+      "pt-PT": "f0d0fe7e",
+      "ru-RU": "1b65a3a6"
+    }
   },
   "永久增加 1 个设备席位（上限 20 台，不可退换或转移；若其他设备恰好释放席位不会自动取消本次加购）。": {
     "en-US": "Permanently add 1 device seat (maximum 20 units, non-returnable or transferable; if other devices happen to release seats, this additional purchase will not be automatically canceled).",
@@ -4682,11 +4792,22 @@
     "pt-PT": "Adicionar permanentemente 1 assento de dispositivo (máximo de 20 unidades, não retornável ou transferível; caso outros dispositivos liberem assentos, esta compra adicional não será cancelada automaticamente).",
     "ru-RU": "Добавьте навсегда 1 место для устройства (максимум 20 единиц, не подлежащих возврату или передаче; если места освободится от других устройств, эта дополнительная покупка не будет автоматически отменена).",
     "ja-JP": "デバイス シートを 1 つ永久に追加します (最大 20 ユニット、返品または譲渡不可。他のデバイスがシートを解放した場合、この追加購入は自動的にキャンセルされません)。",
-    "de-DE": "Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).",
+    "de-DE": "Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, nicht erstattungsfähig oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).",
     "fr-FR": "Ajoutez définitivement 1 siège d'appareil (maximum 20 unités, non retournables ou transférables ; si d'autres appareils libèrent des sièges, cet achat supplémentaire ne sera pas automatiquement annulé).",
     "ko-KR": "영구적으로 1개의 장치 시트를 추가합니다(최대 20개, 반품 및 양도 불가, 다른 장치에서 시트가 해제되는 경우 이 추가 구매는 자동으로 취소되지 않습니다).",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(19185-19262)"],
-    "$id": 37656
+    "$id": 37656,
+    "$reviewed": {
+      "ar-EG": "ed4830b7",
+      "de-DE": "3f02905e",
+      "en-US": "a46ad62a",
+      "es-ES": "958cce72",
+      "fr-FR": "8203fded",
+      "ja-JP": "ef1e3d5b",
+      "ko-KR": "4fce7339",
+      "pt-PT": "0aea8fce",
+      "ru-RU": "51a8cfa7"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -4726,7 +4847,18 @@
     "fr-FR": "Prendre place...",
     "ko-KR": "자리에 앉다...",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20316-20327)"],
-    "$id": 37657
+    "$id": 37657,
+    "$reviewed": {
+      "ar-EG": "d13459eb",
+      "de-DE": "1103aeff",
+      "en-US": "fecb0e75",
+      "es-ES": "bbcf382c",
+      "fr-FR": "dff45e19",
+      "ja-JP": "1717de53",
+      "ko-KR": "e9444959",
+      "pt-PT": "c0856e28",
+      "ru-RU": "9a10ddb4"
+    }
   },
   "正在替换并登录...": {
     "en-US": "Substituting and logging in...",
@@ -4753,30 +4885,52 @@
     }
   },
   "直接入座（0 萤火）": {
-    "en-US": "Seated directly (0 fireflies)",
-    "es-ES": "Sentado directamente (0 luciérnagas)",
-    "ar-EG": "يجلس مباشرة (0 اليراعات)",
-    "pt-PT": "Sentado diretamente (0 vaga-lumes)",
-    "ru-RU": "Сидя прямо (0 светлячков)",
-    "ja-JP": "直に座る（ホタル0匹）",
-    "de-DE": "Direkt sitzend (0 Glühwürmchen)",
-    "fr-FR": "Assis directement (0 lucioles)",
-    "ko-KR": "직접 앉기 (반딧불 0마리)",
+    "en-US": "Take seat directly (0 Firecores)",
+    "es-ES": "Ocupar puesto directamente (0 Firecores)",
+    "ar-EG": "شغل المقعد مباشرة (0 Firecores)",
+    "pt-PT": "Ocupar lugar diretamente (0 Firecores)",
+    "ru-RU": "Занять место напрямую (0 Firecores)",
+    "ja-JP": "そのまま枠を使用（0 Firecores）",
+    "de-DE": "Platz direkt belegen (0 Firecores)",
+    "fr-FR": "Prendre place directement (0 Firecores)",
+    "ko-KR": "바로 좌석 사용 (0 Firecores)",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20424-20438)"],
-    "$id": 37658
+    "$id": 37658,
+    "$reviewed": {
+      "ar-EG": "73bdbbe3",
+      "de-DE": "3e24618b",
+      "en-US": "93b9b35d",
+      "es-ES": "cb7ad7ec",
+      "fr-FR": "4eb53560",
+      "ja-JP": "9d716d28",
+      "ko-KR": "6dffb339",
+      "pt-PT": "89adeb35",
+      "ru-RU": "60304a5f"
+    }
   },
   "消耗 {cost} 萤火解绑旧设备": {
-    "en-US": "Consume {cost} to unbind the old device from Firefox",
-    "es-ES": "Consuma {cost} para desvincular el dispositivo antiguo de Firefox",
-    "ar-EG": "استخدم {cost} لإلغاء ربط الجهاز القديم من Firefox",
-    "pt-PT": "Consumir {cost} para desvincular o dispositivo antigo do Firefox",
-    "ru-RU": "Используйте {cost}, чтобы отвязать старое устройство от Firefox.",
-    "ja-JP": "{cost} を使用して、Firefox から古いデバイスのバインドを解除します",
-    "de-DE": "Verwenden Sie {cost}, um die Bindung des alten Geräts an Firefox aufzuheben",
-    "fr-FR": "Consommez {cost} pour dissocier l'ancien appareil de Firefox",
-    "ko-KR": "Firefox에서 기존 기기의 바인딩을 해제하려면 {cost}를 사용하세요.",
+    "en-US": "Consume {cost} Firecores to unbind the old device",
+    "es-ES": "Consumir {cost} Firecores para desvincular el dispositivo antiguo",
+    "ar-EG": "استهلاك {cost} Firecores لإلغاء ربط الجهاز القديم",
+    "pt-PT": "Consumir {cost} Firecores para desvincular o dispositivo antigo",
+    "ru-RU": "Потратить {cost} Firecores для отвязки старого устройства",
+    "ja-JP": "{cost} Firecores を消費して古いデバイスのバインドを解除",
+    "de-DE": "{cost} Firecores verbrauchen, um die Bindung des alten Geräts aufzuheben",
+    "fr-FR": "Consommer {cost} Firecores pour dissocier l'ancien appareil",
+    "ko-KR": "{cost} Firecores를 소모하여 기존 기기 바인딩 해제",
     "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20531-20552)"],
-    "$id": 37659
+    "$id": 37659,
+    "$reviewed": {
+      "ar-EG": "c1b6d49a",
+      "de-DE": "ff0d4c55",
+      "en-US": "9098f001",
+      "es-ES": "5eb10c3e",
+      "fr-FR": "5ca3ae50",
+      "ja-JP": "180554ff",
+      "ko-KR": "c31c4d73",
+      "pt-PT": "9d935193",
+      "ru-RU": "41415581"
+    }
   },
   "替换所选设备并登录": {
     "en-US": "Replace selected device and log in",
@@ -8742,7 +8896,7 @@
   },
   "解绑设备": {
     "en-US": "Unbind device",
-    "es-ES": "Dispositivo de desvinculación",
+    "es-ES": "Desvincular dispositivo",
     "ar-EG": "فك ربط الجهاز",
     "pt-PT": "Desvincular dispositivo",
     "ru-RU": "Отвязать устройство",
@@ -8753,7 +8907,18 @@
     "$files": [
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3935-3943)"
     ],
-    "$id": 37660
+    "$id": 37660,
+    "$reviewed": {
+      "ar-EG": "5bac6da4",
+      "de-DE": "574332d4",
+      "en-US": "69088571",
+      "es-ES": "1f724826",
+      "fr-FR": "a679cdae",
+      "ja-JP": "bb5e7edd",
+      "ko-KR": "b3a55c6e",
+      "pt-PT": "1f724826",
+      "ru-RU": "3a6ac223"
+    }
   },
   "购买额外设备名额": {
     "en-US": "Purchase of additional equipment quota",

@@ -13126,17 +13126,17 @@ export default {
     'No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente',
   '37477': 'Abrir con la aplicación predeterminada',
   '37478': 'No se pudo abrir el archivo: {message}',
-  '37499': 'Identificar el componente que no está listo: {count}',
-  '37500': 'El trabajo pendiente se ha suspendido: {count}',
+  '37499': 'Componente de reconocimiento no listo: {count}',
+  '37500': 'Completado pendiente en pausa: {count}',
   '37502':
     'Se están analizando nuevos archivos y la finalización en segundo plano cede automáticamente.',
   '37503':
-    'El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.',
+    'El componente de reconocimiento visual aún no está listo y se ha pausado la finalización en segundo plano.',
   '37504': 'La finalización en segundo plano se ha pausado manualmente',
   '37518':
-    'Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento de pantalla.',
+    'Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento visual.',
   '37519':
-    'El formato de archivo no es compatible o está dañado y no se puede completar el reconocimiento de pantalla.',
+    'El formato de archivo no es compatible o está dañado, por lo que no se puede completar el reconocimiento visual.',
   '37520': 'Presentado',
   '37521': 'Por tiempo',
   '37522': 'Todas las etiquetas',
@@ -13197,29 +13197,30 @@ export default {
   '37645':
     'Se detectó una gran coincidencia con la estructura del directorio y los archivos característicos; se emparejó con precisión y se excluyeron automáticamente los fragmentos de caché internos',
   '37646':
-    '¿Estás seguro de que deseas consumir {cost} Firefly para agregar permanentemente 1 puesto de dispositivo? (Máximo 20 unidades, no retornables ni transferibles)',
+    '¿Estás seguro de que deseas consumir {cost} Firecores para añadir permanentemente 1 puesto de dispositivo? (Máximo 20 dispositivos, no reembolsable ni transferible)',
   '37647': 'Se compró con éxito 1 asiento de dispositivo permanente adicional',
   '37648': 'Agregando a la compra...',
-  '37649': 'Comprar asientos permanentes ({cost} Firefly)',
+  '37649': 'Comprar puesto permanente ({cost} Firecores)',
   '37650':
-    'Desatar la máquina consumirá {cost} luciérnagas y saldrá del asiento de la máquina inmediatamente. Sólo se recomienda antes de sustituir o desactivar la máquina. ¿Estás seguro de que quieres continuar?',
-  '37651': '¡El dispositivo se ha instalado correctamente y se ha completado el inicio de sesión!',
+    'Desvincular este dispositivo consumirá {cost} Firecores y liberará su puesto de inmediato. Solo se recomienda antes de reemplazar o dar de baja este dispositivo. ¿Seguro que deseas continuar?',
+  '37651':
+    '¡Se ha asignado el puesto del dispositivo correctamente y se ha completado el inicio de sesión!',
   '37652': '¡El dispositivo actual ya está en el asiento y el inicio de sesión se ha completado!',
   '37653':
     '¡Has comprado con éxito un asiento de dispositivo permanente y has completado tu inicio de sesión!',
   '37654': 'Comprar asientos permanentes e iniciar sesión...',
-  '37655': 'Compre un asiento permanente y continúe ({cost} Firefly)',
+  '37655': 'Comprar un puesto permanente y continuar ({cost} Firecores)',
   '37656':
     'Agregue permanentemente 1 asiento de dispositivo (máximo 20 unidades, no retornables ni transferibles; si otros dispositivos liberan asientos, esta compra adicional no se cancelará automáticamente).',
   '37657': 'Tomando asiento...',
-  '37658': 'Sentado directamente (0 luciérnagas)',
-  '37659': 'Consuma {cost} para desvincular el dispositivo antiguo de Firefox',
-  '37660': 'Dispositivo de desvinculación',
+  '37658': 'Ocupar puesto directamente (0 Firecores)',
+  '37659': 'Consumir {cost} Firecores para desvincular el dispositivo antiguo',
+  '37660': 'Desvincular dispositivo',
   '37721': 'Sin IP, completamente anónimo',
   '37722': '100% privacidad y seguridad, el código es de código abierto y auditable',
   '37723': 'Volver a analizar el directorio',
   '37724': 'Analizar {name}',
-  '37725': 'Directorio de análisis',
+  '37725': 'Analizar directorio',
   '37726': 'Volver a analizar archivos en todo el directorio',
   '38069': 'Gestión completa del proceso de proyectos de decoración del hogar.',
   '38070':

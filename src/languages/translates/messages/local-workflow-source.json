@@ -34,7 +34,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/electron/config/local-workflow-source.ts(4252-4259)"],
-    "$id": 34958
+    "$id": 34958,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图": {
     "en-US": "Focus on image clarity, composition, and light and shadow levels, and ignore low-quality images such as screenshots.",
@@ -2089,6 +2100,7 @@
       "en-US": "90ac5115",
       "es-ES": "a3891b2f",
       "fr-FR": "5783c1ce",
+      "ja-JP": "97ea8d37",
       "ko-KR": "0caa98d6",
       "pt-PT": "b4a2e91d",
       "ru-RU": "ac0c0146"
@@ -6870,6 +6882,7 @@
       "en-US": "1c953c1d",
       "es-ES": "af573ff4",
       "fr-FR": "4d53ca76",
+      "ja-JP": "d4874efb",
       "ko-KR": "feccdc2e",
       "pt-PT": "ac15fe80",
       "ru-RU": "21b6685e"
@@ -38925,11 +38938,15 @@
     "$files": ["src/electron/config/local-workflow-source.ts(527888-527901)"],
     "$id": 39378,
     "$reviewed": {
+      "ar-EG": "546921f1",
       "de-DE": "53da2b7a",
       "en-US": "53da2b7a",
       "es-ES": "53da2b7a",
       "fr-FR": "53da2b7a",
-      "pt-PT": "53da2b7a"
+      "ja-JP": "546921f1",
+      "ko-KR": "546921f1",
+      "pt-PT": "53da2b7a",
+      "ru-RU": "546921f1"
     }
   },
   "05-封面视觉": {
@@ -40647,7 +40664,18 @@
     "fr-FR": "LoRA",
     "ko-KR": "LoRA",
     "$files": ["src/electron/config/local-workflow-source.ts(544672-544680)"],
-    "$id": 39450
+    "$id": 39450,
+    "$reviewed": {
+      "ar-EG": "e0dc3e0f",
+      "de-DE": "e0dc3e0f",
+      "en-US": "e0dc3e0f",
+      "es-ES": "e0dc3e0f",
+      "fr-FR": "e0dc3e0f",
+      "ja-JP": "e0dc3e0f",
+      "ko-KR": "e0dc3e0f",
+      "pt-PT": "e0dc3e0f",
+      "ru-RU": "e0dc3e0f"
+    }
   },
   "工作流配置": {
     "en-US": "Workflow configuration",
@@ -40780,7 +40808,18 @@
     "fr-FR": "Bibliothèque de brouillons et ressources vidéo courtes Jianying / CapCut",
     "ko-KR": "Jianying / CapCut 숏폼 영상 소재 및 초안 라이브러리",
     "$files": ["src/electron/config/local-workflow-source.ts(549746-549771)"],
-    "$id": 37600
+    "$id": 37600,
+    "$reviewed": {
+      "ar-EG": "0033f348",
+      "de-DE": "398dd935",
+      "en-US": "5af5cba8",
+      "es-ES": "dee466ae",
+      "fr-FR": "117bc663",
+      "ja-JP": "51207491",
+      "ko-KR": "52bd7560",
+      "pt-PT": "140cd142",
+      "ru-RU": "747edb75"
+    }
   },
   "专为剪映与 CapCut 草稿目录打造，自动屏蔽工程碎片、抠图与波形缓存，聚焦视频成片、口播配音、封面贴图与字幕素材检索": {
     "en-US": "Built for Jianying and CapCut draft directories; automatically excludes project fragments, matting, and waveform caches to focus on exported videos, voiceovers, covers, and subtitles",
@@ -40793,7 +40832,18 @@
     "fr-FR": "Conçu pour les répertoires de brouillons Jianying et CapCut ; exclut automatiquement les fragments de projet, caches de détourage et de formes d'onde pour cibler vidéos finales, voix off, miniatures et sous-titres",
     "ko-KR": "Jianying 및 CapCut 초안 디렉터리 전용으로 프로젝트 조각, 매팅 및 파형 캐시를 자동 제외하고 완성 영상, 내레이션, 썸네일 및 자막 소재 검색에 집중합니다",
     "$files": ["src/electron/config/local-workflow-source.ts(549787-549858)"],
-    "$id": 37601
+    "$id": 37601,
+    "$reviewed": {
+      "ar-EG": "0f3a0230",
+      "de-DE": "e9e260a7",
+      "en-US": "fcea4bfe",
+      "es-ES": "68f97794",
+      "fr-FR": "904d21e7",
+      "ja-JP": "6e0aa4da",
+      "ko-KR": "ea031e2e",
+      "pt-PT": "e3bbd1a3",
+      "ru-RU": "211d36a9"
+    }
   },
   "短视频剪辑与剪映创作者": {
     "en-US": "Short Video Editor & CapCut Creator",
@@ -40806,7 +40856,18 @@
     "fr-FR": "Monteur vidéo courte et créateur CapCut",
     "ko-KR": "숏폼 영상 편집자 및 CapCut 크리에이터",
     "$files": ["src/electron/config/local-workflow-source.ts(549901-549916)"],
-    "$id": 37602
+    "$id": 37602,
+    "$reviewed": {
+      "ar-EG": "605e45bd",
+      "de-DE": "d162b5f7",
+      "en-US": "e7541230",
+      "es-ES": "3a75df06",
+      "fr-FR": "87954332",
+      "ja-JP": "64b4b89a",
+      "ko-KR": "84a38ac7",
+      "pt-PT": "d573b091",
+      "ru-RU": "2aaf2d77"
+    }
   },
   "01-成片与导出视频": {
     "en-US": "01-Exports & Final Videos",
@@ -40819,7 +40880,18 @@
     "fr-FR": "01-Vidéos finales et exports",
     "ko-KR": "01-완성 및 내보내기 영상",
     "$files": ["src/electron/config/local-workflow-source.ts(550326-550340)"],
-    "$id": 37603
+    "$id": 37603,
+    "$reviewed": {
+      "ar-EG": "2fb45430",
+      "de-DE": "d07274d7",
+      "en-US": "0c5b6f94",
+      "es-ES": "791b28ba",
+      "fr-FR": "026d4755",
+      "ja-JP": "f7ca8bcf",
+      "ko-KR": "d4dacd29",
+      "pt-PT": "19fa3679",
+      "ru-RU": "869c2f87"
+    }
   },
   "成片导出": {
     "en-US": "Final Exports",
@@ -40832,7 +40904,18 @@
     "fr-FR": "Exports finaux",
     "ko-KR": "완성본 내보내기",
     "$files": ["src/electron/config/local-workflow-source.ts(550370-550378)"],
-    "$id": 37604
+    "$id": 37604,
+    "$reviewed": {
+      "ar-EG": "7e5730a1",
+      "de-DE": "02fab5f5",
+      "en-US": "138bbdea",
+      "es-ES": "7463792f",
+      "fr-FR": "ff8fa2d1",
+      "ja-JP": "6533032d",
+      "ko-KR": "059ff5e4",
+      "pt-PT": "bf261fd3",
+      "ru-RU": "32ef2cd7"
+    }
   },
   "口播与剪辑片段": {
     "en-US": "Talking-Head & Edit Clips",
@@ -40845,7 +40928,18 @@
     "fr-FR": "Séquences face-caméra et montage",
     "ko-KR": "토킹헤드 및 편집 클립",
     "$files": ["src/electron/config/local-workflow-source.ts(550391-550402)"],
-    "$id": 37605
+    "$id": 37605,
+    "$reviewed": {
+      "ar-EG": "9a34b8f2",
+      "de-DE": "f45b043d",
+      "en-US": "c488bc64",
+      "es-ES": "b7f4c03e",
+      "fr-FR": "d2217134",
+      "ja-JP": "aa7eabaa",
+      "ko-KR": "654994c7",
+      "pt-PT": "21f02156",
+      "ru-RU": "ad99f8e3"
+    }
   },
   "02-配音与背景音乐": {
     "en-US": "02-Voiceovers & BGM",
@@ -40858,7 +40952,18 @@
     "fr-FR": "02-Voix off et musique de fond",
     "ko-KR": "02-더빙 및 배경음악",
     "$files": ["src/electron/config/local-workflow-source.ts(550438-550452)"],
-    "$id": 37606
+    "$id": 37606,
+    "$reviewed": {
+      "ar-EG": "9c9be043",
+      "de-DE": "5f056068",
+      "en-US": "f7954649",
+      "es-ES": "d13388ac",
+      "fr-FR": "85c20654",
+      "ja-JP": "80c3e28e",
+      "ko-KR": "fca5597a",
+      "pt-PT": "d31af5bd",
+      "ru-RU": "cbc3d285"
+    }
   },
   "口播配音": {
     "en-US": "Voiceover Audio",
@@ -40871,7 +40976,18 @@
     "fr-FR": "Voix off",
     "ko-KR": "내레이션 녹음",
     "$files": ["src/electron/config/local-workflow-source.ts(550482-550490)"],
-    "$id": 37607
+    "$id": 37607,
+    "$reviewed": {
+      "ar-EG": "1f675c8a",
+      "de-DE": "a8026475",
+      "en-US": "68d8efeb",
+      "es-ES": "94a2f00d",
+      "fr-FR": "2ee8a69a",
+      "ja-JP": "afc652d2",
+      "ko-KR": "fefe45d4",
+      "pt-PT": "fd7abb07",
+      "ru-RU": "81b54e40"
+    }
   },
   "BGM与音效": {
     "en-US": "BGM & Sound Effects",
@@ -40884,7 +41000,18 @@
     "fr-FR": "BGM et effets sonores",
     "ko-KR": "BGM 및 효과음",
     "$files": ["src/electron/config/local-workflow-source.ts(550503-550513)"],
-    "$id": 37608
+    "$id": 37608,
+    "$reviewed": {
+      "ar-EG": "9063e9d4",
+      "de-DE": "4d970001",
+      "en-US": "f64efc67",
+      "es-ES": "1f33fae1",
+      "fr-FR": "626be6dd",
+      "ja-JP": "9ffd3997",
+      "ko-KR": "b240a518",
+      "pt-PT": "8f6203c5",
+      "ru-RU": "2a4d6e58"
+    }
   },
   "03-封面与字幕素材": {
     "en-US": "03-Covers & Subtitles",
@@ -40897,7 +41024,18 @@
     "fr-FR": "03-Miniatures et sous-titres",
     "ko-KR": "03-썸네일 및 자막 소재",
     "$files": ["src/electron/config/local-workflow-source.ts(550549-550563)"],
-    "$id": 37609
+    "$id": 37609,
+    "$reviewed": {
+      "ar-EG": "25492ada",
+      "de-DE": "c34d2161",
+      "en-US": "0c2c945b",
+      "es-ES": "7a6df17e",
+      "fr-FR": "82c21661",
+      "ja-JP": "5669f6bb",
+      "ko-KR": "8a905afb",
+      "pt-PT": "e0118640",
+      "ru-RU": "42bb507b"
+    }
   },
   "封面与贴图": {
     "en-US": "Covers & Overlays",
@@ -40910,7 +41048,18 @@
     "fr-FR": "Miniatures et visuels",
     "ko-KR": "썸네일 및 그래픽",
     "$files": ["src/electron/config/local-workflow-source.ts(550593-550602)"],
-    "$id": 37610
+    "$id": 37610,
+    "$reviewed": {
+      "ar-EG": "18b6266d",
+      "de-DE": "02437585",
+      "en-US": "02765c74",
+      "es-ES": "7be203b7",
+      "fr-FR": "f12b4877",
+      "ja-JP": "981cd626",
+      "ko-KR": "cad849c5",
+      "pt-PT": "b22f1d95",
+      "ru-RU": "395bd8de"
+    }
   },
   "微信 / 企业微信接收文件库": {
     "en-US": "WeChat / WeCom Received Files",
@@ -40923,7 +41072,18 @@
     "fr-FR": "Fichiers reçus WeChat / WeCom",
     "ko-KR": "WeChat / WeCom 수신 파일 라이브러리",
     "$files": ["src/electron/config/local-workflow-source.ts(555751-555769)"],
-    "$id": 37611
+    "$id": 37611,
+    "$reviewed": {
+      "ar-EG": "f1187798",
+      "de-DE": "d0198650",
+      "en-US": "52dcbbae",
+      "es-ES": "1817b096",
+      "fr-FR": "e6950cec",
+      "ja-JP": "1ad64127",
+      "ko-KR": "1584a065",
+      "pt-PT": "1be53952",
+      "ru-RU": "d6c92091"
+    }
   },
   "专为微信与企业微信本地文件目录打造，自动屏蔽加密图片缓存、消息库与小程序碎片，聚焦合同文档、表格、可读图片与视频归档": {
     "en-US": "Built for local WeChat and WeCom directories; automatically excludes encrypted image caches, message databases, and mini-program fragments to focus on contracts, spreadsheets, readable images, and videos",
@@ -40936,7 +41096,18 @@
     "fr-FR": "Conçu pour les répertoires locaux WeChat et WeCom ; exclut automatiquement les caches d'images chiffrées, bases de messages et fragments de mini-programmes pour cibler contrats, tableaux, images lisibles et vidéos",
     "ko-KR": "WeChat 및 WeCom 로컬 디렉터리 전용으로 암호화된 이미지 캐시, 메시지 DB 및 미니프로그램 조각을 자동 제외하고 계약서, 스프레드시트, 열람 가능한 이미지 및 영상 정리에 집중합니다",
     "$files": ["src/electron/config/local-workflow-source.ts(555785-555854)"],
-    "$id": 37612
+    "$id": 37612,
+    "$reviewed": {
+      "ar-EG": "6d49d158",
+      "de-DE": "8231356b",
+      "en-US": "8512f962",
+      "es-ES": "d175e735",
+      "fr-FR": "b2b8574f",
+      "ja-JP": "3d7c89c1",
+      "ko-KR": "1836b5c2",
+      "pt-PT": "90e362aa",
+      "ru-RU": "df25fb73"
+    }
   },
   "高频微信与企业微信办公用户": {
     "en-US": "Frequent WeChat & WeCom Office User",
@@ -40949,7 +41120,18 @@
     "fr-FR": "Utilisateur professionnel assidu de WeChat et WeCom",
     "ko-KR": "WeChat 및 WeCom 업무 헤비 유저",
     "$files": ["src/electron/config/local-workflow-source.ts(555897-555914)"],
-    "$id": 37613
+    "$id": 37613,
+    "$reviewed": {
+      "ar-EG": "a39b4150",
+      "de-DE": "f56be4fc",
+      "en-US": "8cd2e97e",
+      "es-ES": "3c638c56",
+      "fr-FR": "294e49ae",
+      "ja-JP": "ce91f2ae",
+      "ko-KR": "afb20b15",
+      "pt-PT": "56e20107",
+      "ru-RU": "45954d28"
+    }
   },
   "01-接收办公文档": {
     "en-US": "01-Received Office Documents",
@@ -40962,7 +41144,18 @@
     "fr-FR": "01-Documents bureautiques reçus",
     "ko-KR": "01-수신 업무 문서",
     "$files": ["src/electron/config/local-workflow-source.ts(556318-556331)"],
-    "$id": 37614
+    "$id": 37614,
+    "$reviewed": {
+      "ar-EG": "57276042",
+      "de-DE": "d911b3b7",
+      "en-US": "e810a9f8",
+      "es-ES": "e8f5189c",
+      "fr-FR": "aca5364d",
+      "ja-JP": "69b56406",
+      "ko-KR": "55939eb1",
+      "pt-PT": "ab69b472",
+      "ru-RU": "962b83fe"
+    }
   },
   "合同与PDF": {
     "en-US": "Contracts & PDFs",
@@ -40975,7 +41168,18 @@
     "fr-FR": "Contrats et PDF",
     "ko-KR": "계약서 및 PDF",
     "$files": ["src/electron/config/local-workflow-source.ts(556361-556371)"],
-    "$id": 37615
+    "$id": 37615,
+    "$reviewed": {
+      "ar-EG": "22e721f1",
+      "de-DE": "730b75cc",
+      "en-US": "e0cc33a3",
+      "es-ES": "3b8467c6",
+      "fr-FR": "fdf82adf",
+      "ja-JP": "8e1b17a7",
+      "ko-KR": "367f7755",
+      "pt-PT": "001ca1b5",
+      "ru-RU": "5eb25e93"
+    }
   },
   "表格与演示稿": {
     "en-US": "Spreadsheets & Presentations",
@@ -40988,7 +41192,18 @@
     "fr-FR": "Tableurs et présentations",
     "ko-KR": "스프레드시트 및 프레젠테이션",
     "$files": ["src/electron/config/local-workflow-source.ts(556384-556394)"],
-    "$id": 37616
+    "$id": 37616,
+    "$reviewed": {
+      "ar-EG": "081ef3e8",
+      "de-DE": "d980a4f8",
+      "en-US": "3e36135b",
+      "es-ES": "bf4ef2f8",
+      "fr-FR": "e190230d",
+      "ja-JP": "d0622d42",
+      "ko-KR": "d7bf51b0",
+      "pt-PT": "577979bd",
+      "ru-RU": "5d625129"
+    }
   },
   "02-图片与视频素材": {
     "en-US": "02-Images & Video Assets",
@@ -41001,7 +41216,18 @@
     "fr-FR": "02-Images et vidéos",
     "ko-KR": "02-이미지 및 영상 소재",
     "$files": ["src/electron/config/local-workflow-source.ts(556430-556444)"],
-    "$id": 37617
+    "$id": 37617,
+    "$reviewed": {
+      "ar-EG": "a1f6e2d1",
+      "de-DE": "1d616943",
+      "en-US": "01c59716",
+      "es-ES": "fb0ec9b0",
+      "fr-FR": "d2cd5bad",
+      "ja-JP": "d9339d03",
+      "ko-KR": "199a6793",
+      "pt-PT": "5ccac3dc",
+      "ru-RU": "f5fbbd92"
+    }
   },
   "可读图片与截图": {
     "en-US": "Readable Images & Screenshots",
@@ -41014,7 +41240,18 @@
     "fr-FR": "Images lisibles et captures d'écran",
     "ko-KR": "열람 가능한 이미지 및 스크린샷",
     "$files": ["src/electron/config/local-workflow-source.ts(556474-556485)"],
-    "$id": 37618
+    "$id": 37618,
+    "$reviewed": {
+      "ar-EG": "1f0e0636",
+      "de-DE": "34f5ad18",
+      "en-US": "23a7241c",
+      "es-ES": "ed679e91",
+      "fr-FR": "ece14a43",
+      "ja-JP": "5fa4dfd1",
+      "ko-KR": "ed88f973",
+      "pt-PT": "9b3d0019",
+      "ru-RU": "f50ec6a1"
+    }
   },
   "接收视频与语音": {
     "en-US": "Received Videos & Voice",
@@ -41027,7 +41264,18 @@
     "fr-FR": "Vidéos et messages vocaux reçus",
     "ko-KR": "수신 영상 및 음성",
     "$files": ["src/electron/config/local-workflow-source.ts(556498-556509)"],
-    "$id": 37619
+    "$id": 37619,
+    "$reviewed": {
+      "ar-EG": "230d3e23",
+      "de-DE": "12f5a6c2",
+      "en-US": "d5016d6e",
+      "es-ES": "3ca4c31e",
+      "fr-FR": "24fbe8af",
+      "ja-JP": "d78e9be9",
+      "ko-KR": "0a7e5015",
+      "pt-PT": "e7e3e2df",
+      "ru-RU": "2c74ebf7"
+    }
   },
   "03-压缩包与资料归档": {
     "en-US": "03-Archives & Document Packages",
@@ -41040,7 +41288,18 @@
     "fr-FR": "03-Archives et dossiers compressés",
     "ko-KR": "03-압축 파일 및 자료 아카이브",
     "$files": ["src/electron/config/local-workflow-source.ts(556545-556560)"],
-    "$id": 37620
+    "$id": 37620,
+    "$reviewed": {
+      "ar-EG": "4ab3967b",
+      "de-DE": "ce98215d",
+      "en-US": "8449190e",
+      "es-ES": "fb544758",
+      "fr-FR": "bc8fa3ff",
+      "ja-JP": "5437ce5b",
+      "ko-KR": "84ab954a",
+      "pt-PT": "0cbef49c",
+      "ru-RU": "c32f151a"
+    }
   },
   "压缩资料包": {
     "en-US": "Compressed Resource Packs",
@@ -41053,7 +41312,18 @@
     "fr-FR": "Archives de documents",
     "ko-KR": "압축 자료 패키지",
     "$files": ["src/electron/config/local-workflow-source.ts(556590-556599)"],
-    "$id": 37621
+    "$id": 37621,
+    "$reviewed": {
+      "ar-EG": "a357b12d",
+      "de-DE": "2622c158",
+      "en-US": "7b88b718",
+      "es-ES": "04cd33a4",
+      "fr-FR": "fd87f7ff",
+      "ja-JP": "52557a94",
+      "ko-KR": "0dd9b2a7",
+      "pt-PT": "4e41a630",
+      "ru-RU": "e130e80e"
+    }
   },
   "Telegram Desktop 媒体与下载库": {
     "en-US": "Telegram Desktop Media & Downloads",
@@ -41066,7 +41336,18 @@
     "fr-FR": "Médias et téléchargements Telegram Desktop",
     "ko-KR": "Telegram Desktop 미디어 및 다운로드 라이브러리",
     "$files": ["src/electron/config/local-workflow-source.ts(561929-561956)"],
-    "$id": 37622
+    "$id": 37622,
+    "$reviewed": {
+      "ar-EG": "29e5a323",
+      "de-DE": "5882a5a3",
+      "en-US": "254ace78",
+      "es-ES": "30e2f280",
+      "fr-FR": "1c38a352",
+      "ja-JP": "7ecfe88e",
+      "ko-KR": "f9361b57",
+      "pt-PT": "7630e8a2",
+      "ru-RU": "57b8977f"
+    }
   },
   "专为 Telegram Desktop 媒体下载目录打造，自动屏蔽 tdata 会话、贴纸与未完成分片，聚焦视频、图片、电子书与资料包检索": {
     "en-US": "Built for Telegram Desktop download directories; automatically excludes tdata sessions, stickers, and incomplete chunks to focus on videos, images, e-books, and archives",
@@ -41079,7 +41360,18 @@
     "fr-FR": "Conçu pour les répertoires de téléchargement Telegram Desktop ; exclut automatiquement les sessions tdata, autocollants et fichiers incomplets pour cibler vidéos, images, livres numériques et archives",
     "ko-KR": "Telegram Desktop 다운로드 디렉터리 전용으로 tdata 세션, 스티커 및 미완료 조각 파일을 자동 제외하고 영상, 이미지, 전자책 및 자료 패키지 검색에 집중합니다",
     "$files": ["src/electron/config/local-workflow-source.ts(561972-562052)"],
-    "$id": 37623
+    "$id": 37623,
+    "$reviewed": {
+      "ar-EG": "430a949c",
+      "de-DE": "2e7994f1",
+      "en-US": "e5e9c53c",
+      "es-ES": "aa92f29e",
+      "fr-FR": "da303120",
+      "ja-JP": "13f28d16",
+      "ko-KR": "c2c2adb5",
+      "pt-PT": "05011da3",
+      "ru-RU": "d53dff14"
+    }
   },
   "Telegram 频道资料与媒体收藏者": {
     "en-US": "Telegram Channel Resource & Media Collector",
@@ -41092,7 +41384,18 @@
     "fr-FR": "Collectionneur de médias et ressources de chaînes Telegram",
     "ko-KR": "Telegram 채널 자료 및 미디어 수집가",
     "$files": ["src/electron/config/local-workflow-source.ts(562095-562118)"],
-    "$id": 37624
+    "$id": 37624,
+    "$reviewed": {
+      "ar-EG": "3b301b41",
+      "de-DE": "f20b15a3",
+      "en-US": "03de4cc3",
+      "es-ES": "3c622371",
+      "fr-FR": "bcf20809",
+      "ja-JP": "5e29c6fd",
+      "ko-KR": "6463ab27",
+      "pt-PT": "2a2a5d91",
+      "ru-RU": "5303f712"
+    }
   },
   "01-频道视频与音频": {
     "en-US": "01-Channel Videos & Audio",
@@ -41105,7 +41408,18 @@
     "fr-FR": "01-Vidéos et audio de chaînes",
     "ko-KR": "01-채널 영상 및 오디오",
     "$files": ["src/electron/config/local-workflow-source.ts(562516-562530)"],
-    "$id": 37625
+    "$id": 37625,
+    "$reviewed": {
+      "ar-EG": "70e0a8f8",
+      "de-DE": "421903ca",
+      "en-US": "0db04a9d",
+      "es-ES": "48f02dcb",
+      "fr-FR": "39d28c97",
+      "ja-JP": "fe4af4da",
+      "ko-KR": "6329db5e",
+      "pt-PT": "ac29a1ff",
+      "ru-RU": "9c628c57"
+    }
   },
   "下载视频": {
     "en-US": "Downloaded Videos",
@@ -41118,7 +41432,18 @@
     "fr-FR": "Vidéos téléchargées",
     "ko-KR": "다운로드 영상",
     "$files": ["src/electron/config/local-workflow-source.ts(562560-562568)"],
-    "$id": 37626
+    "$id": 37626,
+    "$reviewed": {
+      "ar-EG": "226c5689",
+      "de-DE": "0021b9a1",
+      "en-US": "82dc11a2",
+      "es-ES": "a55249ac",
+      "fr-FR": "caf1eefe",
+      "ja-JP": "32f80ae9",
+      "ko-KR": "c9cfb274",
+      "pt-PT": "ccaa6ca9",
+      "ru-RU": "3d3b946e"
+    }
   },
   "音频与播客": {
     "en-US": "Audio & Podcasts",
@@ -41131,7 +41456,18 @@
     "fr-FR": "Audio et podcasts",
     "ko-KR": "오디오 및 팟캐스트",
     "$files": ["src/electron/config/local-workflow-source.ts(562581-562590)"],
-    "$id": 37627
+    "$id": 37627,
+    "$reviewed": {
+      "ar-EG": "745767ce",
+      "de-DE": "27f80b30",
+      "en-US": "27f80b30",
+      "es-ES": "ee7e5775",
+      "fr-FR": "e0ba3156",
+      "ja-JP": "376d3400",
+      "ko-KR": "a245ad90",
+      "pt-PT": "295bec08",
+      "ru-RU": "26c0492c"
+    }
   },
   "02-图片与壁纸": {
     "en-US": "02-Images & Wallpapers",
@@ -41144,7 +41480,18 @@
     "fr-FR": "02-Images et fonds d'écran",
     "ko-KR": "02-이미지 및 배경화면",
     "$files": ["src/electron/config/local-workflow-source.ts(562626-562638)"],
-    "$id": 37628
+    "$id": 37628,
+    "$reviewed": {
+      "ar-EG": "6d1441a4",
+      "de-DE": "b84ff391",
+      "en-US": "3f65293a",
+      "es-ES": "0f0f50a4",
+      "fr-FR": "ec73b7b0",
+      "ja-JP": "a841f66f",
+      "ko-KR": "7e37dc9f",
+      "pt-PT": "973d1751",
+      "ru-RU": "903d5d77"
+    }
   },
   "频道图片": {
     "en-US": "Channel Images",
@@ -41157,7 +41504,18 @@
     "fr-FR": "Images de chaînes",
     "ko-KR": "채널 이미지",
     "$files": ["src/electron/config/local-workflow-source.ts(562668-562676)"],
-    "$id": 37629
+    "$id": 37629,
+    "$reviewed": {
+      "ar-EG": "f91b6830",
+      "de-DE": "55991619",
+      "en-US": "b1920163",
+      "es-ES": "c3b23313",
+      "fr-FR": "cf54469c",
+      "ja-JP": "2019865f",
+      "ko-KR": "bb88173f",
+      "pt-PT": "cebf013a",
+      "ru-RU": "4a2b7491"
+    }
   },
   "03-文档与压缩资料": {
     "en-US": "03-Documents & Archives",
@@ -41170,7 +41528,18 @@
     "fr-FR": "03-Documents et archives",
     "ko-KR": "03-문서 및 압축 자료",
     "$files": ["src/electron/config/local-workflow-source.ts(562712-562726)"],
-    "$id": 37630
+    "$id": 37630,
+    "$reviewed": {
+      "ar-EG": "91e107cd",
+      "de-DE": "90613409",
+      "en-US": "1fb704fe",
+      "es-ES": "4e99e043",
+      "fr-FR": "a758cecd",
+      "ja-JP": "c9de28b8",
+      "ko-KR": "e262dd87",
+      "pt-PT": "ecc54051",
+      "ru-RU": "eea319a3"
+    }
   },
   "PDF与电子书": {
     "en-US": "PDFs & E-books",
@@ -41183,7 +41552,18 @@
     "fr-FR": "PDF et livres numériques",
     "ko-KR": "PDF 및 전자책",
     "$files": ["src/electron/config/local-workflow-source.ts(562756-562767)"],
-    "$id": 37631
+    "$id": 37631,
+    "$reviewed": {
+      "ar-EG": "66caa664",
+      "de-DE": "09bac1ba",
+      "en-US": "e6f51c5b",
+      "es-ES": "4a6c6216",
+      "fr-FR": "04c25491",
+      "ja-JP": "06fbab4c",
+      "ko-KR": "bab7f999",
+      "pt-PT": "846b8163",
+      "ru-RU": "3869e916"
+    }
   },
   "压缩资源包": {
     "en-US": "Compressed Resource Archives",
@@ -41196,7 +41576,18 @@
     "fr-FR": "Packs de ressources compressés",
     "ko-KR": "압축 리소스 패키지",
     "$files": ["src/electron/config/local-workflow-source.ts(562780-562789)"],
-    "$id": 37632
+    "$id": 37632,
+    "$reviewed": {
+      "ar-EG": "0e4b5e7c",
+      "de-DE": "89c83458",
+      "en-US": "9de5ac7e",
+      "es-ES": "6bd35fe6",
+      "fr-FR": "0b1a518d",
+      "ja-JP": "49f11d4a",
+      "ko-KR": "9b2f8f0d",
+      "pt-PT": "2916dbf0",
+      "ru-RU": "b837f399"
+    }
   },
   "QQ / 钉钉 / 飞书办公接收文件库": {
     "en-US": "QQ / DingTalk / Feishu Office Received Files",
@@ -41209,7 +41600,18 @@
     "fr-FR": "Fichiers professionnels reçus QQ / DingTalk / Feishu",
     "ko-KR": "QQ / DingTalk / Feishu 업무 수신 파일 라이브러리",
     "$files": ["src/electron/config/local-workflow-source.ts(567814-567837)"],
-    "$id": 37633
+    "$id": 37633,
+    "$reviewed": {
+      "ar-EG": "5f9f7f2a",
+      "de-DE": "049a2658",
+      "en-US": "6a77c132",
+      "es-ES": "317cc1a6",
+      "fr-FR": "32e3a6ad",
+      "ja-JP": "9272d802",
+      "ko-KR": "609b95f5",
+      "pt-PT": "90f378ab",
+      "ru-RU": "83e839f3"
+    }
   },
   "专为 QQ FileRecv、钉钉与飞书办公接收目录打造，自动屏蔽客户端缓存与群聊表情碎片，聚焦办公文档、表格、截图与项目资料包": {
     "en-US": "Built for QQ FileRecv, DingTalk, and Feishu received file directories; automatically excludes client caches and group emoji fragments to focus on office docs, spreadsheets, screenshots, and project packages",
@@ -41222,7 +41624,18 @@
     "fr-FR": "Conçu pour les répertoires de réception QQ FileRecv, DingTalk et Feishu ; exclut automatiquement les caches clients et fragments d'emojis pour cibler documents bureautiques, tableurs, captures d'écran et dossiers projet",
     "ko-KR": "QQ FileRecv, DingTalk 및 Feishu 업무 수신 디렉터리 전용으로 클라이언트 캐시와 그룹 이모티콘 조각을 자동 제외하고 업무 문서, 표, 스크린샷 및 프로젝트 자료 패키지에 집중합니다",
     "$files": ["src/electron/config/local-workflow-source.ts(567853-567928)"],
-    "$id": 37634
+    "$id": 37634,
+    "$reviewed": {
+      "ar-EG": "a6e45fd3",
+      "de-DE": "6b268812",
+      "en-US": "a31f54f9",
+      "es-ES": "0972a947",
+      "fr-FR": "b2a166b0",
+      "ja-JP": "414bc253",
+      "ko-KR": "c022a524",
+      "pt-PT": "b586d50d",
+      "ru-RU": "4ba70805"
+    }
   },
   "企业协同办公与多 IM 接收用户": {
     "en-US": "Enterprise Collaboration & Multi-IM User",
@@ -41235,7 +41648,18 @@
     "fr-FR": "Utilisateur de collaboration d'entreprise et multi-messageries",
     "ko-KR": "기업 협업 및 멀티 IM 수신 사용자",
     "$files": ["src/electron/config/local-workflow-source.ts(567971-567991)"],
-    "$id": 37635
+    "$id": 37635,
+    "$reviewed": {
+      "ar-EG": "75746832",
+      "de-DE": "70bb4df8",
+      "en-US": "36e0e622",
+      "es-ES": "151473fc",
+      "fr-FR": "e1bbc936",
+      "ja-JP": "c42850cc",
+      "ko-KR": "504615ab",
+      "pt-PT": "87e9d3f3",
+      "ru-RU": "b34fe635"
+    }
   },
   "01-项目文档与报表": {
     "en-US": "01-Project Docs & Reports",
@@ -41248,7 +41672,18 @@
     "fr-FR": "01-Documents et rapports de projet",
     "ko-KR": "01-프로젝트 문서 및 보고서",
     "$files": ["src/electron/config/local-workflow-source.ts(568397-568411)"],
-    "$id": 37636
+    "$id": 37636,
+    "$reviewed": {
+      "ar-EG": "e500da19",
+      "de-DE": "84a67080",
+      "en-US": "d546917f",
+      "es-ES": "1a9bbb14",
+      "fr-FR": "f8c4baef",
+      "ja-JP": "63deb195",
+      "ko-KR": "4b5b5ebb",
+      "pt-PT": "e9b18200",
+      "ru-RU": "16e0fd51"
+    }
   },
   "办公文档与PDF": {
     "en-US": "Office Docs & PDFs",
@@ -41261,7 +41696,18 @@
     "fr-FR": "Documents bureautiques et PDF",
     "ko-KR": "업무 문서 및 PDF",
     "$files": ["src/electron/config/local-workflow-source.ts(568441-568453)"],
-    "$id": 37637
+    "$id": 37637,
+    "$reviewed": {
+      "ar-EG": "fb1929f9",
+      "de-DE": "74160c76",
+      "en-US": "031fef73",
+      "es-ES": "015c9797",
+      "fr-FR": "88cb97aa",
+      "ja-JP": "a4b3eac2",
+      "ko-KR": "d001c8b3",
+      "pt-PT": "2badfb74",
+      "ru-RU": "6442e4c3"
+    }
   },
   "数据表格与PPT": {
     "en-US": "Spreadsheets & Slides",
@@ -41274,10 +41720,21 @@
     "fr-FR": "Tableurs et présentations PPT",
     "ko-KR": "데이터 표 및 PPT",
     "$files": ["src/electron/config/local-workflow-source.ts(568466-568478)"],
-    "$id": 37638
+    "$id": 37638,
+    "$reviewed": {
+      "ar-EG": "fd38dcbb",
+      "de-DE": "d980a4f8",
+      "en-US": "9801eba4",
+      "es-ES": "18be5c4b",
+      "fr-FR": "c6df0634",
+      "ja-JP": "41c7359c",
+      "ko-KR": "bfe3eafe",
+      "pt-PT": "474d5497",
+      "ru-RU": "ce2f0d54"
+    }
   },
   "02-群聊截图与录屏": {
-    "en-US": "02-Chat Screenshot & Recordings",
+    "en-US": "02-Chat Screenshots & Recordings",
     "es-ES": "02-Capturas y grabaciones de chat",
     "ar-EG": "02-لقطات وتسجيلات الدردشة",
     "pt-PT": "02-Capturas e gravações de chat",
@@ -41287,10 +41744,21 @@
     "fr-FR": "02-Captures et enregistrements de discussion",
     "ko-KR": "02-채팅 스크린샷 및 화면 녹화",
     "$files": ["src/electron/config/local-workflow-source.ts(568514-568528)"],
-    "$id": 37639
+    "$id": 37639,
+    "$reviewed": {
+      "ar-EG": "b863c57b",
+      "de-DE": "0fc857d0",
+      "en-US": "1808b20a",
+      "es-ES": "bcac3688",
+      "fr-FR": "27b45a9a",
+      "ja-JP": "083c9b6f",
+      "ko-KR": "93d9e0a0",
+      "pt-PT": "98ca849f",
+      "ru-RU": "14ffeaff"
+    }
   },
   "沟通截图": {
-    "en-US": "Chat Screenshot",
+    "en-US": "Chat Screenshots",
     "es-ES": "Capturas de conversación",
     "ar-EG": "لقطات المحادثة",
     "pt-PT": "Capturas de conversa",
@@ -41300,7 +41768,18 @@
     "fr-FR": "Captures de conversation",
     "ko-KR": "대화 스크린샷",
     "$files": ["src/electron/config/local-workflow-source.ts(568558-568566)"],
-    "$id": 37640
+    "$id": 37640,
+    "$reviewed": {
+      "ar-EG": "b7af1830",
+      "de-DE": "ab0eca2d",
+      "en-US": "ce8dba68",
+      "es-ES": "f85608a4",
+      "fr-FR": "c254f649",
+      "ja-JP": "c58a9a66",
+      "ko-KR": "0892776c",
+      "pt-PT": "7cee3046",
+      "ru-RU": "08337c77"
+    }
   },
   "演示视频": {
     "en-US": "Demo Videos",
@@ -41313,7 +41792,18 @@
     "fr-FR": "Vidéos de démonstration",
     "ko-KR": "데모 영상",
     "$files": ["src/electron/config/local-workflow-source.ts(568579-568587)"],
-    "$id": 37641
+    "$id": 37641,
+    "$reviewed": {
+      "ar-EG": "5ad4c9cb",
+      "de-DE": "380af4f2",
+      "en-US": "e1c9e7d5",
+      "es-ES": "eff98111",
+      "fr-FR": "e377bca7",
+      "ja-JP": "b0142e3f",
+      "ko-KR": "d84bb6f8",
+      "pt-PT": "09e5bc9d",
+      "ru-RU": "b320eea9"
+    }
   },
   "03-项目交付压缩包": {
     "en-US": "03-Project Delivery Archives",
@@ -41326,7 +41816,18 @@
     "fr-FR": "03-Archives de livraison projet",
     "ko-KR": "03-프로젝트 납품 압축 파일",
     "$files": ["src/electron/config/local-workflow-source.ts(568623-568637)"],
-    "$id": 37642
+    "$id": 37642,
+    "$reviewed": {
+      "ar-EG": "b6bacd2d",
+      "de-DE": "06cf70cf",
+      "en-US": "942d897f",
+      "es-ES": "0a3c4651",
+      "fr-FR": "348c00c2",
+      "ja-JP": "5a7bda69",
+      "ko-KR": "0bc4c138",
+      "pt-PT": "60ef635a",
+      "ru-RU": "47883195"
+    }
   },
   "群传资料包": {
     "en-US": "Group Shared Packages",
@@ -41339,6 +41840,17 @@
     "fr-FR": "Dossiers partagés en groupe",
     "ko-KR": "그룹 공유 자료 패키지",
     "$files": ["src/electron/config/local-workflow-source.ts(568667-568676)"],
-    "$id": 37643
+    "$id": 37643,
+    "$reviewed": {
+      "ar-EG": "df53ad2d",
+      "de-DE": "e749872e",
+      "en-US": "df3c38f7",
+      "es-ES": "5879f49c",
+      "fr-FR": "a416bd87",
+      "ja-JP": "677f1c34",
+      "ko-KR": "a9bcf0c1",
+      "pt-PT": "5d6c49df",
+      "ru-RU": "d358b2b9"
+    }
   }
 }

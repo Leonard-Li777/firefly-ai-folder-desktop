@@ -16,7 +16,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(1516-1523)"
     ],
-    "$id": 32264
+    "$id": 32264,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -1761,30 +1772,52 @@
     }
   },
   "正在分析新文件，后台补全自动让路中": {
-    "en-US": "New files are being analyzed and background completion is automatically giving way.",
-    "es-ES": "Se están analizando nuevos archivos y la finalización en segundo plano cede automáticamente.",
-    "ar-EG": "يتم تحليل الملفات الجديدة وإكمال الخلفية تلقائيًا.",
-    "pt-PT": "Novos arquivos estão sendo analisados ​​e a conclusão do plano de fundo está cedendo automaticamente.",
+    "en-US": "New files are being analyzed; background completion is automatically yielding.",
+    "es-ES": "Se están analizando nuevos archivos y el completado en segundo plano cede el paso automáticamente.",
+    "ar-EG": "يتم تحليل الملفات الجديدة، ويتراجع الإكمال في الخلفية تلقائيًا لإفساح المجال.",
+    "pt-PT": "Estão a ser analisados novos ficheiros e a conclusão em segundo plano está a ceder prioridade automaticamente.",
     "ru-RU": "Новые файлы анализируются, и фоновое завершение автоматически уступает место.",
-    "ja-JP": "新しいファイルが分析され、バックグラウンドでの補完が自動的に行われます。",
-    "de-DE": "Neue Dateien werden analysiert und die Hintergrundvervollständigung wird automatisch eingestellt.",
-    "fr-FR": "De nouveaux fichiers sont analysés et la complétion en arrière-plan cède automatiquement.",
-    "ko-KR": "새 파일이 분석되고 있으며 배경 완성이 자동으로 중단됩니다.",
+    "ja-JP": "新しいファイルを分析中のため、バックグラウンドの補完処理は自動的に一時待機しています。",
+    "de-DE": "Neue Dateien werden analysiert; die Hintergrundvervollständigung tritt automatisch zurück.",
+    "fr-FR": "De nouveaux fichiers sont en cours d'analyse et la complétion en arrière-plan cède automatiquement la priorité.",
+    "ko-KR": "새 파일을 분석 중이므로 백그라운드 보완 작업이 자동으로 양보합니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35443-35464)"],
-    "$id": 37492
+    "$id": 37492,
+    "$reviewed": {
+      "ar-EG": "ea953fda",
+      "de-DE": "02b2f952",
+      "en-US": "fce62d06",
+      "es-ES": "85fbda9d",
+      "fr-FR": "2768626f",
+      "ja-JP": "6910482c",
+      "ko-KR": "00da0cbf",
+      "pt-PT": "4283cd88",
+      "ru-RU": "d9cad52e"
+    }
   },
   "画面识别组件暂未就绪，后台补全已暂停": {
     "en-US": "The screen recognition component is not ready yet, and background completion has been suspended.",
     "es-ES": "El componente de reconocimiento de pantalla aún no está listo y se ha suspendido la finalización en segundo plano.",
     "ar-EG": "مكون التعرف على الشاشة ليس جاهزًا بعد، وتم تعليق إكمال الخلفية.",
-    "pt-PT": "O componente de reconhecimento de tela ainda não está pronto e a conclusão em segundo plano foi suspensa.",
+    "pt-PT": "O componente de reconhecimento de ecrã ainda não está pronto e a conclusão em segundo plano foi suspensa.",
     "ru-RU": "Компонент распознавания экрана еще не готов, а фоновое выполнение приостановлено.",
-    "ja-JP": "画面認識コンポーネントはまだ準備ができていないため、バックグラウンドでの完了が中断されています。",
+    "ja-JP": "画面認識コンポーネントの準備がまだ整っていないため、バックグラウンド補完は一時停止されています。",
     "de-DE": "Die Bildschirmerkennungskomponente ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.",
     "fr-FR": "Le composant de reconnaissance d'écran n'est pas encore prêt et l'exécution en arrière-plan a été suspendue.",
-    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 완료가 일시 중지되었습니다.",
+    "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않았으며 백그라운드 보완이 일시 중지되었습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35576-35598)"],
-    "$id": 37493
+    "$id": 37493,
+    "$reviewed": {
+      "ar-EG": "90ab9dc2",
+      "de-DE": "87e3fe77",
+      "en-US": "b9f63071",
+      "es-ES": "206d347f",
+      "fr-FR": "2b8a4079",
+      "ja-JP": "325849d7",
+      "ko-KR": "b279de84",
+      "pt-PT": "98bcbb0b",
+      "ru-RU": "48d4dd4f"
+    }
   },
   "已手动暂停后台补全": {
     "en-US": "Background completion has been manually paused",
@@ -1792,12 +1825,23 @@
     "ar-EG": "تم إيقاف إكمال الخلفية مؤقتًا يدويًا",
     "pt-PT": "A conclusão em segundo plano foi pausada manualmente",
     "ru-RU": "Фоновое завершение приостановлено вручную",
-    "ja-JP": "バックグラウンド完了が手動で一時停止されました",
+    "ja-JP": "バックグラウンド補完が手動で一時停止されました",
     "de-DE": "Die Hintergrundvervollständigung wurde manuell angehalten",
     "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
-    "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
+    "ko-KR": "백그라운드 보완이 수동으로 일시 중지되었습니다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35692-35705)"],
-    "$id": 37494
+    "$id": 37494,
+    "$reviewed": {
+      "ar-EG": "3d1308ef",
+      "de-DE": "05679b28",
+      "en-US": "9b6c393f",
+      "es-ES": "bef226b2",
+      "fr-FR": "434ed0fb",
+      "ja-JP": "b39f8f56",
+      "ko-KR": "d29523fd",
+      "pt-PT": "c923bd1c",
+      "ru-RU": "ae7024b3"
+    }
   },
   "后台视频补全等待中": {
     "en-US": "Background video completion is waiting",

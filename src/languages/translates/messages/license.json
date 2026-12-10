@@ -452,6 +452,7 @@
     "$reviewed": {
       "ar-EG": "4320a154",
       "de-DE": "6257ac29",
+      "en-US": "8ee2b5a8",
       "es-ES": "2b17aaa6",
       "fr-FR": "d5d50607",
       "ja-JP": "d7eb0fc1",
@@ -696,6 +697,7 @@
     "$reviewed": {
       "ar-EG": "3cd1ed8f",
       "de-DE": "25d223da",
+      "en-US": "e86ee766",
       "es-ES": "ce56fcb5",
       "fr-FR": "3bc724c3",
       "ja-JP": "0073475c",
@@ -818,6 +820,7 @@
     "$reviewed": {
       "ar-EG": "d2134689",
       "de-DE": "a9b6cf47",
+      "en-US": "4547d4d6",
       "es-ES": "78f5d9c6",
       "fr-FR": "dc0b6f9b",
       "ja-JP": "90181e29",
@@ -841,6 +844,7 @@
     "$reviewed": {
       "ar-EG": "90cf87a4",
       "de-DE": "452568f6",
+      "en-US": "9bc2575c",
       "es-ES": "a91a9551",
       "fr-FR": "e9ce243b",
       "ja-JP": "58aa7961",
@@ -860,7 +864,18 @@
     "fr-FR": "Telegram:",
     "ko-KR": "Telegram:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16870-16883)"],
-    "$id": 31386
+    "$id": 31386,
+    "$reviewed": {
+      "ar-EG": "06568067",
+      "de-DE": "06568067",
+      "en-US": "06568067",
+      "es-ES": "06568067",
+      "fr-FR": "06568067",
+      "ja-JP": "06568067",
+      "ko-KR": "06568067",
+      "pt-PT": "06568067",
+      "ru-RU": "06568067"
+    }
   },
   "Join": {
     "en-US": "Join",
@@ -877,6 +892,7 @@
     "$reviewed": {
       "ar-EG": "b75a115d",
       "de-DE": "003a6a13",
+      "en-US": "e0d73143",
       "es-ES": "861da437",
       "fr-FR": "3bf64993",
       "ja-JP": "53f1cbf3",
@@ -948,6 +964,7 @@
     "$reviewed": {
       "ar-EG": "1cae5721",
       "de-DE": "fbd9c923",
+      "en-US": "ec16c6e2",
       "es-ES": "55a759d3",
       "fr-FR": "0e3c7129",
       "ja-JP": "bf7a6266",
@@ -1022,6 +1039,7 @@
       "en-US": "81362292",
       "es-ES": "2c271068",
       "fr-FR": "5e6cff54",
+      "ja-JP": "26eab253",
       "ko-KR": "56bc49b0",
       "pt-PT": "d62f2c64",
       "ru-RU": "83c467ce"
