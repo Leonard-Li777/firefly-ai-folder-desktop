@@ -9,6 +9,7 @@ import {
   CONTROLLED_SUBDIMENSION_PARENTS_GENERATED,
   CONTROLLED_DIMENSION_ROOT_CODES,
   isControlledConcept,
+  isControlledTagCode,
   classifyDimensionMutexScope
 } from '@firefly/shared'
 
@@ -201,7 +202,7 @@ export const getTriggerConditionParentCodes = (
             continue
           }
         } catch {}
-        if (p.startsWith('builtin.') || p.startsWith('omw.') || p.startsWith('hownet.')) {
+        if (isControlledTagCode(p)) {
           list.push(p)
         }
       }
@@ -235,7 +236,7 @@ export const getTriggerConditionParentCodes = (
                 continue
               }
             } catch {}
-            if (p.startsWith('builtin.') || p.startsWith('omw.') || p.startsWith('hownet.')) {
+            if (isControlledTagCode(p)) {
               list.push(p)
             }
           }

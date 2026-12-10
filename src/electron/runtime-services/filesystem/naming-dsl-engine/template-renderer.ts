@@ -7,6 +7,7 @@ import * as path from 'path'
 import {
   isExtensionTriggerTagName,
   isControlledConcept,
+  isControlledTagCode,
   concept,
   getCanonicalConceptName,
   getFileCategory,
@@ -161,11 +162,7 @@ export class NamingDSLEngineBase {
       addKey(cleanKey.toLowerCase())
 
       // 若原始键是受控概念（或权威 code），双向扩展规范名与 code，严禁使用 t()
-      if (
-        cleanKey.startsWith('builtin.') ||
-        cleanKey.startsWith('omw.') ||
-        cleanKey.startsWith('hownet.')
-      ) {
+      if (isControlledTagCode(cleanKey)) {
         const canonical = getCanonicalConceptName(cleanKey)
         if (canonical) {
           addKey(canonical)
@@ -255,11 +252,7 @@ export class NamingDSLEngineBase {
       context.path || context.name ? getFileCategory(context.path || context.name) : undefined
     const subtypeSlotDomainClass = (dimKey: string): string | undefined => {
       let code: string | undefined
-      if (
-        dimKey.startsWith('builtin.') ||
-        dimKey.startsWith('omw.') ||
-        dimKey.startsWith('hownet.')
-      ) {
+      if (isControlledTagCode(dimKey)) {
         code = dimKey
       } else if (isControlledConcept(dimKey)) {
         code = concept(dimKey as any)
@@ -406,11 +399,7 @@ export class NamingDSLEngineBase {
 
       // 2) 受控概念解析归一（中文名 -> code，或 code -> canonicalName）
       let code: string | undefined
-      if (
-        dimKey.startsWith('builtin.') ||
-        dimKey.startsWith('omw.') ||
-        dimKey.startsWith('hownet.')
-      ) {
+      if (isControlledTagCode(dimKey)) {
         code = dimKey
       } else if (isControlledConcept(dimKey)) {
         code = concept(dimKey as any)

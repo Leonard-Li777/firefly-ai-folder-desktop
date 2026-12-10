@@ -14,7 +14,12 @@ export {
   isAliasLemmaAllowedForLocale,
   TAG_ALIASES_FALLBACK_LOCALE
 } from './database-service/locale-whitelist'
-import { detectTagLanguage, LogCategory, logger } from '@firefly/shared'
+import {
+  detectTagLanguage,
+  isValidControlledAliasTagCode,
+  LogCategory,
+  logger
+} from '@firefly/shared'
 import type { Database } from 'better-sqlite3'
 import { requireConfirmedRegion, type AppRegion } from '../../main/worktree-env'
 export {
@@ -134,7 +139,7 @@ export const GENESIS_VIRTUAL_DIRECTORY_CENTROIDS_DDL = `
 export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
   -- 27. 内容标签文本向量本地缓存表 (Phase 2：按档位与维度隔离，严禁上传云端)
   CREATE TABLE IF NOT EXISTS tag_embeddings (
-    tag_key                     TEXT NOT NULL,
+    tag_key                     TEXT NOT NULL, -- 等价 tag_code（tag_key === tag_code，纯本地向量缓存，不重命名）
     embedding_profile           TEXT NOT NULL,
     embedding_dim               INTEGER NOT NULL,
     vector_blob                 BLOB NOT NULL,
@@ -153,7 +158,7 @@ export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
     cluster_path_json           TEXT,
     naming_tier                 TEXT NOT NULL,
     centroid_blob               BLOB,
-    member_tag_keys_json        TEXT NOT NULL,
+    member_tag_keys_json        TEXT NOT NULL, -- 成员 tag_key 数组（tag_key === tag_code，纯本地聚类快照，不重命名）
     embedding_profile           TEXT NOT NULL,
     updated_at                  INTEGER NOT NULL,
     PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
@@ -565,7 +570,20 @@ export const GENESIS_V1_SCHEMA = `
   -- 7. 用户动态标签维度体系表（仅 expanded/_ext.* 与 user 手建标签；builtin.*/omw.* 由 Omni 语义包托管）
   CREATE TABLE IF NOT EXISTS file_tags_private (
     code               TEXT PRIMARY KEY,              -- 语言无关稳定标识 (如 _ext.topic.xxx, user.custom)
-    name               TEXT NOT NULL,                 -- 当前语言本地化显示名
+    name               TEXT NOT NULL,                 -- 创建时原始字面值 (origin_label)，永不覆写
+    origin_locale      TEXT NOT NULL DEFAULT 'und' CHECK (
+                         origin_locale = 'und'
+                         OR (
+                           lower(origin_locale) != 'und'
+                           AND lower(origin_locale) NOT GLOB 'und-*'
+                           AND origin_locale NOT GLOB '[0-9]*'
+                           AND length(origin_locale) BETWEEN 2 AND 16
+                           AND origin_locale NOT GLOB '*[^A-Za-z0-9-]*'
+                           AND origin_locale NOT GLOB '-*'
+                           AND origin_locale NOT GLOB '*-'
+                           AND origin_locale NOT GLOB '*--*'
+                         )
+                       ),                             -- BCP 47 语种标签（如 zh-CN / en-US / es-419）或严格小写 'und'（仅允许 'und' → 具体语种单调升级一次）
     parent_codes       TEXT NOT NULL DEFAULT '[]',    -- JSON 数组，记录所有直接父节点的 code (支持多父 DAG)
 
     source             TEXT NOT NULL DEFAULT 'user'
@@ -576,6 +594,8 @@ export const GENESIS_V1_SCHEMA = `
     sync_status        INTEGER NOT NULL DEFAULT 0,    -- 同步状态: 0-待同步, 1-同步中, 2-已同步
     meta               TEXT NOT NULL DEFAULT '{}'     -- JSON 元数据: isRuleSubdivision, isMultiSelect, color, icon 等（注：isDimension 标志位已废除，PRD-0060 v2.2；isPanDimension 真实存活在策略表 metadata.flag 域，非 file_tags.meta）
   );
+  CREATE INDEX IF NOT EXISTS idx_file_tags_private_name
+    ON file_tags_private(name COLLATE NOCASE);
 
   -- 8. 受控别名本地镜像单表（Issue 02：取代原 10 张动态拼名分表，物理免疫 _ext/user 污染）。
   -- 权威 spec §B L325-344：locale 作为普通列，WITHOUT ROWID + 受控前缀 CHECK + 三索引；
@@ -583,7 +603,13 @@ export const GENESIS_V1_SCHEMA = `
   CREATE TABLE IF NOT EXISTS tag_aliases (
     locale       TEXT NOT NULL,
     tag_code     TEXT NOT NULL CHECK (
-                   tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*'
+                   tag_code != ''
+                   AND tag_code = lower(tag_code)
+                   AND tag_code NOT GLOB '* *'
+                   AND tag_code NOT GLOB '*.'
+                   AND tag_code NOT GLOB '*..*'
+                   AND (tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*')
+                   AND tag_code NOT GLOB '*[^ -~]*'
                  ),
     lemma        TEXT NOT NULL CHECK (lemma != ''),
     is_canonical INTEGER NOT NULL DEFAULT 0 CHECK (is_canonical IN (0, 1)),
@@ -1012,7 +1038,12 @@ export const GENESIS_V1_SCHEMA = `
   -- 模型 B 已全量落地：业务写入方统一经 ensureTagPath 取 path_id，读方 JOIN tag_paths / tag_path_ancestors。
   CREATE TABLE IF NOT EXISTS tag_paths (
     path_id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    leaf_code       TEXT NOT NULL CHECK (leaf_code NOT GLOB '*[^ -~]*' AND leaf_code != ''),
+    leaf_code       TEXT NOT NULL CHECK (
+                      leaf_code = lower(leaf_code)
+                      AND leaf_code NOT GLOB '* *'
+                      AND leaf_code NOT GLOB '*[^ -~]*'
+                      AND leaf_code != ''
+                    ),
     via_parent_code TEXT NOT NULL DEFAULT '',
     code_path       TEXT NOT NULL UNIQUE CHECK (substr(code_path, 1, 1) = '/' AND length(code_path) > 1 AND substr(code_path, length(code_path), 1) <> '/' AND instr(code_path, '//') = 0),
     depth           INTEGER NOT NULL CHECK (depth >= 1)
@@ -1021,7 +1052,12 @@ export const GENESIS_V1_SCHEMA = `
   -- tag_path_ancestors 闭包表：ancestor_code → 挂载该祖先的所有 path_id，供子树筛选与切语言补译。
   -- WITHOUT ROWID + (ancestor_code, path_id) 主键，风格对齐权威 spec §B L293。
   CREATE TABLE IF NOT EXISTS tag_path_ancestors (
-    ancestor_code TEXT NOT NULL,
+    ancestor_code TEXT NOT NULL CHECK (
+                    ancestor_code = lower(ancestor_code)
+                    AND ancestor_code NOT GLOB '* *'
+                    AND ancestor_code NOT GLOB '*[^ -~]*'
+                    AND ancestor_code != ''
+                  ),
     path_id       INTEGER NOT NULL REFERENCES tag_paths(path_id) ON DELETE CASCADE,
     PRIMARY KEY (ancestor_code, path_id)
   ) WITHOUT ROWID;
@@ -1103,7 +1139,6 @@ export const GENESIS_V1_SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_workspaces_bound_wf ON workspaces(bound_workflow_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_directories_bound_wf ON workspace_directories(bound_workflow_id);
   CREATE INDEX IF NOT EXISTS idx_local_workflows_persona ON local_workflows(persona);
-  CREATE INDEX IF NOT EXISTS idx_file_tags_private_name ON file_tags_private(name);
   CREATE INDEX IF NOT EXISTS idx_file_tags_private_source ON file_tags_private(source);
 
   -- 模型 B 覆盖索引（Spec §B L320-323）：path_id 前导命中子树闭包，tag_code 前导命中标签反查，
@@ -1316,15 +1351,10 @@ export function seedTagAliasesSingleTable(
   if (!db || !Array.isArray(rows) || rows.length === 0) return 0
   const safeLocale = normalizeSupportedLocale(locale)
   const controlled = rows.filter(r => {
-    const isControlledCode =
-      typeof r?.tagCode === 'string' &&
-      (r.tagCode.startsWith('omw.') ||
-        r.tagCode.startsWith('hownet.') ||
-        r.tagCode.startsWith('builtin.'))
-    if (!isControlledCode) {
+    if (!isValidControlledAliasTagCode(r?.tagCode)) {
       logger.warn(
         LogCategory.DATABASE,
-        `[seedTagAliasRows] 非受控码拒绝入镜像表: code=${r?.tagCode}, lemma=${r?.lemma}`
+        `[seedTagAliasRows] 非法或非受控码拒绝入镜像表: code=${r?.tagCode}, lemma=${r?.lemma}`
       )
       return false
     }
