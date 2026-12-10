@@ -566,7 +566,6 @@ export async function saveCloudResult(
               const isSafePrivateCode =
                 Boolean(tagCode) &&
                 isPrivateTagCode(tagCode) &&
-                !isControlledCodeLeak(tagCode) &&
                 validateFileTagPrivateInput({
                   code: tagCode,
                   name: cleanName,
@@ -635,8 +634,7 @@ export async function saveCloudResult(
                   'SELECT tag_group FROM file_tag_relations WHERE file_fingerprint = ? AND tag_code = ? AND via_parent_code = ?'
                 )
                 .get(fileFingerprint, finalTagCode, localDimCode) as
-                | { tag_group?: string }
-                | undefined
+                { tag_group?: string } | undefined
               if (existingRel && shouldKeepExistingGroup(existingRel.tag_group, cloudGroup)) {
                 continue
               }
