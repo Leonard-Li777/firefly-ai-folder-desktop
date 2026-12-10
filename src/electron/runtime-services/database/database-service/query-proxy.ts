@@ -906,21 +906,22 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       sortBy?: 'time' | 'score'
       locale?: string
     }
-  ) {
+  ): Array<ReturnType<FileDao['getAggregatedVideoChunkTags']>[number] & { tagName: string }> {
     this.ensureInitialized()
     const rows = this.fileDao!.getVideoChunkTagsByFilePath(filePath, opts)
-    if (rows.length === 0) return rows
-    // Egress 展示名反查：按当前语言（或显式 locale）解析受控码展示名，禁止透传落库时的中文 tag_name；
-    // 未命中任何字典时 resolveTagDisplayNames 保留原 code，此时安全回退落库 tagName
+    if (rows.length === 0) return []
+    // Egress 展示名反查（Code-First v1.8.2）：统一走 resolveTagDisplayNamesSSOT，
+    // 未命中任何字典时受控词保留原 code（触发上层读修复微批），孤儿私有词保留 ''（由 UI 过滤空芯片）
     const displayMap = this.resolveTagDisplayNames(
       rows.map(r => r.tagCode),
       opts?.locale
     )
-    return rows.map(r => {
-      const resolved = displayMap[r.tagCode]
-      const tagName = resolved && resolved !== r.tagCode ? resolved : r.tagName
-      return { ...r, tagName }
-    })
+    return rows.map(r => ({
+      ...r,
+      tagName: Object.prototype.hasOwnProperty.call(displayMap, r.tagCode)
+        ? displayMap[r.tagCode]
+        : r.tagCode
+    }))
   }
 
   /**

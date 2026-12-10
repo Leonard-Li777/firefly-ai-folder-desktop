@@ -35,21 +35,25 @@ function createTestDb(): Database.Database {
     );
     CREATE TABLE file_chunk_tags (
       file_fingerprint TEXT NOT NULL,
-      chunk_index INTEGER NOT NULL,
+      chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
       tag_code TEXT NOT NULL,
-      tag_name TEXT,
-      via_parent_code TEXT,
+      via_parent_code TEXT NOT NULL DEFAULT '',
       confidence REAL NOT NULL DEFAULT 0,
       source TEXT NOT NULL DEFAULT 'visual',
       start_sec REAL NOT NULL DEFAULT 0,
       end_sec REAL NOT NULL DEFAULT 0,
-      PRIMARY KEY (file_fingerprint, chunk_index, tag_code, source)
-    );
+      PRIMARY KEY (file_fingerprint, chunk_index, tag_code, via_parent_code, source)
+    ) WITHOUT ROWID;
     CREATE TABLE tag_aliases (
       locale TEXT NOT NULL,
       tag_code TEXT NOT NULL,
       lemma TEXT NOT NULL,
       is_canonical INTEGER DEFAULT 1
+    );
+    CREATE TABLE file_tags_private (
+      code TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      origin_locale TEXT NOT NULL DEFAULT 'und'
     );
   `)
   return db
@@ -74,10 +78,10 @@ describe('Phase 1 纯本地 SQLite 视频切片标签搜索（file_chunk_tags）
     ).run()
 
     db.prepare(
-      `INSERT INTO file_chunk_tags (file_fingerprint, chunk_index, tag_code, tag_name, confidence, source, start_sec, end_sec)
-       VALUES ('fp_vid_1', 2, 'omw.sunset.n', '日落', 0.72, 'visual', 20, 28),
-              ('fp_vid_1', 5, 'omw.sunset.n', '日落', 0.91, 'visual', 50, 58),
-              ('fp_vid_other_ws', 0, 'omw.sunset.n', '日落', 0.95, 'visual', 0, 8)`
+      `INSERT INTO file_chunk_tags (file_fingerprint, chunk_index, tag_code, via_parent_code, confidence, source, start_sec, end_sec)
+       VALUES ('fp_vid_1', 2, 'omw.sunset.n', '', 0.72, 'visual', 20, 28),
+              ('fp_vid_1', 5, 'omw.sunset.n', '', 0.91, 'visual', 50, 58),
+              ('fp_vid_other_ws', 0, 'omw.sunset.n', '', 0.95, 'visual', 0, 8)`
     ).run()
 
     db.prepare(
@@ -185,5 +189,67 @@ describe('Phase 1 纯本地 SQLite 视频切片标签搜索（file_chunk_tags）
     })
     expect(p2.candidates).toHaveLength(1)
     expect(p2.candidates[0].matchedChunks?.map(c => c.chunkIndex)).toEqual([2, 5, 8])
+  })
+
+  it('UNION ALL + WHERE EXISTS 去重：tag_aliases 多别名同命中不重复行、私有标签命中且转义 %/_ 通配符', () => {
+    // 1. 同 tag_code 多个别名同时匹配 '日落'，WHERE EXISTS 防止 JOIN 笛卡尔膨胀
+    db.prepare(
+      `INSERT INTO tag_aliases (locale, tag_code, lemma, is_canonical)
+       VALUES ('zh-CN', 'omw.sunset.n', '海边日落', 0),
+              ('zh-CN', 'omw.sunset.n', '日落黄昏', 0)`
+    ).run()
+    const dedupHits = queryVideoChunkTagCandidates(
+      db,
+      '日落',
+      ['wf.workspace_id = ?'],
+      [1],
+      100,
+      'zh-CN'
+    )
+    expect(dedupHits.size).toBe(1)
+    expect(dedupHits.get('fp_vid_1')!.matchedChunks.map(c => c.chunkIndex)).toEqual([2, 5])
+
+    // 2. 私有标签经 file_tags_private 命中，且包含 % / _ 字面量时不会误匹配通配符干扰项
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, rep_pts_sec)
+       VALUES ('fp_vid_1', 9, 90, 96, 93),
+              ('fp_vid_1', 10, 100, 106, 103)`
+    ).run()
+    db.prepare(
+      `INSERT INTO file_tags_private (code, name, origin_locale)
+       VALUES ('_ext.discount.12345678', '100%纯棉', 'zh-CN'),
+              ('_ext.noise.87654321', '1000纯棉', 'zh-CN'),
+              ('_ext.proj.abcdef12', 'proj_alpha', 'en-US'),
+              ('_ext.projnoise.fedcba21', 'projXalpha', 'en-US')`
+    ).run()
+    db.prepare(
+      `INSERT INTO file_chunk_tags (file_fingerprint, chunk_index, tag_code, via_parent_code, confidence, source, start_sec, end_sec)
+       VALUES ('fp_vid_1', 9, '_ext.discount.12345678', '', 0.88, 'text', 90, 96),
+              ('fp_vid_1', 10, '_ext.noise.87654321', '', 0.99, 'text', 100, 106),
+              ('fp_vid_1', 9, '_ext.proj.abcdef12', '', 0.86, 'asr', 90, 96),
+              ('fp_vid_1', 10, '_ext.projnoise.fedcba21', '', 0.99, 'asr', 100, 106)`
+    ).run()
+
+    const pctHits = queryVideoChunkTagCandidates(
+      db,
+      '100%',
+      ['wf.workspace_id = ?'],
+      [1],
+      100,
+      'zh-CN'
+    )
+    expect(pctHits.has('fp_vid_1')).toBe(true)
+    expect(pctHits.get('fp_vid_1')!.matchedChunks.map(c => c.chunkIndex)).toEqual([9])
+
+    const underscoreHits = queryVideoChunkTagCandidates(
+      db,
+      'proj_alpha',
+      ['wf.workspace_id = ?'],
+      [1],
+      100,
+      'en-US'
+    )
+    expect(underscoreHits.has('fp_vid_1')).toBe(true)
+    expect(underscoreHits.get('fp_vid_1')!.matchedChunks.map(c => c.chunkIndex)).toEqual([9])
   })
 })

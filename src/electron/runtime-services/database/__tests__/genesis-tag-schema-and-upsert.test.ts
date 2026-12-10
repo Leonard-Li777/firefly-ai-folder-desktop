@@ -106,11 +106,51 @@ describe('Ticket 01: GENESIS_V1_SCHEMA 围栏与 upsertFileTagPrivate 唯一写�
         .get() as { sql?: string } | undefined
       expect(idxRow?.sql).toContain('COLLATE NOCASE')
 
-      // NEVER 校验：Ticket 01 暂保留 file_chunk_tags.tag_name（留待 Ticket 05）
+      // Ticket 05：file_chunk_tags 已去物化 tag_name 列、改为 WITHOUT ROWID 并建 idx_file_chunk_tags_tag_code
       const fctCols = db.prepare('PRAGMA table_info(file_chunk_tags)').all() as Array<{
         name: string
       }>
-      expect(fctCols.some(c => c.name === 'tag_name')).toBe(true)
+      expect(fctCols.some(c => c.name === 'tag_name')).toBe(false)
+      const fctTableSql = db
+        .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'file_chunk_tags'`)
+        .get() as { sql?: string } | undefined
+      expect(fctTableSql?.sql).toContain('WITHOUT ROWID')
+      const fctIdxRow = db
+        .prepare(
+          `SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_file_chunk_tags_tag_code'`
+        )
+        .get() as { sql?: string } | undefined
+      expect(fctIdxRow?.sql).toContain('file_chunk_tags(tag_code)')
+    })
+
+    it('file_chunk_tags 拒绝非法 chunk_index / tag_code / via_parent_code / confidence / source / 时间区间', () => {
+      db.prepare(
+        `INSERT INTO files (file_fingerprint, size, extension, file_group) VALUES ('fp_fct_chk', 100, '.mp4', 'video')`
+      ).run()
+      const insert = db.prepare(
+        `INSERT INTO file_chunk_tags (file_fingerprint, chunk_index, tag_code, via_parent_code, confidence, source, start_sec, end_sec)
+         VALUES ('fp_fct_chk', ?, ?, ?, ?, ?, ?, ?)`
+      )
+
+      // 合法：含空 via_parent_code 与零长度单帧切片 start_sec = end_sec
+      expect(() => insert.run(0, 'omw.02084071.n', '', 0.85, 'visual', 12.5, 12.5)).not.toThrow()
+      // 合法：同码不同 via_parent_code 与不同 source 共存
+      expect(() =>
+        insert.run(0, 'omw.02084071.n', 'builtin.animal', 0.8, 'asr', 12.5, 15.0)
+      ).not.toThrow()
+
+      // 非法项均触发 CHECK
+      expect(() => insert.run(-1, 'omw.02084071.n', '', 0.5, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'OMW.02084071.n', '', 0.5, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.a b', '', 0.5, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.中文', '', 0.5, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', 'Builtin.X', 0.5, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', 1.2, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', -0.1, 'visual', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', 0.5, 'VISUAL', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', 0.5, '', 0, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', 0.5, 'visual', -1, 1)).toThrow()
+      expect(() => insert.run(1, 'omw.02084071.n', '', 0.5, 'visual', 5, 4)).toThrow()
     })
 
     it('tag_aliases 拒绝非法/退化/大写/空格/非 ASCII tag_code，但放行含空格的自然语言 lemma', () => {

@@ -9,6 +9,7 @@ import {
   getCanonicalConceptName,
   isTagAdmissible,
   isControlledTagCode,
+  normalizeViaParentCode,
   normalizeFileExtension,
   coalesceTagIntervals,
   computeMedianChunkSpanSec,
@@ -124,6 +125,10 @@ export class FileVideoMixin extends FileQueryMixin {
     endSec: number
   ): void {
     if (!fileFingerprint) return
+    const selectAffectedStmt = this.db.prepare(
+      `SELECT chunk_index FROM file_video_chunks
+       WHERE file_fingerprint = ? AND start_sec >= ? AND start_sec < ?`
+    )
     const deleteStmt = this.db.prepare(
       `DELETE FROM file_video_chunks
        WHERE file_fingerprint = ? AND start_sec >= ? AND start_sec < ?`
@@ -140,8 +145,12 @@ export class FileVideoMixin extends FileQueryMixin {
     `)
     const persistedControlledCodes = new Set<string>()
     this.db.transaction(() => {
+      const affectedRows = selectAffectedStmt.all(fileFingerprint, startSec, endSec) as Array<{
+        chunk_index: number
+      }>
+      const affectedChunkIndices = affectedRows.map(r => r.chunk_index)
       deleteStmt.run(fileFingerprint, startSec, endSec)
-      this.deleteChunkTagsInRange(fileFingerprint, startSec, endSec)
+      this.deleteChunkTagsInRange(fileFingerprint, startSec, endSec, affectedChunkIndices)
       for (const c of chunks) {
         const parsedMeta =
           typeof c.meta === 'string'
@@ -256,8 +265,27 @@ export class FileVideoMixin extends FileQueryMixin {
     }
   }
 
-  private deleteChunkTagsInRange(fileFingerprint: string, startSec: number, endSec: number): void {
+  private deleteChunkTagsInRange(
+    fileFingerprint: string,
+    startSec: number,
+    endSec: number,
+    affectedChunkIndices: number[] = []
+  ): void {
     try {
+      if (affectedChunkIndices.length > 0) {
+        const CHUNK_BATCH = 500
+        for (let i = 0; i < affectedChunkIndices.length; i += CHUNK_BATCH) {
+          const slice = affectedChunkIndices.slice(i, i + CHUNK_BATCH)
+          const placeholders = slice.map(() => '?').join(',')
+          this.db
+            .prepare(
+              `DELETE FROM file_chunk_tags
+               WHERE file_fingerprint = ? AND chunk_index IN (${placeholders})`
+            )
+            .run(fileFingerprint, ...slice)
+        }
+      }
+      // 兜底按时间半开区间 [startSec, endSec) 清理（覆盖无对应 chunks 行的孤立标签与零长度单帧切片，不误删右端点 start_sec = endSec）
       this.db
         .prepare(
           `DELETE FROM file_chunk_tags
@@ -286,36 +314,29 @@ export class FileVideoMixin extends FileQueryMixin {
     try {
       const stmt = this.db.prepare(`
         INSERT INTO file_chunk_tags (
-          file_fingerprint, chunk_index, tag_code, tag_name, via_parent_code, confidence, source, start_sec, end_sec
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(file_fingerprint, chunk_index, tag_code, source) DO UPDATE SET
-          tag_name = excluded.tag_name,
-          via_parent_code = excluded.via_parent_code,
+          file_fingerprint, chunk_index, tag_code, via_parent_code, confidence, source, start_sec, end_sec
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(file_fingerprint, chunk_index, tag_code, via_parent_code, source) DO UPDATE SET
           confidence = MAX(file_chunk_tags.confidence, excluded.confidence),
-          start_sec = excluded.start_sec,
-          end_sec = excluded.end_sec
+          start_sec = MIN(file_chunk_tags.start_sec, excluded.start_sec),
+          end_sec = MAX(file_chunk_tags.end_sec, excluded.end_sec)
       `)
       for (const tag of visualTags) {
         if (!tag || typeof tag !== 'object') continue
-        const tagCode = typeof tag.code === 'string' ? tag.code.trim() : ''
+        const tagCode = typeof tag.code === 'string' ? tag.code.trim().toLowerCase() : ''
         if (!tagCode) continue
-        const tagName =
-          (typeof tag.name === 'string' && tag.name.trim()) ||
-          getCanonicalConceptName(tagCode) ||
-          tagCode
-        const viaParentCode =
-          typeof tag.via_parent_code === 'string' && tag.via_parent_code.trim()
-            ? tag.via_parent_code.trim()
-            : null
-        const confidence =
+        const viaParentCode = normalizeViaParentCode(tag.via_parent_code)
+        const rawConfidence =
           typeof tag.confidence === 'number' && Number.isFinite(tag.confidence) ? tag.confidence : 0
+        const confidence = Math.max(0, Math.min(1, rawConfidence))
         const source =
-          typeof tag.source === 'string' && tag.source.trim() ? tag.source.trim() : 'visual'
+          typeof tag.source === 'string' && tag.source.trim()
+            ? tag.source.trim().toLowerCase()
+            : 'visual'
         stmt.run(
           fileFingerprint,
           chunkIndex,
           tagCode,
-          tagName,
           viaParentCode,
           confidence,
           source,
@@ -336,15 +357,14 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
-   * 按文件指纹查询时间轴切片标签（#93，按时间升序）
+   * 按文件指纹查询时间轴切片标签（Code-First v1.8.2：无 tagName，按时间升序，同片决胜由 TS 聚合层单一实现）
    */
   getVideoChunkTags(fileFingerprint: string): Array<{
     chunkIndex: number
     startSec: number
     endSec: number
     tagCode: string
-    tagName: string
-    viaParentCode: string | null
+    viaParentCode: string
     confidence: number
     source: string
     naturalBreakBefore: boolean
@@ -354,7 +374,7 @@ export class FileVideoMixin extends FileQueryMixin {
       const rows = this.db
         .prepare(
           `SELECT fct.chunk_index AS chunkIndex, fct.start_sec AS startSec, fct.end_sec AS endSec,
-                  fct.tag_code AS tagCode, fct.tag_name AS tagName, fct.via_parent_code AS viaParentCode,
+                  fct.tag_code AS tagCode, fct.via_parent_code AS viaParentCode,
                   fct.confidence, fct.source,
                   CASE
                     WHEN json_valid(fvc.meta) THEN COALESCE(json_extract(fvc.meta, '$.natural_break_before'), 0)
@@ -364,22 +384,26 @@ export class FileVideoMixin extends FileQueryMixin {
            LEFT JOIN file_video_chunks fvc
              ON fvc.file_fingerprint = fct.file_fingerprint AND fvc.chunk_index = fct.chunk_index
            WHERE fct.file_fingerprint = ?
-           ORDER BY fct.start_sec ASC, fct.chunk_index ASC, fct.confidence DESC`
+           ORDER BY fct.start_sec ASC, fct.chunk_index ASC`
         )
         .all(fileFingerprint) as Array<{
         chunkIndex: number
         startSec: number
         endSec: number
         tagCode: string
-        tagName: string | null
         viaParentCode: string | null
         confidence: number
         source: string
         naturalBreakBefore: number | boolean | null
       }>
       return rows.map(r => ({
-        ...r,
-        tagName: r.tagName || getCanonicalConceptName(r.tagCode) || r.tagCode,
+        chunkIndex: r.chunkIndex,
+        startSec: r.startSec,
+        endSec: r.endSec,
+        tagCode: r.tagCode,
+        viaParentCode: normalizeViaParentCode(r.viaParentCode),
+        confidence: r.confidence,
+        source: r.source,
         naturalBreakBefore: Boolean(r.naturalBreakBefore)
       }))
     } catch (err) {
@@ -393,7 +417,7 @@ export class FileVideoMixin extends FileQueryMixin {
   }
 
   /**
-   * 按区间合并 (Interval Coalescing) + 真实并集覆盖时长与显著性聚合视频切片标签，供文件级收敛与播放器时间轴跳轴定位 (#93 / Spec v1.4.1 §2.4)
+   * 按区间合并 (Interval Coalescing) + 真实并集覆盖时长与显著性聚合视频切片标签，供文件级收敛与播放器时间轴跳轴定位 (#93 / Spec v1.8.2)
    */
   getAggregatedVideoChunkTags(
     fileFingerprint: string,
@@ -406,8 +430,7 @@ export class FileVideoMixin extends FileQueryMixin {
     }
   ): Array<{
     tagCode: string
-    tagName: string
-    viaParentCode: string | null
+    viaParentCode: string
     frequency: number
     episodeCount: number
     maxConfidence: number
@@ -483,7 +506,6 @@ export class FileVideoMixin extends FileQueryMixin {
 
     return sliced.map(item => ({
       tagCode: item.tagCode,
-      tagName: item.tagName,
       viaParentCode: item.viaParentCode,
       frequency: item.episodeCount,
       episodeCount: item.episodeCount,
