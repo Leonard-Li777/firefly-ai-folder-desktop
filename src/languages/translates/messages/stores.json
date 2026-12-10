@@ -60,7 +60,7 @@
     "$files": [
       "src/renderer/stores/ai-service-store.ts(6394-6402)",
       "src/renderer/stores/ai-service-store.ts(9915-9923)",
-      "src/renderer/stores/tier-store.ts(7041-7049)"
+      "src/renderer/stores/tier-store.ts(9078-9086)"
     ],
     "$id": 8872,
     "$reviewed": {
@@ -3866,7 +3866,7 @@
     "de-DE": "Abgemeldet",
     "fr-FR": "Déconnecté",
     "ko-KR": "로그아웃됨",
-    "$files": ["src/renderer/stores/tier-store.ts(3950-3959)"],
+    "$files": ["src/renderer/stores/tier-store.ts(4417-4426)"],
     "$id": 31557,
     "$reviewed": {
       "ar-EG": "36540652",
@@ -3890,7 +3890,7 @@
     "de-DE": "Die Transaktion ist fehlgeschlagen und die abgezogenen Firecores wurden zurückgegeben. Grund: {reason}",
     "fr-FR": "La transaction a échoué et les pièces déduites ont été restituées. Raison: {reason}",
     "ko-KR": "거래가 실패하여 차감된 코인이 반환되었습니다. 이유: {reason}",
-    "$files": ["src/renderer/stores/tier-store.ts(8602-8628)"],
+    "$files": ["src/renderer/stores/tier-store.ts(10737-10763)"],
     "$id": 8873,
     "$reviewed": {
       "ar-EG": "e71f0f25",
@@ -3914,7 +3914,7 @@
     "de-DE": "Die aktuelle Geräteanmeldung ist abgelaufen oder die Bindung an das Konto wurde aufgehoben. Bitte binden Sie es erneut.",
     "fr-FR": "La connexion actuelle à l'appareil a expiré ou n'a pas été liée au compte, veuillez la relier à nouveau.",
     "ko-KR": "현재 기기 로그인이 만료되었거나 계정 바인딩이 해제되었습니다. 다시 바인딩해 주세요.",
-    "$files": ["src/renderer/stores/tier-store.ts(9017-9043)"],
+    "$files": ["src/renderer/stores/tier-store.ts(11267-11293)"],
     "$id": 31362,
     "$reviewed": {
       "ar-EG": "b471b8e7",

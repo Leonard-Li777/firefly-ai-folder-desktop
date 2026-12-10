@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12054-12066)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12190-12202)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
     ],
@@ -381,7 +381,7 @@
     "ko-KR": "데이터베이스가 초기화되지 않았습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(691-702)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3180-3191)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3417-3428)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(1621-1632)"
     ],
     "$id": 8130,

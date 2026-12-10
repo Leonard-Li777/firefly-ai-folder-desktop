@@ -13616,7 +13616,7 @@
     "ko-KR": "잘못된 작업공간 ID",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(8978-8991)",
-      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23755-23768)"
+      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(24694-24707)"
     ],
     "$id": 23072,
     "$reviewed": {
@@ -28522,7 +28522,7 @@
     "de-DE": "Programme und Installationspakete",
     "fr-FR": "Programmes et packages d'installation",
     "ko-KR": "프로그램 및 설치 패키지",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11202-11212)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11640-11650)"],
     "$id": 31822,
     "$reviewed": {
       "ar-EG": "b4319729",
@@ -28546,7 +28546,7 @@
     "de-DE": "Komprimiertes Archiv (.zip/.7z)",
     "fr-FR": "Archive compressée (.zip/.7z)",
     "ko-KR": "압축된 아카이브(.zip/.7z)",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11415-11434)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11853-11872)"],
     "$id": 31698,
     "$reviewed": {
       "ar-EG": "31c63c12",
@@ -28570,7 +28570,7 @@
     "de-DE": "Verknüpfungen und Links",
     "fr-FR": "Raccourcis et liens",
     "ko-KR": "바로가기 및 링크",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11638-11649)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12076-12087)"],
     "$id": 31895,
     "$reviewed": {
       "ar-EG": "8aba5f64",
@@ -28594,7 +28594,7 @@
     "de-DE": "Quellcode und Skripte",
     "fr-FR": "Code source et scripts",
     "ko-KR": "소스 코드 및 스크립트",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11845-11854)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12283-12292)"],
     "$id": 31824,
     "$reviewed": {
       "ar-EG": "92ab18ae",
@@ -28618,7 +28618,7 @@
     "de-DE": "Dokumente und Formulare",
     "fr-FR": "Documents et formulaires",
     "ko-KR": "문서 및 양식",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12051-12060)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12489-12498)"],
     "$id": 31825,
     "$reviewed": {
       "ar-EG": "c3dc03d0",
@@ -28642,7 +28642,7 @@
     "de-DE": "Bilder & Illustrationen",
     "fr-FR": "Images et illustrations",
     "ko-KR": "사진 및 일러스트레이션",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12273-12282)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12711-12720)"],
     "$id": 23420,
     "$reviewed": {
       "ar-EG": "f4c7e65b",
@@ -28666,7 +28666,7 @@
     "de-DE": "Video und Film",
     "fr-FR": "Vidéo et cinéma",
     "ko-KR": "비디오 및 영화",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12495-12504)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12933-12942)"],
     "$id": 31700,
     "$reviewed": {
       "ar-EG": "e7ea248e",
@@ -28690,7 +28690,7 @@
     "de-DE": "Musik & Audio",
     "fr-FR": "Musique et audio",
     "ko-KR": "음악 및 오디오",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12712-12721)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(13150-13159)"],
     "$id": 31701,
     "$reviewed": {
       "ar-EG": "9ffeea60",
@@ -28714,7 +28714,7 @@
     "de-DE": "Andere Formate",
     "fr-FR": "Autres formats",
     "ko-KR": "다른 형식",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12915-12923)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(13353-13361)"],
     "$id": 23422,
     "$reviewed": {
       "ar-EG": "3a76b9eb",
@@ -28738,7 +28738,7 @@
     "de-DE": "Der Hauptprozess hat keine gültige Workflow-Liste zurückgegeben",
     "fr-FR": "Le processus principal n'a pas renvoyé une liste de workflow valide",
     "ko-KR": "기본 프로세스가 유효한 워크플로 목록을 반환하지 않았습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14014-14032)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14452-14470)"],
     "$id": 28557,
     "$reviewed": {
       "ar-EG": "260d733b",
@@ -28762,7 +28762,7 @@
     "de-DE": "Es wurde kein offizieller Workflow erhalten. Bitte prüfen Sie, ob die Konfigurationsdaten initialisiert wurden.",
     "fr-FR": "Aucun workflow officiel n'a été obtenu. Veuillez vérifier si les données de configuration ont été initialisées.",
     "ko-KR": "공식적인 워크플로우는 확보되지 않았습니다. 구성 데이터가 초기화되었는지 확인하세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14311-14341)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14749-14779)"],
     "$id": 28558,
     "$reviewed": {
       "ar-EG": "a48e2d3f",
@@ -28786,7 +28786,7 @@
     "de-DE": "Das aktuelle Arbeitsverzeichnis ist leer oder der Scan ist noch nicht abgeschlossen",
     "fr-FR": "Le répertoire de travail actuel est vide ou l'analyse n'est pas encore terminée",
     "ko-KR": "현재 작업 디렉터리가 비어 있거나 스캔이 아직 완료되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21915-21934)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22854-22873)"],
     "$id": 31440,
     "$reviewed": {
       "ar-EG": "1a09c46a",
@@ -28810,7 +28810,7 @@
     "de-DE": "Basierend auf dem aktuellen Verzeichnisscan werden voraussichtlich alle {totalFiles}-Dateien angezeigt (die Formatfilterung ist nicht aktiviert, alle verwalteten Dateien werden normal gerendert).",
     "fr-FR": "Sur la base de l'analyse du répertoire en cours, tous les fichiers {totalFiles} devraient être affichés (le filtrage des formats n'est pas activé, tous les fichiers gérés sont rendus normalement)",
     "ko-KR": "현재 디렉터리 검색을 기반으로 모든 {totalFiles} 파일이 표시될 것으로 예상됩니다(형식 필터링이 활성화되지 않고 모든 관리되는 파일이 정상적으로 렌더링됨)",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22147-22216)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23086-23155)"],
     "$id": 31441,
     "$reviewed": {
       "ar-EG": "a20b638a",
@@ -28834,7 +28834,7 @@
     "de-DE": "Basierend auf der aktuellen Verzeichnissuche wird erwartet, dass {matchedCount} / {totalFiles}-Dateien angezeigt werden (die verbleibenden {hiddenCount} nicht solchen Dateien werden in der Software ausgeblendet und die Originaldateien auf der Festplatte werden niemals geändert).",
     "fr-FR": "Sur la base de l'analyse actuelle du répertoire, il est prévu que les fichiers {matchedCount} / {totalFiles} soient affichés (les {hiddenCount} fichiers non similaires restants seront masqués dans le logiciel et les fichiers originaux sur le disque ne seront jamais modifiés)",
     "ko-KR": "현재 디렉터리 검색에 따르면 {matchedCount} / {totalFiles} 파일이 표시될 것으로 예상됩니다(해당 파일이 아닌 나머지 {hiddenCount} 파일은 소프트웨어에서 숨겨지며 디스크의 원본 파일은 절대 수정되지 않습니다).",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23376-23480)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(24315-24419)"],
     "$id": 31837,
     "$reviewed": {
       "ar-EG": "e7b054f7",
@@ -28858,7 +28858,7 @@
     "de-DE": "Die Workflow-Daten sind noch nicht fertig. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Les données du workflow ne sont pas encore prêtes, veuillez réessayer plus tard",
     "ko-KR": "워크플로 데이터가 아직 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23837-23856)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(24776-24795)"],
     "$id": 28559,
     "$reviewed": {
       "ar-EG": "d61b06fa",
@@ -28882,7 +28882,7 @@
     "de-DE": "Die Übermittlung der Richtlinie ist fehlgeschlagen",
     "fr-FR": "Échec de la soumission de la politique",
     "ko-KR": "정책 제출 실패",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25344-25355)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26283-26294)"],
     "$id": 31444,
     "$reviewed": {
       "ar-EG": "cea1e3e3",
@@ -28906,7 +28906,7 @@
     "de-DE": "„{name}“ erfolgreich zusammengestellt, Arbeitsverzeichnis wird eingegeben ...",
     "fr-FR": "\"{name}\" assemblé avec succès, entrant dans le répertoire de travail...",
     "ko-KR": "\"{name}\"을(를) 성공적으로 어셈블했습니다. 작업 디렉터리에 들어갑니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26131-26160)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27070-27099)"],
     "$id": 31446,
     "$reviewed": {
       "ar-EG": "b895c457",
@@ -28930,7 +28930,7 @@
     "de-DE": "„{name}“ wurde angewendet und das detaillierte Feinabstimmungsfenster wird für Sie geöffnet …",
     "fr-FR": "\"{name}\" a été appliqué et le panneau de réglage détaillé s'ouvre pour vous...",
     "ko-KR": "\"{name}\"가 적용되었으며, 세부적인 미세 조정 패널이 열립니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26253-26284)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27192-27223)"],
     "$id": 31447,
     "$reviewed": {
       "ar-EG": "24795421",
@@ -28954,7 +28954,7 @@
     "de-DE": "Fehlerdiagnoseinformationen in die Zwischenablage kopiert",
     "fr-FR": "Informations de diagnostic d'erreur copiées dans le presse-papiers",
     "ko-KR": "오류 진단 정보가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26929-26947)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27868-27886)"],
     "$id": 31448,
     "$reviewed": {
       "ar-EG": "a92e7780",
@@ -28978,7 +28978,7 @@
     "de-DE": "Offizielle Workflow-Liste wird geladen...",
     "fr-FR": "Chargement de la liste officielle des workflows...",
     "ko-KR": "공식 워크플로우 목록 로드 중...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28053-28071)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28992-29010)"],
     "$id": 28560,
     "$reviewed": {
       "ar-EG": "b2907edb",
@@ -29002,7 +29002,7 @@
     "de-DE": "Die Workflow-Liste ist nicht verfügbar. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut",
     "fr-FR": "La liste des workflows n'est pas disponible, veuillez redémarrer l'application et réessayer",
     "ko-KR": "워크플로 목록을 사용할 수 없습니다. 애플리케이션을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28087-28108)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(29026-29047)"],
     "$id": 28561,
     "$reviewed": {
       "ar-EG": "ed46e82f",
@@ -29026,7 +29026,7 @@
     "de-DE": "Überspringen Sie den Assistenten und gehen Sie direkt zu den Einstellungen",
     "fr-FR": "Ignorez l'assistant et accédez directement aux paramètres",
     "ko-KR": "마법사를 건너뛰고 바로 설정으로 이동하세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28525-28540)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(29464-29479)"],
     "$id": 32288,
     "$reviewed": {
       "ar-EG": "825b3e90",
@@ -29820,6 +29820,21 @@
       "ru-RU": "0d07b448"
     }
   },
+  "检测到目录结构与特征文件高度契合，已为您精准匹配并自动屏蔽内部缓存碎片": {
+    "en-US": "Detected a strong match with the directory structure and signature files; matched precisely and automatically excluded internal cache fragments",
+    "es-ES": "Se detectó una gran coincidencia con la estructura del directorio y los archivos característicos; se emparejó con precisión y se excluyeron automáticamente los fragmentos de caché internos",
+    "ar-EG": "تم اكتشاف تطابق قوي مع بنية الدليل والملفات المميزة؛ تمت المطابقة بدقة واستبعاد بقايا ذاكرة التخزين المؤقت الداخلية تلقائيًا",
+    "pt-PT": "Foi detetada uma forte correspondência com a estrutura do diretório e os ficheiros característicos; correspondido com precisão e fragmentos de cache internos excluídos automaticamente",
+    "ru-RU": "Обнаружено точное совпадение структуры каталога и характерных файлов; выполнено точное сопоставление и автоматическое исключение внутренних фрагментов кэша",
+    "ja-JP": "ディレクトリ構造と特徴ファイルの高度な一致を検出しました。正確にマッチングし、内部キャッシュの断片を自動的に除外しました",
+    "de-DE": "Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen",
+    "fr-FR": "Forte correspondance détectée avec la structure du répertoire et les fichiers caractéristiques ; association précise effectuée et fragments de cache internes exclus automatiquement",
+    "ko-KR": "디렉터리 구조 및 특징 파일과의 높은 일치도가 감지되어 정확히 매칭하고 내부 캐시 조각을 자동으로 제외했습니다",
+    "$files": [
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9192-9231)"
+    ],
+    "$id": 37645
+  },
   "文件格式与当前工作流预设高度契合": {
     "en-US": "The file format is highly consistent with the current workflow preset",
     "es-ES": "El formato de archivo es muy consistente con el flujo de trabajo preestablecido actual.",
@@ -29831,8 +29846,8 @@
     "fr-FR": "Le format de fichier est hautement cohérent avec le préréglage de flux de travail actuel",
     "ko-KR": "파일 형식은 현재 작업 흐름 사전 설정과 매우 일치합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9194-9214)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9834-9854)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9283-9303)",
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9923-9943)"
     ],
     "$id": 31815,
     "$reviewed": {
@@ -29858,7 +29873,7 @@
     "fr-FR": "Le répertoire actuel est vide. Après avoir placé les fichiers, ils seront automatiquement classés et triés.",
     "ko-KR": "현재 디렉터리가 비어 있습니다. 파일을 배치하면 자동으로 분류 및 정렬됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9257-9280)",
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9346-9369)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(9160-9183)"
     ],
     "$id": 31461,
@@ -29885,7 +29900,7 @@
     "fr-FR": "Il y a moins de fichiers d’exemple. L'ajout de fichiers supplémentaires fournira des recommandations plus précises.",
     "ko-KR": "샘플 파일 수가 적습니다. 더 많은 파일을 추가하면 더 정확한 권장 사항이 제공됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9328-9354)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9417-9443)"
     ],
     "$id": 31816,
     "$reviewed": {
@@ -29911,7 +29926,7 @@
     "fr-FR": "Les types de fichiers sont dispersés. Il est recommandé d'utiliser la boîte de réception universelle pour les organiser en premier.",
     "ko-KR": "파일 형식이 분산되어 있습니다. 먼저 범용 받은 편지함을 사용하여 정리하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9394-9418)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9483-9507)"
     ],
     "$id": 31817,
     "$reviewed": {
@@ -29937,7 +29952,7 @@
     "fr-FR": "Les programmes et les packages d'installation sont détectés et peuvent être archivés dans la zone des logiciels et des packages d'installation.",
     "ko-KR": "소프트웨어 및 설치 패키지 영역에 보관하기에 적합한 프로그램 및 설치 패키지가 감지됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9465-9491)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9554-9580)"
     ],
     "$id": 31818,
     "$reviewed": {
@@ -29963,7 +29978,7 @@
     "fr-FR": "Le ratio de composition des fichiers est tout à fait conforme à la norme idéale pour ce scénario.",
     "ko-KR": "파일 구성 비율은 이 시나리오의 이상적인 표준과 매우 일치합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9539-9561)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9628-9650)"
     ],
     "$id": 31819,
     "$reviewed": {
@@ -29989,7 +30004,7 @@
     "fr-FR": "Combinant une compréhension approfondie des caractéristiques des répertoires et des noms de fichiers, ce scénario exclusif est recommandé",
     "ko-KR": "디렉터리 특성과 파일 이름에 대한 심층적인 이해를 결합한 이 독점적인 시나리오를 권장합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9612-9638)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9701-9727)"
     ],
     "$id": 31820,
     "$reviewed": {
@@ -30015,7 +30030,7 @@
     "fr-FR": "Il existe de nombreux types de fichiers et il est recommandé d'utiliser un schéma d'archivage universel.",
     "ko-KR": "파일 유형은 다양하므로 범용 보관 방식을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9682-9704)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9771-9793)"
     ],
     "$id": 31821,
     "$reviewed": {
@@ -30041,7 +30056,7 @@
     "fr-FR": "Aucun format propriétaire spécifique détecté, flux de travail de fichiers universel recommandé sans restrictions de format (afficher tous les fichiers)",
     "ko-KR": "특정 독점 형식이 감지되지 않음, 형식 제한이 없는 권장 범용 파일 작업 흐름(모든 파일 표시)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9752-9790)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9841-9879)"
     ],
     "$id": 31894,
     "$reviewed": {
@@ -31356,19 +31371,5 @@
       "pt-PT": "3fdd30ac",
       "ru-RU": "4c30eb3f"
     }
-  },
-  "检测到目录结构与特征文件高度契合，已为您精准匹配并自动屏蔽内部缓存碎片": {
-    "en-US": "Detected a strong match with the directory structure and signature files; matched precisely and automatically excluded internal cache fragments",
-    "es-ES": "Se detectó una gran coincidencia con la estructura del directorio y los archivos característicos; se emparejó con precisión y se excluyeron automáticamente los fragmentos de caché internos",
-    "ar-EG": "تم اكتشاف تطابق قوي مع بنية الدليل والملفات المميزة؛ تمت المطابقة بدقة واستبعاد بقايا ذاكرة التخزين المؤقت الداخلية تلقائيًا",
-    "pt-PT": "Foi detetada uma forte correspondência com a estrutura do diretório e os ficheiros característicos; correspondido com precisão e fragmentos de cache internos excluídos automaticamente",
-    "ru-RU": "Обнаружено точное совпадение структуры каталога и характерных файлов; выполнено точное сопоставление и автоматическое исключение внутренних фрагментов кэша",
-    "ja-JP": "ディレクトリ構造と特徴ファイルの高度な一致を検出しました。正確にマッチングし、内部キャッシュの断片を自動的に除外しました",
-    "de-DE": "Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen",
-    "fr-FR": "Forte correspondance détectée avec la structure du répertoire et les fichiers caractéristiques ; association précise effectuée et fragments de cache internes exclus automatiquement",
-    "ko-KR": "디렉터리 구조 및 특징 파일과의 높은 일치도가 감지되어 정확히 매칭하고 내부 캐시 조각을 자동으로 제외했습니다",
-    "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts"
-    ]
   }
 }
