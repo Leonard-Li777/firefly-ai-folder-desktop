@@ -64,12 +64,14 @@ import {
   registerDatabaseFunctions
 } from '@/electron/runtime-services/database/database'
 import {
-  setDisplayLocale,
+  setDisplayLocaleReader,
   readDisplayLocale
 } from '@/electron/runtime-services/database/database-service/display-locale-seam'
+
+const setDisplayLocale = (locale: string) => setDisplayLocaleReader(() => locale)
 import { resolveTagDisplayNamesSSOT } from '@/electron/runtime-services/database/database-service/tag-display-ssot'
 import { saveCloudResult } from '@/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result'
-import { applyMockResult } from '@/electron/runtime-services/analysis-queue-service/file-processor/test-mode-interceptor'
+import { applyMockResultImpl } from '@/electron/runtime-services/analysis-queue-service/file-processor/test-mode-interceptor'
 import { batchApplyTags } from '@/electron/runtime-services/database/database-service/query-proxy-tag-batch'
 import { DatabaseAdapter } from '@/electron/adapters/database-adapter'
 import { TagReconciliationSaver } from '@firefly/core-engine'
@@ -117,7 +119,10 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
     const { databaseService } =
       await import('@/electron/runtime-services/database/database-service')
     ;(databaseService as any).db = db
-    tmpFile = path.join(os.tmpdir(), `t04-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}.png`)
+    tmpFile = path.join(
+      os.tmpdir(),
+      `t04-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}.png`
+    )
     fs.writeFileSync(tmpFile, 'png-bytes')
   })
 
@@ -152,9 +157,10 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
       ]
 
       for (const [code, name] of invalidCases) {
-        expect(() => insertStmt.run(code, name), `应当拒绝 code=${code}, name=${JSON.stringify(name)}`).toThrow(
-          /CHECK constraint failed/
-        )
+        expect(
+          () => insertStmt.run(code, name),
+          `应当拒绝 code=${code}, name=${JSON.stringify(name)}`
+        ).toThrow(/CHECK constraint failed/)
       }
 
       expect(() => insertStmt.run('_ext.kyoto_trip.12345678', '2026京都行')).not.toThrow()
@@ -183,8 +189,11 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
       )
 
       const row = db
-        .prepare(`SELECT code, name, origin_locale, sync_status FROM file_tags_private WHERE name = '2026京都行'`)
-        .get() as { code: string; name: string; origin_locale: string; sync_status: number } | undefined
+        .prepare(
+          `SELECT code, name, origin_locale, sync_status FROM file_tags_private WHERE name = '2026京都行'`
+        )
+        .get() as
+        { code: string; name: string; origin_locale: string; sync_status: number } | undefined
 
       expect(row).toBeDefined()
       expect(row!.code).toMatch(/^_ext\.[a-z0-9_]+\.[0-9a-f]{8}$/)
@@ -227,11 +236,11 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
         'fp-saver-1',
         [
           {
-            tagName: '2026京都行',
+            tagName: '京都樱花季',
             viaParentCode: DIMENSION_CODES.CONTENT_TAGS,
             confidence: 0.95,
             source: 'ai',
-            tagGroup: 'ai'
+            group: 'ai'
           } as any
         ],
         0,
@@ -240,7 +249,9 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
       )
 
       const row = db
-        .prepare(`SELECT code, name, origin_locale, source FROM file_tags_private WHERE name = '2026京都行'`)
+        .prepare(
+          `SELECT code, name, origin_locale, source FROM file_tags_private WHERE name = '京都樱花季'`
+        )
         .get() as { code: string; name: string; origin_locale: string; source: string } | undefined
 
       expect(row).toBeDefined()
@@ -261,7 +272,9 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
         resolveDimensionCode: () => DIMENSION_CODES.CONTENT_TAGS,
         resolveTagCode: () => null,
         resolveBatchTagProvenanceGroup: () => 'user',
-        syncFTSTags: vi.fn()
+        resolveBatchTagScopeMode: () => 'multi',
+        syncFTSTags: vi.fn(),
+        clearDimensionsCache: vi.fn()
       }
 
       const res = await batchApplyTags(host, {
@@ -269,42 +282,57 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
         addTags: [{ tagName: '2026京都行', dimensionCode: DIMENSION_CODES.CONTENT_TAGS }]
       })
 
-      expect(res.success).toBe(true)
+      expect(res.successCount).toBe(1)
       const row = db
-        .prepare(`SELECT code, name, origin_locale, source FROM file_tags_private WHERE name = '2026京都行'`)
+        .prepare(
+          `SELECT code, name, origin_locale, source FROM file_tags_private WHERE name = '2026京都行'`
+        )
         .get() as { code: string; name: string; origin_locale: string; source: string } | undefined
       expect(row).toBeDefined()
       expect(row!.origin_locale).toBe('zh-CN')
       expect(row!.source).toBe('user')
     })
 
-    it('test-mode-interceptor::applyMockResult 过滤受控/dim.* 前缀并以 origin_locale = und 落盘合法私有标签', async () => {
+    it('test-mode-interceptor::applyMockResultImpl 过滤受控/dim.* 前缀并以 origin_locale = und 落盘合法私有标签', async () => {
       const mockDataRef: any = {
         current: {
+          workspace_files: [
+            { name: path.basename(tmpFile), file_fingerprint: 'fp-mock-1', is_analyzed: 1 }
+          ],
           files: [{ file_fingerprint: 'fp-mock-1', size: 1024, file_group: 'image' }],
           file_tags_private: [
             { code: 'omw.02084071.n', name: '狗', parent_codes: '[]' },
             { code: 'dim.legacy', name: '旧维度', parent_codes: '[]' },
-            { code: '_ext.mock_trip.12345678', name: '模拟旅行', parent_codes: `["${DIMENSION_CODES.CONTENT_TAGS}"]` }
+            {
+              code: '_ext.mock_trip.12345678',
+              name: '模拟旅行',
+              parent_codes: `["${DIMENSION_CODES.CONTENT_TAGS}"]`
+            }
           ],
           file_tag_relations: [
-            { file_fingerprint: 'fp-mock-1', tag_code: 'omw.02084071.n', via_parent_code: DIMENSION_CODES.CONTENT_TAGS },
-            { file_fingerprint: 'fp-mock-1', tag_code: 'dim.legacy', via_parent_code: DIMENSION_CODES.CONTENT_TAGS },
-            { file_fingerprint: 'fp-mock-1', tag_code: '_ext.mock_trip.12345678', via_parent_code: DIMENSION_CODES.CONTENT_TAGS }
+            {
+              file_fingerprint: 'fp-mock-1',
+              tag_code: 'omw.02084071.n',
+              via_parent_code: DIMENSION_CODES.CONTENT_TAGS
+            },
+            {
+              file_fingerprint: 'fp-mock-1',
+              tag_code: 'dim.legacy',
+              via_parent_code: DIMENSION_CODES.CONTENT_TAGS
+            },
+            {
+              file_fingerprint: 'fp-mock-1',
+              tag_code: '_ext.mock_trip.12345678',
+              via_parent_code: DIMENSION_CODES.CONTENT_TAGS
+            }
           ]
         }
       }
 
-      const ok = await applyMockResult(
-        1,
-        tmpFile,
-        1,
-        {
-          updateItemStatus: vi.fn(),
-          getCachedIgnoreRules: () => []
-        } as any,
-        mockDataRef
-      )
+      const ok = await applyMockResultImpl(mockDataRef, 1, tmpFile, 1, {
+        updateItemStatus: vi.fn(),
+        getCachedIgnoreRules: () => []
+      } as any)
 
       expect(ok).toBe(true)
       const rows = db
@@ -379,7 +407,7 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
           tags: [
             {
               code: '_ext.kyoto_cloud.11112222',
-              name: '2026京都行',
+              name: '京都红叶行',
               locale: null,
               source: 'ai_magic',
               via_parent_code: DIMENSION_CODES.CONTENT_TAGS,
@@ -405,7 +433,7 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
           `SELECT name, origin_locale, source, sync_status, parent_codes, meta FROM file_tags_private WHERE code = '_ext.kyoto_cloud.11112222'`
         )
         .get() as any
-      expect(row1.name).toBe('2026京都行')
+      expect(row1.name).toBe('京都红叶行')
       expect(row1.origin_locale).toBe('und')
       expect(row1.source).toBe('user')
       expect(row1.sync_status).toBe(1)
@@ -473,7 +501,7 @@ describe('Ticket 04: file_tags_private 双向 CHECK 围栏、6 写口收口与�
         .get() as any
       expect(upgradedCloudRow.origin_locale).toBe('zh-CN')
       expect(upgradedCloudRow.sync_status).toBe(1)
-      expect(upgradedCloudRow.name).toBe('2026京都行')
+      expect(upgradedCloudRow.name).toBe('京都红叶行')
       expect(upgradedCloudRow.parent_codes).toBe(row1.parent_codes)
       expect(upgradedCloudRow.meta).toBe(row1.meta)
 
