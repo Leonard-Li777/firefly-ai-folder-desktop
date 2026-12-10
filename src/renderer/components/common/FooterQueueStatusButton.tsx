@@ -245,10 +245,10 @@ export function FooterQueueStatusButton({
     runningWorkspace?.name
   ])
 
-  // Spec §3.2：严格在主队列 displayItem（含 800ms 完成态滞留）彻底清空且未暂停时切入后台视频补全态，
+  // 主队列 displayItem（含 800ms 完成态滞留）与 analyzing 均为空时切入后台视频补全态（含主队列已暂停但后台补全运行中），
   // 使用独立 backfillScale + 0.4s 缓动，避免与主队列 animScale / 800ms 定时器冲突闪烁。
   const backfillCurrent =
-    !displayItem && !analyzing && !isPaused && videoBackfill?.running && videoBackfill.current
+    !displayItem && !analyzing && videoBackfill?.running && videoBackfill.current
       ? videoBackfill.current
       : undefined
   const backfillScale = backfillCurrent
