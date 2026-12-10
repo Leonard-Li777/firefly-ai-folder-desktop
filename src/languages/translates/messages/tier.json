@@ -10,9 +10,9 @@
     "fr-FR": "Édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6161-6168)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(7727-7734)",
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(39725-39732)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5709-5716)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5770-5777)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3317-3324)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(3357-3364)",
       "src/renderer/components/tier/UserTierBadge.tsx(1126-1133)"
@@ -41,7 +41,7 @@
     "fr-FR": "Normes de confidentialité les plus élevées requises",
     "ko-KR": "최고 수준의 개인 정보 보호가 필요합니다.",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6190-6203)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(7756-7769)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3471-3484)"
     ],
     "$id": 11032,
@@ -68,8 +68,8 @@
     "fr-FR": "Tous les avantages de la version Pro",
     "ko-KR": "Pro 버전의 모든 혜택",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6744-6756)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(7539-7551)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(8310-8322)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9105-9117)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3513-3525)"
     ],
     "$id": 11033,
@@ -96,7 +96,7 @@
     "fr-FR": "Peut être utilisé complètement hors ligne ou sur l'intranet",
     "ko-KR": "완전히 오프라인이나 인트라넷에서 사용할 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6771-6785)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(8337-8351)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3536-3550)"
     ],
     "$id": 11034,
@@ -123,7 +123,7 @@
     "fr-FR": "Prise en charge des nouvelles mises à niveau de fonctions hors ligne",
     "ko-KR": "오프라인 새로운 기능 업그레이드 지원",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6800-6815)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(8366-8381)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3561-3576)"
     ],
     "$id": 11035,
@@ -150,7 +150,7 @@
     "fr-FR": "Canal d'assistance technique exclusif 7 x 24",
     "ko-KR": "7*24 독점 기술 지원 채널",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6830-6846)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(8396-8412)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3587-3603)"
     ],
     "$id": 11036,
@@ -177,7 +177,7 @@
     "fr-FR": "Version de l'agent",
     "ko-KR": "에이전트 버전",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(6930-6937)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(8496-8503)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(3842-3849)"
     ],
     "$id": 11040,
@@ -203,7 +203,7 @@
     "de-DE": "Teamsitze und Berechtigungsverteilung",
     "fr-FR": "Sièges d’équipe et répartition des autorisations",
     "ko-KR": "팀석 및 권한배분",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(6959-6972)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(8525-8538)"],
     "$id": 11486,
     "$reviewed": {
       "ar-EG": "6a958556",
@@ -227,7 +227,7 @@
     "de-DE": "Verteilung von Mehrplatzlizenzen",
     "fr-FR": "Distribution des autorisations multi-postes",
     "ko-KR": "다중 라이선스 할당",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(7566-7577)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9132-9143)"],
     "$id": 11487,
     "$reviewed": {
       "ar-EG": "77784db0",
@@ -252,8 +252,8 @@
     "fr-FR": "Quota d'analyse de fichiers illimité",
     "ko-KR": "무제한 파일 분석 할당량",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(7592-7604)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8340-8352)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9158-9170)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9906-9918)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2892-2904)"
     ],
     "$id": 11025,
@@ -279,7 +279,7 @@
     "de-DE": "Vorrangiger Kanal für technischen Support",
     "fr-FR": "Canal d'assistance technique prioritaire",
     "ko-KR": "우선 기술 지원 채널",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(7619-7631)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9185-9197)"],
     "$id": 11488,
     "$reviewed": {
       "ar-EG": "d64e4721",
@@ -304,8 +304,8 @@
     "fr-FR": "Édition Professionnelle Pro",
     "ko-KR": "프로 프로페셔널 에디션",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(7713-7724)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5656-5667)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9279-9290)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5717-5728)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2645-2656)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(4333-4344)"
     ],
@@ -333,7 +333,7 @@
     "fr-FR": "Né pour la productivité",
     "ko-KR": "생산성을 위해 태어났다",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(7746-7756)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9312-9322)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2796-2806)"
     ],
     "$id": 11024,
@@ -360,7 +360,7 @@
     "fr-FR": "Analyse approfondie de l'ensemble de la vidéo (supporte jusqu'à 3 heures de récupération de film entier, la version gratuite est limitée aux 60% premiers et la plus longue est de 5 minutes)",
     "ko-KR": "전체 비디오에 대한 심층 분석(전체 필름 검색 3 시간까지 지원,무료 버전은 처음 60%로 제한하고 가장 긴 5 분입니다)",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8279-8325)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9845-9891)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2835-2881)"
     ],
     "$id": 32804,
@@ -387,7 +387,7 @@
     "fr-FR": "Emplacements de répertoire rapides illimités",
     "ko-KR": "무제한 빠른 디렉터리 슬롯",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8367-8379)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9933-9945)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2915-2927)"
     ],
     "$id": 11026,
@@ -414,7 +414,7 @@
     "fr-FR": "Emplacements de répertoires privés illimités",
     "ko-KR": "무제한 개인 디렉토리 슬롯",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8394-8406)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9960-9972)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2938-2950)"
     ],
     "$id": 11027,
@@ -441,7 +441,7 @@
     "fr-FR": "Emplacements de répertoire virtuel illimités",
     "ko-KR": "무제한 가상 디렉터리 슬롯",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8421-8433)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(9987-9999)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2961-2973)"
     ],
     "$id": 11028,
@@ -468,7 +468,7 @@
     "fr-FR": "Exportation illimitée",
     "ko-KR": "무제한 내보내기",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8448-8456)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(10014-10022)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2984-2992)"
     ],
     "$id": 11029,
@@ -495,8 +495,8 @@
     "fr-FR": "Assistance technique professionnelle",
     "ko-KR": "전문적인 기술 지원",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8471-8481)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(9202-9212)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(10037-10047)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(10768-10778)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2445-2455)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3003-3013)"
     ],
@@ -524,9 +524,9 @@
     "fr-FR": "Version gratuite",
     "ko-KR": "무료 버전",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8553-8560)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(10119-10126)",
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(39562-39569)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5614-5621)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5675-5682)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(4800-4807)",
       "src/renderer/components/tier/UserTierBadge.tsx(1459-1466)"
     ],
@@ -554,7 +554,7 @@
     "fr-FR": "Convient pour un usage personnel et léger",
     "ko-KR": "개인적이고 가벼운 사용에 적합",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(8582-8594)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(10148-10160)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(1960-1972)"
     ],
     "$id": 11012,
@@ -580,7 +580,7 @@
     "de-DE": "Extrem schnelle verzeichnisunbegrenzte Dateianalyse",
     "fr-FR": "Analyse de fichiers illimitée de répertoire extrêmement rapide",
     "ko-KR": "매우 빠른 디렉터리 무제한 파일 분석",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9055-9069)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10621-10635)"],
     "$id": 11489,
     "$reviewed": {
       "ar-EG": "ccfd1eee",
@@ -604,7 +604,7 @@
     "de-DE": "Eingeschränkte Dateianalyse privater Verzeichnisse",
     "fr-FR": "Analyse limitée des fichiers des répertoires privés",
     "ko-KR": "개인 디렉토리에 대한 제한된 파일 분석",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9084-9098)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10650-10664)"],
     "$id": 11490,
     "$reviewed": {
       "ar-EG": "13a06be4",
@@ -628,7 +628,7 @@
     "de-DE": "Begrenzte Anzahl an Hochgeschwindigkeits-/privaten/virtuellen Verzeichnispunkten",
     "fr-FR": "Nombre limité / Privé / Emplacements de répertoires virtuels",
     "ko-KR": "제한된 고속/전용/가상 디렉토리 슬롯",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9113-9131)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10679-10697)"],
     "$id": 11491,
     "$reviewed": {
       "ar-EG": "883fb8ae",
@@ -652,7 +652,7 @@
     "de-DE": "Begrenzter Export",
     "fr-FR": "Exportation limitée",
     "ko-KR": "제한된 수출",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9146-9154)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10712-10720)"],
     "$id": 11492,
     "$reviewed": {
       "ar-EG": "095eb339",
@@ -676,7 +676,7 @@
     "de-DE": "Sammle Glühwürmchen, um Vorteile zu erhalten, die denen von Pro entsprechen",
     "fr-FR": "Collectez des lucioles pour obtenir des avantages équivalents à Pro",
     "ko-KR": "Firecores를 모아 Pro와 동등한 혜택을 받으세요",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9169-9187)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10735-10753)"],
     "$id": 11493,
     "$reviewed": {
       "ar-EG": "9e9cb689",
@@ -700,7 +700,7 @@
     "de-DE": "Lebenslanges Mitglied",
     "fr-FR": "Membre à vie",
     "ko-KR": "평생회원",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(9977-9985)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11543-11551)"],
     "$id": 23452,
     "$reviewed": {
       "ar-EG": "ed907ee7",
@@ -724,7 +724,7 @@
     "de-DE": "Jährlicher Zahlungszyklus",
     "fr-FR": "Fréquence de paiement annuelle",
     "ko-KR": "연간 납부 주기",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10048-10056)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11614-11622)"],
     "$id": 11494,
     "$reviewed": {
       "ar-EG": "66bc4208",
@@ -748,7 +748,7 @@
     "de-DE": "Halbjährlicher Zahlungsrhythmus",
     "fr-FR": "Paiement semestriel",
     "ko-KR": "반년 단위 납부 주기",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10158-10167)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11724-11733)"],
     "$id": 11495,
     "$reviewed": {
       "ar-EG": "d3663161",
@@ -772,7 +772,7 @@
     "de-DE": "Quartalszahlungszyklus",
     "fr-FR": "Fréquence de paiement trimestrielle",
     "ko-KR": "분기별 지불 주기",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10264-10272)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11830-11838)"],
     "$id": 11496,
     "$reviewed": {
       "ar-EG": "bfd13de7",
@@ -796,7 +796,7 @@
     "de-DE": "Monatlicher Zahlungszyklus",
     "fr-FR": "Fréquence de paiement mensuel",
     "ko-KR": "월별 납부 주기",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10312-10320)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11878-11886)"],
     "$id": 11497,
     "$reviewed": {
       "ar-EG": "b1a130f3",
@@ -820,7 +820,7 @@
     "de-DE": "Periodische Lizenzierung",
     "fr-FR": "Autorisation périodique",
     "ko-KR": "주기별 라이선스",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(10333-10341)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(11899-11907)"],
     "$id": 11498,
     "$reviewed": {
       "ar-EG": "95a52e57",
@@ -845,8 +845,8 @@
     "fr-FR": "Firefly Enterprise - Édition Entreprise",
     "ko-KR": "Firefly Enterprise 엔터프라이즈 에디션",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(13462-13488)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(14437-14463)"
+      "src/renderer/components/tier/AccountManagementDialog.tsx(15028-15054)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(16003-16029)"
     ],
     "$id": 11499,
     "$reviewed": {
@@ -872,9 +872,9 @@
     "fr-FR": "Firefly Pro Édition professionnelle",
     "ko-KR": "Firefly Pro 프로 버전",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(13492-13511)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(14467-14486)",
-      "src/renderer/components/tier/AccountManagementDialog.tsx(15220-15239)"
+      "src/renderer/components/tier/AccountManagementDialog.tsx(15058-15077)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(16033-16052)",
+      "src/renderer/components/tier/AccountManagementDialog.tsx(16786-16805)"
     ],
     "$id": 11500,
     "$reviewed": {
@@ -899,7 +899,7 @@
     "de-DE": "Weitergeltung von Ansprüchen",
     "fr-FR": "Maintien des droits et avantages",
     "ko-KR": "연속 보장 권리",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(15377-15387)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(16943-16953)"],
     "$id": 11501,
     "$reviewed": {
       "ar-EG": "68fc7ddc",
@@ -923,7 +923,7 @@
     "de-DE": "Konto- und Abonnementcenter",
     "fr-FR": "Centre de gestion des comptes et des abonnements",
     "ko-KR": "계정 및 구독 센터",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(16287-16298)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(17853-17864)"],
     "$id": 11502,
     "$reviewed": {
       "ar-EG": "9b2f668b",
@@ -947,7 +947,7 @@
     "de-DE": "Verwalten Sie Ihre Mitgliedschaftsvorteile für mehrere Tarife, individuelle Abrechnungszeiträume und den Status der automatischen Verlängerung",
     "fr-FR": "Gérez vos avantages d'abonnement multi-formules, vos cycles de facturation indépendants et le statut de renouvellement automatique",
     "ko-KR": "여러 요금제별 회원 혜택, 개별 청구 주기 및 자동 갱신 상태 관리",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(16455-16484)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(18021-18050)"],
     "$id": 11503,
     "$reviewed": {
       "ar-EG": "9e0d0737",
@@ -971,7 +971,7 @@
     "de-DE": "Wird ausgeführt",
     "fr-FR": "En cours d'exécution",
     "ko-KR": "실행 중",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(20546-20553)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(22112-22119)"],
     "$id": 11504,
     "$reviewed": {
       "ar-EG": "6fcdf0ed",
@@ -996,8 +996,8 @@
     "fr-FR": "Remboursé",
     "ko-KR": "환불 완료됨",
     "$files": [
-      "src/renderer/components/tier/AccountManagementDialog.tsx(20979-20986)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(16329-16336)"
+      "src/renderer/components/tier/AccountManagementDialog.tsx(22545-22552)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(16390-16397)"
     ],
     "$id": 11505,
     "$reviewed": {
@@ -1022,7 +1022,7 @@
     "de-DE": "Im Ruhezustand",
     "fr-FR": "En veille",
     "ko-KR": "휴면 중",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(21378-21385)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(22944-22951)"],
     "$id": 11506,
     "$reviewed": {
       "ar-EG": "8e28e2b0",
@@ -1046,7 +1046,7 @@
     "de-DE": "Gültig bis:",
     "fr-FR": "Valable jusqu'au :",
     "ko-KR": "유효 기간:",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(22118-22127)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(23684-23693)"],
     "$id": 11507,
     "$reviewed": {
       "ar-EG": "6c92ebc6",
@@ -1070,7 +1070,7 @@
     "de-DE": "Unbegrenzt gültig",
     "fr-FR": "Valable indéfiniment",
     "ko-KR": "영구적으로 유효함",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(22321-22329)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(23887-23895)"],
     "$id": 11508,
     "$reviewed": {
       "ar-EG": "5858cb36",
@@ -1094,7 +1094,7 @@
     "de-DE": "Der Betrag wurde auf dem ursprünglichen Zahlungsweg zurückerstattet, und die Ansprüche aus dem Programm sind erloschen.",
     "fr-FR": "Le montant a été remboursé par le même moyen de paiement et les avantages liés au contrat ont pris fin.",
     "ko-KR": "금액은 원래 결제 수단으로 환불되었으며, 상품의 혜택은 종료되었습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(22693-22712)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(24259-24278)"],
     "$id": 11509,
     "$reviewed": {
       "ar-EG": "8035901e",
@@ -1118,7 +1118,7 @@
     "de-DE": "Die Ansprüche wurden vollständig gesichert und werden nach Ablauf des Vollstreckungsplans geltend gemacht.",
     "fr-FR": "Les droits ont été intégralement gelés et conservés ; leur délai de validité commencera à courir à l'expiration du plan d'exécution.",
     "ko-KR": "권리는 완전히 보존되어 있으며, 집행 계획의 만료 시점이 지나면 그 시점부터 기산됩니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(23023-23047)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(24589-24613)"],
     "$id": 11510,
     "$reviewed": {
       "ar-EG": "545e7748",
@@ -1142,7 +1142,7 @@
     "de-DE": "Das Abonnement ist abgelaufen.",
     "fr-FR": "L'abonnement a pris fin",
     "ko-KR": "구독이 종료되었습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(23566-23575)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25132-25141)"],
     "$id": 11511,
     "$reviewed": {
       "ar-EG": "f952160a",
@@ -1166,7 +1166,7 @@
     "de-DE": "Automatische Verlängerung läuft",
     "fr-FR": "Renouvellement automatique en cours",
     "ko-KR": "자동 갱신 중",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(23893-23902)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25459-25468)"],
     "$id": 11512,
     "$reviewed": {
       "ar-EG": "b35c761d",
@@ -1190,7 +1190,7 @@
     "de-DE": "Die automatische Verlängerung wurde deaktiviert.",
     "fr-FR": "Le renouvellement automatique a été désactivé",
     "ko-KR": "자동 갱신이 해제되었습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(24196-24207)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25762-25773)"],
     "$id": 11513,
     "$reviewed": {
       "ar-EG": "84e14112",
@@ -1214,7 +1214,7 @@
     "de-DE": "Kostenloses Angebot",
     "fr-FR": "Formule gratuite",
     "ko-KR": "무료 버전 플랜",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25359-25368)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(26925-26934)"],
     "$id": 11514,
     "$reviewed": {
       "ar-EG": "0940f454",
@@ -1238,7 +1238,7 @@
     "de-DE": "Grundlegende Dienste",
     "fr-FR": "Services de base",
     "ko-KR": "기본 서비스",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25565-25573)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(27131-27139)"],
     "$id": 11515,
     "$reviewed": {
       "ar-EG": "5dc94cce",
@@ -1262,7 +1262,7 @@
     "de-DE": "Derzeit nutzen Sie die Basisversion des Dienstes. Durch ein Upgrade auf die Pro- oder Enterprise-Version können Sie den vollen Funktionsumfang sowie die unbegrenzte Dateiverarbeitung freischalten.",
     "fr-FR": "Vous utilisez actuellement la version de base du service. Vous pouvez débloquer l'ensemble des fonctionnalités et le traitement illimité de fichiers en passant à la version Pro ou Enterprise.",
     "ko-KR": "현재 기본 버전의 서비스를 이용 중입니다. Pro 또는 Enterprise로 업그레이드하시면 모든 기능과 무제한 파일 처리를 이용하실 수 있습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(25706-25781)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(27272-27347)"],
     "$id": 11516,
     "$reviewed": {
       "ar-EG": "9113de0f",
@@ -1286,7 +1286,7 @@
     "de-DE": "Gerätekennnummer:",
     "fr-FR": "Code d'identification de l'équipement :",
     "ko-KR": "장비 식별 번호:",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(26784-26794)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(28350-28360)"],
     "$id": 11517,
     "$reviewed": {
       "ar-EG": "310c2538",
@@ -1310,7 +1310,7 @@
     "de-DE": "Das Gerät ist durch eine Sicherheitsautorisierung geschützt.",
     "fr-FR": "L'appareil est protégé par une autorisation de sécurité",
     "ko-KR": "이 장비는 보안 권한으로 보호되고 있습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(27225-27239)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(28791-28805)"],
     "$id": 11518,
     "$reviewed": {
       "ar-EG": "072e0ddf",
@@ -1334,7 +1334,7 @@
     "de-DE": "Gerätekennung kopieren",
     "fr-FR": "Copier le code d'identification de l'appareil",
     "ko-KR": "장치 식별 코드 복사",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(27911-27922)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(29477-29488)"],
     "$id": 11519,
     "$reviewed": {
       "ar-EG": "38f91d59",
@@ -1358,7 +1358,7 @@
     "de-DE": "Geräte und Sitzplätze wurden gebunden",
     "fr-FR": "Les appareils et les sièges ont été liés",
     "ko-KR": "장치와 좌석이 바인딩되었습니다",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(28748-28760)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(30314-30326)"],
     "$id": 31705,
     "$reviewed": {
       "ar-EG": "3d38e4b1",
@@ -1382,7 +1382,7 @@
     "de-DE": "Unterstützt bis zu {count} Geräte zur gleichzeitigen Anmeldung und Sitzplatzverwaltung",
     "fr-FR": "Prend en charge jusqu'à {count} appareils pour se connecter et gérer les sièges en même temps",
     "ko-KR": "동시에 로그인 및 좌석 관리{count}장치까지 지원",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(28884-28913)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(30450-30479)"],
     "$id": 38327,
     "$reviewed": {
       "ar-EG": "269cdf4e",
@@ -1396,6 +1396,58 @@
       "ru-RU": "4702a216"
     }
   },
+  "确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（上限 20 台，不可退换或转移）": {
+    "en-US": "Are you sure you want to consume {cost} Firefly to permanently add 1 device seat? (Maximum 20 units, non-returnable or transferable)",
+    "es-ES": "¿Estás seguro de que deseas consumir {cost} Firefly para agregar permanentemente 1 puesto de dispositivo? (Máximo 20 unidades, no retornables ni transferibles)",
+    "ar-EG": "هل أنت متأكد أنك تريد استخدام {cost} Firefly لإضافة مقعد جهاز واحد بشكل دائم؟ (الحد الأقصى 20 وحدة، غير قابلة للإرجاع أو التحويل)",
+    "pt-PT": "Tem certeza de que deseja consumir o {cost} Firefly para adicionar permanentemente 1 licença de dispositivo? (Máximo 20 unidades, não retornáveis ​​ou transferíveis)",
+    "ru-RU": "Вы уверены, что хотите использовать {cost} Firefly, чтобы навсегда добавить 1 место для устройства? (Максимум 20 единиц, не подлежащих возврату или передаче)",
+    "ja-JP": "{cost} Firefly を消費してデバイス シートを 1 つ永続的に追加してもよろしいですか? （最大20個、返品・譲渡不可）",
+    "de-DE": "Sind Sie sicher, dass Sie {cost} Firefly nutzen möchten, um dauerhaft einen Geräteplatz hinzuzufügen? (Maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar)",
+    "fr-FR": "Êtes-vous sûr de vouloir utiliser {cost} Firefly pour ajouter définitivement 1 poste sur appareil ? (Maximum 20 unités, non retournables ni transférables)",
+    "ko-KR": "{cost} Firefly를 사용하여 기기 시트 1개를 영구적으로 추가하시겠습니까? (최대 20개, 반품 및 양도 불가)",
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31084-31160)"],
+    "$id": 37646
+  },
+  "已成功加购 1 个永久设备席位": {
+    "en-US": "Successfully purchased 1 additional permanent device seat",
+    "es-ES": "Se compró con éxito 1 asiento de dispositivo permanente adicional",
+    "ar-EG": "تم شراء مقعد جهاز دائم إضافي واحد بنجاح",
+    "pt-PT": "1 assento de dispositivo permanente adicional adquirido com sucesso",
+    "ru-RU": "Успешно приобретено 1 дополнительное постоянное место для устройства.",
+    "ja-JP": "追加の永久デバイス シートを 1 つ購入しました",
+    "de-DE": "1 zusätzlicher permanenter Geräteplatz wurde erfolgreich erworben",
+    "fr-FR": "Achat réussi d'un siège d'appareil permanent supplémentaire",
+    "ko-KR": "추가 영구 장치 시트 1개를 성공적으로 구매했습니다.",
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(32040-32059)"],
+    "$id": 37647
+  },
+  "加购中...": {
+    "en-US": "Adding to purchase...",
+    "es-ES": "Agregando a la compra...",
+    "ar-EG": "جارٍ الإضافة إلى الشراء...",
+    "pt-PT": "Adicionando à compra...",
+    "ru-RU": "Добавляю к покупке...",
+    "ja-JP": "購入に追加中...",
+    "de-DE": "Zum Kauf hinzufügen...",
+    "fr-FR": "Ajout à l'achat...",
+    "ko-KR": "구매 항목에 추가 중...",
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33692-33702)"],
+    "$id": 37648
+  },
+  "加购永久席位（{cost} 萤火）": {
+    "en-US": "Purchase permanent seats ({cost} Firefly)",
+    "es-ES": "Comprar asientos permanentes ({cost} Firefly)",
+    "ar-EG": "شراء مقاعد دائمة ({cost} Firefly)",
+    "pt-PT": "Comprar licenças permanentes ({cost} Firefly)",
+    "ru-RU": "Приобретение постоянных мест ({cost} Firefly)",
+    "ja-JP": "永久シートを購入する（{cost} Firefly）",
+    "de-DE": "Kaufen Sie dauerhafte Sitzplätze ({cost} Firefly)",
+    "fr-FR": "Acheter des sièges permanents ({cost} Firefly)",
+    "ko-KR": "영구 좌석 구매({cost} Firefly)",
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33728-33749)"],
+    "$id": 37649
+  },
   "管理设备席位": {
     "en-US": "Manage device seats",
     "es-ES": "Administrar asientos de dispositivos",
@@ -1406,7 +1458,7 @@
     "de-DE": "Gerätesitze verwalten",
     "fr-FR": "Gérer les sièges des appareils",
     "ko-KR": "장치 시트 관리",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(29478-29488)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34190-34200)"],
     "$id": 31707,
     "$reviewed": {
       "ar-EG": "06ed4af7",
@@ -1420,6 +1472,19 @@
       "ru-RU": "993fae4a"
     }
   },
+  "解绑本机将消耗 {cost} 萤火并立即退出本机席位，仅建议在更换或停用本机前操作。确定继续吗？": {
+    "en-US": "Unbinding the machine will consume {cost} fireflies and exit the machine seat immediately. It is only recommended before replacing or deactivating the machine. Are you sure you want to continue?",
+    "es-ES": "Desatar la máquina consumirá {cost} luciérnagas y saldrá del asiento de la máquina inmediatamente. Sólo se recomienda antes de sustituir o desactivar la máquina. ¿Estás seguro de que quieres continuar?",
+    "ar-EG": "سيؤدي فك ربط الآلة إلى استهلاك {cost} اليراعات والخروج من مقعد الآلة على الفور. يوصى به فقط قبل استبدال الجهاز أو إلغاء تنشيطه. هل أنت متأكد أنك تريد الاستمرار؟",
+    "pt-PT": "Desvincular a máquina consumirá {cost} vaga-lumes e sairá do assento da máquina imediatamente. Só é recomendado antes de substituir ou desativar a máquina. Tem certeza de que deseja continuar?",
+    "ru-RU": "Отвязывание машины поглотит {cost} светлячков и немедленно покинет сиденье машины. Это рекомендуется делать только перед заменой или отключением машины. Вы уверены, что хотите продолжить?",
+    "ja-JP": "マシンのバインドを解除すると、{cost} のホタルが消費され、すぐにマシンの座席から離れます。これは、マシンを交換または停止する前にのみ推奨されます。続行してもよろしいですか?",
+    "de-DE": "Das Lösen der Bindung der Maschine wird {cost} Glühwürmchen verzehren und den Maschinensitz sofort verlassen. Es wird nur vor dem Austausch oder der Außerbetriebnahme der Maschine empfohlen. Sind Sie sicher, dass Sie fortfahren möchten?",
+    "fr-FR": "Délier la machine consommera {cost} lucioles et quittera immédiatement le siège de la machine. Ceci est uniquement recommandé avant de remplacer ou de désactiver la machine. Êtes-vous sûr de vouloir continuer ?",
+    "ko-KR": "기계 바인딩을 해제하면 {cost}개의 반딧불이를 소비하고 기계 좌석에서 즉시 나옵니다. 이는 기계를 교체하거나 비활성화하기 전에만 권장됩니다. 계속하시겠습니까?",
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34618-34699)"],
+    "$id": 37650
+  },
   "确定要解绑本机吗？解绑后本机需重新扫码授权才能使用完整权益。": {
     "en-US": "Are you sure you want to unbind this machine? After unbinding, the machine needs to re-scan the QR code for authorization to use the full rights.",
     "es-ES": "¿Está seguro de que desea desvincular esta máquina? Después de desvincular, la máquina debe volver a escanear el código QR para obtener autorización para utilizar todos los derechos.",
@@ -1430,7 +1495,7 @@
     "de-DE": "Sind Sie sicher, dass Sie die Bindung dieser Maschine aufheben möchten? Nach dem Aufheben der Bindung muss das Gerät den QR-Code erneut scannen, um die Berechtigung zur Nutzung aller Rechte zu erhalten.",
     "fr-FR": "Êtes-vous sûr de vouloir dissocier cette machine ? Après la dissociation, la machine doit scanner à nouveau le code QR pour obtenir l'autorisation d'utiliser tous les droits.",
     "ko-KR": "이 컴퓨터의 바인딩을 해제하시겠습니까? 바인딩을 해제한 후 기기는 전체 권한을 사용하려면 승인을 위해 QR 코드를 다시 스캔해야 합니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(29765-29799)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34804-34838)"],
     "$id": 31708,
     "$reviewed": {
       "ar-EG": "3f717828",
@@ -1454,7 +1519,7 @@
     "de-DE": "Die Maschine wurde erfolgreich entbunden",
     "fr-FR": "La machine a été déliée avec succès",
     "ko-KR": "머신이 성공적으로 바인딩 해제되었습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(30106-30117)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(35466-35477)"],
     "$id": 31709,
     "$reviewed": {
       "ar-EG": "6b097b25",
@@ -1478,7 +1543,7 @@
     "de-DE": "Entbindung...",
     "fr-FR": "Délier...",
     "ko-KR": "바인딩 해제...",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31063-31073)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(36876-36886)"],
     "$id": 31712,
     "$reviewed": {
       "ar-EG": "fc53e1b6",
@@ -1502,7 +1567,7 @@
     "de-DE": "Binden Sie diese Maschine ab",
     "fr-FR": "Dissocier cette machine",
     "ko-KR": "이 머신 바인딩 해제",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31077-31085)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(36890-36898)"],
     "$id": 31713,
     "$reviewed": {
       "ar-EG": "d44291f8",
@@ -1526,7 +1591,7 @@
     "de-DE": "Selbstverwaltungsrechnungen und automatische Verlängerung (Kundenportal)",
     "fr-FR": "Service de facturation en ligne et de renouvellement automatique (Portail client)",
     "ko-KR": "사용자 지정 청구서 및 자동 갱신 서비스 (고객 포털)",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31733-31766)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(37546-37579)"],
     "$id": 11520,
     "$reviewed": {
       "ar-EG": "3cf75a10",
@@ -1550,7 +1615,7 @@
     "de-DE": "Über das internationale Kundenportal von Creem können Sie jederzeit frühere Rechnungen und Quittungen herunterladen, die für die Zahlung verwendete Kreditkarte aktualisieren oder die automatische Verlängerung für den nächsten Abrechnungszeitraum deaktivieren. Nach der Deaktivierung bleiben alle Mitgliedervorteile für den laufenden Abrechnungszeitraum unbeeinträchtigt.",
     "fr-FR": "Vous pouvez à tout moment, via le portail client international de Creem, télécharger vos factures et reçus antérieurs, mettre à jour votre carte de crédit ou désactiver le renouvellement automatique pour la prochaine période. La désactivation n'aura aucune incidence sur les avantages liés à votre abonnement pour la période de facturation en cours.",
     "ko-KR": "Creem 국제 고객 포털을 통해 언제든지 과거 청구서 및 영수증을 다운로드하거나, 결제용 신용카드를 업데이트하거나, 다음 기간의 자동 갱신을 해지할 수 있습니다. 자동 갱신을 해지하더라도 현재 청구 주기 내의 모든 회원 혜택에는 영향을 미치지 않습니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(31969-32065)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(37782-37878)"],
     "$id": 11521,
     "$reviewed": {
       "ar-EG": "e2d94e93",
@@ -1574,7 +1639,7 @@
     "de-DE": "Zum Portal für internationale Abrechnungen, um Rechnungen zu verwalten und zu verlängern",
     "fr-FR": "Accéder au portail de paiement international pour gérer vos factures et vos renouvellements",
     "ko-KR": "국제 결제 포털로 이동하여 청구서 관리 및 갱신하기",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(32714-32733)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(38527-38546)"],
     "$id": 11522,
     "$reviewed": {
       "ar-EG": "9a6b16f3",
@@ -1598,7 +1663,7 @@
     "de-DE": "Den aktuellen Abonnementstatus sofort aus der Cloud abrufen",
     "fr-FR": "Actualiser immédiatement l'état des abonnements depuis le cloud",
     "ko-KR": "클라우드에서 최신 구독 상태를 즉시 갱신합니다.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33277-33294)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(39090-39107)"],
     "$id": 11523,
     "$reviewed": {
       "ar-EG": "fe77270b",
@@ -1622,7 +1687,7 @@
     "de-DE": "Wird synchronisiert...",
     "fr-FR": "Synchronisation en cours...",
     "ko-KR": "동기화 중...",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33494-33504)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(39307-39317)"],
     "$id": 11524,
     "$reviewed": {
       "ar-EG": "928e4104",
@@ -1646,7 +1711,7 @@
     "de-DE": "Status aktualisieren",
     "fr-FR": "Actualiser l'état",
     "ko-KR": "상태 새로고침",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33508-33516)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(39321-39329)"],
     "$id": 11525,
     "$reviewed": {
       "ar-EG": "eb64c4e9",
@@ -1670,7 +1735,7 @@
     "de-DE": "Garantie für die Lizenzierung in festen Zyklen",
     "fr-FR": "Garantie d'autorisation à fréquence fixe",
     "ko-KR": "정기적인 라이선스 보장",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(33892-33904)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(39705-39717)"],
     "$id": 11526,
     "$reviewed": {
       "ar-EG": "7e83e517",
@@ -1694,7 +1759,7 @@
     "de-DE": "Die aktuelle Autorisierung erfolgt im Modus „ohne Kartenbindung mit festem Abrechnungszeitraum“, sodass keinerlei Risiko einer automatischen Abbuchung oder eines Zahlungsabzugs besteht. Nach Ablauf der Autorisierung wird das System nahtlos auf die kostenlose Version zurückgestuft, ohne dass zusätzliche Kosten anfallen. Wenn Sie die Laufzeit verlängern möchten, wenden Sie sich bitte an den Kundenservice.",
     "fr-FR": "L'autorisation actuelle correspond à un mode à durée fixe sans carte bancaire associée ; il n'y a absolument aucun risque de prélèvement automatique. À l'expiration de l'autorisation, le système passera en douceur à la version gratuite, sans générer de facturation supplémentaire. Si vous souhaitez prolonger votre abonnement, veuillez contacter le service client.",
     "ko-KR": "현재 권한은 카드 미연동 고정 주기 방식으로 설정되어 있으며, 어떠한 자동 결제나 출금 위험도 전혀 없습니다. 권한 만료 후 시스템은 무료로 원활하게 전환되며, 추가 요금이 발생하지 않습니다. 기간 연장을 원하시면 고객센터로 문의해 주십시오.",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34032-34122)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(39845-39935)"],
     "$id": 11527,
     "$reviewed": {
       "ar-EG": "891ad3e4",
@@ -1718,7 +1783,7 @@
     "de-DE": "Kundendienst:",
     "fr-FR": "Assistance après-vente :",
     "ko-KR": "사후 지원:",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(34598-34607)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(40411-40420)"],
     "$id": 11528,
     "$reviewed": {
       "ar-EG": "3837cc75",
@@ -1742,7 +1807,7 @@
     "de-DE": "E-Mail-Adresse des Kundendienstes kopieren",
     "fr-FR": "Copier l'adresse e-mail du service client",
     "ko-KR": "고객센터 이메일 주소 복사",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(35041-35051)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(40854-40864)"],
     "$id": 11529,
     "$reviewed": {
       "ar-EG": "f50cd611",
@@ -1766,7 +1831,7 @@
     "de-DE": "Datenschutzrichtlinie",
     "fr-FR": "Politique de confidentialité",
     "ko-KR": "개인 정보 보호 정책",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(36271-36279)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(42084-42092)"],
     "$id": 9533,
     "$reviewed": {
       "ar-EG": "8b7b36b7",
@@ -1790,7 +1855,7 @@
     "de-DE": "Nutzungsbedingungen und Hinweise zu Ihren Rechten",
     "fr-FR": "Conditions générales d'utilisation et informations relatives aux droits des utilisateurs",
     "ko-KR": "이용 약관 및 권리 안내",
-    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(36559-36572)"],
+    "$files": ["src/renderer/components/tier/AccountManagementDialog.tsx(42372-42385)"],
     "$id": 11530,
     "$reviewed": {
       "ar-EG": "d4c7aa34",
@@ -3517,7 +3582,7 @@
     "ko-KR": "꼬리번호: ...",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(21872-21883)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(13024-13035)"
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(17120-17131)"
     ],
     "$id": 32138,
     "$reviewed": {
@@ -4163,7 +4228,7 @@
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(33741-33758)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(5318-5335)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(10022-10039)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(31492-31509)"
     ],
     "$id": 32164,
@@ -4288,7 +4353,7 @@
     "de-DE": "Unbekannte Zeit",
     "fr-FR": "Heure inconnue",
     "ko-KR": "알 수 없는 시간",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(4257-4265)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5712-5720)"],
     "$id": 32170,
     "$reviewed": {
       "ar-EG": "a8d32752",
@@ -4302,6 +4367,45 @@
       "ru-RU": "890cd232"
     }
   },
+  "设备入座成功，已完成登录！": {
+    "en-US": "The device has been successfully installed and the login has been completed!",
+    "es-ES": "¡El dispositivo se ha instalado correctamente y se ha completado el inicio de sesión!",
+    "ar-EG": "تم تثبيت الجهاز بنجاح وتم إكمال تسجيل الدخول!",
+    "pt-PT": "O dispositivo foi instalado com sucesso e o login foi concluído!",
+    "ru-RU": "Устройство успешно установлено и вход выполнен!",
+    "ja-JP": "デバイスが正常にインストールされ、ログインが完了しました。",
+    "de-DE": "Das Gerät wurde erfolgreich installiert und die Anmeldung ist abgeschlossen!",
+    "fr-FR": "L'appareil a été installé avec succès et la connexion est terminée !",
+    "ko-KR": "장치가 성공적으로 설치되었으며 로그인이 완료되었습니다!",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(6389-6406)"],
+    "$id": 37651
+  },
+  "当前设备已在席位中，已完成登录！": {
+    "en-US": "The current device is already in the seat and the login has been completed!",
+    "es-ES": "¡El dispositivo actual ya está en el asiento y el inicio de sesión se ha completado!",
+    "ar-EG": "الجهاز الحالي موجود بالفعل في المقعد وتم إكمال تسجيل الدخول!",
+    "pt-PT": "O dispositivo atual já está instalado e o login foi concluído!",
+    "ru-RU": "Текущее устройство уже находится на месте, и вход в систему завершен!",
+    "ja-JP": "現在のデバイスはすでに座席にあり、ログインは完了しています。",
+    "de-DE": "Das aktuelle Gerät befindet sich bereits im Sitzplatz und die Anmeldung ist abgeschlossen!",
+    "fr-FR": "L'appareil actuel est déjà installé sur le siège et la connexion est terminée !",
+    "ko-KR": "현재 기기는 이미 자리에 있어 로그인이 완료되었습니다!",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7747-7767)"],
+    "$id": 37652
+  },
+  "已成功加购永久设备席位并完成登录！": {
+    "en-US": "You have successfully purchased a permanent device seat and completed your login!",
+    "es-ES": "¡Has comprado con éxito un asiento de dispositivo permanente y has completado tu inicio de sesión!",
+    "ar-EG": "لقد قمت بشراء مقعد جهاز دائم بنجاح وأكملت تسجيل الدخول الخاص بك!",
+    "pt-PT": "Você comprou com sucesso uma licença de dispositivo permanente e completou seu login!",
+    "ru-RU": "Вы успешно приобрели постоянное место для устройства и завершили вход в систему!",
+    "ja-JP": "永久デバイス シートを購入し、ログインが完了しました。",
+    "de-DE": "Sie haben erfolgreich einen dauerhaften Geräteplatz erworben und Ihre Anmeldung abgeschlossen!",
+    "fr-FR": "Vous avez acheté avec succès un siège d'appareil permanent et terminé votre connexion !",
+    "ko-KR": "영구 장치 시트를 성공적으로 구매하고 로그인을 완료했습니다!",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7783-7804)"],
+    "$id": 37653
+  },
   "请先选择一台需要替换的旧电脑": {
     "en-US": "Please first select an old computer that needs to be replaced",
     "es-ES": "Primero seleccione una computadora vieja que necesita ser reemplazada",
@@ -4312,7 +4416,7 @@
     "de-DE": "Bitte wählen Sie zunächst einen alten Computer aus, der ersetzt werden muss",
     "fr-FR": "Veuillez d'abord sélectionner un ancien ordinateur qui doit être remplacé",
     "ko-KR": "먼저 교체해야 할 오래된 컴퓨터를 선택하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(4578-4596)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8982-9000)"],
     "$id": 32171,
     "$reviewed": {
       "ar-EG": "6cb5e369",
@@ -4336,7 +4440,7 @@
     "de-DE": "Das Gerät wurde durch Unternehmensrichtlinien gesperrt und kann nicht durch Selbstbedienung ersetzt werden",
     "fr-FR": "L'appareil a été verrouillé par la politique de l'entreprise et ne peut pas être remplacé par le libre-service",
     "ko-KR": "장치가 회사 정책에 의해 잠겨 있어 셀프 서비스로 교체할 수 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(4742-4764)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(9146-9168)"],
     "$id": 32172,
     "$reviewed": {
       "ar-EG": "acd87a94",
@@ -4360,7 +4464,7 @@
     "de-DE": "Der Gerätebindungssitz ist voll ({count} / {limit} Station)",
     "fr-FR": "Le siège de fixation de l'appareil est plein ({count} / {limit} station)",
     "ko-KR": "장치 바인딩 좌석이 가득 찼습니다({count}/{limit}역)",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8095-8128)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12598-12631)"],
     "$id": 38328,
     "$reviewed": {
       "ar-EG": "a00d2981",
@@ -4384,7 +4488,7 @@
     "de-DE": "Ihr Konto kann sich gleichzeitig auf bis zu {limit} Computern anmelden.Bitte wählen Sie einen alten Computer aus, um zum Sitzplatz zu wechseln, um den aktuellen Computer zu aktivieren.",
     "fr-FR": "Votre compte peut se connecter sur jusqu'à {limit} ordinateurs en même temps.Veuillez sélectionner un ancien ordinateur à déplacer vers le siège pour activer l'ordinateur actuel.",
     "ko-KR": "계정은 최대{limit}컴퓨터에 동시에 로그인할 수 있습니다.기존 컴퓨터를 선택하여 좌석으로 이동하여 현재 컴퓨터를 활성화하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8326-8393)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12829-12896)"],
     "$id": 38329,
     "$reviewed": {
       "ar-EG": "f86406be",
@@ -4408,7 +4512,7 @@
     "de-DE": "Liste gebundener Geräte wird gelesen...",
     "fr-FR": "Lecture de la liste des appareils liés...",
     "ko-KR": "바인딩된 장치 목록을 읽는 중...",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8759-8778)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13262-13281)"],
     "$id": 32181,
     "$reviewed": {
       "ar-EG": "23116033",
@@ -4432,7 +4536,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(9322-9330)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13825-13833)"],
     "$id": 32182,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -4457,8 +4561,8 @@
     "fr-FR": "Se connecter avec un autre compte",
     "ko-KR": "다른 계정으로 로그인",
     "$files": [
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(15440-15452)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(9729-9741)"
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(14232-14244)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(21135-21147)"
     ],
     "$id": 33330,
     "$reviewed": {
@@ -4483,7 +4587,7 @@
     "de-DE": "Häufig verwendete Computer",
     "fr-FR": "Ordinateurs couramment utilisés",
     "ko-KR": "일반적으로 사용되는 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12107-12115)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(16550-16558)"],
     "$id": 32186,
     "$reviewed": {
       "ar-EG": "32291d8e",
@@ -4507,7 +4611,7 @@
     "de-DE": "Gesperrt · Kein Austausch möglich",
     "fr-FR": "Verrouillé · Aucun remplacement autorisé",
     "ko-KR": "잠김 · 교체 불가",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12401-12416)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(16844-16859)"],
     "$id": 32187,
     "$reviewed": {
       "ar-EG": "82687393",
@@ -4521,30 +4625,6 @@
       "ru-RU": "a72914b6"
     }
   },
-  "闲置超90天 · 免费换绑": {
-    "en-US": "Inactive for more than 90 days · Free replacement",
-    "es-ES": "Inactivo por más de 90 días · Reemplazo gratuito",
-    "ar-EG": "غير نشط لأكثر من 90 يومًا · استبدال مجاني",
-    "pt-PT": "Inativo há mais de 90 dias · Substituição gratuita",
-    "ru-RU": "Неактивен более 90 дней · Бесплатная замена",
-    "ja-JP": "90 日以上非アクティブ · 無料交換",
-    "de-DE": "Mehr als 90 Tage inaktiv · Kostenloser Ersatz",
-    "fr-FR": "Inactif pendant plus de 90 jours · Remplacement gratuit",
-    "ko-KR": "90일 이상 비활성화됨 · 무료 교체",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12746-12763)"],
-    "$id": 32188,
-    "$reviewed": {
-      "ar-EG": "58c3fa82",
-      "de-DE": "9d37c7b5",
-      "en-US": "aa767289",
-      "es-ES": "a4edf225",
-      "fr-FR": "32af4e88",
-      "ja-JP": "0064c5af",
-      "ko-KR": "cf0456cf",
-      "pt-PT": "63bf2a4b",
-      "ru-RU": "d7f514af"
-    }
-  },
   "最近使用:": {
     "en-US": "Recently used:",
     "es-ES": "Usado recientemente:",
@@ -4555,7 +4635,7 @@
     "de-DE": "Zuletzt verwendet:",
     "fr-FR": "Récemment utilisé :",
     "ko-KR": "최근 사용:",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13281-13290)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(17377-17386)"],
     "$id": 32189,
     "$reviewed": {
       "ar-EG": "57a52295",
@@ -4569,6 +4649,45 @@
       "ru-RU": "e562f998"
     }
   },
+  "正在加购永久席位并登录...": {
+    "en-US": "Purchasing permanent seats and logging in...",
+    "es-ES": "Comprar asientos permanentes e iniciar sesión...",
+    "ar-EG": "شراء المقاعد الدائمة وتسجيل الدخول...",
+    "pt-PT": "Comprar assentos permanentes e fazer login...",
+    "ru-RU": "Покупка постоянных мест и вход в систему...",
+    "ja-JP": "永久シートを購入してログインしています...",
+    "de-DE": "Permanente Plätze kaufen und anmelden...",
+    "fr-FR": "Achat de sièges permanents et connexion...",
+    "ko-KR": "영구석 구매 및 로그인 중...",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(18778-18796)"],
+    "$id": 37654
+  },
+  "购买永久席位并继续（{cost} 萤火）": {
+    "en-US": "Buy a permanent seat and continue ({cost} Firefly)",
+    "es-ES": "Compre un asiento permanente y continúe ({cost} Firefly)",
+    "ar-EG": "اشتري مقعدًا دائمًا واستمر ({cost} Firefly)",
+    "pt-PT": "Compre um assento permanente e continue ({cost} Firefly)",
+    "ru-RU": "Купите постоянное место и продолжайте ({cost} Firefly)",
+    "ja-JP": "永久シートを購入して続行します（{cost} Firefly）",
+    "de-DE": "Kaufen Sie einen festen Platz und fahren Sie fort ({cost} Firefly)",
+    "fr-FR": "Achetez un siège permanent et continuez ({cost} Firefly)",
+    "ko-KR": "영구 좌석을 구매하고 계속하세요({cost} Firefly)",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(18961-18985)"],
+    "$id": 37655
+  },
+  "永久增加 1 个设备席位（上限 20 台，不可退换或转移；若其他设备恰好释放席位不会自动取消本次加购）。": {
+    "en-US": "Permanently add 1 device seat (maximum 20 units, non-returnable or transferable; if other devices happen to release seats, this additional purchase will not be automatically canceled).",
+    "es-ES": "Agregue permanentemente 1 asiento de dispositivo (máximo 20 unidades, no retornables ni transferibles; si otros dispositivos liberan asientos, esta compra adicional no se cancelará automáticamente).",
+    "ar-EG": "قم بإضافة مقعد جهاز واحد بشكل دائم (بحد أقصى 20 وحدة، غير قابلة للإرجاع أو النقل؛ إذا قامت أجهزة أخرى بتحرير مقاعد، فلن يتم إلغاء عملية الشراء الإضافية هذه تلقائيًا).",
+    "pt-PT": "Adicionar permanentemente 1 assento de dispositivo (máximo de 20 unidades, não retornável ou transferível; caso outros dispositivos liberem assentos, esta compra adicional não será cancelada automaticamente).",
+    "ru-RU": "Добавьте навсегда 1 место для устройства (максимум 20 единиц, не подлежащих возврату или передаче; если места освободится от других устройств, эта дополнительная покупка не будет автоматически отменена).",
+    "ja-JP": "デバイス シートを 1 つ永久に追加します (最大 20 ユニット、返品または譲渡不可。他のデバイスがシートを解放した場合、この追加購入は自動的にキャンセルされません)。",
+    "de-DE": "Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, vom Umtausch ausgeschlossen oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).",
+    "fr-FR": "Ajoutez définitivement 1 siège d'appareil (maximum 20 unités, non retournables ou transférables ; si d'autres appareils libèrent des sièges, cet achat supplémentaire ne sera pas automatiquement annulé).",
+    "ko-KR": "영구적으로 1개의 장치 시트를 추가합니다(최대 20개, 반품 및 양도 불가, 다른 장치에서 시트가 해제되는 경우 이 추가 구매는 자동으로 취소되지 않습니다).",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(19185-19262)"],
+    "$id": 37656
+  },
   "取消": {
     "en-US": "Cancel",
     "es-ES": "Cancelar",
@@ -4580,7 +4699,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(14408-14414)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(19678-19684)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(29300-29306)"
     ],
     "$id": 32190,
@@ -4596,6 +4715,19 @@
       "ru-RU": "0ec753be"
     }
   },
+  "正在入座...": {
+    "en-US": "Taking a seat...",
+    "es-ES": "Tomando asiento...",
+    "ar-EG": "أخذ مقعد...",
+    "pt-PT": "Sentando-se...",
+    "ru-RU": "Садясь...",
+    "ja-JP": "席に着いて…",
+    "de-DE": "Platz nehmen...",
+    "fr-FR": "Prendre place...",
+    "ko-KR": "자리에 앉다...",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20316-20327)"],
+    "$id": 37657
+  },
   "正在替换并登录...": {
     "en-US": "Substituting and logging in...",
     "es-ES": "Sustituyendo e iniciando sesión...",
@@ -4606,7 +4738,7 @@
     "de-DE": "Ersetzen und anmelden...",
     "fr-FR": "Remplacement et connexion...",
     "ko-KR": "대체 및 로그인 중...",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(14842-14856)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20331-20345)"],
     "$id": 32191,
     "$reviewed": {
       "ar-EG": "568a0ec1",
@@ -4620,6 +4752,32 @@
       "ru-RU": "f10b5ebd"
     }
   },
+  "直接入座（0 萤火）": {
+    "en-US": "Seated directly (0 fireflies)",
+    "es-ES": "Sentado directamente (0 luciérnagas)",
+    "ar-EG": "يجلس مباشرة (0 اليراعات)",
+    "pt-PT": "Sentado diretamente (0 vaga-lumes)",
+    "ru-RU": "Сидя прямо (0 светлячков)",
+    "ja-JP": "直に座る（ホタル0匹）",
+    "de-DE": "Direkt sitzend (0 Glühwürmchen)",
+    "fr-FR": "Assis directement (0 lucioles)",
+    "ko-KR": "직접 앉기 (반딧불 0마리)",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20424-20438)"],
+    "$id": 37658
+  },
+  "消耗 {cost} 萤火解绑旧设备": {
+    "en-US": "Consume {cost} to unbind the old device from Firefox",
+    "es-ES": "Consuma {cost} para desvincular el dispositivo antiguo de Firefox",
+    "ar-EG": "استخدم {cost} لإلغاء ربط الجهاز القديم من Firefox",
+    "pt-PT": "Consumir {cost} para desvincular o dispositivo antigo do Firefox",
+    "ru-RU": "Используйте {cost}, чтобы отвязать старое устройство от Firefox.",
+    "ja-JP": "{cost} を使用して、Firefox から古いデバイスのバインドを解除します",
+    "de-DE": "Verwenden Sie {cost}, um die Bindung des alten Geräts an Firefox aufzuheben",
+    "fr-FR": "Consommez {cost} pour dissocier l'ancien appareil de Firefox",
+    "ko-KR": "Firefox에서 기존 기기의 바인딩을 해제하려면 {cost}를 사용하세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20531-20552)"],
+    "$id": 37659
+  },
   "替换所选设备并登录": {
     "en-US": "Replace selected device and log in",
     "es-ES": "Reemplace el dispositivo seleccionado e inicie sesión",
@@ -4630,7 +4788,7 @@
     "de-DE": "Ersetzen Sie das ausgewählte Gerät und melden Sie sich an",
     "fr-FR": "Remplacer l'appareil sélectionné et se connecter",
     "ko-KR": "선택한 장치를 교체하고 로그인하세요.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(14921-14934)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(20616-20629)"],
     "$id": 32192,
     "$reviewed": {
       "ar-EG": "044202ea",
@@ -5085,10 +5243,10 @@
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(40698-40704)",
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(41164-41170)",
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(41794-41800)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(22222-22228)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25109-25115)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27818-27824)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(28539-28545)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(22283-22289)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25170-25176)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27879-27885)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(28600-28606)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(4389-4395)"
     ],
     "$id": 10961,
@@ -7673,7 +7831,7 @@
     "fr-FR": "Balance Firecores",
     "ko-KR": "잉도우 균형",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(26575-26583)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(26636-26644)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(19103-19111)"
     ],
     "$id": 11042,
@@ -8021,7 +8179,7 @@
     "fr-FR": "Complété",
     "ko-KR": "완전한",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2235-2242)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2237-2244)"
     ],
     "$id": 10964,
     "$reviewed": {
@@ -8047,7 +8205,7 @@
     "fr-FR": "A synchroniser",
     "ko-KR": "동기화 예정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2281-2288)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2283-2290)"
     ],
     "$id": 10965,
     "$reviewed": {
@@ -8073,7 +8231,7 @@
     "fr-FR": "Échouer",
     "ko-KR": "실패하다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2326-2332)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2328-2334)"
     ],
     "$id": 10966,
     "$reviewed": {
@@ -8099,7 +8257,7 @@
     "fr-FR": "Synchronisation",
     "ko-KR": "동기화 중",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2371-2378)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2373-2380)"
     ],
     "$id": 10967,
     "$reviewed": {
@@ -8125,7 +8283,7 @@
     "fr-FR": "Souscrire/Renouveler un abonnement",
     "ko-KR": "회원 가입/갱신",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2785-2796)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2787-2798)"
     ],
     "$id": 11592,
     "$reviewed": {
@@ -8151,7 +8309,7 @@
     "fr-FR": "Recharger des points « Luciole »",
     "ko-KR": "Firecores 충전",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2869-2879)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2871-2881)"
     ],
     "$id": 11593,
     "$reviewed": {
@@ -8177,7 +8335,7 @@
     "fr-FR": "Acheter en ligne",
     "ko-KR": "온라인 구매",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2925-2933)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2927-2935)"
     ],
     "$id": 11594,
     "$reviewed": {
@@ -8203,7 +8361,7 @@
     "fr-FR": "Crédit du paiement",
     "ko-KR": "결제 입금",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2979-2987)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(2981-2989)"
     ],
     "$id": 11595,
     "$reviewed": {
@@ -8229,7 +8387,7 @@
     "fr-FR": "Première utilisation, bienvenue pour recevoir des pièces",
     "ko-KR": "처음 사용하시면 코인을 받으실 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3032-3045)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3034-3047)"
     ],
     "$id": 10968,
     "$reviewed": {
@@ -8255,7 +8413,7 @@
     "fr-FR": "Récompenses d'invitation",
     "ko-KR": "초대 보상",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3120-3128)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3122-3130)"
     ],
     "$id": 10969,
     "$reviewed": {
@@ -8281,7 +8439,7 @@
     "fr-FR": "Récompenses pour avoir été invité",
     "ko-KR": "초대에 대한 보상",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3178-3187)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3180-3189)"
     ],
     "$id": 10970,
     "$reviewed": {
@@ -8307,7 +8465,7 @@
     "fr-FR": "Débloquez un quota d'analyse illimité pour les répertoires privés",
     "ko-KR": "개인 디렉터리에 대한 무제한 분석 할당량 잠금 해제",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3240-3256)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3242-3258)"
     ],
     "$id": 10971,
     "$reviewed": {
@@ -8333,7 +8491,7 @@
     "fr-FR": "Acheter un annuaire privé",
     "ko-KR": "개인 디렉토리 구매",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3316-3326)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3318-3328)"
     ],
     "$id": 10972,
     "$reviewed": {
@@ -8359,7 +8517,7 @@
     "fr-FR": "Acheter le catalogue Speed",
     "ko-KR": "속도 카탈로그 구매",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3385-3395)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3387-3397)"
     ],
     "$id": 10973,
     "$reviewed": {
@@ -8385,7 +8543,7 @@
     "fr-FR": "Acheter un catalogue virtuel",
     "ko-KR": "가상 카탈로그 구매",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3448-3458)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3450-3460)"
     ],
     "$id": 10974,
     "$reviewed": {
@@ -8411,7 +8569,7 @@
     "fr-FR": "Activer les autorisations d'accès au répertoire virtuel",
     "ko-KR": "가상 디렉터리 액세스 권한 활성화",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3507-3521)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3509-3523)"
     ],
     "$id": 10975,
     "$reviewed": {
@@ -8437,7 +8595,7 @@
     "fr-FR": "Exporter le répertoire virtuel",
     "ko-KR": "가상 디렉터리 내보내기",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3570-3580)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3572-3582)"
     ],
     "$id": 10976,
     "$reviewed": {
@@ -8463,7 +8621,7 @@
     "fr-FR": "Exporter le répertoire réel",
     "ko-KR": "실제 디렉터리 내보내기",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3629-3639)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3631-3641)"
     ],
     "$id": 10977,
     "$reviewed": {
@@ -8489,7 +8647,7 @@
     "fr-FR": "Télécharger le fichier",
     "ko-KR": "파일 다운로드",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3690-3698)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3692-3700)"
     ],
     "$id": 10978,
     "$reviewed": {
@@ -8515,7 +8673,7 @@
     "fr-FR": "Décompression des nuages",
     "ko-KR": "클라우드 감압",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3752-3759)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3754-3761)"
     ],
     "$id": 10979,
     "$reviewed": {
@@ -8541,7 +8699,7 @@
     "fr-FR": "Obtenir le mot de passe",
     "ko-KR": "비밀번호 얻기",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3809-3817)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3811-3819)"
     ],
     "$id": 10980,
     "$reviewed": {
@@ -8567,7 +8725,7 @@
     "fr-FR": "Régénérer le répertoire virtuel",
     "ko-KR": "가상 디렉터리 재생성",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3870-3882)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3872-3884)"
     ],
     "$id": 10981,
     "$reviewed": {
@@ -8582,6 +8740,21 @@
       "ru-RU": "162b8d35"
     }
   },
+  "解绑设备": {
+    "en-US": "Unbind device",
+    "es-ES": "Dispositivo de desvinculación",
+    "ar-EG": "فك ربط الجهاز",
+    "pt-PT": "Desvincular dispositivo",
+    "ru-RU": "Отвязать устройство",
+    "ja-JP": "デバイスのバインドを解除する",
+    "de-DE": "Gerät entbinden",
+    "fr-FR": "Dissocier l'appareil",
+    "ko-KR": "장치 바인딩 해제",
+    "$files": [
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3935-3943)"
+    ],
+    "$id": 37660
+  },
   "购买额外设备名额": {
     "en-US": "Purchase of additional equipment quota",
     "es-ES": "Cuota de compra de equipo adicional",
@@ -8593,7 +8766,7 @@
     "fr-FR": "Quota d'achat d'équipement supplémentaire",
     "ko-KR": "추가 장비 할당량 구매",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3937-3949)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(3998-4010)"
     ],
     "$id": 38330,
     "$reviewed": {
@@ -8619,7 +8792,7 @@
     "fr-FR": "Analyse intelligente des fichiers",
     "ko-KR": "파일의 지능형 분석",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4059-4069)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4120-4130)"
     ],
     "$id": 38331,
     "$reviewed": {
@@ -8645,7 +8818,7 @@
     "fr-FR": "Récupération et analyse intelligentes",
     "ko-KR": "지능형 검색 및 분석",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4114-4124)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4175-4185)"
     ],
     "$id": 38332,
     "$reviewed": {
@@ -8671,7 +8844,7 @@
     "fr-FR": "Consommation de lucioles",
     "ko-KR": "Firecores 사용",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4163-4171)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4224-4232)"
     ],
     "$id": 38333,
     "$reviewed": {
@@ -8697,7 +8870,7 @@
     "fr-FR": "Échange d'actions",
     "ko-KR": "주식 교환",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4211-4219)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4272-4280)"
     ],
     "$id": 38334,
     "$reviewed": {
@@ -8723,7 +8896,7 @@
     "fr-FR": "Revenus importés",
     "ko-KR": "수익 업로드",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4262-4270)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4323-4331)"
     ],
     "$id": 10982,
     "$reviewed": {
@@ -8749,7 +8922,7 @@
     "fr-FR": "Commission de promotion",
     "ko-KR": "홍보 위원회",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4312-4320)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4373-4381)"
     ],
     "$id": 38335,
     "$reviewed": {
@@ -8775,7 +8948,7 @@
     "fr-FR": "Remboursement de transaction",
     "ko-KR": "거래 환불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4358-4366)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4419-4427)"
     ],
     "$id": 38336,
     "$reviewed": {
@@ -8801,8 +8974,8 @@
     "fr-FR": "Recharge et remboursement sur Yinghuo",
     "ko-KR": "Yinghuo 충전 환불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14667-14677)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4414-4424)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14728-14738)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4475-4485)"
     ],
     "$id": 11596,
     "$reviewed": {
@@ -8828,8 +9001,8 @@
     "fr-FR": "Remboursement d'un abonnement",
     "ko-KR": "회원 구독 환불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14770-14780)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4475-4485)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14831-14841)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4536-4546)"
     ],
     "$id": 11597,
     "$reviewed": {
@@ -8855,8 +9028,8 @@
     "fr-FR": "Ajustements de l'administrateur",
     "ko-KR": "관리자 조정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11328-11337)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4529-4538)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11389-11398)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4590-4599)"
     ],
     "$id": 10983,
     "$reviewed": {
@@ -8882,7 +9055,7 @@
     "fr-FR": "Migration d'équilibre historique",
     "ko-KR": "역사적 균형 이동",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4582-4592)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4643-4653)"
     ],
     "$id": 38337,
     "$reviewed": {
@@ -8908,7 +9081,7 @@
     "fr-FR": "Étalonnage historique de la balance",
     "ko-KR": "역사적인 균형 구경측정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4652-4662)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4713-4723)"
     ],
     "$id": 38338,
     "$reviewed": {
@@ -8934,8 +9107,8 @@
     "fr-FR": "Durée de vie",
     "ko-KR": "일생",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(17857-17863)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4862-4868)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(17918-17924)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4923-4929)"
     ],
     "$id": 32805,
     "$reviewed": {
@@ -8961,7 +9134,7 @@
     "fr-FR": "Paiement annuel",
     "ko-KR": "연간 지불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4940-4946)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5001-5007)"
     ],
     "$id": 11598,
     "$reviewed": {
@@ -8987,7 +9160,7 @@
     "fr-FR": "Année",
     "ko-KR": "년도",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(4966-4971)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5027-5032)"
     ],
     "$id": 11004,
     "$reviewed": {
@@ -9013,7 +9186,7 @@
     "fr-FR": "Paiement trimestriel",
     "ko-KR": "분기별 지불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5052-5058)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5113-5119)"
     ],
     "$id": 11599,
     "$reviewed": {
@@ -9039,9 +9212,9 @@
     "fr-FR": "Mois",
     "ko-KR": "개월",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5082-5088)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5204-5210)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5479-5485)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5143-5149)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5265-5271)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5540-5546)"
     ],
     "$id": 8210,
     "$reviewed": {
@@ -9067,7 +9240,7 @@
     "fr-FR": "Payé semestriellement",
     "ko-KR": "반년마다 지급",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5173-5180)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5234-5241)"
     ],
     "$id": 11600,
     "$reviewed": {
@@ -9093,7 +9266,7 @@
     "fr-FR": "Semaine",
     "ko-KR": "주",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5278-5283)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5339-5344)"
     ],
     "$id": 32806,
     "$reviewed": {
@@ -9119,7 +9292,7 @@
     "fr-FR": "Jour",
     "ko-KR": "일",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5349-5354)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5410-5415)"
     ],
     "$id": 32807,
     "$reviewed": {
@@ -9145,7 +9318,7 @@
     "fr-FR": "Minute",
     "ko-KR": "분",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5423-5429)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5484-5490)"
     ],
     "$id": 32808,
     "$reviewed": {
@@ -9171,7 +9344,7 @@
     "fr-FR": "Paiement mensuel",
     "ko-KR": "월별 결제",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5453-5459)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5514-5520)"
     ],
     "$id": 11601,
     "$reviewed": {
@@ -9197,7 +9370,7 @@
     "fr-FR": "Version de l'agent",
     "ko-KR": "에이전트 버전",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5753-5761)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5814-5822)"
     ],
     "$id": 32809,
     "$reviewed": {
@@ -9223,7 +9396,7 @@
     "fr-FR": "Quota d'annuaire privé supplémentaire",
     "ko-KR": "추가 개인 디렉터리 할당량",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5965-5977)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6026-6038)"
     ],
     "$id": 32810,
     "$reviewed": {
@@ -9249,7 +9422,7 @@
     "fr-FR": "Quota de catalogue de vitesse supplémentaire",
     "ko-KR": "추가 속도 카탈로그 할당량",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6030-6042)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6091-6103)"
     ],
     "$id": 32811,
     "$reviewed": {
@@ -9275,7 +9448,7 @@
     "fr-FR": "Quota d'annuaire virtuel supplémentaire",
     "ko-KR": "추가 가상 디렉터리 할당량",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6089-6101)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6150-6162)"
     ],
     "$id": 32812,
     "$reviewed": {
@@ -9301,7 +9474,7 @@
     "fr-FR": "Quota d'analyse illimité pour les répertoires privés",
     "ko-KR": "개인 디렉토리에 대한 무제한 분석 할당량",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6193-6207)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6254-6268)"
     ],
     "$id": 32813,
     "$reviewed": {
@@ -9327,7 +9500,7 @@
     "fr-FR": "Droits d'accès au répertoire virtuel",
     "ko-KR": "가상 디렉터리 액세스 권한",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6250-6262)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6311-6323)"
     ],
     "$id": 32814,
     "$reviewed": {
@@ -9353,7 +9526,7 @@
     "fr-FR": "Quota d'équipement supplémentaire",
     "ko-KR": "추가 장비 할당량",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6311-6321)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6372-6382)"
     ],
     "$id": 32815,
     "$reviewed": {
@@ -9379,7 +9552,7 @@
     "fr-FR": "Autorisation des appareils d'entreprise",
     "ko-KR": "엔터프라이즈 장치 권한 부여",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6378-6389)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6439-6450)"
     ],
     "$id": 32816,
     "$reviewed": {
@@ -9405,7 +9578,7 @@
     "fr-FR": "Ajustement des fonds propres du compte de base",
     "ko-KR": "배경 계정 자본 조정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6657-6669)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6718-6730)"
     ],
     "$id": 32817,
     "$reviewed": {
@@ -9431,7 +9604,7 @@
     "fr-FR": "Réglage manuel de la saisie en arrière-plan",
     "ko-KR": "백그라운드에서 수동 입력 조정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6718-6730)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6779-6791)"
     ],
     "$id": 32818,
     "$reviewed": {
@@ -9457,7 +9630,7 @@
     "fr-FR": "Ajustement de l'autorisation de l'édition Enterprise en arrière-plan",
     "ko-KR": "백그라운드 엔터프라이즈 에디션 권한 부여 조정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6827-6840)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6888-6901)"
     ],
     "$id": 32819,
     "$reviewed": {
@@ -9483,7 +9656,7 @@
     "fr-FR": "Ajouter des droits exclusifs en arrière-plan",
     "ko-KR": "백그라운드에서 독점 권한 추가",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6887-6899)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6948-6960)"
     ],
     "$id": 32820,
     "$reviewed": {
@@ -9509,7 +9682,7 @@
     "fr-FR": "Supprimer les droits exclusifs en arrière-plan",
     "ko-KR": "백그라운드에서 독점 권한 제거",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(6949-6961)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(7010-7022)"
     ],
     "$id": 32821,
     "$reviewed": {
@@ -9535,7 +9708,7 @@
     "fr-FR": "Renouvellement des agents de back-office",
     "ko-KR": "백 오피스 에이전트 갱신",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(7006-7017)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(7067-7078)"
     ],
     "$id": 32822,
     "$reviewed": {
@@ -9561,7 +9734,7 @@
     "fr-FR": "Synchronisation des autorisations hors ligne",
     "ko-KR": "오프라인 권한 부여 동기화",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(7069-7079)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(7130-7140)"
     ],
     "$id": 32823,
     "$reviewed": {
@@ -9587,7 +9760,7 @@
     "fr-FR": "Chargement de l'état des revenus et dépenses...",
     "ko-KR": "수입 및 지출 명세서 로드 중...",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(8060-8075)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(8121-8136)"
     ],
     "$id": 10984,
     "$reviewed": {
@@ -9613,7 +9786,7 @@
     "fr-FR": "L'administrateur ajuste le package avec Firefly",
     "ko-KR": "관리자가 플랜 및 Firecores를 조정함",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(10705-10719)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(10766-10780)"
     ],
     "$id": 32824,
     "$reviewed": {
@@ -9639,7 +9812,7 @@
     "fr-FR": "L'administrateur ajuste le package à la version gratuite",
     "ko-KR": "관리자는 패키지를 무료 버전으로 조정합니다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(10854-10869)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(10915-10930)"
     ],
     "$id": 32825,
     "$reviewed": {
@@ -9665,7 +9838,7 @@
     "fr-FR": "Changement de qualification d'agence",
     "ko-KR": "기관 자격 변경",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(10971-10981)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11032-11042)"
     ],
     "$id": 32826,
     "$reviewed": {
@@ -9691,7 +9864,7 @@
     "fr-FR": "Package d'ajustement de l'administrateur",
     "ko-KR": "관리자 조정 패키지",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11009-11020)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11070-11081)"
     ],
     "$id": 32827,
     "$reviewed": {
@@ -9717,7 +9890,7 @@
     "fr-FR": "Les administrateurs ajoutent des avantages",
     "ko-KR": "관리자는 혜택 추가",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11163-11174)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11224-11235)"
     ],
     "$id": 32828,
     "$reviewed": {
@@ -9743,7 +9916,7 @@
     "fr-FR": "L'administrateur supprime des avantages",
     "ko-KR": "관리자가 혜택 제거",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11202-11213)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11263-11274)"
     ],
     "$id": 32829,
     "$reviewed": {
@@ -9769,7 +9942,7 @@
     "fr-FR": "L'administrateur ajuste la luciole",
     "ko-KR": "관리자가 Firecores를 조정함",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11289-11300)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(11350-11361)"
     ],
     "$id": 32830,
     "$reviewed": {
@@ -9795,7 +9968,7 @@
     "fr-FR": "Activer l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션 활성화",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14522-14531)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14583-14592)"
     ],
     "$id": 10899,
     "$reviewed": {
@@ -9821,7 +9994,7 @@
     "fr-FR": "Activer l'édition Pro Professional",
     "ko-KR": "Pro Professional Edition 활성화",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14567-14581)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(14628-14642)"
     ],
     "$id": 11006,
     "$reviewed": {
@@ -9847,9 +10020,9 @@
     "fr-FR": "Valable jusqu'au : {date}",
     "ko-KR": "유효 기간: {date}",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(18125-18141)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(21648-21664)",
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(24496-24512)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(18186-18202)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(21709-21725)",
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(24557-24573)"
     ],
     "$id": 11602,
     "$reviewed": {
@@ -9875,7 +10048,7 @@
     "fr-FR": "Nombre d'appareils autorisés",
     "ko-KR": "허가된 장치의 수",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19131-19140)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19192-19201)"
     ],
     "$id": 32831,
     "$reviewed": {
@@ -9901,7 +10074,7 @@
     "fr-FR": "Nouveaux avantages",
     "ko-KR": "새로운 혜택",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19603-19611)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19664-19672)"
     ],
     "$id": 32832,
     "$reviewed": {
@@ -9927,7 +10100,7 @@
     "fr-FR": "Supprimer les capitaux propres",
     "ko-KR": "자본 제거",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19651-19659)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(19712-19720)"
     ],
     "$id": 32833,
     "$reviewed": {
@@ -9953,7 +10126,7 @@
     "fr-FR": "Crédit des points",
     "ko-KR": "포인트 적립",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(22053-22061)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(22114-22122)"
     ],
     "$id": 11603,
     "$reviewed": {
@@ -9979,7 +10152,7 @@
     "fr-FR": "Montant du remboursement",
     "ko-KR": "환불 금액",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(23129-23137)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(23190-23198)"
     ],
     "$id": 11604,
     "$reviewed": {
@@ -10005,7 +10178,7 @@
     "fr-FR": "Durée déduite",
     "ko-KR": "공제 기간",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(23981-23989)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(24042-24050)"
     ],
     "$id": 11605,
     "$reviewed": {
@@ -10031,7 +10204,7 @@
     "fr-FR": "Points de pénalité",
     "ko-KR": "감점",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25079-25087)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25140-25148)"
     ],
     "$id": 11606,
     "$reviewed": {
@@ -10057,7 +10230,7 @@
     "fr-FR": "Le numéro de commande a été copié",
     "ko-KR": "주문 번호가 복사되었습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25542-25552)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25603-25613)"
     ],
     "$id": 11607,
     "$reviewed": {
@@ -10083,7 +10256,7 @@
     "fr-FR": "Cliquez ici pour copier le numéro de commande : {orderId}",
     "ko-KR": "주문 번호를 클릭하여 복사하세요: {orderId}",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25625-25647)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25686-25708)"
     ],
     "$id": 11608,
     "$reviewed": {
@@ -10109,7 +10282,7 @@
     "fr-FR": "Commande",
     "ko-KR": "주문",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25949-25955)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(26010-26016)"
     ],
     "$id": 11609,
     "$reviewed": {
@@ -10135,7 +10308,7 @@
     "fr-FR": "Changement de vitesse/équité",
     "ko-KR": "기어/주식 변경",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27281-27292)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27342-27353)"
     ],
     "$id": 32834,
     "$reviewed": {
@@ -10161,7 +10334,7 @@
     "fr-FR": "Entrée en vigueur des avantages réservés aux membres",
     "ko-KR": "회원 혜택 적용",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27639-27649)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27700-27710)"
     ],
     "$id": 11610,
     "$reviewed": {
@@ -10187,7 +10360,7 @@
     "fr-FR": "Aucun relevé de revenus et de dépenses pour l'instant",
     "ko-KR": "아직 수입, 지출 내역이 없습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(29313-29323)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(29374-29384)"
     ],
     "$id": 10988,
     "$reviewed": {
@@ -10213,7 +10386,7 @@
     "fr-FR": "Vous n'avez aucun enregistrement de revenus ou de dépenses liés à Firecores",
     "ko-KR": "잉두와 관련된 수입, 지출 기록이 없습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(29351-29371)"
+      "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(29412-29432)"
     ],
     "$id": 10989,
     "$reviewed": {

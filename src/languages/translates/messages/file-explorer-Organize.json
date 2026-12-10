@@ -1900,6 +1900,106 @@
       "ru-RU": "6856aeaa"
     }
   },
+  "未归类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin categoría",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Sem categoria",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht kategorisiert",
+    "fr-FR": "Non classé",
+    "ko-KR": "분류되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(2221-2228)",
+      "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(22733-22740)",
+      "src/renderer/components/file-explorer/Organize/utils/helpers.ts(3967-3974)"
+    ],
+    "$id": 8605,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "c86f3b28",
+      "en-US": "4ef7d73c",
+      "es-ES": "0849d01e",
+      "fr-FR": "2ae22fc1",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "de2bff85",
+      "ru-RU": "5aaa8a16"
+    }
+  },
+  "未知": {
+    "en-US": "Unknown",
+    "es-ES": "Desconocido",
+    "ar-EG": "غير معروف",
+    "pt-PT": "Desconhecido",
+    "ru-RU": "Неизвестно",
+    "ja-JP": "不明",
+    "de-DE": "Unbekannt",
+    "fr-FR": "Inconnu",
+    "ko-KR": "알 수 없음",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(12482-12488)"],
+    "$id": 20733,
+    "$reviewed": {
+      "ar-EG": "b9a54dd3",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "8916b639",
+      "pt-PT": "11ab623f",
+      "ru-RU": "43b44f1e"
+    }
+  },
+  "目录": {
+    "en-US": "Directory",
+    "es-ES": "Directorio",
+    "ar-EG": "دليل",
+    "pt-PT": "Diretório",
+    "ru-RU": "Каталог",
+    "ja-JP": "ディレクトリ",
+    "de-DE": "Verzeichnis",
+    "fr-FR": "Répertoire",
+    "ko-KR": "디렉터리",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22294-22300)"],
+    "$id": 21841,
+    "$reviewed": {
+      "ar-EG": "61c32211",
+      "de-DE": "fc15c350",
+      "en-US": "4b892fe0",
+      "es-ES": "bb4ea434",
+      "fr-FR": "c71dc3cf",
+      "ja-JP": "6b80034e",
+      "ko-KR": "8cdb1330",
+      "pt-PT": "dfa4f7c2",
+      "ru-RU": "46e27e2f"
+    }
+  },
+  "文件夹": {
+    "en-US": "Folder",
+    "es-ES": "Carpeta",
+    "ar-EG": "مجلد",
+    "pt-PT": "Pasta",
+    "ru-RU": "Папка",
+    "ja-JP": "フォルダ",
+    "de-DE": "Ordner",
+    "fr-FR": "Dossier",
+    "ko-KR": "폴더",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22411-22418)"],
+    "$id": 21842,
+    "$reviewed": {
+      "ar-EG": "fa63513d",
+      "de-DE": "adfefd71",
+      "en-US": "30baa249",
+      "es-ES": "26085753",
+      "fr-FR": "8ed65788",
+      "ja-JP": "b589f17c",
+      "ko-KR": "aa8bd1a3",
+      "pt-PT": "ea67522e",
+      "ru-RU": "bc5431b5"
+    }
+  },
   "核心与作者": {
     "en-US": "Core and author",
     "es-ES": "Núcleo y autor",
@@ -1911,7 +2011,7 @@
     "fr-FR": "Noyau et auteur",
     "ko-KR": "핵심 및 저자",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1226-1235)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1249-1258)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5299-5308)"
     ],
     "$id": 11081,
@@ -1938,7 +2038,7 @@
     "fr-FR": "Noms de fichiers intelligents",
     "ko-KR": "스마트 파일 이름",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1361-1370)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1384-1393)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1031-1040)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1260-1269)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1454-1463)",
@@ -1970,7 +2070,7 @@
     "fr-FR": "Dénomination de base pure extraite par analyse IA",
     "ko-KR": "AI 분석으로 추출한 순수 코어 네이밍",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1418-1436)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1441-1459)"
     ],
     "$id": 9954,
     "$reviewed": {
@@ -1996,7 +2096,7 @@
     "fr-FR": "Nom du fichier d'origine",
     "ko-KR": "원본 파일 이름",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1614-1623)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1637-1646)"
     ],
     "$id": 9955,
     "$reviewed": {
@@ -2022,7 +2122,7 @@
     "fr-FR": "Le nom de fichier original du fichier sur le disque (sans extension)",
     "ko-KR": "디스크에 있는 파일의 원래 파일 이름(확장자 없음)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1670-1693)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1693-1716)"
     ],
     "$id": 9956,
     "$reviewed": {
@@ -2048,8 +2148,8 @@
     "fr-FR": "Auteur",
     "ko-KR": "작가",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15817-15823)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1871-1877)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15692-15698)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1894-1900)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1622-1628)"
     ],
     "$id": 10826,
@@ -2076,7 +2176,7 @@
     "fr-FR": "Balise d'auteur de contenu (par exemple [{AUTHOR}])",
     "ko-KR": "콘텐츠 작성자 태그(예: [{AUTHOR}])",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1921-1946)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(1944-1969)"
     ],
     "$id": 10846,
     "$reviewed": {
@@ -2102,7 +2202,7 @@
     "fr-FR": "Extension de fichier",
     "ko-KR": "파일 확장자",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2124-2133)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2147-2156)"
     ],
     "$id": 9957,
     "$reviewed": {
@@ -2128,7 +2228,7 @@
     "fr-FR": "Extension du suffixe de fichier (automatiquement avec point .ext)",
     "ko-KR": "파일 접미사 확장자(자동으로 점 .ext 사용)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2174-2196)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2197-2219)"
     ],
     "$id": 10863,
     "$reviewed": {
@@ -2154,7 +2254,7 @@
     "fr-FR": "Niveau de qualité",
     "ko-KR": "품질평가점수",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2374-2382)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2397-2405)"
     ],
     "$id": 9976,
     "$reviewed": {
@@ -2180,7 +2280,7 @@
     "fr-FR": "Niveau de qualité de l'IA (par exemple [Q{QUALITY_SCORE}])",
     "ko-KR": "AI 품질 점수(예: [Q{QUALITY_SCORE}])",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2433-2467)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2456-2490)"
     ],
     "$id": 10847,
     "$reviewed": {
@@ -2206,7 +2306,7 @@
     "fr-FR": "Taille du fichier",
     "ko-KR": "파일 크기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2645-2653)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2668-2676)"
     ],
     "$id": 9978,
     "$reviewed": {
@@ -2232,7 +2332,7 @@
     "fr-FR": "Taille de fichier conviviale (par exemple 12 Mo)",
     "ko-KR": "친숙한 파일 크기(예: 12MB)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2695-2714)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2718-2737)"
     ],
     "$id": 9979,
     "$reviewed": {
@@ -2258,7 +2358,7 @@
     "fr-FR": "Code de langue",
     "ko-KR": "언어 코드",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2892-2900)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2915-2923)"
     ],
     "$id": 9969,
     "$reviewed": {
@@ -2284,7 +2384,7 @@
     "fr-FR": "Code de langue du document (par exemple zh-CN, en)",
     "ko-KR": "문서 언어 코드(예: zh-CN, en)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2942-2966)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(2965-2989)"
     ],
     "$id": 10862,
     "$reviewed": {
@@ -2310,7 +2410,7 @@
     "fr-FR": "Heure date",
     "ko-KR": "시간 날짜",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3211-3219)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3234-3242)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5366-5374)"
     ],
     "$id": 9959,
@@ -2337,7 +2437,7 @@
     "fr-FR": "Date de modification (année-mois-jour)",
     "ko-KR": "수정일(년-월-일)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3353-3368)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3376-3391)"
     ],
     "$id": 9960,
     "$reviewed": {
@@ -2363,7 +2463,7 @@
     "fr-FR": "La date à laquelle le fichier a été modifié pour la dernière fois (par exemple, 2024-03-15)",
     "ko-KR": "파일이 마지막으로 수정된 날짜(예: 2024-03-15)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3420-3447)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3443-3470)"
     ],
     "$id": 10848,
     "$reviewed": {
@@ -2389,7 +2489,7 @@
     "fr-FR": "Date de création (année-mois-jour)",
     "ko-KR": "생성일(년-월-일)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3635-3650)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3658-3673)"
     ],
     "$id": 9964,
     "$reviewed": {
@@ -2415,7 +2515,7 @@
     "fr-FR": "Date de création du fichier (par exemple 2024-01-01)",
     "ko-KR": "파일 생성 날짜(예: 2024-01-01)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3702-3727)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3725-3750)"
     ],
     "$id": 10865,
     "$reviewed": {
@@ -2441,7 +2541,7 @@
     "fr-FR": "Heure de modification (année, mois, jour, heure et minute)",
     "ko-KR": "수정시간(년,월,일,시,분)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3915-3930)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3938-3953)"
     ],
     "$id": 9962,
     "$reviewed": {
@@ -2467,7 +2567,7 @@
     "fr-FR": "Horodatage précis de la modification (tel que 20240315_1430)",
     "ko-KR": "정확한 수정 타임스탬프(예: 20240315_1430)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(3985-4014)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4008-4037)"
     ],
     "$id": 10864,
     "$reviewed": {
@@ -2493,7 +2593,7 @@
     "fr-FR": "Modifier l'année (AAAA)",
     "ko-KR": "연도 수정(YYYY)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4202-4216)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4225-4239)"
     ],
     "$id": 10866,
     "$reviewed": {
@@ -2519,7 +2619,7 @@
     "fr-FR": "Année de modification à quatre chiffres (par exemple 2024)",
     "ko-KR": "4자리 수정 연도(예: 2024)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4262-4281)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4285-4304)"
     ],
     "$id": 10867,
     "$reviewed": {
@@ -2545,7 +2645,7 @@
     "fr-FR": "Année de création (AAAA)",
     "ko-KR": "창조의 해(년)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4469-4483)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4492-4506)"
     ],
     "$id": 22071,
     "$reviewed": {
@@ -2571,7 +2671,7 @@
     "fr-FR": "Année de création à quatre chiffres (comme 2024)",
     "ko-KR": "4 자리 생성 연도(예:2024)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4529-4548)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4552-4571)"
     ],
     "$id": 22072,
     "$reviewed": {
@@ -2598,8 +2698,8 @@
     "ko-KR": "분류 차원",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(47270-47278)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(14087-14095)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4805-4813)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(13962-13970)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(4828-4836)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5441-5449)"
     ],
     "$id": 10868,
@@ -2626,7 +2726,7 @@
     "fr-FR": "Métadonnées",
     "ko-KR": "메타데이터",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5043-5050)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5066-5073)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5505-5512)"
     ],
     "$id": 22073,
@@ -2653,8 +2753,8 @@
     "fr-FR": "Résolution",
     "ko-KR": "해결",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5180-5187)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5214-5221)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5203-5210)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5237-5244)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1814-1821)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1876-1883)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(3228-3235)"
@@ -2683,7 +2783,7 @@
     "fr-FR": "Résolution image/vidéo (par exemple 1920 x 1080)",
     "ko-KR": "이미지/동영상 해상도(예: 1920x1080)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5241-5267)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5264-5290)"
     ],
     "$id": 10870,
     "$reviewed": {
@@ -2709,8 +2809,8 @@
     "fr-FR": "Durée",
     "ko-KR": "지속",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5450-5456)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5483-5489)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5473-5479)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5506-5512)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(3252-3258)"
     ],
     "$id": 10842,
@@ -2737,7 +2837,7 @@
     "fr-FR": "Durée audio et vidéo (par exemple 03 minutes et 25 secondes)",
     "ko-KR": "오디오 및 비디오 길이(예: 03분 25초)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5509-5529)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5532-5552)"
     ],
     "$id": 10861,
     "$reviewed": {
@@ -2763,8 +2863,8 @@
     "fr-FR": "Nombre de pages",
     "ko-KR": "페이지 수",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5712-5718)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5745-5751)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5735-5741)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5768-5774)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(3272-3278)"
     ],
     "$id": 10843,
@@ -2791,7 +2891,7 @@
     "fr-FR": "Nombre total de pages dans le document (par exemple 15P)",
     "ko-KR": "문서의 총 페이지 수(예: 15P)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5771-5788)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5794-5811)"
     ],
     "$id": 10871,
     "$reviewed": {
@@ -2817,7 +2917,7 @@
     "fr-FR": "Format d'encodage",
     "ko-KR": "인코딩 형식",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5971-5979)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(5994-6002)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(3319-3327)"
     ],
     "$id": 10845,
@@ -2844,7 +2944,7 @@
     "fr-FR": "Codage",
     "ko-KR": "코딩",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6006-6012)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6029-6035)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(3292-3298)"
     ],
     "$id": 10844,
@@ -2871,7 +2971,7 @@
     "fr-FR": "Format d'encodage multimédia (par exemple H264, AAC)",
     "ko-KR": "미디어 인코딩 형식(예: H264, AAC)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6032-6056)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6055-6079)"
     ],
     "$id": 10872,
     "$reviewed": {
@@ -2897,7 +2997,7 @@
     "fr-FR": "Numéro de série auto-croissant",
     "ko-KR": "자체 증가하는 일련 번호",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6295-6303)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6318-6326)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5571-5579)"
     ],
     "$id": 10877,
@@ -2924,7 +3024,7 @@
     "fr-FR": "Numéro de série à deux chiffres (01)",
     "ko-KR": "두자리 일련번호(01)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6429-6441)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6452-6464)"
     ],
     "$id": 10898,
     "$reviewed": {
@@ -2950,7 +3050,7 @@
     "fr-FR": "Numéro de séquence à incrémentation automatique à deux chiffres avec zéro (01, 02...)",
     "ko-KR": "0으로 채워진 두 자리 자동 증가 시퀀스 번호(01, 02...)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6485-6509)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6508-6532)"
     ],
     "$id": 10910,
     "$reviewed": {
@@ -2976,7 +3076,7 @@
     "fr-FR": "Numéro de série à trois chiffres (001)",
     "ko-KR": "3자리 일련번호(001)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6687-6700)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6710-6723)"
     ],
     "$id": 10914,
     "$reviewed": {
@@ -3002,7 +3102,7 @@
     "fr-FR": "Numéro de série à trois chiffres à zéro et auto-croissant (001, 002...)",
     "ko-KR": "3자리 제로 패딩된 자체 증가 일련 번호(001, 002...)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6745-6771)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6768-6794)"
     ],
     "$id": 10915,
     "$reviewed": {
@@ -3028,7 +3128,7 @@
     "fr-FR": "Numéro de série à quatre chiffres (0001)",
     "ko-KR": "4자리 일련번호(0001)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6949-6963)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(6972-6986)"
     ],
     "$id": 10859,
     "$reviewed": {
@@ -3054,7 +3154,7 @@
     "fr-FR": "Numéro de série à quatre chiffres, complété par des zéros, à croissance automatique (0001, 0002...)",
     "ko-KR": "4자리 제로 패딩된 자체 증가 일련 번호(0001, 0002...)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(7009-7037)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(7032-7060)"
     ],
     "$id": 10860,
     "$reviewed": {
@@ -3080,7 +3180,7 @@
     "fr-FR": "Couramment utilisé",
     "ko-KR": "일반적으로 사용되는",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(7582-7588)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(7605-7611)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5184-5190)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1139-1145)"
     ],
@@ -3108,8 +3208,8 @@
     "fr-FR": "Classement de contenus",
     "ko-KR": "콘텐츠 등급",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(11062-11070)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(16083-16091)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(10937-10945)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15958-15966)"
     ],
     "$id": 38548,
     "$reviewed": {
@@ -3135,7 +3235,7 @@
     "fr-FR": "Correspond à la balise de dimension '{name}' du document",
     "ko-KR": "문서의 '{name}' 차원 태그와 일치합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(13381-13403)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(13256-13278)"
     ],
     "$id": 9951,
     "$reviewed": {
@@ -3163,7 +3263,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(1845-1853)",
       "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6495-6503)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15483-15491)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15358-15366)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1016-1024)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1081-1089)"
     ],
@@ -3191,7 +3291,7 @@
     "fr-FR": "Classification des formats de base des fichiers (tels que texte/image/vidéo/audio, etc.)",
     "ko-KR": "파일의 기본 형식 분류(예: 텍스트/이미지/비디오/오디오 등)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15509-15538)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15384-15413)"
     ],
     "$id": 38549,
     "$reviewed": {
@@ -3217,7 +3317,7 @@
     "fr-FR": "Objectif du fichier",
     "ko-KR": "파일 목적",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15597-15605)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15472-15480)"
     ],
     "$id": 38550,
     "$reviewed": {
@@ -3243,7 +3343,7 @@
     "fr-FR": "Scénarios d'utilisation de base des fichiers (tels que documents de travail/matériel d'étude/divertissement de jeu, etc.)",
     "ko-KR": "파일의 핵심 사용 시나리오(예: 업무 문서/학습 자료/게임 엔터테인먼트 등)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15623-15655)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15498-15530)"
     ],
     "$id": 38551,
     "$reviewed": {
@@ -3269,7 +3369,7 @@
     "fr-FR": "Origine du document",
     "ko-KR": "문서 소스",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15714-15722)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15589-15597)"
     ],
     "$id": 38552,
     "$reviewed": {
@@ -3295,7 +3395,7 @@
     "fr-FR": "La méthode d'acquisition originale du fichier (telle que la création locale/le téléchargement réseau/l'importation de périphérique, etc.)",
     "ko-KR": "파일의 원래 획득 방법(예: 로컬 생성/네트워크 다운로드/장치 가져오기 등)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15740-15772)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15615-15647)"
     ],
     "$id": 38553,
     "$reviewed": {
@@ -3321,7 +3421,7 @@
     "fr-FR": "Le créateur ou contributeur du fichier",
     "ko-KR": "파일의 작성자 또는 기여자",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15835-15849)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15710-15724)"
     ],
     "$id": 38554,
     "$reviewed": {
@@ -3347,7 +3447,7 @@
     "fr-FR": "Qualité des documents",
     "ko-KR": "문서 품질",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15904-15912)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15779-15787)"
     ],
     "$id": 38555,
     "$reviewed": {
@@ -3373,7 +3473,7 @@
     "fr-FR": "La qualité et l'évaluation de la qualité du document (par exemple, haute qualité/bonne/moyenne, etc.)",
     "ko-KR": "문서의 품질 및 품질 평가(예: 고품질/좋음/보통 등)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15930-15957)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15805-15832)"
     ],
     "$id": 38556,
     "$reviewed": {
@@ -3404,7 +3504,7 @@
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(26105-26113)",
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(27688-27696)",
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(28665-28673)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(16004-16012)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15879-15887)"
     ],
     "$id": 11225,
     "$reviewed": {
@@ -3430,7 +3530,7 @@
     "fr-FR": "Balises de contenu sémantique et sujet ouvertes",
     "ko-KR": "개방형 의미 및 주제 콘텐츠 태그",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(16024-16040)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15899-15915)"
     ],
     "$id": 38557,
     "$reviewed": {
@@ -3456,7 +3556,7 @@
     "fr-FR": "Examen de la sécurité de la conformité et classification de l'audience par âge",
     "ko-KR": "규정 준수 보안 검토 및 연령 대상 등급",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(16103-16120)"
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15978-15995)"
     ],
     "$id": 38558,
     "$reviewed": {
@@ -6542,34 +6642,6 @@
       "ko-KR": "94b7dba1",
       "pt-PT": "7b2006fd",
       "ru-RU": "4ae50d30"
-    }
-  },
-  "未归类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin categoría",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Sem categoria",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht kategorisiert",
-    "fr-FR": "Non classé",
-    "ko-KR": "분류되지 않음",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(2221-2228)",
-      "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(22733-22740)",
-      "src/renderer/components/file-explorer/Organize/utils/helpers.ts(3967-3974)"
-    ],
-    "$id": 8605,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "c86f3b28",
-      "en-US": "4ef7d73c",
-      "es-ES": "0849d01e",
-      "fr-FR": "2ae22fc1",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "de2bff85",
-      "ru-RU": "5aaa8a16"
     }
   },
   "整理方案": {
@@ -15186,78 +15258,6 @@
       "ko-KR": "fae168f6",
       "pt-PT": "fd3ce3ff",
       "ru-RU": "f0969171"
-    }
-  },
-  "未知": {
-    "en-US": "Unknown",
-    "es-ES": "Desconocido",
-    "ar-EG": "غير معروف",
-    "pt-PT": "Desconhecido",
-    "ru-RU": "Неизвестно",
-    "ja-JP": "不明",
-    "de-DE": "Unbekannt",
-    "fr-FR": "Inconnu",
-    "ko-KR": "알 수 없음",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(12482-12488)"],
-    "$id": 20733,
-    "$reviewed": {
-      "ar-EG": "b9a54dd3",
-      "de-DE": "d0b00a9f",
-      "en-US": "bc7819b3",
-      "es-ES": "452c8a12",
-      "fr-FR": "f3cfc645",
-      "ja-JP": "75e9dd8f",
-      "ko-KR": "8916b639",
-      "pt-PT": "11ab623f",
-      "ru-RU": "43b44f1e"
-    }
-  },
-  "目录": {
-    "en-US": "Directory",
-    "es-ES": "Directorio",
-    "ar-EG": "دليل",
-    "pt-PT": "Diretório",
-    "ru-RU": "Каталог",
-    "ja-JP": "ディレクトリ",
-    "de-DE": "Verzeichnis",
-    "fr-FR": "Répertoire",
-    "ko-KR": "디렉터리",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22294-22300)"],
-    "$id": 21841,
-    "$reviewed": {
-      "ar-EG": "61c32211",
-      "de-DE": "fc15c350",
-      "en-US": "4b892fe0",
-      "es-ES": "bb4ea434",
-      "fr-FR": "c71dc3cf",
-      "ja-JP": "6b80034e",
-      "ko-KR": "8cdb1330",
-      "pt-PT": "dfa4f7c2",
-      "ru-RU": "46e27e2f"
-    }
-  },
-  "文件夹": {
-    "en-US": "Folder",
-    "es-ES": "Carpeta",
-    "ar-EG": "مجلد",
-    "pt-PT": "Pasta",
-    "ru-RU": "Папка",
-    "ja-JP": "フォルダ",
-    "de-DE": "Ordner",
-    "fr-FR": "Dossier",
-    "ko-KR": "폴더",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22411-22418)"],
-    "$id": 21842,
-    "$reviewed": {
-      "ar-EG": "fa63513d",
-      "de-DE": "adfefd71",
-      "en-US": "30baa249",
-      "es-ES": "26085753",
-      "fr-FR": "8ed65788",
-      "ja-JP": "b589f17c",
-      "ko-KR": "aa8bd1a3",
-      "pt-PT": "ea67522e",
-      "ru-RU": "bc5431b5"
     }
   },
   "待处理项目明细：": {

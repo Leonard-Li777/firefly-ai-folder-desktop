@@ -57,7 +57,7 @@
     "de-DE": "Einige Basisdienste konnten nicht gestartet werden. Klicken Sie auf „Erneut versuchen“, um alle Funktionen wiederherzustellen.",
     "fr-FR": "Certains services de base n'ont pas pu démarrer. Cliquez sur Réessayer pour restaurer toutes les fonctionnalités.",
     "ko-KR": "일부 기본 서비스 시작에 문제가 발생했습니다. 다시 시도를 클릭하여 전체 기능을 복원하세요.",
-    "$files": ["src/renderer/App.tsx(43965-43995)"],
+    "$files": ["src/renderer/App.tsx(44505-44535)"],
     "$id": 35249,
     "$reviewed": {
       "ar-EG": "77a8affb",
@@ -81,7 +81,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(44413-44424)"],
+    "$files": ["src/renderer/App.tsx(44953-44964)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -105,7 +105,7 @@
     "de-DE": "Jetzt erneut versuchen",
     "fr-FR": "Réessayer maintenant",
     "ko-KR": "지금 다시 시도",
-    "$files": ["src/renderer/App.tsx(44428-44436)"],
+    "$files": ["src/renderer/App.tsx(44968-44976)"],
     "$id": 35251,
     "$reviewed": {
       "ar-EG": "a614a9dc",
@@ -585,6 +585,30 @@
       "ru-RU": "8a80b445"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(45908-45922)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -961,30 +985,6 @@
       "ko-KR": "a91235de",
       "pt-PT": "3c3c3420",
       "ru-RU": "26362a58"
-    }
-  },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(42654-42668)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
     }
   },
   "正在处理中，请等待当前任务完成": {
@@ -1408,7 +1408,7 @@
     "de-DE": "Lokale Datenanomalie erkannt und gesichert; einige Daten müssen möglicherweise erneut synchronisiert werden.",
     "fr-FR": "Anomalie détectée dans les données locales et sauvegardée ; certaines données devront peut-être être resynchronisées.",
     "ko-KR": "로컬 데이터 이상이 감지되어 백업되었습니다. 일부 데이터는 다시 동기화해야 할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12470-12495)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(13101-13126)"],
     "$id": 35102,
     "$reviewed": {
       "ar-EG": "2d375011",
@@ -1432,7 +1432,7 @@
     "de-DE": "Die Datenbankinitialisierung ist fehlgeschlagen",
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12659-12671)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(13290-13302)"],
     "$id": 7636,
     "$reviewed": {
       "ar-EG": "ee103169",
@@ -1456,7 +1456,7 @@
     "de-DE": "Das Bereinigen verwaister Elemente in der Analysewarteschlange ist fehlgeschlagen",
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(13672-13687)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14303-14318)"],
     "$id": 7653,
     "$reviewed": {
       "ar-EG": "ff29ab73",
@@ -1480,7 +1480,7 @@
     "de-DE": "Brandneue Installation, bereit für die Architekturinitialisierung (Genesis Baseline V1)...",
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14050-14093)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14681-14724)"],
     "$id": 19637,
     "$reviewed": {
       "ar-EG": "3ef49030",
@@ -1504,7 +1504,7 @@
     "de-DE": "Datentabelle konnte nicht erstellt werden",
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14184-14195)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14815-14826)"],
     "$id": 7657,
     "$reviewed": {
       "ar-EG": "53b849e8",
@@ -1528,7 +1528,7 @@
     "de-DE": "Das Senden der Frontend-Benachrichtigung ist fehlgeschlagen",
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(17622-17634)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(18253-18265)"],
     "$id": 7658,
     "$reviewed": {
       "ar-EG": "e097b0a7",

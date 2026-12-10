@@ -191,7 +191,7 @@
     "fr-FR": "Analyse du contenu du fichier ({processed}/{total})...",
     "ko-KR": "파일 내용 분석 중 ({processed}/{total})...",
     "$files": [
-      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(29856-29893)"
+      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(26687-26724)"
     ],
     "$id": 33498,
     "$reviewed": {
@@ -1151,8 +1151,8 @@
     "$files": [
       "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5426-5433)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine/presets-and-cache.ts(5488-5495)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14260-14267)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(16601-16608)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(13994-14001)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(16335-16342)"
     ],
     "$id": 10684,
     "$reviewed": {
@@ -1413,8 +1413,8 @@
     "fr-FR": "Durée",
     "ko-KR": "지속",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14310-14316)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(17757-17763)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14044-14050)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(17491-17497)"
     ],
     "$id": 10695,
     "$reviewed": {
@@ -1440,8 +1440,8 @@
     "fr-FR": "Nombre de pages",
     "ko-KR": "페이지 수",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14361-14367)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(20903-20909)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14095-14101)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(20637-20643)"
     ],
     "$id": 10696,
     "$reviewed": {
@@ -1467,8 +1467,8 @@
     "fr-FR": "Codage",
     "ko-KR": "코딩",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14412-14418)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(23103-23109)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14146-14152)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(22837-22843)"
     ],
     "$id": 10697,
     "$reviewed": {
@@ -1494,8 +1494,8 @@
     "fr-FR": "Format d'encodage",
     "ko-KR": "인코딩 형식",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14469-14477)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(23160-23168)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14203-14211)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(22894-22902)"
     ],
     "$id": 10698,
     "$reviewed": {
@@ -1521,7 +1521,7 @@
     "fr-FR": "Largeur",
     "ko-KR": "너비",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(15084-15090)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(14818-14824)"
     ],
     "$id": 10699,
     "$reviewed": {
@@ -1547,7 +1547,7 @@
     "fr-FR": "Haut",
     "ko-KR": "높은",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(15487-15493)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(15221-15227)"
     ],
     "$id": 10700,
     "$reviewed": {
@@ -1573,7 +1573,7 @@
     "fr-FR": "{hh}heures{mm}minutes{ss}secondes",
     "ko-KR": "{hh}시간{mm}분{ss}초",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(19986-20005)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(19720-19739)"
     ],
     "$id": 10701,
     "$reviewed": {
@@ -1599,7 +1599,7 @@
     "fr-FR": "{mm}minutes{ss}secondes",
     "ko-KR": "{mm}분{ss}초",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(20056-20070)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine/template-renderer.ts(19790-19804)"
     ],
     "$id": 10702,
     "$reviewed": {
