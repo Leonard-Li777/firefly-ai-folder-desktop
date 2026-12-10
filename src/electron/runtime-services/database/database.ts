@@ -574,8 +574,21 @@ export const GENESIS_V1_SCHEMA = `
 
   -- 7. 用户动态标签维度体系表（仅 expanded/_ext.* 与 user 手建标签；builtin.*/omw.* 由 Omni 语义包托管）
   CREATE TABLE IF NOT EXISTS file_tags_private (
-    code               TEXT PRIMARY KEY,              -- 语言无关稳定标识 (如 _ext.topic.xxx, user.custom)
-    name               TEXT NOT NULL,                 -- 创建时原始字面值 (origin_label)，永不覆写
+    code               TEXT PRIMARY KEY CHECK (
+                         code = lower(code)
+                         AND trim(code) = code
+                         AND code NOT GLOB '* *'
+                         AND code NOT GLOB '*.'
+                         AND code NOT GLOB '*..*'
+                         AND (code GLOB '_ext.*' OR code GLOB 'user.*' OR code GLOB 'custom.*')
+                         AND code NOT GLOB 'omw.*'
+                         AND code NOT GLOB 'hownet.*'
+                         AND code NOT GLOB 'builtin.*'
+                         AND code NOT GLOB 'dim.*'
+                         AND code NOT GLOB '*[^ -~]*'
+                         AND code != ''
+                       ),                             -- 语言无关稳定标识 (如 _ext.topic.xxx, user.custom)
+    name               TEXT NOT NULL CHECK (trim(name) != ''), -- 创建时原始字面值 (origin_label)，永不覆写
     origin_locale      TEXT NOT NULL DEFAULT 'und' CHECK (
                          origin_locale = 'und'
                          OR (

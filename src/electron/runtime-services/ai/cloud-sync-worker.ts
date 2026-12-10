@@ -1,6 +1,7 @@
 import {
   LogCategory,
   logger,
+  normalizeLocaleTag,
   safeTruncateUtf8Bytes,
   sanitizeObject,
   toUTCString
@@ -364,7 +365,8 @@ export class CloudSyncWorker {
         relatedTags.length > 0
           ? relatedTags.map(t => ({
               code: t.code,
-              locale: language,
+              // 严格原样透传 row.origin_locale（'und' 哨兵原样上云，严禁 || language 兜底篡改原语归属）
+              locale: normalizeLocaleTag(t.origin_locale),
               name: t.name,
               parent_codes: this.safeJsonParse(t.parent_codes, []),
               file_groups: this.safeJsonParse(t.file_groups, []),

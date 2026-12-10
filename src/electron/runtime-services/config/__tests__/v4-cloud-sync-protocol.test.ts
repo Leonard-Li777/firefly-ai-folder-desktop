@@ -125,6 +125,48 @@ describe('V4 云端单 RTT 文件缓存同步协议 (Issue 08 & Issue 10)', () =
     expect(arg.p_payload.file_tag_relations[0].file_fingerprint).toBe('fp_ok')
   })
 
+  it('batchSync 应原样透传私有标签的 origin_locale（含 und 哨兵与 zh-CN），切至 en-US 后绝不洗白', async () => {
+    const rpcMock = vi.fn().mockResolvedValue({ data: { success: true }, error: null })
+
+    const svc = CloudAnalysisService.getInstance() as any
+    svc.supabase = { schema: () => ({ rpc: rpcMock }) }
+
+    await svc.batchSync(
+      {
+        files: [
+          {
+            file_fingerprint: 'fp_locale_preserve',
+            size: 512,
+            extension: 'jpg',
+            file_group: 'image'
+          }
+        ],
+        tags: [
+          {
+            code: '_ext.kyoto.12345678',
+            locale: 'zh-CN',
+            name: '2026京都行',
+            source: 'user'
+          },
+          {
+            code: '_ext.legacy_und.87654321',
+            locale: 'und',
+            name: '未标语种标签',
+            source: 'expanded'
+          }
+        ],
+        tag_relations: []
+      },
+      'en-US'
+    )
+
+    expect(rpcMock).toHaveBeenCalledTimes(1)
+    const [, arg] = rpcMock.mock.calls[0]
+    expect(arg.p_payload.locale).toBe('en-US')
+    expect(arg.p_payload.file_tags_private[0].locale).toBe('zh-CN')
+    expect(arg.p_payload.file_tags_private[1].locale).toBe('und')
+  })
+
   it('registerDevice 应调用签名校验的 rpc_register_device_heartbeat，严禁 anon 直写 devices 表', async () => {
     const rpcMock = vi.fn().mockResolvedValue({ data: { success: true }, error: null })
     const fromMock = vi.fn(() => {

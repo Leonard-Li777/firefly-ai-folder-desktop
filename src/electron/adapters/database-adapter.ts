@@ -3,8 +3,16 @@
  * 将数据库服务 API 适配到核心引擎
  */
 
-import { IDatabaseAdapter, DeterministicCodeGenerator } from '@firefly/core-engine'
+import { IDatabaseAdapter } from '@firefly/core-engine'
+import {
+  LogCategory,
+  logger,
+  isControlledTagCode,
+  normalizeLocaleTag,
+  upsertFileTagPrivate
+} from '@firefly/shared'
 import { databaseService } from '../runtime-services/database'
+import { readDisplayLocale } from '../runtime-services/database/database-service/display-locale-seam'
 import type { LanguageCode } from '@firefly/types'
 import type Database from 'better-sqlite3'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
@@ -191,27 +199,38 @@ export class DatabaseAdapter implements IDatabaseAdapter {
         const db = this.getDatabase()
         const code = dimension.id || dimension.code
         if (!code) return
-        db.prepare(
-          `
-          INSERT OR IGNORE INTO file_tags_private (
-            code, name, parent_codes, file_groups, source, meta, description
-          ) VALUES (?, ?, '[]', ?, ?, ?, ?)
-        `
-        ).run(
-          code,
-          dimension.name || code,
-          JSON.stringify(dimension.applicableFileTypes || []),
-          dimension.isAIGenerated ? 'expanded' : 'user',
-          JSON.stringify({
+        const codeStr = String(code)
+        const source: 'expanded' | 'user' = dimension.isAIGenerated ? 'expanded' : 'user'
+        if (isControlledTagCode(codeStr) || codeStr.startsWith('dim.')) {
+          logger.warn(
+            LogCategory.DATABASE,
+            `[DatabaseAdapter.dimensions.create] 跳过受控或废弃前缀写入 file_tags_private: code=${codeStr}, source=${source}, skippedReason=forbidden_prefix`
+          )
+          return
+        }
+        const upsertRes = upsertFileTagPrivate(db, {
+          code: codeStr,
+          name: dimension.name || codeStr,
+          originLocale: normalizeLocaleTag(readDisplayLocale()),
+          parentCodes: [],
+          fileGroups: JSON.stringify(dimension.applicableFileTypes || []),
+          source,
+          meta: {
             isLeaf: false,
             isSystem: !dimension.isAIGenerated,
             // 严禁在此断言多选策略：权威源是 ConfigDbManager 的 dimension-policies
             // （metadata.flag.isMultiSelect）。历史硬编码 true 会让维度根 meta 短路权威策略，
             // 导致前端所有维度恒多选、单选互斥永不生效。需要自定义时由调用方 metadata 显式传入。
             ...(dimension.metadata || {})
-          }),
-          dimension.description || null
-        )
+          },
+          description: dimension.description || null
+        })
+        if (!upsertRes.written) {
+          logger.warn(
+            LogCategory.DATABASE,
+            `[DatabaseAdapter.dimensions.create] 私有标签写入被拦截跳过: code=${codeStr}, source=${source}, skippedReason=${upsertRes.skippedReason}`
+          )
+        }
       },
 
       update: async (dimensionId: string, data: Partial<any>): Promise<void> => {
