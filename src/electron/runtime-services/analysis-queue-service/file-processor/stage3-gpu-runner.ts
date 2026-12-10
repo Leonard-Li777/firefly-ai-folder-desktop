@@ -6,12 +6,20 @@ import {
   logger,
   cleanSmartName,
   isSmartNameCopied,
-  getCanonicalConceptName,
+  isControlledTagCode,
   CONTROLLED_CONCEPTS,
   normalizeFileExtension,
-  calculateFileFingerprint
+  calculateFileFingerprint,
+  type ControlledTagPrefix,
+  type PrivateTagPrefix
 } from '@firefly/shared'
-import { getMimeType, hasSubstantiveContent, type FileInfoInput } from '@firefly/core-engine'
+import {
+  getMimeType,
+  hasSubstantiveContent,
+  normalizeAndAssertPipelineTagInput,
+  type FileInfoInput,
+  type PipelineTagInput
+} from '@firefly/core-engine'
 import { executeProPreflightAsync, executeProTagReconciliation } from '@pro'
 import {
   isAiStageEnabled,
@@ -240,7 +248,7 @@ export async function runStage3GpuPhase(
         .prepare(
           `
                 SELECT r.tag_code, r.via_parent_code, r.tag_group, r.confidence,
-                       tp.code_path, tp.depth, t.name as tag_name
+                       tp.code_path, tp.depth, t.name as tag_name, t.origin_locale as origin_locale
                 FROM file_tag_relations r
                 JOIN tag_paths tp ON tp.path_id = r.path_id
                 LEFT JOIN file_tags_private t ON r.tag_code = t.code
@@ -304,32 +312,69 @@ export async function runStage3GpuPhase(
       if (row.tag_group !== 'fact' && row.tag_group !== 'fused' && row.tag_group !== 'visual') {
         continue
       }
-      let tagName = row.tag_name
-      if (!tagName && row.tag_code) {
-        tagName = getCanonicalConceptName(row.tag_code) || ''
-        if (!tagName) {
-          const displayMap = databaseService.resolveTagDisplayNames([row.tag_code])
-          tagName = displayMap[row.tag_code] || ''
-        }
-        if (!tagName) {
-          const parts = row.tag_code.split('.')
-          tagName = parts[parts.length - 1] || row.tag_code
-        }
-      }
-      if (tagName && !currentTags.some(t => t.code === row.tag_code || t.tagName === tagName)) {
-        currentTags.push({
-          tagName,
-          confidence: typeof row.confidence === 'number' ? row.confidence : 0.85,
-          tagCode: row.tag_code,
-          code: row.tag_code,
-          viaParentCode: row.via_parent_code,
+      const rawCode = typeof row.tag_code === 'string' ? row.tag_code.trim().toLowerCase() : ''
+      if (!rawCode) continue
+      if (currentTags.some(t => t.code === rawCode || t.tagCode === rawCode)) continue
+
+      const confidence = typeof row.confidence === 'number' ? row.confidence : 0.85
+      let rawInput: PipelineTagInput
+      if (isControlledTagCode(rawCode)) {
+        rawInput = {
+          kind: 'controlled',
+          code: rawCode as `${ControlledTagPrefix}${string}`,
+          confidence,
+          viaParentCode: row.via_parent_code || undefined,
           parentCodes: row.via_parent_code ? [row.via_parent_code] : undefined,
-          codePath: row.code_path,
-          // 模型 B 已无 name_path 物化列：展示名置空交下游按 code_path 拆段实时译名
-          namePath: '',
+          codePath: row.code_path || undefined,
           depth: typeof row.depth === 'number' ? row.depth : undefined,
           group: row.tag_group || 'fused'
+        }
+      } else if (
+        rawCode.startsWith('_ext.') ||
+        rawCode.startsWith('user.') ||
+        rawCode.startsWith('custom.')
+      ) {
+        const originLabel = typeof row.tag_name === 'string' ? row.tag_name.trim() : ''
+        if (!originLabel) continue
+        rawInput = {
+          kind: 'ext',
+          code: rawCode as `${PrivateTagPrefix}${string}`,
+          originLabel,
+          originLocale: typeof row.origin_locale === 'string' ? row.origin_locale : 'und',
+          confidence,
+          viaParentCode: row.via_parent_code || undefined,
+          parentCodes: row.via_parent_code ? [row.via_parent_code] : undefined,
+          codePath: row.code_path || undefined,
+          depth: typeof row.depth === 'number' ? row.depth : undefined,
+          group: row.tag_group || 'fused'
+        }
+      } else {
+        continue
+      }
+
+      try {
+        const normalized = normalizeAndAssertPipelineTagInput(rawInput)
+        currentTags.push({
+          ...(normalized.kind === 'ext'
+            ? { tagName: normalized.originLabel, originLocale: normalized.originLocale }
+            : {}),
+          confidence: normalized.confidence ?? confidence,
+          tagCode: normalized.code,
+          code: normalized.code,
+          viaParentCode: normalized.viaParentCode,
+          parentCodes: normalized.parentCodes,
+          codePath: normalized.codePath,
+          // 模型 B 已无 name_path 物化列：展示名置空交下游按 code_path 拆段实时译名
+          namePath: '',
+          depth: normalized.depth,
+          group: (normalized.group as any) || 'fused'
         })
+      } catch (normErr) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] GPU阶段回捞存量标签未通过归一化校验 (code=${rawCode}):`,
+          normErr
+        )
       }
     }
     preflightContext.groundTruthTags = currentTags

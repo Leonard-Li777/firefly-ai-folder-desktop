@@ -1,9 +1,20 @@
-import { DIMENSION_CODES, LogCategory, getCanonicalConceptName, logger } from '@firefly/shared'
+import {
+  DIMENSION_CODES,
+  LogCategory,
+  isControlledTagCode,
+  logger,
+  type ControlledTagPrefix,
+  type PrivateTagPrefix
+} from '@firefly/shared'
 import {
   TagReconciliationArbiter,
+  normalizeAndAssertPipelineTagInput,
   preResolveControlledCandidates,
-  resolveControlledTagCode
+  resolveControlledTagCode,
+  type NormalizedPipelineTagInput,
+  type PipelineTagInput
 } from '@firefly/core-engine'
+import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
 import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
 import {
   mergePerceptionIntoContentMeta,
@@ -389,46 +400,83 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
       )
     }
 
-    const groundTruthTags: Array<{
-      tagName: string
-      confidence: number
-      tagCode: string
-      code: string
-      viaParentCode?: string
-      viaParentName?: string
-      parentCodes?: string[]
-      group: 'visual'
-    }> = []
+    const normalizedTags: NormalizedPipelineTagInput[] = []
+    const addedCodes: string[] = []
+    const fallbackLabelsByCode = new Map<string, string>()
 
     for (const candidate of admitted) {
-      const resolvedCode = candidate.code || resolveCode(candidate.tagName)
+      const resolvedCode = (candidate.code || resolveCode(candidate.tagName) || '')
+        .trim()
+        .toLowerCase()
       if (!resolvedCode || existingTagCodes.has(resolvedCode)) continue
-      existingTagCodes.add(resolvedCode)
-      const canonicalName = getCanonicalConceptName(resolvedCode) || candidate.tagName
       const viaParentCode = candidate.viaParentCode || candidate.parentCodes?.[0]
-      groundTruthTags.push({
-        tagName: canonicalName,
-        confidence: Math.min(0.95, Number(candidate.maxConfidence.toFixed(3))),
-        tagCode: resolvedCode,
-        code: resolvedCode,
-        viaParentCode,
-        viaParentName: viaParentCode ? getCanonicalConceptName(viaParentCode) : undefined,
-        parentCodes: candidate.parentCodes,
-        group: 'visual'
-      })
+      const confidence = Math.min(0.95, Number(candidate.maxConfidence.toFixed(3)))
+
+      let rawInput: PipelineTagInput
+      if (isControlledTagCode(resolvedCode)) {
+        rawInput = {
+          kind: 'controlled',
+          code: resolvedCode as `${ControlledTagPrefix}${string}`,
+          confidence,
+          viaParentCode,
+          parentCodes: candidate.parentCodes,
+          group: 'visual'
+        }
+      } else if (
+        resolvedCode.startsWith('_ext.') ||
+        resolvedCode.startsWith('user.') ||
+        resolvedCode.startsWith('custom.')
+      ) {
+        if (!candidate.tagName || !candidate.tagName.trim()) continue
+        rawInput = {
+          kind: 'ext',
+          code: resolvedCode as `${PrivateTagPrefix}${string}`,
+          originLabel: candidate.tagName,
+          originLocale: language,
+          confidence,
+          viaParentCode,
+          parentCodes: candidate.parentCodes,
+          group: 'visual'
+        }
+      } else {
+        continue
+      }
+
+      try {
+        const normalized = normalizeAndAssertPipelineTagInput(rawInput)
+        existingTagCodes.add(normalized.code)
+        normalizedTags.push(normalized)
+        addedCodes.push(normalized.code)
+        if (candidate.tagName && candidate.tagName.trim()) {
+          fallbackLabelsByCode.set(normalized.code, candidate.tagName.trim())
+        }
+      } catch (normErr) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[视频补全标签聚合] 非法标签输入已拦截跳过 (file=${fileFingerprint}, code=${resolvedCode}):`,
+          normErr
+        )
+      }
     }
 
-    if (groundTruthTags.length > 0) {
+    if (normalizedTags.length > 0) {
       try {
-        TagReconciliationArbiter.reconcileAndSave({
+        TagReconciliationArbiter.reconcileAndSaveNormalized({
           db,
           fileFingerprint,
-          groundTruthTags,
+          groundTruthTags: normalizedTags,
           clearTagGroups: [],
           language,
           resolveControlledCode: input.resolveControlledCode
         })
-        tagsAdded = groundTruthTags.map(t => t.tagName)
+        const displayMap = resolveTagDisplayNamesSSOT(db, addedCodes, language)
+        tagsAdded = addedCodes
+          .map(code => {
+            const resolved = displayMap[code]
+            if (resolved && resolved !== code) return resolved
+            return fallbackLabelsByCode.get(code) || resolved || code
+          })
+          .filter(Boolean)
       } catch (err) {
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,

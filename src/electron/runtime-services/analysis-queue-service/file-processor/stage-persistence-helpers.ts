@@ -1,11 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import {
-  LogCategory,
-  logger,
-  getCanonicalConceptName,
-  normalizeFileExtension
-} from '@firefly/shared'
+import { LogCategory, logger, normalizeFileExtension } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { databaseService } from '../../database/database-service'
 import { decompressText } from '../../../utils/text-compressor'
@@ -245,26 +240,19 @@ export async function applyEffectiveNamingTemplatePostReconciliation(params: {
 
     const targetLocale =
       ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-    const isZh = targetLocale.toLowerCase().startsWith('zh')
 
     const dimensionTags: Record<string, string> = {
       ...(dimResult?.dimensionTags || (dimResult?.dimensions ? dimResult.dimensions : {}))
     }
+    const displayNameMap =
+      tagsRows.length > 0
+        ? databaseService.resolveTagDisplayNames(
+            tagsRows.map(tr => tr.tag_code),
+            targetLocale
+          )
+        : {}
     tagsRows.forEach(tr => {
-      let name = tr.name || ''
-      if (!name && tr.tag_code) {
-        if (isZh) {
-          name = getCanonicalConceptName(tr.tag_code) || ''
-        }
-        if (!name) {
-          const map = databaseService.resolveTagDisplayNames([tr.tag_code], targetLocale)
-          name = map[tr.tag_code] || ''
-        }
-        if (!name || name === tr.tag_code) {
-          const parts = tr.tag_code.split('.')
-          name = parts[parts.length - 1] || tr.tag_code
-        }
-      }
+      const name = displayNameMap[tr.tag_code] || tr.name || ''
       if (tr.dimension_code && name) {
         dimensionTags[tr.dimension_code] = name
       }
@@ -283,7 +271,10 @@ export async function applyEffectiveNamingTemplatePostReconciliation(params: {
       qualityScore: processResult?.qualityScore,
       tags:
         tagsRows.length > 0
-          ? tagsRows.map(tr => ({ dimensionName: tr.dimension_code, tagValue: tr.name }))
+          ? tagsRows.map(tr => ({
+              dimensionName: tr.dimension_code,
+              tagValue: displayNameMap[tr.tag_code] || tr.name || ''
+            }))
           : dimResult?.tags || [],
       dimensionTags,
       metadata: processResult?.metadata,
