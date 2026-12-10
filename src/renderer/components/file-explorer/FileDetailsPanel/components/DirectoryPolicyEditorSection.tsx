@@ -30,7 +30,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   onOpenImportModal
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
-  // 将数据库中可能以中文落盘的内置 {TAG:...}/{META:...} 维度名按当前界面语言实时本地化显示
+  // 将受控 code（如 {TAG:builtin.file_type}）直接查表显示为规范中文维度名，并剥离末尾扩展名占位符
   const localizeTemplateSlots = (raw: string): string =>
     localizeNamingTemplateSlots(raw, { stripExtension: true })
   const [effectiveConfig, setEffectiveConfig] = useState<DirectoryContextAnalysis | null>(
@@ -120,6 +120,9 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     setSaving(true)
     try {
       await window.electronAPI?.updateDirectoryContextAnalysis?.(dirPath, payload)
+      if (payload.namingTemplate !== undefined) {
+        setTemplateDraft(localizeTemplateSlots(payload.namingTemplate))
+      }
       toast.success(t('目录规则已保存'))
       if (options?.checkTemplateBatch) await refreshEligibleCount()
       onSaved?.()
