@@ -90,6 +90,8 @@ export function formatPolicyFieldError(
       return t('附加属性模板包含系统不允许的文件名字符或保留词')
     case 'INVALID_TEMPLATE_PLACEHOLDER':
       return t('包含不支持的占位符写法')
+    case 'TEMPLATE_UNKNOWN_TAG_DIMENSION':
+      return t('附加属性模板中的维度标签未匹配到系统受控编码')
     case 'TEMPLATE_TOO_LONG':
       return t('附加属性模板过长或占位符过多')
     case 'STRATEGY_FORBIDDEN_PATTERN':

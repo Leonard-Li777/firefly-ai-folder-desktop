@@ -711,8 +711,17 @@ export class DirectoryContextService {
       }
 
       if (updates.namingTemplate !== undefined) {
-        setPairs.push(['$.namingTemplate', updates.namingTemplate])
-        setPairs.push(['$.customConfigSnapshot.namingTemplate', updates.namingTemplate])
+        const trimmedTemplate = updates.namingTemplate.trim()
+        let normalizedTemplate = ''
+        if (trimmedTemplate) {
+          const check = validateNamingTemplateField(trimmedTemplate)
+          if (!check.valid) {
+            throw new Error(`Invalid namingTemplate: ${check.errorCode || 'INVALID_TEMPLATE'}`)
+          }
+          normalizedTemplate = check.value
+        }
+        setPairs.push(['$.namingTemplate', normalizedTemplate])
+        setPairs.push(['$.customConfigSnapshot.namingTemplate', normalizedTemplate])
         if (
           !isRoot &&
           nextInherit.namingTemplate === 'inherit' &&
