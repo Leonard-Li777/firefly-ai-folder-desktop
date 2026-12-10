@@ -4,7 +4,8 @@ import type {
   HardwareInfo,
   WorkspaceConfigIntent,
   IFilterRule,
-  RecommendReasonCode
+  RecommendReasonCode,
+  DirectoryProbeStats
 } from '@firefly/types'
 import type { LucideIcon } from 'lucide-react'
 
@@ -34,24 +35,8 @@ export interface WorkspaceSetupWizardProps {
   hideHeader?: boolean
 }
 
-/** 目录嗅探画像统计结构 */
-export interface ProfileStats {
-  totalSampled: number
-  docCount: number
-  imageCount: number
-  videoCount: number
-  otherCount: number
-  installerCount?: number
-  archiveCount?: number
-  shortcutCount?: number
-  audioCount?: number
-  countsByExt?: Record<string, number>
-  extensionCounts?: Record<string, number>
-  categoryCounts?: Record<string, number>
-  topExtensions: Array<{ ext: string; count: number }>
-  durationMs: number
-  hitTimeBudget: boolean
-}
+/** 目录嗅探画像统计结构（收敛复用 @firefly/types DirectoryProbeStats） */
+export type ProfileStats = DirectoryProbeStats
 
 export interface DirectoryProfileResult {
   detectedIntent: WorkspaceConfigIntent

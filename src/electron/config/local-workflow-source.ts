@@ -1123,16 +1123,18 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.prproj': 0.1429,
-      '.drp': 0.1429,
-      '.aep': 0.1429,
-      '.fcpxml': 0.1429,
-      '.mp4': 0.0714,
-      '.mov': 0.0714,
-      '.mkv': 0.0714,
-      '.wav': 0.0714,
-      '.cube': 0.0714,
-      '.srt': 0.0714
+      '.prproj': 0.13,
+      '.drp': 0.13,
+      '.aep': 0.13,
+      '.fcpxml': 0.13,
+      '.mp4': 0.12,
+      '.mov': 0.1,
+      '.mkv': 0.06,
+      '.wav': 0.06,
+      '.cube': 0.05,
+      '.srt': 0.05,
+      '.jpg': 0.02,
+      '.png': 0.02
     },
     customIncludeRules: [
       {
@@ -1202,6 +1204,20 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.video-production-common-6',
         type: 'extension',
         value: '.srt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-common-7',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.video-production-common-8',
+        type: 'extension',
+        value: '.png',
         isActive: true,
         isSystem: true
       }
@@ -1644,30 +1660,19 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     extensionWeights: {
-      '.aep': 0.2,
-      '.prproj': 0.2,
-      '.mp4': 0.1,
-      '.png': 0.1,
-      '.jpg': 0.1,
-      '.mov': 0.1,
-      '.docx': 0.1,
-      '.psd': 0.1
+      '.mp4': 0.36,
+      '.mov': 0.08,
+      '.jpg': 0.14,
+      '.png': 0.12,
+      '.srt': 0.08,
+      '.wav': 0.06,
+      '.mp3': 0.06,
+      '.docx': 0.04,
+      '.psd': 0.02,
+      '.aep': 0.02,
+      '.prproj': 0.02
     },
     customIncludeRules: [
-      {
-        id: 'builtin.workflow.newmedia-content-exclusive-1',
-        type: 'extension',
-        value: '.aep',
-        isActive: true,
-        isSystem: true
-      },
-      {
-        id: 'builtin.workflow.newmedia-content-exclusive-2',
-        type: 'extension',
-        value: '.prproj',
-        isActive: true,
-        isSystem: true
-      },
       {
         id: 'builtin.workflow.newmedia-content-common-1',
         type: 'extension',
@@ -1707,6 +1712,41 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         id: 'builtin.workflow.newmedia-content-common-6',
         type: 'extension',
         value: '.psd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-common-7',
+        type: 'extension',
+        value: '.aep',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-common-8',
+        type: 'extension',
+        value: '.prproj',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-common-9',
+        type: 'extension',
+        value: '.srt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-common-10',
+        type: 'extension',
+        value: '.wav',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.newmedia-content-common-11',
+        type: 'extension',
+        value: '.mp3',
         isActive: true,
         isSystem: true
       }
@@ -4425,7 +4465,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.pm-product-workflow-exclusive-5',
+        id: 'builtin.workflow.pm-product-workflow-common-17',
         type: 'extension',
         value: '.fig',
         isActive: true,
@@ -6165,28 +6205,28 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.pptx': 0.11,
+      '.pptx': 0.13,
       '.ppt': 0.03,
-      '.pdf': 0.09,
-      '.docx': 0.06,
+      '.pdf': 0.1,
+      '.docx': 0.07,
       '.doc': 0.02,
       '.xlsx': 0.06,
       '.xls': 0.02,
       '.csv': 0.02,
-      '.psd': 0.08,
-      '.ai': 0.05,
+      '.psd': 0.05,
+      '.ai': 0.03,
       '.eps': 0.01,
-      '.cdr': 0.02,
+      '.cdr': 0.01,
       '.indd': 0.01,
       '.svg': 0.02,
-      '.jpg': 0.07,
+      '.jpg': 0.08,
       '.jpeg': 0.03,
       '.png': 0.06,
       '.gif': 0.01,
       '.webp': 0.01,
       '.tif': 0.02,
       '.tiff': 0.01,
-      '.mp4': 0.05,
+      '.mp4': 0.06,
       '.mov': 0.02,
       '.avi': 0.01,
       '.aep': 0.01,
@@ -6277,14 +6317,14 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.marketing-campaign-imc-exclusive-2',
+        id: 'builtin.workflow.marketing-campaign-imc-common-28',
         type: 'extension',
         value: '.cdr',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.marketing-campaign-imc-exclusive-3',
+        id: 'builtin.workflow.marketing-campaign-imc-common-29',
         type: 'extension',
         value: '.indd',
         isActive: true,
@@ -6368,14 +6408,14 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.marketing-campaign-imc-exclusive-4',
+        id: 'builtin.workflow.marketing-campaign-imc-common-30',
         type: 'extension',
         value: '.aep',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.marketing-campaign-imc-exclusive-5',
+        id: 'builtin.workflow.marketing-campaign-imc-common-31',
         type: 'extension',
         value: '.prproj',
         isActive: true,
@@ -7542,18 +7582,18 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
     extensionWeights: {
-      '.pdf': 0.2,
-      '.docx': 0.1,
+      '.pdf': 0.23,
+      '.docx': 0.13,
       '.doc': 0.02,
-      '.xlsx': 0.08,
+      '.xlsx': 0.1,
       '.xls': 0.01,
       '.pptx': 0.03,
       '.md': 0.02,
       '.txt': 0.02,
-      '.psd': 0.07,
-      '.ai': 0.05,
-      '.fig': 0.04,
-      '.indd': 0.02,
+      '.psd': 0.05,
+      '.ai': 0.03,
+      '.fig': 0.01,
+      '.indd': 0.01,
       '.svg': 0.02,
       '.png': 0.08,
       '.jpg': 0.06,
@@ -7637,14 +7677,14 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.freelance-business-delivery-exclusive-1',
+        id: 'builtin.workflow.freelance-business-delivery-common-21',
         type: 'extension',
         value: '.fig',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.freelance-business-delivery-exclusive-2',
+        id: 'builtin.workflow.freelance-business-delivery-common-22',
         type: 'extension',
         value: '.indd',
         isActive: true,
@@ -16394,22 +16434,24 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     icon_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     extensionWeights: {
-      '.png': 0.48,
-      '.jpg': 0.36,
-      '.gif': 0.08,
-      '.mp4': 0.05,
-      '.mov': 0.03
+      '.png': 0.36,
+      '.jpg': 0.22,
+      '.webp': 0.06,
+      '.gif': 0.06,
+      '.mp4': 0.18,
+      '.mkv': 0.06,
+      '.mov': 0.06
     },
     customIncludeRules: [
       {
-        id: 'builtin.workflow.screenshots-screenrecord-vault-exclusive-1',
+        id: 'builtin.workflow.screenshots-screenrecord-vault-common-10',
         type: 'extension',
         value: '.png',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.screenshots-screenrecord-vault-exclusive-2',
+        id: 'builtin.workflow.screenshots-screenrecord-vault-common-11',
         type: 'extension',
         value: '.jpg',
         isActive: true,
@@ -17029,7 +17071,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     },
     customIncludeRules: [
       {
-        id: 'builtin.workflow.scanned-documents-vault-exclusive-1',
+        id: 'builtin.workflow.scanned-documents-vault-common-9',
         type: 'extension',
         value: '.pdf',
         isActive: true,
@@ -18018,7 +18060,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.career-jobhunt-portfolio-exclusive-1',
+        id: 'builtin.workflow.career-jobhunt-portfolio-common-8',
         type: 'extension',
         value: '.pptx',
         isActive: true,
@@ -18141,7 +18183,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.online-course-production-exclusive-1',
+        id: 'builtin.workflow.online-course-production-common-8',
         type: 'extension',
         value: '.mkv',
         isActive: true,
@@ -18155,7 +18197,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.online-course-production-exclusive-2',
+        id: 'builtin.workflow.online-course-production-common-9',
         type: 'extension',
         value: '.pptx',
         isActive: true,
@@ -18183,21 +18225,21 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.online-course-production-exclusive-3',
+        id: 'builtin.workflow.online-course-production-common-10',
         type: 'extension',
         value: '.srt',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.online-course-production-exclusive-4',
+        id: 'builtin.workflow.online-course-production-common-11',
         type: 'extension',
         value: '.wav',
         isActive: true,
         isSystem: true
       },
       {
-        id: 'builtin.workflow.online-course-production-exclusive-5',
+        id: 'builtin.workflow.online-course-production-common-12',
         type: 'extension',
         value: '.mp3',
         isActive: true,
@@ -18332,7 +18374,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.livestream-creator-ops-exclusive-2',
+        id: 'builtin.workflow.livestream-creator-ops-common-8',
         type: 'extension',
         value: '.csv',
         isActive: true,
@@ -18346,7 +18388,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.livestream-creator-ops-exclusive-3',
+        id: 'builtin.workflow.livestream-creator-ops-common-9',
         type: 'extension',
         value: '.psd',
         isActive: true,
@@ -18816,7 +18858,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
         isSystem: true
       },
       {
-        id: 'builtin.workflow.study-tour-camp-organizer-exclusive-1',
+        id: 'builtin.workflow.study-tour-camp-organizer-common-9',
         type: 'extension',
         value: '.pptx',
         isActive: true,
