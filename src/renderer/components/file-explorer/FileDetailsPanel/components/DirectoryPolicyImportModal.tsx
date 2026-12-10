@@ -12,6 +12,7 @@ import {
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
+import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
 import { openExternalLink } from '../../../../lib/external-link'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
@@ -485,7 +486,9 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                           <span>{label}</span>
                         </label>
                         <div className="font-mono text-[11px] break-all text-foreground/90 bg-background/70 rounded-lg px-2 py-1 border border-border/40">
-                          {field.value}
+                          {fieldKey === 'namingTemplate'
+                            ? localizeNamingTemplateSlots(field.value)
+                            : field.value}
                         </div>
                         {!field.valid && (
                           <div className="text-[11px] text-destructive">

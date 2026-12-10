@@ -367,8 +367,15 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     const saveButtons = screen.getAllByRole('button', { name: '保存' })
     const templateSaveBtn = saveButtons[0]
 
-    // 1. 输入未知维度 -> toast.error 且绝不调用保存
+    // 1. 输入未知维度或具体标签值（非 dimension） -> toast.error 且绝不调用保存
     fireEvent.change(templateInput, { target: { value: '[{TAG:不存在维度}]{SMART_NAME}' } })
+    fireEvent.click(templateSaveBtn)
+
+    expect(toast.error).toHaveBeenCalled()
+    expect(mockUpdateDirectoryContextAnalysis).not.toHaveBeenCalled()
+
+    vi.mocked(toast.error).mockClear()
+    fireEvent.change(templateInput, { target: { value: '[{TAG:4K}]{SMART_NAME}' } })
     fireEvent.click(templateSaveBtn)
 
     expect(toast.error).toHaveBeenCalled()
@@ -383,6 +390,64 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     await waitFor(() => {
       expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\docs', {
         namingTemplate: '[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}'
+      })
+    })
+
+    // 3. 输入合法 code 且带尾随 .pdf -> 保存剥离扩展名，输入框同步回显为规范中文
+    fireEvent.change(templateInput, {
+      target: { value: '[{TAG:builtin.file_type}]{SMART_NAME}.pdf' }
+    })
+    fireEvent.click(templateSaveBtn)
+
+    await waitFor(() => {
+      expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\docs', {
+        namingTemplate: '[{TAG:builtin.file_type}]{SMART_NAME}'
+      })
+      expect(templateInput.value).toBe('[{TAG:文件类型}]{SMART_NAME}')
+    })
+  })
+
+  it('AI 导入弹窗解析含 {TAG:文件用途} 的规则包时：预览卡片查表显示中文、保存落库为受控 code', async () => {
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 1,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'ready',
+        dataSource: 'db',
+        isSampled: false,
+        totalFileCount: 5,
+        analyzedFileCount: 5,
+        fileTypeDistribution: { document: 5 },
+        topTags: [],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath={'D:\\docs'} />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(await screen.findByTestId('open-policy-import-btn'))
+    const textarea = screen.getByTestId('policy-import-textarea')
+    fireEvent.change(textarea, {
+      target: {
+        value: '```json\n{"namingTemplate":"[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}"}\n```'
+      }
+    })
+
+    // 预览卡片查表显示中文，不裸露 builtin.file_purpose
+    expect(screen.getByText('[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}')).toBeDefined()
+    expect(screen.queryByText(/builtin\.file_purpose/)).toBeNull()
+
+    // 点击应用 -> 落库为受控 code
+    fireEvent.click(screen.getByTestId('policy-import-apply-btn'))
+    await waitFor(() => {
+      expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\docs', {
+        namingTemplate: '[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}'
       })
     })
   })
