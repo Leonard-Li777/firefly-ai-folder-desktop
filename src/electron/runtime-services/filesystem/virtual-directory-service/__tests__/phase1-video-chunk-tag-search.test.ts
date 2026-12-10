@@ -219,8 +219,8 @@ describe('Phase 1 纯本地 SQLite 视频切片标签搜索（file_chunk_tags）
       `INSERT INTO file_tags_private (code, name, origin_locale)
        VALUES ('_ext.discount.12345678', '100%纯棉', 'zh-CN'),
               ('_ext.noise.87654321', '1000纯棉', 'zh-CN'),
-              ('_ext.proj.abcdef12', 'proj_alpha', 'en-US'),
-              ('_ext.projnoise.fedcba21', 'projXalpha', 'en-US')`
+              ('_ext.proj.abcdef12', 'a_b', 'en-US'),
+              ('_ext.projnoise.fedcba21', 'aXb', 'en-US')`
     ).run()
     db.prepare(
       `INSERT INTO file_chunk_tags (file_fingerprint, chunk_index, tag_code, via_parent_code, confidence, source, start_sec, end_sec)
@@ -243,7 +243,7 @@ describe('Phase 1 纯本地 SQLite 视频切片标签搜索（file_chunk_tags）
 
     const underscoreHits = queryVideoChunkTagCandidates(
       db,
-      'proj_alpha',
+      'a_b',
       ['wf.workspace_id = ?'],
       [1],
       100,
