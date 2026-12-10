@@ -10,6 +10,10 @@ vi.mock('../../../config/config-orchestrator', () => ({
 }))
 
 import { concept } from '@firefly/shared'
+import {
+  setActiveControlledPreResolveHooks,
+  getActiveControlledPreResolveHooks
+} from '@firefly/core-engine'
 import { GENESIS_V1_SCHEMA } from '../database'
 import { FileDao } from '../dao/file-dao'
 import { DatabaseService, databaseService } from '../database-service'
@@ -207,9 +211,11 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     const offlineTag = enTags.find(t => t.tagCode === offlineCode)
     const hashTag = enTags.find(t => t.tagCode === hashBuiltinCode)
 
+    // Code-First v1.8.2：file_chunk_tags 已去 tag_name，Egress 仅走 resolveTagDisplayNamesSSOT，
+    // en-US 未命中的受控码必须保留原 code（永不回退中文，以便触发 50ms 读修复微批）
     expect(yakTag?.tagName).toBe('yak')
-    expect(offlineTag?.tagName).toBe('山路')
-    expect(hashTag?.tagName).toBe('自定义概念')
+    expect(offlineTag?.tagName).toBe(offlineCode)
+    expect(hashTag?.tagName).toBe(hashBuiltinCode)
   })
 
   it('ensureActiveControlledCodesHydrated 将 file_chunk_tags 中的受控码纳入切语言差集补译', async () => {
@@ -507,5 +513,129 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     ).run()
     const afterCorruptMeta = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1')
     expect(afterCorruptMeta.length).toBeGreaterThan(0)
+  })
+
+  it('Ticket 05: 同码多父级/多 source 共存、零长度单帧按 [startSec, endSec) 原子替换不误删右端点、私有词与孤儿解析及提交后 hook 上报', () => {
+    const persistedBatches: string[][] = []
+    const prevHooks = getActiveControlledPreResolveHooks()
+    setActiveControlledPreResolveHooks({
+      onControlledCodesPersisted: codes => persistedBatches.push(codes)
+    })
+
+    try {
+      // 准备私有词表：正常 _ext 与孤儿 _ext.h_*
+      db.prepare(
+        `INSERT INTO file_tags_private (code, name, origin_locale)
+         VALUES ('_ext.brand.12345678', '萤火品牌', 'zh-CN')`
+      ).run()
+
+      // 1. 同 (chunk_index, tag_code) 多 via_parent_code（含 ''）与多 source 共存 + 零长度单帧切片 (10,10) + 右端点邻接切片 (300,304)
+      fileDao.replaceVideoChunksInRange(
+        'fp_vid_chunk_1',
+        [
+          {
+            fileFingerprint: 'fp_vid_chunk_1',
+            chunkIndex: 0,
+            startSec: 10,
+            endSec: 10, // 零长度单帧切片
+            repPtsSec: 10,
+            meta: {
+              visual_tags: [
+                {
+                  code: 'omw.02084071.n',
+                  via_parent_code: null,
+                  confidence: 0.85,
+                  source: 'asr'
+                },
+                {
+                  code: 'omw.02084071.n',
+                  via_parent_code: 'builtin.animal',
+                  confidence: 0.85,
+                  source: 'visual'
+                },
+                {
+                  code: '_ext.brand.12345678',
+                  confidence: 0.9,
+                  source: 'text'
+                },
+                {
+                  code: '_ext.h_deadbeef',
+                  confidence: 0.9,
+                  source: 'text'
+                }
+              ]
+            },
+            samplingIntervalSeconds: 2.0
+          },
+          {
+            fileFingerprint: 'fp_vid_chunk_1',
+            chunkIndex: 3000,
+            startSec: 300, // 右端点 start_sec === endSec
+            endSec: 304,
+            repPtsSec: 302,
+            meta: {
+              visual_tags: [
+                {
+                  code: 'omw.02084071.n',
+                  via_parent_code: '',
+                  confidence: 0.92,
+                  source: 'visual'
+                }
+              ]
+            },
+            samplingIntervalSeconds: 2.0
+          }
+        ],
+        0,
+        600
+      )
+
+      // 事务提交后仅上报受控码，不包含 _ext.*
+      expect(persistedBatches).toHaveLength(1)
+      expect(persistedBatches[0]).toEqual(['omw.02084071.n'])
+
+      // 同码多 (via_parent_code, source) 独立行均成功共存（chunk 0 有 4 行 + chunk 3000 有 1 行 = 5 行）
+      const rawBefore = fileDao.getVideoChunkTags('fp_vid_chunk_1')
+      expect(rawBefore).toHaveLength(5)
+      expect(rawBefore.every(r => !('tagName' in r))).toBe(true)
+
+      // 聚合层同片决胜：chunk 0 中 visual (0.85, builtin.animal) 胜过 asr (0.85, '')；跨片 chunk 3000 (0.92, '') 胜出
+      const agg = fileDao.getAggregatedVideoChunkTags('fp_vid_chunk_1', {
+        minFrequency: 1,
+        minConfidence: 0
+      })
+      const dogAgg = agg.find(a => a.tagCode === 'omw.02084071.n')!
+      expect(dogAgg.viaParentCode).toBe('')
+      expect('tagName' in dogAgg).toBe(false)
+
+      // Egress 出口：私有词返回 file_tags_private.name，孤儿 _ext.h_* 保留 ''（不回退原码）
+      const svc = Object.create(DatabaseService.prototype) as DatabaseService & {
+        _db: Database.Database
+        fileDao: FileDao
+        currentLanguage: string
+        ensureInitialized: () => void
+      }
+      svc._db = db
+      svc.fileDao = fileDao
+      svc.currentLanguage = 'en-US'
+      svc.ensureInitialized = () => {}
+
+      const egress = svc.getVideoChunkTagsByFilePath('D:\\videos\\trip.mp4', {
+        minFrequency: 1,
+        minConfidence: 0,
+        locale: 'en-US'
+      })
+      expect(egress.find(e => e.tagCode === '_ext.brand.12345678')?.tagName).toBe('萤火品牌')
+      expect(egress.find(e => e.tagCode === '_ext.h_deadbeef')?.tagName).toBe('')
+
+      // 2. replaceVideoChunksInRange([0, 300)) 必须清除零长度单帧 chunk 0 (10,10)，但严禁误删右端点 chunk 3000 (300,304)
+      fileDao.replaceVideoChunksInRange('fp_vid_chunk_1', [], 0, 300)
+      const rawAfter = fileDao.getVideoChunkTags('fp_vid_chunk_1')
+      expect(rawAfter).toHaveLength(1)
+      expect(rawAfter[0].chunkIndex).toBe(3000)
+      expect(rawAfter[0].startSec).toBe(300)
+    } finally {
+      setActiveControlledPreResolveHooks(prevHooks)
+    }
   })
 })

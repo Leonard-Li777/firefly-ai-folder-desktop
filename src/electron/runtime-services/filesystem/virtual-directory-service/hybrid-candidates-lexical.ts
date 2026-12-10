@@ -18,6 +18,7 @@ import {
   logger,
   CONTROLLED_CONCEPTS,
   analyzeSearchQuery,
+  escapeLikeLiteral,
   getSearchStopwordsSet
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -318,10 +319,10 @@ const MAX_CHUNK_TAG_SLICES_PER_VIDEO = 12
 const CJK_CHAR_RE = /[\u3400-\u9fff\uf900-\ufaff]/
 
 /**
- * Phase 1 纯本地 SQLite 视频切片标签检索（`file_chunk_tags`）：
- * 命中 `tag_aliases`（按当前语言反查受控码）、`CONTROLLED_CONCEPTS` 静态字典或 `file_chunk_tags.tag_name`，
- * 直接返回命中的视频指纹及对应切片时间戳（`matchedChunk` / `matchedChunks`），
- * 使视频画面时间轴标签在 Phase 1 毫秒级首屏即可搜到并在搜索卡片中展示对应切片。
+ * Phase 1 纯本地 SQLite 视频切片标签检索（`file_chunk_tags` / Code-First v1.8.2）：
+ * 通过列对齐 `UNION ALL` + `WHERE EXISTS` 半连接去重，分别从 `tag_aliases`（按当前语言反查受控码）
+ * 与 `file_tags_private`（私有标签名）召回目标视频指纹及切片时间戳（`matchedChunk` / `matchedChunks`），
+ * 彻底消除同码多别名 JOIN 笛卡尔膨胀，并用 `escapeLikeLiteral` + `ESCAPE '\'` 安全转义通配符。
  */
 export function queryVideoChunkTagCandidates(
   db: Database.Database,
@@ -369,9 +370,9 @@ export function queryVideoChunkTagCandidates(
       if (code) exactCodes.add(code)
     }
 
-    const patterns = safeTokens.map(token => `%${token.replace(/([%_\\])/g, '\\$1')}%`)
-    const aliasLike = safeTokens.map(() => "lemma LIKE ? ESCAPE '\\'").join(' OR ')
-    const tagNameLike = safeTokens.map(() => "fct.tag_name LIKE ? ESCAPE '\\'").join(' OR ')
+    const patterns = safeTokens.map(token => `%${escapeLikeLiteral(token)}%`)
+    const aliasLike = safeTokens.map(() => "ta.lemma LIKE ? ESCAPE '\\'").join(' OR ')
+    const privateNameLike = safeTokens.map(() => "ftp.name LIKE ? ESCAPE '\\'").join(' OR ')
     const exactCodeList = Array.from(exactCodes)
     const exactCodeClause =
       exactCodeList.length > 0
@@ -385,38 +386,71 @@ export function queryVideoChunkTagCandidates(
       .prepare(
         `
         SELECT
-          fct.file_fingerprint AS file_fingerprint,
-          fct.chunk_index AS chunk_index,
-          fct.start_sec AS start_sec,
-          fct.end_sec AS end_sec,
-          fct.confidence AS confidence,
-          COALESCE(fvc.rep_pts_sec, fct.start_sec) AS rep_pts_sec
-        FROM file_chunk_tags fct
-        JOIN workspace_files wf ON wf.file_fingerprint = fct.file_fingerprint
-        LEFT JOIN file_video_chunks fvc
-          ON fvc.file_fingerprint = fct.file_fingerprint
-         AND fvc.chunk_index = fct.chunk_index
-        WHERE (
-          fct.tag_code IN (
-            SELECT tag_code FROM tag_aliases WHERE locale = ? AND (${aliasLike})
+          matched.file_fingerprint AS file_fingerprint,
+          matched.chunk_index AS chunk_index,
+          matched.tag_code AS tag_code,
+          matched.via_parent_code AS via_parent_code,
+          matched.source AS source,
+          matched.start_sec AS start_sec,
+          matched.end_sec AS end_sec,
+          matched.confidence AS confidence,
+          COALESCE(fvc.rep_pts_sec, matched.start_sec) AS rep_pts_sec
+        FROM (
+          SELECT
+            fct.file_fingerprint,
+            fct.chunk_index,
+            fct.tag_code,
+            fct.via_parent_code,
+            fct.source,
+            fct.start_sec,
+            fct.end_sec,
+            fct.confidence
+          FROM file_chunk_tags fct
+          WHERE (
+            EXISTS (
+              SELECT 1 FROM tag_aliases ta
+              WHERE ta.tag_code = fct.tag_code AND ta.locale = ? AND (${aliasLike})
+            )${exactCodeClause}
           )
-          OR (${tagNameLike})${exactCodeClause}
-        )
+          UNION ALL
+          SELECT
+            fct.file_fingerprint,
+            fct.chunk_index,
+            fct.tag_code,
+            fct.via_parent_code,
+            fct.source,
+            fct.start_sec,
+            fct.end_sec,
+            fct.confidence
+          FROM file_chunk_tags fct
+          WHERE EXISTS (
+            SELECT 1 FROM file_tags_private ftp
+            WHERE ftp.code = fct.tag_code AND (${privateNameLike})
+          )
+        ) matched
+        JOIN workspace_files wf ON wf.file_fingerprint = matched.file_fingerprint
+        LEFT JOIN file_video_chunks fvc
+          ON fvc.file_fingerprint = matched.file_fingerprint
+         AND fvc.chunk_index = matched.chunk_index
+        WHERE 1=1
         ${extraWhere}
-        ORDER BY fct.confidence DESC, fct.start_sec ASC
+        ORDER BY matched.confidence DESC, matched.start_sec ASC
         LIMIT ?
       `
       )
       .all(
         aliasLocale,
         ...patterns,
-        ...patterns,
         ...exactCodeList,
+        ...patterns,
         ...queryParams,
         rowLimit
       ) as Array<{
       file_fingerprint: string
       chunk_index: number
+      tag_code: string
+      via_parent_code: string
+      source: string
       start_sec: number
       end_sec: number
       confidence: number
