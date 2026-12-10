@@ -906,18 +906,27 @@ export class AnalysisQueueService {
     systemHealthService.updateMonitoringInterval(300000)
     cloudSyncWorker.updateInterval(300000)
     await updateVirtualDirectoriesAfterQueueCompletion()
-    // #62：主队列自然排空后，在后台空闲窗口异步预计算并物化泛维度标签聚类与维度树快照至 SQLite
-    this.schedulePanClusterPrecomputeAfterDrain(activeWorkspaceId)
-    // Spec §2.3：仅在全部工作区自然排空时唤醒独立单切片视频后台回填器
-    this.videoSegmentBackfillWorker.scheduleStart('queue_drained')
+    // #62 + Spec §2.3：主队列自然排空后，先执行泛维度标签聚类预计算（轻量 <3s），
+    // 待其落定后再错峰唤醒独立单切片视频后台回填器，避免两者同毫秒并发抢占 Omni 导致 clusterDocuments 30s 超时
+    const scheduled = this.schedulePanClusterPrecomputeAfterDrain(activeWorkspaceId, () => {
+      if (!this.running && this.runningWorkspaceStack.length === 0) {
+        this.videoSegmentBackfillWorker.scheduleStart('queue_drained')
+      }
+    })
+    if (!scheduled) {
+      this.videoSegmentBackfillWorker.scheduleStart('queue_drained')
+    }
     this.writeDispatcher.emitUpdate()
     return 'break'
   }
 
-  private schedulePanClusterPrecomputeAfterDrain(workspaceId: number): void {
+  private schedulePanClusterPrecomputeAfterDrain(
+    workspaceId: number,
+    onSettled?: () => void
+  ): boolean {
     try {
       const db = databaseService.db
-      if (!db || !Number.isFinite(workspaceId)) return
+      if (!db || !Number.isFinite(workspaceId)) return false
       const wsRow = db
         .prepare('SELECT path FROM workspaces WHERE workspace_id = ?')
         .get(workspaceId) as { path?: string } | undefined
@@ -926,14 +935,17 @@ export class AnalysisQueueService {
         workspaceId,
         workspacePath: wsRow?.path,
         reason: 'queue_drained',
-        shouldYield: () => this.running || this.runningWorkspaceStack.length > 0
+        shouldYield: () => this.running || this.runningWorkspaceStack.length > 0,
+        onSettled
       })
+      return true
     } catch (error) {
       logger.warn(
         LogCategory.ANALYSIS_QUEUE,
         `[分析队列] 调度工作区 ${workspaceId} 泛维度后台预计算失败:`,
         error
       )
+      return false
     }
   }
 
