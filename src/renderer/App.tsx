@@ -712,13 +712,11 @@ const App: React.FC = () => {
         const licenseResult = await window.electronAPI!.license.getStatus()
 
         // 获取 tier 数据中的 can_offline 门控
+        // 注意：tierStore.tier 默认值为 UserTier.FREE（真值），不能用 `!tierStore.tier` 判断是否已加载
         let canOffline = false
         try {
           const tierStore = useTierStore.getState()
-          // 确保 tier 数据已加载
-          if (!tierStore.tier || tierStore.isLoading) {
-            await tierStore.fetchProfile()
-          }
+          await tierStore.fetchProfile?.()
           const { computed_limits } = useTierStore.getState()
           canOffline = computed_limits?.can_offline === true
         } catch (e) {
@@ -1093,12 +1091,24 @@ const App: React.FC = () => {
     }
   }, [startupPhase, checkAIStatus])
 
-  // 注册后台萤火变更通知监听（独立队列窗豁免）
+  // 进入主流程即注册后台会员/萤火变更通知监听（仅豁免独立队列窗与首次启动 config 欢迎向导阶段）：
+  // 不能等到 startupPhase === 'ready' 才注册，否则 initializing 阶段主进程完成授权确认与
+  // syncLocalCacheAndNotify 广播的 userTier/profileChanged 会被漏接，导致头像停留在免费版直到手动点击菜单；
+  // 同时豁免 config 阶段，避免欢迎向导期间触发 onDeviceUnbound 弹窗/Toast 干扰；
+  // 先注册监听再主动拉取一次 profile，消除「主进程先广播、渲染进程后监听」的启动竞态窗口。
+  const isQueueWindow = currentPath === '/queue-window'
+  const isConfigPhase = startupPhase === 'config'
   useEffect(() => {
-    if (startupPhase !== 'ready') return
-    if (currentPath === '/queue-window') return
-    useTierStore.getState().registerProfileListener()
-  }, [startupPhase])
+    if (isQueueWindow || isConfigPhase) return
+    const tierStore = useTierStore.getState()
+    const cleanup = tierStore.registerProfileListener?.()
+    void tierStore.fetchProfile?.()
+    return () => {
+      if (typeof cleanup === 'function') {
+        cleanup()
+      }
+    }
+  }, [isQueueWindow, isConfigPhase])
 
   // 主界面就绪后空闲预取工作目录设置弹窗壳（独立队列窗与独立预览窗豁免）
   useEffect(() => {

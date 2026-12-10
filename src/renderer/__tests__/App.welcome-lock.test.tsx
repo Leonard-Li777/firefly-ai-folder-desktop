@@ -117,6 +117,10 @@ vi.mock('../components/ui/theme-provider', () => ({
 }))
 vi.mock('../hooks/useInvitation', () => ({ useInvitation: () => {} }))
 
+const mockTierCleanup = vi.fn()
+const mockRegisterProfileListener = vi.fn(() => mockTierCleanup)
+const mockTierFetchProfile = vi.fn().mockResolvedValue(undefined)
+
 vi.mock('../stores/tier-store', () => ({
   useTierStore: Object.assign(
     () => ({
@@ -130,10 +134,11 @@ vi.mock('../stores/tier-store', () => ({
     }),
     {
       getState: () => ({
-        tier: { plan: 'free' },
+        tier: 'free',
         isLoading: false,
         computed_limits: { can_offline: false },
-        fetchProfile: vi.fn().mockResolvedValue(undefined)
+        fetchProfile: mockTierFetchProfile,
+        registerProfileListener: mockRegisterProfileListener
       })
     }
   )
@@ -291,6 +296,8 @@ describe('App 离线欢迎向导强校验回归测试', () => {
       expect(wizard.getAttribute('data-initial-step')).toBe('2')
     })
     expect(screen.queryByTestId('license-gateway')).toBeNull()
+    // 切入 config 欢迎向导阶段后，此前 initializing 挂载注册的会员监听应已卸载清理，避免 onDeviceUnbound 干扰向导
+    expect(mockTierCleanup).toHaveBeenCalledTimes(1)
 
     // 2. 模拟离线后台广播 license:unauthorized 或 app:unauthorized 事件
     act(() => {
@@ -317,5 +324,53 @@ describe('App 离线欢迎向导强校验回归测试', () => {
       expect(screen.queryByTestId('welcome-wizard')).toBeNull()
       expect(screen.getByTestId('license-gateway')).toBeDefined()
     })
+  })
+
+  it('应用挂载后应立即注册会员状态监听并主动拉取 profile（不等待 startupPhase === ready），卸载时清理监听', async () => {
+    mockRegisterProfileListener.mockClear()
+    mockTierFetchProfile.mockClear()
+    mockTierCleanup.mockClear()
+    localStorage.setItem('languageConfirmed', 'true')
+
+    ;(window as any).electronAPI = {
+      getConfig: vi.fn().mockResolvedValue({
+        languageConfirmed: true,
+        isFirstRun: false,
+        aiServiceMode: 'local'
+      }),
+      getStartupFlags: vi.fn().mockResolvedValue({ forceConfigStage: false }),
+      modularResource: {
+        list: vi
+          .fn()
+          .mockResolvedValue([
+            {
+              id: 'engine_classic_light',
+              capability_slot: 'base_embedding',
+              install_state: 'active'
+            }
+          ])
+      },
+      // 模拟 initializeAppPhase 长时间挂起，使应用停留在 initializing 阶段（尚未 ready）
+      initializeAppPhase: vi.fn(() => new Promise(() => {})),
+      license: {
+        getStatus: vi.fn().mockResolvedValue({ status: 'AUTHORIZED', source: 'online' }),
+        onUnauthorized: vi.fn(() => () => {})
+      }
+    }
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    )
+
+    // 即使仍停留在 initializing 阶段（initializeAppPhase 未返回），也必须已注册监听并触发拉取
+    await waitFor(() => {
+      expect(mockRegisterProfileListener).toHaveBeenCalledTimes(1)
+      expect(mockTierFetchProfile).toHaveBeenCalled()
+    })
+
+    unmount()
+    expect(mockTierCleanup).toHaveBeenCalledTimes(1)
   })
 })
