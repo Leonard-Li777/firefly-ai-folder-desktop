@@ -374,7 +374,7 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
       .find(t => t.tagCode === crossSegCode)!
     expect(crossAgg.episodeCount).toBe(1)
     expect(crossAgg.timestamps).toEqual([
-      { chunkIndex: 3000, startSec: 295, endSec: 305, confidence: 0.82 }
+      { chunkIndex: 39, bestChunkIndex: 3000, startSec: 295, endSec: 305, confidence: 0.82 }
     ])
     expect(crossAgg.viaParentCode).toBe('builtin.nature_high')
 
@@ -487,7 +487,7 @@ describe('file_chunk_tags 时间轴切片标签存储与频次阈值聚合 (#93)
     const gapTag = allCoalesced.find(t => t.tagCode === gapBridgeCode)!
     expect(gapTag.episodeCount).toBe(1)
     expect(gapTag.timestamps).toEqual([
-      { chunkIndex: 2, startSec: 0, endSec: 14, confidence: 0.85 }
+      { chunkIndex: 0, bestChunkIndex: 2, startSec: 0, endSec: 14, confidence: 0.85 }
     ])
     expect(gapTag.rawUnionDurationSec).toBe(8)
 

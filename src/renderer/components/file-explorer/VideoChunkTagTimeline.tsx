@@ -69,6 +69,7 @@ export function buildCuratedTimelineTags(
 
 export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChunkSliceGroup[] {
   if (tags.length === 0) return []
+  // 按展示秒级时间轴刻度归并，确保同一时间点（如 0:11）的所有标签聚合在同一行且不因跨片置信度漂移拆行或串位
   const sliceMap = new Map<number, VideoChunkSliceGroup>()
 
   for (const tag of tags) {
@@ -84,22 +85,37 @@ export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChu
             }
           ]
     for (const ts of entries) {
-      let group = sliceMap.get(ts.chunkIndex)
+      const safeStartSec = Number.isFinite(ts.startSec) ? Math.max(0, ts.startSec) : 0
+      const bucketSec = Math.floor(safeStartSec)
+      let group = sliceMap.get(bucketSec)
       if (!group) {
         group = {
           chunkIndex: ts.chunkIndex,
-          startSec: ts.startSec,
-          endSec: ts.endSec,
+          startSec: safeStartSec,
+          endSec: Number.isFinite(ts.endSec) ? Math.max(safeStartSec, ts.endSec) : safeStartSec,
           tags: []
         }
-        sliceMap.set(ts.chunkIndex, group)
+        sliceMap.set(bucketSec, group)
+      } else {
+        if (safeStartSec < group.startSec) {
+          group.startSec = safeStartSec
+        }
+        if (Number.isFinite(ts.endSec) && ts.endSec > group.endSec) {
+          group.endSec = ts.endSec
+        }
+        if (ts.chunkIndex < group.chunkIndex) {
+          group.chunkIndex = ts.chunkIndex
+        }
       }
-      if (!group.tags.some(item => item.tagCode === tag.tagCode)) {
+      const existingTag = group.tags.find(item => item.tagCode === tag.tagCode)
+      if (!existingTag) {
         group.tags.push({
           tagCode: tag.tagCode,
           tagName: tag.tagName,
           confidence: ts.confidence
         })
+      } else if (ts.confidence > existingTag.confidence) {
+        existingTag.confidence = ts.confidence
       }
     }
   }
