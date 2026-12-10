@@ -283,7 +283,7 @@ export function mapWorkflowToIntent(workflowId: string): WorkspaceConfigIntent {
   }
 }
 
-/** 22 项封闭推荐理由大白话映射函数 (符合 AGENTS.md §2.6 / Zero Jargon 铁律) */
+/** 24 项封闭推荐理由大白话映射函数 (符合 AGENTS.md §2.6 / Zero Jargon 铁律) */
 export function getWorkflowReasonDisplay(
   reasonCode?: RecommendReasonCode,
   fallbackText?: string
@@ -317,6 +317,8 @@ export function getWorkflowReasonDisplay(
       return t('检测到大量音乐与音频录音，适合音频剪辑与素材库管理')
     case 'plain_images':
       return t('检测到大量常用格式图片，适合相册备份与截图管理')
+    case 'directory_marker_match':
+      return t('检测到目录结构与特征文件高度契合，已为您精准匹配并自动屏蔽内部缓存碎片')
     case 'template_extension_match':
       return t('文件格式与当前工作流预设高度契合')
     case 'empty_directory':

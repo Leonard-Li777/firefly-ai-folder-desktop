@@ -31356,5 +31356,19 @@
       "pt-PT": "3fdd30ac",
       "ru-RU": "4c30eb3f"
     }
+  },
+  "检测到目录结构与特征文件高度契合，已为您精准匹配并自动屏蔽内部缓存碎片": {
+    "en-US": "Detected a strong match with the directory structure and signature files; matched precisely and automatically excluded internal cache fragments",
+    "es-ES": "Se detectó una gran coincidencia con la estructura del directorio y los archivos característicos; se emparejó con precisión y se excluyeron automáticamente los fragmentos de caché internos",
+    "ar-EG": "تم اكتشاف تطابق قوي مع بنية الدليل والملفات المميزة؛ تمت المطابقة بدقة واستبعاد بقايا ذاكرة التخزين المؤقت الداخلية تلقائيًا",
+    "pt-PT": "Foi detetada uma forte correspondência com a estrutura do diretório e os ficheiros característicos; correspondido com precisão e fragmentos de cache internos excluídos automaticamente",
+    "ru-RU": "Обнаружено точное совпадение структуры каталога и характерных файлов; выполнено точное сопоставление и автоматическое исключение внутренних фрагментов кэша",
+    "ja-JP": "ディレクトリ構造と特徴ファイルの高度な一致を検出しました。正確にマッチングし、内部キャッシュの断片を自動的に除外しました",
+    "de-DE": "Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen",
+    "fr-FR": "Forte correspondance détectée avec la structure du répertoire et les fichiers caractéristiques ; association précise effectuée et fragments de cache internes exclus automatiquement",
+    "ko-KR": "디렉터리 구조 및 특징 파일과의 높은 일치도가 감지되어 정확히 매칭하고 내부 캐시 조각을 자동으로 제외했습니다",
+    "$files": [
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts"
+    ]
   }
 }

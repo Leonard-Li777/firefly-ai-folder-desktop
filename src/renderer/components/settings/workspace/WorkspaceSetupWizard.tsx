@@ -452,16 +452,24 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
 
   // 推导工作流推荐评分列表（传入目录路径先验与全量扩展名映射，确保首推与文件构成严格匹配）
   const workflowRecommendations = useMemo<WorkflowRecommendation[]>(() => {
-    if (!profileResult?.stats || profileResult.stats.totalSampled <= 0 || workflows.length === 0) {
+    if (!profileResult?.stats || workflows.length === 0) {
       return []
     }
-    const pathNorm = (workspace.path || '').trim()
+    const pathNorm = (profileResult.stats.directoryPath || workspace.path || '').trim()
+    const observedEntryNames = profileResult.stats.observedEntryNames
+    const hasMarkerProbeContext =
+      pathNorm.length > 0 || (Array.isArray(observedEntryNames) && observedEntryNames.length > 0)
+    if (profileResult.stats.totalSampled <= 0 && !hasMarkerProbeContext) {
+      return []
+    }
     const isDesktopPath = /(?:^|[\\/])(?:desktop|桌面)(?:[\\/]|$)/i.test(pathNorm)
     const isDownloadsPath = /(?:^|[\\/])(?:downloads?|下载)(?:[\\/]|$)/i.test(pathNorm)
 
     const profileStats: DirectoryProfileStats = {
       totalFiles: profileResult.stats.totalSampled,
       totalSampled: profileResult.stats.totalSampled,
+      directoryPath: pathNorm || undefined,
+      observedEntryNames,
       docCount: profileResult.stats.docCount,
       imageCount: profileResult.stats.imageCount,
       videoCount: profileResult.stats.videoCount,

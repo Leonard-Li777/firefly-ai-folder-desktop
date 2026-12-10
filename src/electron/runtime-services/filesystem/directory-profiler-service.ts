@@ -227,6 +227,8 @@ export const AUDIO_EXTENSIONS = new Set([
  */
 export interface DirectoryProfileStats {
   totalSampled: number
+  directoryPath?: string
+  observedEntryNames?: string[]
   docCount: number
   imageCount: number
   videoCount: number
@@ -264,6 +266,9 @@ const L0_MIN_SAMPLE_COUNT = 3
 const LARGE_VIDEO_THRESHOLD_BYTES = 400 * 1024 * 1024
 const SMALL_VIDEO_THRESHOLD_BYTES = 150 * 1024 * 1024
 const LARGE_AUDIO_THRESHOLD_BYTES = 25 * 1024 * 1024
+
+const OBSERVED_ENTRY_DEPTH0_CAP = 80
+const OBSERVED_ENTRY_DEPTH1_CAP = 48
 
 const SAMPLE_PATH_CACHE_MAX_DIRS = 16
 const SAMPLE_PATH_CACHE_MAX_FILES_PER_DIR = 8
@@ -420,6 +425,8 @@ export class DirectoryProfiler {
     let totalSampled = 0
     let hitTimeBudget = false
     const sampledSubDirNames: string[] = []
+    const observedDepth0 = new Set<string>()
+    const observedDepth1 = new Set<string>()
     const subtreeSampledCounts = new Map<string, number>()
     let perSubtreeQuota = maxFiles
     // L0 / L1 候选文件路径池（按模态限流，避免大目录内存膨胀）
@@ -503,6 +510,16 @@ export class DirectoryProfiler {
           // 符号链接 / Windows Reparse Point 一律跳过，防止目录循环与网络映射死锁
           if (entry.isSymbolicLink()) {
             continue
+          }
+
+          // 在黑名单/隐藏目录跳过之前，顺手收集深度 0~1 条目名（分层配额 80/48，合计 <=128，零额外 I/O）
+          // 使 .obsidian 等隐藏目录特征天然可见，同时仍不递归进入黑名单/隐藏目录
+          if (current.depth === 0 && observedDepth0.size < OBSERVED_ENTRY_DEPTH0_CAP) {
+            const entryLower = entry.name.trim().toLowerCase()
+            if (entryLower) observedDepth0.add(entryLower)
+          } else if (current.depth === 1 && observedDepth1.size < OBSERVED_ENTRY_DEPTH1_CAP) {
+            const entryLower = entry.name.trim().toLowerCase()
+            if (entryLower && !observedDepth0.has(entryLower)) observedDepth1.add(entryLower)
           }
 
           if (entry.isDirectory()) {
@@ -846,8 +863,12 @@ export class DirectoryProfiler {
       representativeFileNames.push(...bucket.items)
     }
 
+    const observedEntryNames = [...observedDepth0, ...observedDepth1]
+
     const stats: DirectoryProfileStats = {
       totalSampled,
+      directoryPath: targetPath,
+      observedEntryNames,
       docCount,
       imageCount,
       videoCount,
