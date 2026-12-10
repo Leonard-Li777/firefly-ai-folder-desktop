@@ -1234,9 +1234,19 @@ declare global {
         seatDevice: (payload: {
           sessionToken?: string
           evictDeviceId?: string | null
+          idempotencyKey?: string | null
+        }) => Promise<any>
+        buySlotAddon: (payload: {
+          sessionToken?: string
+          clientOpId?: string
+          mode: 'buy_only' | 'buy_and_seat'
         }) => Promise<any>
         listSeatedDevices: (payload?: { sessionToken?: string }) => Promise<any>
-        unbindDevice: (payload?: { deviceId?: string; machineId?: string }) => Promise<any>
+        unbindDevice: (payload?: {
+          deviceId?: string
+          machineId?: string
+          idempotencyKey?: string
+        }) => Promise<any>
         logout: () => Promise<{ success: boolean; message?: string; error?: string }>
         startIntlOAuth: (payload: {
           provider: 'google' | 'azure' | 'github'

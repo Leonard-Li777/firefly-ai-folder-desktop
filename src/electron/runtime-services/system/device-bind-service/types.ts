@@ -3,7 +3,7 @@
  * 大文件模块化拆分：从 device-bind-service.ts 原样迁出
  */
 
-import type { ApiErrorCode,ApiErrorParams } from '@firefly/shared'
+import type { ApiErrorCode, ApiErrorParams } from '@firefly/shared'
 
 /**
  * 统一映射桌面端平台枚举：Windows 下 `win32` 映射为 `windows`，避免撞数据库 `devices.platform` CHECK 约束
@@ -76,7 +76,6 @@ export interface SeatedDeviceItem {
   device_label: string
   platform: string
   is_locked: boolean
-  zombie_exempt?: boolean
   bound_at: string
   last_seen_at?: string
   is_current_machine: boolean
@@ -87,8 +86,10 @@ export interface ListSeatedDevicesResponse {
   devices?: SeatedDeviceItem[]
   slot_limit?: number
   active_count?: number
-  monthly_unbind_limit?: number
-  monthly_unbind_remaining?: number
+  unbind_cost?: number
+  slot_addon_cost?: number
+  is_locked?: boolean
+  tier?: string
   error_code?: ApiErrorCode | (string & {})
   params?: ApiErrorParams
   message?: string
@@ -97,11 +98,33 @@ export interface ListSeatedDevicesResponse {
 export interface SeatDeviceResponse {
   success: boolean
   seated?: boolean
+  already_seated?: boolean
   takeover?: boolean
+  evicted?: boolean
+  replayed?: boolean
   need_evict?: boolean
+  cost?: number
+  balance_after?: number
   slot_index?: number
-  monthly_unbind_limit?: number
-  monthly_unbind_remaining?: number
+  slot_limit?: number
+  unbind_cost?: number
+  slot_addon_cost?: number
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
+  message?: string
+}
+
+export interface BuyDeviceSlotAddonResponse {
+  success: boolean
+  purchased?: boolean
+  replayed?: boolean
+  already_seated?: boolean
+  seated?: boolean
+  takeover?: boolean
+  cost?: number
+  balance_after?: number
+  slot_limit?: number
+  slot_index?: number | null
   error_code?: ApiErrorCode | (string & {})
   params?: ApiErrorParams
   message?: string

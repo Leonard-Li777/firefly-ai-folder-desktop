@@ -3,35 +3,37 @@
 import os from 'os'
 import crypto from 'crypto'
 import {
-API_ERROR_CODES,
-logger,
-LogCategory,
-getSharedSchemaName,
-parseApiError,
-parseFunctionInvokeError,
-type ApiErrorCode,
-type ApiErrorParams
+  API_ERROR_CODES,
+  logger,
+  LogCategory,
+  getSharedSchemaName,
+  parseApiError,
+  parseFunctionInvokeError,
+  type ApiErrorCode,
+  type ApiErrorParams
 } from '@firefly/shared'
 import { SystemIdentityService } from './system-identity-service'
 import { getMainWindow } from '../../main/window'
 import {
-isRegionConfirmed,
-resolveAppRegion,isCurrentAttempt,
-getAuthAbortSignal
+  isRegionConfirmed,
+  resolveAppRegion,
+  isCurrentAttempt,
+  getAuthAbortSignal
 } from '../../main/worktree-env'
 
 import { DeviceBindServiceBase } from './device-bind-service/device-bind-base'
 import {
-normalizeDevicePlatform,
-type DeviceBindStatus,
-type UnseatedSessionStatus,
-type DeviceBindCodeResult,
-type PollBindResultResponse,
-type SeatedDeviceItem,
-type ListSeatedDevicesResponse,
-type SeatDeviceResponse,
-type SendEmailOtpResponse,
-type CompleteEmailBindingResponse
+  normalizeDevicePlatform,
+  type DeviceBindStatus,
+  type UnseatedSessionStatus,
+  type DeviceBindCodeResult,
+  type PollBindResultResponse,
+  type SeatedDeviceItem,
+  type ListSeatedDevicesResponse,
+  type SeatDeviceResponse,
+  type BuyDeviceSlotAddonResponse,
+  type SendEmailOtpResponse,
+  type CompleteEmailBindingResponse
 } from './device-bind-service/types'
 
 export {
@@ -43,6 +45,7 @@ export {
   type SeatedDeviceItem,
   type ListSeatedDevicesResponse,
   type SeatDeviceResponse,
+  type BuyDeviceSlotAddonResponse,
   type SendEmailOtpResponse,
   type CompleteEmailBindingResponse
 }
@@ -327,7 +330,8 @@ export class DeviceBindService extends DeviceBindServiceBase {
           if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
             return { success: false, status: 'pending' }
           }
-          const hideToken = stagedToken || !isRegionConfirmed() || targetRegion !== resolveAppRegion()
+          const hideToken =
+            stagedToken || !isRegionConfirmed() || targetRegion !== resolveAppRegion()
           if (seatRes.success && seatRes.seated) {
             return {
               success: true,
@@ -403,7 +407,8 @@ export class DeviceBindService extends DeviceBindServiceBase {
    */
   public async seatThisDevice(
     sessionToken?: string,
-    evictDeviceId?: string | null
+    evictDeviceId?: string | null,
+    idempotencyKey?: string | null
   ): Promise<SeatDeviceResponse> {
     const targetRegion = this.getTargetRegion()
     const attemptId = this.ensureActiveAttemptId(targetRegion)
@@ -416,17 +421,25 @@ export class DeviceBindService extends DeviceBindServiceBase {
       }
 
       const client = this.getClient()
+      const seatBody: Record<string, unknown> = {
+        evictDeviceId: evictDeviceId || null,
+        deviceLabel: os.hostname(),
+        platform: normalizeDevicePlatform(process.platform),
+        schema: getSharedSchemaName({ region: targetRegion }),
+        region: targetRegion
+      }
+      if (evictDeviceId) {
+        seatBody.idempotencyKey =
+          typeof idempotencyKey === 'string' && idempotencyKey.trim().length > 0
+            ? idempotencyKey.trim()
+            : crypto.randomUUID()
+      }
+
       const { data, error } = await client.functions.invoke('seat-device', {
         headers: {
           authorization: `Bearer ${token}`
         },
-        body: {
-          evictDeviceId: evictDeviceId || null,
-          deviceLabel: os.hostname(),
-          platform: normalizeDevicePlatform(process.platform),
-          schema: getSharedSchemaName({ region: targetRegion }),
-          region: targetRegion
-        }
+        body: seatBody
       })
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
@@ -448,8 +461,9 @@ export class DeviceBindService extends DeviceBindServiceBase {
           need_evict: !!(
             extraPayload?.need_evict || parsed.error_code === API_ERROR_CODES.NEED_EVICT
           ),
-          monthly_unbind_limit: extraPayload?.monthly_unbind_limit,
-          monthly_unbind_remaining: extraPayload?.monthly_unbind_remaining,
+          slot_limit: extraPayload?.slot_limit,
+          unbind_cost: extraPayload?.unbind_cost,
+          slot_addon_cost: extraPayload?.slot_addon_cost,
           ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
@@ -464,8 +478,9 @@ export class DeviceBindService extends DeviceBindServiceBase {
               : parsed.error_code,
           ...(parsed.params ? { params: parsed.params } : {}),
           need_evict: !!(data?.need_evict || parsed.error_code === API_ERROR_CODES.NEED_EVICT),
-          monthly_unbind_limit: data?.monthly_unbind_limit,
-          monthly_unbind_remaining: data?.monthly_unbind_remaining,
+          slot_limit: data?.slot_limit,
+          unbind_cost: data?.unbind_cost,
+          slot_addon_cost: data?.slot_addon_cost,
           ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
@@ -485,10 +500,13 @@ export class DeviceBindService extends DeviceBindServiceBase {
       return {
         success: true,
         seated: !!data.seated,
+        already_seated: !!data.already_seated,
         takeover: !!data.takeover,
+        evicted: !!data.evicted,
+        replayed: !!data.replayed,
+        cost: typeof data.cost === 'number' ? data.cost : undefined,
+        balance_after: typeof data.balance_after === 'number' ? data.balance_after : undefined,
         slot_index: data.slot_index,
-        monthly_unbind_limit: data.monthly_unbind_limit,
-        monthly_unbind_remaining: data.monthly_unbind_remaining,
         message: data.message
       }
     } catch (err: any) {
@@ -496,6 +514,118 @@ export class DeviceBindService extends DeviceBindServiceBase {
         return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] seatThisDevice 异常:', err)
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
+    }
+  }
+
+  /**
+   * 原子加购永久设备席位（可选原地入座），通过 seat-device action='buy_slot_addon'
+   */
+  public async buyDeviceSlotAddon(payload: {
+    sessionToken?: string
+    clientOpId?: string
+    mode: 'buy_only' | 'buy_and_seat'
+  }): Promise<BuyDeviceSlotAddonResponse> {
+    const targetRegion = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(targetRegion)
+    const authSignal = getAuthAbortSignal()
+    try {
+      const unseatedToken = await this.ensureUnseatedDeviceTokenLoaded()
+      const token = payload?.sessionToken || unseatedToken || this.getDeviceToken()
+      if (!token) {
+        return { success: false, error_code: API_ERROR_CODES.NO_SESSION_TOKEN }
+      }
+
+      const clientOpId =
+        typeof payload?.clientOpId === 'string' && payload.clientOpId.trim().length > 0
+          ? payload.clientOpId.trim()
+          : crypto.randomUUID()
+
+      const client = this.getClient()
+      const { data, error } = await client.functions.invoke('seat-device', {
+        headers: {
+          authorization: `Bearer ${token}`
+        },
+        body: {
+          action: 'buy_slot_addon',
+          mode: payload.mode,
+          clientOpId,
+          deviceLabel: os.hostname(),
+          platform: normalizeDevicePlatform(process.platform),
+          schema: getSharedSchemaName({ region: targetRegion }),
+          region: targetRegion
+        }
+      })
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
+      }
+
+      if (error) {
+        const parsed = await parseFunctionInvokeError(data, error)
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[DeviceBindService] buyDeviceSlotAddon 失败:',
+          parsed.debug_message || error
+        )
+        return {
+          success: false,
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
+        }
+      }
+
+      if (!data?.success) {
+        const parsed = parseApiError(data)
+        return {
+          success: false,
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.SEAT_FAILED
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
+        }
+      }
+
+      if (
+        payload.mode === 'buy_and_seat' &&
+        data.seated &&
+        (payload?.sessionToken || unseatedToken)
+      ) {
+        const commitRes = await this.commitOrStageSeatedDeviceToken(token, targetRegion, attemptId)
+        if (commitRes.stale) {
+          return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
+        }
+        if (!commitRes.staged) {
+          await this.clearBindSessionToken()
+          await this.clearUnseatedDeviceToken()
+        }
+      }
+
+      return {
+        success: true,
+        purchased: !!data.purchased,
+        replayed: !!data.replayed,
+        already_seated: !!data.already_seated,
+        seated: !!data.seated,
+        takeover: !!data.takeover,
+        cost: typeof data.cost === 'number' ? data.cost : undefined,
+        balance_after: typeof data.balance_after === 'number' ? data.balance_after : undefined,
+        slot_limit: typeof data.slot_limit === 'number' ? data.slot_limit : undefined,
+        slot_index: data.slot_index ?? null
+      }
+    } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
+      }
+      logger.error(LogCategory.SYSTEM, '[DeviceBindService] buyDeviceSlotAddon 异常:', err)
       const parsed = parseApiError(null, err)
       return {
         success: false,
@@ -560,8 +690,11 @@ export class DeviceBindService extends DeviceBindServiceBase {
         devices: data.devices || [],
         slot_limit: data.slot_limit,
         active_count: data.active_count,
-        monthly_unbind_limit: data.monthly_unbind_limit,
-        monthly_unbind_remaining: data.monthly_unbind_remaining
+        unbind_cost: typeof data.unbind_cost === 'number' ? data.unbind_cost : undefined,
+        slot_addon_cost:
+          typeof data.slot_addon_cost === 'number' ? data.slot_addon_cost : undefined,
+        is_locked: typeof data.is_locked === 'boolean' ? data.is_locked : undefined,
+        tier: typeof data.tier === 'string' ? data.tier : undefined
       }
     } catch (err: any) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] listSeatedDevices 异常:', err)
@@ -867,38 +1000,12 @@ export class DeviceBindService extends DeviceBindServiceBase {
   }
 
   /**
-   * 退出登录：
-   * 1. 尝试通知云端解绑本机席位与吊销活跃会话
-   * 2. 无论云端通知是否成功，强制彻底清空本地设备会话凭据 (DEVICE_AUTH_TOKEN 与 BIND_SESSION_TOKEN)
-   * 3. 广播 deviceUnbound 事件通知前端刷新状态并重置用户档案
+   * 退出登录（与设备解绑解耦）：
+   * 1. 仅彻底清空本地设备会话凭据 (DEVICE_AUTH_TOKEN、BIND_SESSION_TOKEN 与 UNSEATED_TOKEN)，不调用云端解绑、不释放设备席位、不扣萤火
+   * 2. 重置 UserTierService 并广播 deviceUnbound 事件通知前端刷新状态
    */
   public async logout(): Promise<{ success: boolean; message?: string }> {
     try {
-      const token = this.getDeviceToken()
-      if (token) {
-        try {
-          const client = this.getClient()
-          await client.functions.invoke('seat-device', {
-            headers: {
-              authorization: `Bearer ${token}`
-            },
-            body: {
-              action: 'unbind',
-              schema: this.getTargetSchema(),
-              region: this.getTargetRegion()
-            }
-          })
-        } catch (cloudErr) {
-          logger.warn(
-            LogCategory.SYSTEM,
-            '[DeviceBindService] 退出登录通知云端失败(继续本地登出):',
-            cloudErr
-          )
-        }
-      }
-    } catch (err) {
-      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 退出登录预处理异常:', err)
-    } finally {
       await this.clearAllTokens()
       try {
         const { UserTierService } = await import('../user-tier/user-tier-service')
@@ -914,6 +1021,8 @@ export class DeviceBindService extends DeviceBindServiceBase {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('userTier/deviceUnbound')
       }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 退出登录异常:', err)
     }
     return {
       success: true,
@@ -933,13 +1042,18 @@ export class DeviceBindService extends DeviceBindServiceBase {
   }
 
   /**
-   * 主动解绑设备 (本机或指定设备)
+   * 主动解绑设备 (本机或指定设备)，透传客户端 UUID v4 幂等流水号
    */
   public async unbindDevice(payload?: {
     deviceId?: string
     machineId?: string
+    idempotencyKey?: string
   }): Promise<{
     success: boolean
+    cost?: number
+    balance_after?: number
+    replayed?: boolean
+    already_unbound?: boolean
     error_code?: ApiErrorCode | (string & {})
     params?: ApiErrorParams
     message?: string
@@ -950,6 +1064,11 @@ export class DeviceBindService extends DeviceBindServiceBase {
         return { success: false, error_code: API_ERROR_CODES.NO_SESSION_TOKEN }
       }
 
+      const idempotencyKey =
+        typeof payload?.idempotencyKey === 'string' && payload.idempotencyKey.trim().length > 0
+          ? payload.idempotencyKey.trim()
+          : crypto.randomUUID()
+
       const client = this.getClient()
       const { data, error } = await client.functions.invoke('seat-device', {
         headers: {
@@ -959,6 +1078,7 @@ export class DeviceBindService extends DeviceBindServiceBase {
           action: 'unbind',
           deviceId: payload?.deviceId,
           machineId: payload?.machineId,
+          idempotencyKey,
           schema: this.getTargetSchema(),
           region: this.getTargetRegion()
         }
@@ -1007,6 +1127,10 @@ export class DeviceBindService extends DeviceBindServiceBase {
 
       return {
         success: true,
+        cost: typeof data.cost === 'number' ? data.cost : undefined,
+        balance_after: typeof data.balance_after === 'number' ? data.balance_after : undefined,
+        replayed: !!data.replayed,
+        already_unbound: !!data.already_unbound,
         message: data?.message || '设备解绑成功'
       }
     } catch (err: any) {
@@ -1020,4 +1144,3 @@ export class DeviceBindService extends DeviceBindServiceBase {
     }
   }
 }
-
