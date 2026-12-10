@@ -10,6 +10,8 @@ import {
   getFileCategory,
   resolveRuntimeMaterializedPath,
   ensureTagPath,
+  isControlledTagCode,
+  upsertFileTagPrivate,
   shouldSkipAIServiceInTest
 } from '@firefly/shared'
 import type { AnalysisQueueItem } from '@firefly/types'
@@ -226,11 +228,45 @@ export async function applyMockResultImpl(
           }
 
           // 严格遵守 A/B 分离，file_tags_private.parent_codes 保留标签自身的稳定拓扑声明（若夹具已声明），
-          // 严禁将单次标注关系的 viaParentCode 反向灌入 file_tags_private.parent_codes
-          const tagParentCodes = tag.parent_codes || '[]'
-          db.prepare(
-            'INSERT OR IGNORE INTO file_tags_private (code, name, parent_codes) VALUES (?, ?, ?)'
-          ).run(tagCode, tag.name, tagParentCodes)
+          // 严禁将单次标注关系的 viaParentCode 反向灌入 file_tags_private.parent_codes；
+          // 受控前缀（omw.*/hownet.*/builtin.*）与已废弃前缀（dim.*）严禁写入 file_tags_private。
+          if (isControlledTagCode(tagCode) || tagCode.startsWith('dim.')) {
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[test-mode-interceptor] 跳过受控或废弃前缀写入 file_tags_private: code=${tagCode}, source=mock, skippedReason=forbidden_prefix`
+            )
+            if (tagCode.startsWith('dim.')) {
+              continue
+            }
+          } else {
+            let parsedParentCodes: string[] = []
+            if (Array.isArray(tag.parent_codes)) {
+              parsedParentCodes = tag.parent_codes
+            } else if (typeof tag.parent_codes === 'string' && tag.parent_codes.trim()) {
+              try {
+                const parsed = JSON.parse(tag.parent_codes)
+                if (Array.isArray(parsed)) parsedParentCodes = parsed
+              } catch {
+                parsedParentCodes = []
+              }
+            }
+            const mockSource: 'expanded' | 'user' =
+              tag.source === 'expanded' || tag.source === 'user' ? tag.source : 'user'
+            const upsertRes = upsertFileTagPrivate(db, {
+              code: tagCode,
+              name: tag.name,
+              originLocale: 'und',
+              parentCodes: parsedParentCodes,
+              source: mockSource
+            })
+            if (!upsertRes.written) {
+              logger.warn(
+                LogCategory.ANALYSIS_QUEUE,
+                `[test-mode-interceptor] 私有标签写入被拦截跳过: code=${tagCode}, source=${mockSource}, skippedReason=${upsertRes.skippedReason}`
+              )
+              continue
+            }
+          }
 
           // 运行时计算并记录整个链路的父级到 code_path 和 name_path
           const relCodePath =

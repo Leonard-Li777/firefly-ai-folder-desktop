@@ -12,8 +12,9 @@ import {
   sanitizeAITagValue,
   isControlledCodeLeak,
   isValidAITag,
-  insertTagToDb,
+  isTagAdmissible,
   isTagProvenanceGroup,
+  shouldKeepExistingGroup,
   type TagProvenanceGroup,
   DIMENSION_CODES,
   CANONICAL_NAMES,
@@ -21,8 +22,12 @@ import {
   isTrustworthyMaterializedCodePath,
   resolveRuntimeMaterializedPath,
   normalizeLangCode,
+  normalizeLocaleTag,
   isControlledConcept,
   isControlledTagCode,
+  isPrivateTagCode,
+  upsertFileTagPrivate,
+  validateFileTagPrivateInput,
   CONTROLLED_CONCEPT_DETAILS,
   ensureTagPath,
   getParentDimensionCodeOfTag,
@@ -34,6 +39,7 @@ import { preResolveControlledCandidates } from '@pro'
 const CONTENT_TAGS_NAME = CANONICAL_NAMES.CONTENT_TAGS
 import { DeterministicCodeGenerator, stripXmlWrapperTags } from '@firefly/core-engine'
 import { databaseService } from '../../database/database-service'
+import { readDisplayLocale } from '../../database/database-service/display-locale-seam'
 import { FtsProjectionService } from '../../database/fts-projection'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -110,7 +116,7 @@ export async function saveCloudResult(
       try {
         await preResolveControlledCandidates(
           data.tags.map((tag: any) => (typeof tag?.name === 'string' ? tag.name : undefined)),
-          'zh-CN'
+          readDisplayLocale()
         )
       } catch (err) {
         logger.warn(
@@ -532,102 +538,142 @@ export async function saveCloudResult(
                 )
               if (insertRes?.changes > 0) tagsChanged = true
             } else {
-              // 私有标签：可写入 file_tags_private 与 file_tag_relations
-              try {
-                // ADR-0045 票据 04：显式传入云端返回的原始分组（缺失/非法为 ''），
-                // 不再依赖 insertTagToDb 的 'fact' 缺省——那会把 AI / 融合标签错标成物理事实。
-                // 父码走显式 viaParentCode 参（第 6 参），不借道遗留 _dimensionId 槽。
-                insertTagToDb(
-                  db,
-                  fileFingerprint,
-                  cleanName,
-                  undefined,
-                  0,
-                  localDimCode,
-                  cloudGroup,
-                  '',
-                  '',
-                  1,
-                  topologyContext
+              // 私有标签：统一经 upsertFileTagPrivate 写入 file_tags_private（initialSyncStatus = 1 防无效回推）
+              const admissibilityVerdict = isTagAdmissible({
+                name: cleanName,
+                tagGroup: cloudGroup
+              })
+              if (admissibilityVerdict.outcome === 'rejected') {
+                logger.debug(
+                  LogCategory.FILE_ANALYSIS,
+                  `[saveCloudResult] 准入闸拒绝私有标签入库: "${cleanName}" (${admissibilityVerdict.reason})`
                 )
-                tagsChanged = true
-              } catch {
-                // 兜底：仅当上游传入合法扩展码且未含受控码泄露时复用，否则按离线确定性编码派生合法 code
-                const isSafeExtCode =
-                  tagCode.startsWith('_ext.') &&
-                  DeterministicCodeGenerator.isValidCode(tagCode) &&
-                  !isControlledCodeLeak(tagCode)
-                const finalTagCode =
-                  (isSafeExtCode ? tagCode : '') ||
-                  DeterministicCodeGenerator.generateUnique(cleanName, 'zh-CN', {
-                    lookupExistingName: DeterministicCodeGenerator.createDbLookup(db)
-                  })
-                const materialized = resolveRuntimeMaterializedPath({
-                  db,
-                  tagCode: finalTagCode,
-                  viaParentCode: localDimCode || viaParent,
-                  tagName: cleanName,
-                  existingCodePath: typeof tag.code_path === 'string' ? tag.code_path : undefined,
-                  existingNamePath: typeof tag.name_path === 'string' ? tag.name_path : undefined,
-                  context: topologyContext
-                })
-
-                if (!materialized.codePath) {
-                  logger.warn(
-                    LogCategory.FILE_ANALYSIS,
-                    `[saveCloudResult] 私有标签不符合媒体领域门控，已拦截丢弃: tag=${finalTagCode}, via=${localDimCode || viaParent}, file=${filePath}`
-                  )
-                  continue
-                }
-
-                const codePath = materialized.codePath
-                const confidence = typeof tag.confidence === 'number' ? tag.confidence : 1.0
-
-                db.prepare(
-                  `INSERT OR IGNORE INTO file_tags_private (code, name, parent_codes, file_groups, source, meta)
-                   VALUES (?, ?, ?, '[]', 'expanded', ?)`
-                ).run(
-                  finalTagCode,
-                  cleanName,
-                  JSON.stringify([localDimCode || concept('内容标签')]),
-                  JSON.stringify({
-                    isLeaf: true,
-                    isSystem: false,
-                    isMultiSelect: true,
-                    syncStatus: 0
-                  })
-                )
-                // 模型 B：先经唯一收口 ensureTagPath 取 path_id（带末段一致校验）；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
-                let pathId: number
-                try {
-                  pathId = ensureTagPath(db, codePath, finalTagCode)
-                } catch (err) {
-                  logger.warn(
-                    LogCategory.FILE_ANALYSIS,
-                    `[saveCloudResult][CONSTRAINT] 私有标签非法 code_path，跳过: tag=${finalTagCode}, codePath=${codePath}, error=${err instanceof Error ? err.message : String(err)}`
-                  )
-                  continue
-                }
-                const now = Date.now()
-                const insertRes = db
-                  .prepare(
-                    `INSERT OR IGNORE INTO file_tag_relations (
-                     file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source, sync_status, created_at, updated_at, meta
-                   ) VALUES (?, ?, ?, ?, ?, ?, 'rule', 0, ?, ?, ?)`
-                  )
-                  .run(
-                    fileFingerprint,
-                    finalTagCode,
-                    localDimCode,
-                    pathId,
-                    cloudGroup,
-                    confidence,
-                    now,
-                    now,
-                    JSON.stringify({ syncStatus: 0 })
-                  )
-                if (insertRes?.changes > 0) tagsChanged = true
+                continue
               }
+
+              const originLocale = normalizeLocaleTag(tag.locale)
+              const rawSource = tag.source
+              const normalizedSource: 'expanded' | 'user' =
+                rawSource === 'expanded' || rawSource === 'user' ? rawSource : 'user'
+              if (rawSource !== undefined && rawSource !== null && rawSource !== normalizedSource) {
+                logger.warn(
+                  LogCategory.FILE_ANALYSIS,
+                  `[saveCloudResult] 云端下行私有标签非法 source 已归一为 'user': code=${tagCode}, source=${String(rawSource)}`
+                )
+              }
+
+              // 直接复用云端下发的合法私有主键（不重新铸码，确保含 ja-JP 在内的全部语种 'und' → 具体语种单调升级命中同一主键行）
+              const isSafePrivateCode =
+                Boolean(tagCode) &&
+                isPrivateTagCode(tagCode) &&
+                !isControlledCodeLeak(tagCode) &&
+                validateFileTagPrivateInput({
+                  code: tagCode,
+                  name: cleanName,
+                  source: normalizedSource
+                }).ok
+
+              let finalTagCode = isSafePrivateCode ? tagCode : ''
+              if (!finalTagCode) {
+                const existingPrivate = db
+                  .prepare('SELECT code FROM file_tags_private WHERE name = ? LIMIT 1')
+                  .get(cleanName) as { code: string } | undefined
+                if (existingPrivate?.code) {
+                  finalTagCode = existingPrivate.code
+                }
+              }
+              if (!finalTagCode) {
+                finalTagCode = DeterministicCodeGenerator.generateUnique(cleanName, originLocale, {
+                  lookupExistingName: DeterministicCodeGenerator.createDbLookup(db)
+                })
+              }
+
+              const materialized = resolveRuntimeMaterializedPath({
+                db,
+                tagCode: finalTagCode,
+                viaParentCode: localDimCode || viaParent,
+                tagName: cleanName,
+                existingCodePath: typeof tag.code_path === 'string' ? tag.code_path : undefined,
+                existingNamePath: typeof tag.name_path === 'string' ? tag.name_path : undefined,
+                context: topologyContext
+              })
+
+              if (!materialized.codePath) {
+                logger.warn(
+                  LogCategory.FILE_ANALYSIS,
+                  `[saveCloudResult] 私有标签不符合媒体领域门控，已拦截丢弃: tag=${finalTagCode}, via=${localDimCode || viaParent}, file=${filePath}`
+                )
+                continue
+              }
+
+              const upsertRes = upsertFileTagPrivate(db, {
+                code: finalTagCode,
+                name: cleanName,
+                originLocale,
+                initialSyncStatus: 1,
+                parentCodes: [localDimCode || concept('内容标签')],
+                source: normalizedSource,
+                fileGroups: '[]',
+                meta: {
+                  isLeaf: true,
+                  isSystem: false,
+                  isMultiSelect: true,
+                  syncStatus: 1
+                }
+              })
+              if (!upsertRes.written) {
+                logger.warn(
+                  LogCategory.FILE_ANALYSIS,
+                  `[saveCloudResult] 私有标签写入被拦截跳过（不推进 sync_status）: code=${finalTagCode}, source=${normalizedSource}, skippedReason=${upsertRes.skippedReason}`
+                )
+                continue
+              }
+
+              // ADR-0045 组优先守卫：保留既有更高优先级分组，防止低位阶云端缓存覆盖本地 fact/fused
+              const existingRel = db
+                .prepare(
+                  'SELECT tag_group FROM file_tag_relations WHERE file_fingerprint = ? AND tag_code = ? AND via_parent_code = ?'
+                )
+                .get(fileFingerprint, finalTagCode, localDimCode) as
+                | { tag_group?: string }
+                | undefined
+              if (existingRel && shouldKeepExistingGroup(existingRel.tag_group, cloudGroup)) {
+                continue
+              }
+
+              const codePath = materialized.codePath
+              const confidence = typeof tag.confidence === 'number' ? tag.confidence : 1.0
+
+              // 模型 B：先经唯一收口 ensureTagPath 取 path_id（带末段一致校验）；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
+              let pathId: number
+              try {
+                pathId = ensureTagPath(db, codePath, finalTagCode)
+              } catch (err) {
+                logger.warn(
+                  LogCategory.FILE_ANALYSIS,
+                  `[saveCloudResult][CONSTRAINT] 私有标签非法 code_path，跳过: tag=${finalTagCode}, codePath=${codePath}, error=${err instanceof Error ? err.message : String(err)}`
+                )
+                continue
+              }
+              const now = Date.now()
+              const insertRes = db
+                .prepare(
+                  `INSERT OR REPLACE INTO file_tag_relations (
+                   file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source, sync_status, created_at, updated_at, meta
+                 ) VALUES (?, ?, ?, ?, ?, ?, 'rule', 2, ?, ?, ?)`
+                )
+                .run(
+                  fileFingerprint,
+                  finalTagCode,
+                  localDimCode,
+                  pathId,
+                  cloudGroup,
+                  confidence,
+                  now,
+                  now,
+                  JSON.stringify({ syncStatus: 2 })
+                )
+              if (insertRes?.changes > 0) tagsChanged = true
             }
           } catch (tagError) {
             logger.warn(LogCategory.FILE_ANALYSIS, '[云端结果] 写入文件标签关系失败:', tagError)

@@ -18,6 +18,8 @@ import {
   resolveMediaDomain,
   getFileCategory,
   CONTROLLED_CODE_TO_CANONICAL_NAME,
+  normalizeLocaleTag,
+  upsertFileTagPrivate,
   type TagProvenanceGroup
 } from '@firefly/shared'
 import {
@@ -473,32 +475,31 @@ export async function batchApplyTags(
               )
             }
           } else {
-            code = DeterministicCodeGenerator.generateUnique(item.tagName, host.currentLanguage, {
+            const originLocale = normalizeLocaleTag(host.currentLanguage)
+            code = DeterministicCodeGenerator.generateUnique(item.tagName, originLocale, {
               lookupExistingName: DeterministicCodeGenerator.createDbLookup(db)
             })
-            db.prepare(
-              `INSERT INTO file_tags_private (code, name, parent_codes, file_groups, source, meta)
-                 VALUES (?, ?, ?, '[]', 'user', ?)
-                 ON CONFLICT(code) DO UPDATE SET
-                   parent_codes = CASE
-                     WHEN parent_codes IS NULL OR parent_codes = '' OR parent_codes = '[]'
-                       THEN excluded.parent_codes
-                     WHEN instr(parent_codes, json_extract(excluded.parent_codes, '$[0]')) > 0
-                       THEN parent_codes
-                     ELSE json_insert(parent_codes, '$[#]', json_extract(excluded.parent_codes, '$[0]'))
-                   END,
-                   name = excluded.name`
-            ).run(
+            const upsertRes = upsertFileTagPrivate(db, {
               code,
-              item.tagName,
-              JSON.stringify([dimCode]),
-              JSON.stringify({
+              name: item.tagName,
+              originLocale,
+              parentCodes: [dimCode],
+              source: 'user',
+              fileGroups: '[]',
+              meta: {
                 isLeaf: true,
                 isSystem: false,
                 isMultiSelect: true,
                 syncStatus: 0
-              })
-            )
+              }
+            })
+            if (!upsertRes.written) {
+              logger.warn(
+                LogCategory.DATABASE_SERVICE,
+                `[batchApplyTags] 私有标签写入被拦截跳过: code=${code}, source=user, skippedReason=${upsertRes.skippedReason}`
+              )
+              continue
+            }
           }
           createdTagMap.set(`${dimCode}:${item.tagName}`, code)
         }
