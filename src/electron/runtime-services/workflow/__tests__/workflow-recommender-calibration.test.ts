@@ -9,6 +9,7 @@
  */
 
 import fs from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import type {
@@ -16,8 +17,17 @@ import type {
   DirectoryMediaSizeProfile,
   DirectoryProfileStats
 } from '@firefly/types'
-import { computeMetadataDelta, recommendWorkflowByProfile } from '@firefly/shared'
+import {
+  buildObservedMarkerTokens,
+  computeMetadataDelta,
+  DEFAULT_UNIFIED_CONFIG,
+  matchesWorkflowMarkers,
+  recommendWorkflowByProfile,
+  resolveEffectiveFilterPolicy,
+  shouldIngressFile
+} from '@firefly/shared'
 import { LOCAL_WORKFLOW_SOURCE } from '../../../config/local-workflow-source'
+import { DirectoryProfiler } from '../../filesystem/directory-profiler-service'
 
 const MB = 1024 * 1024
 
@@ -35,8 +45,8 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
   const OFFICIAL_WORKFLOWS = LOCAL_WORKFLOW_SOURCE()
 
   describe('1. 全量模板权重和门禁与 11 套清洗 / 8 套重度工程核验', () => {
-    it('LOCAL_WORKFLOW_SOURCE 全部 87 套模板的 extensionWeights 权重和均满足 |sum - 1.0| <= 0.001', () => {
-      expect(OFFICIAL_WORKFLOWS.length).toBe(87)
+    it('LOCAL_WORKFLOW_SOURCE 全部 91 套模板的 extensionWeights 权重和均满足 |sum - 1.0| <= 0.001', () => {
+      expect(OFFICIAL_WORKFLOWS.length).toBe(91)
       for (const tpl of OFFICIAL_WORKFLOWS) {
         const weights =
           (tpl as any).extensionWeights ?? (tpl as any).workspace_config?.extensionWeights
@@ -476,6 +486,306 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
       const collectorRec = recs.find(r => r.workflowId === 'builtin.workflow.media-collector-vault')
       if (collectorRec) {
         expect(collectorRec.tier).toBe('T3')
+      }
+
+      // 校验非中文运行时 JSON 中 matchMarkers 保持技术标记词原样零误翻译
+      const capcutRuntime = runtimeWorkflows.find(
+        (w: any) => w.id === 'builtin.workflow.capcut-short-video'
+      )
+      expect(capcutRuntime?.workspace_config?.matchMarkers?.anyOf).toEqual([
+        'jianyingpro drafts',
+        'capcut drafts'
+      ])
+      expect(capcutRuntime?.workspace_config?.matchMarkers?.combo).toEqual([
+        'draft_content.json',
+        'draft_meta_info.json',
+        'draft_info.json',
+        'draft_virtual_store.json'
+      ])
+    })
+  })
+
+  describe('4. 通用 matchMarkers 目录特征通道、4 套 Phase 1 专项工作流与排除准入矩阵 (Spec v1.4)', () => {
+    it('buildObservedMarkerTokens 与 matchesWorkflowMarkers 支持 Windows/POSIX 混写与大小写归一，并免疫祖先污染与单特征误报', () => {
+      const winTokens = buildObservedMarkerTokens({
+        totalFiles: 2,
+        countsByExt: { '.json': 1 },
+        directoryPath:
+          'C:\\Users\\Alice\\AppData\\Local\\JianyingPro\\User Data\\Projects\\JianyingPro Drafts',
+        observedEntryNames: ['20260410_Vlog', 'draft_content.json']
+      })
+      expect(
+        matchesWorkflowMarkers({ anyOf: ['jianyingpro drafts', 'capcut drafts'] }, winTokens)
+      ).toBe(true)
+
+      const posixComboTokens = buildObservedMarkerTokens({
+        totalFiles: 2,
+        countsByExt: { '.json': 2 },
+        directoryPath: '/Users/alice/Documents/MyCut',
+        observedEntryNames: ['Draft_Content.JSON', 'draft_meta_info.json']
+      })
+      expect(
+        matchesWorkflowMarkers(
+          {
+            combo: ['draft_content.json', 'draft_meta_info.json', 'draft_info.json'],
+            minComboHits: 2
+          },
+          posixComboTokens
+        )
+      ).toBe(true)
+
+      // 仅命中 combo 中 1 项不得误触发
+      const singleHitTokens = buildObservedMarkerTokens({
+        totalFiles: 1,
+        countsByExt: { '.json': 1 },
+        directoryPath: 'D:\\RandomVideos',
+        observedEntryNames: ['draft_content.json']
+      })
+      expect(
+        matchesWorkflowMarkers(
+          {
+            combo: ['draft_content.json', 'draft_meta_info.json', 'draft_info.json'],
+            minComboHits: 2
+          },
+          singleHitTokens
+        )
+      ).toBe(false)
+
+      // 深层祖先污染路径（仅取末 3 段）与 lark-parser 子串均不得误触发
+      const ancestorPolluted = buildObservedMarkerTokens({
+        totalFiles: 2,
+        countsByExt: { '.cr3': 1, '.jpg': 1 },
+        directoryPath: 'D:\\Feishu\\2026\\Q4\\Design\\RAW_Photos',
+        observedEntryNames: ['IMG_0001.CR3', 'IMG_0002.JPG']
+      })
+      expect(
+        matchesWorkflowMarkers(
+          {
+            anyOf: ['tencent files', 'filerecv', 'nt_qq', 'dingtalkfiles'],
+            combo: ['feishu', 'lark', 'dingtalk', 'received files', 'file_recv'],
+            minComboHits: 2
+          },
+          ancestorPolluted
+        )
+      ).toBe(false)
+
+      const larkParserCode = buildObservedMarkerTokens({
+        totalFiles: 1,
+        countsByExt: { '.py': 1 },
+        directoryPath: 'D:\\Code\\lark-parser\\src',
+        observedEntryNames: ['parser.py', 'received files']
+      })
+      expect(
+        matchesWorkflowMarkers(
+          {
+            combo: ['feishu', 'lark', 'dingtalk', 'received files', 'file_recv'],
+            minComboHits: 2
+          },
+          larkParserCode
+        )
+      ).toBe(false)
+
+      // 普通 Downloads / Desktop 目录不得误触发任何模板的 directory_marker_match
+      const plainDownloadsRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.pdf': 6, '.zip': 6, '.exe': 4, '.jpg': 4 },
+          directoryPath: 'C:\\Users\\Alice\\Downloads',
+          observedEntryNames: ['setup.exe', 'invoice.pdf', 'archive.zip']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(plainDownloadsRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      const plainDesktopRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 15,
+          countsByExt: { '.lnk': 10, '.pdf': 3, '.png': 2 },
+          directoryPath: 'C:\\Users\\Alice\\Desktop',
+          observedEntryNames: ['Chrome.lnk', 'notes.pdf']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(plainDesktopRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+    })
+
+    it('4 套 Phase 1 专项目录均稳定首推对应工作流（T1 >= 97, reasonCode=directory_marker_match）', () => {
+      // 1. 剪映草稿目录压过 newmedia-content 与 video-production
+      const capcutRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 25,
+          countsByExt: { '.mp4': 12, '.jpg': 5, '.wav': 4, '.srt': 4 },
+          directoryPath: 'D:\\JianyingPro Drafts\\2026_ProductDemo',
+          observedEntryNames: ['draft_content.json', 'draft_meta_info.json', 'Resources']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(capcutRecs[0].workflowId).toBe('builtin.workflow.capcut-short-video')
+      expect(capcutRecs[0].tier).toBe('T1')
+      expect(capcutRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(capcutRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 2. 零采样深层根目录 D:\WeChat Files 仍可首推 wechat-files
+      const wechatZeroSampleRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 0,
+          countsByExt: {},
+          directoryPath: 'D:\\WeChat Files',
+          observedEntryNames: ['All Users', 'wxid_demo123']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(wechatZeroSampleRecs[0].workflowId).toBe('builtin.workflow.wechat-files')
+      expect(wechatZeroSampleRecs[0].tier).toBe('T1')
+      expect(wechatZeroSampleRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(wechatZeroSampleRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 3. Downloads\Telegram Desktop 在强下载目录与安装包/压缩包混合下仍保持 T1 97-99 分
+      const telegramRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.mp4': 6, '.zip': 6, '.exe': 4, '.pdf': 4 },
+          directoryPath: 'C:\\Users\\Alice\\Downloads\\Telegram Desktop',
+          observedEntryNames: ['video_2026.mp4', 'tdata']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(telegramRecs[0].workflowId).toBe('builtin.workflow.telegram-desktop')
+      expect(telegramRecs[0].tier).toBe('T1')
+      expect(telegramRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(telegramRecs[0].score).toBeLessThanOrEqual(99)
+      expect(telegramRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 4. QQ FileRecv / 钉钉 / 飞书办公接收目录首推 im-office-recv
+      const imOfficeRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 18,
+          countsByExt: { '.pdf': 6, '.docx': 6, '.xlsx': 4, '.png': 2 },
+          directoryPath: 'D:\\Tencent Files\\123456789\\FileRecv',
+          observedEntryNames: ['2026_合同.pdf', 'Q1报表.xlsx']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(imOfficeRecs[0].workflowId).toBe('builtin.workflow.im-office-recv')
+      expect(imOfficeRecs[0].tier).toBe('T1')
+      expect(imOfficeRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(imOfficeRecs[0].reasonCode).toBe('directory_marker_match')
+    })
+
+    it('resolveEffectiveFilterPolicy 强排除剪映/微信/Telegram 内部缓存碎片且与系统硬黑名单零重复冲突', () => {
+      const byId = new Map(OFFICIAL_WORKFLOWS.map(w => [w.id, w]))
+      const systemRules = DEFAULT_UNIFIED_CONFIG.analysis.IGNORE_RULES
+      const systemHardKeys = new Set(
+        systemRules
+          .filter(r => r.isSystem === true)
+          .map(r => `${r.type}:${String(r.value).toLowerCase()}`)
+      )
+
+      // 1. 4 套新模板的 customExcludeRules 与系统硬黑名单（isSystem: true，如 .tmp）零重复
+      for (const wfId of [
+        'builtin.workflow.capcut-short-video',
+        'builtin.workflow.wechat-files',
+        'builtin.workflow.telegram-desktop',
+        'builtin.workflow.im-office-recv'
+      ]) {
+        const wf = byId.get(wfId)
+        expect(wf, `缺少模板 ${wfId}`).toBeDefined()
+        const excludeRules = (wf as any).workspace_config?.customExcludeRules ?? []
+        for (const rule of excludeRules) {
+          const key = `${rule.type}:${String(rule.value).toLowerCase()}`
+          expect(systemHardKeys.has(key), `${wfId} 排除规则 ${key} 与系统硬黑名单重复`).toBe(false)
+        }
+      }
+
+      // 2. capcut-short-video 缓存拦截与素材放行
+      const capcutWf = byId.get('builtin.workflow.capcut-short-video') as any
+      const capcutPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90001,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: capcutWf.workspace_config.customIncludeRules,
+        customExcludeRules: capcutWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/draft_content.json', false, capcutPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/Resources/audioAlg/foo.bin', false, capcutPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/matting/mask.png', false, capcutPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/template.tmp', false, capcutPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/exports/final.mp4', false, capcutPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/audio/voice.wav', false, capcutPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/cover/thumb.jpg', false, capcutPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/sub/zh.srt', false, capcutPolicy)).toBe(true)
+
+      // 3. wechat-files 缓存拦截与文档放行
+      const wechatWf = byId.get('builtin.workflow.wechat-files') as any
+      const wechatPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90002,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: wechatWf.workspace_config.customIncludeRules,
+        customExcludeRules: wechatWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/WeChat Files/wxid/Msg/MicroMsg.db', false, wechatPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/Image/2025-03/abc.dat', false, wechatPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/Thumb/t.jpg', false, wechatPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/Applet/pkg.mp4', false, wechatPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/File/2025-03/合同.pdf', false, wechatPolicy)).toBe(true)
+
+      // 4. telegram-desktop 会话/贴纸拦截与媒体放行
+      const tgWf = byId.get('builtin.workflow.telegram-desktop') as any
+      const tgPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90003,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: tgWf.workspace_config.customIncludeRules,
+        customExcludeRules: tgWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/Telegram Desktop/tdata/D877F783D5D3EF8C', false, tgPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Telegram Desktop/stickers/a.tgs', false, tgPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Telegram Desktop/video_2025-03-10.mp4', false, tgPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/Telegram Desktop/report.pdf', false, tgPolicy)).toBe(true)
+    })
+
+    it('DirectoryProfiler 浅层收集 observedEntryNames（<= 128、<= 300ms、捕获 .obsidian 且不深入隐藏目录）', async () => {
+      const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'firefly-marker-probe-'))
+      try {
+        const capcutDir = path.join(tmpRoot, 'JianyingPro Drafts')
+        const draftSub = path.join(capcutDir, 'Draft_001')
+        const obsidianHidden = path.join(capcutDir, '.obsidian')
+        await fs.mkdir(draftSub, { recursive: true })
+        await fs.mkdir(obsidianHidden, { recursive: true })
+        await fs.writeFile(path.join(draftSub, 'draft_content.json'), '{}')
+        await fs.writeFile(path.join(draftSub, 'draft_meta_info.json'), '{}')
+        await fs.writeFile(path.join(obsidianHidden, 'secret_inside.md'), '# hidden')
+
+        const profiler = new DirectoryProfiler()
+        const start = Date.now()
+        const result = await profiler.profileDirectory(capcutDir)
+        const elapsedMs = Date.now() - start
+
+        expect(elapsedMs).toBeLessThanOrEqual(300)
+        expect(result.stats.directoryPath).toBe(capcutDir)
+        expect(Array.isArray(result.stats.observedEntryNames)).toBe(true)
+        const observed = result.stats.observedEntryNames ?? []
+        expect(observed.length).toBeLessThanOrEqual(128)
+        expect(observed).toContain('.obsidian')
+        expect(observed).toContain('draft_content.json')
+        expect(observed).toContain('draft_meta_info.json')
+        // 不递归 .obsidian 内部文件
+        expect(observed).not.toContain('secret_inside.md')
+        expect(result.stats.countsByExt?.['.md']).toBeUndefined()
+
+        // 同步验证 WeChat Files 临时子树也能返回 directoryPath 与 observedEntryNames 并首推 wechat-files
+        const wechatDir = path.join(tmpRoot, 'WeChat Files')
+        await fs.mkdir(path.join(wechatDir, 'wxid_demo', 'FileStorage'), { recursive: true })
+        await fs.mkdir(path.join(wechatDir, 'wxid_demo', 'Msg'), { recursive: true })
+        const wechatResult = await profiler.profileDirectory(wechatDir)
+        expect(wechatResult.stats.directoryPath).toBe(wechatDir)
+        expect((wechatResult.stats.observedEntryNames ?? []).length).toBeLessThanOrEqual(128)
+        const wechatRecs = recommendWorkflowByProfile(wechatResult.stats, OFFICIAL_WORKFLOWS)
+        expect(wechatRecs[0].workflowId).toBe('builtin.workflow.wechat-files')
+        expect(wechatRecs[0].reasonCode).toBe('directory_marker_match')
+      } finally {
+        await fs.rm(tmpRoot, { recursive: true, force: true })
       }
     })
   })
