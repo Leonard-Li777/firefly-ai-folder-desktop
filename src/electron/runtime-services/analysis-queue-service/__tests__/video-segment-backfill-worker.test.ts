@@ -24,7 +24,8 @@ function createHarness(options: {
   videoVisualAnalysisEnabled?: boolean
   mainQueueBusy?: () => boolean
   executeImpl?: (
-    segIndex: number
+    segIndex: number,
+    signal?: AbortSignal
   ) => Promise<
     | 'completed'
     | 'failed'
@@ -175,7 +176,7 @@ function createHarness(options: {
           s.segmentIndex === input.segment.segmentIndex
       )
       const rawRes = options.executeImpl
-        ? await options.executeImpl(input.segment.segmentIndex)
+        ? await options.executeImpl(input.segment.segmentIndex, input.signal)
         : 'completed'
       const outcome = typeof rawRes === 'string' ? rawRes : rawRes.outcome
       const reason = typeof rawRes === 'string' ? undefined : rawRes.reason
@@ -407,6 +408,62 @@ describe('VideoSegmentBackfillWorker (Ticket 02)', () => {
       { fp: 'fp1', segIndex: 1 },
       { fp: 'fp1', segIndex: 2 }
     ])
+  })
+
+  it('U-06b: requestYield() 立即中止在途切片的 AbortSignal（而非等 100s+ 切片自然结束），杜绝双视频并发', async () => {
+    let busy = false
+    let capturedSignal: AbortSignal | undefined
+    const segs: SegRow[] = [
+      {
+        fileFingerprint: 'fp_yield',
+        segmentIndex: 0,
+        startPtsSec: 0,
+        endPtsSec: 300,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'long.avi',
+        name: 'long.avi',
+        status: 'completed'
+      },
+      {
+        fileFingerprint: 'fp_yield',
+        segmentIndex: 1,
+        startPtsSec: 300,
+        endPtsSec: 600,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'long.avi',
+        name: 'long.avi',
+        status: 'pending'
+      }
+    ]
+    const { worker } = createHarness({
+      segments: segs,
+      effectiveLimitSec: 1800,
+      mainQueueBusy: () => busy,
+      executeImpl: async (_segIdx, signal) => {
+        capturedSignal = signal
+        return await new Promise(resolve => {
+          if (signal?.aborted) {
+            resolve('aborted')
+            return
+          }
+          signal?.addEventListener('abort', () => resolve('aborted'), { once: true })
+        })
+      }
+    })
+
+    worker.scheduleStart('queue_drained')
+    await new Promise(r => setTimeout(r, 15))
+    expect(worker.getSnapshot().running).toBe(true)
+    expect(capturedSignal?.aborted).toBe(false)
+
+    // 主队列新任务到达：调用 requestYield() 必须立即触发 AbortSignal 中止在途切片
+    busy = true
+    worker.requestYield()
+    expect(capturedSignal?.aborted).toBe(true)
+    await worker.abortAndWaitCurrent()
+    expect(worker.getSnapshot().running).toBe(false)
   })
 
   it('U-07 & U-09: 毒药切片跳过不卡死 + seg_0 未完成视频绝不被捞出补全', async () => {

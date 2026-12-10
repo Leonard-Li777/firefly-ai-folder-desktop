@@ -184,11 +184,12 @@ export class VideoSegmentBackfillWorker {
   }
 
   /**
-   * 主队列出现新任务时调用：请求在当前正在执行的 1 个切片完成后立即让路
+   * 主队列出现新任务或恢复启动时调用：立即中止当前正在执行的后台补全切片并让路，
+   * 保证全局同一时刻仅有一个视频在 Omni 执行视觉分析（被中止切片由执行器回滚为 pending，主队列排空后无缝续跑）
    */
   public requestYield(): void {
     if (this.running) {
-      this.yieldRequested = true
+      this.abortCurrent()
     }
   }
 
