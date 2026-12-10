@@ -67,6 +67,16 @@ describe('tag_aliases 写入侧严格语言隔离回归测试 (en-US 禁入中�
       { tagCode: allAgesCode, lemma: 'All Ages', isCanonical: true, n: 1, count: 100 }
     ])
 
+    const persistedBatches: string[][] = []
+    configureControlledPreResolver({
+      findLocalCode: () => undefined,
+      inspectTags: async () => [],
+      seedAliasRows: () => 0,
+      onControlledCodesPersisted: codes => {
+        persistedBatches.push(codes)
+      }
+    })
+
     // 模拟视频切片聚合/视觉分析在 en-US 界面下将带中文 tagName 的受控标签送入 TagReconciliationArbiter
     TagReconciliationArbiter.reconcileAndSave({
       db,
@@ -98,21 +108,24 @@ describe('tag_aliases 写入侧严格语言隔离回归测试 (en-US 禁入中�
       clearTagGroups: []
     })
 
-    // 1. 断言 locale='en-US' 下绝无任何含汉字的 lemma（既无 is_canonical=1 占坑，也无 is_canonical=0 残渣）
+    // 1. Ticket 03：切断业务裸词写 tag_aliases——saver 零写入 tag_aliases（既无中文占坑，也无英文业务裸词直写），
+    //    仅通过 onControlledCodesPersisted 通知主进程微批补译
     const enRows = db
       .prepare(`SELECT tag_code, lemma, is_canonical FROM tag_aliases WHERE locale = 'en-US'`)
       .all() as Array<{ tag_code: string; lemma: string; is_canonical: number }>
 
     const cjkRows = enRows.filter(r => CJK_HAN_REGEX.test(r.lemma))
     expect(cjkRows).toEqual([])
+    expect(enRows.find(r => r.tag_code === jungleCode)).toBeUndefined()
+    expect(enRows.find(r => r.tag_code === gogglesCode)).toBeUndefined()
+    expect(persistedBatches.flat()).toEqual(
+      expect.arrayContaining([jungleCode, gogglesCode, allAgesCode])
+    )
 
-    // 合法英文 lemma 仍正常写入
-    const gogglesRow = enRows.find(r => r.tag_code === gogglesCode)
-    expect(gogglesRow?.lemma).toBe('goggles')
-
-    // 2. 因为 jungleCode 未被中文占坑 is_canonical=1，后续 ensureActiveControlledCodesHydrated 必须能从 Omni 补齐真正英文规范名
+    // 2. 后续 ensureActiveControlledCodesHydrated 必须能从 Omni 补齐真正英文规范名
     const mockAliasRows: OmniTagAliasRow[] = [
-      { tag_code: jungleCode, lemma: 'jungle', is_canonical: true, n: 1, count: 50 }
+      { tag_code: jungleCode, lemma: 'jungle', is_canonical: true, n: 1, count: 50 },
+      { tag_code: gogglesCode, lemma: 'goggles', is_canonical: true, n: 1, count: 40 }
     ]
     const getSpy = vi.spyOn(omniClient, 'getTaxonomyAliases').mockResolvedValue(mockAliasRows)
     const rebuildSpy = vi
@@ -131,7 +144,7 @@ describe('tag_aliases 写入侧严格语言隔离回归测试 (en-US 禁入中�
     expect(ok).toBe(true)
     expect(getSpy).toHaveBeenCalledWith(
       'en-US',
-      expect.objectContaining({ codes: expect.arrayContaining([jungleCode]) })
+      expect.objectContaining({ codes: expect.arrayContaining([jungleCode, gogglesCode]) })
     )
     expect(rebuildSpy).toHaveBeenCalledWith('en-US')
 
@@ -141,6 +154,12 @@ describe('tag_aliases 写入侧严格语言隔离回归测试 (en-US 禁入中�
       )
       .get(jungleCode) as { lemma?: string } | undefined
     expect(hydratedJungle?.lemma).toBe('jungle')
+    const hydratedGoggles = db
+      .prepare(
+        `SELECT lemma FROM tag_aliases WHERE locale = 'en-US' AND tag_code = ? AND is_canonical = 1`
+      )
+      .get(gogglesCode) as { lemma?: string } | undefined
+    expect(hydratedGoggles?.lemma).toBe('goggles')
   })
 
   it('seedTagAliasesSingleTable 在非中日语言下拦截汉字与裸受控码，在 zh-CN/ja-JP 下放行合法词形', () => {

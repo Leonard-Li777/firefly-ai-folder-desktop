@@ -357,53 +357,35 @@ export class WorkspaceRuntimeContextService {
         })
         if (items.length === 0) return items
 
-        // 仅在本地 tag_aliases 存在缺失的受控码时才按需补译，并在内存中刷新展示名，
-        // 避免常态命中路径重复查询 workspace_files / file_chunk_tags 与重复聚合
-        const db = databaseService.db
-        if (db) {
-          const controlledCodes = Array.from(
-            new Set(items.map(i => i.tagCode).filter(code => isControlledTagCode(code)))
+        // Ticket 03 / Spec §4.3：读修复路径不做独立 SQL/RPC，仅对未补译且未命中负缓存的受控码
+        // 在读修复熔断未开启时推入 50ms 前沿微批聚合器，并原样透传 Egress 行。
+        const unresolvedControlledCodes = Array.from(
+          new Set(
+            items
+              .filter(i => i.tagName === i.tagCode && isControlledTagCode(i.tagCode))
+              .map(i => i.tagCode)
           )
-          if (controlledCodes.length > 0) {
-            try {
-              const presentRows = db
-                .prepare(
-                  `SELECT tag_code FROM tag_aliases
-                   WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
-                )
-                .all(targetLocale, JSON.stringify(controlledCodes)) as Array<{ tag_code: string }>
-              const present = new Set(presentRows.map(r => r.tag_code))
-              const missingCodes = controlledCodes.filter(code => !present.has(code))
-
-              if (missingCodes.length > 0) {
-                const { ConfigDbManager } = await import('../config/config-db-manager')
-                const hydrated = await ConfigDbManager.getInstance().ensureCodesHydrated(
-                  db,
-                  missingCodes,
-                  targetLocale,
-                  { timeoutMs: 2500, retries: 0, bypassEnsureRunning: true }
-                )
-                if (hydrated) {
-                  const refreshedMap = databaseService.resolveTagDisplayNames(
-                    missingCodes,
-                    targetLocale
-                  )
-                  return items.map(item => {
-                    const resolved = refreshedMap[item.tagCode]
-                    if (resolved && resolved !== item.tagCode) {
-                      return { ...item, tagName: resolved }
-                    }
-                    return item
-                  })
-                }
-              }
-            } catch (err) {
-              logger.warn(
-                LogCategory.SYSTEM,
-                '[video-chunk-tags:get-by-path] 切片受控码按需补译失败，使用当前解析结果:',
-                err
+        )
+        if (unresolvedControlledCodes.length > 0) {
+          try {
+            const { ConfigDbManager } = await import('../config/config-db-manager')
+            const configDbManager = ConfigDbManager.getInstance()
+            if (!configDbManager.isReadRepairBreakerOpen()) {
+              const eligibleCodes = unresolvedControlledCodes.filter(
+                code => !configDbManager.isCodeUnresolvable(code, targetLocale)
               )
+              if (eligibleCodes.length > 0) {
+                const { controlledCodeHydrationMicrobatch } =
+                  await import('../config/hydration-microbatch')
+                controlledCodeHydrationMicrobatch.enqueue(eligibleCodes, targetLocale)
+              }
             }
+          } catch (err) {
+            logger.warn(
+              LogCategory.SYSTEM,
+              '[video-chunk-tags:get-by-path] 切片受控码推入补译微批失败，使用当前解析结果:',
+              err
+            )
           }
         }
         return items

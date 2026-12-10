@@ -333,7 +333,22 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
             if (!resp?.success) return null
             return resp.results
           },
-          seedAliasRows: (rows, locale) => (this as any).seedTagAliasRows(rows, locale) as number
+          seedAliasRows: (rows, locale) => (this as any).seedTagAliasRows(rows, locale) as number,
+          onControlledCodesPersisted: codes => {
+            if (codes.length === 0) return
+            void import('../../config/hydration-microbatch')
+              .then(({ controlledCodeHydrationMicrobatch }) => {
+                controlledCodeHydrationMicrobatch.enqueue(codes)
+              })
+              .catch(() => {})
+          },
+          onDegradedLocale: locale => {
+            void import('../../config/config-db-manager')
+              .then(({ ConfigDbManager }) => {
+                ConfigDbManager.getInstance().markLocalePendingHydration(locale)
+              })
+              .catch(() => {})
+          }
         })
 
         // Issue 01 目标 4：建库/迁移与初始语言别名准备完成后，按当前语言重建动态调试视图（ST-P2-5：仅开发态或语言变化时重建）。

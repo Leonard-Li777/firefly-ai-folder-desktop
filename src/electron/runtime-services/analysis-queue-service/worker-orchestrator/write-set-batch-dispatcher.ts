@@ -11,7 +11,7 @@
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import type { Database, Statement } from 'better-sqlite3'
-import { LogCategory, logger, ensureTagPath } from '@firefly/shared'
+import { LogCategory, logger, ensureTagPath, isControlledTagCode } from '@firefly/shared'
 import { getCachedStatement } from '@pro/perf/statement-cache'
 import { CanonicalDao } from '../../database/dao/canonical-dao'
 import { FtsProjectionService } from '../../database/fts-projection'
@@ -70,6 +70,10 @@ export interface WriteSetBatchDispatcherDeps {
   onWakeCanonicalMaintenance?: (fingerprints: string[]) => void
   onTriggerCloudSync?: (delayMs: number) => void
   onWorkspaceDeletes?: (workspaceFileIds: number[]) => void
+  /**
+   * 事务 COMMIT 后落库的受控码回调（主进程接 50ms 微批聚合器，子进程接 TAIL_HOOK 分片回传）。
+   */
+  onControlledCodesPersisted?: (codes: string[]) => void
   /**
    * 单批写微事务执行完成回调（含 Pre-step stat 全程耗时，工单 05 ≤10ms 量化验收采集点）。
    * 主进程宿主与 utilityProcess 写进程子入口均经此钩子上报 BATCH_METRICS。
@@ -373,6 +377,7 @@ export class WriteSetBatchDispatcher {
     const committedFingerprints: string[] = []
     const fanOutAnalyzedFingerprints: string[] = []
     const wakeupFingerprints: string[] = []
+    const persistedControlledCodes = new Set<string>()
     const workspaceDeletes: number[] = []
 
     try {
@@ -716,6 +721,16 @@ export class WriteSetBatchDispatcher {
                 nowMs,
                 rel.meta ?? '{}'
               )
+              if (isControlledTagCode(rel.tagCode)) {
+                persistedControlledCodes.add(rel.tagCode)
+              }
+              if (rel.codePath) {
+                for (const seg of rel.codePath.split('/')) {
+                  if (isControlledTagCode(seg)) {
+                    persistedControlledCodes.add(seg)
+                  }
+                }
+              }
             }
           }
 
@@ -893,6 +908,18 @@ export class WriteSetBatchDispatcher {
     if (fanOutAnalyzedFingerprints.length > 0) {
       this.runPostCommitFanOut(db, fanOutAnalyzedFingerprints)
     }
+    if (persistedControlledCodes.size > 0) {
+      const codes = Array.from(persistedControlledCodes)
+      try {
+        this.deps.onControlledCodesPersisted?.(codes)
+      } catch (err) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          '[WriteSetDispatcher] onControlledCodesPersisted 回调失败:',
+          err
+        )
+      }
+    }
     this.scheduleTailHooks(wakeupFingerprints, workspaceDeletes)
 
     return results
@@ -912,6 +939,7 @@ export class WriteSetBatchDispatcher {
 
     try {
       db.exec('BEGIN IMMEDIATE')
+      const segControlledCodes = new Set<string>()
       const chunkIndices = seg.chunks.map(c => c.chunkIndex)
       if (chunkIndices.length > 0) {
         const minIdx = Math.min(...chunkIndices)
@@ -936,6 +964,20 @@ export class WriteSetBatchDispatcher {
             chunk.meta ?? '{}',
             chunk.samplingIntervalSeconds ?? 1.0
           )
+          if (chunk.meta) {
+            try {
+              const parsed = typeof chunk.meta === 'string' ? JSON.parse(chunk.meta) : chunk.meta
+              const visualTags = Array.isArray(parsed?.visual_tags) ? parsed.visual_tags : []
+              for (const vt of visualTags) {
+                const code = typeof vt?.code === 'string' ? vt.code.trim() : ''
+                if (code && isControlledTagCode(code)) {
+                  segControlledCodes.add(code)
+                }
+              }
+            } catch {
+              // ignore invalid meta json
+            }
+          }
         }
       }
       db.prepare(
@@ -944,6 +986,17 @@ export class WriteSetBatchDispatcher {
          WHERE id = ? AND status = 'processing'`
       ).run(Date.now(), seg.segmentId)
       db.exec('COMMIT')
+      if (segControlledCodes.size > 0) {
+        try {
+          this.deps.onControlledCodesPersisted?.(Array.from(segControlledCodes))
+        } catch (err) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[WriteSetDispatcher] 视频段 onControlledCodesPersisted 回调失败:',
+            err
+          )
+        }
+      }
       return { queueId: seg.queueId, fileFingerprint: seg.fileFingerprint, result: 'ok' }
     } catch (err) {
       try {

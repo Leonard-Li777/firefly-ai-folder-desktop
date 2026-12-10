@@ -39,7 +39,7 @@ export interface WriterBatchMetrics {
   ts: number
 }
 
-/** 子进程 COMMIT 尾钩子回传（canonical 维护 / 云同步必须驻留主进程） */
+/** 子进程 COMMIT 尾钩子回传（canonical 维护 / 云同步 / 受控码补译必须驻留主进程） */
 export interface WriterTailHookPayload {
   /** 需唤醒 canonicalMaintenanceService 的指纹集合 */
   canonicalWakeups: string[]
@@ -47,6 +47,11 @@ export interface WriterTailHookPayload {
   workspaceDeletes: number[]
   /** 云同步触发延迟（ms） */
   cloudSyncDelayMs?: number
+  /**
+   * 本批提交落库的受控码集合（单条 IPC 上限 500 码，与主进程内 onControlledCodesPersisted 互斥）。
+   * 主进程收到后推入 50ms 前沿按 locale 分桶微批聚合器。
+   */
+  controlledCodesToHydrate?: string[]
 }
 
 /** 主进程 → 写进程 控制面消息 */
@@ -57,8 +62,17 @@ export type WriterInMessage =
       dbPath: string
       /** FTS 展示名解析 locale（ConfigOrchestrator 快照经握手显式下发） */
       displayLocale: string
+      /** 单调递增的展示语种代际（子进程据以丢弃旧 epoch 乱序消息） */
+      localeEpoch?: number
       /** 攒批窗口覆盖（单测用，缺省 50ms） */
       coalesceWindowMs?: number
+    }
+  | {
+      type: 'SET_DISPLAY_LOCALE'
+      /** 切换后的展示语种 */
+      displayLocale: string
+      /** 单调递增的展示语种代际（epoch < 子进程当前代际时严格丢弃） */
+      localeEpoch: number
     }
   | { type: 'WRITE_SET'; payload: AnalysisWriteSet }
   | { type: 'VIDEO_SEGMENT_WRITE_SET'; payload: VideoSegmentWriteSet }

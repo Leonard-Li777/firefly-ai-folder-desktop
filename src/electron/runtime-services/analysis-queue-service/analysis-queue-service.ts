@@ -26,6 +26,7 @@ import { DirectoryContextService } from '../filesystem/directory-context-service
 import { QueueManager, pickNextPending, type EnqueueResult } from './queue-manager'
 export type { EnqueueResult }
 import { cloudSyncWorker } from '../ai/cloud-sync-worker'
+import { controlledCodeHydrationMicrobatch } from '../config/hydration-microbatch'
 import { createCoreEngineAdapters } from '../../adapters'
 import { databaseService } from '../database/database-service'
 import { setWriterLeaseHandshake } from '../database/database-service/writer-lease-seam'
@@ -186,6 +187,11 @@ export class AnalysisQueueService {
       },
       onTriggerCloudSync: delayMs => {
         cloudSyncWorker.triggerSync(delayMs)
+      },
+      onControlledCodesPersisted: codes => {
+        if (codes.length > 0) {
+          controlledCodeHydrationMicrobatch.enqueue(codes)
+        }
       }
     })
 

@@ -2,6 +2,7 @@ import { BrowserWindow } from 'electron'
 import {
   LogCategory,
   logger,
+  normalizeLocaleTag,
   ResourceLocator,
   updateRuntimeFileConstants
 } from '@firefly/shared'
@@ -12,17 +13,21 @@ import type {
   ConfigDbCloudSyncHost,
   ConfigDbDimensionsAndWorkflowsHost,
   ConfigDbTaxonomyHost,
+  HydrationDeltaResult,
   TaxonomyAliasHydrateOptions,
   TaxonomySeedAttemptOutcome
 } from './config-db-host'
+import { controlledCodeHydrationMicrobatch } from './hydration-microbatch'
 import {
   seedTagAliasesLangTable as seedTagAliasesLangTableImpl,
   triggerEmptyTableSelfHeal as triggerEmptyTableSelfHealImpl,
   seedTagAliasesWithBoundedRetry as seedTagAliasesWithBoundedRetryImpl,
   onOmniAliasHydrationReady as onOmniAliasHydrationReadyImpl,
   hydrateActiveControlledCodes as hydrateActiveControlledCodesImpl,
+  requestActiveControlledCodesHydration as requestActiveControlledCodesHydrationImpl,
   ensureActiveControlledCodesHydrated as ensureActiveControlledCodesHydratedImpl,
-  ensureCodesHydrated as ensureCodesHydratedImpl
+  ensureCodesHydrated as ensureCodesHydratedImpl,
+  handleSemanticPackVersionChange as handleSemanticPackVersionChangeImpl
 } from './config-db-taxonomy-seeder'
 import {
   loadInitialSystemConfigToDb as loadInitialSystemConfigToDbImpl,
@@ -38,7 +43,7 @@ import {
 } from './config-db-dimensions-and-workflows'
 import { syncFromCloud as syncFromCloudImpl } from './config-db-cloud-sync'
 
-export type { TaxonomyAliasHydrateOptions }
+export type { HydrationDeltaResult, TaxonomyAliasHydrateOptions }
 
 // ADR-0038 / Issue #682 与主设计 §7/§8（Fix-03）：
 // 原 builtin identity / fileDimension 灌库链路（buildBuiltinTagIdentity / buildBuiltinImportPlan
@@ -63,8 +68,20 @@ export class ConfigDbManager {
   private aliasHydrationGateOpen = false
   /** 闸门未开/补译失败时挂起的语种，待下一次 Omni 就绪事件一次性冲刷 */
   private pendingAliasHydrationLocales = new Set<string>()
+  /** 各语种挂起补译的连续失败重试计数（超过 3 次移出 pendingLocales 并记 warn） */
+  private pendingAliasHydrationRetryCounts = new Map<string, number>()
   /** 按语种的补译单飞表，杜绝 onInstanceChanged 与 pull 双通路并发重复回源 */
   private inFlightAliasHydration = new Map<string, Promise<boolean>>()
+  /** 活跃受控码补译在途期间收到新触发时的原子 trailing dirty 标志 */
+  private activeHydrationDirty = false
+  /** 读修复专用熔断截止时间戳（ms），与写侧预解析熔断彻底隔离 */
+  private readRepairUnavailableUntil = 0
+  /** 上次完成中文拼音对账时的 zhAliasEpoch */
+  private lastPinyinAliasEpoch = 0
+  /** 上次完成中文拼音对账时的 zh-* 语种 */
+  private lastPinyinZhLocale: string | null = null
+  /** 上次观测到的 semantic.pack 版本号（变更时清空正负缓存与 unresolvableCodes） */
+  private lastSemanticPackVersion: string | null = null
 
   private readonly taxonomyHost: ConfigDbTaxonomyHost
   private readonly dimensionsHost: ConfigDbDimensionsAndWorkflowsHost
@@ -85,8 +102,40 @@ export class ConfigDbManager {
         this.aliasHydrationGateOpen = open
       },
       getPendingAliasHydrationLocales: () => this.pendingAliasHydrationLocales,
-      getInFlightAliasHydration: () => this.inFlightAliasHydration
+      getPendingAliasHydrationRetryCounts: () => this.pendingAliasHydrationRetryCounts,
+      getInFlightAliasHydration: () => this.inFlightAliasHydration,
+      getActiveHydrationDirtyFlag: () => this.activeHydrationDirty,
+      setActiveHydrationDirtyFlag: dirty => {
+        this.activeHydrationDirty = dirty
+      },
+      getReadRepairUnavailableUntil: () => this.readRepairUnavailableUntil,
+      setReadRepairUnavailableUntil: untilMs => {
+        this.readRepairUnavailableUntil = untilMs
+      },
+      getLastPinyinAliasEpoch: () => this.lastPinyinAliasEpoch,
+      setLastPinyinAliasEpoch: epoch => {
+        this.lastPinyinAliasEpoch = epoch
+      },
+      getLastPinyinZhLocale: () => this.lastPinyinZhLocale,
+      setLastPinyinZhLocale: locale => {
+        this.lastPinyinZhLocale = locale
+      },
+      getLastSemanticPackVersion: () => this.lastSemanticPackVersion,
+      setLastSemanticPackVersion: version => {
+        this.lastSemanticPackVersion = version
+      }
     }
+
+    // 绑定 50ms 前沿按语种分桶微批聚合器的主进程冲刷处理器
+    controlledCodeHydrationMicrobatch.setFlushHandler(async (locale, codes) => {
+      const db = databaseService.db
+      if (!db || codes.length === 0) return
+      await this.ensureCodesHydrated(db, codes, locale, {
+        timeoutMs: 2500,
+        retries: 0,
+        bypassEnsureRunning: true
+      })
+    })
 
     this.dimensionsHost = {
       getCurrentLanguage: () => this.currentLanguage,
@@ -221,11 +270,43 @@ export class ConfigDbManager {
     await onOmniAliasHydrationReadyImpl(this.taxonomyHost)
   }
 
+  /** 登记待补译语种（供写侧熔断/降级钩子调用，仅登记 locale 不存单码） */
+  markLocalePendingHydration(locale?: string): void {
+    const normalized = normalizeLocaleTag(locale || this.currentLanguage)
+    if (normalized && normalized !== 'und') {
+      this.pendingAliasHydrationLocales.add(normalized)
+    }
+  }
+
+  /** 检查受控码在指定语种下是否已命中 unresolvableCodes 负缓存 */
+  isCodeUnresolvable(code: string, locale?: string): boolean {
+    const normalized = normalizeLocaleTag(locale || this.currentLanguage)
+    const set = this.unresolvableCodeCache.get(normalized)
+    return set ? set.has(code) : false
+  }
+
+  /** 检查读修复专用熔断器是否处于打开态（不影响写侧预解析） */
+  isReadRepairBreakerOpen(nowMs: number = Date.now()): boolean {
+    return nowMs < this.readRepairUnavailableUntil
+  }
+
+  /** semantic.pack 版本变更时清空正负缓存与 unresolvableCodes */
+  onSemanticPackVersionChanged(version: string | null | undefined): boolean {
+    return handleSemanticPackVersionChangeImpl(this.taxonomyHost, version)
+  }
+
   /**
-   * 补译当前已挂载但本语言缺规范名的受控码（差集回源 + canonical 行落 tag_aliases）。
+   * 补译当前已挂载但本语言缺规范名的受控码（支持在途期间 trailing dirty 续跑）。
    */
   async hydrateActiveControlledCodes(language?: string): Promise<boolean> {
     return hydrateActiveControlledCodesImpl(this.taxonomyHost, language)
+  }
+
+  /**
+   * 触发活跃受控码补译（在途期间标记 dirty，待当前轮完成后自动按最新语种再跑一轮）。
+   */
+  requestActiveControlledCodesHydration(language?: string): Promise<boolean> {
+    return requestActiveControlledCodesHydrationImpl(this.taxonomyHost, language)
   }
 
   /**
@@ -240,14 +321,14 @@ export class ConfigDbManager {
   }
 
   /**
-   * 按显式 code 列表补齐当前语言规范名（云端缓存下行回灌 Step 5 同源入口）。
+   * 按显式 code 列表补齐当前语言规范名（云端缓存下行回灌 Step 5 / 微批冲刷同源入口）。
    */
   async ensureCodesHydrated(
     db: Database.Database,
     codes: Array<string | undefined | null>,
     locale: string,
     options?: TaxonomyAliasHydrateOptions
-  ): Promise<boolean> {
+  ): Promise<HydrationDeltaResult> {
     return ensureCodesHydratedImpl(this.taxonomyHost, db, codes, locale, options)
   }
 

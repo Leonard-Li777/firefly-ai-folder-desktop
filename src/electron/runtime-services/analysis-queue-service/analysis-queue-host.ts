@@ -15,7 +15,10 @@ import {
 import { DEFAULT_VIDEO_QUOTA_MAX, LogCategory, logger } from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { cloudSyncWorker } from '../ai/cloud-sync-worker'
+import { ConfigDbManager } from '../config/config-db-manager'
+import { controlledCodeHydrationMicrobatch } from '../config/hydration-microbatch'
 import { databaseService } from '../database/database-service'
+import { getDisplayLocaleEpoch } from '../database/database-service/display-locale-seam'
 import { anydocService } from '../system/anydoc-service'
 import { omniClient } from '../../services/omni-client'
 import { resolveWorkspaceEffectiveConfig } from '../system/workspace-analysis-context'
@@ -117,6 +120,7 @@ export function createAnalysisDbWriterProcess(deps: {
     getDbPath: () => databaseService.getDbPath(),
     getDisplayLocale: () =>
       ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN',
+    getDisplayLocaleEpoch: () => getDisplayLocaleEpoch(),
     onWriteAck: ack => deps.getWorkerBridge().sendWriteAck(ack),
     onTailHook: (payload: WriterTailHookPayload) => {
       if (payload.canonicalWakeups.length > 0) {
@@ -128,9 +132,16 @@ export function createAnalysisDbWriterProcess(deps: {
           `[分析队列] 写进程回传 ${payload.workspaceDeletes.length} 条失效工作区文件删除记录（由 canonical 维护周期兜底收敛）`
         )
       }
+      if (payload.controlledCodesToHydrate && payload.controlledCodesToHydrate.length > 0) {
+        controlledCodeHydrationMicrobatch.enqueue(payload.controlledCodesToHydrate)
+      }
       if (payload.cloudSyncDelayMs !== undefined) {
         cloudSyncWorker.triggerSync(payload.cloudSyncDelayMs)
       }
+    },
+    onWriterRestarted: () => {
+      // 时机 ②：常驻写进程任意重启重新 READY 后触发活跃受控码全量差集补译（四源 UNION）
+      void ConfigDbManager.getInstance().requestActiveControlledCodesHydration()
     },
     onDegradedToLocal: (reason, entries) => {
       logger.error(
