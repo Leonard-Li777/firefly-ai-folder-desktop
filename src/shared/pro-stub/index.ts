@@ -14,7 +14,8 @@ export function getProConfig(): Record<string, unknown> | null {
 }
 
 export interface ProGroundTruthTag {
-  tagName: string
+  tagName?: string
+  originLocale?: string
   confidence: number
   tagCode?: string
   code?: string
