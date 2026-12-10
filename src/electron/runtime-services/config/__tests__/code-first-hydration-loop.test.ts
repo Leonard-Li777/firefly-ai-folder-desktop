@@ -232,8 +232,8 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       }
     ).path_id
     db.prepare(
-      `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source)
-       VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai')`
+      `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source, created_at, updated_at)
+       VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai', 1700000000000, 1700000000000)`
     ).run(allCodes[0], pathId)
 
     let chunkCallIndex = 0
@@ -374,8 +374,8 @@ describe('Ticket 03: Code-First 写侧闭环、双熔断隔离、50ms 微批与�
       }
     ).path_id
     db.prepare(
-      `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source)
-       VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai')`
+      `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source, created_at, updated_at)
+       VALUES ('fp_1', ?, '', ?, 'visual', 0.9, 'ai', 1700000000000, 1700000000000)`
     ).run(resolvableCode, p1)
     // 孤儿 tag_paths.leaf_code（无 file_tag_relations 行，验证四源 UNION 覆盖）
     db.prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 1)`).run(
