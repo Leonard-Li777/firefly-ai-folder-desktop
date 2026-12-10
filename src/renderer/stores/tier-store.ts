@@ -44,10 +44,22 @@ interface TierState {
   ) => Promise<{ success: boolean; message?: string }>
   checkQuota: (type: string, currentCount: number) => Promise<any>
   updateCurrentCount: (type: string, count: number) => void
-  registerProfileListener: () => void
+  registerProfileListener: () => (() => void) | void
 }
 
 let isManualLogout = false
+
+/** Profile 拉取单调序号：防止启动期并发的早发旧请求（如未就绪占位 FREE）晚返回覆盖更新后的真实会员态 */
+let fetchProfileSeq = 0
+
+/** 账号会话代次：仅在 logout / onDeviceUnbound 时递增，确保云端同步结果不会被普通本地读反杀，但会被登出/解绑作废 */
+let authEpoch = 0
+
+/** 当前最新在途 profile 拉取 Promise：被新请求抢占的调用方等待最新结果落地后再 resolve，避免读到过期默认态 */
+let activeProfilePromise: Promise<void> | null = null
+
+/** 监听器注册代次：防止旧 cleanup 误删新注册的全局 IPC 监听 */
+let listenerToken = 0
 
 /** 流水拉取飞行中句柄：并发的挂载/事件联动复用同一次请求，避免重复 set 造成列表反复重绘 */
 let consumptionDetailsInFlight: Promise<void> | null = null
@@ -108,6 +120,9 @@ export const useTierStore = create<TierState>()(
 
     logout: async () => {
       isManualLogout = true
+      ++authEpoch
+      ++fetchProfileSeq
+      activeProfilePromise = null
       set({ isLoading: true })
       try {
         if (window.electronAPI?.deviceBind?.logout) {
@@ -139,45 +154,88 @@ export const useTierStore = create<TierState>()(
     },
 
     fetchProfile: async () => {
+      if (!window.electronAPI?.userTier?.getProfile) return
+      const seq = ++fetchProfileSeq
+      const epoch = authEpoch
       set({ isLoading: true })
-      try {
-        const profile = await window.electronAPI.userTier.getProfile()
-        set({
-          tier: profile.tier as UserTier,
-          firecores: profile.firecores,
-          refCode: profile.ref_code ?? null,
-          entitlements: profile.entitlements,
-          counters: profile.counters || {},
-          computed_limits: profile.computed_limits,
-          subscription: profile.subscription,
-          isLoading: false
-        })
-      } catch (error) {
-        console.error('Failed to fetch user profile:', error)
-        set({ isLoading: false })
-      }
+      const task = (async () => {
+        try {
+          const profile = await window.electronAPI.userTier.getProfile()
+          if (epoch !== authEpoch) return
+          if (seq !== fetchProfileSeq) {
+            // 若被更新的在途 profile 请求抢占，等待其落地后再返回，避免调用方（如 can_offline 门控）读到旧默认态
+            if (activeProfilePromise && activeProfilePromise !== task) {
+              await activeProfilePromise
+            }
+            return
+          }
+          if (profile) {
+            set({
+              tier: profile.tier as UserTier,
+              firecores: profile.firecores,
+              refCode: profile.ref_code ?? null,
+              entitlements: profile.entitlements,
+              counters: profile.counters || {},
+              computed_limits: profile.computed_limits,
+              subscription: profile.subscription,
+              isLoading: false
+            })
+          } else {
+            set({ isLoading: false })
+          }
+        } catch (error) {
+          console.error('Failed to fetch user profile:', error)
+          if (epoch === authEpoch && seq === fetchProfileSeq) {
+            set({ isLoading: false })
+          }
+        } finally {
+          if (activeProfilePromise === task) {
+            activeProfilePromise = null
+          }
+        }
+      })()
+      activeProfilePromise = task
+      return task
     },
 
     syncFromCloud: async () => {
+      if (!window.electronAPI?.userTier?.syncFromCloud) return
+      const epoch = authEpoch
+      const seq = ++fetchProfileSeq
       set({ isLoading: true })
-      try {
-        const profile = await window.electronAPI.userTier.syncFromCloud()
-        if (profile) {
-          set({
-            tier: profile.tier as UserTier,
-            firecores: profile.firecores,
-            refCode: profile.ref_code ?? null,
-            entitlements: profile.entitlements,
-            counters: profile.counters || {},
-            computed_limits: profile.computed_limits,
-            subscription: profile.subscription,
-            isLoading: false
-          })
+      const task = (async () => {
+        try {
+          const profile = await window.electronAPI.userTier.syncFromCloud()
+          // 仅在账号未发生登出/解绑时采纳云端权威结果；写入时递增 fetchProfileSeq 防止并发的旧本地读反杀
+          if (epoch !== authEpoch) return
+          if (profile) {
+            ++fetchProfileSeq
+            set({
+              tier: profile.tier as UserTier,
+              firecores: profile.firecores,
+              refCode: profile.ref_code ?? null,
+              entitlements: profile.entitlements,
+              counters: profile.counters || {},
+              computed_limits: profile.computed_limits,
+              subscription: profile.subscription,
+              isLoading: false
+            })
+          } else if (seq === fetchProfileSeq) {
+            set({ isLoading: false })
+          }
+        } catch (error) {
+          console.error('Failed to sync user tier from cloud:', error)
+          if (epoch === authEpoch && seq === fetchProfileSeq) {
+            set({ isLoading: false })
+          }
+        } finally {
+          if (activeProfilePromise === task) {
+            activeProfilePromise = null
+          }
         }
-      } catch (error) {
-        console.error('Failed to sync user tier from cloud:', error)
-        set({ isLoading: false })
-      }
+      })()
+      activeProfilePromise = task
+      return task
     },
 
     getRemaining: (type: string) => {
@@ -254,9 +312,11 @@ export const useTierStore = create<TierState>()(
     },
 
     registerProfileListener: () => {
+      if (!window.electronAPI?.userTier) return () => {}
+      const token = ++listenerToken
       window.electronAPI.userTier.removeProfileChanged?.()
       window.electronAPI.userTier.onProfileChanged?.(() => {
-        get().fetchProfile()
+        void get().fetchProfile()
       })
       window.electronAPI.userTier.removeTransactionFailed?.()
       window.electronAPI.userTier.onTransactionFailed?.(data => {
@@ -264,13 +324,17 @@ export const useTierStore = create<TierState>()(
       })
       window.electronAPI.userTier.removeDeviceUnbound?.()
       window.electronAPI.userTier.onDeviceUnbound?.(() => {
+        ++authEpoch
+        ++fetchProfileSeq
+        activeProfilePromise = null
         set({
           tier: UserTier.FREE,
           refCode: null,
           subscription: undefined,
+          isLoading: false,
           isDeviceBindOpen: true
         })
-        get().fetchProfile()
+        void get().fetchProfile()
         if (!isManualLogout) {
           toast.warning(t('当前设备登录已失效或已被账号解绑，请重新绑定'))
         }
@@ -278,6 +342,12 @@ export const useTierStore = create<TierState>()(
           window.dispatchEvent(new CustomEvent('firefly:device-unbound'))
         }
       })
+      return () => {
+        if (token !== listenerToken) return
+        window.electronAPI?.userTier?.removeProfileChanged?.()
+        window.electronAPI?.userTier?.removeTransactionFailed?.()
+        window.electronAPI?.userTier?.removeDeviceUnbound?.()
+      }
     }
   }))
 )
