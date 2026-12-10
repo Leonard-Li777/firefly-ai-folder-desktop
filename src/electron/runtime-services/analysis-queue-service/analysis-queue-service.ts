@@ -235,13 +235,10 @@ export class AnalysisQueueService {
 
     this.statsCollector = new AnalysisStatsCollector()
     this.videoSegmentBackfillWorker = createVideoSegmentBackfillWorker({
-      hasMainQueuePendingOrRunning: () => {
-        if (this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0) {
-          return true
-        }
-        const snap = this.queueManager?.getSnapshot()
-        return Boolean(snap?.items?.some(i => i.status === 'pending' || i.status === 'analyzing'))
-      },
+      // 仅当主分析队列处于活跃运行态（运行中/主循环未退出/运行栈非空）时让路；
+      // 主队列被用户暂停后虽仍有 pending 项，但并未在分析新文件，应放行后台长视频补全。
+      hasMainQueuePendingOrRunning: () =>
+        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
       emitSnapshotUpdate: () => {
         this.writeDispatcher.emitUpdate()
       },
@@ -586,6 +583,7 @@ export class AnalysisQueueService {
     }
 
     this.running = true
+    this.videoSegmentBackfillWorker.requestYield()
     this.syncHibernationState(true)
     // Wave 1 闲置门控：仅在显式启用 Stage 2 Worker 切流时拉起 worker_threads，避免零流量空转与心跳开销
     if (process.env.ANALYSIS_USE_STAGE2_WORKER === '1') {
@@ -866,7 +864,12 @@ export class AnalysisQueueService {
     this.isProcessingLoopActive = false
     this.lifecyclePhase = 'idle'
     this.warmupHintCode = undefined
-    if (!this.videoSegmentBackfillWorker.getSnapshot().running) {
+    // 主队列因暂停或自然排空退出主循环后，若不再运行则唤醒独立长视频后台补全（尊重 userPaused / visualBreakerPaused）
+    const mainQueueStopped = !this.running && this.runningWorkspaceStack.length === 0
+    if (mainQueueStopped) {
+      this.videoSegmentBackfillWorker.scheduleStart('main_queue_idle')
+    }
+    if (mainQueueStopped && !this.videoSegmentBackfillWorker.getSnapshot().running) {
       this.syncHibernationState(false)
     }
     this.orphanWatchdog.stop()
@@ -994,8 +997,11 @@ export class AnalysisQueueService {
       this.runningWorkspaceStack.length === 0 ? undefined : targetWsId
     )
 
-    // Spec §2.3：用户暂停队列时同步中止在途视频后台补全，绝不误触发补全
-    this.videoSegmentBackfillWorker.abortCurrent()
+    // 主队列已暂停且主循环已退出时，立即唤醒独立长视频后台补全（尊重 userPaused / visualBreakerPaused）；
+    // 若主循环仍在收尾退出中，将在主循环退出点（isProcessingLoopActive = false 后）无缝唤醒。
+    if (!this.running && this.runningWorkspaceStack.length === 0 && !this.isProcessingLoopActive) {
+      this.videoSegmentBackfillWorker.scheduleStart('main_queue_paused')
+    }
     this.wakeVisualBreakerWaiter()
 
     this.writeDispatcher.emitUpdate()

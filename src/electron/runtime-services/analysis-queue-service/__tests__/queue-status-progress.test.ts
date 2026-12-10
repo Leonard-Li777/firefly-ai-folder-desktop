@@ -171,4 +171,128 @@ describe('AnalysisQueueService: getQueueStatus 与 getProgress', () => {
     expect(prog.analysis.status).toBe('paused')
     expect(prog.analysis.progressPercentage).toBe(0)
   })
+
+  it('主队列暂停后虽仍有 pending 项，但不应将后台长视频补全标为 main_queue 让路，且应唤醒补全器', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({
+        items: [
+          {
+            id: 10,
+            path: 'D:/test/pending.mp4',
+            name: 'pending.mp4',
+            size: 100,
+            type: '.mp4',
+            itemType: 'file',
+            taskType: 'analysis',
+            status: 'pending',
+            addedAt: 1,
+            updatedAt: 1
+          }
+        ],
+        running: false
+      }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = true
+    internal.runningWorkspaceStack = [1]
+    internal.isProcessingLoopActive = false
+
+    // 主队列运行中：后台补全应显示 main_queue 让路
+    expect(internal.videoSegmentBackfillWorker.getSnapshot().pauseReason).toBe('main_queue')
+
+    const scheduleSpy = vi
+      .spyOn(internal.videoSegmentBackfillWorker, 'scheduleStart')
+      .mockReturnValue(true)
+    const abortSpy = vi.spyOn(internal.videoSegmentBackfillWorker, 'abortCurrent')
+
+    await service.pause(1)
+
+    // 主队列已暂停且无活跃主循环：通过公开 getSnapshot() 验证不再报 main_queue，且应主动唤醒后台补全而非中止
+    expect(internal.running).toBe(false)
+    expect(service.getSnapshot().videoBackfill?.pauseReason).toBeUndefined()
+    expect(abortSpy).not.toHaveBeenCalled()
+    expect(scheduleSpy).toHaveBeenCalledWith('main_queue_paused')
+  })
+
+  it('用户已手动暂停后台补全时，暂停主队列不会强制启动补全且保持 pauseReason=user', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({ items: [], running: false }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = true
+    internal.runningWorkspaceStack = [1]
+    internal.isProcessingLoopActive = false
+
+    await internal.videoSegmentBackfillWorker.pauseByUser()
+    await service.pause(1)
+
+    const backfillSnap = service.getSnapshot().videoBackfill
+    expect(backfillSnap?.running).toBe(false)
+    expect(backfillSnap?.userPaused).toBe(true)
+    expect(backfillSnap?.pauseReason).toBe('user')
+  })
+
+  it('多工作区运行栈仅暂停其中一个工作区时，仍保持 main_queue 让路且不提前唤醒后台补全', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({ items: [], running: true }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = true
+    internal.runningWorkspaceStack = [1, 2]
+    internal.isProcessingLoopActive = false
+
+    const scheduleSpy = vi
+      .spyOn(internal.videoSegmentBackfillWorker, 'scheduleStart')
+      .mockReturnValue(true)
+
+    await service.pause(1)
+
+    expect(internal.running).toBe(true)
+    expect(service.getSnapshot().videoBackfill?.pauseReason).toBe('main_queue')
+    expect(scheduleSpy).not.toHaveBeenCalled()
+  })
+
+  it('主队列恢复启动 start() 时应向后台补全发出 requestYield 让路信号', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({ items: [], running: true }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = false
+    internal.runningWorkspaceStack = []
+    internal.isProcessingLoopActive = true
+    vi.spyOn(internal, 'ensureWorkspaceConfigReadyOrBrake').mockResolvedValue(true)
+    const yieldSpy = vi.spyOn(internal.videoSegmentBackfillWorker, 'requestYield')
+
+    await service.start(1)
+
+    expect(internal.running).toBe(true)
+    expect(yieldSpy).toHaveBeenCalledTimes(1)
+    expect(service.getSnapshot().videoBackfill?.pauseReason).toBe('main_queue')
+  })
+
+  it('主队列暂停时若主循环仍在收尾退出中，pause() 不抢跑唤醒也不中止后台补全', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({ items: [], running: false }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = true
+    internal.runningWorkspaceStack = [1]
+    internal.isProcessingLoopActive = true
+
+    const scheduleSpy = vi
+      .spyOn(internal.videoSegmentBackfillWorker, 'scheduleStart')
+      .mockReturnValue(true)
+    const abortSpy = vi.spyOn(internal.videoSegmentBackfillWorker, 'abortCurrent')
+
+    await service.pause(1)
+
+    expect(internal.running).toBe(false)
+    expect(abortSpy).not.toHaveBeenCalled()
+    expect(scheduleSpy).not.toHaveBeenCalled()
+  })
 })
