@@ -478,7 +478,8 @@ export async function hydrateActiveControlledCodes(
   if (!db) return false
   const safeLocale = resolveHydrationLocale(language ?? host.getCurrentLanguage())
   const inFlightAliasHydration = host.getInFlightAliasHydration()
-  const existing = inFlightAliasHydration.get(safeLocale)
+  const existing =
+    inFlightAliasHydration.get(safeLocale) ?? inFlightAliasHydration.values().next().value
   if (existing) {
     host.setActiveHydrationDirtyFlag?.(true)
     return existing
