@@ -11,6 +11,7 @@ import {
   RecommendReasonCode,
   TechnicalEngineParameters,
   WorkflowSemanticsScoreRequest,
+  DirectoryMediaHeaderProfile,
   DirectoryTreeNode
 } from '@firefly/types'
 import {
@@ -145,6 +146,9 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
   const boundKeyRef = useRef<string>('')
   const [semanticScores, setSemanticScores] = useState<Record<string, number>>({})
   const [unlockedWorkflowIds, setUnlockedWorkflowIds] = useState<string[]>([])
+  const [mediaHeaderProfile, setMediaHeaderProfile] = useState<
+    DirectoryMediaHeaderProfile | undefined
+  >(undefined)
 
   // 异步探测目录画像 (Stage A 极速首屏 + Stage B 异步端侧语义打分协同流转)
   useEffect(() => {
@@ -155,6 +159,7 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     hasUserInteractedRef.current = false
     setSemanticScores({})
     setUnlockedWorkflowIds([])
+    setMediaHeaderProfile(undefined)
 
     let retryTimer: ReturnType<typeof setTimeout> | null = null
     let probeRetryTimer: ReturnType<typeof setTimeout> | null = null
@@ -162,15 +167,19 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     const runStageB = (req: WorkflowSemanticsScoreRequest, allowRetry: boolean) => {
       const scoreFn = window.electronAPI?.utils?.scoreWorkflowSemantics
       if (!scoreFn) return
-      // 渲染端全异步外层超时 5000ms 熔断保护 (Promise.race，不阻塞 Stage A 首屏)
+      // 渲染端全异步外层超时 5500ms 熔断保护 (Promise.race，不阻塞 Stage A 首屏)
       const timeoutPromise = new Promise<{ status: 'degraded'; reason: 'timeout' }>(resolve =>
-        setTimeout(() => resolve({ status: 'degraded', reason: 'timeout' }), 5000)
+        setTimeout(() => resolve({ status: 'degraded', reason: 'timeout' }), 5500)
       )
 
       Promise.race([scoreFn(req), timeoutPromise])
         .then(bRes => {
           if (cancelled || epoch !== probeSeqRef.current || boundKeyRef.current !== boundKey) {
             return
+          }
+          // 非空合并保护：无论 Stage B 语义通道 ok 还是 degraded，携带 L1 指纹且代际匹配时均合并写入
+          if (bRes && 'mediaHeaderProfile' in bRes && bRes.mediaHeaderProfile) {
+            setMediaHeaderProfile(bRes.mediaHeaderProfile)
           }
           if (bRes?.status === 'ok') {
             setSemanticScores(bRes.semanticScoresByWorkflowId || {})
@@ -179,7 +188,7 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
             allowRetry &&
             (bRes?.reason === 'timeout' || bRes?.reason === 'engine_not_ready')
           ) {
-            // 首次冷启动预热或引擎拉起尚未完成时，延迟 2.5s 静默重试 1 次（此时后台官方向量多已落缓存）
+            // 首次冷启动预热或引擎拉起尚未完成时，延迟 2.5s 静默重试 1 次（不因 degraded 携带 mediaHeaderProfile 而短路）
             retryTimer = setTimeout(() => {
               if (!cancelled && epoch === probeSeqRef.current && boundKeyRef.current === boundKey) {
                 runStageB(req, false)
@@ -463,11 +472,20 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
       topExtensions: profileResult.stats.topExtensions || [],
       semanticScoresByWorkflowId: semanticScores,
       unlockedWorkflowIds,
+      mediaSizeProfile: profileResult.stats.mediaSizeProfile,
+      mediaHeaderProfile,
       isDesktopPath,
       isDownloadsPath
     }
     return recommendWorkflowByProfile(profileStats, workflows)
-  }, [profileResult, workflows, workspace.path, semanticScores, unlockedWorkflowIds])
+  }, [
+    profileResult,
+    workflows,
+    workspace.path,
+    semanticScores,
+    unlockedWorkflowIds,
+    mediaHeaderProfile
+  ])
 
   // 推荐分数值映射表
   const scoreMap = useMemo(() => {
