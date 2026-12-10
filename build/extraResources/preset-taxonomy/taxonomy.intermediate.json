@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "canonicalization": "json-stable-v1",
-  "canonical_sha256": "d37e98e410bf1ef76b33bd6684f9f2bddef525f8ad762082a7fa6feafb530404",
-  "bake_fingerprint": "bc4a836a7706c3a6c0e2d9dcacac433bcdf3be7cb78fcc7131e0a2c91adddc3f",
+  "canonical_sha256": "464489e3dc4c927caca36f714641a7d8e2bf7684022884c0edfb9d50e6a573d9",
+  "bake_fingerprint": "2e6319eefa132cf4eae2e0be4d695674a00f51ba4f55217890c93f4fc4efda10",
   "languages": [
     "zh-CN",
     "en-US",
@@ -19294,7 +19294,7 @@
         "workflow_id": "builtin.workflow.capcut-short-video",
         "target_identity_ids": [
           "id.hobby.vlogger",
-          "id.media.video_editor"
+          "id.scene.video_production_clips"
         ],
         "slug": "capcut-short-video",
         "name": "剪映 / CapCut 短视频素材与草稿库",
@@ -19440,7 +19440,8 @@
         "template_type": "classification",
         "workflow_id": "builtin.workflow.wechat-files",
         "target_identity_ids": [
-          "id.office.general"
+          "id.scene.chat_software_files",
+          "id.office.general_clerk"
         ],
         "slug": "wechat-files",
         "name": "微信 / 企业微信接收文件库",
@@ -19574,7 +19575,8 @@
         "template_type": "classification",
         "workflow_id": "builtin.workflow.telegram-desktop",
         "target_identity_ids": [
-          "id.hobby.collector"
+          "id.media.collector_hoarder",
+          "id.scene.chat_software_files"
         ],
         "slug": "telegram-desktop",
         "name": "Telegram Desktop 媒体与下载库",
@@ -19713,7 +19715,8 @@
         "template_type": "classification",
         "workflow_id": "builtin.workflow.im-office-recv",
         "target_identity_ids": [
-          "id.office.general"
+          "id.scene.chat_software_files",
+          "id.office.general_clerk"
         ],
         "slug": "im-office-recv",
         "name": "QQ / 钉钉 / 飞书办公接收文件库",

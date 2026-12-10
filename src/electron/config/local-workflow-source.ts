@@ -20757,7 +20757,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     id: 'builtin.workflow.capcut-short-video',
     templateId: 'tpl_capcut_short_video',
     templateType: 'workflow',
-    targetIdentityIds: ['id.hobby.vlogger', 'id.media.video_editor'],
+    targetIdentityIds: ['id.hobby.vlogger', 'id.scene.video_production_clips'],
     name: t('剪映 / CapCut 短视频素材与草稿库'),
     summary: t(
       '专为剪映与 CapCut 草稿目录打造，自动屏蔽工程碎片、抠图与波形缓存，聚焦视频成片、口播配音、封面贴图与字幕素材检索'
@@ -20808,31 +20808,169 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       minComboHits: 2
     },
     customIncludeRules: [
-      { id: 'builtin.workflow.capcut-short-video-common-1', type: 'extension', value: '.mp4', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-2', type: 'extension', value: '.mov', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-3', type: 'extension', value: '.mkv', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-4', type: 'extension', value: '.mp3', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-5', type: 'extension', value: '.wav', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-6', type: 'extension', value: '.aac', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-7', type: 'extension', value: '.m4a', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-8', type: 'extension', value: '.jpg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-9', type: 'extension', value: '.png', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-10', type: 'extension', value: '.webp', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-11', type: 'extension', value: '.srt', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-common-12', type: 'extension', value: '.ass', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.capcut-short-video-common-1',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-2',
+        type: 'extension',
+        value: '.mov',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-3',
+        type: 'extension',
+        value: '.mkv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-4',
+        type: 'extension',
+        value: '.mp3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-5',
+        type: 'extension',
+        value: '.wav',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-6',
+        type: 'extension',
+        value: '.aac',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-7',
+        type: 'extension',
+        value: '.m4a',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-8',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-9',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-10',
+        type: 'extension',
+        value: '.webp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-11',
+        type: 'extension',
+        value: '.srt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-common-12',
+        type: 'extension',
+        value: '.ass',
+        isActive: true,
+        isSystem: true
+      }
     ],
     customExcludeRules: [
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-1', type: 'directory', value: 'audioAlg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-2', type: 'directory', value: 'videoAlg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-3', type: 'directory', value: 'matting', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-4', type: 'directory', value: 'smart_crop', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-5', type: 'directory', value: 'subdraft', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-6', type: 'directory', value: 'adjust_mask', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-7', type: 'directory', value: 'common_attachment', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-dir-8', type: 'directory', value: 'Timelines', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-wc-1', type: 'wildcard', value: 'draft_*.json', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-file-1', type: 'file', value: 'key_value.json', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.capcut-short-video-ignore-ext-1', type: 'extension', value: '.bak', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-1',
+        type: 'directory',
+        value: 'audioAlg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-2',
+        type: 'directory',
+        value: 'videoAlg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-3',
+        type: 'directory',
+        value: 'matting',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-4',
+        type: 'directory',
+        value: 'smart_crop',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-5',
+        type: 'directory',
+        value: 'subdraft',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-6',
+        type: 'directory',
+        value: 'adjust_mask',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-7',
+        type: 'directory',
+        value: 'common_attachment',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-dir-8',
+        type: 'directory',
+        value: 'Timelines',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-wc-1',
+        type: 'wildcard',
+        value: 'draft_*.json',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-file-1',
+        type: 'file',
+        value: 'key_value.json',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.capcut-short-video-ignore-ext-1',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      }
     ],
     aiPresetKey: 'VIDEO_CREATOR',
     aiOverrides: {
@@ -20845,7 +20983,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     id: 'builtin.workflow.wechat-files',
     templateId: 'tpl_wechat_files',
     templateType: 'classification',
-    targetIdentityIds: ['id.office.general'],
+    targetIdentityIds: ['id.scene.chat_software_files', 'id.office.general_clerk'],
     name: t('微信 / 企业微信接收文件库'),
     summary: t(
       '专为微信与企业微信本地文件目录打造，自动屏蔽加密图片缓存、消息库与小程序碎片，聚焦合同文档、表格、可读图片与视频归档'
@@ -20888,34 +21026,190 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       minComboHits: 2
     },
     customIncludeRules: [
-      { id: 'builtin.workflow.wechat-files-common-1', type: 'extension', value: '.pdf', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-2', type: 'extension', value: '.docx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-3', type: 'extension', value: '.xlsx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-4', type: 'extension', value: '.pptx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-5', type: 'extension', value: '.jpg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-6', type: 'extension', value: '.png', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-7', type: 'extension', value: '.mp4', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-8', type: 'extension', value: '.mp3', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-common-9', type: 'extension', value: '.zip', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.wechat-files-common-1',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-2',
+        type: 'extension',
+        value: '.docx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-3',
+        type: 'extension',
+        value: '.xlsx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-4',
+        type: 'extension',
+        value: '.pptx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-5',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-6',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-7',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-8',
+        type: 'extension',
+        value: '.mp3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-common-9',
+        type: 'extension',
+        value: '.zip',
+        isActive: true,
+        isSystem: true
+      }
     ],
     customExcludeRules: [
-      { id: 'builtin.workflow.wechat-files-ignore-dir-1', type: 'directory', value: 'Msg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-2', type: 'directory', value: 'MsgAttach', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-3', type: 'directory', value: 'Thumb', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-4', type: 'directory', value: 'Cache', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-5', type: 'directory', value: 'Applet', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-6', type: 'directory', value: 'Backup', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-7', type: 'directory', value: 'CustomEmotion', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-8', type: 'directory', value: 'Fav', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-9', type: 'directory', value: 'Sns', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-10', type: 'directory', value: 'Temp', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-dir-11', type: 'directory', value: 'Log', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-1', type: 'extension', value: '.dat', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-2', type: 'extension', value: '.db', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-3', type: 'extension', value: '.wal', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-4', type: 'extension', value: '.shm', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-5', type: 'extension', value: '.bak', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.wechat-files-ignore-ext-6', type: 'extension', value: '.log', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-1',
+        type: 'directory',
+        value: 'Msg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-2',
+        type: 'directory',
+        value: 'MsgAttach',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-3',
+        type: 'directory',
+        value: 'Thumb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-4',
+        type: 'directory',
+        value: 'Cache',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-5',
+        type: 'directory',
+        value: 'Applet',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-6',
+        type: 'directory',
+        value: 'Backup',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-7',
+        type: 'directory',
+        value: 'CustomEmotion',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-8',
+        type: 'directory',
+        value: 'Fav',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-9',
+        type: 'directory',
+        value: 'Sns',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-10',
+        type: 'directory',
+        value: 'Temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-dir-11',
+        type: 'directory',
+        value: 'Log',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-1',
+        type: 'extension',
+        value: '.dat',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-2',
+        type: 'extension',
+        value: '.db',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-3',
+        type: 'extension',
+        value: '.wal',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-4',
+        type: 'extension',
+        value: '.shm',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-5',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.wechat-files-ignore-ext-6',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      }
     ],
     aiPresetKey: 'MIXED_INBOX',
     aiOverrides: {
@@ -20927,7 +21221,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     id: 'builtin.workflow.telegram-desktop',
     templateId: 'tpl_telegram_desktop',
     templateType: 'classification',
-    targetIdentityIds: ['id.hobby.collector'],
+    targetIdentityIds: ['id.media.collector_hoarder', 'id.scene.chat_software_files'],
     name: t('Telegram Desktop 媒体与下载库'),
     summary: t(
       '专为 Telegram Desktop 媒体下载目录打造，自动屏蔽 tdata 会话、贴纸与未完成分片，聚焦视频、图片、电子书与资料包检索'
@@ -20974,32 +21268,176 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       anyOf: ['telegram desktop', 'tdata']
     },
     customIncludeRules: [
-      { id: 'builtin.workflow.telegram-desktop-common-1', type: 'extension', value: '.mp4', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-2', type: 'extension', value: '.mov', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-3', type: 'extension', value: '.mkv', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-4', type: 'extension', value: '.jpg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-5', type: 'extension', value: '.png', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-6', type: 'extension', value: '.webp', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-7', type: 'extension', value: '.pdf', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-8', type: 'extension', value: '.epub', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-9', type: 'extension', value: '.docx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-10', type: 'extension', value: '.xlsx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-11', type: 'extension', value: '.zip', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-12', type: 'extension', value: '.rar', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-13', type: 'extension', value: '.7z', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-14', type: 'extension', value: '.mp3', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-common-15', type: 'extension', value: '.m4a', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.telegram-desktop-common-1',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-2',
+        type: 'extension',
+        value: '.mov',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-3',
+        type: 'extension',
+        value: '.mkv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-4',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-5',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-6',
+        type: 'extension',
+        value: '.webp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-7',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-8',
+        type: 'extension',
+        value: '.epub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-9',
+        type: 'extension',
+        value: '.docx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-10',
+        type: 'extension',
+        value: '.xlsx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-11',
+        type: 'extension',
+        value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-12',
+        type: 'extension',
+        value: '.rar',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-13',
+        type: 'extension',
+        value: '.7z',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-14',
+        type: 'extension',
+        value: '.mp3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-common-15',
+        type: 'extension',
+        value: '.m4a',
+        isActive: true,
+        isSystem: true
+      }
     ],
     customExcludeRules: [
-      { id: 'builtin.workflow.telegram-desktop-ignore-dir-1', type: 'directory', value: 'tdata', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-dir-2', type: 'directory', value: 'temp_data', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-dir-3', type: 'directory', value: 'dumps', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-dir-4', type: 'directory', value: 'emoji', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-dir-5', type: 'directory', value: 'stickers', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-ext-1', type: 'extension', value: '.tgs', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-ext-2', type: 'extension', value: '.part', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-ext-3', type: 'extension', value: '.crdownload', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.telegram-desktop-ignore-ext-4', type: 'extension', value: '.log', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-dir-1',
+        type: 'directory',
+        value: 'tdata',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-dir-2',
+        type: 'directory',
+        value: 'temp_data',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-dir-3',
+        type: 'directory',
+        value: 'dumps',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-dir-4',
+        type: 'directory',
+        value: 'emoji',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-dir-5',
+        type: 'directory',
+        value: 'stickers',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-ext-1',
+        type: 'extension',
+        value: '.tgs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-ext-2',
+        type: 'extension',
+        value: '.part',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-ext-3',
+        type: 'extension',
+        value: '.crdownload',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.telegram-desktop-ignore-ext-4',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      }
     ],
     aiPresetKey: 'MIXED_INBOX',
     enabledWorkspacePlugins: ['asr_sensevoice_onnx', 'archive_vfs_parser', 'perception_nsfw']
@@ -21008,7 +21446,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
     id: 'builtin.workflow.im-office-recv',
     templateId: 'tpl_im_office_recv',
     templateType: 'classification',
-    targetIdentityIds: ['id.office.general'],
+    targetIdentityIds: ['id.scene.chat_software_files', 'id.office.general_clerk'],
     name: t('QQ / 钉钉 / 飞书办公接收文件库'),
     summary: t(
       '专为 QQ FileRecv、钉钉与飞书办公接收目录打造，自动屏蔽客户端缓存与群聊表情碎片，聚焦办公文档、表格、截图与项目资料包'
@@ -21051,28 +21489,148 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       minComboHits: 2
     },
     customIncludeRules: [
-      { id: 'builtin.workflow.im-office-recv-common-1', type: 'extension', value: '.pdf', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-2', type: 'extension', value: '.docx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-3', type: 'extension', value: '.xlsx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-4', type: 'extension', value: '.pptx', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-5', type: 'extension', value: '.jpg', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-6', type: 'extension', value: '.png', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-7', type: 'extension', value: '.mp4', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-8', type: 'extension', value: '.zip', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-common-9', type: 'extension', value: '.rar', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.im-office-recv-common-1',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-2',
+        type: 'extension',
+        value: '.docx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-3',
+        type: 'extension',
+        value: '.xlsx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-4',
+        type: 'extension',
+        value: '.pptx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-5',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-6',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-7',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-8',
+        type: 'extension',
+        value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-common-9',
+        type: 'extension',
+        value: '.rar',
+        isActive: true,
+        isSystem: true
+      }
     ],
     customExcludeRules: [
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-1', type: 'directory', value: 'nt_data', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-2', type: 'directory', value: 'Group2', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-3', type: 'directory', value: 'Thumb', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-4', type: 'directory', value: 'Emoji', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-5', type: 'directory', value: 'Cache', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-6', type: 'directory', value: 'Log', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-dir-7', type: 'directory', value: 'Temp', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-ext-1', type: 'extension', value: '.db', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-ext-2', type: 'extension', value: '.qdb', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-ext-3', type: 'extension', value: '.log', isActive: true, isSystem: true },
-      { id: 'builtin.workflow.im-office-recv-ignore-ext-4', type: 'extension', value: '.bak', isActive: true, isSystem: true }
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-1',
+        type: 'directory',
+        value: 'nt_data',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-2',
+        type: 'directory',
+        value: 'Group2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-3',
+        type: 'directory',
+        value: 'Thumb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-4',
+        type: 'directory',
+        value: 'Emoji',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-5',
+        type: 'directory',
+        value: 'Cache',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-6',
+        type: 'directory',
+        value: 'Log',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-dir-7',
+        type: 'directory',
+        value: 'Temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-ext-1',
+        type: 'extension',
+        value: '.db',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-ext-2',
+        type: 'extension',
+        value: '.qdb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-ext-3',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.im-office-recv-ignore-ext-4',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      }
     ],
     aiPresetKey: 'OFFICE_RESEARCH_DOC',
     aiOverrides: {
@@ -21286,12 +21844,9 @@ export function validateWorkflowMediaConsistency(
         `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件` // i18n-disable-line: 构建期内部断言，非用户 UI 文案
       )
     }
-    if (
-      !(
-        final.baseAIConfig.videoAsrDurationSec > 0 ||
-        final.baseAIConfig.audioAnalysisDurationSec > 0
-      )
-    ) {
+    if (!(
+      final.baseAIConfig.videoAsrDurationSec > 0 || final.baseAIConfig.audioAnalysisDurationSec > 0
+    )) {
       throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`) // i18n-disable-line: 构建期内部断言，非用户 UI 文案
     }
   }

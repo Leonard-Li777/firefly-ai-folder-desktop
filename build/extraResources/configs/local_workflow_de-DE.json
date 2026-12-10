@@ -2,7 +2,11 @@
   {
     "id": "builtin.workflow.design-dev",
     "templateId": "tpl_ui_ux_standard",
-    "targetIdentityIds": ["id.researcher.ux", "id.designer.ui", "id.designer.graphic"],
+    "targetIdentityIds": [
+      "id.researcher.ux",
+      "id.designer.ui",
+      "id.designer.graphic"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "UI/UX-Designbibliothek",
@@ -92,7 +96,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw"],
+      "workflowPluginDefaults": [
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".fig": 0.28,
         ".sketch": 0.12,
@@ -837,7 +843,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.1667,
         ".xlsx": 0.1667,
@@ -1670,7 +1678,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["password_vault_cracker"],
+      "workflowPluginDefaults": [
+        "password_vault_cracker"
+      ],
       "extensionWeights": {
         ".ofd": 0.2222,
         ".qbo": 0.2222,
@@ -2172,7 +2182,10 @@
   {
     "id": "builtin.workflow.ecommerce-ops",
     "templateId": "tpl_ecommerce_ops",
-    "targetIdentityIds": ["id.ops.ecommerce", "id.ops.cross_border"],
+    "targetIdentityIds": [
+      "id.ops.ecommerce",
+      "id.ops.cross_border"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "E-Commerce-Vollplattform-Shopbetrieb sowie Produktauswahl und -archivierung",
@@ -2262,7 +2275,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["object_detection_pro"],
+      "workflowPluginDefaults": [
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".xlsx": 0.15,
         ".csv": 0.15,
@@ -2354,7 +2369,10 @@
   {
     "id": "builtin.workflow.game-dev-assets",
     "templateId": "tpl_game_dev_assets",
-    "targetIdentityIds": ["id.hobby.gamer", "id.designer.3d"],
+    "targetIdentityIds": [
+      "id.hobby.gamer",
+      "id.designer.3d"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Unabhängige Spielentwicklung und Organisationsstruktur für materielle Ressourcen",
@@ -2465,7 +2483,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".unity": 0.1429,
         ".uproject": 0.1429,
@@ -2648,7 +2669,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["object_detection_pro"],
+      "workflowPluginDefaults": [
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".xlsx": 0.1875,
         ".csv": 0.1875,
@@ -2725,7 +2748,11 @@
   {
     "id": "builtin.workflow.legal-case-dossier",
     "templateId": "tpl_legal_case_dossier",
-    "targetIdentityIds": ["id.legal.compliance", "id.legal.attorney", "id.legal.ip_agent"],
+    "targetIdentityIds": [
+      "id.legal.compliance",
+      "id.legal.attorney",
+      "id.legal.ip_agent"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek der Prozessakten des Anwalts",
@@ -3137,7 +3164,11 @@
   {
     "id": "builtin.workflow.clinical-medical-records",
     "templateId": "tpl_clinical_medical_records",
-    "targetIdentityIds": ["id.health.doctor", "id.health.nurse", "id.health.psychologist"],
+    "targetIdentityIds": [
+      "id.health.doctor",
+      "id.health.nurse",
+      "id.health.psychologist"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archiv für die Nachverfolgung von Krankenakten und wissenschaftliche Forschung",
@@ -3417,7 +3448,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".dcm": 0.18,
         ".nii": 0.02,
@@ -3513,7 +3547,10 @@
   {
     "id": "builtin.workflow.teacher-lesson-prep",
     "templateId": "tpl_teacher_lesson_prep",
-    "targetIdentityIds": ["id.edu.k12_teacher", "id.edu.trainer"],
+    "targetIdentityIds": [
+      "id.edu.k12_teacher",
+      "id.edu.trainer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Lehrervorbereitung und Klassenmanagement",
@@ -3786,7 +3823,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pptx": 0.16,
         ".ppt": 0.06,
@@ -4280,7 +4320,11 @@
   {
     "id": "builtin.workflow.architectural-cad-design",
     "templateId": "tpl_architectural_cad_design",
-    "targetIdentityIds": ["id.designer.industrial", "id.eng.architect", "id.eng.civil_engineer"],
+    "targetIdentityIds": [
+      "id.designer.industrial",
+      "id.eng.architect",
+      "id.eng.civil_engineer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Architekturpläne und CAD-Konstruktionszeichnungen",
@@ -4630,7 +4674,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".dwg": 0.2,
         ".dxf": 0.04,
@@ -4732,7 +4779,11 @@
   {
     "id": "builtin.workflow.writing-publishing-pipeline",
     "templateId": "tpl_writing_publishing_pipeline",
-    "targetIdentityIds": ["id.ops.newmedia", "id.creator.freelance", "id.creator.writer"],
+    "targetIdentityIds": [
+      "id.ops.newmedia",
+      "id.creator.freelance",
+      "id.creator.writer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archive der Neuschöpfung und Veröffentlichung",
@@ -4977,7 +5028,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".docx": 0.24,
         ".doc": 0.06,
@@ -5311,7 +5366,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.22,
         ".docx": 0.12,
@@ -5401,7 +5459,10 @@
   {
     "id": "builtin.workflow.pm-product-workflow",
     "templateId": "tpl_pm_product_workflow",
-    "targetIdentityIds": ["id.pm.product", "id.researcher.ux"],
+    "targetIdentityIds": [
+      "id.pm.product",
+      "id.researcher.ux"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Produktmanager Anforderungen und PRD-Dokumentbibliothek",
@@ -5653,7 +5714,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".rp": 0.1,
         ".xmind": 0.08,
@@ -5759,7 +5823,10 @@
   {
     "id": "builtin.workflow.data-science-analytics",
     "templateId": "tpl_data_science_analytics",
-    "targetIdentityIds": ["id.data.analyst", "id.dev.ai_ml"],
+    "targetIdentityIds": [
+      "id.data.analyst",
+      "id.dev.ai_ml"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Projektbibliothek für Datenanalyse und Modellierung",
@@ -6165,7 +6232,9 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".ipynb": 0.09,
         ".py": 0.09,
@@ -6291,7 +6360,9 @@
   {
     "id": "builtin.workflow.qa-testing-lifecycle",
     "templateId": "tpl_qa_testing_lifecycle",
-    "targetIdentityIds": ["id.qa.tester"],
+    "targetIdentityIds": [
+      "id.qa.tester"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Softwaretest und Fehlerarchiv",
@@ -6655,7 +6726,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".xlsx": 0.12,
         ".xls": 0.03,
@@ -6775,7 +6849,9 @@
   {
     "id": "builtin.workflow.sales-pipeline-crm",
     "templateId": "tpl_sales_pipeline_crm",
-    "targetIdentityIds": ["id.sales.bd"],
+    "targetIdentityIds": [
+      "id.sales.bd"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Follow-up-Datei für Vertriebskunden und Geschäftsmöglichkeiten",
@@ -7145,7 +7221,10 @@
   {
     "id": "builtin.workflow.hr-people-operations",
     "templateId": "tpl_hr_people_operations",
-    "targetIdentityIds": ["id.hr.admin", "id.hr.recruiter"],
+    "targetIdentityIds": [
+      "id.hr.admin",
+      "id.hr.recruiter"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Personalverwaltung und Mitarbeiterakten",
@@ -7507,7 +7586,11 @@
   {
     "id": "builtin.workflow.marketing-campaign-imc",
     "templateId": "tpl_marketing_campaign_imc",
-    "targetIdentityIds": ["id.marketing.planner", "id.ops.private_domain", "id.ops.sem_seo"],
+    "targetIdentityIds": [
+      "id.marketing.planner",
+      "id.ops.private_domain",
+      "id.ops.sem_seo"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Markenmarketing und Eventplanung",
@@ -7957,7 +8040,10 @@
   {
     "id": "builtin.workflow.corporate-legal-compliance",
     "templateId": "tpl_corporate_legal_compliance",
-    "targetIdentityIds": ["id.legal.compliance", "id.legal.ip_agent"],
+    "targetIdentityIds": [
+      "id.legal.compliance",
+      "id.legal.ip_agent"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archiv für Unternehmensrecht und geistiges Eigentum",
@@ -8351,7 +8437,9 @@
   {
     "id": "builtin.workflow.embedded-iot-firmware",
     "templateId": "tpl_embedded_iot_firmware",
-    "targetIdentityIds": ["id.dev.embedded"],
+    "targetIdentityIds": [
+      "id.dev.embedded"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Embedded- und IOT-Entwicklungsbibliothek",
@@ -8652,7 +8740,9 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".c": 0.12,
         ".h": 0.1,
@@ -8756,7 +8846,10 @@
   {
     "id": "builtin.workflow.creative-assets",
     "templateId": "tpl_3d_cg_animation",
-    "targetIdentityIds": ["id.designer.3d", "id.designer.industrial"],
+    "targetIdentityIds": [
+      "id.designer.3d",
+      "id.designer.industrial"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für 3D-Modellierung und Animationsrendering",
@@ -9159,7 +9252,10 @@
   {
     "id": "builtin.workflow.freelance-business-delivery",
     "templateId": "tpl_freelance_business_delivery",
-    "targetIdentityIds": ["id.creator.freelance", "id.edu.trainer"],
+    "targetIdentityIds": [
+      "id.creator.freelance",
+      "id.edu.trainer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Freiberufliches Auftragsannahme- und Lieferlager",
@@ -9720,7 +9816,10 @@
   {
     "id": "builtin.workflow.gaming",
     "templateId": "tpl_gamer_library",
-    "targetIdentityIds": ["id.hobby.gamer", "id.life.acg_fan"],
+    "targetIdentityIds": [
+      "id.hobby.gamer",
+      "id.life.acg_fan"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Spielerdatenbank",
@@ -10014,7 +10113,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".sav": 0.06,
         ".srm": 0.02,
@@ -10116,7 +10219,9 @@
   {
     "id": "builtin.workflow.novel",
     "templateId": "tpl_novel_reading_library",
-    "targetIdentityIds": ["id.life.novel_reader"],
+    "targetIdentityIds": [
+      "id.life.novel_reader"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek mit Romanen und E-Books",
@@ -10291,7 +10396,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".epub": 0.29,
         ".mobi": 0.1,
@@ -10771,7 +10879,9 @@
   {
     "id": "builtin.workflow.anime-comic",
     "templateId": "tpl_acg_anime_manga",
-    "targetIdentityIds": ["id.life.acg_fan"],
+    "targetIdentityIds": [
+      "id.life.acg_fan"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Anime- und Doujin-Sammlungsbibliothek",
@@ -10988,7 +11098,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".cbz": 0.18,
         ".cbr": 0.1,
@@ -11076,7 +11190,9 @@
   {
     "id": "builtin.workflow.pc-hardware-gear",
     "templateId": "tpl_pc_hardware_gear",
-    "targetIdentityIds": ["id.life.tech_geek"],
+    "targetIdentityIds": [
+      "id.life.tech_geek"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Computerinstallation und Hardwaredatenbank",
@@ -11279,7 +11395,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".rom": 0.06,
         ".cap": 0.05,
@@ -11365,7 +11483,10 @@
   {
     "id": "builtin.workflow.cooking-recipes-vault",
     "templateId": "tpl_cooking_recipes_vault",
-    "targetIdentityIds": ["id.life.cooking_foodie", "id.health.nutritionist"],
+    "targetIdentityIds": [
+      "id.life.cooking_foodie",
+      "id.health.nutritionist"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Hausgemachte Rezepte und Backrezeptbibliothek",
@@ -11526,7 +11647,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".pdf": 0.241,
         ".docx": 0.1095,
@@ -11607,7 +11731,9 @@
   {
     "id": "builtin.workflow.pet-care-diary",
     "templateId": "tpl_pet_care_diary",
-    "targetIdentityIds": ["id.life.pet_owner"],
+    "targetIdentityIds": [
+      "id.life.pet_owner"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Tiergesundheitsarchive und Wachstumsalben",
@@ -11754,7 +11880,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".jpg": 0.1448,
         ".jpeg": 0.031,
@@ -11830,7 +11959,9 @@
   {
     "id": "builtin.workflow.travel-outdoor-journey",
     "templateId": "tpl_travel_outdoor_journey",
-    "targetIdentityIds": ["id.life.traveler"],
+    "targetIdentityIds": [
+      "id.life.traveler"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Reiseplanung und Outdoor-Plattenbibliothek",
@@ -12182,7 +12313,10 @@
   {
     "id": "builtin.workflow.music-audio",
     "templateId": "tpl_audio_sound_engineering",
-    "targetIdentityIds": ["id.creator.sound_designer", "id.scene.voice_recordings_audio"],
+    "targetIdentityIds": [
+      "id.creator.sound_designer",
+      "id.scene.voice_recordings_audio"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Musikproduktion und Aufnahmetechnik",
@@ -12462,7 +12596,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".als": 0.05,
         ".cpr": 0.04,
@@ -12776,7 +12913,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".ai": 0.16,
         ".cdr": 0.08,
@@ -12868,7 +13008,10 @@
   {
     "id": "builtin.workflow.illustration-cg-art",
     "templateId": "tpl_illustration_cg_art",
-    "targetIdentityIds": ["id.designer.illustrator", "id.scene.design_graphics_assets"],
+    "targetIdentityIds": [
+      "id.designer.illustrator",
+      "id.scene.design_graphics_assets"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Illustrations- und Originalgemäldegalerie",
@@ -13106,7 +13249,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".psd": 0.15,
         ".clip": 0.13,
@@ -13201,7 +13347,9 @@
   {
     "id": "builtin.workflow.mobile-app-dev",
     "templateId": "tpl_mobile_app_dev",
-    "targetIdentityIds": ["id.dev.mobile"],
+    "targetIdentityIds": [
+      "id.dev.mobile"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entwicklungs- und Auflistungsbibliothek für mobile Apps",
@@ -13558,7 +13706,9 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".swift": 0.11,
         ".m": 0.02,
@@ -13666,7 +13816,9 @@
   {
     "id": "builtin.workflow.cloud-native-sre",
     "templateId": "tpl_cloud_native_sre",
-    "targetIdentityIds": ["id.ops.sre"],
+    "targetIdentityIds": [
+      "id.ops.sre"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Serverbetrieb und -wartung sowie Fehlerbehebung",
@@ -13953,7 +14105,9 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".tf": 0.085,
         ".tfvars": 0.03,
@@ -14053,7 +14207,9 @@
   {
     "id": "builtin.workflow.supply-chain-logistics",
     "templateId": "tpl_supply_chain_logistics",
-    "targetIdentityIds": ["id.mgmt.supply_chain"],
+    "targetIdentityIds": [
+      "id.mgmt.supply_chain"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Beschaffung und Lagerverwaltung Dokumentenlager",
@@ -14242,7 +14398,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".xlsx": 0.23,
         ".xls": 0.05,
@@ -14330,7 +14488,9 @@
   {
     "id": "builtin.workflow.study-abroad-application",
     "templateId": "tpl_study_abroad_application",
-    "targetIdentityIds": ["id.student.study_abroad"],
+    "targetIdentityIds": [
+      "id.student.study_abroad"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Antrags- und Visumsmaterialien für Auslandsstudien",
@@ -14477,7 +14637,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser", "password_vault_cracker"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser",
+        "password_vault_cracker"
+      ],
       "extensionWeights": {
         ".pdf": 0.38,
         ".docx": 0.24,
@@ -14559,7 +14722,9 @@
   {
     "id": "builtin.workflow.desktop-declutter",
     "templateId": "tpl_desktop_declutter",
-    "targetIdentityIds": ["id.scene.desktop_declutter"],
+    "targetIdentityIds": [
+      "id.scene.desktop_declutter"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Desktop-Dateien schnell organisieren",
@@ -14811,7 +14976,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".lnk": 0.131,
         ".url": 0.0273,
@@ -14868,35 +15037,57 @@
       },
       {
         "name": "03-Temporäre Screenshots und Referenzbilder",
-        "conceptCodes": ["omw.03234306.n"],
+        "conceptCodes": [
+          "omw.03234306.n"
+        ],
         "children": [
           {
             "name": "Screenshots und Chat Bilder speichern",
-            "conceptCodes": ["hownet.000000135085.v", "omw.01038666.v", "omw.03234306.n"]
+            "conceptCodes": [
+              "hownet.000000135085.v",
+              "omw.01038666.v",
+              "omw.03234306.n"
+            ]
           },
           {
             "name": "Temporäre Bildschirmaufnahmen und Referenzmaterialien",
-            "conceptCodes": ["builtin.record_screen", "builtin.reference_picture", "omw.06635509.n"]
+            "conceptCodes": [
+              "builtin.record_screen",
+              "builtin.reference_picture",
+              "omw.06635509.n"
+            ]
           }
         ]
       },
       {
         "name": "04-Wichtige Vertragsrechnungen und -dokumente",
-        "conceptCodes": ["omw.00154433.n"],
+        "conceptCodes": [
+          "omw.00154433.n"
+        ],
         "children": [
           {
             "name": "Vertragsabschluss und Rückerstattung elektronische Rechnung",
-            "conceptCodes": ["omw.02702656.a", "omw.06516955.n", "omw.06520222.n", "omw.06516782.n"]
+            "conceptCodes": [
+              "omw.02702656.a",
+              "omw.06516955.n",
+              "omw.06520222.n",
+              "omw.06516782.n"
+            ]
           },
           {
             "name": "Scannen von persönlichen Dokumenten und wichtigen Ausweisen",
-            "conceptCodes": ["builtin.family_documents"]
+            "conceptCodes": [
+              "builtin.family_documents"
+            ]
           }
         ]
       },
       {
         "name": "05-Softwareinstallationspaket und komprimiertes Paket",
-        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
+        "conceptCodes": [
+          "builtin.installation_package",
+          "builtin.compressed_archive"
+        ],
         "children": [
           {
             "name": "Softwareinstallationsprogramme und Verknüpfungen",
@@ -14908,7 +15099,9 @@
           },
           {
             "name": "Komprimierte Pakete und dekomprimierte temporäre Dateien",
-            "conceptCodes": ["builtin.compressed_archive"]
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           }
         ]
       },
@@ -14927,7 +15120,9 @@
   {
     "id": "builtin.workflow.downloads-triage",
     "templateId": "tpl_downloads_triage",
-    "targetIdentityIds": ["id.scene.downloads_triage"],
+    "targetIdentityIds": [
+      "id.scene.downloads_triage"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Automatische Klassifizierung von Download-Ordnern",
@@ -15426,7 +15621,9 @@
     "preset_directory_tree": [
       {
         "name": "01-Softwareinstallationspaket",
-        "conceptCodes": ["builtin.installation_package"],
+        "conceptCodes": [
+          "builtin.installation_package"
+        ],
         "children": [
           {
             "name": "Anwendungs-Installationspaket",
@@ -15438,13 +15635,20 @@
           },
           {
             "name": "Treiber- und System-Patches",
-            "conceptCodes": ["omw.01181559.v", "builtin.system_maintenance", "builtin.system_files"]
+            "conceptCodes": [
+              "omw.01181559.v",
+              "builtin.system_maintenance",
+              "builtin.system_files"
+            ]
           }
         ]
       },
       {
         "name": "02-Dokumente und Ebooks",
-        "conceptCodes": ["omw.00154433.n", "hownet.000000207706.n"],
+        "conceptCodes": [
+          "omw.00154433.n",
+          "hownet.000000207706.n"
+        ],
         "children": [
           {
             "name": "Büro-Dokument",
@@ -15457,13 +15661,19 @@
           },
           {
             "name": "E-Books und Handbücher",
-            "conceptCodes": ["hownet.000000207706.n", "omw.06269956.n"]
+            "conceptCodes": [
+              "hownet.000000207706.n",
+              "omw.06269956.n"
+            ]
           }
         ]
       },
       {
         "name": "03-Bilder und Audio und Video",
-        "conceptCodes": ["omw.03234306.n", "builtin.audio_and_video"],
+        "conceptCodes": [
+          "omw.03234306.n",
+          "builtin.audio_and_video"
+        ],
         "children": [
           {
             "name": "Tapeten- und Materialbilder",
@@ -15487,15 +15697,22 @@
       },
       {
         "name": "04-Komprimiertes Paket und Image",
-        "conceptCodes": ["builtin.compressed_archive", "builtin.system_image"],
+        "conceptCodes": [
+          "builtin.compressed_archive",
+          "builtin.system_image"
+        ],
         "children": [
           {
             "name": "Komprimierte Dateien",
-            "conceptCodes": ["builtin.compressed_archive"]
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           },
           {
             "name": "Disc-Image",
-            "conceptCodes": ["builtin.system_image"]
+            "conceptCodes": [
+              "builtin.system_image"
+            ]
           }
         ]
       },
@@ -15736,7 +15953,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".docx": 0.1595,
         ".doc": 0.0266,
@@ -15793,7 +16014,9 @@
     "id": "builtin.workflow.desktop-classic-classification",
     "templateId": "tpl_desktop_classic_classification",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.desktop_declutter"],
+    "targetIdentityIds": [
+      "id.scene.desktop_declutter"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Desktop-Software und Dateiklassifizierung",
@@ -16052,7 +16275,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".lnk": 0.1687,
         ".url": 0.0315,
@@ -16089,15 +16316,25 @@
     "preset_directory_tree": [
       {
         "name": "01-Allgemeine Software-Verknüpfungen",
-        "conceptCodes": ["builtin.shortcut", "omw.01023636.n"],
+        "conceptCodes": [
+          "builtin.shortcut",
+          "omw.01023636.n"
+        ],
         "children": [
           {
             "name": "Büro und Chat",
-            "conceptCodes": ["hownet.000000060276.v", "omw.01038666.v", "omw.00154433.n"]
+            "conceptCodes": [
+              "hownet.000000060276.v",
+              "omw.01038666.v",
+              "omw.00154433.n"
+            ]
           },
           {
             "name": "Internetzugang und Download-Tools",
-            "conceptCodes": ["builtin.network_communication_tools", "builtin.tools_utilities"]
+            "conceptCodes": [
+              "builtin.network_communication_tools",
+              "builtin.tools_utilities"
+            ]
           },
           {
             "name": "Gestaltung und audiovisuelle Wiedergabe",
@@ -16110,7 +16347,9 @@
           },
           {
             "name": "Spiele und Unterhaltung",
-            "conceptCodes": ["builtin.gaming_entertainment"]
+            "conceptCodes": [
+              "builtin.gaming_entertainment"
+            ]
           },
           {
             "name": "System-Gadgets",
@@ -16126,7 +16365,9 @@
       },
       {
         "name": "02-Arbeits- und persönliche Dokumente",
-        "conceptCodes": ["omw.00154433.n"],
+        "conceptCodes": [
+          "omw.00154433.n"
+        ],
         "children": [
           {
             "name": "Vertragsdokumente",
@@ -16139,25 +16380,39 @@
           },
           {
             "name": "Bericht und Zusammenfassung",
-            "conceptCodes": ["hownet.000000139592.n", "omw.06473563.n", "hownet.000000195814.n"]
+            "conceptCodes": [
+              "hownet.000000139592.n",
+              "omw.06473563.n",
+              "hownet.000000195814.n"
+            ]
           },
           {
             "name": "Dokumente und Zertifikate",
-            "conceptCodes": ["builtin.family_documents"]
+            "conceptCodes": [
+              "builtin.family_documents"
+            ]
           },
           {
             "name": "Notizen und Memos",
-            "conceptCodes": ["builtin.memo", "builtin.personal_notes"]
+            "conceptCodes": [
+              "builtin.memo",
+              "builtin.personal_notes"
+            ]
           }
         ]
       },
       {
         "name": "03-Screenshots und Bilder",
-        "conceptCodes": ["omw.03234306.n"],
+        "conceptCodes": [
+          "omw.03234306.n"
+        ],
         "children": [
           {
             "name": "Screenshots und Bildschirmaufnahmen",
-            "conceptCodes": ["hownet.000000135085.v", "builtin.record_screen"]
+            "conceptCodes": [
+              "hownet.000000135085.v",
+              "builtin.record_screen"
+            ]
           },
           {
             "name": "Referenzbild",
@@ -16171,15 +16426,23 @@
       },
       {
         "name": "04-Installationspaket und komprimiertes Paket",
-        "conceptCodes": ["builtin.installation_package", "builtin.compressed_archive"],
+        "conceptCodes": [
+          "builtin.installation_package",
+          "builtin.compressed_archive"
+        ],
         "children": [
           {
             "name": "Softwareinstallationspaket",
-            "conceptCodes": ["builtin.installation_package", "builtin.installation_program"]
+            "conceptCodes": [
+              "builtin.installation_package",
+              "builtin.installation_program"
+            ]
           },
           {
             "name": "Komprimierte Dateien",
-            "conceptCodes": ["builtin.compressed_archive"]
+            "conceptCodes": [
+              "builtin.compressed_archive"
+            ]
           }
         ]
       }
@@ -16190,7 +16453,9 @@
   {
     "id": "builtin.workflow.qa-testing-asset-vault",
     "templateId": "tpl_qa_testing_asset_vault",
-    "targetIdentityIds": ["id.qa.tester"],
+    "targetIdentityIds": [
+      "id.qa.tester"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Softwaretestfall- und Berichtsbibliothek",
@@ -16456,7 +16721,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".xlsx": 0.15,
         ".xls": 0.025,
@@ -16562,7 +16830,9 @@
   {
     "id": "builtin.workflow.k12-education-vault",
     "templateId": "tpl_k12_education_vault",
-    "targetIdentityIds": ["id.life.k12_student_parent"],
+    "targetIdentityIds": [
+      "id.life.k12_student_parent"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Lernmaterialien und Wachstumsaufzeichnungen für Grundschulen und weiterführende Schulen",
@@ -16786,7 +17056,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.21,
         ".docx": 0.11,
@@ -16870,7 +17143,9 @@
   {
     "id": "builtin.workflow.k12-school-term-pipeline",
     "templateId": "tpl_k12_school_term_pipeline",
-    "targetIdentityIds": ["id.life.k12_student_parent"],
+    "targetIdentityIds": [
+      "id.life.k12_student_parent"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Zusammenstellung des Semesterstudienplans und der Prüfungsvorbereitung",
@@ -17031,7 +17306,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.27,
         ".docx": 0.17,
@@ -17104,7 +17382,9 @@
   {
     "id": "builtin.workflow.senior-life-archive",
     "templateId": "tpl_senior_life_archive",
-    "targetIdentityIds": ["id.life.senior_citizen"],
+    "targetIdentityIds": [
+      "id.life.senior_citizen"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archiv für älteres Leben und Familienerinnerungen",
@@ -17422,7 +17702,9 @@
   {
     "id": "builtin.workflow.senior-medical-care-pipeline",
     "templateId": "tpl_senior_medical_care_pipeline",
-    "targetIdentityIds": ["id.life.senior_citizen"],
+    "targetIdentityIds": [
+      "id.life.senior_citizen"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Aufzeichnungen über medizinische Behandlungen und körperliche Untersuchungen für ältere Menschen",
@@ -17576,7 +17858,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.3972,
         ".jpg": 0.1648,
@@ -17648,7 +17932,9 @@
   {
     "id": "builtin.workflow.office-docs",
     "templateId": "tpl_office_general_archive",
-    "targetIdentityIds": ["id.office.general_clerk"],
+    "targetIdentityIds": [
+      "id.office.general_clerk"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Datenbank des Verwaltungsbüros",
@@ -17911,7 +18197,10 @@
   {
     "id": "builtin.workflow.office-document-dispatch-flow",
     "templateId": "tpl_office_document_dispatch_flow",
-    "targetIdentityIds": ["id.office.general_clerk", "id.scene.personal_office_docs"],
+    "targetIdentityIds": [
+      "id.office.general_clerk",
+      "id.scene.personal_office_docs"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entgegennahme und Überwachung amtlicher Dokumente",
@@ -18150,7 +18439,10 @@
   {
     "id": "builtin.workflow.household-dossier-vault",
     "templateId": "tpl_household_dossier_vault",
-    "targetIdentityIds": ["id.life.household_assets", "id.scene.finance_tax_docs"],
+    "targetIdentityIds": [
+      "id.life.household_assets",
+      "id.scene.finance_tax_docs"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Schließfach für wichtige Familiendokumente",
@@ -18290,7 +18582,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["password_vault_cracker"],
+      "workflowPluginDefaults": [
+        "password_vault_cracker"
+      ],
       "extensionWeights": {
         ".pdf": 0.4349,
         ".jpg": 0.0759,
@@ -19239,7 +19533,9 @@
     "id": "builtin.workflow.system-cache-appdata-vault",
     "templateId": "tpl_system_cache_appdata_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.system_cache_appdata"],
+    "targetIdentityIds": [
+      "id.scene.system_cache_appdata"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Zusammenstellung von Softwareprotokollen und temporären Caches",
@@ -19449,7 +19745,9 @@
     "id": "builtin.workflow.chat-software-vault",
     "templateId": "tpl_chat_software_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.chat_software_files"],
+    "targetIdentityIds": [
+      "id.scene.chat_software_files"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für Chatempfangsdateien",
@@ -19789,7 +20087,9 @@
     "id": "builtin.workflow.cross-device-transfer-vault",
     "templateId": "tpl_cross_device_transfer_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.cross_device_transfer"],
+    "targetIdentityIds": [
+      "id.scene.cross_device_transfer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Handy- und Computertransfer-Transitstation",
@@ -20041,7 +20341,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".jpg": 0.0608,
         ".jpeg": 0.0152,
@@ -20103,7 +20407,9 @@
     "id": "builtin.workflow.screenshots-screenrecord-vault",
     "templateId": "tpl_screenshots_screenrecord_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.screenshots_recordings"],
+    "targetIdentityIds": [
+      "id.scene.screenshots_recordings"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Screenshot- und Bildschirmaufzeichnungsbibliothek",
@@ -20250,7 +20556,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".png": 0.36,
         ".jpg": 0.22,
@@ -20293,7 +20602,9 @@
     "id": "builtin.workflow.scratchpad-drafts-vault",
     "templateId": "tpl_scratchpad_drafts_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.scratchpad_drafts"],
+    "targetIdentityIds": [
+      "id.scene.scratchpad_drafts"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entwurf und Notiz Aufbewahrungsbox",
@@ -20461,7 +20772,9 @@
     "id": "builtin.workflow.external-storage-vault",
     "templateId": "tpl_external_storage_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.external_media_triage"],
+    "targetIdentityIds": [
+      "id.scene.external_media_triage"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Organisieren Sie U-Disk und mobile Festplatte",
@@ -20860,7 +21173,9 @@
     "id": "builtin.workflow.scanned-documents-vault",
     "templateId": "tpl_scanned_documents_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.scanned_documents"],
+    "targetIdentityIds": [
+      "id.scene.scanned_documents"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Scannen und erstellen Sie die Dateibibliothek neu",
@@ -21031,7 +21346,9 @@
     "id": "builtin.workflow.docs-office-vault",
     "templateId": "tpl_docs_office_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.personal_office_docs"],
+    "targetIdentityIds": [
+      "id.scene.personal_office_docs"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothek für persönliche Arbeitsdokumente",
@@ -21235,7 +21552,9 @@
     "id": "builtin.workflow.docs-study-research-vault",
     "templateId": "tpl_docs_study_research_vault",
     "templateType": "classification",
-    "targetIdentityIds": ["id.scene.study_research_docs"],
+    "targetIdentityIds": [
+      "id.scene.study_research_docs"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Lern- und Forschungsdatenbank",
@@ -21523,7 +21842,11 @@
   {
     "id": "builtin.workflow.renovation-project",
     "templateId": "tpl_renovation_project",
-    "targetIdentityIds": ["id.eng.architect", "id.life.homemaker", "id.life.household_assets"],
+    "targetIdentityIds": [
+      "id.eng.architect",
+      "id.life.homemaker",
+      "id.life.household_assets"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Vollständiges Prozessmanagement von Heimdekorationsprojekten",
@@ -21819,7 +22142,10 @@
   {
     "id": "builtin.workflow.visual-appreciation-vault",
     "templateId": "tpl_visual_appreciation_vault",
-    "targetIdentityIds": ["id.media.collector_hoarder", "id.scene.personal_photos_album"],
+    "targetIdentityIds": [
+      "id.media.collector_hoarder",
+      "id.scene.personal_photos_album"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Sammlungsbibliothek zur Wertschätzung und Inspiration von Bildern",
@@ -21994,7 +22320,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".png": 0.34,
         ".jpg": 0.3,
@@ -22091,7 +22420,10 @@
   {
     "id": "builtin.workflow.career-jobhunt-portfolio",
     "templateId": "tpl_career_jobhunt_portfolio",
-    "targetIdentityIds": ["id.office.general_clerk", "id.student.grad"],
+    "targetIdentityIds": [
+      "id.office.general_clerk",
+      "id.student.grad"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Profile zur Jobsuche und Karriereentwicklung",
@@ -22217,7 +22549,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw"],
+      "workflowPluginDefaults": [
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".pdf": 0.4,
         ".docx": 0.22,
@@ -22325,7 +22659,10 @@
   {
     "id": "builtin.workflow.online-course-production",
     "templateId": "tpl_online_course_production",
-    "targetIdentityIds": ["id.edu.trainer", "id.student.self_learner"],
+    "targetIdentityIds": [
+      "id.edu.trainer",
+      "id.student.self_learner"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Online-Kurse und Online-Kursproduktion",
@@ -22472,7 +22809,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".mp4": 0.3,
         ".mov": 0.1,
@@ -22583,7 +22923,11 @@
   {
     "id": "builtin.workflow.livestream-creator-ops",
     "templateId": "tpl_livestream_creator_ops",
-    "targetIdentityIds": ["id.ops.newmedia", "id.ops.private_domain", "id.ops.ecommerce"],
+    "targetIdentityIds": [
+      "id.ops.newmedia",
+      "id.ops.private_domain",
+      "id.ops.ecommerce"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Live-Übertragung und Ankerbetrieb",
@@ -22716,7 +23060,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".mp4": 0.34,
         ".flv": 0.12,
@@ -22825,7 +23172,10 @@
   {
     "id": "builtin.workflow.foodblogger-recipe-studio",
     "templateId": "tpl_foodblogger_recipe_studio",
-    "targetIdentityIds": ["id.life.cooking_foodie", "id.hobby.vlogger"],
+    "targetIdentityIds": [
+      "id.life.cooking_foodie",
+      "id.hobby.vlogger"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Foodblogger und Rezeptentwicklung",
@@ -22958,7 +23308,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".jpg": 0.32,
         ".jpeg": 0.12,
@@ -23067,7 +23421,11 @@
   {
     "id": "builtin.workflow.travelblogger-shoot-studio",
     "templateId": "tpl_travelblogger_shoot_studio",
-    "targetIdentityIds": ["id.hobby.photographer", "id.hobby.vlogger", "id.life.traveler"],
+    "targetIdentityIds": [
+      "id.hobby.photographer",
+      "id.hobby.vlogger",
+      "id.life.traveler"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Reiseblogger und Reisefotografiestudios",
@@ -23221,7 +23579,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".jpg": 0.26,
         ".jpeg": 0.08,
@@ -23333,7 +23695,10 @@
   {
     "id": "builtin.workflow.study-tour-camp-organizer",
     "templateId": "tpl_study_tour_camp_organizer",
-    "targetIdentityIds": ["id.edu.k12_teacher", "id.edu.trainer"],
+    "targetIdentityIds": [
+      "id.edu.k12_teacher",
+      "id.edu.trainer"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Forschungscamp und Eltern-Kind-Aktivitätsorganisation",
@@ -23459,7 +23824,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".pdf": 0.22,
         ".docx": 0.18,
@@ -23567,7 +23936,9 @@
   {
     "id": "builtin.workflow.wedding-planning",
     "templateId": "tpl_wedding_planning",
-    "targetIdentityIds": ["id.life.homemaker"],
+    "targetIdentityIds": [
+      "id.life.homemaker"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Vollständige Unterlagen zur Hochzeitsplanung",
@@ -23763,7 +24134,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".jpg": 0.2,
         ".jpeg": 0.04,
@@ -23882,7 +24257,10 @@
   {
     "id": "builtin.workflow.car-lifecycle",
     "templateId": "tpl_car_lifecycle",
-    "targetIdentityIds": ["id.life.household_assets", "id.life.homemaker"],
+    "targetIdentityIds": [
+      "id.life.household_assets",
+      "id.life.homemaker"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Akten zum gesamten Lebenszyklus des Fahrzeugs",
@@ -24043,7 +24421,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".pdf": 0.32,
         ".jpg": 0.16,
@@ -24152,7 +24534,10 @@
   {
     "id": "builtin.workflow.baby-growth-archive",
     "templateId": "tpl_baby_growth_archive",
-    "targetIdentityIds": ["id.life.k12_student_parent", "id.life.homemaker"],
+    "targetIdentityIds": [
+      "id.life.k12_student_parent",
+      "id.life.homemaker"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entwicklungs- und Erziehungsakte des Babys",
@@ -24306,7 +24691,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".jpg": 0.3,
         ".jpeg": 0.05,
@@ -24595,7 +24984,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro"
+      ],
       "extensionWeights": {
         ".xlsx": 0.24,
         ".xls": 0.04,
@@ -24694,7 +25086,10 @@
   {
     "id": "builtin.workflow.insurance-policy-vault",
     "templateId": "tpl_insurance_policy_vault",
-    "targetIdentityIds": ["id.life.household_assets", "id.life.homemaker"],
+    "targetIdentityIds": [
+      "id.life.household_assets",
+      "id.life.homemaker"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Zentrale für Hausratversicherungspolicen",
@@ -24876,7 +25271,9 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw"],
+      "workflowPluginDefaults": [
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".pdf": 0.42,
         ".jpg": 0.12,
@@ -25172,7 +25569,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".wav": 0.11,
         ".mp3": 0.25,
@@ -25290,7 +25690,11 @@
   {
     "id": "builtin.workflow.3dprint-maker",
     "templateId": "tpl_3dprint_maker",
-    "targetIdentityIds": ["id.dev.embedded", "id.designer.3d", "id.life.tech_geek"],
+    "targetIdentityIds": [
+      "id.dev.embedded",
+      "id.designer.3d",
+      "id.life.tech_geek"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "3D-Druck und Maker-Workshop",
@@ -25472,7 +25876,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".3mf": 0.16,
         ".gcode": 0.12,
@@ -25573,7 +25981,10 @@
   {
     "id": "builtin.workflow.collectible-model-archive",
     "templateId": "tpl_collectible_model_archive",
-    "targetIdentityIds": ["id.media.collector_hoarder", "id.life.digital_hoarder"],
+    "targetIdentityIds": [
+      "id.media.collector_hoarder",
+      "id.life.digital_hoarder"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archiv für Figuren und Sammlerstücke",
@@ -25741,7 +26152,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".jpg": 0.24,
         ".jpeg": 0.06,
@@ -25840,7 +26255,11 @@
   {
     "id": "builtin.workflow.ai-generated-content",
     "templateId": "tpl_ai_generated_content",
-    "targetIdentityIds": ["id.designer.graphic", "id.hobby.vlogger", "id.dev.ai_ml"],
+    "targetIdentityIds": [
+      "id.designer.graphic",
+      "id.hobby.vlogger",
+      "id.dev.ai_ml"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "KI-generierter Inhalt und prompter Thesaurus",
@@ -26043,7 +26462,11 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
       "extensionWeights": {
         ".png": 0.2,
         ".jpg": 0.08,
@@ -26148,7 +26571,10 @@
     "id": "builtin.workflow.capcut-short-video",
     "templateId": "tpl_capcut_short_video",
     "templateType": "workflow",
-    "targetIdentityIds": ["id.hobby.vlogger", "id.media.video_editor"],
+    "targetIdentityIds": [
+      "id.hobby.vlogger",
+      "id.scene.video_production_clips"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Jianying / CapCut Kurzvideo-Assets & Entwürfe",
@@ -26351,7 +26777,10 @@
         "enableUnitRecognition": true,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".mp4": 0.34,
         ".mov": 0.14,
@@ -26367,7 +26796,10 @@
         ".ass": 0.02
       },
       "matchMarkers": {
-        "anyOf": ["jianyingpro drafts", "capcut drafts"],
+        "anyOf": [
+          "jianyingpro drafts",
+          "capcut drafts"
+        ],
         "combo": [
           "draft_content.json",
           "draft_meta_info.json",
@@ -26422,7 +26854,10 @@
     "id": "builtin.workflow.wechat-files",
     "templateId": "tpl_wechat_files",
     "templateType": "classification",
-    "targetIdentityIds": ["id.office.general"],
+    "targetIdentityIds": [
+      "id.scene.chat_software_files",
+      "id.office.general_clerk"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "WeChat / WeCom Empfangene Dateien",
@@ -26646,7 +27081,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".pdf": 0.18,
         ".docx": 0.14,
@@ -26659,8 +27098,17 @@
         ".zip": 0.08
       },
       "matchMarkers": {
-        "anyOf": ["wechat files", "xwechat_files", "wxwork"],
-        "combo": ["filestorage", "msg", "msgattach", "accinfo.dat"],
+        "anyOf": [
+          "wechat files",
+          "xwechat_files",
+          "wxwork"
+        ],
+        "combo": [
+          "filestorage",
+          "msg",
+          "msgattach",
+          "accinfo.dat"
+        ],
         "minComboHits": 2
       },
       "configuredAt": 1762425600000
@@ -26706,7 +27154,10 @@
     "id": "builtin.workflow.telegram-desktop",
     "templateId": "tpl_telegram_desktop",
     "templateType": "classification",
-    "targetIdentityIds": ["id.hobby.collector"],
+    "targetIdentityIds": [
+      "id.media.collector_hoarder",
+      "id.scene.chat_software_files"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Telegram Desktop Medien & Downloads",
@@ -26916,7 +27367,11 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser", "perception_nsfw"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser",
+        "perception_nsfw"
+      ],
       "extensionWeights": {
         ".mp4": 0.22,
         ".mov": 0.06,
@@ -26935,7 +27390,10 @@
         ".m4a": 0.02
       },
       "matchMarkers": {
-        "anyOf": ["telegram desktop", "tdata"]
+        "anyOf": [
+          "telegram desktop",
+          "tdata"
+        ]
       },
       "configuredAt": 1762425600000
     },
@@ -26980,7 +27438,10 @@
     "id": "builtin.workflow.im-office-recv",
     "templateId": "tpl_im_office_recv",
     "templateType": "classification",
-    "targetIdentityIds": ["id.office.general"],
+    "targetIdentityIds": [
+      "id.scene.chat_software_files",
+      "id.office.general_clerk"
+    ],
     "user_id": null,
     "author": "Firefly Official",
     "name": "QQ / DingTalk / Feishu Empfangene Bürodateien",
@@ -27162,7 +27623,10 @@
         "enableUnitRecognition": false,
         "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "archive_vfs_parser"
+      ],
       "extensionWeights": {
         ".pdf": 0.2,
         ".docx": 0.18,
@@ -27175,8 +27639,19 @@
         ".rar": 0.03
       },
       "matchMarkers": {
-        "anyOf": ["tencent files", "filerecv", "nt_qq", "dingtalkfiles"],
-        "combo": ["feishu", "lark", "dingtalk", "received files", "file_recv"],
+        "anyOf": [
+          "tencent files",
+          "filerecv",
+          "nt_qq",
+          "dingtalkfiles"
+        ],
+        "combo": [
+          "feishu",
+          "lark",
+          "dingtalk",
+          "received files",
+          "file_recv"
+        ],
         "minComboHits": 2
       },
       "configuredAt": 1762425600000

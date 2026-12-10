@@ -1,1 +1,7 @@
 src/renderer/constants/api-error-i18n.ts
+
+# SSOT 自动生成的构建期派生 JSON，禁止 Prettier 二次排版引发与生成器拉锯
+build/extraResources/configs/*.json
+build/extraResources/model/*.json
+build/extraResources/preset-taxonomy/*.json
+

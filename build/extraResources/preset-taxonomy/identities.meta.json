@@ -6,8 +6,8 @@
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "e0077f3df3ccd43136e6b69c4212f58b8bfcb4092d65c9cef1a661c8fba6d710",
-  "bake_fingerprint": "7336bc7aafe5394e9a9ecc8c4d21c7633db4ed4a1f9e83662ea8a88c29868cc2",
+  "canonical_sha256": "464489e3dc4c927caca36f714641a7d8e2bf7684022884c0edfb9d50e6a573d9",
+  "bake_fingerprint": "2e6319eefa132cf4eae2e0be4d695674a00f51ba4f55217890c93f4fc4efda10",
   "domains": [
     {
       "domain_id": "domain_universal_cleanup",
@@ -336,7 +336,10 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_chat_software_vault",
-                "tpl_inbox_staging_universal"
+                "tpl_inbox_staging_universal",
+                "tpl_wechat_files",
+                "tpl_telegram_desktop",
+                "tpl_im_office_recv"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_staging_and_transfer"
@@ -1208,7 +1211,8 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_video_production",
-                "tpl_newmedia_content"
+                "tpl_newmedia_content",
+                "tpl_capcut_short_video"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_videos_library"
@@ -1667,7 +1671,8 @@
                 "tpl_foodblogger_recipe_studio",
                 "tpl_travelblogger_shoot_studio",
                 "tpl_podcast_production",
-                "tpl_ai_generated_content"
+                "tpl_ai_generated_content",
+                "tpl_capcut_short_video"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_audiovisual"
@@ -1717,7 +1722,8 @@
                 "tpl_media_collector_vault",
                 "tpl_video_production",
                 "tpl_visual_appreciation_vault",
-                "tpl_collectible_model_archive"
+                "tpl_collectible_model_archive",
+                "tpl_telegram_desktop"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_audiovisual"
@@ -4212,7 +4218,9 @@
               "associated_template_ids": [
                 "tpl_office_general_archive",
                 "tpl_office_document_dispatch_flow",
-                "tpl_career_jobhunt_portfolio"
+                "tpl_career_jobhunt_portfolio",
+                "tpl_wechat_files",
+                "tpl_im_office_recv"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_finance_hr_legal"
@@ -5144,7 +5152,10 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_chat_software_vault",
-        "tpl_inbox_staging_universal"
+        "tpl_inbox_staging_universal",
+        "tpl_wechat_files",
+        "tpl_telegram_desktop",
+        "tpl_im_office_recv"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_staging_and_transfer"
@@ -5842,7 +5853,8 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_video_production",
-        "tpl_newmedia_content"
+        "tpl_newmedia_content",
+        "tpl_capcut_short_video"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_videos_library"
@@ -6185,7 +6197,8 @@
         "tpl_foodblogger_recipe_studio",
         "tpl_travelblogger_shoot_studio",
         "tpl_podcast_production",
-        "tpl_ai_generated_content"
+        "tpl_ai_generated_content",
+        "tpl_capcut_short_video"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_audiovisual"
@@ -6235,7 +6248,8 @@
         "tpl_media_collector_vault",
         "tpl_video_production",
         "tpl_visual_appreciation_vault",
-        "tpl_collectible_model_archive"
+        "tpl_collectible_model_archive",
+        "tpl_telegram_desktop"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_audiovisual"
@@ -8498,7 +8512,9 @@
       "associated_template_ids": [
         "tpl_office_general_archive",
         "tpl_office_document_dispatch_flow",
-        "tpl_career_jobhunt_portfolio"
+        "tpl_career_jobhunt_portfolio",
+        "tpl_wechat_files",
+        "tpl_im_office_recv"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_finance_hr_legal"
