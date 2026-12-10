@@ -597,6 +597,8 @@ export class AnalysisQueueService {
     }
 
     this.isProcessingLoopActive = true
+    // 确保被抢占的后台待补视频切片已完成中止与回滚，再向 Omni 派发主队列任务，杜绝双视频并发争抢
+    await this.videoSegmentBackfillWorker.abortAndWaitCurrent()
     let loopAbortGen = this.abortGeneration
 
     // [N3] 周期巡检已停用（2026-11-27 决策），未启动时仅更新配置与记日志；可用性由各能力用时检查保证
