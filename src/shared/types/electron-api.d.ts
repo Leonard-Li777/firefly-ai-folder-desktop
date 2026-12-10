@@ -617,16 +617,7 @@ declare global {
         probeDirectoryProfile: (dirPath: string) => Promise<{
           detectedIntent: WorkspaceConfigIntent
           confidence: number
-          stats: {
-            totalSampled: number
-            docCount: number
-            imageCount: number
-            videoCount: number
-            otherCount: number
-            topExtensions: Array<{ ext: string; count: number }>
-            durationMs: number
-            hitTimeBudget: boolean
-          }
+          stats: import('@firefly/types').DirectoryProbeStats
         }>
         scoreWorkflowSemantics?: (
           request: import('@firefly/types').WorkflowSemanticsScoreRequest
@@ -1255,7 +1246,13 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
           user?: {
             id: string
             ref_code?: string
@@ -1280,7 +1277,13 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
           user?: {
             id: string
             ref_code?: string
