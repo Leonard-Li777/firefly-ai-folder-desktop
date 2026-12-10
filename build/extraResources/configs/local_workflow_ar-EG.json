@@ -111,7 +111,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[وحدة الأعمال]_[اسم الصفحة]_[متغير الحالة]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "10-مواصفات التصميم ومكتبة المكونات",
@@ -300,7 +300,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الكود المصدري للمشروع ومكوناته",
@@ -504,7 +504,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-تصميم النظام وتوثيق API",
@@ -682,7 +682,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-المشاريع (المشاريع الجارية)",
@@ -857,7 +857,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "10-19 الحوكمة التنظيمية واللوائح",
@@ -1057,7 +1057,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[مشهد التصوير]_[الموضوع]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-التصوير الأصلي RAW",
@@ -1291,7 +1291,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[كاميرا المشهد]_[موضوع المقطع]_[إجراء الشخصية]",
-    "naming_template": "[{TAG:画质等级}]{SMART_NAME}_{TAG:景别}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.image_quality_level}]{SMART_NAME}_{TAG:builtin.shot_size}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01- سجل تصوير اللقطات",
@@ -1489,7 +1489,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-المكتبة الأساسية",
@@ -1693,7 +1693,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[توقيع الأطراف]_[طبيعة العمل]_[النقاط الرئيسية للموضوع]",
-    "naming_template": "[{TAG:财务类型}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
+    "naming_template": "[{TAG:builtin.financial_type}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
     "preset_directory_tree": [
       {
         "name": "01-استرداد الفاتورة الأصلية",
@@ -1879,7 +1879,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الهوية والشهادات الأساسية",
@@ -2103,7 +2103,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مكتبة الإلهام والتخطيط للموضوع",
@@ -2290,7 +2290,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-أبحاث اختيار المنتج والعينات",
@@ -2502,7 +2502,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01- وثيقة تصميم اللعبة GDD",
@@ -2683,7 +2683,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-قائمة المنتجات وقائمة متعددة اللغات",
@@ -3099,7 +3099,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم القضية] _ [الطرف] _ [نوع الوثيقة]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-التكليف والإيداع",
@@ -3482,7 +3482,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[رقم المريض أو الموضوع] _ [نوع البيانات]_[نقاط المحتوى]",
-    "naming_template": "[{TAG:文档细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.document_subdivision}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-السجلات الطبية وتقارير الفحص",
@@ -3856,7 +3856,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[درجة الموضوع] _ [وحدة أو موضوع]_[نوع البيانات]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خطط الدروس والمناهج التعليمية",
@@ -4241,7 +4241,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم المشروع أو الشركة] _ [موضوع البحث]_[نوع البيانات]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-أبحاث الصناعة والمنتجات التنافسية",
@@ -4714,7 +4714,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم المشروع] _ [محتوى الرسم]_[مرحلة التصميم]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-خطة والاداءات",
@@ -5058,7 +5058,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[عنوان العمل] _ [الفصل المجلد]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الإعداد والمخطط التفصيلي",
@@ -5394,7 +5394,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[رقم العميل] _ [محتوى الملف] _ [مرحلة التكييف]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-السجلات الصحية والتقييم",
@@ -5744,7 +5744,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[المنتج أو الوحدة] _ [موضوع وظيفي] _ [نوع المستند]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-تخطيط المنتج",
@@ -6281,7 +6281,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[مشروع أو مجموعة بيانات] _ [خطوات التحليل]_[نوع الإخراج]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-البيانات الخام",
@@ -6770,7 +6770,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[إصدار المنتج] _ [وحدة الاختبار] _ [نوع السجل]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خطة الاختبار",
@@ -7142,7 +7142,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم العميل] _ [فرصة عمل أو مشروع]_[نوع البيانات]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-العملاء وفرص العمل",
@@ -7507,7 +7507,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الإدارة أو الاسم] _ [شؤون الموظفين] _ [نوع البيانات]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-التنظيم والموقف",
@@ -7961,7 +7961,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[العلامة التجارية أو الحدث] _ [موضوع المحتوى] _ [نوع المادة]",
-    "naming_template": "[{TAG:文件用途}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-وضع السوق والعلامة التجارية",
@@ -8358,7 +8358,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم العنصر] _ [الشركة المقابلة]_[نوع الملف]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مراجعة العقد",
@@ -8779,7 +8779,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[مجلس المشروع] _ [وحدة وظيفة] _ [محتوى الملف]",
-    "naming_template": "[{TAG:源代码细分}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.source_code_segmentation}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-تصميم الأجهزة",
@@ -9185,7 +9185,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[نوع الأصول] _ [نموذج الجسم]_[الدقة والعتاد]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-المرجع والإعداد",
@@ -9518,7 +9518,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم العميل] _ [محتوى المشروع]_[الغرض من الملف]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-تلقي الطلبات والاقتباسات",
@@ -9752,7 +9752,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع المعرفة] _ [وجهة نظر أساسية]_[مصدر المصدر]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-صندوق تجميع مفيد",
@@ -10155,7 +10155,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم اللعبة] _ [موضوع المحتوى]_[مشهد أو سجل]",
-    "naming_template": "[{TAG:游戏类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.game_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-ملف تثبيت اللعبة",
@@ -10420,7 +10420,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[العنوان] _ [الموضوع والنوع]_[معلومات المجلد]",
-    "naming_template": "《{SMART_NAME}》_[{TAG:作者}]_[{TAG:出版状态}]",
+    "naming_template": "《{SMART_NAME}》_[{TAG:hownet.000000043396.n}]_[{TAG:builtin.publication_status}]",
     "preset_directory_tree": [
       {
         "name": "01-القراءة والمتابعة مؤخرا",
@@ -10815,7 +10815,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[عنوان العمل السينمائي والتلفزيوني] _ [السنة]_[الموسم أو الإصدار]",
-    "naming_template": "{SMART_NAME}_[{TAG:画质等级}]",
+    "naming_template": "{SMART_NAME}_[{TAG:builtin.image_quality_level}]",
     "preset_directory_tree": [
       {
         "name": "01-جمع الفيلم",
@@ -11129,7 +11129,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[عنوان العمل] _ [حجم أو عدد الكلمات]_[موضوع المحتوى]",
-    "naming_template": "[{TAG:作者}]{SMART_NAME}_[{TAG:作品来源}]",
+    "naming_template": "[{TAG:hownet.000000043396.n}]{SMART_NAME}_[{TAG:builtin.source_of_work}]",
     "preset_directory_tree": [
       {
         "name": "01-قائمة المطاردة",
@@ -11422,7 +11422,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[نموذج العلامة التجارية الأجهزة] _ [نوع البيانات] _ [النقاط الرئيسية]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-قائمة التكوين المثبتة",
@@ -11670,7 +11670,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم الطبق] _ [المطبخ أو المشهد] _ [المكونات الرئيسية]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الطبخ المنزلي والمواد الغذائية الأساسية",
@@ -11901,7 +11901,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم حيوان أليف] _ [موضوع الحدث]_[مشهد]",
-    "naming_template": "[{TAG:内容标签}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-أرشيف الصحة واللقاحات",
@@ -12249,7 +12249,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الوجهة أو الحدث] _ [موضوع المحتوى]_[التفاصيل أو الوقت]",
-    "naming_template": "[{TAG:地理位置}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.geographical_location}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خط سير الرحلة والنظام",
@@ -12635,7 +12635,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم المشروع] _ [مسار أو مسار صوتي]_[مرحلة الإنتاج]",
-    "naming_template": "[{TAG:音乐类型}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.music_type}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-مشروع الترتيب",
@@ -12944,7 +12944,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[العلامة التجارية للعملاء] _ [اسم المادة] _ [سيناريو الاستخدام]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-مواصفات العلامة التجارية",
@@ -13283,7 +13283,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[مشروع مشروع]_[حرف أو موضوع]_[مرحلة الرسم]",
-    "naming_template": "[{TAG:作品来源}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.source_of_work}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-التعيين والترخيص",
@@ -13752,7 +13752,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم المشروع] _ [وحدة وظيفة] _ [نقاط المحتوى]",
-    "naming_template": "[{TAG:运行平台}]{SMART_NAME}_v{META:版本}",
+    "naming_template": "[{TAG:builtin.operating_platform}]{SMART_NAME}_v{META:版本}",
     "preset_directory_tree": [
       {
         "name": "01-دائرة الرقابة الداخلية مشروع شفرة المصدر",
@@ -14143,7 +14143,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم الخدمة] _ [البيئة] _ [الغرض]",
-    "naming_template": "[{TAG:安全等级}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.security_level}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-نشر الحاويات والكتلة",
@@ -14424,7 +14424,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[المورد أو المشروع] _ [نوع الوثيقة]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-إدارة الموردين",
@@ -14658,7 +14658,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[تطبيق المدرسة] _ [اسم المادة] _ [الغرض]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-اختيار المدرسة ومتطلبات التقديم",
@@ -15011,7 +15011,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع المحتوى] _ [الغرض]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الحاجة الملحة للتعامل مع اليوم",
@@ -15617,7 +15617,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع المحتوى] _ [المصدر أو الغرض]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-حزمة تثبيت البرامج",
@@ -15984,7 +15984,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع الموضوع] _ [الإجراء التالي]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-صندوق الوارد",
@@ -16312,7 +16312,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع المحتوى] _ [الغرض]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-اختصارات البرامج الشائعة",
@@ -16760,7 +16760,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[النظام قيد الاختبار]_[محتوى الاختبار]_[رقم الإصدار]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-حالات الاختبار والنصوص",
@@ -17087,7 +17087,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع]_[درجة] _ [مادة الموضوع]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الوسائل التعليمية الموضوع",
@@ -17329,7 +17329,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الموضوع] _ [مرحلة الفصل الدراسي]_[موضوع المحتوى]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خطة بدء المدرسة",
@@ -17649,7 +17649,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[شخص] _ [مناسبة أو حدث]_[عمر]",
-    "naming_template": "[{TAG:家庭生活细分}]{SMART_NAME}",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}",
     "preset_directory_tree": [
       {
         "name": "01-صور العائلة القديمة وألبومات الصور",
@@ -17879,7 +17879,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[المريض] _ [المستشفى أو القسم] _ [اسم التقرير أو المستند]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-استعد قبل زيارة الطبيب",
@@ -18132,7 +18132,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[قسم] _ [مسائل] _ [نوع الملف]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الوثائق والمراسلات الرسمية",
@@ -18374,7 +18374,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الوحدة] _ [المسألة]_[رقم الوثيقة]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-تسجيل الإيصال",
@@ -18602,7 +18602,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[أحد أفراد الأسرة] _ [اسم الشهادة أو المستند]",
-    "naming_template": "[{TAG:家庭生活细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-هوية العائلة",
@@ -19030,7 +19030,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم العمل] _ [مجموعة الموسم أو رقم المجلد]_[ميزات الإصدار]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}[_{TAG:画质等级}]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_[{TAG:builtin.image_quality_level}]",
     "preset_directory_tree": [
       {
         "name": "01-فيلم",
@@ -19467,7 +19467,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[كومة التكنولوجيا] _ [وظيفة المكون]_[سيناريو قابل للتطبيق]",
-    "naming_template": "[{TAG:源代码细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.source_code_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مشروع السقالات",
@@ -19715,7 +19715,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم البرنامج]_[توليد المشهد]",
-    "naming_template": "[{TAG:系统文件细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.system_file_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-سجل تشغيل البرامج",
@@ -20057,7 +20057,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع الملف] _ [شخص أو مجموعة ذات صلة]_[الغرض]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-المستندات والنماذج",
@@ -20377,7 +20377,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[المحتوى] _ [معدات المصدر] _ [الغرض]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-صور ومقاطع فيديو للهاتف المحمول",
@@ -20572,7 +20572,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[واجهة أو برنامج] _ [المحتوى الرئيسي]_[الغرض]",
-    "naming_template": "[{TAG:截图细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.screenshot_categories}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-لقطات من الدردشة والاتصالات",
@@ -20746,7 +20746,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الموضوع] _ [النقاط الرئيسية]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-ملاحظات عشوائية",
@@ -21143,7 +21143,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[موضوع المحتوى] _ [الغرض]_[المصدر]",
-    "naming_template": "[{TAG:文件类型}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-وثائق المكتب المحمولة",
@@ -21316,7 +21316,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[اسم المستند] _ [المالك]",
-    "naming_template": "[{TAG:合同票据细分}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مسح المستندات",
@@ -21522,7 +21522,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[المشروع الذي ينتمي إليه] _ [موضوع الوثيقة] _ [الغرض]",
-    "naming_template": "[{TAG:处理状态}]{SMART_NAME}_{MOD:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-العقود والاتفاقيات",
@@ -21813,7 +21813,7 @@
       "configuredAt": 1762425600000
     },
     "naming_pattern": "[الموضوع أو الدورة] _ [الموضوع المادي]_[المؤلف أو المصدر]",
-    "naming_template": "[{TAG:学科领域}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الدورات والمواد التعليمية",
@@ -22039,8 +22039,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-القياس والرسومات الأصلية",
@@ -22340,8 +22340,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-ورق الحائط وسطح المكتب",
@@ -22565,8 +22565,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-نسخ متعددة للسيرة الذاتية",
@@ -22829,8 +22829,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.subject_area}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مخطط الدورة والسيناريو",
@@ -23078,8 +23078,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-تشغيل مباشر",
@@ -23327,8 +23327,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-صورة المنتج النهائي للطبق",
@@ -23601,8 +23601,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.geographical_location}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خط سير الرحلة والمقعد",
@@ -23842,8 +23842,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_purpose}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-خطة خط سير الرحلة والجدول الزمني",
@@ -24160,8 +24160,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.processing_status}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01- الصور الأصلية وصور الزفاف المعدلة",
@@ -24442,8 +24442,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 - مستندات شراء السيارة",
@@ -24711,8 +24711,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.family_life_segmentation}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 - فيديو صور النمو",
@@ -25006,8 +25006,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.financial_type}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
     "preset_directory_tree": [
       {
         "name": "01 - الحساب وكشف الحساب",
@@ -25290,8 +25290,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.contracts_bills_breakdown}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01- النسخة الإلكترونية من وثيقة التأمين",
@@ -25596,8 +25596,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.music_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 - التسجيل الأصلي",
@@ -25901,8 +25901,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01 - ملف النموذج",
@@ -26175,8 +26175,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.content_tags}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01- قائمة المقتنيات",
@@ -26490,8 +26490,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-توليد صورة",
@@ -26810,8 +26810,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.image_quality_level}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-الفيديوهات النهائية والتصدير",
@@ -27113,8 +27113,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مستندات المكتب المستلمة",
@@ -27397,8 +27397,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-فيديوهات وصوتيات القنوات",
@@ -27656,8 +27656,8 @@
       },
       "configuredAt": 1762425600000
     },
-    "naming_pattern": "YYYYMMDD_theme_description",
-    "naming_template": "{date}_{topic}_{desc}",
+    "naming_pattern": "[إسناد الأعمال]_[اسم الموضوع]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
     "preset_directory_tree": [
       {
         "name": "01-مستندات وتقارير المشاريع",
