@@ -14,7 +14,6 @@ import {
   type TagProvenanceGroup
 } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
-import { normalizeSupportedLocale } from '../database/database'
 import { resolveTagDisplayNamesSSOT } from '../database/database-service/tag-display-ssot'
 import {
   parseCreatedYear,
@@ -327,9 +326,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     const fpToStructuredTags = new Map<string, SemanticTagInput[]>()
 
     if (hasTagRelations) {
-      const locale = normalizeSupportedLocale(
-        config.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-      )
+      const locale = config.getValue<string>('DEFAULT_LANGUAGE') || undefined
       const hasTagPathsTable = Boolean(
         db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
       )
@@ -788,9 +785,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
 
     const db = this.getDb()
     const config = this.getConfig()
-    const targetLocale = normalizeSupportedLocale(
-      locale || config.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-    )
+    const targetLocale = locale || config.getValue<string>('DEFAULT_LANGUAGE') || undefined
     const uniqueIds = Array.from(new Set(fileIds))
 
     const filesCols = new Set(
