@@ -69,9 +69,26 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
   const [slotAddonCost, setSlotAddonCost] = useState<number | null>(null)
   const [accountLocked, setAccountLocked] = useState<boolean>(false)
 
-  // 单意图幂等流水号：网络超时重试沿用同一 UUID v4，仅在弹窗关闭或切换目标设备时重置
+  // 单意图幂等流水号：仅在结果不确定的网络/并发锁异常时保留重试，确定性业务错误与关闭弹窗时清空
   const evictOpIdRef = useRef<string | null>(null)
   const buyOpIdRef = useRef<string | null>(null)
+
+  const isRetryableError = (code: string) =>
+    code === API_ERROR_CODES.NETWORK_ERROR ||
+    code === API_ERROR_CODES.CONCURRENT_LOCK_RETRY ||
+    code === API_ERROR_CODES.INTERNAL_ERROR
+
+  useEffect(() => {
+    if (!open) {
+      evictOpIdRef.current = null
+      buyOpIdRef.current = null
+    }
+  }, [open])
+
+  useEffect(() => {
+    evictOpIdRef.current = null
+    buyOpIdRef.current = null
+  }, [sessionToken])
 
   const errorMessage = errorState ? translateApiError(errorState.code, errorState.params, t) : null
   const hasPaidUnbindCapability = typeof unbindCost === 'number'
@@ -110,7 +127,9 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         if (typeof (res as any).slot_limit === 'number') {
           setSlotLimit((res as any).slot_limit)
         }
-        setUnbindCost(typeof (res as any).unbind_cost === 'number' ? (res as any).unbind_cost : null)
+        setUnbindCost(
+          typeof (res as any).unbind_cost === 'number' ? (res as any).unbind_cost : null
+        )
         setSlotAddonCost(
           typeof (res as any).slot_addon_cost === 'number' ? (res as any).slot_addon_cost : null
         )
@@ -236,12 +255,14 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         toast.error(translateApiError(errCode, res?.params, t))
         onOpenChange(false)
       } else {
+        if (!isRetryableError(errCode)) {
+          buyOpIdRef.current = null
+        }
         if (
           errCode === API_ERROR_CODES.SLOT_LIMIT_REACHED ||
           errCode === API_ERROR_CODES.DEVICE_LOCKED ||
           errCode === API_ERROR_CODES.DEVICE_LOCKED_BY_OTHER
         ) {
-          buyOpIdRef.current = null
           await loadDevices()
         }
         setErrorState({ code: errCode || API_ERROR_CODES.SEAT_FAILED, params: res?.params })
@@ -255,6 +276,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
 
   // 执行换绑踢线
   const handleConfirmEvict = async () => {
+    if (submitting || buyingSlot) return
     if (hasFreeSlot) {
       await handleDirectSeat()
       return
@@ -321,6 +343,9 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         toast.error(translateApiError(errCode, res?.params, t))
         onOpenChange(false)
       } else {
+        if (!isRetryableError(errCode)) {
+          evictOpIdRef.current = null
+        }
         console.warn('[DeviceEvictDialog] 换绑失败:', res?.error_code, res?.message)
         setErrorState({
           code: errCode || API_ERROR_CODES.SEAT_FAILED,
@@ -531,7 +556,12 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                 variant={canBuySlotAddon ? 'secondary' : 'default'}
                 className="flex-1 text-xs h-9 font-bold"
                 onClick={handleConfirmEvict}
-                disabled={submitting || buyingSlot || switchingAccount || (!hasFreeSlot && !selectedDeviceId)}
+                disabled={
+                  submitting ||
+                  buyingSlot ||
+                  switchingAccount ||
+                  (!hasFreeSlot && !selectedDeviceId)
+                }
               >
                 {submitting ? (
                   <>

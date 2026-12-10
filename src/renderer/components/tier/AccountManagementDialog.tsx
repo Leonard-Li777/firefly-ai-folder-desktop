@@ -72,6 +72,18 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
   const unbindOpIdRef = useRef<string | null>(null)
   const buySlotOpIdRef = useRef<string | null>(null)
 
+  const isRetryableError = (code: string) =>
+    code === API_ERROR_CODES.NETWORK_ERROR ||
+    code === API_ERROR_CODES.CONCURRENT_LOCK_RETRY ||
+    code === API_ERROR_CODES.INTERNAL_ERROR
+
+  useEffect(() => {
+    if (!open) {
+      unbindOpIdRef.current = null
+      buySlotOpIdRef.current = null
+    }
+  }, [open])
+
   const createOpId = () =>
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -710,6 +722,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                     size="sm"
                     disabled={isBuyingSlot || isUnbindingSelf}
                     onClick={async () => {
+                      if (isBuyingSlot || isUnbindingSelf) return
                       const confirmed = window.confirm(
                         t(
                           '确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（上限 20 台，不可退换或转移）',
@@ -742,9 +755,13 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                           }
                           await handleSyncStatus()
                         } else {
+                          const errCode = (res?.error_code || '').trim().toUpperCase()
+                          if (!isRetryableError(errCode)) {
+                            buySlotOpIdRef.current = null
+                          }
                           toast.error(
                             translateApiError(
-                              res?.error_code || API_ERROR_CODES.SEAT_FAILED,
+                              errCode || API_ERROR_CODES.SEAT_FAILED,
                               res?.params,
                               t
                             )
@@ -778,6 +795,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                   size="sm"
                   disabled={isUnbindingSelf || isBuyingSlot}
                   onClick={async () => {
+                    if (isUnbindingSelf || isBuyingSlot) return
                     const confirmText =
                       hasPaidUnbindCapability && (unbindCost ?? 0) > 0
                         ? t(
@@ -799,11 +817,19 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                         unbindOpIdRef.current = null
                         toast.success(t('本机已解绑成功'))
                         setIsDeviceBound(false)
+                        const tierStore = useTierStore.getState()
+                        if (typeof tierStore.syncFromCloud === 'function') {
+                          tierStore.syncFromCloud().catch(() => {})
+                        }
                         onOpenChange(false)
                       } else {
+                        const errCode = (res?.error_code || '').trim().toUpperCase()
+                        if (!isRetryableError(errCode)) {
+                          unbindOpIdRef.current = null
+                        }
                         toast.error(
                           translateApiError(
-                            res?.error_code || API_ERROR_CODES.UNBIND_FAILED,
+                            errCode || API_ERROR_CODES.UNBIND_FAILED,
                             res?.params,
                             t
                           )
