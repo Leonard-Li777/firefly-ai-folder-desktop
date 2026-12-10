@@ -158,18 +158,20 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
       }
     })
 
-    // 3. seatThisDevice（透传 deviceLabel + platform + schema + region，成功后原子提升 unseated -> DEVICE_AUTH_TOKEN）
+    // 3. seatThisDevice（透传 deviceLabel + platform + schema + region + idempotencyKey，成功后原子提升 unseated -> DEVICE_AUTH_TOKEN）
     mockFunctionsInvoke.mockResolvedValueOnce({
-      data: { success: true, seated: true, slot_index: 2 },
+      data: { success: true, seated: true, slot_index: 2, cost: 100, balance_after: 50 },
       error: null
     })
-    const seatRes = await service.seatThisDevice(undefined, 'old-device-id')
+    const seatRes = await service.seatThisDevice(undefined, 'old-device-id', '11111111-1111-4111-8111-111111111111')
     expect(seatRes.success).toBe(true)
     expect(seatRes.seated).toBe(true)
+    expect(seatRes.cost).toBe(100)
     expect(mockFunctionsInvoke).toHaveBeenLastCalledWith('seat-device', {
       headers: { authorization: 'Bearer unseated-token-1' },
       body: {
         evictDeviceId: 'old-device-id',
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
         deviceLabel: expect.any(String),
         platform: normalizeDevicePlatform(process.platform),
         schema: 'aifolder_v4_intl_development',
@@ -179,37 +181,56 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
     expect(service.getDeviceToken()).toBe('unseated-token-1')
     expect(service.getUnseatedDeviceToken()).toBeNull()
 
-    // 4. unbindDevice
+    // 4. unbindDevice（透传 UUID v4 idempotencyKey）
     mockFunctionsInvoke.mockResolvedValueOnce({
-      data: { success: true },
+      data: { success: true, cost: 100, balance_after: 0, replayed: false },
       error: null
     })
-    await service.unbindDevice({ deviceId: 'dev-other' })
+    await service.unbindDevice({
+      deviceId: 'dev-other',
+      idempotencyKey: '22222222-2222-4222-8222-222222222222'
+    })
     expect(mockFunctionsInvoke).toHaveBeenLastCalledWith('seat-device', {
       headers: { authorization: 'Bearer unseated-token-1' },
       body: {
         action: 'unbind',
         deviceId: 'dev-other',
         machineId: undefined,
+        idempotencyKey: '22222222-2222-4222-8222-222222222222',
         schema: 'aifolder_v4_intl_development',
         region: 'intl'
       }
     })
 
-    // 5. logout
+    // 5. buyDeviceSlotAddon（透传 mode + clientOpId）
     mockFunctionsInvoke.mockResolvedValueOnce({
-      data: { success: true },
+      data: { success: true, purchased: true, cost: 300, slot_limit: 3, seated: true },
       error: null
     })
-    await service.logout()
+    const buyRes = await service.buyDeviceSlotAddon({
+      mode: 'buy_only',
+      clientOpId: '33333333-3333-4333-8333-333333333333'
+    })
+    expect(buyRes.success).toBe(true)
+    expect(buyRes.purchased).toBe(true)
+    expect(buyRes.slot_limit).toBe(3)
     expect(mockFunctionsInvoke).toHaveBeenLastCalledWith('seat-device', {
       headers: { authorization: 'Bearer unseated-token-1' },
       body: {
-        action: 'unbind',
+        action: 'buy_slot_addon',
+        mode: 'buy_only',
+        clientOpId: '33333333-3333-4333-8333-333333333333',
+        deviceLabel: expect.any(String),
+        platform: normalizeDevicePlatform(process.platform),
         schema: 'aifolder_v4_intl_development',
         region: 'intl'
       }
     })
+
+    // 6. logout（与云端解绑彻底解耦：仅清理本地凭据，不调用 seat-device unbind）
+    const invokeCountBeforeLogout = mockFunctionsInvoke.mock.calls.length
+    await service.logout()
+    expect(mockFunctionsInvoke.mock.calls.length).toBe(invokeCountBeforeLogout)
     expect(service.getDeviceToken()).toBeNull()
   })
 
