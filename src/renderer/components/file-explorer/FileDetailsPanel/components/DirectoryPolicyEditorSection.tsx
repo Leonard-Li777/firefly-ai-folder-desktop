@@ -1,6 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { ConfigInheritMode, DirectoryContextAnalysis } from '@firefly/types'
-import { shouldAutoOpenPolicyImportModal, validateNamingTemplateField } from '@firefly/shared'
+import {
+  isPathEqual,
+  isSubPath,
+  shouldAutoOpenPolicyImportModal,
+  validateNamingTemplateField
+} from '@firefly/shared'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon } from '../../../../lib/utils'
@@ -37,6 +42,8 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     contextAnalysis ?? null
   )
   const [editingPattern, setEditingPattern] = useState(false)
+  const editingPatternRef = useRef(false)
+  editingPatternRef.current = editingPattern
   const [patternDraft, setPatternDraft] = useState('')
   const [templateDraft, setTemplateDraft] = useState('')
   const [strategyDraft, setStrategyDraft] = useState('')
@@ -47,33 +54,56 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
 
   useEffect(() => {
     let cancelled = false
-    const syncEffective = async () => {
+    let reqSeq = 0
+    const syncEffective = async (options?: { preserveDrafts?: boolean }) => {
+      const seq = ++reqSeq
       try {
         const api = window.electronAPI as any
         if (api?.getEffectiveDirectoryConfig) {
           const eff = await api.getEffectiveDirectoryConfig(dirPath)
-          if (!cancelled) {
+          if (!cancelled && seq === reqSeq) {
             const next = eff || contextAnalysis || null
             setEffectiveConfig(next)
-            setPatternDraft(next?.namingPattern || '')
-            setTemplateDraft(localizeTemplateSlots(next?.namingTemplate || ''))
-            setStrategyDraft(next?.analysisStrategy || '')
+            if (!options?.preserveDrafts) {
+              setPatternDraft(next?.namingPattern || '')
+              setTemplateDraft(localizeTemplateSlots(next?.namingTemplate || ''))
+              setStrategyDraft(next?.analysisStrategy || '')
+            }
             return
           }
+          if (cancelled || seq !== reqSeq) return
         }
-      } catch {
-        // 回退传入的 contextAnalysis
+      } catch (err) {
+        console.warn('[DirectoryPolicyEditorSection] 读取有效目录配置失败，回退本地快照:', err)
       }
-      if (!cancelled) {
+      if (!cancelled && seq === reqSeq) {
         setEffectiveConfig(contextAnalysis ?? null)
-        setPatternDraft(contextAnalysis?.namingPattern || '')
-        setTemplateDraft(localizeTemplateSlots(contextAnalysis?.namingTemplate || ''))
-        setStrategyDraft(contextAnalysis?.analysisStrategy || '')
+        if (!options?.preserveDrafts) {
+          setPatternDraft(contextAnalysis?.namingPattern || '')
+          setTemplateDraft(localizeTemplateSlots(contextAnalysis?.namingTemplate || ''))
+          setStrategyDraft(contextAnalysis?.analysisStrategy || '')
+        }
       }
     }
     syncEffective()
+    const api = window.electronAPI as any
+    let unsubscribeContext: (() => void) | undefined
+    if (api?.onDirectoryContextUpdated && dirPath) {
+      unsubscribeContext = api.onDirectoryContextUpdated((payload: { directoryPath?: string }) => {
+        const updatedDir = payload?.directoryPath
+        if (!updatedDir) return
+        if (isPathEqual(updatedDir, dirPath) || isSubPath(updatedDir, dirPath)) {
+          void syncEffective({ preserveDrafts: editingPatternRef.current })
+        }
+      })
+    }
     return () => {
       cancelled = true
+      try {
+        unsubscribeContext?.()
+      } catch (err) {
+        console.warn('[DirectoryPolicyEditorSection] 退订目录上下文更新事件失败:', err)
+      }
     }
   }, [dirPath, contextAnalysis, activeLanguage])
 

@@ -471,6 +471,9 @@ export function registerSettingsIPCHandlers(): void {
             win.webContents.send('workspace-directories-updated')
             if (ws?.path) {
               win.webContents.send('directory-files-updated', ws.path)
+              if (result.directoryContextReset) {
+                win.webContents.send('directory-context-updated', { directoryPath: ws.path })
+              }
             }
           }
         })
@@ -631,6 +634,9 @@ export function registerSettingsIPCHandlers(): void {
             win.webContents.send('workspace-directories-updated')
             if (ws?.path) {
               win.webContents.send('directory-files-updated', ws.path)
+              if (result.directoryContextReset) {
+                win.webContents.send('directory-context-updated', { directoryPath: ws.path })
+              }
             }
           }
         })
@@ -670,9 +676,24 @@ export function registerSettingsIPCHandlers(): void {
             `[工作流绑定] 工作区 ${workspaceId} 已成功绑定工作流: ${workflowId}`
           )
         }
+        let ws: { path?: string } | null = null
+        if (result.directoryContextReset) {
+          try {
+            ws = await databaseService.getWorkspaceDirectoryById(workspaceId)
+          } catch (lookupErr) {
+            logger.warn(
+              LogCategory.SETTING,
+              `[工作流绑定] 查询工作区路径用于广播失败 (workspaceId=${workspaceId}):`,
+              lookupErr
+            )
+          }
+        }
         BrowserWindow.getAllWindows().forEach(win => {
           if (!win.isDestroyed()) {
             win.webContents.send('workspace-directories-updated')
+            if (ws?.path && result.directoryContextReset) {
+              win.webContents.send('directory-context-updated', { directoryPath: ws.path })
+            }
           }
         })
         return {

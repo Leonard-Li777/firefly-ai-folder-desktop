@@ -814,7 +814,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                     await refreshWorkspaceData()
                     void refreshRuntime()
 
-                    if (targetWorkspaceId != null && prevWorkflowId !== nextWorkflowId) {
+                    if (targetWorkspaceId != null) {
                       useLayoutSwitcherStore.getState().clearUserLayout(targetWorkspaceId)
                     }
 
