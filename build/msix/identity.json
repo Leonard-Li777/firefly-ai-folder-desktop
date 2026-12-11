@@ -1,0 +1,24 @@
+{
+  "productId": "9PNFBHMK00BX",
+  "packageName": "FireflyAIStudio.FireflyAIFolder",
+  "processorArchitecture": "x64",
+  "publisher": "CN=96E399B6-8C77-48E5-B1BE-258DE0623C5C",
+  "publisherDisplayName": "Firefly AI Studio",
+  "pfn": "FireflyAIStudio.FireflyAIFolder_vaep6y0qq4jpw",
+  "backgroundColor": "transparent",
+  "applicationId": "FireflyAIFolder",
+  "executable": "firefly-ai-folder.exe",
+  "protocolName": "firefly",
+  "minVersion": "10.0.19041.0",
+  "maxVersionTested": "10.0.26100.0",
+  "locales": {
+    "en-US": {
+      "displayName": "Firefly AI Folder",
+      "description": "Local AI-powered smart file organizer that automatically understands photos, documents, and videos for instant search and effortless folder organization."
+    },
+    "zh-CN": {
+      "displayName": "萤核智能文件夹",
+      "description": "基于本地 AI 的智能文件整理工具，自动识别照片、文档与影音内容，一秒检索并分类整理你的文件夹。"
+    }
+  }
+}

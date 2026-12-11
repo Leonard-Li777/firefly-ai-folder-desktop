@@ -64,6 +64,7 @@
     "start:analysis": "cross-env BUILD_REGION=CN electron-vite dev -- --log-categories=ANALYSIS_QUEUE,FILE_ANALYSIS,DIMENSION_SERVICE",
     "package": "cross-env BUILD_REGION=CN node pro/scripts/run.js fix-pnpm-modules.js && cross-env BUILD_REGION=CN pnpm run build:prebuild && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=CN electron-vite build && cross-env BUILD_REGION=CN electron-forge package && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js restore",
     "package:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js fix-pnpm-modules.js && cross-env BUILD_REGION=INTL pnpm run build:prebuild && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=INTL electron-vite build && cross-env BUILD_REGION=INTL electron-forge package && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js restore",
+    "package:msix": "node pro/scripts/run.js make-msix.js",
     "make": "cross-env BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
     "make:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js make-installers.js",
     "make:llamafile": "cross-env BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
