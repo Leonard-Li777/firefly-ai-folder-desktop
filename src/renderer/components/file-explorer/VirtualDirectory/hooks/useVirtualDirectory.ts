@@ -181,7 +181,7 @@ export const useVirtualDirectory = () => {
 
   // 切换工作目录时立即清空上一个工作区的虚拟目录、树快照、维度筛选与分栏预览，避免跨工作区界面残留
   const prevWorkspaceRef = useRef<{ id?: number; path?: string } | null | undefined>(undefined)
-  const pendingWorkspaceResetRef = useRef(false)
+  const staleSelectedIdRef = useRef<number | null>(null)
   useEffect(() => {
     const isPathEqual = (a?: string, b?: string) => {
       if (!a || !b) return false
@@ -209,8 +209,8 @@ export const useVirtualDirectory = () => {
       vdirListSeqRef.current += 1
       treeLoadSeqRef.current += 1
       dimensionLoadSeqRef.current += 1
-      // 当次 commit 内 selectedId 仍为旧工作区 ID，标记待复位以阻止同 commit 的维度查询携旧 selectedId 串包
-      pendingWorkspaceResetRef.current = selectedId !== null
+      // 当次 commit 内 selectedId 仍为旧工作区 ID，记录旧值以阻止同 commit 的维度查询携旧 selectedId 串包
+      staleSelectedIdRef.current = selectedId
       setVirtualDirectories([])
       setSelectedId(null)
       setTreeData([])
@@ -240,6 +240,7 @@ export const useVirtualDirectory = () => {
       try {
         const list = await window.electronAPI.virtualDirectory.list(workspaceTarget)
         if (seq !== vdirListSeqRef.current) return
+        staleSelectedIdRef.current = null
         const validList = list || []
         setVirtualDirectories(validList)
         if (validList.length > 0) {
@@ -257,11 +258,13 @@ export const useVirtualDirectory = () => {
         }
       } catch (e) {
         if (seq !== vdirListSeqRef.current) return
+        staleSelectedIdRef.current = null
         logger.error(LogCategory.VIRTUAL_DIRECTORY, '加载虚拟目录列表失败:', e)
         setVirtualDirectories([])
         setSelectedId(null)
       }
     } else {
+      staleSelectedIdRef.current = null
       setVirtualDirectories([])
       setSelectedId(null)
     }
@@ -335,12 +338,11 @@ export const useVirtualDirectory = () => {
   }, [selectedId, currentWorkspaceDirectory?.path, currentLanguage])
 
   useEffect(() => {
-    if (pendingWorkspaceResetRef.current) {
-      if (selectedId === null) {
-        pendingWorkspaceResetRef.current = false
-      } else {
+    if (staleSelectedIdRef.current !== null) {
+      if (selectedId === staleSelectedIdRef.current) {
         return
       }
+      staleSelectedIdRef.current = null
     }
     if ((selectedId || currentWorkspaceDirectory?.path) && vdirSidebarTab === 'dimensions') {
       loadVdirDimensions()
