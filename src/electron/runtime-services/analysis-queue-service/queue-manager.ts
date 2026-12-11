@@ -560,24 +560,32 @@ export class QueueManager {
         const exists = existingByPathAndWorkspace.get(key)
         const workspaceMode = workspaceModeMap.get(file.workspaceId) ?? globalFallbackMode
         if (exists) {
-          // 关键逻辑：以下三种场景需重置队列项为 pending：
+          // 关键逻辑：以下四种场景需重置队列项为 pending：
           // 1) 用户显式强制重新分析；2) 失败重试；
-          // 3) 已在队列中标记为 completed 的文件仅完成了低阶模式，尚未满足当前分析模式（如标准分析 → 全面分析）。
+          // 3) 已在队列中标记为 completed 的文件仅完成了低阶模式，尚未满足当前分析模式（如标准分析 → 全面分析）；
+          // 4) 已 completed 的目录项再次以展开模式（expand !== false）入队，需要展开检查/分析其子项。
           const isExplicitForce = Boolean(forceReanalyze || file.forceReanalyze)
           const shouldRetryFailed = exists.status === 'failed'
+          const shouldExpandCompletedDir =
+            exists.status === 'completed' && file.type === 'folder' && file.expand !== false
           let shouldUpgradeMode = false
           let existingStageValue = 0
-          if (!isExplicitForce && !shouldRetryFailed && exists.status === 'completed' && file.type !== 'folder') {
+          if (
+            !isExplicitForce &&
+            !shouldRetryFailed &&
+            exists.status === 'completed' &&
+            file.type !== 'folder'
+          ) {
             const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
-              | FileAnalyzedRow
-              | undefined
+              FileAnalyzedRow | undefined
             const evalRes = evaluateFileModeSatisfaction(wf, workspaceMode, file.nativePath)
             existingStageValue = evalRes.stageValue
             if (!evalRes.satisfied) {
               shouldUpgradeMode = true
             }
           }
-          const shouldResetToPending = isExplicitForce || shouldRetryFailed || shouldUpgradeMode
+          const shouldResetToPending =
+            isExplicitForce || shouldRetryFailed || shouldUpgradeMode || shouldExpandCompletedDir
 
           if (shouldResetToPending) {
             const oldStatus = exists.status
@@ -594,13 +602,18 @@ export class QueueManager {
             exists.updatedAt = now
             exists.progress = 0
             exists.forceReanalyze = isExplicitForce
+            if (file.type === 'folder') {
+              exists.expand = file.expand
+            }
             updatedCount++
 
             const reason = isExplicitForce
               ? '用户强制重新分析'
-              : shouldUpgradeMode
-                ? `模式升级补全(${workspaceMode})`
-                : '失败重试'
+              : shouldExpandCompletedDir
+                ? '目录展开分析子项'
+                : shouldUpgradeMode
+                  ? `模式升级补全(${workspaceMode})`
+                  : '失败重试'
             logger.debug(
               LogCategory.ANALYSIS_QUEUE,
               `[分析队列] 文件已在队列中 (原状态: ${oldStatus})，${reason}，重置为 pending: ${file.nativePath}`
@@ -679,11 +692,12 @@ export class QueueManager {
           const dir = selectDirAnalyzedStmt?.get(file.nativePath, file.workspaceId) as any
           itemId = dir?.id
           isAlreadyAnalyzed = dir?.is_analyzed === 1
-          isAlreadySatisfiedForMode = isAlreadyAnalyzed
+          // 目录项在 expand !== false（默认展开子项）时，workspace_directories.is_analyzed=1 仅代表目录画像已完成，
+          // 不代表目录内子文件均已分析，因此仅在 expand === false（纯目录画像任务）时按 isAlreadyAnalyzed 跳过
+          isAlreadySatisfiedForMode = file.expand === false && isAlreadyAnalyzed
         } else {
           const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
-            | FileAnalyzedRow
-            | undefined
+            FileAnalyzedRow | undefined
           itemId = wf?.id ?? null
           isAlreadyAnalyzed = wf?.is_analyzed === 1
           isAlreadySatisfiedForMode = evaluateFileModeSatisfaction(

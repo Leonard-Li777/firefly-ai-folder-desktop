@@ -934,7 +934,7 @@
     "fr-FR": "Économie...",
     "ko-KR": "절약...",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51635-51646)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51598-51609)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13636-13647)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(16065-16076)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(14626-14637)"
@@ -3885,7 +3885,7 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(28782-28788)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50574-50580)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50537-50543)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(10557-10563)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(3260-3266)",
       "src/renderer/components/settings/storage-energy-settings.tsx(20858-20864)",
@@ -15659,7 +15659,7 @@
     "de-DE": "Die Workflow-Konfiguration wurde geändert und die ursprünglichen benutzerdefinierten Parameter wurden zurückgesetzt",
     "fr-FR": "La configuration du flux de travail a été modifiée et les paramètres personnalisés d'origine ont été réinitialisés",
     "ko-KR": "워크플로 구성이 전환되었으며 원래 사용자 지정 매개 변수가 재설정되었습니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(31979-32002)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(31942-31965)"],
     "$id": 38411,
     "$reviewed": {
       "ar-EG": "670fa45a",
@@ -15684,7 +15684,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "복원",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32112-32118)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32075-32081)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(10823-10829)"
     ],
     "$id": 38412,
@@ -15710,7 +15710,7 @@
     "de-DE": "Die Workflow- und Parameterkonfiguration vor der Umstellung wurde wiederhergestellt",
     "fr-FR": "Le workflow et la configuration des paramètres avant le basculement ont été restaurés",
     "ko-KR": "전환 전의 워크플로 및 매개 변수 구성이 복원되었습니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33024-33043)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32987-33006)"],
     "$id": 38413,
     "$reviewed": {
       "ar-EG": "72877e5a",
@@ -15735,8 +15735,8 @@
     "fr-FR": "Échec de l'annulation",
     "ko-KR": "취소 실패",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33277-33285)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33573-33581)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33240-33248)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33536-33544)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(11391-11399)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(11637-11645)"
     ],
@@ -15764,7 +15764,7 @@
     "fr-FR": "Échec de l'enregistrement de la configuration du plug-in de répertoire",
     "ko-KR": "디렉터리 플러그인 구성을 저장하지 못했습니다.",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(47665-47679)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(47628-47642)",
       "src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(4935-4949)",
       "src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(5750-5764)"
     ],
@@ -15791,7 +15791,7 @@
     "de-DE": "Die Zulassungs- und Aufnahmeregeln für Dateien wurden geändert",
     "fr-FR": "Les règles d'admission et d'inclusion des dossiers ont été modifiées",
     "ko-KR": "파일 허용 및 포함 규칙이 수정되었습니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49522-49538)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49485-49501)"],
     "$id": 32078,
     "$reviewed": {
       "ar-EG": "980043f4",
@@ -15815,7 +15815,7 @@
     "de-DE": "Die Regeln für den Dateizugriff und die Aufnahme wurden geändert. Möchten Sie sie retten?",
     "fr-FR": "Les règles d'accès et d'inclusion des fichiers ont été modifiées. Voulez-vous les sauvegarder ?",
     "ko-KR": "파일 액세스 및 포함 규칙이 수정되었습니다. 저장하시겠습니까?",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49833-49855)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49796-49818)"],
     "$id": 32079,
     "$reviewed": {
       "ar-EG": "3f372f7d",
@@ -15839,7 +15839,7 @@
     "de-DE": "Die Dateizulassungs- und -einschlussregeln für das aktuelle Arbeitsverzeichnis wurden geändert, aber nicht gespeichert. Wenn Sie nicht speichern, gehen alle gerade vorgenommenen Änderungen verloren.",
     "fr-FR": "Les règles d'admission et d'inclusion des fichiers pour le répertoire de travail actuel ont été modifiées mais n'ont pas été enregistrées. Si vous n'enregistrez pas, toutes les modifications que vous venez d'effectuer seront perdues.",
     "ko-KR": "현재 작업 디렉토리에 대한 파일 허용 및 포함 규칙이 변경되었지만 저장되지 않았습니다. 저장하지 않으면 방금 변경한 모든 내용이 손실됩니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49924-49997)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49887-49960)"],
     "$id": 32080,
     "$reviewed": {
       "ar-EG": "2e1bb7db",
@@ -15863,7 +15863,7 @@
     "de-DE": "Sparen Sie nicht",
     "fr-FR": "Ne sauvegardez pas",
     "ko-KR": "저장하지 않음",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50981-50988)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50944-50951)"],
     "$id": 32081,
     "$reviewed": {
       "ar-EG": "8b8d3ad4",
@@ -15887,7 +15887,7 @@
     "de-DE": "Speichern und fortfahren",
     "fr-FR": "Enregistrer et continuer",
     "ko-KR": "저장하고 계속하세요",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51650-51659)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51613-51622)"],
     "$id": 32082,
     "$reviewed": {
       "ar-EG": "d15c57d0",

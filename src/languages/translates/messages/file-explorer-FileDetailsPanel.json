@@ -1823,7 +1823,7 @@
     "fr-FR": "L'étiquette de dimension dans le modèle d'attribut ci-joint ne correspond pas à l'encodage contrôlé par le système. Veuillez vérifier et réessayer.",
     "ko-KR": "첨부된 속성 템플릿의 차원 라벨이 시스템 제어 인코딩과 일치하지 않습니다. 확인하고 다시 시도하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4195-4228)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5325-5358)"
     ],
     "$id": 37587
   },
@@ -1838,7 +1838,7 @@
     "fr-FR": "Format du modèle d'attributs supplémentaires invalide : il doit inclure l'espace réservé du nom de fichier principal et ne contenir aucun caractère interdit.",
     "ko-KR": "추가 속성 템플릿 형식이 잘못되었습니다. 핵심 파일 이름 자리 표시자가 포함되어야 하며 허용되지 않는 문자가 없어야 합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4244-4278)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5374-5408)"
     ],
     "$id": 35673,
     "$reviewed": {
@@ -1864,7 +1864,7 @@
     "fr-FR": "Règles du répertoire enregistrées",
     "ko-KR": "디렉터리 규칙이 저장되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4720-4731)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5850-5861)"
     ],
     "$id": 35674,
     "$reviewed": {
@@ -1890,7 +1890,7 @@
     "fr-FR": "Échec de l'enregistrement des règles du répertoire",
     "ko-KR": "디렉터리 규칙을 저장하지 못했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(4852-4864)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5982-5994)"
     ],
     "$id": 35675,
     "$reviewed": {
@@ -1916,7 +1916,7 @@
     "fr-FR": "Noms intelligents mis à jour pour {count} fichiers (les noms modifiés manuellement ont été conservés)",
     "ko-KR": "{count}개 파일의 스마트 이름이 업데이트되었습니다(수동으로 수정한 이름은 유지됨)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5123-5159)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6253-6289)"
     ],
     "$id": 35676,
     "$reviewed": {
@@ -1942,7 +1942,7 @@
     "fr-FR": "Échec de l'application par lots du modèle d'attributs supplémentaires",
     "ko-KR": "추가 속성 템플릿 일괄 적용에 실패했습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5301-5317)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6431-6447)"
     ],
     "$id": 35677,
     "$reviewed": {
@@ -1968,7 +1968,7 @@
     "fr-FR": "Hérité du répertoire parent",
     "ko-KR": "상위 디렉터리에서 상속됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6012-6021)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7142-7151)"
     ],
     "$id": 35678,
     "$reviewed": {
@@ -1994,7 +1994,7 @@
     "fr-FR": "Portée",
     "ko-KR": "적용 범위",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6092-6100)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7222-7230)"
     ],
     "$id": 35679,
     "$reviewed": {
@@ -2020,8 +2020,8 @@
     "fr-FR": "Hériter du parent",
     "ko-KR": "상위에서 상속",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6168-6176)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6789-6797)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7298-7306)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7919-7927)"
     ],
     "$id": 35680,
     "$reviewed": {
@@ -2047,8 +2047,8 @@
     "fr-FR": "Répertoire actuel uniquement",
     "ko-KR": "현재 디렉터리만",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6236-6245)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6850-6859)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7366-7375)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7980-7989)"
     ],
     "$id": 35681,
     "$reviewed": {
@@ -2074,8 +2074,8 @@
     "fr-FR": "Appliquer au sous-répertoire",
     "ko-KR": "하위 디렉터리에 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6265-6275)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(6908-6918)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7395-7405)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8038-8048)"
     ],
     "$id": 10733,
     "$reviewed": {
@@ -2101,8 +2101,8 @@
     "fr-FR": "Règles d'analyse du répertoire",
     "ko-KR": "디렉터리 분석 규칙",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7390-7400)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7532-7542)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8520-8530)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8662-8672)"
     ],
     "$id": 35682,
     "$reviewed": {
@@ -2128,7 +2128,7 @@
     "fr-FR": "À configurer en priorité — influe directement sur la qualité de l'analyse des fichiers",
     "ko-KR": "파일 분석 품질에 직접적인 영향을 미치므로 우선 설정해 주세요",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7660-7678)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8790-8808)"
     ],
     "$id": 35937,
     "$reviewed": {
@@ -2154,7 +2154,7 @@
     "fr-FR": "Remplir avec l'IA",
     "ko-KR": "AI로 자동 작성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8243-8253)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9373-9383)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8257-8267)"
     ],
     "$id": 35938,
@@ -2181,7 +2181,7 @@
     "fr-FR": "Le modèle actuel est léger : le format de nommage peut ne pas s'appliquer, mais le modèle d'attributs supplémentaires reste actif.",
     "ko-KR": "현재 모델이 경량 버전이므로 이름 형식이 적용되지 않을 수 있지만 추가 속성 템플릿은 계속 유효합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8600-8632)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9730-9762)"
     ],
     "$id": 35684,
     "$reviewed": {
@@ -2207,8 +2207,8 @@
     "fr-FR": "Format de nom de fichier intelligent",
     "ko-KR": "스마트 파일명 형식",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8912-8923)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(8951-8962)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10042-10053)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10081-10092)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18315-18326)"
     ],
     "$id": 8424,
@@ -2235,7 +2235,7 @@
     "fr-FR": "Modifier les formats de noms de fichiers intelligents",
     "ko-KR": "스마트 파일 이름 형식 편집",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(9222-9235)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10352-10365)"
     ],
     "$id": 8426,
     "$reviewed": {
@@ -2261,7 +2261,7 @@
     "fr-FR": "Ex. : [Projet]Sujet_Description",
     "ko-KR": "예: [프로젝트]주체_내용설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10106-10124)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11236-11254)"
     ],
     "$id": 35685,
     "$reviewed": {
@@ -2287,7 +2287,7 @@
     "fr-FR": "Générer le format avec un assistant externe",
     "ko-KR": "외부 어시스턴트로 형식 생성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10586-10600)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11716-11730)"
     ],
     "$id": 35686,
     "$reviewed": {
@@ -2313,9 +2313,9 @@
     "fr-FR": "Sauvegarder",
     "ko-KR": "저장",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(10995-11001)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12596-12602)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15272-15278)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12125-12131)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13726-13732)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(16402-16408)"
     ],
     "$id": 8422,
     "$reviewed": {
@@ -2340,7 +2340,7 @@
     "fr-FR": "Non défini (utilise le nommage intelligent par défaut)",
     "ko-KR": "미설정(기본 스마트 이름 지정 사용)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11318-11335)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12448-12465)"
     ],
     "$id": 35687,
     "$reviewed": {
@@ -2366,8 +2366,8 @@
     "fr-FR": "Modèle d'attributs supplémentaires",
     "ko-KR": "추가 속성 템플릿",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11686-11696)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(11724-11734)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12816-12826)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12854-12864)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18412-18422)"
     ],
     "$id": 35688,
@@ -2394,7 +2394,7 @@
     "fr-FR": "Ex. : {MOD:YYYY-MM}_{SMART_NAME}",
     "ko-KR": "예: {MOD:YYYY-MM}_{SMART_NAME}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12137-12170)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13267-13300)"
     ],
     "$id": 35689,
     "$reviewed": {
@@ -2420,7 +2420,7 @@
     "fr-FR": "Peut être appliqué immédiatement aux {count} fichiers existants (les noms modifiés manuellement sont conservés ; supprimer le modèle ultérieurement permet de restaurer le nom principal d'origine).",
     "ko-KR": "기존 {count}개 파일에 즉시 적용할 수 있습니다(수동으로 수정한 이름은 유지되며, 나중에 템플릿을 제거하면 원래 핵심 이름으로 복원할 수 있습니다).",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13053-13123)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14183-14253)"
     ],
     "$id": 35690,
     "$reviewed": {
@@ -2446,7 +2446,7 @@
     "fr-FR": "Application en cours…",
     "ko-KR": "적용 중…",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13570-13579)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14700-14709)"
     ],
     "$id": 35691,
     "$reviewed": {
@@ -2472,7 +2472,7 @@
     "fr-FR": "Appliquer maintenant aux fichiers existants",
     "ko-KR": "기존 파일에 지금 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13583-13596)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14713-14726)"
     ],
     "$id": 35692,
     "$reviewed": {
@@ -2498,7 +2498,7 @@
     "fr-FR": "Pas maintenant",
     "ko-KR": "나중에 적용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(13892-13900)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15022-15030)"
     ],
     "$id": 35693,
     "$reviewed": {
@@ -2524,8 +2524,8 @@
     "fr-FR": "Axe d'analyse",
     "ko-KR": "분석 중점",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14276-14284)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14312-14320)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15406-15414)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15442-15450)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(18452-18460)"
     ],
     "$id": 35694,
@@ -2552,7 +2552,7 @@
     "fr-FR": "Indiquez à l'assistant sur quoi se concentrer lors de l'analyse de ces fichiers, par exemple : identifier en priorité les noms de projet, les parties contractantes et les étapes du document",
     "ko-KR": "이러한 파일을 분석할 때 중점적으로 살펴볼 내용을 어시스턴트에게 알려주세요(예: 프로젝트명, 계약 당사자, 문서 단계 우선 식별)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(14635-14689)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(15765-15819)"
     ],
     "$id": 35650,
     "$reviewed": {

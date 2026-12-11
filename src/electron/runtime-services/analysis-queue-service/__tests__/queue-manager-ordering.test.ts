@@ -446,5 +446,43 @@ describe('文件分析列表进入排序：文件排最前，目录排最后', (
       expect(parsedMeta.force_reanalyze).toBeUndefined()
       expect(parsedMeta.other).toBe(1)
     })
+
+    it('目录 is_analyzed=1 或队列中已 completed 时，以默认展开模式入队不得被静默跳过；仅 expand=false 时跳过', async () => {
+      // 1. 模拟 dirA 已生成目录画像（workspace_directories.is_analyzed = 1），尚未在队列中
+      memDb
+        .prepare(`UPDATE workspace_directories SET is_analyzed = 1 WHERE path = 'D:\\ws\\dirA'`)
+        .run()
+
+      // expand=false（纯目录画像任务）应跳过
+      const resNoExpand = await qm.addItems(
+        [{ path: 'D:\\ws\\dirA', name: 'dirA', size: 0, type: 'folder', expand: false }],
+        false
+      )
+      expect(resNoExpand.addedCount).toBe(0)
+      expect(resNoExpand.updatedCount).toBe(0)
+
+      // 默认展开模式（expand !== false）必须入队以便展开分析子文件
+      const resExpand = await qm.addItems(
+        [{ path: 'D:\\ws\\dirA', name: 'dirA', size: 0, type: 'folder' }],
+        false
+      )
+      expect(resExpand.addedCount).toBe(1)
+      const dirItem = qm.getSnapshot().items.find(i => i.path === 'D:\\ws\\dirA')
+      expect(dirItem?.status).toBe('pending')
+
+      // 2. 模拟 dirA 在队列中已标记为 completed（如先前仅跑过 expand=false），再次以展开模式入队应重置为 pending
+      dirItem!.status = 'completed'
+      dirItem!.expand = false
+      dao.updateAnalysisQueue({ id: dirItem!.id, status: 'completed', progress: 100 })
+
+      const resReExpand = await qm.addItems(
+        [{ path: 'D:\\ws\\dirA', name: 'dirA', size: 0, type: 'folder' }],
+        false
+      )
+      expect(resReExpand.updatedCount).toBe(1)
+      const dirAfter = qm.getSnapshot().items.find(i => i.path === 'D:\\ws\\dirA')
+      expect(dirAfter?.status).toBe('pending')
+      expect(dirAfter?.expand).toBeUndefined()
+    })
   })
 })
