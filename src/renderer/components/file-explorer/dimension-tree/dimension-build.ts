@@ -49,20 +49,34 @@ export function buildTagParentIndex(tags: DimensionTag[], group?: DimensionGroup
     const effectiveCodePath =
       t.codePath || (t.codePaths && t.codePaths.length > 0 ? t.codePaths[0] : '')
     const segs = effectiveCodePath ? effectiveCodePath.split('/').filter(Boolean) : []
+    const rootTarget = group || { id: t.dimensionId, code: t.dimensionCode, name: t.dimensionName }
+    const rootCode = segs.length > 0 ? segs[0] : resolveDimensionCode(rootTarget)
+    const isRoot = (p?: string | null) => isRootDimensionCodeOrName(rootTarget, p) || p === rootCode
+
     if (segs.length > 2) {
-      for (let i = segs.length - 2; i >= 1; i--) {
-        const segCode = segs[i]
-        if (tagByCode.has(segCode) || tagByName.has(segCode)) {
-          parentCandidates.add(segCode)
-          break
+      const immediateParentSeg = segs[segs.length - 2]
+      if (tagByCode.has(immediateParentSeg) || tagByName.has(immediateParentSeg)) {
+        parentCandidates.add(immediateParentSeg)
+      } else if (
+        // 若直接父段因同义副码归一错位未命中组内节点（如 codePath 含 omw.00747215.n 而组内节点为 omw.02104190.s），
+        // 优先尊重后端快照显式锁定的 viaParentCode，避免跳过父节点直接挂到祖父节点形成兄弟错位
+        t.viaParentCode &&
+        !isRoot(t.viaParentCode) &&
+        (tagByCode.has(t.viaParentCode) || tagByName.has(t.viaParentCode))
+      ) {
+        parentCandidates.add(t.viaParentCode)
+      } else {
+        for (let i = segs.length - 3; i >= 1; i--) {
+          const segCode = segs[i]
+          if (tagByCode.has(segCode) || tagByName.has(segCode)) {
+            parentCandidates.add(segCode)
+            break
+          }
         }
       }
     }
 
     // B. 不过来源是 parentCodes：若从 code_path 中未匹配到组内父标签，则从 viaParentCode 与 parentCodes 寻找
-    const rootTarget = group || { id: t.dimensionId, code: t.dimensionCode, name: t.dimensionName }
-    const rootCode = segs.length > 0 ? segs[0] : resolveDimensionCode(rootTarget)
-    const isRoot = (p?: string | null) => isRootDimensionCodeOrName(rootTarget, p) || p === rootCode
 
     if (parentCandidates.size === 0) {
       // B.1 优先精确使用当前实例锁定的 viaParentCode
