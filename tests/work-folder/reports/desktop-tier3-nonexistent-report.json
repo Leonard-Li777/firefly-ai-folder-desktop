@@ -1,6 +1,6 @@
 {
   "version": "2.1.0",
-  "testedAt": "2026-12-05T12:08:13.570Z",
+  "testedAt": "2026-12-11T13:53:03.500Z",
   "targetVideo": "D:\\workspace\\firefly-ai-folder\\apps\\desktop\\tests\\work-folder\\video-samples\\non-existent-video.mp4",
   "status": "SKIPPED",
   "reason": "TIER3_EXTERNAL_ASSET_NOT_FOUND",

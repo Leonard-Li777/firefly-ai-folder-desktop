@@ -987,7 +987,7 @@ export async function mrInstallerDownloadResourceToStaging(
     if (bound.some(r => r.resource_id === resourceId)) {
       ownerModule = mod
       const specs: CatalogResourceSpec[] = host.resolveModuleResourceSpecs(mod)
-      resolvedSpec = specs.find(s => s.resourceId === resourceId)
+      resolvedSpec = specs.find(s => s.resource_id === resourceId)
       if (resolvedSpec) break
     }
   }
@@ -1008,7 +1008,8 @@ export async function mrInstallerDownloadResourceToStaging(
     for (const u of (resolvedSpec as any).downloadUrls) pushUrl(u)
   }
   pushUrl((resolvedSpec as any)?.downloadUrl)
-  pushUrl(task.download_url)
+  pushUrl(resolvedSpec?.active_url)
+  pushUrl(task.active_url)
 
   if (candidateUrls.length === 0) {
     throw new Error(`自动升级资源缺少可用下载地址: ${resourceId}`)
@@ -1041,7 +1042,7 @@ export async function mrInstallerDownloadResourceToStaging(
         downloadedOk = true
         break
       }
-      lastErr = dlRes?.error || `下载失败: ${url}`
+      lastErr = dlRes?.errorMessage || dlRes?.errorCode || `下载失败: ${url}`
     }
 
     if (!downloadedOk) {

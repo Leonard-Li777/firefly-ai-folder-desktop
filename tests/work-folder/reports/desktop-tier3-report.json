@@ -1,7 +1,7 @@
 {
   "version": "2.1.0",
   "executionMode": "OFFLINE_ASSET_VERIFICATION",
-  "testedAt": "2026-12-05T12:08:13.563Z",
+  "testedAt": "2026-12-11T13:53:03.496Z",
   "targetVideo": "D:\\workspace\\firefly-ai-folder\\tests\\work-folder\\video-samples\\mit-ocw-6006-lec01.mp4",
   "fileSizeBytes": 121291539,
   "status": "PASSED",
