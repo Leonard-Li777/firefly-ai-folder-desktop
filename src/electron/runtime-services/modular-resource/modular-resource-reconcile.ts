@@ -210,6 +210,7 @@ import {
   mrDirGetPluginDirInfo,
   mrDirValidatePluginDir
 } from './modular-resource-dir-manager'
+import { mrFlightHasActiveResourceDownload } from './modular-resource-download-flight'
 import {
   ModularResourceService,
   LEGACY_HEAL_MARKER_FILENAME,
@@ -418,7 +419,30 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
         continue
       }
 
-      if (res.download_state === 'completed' || res.download_state === 'downloading') {
+      const checkPhysicalDirValid = (): boolean => {
+        if (!fs.existsSync(targetAbsPath)) return false
+        const files = fs.readdirSync(targetAbsPath)
+        const nonHidden = files.filter(f => !f.startsWith('.'))
+        const catalogMeta = (
+          BUILTIN_PLUGIN_CATALOG_META as Record<
+            string,
+            {
+              requiredFileGroups?: readonly (readonly string[])[]
+              minPrimaryFileBytes?: number
+            }
+          >
+        )[res.resource_id]
+        const filesValid = catalogMeta
+          ? PluginPathResolver.checkRequiredFileGroupsSync(
+              targetAbsPath,
+              catalogMeta.requiredFileGroups,
+              catalogMeta.minPrimaryFileBytes
+            )
+          : nonHidden.length > 0
+        return filesValid && (hasAnyReadyMarkerFile(files) || nonHidden.length > 0)
+      }
+
+      if (res.download_state === 'completed') {
         const exists = fs.existsSync(targetAbsPath)
         if (!exists) {
           const archivePath = host.resolveDownloadArchivePath(res.resource_id, res.asset_name)
@@ -431,31 +455,34 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
           }
           resetDownloads.push(res.resource_id)
         }
-      } else {
-        // 逆向自愈收录：若未标记 completed 但物理目录完整存在（有 .ready 标记或有效文件组），自动逆向收录为 completed
-        if (fs.existsSync(targetAbsPath)) {
-          const files = fs.readdirSync(targetAbsPath)
-          const nonHidden = files.filter(f => !f.startsWith('.'))
-          const catalogMeta = (
-            BUILTIN_PLUGIN_CATALOG_META as Record<
-              string,
-              {
-                requiredFileGroups?: readonly (readonly string[])[]
-                minPrimaryFileBytes?: number
-              }
-            >
-          )[res.resource_id]
-          const filesValid = catalogMeta
-            ? PluginPathResolver.checkRequiredFileGroupsSync(
-                targetAbsPath,
-                catalogMeta.requiredFileGroups,
-                catalogMeta.minPrimaryFileBytes
-              )
-            : nonHidden.length > 0
-          if (filesValid && (hasAnyReadyMarkerFile(files) || nonHidden.length > 0)) {
+      } else if (res.download_state === 'downloading') {
+        // 仅当当前进程确实存在该资源的活跃在飞下载时保留 downloading；
+        // 若为热更新/重启后残留的无主 downloading：物理资产完好则自愈回 completed，否则重置为 paused/pending，避免后续把已激活模块误判为 not_installed。
+        if (!mrFlightHasActiveResourceDownload(host, res.resource_id)) {
+          if (checkPhysicalDirValid()) {
             dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256 || undefined)
             cleanedTombstones++
+            logger.info(
+              LogCategory.SYSTEM,
+              `[ModularResource] 启动对账检测到无主 downloading 但物理资产完好，已自愈为 completed: ${res.resource_id}`
+            )
+          } else {
+            const archivePath = host.resolveDownloadArchivePath(res.resource_id, res.asset_name)
+            const partPath = `${archivePath}.part`
+            if (fs.existsSync(partPath)) {
+              const partSize = fs.statSync(partPath).size
+              host.flushProgress(res.resource_id, 'paused', partSize)
+            } else {
+              host.flushProgress(res.resource_id, 'pending', 0)
+            }
+            resetDownloads.push(res.resource_id)
           }
+        }
+      } else {
+        // 逆向自愈收录：若未标记 completed 但物理目录完整存在（有 .ready 标记或有效文件组），自动逆向收录为 completed
+        if (checkPhysicalDirValid()) {
+          dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256 || undefined)
+          cleanedTombstones++
         }
       }
     } catch (resErr: any) {
@@ -526,6 +553,16 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
           }
 
           if (res.download_state !== 'completed' || !resExists) {
+            // 已安装/已激活模块的关联资源正处于当前进程的原子覆盖修复/重下中（如 reconcileVisualVocabResource），
+            // 且既有物理目录仍在磁盘上服役时，绝不能在跨库交接或启动对账中将模块打回 not_installed。
+            if (
+              (mod.install_state === 'active' || mod.install_state === 'installed_inactive') &&
+              res.download_state === 'downloading' &&
+              resExists &&
+              mrFlightHasActiveResourceDownload(host, res.resource_id)
+            ) {
+              continue
+            }
             const currentLang =
               host.getConfigOrchestrator()?.getValue?.('DEFAULT_LANGUAGE') || 'zh-CN'
             const isZh = String(currentLang).toLowerCase().startsWith('zh')

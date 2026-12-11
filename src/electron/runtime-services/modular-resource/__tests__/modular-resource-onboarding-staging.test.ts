@@ -371,4 +371,116 @@ describe('ModularResourceService 无库首装暂存态与延迟建库交接', ()
     expect(mod?.install_state).toBe('active')
     expect(fs.existsSync(path.join(pluginsRoot, ONBOARDING_STATE_FILENAME))).toBe(false)
   })
+
+  it('AC 8: 热更新重启后 resource_downloads 残留无主 downloading 且磁盘物理资产完好时，reconcileOnStartup 自愈为 completed 且保留 engine_gemma_unified 为 active', async () => {
+    const realDb = createFreshRealDb()
+    dbsToClose.push(realDb)
+    const service = new ModularResourceService({
+      db: realDb,
+      baseDir: tmpRoot,
+      pluginsRootDir: pluginsRoot
+    })
+    servicesToCleanup.push(service)
+    service.ensureDefaultSeeds()
+
+    const gemmaDir = path.join(pluginsRoot, '_shared', 'emb-391b9a03')
+    fs.mkdirSync(gemmaDir, { recursive: true })
+    fs.writeFileSync(path.join(gemmaDir, 'tokenizer.json'), Buffer.alloc(120_000, 1))
+    fs.writeFileSync(path.join(gemmaDir, 'model_q4.onnx'), Buffer.alloc(1024, 2))
+    fs.writeFileSync(path.join(gemmaDir, '.ready.json'), '{"version":1}')
+
+    const dao = service.getDao()
+    dao.resources.createOrGetTaskSync({
+      resource_id: 'embeddinggemma-2-onnx',
+      asset_name: 'emb-pro-391b9a03-1.1.1.zip',
+      target_local_path: 'modules/_shared/emb-391b9a03',
+      active_source_key: 'auto',
+      download_state: 'downloading',
+      expected_bytes: 293127351,
+      expected_sha256: 'abc'
+    })
+    dao.resources.updateProgressSync('embeddinggemma-2-onnx', 293127351, 'downloading')
+    dao.resources.bindResourceToModuleSync('engine_gemma_unified', 'embeddinggemma-2-onnx')
+    dao.modules.activateExclusiveModuleSync('engine_gemma_unified')
+
+    await service.reconcileOnStartup()
+
+    const mod = realDb
+      .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+      .get('engine_gemma_unified') as { install_state: string } | undefined
+    const res = realDb
+      .prepare('SELECT download_state FROM resource_downloads WHERE resource_id = ?')
+      .get('embeddinggemma-2-onnx') as { download_state: string } | undefined
+    expect(res?.download_state).toBe('completed')
+    expect(mod?.install_state).toBe('active')
+  })
+
+  it('AC 9: 后台对账重下在飞期间触发 reconcileOnStartup，不把既有物理目录完好的 active 模块打回 not_installed', async () => {
+    const realDb = createFreshRealDb()
+    dbsToClose.push(realDb)
+    const service = new ModularResourceService({
+      db: realDb,
+      baseDir: tmpRoot,
+      pluginsRootDir: pluginsRoot
+    })
+    servicesToCleanup.push(service)
+    service.ensureDefaultSeeds()
+
+    const gemmaDir = path.join(pluginsRoot, '_shared', 'emb-391b9a03')
+    fs.mkdirSync(gemmaDir, { recursive: true })
+    fs.writeFileSync(path.join(gemmaDir, 'current.json'), Buffer.alloc(120_000, 1))
+
+    const dao = service.getDao()
+    dao.resources.createOrGetTaskSync({
+      resource_id: 'embeddinggemma-2-onnx',
+      asset_name: 'emb-pro-391b9a03-1.1.1.zip',
+      target_local_path: 'modules/_shared/emb-391b9a03',
+      active_source_key: 'auto',
+      download_state: 'downloading',
+      expected_bytes: 293127351,
+      expected_sha256: 'abc'
+    })
+    dao.resources.bindResourceToModuleSync('engine_gemma_unified', 'embeddinggemma-2-onnx')
+    dao.modules.activateExclusiveModuleSync('engine_gemma_unified')
+
+    // 模拟当前进程存在 embeddinggemma-2-onnx 的在飞下载
+    const { getDownloadFlightCoordinator } = await import('../modular-resource-download-flight')
+    const coordinator = getDownloadFlightCoordinator(service)
+    let resolveFlight!: (v: any) => void
+    const flightPromise = coordinator.acquireDownloadLease({
+      rootGenSnapshot: 0,
+      resourceId: 'embeddinggemma-2-onnx',
+      archivePath: path.join(tmpRoot, 'downloads', 'tmp', 'emb.zip'),
+      partPath: path.join(tmpRoot, 'downloads', 'tmp', 'emb.zip.part'),
+      executeDownload: () =>
+        new Promise(resolve => {
+          resolveFlight = resolve
+        })
+    })
+
+    try {
+      await service.reconcileOnStartup()
+
+      const mod = realDb
+        .prepare('SELECT install_state FROM builtin_modules WHERE id = ?')
+        .get('engine_gemma_unified') as { install_state: string } | undefined
+      const res = realDb
+        .prepare('SELECT download_state FROM resource_downloads WHERE resource_id = ?')
+        .get('embeddinggemma-2-onnx') as { download_state: string } | undefined
+      expect(res?.download_state).toBe('downloading')
+      expect(mod?.install_state).toBe('active')
+    } finally {
+      resolveFlight({
+        resourceId: 'embeddinggemma-2-onnx',
+        assetName: 'emb-pro-391b9a03-1.1.1.zip',
+        archivePath: path.join(tmpRoot, 'downloads', 'tmp', 'emb.zip'),
+        partPath: path.join(tmpRoot, 'downloads', 'tmp', 'emb.zip.part'),
+        rootGenSnapshot: 0,
+        result: { finalBytes: 100, actualSha256: 'abc', isResumed: false },
+        hadPartBefore: false
+      })
+      const lease = await flightPromise
+      lease.release()
+    }
+  })
 })

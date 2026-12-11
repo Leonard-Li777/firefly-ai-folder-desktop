@@ -428,10 +428,48 @@ export async function verifyStagedVisualVocabDir(params: {
       LogCategory.SYSTEM,
       `[${callerTag}] 非打包环境未运行视觉校验，仅写基础 .ready.json（省略 visualVocab 契约块）(${resourceId})`
     )
-    return { isVisual: true, verifyRes: undefined }
   }
 
-  return { isVisual: true, verifyRes }
+  const vMeta = getVisualVocabCatalogMeta(resourceId)
+  if (vMeta) {
+    const matrixPath = path.join(dirPath, vMeta.matrixFileName)
+    const metaPath = path.join(dirPath, vMeta.metaFileName)
+    if (!fs.existsSync(matrixPath) || !fs.existsSync(metaPath)) {
+      logger.error(
+        LogCategory.SYSTEM,
+        `[${callerTag}] 视觉词表文件缺失，拒绝导入 (${resourceId}, dir=${dirPath}, hasMatrix=${fs.existsSync(matrixPath)}, hasMeta=${fs.existsSync(metaPath)})`
+      )
+      throw new Error(
+        formatVisualVocabUserError({
+          ok: false,
+          dir: dirPath,
+          status: 'missing',
+          code: 'ASSET_MISSING'
+        })
+      )
+    }
+    const actualMatrixSha = computeFileSha256Sync(matrixPath).toLowerCase()
+    const actualMetaSha = computeFileSha256Sync(metaPath).toLowerCase()
+    const expectedMatrixSha = vMeta.matrixSha256.toLowerCase()
+    const expectedMetaSha = vMeta.metaSha256.toLowerCase()
+    if (actualMatrixSha !== expectedMatrixSha || actualMetaSha !== expectedMetaSha) {
+      logger.error(
+        LogCategory.SYSTEM,
+        `[${callerTag}] 视觉词表哈希与当前软件目录清单不匹配，拒绝导入 (${resourceId}, dir=${dirPath}, expectedMatrix=${expectedMatrixSha.slice(0, 12)}, actualMatrix=${actualMatrixSha.slice(0, 12)}, expectedMeta=${expectedMetaSha.slice(0, 12)}, actualMeta=${actualMetaSha.slice(0, 12)})`
+      )
+      throw new Error(
+        formatVisualVocabUserError({
+          ok: false,
+          dir: dirPath,
+          status: 'incompatible',
+          code: 'VISUAL_VOCAB_STALE',
+          error: `visual_vocab_stale: expected_matrix=${expectedMatrixSha.slice(0, 12)} actual_matrix=${actualMatrixSha.slice(0, 12)} expected_meta=${expectedMetaSha.slice(0, 12)} actual_meta=${actualMetaSha.slice(0, 12)}`
+        })
+      )
+    }
+  }
+
+  return { isVisual: true, verifyRes: verifyRes?.ok ? verifyRes : undefined }
 }
 
 export function getVisualTxnFilePath(intentsDir: string, resourceId: string): string {

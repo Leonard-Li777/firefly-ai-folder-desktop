@@ -59,7 +59,12 @@ vi.mock('child_process', async importOriginal => {
   }
 })
 
-import { PluginPathResolver, readReadyMarker, isValidReadyMarkerPayload } from '@firefly/shared'
+import {
+  BUILTIN_PLUGIN_CATALOG_META,
+  PluginPathResolver,
+  readReadyMarker,
+  isValidReadyMarkerPayload
+} from '@firefly/shared'
 import { GENESIS_V1_SCHEMA } from '../../database/database'
 import { ModularResourceDao } from '../../database/dao/modular-resource-dao'
 import {
@@ -605,6 +610,13 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
       entryCount: 4096
     })
 
+    const matrixBytes = Buffer.alloc(16, 2)
+    const metaJson = JSON.stringify({ version: '2.0.0', bake_revision: 6 })
+    const matrixSha = crypto.createHash('sha256').update(matrixBytes).digest('hex')
+    const metaSha = crypto.createHash('sha256').update(metaJson, 'utf-8').digest('hex')
+    const clipEntry = BUILTIN_PLUGIN_CATALOG_META['chinese-clip'] as any
+    const origVisualVocabMeta = clipEntry.visualVocabMeta
+
     const bundlePath = path.join(tmpDir, 'valid-clip-v6.ffp')
     await buildTestFullOfflineBundle({
       outPath: bundlePath,
@@ -625,8 +637,8 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
               fileName: 'chinese-clip-vit-b-16-int8.onnx',
               fileContent: 'v6-complete-weights',
               extraFiles: {
-                'vocab_v.f16': Buffer.alloc(16, 2),
-                'vocab_v.meta.json': JSON.stringify({ version: '2.0.0', bake_revision: 6 })
+                'vocab_v.f16': matrixBytes,
+                'vocab_v.meta.json': metaJson
               },
               asZipArchive: true
             }
@@ -635,10 +647,19 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
       ]
     })
 
-    const pkgService = new OfflinePackageService(fakeService)
-    await pkgService.importOfflinePackage(bundlePath, {
-      rootPublicKey: testPublicKeyPem
-    })
+    clipEntry.visualVocabMeta = {
+      ...origVisualVocabMeta,
+      matrixSha256: matrixSha,
+      metaSha256: metaSha
+    }
+    try {
+      const pkgService = new OfflinePackageService(fakeService)
+      await pkgService.importOfflinePackage(bundlePath, {
+        rootPublicKey: testPublicKeyPem
+      })
+    } finally {
+      clipEntry.visualVocabMeta = origVisualVocabMeta
+    }
 
     const targetDir = fakeService.resolvePhysicalPath('modules/_shared/emb-a42b0c8f')
     expect(fs.existsSync(path.join(targetDir, 'chinese-clip-vit-b-16-int8.onnx'))).toBe(true)
@@ -648,6 +669,74 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
     expect(readyMarker?.visualVocab?.encoderId).toBe(2)
     expect(readyMarker?.visualVocab?.matrixSha256).toHaveLength(64)
     expect(readyMarker?.visualVocab?.metaSha256).toHaveLength(64)
+  })
+
+  it('旧版离线包即使结构通过 verify-visual-vocab，若 vocab_v.meta.json 哈希与当前目录清单不匹配也必须在导入门禁拦截', async () => {
+    const fakeExe = path.join(tmpDir, 'firefly-omni.exe')
+    fs.writeFileSync(fakeExe, 'stub-binary', 'utf-8')
+    vi.spyOn(omniService, 'resolveOmniExecutable').mockReturnValue(fakeExe)
+
+    // 模拟旧版离线包内的 vocab_v.meta.json 结构合法，CLI 校验返回 ok: true
+    execFileMockState.handler = dir => ({
+      ok: true,
+      dir,
+      encoderId: 4,
+      encoderDigest: '97b552aa3e02cc1c',
+      embeddingSpaceId: 'gemma-v2',
+      bakeRevision: 1,
+      version: '2.0.0',
+      entryCount: 4333
+    })
+
+    const existingDir = fakeService.resolvePhysicalPath('modules/_shared/emb-391b9a03')
+    fs.mkdirSync(existingDir, { recursive: true })
+    fs.writeFileSync(path.join(existingDir, 'keep-old.txt'), 'keep-existing', 'utf-8')
+
+    const bundlePath = path.join(tmpDir, 'stale-gemma-vocab.ffp')
+    await buildTestFullOfflineBundle({
+      outPath: bundlePath,
+      privateKeyPem: testPrivateKeyPem,
+      modules: [
+        {
+          module_id: 'engine_gemma_unified',
+          name: '高精度全能语义搜索',
+          version: '1.1.1',
+          capability_slot: 'base_embedding',
+          slot_policy: 'exclusive_required',
+          backend_type: 'omni_onnx',
+          resources: [
+            {
+              resource_id: 'embeddinggemma-2-onnx',
+              asset_name: 'emb-pro-391b9a03-1.1.1.zip',
+              target_local_path: 'modules/_shared/emb-391b9a03',
+              fileName: 'current.json',
+              fileContent: '{"active":true}',
+              extraFiles: {
+                'vocab_v.f16': Buffer.alloc(16, 1),
+                'vocab_v.meta.json': JSON.stringify({
+                  version: '2.0.0',
+                  schema_version: 2,
+                  bake_revision: 1,
+                  stale: true
+                })
+              },
+              asZipArchive: true
+            }
+          ]
+        }
+      ]
+    })
+
+    const pkgService = new OfflinePackageService(fakeService)
+    await expect(
+      pkgService.importOfflinePackage(bundlePath, {
+        rootPublicKey: testPublicKeyPem
+      })
+    ).rejects.toThrow(/与当前软件版本不兼容/)
+
+    // 既有目录与 DB 必须零破坏
+    expect(fs.readFileSync(path.join(existingDir, 'keep-old.txt'), 'utf-8')).toBe('keep-existing')
+    expect(dao.modules.findByIdSync('engine_gemma_unified')).toBeNull()
   })
 
   it('多模块总包在模块 2 视觉校验失败时全包零破坏：模块 1 既有资产与清单均不被覆盖', async () => {

@@ -135,6 +135,21 @@ export class ResourceDownloadFlightCoordinator {
   }
 
   /**
+   * 查询指定资源在当前进程中是否存在尚未终结的在飞下载/提交任务（ACTIVE 或 SETTLED）
+   */
+  public hasActiveFlightForResource(resourceId: string): boolean {
+    for (const flight of this.flightMap.values()) {
+      if (
+        flight.resourceId === resourceId &&
+        (flight.state === 'ACTIVE' || flight.state === 'SETTLED')
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
    * 根目录切换提交时调用（必须在 topologyCoordinator 锁内调用，严守 topologyCoordinator → flightMap 锁序）：
    * 中止所有旧世代活跃 flight。
    */
@@ -449,6 +464,17 @@ export function getDownloadFlightCoordinator(host: any): ResourceDownloadFlightC
     host.downloadFlightCoordinator = new ResourceDownloadFlightCoordinator()
   }
   return host.downloadFlightCoordinator
+}
+
+/**
+ * 查询当前进程中某资源是否存在活跃在飞下载（不触发懒初始化，零副作用）
+ */
+export function mrFlightHasActiveResourceDownload(host: any, resourceId: string): boolean {
+  const coordinator = host?.downloadFlightCoordinator
+  if (coordinator instanceof ResourceDownloadFlightCoordinator) {
+    return coordinator.hasActiveFlightForResource(resourceId)
+  }
+  return false
 }
 
 /**
