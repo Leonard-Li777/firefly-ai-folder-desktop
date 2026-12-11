@@ -120,7 +120,7 @@ export async function addDirectory(
   const now = new Date().toISOString()
   let canonicalDirPath = dirPath
   try {
-    canonicalDirPath = fs.realpathSync.native(dirPath)
+    canonicalDirPath = await fs.promises.realpath(dirPath)
   } catch {
     // 虚拟测试路径或尚未落盘路径回退原路径
   }
