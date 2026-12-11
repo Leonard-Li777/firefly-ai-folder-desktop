@@ -16,20 +16,51 @@ export class PersistenceManager {
     if (!directoryResult)
       throw new Error(t('工作目录不存在: {workspaceDirectoryPath}', { workspaceDirectoryPath }))
 
-    const stmt = this.db.prepare(`
-      INSERT OR REPLACE INTO virtual_directories (id, name, description, filters, parent_id, workspace_id, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    stmt.run(
-      directory.id,
-      directory.name,
-      directory.description || null,
-      JSON.stringify(directory.filter),
-      directory.parentId || null,
-      directoryResult.id,
-      directory.createdAt.toISOString(),
-      directory.updatedAt.toISOString()
-    )
+    const numericId =
+      typeof directory.id === 'number' && Number.isInteger(directory.id)
+        ? directory.id
+        : typeof directory.id === 'string' && /^\d+$/.test(directory.id)
+          ? Number(directory.id)
+          : null
+
+    const numericParentId =
+      typeof directory.parentId === 'number' && Number.isInteger(directory.parentId)
+        ? directory.parentId
+        : typeof directory.parentId === 'string' && /^\d+$/.test(directory.parentId)
+          ? Number(directory.parentId)
+          : null
+
+    if (numericId !== null) {
+      const stmt = this.db.prepare(`
+        INSERT OR REPLACE INTO virtual_directories (id, name, description, filters, parent_id, workspace_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `)
+      stmt.run(
+        numericId,
+        directory.name,
+        directory.description || null,
+        JSON.stringify(directory.filter),
+        numericParentId,
+        directoryResult.id,
+        directory.createdAt.toISOString(),
+        directory.updatedAt.toISOString()
+      )
+    } else {
+      const stmt = this.db.prepare(`
+        INSERT OR REPLACE INTO virtual_directories (name, description, filters, parent_id, workspace_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `)
+      const info = stmt.run(
+        directory.name,
+        directory.description || null,
+        JSON.stringify(directory.filter),
+        numericParentId,
+        directoryResult.id,
+        directory.createdAt.toISOString(),
+        directory.updatedAt.toISOString()
+      )
+      directory.id = String(info.lastInsertRowid)
+    }
   }
 
   async batchSaveDirectories(

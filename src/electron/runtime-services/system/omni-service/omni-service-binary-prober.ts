@@ -55,7 +55,7 @@ import {
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { engineHotUpdateService } from '../engine-hot-update-service'
-import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
+import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
@@ -170,8 +170,18 @@ export async function omniProberCheckBinaryUpdated(host: any): Promise<void> {
   if (host.process && host.lastSpawnedAt > 0 && Date.now() - host.lastSpawnedAt < 15_000) {
     return
   }
+  // 每次轮询刷新候选缓存，确保开发态在 target/release 与 target/debug 之间切新构建时能立即感知
+  if (typeof host.invalidateExecutableProbeCache === 'function') {
+    host.invalidateExecutableProbeCache()
+  }
   const exePath = host.resolveOmniExecutable()
   if (!exePath) {
+    return
+  }
+  // 部署锁门闸：omni:deploy(:watch/:release) 编译落盘期间暂缓热重启，避免与链接器抢锁
+  if (isOmniDeployLockPresent(exePath)) {
+    host.pendingUpdateSignature = null
+    host.pendingUpdateSince = 0
     return
   }
   const signature = host.binarySignature(exePath)
@@ -271,6 +281,40 @@ export function omniProberBuildOmniExecutableCandidatePaths(host: any): string[]
   return candidates
 }
 
+const DEV_CARGO_BINARY_RE = /(?:^|[\\/])target[\\/](?:release|debug)[\\/]firefly-omni(?:\.exe)?$/i
+
+/**
+ * 开发态局部 cargo 产物按 mtime 降序择新：
+ * 仅对位于候选列表前段的本地 `target/{release,debug}` 连续块按修改时间降序排位
+ * （谁最新用谁；时间戳相同或 stat 失败时保持原有 `release` 先于 `debug` 顺序），
+ * 彻底根治历史残留的旧 `target/release/firefly-omni.exe` 静默遮蔽 `--watch` 新编 `target/debug` 产物的问题。
+ * 非 cargo 候选（热更新槽位、extraResources 随包目录）保持原位不受影响。
+ */
+export function sortDevCargoCandidatesByMtime(
+  candidates: string[],
+  getMtimeMs: (filePath: string) => number | null
+): string[] {
+  let devCargoEnd = 0
+  while (devCargoEnd < candidates.length && DEV_CARGO_BINARY_RE.test(candidates[devCargoEnd])) {
+    devCargoEnd += 1
+  }
+  if (devCargoEnd <= 1) {
+    return candidates
+  }
+  const devCargo = candidates.slice(0, devCargoEnd).map((filePath, index) => ({
+    filePath,
+    index,
+    mtimeMs: getMtimeMs(filePath)
+  }))
+  devCargo.sort((a, b) => {
+    const am = a.mtimeMs ?? -1
+    const bm = b.mtimeMs ?? -1
+    if (am !== bm) return bm - am
+    return a.index - b.index
+  })
+  return [...devCargo.map(item => item.filePath), ...candidates.slice(devCargoEnd)]
+}
+
 export function omniProberCollectOmniExecutableCandidates(host: any): string[] {
   if (host.cachedExecutableCandidates !== null) {
     return host.cachedExecutableCandidates
@@ -278,8 +322,17 @@ export function omniProberCollectOmniExecutableCandidates(host: any): string[] {
   const existing = host
     .buildOmniExecutableCandidatePaths()
     .filter((candidate: string) => fs.existsSync(candidate))
-  host.cachedExecutableCandidates = existing
-  return existing
+  const ordered = isLocalDevRuntime()
+    ? sortDevCargoCandidatesByMtime(existing, filePath => {
+        try {
+          return fs.statSync(filePath).mtimeMs
+        } catch {
+          return null
+        }
+      })
+    : existing
+  host.cachedExecutableCandidates = ordered
+  return ordered
 }
 
 export async function omniProberCollectOmniExecutableCandidatesAsync(
@@ -296,8 +349,18 @@ export async function omniProberCollectOmniExecutableCandidatesAsync(
       existing.push(candidate)
     }
   }
-  host.cachedExecutableCandidates = existing
-  return existing
+  let ordered = existing
+  if (isLocalDevRuntime() && existing.length > 1) {
+    const mtimeMap = new Map<string, number | null>()
+    for (const candidate of existing) {
+      if (!DEV_CARGO_BINARY_RE.test(candidate)) break
+      const st = await statOrNull(candidate)
+      mtimeMap.set(candidate, st ? st.mtimeMs : null)
+    }
+    ordered = sortDevCargoCandidatesByMtime(existing, filePath => mtimeMap.get(filePath) ?? null)
+  }
+  host.cachedExecutableCandidates = ordered
+  return ordered
 }
 
 /**

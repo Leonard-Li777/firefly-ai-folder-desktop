@@ -210,13 +210,13 @@ export class OmniService extends OmniServiceBase {
   }
 
   /**
-   * 计算二进制签名（mtimeMs + size）。
-   * 集成目录被 `omni:deploy:watch` / `scripts/omni-build-to-desktop.js --watch` 覆盖后签名必然变化，用于判断是否需要重启引擎。
+   * 计算二进制签名（规范路径 + mtimeMs + size）。
+   * 包含规范路径后，开发态在 target/release 与 target/debug 之间按 mtime 切换产物时签名必然变化，触发热重启。
    */
   private binarySignature(exePath: string): string | null {
     try {
       const st = fs.statSync(exePath)
-      return `${st.mtimeMs}:${st.size}`
+      return `${path.resolve(exePath)}|${st.mtimeMs}:${st.size}`
     } catch {
       return null
     }
@@ -224,7 +224,7 @@ export class OmniService extends OmniServiceBase {
 
   private async binarySignatureAsync(exePath: string): Promise<string | null> {
     const st = await statOrNull(exePath)
-    return st ? `${st.mtimeMs}:${st.size}` : null
+    return st ? `${path.resolve(exePath)}|${st.mtimeMs}:${st.size}` : null
   }
 
   /**

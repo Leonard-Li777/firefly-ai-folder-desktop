@@ -217,7 +217,9 @@ function handleFatalStartupError(message: string, error?: unknown): never {
 // E2E 模式下同一测试套件可能并发启动多个沙箱实例（每个用例独立 runId），
 // 此时必须跳过 requestSingleInstanceLock，严禁互踢（Spec §4.4 Worktree 引导隔离规约）
 const isE2EMode = typeof __FF_E2E__ !== 'undefined' && __FF_E2E__
-const gotSingleInstanceLock = isE2EMode ? true : acquireSingleInstanceLockWithRetry(app)
+const isIntegrationTestMode = !app.isPackaged && process.env.IS_INTEGRATION_TEST === 'true'
+const gotSingleInstanceLock =
+  isE2EMode || isIntegrationTestMode ? true : acquireSingleInstanceLockWithRetry(app)
 if (!gotSingleInstanceLock) {
   console.log(`[App] 检测到已有实例正在运行 (${worktreeInfo.appName})，本实例直接退出。`)
   app.quit()
@@ -1171,8 +1173,8 @@ app.on('ready', async () => {
       logger.info(LogCategory.MAIN, '[App] 初始安装/升级任务已完成')
     }
 
-    // 2. 测试环境下的特殊注入逻辑
-    if (process.env.NODE_ENV === 'test') {
+    // 2. 测试环境下的特殊注入逻辑（仅当数据库门控已就绪时执行；欢迎向导首装态跳过）
+    if (process.env.NODE_ENV === 'test' && isDatabaseGateReady()) {
       logger.debug(LogCategory.MAIN, '[Test] 检测到测试环境，执行全量服务初始化并注入工作目录')
       try {
         await initializeFullServices()

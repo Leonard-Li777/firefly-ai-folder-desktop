@@ -55,12 +55,16 @@ export function buildTagParentIndex(tags: DimensionTag[], group?: DimensionGroup
 
     if (segs.length > 2) {
       const immediateParentSeg = segs[segs.length - 2]
-      if (tagByCode.has(immediateParentSeg) || tagByName.has(immediateParentSeg)) {
+      if (
+        immediateParentSeg !== t.code &&
+        (tagByCode.has(immediateParentSeg) || tagByName.has(immediateParentSeg))
+      ) {
         parentCandidates.add(immediateParentSeg)
       } else if (
         // 若直接父段因同义副码归一错位未命中组内节点（如 codePath 含 omw.00747215.n 而组内节点为 omw.02104190.s），
         // 优先尊重后端快照显式锁定的 viaParentCode，避免跳过父节点直接挂到祖父节点形成兄弟错位
         t.viaParentCode &&
+        t.viaParentCode !== t.code &&
         !isRoot(t.viaParentCode) &&
         (tagByCode.has(t.viaParentCode) || tagByName.has(t.viaParentCode))
       ) {
@@ -68,7 +72,7 @@ export function buildTagParentIndex(tags: DimensionTag[], group?: DimensionGroup
       } else {
         for (let i = segs.length - 3; i >= 1; i--) {
           const segCode = segs[i]
-          if (tagByCode.has(segCode) || tagByName.has(segCode)) {
+          if (segCode !== t.code && (tagByCode.has(segCode) || tagByName.has(segCode))) {
             parentCandidates.add(segCode)
             break
           }
