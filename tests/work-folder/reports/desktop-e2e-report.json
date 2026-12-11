@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "executionMode": "OFFLINE_SELF_CHECK",
-  "testedAt": "2026-12-05T12:15:52.876Z",
-  "totalSamples": 27,
-  "passedCount": 27,
+  "testedAt": "2026-12-11T13:53:03.932Z",
+  "totalSamples": 33,
+  "passedCount": 33,
   "failedCount": 0,
   "pass": true,
   "exitCode": 0,
@@ -97,7 +97,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "萤火智能",
+              "weight": 0.8
+            },
+            {
+              "word": "路由设计",
+              "weight": 0.8
+            },
+            {
+              "word": "网��",
+              "weight": 0.8
+            },
+            {
+              "word": "阈值统一",
+              "weight": 0.8
+            },
+            {
+              "word": "文档定义",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -183,7 +204,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "萤火智能",
+              "weight": 0.8
+            },
+            {
+              "word": "路由设计",
+              "weight": 0.8
+            },
+            {
+              "word": "网��",
+              "weight": 0.8
+            },
+            {
+              "word": "阈值统一",
+              "weight": 0.8
+            },
+            {
+              "word": "文档定义",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -276,7 +318,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "咖啡粉",
+              "weight": 0.8
+            },
+            {
+              "word": "指南",
+              "weight": 0.8
+            },
+            {
+              "word": "萃取",
+              "weight": 0.8
+            },
+            {
+              "word": "精品",
+              "weight": 0.8
+            },
+            {
+              "word": "中心注水",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -362,7 +425,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "咖啡粉",
+              "weight": 0.8
+            },
+            {
+              "word": "指南",
+              "weight": 0.8
+            },
+            {
+              "word": "萃取",
+              "weight": 0.8
+            },
+            {
+              "word": "精品",
+              "weight": 0.8
+            },
+            {
+              "word": "中心注水",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -455,7 +539,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "全日制劳动",
+              "weight": 0.8
+            },
+            {
+              "word": "合同书",
+              "weight": 0.8
+            },
+            {
+              "word": "算法研究员",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "公司保密制度",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -541,7 +646,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "全日制劳动",
+              "weight": 0.8
+            },
+            {
+              "word": "合同书",
+              "weight": 0.8
+            },
+            {
+              "word": "算法研究员",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "公司保密制度",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -564,9 +690,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 515,
+          "fileSize": 509,
           "textStats": {
-            "charCount": 203,
+            "charCount": 197,
             "encoding": "UTF-8",
             "lineCount": 7,
             "wordCount": 18
@@ -634,7 +760,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "保密协议",
+              "weight": 0.8
+            },
+            {
+              "word": "智能文件夹",
+              "weight": 0.8
+            },
+            {
+              "word": "北京量子",
+              "weight": 0.8
+            },
+            {
+              "word": "算法模型",
+              "weight": 0.8
+            },
+            {
+              "word": "甲乙双方",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -650,9 +797,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 515,
+          "fileSize": 509,
           "textStats": {
-            "charCount": 203,
+            "charCount": 197,
             "encoding": "UTF-8",
             "lineCount": 7,
             "wordCount": 18
@@ -720,7 +867,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "保密协议",
+              "weight": 0.8
+            },
+            {
+              "word": "智能文件夹",
+              "weight": 0.8
+            },
+            {
+              "word": "北京量子",
+              "weight": 0.8
+            },
+            {
+              "word": "算法模型",
+              "weight": 0.8
+            },
+            {
+              "word": "甲乙双方",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -813,7 +981,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "月租金",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳",
+              "weight": 0.8
+            },
+            {
+              "word": "办公",
+              "weight": 0.8
+            },
+            {
+              "word": "科技园",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -899,7 +1084,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "月租金",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳",
+              "weight": 0.8
+            },
+            {
+              "word": "办公",
+              "weight": 0.8
+            },
+            {
+              "word": "科技园",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -922,9 +1124,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 476,
+          "fileSize": 470,
           "textStats": {
-            "charCount": 204,
+            "charCount": 198,
             "encoding": "UTF-8",
             "lineCount": 7,
             "wordCount": 23
@@ -992,7 +1194,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "企业级软件",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "授权",
+              "weight": 0.8
+            },
+            {
+              "word": "上海宏图",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1008,9 +1227,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 476,
+          "fileSize": 470,
           "textStats": {
-            "charCount": 204,
+            "charCount": 198,
             "encoding": "UTF-8",
             "lineCount": 7,
             "wordCount": 23
@@ -1078,7 +1297,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "企业级软件",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "授权",
+              "weight": 0.8
+            },
+            {
+              "word": "上海宏图",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -1171,7 +1407,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "梧桐山登顶",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳湾",
+              "weight": 0.8
+            },
+            {
+              "word": "徒步",
+              "weight": 0.8
+            },
+            {
+              "word": "热气牛肉",
+              "weight": 0.8
+            },
+            {
+              "word": "周末",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1257,7 +1514,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "梧桐山登顶",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳湾",
+              "weight": 0.8
+            },
+            {
+              "word": "徒步",
+              "weight": 0.8
+            },
+            {
+              "word": "热气牛肉",
+              "weight": 0.8
+            },
+            {
+              "word": "周末",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -1350,7 +1628,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "岚山漫步",
+              "weight": 0.8
+            },
+            {
+              "word": "茶室",
+              "weight": 0.8
+            },
+            {
+              "word": "禅院",
+              "weight": 0.8
+            },
+            {
+              "word": "樱花初绽",
+              "weight": 0.8
+            },
+            {
+              "word": "京都",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1436,7 +1735,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "岚山漫步",
+              "weight": 0.8
+            },
+            {
+              "word": "茶室",
+              "weight": 0.8
+            },
+            {
+              "word": "禅院",
+              "weight": 0.8
+            },
+            {
+              "word": "樱花初绽",
+              "weight": 0.8
+            },
+            {
+              "word": "京都",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -1529,7 +1849,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "结算",
+              "weight": 0.8
+            },
+            {
+              "word": "带宽",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "机房",
+              "weight": 0.8
+            },
+            {
+              "word": "财务",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1615,7 +1956,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "结算",
+              "weight": 0.8
+            },
+            {
+              "word": "带宽",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "机房",
+              "weight": 0.8
+            },
+            {
+              "word": "财务",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -1708,7 +2070,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "增值税专用发票",
+              "weight": 0.8
+            },
+            {
+              "word": "引擎硬件",
+              "weight": 0.8
+            },
+            {
+              "word": "北京量子",
+              "weight": 0.8
+            },
+            {
+              "word": "采购",
+              "weight": 0.8
+            },
+            {
+              "word": "萤火智能",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1794,7 +2177,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "增值税专用发票",
+              "weight": 0.8
+            },
+            {
+              "word": "引擎硬件",
+              "weight": 0.8
+            },
+            {
+              "word": "北京量子",
+              "weight": 0.8
+            },
+            {
+              "word": "采购",
+              "weight": 0.8
+            },
+            {
+              "word": "萤火智能",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -1817,9 +2221,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 443,
+          "fileSize": 439,
           "textStats": {
-            "charCount": 159,
+            "charCount": 155,
             "encoding": "UTF-8",
             "lineCount": 5,
             "wordCount": 16
@@ -1887,7 +2291,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "第一性原理",
+              "weight": 0.8
+            },
+            {
+              "word": "读书笔记",
+              "weight": 0.8
+            },
+            {
+              "word": "技术架构",
+              "weight": 0.8
+            },
+            {
+              "word": "推理",
+              "weight": 0.8
+            },
+            {
+              "word": "理论内存",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -1903,9 +2328,9 @@
         },
         "observations": {
           "language": "zh",
-          "fileSize": 443,
+          "fileSize": 439,
           "textStats": {
-            "charCount": 159,
+            "charCount": 155,
             "encoding": "UTF-8",
             "lineCount": 5,
             "wordCount": 16
@@ -1973,7 +2398,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "第一性原理",
+              "weight": 0.8
+            },
+            {
+              "word": "读书笔记",
+              "weight": 0.8
+            },
+            {
+              "word": "技术架构",
+              "weight": 0.8
+            },
+            {
+              "word": "推理",
+              "weight": 0.8
+            },
+            {
+              "word": "理论内存",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2066,7 +2512,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "员工差旅",
+              "weight": 0.8
+            },
+            {
+              "word": "报销",
+              "weight": 0.8
+            },
+            {
+              "word": "科技园",
+              "weight": 0.8
+            },
+            {
+              "word": "张三",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -2152,7 +2615,24 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "员工差旅",
+              "weight": 0.8
+            },
+            {
+              "word": "报销",
+              "weight": 0.8
+            },
+            {
+              "word": "科技园",
+              "weight": 0.8
+            },
+            {
+              "word": "张三",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2245,7 +2725,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "多任务执行器",
+              "weight": 0.8
+            },
+            {
+              "word": "工程规范",
+              "weight": 0.8
+            },
+            {
+              "word": "高性能线程",
+              "weight": 0.8
+            },
+            {
+              "word": "mpsc",
+              "weight": 0.8
+            },
+            {
+              "word": "Tokio",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -2331,7 +2832,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "多任务执行器",
+              "weight": 0.8
+            },
+            {
+              "word": "工程规范",
+              "weight": 0.8
+            },
+            {
+              "word": "高性能线程",
+              "weight": 0.8
+            },
+            {
+              "word": "mpsc",
+              "weight": 0.8
+            },
+            {
+              "word": "Tokio",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2424,7 +2946,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "索引分词",
+              "weight": 0.8
+            },
+            {
+              "word": "BM25",
+              "weight": 0.8
+            },
+            {
+              "word": "Tantivy",
+              "weight": 0.8
+            },
+            {
+              "word": "结巴模式",
+              "weight": 0.8
+            },
+            {
+              "word": "稀疏",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -2510,7 +3053,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "索引分词",
+              "weight": 0.8
+            },
+            {
+              "word": "BM25",
+              "weight": 0.8
+            },
+            {
+              "word": "Tantivy",
+              "weight": 0.8
+            },
+            {
+              "word": "结巴模式",
+              "weight": 0.8
+            },
+            {
+              "word": "稀疏",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2603,7 +3167,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "数据库索引",
+              "weight": 0.8
+            },
+            {
+              "word": "HNSW",
+              "weight": 0.8
+            },
+            {
+              "word": "USearch",
+              "weight": 0.8
+            },
+            {
+              "word": "向量检索",
+              "weight": 0.8
+            },
+            {
+              "word": "构建",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -2689,7 +3274,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "数据库索引",
+              "weight": 0.8
+            },
+            {
+              "word": "HNSW",
+              "weight": 0.8
+            },
+            {
+              "word": "USearch",
+              "weight": 0.8
+            },
+            {
+              "word": "向量检索",
+              "weight": 0.8
+            },
+            {
+              "word": "构建",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2782,7 +3388,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "纳税申报表",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "国家税务总局",
+              "weight": 0.8
+            },
+            {
+              "word": "缴纳",
+              "weight": 0.8
+            },
+            {
+              "word": "应纳税额合计",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -2868,7 +3495,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "纳税申报表",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "国家税务总局",
+              "weight": 0.8
+            },
+            {
+              "word": "缴纳",
+              "weight": 0.8
+            },
+            {
+              "word": "应纳税额合计",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -2944,7 +3592,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "Created Locally",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -2967,7 +3615,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "china",
+              "weight": 0.8
+            },
+            {
+              "word": "wealth",
+              "weight": 0.8
+            },
+            {
+              "word": "data-generated",
+              "weight": 0.8
+            },
+            {
+              "word": "estimates",
+              "weight": 0.8
+            },
+            {
+              "word": "annual",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -3036,7 +3705,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "Created Locally",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -3059,7 +3728,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "china",
+              "weight": 0.8
+            },
+            {
+              "word": "wealth",
+              "weight": 0.8
+            },
+            {
+              "word": "data-generated",
+              "weight": 0.8
+            },
+            {
+              "word": "estimates",
+              "weight": 0.8
+            },
+            {
+              "word": "annual",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -3152,7 +3842,28 @@
               "viaParentCode": "builtin.document_quality"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "Google政策",
+              "weight": 0.8
+            },
+            {
+              "word": "账号",
+              "weight": 0.8
+            },
+            {
+              "word": "遭到",
+              "weight": 0.8
+            },
+            {
+              "word": "删除",
+              "weight": 0.8
+            },
+            {
+              "word": "计算机程序",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -3238,7 +3949,241 @@
               "viaParentCode": "builtin.document_quality"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "Google政策",
+              "weight": 0.8
+            },
+            {
+              "word": "账号",
+              "weight": 0.8
+            },
+            {
+              "word": "遭到",
+              "weight": 0.8
+            },
+            {
+              "word": "删除",
+              "weight": 0.8
+            },
+            {
+              "word": "计算机程序",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/admin_dashboard_ui.png": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/admin_dashboard_ui.png",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/admin_dashboard_ui.png] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/admin_dashboard_ui.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "5fffe4fc07f18b7c76f12c94861c5ba042cdf259fb5e7d3079a054518244c9c0",
+          "sourceBytes": 2325077,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 2325077,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "Purple react admin dashboard\ncolorful, attractive yet simple and elegant design.\nComes with detailed documentation to help you get started and qoing easil !!\nLIVE PREVIEW\n0\nD\nPurple\nA\nDavid Greymaax\nDavid Grey. H\n口\nDashboard\nOverview ①\nDashboard\nBasic UI Elements\nWeekly Sales\nWeekly Orders\n口\nVisitors Online\n$15,0000\n45.6334\n95.5741\nForm Elements\nIncreased by 60%\nDecreased by 10%\ncreased by 5%\nTables\nIcons\nCharts\n山\nVisit And Sales Statistics\n0\nTraffic Sources\nUser Pages\n<0\nEror Pages\nGeneral Pages\nDocumentation\n30%\nDirect Click\n30%\n0\nBookmarks Click\n40%",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.04728376.n",
+              "name": "高质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "dashboard",
+              "weight": 0.8
+            },
+            {
+              "word": "react",
+              "weight": 0.8
+            },
+            {
+              "word": "orders",
+              "weight": 0.8
+            },
+            {
+              "word": "admin",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/admin_dashboard_ui.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "5fffe4fc07f18b7c76f12c94861c5ba042cdf259fb5e7d3079a054518244c9c0",
+          "sourceBytes": 2325077,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 2325077,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "Purple react admin dashboard\ncolorful, attractive yet simple and elegant design.\nComes with detailed documentation to help you get started and qoing easil !!\nLIVE PREVIEW\n0\nD\nPurple\nA\nDavid Greymaax\nDavid Grey. H\n口\nDashboard\nOverview ①\nDashboard\nBasic UI Elements\nWeekly Sales\nWeekly Orders\n口\nVisitors Online\n$15,0000\n45.6334\n95.5741\nForm Elements\nIncreased by 60%\nDecreased by 10%\ncreased by 5%\nTables\nIcons\nCharts\n山\nVisit And Sales Statistics\n0\nTraffic Sources\nUser Pages\n<0\nEror Pages\nGeneral Pages\nDocumentation\n30%\nDirect Click\n30%\n0\nBookmarks Click\n40%",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.04728376.n",
+              "name": "高质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "dashboard",
+              "weight": 0.8
+            },
+            {
+              "word": "react",
+              "weight": 0.8
+            },
+            {
+              "word": "orders",
+              "weight": 0.8
+            },
+            {
+              "word": "admin",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -3278,7 +4223,7 @@
             "hasOcr": false,
             "hasAsr": false,
             "hasLrc": false,
-            "ocrStatus": "empty",
+            "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
             "lrcStatus": "unsupported",
             "ocrText": null,
@@ -3364,7 +4309,7 @@
             "hasOcr": false,
             "hasAsr": false,
             "hasLrc": false,
-            "ocrStatus": "empty",
+            "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
             "lrcStatus": "unsupported",
             "ocrText": null,
@@ -3510,7 +4455,28 @@
               "viaParentCode": "builtin.document_quality"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "结 讀 藝",
+              "weight": 0.8
+            },
+            {
+              "word": "table square word",
+              "weight": 0.8
+            },
+            {
+              "word": "back connect art",
+              "weight": 0.8
+            },
+            {
+              "word": "art create table",
+              "weight": 0.8
+            },
+            {
+              "word": "elements 工",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -3596,7 +4562,691 @@
               "viaParentCode": "builtin.document_quality"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "结 讀 藝",
+              "weight": 0.8
+            },
+            {
+              "word": "table square word",
+              "weight": 0.8
+            },
+            {
+              "word": "back connect art",
+              "weight": 0.8
+            },
+            {
+              "word": "art create table",
+              "weight": 0.8
+            },
+            {
+              "word": "elements 工",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/chat_conversation_ui.png": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/chat_conversation_ui.png",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/chat_conversation_ui.png] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/chat_conversation_ui.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "c6e0d10596ef73895fddf130841c50657934ce93816b658c8aec1666d7f253ea",
+          "sourceBytes": 812225,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 812225,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "0\n0\n0\nG Zijus – Home\n←\nC\nzijus.com/zijus-chat-ui\n☆\n品 Incognito (2)\nNew Chrome available\nWidget anatomy\nzijus\nPlatform .\nOfferings .\nDrizinn\nZijjus AI\ne\nx\nText & first impression\nmessages\nHow may I help you?\nHow your bot introduces itself and what users see when the widget opens.\nHeader- gradients, text color, avatar size and fullscreen toggle.\nWidget Title\nSubtitle\nChat area – chat background, bubble colors, radius and padding.\nChat options - attachments, mic and input hint text.\nZijus AI\nHow may I help you?\nFooter & privacy- privacy URL for compliance & transparency.\nDefault Bot Message\nSlot Messages (quick replies)\nHi there! I'm an Al assistant - ask me anything,\n+ Add quick reply\nand I'll do my best to help you out!\nDesign tips\nA few patterns that tend to work wwell:\nContrast the header, Pick a strong gradient for the header and a calmer\nChat Background so messages stay readable.\nKeep the first m\nessage clear. Use Default Bot Message + Slot\nHi there! I'm an Al assistant - ask me anything, and I'Il do\n200\n600\n950\nMessages to highlight 2–3 things the agent is great at (e.g \"Help me\nHeader\nRed\nmy best to help you out!\nget started\",\n, \"Check my order\", \"Create a support\nControls the top bar - icon background, gradients a\ns and avatar size\nOrange\nticket\").\nHe:\nYellow\nUse quick replies. They reduce typing friction and gently steer users into\nIcon Background\nAsk me\nsupported flows.\nGreen\nbg-slate-950\nBlue\nRespect privacy. Always set a Privacy URL ifthe agent touches custom\noperational or internal data.\n9\n↑\nIndigo\nGradient direction\nFrom Color\nPurple\nStone\nbottom\nfrom-red-950\n1e-950\nReady to ship?\nOnce the preview fels right:\nAvatar Size\nLauncher border ②\nAllow full screen\nUse Get embed code to copythe full <script> tag\n0\n0\n9\nPaste it into your site layout – usuall just before </body> -so it loads\nafter primary content.\nRe-use the same config across environments, or export/import variants f\ndev, staging and production.",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "zijus-chat-ui",
+              "weight": 0.8
+            },
+            {
+              "word": "title",
+              "weight": 0.8
+            },
+            {
+              "word": "widget",
+              "weight": 0.8
+            },
+            {
+              "word": "drizinn",
+              "weight": 0.8
+            },
+            {
+              "word": "bot",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/chat_conversation_ui.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "c6e0d10596ef73895fddf130841c50657934ce93816b658c8aec1666d7f253ea",
+          "sourceBytes": 812225,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 812225,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "0\n0\n0\nG Zijus – Home\n←\nC\nzijus.com/zijus-chat-ui\n☆\n品 Incognito (2)\nNew Chrome available\nWidget anatomy\nzijus\nPlatform .\nOfferings .\nDrizinn\nZijjus AI\ne\nx\nText & first impression\nmessages\nHow may I help you?\nHow your bot introduces itself and what users see when the widget opens.\nHeader- gradients, text color, avatar size and fullscreen toggle.\nWidget Title\nSubtitle\nChat area – chat background, bubble colors, radius and padding.\nChat options - attachments, mic and input hint text.\nZijus AI\nHow may I help you?\nFooter & privacy- privacy URL for compliance & transparency.\nDefault Bot Message\nSlot Messages (quick replies)\nHi there! I'm an Al assistant - ask me anything,\n+ Add quick reply\nand I'll do my best to help you out!\nDesign tips\nA few patterns that tend to work wwell:\nContrast the header, Pick a strong gradient for the header and a calmer\nChat Background so messages stay readable.\nKeep the first m\nessage clear. Use Default Bot Message + Slot\nHi there! I'm an Al assistant - ask me anything, and I'Il do\n200\n600\n950\nMessages to highlight 2–3 things the agent is great at (e.g \"Help me\nHeader\nRed\nmy best to help you out!\nget started\",\n, \"Check my order\", \"Create a support\nControls the top bar - icon background, gradients a\ns and avatar size\nOrange\nticket\").\nHe:\nYellow\nUse quick replies. They reduce typing friction and gently steer users into\nIcon Background\nAsk me\nsupported flows.\nGreen\nbg-slate-950\nBlue\nRespect privacy. Always set a Privacy URL ifthe agent touches custom\noperational or internal data.\n9\n↑\nIndigo\nGradient direction\nFrom Color\nPurple\nStone\nbottom\nfrom-red-950\n1e-950\nReady to ship?\nOnce the preview fels right:\nAvatar Size\nLauncher border ②\nAllow full screen\nUse Get embed code to copythe full <script> tag\n0\n0\n9\nPaste it into your site layout – usuall just before </body> -so it loads\nafter primary content.\nRe-use the same config across environments, or export/import variants f\ndev, staging and production.",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "zijus-chat-ui",
+              "weight": 0.8
+            },
+            {
+              "word": "title",
+              "weight": 0.8
+            },
+            {
+              "word": "widget",
+              "weight": 0.8
+            },
+            {
+              "word": "drizinn",
+              "weight": 0.8
+            },
+            {
+              "word": "bot",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/financial_report.xlsx": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/financial_report.xlsx",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/financial_report.xlsx] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/financial_report.xlsx",
+        "mediaType": "text",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "invariants": {
+          "sha256": "c3f17156ab7c192571ecfc742e88c16a4b7243a4d4b4a420fcb68dec44e10196",
+          "sourceBytes": 83418,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 83418,
+          "textStats": {
+            "charCount": 79493,
+            "encoding": "UTF-8",
+            "lineCount": 633,
+            "wordCount": 14539
+          },
+          "magika": {
+            "group": "text",
+            "label": "xlsx",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.xlsx",
+              "name": "xlsx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "segment country",
+              "weight": 0.8
+            },
+            {
+              "word": "2014-01-01",
+              "weight": 0.8
+            },
+            {
+              "word": "product discount",
+              "weight": 0.8
+            },
+            {
+              "word": "midmarket",
+              "weight": 0.8
+            },
+            {
+              "word": "mexico",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/financial_report.xlsx",
+        "mediaType": "text",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "invariants": {
+          "sha256": "c3f17156ab7c192571ecfc742e88c16a4b7243a4d4b4a420fcb68dec44e10196",
+          "sourceBytes": 83418,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 83418,
+          "textStats": {
+            "charCount": 79493,
+            "encoding": "UTF-8",
+            "lineCount": 633,
+            "wordCount": 14539
+          },
+          "magika": {
+            "group": "text",
+            "label": "xlsx",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.xlsx",
+              "name": "xlsx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "segment country",
+              "weight": 0.8
+            },
+            {
+              "word": "2014-01-01",
+              "weight": 0.8
+            },
+            {
+              "word": "product discount",
+              "weight": 0.8
+            },
+            {
+              "word": "midmarket",
+              "weight": 0.8
+            },
+            {
+              "word": "mexico",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/project_demo_slides.pptx": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/project_demo_slides.pptx",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/project_demo_slides.pptx] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/project_demo_slides.pptx",
+        "mediaType": "text",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "invariants": {
+          "sha256": "15ed43c937946eeb5094b8730be3ac7707aff22c8bf2f4b92d64b2a6ba6c7fa7",
+          "sourceBytes": 12920214,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 12920214,
+          "textStats": {
+            "charCount": 12318902,
+            "encoding": "UTF-8",
+            "lineCount": 104638,
+            "wordCount": 2232234
+          },
+          "magika": {
+            "group": "text",
+            "label": "pptx",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.pptx",
+              "name": "pptx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "drones",
+              "weight": 0.8
+            },
+            {
+              "word": "muthusamy",
+              "weight": 0.8
+            },
+            {
+              "word": "solar-powered",
+              "weight": 0.8
+            },
+            {
+              "word": "development",
+              "weight": 0.8
+            },
+            {
+              "word": "crime",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/project_demo_slides.pptx",
+        "mediaType": "text",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "invariants": {
+          "sha256": "15ed43c937946eeb5094b8730be3ac7707aff22c8bf2f4b92d64b2a6ba6c7fa7",
+          "sourceBytes": 12920214,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 12920214,
+          "textStats": {
+            "charCount": 12318902,
+            "encoding": "UTF-8",
+            "lineCount": 104638,
+            "wordCount": 2232234
+          },
+          "magika": {
+            "group": "text",
+            "label": "pptx",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.pptx",
+              "name": "pptx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "drones",
+              "weight": 0.8
+            },
+            {
+              "word": "muthusamy",
+              "weight": 0.8
+            },
+            {
+              "word": "solar-powered",
+              "weight": 0.8
+            },
+            {
+              "word": "development",
+              "weight": 0.8
+            },
+            {
+              "word": "crime",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -3689,7 +5339,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "微软",
+              "weight": 0.8
+            },
+            {
+              "word": "半透明效果",
+              "weight": 0.8
+            },
+            {
+              "word": "支持",
+              "weight": 0.8
+            },
+            {
+              "word": "个人项目",
+              "weight": 0.8
+            },
+            {
+              "word": "Google",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -3775,7 +5446,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "微软",
+              "weight": 0.8
+            },
+            {
+              "word": "半透明效果",
+              "weight": 0.8
+            },
+            {
+              "word": "支持",
+              "weight": 0.8
+            },
+            {
+              "word": "个人项目",
+              "weight": 0.8
+            },
+            {
+              "word": "Google",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -3815,7 +5507,7 @@
             "hasOcr": false,
             "hasAsr": false,
             "hasLrc": false,
-            "ocrStatus": "empty",
+            "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
             "lrcStatus": "unsupported",
             "ocrText": null,
@@ -3901,7 +5593,7 @@
             "hasOcr": false,
             "hasAsr": false,
             "hasLrc": false,
-            "ocrStatus": "empty",
+            "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
             "lrcStatus": "unsupported",
             "ocrText": null,
@@ -3967,7 +5659,7 @@
       "truth": {
         "relativePath": "tests/work-folder/multimodal-samples/sample_lyrics.lrc",
         "mediaType": "lyrics",
-        "mimeType": "application/octet-stream",
+        "mimeType": "text/plain",
         "invariants": {
           "sha256": "9a9c4dc6dbd929407b2deb4a73437d82b2dd1a24a02cf17e57bbda4fe8135343",
           "sourceBytes": 475,
@@ -3993,13 +5685,13 @@
             "hasThumbnail": false,
             "hasOcr": false,
             "hasAsr": false,
-            "hasLrc": true,
+            "hasLrc": false,
             "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
-            "lrcStatus": "success",
+            "lrcStatus": "unsupported",
             "ocrText": null,
             "asrText": null,
-            "lrcText": "[ti:萤火之歌]\n[ar:Firefly AI]\n[al:智能文件夹测试原声]\n[by:Firefly Team]\n[00:00.00]萤火之歌 - Firefly AI Folder Theme\n[00:02.50]词曲：智能编曲系统\n[00:05.10]在数据的海洋中闪烁微光\n[00:09.30]每一次检索都有方向\n[00:14.20]智能分类让混乱归位\n[00:18.80]点亮属于你的文件空间\n[00:23.50]萤火点点 汇聚成星河\n[00:28.00]本地私密 安全而从容\n[00:32.80]无论未来去往何方\n[00:37.50]记忆永不迷航"
+            "lrcText": null
           },
           "workflowState": {
             "state": "未归档",
@@ -4047,13 +5739,34 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "萤火点点",
+              "weight": 0.8
+            },
+            {
+              "word": "智能文件夹",
+              "weight": 0.8
+            },
+            {
+              "word": "词曲",
+              "weight": 0.8
+            },
+            {
+              "word": "Theme",
+              "weight": 0.8
+            },
+            {
+              "word": "文件空间",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
         "relativePath": "tests/work-folder/multimodal-samples/sample_lyrics.lrc",
         "mediaType": "lyrics",
-        "mimeType": "application/octet-stream",
+        "mimeType": "text/plain",
         "invariants": {
           "sha256": "9a9c4dc6dbd929407b2deb4a73437d82b2dd1a24a02cf17e57bbda4fe8135343",
           "sourceBytes": 475,
@@ -4079,13 +5792,13 @@
             "hasThumbnail": false,
             "hasOcr": false,
             "hasAsr": false,
-            "hasLrc": true,
+            "hasLrc": false,
             "ocrStatus": "unsupported",
             "asrStatus": "unsupported",
-            "lrcStatus": "success",
+            "lrcStatus": "unsupported",
             "ocrText": null,
             "asrText": null,
-            "lrcText": "[ti:萤火之歌]\n[ar:Firefly AI]\n[al:智能文件夹测试原声]\n[by:Firefly Team]\n[00:00.00]萤火之歌 - Firefly AI Folder Theme\n[00:02.50]词曲：智能编曲系统\n[00:05.10]在数据的海洋中闪烁微光\n[00:09.30]每一次检索都有方向\n[00:14.20]智能分类让混乱归位\n[00:18.80]点亮属于你的文件空间\n[00:23.50]萤火点点 汇聚成星河\n[00:28.00]本地私密 安全而从容\n[00:32.80]无论未来去往何方\n[00:37.50]记忆永不迷航"
+            "lrcText": null
           },
           "workflowState": {
             "state": "未归档",
@@ -4133,7 +5846,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "萤火点点",
+              "weight": 0.8
+            },
+            {
+              "word": "智能文件夹",
+              "weight": 0.8
+            },
+            {
+              "word": "词曲",
+              "weight": 0.8
+            },
+            {
+              "word": "Theme",
+              "weight": 0.8
+            },
+            {
+              "word": "文件空间",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -4146,7 +5880,7 @@
       "truth": {
         "relativePath": "tests/work-folder/multimodal-samples/sample_speech_audio.wav",
         "mediaType": "audio",
-        "mimeType": "application/octet-stream",
+        "mimeType": "audio/wav",
         "invariants": {
           "sha256": "61b976106f41e86c4058482d1f291919c921d0b6492f7603b9264c5c4883b55c",
           "sourceBytes": 798764,
@@ -4226,13 +5960,34 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "音色库",
+              "weight": 0.8
+            },
+            {
+              "word": "二进制",
+              "weight": 0.8
+            },
+            {
+              "word": "你好",
+              "weight": 0.8
+            },
+            {
+              "word": "于红贝",
+              "weight": 0.8
+            },
+            {
+              "word": "成功",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
         "relativePath": "tests/work-folder/multimodal-samples/sample_speech_audio.wav",
         "mediaType": "audio",
-        "mimeType": "application/octet-stream",
+        "mimeType": "audio/wav",
         "invariants": {
           "sha256": "61b976106f41e86c4058482d1f291919c921d0b6492f7603b9264c5c4883b55c",
           "sourceBytes": 798764,
@@ -4312,7 +6067,462 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "音色库",
+              "weight": 0.8
+            },
+            {
+              "word": "二进制",
+              "weight": 0.8
+            },
+            {
+              "word": "你好",
+              "weight": 0.8
+            },
+            {
+              "word": "于红贝",
+              "weight": 0.8
+            },
+            {
+              "word": "成功",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/scanned_receipt_en.jpg": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/scanned_receipt_en.jpg",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/scanned_receipt_en.jpg] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/scanned_receipt_en.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "c5995745cc13c8570fe0914567124d65e29df3ea4dd91713badb9e7217bc2db1",
+          "sourceBytes": 124971,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 124971,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "tan woon vann\nMR D.I.Y. (JHOR) SDN BHD\n(CO.REG :933109-X)\nLOT 1851-A & 1851-B， JALAN KPB 6.\nKAWASAN PERINDUSTRIAN BALAKONG.\n43300 SERI KEMBANGAN, SELANGOR\n(MR DIY TESCO TERBAU)\n-INVOICE-\nCHOPPING B0ARD 35.5×25.5CM 803M#\nEZ10HD05- 24\n8970669\n1X 19.00 19.00\nAIR PRESSURE SPRAYER SX-575-1 1.5L\nHC03-7 - 15\n9066468\n1X 8,02\n8.02\nWAXCO WINDSHILED CLEANER-120ML\nWA14-3A- 48\n9557031100236\n1 X 3.02 3.02\nBOPP TAPE 48MM*10OM CLEAR\nFZ-04 - 36\n6935818350846\n1X 3.88 3.88\nItem(s) : 4\nQty(s) : 4\nTOTAL\nRM 33.92\nROUNDING ADJUSTME\n-RM 0.02\n33.90\nTOTAL ROUNDED\nRM 33.90\nCASH\nRM 50.00\nCHANGE\nRM  16.10\n一本\n12-01-19 21:13 SH01 ZK09\nT4R000027830\nOPERATOR TRAINEE CASHIER\nEXCHANGE ARE ALLOWED WITHIN\n7 DAYS WITH RECEIPT.\nSTRICTLY NO CASH REFUND.",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "933109-x",
+              "weight": 0.8
+            },
+            {
+              "word": "balakong",
+              "weight": 0.8
+            },
+            {
+              "word": "waxco",
+              "weight": 0.8
+            },
+            {
+              "word": "sprayer",
+              "weight": 0.8
+            },
+            {
+              "word": "chopping",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/scanned_receipt_en.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "c5995745cc13c8570fe0914567124d65e29df3ea4dd91713badb9e7217bc2db1",
+          "sourceBytes": 124971,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 124971,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "tan woon vann\nMR D.I.Y. (JHOR) SDN BHD\n(CO.REG :933109-X)\nLOT 1851-A & 1851-B， JALAN KPB 6.\nKAWASAN PERINDUSTRIAN BALAKONG.\n43300 SERI KEMBANGAN, SELANGOR\n(MR DIY TESCO TERBAU)\n-INVOICE-\nCHOPPING B0ARD 35.5×25.5CM 803M#\nEZ10HD05- 24\n8970669\n1X 19.00 19.00\nAIR PRESSURE SPRAYER SX-575-1 1.5L\nHC03-7 - 15\n9066468\n1X 8,02\n8.02\nWAXCO WINDSHILED CLEANER-120ML\nWA14-3A- 48\n9557031100236\n1 X 3.02 3.02\nBOPP TAPE 48MM*10OM CLEAR\nFZ-04 - 36\n6935818350846\n1X 3.88 3.88\nItem(s) : 4\nQty(s) : 4\nTOTAL\nRM 33.92\nROUNDING ADJUSTME\n-RM 0.02\n33.90\nTOTAL ROUNDED\nRM 33.90\nCASH\nRM 50.00\nCHANGE\nRM  16.10\n一本\n12-01-19 21:13 SH01 ZK09\nT4R000027830\nOPERATOR TRAINEE CASHIER\nEXCHANGE ARE ALLOWED WITHIN\n7 DAYS WITH RECEIPT.\nSTRICTLY NO CASH REFUND.",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "933109-x",
+              "weight": 0.8
+            },
+            {
+              "word": "balakong",
+              "weight": 0.8
+            },
+            {
+              "word": "waxco",
+              "weight": 0.8
+            },
+            {
+              "word": "sprayer",
+              "weight": 0.8
+            },
+            {
+              "word": "chopping",
+              "weight": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/vat_invoice_cn.jpg": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/vat_invoice_cn.jpg",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/vat_invoice_cn.jpg] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/vat_invoice_cn.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "eeaeb5810e1f1218901a90474b5056d09e768b0121a8f2927c74102cafe64816",
+          "sourceBytes": 206878,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 206878,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "用发票\n12270808\n4400154130\n广东增\nNo\n个复票\n12270808\n4400154130\n2016年06月12日\n开票日期\n四家机长学局\n806303>*2**511580-3>0>1>4*2\nE\n密\n77761-0><>4/*75739/27+28<>4\n称\n市购机汇网络有限公司\n*>35+4/4751//>*815/<4+3>4-3\n购\n38859\n码\n纳税人识别号\n*5*645861-0/<>75<61-+8/4<06\n买\n新浦民池大道聚活特技大服A120T07B5-23806606\n电话\n区\n方\n公司菜圳园岭支行40\n00024709\n额\n开户行及账号\n国工向银行股份有限\n额\n税率\n税\n单价\n全\n单位\n数量\n规格型号\n1089.02\n资物或应税劳务、服务名称\n6405.98\n17%\n1281.1965812\n个\n5\n小米Max 全网通标准版 3GB内存\n小米Max\n32GB ROH 银色移动联通电信4G手\n-1.45\n-8.55\n17%\n机\n折扣（0.133%）\n￥1087.5\n6397.4\n计\n合\n￥7485.00\n(小写)\n证\n柒仟肆佰捌拾伍圆整\n价税合计（大写）\ndd42981458759(00001,19696433787)\n广州晶东贸易有限公司\n备\n有\n销\n名\n称：\n91440101664041243T\n纳税人识别号：\n售\n广州市黄埔区九龙镇九龙工业限风属三横路99号66215500\n地址、电话：\n注\n方\n工行北京路支行3602000919200384952\n开户行及账号：\n发票专用\n复核：张雪\n开票人：\n陈秋燕\n销售\n收款人：王梅\n(5)\nC\n(5)",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "购机",
+              "weight": 0.8
+            },
+            {
+              "word": "小米Max",
+              "weight": 0.8
+            },
+            {
+              "word": "广东",
+              "weight": 0.8
+            },
+            {
+              "word": "银色移动",
+              "weight": 0.8
+            }
+          ]
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/vat_invoice_cn.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "eeaeb5810e1f1218901a90474b5056d09e768b0121a8f2927c74102cafe64816",
+          "sourceBytes": 206878,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 206878,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.95
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "用发票\n12270808\n4400154130\n广东增\nNo\n个复票\n12270808\n4400154130\n2016年06月12日\n开票日期\n四家机长学局\n806303>*2**511580-3>0>1>4*2\nE\n密\n77761-0><>4/*75739/27+28<>4\n称\n市购机汇网络有限公司\n*>35+4/4751//>*815/<4+3>4-3\n购\n38859\n码\n纳税人识别号\n*5*645861-0/<>75<61-+8/4<06\n买\n新浦民池大道聚活特技大服A120T07B5-23806606\n电话\n区\n方\n公司菜圳园岭支行40\n00024709\n额\n开户行及账号\n国工向银行股份有限\n额\n税率\n税\n单价\n全\n单位\n数量\n规格型号\n1089.02\n资物或应税劳务、服务名称\n6405.98\n17%\n1281.1965812\n个\n5\n小米Max 全网通标准版 3GB内存\n小米Max\n32GB ROH 银色移动联通电信4G手\n-1.45\n-8.55\n17%\n机\n折扣（0.133%）\n￥1087.5\n6397.4\n计\n合\n￥7485.00\n(小写)\n证\n柒仟肆佰捌拾伍圆整\n价税合计（大写）\ndd42981458759(00001,19696433787)\n广州晶东贸易有限公司\n备\n有\n销\n名\n称：\n91440101664041243T\n纳税人识别号：\n售\n广州市黄埔区九龙镇九龙工业限风属三横路99号66215500\n地址、电话：\n注\n方\n工行北京路支行3602000919200384952\n开户行及账号：\n发票专用\n复核：张雪\n开票人：\n陈秋燕\n销售\n收款人：王梅\n(5)\nC\n(5)",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": [
+            {
+              "word": "购机",
+              "weight": 0.8
+            },
+            {
+              "word": "小米Max",
+              "weight": 0.8
+            },
+            {
+              "word": "广东",
+              "weight": 0.8
+            },
+            {
+              "word": "银色移动",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -4405,7 +6615,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "增值税专用发票",
+              "weight": 0.8
+            },
+            {
+              "word": "91110108MA01XXXXX",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "加速",
+              "weight": 0.8
+            },
+            {
+              "word": "配套引擎",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -4491,7 +6722,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "增值税专用发票",
+              "weight": 0.8
+            },
+            {
+              "word": "91110108MA01XXXXX",
+              "weight": 0.8
+            },
+            {
+              "word": "深圳市萤火",
+              "weight": 0.8
+            },
+            {
+              "word": "加速",
+              "weight": 0.8
+            },
+            {
+              "word": "配套引擎",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -4514,9 +6766,9 @@
         },
         "observations": {
           "language": "en",
-          "fileSize": 947,
+          "fileSize": 931,
           "textStats": {
-            "charCount": 947,
+            "charCount": 931,
             "encoding": "UTF-8",
             "lineCount": 17,
             "wordCount": 121
@@ -4561,7 +6813,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "Created Locally",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -4584,7 +6836,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "spec-2026-search-01",
+              "weight": 0.8
+            },
+            {
+              "word": "architecture",
+              "weight": 0.8
+            },
+            {
+              "word": "dual-track",
+              "weight": 0.8
+            },
+            {
+              "word": "document",
+              "weight": 0.8
+            },
+            {
+              "word": "requirements",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -4600,9 +6873,9 @@
         },
         "observations": {
           "language": "en",
-          "fileSize": 947,
+          "fileSize": 931,
           "textStats": {
-            "charCount": 947,
+            "charCount": 931,
             "encoding": "UTF-8",
             "lineCount": 17,
             "wordCount": 121
@@ -4647,7 +6920,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "Created Locally",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -4670,7 +6943,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "spec-2026-search-01",
+              "weight": 0.8
+            },
+            {
+              "word": "architecture",
+              "weight": 0.8
+            },
+            {
+              "word": "dual-track",
+              "weight": 0.8
+            },
+            {
+              "word": "document",
+              "weight": 0.8
+            },
+            {
+              "word": "requirements",
+              "weight": 0.8
+            }
+          ]
         }
       }
     },
@@ -4740,7 +7034,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "ローカル作成",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -4763,7 +7057,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "东京",
+              "weight": 0.8
+            },
+            {
+              "word": "AI技术",
+              "weight": 0.8
+            },
+            {
+              "word": "量子化",
+              "weight": 0.8
+            },
+            {
+              "word": "神田",
+              "weight": 0.8
+            },
+            {
+              "word": "高速",
+              "weight": 0.8
+            }
+          ]
         }
       },
       "runtime": {
@@ -4826,7 +7141,7 @@
             },
             {
               "code": "builtin.created_locally",
-              "name": "ローカル作成",
+              "name": "本地创建",
               "confidence": 0.9,
               "viaParentCode": "builtin.file_source"
             },
@@ -4849,7 +7164,28 @@
               "viaParentCode": "builtin.language_segmentation"
             }
           ],
-          "keywords": []
+          "keywords": [
+            {
+              "word": "东京",
+              "weight": 0.8
+            },
+            {
+              "word": "AI技术",
+              "weight": 0.8
+            },
+            {
+              "word": "量子化",
+              "weight": 0.8
+            },
+            {
+              "word": "神田",
+              "weight": 0.8
+            },
+            {
+              "word": "高速",
+              "weight": 0.8
+            }
+          ]
         }
       }
     }

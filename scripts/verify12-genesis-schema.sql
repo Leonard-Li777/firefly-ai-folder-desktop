@@ -69,7 +69,7 @@
   CREATE TABLE IF NOT EXISTS workspace_directories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,         -- 目录实体唯一标识
     workspace_id INTEGER NOT NULL,               -- 所属根工作区ID
-    path TEXT NOT NULL UNIQUE,                    -- 目录完整物理路径
+    path TEXT NOT NULL UNIQUE COLLATE NOCASE,     -- 目录完整物理路径（COLLATE NOCASE 纵深防重复行）
     name TEXT NOT NULL,                          -- 目录显示名称
     context_analysis TEXT,                       -- 目录上下文分析结果 (JSON)
     is_analyzed BOOLEAN NOT NULL DEFAULT 0,      -- 是否已完成目录级分析
@@ -200,8 +200,34 @@
 
   -- 7. 用户动态标签维度体系表（仅 expanded/_ext.* 与 user 手建标签；builtin.*/omw.* 由 Omni 语义包托管）
   CREATE TABLE IF NOT EXISTS file_tags_private (
-    code               TEXT PRIMARY KEY,              -- 语言无关稳定标识 (如 _ext.topic.xxx, user.custom)
-    name               TEXT NOT NULL,                 -- 当前语言本地化显示名
+    code               TEXT PRIMARY KEY CHECK (
+                         code = lower(code)
+                         AND trim(code) = code
+                         AND code NOT GLOB '* *'
+                         AND code NOT GLOB '*.'
+                         AND code NOT GLOB '*..*'
+                         AND (code GLOB '_ext.*' OR code GLOB 'user.*' OR code GLOB 'custom.*')
+                         AND code NOT GLOB 'omw.*'
+                         AND code NOT GLOB 'hownet.*'
+                         AND code NOT GLOB 'builtin.*'
+                         AND code NOT GLOB 'dim.*'
+                         AND code NOT GLOB '*[^ -~]*'
+                         AND code != ''
+                       ),                             -- 语言无关稳定标识 (如 _ext.topic.xxx, user.custom)
+    name               TEXT NOT NULL CHECK (trim(name) != ''), -- 创建时原始字面值 (origin_label)，永不覆写
+    origin_locale      TEXT NOT NULL DEFAULT 'und' CHECK (
+                         origin_locale = 'und'
+                         OR (
+                           lower(origin_locale) != 'und'
+                           AND lower(origin_locale) NOT GLOB 'und-*'
+                           AND origin_locale NOT GLOB '[0-9]*'
+                           AND length(origin_locale) BETWEEN 2 AND 16
+                           AND origin_locale NOT GLOB '*[^A-Za-z0-9-]*'
+                           AND origin_locale NOT GLOB '-*'
+                           AND origin_locale NOT GLOB '*-'
+                           AND origin_locale NOT GLOB '*--*'
+                         )
+                       ),                             -- BCP 47 语种标签（如 zh-CN / en-US / es-419）或严格小写 'und'（仅允许 'und' → 具体语种单调升级一次）
     parent_codes       TEXT NOT NULL DEFAULT '[]',    -- JSON 数组，记录所有直接父节点的 code (支持多父 DAG)
 
     source             TEXT NOT NULL DEFAULT 'user'
@@ -212,6 +238,8 @@
     sync_status        INTEGER NOT NULL DEFAULT 0,    -- 同步状态: 0-待同步, 1-同步中, 2-已同步
     meta               TEXT NOT NULL DEFAULT '{}'     -- JSON 元数据: isRuleSubdivision, isMultiSelect, color, icon 等（注：isDimension 标志位已废除，PRD-0060 v2.2；isPanDimension 真实存活在策略表 metadata.flag 域，非 file_tags.meta）
   );
+  CREATE INDEX IF NOT EXISTS idx_file_tags_private_name
+    ON file_tags_private(name COLLATE NOCASE);
 
   -- 8. 受控别名本地镜像单表（Issue 02：取代原 10 张动态拼名分表，物理免疫 _ext/user 污染）。
   -- 权威 spec §B L325-344：locale 作为普通列，WITHOUT ROWID + 受控前缀 CHECK + 三索引；
@@ -219,7 +247,13 @@
   CREATE TABLE IF NOT EXISTS tag_aliases (
     locale       TEXT NOT NULL,
     tag_code     TEXT NOT NULL CHECK (
-                   tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*'
+                   tag_code != ''
+                   AND tag_code = lower(tag_code)
+                   AND tag_code NOT GLOB '* *'
+                   AND tag_code NOT GLOB '*.'
+                   AND tag_code NOT GLOB '*..*'
+                   AND (tag_code GLOB 'omw.*' OR tag_code GLOB 'hownet.*' OR tag_code GLOB 'builtin.*')
+                   AND tag_code NOT GLOB '*[^ -~]*'
                  ),
     lemma        TEXT NOT NULL CHECK (lemma != ''),
     is_canonical INTEGER NOT NULL DEFAULT 0 CHECK (is_canonical IN (0, 1)),
@@ -448,6 +482,43 @@
   CREATE INDEX IF NOT EXISTS idx_fvc_fp_start
   ON file_video_chunks(file_fingerprint, start_sec, chunk_index, end_sec, rep_pts_sec);
 
+  -- 16.5b 视频切片时间轴标签独立存储表（Code-First v1.8.2：去 tag_name 物化列、WITHOUT ROWID 聚簇主键）
+  CREATE TABLE IF NOT EXISTS file_chunk_tags (
+    file_fingerprint   TEXT NOT NULL,
+    chunk_index        INTEGER NOT NULL CHECK (chunk_index >= 0),
+    tag_code           TEXT NOT NULL CHECK (
+                         tag_code = lower(tag_code)
+                         AND tag_code NOT GLOB '* *'
+                         AND tag_code NOT GLOB '*[^ -~]*'
+                         AND tag_code != ''
+                       ),
+    via_parent_code    TEXT NOT NULL DEFAULT '' CHECK (
+                         via_parent_code = ''
+                         OR (
+                           via_parent_code = lower(via_parent_code)
+                           AND via_parent_code NOT GLOB '* *'
+                           AND via_parent_code NOT GLOB '*[^ -~]*'
+                         )
+                       ),
+    confidence         REAL NOT NULL DEFAULT 0.0 CHECK (confidence >= 0.0 AND confidence <= 1.0),
+    source             TEXT NOT NULL DEFAULT 'visual' CHECK (
+                         source = lower(trim(source))
+                         AND source != ''
+                         AND source NOT GLOB '* *'
+                         AND source NOT GLOB '*[^ -~]*'
+                       ),
+    start_sec          REAL NOT NULL DEFAULT 0.0 CHECK (start_sec >= 0.0),
+    end_sec            REAL NOT NULL DEFAULT 0.0 CHECK (end_sec >= start_sec),
+    FOREIGN KEY (file_fingerprint) REFERENCES files(file_fingerprint) ON DELETE CASCADE,
+    PRIMARY KEY (file_fingerprint, chunk_index, tag_code, via_parent_code, source)
+  ) WITHOUT ROWID;
+
+  CREATE INDEX IF NOT EXISTS idx_file_chunk_tags_fp_time
+  ON file_chunk_tags(file_fingerprint, start_sec, chunk_index);
+
+  CREATE INDEX IF NOT EXISTS idx_file_chunk_tags_tag_code
+  ON file_chunk_tags(tag_code);
+
   -- 16.6 视频宏观时间片段切片分析作业调度表 (Genesis V1 创世基线 - 读时派生升维版)
   -- [DB-14] 建表 + 三个索引统一来自 GENESIS_FILE_VIDEO_SEGMENTS_DDL 单一事实源（严禁在此再写第二份字面量）。
   
@@ -673,7 +744,12 @@
   -- 模型 B 已全量落地：业务写入方统一经 ensureTagPath 取 path_id，读方 JOIN tag_paths / tag_path_ancestors。
   CREATE TABLE IF NOT EXISTS tag_paths (
     path_id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    leaf_code       TEXT NOT NULL CHECK (leaf_code NOT GLOB '*[^ -~]*' AND leaf_code != ''),
+    leaf_code       TEXT NOT NULL CHECK (
+                      leaf_code = lower(leaf_code)
+                      AND leaf_code NOT GLOB '* *'
+                      AND leaf_code NOT GLOB '*[^ -~]*'
+                      AND leaf_code != ''
+                    ),
     via_parent_code TEXT NOT NULL DEFAULT '',
     code_path       TEXT NOT NULL UNIQUE CHECK (substr(code_path, 1, 1) = '/' AND length(code_path) > 1 AND substr(code_path, length(code_path), 1) <> '/' AND instr(code_path, '//') = 0),
     depth           INTEGER NOT NULL CHECK (depth >= 1)
@@ -682,7 +758,12 @@
   -- tag_path_ancestors 闭包表：ancestor_code → 挂载该祖先的所有 path_id，供子树筛选与切语言补译。
   -- WITHOUT ROWID + (ancestor_code, path_id) 主键，风格对齐权威 spec §B L293。
   CREATE TABLE IF NOT EXISTS tag_path_ancestors (
-    ancestor_code TEXT NOT NULL,
+    ancestor_code TEXT NOT NULL CHECK (
+                    ancestor_code = lower(ancestor_code)
+                    AND ancestor_code NOT GLOB '* *'
+                    AND ancestor_code NOT GLOB '*[^ -~]*'
+                    AND ancestor_code != ''
+                  ),
     path_id       INTEGER NOT NULL REFERENCES tag_paths(path_id) ON DELETE CASCADE,
     PRIMARY KEY (ancestor_code, path_id)
   ) WITHOUT ROWID;
@@ -742,6 +823,9 @@
   CREATE INDEX IF NOT EXISTS idx_workspace_files_ws_fp ON workspace_files(workspace_id, file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fp_ws ON workspace_files(file_fingerprint, workspace_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_id ON workspace_files(directory_id);
+  -- ADR-0086 目录画像子树聚合与受控标签筛选覆盖索引（覆盖 is_ignored/is_analyzed/mtime_ms/id）
+  CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_state_mtime
+    ON workspace_files(directory_id, is_ignored, is_analyzed, mtime_ms DESC, id ASC);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint ON workspace_files(file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint_analyzed ON workspace_files(file_fingerprint, is_analyzed);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_path ON workspace_files(path);
@@ -761,7 +845,6 @@
   CREATE INDEX IF NOT EXISTS idx_workspaces_bound_wf ON workspaces(bound_workflow_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_directories_bound_wf ON workspace_directories(bound_workflow_id);
   CREATE INDEX IF NOT EXISTS idx_local_workflows_persona ON local_workflows(persona);
-  CREATE INDEX IF NOT EXISTS idx_file_tags_private_name ON file_tags_private(name);
   CREATE INDEX IF NOT EXISTS idx_file_tags_private_source ON file_tags_private(source);
 
   -- 模型 B 覆盖索引（Spec §B L320-323）：path_id 前导命中子树闭包，tag_code 前导命中标签反查，
@@ -873,7 +956,7 @@
   
   -- 27. 内容标签文本向量本地缓存表 (Phase 2：按档位与维度隔离，严禁上传云端)
   CREATE TABLE IF NOT EXISTS tag_embeddings (
-    tag_key                     TEXT NOT NULL,
+    tag_key                     TEXT NOT NULL, -- 等价 tag_code（tag_key === tag_code，纯本地向量缓存，不重命名）
     embedding_profile           TEXT NOT NULL,
     embedding_dim               INTEGER NOT NULL,
     vector_blob                 BLOB NOT NULL,
@@ -892,7 +975,7 @@
     cluster_path_json           TEXT,
     naming_tier                 TEXT NOT NULL,
     centroid_blob               BLOB,
-    member_tag_keys_json        TEXT NOT NULL,
+    member_tag_keys_json        TEXT NOT NULL, -- 成员 tag_key 数组（tag_key === tag_code，纯本地聚类快照，不重命名）
     embedding_profile           TEXT NOT NULL,
     updated_at                  INTEGER NOT NULL,
     PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
