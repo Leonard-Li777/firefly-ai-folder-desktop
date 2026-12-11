@@ -692,7 +692,7 @@
     "de-DE": "Die Dateiinformationen wurden im Arbeitsbereich nicht gefunden",
     "fr-FR": "Les informations du fichier sont introuvables dans l'espace de travail",
     "ko-KR": "작업공간에서 파일정보를 찾을 수 없습니다",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(10064-10081)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(11633-11650)"],
     "$id": 7671,
     "$reviewed": {
       "ar-EG": "8b5652ef",
@@ -716,7 +716,7 @@
     "de-DE": "Nicht unterstütztes Bildformat",
     "fr-FR": "Format d'image non pris en charge",
     "ko-KR": "지원되지 않는 이미지 형식",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(10444-10456)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(12013-12025)"],
     "$id": 22246,
     "$reviewed": {
       "ar-EG": "1ae4890f",
@@ -740,7 +740,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(16835-16843)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(18404-18412)"],
     "$id": 10180,
     "$reviewed": {
       "ar-EG": "520e392b",
@@ -765,8 +765,8 @@
     "fr-FR": "Service de nettoyage de fichiers non initialisé",
     "ko-KR": "파일 정리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(16996-17010)",
-      "src/electron/main/ipc-handlers/misc.ts(17510-17524)"
+      "src/electron/main/ipc-handlers/misc.ts(18565-18579)",
+      "src/electron/main/ipc-handlers/misc.ts(19079-19093)"
     ],
     "$id": 7673,
     "$reviewed": {
@@ -792,8 +792,8 @@
     "fr-FR": "Base de données non connectée",
     "ko-KR": "데이터베이스가 연결되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(18054-18064)",
-      "src/electron/main/ipc-handlers/misc.ts(18462-18472)"
+      "src/electron/main/ipc-handlers/misc.ts(19623-19633)",
+      "src/electron/main/ipc-handlers/misc.ts(20031-20041)"
     ],
     "$id": 7674,
     "$reviewed": {
@@ -818,7 +818,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen",
     "fr-FR": "La connexion réseau a échoué",
     "ko-KR": "네트워크 연결 실패",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(19619-19629)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(21188-21198)"],
     "$id": 10181,
     "$reviewed": {
       "ar-EG": "04f33545",
@@ -832,30 +832,6 @@
       "ru-RU": "7442321d"
     }
   },
-  "仅允许 http: 和 https: 协议": {
-    "en-US": "Only http: and https: protocols are allowed",
-    "es-ES": "Sólo se permiten los protocolos http: y https:",
-    "ar-EG": "يُسمح فقط ببروتوكولات http: وhttps:",
-    "pt-PT": "Somente protocolos http: e https: são permitidos",
-    "ru-RU": "Разрешены только протоколы http: и https:.",
-    "ja-JP": "http: および https: プロトコルのみが許可されます",
-    "de-DE": "Es sind nur die Protokolle http: und https: zulässig",
-    "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
-    "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(26218-26243)"],
-    "$id": 10182,
-    "$reviewed": {
-      "ar-EG": "40d1700d",
-      "de-DE": "c94309dc",
-      "en-US": "6b96c26a",
-      "es-ES": "225ba27b",
-      "fr-FR": "9f97b44b",
-      "ja-JP": "ee8f54e6",
-      "ko-KR": "0a7876ad",
-      "pt-PT": "3e609f98",
-      "ru-RU": "da98daa6"
-    }
-  },
   "无效的 URL": {
     "en-US": "Invalid URL",
     "es-ES": "URL no válida",
@@ -866,7 +842,11 @@
     "de-DE": "Ungültige URL",
     "fr-FR": "URL invalide",
     "ko-KR": "잘못된 URL",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(26370-26381)"],
+    "$files": [
+      "src/electron/main/ipc-handlers/misc.ts(27704-27715)",
+      "src/electron/main/ipc-handlers/misc.ts(27921-27932)",
+      "src/electron/main/ipc-handlers/misc.ts(28262-28273)"
+    ],
     "$id": 10183,
     "$reviewed": {
       "ar-EG": "65e77c21",
@@ -880,6 +860,54 @@
       "ru-RU": "55cba0de"
     }
   },
+  "仅允许 http: 和 https: 协议": {
+    "en-US": "Only http: and https: protocols are allowed",
+    "es-ES": "Sólo se permiten los protocolos http: y https:",
+    "ar-EG": "يُسمح فقط ببروتوكولات http: وhttps:",
+    "pt-PT": "Somente protocolos http: e https: são permitidos",
+    "ru-RU": "Разрешены только протоколы http: и https:.",
+    "ja-JP": "http: および https: プロトコルのみが許可されます",
+    "de-DE": "Es sind nur die Protokolle http: und https: zulässig",
+    "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
+    "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(27836-27861)"],
+    "$id": 10182,
+    "$reviewed": {
+      "ar-EG": "40d1700d",
+      "de-DE": "c94309dc",
+      "en-US": "6b96c26a",
+      "es-ES": "225ba27b",
+      "fr-FR": "9f97b44b",
+      "ja-JP": "ee8f54e6",
+      "ko-KR": "0a7876ad",
+      "pt-PT": "3e609f98",
+      "ru-RU": "da98daa6"
+    }
+  },
+  "无法打开应用商店页面": {
+    "en-US": "Unable to open app store page",
+    "es-ES": "No se puede abrir la página de la tienda de aplicaciones",
+    "ar-EG": "غير قادر على فتح صفحة متجر التطبيقات",
+    "pt-PT": "Não é possível abrir a página da app store",
+    "ru-RU": "Невозможно открыть страницу магазина приложений",
+    "ja-JP": "アプリストアページを開けません",
+    "de-DE": "Die App-Store-Seite kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir la page de la boutique d'applications",
+    "ko-KR": "앱 스토어 페이지를 열 수 없습니다",
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(28198-28212)"],
+    "$id": 37490,
+    "$reviewed": {
+      "ar-EG": "e1e07291",
+      "de-DE": "f7914a82",
+      "en-US": "0692e9ca",
+      "es-ES": "a95dd9f8",
+      "fr-FR": "20354619",
+      "ja-JP": "becbe8b4",
+      "ko-KR": "2cb12501",
+      "pt-PT": "8c06336d",
+      "ru-RU": "125e61ac"
+    }
+  },
   "核心引擎未初始化": {
     "en-US": "Core engine not initialized",
     "es-ES": "Motor central no inicializado",
@@ -891,11 +919,11 @@
     "fr-FR": "Moteur principal non initialisé",
     "ko-KR": "코어 엔진이 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(26617-26629)",
-      "src/electron/main/ipc-handlers/misc.ts(26801-26813)",
-      "src/electron/main/ipc-handlers/misc.ts(26986-26998)",
-      "src/electron/main/ipc-handlers/misc.ts(27148-27160)",
-      "src/electron/main/ipc-handlers/misc.ts(27296-27308)"
+      "src/electron/main/ipc-handlers/misc.ts(28509-28521)",
+      "src/electron/main/ipc-handlers/misc.ts(28693-28705)",
+      "src/electron/main/ipc-handlers/misc.ts(28878-28890)",
+      "src/electron/main/ipc-handlers/misc.ts(29040-29052)",
+      "src/electron/main/ipc-handlers/misc.ts(29188-29200)"
     ],
     "$id": 7675,
     "$reviewed": {
@@ -921,9 +949,9 @@
     "fr-FR": "Base de données non initialisée",
     "ko-KR": "데이터베이스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(30996-31007)",
-      "src/electron/main/ipc-handlers/misc.ts(31242-31253)",
-      "src/electron/main/ipc-handlers/misc.ts(31488-31499)"
+      "src/electron/main/ipc-handlers/misc.ts(32709-32720)",
+      "src/electron/main/ipc-handlers/misc.ts(32955-32966)",
+      "src/electron/main/ipc-handlers/misc.ts(33201-33212)"
     ],
     "$id": 7676,
     "$reviewed": {

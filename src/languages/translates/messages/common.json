@@ -1382,7 +1382,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/footer-display-helpers.ts(464-471)"],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -2769,6 +2780,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -2809,7 +2821,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(5079-5086)"],
-    "$id": 33012
+    "$id": 33012,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "复用数据": {
     "en-US": "Multiplexing data",
@@ -3779,7 +3802,7 @@
     "de-DE": "Neue Version v{version} wird im Hintergrund heruntergeladen",
     "fr-FR": "Téléchargement de la nouvelle version v{version} en arrière-plan",
     "ko-KR": "백그라운드에서 새 버전 v{version} 다운로드 중",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2495-2519)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2649-2673)"],
     "$id": 35045,
     "$reviewed": {
       "ar-EG": "fe69e08a",
@@ -3803,7 +3826,7 @@
     "de-DE": "Neue Version wird im Hintergrund heruntergeladen",
     "fr-FR": "Téléchargement de la nouvelle version en arrière-plan",
     "ko-KR": "백그라운드로 새 버전 다운로드 중",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2580-2593)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2734-2747)"],
     "$id": 35046,
     "$reviewed": {
       "ar-EG": "55e640da",
@@ -3827,7 +3850,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent}%",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2727-2746)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2881-2900)"],
     "$id": 35047,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -3851,7 +3874,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(3841-3854)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(3995-4008)"],
     "$id": 35048,
     "$reviewed": {
       "ar-EG": "0f70069e",
@@ -3875,7 +3898,7 @@
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(3858-3868)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(4012-4022)"],
     "$id": 35049,
     "$reviewed": {
       "ar-EG": "7dbdacae",
@@ -3899,7 +3922,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(4598-4618)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(4752-4772)"],
     "$id": 3263,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -3923,7 +3946,7 @@
     "de-DE": "Firefly AI Folder - Änderungsprotokoll",
     "fr-FR": "Firefly AI Folder - Notes de mise à jour",
     "ko-KR": "형광석 스마트 폴더 - 업데이트 로그",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5100-5118)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5254-5272)"],
     "$id": 3278,
     "$reviewed": {
       "ar-EG": "fdfff8e6",
@@ -3947,7 +3970,7 @@
     "de-DE": "Neueste Version: v{version}",
     "fr-FR": "Dernière version : v{version}",
     "ko-KR": "최신 버전: v{version}",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5195-5215)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5349-5369)"],
     "$id": 3279,
     "$reviewed": {
       "ar-EG": "d621e98d",
@@ -3971,7 +3994,7 @@
     "de-DE": "Später",
     "fr-FR": "Plus tard",
     "ko-KR": "나중에 하기",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6010-6018)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6164-6172)"],
     "$id": 3280,
     "$reviewed": {
       "ar-EG": "eb821f4b",
@@ -3995,7 +4018,7 @@
     "de-DE": "Download-Seite kann nicht geöffnet werden",
     "fr-FR": "Impossible d'ouvrir la page de téléchargement",
     "ko-KR": "다운로드 페이지를 열 수 없습니다",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6277-6289)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6431-6443)"],
     "$id": 4526,
     "$reviewed": {
       "ar-EG": "f5b326f9",
@@ -4019,7 +4042,7 @@
     "de-DE": "Neue Version von der offiziellen Website herunterladen",
     "fr-FR": "Télécharger la nouvelle version sur le site officiel",
     "ko-KR": "공식 홈페이지에서 새 버전 다운로드",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6470-6481)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6624-6635)"],
     "$id": 3283,
     "$reviewed": {
       "ar-EG": "aa183dbc",

@@ -1678,33 +1678,66 @@
     "fr-FR": "La version actuelle du logiciel est trop ancienne et ce package de plug-ins ne peut pas être utilisé. Veuillez mettre à jour le logiciel et réessayer.",
     "ko-KR": "현재 소프트웨어 버전이 너무 오래되어 이 플러그인 패키지를 사용할 수 없습니다. 소프트웨어를 업데이트하고 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6530-6562)"],
-    "$id": 37568
+    "$id": 37568,
+    "$reviewed": {
+      "ar-EG": "aa7316ab",
+      "de-DE": "deccd23e",
+      "en-US": "578b42c4",
+      "es-ES": "20be2ed6",
+      "fr-FR": "da68575a",
+      "ja-JP": "6fbfbdeb",
+      "ko-KR": "497ccc53",
+      "pt-PT": "59b53bbf",
+      "ru-RU": "e4bd2860"
+    }
   },
   "该离线插件包版本已不再兼容当前软件，请重新下载最新版离线插件包后再导入。": {
     "en-US": "This offline plug-in package version is no longer compatible with the current software. Please re-download the latest version of the offline plug-in package before importing it.",
     "es-ES": "Esta versión del paquete de complemento sin conexión ya no es compatible con el software actual. Vuelva a descargar la última versión del paquete del complemento sin conexión antes de importarlo.",
     "ar-EG": "لم يعد إصدار حزمة المكونات الإضافية دون اتصال هذا متوافقًا مع البرنامج الحالي. الرجاء إعادة تنزيل أحدث إصدار من حزمة المكونات الإضافية دون اتصال قبل استيرادها.",
-    "pt-PT": "Esta versão do pacote de plug-in offline não é mais compatível com o software atual. Baixe novamente a versão mais recente do pacote de plug-in off-line antes de importá-lo.",
+    "pt-PT": "Esta versão do pacote de plug-in offline já não é compatível com o software atual. Transfira novamente a versão mais recente do pacote de plug-in offline antes de o importar.",
     "ru-RU": "Эта версия автономного пакета плагинов больше не совместима с текущим программным обеспечением. Пожалуйста, повторно загрузите последнюю версию пакета автономного плагина перед его импортом.",
     "ja-JP": "このオフライン プラグイン パッケージのバージョンは、現在のソフトウェアと互換性がありません。オフライン プラグイン パッケージをインポートする前に、最新バージョンのオフライン プラグイン パッケージを再ダウンロードしてください。",
     "de-DE": "Diese Offline-Plugin-Paketversion ist nicht mehr mit der aktuellen Software kompatibel. Bitte laden Sie die neueste Version des Offline-Plug-in-Pakets erneut herunter, bevor Sie es importieren.",
     "fr-FR": "Cette version du package de plug-in hors ligne n'est plus compatible avec le logiciel actuel. Veuillez télécharger à nouveau la dernière version du package de plug-in hors ligne avant de l'importer.",
     "ko-KR": "이 오프라인 플러그인 패키지 버전은 더 이상 현재 소프트웨어와 호환되지 않습니다. 오프라인 플러그인 패키지를 가져오기 전에 최신 버전을 다시 다운로드하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6598-6645)"],
-    "$id": 37569
+    "$id": 37569,
+    "$reviewed": {
+      "ar-EG": "b2db697f",
+      "de-DE": "99d82ad5",
+      "en-US": "1fb56bd5",
+      "es-ES": "d31b85a6",
+      "fr-FR": "9fc6be4e",
+      "ja-JP": "e049f7b8",
+      "ko-KR": "c799863f",
+      "pt-PT": "ee69bfc9",
+      "ru-RU": "c6f62dba"
+    }
   },
   "离线插件包校验未通过，文件可能损坏或非官方签发，请重新获取官方安装包。": {
     "en-US": "The offline plug-in package verification failed. The file may be damaged or unofficially issued. Please obtain the official installation package again.",
     "es-ES": "Error en la verificación del paquete del complemento sin conexión. El archivo puede estar dañado o emitido de forma no oficial. Obtenga nuevamente el paquete de instalación oficial.",
     "ar-EG": "فشل التحقق من حزمة المكون الإضافي دون اتصال. قد يكون الملف تالفًا أو تم إصداره بشكل غير رسمي. الرجاء الحصول على حزمة التثبيت الرسمية مرة أخرى.",
-    "pt-PT": "A verificação do pacote de plug-ins offline falhou. O arquivo pode estar danificado ou emitido não oficialmente. Obtenha o pacote de instalação oficial novamente.",
+    "pt-PT": "A verificação do pacote de plug-ins offline falhou. O ficheiro pode estar danificado ou não ter sido emitido oficialmente. Obtenha novamente o pacote de instalação oficial.",
     "ru-RU": "Проверка пакета автономного подключаемого модуля не удалась. Возможно, файл поврежден или выпущен неофициально. Пожалуйста, получите официальный установочный пакет еще раз.",
     "ja-JP": "オフライン プラグイン パッケージの検証に失敗しました。ファイルが破損しているか、非公式に発行された可能性があります。正規のインストールパッケージを再度入手してください。",
     "de-DE": "Die Überprüfung des Offline-Plug-in-Pakets ist fehlgeschlagen. Die Datei ist möglicherweise beschädigt oder inoffiziell ausgestellt. Bitte besorgen Sie sich erneut das offizielle Installationspaket.",
     "fr-FR": "La vérification du package de plug-in hors ligne a échoué. Le fichier peut être endommagé ou émis de manière non officielle. Veuillez obtenir à nouveau le package d'installation officiel.",
     "ko-KR": "오프라인 플러그인 패키지 확인에 실패했습니다. 파일이 손상되었거나 비공식적으로 발행되었을 수 있습니다. 공식 설치 패키지를 다시 받으십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6686-6732)"],
-    "$id": 37570
+    "$id": 37570,
+    "$reviewed": {
+      "ar-EG": "da12a741",
+      "de-DE": "18db8f1b",
+      "en-US": "6da3b7b4",
+      "es-ES": "186b29a0",
+      "fr-FR": "64fa5187",
+      "ja-JP": "1ccf984e",
+      "ko-KR": "10358610",
+      "pt-PT": "8ce1f8cf",
+      "ru-RU": "fa497920"
+    }
   },
   "该功能组件当前正在运行或存在版本冲突，请稍后重试或重启软件后再导入。": {
     "en-US": "This functional component is currently running or has a version conflict. Please try again later or restart the software before importing.",
@@ -1717,20 +1750,42 @@
     "fr-FR": "Ce composant fonctionnel est actuellement en cours d'exécution ou présente un conflit de version. Veuillez réessayer plus tard ou redémarrer le logiciel avant l'importation.",
     "ko-KR": "이 기능 구성요소는 현재 실행 중이거나 버전 충돌이 있습니다. 나중에 다시 시도하거나 가져오기 전에 소프트웨어를 다시 시작하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6772-6817)"],
-    "$id": 37571
+    "$id": 37571,
+    "$reviewed": {
+      "ar-EG": "6e0a91c7",
+      "de-DE": "979b32c1",
+      "en-US": "1245ed7c",
+      "es-ES": "9c0aa6e3",
+      "fr-FR": "142428df",
+      "ja-JP": "7c63fd10",
+      "ko-KR": "cc9128ce",
+      "pt-PT": "e2cc5b59",
+      "ru-RU": "46b5a764"
+    }
   },
   "当前已安装更高版本的功能组件，无法直接降级导入旧版本安装包。": {
     "en-US": "A higher version of the functional component is currently installed, and the old version installation package cannot be directly downgraded and imported.",
     "es-ES": "Actualmente hay instalada una versión superior del componente funcional y el paquete de instalación de la versión anterior no se puede degradar ni importar directamente.",
     "ar-EG": "تم حاليًا تثبيت إصدار أعلى من المكون الوظيفي، ولا يمكن الرجوع إلى إصدار سابق من حزمة تثبيت الإصدار القديم واستيرادها مباشرةً.",
     "pt-PT": "Uma versão superior do componente funcional está instalada atualmente e o pacote de instalação da versão antiga não pode ser rebaixado e importado diretamente.",
-    "ru-RU": "В настоящее время установлена ​​более поздняя версия функционального компонента, и установочный пакет старой версии нельзя напрямую понизить и импортировать.",
+    "ru-RU": "В настоящее время установлена более поздняя версия функционального компонента, и установочный пакет старой версии нельзя напрямую понизить и импортировать.",
     "ja-JP": "現在、機能コンポーネントの上位バージョンがインストールされており、古いバージョンのインストール パッケージを直接ダウングレードしてインポートすることはできません。",
     "de-DE": "Derzeit ist eine höhere Version der Funktionskomponente installiert und das Installationspaket der alten Version kann nicht direkt heruntergestuft und importiert werden.",
     "fr-FR": "Une version supérieure du composant fonctionnel est actuellement installée et le package d'installation de l'ancienne version ne peut pas être directement rétrogradé et importé.",
     "ko-KR": "현재 기능 컴포넌트의 상위 버전이 설치되어 있으며, 이전 버전 설치 패키지는 직접 다운그레이드하여 가져올 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6849-6883)"],
-    "$id": 37572
+    "$id": 37572,
+    "$reviewed": {
+      "ar-EG": "72e40d0d",
+      "de-DE": "e39a46ad",
+      "en-US": "0d23d732",
+      "es-ES": "22b277fd",
+      "fr-FR": "966121e9",
+      "ja-JP": "f1ea2bb8",
+      "ko-KR": "dd1f1db6",
+      "pt-PT": "dec1e076",
+      "ru-RU": "e1643163"
+    }
   },
   "本地校验服务暂时不可用，请稍后重试；如多次失败请尝试重启软件。": {
     "en-US": "The local verification service is temporarily unavailable, please try again later; if it fails multiple times, please try restarting the software.",
@@ -1743,7 +1798,18 @@
     "fr-FR": "Le service de vérification local est temporairement indisponible, veuillez réessayer plus tard ; si cela échoue plusieurs fois, essayez de redémarrer le logiciel.",
     "ko-KR": "현지 인증 서비스를 일시적으로 이용할 수 없습니다. 나중에 다시 시도해 주세요. 여러 번 실패하면 소프트웨어를 다시 시작해 보십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6917-6952)"],
-    "$id": 37573
+    "$id": 37573,
+    "$reviewed": {
+      "ar-EG": "03f3f229",
+      "de-DE": "487c29aa",
+      "en-US": "be2c689f",
+      "es-ES": "d80ab1e3",
+      "fr-FR": "b1a70197",
+      "ja-JP": "2b71fa7a",
+      "ko-KR": "cd41629e",
+      "pt-PT": "9487cf0b",
+      "ru-RU": "5530d6d4"
+    }
   },
   "当前组件版本与软件不兼容，请先更新组件后再启用。": {
     "en-US": "The current component version is incompatible with the software. Please update the component before enabling it.",
@@ -1756,7 +1822,18 @@
     "fr-FR": "La version actuelle du composant est incompatible avec le logiciel. Veuillez mettre à jour le composant avant de l'activer.",
     "ko-KR": "현재 구성 요소 버전이 소프트웨어와 호환되지 않습니다. 활성화하기 전에 구성요소를 업데이트하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6984-7012)"],
-    "$id": 37574
+    "$id": 37574,
+    "$reviewed": {
+      "ar-EG": "3124e2d1",
+      "de-DE": "5dea95ba",
+      "en-US": "47a11a1b",
+      "es-ES": "cb3cbdf9",
+      "fr-FR": "8e6ed233",
+      "ja-JP": "7321c447",
+      "ko-KR": "a13d9557",
+      "pt-PT": "125d6f3f",
+      "ru-RU": "5d1b5f93"
+    }
   },
   "文件正在被其他程序占用，请关闭相关应用后重试。": {
     "en-US": "The file is being occupied by other programs. Please close the relevant application and try again.",
@@ -3138,7 +3215,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(30241-30248)"],
-    "$id": 35592
+    "$id": 35592,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "下载失败": {
     "en-US": "Download failed",

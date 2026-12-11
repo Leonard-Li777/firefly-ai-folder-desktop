@@ -9,7 +9,7 @@
     "de-DE": "Es ist derzeit die neueste Version",
     "fr-FR": "C'est actuellement la dernière version",
     "ko-KR": "그것은 현재 최신 버전입니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4462-4474)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4780-4792)"],
     "$id": 21093,
     "$reviewed": {
       "ar-EG": "f16a617b",
@@ -33,7 +33,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4700-4720)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5018-5038)"],
     "$id": 21094,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -58,8 +58,8 @@
     "fr-FR": "La vérification des mises à jour a échoué, veuillez réessayer plus tard",
     "ko-KR": "업데이트 확인 실패,나중에 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(4867-4883)",
-      "src/renderer/components/settings/about-dialog.tsx(4957-4973)"
+      "src/renderer/components/settings/about-dialog.tsx(5185-5201)",
+      "src/renderer/components/settings/about-dialog.tsx(5275-5291)"
     ],
     "$id": 21095,
     "$reviewed": {
@@ -84,7 +84,7 @@
     "de-DE": "Das Update konnte nicht heruntergeladen werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec du téléchargement de la mise à jour, veuillez réessayer plus tard",
     "ko-KR": "업데이트를 다운로드하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5357-5373)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5675-5691)"],
     "$id": 35050,
     "$reviewed": {
       "ar-EG": "f7e07f13",
@@ -108,7 +108,7 @@
     "de-DE": "Über Firefly AI Folder",
     "fr-FR": "À propos du Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정보",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5766-5779)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6474-6487)"],
     "$id": 10542,
     "$reviewed": {
       "ar-EG": "adfcc4a2",
@@ -132,7 +132,7 @@
     "de-DE": "Version von Firefly AI Folder, Engine-Status, Datenschutzverpflichtung, Open-Source-Danksagungen und Update-Informationen anzeigen",
     "fr-FR": "Afficher la version de Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
     "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인정보 보호 약속, 오픈 소스 감사 및 업데이트 정보 보기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5839-5874)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6547-6582)"],
     "$id": 35051,
     "$reviewed": {
       "ar-EG": "fc7148ee",
@@ -157,8 +157,8 @@
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(6391-6402)",
-      "src/renderer/components/settings/about-dialog.tsx(6603-6614)"
+      "src/renderer/components/settings/about-dialog.tsx(7099-7110)",
+      "src/renderer/components/settings/about-dialog.tsx(7311-7322)"
     ],
     "$id": 10543,
     "$reviewed": {
@@ -183,7 +183,7 @@
     "de-DE": "Lokaler KI-Assistent für intelligente Dateiorganisation und -suche, der unordentliche Dateien automatisch strukturiert",
     "fr-FR": "Assistant IA local-first d'organisation et de recherche de fichiers qui met automatiquement de l'ordre dans vos documents",
     "ko-KR": "로컬 우선 AI 스마트 파일 정리 및 검색 도우미로, 흩어진 자료를 자동으로 깔끔하게 정리합니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6749-6785)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7457-7493)"],
     "$id": 35052,
     "$reviewed": {
       "ar-EG": "4e0b341b",
@@ -207,7 +207,7 @@
     "de-DE": "Version {version}",
     "fr-FR": "Version {version}",
     "ko-KR": "버전 {version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7102-7118)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7810-7826)"],
     "$id": 10544,
     "$reviewed": {
       "ar-EG": "691dc353",
@@ -231,7 +231,7 @@
     "de-DE": "Engine",
     "fr-FR": "Moteur",
     "ko-KR": "엔진",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7523-7529)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8231-8237)"],
     "$id": 11240,
     "$reviewed": {
       "ar-EG": "917c0205",
@@ -255,7 +255,7 @@
     "de-DE": "Nach Updates suchen...",
     "fr-FR": "Vérification des mises à jour...",
     "ko-KR": "업데이트 확인...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8177-8190)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8999-9012)"],
     "$id": 21096,
     "$reviewed": {
       "ar-EG": "68b4f358",
@@ -279,7 +279,7 @@
     "de-DE": "Nach Aktualisierungen suchen",
     "fr-FR": "Vérifier les mises à jour",
     "ko-KR": "업데이트 확인",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8194-8202)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9016-9024)"],
     "$id": 21097,
     "$reviewed": {
       "ar-EG": "4112374c",
@@ -293,6 +293,30 @@
       "ru-RU": "3b00e741"
     }
   },
+  "前往 Microsoft Store 检查更新": {
+    "en-US": "Go to the Microsoft Store to check for updates",
+    "es-ES": "Vaya a Microsoft Store para buscar actualizaciones",
+    "ar-EG": "انتقل إلى متجر Microsoft للتحقق من وجود تحديثات",
+    "pt-PT": "Vá para a Microsoft Store para verificar se há atualizações",
+    "ru-RU": "Перейдите в Microsoft Store, чтобы проверить наличие обновлений.",
+    "ja-JP": "Microsoft Store にアクセスしてアップデートを確認してください",
+    "de-DE": "Gehen Sie zum Microsoft Store, um nach Updates zu suchen",
+    "fr-FR": "Accédez au Microsoft Store pour rechercher des mises à jour",
+    "ko-KR": "업데이트를 확인하려면 Microsoft Store로 이동하세요.",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9503-9530)"],
+    "$id": 37491,
+    "$reviewed": {
+      "ar-EG": "79840d4d",
+      "de-DE": "6e050eca",
+      "en-US": "812e4cbd",
+      "es-ES": "08bfb4b2",
+      "fr-FR": "505a5b5f",
+      "ja-JP": "f06da59b",
+      "ko-KR": "600b55c7",
+      "pt-PT": "60d92a76",
+      "ru-RU": "3a1c7751"
+    }
+  },
   "访问官网": {
     "en-US": "Visit official website",
     "es-ES": "Visitar sitio web oficial",
@@ -303,7 +327,7 @@
     "de-DE": "Besuchen Sie die offizielle Website",
     "fr-FR": "Visitez le site officiel",
     "ko-KR": "공식 웹사이트 방문",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8594-8602)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9941-9949)"],
     "$id": 35053,
     "$reviewed": {
       "ar-EG": "d0e2b998",
@@ -327,12 +351,42 @@
     "de-DE": "GitHub",
     "fr-FR": "GitHub",
     "ko-KR": "깃허브",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9131-9141)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10478-10488)"],
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
+      "de-DE": "5442e2b6",
+      "en-US": "5442e2b6",
+      "es-ES": "5442e2b6",
+      "fr-FR": "5442e2b6",
+      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
+      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
+    }
+  },
+  "当前版本由应用商店管理更新": {
+    "en-US": "The current version is managed and updated by the app store",
+    "es-ES": "La versión actual es administrada y actualizada por la tienda de aplicaciones.",
+    "ar-EG": "تتم إدارة الإصدار الحالي وتحديثه بواسطة متجر التطبيقات",
+    "pt-PT": "A versão atual é gerida e atualizada pela app store",
+    "ru-RU": "Текущая версия управляется и обновляется магазином приложений.",
+    "ja-JP": "現在のバージョンはアプリストアによって管理および更新されます",
+    "de-DE": "Die aktuelle Version wird vom App Store verwaltet und aktualisiert",
+    "fr-FR": "La version actuelle est gérée et mise à jour par l'App Store",
+    "ko-KR": "현재 버전은 앱스토어에서 관리 및 업데이트됩니다.",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10721-10738)"],
+    "$id": 37495,
+    "$reviewed": {
+      "ar-EG": "cf6b9ed4",
+      "de-DE": "c0209c73",
+      "en-US": "6f0b1a93",
+      "es-ES": "bf6599e7",
+      "fr-FR": "ecb7d494",
+      "ja-JP": "aec6e9eb",
+      "ko-KR": "ab09fead",
+      "pt-PT": "b4ca15d2",
+      "ru-RU": "d9549cfe"
     }
   },
   "立即下载更新": {
@@ -345,7 +399,7 @@
     "de-DE": "Jetzt Updates herunterladen",
     "fr-FR": "Téléchargez les mises à jour maintenant",
     "ko-KR": "지금 업데이트 다운로드",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10599-10609)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12213-12223)"],
     "$id": 35054,
     "$reviewed": {
       "ar-EG": "27d6bb43",
@@ -369,7 +423,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent} %",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(11065-11084)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12703-12722)"],
     "$id": 35055,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -393,7 +447,7 @@
     "de-DE": "Neustart zur Installation fehlgeschlagen. Bitte versuchen Sie es später erneut",
     "fr-FR": "Échec du redémarrage pour l'installation, veuillez réessayer plus tard",
     "ko-KR": "재시작 및 설치에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(11913-11929)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(13663-13679)"],
     "$id": 35056,
     "$reviewed": {
       "ar-EG": "df4bea89",
@@ -417,7 +471,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12344-12357)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14164-14177)"],
     "$id": 35057,
     "$reviewed": {
       "ar-EG": "8a0f8ed2",
@@ -441,7 +495,7 @@
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12361-12371)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14205-14215)"],
     "$id": 35058,
     "$reviewed": {
       "ar-EG": "7dbdacae",
@@ -465,7 +519,7 @@
     "de-DE": "Firefly AI Folder wurde von seaeye über zwei Jahre hinweg in Vollzeit unabhängig entwickelt und wird stetig weiterentwickelt. Feedback und Austausch sind jederzeit willkommen.",
     "fr-FR": "Firefly AI Folder a été conçu de manière indépendante par seaeye pendant deux ans à temps plein et continue d'évoluer. Vos retours et échanges sont toujours les bienvenus.",
     "ko-KR": "Firefly AI Folder는 seaeye가 2년간 전업으로 독립 개발했으며 지금도 계속 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12820-12886)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14672-14738)"],
     "$id": 35059,
     "$reviewed": {
       "ar-EG": "f0581bb7",
@@ -489,7 +543,7 @@
     "de-DE": "Die zentrale Geschäftslogik der Desktop-App ist als Open Source unter der Lizenz CC BY-NC-SA 4.0 veröffentlicht.",
     "fr-FR": "La logique métier principale de l'application de bureau est publiée en open source sous licence CC BY-NC-SA 4.0.",
     "ko-KR": "데스크톱 앱의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 라이선스로 오픈 소스 공개됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13087-13125)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14939-14977)"],
     "$id": 35060,
     "$reviewed": {
       "ar-EG": "506228c3",
@@ -513,7 +567,7 @@
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
     "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13206-13246)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15058-15098)"],
     "$id": 35061,
     "$reviewed": {
       "ar-EG": "d056c62e",
@@ -537,7 +591,7 @@
     "de-DE": "Datenschutz- und Sicherheitsverpflichtung",
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13847-13858)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15699-15710)"],
     "$id": 35062,
     "$reviewed": {
       "ar-EG": "ea98e541",
@@ -561,7 +615,7 @@
     "de-DE": "Local-First-Analyse: Alle Analysen privater Verzeichnisse erfolgen lokal; es werden weder Dateiinhalte noch Analyseprotokolle hochgeladen.",
     "fr-FR": "Analyse locale prioritaire : toute l'analyse des répertoires privés s'effectue en local ; aucun contenu de fichier ni historique d'analyse n'est envoyé.",
     "ko-KR": "로컬 우선 분석: 개인 디렉터리의 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14004-14044)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15856-15896)"],
     "$id": 35063,
     "$reviewed": {
       "ar-EG": "4a7934ac",
@@ -585,7 +639,7 @@
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14063-14101)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15915-15953)"],
     "$id": 35064,
     "$reviewed": {
       "ar-EG": "93c118e5",
@@ -609,7 +663,7 @@
     "de-DE": "Minimale Diagnoseprotokolle: Es werden nur notwendige anonymisierte Fehlerinformationen zur Fehlerbehebung und kontinuierlichen Verbesserung erfasst.",
     "fr-FR": "Journaux de diagnostic minimaux : seules les informations d'erreur anonymisées nécessaires au dépannage et à l'amélioration continue sont collectées.",
     "ko-KR": "진단 로그 최소화: 문제 해결과 지속적인 품질 개선에 필요한 비식별화된 오류 정보만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14120-14158)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15972-16010)"],
     "$id": 35065,
     "$reviewed": {
       "ar-EG": "fb7acf68",
@@ -633,7 +687,7 @@
     "de-DE": "Keine Datenweitergabe: Benutzerdaten werden niemals an Dritte weitergegeben, und die zentrale Geschäftslogik ist als Open Source überprüfbar.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14177-14214)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16029-16066)"],
     "$id": 35066,
     "$reviewed": {
       "ar-EG": "146a4107",
@@ -657,7 +711,7 @@
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14233-14268)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16085-16120)"],
     "$id": 35067,
     "$reviewed": {
       "ar-EG": "e6725b7d",
@@ -681,7 +735,7 @@
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15167-15175)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17019-17027)"],
     "$id": 35068,
     "$reviewed": {
       "ar-EG": "454a81ac",
@@ -705,8 +759,19 @@
     "de-DE": "Open Source Notices",
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
-    "$id": 35069
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17203-17226)"],
+    "$id": 35069,
+    "$reviewed": {
+      "ar-EG": "35c4a4ef",
+      "de-DE": "35c4a4ef",
+      "en-US": "35c4a4ef",
+      "es-ES": "35c4a4ef",
+      "fr-FR": "35c4a4ef",
+      "ja-JP": "35c4a4ef",
+      "ko-KR": "35c4a4ef",
+      "pt-PT": "35c4a4ef",
+      "ru-RU": "35c4a4ef"
+    }
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -718,7 +783,7 @@
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
     "ko-KR": "지속적인 기여를 해 주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌):",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15507-15540)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17359-17392)"],
     "$id": 35070,
     "$reviewed": {
       "ar-EG": "9c2fd37f",
@@ -742,7 +807,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
     "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
     "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(16382-16426)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18234-18278)"],
     "$id": 35071,
     "$reviewed": {
       "ar-EG": "afffb0e0",
@@ -767,7 +832,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(16781-16787)",
+      "src/renderer/components/settings/about-dialog.tsx(18633-18639)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3314-3320)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",
@@ -3868,6 +3933,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5320,6 +5386,7 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
+      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6105,6 +6172,7 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
+      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -11518,6 +11586,7 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
+      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12045,6 +12114,7 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
+      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -16471,6 +16541,7 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -20296,6 +20367,7 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
+      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"

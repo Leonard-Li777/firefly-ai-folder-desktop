@@ -767,508 +767,6 @@
       "ru-RU": "42c696aa"
     }
   },
-  "未能确定待整理文件，请重新选择后再试": {
-    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
-    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
-    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
-    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
-    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
-    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
-    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
-    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
-    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3672-3694)"
-    ],
-    "$id": 22248,
-    "$reviewed": {
-      "ar-EG": "14e66079",
-      "de-DE": "3e414ebf",
-      "en-US": "0c1f3371",
-      "es-ES": "39169e95",
-      "fr-FR": "d148fab1",
-      "ja-JP": "91403990",
-      "ko-KR": "3b85c759",
-      "pt-PT": "350a5766",
-      "ru-RU": "82307826"
-    }
-  },
-  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
-    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
-    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
-    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
-    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
-    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
-    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
-    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
-    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
-    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3782-3819)"
-    ],
-    "$id": 22249,
-    "$reviewed": {
-      "ar-EG": "2d46d155",
-      "de-DE": "5bd3761a",
-      "en-US": "7671b08e",
-      "es-ES": "6daa273d",
-      "fr-FR": "41eab730",
-      "ja-JP": "5451bad3",
-      "ko-KR": "58e5a487",
-      "pt-PT": "adddcaea",
-      "ru-RU": "bd72719a"
-    }
-  },
-  "预览": {
-    "en-US": "Preview",
-    "es-ES": "Avance",
-    "ar-EG": "معاينة",
-    "pt-PT": "Visualização",
-    "ru-RU": "Предварительный просмотр",
-    "ja-JP": "プレビュー",
-    "de-DE": "Vorschau",
-    "fr-FR": "Aperçu",
-    "ko-KR": "시사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7235-7241)"
-    ],
-    "$id": 8535,
-    "$reviewed": {
-      "ar-EG": "dcc26678",
-      "de-DE": "df968561",
-      "en-US": "f1fbb2b4",
-      "es-ES": "4ee76dea",
-      "fr-FR": "f0f53004",
-      "ja-JP": "feb4b598",
-      "ko-KR": "2a9d954b",
-      "pt-PT": "2668df93",
-      "ru-RU": "5c7d2f6a"
-    }
-  },
-  "用默认程序打开": {
-    "en-US": "Open with default program",
-    "es-ES": "Abrir con el programa predeterminado",
-    "ar-EG": "فتح مع البرنامج الافتراضي",
-    "pt-PT": "Abrir com programa padrão",
-    "ru-RU": "Открыть программой по умолчанию",
-    "ja-JP": "デフォルトのプログラムで開く",
-    "de-DE": "Mit Standardprogramm öffnen",
-    "fr-FR": "Ouvrir avec le programme par défaut",
-    "ko-KR": "기본 프로그램으로 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8093-8104)"
-    ],
-    "$id": 8536,
-    "$reviewed": {
-      "ar-EG": "e9138556",
-      "de-DE": "26f716fd",
-      "en-US": "26c57482",
-      "es-ES": "db1421b1",
-      "fr-FR": "165ec117",
-      "ja-JP": "26b5746a",
-      "ko-KR": "f03aa05b",
-      "pt-PT": "f78626d5",
-      "ru-RU": "b5198069"
-    }
-  },
-  "打开文件失败": {
-    "en-US": "Failed to open file",
-    "es-ES": "No se pudo abrir el archivo",
-    "ar-EG": "فشل في فتح الملف",
-    "pt-PT": "Falha ao abrir o arquivo",
-    "ru-RU": "Не удалось открыть файл",
-    "ja-JP": "ファイルを開けませんでした",
-    "de-DE": "Datei konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du fichier",
-    "ko-KR": "파일을 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10662-10672)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6223-6233)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
-    ],
-    "$id": 8537,
-    "$reviewed": {
-      "ar-EG": "46c51b6a",
-      "de-DE": "a00c0598",
-      "en-US": "bcc8d866",
-      "es-ES": "03ce783e",
-      "fr-FR": "f171f7e6",
-      "ja-JP": "fbb96994",
-      "ko-KR": "f6149708",
-      "pt-PT": "6c044b68",
-      "ru-RU": "651ac1a1"
-    }
-  },
-  "在外部播放器打开此片段": {
-    "en-US": "Open this clip in an external player",
-    "es-ES": "Abrir este clip en un reproductor externo",
-    "ar-EG": "افتح هذا المقطع في مشغل خارجي",
-    "pt-PT": "Abrir este clipe num reprodutor externo",
-    "ru-RU": "Откройте этот клип во внешнем проигрывателе",
-    "ja-JP": "このクリップを外部プレーヤーで開く",
-    "de-DE": "Diesen Clip in einem externen Player öffnen",
-    "fr-FR": "Ouvrir ce clip dans un lecteur externe",
-    "ko-KR": "외부 플레이어에서 이 클립 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
-    ],
-    "$id": 35079,
-    "$reviewed": {
-      "ar-EG": "9c3e8f7a",
-      "de-DE": "fead10f0",
-      "en-US": "d5a9b8a0",
-      "es-ES": "d01aa7e0",
-      "fr-FR": "277e5fd3",
-      "ja-JP": "4f5138a4",
-      "ko-KR": "91fe2c2d",
-      "pt-PT": "87246785",
-      "ru-RU": "4c338bfa"
-    }
-  },
-  "未检测到支持精准定位的外部应用，已按默认方式打开": {
-    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
-    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
-    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
-    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
-    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
-    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
-    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
-    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
-    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10513-10541)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6076-6104)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
-    ],
-    "$id": 21986,
-    "$reviewed": {
-      "ar-EG": "60fecb1e",
-      "de-DE": "6bf5a7c8",
-      "en-US": "645c66a1",
-      "es-ES": "ac19a51e",
-      "fr-FR": "566ec259",
-      "ja-JP": "422acfe8",
-      "ko-KR": "268824af",
-      "pt-PT": "02dd4384",
-      "ru-RU": "9df0df6a"
-    }
-  },
-  "复制文件路径": {
-    "en-US": "Copy file path",
-    "es-ES": "Copiar ruta del archivo",
-    "ar-EG": "نسخ مسار الملف",
-    "pt-PT": "Copiar caminho do arquivo",
-    "ru-RU": "Скопировать путь к файлу",
-    "ja-JP": "ファイルパスをコピーする",
-    "de-DE": "Dateipfad kopieren",
-    "fr-FR": "Copier le chemin du fichier",
-    "ko-KR": "파일 경로 복사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10029-10039)"
-    ],
-    "$id": 8538,
-    "$reviewed": {
-      "ar-EG": "be9b82ca",
-      "de-DE": "68192ebb",
-      "en-US": "41884566",
-      "es-ES": "a4efb854",
-      "fr-FR": "df60be32",
-      "ja-JP": "ba6aa01e",
-      "ko-KR": "bebdee42",
-      "pt-PT": "805de277",
-      "ru-RU": "e4517e91"
-    }
-  },
-  "已复制到剪贴板": {
-    "en-US": "Copied to clipboard",
-    "es-ES": "Copiado al portapapeles",
-    "ar-EG": "تم النسخ إلى الحافظة",
-    "pt-PT": "Copiado para a área de transferência",
-    "ru-RU": "Скопировано в буфер обмена",
-    "ja-JP": "クリップボードにコピーされました",
-    "de-DE": "In die Zwischenablage kopiert",
-    "fr-FR": "Copié dans le presse-papiers",
-    "ko-KR": "클립보드에 복사됨",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10601-10612)"
-    ],
-    "$id": 8539,
-    "$reviewed": {
-      "ar-EG": "1cfaf643",
-      "de-DE": "adcc7787",
-      "en-US": "0e738348",
-      "es-ES": "b446fea2",
-      "fr-FR": "42eb6158",
-      "ja-JP": "89d5ae25",
-      "ko-KR": "6a94d0e5",
-      "pt-PT": "2115b1ad",
-      "ru-RU": "4c70bef4"
-    }
-  },
-  "复制失败": {
-    "en-US": "Copy failed",
-    "es-ES": "Copia fallida",
-    "ar-EG": "فشل النسخ",
-    "pt-PT": "Falha na cópia",
-    "ru-RU": "Не удалось скопировать",
-    "ja-JP": "コピーに失敗しました",
-    "de-DE": "Das Kopieren ist fehlgeschlagen",
-    "fr-FR": "Échec de la copie",
-    "ko-KR": "복사 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10737-10745)"
-    ],
-    "$id": 8540,
-    "$reviewed": {
-      "ar-EG": "fbe75f9e",
-      "de-DE": "c78dae4b",
-      "en-US": "bd5acbff",
-      "es-ES": "2d6a320e",
-      "fr-FR": "2562ce46",
-      "ja-JP": "ba0496b3",
-      "ko-KR": "e815ab12",
-      "pt-PT": "92fd4059",
-      "ru-RU": "06f37f2d"
-    }
-  },
-  "重新分析": {
-    "en-US": "Re-analyze",
-    "es-ES": "Reanalizar",
-    "ar-EG": "إعادة التحليل",
-    "pt-PT": "Reanalisar",
-    "ru-RU": "Повторный анализ",
-    "ja-JP": "再分析",
-    "de-DE": "Erneut analysieren",
-    "fr-FR": "Réanalyser",
-    "ko-KR": "재분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10827-10835)"
-    ],
-    "$id": 8541,
-    "$reviewed": {
-      "ar-EG": "8952df5a",
-      "de-DE": "9aa4d2de",
-      "en-US": "f908a6bc",
-      "es-ES": "dc042a9b",
-      "fr-FR": "39e978d7",
-      "ja-JP": "32936a8c",
-      "ko-KR": "1d02c729",
-      "pt-PT": "11de78d5",
-      "ru-RU": "f5265275"
-    }
-  },
-  "操作失败": {
-    "en-US": "Operation failed",
-    "es-ES": "Operación fallida",
-    "ar-EG": "فشلت العملية",
-    "pt-PT": "Falha na operação",
-    "ru-RU": "Операция не удалась",
-    "ja-JP": "操作が失敗しました",
-    "de-DE": "Der Vorgang ist fehlgeschlagen",
-    "fr-FR": "L'opération a échoué",
-    "ko-KR": "작업 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11232-11240)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11724-11732)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13337-13345)"
-    ],
-    "$id": 8543,
-    "$reviewed": {
-      "ar-EG": "00ac5860",
-      "de-DE": "cd1a550b",
-      "en-US": "c4e6ed95",
-      "es-ES": "4bce5850",
-      "fr-FR": "9cae22a3",
-      "ja-JP": "a4f2d05c",
-      "ko-KR": "166668f8",
-      "pt-PT": "f7d46b8a",
-      "ru-RU": "5a1b18db"
-    }
-  },
-  "立即分析": {
-    "en-US": "Analyze immediately",
-    "es-ES": "Analizar ahora",
-    "ar-EG": "تحليل فوري",
-    "pt-PT": "Analisar imediatamente",
-    "ru-RU": "Анализировать сейчас",
-    "ja-JP": "すぐに分析",
-    "de-DE": "Jetzt analysieren",
-    "fr-FR": "Analyser immédiatement",
-    "ko-KR": "즉시 분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35719-35727)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
-    ],
-    "$id": 8544,
-    "$reviewed": {
-      "ar-EG": "fac77889",
-      "de-DE": "391c213f",
-      "en-US": "2da16206",
-      "es-ES": "e0f2afc9",
-      "fr-FR": "ec741828",
-      "ja-JP": "cdbfc4fb",
-      "ko-KR": "86a2b3aa",
-      "pt-PT": "c4620836",
-      "ru-RU": "ef6022ca"
-    }
-  },
-  "从模板改智能文件名": {
-    "en-US": "Change smart file name from template",
-    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
-    "ar-EG": "تغيير اسم الملف الذكي من القالب",
-    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
-    "ru-RU": "Изменить имя смарт-файла из шаблона",
-    "ja-JP": "テンプレートからスマートファイル名を変更する",
-    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
-    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
-    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11900-11913)"
-    ],
-    "$id": 22254,
-    "$reviewed": {
-      "ar-EG": "63c5bd14",
-      "de-DE": "6cb4da98",
-      "en-US": "a3d515a6",
-      "es-ES": "f912f615",
-      "fr-FR": "145b2585",
-      "ja-JP": "0ababd27",
-      "ko-KR": "35022622",
-      "pt-PT": "30da7727",
-      "ru-RU": "ba7f6c60"
-    }
-  },
-  "更改标签": {
-    "en-US": "Change label",
-    "es-ES": "Cambiar etiqueta",
-    "ar-EG": "تغيير التسمية",
-    "pt-PT": "Alterar rótulo",
-    "ru-RU": "Изменить ярлык",
-    "ja-JP": "ラベルを変更する",
-    "de-DE": "Etikett ändern",
-    "fr-FR": "Changer l'étiquette",
-    "ko-KR": "라벨 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12178-12186)"
-    ],
-    "$id": 22255,
-    "$reviewed": {
-      "ar-EG": "8be3b29a",
-      "de-DE": "90886bef",
-      "en-US": "6c7d2fc9",
-      "es-ES": "633b89d6",
-      "fr-FR": "cc6ea5ae",
-      "ja-JP": "29c7304c",
-      "ko-KR": "132ad9ef",
-      "pt-PT": "923927fa",
-      "ru-RU": "b4822af6"
-    }
-  },
-  "在真实目录中定位": {
-    "en-US": "Locate in real directory",
-    "es-ES": "Ubicar en directorio real",
-    "ar-EG": "تحديد موقع في الدليل الحقيقي",
-    "pt-PT": "Localize no diretório real",
-    "ru-RU": "Найти в реальном каталоге",
-    "ja-JP": "実ディレクトリ内で検索する",
-    "de-DE": "Suchen Sie im echten Verzeichnis",
-    "fr-FR": "Localiser dans un répertoire réel",
-    "ko-KR": "실제 디렉토리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12413-12425)"
-    ],
-    "$id": 8545,
-    "$reviewed": {
-      "ar-EG": "6bf94ea1",
-      "de-DE": "4bed3ba4",
-      "en-US": "dc6af519",
-      "es-ES": "4d7460a9",
-      "fr-FR": "c30b901e",
-      "ja-JP": "cef3b1b1",
-      "ko-KR": "8f25bb35",
-      "pt-PT": "9e5697c9",
-      "ru-RU": "1b5a682a"
-    }
-  },
-  "打开目录失败": {
-    "en-US": "Failed to open directory",
-    "es-ES": "No se pudo abrir el directorio",
-    "ar-EG": "فشل في فتح الدليل",
-    "pt-PT": "Falha ao abrir o diretório",
-    "ru-RU": "Не удалось открыть каталог",
-    "ja-JP": "ディレクトリを開けませんでした",
-    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du répertoire",
-    "ko-KR": "디렉터리를 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12721-12731)"
-    ],
-    "$id": 8546,
-    "$reviewed": {
-      "ar-EG": "50da7f27",
-      "de-DE": "e1afe628",
-      "en-US": "3147e73b",
-      "es-ES": "b83834f4",
-      "fr-FR": "1340c5c3",
-      "ja-JP": "8b79e890",
-      "ko-KR": "945e8265",
-      "pt-PT": "b0b69f1c",
-      "ru-RU": "3d814e0c"
-    }
-  },
-  "在虚拟目录中定位": {
-    "en-US": "Locate in virtual directory",
-    "es-ES": "Ubicar en directorio virtual",
-    "ar-EG": "تحديد موقع في الدليل الظاهري",
-    "pt-PT": "Localize no diretório virtual",
-    "ru-RU": "Найти в виртуальном каталоге",
-    "ja-JP": "仮想ディレクトリ内に配置",
-    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
-    "fr-FR": "Localiser dans le répertoire virtuel",
-    "ko-KR": "가상 디렉터리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12788-12800)"
-    ],
-    "$id": 8547,
-    "$reviewed": {
-      "ar-EG": "e27d2e49",
-      "de-DE": "f20ce06d",
-      "en-US": "44344198",
-      "es-ES": "cadcfb24",
-      "fr-FR": "7a2c30fa",
-      "ja-JP": "1a5c2cfd",
-      "ko-KR": "f33bb8d2",
-      "pt-PT": "811d1902",
-      "ru-RU": "c0463aa6"
-    }
-  },
-  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
-    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
-    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
-    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
-    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
-    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
-    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
-    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
-    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
-    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13169-13193)"
-    ],
-    "$id": 8548,
-    "$reviewed": {
-      "ar-EG": "8d43dab8",
-      "de-DE": "7bf8ccf9",
-      "en-US": "aefe4647",
-      "es-ES": "9b7b8e84",
-      "fr-FR": "e29dd718",
-      "ja-JP": "89a52228",
-      "ko-KR": "3bf5dfbd",
-      "pt-PT": "0e49b11d",
-      "ru-RU": "50445b7d"
-    }
-  },
   "未知失败原因": {
     "en-US": "Unknown failure reason",
     "es-ES": "Causa de fallo desconocida",
@@ -1367,6 +865,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -2025,6 +1524,63 @@
       "ru-RU": "b0284ab5"
     }
   },
+  "未检测到支持精准定位的外部应用，已按默认方式打开": {
+    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
+    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
+    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
+    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
+    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
+    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
+    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
+    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
+    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10513-10541)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6076-6104)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
+    ],
+    "$id": 21986,
+    "$reviewed": {
+      "ar-EG": "60fecb1e",
+      "de-DE": "6bf5a7c8",
+      "en-US": "645c66a1",
+      "es-ES": "ac19a51e",
+      "fr-FR": "566ec259",
+      "ja-JP": "422acfe8",
+      "ko-KR": "268824af",
+      "pt-PT": "02dd4384",
+      "ru-RU": "9df0df6a"
+    }
+  },
+  "打开文件失败": {
+    "en-US": "Failed to open file",
+    "es-ES": "No se pudo abrir el archivo",
+    "ar-EG": "فشل في فتح الملف",
+    "pt-PT": "Falha ao abrir o arquivo",
+    "ru-RU": "Не удалось открыть файл",
+    "ja-JP": "ファイルを開けませんでした",
+    "de-DE": "Datei konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du fichier",
+    "ko-KR": "파일을 열지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10662-10672)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6223-6233)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
+    ],
+    "$id": 8537,
+    "$reviewed": {
+      "ar-EG": "46c51b6a",
+      "de-DE": "a00c0598",
+      "en-US": "bcc8d866",
+      "es-ES": "03ce783e",
+      "fr-FR": "f171f7e6",
+      "ja-JP": "fbb96994",
+      "ko-KR": "f6149708",
+      "pt-PT": "6c044b68",
+      "ru-RU": "651ac1a1"
+    }
+  },
   "单击跳轴试听，双击外部播放器打开": {
     "en-US": "Click the jump axis to listen, double-click the external player to open it",
     "es-ES": "Haga clic en el eje de salto para escuchar, haga doble clic en el reproductor externo para abrirlo",
@@ -2365,6 +1921,33 @@
       "ru-RU": "5d5be3f5"
     }
   },
+  "立即分析": {
+    "en-US": "Analyze immediately",
+    "es-ES": "Analizar ahora",
+    "ar-EG": "تحليل فوري",
+    "pt-PT": "Analisar imediatamente",
+    "ru-RU": "Анализировать сейчас",
+    "ja-JP": "すぐに分析",
+    "de-DE": "Jetzt analysieren",
+    "fr-FR": "Analyser immédiatement",
+    "ko-KR": "즉시 분석",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35719-35727)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
+    ],
+    "$id": 8544,
+    "$reviewed": {
+      "ar-EG": "fac77889",
+      "de-DE": "391c213f",
+      "en-US": "2da16206",
+      "es-ES": "e0f2afc9",
+      "fr-FR": "ec741828",
+      "ja-JP": "cdbfc4fb",
+      "ko-KR": "86a2b3aa",
+      "pt-PT": "c4620836",
+      "ru-RU": "ef6022ca"
+    }
+  },
   "无额外上下文信息": {
     "en-US": "No additional contextual information",
     "es-ES": "Sin información contextual adicional",
@@ -2467,6 +2050,424 @@
       "ko-KR": "68b8eecb",
       "pt-PT": "0835d9eb",
       "ru-RU": "94b8df93"
+    }
+  },
+  "未能确定待整理文件，请重新选择后再试": {
+    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
+    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
+    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
+    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
+    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
+    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
+    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
+    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
+    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3672-3694)"
+    ],
+    "$id": 22248,
+    "$reviewed": {
+      "ar-EG": "14e66079",
+      "de-DE": "3e414ebf",
+      "en-US": "0c1f3371",
+      "es-ES": "39169e95",
+      "fr-FR": "d148fab1",
+      "ja-JP": "91403990",
+      "ko-KR": "3b85c759",
+      "pt-PT": "350a5766",
+      "ru-RU": "82307826"
+    }
+  },
+  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
+    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
+    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
+    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
+    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
+    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
+    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
+    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
+    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
+    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3782-3819)"
+    ],
+    "$id": 22249,
+    "$reviewed": {
+      "ar-EG": "2d46d155",
+      "de-DE": "5bd3761a",
+      "en-US": "7671b08e",
+      "es-ES": "6daa273d",
+      "fr-FR": "41eab730",
+      "ja-JP": "5451bad3",
+      "ko-KR": "58e5a487",
+      "pt-PT": "adddcaea",
+      "ru-RU": "bd72719a"
+    }
+  },
+  "预览": {
+    "en-US": "Preview",
+    "es-ES": "Avance",
+    "ar-EG": "معاينة",
+    "pt-PT": "Visualização",
+    "ru-RU": "Предварительный просмотр",
+    "ja-JP": "プレビュー",
+    "de-DE": "Vorschau",
+    "fr-FR": "Aperçu",
+    "ko-KR": "시사",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7235-7241)"
+    ],
+    "$id": 8535,
+    "$reviewed": {
+      "ar-EG": "dcc26678",
+      "de-DE": "df968561",
+      "en-US": "f1fbb2b4",
+      "es-ES": "4ee76dea",
+      "fr-FR": "f0f53004",
+      "ja-JP": "feb4b598",
+      "ko-KR": "2a9d954b",
+      "pt-PT": "2668df93",
+      "ru-RU": "5c7d2f6a"
+    }
+  },
+  "用默认程序打开": {
+    "en-US": "Open with default program",
+    "es-ES": "Abrir con el programa predeterminado",
+    "ar-EG": "فتح مع البرنامج الافتراضي",
+    "pt-PT": "Abrir com programa padrão",
+    "ru-RU": "Открыть программой по умолчанию",
+    "ja-JP": "デフォルトのプログラムで開く",
+    "de-DE": "Mit Standardprogramm öffnen",
+    "fr-FR": "Ouvrir avec le programme par défaut",
+    "ko-KR": "기본 프로그램으로 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8093-8104)"
+    ],
+    "$id": 8536,
+    "$reviewed": {
+      "ar-EG": "e9138556",
+      "de-DE": "26f716fd",
+      "en-US": "26c57482",
+      "es-ES": "db1421b1",
+      "fr-FR": "165ec117",
+      "ja-JP": "26b5746a",
+      "ko-KR": "f03aa05b",
+      "pt-PT": "f78626d5",
+      "ru-RU": "b5198069"
+    }
+  },
+  "在外部播放器打开此片段": {
+    "en-US": "Open this clip in an external player",
+    "es-ES": "Abrir este clip en un reproductor externo",
+    "ar-EG": "افتح هذا المقطع في مشغل خارجي",
+    "pt-PT": "Abrir este clipe num reprodutor externo",
+    "ru-RU": "Откройте этот клип во внешнем проигрывателе",
+    "ja-JP": "このクリップを外部プレーヤーで開く",
+    "de-DE": "Diesen Clip in einem externen Player öffnen",
+    "fr-FR": "Ouvrir ce clip dans un lecteur externe",
+    "ko-KR": "외부 플레이어에서 이 클립 열기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
+    ],
+    "$id": 35079,
+    "$reviewed": {
+      "ar-EG": "9c3e8f7a",
+      "de-DE": "fead10f0",
+      "en-US": "d5a9b8a0",
+      "es-ES": "d01aa7e0",
+      "fr-FR": "277e5fd3",
+      "ja-JP": "4f5138a4",
+      "ko-KR": "91fe2c2d",
+      "pt-PT": "87246785",
+      "ru-RU": "4c338bfa"
+    }
+  },
+  "复制文件路径": {
+    "en-US": "Copy file path",
+    "es-ES": "Copiar ruta del archivo",
+    "ar-EG": "نسخ مسار الملف",
+    "pt-PT": "Copiar caminho do arquivo",
+    "ru-RU": "Скопировать путь к файлу",
+    "ja-JP": "ファイルパスをコピーする",
+    "de-DE": "Dateipfad kopieren",
+    "fr-FR": "Copier le chemin du fichier",
+    "ko-KR": "파일 경로 복사",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10029-10039)"
+    ],
+    "$id": 8538,
+    "$reviewed": {
+      "ar-EG": "be9b82ca",
+      "de-DE": "68192ebb",
+      "en-US": "41884566",
+      "es-ES": "a4efb854",
+      "fr-FR": "df60be32",
+      "ja-JP": "ba6aa01e",
+      "ko-KR": "bebdee42",
+      "pt-PT": "805de277",
+      "ru-RU": "e4517e91"
+    }
+  },
+  "已复制到剪贴板": {
+    "en-US": "Copied to clipboard",
+    "es-ES": "Copiado al portapapeles",
+    "ar-EG": "تم النسخ إلى الحافظة",
+    "pt-PT": "Copiado para a área de transferência",
+    "ru-RU": "Скопировано в буфер обмена",
+    "ja-JP": "クリップボードにコピーされました",
+    "de-DE": "In die Zwischenablage kopiert",
+    "fr-FR": "Copié dans le presse-papiers",
+    "ko-KR": "클립보드에 복사됨",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10601-10612)"
+    ],
+    "$id": 8539,
+    "$reviewed": {
+      "ar-EG": "1cfaf643",
+      "de-DE": "adcc7787",
+      "en-US": "0e738348",
+      "es-ES": "b446fea2",
+      "fr-FR": "42eb6158",
+      "ja-JP": "89d5ae25",
+      "ko-KR": "6a94d0e5",
+      "pt-PT": "2115b1ad",
+      "ru-RU": "4c70bef4"
+    }
+  },
+  "复制失败": {
+    "en-US": "Copy failed",
+    "es-ES": "Copia fallida",
+    "ar-EG": "فشل النسخ",
+    "pt-PT": "Falha na cópia",
+    "ru-RU": "Не удалось скопировать",
+    "ja-JP": "コピーに失敗しました",
+    "de-DE": "Das Kopieren ist fehlgeschlagen",
+    "fr-FR": "Échec de la copie",
+    "ko-KR": "복사 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10737-10745)"
+    ],
+    "$id": 8540,
+    "$reviewed": {
+      "ar-EG": "fbe75f9e",
+      "de-DE": "c78dae4b",
+      "en-US": "bd5acbff",
+      "es-ES": "2d6a320e",
+      "fr-FR": "2562ce46",
+      "ja-JP": "ba0496b3",
+      "ko-KR": "e815ab12",
+      "pt-PT": "92fd4059",
+      "ru-RU": "06f37f2d"
+    }
+  },
+  "重新分析": {
+    "en-US": "Re-analyze",
+    "es-ES": "Reanalizar",
+    "ar-EG": "إعادة التحليل",
+    "pt-PT": "Reanalisar",
+    "ru-RU": "Повторный анализ",
+    "ja-JP": "再分析",
+    "de-DE": "Erneut analysieren",
+    "fr-FR": "Réanalyser",
+    "ko-KR": "재분석",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10827-10835)"
+    ],
+    "$id": 8541,
+    "$reviewed": {
+      "ar-EG": "8952df5a",
+      "de-DE": "9aa4d2de",
+      "en-US": "f908a6bc",
+      "es-ES": "dc042a9b",
+      "fr-FR": "39e978d7",
+      "ja-JP": "32936a8c",
+      "ko-KR": "1d02c729",
+      "pt-PT": "11de78d5",
+      "ru-RU": "f5265275"
+    }
+  },
+  "操作失败": {
+    "en-US": "Operation failed",
+    "es-ES": "Operación fallida",
+    "ar-EG": "فشلت العملية",
+    "pt-PT": "Falha na operação",
+    "ru-RU": "Операция не удалась",
+    "ja-JP": "操作が失敗しました",
+    "de-DE": "Der Vorgang ist fehlgeschlagen",
+    "fr-FR": "L'opération a échoué",
+    "ko-KR": "작업 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11232-11240)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11724-11732)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13337-13345)"
+    ],
+    "$id": 8543,
+    "$reviewed": {
+      "ar-EG": "00ac5860",
+      "de-DE": "cd1a550b",
+      "en-US": "c4e6ed95",
+      "es-ES": "4bce5850",
+      "fr-FR": "9cae22a3",
+      "ja-JP": "a4f2d05c",
+      "ko-KR": "166668f8",
+      "pt-PT": "f7d46b8a",
+      "ru-RU": "5a1b18db"
+    }
+  },
+  "从模板改智能文件名": {
+    "en-US": "Change smart file name from template",
+    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
+    "ar-EG": "تغيير اسم الملف الذكي من القالب",
+    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
+    "ru-RU": "Изменить имя смарт-файла из шаблона",
+    "ja-JP": "テンプレートからスマートファイル名を変更する",
+    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
+    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
+    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11900-11913)"
+    ],
+    "$id": 22254,
+    "$reviewed": {
+      "ar-EG": "63c5bd14",
+      "de-DE": "6cb4da98",
+      "en-US": "a3d515a6",
+      "es-ES": "f912f615",
+      "fr-FR": "145b2585",
+      "ja-JP": "0ababd27",
+      "ko-KR": "35022622",
+      "pt-PT": "30da7727",
+      "ru-RU": "ba7f6c60"
+    }
+  },
+  "更改标签": {
+    "en-US": "Change label",
+    "es-ES": "Cambiar etiqueta",
+    "ar-EG": "تغيير التسمية",
+    "pt-PT": "Alterar rótulo",
+    "ru-RU": "Изменить ярлык",
+    "ja-JP": "ラベルを変更する",
+    "de-DE": "Etikett ändern",
+    "fr-FR": "Changer l'étiquette",
+    "ko-KR": "라벨 변경",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12178-12186)"
+    ],
+    "$id": 22255,
+    "$reviewed": {
+      "ar-EG": "8be3b29a",
+      "de-DE": "90886bef",
+      "en-US": "6c7d2fc9",
+      "es-ES": "633b89d6",
+      "fr-FR": "cc6ea5ae",
+      "ja-JP": "29c7304c",
+      "ko-KR": "132ad9ef",
+      "pt-PT": "923927fa",
+      "ru-RU": "b4822af6"
+    }
+  },
+  "在真实目录中定位": {
+    "en-US": "Locate in real directory",
+    "es-ES": "Ubicar en directorio real",
+    "ar-EG": "تحديد موقع في الدليل الحقيقي",
+    "pt-PT": "Localize no diretório real",
+    "ru-RU": "Найти в реальном каталоге",
+    "ja-JP": "実ディレクトリ内で検索する",
+    "de-DE": "Suchen Sie im echten Verzeichnis",
+    "fr-FR": "Localiser dans un répertoire réel",
+    "ko-KR": "실제 디렉토리에서 찾기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12413-12425)"
+    ],
+    "$id": 8545,
+    "$reviewed": {
+      "ar-EG": "6bf94ea1",
+      "de-DE": "4bed3ba4",
+      "en-US": "dc6af519",
+      "es-ES": "4d7460a9",
+      "fr-FR": "c30b901e",
+      "ja-JP": "cef3b1b1",
+      "ko-KR": "8f25bb35",
+      "pt-PT": "9e5697c9",
+      "ru-RU": "1b5a682a"
+    }
+  },
+  "打开目录失败": {
+    "en-US": "Failed to open directory",
+    "es-ES": "No se pudo abrir el directorio",
+    "ar-EG": "فشل في فتح الدليل",
+    "pt-PT": "Falha ao abrir o diretório",
+    "ru-RU": "Не удалось открыть каталог",
+    "ja-JP": "ディレクトリを開けませんでした",
+    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du répertoire",
+    "ko-KR": "디렉터리를 열지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12721-12731)"
+    ],
+    "$id": 8546,
+    "$reviewed": {
+      "ar-EG": "50da7f27",
+      "de-DE": "e1afe628",
+      "en-US": "3147e73b",
+      "es-ES": "b83834f4",
+      "fr-FR": "1340c5c3",
+      "ja-JP": "8b79e890",
+      "ko-KR": "945e8265",
+      "pt-PT": "b0b69f1c",
+      "ru-RU": "3d814e0c"
+    }
+  },
+  "在虚拟目录中定位": {
+    "en-US": "Locate in virtual directory",
+    "es-ES": "Ubicar en directorio virtual",
+    "ar-EG": "تحديد موقع في الدليل الظاهري",
+    "pt-PT": "Localize no diretório virtual",
+    "ru-RU": "Найти в виртуальном каталоге",
+    "ja-JP": "仮想ディレクトリ内に配置",
+    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
+    "fr-FR": "Localiser dans le répertoire virtuel",
+    "ko-KR": "가상 디렉터리에서 찾기",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12788-12800)"
+    ],
+    "$id": 8547,
+    "$reviewed": {
+      "ar-EG": "e27d2e49",
+      "de-DE": "f20ce06d",
+      "en-US": "44344198",
+      "es-ES": "cadcfb24",
+      "fr-FR": "7a2c30fa",
+      "ja-JP": "1a5c2cfd",
+      "ko-KR": "f33bb8d2",
+      "pt-PT": "811d1902",
+      "ru-RU": "c0463aa6"
+    }
+  },
+  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
+    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
+    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
+    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
+    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
+    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
+    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
+    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
+    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
+    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13169-13193)"
+    ],
+    "$id": 8548,
+    "$reviewed": {
+      "ar-EG": "8d43dab8",
+      "de-DE": "7bf8ccf9",
+      "en-US": "aefe4647",
+      "es-ES": "9b7b8e84",
+      "fr-FR": "e29dd718",
+      "ja-JP": "89a52228",
+      "ko-KR": "3bf5dfbd",
+      "pt-PT": "0e49b11d",
+      "ru-RU": "50445b7d"
     }
   }
 }
