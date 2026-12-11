@@ -56,6 +56,32 @@ vi.mock('electron', () => ({
   nativeTheme: {
     shouldUseDarkColors: false,
     themeSource: 'system'
+  },
+  clipboard: {
+    writeText: vi.fn(),
+    readText: vi.fn(() => ''),
+    write: vi.fn()
+  },
+  dialog: {
+    showOpenDialog: vi.fn(),
+    showMessageBox: vi.fn()
+  },
+  screen: {
+    getPrimaryDisplay: vi.fn(() => ({ workAreaSize: { width: 1920, height: 1080 } }))
+  },
+  powerMonitor: {
+    on: vi.fn(),
+    off: vi.fn(),
+    removeListener: vi.fn()
+  }
+}))
+
+vi.mock('electron-conf', () => ({
+  Conf: class {
+    get() {
+      return undefined
+    }
+    set() {}
   }
 }))
 
@@ -64,32 +90,37 @@ vi.mock('electron-updater', () => ({
   UpdateInfo: class {}
 }))
 
-vi.mock('@firefly/shared', () => ({
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn()
-  },
-  LogCategory: {
-    SYSTEM: 'SYSTEM',
-    MAIN: 'MAIN',
-    HOT_ENGINE: 'HOT_ENGINE',
-    IPC: 'IPC'
-  },
-  isTestEnvironment: () => false,
-  getSiteDomain: (region: 'cn' | 'intl') =>
-    region === 'cn' ? 'https://firefly.example.cn' : 'https://firefly.example.com',
-  createHotEngineManager: vi.fn()
-}))
+vi.mock('@firefly/shared', async importOriginal => {
+  const actual = await importOriginal<Record<string, any>>()
+  return {
+    ...actual,
+    logger: {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn()
+    },
+    isTestEnvironment: () => false,
+    getSiteDomain: (region: 'cn' | 'intl') =>
+      region === 'cn' ? 'https://firefly.example.cn' : 'https://firefly.example.com'
+  }
+})
 
-vi.mock('../../main/worktree-env', () => ({
-  resolveAppRegion: vi.fn(() => 'cn')
-}))
+vi.mock('../../../main/worktree-env', async importOriginal => {
+  const actual = await importOriginal<Record<string, any>>()
+  return {
+    ...actual,
+    resolveAppRegion: vi.fn(() => 'cn')
+  }
+})
 
-vi.mock('../file-download-service', () => ({
-  checkDiskSpace: vi.fn(() => ({ sufficient: true, requiredBytes: 0, availableBytes: 9e9 }))
-}))
+vi.mock('../file-download-service', async importOriginal => {
+  const actual = await importOriginal<Record<string, any>>()
+  return {
+    ...actual,
+    checkDiskSpace: vi.fn(() => ({ sufficient: true, requiredBytes: 0, availableBytes: 9e9 }))
+  }
+})
 
 vi.mock('../shutdown-coordinator', () => ({
   runShutdownSequence: vi.fn(),
@@ -104,9 +135,9 @@ import {
 } from '../distribution-channel'
 import { AutoUpdateService } from '../auto-update-service'
 import { EngineHotUpdateService } from '../engine-hot-update-service/engine-hot-update-service'
-import { registerProtocol } from '../../main/deep-link'
-import { isAllowedExternalUrl, handleOpenDownloadPage } from '../../main/ipc-handlers/misc'
-import { emitFsAccessDeniedIfNeeded } from '../../main/ipc-handlers/file'
+import { deepLinkManager } from '../../../main/deep-link'
+import { isAllowedExternalUrl, handleOpenDownloadPage } from '../../../main/ipc-handlers/misc'
+import { emitFsAccessDeniedIfNeeded } from '../../../main/ipc-handlers/file'
 import {
   MS_STORE_PDP_URI,
   MS_STORE_PRODUCT_ID,
@@ -166,6 +197,7 @@ function withEnv(
 describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockOpenExternal.mockResolvedValue(undefined)
     __resetDistributionPolicyForTest()
   })
 
@@ -368,21 +400,21 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
   describe('deep-link registerProtocol 渠道门禁', () => {
     it('AC-1: MSIX 下跳过 app.setAsDefaultProtocolClient（调用 0 次）', () => {
       withEnv({ windowsStore: true }, () => {
-        registerProtocol()
+        deepLinkManager.registerProtocol()
         expect(mockSetAsDefaultProtocolClient).not.toHaveBeenCalled()
       })
     })
 
     it('AC-2: Flatpak 下跳过 app.setAsDefaultProtocolClient（调用 0 次）', () => {
       withEnv({ flatpakId: 'net.aifolder.FireflyAIFolder' }, () => {
-        registerProtocol()
+        deepLinkManager.registerProtocol()
         expect(mockSetAsDefaultProtocolClient).not.toHaveBeenCalled()
       })
     })
 
     it('AC-3: standalone 下正常调用 app.setAsDefaultProtocolClient', () => {
       withEnv({}, () => {
-        registerProtocol()
+        deepLinkManager.registerProtocol()
         expect(mockSetAsDefaultProtocolClient).toHaveBeenCalledTimes(1)
         expect(mockSetAsDefaultProtocolClient).toHaveBeenCalledWith('firefly')
       })
