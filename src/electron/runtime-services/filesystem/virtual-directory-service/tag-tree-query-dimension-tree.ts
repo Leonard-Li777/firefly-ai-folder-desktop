@@ -376,6 +376,7 @@ export const tagTreeQueryDimensionTreeMixin = {
               setImmediate(async () => {
                 try {
                   // 使用不含 pan_cluster_snapshots 的纯业务基线签名防自锁，同时拦截并发外部业务写
+                  const revBeforeReval = getCurrentDimensionTreeRev(db)
                   const freshBizBefore = computeBusinessDataBaseline(db)
                   const freshRes = await this.executeGetDimensionGroups(
                     { ...opts, allowStaleSnapshot: false, deferPanClustering: false },
@@ -387,28 +388,30 @@ export const tagTreeQueryDimensionTreeMixin = {
                     freshBizBefore === null ||
                     freshBizAfter === null ||
                     freshBizBefore === freshBizAfter
-                  if (
-                    freshRes.sourceQuality === 'omni_full' &&
-                    bizUnchanged &&
-                    Array.isArray(freshRes.groups)
-                  ) {
-                    await writeDimensionTreeSnapshotAsync(db, {
-                      scopeKey,
-                      workspaceId: scope.workspaceId,
-                      treeRev: finalTreeRev,
-                      sourceQuality: 'omni_full',
-                      payload: {
-                        groups: freshRes.groups,
-                        pathCountMap: freshRes.pathCountMap,
-                        analyzedFilesCount: freshRes.analyzedFilesCount,
-                        panClusterEdges: serializePanClusterEdges(
-                          (this as any)._panClusterChildrenMap
-                        )
-                      }
-                    })
+                  if (Array.isArray(freshRes.groups)) {
+                    // 持久化快照落盘仍严守 omni_full + 业务基线未变门禁，防止降级或中途态覆写完整快照
+                    if (freshRes.sourceQuality === 'omni_full' && bizUnchanged) {
+                      await writeDimensionTreeSnapshotAsync(db, {
+                        scopeKey,
+                        workspaceId: scope.workspaceId,
+                        treeRev: finalTreeRev,
+                        sourceQuality: 'omni_full',
+                        payload: {
+                          groups: freshRes.groups,
+                          pathCountMap: freshRes.pathCountMap,
+                          analyzedFilesCount: freshRes.analyzedFilesCount,
+                          panClusterEdges: serializePanClusterEdges(
+                            (this as any)._panClusterChildrenMap
+                          )
+                        }
+                      })
+                    }
+                    // 实时 UI 补丁广播与快照落盘解耦：即使 Omni 向量聚类超时退化为 sqlite_fallback
+                    // 或批量分析期间业务基线仍在推进，也必须将最新 SQLite 精确文件计数推送给渲染层，
+                    // 彻底杜绝左侧标签树永久冻结在旧快照计数（如树显示 4、右侧列表实际 18）。
                     broadcastDimensionGroupsPatch({
                       scopeKey,
-                      treeRev: finalTreeRev,
+                      treeRev: bizUnchanged ? finalTreeRev : revBeforeReval,
                       patchMode: 'full',
                       groups: freshRes.groups,
                       pathCountMap: freshRes.pathCountMap,
