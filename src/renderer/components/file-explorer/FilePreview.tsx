@@ -136,7 +136,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setVideoDuration
   })
 
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null)
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0
@@ -150,12 +150,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     height: number
   } | null>(null)
 
-  // 观测多媒体容器尺寸变化
+  // 观测多媒体容器尺寸变化：使用 callback ref 捕获实际挂载节点，
+  // 防止从非媒体/加载态切换到图片/视频、或图片与视频互切替换 DOM 节点后 ResizeObserver 永久脱钩
   useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    if (el.clientWidth > 0 && el.clientHeight > 0) {
-      setContainerSize({ width: el.clientWidth, height: el.clientHeight })
+    if (!containerEl) {
+      setContainerSize({ width: 0, height: 0 })
+      return
+    }
+    if (containerEl.clientWidth > 0 && containerEl.clientHeight > 0) {
+      setContainerSize({ width: containerEl.clientWidth, height: containerEl.clientHeight })
     }
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(entries => {
@@ -166,9 +169,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         }
       }
     })
-    ro.observe(el)
+    ro.observe(containerEl)
     return () => ro.disconnect()
-  }, [])
+  }, [containerEl])
 
   /** 已消费的外部初始定位键（filePath + currentTime），防止用户手动点击时间轴标签或拖动进度条后，后续 canplay 事件将播放头强行拉回初始 currentTime */
   const appliedExternalSeekKeyRef = useRef<string | null>(null)
@@ -556,7 +559,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     case FileCategory.IMAGE:
       return (
         <ImagePreviewSection
-          containerRef={containerRef}
+          containerRef={setContainerEl}
           containerSize={containerSize}
           imageNaturalSize={imageNaturalSize}
           setImageNaturalSize={setImageNaturalSize}
@@ -640,7 +643,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
           : verticalMultimodalMaxHeight
 
       return (
-        <div ref={containerRef} className={mediaLayout.outer}>
+        <div ref={setContainerEl} className={mediaLayout.outer}>
           <div
             data-testid="preview-media-inner"
             data-layout-direction={

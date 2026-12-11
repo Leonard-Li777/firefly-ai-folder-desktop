@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import i18nScope from '@app/languages'
 import { LogCategory, logger, shouldCurateCoalescedTag } from '@firefly/shared'
@@ -159,27 +159,42 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const [tags, setTags] = useState<AggregatedVideoChunkTag[]>([])
-  const [viewMode, setViewMode] = useState<VideoTimelineViewMode>('curated')
+  const [viewMode, setViewMode] = useState<VideoTimelineViewMode>('timeline')
   const cycleIndexByTagRef = useRef<Map<string, number>>(new Map())
   const onVisibilityChangeRef = useRef(onTagsVisibilityChange)
   onVisibilityChangeRef.current = onTagsVisibilityChange
+  const requestSeqRef = useRef(0)
+  const isMountedRef = useRef(true)
+  const lastSeenStatusRef = useRef<string | null>(null)
+  const seenTerminalDeltaKeysRef = useRef<Set<string>>(new Set())
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const curatedTags = useMemo(() => buildCuratedTimelineTags(tags), [tags])
   const chunkSlices = useMemo(() => buildChunkSliceGroups(tags), [tags])
 
   useEffect(() => {
-    let cancelled = false
-    cycleIndexByTagRef.current.clear()
-    // 切换文件或语言前立即清空旧标签并同步父级隐藏态，防止跨视频切换串味
-    setTags([])
-    onVisibilityChangeRef.current?.(false)
-    const fetcher = window.electronAPI?.getVideoChunkTagsByFilePath
-    if (typeof fetcher !== 'function' || !filePath) {
-      return
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
     }
-    void Promise.resolve(fetcher(filePath, undefined, activeLanguage))
-      .then((res: AggregatedVideoChunkTag[] | undefined) => {
-        if (!cancelled) {
+  }, [])
+
+  const fetchTags = useCallback(
+    (resetBeforeFetch: boolean) => {
+      const seq = ++requestSeqRef.current
+      if (resetBeforeFetch) {
+        cycleIndexByTagRef.current.clear()
+        // 切换文件或语言前立即清空旧标签并同步父级隐藏态，防止跨视频切换串味
+        setTags([])
+        onVisibilityChangeRef.current?.(false)
+      }
+      const fetcher = window.electronAPI?.getVideoChunkTagsByFilePath
+      if (typeof fetcher !== 'function' || !filePath) {
+        return
+      }
+      void Promise.resolve(fetcher(filePath, undefined, activeLanguage))
+        .then((res: AggregatedVideoChunkTag[] | undefined) => {
+          if (!isMountedRef.current || seq !== requestSeqRef.current) return
           const nextTags = Array.isArray(res)
             ? [...res]
                 .filter(tag => typeof tag?.tagName === 'string' && tag.tagName.trim() !== '')
@@ -190,19 +205,136 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
           setTags(nextTags)
           // 在异步落定后直接同步父级可见性，彻底免疫 React 自动批处理与父子 effect 执行时序竞争
           onVisibilityChangeRef.current?.(nextTags.length > 0)
-        }
-      })
-      .catch(err => {
-        if (!cancelled) {
-          setTags([])
-          onVisibilityChangeRef.current?.(false)
-        }
-        logger.debug(LogCategory.RENDERER, '[VideoChunkTagTimeline] 获取视频切片标签跳过:', err)
-      })
-    return () => {
-      cancelled = true
+        })
+        .catch(err => {
+          if (!isMountedRef.current || seq !== requestSeqRef.current) return
+          if (resetBeforeFetch) {
+            setTags([])
+            onVisibilityChangeRef.current?.(false)
+          }
+          logger.debug(LogCategory.RENDERER, '[VideoChunkTagTimeline] 获取视频切片标签跳过:', err)
+        })
+    },
+    [filePath, activeLanguage]
+  )
+
+  // 尾沿防抖静默刷新：合并同批次多条 completed 增量与高频全局更新事件，防止冗余 IPC 与请求饥饿
+  const scheduleSilentRefresh = useCallback(() => {
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current)
     }
-  }, [filePath, activeLanguage])
+    refreshTimerRef.current = setTimeout(() => {
+      refreshTimerRef.current = null
+      fetchTags(false)
+    }, 200)
+  }, [fetchTags])
+
+  // 1. 切换文件或语言时清空旧状态并拉取
+  useEffect(() => {
+    lastSeenStatusRef.current = null
+    seenTerminalDeltaKeysRef.current.clear()
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current)
+      refreshTimerRef.current = null
+    }
+    fetchTags(true)
+    return () => {
+      // 递增序号使在途旧请求结果失效，并清理挂起的防抖定时器
+      requestSeqRef.current += 1
+      if (refreshTimerRef.current) {
+        clearTimeout(refreshTimerRef.current)
+        refreshTimerRef.current = null
+      }
+    }
+  }, [fetchTags])
+
+  // 2. 监听分析队列完成事件（与 useFileMultimodalContent 同源双轨 terminalDeltas），
+  // 解决视频正在预览期间分析或分段补全完毕后，时间轴标签不会自动刷出的问题
+  useEffect(() => {
+    if (!filePath || !window.electronAPI?.onAnalysisQueueUpdated) return
+
+    const cleanup = window.electronAPI.onAnalysisQueueUpdated((rawPayload: any) => {
+      const isPathEqual = window.electronAPI?.utils?.isPathEqual
+      const isDualTrack = Boolean(
+        rawPayload &&
+        typeof rawPayload === 'object' &&
+        ('snapshot' in rawPayload || 'terminalDeltas' in rawPayload || 'kind' in rawPayload)
+      )
+      const snapshot = isDualTrack ? rawPayload.snapshot : rawPayload
+      const terminalDeltas: any[] =
+        rawPayload && typeof rawPayload === 'object' && Array.isArray(rawPayload.terminalDeltas)
+          ? rawPayload.terminalDeltas
+          : []
+
+      let handledByDelta = false
+      let shouldRefreshFromDelta = false
+      for (const delta of terminalDeltas) {
+        const matched =
+          delta?.path && (isPathEqual ? isPathEqual(delta.path, filePath) : delta.path === filePath)
+        if (!matched) continue
+        const dedupeKey = `${delta.id}:${delta.status}:${delta.updatedAt}`
+        if (seenTerminalDeltaKeysRef.current.has(dedupeKey)) continue
+        if (seenTerminalDeltaKeysRef.current.size >= 500) {
+          seenTerminalDeltaKeysRef.current.clear()
+        }
+        seenTerminalDeltaKeysRef.current.add(dedupeKey)
+        if (delta.status === 'completed') {
+          handledByDelta = true
+          shouldRefreshFromDelta = true
+          lastSeenStatusRef.current = 'completed'
+        } else {
+          lastSeenStatusRef.current = delta.status
+        }
+      }
+      if (shouldRefreshFromDelta) {
+        scheduleSilentRefresh()
+      }
+      if (handledByDelta) return
+
+      const items = snapshot?.items || []
+      const queueItem = items.find((i: any) =>
+        i?.path && isPathEqual ? isPathEqual(i.path, filePath) : i?.path === filePath
+      )
+      if (queueItem) {
+        if (
+          !isDualTrack &&
+          queueItem.status === 'completed' &&
+          lastSeenStatusRef.current !== 'completed'
+        ) {
+          lastSeenStatusRef.current = 'completed'
+          scheduleSilentRefresh()
+        } else {
+          lastSeenStatusRef.current = queueItem.status
+        }
+      }
+    })
+
+    return () => {
+      cleanup?.()
+    }
+  }, [filePath, scheduleSilentRefresh])
+
+  // 3. 监听全局文件数据更新事件（如 files-updated / smartname-updated）以同步后台分段补全与重分析结果
+  useEffect(() => {
+    if (!filePath) return
+    const handleUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<{ filePath?: string; path?: string } | undefined>)
+        ?.detail
+      const eventPath = detail?.filePath || detail?.path
+      if (typeof eventPath === 'string' && eventPath.length > 0) {
+        const isPathEqual = window.electronAPI?.utils?.isPathEqual
+        const matched = isPathEqual ? isPathEqual(eventPath, filePath) : eventPath === filePath
+        if (!matched) return
+      }
+      scheduleSilentRefresh()
+    }
+    window.addEventListener('files-updated', handleUpdate)
+    window.addEventListener('smartname-updated', handleUpdate)
+    return () => {
+      window.removeEventListener('files-updated', handleUpdate)
+      window.removeEventListener('smartname-updated', handleUpdate)
+    }
+  }, [filePath, scheduleSilentRefresh])
 
   if (tags.length === 0) return null
 
@@ -311,10 +443,10 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
               title={t('点击跳转到该画面出现的时间点')}
             >
-              <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                 {formatTimestamp(tag.firstStartSec)}
               </span>
+              <span className={cn(isPrivate && 'ph-mask')}>{tag.tagName}</span>
             </button>
           ))}
         </div>
