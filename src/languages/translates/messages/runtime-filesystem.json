@@ -1608,6 +1608,7 @@
       "en-US": "70f019da",
       "es-ES": "c8ae8e64",
       "fr-FR": "6135c995",
+      "ja-JP": "6d89bf14",
       "ko-KR": "ebb3c5ac",
       "pt-PT": "c8ae8e64",
       "ru-RU": "7f992ac8"
@@ -1822,6 +1823,7 @@
       "en-US": "7dd522f9",
       "es-ES": "4bcf3468",
       "fr-FR": "69aa18ae",
+      "ja-JP": "b8118989",
       "ko-KR": "d27597e6",
       "pt-PT": "4b2be7a5",
       "ru-RU": "3573c889"
@@ -2179,7 +2181,7 @@
     "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
     "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10878-10914)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12066-12102)"
     ],
     "$id": 8137,
     "$reviewed": {
@@ -2205,7 +2207,7 @@
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11076-11087)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12264-12275)"
     ],
     "$id": 8138,
     "$reviewed": {
@@ -2231,7 +2233,7 @@
     "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
     "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11900-11925)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(13088-13113)"
     ],
     "$id": 8139,
     "$reviewed": {

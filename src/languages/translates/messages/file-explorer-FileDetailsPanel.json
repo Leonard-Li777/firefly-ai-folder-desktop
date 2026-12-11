@@ -34,7 +34,18 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(8493-8500)"],
-    "$id": 8461
+    "$id": 8461,
+    "$reviewed": {
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
+    }
   },
   "音频文本": {
     "en-US": "Audio text",
@@ -1524,7 +1535,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/directory-policy-modal-helpers.ts(3143-3169)"
     ],
-    "$id": 37586
+    "$id": 37586,
+    "$reviewed": {
+      "ar-EG": "8b729de1",
+      "de-DE": "c26ab7fd",
+      "en-US": "2056acf1",
+      "es-ES": "4e587b52",
+      "fr-FR": "575b12e8",
+      "ja-JP": "09f9603a",
+      "ko-KR": "a41e5969",
+      "pt-PT": "4417f3e5",
+      "ru-RU": "97f7d0fe"
+    }
   },
   "附加属性模板过长或占位符过多": {
     "en-US": "Attribute template is too long or has too many placeholders",
@@ -1825,7 +1847,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(5325-5358)"
     ],
-    "$id": 37587
+    "$id": 37587,
+    "$reviewed": {
+      "ar-EG": "10eba9ff",
+      "de-DE": "0a9e518d",
+      "en-US": "bddf2578",
+      "es-ES": "d60ef316",
+      "fr-FR": "cdf0feed",
+      "ja-JP": "3feb11c3",
+      "ko-KR": "58bdf669",
+      "pt-PT": "5653a118",
+      "ru-RU": "c3af68c8"
+    }
   },
   "附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符": {
     "en-US": "Invalid attribute template format. It must include the core filename placeholder and contain no invalid characters.",
@@ -2324,6 +2357,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -3083,6 +3117,7 @@
       "en-US": "0803865a",
       "es-ES": "1fc1f538",
       "fr-FR": "29ad8981",
+      "ja-JP": "5f192ca9",
       "ko-KR": "2f910c93",
       "pt-PT": "1f0e233b",
       "ru-RU": "66bfe600"
@@ -4834,9 +4869,9 @@
       "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11584-11592)",
       "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12736-12744)",
       "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14535-14543)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17031-17039)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18305-18313)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19568-19576)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18093-18101)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19367-19375)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(20630-20638)"
     ],
     "$id": 8489,
     "$reviewed": {
@@ -4889,7 +4924,7 @@
     "ko-KR": "분석에 실패했습니다. 다시 시도해 주세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14833-14845)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18617-18629)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19679-19691)"
     ],
     "$id": 8491,
     "$reviewed": {
@@ -4915,7 +4950,7 @@
     "fr-FR": "{count} éléments ont été ajoutés à la file d'attente d'analyse",
     "ko-KR": "{count} 항목이 분석 대기열에 추가되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15695-15719)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16582-16606)"
     ],
     "$id": 8492,
     "$reviewed": {
@@ -4930,6 +4965,32 @@
       "ru-RU": "ccad2f2c"
     }
   },
+  "该目录已在分析队列中或暂无需要分析的内容": {
+    "en-US": "This directory is already in the analysis queue or has no content that needs to be analyzed.",
+    "es-ES": "Este directorio ya está en la cola de análisis o no tiene contenido que deba analizarse.",
+    "ar-EG": "هذا الدليل موجود بالفعل في قائمة انتظار التحليل أو لا يحتوي على محتوى يحتاج إلى التحليل.",
+    "pt-PT": "Este diretório já está na fila de análise ou não possui conteúdo que precise ser analisado.",
+    "ru-RU": "Этот каталог уже находится в очереди анализа или не содержит содержимого, требующего анализа.",
+    "ja-JP": "このディレクトリはすでに分析キュー内にあるか、分析する必要のあるコンテンツがありません。",
+    "de-DE": "Dieses Verzeichnis befindet sich bereits in der Analysewarteschlange oder enthält keinen Inhalt, der analysiert werden muss.",
+    "fr-FR": "Ce répertoire est déjà dans la file d'attente d'analyse ou n'a aucun contenu à analyser.",
+    "ko-KR": "이 디렉터리는 이미 분석 대기열에 있거나 분석해야 할 콘텐츠가 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16761-16785)"
+    ],
+    "$id": 37498,
+    "$reviewed": {
+      "ar-EG": "e3183543",
+      "de-DE": "77602d7e",
+      "en-US": "6aef94ae",
+      "es-ES": "5c5af0c7",
+      "fr-FR": "38ed8e56",
+      "ja-JP": "694720ac",
+      "ko-KR": "a8ad42ed",
+      "pt-PT": "867e9145",
+      "ru-RU": "510a35cf"
+    }
+  },
   "该目录下没有可分析的内容": {
     "en-US": "There is no analyzable content in this directory",
     "es-ES": "No hay contenido analizable en este directorio.",
@@ -4941,7 +5002,7 @@
     "fr-FR": "Il n'y a aucun contenu analysable dans ce répertoire",
     "ko-KR": "이 디렉터리에는 분석 가능한 콘텐츠가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15770-15786)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16832-16848)"
     ],
     "$id": 8493,
     "$reviewed": {
@@ -4967,7 +5028,7 @@
     "fr-FR": "Échec de l'analyse par lots : {error}",
     "ko-KR": "일괄 분석 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15986-16005)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17048-17067)"
     ],
     "$id": 8494,
     "$reviewed": {
@@ -4993,7 +5054,7 @@
     "fr-FR": "Analyse effacée",
     "ko-KR": "분석이 완료되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16539-16548)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17601-17610)"
     ],
     "$id": 8495,
     "$reviewed": {
@@ -5019,7 +5080,7 @@
     "fr-FR": "Échec de la réponse du serveur",
     "ko-KR": "서버 응답에 실패했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16722-16733)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17784-17795)"
     ],
     "$id": 8496,
     "$reviewed": {
@@ -5045,8 +5106,8 @@
     "fr-FR": "Échec du vidage de l'analyse : {error}",
     "ko-KR": "분석 비우기 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16824-16843)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16984-17003)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17886-17905)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18046-18065)"
     ],
     "$id": 8497,
     "$reviewed": {
@@ -5072,7 +5133,7 @@
     "fr-FR": "Impossible d'obtenir le chemin du répertoire, veuillez rafraîchir et réessayer",
     "ko-KR": "디렉터리 경로를 가져올 수 없습니다. 새로 고침 후 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17726-17745)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18788-18807)"
     ],
     "$id": 8498,
     "$reviewed": {
@@ -5098,7 +5159,7 @@
     "fr-FR": "Réanalyse du répertoire terminée",
     "ko-KR": "디렉터리 재분석 완료",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17901-17913)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18963-18975)"
     ],
     "$id": 8499,
     "$reviewed": {
@@ -5124,7 +5185,7 @@
     "fr-FR": "Analyse du répertoire vidée",
     "ko-KR": "디렉토리 분석 비우기 완료됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19044-19055)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(20106-20117)"
     ],
     "$id": 8500,
     "$reviewed": {
@@ -5150,7 +5211,7 @@
     "fr-FR": "Échec du vidage de l'analyse du répertoire: {error}",
     "ko-KR": "디렉토리 분석 비우기 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19519-19540)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(20581-20602)"
     ],
     "$id": 8501,
     "$reviewed": {
@@ -6750,6 +6811,7 @@
       "en-US": "77b96fe8",
       "es-ES": "f006792c",
       "fr-FR": "90196a1f",
+      "ja-JP": "579f280b",
       "ko-KR": "5834eda8",
       "pt-PT": "9f1a5c10",
       "ru-RU": "8a1424f7"

@@ -1362,13 +1362,24 @@
       "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24374-24391)",
       "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40092-40109)"
     ],
-    "$id": 37575
+    "$id": 37575,
+    "$reviewed": {
+      "ar-EG": "bc86b4f6",
+      "de-DE": "c5d439e1",
+      "en-US": "99cb6ab5",
+      "es-ES": "6e0024ac",
+      "fr-FR": "e18eada4",
+      "ja-JP": "f18c8814",
+      "ko-KR": "dd5ec9d3",
+      "pt-PT": "38f92819",
+      "ru-RU": "2be52e2a"
+    }
   },
   "已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源": {
     "en-US": "Functional components compatible with older versions have been imported and can be used normally; the latest resources can be updated after being connected to the Internet",
     "es-ES": "Los componentes funcionales compatibles con versiones anteriores se han importado y se pueden utilizar normalmente; los últimos recursos se pueden actualizar después de estar conectado a Internet",
     "ar-EG": "تم استيراد المكونات الوظيفية المتوافقة مع الإصدارات الأقدم ويمكن استخدامها بشكل طبيعي؛ يمكن تحديث أحدث الموارد بعد الاتصال بالإنترنت",
-    "pt-PT": "Componentes funcionais compatíveis com versões mais antigas foram importados e podem ser usados ​​normalmente; os recursos mais recentes podem ser atualizados após estar conectado à Internet",
+    "pt-PT": "Componentes funcionais compatíveis com versões mais antigas foram importados e podem ser usados normalmente; os recursos mais recentes podem ser atualizados após estar conectado à Internet",
     "ru-RU": "Функциональные компоненты, совместимые со старыми версиями, импортированы и могут использоваться в обычном режиме; последние ресурсы можно обновлять после подключения к Интернету",
     "ja-JP": "旧バージョンと互換性のある機能コンポーネントはインポートされており、通常どおり使用できます。インターネットに接続すると、最新のリソースを更新できます",
     "de-DE": "Mit älteren Versionen kompatible Funktionskomponenten wurden importiert und können normal verwendet werden; Die neuesten Ressourcen können aktualisiert werden, nachdem eine Verbindung zum Internet hergestellt wurde",
@@ -1379,7 +1390,18 @@
       "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40842-40919)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(14443-14475)"
     ],
-    "$id": 37576
+    "$id": 37576,
+    "$reviewed": {
+      "ar-EG": "42624118",
+      "de-DE": "55e36f54",
+      "en-US": "b3f98aad",
+      "es-ES": "d4804c66",
+      "fr-FR": "80d456dc",
+      "ja-JP": "757de054",
+      "ko-KR": "d9f83e0e",
+      "pt-PT": "178f0dc7",
+      "ru-RU": "4290491b"
+    }
   },
   "离线插件包导入成功": {
     "en-US": "Offline plug-in package imported successfully",
@@ -1920,14 +1942,25 @@
     "en-US": "Function components compatible with the old version ({names}) have been imported and can be used normally; the latest resources can be updated after being connected to the Internet",
     "es-ES": "Los componentes de funciones compatibles con la versión anterior ({names}) se han importado y se pueden utilizar normalmente; los últimos recursos se pueden actualizar después de estar conectado a Internet",
     "ar-EG": "تم استيراد مكونات الوظيفة المتوافقة مع الإصدار القديم ({names}) ويمكن استخدامها بشكل طبيعي؛ يمكن تحديث أحدث الموارد بعد الاتصال بالإنترنت",
-    "pt-PT": "Os componentes de função compatíveis com a versão antiga ({names}) foram importados e podem ser usados ​​normalmente; os recursos mais recentes podem ser atualizados após estar conectado à Internet",
+    "pt-PT": "Os componentes de função compatíveis com a versão antiga ({names}) foram importados e podem ser usados normalmente; os recursos mais recentes podem ser atualizados após estar conectado à Internet",
     "ru-RU": "Функциональные компоненты, совместимые со старой версией ({names}), импортированы и могут использоваться обычным образом; последние ресурсы можно обновлять после подключения к Интернету",
-    "ja-JP": "旧バージョンと互換性のある関数コンポーネント ({names}) はインポートされており、通常どおり使用できます。インターネットに接続すると、最新のリソースを更新できます",
+    "ja-JP": "旧バージョンと互換性のある機能コンポーネント ({names}) はインポートされており、通常どおり使用できます。インターネットに接続すると、最新のリソースを更新できます",
     "de-DE": "Mit der alten Version ({names}) kompatible Funktionskomponenten wurden importiert und können normal verwendet werden; Die neuesten Ressourcen können aktualisiert werden, nachdem eine Verbindung zum Internet hergestellt wurde",
     "fr-FR": "Les composants fonctionnels compatibles avec l'ancienne version ({names}) ont été importés et peuvent être utilisés normalement ; les dernières ressources peuvent être mises à jour après avoir été connectées à Internet",
-    "ko-KR": "이전 버전({names})과 호환되는 함수 구성 요소를 가져왔으며 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
+    "ko-KR": "이전 버전({names})과 호환되는 기능 구성 요소를 가져왔으며 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40599-40685)"],
-    "$id": 37577
+    "$id": 37577,
+    "$reviewed": {
+      "ar-EG": "51539117",
+      "de-DE": "017c7e5a",
+      "en-US": "6a021ce9",
+      "es-ES": "c8cdc90c",
+      "fr-FR": "669daa45",
+      "ja-JP": "72d137d0",
+      "ko-KR": "ac3c14fe",
+      "pt-PT": "3e9faf48",
+      "ru-RU": "98a9beb6"
+    }
   },
   "已加载 {total} 个内置与扩展模块": {
     "en-US": "{total} built-in and extension modules loaded",
@@ -2543,7 +2576,18 @@
     "fr-FR": "Le logiciel a été mis à jour et met automatiquement à niveau les composants de capacité d'IA pris en charge...",
     "ko-KR": "소프트웨어가 업데이트되었으며 지원 AI 기능 구성 요소를 자동으로 업그레이드하고 있습니다...",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(13497-13524)"],
-    "$id": 37578
+    "$id": 37578,
+    "$reviewed": {
+      "ar-EG": "d1eaea16",
+      "de-DE": "df6ba65b",
+      "en-US": "b673d3df",
+      "es-ES": "83d19767",
+      "fr-FR": "1c139f36",
+      "ja-JP": "f64e1c4d",
+      "ko-KR": "f5ae8b60",
+      "pt-PT": "80f0b4cd",
+      "ru-RU": "e5a399dd"
+    }
   },
   "组件已更新，重启后生效": {
     "en-US": "The component has been updated and will take effect after restarting",
@@ -2556,7 +2600,18 @@
     "fr-FR": "Le composant a été mis à jour et prendra effet après le redémarrage",
     "ko-KR": "구성요소가 업데이트되었으며 다시 시작하면 적용됩니다.",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(13827-13842)"],
-    "$id": 37579
+    "$id": 37579,
+    "$reviewed": {
+      "ar-EG": "0d5eebe4",
+      "de-DE": "4457407d",
+      "en-US": "1df04523",
+      "es-ES": "4d750c2c",
+      "fr-FR": "73302603",
+      "ja-JP": "91244bf6",
+      "ko-KR": "115a5740",
+      "pt-PT": "c275c668",
+      "ru-RU": "85048309"
+    }
   },
   "自检未完成，请稍后重试": {
     "en-US": "Self-test not completed, please try again later",
@@ -2569,20 +2624,42 @@
     "fr-FR": "L'autotest n'est pas terminé, veuillez réessayer plus tard",
     "ko-KR": "자체 테스트가 완료되지 않았습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(15117-15132)"],
-    "$id": 37580
+    "$id": 37580,
+    "$reviewed": {
+      "ar-EG": "f7edfd4c",
+      "de-DE": "1fd7f7e9",
+      "en-US": "93f2283f",
+      "es-ES": "7430ded6",
+      "fr-FR": "a651ba62",
+      "ja-JP": "0664f573",
+      "ko-KR": "53d04779",
+      "pt-PT": "ff3d5601",
+      "ru-RU": "cc1807c0"
+    }
   },
   "重新自检": {
-    "en-US": "Re-self-test",
+    "en-US": "Rerun self-check",
     "es-ES": "Volver a realizar la autoprueba",
     "ar-EG": "إعادة الاختبار الذاتي",
-    "pt-PT": "Autoteste novamente",
+    "pt-PT": "Repetir autoteste",
     "ru-RU": "Повторная самопроверка",
     "ja-JP": "再セルフテスト",
     "de-DE": "Erneuter Selbsttest",
-    "fr-FR": "Ré-auto-test",
+    "fr-FR": "Relancer l'autotest",
     "ko-KR": "재자체 테스트",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(15534-15542)"],
-    "$id": 37581
+    "$id": 37581,
+    "$reviewed": {
+      "ar-EG": "cb1a7e35",
+      "de-DE": "282c3565",
+      "en-US": "ecfc1b92",
+      "es-ES": "363308d6",
+      "fr-FR": "c0a25d08",
+      "ja-JP": "e44a1776",
+      "ko-KR": "25af6d8d",
+      "pt-PT": "93ec972e",
+      "ru-RU": "227211e7"
+    }
   },
   "当前软件版本过旧，请先更新软件后再使用此功能组件": {
     "en-US": "The current software version is too old. Please update the software before using this functional component.",
@@ -2595,20 +2672,42 @@
     "fr-FR": "La version actuelle du logiciel est trop ancienne. Veuillez mettre à jour le logiciel avant d'utiliser ce composant fonctionnel.",
     "ko-KR": "현재 소프트웨어 버전이 너무 오래되었습니다. 이 기능 구성 요소를 사용하기 전에 소프트웨어를 업데이트하십시오.",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(16348-16376)"],
-    "$id": 37582
+    "$id": 37582,
+    "$reviewed": {
+      "ar-EG": "b225cb67",
+      "de-DE": "a6b2a2ca",
+      "en-US": "cdd5d290",
+      "es-ES": "9d27a779",
+      "fr-FR": "cec250c5",
+      "ja-JP": "d07c4c0d",
+      "ko-KR": "bca9459e",
+      "pt-PT": "06117309",
+      "ru-RU": "3ef1d0f0"
+    }
   },
   "当前组件需要更新后才能正常使用，请重试在线更新或导入新版离线插件包": {
     "en-US": "The current components need to be updated before they can be used normally. Please try the online update again or import the new offline plug-in package.",
     "es-ES": "Los componentes actuales deben actualizarse antes de que puedan utilizarse normalmente. Intente realizar la actualización en línea nuevamente o importe el nuevo paquete de complementos sin conexión.",
     "ar-EG": "تحتاج المكونات الحالية إلى التحديث قبل أن يتم استخدامها بشكل طبيعي. الرجاء محاولة التحديث عبر الإنترنت مرة أخرى أو استيراد حزمة المكونات الإضافية الجديدة دون اتصال.",
-    "pt-PT": "Os componentes atuais precisam ser atualizados antes de poderem ser usados ​​normalmente. Tente a atualização on-line novamente ou importe o novo pacote de plug-in off-line.",
+    "pt-PT": "Os componentes atuais precisam ser atualizados antes de poderem ser usados normalmente. Tente a atualização on-line novamente ou importe o novo pacote de plug-in off-line.",
     "ru-RU": "Текущие компоненты необходимо обновить, прежде чем их можно будет использовать в обычном режиме. Попробуйте выполнить онлайн-обновление еще раз или импортируйте новый пакет автономного плагина.",
     "ja-JP": "現在のコンポーネントを通常に使用するには、更新する必要があります。オンライン更新をもう一度試すか、新しいオフライン プラグイン パッケージをインポートしてください。",
     "de-DE": "Die aktuellen Komponenten müssen aktualisiert werden, bevor sie normal verwendet werden können. Bitte versuchen Sie es erneut mit dem Online-Update oder importieren Sie das neue Offline-Plug-in-Paket.",
     "fr-FR": "Les composants actuels doivent être mis à jour avant de pouvoir être utilisés normalement. Veuillez réessayer la mise à jour en ligne ou importer le nouveau package de plug-in hors ligne.",
     "ko-KR": "현재 구성 요소를 정상적으로 사용하려면 먼저 업데이트해야 합니다. 온라인 업데이트를 다시 시도하거나 새 오프라인 플러그인 패키지를 가져오세요.",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(16402-16439)"],
-    "$id": 37583
+    "$id": 37583,
+    "$reviewed": {
+      "ar-EG": "74c9cfca",
+      "de-DE": "cee12fd2",
+      "en-US": "4ea700a0",
+      "es-ES": "e159087e",
+      "fr-FR": "1c72dc46",
+      "ja-JP": "70b0c817",
+      "ko-KR": "45735fa1",
+      "pt-PT": "9de3cec4",
+      "ru-RU": "82be730a"
+    }
   },
   "重试在线更新": {
     "en-US": "Retry online update",
@@ -2621,7 +2720,18 @@
     "fr-FR": "Réessayez la mise à jour en ligne",
     "ko-KR": "온라인 업데이트 다시 시도",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(17137-17147)"],
-    "$id": 37584
+    "$id": 37584,
+    "$reviewed": {
+      "ar-EG": "d54b7fcd",
+      "de-DE": "8ceb9bc5",
+      "en-US": "a9c18e3f",
+      "es-ES": "5a5c6382",
+      "fr-FR": "6b1204b4",
+      "ja-JP": "d86f7de0",
+      "ko-KR": "2c974f90",
+      "pt-PT": "6e86a62f",
+      "ru-RU": "1384ce01"
+    }
   },
   "导入新版离线插件包": {
     "en-US": "Import the new offline plug-in package",
@@ -2634,7 +2744,18 @@
     "fr-FR": "Importer le nouveau package de plug-in hors ligne",
     "ko-KR": "새 오프라인 플러그인 패키지 가져오기",
     "$files": ["src/renderer/components/plugin-center/PluginListItem.tsx(17605-17618)"],
-    "$id": 37585
+    "$id": 37585,
+    "$reviewed": {
+      "ar-EG": "77ce4d2f",
+      "de-DE": "8d3d91af",
+      "en-US": "50927ca8",
+      "es-ES": "f16f9b02",
+      "fr-FR": "ed6c63a4",
+      "ja-JP": "81172738",
+      "ko-KR": "9db073a7",
+      "pt-PT": "7ef84637",
+      "ru-RU": "f9fb1871"
+    }
   },
   "此能力正在本地化适配中": {
     "en-US": "This capability is being adapted locally",
@@ -2849,6 +2970,7 @@
       "en-US": "20716e92",
       "es-ES": "b21d78a4",
       "fr-FR": "084a5e54",
+      "ja-JP": "e6aa2cbd",
       "ko-KR": "2394e1a2",
       "pt-PT": "17a43d27",
       "ru-RU": "9f3efd0e"
@@ -3275,7 +3397,7 @@
     "de-DE": "Wichtige Versionshinweise",
     "fr-FR": "Avis de mise à jour majeure",
     "ko-KR": "중요 버전 업데이트 알림",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3490-3502)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3160-3172)"],
     "$id": 21098,
     "$reviewed": {
       "ar-EG": "6a8c9403",
@@ -3299,7 +3421,7 @@
     "de-DE": "Es wurde eine wesentliche architektonische oder protokollbezogene Weiterentwicklung der App festgestellt. Die aktuelle Version kann die Basisservices nicht mehr bereitstellen; ein Upgrade auf v{version} ist erforderlich, um die Nutzung wieder aufzunehmen.",
     "fr-FR": "Une évolution importante de l'architecture ou du protocole a été détectée ; la version actuelle ne peut plus fournir les services de base. Il est impératif de mettre à niveau vers v{version} pour rétablir le fonctionnement.",
     "ko-KR": "앱에 중대한 아키텍처 또는 프로토콜 변경이 감지되어 현재 버전에서는 기본 서비스를 더 이상 제공할 수 없습니다. v{version}으로 업그레이드해야 사용을 재개할 수 있습니다.",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3627-3705)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3297-3375)"],
     "$id": 21099,
     "$reviewed": {
       "ar-EG": "72e62dc7",
@@ -3323,7 +3445,7 @@
     "de-DE": "Neueste Version",
     "fr-FR": "Dernière version",
     "ko-KR": "최신 버전",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3769-3777)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3439-3447)"],
     "$id": 38326,
     "$reviewed": {
       "ar-EG": "cbeeb1b3",
@@ -3347,7 +3469,7 @@
     "de-DE": "Differenzielle Zuzugsübertragung wird geladen...",
     "fr-FR": "Téléchargement incrémental par différences en cours...",
     "ko-KR": "차등 증분 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4305-4320)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3975-3990)"],
     "$id": 21100,
     "$reviewed": {
       "ar-EG": "172ebf61",
@@ -3371,7 +3493,7 @@
     "de-DE": "Geschwindigkeit: {speed}/s",
     "fr-FR": "Vitesse : {speed}/s",
     "ko-KR": "속도: {speed}/s",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4917-4934)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4587-4604)"],
     "$id": 21101,
     "$reviewed": {
       "ar-EG": "4c25c475",
@@ -3379,6 +3501,7 @@
       "en-US": "877bde6b",
       "es-ES": "2a93023e",
       "fr-FR": "9eb8f88a",
+      "ja-JP": "ac43b9d4",
       "ko-KR": "4f975b29",
       "pt-PT": "4200bec7",
       "ru-RU": "d3c91491"
@@ -3394,7 +3517,7 @@
     "de-DE": "Netzwerkausfall beim Herunterladen des Update-Pakets",
     "fr-FR": "Obstacle réseau rencontré lors du téléchargement du paquet de mise à jour",
     "ko-KR": "업데이트 패키지 다운로드 중 네트워크 장애 발생",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5396-5411)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5066-5081)"],
     "$id": 21102,
     "$reviewed": {
       "ar-EG": "3c9cd8d8",
@@ -3418,7 +3541,7 @@
     "de-DE": "Netzwerkzeitüberschreitung oder nicht erreichbar",
     "fr-FR": "Délai d'attente d'expiration de la connexion ou réseau inatteignable",
     "ko-KR": "네트워크 연결 시간 초과 또는 접근 불가",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5477-5491)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5147-5161)"],
     "$id": 21103,
     "$reviewed": {
       "ar-EG": "82309d1e",
@@ -3443,8 +3566,8 @@
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
     "$files": [
-      "src/renderer/components/update/UpdateNotification.tsx(12079-12092)",
-      "src/renderer/components/update/UpdateNotification.tsx(6341-6354)"
+      "src/renderer/components/update/UpdateNotification.tsx(11749-11762)",
+      "src/renderer/components/update/UpdateNotification.tsx(6011-6024)"
     ],
     "$id": 38600,
     "$reviewed": {
@@ -3469,7 +3592,7 @@
     "de-DE": "Aufbereiten des Überlagerungshinweises...",
     "fr-FR": "Préparation de l'installation par écrasement en cours...",
     "ko-KR": "자동 덮어쓰기 설치 준비 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6837-6852)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6507-6522)"],
     "$id": 21104,
     "$reviewed": {
       "ar-EG": "b07f18db",
@@ -3493,7 +3616,7 @@
     "de-DE": "Sofort neu starten und aktivieren",
     "fr-FR": "Redémarrer immédiatement pour appliquer les changements",
     "ko-KR": "즉시 재시작하여 적용",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6856-6867)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6526-6537)"],
     "$id": 21105,
     "$reviewed": {
       "ar-EG": "c84d4911",
@@ -3517,7 +3640,7 @@
     "de-DE": "Neuer Suchvorgang läuft...",
     "fr-FR": "Nouvelle détection en cours...",
     "ko-KR": "재탐색 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7467-7480)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7137-7150)"],
     "$id": 21106,
     "$reviewed": {
       "ar-EG": "2ff50898",
@@ -3541,7 +3664,7 @@
     "de-DE": "Verbindung erneut herstellen",
     "fr-FR": "Tenter de reconnecter",
     "ko-KR": "연결 재시도",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7484-7492)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7154-7162)"],
     "$id": 21107,
     "$reviewed": {
       "ar-EG": "0465e950",
@@ -3565,7 +3688,7 @@
     "de-DE": "Update-Paket wird mit hoher Geschwindigkeit heruntergeladen...",
     "fr-FR": "Téléchargement accéléré du paquet de mise à jour en cours...",
     "ko-KR": "고속으로 업데이트 패키지 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7718-7734)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7388-7404)"],
     "$id": 21108,
     "$reviewed": {
       "ar-EG": "81e013d4",
@@ -3589,7 +3712,7 @@
     "de-DE": "Website manuell herunterladen",
     "fr-FR": "Téléchargement manuel depuis le site officiel",
     "ko-KR": "공식 웹사이트에서 수동으로 다운로드",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8071-8081)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7741-7751)"],
     "$id": 21109,
     "$reviewed": {
       "ar-EG": "1dcc6fa8",
@@ -3613,7 +3736,7 @@
     "de-DE": "App beenden",
     "fr-FR": "Quitter l'application",
     "ko-KR": "앱에서 종료",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8731-8739)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8401-8409)"],
     "$id": 21110,
     "$reviewed": {
       "ar-EG": "25069110",
@@ -3637,7 +3760,7 @@
     "de-DE": "Neue Version bereit",
     "fr-FR": "Nouvelle version prête",
     "ko-KR": "새 버전이 준비되었습니다",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9753-9763)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9423-9433)"],
     "$id": 21111,
     "$reviewed": {
       "ar-EG": "bba784b9",
@@ -3661,7 +3784,7 @@
     "de-DE": "Neue Version wird im Hintergrund heruntergeladen",
     "fr-FR": "Téléchargement de la nouvelle version en arrière-plan",
     "ko-KR": "백그라운드로 새 버전 다운로드 중",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9767-9780)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9437-9450)"],
     "$id": 21112,
     "$reviewed": {
       "ar-EG": "55e640da",
@@ -3685,7 +3808,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9992-9998)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9662-9668)"],
     "$id": 21113,
     "$reviewed": {
       "ar-EG": "5bf826c5",
@@ -3709,7 +3832,7 @@
     "de-DE": "Firefly AI Folder v{version} wurde erfolgreich heruntergeladen. Sie können sofort neu starten, um das Update anzuwenden, oder es beim nächsten Start automatisch anwenden.",
     "fr-FR": "Le téléchargement de Firefly AI Folder v{version} est terminé. Vous pouvez redémarrer immédiatement pour mettre à jour ou appliquer automatiquement la mise à jour au prochain démarrage.",
     "ko-KR": "Firefly AI Folder v{version} 다운로드 완료. 즉시 재시작하여 업데이트하거나 다음 시작 시 자동 적용할 수 있습니다.",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(10228-10276)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9898-9946)"],
     "$id": 21114,
     "$reviewed": {
       "ar-EG": "44c9fa06",
@@ -3733,7 +3856,7 @@
     "de-DE": "Erstelle nun das inkrementelle Delta-Updatepaket für die neueste Version v{version} für Sie...",
     "fr-FR": "Téléchargement du paquet de mise à jour différentielle incrémentielle v{version}...",
     "ko-KR": "최신 버전 v{version} 증분 차등 업데이트 패키지를 가져오는 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(10395-10431)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(10065-10101)"],
     "$id": 21115,
     "$reviewed": {
       "ar-EG": "ecffab1e",
@@ -3757,7 +3880,7 @@
     "de-DE": "Wirkt beim nächsten Start",
     "fr-FR": "Prise d'effet au prochain démarrage",
     "ko-KR": "다음 시작 시 적용",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(11462-11472)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(11132-11142)"],
     "$id": 21116,
     "$reviewed": {
       "ar-EG": "fc88f1d5",
@@ -3781,7 +3904,7 @@
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(12467-12477)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(12137-12147)"],
     "$id": 21117,
     "$reviewed": {
       "ar-EG": "7dbdacae",

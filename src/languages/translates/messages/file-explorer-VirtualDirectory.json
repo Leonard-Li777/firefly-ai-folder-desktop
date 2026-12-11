@@ -2436,7 +2436,7 @@
     "fr-FR": "Le nom ne peut pas être vide",
     "ko-KR": "이름은 비워둘 수 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15167-15177)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(18755-18765)"
     ],
     "$id": 8848,
     "$reviewed": {
@@ -2462,7 +2462,7 @@
     "fr-FR": "Le nom contient des caractères illicites",
     "ko-KR": "이름에 잘못된 문자가 포함되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15302-15314)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(18890-18902)"
     ],
     "$id": 8849,
     "$reviewed": {
@@ -2488,7 +2488,7 @@
     "fr-FR": "Renommer avec succès",
     "ko-KR": "이름 변경 성공",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15614-15623)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(19202-19211)"
     ],
     "$id": 8850,
     "$reviewed": {
@@ -2514,7 +2514,7 @@
     "fr-FR": "Échec du changement de nom",
     "ko-KR": "이름 바꾸기 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15710-15719)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(19298-19307)"
     ],
     "$id": 8851,
     "$reviewed": {
@@ -2540,7 +2540,7 @@
     "fr-FR": "Suppression réussie",
     "ko-KR": "삭제가 완료되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15965-15973)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(19553-19561)"
     ],
     "$id": 8852,
     "$reviewed": {
@@ -2566,7 +2566,7 @@
     "fr-FR": "Échec de la suppression",
     "ko-KR": "삭제 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16223-16231)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(19811-19819)"
     ],
     "$id": 8853,
     "$reviewed": {
@@ -2592,7 +2592,7 @@
     "fr-FR": "Redirection vers la page de l'organisation...",
     "ko-KR": "조직 페이지로 리디렉션 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(16381-16397)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(19969-19985)"
     ],
     "$id": 8854,
     "$reviewed": {
