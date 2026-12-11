@@ -1,0 +1,706 @@
+name: Publish Package Managers (Scoop & WinGet)
+
+# 仅在正式版 Release 发布/转正或人工受控 workflow_dispatch 时触发，
+# 严禁触碰任何预发布/草稿版本；所有动态输入均经 env: 注入，严禁在 run: 中直接 ${{ ... }} 插值。
+permissions:
+  contents: read
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: '正式版 Release Tag（严格匹配 vX.Y.Z，例如 v4.1.0）'
+        required: true
+        type: string
+      force:
+        description: '仅跳过 Job 2 (WinGet) 幂等探针（绝不传入 Job 1 Scoop，且不绕过并发锁与资产校验）'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  update-scoop:
+    name: Update Scoop Bucket
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.tag_name, 'v')) ||
+      (github.event_name == 'release' && github.event.release.prerelease == false && github.event.release.draft == false && startsWith(github.event.release.tag_name, 'v'))
+    concurrency:
+      group: scoop-publish-firefly
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag_name || '' }}
+      EVENT_NAME: ${{ github.event_name }}
+      TARGET_REPO: ${{ github.repository }}
+      SCOOP_BUCKET_REPO: ${{ vars.SCOOP_BUCKET_REPO || 'Leonard-Li777/scoop-firefly' }}
+    steps:
+      - name: Validate tag, token, release status, and unique installer asset
+        id: verify
+        env:
+          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid RELEASE_TAG '$RELEASE_TAG': must strictly match ^v[0-9]+\.[0-9]+\.[0-9]+$"
+            exit 1
+          fi
+
+          if [[ -z "${WINGET_GITHUB_TOKEN:-}" ]]; then
+            echo "::error::Missing required secret WINGET_GITHUB_TOKEN"
+            exit 1
+          fi
+
+          node - << 'EOF'
+          'use strict'
+          const fs = require('fs')
+
+          const releaseTag = process.env.RELEASE_TAG
+          const eventName = process.env.EVENT_NAME
+          const targetRepo = process.env.TARGET_REPO
+          const apiToken = process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN
+          const assetRegex = /^firefly-ai-folder-[0-9]+\.[0-9]+\.[0-9]+-setup-full-x64\.exe$/
+
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+          async function fetchRelease() {
+            const url = `https://api.github.com/repos/${targetRepo}/releases/tags/${encodeURIComponent(releaseTag)}`
+            const res = await fetch(url, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${apiToken}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+                'User-Agent': 'firefly-publish-package-managers'
+              }
+            })
+            return res
+          }
+
+          async function getVerifiedRelease() {
+            // workflow_dispatch 404/403 重试 1 次，仍失败则 fail-fast
+            const maxReleaseAttempts = eventName === 'workflow_dispatch' ? 2 : 3
+            let lastStatus = 0
+            let lastBody = ''
+            for (let attempt = 1; attempt <= maxReleaseAttempts; attempt++) {
+              const res = await fetchRelease()
+              lastStatus = res.status
+              if (res.ok) {
+                const data = await res.json()
+                if (data.draft === true || data.prerelease === true) {
+                  console.error(
+                    `::error::Release ${releaseTag} is not a formal release (draft=${data.draft}, prerelease=${data.prerelease})`
+                  )
+                  process.exit(1)
+                }
+                return data
+              }
+              lastBody = await res.text()
+              if (attempt < maxReleaseAttempts && (res.status === 404 || res.status === 403 || res.status >= 500)) {
+                console.log(`Release lookup returned HTTP ${res.status} (attempt ${attempt}/${maxReleaseAttempts}), retrying in 3s...`)
+                await sleep(3000)
+                continue
+              }
+              console.error(`::error::Failed to fetch release ${releaseTag}: HTTP ${lastStatus} ${lastBody}`)
+              process.exit(1)
+            }
+            console.error(`::error::Failed to fetch release ${releaseTag}: HTTP ${lastStatus} ${lastBody}`)
+            process.exit(1)
+          }
+
+          async function main() {
+            // 有界轮询资产（防止 Release 刚转正时资产上传存在短暂竞态）
+            const maxPollAttempts = 6
+            const pollIntervalMs = 10000
+            let matched = []
+
+            for (let attempt = 1; attempt <= maxPollAttempts; attempt++) {
+              const release = await getVerifiedRelease()
+              const assets = Array.isArray(release.assets) ? release.assets : []
+              matched = assets.filter(a => typeof a.name === 'string' && assetRegex.test(a.name))
+
+              if (matched.length > 1) {
+                console.error(
+                  `::error::Expected strictly 1 installer matching ${assetRegex}, found ${matched.length}: ${matched.map(a => a.name).join(', ')}`
+                )
+                process.exit(1)
+              }
+
+              if (matched.length === 1) {
+                const asset = matched[0]
+                if (
+                  !asset.browser_download_url ||
+                  !asset.browser_download_url.startsWith('https://') ||
+                  /[\r\n]/.test(asset.browser_download_url)
+                ) {
+                  console.error(`::error::Matched asset ${asset.name} has invalid browser_download_url`)
+                  process.exit(1)
+                }
+                console.log(`Verified formal release ${releaseTag} with unique installer: ${asset.name}`)
+                fs.appendFileSync(
+                  process.env.GITHUB_OUTPUT,
+                  `asset_name=${asset.name}\nasset_url=${asset.browser_download_url}\n`
+                )
+                return
+              }
+
+              if (attempt < maxPollAttempts) {
+                console.log(`Installer asset not yet present for ${releaseTag} (attempt ${attempt}/${maxPollAttempts}), waiting 10s...`)
+                await sleep(pollIntervalMs)
+              }
+            }
+
+            console.error(
+              `::error::Expected strictly 1 installer matching ${assetRegex} for ${releaseTag}, found 0 after ${maxPollAttempts} attempts`
+            )
+            process.exit(1)
+          }
+
+          main().catch(err => {
+            console.error(`::error::${err.message}`)
+            process.exit(1)
+          })
+          EOF
+
+      - name: Monotonic guard and publish Scoop manifest
+        env:
+          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          ASSET_URL: ${{ steps.verify.outputs.asset_url }}
+          ASSET_NAME: ${{ steps.verify.outputs.asset_name }}
+        run: |
+          set -euo pipefail
+
+          node - << 'EOF'
+          'use strict'
+          const crypto = require('crypto')
+          const { Readable } = require('stream')
+
+          const releaseTag = process.env.RELEASE_TAG
+          const targetVersion = releaseTag.replace(/^v/, '')
+          const targetRepo = process.env.TARGET_REPO
+          const bucketRepo = process.env.SCOOP_BUCKET_REPO
+          const token = process.env.WINGET_GITHUB_TOKEN
+          const assetUrl = process.env.ASSET_URL
+          const assetName = process.env.ASSET_NAME
+
+          const STRICT_SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/
+          const SHA256_HEX_RE = /^[a-f0-9]{64}$/
+          const MANIFEST_PATH = 'bucket/firefly-ai-folder.json'
+
+          function parseSemver(ver) {
+            const m = typeof ver === 'string' ? STRICT_SEMVER_RE.exec(ver) : null
+            if (!m) {
+              throw new Error(`Invalid SemVer "${String(ver)}"`)
+            }
+            return [Number(m[1]), Number(m[2]), Number(m[3])]
+          }
+
+          function compareSemver(a, b) {
+            const va = parseSemver(a)
+            const vb = parseSemver(b)
+            for (let i = 0; i < 3; i++) {
+              if (va[i] !== vb[i]) return va[i] > vb[i] ? 1 : -1
+            }
+            return 0
+          }
+
+          function buildScoopManifest(version, url, sha256) {
+            parseSemver(version)
+            if (!SHA256_HEX_RE.test(sha256)) {
+              throw new Error(`Computed SHA-256 is invalid: ${sha256}`)
+            }
+            const repoUrl = `https://github.com/${targetRepo}`
+            const normalizedUrl = url.endsWith('#/dl.7z') ? url : `${url}#/dl.7z`
+            return {
+              version,
+              description:
+                'Firefly AI Folder - Local AI file manager for intelligent classification, metadata extraction, and archive organization.',
+              homepage: 'https://www.aifolder.net',
+              license: 'Proprietary',
+              architecture: {
+                '64bit': {
+                  url: normalizedUrl,
+                  hash: sha256
+                }
+              },
+              pre_install:
+                'Remove-Item "$dir\\`$PLUGINSDIR", "$dir\\Uninstall*" -Force -Recurse -ErrorAction SilentlyContinue',
+              shortcuts: [['firefly-ai-folder.exe', 'Firefly AI Folder']],
+              checkver: {
+                github: repoUrl
+              },
+              autoupdate: {
+                architecture: {
+                  '64bit': {
+                    url: `${repoUrl}/releases/download/v$version/firefly-ai-folder-$version-setup-full-x64.exe#/dl.7z`
+                  }
+                }
+              }
+            }
+          }
+
+          async function getExistingManifest() {
+            const url = `https://api.github.com/repos/${bucketRepo}/contents/${MANIFEST_PATH}`
+            const res = await fetch(url, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+                'User-Agent': 'firefly-publish-package-managers'
+              }
+            })
+            if (res.status === 404) {
+              return { manifest: null, sha: null }
+            }
+            if (!res.ok) {
+              const body = await res.text()
+              throw new Error(`Failed to read ${bucketRepo}/${MANIFEST_PATH}: HTTP ${res.status} ${body}`)
+            }
+            const data = await res.json()
+            if (!data.content || !data.sha) {
+              throw new Error(`Incomplete Contents API response for ${bucketRepo}/${MANIFEST_PATH}`)
+            }
+            const raw = Buffer.from(data.content.replace(/\n/g, ''), 'base64').toString('utf8')
+            return { manifest: JSON.parse(raw), sha: data.sha }
+          }
+
+          async function downloadAndHash(url) {
+            const res = await fetch(url, {
+              headers: { 'User-Agent': 'firefly-publish-package-managers' },
+              redirect: 'follow'
+            })
+            if (!res.ok || !res.body) {
+              throw new Error(`Failed to download ${url}: HTTP ${res.status}`)
+            }
+            const hash = crypto.createHash('sha256')
+            for await (const chunk of Readable.fromWeb(res.body)) {
+              hash.update(chunk)
+            }
+            const digest = hash.digest('hex').toLowerCase()
+            if (!SHA256_HEX_RE.test(digest)) {
+              throw new Error(`Invalid computed SHA-256 digest: ${digest}`)
+            }
+            return digest
+          }
+
+          async function putManifest(contentStr, sha) {
+            const url = `https://api.github.com/repos/${bucketRepo}/contents/${MANIFEST_PATH}`
+            const payload = {
+              message: `chore(scoop): update firefly-ai-folder to ${targetVersion}`,
+              content: Buffer.from(contentStr, 'utf8').toString('base64')
+            }
+            if (sha) {
+              payload.sha = sha
+            }
+            return fetch(url, {
+              method: 'PUT',
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'X-GitHub-Api-Version': '2022-11-28',
+                'User-Agent': 'firefly-publish-package-managers'
+              },
+              body: JSON.stringify(payload)
+            })
+          }
+
+          function evaluateAfterHash(existingManifest, computedHash) {
+            if (!existingManifest) {
+              return { action: 'write' }
+            }
+            const cmp = compareSemver(targetVersion, existingManifest.version)
+            if (cmp < 0) {
+              return { action: 'skip-downgrade', currentVersion: existingManifest.version }
+            }
+            if (cmp === 0) {
+              const currentHash = existingManifest?.architecture?.['64bit']?.hash
+              if (typeof currentHash === 'string' && SHA256_HEX_RE.test(currentHash) && currentHash === computedHash) {
+                return { action: 'skip-identical', currentVersion: existingManifest.version }
+              }
+              return {
+                action: 'fail-drift',
+                currentVersion: existingManifest.version,
+                currentHash: String(currentHash || '')
+              }
+            }
+            return { action: 'write' }
+          }
+
+          async function main() {
+            // 1. 下载 .exe 之前先执行前置单调守卫
+            let { manifest: existing, sha: existingSha } = await getExistingManifest()
+            if (existing) {
+              const preCmp = compareSemver(targetVersion, existing.version)
+              if (preCmp < 0) {
+                console.log(
+                  `::warning::Skipping Scoop publish: target ${targetVersion} < current bucket version ${existing.version} (downgrade rejected before download)`
+                )
+                return
+              }
+            }
+
+            // 2. 仅新建或 target >= current 时下载安装包并实时计算 64 位小写 hex SHA-256
+            console.log(`Downloading ${assetName} to compute real-time SHA-256...`)
+            const computedHash = await downloadAndHash(assetUrl)
+            console.log(`Computed SHA-256 for ${assetName}: ${computedHash}`)
+
+            // 3. 决策与 PUT（遇 409/422 重新 GET 校验并重试一次）
+            const newManifest = buildScoopManifest(targetVersion, assetUrl, computedHash)
+            const serialized = `${JSON.stringify(newManifest, null, 4)}\n`
+
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              const decision = evaluateAfterHash(existing, computedHash)
+              if (decision.action === 'skip-downgrade') {
+                console.log(
+                  `::warning::Skipping Scoop publish: target ${targetVersion} < current bucket version ${decision.currentVersion}`
+                )
+                return
+              }
+              if (decision.action === 'skip-identical') {
+                console.log(
+                  `Scoop manifest already at ${targetVersion} with identical SHA-256 (${computedHash}); skipping idempotently.`
+                )
+                return
+              }
+              if (decision.action === 'fail-drift') {
+                console.error(
+                  `::error::Same-version SHA-256 drift detected for ${targetVersion}: bucket=${decision.currentHash}, release=${computedHash}`
+                )
+                process.exit(1)
+              }
+
+              const putRes = await putManifest(serialized, existingSha)
+              if (putRes.ok) {
+                console.log(`Successfully published Scoop manifest ${targetVersion} to ${bucketRepo}/${MANIFEST_PATH}`)
+                return
+              }
+
+              const errBody = await putRes.text()
+              if (attempt === 1 && (putRes.status === 409 || putRes.status === 422)) {
+                console.log(`Contents API PUT returned HTTP ${putRes.status}; refreshing manifest and retrying once...`)
+                const refreshed = await getExistingManifest()
+                existing = refreshed.manifest
+                existingSha = refreshed.sha
+                continue
+              }
+
+              console.error(`::error::Failed to update ${bucketRepo}/${MANIFEST_PATH}: HTTP ${putRes.status} ${errBody}`)
+              process.exit(1)
+            }
+          }
+
+          main().catch(err => {
+            console.error(`::error::${err.message}`)
+            process.exit(1)
+          })
+          EOF
+
+  update-winget:
+    name: Update WinGet Package
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.tag_name, 'v')) ||
+      (github.event_name == 'release' && github.event.release.prerelease == false && github.event.release.draft == false && startsWith(github.event.release.tag_name, 'v'))
+    concurrency:
+      group: winget-publish-FireflyAIStudio.FireflyAIFolder
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag_name || '' }}
+      EVENT_NAME: ${{ github.event_name }}
+      TARGET_REPO: ${{ github.repository }}
+      FORK_OWNER: ${{ github.repository_owner }}
+      FORCE_WINGET: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true && 'true' || 'false' }}
+      WINGET_IDENTIFIER: FireflyAIStudio.FireflyAIFolder
+      INSTALLERS_REGEX: '^firefly-ai-folder-[0-9]+\.[0-9]+\.[0-9]+-setup-full-x64\.exe$'
+    steps:
+      - name: Validate tag, token, release status, and unique installer asset
+        env:
+          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid RELEASE_TAG '$RELEASE_TAG': must strictly match ^v[0-9]+\.[0-9]+\.[0-9]+$"
+            exit 1
+          fi
+
+          if [[ -z "${WINGET_GITHUB_TOKEN:-}" ]]; then
+            echo "::error::Missing required secret WINGET_GITHUB_TOKEN"
+            exit 1
+          fi
+
+          node - << 'EOF'
+          'use strict'
+          const releaseTag = process.env.RELEASE_TAG
+          const eventName = process.env.EVENT_NAME
+          const targetRepo = process.env.TARGET_REPO
+          const apiToken = process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN
+          const assetRegex = new RegExp(process.env.INSTALLERS_REGEX)
+
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+          async function fetchRelease() {
+            const url = `https://api.github.com/repos/${targetRepo}/releases/tags/${encodeURIComponent(releaseTag)}`
+            return fetch(url, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${apiToken}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+                'User-Agent': 'firefly-publish-package-managers'
+              }
+            })
+          }
+
+          async function getVerifiedRelease() {
+            const maxReleaseAttempts = eventName === 'workflow_dispatch' ? 2 : 3
+            let lastStatus = 0
+            let lastBody = ''
+            for (let attempt = 1; attempt <= maxReleaseAttempts; attempt++) {
+              const res = await fetchRelease()
+              lastStatus = res.status
+              if (res.ok) {
+                const data = await res.json()
+                if (data.draft === true || data.prerelease === true) {
+                  console.error(
+                    `::error::Release ${releaseTag} is not a formal release (draft=${data.draft}, prerelease=${data.prerelease})`
+                  )
+                  process.exit(1)
+                }
+                return data
+              }
+              lastBody = await res.text()
+              if (attempt < maxReleaseAttempts && (res.status === 404 || res.status === 403 || res.status >= 500)) {
+                console.log(`Release lookup returned HTTP ${res.status} (attempt ${attempt}/${maxReleaseAttempts}), retrying in 3s...`)
+                await sleep(3000)
+                continue
+              }
+              console.error(`::error::Failed to fetch release ${releaseTag}: HTTP ${lastStatus} ${lastBody}`)
+              process.exit(1)
+            }
+            console.error(`::error::Failed to fetch release ${releaseTag}: HTTP ${lastStatus} ${lastBody}`)
+            process.exit(1)
+          }
+
+          async function main() {
+            const maxPollAttempts = 6
+            const pollIntervalMs = 10000
+
+            for (let attempt = 1; attempt <= maxPollAttempts; attempt++) {
+              const release = await getVerifiedRelease()
+              const assets = Array.isArray(release.assets) ? release.assets : []
+              const matched = assets.filter(a => typeof a.name === 'string' && assetRegex.test(a.name))
+
+              if (matched.length > 1) {
+                console.error(
+                  `::error::Expected strictly 1 installer matching ${assetRegex}, found ${matched.length}: ${matched.map(a => a.name).join(', ')}`
+                )
+                process.exit(1)
+              }
+
+              if (matched.length === 1) {
+                console.log(`Verified formal release ${releaseTag} with unique installer: ${matched[0].name}`)
+                return
+              }
+
+              if (attempt < maxPollAttempts) {
+                console.log(`Installer asset not yet present for ${releaseTag} (attempt ${attempt}/${maxPollAttempts}), waiting 10s...`)
+                await sleep(pollIntervalMs)
+              }
+            }
+
+            console.error(
+              `::error::Expected strictly 1 installer matching ${assetRegex} for ${releaseTag}, found 0 after ${maxPollAttempts} attempts`
+            )
+            process.exit(1)
+          }
+
+          main().catch(err => {
+            console.error(`::error::${err.message}`)
+            process.exit(1)
+          })
+          EOF
+
+      - name: Read-only WinGet state probe (Contents API & Open PR REST API)
+        id: probe
+        env:
+          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          node - << 'EOF'
+          'use strict'
+          const fs = require('fs')
+
+          const releaseTag = process.env.RELEASE_TAG
+          const targetVersion = releaseTag.replace(/^v/, '')
+          const forceWinget = process.env.FORCE_WINGET === 'true'
+          const forkOwner = (process.env.FORK_OWNER || '').toLowerCase()
+          const identifier = process.env.WINGET_IDENTIFIER
+          const token = process.env.WINGET_GITHUB_TOKEN
+
+          const STRICT_SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/
+
+          function setShouldRun(val) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `should_run=${val ? 'true' : 'false'}\n`)
+          }
+
+          function parseSemver(ver) {
+            const m = typeof ver === 'string' ? STRICT_SEMVER_RE.exec(ver) : null
+            if (!m) return null
+            return [Number(m[1]), Number(m[2]), Number(m[3])]
+          }
+
+          function compareSemver(a, b) {
+            const va = parseSemver(a)
+            const vb = parseSemver(b)
+            if (!va || !vb) throw new Error(`Invalid SemVer comparison: ${a} vs ${b}`)
+            for (let i = 0; i < 3; i++) {
+              if (va[i] !== vb[i]) return va[i] > vb[i] ? 1 : -1
+            }
+            return 0
+          }
+
+          async function ghGet(url) {
+            return fetch(url, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+                'User-Agent': 'firefly-publish-package-managers'
+              }
+            })
+          }
+
+          function getNextLink(linkHeader) {
+            if (!linkHeader) return null
+            const parts = linkHeader.split(',')
+            for (const part of parts) {
+              const m = /<([^>]+)>;\s*rel="next"/.exec(part.trim())
+              if (m) return m[1]
+            }
+            return null
+          }
+
+          async function main() {
+            if (forceWinget) {
+              console.log('::warning::Manual force=true enabled: skipping WinGet idempotency probes (concurrency lock and asset validation remain active).')
+              setShouldRun(true)
+              return
+            }
+
+            // 探针 1：Contents API 检查 microsoft/winget-pkgs 是否已存在包目录与 >= targetVersion 版本
+            const contentsUrl =
+              'https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/f/FireflyAIStudio/FireflyAIFolder'
+            const contentsRes = await ghGet(contentsUrl)
+
+            if (contentsRes.status === 404) {
+              console.log(
+                '::warning::Package FireflyAIStudio.FireflyAIFolder not found in microsoft/winget-pkgs yet (initial wingetcreate new PR pending merge). Skipping WinGet publish without failing.'
+              )
+              setShouldRun(false)
+              return
+            }
+
+            if (!contentsRes.ok) {
+              const body = await contentsRes.text()
+              console.error(
+                `::error::WinGet Contents API probe failed (HTTP ${contentsRes.status}); failing fast instead of misjudging state: ${body}`
+              )
+              process.exit(1)
+            }
+
+            const entries = await contentsRes.json()
+            if (!Array.isArray(entries)) {
+              console.error('::error::WinGet Contents API returned non-array payload; failing fast.')
+              process.exit(1)
+            }
+
+            for (const entry of entries) {
+              if (entry && entry.type === 'dir' && typeof entry.name === 'string') {
+                const normalizedDir = entry.name.replace(/^v/, '')
+                if (parseSemver(normalizedDir) && compareSemver(normalizedDir, targetVersion) >= 0) {
+                  console.log(
+                    `WinGet already contains ${identifier} version ${entry.name} (>= ${targetVersion}) on default branch; skipping idempotently.`
+                  )
+                  setShouldRun(false)
+                  return
+                }
+              }
+            }
+
+            // 探针 2：Pull Requests REST API 检查同包是否存在由 forkOwner 提交的未合入 Open PR
+            // （按 PR 状态 state=open 判定，已关闭未合入 PR 不阻塞重建）
+            const idLower = identifier.toLowerCase()
+            let nextUrl =
+              'https://api.github.com/repos/microsoft/winget-pkgs/pulls?state=open&per_page=100&page=1'
+            const maxPages = 50
+            let pageCount = 0
+
+            while (nextUrl) {
+              pageCount++
+              if (pageCount > maxPages) {
+                console.error(
+                  `::error::WinGet Open PR probe exceeded safety page cap (${maxPages} pages); incomplete response, failing fast.`
+                )
+                process.exit(1)
+              }
+
+              const prRes = await ghGet(nextUrl)
+              if (!prRes.ok) {
+                const body = await prRes.text()
+                console.error(
+                  `::error::WinGet Open PR probe failed on page ${pageCount} (HTTP ${prRes.status}); failing fast: ${body}`
+                )
+                process.exit(1)
+              }
+
+              const prs = await prRes.json()
+              if (!Array.isArray(prs)) {
+                console.error(
+                  `::error::WinGet Open PR probe returned non-array payload on page ${pageCount}; failing fast.`
+                )
+                process.exit(1)
+              }
+
+              for (const pr of prs) {
+                const authorLogin = (pr?.user?.login || '').toLowerCase()
+                const headOwner = (pr?.head?.user?.login || '').toLowerCase()
+                if (authorLogin !== forkOwner && headOwner !== forkOwner) {
+                  continue
+                }
+                const titleLower = (pr?.title || '').toLowerCase()
+                const headRefLower = (pr?.head?.ref || '').toLowerCase()
+                if (titleLower.includes(idLower) || headRefLower.includes(idLower)) {
+                  console.log(
+                    `::warning::Open WinGet PR already exists for ${identifier} by ${forkOwner}: ${pr.html_url}. Enforcing single-open-PR policy and skipping.`
+                  )
+                  setShouldRun(false)
+                  return
+                }
+              }
+
+              nextUrl = getNextLink(prRes.headers.get('link'))
+            }
+
+            console.log(`WinGet read-only probes passed for ${identifier} ${targetVersion} (scanned ${pageCount} PR pages).`)
+            setShouldRun(true)
+          }
+
+          main().catch(err => {
+            console.error(`::error::${err.message}`)
+            process.exit(1)
+          })
+          EOF
+
+      - name: Publish to WinGet via winget-releaser
+        if: steps.probe.outputs.should_run == 'true'
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: FireflyAIStudio.FireflyAIFolder
+          release-tag: ${{ env.RELEASE_TAG }}
+          installers-regex: '^firefly-ai-folder-[0-9]+\.[0-9]+\.[0-9]+-setup-full-x64\.exe$'
+          token: ${{ secrets.WINGET_GITHUB_TOKEN }}
