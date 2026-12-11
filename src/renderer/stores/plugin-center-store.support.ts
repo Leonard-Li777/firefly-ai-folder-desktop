@@ -16,21 +16,11 @@ import {
 } from '@firefly/shared'
 
 export type PluginCategory =
-  | 'ai-engine'
-  | 'perception'
-  | 'media'
-  | 'media_enhance'
-  | 'tool'
-  | 'parser'
-  | 'vfs-archive'
+  'ai-engine' | 'perception' | 'media' | 'media_enhance' | 'tool' | 'parser' | 'vfs-archive'
 export type PluginAuthorCode = 'official' | 'community' | 'third_party'
 export type PluginAvailability = 'coming_soon' | 'draft' | 'approved' | 'delisted'
 export type PluginInstallState =
-  | 'not_installed'
-  | 'downloading'
-  | 'installed_inactive'
-  | 'active'
-  | 'error'
+  'not_installed' | 'downloading' | 'installed_inactive' | 'active' | 'error'
 
 export interface DownloadProgress {
   percentage: number
@@ -354,6 +344,7 @@ export interface IModularResourceBridge {
     }
   ) => Promise<PluginModuleItem>
   abortAll?: () => Promise<boolean>
+  reconcile?: () => Promise<unknown>
   smokeTest?: (payload: {
     profile: 'classic_light' | 'gemma_unified'
     model_paths?: Record<string, string>

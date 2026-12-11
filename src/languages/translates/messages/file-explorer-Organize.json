@@ -6703,7 +6703,6 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
-      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -8224,18 +8223,7 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(672-692)"
     ],
-    "$id": 38578,
-    "$reviewed": {
-      "ar-EG": "9215532b",
-      "de-DE": "9215532b",
-      "en-US": "9215532b",
-      "es-ES": "9215532b",
-      "fr-FR": "9215532b",
-      "ja-JP": "9215532b",
-      "ko-KR": "9215532b",
-      "pt-PT": "9215532b",
-      "ru-RU": "9215532b"
-    }
+    "$id": 38578
   },
   "全球顶尖大模型，架构逻辑严密": {
     "en-US": "The world's top large model with strict architectural logic",
@@ -14907,7 +14895,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -15273,666 +15260,6 @@
       "ru-RU": "bc5431b5"
     }
   },
-  "更名效果实时对照": {
-    "en-US": "Real-time comparison of name change effects",
-    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
-    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
-    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
-    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
-    "ja-JP": "名前変更効果のリアルタイム比較",
-    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
-    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
-    "ko-KR": "이름 변경 효과 실시간 비교",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2705-2717)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2864-2876)"
-    ],
-    "$id": 11085,
-    "$reviewed": {
-      "ar-EG": "100544b4",
-      "de-DE": "0530b982",
-      "en-US": "b811af61",
-      "es-ES": "3019729d",
-      "fr-FR": "6e3d231e",
-      "ja-JP": "22b6023c",
-      "ko-KR": "f1ceeb42",
-      "pt-PT": "e550b8eb",
-      "ru-RU": "75c4fb77"
-    }
-  },
-  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
-    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
-    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
-    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
-    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
-    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
-    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
-    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
-    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
-    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11804-11847)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(15005-15048)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3196-3239)"
-    ],
-    "$id": 11086,
-    "$reviewed": {
-      "ar-EG": "60549481",
-      "de-DE": "ec2c40e8",
-      "en-US": "d7f3e110",
-      "es-ES": "dc9d66d6",
-      "fr-FR": "cd3bfc12",
-      "ja-JP": "3b77cc5a",
-      "ko-KR": "a5cd9048",
-      "pt-PT": "bdb04e61",
-      "ru-RU": "55c78de4"
-    }
-  },
-  "仅展示前 {max} 项": {
-    "en-US": "Show only first {max} items",
-    "es-ES": "Mostrar solo los primeros {max} elementos",
-    "ar-EG": "إظهار أول {max} عنصر فقط",
-    "pt-PT": "Mostrar apenas os primeiros {max} itens",
-    "ru-RU": "Показать только первые {max} элементы",
-    "ja-JP": "最初の {max} 項目のみを表示",
-    "de-DE": "Nur die ersten {max} Elemente anzeigen",
-    "fr-FR": "Afficher uniquement les {max} premiers éléments",
-    "ko-KR": "처음 {max}개 항목만 표시",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3390-3406)"
-    ],
-    "$id": 11087,
-    "$reviewed": {
-      "ar-EG": "4ee66e59",
-      "de-DE": "ccb6ec54",
-      "en-US": "b41b2fd4",
-      "es-ES": "1c4a0987",
-      "fr-FR": "9359c9d7",
-      "ja-JP": "0c3e6a44",
-      "ko-KR": "9ac1ec6f",
-      "pt-PT": "857b7e69",
-      "ru-RU": "b000b66e"
-    }
-  },
-  "变更率: {rate}%": {
-    "en-US": "Change rate: {rate}%",
-    "es-ES": "Tasa de cambio: {rate}%",
-    "ar-EG": "معدل التغيير: {rate}%",
-    "pt-PT": "Taxa de alteração: {rate}%",
-    "ru-RU": "Коэффициент изменения: {rate}%",
-    "ja-JP": "変化率: {rate}%",
-    "de-DE": "Änderungsrate: {rate} %",
-    "fr-FR": "Taux de modification : {rate} %",
-    "ko-KR": "변경률: {rate}%",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3675-3691)"
-    ],
-    "$id": 11088,
-    "$reviewed": {
-      "ar-EG": "648c6523",
-      "de-DE": "9a45f87d",
-      "en-US": "c2e27232",
-      "es-ES": "19a7efe9",
-      "fr-FR": "cc455d75",
-      "ja-JP": "f9e76b79",
-      "ko-KR": "68526f0a",
-      "pt-PT": "78da2190",
-      "ru-RU": "2c12486c"
-    }
-  },
-  "卡片对照视图": {
-    "en-US": "Card comparison view",
-    "es-ES": "Vista comparativa de tarjetas",
-    "ar-EG": "عرض مقارنة البطاقة",
-    "pt-PT": "Visualização de comparação de cartões",
-    "ru-RU": "Просмотр сравнения карточек",
-    "ja-JP": "カード比較ビュー",
-    "de-DE": "Kartenvergleichsansicht",
-    "fr-FR": "Vue de comparaison des cartes",
-    "ko-KR": "카드 비교 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4406-4416)"
-    ],
-    "$id": 11089,
-    "$reviewed": {
-      "ar-EG": "ac48ecf1",
-      "de-DE": "64b6cf77",
-      "en-US": "74f13087",
-      "es-ES": "f99d24ea",
-      "fr-FR": "b115838f",
-      "ja-JP": "84fcd8be",
-      "ko-KR": "fedddab0",
-      "pt-PT": "4e0be926",
-      "ru-RU": "5b8204fd"
-    }
-  },
-  "表格视图": {
-    "en-US": "Table view",
-    "es-ES": "Vista de tabla",
-    "ar-EG": "عرض الجدول",
-    "pt-PT": "Visualização de tabela",
-    "ru-RU": "вид таблицы",
-    "ja-JP": "テーブルビュー",
-    "de-DE": "Tabellenansicht",
-    "fr-FR": "Vue du tableau",
-    "ko-KR": "테이블 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4796-4804)"
-    ],
-    "$id": 11090,
-    "$reviewed": {
-      "ar-EG": "f38dd439",
-      "de-DE": "f9a5261e",
-      "en-US": "135aeb7c",
-      "es-ES": "375eed30",
-      "fr-FR": "b3a60bc3",
-      "ja-JP": "79a7971a",
-      "ko-KR": "3aff6e3e",
-      "pt-PT": "03a7ed88",
-      "ru-RU": "cebf69ef"
-    }
-  },
-  "全部 ({count})": {
-    "en-US": "All ({count})",
-    "es-ES": "Todo ({count})",
-    "ar-EG": "الجميع ({count})",
-    "pt-PT": "Todos ({count})",
-    "ru-RU": "все ({count})",
-    "ja-JP": "全て （{count}）",
-    "de-DE": "Alle ({count})",
-    "fr-FR": "Tous ({count})",
-    "ko-KR": "모두 ({count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5281-5297)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5771-5787)"
-    ],
-    "$id": 11091,
-    "$reviewed": {
-      "ar-EG": "45b367df",
-      "de-DE": "d7c01419",
-      "en-US": "0dd5c8d8",
-      "es-ES": "83571b22",
-      "fr-FR": "55768d95",
-      "ja-JP": "d3de7a49",
-      "ko-KR": "b03f6ccd",
-      "pt-PT": "e6ee7b4e",
-      "ru-RU": "822ed7ab"
-    }
-  },
-  "已变动": {
-    "en-US": "Changed",
-    "es-ES": "Cambió",
-    "ar-EG": "تغير",
-    "pt-PT": "Mudado",
-    "ru-RU": "измененный",
-    "ja-JP": "変わった",
-    "de-DE": "Geändert",
-    "fr-FR": "Modifié",
-    "ko-KR": "변경됨",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5915-5922)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6460-6467)"
-    ],
-    "$id": 11092,
-    "$reviewed": {
-      "ar-EG": "742972d5",
-      "de-DE": "01de835d",
-      "en-US": "cb5424f6",
-      "es-ES": "ea39321b",
-      "fr-FR": "6ea4efa0",
-      "ja-JP": "7cbb3609",
-      "ko-KR": "72b57f60",
-      "pt-PT": "992e45d2",
-      "ru-RU": "dfbcef1a"
-    }
-  },
-  "未改变": {
-    "en-US": "Unchanged",
-    "es-ES": "Sin alterar",
-    "ar-EG": "دون تغيير",
-    "pt-PT": "Inalterado",
-    "ru-RU": "неизменный",
-    "ja-JP": "変わらない",
-    "de-DE": "Unverändert",
-    "fr-FR": "Inchangé",
-    "ko-KR": "변하지 않은",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6666-6673)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7200-7207)"
-    ],
-    "$id": 11093,
-    "$reviewed": {
-      "ar-EG": "2abdead9",
-      "de-DE": "cfb6a830",
-      "en-US": "51ed6511",
-      "es-ES": "a309dbbe",
-      "fr-FR": "22a0c078",
-      "ja-JP": "7f93c878",
-      "ko-KR": "1b7c6a11",
-      "pt-PT": "22cfaf42",
-      "ru-RU": "ff79dabc"
-    }
-  },
-  "搜索文件名...": {
-    "en-US": "Search file name...",
-    "es-ES": "Buscar nombre de archivo...",
-    "ar-EG": "اسم ملف البحث...",
-    "pt-PT": "Pesquisar nome do arquivo...",
-    "ru-RU": "Поиск по имени файла...",
-    "ja-JP": "ファイル名を検索...",
-    "de-DE": "Dateinamen suchen...",
-    "fr-FR": "Rechercher le nom du fichier...",
-    "ko-KR": "파일 이름 검색...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7555-7567)"
-    ],
-    "$id": 11094,
-    "$reviewed": {
-      "ar-EG": "f7b23b01",
-      "de-DE": "971283ae",
-      "en-US": "8c6e1962",
-      "es-ES": "2fd0c318",
-      "fr-FR": "af6e5978",
-      "ja-JP": "5e009acf",
-      "ko-KR": "265a225c",
-      "pt-PT": "a692d861",
-      "ru-RU": "e7f92c38"
-    }
-  },
-  "没有符合筛选条件的待重命名文件": {
-    "en-US": "There are no files to be renamed that match the filter criteria",
-    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
-    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
-    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
-    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
-    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
-    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
-    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
-    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(8260-8279)"
-    ],
-    "$id": 11095,
-    "$reviewed": {
-      "ar-EG": "2734dbec",
-      "de-DE": "41b47f0a",
-      "en-US": "8f7a730e",
-      "es-ES": "c0710d53",
-      "fr-FR": "d1006038",
-      "ja-JP": "c746a231",
-      "ko-KR": "df09873a",
-      "pt-PT": "370e637d",
-      "ru-RU": "a6282355"
-    }
-  },
-  "异常": {
-    "en-US": "Abnormal",
-    "es-ES": "Anómalo",
-    "ar-EG": "غير طبيعي",
-    "pt-PT": "Anormal",
-    "ru-RU": "Аномальное",
-    "ja-JP": "異常",
-    "de-DE": "Fehlerhaft",
-    "fr-FR": "Anormale",
-    "ko-KR": "비정상",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14180-14186)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9688-9694)"
-    ],
-    "$id": 11096,
-    "$reviewed": {
-      "ar-EG": "434d4aeb",
-      "de-DE": "a47149cd",
-      "en-US": "218b3182",
-      "es-ES": "14034a1c",
-      "fr-FR": "3b276d5c",
-      "ja-JP": "09e85e11",
-      "ko-KR": "0c32367a",
-      "pt-PT": "9938631f",
-      "ru-RU": "09ab2a67"
-    }
-  },
-  "原始智能文件名": {
-    "en-US": "Original smart file name",
-    "es-ES": "Nombre de archivo inteligente original",
-    "ar-EG": "اسم الملف الذكي الأصلي",
-    "pt-PT": "Nome do arquivo inteligente original",
-    "ru-RU": "Исходное смарт-имя файла",
-    "ja-JP": "元のスマートファイル名",
-    "de-DE": "Ursprünglicher Smart-Dateiname",
-    "fr-FR": "Nom de fichier intelligent d'origine",
-    "ko-KR": "원본 스마트 파일 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12432-12443)"
-    ],
-    "$id": 11097,
-    "$reviewed": {
-      "ar-EG": "fed80b8c",
-      "de-DE": "4a7f5db6",
-      "en-US": "b0713e3e",
-      "es-ES": "f147dd7b",
-      "fr-FR": "9c44443b",
-      "ja-JP": "e0bb9b9c",
-      "ko-KR": "060caee8",
-      "pt-PT": "47081697",
-      "ru-RU": "6fbb9c01"
-    }
-  },
-  "拟更名新名称": {
-    "en-US": "Proposed name change to new name",
-    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
-    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
-    "pt-PT": "Mudança de nome proposta para novo nome",
-    "ru-RU": "Предлагаемое изменение имени на новое имя",
-    "ja-JP": "新しい名前への名前変更案",
-    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
-    "fr-FR": "Changement de nom proposé en nouveau nom",
-    "ko-KR": "새 이름으로 이름 변경 제안",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12504-12514)"
-    ],
-    "$id": 11098,
-    "$reviewed": {
-      "ar-EG": "fc71f398",
-      "de-DE": "d2913e83",
-      "en-US": "3463fc2f",
-      "es-ES": "718cf02d",
-      "fr-FR": "6790d8a7",
-      "ja-JP": "61186379",
-      "ko-KR": "f4417a9e",
-      "pt-PT": "2fc283b6",
-      "ru-RU": "58ec2e4e"
-    }
-  },
-  "状态": {
-    "en-US": "Status",
-    "es-ES": "Estado",
-    "ar-EG": "الحالة",
-    "pt-PT": "Estado",
-    "ru-RU": "Статус",
-    "ja-JP": "状態",
-    "de-DE": "Status",
-    "fr-FR": "Statut",
-    "ko-KR": "상태",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12591-12597)"
-    ],
-    "$id": 11099,
-    "$reviewed": {
-      "ar-EG": "d6370401",
-      "de-DE": "bae7d5be",
-      "en-US": "bae7d5be",
-      "es-ES": "87cf2a84",
-      "fr-FR": "659499f3",
-      "ja-JP": "74785537",
-      "ko-KR": "2926977b",
-      "pt-PT": "87cf2a84",
-      "ru-RU": "f7f293b5"
-    }
-  },
-  "变更": {
-    "en-US": "Change",
-    "es-ES": "Cambiar",
-    "ar-EG": "يتغير",
-    "pt-PT": "Mudar",
-    "ru-RU": "изменять",
-    "ja-JP": "変化",
-    "de-DE": "ändern",
-    "fr-FR": "Changement",
-    "ko-KR": "변화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14310-14316)"
-    ],
-    "$id": 11100,
-    "$reviewed": {
-      "ar-EG": "c9cbe318",
-      "de-DE": "35c5322f",
-      "en-US": "64fbd995",
-      "es-ES": "82d4e43d",
-      "fr-FR": "2a736a1a",
-      "ja-JP": "0a920496",
-      "ko-KR": "5ba0495f",
-      "pt-PT": "75508004",
-      "ru-RU": "e7ab8899"
-    }
-  },
-  "同名": {
-    "en-US": "Same name",
-    "es-ES": "Mismo nombre",
-    "ar-EG": "نفس الاسم",
-    "pt-PT": "Mesmo nome",
-    "ru-RU": "То же имя",
-    "ja-JP": "同じ名前",
-    "de-DE": "Gleicher Name",
-    "fr-FR": "Même nom",
-    "ko-KR": "같은 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14426-14432)"
-    ],
-    "$id": 11101,
-    "$reviewed": {
-      "ar-EG": "6898f80c",
-      "de-DE": "2ad9e6b2",
-      "en-US": "f4796515",
-      "es-ES": "faeb53b3",
-      "fr-FR": "7ada0994",
-      "ja-JP": "b9d1a216",
-      "ko-KR": "cc2e2782",
-      "pt-PT": "4edcb2dc",
-      "ru-RU": "d58d8675"
-    }
-  },
-  "已选入命名模板: {desc}": {
-    "en-US": "Selected naming template: {desc}",
-    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
-    "ar-EG": "قالب التسمية المحدد: {desc}",
-    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
-    "ru-RU": "Добавлено в шаблон именования: {desc}",
-    "ja-JP": "選択された命名テンプレート:{desc}",
-    "de-DE": "Ausgewählte Namensvorlage: {desc}",
-    "fr-FR": "Modèle de nommage sélectionné: {desc}",
-    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
-    ],
-    "$id": 22082,
-    "$reviewed": {
-      "ar-EG": "45f582d8",
-      "de-DE": "2b06a381",
-      "en-US": "a246f779",
-      "es-ES": "b92a1054",
-      "fr-FR": "7baec47e",
-      "ja-JP": "2e432d3c",
-      "ko-KR": "b7957f28",
-      "pt-PT": "e5751a2f",
-      "ru-RU": "a1878c75"
-    }
-  },
-  "所属「{parent}」维度: {desc}": {
-    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
-    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
-    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
-    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
-    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
-    "ja-JP": "\"{parent}\"次元に属します:{desc}",
-    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
-    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
-    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
-    ],
-    "$id": 22083,
-    "$reviewed": {
-      "ar-EG": "0eaaaf7a",
-      "de-DE": "22e52f41",
-      "en-US": "370dd3cd",
-      "es-ES": "8d3a02a0",
-      "fr-FR": "e06ff444",
-      "ja-JP": "b59fc90b",
-      "ko-KR": "5173cefd",
-      "pt-PT": "4ed061e0",
-      "ru-RU": "025fcd67"
-    }
-  },
-  "属性标签资源池": {
-    "en-US": "Property tag resource pool",
-    "es-ES": "Grupo de recursos de etiquetas de propiedad",
-    "ar-EG": "تجمع موارد علامة الخاصية",
-    "pt-PT": "Pool de recursos de tags de propriedade",
-    "ru-RU": "Пул ресурсов тега свойства",
-    "ja-JP": "プロパティタグリソースプール",
-    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
-    "fr-FR": "Pool de ressources de balise de propriété",
-    "ko-KR": "속성 태그 리소스 풀",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4323-4334)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4477-4488)"
-    ],
-    "$id": 11078,
-    "$reviewed": {
-      "ar-EG": "2a55688d",
-      "de-DE": "8590f1b0",
-      "en-US": "8407dfb7",
-      "es-ES": "d05009eb",
-      "fr-FR": "8a5efdf1",
-      "ja-JP": "062ad736",
-      "ko-KR": "0b5696ac",
-      "pt-PT": "99bdbf09",
-      "ru-RU": "840ffa0f"
-    }
-  },
-  "过滤属性...": {
-    "en-US": "Filter properties...",
-    "es-ES": "Propiedades del filtro...",
-    "ar-EG": "خصائص التصفية...",
-    "pt-PT": "Filtrar propriedades...",
-    "ru-RU": "Фильтровать свойства...",
-    "ja-JP": "フィルターのプロパティ...",
-    "de-DE": "Eigenschaften filtern...",
-    "fr-FR": "Propriétés du filtre...",
-    "ko-KR": "속성 필터링...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4712-4723)"
-    ],
-    "$id": 11079,
-    "$reviewed": {
-      "ar-EG": "949d95e3",
-      "de-DE": "a4d22168",
-      "en-US": "e4a3831a",
-      "es-ES": "2c15a284",
-      "fr-FR": "29df40a0",
-      "ja-JP": "a36e7414",
-      "ko-KR": "23ef58b6",
-      "pt-PT": "0f72e93a",
-      "ru-RU": "d8857568"
-    }
-  },
-  "全部": {
-    "en-US": "All",
-    "es-ES": "Todo",
-    "ar-EG": "الجميع",
-    "pt-PT": "Todos",
-    "ru-RU": "все",
-    "ja-JP": "全て",
-    "de-DE": "Alle",
-    "fr-FR": "Tous",
-    "ko-KR": "모두",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5241-5247)"
-    ],
-    "$id": 11080,
-    "$reviewed": {
-      "ar-EG": "a87fc684",
-      "de-DE": "4c7a986f",
-      "en-US": "6a720856",
-      "es-ES": "fdebf667",
-      "fr-FR": "b97ae3b4",
-      "ja-JP": "35e9fb44",
-      "ko-KR": "3efcb4f1",
-      "pt-PT": "a4114a83",
-      "ru-RU": "ef8ff207"
-    }
-  },
-  "没有找到匹配的属性": {
-    "en-US": "No matching attribute found",
-    "es-ES": "No se encontró ningún atributo coincidente",
-    "ar-EG": "لم يتم العثور على سمة مطابقة",
-    "pt-PT": "Nenhum atributo correspondente encontrado",
-    "ru-RU": "Соответствующий атрибут не найден",
-    "ja-JP": "一致する属性が見つかりません",
-    "de-DE": "Kein passendes Attribut gefunden",
-    "fr-FR": "Aucun attribut correspondant trouvé",
-    "ko-KR": "일치하는 속성이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6900-6913)"
-    ],
-    "$id": 11082,
-    "$reviewed": {
-      "ar-EG": "3db2ff96",
-      "de-DE": "4df1a9aa",
-      "en-US": "2d9c0803",
-      "es-ES": "dad69e89",
-      "fr-FR": "c372e5dd",
-      "ja-JP": "6c0527b7",
-      "ko-KR": "43142226",
-      "pt-PT": "5bd566bd",
-      "ru-RU": "6c4ae85d"
-    }
-  },
-  "所有属性标签均已添加至上方模板": {
-    "en-US": "All attribute tags have been added to the template above",
-    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
-    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
-    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
-    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
-    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
-    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
-    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
-    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6917-6936)"
-    ],
-    "$id": 11083,
-    "$reviewed": {
-      "ar-EG": "e149e5ee",
-      "de-DE": "9b920889",
-      "en-US": "f834f91b",
-      "es-ES": "63ffbf50",
-      "fr-FR": "6c5d4c00",
-      "ja-JP": "c7dafac8",
-      "ko-KR": "bc3f26ca",
-      "pt-PT": "b0404982",
-      "ru-RU": "ab889578"
-    }
-  },
-  "{count} 个可用": {
-    "en-US": "{count} available",
-    "es-ES": "{count} disponible",
-    "ar-EG": "{count} متاح",
-    "pt-PT": "{count} disponível",
-    "ru-RU": "{count} доступный",
-    "ja-JP": "{count} 利用可能",
-    "de-DE": "{count} verfügbar",
-    "fr-FR": "{count} disponible",
-    "ko-KR": "{count} 사용 가능",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12547-12562)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8914-8929)"
-    ],
-    "$id": 11084,
-    "$reviewed": {
-      "ar-EG": "2cdf2de7",
-      "de-DE": "df7ec198",
-      "en-US": "8b3330cc",
-      "es-ES": "8465fa48",
-      "fr-FR": "8465fa48",
-      "ja-JP": "faa1392a",
-      "ko-KR": "d8f37d89",
-      "pt-PT": "f542b6ff",
-      "ru-RU": "f2f8546c"
-    }
-  },
   "待处理项目明细：": {
     "en-US": "Pending project details:",
     "es-ES": "Detalles del proyecto pendiente:",
@@ -16292,7 +15619,6 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
-      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"
@@ -18236,6 +17562,666 @@
       "ko-KR": "6f7d2ee8",
       "pt-PT": "6d173f6d",
       "ru-RU": "72c7ebec"
+    }
+  },
+  "更名效果实时对照": {
+    "en-US": "Real-time comparison of name change effects",
+    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
+    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
+    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
+    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
+    "ja-JP": "名前変更効果のリアルタイム比較",
+    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
+    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
+    "ko-KR": "이름 변경 효과 실시간 비교",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2705-2717)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2864-2876)"
+    ],
+    "$id": 11085,
+    "$reviewed": {
+      "ar-EG": "100544b4",
+      "de-DE": "0530b982",
+      "en-US": "b811af61",
+      "es-ES": "3019729d",
+      "fr-FR": "6e3d231e",
+      "ja-JP": "22b6023c",
+      "ko-KR": "f1ceeb42",
+      "pt-PT": "e550b8eb",
+      "ru-RU": "75c4fb77"
+    }
+  },
+  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
+    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
+    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
+    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
+    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
+    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
+    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
+    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
+    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
+    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11804-11847)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(15005-15048)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3196-3239)"
+    ],
+    "$id": 11086,
+    "$reviewed": {
+      "ar-EG": "60549481",
+      "de-DE": "ec2c40e8",
+      "en-US": "d7f3e110",
+      "es-ES": "dc9d66d6",
+      "fr-FR": "cd3bfc12",
+      "ja-JP": "3b77cc5a",
+      "ko-KR": "a5cd9048",
+      "pt-PT": "bdb04e61",
+      "ru-RU": "55c78de4"
+    }
+  },
+  "仅展示前 {max} 项": {
+    "en-US": "Show only first {max} items",
+    "es-ES": "Mostrar solo los primeros {max} elementos",
+    "ar-EG": "إظهار أول {max} عنصر فقط",
+    "pt-PT": "Mostrar apenas os primeiros {max} itens",
+    "ru-RU": "Показать только первые {max} элементы",
+    "ja-JP": "最初の {max} 項目のみを表示",
+    "de-DE": "Nur die ersten {max} Elemente anzeigen",
+    "fr-FR": "Afficher uniquement les {max} premiers éléments",
+    "ko-KR": "처음 {max}개 항목만 표시",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3390-3406)"
+    ],
+    "$id": 11087,
+    "$reviewed": {
+      "ar-EG": "4ee66e59",
+      "de-DE": "ccb6ec54",
+      "en-US": "b41b2fd4",
+      "es-ES": "1c4a0987",
+      "fr-FR": "9359c9d7",
+      "ja-JP": "0c3e6a44",
+      "ko-KR": "9ac1ec6f",
+      "pt-PT": "857b7e69",
+      "ru-RU": "b000b66e"
+    }
+  },
+  "变更率: {rate}%": {
+    "en-US": "Change rate: {rate}%",
+    "es-ES": "Tasa de cambio: {rate}%",
+    "ar-EG": "معدل التغيير: {rate}%",
+    "pt-PT": "Taxa de alteração: {rate}%",
+    "ru-RU": "Коэффициент изменения: {rate}%",
+    "ja-JP": "変化率: {rate}%",
+    "de-DE": "Änderungsrate: {rate} %",
+    "fr-FR": "Taux de modification : {rate} %",
+    "ko-KR": "변경률: {rate}%",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3675-3691)"
+    ],
+    "$id": 11088,
+    "$reviewed": {
+      "ar-EG": "648c6523",
+      "de-DE": "9a45f87d",
+      "en-US": "c2e27232",
+      "es-ES": "19a7efe9",
+      "fr-FR": "cc455d75",
+      "ja-JP": "f9e76b79",
+      "ko-KR": "68526f0a",
+      "pt-PT": "78da2190",
+      "ru-RU": "2c12486c"
+    }
+  },
+  "卡片对照视图": {
+    "en-US": "Card comparison view",
+    "es-ES": "Vista comparativa de tarjetas",
+    "ar-EG": "عرض مقارنة البطاقة",
+    "pt-PT": "Visualização de comparação de cartões",
+    "ru-RU": "Просмотр сравнения карточек",
+    "ja-JP": "カード比較ビュー",
+    "de-DE": "Kartenvergleichsansicht",
+    "fr-FR": "Vue de comparaison des cartes",
+    "ko-KR": "카드 비교 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4406-4416)"
+    ],
+    "$id": 11089,
+    "$reviewed": {
+      "ar-EG": "ac48ecf1",
+      "de-DE": "64b6cf77",
+      "en-US": "74f13087",
+      "es-ES": "f99d24ea",
+      "fr-FR": "b115838f",
+      "ja-JP": "84fcd8be",
+      "ko-KR": "fedddab0",
+      "pt-PT": "4e0be926",
+      "ru-RU": "5b8204fd"
+    }
+  },
+  "表格视图": {
+    "en-US": "Table view",
+    "es-ES": "Vista de tabla",
+    "ar-EG": "عرض الجدول",
+    "pt-PT": "Visualização de tabela",
+    "ru-RU": "вид таблицы",
+    "ja-JP": "テーブルビュー",
+    "de-DE": "Tabellenansicht",
+    "fr-FR": "Vue du tableau",
+    "ko-KR": "테이블 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4796-4804)"
+    ],
+    "$id": 11090,
+    "$reviewed": {
+      "ar-EG": "f38dd439",
+      "de-DE": "f9a5261e",
+      "en-US": "135aeb7c",
+      "es-ES": "375eed30",
+      "fr-FR": "b3a60bc3",
+      "ja-JP": "79a7971a",
+      "ko-KR": "3aff6e3e",
+      "pt-PT": "03a7ed88",
+      "ru-RU": "cebf69ef"
+    }
+  },
+  "全部 ({count})": {
+    "en-US": "All ({count})",
+    "es-ES": "Todo ({count})",
+    "ar-EG": "الجميع ({count})",
+    "pt-PT": "Todos ({count})",
+    "ru-RU": "все ({count})",
+    "ja-JP": "全て （{count}）",
+    "de-DE": "Alle ({count})",
+    "fr-FR": "Tous ({count})",
+    "ko-KR": "모두 ({count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5281-5297)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5771-5787)"
+    ],
+    "$id": 11091,
+    "$reviewed": {
+      "ar-EG": "45b367df",
+      "de-DE": "d7c01419",
+      "en-US": "0dd5c8d8",
+      "es-ES": "83571b22",
+      "fr-FR": "55768d95",
+      "ja-JP": "d3de7a49",
+      "ko-KR": "b03f6ccd",
+      "pt-PT": "e6ee7b4e",
+      "ru-RU": "822ed7ab"
+    }
+  },
+  "已变动": {
+    "en-US": "Changed",
+    "es-ES": "Cambió",
+    "ar-EG": "تغير",
+    "pt-PT": "Mudado",
+    "ru-RU": "измененный",
+    "ja-JP": "変わった",
+    "de-DE": "Geändert",
+    "fr-FR": "Modifié",
+    "ko-KR": "변경됨",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5915-5922)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6460-6467)"
+    ],
+    "$id": 11092,
+    "$reviewed": {
+      "ar-EG": "742972d5",
+      "de-DE": "01de835d",
+      "en-US": "cb5424f6",
+      "es-ES": "ea39321b",
+      "fr-FR": "6ea4efa0",
+      "ja-JP": "7cbb3609",
+      "ko-KR": "72b57f60",
+      "pt-PT": "992e45d2",
+      "ru-RU": "dfbcef1a"
+    }
+  },
+  "未改变": {
+    "en-US": "Unchanged",
+    "es-ES": "Sin alterar",
+    "ar-EG": "دون تغيير",
+    "pt-PT": "Inalterado",
+    "ru-RU": "неизменный",
+    "ja-JP": "変わらない",
+    "de-DE": "Unverändert",
+    "fr-FR": "Inchangé",
+    "ko-KR": "변하지 않은",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6666-6673)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7200-7207)"
+    ],
+    "$id": 11093,
+    "$reviewed": {
+      "ar-EG": "2abdead9",
+      "de-DE": "cfb6a830",
+      "en-US": "51ed6511",
+      "es-ES": "a309dbbe",
+      "fr-FR": "22a0c078",
+      "ja-JP": "7f93c878",
+      "ko-KR": "1b7c6a11",
+      "pt-PT": "22cfaf42",
+      "ru-RU": "ff79dabc"
+    }
+  },
+  "搜索文件名...": {
+    "en-US": "Search file name...",
+    "es-ES": "Buscar nombre de archivo...",
+    "ar-EG": "اسم ملف البحث...",
+    "pt-PT": "Pesquisar nome do arquivo...",
+    "ru-RU": "Поиск по имени файла...",
+    "ja-JP": "ファイル名を検索...",
+    "de-DE": "Dateinamen suchen...",
+    "fr-FR": "Rechercher le nom du fichier...",
+    "ko-KR": "파일 이름 검색...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7555-7567)"
+    ],
+    "$id": 11094,
+    "$reviewed": {
+      "ar-EG": "f7b23b01",
+      "de-DE": "971283ae",
+      "en-US": "8c6e1962",
+      "es-ES": "2fd0c318",
+      "fr-FR": "af6e5978",
+      "ja-JP": "5e009acf",
+      "ko-KR": "265a225c",
+      "pt-PT": "a692d861",
+      "ru-RU": "e7f92c38"
+    }
+  },
+  "没有符合筛选条件的待重命名文件": {
+    "en-US": "There are no files to be renamed that match the filter criteria",
+    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
+    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
+    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
+    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
+    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
+    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
+    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
+    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(8260-8279)"
+    ],
+    "$id": 11095,
+    "$reviewed": {
+      "ar-EG": "2734dbec",
+      "de-DE": "41b47f0a",
+      "en-US": "8f7a730e",
+      "es-ES": "c0710d53",
+      "fr-FR": "d1006038",
+      "ja-JP": "c746a231",
+      "ko-KR": "df09873a",
+      "pt-PT": "370e637d",
+      "ru-RU": "a6282355"
+    }
+  },
+  "异常": {
+    "en-US": "Abnormal",
+    "es-ES": "Anómalo",
+    "ar-EG": "غير طبيعي",
+    "pt-PT": "Anormal",
+    "ru-RU": "Аномальное",
+    "ja-JP": "異常",
+    "de-DE": "Fehlerhaft",
+    "fr-FR": "Anormale",
+    "ko-KR": "비정상",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14180-14186)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9688-9694)"
+    ],
+    "$id": 11096,
+    "$reviewed": {
+      "ar-EG": "434d4aeb",
+      "de-DE": "a47149cd",
+      "en-US": "218b3182",
+      "es-ES": "14034a1c",
+      "fr-FR": "3b276d5c",
+      "ja-JP": "09e85e11",
+      "ko-KR": "0c32367a",
+      "pt-PT": "9938631f",
+      "ru-RU": "09ab2a67"
+    }
+  },
+  "原始智能文件名": {
+    "en-US": "Original smart file name",
+    "es-ES": "Nombre de archivo inteligente original",
+    "ar-EG": "اسم الملف الذكي الأصلي",
+    "pt-PT": "Nome do arquivo inteligente original",
+    "ru-RU": "Исходное смарт-имя файла",
+    "ja-JP": "元のスマートファイル名",
+    "de-DE": "Ursprünglicher Smart-Dateiname",
+    "fr-FR": "Nom de fichier intelligent d'origine",
+    "ko-KR": "원본 스마트 파일 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12432-12443)"
+    ],
+    "$id": 11097,
+    "$reviewed": {
+      "ar-EG": "fed80b8c",
+      "de-DE": "4a7f5db6",
+      "en-US": "b0713e3e",
+      "es-ES": "f147dd7b",
+      "fr-FR": "9c44443b",
+      "ja-JP": "e0bb9b9c",
+      "ko-KR": "060caee8",
+      "pt-PT": "47081697",
+      "ru-RU": "6fbb9c01"
+    }
+  },
+  "拟更名新名称": {
+    "en-US": "Proposed name change to new name",
+    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
+    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
+    "pt-PT": "Mudança de nome proposta para novo nome",
+    "ru-RU": "Предлагаемое изменение имени на новое имя",
+    "ja-JP": "新しい名前への名前変更案",
+    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
+    "fr-FR": "Changement de nom proposé en nouveau nom",
+    "ko-KR": "새 이름으로 이름 변경 제안",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12504-12514)"
+    ],
+    "$id": 11098,
+    "$reviewed": {
+      "ar-EG": "fc71f398",
+      "de-DE": "d2913e83",
+      "en-US": "3463fc2f",
+      "es-ES": "718cf02d",
+      "fr-FR": "6790d8a7",
+      "ja-JP": "61186379",
+      "ko-KR": "f4417a9e",
+      "pt-PT": "2fc283b6",
+      "ru-RU": "58ec2e4e"
+    }
+  },
+  "状态": {
+    "en-US": "Status",
+    "es-ES": "Estado",
+    "ar-EG": "الحالة",
+    "pt-PT": "Estado",
+    "ru-RU": "Статус",
+    "ja-JP": "状態",
+    "de-DE": "Status",
+    "fr-FR": "Statut",
+    "ko-KR": "상태",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(12591-12597)"
+    ],
+    "$id": 11099,
+    "$reviewed": {
+      "ar-EG": "d6370401",
+      "de-DE": "bae7d5be",
+      "en-US": "bae7d5be",
+      "es-ES": "87cf2a84",
+      "fr-FR": "659499f3",
+      "ja-JP": "74785537",
+      "ko-KR": "2926977b",
+      "pt-PT": "87cf2a84",
+      "ru-RU": "f7f293b5"
+    }
+  },
+  "变更": {
+    "en-US": "Change",
+    "es-ES": "Cambiar",
+    "ar-EG": "يتغير",
+    "pt-PT": "Mudar",
+    "ru-RU": "изменять",
+    "ja-JP": "変化",
+    "de-DE": "ändern",
+    "fr-FR": "Changement",
+    "ko-KR": "변화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14310-14316)"
+    ],
+    "$id": 11100,
+    "$reviewed": {
+      "ar-EG": "c9cbe318",
+      "de-DE": "35c5322f",
+      "en-US": "64fbd995",
+      "es-ES": "82d4e43d",
+      "fr-FR": "2a736a1a",
+      "ja-JP": "0a920496",
+      "ko-KR": "5ba0495f",
+      "pt-PT": "75508004",
+      "ru-RU": "e7ab8899"
+    }
+  },
+  "同名": {
+    "en-US": "Same name",
+    "es-ES": "Mismo nombre",
+    "ar-EG": "نفس الاسم",
+    "pt-PT": "Mesmo nome",
+    "ru-RU": "То же имя",
+    "ja-JP": "同じ名前",
+    "de-DE": "Gleicher Name",
+    "fr-FR": "Même nom",
+    "ko-KR": "같은 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14426-14432)"
+    ],
+    "$id": 11101,
+    "$reviewed": {
+      "ar-EG": "6898f80c",
+      "de-DE": "2ad9e6b2",
+      "en-US": "f4796515",
+      "es-ES": "faeb53b3",
+      "fr-FR": "7ada0994",
+      "ja-JP": "b9d1a216",
+      "ko-KR": "cc2e2782",
+      "pt-PT": "4edcb2dc",
+      "ru-RU": "d58d8675"
+    }
+  },
+  "已选入命名模板: {desc}": {
+    "en-US": "Selected naming template: {desc}",
+    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
+    "ar-EG": "قالب التسمية المحدد: {desc}",
+    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
+    "ru-RU": "Добавлено в шаблон именования: {desc}",
+    "ja-JP": "選択された命名テンプレート:{desc}",
+    "de-DE": "Ausgewählte Namensvorlage: {desc}",
+    "fr-FR": "Modèle de nommage sélectionné: {desc}",
+    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
+    ],
+    "$id": 22082,
+    "$reviewed": {
+      "ar-EG": "45f582d8",
+      "de-DE": "2b06a381",
+      "en-US": "a246f779",
+      "es-ES": "b92a1054",
+      "fr-FR": "7baec47e",
+      "ja-JP": "2e432d3c",
+      "ko-KR": "b7957f28",
+      "pt-PT": "e5751a2f",
+      "ru-RU": "a1878c75"
+    }
+  },
+  "所属「{parent}」维度: {desc}": {
+    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
+    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
+    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
+    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
+    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
+    "ja-JP": "\"{parent}\"次元に属します:{desc}",
+    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
+    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
+    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
+    ],
+    "$id": 22083,
+    "$reviewed": {
+      "ar-EG": "0eaaaf7a",
+      "de-DE": "22e52f41",
+      "en-US": "370dd3cd",
+      "es-ES": "8d3a02a0",
+      "fr-FR": "e06ff444",
+      "ja-JP": "b59fc90b",
+      "ko-KR": "5173cefd",
+      "pt-PT": "4ed061e0",
+      "ru-RU": "025fcd67"
+    }
+  },
+  "属性标签资源池": {
+    "en-US": "Property tag resource pool",
+    "es-ES": "Grupo de recursos de etiquetas de propiedad",
+    "ar-EG": "تجمع موارد علامة الخاصية",
+    "pt-PT": "Pool de recursos de tags de propriedade",
+    "ru-RU": "Пул ресурсов тега свойства",
+    "ja-JP": "プロパティタグリソースプール",
+    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
+    "fr-FR": "Pool de ressources de balise de propriété",
+    "ko-KR": "속성 태그 리소스 풀",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4323-4334)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4477-4488)"
+    ],
+    "$id": 11078,
+    "$reviewed": {
+      "ar-EG": "2a55688d",
+      "de-DE": "8590f1b0",
+      "en-US": "8407dfb7",
+      "es-ES": "d05009eb",
+      "fr-FR": "8a5efdf1",
+      "ja-JP": "062ad736",
+      "ko-KR": "0b5696ac",
+      "pt-PT": "99bdbf09",
+      "ru-RU": "840ffa0f"
+    }
+  },
+  "过滤属性...": {
+    "en-US": "Filter properties...",
+    "es-ES": "Propiedades del filtro...",
+    "ar-EG": "خصائص التصفية...",
+    "pt-PT": "Filtrar propriedades...",
+    "ru-RU": "Фильтровать свойства...",
+    "ja-JP": "フィルターのプロパティ...",
+    "de-DE": "Eigenschaften filtern...",
+    "fr-FR": "Propriétés du filtre...",
+    "ko-KR": "속성 필터링...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4712-4723)"
+    ],
+    "$id": 11079,
+    "$reviewed": {
+      "ar-EG": "949d95e3",
+      "de-DE": "a4d22168",
+      "en-US": "e4a3831a",
+      "es-ES": "2c15a284",
+      "fr-FR": "29df40a0",
+      "ja-JP": "a36e7414",
+      "ko-KR": "23ef58b6",
+      "pt-PT": "0f72e93a",
+      "ru-RU": "d8857568"
+    }
+  },
+  "全部": {
+    "en-US": "All",
+    "es-ES": "Todo",
+    "ar-EG": "الجميع",
+    "pt-PT": "Todos",
+    "ru-RU": "все",
+    "ja-JP": "全て",
+    "de-DE": "Alle",
+    "fr-FR": "Tous",
+    "ko-KR": "모두",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5241-5247)"
+    ],
+    "$id": 11080,
+    "$reviewed": {
+      "ar-EG": "a87fc684",
+      "de-DE": "4c7a986f",
+      "en-US": "6a720856",
+      "es-ES": "fdebf667",
+      "fr-FR": "b97ae3b4",
+      "ja-JP": "35e9fb44",
+      "ko-KR": "3efcb4f1",
+      "pt-PT": "a4114a83",
+      "ru-RU": "ef8ff207"
+    }
+  },
+  "没有找到匹配的属性": {
+    "en-US": "No matching attribute found",
+    "es-ES": "No se encontró ningún atributo coincidente",
+    "ar-EG": "لم يتم العثور على سمة مطابقة",
+    "pt-PT": "Nenhum atributo correspondente encontrado",
+    "ru-RU": "Соответствующий атрибут не найден",
+    "ja-JP": "一致する属性が見つかりません",
+    "de-DE": "Kein passendes Attribut gefunden",
+    "fr-FR": "Aucun attribut correspondant trouvé",
+    "ko-KR": "일치하는 속성이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6900-6913)"
+    ],
+    "$id": 11082,
+    "$reviewed": {
+      "ar-EG": "3db2ff96",
+      "de-DE": "4df1a9aa",
+      "en-US": "2d9c0803",
+      "es-ES": "dad69e89",
+      "fr-FR": "c372e5dd",
+      "ja-JP": "6c0527b7",
+      "ko-KR": "43142226",
+      "pt-PT": "5bd566bd",
+      "ru-RU": "6c4ae85d"
+    }
+  },
+  "所有属性标签均已添加至上方模板": {
+    "en-US": "All attribute tags have been added to the template above",
+    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
+    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
+    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
+    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
+    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
+    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
+    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
+    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6917-6936)"
+    ],
+    "$id": 11083,
+    "$reviewed": {
+      "ar-EG": "e149e5ee",
+      "de-DE": "9b920889",
+      "en-US": "f834f91b",
+      "es-ES": "63ffbf50",
+      "fr-FR": "6c5d4c00",
+      "ja-JP": "c7dafac8",
+      "ko-KR": "bc3f26ca",
+      "pt-PT": "b0404982",
+      "ru-RU": "ab889578"
+    }
+  },
+  "{count} 个可用": {
+    "en-US": "{count} available",
+    "es-ES": "{count} disponible",
+    "ar-EG": "{count} متاح",
+    "pt-PT": "{count} disponível",
+    "ru-RU": "{count} доступный",
+    "ja-JP": "{count} 利用可能",
+    "de-DE": "{count} verfügbar",
+    "fr-FR": "{count} disponible",
+    "ko-KR": "{count} 사용 가능",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12547-12562)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8914-8929)"
+    ],
+    "$id": 11084,
+    "$reviewed": {
+      "ar-EG": "2cdf2de7",
+      "de-DE": "df7ec198",
+      "en-US": "8b3330cc",
+      "es-ES": "8465fa48",
+      "fr-FR": "8465fa48",
+      "ja-JP": "faa1392a",
+      "ko-KR": "d8f37d89",
+      "pt-PT": "f542b6ff",
+      "ru-RU": "f2f8546c"
     }
   },
   "{count} 个标签": {

@@ -445,4 +445,68 @@ describe('Ticket 06: 冷启动分层体检、双因子缓存、分级写回与�
     expect(outcomes2[0].status).toBe('failed')
     expect(outcomes2[0].userErrorCode).toBe('UPDATE_DESKTOP_REQUIRED')
   })
+
+  it('跨泳道接缝回归: 兼容 Rust 原生 /api/v1/engine/status 遥测字段 (RejectedMount.reason & byEncoder[encoderId].code)', async () => {
+    const snapshotPath = path.join(tmpDir, 'rust-wire-snap.json')
+    const checkFailed = new Set<string>(['bekko-a8m'])
+
+    // 严格还原 apps/omni/crates/omni-core/src/plugin_dir.rs 与 omni-vision/src/visual_vocab.rs 的真实 JSON 形态
+    const wb = await applyRuntimeEngineStatusWriteback({
+      telemetry: {
+        mountManifest: {
+          mountedResources: ['bekko-a8m'],
+          rejectedMounts: [
+            {
+              resourceId: 'moss-tts',
+              dir: '/shared/moss-tts',
+              reason: '缺少文件 model.ffpc (No such file or directory)'
+            },
+            {
+              resourceId: 'm5-tts',
+              dir: '/shared/m5-tts',
+              reason: 'IO_TIMEOUT: 磁盘暂忙'
+            }
+          ]
+        },
+        visualVocab: {
+          activeVocabStatus: null,
+          byEncoder: {
+            '2': {
+              encoderId: 2,
+              status: 'corrupt',
+              vocabStatus: null,
+              code: 'ASSET_CORRUPT',
+              error: 'ASSET_CORRUPT: encoder_id=2 词表丢码率超限'
+            },
+            '3': {
+              encoderId: 3,
+              status: 'stale',
+              vocabStatus: null,
+              code: 'VISUAL_VOCAB_STALE',
+              error: 'VISUAL_VOCAB_STALE: bake_revision 低于硬下界'
+            }
+          }
+        }
+      },
+      snapshotPath,
+      preflightBuildId: 'build-rust-seam',
+      resolveResourceDir: () => null,
+      checkFailedResources: checkFailed
+    })
+
+    // moss-tts (物理缺失)、chinese-clip (encoderId=2 ASSET_CORRUPT)、mobile-clip (encoderId=3 VISUAL_VOCAB_STALE) 均持久化为 upgrade_required
+    expect(wb.persistedUpgradeRequired).toEqual(
+      expect.arrayContaining(['moss-tts', 'chinese-clip', 'mobile-clip'])
+    )
+    // m5-tts (IO_TIMEOUT) 仅标内存 check_failed，不污染持久快照
+    expect(wb.markedCheckFailed).toContain('m5-tts')
+    // bekko-a8m 成功挂载后清除 check_failed
+    expect(wb.clearedCheckFailed).toContain('bekko-a8m')
+
+    const persisted = readDesktopCompatSnapshot(snapshotPath)!
+    expect(persisted.verdicts['moss-tts']?.compatState).toBe('upgrade_required')
+    expect(persisted.verdicts['chinese-clip']?.compatState).toBe('upgrade_required')
+    expect(persisted.verdicts['mobile-clip']?.compatState).toBe('upgrade_required')
+    expect(persisted.verdicts['m5-tts']).toBeUndefined()
+  })
 })

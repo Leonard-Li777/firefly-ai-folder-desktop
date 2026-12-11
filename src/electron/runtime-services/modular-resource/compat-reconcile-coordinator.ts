@@ -60,20 +60,32 @@ export const DESKTOP_COMPAT_SNAPSHOT_FILENAME = 'desktop_compat_snapshot.json'
 /** 需要计入资源指纹的小元数据文件白名单 */
 const FINGERPRINT_SMALL_META_FILES = ['.ready.json', 'current.json', 'vocab_v.meta.json'] as const
 
-/** 运行期 /api/v1/engine/status 冻结遥测契约 (v1.9 §3.4) */
+/** 运行期 /api/v1/engine/status 冻结遥测契约 (v1.9 §3.4，对齐 Rust plugin_dir::RejectedMount 与 omni-vision::VisualTaggerEncoderSlotHealth) */
 export interface EngineStatusCompatTelemetry {
   mountManifest?: {
     mountedResources?: string[]
     rejectedMounts?: Array<{
       resourceId: string
-      reasonCode: string
+      /** Rust omni-core `RejectedMount.reason` 原生字段 */
+      reason?: string
+      /** 可选结构化错误码（向后兼容历史/测试字段） */
+      reasonCode?: string
+      dir?: string
       detail?: string
     }>
   }
   visualVocab?: {
+    activeVocabStatus?: string | null
     byEncoder?: Record<
       string,
       {
+        /** Rust omni-vision `VisualTaggerEncoderSlotHealth` 原生字段 */
+        encoderId?: number
+        status?: string
+        vocabStatus?: string | null
+        code?: string
+        error?: string
+        /** 可选显式 resourceId / reasonCode / state（向后兼容测试桩） */
         resourceId?: string
         state?: string
         reasonCode?: string
@@ -81,6 +93,17 @@ export interface EngineStatusCompatTelemetry {
       }
     >
   }
+}
+
+/** 从 SSOT `BUILTIN_PLUGIN_CATALOG_META` 动态反查 `encoderId -> resourceId` */
+function resolveResourceIdByEncoderId(encoderId: number): string | undefined {
+  if (!Number.isFinite(encoderId)) return undefined
+  for (const [resourceId, meta] of Object.entries(BUILTIN_PLUGIN_CATALOG_META)) {
+    if ((meta as { encoderId?: number }).encoderId === encoderId) {
+      return resourceId
+    }
+  }
+  return undefined
 }
 
 /** 损坏/不兼容类运行期拒绝原因（触发持久化 verdicts[r] = upgrade_required） */
@@ -931,33 +954,58 @@ export async function applyRuntimeEngineStatusWriteback(opts: {
 
   for (const rej of opts.telemetry.mountManifest?.rejectedMounts ?? []) {
     if (!rej.resourceId) continue
-    const code = (rej.reasonCode || '').toUpperCase()
-    if (TRANSIENT_FAILURE_REASON_CODES.has(code)) {
-      transientItems.push(rej.resourceId)
-    } else if (
+    const rawReason = rej.reasonCode || rej.reason || ''
+    const code = rawReason.trim().toUpperCase()
+    const isTransient =
+      TRANSIENT_FAILURE_REASON_CODES.has(code) ||
+      /\b(IO_TIMEOUT|TEMP_BUSY|ENGINE_STARTING|LOCAL_RUNTIME_UNAVAILABLE|EBUSY|EPERM)\b/.test(code)
+    const isPersistentCorrupt =
       PERSISTENT_CORRUPT_REASON_CODES.has(code) ||
       code.includes('CORRUPT') ||
-      code.includes('EPOCH')
-    ) {
-      corruptItems.push({ resourceId: rej.resourceId, reasonCode: code })
+      code.includes('EPOCH') ||
+      code.includes('STALE') ||
+      code.includes('HASH') ||
+      code.includes('MISMATCH') ||
+      code.includes('DECRYPT') ||
+      /缺少文件|物理体积|字节数不足|符号链接越界|非法相对路径|目录不可访问|不是目录/.test(rawReason)
+
+    if (isTransient) {
+      transientItems.push(rej.resourceId)
+    } else if (isPersistentCorrupt) {
+      corruptItems.push({ resourceId: rej.resourceId, reasonCode: code || 'ASSET_CORRUPT' })
     } else {
       transientItems.push(rej.resourceId)
     }
   }
 
-  for (const [, vocabInfo] of Object.entries(opts.telemetry.visualVocab?.byEncoder ?? {})) {
-    const resId = vocabInfo?.resourceId
+  for (const [encoderKey, vocabInfo] of Object.entries(
+    opts.telemetry.visualVocab?.byEncoder ?? {}
+  )) {
+    if (!vocabInfo) continue
+    const encoderIdNum =
+      typeof vocabInfo.encoderId === 'number' ? vocabInfo.encoderId : Number(encoderKey)
+    const resId = vocabInfo.resourceId || resolveResourceIdByEncoderId(encoderIdNum)
     if (!resId) continue
-    const code = (vocabInfo.reasonCode || vocabInfo.state || '').toUpperCase()
+    const code = (
+      vocabInfo.code ||
+      vocabInfo.reasonCode ||
+      vocabInfo.status ||
+      vocabInfo.state ||
+      ''
+    )
+      .trim()
+      .toUpperCase()
     if (
       code === 'ASSET_CORRUPT' ||
       code === 'VISUAL_VOCAB_STALE' ||
       code === 'CORRUPT' ||
+      code === 'STALE' ||
       PERSISTENT_CORRUPT_REASON_CODES.has(code)
     ) {
       corruptItems.push({
         resourceId: resId,
-        reasonCode: code === 'CORRUPT' ? 'ASSET_CORRUPT' : code
+        reasonCode:
+          code === 'CORRUPT' ? 'ASSET_CORRUPT' : code === 'STALE' ? 'VISUAL_VOCAB_STALE' : code
       })
     }
   }

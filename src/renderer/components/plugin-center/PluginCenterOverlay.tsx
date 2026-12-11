@@ -997,8 +997,13 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                             onConfigure={handleOpenConfig}
                             onRestart={restartPlugin}
                             onRetryOnlineUpdate={installPlugin}
-                            onRetryCompatCheck={() => {
-                              void loadModules()
+                            onRetryCompatCheck={async () => {
+                              try {
+                                await (window as any)?.electronAPI?.modularResource?.reconcile?.()
+                              } catch {
+                                // 降级继续刷新列表
+                              }
+                              await loadModules()
                             }}
                             onImportOfflinePackage={async () => {
                               try {

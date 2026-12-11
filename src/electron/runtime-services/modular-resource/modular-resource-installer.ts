@@ -958,6 +958,139 @@ export async function mrInstallerDownloadAndInstallSingleResource(
 }
 
 /**
+ * 启动期受限自动升级专用锁外下载器（v1.9 §2.3 / AC-12d）：
+ * 仅使用只读元数据与 `downloadService.downloadWithVerification` 下载并校验 SHA-256 至独立暂存目录，
+ * 全程位于 `PluginAdmissionMutex` 之外且绝不修改正式目录与 SQLite（直到 `strict` 预检通过后持锁原子提交）。
+ */
+export async function mrInstallerDownloadResourceToStaging(
+  host: any,
+  resourceId: string
+): Promise<{
+  stagingDir: string
+  destDir: string
+  moduleId?: string
+  moduleVersion?: string
+}> {
+  const dao: ModularResourceDao = host.getDao()
+  const task = dao.resources.findByIdSync(resourceId)
+  if (!task) {
+    throw new Error(`自动升级资源记录不存在: ${resourceId}`)
+  }
+
+  const destDir = host.resolvePhysicalPath(task.target_local_path)
+
+  // 查找归属模块与目录规格（优先模块关联 spec，回退 BUILTIN_PLUGIN_CATALOG_META）
+  let ownerModule: BuiltinModuleRecord | undefined
+  let resolvedSpec: CatalogResourceSpec | undefined
+  for (const mod of dao.modules.listAllSync()) {
+    const bound = dao.resources.findResourcesByModuleSync(mod.id)
+    if (bound.some(r => r.resource_id === resourceId)) {
+      ownerModule = mod
+      const specs: CatalogResourceSpec[] = host.resolveModuleResourceSpecs(mod)
+      resolvedSpec = specs.find(s => s.resourceId === resourceId)
+      if (resolvedSpec) break
+    }
+  }
+  if (!resolvedSpec) {
+    const catalogSpec = buildResourceSpecFromCatalog(resourceId as BuiltinSharedResourceId)
+    if (catalogSpec) {
+      resolvedSpec = catalogSpec as unknown as CatalogResourceSpec
+    }
+  }
+
+  const candidateUrls: string[] = []
+  const pushUrl = (u?: string | null) => {
+    if (u && typeof u === 'string' && u.trim() && !candidateUrls.includes(u.trim())) {
+      candidateUrls.push(u.trim())
+    }
+  }
+  if (Array.isArray((resolvedSpec as any)?.downloadUrls)) {
+    for (const u of (resolvedSpec as any).downloadUrls) pushUrl(u)
+  }
+  pushUrl((resolvedSpec as any)?.downloadUrl)
+  pushUrl(task.download_url)
+
+  if (candidateUrls.length === 0) {
+    throw new Error(`自动升级资源缺少可用下载地址: ${resourceId}`)
+  }
+
+  const safeId = resourceId.replace(/[^a-zA-Z0-9_-]/g, '_')
+  const suffix = `${process.pid}-${Date.now()}`
+  const tempDownloadDir = path.join(path.dirname(destDir), `.auto-upgrade-dl-${safeId}-${suffix}`)
+  const stagingDir = path.join(path.dirname(destDir), `.auto-upgrade-staging-${safeId}-${suffix}`)
+  const archiveName = task.asset_name || `${safeId}.zip`
+  const archivePath = path.join(tempDownloadDir, archiveName)
+  const intentsDir = path.join(host.getBaseDir(), '.txn-intents')
+  const sharedSubDir = resolveSharedSubDir(resourceId)
+
+  fs.mkdirSync(tempDownloadDir, { recursive: true })
+  try {
+    let downloadedOk = false
+    let lastErr: string | undefined
+    for (const url of candidateUrls) {
+      const dlRes: VerifiedDownloadResult = await host.downloadService.downloadWithVerification({
+        taskId: `auto-upgrade:${resourceId}:${suffix}`,
+        url,
+        destPath: archivePath,
+        expectedBytes: task.expected_bytes,
+        expectedSha256: task.expected_sha256,
+        etag: task.etag ?? undefined,
+        transport: host.transport
+      })
+      if (dlRes && dlRes.success) {
+        downloadedOk = true
+        break
+      }
+      lastErr = dlRes?.error || `下载失败: ${url}`
+    }
+
+    if (!downloadedOk) {
+      throw new Error(lastErr || `自动升级资源下载失败: ${resourceId}`)
+    }
+
+    if (fs.existsSync(stagingDir)) {
+      fs.rmSync(stagingDir, { recursive: true, force: true })
+    }
+    fs.mkdirSync(stagingDir, { recursive: true })
+
+    const lowerAsset = archiveName.toLowerCase()
+    if (lowerAsset.endsWith('.zip') || lowerAsset.endsWith('.ffp')) {
+      await safeExtractZip(archivePath, stagingDir, intentsDir)
+    } else {
+      const destFile = path.join(stagingDir, archiveName)
+      const tempCopy = `${destFile}.copy-${suffix}`
+      fs.copyFileSync(archivePath, tempCopy)
+      await renameWithRetry(tempCopy, destFile)
+    }
+
+    await writePluginReadyMarkerWithVisualVocab(stagingDir, {
+      resourceId,
+      sharedSubDir
+    })
+
+    return {
+      stagingDir,
+      destDir,
+      moduleId: ownerModule?.id,
+      moduleVersion: ownerModule?.version
+    }
+  } catch (err) {
+    try {
+      if (fs.existsSync(stagingDir)) {
+        fs.rmSync(stagingDir, { recursive: true, force: true })
+      }
+    } catch {}
+    throw err
+  } finally {
+    try {
+      if (fs.existsSync(tempDownloadDir)) {
+        fs.rmSync(tempDownloadDir, { recursive: true, force: true })
+      }
+    } catch {}
+  }
+}
+
+/**
  * 卸载模块并通知安全停机释放文件句柄
  */
 export async function mrInstallerStopOmniProcessForUninstall(host: any): Promise<boolean> {
