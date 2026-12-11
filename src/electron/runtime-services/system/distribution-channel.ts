@@ -24,7 +24,7 @@ const FLATPAK_EXTERNAL_MOUNT_RE = /^\/(media|mnt|run\/media)(\/|$)/
  * 纯函数判定分发形态与更新策略（支持单测参数注入 env/proc）
  */
 export function resolveDistributionUpdatePolicy(
-  env: Pick<NodeJS.ProcessEnv, 'FLATPAK_ID'> = process.env,
+  env: { FLATPAK_ID?: string } = process.env,
   proc: { windowsStore?: boolean } = process
 ): DistributionUpdatePolicy {
   if (proc.windowsStore === true) {

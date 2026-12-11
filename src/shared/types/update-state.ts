@@ -69,6 +69,8 @@ export function isStoreManagedState(state: UpdateStatePayload | null | undefined
 /**
  * 渲染层 Fail-Closed 门禁：仅当状态已就绪且确认为 standalone 形态时，才允许展示更新入口与下载提示
  */
-export function canUseStandaloneUpdater(state: UpdateStatePayload | null | undefined): boolean {
+export function canUseStandaloneUpdater(
+  state: UpdateStatePayload | null | undefined
+): state is UpdateStatePayload {
   return state !== null && state !== undefined && !isStoreManagedState(state)
 }
