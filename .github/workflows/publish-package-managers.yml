@@ -632,28 +632,62 @@ jobs:
               }
             }
 
-            // 探针 2：Pull Requests REST API 检查同包是否存在由 forkOwner 提交的未合入 Open PR
-            // （按 PR 状态 state=open 判定，已关闭未合入 PR 不阻塞重建）
+            // 探针 2：通过个人 Fork 候选分支 + Pull Requests REST API 精准查询未合入 Open PR
+            // （强一致直读 REST API，规避全量扫描 microsoft/winget-pkgs 数千 PR 触发上限；已关闭未合入 PR 不阻塞重建）
             const idLower = identifier.toLowerCase()
-            let nextUrl =
-              'https://api.github.com/repos/microsoft/winget-pkgs/pulls?state=open&per_page=100&page=1'
-            const maxPages = 50
-            let pageCount = 0
+            const candidateBranches = []
+            let branchUrl = `https://api.github.com/repos/${encodeURIComponent(forkOwner)}/winget-pkgs/branches?per_page=100&page=1`
+            let branchPageCount = 0
+            const maxBranchPages = 20
 
-            while (nextUrl) {
-              pageCount++
-              if (pageCount > maxPages) {
+            while (branchUrl) {
+              branchPageCount++
+              if (branchPageCount > maxBranchPages) {
                 console.error(
-                  `::error::WinGet Open PR probe exceeded safety page cap (${maxPages} pages); incomplete response, failing fast.`
+                  `::error::WinGet fork branch probe exceeded safety page cap (${maxBranchPages} pages); failing fast.`
                 )
                 process.exit(1)
               }
 
-              const prRes = await ghGet(nextUrl)
+              const branchRes = await ghGet(branchUrl)
+              if (branchRes.status === 404 && branchPageCount === 1) {
+                console.log(`Fork ${forkOwner}/winget-pkgs not found yet; no open WinGet PR exists.`)
+                break
+              }
+              if (!branchRes.ok) {
+                const body = await branchRes.text()
+                console.error(
+                  `::error::WinGet fork branch probe failed on page ${branchPageCount} (HTTP ${branchRes.status}); failing fast: ${body}`
+                )
+                process.exit(1)
+              }
+
+              const branches = await branchRes.json()
+              if (!Array.isArray(branches)) {
+                console.error(
+                  `::error::WinGet fork branch probe returned non-array payload on page ${branchPageCount}; failing fast.`
+                )
+                process.exit(1)
+              }
+
+              for (const b of branches) {
+                const name = b && typeof b.name === 'string' ? b.name : ''
+                if (name && name.toLowerCase().includes(idLower)) {
+                  candidateBranches.push(name)
+                }
+              }
+
+              branchUrl = getNextLink(branchRes.headers.get('link'))
+            }
+
+            for (const branchName of candidateBranches) {
+              const headParam = encodeURIComponent(`${forkOwner}:${branchName}`)
+              const prUrl = `https://api.github.com/repos/microsoft/winget-pkgs/pulls?state=open&head=${headParam}&per_page=10`
+              const prRes = await ghGet(prUrl)
               if (!prRes.ok) {
                 const body = await prRes.text()
                 console.error(
-                  `::error::WinGet Open PR probe failed on page ${pageCount} (HTTP ${prRes.status}); failing fast: ${body}`
+                  `::error::WinGet Open PR probe failed for branch ${branchName} (HTTP ${prRes.status}); failing fast: ${body}`
                 )
                 process.exit(1)
               }
@@ -661,32 +695,23 @@ jobs:
               const prs = await prRes.json()
               if (!Array.isArray(prs)) {
                 console.error(
-                  `::error::WinGet Open PR probe returned non-array payload on page ${pageCount}; failing fast.`
+                  `::error::WinGet Open PR probe returned non-array payload for branch ${branchName}; failing fast.`
                 )
                 process.exit(1)
               }
 
-              for (const pr of prs) {
-                const authorLogin = (pr?.user?.login || '').toLowerCase()
-                const headOwner = (pr?.head?.user?.login || '').toLowerCase()
-                if (authorLogin !== forkOwner && headOwner !== forkOwner) {
-                  continue
-                }
-                const titleLower = (pr?.title || '').toLowerCase()
-                const headRefLower = (pr?.head?.ref || '').toLowerCase()
-                if (titleLower.includes(idLower) || headRefLower.includes(idLower)) {
-                  console.log(
-                    `::warning::Open WinGet PR already exists for ${identifier} by ${forkOwner}: ${pr.html_url}. Enforcing single-open-PR policy and skipping.`
-                  )
-                  setShouldRun(false)
-                  return
-                }
+              if (prs.length > 0) {
+                console.log(
+                  `::warning::Open WinGet PR already exists for ${identifier} by ${forkOwner} (branch ${branchName}): ${prs[0].html_url}. Enforcing single-open-PR policy and skipping.`
+                )
+                setShouldRun(false)
+                return
               }
-
-              nextUrl = getNextLink(prRes.headers.get('link'))
             }
 
-            console.log(`WinGet read-only probes passed for ${identifier} ${targetVersion} (scanned ${pageCount} PR pages).`)
+            console.log(
+              `WinGet read-only probes passed for ${identifier} ${targetVersion} (checked ${candidateBranches.length} candidate fork branches).`
+            )
             setShouldRun(true)
           }
 
