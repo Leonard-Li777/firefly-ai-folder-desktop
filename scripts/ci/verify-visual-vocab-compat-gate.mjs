@@ -248,7 +248,8 @@ export function verifyTsRustCatalogConsistency(catalogMeta, rustHardFloorIds) {
  */
 export function resolveOmniPluginDirRsPath(startDir = __dirname) {
   const candidates = [
-    path.resolve(startDir, '../../../../omni/crates/omni-core/src/plugin_dir.rs'),
+    path.resolve(startDir, '../../../omni/crates/omni-core/src/plugin_dir.rs'),
+    path.resolve(startDir, '../../../../apps/omni/crates/omni-core/src/plugin_dir.rs'),
     path.resolve(startDir, '../../../../../../apps/omni/crates/omni-core/src/plugin_dir.rs'),
     path.resolve(
       startDir,
