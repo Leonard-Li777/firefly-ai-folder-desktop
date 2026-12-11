@@ -309,7 +309,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao.resetFileAnalysis(p)
   }
   async updateFileModifiedTime(p: string, m: Date) {
-    return this.updateFileMetadata(p, fs.statSync(p))
+    return this.updateFileMetadata(p, await fs.promises.stat(p))
   }
 
   // --- Workspace Methods ---
