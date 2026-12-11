@@ -59,6 +59,7 @@ import { PAGE_IDS } from './constants/page-ids'
 import { useTierStore } from './stores/tier-store'
 import { DeviceBindModal } from './components/tier/DeviceBindModal'
 import { UpdateNotification } from './components/update/UpdateNotification'
+import type { FsAccessDeniedPayload } from '../shared/types/update-state'
 import { CrossRegionNoticeBanner } from './components/common/CrossRegionNoticeBanner'
 import {
   reportRendererStartupMark,
@@ -221,6 +222,33 @@ const App: React.FC = () => {
       setLicenseInfo(prev => (prev ? { ...prev, canOffline: tierCanOffline } : prev))
     }
   }, [licenseInfo?.status, licenseInfo?.canOffline, tierCanOffline])
+
+  // 订阅主进程文件系统访问被拒通知（Windows 受控文件夹 / Flatpak 沙箱权限降级提示）
+  // 挂载在 App 根组件，确保欢迎页、工作区设置、目录选择器及各视图下均不漏收
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.onFsAccessDenied?.((payload: FsAccessDeniedPayload) => {
+      if (payload?.code !== 'FS_ACCESS_DENIED') return
+      if (payload.channel === 'flatpak') {
+        toast.warning(
+          t('无法访问主目录以外的路径，请在 Flatpak 权限中单独授权该目录'),
+          6000,
+          'fs-access-denied'
+        )
+        return
+      }
+      const platform = window.electronAPI?.utils?.getPlatform?.()
+      if (payload.channel === 'msix' || platform === 'win32') {
+        toast.warning(
+          t('无法访问该目录，请检查文件夹权限或在 Windows 安全中心允许本应用访问受控文件夹'),
+          6000,
+          'fs-access-denied'
+        )
+      }
+    })
+    return () => {
+      unsubscribe?.()
+    }
+  }, [])
 
   // 订阅主进程后台授权状态变更推送（ST-P0-3：LOCAL_GRACE_PENDING → 云端 AUTHORIZED / UNAUTHORIZED 实时校正）
   useEffect(() => {

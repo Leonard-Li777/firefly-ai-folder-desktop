@@ -107,6 +107,7 @@ export function registerFileIPCHandlers() {
       return await directoryProfilerService.probeProfile(dirPath)
     } catch (error) {
       logger.warn(LogCategory.MAIN, `嗅探目录画像失败: ${dirPath}`, error)
+      emitFsAccessDeniedIfNeeded(error, dirPath)
       return {
         detectedIntent: 'fast_archive',
         confidence: 0,

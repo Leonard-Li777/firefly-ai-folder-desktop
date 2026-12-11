@@ -668,7 +668,7 @@ declare global {
         }>
         releaseVideoStream: (streamId: string) => Promise<{ success: boolean }>
         detectFfprobe: () => Promise<{ available: boolean; path: string | null }>
-        openExternal: (url: string) => Promise<void>
+        openExternal: (url: string) => Promise<{ success: boolean; error?: string }>
         readFileBase64: (filePath: string) => Promise<string>
         readFileBuffer: (filePath: string) => Promise<Uint8Array>
       }
@@ -1172,13 +1172,7 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            | 'bound'
-            | 'need_evict'
-            | 'cancelled'
-            | 'superseded'
-            | 'timeout'
-            | 'unknown'
-            | 'error'
+            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
           user?: {
             id: string
             ref_code?: string
@@ -1203,13 +1197,7 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            | 'bound'
-            | 'need_evict'
-            | 'cancelled'
-            | 'superseded'
-            | 'timeout'
-            | 'unknown'
-            | 'error'
+            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
           user?: {
             id: string
             ref_code?: string

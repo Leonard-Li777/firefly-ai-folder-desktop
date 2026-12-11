@@ -3,6 +3,7 @@
 import type { AppConfig, FileInfo, FileItem, AIClassificationResult } from '@firefly/types'
 import type { ConfigKey } from '@firefly/types/config-types'
 import type { LogCategory } from '../../../pro/packages/shared/src/logger/log-category'
+import type { FsAccessDeniedPayload } from '../../shared/types/update-state'
 import { ipcRenderer } from 'electron'
 import { logger, isPackaged, appRegion, startupTimelineEnabled } from './shared-context'
 
@@ -204,13 +205,8 @@ export const appConfigApi = {
   } | null> => ipcRenderer.invoke('app:get-pending-deep-link'),
 
   // 文件系统访问被拒（Windows 受控文件夹 / Flatpak 沙箱权限降级提示）
-  onFsAccessDenied: (
-    callback: (payload: {
-      code: 'FS_ACCESS_DENIED'
-      channel: 'standalone' | 'msix' | 'flatpak'
-    }) => void
-  ) => {
-    const handler = (_event: any, payload: any) => callback(payload)
+  onFsAccessDenied: (callback: (payload: FsAccessDeniedPayload) => void) => {
+    const handler = (_event: any, payload: FsAccessDeniedPayload) => callback(payload)
     ipcRenderer.on('app:fs-access-denied', handler)
     return () => ipcRenderer.removeListener('app:fs-access-denied', handler)
   },

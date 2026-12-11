@@ -150,11 +150,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
     try {
       // ms-windows-store:// 协议不走仅限 http/https 的 openExternalLink，直调受主进程白名单保护的 openExternal
       const result = await window.electronAPI?.utils?.openExternal?.(MS_STORE_PDP_URI)
-      const succeeded =
-        typeof result === 'boolean'
-          ? result
-          : Boolean(result && (result as { success?: boolean }).success)
-      if (!succeeded) {
+      if (!result?.success) {
         await openExternalLink(MS_STORE_WEB_URL)
       }
     } catch {
@@ -205,15 +201,15 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               </span>
             </div>
 
-            {/* 快捷操作栏：检查更新（Fail-Closed：仅确认为 standalone 时显示） + 官网 + GitHub */}
+            {/* 快捷操作栏：检查更新（Fail-Closed：首帧未就绪时禁用，商店托管时隐藏） + 官网 + GitHub */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {canStandaloneUpdate && (
+              {!isStoreManaged && (
                 <Button
                   type="button"
                   variant="default"
                   size="sm"
                   className="h-8 text-xs px-3.5 shadow-xs"
-                  disabled={isCheckingUpdate}
+                  disabled={!canStandaloneUpdate || isCheckingUpdate}
                   onClick={handleCheckUpdate}
                 >
                   <RefreshCw
