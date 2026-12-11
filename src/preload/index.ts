@@ -39,6 +39,7 @@ export const modularResourcePreloadBridge: IModularResourceBridge = {
   ): Promise<PluginModuleItem> =>
     ipcRenderer.invoke('modular-resource:update-state', moduleId, patch),
   abortAll: (): Promise<boolean> => ipcRenderer.invoke('modular-resource:abort-all'),
+  reconcile: (): Promise<unknown> => ipcRenderer.invoke('modular-resource:reconcile'),
   smokeTest: (payload: {
     profile: 'classic_light' | 'gemma_unified'
     model_paths?: Record<string, string>

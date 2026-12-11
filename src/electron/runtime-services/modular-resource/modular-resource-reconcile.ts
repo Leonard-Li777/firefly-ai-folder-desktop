@@ -721,11 +721,12 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
       }
     })
 
-    // 若启动期存在未挂载的 upgrade_required 资源且宿主配置了后台受限自动升级下载器，异步消费队列
+    // 若启动期存在未挂载的 upgrade_required 资源，异步消费受限自动升级队列（单测环境需显式注入下载器避免真实外网请求）
     if (
       host.startupUpgradeRequiredResources &&
       host.startupUpgradeRequiredResources.size > 0 &&
-      typeof host.triggerStartupAutoUpgradeIfNeeded === 'function'
+      typeof host.triggerStartupAutoUpgradeIfNeeded === 'function' &&
+      (!isTestEnv || typeof host.autoUpgradeDownloadToStagingFn === 'function')
     ) {
       void Promise.resolve(host.triggerStartupAutoUpgradeIfNeeded()).catch(err => {
         logger.warn(LogCategory.SYSTEM, '[ModularResource] 启动期受限自动升级队列异常:', err)

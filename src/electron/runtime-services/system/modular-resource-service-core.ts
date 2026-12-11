@@ -64,6 +64,7 @@ import {
   mrInstallerAssertModuleResourcesReadyForActivation,
   mrInstallerStopOmniProcessForUninstall,
   mrInstallerDownloadAndInstallSingleResource,
+  mrInstallerDownloadResourceToStaging,
   mrInstallerProcessBackgroundInstallQueue,
   mrInstallerEnqueueBackgroundInstalls,
   mrInstallerInstallModule
@@ -858,18 +859,31 @@ export class ModularResourceService
   }
 
   /**
-   * 消费启动期未挂载的 upgrade_required 资源受限自动升级队列（v1.9 §2.3）
+   * 消费启动期未挂载的 upgrade_required 资源受限自动升级队列（v1.9 §2.3 & AC-12d）
    */
   public async triggerStartupAutoUpgradeIfNeeded(): Promise<AutoUpgradeResourceOutcome[]> {
     const self = this as any
     const upgradeIds: string[] = Array.from(self.startupUpgradeRequiredResources ?? [])
-    if (upgradeIds.length === 0 || typeof self.autoUpgradeDownloadToStagingFn !== 'function') {
+    if (upgradeIds.length === 0) {
       return []
     }
     if (!self.checkFailedResources) self.checkFailedResources = new Set<string>()
     if (!self.pendingReloadModules) self.pendingReloadModules = new Set<string>()
     if (!self.blockedUpgradeResources) self.blockedUpgradeResources = new Set<string>()
     if (!self.autoUpgradeStates) self.autoUpgradeStates = new Map<string, string>()
+
+    const downloadToStagingFn =
+      typeof self.autoUpgradeDownloadToStagingFn === 'function'
+        ? self.autoUpgradeDownloadToStagingFn
+        : (resourceId: string) => mrInstallerDownloadResourceToStaging(this, resourceId)
+
+    let exePath: string | undefined
+    try {
+      const { omniService } = await import('./omni-service')
+      exePath = omniService?.resolveOmniExecutable?.() ?? undefined
+    } catch {
+      // ignore if omniService unavailable in isolated unit tests
+    }
 
     const snapshotPath = path.join(this.getBaseDir(), DESKTOP_COMPAT_SNAPSHOT_FILENAME)
     const outcomes = await runStartupAutoUpgradeQueue({
@@ -879,12 +893,36 @@ export class ModularResourceService
       checkFailedResources: self.checkFailedResources,
       pendingReloadModules: self.pendingReloadModules,
       blockedResources: self.blockedUpgradeResources,
-      downloadToStagingFn: self.autoUpgradeDownloadToStagingFn,
+      exePath,
+      downloadToStagingFn,
       preflightFn: self.compatPreflightFn,
+      commitDbFn: info => {
+        try {
+          const dao = this.getDao()
+          const rec = dao.resources.findByIdSync(info.resourceId)
+          if (rec) {
+            dao.resources.markVerifiedSync(info.resourceId, true)
+          }
+        } catch (dbErr) {
+          throw new Error(
+            `自动升级 DB 事务提交失败 (${info.resourceId}): ${
+              dbErr instanceof Error ? dbErr.message : String(dbErr)
+            }`
+          )
+        }
+      },
+      reloadRuntimeFn: async resourceId => {
+        await this.notifyRuntimePluginTopologyChanged(`auto-upgrade:${resourceId}`)
+      },
       onStateChange: (resId, state) => {
         self.autoUpgradeStates.set(resId, state)
       }
     })
+
+    const updatedSnap = readDesktopCompatSnapshot(snapshotPath)
+    if (updatedSnap?.verdicts) {
+      self.compatVerdicts = updatedSnap.verdicts
+    }
     for (const o of outcomes) {
       if (
         o.status === 'upgraded' ||
