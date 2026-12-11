@@ -58,6 +58,8 @@ function makeState(overrides: Partial<UpdateStatePayload> = {}): UpdateStatePayl
     downloadedFilePath: null,
     releaseNotes: null,
     releaseDate: null,
+    distributionChannel: 'standalone',
+    managedByStore: false,
     ...overrides
   }
 }
@@ -204,7 +206,10 @@ describe('工单04 · UpdateNotification 渲染层', () => {
   // ----------------------------------------------------------------
   it('AC4.3-A: mac/linux + downloaded 强更 → 显示「打开安装包完成更新」并调用 openFileWithDefaultApp', async () => {
     const openMock = vi.fn()
-    ;(window as any).electronAPI.utils = { getPlatform: () => 'darwin', openFileWithDefaultApp: openMock }
+    ;(window as any).electronAPI.utils = {
+      getPlatform: () => 'darwin',
+      openFileWithDefaultApp: openMock
+    }
 
     onStatusChangedMock.mockImplementation((cb: any) => {
       cb(
@@ -234,7 +239,10 @@ describe('工单04 · UpdateNotification 渲染层', () => {
 
   it('AC4.3-B: win32 + downloaded 强更 → 仍走「立即重启并生效」(quitAndInstall)', async () => {
     const openMock = vi.fn()
-    ;(window as any).electronAPI.utils = { getPlatform: () => 'win32', openFileWithDefaultApp: openMock }
+    ;(window as any).electronAPI.utils = {
+      getPlatform: () => 'win32',
+      openFileWithDefaultApp: openMock
+    }
     const quitMock = (window as any).electronAPI.update.quitAndInstall as any
 
     onStatusChangedMock.mockImplementation((cb: any) => {
@@ -261,5 +269,31 @@ describe('工单04 · UpdateNotification 渲染层', () => {
     expect(quitMock).toHaveBeenCalled()
     expect(openMock).not.toHaveBeenCalled()
     expect(screen.queryByText('打开安装包完成更新')).not.toBeInTheDocument()
+  })
+
+  it('V4.1 Store Gate: managedByStore=true 时即使 isMandatory=true 也不渲染强更遮罩或浮窗', async () => {
+    onStatusChangedMock.mockImplementation((cb: any) => {
+      cb(
+        makeState({
+          isMandatory: true,
+          status: 'downloaded',
+          distributionChannel: 'msix',
+          managedByStore: true
+        })
+      )
+      return () => {}
+    })
+
+    const { container } = render(<UpdateNotification />)
+    await waitFor(() => {
+      expect(container.firstChild).toBeNull()
+    })
+    expect(screen.queryByText('重要版本更新提示')).not.toBeInTheDocument()
+    expect(screen.queryByText('新版本已就绪')).not.toBeInTheDocument()
+  })
+
+  it('V4.1 Store Gate: 首帧 updateState=null（Fail-Closed）时不渲染任何更新浮窗', () => {
+    const { container } = render(<UpdateNotification />)
+    expect(container.firstChild).toBeNull()
   })
 })

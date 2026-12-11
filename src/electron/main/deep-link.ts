@@ -3,6 +3,7 @@ import * as path from 'path'
 import { logger, LogCategory } from '@firefly/shared'
 import { getMainWindow } from './window'
 import { IntlOAuthService } from '../runtime-services/system/intl-oauth-service'
+import { getDistributionUpdatePolicy } from '../runtime-services/system/distribution-channel'
 
 export interface DeepLinkPayload {
   url: string
@@ -72,6 +73,14 @@ class DeepLinkManager {
    * 注册操作系统协议 scheme
    */
   public registerProtocol(): void {
+    const updatePolicy = getDistributionUpdatePolicy()
+    if (updatePolicy.channel !== 'standalone') {
+      logger.info(
+        LogCategory.MAIN,
+        `[DeepLink] 商店托管分发 (${updatePolicy.channel})，由静态清单接管 ${this.protocol}:// 协议，跳过运行时注册`
+      )
+      return
+    }
     try {
       if (process.defaultApp) {
         if (process.argv.length >= 2) {

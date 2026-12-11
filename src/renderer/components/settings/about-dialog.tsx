@@ -13,6 +13,13 @@ import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
 import { getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
+import {
+  canUseStandaloneUpdater,
+  isStoreManagedState,
+  MS_STORE_PDP_URI,
+  MS_STORE_WEB_URL,
+  type UpdateStatePayload
+} from '../../../shared/types/update-state'
 const appLogo = new URL('../../assets/logo_128.png', import.meta.url).href
 
 interface AboutDialogProps {
@@ -62,11 +69,10 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
     type: 'latest' | 'available' | 'error'
     text: string
   } | null>(null)
-  const [updateState, setUpdateState] = React.useState<{
-    status: string
-    latestVersion: string | null
-    progress: { percent: number } | null
-  } | null>(null)
+  const [updateState, setUpdateState] = React.useState<UpdateStatePayload | null>(null)
+  const isStoreManaged = isStoreManagedState(updateState)
+  const canStandaloneUpdate = canUseStandaloneUpdater(updateState)
+  const isMsixStore = updateState?.distributionChannel === 'msix'
 
   React.useEffect(() => {
     if (!open) return
@@ -98,7 +104,9 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
   }, [open])
 
   const handleCheckUpdate = async () => {
-    if (isCheckingUpdate || !window.electronAPI?.update) return
+    if (isCheckingUpdate || !canStandaloneUpdate || !window.electronAPI?.update) {
+      return
+    }
     setIsCheckingUpdate(true)
     setUpdateFeedback(null)
     try {
@@ -135,6 +143,22 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
       setUpdateFeedback({ type: 'error', text: t('下载更新失败，请稍后重试') })
     } finally {
       setIsStartingDownload(false)
+    }
+  }
+
+  const handleOpenMsStore = async () => {
+    try {
+      // ms-windows-store:// 协议不走仅限 http/https 的 openExternalLink，直调受主进程白名单保护的 openExternal
+      const result = await window.electronAPI?.utils?.openExternal?.(MS_STORE_PDP_URI)
+      const succeeded =
+        typeof result === 'boolean'
+          ? result
+          : Boolean(result && (result as { success?: boolean }).success)
+      if (!succeeded) {
+        await openExternalLink(MS_STORE_WEB_URL)
+      }
+    } catch {
+      await openExternalLink(MS_STORE_WEB_URL)
     }
   }
 
@@ -181,21 +205,37 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               </span>
             </div>
 
-            {/* 快捷操作栏：检查更新 + 官网 + GitHub */}
+            {/* 快捷操作栏：检查更新（Fail-Closed：仅确认为 standalone 时显示） + 官网 + GitHub */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <Button
-                type="button"
-                variant="default"
-                size="sm"
-                className="h-8 text-xs px-3.5 shadow-xs"
-                disabled={isCheckingUpdate}
-                onClick={handleCheckUpdate}
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 mr-1.5 ${isCheckingUpdate ? 'animate-spin' : ''}`}
-                />
-                {isCheckingUpdate ? t('正在检查更新...') : t('检查更新')}
-              </Button>
+              {canStandaloneUpdate && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  className="h-8 text-xs px-3.5 shadow-xs"
+                  disabled={isCheckingUpdate}
+                  onClick={handleCheckUpdate}
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 mr-1.5 ${isCheckingUpdate ? 'animate-spin' : ''}`}
+                  />
+                  {isCheckingUpdate ? t('正在检查更新...') : t('检查更新')}
+                </Button>
+              )}
+              {isStoreManaged && isMsixStore && (
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  className="h-8 text-xs px-3.5 shadow-xs"
+                  onClick={() => {
+                    void handleOpenMsStore()
+                  }}
+                >
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                  {t('前往 Microsoft Store 检查更新')}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -222,77 +262,90 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
               </Button>
             </div>
 
-            {(updateFeedback ||
-              updateState?.status === 'available' ||
-              updateState?.status === 'downloading' ||
-              updateState?.status === 'downloaded' ||
-              updateState?.status === 'installing') && (
-              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 animate-in fade-in duration-200">
-                {updateFeedback && (
-                  <p
-                    className={`text-xs font-medium ${
-                      updateFeedback.type === 'latest'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : updateFeedback.type === 'available'
-                          ? 'text-primary'
-                          : 'text-destructive'
-                    }`}
-                  >
-                    {updateFeedback.text}
-                  </p>
-                )}
-                {updateState?.status === 'available' && (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    className="h-7 text-xs px-2.5"
-                    disabled={isStartingDownload}
-                    onClick={handleStartDownload}
-                  >
-                    <MaterialIcon icon="download" className="mr-1 text-sm" />
-                    {t('立即下载更新')}
-                  </Button>
-                )}
-                {updateState?.status === 'downloading' && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="h-7 text-xs px-2.5"
-                    disabled
-                  >
-                    <MaterialIcon icon="downloading" className="mr-1 text-sm animate-pulse" />
-                    {t('下载更新中{percent}%', {
-                      percent: Math.round(updateState.progress?.percent ?? 0)
-                    })}
-                  </Button>
-                )}
-                {(updateState?.status === 'downloaded' || updateState?.status === 'installing') && (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    className="h-7 text-xs px-2.5"
-                    disabled={updateState.status === 'installing'}
-                    onClick={() => {
-                      if (updateState.status === 'downloaded') {
-                        void window.electronAPI?.update?.quitAndInstall().catch(err => {
-                          console.warn('[AboutDialog] 触发重启安装失败:', err)
-                          setUpdateFeedback({ type: 'error', text: t('重启安装失败，请稍后重试') })
-                        })
-                      }
-                    }}
-                  >
-                    <MaterialIcon
-                      icon={updateState.status === 'installing' ? 'sync' : 'restart_alt'}
-                      className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
-                    />
-                    {updateState.status === 'installing' ? t('正在准备安装...') : t('立即重启更新')}
-                  </Button>
-                )}
-              </div>
+            {isStoreManaged && (
+              <p className="mt-2.5 text-xs text-muted-foreground">
+                {t('当前版本由应用商店管理更新')}
+              </p>
             )}
+
+            {canStandaloneUpdate &&
+              (updateFeedback ||
+                updateState?.status === 'available' ||
+                updateState?.status === 'downloading' ||
+                updateState?.status === 'downloaded' ||
+                updateState?.status === 'installing') && (
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 animate-in fade-in duration-200">
+                  {updateFeedback && (
+                    <p
+                      className={`text-xs font-medium ${
+                        updateFeedback.type === 'latest'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : updateFeedback.type === 'available'
+                            ? 'text-primary'
+                            : 'text-destructive'
+                      }`}
+                    >
+                      {updateFeedback.text}
+                    </p>
+                  )}
+                  {updateState?.status === 'available' && (
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      className="h-7 text-xs px-2.5"
+                      disabled={isStartingDownload}
+                      onClick={handleStartDownload}
+                    >
+                      <MaterialIcon icon="download" className="mr-1 text-sm" />
+                      {t('立即下载更新')}
+                    </Button>
+                  )}
+                  {updateState?.status === 'downloading' && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="h-7 text-xs px-2.5"
+                      disabled
+                    >
+                      <MaterialIcon icon="downloading" className="mr-1 text-sm animate-pulse" />
+                      {t('下载更新中{percent}%', {
+                        percent: Math.round(updateState.progress?.percent ?? 0)
+                      })}
+                    </Button>
+                  )}
+                  {(updateState?.status === 'downloaded' ||
+                    updateState?.status === 'installing') && (
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      className="h-7 text-xs px-2.5"
+                      disabled={updateState.status === 'installing'}
+                      onClick={() => {
+                        if (updateState.status === 'downloaded') {
+                          void window.electronAPI?.update?.quitAndInstall().catch(err => {
+                            console.warn('[AboutDialog] 触发重启安装失败:', err)
+                            setUpdateFeedback({
+                              type: 'error',
+                              text: t('重启安装失败，请稍后重试')
+                            })
+                          })
+                        }
+                      }}
+                    >
+                      <MaterialIcon
+                        icon={updateState.status === 'installing' ? 'sync' : 'restart_alt'}
+                        className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
+                      />
+                      {updateState.status === 'installing'
+                        ? t('正在准备安装...')
+                        : t('立即重启更新')}
+                    </Button>
+                  )}
+                </div>
+              )}
           </div>
         </div>
 

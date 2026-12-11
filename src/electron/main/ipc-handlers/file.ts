@@ -33,6 +33,32 @@ import { workspaceAdmissionService } from '../../runtime-services/workspace/work
 
 export { getDirectoryAccessErrorMessage } from './directory-error'
 import { getDirectoryAccessErrorMessage } from './directory-error'
+import {
+  getDistributionUpdatePolicy,
+  isFsAccessDeniedError
+} from '../../runtime-services/system/distribution-channel'
+import type { FsAccessDeniedPayload } from '../../../shared/types/update-state'
+
+/**
+ * 统一识别受控文件夹 / Flatpak 沙箱目录访问被拒错误，并向所有活跃窗口派发结构化事件
+ * `app:fs-access-denied`（不崩溃、不吞掉原错误、仅透传最小结构化载荷）
+ */
+export function emitFsAccessDeniedIfNeeded(error: unknown, targetPath?: string): boolean {
+  const policy = getDistributionUpdatePolicy()
+  if (!isFsAccessDeniedError(error, targetPath, policy.channel)) {
+    return false
+  }
+  const payload: FsAccessDeniedPayload = {
+    code: 'FS_ACCESS_DENIED',
+    channel: policy.channel
+  }
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+      win.webContents.send('app:fs-access-denied', payload)
+    }
+  }
+  return true
+}
 
 export function registerFileIPCHandlers() {
   // 文件操作相关
@@ -51,6 +77,7 @@ export function registerFileIPCHandlers() {
       return { writable: true }
     } catch (error) {
       logger.warn(LogCategory.MAIN, `目录无写权限: ${dirPath}`, error)
+      emitFsAccessDeniedIfNeeded(error, dirPath)
       return { writable: false, error: error instanceof Error ? error.message : String(error) }
     }
   })
@@ -404,7 +431,7 @@ export function registerFileIPCHandlers() {
           entries.slice(-50).forEach(dir => syncedDirectories.add(dir))
         }
         fileWatcherService.syncDirectory(dirPath).catch(err => {
-          const isPermErr = err?.code === 'EPERM' || err?.code === 'EACCES'
+          const isPermErr = emitFsAccessDeniedIfNeeded(err, dirPath)
           if (isPermErr) {
             logger.warn(LogCategory.MAIN, '[Main] 权限不足，跳过异步同步目录:', { dirPath })
           } else {
@@ -610,6 +637,7 @@ export function registerFileIPCHandlers() {
       return { files, directories }
     } catch (error) {
       logger.error(LogCategory.MAIN, '读取目录失败:', error)
+      emitFsAccessDeniedIfNeeded(error, dirPath)
       const errorMessage = error instanceof Error ? error : new Error(String(error))
       const errorCode = (errorMessage as any).code
       throw new Error(getDirectoryAccessErrorMessage(dirPath, errorCode, errorMessage.message))

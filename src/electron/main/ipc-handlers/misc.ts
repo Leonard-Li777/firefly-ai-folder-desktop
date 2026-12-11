@@ -44,6 +44,54 @@ import {
   isEnabled as isStartupTimelineEnabled,
   recordRendererMark
 } from '@pro/perf/startup-timeline'
+import { getDistributionUpdatePolicy } from '../../runtime-services/system/distribution-channel'
+import { MS_STORE_PDP_URI, MS_STORE_WEB_URL } from '../../../shared/types/update-state'
+
+/**
+ * 校验 open-external 允许放行的外部链接：
+ * 维持 http:/https: 白名单，仅对 Microsoft Store PDP URI 做严格字符串全等放行。
+ */
+export function isAllowedExternalUrl(url: unknown): url is string {
+  if (typeof url !== 'string' || !url || url !== url.trim()) return false
+  if (url === MS_STORE_PDP_URI) return true
+  try {
+    const parsedUrl = new URL(url)
+    return (
+      (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+      Boolean(parsedUrl.hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 依据主进程可信分发策略分流下载页外链：
+ * - standalone：打开对应区域官网 /download
+ * - msix：改打开 Microsoft Store PDP URI，失败时回退至 Web 商品页
+ * - flatpak：静默返回
+ */
+export async function handleOpenDownloadPage(
+  policy = getDistributionUpdatePolicy()
+): Promise<void> {
+  if (policy.managedByStore) {
+    if (policy.channel === 'msix') {
+      try {
+        await shell.openExternal(MS_STORE_PDP_URI)
+      } catch (e) {
+        logger.warn(LogCategory.MAIN, '[IPC] 打开 Microsoft Store 页面失败，回退 Web 页:', e)
+        await shell.openExternal(MS_STORE_WEB_URL).catch(webErr => {
+          logger.warn(LogCategory.MAIN, '[IPC] 打开 Microsoft Store Web 回退页失败:', webErr)
+        })
+      }
+    }
+    return
+  }
+  // 下载页跟随当前客户端区域域名（区域表唯一事实源：@firefly/shared 的 SITE_DOMAINS）
+  await shell.openExternal(`${getSiteDomain(resolveAppRegion())}/download`).catch(e => {
+    logger.warn(LogCategory.MAIN, '[IPC] 打开下载页面失败:', e)
+  })
+}
 
 export function registerMiscIPCHandlers() {
   ipcMain.handle('system:get-run-id', async () => {
@@ -711,13 +759,25 @@ export function registerMiscIPCHandlers() {
     }
   })
   ipcMain.handle('open-external', async (event, url: string) => {
-    try {
-      const parsedUrl = new URL(url)
-      if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:')
+    if (typeof url !== 'string' || !url) {
+      return { success: false, error: t('无效的 URL') }
+    }
+    if (!isAllowedExternalUrl(url)) {
+      try {
+        new URL(url)
         return { success: false, error: t('仅允许 http: 和 https: 协议') }
+      } catch {
+        return { success: false, error: t('无效的 URL') }
+      }
+    }
+    try {
       await shell.openExternal(url)
       return { success: true }
     } catch (e) {
+      if (url === MS_STORE_PDP_URI) {
+        logger.warn(LogCategory.MAIN, '[IPC] 打开 Microsoft Store 页面失败:', e)
+        return { success: false, error: t('无法打开应用商店页面') }
+      }
       return { success: false, error: t('无效的 URL') }
     }
   })
@@ -808,10 +868,7 @@ export function registerMiscIPCHandlers() {
     logger.error(LogCategory.RENDERER, '渲染进程出错:', errorInfo)
   })
   ipcMain.on('open-download-page', () => {
-    // 下载页跟随当前客户端区域域名（区域表唯一事实源：@firefly/shared 的 SITE_DOMAINS）
-    shell.openExternal(`${getSiteDomain(resolveAppRegion())}/download`).catch(e => {
-      logger.warn(LogCategory.MAIN, '[IPC] 打开下载页面失败:', e)
-    })
+    void handleOpenDownloadPage()
   })
 
   // 端侧工作流语义打分 (Stage B)

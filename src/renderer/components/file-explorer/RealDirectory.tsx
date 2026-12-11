@@ -37,6 +37,7 @@ import { PAGE_IDS } from '../../constants/page-ids'
 import { useTierStore } from '../../stores/tier-store'
 import { RestrictedFeatureOverlay } from '../common/RestrictedFeatureOverlay'
 import { reportRendererStartupMarkAfterPaint } from '../../lib/startup-timeline'
+import type { FsAccessDeniedPayload } from '../../../shared/types/update-state'
 
 interface RealDirectoryProps {
   onFileSelect?: (files: any[], isFromCheckbox?: boolean) => void
@@ -53,6 +54,32 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const [selectedItem, setSelectedItem] = useState<FileType | DirectoryItem | null>(null)
 
   const pageStates = usePreviewOverlayStore(s => s.pageStates)
+
+  // 订阅主进程文件系统访问被拒通知（Windows 受控文件夹 / Flatpak 沙箱权限降级提示）
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.onFsAccessDenied?.((payload: FsAccessDeniedPayload) => {
+      if (payload?.code !== 'FS_ACCESS_DENIED') return
+      if (payload.channel === 'flatpak') {
+        toast.warning(
+          t('无法访问主目录以外的路径，请在 Flatpak 权限中单独授权该目录'),
+          6000,
+          'fs-access-denied'
+        )
+        return
+      }
+      const platform = window.electronAPI?.utils?.getPlatform?.()
+      if (payload.channel === 'msix' || platform === 'win32') {
+        toast.warning(
+          t('无法访问该目录，请检查文件夹权限或在 Windows 安全中心允许本应用访问受控文件夹'),
+          6000,
+          'fs-access-denied'
+        )
+      }
+    })
+    return () => {
+      unsubscribe?.()
+    }
+  }, [])
 
   // 当路由切回真实目录页面或选中项发生变化时，自动刷新/恢复属于当前页面的预览
   useEffect(() => {

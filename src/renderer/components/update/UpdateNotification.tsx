@@ -4,33 +4,12 @@ import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
 import { getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
+import {
+  canUseStandaloneUpdater,
+  type UpdateStatePayload
+} from '../../../shared/types/update-state'
 
-export interface UpdateStatePayload {
-  status:
-    | 'idle'
-    | 'checking'
-    | 'available'
-    | 'not-available'
-    | 'downloading'
-    | 'downloaded'
-    | 'installing'
-    | 'error'
-  currentVersion: string
-  latestVersion: string | null
-  minVersion: string | null
-  isMandatory: boolean
-  progress: {
-    percent: number
-    transferred: number
-    total: number
-    bytesPerSecond: number
-  } | null
-  error: string | null
-  currentTrack: 'r2' | 'github'
-  downloadedFilePath: string | null
-  releaseNotes: string | null
-  releaseDate: string | null
-}
+export type { UpdateStatePayload }
 
 function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B'
@@ -84,7 +63,8 @@ export const UpdateNotification: React.FC = () => {
     }
   }, [])
 
-  if (!updateState) {
+  // Fail-Closed：未获取到状态（null）或商店托管渠道（MSIX / Flatpak）静默不渲染浮窗及强制更新遮罩
+  if (!canUseStandaloneUpdater(updateState)) {
     return null
   }
 

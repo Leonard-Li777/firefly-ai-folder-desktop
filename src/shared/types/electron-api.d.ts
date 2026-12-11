@@ -37,6 +37,7 @@ import type {
 
 // 导入统一的硬件信息类型
 import type { HardwareInfo } from '@yonuc/types'
+import type { FsAccessDeniedPayload, UpdateStatePayload } from './update-state'
 
 // 分析队列项接口
 interface AnalysisQueueItem {
@@ -448,6 +449,9 @@ declare global {
         tab?: string
         params?: Record<string, string>
       } | null>
+
+      // 文件系统访问被拒结构化通知（Windows 受控文件夹 / Flatpak 沙箱权限提示）
+      onFsAccessDenied?: (callback: (payload: FsAccessDeniedPayload) => void) => () => void
 
       // 文件操作
       getAllFiles: () => Promise<FileInfo[]>
@@ -1002,92 +1006,14 @@ declare global {
 
       // 客户端自动更新
       update: {
-        check: (manual?: boolean) => Promise<{
-          status:
-            | 'idle'
-            | 'checking'
-            | 'available'
-            | 'not-available'
-            | 'downloading'
-            | 'downloaded'
-            | 'installing'
-            | 'error'
-          currentVersion: string
-          latestVersion: string | null
-          minVersion: string | null
-          isMandatory: boolean
-          progress: {
-            percent: number
-            transferred: number
-            total: number
-            bytesPerSecond: number
-          } | null
-          error: string | null
-          currentTrack: 'r2' | 'github'
-          downloadedFilePath: string | null
-          releaseNotes: string | null
-          releaseDate: string | null
-        }>
-        getState: () => Promise<{
-          status:
-            | 'idle'
-            | 'checking'
-            | 'available'
-            | 'not-available'
-            | 'downloading'
-            | 'downloaded'
-            | 'installing'
-            | 'error'
-          currentVersion: string
-          latestVersion: string | null
-          minVersion: string | null
-          isMandatory: boolean
-          progress: {
-            percent: number
-            transferred: number
-            total: number
-            bytesPerSecond: number
-          } | null
-          error: string | null
-          currentTrack: 'r2' | 'github'
-          downloadedFilePath: string | null
-          releaseNotes: string | null
-          releaseDate: string | null
-        }>
+        check: (manual?: boolean) => Promise<UpdateStatePayload>
+        getState: () => Promise<UpdateStatePayload>
         /** @deprecated 旧下载入口，已收敛到 download（工单 09 · P1-1/A9） */
         startDownload?: () => Promise<boolean>
         download: () => Promise<boolean>
         quitAndInstall: () => Promise<boolean>
         exitApp: () => Promise<boolean>
-        onStatusChanged: (
-          callback: (state: {
-            status:
-              | 'idle'
-              | 'checking'
-              | 'available'
-              | 'not-available'
-              | 'downloading'
-              | 'downloaded'
-              | 'installing'
-              | 'error'
-            currentVersion: string
-            latestVersion: string | null
-            minVersion: string | null
-            isMandatory: boolean
-            progress: {
-              percent: number
-              transferred: number
-              total: number
-              bytesPerSecond: number
-            } | null
-            error: string | null
-            currentTrack: 'r2' | 'github'
-            /** P1-3 DTO 拆分：状态推流不下发 downloadedFilePath（留 Main），此处为兼容遗留恒为 null */
-            downloadedFilePath: string | null
-            releaseNotes: string | null
-            releaseDate: string | null
-          }) => void
-        ) => () => void
+        onStatusChanged: (callback: (state: UpdateStatePayload) => void) => () => void
       }
 
       // 离线语音合成 (TTS)

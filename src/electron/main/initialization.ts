@@ -63,6 +63,7 @@ import {
   settleGateFailed
 } from './startup-gates'
 import { getPerfFlagsSnapshot } from './perf-flags'
+import { getDistributionUpdatePolicy } from '../runtime-services/system/distribution-channel'
 import {
   registerConfigDbTaxonomySelfHeal,
   registerClipTextRuntimeReset,
@@ -116,6 +117,7 @@ export function runDeferredStartupChain(): Promise<void> {
 export async function initializeMinimalServices(options?: {
   onProgress?: (msg: string) => void
 }): Promise<void> {
+  const updatePolicy = getDistributionUpdatePolicy()
   const perfFlags = getPerfFlagsSnapshot(app.getPath('userData'))
   const isSplitMode = perfFlags.startup.earlyWindow && process.env.NODE_ENV !== 'test'
 
@@ -124,19 +126,27 @@ export async function initializeMinimalServices(options?: {
     AIPackageConfigOrchestrator.setInstance(ConfigOrchestrator.getInstance())
     logger.debug(LogCategory.MAIN, '正在初始化配置阶段所需的最小服务...')
     // 固化热更新启动序（Spec v1.4 §3.4 / Ticket 04）：
-    // 早于 engineBridgeService.ensureRunning() 与 omniService.start()，先同步注册双引擎 RuntimeAdapter 并启动异步旧槽复检
-    try {
-      const [{ engineHotUpdateService }, { engineBridgeService }] = await Promise.all([
-        import('../runtime-services/system/engine-hot-update-service'),
-        import('../runtime-services/engine-bridge')
-      ])
-      omniService.registerHotUpdateAdapter()
-      engineBridgeService.registerHotUpdateAdapter()
-      void engineHotUpdateService.reconcileActiveSlotsOnStartup().catch(err => {
-        logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 启动期异步旧槽复检失败:', err)
-      })
-    } catch (err) {
-      logger.error(LogCategory.MAIN, '[EngineHotUpdate] 初始化热更新适配器失败:', err)
+    // 早于 engineBridgeService.ensureRunning() 与 omniService.start()，先同步注册双引擎 RuntimeAdapter 并启动异步旧槽复检；
+    // 商店托管分发（MSIX / Flatpak）跳过冷启动热更新初始化，保持只读沙箱合规。
+    if (updatePolicy.managedByStore) {
+      logger.info(
+        LogCategory.MAIN,
+        `[EngineHotUpdate] 商店托管分发 (${updatePolicy.channel})，跳过冷启动热更新适配器注册与旧槽复检`
+      )
+    } else {
+      try {
+        const [{ engineHotUpdateService }, { engineBridgeService }] = await Promise.all([
+          import('../runtime-services/system/engine-hot-update-service'),
+          import('../runtime-services/engine-bridge')
+        ])
+        omniService.registerHotUpdateAdapter()
+        engineBridgeService.registerHotUpdateAdapter()
+        void engineHotUpdateService.reconcileActiveSlotsOnStartup().catch(err => {
+          logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 启动期异步旧槽复检失败:', err)
+        })
+      } catch (err) {
+        logger.error(LogCategory.MAIN, '[EngineHotUpdate] 初始化热更新适配器失败:', err)
+      }
     }
     invitationService.initialize()
 
@@ -213,13 +223,15 @@ export async function initializeMinimalServices(options?: {
       })
 
       // Spec §2.1：未确认态亦允许非阻断全量更新检查（allowDifferentialCache: false，禁止写入区域差分缓存）
-      void import('../runtime-services/system/auto-update-service')
-        .then(({ autoUpdateService }) => {
-          void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
-        })
-        .catch(err => {
-          logger.warn(LogCategory.MAIN, '[AutoUpdate] 最小阶段触发非阻断更新检查失败:', err)
-        })
+      if (!updatePolicy.managedByStore) {
+        void import('../runtime-services/system/auto-update-service')
+          .then(({ autoUpdateService }) => {
+            void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
+          })
+          .catch(err => {
+            logger.warn(LogCategory.MAIN, '[AutoUpdate] 最小阶段触发非阻断更新检查失败:', err)
+          })
+      }
 
       logger.debug(LogCategory.MAIN, 'Critical 阶段最小服务初始化完成')
       return
@@ -227,13 +239,15 @@ export async function initializeMinimalServices(options?: {
 
     // 回退或测试全量串行路径（earlyWindow=0 或 NODE_ENV=test）
     // Spec §2.1：非 Split 路径同样允许非阻断全量更新检查（allowDifferentialCache: false）
-    void import('../runtime-services/system/auto-update-service')
-      .then(({ autoUpdateService }) => {
-        void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
-      })
-      .catch(err => {
-        logger.warn(LogCategory.MAIN, '[AutoUpdate] 串行路径触发非阻断更新检查失败:', err)
-      })
+    if (!updatePolicy.managedByStore) {
+      void import('../runtime-services/system/auto-update-service')
+        .then(({ autoUpdateService }) => {
+          void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
+        })
+        .catch(err => {
+          logger.warn(LogCategory.MAIN, '[AutoUpdate] 串行路径触发非阻断更新检查失败:', err)
+        })
+    }
 
     await initializeHardwareDetection(true)
 
@@ -982,81 +996,92 @@ export async function initializeFullServices(): Promise<void> {
       logger.debug(LogCategory.MAIN, '开始同步云端配置...')
 
       // 挂载自动更新服务 (支持双轨寻路与探针快速故障转移，与最小阶段共享单飞锁)
+      const updatePolicy = getDistributionUpdatePolicy()
       try {
         const { autoUpdateService } = await import('../runtime-services/system/auto-update-service')
         autoUpdateService.initialize()
-        void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: true })
+        if (!updatePolicy.managedByStore) {
+          void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: true })
+        }
         logger.debug(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化成功')
       } catch (updateErr: any) {
         logger.warn(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化失败:', updateErr.message)
       }
 
-      // ST-P1-8：将更新缓存清理与差分基线播种延后至 SchedulerService.runWhenIdle，不阻塞启动关键路径
-      void import('@pro/perf/scheduler')
-        .then(({ getSchedulerService }) => {
-          getSchedulerService().runWhenIdle(
-            'initialization:updater-cleanup-and-baseline-seed',
-            async () => {
-              try {
-                const { computeUpdaterCacheDir, seedBaselineInstaller } =
-                  await import('../runtime-services/system/installer-baseline-seeder')
-                const localAppData =
-                  process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
-                const updaterCacheDir = computeUpdaterCacheDir(localAppData)
+      // ST-P1-8：将更新缓存清理与差分基线播种延后至 SchedulerService.runWhenIdle，不阻塞启动关键路径；
+      // 商店托管分发（MSIX / Flatpak）跳过 updaterCacheDir 清理与 seedBaselineInstaller。
+      if (updatePolicy.managedByStore) {
+        logger.info(
+          LogCategory.MAIN,
+          `[BaselineSeeder] 商店托管分发 (${updatePolicy.channel})，跳过更新缓存清理与差分基线播种`
+        )
+      } else {
+        void import('@pro/perf/scheduler')
+          .then(({ getSchedulerService }) => {
+            getSchedulerService().runWhenIdle(
+              'initialization:updater-cleanup-and-baseline-seed',
+              async () => {
+                try {
+                  const { computeUpdaterCacheDir, seedBaselineInstaller } =
+                    await import('../runtime-services/system/installer-baseline-seeder')
+                  const localAppData =
+                    process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
+                  const updaterCacheDir = computeUpdaterCacheDir(localAppData)
 
-                if (
-                  await fs.promises.access(updaterCacheDir).then(
-                    () => true,
-                    () => false
-                  )
-                ) {
-                  const files = await fs.promises.readdir(updaterCacheDir)
-                  for (const f of files) {
-                    const isTemp =
-                      (f.startsWith('temp-') || f.endsWith('.tmp')) &&
-                      f !== 'installer.exe' &&
-                      f !== 'pending'
-                    if (isTemp) {
-                      try {
-                        await fs.promises.unlink(path.join(updaterCacheDir, f))
-                      } catch (unlinkErr: any) {
-                        logger.warn(
-                          LogCategory.MAIN,
-                          '[Initialization] 清理更新临时文件失败:',
-                          unlinkErr?.message
-                        )
+                  if (
+                    await fs.promises.access(updaterCacheDir).then(
+                      () => true,
+                      () => false
+                    )
+                  ) {
+                    const files = await fs.promises.readdir(updaterCacheDir)
+                    for (const f of files) {
+                      const isTemp =
+                        (f.startsWith('temp-') || f.endsWith('.tmp')) &&
+                        f !== 'installer.exe' &&
+                        f !== 'pending'
+                      if (isTemp) {
+                        try {
+                          await fs.promises.unlink(path.join(updaterCacheDir, f))
+                        } catch (unlinkErr: any) {
+                          logger.warn(
+                            LogCategory.MAIN,
+                            '[Initialization] 清理更新临时文件失败:',
+                            unlinkErr?.message
+                          )
+                        }
                       }
                     }
                   }
-                }
 
-                if (app.isPackaged) {
-                  await seedBaselineInstaller({
-                    currentVersion: app.getVersion(),
-                    localAppDataDir: localAppData,
-                    programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
-                    installDir: path.dirname(app.getPath('exe'))
-                  })
-                } else {
-                  logger.debug(
+                  if (app.isPackaged) {
+                    await seedBaselineInstaller({
+                      currentVersion: app.getVersion(),
+                      localAppDataDir: localAppData,
+                      programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
+                      installDir: path.dirname(app.getPath('exe'))
+                    })
+                  } else {
+                    logger.debug(
+                      LogCategory.MAIN,
+                      '[BaselineSeeder] 非打包开发环境，跳过差分基线播种'
+                    )
+                  }
+                } catch (cleanupErr: any) {
+                  logger.warn(
                     LogCategory.MAIN,
-                    '[BaselineSeeder] 非打包开发环境，跳过差分基线播种'
+                    '[Initialization] 空闲期更新缓存清理/基线播种失败:',
+                    cleanupErr?.message
                   )
                 }
-              } catch (cleanupErr: any) {
-                logger.warn(
-                  LogCategory.MAIN,
-                  '[Initialization] 空闲期更新缓存清理/基线播种失败:',
-                  cleanupErr?.message
-                )
-              }
-            },
-            { priority: 'normal' }
-          )
-        })
-        .catch(err => {
-          logger.warn(LogCategory.MAIN, '[Initialization] 调度空闲期基线播种失败:', err)
-        })
+              },
+              { priority: 'normal' }
+            )
+          })
+          .catch(err => {
+            logger.warn(LogCategory.MAIN, '[Initialization] 调度空闲期基线播种失败:', err)
+          })
+      }
 
       logger.info(LogCategory.MAIN, '完整服务初始化完成')
       setDeferredStartupPhase('ready')
