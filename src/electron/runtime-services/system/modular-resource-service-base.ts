@@ -588,9 +588,31 @@ export abstract class ModularResourceServiceBase {
       if (dao.resources.syncCatalogMetadataSync(spec)) {
         task = dao.resources.findByIdSync(resourceId) ?? task
       }
+      const prevDownloadState = task.download_state
+      const prevActualSha256 = task.actual_sha256 ?? undefined
+      const prevOwningInstallState = owningMod.install_state
       try {
         await this.downloadAndInstallSingleResource(owningMod.id, task, spec)
       } catch (dlErr: any) {
+        // 视觉词表后台修复下载失败/中断时，若旧版主模型物理目录仍完好在盘，必须恢复 resource_downloads 为 completed，
+        // 防止残留 downloading/failed 在后续冷启动或热更新对账时把整个已激活底座（如 engine_gemma_unified）误打回 not_installed。
+        if (prevDownloadState === 'completed' && fs.existsSync(targetDir)) {
+          const requiredOk = catalogEntry?.requiredFileGroups
+            ? PluginPathResolver.checkRequiredFileGroupsSync(
+                targetDir,
+                catalogEntry.requiredFileGroups,
+                catalogEntry.minPrimaryFileBytes
+              )
+            : fs.readdirSync(targetDir).some(f => !f.startsWith('.'))
+          if (requiredOk) {
+            this.getDao().resources.markVerifiedSync(
+              resourceId,
+              true,
+              prevActualSha256 || task.expected_sha256 || undefined
+            )
+            this.persistOnboardingStateIfStaging()
+          }
+        }
         return {
           ok: false,
           diskMatchesCatalog,
@@ -598,6 +620,14 @@ export abstract class ModularResourceServiceBase {
         }
       }
       cleanupLegacyVocabBinSync(targetDir)
+      // 兜底保活：若后台修复期间所属模块因并发对账被误降级为 not_installed，修复完成后恢复其原状态
+      if (prevOwningInstallState === 'active' || prevOwningInstallState === 'installed_inactive') {
+        const latestMod = this.getDao().modules.findByIdSync(owningMod.id)
+        if (latestMod && latestMod.install_state === 'not_installed') {
+          this.getDao().modules.updateInstallStateSync(owningMod.id, prevOwningInstallState)
+          this.persistOnboardingStateIfStaging()
+        }
+      }
       return { ok: true }
     })
   }
