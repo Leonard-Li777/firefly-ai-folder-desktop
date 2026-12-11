@@ -44,9 +44,49 @@ export function useOrganizeEntryReset({
   const setFinalTree = useOrganizeStore(s => s.setFinalTree)
   const setDraftTree = useOrganizeStore(s => s.setDraftTree)
 
-  // 挂载时自动恢复工作目录并拉取已分析文件；工作区变化时重新拉取
+  // 挂载时自动恢复工作目录并拉取已分析文件；工作区变化时复位旧工作区的整理态并重新拉取
   const lastHandledStateKeyRef = useRef<string | null>(null)
+  const prevWorkspaceRef = useRef<{ id?: number; path?: string } | null | undefined>(undefined)
   useEffect(() => {
+    const isPathEqual = (a?: string, b?: string) => {
+      if (!a || !b) return false
+      const electronEqual = window.electronAPI?.utils?.isPathEqual
+      if (typeof electronEqual === 'function') return electronEqual(a, b)
+      const norm = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+      return norm(a) === norm(b)
+    }
+    const isSameWorkspace = (
+      a: { id?: number; path?: string } | null,
+      b: { id?: number; path?: string } | null
+    ) => {
+      if (!a && !b) return true
+      if (!a || !b) return false
+      if (a.path && b.path) return isPathEqual(a.path, b.path)
+      if (typeof a.id === 'number' && typeof b.id === 'number') return a.id === b.id
+      return false
+    }
+
+    const prevWs = prevWorkspaceRef.current
+    const nextWs = currentWorkspaceDirectory
+      ? { id: currentWorkspaceDirectory.id, path: currentWorkspaceDirectory.path }
+      : null
+    const isWorkspaceSwitched =
+      prevWs !== undefined && prevWs !== null && !isSameWorkspace(prevWs, nextWs)
+    prevWorkspaceRef.current = nextWs
+
+    if (isWorkspaceSwitched) {
+      useOrganizeStore.getState().resetOrganizeState()
+      setShowCapacityLimitDialog(false)
+      lastHandledStateKeyRef.current = null
+      setIncrementalVdId(null)
+      setIncrementalFiles([])
+      setCurrentVDir(null)
+      setFinalTree([])
+      setDraftTree([])
+      setInitialDraftTree([])
+      isSavedRef.current = false
+    }
+
     if (location.pathname !== '/organize') {
       setShowCapacityLimitDialog(false)
       lastHandledStateKeyRef.current = null

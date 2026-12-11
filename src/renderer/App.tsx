@@ -53,6 +53,9 @@ import { useTheme } from './components/ui/theme-provider'
 import { useInvitation } from './hooks/useInvitation'
 import { useAnalyzedDirectoryStore } from './stores/analyzed-directory-store'
 import { useVirtualDirectoryStore } from './stores/virtual-directory-store'
+import { usePreviewOverlayStore } from './stores/preview-overlay-store'
+import { useOrganizeStore } from './stores/organize-store'
+import { PAGE_IDS } from './constants/page-ids'
 import { useTierStore } from './stores/tier-store'
 import { DeviceBindModal } from './components/tier/DeviceBindModal'
 import { UpdateNotification } from './components/update/UpdateNotification'
@@ -457,34 +460,76 @@ const App: React.FC = () => {
       return (window.electronAPI?.utils?.isPathEqual || ((x: string, y: string) => x === y))(a, b)
     }
 
+    const clearWorkspaceTransientState = () => {
+      const previewStore = usePreviewOverlayStore.getState()
+      previewStore.clearPreview(PAGE_IDS.REAL_DIRECTORY)
+      previewStore.clearPreview(PAGE_IDS.ANALYZED_DIRECTORY)
+      previewStore.clearPreview(PAGE_IDS.VIRTUAL_DIRECTORY)
+      previewStore.clearPreview(PAGE_IDS.ORGANIZE)
+      previewStore.clearPreview(PAGE_IDS.SEARCH_OVERLAY)
+      useOrganizeStore.getState().resetOrganizeState()
+    }
+
+    let isSyncingWorkspace = false
+
     const unsubVirtual = useVirtualDirectoryStore.subscribe((state, prevState) => {
-      if (
-        !isPathEqual(
-          state.currentWorkspaceDirectory?.path,
-          prevState.currentWorkspaceDirectory?.path
-        )
-      ) {
-        useAnalyzedDirectoryStore
-          .getState()
-          .setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
-      }
-      if (state.workspaceDirectories !== prevState.workspaceDirectories) {
-        useAnalyzedDirectoryStore.getState().setWorkspaceDirectories(state.workspaceDirectories)
+      if (isSyncingWorkspace) return
+      isSyncingWorkspace = true
+      try {
+        if (
+          !isPathEqual(
+            state.currentWorkspaceDirectory?.path,
+            prevState.currentWorkspaceDirectory?.path
+          )
+        ) {
+          if (prevState.currentWorkspaceDirectory?.path) {
+            clearWorkspaceTransientState()
+          }
+          const analyzedState = useAnalyzedDirectoryStore.getState()
+          if (
+            !isPathEqual(
+              analyzedState.currentWorkspaceDirectory?.path,
+              state.currentWorkspaceDirectory?.path
+            )
+          ) {
+            analyzedState.setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
+          }
+        }
+        if (state.workspaceDirectories !== prevState.workspaceDirectories) {
+          useAnalyzedDirectoryStore.getState().setWorkspaceDirectories(state.workspaceDirectories)
+        }
+      } finally {
+        isSyncingWorkspace = false
       }
     })
     const unsubAnalyzed = useAnalyzedDirectoryStore.subscribe((state, prevState) => {
-      if (
-        !isPathEqual(
-          state.currentWorkspaceDirectory?.path,
-          prevState.currentWorkspaceDirectory?.path
-        )
-      ) {
-        useVirtualDirectoryStore
-          .getState()
-          .setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
-      }
-      if (state.workspaceDirectories !== prevState.workspaceDirectories) {
-        useVirtualDirectoryStore.getState().setWorkspaceDirectories(state.workspaceDirectories)
+      if (isSyncingWorkspace) return
+      isSyncingWorkspace = true
+      try {
+        if (
+          !isPathEqual(
+            state.currentWorkspaceDirectory?.path,
+            prevState.currentWorkspaceDirectory?.path
+          )
+        ) {
+          if (prevState.currentWorkspaceDirectory?.path) {
+            clearWorkspaceTransientState()
+          }
+          const virtualState = useVirtualDirectoryStore.getState()
+          if (
+            !isPathEqual(
+              virtualState.currentWorkspaceDirectory?.path,
+              state.currentWorkspaceDirectory?.path
+            )
+          ) {
+            virtualState.setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
+          }
+        }
+        if (state.workspaceDirectories !== prevState.workspaceDirectories) {
+          useVirtualDirectoryStore.getState().setWorkspaceDirectories(state.workspaceDirectories)
+        }
+      } finally {
+        isSyncingWorkspace = false
       }
     })
 
