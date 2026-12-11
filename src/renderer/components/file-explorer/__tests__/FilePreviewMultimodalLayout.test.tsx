@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { FilePreview, computeMediaMultimodalSideBySide } from '../FilePreview'
 import { PreviewSection } from '../FileDetailsPanel/components/PreviewSection'
 
@@ -578,26 +578,29 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         <FilePreview filePath="D:/videos/tabs.mp4" fileName="tabs.mp4" extension="mp4" />
       )
 
-      // 1. 默认「精选」：按 置信度+频次 综合分降序（海滩 0.85+0.1=0.95 > 日落 0.92），单次低置信度「街景」不展示
+      // 1. 默认「按时间」：全量去重标签按 firstStartSec 升序（街景 00:00 -> 海滩 00:10 -> 日落 00:20）
       await screen.findByText('海滩')
-      expect(screen.queryByText('街景')).toBeNull()
+      expect(screen.getByTestId('video-timeline-tab-timeline').getAttribute('aria-selected')).toBe(
+        'true'
+      )
       const timelineEl = screen.getByTestId('video-chunk-tag-timeline')
+      const timelineButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
+        b => b.getAttribute('role') !== 'tab'
+      )
+      expect(timelineButtons.map(b => b.textContent)).toEqual([
+        '00:00街景',
+        '00:10海滩',
+        '00:20日落'
+      ])
+
+      // 2. 切换「精选」：按 置信度+频次 综合分降序（海滩 0.85+0.1=0.95 > 日落 0.92），单次低置信度「街景」不展示
+      fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
+      expect(screen.queryByText('街景')).toBeNull()
       const curatedButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
         b => b.getAttribute('role') !== 'tab'
       )
       expect(curatedButtons[0].textContent).toContain('海滩')
       expect(curatedButtons[1].textContent).toContain('日落')
-
-      // 2. 切换「按时间」：全量去重标签按 firstStartSec 升序（街景 00:00 -> 海滩 00:10 -> 日落 00:20）
-      fireEvent.click(screen.getByTestId('video-timeline-tab-timeline'))
-      const timelineButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
-        b => b.getAttribute('role') !== 'tab'
-      )
-      expect(timelineButtons.map(b => b.textContent)).toEqual([
-        expect.stringContaining('街景'),
-        expect.stringContaining('海滩'),
-        expect.stringContaining('日落')
-      ])
 
       // 3. 切换「全部标签」：按切片时间分组展示（chunk 0 / chunk 1 / chunk 2），点击切片2内任意标签跳转到 20s
       fireEvent.click(screen.getByTestId('video-timeline-tab-chunks'))
@@ -672,6 +675,168 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       expect(rows[1].textContent).toContain('桥梁')
     } finally {
       api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
+
+  it('从非视频文件或图片切入视频时重新挂载 ResizeObserver，确保时间轴面板按真实容器尺寸排版而非停留在 auto', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    api.getVideoChunkTagsByFilePath = vi.fn().mockResolvedValue([
+      {
+        tagCode: 'builtin.animated_film',
+        tagName: '动画电影',
+        viaParentCode: null,
+        frequency: 2,
+        maxConfidence: 0.75,
+        firstStartSec: 0,
+        timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 6.5, confidence: 0.75 }]
+      }
+    ])
+
+    const observedElements: Element[] = []
+    let latestCallback: (
+      entries: Array<{ contentRect: { width: number; height: number } }>
+    ) => void = () => {}
+    const originalRO = window.ResizeObserver
+    window.ResizeObserver = class {
+      constructor(
+        cb: (entries: Array<{ contentRect: { width: number; height: number } }>) => void
+      ) {
+        latestCallback = cb
+      }
+      observe(el: Element) {
+        observedElements.push(el)
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+
+    try {
+      // 首次挂载为无 containerRef 的音频文件（模拟先预览非视觉文件再切到视频）
+      const { rerender, container } = render(
+        <FilePreview filePath="D:/audio/bgm.mp3" fileName="bgm.mp3" extension="mp3" />
+      )
+      expect(observedElements).toHaveLength(0)
+
+      // 切换到竖屏视频：新挂载的容器节点必须被 ResizeObserver 重新观测
+      rerender(
+        <FilePreview
+          filePath="F:\\lilun\\Videos\\3月13日(8).mp4"
+          fileName="3月13日(8).mp4"
+          extension="mp4"
+        />
+      )
+      await screen.findByText('动画电影')
+      expect(observedElements).toHaveLength(1)
+
+      const inner = screen.getByTestId('preview-media-inner')
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+
+      // 窄容器（< 440px）触发竖排布局并给 <video> 施加 maxHeight 约束，避免竖屏视频把时间轴顶出 overflow-hidden
+      act(() => {
+        latestCallback([{ contentRect: { width: 380, height: 600 } }])
+      })
+      expect(inner.getAttribute('data-layout-direction')).toBe('col')
+      expect(video.style.maxHeight).not.toBe('')
+
+      // 切到图片再切回视频：DOM 节点替换后仍能继续观测新容器节点
+      rerender(
+        <FilePreview filePath="D:/images/poster.png" fileName="poster.png" extension="png" />
+      )
+      expect(observedElements).toHaveLength(2)
+
+      rerender(
+        <FilePreview
+          filePath="F:\\lilun\\Videos\\3月13日(8).mp4"
+          fileName="3月13日(8).mp4"
+          extension="mp4"
+        />
+      )
+      await screen.findByText('动画电影')
+      expect(observedElements).toHaveLength(3)
+
+      act(() => {
+        latestCallback([{ contentRect: { width: 820, height: 600 } }])
+      })
+      expect(screen.getByTestId('preview-media-inner').getAttribute('data-layout-direction')).toBe(
+        'row'
+      )
+    } finally {
+      window.ResizeObserver = originalRO
+      api.getVideoChunkTagsByFilePath = prevFetcher
+    }
+  })
+
+  it('预览期间视频分析完成或收到 files-updated 事件时，时间轴标签自动刷新并显示', async () => {
+    const api = (window as unknown as { electronAPI: Record<string, unknown> }).electronAPI
+    const prevFetcher = api.getVideoChunkTagsByFilePath
+    const prevOnQueueUpdated = api.onAnalysisQueueUpdated
+
+    let queueListener: ((payload: unknown) => void) | null = null
+    api.onAnalysisQueueUpdated = vi.fn((cb: (payload: unknown) => void) => {
+      queueListener = cb
+      return () => {
+        queueListener = null
+      }
+    })
+
+    const fetcherMock = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          tagCode: 'builtin.animated_film',
+          tagName: '动画电影',
+          viaParentCode: null,
+          frequency: 2,
+          maxConfidence: 0.75,
+          firstStartSec: 0,
+          timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 6.5, confidence: 0.75 }]
+        }
+      ])
+    api.getVideoChunkTagsByFilePath = fetcherMock
+
+    try {
+      const targetPath = 'F:\\lilun\\Videos\\3月13日(8).mp4'
+      render(<FilePreview filePath={targetPath} fileName="3月13日(8).mp4" extension="mp4" />)
+
+      // 初始未分析完：时间轴隐藏
+      await waitFor(() => expect(fetcherMock).toHaveBeenCalledTimes(1))
+      expect(screen.queryByTestId('video-chunk-tag-timeline')).toBeNull()
+      expect(screen.getByTestId('video-side-panel').classList.contains('hidden')).toBe(true)
+
+      // 模拟同批次多条 completed + 连续 files-updated + 无关路径事件：应防抖合并为单次刷新且过滤无关路径
+      act(() => {
+        queueListener?.({
+          kind: 'delta',
+          terminalDeltas: [
+            {
+              id: 'task-1',
+              path: targetPath,
+              status: 'completed',
+              updatedAt: 1796977944205
+            },
+            {
+              id: 'task-2',
+              path: targetPath,
+              status: 'completed',
+              updatedAt: 1796977944206
+            }
+          ]
+        })
+        window.dispatchEvent(
+          new CustomEvent('files-updated', { detail: { filePath: 'F:\\lilun\\Videos\\other.mp4' } })
+        )
+        window.dispatchEvent(new Event('files-updated'))
+      })
+
+      expect(await screen.findByText('动画电影')).toBeTruthy()
+      expect(screen.getByTestId('video-side-panel').classList.contains('hidden')).toBe(false)
+      expect(fetcherMock).toHaveBeenCalledTimes(2)
+    } finally {
+      api.getVideoChunkTagsByFilePath = prevFetcher
+      api.onAnalysisQueueUpdated = prevOnQueueUpdated
     }
   })
 })
