@@ -30,6 +30,15 @@ export interface VideoChunkSliceGroup {
   }>
 }
 
+export interface TimelineSliceRepresentativeTag {
+  chunkIndex: number
+  startSec: number
+  endSec: number
+  tagCode: string
+  tagName: string
+  confidence: number
+}
+
 const CURATED_MIN_FREQUENCY = 2
 const CURATED_MIN_CONFIDENCE = 0.5
 const CURATED_HIGH_CONFIDENCE_BYPASS = 0.78
@@ -128,6 +137,39 @@ export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChu
     }))
 }
 
+/**
+ * 「按时间」视图投影：从每个时间片段中仅选取 1 个代表标签（置信度最高；同置信度按 tagCode 升序确定性破平局），
+ * 避免同一时间片段罗列全部标签。
+ */
+export function buildTimelineRepresentativeTags(
+  chunkSlices: VideoChunkSliceGroup[]
+): TimelineSliceRepresentativeTag[] {
+  const result: TimelineSliceRepresentativeTag[] = []
+  for (const slice of chunkSlices) {
+    if (!slice.tags || slice.tags.length === 0) continue
+    let primary = slice.tags[0]
+    for (let i = 1; i < slice.tags.length; i += 1) {
+      const candidate = slice.tags[i]
+      if (
+        candidate.confidence > primary.confidence ||
+        (candidate.confidence === primary.confidence &&
+          candidate.tagCode.localeCompare(primary.tagCode) < 0)
+      ) {
+        primary = candidate
+      }
+    }
+    result.push({
+      chunkIndex: slice.chunkIndex,
+      startSec: slice.startSec,
+      endSec: slice.endSec,
+      tagCode: primary.tagCode,
+      tagName: primary.tagName,
+      confidence: primary.confidence
+    })
+  }
+  return result
+}
+
 interface VideoChunkTagTimelineProps {
   filePath: string
   formatTimestamp: (sec: number) => string
@@ -171,6 +213,10 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
 
   const curatedTags = useMemo(() => buildCuratedTimelineTags(tags), [tags])
   const chunkSlices = useMemo(() => buildChunkSliceGroups(tags), [tags])
+  const timelineSliceTags = useMemo(
+    () => buildTimelineRepresentativeTags(chunkSlices),
+    [chunkSlices]
+  )
 
   useEffect(() => {
     isMountedRef.current = true
@@ -346,8 +392,6 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
     onJumpToTime(list[nextIdx].startSec)
   }
 
-  const displayTags = viewMode === 'curated' ? curatedTags : tags
-
   const modeTabs: Array<{ id: VideoTimelineViewMode; label: string }> = [
     { id: 'curated', label: t('精选') },
     { id: 'timeline', label: t('按时间') },
@@ -433,9 +477,26 @@ export const VideoChunkTagTimeline: React.FC<VideoChunkTagTimelineProps> = ({
             </div>
           ))}
         </div>
+      ) : viewMode === 'timeline' ? (
+        <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
+          {timelineSliceTags.map(item => (
+            <button
+              key={`${item.chunkIndex}-${item.startSec}-${item.tagCode}`}
+              type="button"
+              onClick={() => onJumpToTime(item.startSec)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-background/80 hover:bg-primary/10 hover:text-primary border border-border/60 transition-colors"
+              title={t('点击跳转到该画面出现的时间点')}
+            >
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {formatTimestamp(item.startSec)}
+              </span>
+              <span className={cn(isPrivate && 'ph-mask')}>{item.tagName}</span>
+            </button>
+          ))}
+        </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5 min-h-0 overflow-y-auto preview-scrollbar">
-          {displayTags.map(tag => (
+          {curatedTags.map(tag => (
             <button
               key={tag.tagCode}
               type="button"

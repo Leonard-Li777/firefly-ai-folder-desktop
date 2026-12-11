@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { FilePreview, computeMediaMultimodalSideBySide } from '../FilePreview'
+import { buildTimelineRepresentativeTags } from '../VideoChunkTagTimeline'
 import { PreviewSection } from '../FileDetailsPanel/components/PreviewSection'
 
 // Mock electronAPI
@@ -547,15 +548,25 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 4, confidence: 0.55 }]
       },
       {
+        tagCode: 'omw.1004.n',
+        tagName: '行人',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.42,
+        firstStartSec: 0,
+        timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 4, confidence: 0.42 }]
+      },
+      {
         tagCode: 'omw.1002.n',
         tagName: '海滩',
         viaParentCode: null,
-        frequency: 2,
-        maxConfidence: 0.85,
+        frequency: 3,
+        maxConfidence: 0.88,
         firstStartSec: 10,
         timestamps: [
           { chunkIndex: 1, startSec: 10, endSec: 14, confidence: 0.82 },
-          { chunkIndex: 2, startSec: 20, endSec: 24, confidence: 0.85 }
+          { chunkIndex: 2, startSec: 20, endSec: 24, confidence: 0.85 },
+          { chunkIndex: 3, startSec: 30, endSec: 34, confidence: 0.88 }
         ]
       },
       {
@@ -578,11 +589,12 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
         <FilePreview filePath="D:/videos/tabs.mp4" fileName="tabs.mp4" extension="mp4" />
       )
 
-      // 1. 默认「按时间」：全量去重标签按 firstStartSec 升序（街景 00:00 -> 海滩 00:10 -> 日落 00:20）
-      await screen.findByText('海滩')
+      // 1. 默认「按时间」：每个时间片段仅选 1 个置信度最高的代表标签（00:00 选街景而非行人 -> 00:10 海滩 -> 00:20 选日落而非海滩 -> 00:30 海滩）
+      await screen.findAllByText('海滩')
       expect(screen.getByTestId('video-timeline-tab-timeline').getAttribute('aria-selected')).toBe(
         'true'
       )
+      expect(screen.queryByText('行人')).toBeNull()
       const timelineEl = screen.getByTestId('video-chunk-tag-timeline')
       const timelineButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
         b => b.getAttribute('role') !== 'tab'
@@ -590,8 +602,17 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       expect(timelineButtons.map(b => b.textContent)).toEqual([
         '00:00街景',
         '00:10海滩',
-        '00:20日落'
+        '00:20日落',
+        '00:30海滩'
       ])
+
+      const video = container.querySelector('video') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      // 点击跨片段重复标签的两个不同时间点胶囊，应分别精准跳转到各自片段的 startSec（10s 与 30s）
+      fireEvent.click(timelineButtons[1])
+      expect(video.currentTime).toBe(10)
+      fireEvent.click(timelineButtons[3])
+      expect(video.currentTime).toBe(30)
 
       // 2. 切换「精选」：按 置信度+频次 综合分降序（海滩 0.85+0.1=0.95 > 日落 0.92），单次低置信度「街景」不展示
       fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
@@ -608,12 +629,11 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       const slice2 = screen.getByTestId('video-timeline-slice-2')
       expect(slice0.textContent).toContain('00:00')
       expect(slice0.textContent).toContain('街景')
+      expect(slice0.textContent).toContain('行人')
       expect(slice2.textContent).toContain('00:20')
       expect(slice2.textContent).toContain('日落')
       expect(slice2.textContent).toContain('海滩')
 
-      const video = container.querySelector('video') as HTMLVideoElement
-      expect(video).toBeTruthy()
       const slice2SunsetBtn = Array.from(slice2.querySelectorAll('button')).find(b =>
         b.textContent?.includes('日落')
       )!
@@ -623,6 +643,49 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       playSpy.mockRestore()
       api.getVideoChunkTagsByFilePath = prevFetcher
     }
+  })
+
+  it('buildTimelineRepresentativeTags 在空输入、空片段、未排序标签及同置信度平局时表现确定', () => {
+    expect(buildTimelineRepresentativeTags([])).toEqual([])
+    const reps = buildTimelineRepresentativeTags([
+      { chunkIndex: 0, startSec: 0, endSec: 5, tags: [] },
+      {
+        chunkIndex: 1,
+        startSec: 5,
+        endSec: 10,
+        tags: [
+          { tagCode: 'omw.2002.n', tagName: '低分', confidence: 0.5 },
+          { tagCode: 'omw.2001.n', tagName: '高分', confidence: 0.9 }
+        ]
+      },
+      {
+        chunkIndex: 2,
+        startSec: 10,
+        endSec: 15,
+        tags: [
+          { tagCode: 'omw.3002.n', tagName: '标签B', confidence: 0.8 },
+          { tagCode: 'omw.3001.n', tagName: '标签A', confidence: 0.8 }
+        ]
+      }
+    ])
+    expect(reps).toEqual([
+      {
+        chunkIndex: 1,
+        startSec: 5,
+        endSec: 10,
+        tagCode: 'omw.2001.n',
+        tagName: '高分',
+        confidence: 0.9
+      },
+      {
+        chunkIndex: 2,
+        startSec: 10,
+        endSec: 15,
+        tagCode: 'omw.3001.n',
+        tagName: '标签A',
+        confidence: 0.8
+      }
+    ])
   })
 
   it('全部标签视图按秒级时间轴归并：同秒不同 chunkIndex 或短切片不重复展示两个 00:11，且不污染后续 00:16 切片', async () => {
