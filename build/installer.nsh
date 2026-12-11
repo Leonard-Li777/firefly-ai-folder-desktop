@@ -1,4 +1,4 @@
-; ── ProgramData 路径解析（内置 NSIS 3.04 没有 $COMMONAPPDATA / $PROGRAMSDATA）──
+﻿; ── ProgramData 路径解析（内置 NSIS 3.04 没有 $COMMONAPPDATA / $PROGRAMSDATA）──
 ; electron-builder 调用 makensis 时把 warning 视为致命错误（warning 6000 会直接中断打包），
 ; 因此严禁直接引用未定义的内置变量；统一从系统环境变量 ProgramData 解析，
 ; 缺失时回落 $WINDIR\..\ProgramData（ProgramData 恒与 %WINDIR% 同盘）。
@@ -424,9 +424,17 @@
         CreateShortCut "$DESKTOP\萤核智能文件夹.lnk" "$INSTDIR\firefly-ai-folder-cn.exe"
         Goto doneCreate
     legacyINTL:
-        CreateShortCut "$SMPROGRAMS\Firefly AI folder.lnk" "$INSTDIR\firefly-ai-folder-intl.exe"
-        CreateShortCut "$DESKTOP\Firefly AI folder.lnk" "$INSTDIR\firefly-ai-folder-intl.exe"
+        Delete "$SMPROGRAMS\Firefly AI folder.lnk"
+        Delete "$DESKTOP\Firefly AI folder.lnk"
+        CreateShortCut "$SMPROGRAMS\Firefly AI Folder.lnk" "$INSTDIR\firefly-ai-folder-intl.exe"
+        CreateShortCut "$DESKTOP\Firefly AI Folder.lnk" "$INSTDIR\firefly-ai-folder-intl.exe"
         Goto doneCreate
 
     doneCreate:
+
+    ; 按区域覆写 64 位卸载注册表 DisplayName，对齐国内软著名称（萤核智能文件夹）与国际品牌名（Firefly AI Folder）
+    ; 使用 SetRegView 64 精准写入 64 位视图（避免落入 WOW6432Node），写完立即恢复视图防止污染后续宏
+    SetRegView 64
+    WriteRegStr SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" "DisplayName" "$R0"
+    SetRegView lastused
 !macroend
