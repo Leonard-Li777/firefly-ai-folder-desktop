@@ -446,11 +446,41 @@ export function useFileDetails(
       const trimmedPath = targetPath.replace(/[\\/]+$/, '')
       const dirName = item?.name || trimmedPath.split(/[/\\]/).pop() || targetPath
       const allToAdd = [{ path: targetPath, name: dirName, size: 0, type: 'folder' as const }]
+      const isDirReanalyze = Boolean(
+        analysisResult &&
+        typeof analysisResult === 'object' &&
+        'analyzedFileCount' in analysisResult &&
+        Number(analysisResult.analyzedFileCount) > 0
+      )
 
       if (allToAdd.length > 0) {
-        await addItems(allToAdd)
-        await start()
-        toast.success(t('已将 {count} 个项目加入分析队列', { count: 1 }))
+        const res = await addItems(allToAdd, isDirReanalyze)
+        if (
+          res?.blockedCount > 0 &&
+          (res?.addedCount ?? 0) === 0 &&
+          (res?.updatedCount ?? 0) === 0
+        ) {
+          notifyEnqueueResult(res)
+          return
+        }
+        const enqueuedCount = (res?.addedCount ?? 0) + (res?.updatedCount ?? 0)
+        if (enqueuedCount > 0) {
+          await start()
+          // 同步展开分析队列侧栏/分栏，便于用户直接看到刚加入队列的目录任务
+          useAnalysisQueueStore.setState({
+            viewMode: 'split',
+            isSplitOpen: true,
+            showModal: false,
+            isSplitMinimized: false
+          })
+          window.electronAPI?.setQueueViewMode?.({ mode: 'split', isSplitOpen: true })
+          toast.success(t('已将 {count} 个项目加入分析队列', { count: enqueuedCount }))
+          if (res?.blockedCount > 0) {
+            notifyEnqueueResult(res)
+          }
+        } else {
+          toast.info(t('该目录已在分析队列中或暂无需要分析的内容'))
+        }
       } else {
         toast.info(t('该目录下没有可分析的内容'))
       }

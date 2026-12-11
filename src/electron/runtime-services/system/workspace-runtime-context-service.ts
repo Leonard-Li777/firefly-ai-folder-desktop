@@ -342,6 +342,7 @@ export class WorkspaceRuntimeContextService {
       'video-chunk-tags:get-by-path',
       async (_event, payload: { filePath: string; limit?: number; locale?: string }) => {
         if (!payload?.filePath) return []
+        const startMs = Date.now()
         const { databaseService } = await import('../database/database-service')
         const { normalizeSupportedLocale } = await import('../database/database')
         const targetLocale = normalizeSupportedLocale(
@@ -387,6 +388,13 @@ export class WorkspaceRuntimeContextService {
               err
             )
           }
+        }
+        const elapsedMs = Date.now() - startMs
+        if (elapsedMs >= 200) {
+          logger.info(
+            LogCategory.SYSTEM,
+            `[video-chunk-tags:get-by-path] 慢查询: elapsedMs=${elapsedMs}, itemCount=${items.length}, unresolvedCount=${unresolvedControlledCodes.length}`
+          )
         }
         return items
       }

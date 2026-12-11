@@ -10,6 +10,7 @@ import {
   getCurrentVideoPlaybackTime
 } from '../../../stores/preview-overlay-store'
 import { PAGE_IDS } from '../../../constants/page-ids'
+import { ViewVisibilityContext } from '../../../lib/view-visibility'
 import { SplitPreviewPanel } from '../SplitPreviewPanel'
 import { usePreviewContent } from '../hooks/usePreviewContent'
 import { useFileDetails } from '../FileDetailsPanel/hooks/useFileDetails'
@@ -254,6 +255,38 @@ describe('虚拟目录树文件切换与分栏预览防抖动同步 (v1.3 Spec A
       expect(screen.getByTestId('split-preview-unsupported-filename').textContent).toBe(
         'Cua Spaces.lnk'
       )
+    })
+
+    it('KeepAlive 隐藏视图 (ViewVisibilityContext=false) 挂起 SplitPreviewPanel，切回可见时自动恢复', () => {
+      const store = usePreviewOverlayStore.getState()
+      store.openPreview('G:\\video\\demo.mp4', 'demo.mp4', 'mp4', PAGE_IDS.REAL_DIRECTORY)
+
+      const { rerender } = render(
+        <ViewVisibilityContext.Provider value={false}>
+          <SplitPreviewPanel pageId={PAGE_IDS.REAL_DIRECTORY} />
+        </ViewVisibilityContext.Provider>
+      )
+
+      expect(screen.queryByTestId('mock-preview-content')).toBeNull()
+
+      rerender(
+        <ViewVisibilityContext.Provider value={true}>
+          <SplitPreviewPanel pageId={PAGE_IDS.REAL_DIRECTORY} />
+        </ViewVisibilityContext.Provider>
+      )
+
+      expect(screen.getByTestId('mock-preview-content').textContent).toBe('G:\\video\\demo.mp4')
+    })
+
+    it('全屏预览打开时，非活跃页的 SplitPreviewPanel 也同步挂起，避免并发双预览会话', () => {
+      const store = usePreviewOverlayStore.getState()
+      store.openPreview('G:\\video\\demo.mp4', 'demo.mp4', 'mp4', PAGE_IDS.VIRTUAL_DIRECTORY)
+      store.openPreview('G:\\video\\demo.mp4', 'demo.mp4', 'mp4', PAGE_IDS.REAL_DIRECTORY)
+      usePreviewOverlayStore.setState({ isOpen: true, previewMode: 'fullscreen' })
+
+      render(<SplitPreviewPanel pageId={PAGE_IDS.VIRTUAL_DIRECTORY} />)
+
+      expect(screen.queryByTestId('mock-preview-content')).toBeNull()
     })
   })
 

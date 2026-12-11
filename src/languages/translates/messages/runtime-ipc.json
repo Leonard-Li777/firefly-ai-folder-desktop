@@ -144,7 +144,7 @@
     "de-DE": "Verzeichnis zum Speichern des Miniaturansichts- und Sprachcaches auswählen",
     "fr-FR": "Sélectionnez le répertoire pour enregistrer le cache des vignettes et vocal",
     "ko-KR": "썸네일 및 음성 캐시 저장 디렉터리 선택",
-    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(25289-25307)"],
+    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(26182-26200)"],
     "$id": 38311,
     "$reviewed": {
       "ar-EG": "73f0b32a",

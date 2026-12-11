@@ -18,6 +18,7 @@ import { isDatabaseGateReady } from '../../main/region-lifecycle'
 import { classifyLocalFileFsError, createLocalFileRangeResponse } from './local-file-range-response'
 
 export const FF_MEDIA_SCHEME = 'ff-media'
+const SLOW_MEDIA_REQUEST_MS = 200
 
 const ALLOWED_DEV_ORIGIN_RE = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i
 
@@ -68,6 +69,7 @@ export interface LocalMediaProtocolDeps {
 export class LocalMediaProtocolService {
   private static instance: LocalMediaProtocolService | null = null
   private cachedWorkspacePaths: string[] = []
+  private cachedRootRealpaths = new Map<string, string>()
   private hasLoadedWorkspaces = false
   private isRegistered = false
   private unsubscribeWhitelist: (() => void) | null = null
@@ -127,6 +129,7 @@ export class LocalMediaProtocolService {
     }
     this.refreshPromise = (async () => {
       this.cachedWorkspacePaths = await this.fetchWorkspacePaths()
+      this.cachedRootRealpaths.clear()
       this.hasLoadedWorkspaces = true
     })().finally(() => {
       this.refreshPromise = null
@@ -203,10 +206,56 @@ export class LocalMediaProtocolService {
     )
   }
 
-  private async isAllowedRealPath(realTarget: string, roots: string[]): Promise<boolean> {
+  /**
+   * 按与目标真实路径的同盘符/前缀相关性排序白名单根目录，
+   * 避免请求 G: 盘文件时先串行探测十余个 F: 机械硬盘目录触发冷盘唤醒。
+   */
+  private prioritizeCandidateRoots(realTarget: string, roots: string[]): string[] {
+    const targetLower = realTarget.toLowerCase()
+    const targetDrive = /^[a-z]:[\\/]/i.test(realTarget) ? targetLower.slice(0, 2) : ''
+    const exactOrSub: string[] = []
+    const sameDrive: string[] = []
+    const others: string[] = []
+    const seen = new Set<string>()
+
     for (const root of roots) {
       if (!root) continue
-      const realRoot = await this.resolveRootRealpathOrNull(path.resolve(root))
+      const resolved = path.resolve(root)
+      const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved
+      if (seen.has(key)) continue
+      seen.add(key)
+
+      const cachedReal = this.cachedRootRealpaths.get(key)
+      if (
+        cachedReal &&
+        (isPathEqual(cachedReal, realTarget) || isSubPath(cachedReal, realTarget))
+      ) {
+        exactOrSub.push(resolved)
+        continue
+      }
+      if (isPathEqual(resolved, realTarget) || isSubPath(resolved, realTarget)) {
+        exactOrSub.push(resolved)
+      } else if (targetDrive && resolved.toLowerCase().startsWith(targetDrive)) {
+        sameDrive.push(resolved)
+      } else {
+        others.push(resolved)
+      }
+    }
+
+    return [...exactOrSub, ...sameDrive, ...others]
+  }
+
+  private async isAllowedRealPath(realTarget: string, roots: string[]): Promise<boolean> {
+    const orderedRoots = this.prioritizeCandidateRoots(realTarget, roots)
+    for (const resolvedRoot of orderedRoots) {
+      const cacheKey = process.platform === 'win32' ? resolvedRoot.toLowerCase() : resolvedRoot
+      let realRoot: string | null | undefined = this.cachedRootRealpaths.get(cacheKey)
+      if (!realRoot) {
+        realRoot = await this.resolveRootRealpathOrNull(resolvedRoot)
+        if (realRoot) {
+          this.cachedRootRealpaths.set(cacheKey, realRoot)
+        }
+      }
       if (!realRoot) continue
       if (isPathEqual(realRoot, realTarget) || isSubPath(realRoot, realTarget)) {
         return true
@@ -262,6 +311,7 @@ export class LocalMediaProtocolService {
         })
       }
 
+      const reqStartMs = Date.now()
       const resolvedTarget = path.resolve(rawPath)
       // fail-closed：先解析物理真实路径，解析失败按系统错误码分类（严禁回退逻辑路径绕过符号链接检查，也严禁吞掉非 ENOENT 异常）
       let realTarget: string
@@ -270,6 +320,7 @@ export class LocalMediaProtocolService {
       } catch (err: unknown) {
         return this.buildFsErrorResponse(request, isDev, err, '解析媒体 realpath ', resolvedTarget)
       }
+      const afterRealpathMs = Date.now()
 
       if (!this.hasLoadedWorkspaces) {
         await this.refreshWhitelist()
@@ -281,6 +332,7 @@ export class LocalMediaProtocolService {
         await this.refreshWhitelist()
         allowed = await this.isAllowedRealPath(realTarget, this.getAllowedRoots())
       }
+      const afterWhitelistMs = Date.now()
 
       if (!allowed) {
         logger.warn(
@@ -299,11 +351,21 @@ export class LocalMediaProtocolService {
       } catch (err: unknown) {
         return this.buildFsErrorResponse(request, isDev, err, '读取媒体元数据', realTarget)
       }
+      const afterStatMs = Date.now()
       if (!stat.isFile()) {
         return new Response('File not found', {
           status: 404,
           headers: buildCorsHeaders(request, {}, isDev)
         })
+      }
+
+      const totalMs = afterStatMs - reqStartMs
+      if (totalMs >= SLOW_MEDIA_REQUEST_MS) {
+        const ext = path.extname(realTarget).toLowerCase()
+        logger.info(
+          LogCategory.MAIN,
+          `[LocalMediaProtocolService] 慢媒体请求: totalMs=${totalMs}, realpathMs=${afterRealpathMs - reqStartMs}, whitelistMs=${afterWhitelistMs - afterRealpathMs}, statMs=${afterStatMs - afterWhitelistMs}, ext=${ext}, hasRange=${Boolean(request.headers.get('range'))}`
+        )
       }
 
       const extraHeaders = buildCorsHeaders(

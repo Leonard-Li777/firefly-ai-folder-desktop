@@ -9,6 +9,7 @@ import { useFileMultimodalContent } from './hooks/useFileMultimodalContent'
 import { useIsPrivateFile } from './hooks/useIsPrivateFile'
 import { SupportedFormats } from '../common/SupportedFormats'
 import { PageId } from '../../constants/page-ids'
+import { useViewVisible } from '../../lib/view-visibility'
 import { openFileExternally } from './utils/open-file-externally'
 
 export interface UnsupportedPreviewHint {
@@ -65,6 +66,7 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({
 
   const { multimodalContent } = useFileMultimodalContent(previewFilePath)
   const isPrivate = useIsPrivateFile({ filePath: previewFilePath })
+  const isViewVisible = useViewVisible()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -78,8 +80,8 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [closePreview, pageId])
 
-  // 全屏展开时分栏挂起，避免重复渲染多媒体抢占硬件解码器与产生双重背景音
-  if (pageMode === 'fullscreen' || (isFullscreenOpen && activePageId === pageId)) {
+  // 隐藏 KeepAlive 视图或全屏覆盖层展开时挂起分栏，避免多个预览宿主并发挂载会话、抢占硬件解码器与磁盘 I/O
+  if (!isViewVisible || pageMode === 'fullscreen' || isFullscreenOpen) {
     return <div className="h-full w-full bg-[var(--surface-preview)]" />
   }
 

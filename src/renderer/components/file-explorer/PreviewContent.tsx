@@ -9,10 +9,11 @@ import { useIsPrivateFile } from './hooks/useIsPrivateFile'
 import { usePreviewSession } from './hooks/usePreviewSession'
 import { ExternalIframeAdapter } from './adapters/ExternalIframeAdapter'
 import { ErrorBoundary } from '../common/ErrorBoundary'
+import { FilePreview } from './FilePreview'
 
-// R-23/R-24 预览拆包：重型预览器（内置媒体预览 / Flyfish 文档查看器）异步按需加载，
-// 从主渲染首屏 bundle 剥离；仅在对应候选分派命中时才拉取独立 chunk。
-const FilePreviewLazy = lazy(() => import('./FilePreview').then(m => ({ default: m.FilePreview })))
+// R-23/R-24 预览拆包：PreviewContent 自身已通过 PreviewContentLazy 从主渲染首屏 bundle 剥离；
+// 内置原生 FilePreview 与 PreviewContent 同 chunk 同步挂载，避免首开视频/图片预览出现二次 Suspense 瀑布流；
+// 重型 Flyfish 第三方文档查看器仍保持独立异步 chunk，仅在命中文档候选时按需加载。
 const FlyfishPreviewLazy = lazy(() =>
   import('./FlyfishPreview').then(m => ({ default: m.FlyfishPreview }))
 )
@@ -213,18 +214,16 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
             }
             onError={() => onRetryNext()}
           >
-            <Suspense fallback={<PreviewChunkFallback />}>
-              <FilePreviewLazy
-                filePath={filePath}
-                fileName={fileName}
-                extension={extension}
-                multimodalContent={multimodalContent}
-                currentTime={currentTime}
-                highlightRange={highlightRange}
-                isPrivate={isPrivate}
-                workspaceDirectoryType={workspaceDirectoryType}
-              />
-            </Suspense>
+            <FilePreview
+              filePath={filePath}
+              fileName={fileName}
+              extension={extension}
+              multimodalContent={multimodalContent}
+              currentTime={currentTime}
+              highlightRange={highlightRange}
+              isPrivate={isPrivate}
+              workspaceDirectoryType={workspaceDirectoryType}
+            />
           </ErrorBoundary>
         </div>
       </div>

@@ -266,4 +266,59 @@ describe('Electron webSecurity & CSP 安全协议套件 (#130)', () => {
     expect(EgressGuardService.isAllowedUrl('ff-media://local?path=D%3A%2Fdemo.png')).toBe(true)
     expect(EgressGuardService.isAllowedUrl('ff-app://renderer/index.html')).toBe(true)
   })
+
+  it('LocalMediaProtocolService 优先匹配同前缀白名单根目录并缓存 realRoot，refreshWhitelist 后失效重建', async () => {
+    const earlierRoot = path.join(tmpRoot, 'earlier-root')
+    const laterRoot = path.join(tmpRoot, 'later-root')
+    fs.mkdirSync(earlierRoot, { recursive: true })
+    fs.mkdirSync(laterRoot, { recursive: true })
+    const targetFile = path.join(laterRoot, 'video.mp4')
+    fs.writeFileSync(targetFile, 'MP4DATA')
+
+    const service = new LocalMediaProtocolService({
+      getWorkspacePaths: async () => [earlierRoot, laterRoot],
+      getCommonThumbnailsDir: () => path.join(tmpRoot, 'thumbs'),
+      getAppResourceDir: () => path.join(tmpRoot, 'res')
+    })
+
+    const realpathSpy = vi.spyOn(fs.promises, 'realpath')
+    try {
+      const reqUrl = `ff-media://local?path=${encodeURIComponent(targetFile)}`
+
+      const firstRes = await service.handleRequest(new Request(reqUrl))
+      expect(firstRes.status).toBe(200)
+      expect(await firstRes.text()).toBe('MP4DATA')
+
+      const calledPathsAfterFirst = realpathSpy.mock.calls.map(c => String(c[0]))
+      expect(calledPathsAfterFirst).toContain(laterRoot)
+      // 命中后置的 laterRoot，绝不应先去 stat/realpath 无关的前置 earlierRoot
+      expect(calledPathsAfterFirst).not.toContain(earlierRoot)
+
+      const laterRootCallsAfterFirst = calledPathsAfterFirst.filter(p => p === laterRoot).length
+      expect(laterRootCallsAfterFirst).toBe(1)
+
+      // 第二次请求同一文件：laterRoot 的 realRoot 命中缓存，不再重复 realpath
+      const secondRes = await service.handleRequest(new Request(reqUrl))
+      expect(secondRes.status).toBe(200)
+      await secondRes.body?.cancel()
+
+      const laterRootCallsAfterSecond = realpathSpy.mock.calls.filter(
+        c => String(c[0]) === laterRoot
+      ).length
+      expect(laterRootCallsAfterSecond).toBe(1)
+
+      // 刷新白名单后，缓存清空，下一次请求会重新 realpath laterRoot
+      await service.refreshWhitelist()
+      const thirdRes = await service.handleRequest(new Request(reqUrl))
+      expect(thirdRes.status).toBe(200)
+      await thirdRes.body?.cancel()
+
+      const laterRootCallsAfterRefresh = realpathSpy.mock.calls.filter(
+        c => String(c[0]) === laterRoot
+      ).length
+      expect(laterRootCallsAfterRefresh).toBe(2)
+    } finally {
+      realpathSpy.mockRestore()
+    }
+  })
 })
