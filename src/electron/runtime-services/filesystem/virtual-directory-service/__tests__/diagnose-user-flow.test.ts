@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import '../../../../../../pro/tests/mocks/electron-mock'
 vi.mock('electron-conf', () => ({
   Conf: class {
-    get() { return undefined }
+    get() {
+      return undefined
+    }
     set() {}
   }
 }))
@@ -21,14 +23,18 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
 
   beforeEach(() => {
     db = new Database(':memory:')
-    db.function('decompress_text', (val) => val)
-    db.function('compress_text', (val) => val)
+    db.function('decompress_text', val => val)
+    db.function('compress_text', val => val)
     db.exec(GENESIS_V1_SCHEMA)
     vdirService = new VirtualDirectoryService(db)
 
     // 插入测试工作区与工作区文件
-    db.prepare("INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'TestWS', 'D:/test')").run()
-    db.prepare("INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (1, 1, 'test', 'D:/test')").run()
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (1, 'TestWS', 'D:/test')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (1, 1, 'test', 'D:/test')"
+    ).run()
 
     const now = new Date().toISOString()
     // 插入两个测试文件
@@ -48,7 +54,12 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
   })
 
   it('规则 1: 用户【未勾选】不创建空目录 (skipEmptyDirs=false) 时，所有空目录必须生成 .keep 占位并完整创建', async () => {
-    const vdir = await vdirService.createFromStrategy(1, '保留空目录测试', 'blueprint', 'identity-blueprint')
+    const vdir = await vdirService.createFromStrategy(
+      1,
+      '保留空目录测试',
+      'blueprint',
+      'identity-blueprint'
+    )
 
     const blueprintPaths = ['01-需求文档/PRD文档', '02-设计稿', '03-交付文件']
     const outlineTree = pathsToDirectoryNodes(blueprintPaths)
@@ -94,7 +105,12 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
   })
 
   it('规则 2: 用户【勾选】了不创建空目录 (skipEmptyDirs=true) 时，任何纯空目录绝不创建，仅创建有文件的目录', async () => {
-    const vdir = await vdirService.createFromStrategy(1, '不创建空目录测试', 'blueprint', 'identity-blueprint')
+    const vdir = await vdirService.createFromStrategy(
+      1,
+      '不创建空目录测试',
+      'blueprint',
+      'identity-blueprint'
+    )
 
     const blueprintPaths = ['01-需求文档/PRD文档', '02-设计稿', '03-交付文件']
     const outlineTree = pathsToDirectoryNodes(blueprintPaths)
@@ -143,8 +159,18 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
   })
 
   it('规则 3: 滑块拉高全员落入未归类时，根据 skipEmptyDirs 选项决定是否保留空大纲目录', async () => {
-    const vdirKeep = await vdirService.createFromStrategy(1, '滑块全未归类-保留大纲', 'blueprint', 'identity-blueprint')
-    const vdirSkip = await vdirService.createFromStrategy(1, '滑块全未归类-不保留大纲', 'blueprint', 'identity-blueprint')
+    const vdirKeep = await vdirService.createFromStrategy(
+      1,
+      '滑块全未归类-保留大纲',
+      'blueprint',
+      'identity-blueprint'
+    )
+    const vdirSkip = await vdirService.createFromStrategy(
+      1,
+      '滑块全未归类-不保留大纲',
+      'blueprint',
+      'identity-blueprint'
+    )
 
     const draftTree = pathsToDirectoryNodes(['01-文档', '02-设计'])
     const filesMap = {
@@ -210,5 +236,91 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
     const filesWithoutKeep = exportTreeToFiles(tree, fallbackFile, true)
     expect(filesWithoutKeep.some(f => f.relativePath === '01-空目录/.keep')).toBe(false)
     expect(filesWithoutKeep.some(f => f.relativePath.startsWith('02-有文件目录/'))).toBe(true)
+  })
+
+  it('跨工作区隔离: list(workspaceId) 在目标工作区无虚拟目录时必须返回空数组，严禁回退泄露其他工作区目录', async () => {
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (2, 'EmptyWS', 'G:/empty-ws')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (2, 2, 'empty-ws', 'G:/empty-ws')"
+    ).run()
+
+    const vdir = await vdirService.createFromStrategy(
+      1,
+      '工作区1专属虚拟目录',
+      'blueprint',
+      'identity-blueprint'
+    )
+
+    const ws1List = await vdirService.list(1)
+    expect(ws1List).toHaveLength(1)
+    expect(ws1List[0].id).toBe(vdir.id)
+
+    // 切换到无虚拟目录的工作区 2，必须严格返回 []，绝不能返回工作区 1 的虚拟目录
+    const ws2List = await vdirService.list(2)
+    expect(ws2List).toEqual([])
+
+    const ws2ByPathList = await vdirService.list('G:/empty-ws')
+    expect(ws2ByPathList).toEqual([])
+
+    // 未指定工作区参数时仍返回全量
+    const allList = await vdirService.list()
+    expect(allList).toHaveLength(1)
+
+    // 错位 ID + Windows 路径大小写/斜杠差异隔离：
+    // workspaces(workspace_id=10, path='D:\\ws-alpha') 与 workspace_directories(id=20, workspace_id=10, path='D:/ws-alpha/')
+    // workspaces(workspace_id=20, path='G:\\ws-beta')  与 workspace_directories(id=10, workspace_id=20, path='G:/ws-beta')
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (10, 'Alpha', 'D:\\ws-alpha')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (20, 10, 'ws-alpha', 'D:/ws-alpha/')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (20, 'Beta', 'G:\\ws-beta')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (10, 20, 'ws-beta', 'G:/ws-beta')"
+    ).run()
+
+    const alphaVdir = await vdirService.createFromStrategy(
+      10,
+      'Alpha专属',
+      'blueprint',
+      'identity-blueprint'
+    )
+    // 传入 workspace_directories.id=20 (Alpha)，应命中 Alpha（含跨表同路径）且绝不串联 Beta
+    const alphaList = await vdirService.list(20)
+    expect(alphaList.map(v => v.id)).toEqual([alphaVdir.id])
+    // 传入 workspace_directories.id=10 (Beta，无虚拟目录)，严禁因 workspaces.workspace_id=10 泄露 Alpha 的虚拟目录
+    const betaList = await vdirService.list(10)
+    expect(betaList).toEqual([])
+    // Windows 大小写与斜杠变体路径查询同样精准匹配
+    const alphaByPath = await vdirService.list('d:\\WS-ALPHA\\')
+    expect(alphaByPath.map(v => v.id)).toEqual([alphaVdir.id])
+
+    // 边界防御：0、空字符串、空白字符串、未知数字 ID 必须严格返回 []，绝不回退全表查询
+    expect(await vdirService.list(0)).toEqual([])
+    expect(await vdirService.list('')).toEqual([])
+    expect(await vdirService.list('   ')).toEqual([])
+    expect(await vdirService.list(99999)).toEqual([])
+
+    // 边界防御：根目录路径 '/' 也能正常匹配而不被 trim 为空字符串跳过
+    db.prepare("INSERT INTO workspaces (workspace_id, name, path) VALUES (30, 'RootWS', '/')").run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (30, 30, 'root', '/')"
+    ).run()
+    const rootVdir = await vdirService.createFromStrategy(
+      30,
+      '根目录专属',
+      'blueprint',
+      'identity-blueprint'
+    )
+    const rootByPath = await vdirService.list('/')
+    expect(rootByPath.map(v => v.id)).toEqual([rootVdir.id])
+
+    // 边界防御：未注册路径严格返回空数组，绝不回退全表或跨工作区泄露
+    expect(await vdirService.list('G:/ws-nonexistent')).toEqual([])
   })
 })

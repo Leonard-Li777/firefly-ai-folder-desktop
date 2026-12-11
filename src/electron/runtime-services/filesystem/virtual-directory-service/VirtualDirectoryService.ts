@@ -148,7 +148,7 @@ export class VirtualDirectoryService {
     const draftFilter = options?.includeDrafts ? '' : "(vd.source IS NULL OR vd.source != 'draft')"
     const orderBy = `ORDER BY (CASE WHEN vd.source = 'draft' THEN 0 ELSE 1 END) ASC, vd.created_at ASC`
 
-    if (!workspaceIdOrPath) {
+    if (workspaceIdOrPath === undefined || workspaceIdOrPath === null) {
       let query = `
         SELECT ${selectFields}
         FROM virtual_directories vd
@@ -161,19 +161,64 @@ export class VirtualDirectoryService {
       return this.enrichDirectoryCounts(rows)
     }
 
-    let wsId: number | null = typeof workspaceIdOrPath === 'number' ? workspaceIdOrPath : null
-    let rawPath: string | null = typeof workspaceIdOrPath === 'string' ? workspaceIdOrPath : null
-    let cleanPath: string | null = rawPath ? rawPath.replace(/[\\\/]+$/, '') : null
+    if (
+      (typeof workspaceIdOrPath === 'number' &&
+        (!Number.isFinite(workspaceIdOrPath) || workspaceIdOrPath <= 0)) ||
+      (typeof workspaceIdOrPath === 'string' && workspaceIdOrPath.trim() === '')
+    ) {
+      return []
+    }
 
-    if (!wsId && cleanPath) {
-      const row =
-        (this.db
-          .prepare("SELECT workspace_id FROM workspaces WHERE RTRIM(path, '/\\') = ? OR path = ?")
-          .get(cleanPath, rawPath) as any) ||
-        (this.db
-          .prepare("SELECT id FROM workspace_directories WHERE RTRIM(path, '/\\') = ? OR path = ?")
-          .get(cleanPath, rawPath) as any)
-      if (row) wsId = row.workspace_id || row.id
+    const normalizeSqlPath = (p: string) => {
+      const unified = p.replace(/\\/g, '/')
+      const trimmed = unified.replace(/\/+$/, '')
+      return trimmed === '' && unified.length > 0 ? '/' : trimmed
+    }
+    const sqlPathExpr =
+      "COALESCE(NULLIF(RTRIM(REPLACE(path, '\\', '/'), '/'), ''), CASE WHEN LENGTH(path) > 0 THEN '/' ELSE '' END)"
+    let wsId: number | null = typeof workspaceIdOrPath === 'number' ? workspaceIdOrPath : null
+    const rawPath: string | null = typeof workspaceIdOrPath === 'string' ? workspaceIdOrPath : null
+    let cleanPath: string | null = rawPath ? normalizeSqlPath(rawPath) : null
+    let resolvedWorkspaceId: number | null = null
+
+    // 先确定性解析唯一工作区的主键 (workspaces.workspace_id)，避免 workspace_directories.id 与 workspaces.workspace_id 错位串联
+    // 说明：渲染层统一传入 currentWorkspaceDirectory.id（workspace_directories.id），故优先按 workspace_directories.id 解析
+    if (wsId !== null && !cleanPath) {
+      const dirRow = this.db
+        .prepare('SELECT id, workspace_id, path FROM workspace_directories WHERE id = ? LIMIT 1')
+        .get(wsId) as { id?: number; workspace_id?: number | null; path?: string } | undefined
+      if (dirRow) {
+        if (dirRow.workspace_id != null) {
+          resolvedWorkspaceId = dirRow.workspace_id
+        } else if (dirRow.path) {
+          cleanPath = normalizeSqlPath(dirRow.path)
+        }
+      } else {
+        const wsRow = this.db
+          .prepare('SELECT workspace_id, path FROM workspaces WHERE workspace_id = ? LIMIT 1')
+          .get(wsId) as { workspace_id?: number; path?: string } | undefined
+        resolvedWorkspaceId = wsRow?.workspace_id ?? null
+      }
+    }
+
+    if (resolvedWorkspaceId === null && cleanPath) {
+      const wsRow = this.db
+        .prepare(
+          `SELECT workspace_id FROM workspaces WHERE ${sqlPathExpr} = ? COLLATE NOCASE LIMIT 1`
+        )
+        .get(cleanPath) as { workspace_id?: number } | undefined
+      if (wsRow?.workspace_id != null) {
+        resolvedWorkspaceId = wsRow.workspace_id
+      } else {
+        const dirRow = this.db
+          .prepare(
+            `SELECT workspace_id FROM workspace_directories WHERE ${sqlPathExpr} = ? COLLATE NOCASE LIMIT 1`
+          )
+          .get(cleanPath) as { workspace_id?: number | null } | undefined
+        if (dirRow?.workspace_id != null) {
+          resolvedWorkspaceId = dirRow.workspace_id
+        }
+      }
     }
 
     const whereConditions: string[] = []
@@ -183,16 +228,12 @@ export class VirtualDirectoryService {
       whereConditions.push(draftFilter)
     }
 
-    if (wsId) {
-      whereConditions.push(
-        `(vd.workspace_id = ? OR vd.workspace_id IN (SELECT id FROM workspace_directories WHERE RTRIM(path, '/\\') = (SELECT RTRIM(path, '/\\') FROM workspaces WHERE workspace_id = ?)))`
-      )
-      params.push(wsId, wsId)
-    } else if (cleanPath) {
-      whereConditions.push(
-        `(vd.workspace_id IN (SELECT id FROM workspace_directories WHERE RTRIM(path, '/\\') = ? OR path = ?) OR vd.workspace_id IN (SELECT workspace_id FROM workspaces WHERE RTRIM(path, '/\\') = ? OR path = ?))`
-      )
-      params.push(cleanPath, rawPath, cleanPath, rawPath)
+    if (resolvedWorkspaceId !== null) {
+      whereConditions.push(`vd.workspace_id = ?`)
+      params.push(resolvedWorkspaceId)
+    } else {
+      // 显式传入了工作区标识但在数据库中未找到任何对应工作区时，严格返回空列表
+      return []
     }
 
     let query = `
@@ -205,20 +246,6 @@ export class VirtualDirectoryService {
     query += ` ${orderBy}`
 
     const results = this.db.prepare(query).all(...params) as any[]
-
-    if (results.length === 0) {
-      let fallbackQuery = `
-        SELECT ${selectFields}
-        FROM virtual_directories vd
-      `
-      if (draftFilter) {
-        fallbackQuery += ` WHERE ${draftFilter}`
-      }
-      fallbackQuery += ` ${orderBy}`
-      const fallbackRows = this.db.prepare(fallbackQuery).all() as any[]
-      return this.enrichDirectoryCounts(fallbackRows)
-    }
-
     return this.enrichDirectoryCounts(results)
   }
 

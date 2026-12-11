@@ -41,6 +41,8 @@ export const useVirtualDirectory = () => {
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([])
   const [isDimensionLoading, setIsDimensionLoading] = useState(false)
   const dimensionLoadSeqRef = useRef(0)
+  const vdirListSeqRef = useRef(0)
+  const treeLoadSeqRef = useRef(0)
   const configLanguage = useSettingsStore(s => s.config.language)
   const { activeLanguage } = useVoerkaI18n(i18nScope)
   const currentLanguage = configLanguage || activeLanguage || 'zh-CN'
@@ -177,53 +179,137 @@ export const useVirtualDirectory = () => {
     initWorkspace()
   }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path, setCurrentWorkspaceDirectory])
 
-  const loadVDirs = useCallback(async () => {
-    if (currentWorkspaceDirectory && currentWorkspaceDirectory.id !== undefined) {
-      const list = await window.electronAPI.virtualDirectory.list(currentWorkspaceDirectory.id)
-      setVirtualDirectories(list)
-      if (list && list.length > 0) {
-        setSelectedId(prev => {
-          if (queryId && list.some((d: VirtualDirectoryType) => d.id === queryId)) {
-            return queryId
-          }
-          if (prev && list.some((d: VirtualDirectoryType) => d.id === prev)) {
-            return prev
-          }
-          return list[0].id
-        })
-      } else {
-        setSelectedId(null)
-      }
+  // 切换工作目录时立即清空上一个工作区的虚拟目录、树快照、维度筛选与分栏预览，避免跨工作区界面残留
+  const prevWorkspaceRef = useRef<{ id?: number; path?: string } | null | undefined>(undefined)
+  const pendingWorkspaceResetRef = useRef(false)
+  useEffect(() => {
+    const isPathEqual = (a?: string, b?: string) => {
+      if (!a || !b) return false
+      const electronEqual = window.electronAPI?.utils?.isPathEqual
+      if (typeof electronEqual === 'function') return electronEqual(a, b)
+      const norm = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+      return norm(a) === norm(b)
     }
-  }, [currentWorkspaceDirectory?.id, queryId])
+    const isSameWorkspace = (
+      a: { id?: number; path?: string } | null,
+      b: { id?: number; path?: string } | null
+    ) => {
+      if (!a && !b) return true
+      if (!a || !b) return false
+      if (a.path && b.path) return isPathEqual(a.path, b.path)
+      if (typeof a.id === 'number' && typeof b.id === 'number') return a.id === b.id
+      return false
+    }
 
-  const loadTree = useCallback(async () => {
-    if (selectedId) {
-      logger.info(
-        LogCategory.VIRTUAL_DIRECTORY,
-        `[前端] loadTree 开始请求目录快照, selectedId:`,
-        selectedId
-      )
-      try {
-        const res = await window.electronAPI.virtualDirectory.getTreeSnapshotAsTree(selectedId)
-        const tree = Array.isArray(res) ? res : res?.tree || []
-        setTreeData(tree)
-        setRootNode(res?.rootNode || null)
-      } catch (e) {
-        logger.error(LogCategory.VIRTUAL_DIRECTORY, '[前端] 获取目录树快照失败:', e)
-        setTreeData([])
-        setRootNode(null)
-      }
+    const prevWs = prevWorkspaceRef.current
+    const nextWs = currentWorkspaceDirectory
+      ? { id: currentWorkspaceDirectory.id, path: currentWorkspaceDirectory.path }
+      : null
+    if (prevWs !== undefined && prevWs !== null && !isSameWorkspace(prevWs, nextWs)) {
+      vdirListSeqRef.current += 1
+      treeLoadSeqRef.current += 1
+      dimensionLoadSeqRef.current += 1
+      // 当次 commit 内 selectedId 仍为旧工作区 ID，标记待复位以阻止同 commit 的维度查询携旧 selectedId 串包
+      pendingWorkspaceResetRef.current = selectedId !== null
+      setVirtualDirectories([])
+      setSelectedId(null)
+      setTreeData([])
+      setRootNode(null)
       setSelectedNode(null)
       setActiveItem(null)
       setSelectedFileListFiles([])
       lastSelectedFileRef.current = null
+      setExpandedKeys(new Set())
+      setDimensionGroups([])
+      setPathCountMap(undefined)
+      setSelectedTags([])
+      setFilteredFilesByTags([])
+      setIsDimensionLoading(false)
+      usePreviewOverlayStore.getState().clearPreview(PAGE_IDS.VIRTUAL_DIRECTORY)
     }
+    prevWorkspaceRef.current = nextWs
+  }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path])
+
+  const loadVDirs = useCallback(async () => {
+    const seq = ++vdirListSeqRef.current
+    const workspaceTarget: number | string | undefined =
+      typeof currentWorkspaceDirectory?.id === 'number' && currentWorkspaceDirectory.id > 0
+        ? currentWorkspaceDirectory.id
+        : currentWorkspaceDirectory?.path || undefined
+    if (workspaceTarget !== undefined) {
+      try {
+        const list = await window.electronAPI.virtualDirectory.list(workspaceTarget)
+        if (seq !== vdirListSeqRef.current) return
+        const validList = list || []
+        setVirtualDirectories(validList)
+        if (validList.length > 0) {
+          setSelectedId(prev => {
+            if (queryId && validList.some((d: VirtualDirectoryType) => d.id === queryId)) {
+              return queryId
+            }
+            if (prev && validList.some((d: VirtualDirectoryType) => d.id === prev)) {
+              return prev
+            }
+            return validList[0].id
+          })
+        } else {
+          setSelectedId(null)
+        }
+      } catch (e) {
+        if (seq !== vdirListSeqRef.current) return
+        logger.error(LogCategory.VIRTUAL_DIRECTORY, '加载虚拟目录列表失败:', e)
+        setVirtualDirectories([])
+        setSelectedId(null)
+      }
+    } else {
+      setVirtualDirectories([])
+      setSelectedId(null)
+    }
+  }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path, queryId])
+
+  const loadTree = useCallback(async () => {
+    const seq = ++treeLoadSeqRef.current
+    if (!selectedId) {
+      setTreeData([])
+      setRootNode(null)
+      setSelectedNode(null)
+      setActiveItem(null)
+      setSelectedFileListFiles([])
+      lastSelectedFileRef.current = null
+      return
+    }
+    logger.info(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[前端] loadTree 开始请求目录快照, selectedId:`,
+      selectedId
+    )
+    try {
+      const res = await window.electronAPI.virtualDirectory.getTreeSnapshotAsTree(selectedId)
+      if (seq !== treeLoadSeqRef.current) return
+      const tree = Array.isArray(res) ? res : res?.tree || []
+      setTreeData(tree)
+      setRootNode(res?.rootNode || null)
+    } catch (e) {
+      if (seq !== treeLoadSeqRef.current) return
+      logger.error(LogCategory.VIRTUAL_DIRECTORY, '[前端] 获取目录树快照失败:', e)
+      setTreeData([])
+      setRootNode(null)
+    }
+    if (seq !== treeLoadSeqRef.current) return
+    setSelectedNode(null)
+    setActiveItem(null)
+    setSelectedFileListFiles([])
+    lastSelectedFileRef.current = null
   }, [selectedId])
 
   const loadVdirDimensions = useCallback(async () => {
-    if (!selectedId && !currentWorkspaceDirectory?.path) return
     const seq = ++dimensionLoadSeqRef.current
+    if (!selectedId && !currentWorkspaceDirectory?.path) {
+      setDimensionGroups([])
+      setPathCountMap(undefined)
+      setIsDimensionLoading(false)
+      return
+    }
     setIsDimensionLoading(true)
     try {
       const wsId =
@@ -249,6 +335,13 @@ export const useVirtualDirectory = () => {
   }, [selectedId, currentWorkspaceDirectory?.path, currentLanguage])
 
   useEffect(() => {
+    if (pendingWorkspaceResetRef.current) {
+      if (selectedId === null) {
+        pendingWorkspaceResetRef.current = false
+      } else {
+        return
+      }
+    }
     if ((selectedId || currentWorkspaceDirectory?.path) && vdirSidebarTab === 'dimensions') {
       loadVdirDimensions()
     }
@@ -768,8 +861,7 @@ export const useVirtualDirectory = () => {
    */
   const selectVirtualFile = useCallback(
     (fileNode: any, parentNode?: VirtualDirectoryNode | null | 'ROOT') => {
-      const needsNormalize =
-        !fileNode?.path || fileNode.isFile !== true || '_rawName' in fileNode
+      const needsNormalize = !fileNode?.path || fileNode.isFile !== true || '_rawName' in fileNode
       const normalized = needsNormalize ? normalizeVirtualDirectoryFile(fileNode) : fileNode
       if (parentNode === 'ROOT') {
         setSelectedNode(rootNode)
