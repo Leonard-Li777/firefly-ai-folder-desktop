@@ -61,7 +61,7 @@ export const Organize: React.FC = () => {
   useVoerkaI18n(i18nScope)
   const navigate = useNavigate()
   const location = useLocation()
-  const workspaceSwitchSeqRef = useRef(0)
+  const isSwitchingWorkspaceRef = useRef(false)
   // R-26：精确 selector 只订阅稳定 action，避免搜索 store 任何状态变化都重渲染整个 Organize 页面
   const setAnalyzedDirectoryKeyword = useSearchStore(s => s.setAnalyzedDirectoryKeyword)
 
@@ -473,23 +473,21 @@ export const Organize: React.FC = () => {
             setShowDirectoryDropdown(forceState !== undefined ? forceState : !showDirectoryDropdown)
           }
           onSelectWorkspaceDirectory={async dir => {
-            const switchSeq = ++workspaceSwitchSeqRef.current
+            if (isSwitchingWorkspaceRef.current) return
+            isSwitchingWorkspaceRef.current = true
+            setShowDirectoryDropdown(false)
             try {
               if (typeof window.electronAPI?.setCurrentWorkspaceDirectory !== 'function') {
                 throw new Error(t('设置当前工作目录失败'))
               }
               await window.electronAPI.setCurrentWorkspaceDirectory(dir.path)
-              if (switchSeq !== workspaceSwitchSeqRef.current) return
               const store = useAnalyzedDirectoryStore.getState()
               store.setCurrentWorkspaceDirectory(dir)
             } catch (e: unknown) {
-              if (switchSeq !== workspaceSwitchSeqRef.current) return
               const message = e instanceof Error ? e.message : ''
               toast.error(message || t('设置当前工作目录失败'))
             } finally {
-              if (switchSeq === workspaceSwitchSeqRef.current) {
-                setShowDirectoryDropdown(false)
-              }
+              isSwitchingWorkspaceRef.current = false
             }
           }}
           onAddWorkspaceDirectory={async type => {

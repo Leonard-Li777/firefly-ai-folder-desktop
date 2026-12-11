@@ -476,22 +476,18 @@ const App: React.FC = () => {
       if (isSyncingWorkspace) return
       isSyncingWorkspace = true
       try {
-        if (
-          !isPathEqual(
-            state.currentWorkspaceDirectory?.path,
+        if (state.currentWorkspaceDirectory !== prevState.currentWorkspaceDirectory) {
+          if (
+            !isPathEqual(
+              state.currentWorkspaceDirectory?.path,
+              prevState.currentWorkspaceDirectory?.path
+            ) &&
             prevState.currentWorkspaceDirectory?.path
-          )
-        ) {
-          if (prevState.currentWorkspaceDirectory?.path) {
+          ) {
             clearWorkspaceTransientState()
           }
           const analyzedState = useAnalyzedDirectoryStore.getState()
-          if (
-            !isPathEqual(
-              analyzedState.currentWorkspaceDirectory?.path,
-              state.currentWorkspaceDirectory?.path
-            )
-          ) {
+          if (analyzedState.currentWorkspaceDirectory !== state.currentWorkspaceDirectory) {
             analyzedState.setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
           }
         }
@@ -506,22 +502,18 @@ const App: React.FC = () => {
       if (isSyncingWorkspace) return
       isSyncingWorkspace = true
       try {
-        if (
-          !isPathEqual(
-            state.currentWorkspaceDirectory?.path,
+        if (state.currentWorkspaceDirectory !== prevState.currentWorkspaceDirectory) {
+          if (
+            !isPathEqual(
+              state.currentWorkspaceDirectory?.path,
+              prevState.currentWorkspaceDirectory?.path
+            ) &&
             prevState.currentWorkspaceDirectory?.path
-          )
-        ) {
-          if (prevState.currentWorkspaceDirectory?.path) {
+          ) {
             clearWorkspaceTransientState()
           }
           const virtualState = useVirtualDirectoryStore.getState()
-          if (
-            !isPathEqual(
-              virtualState.currentWorkspaceDirectory?.path,
-              state.currentWorkspaceDirectory?.path
-            )
-          ) {
+          if (virtualState.currentWorkspaceDirectory !== state.currentWorkspaceDirectory) {
             virtualState.setCurrentWorkspaceDirectory(state.currentWorkspaceDirectory)
           }
         }

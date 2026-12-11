@@ -322,5 +322,19 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
 
     // 边界防御：未注册路径严格返回空数组，绝不回退全表或跨工作区泄露
     expect(await vdirService.list('G:/ws-nonexistent')).toEqual([])
+
+    // 边界防御：workspace_directories.id 与另一工作区的 workspaces.workspace_id 数值碰撞，且目标工作区无虚拟目录时严格返回 []
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (40, 'Gamma', 'D:/ws-gamma')"
+    ).run()
+    await vdirService.createFromStrategy(40, 'Gamma专属', 'blueprint', 'identity-blueprint')
+    db.prepare(
+      "INSERT INTO workspaces (workspace_id, name, path) VALUES (41, 'GammaEmpty', 'G:/ws-gamma-empty')"
+    ).run()
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (40, 41, 'gamma-empty', 'G:/ws-gamma-empty')"
+    ).run()
+    expect(await vdirService.list(40)).toEqual([])
+    expect(await vdirService.list('G:/ws-gamma-empty')).toEqual([])
   })
 })
