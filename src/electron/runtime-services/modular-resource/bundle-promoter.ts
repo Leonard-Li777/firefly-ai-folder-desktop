@@ -27,12 +27,26 @@ import {
   LogCategory,
   PluginPathResolver,
   SecurityViolationError,
+  BUILTIN_MODULE_CATALOG_META,
   deriveTargetLocalPath,
   invalidateReadyMarkers,
-  normalizeCapabilitySlot
+  normalizeCapabilitySlot,
+  aggregateOfflineCompatStates,
+  compareCoreSemver,
+  getOfflineImportUserErrorMessage,
+  getPlainResourceDisplayName,
+  mapDiagnosticToOfflineImportErrorCode,
+  type ModuleRuntimeCompatStatus,
+  type OfflineImportCompatState,
+  type OfflineImportOutdatedResource,
+  type PluginAdmissionPurpose,
+  type PreflightItemResult,
+  type VisualVocabHashPolicy
 } from '@firefly/shared'
 import {
   isVisualVocabPluginResource,
+  isWindowsBusyError,
+  stagePendingApplyDirectory,
   verifyStagedVisualVocabDir,
   writeBasicReadyMarkerCleaningLegacy,
   writePluginReadyMarkerWithVisualVocab,
@@ -48,6 +62,14 @@ import {
   type ResourceDecl
 } from './deterministic-hasher'
 import { ROOT_ED25519_PK, verifyManifestSignature } from './offline-bundle-exporter'
+import {
+  PreflightBatchError,
+  buildPreflightBatchRequest,
+  runPreflightBatch,
+  type PreflightBatchFn
+} from './preflight-batch-client'
+import { pluginAdmissionMutex, type PluginAdmissionLockToken } from './plugin-admission-mutex'
+import { OfflinePackageVerificationError } from './offline-package-base'
 
 export type BundlePromoterErrorCode =
   | 'VERSION_CONFLICT'
@@ -100,6 +122,22 @@ export interface PromotionOptions {
   dao: OfflinePackageDao
   db: Database
   maxRetries?: number
+  /** 顶层准入意图路由（默认 'manual-import'，v1.9 §2.2） */
+  purpose?: PluginAdmissionPurpose
+  /** 外部已持有的互斥锁令牌（内部透传防重入死锁） */
+  lockToken?: PluginAdmissionLockToken
+  /** 测试接缝：注入自定义批量预检执行器 (v1.9 §4.1) */
+  preflightFn?: PreflightBatchFn
+  /** 视觉词表策略（manual-import 默认 'allow_outdated_offline'，auto-upgrade 默认 'strict'） */
+  hashPolicy?: VisualVocabHashPolicy
+  /** 查询模块当前运行时兼容态，用于对 compatible_outdated / upgrade_required 放行替换 */
+  getModuleCompatStatus?: (moduleId: string) => ModuleRuntimeCompatStatus | undefined
+  /** Windows EBUSY/EPERM 时允许降级写入 `<destDir>.pending-apply`（不提前改 DB） */
+  deferOnBusy?: boolean
+  /** 持久化到 `.pending-apply-meta.json` 的 preflightBuildId */
+  preflightBuildId?: string
+  /** 测试接缝：覆盖目录移动操作以模拟 Windows EBUSY */
+  moveDirFn?: (src: string, dst: string) => Promise<void>
 }
 
 export interface PromotionResult {
@@ -108,6 +146,13 @@ export interface PromotionResult {
   skippedModuleIds: string[]
   createdResourceIds: string[]
   reusedResourceIds: string[]
+  /** 本次提升的聚合兼容态（v1.9 §3.5） */
+  compatState: 'current' | 'compatible_outdated'
+  /** 仅包含本次导入涉及的滞后资源 */
+  outdatedResources: OfflineImportOutdatedResource[]
+  /** 是否因 Windows 文件占用触发了 `<destDir>.pending-apply` 延迟生效 */
+  deferredApply?: boolean
+  pendingResourceIds?: string[]
 }
 
 /**
@@ -153,10 +198,26 @@ export class BundlePromoter {
     incoming: IncomingModuleMeta,
     baseDir: string,
     db: Database,
-    options?: { pluginsRootDir?: string }
+    options?: {
+      pluginsRootDir?: string
+      purpose?: PluginAdmissionPurpose
+      currentCompatStatus?: ModuleRuntimeCompatStatus
+    }
   ): AdmissionDecision {
     const { moduleId, version: incomingVersion, manifestRawBytes } = incoming
     const pluginsRootDir = options?.pluginsRootDir ?? path.join(baseDir, 'modules')
+    const purpose: PluginAdmissionPurpose = options?.purpose ?? 'manual-import'
+    const currentCompatStatus = options?.currentCompatStatus
+
+    // vocab-hotfix：针对运行中的 compatible_outdated 视觉资源仅走词表事务，不触发模块级同版本或 active 阻断
+    if (purpose === 'vocab-hotfix') {
+      return {
+        decision: 'PROCEED',
+        moduleId,
+        version: incomingVersion,
+        isUpgrade: true
+      }
+    }
 
     // 计算传入清单的 SHA-256
     const incomingBuffer = Buffer.isBuffer(manifestRawBytes)
@@ -253,7 +314,14 @@ export class BundlePromoter {
     }
 
     // 规则 3：物理替换时的 active 冲突保护
-    if (currentInstallState === 'active') {
+    // v1.9 §2.2: auto-upgrade 已在锁外完成 strict 预检，放行替换；
+    // manual-import 对当前处于 compatible_outdated 或 upgrade_required 的目标放行替换，避免离线更新死锁
+    const allowActiveReplace =
+      purpose === 'auto-upgrade' ||
+      (purpose === 'manual-import' &&
+        (currentCompatStatus === 'compatible_outdated' ||
+          currentCompatStatus === 'upgrade_required'))
+    if (currentInstallState === 'active' && !allowActiveReplace) {
       throw new BundlePromoterError(
         'MODULE_ACTIVE_CONFLICT',
         `插件 ${moduleId} 当前正在运行中，禁止原地覆盖替换。请先切换至其他同类型插件或将该插件卸载后，再导入更新。`
@@ -261,7 +329,16 @@ export class BundlePromoter {
     }
 
     // 规则 4：降级拦截
-    if (currentVersion && valid(incomingVersion) && valid(currentVersion)) {
+    // v1.9 §2.2: auto-upgrade 与 upgrade_required 隔离态经预检通过后允许修复降级（如 Desktop 回退场景）
+    const allowRepairDowngrade =
+      purpose === 'auto-upgrade' ||
+      (purpose === 'manual-import' && currentCompatStatus === 'upgrade_required')
+    if (
+      !allowRepairDowngrade &&
+      currentVersion &&
+      valid(incomingVersion) &&
+      valid(currentVersion)
+    ) {
       if (lt(incomingVersion, currentVersion)) {
         throw new BundlePromoterError(
           'DOWNGRADE_REJECTED',
@@ -283,8 +360,25 @@ export class BundlePromoter {
    * 2. 执行完整的两阶段物理提升与事务协调
    */
   static async executePromotion(options: PromotionOptions): Promise<PromotionResult> {
+    const purpose: PluginAdmissionPurpose = options.purpose ?? 'manual-import'
+    if (options.lockToken) {
+      pluginAdmissionMutex.assertValidLockToken(options.lockToken)
+      return await this.executePromotionLocked(options, options.lockToken)
+    }
+    return await pluginAdmissionMutex.runExclusive(purpose, async lockToken =>
+      this.executePromotionLocked(options, lockToken)
+    )
+  }
+
+  private static async executePromotionLocked(
+    options: PromotionOptions,
+    _lockToken: PluginAdmissionLockToken
+  ): Promise<PromotionResult> {
     const { jobId, stagingDir, baseDir, incomingModules, dao, db, maxRetries = 5 } = options
     const pluginsRootDir = options.pluginsRootDir ?? path.join(baseDir, 'modules')
+    const purpose: PluginAdmissionPurpose = options.purpose ?? 'manual-import'
+    const hashPolicy: VisualVocabHashPolicy =
+      options.hashPolicy ?? (purpose === 'auto-upgrade' ? 'strict' : 'allow_outdated_offline')
 
     const promotedModuleIds: string[] = []
     const skippedModuleIds: string[] = []
@@ -292,7 +386,11 @@ export class BundlePromoter {
 
     // 步骤 0：全量准入评估与前置校验
     for (const mod of incomingModules) {
-      const decision = this.evaluateAdmission(mod, baseDir, db, { pluginsRootDir })
+      const decision = this.evaluateAdmission(mod, baseDir, db, {
+        pluginsRootDir,
+        purpose,
+        currentCompatStatus: options.getModuleCompatStatus?.(mod.moduleId)
+      })
       if (decision.decision === 'SKIPPED_SAME') {
         skippedModuleIds.push(mod.moduleId)
       } else {
@@ -334,20 +432,42 @@ export class BundlePromoter {
       throw partitionErr
     }
 
-    // 步骤 1.5：前置视觉词表同源校验（在进入 PROMOTING 与移动任何目录之前执行，失败零破坏）
+    // 步骤 1.5：解耦「物理移动」与「兼容门禁」—— 单次批量预检覆盖全部 createdResourceIds + reusedResourceIds (v1.9 §2.2, AC-6)
     const preVerifiedVisualMap = new Map<
       string,
-      { isVisual: boolean; verifyRes?: VerifyVisualVocabResult }
+      {
+        isVisual: boolean
+        compatState?: OfflineImportCompatState
+        verifyRes?: VerifyVisualVocabResult
+      }
     >()
+    const resourceCompatStates: OfflineImportCompatState[] = []
+    const outdatedReasonsMap = new Map<
+      string,
+      Set<'plugin_version_behind' | 'visual_vocab_behind'>
+    >()
+    const markOutdated = (
+      resourceId: string,
+      reason: 'plugin_version_behind' | 'visual_vocab_behind'
+    ) => {
+      let set = outdatedReasonsMap.get(resourceId)
+      if (!set) {
+        set = new Set()
+        outdatedReasonsMap.set(resourceId, set)
+      }
+      set.add(reason)
+    }
+
     try {
+      const batchEntries: Array<{ resourceId: string; dir: string; isCreated: boolean }> = []
       for (const res of declaredResources) {
-        if (!createdResourceIds.includes(res.resource_id)) continue
         const relPath =
           res.target_local_path ||
           deriveTargetLocalPath(res.resource_id) ||
           `modules/_shared/${res.resource_id}`
+        let formalAssetPath: string
         try {
-          PluginPathResolver.resolvePhysicalPathForRoot(pluginsRootDir, relPath)
+          formalAssetPath = PluginPathResolver.resolvePhysicalPathForRoot(pluginsRootDir, relPath)
         } catch (secErr) {
           throw new BundlePromoterError(
             'IO_FAILURE',
@@ -356,23 +476,125 @@ export class BundlePromoter {
               : `非法资产目标路径逃逸: ${relPath}`
           )
         }
-        const stagedAssetPath = path.resolve(stagingDir, relPath)
-        const stagedStat = await statOrNull(stagedAssetPath)
-        const stagedIsDir = Boolean(stagedStat?.isDirectory())
-        if (stagedIsDir || isVisualVocabPluginResource(res.resource_id)) {
-          const verified = await verifyStagedVisualVocabDir({
-            dirPath: stagedAssetPath,
+
+        const isCreated = createdResourceIds.includes(res.resource_id)
+        const targetDirToCheck = isCreated ? path.resolve(stagingDir, relPath) : formalAssetPath
+        const targetStat = await statOrNull(targetDirToCheck)
+        if (targetStat?.isDirectory() || isVisualVocabPluginResource(res.resource_id)) {
+          batchEntries.push({
             resourceId: res.resource_id,
-            callerTag: 'BundlePromoter',
-            exePath: omniService?.resolveOmniExecutable?.()
+            dir: targetDirToCheck,
+            isCreated
           })
-          preVerifiedVisualMap.set(res.resource_id, verified)
+        }
+      }
+
+      // 优先执行单次 Rust 批量预检（覆盖 staged + reused 全部资源；生产环境必经 runPreflightBatch）
+      let preflightByResourceId = new Map<string, PreflightItemResult>()
+      if (batchEntries.length > 0) {
+        const req = buildPreflightBatchRequest(
+          batchEntries.map(e => ({ resourceId: e.resourceId, dir: e.dir })),
+          hashPolicy
+        )
+        const exePath = omniService?.resolveOmniExecutable?.() ?? undefined
+        const batchRes = await runPreflightBatch(req, {
+          preferredExecutable: exePath,
+          preflightFn: options.preflightFn
+        })
+        for (const itemRes of batchRes.results) {
+          preflightByResourceId.set(itemRes.resourceId, itemRes)
+        }
+
+        // 检查任一资源不兼容 -> 整包原子中止（零目录与 SQLite 变更）
+        for (const itemRes of batchRes.results) {
+          if (!itemRes.ok || itemRes.compatState === 'incompatible') {
+            const userErrorCode = mapDiagnosticToOfflineImportErrorCode(itemRes.diagnosticCode)
+            throw new OfflinePackageVerificationError(
+              getOfflineImportUserErrorMessage(userErrorCode),
+              userErrorCode,
+              itemRes.diagnosticCode
+            )
+          }
+          if (itemRes.compatState === 'compatible_outdated') {
+            resourceCompatStates.push('compatible_outdated')
+            markOutdated(itemRes.resourceId, 'visual_vocab_behind')
+          } else {
+            resourceCompatStates.push('current')
+          }
+        }
+      }
+
+      // 对每个涉及的模块比对当前推荐目录版本，识别 plugin_version_behind（仅限本次导入涉及资源）
+      for (const mod of incomingModules) {
+        const catalogMod = BUILTIN_MODULE_CATALOG_META[mod.moduleId]
+        if (catalogMod?.version) {
+          const cmp = compareCoreSemver(mod.version, catalogMod.version)
+          if (cmp !== null && cmp < 0) {
+            resourceCompatStates.push('compatible_outdated')
+            for (const res of mod.resources) {
+              markOutdated(res.resource_id, 'plugin_version_behind')
+            }
+          }
+        }
+      }
+
+      // 对所有需要落盘/复用的视觉资源执行策略隔离门禁（若已有 preflightResult 则直接复用，零二次冷启）
+      for (const entry of batchEntries) {
+        const preflightResult = preflightByResourceId.get(entry.resourceId)
+        if (
+          !entry.isCreated &&
+          !preflightResult &&
+          !isVisualVocabPluginResource(entry.resourceId)
+        ) {
+          continue
+        }
+        const verified = await verifyStagedVisualVocabDir({
+          dirPath: entry.dir,
+          resourceId: entry.resourceId,
+          callerTag: 'BundlePromoter',
+          exePath: preflightResult ? undefined : omniService?.resolveOmniExecutable?.(),
+          hashPolicy,
+          preflightResult
+        })
+        preVerifiedVisualMap.set(entry.resourceId, verified)
+        if (verified.isVisual && verified.compatState === 'compatible_outdated') {
+          resourceCompatStates.push('compatible_outdated')
+          markOutdated(entry.resourceId, 'visual_vocab_behind')
         }
       }
     } catch (preVerifyErr) {
       dao.updateJobStatus(jobId, 'FAILED')
       throw preVerifyErr
     }
+
+    const aggregatedCompatState = aggregateOfflineCompatStates(resourceCompatStates)
+    if (aggregatedCompatState === 'incompatible') {
+      dao.updateJobStatus(jobId, 'FAILED')
+      throw new OfflinePackageVerificationError(
+        getOfflineImportUserErrorMessage('REDOWNLOAD_PACKAGE_REQUIRED'),
+        'REDOWNLOAD_PACKAGE_REQUIRED',
+        'COMPAT_INCOMPATIBLE'
+      )
+    }
+
+    const outdatedResources: OfflineImportOutdatedResource[] = Array.from(
+      outdatedReasonsMap.entries()
+    ).map(([resourceId, reasons]) => ({
+      resourceId,
+      displayName: getPlainResourceDisplayName(resourceId),
+      reasons: Array.from(reasons)
+    }))
+
+    // 若启用 deferOnBusy 且在目录替换时遇 Windows EBUSY/EPERM，记录延迟生效资源，暂存期绝不提前修改 DB
+    const pendingResourceIds: string[] = []
+    const moveDirExec =
+      options.moveDirFn ??
+      ((sourcePath: string, targetPath: string) =>
+        ResourceIoDispatcher.run({
+          type: 'MOVE_DIR',
+          sourcePath,
+          targetPath
+        }))
 
     // 在进入物理操作前，一次性原子更新协调表状态为 PROMOTING 并锁定资源归属集合
     dao.updateJobStatus(jobId, 'PROMOTING', {
@@ -444,23 +666,69 @@ export class BundlePromoter {
           // 独占新创建资产：从暂存区移动到正式目录
           if (await existsAsync(stagedAssetPath)) {
             await mkdirp(path.dirname(formalAssetPath))
-            // 先清后移防 Windows EEXIST，并于物化前后维护统一 `.ready.json` 标记
-            if (await existsAsync(formalAssetPath)) {
-              await invalidateReadyMarkers(formalAssetPath)
+            // 先清后移防 Windows EEXIST；deferOnBusy 模式下先尝试原子 rename 备份，遇 EBUSY 保持现役目录 100% 完整并落盘 .pending-apply
+            let deferredThisResource = false
+            if (options.deferOnBusy) {
+              const backupDir = `${formalAssetPath}.promote-bak-${process.pid}-${Date.now()}`
+              const hadExisting = await existsAsync(formalAssetPath)
+              let movedExisting = false
+              try {
+                if (hadExisting) {
+                  await moveDirExec(formalAssetPath, backupDir)
+                  movedExisting = true
+                }
+                await moveDirExec(stagedAssetPath, formalAssetPath)
+                if (movedExisting) {
+                  await ResourceIoDispatcher.run({
+                    type: 'REMOVE_DIR',
+                    targetPath: backupDir
+                  }).catch(() => {})
+                }
+              } catch (swapErr) {
+                if (movedExisting && !(await existsAsync(formalAssetPath))) {
+                  try {
+                    await moveDirExec(backupDir, formalAssetPath)
+                  } catch {}
+                }
+                if (isWindowsBusyError(swapErr)) {
+                  const relatedMods = incomingModules
+                    .filter(m => m.resources.some(r => r.resource_id === res.resource_id))
+                    .map(m => ({ moduleId: m.moduleId, version: m.version }))
+                  await stagePendingApplyDirectory({
+                    stagingDir: stagedAssetPath,
+                    destDir: formalAssetPath,
+                    meta: {
+                      resourceId: res.resource_id,
+                      targetVersion: relatedMods[0]?.version || '1.0.0',
+                      preflightBuildId: options.preflightBuildId || 'offline-import',
+                      hashPolicy,
+                      purpose,
+                      moduleVersions: relatedMods
+                    }
+                  })
+                  pendingResourceIds.push(res.resource_id)
+                  deferredThisResource = true
+                } else {
+                  throw swapErr
+                }
+              }
+            } else {
+              if (await existsAsync(formalAssetPath)) {
+                await invalidateReadyMarkers(formalAssetPath)
+                await retryWithBackoff(
+                  () =>
+                    ResourceIoDispatcher.run({ type: 'REMOVE_DIR', targetPath: formalAssetPath }),
+                  maxRetries
+                )
+              }
               await retryWithBackoff(
-                () => ResourceIoDispatcher.run({ type: 'REMOVE_DIR', targetPath: formalAssetPath }),
+                () => moveDirExec(stagedAssetPath, formalAssetPath),
                 maxRetries
               )
             }
-            await retryWithBackoff(
-              () =>
-                ResourceIoDispatcher.run({
-                  type: 'MOVE_DIR',
-                  sourcePath: stagedAssetPath,
-                  targetPath: formalAssetPath
-                }),
-              maxRetries
-            )
+            if (deferredThisResource) {
+              continue
+            }
             const formalStat = await statOrNull(formalAssetPath)
             if (formalStat?.isDirectory()) {
               const verified = preVerifiedVisualMap.get(res.resource_id)
@@ -491,11 +759,16 @@ export class BundlePromoter {
 
       // ------------------------------------------------------------------
       // Phase 2: 数据库单事务持久化 (BEGIN IMMEDIATE)
+      // 暂存期对 deferred_apply (pendingResourceIds) 严禁提前修改 DB (v1.9 §2.4)
       // ------------------------------------------------------------------
+      const pendingResourceSet = new Set(pendingResourceIds)
       const nowMs = Date.now()
       const tx = db.transaction(() => {
-        // 1. 处理所有已提升模块的 DB upsert
+        // 1. 处理所有已提升模块的 DB upsert（若其依赖资源已进入 pending-apply，延迟至冷启动同临界区提交 DB）
         for (const mod of modulesToPhysicallyPromote) {
+          if (mod.resources.some(r => pendingResourceSet.has(r.resource_id))) {
+            continue
+          }
           const insertOrUpdateModule = db.prepare(`
             INSERT INTO builtin_modules (
               id, version, category, capability_slot, total_bytes, catalog_meta_json,
@@ -553,6 +826,9 @@ export class BundlePromoter {
         // 3. 处理所有声明资源的 resource_downloads 表 upsert
         // 恪守不可动摇防篡改铁律：严禁改写 target_local_path 与 expected_sha256
         for (const res of declaredResources) {
+          if (pendingResourceSet.has(res.resource_id)) {
+            continue
+          }
           const insertOrUpdateResource = db.prepare(`
             INSERT INTO resource_downloads (
               resource_id, asset_name, target_local_path, active_source_key,
@@ -622,7 +898,10 @@ export class BundlePromoter {
         promotedModuleIds,
         skippedModuleIds,
         createdResourceIds,
-        reusedResourceIds
+        reusedResourceIds,
+        compatState: aggregatedCompatState,
+        outdatedResources,
+        ...(pendingResourceIds.length > 0 ? { deferredApply: true, pendingResourceIds } : {})
       }
     } catch (promotionError) {
       logger.error(

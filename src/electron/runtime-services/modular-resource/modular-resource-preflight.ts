@@ -515,3 +515,20 @@ export async function mrPreflightCheckL2LocalPresetPreflight(
 
   return false
 }
+
+// ============================================================================
+// Omni Rust 单源只读批量预检客户端 (re-export from zero-cycle leaf module)
+// ============================================================================
+
+export {
+  PreflightBatchError,
+  setPreflightBatchFnForTest,
+  clearPreflightCapabilityCache,
+  buildPreflightBatchItem,
+  buildPreflightBatchRequest,
+  computePreflightTimeoutMs,
+  validatePreflightBatchResponse,
+  runPreflightBatch,
+  type PreflightBatchFn,
+  type PreflightBatchOptions
+} from './preflight-batch-client'

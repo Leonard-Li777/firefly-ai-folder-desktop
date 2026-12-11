@@ -691,7 +691,19 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
               try {
                 const res = await importOfflinePackage()
                 if (res) {
-                  toast.success(t('离线插件包导入成功'))
+                  if (res.deferredApply) {
+                    toast.info(t('已导入新版组件，重启后生效'))
+                  } else if (res.compatState === 'compatible_outdated') {
+                    const outdatedNames =
+                      res.outdatedResources
+                        ?.map(r => r.displayName)
+                        .filter(Boolean)
+                        .join('、') ?? ''
+                    const baseMsg = t('已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源')
+                    toast.info(outdatedNames ? `${baseMsg}（${outdatedNames}）` : baseMsg)
+                  } else {
+                    toast.success(t('离线插件包导入成功'))
+                  }
                 }
               } catch (err: unknown) {
                 toast.error(formatPluginErrorMessage(err))
@@ -984,6 +996,39 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                             onToggleActive={handleTogglePluginActive}
                             onConfigure={handleOpenConfig}
                             onRestart={restartPlugin}
+                            onRetryOnlineUpdate={installPlugin}
+                            onRetryCompatCheck={() => {
+                              void loadModules()
+                            }}
+                            onImportOfflinePackage={async () => {
+                              try {
+                                const res = await importOfflinePackage()
+                                if (res) {
+                                  if (res.deferredApply) {
+                                    toast.info(t('已导入新版组件，重启后生效'))
+                                  } else if (res.compatState === 'compatible_outdated') {
+                                    const outdatedNames = (res.outdatedResources ?? [])
+                                      .map(r => r.displayName)
+                                      .filter(Boolean)
+                                      .join('、')
+                                    toast.info(
+                                      outdatedNames
+                                        ? t(
+                                            '已导入兼容旧版功能组件（{names}），可正常使用；联网后可更新最新资源',
+                                            { names: outdatedNames }
+                                          )
+                                        : t(
+                                            '已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源'
+                                          )
+                                    )
+                                  } else {
+                                    toast.success(t('离线插件包导入成功'))
+                                  }
+                                }
+                              } catch (err: unknown) {
+                                toast.error(formatPluginErrorMessage(err))
+                              }
+                            }}
                           />
                         ))}
                       </div>

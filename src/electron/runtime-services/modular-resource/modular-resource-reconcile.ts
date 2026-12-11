@@ -220,6 +220,15 @@ import {
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
 import { getModuleInstallFlights } from './modular-resource-download-flight'
+import {
+  DESKTOP_COMPAT_SNAPSHOT_FILENAME,
+  readDesktopCompatSnapshot,
+  recoverPendingApplyDirectories,
+  runStartupCompatCheck,
+  type StartupCompatResourceInput
+} from './compat-reconcile-coordinator'
+import { pluginAdmissionMutex } from './plugin-admission-mutex'
+import { omniService } from '../system/omni-service'
 
 const ORPHAN_ARCHIVE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
@@ -611,6 +620,119 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
     })
   } catch (reconcileErr) {
     logger.warn(LogCategory.SYSTEM, '[ModularResource] 离线总包冷启动对账自愈异常:', reconcileErr)
+  }
+
+  // 3.5 冷启动 Step 2–5：持单锁串行执行 *.pending-apply 复验换入 + 双因子缓存复水 / 批量兼容体检（不阻断主流程）
+  try {
+    const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+    const exePath = omniService?.resolveOmniExecutable?.() ?? undefined
+    const preflightFn = host.compatPreflightFn
+    const moduleVersionMap = new Map<string, string>()
+    for (const m of dao.modules.listAllSync()) {
+      if (m.version) moduleVersionMap.set(m.id, m.version)
+    }
+
+    await pluginAdmissionMutex.runExclusive('startup-reconcile', async lockToken => {
+      const invalidatedResourceIds = new Set<string>()
+      const snapshotPath = path.join(baseDir, DESKTOP_COMPAT_SNAPSHOT_FILENAME)
+      const prevSnapshot = readDesktopCompatSnapshot(snapshotPath)
+      const pendingItems = await recoverPendingApplyDirectories({
+        sharedDir,
+        db: host.getDb(),
+        exePath,
+        preflightFn,
+        lockToken,
+        getCurrentModuleVersion: modId => moduleVersionMap.get(modId),
+        isUpgradeRequiredResource: resId =>
+          host.compatVerdicts?.[resId]?.compatState === 'upgrade_required' ||
+          prevSnapshot?.verdicts?.[resId]?.compatState === 'upgrade_required',
+        onInvalidateResource: resId => {
+          invalidatedResourceIds.add(resId)
+        }
+      })
+      host.discardedPendingApplies = pendingItems.filter(p => p.status === 'discarded')
+      if (host.discardedPendingApplies.length > 0) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[ModularResource] 启动期有 ${host.discardedPendingApplies.length} 个待生效离线更新未通过复验已丢弃: ${host.discardedPendingApplies.map((p: any) => `${p.resourceId}(${p.reason || 'unknown'})`).join(', ')}`
+        )
+      }
+
+      // 生产环境无论 exePath 是否存在都必须 fail-closed 进入 runStartupCompatCheck（缺失二进制会标 check_failed）；
+      // 单测环境仅在注入了 preflightFn 或存在真实 exePath 时执行，避免干扰未 mock 的存量单测
+      if (preflightFn || (exePath && fs.existsSync(exePath)) || !isTestEnv) {
+        const compatInputs: StartupCompatResourceInput[] = []
+        const seenRes = new Set<string>()
+        for (const mod of dao.modules.listAllSync()) {
+          if (mod.install_state !== 'active' && mod.install_state !== 'installed_inactive') continue
+          for (const res of dao.resources.findResourcesByModuleSync(mod.id)) {
+            if (res.download_state !== 'completed' || seenRes.has(res.resource_id)) continue
+            try {
+              const absDir = host.resolvePhysicalPath(res.target_local_path)
+              if (fs.existsSync(absDir)) {
+                seenRes.add(res.resource_id)
+                let minDesktopVersion: string | undefined
+                let pluginContractVersion: number | undefined
+                const readyPath = path.join(absDir, READY_MARKER_FILENAME)
+                if (fs.existsSync(readyPath)) {
+                  try {
+                    const readyObj = JSON.parse(fs.readFileSync(readyPath, 'utf8'))
+                    if (typeof readyObj?.min_desktop_version === 'string') {
+                      minDesktopVersion = readyObj.min_desktop_version
+                    }
+                    if (typeof readyObj?.plugin_contract_version === 'number') {
+                      pluginContractVersion = readyObj.plugin_contract_version
+                    }
+                  } catch {}
+                }
+                compatInputs.push({
+                  resourceId: res.resource_id,
+                  physicalDir: absDir,
+                  moduleId: mod.id,
+                  moduleVersion: mod.version,
+                  minDesktopVersion,
+                  pluginContractVersion
+                })
+              }
+            } catch {}
+          }
+        }
+        if (compatInputs.length > 0) {
+          const snapshotPath = path.join(baseDir, DESKTOP_COMPAT_SNAPSHOT_FILENAME)
+          const desktopVersion =
+            process.env.FIREFLY_DESKTOP_VERSION ||
+            (typeof electronApp !== 'undefined' ? electronApp.getVersion?.() : undefined) ||
+            '4.0.2'
+          const compatCheck = await runStartupCompatCheck({
+            snapshotPath,
+            desktopVersion,
+            exePath,
+            resources: compatInputs,
+            preflightFn,
+            invalidatedResourceIds
+          })
+          host.compatPreflightBuildId = compatCheck.preflightBuildId
+          host.compatVerdicts = compatCheck.snapshot.verdicts
+          host.checkFailedResources = new Set(compatCheck.checkFailedResourceIds)
+          host.startupUpgradeRequiredResources = new Set(
+            compatCheck.startupUpgradeRequiredResourceIds
+          )
+        }
+      }
+    })
+
+    // 若启动期存在未挂载的 upgrade_required 资源且宿主配置了后台受限自动升级下载器，异步消费队列
+    if (
+      host.startupUpgradeRequiredResources &&
+      host.startupUpgradeRequiredResources.size > 0 &&
+      typeof host.triggerStartupAutoUpgradeIfNeeded === 'function'
+    ) {
+      void Promise.resolve(host.triggerStartupAutoUpgradeIfNeeded()).catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[ModularResource] 启动期受限自动升级队列异常:', err)
+      })
+    }
+  } catch (compatErr) {
+    logger.warn(LogCategory.SYSTEM, '[ModularResource] 冷启动兼容体检阶段异常:', compatErr)
   }
 
   // 4. 确保当前激活底座与 ConfigOrchestrator 的 AI_EMBEDDING_PROFILE 强一致

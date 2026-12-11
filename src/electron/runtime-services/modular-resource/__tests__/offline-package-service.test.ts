@@ -79,6 +79,7 @@ const { privateKey: TEST_ED25519_SK } = crypto.generateKeyPairSync('ed25519', {
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
 })
 import { computeResourceDirSha256 } from '../deterministic-hasher'
+import { setPreflightBatchFnForTest } from '../preflight-batch-client'
 import { omniService } from '../../system/omni-service'
 import * as visualVocabTxn from '../../system/visual-vocab-txn'
 
@@ -241,6 +242,11 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
   let fakeService: any
 
   beforeEach(() => {
+    // 历史 visual-vocab 回归用例仅 mock 了 verify-visual-vocab；注入 Spec §4.1 预检测试接缝跳过真实 omni 子进程
+    setPreflightBatchFnForTest(async req => ({
+      overallCompatState: 'current',
+      results: req.items.map(i => ({ resourceId: i.resourceId, ok: true, compatState: 'current' }))
+    }))
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'offline-bundle-test-'))
     pluginsRoot = path.join(tmpDir, 'plugins')
     fs.mkdirSync(pluginsRoot, { recursive: true })
@@ -277,6 +283,7 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
   })
 
   afterEach(() => {
+    setPreflightBatchFnForTest(null)
     execFileMockState.handler = null
     vi.restoreAllMocks()
     try {
@@ -730,9 +737,19 @@ describe('OfflinePackageService (全量离线总包导入测试)', () => {
     const pkgService = new OfflinePackageService(fakeService)
     await expect(
       pkgService.importOfflinePackage(bundlePath, {
-        rootPublicKey: testPublicKeyPem
+        rootPublicKey: testPublicKeyPem,
+        preflightFn: async req => ({
+          overallCompatState: 'incompatible',
+          results: req.items.map(i => ({
+            resourceId: i.resourceId,
+            ok: false,
+            compatState: 'incompatible',
+            diagnosticCode: 'VISUAL_VOCAB_STALE',
+            message: '当前离线插件包版本过旧，与当前软件版本不兼容，请重新下载最新版离线插件包'
+          }))
+        })
       })
-    ).rejects.toThrow(/与当前软件版本不兼容/)
+    ).rejects.toThrow(/离线包版本过旧|REDOWNLOAD_PACKAGE_REQUIRED/)
 
     // 既有目录与 DB 必须零破坏
     expect(fs.readFileSync(path.join(existingDir, 'keep-old.txt'), 'utf-8')).toBe('keep-existing')

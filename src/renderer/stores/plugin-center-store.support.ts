@@ -8,7 +8,11 @@ import {
   normalizeCapabilitySlot,
   BUILTIN_MODULE_CATALOG_META,
   BUILTIN_PLUGIN_CATALOG_META,
-  type BuiltinSharedResourceId
+  type BuiltinSharedResourceId,
+  type ModuleAutoUpgradeState,
+  type ModuleRuntimeCompatStatus,
+  type OfflineImportOutdatedResource,
+  type OfflineImportUserErrorCode
 } from '@firefly/shared'
 
 export type PluginCategory =
@@ -69,6 +73,12 @@ export interface PluginModuleItem {
   is_crashed?: boolean
   validation_status?: 'ready' | 'pending_validation' | 'pending_repair' | 'legacy'
   validation_message?: string
+  compat_status?: ModuleRuntimeCompatStatus
+  auto_upgrade_state?: ModuleAutoUpgradeState
+  compat_user_error_code?: OfflineImportUserErrorCode
+  compatState?: 'current' | 'compatible_outdated'
+  outdatedResources?: OfflineImportOutdatedResource[]
+  deferredApply?: boolean
   download_progress?: DownloadProgress
   contributes?: {
     settings?: import('@firefly/types').PluginSettingsContribution
@@ -175,7 +185,21 @@ export function getPluginErrorMessages(): Record<string, string> {
     HASH_MISMATCH: t('文件复制过程中发现损坏，已自动安全回滚'),
     SYMLINK_REJECTED: t('不支持包含快捷方式或符号链接的目录'),
     TARGET_MODULE_LOCKED: t('目标文件夹中的旧模型文件正被其他程序占用，无法覆盖'),
-    NETWORK_TIMEOUT: t('网络连接缓慢或超时，正在自动切换备用网络重试')
+    NETWORK_TIMEOUT: t('网络连接缓慢或超时，正在自动切换备用网络重试'),
+    // 离线插件导入门禁 6 态动作导向错误码（v1.9 §3.1，零黑话零诱导换底座）
+    UPDATE_DESKTOP_REQUIRED: t('当前软件版本过旧，无法使用此插件包，请先更新软件后重试。'),
+    REDOWNLOAD_PACKAGE_REQUIRED: t(
+      '该离线插件包版本已不再兼容当前软件，请重新下载最新版离线插件包后再导入。'
+    ),
+    PACKAGE_CORRUPT_OR_TAMPERED: t(
+      '离线插件包校验未通过，文件可能损坏或非官方签发，请重新获取官方安装包。'
+    ),
+    VERSION_CONFLICT_OR_ACTIVE: t(
+      '该功能组件当前正在运行或存在版本冲突，请稍后重试或重启软件后再导入。'
+    ),
+    DOWNGRADE_REJECTED: t('当前已安装更高版本的功能组件，无法直接降级导入旧版本安装包。'),
+    LOCAL_RUNTIME_UNAVAILABLE: t('本地校验服务暂时不可用，请稍后重试；如多次失败请尝试重启软件。'),
+    MODULE_UPGRADE_REQUIRED: t('当前组件版本与软件不兼容，请先更新组件后再启用。')
   }
 }
 

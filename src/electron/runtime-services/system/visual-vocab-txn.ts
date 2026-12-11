@@ -24,8 +24,14 @@ import {
   readReadyMarkerSync,
   writeReadyMarker,
   type BuiltinSharedResourceId,
+  type OfflineImportCompatState,
+  type PendingApplyMeta,
+  type PreflightItemResult,
   type ReadyMarkerPayload,
-  type ReadyVisualVocabMeta
+  type ReadyVisualVocabMeta,
+  type VisualVocabHashPolicy,
+  getOfflineImportUserErrorMessage,
+  mapDiagnosticToOfflineImportErrorCode
 } from '@firefly/shared'
 import { t } from '@app/languages'
 
@@ -34,6 +40,16 @@ const DEFAULT_VERIFY_VISUAL_VOCAB_TIMEOUT_MS = 60_000
 
 export const VISUAL_TXN_FILE_PREFIX = 'visual-txn-'
 export const VISUAL_TXN_FILE_SUFFIX = '.json'
+export const PENDING_APPLY_SUFFIX = '.pending-apply'
+export const PENDING_APPLY_META_FILENAME = '.pending-apply-meta.json'
+
+export type VerifyStagedVisualVocabResult =
+  | { isVisual: false }
+  | {
+      isVisual: true
+      compatState: OfflineImportCompatState
+      verifyRes?: VerifyVisualVocabResult
+    }
 
 export type VisualVocabTxnPhase = 'staging' | 'swapping' | 'committing_ready' | 'reloading'
 
@@ -346,8 +362,15 @@ export async function verifyStagedVisualVocabDir(params: {
   exePath?: string | null
   isPackaged?: boolean
   timeoutRetryDelayMs?: number
-}): Promise<{ isVisual: boolean; verifyRes?: VerifyVisualVocabResult }> {
+  /** 在线/离线策略隔离（默认 'strict'，仅离线导入与冷启动体检允许 'allow_outdated_offline'，v1.9 §3.3） */
+  hashPolicy?: VisualVocabHashPolicy
+  /** 可选直接消费批量预检结果，避免离线整包二次冷启子进程 */
+  preflightResult?: PreflightItemResult
+  /** 可选测试接缝：注入自定义视觉词表校验函数 (v1.9 §4.1) */
+  verifyFn?: VerifyVisualVocabFn
+}): Promise<VerifyStagedVisualVocabResult> {
   const { dirPath, resourceId, callerTag, exePath } = params
+  const hashPolicy: VisualVocabHashPolicy = params.hashPolicy ?? 'strict'
   const isVisualPlugin = isVisualVocabPluginResource(resourceId)
   const isDir = fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
   if (!isDir) {
@@ -373,8 +396,84 @@ export async function verifyStagedVisualVocabDir(params: {
     return { isVisual: false }
   }
 
+  // 分支 A：优先消费批量预检结果（避免离线整包二次冷启 Omni 子进程）
+  if (params.preflightResult) {
+    const pre = params.preflightResult
+    if (pre.compatState === 'request_invalid') {
+      throw new Error(getOfflineImportUserErrorMessage('LOCAL_RUNTIME_UNAVAILABLE'))
+    }
+    if (!pre.ok || pre.compatState === 'incompatible') {
+      const mapped = mapDiagnosticToOfflineImportErrorCode(pre.diagnosticCode)
+      throw new Error(getOfflineImportUserErrorMessage(mapped))
+    }
+    if (hashPolicy === 'strict' && pre.compatState === 'compatible_outdated') {
+      logger.error(
+        LogCategory.SYSTEM,
+        `[${callerTag}] strict 模式下拒绝 compatible_outdated 视觉词表 (${resourceId})`
+      )
+      throw new Error(
+        formatVisualVocabUserError({
+          ok: false,
+          dir: dirPath,
+          status: 'incompatible',
+          code: 'VISUAL_VOCAB_STALE'
+        })
+      )
+    }
+
+    const vMeta = getVisualVocabCatalogMeta(resourceId)
+    if (vMeta) {
+      const matrixPath = path.join(dirPath, vMeta.matrixFileName)
+      const metaPath = path.join(dirPath, vMeta.metaFileName)
+      if (!fs.existsSync(matrixPath) || !fs.existsSync(metaPath)) {
+        throw new Error(
+          formatVisualVocabUserError({
+            ok: false,
+            dir: dirPath,
+            status: 'missing',
+            code: 'ASSET_MISSING'
+          })
+        )
+      }
+      if (hashPolicy === 'strict') {
+        const actualMatrixSha = computeFileSha256Sync(matrixPath).toLowerCase()
+        const actualMetaSha = computeFileSha256Sync(metaPath).toLowerCase()
+        if (
+          actualMatrixSha !== vMeta.matrixSha256.toLowerCase() ||
+          actualMetaSha !== vMeta.metaSha256.toLowerCase()
+        ) {
+          throw new Error(
+            formatVisualVocabUserError({
+              ok: false,
+              dir: dirPath,
+              status: 'incompatible',
+              code: 'VISUAL_VOCAB_STALE'
+            })
+          )
+        }
+      }
+    }
+
+    const diskVerifyRes: VerifyVisualVocabResult = {
+      ok: true,
+      dir: dirPath,
+      encoderId: getVisualVocabEncoderId(resourceId)
+    }
+    return {
+      isVisual: true,
+      compatState: pre.compatState === 'compatible_outdated' ? 'compatible_outdated' : 'current',
+      verifyRes: diskVerifyRes
+    }
+  }
+
   let verifyRes: VerifyVisualVocabResult | undefined
-  if (exePath && fs.existsSync(exePath)) {
+  if (params.verifyFn) {
+    const expectedEncoderId = getVisualVocabEncoderId(resourceId)
+    verifyRes = await params.verifyFn(dirPath, expectedEncoderId)
+    if (!verifyRes.ok && verifyRes.code !== 'OMNI_BINARY_UNAVAILABLE') {
+      throw new Error(formatVisualVocabUserError(verifyRes))
+    }
+  } else if (exePath && fs.existsSync(exePath)) {
     const expectedEncoderId = getVisualVocabEncoderId(resourceId)
     verifyRes = await verifyVisualVocabWithOmniCli(dirPath, expectedEncoderId, {
       executablePath: exePath
@@ -430,6 +529,7 @@ export async function verifyStagedVisualVocabDir(params: {
     )
   }
 
+  let compatState: OfflineImportCompatState = 'current'
   const vMeta = getVisualVocabCatalogMeta(resourceId)
   if (vMeta) {
     const matrixPath = path.join(dirPath, vMeta.matrixFileName)
@@ -452,24 +552,173 @@ export async function verifyStagedVisualVocabDir(params: {
     const actualMetaSha = computeFileSha256Sync(metaPath).toLowerCase()
     const expectedMatrixSha = vMeta.matrixSha256.toLowerCase()
     const expectedMetaSha = vMeta.metaSha256.toLowerCase()
-    if (actualMatrixSha !== expectedMatrixSha || actualMetaSha !== expectedMetaSha) {
-      logger.error(
-        LogCategory.SYSTEM,
-        `[${callerTag}] 视觉词表哈希与当前软件目录清单不匹配，拒绝导入 (${resourceId}, dir=${dirPath}, expectedMatrix=${expectedMatrixSha.slice(0, 12)}, actualMatrix=${actualMatrixSha.slice(0, 12)}, expectedMeta=${expectedMetaSha.slice(0, 12)}, actualMeta=${actualMetaSha.slice(0, 12)})`
-      )
-      throw new Error(
-        formatVisualVocabUserError({
-          ok: false,
-          dir: dirPath,
-          status: 'incompatible',
-          code: 'VISUAL_VOCAB_STALE',
-          error: `visual_vocab_stale: expected_matrix=${expectedMatrixSha.slice(0, 12)} actual_matrix=${actualMatrixSha.slice(0, 12)} expected_meta=${expectedMetaSha.slice(0, 12)} actual_meta=${actualMetaSha.slice(0, 12)}`
-        })
-      )
+
+    if (hashPolicy === 'strict') {
+      if (actualMatrixSha !== expectedMatrixSha || actualMetaSha !== expectedMetaSha) {
+        logger.error(
+          LogCategory.SYSTEM,
+          `[${callerTag}] 视觉词表哈希与当前软件目录清单不匹配，拒绝导入 (${resourceId}, dir=${dirPath}, expectedMatrix=${expectedMatrixSha.slice(0, 12)}, actualMatrix=${actualMatrixSha.slice(0, 12)}, expectedMeta=${expectedMetaSha.slice(0, 12)}, actualMeta=${actualMetaSha.slice(0, 12)})`
+        )
+        throw new Error(
+          formatVisualVocabUserError({
+            ok: false,
+            dir: dirPath,
+            status: 'incompatible',
+            code: 'VISUAL_VOCAB_STALE',
+            error: `visual_vocab_stale: expected_matrix=${expectedMatrixSha.slice(0, 12)} actual_matrix=${actualMatrixSha.slice(0, 12)} expected_meta=${expectedMetaSha.slice(0, 12)} actual_meta=${actualMetaSha.slice(0, 12)}`
+          })
+        )
+      }
+    } else {
+      // allow_outdated_offline：单调版本方向 + 同版不可变性校验 (v1.9 §2.2)
+      let parsedMeta: Record<string, unknown>
+      try {
+        parsedMeta = JSON.parse(fs.readFileSync(metaPath, 'utf-8')) as Record<string, unknown>
+      } catch {
+        throw new Error(
+          formatVisualVocabUserError({
+            ok: false,
+            dir: dirPath,
+            status: 'corrupt',
+            code: 'ASSET_CORRUPT'
+          })
+        )
+      }
+      const schemaVersion = Number(parsedMeta.schema_version)
+      const domainOrderVersion =
+        parsedMeta.domain_order_version !== undefined ? Number(parsedMeta.domain_order_version) : 2
+      const diskDigest =
+        typeof parsedMeta.encoder_digest === 'string' ? parsedMeta.encoder_digest.toLowerCase() : ''
+      const diskBakeRevision = Number(parsedMeta.bake_revision)
+
+      if (
+        schemaVersion !== 2 ||
+        domainOrderVersion !== 2 ||
+        !diskDigest.startsWith(vMeta.encoderDigestPrefix.toLowerCase()) ||
+        !Number.isInteger(diskBakeRevision) ||
+        diskBakeRevision < vMeta.minBakeRevision
+      ) {
+        throw new Error(
+          formatVisualVocabUserError({
+            ok: false,
+            dir: dirPath,
+            status: 'incompatible',
+            code: 'VISUAL_VOCAB_STALE'
+          })
+        )
+      }
+
+      if (diskBakeRevision < vMeta.bakeRevision) {
+        compatState = 'compatible_outdated'
+      } else if (diskBakeRevision === vMeta.bakeRevision) {
+        if (actualMatrixSha !== expectedMatrixSha || actualMetaSha !== expectedMetaSha) {
+          throw new Error(
+            formatVisualVocabUserError({
+              ok: false,
+              dir: dirPath,
+              status: 'corrupt',
+              code: 'ASSET_CORRUPT'
+            })
+          )
+        }
+        compatState = 'current'
+      } else {
+        // bake_revision > expected.bakeRevision（如 Desktop 回退后保留更新词表）：预检放行视作 current
+        compatState = 'current'
+      }
     }
   }
 
-  return { isVisual: true, verifyRes: verifyRes?.ok ? verifyRes : undefined }
+  return { isVisual: true, compatState, verifyRes: verifyRes?.ok ? verifyRes : undefined }
+}
+
+// ============================================================================
+// `<destDir>.pending-apply` 延迟落盘原语 (Spec v1.9 §2.3 & §2.4 / Ticket 04)
+// ============================================================================
+
+export function getPendingApplyDir(destDir: string): string {
+  return `${destDir}${PENDING_APPLY_SUFFIX}`
+}
+
+export function isPendingApplyPath(nameOrPath: string): boolean {
+  return path.basename(nameOrPath).endsWith(PENDING_APPLY_SUFFIX)
+}
+
+export function isWindowsBusyError(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code
+  return code === 'EBUSY' || code === 'EPERM' || code === 'EACCES'
+}
+
+/**
+ * 将已验真的暂存目录保留为 `<destDir>.pending-apply`（新者覆旧，暂存期绝不修改 DB）。
+ */
+export async function stagePendingApplyDirectory(params: {
+  stagingDir: string
+  destDir: string
+  meta: PendingApplyMeta
+  renameDirFn?: (src: string, dest: string, retries?: number) => Promise<void>
+}): Promise<{ pendingDir: string }> {
+  const pendingDir = getPendingApplyDir(params.destDir)
+  const renameFn = params.renameDirFn ?? renameDirWithRetry
+
+  // 新者覆旧：先移除旧的 .pending-apply
+  if (fs.existsSync(pendingDir)) {
+    fs.rmSync(pendingDir, { recursive: true, force: true })
+  }
+
+  await renameFn(params.stagingDir, pendingDir)
+
+  const metaPayload: PendingApplyMeta = {
+    ...params.meta,
+    createdAt: params.meta.createdAt || new Date().toISOString()
+  }
+  const metaPath = path.join(pendingDir, PENDING_APPLY_META_FILENAME)
+  const tmpMetaPath = `${metaPath}.tmp-${process.pid}-${Date.now()}`
+  const fd = fs.openSync(tmpMetaPath, 'w', 0o666)
+  try {
+    fs.writeFileSync(fd, JSON.stringify(metaPayload, null, 2), 'utf-8')
+    try {
+      fs.fsyncSync(fd)
+    } catch {
+      // ignore unsupported fsync
+    }
+  } finally {
+    fs.closeSync(fd)
+  }
+  fs.renameSync(tmpMetaPath, metaPath)
+
+  return { pendingDir }
+}
+
+export function readPendingApplyMeta(pendingDir: string): PendingApplyMeta | null {
+  const metaPath = path.join(pendingDir, PENDING_APPLY_META_FILENAME)
+  if (!fs.existsSync(metaPath)) return null
+  try {
+    const parsed = JSON.parse(fs.readFileSync(metaPath, 'utf-8')) as Partial<PendingApplyMeta>
+    if (
+      !parsed ||
+      typeof parsed.resourceId !== 'string' ||
+      typeof parsed.targetVersion !== 'string' ||
+      typeof parsed.preflightBuildId !== 'string' ||
+      (parsed.hashPolicy !== 'strict' && parsed.hashPolicy !== 'allow_outdated_offline') ||
+      typeof parsed.purpose !== 'string'
+    ) {
+      return null
+    }
+    return parsed as PendingApplyMeta
+  } catch {
+    return null
+  }
+}
+
+export function discardPendingApplyDir(pendingDir: string): void {
+  if (fs.existsSync(pendingDir)) {
+    try {
+      fs.rmSync(pendingDir, { recursive: true, force: true })
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export function getVisualTxnFilePath(intentsDir: string, resourceId: string): string {
@@ -537,13 +786,21 @@ export async function commitPluginDirectoryWithTxn(params: {
   targetMode: 'install' | 'switch' | 'uninstall' | 'reconcile'
   verifyFn?: VerifyVisualVocabFn
   reloadAssetsFn?: ReloadAssetsFn
+  /** 遇 Windows EBUSY/EPERM 时允许降级保留为 `<destDir>.pending-apply`（v1.9 §2.3 & §2.4） */
+  deferOnBusy?: boolean
+  pendingApplyMeta?: PendingApplyMeta
+  /** 测试接缝：注入自定义目录重命名函数 */
+  renameDirFn?: (src: string, dest: string, retries?: number) => Promise<void>
 }): Promise<{
   ok: boolean
   rolledBack: boolean
+  deferredApply?: boolean
+  pendingDir?: string
   verifyRes?: VerifyVisualVocabResult
   error?: string
 }> {
   const { intentsDir, resourceId, sharedSubDir, stagingDir, destDir, targetMode } = params
+  const renameFn = params.renameDirFn ?? renameDirWithRetry
   const backupDir = `${destDir}.bak-${process.pid}-${Date.now()}`
   const expectedEncoderId = getVisualVocabEncoderId(resourceId)
   const isVisual = isVisualVocabPluginResource(resourceId)
@@ -609,11 +866,39 @@ export async function commitPluginDirectoryWithTxn(params: {
 
     fs.mkdirSync(path.dirname(destDir), { recursive: true })
     if (fs.existsSync(destDir)) {
-      await renameDirWithRetry(destDir, backupDir)
-      movedDestToBak = true
+      try {
+        await renameFn(destDir, backupDir)
+        movedDestToBak = true
+      } catch (busyErr: any) {
+        if (params.deferOnBusy && params.pendingApplyMeta && isWindowsBusyError(busyErr)) {
+          await writePluginReadyMarkerWithVisualVocab(stagingDir, {
+            resourceId,
+            sharedSubDir,
+            verifyRes
+          })
+          const { pendingDir } = await stagePendingApplyDirectory({
+            stagingDir,
+            destDir,
+            meta: params.pendingApplyMeta
+          })
+          removeVisualTxnRecordSync(intentsDir, resourceId)
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[VisualVocabTxn] 目录被占用 (${busyErr?.code})，已落盘延迟生效目录 ${pendingDir}，保持旧版继续运行`
+          )
+          return {
+            ok: true,
+            rolledBack: false,
+            deferredApply: true,
+            pendingDir,
+            verifyRes
+          }
+        }
+        throw busyErr
+      }
     }
 
-    await renameDirWithRetry(stagingDir, destDir)
+    await renameFn(stagingDir, destDir)
     movedStagingToDest = true
 
     // 3. 清理旁路 vocab_v.bin，按统一格式原子写入 `.ready.json`（含 `visualVocab`）

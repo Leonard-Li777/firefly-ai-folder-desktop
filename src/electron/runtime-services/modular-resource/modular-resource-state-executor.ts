@@ -166,6 +166,7 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-base'
+import { computeModuleRuntimeCompatStatus } from './compat-reconcile-coordinator'
 
 export async function mrStateExecuteUpdateModuleState(
   host: any,
@@ -216,6 +217,24 @@ export async function mrStateExecuteUpdateModuleState(
     const slot = existing.capability_slot ?? 'general'
     const policy = existing.slot_policy ?? 'multi_active'
     const isExclusive = policy === 'exclusive_required' || policy === 'exclusive_optional'
+
+    // 兼容隔离门禁：处于 upgrade_required 隔离态的模块禁止手动激活（绝不驱逐前任或破坏 DB）
+    if (host.compatVerdicts && typeof host.compatVerdicts === 'object') {
+      const boundForCompat = dao.resources
+        .findResourcesByModuleSync(moduleId)
+        .filter(r => r.download_state !== 'pending_delete')
+        .map(r => r.resource_id)
+      const modCompatStatus = computeModuleRuntimeCompatStatus({
+        moduleId,
+        requiredResourceIds: boundForCompat,
+        verdicts: host.compatVerdicts,
+        checkFailedResources: host.checkFailedResources ?? new Set<string>(),
+        pendingReloadModules: host.pendingReloadModules
+      })
+      if (modCompatStatus === 'upgrade_required') {
+        throw new Error('MODULE_UPGRADE_REQUIRED: 当前组件版本与软件不兼容，请先更新组件后再启用')
+      }
+    }
 
     // 前置物理门禁检查（未就绪绝不降级或驱逐前任）
     await host.assertModuleResourcesReadyForActivation(moduleId, existing)

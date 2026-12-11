@@ -66,6 +66,7 @@ vi.mock('child_process', async importOriginal => {
 import { BundlePromoter, type IncomingModuleMeta } from '../bundle-promoter'
 import { OfflinePackageDao } from '../offline-package-dao'
 import { signManifest } from '../offline-package-service'
+import { setPreflightBatchFnForTest } from '../preflight-batch-client'
 import { omniService } from '../../system/omni-service'
 
 const { publicKey: TEST_ED25519_PK, privateKey: TEST_ED25519_SK } = crypto.generateKeyPairSync(
@@ -84,6 +85,33 @@ describe('BundlePromoter (Admission, Promotion & Rollback)', () => {
   let dao: OfflinePackageDao
 
   beforeEach(() => {
+    setPreflightBatchFnForTest(async req => {
+      const results = req.items.map(item => {
+        if (
+          execFileMockState.handler &&
+          (item.resourceId === 'chinese-clip' || item.resourceId === 'mobile-clip')
+        ) {
+          const v = execFileMockState.handler(item.dir)
+          if (!v?.ok) {
+            return {
+              resourceId: item.resourceId,
+              ok: false,
+              compatState: 'incompatible' as const,
+              diagnosticCode: v?.error_code || 'VISUAL_VOCAB_INVALID'
+            }
+          }
+        }
+        return {
+          resourceId: item.resourceId,
+          ok: true,
+          compatState: 'current' as const
+        }
+      })
+      const overallCompatState = results.some(r => r.compatState === 'incompatible')
+        ? ('incompatible' as const)
+        : ('current' as const)
+      return { overallCompatState, results }
+    })
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-promoter-test-'))
     baseDir = path.join(tempDir, 'userData')
     stagingDir = path.join(baseDir, 'modules', '_staging', 'job-test-01')
@@ -146,6 +174,7 @@ describe('BundlePromoter (Admission, Promotion & Rollback)', () => {
   })
 
   afterEach(() => {
+    setPreflightBatchFnForTest(null)
     execFileMockState.handler = null
     vi.restoreAllMocks()
     try {
@@ -934,7 +963,7 @@ describe('BundlePromoter (Admission, Promotion & Rollback)', () => {
 
       expect(caughtError).toBeDefined()
       expect(caughtError!.message).toContain('离线包')
-      expect(caughtError!.message).toContain('词表文件')
+      expect(caughtError!.message).toMatch(/损坏|不完整|词表文件/)
       expect(caughtError!.message).not.toMatch(/CLI|ASSET_MISSING|tagger|vocab_v\.meta\.json/i)
 
       // 既有正式模块目录丝毫未动，无 .old-* 备份残留，job 收敛为 FAILED

@@ -848,49 +848,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
             moduleId: '',
             capabilitySlot: 'general'
           }
-          const diskReady = !meta.visualVocabMeta ? readReadyMarkerSync(item.physicalDir) : null
-          let effectiveVisualVocabMeta = meta.visualVocabMeta
-          if (
-            !effectiveVisualVocabMeta &&
-            diskReady?.visualVocab?.matrixSha256 &&
-            diskReady?.visualVocab?.metaSha256
-          ) {
-            const diskMetaPath = path.join(item.physicalDir, 'vocab_v.meta.json')
-            if (fs.existsSync(diskMetaPath)) {
-              try {
-                const parsedMeta = JSON.parse(fs.readFileSync(diskMetaPath, 'utf-8')) as Record<
-                  string,
-                  any
-                >
-                const digest =
-                  typeof parsedMeta.encoder_digest === 'string'
-                    ? parsedMeta.encoder_digest.trim()
-                    : ''
-                const entryCount = Array.isArray(parsedMeta.entries)
-                  ? parsedMeta.entries.length
-                  : typeof parsedMeta.entry_count === 'number'
-                    ? parsedMeta.entry_count
-                    : 0
-                if (digest.length >= 16 && entryCount > 0) {
-                  effectiveVisualVocabMeta = {
-                    matrixFileName: 'vocab_v.f16',
-                    metaFileName: 'vocab_v.meta.json',
-                    version: diskReady.visualVocab.pluginVersion || parsedMeta.version || '2.0.0',
-                    schemaVersion: 2 as const,
-                    bakeRevision:
-                      diskReady.visualVocab.bakeRevision ?? parsedMeta.bake_revision ?? 1,
-                    encoderDigestPrefix: digest.slice(0, 16),
-                    matrixSha256: diskReady.visualVocab.matrixSha256,
-                    metaSha256: diskReady.visualVocab.metaSha256,
-                    entryCount,
-                    embedDim: 512 as const
-                  }
-                }
-              } catch {
-                // 忽略畸形 vocab_v.meta.json，交由后续运行时对账处理
-              }
-            }
-          }
+          // 视觉词库元数据严格由 BUILTIN_PLUGIN_CATALOG_META 单一事实源提供（禁止磁盘 .ready.json 伪造 minBakeRevision=1 放行）
+          const effectiveVisualVocabMeta = meta.visualVocabMeta
           mountsRecord[item.resourceId] = {
             resourceId: item.resourceId,
             moduleId: modInfo.moduleId,
@@ -942,7 +901,11 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         strict: true,
         mounts: mountsRecord
       }
-      await fs.promises.writeFile(tmpManifestPath, JSON.stringify(manifestPayload, null, 2), 'utf-8')
+      await fs.promises.writeFile(
+        tmpManifestPath,
+        JSON.stringify(manifestPayload, null, 2),
+        'utf-8'
+      )
       await fs.promises.rename(tmpManifestPath, manifestAbsPath)
 
       mountManifestPath = manifestAbsPath
