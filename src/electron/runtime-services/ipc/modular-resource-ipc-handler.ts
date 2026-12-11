@@ -14,6 +14,7 @@ import { ipcMain, BrowserWindow, dialog, app } from 'electron'
 import { promises as fsp } from 'fs'
 import * as path from 'path'
 import { logger, LogCategory } from '@firefly/shared'
+import { toOfflineImportRejection } from '../modular-resource/offline-package-base'
 import { existsAsync, readdirTyped } from '../../infra/fs'
 import { isE2EMode } from '../e2e/e2e-gate'
 import { ProbeBridgeService } from '../e2e/probe-bridge'
@@ -452,7 +453,8 @@ export function registerModularResourceIpcHandlers(
         })
       } catch (err: any) {
         logger.error(LogCategory.MAIN, '[ModularResourceIPC] import-offline-package 失败:', err)
-        throw err
+        const rejection = toOfflineImportRejection(err)
+        throw new Error(`[${rejection.userErrorCode}] ${rejection.userMessage}`)
       }
     }
   )

@@ -174,6 +174,7 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
+import { computeModuleRuntimeCompatStatus } from './compat-reconcile-coordinator'
 
 /**
  * 同步执行目录元数据更新（确保 DEFAULT_CATALOG_SEEDS 全量模块落地）
@@ -1004,6 +1005,43 @@ export function mrCatalogBuildModuleView(
     }
   }
 
+  let compatStatus: BuiltinModuleView['compat_status']
+  let compatUserErrorCode: BuiltinModuleView['compat_user_error_code']
+  let autoUpgradeState: BuiltinModuleView['auto_upgrade_state']
+  if (
+    resources.length > 0 &&
+    (host.compatVerdicts || host.checkFailedResources || host.pendingReloadModules)
+  ) {
+    const reqIds = resources
+      .filter((r: any) => r.download_state !== 'pending_delete')
+      .map((r: any) => r.resource_id)
+    compatStatus = computeModuleRuntimeCompatStatus({
+      moduleId: record.id,
+      requiredResourceIds: reqIds,
+      verdicts: host.compatVerdicts ?? {},
+      checkFailedResources: host.checkFailedResources ?? new Set<string>(),
+      pendingReloadModules: host.pendingReloadModules
+    })
+    if (compatStatus === 'upgrade_required' && host.compatVerdicts) {
+      const firstBad = reqIds.find(
+        (r: string) => host.compatVerdicts[r]?.compatState === 'upgrade_required'
+      )
+      const userErr = firstBad ? host.compatVerdicts[firstBad]?.userErrorCode : undefined
+      if (userErr) {
+        compatUserErrorCode = userErr
+      }
+    }
+    if (host.autoUpgradeStates instanceof Map) {
+      for (const r of reqIds) {
+        const st = host.autoUpgradeStates.get(r)
+        if (st) {
+          autoUpgradeState = st
+          break
+        }
+      }
+    }
+  }
+
   return {
     ...record,
     install_state: effectiveInstallState,
@@ -1012,12 +1050,15 @@ export function mrCatalogBuildModuleView(
     icon,
     is_running: isRunning,
     is_usable: isUsable,
-    can_activate: canActivate,
+    can_activate: canActivate && compatStatus !== 'upgrade_required',
     can_install: canInstall,
     can_uninstall: canUninstall,
     hold_reasons: holdReasons,
     ...(validationStatus ? { validation_status: validationStatus } : {}),
     ...(validationMessage ? { validation_message: validationMessage } : {}),
+    ...(compatStatus ? { compat_status: compatStatus } : {}),
+    ...(autoUpgradeState ? { auto_upgrade_state: autoUpgradeState } : {}),
+    ...(compatUserErrorCode ? { compat_user_error_code: compatUserErrorCode } : {}),
     resources,
     ...(contributes ? { contributes } : {}),
     ...(downloadProgress ? { download_progress: downloadProgress } : {})

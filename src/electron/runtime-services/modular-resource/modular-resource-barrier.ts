@@ -167,6 +167,7 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
+import { filterMountableResourcesAcyclic } from './compat-reconcile-coordinator'
 
 /**
  * 冷启动纯异步快路径门禁 Barrier (Spec §2.3.4, §2.6)
@@ -672,14 +673,41 @@ export function mrBarrierGetMountableResourcesSnapshot(host: any): Array<
   const activeModules = dao.modules.findActiveSync()
   const activeResourceIds = new Set<string>()
   const resMap = new Map<string, ResourceDownloadRecord>()
+  const activeModuleDeps: Array<{ moduleId: string; requiredResourceIds: string[] }> = []
 
   for (const mod of activeModules) {
+    const reqIds: string[] = []
     for (const res of dao.resources.findResourcesByModuleSync(mod.id)) {
       if (res.download_state !== 'pending_delete') {
         activeResourceIds.add(res.resource_id)
         resMap.set(res.resource_id, res)
+        reqIds.push(res.resource_id)
       }
     }
+    activeModuleDeps.push({ moduleId: mod.id, requiredResourceIds: reqIds })
+  }
+
+  // 两步无环减法白名单过滤（v1.9 §2.3 Step 6）：mountable = valid_verdicts \ check_failed
+  let compatAllowedSet: Set<string> | null = null
+  const verdicts = host.compatVerdicts as Record<string, any> | undefined
+  const checkFailed = host.checkFailedResources as Set<string> | undefined
+  if ((verdicts && Object.keys(verdicts).length > 0) || (checkFailed && checkFailed.size > 0)) {
+    const effectiveVerdicts: Record<string, any> = { ...(verdicts ?? {}) }
+    for (const r of activeResourceIds) {
+      if (!effectiveVerdicts[r]) {
+        effectiveVerdicts[r] = {
+          compatState: 'current',
+          fingerprint: 'implicit',
+          updatedAt: ''
+        }
+      }
+    }
+    const filtered = filterMountableResourcesAcyclic({
+      activeModules: activeModuleDeps,
+      verdicts: effectiveVerdicts,
+      checkFailedResources: checkFailed ?? new Set<string>()
+    })
+    compatAllowedSet = filtered.mountableResourceIds
   }
 
   const result: Array<
@@ -689,6 +717,9 @@ export function mrBarrierGetMountableResourcesSnapshot(host: any): Array<
   > = []
 
   for (const resId of activeResourceIds) {
+    if (compatAllowedSet && !compatAllowedSet.has(resId)) {
+      continue
+    }
     if (host.repairPendingResources.has(resId) || host.unknownResources.has(resId)) {
       continue
     }

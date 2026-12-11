@@ -57,6 +57,12 @@ export interface PluginListItemProps {
   onUninstall?: (id: string) => void
   onConfigure?: (id: string) => void
   onRestart?: (id: string) => void
+  /** 兼容隔离态双入口：导入新版离线插件包 */
+  onImportOfflinePackage?: () => void
+  /** 兼容隔离态双入口：重试在线更新 */
+  onRetryOnlineUpdate?: (id: string) => void
+  /** 自检未完成手动重试 */
+  onRetryCompatCheck?: (id: string) => void
   className?: string
 }
 
@@ -137,6 +143,9 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
   onUninstall,
   onConfigure,
   onRestart,
+  onImportOfflinePackage,
+  onRetryOnlineUpdate,
+  onRetryCompatCheck,
   className
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
@@ -383,6 +392,114 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed break-words">
               {localizedDisplay.description}
             </p>
+
+            {/* 兼容态与自动升级提示区（v1.9 §3.5 / Ticket 08，零黑话、非阻断、双入口兜底） */}
+            {(module.auto_upgrade_state === 'queued' ||
+              module.auto_upgrade_state === 'downloading' ||
+              module.auto_upgrade_state === 'validating' ||
+              module.auto_upgrade_state === 'swapping') && (
+              <div
+                data-testid="compat-auto-upgrading-notice"
+                className="mt-1.5 flex items-center gap-1.5 text-[11px] text-blue-600 dark:text-blue-400"
+              >
+                <RefreshCw className="w-3 h-3 animate-spin shrink-0" />
+                <span>{t('软件已更新，正在自动升级配套 AI 能力组件…')}</span>
+              </div>
+            )}
+
+            {module.auto_upgrade_state === 'pending_reload' && (
+              <div
+                data-testid="compat-pending-reload-notice"
+                className="mt-1.5 text-[11px] text-blue-600 dark:text-blue-400"
+              >
+                {t('组件已更新，重启后生效')}
+              </div>
+            )}
+
+            {module.auto_upgrade_state !== 'queued' &&
+              module.auto_upgrade_state !== 'downloading' &&
+              module.auto_upgrade_state !== 'validating' &&
+              module.auto_upgrade_state !== 'swapping' &&
+              module.auto_upgrade_state !== 'pending_reload' &&
+              module.compat_status === 'compatible_outdated' && (
+                <div
+                  data-testid="compat-outdated-notice"
+                  className="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400"
+                >
+                  {t('已导入兼容旧版功能组件，可正常使用；联网后可更新最新资源')}
+                </div>
+              )}
+
+            {module.auto_upgrade_state !== 'queued' &&
+              module.auto_upgrade_state !== 'downloading' &&
+              module.auto_upgrade_state !== 'validating' &&
+              module.auto_upgrade_state !== 'swapping' &&
+              module.auto_upgrade_state !== 'pending_reload' &&
+              module.compat_status === 'check_failed' && (
+                <div
+                  data-testid="compat-check-failed-notice"
+                  className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-amber-600 dark:text-amber-400"
+                >
+                  <span>{t('自检未完成，请稍后重试')}</span>
+                  {onRetryCompatCheck && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      data-testid="compat-check-failed-retry-btn"
+                      onClick={() => onRetryCompatCheck(module.id)}
+                      className="h-6 px-2 text-[11px] cursor-pointer"
+                    >
+                      {t('重新自检')}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+            {module.auto_upgrade_state !== 'queued' &&
+              module.auto_upgrade_state !== 'downloading' &&
+              module.auto_upgrade_state !== 'validating' &&
+              module.auto_upgrade_state !== 'swapping' &&
+              module.auto_upgrade_state !== 'pending_reload' &&
+              module.compat_status === 'upgrade_required' && (
+                <div
+                  data-testid="compat-upgrade-required-notice"
+                  className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-amber-700 dark:text-amber-400"
+                >
+                  <span>
+                    {module.compat_user_error_code === 'UPDATE_DESKTOP_REQUIRED'
+                      ? t('当前软件版本过旧，请先更新软件后再使用此功能组件')
+                      : t('当前组件需要更新后才能正常使用，请重试在线更新或导入新版离线插件包')}
+                  </span>
+                  {module.compat_user_error_code !== 'UPDATE_DESKTOP_REQUIRED' && (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        data-testid="compat-retry-online-update-btn"
+                        onClick={() =>
+                          onRetryOnlineUpdate
+                            ? onRetryOnlineUpdate(module.id)
+                            : onInstall?.(module.id)
+                        }
+                        className="h-6 px-2 text-[11px] cursor-pointer"
+                      >
+                        {t('重试在线更新')}
+                      </Button>
+                      {onImportOfflinePackage && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          data-testid="compat-import-offline-btn"
+                          onClick={() => onImportOfflinePackage()}
+                          className="h-6 px-2 text-[11px] cursor-pointer"
+                        >
+                          {t('导入新版离线插件包')}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
             {/* 核心字段：运行门槛（能不能跑得起）+ 安装包总体积 + 已安装视图槽位归属 */}
             <div className="flex items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground/80 pt-1 flex-wrap">

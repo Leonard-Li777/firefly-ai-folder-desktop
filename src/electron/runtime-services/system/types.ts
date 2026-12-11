@@ -85,6 +85,11 @@ export interface ModuleDownloadProgressEvent {
 }
 
 import type {
+  ModuleRuntimeCompatStatus,
+  ModuleAutoUpgradeState,
+  OfflineImportUserErrorCode
+} from '@firefly/shared'
+import type {
   BuiltinModuleRecord,
   ResourceDownloadRecord
 } from '../database/dao/modular-resource-dao'
@@ -101,6 +106,9 @@ export interface BuiltinModuleView extends BuiltinModuleRecord {
   hold_reasons?: string[]
   validation_status?: 'ready' | 'pending_validation' | 'pending_repair' | 'legacy'
   validation_message?: string
+  compat_status?: ModuleRuntimeCompatStatus
+  auto_upgrade_state?: ModuleAutoUpgradeState
+  compat_user_error_code?: OfflineImportUserErrorCode
   resources: ResourceDownloadRecord[]
   download_progress?: {
     percentage: number

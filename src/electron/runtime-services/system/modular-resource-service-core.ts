@@ -9,126 +9,128 @@
  */
 
 import * as path from 'path'
+import { BUILTIN_PLUGIN_CATALOG_META, type BuiltinSharedResourceId } from '@firefly/shared'
 import {
-BUILTIN_PLUGIN_CATALOG_META,type BuiltinSharedResourceId
-} from '@firefly/shared'
-import {
-type BuiltinModuleRecord,
-type ResourceDownloadRecord,type PluginCapabilitySlot,
-type SlotPolicy,
-type BackendType,
-type EmbeddingEpochRecord
+  type BuiltinModuleRecord,
+  type ResourceDownloadRecord,
+  type PluginCapabilitySlot,
+  type SlotPolicy,
+  type BackendType,
+  type EmbeddingEpochRecord
 } from '../database/dao/modular-resource-dao'
-import {
-type PendingDeletionItem
-} from '../modular-resource'
+import { type PendingDeletionItem } from '../modular-resource'
 import { ModuleSizeCalculator } from '../modular-resource/module-size-calculator'
+import { type VerifiedDownloadResult } from './file-download-service'
 import {
-type VerifiedDownloadResult
-} from './file-download-service'
-import {
-validatePluginDirectory,
-probeDirectoryWritableAndSpace,
-getDiskFreeSpace,
-ModularResourceError,
-RESERVED_DEVICE_REG,
-isReservedDeviceName,
-resolvePhysicalPath
+  validatePluginDirectory,
+  probeDirectoryWritableAndSpace,
+  getDiskFreeSpace,
+  ModularResourceError,
+  RESERVED_DEVICE_REG,
+  isReservedDeviceName,
+  resolvePhysicalPath
 } from './plugin-dir-validator'
 import {
-dirMigrationCoordinator,
-DirMigrationCoordinator,
-type DirMigrationProgressPayload
+  dirMigrationCoordinator,
+  DirMigrationCoordinator,
+  type DirMigrationProgressPayload
 } from './dir-migration-coordinator'
 import type {
-DirRuntimePhase,
-PluginDirErrorCode,
-PluginDirInfo,
-ValidatePluginDirResult
+  DirRuntimePhase,
+  PluginDirErrorCode,
+  PluginDirInfo,
+  ValidatePluginDirResult
 } from '@firefly/types/config-types'
 
 // ─── 目录种子 / 运行时拓扑协调器 / 共享类型：单一事实源移至独立子文件，本文件复用 ───
 import type {
-CatalogResourceSpec,
-CatalogModuleEntry,
-ModuleDownloadProgressEvent,
-BuiltinModuleView,ResourceValidationEntry,
-FastReadyBarrierResult,
-TopologyChangeNotificationOptions
+  CatalogResourceSpec,
+  CatalogModuleEntry,
+  ModuleDownloadProgressEvent,
+  BuiltinModuleView,
+  ResourceValidationEntry,
+  FastReadyBarrierResult,
+  TopologyChangeNotificationOptions
 } from './types'
 import { emitRuntimeContextChange } from './workspace-runtime-context-bus'
 import {
-mrStateSyncCpuEngineStateToConfig,
-mrStateSyncEmbeddingProfileToConfig,
-mrStateExecuteUpdateModuleState
+  mrStateSyncCpuEngineStateToConfig,
+  mrStateSyncEmbeddingProfileToConfig,
+  mrStateExecuteUpdateModuleState
 } from '../modular-resource/modular-resource-state-executor'
 import {
-mrInstallerUninstallModule,
-mrInstallerFindReadyBackupModulesSync,
-mrInstallerAssertModuleResourcesReadyForActivation,
-mrInstallerStopOmniProcessForUninstall,
-mrInstallerDownloadAndInstallSingleResource,
-mrInstallerProcessBackgroundInstallQueue,
-mrInstallerEnqueueBackgroundInstalls,
-mrInstallerInstallModule
+  mrInstallerUninstallModule,
+  mrInstallerFindReadyBackupModulesSync,
+  mrInstallerAssertModuleResourcesReadyForActivation,
+  mrInstallerStopOmniProcessForUninstall,
+  mrInstallerDownloadAndInstallSingleResource,
+  mrInstallerProcessBackgroundInstallQueue,
+  mrInstallerEnqueueBackgroundInstalls,
+  mrInstallerInstallModule
 } from '../modular-resource/modular-resource-installer'
 import {
-mrCatalogResolveModuleResourceSpecs,
-mrCatalogBuildModuleView,
-mrCatalogSyncCatalogSync,
-mrCatalogTriggerCompanionBackfill,
-mrCatalogIsClassicEngineCoreReady,
-mrCatalogReconcileBuiltinModuleBindingsSync,
-mrCatalogRebuildBuiltinModulesTableForGenesisDrift,
-mrCatalogIsBuiltinModulesCategoryGateDrifted,
-mrCatalogEnsureDefaultSeeds
+  mrCatalogResolveModuleResourceSpecs,
+  mrCatalogBuildModuleView,
+  mrCatalogSyncCatalogSync,
+  mrCatalogTriggerCompanionBackfill,
+  mrCatalogIsClassicEngineCoreReady,
+  mrCatalogReconcileBuiltinModuleBindingsSync,
+  mrCatalogRebuildBuiltinModulesTableForGenesisDrift,
+  mrCatalogIsBuiltinModulesCategoryGateDrifted,
+  mrCatalogEnsureDefaultSeeds
 } from '../modular-resource/modular-resource-catalog'
 import {
-mrBarrierNotifyRuntimePluginTopologyChanged,
-mrBarrierGetMountableResourcesSnapshot,
-mrBarrierProcessBackgroundVerification,
-mrBarrierScheduleBackgroundFullVerification,
-mrBarrierRunFastReadyBarrier
+  mrBarrierNotifyRuntimePluginTopologyChanged,
+  mrBarrierGetMountableResourcesSnapshot,
+  mrBarrierProcessBackgroundVerification,
+  mrBarrierScheduleBackgroundFullVerification,
+  mrBarrierRunFastReadyBarrier
 } from '../modular-resource/modular-resource-barrier'
 import {
-mrPreflightCheckL2LocalPresetPreflight,
-mrPreflightIsolateCorruptDirectory,
-mrPreflightCheckL1TargetDirPreflight,
-mrPreflightLoadResourceBom,
-mrPreflightLoadBomFilesForResource,
-mrPreflightGetCandidateBomPaths,
-mrPreflightEnsureVerified
+  mrPreflightCheckL2LocalPresetPreflight,
+  mrPreflightIsolateCorruptDirectory,
+  mrPreflightCheckL1TargetDirPreflight,
+  mrPreflightLoadResourceBom,
+  mrPreflightLoadBomFilesForResource,
+  mrPreflightGetCandidateBomPaths,
+  mrPreflightEnsureVerified
 } from '../modular-resource/modular-resource-preflight'
 import {
-mrDirCleanupOldPluginDirectory,
-mrDirCancelDirMigration,
-mrDirApplyInitialPluginDirectory,
-mrDirChangePluginDirectory,
-mrDirGetPluginDirInfo,
-mrDirValidatePluginDir
+  mrDirCleanupOldPluginDirectory,
+  mrDirCancelDirMigration,
+  mrDirApplyInitialPluginDirectory,
+  mrDirChangePluginDirectory,
+  mrDirGetPluginDirInfo,
+  mrDirValidatePluginDir
 } from '../modular-resource/modular-resource-dir-manager'
+import { mrReconcileReconcileOnStartup } from '../modular-resource/modular-resource-reconcile'
 import {
-mrReconcileReconcileOnStartup
-} from '../modular-resource/modular-resource-reconcile'
-import {
-mrQueryGetModule,
-mrQueryGetActiveModuleBySlot,
-mrQueryDeactivateModule,
-mrQueryActivateModule,
-mrQueryListModules,
-mrQuerySyncCatalog
+  mrQueryGetModule,
+  mrQueryGetActiveModuleBySlot,
+  mrQueryDeactivateModule,
+  mrQueryActivateModule,
+  mrQueryListModules,
+  mrQuerySyncCatalog
 } from '../modular-resource/modular-resource-queries'
 
 import type { IModularResourceService } from '../modular-resource/modular-resource-types'
 import {
-mrOfflineExportOfflineBundle,
-mrOfflineExportOfflinePackage,
-mrOfflineRequestRestart,
-mrOfflineHasPendingTombstones,
-mrOfflineGetPendingTombstones
+  mrOfflineExportOfflineBundle,
+  mrOfflineExportOfflinePackage,
+  mrOfflineRequestRestart,
+  mrOfflineHasPendingTombstones,
+  mrOfflineGetPendingTombstones
 } from '../modular-resource/modular-resource-offline'
+import {
+  DESKTOP_COMPAT_SNAPSHOT_FILENAME,
+  applyRuntimeEngineStatusWriteback,
+  computeModuleRuntimeCompatStatus,
+  readDesktopCompatSnapshot,
+  runStartupAutoUpgradeQueue,
+  type EngineStatusCompatTelemetry,
+  type AutoUpgradeResourceOutcome
+} from '../modular-resource/compat-reconcile-coordinator'
 import { ModularResourceServiceBase } from './modular-resource-service-base'
-
 
 export type { PluginCapabilitySlot, SlotPolicy, BackendType, EmbeddingEpochRecord }
 
@@ -152,10 +154,19 @@ export type {
   DirMigrationProgressPayload
 }
 export type { IModularResourceService } from '../modular-resource/modular-resource-types'
-export { mapTaskStatesToModuleState, LEGACY_HEAL_MARKER_FILENAME, hasAnyReadyMarkerFile, resolveSharedSubDir, parseExclusiveSlotsFromIndexSql } from './modular-resource-service-base'
+export {
+  mapTaskStatesToModuleState,
+  LEGACY_HEAL_MARKER_FILENAME,
+  hasAnyReadyMarkerFile,
+  resolveSharedSubDir,
+  parseExclusiveSlotsFromIndexSql
+} from './modular-resource-service-base'
 export type { ModularResourceServiceOptions } from './modular-resource-service-base'
 
-export class ModularResourceService extends ModularResourceServiceBase implements IModularResourceService {
+export class ModularResourceService
+  extends ModularResourceServiceBase
+  implements IModularResourceService
+{
   private static instance: ModularResourceService | null = null
 
   static getInstance(): ModularResourceService {
@@ -813,6 +824,79 @@ export class ModularResourceService extends ModularResourceServiceBase implement
     return mrStateSyncCpuEngineStateToConfig(this, active)
   }
 
+  /**
+   * 消费运行期 /api/v1/engine/status 遥测并分级写回兼容状态（v1.9 §2.3 & §3.4）
+   */
+  public async applyEngineStatusCompatWriteback(
+    telemetry: EngineStatusCompatTelemetry
+  ): Promise<void> {
+    const self = this as any
+    if (!self.compatVerdicts) self.compatVerdicts = {}
+    if (!self.checkFailedResources) self.checkFailedResources = new Set<string>()
+    const snapshotPath = path.join(this.getBaseDir(), DESKTOP_COMPAT_SNAPSHOT_FILENAME)
+    const buildId = self.compatPreflightBuildId || 'runtime'
+    const res = await applyRuntimeEngineStatusWriteback({
+      telemetry,
+      snapshotPath,
+      preflightBuildId: buildId,
+      resolveResourceDir: (resourceId: string) => {
+        try {
+          const rec = this.getDao().resources.findByIdSync(resourceId)
+          return rec?.target_local_path ? this.resolvePhysicalPath(rec.target_local_path) : null
+        } catch {
+          return null
+        }
+      },
+      checkFailedResources: self.checkFailedResources
+    })
+    if (res.persistedUpgradeRequired.length > 0) {
+      const updatedSnap = readDesktopCompatSnapshot(snapshotPath)
+      if (updatedSnap?.verdicts) {
+        self.compatVerdicts = updatedSnap.verdicts
+      }
+    }
+  }
+
+  /**
+   * 消费启动期未挂载的 upgrade_required 资源受限自动升级队列（v1.9 §2.3）
+   */
+  public async triggerStartupAutoUpgradeIfNeeded(): Promise<AutoUpgradeResourceOutcome[]> {
+    const self = this as any
+    const upgradeIds: string[] = Array.from(self.startupUpgradeRequiredResources ?? [])
+    if (upgradeIds.length === 0 || typeof self.autoUpgradeDownloadToStagingFn !== 'function') {
+      return []
+    }
+    if (!self.checkFailedResources) self.checkFailedResources = new Set<string>()
+    if (!self.pendingReloadModules) self.pendingReloadModules = new Set<string>()
+    if (!self.blockedUpgradeResources) self.blockedUpgradeResources = new Set<string>()
+    if (!self.autoUpgradeStates) self.autoUpgradeStates = new Map<string, string>()
+
+    const snapshotPath = path.join(this.getBaseDir(), DESKTOP_COMPAT_SNAPSHOT_FILENAME)
+    const outcomes = await runStartupAutoUpgradeQueue({
+      startupUpgradeRequiredResourceIds: upgradeIds,
+      snapshotPath,
+      preflightBuildId: self.compatPreflightBuildId || 'runtime',
+      checkFailedResources: self.checkFailedResources,
+      pendingReloadModules: self.pendingReloadModules,
+      blockedResources: self.blockedUpgradeResources,
+      downloadToStagingFn: self.autoUpgradeDownloadToStagingFn,
+      preflightFn: self.compatPreflightFn,
+      onStateChange: (resId, state) => {
+        self.autoUpgradeStates.set(resId, state)
+      }
+    })
+    for (const o of outcomes) {
+      if (
+        o.status === 'upgraded' ||
+        o.status === 'pending_reload' ||
+        o.status === 'deferred_apply'
+      ) {
+        self.startupUpgradeRequiredResources?.delete(o.resourceId)
+      }
+    }
+    return outcomes
+  }
+
   async importOfflinePackage(
     archivePath: string,
     options?: {
@@ -827,11 +911,35 @@ export class ModularResourceService extends ModularResourceServiceBase implement
     }
   ): Promise<BuiltinModuleView> {
     this.ensureDefaultSeeds()
-    const result = await this.offlinePackageService.importOfflinePackage(archivePath, options)
+    const self = this as any
+    const result = await this.offlinePackageService.importOfflinePackage(archivePath, {
+      ...options,
+      preflightBuildId: self.compatPreflightBuildId,
+      getModuleCompatStatus: (modId: string) => {
+        const dao = this.getDao()
+        const reqIds = dao.resources
+          .findResourcesByModuleSync(modId)
+          .filter(r => r.download_state !== 'pending_delete')
+          .map(r => r.resource_id)
+        return computeModuleRuntimeCompatStatus({
+          moduleId: modId,
+          requiredResourceIds: reqIds,
+          verdicts: self.compatVerdicts ?? {},
+          checkFailedResources: self.checkFailedResources ?? new Set<string>(),
+          pendingReloadModules: self.pendingReloadModules ?? new Set<string>()
+        })
+      },
+      onResourceCommitted: (resId: string) => {
+        if (self.compatVerdicts) {
+          delete self.compatVerdicts[resId]
+        }
+        self.checkFailedResources?.delete(resId)
+        self.startupUpgradeRequiredResources?.delete(resId)
+      }
+    })
     this.persistOnboardingStateIfStaging()
     return result
   }
 }
-
 
 export const modularResourceService = ModularResourceService.getInstance()

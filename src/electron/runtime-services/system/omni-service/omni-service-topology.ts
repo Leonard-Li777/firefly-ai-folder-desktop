@@ -289,6 +289,20 @@ export async function omniLauncherVerifyMountManifestStatusAttempt(
         return { ok: false, error: `Omni 挂载清单校验报错: ${mm.error}`, statusData: data }
       }
 
+      // 将 /api/v1/engine/status 的 mountManifest / visualVocab 遥测分级写回兼容状态（v1.9 §2.3 & §3.4）
+      try {
+        const { modularResourceService } = await import('../modular-resource-service-core')
+        await modularResourceService.applyEngineStatusCompatWriteback({
+          mountManifest: {
+            mountedResources: Array.isArray(mm.activeResourceIds) ? mm.activeResourceIds : [],
+            rejectedMounts: Array.isArray(mm.rejectedMounts) ? mm.rejectedMounts : []
+          },
+          visualVocab: data?.visualVocab
+        })
+      } catch (wbErr) {
+        logger.warn(LogCategory.SYSTEM, '[OmniService] 运行期兼容遥测写回异常（忽略）:', wbErr)
+      }
+
       const actualActiveSet = new Set<string>(
         Array.isArray(mm.activeResourceIds) ? mm.activeResourceIds : []
       )

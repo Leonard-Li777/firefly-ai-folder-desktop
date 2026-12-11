@@ -21,7 +21,13 @@ import {
   SecurityViolationError,
   normalizeCapabilitySlot,
   DESKTOP_PLUGIN_CONTRACT_RANGE,
-  evaluatePluginCompatibility
+  BUILTIN_PLUGIN_CATALOG_META,
+  compareSemver,
+  evaluatePluginCompatibility,
+  getOfflineImportUserErrorMessage,
+  mapPluginCompatCodeToUserErrorCode,
+  type ModuleRuntimeCompatStatus,
+  type OfflineImportOutdatedResource
 } from '@firefly/shared'
 import { omniService } from '../system/omni-service'
 import type { BuiltinModuleView } from '../system/modular-resource-service'
@@ -30,6 +36,7 @@ import { fileDownloadService, safeResolveZipEntry } from '../system/file-downloa
 import { existsAsync, mkdirp } from '../../infra/fs'
 import { ResourceIoDispatcher } from './bundle-extractor-dispatcher'
 import type { BundleManifest } from './offline-bundle-exporter'
+import type { PreflightBatchFn } from './preflight-batch-client'
 import {
   OfflinePackageServiceBase,
   ROOT_ED25519_PK,
@@ -47,8 +54,38 @@ export {
   ZipSlipSecurityError,
   signManifest,
   verifyManifestSignature,
-  computeFileSha256
+  computeFileSha256,
+  toOfflineImportRejection
 } from './offline-package-base'
+
+export interface OfflineImportModuleView extends BuiltinModuleView {
+  compatState?: 'current' | 'compatible_outdated'
+  outdatedResources?: OfflineImportOutdatedResource[]
+  deferredApply?: boolean
+}
+
+export interface OfflineImportOptions {
+  rootPublicKey?: string
+  preferredEngineId?: string
+  autoActivateModuleIds?: string[]
+  /** 测试接缝：注入批量预检执行器 (v1.9 §4.1) */
+  preflightFn?: PreflightBatchFn
+  /** 当前模块运行时兼容态查询（用于放行 compatible_outdated / upgrade_required 替换） */
+  getModuleCompatStatus?: (moduleId: string) => ModuleRuntimeCompatStatus | undefined
+  /** Windows EBUSY 时落盘 pending-apply 的构建指纹 */
+  preflightBuildId?: string
+  /** 资产落盘后回调，用于同临界区显式 invalidate(resourceId) */
+  onResourceCommitted?: (resourceId: string) => void
+  /** 测试接缝：覆盖桌面端插件契约区间（用于单测 PLUGIN_CONTRACT_TOO_OLD 边界） */
+  contractRange?: { min: number; max: number }
+  /** 测试接缝：覆盖目录重命名以模拟 Windows EBUSY/EPERM */
+  renameDirFn?: (src: string, dst: string) => Promise<void>
+  onProgress?: (event: {
+    stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+    fileName: string
+    percentage: number
+  }) => void
+}
 export type { OfflinePackageManifest, IOfflinePackageHostService } from './offline-package-base'
 
 export class OfflinePackageService extends OfflinePackageServiceBase {
@@ -99,22 +136,92 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
   }
 
   /**
+   * Layer 1 零解压快速兼容校验（Phase 0.5，<= 100ms 零磁盘写入）：
+   * 1. evaluatePluginCompatibility 精确方向码分流（TOO_OLD -> REDOWNLOAD_PACKAGE_REQUIRED，TOO_NEW/DESKTOP -> UPDATE_DESKTOP_REQUIRED）
+   * 2. 内置目录 minCompatiblePluginVersion 下限校验
+   * 3. 本地高版本健康态降级拦截（DOWNGRADE_REJECTED；upgrade_required 允许修复降级）
+   */
+  private assertModuleLayer1Compatibility(
+    rawParsed: Record<string, unknown>,
+    meta: ReturnType<OfflinePackageService['parseNormalizedModuleManifest']>,
+    service: IOfflinePackageHostService,
+    options?: OfflineImportOptions
+  ): void {
+    const rawMod = (rawParsed.module || rawParsed) as Record<string, unknown>
+    const runtimeDesktopVer =
+      process.env.FIREFLY_DESKTOP_VERSION ||
+      (require('electron')?.app?.getVersion?.() as string | undefined) ||
+      '4.0.2'
+    const modCompat = evaluatePluginCompatibility(
+      runtimeDesktopVer,
+      options?.contractRange ?? DESKTOP_PLUGIN_CONTRACT_RANGE,
+      {
+        manifest_version: (rawParsed.manifest_version ?? rawParsed.version_schema ?? 1) as number,
+        min_desktop_version: (rawMod.min_desktop_version ?? rawParsed.min_desktop_version) as
+          | string
+          | undefined,
+        plugin_contract_version: (rawMod.plugin_contract_version ??
+          rawParsed.plugin_contract_version) as number | undefined
+      },
+      'runtime'
+    )
+    if (!modCompat.compatible) {
+      const userErrorCode = mapPluginCompatCodeToUserErrorCode(modCompat.code)
+      throw new OfflinePackageVerificationError(
+        `[${userErrorCode}] ${getOfflineImportUserErrorMessage(userErrorCode)}`,
+        userErrorCode,
+        modCompat.code
+      )
+    }
+
+    // 校验资源声明的最低兼容插件版本（minCompatiblePluginVersion）
+    for (const res of meta.resources) {
+      const catalogMeta = (BUILTIN_PLUGIN_CATALOG_META as Record<string, any>)[res.resource_id]
+      if (
+        catalogMeta?.minCompatiblePluginVersion &&
+        compareSemver(meta.version, catalogMeta.minCompatiblePluginVersion) < 0
+      ) {
+        throw new OfflinePackageVerificationError(
+          `[REDOWNLOAD_PACKAGE_REQUIRED] ${getOfflineImportUserErrorMessage('REDOWNLOAD_PACKAGE_REQUIRED')}`,
+          'REDOWNLOAD_PACKAGE_REQUIRED',
+          'PLUGIN_VERSION_BELOW_MIN_COMPATIBLE'
+        )
+      }
+    }
+
+    // 无副作用降级快拒预检（本地已装更高版本且非 upgrade_required 隔离态时拒绝降级）
+    try {
+      const existingMod = service.getDao().modules.findByIdSync(meta.moduleId)
+      if (
+        existingMod &&
+        existingMod.version &&
+        compareSemver(meta.version, existingMod.version) < 0
+      ) {
+        const compatStatus = options?.getModuleCompatStatus?.(meta.moduleId)
+        if (compatStatus !== 'upgrade_required') {
+          throw new OfflinePackageVerificationError(
+            `[DOWNGRADE_REJECTED] ${getOfflineImportUserErrorMessage('DOWNGRADE_REJECTED')}`,
+            'DOWNGRADE_REJECTED',
+            'DOWNGRADE_REJECTED'
+          )
+        }
+      }
+    } catch (err) {
+      if (err instanceof OfflinePackageVerificationError) {
+        throw err
+      }
+    }
+  }
+
+  /**
    * 导入全量离线总包 (bundle.manifest.json + modules/<id>/...)
    */
   private async importFullOfflineBundle(
     archivePath: string,
+    archiveFd: number,
     readSmallEntry: (entryName: string) => Promise<Buffer | null>,
-    options?: {
-      rootPublicKey?: string
-      preferredEngineId?: string
-      autoActivateModuleIds?: string[]
-      onProgress?: (event: {
-        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
-        fileName: string
-        percentage: number
-      }) => void
-    }
-  ): Promise<BuiltinModuleView> {
+    options?: OfflineImportOptions
+  ): Promise<OfflineImportModuleView> {
     const fileName = path.basename(archivePath)
     const emitProgress = (
       stage: 'verifying' | 'extracting' | 'committing' | 'completed',
@@ -128,7 +235,11 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
     emitProgress('verifying', 15)
     const bundleManifestBuf = await readSmallEntry('bundle.manifest.json')
     if (!bundleManifestBuf) {
-      throw new Error('离线总包损坏：缺少 bundle.manifest.json')
+      throw new OfflinePackageVerificationError(
+        `[PACKAGE_CORRUPT_OR_TAMPERED] ${getOfflineImportUserErrorMessage('PACKAGE_CORRUPT_OR_TAMPERED')}`,
+        'PACKAGE_CORRUPT_OR_TAMPERED',
+        'BUNDLE_MANIFEST_MISSING'
+      )
     }
 
     const bundleManifest = JSON.parse(bundleManifestBuf.toString('utf-8')) as BundleManifest
@@ -137,7 +248,11 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
       !Array.isArray(bundleManifest.modules) ||
       bundleManifest.modules.length === 0
     ) {
-      throw new Error('离线总包格式无效：bundle.manifest.json 缺少有效的 modules 清单')
+      throw new OfflinePackageVerificationError(
+        `[PACKAGE_CORRUPT_OR_TAMPERED] ${getOfflineImportUserErrorMessage('PACKAGE_CORRUPT_OR_TAMPERED')}`,
+        'PACKAGE_CORRUPT_OR_TAMPERED',
+        'BUNDLE_MANIFEST_INVALID'
+      )
     }
 
     const pubKey = options?.rootPublicKey ?? ROOT_ED25519_PK
@@ -155,14 +270,22 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
     for (const item of bundleManifest.modules) {
       const modId = String(item.module_id || '').trim()
       if (!modId || seenModuleIds.has(modId)) {
-        throw new Error(`离线总包清单存在非法或重复模块 ID: ${item.module_id}`)
+        throw new OfflinePackageVerificationError(
+          `[PACKAGE_CORRUPT_OR_TAMPERED] ${getOfflineImportUserErrorMessage('PACKAGE_CORRUPT_OR_TAMPERED')}`,
+          'PACKAGE_CORRUPT_OR_TAMPERED',
+          'BUNDLE_MODULE_ID_INVALID'
+        )
       }
       seenModuleIds.add(modId)
 
       const rawManifestBytes = await readSmallEntry(`modules/${modId}/manifest.json`)
       const sigBuf = await readSmallEntry(`modules/${modId}/manifest.sig`)
       if (!rawManifestBytes || !sigBuf) {
-        throw new Error(`离线总包损坏：模块 ${modId} 缺少 manifest.json 或 manifest.sig`)
+        throw new OfflinePackageVerificationError(
+          `[PACKAGE_CORRUPT_OR_TAMPERED] ${getOfflineImportUserErrorMessage('PACKAGE_CORRUPT_OR_TAMPERED')}`,
+          'PACKAGE_CORRUPT_OR_TAMPERED',
+          'BUNDLE_MODULE_MANIFEST_MISSING'
+        )
       }
 
       if (item.manifest_sha256) {
@@ -181,36 +304,17 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
       const sigHex = sigBuf.toString('utf-8').trim()
       if (!verifyManifestSignature(rawManifestBytes, sigHex, pubKey)) {
         throw new OfflinePackageVerificationError(
-          `官方公钥验签失败：模块 ${modId} 的离线安装包已被篡改或非官方授权签名`
+          `官方公钥验签失败：模块 ${modId} 的离线安装包已被篡改或非官方授权签名`,
+          'PACKAGE_CORRUPT_OR_TAMPERED'
         )
       }
 
-      // v2.5 §3.5 离线总包导入单向兼容闸门（签名载荷内校验，Fail-Closed Forward）
       const rawParsed = JSON.parse(rawManifestBytes.toString('utf-8')) as Record<string, unknown>
-      const rawMod = (rawParsed.module || rawParsed) as Record<string, unknown>
-      const runtimeDesktopVer =
-        process.env.FIREFLY_DESKTOP_VERSION ||
-        (require('electron')?.app?.getVersion?.() as string | undefined) ||
-        '4.0.2'
-      const modCompat = evaluatePluginCompatibility(
-        runtimeDesktopVer,
-        DESKTOP_PLUGIN_CONTRACT_RANGE,
-        {
-          manifest_version: (rawParsed.manifest_version ?? rawParsed.version_schema ?? 1) as number,
-          min_desktop_version: (rawMod.min_desktop_version ?? rawParsed.min_desktop_version) as
-            string | undefined,
-          plugin_contract_version: (rawMod.plugin_contract_version ??
-            rawParsed.plugin_contract_version) as number | undefined
-        },
-        'runtime'
-      )
-      if (!modCompat.compatible) {
-        throw new OfflinePackageVerificationError(
-          `[${modCompat.code}] 当前软件版本过低，请先更新软件后再导入此离线资源包 (${modId})`
-        )
-      }
-
       const meta = this.parseNormalizedModuleManifest(rawManifestBytes, modId)
+
+      // Layer 1 零解压快速兼容闸门（签名载荷内校验，双向精准分流 + minCompatiblePluginVersion + 降级预检）
+      this.assertModuleLayer1Compatibility(rawParsed, meta, service, options)
+
       for (const res of meta.resources) {
         try {
           safeResolveZipEntry(process.cwd(), res.target_local_path)
@@ -239,9 +343,9 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
     try {
       await mkdirp(stagingDir)
 
-      // 阶段 2：流式解压至临时暂存目录
+      // 阶段 2：Layer 0b 同句柄流式解压至临时暂存目录（仍在互斥锁外）
       emitProgress('extracting', 40)
-      await this.extractArchiveStreamingToStaging(archivePath, stagingDir)
+      await this.extractArchiveStreamingToStaging(archiveFd, stagingDir)
 
       // 阶段 3 & 4：全包暂存校验 -> 原子切换与清单写入 -> 数据库单事务提交（任一步失败全批逆序回滚）
       emitProgress('committing', 75)
@@ -358,35 +462,52 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
         tx()
       }
 
-      await this.materializeAndCommitBatch(
+      const commitResult = await this.materializeAndCommitBatch(
         service,
         stagingDir,
         verifiedModules.map(({ rawManifestBytes, sigHex, meta }) => ({
           moduleId: meta.moduleId,
+          moduleVersion: meta.version,
           rawManifestBytes,
           sigHex,
           resources: meta.resources
         })),
-        commitDbTx
+        commitDbTx,
+        {
+          hashPolicy: 'allow_outdated_offline',
+          purpose: 'manual-import',
+          preflightFn: options?.preflightFn,
+          preflightBuildId: options?.preflightBuildId,
+          onResourceCommitted: options?.onResourceCommitted,
+          renameDirFn: options?.renameDirFn
+        }
       )
 
-      if (autoActivatedSlotModuleId) {
-        await service.notifyRuntimePluginTopologyChanged?.({
-          moduleId: autoActivatedSlotModuleId,
-          reason: 'offline_bundle_import',
-          restartPolicy: 'ensure-running'
-        })
-      } else {
-        await omniService?.reloadVisualAssets?.().catch(() => {})
+      if (!commitResult.deferredApply) {
+        if (autoActivatedSlotModuleId) {
+          await service.notifyRuntimePluginTopologyChanged?.({
+            moduleId: autoActivatedSlotModuleId,
+            reason: 'offline_bundle_import',
+            restartPolicy: 'ensure-running'
+          })
+        } else {
+          await omniService?.reloadVisualAssets?.().catch(() => {})
+        }
       }
 
       const returnModuleId = primaryBaseEngineId ?? verifiedModules[0].meta.moduleId
       emitProgress('completed', 100)
       logger.info(
         LogCategory.SYSTEM,
-        `[OfflinePackage] 离线总包导入成功 (共 ${verifiedModules.length} 个模块, 主返回=${returnModuleId})`
+        `[OfflinePackage] 离线总包导入成功 (共 ${verifiedModules.length} 个模块, 主返回=${returnModuleId}, compat=${commitResult.compatState}, deferred=${commitResult.deferredApply})`
       )
-      return service.getModule(returnModuleId)!
+      const modView = service.getModule(returnModuleId)!
+      return {
+        ...modView,
+        compatState: commitResult.compatState,
+        outdatedResources: commitResult.outdatedResources,
+        deferredApply: commitResult.deferredApply
+      }
     } finally {
       if (await existsAsync(stagingDir)) {
         try {
@@ -408,19 +529,13 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
    */
   async importOfflinePackage(
     archivePath: string,
-    options?: {
-      rootPublicKey?: string
-      preferredEngineId?: string
-      autoActivateModuleIds?: string[]
-      onProgress?: (event: {
-        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
-        fileName: string
-        percentage: number
-      }) => void
-    }
-  ): Promise<BuiltinModuleView> {
+    options?: OfflineImportOptions
+  ): Promise<OfflineImportModuleView> {
     if (!fs.existsSync(archivePath)) {
-      throw new Error(`离线插件包文件不存在: ${archivePath}`)
+      throw new OfflinePackageVerificationError(
+        `离线插件包文件不存在: ${archivePath}`,
+        'PACKAGE_CORRUPT_OR_TAMPERED'
+      )
     }
 
     const fileName = path.basename(archivePath)
@@ -440,237 +555,218 @@ export class OfflinePackageService extends OfflinePackageServiceBase {
 
     emitProgress('verifying', 15)
 
-    const inspected = await this.inspectArchiveMetadata(archivePath)
-    if (inspected.isFullBundle) {
-      return await this.importFullOfflineBundle(archivePath, inspected.readSmallEntry, options)
-    }
-
-    const fileBuffer = fs.readFileSync(archivePath)
-    const { default: JSZip } = await import('jszip')
-    const zip = await JSZip.loadAsync(fileBuffer, {
-      decodeFileName: (bytes: string[] | Buffer | Uint8Array) =>
-        Array.isArray(bytes)
-          ? Buffer.from(
-              bytes.map(b => (typeof b === 'number' ? (b as number) : parseInt(b, 10)))
-            ).toString('utf-8')
-          : Buffer.from(bytes).toString('utf-8')
-    })
-
-    // 阶段 1：中央目录只读解析
-    const manifestFile = zip.file('manifest.json')
-    const sigFile = zip.file('manifest.sig')
-    if (!manifestFile || !sigFile) {
-      throw new Error(
-        '离线插件包损坏：缺少 bundle.manifest.json 或 manifest.json / manifest.sig 元数据文件'
-      )
-    }
-
-    const manifestBuffer = await manifestFile.async('nodebuffer')
-    const sigHex = (await sigFile.async('nodebuffer')).toString('utf-8').trim()
-
-    // 阶段 2：官方根公钥验签 (Ed25519)
-    const pubKey = options?.rootPublicKey ?? ROOT_ED25519_PK
-    const isValid = verifyManifestSignature(manifestBuffer, sigHex, pubKey)
-    if (!isValid) {
-      throw new OfflinePackageVerificationError(
-        '官方公钥验签失败：离线安装包已被篡改或非官方授权签名'
-      )
-    }
-
-    // v2.5 §3.5 单插件包导入单向兼容闸门（Fail-Closed Forward）
-    const rawSingleParsed = JSON.parse(manifestBuffer.toString('utf-8')) as Record<string, unknown>
-    const rawSingleMod = (rawSingleParsed.module || rawSingleParsed) as Record<string, unknown>
-    const singleDesktopVer =
-      process.env.FIREFLY_DESKTOP_VERSION ||
-      (require('electron')?.app?.getVersion?.() as string | undefined) ||
-      '4.0.2'
-    const singleCompat = evaluatePluginCompatibility(
-      singleDesktopVer,
-      DESKTOP_PLUGIN_CONTRACT_RANGE,
-      {
-        manifest_version: (rawSingleParsed.manifest_version ??
-          rawSingleParsed.version_schema ??
-          1) as number,
-        min_desktop_version: (rawSingleMod.min_desktop_version ??
-          rawSingleParsed.min_desktop_version) as string | undefined,
-        plugin_contract_version: (rawSingleMod.plugin_contract_version ??
-          rawSingleParsed.plugin_contract_version) as number | undefined
-      },
-      'runtime'
-    )
-    if (!singleCompat.compatible) {
-      throw new OfflinePackageVerificationError(
-        `[${singleCompat.code}] 当前软件版本过低，请先更新软件后再导入此插件包`
-      )
-    }
-
-    const manifestMeta = this.parseNormalizedModuleManifest(manifestBuffer)
-    const moduleId = manifestMeta.moduleId
-
-    // Zip-Slip 前置校验：统一调用 safeResolveZipEntry 校验 manifest.resources 中声明的 target_local_path
-    for (const res of manifestMeta.resources) {
-      try {
-        safeResolveZipEntry(process.cwd(), res.target_local_path)
-      } catch {
-        throw new ZipSlipSecurityError(
-          `检测到潜在的 Zip-Slip 目录逃逸路径: ${res.target_local_path}`
+    // 打开单一只读 FileHandle 贯穿 Layer 0a -> Layer 1 -> Layer 0b，彻底消除 TOCTOU
+    const archiveHandle = await fs.promises.open(archivePath, 'r')
+    try {
+      const inspected = await this.inspectArchiveMetadata(archiveHandle.fd)
+      if (inspected.isFullBundle) {
+        return await this.importFullOfflineBundle(
+          archivePath,
+          archiveHandle.fd,
+          inspected.readSmallEntry,
+          options
         )
       }
-    }
 
-    const service = this.getService()
-    const pluginsRootDir = service.getPluginsRootDir()
-    const stagingDir = path.join(
-      pluginsRootDir,
-      '_staging',
-      `${moduleId}.import-${Date.now()}-${Math.random().toString(36).substring(7)}`
-    )
-
-    try {
-      fs.mkdirSync(stagingDir, { recursive: true })
-
-      // 阶段 3：两层防逃逸解压与 2GB 限制
-      emitProgress('extracting', 40)
-      const entries = Object.keys(zip.files)
-      for (const entryName of entries) {
-        const entry = zip.files[entryName]
-        if (entry.dir) continue
-
-        // 统一使用 safeResolveZipEntry 进行安全路径解析与防逃逸拦截
-        let outPath: string
-        try {
-          outPath = safeResolveZipEntry(stagingDir, entryName)
-        } catch {
-          throw new ZipSlipSecurityError(`路径解析超出目标解压目录或非法路径注入: ${entryName}`)
-        }
-
-        // 解压单文件大小配额检查
-        const entryBuffer = await entry.async('nodebuffer')
-        if (entryBuffer.length > MAX_SINGLE_FILE_SIZE_BYTES) {
-          throw new Error(`单文件超出 2GB 解压配额限制: ${entryName} (${entryBuffer.length} bytes)`)
-        }
-
-        const entryDir = path.dirname(outPath)
-        if (!fs.existsSync(entryDir)) {
-          fs.mkdirSync(entryDir, { recursive: true })
-        }
-        fs.writeFileSync(outPath, entryBuffer)
+      // 阶段 1：Layer 0a 中央目录只读解析（零全包读内存、零解压）
+      const manifestBuffer = await inspected.readSmallEntry('manifest.json')
+      const sigBuf = await inspected.readSmallEntry('manifest.sig')
+      if (!manifestBuffer || !sigBuf) {
+        throw new OfflinePackageVerificationError(
+          '离线插件包损坏：缺少 bundle.manifest.json 或 manifest.json / manifest.sig 元数据文件',
+          'PACKAGE_CORRUPT_OR_TAMPERED'
+        )
       }
 
-      // 阶段 4, 5 & 6：暂存校验 -> 原子切换与清单写入 -> 数据库单事务持久化（任一步失败逆序回滚）
-      emitProgress('committing', 75)
-      let autoActivatedSlotModuleId: string | null = null
+      const sigHex = sigBuf.toString('utf-8').trim()
 
-      const precomputedSingleBytes = new Map<string, number>()
+      // 阶段 2：Layer 0a 官方根公钥验签 (Ed25519)
+      const pubKey = options?.rootPublicKey ?? ROOT_ED25519_PK
+      const isValid = verifyManifestSignature(manifestBuffer, sigHex, pubKey)
+      if (!isValid) {
+        throw new OfflinePackageVerificationError(
+          '官方公钥验签失败：离线安装包已被篡改或非官方授权签名',
+          'PACKAGE_CORRUPT_OR_TAMPERED'
+        )
+      }
+
+      const rawSingleParsed = JSON.parse(manifestBuffer.toString('utf-8')) as Record<
+        string,
+        unknown
+      >
+      const manifestMeta = this.parseNormalizedModuleManifest(manifestBuffer)
+      const moduleId = manifestMeta.moduleId
+      const service = this.getService()
+
+      // Layer 1 零解压快速兼容闸门（<= 100ms，双向精准分流 + minCompatiblePluginVersion + 降级预检）
+      this.assertModuleLayer1Compatibility(rawSingleParsed, manifestMeta, service, options)
+
+      // Zip-Slip 前置校验：统一调用 safeResolveZipEntry 校验 manifest.resources 中声明的 target_local_path
       for (const res of manifestMeta.resources) {
-        const absPath = service.resolvePhysicalPath(res.target_local_path)
-        if (await existsAsync(absPath)) {
-          const sizeRes = await ResourceIoDispatcher.run({
-            type: 'COMPUTE_PATH_BYTES',
-            targetPath: absPath
-          })
-          precomputedSingleBytes.set(res.resource_id, sizeRes.bytes ?? res.size ?? 0)
-        } else {
-          precomputedSingleBytes.set(res.resource_id, res.size ?? 0)
+        try {
+          safeResolveZipEntry(process.cwd(), res.target_local_path)
+        } catch {
+          throw new ZipSlipSecurityError(
+            `检测到潜在的 Zip-Slip 目录逃逸路径: ${res.target_local_path}`
+          )
         }
       }
 
-      // 在实际提交回调执行时同步解析 db 并绑定同库 DAO，彻底消除跨 await 遭遇无库暂存库交接关闭的竞态
-      const commitDbTx = () => {
-        const db = service.getDb()
-        const dao =
-          typeof (db as any)?.prepare === 'function' ? new ModularResourceDao(db) : service.getDao()
-        const tx = db.transaction(() => {
-          // 1. 写入/更新 resource_downloads
-          for (const res of manifestMeta.resources) {
-            const bytes = precomputedSingleBytes.get(res.resource_id) ?? res.size ?? 0
-            dao.resources.createOrGetTaskSync({
-              resource_id: res.resource_id,
-              asset_name: res.asset_name,
-              target_local_path: res.target_local_path,
-              active_source_key: 'auto',
-              download_state: 'completed',
-              expected_bytes: bytes,
-              expected_sha256: res.expected_sha256 ?? ''
-            })
-            dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
-          }
-
-          // 2. 写入/更新 builtin_modules（入口强制归一化能力槽位，防止别名击穿 ux_exclusive_active_slot）
-          const existingMod = dao.modules.findByIdSync(moduleId)
-          const slot = normalizeCapabilitySlot(
-            manifestMeta.capability_slot ?? existingMod?.capability_slot ?? 'general'
-          )
-          const policy = manifestMeta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
-          const backend = (manifestMeta.backend_type ??
-            existingMod?.backend_type ??
-            'builtin') as any
-
-          // 决定初始安装状态：
-          // 若为 base_embedding 且当前系统没有任何已激活的基础引擎，则自动激活
-          let targetInstallState =
-            existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
-          if (slot === 'base_embedding') {
-            const activeEngine = dao.modules.findActiveBySlotSync('base_embedding')
-            if (!activeEngine) {
-              targetInstallState = 'active'
-              autoActivatedSlotModuleId = moduleId
-            }
-          }
-
-          dao.modules.upsertModuleSync({
-            id: moduleId,
-            version: manifestMeta.version,
-            capability_slot: slot as any,
-            slot_policy: policy as any,
-            backend_type: backend,
-            install_state: targetInstallState as any,
-            user_config: existingMod?.user_config ?? null,
-            user_consent: existingMod?.user_consent ?? 0
-          })
-
-          // 3. 关联 module_resource_downloads (两表记录均已就绪，满足外键约束)
-          for (const res of manifestMeta.resources) {
-            dao.resources.bindResourceToModuleSync(moduleId, res.resource_id)
-          }
-        })
-        tx()
-      }
-
-      await this.materializeAndCommitBatch(
-        service,
-        stagingDir,
-        [
-          {
-            moduleId,
-            rawManifestBytes: manifestBuffer,
-            sigHex,
-            resources: manifestMeta.resources
-          }
-        ],
-        commitDbTx
+      const pluginsRootDir = service.getPluginsRootDir()
+      const stagingDir = path.join(
+        pluginsRootDir,
+        '_staging',
+        `${moduleId}.import-${Date.now()}-${Math.random().toString(36).substring(7)}`
       )
 
-      if (autoActivatedSlotModuleId) {
-        await service.notifyRuntimePluginTopologyChanged?.({
-          moduleId: autoActivatedSlotModuleId,
-          reason: 'offline_bundle_import',
-          restartPolicy: 'ensure-running'
-        })
-      } else {
-        await omniService?.reloadVisualAssets?.().catch(() => {})
-      }
+      try {
+        await mkdirp(stagingDir)
 
-      emitProgress('completed', 100)
-      logger.info(LogCategory.SYSTEM, `[OfflinePackage] 离线插件包导入成功: ${moduleId}`)
-      return service.getModule(moduleId)!
-    } finally {
-      // 清理临时 staging 目录
-      if (await existsAsync(stagingDir)) {
-        try {
-          await ResourceIoDispatcher.run({ type: 'REMOVE_DIR', targetPath: stagingDir })
-        } catch {}
+        // 阶段 3：Layer 0b 同句柄流式解压与 2GB/解压炸弹限制（仍在互斥锁外）
+        emitProgress('extracting', 40)
+        await this.extractArchiveStreamingToStaging(archiveHandle.fd, stagingDir)
+
+        // 阶段 4, 5 & 6：暂存校验 -> 批量预检 -> 原子切换与清单写入 -> 数据库单事务持久化
+        emitProgress('committing', 75)
+        let autoActivatedSlotModuleId: string | null = null
+
+        const precomputedSingleBytes = new Map<string, number>()
+        for (const res of manifestMeta.resources) {
+          const absPath = service.resolvePhysicalPath(res.target_local_path)
+          if (await existsAsync(absPath)) {
+            const sizeRes = await ResourceIoDispatcher.run({
+              type: 'COMPUTE_PATH_BYTES',
+              targetPath: absPath
+            })
+            precomputedSingleBytes.set(res.resource_id, sizeRes.bytes ?? res.size ?? 0)
+          } else {
+            precomputedSingleBytes.set(res.resource_id, res.size ?? 0)
+          }
+        }
+
+        // 在实际提交回调执行时同步解析 db 并绑定同库 DAO，彻底消除跨 await 遭遇无库暂存库交接关闭的竞态
+        const commitDbTx = () => {
+          const db = service.getDb()
+          const dao =
+            typeof (db as any)?.prepare === 'function'
+              ? new ModularResourceDao(db)
+              : service.getDao()
+          const tx = db.transaction(() => {
+            // 1. 写入/更新 resource_downloads
+            for (const res of manifestMeta.resources) {
+              const bytes = precomputedSingleBytes.get(res.resource_id) ?? res.size ?? 0
+              dao.resources.createOrGetTaskSync({
+                resource_id: res.resource_id,
+                asset_name: res.asset_name,
+                target_local_path: res.target_local_path,
+                active_source_key: 'auto',
+                download_state: 'completed',
+                expected_bytes: bytes,
+                expected_sha256: res.expected_sha256 ?? ''
+              })
+              dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
+            }
+
+            // 2. 写入/更新 builtin_modules（入口强制归一化能力槽位，防止别名击穿 ux_exclusive_active_slot）
+            const existingMod = dao.modules.findByIdSync(moduleId)
+            const slot = normalizeCapabilitySlot(
+              manifestMeta.capability_slot ?? existingMod?.capability_slot ?? 'general'
+            )
+            const policy = manifestMeta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
+            const backend = (manifestMeta.backend_type ??
+              existingMod?.backend_type ??
+              'builtin') as any
+
+            // 决定初始安装状态：
+            // 若为 base_embedding 且当前系统没有任何已激活的基础引擎，则自动激活
+            let targetInstallState =
+              existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
+            if (slot === 'base_embedding') {
+              const activeEngine = dao.modules.findActiveBySlotSync('base_embedding')
+              if (!activeEngine) {
+                targetInstallState = 'active'
+                autoActivatedSlotModuleId = moduleId
+              }
+            }
+
+            dao.modules.upsertModuleSync({
+              id: moduleId,
+              version: manifestMeta.version,
+              capability_slot: slot as any,
+              slot_policy: policy as any,
+              backend_type: backend,
+              install_state: targetInstallState as any,
+              user_config: existingMod?.user_config ?? null,
+              user_consent: existingMod?.user_consent ?? 0
+            })
+
+            // 3. 关联 module_resource_downloads (两表记录均已就绪，满足外键约束)
+            for (const res of manifestMeta.resources) {
+              dao.resources.bindResourceToModuleSync(moduleId, res.resource_id)
+            }
+          })
+          tx()
+        }
+
+        const commitResult = await this.materializeAndCommitBatch(
+          service,
+          stagingDir,
+          [
+            {
+              moduleId,
+              moduleVersion: manifestMeta.version,
+              rawManifestBytes: manifestBuffer,
+              sigHex,
+              resources: manifestMeta.resources
+            }
+          ],
+          commitDbTx,
+          {
+            hashPolicy: 'allow_outdated_offline',
+            purpose: 'manual-import',
+            preflightFn: options?.preflightFn,
+            preflightBuildId: options?.preflightBuildId,
+            onResourceCommitted: options?.onResourceCommitted,
+            renameDirFn: options?.renameDirFn
+          }
+        )
+
+        if (!commitResult.deferredApply) {
+          if (autoActivatedSlotModuleId) {
+            await service.notifyRuntimePluginTopologyChanged?.({
+              moduleId: autoActivatedSlotModuleId,
+              reason: 'offline_bundle_import',
+              restartPolicy: 'ensure-running'
+            })
+          } else {
+            await omniService?.reloadVisualAssets?.().catch(() => {})
+          }
+        }
+
+        emitProgress('completed', 100)
+        logger.info(
+          LogCategory.SYSTEM,
+          `[OfflinePackage] 离线插件包导入成功: ${moduleId} (compat=${commitResult.compatState}, deferred=${commitResult.deferredApply})`
+        )
+        const modView = service.getModule(moduleId)!
+        return {
+          ...modView,
+          compatState: commitResult.compatState,
+          outdatedResources: commitResult.outdatedResources,
+          deferredApply: commitResult.deferredApply
+        }
+      } finally {
+        // 清理临时 staging 目录
+        if (await existsAsync(stagingDir)) {
+          try {
+            await ResourceIoDispatcher.run({ type: 'REMOVE_DIR', targetPath: stagingDir })
+          } catch {}
+        }
       }
+    } finally {
+      try {
+        await archiveHandle.close()
+      } catch {}
     }
   }
 }
