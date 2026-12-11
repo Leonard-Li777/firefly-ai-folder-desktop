@@ -21,38 +21,18 @@ import {
   type LatestJsonExtension
 } from './shell-short-circuit'
 import { engineHotUpdateService } from './engine-hot-update-service'
+import { getDistributionUpdatePolicy, type DistributionUpdatePolicy } from './distribution-channel'
+import type {
+  DistributionChannel,
+  UpdateProgress,
+  UpdateStatePayload,
+  UpdateStatus,
+  UpdateTrack
+} from '../../../shared/types/update-state'
 
-export type UpdateTrack = 'r2' | 'github'
-export type UpdateStatus =
-  | 'idle'
-  | 'checking'
-  | 'available'
-  | 'not-available'
-  | 'downloading'
-  | 'downloaded'
-  | 'installing'
-  | 'error'
+export type { DistributionChannel, UpdateProgress, UpdateStatePayload, UpdateStatus, UpdateTrack }
 
-export interface UpdateProgress {
-  percent: number
-  transferred: number
-  total: number
-  bytesPerSecond: number
-}
-
-export interface UpdateState {
-  status: UpdateStatus
-  currentVersion: string
-  latestVersion: string | null
-  minVersion: string | null
-  isMandatory: boolean
-  progress: UpdateProgress | null
-  error: string | null
-  currentTrack: UpdateTrack
-  downloadedFilePath: string | null
-  releaseNotes: string | null
-  releaseDate: string | null
-}
+export interface UpdateState extends UpdateStatePayload {}
 
 export class AutoUpdateService {
   private static instance: AutoUpdateService | null = null
@@ -68,8 +48,12 @@ export class AutoUpdateService {
     currentTrack: 'r2',
     downloadedFilePath: null,
     releaseNotes: null,
-    releaseDate: null
+    releaseDate: null,
+    managedByStore: false,
+    distributionChannel: 'standalone'
   }
+
+  private readonly updatePolicy: Readonly<DistributionUpdatePolicy>
 
   private isInitialized = false
   private cachedAutoUpdater: AppUpdater | null = null
@@ -164,7 +148,11 @@ export class AutoUpdateService {
    */
   private beforeQuitHooks: Array<{ name: string; fn: () => void | Promise<void> }> = []
 
-  private constructor() {
+  public constructor(updatePolicy: DistributionUpdatePolicy = getDistributionUpdatePolicy()) {
+    this.updatePolicy = updatePolicy
+    this.state.distributionChannel = this.updatePolicy.channel
+    this.state.managedByStore = this.updatePolicy.managedByStore
+
     try {
       this.state.currentVersion = app.getVersion()
     } catch {
@@ -234,9 +222,24 @@ export class AutoUpdateService {
 
   /**
    * 初始化自动更新监听器与配置（工单 11 · P1-17）。
+   * 商店托管分发首行即短路（优先于 isTestEnvironment），零网络请求、零强更遮罩；
    * 测试环境短路仍置 isInitialized=true + logger.info，保证状态机可观测。
    */
   public initialize(): void {
+    if (this.updatePolicy.managedByStore) {
+      this.isInitialized = true
+      this.state = this.normalizeState({
+        ...this.state,
+        status: 'idle',
+        isMandatory: false,
+        error: null
+      })
+      logger.info(
+        LogCategory.SYSTEM,
+        `[AutoUpdater] 商店托管分发 (${this.updatePolicy.channel})，已禁用应用内自动更新与双引擎热更新调度`
+      )
+      return
+    }
     if (isTestEnvironment()) {
       // P1-17：测试环境短路——仍标记已初始化并显式上报，使测试侧能观测到状态机存在；
       // 当显式注入本地回环 FIREFLY_UPDATE_FEED_URL（如差分 E2E）时，仅绑定 updater 事件监听器以支持 IPC 驱动验证。
@@ -340,10 +343,19 @@ export class AutoUpdateService {
   }
 
   /**
-   * 获取当前更新状态副本
+   * 获取当前更新状态副本（强制附加不可变分发形态与商店托管标记，商店托管时无条件豁免 isMandatory）
    */
   public getState(): UpdateState {
-    return { ...this.state }
+    return this.normalizeState(this.state)
+  }
+
+  private normalizeState(state: UpdateState): UpdateState {
+    return {
+      ...state,
+      managedByStore: this.updatePolicy.managedByStore,
+      distributionChannel: this.updatePolicy.channel,
+      isMandatory: this.updatePolicy.managedByStore ? false : state.isMandatory
+    }
   }
 
   /**
@@ -590,6 +602,9 @@ export class AutoUpdateService {
    * @param manual 是否为用户主动点击触发（手动触发会在界面显示 loading 与明确提示）
    */
   public async checkForUpdates(manual = false): Promise<UpdateState> {
+    if (this.updatePolicy.managedByStore) {
+      return this.getState()
+    }
     // A6 · 并发复用锁：5s 首检 / 4h 轮询 / 手动检查三路并发时复用进行中任务，避免状态机跳变
     if (this.inFlightCheck) {
       return this.inFlightCheck
@@ -757,6 +772,9 @@ export class AutoUpdateService {
    * 开始下载可用更新包
    */
   public async startDownload(): Promise<void> {
+    if (this.updatePolicy.managedByStore) {
+      return
+    }
     if (this.state.status === 'downloading') {
       return
     }
@@ -822,6 +840,9 @@ export class AutoUpdateService {
    * - 确认后由 initializeFullServices() 触发 `{ allowDifferentialCache: true }`，与前者共享同一单飞锁防双下载/双提示。
    */
   public scheduleInitialCheck(options: { allowDifferentialCache: boolean }): Promise<UpdateState> {
+    if (this.updatePolicy.managedByStore) {
+      return Promise.resolve(this.getState())
+    }
     this.allowDifferentialCache = Boolean(options.allowDifferentialCache)
     if (this.cachedAutoUpdater) {
       ;(this.cachedAutoUpdater as any).disableDifferentialDownload = !this.allowDifferentialCache
@@ -862,6 +883,9 @@ export class AutoUpdateService {
    * 退出应用并安装更新（包含四步优雅关停与释放锁机制）
    */
   public async quitAndInstall(): Promise<void> {
+    if (this.updatePolicy.managedByStore) {
+      return
+    }
     if (isQuittingForRegionSwitch()) {
       logger.info(
         LogCategory.SYSTEM,
@@ -1135,6 +1159,9 @@ export class AutoUpdateService {
    * minVersion 缺失 / 非法 semver / prerelease 一律 logger.warn 并按"不强制"处理。
    */
   private evaluateMandatoryUpdate(minVersion?: string): boolean {
+    if (this.updatePolicy.managedByStore) {
+      return false
+    }
     const currentVersion = this.state.currentVersion
 
     // 分支 1：minVersion 缺失 → 不强制
@@ -1443,15 +1470,15 @@ export class AutoUpdateService {
    * - 推送前 `webContents.isDestroyed()` 守卫，防销毁窗口崩溃。
    */
   private updateState(partial: Partial<UpdateState>): void {
-    this.state = {
+    this.state = this.normalizeState({
       ...this.state,
       ...partial
-    }
+    })
 
     // 终态或非进度态立即 flush；仅 downloading 持续进度做节流
     const isProgressTick = this.state.status === 'downloading'
     if (!isProgressTick) {
-      this.flushStateToWindows()
+      this.emitState()
       return
     }
 
@@ -1462,17 +1489,20 @@ export class AutoUpdateService {
       this.progressThrottleTimer = null
       // 节流到期时可能已切到终态，终态由自身 flush；此处仅当仍在 downloading 才补发
       if (this.state.status === 'downloading') {
-        this.flushStateToWindows()
+        this.emitState()
       }
     }, this.PROGRESS_THROTTLE_MS)
   }
 
   /**
-   * 将当前状态立即广播至所有存活窗口（工单 09 · P1-2 isDestroyed 守卫 + P1-3 DTO 拆分）。
-   * downloadedFilePath 仅留在 Main 进程使用，不下发渲染层（避免泄漏本地文件系统路径）。
+   * 唯一对外状态广播入口：经 normalizeState 展开合并必填分发字段，
+   * 且 downloadedFilePath 仅留在 Main 进程使用，不下发渲染层（避免泄漏本地文件系统路径）。
    */
-  private flushStateToWindows(): void {
-    const { downloadedFilePath: _omitted, ...stateDTO } = this.state
+  private emitState(): void {
+    const stateDTO: UpdateStatePayload = {
+      ...this.normalizeState(this.state),
+      downloadedFilePath: null
+    }
     try {
       const wins = BrowserWindow.getAllWindows()
       for (const win of wins) {

@@ -14,6 +14,7 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
 import { getOfficialSiteOrigin } from '@/renderer/lib/marketing-link'
 import { compareVersions, LogCategory, logger } from '@firefly/shared'
+import { canUseStandaloneUpdater, type UpdateStatePayload } from '@/shared/types/update-state'
 
 export interface NextVersionInfo {
   version?: string
@@ -39,11 +40,7 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
   const currentVersion = __APP_VERSION__
 
   // 订阅主进程自动更新状态，在 Footer 右下角常驻展示下载进度与「立即重启更新」入口
-  const [appUpdateState, setAppUpdateState] = useState<{
-    status: string
-    latestVersion: string | null
-    progress: { percent: number } | null
-  } | null>(null)
+  const [appUpdateState, setAppUpdateState] = useState<UpdateStatePayload | null>(null)
 
   useEffect(() => {
     if (!window.electronAPI?.update) return
@@ -64,6 +61,11 @@ export function FooterUpdateStatus({ nextVersion, activeRegion }: FooterUpdateSt
       unsubscribe?.()
     }
   }, [])
+
+  // Fail-Closed：首帧未拉到更新策略（null）或商店托管渠道（MSIX / Flatpak）静默不展示更新角标与弹窗
+  if (!canUseStandaloneUpdater(appUpdateState)) {
+    return null
+  }
 
   // 检查是否有新版本 (nextVersion > currentVersion)
   const hasUpdate = !!(

@@ -35,11 +35,15 @@ import {
   STARTUP_POLL_DELAY_MS,
   TRANSIENT_FAILURE_BASE_BACKOFF_MS,
   TRANSIENT_FAILURE_MAX_BACKOFF_MS,
+  type BackgroundRepairOutcome,
+  type EngineHotUpdateServiceOptions,
+  type EngineRuntimeAdapter,
   type FailureKind,
   type HotUpdateCheckOutcome,
   type NegativeCacheEntry,
   type SlotMetaRecord
 } from './types'
+import { getDistributionUpdatePolicy, type DistributionUpdatePolicy } from '../distribution-channel'
 import {
   collectRelativeFilesInDir,
   getCurrentPlatformKey,
@@ -57,6 +61,14 @@ import { EngineHotUpdateReconcile, SLOT_META_FILENAME } from './engine-hot-updat
 
 export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   private static instance: EngineHotUpdateService | null = null
+  private readonly updatePolicy: Readonly<DistributionUpdatePolicy>
+
+  public constructor(
+    opts?: EngineHotUpdateServiceOptions & { updatePolicy?: DistributionUpdatePolicy }
+  ) {
+    super(opts)
+    this.updatePolicy = opts?.updatePolicy ?? getDistributionUpdatePolicy()
+  }
 
   public static getInstance(): EngineHotUpdateService {
     if (!EngineHotUpdateService.instance) {
@@ -67,6 +79,52 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
 
   public static setInstanceForTesting(instance: EngineHotUpdateService | null): void {
     EngineHotUpdateService.instance = instance
+  }
+
+  public override registerRuntimeAdapter(
+    engineId: HotEngineId,
+    adapter: EngineRuntimeAdapter
+  ): void {
+    if (this.updatePolicy.managedByStore) return
+    super.registerRuntimeAdapter(engineId, adapter)
+  }
+
+  public override getActiveExecutableOverride(engineId: HotEngineId): string | null {
+    // 商店托管形态强制回落随包基线，即使同机曾安装 standalone 留下历史 userData/hot-engines 也绝不挂载
+    if (this.updatePolicy.managedByStore) return null
+    return super.getActiveExecutableOverride(engineId)
+  }
+
+  public override isBaselineDegraded(engineId: HotEngineId): boolean {
+    if (this.updatePolicy.managedByStore) return false
+    return super.isBaselineDegraded(engineId)
+  }
+
+  public override async reconcileActiveSlotsOnStartup(opts?: {
+    timeoutPerSlotMs?: number
+  }): Promise<void> {
+    if (this.updatePolicy.managedByStore) return
+    return super.reconcileActiveSlotsOnStartup(opts)
+  }
+
+  public override async reconcileAfterDesktopUpgrade(params: {
+    newDesktopVersion: string
+    bundledVersions: Partial<Record<HotEngineId, string | null>>
+    isContractCompatible?: Partial<Record<HotEngineId, boolean>>
+  }): Promise<void> {
+    if (this.updatePolicy.managedByStore) return
+    return super.reconcileAfterDesktopUpgrade(params)
+  }
+
+  public override enqueueBackgroundRepair(
+    engineId: HotEngineId,
+    repairFn: () => Promise<SlotRecord>,
+    targetVersion?: string
+  ): Promise<BackgroundRepairOutcome> {
+    if (this.updatePolicy.managedByStore) {
+      return Promise.resolve({ engineId, status: 'failed', reason: 'managed_by_store' })
+    }
+    return super.enqueueBackgroundRepair(engineId, repairFn, targetVersion)
   }
 
   protected async defaultFetchEnvelope(engineId: HotEngineId): Promise<HotEngineEnvelope> {
@@ -94,6 +152,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       vcrtVersions?: Record<string, PeFileInfo | null>
     }
   ): Promise<HotSwapResult> {
+    if (this.updatePolicy.managedByStore) {
+      return { swapped: false, terminalState: 'idle' }
+    }
     await this.waitForStartupReconcile()
     return this.enqueueEngineOperation(
       engineId,
@@ -343,6 +404,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
       prepareSlot?: (envelope: HotEngineEnvelope) => Promise<SlotRecord>
     }
   ): Promise<HotUpdateCheckOutcome> {
+    if (this.updatePolicy.managedByStore) {
+      return { engineId, action: 'skipped_or_rejected', reason: 'managed_by_store' }
+    }
     if (this.serviceDisabled) {
       return { engineId, action: 'skipped_or_rejected', reason: 'service_disabled' }
     }
@@ -634,6 +698,9 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     engineId: HotEngineId,
     envelope: HotEngineEnvelope
   ): Promise<SlotRecord> {
+    if (this.updatePolicy.managedByStore) {
+      throw new Error('ERR_HOT_UPDATE_MANAGED_BY_STORE')
+    }
     await this.ensureStateLoaded()
     const platformKey = getCurrentPlatformKey(this.platformOverride)
     const asset = envelope.payload.platforms[platformKey]
@@ -818,7 +885,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
   }
 
   public startBackgroundPolling(): void {
-    if (isTestEnvironment() || this.serviceDisabled) return
+    if (this.updatePolicy.managedByStore || isTestEnvironment() || this.serviceDisabled) return
     if (this.startupTimer || this.periodicTimer) return
     this.startupTimer = setTimeout(() => {
       this.startupTimer = null
@@ -848,6 +915,13 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     dryCheckOnly?: boolean
     manual?: boolean
   }): Promise<HotUpdateCheckOutcome[]> {
+    if (this.updatePolicy.managedByStore) {
+      return (['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]).map(engineId => ({
+        engineId,
+        action: 'skipped_or_rejected',
+        reason: 'managed_by_store'
+      }))
+    }
     if (this.serviceDisabled) return []
     const results: HotUpdateCheckOutcome[] = []
     const now = Date.now()
