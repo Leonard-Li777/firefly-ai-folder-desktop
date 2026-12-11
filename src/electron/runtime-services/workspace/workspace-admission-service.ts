@@ -121,6 +121,8 @@ export interface AdmissionReconcileResult {
   }
   /** 本次写盘后已落库的最新 ready 配置快照（供旧写口委托方直接返回） */
   appliedConfig?: WorkspaceConfigReady
+  /** 本次变更是否因工作流重绑/恢复默认而重置了目录命名与分析策略 */
+  directoryContextReset?: boolean
 }
 
 export interface IWorkspaceAdmissionService {
@@ -494,6 +496,7 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     nextConfig: WorkspaceConfigReady
     nextBoundWorkflowId: string | null
     currentPolicyVersion: number
+    isWorkflowReset: boolean
   } {
     const row = db
       .prepare(
@@ -632,9 +635,18 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       []
 
     // 4. 计算扩展名期望占比权重 (Spec §3.1.3 覆盖优先级修复)
-    // 优先级：mutation.restoreWorkflowDefault / mutation.extensionWeights === null
-    //   ? templateOverlay ?? currentReady?.extensionWeights
-    //   : mutation 显式权重 > currentReady 已有权重 > templateOverlay / blueprint 兜底
+    // 工作流重绑/恢复默认（含切换不同工作流、显式 preserveOverrides: false 重绑同工作流、restoreWorkflowDefault）时，
+    // 必须用新模板权重覆盖旧权重；普通全量保存携带未变 workflowId 且未显式 preserveOverrides: false 时不得误触发重置
+    const isWorkflowIdChanged =
+      mutation.workflowId !== undefined &&
+      mutation.workflowId !== (currentReady?.workflowId ?? null)
+    const isWorkflowReset =
+      Boolean(mutation.restoreWorkflowDefault) ||
+      (isBindSwitch &&
+        (isWorkflowIdChanged
+          ? mutation.preserveOverrides !== true
+          : mutation.preserveOverrides === false))
+
     const hasPositiveFiniteWeights = (weights: unknown): weights is Record<string, number> => {
       if (!weights || typeof weights !== 'object') return false
       const entries = Object.entries(weights as Record<string, unknown>)
@@ -643,21 +655,21 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         entries.every(([, v]) => typeof v === 'number' && Number.isFinite(v) && v > 0)
       )
     }
-    const nextExtensionWeights =
-      mutation.restoreWorkflowDefault || mutation.extensionWeights === null
+    const nextExtensionWeights = mutation.restoreWorkflowDefault
+      ? templateOverlay?.extensionWeights
+      : mutation.extensionWeights === null
         ? (templateOverlay?.extensionWeights ?? currentReady?.extensionWeights)
         : hasPositiveFiniteWeights(mutation.extensionWeights)
           ? mutation.extensionWeights
-          : hasPositiveFiniteWeights(currentReady?.extensionWeights)
-            ? currentReady?.extensionWeights
-            : templateOverlay?.extensionWeights
+          : isWorkflowReset
+            ? templateOverlay?.extensionWeights
+            : hasPositiveFiniteWeights(currentReady?.extensionWeights)
+              ? currentReady?.extensionWeights
+              : templateOverlay?.extensionWeights
 
     // Step 1/2 清空语义（§2.2.3 四步确定性优先级）：
     // Step 1 restoreWorkflowDefault === true 无条件清空 overrides/pluginOverrides；
-    // Step 2 workflowId 变更且未显式 preserveOverrides: true 时清空（显式切换默认清空旧覆盖）
-    const isWorkflowIdChanged =
-      mutation.workflowId !== undefined &&
-      mutation.workflowId !== (currentReady?.workflowId ?? null)
+    // Step 2 workflowId 变更且未 preserveOverrides: true，或同流显式重绑 (preserveOverrides === false) 时清空旧覆盖
     let effectiveOverrides = mutation.overrides ?? currentReady?.overrides
     let effectivePluginOverrides =
       mutation.pluginOverrides ?? (currentReady as WorkspaceConfigReadyV2 | null)?.pluginOverrides
@@ -670,7 +682,10 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       }
       effectiveOverrides = undefined
       effectivePluginOverrides = undefined
-    } else if (isWorkflowIdChanged && mutation.preserveOverrides !== true) {
+    } else if (
+      (isWorkflowIdChanged && mutation.preserveOverrides !== true) ||
+      (isBindSwitch && mutation.preserveOverrides === false)
+    ) {
       effectiveOverrides = mutation.overrides ?? undefined
       effectivePluginOverrides = mutation.pluginOverrides ?? undefined
     }
@@ -717,15 +732,16 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       pluginOverrides: mergedPluginOverrides
     })
 
-    const nextDefaultLayout: LayoutKey =
-      mutation.defaultLayout ??
-      (isExplicitUnbind
-        ? 'all-row'
-        : mutation.restoreWorkflowDefault || isWorkflowIdChanged
-          ? (templateOverlay?.defaultLayout ?? 'all-row')
-          : ((currentReady as WorkspaceConfigReadyV2)?.defaultLayout ??
-            templateOverlay?.defaultLayout ??
-            'all-row'))
+    const nextDefaultLayout: LayoutKey = mutation.restoreWorkflowDefault
+      ? (templateOverlay?.defaultLayout ?? 'all-row')
+      : (mutation.defaultLayout ??
+        (isExplicitUnbind
+          ? 'all-row'
+          : isWorkflowReset || isWorkflowIdChanged
+            ? (templateOverlay?.defaultLayout ?? 'all-row')
+            : ((currentReady as WorkspaceConfigReadyV2)?.defaultLayout ??
+              templateOverlay?.defaultLayout ??
+              'all-row')))
 
     const nextConfig: WorkspaceConfigReadyV2 = {
       schemaVersion: 1,
@@ -735,7 +751,11 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         templateOverlay?.presetVersion ?? (currentReady as WorkspaceConfigReadyV2)?.presetVersion,
       workflowId: nextBoundWorkflowId ?? undefined,
       defaultLayout: nextDefaultLayout,
-      intent: mutation.intent ?? currentReady?.intent,
+      intent: mutation.restoreWorkflowDefault
+        ? undefined
+        : isWorkflowReset
+          ? mutation.intent
+          : (mutation.intent ?? currentReady?.intent),
       overrides: sanitized.overrides as WorkspaceConfigReady['overrides'],
       pluginOverrides: sanitized.pluginOverrides as Partial<Record<WorkspacePluginId, boolean>>,
       workflowPluginDefaults: nextWorkflowPluginDefaults,
@@ -743,15 +763,87 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       customExcludeRules: nextExcludeRules,
       customIncludeRules: nextIncludeRules,
       baseAIConfig: sanitized.baseAIConfig as BaseAIConfig,
-      advancedAIPrompts: mutation.advancedAIPrompts ?? currentReady?.advancedAIPrompts,
-      unitRecognition: mutation.unitRecognition ?? currentReady?.unitRecognition,
+      advancedAIPrompts: mutation.restoreWorkflowDefault
+        ? undefined
+        : isWorkflowReset
+          ? mutation.advancedAIPrompts
+          : (mutation.advancedAIPrompts ?? currentReady?.advancedAIPrompts),
+      unitRecognition: mutation.restoreWorkflowDefault
+        ? undefined
+        : isWorkflowReset
+          ? mutation.unitRecognition
+          : (mutation.unitRecognition ?? currentReady?.unitRecognition),
       configuredAt: Date.now()
     }
 
     return {
       nextConfig,
       nextBoundWorkflowId,
-      currentPolicyVersion
+      currentPolicyVersion,
+      isWorkflowReset
+    }
+  }
+
+  /**
+   * 工作流重绑/恢复默认时，原子清理该工作区下所有目录节点（含根目录与子目录）的自定义命名规则、
+   * 文件名模板、AI 分析策略与继承覆盖字段，使新绑定工作流的 naming_pattern / naming_template 立即生效，
+   * 同时完整保留 description、fileTypeDistribution 等已分析画像信息。
+   */
+  private resetWorkspaceDirectoryPoliciesInTx(db: Database, workspaceId: number): void {
+    try {
+      db.prepare(
+        `UPDATE workspace_directories
+         SET context_analysis = json_remove(
+               context_analysis,
+               '$.namingPattern',
+               '$.namingTemplate',
+               '$.analysisStrategy',
+               '$.customConfigSnapshot',
+               '$.inheritMode',
+               '$.namingPattern_suggestion',
+               '$.analysisStrategy_suggestion'
+             ),
+             modified_at = CURRENT_TIMESTAMP
+         WHERE workspace_id = ?
+           AND context_analysis IS NOT NULL
+           AND json_valid(context_analysis) = 1`
+      ).run(workspaceId)
+    } catch (resetErr) {
+      logger.error(
+        LogCategory.SYSTEM,
+        `[WorkspaceAdmission] 重置工作区目录命名与分析策略失败，回滚事务 (workspaceId=${workspaceId}):`,
+        resetErr
+      )
+      throw resetErr
+    }
+  }
+
+  private async invalidateDirectoryPolicyCaches(db: Database, workspaceId: number): Promise<void> {
+    let workspacePath: string | null = null
+    try {
+      const pathRow = db
+        .prepare('SELECT path FROM workspaces WHERE workspace_id = ?')
+        .get(workspaceId) as { path?: string | null } | undefined
+      workspacePath = pathRow?.path || null
+    } catch (err) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[WorkspaceAdmission] 查询工作区路径以失效目录缓存失败 (workspaceId=${workspaceId}):`,
+        err
+      )
+      return
+    }
+    if (!workspacePath) return
+    try {
+      const { invalidateDirectoryCaches } =
+        await import('../filesystem/directory-profile-aggregator')
+      invalidateDirectoryCaches(workspacePath, 'down', { emitProfileUpdate: true })
+    } catch (err) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[WorkspaceAdmission] 失效目录画像缓存失败 (workspaceId=${workspaceId}, path=${workspacePath}):`,
+        err
+      )
     }
   }
 
@@ -968,11 +1060,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       const admittedPolicyHash =
         typeof parsedMeta.admittedPolicyHash === 'string' ? parsedMeta.admittedPolicyHash : null
 
-      const { nextConfig, nextBoundWorkflowId, currentPolicyVersion } = this.computeMergedState(
-        db,
-        workspaceId,
-        mutation
-      )
+      const { nextConfig, nextBoundWorkflowId, currentPolicyVersion, isWorkflowReset } =
+        this.computeMergedState(db, workspaceId, mutation)
 
       if (!isWorkspaceConfigReady(nextConfig)) {
         throw new Error(
@@ -1035,10 +1124,16 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
               syncErr
             )
           }
+          if (isWorkflowReset) {
+            this.resetWorkspaceDirectoryPoliciesInTx(db, workspaceId)
+          }
         })()
 
         // 版本已递增，作废旧版本策略缓存
         invalidateWorkspacePolicyCache(workspaceId)
+        if (isWorkflowReset) {
+          await this.invalidateDirectoryPolicyCaches(db, workspaceId)
+        }
 
         return {
           policyVersion: currentPolicyVersion + 1,
@@ -1046,7 +1141,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
           needsRescan: false,
           prunedFilesCount: 0,
           cancelledTasksCount: 0,
-          appliedConfig: nextConfig
+          appliedConfig: nextConfig,
+          directoryContextReset: isWorkflowReset
         }
       }
 
@@ -1068,10 +1164,16 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         } catch {
           // 忽略子目录表同步异常
         }
+        if (isWorkflowReset) {
+          this.resetWorkspaceDirectoryPoliciesInTx(db, workspaceId)
+        }
       })()
 
       // 作废旧缓存并编译新策略
       invalidateWorkspacePolicyCache(workspaceId)
+      if (isWorkflowReset) {
+        await this.invalidateDirectoryPolicyCaches(db, workspaceId)
+      }
       const newPolicy = this.getEffectivePolicy(workspaceId)
 
       // 驱动队列管理器取消失配任务（内存队列 + DB 队列）
@@ -1175,7 +1277,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         needsRescan: false,
         prunedFilesCount: prunedFileIds.length,
         cancelledTasksCount: cancelledFromQueueManager + dbQueueCancelledCount,
-        appliedConfig: nextConfig
+        appliedConfig: nextConfig,
+        directoryContextReset: isWorkflowReset
       }
     })
   }
