@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Folder } from 'lucide-react'
 import type { PreviewNode } from '@firefly/shared'
 import { FileTypeIcon, extractFileExtension } from '../../../common/FileTypeIcon'
 import { t } from '@app/languages'
 import { cn } from '../../../../lib/utils'
 import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
+import { useLocalizedNamingTemplateAliases } from '../../../../lib/use-localized-naming-template'
 
 /**
  * 递归渲染 PreviewNode（支持目录与单点命名原型节点，对齐系统文件/目录预览图标样式）
@@ -17,6 +18,11 @@ export const PreviewTreeNodeView: React.FC<{
 }> = ({ node, depth = 0, isRoot = false, namingTemplate }) => {
   const isPrototype = node.kind === 'naming-prototype'
   const hasChildren = !isPrototype && Array.isArray(node.children) && node.children.length > 0
+  const templatesForAliases = useMemo(
+    () => (isPrototype && namingTemplate ? [namingTemplate] : []),
+    [isPrototype, namingTemplate]
+  )
+  const namingTemplateAliasMap = useLocalizedNamingTemplateAliases(templatesForAliases)
 
   if (isPrototype) {
     const ext = extractFileExtension(node.name)
@@ -43,7 +49,9 @@ export const PreviewTreeNodeView: React.FC<{
         </div>
         {namingTemplate &&
           (() => {
-            const displayNamingTemplate = localizeNamingTemplateSlots(namingTemplate)
+            const displayNamingTemplate = localizeNamingTemplateSlots(namingTemplate, {
+              aliasMap: namingTemplateAliasMap
+            })
             return (
               <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
                 <span className="px-1 py-0.2 rounded bg-muted text-foreground/80 font-sans font-medium shrink-0">

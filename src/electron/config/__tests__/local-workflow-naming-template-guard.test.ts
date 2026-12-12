@@ -10,7 +10,10 @@ import {
 } from '@firefly/shared'
 import { LOCAL_WORKFLOW_SOURCE } from '../local-workflow-source'
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine/naming-dsl-engine'
-import { localizeNamingTemplateSlots } from '../../../renderer/lib/localize-naming-template'
+import {
+  localizeNamingTemplateSlots,
+  restoreNamingTemplateTagCodes
+} from '../../../renderer/lib/localize-naming-template'
 
 const EXTRA_CONFIGS_DIR = path.resolve(__dirname, '../../../../build/extraResources/configs')
 
@@ -126,12 +129,26 @@ describe('全量工作流配置 naming_template 与 naming_pattern 合规守卫'
     }
   })
 
-  it('localizeNamingTemplateSlots 通过受控 code 直接查表还原为规范中文名，不再做历史中文兼容与 t() 二次映射', () => {
+  it('localizeNamingTemplateSlots 优先按 aliasMap 显示当前语言 tag_aliases，保存时可经 restoreNamingTemplateTagCodes 无损还原受控 code', () => {
     const byCode = `[{TAG:${concept('文件用途')}}]{SMART_NAME}_{MOD:YYYYMMDD}`
     expect(localizeNamingTemplateSlots(byCode)).toBe('[{TAG:文件用途}]{SMART_NAME}_{MOD:YYYYMMDD}')
     expect(localizeNamingTemplateSlots('[{TAG:文件用途}]{SMART_NAME}')).toBe(
       '[{TAG:文件用途}]{SMART_NAME}'
     )
+
+    const videoTpl = `[{TAG:${concept('画质等级')}}]{SMART_NAME}_{TAG:${concept('景别')}}_{CRE:YYYYMMDD}`
+    const arAliasMap: Record<string, string> = {
+      [concept('画质等级')]: 'مستوى جودة الصورة',
+      [concept('景别')]: 'حجم اللقطة'
+    }
+    const localizedAr = localizeNamingTemplateSlots(videoTpl, { aliasMap: arAliasMap })
+    expect(localizedAr).toBe(
+      '[{TAG:مستوى جودة الصورة}]{SMART_NAME}_{TAG:حجم اللقطة}_{CRE:YYYYMMDD}'
+    )
+
+    const restored = restoreNamingTemplateTagCodes(localizedAr, arAliasMap)
+    expect(restored).toBe(videoTpl)
+    expect(validateNamingTemplateField(restored).valid).toBe(true)
   })
 
   it('LOCAL_WORKFLOW_SOURCE 全部工作流的 naming_pattern 合法且不与日期占位符重复', () => {

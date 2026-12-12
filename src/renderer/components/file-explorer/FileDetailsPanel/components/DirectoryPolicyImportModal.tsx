@@ -13,6 +13,7 @@ import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
+import { useLocalizedNamingTemplateAliases } from '../../../../lib/use-localized-naming-template'
 import { openExternalLink } from '../../../../lib/external-link'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
@@ -118,6 +119,11 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     () => (rawText.trim() ? parseAndValidateDirectoryPolicyPack(rawText) : null),
     [rawText]
   )
+  const parsedTemplateForAliases = useMemo(
+    () => [parseResult?.fields?.namingTemplate?.value],
+    [parseResult?.fields?.namingTemplate?.value]
+  )
+  const namingTemplateAliasMap = useLocalizedNamingTemplateAliases(parsedTemplateForAliases)
 
   useEffect(() => {
     if (!parseResult || parseResult.parseError) {
@@ -487,7 +493,9 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                         </label>
                         <div className="font-mono text-[11px] break-all text-foreground/90 bg-background/70 rounded-lg px-2 py-1 border border-border/40">
                           {fieldKey === 'namingTemplate'
-                            ? localizeNamingTemplateSlots(field.value)
+                            ? localizeNamingTemplateSlots(field.value, {
+                                aliasMap: namingTemplateAliasMap
+                              })
                             : field.value}
                         </div>
                         {!field.valid && (

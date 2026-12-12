@@ -1,9 +1,10 @@
-import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
+import { useMemo, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import type { WorkflowCategory } from '@firefly/types'
 import type { PreviewNode } from '@firefly/shared'
 import { Button } from '../../../ui/button'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
+import { useLocalizedNamingTemplateAliases } from '../../../../lib/use-localized-naming-template'
 import { t } from '@app/languages'
 import {
   Sparkles,
@@ -62,6 +63,12 @@ export const WorkflowSelectionStep = ({
   setIsShowingAllWorkflows,
   setCurrentStep
 }: WorkflowSelectionStepProps) => {
+  const workflowTemplatesForAliases = useMemo(
+    () => displayedWorkflows.map(wf => wf.naming_template || wf.naming_pattern),
+    [displayedWorkflows]
+  )
+  const namingTemplateAliasMap = useLocalizedNamingTemplateAliases(workflowTemplatesForAliases)
+
   return (
     <>
       {/* ================= 步骤 1 专属：推荐首选通栏横幅 (在第 2 步隐藏) ================= */}
@@ -252,7 +259,9 @@ export const WorkflowSelectionStep = ({
                     const includedExts = extractWorkflowIncludedExtensions(wf)
                     const rawWfNamingTemplate = wf.naming_template || wf.naming_pattern
                     const wfNamingTemplate = rawWfNamingTemplate
-                      ? localizeNamingTemplateSlots(rawWfNamingTemplate)
+                      ? localizeNamingTemplateSlots(rawWfNamingTemplate, {
+                          aliasMap: namingTemplateAliasMap
+                        })
                       : ''
                     return (
                       <div className="mt-1.5 pt-1 border-t border-border/40 text-[11px] flex items-center justify-between text-muted-foreground gap-2">
