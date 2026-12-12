@@ -32,6 +32,7 @@ import { buildPinyinIndexRow, computePinyinSrcHash } from '../../../utils/pinyin
 
 import { FileDaoSharedBase } from './shared'
 import { readableCode, dimensionForCode } from './shared'
+import { resolveUniqueSmartNameWithDb } from './smart-name-unique'
 import { FtsProjectionService } from '../../fts-projection'
 
 /**
@@ -472,53 +473,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
     excludeFingerprint: string,
     workspaceId: number
   ): string {
-    const cleaned = cleanSmartName(smartName || '')
-    const trimmed = cleaned.trim()
-    if (!trimmed) return smartName
-
-    // 提取扩展名与基准名（若已携带 " (n)" 尾缀则剥离，避免编号叠加，如 "文档 (1).pdf" 再冲突时不再追加 " (1) (1)"）
-    // 支持连续编号尾缀（如 "金地天府城 (1)(3).dwg" 剥离为根名 "金地天府城"）
-    const ext = path.extname(trimmed)
-    const baseName = path.basename(trimmed, ext)
-    const baseMatch = baseName.match(/^(.*?)(?:\s*\(\d+\))+$/)
-    const rootName = (baseMatch && baseMatch[1] ? baseMatch[1].trim() : baseName) || baseName
-
-    // 单次查询同工作区内同根名（含已编号变体）的所有智能名，排除自身
-    const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&')
-    const pattern = `${escapeLike(rootName)}%${escapeLike(ext)}`
-    const rows = this.db
-      .prepare(
-        `SELECT f.smart_name FROM files f
-         JOIN workspace_files wf ON f.file_fingerprint = wf.file_fingerprint
-         WHERE wf.workspace_id = ? AND f.smart_name IS NOT NULL AND f.smart_name != ''
-           AND f.file_fingerprint != ? AND f.smart_name LIKE ? ESCAPE '\\'`
-      )
-      .all(workspaceId, excludeFingerprint, pattern) as Array<{ smart_name: string }>
-
-    const existingSet = new Set(
-      rows
-        .map(r => r.smart_name?.trim()?.toLowerCase())
-        .filter((n): n is string => typeof n === 'string' && n.length > 0)
-    )
-    // 无精确同名时直接返回原名
-    if (!existingSet.has(trimmed.toLowerCase())) return trimmed
-
-    // 收集已占用的编号，从 1 开始查找最小未占用的编号后缀
-    const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const variantRe = new RegExp(
-      `^${escapeRegExp(rootName)} \\((\\d+)\\)${escapeRegExp(ext)}$`,
-      'i'
-    )
-    const usedNumbers = new Set<number>()
-    for (const name of existingSet) {
-      const m = name.match(variantRe)
-      if (m) usedNumbers.add(Number(m[1]))
-    }
-    const maxAttempts = 100
-    for (let counter = 1; counter <= maxAttempts; counter++) {
-      if (!usedNumbers.has(counter)) return `${rootName} (${counter})${ext}`
-    }
-    return `${rootName} (${maxAttempts + 1})${ext}`
+    return resolveUniqueSmartNameWithDb(this.db, smartName, excludeFingerprint, workspaceId)
   }
 
   async updateFileAnalysisResult(pathId: string, result: any): Promise<void> {
