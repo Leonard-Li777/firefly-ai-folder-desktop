@@ -106,9 +106,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    */
   private isCrashHealSuppressed(exitEpoch: number): boolean {
     return (
-      exitEpoch !== this.spawnEpoch ||
-      this.isIntentionalStopForEpoch(exitEpoch) ||
-      this.isStarting
+      exitEpoch !== this.spawnEpoch || this.isIntentionalStopForEpoch(exitEpoch) || this.isStarting
     )
   }
 
@@ -211,7 +209,10 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
         shouldRun = false
       }
       if (!shouldRun || this.isCrashHealSuppressed(exitEpoch)) {
-        logger.debug(LogCategory.SYSTEM, '[EngineBridge] 崩溃自愈取消：引擎已停用、纪元变更或主动停机')
+        logger.debug(
+          LogCategory.SYSTEM,
+          '[EngineBridge] 崩溃自愈取消：引擎已停用、纪元变更或主动停机'
+        )
         return
       }
       const freshDecision = decideCrashHeal({
@@ -323,9 +324,15 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
   } {
     const raw = this.lastRawStatus
     const pair = this.resolveDisplayModelPair()
+    const isRunningOrStarting =
+      raw?.status === 'ready' || raw?.status === 'processing' || raw?.status === 'starting'
     return {
       activeModel: pair.modelName || pair.model,
-      activeMmproj: (raw as any)?.active_mmproj || null,
+      activeMmproj: isRunningOrStarting
+        ? raw?.active_mmproj?.trim() ||
+          this.getDownloadedModelCapabilities()?.mmprojLocalPath ||
+          null
+        : null,
       isDSparkActive: this.isDSparkActive()
     }
   }

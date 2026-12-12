@@ -917,6 +917,8 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           localPath?: string
           fileName?: string
           isEmbedding?: boolean
+          isMultiModal?: boolean
+          mmprojLocalPath?: string | null
         }>
         const prev = this.lastModelCount
         const prevEmb = this.lastEmbeddingModelCount
@@ -979,6 +981,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
         this.lastTotalModelCount = builtinCount + customCount
 
         // 3. 构建 id / localPath / fileName → name 映射及结构化缓存，供快照与槽位匹配使用
+        const prevActiveMmproj = this.getDownloadedModelCapabilities()?.mmprojLocalPath ?? null
         if (Array.isArray(list)) {
           const map = new Map<string, string>()
           const downloadedCatalog: Array<{
@@ -987,6 +990,8 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
             localPath?: string
             fileName?: string
             isEmbedding?: boolean
+            isMultiModal?: boolean
+            mmprojLocalPath?: string
           }> = []
           let firstDl: string | null = null
           for (const m of list) {
@@ -1010,6 +1015,11 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
                     ? idColonTail
                     : undefined
             const id = rawId || localPath || fileName || name
+            const mmprojLocalPath =
+              typeof m.mmprojLocalPath === 'string' && m.mmprojLocalPath.trim()
+                ? m.mmprojLocalPath.trim()
+                : undefined
+            const isMultiModal = m.isMultiModal === true || Boolean(mmprojLocalPath)
 
             if (m.id) map.set(m.id, name)
             if (localPath) map.set(localPath, name)
@@ -1029,7 +1039,9 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
                 name,
                 localPath,
                 fileName,
-                isEmbedding
+                isEmbedding,
+                isMultiModal,
+                mmprojLocalPath
               })
             }
           }
@@ -1038,12 +1050,14 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           this.downloadedModelCatalog = downloadedCatalog
         }
         const nextPair = this.resolveDisplayModelPair()
+        const nextActiveMmproj = this.getDownloadedModelCapabilities()?.mmprojLocalPath ?? null
         if (
           prev !== this.lastModelCount ||
           prevTotal !== this.lastTotalModelCount ||
           prevFirst !== this.firstDownloadedModel ||
           prevPair.model !== nextPair.model ||
-          prevPair.modelName !== nextPair.modelName
+          prevPair.modelName !== nextPair.modelName ||
+          prevActiveMmproj !== nextActiveMmproj
         ) {
           this.broadcastStatus()
         }
