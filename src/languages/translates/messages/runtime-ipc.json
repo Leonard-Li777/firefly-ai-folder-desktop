@@ -45,8 +45,8 @@
     "fr-FR": "Espace de travail introuvable",
     "ko-KR": "작업공간을 찾을 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/ipc/settings-ipc-handler.ts(11299-11309)",
-      "src/electron/runtime-services/ipc/settings-ipc-handler.ts(11663-11673)",
+      "src/electron/runtime-services/ipc/settings-ipc-handler.ts(11303-11313)",
+      "src/electron/runtime-services/ipc/settings-ipc-handler.ts(11667-11677)",
       "src/electron/runtime-services/ipc/settings-ipc-handler.ts(7217-7227)"
     ],
     "$id": 11062,
@@ -120,7 +120,7 @@
     "de-DE": "Arbeitsverzeichnis ID wurde nicht gefunden: {workspaceId}",
     "fr-FR": "ID du répertoire de travail non trouvé : {workspaceId}",
     "ko-KR": "작업 디렉토리 ID를 찾을 수 없음: {workspaceId}",
-    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(12780-12809)"],
+    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(12784-12813)"],
     "$id": 5969,
     "$reviewed": {
       "ar-EG": "13e04913",
@@ -144,7 +144,7 @@
     "de-DE": "Verzeichnis zum Speichern des Miniaturansichts- und Sprachcaches auswählen",
     "fr-FR": "Sélectionnez le répertoire pour enregistrer le cache des vignettes et vocal",
     "ko-KR": "썸네일 및 음성 캐시 저장 디렉터리 선택",
-    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(26182-26200)"],
+    "$files": ["src/electron/runtime-services/ipc/settings-ipc-handler.ts(26190-26208)"],
     "$id": 38311,
     "$reviewed": {
       "ar-EG": "73f0b32a",

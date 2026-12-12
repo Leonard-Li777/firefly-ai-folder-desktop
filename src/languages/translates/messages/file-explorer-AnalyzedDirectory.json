@@ -899,7 +899,7 @@
     "fr-FR": "Échec du chargement du répertoire de travail",
     "ko-KR": "작업 디렉터리를 로드하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(19941-19953)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(20325-20337)"
     ],
     "$id": 8367,
     "$reviewed": {
@@ -925,7 +925,7 @@
     "fr-FR": "Échec du chargement du regroupement de dimensions",
     "ko-KR": "측정기준 그룹을 로드하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(24085-24097)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(25186-25198)"
     ],
     "$id": 8368,
     "$reviewed": {
@@ -951,7 +951,7 @@
     "fr-FR": "Échec du chargement de la liste des fichiers",
     "ko-KR": "파일 목록을 로드하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(25610-25622)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(26711-26723)"
     ],
     "$id": 8369,
     "$reviewed": {
