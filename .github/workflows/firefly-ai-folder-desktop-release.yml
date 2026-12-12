@@ -244,7 +244,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/xdg-cache
-          key: ${{ runner.os }}-security-gate-pnpm-meta-pnpm@${{ env.PNPM_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-security-gate-pnpm-meta-pnpm@${{ env.PNPM_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-security-gate-pnpm-meta-pnpm@${{ env.PNPM_VERSION }}-
 
@@ -375,7 +375,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pnpm-store
-          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
@@ -384,7 +384,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/electron-cache
-          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
@@ -779,7 +779,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pnpm-store
-          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
@@ -788,7 +788,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/electron-cache
-          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
@@ -1295,7 +1295,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pnpm-store-linux
-          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-pnpm-store-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-pnpm-store-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-pnpm-store-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
@@ -1304,7 +1304,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/electron-cache-linux
-          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-electron-cache-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-electron-cache-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-electron-cache-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
