@@ -140,6 +140,7 @@ export function omniLifecycleStopImmediately(host: any): void {
     host.connectedTarget?.instanceId || host.expectedIdentity?.instanceId || undefined
 
   host.isIntentionalStopping = true
+  host.restartPromise = null
   host.isStarting = false
   if (host.currentLaunchCtx && host.currentLaunchCtx.child === child) {
     host.currentLaunchCtx.intentionalKill = true

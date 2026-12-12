@@ -133,16 +133,40 @@ import {
  * 优雅热重启 Omni 服务（档位变更、插件拓扑变化或异常恢复）
  */
 export async function omniRestartRestart(host: any): Promise<boolean> {
-  logger.info(LogCategory.SYSTEM, '[OmniService] 正在优雅重启 Omni 服务进程...')
-  const pendingStart = host.startPromise
-  await host.stop()
-  if (pendingStart) {
-    try {
-      await pendingStart
-    } catch {}
+  const prevRestart = host.restartPromise
+  const task = (async () => {
+    if (prevRestart) {
+      await prevRestart.catch(() => false)
+      if (host.isIntentionalStopping) {
+        return false
+      }
+    }
+    logger.info(LogCategory.SYSTEM, '[OmniService] 正在优雅重启 Omni 服务进程...')
+    const pendingStart = host.startPromise
+    await host.stop()
+    if (pendingStart) {
+      try {
+        await pendingStart
+      } catch {}
+    }
+    if (host.isIntentionalStopping) {
+      return false
+    }
+    await host.waitForPortReleased(3000)
+    if (host.isIntentionalStopping) {
+      return false
+    }
+    return await host.start({ fromRestart: true })
+  })()
+
+  host.restartPromise = task
+  try {
+    return await task
+  } finally {
+    if (host.restartPromise === task) {
+      host.restartPromise = null
+    }
   }
-  await host.waitForPortReleased(3000)
-  return await host.start()
 }
 
 /**

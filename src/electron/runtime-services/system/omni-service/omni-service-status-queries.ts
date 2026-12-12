@@ -190,6 +190,9 @@ export function omniStatusQueryIsServiceRunning(host: any): boolean {
  * 确保 Omni 服务处于运行与就绪状态（停机早退 + O(1) 存活快路径 + 单飞同源刷新 + 按需拉起）
  */
 export async function omniStatusQueryEnsureRunning(host: any): Promise<boolean> {
+  if (host.restartPromise) {
+    return host.restartPromise
+  }
   if (host.isIntentionalStopping) {
     return false
   }

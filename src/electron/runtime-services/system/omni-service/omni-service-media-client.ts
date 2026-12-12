@@ -173,13 +173,14 @@ export async function omniMediaExtract(
     return json
   }
 
+  const generationBefore = host.getGeneration()
   try {
     return await doFetch()
   } catch (err: any) {
     const causeMsg =
       err?.cause?.message || err?.cause?.code || (err?.cause ? String(err.cause) : '')
     const fullError = causeMsg ? `${err.message} (cause: ${causeMsg})` : err.message
-    if (!host.shouldRestartAfterFetchError(err)) {
+    if (!host.shouldRestartAfterFetchError(err, false, undefined, generationBefore)) {
       logger.warn(
         LogCategory.SYSTEM,
         `[OmniService] <<< POST /api/extract 异常 (${filePath}): 耗时: ${Date.now() - tStart}ms, 错误: ${fullError}（进程仍存活，不触发误杀重启）`
@@ -429,11 +430,12 @@ export async function omniMediaGetFileCover(
 
   await host.ensureRunning()
   const tStart = Date.now()
-  // [V12-E06] Office 封面逐请求透传：false/true 均按请求写入 query，绝不丢失用户显式关闭意图。
-  const url = buildCoverUrl(host.baseUrl, filePath, options)
   logger.debug(LogCategory.SYSTEM, `[OmniService] >>> GET /api/cover 请求发起 (${filePath})`)
 
   const doFetch = async () => {
+    // [V12-E06] Office 封面逐请求透传：false/true 均按请求写入 query，绝不丢失用户显式关闭意图。
+    // 每次在 doFetch 内按当前 host.baseUrl 现算 URL，避免热重启换端口后重试仍打到旧端口。
+    const url = buildCoverUrl(host.baseUrl, filePath, options)
     // Office 转换 (LibreOffice) 或复杂视频截帧可能需要一定冷启动时间，提供充足的 60 秒等待时间
     const res = await host.omniFetch(url, {
       kind: 'long',
@@ -462,10 +464,11 @@ export async function omniMediaGetFileCover(
     return buffer
   }
 
+  const generationBefore = host.getGeneration()
   try {
     return await doFetch()
   } catch (err: any) {
-    if (!host.shouldRestartAfterFetchError(err)) {
+    if (!host.shouldRestartAfterFetchError(err, false, undefined, generationBefore)) {
       logger.debug(
         LogCategory.SYSTEM,
         `[OmniService] <<< GET /api/cover 异常 (${filePath}, 耗时: ${Date.now() - tStart}ms): ${err.message}（进程存活不触发重启）`
@@ -675,6 +678,7 @@ export async function omniMediaPerceive(
     return json
   }
 
+  const generationBefore = host.getGeneration()
   try {
     return await doFetch()
   } catch (err: any) {
@@ -685,7 +689,14 @@ export async function omniMediaPerceive(
       err?.cause?.message || err?.cause?.code || (err?.cause ? String(err.cause) : '')
     const fullError = causeMsg ? `${err.message} (cause: ${causeMsg})` : err.message
     // 严禁在 perceive catch 中盲调 persistDmlCrash：崩溃归因唯一事实源为 child.on('close') + LaunchContext
-    if (!host.shouldRestartAfterFetchError(err, options?.signal?.aborted === true)) {
+    if (
+      !host.shouldRestartAfterFetchError(
+        err,
+        options?.signal?.aborted === true,
+        undefined,
+        generationBefore
+      )
+    ) {
       logger.warn(
         LogCategory.SYSTEM,
         `[OmniService] <<< POST /api/perceive 异常 (${filePath}): 耗时: ${Date.now() - tStart}ms, 错误: ${fullError}（进程仍存活或主动中止，不触发误杀重启）`

@@ -155,6 +155,7 @@ export abstract class OmniServiceBase {
   protected unhealthySince: number | null = null
   protected lastFailureAt: number | null = null
   protected restartUnhealthyPromise: Promise<boolean> | null = null
+  protected restartPromise: Promise<boolean> | null = null
   protected missingInstanceIdHeaderWarned = false
 
   /**

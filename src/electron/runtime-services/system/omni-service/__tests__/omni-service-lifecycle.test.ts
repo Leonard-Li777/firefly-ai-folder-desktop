@@ -831,4 +831,113 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
       fs.rmSync(runDir, { recursive: true, force: true })
     }
   })
+
+  it('优雅重启竞态防护：restart() 停机期打断在途 perceive，等待重启就绪后自动重试一次并成功', async () => {
+    const svc = resetOmniSingleton()
+    ;(svc as any).actualPort = 38200
+    ;(svc as any).baseUrl = 'http://127.0.0.1:38200'
+    ;(svc as any).cachedVersion = '1.8.0'
+    ;(svc as any).expectedIdentity = { pid: 51000, instanceId: 'boot-1', port: 38200 }
+    ;(svc as any).lastVerifiedAtMs = Date.now()
+    ;(svc as any).currentGeneration = 5
+
+    let resolveStop!: () => void
+    const stopGate = new Promise<void>(resolve => {
+      resolveStop = resolve
+    })
+    let startFromRestartCalled = false
+
+    vi.spyOn(svc as any, 'stop').mockImplementation(async () => {
+      ;(svc as any).isIntentionalStopping = true
+      ;(svc as any).currentGeneration = 6
+      await stopGate
+      ;(svc as any).isIntentionalStopping = false
+    })
+    vi.spyOn(svc as any, 'waitForPortReleased').mockResolvedValue(true)
+    const origStart = svc.start.bind(svc)
+    vi.spyOn(svc, 'start').mockImplementation(async (opts?: { fromRestart?: boolean }) => {
+      if (opts?.fromRestart) {
+        startFromRestartCalled = true
+        ;(svc as any).cachedVersion = '1.8.0'
+        ;(svc as any).expectedIdentity = { pid: 51001, instanceId: 'boot-2', port: 38200 }
+        ;(svc as any).lastVerifiedAtMs = Date.now()
+        ;(svc as any).currentGeneration = 7
+        return true
+      }
+      return origStart(opts)
+    })
+
+    let fetchCalls = 0
+    let restartTask!: Promise<boolean>
+    let ensureRunningMidRestart!: Promise<boolean>
+
+    globalThis.fetch = vi.fn(async () => {
+      fetchCalls++
+      if (fetchCalls === 1) {
+        // 模拟在途 perceive 被后台可选插件激活触发的优雅重启打断
+        restartTask = svc.restart()
+        // 重启处于 stop() 阶段（isIntentionalStopping=true）时，并发 ensureRunning 必须等待重启而非直接返回 false
+        ensureRunningMidRestart = svc.ensureRunning()
+        // 放行 stop() 完成，但 perceive 的 catch 先于 restart 完成执行
+        setTimeout(() => resolveStop(), 15)
+        const err: any = new TypeError('fetch failed')
+        err.cause = { code: 'ECONNRESET', message: 'socket hang up' }
+        throw err
+      }
+      return new Response(
+        JSON.stringify({
+          file_path: '/tmp/sample.docx',
+          markdown_content: 'recovered content after restart'
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    }) as any
+
+    const result = await svc.perceive('/tmp/sample.docx')
+    expect(await restartTask).toBe(true)
+    expect(await ensureRunningMidRestart).toBe(true)
+    expect(startFromRestartCalled).toBe(true)
+    expect(fetchCalls).toBe(2)
+    expect(result?.markdown_content).toBe('recovered content after restart')
+  })
+
+  it('优雅重启刚结束代际已切换：在途 perceive 迟到进入 catch 仍识别代际变更并重试一次', async () => {
+    const svc = resetOmniSingleton()
+    ;(svc as any).actualPort = 38200
+    ;(svc as any).baseUrl = 'http://127.0.0.1:38200'
+    ;(svc as any).cachedVersion = '1.8.0'
+    ;(svc as any).process = {
+      pid: 51002,
+      exitCode: null,
+      signalCode: null,
+      killed: false,
+      kill: vi.fn()
+    } as any
+    ;(svc as any).currentGeneration = 10
+
+    vi.spyOn(svc, 'checkHealth').mockResolvedValue(true)
+
+    let fetchCalls = 0
+    globalThis.fetch = vi.fn(async () => {
+      fetchCalls++
+      if (fetchCalls === 1) {
+        // 模拟重启已经完成且新进程已存活（restartPromise 已清空、但 generation 从 10 升至 12）
+        ;(svc as any).currentGeneration = 12
+        const err: any = new TypeError('fetch failed')
+        err.cause = { code: 'ECONNRESET', message: 'read ECONNRESET' }
+        throw err
+      }
+      return new Response(
+        JSON.stringify({
+          file_path: '/tmp/late-catch.docx',
+          markdown_content: 'recovered after gen bump'
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    }) as any
+
+    const result = await svc.perceive('/tmp/late-catch.docx')
+    expect(fetchCalls).toBe(2)
+    expect(result?.markdown_content).toBe('recovered after gen bump')
+  })
 })
