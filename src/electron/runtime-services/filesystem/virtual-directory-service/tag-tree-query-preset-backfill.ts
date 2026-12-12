@@ -87,9 +87,7 @@ export function backfillAllPresetTags(ctx: BackfillPresetTagsContext): void {
       }
 
       let targetGroup: ExtendedDimensionGroup | undefined =
-        (dimCode
-          ? (groupByCode.get(dimCode) as ExtendedDimensionGroup | undefined)
-          : undefined) ||
+        (dimCode ? (groupByCode.get(dimCode) as ExtendedDimensionGroup | undefined) : undefined) ||
         (dimId !== undefined
           ? (groupById.get(dimId) as ExtendedDimensionGroup | undefined)
           : undefined)
@@ -103,8 +101,7 @@ export function backfillAllPresetTags(ctx: BackfillPresetTagsContext): void {
         const newGroup: ExtendedDimensionGroup = {
           id: canonicalId,
           name: resolvedName,
-          level:
-            authDim.depth || authDim.level || (rootDimCode && rootDimCode !== dimCode ? 2 : 1),
+          level: authDim.depth || authDim.level || (rootDimCode && rootDimCode !== dimCode ? 2 : 1),
           tags: [],
           code: dimCode,
           order: canonicalId || 9999,
@@ -202,9 +199,11 @@ export function backfillAllPresetTags(ctx: BackfillPresetTagsContext): void {
         // 1. 补全子维度自身独立卡片维度组中的预置标签
         if (!targetGroup.tags) targetGroup.tags = []
         const existingValues = new Set<string>()
+        const existingCodes = new Set<string>()
         for (const t of targetGroup.tags) {
           if (t.tagValue) existingValues.add(t.tagValue.toLowerCase())
           if ((t as any).name) existingValues.add(String((t as any).name).toLowerCase())
+          if (t.code) existingCodes.add(t.code)
         }
 
         for (let tagIdx = 0; tagIdx < authDim.tags.length; tagIdx++) {
@@ -220,13 +219,20 @@ export function backfillAllPresetTags(ctx: BackfillPresetTagsContext): void {
             tagCode = concept(trimmed)
           } else {
             const lowerTrimmed = trimmed.toLowerCase()
-            tagCode =
-              canonicalLowerToCode.get(lowerTrimmed) || aliasLowerToCode.get(lowerTrimmed)
+            tagCode = canonicalLowerToCode.get(lowerTrimmed) || aliasLowerToCode.get(lowerTrimmed)
             if (!tagCode) {
               tagCode = DeterministicCodeGenerator.generate(trimmed, locale || 'zh-CN')
             }
           }
+          if (existingCodes.has(tagCode)) continue
           const resolvedTagName = aliasResolver(tagCode, trimmed)
+          if (
+            !resolvedTagName ||
+            resolvedTagName.trim() === targetGroup.name.trim() ||
+            existingValues.has(resolvedTagName.toLowerCase())
+          ) {
+            continue
+          }
           const groupRootCode = getGroupRootCode(targetGroup)
           targetGroup.tags.push({
             dimensionId: targetGroup.id,
@@ -244,7 +250,9 @@ export function backfillAllPresetTags(ctx: BackfillPresetTagsContext): void {
             order: tagIdx + 1,
             meta: { order: tagIdx + 1, sort_order: tagIdx + 1 }
           })
+          existingCodes.add(tagCode)
           existingValues.add(trimmed.toLowerCase())
+          existingValues.add(resolvedTagName.toLowerCase())
         }
 
         // 2. 注意：受控子维度的预置标签仅保留在子维度自身，严禁平铺 push 到所属一级受控根维度中（避免文件用途等卡片混入处理状态、安全等级等子标签）

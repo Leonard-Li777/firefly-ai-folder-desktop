@@ -24,6 +24,7 @@ import {
   LogCategory,
   logger,
   isControlledTagCode,
+  isControlledConcept,
   getCanonicalConceptName,
   concept,
   resolveSubdimensionRoot,
@@ -870,13 +871,37 @@ export const tagTreeQueryDimensionTreeMixin = {
       const groups: DimensionGroup[] = []
       const seenDimCodes = new Set<string>()
       const assignedCodes = new Set<string>()
-      // 别名解析（Fix-06）：收集本次请求全部标签 code 后一次性批量解析展示名，
+      // 本地统一配置管理器权威维度表（code/id -> 规范 id + metadata.flag）：
+      // 前置到批量别名解析之前，确保所有根维度、权威维度（如「作者」「文件用途」）以及
+      // includeAllPresetTags 下的受控预置标签均纳入 tag_aliases 统一反查，严禁回退中文名。
+      const authorityDimsData = this.resolveAuthorityDimensions()
+      const authorityDimByCode = authorityDimsData.byCode
+      const authorityDimById = authorityDimsData.byId
+      const allAuthorityDims = authorityDimsData.all
+
+      // 别名解析（Fix-06）：收集本次请求全部标签与权威维度 code 后一次性批量解析展示名，
       // 消除逐节点 await 的 N+1；locale 在本请求作用域只读一次（与本方法开头的 locale 同源）。
       // 解析失败属可容忍降级（回退 file_tags.name / code），记 warn 暴露缺陷。
       const aliasMap: Record<string, string> = {}
       const aliasCodes = new Set<string>()
       for (const root of dimensionRoots) aliasCodes.add(root.code)
       for (const t of tagRows) aliasCodes.add(t.code)
+      aliasCodes.add(CONTENT_TAGS_CODE)
+      for (const rootCode of Object.keys(ROOT_DIMENSION_META)) aliasCodes.add(rootCode)
+      if (allAuthorityDims) {
+        for (const ad of allAuthorityDims) {
+          if (ad?.code) aliasCodes.add(ad.code)
+          if (includeAllPresetTags && Array.isArray(ad?.tags)) {
+            for (const presetTag of ad.tags) {
+              if (typeof presetTag !== 'string') continue
+              const trimmed = presetTag.trim()
+              if (trimmed && isControlledConcept(trimmed)) {
+                aliasCodes.add(concept(trimmed))
+              }
+            }
+          }
+        }
+      }
       if (aliasCodes.size > 0) {
         try {
           const { databaseService } = await import('@runtime/database/database-service')
@@ -979,14 +1004,6 @@ export const tagTreeQueryDimensionTreeMixin = {
           })
         }
       }
-
-      // 本地统一配置管理器权威维度表（code/id -> 规范 id + metadata.flag）：
-      // omni 树自身不带策略元数据，前端的 flag 判定（isPanDimension / isFileTypeDimension …）
-      // 必须由本地配置管理器按 code/id 补齐，严禁改向 Omni 索取。
-      const authorityDimsData = this.resolveAuthorityDimensions()
-      const authorityDimByCode = authorityDimsData.byCode
-      const authorityDimById = authorityDimsData.byId
-      const allAuthorityDims = authorityDimsData.all
 
       for (const root of dimensionRoots) {
         const dimCode = root.code

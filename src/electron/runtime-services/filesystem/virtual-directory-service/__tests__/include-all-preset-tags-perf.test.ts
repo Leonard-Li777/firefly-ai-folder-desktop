@@ -14,13 +14,16 @@ vi.mock('../../../../services/omni-client', () => ({
 
 vi.mock('@runtime/database/database-service', () => ({
   databaseService: {
-    resolveTagDisplayNames: vi.fn((codes: string[]) => {
+    resolveTagDisplayNames: vi.fn((codes: string[], locale?: string) => {
       const map: Record<string, string> = {
         'omw.00001740.n': 'MixedAliasLabel'
       }
+      const isAr = (locale || '').toLowerCase().startsWith('ar')
       for (const c of codes) {
-        if (c === 'builtin.content_tags') map[c] = '内容标签'
-        if (c === 'builtin.file_purpose') map[c] = '文件用途'
+        if (c === 'builtin.content_tags') map[c] = isAr ? 'وسوم المحتوى' : '内容标签'
+        if (c === 'builtin.file_purpose') map[c] = isAr ? 'غرض الملف' : '文件用途'
+        if (c === 'builtin.author') map[c] = isAr ? 'المؤلف' : '作者'
+        if (c === 'builtin.work_documents') map[c] = isAr ? 'مستندات العمل' : '工作文档'
       }
       return map
     })
@@ -144,5 +147,80 @@ describe('TagTreeQuery: includeAllPresetTags 主进程性能与受控码反查�
     const aliasTag = purposeGroup?.tags.find(t => t.code === 'omw.00001740.n')
     expect(aliasTag).toBeDefined()
     expect(aliasTag?.fileCount).toBe(0)
+  })
+
+  it('非中文 locale（ar-EG）+ includeAllPresetTags 时，权威维度（作者/文件用途）与受控预置标签均从 tag_aliases 取展示名，不回退中文', async () => {
+    vi.mocked(omniClient.getTaxonomyTree).mockResolvedValue({
+      rootNodes: []
+    } as any)
+
+    // 模拟数据库仅有作者下的动态标签，维度根表无 builtin.author / builtin.file_purpose 行
+    const mockDb = createModelBTagTreeMockDb(
+      [
+        {
+          tagCode: '_ext.1001km.a1b2c3d4',
+          viaParentCode: 'builtin.author',
+          fileFingerprint: 'fp_author_1',
+          codePath: '/builtin.author/_ext.1001km.a1b2c3d4'
+        }
+      ],
+      [
+        {
+          code: '_ext.1001km.a1b2c3d4',
+          name: '1001km',
+          depth: 1,
+          parent_code: 'builtin.author'
+        }
+      ]
+    )
+    const query = new TagTreeQuery(mockDb)
+
+    const authorDim = {
+      id: 4,
+      code: 'builtin.author',
+      name: '作者',
+      tags: [],
+      metadata: { flag: { isPanDimension: true } },
+      flag: { isPanDimension: true }
+    }
+    const purposeDim = {
+      id: 2,
+      code: 'builtin.file_purpose',
+      name: '文件用途',
+      tags: ['工作文档'],
+      metadata: { flag: { isPanDimension: false } },
+      flag: { isPanDimension: false }
+    }
+    vi.spyOn(query as any, 'resolveAuthorityDimensions').mockReturnValue({
+      byCode: new Map([
+        ['builtin.author', authorDim],
+        ['builtin.file_purpose', purposeDim]
+      ]),
+      byId: new Map([
+        [4, authorDim],
+        [2, purposeDim]
+      ]),
+      all: [authorDim, purposeDim]
+    })
+
+    const res = await query.getDimensionGroups({
+      language: 'ar-EG',
+      includeAllPresetTags: true,
+      excludeExtensionDimension: true,
+      forceRefresh: true
+    })
+
+    const authorGroup = res.groups.find(g => g.code === 'builtin.author')
+    expect(authorGroup).toBeDefined()
+    expect(authorGroup?.name).toBe('المؤلف')
+
+    const purposeGroup = res.groups.find(g => g.code === 'builtin.file_purpose')
+    expect(purposeGroup).toBeDefined()
+    expect(purposeGroup?.name).toBe('غرض الملف')
+
+    const workDocTag = purposeGroup?.tags.find(t => t.code === 'builtin.work_documents')
+    expect(workDocTag).toBeDefined()
+    expect(workDocTag?.tagValue).toBe('مستندات العمل')
+    expect(workDocTag?.dimensionName).toBe('غرض الملف')
   })
 })
