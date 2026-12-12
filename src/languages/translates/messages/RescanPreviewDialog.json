@@ -9,7 +9,7 @@
     "de-DE": "Bitte wählen Sie mindestens eine Datei aus.",
     "fr-FR": "Veuillez sélectionner au moins un fichier",
     "ko-KR": "파일을 하나 이상 선택해 주세요.",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12401-12414)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12408-12421)"],
     "$id": 3236,
     "$reviewed": {
       "ar-EG": "0e9f9c41",
@@ -33,7 +33,7 @@
     "de-DE": "{count} Dateien wurden der KI-Analyse-Warteschlange hinzugefügt.",
     "fr-FR": "{count} fichiers ont été ajoutés à la file d'analyse IA",
     "ko-KR": "{count}개의 파일이 AI 분석 대기열에 추가되었습니다.",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12787-12811)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12794-12818)"],
     "$id": 3237,
     "$reviewed": {
       "ar-EG": "407dc727",
@@ -57,7 +57,7 @@
     "de-DE": "Alle geänderten Dateien wurden verarbeitet.",
     "fr-FR": "Tous les fichiers modifiés ont été traités",
     "ko-KR": "모든 변경된 파일 처리가 완료되었습니다.",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13069-13084)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13076-13091)"],
     "$id": 3238,
     "$reviewed": {
       "ar-EG": "53ae338d",
@@ -81,7 +81,7 @@
     "de-DE": "Fehler beim Hinzufügen zur Analyse-Warteschlange: {error}",
     "fr-FR": "Échec de l'ajout à la file d'analyse : {error}",
     "ko-KR": "분석 대기열 추가 실패: {error}",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13207-13228)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13214-13235)"],
     "$id": 3239,
     "$reviewed": {
       "ar-EG": "54be6c2d",
@@ -105,7 +105,7 @@
     "de-DE": "Dateiänderungen erkannt",
     "fr-FR": "Des modifications de fichiers ont été détectées",
     "ko-KR": "파일 변경 사항 감지됨",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14111-14121)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14118-14128)"],
     "$id": 3240,
     "$reviewed": {
       "ar-EG": "406ac914",
@@ -129,7 +129,7 @@
     "de-DE": "Arbeitsverzeichnis:",
     "fr-FR": "Répertoire de travail :",
     "ko-KR": "작업 디렉터리:",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14247-14257)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14254-14264)"],
     "$id": 3241,
     "$reviewed": {
       "ar-EG": "845e4715",
@@ -153,7 +153,7 @@
     "de-DE": "Alle Änderungen wurden verarbeitet.",
     "fr-FR": "Toutes les modifications ont été traitées",
     "ko-KR": "모든 변경 사항 처리 완료",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15045-15058)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15052-15065)"],
     "$id": 3242,
     "$reviewed": {
       "ar-EG": "391f2e90",
@@ -177,7 +177,7 @@
     "de-DE": "Sie können diesen Dialog schließen.",
     "fr-FR": "Vous pouvez fermer cette boîte de dialogue",
     "ko-KR": "이 대화상자를 닫으셔도 됩니다.",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15169-15181)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15176-15188)"],
     "$id": 3243,
     "$reviewed": {
       "ar-EG": "630fb79f",
@@ -201,7 +201,7 @@
     "de-DE": "Neue Dateien:",
     "fr-FR": "Fichiers ajoutés :",
     "ko-KR": "새로 추가된 파일:",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15569-15578)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15576-15585)"],
     "$id": 3244,
     "$reviewed": {
       "ar-EG": "2c7ee499",
@@ -225,7 +225,7 @@
     "de-DE": "Geänderte Dateien:",
     "fr-FR": "Fichiers modifiés :",
     "ko-KR": "수정된 파일:",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15873-15882)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15880-15889)"],
     "$id": 3245,
     "$reviewed": {
       "ar-EG": "206a3eb5",
@@ -249,7 +249,7 @@
     "de-DE": "Ausgewählt",
     "fr-FR": "Sélectionné",
     "ko-KR": "선택됨",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16217-16224)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16224-16231)"],
     "$id": 3246,
     "$reviewed": {
       "ar-EG": "a53ebd1d",
@@ -273,7 +273,7 @@
     "de-DE": "Neue Datei",
     "fr-FR": "Fichiers ajoutés",
     "ko-KR": "새로 추가된 파일",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16772-16780)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16779-16787)"],
     "$id": 3247,
     "$reviewed": {
       "ar-EG": "f0aa0c77",
@@ -297,7 +297,7 @@
     "de-DE": "Geänderte Datei",
     "fr-FR": "Fichiers modifiés",
     "ko-KR": "파일 수정",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17092-17100)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17099-17107)"],
     "$id": 3248,
     "$reviewed": {
       "ar-EG": "d67aa85d",
@@ -321,7 +321,7 @@
     "de-DE": "Durch Markieren eines Verzeichnisses werden rekursiv alle darin enthaltenen Dateien ausgewählt.",
     "fr-FR": "Cochez un répertoire pour sélectionner récursivement tous ses sous-fichiers",
     "ko-KR": "디렉터리를 선택하면 하위 모든 파일이 계층적으로 선택됩니다.",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17479-17497)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17486-17504)"],
     "$id": 3249,
     "$reviewed": {
       "ar-EG": "8aed87b7",
@@ -345,7 +345,7 @@
     "de-DE": "Auswahl umkehren",
     "fr-FR": "Inverser la sélection",
     "ko-KR": "선택 반전",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(18915-18921)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(18922-18928)"],
     "$id": 3250,
     "$reviewed": {
       "ar-EG": "ec1f91aa",
@@ -370,8 +370,8 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/RescanPreviewDialog.tsx(19218-19224)",
-      "src/renderer/components/settings/RescanPreviewDialog.tsx(20355-20361)"
+      "src/renderer/components/settings/RescanPreviewDialog.tsx(19225-19231)",
+      "src/renderer/components/settings/RescanPreviewDialog.tsx(20362-20368)"
     ],
     "$id": 3251,
     "$reviewed": {
@@ -396,7 +396,7 @@
     "de-DE": "Wird zur Warteschlange hinzugefügt ...",
     "fr-FR": "Ajout en cours à la file...",
     "ko-KR": "대기열에 추가 중...",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19784-19797)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19791-19804)"],
     "$id": 3252,
     "$reviewed": {
       "ar-EG": "eef0f2da",
@@ -420,7 +420,7 @@
     "de-DE": "Zur Warteschlange hinzufügen ({count})",
     "fr-FR": "Ajouter à la file ({count})",
     "ko-KR": "대기열에 추가 ({count})",
-    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19970-19988)"],
+    "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19977-19995)"],
     "$id": 3253,
     "$reviewed": {
       "ar-EG": "fe7e7380",

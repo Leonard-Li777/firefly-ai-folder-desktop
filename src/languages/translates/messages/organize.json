@@ -108,7 +108,7 @@
     "$files": [
       "src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2695-2701)",
       "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5922-5928)",
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28977-28983)",
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28967-28973)",
       "src/renderer/components/organize/UndoHistoryDialog.tsx(2438-2444)"
     ],
     "$id": 4150,
@@ -1269,8 +1269,8 @@
     "fr-FR": "Lecture seule",
     "ko-KR": "읽기 전용",
     "$files": [
-      "src/renderer/components/organize/DirectoryTreePreview.tsx(4615-4621)",
-      "src/renderer/components/organize/DirectoryTreePreview.tsx(6913-6919)"
+      "src/renderer/components/organize/DirectoryTreePreview.tsx(4622-4628)",
+      "src/renderer/components/organize/DirectoryTreePreview.tsx(6927-6933)"
     ],
     "$id": 10541,
     "$reviewed": {
@@ -1295,7 +1295,7 @@
     "de-DE": "({count}) Dateien",
     "fr-FR": "{count} fichiers",
     "ko-KR": "({count})개 파일",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(4721-4738)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(4728-4745)"],
     "$id": 4173,
     "$reviewed": {
       "ar-EG": "2f570c83",
@@ -1319,7 +1319,7 @@
     "de-DE": "Verzeichnis löschen",
     "fr-FR": "Supprimer le répertoire",
     "ko-KR": "디렉토리 삭제",
-    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(5331-5339)"],
+    "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(5338-5346)"],
     "$id": 7725,
     "$reviewed": {
       "ar-EG": "0e52d3cc",
@@ -1343,7 +1343,7 @@
     "de-DE": "Scan fehlgeschlagen: {message}",
     "fr-FR": "Échec de l'analyse : {message}",
     "ko-KR": "스캔 실패: {message}",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(2101-2120)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(2042-2061)"],
     "$id": 4174,
     "$reviewed": {
       "ar-EG": "87f5298b",
@@ -1367,7 +1367,7 @@
     "de-DE": "Bitte wählen Sie mindestens einen Ordner aus",
     "fr-FR": "Veuillez sélectionner au moins un dossier",
     "ko-KR": "하나 이상의 폴더를 선택하십시오",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4594-4608)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4452-4466)"],
     "$id": 4175,
     "$reviewed": {
       "ar-EG": "c75237e4",
@@ -1391,7 +1391,7 @@
     "de-DE": "Erfolgreich {count} leere Ordner gelöscht",
     "fr-FR": "Suppression réussie de {count} dossiers vides",
     "ko-KR": "빈 폴더 {count}개 삭제 성공",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4916-4938)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4763-4785)"],
     "$id": 4176,
     "$reviewed": {
       "ar-EG": "d71f1916",
@@ -1415,7 +1415,7 @@
     "de-DE": "Löschvorgang abgeschlossen: Erfolgreich {deleted}/{total}, Fehlgeschlagen {failed}",
     "fr-FR": "Suppression terminée : succès {deleted}/{total}, échec {failed}",
     "ko-KR": "삭제 완료: 성공 {deleted}/{total}, 실패 {failed}",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5026-5068)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4870-4912)"],
     "$id": 4177,
     "$reviewed": {
       "ar-EG": "655e25b8",
@@ -1439,7 +1439,7 @@
     "de-DE": "Alle löschbaren leeren Ordner wurden verarbeitet",
     "fr-FR": "Tous les dossiers vides pouvant être supprimés ont été traités",
     "ko-KR": "삭제 가능한 모든 빈 폴더 처리 완료",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5508-5527)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5403-5422)"],
     "$id": 4178,
     "$reviewed": {
       "ar-EG": "e9494236",
@@ -1463,7 +1463,7 @@
     "de-DE": "Löschen fehlgeschlagen: {message}",
     "fr-FR": "Échec de la suppression : {message}",
     "ko-KR": "삭제 실패: {message}",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5759-5778)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5656-5675)"],
     "$id": 4179,
     "$reviewed": {
       "ar-EG": "05e9d349",
@@ -1487,7 +1487,7 @@
     "de-DE": "(Nicht leer)",
     "fr-FR": "(Non vide)",
     "ko-KR": "(비어 있지 않음)",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(7958-7966)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(7864-7872)"],
     "$id": 4180,
     "$reviewed": {
       "ar-EG": "dd72b909",
@@ -1511,7 +1511,7 @@
     "de-DE": "Leere Ordner bereinigen",
     "fr-FR": "Nettoyer les dossiers vides",
     "ko-KR": "빈 폴더 정리",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(8938-8948)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(8814-8824)"],
     "$id": 4181,
     "$reviewed": {
       "ar-EG": "c3272867",
@@ -1535,7 +1535,7 @@
     "de-DE": "Erkennen und Löschen leerer Ordner im Arbeitsverzeichnis",
     "fr-FR": "Détecter et supprimer les dossiers vides dans le répertoire de travail",
     "ko-KR": "작업 디렉토리에서 빈 폴더를 감지하고 삭제",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(9077-9096)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(8950-8969)"],
     "$id": 4182,
     "$reviewed": {
       "ar-EG": "bf7c51d8",
@@ -1559,7 +1559,7 @@
     "de-DE": "Leere Ordner werden gescannt...",
     "fr-FR": "Analyse des dossiers vides en cours...",
     "ko-KR": "빈 폴더 스캔 중...",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(9835-9849)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(9749-9763)"],
     "$id": 4183,
     "$reviewed": {
       "ar-EG": "74674e12",
@@ -1583,7 +1583,7 @@
     "de-DE": "Keine leeren Ordner gefunden",
     "fr-FR": "Aucun dossier vide trouvé",
     "ko-KR": "빈 폴더가 발견되지 않음",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10155-10166)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10125-10136)"],
     "$id": 4184,
     "$reviewed": {
       "ar-EG": "c4fc3954",
@@ -1607,7 +1607,7 @@
     "de-DE": "In diesem Verzeichnis gibt es keine leeren Ordner zu bereinigen",
     "fr-FR": "Il n'y a pas de dossiers vides à nettoyer dans ce répertoire",
     "ko-KR": "이 디렉토리에는 정리가 필요한 빈 폴더가 없음",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10279-10297)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10247-10265)"],
     "$id": 4185,
     "$reviewed": {
       "ar-EG": "5b1024bc",
@@ -1631,7 +1631,7 @@
     "de-DE": "{count} leere Ordner gefunden",
     "fr-FR": "{count} dossiers vides trouvés",
     "ko-KR": "{count}개의 빈 폴더 발견",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10657-10677)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10616-10636)"],
     "$id": 4186,
     "$reviewed": {
       "ar-EG": "d7e02a06",
@@ -1655,7 +1655,7 @@
     "de-DE": "{selected} ausgewählt",
     "fr-FR": "{selected} sélectionnés",
     "ko-KR": "{selected}개가 선택됨",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10844-10864)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10800-10820)"],
     "$id": 4187,
     "$reviewed": {
       "ar-EG": "1fc64333",
@@ -1679,7 +1679,7 @@
     "de-DE": "Auswahl umkehren",
     "fr-FR": "Inverse la sélection",
     "ko-KR": "선택 취소",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(11856-11862)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(11788-11794)"],
     "$id": 4188,
     "$reviewed": {
       "ar-EG": "9631cb6a",
@@ -1704,8 +1704,8 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12168-12174)",
-      "src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(13379-13385)",
+      "src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12093-12099)",
+      "src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(13278-13284)",
       "src/renderer/components/organize/OrganizeErrorDialog.tsx(3065-3071)",
       "src/renderer/components/organize/OrganizeResultDialog.tsx(8625-8631)",
       "src/renderer/components/organize/UndoHistoryDialog.tsx(9623-9629)"
@@ -1733,7 +1733,7 @@
     "de-DE": "Wird gelöscht...",
     "fr-FR": "Suppression en cours...",
     "ko-KR": "삭제 중...",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12764-12775)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12679-12690)"],
     "$id": 4190,
     "$reviewed": {
       "ar-EG": "97e1e58f",
@@ -1757,7 +1757,7 @@
     "de-DE": "Auswahl löschen ({count})",
     "fr-FR": "Supprimer la sélection ({count})",
     "ko-KR": "선택 항목 삭제 ({count}개)",
-    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12947-12967)"],
+    "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12857-12877)"],
     "$id": 4191,
     "$reviewed": {
       "ar-EG": "94009381",
@@ -1854,7 +1854,7 @@
     "fr-FR": "{fileCount} fichiers",
     "ko-KR": "{fileCount}개 파일",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(17503-17522)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(17486-17505)"
     ],
     "$id": 4195,
     "$reviewed": {
@@ -1880,7 +1880,7 @@
     "fr-FR": "Générer l'aperçu du répertoire virtuel",
     "ko-KR": "가상 디렉토리 미리보기 생성",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19330-19342)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19320-19332)"
     ],
     "$id": 4196,
     "$reviewed": {
@@ -1906,7 +1906,7 @@
     "fr-FR": "{count} répertoires virtuels seront créés",
     "ko-KR": "{count}개의 가상 디렉토리가 생성됩니다",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20040-20061)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20030-20051)"
     ],
     "$id": 4197,
     "$reviewed": {
@@ -1932,7 +1932,7 @@
     "fr-FR": "{count} fichiers au total",
     "ko-KR": "총 {count}개의 파일",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20218-20235)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20208-20225)"
     ],
     "$id": 4198,
     "$reviewed": {
@@ -1958,7 +1958,7 @@
     "fr-FR": "Aperçu de la liste des fichiers (aplati) :",
     "ko-KR": "파일 목록 미리보기(플랫 형식)：",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20510-20526)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20500-20516)"
     ],
     "$id": 4199,
     "$reviewed": {
@@ -1984,7 +1984,7 @@
     "fr-FR": "Aperçu de la structure des répertoires :",
     "ko-KR": "디렉토리 구조 미리보기：",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20530-20541)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20520-20531)"
     ],
     "$id": 4200,
     "$reviewed": {
@@ -2010,7 +2010,7 @@
     "fr-FR": "Chargement de la liste des fichiers...",
     "ko-KR": "파일 목록 로드 중...",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(21053-21067)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(21043-21057)"
     ],
     "$id": 4201,
     "$reviewed": {
@@ -2036,7 +2036,7 @@
     "fr-FR": "Répartir dans les répertoires virtuels",
     "ko-KR": "가상 디렉토리로 평면화",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23083-23094)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23073-23084)"
     ],
     "$id": 4202,
     "$reviewed": {
@@ -2062,7 +2062,7 @@
     "fr-FR": "Lorsque cette case est cochée, tous les niveaux de répertoires sont masqués, et tous les fichiers sont affichés comme une liste simple sans duplication automatique",
     "ko-KR": "선택하면 모든 디렉토리 계층을 숨기고 모든 파일을 단일 계층의 순수 파일 목록으로 표시합니다(자동 중복 제거)",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23660-23701)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23650-23691)"
     ],
     "$id": 4203,
     "$reviewed": {
@@ -2088,7 +2088,7 @@
     "fr-FR": "Les répertoires sont imbriqués dans l'ordre des chèques",
     "ko-KR": "디렉토리는 검사 순서대로 중첩됩니다.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24424-24437)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24414-24427)"
     ],
     "$id": 4686,
     "$reviewed": {
@@ -2114,7 +2114,7 @@
     "fr-FR": "Une fois cochée, les étiquettes de différentes dimensions (catégories) sélectionnées deviendront des dossiers parent-enfant selon l'ordre de clic (par exemple : {Type de fichier} > {Usage du fichier}). Si non cochée, elles seront affichées séparément comme des dossiers de premier niveau {Type de fichier} {Usage du fichier}.",
     "ko-KR": "체크 시, 선택한 여러 개의 서로 다른 차원(분류) 태그는 클릭 순서에 따라 부모-자식 폴더로 변환됩니다 (예: {파일 유형} > {파일 용도}). 체크하지 않을 경우, 각각 독립된 1차 폴더로 나란히 표시됩니다 {파일 유형} {파일 용도}.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25019-25137)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25009-25127)"
     ],
     "$id": 2742,
     "$reviewed": {
@@ -2140,7 +2140,7 @@
     "fr-FR": "Suppression des doublons de fichiers",
     "ko-KR": "파일 중복 제거",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25878-25886)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25868-25876)"
     ],
     "$id": 4204,
     "$reviewed": {
@@ -2166,7 +2166,7 @@
     "fr-FR": "Lorsque cette case est cochée, chaque fichier n'apparaît qu'une seule fois dans l'arborescence virtuelle. Principe appliqué : « dernier choix prioritaire » : le fichier est affecté au dernier répertoire de tags coché (par exemple, si A est coché avant B, le fichier est affecté au répertoire B). Lorsque cette case n'est pas cochée, les fichiers peuvent apparaître plusieurs fois dans différents répertoires de tags.",
     "ko-KR": "선택하면 동일한 파일이 전체 가상 디렉토리 트리에서 한 번만 나타납니다. \"후선 투표 우선\" 원칙을 따릅니다: 파일은 마지막으로 선택한 태그 디렉토리에 속합니다(예: 먼저 A를 선택하고 B를 선택하면 파일은 B 디렉토리에 포함됨). 선택하지 않은 경우 하나의 파일이 여러 태그 디렉토리에 중복 표시될 수 있습니다.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(26468-26584)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(26458-26574)"
     ],
     "$id": 4205,
     "$reviewed": {
@@ -2192,7 +2192,7 @@
     "fr-FR": "Ne pas générer les répertoires vides",
     "ko-KR": "빈 디렉토리 생성 안 함",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27274-27284)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27264-27274)"
     ],
     "$id": 4206,
     "$reviewed": {
@@ -2218,7 +2218,7 @@
     "fr-FR": "Lorsque cette case est cochée, les répertoires virtuels de prévisualisation et de génération finale n'incluront pas les répertoires vides sans fichiers",
     "ko-KR": "체크하면 미리보기 및 최종 생성된 가상 디렉토리에 파일이 없는 빈 디렉토리가 포함되지 않습니다",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27850-27883)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27840-27873)"
     ],
     "$id": 4207,
     "$reviewed": {
@@ -2244,7 +2244,7 @@
     "fr-FR": "Ouvrir le répertoire virtuel après la génération",
     "ko-KR": "생성 후 가상 디렉토리 열기",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28527-28540)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28517-28530)"
     ],
     "$id": 4208,
     "$reviewed": {
@@ -2270,7 +2270,7 @@
     "fr-FR": "Confirmer la génération",
     "ko-KR": "생성 확인",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(29251-29259)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(29241-29249)"
     ],
     "$id": 4209,
     "$reviewed": {

@@ -2103,7 +2103,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(37748-37779)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(38428-38459)"
     ],
     "$id": 37466,
     "$reviewed": {

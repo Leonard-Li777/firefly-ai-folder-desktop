@@ -980,7 +980,7 @@
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(2339-2354)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(5627-5642)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(6708-6723)",
-      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(8872-8887)"
+      "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(9672-9687)"
     ],
     "$id": 7680,
     "$reviewed": {

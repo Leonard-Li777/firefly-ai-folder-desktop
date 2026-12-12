@@ -564,7 +564,7 @@
     "de-DE": "Verzeichnisbaum",
     "fr-FR": "Arborescence",
     "ko-KR": "디렉터리 트리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6095-6102)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6109-6116)"],
     "$id": 3966,
     "$reviewed": {
       "ar-EG": "30442490",
@@ -588,7 +588,7 @@
     "de-DE": "Keine Dateien oder Verzeichnisse gefunden",
     "fr-FR": "Aucun fichier ou répertoire trouvé",
     "ko-KR": "파일 또는 디렉터리를 찾을 수 없음",
-    "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6710-6723)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6724-6737)"],
     "$id": 3967,
     "$reviewed": {
       "ar-EG": "98ce0637",
@@ -3390,7 +3390,7 @@
     "de-DE": "Hervorgehoben",
     "fr-FR": "En vedette",
     "ko-KR": "추천",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13298-13304)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13531-13537)"],
     "$id": 37520,
     "$reviewed": {
       "ar-EG": "518c221b",
@@ -3414,7 +3414,7 @@
     "de-DE": "Nach Zeit",
     "fr-FR": "Par le temps",
     "ko-KR": "시간 에 따라",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13338-13345)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13571-13578)"],
     "$id": 37521,
     "$reviewed": {
       "ar-EG": "411690a4",
@@ -3438,7 +3438,7 @@
     "de-DE": "Alle Tags",
     "fr-FR": "Toutes les étiquettes",
     "ko-KR": "모든 태그",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13377-13385)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13610-13618)"],
     "$id": 37522,
     "$reviewed": {
       "ar-EG": "e4191951",
@@ -3462,7 +3462,7 @@
     "de-DE": "Bildschirmzeitleiste",
     "fr-FR": "Chronologie de l'écran",
     "ko-KR": "스크린 타임라인",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13894-13903)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(14127-14136)"],
     "$id": 37358,
     "$reviewed": {
       "ar-EG": "1ae7adc9",
@@ -3486,7 +3486,7 @@
     "de-DE": "Anzeigemodus der Bildschirm-Timeline",
     "fr-FR": "Mode d'affichage de la chronologie de l'écran",
     "ko-KR": "화면 타임라인 표시 모드",
-    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(13981-13994)"],
+    "$files": ["src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(14214-14227)"],
     "$id": 37523,
     "$reviewed": {
       "ar-EG": "ddeb8e72",
@@ -3511,10 +3511,10 @@
     "fr-FR": "Cliquez pour passer au moment où cet écran apparaît",
     "ko-KR": "클릭하시면 이 화면이 나타나는 시간으로 이동합니다",
     "$files": [
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(15584-15602)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(16220-16238)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(17042-17060)",
-      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(17865-17883)"
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(15817-15835)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(16453-16471)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(17275-17293)",
+      "src/renderer/components/file-explorer/VideoChunkTagTimeline.tsx(18098-18116)"
     ],
     "$id": 37359,
     "$reviewed": {
@@ -3796,7 +3796,7 @@
     "fr-FR": "Plus d'étiquettes ({{count}})",
     "ko-KR": "더 많은 태그 ({{count}})",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3147-3167)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3160-3180)"
     ],
     "$id": 33648,
     "$reviewed": {
@@ -3822,7 +3822,7 @@
     "fr-FR": "{{name}} et associés",
     "ko-KR": "{{name}} 등 관련 항목",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3260-3276)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3273-3289)"
     ],
     "$id": 33517,
     "$reviewed": {
@@ -3848,7 +3848,7 @@
     "fr-FR": "Groupe épinglé · {{count}} étiquettes",
     "ko-KR": "고정된 그룹 · 태그 {{count}}개 포함",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3483-3511)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3496-3524)"
     ],
     "$id": 33518,
     "$reviewed": {
@@ -3874,7 +3874,7 @@
     "fr-FR": "Groupé automatiquement · {{count}} étiquettes",
     "ko-KR": "자동 분류 · 태그 {{count}}개 포함",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3556-3583)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(3569-3596)"
     ],
     "$id": 33519,
     "$reviewed": {
@@ -3900,7 +3900,7 @@
     "fr-FR": "Chargement...",
     "ko-KR": "로드 중...",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(13653-13663)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar/DimensionTreeRow.tsx(13740-13750)"
     ],
     "$id": 33023,
     "$reviewed": {
@@ -4291,78 +4291,6 @@
       "ko-KR": "546b7d36",
       "pt-PT": "a99fdf93",
       "ru-RU": "90f28e8e"
-    }
-  },
-  "无法打开链接": {
-    "en-US": "Unable to open link",
-    "es-ES": "No se puede abrir el enlace",
-    "ar-EG": "غير قادر على فتح الرابط",
-    "pt-PT": "Não foi possível abrir o link",
-    "ru-RU": "Невозможно открыть ссылку",
-    "ja-JP": "リンクを開けません",
-    "de-DE": "Link kann nicht geöffnet werden",
-    "fr-FR": "Impossible d'ouvrir le lien",
-    "ko-KR": "링크를 열 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
-    "$id": 32789,
-    "$reviewed": {
-      "ar-EG": "10ae3810",
-      "de-DE": "14a1432e",
-      "en-US": "4d9a2e1c",
-      "es-ES": "211f3a8d",
-      "fr-FR": "76e9511d",
-      "ja-JP": "d8e500a1",
-      "ko-KR": "ac8d1fa6",
-      "pt-PT": "fb5eafe7",
-      "ru-RU": "0852e4d7"
-    }
-  },
-  "最新动态": {
-    "en-US": "Latest news",
-    "es-ES": "Últimas noticias",
-    "ar-EG": "آخر الأخبار",
-    "pt-PT": "Últimas notícias",
-    "ru-RU": "Последние новости",
-    "ja-JP": "最新ニュース",
-    "de-DE": "Neueste Nachrichten",
-    "fr-FR": "Dernières nouvelles",
-    "ko-KR": "최신 뉴스",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
-    "$id": 32790,
-    "$reviewed": {
-      "ar-EG": "17c515bc",
-      "de-DE": "a280005f",
-      "en-US": "d1339861",
-      "es-ES": "f5bda4ee",
-      "fr-FR": "f5a7cb56",
-      "ja-JP": "18b3fc19",
-      "ko-KR": "9e68992d",
-      "pt-PT": "f2e12cef",
-      "ru-RU": "725944d5"
-    }
-  },
-  "AI 摘要功能已上线!": {
-    "en-US": "AI summary function is now online!",
-    "es-ES": "¡La función de resumen de IA ya está en línea!",
-    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
-    "pt-PT": "A função de resumo de IA agora está online!",
-    "ru-RU": "Функция сводки AI теперь онлайн!",
-    "ja-JP": "AI要約機能はオンラインです！",
-    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
-    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
-    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
-    "$id": 32791,
-    "$reviewed": {
-      "ar-EG": "f9ab666c",
-      "de-DE": "7d9958e7",
-      "en-US": "72376af4",
-      "es-ES": "fb9066d9",
-      "fr-FR": "32849ae4",
-      "ja-JP": "53c114be",
-      "ko-KR": "1f77045b",
-      "pt-PT": "83807fcb",
-      "ru-RU": "ca6e7e05"
     }
   },
   "推荐": {
@@ -4801,6 +4729,78 @@
       "ko-KR": "84a997a9",
       "pt-PT": "3af180ad",
       "ru-RU": "d4611f98"
+    }
+  },
+  "无法打开链接": {
+    "en-US": "Unable to open link",
+    "es-ES": "No se puede abrir el enlace",
+    "ar-EG": "غير قادر على فتح الرابط",
+    "pt-PT": "Não foi possível abrir o link",
+    "ru-RU": "Невозможно открыть ссылку",
+    "ja-JP": "リンクを開けません",
+    "de-DE": "Link kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir le lien",
+    "ko-KR": "링크를 열 수 없습니다",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
+    "$id": 32789,
+    "$reviewed": {
+      "ar-EG": "10ae3810",
+      "de-DE": "14a1432e",
+      "en-US": "4d9a2e1c",
+      "es-ES": "211f3a8d",
+      "fr-FR": "76e9511d",
+      "ja-JP": "d8e500a1",
+      "ko-KR": "ac8d1fa6",
+      "pt-PT": "fb5eafe7",
+      "ru-RU": "0852e4d7"
+    }
+  },
+  "最新动态": {
+    "en-US": "Latest news",
+    "es-ES": "Últimas noticias",
+    "ar-EG": "آخر الأخبار",
+    "pt-PT": "Últimas notícias",
+    "ru-RU": "Последние новости",
+    "ja-JP": "最新ニュース",
+    "de-DE": "Neueste Nachrichten",
+    "fr-FR": "Dernières nouvelles",
+    "ko-KR": "최신 뉴스",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
+    "$id": 32790,
+    "$reviewed": {
+      "ar-EG": "17c515bc",
+      "de-DE": "a280005f",
+      "en-US": "d1339861",
+      "es-ES": "f5bda4ee",
+      "fr-FR": "f5a7cb56",
+      "ja-JP": "18b3fc19",
+      "ko-KR": "9e68992d",
+      "pt-PT": "f2e12cef",
+      "ru-RU": "725944d5"
+    }
+  },
+  "AI 摘要功能已上线!": {
+    "en-US": "AI summary function is now online!",
+    "es-ES": "¡La función de resumen de IA ya está en línea!",
+    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
+    "pt-PT": "A função de resumo de IA agora está online!",
+    "ru-RU": "Функция сводки AI теперь онлайн!",
+    "ja-JP": "AI要約機能はオンラインです！",
+    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
+    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
+    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
+    "$id": 32791,
+    "$reviewed": {
+      "ar-EG": "f9ab666c",
+      "de-DE": "7d9958e7",
+      "en-US": "72376af4",
+      "es-ES": "fb9066d9",
+      "fr-FR": "32849ae4",
+      "ja-JP": "53c114be",
+      "ko-KR": "1f77045b",
+      "pt-PT": "83807fcb",
+      "ru-RU": "ca6e7e05"
     }
   },
   "系统图标与元数据": {
