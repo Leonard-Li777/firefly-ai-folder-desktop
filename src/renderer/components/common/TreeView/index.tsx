@@ -165,7 +165,7 @@ export function TreeView<TNode>({
             isDragOverTarget &&
               'bg-primary/20 ring-2 ring-primary ring-offset-1 text-primary font-bold shadow-xs'
           )}
-          style={{ paddingLeft: `${level * levelIndent + 8}px` }}
+          style={{ paddingInlineStart: `${level * levelIndent + 8}px` }}
           onClick={e => {
             if (isDisabled) return
             onSelect?.(key, node, e)

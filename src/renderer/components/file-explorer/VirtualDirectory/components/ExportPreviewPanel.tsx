@@ -85,7 +85,7 @@ const TreeNode: React.FC<{
       )}
       <div
         className="flex items-center py-1.5 px-2 hover:bg-accent/40 rounded-lg transition-colors cursor-pointer select-none group/item"
-        style={{ paddingLeft: `${level * 16 + 4}px` }}
+        style={{ paddingInlineStart: `${level * 16 + 4}px` }}
         onClick={() => setIsExpanded(!isExpanded)}
       >
         {hasChildren || hasFiles ? (
@@ -129,7 +129,7 @@ const TreeNode: React.FC<{
                 <div
                   key={`${node.name}-${file.fileFingerprint || file.fileId || idx}-${idx}`}
                   className="flex items-center py-1 px-2"
-                  style={{ paddingLeft: `${(level + 1) * 16 + 4}px` }}
+                  style={{ paddingInlineStart: `${(level + 1) * 16 + 4}px` }}
                 >
                   <MaterialIcon
                     icon="description"
@@ -145,7 +145,7 @@ const TreeNode: React.FC<{
               {remainingFilesCount > 0 && (
                 <div
                   className="py-1 px-2 text-xs text-muted-foreground/60 italic"
-                  style={{ paddingLeft: `${(level + 1) * 16 + 18}px` }}
+                  style={{ paddingInlineStart: `${(level + 1) * 16 + 18}px` }}
                 >
                   ... {t('等 {{count}} 个文件', { count: remainingFilesCount })}
                 </div>

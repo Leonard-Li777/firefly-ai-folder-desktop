@@ -97,7 +97,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
           )}
           onClick={handleToggle}
           onDoubleClick={handleDoubleClick}
-          style={{ paddingLeft: `${level * 20 + 8}px` }}
+          style={{ paddingInlineStart: `${level * 20 + 8}px` }}
         >
           <div className="tree-node-toggle w-4 h-4 flex items-center justify-center mr-1">
             {isExpanded ? '▼' : '▶'}
@@ -131,7 +131,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
         )}
         onClick={handleSelect}
         onDoubleClick={() => {}}
-        style={{ paddingLeft: `${level * 20 + 28}px` }}
+        style={{ paddingInlineStart: `${level * 20 + 28}px` }}
       >
         <FileItemComponent
           type="file"
