@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-12T08:55:25.907Z",
   "resourcePackage": {
     "repo": "Leonard-Li777/firefly-resources",
     "containerTag": "resources",
@@ -106,7 +106,7 @@
           "files": [
             {
               "name": "firefly-ai-engine-v1.0.2-win32-x64.zip",
-              "size": 9598102,
+              "size": 9687975,
               "platform": "win32",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.2-win32-x64.zip"
@@ -117,7 +117,7 @@
           "files": [
             {
               "name": "firefly-ai-engine-v1.0.2-linux-x64.tar.gz",
-              "size": 21711931,
+              "size": 21793551,
               "platform": "linux",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.2-linux-x64.tar.gz"
@@ -128,7 +128,7 @@
           "files": [
             {
               "name": "firefly-ai-engine-v1.0.2-darwin-arm64.tar.gz",
-              "size": 7443606,
+              "size": 7525652,
               "platform": "darwin",
               "arch": "arm64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.2-darwin-arm64.tar.gz"
@@ -139,7 +139,7 @@
           "files": [
             {
               "name": "firefly-ai-engine-v1.0.2-darwin-x64.tar.gz",
-              "size": 8006009,
+              "size": 8096322,
               "platform": "darwin",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.2-darwin-x64.tar.gz"
@@ -150,7 +150,7 @@
           "files": [
             {
               "name": "firefly-ai-engine-v1.0.2-linux-arm64.tar.gz",
-              "size": 21008843,
+              "size": 21088318,
               "platform": "linux",
               "arch": "arm64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.2-linux-arm64.tar.gz"
