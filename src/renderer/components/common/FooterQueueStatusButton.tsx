@@ -245,12 +245,20 @@ export function FooterQueueStatusButton({
     runningWorkspace?.name
   ])
 
-  // 主队列 displayItem（含 800ms 完成态滞留）与 analyzing 均为空时切入后台视频补全态（含主队列已暂停但后台补全运行中），
+  // 主队列已暂停时忽略残留 displayItem / analyzing，确保后台视频补全可正常接管展示与点击跳转；
+  // 运行态下需等主队列 displayItem（含 800ms 完成态滞留）与 analyzing 均为空时再切入后台视频补全态，
   // 使用独立 backfillScale + 0.4s 缓动，避免与主队列 animScale / 800ms 定时器冲突闪烁。
+  const activeDisplayItem = isPaused ? undefined : displayItem
+  const activeAnalyzing = isPaused ? undefined : analyzing
   const backfillCurrent =
-    !displayItem && !analyzing && videoBackfill?.running && videoBackfill.current
+    !activeDisplayItem && !activeAnalyzing && videoBackfill?.running && videoBackfill.current
       ? videoBackfill.current
       : undefined
+  const backfillWorkspaceName =
+    backfillCurrent?.workspaceName ||
+    (backfillCurrent?.workspaceId != null
+      ? workspaceDirectories.find(w => String(w.id) === String(backfillCurrent.workspaceId))?.name
+      : undefined)
   const backfillScale = backfillCurrent
     ? backfillCurrent.targetSlices > 0
       ? Math.max(0.01, Math.min(0.98, backfillCurrent.progressPct / 100))
@@ -259,13 +267,17 @@ export function FooterQueueStatusButton({
 
   const handleQueueButtonClick = async () => {
     try {
-      const targetWsId = displayItem?.workspaceId ?? backfillCurrent?.workspaceId
+      const targetWsId = activeDisplayItem?.workspaceId ?? backfillCurrent?.workspaceId
       const targetWs =
-        runningWorkspace ||
+        (activeDisplayItem ? runningWorkspace : null) ||
         (targetWsId != null
-          ? workspaceDirectories.find(w => Number(w.id) === Number(targetWsId))
+          ? workspaceDirectories.find(w => String(w.id) === String(targetWsId))
           : undefined)
-      if (targetWsId && targetWs && currentWorkspaceDirectory?.id !== targetWsId) {
+      if (
+        targetWsId != null &&
+        targetWs &&
+        String(currentWorkspaceDirectory?.id) !== String(targetWsId)
+      ) {
         if (typeof window.electronAPI?.setCurrentWorkspaceDirectory === 'function') {
           await window.electronAPI.setCurrentWorkspaceDirectory(targetWs.path)
         }
@@ -373,9 +385,7 @@ export function FooterQueueStatusButton({
           }`}
         />
 
-        {isPaused ? (
-          <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
-        ) : displayItem ? (
+        {!isPaused && displayItem ? (
           <>
             <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight">
               {getStageLabel('analyzing', displayItem.stage)}:
@@ -389,7 +399,7 @@ export function FooterQueueStatusButton({
               {t('等待: {count}', { count: waiting })}
             </span>
           </>
-        ) : !isQueueAnalyzing && lifecyclePhase === 'warming_up' ? (
+        ) : !isPaused && !isQueueAnalyzing && lifecyclePhase === 'warming_up' ? (
           <>
             <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
               {warmupHintCode === 'loading_models'
@@ -407,7 +417,7 @@ export function FooterQueueStatusButton({
               {t('视频补全')} ({backfillCurrent.completedSlices}/{backfillCurrent.targetSlices}):
             </span>
             <span className="max-w-[220px] truncate text-foreground/90 font-medium">
-              {backfillCurrent.workspaceName ? `【${backfillCurrent.workspaceName}】` : ''}
+              {backfillWorkspaceName ? `【${backfillWorkspaceName}】` : ''}
               {backfillCurrent.fileName}
             </span>
             <span className="text-muted-foreground/40">·</span>
@@ -415,6 +425,8 @@ export function FooterQueueStatusButton({
               {t('待补: {count}', { count: videoBackfill?.pendingVideoCount ?? 0 })}
             </span>
           </>
+        ) : isPaused ? (
+          <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
         ) : (
           <>
             <span className="text-muted-foreground font-medium">{t('空闲')}</span>

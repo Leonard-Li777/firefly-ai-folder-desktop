@@ -1,14 +1,11 @@
-import type { AnalysisQueueSnapshot } from '@firefly/types'
+import type { AnalysisQueueItem, AnalysisQueueSnapshot } from '@firefly/types'
 import { AIServiceStatus } from '@firefly/types'
 import { t } from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { isAiStageEnabled } from '@app/electron/config/analysis-mode'
 import { databaseService } from '../database/database-service'
-import type {
-  AnalysisQueueSnapshotHost,
-  AnalysisQueueStatusSummary
-} from './analysis-queue-host'
+import type { AnalysisQueueSnapshotHost, AnalysisQueueStatusSummary } from './analysis-queue-host'
 import {
   checkExtensionMismatchFiles,
   batchFixFileExtensions,
@@ -111,9 +108,7 @@ export function getVisualTaggerProbeState(): {
            ORDER BY updated_at DESC
            LIMIT 1`
         )
-        .get() as
-        | { code: string; encoderId: number | null; generation: number | null }
-        | undefined
+        .get() as { code: string; encoderId: number | null; generation: number | null } | undefined
       lastFailure = failure ?? null
     } catch (error) {
       // 探针不得静默降级：失败必须显式上报，字段回落零值由调用方判定
@@ -129,6 +124,94 @@ export function getVisualTaggerProbeState(): {
   }
 }
 
+/**
+ * 单次遍历全局队列，统一推导：
+ * - `currentAnalyzingItem`：串行模式优先取 `host.getCurrent()` 的最新副本；并行模式（`runParallel` 未设 `this.current`）
+ *   从全局队列中挑选正在分析的条目，优先匹配 `activeRunningWorkspaceId` 且按 `(analysisStage, progress)` 降序选取（GPU 阶段优先于 CPU 阶段），
+ *   彻底解决切换至非活跃工作区后 Footer 因局部 `items` 过滤而误显「空闲 · 等待」的问题。
+ * - `globalPendingCount`：全局跨工作区 `pending` 总数。
+ * - `hasQueuedWork`：全局是否存在 `pending` 或 `analyzing` 项。
+ */
+function resolveQueueGlobalRuntimeMeta(
+  host: AnalysisQueueSnapshotHost,
+  queueManager: ReturnType<AnalysisQueueSnapshotHost['getQueueManager']>,
+  activeRunningWorkspaceId: number | undefined,
+  running: boolean,
+  runningWorkspaceStack: number[],
+  fallbackItems?: AnalysisQueueItem[]
+): {
+  currentAnalyzingItem: AnalysisQueueItem | undefined
+  globalPendingCount: number
+  queueStatus: 'idle' | 'running' | 'paused'
+} {
+  const allItems =
+    queueManager && typeof queueManager.getQueue === 'function'
+      ? queueManager.getQueue()
+      : (fallbackItems ?? [])
+
+  let globalPendingCount = 0
+  let hasQueuedWork = false
+  let bestAnalyzing: AnalysisQueueItem | undefined
+  const activeWsStr =
+    activeRunningWorkspaceId !== undefined ? String(activeRunningWorkspaceId) : null
+
+  const current = host.getCurrent()
+  let freshCurrent: AnalysisQueueItem | undefined
+
+  for (const item of allItems) {
+    if (current && item.id === current.id) {
+      freshCurrent = item
+    }
+    if (item.status === 'pending') {
+      globalPendingCount += 1
+      hasQueuedWork = true
+    } else if (item.status === 'analyzing') {
+      hasQueuedWork = true
+      const itemInActiveWs =
+        activeWsStr !== null &&
+        item.workspaceId !== undefined &&
+        String(item.workspaceId) === activeWsStr
+      const bestInActiveWs =
+        bestAnalyzing !== undefined &&
+        activeWsStr !== null &&
+        bestAnalyzing.workspaceId !== undefined &&
+        String(bestAnalyzing.workspaceId) === activeWsStr
+
+      if (!bestAnalyzing) {
+        bestAnalyzing = item
+      } else if (itemInActiveWs && !bestInActiveWs) {
+        bestAnalyzing = item
+      } else if (itemInActiveWs === bestInActiveWs) {
+        const itemStage = item.analysisStage ?? 0
+        const bestStage = bestAnalyzing.analysisStage ?? 0
+        if (
+          itemStage > bestStage ||
+          (itemStage === bestStage && (item.progress ?? 0) > (bestAnalyzing.progress ?? 0))
+        ) {
+          bestAnalyzing = item
+        }
+      }
+    }
+  }
+
+  const isQueueRunning = running || runningWorkspaceStack.length > 0
+  const queueStatus: 'idle' | 'running' | 'paused' = isQueueRunning
+    ? 'running'
+    : hasQueuedWork
+      ? 'paused'
+      : 'idle'
+
+  const currentCandidate = freshCurrent ?? current
+  let currentAnalyzingItem: AnalysisQueueItem | undefined
+  if (isQueueRunning && currentCandidate && currentCandidate.status === 'analyzing') {
+    currentAnalyzingItem = { ...currentCandidate }
+  } else if (isQueueRunning && bestAnalyzing) {
+    currentAnalyzingItem = { ...bestAnalyzing }
+  }
+
+  return { currentAnalyzingItem, globalPendingCount, queueStatus }
+}
+
 export function getSnapshot(
   host: AnalysisQueueSnapshotHost,
   workspaceId?: number
@@ -140,7 +223,8 @@ export function getSnapshot(
       running: false,
       currentItemId: undefined,
       activeRunningWorkspaceId: undefined,
-      runningWorkspaceStack: []
+      runningWorkspaceStack: [],
+      globalPendingCount: 0
     }
   }
   const runningWorkspaceStack = host.getRunningWorkspaceStack()
@@ -149,21 +233,22 @@ export function getSnapshot(
       ? runningWorkspaceStack[runningWorkspaceStack.length - 1]
       : undefined
 
-  const current = host.getCurrent()
-  const currentAnalyzingItem =
-    current && current.status === 'analyzing' ? { ...current } : undefined
-
-  const snapshot = queueManager.getSnapshot(current?.id, workspaceId)
   const running = host.isRunning()
+  const current = host.getCurrent()
+  const snapshot = queueManager.getSnapshot(current?.id, workspaceId)
+  const { currentAnalyzingItem, globalPendingCount, queueStatus } = resolveQueueGlobalRuntimeMeta(
+    host,
+    queueManager,
+    activeRunningWorkspaceId,
+    running,
+    runningWorkspaceStack,
+    snapshot.items
+  )
+
   const isWorkspaceRunning =
     workspaceId !== undefined && workspaceId !== null
       ? String(activeRunningWorkspaceId) === String(workspaceId)
       : running
-
-  // 全局队列状态：运行中 / 已暂停（未运行但有排队任务）/ 空闲
-  const hasQueuedWork = snapshot.items.some(i => i.status === 'pending' || i.status === 'analyzing')
-  const queueStatus: 'idle' | 'running' | 'paused' =
-    running || runningWorkspaceStack.length > 0 ? 'running' : hasQueuedWork ? 'paused' : 'idle'
 
   const lifecyclePhase = host.getLifecyclePhase()
   const warmupHintCode = host.getWarmupHintCode()
@@ -172,9 +257,11 @@ export function getSnapshot(
     ...snapshot,
     items: snapshot.items,
     running: isWorkspaceRunning,
+    currentItemId: currentAnalyzingItem?.id,
     activeRunningWorkspaceId,
     runningWorkspaceStack: runningWorkspaceStack.slice(),
     currentAnalyzingItem,
+    globalPendingCount,
     status: queueStatus,
     lifecyclePhase,
     ...(lifecyclePhase === 'warming_up' && warmupHintCode ? { warmupHintCode } : {}),
@@ -191,17 +278,15 @@ export function getMetaSnapshot(host: AnalysisQueueSnapshotHost) {
     runningWorkspaceStack.length > 0
       ? runningWorkspaceStack[runningWorkspaceStack.length - 1]
       : null
-  const current = host.getCurrent()
-  const currentAnalyzingItem = current && current.status === 'analyzing' ? { ...current } : null
   const running = host.isRunning()
   const queueManager = host.getQueueManager()
-  const queueStatus: 'idle' | 'running' | 'paused' =
-    running || runningWorkspaceStack.length > 0
-      ? 'running'
-      : queueManager &&
-          queueManager.getQueue().some(i => i.status === 'pending' || i.status === 'analyzing')
-        ? 'paused'
-        : 'idle'
+  const { currentAnalyzingItem, globalPendingCount, queueStatus } = resolveQueueGlobalRuntimeMeta(
+    host,
+    queueManager,
+    activeRunningWorkspaceId ?? undefined,
+    running,
+    runningWorkspaceStack
+  )
 
   const lifecyclePhase = host.getLifecyclePhase()
   const warmupHintCode = host.getWarmupHintCode()
@@ -212,7 +297,8 @@ export function getMetaSnapshot(host: AnalysisQueueSnapshotHost) {
     activeRunningWorkspaceId,
     runningWorkspaceStack: runningWorkspaceStack.slice(),
     currentItemId: currentAnalyzingItem?.id ?? null,
-    currentAnalyzingItem,
+    currentAnalyzingItem: currentAnalyzingItem ?? null,
+    globalPendingCount,
     lifecyclePhase,
     warmupHintCode: lifecyclePhase === 'warming_up' && warmupHintCode ? warmupHintCode : null,
     videoBackfill: host.getVideoSegmentBackfillWorker().getSnapshot()

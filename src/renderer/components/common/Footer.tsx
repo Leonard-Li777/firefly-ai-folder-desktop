@@ -78,9 +78,12 @@ export function Footer() {
       }
     })
   )
-  const waiting = useAnalysisQueueStore(
-    s => s.snapshot?.items?.filter(i => i.status === 'pending').length || 0
-  )
+  const waiting = useAnalysisQueueStore(s => {
+    if (typeof s.snapshot?.globalPendingCount === 'number') {
+      return s.snapshot.globalPendingCount
+    }
+    return s.snapshot?.items?.filter(i => i.status === 'pending').length || 0
+  })
   const videoBackfill = useAnalysisQueueStore(s => s.snapshot?.videoBackfill)
   const config = useConfigStore(s => s.config)
   const openSettings = useSettingsStore(s => s.openSettings)
@@ -291,8 +294,8 @@ export function Footer() {
   }, [currentWorkspaceDirectory?.id, openWorkspaceSettings, openSettings])
 
   const runningWorkspace = useMemo(() => {
-    if (!analyzing?.workspaceId) return null
-    return workspaceDirectories.find(w => w.id === analyzing.workspaceId) || null
+    if (analyzing?.workspaceId == null) return null
+    return workspaceDirectories.find(w => String(w.id) === String(analyzing.workspaceId)) || null
   }, [workspaceDirectories, analyzing?.workspaceId])
 
   useEffect(() => {

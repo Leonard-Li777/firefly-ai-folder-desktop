@@ -295,4 +295,108 @@ describe('AnalysisQueueService: getQueueStatus 与 getProgress', () => {
     expect(abortSpy).not.toHaveBeenCalled()
     expect(scheduleSpy).not.toHaveBeenCalled()
   })
+
+  it('并行模式跨工作区后台分析（this.current 未设）：查询非活跃工作区快照仍应暴露 currentAnalyzingItem 与 globalPendingCount', () => {
+    const internal = service as any
+    const allItems = [
+      {
+        id: 21,
+        workspaceId: 2,
+        path: 'D:/ws2/cpu.mp4',
+        name: 'cpu.mp4',
+        size: 1000,
+        type: '.mp4',
+        itemType: 'file' as const,
+        taskType: 'analysis' as const,
+        status: 'analyzing' as const,
+        analysisStage: 2,
+        progress: 20,
+        addedAt: 1,
+        updatedAt: 1
+      },
+      {
+        id: 22,
+        workspaceId: 2,
+        path: 'D:/ws2/gpu.pdf',
+        name: 'gpu.pdf',
+        size: 1000,
+        type: '.pdf',
+        itemType: 'file' as const,
+        taskType: 'analysis' as const,
+        status: 'analyzing' as const,
+        analysisStage: 3,
+        progress: 65,
+        addedAt: 1,
+        updatedAt: 1
+      },
+      {
+        id: 23,
+        workspaceId: 2,
+        path: 'D:/ws2/wait-1.jpg',
+        name: 'wait-1.jpg',
+        size: 100,
+        type: '.jpg',
+        itemType: 'file' as const,
+        taskType: 'analysis' as const,
+        status: 'pending' as const,
+        progress: 0,
+        addedAt: 1,
+        updatedAt: 1
+      },
+      {
+        id: 24,
+        workspaceId: 2,
+        path: 'D:/ws2/wait-2.jpg',
+        name: 'wait-2.jpg',
+        size: 100,
+        type: '.jpg',
+        itemType: 'file' as const,
+        taskType: 'analysis' as const,
+        status: 'pending' as const,
+        progress: 0,
+        addedAt: 1,
+        updatedAt: 1
+      }
+    ]
+    internal.queueManager = {
+      getQueue: () => allItems,
+      getSnapshot: (currentItemId?: number, wsId?: number) => ({
+        items:
+          wsId !== undefined
+            ? allItems.filter(i => String(i.workspaceId) === String(wsId))
+            : allItems.slice(),
+        running: false,
+        currentItemId
+      })
+    }
+    internal.current = undefined
+    internal.running = true
+    internal.runningWorkspaceStack = [2]
+
+    // 查询当前浏览的工作区 1（无任何队列项），但工作区 2 正在并行后台分析
+    const snapWs1 = service.getSnapshot(1)
+    expect(snapWs1.items).toHaveLength(0)
+    expect(snapWs1.status).toBe('running')
+    expect(snapWs1.currentAnalyzingItem?.id).toBe(22)
+    expect(snapWs1.currentAnalyzingItem?.name).toBe('gpu.pdf')
+    expect(snapWs1.currentAnalyzingItem?.workspaceId).toBe(2)
+    expect(snapWs1.globalPendingCount).toBe(2)
+
+    // 控制面轻量快照（供 delta 帧使用）与全量快照保持同源一致
+    const metaSnap = internal.getMetaSnapshot()
+    expect(metaSnap.status).toBe('running')
+    expect(metaSnap.currentAnalyzingItem?.id).toBe(22)
+    expect(metaSnap.currentItemId).toBe(22)
+    expect(metaSnap.globalPendingCount).toBe(2)
+
+    // 暂停态下不再把残留 analyzing 项作为 currentAnalyzingItem 暴露，也不残留旧 currentItemId，同时保留 globalPendingCount
+    internal.current = allItems[1]
+    internal.running = false
+    internal.runningWorkspaceStack = []
+    const pausedSnap = service.getSnapshot(1)
+    expect(pausedSnap.status).toBe('paused')
+    expect(pausedSnap.currentAnalyzingItem).toBeUndefined()
+    expect(pausedSnap.currentItemId).toBeUndefined()
+    expect(pausedSnap.globalPendingCount).toBe(2)
+  })
 })
