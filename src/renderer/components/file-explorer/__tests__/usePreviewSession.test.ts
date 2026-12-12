@@ -94,7 +94,7 @@ describe('usePreviewSession Hook', () => {
     expect(result.current.currentCandidate.id).toBe('flyfish_viewer_fallback')
   })
 
-  it('物理路径为 .txt 但数据库脏扩展名为 .zip 时，仍优先按物理后缀路由到原生预览器', () => {
+  it('物理路径为 .txt 但数据库脏扩展名为 .zip 时，仍优先按物理后缀路由到 Flyfish 预览器', () => {
     const { result } = renderHook(() =>
       usePreviewSession({
         filePath: 'F:\\lilun\\Desktop\\[OmniService] POST apiperceive 响应成.txt',
@@ -104,7 +104,33 @@ describe('usePreviewSession Hook', () => {
     )
 
     expect(result.current.context.extension).toBe('txt')
+    expect(result.current.currentCandidate.id).toBe('flyfish_viewer_fallback')
+  })
+
+  it('物理路径为 .bat 但数据库脏扩展名为 .zip 时，优先按物理后缀路由到原生预览器', () => {
+    const { result } = renderHook(() =>
+      usePreviewSession({
+        filePath: 'F:\\lilun\\Desktop\\build-script.bat',
+        fileName: 'build-script',
+        extension: '.zip'
+      })
+    )
+
+    expect(result.current.context.extension).toBe('bat')
     expect(result.current.currentCandidate.id).toBe('builtin_media_previewer')
+  })
+
+  it('物理路径为 .md 但数据库脏扩展名为 .txt 时，优先按物理后缀解析为 md 并路由到 Flyfish', () => {
+    const { result } = renderHook(() =>
+      usePreviewSession({
+        filePath: 'F:\\lilun\\Desktop\\README.md',
+        fileName: 'README',
+        extension: 'txt'
+      })
+    )
+
+    expect(result.current.context.extension).toBe('md')
+    expect(result.current.currentCandidate.id).toBe('flyfish_viewer_fallback')
   })
 
   it('物理文件无扩展名时，回退使用数据库推导的 extension 路由', () => {

@@ -71,19 +71,16 @@ export const NATIVE_EXTENSIONS = new Set([
   'asf',
   'm2ts',
   'mts',
-  // 文本脚本
-  'log',
+  // 文本脚本（Flyfish 原生支持更优的 txt/log/lrc 已移交 FLYFISH_EXTENSIONS）
   'bat',
   'cmd',
   'ps1',
   'ahk',
-  'txt',
   'bib',
   'sty',
   'rdf',
   'rst',
   'sgml',
-  'lrc',
   'vtt',
   'webvtt',
   'gitignore'
@@ -106,8 +103,12 @@ export const FLYFISH_EXTENSIONS = new Set([
   'xlsb',
   'xls',
   'xlt',
+  'xla',
+  'xlam',
   'xltm',
   'csv',
+  'tsv',
+  'dbf',
   'ods',
   'fods',
   'numbers',
@@ -239,6 +240,9 @@ export const FLYFISH_EXTENSIONS = new Set([
   'avif',
   'jxl',
   // Code / Text
+  'txt',
+  'log',
+  'lrc',
   'json',
   'jsonc',
   'json5',
@@ -299,6 +303,52 @@ export const FLYFISH_EXTENSIONS = new Set([
   'avro',
   'webarchive'
 ])
+
+/**
+ * 本质为纯文本/标记/图表源码，但在预览器中具备富可视化渲染效果的扩展名集合。
+ * 这些格式在全局分类中可能归属 DOCUMENT / IMAGE / UNKNOWN，需显式纳入原文切换能力。
+ */
+export const TEXT_SOURCE_RICH_PREVIEW_EXTENSIONS = new Set([
+  // Markdown
+  'md',
+  'markdown',
+  // 表格文本
+  'csv',
+  'tsv',
+  // 矢量图源码
+  'svg',
+  // 图表与排版源码
+  'mermaid',
+  'mmd',
+  'plantuml',
+  'puml',
+  'typ',
+  'typst',
+  'drawio',
+  'dio',
+  'excalidraw',
+  // 地理信息文本
+  'geojson',
+  'kml',
+  'gpx',
+  // Flyfish renderer-text 支持但未归属 TEXT/CODE 分类的文本与配置格式
+  'ipynb',
+  'log',
+  'ini',
+  'jsonc',
+  'json5',
+  'proto',
+  'hcl',
+  'gv',
+  'http',
+  'react'
+])
+
+/**
+ * 渲染器内部已自带「预览 / 源码」切换工具栏的格式集合。
+ * 对这些格式隐藏外层工具栏的「原文 | 预览」开关，避免出现双套切换栏冲突。
+ */
+export const SELF_MANAGED_SOURCE_TOGGLE_EXTENSIONS = new Set(['html', 'htm'])
 
 export function getPreviewRouteType(extension?: string): PreviewRouteType {
   const ext = (extension || '').toLowerCase().replace(/^\./, '')

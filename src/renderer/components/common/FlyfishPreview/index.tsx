@@ -5,6 +5,7 @@ import { Loading } from '../Loading'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
+import { resolvePreviewExtension } from '../../../lib/preview-utils'
 import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
 import './styles.css'
@@ -124,26 +125,15 @@ function resolveViewerLocale(language: string | undefined): string {
 
 /**
  * 解析 Flyfish 渲染器所需的规范化扩展名（小写、无前导点）。
- * 优先级：显式 extension > fileName 含点后缀 > filePath 含点后缀。
- * 严禁对无扩展名字符串（如已剥离后缀的 smartName）直接 split('.').pop()，
- * 否则会把整段文件名当作扩展名传给 @file-viewer/react。
+ * 统一复用 resolvePreviewExtension（优先级：物理 filePath 后缀 > 显式 extension > fileName 后缀），
+ * 避免数据库或 Magika 脏扩展名覆盖真实文件后缀（例如把 .md 误判为 txt 导致退化为纯文本）。
  */
 export function resolveFlyfishExtension(
   fileName: string,
   filePath?: string,
   extension?: string
 ): string {
-  const normalizedExplicit = (extension || '').trim().toLowerCase().replace(/^\./, '')
-  if (normalizedExplicit) return normalizedExplicit
-
-  const extractFromBaseName = (raw?: string): string => {
-    if (!raw) return ''
-    const base = raw.split(/[\\/]/).pop() || ''
-    const dot = base.lastIndexOf('.')
-    return dot > 0 && dot < base.length - 1 ? base.slice(dot + 1).toLowerCase() : ''
-  }
-
-  return extractFromBaseName(fileName) || extractFromBaseName(filePath)
+  return resolvePreviewExtension({ filePath, extension, fileName })
 }
 
 export interface FlyfishPreviewProps {
