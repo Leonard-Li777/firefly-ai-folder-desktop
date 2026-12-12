@@ -14,6 +14,10 @@ import type { Database, Statement } from 'better-sqlite3'
 import { LogCategory, logger, ensureTagPath, isControlledTagCode } from '@firefly/shared'
 import { getCachedStatement } from '@pro/perf/statement-cache'
 import { CanonicalDao } from '../../database/dao/canonical-dao'
+import {
+  ensureSmartNameExtension,
+  resolveUniqueSmartNameWithDb
+} from '../../database/dao/file-dao/smart-name-unique'
 import { FtsProjectionService } from '../../database/fts-projection'
 import { classifyWorkerErrorKind, type AnalysisErrorKind } from './worker-error-classifier'
 import type { AnalysisWriteSet, VideoSegmentWriteSet } from './protocol'
@@ -379,6 +383,7 @@ export class WriteSetBatchDispatcher {
     const wakeupFingerprints: string[] = []
     const persistedControlledCodes = new Set<string>()
     const workspaceDeletes: number[] = []
+    const batchReservedByWs = new Map<number, Map<string, string>>()
 
     try {
       db.exec('BEGIN IMMEDIATE')
@@ -468,13 +473,44 @@ export class WriteSetBatchDispatcher {
 
           // Step 3: files UPSERT（仅写 §5.3 白名单字段；可选支持 simple 模式 machineSmartName 写入白名单，严禁覆盖 user 覆写）
           const fu = file.filesUpdate
-          const machineName =
+          const fallbackFileName = file.fileName || path.basename(file.physicalPath)
+          const effectiveExt = fu.extension || path.extname(fallbackFileName)
+          const normalizedMachineName =
             file.machineSmartName?.source === 'machine' &&
             file.machineSmartName.smartName.trim().length > 0
-              ? file.machineSmartName.smartName.trim()
+              ? ensureSmartNameExtension(
+                  file.machineSmartName.smartName,
+                  effectiveExt,
+                  fallbackFileName
+                )
               : null
-          const machineRawName = machineName
-            ? (file.machineSmartName?.rawSmartName ?? machineName)
+          const wsReserved =
+            file.guard.workspaceId != null
+              ? (batchReservedByWs.get(file.guard.workspaceId) ??
+                (() => {
+                  const m = new Map<string, string>()
+                  batchReservedByWs.set(file.guard.workspaceId, m)
+                  return m
+                })())
+              : undefined
+          const machineName =
+            normalizedMachineName && file.guard.workspaceId != null
+              ? resolveUniqueSmartNameWithDb(
+                  db,
+                  normalizedMachineName,
+                  file.fileFingerprint,
+                  file.guard.workspaceId,
+                  wsReserved
+                )
+              : normalizedMachineName
+          const machineRawName = normalizedMachineName
+            ? file.machineSmartName?.rawSmartName?.trim()
+              ? ensureSmartNameExtension(
+                  file.machineSmartName.rawSmartName,
+                  effectiveExt,
+                  fallbackFileName
+                )
+              : normalizedMachineName
             : null
           const fileRow = db
             .prepare(
@@ -788,6 +824,9 @@ export class WriteSetBatchDispatcher {
           }
 
           db.exec(`RELEASE ${spName}`)
+          if (wsReserved && fileRow.smart_name?.trim()) {
+            wsReserved.set(fileRow.smart_name.trim().toLowerCase(), file.fileFingerprint)
+          }
           committedFingerprints.push(file.fileFingerprint)
           if (shouldMarkAnalyzed === 1) {
             fanOutAnalyzedFingerprints.push(file.fileFingerprint)

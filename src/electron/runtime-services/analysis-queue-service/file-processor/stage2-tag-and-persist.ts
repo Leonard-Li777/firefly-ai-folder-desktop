@@ -8,6 +8,7 @@ import {
 } from '@firefly/shared'
 import { getCpuTargetStage, resolveAchievedStage } from '../../../config/analysis-mode'
 import { databaseService } from '../../database/database-service'
+import { resolveUniqueSmartNameWithDb } from '../../database/dao/file-dao/smart-name-unique'
 import { FtsProjectionService } from '../../database/fts-projection'
 import { compressText, compressJson } from '../../../utils/text-compressor'
 import {
@@ -92,20 +93,32 @@ export async function runStage2TagAndPersist(
   // - document/full 模式下 magikaCategory 来自 MarkitdownServer 的 serverResult.magika（或本地兜底）
   // 否则并行 CPU 阶段提前返回时，从 Server 获取的 magika 数据将无法落库，
   // 导致文件属性面板元数据 Tab 的 Magika 字段缺失
+  // 写入 files.smart_name 前按工作区做同步重名去重（消除 await TOCTOU 间隙，并保护 user 手工重命名）
+  const uniqueSmartName =
+    fileInfo.name && currentWorkspaceId != null
+      ? resolveUniqueSmartNameWithDb(db, fileInfo.name, fileFingerprint, currentWorkspaceId)
+      : fileInfo.name
   db.prepare(
     `
         INSERT INTO files (file_fingerprint, smart_name, smart_name_source, size, extension, file_group, author, description, created_at, modified_at, accessed_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(file_fingerprint) DO UPDATE SET
           file_group = excluded.file_group,
-          smart_name = COALESCE(excluded.smart_name, files.smart_name),
-          smart_name_source = CASE WHEN excluded.smart_name IS NOT NULL THEN excluded.smart_name_source ELSE files.smart_name_source END,
+          smart_name = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name
+            ELSE COALESCE(excluded.smart_name, files.smart_name)
+          END,
+          smart_name_source = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name_source
+            WHEN excluded.smart_name IS NOT NULL THEN excluded.smart_name_source
+            ELSE files.smart_name_source
+          END,
           author = COALESCE(excluded.author, files.author),
           description = COALESCE(excluded.description, files.description)
         `
   ).run(
     fileFingerprint,
-    fileInfo.name,
+    uniqueSmartName,
     cpuNameIsMachine ? 'machine' : null,
     stats.size,
     normalizeFileExtension(enhancedFileType),

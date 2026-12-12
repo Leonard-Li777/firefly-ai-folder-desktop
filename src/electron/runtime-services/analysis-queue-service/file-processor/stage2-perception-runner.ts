@@ -15,6 +15,7 @@ import {
 import { getMimeType, TextFileProcessor, type FileInfoInput } from '@firefly/core-engine'
 import { executeProPreflightAsync } from '@pro'
 import { databaseService } from '../../database/database-service'
+import { ensureSmartNameExtension } from '../../database/dao/file-dao/smart-name-unique'
 import { omniService } from '../../system/omni-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
 import { stripAnalysisFieldsInPlace } from '../../../utils/exif-sanitizer'
@@ -507,7 +508,11 @@ export async function runStage2Perception(
   // quick_name/full 模式下，后续 AI 阶段会以 'ai' 覆盖此值；simple 模式下此即终态。
   const cpuNameIsMachine = !!(omniSmartName && omniSmartName.trim().length > 0)
   if (omniSmartName && omniSmartName.trim().length > 0) {
-    enhancedSmartName = omniSmartName.trim()
+    enhancedSmartName = ensureSmartNameExtension(
+      omniSmartName,
+      effectiveExt || enhancedFileType,
+      item.name || path.basename(filePath)
+    )
   }
 
   // 平铺注入 metadata（更新 contentResult.metadata 与 fileInfo.metadata，供后续所有模式使用）
