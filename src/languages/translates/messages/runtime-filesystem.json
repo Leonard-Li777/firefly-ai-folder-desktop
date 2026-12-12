@@ -139,7 +139,7 @@
     "de-DE": "Datenbankverbindung nicht initialisiert",
     "fr-FR": "La connexion à la base de données n'est pas initialisée",
     "ko-KR": "데이터베이스 연결이 초기화되지 않았습니다",
-    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2464-2477)"],
+    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2487-2500)"],
     "$id": 8134,
     "$reviewed": {
       "ar-EG": "0e84f228",
@@ -2179,7 +2179,7 @@
     "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
     "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12066-12102)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12134-12170)"
     ],
     "$id": 8137,
     "$reviewed": {
@@ -2205,7 +2205,7 @@
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12264-12275)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12332-12343)"
     ],
     "$id": 8138,
     "$reviewed": {
@@ -2231,7 +2231,7 @@
     "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
     "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(13088-13113)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(13156-13181)"
     ],
     "$id": 8139,
     "$reviewed": {

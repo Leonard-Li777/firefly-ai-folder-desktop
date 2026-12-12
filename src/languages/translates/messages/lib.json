@@ -247,7 +247,7 @@
     "de-DE": "Version",
     "fr-FR": "Version",
     "ko-KR": "버전",
-    "$files": ["src/renderer/lib/localize-naming-template.ts(600-606)"],
+    "$files": ["src/renderer/lib/localize-naming-template.ts(3826-3832)"],
     "$id": 37402,
     "$reviewed": {
       "ar-EG": "25ed5f93",
@@ -271,7 +271,7 @@
     "de-DE": "Auflösung",
     "fr-FR": "Résolution",
     "ko-KR": "해결",
-    "$files": ["src/renderer/lib/localize-naming-template.ts(618-625)"],
+    "$files": ["src/renderer/lib/localize-naming-template.ts(3844-3851)"],
     "$id": 37403,
     "$reviewed": {
       "ar-EG": "d66a2535",
@@ -295,7 +295,7 @@
     "de-DE": "Dauer",
     "fr-FR": "Durée",
     "ko-KR": "지속",
-    "$files": ["src/renderer/lib/localize-naming-template.ts(636-642)"],
+    "$files": ["src/renderer/lib/localize-naming-template.ts(3862-3868)"],
     "$id": 37404,
     "$reviewed": {
       "ar-EG": "5f08c1ab",
@@ -319,7 +319,7 @@
     "de-DE": "Anzahl der Seiten",
     "fr-FR": "Nombre de pages",
     "ko-KR": "페이지 수",
-    "$files": ["src/renderer/lib/localize-naming-template.ts(653-659)"],
+    "$files": ["src/renderer/lib/localize-naming-template.ts(3879-3885)"],
     "$id": 37405,
     "$reviewed": {
       "ar-EG": "a623e049",
@@ -343,7 +343,7 @@
     "de-DE": "Codierung",
     "fr-FR": "Codage",
     "ko-KR": "코딩",
-    "$files": ["src/renderer/lib/localize-naming-template.ts(670-676)"],
+    "$files": ["src/renderer/lib/localize-naming-template.ts(3896-3902)"],
     "$id": 37406,
     "$reviewed": {
       "ar-EG": "6c720e75",

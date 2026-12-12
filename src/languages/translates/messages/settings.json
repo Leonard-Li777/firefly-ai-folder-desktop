@@ -14938,7 +14938,7 @@
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16361-16370)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(17086-17095)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(2936-2945)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(5758-5767)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6204-6213)"
     ],
     "$id": 28431,
     "$reviewed": {
@@ -30185,7 +30185,7 @@
     "fr-FR": "Exemples de noms",
     "ko-KR": "명명 예",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1637-1645)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1980-1988)"
     ],
     "$id": 31439,
     "$reviewed": {
@@ -30211,7 +30211,7 @@
     "fr-FR": "Modèle nommé",
     "ko-KR": "명명된 템플릿",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(2060-2068)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(2467-2475)"
     ],
     "$id": 31696,
     "$reviewed": {
@@ -30237,7 +30237,7 @@
     "fr-FR": "Passer à d'autres flux de travail",
     "ko-KR": "다른 워크플로우로 변경",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(2393-2404)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(2839-2850)"
     ],
     "$id": 31468,
     "$reviewed": {
@@ -30263,7 +30263,7 @@
     "fr-FR": "Comprend",
     "ko-KR": "포함",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(3010-3016)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(3456-3462)"
     ],
     "$id": 31469,
     "$reviewed": {
@@ -30289,7 +30289,7 @@
     "fr-FR": "Les fichiers suivants apparaîtront dans le répertoire de travail",
     "ko-KR": "작업 디렉터리에 다음 파일이 나타납니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(3156-3174)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(3602-3620)"
     ],
     "$id": 31838,
     "$reviewed": {
@@ -30315,7 +30315,7 @@
     "fr-FR": "Exclure",
     "ko-KR": "들어오지 못하게 하다",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(4745-4751)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(5191-5197)"
     ],
     "$id": 31471,
     "$reviewed": {
@@ -30341,7 +30341,7 @@
     "fr-FR": "Répertoires et règles exclusifs pour l'espace de travail actuel",
     "ko-KR": "현재 작업공간에 대한 독점 디렉토리 및 규칙",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(4891-4909)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(5337-5355)"
     ],
     "$id": 31472,
     "$reviewed": {
@@ -30367,7 +30367,7 @@
     "fr-FR": "Mode de traitement :",
     "ko-KR": "처리 모드:",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(5955-5964)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6401-6410)"
     ],
     "$id": 31473,
     "$reviewed": {
@@ -30393,7 +30393,7 @@
     "fr-FR": "Analyse de profondeur multimodale panoramique",
     "ko-KR": "파노라마 다중 모드 깊이 분석",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6122-6135)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6568-6581)"
     ],
     "$id": 31474,
     "$reviewed": {
@@ -30419,7 +30419,7 @@
     "fr-FR": "Dénomination rapide et intelligente et archivage léger",
     "ko-KR": "빠르고 지능적인 이름 지정 및 경량 아카이빙",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6159-6174)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6605-6620)"
     ],
     "$id": 31475,
     "$reviewed": {
@@ -30445,7 +30445,7 @@
     "fr-FR": "Niveau d'index :",
     "ko-KR": "지수 수준:",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6311-6320)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6757-6766)"
     ],
     "$id": 31476,
     "$reviewed": {
@@ -30471,7 +30471,7 @@
     "fr-FR": "Base de récupération légère standard",
     "ko-KR": "표준 경량 검색 베이스",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6395-6408)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6841-6854)"
     ],
     "$id": 31477,
     "$reviewed": {
@@ -30497,7 +30497,7 @@
     "fr-FR": "Format de dénomination standardisé et intelligent",
     "ko-KR": "스마트 표준화된 명명 형식",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6675-6688)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7121-7134)"
     ],
     "$id": 31478,
     "$reviewed": {
@@ -30523,7 +30523,7 @@
     "fr-FR": "Il est automatiquement affiché selon cette règle lors du tri et le nom du fichier disque d'origine ne sera jamais détruit.",
     "ko-KR": "정렬 시 이 규칙에 따라 자동으로 표시되며, 원본 디스크 파일명은 절대 훼손되지 않습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7161-7190)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7505-7534)"
     ],
     "$id": 31479,
     "$reviewed": {
@@ -30549,7 +30549,7 @@
     "fr-FR": "Prise en charge du réglage fin à la demande à tout moment",
     "ko-KR": "언제든지 필요에 따라 미세 조정 지원",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7549-7561)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7893-7905)"
     ],
     "$id": 31480,
     "$reviewed": {
@@ -30575,7 +30575,7 @@
     "fr-FR": "Les configurations ci-dessus sont recommandées et pré-adaptées par le système pour vous. Après le démarrage, vous pouvez à tout moment ajouter d'autres extensions de fichiers, modifier les règles d'exclusion ou ajuster la profondeur d'analyse dans « Moteur de recherche » dans « Paramètres du répertoire de travail ➔ Accès aux fichiers et exclusion d'inclusion ».",
     "ko-KR": "위 내용은 시스템에서 사전에 일치하는 권장 구성입니다. 시작 후 \"작업 디렉터리 설정 ➔ 파일 액세스 및 포함 제외\"에서 언제든지 \"검색 엔진\"에서 다른 파일 확장자를 추가하거나 제외 규칙을 수정하거나 분석 깊이를 조정할 수 있습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(7663-7767)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(8007-8111)"
     ],
     "$id": 31481,
     "$reviewed": {
@@ -31096,7 +31096,7 @@
     "fr-FR": "Premier choix recommandé · Mesure réelle {score} points",
     "ko-KR": "첫 번째 선택 권장 · 실제 측정값 {score}점",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(3426-3449)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(3797-3820)"
     ],
     "$id": 31462,
     "$reviewed": {
@@ -31122,7 +31122,7 @@
     "fr-FR": "Premier choix pour référence · Mesure réelle {score} points",
     "ko-KR": "참조를 위한 첫 번째 선택 · 실제 측정 {score} 포인트",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(3572-3595)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(3943-3966)"
     ],
     "$id": 32289,
     "$reviewed": {
@@ -31148,7 +31148,7 @@
     "fr-FR": "Solution suggérée · Ajustement faible ({score} points)",
     "ko-KR": "제안된 솔루션 · 낮은 적합도({score}포인트)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(3666-3693)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(4037-4064)"
     ],
     "$id": 32290,
     "$reviewed": {
@@ -31174,7 +31174,7 @@
     "fr-FR": "Adopter cette recommandation",
     "ko-KR": "이 권고사항을 채택하다",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(4834-4843)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(5205-5214)"
     ],
     "$id": 31463,
     "$reviewed": {
@@ -31200,7 +31200,7 @@
     "fr-FR": "Bibliothèque officielle de matrices de workflow de scénarios complets",
     "ko-KR": "전체 시나리오 공식 워크플로우 매트릭스 라이브러리",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(5422-5437)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(5793-5808)"
     ],
     "$id": 23433,
     "$reviewed": {
@@ -31226,7 +31226,7 @@
     "fr-FR": "Choisi",
     "ko-KR": "선택된",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(10238-10245)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(10609-10616)"
     ],
     "$id": 23435,
     "$reviewed": {
@@ -31252,7 +31252,7 @@
     "fr-FR": "Choisir",
     "ko-KR": "선택",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(10468-10474)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(10839-10845)"
     ],
     "$id": 23436,
     "$reviewed": {
@@ -31278,7 +31278,7 @@
     "fr-FR": "Contient l'extension :",
     "ko-KR": "확장 기능 포함:",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(11616-11626)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(12075-12085)"
     ],
     "$id": 31703,
     "$reviewed": {
@@ -31304,7 +31304,7 @@
     "fr-FR": "Tous les formats gérés",
     "ko-KR": "모든 관리형 형식",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(12739-12749)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(13198-13208)"
     ],
     "$id": 31704,
     "$reviewed": {
@@ -31330,7 +31330,7 @@
     "fr-FR": "Réduire la liste des workflows (afficher uniquement les recommandations)",
     "ko-KR": "워크플로 목록 축소(권장사항만 표시)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(14183-14202)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(14642-14661)"
     ],
     "$id": 31464,
     "$reviewed": {
@@ -31356,7 +31356,7 @@
     "fr-FR": "Afficher tous les flux de travail ({count} ensembles au total)",
     "ko-KR": "모든 워크플로 표시(총 {count}개 세트)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(14224-14249)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(14683-14708)"
     ],
     "$id": 31465,
     "$reviewed": {
@@ -31382,7 +31382,7 @@
     "fr-FR": "Structure de répertoire organisée attendue",
     "ko-KR": "예상되는 조직화된 디렉터리 구조",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(15007-15019)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(15466-15478)"
     ],
     "$id": 31466,
     "$reviewed": {
@@ -31408,7 +31408,7 @@
     "fr-FR": "La sélection de « {name} » créera automatiquement la structure d'archive standard suivante pour vous :",
     "ko-KR": "'{name}'를 선택하면 다음과 같은 표준 아카이브 구조가 자동으로 빌드됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(15430-15460)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(15889-15919)"
     ],
     "$id": 31467,
     "$reviewed": {
@@ -31434,7 +31434,7 @@
     "fr-FR": "Aperçu de la structure du répertoire indisponible",
     "ko-KR": "아직 디렉토리 구조 미리보기 없음",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(16303-16315)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(16762-16774)"
     ],
     "$id": 23440,
     "$reviewed": {
@@ -31460,7 +31460,7 @@
     "fr-FR": "Sûr et sans perte : l'organisation et l'archivage via une arborescence de balises virtuelle ne déplace ni ne détruit physiquement vos fichiers disque d'origine.",
     "ko-KR": "안전하고 무손실: 가상 태그 트리를 통한 구성 및 보관은 원본 디스크 파일을 물리적으로 이동하거나 파괴하지 않습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(16632-16674)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/workflow-selection-step.tsx(17091-17133)"
     ],
     "$id": 23441,
     "$reviewed": {
