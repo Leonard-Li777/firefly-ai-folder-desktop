@@ -40,6 +40,7 @@ import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
   TIER2_ENGINE_PORT,
   ENGINE_STATUS_PATH,
+  ENGINE_LANGUAGE_PATH,
   ENGINE_MODEL_META_PATH,
   ENGINE_METRICS_PATH,
   STATUS_TIMEOUT_MS,
@@ -143,6 +144,8 @@ export abstract class EngineBridgeBase {
   protected discoveryWatchUnsubscribe: (() => void) | null = null
   /** 退避 sleep 阶段的中止控制器（被 kickEventStreamReconnect / stop 立即打断） */
   protected reconnectAbortController: AbortController | null = null
+  /** 在途语言同步请求中止控制器（快速连续切换语言时取消旧请求防乱序） */
+  protected languageSyncAbortController: AbortController | null = null
   /** 启动期 stdout FIREFLY_READY 快路径回调集合（用于即时唤醒 waitForReady） */
   protected readySignalResolvers = new Set<() => void>()
   protected lastRawStatus: Tier2EngineStatus | null = null
@@ -574,6 +577,46 @@ export abstract class EngineBridgeBase {
   }
 
   /**
+   * 同步当前应用展示语言到运行中的 Tier 2 引擎（POST /api/engine/language）。
+   * 并发调用时自动中止在途旧请求防止乱序覆盖；失败仅记录日志，绝不阻塞主流程或抛出未捕获异常。
+   */
+  public async syncEngineLanguage(lang = this.getActiveLanguage()): Promise<boolean> {
+    const trimmed = typeof lang === 'string' ? lang.trim() : ''
+    if (!trimmed) {
+      return false
+    }
+    this.languageSyncAbortController?.abort()
+    const controller = new AbortController()
+    this.languageSyncAbortController = controller
+    try {
+      const res = await fetch(`${this.baseUrl}${ENGINE_LANGUAGE_PATH}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: trimmed }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(STATUS_TIMEOUT_MS)])
+      })
+      if (res.ok) {
+        return true
+      }
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 同步引擎语言 (${trimmed}) 响应非 OK: ${res.status}`
+      )
+    } catch (err) {
+      if (controller.signal.aborted) {
+        logger.debug(LogCategory.SYSTEM, `[EngineBridge] 同步引擎语言 (${trimmed}) 已被新请求取代`)
+      } else {
+        logger.warn(LogCategory.SYSTEM, `[EngineBridge] 同步引擎语言 (${trimmed}) 失败:`, err)
+      }
+    } finally {
+      if (this.languageSyncAbortController === controller) {
+        this.languageSyncAbortController = null
+      }
+    }
+    return false
+  }
+
+  /**
    * 语言切换后刷新多语言模型目录并主动广播最新引擎状态快照，确保已打开的设置页即时刷新模型名称。
    */
   public async refreshLocalizedModelCatalog(lang?: string): Promise<void> {
@@ -581,7 +624,8 @@ export abstract class EngineBridgeBase {
     const seq = ++this.catalogRefreshSeq
     this.builtinModelCatalog = null
     this.builtinModelCatalogLang = null
-    if (this.lastRawStatus) {
+    if (this.lastRawStatus || this.process) {
+      await this.syncEngineLanguage(targetLang)
       await this.fetchModelMeta(targetLang, true).catch(() => [])
     }
     // 并发切换防乱序：仅最新代际且未偏离当前活跃语言时才落盘并广播

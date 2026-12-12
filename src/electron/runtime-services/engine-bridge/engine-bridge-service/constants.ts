@@ -5,6 +5,7 @@ export const TIER2_ENGINE_PORT = APP_PORTS.LLAMA_LOCAL_SERVER
 
 /** 引擎对外协议端点 */
 export const ENGINE_STATUS_PATH = '/api/engine/status'
+export const ENGINE_LANGUAGE_PATH = '/api/engine/language'
 export const ENGINE_OPEN_UI_PATH = '/api/engine/open-ui'
 export const ENGINE_SHUTDOWN_PATH = '/api/engine/shutdown'
 /** 引擎模型列表端点（PRD-0044：状态卡「已安装模型计数」数据源） */

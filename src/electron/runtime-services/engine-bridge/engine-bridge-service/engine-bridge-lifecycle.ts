@@ -243,6 +243,11 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       // 拉起前再探活一次，仍存在则直接复用
       const alive = await this.healthCheck()
       if (alive) {
+        // 复用已运行宿主时若语言不一致则同步当前 Desktop 语言，避免引擎停留在旧语种
+        const desiredLang = (this.getActiveLanguage() || '').trim()
+        if (desiredLang && alive.language?.toLowerCase() !== desiredLang.toLowerCase()) {
+          await this.syncEngineLanguage(desiredLang)
+        }
         // 复用的是「已存在但推理服务未启动」的宿主时，同样必须收口
         if (!this.isServiceUsable(alive)) {
           this.triggerServiceStartIfNeeded(true, alive)
@@ -266,14 +271,20 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
 
       // 即将拉起新宿主：清零隐式启动节流窗口（新进程 ⇒ 新窗口）
       this.lastImplicitStartAt = 0
-      logger.info(LogCategory.SYSTEM, `[EngineBridge] 静默拉起 Tier 2 引擎: ${exePath}`)
+      const activeLanguage = (this.getActiveLanguage() || '').trim()
+      logger.info(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 静默拉起 Tier 2 引擎: ${exePath} (lang=${activeLanguage || 'default'})`
+      )
       // ENGINE_PORT 仅作前向兼容提示：引擎当前从自身 %APPDATA%/com.firefly.ai-engine/config.json
       // 的 base_port 取基准端口，并在被占用时于 38400~38419 内顺延；
-      // FIREFLY_USER_DATA_DIR 显式传递当前 Desktop userData 目录，供引擎写入 userData/run/engine-config.json 并做同源校验。
+      // FIREFLY_USER_DATA_DIR 显式传递当前 Desktop userData 目录，供引擎写入 userData/run/engine-config.json 并做同源校验；
+      // FIREFLY_LANGUAGE + --lang 显式传递当前 Desktop 展示语言，确保引擎首次冷启与语言切换后均以一致语种启动。
       const env = {
         ...process.env,
         ENGINE_PORT: String(TIER2_ENGINE_PORT),
         FIREFLY_USER_DATA_DIR: this.userDataPath,
+        ...(activeLanguage ? { FIREFLY_LANGUAGE: activeLanguage } : {}),
         // 宿主生命周期守护：以管道方式提供 stdin（见下方 stdio），桌面端进程一旦消失
         // （正常退出 / 崩溃 / 任务管理器强杀），管道写端由内核关闭，引擎读到 EOF 后
         // 主动退出并带走 llama-server。与 firefly-omni 的 OMNI_WATCH_STDIN 同一约定。
@@ -306,7 +317,12 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         }
       }
 
-      const child = spawn(exePath, ['--silent', '--tray'], {
+      const spawnArgs = [
+        '--silent',
+        '--tray',
+        ...(activeLanguage ? [`--lang=${activeLanguage}`] : [])
+      ]
+      const child = spawn(exePath, spawnArgs, {
         detached: true,
         stdio: ['pipe', 'pipe', 'ignore'],
         windowsHide: true,

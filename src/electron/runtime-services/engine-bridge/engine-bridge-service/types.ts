@@ -14,6 +14,8 @@ export interface Tier2EngineStatus {
   revision?: number
   /** 引擎所属 Desktop userData 目录（供 isPathEqual 同源校验，`EngineStatus.user_data_dir`） */
   user_data_dir?: string
+  /** 引擎当前权威语言代码（`EngineStatus.language`） */
+  language?: string | null
   version?: string
   backend?: string
   active_backend?: string
