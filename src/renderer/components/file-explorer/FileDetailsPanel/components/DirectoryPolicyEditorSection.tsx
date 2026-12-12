@@ -9,7 +9,11 @@ import {
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon } from '../../../../lib/utils'
-import { localizeNamingTemplateSlots } from '../../../../lib/localize-naming-template'
+import {
+  localizeNamingTemplateSlots,
+  resolveNamingTemplateAliases,
+  restoreNamingTemplateTagCodes
+} from '../../../../lib/localize-naming-template'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Textarea } from '../../../ui/textarea'
@@ -35,9 +39,13 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   onOpenImportModal
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
-  // 将受控 code（如 {TAG:builtin.file_type}）直接查表显示为规范中文维度名，并剥离末尾扩展名占位符
-  const localizeTemplateSlots = (raw: string): string =>
-    localizeNamingTemplateSlots(raw, { stripExtension: true })
+  const aliasMapRef = useRef<Record<string, string>>({})
+  // 将受控 code（如 {TAG:builtin.file_type}）按当前语言 tag_aliases 映射为本地化维度名，并剥离末尾扩展名占位符
+  const localizeTemplateSlots = (raw: string, aliasMap?: Record<string, string>): string =>
+    localizeNamingTemplateSlots(raw, {
+      stripExtension: true,
+      aliasMap: aliasMap ?? aliasMapRef.current
+    })
   const [effectiveConfig, setEffectiveConfig] = useState<DirectoryContextAnalysis | null>(
     contextAnalysis ?? null
   )
@@ -65,8 +73,12 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
             const next = eff || contextAnalysis || null
             setEffectiveConfig(next)
             if (!options?.preserveDrafts) {
+              const rawTpl = next?.namingTemplate || ''
+              const aliases = await resolveNamingTemplateAliases([rawTpl], activeLanguage)
+              if (cancelled || seq !== reqSeq) return
+              aliasMapRef.current = { ...aliasMapRef.current, ...aliases }
               setPatternDraft(next?.namingPattern || '')
-              setTemplateDraft(localizeTemplateSlots(next?.namingTemplate || ''))
+              setTemplateDraft(localizeTemplateSlots(rawTpl, aliasMapRef.current))
               setStrategyDraft(next?.analysisStrategy || '')
             }
             return
@@ -79,8 +91,12 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       if (!cancelled && seq === reqSeq) {
         setEffectiveConfig(contextAnalysis ?? null)
         if (!options?.preserveDrafts) {
+          const rawTpl = contextAnalysis?.namingTemplate || ''
+          const aliases = await resolveNamingTemplateAliases([rawTpl], activeLanguage)
+          if (cancelled || seq !== reqSeq) return
+          aliasMapRef.current = { ...aliasMapRef.current, ...aliases }
           setPatternDraft(contextAnalysis?.namingPattern || '')
-          setTemplateDraft(localizeTemplateSlots(contextAnalysis?.namingTemplate || ''))
+          setTemplateDraft(localizeTemplateSlots(rawTpl, aliasMapRef.current))
           setStrategyDraft(contextAnalysis?.analysisStrategy || '')
         }
       }
@@ -134,7 +150,11 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   ) => {
     let payload = updates
     if (updates.namingTemplate !== undefined && updates.namingTemplate.trim()) {
-      const check = validateNamingTemplateField(updates.namingTemplate)
+      const restoredTemplate = restoreNamingTemplateTagCodes(
+        updates.namingTemplate,
+        aliasMapRef.current
+      )
+      const check = validateNamingTemplateField(restoredTemplate)
       if (!check.valid) {
         const errMsg =
           check.errorCode === 'TEMPLATE_UNKNOWN_TAG_DIMENSION'
@@ -151,7 +171,9 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     try {
       await window.electronAPI?.updateDirectoryContextAnalysis?.(dirPath, payload)
       if (payload.namingTemplate !== undefined) {
-        setTemplateDraft(localizeTemplateSlots(payload.namingTemplate))
+        const aliases = await resolveNamingTemplateAliases([payload.namingTemplate], activeLanguage)
+        aliasMapRef.current = { ...aliasMapRef.current, ...aliases }
+        setTemplateDraft(localizeTemplateSlots(payload.namingTemplate, aliasMapRef.current))
       }
       toast.success(t('目录规则已保存'))
       if (options?.checkTemplateBatch) await refreshEligibleCount()
