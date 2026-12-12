@@ -18,6 +18,7 @@ import {
   isPathEqual,
   normalizeForCache,
   getCanonicalConceptName,
+  isControlledTagCode,
   resolveEffectiveDirectoryPolicyFromChain,
   validateNamingTemplateField
 } from '@firefly/shared'
@@ -718,25 +719,33 @@ export class DirectoryContextService {
           let check = validateNamingTemplateField(trimmedTemplate)
           if (!check.valid && check.errorCode === 'TEMPLATE_UNKNOWN_TAG_DIMENSION' && this.db) {
             // 若用户输入了非静态字典覆盖的 tag_aliases 多语言维度译名，反查 tag_aliases 还原为受控 code 后再校验
+            const currentLocale = databaseService.getCurrentLanguage()
+            const baseLocale = currentLocale.split('-')[0] || currentLocale
             const resolvedFromAliases = trimmedTemplate.replace(
               /\{TAG:([^}]+)\}/g,
               (full, rawKey: string) => {
                 const key = rawKey.trim()
-                if (!key) return full
+                if (!key || isControlledTagCode(key)) return full
                 try {
                   const row = this.db
                     .prepare(
                       `SELECT tag_code FROM tag_aliases
                        WHERE lower(lemma) = lower(?)
-                       ORDER BY is_canonical DESC
+                         AND tag_code LIKE 'dim.%'
+                       ORDER BY (locale = ?) DESC, (locale = ?) DESC, is_canonical DESC, tag_code ASC
                        LIMIT 1`
                     )
-                    .get(key) as { tag_code?: string } | undefined
+                    .get(key, currentLocale, baseLocale) as { tag_code?: string } | undefined
                   if (row?.tag_code) {
                     return `{TAG:${row.tag_code}}`
                   }
-                } catch {
-                  // tag_aliases 查询异常时保持原样交由校验器拦截
+                } catch (err) {
+                  // tag_aliases 查询异常时记录告警并保持原样交由校验器拦截
+                  logger.warn(
+                    LogCategory.DIRECTORY_CONTEXT,
+                    '[DirectoryContextService] tag_aliases 反向解析维度译名失败:',
+                    err
+                  )
                 }
                 return full
               }

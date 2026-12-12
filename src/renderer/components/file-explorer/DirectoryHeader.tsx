@@ -137,8 +137,20 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       return () => window.removeEventListener('keydown', handleGlobalKeyDown)
     }, [])
 
-    // 订阅语言变化，确保 useMemo 中缓存的翻译随语言切换更新
+    // 订阅语言变化与异步语言包就绪态，避免 ar-EG 等异步语言包加载完成前 useMemo 缓存中文
     const { activeLanguage } = useVoerkaI18n(i18nScope)
+    const [i18nReadyVersion, setI18nReadyVersion] = useState(0)
+    useEffect(() => {
+      let cancelled = false
+      if (typeof i18nScope?.ready === 'function') {
+        i18nScope.ready(() => {
+          if (!cancelled) setI18nReadyVersion(v => v + 1)
+        })
+      }
+      return () => {
+        cancelled = true
+      }
+    }, [activeLanguage])
 
     // 优先匹配 workspaceDirectories 中最新的目录实体，确保策略保存后即时刷新
     const activeWorkspaceDir = useMemo(() => {
@@ -232,7 +244,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           ? t('当前文件夹按该工作流设定的分析参数与文件规则整理')
           : t('尚未为这个文件夹指定专属方案')
       }
-    }, [activeWorkspaceDir, runtimeSnapshot, localWorkflowNames, activeLanguage])
+    }, [activeWorkspaceDir, runtimeSnapshot, localWorkflowNames, activeLanguage, i18nReadyVersion])
 
     // 消息轮播相关（J-03：轮播索引/下拉/定时器已下沉 NewsTicker 叶节点，
     // 父级仅保留下拉开合镜像供拖拽区 isAnyDropdownOpen 判定）
@@ -408,6 +420,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
     }, [
       currentWorkspaceDirectory?.name,
       activeLanguage,
+      i18nReadyVersion,
       dropdownRef,
       layoutPageId,
       isSearchOverlayOpen,
@@ -446,38 +459,36 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
 
     const isEnterprise = licenseType === 'ENTERPRISE'
 
-    // 搜索框动态 Placeholder 候选列表（遵循国际化支持）
-    const SEARCH_PLACEHOLDERS = useMemo(
-      () => [
-        t('自然语言搜索文件...'),
-        t('支持搜索文本、图片、音频、视频...'),
-        t('支持拼音和拼音首字母搜索...'),
-        t('支持搜索未分析和已分析文件...'),
-        t('示例：红色跑车、hongsepaoche、hspc'),
-        t('示例：上个月签署的采购合同 pdf'),
-        t('示例：带红色印章的发票图片'),
-        t('示例：周会录音或产品需求会议纪要'),
-        t('示例：去年第四季度财务预算表 xlsx')
-      ],
-      [activeLanguage]
-    )
+    // 搜索框动态 Placeholder 候选列表（遵循国际化支持；每次读取时实时调用 t()，避免异步语言包加载前缓存中文）
+    const getSearchPlaceholders = () => [
+      t('自然语言搜索文件...'),
+      t('支持搜索文本、图片、音频、视频...'),
+      t('支持拼音和拼音首字母搜索...'),
+      t('支持搜索未分析和已分析文件...'),
+      t('示例：红色跑车、hongsepaoche、hspc'),
+      t('示例：上个月签署的采购合同 pdf'),
+      t('示例：带红色印章的发票图片'),
+      t('示例：周会录音或产品需求会议纪要'),
+      t('示例：去年第四季度财务预算表 xlsx')
+    ]
 
     // J-03：占位符轮播改 ref 直写 DOM（零 React state），订阅模块级共享 3600ms Ticker。
-    // input 的 placeholder prop 保持常量首项，React 不会覆写后续 DOM 直写值。
+    // 同步响应 activeLanguage 与 i18nReadyVersion，确保异步语言包（如 ar-EG）加载完成后立即刷新 placeholder。
     useEffect(() => {
       let index = 0
       const writePlaceholder = () => {
         const input = searchInputRef.current
         if (!input) return
         if (input.closest('.opacity-0')) return
-        input.placeholder = SEARCH_PLACEHOLDERS[index % SEARCH_PLACEHOLDERS.length]
+        const placeholders = getSearchPlaceholders()
+        input.placeholder = placeholders[index % placeholders.length]
       }
       writePlaceholder()
       return subscribeSharedTicker(3600, () => {
-        index = (index + 1) % SEARCH_PLACEHOLDERS.length
+        index += 1
         writePlaceholder()
       })
-    }, [SEARCH_PLACEHOLDERS])
+    }, [activeLanguage, i18nReadyVersion])
 
     const handleMinimize = () => {
       window.electronAPI!.window.minimize()
@@ -1206,15 +1217,17 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
           >
             <div className="relative flex items-center group w-full">
-              <MaterialIcon
-                icon="search"
-                className={cn(
-                  'absolute left-3 text-[17px] pointer-events-none transition-colors duration-200 z-10',
-                  localSearchInput
-                    ? 'text-primary'
-                    : 'text-muted-foreground/80 group-hover:text-foreground'
-                )}
-              />
+              <span className="absolute left-3 pointer-events-none z-10 inline-flex items-center">
+                <MaterialIcon
+                  icon="search"
+                  className={cn(
+                    'text-[17px] transition-colors duration-200',
+                    localSearchInput
+                      ? 'text-primary'
+                      : 'text-muted-foreground/80 group-hover:text-foreground'
+                  )}
+                />
+              </span>
               <input
                 ref={searchInputRef}
                 data-testid="global-search-input"
@@ -1318,7 +1331,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                     onSearch?.(val)
                   }
                 }}
-                placeholder={SEARCH_PLACEHOLDERS[0]}
+                placeholder={t('自然语言搜索文件...')}
                 className={cn(
                   'w-full h-9 rounded-full pl-8.5 text-xs transition-all duration-200 ease-out select-text',
                   localSearchInput ? 'pr-26' : 'pr-16',
@@ -1356,9 +1369,11 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   </kbd>
                 </button>
               ) : (
-                <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground/70 dark:text-muted-foreground/40 bg-muted/70 dark:bg-white/[0.06] px-1.5 py-0.5 rounded border border-border/60 dark:border-border/30 select-none pointer-events-none hidden sm:inline-flex z-10">
-                  Ctrl F
-                </kbd>
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:inline-flex z-10">
+                  <kbd className="text-[10px] font-mono text-muted-foreground/70 dark:text-muted-foreground/40 bg-muted/70 dark:bg-white/[0.06] px-1.5 py-0.5 rounded border border-border/60 dark:border-border/30 select-none">
+                    Ctrl F
+                  </kbd>
+                </span>
               )}
             </div>
 

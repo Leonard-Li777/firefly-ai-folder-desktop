@@ -192,8 +192,17 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
     'resolve-tag-display-names',
     async (_event, codes: string[], locale?: string): Promise<Record<string, string>> => {
       if (!Array.isArray(codes) || codes.length === 0) return {}
+      const sanitized = Array.from(
+        new Set(
+          codes
+            .filter((c): c is string => typeof c === 'string')
+            .map(c => c.trim())
+            .filter(c => c.length > 0 && c.length <= 128)
+        )
+      ).slice(0, 500)
+      if (sanitized.length === 0) return {}
       try {
-        return databaseService.resolveTagDisplayNames(codes, locale)
+        return databaseService.resolveTagDisplayNames(sanitized, locale)
       } catch (err) {
         logger.warn(LogCategory.MAIN, '[IPC] resolve-tag-display-names 失败:', err)
         return {}
