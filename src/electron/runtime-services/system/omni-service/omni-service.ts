@@ -341,7 +341,10 @@ export class OmniService extends OmniServiceBase {
     omniProberNotifyBinaryMissing(this)
   }
 
-  public async start(): Promise<boolean> {
+  public async start(options?: { fromRestart?: boolean }): Promise<boolean> {
+    if (!options?.fromRestart && this.restartPromise) {
+      return this.restartPromise
+    }
     if (this.isIntentionalStopping) {
       this.lastMountValidationError = '引擎正在停止中，暂无法拉起'
       logger.warn(
@@ -741,8 +744,17 @@ export class OmniService extends OmniServiceBase {
   private shouldRestartAfterFetchError(
     error: unknown,
     signalAborted = false,
-    httpStatus?: number | null
+    httpStatus?: number | null,
+    generationBefore?: number
   ): boolean {
+    const hasHttpStatus = typeof httpStatus === 'number' && Number.isFinite(httpStatus)
+    const generationChanged =
+      typeof generationBefore === 'number' && generationBefore !== this.currentGeneration
+    // 优雅热重启（如后台可选插件静默激活触发的 topology restart）会短暂 SIGTERM 旧进程；
+    // 若在途请求因此中断（无论是重启仍在进行中，还是重启刚完成导致代际已切换），均允许等待重启就绪并重试一次。
+    if (this.restartPromise || (generationChanged && !this.isIntentionalStopping)) {
+      return !signalAborted && !hasHttpStatus
+    }
     if (this.isIntentionalStopping) {
       return false
     }
