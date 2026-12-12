@@ -45,8 +45,26 @@ const VALUE_KEYWORD_MAP = new Map([
 ])
 
 const RTL_IGNORE_RE = /\/\*!?\s*rtl:ignore\s*\*\//i
-const CENTER_INSET_RE =
-  /^(?:50%|calc\(\s*(?:1\s*\/\s*2\s*\*\s*100%|100%\s*\*\s*1\s*\/\s*2|50%(?:\s*[+-]\s*[^)]+)?)\s*\))$/i
+
+/**
+ * 线性时间判断 left/right 是否为居中表达式（50%、calc(1/2 * 100%)、calc(50% +/- ...)），
+ * 避免复杂正则回溯并兼容嵌套括号如 calc(50% - var(--offset))。
+ */
+function isCenterInsetValue(normalized) {
+  if (normalized === '50%') return true
+  if (!normalized.startsWith('calc(') || !normalized.endsWith(')')) return false
+  const inner = normalized.slice(5, -1).trim()
+  if (
+    inner === '50%' ||
+    inner.startsWith('50% ') ||
+    inner.startsWith('50%+') ||
+    inner.startsWith('50%-')
+  ) {
+    return true
+  }
+  const compact = inner.replace(/\s+/g, '')
+  return compact === '1/2*100%' || compact === '100%*1/2'
+}
 
 /**
  * 去除注释与尾部 !important 后归一化属性值，用于判断 left/right 居中表达式豁免。
@@ -132,7 +150,7 @@ function transformDeclaration(segment, ignoreNext) {
     // left/right 居中表达式豁免：保护 left-1/2 -translate-x-1/2 居中布局（兼容 dev calc(1/2 * 100%) 与 build 50%）
     if (lowerProp === 'left' || lowerProp === 'right') {
       const normalized = normalizeValueForCheck(rawValue)
-      if (CENTER_INSET_RE.test(normalized)) {
+      if (isCenterInsetValue(normalized)) {
         return segment
       }
     }
@@ -221,7 +239,10 @@ export function transformCssToLogical(css) {
 
     if (ch === '{') {
       const prelude = css.slice(stmtStart, i)
-      const trimmedPrelude = prelude.replace(/\/\*[\s\S]*?\*\//g, '').trim().toLowerCase()
+      const trimmedPrelude = prelude
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .trim()
+        .toLowerCase()
       const isKeyframes = /^@(?:-webkit-|-moz-|-o-)?keyframes\b/.test(trimmedPrelude)
       const ignoreBlock = pendingIgnore || RTL_IGNORE_RE.test(prelude)
       stack.push({ isKeyframes, ignoreBlock })
