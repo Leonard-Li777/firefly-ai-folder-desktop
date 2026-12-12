@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import voerkai18nVitePlugin from '@voerkai18n/plugins/vite'
 import obfuscator from 'vite-plugin-javascript-obfuscator'
 import tailwindcss from '@tailwindcss/vite'
+import { cssLogicalRtlPlugin } from './scripts/vite-plugin-css-logical-rtl.mjs'
 import path from 'path'
 import fs from 'fs'
 import { createRequire, builtinModules } from 'module'
@@ -1236,6 +1237,7 @@ export default defineConfig(({ command, mode }) => {
       plugins: [
         rewriteRelativeRequire,
         tailwindcss(),
+        cssLogicalRtlPlugin(),
         voerkai18nVitePlugin(),
         react(),
         isProd && // 如果开启会导致开发模式启动非常慢

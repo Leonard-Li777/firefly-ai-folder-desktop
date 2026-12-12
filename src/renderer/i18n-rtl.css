@@ -1,0 +1,81 @@
+/* ==========================================================================
+ * 阿拉伯语（RTL）零侵入语义微调、图标镜像与 BiDi 保护层
+ * 全部基于 :dir(rtl) 匹配（自动尊重局部 dir="ltr" 子树）并归入标准 @layer，
+ * 对其余 9 种 LTR 语言零影响。
+ * ========================================================================== */
+
+@layer base {
+  /* 1. 阿拉伯语字体栈、行高与连笔保护
+   * 严禁对阿拉伯语施加非零 letter-spacing，否则会导致连写字形物理断裂。
+   */
+  :root[dir='rtl'] :where(body) {
+    font-family: 'Segoe UI', 'Noto Sans Arabic', system-ui, 'Tahoma', 'Arial', sans-serif;
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+}
+
+@layer components {
+  /* 2. 方向性 Lucide 图标白名单镜像
+   * lucide-react@0.471.2 自动为每个 SVG 附加 lucide-<kebab-name> 类名。
+   * 不镜像品牌 Logo、播放/暂停、时钟、对勾、放大镜等非方向性符号。
+   */
+  :where(
+      svg.lucide-chevron-right,
+      svg.lucide-chevron-left,
+      svg.lucide-chevrons-right,
+      svg.lucide-chevrons-left,
+      svg.lucide-arrow-right,
+      svg.lucide-arrow-left,
+      svg.lucide-log-out,
+      svg.lucide-log-in,
+      svg.lucide-forward,
+      svg.lucide-reply,
+      svg.lucide-corner-down-right,
+      svg.lucide-corner-down-left,
+      svg.lucide-move-right,
+      svg.lucide-move-left
+    ):dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  /* 3. BiDi 混合文本隔离
+   * 保护 Windows/POSIX 文件路径（如 D:\workspace\...）、代码块、版本号、快捷键、
+   * 模型名与等宽指标在 RTL 容器中不被 Unicode 双向算法倒序重排。
+   */
+  :where(
+      code,
+      pre,
+      kbd,
+      samp,
+      .font-mono,
+      input[type='url'],
+      input[type='email'],
+      input[type='tel'],
+      input[type='number']
+    ):dir(rtl) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* 空白状态下保留 RTL 占位符对齐，避免阿拉伯语 placeholder 靠左且标点错位 */
+  :where(
+      input[type='url'],
+      input[type='email'],
+      input[type='tel'],
+      input[type='number']
+    ):dir(rtl):placeholder-shown {
+    direction: rtl;
+    text-align: start;
+  }
+}
+
+@layer utilities {
+  /* 4. 展开态 .rotate-90 补偿：
+   * 按 CSS Transforms Level 2 顺序（先 transform: scaleX(-1) 再 rotate），
+   * chevron-right 翻转成 < 后需逆时针旋转 -90deg 才能与 LTR 一致朝下展开。
+   */
+  :where(svg.lucide-chevron-right, svg.lucide-chevron-left):dir(rtl).rotate-90 {
+    rotate: -90deg;
+  }
+}
