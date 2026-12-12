@@ -1079,7 +1079,7 @@
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview.tsx(15427-15439)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(10223-10235)",
+      "src/renderer/components/file-explorer/PreviewContent.tsx(10265-10277)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(3793-3805)"
     ],
     "$id": 10247,
@@ -1107,7 +1107,7 @@
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview.tsx(16148-16176)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(3520-3548)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(3796-3824)"
     ],
     "$id": 21924,
     "$reviewed": {
@@ -1134,7 +1134,7 @@
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview.tsx(16294-16304)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(3769-3779)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(4045-4055)"
     ],
     "$id": 21925,
     "$reviewed": {
@@ -1234,7 +1234,7 @@
     "de-DE": "ESC schließen",
     "fr-FR": "ESC fermer",
     "ko-KR": "ESC 닫기",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(5433-5443)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(5514-5524)"],
     "$id": 10254,
     "$reviewed": {
       "ar-EG": "73d0bf85",
@@ -1258,7 +1258,7 @@
     "de-DE": "Bitte wählen Sie eine Datei zur Vorschau aus",
     "fr-FR": "Veuillez sélectionner un fichier à prévisualiser",
     "ko-KR": "미리 볼 파일을 선택하세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6436-6449)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6517-6530)"],
     "$id": 10255,
     "$reviewed": {
       "ar-EG": "c7f5b820",
@@ -1282,7 +1282,7 @@
     "de-DE": "Doppelklicken Sie auf die Datei, um eine Vorschau anzuzeigen",
     "fr-FR": "Double-cliquez sur le fichier pour prévisualiser",
     "ko-KR": "미리 보려면 파일을 두 번 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6475-6487)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6556-6568)"],
     "$id": 10256,
     "$reviewed": {
       "ar-EG": "e8d79352",
@@ -1694,11 +1694,11 @@
     "fr-FR": "Description multimodale",
     "ko-KR": "다중 모드 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12743-12752)",
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12262-12271)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(5220-5229)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(7659-7668)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(5816-5825)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(8719-8728)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(8761-8770)"
     ],
     "$id": 11420,
     "$reviewed": {
@@ -1725,7 +1725,7 @@
     "ko-KR": "현재 프리뷰어가 비정상적으로 렌더링되어 다운그레이드를 시도하고 있습니다...",
     "$files": [
       "src/renderer/components/file-explorer/PreviewContent.tsx(6865-6888)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(7857-7880)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(7878-7901)"
     ],
     "$id": 22941,
     "$reviewed": {
@@ -1751,8 +1751,8 @@
     "fr-FR": "Le type de fichier actuel ne prend pas encore en charge l'aperçu",
     "ko-KR": "현재 파일 형식은 아직 미리보기를 지원하지 않습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewContent.tsx(10648-10664)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(4645-4661)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(10690-10706)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(4743-4759)"
     ],
     "$id": 10257,
     "$reviewed": {
@@ -1778,8 +1778,8 @@
     "fr-FR": "Extension de fichier",
     "ko-KR": "파일 확장자",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewContent.tsx(10753-10762)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(4902-4911)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(10795-10804)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5000-5009)"
     ],
     "$id": 10258,
     "$reviewed": {
@@ -1804,7 +1804,7 @@
     "de-DE": "Keiner",
     "fr-FR": "Aucun",
     "ko-KR": "없음",
-    "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(10795-10800)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(10837-10842)"],
     "$id": 10259,
     "$reviewed": {
       "ar-EG": "94913475",
@@ -1829,8 +1829,8 @@
     "fr-FR": "ESC pour fermer l'aperçu",
     "ko-KR": "미리보기를 닫으려면 ESC를 누르세요.",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewContent.tsx(10887-10898)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6601-6612)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(10929-10940)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6699-6710)"
     ],
     "$id": 10260,
     "$reviewed": {
@@ -1855,7 +1855,7 @@
     "de-DE": "ESC-Rückkehr",
     "fr-FR": "Retour ESC",
     "ko-KR": "ESC 리턴",
-    "$files": ["src/renderer/components/file-explorer/PreviewOverlay.tsx(4554-4564)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewOverlay.tsx(4623-4633)"],
     "$id": 10261,
     "$reviewed": {
       "ar-EG": "3a6c4202",
@@ -1879,7 +1879,7 @@
     "de-DE": "Original",
     "fr-FR": "Original",
     "ko-KR": "원래의",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(5169-5175)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(5752-5758)"],
     "$id": 10262,
     "$reviewed": {
       "ar-EG": "ed008a33",
@@ -1903,7 +1903,7 @@
     "de-DE": "Vorschau",
     "fr-FR": "Aperçu",
     "ko-KR": "시사",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(5624-5630)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6207-6213)"],
     "$id": 10263,
     "$reviewed": {
       "ar-EG": "dcc26678",
@@ -1927,7 +1927,7 @@
     "de-DE": "Gleiches Verhältnis Vollanzeige",
     "fr-FR": "Affichage intégral à rapport égal",
     "ko-KR": "동등한 비율 가득 차있는 전시",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6462-6470)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7325-7333)"],
     "$id": 40999,
     "$reviewed": {
       "ar-EG": "5a2a4997",
@@ -1951,7 +1951,7 @@
     "de-DE": "Aktuell: Vollproportionale Anzeige (keine Bildlaufleiste im adaptiven Fenster, klicken Sie, um zur Originalgröße zu wechseln)",
     "fr-FR": "Actuel: Affichage proportionnel intégral (pas de barre de défilement dans la fenêtre adaptative, cliquez pour revenir à la taille d'origine)",
     "ko-KR": "현재:가득 차있는 비례적인 전시(적응 창에 있는 일폭 막대 없음,원래 크기로 전환하기 위하여 누르십시오)",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6496-6528)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7361-7393)"],
     "$id": 41000,
     "$reviewed": {
       "ar-EG": "9c223b74",
@@ -1975,7 +1975,7 @@
     "de-DE": "Originalgröße",
     "fr-FR": "Taille originale",
     "ko-KR": "원래 크기",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6715-6723)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7590-7598)"],
     "$id": 41001,
     "$reviewed": {
       "ar-EG": "60bdba43",
@@ -1999,7 +1999,7 @@
     "de-DE": "Aktuell: Originalgröße (wird in der Mitte entsprechend der Originalauflösung angezeigt, darüber hinaus scrollbar, zum Wechseln klicken, um die Breite anzupassen)",
     "fr-FR": "Actuel: taille d'origine (affichée au centre selon la résolution d'origine, défilable au-delà, cliquez pour basculer pour s'adapter à la largeur)",
     "ko-KR": "현재:원래 크기(표시 센터 따라 원래 해상도,스크롤 넘어,클릭 스위치 적응 폭)",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6749-6787)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7626-7664)"],
     "$id": 41002,
     "$reviewed": {
       "ar-EG": "791ffcfc",
@@ -2023,7 +2023,7 @@
     "de-DE": "An Breite anpassen",
     "fr-FR": "S'adapter à la largeur",
     "ko-KR": "폭에 적응",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6964-6972)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7851-7859)"],
     "$id": 41003,
     "$reviewed": {
       "ar-EG": "46278548",
@@ -2047,7 +2047,7 @@
     "de-DE": "Aktuell: An die Breite anpassen (die Breite ist voll, klicken Sie, um in gleichen Anteilen zur vollständigen Anzeige zu wechseln)",
     "fr-FR": "Actuel: Adaptez-vous à la largeur (la largeur est pleine, cliquez pour passer en plein écran dans des proportions égales)",
     "ko-KR": "현재:폭에 적응(폭이 가득,같은 비율로 전체 디스플레이로 전환하려면 클릭)",
-    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6998-7025)"],
+    "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(7887-7914)"],
     "$id": 41004,
     "$reviewed": {
       "ar-EG": "98eda0e4",
@@ -2072,8 +2072,8 @@
     "fr-FR": "Ouvrir dans une nouvelle fenêtre",
     "ko-KR": "새 창에서 열기",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(8146-8156)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(8439-8449)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9097-9107)",
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9400-9410)"
     ],
     "$id": 10264,
     "$reviewed": {
@@ -2099,8 +2099,8 @@
     "fr-FR": "Le programme par défaut s'ouvre",
     "ko-KR": "기본 프로그램이 열립니다",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(8600-8610)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(8897-8907)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9575-9585)",
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9882-9892)"
     ],
     "$id": 10265,
     "$reviewed": {
@@ -2126,8 +2126,8 @@
     "fr-FR": "Mode plein écran",
     "ko-KR": "전체 화면 모드",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9124-9132)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9540-9548)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(10125-10133)",
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(10557-10565)"
     ],
     "$id": 10266,
     "$reviewed": {
@@ -2153,8 +2153,8 @@
     "fr-FR": "Mode colonne",
     "ko-KR": "열 모드",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9136-9144)",
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9552-9560)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(10137-10145)",
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(10569-10577)"
     ],
     "$id": 10267,
     "$reviewed": {
@@ -2180,11 +2180,11 @@
     "fr-FR": "Fermer l'aperçu",
     "ko-KR": "미리보기 닫기",
     "$files": [
-      "src/renderer/components/file-explorer/PreviewToolbar.tsx(9777-9785)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3835-3843)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3867-3875)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5916-5924)",
-      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5946-5954)"
+      "src/renderer/components/file-explorer/PreviewToolbar.tsx(10815-10823)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3933-3941)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3965-3973)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6014-6022)",
+      "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6044-6052)"
     ],
     "$id": 10268,
     "$reviewed": {
@@ -3117,7 +3117,7 @@
     "de-DE": "Mit der Standard-App öffnen",
     "fr-FR": "Ouvrir avec l'application par défaut",
     "ko-KR": "기본 앱으로 열기",
-    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5495-5507)"],
+    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(5593-5605)"],
     "$id": 37477,
     "$reviewed": {
       "ar-EG": "e4b3343b",
@@ -3141,7 +3141,7 @@
     "de-DE": "Wählen Sie eine Datei zur Vorschau aus",
     "fr-FR": "Sélectionnez un fichier à prévisualiser",
     "ko-KR": "미리 볼 파일을 선택하세요",
-    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6394-6407)"],
+    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6492-6505)"],
     "$id": 10270,
     "$reviewed": {
       "ar-EG": "51a4fe8e",
@@ -3165,7 +3165,7 @@
     "de-DE": "Doppelklicken Sie auf eine Datei oder klicken Sie auf ein Element in der Dateiliste",
     "fr-FR": "Double-cliquez sur un fichier ou cliquez sur un élément dans la liste des fichiers",
     "ko-KR": "파일을 두 번 클릭하거나 파일 목록에서 항목을 클릭합니다.",
-    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6496-6514)"],
+    "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(6594-6612)"],
     "$id": 10271,
     "$reviewed": {
       "ar-EG": "3ce2aca5",
@@ -4200,7 +4200,7 @@
     "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
     "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(8896-8944)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(8834-8882)"
     ],
     "$id": 10306,
     "$reviewed": {
@@ -4226,7 +4226,7 @@
     "fr-FR": "Ouvrir le dossier complet",
     "ko-KR": "전체 파일 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9270-9280)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(9208-9218)"
     ],
     "$id": 10307,
     "$reviewed": {
@@ -4252,7 +4252,7 @@
     "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
     "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11661-11692)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11180-11211)"
     ],
     "$id": 38916,
     "$reviewed": {
@@ -4278,7 +4278,7 @@
     "fr-FR": "Lire ce clip dans un lecteur externe",
     "ko-KR": "외부 플레이어에서 이 클립 재생",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11880-11895)"
+      "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(11399-11414)"
     ],
     "$id": 38917,
     "$reviewed": {
