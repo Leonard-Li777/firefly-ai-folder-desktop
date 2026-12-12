@@ -27,14 +27,14 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
   isOpen,
   onClose,
   workspaceDirectoryPath,
-  scanPath,
+  scanPath
 }) => {
   const [emptyFolders, setEmptyFolders] = useState<EmptyFolderNode[]>([])
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set())
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set())
-  const [tree, setTree] = useState<EmptyFolderNode[]>([]);
+  const [tree, setTree] = useState<EmptyFolderNode[]>([])
 
   // 实际扫描路径
   const actualScanPath = scanPath || workspaceDirectoryPath
@@ -62,7 +62,8 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
       setExpandedNodes(allPaths)
     } catch (error: any) {
       console.error('扫描空文件夹失败:', error)
-      const message = error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') || String(error)
+      const message =
+        error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') || String(error)
       toast.error(t('扫描失败: {message}', { message }))
     } finally {
       setIsLoading(false)
@@ -85,15 +86,15 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
   useEffect(() => {
     const buildTreeAsync = async () => {
       if (emptyFolders.length === 0) {
-        setTree([]);
-        return;
+        setTree([])
+        return
       }
 
       const rootNodes: EmptyFolderNode[] = []
       const nodeMap = new Map<string, EmptyFolderNode>()
 
       // 第一步：创建节点映射
-      emptyFolders.forEach((folder) => {
+      emptyFolders.forEach(folder => {
         nodeMap.set(folder.path, { ...folder, children: [] })
       })
 
@@ -105,9 +106,12 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
         if (folder.parent === '') {
           rootNodes.push(node)
         } else {
-          const parentFullPath = await window.electronAPI!.utils.joinPath(actualScanPath, folder.parent)
+          const parentFullPath = await window.electronAPI!.utils.joinPath(
+            actualScanPath,
+            folder.parent
+          )
           const parentNode = nodeMap.get(parentFullPath)
-          
+
           if (parentNode) {
             parentNode.children.push(node)
           } else {
@@ -115,12 +119,11 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
           }
         }
       }
-      setTree(rootNodes);
+      setTree(rootNodes)
     }
 
-    buildTreeAsync();
-  }, [emptyFolders, actualScanPath]);
-
+    buildTreeAsync()
+  }, [emptyFolders, actualScanPath])
 
   // 处理勾选/反选
   const handleToggleSelect = (path: string, isEmpty: boolean) => {
@@ -138,7 +141,7 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
   // 反选所有可选项
   const handleInvertSelection = () => {
     const newSelected = new Set<string>()
-    emptyFolders.forEach((folder) => {
+    emptyFolders.forEach(folder => {
       if (folder.isEmpty) {
         if (!selectedPaths.has(folder.path)) {
           newSelected.add(folder.path)
@@ -176,7 +179,11 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
         toast.success(t('成功删除 {count} 个空文件夹', { count: result.deletedFolders }))
       } else {
         toast.warning(
-          t('删除完成: 成功 {deleted}/{total}，失败 {failed}', { deleted: result.deletedFolders, total: (result as any).totalFolders, failed: result.failedFolders })
+          t('删除完成: 成功 {deleted}/{total}，失败 {failed}', {
+            deleted: result.deletedFolders,
+            total: (result as any).totalFolders,
+            failed: result.failedFolders
+          })
         )
       }
 
@@ -184,7 +191,9 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
       await loadEmptyFolders()
 
       // 检查是否还有可删除的空目录（isEmpty=true）
-      const remainingDeletableFolders = emptyFolders.filter(f => f.isEmpty && !pathsToDelete.includes(f.path))
+      const remainingDeletableFolders = emptyFolders.filter(
+        f => f.isEmpty && !pathsToDelete.includes(f.path)
+      )
       if (remainingDeletableFolders.length === 0) {
         // 没有剩余可删除的空目录，自动关闭弹窗
         toast.success(t('所有可删除的空文件夹已处理完成'))
@@ -192,7 +201,8 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
       }
     } catch (error: any) {
       console.error('删除空文件夹失败:', error)
-      const message = error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') || String(error)
+      const message =
+        error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') || String(error)
       toast.error(t('删除失败: {message}', { message }))
     } finally {
       setIsDeleting(false)
@@ -210,7 +220,7 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
         {/* 节点行 */}
         <div
           className="flex items-center py-1.5 px-2 hover:bg-accent dark:hover:bg-accent rounded transition-colors"
-          style={{ paddingLeft: `${level * 16 + 8}px` }}
+          style={{ paddingInlineStart: `${level * 16 + 8}px` }}
         >
           {/* 展开/折叠图标 */}
           {hasChildren ? (
@@ -238,14 +248,18 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
           <MaterialIcon
             icon="folder"
             className={`text-base mr-2 ${
-              node.isEmpty ? 'text-primary dark:text-primary' : 'text-muted-foreground dark:text-muted-foreground'
+              node.isEmpty
+                ? 'text-primary dark:text-primary'
+                : 'text-muted-foreground dark:text-muted-foreground'
             }`}
           />
 
           {/* 文件夹名称 */}
           <span
             className={`text-sm flex-1 ${
-              node.isEmpty ? 'text-foreground dark:text-foreground' : 'text-muted-foreground dark:text-muted-foreground'
+              node.isEmpty
+                ? 'text-foreground dark:text-foreground'
+                : 'text-muted-foreground dark:text-muted-foreground'
             }`}
             title={node.path}
           >
@@ -274,7 +288,7 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
 
   if (!isOpen) return null
 
-  const selectableCount = emptyFolders.filter((f) => f.isEmpty).length
+  const selectableCount = emptyFolders.filter(f => f.isEmpty).length
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
@@ -293,7 +307,10 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
             onClick={onClose}
             className="p-2 hover:bg-accent dark:hover:bg-accent rounded-full transition-colors"
           >
-            <MaterialIcon icon="close" className="text-xl text-muted-foreground dark:text-muted-foreground" />
+            <MaterialIcon
+              icon="close"
+              className="text-xl text-muted-foreground dark:text-muted-foreground"
+            />
           </button>
         </div>
 
@@ -302,11 +319,16 @@ export const EmptyFolderCleanupDialog: React.FC<EmptyFolderCleanupDialogProps> =
           {isLoading ? (
             <div className="text-center py-8">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary dark:border-primary mb-2"></div>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">{t('扫描空文件夹中...')}</p>
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                {t('扫描空文件夹中...')}
+              </p>
             </div>
           ) : tree.length === 0 ? (
             <div className="text-center py-8">
-              <MaterialIcon icon="folder" className="text-6xl text-muted-foreground dark:text-muted-foreground mb-3" />
+              <MaterialIcon
+                icon="folder"
+                className="text-6xl text-muted-foreground dark:text-muted-foreground mb-3"
+              />
               <p className="text-foreground dark:text-foreground mb-1">{t('未发现空文件夹')}</p>
               <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                 {t('该目录中没有空文件夹需要清理')}

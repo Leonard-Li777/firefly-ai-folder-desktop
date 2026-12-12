@@ -89,7 +89,7 @@ const MemoizedTreeNode: React.FC<{
       <div>
         <div
           className={`flex items-center py-1.5 px-2 hover:bg-accent dark:hover:bg-accent rounded transition-colors ${node.type === 'directory' ? 'cursor-pointer' : ''}`}
-          style={{ paddingLeft: `${level * 16 + 8}px` }}
+          style={{ paddingInlineStart: `${level * 16 + 8}px` }}
           onClick={() => node.type === 'directory' && handleToggleExpand(node.path)}
         >
           {hasChildren ? (

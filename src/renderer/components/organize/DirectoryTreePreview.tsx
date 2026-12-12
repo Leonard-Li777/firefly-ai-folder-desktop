@@ -122,7 +122,7 @@ const DirectoryNodeItem: React.FC<DirectoryNodeItemProps> = ({
     <div>
       <div
         className="flex items-center py-1 px-2 hover:bg-accent/50 rounded cursor-pointer relative"
-        style={{ paddingLeft: `${level * 20 + 8}px` }}
+        style={{ paddingInlineStart: `${level * 20 + 8}px` }}
         onClick={() => setIsExpanded(!isExpanded)}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -172,7 +172,7 @@ const DirectoryNodeItem: React.FC<DirectoryNodeItemProps> = ({
                   <div
                     key={`file-${typeof fileName === 'string' ? fileName : fileName.id || fileName.path || fileName.name || index}`}
                     className="flex items-center py-1 px-2 text-xs text-muted-foreground"
-                    style={{ paddingLeft: `${level * 20 + 8}px` }}
+                    style={{ paddingInlineStart: `${level * 20 + 8}px` }}
                   >
                     <span className="w-5 mr-1" />
                     <MaterialIcon

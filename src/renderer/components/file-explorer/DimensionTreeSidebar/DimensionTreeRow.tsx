@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { MaterialIcon,cn } from '../../../lib/utils'
+import { MaterialIcon, cn } from '../../../lib/utils'
 import { t } from '@app/languages'
 import type { DimensionTreeRowProps } from './types'
 
@@ -46,7 +46,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             <div
               className="absolute border-l border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
               style={{
-                left: '8px',
+                insetInlineStart: '8px',
                 top: '26px',
                 bottom: '-8px'
               }}
@@ -110,8 +110,8 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
           className="flex items-center group min-h-[25px] relative h-[26px]"
           style={
             virtualPosStyle
-              ? { ...virtualPosStyle, paddingLeft: `${depth * 18}px` }
-              : { paddingLeft: `${depth * 18}px` }
+              ? { ...virtualPosStyle, paddingInlineStart: `${depth * 18}px` }
+              : { paddingInlineStart: `${depth * 18}px` }
           }
         >
           {/* 贯穿每一个父级中轴线的垂直贯线 │ (8px 基准，绝对对齐父级箭头中心，末尾分支自然截断) */}
@@ -123,7 +123,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
                   key={`ancestor-v-line-${d}`}
                   className="absolute border-l border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
                   style={{
-                    left: `${d * 18 + 8}px`,
+                    insetInlineStart: `${d * 18 + 8}px`,
                     top: 0,
                     height: '100%'
                   }}
@@ -135,7 +135,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
           <div
             className="absolute border-l border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
             style={{
-              left: `${depth * 18 + 8}px`,
+              insetInlineStart: `${depth * 18 + 8}px`,
               top: 0,
               height:
                 row.isLastInGroup && (!row.hasChildDimensions || !row.isTagExpanded)
@@ -147,7 +147,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
           <div
             className="absolute border-b border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
             style={{
-              left: `${depth * 18 + 8}px`,
+              insetInlineStart: `${depth * 18 + 8}px`,
               top: 0,
               width: '10px',
               height: '13px'
@@ -160,7 +160,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
               <div
                 className="absolute border-l border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
                 style={{
-                  left: `${depth * 18 + 8}px`,
+                  insetInlineStart: `${depth * 18 + 8}px`,
                   top: '13px',
                   bottom: 0
                 }}
@@ -169,7 +169,7 @@ export const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
                 data-testid="corner-guide-h-line"
                 className="absolute border-b border-muted-foreground/45 dark:border-muted-foreground/35 pointer-events-none z-0"
                 style={{
-                  left: `${depth * 18 + 8}px`,
+                  insetInlineStart: `${depth * 18 + 8}px`,
                   bottom: 0,
                   width: '18px'
                 }}

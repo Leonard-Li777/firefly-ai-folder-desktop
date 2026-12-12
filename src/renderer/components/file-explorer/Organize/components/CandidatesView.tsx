@@ -41,7 +41,7 @@ function ReadonlyDirectoryTree({
         <div key={idx} className="text-xs">
           <div
             className="flex items-center gap-1.5 py-1 px-1.5 rounded-md hover:bg-muted/40 transition-colors"
-            style={{ paddingLeft: `${depth * 14 + 4}px` }}
+            style={{ paddingInlineStart: `${depth * 14 + 4}px` }}
           >
             <MaterialIcon
               icon={depth === 0 ? 'folder' : 'folder_open'}

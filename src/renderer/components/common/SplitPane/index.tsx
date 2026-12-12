@@ -168,8 +168,16 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
   )
 
   const handleResize = useCallback(
-    (leftId: string, rightId: string, delta: number) => {
-      if (delta === 0) return
+    (leftId: string, rightId: string, rawDelta: number) => {
+      if (rawDelta === 0) return
+
+      // RTL 水平布局下 flex-row 将 sections[0] 置于视觉右侧，向左拖动（rawDelta < 0）应增大左侧逻辑区（即视觉右侧区）
+      const isRtlHorizontal =
+        isHorizontal &&
+        (containerRef.current
+          ? getComputedStyle(containerRef.current).direction === 'rtl'
+          : typeof document !== 'undefined' && document.documentElement.dir === 'rtl')
+      const delta = isRtlHorizontal ? -rawDelta : rawDelta
 
       const leftSection = sections.find(s => s.id === leftId)
       const rightSection = sections.find(s => s.id === rightId)
@@ -336,6 +344,7 @@ export const SplitPane: React.FC<SplitPaneProps> = ({
       }
     },
     [
+      isHorizontal,
       sections,
       readContainerSize,
       updateSizeDirect,

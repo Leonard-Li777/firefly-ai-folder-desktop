@@ -466,10 +466,7 @@ export const GenerateVirtualDirectoriesDialog: React.FC<GenerateVirtualDirectori
     // 验证授权状态
     if (window.electronAPI?.license) {
       const statusResult = await window.electronAPI.license.getStatus()
-      if (
-        statusResult.status !== 'AUTHORIZED' &&
-        statusResult.status !== 'LOCAL_GRACE_PENDING'
-      ) {
+      if (statusResult.status !== 'AUTHORIZED' && statusResult.status !== 'LOCAL_GRACE_PENDING') {
         // 派发自定义事件，由 App.tsx 捕获并弹出 LicenseGateway
         window.dispatchEvent(new CustomEvent('app:unauthorized', { detail: statusResult }))
         return
@@ -502,7 +499,7 @@ export const GenerateVirtualDirectoriesDialog: React.FC<GenerateVirtualDirectori
         {/* 目录节点 */}
         <div
           className="flex items-center py-1.5 px-2 hover:bg-accent dark:hover:bg-accent rounded transition-colors cursor-pointer"
-          style={{ paddingLeft: `${level * 16 + 8}px` }}
+          style={{ paddingInlineStart: `${level * 16 + 8}px` }}
           onClick={() => setIsExpanded(!isExpanded)}
         >
           {hasChildren || hasFiles ? (
@@ -538,7 +535,7 @@ export const GenerateVirtualDirectoriesDialog: React.FC<GenerateVirtualDirectori
                   <div
                     key={`file-${index}`}
                     className="flex items-center py-1 px-2"
-                    style={{ paddingLeft: `${(level + 1) * 16 + 8}px` }}
+                    style={{ paddingInlineStart: `${(level + 1) * 16 + 8}px` }}
                   >
                     <span className="w-5 mr-1" />
                     <MaterialIcon
