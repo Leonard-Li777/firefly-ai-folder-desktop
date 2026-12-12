@@ -158,7 +158,14 @@ export default defineConfig(({ command, mode }) => {
   }
 
   const isProd = command === 'build' || ['production', 'canary'].includes(mode)
-  console.log({ command, mode, isProd })
+  const isFastBuild =
+    !(
+      process.env.CI === 'true' ||
+      process.env.CI === '1' ||
+      process.env.GITHUB_ACTIONS === 'true'
+    ) &&
+    (process.env.FF_FAST_BUILD === '1' || process.env.FF_FAST_BUILD === 'true')
+  console.log({ command, mode, isProd, isFastBuild })
 
   // 构建产物目录隔离：make（command=build）与 start:debug（command=serve）绝不共用同一构建根。
   // - dev 态写入 out_build_dev，正式构建与 electron-forge 打包写入 out_build（发布包内目录名保持不变）
@@ -615,6 +622,14 @@ export default defineConfig(({ command, mode }) => {
   return {
     main: {
       publicDir: assetsDir,
+      // 主进程切换为 esbuild 压缩，与原 terser 配置等价剥离 console/debugger 与注释
+      esbuild:
+        isProd && !isFastBuild
+          ? {
+              drop: ['console', 'debugger'],
+              legalComments: 'none'
+            }
+          : undefined,
       plugins: [
         rewriteRelativeRequire,
         // unzipper 内联后其未使用的 Open.s3 分支含可选 require('@aws-sdk/client-s3')，
@@ -972,7 +987,10 @@ export default defineConfig(({ command, mode }) => {
           exclude: bundledDeps
         },
         bytecode:
-          isProd && process.env.IS_INTEGRATION_TEST !== 'true' && process.env.TEST !== 'true'
+          isProd &&
+          !isFastBuild &&
+          process.env.IS_INTEGRATION_TEST !== 'true' &&
+          process.env.TEST !== 'true'
             ? {
                 chunkAlias: 'protected',
                 transformArrowFunctions: false
@@ -985,17 +1003,7 @@ export default defineConfig(({ command, mode }) => {
           // 静态提升至主进程 chunk 顶层，导致 Linux (Electron 32 / Node 20.18，无 node:sqlite) 启动即崩溃
           ignore: ['node:sqlite']
         },
-        minify: isProd ? 'terser' : false,
-        terserOptions: {
-          compress: {
-            drop_console: isProd,
-            drop_debugger: isProd
-          },
-          mangle: true,
-          format: {
-            comments: false
-          }
-        },
+        minify: isProd && !isFastBuild ? 'esbuild' : false,
         lib: {
           // 多入口：主进程入口 + 图标提取子进程入口
           // icon-extractor-worker 作为独立入口编译为 out_build/main/icon-extractor-worker.js，
@@ -1403,8 +1411,8 @@ export default defineConfig(({ command, mode }) => {
         // 避免向低版本降级产出冗余兼容代码；sourcemap 关闭以压缩首屏解析体积。
         target: 'chrome120',
         cssTarget: 'chrome120',
-        minify: 'esbuild',
-        cssMinify: true,
+        minify: isFastBuild ? false : 'esbuild',
+        cssMinify: !isFastBuild,
         sourcemap: false,
         reportCompressedSize: false,
         chunkSizeWarningLimit: 1500,
