@@ -190,7 +190,6 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
             </div>
             {/* 核心隐私安全与开源可审计亮点条 */}
             <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 text-xs font-medium">
-              <MaterialIcon icon="shield_lock" className="text-sm shrink-0" />
               <span>{t('100% 隐私安全，代码开源可审计')}</span>
             </div>
           </CardHeader>
