@@ -79,6 +79,16 @@
     direction: rtl;
     text-align: start;
   }
+
+  /* 开关控件（role="switch"）：
+   * 业务与 Radix Switch 拇指均使用正向 translate-x-*，在 RTL Flex 下会向右溢出轨道；
+   * 通过 direction: ltr + scaleX(-1) 整体水平镜像，统一实现「关闭靠右、开启向左滑入轨道内」
+   * 的原生 RTL 交互，覆盖所有尺寸（translate-x-5 / 4 / 3.5 等）且无需修改组件。
+   */
+  :where([role='switch']):dir(rtl) {
+    direction: ltr;
+    transform: scaleX(-1);
+  }
 }
 
 @layer utilities {
