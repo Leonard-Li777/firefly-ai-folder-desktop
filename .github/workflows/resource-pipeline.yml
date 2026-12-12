@@ -52,6 +52,13 @@ on:
         { description: 'Stages (auto | all | csv)', required: false, default: 'auto', type: string }
       force: { description: 'Force rebuild', required: false, default: false, type: boolean }
       repack: { description: 'Force repack', required: false, default: false, type: boolean }
+      accept_semantic_drift:
+        {
+          description: 'Accept intentional semantic golden drift (manual approval only)',
+          required: false,
+          default: false,
+          type: boolean
+        }
 
 permissions:
   contents: read
@@ -98,6 +105,7 @@ jobs:
           PIPELINE_STAGES: '${{ inputs.stages }}'
           PIPELINE_FORCE: '${{ inputs.force }}'
           PIPELINE_REPACK: '${{ inputs.repack }}'
+          PIPELINE_ACCEPT_SEMANTIC_DRIFT: "${{ inputs.accept_semantic_drift || 'false' }}"
           PUBLISH_MODE: "${{ inputs.publish_mode || 'official' }}"
           CANDIDATE_VERSION: "${{ inputs.candidate_version || '' }}"
           ORCHESTRATION_ID: "${{ inputs.orchestration_id || '' }}"
