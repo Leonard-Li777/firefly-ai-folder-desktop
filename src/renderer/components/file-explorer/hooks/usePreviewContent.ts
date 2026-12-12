@@ -12,6 +12,8 @@ interface UsePreviewContentProps {
   filePath: string
   fileName: string
   extension: string
+  /** 是否处于活跃展示态（用于挂起 KeepAlive 隐藏面板或关闭态 Overlay 的文本预读 I/O），默认 true */
+  enabled?: boolean
 }
 
 interface UsePreviewContentReturn {
@@ -32,6 +34,8 @@ export interface PreviewContentCapabilities {
   isTextCapable: boolean
   showSwitch: boolean
   needsFallbackRawText: boolean
+  /** 是否应在预览/原文双态均自动加载原文（为工具栏常驻 TTS 朗读与快速切换原文提供文本源） */
+  shouldAutoLoadRawText: boolean
 }
 
 /**
@@ -71,13 +75,17 @@ export function resolvePreviewContentCapabilities(params: {
   // 无专用/Flyfish/外部插件渲染器而落入纯文本兜底分支时，默认挂载即自动加载原文，避免预览态空白报错；与富预览严格互斥
   const needsFallbackRawText = isTextCapable && routeType === 'unsupported' && !hasRichVisualPreview
 
+  // 只要属于纯文本能力范围（isTextCapable），无论当前处于预览态还是原文态均自动加载文本，供工具栏常驻 TTS 朗读使用
+  const shouldAutoLoadRawText = isTextCapable
+
   return {
     resolvedExt,
     category,
     routeType,
     isTextCapable,
     showSwitch,
-    needsFallbackRawText
+    needsFallbackRawText,
+    shouldAutoLoadRawText
   }
 }
 
@@ -89,6 +97,8 @@ interface RawTextFileState {
   hasAttempted: boolean
   isTextFile: boolean | null
 }
+
+const MAX_PREVIEW_RAW_TEXT_CHARS = 100_000
 
 const createInitialFileState = (filePath: string): RawTextFileState => ({
   filePath,
@@ -106,7 +116,8 @@ const createInitialFileState = (filePath: string): RawTextFileState => ({
 export function usePreviewContent({
   filePath,
   fileName,
-  extension
+  extension,
+  enabled = true
 }: UsePreviewContentProps): UsePreviewContentReturn {
   // 按 filePath 绑定状态快照：切换文件首帧即自动归零，彻底消除跨文件旧文本闪烁、isTextLoading 死锁与同 commit 陈旧闭包竞态
   const [fileState, setFileState] = useState<RawTextFileState>(() =>
@@ -121,7 +132,7 @@ export function usePreviewContent({
   const hasAttempted = isCurrentFile ? fileState.hasAttempted : false
   const isTextFile = isCurrentFile ? fileState.isTextFile : null
 
-  const { category, isTextCapable, showSwitch, needsFallbackRawText } =
+  const { category, isTextCapable, showSwitch, needsFallbackRawText, shouldAutoLoadRawText } =
     resolvePreviewContentCapabilities({
       filePath,
       fileName,
@@ -155,8 +166,18 @@ export function usePreviewContent({
     }
   }, [filePath])
 
+  // 当宿主面板切为非活跃态（如 KeepAlive 隐藏或 Overlay 关闭）时，中止在途预读并复位未完成状态，避免切回活跃态后卡死或漏重发
   useEffect(() => {
-    if (!filePath || category !== FileCategory.UNKNOWN) {
+    if (enabled) return
+    requestIdRef.current += 1
+    setFileState(prev => {
+      if (!prev.isLoading) return prev
+      return { ...prev, isLoading: false, hasAttempted: false }
+    })
+  }, [enabled])
+
+  useEffect(() => {
+    if (!enabled || !filePath || category !== FileCategory.UNKNOWN) {
       return
     }
     let cancelled = false
@@ -179,7 +200,7 @@ export function usePreviewContent({
     return () => {
       cancelled = true
     }
-  }, [filePath, category])
+  }, [enabled, filePath, category])
 
   const loadRawText = useCallback(async () => {
     if (!filePath) return
@@ -197,15 +218,29 @@ export function usePreviewContent({
           // 预处理失败，使用原路径
         }
       }
-      const base64Data = await window.electronAPI.utils.readFileBase64(targetPath)
-      const base64Content = base64Data.split(',')[1]
-      const decoded = atob(base64Content)
-      const decoder = new TextDecoder('utf-8')
-      const bytes = new Uint8Array(decoded.length)
-      for (let i = 0; i < decoded.length; i++) {
-        bytes[i] = decoded.charCodeAt(i)
+      let decodedText: string | null = null
+      const readTextLimit = window.electronAPI?.preview?.readTextLimit
+      if (typeof readTextLimit === 'function') {
+        const readResult = await readTextLimit(targetPath, MAX_PREVIEW_RAW_TEXT_CHARS)
+        if (!readResult?.success || typeof readResult.content !== 'string') {
+          throw new Error(readResult?.error || 'readTextLimit failed')
+        }
+        decodedText = readResult.content
+      } else {
+        const base64Data = await window.electronAPI.utils.readFileBase64(targetPath)
+        const base64Content = base64Data?.includes(',') ? base64Data.split(',')[1] : base64Data
+        if (!base64Content) {
+          decodedText = ''
+        } else {
+          const decoded = atob(base64Content)
+          const decoder = new TextDecoder('utf-8')
+          const bytes = new Uint8Array(decoded.length)
+          for (let i = 0; i < decoded.length; i++) {
+            bytes[i] = decoded.charCodeAt(i)
+          }
+          decodedText = decoder.decode(bytes).slice(0, MAX_PREVIEW_RAW_TEXT_CHARS)
+        }
       }
-      const decodedText = decoder.decode(bytes)
       if (requestIdRef.current !== reqId) return
       setFileState(prev => {
         const base = prev.filePath === filePath ? prev : createInitialFileState(filePath)
@@ -222,8 +257,9 @@ export function usePreviewContent({
 
   useEffect(() => {
     if (
-      (showRawText || needsFallbackRawText) &&
-      isTextCapable &&
+      enabled &&
+      Boolean(filePath) &&
+      shouldAutoLoadRawText &&
       rawTextContent === null &&
       !isTextLoading &&
       !hasAttempted
@@ -231,9 +267,9 @@ export function usePreviewContent({
       void loadRawText()
     }
   }, [
-    showRawText,
-    needsFallbackRawText,
-    isTextCapable,
+    enabled,
+    filePath,
+    shouldAutoLoadRawText,
     rawTextContent,
     isTextLoading,
     hasAttempted,

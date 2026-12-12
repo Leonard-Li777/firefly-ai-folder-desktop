@@ -83,9 +83,16 @@ export const FilePreviewPanel: React.FC<FilePreviewPanelProps> = ({
         ? [(previewFile?.matchedChunk as any).startSec, (previewFile?.matchedChunk as any).endSec]
         : undefined))
 
+  const isPreviewing = Boolean(isControlled || previewFile)
+
   // 使用公共的预览内容 hook
   const { showRawText, setShowRawText, rawTextContent, isTextLoading, isTextCapable, showSwitch } =
-    usePreviewContent({ filePath: filePath || '', fileName, extension: extension || '' })
+    usePreviewContent({
+      filePath: filePath || '',
+      fileName,
+      extension: extension || '',
+      enabled: Boolean(isPreviewing && filePath)
+    })
 
   const { multimodalContent } = useFileMultimodalContent(filePath || '')
   const isPrivateComputed = useIsPrivateFile({
@@ -104,8 +111,6 @@ export const FilePreviewPanel: React.FC<FilePreviewPanelProps> = ({
     setPreviewFile(file)
     onPreviewChange?.(true, file)
   }
-
-  const isPreviewing = isControlled || previewFile
 
   return (
     <div className={`flex flex-col h-full overflow-hidden ${className || ''}`}>

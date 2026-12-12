@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { Button } from '../ui/button'
@@ -10,6 +10,7 @@ import {
   type MediaFitMode
 } from '../../stores/preview-overlay-store'
 import { TTSActionGroup } from '../common/TTSActionGroup'
+import { resolvePreviewExtension } from '../../lib/preview-utils'
 import { isCategory, FileCategory, logger, LogCategory } from '@firefly/shared'
 import { toast } from '../common/Toast'
 
@@ -66,6 +67,11 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
 
   // 优先使用当前预览文件路径，避免 store 中残留其他页面的文件路径导致打开错误文件
   const targetFilePath = currentFilePath || storeFilePath
+  const resolvedExt = resolvePreviewExtension({ filePath: targetFilePath, fileName })
+  const hasReadableText = useMemo(
+    () => Boolean(textContent && /\S/.test(textContent)),
+    [textContent]
+  )
   const isMediaFile =
     Boolean(targetFilePath || fileName) &&
     (isCategory(targetFilePath || fileName, FileCategory.IMAGE) ||
@@ -127,19 +133,27 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   }, [togglePreviewMode, pageId])
 
   return (
-    <div className="flex items-center px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 gap-2 min-w-0 min-h-[34px] h-[34px] overflow-hidden">
-      {/* 文件名 - 采用微宫格小号字体 text-xs font-semibold */}
-      <span className="text-xs font-semibold text-foreground/90 truncate min-w-0" title={fileName}>
-        {fileName}
-      </span>
-      {/* 提示文字 - 小屏隐藏 */}
-      {showHint && hint && (
-        <span className="text-[11px] text-muted-foreground/60 shrink-0 hidden lg:inline whitespace-nowrap">
-          ({hint})
-        </span>
-      )}
-      {/* 右侧按钮组 - flex-shrink 允许收缩，采用微宫格紧凑尺寸与小号字体 */}
-      <div className="flex items-center justify-end gap-1 ml-auto shrink min-w-0 overflow-hidden">
+    <div className="flex items-center px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 min-w-0 min-h-[34px] h-[34px] overflow-hidden">
+      {/* 左侧文件名与提示：flex-1 + min-w-0（flex-basis: 0%）确保空间不足时优先自适应收缩直至 0px 完全不显示，间距随内层一并归零 */}
+      <div className="flex-1 min-w-0 overflow-hidden">
+        <div className="flex items-center gap-2 pr-2 min-w-0">
+          <span
+            data-testid="preview-toolbar-filename"
+            className="text-xs font-semibold text-foreground/90 truncate min-w-0"
+            title={fileName}
+          >
+            {fileName}
+          </span>
+          {/* 提示文字 - 小屏隐藏，空间不足时同样允许截断收缩 */}
+          {showHint && hint && (
+            <span className="text-[11px] text-muted-foreground/60 shrink min-w-0 truncate hidden lg:inline whitespace-nowrap">
+              ({hint})
+            </span>
+          )}
+        </div>
+      </div>
+      {/* 右侧核心区：原文/预览开关与 TTS 朗读胶囊保持 shrink-0，极窄宽度下不被次要按钮挤压或裁切 */}
+      <div className="flex items-center gap-1 shrink min-w-0">
         {showSwitch && (
           <div className="flex items-center gap-1 mr-1 border-r border-border pr-1 shrink-0">
             <Label
@@ -162,111 +176,115 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
             </Label>
           </div>
         )}
-        {/* TTS 语音朗读胶囊（文本文件自动呈现） */}
-        {textContent && textContent.trim() && (
-          <div className="mr-1 shrink-0">
+        {/* TTS 语音朗读胶囊（纯文本文件在预览与原文模式均常驻呈现；内置门控隐藏时 empty:hidden 消除幽灵间距） */}
+        {hasReadableText && textContent && (
+          <div className="mr-1 shrink-0 empty:hidden" data-testid="preview-toolbar-tts">
             <TTSActionGroup
               text={textContent}
               textId={targetFilePath || fileName}
               filePath={targetFilePath}
               fieldName="textContent"
               defaultFileName={fileName ? `${fileName}.wav` : undefined}
+              isLrc={resolvedExt === 'lrc'}
             />
           </div>
         )}
 
-        {/* 固定宽高媒体文件（图片/视频）三态缩放切换：等比全显 -> 原始尺寸 -> 适应宽度 */}
-        {isMediaFile &&
-          (() => {
-            const fitMeta: Record<
-              MediaFitMode,
-              { icon: string; label: string; title: string; className: string }
-            > = {
-              contain: {
-                icon: 'fit_screen',
-                label: t('等比全显'),
-                title: t('当前：等比全显（自适应窗口无滚动条，点击切换为原始尺寸）'),
-                className: 'bg-primary/15 text-primary font-medium'
-              },
-              original: {
-                icon: 'photo_size_select_actual',
-                label: t('原始尺寸'),
-                title: t('当前：原始尺寸（按原分辨率居中显示，超出可滚动，点击切换为适应宽度）'),
-                className: 'bg-accent/70 text-primary font-medium'
-              },
-              'fit-width': {
-                icon: 'width_normal',
-                label: t('适应宽度'),
-                title: t('当前：适应宽度（宽度铺满，点击切换为等比全显）'),
-                className: ''
+        {/* 次要操作按钮组：文件名归零后优先收缩此区域，不反向裁切左侧开关与 TTS */}
+        <div className="flex items-center gap-1 shrink min-w-0 overflow-hidden">
+          {/* 固定宽高媒体文件（图片/视频）三态缩放切换：等比全显 -> 原始尺寸 -> 适应宽度 */}
+          {isMediaFile &&
+            (() => {
+              const fitMeta: Record<
+                MediaFitMode,
+                { icon: string; label: string; title: string; className: string }
+              > = {
+                contain: {
+                  icon: 'fit_screen',
+                  label: t('等比全显'),
+                  title: t('当前：等比全显（自适应窗口无滚动条，点击切换为原始尺寸）'),
+                  className: 'bg-primary/15 text-primary font-medium'
+                },
+                original: {
+                  icon: 'photo_size_select_actual',
+                  label: t('原始尺寸'),
+                  title: t('当前：原始尺寸（按原分辨率居中显示，超出可滚动，点击切换为适应宽度）'),
+                  className: 'bg-accent/70 text-primary font-medium'
+                },
+                'fit-width': {
+                  icon: 'width_normal',
+                  label: t('适应宽度'),
+                  title: t('当前：适应宽度（宽度铺满，点击切换为等比全显）'),
+                  className: ''
+                }
               }
-            }
-            const currentMeta = fitMeta[mediaFitMode]
+              const currentMeta = fitMeta[mediaFitMode]
 
-            return (
-              <Button
-                variant="ghost"
-                onClick={cycleMediaFitMode}
-                size="sm"
-                data-testid="preview-media-fit-toggle"
-                data-fit-mode={mediaFitMode}
-                aria-pressed={mediaFitMode !== 'fit-width'}
-                title={currentMeta.title}
-                className={cn(
-                  'h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn transition-colors gap-1',
-                  currentMeta.className
-                )}
-              >
-                <MaterialIcon icon={currentMeta.icon} className="text-sm shrink-0" />
-                <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
-                  {currentMeta.label}
-                </span>
-              </Button>
-            )
-          })()}
+              return (
+                <Button
+                  variant="ghost"
+                  onClick={cycleMediaFitMode}
+                  size="sm"
+                  data-testid="preview-media-fit-toggle"
+                  data-fit-mode={mediaFitMode}
+                  aria-pressed={mediaFitMode !== 'fit-width'}
+                  title={currentMeta.title}
+                  className={cn(
+                    'h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn transition-colors gap-1',
+                    currentMeta.className
+                  )}
+                >
+                  <MaterialIcon icon={currentMeta.icon} className="text-sm shrink-0" />
+                  <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
+                    {currentMeta.label}
+                  </span>
+                </Button>
+              )
+            })()}
 
-        {/* 可收缩按钮组 */}
-        <Button
-          variant="ghost"
-          onClick={handleOpenNewWindow}
-          size="sm"
-          title={t('在新窗口打开')}
-          className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
-        >
-          <MaterialIcon icon="open_in_new" className="text-sm shrink-0" />
-          <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
-            {t('在新窗口打开')}
-          </span>
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={handleLaunch}
-          size="sm"
-          title={t('默认程序打开')}
-          className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
-        >
-          <MaterialIcon icon="open_in_browser" className="text-sm shrink-0" />
-          <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
-            {t('默认程序打开')}
-          </span>
-        </Button>
-        {showModeToggle && (
+          {/* 可收缩按钮组 */}
           <Button
             variant="ghost"
-            onClick={handleToggleMode}
+            onClick={handleOpenNewWindow}
             size="sm"
-            title={pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
+            title={t('在新窗口打开')}
             className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
           >
-            <MaterialIcon
-              icon={pageMode === 'split' ? 'fullscreen' : 'view_column'}
-              className="text-sm shrink-0"
-            />
-            <span className="truncate min-w-0 hidden lg:inline ml-0.5 i18n-truncate">
-              {pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
+            <MaterialIcon icon="open_in_new" className="text-sm shrink-0" />
+            <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
+              {t('在新窗口打开')}
             </span>
           </Button>
-        )}
+          <Button
+            variant="ghost"
+            onClick={handleLaunch}
+            size="sm"
+            title={t('默认程序打开')}
+            className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
+          >
+            <MaterialIcon icon="open_in_browser" className="text-sm shrink-0" />
+            <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
+              {t('默认程序打开')}
+            </span>
+          </Button>
+          {showModeToggle && (
+            <Button
+              variant="ghost"
+              onClick={handleToggleMode}
+              size="sm"
+              title={pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
+              className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
+            >
+              <MaterialIcon
+                icon={pageMode === 'split' ? 'fullscreen' : 'view_column'}
+                className="text-sm shrink-0"
+              />
+              <span className="truncate min-w-0 hidden lg:inline ml-0.5 i18n-truncate">
+                {pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
+              </span>
+            </Button>
+          )}
+        </div>
         {/* 关闭按钮 - 不收缩 */}
         <Button
           variant="ghost"
