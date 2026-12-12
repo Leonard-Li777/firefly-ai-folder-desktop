@@ -334,7 +334,10 @@ export const tagTreeQueryOmniFastpathMixin = {
         getGroupRootCode,
         readOnlyScopeSql
       )
-      if (clusterChildrenEdges.size > 0 && (this as any)._panClusterChildrenMap instanceof Map) {
+      if (clusterChildrenEdges.size > 0) {
+        if (!((this as any)._panClusterChildrenMap instanceof Map)) {
+          ;(this as any)._panClusterChildrenMap = new Map<string, Set<string>>()
+        }
         mergePanClusterEdgesIntoMap((this as any)._panClusterChildrenMap, clusterChildrenEdges)
       }
 
@@ -410,6 +413,7 @@ export const tagTreeQueryOmniFastpathMixin = {
               scopeKey,
               treeRev: finalTreeRev,
               patchMode: 'pan_groups_only',
+              sourceQuality: 'omni_full',
               groups: panOnlyGroups.length > 0 ? panOnlyGroups : rawGroupsForBg,
               pathCountMap: rawPathCountForBg,
               analyzedFilesCount

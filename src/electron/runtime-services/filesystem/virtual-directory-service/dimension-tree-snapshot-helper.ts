@@ -27,7 +27,7 @@ import {
   stripTrailingSlash
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
-import { escapeLikePrefixWindows } from './tag-tree-query-path-utils'
+import { escapeLikePrefixWindows, normalizeCodePath } from './tag-tree-query-path-utils'
 import {
   applyUserClusterOverrides,
   loadUserClusterOverrides,
@@ -200,15 +200,17 @@ export function resolvePanClusterMemberCodesFromDb(
   const targetName = tag.tagValue || ''
   if (!targetClusterId && !targetName) return []
 
-  const emb = embeddingProfile || resolveActiveEmbeddingProfileKey()
-  const memberSet = new Set<string>()
+  const rawEmb = embeddingProfile || resolveActiveEmbeddingProfileKey()
+  const snapshotEmb = resolvePanClusterSnapshotProfileKey(rawEmb)
+  const exactIdMemberSet = new Set<string>()
+  const fallbackMemberSet = new Set<string>()
   try {
     const wsStr =
       workspaceId !== undefined && workspaceId !== null && `${workspaceId}` !== ''
         ? String(workspaceId)
         : undefined
-    const rows = (
-      wsStr
+    const queryByProfile = (profile: string): Array<Record<string, any>> =>
+      (wsStr
         ? db
             .prepare(
               `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
@@ -216,7 +218,7 @@ export function resolvePanClusterMemberCodesFromDb(
                FROM pan_cluster_snapshots
                WHERE workspace_id = ? AND embedding_profile = ?`
             )
-            .all(wsStr, emb)
+            .all(wsStr, profile)
         : db
             .prepare(
               `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
@@ -224,8 +226,13 @@ export function resolvePanClusterMemberCodesFromDb(
                FROM pan_cluster_snapshots
                WHERE embedding_profile = ?`
             )
-            .all(emb)
-    ) as Array<Record<string, any>>
+            .all(profile)) as Array<Record<string, any>>
+
+    // 优先精准读取归一化后的 snapshotEmb 快照；仅当无记录时再回退历史 rawEmb，避免新旧两套 profile 混桶
+    let rows = queryByProfile(snapshotEmb)
+    if (rows.length === 0 && rawEmb !== snapshotEmb) {
+      rows = queryByProfile(rawEmb)
+    }
 
     // 按 (workspace_id, root_group_code, media_domain) 三元组分桶并叠加 user_cluster_overrides（避免多 media_domain 同桶混用丢 pin）
     const rowsByScope = new Map<string, Array<Record<string, any>>>()
@@ -292,15 +299,23 @@ export function resolvePanClusterMemberCodesFromDb(
         const cid = plan.clusterId || ''
         // 严格基于覆盖后的 plan.path 匹配（rename 后旧名不再假阳性命中，pin/move_member 新建簇可正常命中）
         const pathArr = Array.isArray(plan.path) ? plan.path : []
-        const matched =
-          (targetClusterId && cid === targetClusterId) ||
-          (targetName && plan.folderName === targetName) ||
-          (targetName && pathArr.includes(targetName)) ||
-          (targetClusterId && pathArr.includes(targetClusterId))
+        const isExactIdMatch = Boolean(targetClusterId && cid === targetClusterId)
+        const isFallbackMatch =
+          !isExactIdMatch &&
+          Boolean(
+            (targetName && plan.folderName === targetName) ||
+            (targetName && pathArr.includes(targetName)) ||
+            (targetClusterId && pathArr.includes(targetClusterId))
+          )
 
-        if (!matched) continue
-        for (const m of plan.fingerprints || []) {
-          if (m) memberSet.add(m)
+        if (isExactIdMatch) {
+          for (const m of plan.fingerprints || []) {
+            if (m) exactIdMemberSet.add(m)
+          }
+        } else if (isFallbackMatch) {
+          for (const m of plan.fingerprints || []) {
+            if (m) fallbackMemberSet.add(m)
+          }
         }
       }
     }
@@ -312,7 +327,7 @@ export function resolvePanClusterMemberCodesFromDb(
     )
   }
 
-  return Array.from(memberSet)
+  return Array.from(exactIdMemberSet.size > 0 ? exactIdMemberSet : fallbackMemberSet)
 }
 
 export interface LoadedDimensionTreeSnapshot {
@@ -421,7 +436,8 @@ function queryClusterDistinctFileCount(
           AND ${scopeSql.whereSql}
       `
       const row = db.prepare(sql).get(...memberCodes, ...scopeSql.params) as
-        { cnt?: number } | undefined
+        | { cnt?: number }
+        | undefined
       return Number(row?.cnt ?? 0)
     }
 
@@ -542,6 +558,10 @@ export function applyPersistedPanSnapshotsReadOnly(
 
       // 合并用户显式覆盖（rename / pin / split / move_member），用户意图优先
       const overrides = loadUserClusterOverrides(db, wsKey, rootCode)
+      const domainByClusterId = new Map<string, string>()
+      for (const s of snapshots) {
+        if (s.clusterId) domainByClusterId.set(s.clusterId, s.mediaDomain || 'general')
+      }
       const planItems: PersistentClusterPlanItem[] = snapshots.map(s => ({
         clusterId: s.clusterId,
         folderName: s.displayName,
@@ -577,6 +597,9 @@ export function applyPersistedPanSnapshotsReadOnly(
 
       const assignedTagSet = new Set<DimensionTag>()
       const newClusterNodes: DimensionTag[] = []
+      const seenClusterNames = new Set<string>()
+      const isSyntheticClusterPath = (p?: string): boolean =>
+        Boolean(p && (p.includes('.cluster_') || p.includes('::')))
 
       for (const plan of effectivePlans) {
         const matchedTags: DimensionTag[] = []
@@ -594,7 +617,21 @@ export function applyPersistedPanSnapshotsReadOnly(
         }
         const clusterCode = plan.clusterId || `${rootCode}.cluster_${plan.folderName}`
         const clusterCodePath = `/${rootCode}/${clusterCode}`
-        const clusterNamePath = `/${g.name}/${plan.folderName}`
+        const rawDisplayName = (plan.folderName || '').trim() || clusterCode
+        let displayName = rawDisplayName
+        if (seenClusterNames.has(displayName)) {
+          let dupIdx = 2
+          while (seenClusterNames.has(`${rawDisplayName} (${dupIdx})`)) {
+            dupIdx++
+          }
+          displayName = `${rawDisplayName} (${dupIdx})`
+        }
+        seenClusterNames.add(displayName)
+        const clusterNamePath = `/${g.name}/${displayName}`
+        const planMediaDomain =
+          (plan.clusterId ? domainByClusterId.get(plan.clusterId) : undefined) ||
+          snapshots[0]?.mediaDomain ||
+          'general'
         // 严格按 Spec G4 公理走同源覆盖索引计算聚簇成员并集的精确去重文件数
         const memberCodesSet = new Set<string>()
         for (const mt of matchedTags) {
@@ -616,15 +653,38 @@ export function applyPersistedPanSnapshotsReadOnly(
         }
         pathCountMap[clusterCodePath] = clusterFileCount
 
+        // 仅当全部成员均持有有效真实物理路径时才写入父节点 codePaths（对齐 Stage 2 collectStrictMemberCodePaths，
+        // 点击聚簇父节点可直接走 tag_paths 物理路径筛选，杜绝合成路径未命中 tag_paths 返回 1=0 空列表）
+        const collectedMemberPaths: string[] = []
+        let allMembersHavePhysicalPaths = matchedTags.length > 0
+        for (const mt of matchedTags) {
+          const validPaths =
+            mt.codePaths && mt.codePaths.length > 0
+              ? mt.codePaths.filter(p => p && !isSyntheticClusterPath(p))
+              : mt.codePath && !isSyntheticClusterPath(mt.codePath)
+                ? [mt.codePath]
+                : []
+          if (validPaths.length === 0) {
+            allMembersHavePhysicalPaths = false
+            break
+          }
+          collectedMemberPaths.push(...validPaths)
+        }
+        const validMemberCodePaths =
+          allMembersHavePhysicalPaths && collectedMemberPaths.length > 0
+            ? Array.from(new Set(collectedMemberPaths))
+            : undefined
+
         newClusterNodes.push({
           dimensionId: g.id,
           dimensionCode: rootCode,
           dimensionName: g.name,
-          tagValue: plan.folderName,
+          tagValue: displayName,
           fileCount: clusterFileCount,
           level: 1,
           code: clusterCode,
           codePath: clusterCodePath,
+          ...(validMemberCodePaths ? { codePaths: validMemberCodePaths } : {}),
           namePath: clusterNamePath,
           viaParentCode: rootCode,
           parentCodes: [rootCode],
@@ -633,8 +693,16 @@ export function applyPersistedPanSnapshotsReadOnly(
           meta: {
             isClusterNode: true,
             isPanCluster: true,
+            clusterRole: 'leaf',
+            clusterDepth: 1,
+            mediaDomain: planMediaDomain,
+            clusterMemberCount: matchedTags.length,
+            fromControlledTree: true,
             clusterId: clusterCode,
             namingTier: plan.namingTier,
+            ...(plan.namingTier === 'medoid' && !plan.isUserRenamed
+              ? { isMedoidFallback: true }
+              : {}),
             isPinned: plan.isPinned,
             isUserRenamed: plan.isUserRenamed
           } as any
@@ -648,10 +716,34 @@ export function applyPersistedPanSnapshotsReadOnly(
         for (const mt of matchedTags) {
           if (mt.code) edgeSet.add(mt.code)
           else if (mt.tagValue) edgeSet.add(mt.tagValue)
+          const originalCodePath = mt.codePath
+          // 保留成员标签的真实物理 codePaths，防止覆写为合成 codePath 后点击子标签筛选为空
+          if (!mt.codePaths || mt.codePaths.length === 0) {
+            mt.codePaths =
+              originalCodePath && !isSyntheticClusterPath(originalCodePath)
+                ? [originalCodePath]
+                : []
+          } else {
+            mt.codePaths = mt.codePaths.filter(p => p && !isSyntheticClusterPath(p))
+          }
           mt.viaParentCode = clusterCode
+          mt.parentCodes = [clusterCode]
           mt.level = Math.max(2, (mt.level || 1) + 1)
-          mt.codePath = `${clusterCodePath}/${mt.code || mt.tagValue}`
+          const memberClusterCodePath = `${clusterCodePath}/${mt.code || mt.tagValue}`
+          mt.codePath = memberClusterCodePath
           mt.namePath = `${clusterNamePath}/${mt.tagValue}`
+          mt.meta = { ...mt.meta, mediaDomain: planMediaDomain }
+          // 同步写入合成子路径计数到 pathCountMap，防止前端 buildChildNode 按路径查表缺失而将全部子标签清零剪枝
+          const normMemberPath = normalizeCodePath(memberClusterCodePath)
+          if (normMemberPath) {
+            pathCountMap[normMemberPath] = mt.fileCount || 0
+          }
+          if (originalCodePath) {
+            const normOrig = normalizeCodePath(originalCodePath)
+            if (normOrig && pathCountMap[normOrig] === undefined) {
+              pathCountMap[normOrig] = mt.fileCount || 0
+            }
+          }
         }
       }
 
@@ -995,26 +1087,29 @@ export async function writeDimensionTreeSnapshotAsync(
       params.workspaceId !== undefined && params.workspaceId !== null
         ? String(params.workspaceId)
         : null
-    db.prepare(
-      `INSERT INTO dimension_tree_snapshots
-       (scope_key, workspace_id, tree_rev, schema_sig, source_quality, payload_blob, updated_at)
-       VALUES (?, ?, ?, ?, 'omni_full', ?, ?)
-       ON CONFLICT(scope_key) DO UPDATE SET
-         workspace_id = excluded.workspace_id,
-         tree_rev = excluded.tree_rev,
-         schema_sig = excluded.schema_sig,
-         source_quality = excluded.source_quality,
-         payload_blob = excluded.payload_blob,
-         updated_at = excluded.updated_at`
-    ).run(
-      params.scopeKey,
-      wsIdStr,
-      params.treeRev,
-      DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG,
-      compressed,
-      Date.now()
-    )
-    return true
+    const info = db
+      .prepare(
+        `INSERT INTO dimension_tree_snapshots
+         (scope_key, workspace_id, tree_rev, schema_sig, source_quality, payload_blob, updated_at)
+         VALUES (?, ?, ?, ?, 'omni_full', ?, ?)
+         ON CONFLICT(scope_key) DO UPDATE SET
+           workspace_id = excluded.workspace_id,
+           tree_rev = excluded.tree_rev,
+           schema_sig = excluded.schema_sig,
+           source_quality = excluded.source_quality,
+           payload_blob = excluded.payload_blob,
+           updated_at = excluded.updated_at
+         WHERE excluded.tree_rev >= dimension_tree_snapshots.tree_rev`
+      )
+      .run(
+        params.scopeKey,
+        wsIdStr,
+        params.treeRev,
+        DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG,
+        compressed,
+        Date.now()
+      )
+    return info.changes > 0
   } catch (err) {
     logger.warn(
       LogCategory.VIRTUAL_DIRECTORY,

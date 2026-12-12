@@ -34,6 +34,11 @@ export interface MergeOmniTaxonomyContext {
   opts: GetDimensionGroupsOptions
   locale: string
   workspaceDirectoryPath?: string
+  effectiveWorkspaceId?: number | string
+  effectiveDirectoryPrefix?: string
+  showMissing?: boolean
+  /** 快速通道已尝试拉取 Omni 分类树并失败时置 true，避免同轮以不同参数重复撞超时 */
+  skipOmniTreeFetch?: boolean
   includeAllPresetTags: boolean
   removeEmptyTags: boolean
   excludeExtensionDimension: boolean
@@ -72,6 +77,10 @@ export async function mergeOmniTaxonomyAndContentTags(
     opts,
     locale,
     workspaceDirectoryPath,
+    effectiveWorkspaceId,
+    effectiveDirectoryPrefix,
+    showMissing,
+    skipOmniTreeFetch = false,
     includeAllPresetTags,
     removeEmptyTags,
     excludeExtensionDimension,
@@ -96,17 +105,27 @@ export async function mergeOmniTaxonomyAndContentTags(
   // 6. 合并 Omni 受控分类树（builtin / omw 不再入库主库，走 HTTP API 拉取树结构）
   const dbPath = (db as any).name
   let treeRes: Awaited<ReturnType<typeof omniClient.getTaxonomyTree>> | null = null
-  try {
-    treeRes = await omniClient.getTaxonomyTree(locale, undefined, dbPath, {
-      workspaceId: opts.workspaceId,
-      directoryPrefix: workspaceDirectoryPath
-    })
-  } catch (omniErr) {
-    logger.warn(
-      LogCategory.VIRTUAL_DIRECTORY,
-      '[TagTreeQuery] omniClient.getTaxonomyTree 失败，降级使用本地预设维度:',
-      omniErr
-    )
+  if (!skipOmniTreeFetch) {
+    try {
+      const targetWorkspaceId = effectiveWorkspaceId ?? opts.workspaceId
+      const targetDirectoryPrefix =
+        effectiveDirectoryPrefix !== undefined
+          ? effectiveDirectoryPrefix
+          : targetWorkspaceId !== undefined
+            ? undefined
+            : workspaceDirectoryPath
+      treeRes = await omniClient.getTaxonomyTree(locale, undefined, dbPath, {
+        workspaceId: targetWorkspaceId,
+        directoryPrefix: targetDirectoryPrefix,
+        ...(showMissing !== undefined ? { showMissing } : {})
+      })
+    } catch (omniErr) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[TagTreeQuery] omniClient.getTaxonomyTree 失败，降级使用本地预设维度:',
+        omniErr
+      )
+    }
   }
   // 将 Omni 受控树父→子边注入邻接图（复用本次 HTTP 结果，无需再次请求）
   if (treeRes?.rootNodes) {
@@ -296,8 +315,7 @@ export async function mergeOmniTaxonomyAndContentTags(
                   codePath: dynCodePath,
                   namePath: dynNamePath,
                   viaParentCode: parentCodeKey,
-                  parentCodes:
-                    (dyn as any).parentCodes || (parentCodeKey ? [parentCodeKey] : []),
+                  parentCodes: (dyn as any).parentCodes || (parentCodeKey ? [parentCodeKey] : []),
                   isMultiSelect: dyn.meta?.isMultiSelect === true,
                   order: 9999,
                   meta: dyn.meta
@@ -498,8 +516,7 @@ export async function mergeOmniTaxonomyAndContentTags(
 
       // 命中泛维度（如地理位置），优先认领为独立卡片维度组，绝不向上回溯至文件类型
       const authDim = authorityDimByCode.get(p)
-      const dimFlag =
-        authDim?.flag || (authDim?.dim?.metadata?.flag as DimensionFlags | undefined)
+      const dimFlag = authDim?.flag || (authDim?.dim?.metadata?.flag as DimensionFlags | undefined)
       if (dimFlag?.isPanDimension === true) {
         let group = finalGroups.find(g => g.code === p)
         if (!group) {
@@ -644,10 +661,7 @@ export async function mergeOmniTaxonomyAndContentTags(
       const targetGroupPrefix = `/${targetGroup.code}/`
       const matchedChain = chains.find(c => {
         if (!c.code_path.startsWith(targetGroupPrefix)) return false
-        if (
-          effectiveParent !== targetGroup.code &&
-          !c.code_path.includes(`/${effectiveParent}/`)
-        )
+        if (effectiveParent !== targetGroup.code && !c.code_path.includes(`/${effectiveParent}/`))
           return false
         return true
       })
@@ -966,8 +980,7 @@ export async function mergeOmniTaxonomyAndContentTags(
       const pCode = cand.parents[0]
       if (pCode && pCode !== cand.code) {
         const rootDimCode =
-          resolveSubdimensionRoot(pCode) ||
-          (ROOT_DIMENSION_CODES.has(pCode) ? pCode : undefined)
+          resolveSubdimensionRoot(pCode) || (ROOT_DIMENSION_CODES.has(pCode) ? pCode : undefined)
 
         if (rootDimCode && rootDimCode !== CONTENT_TAGS_CODE) {
           const rootGroup = ensureRootDimensionGroup(rootDimCode)
@@ -1001,12 +1014,7 @@ export async function mergeOmniTaxonomyAndContentTags(
             assigned = true
           }
         } else {
-          const pNode = ensureContentNode(
-            pCode,
-            aliasResolver(pCode, pCode),
-            CONTENT_TAGS_CODE,
-            1
-          )
+          const pNode = ensureContentNode(pCode, aliasResolver(pCode, pCode), CONTENT_TAGS_CODE, 1)
           const leafNode = ensureContentNode(cand.code, cand.name, pNode.code, 2)
           for (const f of cand.files) leafNode.files.add(f)
           assigned = true
@@ -1053,10 +1061,7 @@ export async function mergeOmniTaxonomyAndContentTags(
   }
 
   // 6. 后序遍历自底向上汇聚文件集合（保证祖先节点包含所有子孙命中，绝不因直接文件数为 0 被误剪）
-  const aggregateContentSubtreeFiles = (
-    key: string,
-    visited = new Set<string>()
-  ): Set<string> => {
+  const aggregateContentSubtreeFiles = (key: string, visited = new Set<string>()): Set<string> => {
     const files = new Set<string>()
     if (visited.has(key)) return files
     visited.add(key)
@@ -1091,14 +1096,10 @@ export async function mergeOmniTaxonomyAndContentTags(
 
     const branchPrefix = `/builtin.content_tags/${node.code}`
     const allChains = tagChainsMap.get(node.code) || []
-    const contentChains = allChains.filter(c =>
-      c.code_path.startsWith('/builtin.content_tags/')
-    )
+    const contentChains = allChains.filter(c => c.code_path.startsWith('/builtin.content_tags/'))
     const effectiveChains = contentChains.length > 0 ? contentChains : allChains
     const matchedChain = effectiveChains[0]
-    const realCodePaths = Array.from(
-      new Set(effectiveChains.map(c => c.code_path).filter(Boolean))
-    )
+    const realCodePaths = Array.from(new Set(effectiveChains.map(c => c.code_path).filter(Boolean)))
     const cCodePath = matchedChain?.code_path || branchPrefix
     const cNamePath = matchedChain?.name_path || `/${contentTagDisplayName}/${node.name}`
     contentDimTags.push({

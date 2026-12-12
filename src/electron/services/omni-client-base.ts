@@ -9,12 +9,12 @@
  *    （TaxonomyAliasCache 内存总线已按主设计废除，展示别名一律分表直查）
  */
 
-import { LogCategory,logger } from '@firefly/shared'
-import { omniService,type OmniFetchOptions } from '../runtime-services/system/omni-service'
+import { LogCategory, logger } from '@firefly/shared'
+import { omniService, type OmniFetchOptions } from '../runtime-services/system/omni-service'
 import {
-type StreamChunkPayload,
-type StreamEndMeta,
-type StreamErrorMeta
+  type StreamChunkPayload,
+  type StreamEndMeta,
+  type StreamErrorMeta
 } from '../runtime-services/ai/m5-frame-parser'
 
 export type { StreamChunkPayload, StreamEndMeta, StreamErrorMeta }
@@ -40,6 +40,8 @@ export interface OmniTaxonomyTreeResponse {
   locale: string
   rootNodes: OmniTaxonomyNode[]
   totalNodes: number
+  /** 标记本次响应来自过期内存缓存降级（Omni 未就绪或超时），调用方不得落盘为最新持久化快照 */
+  _fromStaleCache?: boolean
 }
 
 /** 多语言别名单行（对齐 Rust TagAliasRow：snake_case；is_canonical 为 INTEGER 0/1） */
@@ -245,6 +247,8 @@ export interface OmniEmbedClipTextResult {
 const CLIP_TEXT_HEALTH_TTL_MS = 5 * 60 * 1000
 
 const DEFAULT_TIMEOUT_MS = 8000
+/** 分类树装配在批量分析并发压力下可能耗时 10~13s，单独放宽超时预算避免 8s 假超时触发退化雪崩 */
+const TAXONOMY_TREE_TIMEOUT_MS = 20_000
 
 /**
  * OmniClient：Desktop 侧对 Omni 语义/向量 HTTP 契约的唯一入口
@@ -256,7 +260,6 @@ export interface TTSChunkResult {
 }
 
 export class OmniClientBase {
-
   /** 解析当前 Omni 服务基址（随 omni-service 端口探测同步） */
   getBaseUrl(): string {
     return omniService.getBaseUrl()
@@ -265,6 +268,8 @@ export class OmniClientBase {
   protected static readonly TAXONOMY_CACHE_TTL = 10_000 // 10秒TTL（防组件多重挂载并发重复请求，同时保证文件分析入库后敏捷刷新）
   protected _taxonomyTreeCache = new Map<string, { data: OmniTaxonomyTreeResponse; time: number }>()
   protected _inFlightTaxonomyTree = new Map<string, Promise<OmniTaxonomyTreeResponse | null>>()
+  /** 硬重置代数：防止 hard=true 清空后，清空前在途的旧请求回写污染新库缓存 */
+  protected _taxonomyCacheEpoch = 0
   protected _lastTaxonomyAliasesError: { status: number; errorCode?: string; at: number } | null =
     null
 
@@ -352,10 +357,22 @@ export class OmniClientBase {
     return null
   }
 
-  /** 清除分类树内存缓存（文件分析入库后或强制刷新时调用） */
-  clearTaxonomyTreeCache(): void {
-    this._taxonomyTreeCache.clear()
-    this._inFlightTaxonomyTree.clear()
+  /**
+   * 失效分类树内存缓存（文件分析入库后或强制刷新时调用）：
+   * - 默认软失效（hard = false）：将已有缓存条目 time 置 0 强制下次拉取最新树，同时保留 data 作网络抖动/超时降级兜底，
+   *   且严禁清空 _inFlightTaxonomyTree 防止破坏 Singleflight 引发并发请求雪崩；
+   * - 仅在数据库重置/单测隔离等场景传 hard = true 彻底清空。
+   */
+  clearTaxonomyTreeCache(hard = false): void {
+    if (hard) {
+      this._taxonomyCacheEpoch += 1
+      this._taxonomyTreeCache.clear()
+      this._inFlightTaxonomyTree.clear()
+      return
+    }
+    for (const entry of this._taxonomyTreeCache.values()) {
+      entry.time = 0
+    }
   }
 
   /**
@@ -397,11 +414,13 @@ export class OmniClientBase {
       return inFlight
     }
 
-    const fetchPromise = (async () => {
+    const reqEpoch = this._taxonomyCacheEpoch
+    let fetchPromise!: Promise<OmniTaxonomyTreeResponse | null>
+    fetchPromise = (async () => {
       try {
         // 冷启动不得阻塞调用方（已分析目录 / 虚拟目录左侧「分类维度」面板首屏会 await 本方法）：
         // 原实现经 request() 内的 omniService.ensureRunning() 同步等待引擎 spawn 后的探活轮询
-        // （最长 200×200ms = 40s），叠加请求本身 3×8s 超时重试，会让面板长时间停在"加载中"。
+        // （最长 200×200ms = 40s），叠加请求本身超时重试，会让面板长时间停在"加载中"。
         // 此处改为：探活不通 ⇒ 触发后台预热并立即降级（返回历史缓存或 null），
         // 引擎就绪后由渲染进程监听 omni:status-changed 主动重取，用户无感补齐受控维度树。
         //
@@ -411,12 +430,12 @@ export class OmniClientBase {
           void omniService.start().catch((err: unknown) => {
             logger.warn(LogCategory.DIMENSION_SERVICE, '[OmniClient] Omni 引擎后台预热失败:', err)
           })
-          if (cached) {
+          if (cached && reqEpoch === this._taxonomyCacheEpoch) {
             logger.warn(
               LogCategory.DIMENSION_SERVICE,
               '[OmniClient] Omni 引擎未就绪，taxonomy 树降级使用历史缓存（已触发后台预热）'
             )
-            return cached.data
+            return { ...cached.data, _fromStaleCache: true }
           }
           logger.warn(
             LogCategory.DIMENSION_SERVICE,
@@ -442,24 +461,32 @@ export class OmniClientBase {
         if (options?.showMissing !== undefined) {
           params.set('showMissing', options.showMissing ? 'true' : 'false')
         }
+        // 单次 20s 预算且不做重试（retries = 0），防止重查询二次放大超时拖垮前端 25s 加载上限
         const res = await this.request<OmniTaxonomyTreeResponse>(
-          `/api/v1/taxonomy/tree?${params.toString()}`
+          `/api/v1/taxonomy/tree?${params.toString()}`,
+          undefined,
+          TAXONOMY_TREE_TIMEOUT_MS,
+          0
         )
         if (res && res.rootNodes && res.rootNodes.length > 0) {
-          this._taxonomyTreeCache.set(cacheKey, { data: res, time: Date.now() })
+          if (reqEpoch === this._taxonomyCacheEpoch) {
+            this._taxonomyTreeCache.set(cacheKey, { data: res, time: Date.now() })
+          }
           return res
         }
         // 降级兜底：若网络请求偶发失败但存在历史缓存，优先使用历史缓存，杜绝受控维度根坍塌
-        if (cached) {
+        if (cached && reqEpoch === this._taxonomyCacheEpoch) {
           logger.warn(
             LogCategory.DIMENSION_SERVICE,
             `[OmniClient] getTaxonomyTree 请求失败，降级使用历史缓存数据`
           )
-          return cached.data
+          return { ...cached.data, _fromStaleCache: true }
         }
         return res
       } finally {
-        this._inFlightTaxonomyTree.delete(cacheKey)
+        if (this._inFlightTaxonomyTree.get(cacheKey) === fetchPromise) {
+          this._inFlightTaxonomyTree.delete(cacheKey)
+        }
       }
     })()
 

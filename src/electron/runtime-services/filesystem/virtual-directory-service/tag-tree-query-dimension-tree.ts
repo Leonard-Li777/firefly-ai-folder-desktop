@@ -390,12 +390,15 @@ export const tagTreeQueryDimensionTreeMixin = {
                     freshBizAfter === null ||
                     freshBizBefore === freshBizAfter
                   if (Array.isArray(freshRes.groups)) {
-                    // 持久化快照落盘仍严守 omni_full + 业务基线未变门禁，防止降级或中途态覆写完整快照
-                    if (freshRes.sourceQuality === 'omni_full' && bizUnchanged) {
-                      await writeDimensionTreeSnapshotAsync(db, {
+                    const effectiveRev = bizUnchanged ? finalTreeRev : revBeforeReval
+                    if (freshRes.sourceQuality === 'omni_full' && !freshRes.isRevalidating) {
+                      // 仅新鲜 omni_full 允许落盘快照与全量 UI 广播：
+                      // - 业务基线未变时写入 finalTreeRev 收敛为稳态快照；
+                      // - 批量分析进行中（bizUnchanged=false）以 revBeforeReval 推进快照，既刷新最新已分析文件又不误标未来版本号为最新
+                      const wroteSnapshot = await writeDimensionTreeSnapshotAsync(db, {
                         scopeKey,
                         workspaceId: scope.workspaceId,
-                        treeRev: finalTreeRev,
+                        treeRev: effectiveRev,
                         sourceQuality: 'omni_full',
                         payload: {
                           groups: freshRes.groups,
@@ -406,18 +409,30 @@ export const tagTreeQueryDimensionTreeMixin = {
                           )
                         }
                       })
+                      if (wroteSnapshot) {
+                        broadcastDimensionGroupsPatch({
+                          scopeKey,
+                          treeRev: effectiveRev,
+                          patchMode: 'full',
+                          sourceQuality: 'omni_full',
+                          groups: freshRes.groups,
+                          pathCountMap: freshRes.pathCountMap,
+                          analyzedFilesCount: freshRes.analyzedFilesCount
+                        })
+                      }
+                    } else if (freshRes.sourceQuality === 'omni_full' && freshRes.isRevalidating) {
+                      // 命中过期缓存降级（_fromStaleCache）时跳过落盘，严禁用旧树推进快照版本号导致新分析文件被吞掉
+                      logger.warn(
+                        LogCategory.VIRTUAL_DIRECTORY,
+                        `[TagTreeQuery] SWR 后台重建命中过期缓存降级，跳过快照落盘以待下次追平 (scopeKey=${scopeKey})`
+                      )
+                    } else {
+                      // 严禁将 sqlite_fallback 扁平降级树广播覆盖前端已展示的 omni_full 完整快照树
+                      logger.warn(
+                        LogCategory.VIRTUAL_DIRECTORY,
+                        `[TagTreeQuery] SWR 后台重建退化为 ${freshRes.sourceQuality ?? 'sqlite_fallback'}，保留前端当前 omni_full 树不覆盖 (scopeKey=${scopeKey})`
+                      )
                     }
-                    // 实时 UI 补丁广播与快照落盘解耦：即使 Omni 向量聚类超时退化为 sqlite_fallback
-                    // 或批量分析期间业务基线仍在推进，也必须将最新 SQLite 精确文件计数推送给渲染层，
-                    // 彻底杜绝左侧标签树永久冻结在旧快照计数（如树显示 4、右侧列表实际 18）。
-                    broadcastDimensionGroupsPatch({
-                      scopeKey,
-                      treeRev: bizUnchanged ? finalTreeRev : revBeforeReval,
-                      patchMode: 'full',
-                      groups: freshRes.groups,
-                      pathCountMap: freshRes.pathCountMap,
-                      analyzedFilesCount: freshRes.analyzedFilesCount
-                    })
                   }
                 } catch (revalErr) {
                   logger.warn(
@@ -456,11 +471,12 @@ export const tagTreeQueryDimensionTreeMixin = {
       const afterFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
       const afterOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
       const afterTreeRev = getCurrentDimensionTreeRev(db)
-      // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化时才写入内存缓存，防止并发写污染
+      // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化且非待追平降级态时才写入内存缓存，防止并发写或过期降级树污染
       if (
         afterFingerprint &&
         beforeFingerprint === afterFingerprint &&
         beforeOmniReady === afterOmniReady &&
+        !res.isRevalidating &&
         Array.isArray(res?.groups)
       ) {
         setCachedDimensionGroups(dedupOwner, dedupKey, {
@@ -470,7 +486,9 @@ export const tagTreeQueryDimensionTreeMixin = {
           cachedAt: Date.now()
         })
       }
-      // 持久化 SWR 快照落盘门禁：仅 omni_full + 非延迟 Stage 2 + 纯业务基线未变（排除 pan_cluster_snapshots 自锁）允许异步落盘
+      // 持久化 SWR 快照落盘门禁：仅 omni_full + 非延迟 Stage 2 允许异步落盘；
+      // 若批量分析期间业务基线推进（bizUnchanged=false），以保守版本号 beforeTreeRev 落盘，
+      // 既让新分析文件立即进入持久化快照，又保留下次打开时的 isStale=true 后台追平能力。
       const afterBusinessSig = computeBusinessDataBaseline(db)
       const bizUnchanged =
         beforeBusinessSig === null ||
@@ -480,13 +498,12 @@ export const tagTreeQueryDimensionTreeMixin = {
         allowSnapshot &&
         res.sourceQuality === 'omni_full' &&
         !res.isRevalidating &&
-        bizUnchanged &&
         Array.isArray(res?.groups)
       ) {
         void writeDimensionTreeSnapshotAsync(db, {
           scopeKey,
           workspaceId: scope.workspaceId,
-          treeRev: afterTreeRev,
+          treeRev: bizUnchanged ? afterTreeRev : beforeTreeRev,
           sourceQuality: 'omni_full',
           payload: {
             groups: res.groups,
@@ -541,6 +558,7 @@ export const tagTreeQueryDimensionTreeMixin = {
     const showMissingForFastPath = resolveShowMissingFiles()
     const effectiveScope = resolveEffectiveWorkspaceScope(this.db, opts)
 
+    let omniFastPathAttemptedAndFailed = false
     if (useOmniFastPath) {
       try {
         const dbPath = (this.db as any).name || (this.db as any).filename
@@ -555,18 +573,27 @@ export const tagTreeQueryDimensionTreeMixin = {
           }
         )
         if (treeRes?.rootNodes && treeRes.rootNodes.length > 0) {
-          return await this.buildResponseFromOmniTree(
+          const isStaleFallback = Boolean(treeRes._fromStaleCache)
+          const fastRes = await this.buildResponseFromOmniTree(
             treeRes.rootNodes,
             treeRes.totalNodes,
             {
               ...opts,
-              workspaceId: effectiveScope.workspaceId ?? opts.workspaceId
+              workspaceId: effectiveScope.workspaceId ?? opts.workspaceId,
+              // 过期缓存降级时关闭 Stage 2 后台聚类落盘，防止旧树借 Stage 2 写入持久化快照
+              ...(isStaleFallback ? { deferPanClustering: false } : {})
             },
             opts.language || language || 'zh-CN',
             startTime
           )
+          if (isStaleFallback) {
+            return { ...fastRes, isRevalidating: true }
+          }
+          return fastRes
         }
+        omniFastPathAttemptedAndFailed = true
       } catch (err) {
+        omniFastPathAttemptedAndFailed = true
         logger.warn(
           LogCategory.VIRTUAL_DIRECTORY,
           '[TagTreeQuery] Omni 快速通道失败，平滑降级至 SQLite CTE:',
@@ -579,10 +606,6 @@ export const tagTreeQueryDimensionTreeMixin = {
       const locale = opts.language || language || 'zh-CN'
       // 多语言别名已落库分表，展示名直接查 DB，无需内存总线 TaxonomyAliasCache
       // 如需确保当前语言分表存在，可在此调用 normalizeSupportedLocale(locale)
-
-      if ((opts as any).forceRefresh || (opts as any).refresh) {
-        omniClient.clearTaxonomyTreeCache()
-      }
 
       // 构建本地父→子邻接图（同步，无 HTTP；Omni 边在获取 treeRes 后追加）
       this.ensureLocalChildrenMap()
@@ -1221,6 +1244,10 @@ export const tagTreeQueryDimensionTreeMixin = {
         opts,
         locale,
         workspaceDirectoryPath,
+        effectiveWorkspaceId: effectiveScope.workspaceId ?? opts.workspaceId,
+        effectiveDirectoryPrefix: effectiveScope.effectiveSubDirectoryPath,
+        showMissing: showMissingForFastPath,
+        skipOmniTreeFetch: omniFastPathAttemptedAndFailed,
         includeAllPresetTags,
         removeEmptyTags,
         excludeExtensionDimension,
@@ -1428,7 +1455,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         analyzedFilesCount,
         fromSnapshot: false,
         sourceQuality: omniMerged ? 'omni_full' : 'sqlite_fallback',
-        isRevalidating: false,
+        isRevalidating: Boolean(treeRes?._fromStaleCache),
         treeRev: getCurrentDimensionTreeRev(this.db),
         performance: {
           dbQueryTime: Math.round(dbQueryTime * 100) / 100,

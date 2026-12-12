@@ -308,7 +308,7 @@ export function registerSettingsIPCHandlers(): void {
         // Phase 1: SQLite 事务内清空数据并提交
         const resetFingerprints =
           await databaseService.resetWorkspaceDirectoryAnalysis(directoryPath)
-        omniClient.clearTaxonomyTreeCache()
+        omniClient.clearTaxonomyTreeCache(true)
 
         // Phase 2: 严格在 SQLite 事务提交后，在事务外部异步清理 Omni 向量索引 (包含主指纹与分块切片指纹)
         if (resetFingerprints && resetFingerprints.length > 0) {
@@ -715,7 +715,7 @@ export function registerSettingsIPCHandlers(): void {
     try {
       logger.info(LogCategory.SETTING, '重置 AI 分析数据库...')
       await databaseService.resetAllAnalysisData()
-      omniClient.clearTaxonomyTreeCache()
+      omniClient.clearTaxonomyTreeCache(true)
 
       // 清理所有工作目录的 .VirtualDirectory（严格保留 .tts 与 .thumbnail 缓存供后续复用）
       const workspaces = await databaseService.getAllWorkspaceDirectories()

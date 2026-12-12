@@ -418,4 +418,278 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       db.close()
     }
   })
+
+  it('回归：Stage 1 只读折叠 pan_cluster_snapshots 保留真实 codePaths、补齐成员 pathCountMap 与元数据，且点击 :: 合成簇与子标签均能精准召回文件', async () => {
+    const db = createTestDb()
+    try {
+      const wsId = Number(
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\\\music', 'Music')`).run()
+          .lastInsertRowid
+      )
+      const dirId = Number(
+        db
+          .prepare(
+            `INSERT INTO workspace_directories (workspace_id, path, name) VALUES (?, 'D:\\\\music', 'Music')`
+          )
+          .run(wsId).lastInsertRowid
+      )
+      const now = Date.now()
+      const authorRoot = 'hownet.000000043396.n'
+      const p1 = Number(
+        db
+          .prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 2)`)
+          .run(`/${authorRoot}/_ext.author_a`, '_ext.author_a').lastInsertRowid
+      )
+      const p2 = Number(
+        db
+          .prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 2)`)
+          .run(`/${authorRoot}/_ext.author_b`, '_ext.author_b').lastInsertRowid
+      )
+      const p3 = Number(
+        db
+          .prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 2)`)
+          .run(`/${authorRoot}/_ext.author_c`, '_ext.author_c').lastInsertRowid
+      )
+      const p4 = Number(
+        db
+          .prepare(`INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES (?, ?, 2)`)
+          .run(`/${authorRoot}/_ext.author_d`, '_ext.author_d').lastInsertRowid
+      )
+      const files = [
+        { fp: 'fp_m1', name: 'a1.mp3', path: 'D:\\music\\a1.mp3', code: '_ext.author_a', pid: p1 },
+        { fp: 'fp_m2', name: 'a2.mp3', path: 'D:\\music\\a2.mp3', code: '_ext.author_a', pid: p1 },
+        { fp: 'fp_m3', name: 'b1.mp3', path: 'D:\\music\\b1.mp3', code: '_ext.author_b', pid: p2 },
+        { fp: 'fp_m4', name: 'c1.lrc', path: 'D:\\music\\c1.lrc', code: '_ext.author_c', pid: p3 },
+        { fp: 'fp_m5', name: 'd1.lrc', path: 'D:\\music\\d1.lrc', code: '_ext.author_d', pid: p4 }
+      ]
+      for (const f of files) {
+        db.prepare(
+          `INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, 10, '.mp3')`
+        ).run(f.fp, f.name)
+        db.prepare(
+          `INSERT INTO workspace_files (workspace_id, directory_id, path, name, file_fingerprint, is_analyzed, is_ignored, status)
+           VALUES (?, ?, ?, ?, ?, 1, 0, 1)`
+        ).run(wsId, dirId, f.path, f.name, f.fp)
+        db.prepare(
+          `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)`
+        ).run(f.fp, f.code, authorRoot, f.pid, now, now)
+      }
+
+      // 写入两条跨媒体域同名 medoid 快照（模拟 general::宇狗与狗 + text::宇狗与狗）
+      const clusterId1 = `${authorRoot}::general::宇狗与狗`
+      const clusterId2 = `${authorRoot}::text::宇狗与狗`
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES (?, ?, ?, ?, ?, 'medoid', ?, 'classic_light::raw_v2', ?)`
+      ).run(
+        String(wsId),
+        authorRoot,
+        'general',
+        clusterId1,
+        '宇狗与狗',
+        JSON.stringify(['_ext.author_a', '_ext.author_b']),
+        Date.now()
+      )
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES (?, ?, ?, ?, ?, 'medoid', ?, 'classic_light::raw_v2', ?)`
+      ).run(
+        String(wsId),
+        authorRoot,
+        'text',
+        clusterId2,
+        '宇狗与狗',
+        JSON.stringify(['_ext.author_c', '_ext.author_d']),
+        Date.now()
+      )
+
+      const authorGroup: any = {
+        id: 4,
+        name: '作者',
+        code: authorRoot,
+        level: 0,
+        isMultiSelect: true,
+        tags: [
+          {
+            dimensionId: 4,
+            tagValue: '宇狗与狗',
+            code: '_ext.author_a',
+            codePath: `/${authorRoot}/_ext.author_a`,
+            fileCount: 2,
+            level: 1,
+            viaParentCode: authorRoot
+          },
+          {
+            dimensionId: 4,
+            tagValue: '吴炳',
+            code: '_ext.author_b',
+            codePath: `/${authorRoot}/_ext.author_b`,
+            fileCount: 1,
+            level: 1,
+            viaParentCode: authorRoot
+          },
+          {
+            dimensionId: 4,
+            tagValue: '孙星辰',
+            code: '_ext.author_c',
+            codePath: `/${authorRoot}/_ext.author_c`,
+            fileCount: 1,
+            level: 1,
+            viaParentCode: authorRoot
+          },
+          {
+            dimensionId: 4,
+            tagValue: '王以太',
+            code: '_ext.author_d',
+            codePath: `/${authorRoot}/_ext.author_d`,
+            fileCount: 1,
+            level: 1,
+            viaParentCode: authorRoot
+          }
+        ]
+      }
+      const pathCountMap: Record<string, number> = {
+        [`/${authorRoot}/_ext.author_a`]: 2,
+        [`/${authorRoot}/_ext.author_b`]: 1,
+        [`/${authorRoot}/_ext.author_c`]: 1,
+        [`/${authorRoot}/_ext.author_d`]: 1
+      }
+
+      const foldRes = applyPersistedPanSnapshotsReadOnly(
+        db,
+        [authorGroup],
+        pathCountMap,
+        String(wsId),
+        'classic_light',
+        g => g.code || '',
+        buildWorkspaceFilesScopeWhere(db, { workspaceId: wsId }, false)
+      )
+      expect(foldRes.foldedGroupCount).toBe(1)
+
+      const c1 = authorGroup.tags.find((t: any) => t.code === clusterId1)
+      const c2 = authorGroup.tags.find((t: any) => t.code === clusterId2)
+      expect(c1).toBeDefined()
+      expect(c2).toBeDefined()
+      // 跨媒体域同名簇自动消歧，避免前端按 tagValue 合并丢子树
+      expect(c1.tagValue).toBe('宇狗与狗')
+      expect(c2.tagValue).toBe('宇狗与狗 (2)')
+      // 补齐聚类展示元数据
+      expect(c1.meta?.isMedoidFallback).toBe(true)
+      expect(c1.meta?.clusterMemberCount).toBe(2)
+      expect(c1.meta?.clusterRole).toBe('leaf')
+      // 聚簇父节点携带全部成员真实物理 codePaths
+      expect(c1.codePaths).toEqual([`/${authorRoot}/_ext.author_a`, `/${authorRoot}/_ext.author_b`])
+
+      // 成员标签保留原始物理 codePaths 并向 pathCountMap 登记合成子路径计数（避免前端剪枝丢展开箭头）
+      const memberA = authorGroup.tags.find((t: any) => t.code === '_ext.author_a')
+      expect(memberA.viaParentCode).toBe(clusterId1)
+      expect(memberA.parentCodes).toEqual([clusterId1])
+      expect(memberA.codePaths).toEqual([`/${authorRoot}/_ext.author_a`])
+      expect(pathCountMap[`/${authorRoot}/${clusterId1}/_ext.author_a`]).toBe(2)
+
+      // 验证冷实例 TagTreeQuery 筛选：
+      // 1) 携带 codePaths 的 Stage 1 聚簇节点直接命中 3 个文件
+      const { TagTreeQuery } = await import('../TagTreeQuery')
+      const coldQuery = new TagTreeQuery(db)
+      const parentRes = await coldQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 4,
+            dimensionName: '作者',
+            tagValue: c1.tagValue,
+            code: c1.code,
+            codePath: c1.codePath,
+            codePaths: c1.codePaths,
+            level: 1
+          }
+        ]
+      })
+      expect(parentRes.total).toBe(3)
+
+      // 2) 即使旧快照/陈旧状态缺失 codePaths 仅传含 :: 的合成 codePath，也必须跳过 tag_paths 盲查并回退 pan_cluster_snapshots 召回 3 个文件（绝不返回 1=0）
+      const staleParentRes = await coldQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 4,
+            dimensionName: '作者',
+            tagValue: c1.tagValue,
+            code: c1.code,
+            codePath: c1.codePath,
+            level: 1
+          }
+        ]
+      })
+      expect(staleParentRes.total).toBe(3)
+
+      // 3) 点击聚簇成员子标签同样精准召回 2 个文件
+      const childRes = await coldQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 4,
+            dimensionName: '作者',
+            tagValue: memberA.tagValue,
+            code: memberA.code,
+            codePath: memberA.codePath,
+            codePaths: memberA.codePaths,
+            viaParentCode: memberA.viaParentCode,
+            level: 2
+          }
+        ]
+      })
+      expect(childRes.total).toBe(2)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('回归：writeDimensionTreeSnapshotAsync 强约束 tree_rev 单调不回退，防止慢速旧请求覆盖新快照', async () => {
+    const db = createTestDb()
+    try {
+      const scopeKey = 'ws:1|dir:|vid:|lang:zh-CN|miss:1|ext:0|empty:1|preset:0'
+      const wrote10 = await writeDimensionTreeSnapshotAsync(db, {
+        scopeKey,
+        workspaceId: 1,
+        treeRev: 10,
+        sourceQuality: 'omni_full',
+        payload: { groups: [], analyzedFilesCount: 100 }
+      })
+      expect(wrote10).toBe(true)
+
+      // 较慢的旧版本请求（treeRev=8）必须被拒绝，且保留 rev=10 的快照内容
+      const wrote8 = await writeDimensionTreeSnapshotAsync(db, {
+        scopeKey,
+        workspaceId: 1,
+        treeRev: 8,
+        sourceQuality: 'omni_full',
+        payload: { groups: [], analyzedFilesCount: 50 }
+      })
+      expect(wrote8).toBe(false)
+
+      const afterStale = await readDimensionTreeSnapshot(db, scopeKey)
+      expect(afterStale?.treeRev).toBe(10)
+      expect(afterStale?.payload.analyzedFilesCount).toBe(100)
+
+      // 更高版本号（treeRev=11）允许正常推进更新快照
+      const wrote11 = await writeDimensionTreeSnapshotAsync(db, {
+        scopeKey,
+        workspaceId: 1,
+        treeRev: 11,
+        sourceQuality: 'omni_full',
+        payload: { groups: [], analyzedFilesCount: 105 }
+      })
+      expect(wrote11).toBe(true)
+
+      const afterNew = await readDimensionTreeSnapshot(db, scopeKey)
+      expect(afterNew?.treeRev).toBe(11)
+      expect(afterNew?.payload.analyzedFilesCount).toBe(105)
+    } finally {
+      db.close()
+    }
+  })
 })
