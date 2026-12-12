@@ -1,0 +1,136 @@
+name: Build Linux Builder Image (GHCR Bookworm Multi-Arch)
+
+on:
+  schedule:
+    # 每周一 UTC 03:00 定时重建不可变日期标签镜像，吸收 Debian Bookworm 安全补丁
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      push_image:
+        description: '推送多架构镜像至 GHCR（设为 false 时仅执行本地构建与自检）'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-linux-builder-image-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: leonard-li777/firefly-linux-builder
+
+jobs:
+  build-and-push:
+    name: 构建并自检多架构 Bookworm Builder 镜像
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 生成不可变日期标签 (bookworm-YYYYMMDD)
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE_TAG="bookworm-$(date -u +%Y%m%d)"
+          FULL_IMAGE="${REGISTRY}/${IMAGE_NAME}:${DATE_TAG}"
+          echo "date_tag=${DATE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "full_image=${FULL_IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "🏷️ 本次不可变镜像标签: ${FULL_IMAGE}"
+
+      - name: Set up QEMU (支持 linux/arm64 交叉构建)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 推送前本地构建与容器内全工具链自检 (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          file: docker/linux-builder.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: firefly-linux-builder:local-verify
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 执行推送前容器运行时全工具链自检 (Fail-Closed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm firefly-linux-builder:local-verify bash -c '
+            set -euo pipefail
+            echo "🔍 node: $(node -v)"
+            test "$(node -v)" = "v20.18.0"
+            echo "🔍 pnpm: $(pnpm -v)"
+            test "$(pnpm -v)" = "9.15.4"
+            echo "🔍 /opt/node24: $(/opt/node24/bin/node -v)"
+            test "$(/opt/node24/bin/node -v)" = "v24.15.0"
+            echo "🔍 FF_BLA_NODE_BIN: ${FF_BLA_NODE_BIN:-}"
+            test "${FF_BLA_NODE_BIN:-}" = "/opt/node24/bin/node"
+            echo "🔍 gh: $(gh --version | head -n 1)"
+            gh --version >/dev/null
+            echo "🔍 dpkg: $(dpkg --version | head -n 1)"
+            dpkg --version >/dev/null
+            echo "🔍 rpm: $(rpm --version)"
+            rpm --version >/dev/null
+            echo "🔍 fakeroot: $(fakeroot --version)"
+            fakeroot --version >/dev/null
+            echo "🔍 xvfb-run: $(command -v xvfb-run)"
+            xvfb-run --help >/dev/null
+            echo "🔍 procps: $(ps --version)"
+            ps --version >/dev/null
+            echo "🔍 xauth: $(command -v xauth)"
+            command -v xauth >/dev/null
+            echo "🔍 zstd: $(zstd --version)"
+            zstd --version >/dev/null
+            echo "✅ 推送前容器运行时全工具链自检 100% 通过！"
+          '
+
+      - name: 登录 GHCR
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.push_image != false }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送多架构镜像 (linux/amd64, linux/arm64 — 仅推送不可变日期标签)
+        id: build_push
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.push_image != false }}
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          file: docker/linux-builder.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # 严禁推送可变 :bookworm 主引用，仅发布不可变日期标签 bookworm-YYYYMMDD
+          tags: ${{ steps.meta.outputs.full_image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 校验多架构 Manifest List Digest 并输出摘要
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.push_image != false }}
+        shell: bash
+        env:
+          FULL_IMAGE: ${{ steps.meta.outputs.full_image }}
+          IMAGE_DIGEST: ${{ steps.build_push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          INSPECT_OUT=$(docker buildx imagetools inspect "${FULL_IMAGE}")
+          echo "$INSPECT_OUT"
+          echo "$INSPECT_OUT" | grep -q "linux/amd64" || { echo "::error::多架构清单缺少 linux/amd64"; exit 1; }
+          echo "$INSPECT_OUT" | grep -q "linux/arm64" || { echo "::error::多架构清单缺少 linux/arm64"; exit 1; }
+          IMMUTABLE_REF="${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}"
+          {
+            echo "### Firefly Linux Builder 多架构镜像发布成功"
+            echo "- 不可变日期标签: \`${FULL_IMAGE}\`"
+            echo "- Multi-Arch Digest 引用: \`${IMMUTABLE_REF}\`"
+            echo "- 覆盖架构: \`linux/amd64\`, \`linux/arm64\`"
+          } >> "$GITHUB_STEP_SUMMARY"
