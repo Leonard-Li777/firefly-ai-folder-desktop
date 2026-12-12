@@ -21,13 +21,10 @@ import { useSearchViewAutoSwitch } from '../../FileList/hooks/useSearchViewAutoS
 /**
  * 维度组加载超时上限（毫秒）。
  *
- * 主进程 getDimensionGroups 内部会先 await Omni 引擎就绪：引擎未启动时
- * `omniService.ensureRunning()` 要等 spawn 后的探活轮询（最长 40s），随后请求本身
- * 还有 3×8s 超时重试。工作目录尚无分析数据时，本地维度标签又会被 removeEmptyTags 清空，
- * 于是左侧「分类维度」面板会长时间停在"加载中"，最后才落到"暂无数据"。
- * 这里加超时兜底：到点即结束 loading 并降级为空维度，避免面板无限转圈。
+ * 与主进程 Omni 分类树单次请求预算（TAXONOMY_TREE_TIMEOUT_MS = 20s，无重试）对齐并留出 5s 渲染/IPC 余量；
+ * 冷启动场景会直接命中本地持久化 SWR 快照（< 16ms 返回），仅强制刷新或首次无快照全量构建会等待 Omni。
  */
-const DIMENSION_LOAD_TIMEOUT_MS = 8000
+const DIMENSION_LOAD_TIMEOUT_MS = 25000
 
 /**
  * 为 Promise 追加超时上限：超时后 reject 并回调 onTimeout，
@@ -347,8 +344,21 @@ export const useAnalyzedDirectoryState = (
       if (patch.treeRev < lastTreeRevRef.current) {
         return
       }
+      // 质量防回退护栏：绝不允许 sqlite_fallback 扁平降级补丁覆盖当前已展示的 omni_full 完整树
+      const currentGroupsBeforePatch = useAnalyzedDirectoryStore.getState().dimensionGroups
+      if (
+        patch.sourceQuality === 'sqlite_fallback' &&
+        lastSourceQualityRef.current === 'omni_full' &&
+        currentGroupsBeforePatch.length > 0
+      ) {
+        logger.warn(
+          LogCategory.RENDERER,
+          '[已分析目录] 拦截 sqlite_fallback 补丁覆写已有 omni_full 维度树'
+        )
+        return
+      }
       lastTreeRevRef.current = patch.treeRev
-      lastSourceQualityRef.current = 'omni_full'
+      lastSourceQualityRef.current = patch.sourceQuality ?? 'omni_full'
       lastIsRevalidatingRef.current = false
 
       if (patch.patchMode === 'pan_groups_only') {
@@ -573,6 +583,25 @@ export const useAnalyzedDirectoryState = (
         )
         performanceTracker.record('IPC: getAnalyzedFilesCount', performance.now() - startCount)
         if (seq !== dimensionLoadSeqRef.current) return
+      }
+
+      const prevScopeKey = lastResponseScopeKeyRef.current
+      const prevSourceQuality = lastSourceQualityRef.current
+      const currentGroupsNow = useAnalyzedDirectoryStore.getState().dimensionGroups
+      const isSameScopeDowngrade =
+        response.sourceQuality === 'sqlite_fallback' &&
+        prevSourceQuality === 'omni_full' &&
+        currentGroupsNow.length > 0 &&
+        count > 0 &&
+        (!prevScopeKey || !response.scopeKey || prevScopeKey === response.scopeKey)
+
+      if (isSameScopeDowngrade) {
+        logger.warn(
+          LogCategory.RENDERER,
+          '[已分析目录] 本次刷新退化为 sqlite_fallback，保留当前 omni_full 维度树不塌缩，仅同步文件计数'
+        )
+        setAnalyzedFilesCount(count)
+        return
       }
 
       if (response.scopeKey) {

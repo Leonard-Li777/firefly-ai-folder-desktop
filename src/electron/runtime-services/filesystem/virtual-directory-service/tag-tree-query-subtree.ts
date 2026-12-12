@@ -221,8 +221,8 @@ export const tagTreeQuerySubtreeMixin = {
     const panClusterMap = this._panClusterChildrenMap
     const isClusterTag =
       Boolean(tag.meta?.isClusterNode || tag.meta?.isPanCluster || tag.meta?.clusterId) ||
-      Boolean(tag.code && tag.code.includes('.cluster_')) ||
-      Boolean(tag.codePath && tag.codePath.includes('.cluster_'))
+      Boolean(tag.code && (tag.code.includes('.cluster_') || tag.code.includes('::'))) ||
+      Boolean(tag.codePath && (tag.codePath.includes('.cluster_') || tag.codePath.includes('::')))
 
     // 冷路径兜底：进程重启后未拉取维度树即直接筛选聚类父节点时，从本地 SQLite pan_cluster_snapshots 还原成员
     if (

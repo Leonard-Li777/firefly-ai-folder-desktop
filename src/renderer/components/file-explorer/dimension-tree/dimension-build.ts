@@ -246,13 +246,14 @@ export function collectDescendantTags(
 /** 泛维度组尾部未归类平铺标签折叠阈值（> 8 个时收敛至原生折叠容器「更多标签 (N)」） */
 export const PAN_FLAT_OVERFLOW_THRESHOLD = 8
 
-/** 提取标签持有的真实非 .cluster_ 本体物化路径 */
+/** 提取标签持有的真实非合成聚类（非 .cluster_ 且非 :: 快照簇）本体物化路径 */
 function extractRealNonClusterCodePaths(tag: DimensionTag): string[] {
+  const isSynthetic = (p: string) => p.includes('.cluster_') || p.includes('::')
   if (Array.isArray(tag.codePaths) && tag.codePaths.length > 0) {
-    const filtered = tag.codePaths.filter(p => p && !p.includes('.cluster_'))
+    const filtered = tag.codePaths.filter(p => p && !isSynthetic(p))
     if (filtered.length > 0) return Array.from(new Set(filtered))
   }
-  if (tag.codePath && !tag.codePath.includes('.cluster_')) {
+  if (tag.codePath && !isSynthetic(tag.codePath)) {
     return [tag.codePath]
   }
   return []

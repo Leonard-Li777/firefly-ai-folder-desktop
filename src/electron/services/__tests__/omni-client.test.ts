@@ -18,7 +18,7 @@ vi.mock('../../runtime-services/system/omni-service', () => ({
 describe('OmniClient Taxonomy Tree API 契约测试', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    OmniClient.getInstance().clearTaxonomyTreeCache()
+    OmniClient.getInstance().clearTaxonomyTreeCache(true)
   })
 
   it('getTaxonomyTree 构造的 URL 查询参数中不得存在重复的 dbPath/db_path 别名冲突', async () => {
@@ -137,6 +137,109 @@ describe('OmniClient Taxonomy Tree API 契约测试', () => {
     expect(fetchCalled).toBe(false)
     // 后台预热必须被触发，保证引擎就绪后受控维度树可被重取
     expect(omniService.start).toHaveBeenCalled()
+  })
+
+  it('软失效 clearTaxonomyTreeCache() 强制拉取新树，但失败时保留历史缓存兜底且不破坏在途 Singleflight', async () => {
+    let callCount = 0
+    global.fetch = vi.fn().mockImplementation(() => {
+      callCount++
+      if (callCount === 1) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            locale: 'zh-CN',
+            rootNodes: [{ code: 'builtin.file_type', name: '文件类型', children: [] }],
+            totalNodes: 10
+          })
+        })
+      }
+      if (callCount === 2) {
+        // 模拟新文件分析后第二次请求成功返回更新后的树
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            locale: 'zh-CN',
+            rootNodes: [{ code: 'builtin.file_type', name: '文件类型', children: [] }],
+            totalNodes: 15
+          })
+        })
+      }
+      // 第三次及后续模拟超时/网络错误
+      return Promise.reject(new Error('The operation was aborted due to timeout'))
+    })
+
+    const client = OmniClient.getInstance()
+    const opts = { workspaceId: 9, showMissing: false }
+
+    const res1 = await client.getTaxonomyTree('zh-CN', undefined, 'C:\\test\\firefly.db', opts)
+    expect(res1?.totalNodes).toBe(10)
+
+    // 软失效：强制下次拉取新树（新文件分析后刷新）
+    client.clearTaxonomyTreeCache()
+    const res2 = await client.getTaxonomyTree('zh-CN', undefined, 'C:\\test\\firefly.db', opts)
+    expect(res2?.totalNodes).toBe(15)
+    expect(res2?._fromStaleCache).toBeFalsy()
+
+    // 再次软失效后遭遇超时：必须降级返回最近一次健康树(totalNodes=15)并标记 _fromStaleCache=true，绝不跌成 null 导致分类树塌缩
+    client.clearTaxonomyTreeCache()
+    const res3 = await client.getTaxonomyTree('zh-CN', undefined, 'C:\\test\\firefly.db', opts)
+    expect(res3?.totalNodes).toBe(15)
+    expect(res3?._fromStaleCache).toBe(true)
+  })
+
+  it('clearTaxonomyTreeCache(true) 硬重置递增 epoch：重置前在途旧请求返回后不得回写污染新缓存', async () => {
+    const client = OmniClient.getInstance()
+    client.clearTaxonomyTreeCache(true)
+
+    let resolveSlowFetch!: (value: any) => void
+    const slowFetchPromise = new Promise(resolve => {
+      resolveSlowFetch = resolve
+    })
+
+    let fetchCount = 0
+    global.fetch = vi.fn().mockImplementation(() => {
+      fetchCount += 1
+      if (fetchCount === 1) {
+        return slowFetchPromise
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          locale: 'zh-CN',
+          rootNodes: [{ code: 'builtin.file_type', name: '文件类型', children: [] }],
+          totalNodes: 99
+        })
+      })
+    })
+
+    const opts = { workspaceId: 2, showMissing: true }
+    const pOld = client.getTaxonomyTree('zh-CN', undefined, 'C:\\test\\firefly.db', opts)
+    // 等待 microtask 让 pOld 真正进入 fetch 阶段
+    await new Promise(r => setTimeout(r, 10))
+
+    // 数据库重置触发 hard=true
+    client.clearTaxonomyTreeCache(true)
+
+    // 旧请求此刻返回 totalNodes=11：虽然 pOld 自身可解析，但绝不能写入新 epoch 的缓存
+    resolveSlowFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        locale: 'zh-CN',
+        rootNodes: [{ code: 'builtin.file_type', name: '文件类型', children: [] }],
+        totalNodes: 11
+      })
+    })
+    const oldRes = await pOld
+    expect(oldRes?.totalNodes).toBe(11)
+
+    // 紧接着的新请求必须穿透并发起第 2 次 fetch 获取新库数据(totalNodes=99)，而非命中旧缓存(11)
+    const freshRes = await client.getTaxonomyTree('zh-CN', undefined, 'C:\\test\\firefly.db', opts)
+    expect(fetchCount).toBe(2)
+    expect(freshRes?.totalNodes).toBe(99)
   })
 })
 
