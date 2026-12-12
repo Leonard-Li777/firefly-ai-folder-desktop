@@ -121,8 +121,12 @@ Filename: "{app}\firefly-ai-folder.exe"; Description: "{cm:LaunchProgram,{#Strin
 [Code]
 var
   DownloadPage: TDownloadWizardPage;
+  MultiDownloadPage: TOutputProgressWizardPage;
   ActualDownloadUrl: String;
   ExpectedSha256: String;
+  ExpectedFileSize: Int64;
+  MultiDownloadActive: Boolean;
+  MultiDownloadAborted: Boolean;
 
 function IsCN(): Boolean;
 begin
@@ -174,15 +178,17 @@ begin
   begin
     Percent := Integer(Progress * 100 div ProgressMax);
     DownloadPage.SetText(
-      MsgText('正在下载 {#SHORTCUT_NAME} 安装包…', 'Downloading {#SHORTCUT_NAME} installer...'),
-      IntToStr(Percent) + '% (' + FormatSizeMB(Progress) + ' / ' + FormatSizeMB(ProgressMax) + ')'
+      MsgText('正在下载 {#SHORTCUT_NAME} 安装包… ', 'Downloading {#SHORTCUT_NAME} installer... ') +
+      IntToStr(Percent) + '% (' + FormatSizeMB(Progress) + ' / ' + FormatSizeMB(ProgressMax) + ')',
+      ''
     );
   end
   else
   begin
     DownloadPage.SetText(
-      MsgText('正在下载 {#SHORTCUT_NAME} 安装包…', 'Downloading {#SHORTCUT_NAME} installer...'),
-      FormatSizeMB(Progress)
+      MsgText('正在下载 {#SHORTCUT_NAME} 安装包… ', 'Downloading {#SHORTCUT_NAME} installer... ') +
+      FormatSizeMB(Progress),
+      ''
     );
   end;
 end;
@@ -195,12 +201,17 @@ begin
     @OnDownloadProgress
   );
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
+
+  MultiDownloadPage := CreateOutputProgressPage(
+    MsgText('正在多线程下载安装程序', 'Downloading Installer'),
+    MsgText('正在通过 4 线程加速下载最新版 {#SHORTCUT_NAME}，下载期间可正常拖动或取消。', 'Downloading the latest {#SHORTCUT_NAME} with 4 parallel streams. You can move the window or cancel at any time.')
+  );
 end;
 
-// 探测在线清单；命中则覆盖下载地址与期望哈希。整体失败不致命，回退构建期固化配置。
+// 探测在线清单；命中则覆盖下载地址、期望哈希与文件大小。整体失败不致命，回退构建期固化配置。
 function TryFetchManifest(const UrlWithTimestamp: String): Boolean;
 var
-  ManifestFile, OnlineUrl, OnlineHash: String;
+  ManifestFile, OnlineUrl, OnlineHash, OnlineSizeStr: String;
 begin
   Result := False;
   ManifestFile := ExpandConstant('{tmp}\{#MANIFEST_BASENAME}');
@@ -229,11 +240,13 @@ begin
 
   OnlineUrl := GetIniString('Release', 'url', '', ManifestFile);
   OnlineHash := LowerCase(GetIniString('Release', 'sha256', '', ManifestFile));
+  OnlineSizeStr := GetIniString('Release', 'size', '', ManifestFile);
   if (OnlineUrl <> '') and (OnlineHash <> '') then
   begin
     ActualDownloadUrl := OnlineUrl;
     ExpectedSha256 := OnlineHash;
-    Log('命中在线最新发布母包: ' + OnlineUrl + ' (Hash: ' + OnlineHash + ')');
+    ExpectedFileSize := StrToInt64Def(OnlineSizeStr, 0);
+    Log('命中在线最新发布母包: ' + OnlineUrl + ' (Hash: ' + OnlineHash + ', Size: ' + IntToStr(ExpectedFileSize) + ')');
     Result := True;
   end;
 
@@ -311,6 +324,12 @@ function GetExitCodeProcess(hProcess: THandle; var lpExitCode: DWORD): BOOL;
 
 function CloseHandle(hObject: THandle): BOOL;
   external 'CloseHandle@kernel32.dll stdcall';
+
+function TerminateProcess(hProcess: THandle; uExitCode: UINT): BOOL;
+  external 'TerminateProcess@kernel32.dll stdcall';
+
+function GetTickCount(): DWORD;
+  external 'GetTickCount@kernel32.dll stdcall';
 
 function PeekMessageW(var lpMsg: TWinMsg; hWnd: HWND; wMsgFilterMin, wMsgFilterMax, wRemoveMsg: UINT): BOOL;
   external 'PeekMessageW@user32.dll stdcall';
@@ -409,10 +428,317 @@ begin
   DeleteFile(TmpFile);
 end;
 
-// 用户在选盘页点击「安装」后，先进入原生可交互的 DownloadPage 完成在线清单探测、母包下载与流式 SHA-256 校验
+// 格式化实时下载速率（KB/s 或 MB/s），纯整数运算避免浮点类型问题
+function FormatSpeedMBps(const BytesDelta: Int64; const ElapsedMs: DWORD): String;
+var
+  KBps, TenthsMB: Int64;
+begin
+  if (ElapsedMs = 0) or (BytesDelta <= 0) then
+  begin
+    Result := '0.0 MB/s';
+    exit;
+  end;
+  KBps := (BytesDelta * 1000) div (Int64(ElapsedMs) * 1024);
+  if KBps >= 1024 then
+  begin
+    TenthsMB := (KBps * 10) div 1024;
+    Result := Format('%d.%d MB/s', [Integer(TenthsMB div 10), Integer(TenthsMB mod 10)]);
+  end
+  else
+    Result := IntToStr(Integer(KBps)) + ' KB/s';
+end;
+
+procedure CleanupChunkFiles(const TmpDir: String);
+var
+  I: Integer;
+  PartPath: String;
+begin
+  for I := 0 to 3 do
+  begin
+    PartPath := AddBackslash(TmpDir) + 'mother-part-' + IntToStr(I) + '.tmp';
+    if FileExists(PartPath) then
+      DeleteFile(PartPath);
+  end;
+end;
+
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if MultiDownloadActive then
+  begin
+    MultiDownloadAborted := True;
+    Cancel := False;
+    Confirm := False;
+  end;
+end;
+
+// 4 路并发 HTTP Range 分片下载（基于 Windows 10/11 内置 curl.exe + 非阻塞消息泵）：
+// - 单分片带低速超时与自动重试，避免 WinINet 单连接卡死；
+// - 实时汇总 4 路字节数与速率展示在独立进度页（不被文件名覆盖）；
+// - 任何环境不满足（无 curl.exe / 未知大小 / 分片失败）自动回退至原生 TDownloadWizardPage。
+function TryMultiThreadDownload(const Url, DestFile, ExpectedHash: String; const TotalSize: Int64): Boolean;
+var
+  CurlPath, TmpDir, CmdLine, ActualHash, SpeedStr: String;
+  PartFiles: array[0..3] of String;
+  StartOffs, EndOffs, ExpectedSizes: array[0..3] of Int64;
+  HProcs, HThreads: array[0..3] of THandle;
+  Running: array[0..3] of Boolean;
+  Retries: array[0..3] of Integer;
+  ChunkSize, TotalDownloaded, LastBytes, PartSz, FinalSize: Int64;
+  SI: TStartupInfo;
+  PI: TProcessInformation;
+  I, ActiveCount, Percent, Permille, CopyCode: Integer;
+  ExitCode, NowTick, LastUiTick: DWORD;
+  AnyFailed, Launched: Boolean;
+begin
+  Result := False;
+  CurlPath := ExpandConstant('{sys}\curl.exe');
+  if (not FileExists(CurlPath)) or (TotalSize < 8388608) then
+  begin
+    Log('跳过多线程分片下载（curl 不可用或文件大小未知），回退单连接下载');
+    exit;
+  end;
+
+  TmpDir := ExpandConstant('{tmp}');
+  CleanupChunkFiles(TmpDir);
+  ChunkSize := TotalSize div 4;
+  for I := 0 to 3 do
+  begin
+    PartFiles[I] := AddBackslash(TmpDir) + 'mother-part-' + IntToStr(I) + '.tmp';
+    StartOffs[I] := Int64(I) * ChunkSize;
+    if I = 3 then
+      EndOffs[I] := TotalSize - 1
+    else
+      EndOffs[I] := StartOffs[I] + ChunkSize - 1;
+    ExpectedSizes[I] := EndOffs[I] - StartOffs[I] + 1;
+    HProcs[I] := 0;
+    HThreads[I] := 0;
+    Running[I] := False;
+    Retries[I] := 0;
+  end;
+
+  MultiDownloadAborted := False;
+  MultiDownloadActive := True;
+  AnyFailed := False;
+  ActiveCount := 0;
+
+  MultiDownloadPage.SetText(
+    MsgText('正在连接 4 线程加速下载服务器…', 'Connecting 4 parallel download streams...'),
+    '0.0 MB / ' + FormatSizeMB(TotalSize)
+  );
+  MultiDownloadPage.SetProgress(0, 1000);
+  MultiDownloadPage.Show;
+  WizardForm.CancelButton.Enabled := True;
+  try
+    for I := 0 to 3 do
+    begin
+      CmdLine := '"' + CurlPath + '" -f -L -s -S --retry 5 --retry-delay 2 --connect-timeout 15 --speed-limit 10240 --speed-time 20 -r ' +
+        IntToStr(StartOffs[I]) + '-' + IntToStr(EndOffs[I]) + ' -o "' + PartFiles[I] + '" "' + Url + '"';
+      SI.cb := SizeOf(SI);
+      SI.dwFlags := STARTF_USESHOWWINDOW;
+      SI.wShowWindow := SW_HIDE;
+      if CreateProcessW(0, CmdLine, 0, 0, False, 0, 0, 0, SI, PI) then
+      begin
+        HProcs[I] := PI.hProcess;
+        HThreads[I] := PI.hThread;
+        Running[I] := True;
+        ActiveCount := ActiveCount + 1;
+      end
+      else
+      begin
+        Log('启动分片下载进程失败 #' + IntToStr(I));
+        AnyFailed := True;
+      end;
+    end;
+
+    if AnyFailed then
+    begin
+      for I := 0 to 3 do
+      begin
+        if Running[I] then
+        begin
+          TerminateProcess(HProcs[I], 1);
+          CloseHandle(HThreads[I]);
+          CloseHandle(HProcs[I]);
+          Running[I] := False;
+        end;
+      end;
+      CleanupChunkFiles(TmpDir);
+      exit;
+    end;
+
+    LastUiTick := GetTickCount();
+    LastBytes := 0;
+
+    while ActiveCount > 0 do
+    begin
+      PumpWindowMessages();
+      Sleep(40);
+
+      if MultiDownloadAborted then
+      begin
+        for I := 0 to 3 do
+        begin
+          if Running[I] then
+          begin
+            TerminateProcess(HProcs[I], 1);
+            CloseHandle(HThreads[I]);
+            CloseHandle(HProcs[I]);
+            Running[I] := False;
+          end;
+        end;
+        ActiveCount := 0;
+        CleanupChunkFiles(TmpDir);
+        exit;
+      end;
+
+      for I := 0 to 3 do
+      begin
+        if Running[I] and (WaitForSingleObject(HProcs[I], 0) <> WAIT_TIMEOUT) then
+        begin
+          ExitCode := 1;
+          GetExitCodeProcess(HProcs[I], ExitCode);
+          CloseHandle(HThreads[I]);
+          CloseHandle(HProcs[I]);
+          HProcs[I] := 0;
+          HThreads[I] := 0;
+          Running[I] := False;
+          ActiveCount := ActiveCount - 1;
+
+          PartSz := 0;
+          if (ExitCode <> 0) or (not FileSize64(PartFiles[I], PartSz)) or (PartSz <> ExpectedSizes[I]) then
+          begin
+            if Retries[I] < 2 then
+            begin
+              Retries[I] := Retries[I] + 1;
+              Log('分片 #' + IntToStr(I) + ' 异常 (code=' + IntToStr(Integer(ExitCode)) + ', size=' + IntToStr(PartSz) + '/' + IntToStr(ExpectedSizes[I]) + ')，重试第 ' + IntToStr(Retries[I]) + ' 次');
+              DeleteFile(PartFiles[I]);
+              CmdLine := '"' + CurlPath + '" -f -L -s -S --retry 5 --retry-delay 2 --connect-timeout 15 --speed-limit 10240 --speed-time 20 -r ' +
+                IntToStr(StartOffs[I]) + '-' + IntToStr(EndOffs[I]) + ' -o "' + PartFiles[I] + '" "' + Url + '"';
+              SI.cb := SizeOf(SI);
+              SI.dwFlags := STARTF_USESHOWWINDOW;
+              SI.wShowWindow := SW_HIDE;
+              Launched := CreateProcessW(0, CmdLine, 0, 0, False, 0, 0, 0, SI, PI);
+              if Launched then
+              begin
+                HProcs[I] := PI.hProcess;
+                HThreads[I] := PI.hThread;
+                Running[I] := True;
+                ActiveCount := ActiveCount + 1;
+              end
+              else
+                AnyFailed := True;
+            end
+            else
+            begin
+              Log('分片 #' + IntToStr(I) + ' 重试耗尽，回退单连接下载');
+              AnyFailed := True;
+            end;
+          end;
+        end;
+      end;
+
+      if AnyFailed then
+      begin
+        for I := 0 to 3 do
+        begin
+          if Running[I] then
+          begin
+            TerminateProcess(HProcs[I], 1);
+            CloseHandle(HThreads[I]);
+            CloseHandle(HProcs[I]);
+            Running[I] := False;
+          end;
+        end;
+        ActiveCount := 0;
+        CleanupChunkFiles(TmpDir);
+        exit;
+      end;
+
+      NowTick := GetTickCount();
+      if NowTick - LastUiTick >= 250 then
+      begin
+        TotalDownloaded := 0;
+        for I := 0 to 3 do
+        begin
+          PartSz := 0;
+          if FileSize64(PartFiles[I], PartSz) then
+            TotalDownloaded := TotalDownloaded + PartSz;
+        end;
+        if TotalDownloaded > TotalSize then
+          TotalDownloaded := TotalSize;
+        Percent := Integer(TotalDownloaded * 100 div TotalSize);
+        Permille := Integer(TotalDownloaded * 1000 div TotalSize);
+        SpeedStr := FormatSpeedMBps(TotalDownloaded - LastBytes, NowTick - LastUiTick);
+        MultiDownloadPage.SetProgress(Permille, 1000);
+        MultiDownloadPage.SetText(
+          MsgText('正在 4 线程加速下载 {#SHORTCUT_NAME} 安装包… ', 'Downloading {#SHORTCUT_NAME} installer (4 streams)... ') + IntToStr(Percent) + '%',
+          FormatSizeMB(TotalDownloaded) + ' / ' + FormatSizeMB(TotalSize) + '   (' + SpeedStr + ')'
+        );
+        LastBytes := TotalDownloaded;
+        LastUiTick := NowTick;
+      end;
+    end;
+
+    MultiDownloadPage.SetProgress(1000, 1000);
+    MultiDownloadPage.SetText(
+      MsgText('正在合并安装包分片…', 'Assembling installer chunks...'),
+      FormatSizeMB(TotalSize)
+    );
+    PumpWindowMessages();
+
+    DeleteFile(DestFile);
+    CopyCode := -1;
+    if (not ExecSilentResponsive(
+      ExpandConstant('{cmd}'),
+      '/C copy /B "' + PartFiles[0] + '"+"' + PartFiles[1] + '"+"' + PartFiles[2] + '"+"' + PartFiles[3] + '" "' + DestFile + '"',
+      CopyCode
+    )) or (CopyCode <> 0) then
+    begin
+      Log('合并分片失败 (code=' + IntToStr(CopyCode) + ')，回退单连接下载');
+      DeleteFile(DestFile);
+      CleanupChunkFiles(TmpDir);
+      exit;
+    end;
+
+    CleanupChunkFiles(TmpDir);
+
+    FinalSize := 0;
+    if (not FileSize64(DestFile, FinalSize)) or (FinalSize <> TotalSize) then
+    begin
+      Log('合并后文件大小不匹配: ' + IntToStr(FinalSize) + ' vs ' + IntToStr(TotalSize));
+      DeleteFile(DestFile);
+      exit;
+    end;
+
+    if ExpectedHash <> '' then
+    begin
+      MultiDownloadPage.SetText(
+        MsgText('正在校验安装包完整性 (SHA-256)…', 'Verifying installer integrity (SHA-256)...'),
+        FormatSizeMB(TotalSize)
+      );
+      PumpWindowMessages();
+      ActualHash := GetSHA256OfFile(DestFile);
+      if CompareText(ActualHash, ExpectedHash) <> 0 then
+      begin
+        Log('多线程下载 SHA-256 校验不匹配: actual=' + ActualHash + ' expected=' + ExpectedHash);
+        DeleteFile(DestFile);
+        exit;
+      end;
+    end;
+
+    Log('4 线程分片下载与完整性校验通过: ' + DestFile);
+    Result := True;
+  finally
+    MultiDownloadActive := False;
+    MultiDownloadPage.Hide;
+  end;
+end;
+
+// 用户在选盘页点击「安装」后，先探测在线清单，优先走 4 线程分片加速下载，不满足条件则回退原生单连接下载
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   DownloadedFile, ManifestUrl, CacheBust, ErrMsg: String;
+  MultiOk: Boolean;
 begin
   Result := True;
   if CurPageID <> wpSelectDir then
@@ -420,6 +746,7 @@ begin
 
   ActualDownloadUrl := '{#FALLBACK_DOWNLOAD_URL}';
   ExpectedSha256 := LowerCase('{#FALLBACK_SHA256}');
+  ExpectedFileSize := 0;
   CacheBust := GetDateTimeString('yyyymmddhhnnss', #0, #0);
   if Pos('?', '{#MANIFEST_URL}') > 0 then
     ManifestUrl := '{#MANIFEST_URL}' + '&_t=' + CacheBust
@@ -429,18 +756,46 @@ begin
   DownloadedFile := ExpandConstant('{tmp}\{#MOTHER_BASENAME}');
   DeleteFile(DownloadedFile);
 
+  // 1. 探测在线最新版本清单
   DownloadPage.Show;
   try
     try
       Log('正在探测最新发布清单: ' + ManifestUrl);
       TryFetchManifest(ManifestUrl);
+    except
+      if DownloadPage.AbortedByUser or (GetExceptionMessage = 'USER_ABORTED') then
+      begin
+        Log('用户主动取消了清单探测');
+        Result := False;
+        exit;
+      end;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
 
+  // 2. 优先尝试 4 线程并发分片下载（内置低速超时重试与实时速率显示）
+  MultiOk := TryMultiThreadDownload(ActualDownloadUrl, DownloadedFile, ExpectedSha256, ExpectedFileSize);
+  if MultiOk then
+    exit;
+
+  if MultiDownloadAborted then
+  begin
+    Log('用户主动取消了多线程下载');
+    Result := False;
+    exit;
+  end;
+
+  // 3. 回退到 Inno Setup 原生 TDownloadWizardPage 单连接下载（兼容无 curl 或企业代理认证环境）
+  DeleteFile(DownloadedFile);
+  DownloadPage.Show;
+  try
+    try
       DownloadPage.Clear;
       DownloadPage.SetText(
         MsgText('正在连接下载服务器…', 'Connecting to download server...'),
         ''
       );
-      // TDownloadWizardPage 原生支持流式下载 + 同步 SHA-256 校验，无需下载后再阻塞 UI 线程二次扫描
       DownloadPage.Add(ActualDownloadUrl, '{#MOTHER_BASENAME}', ExpectedSha256);
       DownloadPage.Download;
 
@@ -456,7 +811,7 @@ begin
         exit;
       end;
 
-      Log('母包下载与完整性校验通过: ' + DownloadedFile);
+      Log('母包单连接下载与完整性校验通过: ' + DownloadedFile);
     except
       DeleteFile(DownloadedFile);
       if DownloadPage.AbortedByUser or (GetExceptionMessage = 'USER_ABORTED') then
@@ -562,7 +917,8 @@ end;
 
 procedure DeinitializeSetup();
 begin
-  // 用户中途取消时，确保清理临时下载残片
+  // 用户中途取消时，确保清理临时下载残片与分片文件
+  CleanupChunkFiles(ExpandConstant('{tmp}'));
   if FileExists(ExpandConstant('{tmp}\{#MOTHER_BASENAME}')) then
     DeleteFile(ExpandConstant('{tmp}\{#MOTHER_BASENAME}'));
   if FileExists(ExpandConstant('{tmp}\{#MANIFEST_BASENAME}')) then
