@@ -450,7 +450,11 @@ export async function handleFileAndOrganizeRoute(
             const db = databaseService.db
             if (!db) throw new Error('[AISkillAPI] 数据库未初始化，无法执行标签树查询')
             const tagTreeQuery = new TagTreeQuery(db)
-            await tagTreeQuery.getFilteredFilesPaged(params)
+            try {
+              await tagTreeQuery.getFilteredFilesPaged(params)
+            } finally {
+              tagTreeQuery.dispose()
+            }
           }
           await channel.sendEvent('done', { isSettled: true })
         } catch (err: any) {
@@ -485,7 +489,11 @@ export async function handleFileAndOrganizeRoute(
             const db = databaseService.db
             if (!db) throw new Error('[AISkillAPI] 数据库未初始化，无法执行标签树查询')
             const tagTreeQuery = new TagTreeQuery(db)
-            return await tagTreeQuery.getFilteredFilesPaged(params)
+            try {
+              return await tagTreeQuery.getFilteredFilesPaged(params)
+            } finally {
+              tagTreeQuery.dispose()
+            }
           }
         })()
 
@@ -567,8 +575,10 @@ export async function handleFileAndOrganizeRoute(
 
     if (!organizeRealDirectoryService) throw new Error('Organize service not ready')
 
-    const { systemPrompt, userPrompt } =
-      await organizeRealDirectoryService.buildOrganizePrompts(ws.path, userInstruction)
+    const { systemPrompt, userPrompt } = await organizeRealDirectoryService.buildOrganizePrompts(
+      ws.path,
+      userInstruction
+    )
 
     const fileCount = await databaseService.countAnalyzedFilesByWorkspace(workspaceId)
 

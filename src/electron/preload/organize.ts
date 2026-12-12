@@ -65,6 +65,9 @@ export const organizeApi = {
   getEffectiveDirectoryConfig: (dirPath: string): Promise<any> =>
     ipcRenderer.invoke('get-effective-directory-config', dirPath),
 
+  resolveTagDisplayNames: (codes: string[], locale?: string): Promise<Record<string, string>> =>
+    ipcRenderer.invoke('resolve-tag-display-names', codes, locale),
+
   // 多虚拟目录相关
   virtualDirectory: {
     list: (workspaceIdOrPath: number | string, options?: { includeDrafts?: boolean }) =>

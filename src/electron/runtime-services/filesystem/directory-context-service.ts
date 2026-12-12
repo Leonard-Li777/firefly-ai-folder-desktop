@@ -660,7 +660,8 @@ export class DirectoryContextService {
            LIMIT 1`
         )
         .get(directoryPath) as
-        { id: number; context_analysis: string | null; is_corrupt: number } | undefined
+        | { id: number; context_analysis: string | null; is_corrupt: number }
+        | undefined
 
       if (existingRow?.is_corrupt === 1) {
         logger.warn(
@@ -714,7 +715,36 @@ export class DirectoryContextService {
         const trimmedTemplate = updates.namingTemplate.trim()
         let normalizedTemplate = ''
         if (trimmedTemplate) {
-          const check = validateNamingTemplateField(trimmedTemplate)
+          let check = validateNamingTemplateField(trimmedTemplate)
+          if (!check.valid && check.errorCode === 'TEMPLATE_UNKNOWN_TAG_DIMENSION' && this.db) {
+            // 若用户输入了非静态字典覆盖的 tag_aliases 多语言维度译名，反查 tag_aliases 还原为受控 code 后再校验
+            const resolvedFromAliases = trimmedTemplate.replace(
+              /\{TAG:([^}]+)\}/g,
+              (full, rawKey: string) => {
+                const key = rawKey.trim()
+                if (!key) return full
+                try {
+                  const row = this.db
+                    .prepare(
+                      `SELECT tag_code FROM tag_aliases
+                       WHERE lower(lemma) = lower(?)
+                       ORDER BY is_canonical DESC
+                       LIMIT 1`
+                    )
+                    .get(key) as { tag_code?: string } | undefined
+                  if (row?.tag_code) {
+                    return `{TAG:${row.tag_code}}`
+                  }
+                } catch {
+                  // tag_aliases 查询异常时保持原样交由校验器拦截
+                }
+                return full
+              }
+            )
+            if (resolvedFromAliases !== trimmedTemplate) {
+              check = validateNamingTemplateField(resolvedFromAliases)
+            }
+          }
           if (!check.valid) {
             throw new Error(`Invalid namingTemplate: ${check.errorCode || 'INVALID_TEMPLATE'}`)
           }
@@ -925,7 +955,8 @@ export class DirectoryContextService {
               'SELECT naming_pattern, naming_template FROM local_workflows WHERE id = ? LIMIT 1'
             )
             .get(workflowId) as
-            { naming_pattern?: string | null; naming_template?: string | null } | undefined
+            | { naming_pattern?: string | null; naming_template?: string | null }
+            | undefined
           if (wfRow) {
             if (!namingPattern && wfRow.naming_pattern?.trim()) {
               namingPattern = wfRow.naming_pattern.trim()

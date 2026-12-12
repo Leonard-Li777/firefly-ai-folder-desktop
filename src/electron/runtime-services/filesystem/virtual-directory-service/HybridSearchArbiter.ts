@@ -366,6 +366,11 @@ export class HybridSearchArbiter {
   /** 定时器句柄（可 clear；生产为 setInterval 的 Timeout，测试为注入的假定时器） */
   private pinyinReconcileTimer: { clear: () => void } | null = null
 
+  /** 判断绑定的 better-sqlite3 连接是否已关闭（兼容单测未定义 open 字段的 mock 对象） */
+  private isDbClosed(): boolean {
+    return !this.db || ('open' in this.db && this.db.open === false)
+  }
+
   /**
    * [J-09] 拼音索引 reconciler tick：30s 节流**只挂起空闲任务**，搜索路径零同步写。
    *
@@ -375,6 +380,11 @@ export class HybridSearchArbiter {
    * 只有只读探测到 pending / 历史缺口时才挂起空闲片（"有待补写数据才挂起"）。
    */
   private reconcilePinyinIndexTick(): void {
+    // 连接已关闭（如语言/区域重载或退出关库）时自动销毁定时器与待执行空闲任务，避免反复在已关闭连接上探库
+    if (this.isDbClosed()) {
+      this.dispose()
+      return
+    }
     const now = Date.now()
     if (
       now - HybridSearchArbiter.lastPinyinReconcileAt <
@@ -389,6 +399,10 @@ export class HybridSearchArbiter {
       'db:j09:pinyin-reconcile',
       () => {
         this.pinyinIdleHandle = null
+        if (this.isDbClosed()) {
+          this.dispose()
+          return
+        }
         try {
           const dao = this.getFileDao()
           if (!dao.hasPinyinBacklog()) return

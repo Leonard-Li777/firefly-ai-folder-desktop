@@ -3,14 +3,13 @@ import Database from 'better-sqlite3'
 import path from 'node:path'
 import { EventEmitter } from 'node:events'
 
-const { mockLoggerWarn, mockLoggerDebug, mockEmitRuntimeContextChange, mockTranscribe } = vi.hoisted(
-  () => ({
+const { mockLoggerWarn, mockLoggerDebug, mockEmitRuntimeContextChange, mockTranscribe } =
+  vi.hoisted(() => ({
     mockLoggerWarn: vi.fn(),
     mockLoggerDebug: vi.fn(),
     mockEmitRuntimeContextChange: vi.fn(),
     mockTranscribe: vi.fn()
-  })
-)
+  }))
 
 vi.mock('electron-conf', () => ({
   Conf: class MockConf {
@@ -100,6 +99,7 @@ import { AISkillApiService } from '../../../ai-skill-api-service'
 import { QueueManager } from '../../../analysis-queue-service/queue-manager'
 import { UserTierService } from '../../../user-tier/user-tier-service'
 import { HybridSearchArbiter } from '../../../filesystem/virtual-directory-service/HybridSearchArbiter'
+import { FileDao } from '../../dao/file-dao'
 
 describe('Ticket 05 Runtime Fixes (#23, #27, #32, #61, #77, #79, #92, #120)', () => {
   beforeEach(() => {
@@ -304,7 +304,9 @@ describe('Ticket 05 Runtime Fixes (#23, #27, #32, #61, #77, #79, #92, #120)', ()
 
       // #32: 孤儿文件的 raw_smart_name / canonical_text / ocr / asr 均被清空
       const orphanFile = db
-        .prepare(`SELECT raw_smart_name, canonical_text, description FROM files WHERE file_fingerprint = 'fp-orphan'`)
+        .prepare(
+          `SELECT raw_smart_name, canonical_text, description FROM files WHERE file_fingerprint = 'fp-orphan'`
+        )
         .get() as any
       expect(orphanFile.raw_smart_name).toBeNull()
       expect(orphanFile.canonical_text).toBeNull()
@@ -319,7 +321,9 @@ describe('Ticket 05 Runtime Fixes (#23, #27, #32, #61, #77, #79, #92, #120)', ()
 
       // #77: 共享文件在 dirIdSet 内存过滤下未被当作孤儿，全局摘要保留，仅目标目录 is_analyzed=0
       const sharedFile = db
-        .prepare(`SELECT raw_smart_name, canonical_text FROM files WHERE file_fingerprint = 'fp-shared'`)
+        .prepare(
+          `SELECT raw_smart_name, canonical_text FROM files WHERE file_fingerprint = 'fp-shared'`
+        )
         .get() as any
       expect(sharedFile.raw_smart_name).toBe('raw_smart')
       expect(sharedFile.canonical_text).toBe('canon_text')
@@ -470,5 +474,54 @@ describe('Ticket 05 Runtime Fixes (#23, #27, #32, #61, #77, #79, #92, #120)', ()
 
     expect(mockDao.syncPinyinPendingBatch).toHaveBeenCalledWith(50)
     expect(mockDao.syncPinyinIndexDirty).toHaveBeenCalledWith(50)
+  })
+
+  it('关闭数据库连接后 HybridSearchArbiter reconciler 自动销毁且 FileDao 拼音探测不抛错', async () => {
+    const clearTimer = vi.fn()
+    let scheduledTask: (() => void) | null = null
+    const mockIdleScheduler = {
+      runWhenIdle: vi.fn((_name: string, fn: () => void) => {
+        scheduledTask = fn
+        return { cancel: vi.fn() }
+      })
+    }
+    const mockDao = {
+      hasPinyinBacklog: vi.fn(() => true),
+      syncPinyinPendingBatch: vi.fn(() => 0),
+      syncPinyinIndexDirty: vi.fn(() => 0)
+    }
+
+    const fakeDb = { open: true }
+    const arbiter = new HybridSearchArbiter(fakeDb as any, {
+      enablePinyinReconcileTimer: true,
+      pinyinReconcileTimerFactory: () => ({ clear: clearTimer }),
+      idleScheduler: mockIdleScheduler
+    }) as any
+    arbiter.fileDaoInstance = mockDao
+    ;(HybridSearchArbiter as any).lastPinyinReconcileAt = 0
+
+    // 场景 1：排队后、空闲片执行前关库 -> 空闲回调自动 dispose，不调用 hasPinyinBacklog
+    arbiter.reconcilePinyinIndexTick()
+    expect(scheduledTask).toBeTypeOf('function')
+    fakeDb.open = false
+    scheduledTask!()
+    expect(clearTimer).toHaveBeenCalledTimes(1)
+    expect(mockDao.hasPinyinBacklog).not.toHaveBeenCalled()
+
+    // 场景 2：关库后再触发 tick -> 直接早退不挂空闲任务
+    mockIdleScheduler.runWhenIdle.mockClear()
+    ;(HybridSearchArbiter as any).lastPinyinReconcileAt = 0
+    arbiter.reconcilePinyinIndexTick()
+    expect(mockIdleScheduler.runWhenIdle).not.toHaveBeenCalled()
+
+    // 场景 3：真实 better-sqlite3 连接关闭后 FileDao.hasPinyinBacklog / syncPinyin* 安全返回
+    const memDb = new Database(':memory:')
+    const dao = new FileDao(memDb)
+    memDb.close()
+    expect(dao.hasPinyinBacklog()).toBe(false)
+    expect(dao.countPinyinIndexRows()).toBe(0)
+    expect(dao.syncPinyinPendingBatch(50)).toBe(0)
+    expect(dao.syncPinyinIndexDirty(50)).toBe(0)
+    expect(dao.syncPinyinIndexBackfill(100)).toBe(0)
   })
 })
