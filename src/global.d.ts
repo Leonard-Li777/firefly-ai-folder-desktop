@@ -37,4 +37,7 @@ declare module 'react-window' {
   export const FixedSizeGrid: any
 }
 
+/** posthog-js 离线录屏扩展无内置 .d.ts，显式声明以支持静态副作用导入 */
+declare module 'posthog-js/dist/posthog-recorder' {}
+
 export {}
