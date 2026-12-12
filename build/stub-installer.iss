@@ -494,7 +494,7 @@ var
   NumChunks, MaxWorkers, ActiveWorkers, DoneChunks, I, W, C, NextChunk, Percent, Permille: Integer;
   ExitCode, NowTick, LastUiTick, LastSpeedTick: DWORD;
   AnyFailed: Boolean;
-  DestStream, SrcStream: TFileStream;
+  ChunkBuf: AnsiString;
 begin
   Result := False;
   CurlPath := ExpandConstant('{sys}\curl.exe');
@@ -711,7 +711,7 @@ begin
       exit;
     end;
 
-    // 4. 使用原生 TFileStream 顺序合并所有 16 MB 分片（无命令行长度限制，每片之间泵消息保持响应）
+    // 4. 逐片二进制追加合并所有 16 MB 分片（AnsiString 零编码转换、无命令行长度限制、每片间泵消息保持响应）
     MultiDownloadPage.SetProgress(1000, 1000);
     MultiDownloadPage.SetText(
       MsgText('正在合并安装包分片…', 'Assembling installer chunks...'),
@@ -720,29 +720,21 @@ begin
     PumpWindowMessages();
 
     DeleteFile(DestFile);
-    try
-      DestStream := TFileStream.Create(DestFile, fmCreate);
-      try
-        for I := 0 to NumChunks - 1 do
-        begin
-          PartPath := ChunkPartPath(TmpDir, I);
-          SrcStream := TFileStream.Create(PartPath, fmOpenRead or fmShareDenyWrite);
-          try
-            DestStream.CopyFrom(SrcStream, 0);
-          finally
-            SrcStream.Free;
-          end;
-          DeleteFile(PartPath);
-          PumpWindowMessages();
-        end;
-      finally
-        DestStream.Free;
+    for I := 0 to NumChunks - 1 do
+    begin
+      PartPath := ChunkPartPath(TmpDir, I);
+      ChunkBuf := '';
+      if (not LoadStringFromFile(PartPath, ChunkBuf)) or (not SaveStringToFile(DestFile, ChunkBuf, I > 0)) then
+      begin
+        Log('合并分片失败 #' + IntToStr(I));
+        ChunkBuf := '';
+        DeleteFile(DestFile);
+        CleanupChunkFiles(TmpDir);
+        exit;
       end;
-    except
-      Log('TFileStream 合并分片异常: ' + GetExceptionMessage);
-      DeleteFile(DestFile);
-      CleanupChunkFiles(TmpDir);
-      exit;
+      ChunkBuf := '';
+      DeleteFile(PartPath);
+      PumpWindowMessages();
     end;
 
     CleanupChunkFiles(TmpDir);
