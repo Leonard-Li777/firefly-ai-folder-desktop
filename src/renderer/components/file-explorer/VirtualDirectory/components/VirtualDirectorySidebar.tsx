@@ -24,6 +24,7 @@ export interface VirtualDirectorySidebarProps {
   isExportMode: boolean
   currentWorkspaceDirectory: WorkspaceDirectory | null
   dimensionGroups: DimensionGroup[]
+  pathCountMap?: Record<string, number>
   isDimensionLoading: boolean
   /** 分类维度标签筛选是否正在加载（驱动当前点击标签行 0ms 小转圈） */
   isTagFiltering?: boolean
@@ -68,6 +69,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
     isExportMode,
     currentWorkspaceDirectory,
     dimensionGroups,
+    pathCountMap,
     isDimensionLoading,
     isTagFiltering = false,
     unionMode,
@@ -310,12 +312,24 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                 </div>
               ) : (
                 <DimensionTreeSidebar
+                  key={`vdir-dim-${selectedId ?? 'ws'}`}
                   dimensionGroups={dimensionGroups}
+                  pathCountMap={pathCountMap}
                   showEmptyTags={false}
                   isExportMode={isExportMode || vdirMultiSelectMode}
                   showSelectAll={isExportMode || vdirMultiSelectMode}
-                  storageKey={isExportMode ? 'vdir_export' : 'vdir'}
+                  storageKey={
+                    selectedId
+                      ? `${isExportMode ? 'vdir_export' : 'vdir'}_vd_${selectedId}`
+                      : isExportMode
+                        ? 'vdir_export'
+                        : 'vdir'
+                  }
                   workspacePath={currentWorkspaceDirectory?.path}
+                  workspaceId={
+                    (currentWorkspaceDirectory as any)?.workspace_id ??
+                    currentWorkspaceDirectory?.id
+                  }
                   onSelectionChange={onSelectionChange}
                   onModeChange={onModeChange}
                   onTagClick={onTagClick}

@@ -41,6 +41,8 @@ export const useVirtualDirectory = () => {
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([])
   const [isDimensionLoading, setIsDimensionLoading] = useState(false)
   const dimensionLoadSeqRef = useRef(0)
+  const lastDimensionScopeKeyRef = useRef<string | null>(null)
+  const lastDimensionTreeRevRef = useRef<number>(0)
   const vdirListSeqRef = useRef(0)
   const treeLoadSeqRef = useRef(0)
   const configLanguage = useSettingsStore(s => s.config.language)
@@ -220,6 +222,8 @@ export const useVirtualDirectory = () => {
       setSelectedFileListFiles([])
       lastSelectedFileRef.current = null
       setExpandedKeys(new Set())
+      lastDimensionScopeKeyRef.current = null
+      lastDimensionTreeRevRef.current = 0
       setDimensionGroups([])
       setPathCountMap(undefined)
       setSelectedTags([])
@@ -305,37 +309,56 @@ export const useVirtualDirectory = () => {
     lastSelectedFileRef.current = null
   }, [selectedId])
 
-  const loadVdirDimensions = useCallback(async () => {
-    const seq = ++dimensionLoadSeqRef.current
-    if (!selectedId && !currentWorkspaceDirectory?.path) {
-      setDimensionGroups([])
-      setPathCountMap(undefined)
-      setIsDimensionLoading(false)
-      return
-    }
-    setIsDimensionLoading(true)
-    try {
-      const wsId =
-        (currentWorkspaceDirectory as any)?.workspace_id ?? (currentWorkspaceDirectory as any)?.id
-      const res = await window.electronAPI.analyzedDirectory.getDimensionGroups({
-        virtualDirectoryId: selectedId || undefined,
-        workspaceDirectoryPath: !selectedId ? currentWorkspaceDirectory?.path : undefined,
-        ...(wsId !== undefined ? { workspaceId: wsId } : {}),
-        language: currentLanguage,
-        removeEmptyTags: false
-      })
-      if (seq !== dimensionLoadSeqRef.current) return
-      setDimensionGroups(res.groups)
-      setPathCountMap(res.pathCountMap)
-    } catch (e) {
-      if (seq !== dimensionLoadSeqRef.current) return
-      logger.error(LogCategory.VIRTUAL_DIRECTORY, '获取虚拟目录维度组失败:', e)
-    } finally {
-      if (seq === dimensionLoadSeqRef.current) {
+  const loadVdirDimensions = useCallback(
+    async (options?: { forceRefresh?: boolean }) => {
+      const seq = ++dimensionLoadSeqRef.current
+      if (!selectedId && !currentWorkspaceDirectory?.path) {
+        lastDimensionScopeKeyRef.current = null
+        lastDimensionTreeRevRef.current = 0
+        setDimensionGroups([])
+        setPathCountMap(undefined)
         setIsDimensionLoading(false)
+        return
       }
-    }
-  }, [selectedId, currentWorkspaceDirectory?.path, currentLanguage])
+      setIsDimensionLoading(true)
+      try {
+        const wsId =
+          (currentWorkspaceDirectory as any)?.workspace_id ?? (currentWorkspaceDirectory as any)?.id
+        const res = await window.electronAPI.analyzedDirectory.getDimensionGroups({
+          virtualDirectoryId: selectedId || undefined,
+          workspaceDirectoryPath: !selectedId ? currentWorkspaceDirectory?.path : undefined,
+          ...(wsId !== undefined ? { workspaceId: wsId } : {}),
+          language: currentLanguage,
+          removeEmptyTags: false,
+          ...(options?.forceRefresh ? { forceRefresh: true } : {})
+        })
+        if (seq !== dimensionLoadSeqRef.current) return
+        lastDimensionScopeKeyRef.current = res.scopeKey ?? null
+        lastDimensionTreeRevRef.current = typeof res.treeRev === 'number' ? res.treeRev : 0
+        setDimensionGroups(res.groups)
+        setPathCountMap(res.pathCountMap)
+      } catch (e) {
+        if (seq !== dimensionLoadSeqRef.current) return
+        logger.error(LogCategory.VIRTUAL_DIRECTORY, '获取虚拟目录维度组失败:', e)
+      } finally {
+        if (seq === dimensionLoadSeqRef.current) {
+          setIsDimensionLoading(false)
+        }
+      }
+    },
+    [selectedId, currentWorkspaceDirectory?.path, currentLanguage]
+  )
+
+  // 切换虚拟目录时立即清空旧目录的选中态与维度树快照锚点，必须在触发新维度查询的 effect 之前执行
+  useEffect(() => {
+    dimensionLoadSeqRef.current += 1
+    lastDimensionScopeKeyRef.current = null
+    lastDimensionTreeRevRef.current = 0
+    setSelectedTags([])
+    setFilteredFilesByTags([])
+    setDimensionGroups([])
+    setPathCountMap(undefined)
+  }, [selectedId])
 
   useEffect(() => {
     if (staleSelectedIdRef.current !== null) {
@@ -349,6 +372,53 @@ export const useVirtualDirectory = () => {
     }
   }, [selectedId, currentWorkspaceDirectory?.path, vdirSidebarTab, loadVdirDimensions])
 
+  // 订阅主进程异步推送的维度树全量/局部补丁（SWR 过期快照后台重建回推），
+  // 防止虚拟目录文件变动后命中旧快照并永久冻结在过期的分类维度树上
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.analyzedDirectory?.onDimensionGroupsPatched?.(patch => {
+      if (!patch || !patch.scopeKey) return
+      if (
+        !lastDimensionScopeKeyRef.current ||
+        patch.scopeKey !== lastDimensionScopeKeyRef.current
+      ) {
+        return
+      }
+      if (patch.treeRev < lastDimensionTreeRevRef.current) {
+        return
+      }
+      lastDimensionTreeRevRef.current = patch.treeRev
+
+      if (patch.patchMode === 'pan_groups_only') {
+        if (Array.isArray(patch.groups) && patch.groups.length > 0) {
+          const patchByCode = new Map<string, any>()
+          const patchById = new Map<number, any>()
+          for (const pg of patch.groups) {
+            if (pg.code) patchByCode.set(pg.code, pg)
+            if (typeof pg.id === 'number') patchById.set(pg.id, pg)
+          }
+          setDimensionGroups(prev =>
+            prev.length > 0
+              ? prev.map(g => {
+                  if (g.code && patchByCode.has(g.code)) return patchByCode.get(g.code)
+                  if (typeof g.id === 'number' && patchById.has(g.id)) return patchById.get(g.id)
+                  return g
+                })
+              : patch.groups
+          )
+        }
+      } else if (Array.isArray(patch.groups)) {
+        setDimensionGroups(patch.groups)
+      }
+
+      if (patch.pathCountMap) {
+        setPathCountMap(patch.pathCountMap)
+      }
+    })
+    return () => {
+      if (unsubscribe) unsubscribe()
+    }
+  }, [])
+
   useEffect(() => {
     const handleVDirUpdate = (e: any) => {
       loadVDirs()
@@ -361,10 +431,6 @@ export const useVirtualDirectory = () => {
       window.removeEventListener('vdir:updated', handleVDirUpdate)
     }
   }, [loadVDirs])
-
-  useEffect(() => {
-    setSelectedTags([])
-  }, [selectedId])
 
   // 跨模式重置：从普通虚拟目录模式进入导出模式时，彻底清空旧选中态，防止历史残留污染导出预览
   const prevIsExportModeRef = useRef(isExportMode)
@@ -439,7 +505,7 @@ export const useVirtualDirectory = () => {
       timer = setTimeout(() => {
         timer = null
         if (selectedId && vdirSidebarTab === 'dimensions') {
-          loadVdirDimensions()
+          loadVdirDimensions({ forceRefresh: true })
         }
         if (selectedId && selectedTags.length > 0) {
           loadFilteredFilesByTags()
@@ -488,14 +554,17 @@ export const useVirtualDirectory = () => {
   useEffect(() => {
     const handleIncrementalUpdated = async () => {
       await loadVDirs()
-      // selectedId 在增量整理中未改变（同一虚拟目录），需要显式刷新树快照
+      // selectedId 在增量整理中未改变（同一虚拟目录），需要显式刷新树快照与分类维度
       await loadTree()
+      if (vdirSidebarTab === 'dimensions') {
+        await loadVdirDimensions({ forceRefresh: true })
+      }
     }
     window.addEventListener('vdir:incremental-updated', handleIncrementalUpdated)
     return () => {
       window.removeEventListener('vdir:incremental-updated', handleIncrementalUpdated)
     }
-  }, [loadVDirs, loadTree])
+  }, [loadVDirs, loadTree, vdirSidebarTab, loadVdirDimensions])
 
   const handleRename = useCallback(
     async (id: number, newName: string) => {
@@ -932,6 +1001,7 @@ export const useVirtualDirectory = () => {
     vdirSidebarTab,
     setVdirSidebarTab,
     dimensionGroups,
+    pathCountMap,
     selectedTags,
     setSelectedTags,
     isDimensionLoading,

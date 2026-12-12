@@ -171,6 +171,7 @@ export const useExportLogic = ({
     exportSuccessCount,
     setExportSuccessCount,
     exportFailedOperations,
+    setExportFailedOperations,
     handleRetryWithCopy,
     handleExportPhysical,
     executeExportReal
