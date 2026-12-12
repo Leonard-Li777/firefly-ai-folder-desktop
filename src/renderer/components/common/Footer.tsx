@@ -33,7 +33,7 @@ import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateSta
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
 import { FooterSecondaryBanner } from '@/renderer/components/common/FooterSecondaryBanner'
-import { getDevBuildLabel, pickFriendlyErrorText } from './footer-display-helpers'
+import { pickFriendlyErrorText } from './footer-display-helpers'
 
 /**
  * 应用底部状态栏组件
@@ -947,22 +947,6 @@ export function Footer() {
           <EnergyTransparencyBadge />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <span className="text-xs text-muted-foreground opacity-50 pr-2">v{__APP_VERSION__}</span>
-          {__IS_DEV__ &&
-            (() => {
-              const devBuildLabel = getDevBuildLabel(t)
-              return (
-                <>
-                  <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-                  {/* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */}
-                  <span
-                    className="text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap max-w-[200px] truncate inline-block align-middle"
-                    title={`${t('开发模式标识：区域 - 环境 - 分支')} (${devBuildLabel})`}
-                  >
-                    {devBuildLabel}
-                  </span>
-                </>
-              )
-            })()}
           <FooterPluginInstallStatus />
           <FooterUpdateStatus nextVersion={nextVersion} activeRegion={regionState.activeRegion} />
         </div>

@@ -29,6 +29,7 @@ import { computeLocalEffectiveConfig } from '../../lib/workspace-policy/workspac
 import { LayoutActionSlot, LayoutSwitcherButtons, PAGE_IDS, PageId } from './layout-switcher'
 import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
+import { getDevBuildLabel } from '../common/footer-display-helpers'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -763,7 +764,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   {/* 左侧：切换工作区专区 */}
                   <div className="w-full sm:w-[250px] flex-shrink-0 flex flex-col bg-[var(--surface-sidebar)]">
                     {/* 左栏标头 */}
-                    <div className="flex items-center justify-between px-3 pt-3 pb-2">
+                    <div className="flex items-center justify-between px-3 pt-3 pb-2 shrink-0">
                       <div className="flex items-center gap-1.5">
                         <MaterialIcon icon="sync_alt" className="text-xs text-primary" />
                         <span className="text-[11px] font-bold text-foreground uppercase tracking-wider">
@@ -775,124 +776,154 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                       </span>
                     </div>
 
-                    {/* 目录列表 */}
-                    <div className="flex-1 max-h-72 overflow-y-auto px-1.5 pb-2 space-y-0.5">
-                      {workspaceDirectories.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-muted-foreground">
-                          {t('暂无工作目录')}
-                        </div>
-                      ) : (
-                        (() => {
-                          let speedyCount = 0
-                          let privateCount = 0
-                          return workspaceDirectories.map(directory => {
-                            const isSpeedy = directory.type === 'SPEEDY'
-                            const isPrivate = directory.type === 'PRIVATE'
-                            let isExpired = false
-                            if (computed_limits) {
-                              if (isSpeedy) {
-                                if (speedyCount >= (computed_limits.speedy_dir_slot_limit ?? 3))
-                                  isExpired = true
-                                speedyCount++
-                              }
-                              if (isPrivate) {
-                                if (privateCount >= (computed_limits.private_dir_slot_limit ?? 3))
-                                  isExpired = true
-                                privateCount++
-                              }
-                            }
-
-                            const isSelectedDir =
-                              currentWorkspaceDirectory?.path && directory.path
-                                ? (
-                                    window.electronAPI?.utils?.isPathEqual ||
-                                    ((a: string, b: string) => a === b)
-                                  )(currentWorkspaceDirectory.path, directory.path)
-                                : currentWorkspaceDirectory?.path === directory.path
-
-                            return (
-                              <div
-                                key={directory.path}
-                                className={cn(
-                                  'w-full flex items-center space-x-2.5 px-2.5 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer',
-                                  isExpired
-                                    ? 'opacity-40 hover:opacity-60 hover:bg-accent/50'
-                                    : 'hover:bg-accent hover:text-accent-foreground',
-                                  isSelectedDir
-                                    ? 'bg-primary/10 text-primary font-medium'
-                                    : 'text-foreground'
-                                )}
-                                onClick={() => onSelectWorkspaceDirectory(directory)}
-                                role="button"
-                                tabIndex={0}
-                                onKeyDown={e => {
-                                  if (e.key === 'Enter') onSelectWorkspaceDirectory(directory)
-                                }}
-                                title={
-                                  isExpired
-                                    ? t('已超出目录插槽限制，点击可激活')
-                                    : t('切换到工作目录: {path}', { path: directory.path })
-                                }
-                              >
-                                <MaterialIcon
-                                  icon={
-                                    isExpired
-                                      ? 'lock'
-                                      : directory.type === 'SPEEDY'
-                                        ? 'rocket_launch'
-                                        : directory.type === 'PRIVATE'
-                                          ? 'lock'
-                                          : 'folder'
-                                  }
-                                  className={cn(
-                                    'text-sm shrink-0',
-                                    isSelectedDir && !isExpired
-                                      ? 'text-primary'
-                                      : 'text-muted-foreground'
-                                  )}
-                                />
-                                <div className="flex-1 min-w-0">
-                                  <div className="truncate flex items-center">
-                                    <span className="truncate">{directory.name}</span>
-                                    {directory.type === 'SPEEDY' && (
-                                      <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
-                                        {t('（极速）')}
-                                      </span>
-                                    )}
-                                    {directory.type === 'PRIVATE' && (
-                                      <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
-                                        {t('（私有）')}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="text-[10px] text-muted-foreground truncate font-mono">
-                                    {directory.path}
-                                  </div>
-                                </div>
-                                {isExpired && (
-                                  <MaterialIcon
-                                    icon="lock"
-                                    className="text-muted-foreground text-xs shrink-0"
-                                  />
-                                )}
-                                {isSelectedDir && !isExpired && (
-                                  <MaterialIcon
-                                    icon="check"
-                                    className="text-primary text-sm shrink-0"
-                                  />
-                                )}
-                              </div>
-                            )
-                          })
-                        })()
+                    {/* 目录列表：有目录时在双栏布局下以 sm:absolute 填满左栏剩余高度（消除底部统计栏下方留白且防反向撑高），空目录保持正常文档流防多语折行裁剪 */}
+                    <div
+                      data-testid="workspace-dropdown-list-wrapper"
+                      className={cn(
+                        'relative flex-1 min-h-0',
+                        workspaceDirectories.length > 0 && 'sm:min-h-[220px]'
                       )}
+                    >
+                      <div
+                        data-testid="workspace-dropdown-list"
+                        className={cn(
+                          'max-h-72 overflow-y-auto px-1.5 pb-2 space-y-0.5',
+                          workspaceDirectories.length > 0 && 'sm:max-h-none sm:absolute sm:inset-0'
+                        )}
+                      >
+                        {workspaceDirectories.length === 0 ? (
+                          <div className="p-4 text-center text-xs text-muted-foreground">
+                            {t('暂无工作目录')}
+                          </div>
+                        ) : (
+                          (() => {
+                            let speedyCount = 0
+                            let privateCount = 0
+                            return workspaceDirectories.map(directory => {
+                              const isSpeedy = directory.type === 'SPEEDY'
+                              const isPrivate = directory.type === 'PRIVATE'
+                              let isExpired = false
+                              if (computed_limits) {
+                                if (isSpeedy) {
+                                  if (speedyCount >= (computed_limits.speedy_dir_slot_limit ?? 3))
+                                    isExpired = true
+                                  speedyCount++
+                                }
+                                if (isPrivate) {
+                                  if (privateCount >= (computed_limits.private_dir_slot_limit ?? 3))
+                                    isExpired = true
+                                  privateCount++
+                                }
+                              }
+
+                              const isSelectedDir =
+                                currentWorkspaceDirectory?.path && directory.path
+                                  ? (
+                                      window.electronAPI?.utils?.isPathEqual ||
+                                      ((a: string, b: string) => a === b)
+                                    )(currentWorkspaceDirectory.path, directory.path)
+                                  : currentWorkspaceDirectory?.path === directory.path
+
+                              return (
+                                <div
+                                  key={directory.path}
+                                  className={cn(
+                                    'w-full flex items-center space-x-2.5 px-2.5 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer',
+                                    isExpired
+                                      ? 'opacity-40 hover:opacity-60 hover:bg-accent/50'
+                                      : 'hover:bg-accent hover:text-accent-foreground',
+                                    isSelectedDir
+                                      ? 'bg-primary/10 text-primary font-medium'
+                                      : 'text-foreground'
+                                  )}
+                                  onClick={() => onSelectWorkspaceDirectory(directory)}
+                                  role="button"
+                                  tabIndex={0}
+                                  onKeyDown={e => {
+                                    if (e.key === 'Enter') onSelectWorkspaceDirectory(directory)
+                                  }}
+                                  title={
+                                    isExpired
+                                      ? t('已超出目录插槽限制，点击可激活')
+                                      : t('切换到工作目录: {path}', { path: directory.path })
+                                  }
+                                >
+                                  <MaterialIcon
+                                    icon={
+                                      isExpired
+                                        ? 'lock'
+                                        : directory.type === 'SPEEDY'
+                                          ? 'rocket_launch'
+                                          : directory.type === 'PRIVATE'
+                                            ? 'lock'
+                                            : 'folder'
+                                    }
+                                    className={cn(
+                                      'text-sm shrink-0',
+                                      isSelectedDir && !isExpired
+                                        ? 'text-primary'
+                                        : 'text-muted-foreground'
+                                    )}
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="truncate flex items-center">
+                                      <span className="truncate">{directory.name}</span>
+                                      {directory.type === 'SPEEDY' && (
+                                        <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
+                                          {t('（极速）')}
+                                        </span>
+                                      )}
+                                      {directory.type === 'PRIVATE' && (
+                                        <span className="text-[10px] text-muted-foreground ml-1 shrink-0">
+                                          {t('（私有）')}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="text-[10px] text-muted-foreground truncate font-mono">
+                                      {directory.path}
+                                    </div>
+                                  </div>
+                                  {isExpired && (
+                                    <MaterialIcon
+                                      icon="lock"
+                                      className="text-muted-foreground text-xs shrink-0"
+                                    />
+                                  )}
+                                  {isSelectedDir && !isExpired && (
+                                    <MaterialIcon
+                                      icon="check"
+                                      className="text-primary text-sm shrink-0"
+                                    />
+                                  )}
+                                </div>
+                              )
+                            })
+                          })()
+                        )}
+                      </div>
                     </div>
 
-                    {/* 左栏底部统计 */}
-                    <div className="px-3 py-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
-                      <span>
+                    {/* 左栏底部统计与开发模式分支标识 */}
+                    <div className="px-3 py-2 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between gap-2 shrink-0">
+                      <span className="shrink-0 whitespace-nowrap">
                         {t('共 {count} 个工作目录', { count: workspaceDirectories.length })}
                       </span>
+                      {typeof __IS_DEV__ !== 'undefined' &&
+                        __IS_DEV__ &&
+                        (() => {
+                          const devBuildLabel = getDevBuildLabel(t)
+                          if (!devBuildLabel) return null
+                          return (
+                            /* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */
+                            <span
+                              data-testid="workspace-dropdown-dev-build-label"
+                              className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium min-w-0 truncate"
+                              title={`${t('开发模式标识：区域 - 环境 - 分支')} (${devBuildLabel})`}
+                            >
+                              {devBuildLabel}
+                            </span>
+                          )
+                        })()}
                     </div>
                   </div>
 
