@@ -6730,6 +6730,7 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
+      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -8250,7 +8251,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(672-692)"
     ],
-    "$id": 38578
+    "$id": 38578,
+    "$reviewed": {
+      "ar-EG": "9215532b",
+      "de-DE": "9215532b",
+      "en-US": "9215532b",
+      "es-ES": "9215532b",
+      "fr-FR": "9215532b",
+      "ja-JP": "9215532b",
+      "ko-KR": "9215532b",
+      "pt-PT": "9215532b",
+      "ru-RU": "9215532b"
+    }
   },
   "全球顶尖大模型，架构逻辑严密": {
     "en-US": "The world's top large model with strict architectural logic",
@@ -14922,6 +14934,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -16306,6 +16319,7 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
+      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"
