@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { FilePreview, computeMediaMultimodalSideBySide } from '../FilePreview'
-import { buildTimelineRepresentativeTags } from '../VideoChunkTagTimeline'
+import { buildCuratedTimelineTags, buildTimelineRepresentativeTags } from '../VideoChunkTagTimeline'
 import { PreviewSection } from '../FileDetailsPanel/components/PreviewSection'
 
 // Mock electronAPI
@@ -614,14 +614,13 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       fireEvent.click(timelineButtons[3])
       expect(video.currentTime).toBe(30)
 
-      // 2. 切换「精选」：按 置信度+频次 综合分降序（海滩 0.85+0.1=0.95 > 日落 0.92），单次低置信度「街景」不展示
+      // 2. 切换「精选」：过滤低置信度单次标签（街景/行人），精选结果按时间切片顺序（firstStartSec 升序）展示
       fireEvent.click(screen.getByTestId('video-timeline-tab-curated'))
       expect(screen.queryByText('街景')).toBeNull()
       const curatedButtons = Array.from(timelineEl.querySelectorAll('button')).filter(
         b => b.getAttribute('role') !== 'tab'
       )
-      expect(curatedButtons[0].textContent).toContain('海滩')
-      expect(curatedButtons[1].textContent).toContain('日落')
+      expect(curatedButtons.map(b => b.textContent)).toEqual(['00:10海滩', '00:20日落'])
 
       // 3. 切换「全部标签」：按切片时间分组展示（chunk 0 / chunk 1 / chunk 2），点击切片2内任意标签跳转到 20s
       fireEvent.click(screen.getByTestId('video-timeline-tab-chunks'))
@@ -643,6 +642,42 @@ describe('FilePreview & PreviewSection 响应式弹性与多模态布局契约',
       playSpy.mockRestore()
       api.getVideoChunkTagsByFilePath = prevFetcher
     }
+  })
+
+  it('buildCuratedTimelineTags 先按综合分挑出精选再按时间切片升序展示（后出现的高分标签排在后面）', () => {
+    const curated = buildCuratedTimelineTags([
+      {
+        tagCode: 'omw.9001.n',
+        tagName: '片尾高分',
+        viaParentCode: null,
+        frequency: 3,
+        maxConfidence: 0.95,
+        firstStartSec: 45,
+        timestamps: [{ chunkIndex: 9, startSec: 45, endSec: 50, confidence: 0.95 }]
+      },
+      {
+        tagCode: 'omw.9002.n',
+        tagName: '片头精选',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.8,
+        firstStartSec: 5,
+        timestamps: [{ chunkIndex: 1, startSec: 5, endSec: 10, confidence: 0.8 }]
+      },
+      {
+        tagCode: 'omw.9003.n',
+        tagName: '低分噪音',
+        viaParentCode: null,
+        frequency: 1,
+        maxConfidence: 0.4,
+        firstStartSec: 0,
+        timestamps: [{ chunkIndex: 0, startSec: 0, endSec: 5, confidence: 0.4 }]
+      }
+    ])
+    expect(curated.map(item => `${item.firstStartSec}:${item.tagName}`)).toEqual([
+      '5:片头精选',
+      '45:片尾高分'
+    ])
   })
 
   it('buildTimelineRepresentativeTags 在空输入、空片段、未排序标签及同置信度平局时表现确定', () => {

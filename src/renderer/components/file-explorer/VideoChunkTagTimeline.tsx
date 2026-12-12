@@ -52,6 +52,7 @@ function computeCuratedScore(tag: AggregatedVideoChunkTag): number {
 /**
  * 精选视图投影：直接消费 DAO 单点合并结果，不做二次区间合并；
  * 复用 @firefly/shared 的 shouldCurateCoalescedTag 保持精选准入与 DAO 单一事实源一致。
+ * 先按综合分挑出 Top N 精选标签，最终按时间切片顺序（firstStartSec 升序）展示。
  */
 export function buildCuratedTimelineTags(
   tags: AggregatedVideoChunkTag[]
@@ -74,6 +75,12 @@ export function buildCuratedTimelineTags(
       (a, b) => computeCuratedScore(b) - computeCuratedScore(a) || a.firstStartSec - b.firstStartSec
     )
     .slice(0, CURATED_LIMIT)
+    .sort(
+      (a, b) =>
+        a.firstStartSec - b.firstStartSec ||
+        computeCuratedScore(b) - computeCuratedScore(a) ||
+        a.tagCode.localeCompare(b.tagCode)
+    )
 }
 
 export function buildChunkSliceGroups(tags: AggregatedVideoChunkTag[]): VideoChunkSliceGroup[] {
