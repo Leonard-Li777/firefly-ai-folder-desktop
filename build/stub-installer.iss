@@ -204,7 +204,7 @@ begin
 
   MultiDownloadPage := CreateOutputProgressPage(
     MsgText('正在多线程下载安装程序', 'Downloading Installer'),
-    MsgText('正在通过 4 线程加速下载最新版 {#SHORTCUT_NAME}，下载期间可正常拖动或取消。', 'Downloading the latest {#SHORTCUT_NAME} with 4 parallel streams. You can move the window or cancel at any time.')
+    MsgText('正在通过 6 线程动态分片加速下载最新版 {#SHORTCUT_NAME}，下载期间可正常拖动或取消。', 'Downloading the latest {#SHORTCUT_NAME} with 6 parallel chunk streams. You can move the window or cancel at any time.')
   );
 end;
 
@@ -453,9 +453,9 @@ var
   I: Integer;
   PartPath: String;
 begin
-  for I := 0 to 3 do
+  for I := 0 to 63 do
   begin
-    PartPath := AddBackslash(TmpDir) + 'mother-part-' + IntToStr(I) + '.tmp';
+    PartPath := AddBackslash(TmpDir) + 'mother-chunk-' + IntToStr(I) + '.tmp';
     if FileExists(PartPath) then
       DeleteFile(PartPath);
   end;
@@ -471,24 +471,30 @@ begin
   end;
 end;
 
-// 4 路并发 HTTP Range 分片下载（基于 Windows 10/11 内置 curl.exe + 非阻塞消息泵）：
-// - 单分片带低速超时与自动重试，避免 WinINet 单连接卡死；
-// - 实时汇总 4 路字节数与速率展示在独立进度页（不被文件名覆盖）；
-// - 任何环境不满足（无 curl.exe / 未知大小 / 分片失败）自动回退至原生 TDownloadWizardPage。
+function ChunkPartPath(const TmpDir: String; const ChunkIdx: Integer): String;
+begin
+  Result := AddBackslash(TmpDir) + 'mother-chunk-' + IntToStr(ChunkIdx) + '.tmp';
+end;
+
+// 6 线程 × 16 MB 动态小分片并发下载（基于 Windows 10/11 内置 curl.exe + 非阻塞消息泵）：
+// - 动态抢片队列消除静态大块分片的“尾部单线程木桶效应”，下载至 90%+ 依然多线程满载；
+// - 单分片收紧低速超时（<100 KB/s 持续 10 秒即重连，最多重试 4 次），卡顿仅重下 16 MB；
+// - 进度条每 300ms 平滑刷新，速率按 1 秒滑动窗口计算，避免 NTFS 写缓冲导致的 0.0 MB/s 抖动；
+// - 任何环境不满足（无 curl.exe / 未知大小 / 分片耗尽）自动无缝回退至原生 TDownloadWizardPage。
 function TryMultiThreadDownload(const Url, DestFile, ExpectedHash: String; const TotalSize: Int64): Boolean;
 var
-  CurlPath, TmpDir, CmdLine, ActualHash, SpeedStr: String;
-  PartFiles: array[0..3] of String;
-  StartOffs, EndOffs, ExpectedSizes: array[0..3] of Int64;
-  HProcs, HThreads: array[0..3] of THandle;
-  Running: array[0..3] of Boolean;
-  Retries: array[0..3] of Integer;
-  ChunkSize, TotalDownloaded, LastBytes, PartSz, FinalSize: Int64;
+  CurlPath, TmpDir, CmdLine, ActualHash, SpeedStr, PartPath: String;
+  ChunkStart, ChunkEnd, ChunkExpected: array[0..63] of Int64;
+  ChunkState, ChunkRetries: array[0..63] of Integer;
+  WorkerChunk: array[0..5] of Integer;
+  WorkerProc, WorkerThread: array[0..5] of THandle;
+  ChunkSize, DoneBytes, TotalDownloaded, LastSpeedBytes, PartSz, FinalSize: Int64;
   SI: TStartupInfo;
   PI: TProcessInformation;
-  I, ActiveCount, Percent, Permille, CopyCode: Integer;
-  ExitCode, NowTick, LastUiTick: DWORD;
-  AnyFailed, Launched: Boolean;
+  NumChunks, MaxWorkers, ActiveWorkers, DoneChunks, I, W, C, NextChunk, Percent, Permille: Integer;
+  ExitCode, NowTick, LastUiTick, LastSpeedTick: DWORD;
+  AnyFailed: Boolean;
+  DestStream, SrcStream: TFileStream;
 begin
   Result := False;
   CurlPath := ExpandConstant('{sys}\curl.exe');
@@ -500,185 +506,212 @@ begin
 
   TmpDir := ExpandConstant('{tmp}');
   CleanupChunkFiles(TmpDir);
-  ChunkSize := TotalSize div 4;
-  for I := 0 to 3 do
+
+  ChunkSize := 16777216; // 16 MiB
+  NumChunks := Integer((TotalSize + ChunkSize - 1) div ChunkSize);
+  if NumChunks > 64 then
   begin
-    PartFiles[I] := AddBackslash(TmpDir) + 'mother-part-' + IntToStr(I) + '.tmp';
-    StartOffs[I] := Int64(I) * ChunkSize;
-    if I = 3 then
-      EndOffs[I] := TotalSize - 1
+    ChunkSize := (TotalSize + 63) div 64;
+    NumChunks := Integer((TotalSize + ChunkSize - 1) div ChunkSize);
+  end;
+  if NumChunks < 1 then
+    NumChunks := 1;
+
+  MaxWorkers := 6;
+  if NumChunks < MaxWorkers then
+    MaxWorkers := NumChunks;
+
+  for I := 0 to NumChunks - 1 do
+  begin
+    ChunkStart[I] := Int64(I) * ChunkSize;
+    if I = NumChunks - 1 then
+      ChunkEnd[I] := TotalSize - 1
     else
-      EndOffs[I] := StartOffs[I] + ChunkSize - 1;
-    ExpectedSizes[I] := EndOffs[I] - StartOffs[I] + 1;
-    HProcs[I] := 0;
-    HThreads[I] := 0;
-    Running[I] := False;
-    Retries[I] := 0;
+      ChunkEnd[I] := ChunkStart[I] + ChunkSize - 1;
+    ChunkExpected[I] := ChunkEnd[I] - ChunkStart[I] + 1;
+    ChunkState[I] := 0; // 0=pending, 1=running, 2=done
+    ChunkRetries[I] := 0;
+  end;
+
+  for W := 0 to 5 do
+  begin
+    WorkerChunk[W] := -1;
+    WorkerProc[W] := 0;
+    WorkerThread[W] := 0;
   end;
 
   MultiDownloadAborted := False;
   MultiDownloadActive := True;
   AnyFailed := False;
-  ActiveCount := 0;
+  ActiveWorkers := 0;
+  DoneChunks := 0;
+  DoneBytes := 0;
+  SpeedStr := '...';
 
   MultiDownloadPage.SetText(
-    MsgText('正在连接 4 线程加速下载服务器…', 'Connecting 4 parallel download streams...'),
+    MsgText('正在连接 6 线程加速下载服务器…', 'Connecting 6 parallel download streams...'),
     '0.0 MB / ' + FormatSizeMB(TotalSize)
   );
   MultiDownloadPage.SetProgress(0, 1000);
   MultiDownloadPage.Show;
   WizardForm.CancelButton.Enabled := True;
   try
-    for I := 0 to 3 do
-    begin
-      CmdLine := '"' + CurlPath + '" -f -L -s -S --retry 5 --retry-delay 2 --connect-timeout 15 --speed-limit 10240 --speed-time 20 -r ' +
-        IntToStr(StartOffs[I]) + '-' + IntToStr(EndOffs[I]) + ' -o "' + PartFiles[I] + '" "' + Url + '"';
-      SI.cb := SizeOf(SI);
-      SI.dwFlags := STARTF_USESHOWWINDOW;
-      SI.wShowWindow := SW_HIDE;
-      if CreateProcessW(0, CmdLine, 0, 0, False, 0, 0, 0, SI, PI) then
-      begin
-        HProcs[I] := PI.hProcess;
-        HThreads[I] := PI.hThread;
-        Running[I] := True;
-        ActiveCount := ActiveCount + 1;
-      end
-      else
-      begin
-        Log('启动分片下载进程失败 #' + IntToStr(I));
-        AnyFailed := True;
-      end;
-    end;
-
-    if AnyFailed then
-    begin
-      for I := 0 to 3 do
-      begin
-        if Running[I] then
-        begin
-          TerminateProcess(HProcs[I], 1);
-          CloseHandle(HThreads[I]);
-          CloseHandle(HProcs[I]);
-          Running[I] := False;
-        end;
-      end;
-      CleanupChunkFiles(TmpDir);
-      exit;
-    end;
-
     LastUiTick := GetTickCount();
-    LastBytes := 0;
+    LastSpeedTick := LastUiTick;
+    LastSpeedBytes := 0;
 
-    while ActiveCount > 0 do
+    while (DoneChunks < NumChunks) and (not AnyFailed) do
     begin
-      PumpWindowMessages();
-      Sleep(40);
-
-      if MultiDownloadAborted then
+      // 1. 填充空闲工作槽位（动态抢片）
+      if ActiveWorkers < MaxWorkers then
       begin
-        for I := 0 to 3 do
+        for W := 0 to MaxWorkers - 1 do
         begin
-          if Running[I] then
+          if WorkerChunk[W] = -1 then
           begin
-            TerminateProcess(HProcs[I], 1);
-            CloseHandle(HThreads[I]);
-            CloseHandle(HProcs[I]);
-            Running[I] := False;
-          end;
-        end;
-        ActiveCount := 0;
-        CleanupChunkFiles(TmpDir);
-        exit;
-      end;
-
-      for I := 0 to 3 do
-      begin
-        if Running[I] and (WaitForSingleObject(HProcs[I], 0) <> WAIT_TIMEOUT) then
-        begin
-          ExitCode := 1;
-          GetExitCodeProcess(HProcs[I], ExitCode);
-          CloseHandle(HThreads[I]);
-          CloseHandle(HProcs[I]);
-          HProcs[I] := 0;
-          HThreads[I] := 0;
-          Running[I] := False;
-          ActiveCount := ActiveCount - 1;
-
-          PartSz := 0;
-          if (ExitCode <> 0) or (not FileSize64(PartFiles[I], PartSz)) or (PartSz <> ExpectedSizes[I]) then
-          begin
-            if Retries[I] < 2 then
+            NextChunk := -1;
+            for I := 0 to NumChunks - 1 do
             begin
-              Retries[I] := Retries[I] + 1;
-              Log('分片 #' + IntToStr(I) + ' 异常 (code=' + IntToStr(Integer(ExitCode)) + ', size=' + IntToStr(PartSz) + '/' + IntToStr(ExpectedSizes[I]) + ')，重试第 ' + IntToStr(Retries[I]) + ' 次');
-              DeleteFile(PartFiles[I]);
-              CmdLine := '"' + CurlPath + '" -f -L -s -S --retry 5 --retry-delay 2 --connect-timeout 15 --speed-limit 10240 --speed-time 20 -r ' +
-                IntToStr(StartOffs[I]) + '-' + IntToStr(EndOffs[I]) + ' -o "' + PartFiles[I] + '" "' + Url + '"';
-              SI.cb := SizeOf(SI);
-              SI.dwFlags := STARTF_USESHOWWINDOW;
-              SI.wShowWindow := SW_HIDE;
-              Launched := CreateProcessW(0, CmdLine, 0, 0, False, 0, 0, 0, SI, PI);
-              if Launched then
+              if ChunkState[I] = 0 then
               begin
-                HProcs[I] := PI.hProcess;
-                HThreads[I] := PI.hThread;
-                Running[I] := True;
-                ActiveCount := ActiveCount + 1;
-              end
-              else
-                AnyFailed := True;
+                NextChunk := I;
+                break;
+              end;
+            end;
+            if NextChunk = -1 then
+              break;
+
+            PartPath := ChunkPartPath(TmpDir, NextChunk);
+            DeleteFile(PartPath);
+            CmdLine := '"' + CurlPath + '" -f -L -s -S --retry 3 --retry-delay 1 --connect-timeout 10 --speed-limit 102400 --speed-time 10 -r ' +
+              IntToStr(ChunkStart[NextChunk]) + '-' + IntToStr(ChunkEnd[NextChunk]) + ' -o "' + PartPath + '" "' + Url + '"';
+            SI.cb := SizeOf(SI);
+            SI.dwFlags := STARTF_USESHOWWINDOW;
+            SI.wShowWindow := SW_HIDE;
+            if CreateProcessW(0, CmdLine, 0, 0, False, 0, 0, 0, SI, PI) then
+            begin
+              WorkerChunk[W] := NextChunk;
+              WorkerProc[W] := PI.hProcess;
+              WorkerThread[W] := PI.hThread;
+              ChunkState[NextChunk] := 1;
+              ActiveWorkers := ActiveWorkers + 1;
             end
             else
             begin
-              Log('分片 #' + IntToStr(I) + ' 重试耗尽，回退单连接下载');
+              Log('启动分片下载进程失败 #' + IntToStr(NextChunk));
               AnyFailed := True;
+              break;
             end;
           end;
         end;
       end;
 
       if AnyFailed then
+        break;
+
+      PumpWindowMessages();
+      Sleep(40);
+
+      if MultiDownloadAborted then
+        break;
+
+      // 2. 回收已完成或异常退出的工作槽位
+      for W := 0 to MaxWorkers - 1 do
       begin
-        for I := 0 to 3 do
+        if (WorkerChunk[W] <> -1) and (WaitForSingleObject(WorkerProc[W], 0) <> WAIT_TIMEOUT) then
         begin
-          if Running[I] then
+          C := WorkerChunk[W];
+          ExitCode := 1;
+          GetExitCodeProcess(WorkerProc[W], ExitCode);
+          CloseHandle(WorkerThread[W]);
+          CloseHandle(WorkerProc[W]);
+          WorkerProc[W] := 0;
+          WorkerThread[W] := 0;
+          WorkerChunk[W] := -1;
+          ActiveWorkers := ActiveWorkers - 1;
+
+          PartPath := ChunkPartPath(TmpDir, C);
+          PartSz := 0;
+          if (ExitCode = 0) and FileSize64(PartPath, PartSz) and (PartSz = ChunkExpected[C]) then
           begin
-            TerminateProcess(HProcs[I], 1);
-            CloseHandle(HThreads[I]);
-            CloseHandle(HProcs[I]);
-            Running[I] := False;
+            ChunkState[C] := 2;
+            DoneChunks := DoneChunks + 1;
+            DoneBytes := DoneBytes + PartSz;
+          end
+          else if ChunkRetries[C] < 4 then
+          begin
+            ChunkRetries[C] := ChunkRetries[C] + 1;
+            Log('分片 #' + IntToStr(C) + ' 异常或低速中断 (code=' + IntToStr(Integer(ExitCode)) + ', size=' + IntToStr(PartSz) + '/' + IntToStr(ChunkExpected[C]) + ')，重新入队重试第 ' + IntToStr(ChunkRetries[C]) + ' 次');
+            DeleteFile(PartPath);
+            ChunkState[C] := 0;
+          end
+          else
+          begin
+            Log('分片 #' + IntToStr(C) + ' 重试耗尽，回退单连接下载');
+            AnyFailed := True;
+            break;
           end;
         end;
-        ActiveCount := 0;
-        CleanupChunkFiles(TmpDir);
-        exit;
       end;
 
+      if AnyFailed or MultiDownloadAborted then
+        break;
+
+      // 3. 每 300ms 刷新进度条，每 1000ms 更新平滑速率
       NowTick := GetTickCount();
-      if NowTick - LastUiTick >= 250 then
+      if NowTick - LastUiTick >= 300 then
       begin
-        TotalDownloaded := 0;
-        for I := 0 to 3 do
+        TotalDownloaded := DoneBytes;
+        for W := 0 to MaxWorkers - 1 do
         begin
-          PartSz := 0;
-          if FileSize64(PartFiles[I], PartSz) then
-            TotalDownloaded := TotalDownloaded + PartSz;
+          if WorkerChunk[W] <> -1 then
+          begin
+            PartSz := 0;
+            if FileSize64(ChunkPartPath(TmpDir, WorkerChunk[W]), PartSz) then
+              TotalDownloaded := TotalDownloaded + PartSz;
+          end;
         end;
         if TotalDownloaded > TotalSize then
           TotalDownloaded := TotalSize;
+
+        if NowTick - LastSpeedTick >= 1000 then
+        begin
+          SpeedStr := FormatSpeedMBps(TotalDownloaded - LastSpeedBytes, NowTick - LastSpeedTick);
+          LastSpeedBytes := TotalDownloaded;
+          LastSpeedTick := NowTick;
+        end;
+
         Percent := Integer(TotalDownloaded * 100 div TotalSize);
         Permille := Integer(TotalDownloaded * 1000 div TotalSize);
-        SpeedStr := FormatSpeedMBps(TotalDownloaded - LastBytes, NowTick - LastUiTick);
         MultiDownloadPage.SetProgress(Permille, 1000);
         MultiDownloadPage.SetText(
-          MsgText('正在 4 线程加速下载 {#SHORTCUT_NAME} 安装包… ', 'Downloading {#SHORTCUT_NAME} installer (4 streams)... ') + IntToStr(Percent) + '%',
+          MsgText('正在 6 线程加速下载 {#SHORTCUT_NAME} 安装包… ', 'Downloading {#SHORTCUT_NAME} installer (6 streams)... ') + IntToStr(Percent) + '%',
           FormatSizeMB(TotalDownloaded) + ' / ' + FormatSizeMB(TotalSize) + '   (' + SpeedStr + ')'
         );
-        LastBytes := TotalDownloaded;
         LastUiTick := NowTick;
       end;
     end;
 
+    // 取消或异常时清理所有仍在运行的子进程与临时分片
+    if MultiDownloadAborted or AnyFailed or (DoneChunks < NumChunks) then
+    begin
+      for W := 0 to MaxWorkers - 1 do
+      begin
+        if WorkerChunk[W] <> -1 then
+        begin
+          TerminateProcess(WorkerProc[W], 1);
+          CloseHandle(WorkerThread[W]);
+          CloseHandle(WorkerProc[W]);
+          WorkerProc[W] := 0;
+          WorkerThread[W] := 0;
+          WorkerChunk[W] := -1;
+        end;
+      end;
+      CleanupChunkFiles(TmpDir);
+      exit;
+    end;
+
+    // 4. 使用原生 TFileStream 顺序合并所有 16 MB 分片（无命令行长度限制，每片之间泵消息保持响应）
     MultiDownloadPage.SetProgress(1000, 1000);
     MultiDownloadPage.SetText(
       MsgText('正在合并安装包分片…', 'Assembling installer chunks...'),
@@ -687,14 +720,26 @@ begin
     PumpWindowMessages();
 
     DeleteFile(DestFile);
-    CopyCode := -1;
-    if (not ExecSilentResponsive(
-      ExpandConstant('{cmd}'),
-      '/C copy /B "' + PartFiles[0] + '"+"' + PartFiles[1] + '"+"' + PartFiles[2] + '"+"' + PartFiles[3] + '" "' + DestFile + '"',
-      CopyCode
-    )) or (CopyCode <> 0) then
-    begin
-      Log('合并分片失败 (code=' + IntToStr(CopyCode) + ')，回退单连接下载');
+    try
+      DestStream := TFileStream.Create(DestFile, fmCreate);
+      try
+        for I := 0 to NumChunks - 1 do
+        begin
+          PartPath := ChunkPartPath(TmpDir, I);
+          SrcStream := TFileStream.Create(PartPath, fmOpenRead or fmShareDenyWrite);
+          try
+            DestStream.CopyFrom(SrcStream, 0);
+          finally
+            SrcStream.Free;
+          end;
+          DeleteFile(PartPath);
+          PumpWindowMessages();
+        end;
+      finally
+        DestStream.Free;
+      end;
+    except
+      Log('TFileStream 合并分片异常: ' + GetExceptionMessage);
       DeleteFile(DestFile);
       CleanupChunkFiles(TmpDir);
       exit;
@@ -726,7 +771,7 @@ begin
       end;
     end;
 
-    Log('4 线程分片下载与完整性校验通过: ' + DestFile);
+    Log('6 线程动态分片下载与完整性校验通过: ' + DestFile);
     Result := True;
   finally
     MultiDownloadActive := False;
