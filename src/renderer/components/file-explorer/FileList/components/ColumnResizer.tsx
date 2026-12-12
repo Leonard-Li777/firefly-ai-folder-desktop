@@ -30,9 +30,7 @@ export const ColumnResizer: React.FC<ColumnResizerProps> = ({
 
       const startX = e.clientX
       const startWidth = currentWidth
-      const isRtl =
-        getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl' ||
-        document.documentElement.dir === 'rtl'
+      const isRtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl'
       const deltaSign = isRtl ? -1 : 1
       let latestClientX = startX
 

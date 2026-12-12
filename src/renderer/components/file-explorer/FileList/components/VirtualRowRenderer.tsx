@@ -715,13 +715,14 @@ export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendere
 
   // react-window 默认给虚拟行注入内联 left: 0；在 RTL 下当 totalWidth 小于容器宽时
   // 会把整行钉在物理左侧导致与右对齐表头错位，改用 insetInlineStart 实现 LTR/RTL 自动对齐
-  const { left: styleLeft, ...restStyle } = style || {}
+  const { left: styleLeft, right: styleRight, ...restStyle } = style || {}
+  const inlineStart = styleLeft ?? styleRight
 
   return (
     <div
       style={{
         ...restStyle,
-        ...(styleLeft !== undefined ? { insetInlineStart: styleLeft } : {}),
+        ...(inlineStart !== undefined ? { insetInlineStart: inlineStart } : {}),
         width: effectiveWidth,
         maxWidth: isSearchList ? '100%' : undefined,
         overflow: isSearchList ? 'hidden' : undefined

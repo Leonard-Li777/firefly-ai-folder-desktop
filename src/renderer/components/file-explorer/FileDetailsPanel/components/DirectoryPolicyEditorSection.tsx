@@ -76,7 +76,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
               const rawTpl = next?.namingTemplate || ''
               const aliases = await resolveNamingTemplateAliases([rawTpl], activeLanguage)
               if (cancelled || seq !== reqSeq) return
-              aliasMapRef.current = { ...aliasMapRef.current, ...aliases }
+              aliasMapRef.current = aliases
               setPatternDraft(next?.namingPattern || '')
               setTemplateDraft(localizeTemplateSlots(rawTpl, aliasMapRef.current))
               setStrategyDraft(next?.analysisStrategy || '')
@@ -94,7 +94,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
           const rawTpl = contextAnalysis?.namingTemplate || ''
           const aliases = await resolveNamingTemplateAliases([rawTpl], activeLanguage)
           if (cancelled || seq !== reqSeq) return
-          aliasMapRef.current = { ...aliasMapRef.current, ...aliases }
+          aliasMapRef.current = aliases
           setPatternDraft(contextAnalysis?.namingPattern || '')
           setTemplateDraft(localizeTemplateSlots(rawTpl, aliasMapRef.current))
           setStrategyDraft(contextAnalysis?.analysisStrategy || '')
@@ -155,16 +155,14 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         aliasMapRef.current
       )
       const check = validateNamingTemplateField(restoredTemplate)
-      if (!check.valid) {
-        const errMsg =
-          check.errorCode === 'TEMPLATE_UNKNOWN_TAG_DIMENSION'
-            ? t('附加属性模板中的维度标签未匹配到系统受控编码，请检查后重试')
-            : t('附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符')
+      if (!check.valid && check.errorCode !== 'TEMPLATE_UNKNOWN_TAG_DIMENSION') {
+        const errMsg = t('附加属性模板格式无效，必须包含核心文件名占位符且不含非法字符')
         setTemplateError(errMsg)
         toast.error(errMsg)
         return
       }
-      payload = { ...updates, namingTemplate: check.value }
+      // 若仅命中 TEMPLATE_UNKNOWN_TAG_DIMENSION，交由主进程查询 tag_aliases DB 做多语言译名反查与严格校验
+      payload = { ...updates, namingTemplate: check.valid ? check.value : restoredTemplate }
     }
     setTemplateError(null)
     setSaving(true)
@@ -178,8 +176,15 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       toast.success(t('目录规则已保存'))
       if (options?.checkTemplateBatch) await refreshEligibleCount()
       onSaved?.()
-    } catch {
-      toast.error(t('保存目录规则失败'))
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err ?? '')
+      if (msg.includes('TEMPLATE_UNKNOWN_TAG_DIMENSION')) {
+        const errMsg = t('附加属性模板中的维度标签未匹配到系统受控编码，请检查后重试')
+        setTemplateError(errMsg)
+        toast.error(errMsg)
+      } else {
+        toast.error(t('保存目录规则失败'))
+      }
     } finally {
       setSaving(false)
     }
