@@ -772,6 +772,7 @@ jobs:
           $electronCache = Join-Path $env:RUNNER_TEMP 'electron-cache'
           New-Item -ItemType Directory -Force -Path $pnpmStore, $electronCache | Out-Null
           "pnpm_config_store_dir=$pnpmStore" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "pnpm_config_package_import_method=copy" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "ELECTRON_CACHE=$electronCache" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Cache pnpm store (Windows)
@@ -779,9 +780,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/pnpm-store
-          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-v2-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('package.json', 'pro/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-v2-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
 
       - name: Cache Electron binary (Windows)
         id: cache-electron
@@ -811,6 +812,16 @@ jobs:
         run: |
           echo "📦 Windows cache-hit: pnpm-store=${{ steps.cache-pnpm-store.outputs.cache-hit }}, electron=${{ steps.cache-electron.outputs.cache-hit }}"
           pnpm install --no-frozen-lockfile
+          if ! node -e "require.resolve('agent-base'); require.resolve('https-proxy-agent'); require.resolve('electron')" 2>/dev/null; then
+            echo "⚠️ [Windows pnpm-store Gate] 检测到关键依赖解析异常（疑似 pnpm-store 缓存损坏），自动清空 store 并干净重装..."
+            rm -rf "${pnpm_config_store_dir}" node_modules
+            mkdir -p "${pnpm_config_store_dir}"
+            pnpm install --no-frozen-lockfile --force
+            node -e "require.resolve('agent-base'); require.resolve('https-proxy-agent'); require.resolve('electron')"
+            echo "✅ [Windows pnpm-store Gate] 自愈重装校验通过"
+          else
+            echo "✅ [Windows pnpm-store Gate] 关键依赖完整性校验通过"
+          fi
         env:
           ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
           ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
