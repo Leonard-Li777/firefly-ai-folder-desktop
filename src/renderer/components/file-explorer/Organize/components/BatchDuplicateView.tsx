@@ -61,9 +61,7 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
     'invalid_symlinks',
     'broken_files',
     'bad_extensions',
-    'bad_names',
-    'exif_remover',
-    'video_optimizer'
+    'bad_names'
   ])
   const [recommendRule, setRecommendRule] = useState<RecommendRule>('highest_resolution')
   const [previewingPath, setPreviewingPath] = useState<string>('')
