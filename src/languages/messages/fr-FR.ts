@@ -2635,7 +2635,6 @@ export default {
   '11470': 'Échangez un montant illimité ({cost} Firefly)',
   '11471': 'Aussi besoin de {needed} Firefly peut être échangé',
   '11478': 'Vérifiez au moins un fichier',
-  '11484': 'Identifiant du mode de développement：Région - Environnement - Branche',
   '11486': 'Sièges d’équipe et répartition des autorisations',
   '11487': 'Distribution des autorisations multi-postes',
   '11488': "Canal d'assistance technique prioritaire",
@@ -13183,6 +13182,7 @@ export default {
   '37503':
     "Le composant de reconnaissance visuelle n'est pas encore prêt et la complétion en arrière-plan a été suspendue.",
   '37504': "L'achèvement en arrière-plan a été manuellement suspendu",
+  '37514': 'Identifiant du mode de développement：Région - Environnement - Branche',
   '37518':
     "Ce format de fichier n'est actuellement pas pris en charge ; la reconnaissance visuelle ne peut donc pas être effectuée.",
   '37519':

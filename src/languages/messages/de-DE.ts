@@ -2649,7 +2649,6 @@ export default {
   '11470': 'Unbegrenzter Betrag einlösen ({cost} Firefly)',
   '11471': 'Brauche auch {needed} Firefly kann ausgetauscht werden',
   '11478': 'Überprüfen Sie mindestens eine Datei',
-  '11484': 'Entwicklermodus-Kennung: Region - Umgebung - Zweig',
   '11486': 'Teamsitze und Berechtigungsverteilung',
   '11487': 'Verteilung von Mehrplatzlizenzen',
   '11488': 'Vorrangiger Kanal für technischen Support',
@@ -13172,6 +13171,7 @@ export default {
   '37503':
     'Die Komponente zur visuellen Erkennung ist noch nicht bereit und die Hintergrundvervollständigung wurde angehalten.',
   '37504': 'Die Hintergrundvervollständigung wurde manuell angehalten',
+  '37514': 'Entwicklermodus-Kennung: Region - Umgebung - Zweig',
   '37518':
     'Dieses Dateiformat wird derzeit nicht unterstützt, daher kann die visuelle Erkennung nicht abgeschlossen werden.',
   '37519':

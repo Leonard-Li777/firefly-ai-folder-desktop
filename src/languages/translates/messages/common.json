@@ -216,7 +216,7 @@
     "$files": [
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(1249-1260)",
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(1624-1635)",
-      "src/renderer/components/common/Footer.tsx(14689-14700)"
+      "src/renderer/components/common/Footer.tsx(14671-14682)"
     ],
     "$id": 32069,
     "$reviewed": {
@@ -1259,7 +1259,7 @@
     "ko-KR": "확인",
     "$files": [
       "src/renderer/components/common/EnvRecoveryBanner.tsx(4728-4735)",
-      "src/renderer/components/common/Footer.tsx(32964-32971)",
+      "src/renderer/components/common/Footer.tsx(32946-32953)",
       "src/renderer/components/common/PersistentTooltip.tsx(7523-7530)"
     ],
     "$id": 4631,
@@ -1382,18 +1382,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/footer-display-helpers.ts(464-471)"],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -1525,7 +1514,7 @@
     "de-DE": "AI-Dienstanomalie",
     "fr-FR": "Anomalie du service AI",
     "ko-KR": "AI 서비스 이상",
-    "$files": ["src/renderer/components/common/Footer.tsx(8868-8878)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(8850-8860)"],
     "$id": 11299,
     "$reviewed": {
       "ar-EG": "c14cad33",
@@ -1549,7 +1538,7 @@
     "de-DE": "Die Engine ist wiederholt unerwartet abgestürzt und wurde durch den Schutzmechanismus gestoppt.",
     "fr-FR": "Le moteur s'est arrêté continuellement de manière anormale et le fusible de protection a grillé.",
     "ko-KR": "엔진이 지속적으로 비정상적으로 종료되었으며 퓨즈 보호 장치가 끊어졌습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(9169-9188)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(9151-9170)"],
     "$id": 32066,
     "$reviewed": {
       "ar-EG": "46dc66ea",
@@ -1573,7 +1562,7 @@
     "de-DE": "Der verfügbare Speicher des Computers ist niedrig und der Inferenzdienst wurde ausgesetzt.",
     "fr-FR": "La mémoire disponible de l'ordinateur est faible et le service d'inférence a été suspendu.",
     "ko-KR": "컴퓨터의 사용 가능한 메모리가 부족하여 추론 서비스가 일시 중단되었습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(9268-9288)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(9250-9270)"],
     "$id": 32067,
     "$reviewed": {
       "ar-EG": "76928dba",
@@ -1597,7 +1586,7 @@
     "de-DE": "Leichte Modelldatei- oder Laufzeit-Parsing-Ausnahme",
     "fr-FR": "Fichier de modèle léger ou exception d'analyse d'exécution",
     "ko-KR": "경량 모델 파일 또는 런타임 구문 분석 예외",
-    "$files": ["src/renderer/components/common/Footer.tsx(9461-9479)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(9443-9461)"],
     "$id": 32068,
     "$reviewed": {
       "ar-EG": "6d08131f",
@@ -1621,7 +1610,7 @@
     "de-DE": "Argumentation",
     "fr-FR": "Raisonnement",
     "ko-KR": "추리",
-    "$files": ["src/renderer/components/common/Footer.tsx(14963-14970)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(14945-14952)"],
     "$id": 32070,
     "$reviewed": {
       "ar-EG": "41e59bf4",
@@ -1646,8 +1635,8 @@
     "fr-FR": "Exception de service",
     "ko-KR": "서비스 예외",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(15193-15201)",
-      "src/renderer/components/common/Footer.tsx(15674-15682)"
+      "src/renderer/components/common/Footer.tsx(15175-15183)",
+      "src/renderer/components/common/Footer.tsx(15656-15664)"
     ],
     "$id": 32071,
     "$reviewed": {
@@ -1672,7 +1661,7 @@
     "de-DE": "Kein Speicher mehr",
     "fr-FR": "Manque de mémoire",
     "ko-KR": "메모리 부족",
-    "$files": ["src/renderer/components/common/Footer.tsx(15386-15394)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15368-15376)"],
     "$id": 32072,
     "$reviewed": {
       "ar-EG": "e0ada6db",
@@ -1696,7 +1685,7 @@
     "de-DE": "Beginnt",
     "fr-FR": "Départ",
     "ko-KR": "시작",
-    "$files": ["src/renderer/components/common/Footer.tsx(15970-15977)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(15952-15959)"],
     "$id": 32073,
     "$reviewed": {
       "ar-EG": "b1cf090f",
@@ -1720,7 +1709,7 @@
     "de-DE": "Bereit",
     "fr-FR": "Prêt",
     "ko-KR": "준비가 된",
-    "$files": ["src/renderer/components/common/Footer.tsx(16212-16219)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(16194-16201)"],
     "$id": 32074,
     "$reviewed": {
       "ar-EG": "d6c48c9a",
@@ -1744,7 +1733,7 @@
     "de-DE": "Angehalten",
     "fr-FR": "Arrêté",
     "ko-KR": "중지됨",
-    "$files": ["src/renderer/components/common/Footer.tsx(16373-16380)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(16355-16362)"],
     "$id": 32075,
     "$reviewed": {
       "ar-EG": "bfc3318b",
@@ -1768,7 +1757,7 @@
     "de-DE": "Cloud",
     "fr-FR": "Cloud",
     "ko-KR": "클라우드",
-    "$files": ["src/renderer/components/common/Footer.tsx(17210-17216)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(17192-17198)"],
     "$id": 3894,
     "$reviewed": {
       "ar-EG": "14a99977",
@@ -1792,7 +1781,7 @@
     "de-DE": "Lokal",
     "fr-FR": "Local",
     "ko-KR": "로컬",
-    "$files": ["src/renderer/components/common/Footer.tsx(17220-17226)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(17202-17208)"],
     "$id": 3893,
     "$reviewed": {
       "ar-EG": "dd7793ab",
@@ -1816,7 +1805,7 @@
     "de-DE": "Kompatibilitätsmodus",
     "fr-FR": "Mode de compatibilité",
     "ko-KR": "호환성 모드",
-    "$files": ["src/renderer/components/common/Footer.tsx(17271-17279)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(17253-17261)"],
     "$id": 4655,
     "$reviewed": {
       "ar-EG": "6c7e9113",
@@ -1841,7 +1830,7 @@
     "fr-FR": "Image",
     "ko-KR": "그림",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(18675-18681)",
+      "src/renderer/components/common/Footer.tsx(18657-18663)",
       "src/renderer/components/common/SupportedFormats.tsx(707-713)"
     ],
     "$id": 4290,
@@ -1868,7 +1857,7 @@
     "fr-FR": "Audio",
     "ko-KR": "오디오",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(18742-18748)",
+      "src/renderer/components/common/Footer.tsx(18724-18730)",
       "src/renderer/components/common/SupportedFormats.tsx(839-845)"
     ],
     "$id": 4291,
@@ -1895,7 +1884,7 @@
     "fr-FR": "Vidéo",
     "ko-KR": "동영상",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(18809-18815)",
+      "src/renderer/components/common/Footer.tsx(18791-18797)",
       "src/renderer/components/common/FooterConfigTicker.tsx(4611-4617)",
       "src/renderer/components/common/SupportedFormats.tsx(979-985)"
     ],
@@ -1922,7 +1911,7 @@
     "de-DE": "Unterstützung",
     "fr-FR": "Soutien",
     "ko-KR": "지원하다",
-    "$files": ["src/renderer/components/common/Footer.tsx(18882-18888)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(18864-18870)"],
     "$id": 4293,
     "$reviewed": {
       "ar-EG": "6a59abb5",
@@ -1947,8 +1936,8 @@
     "fr-FR": "Le service AI n'est pas prêt",
     "ko-KR": "AI 서비스가 준비되지 않았습니다",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(19034-19046)",
-      "src/renderer/components/common/Footer.tsx(26146-26158)"
+      "src/renderer/components/common/Footer.tsx(19016-19028)",
+      "src/renderer/components/common/Footer.tsx(26128-26140)"
     ],
     "$id": 3895,
     "$reviewed": {
@@ -1973,7 +1962,7 @@
     "de-DE": "KI-Dienst wird konfiguriert...",
     "fr-FR": "Configuration du service AI en cours...",
     "ko-KR": "AI 서비스를 구성하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(19207-19224)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(19189-19206)"],
     "$id": 3896,
     "$reviewed": {
       "ar-EG": "cc5a4544",
@@ -1997,7 +1986,7 @@
     "de-DE": "KI-Engine wird initialisiert...",
     "fr-FR": "Initialisation du moteur AI en cours...",
     "ko-KR": "AI 엔진을 초기화하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(19407-19425)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(19389-19407)"],
     "$id": 3897,
     "$reviewed": {
       "ar-EG": "a6a617e3",
@@ -2021,7 +2010,7 @@
     "de-DE": "KI-Dienst wird neu gestartet...",
     "fr-FR": "Redémarrage du service AI en cours...",
     "ko-KR": "AI 서비스를 재시작하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(19602-19619)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(19584-19601)"],
     "$id": 3898,
     "$reviewed": {
       "ar-EG": "5c3e4535",
@@ -2045,7 +2034,7 @@
     "de-DE": "{modelInfo} AI-Dienst nicht gestartet",
     "fr-FR": "{modelInfo} Service IA non démarré",
     "ko-KR": "{modelInfo} AI 서비스가 실행되지 않았습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(19831-19857)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(19813-19839)"],
     "$id": 19556,
     "$reviewed": {
       "ar-EG": "3cf73fd3",
@@ -2069,7 +2058,7 @@
     "de-DE": "AI-Dienst nicht gestartet",
     "fr-FR": "Service IA non démarré",
     "ko-KR": "AI 서비스가 실행되지 않았습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(19888-19902)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(19870-19884)"],
     "$id": 19557,
     "$reviewed": {
       "ar-EG": "6f6b7670",
@@ -2093,7 +2082,7 @@
     "de-DE": "{modelInfo} Modell ist bereit, auf das Laden warten",
     "fr-FR": "Le modèle {modelInfo} est prêt, en attente de chargement",
     "ko-KR": "{modelInfo} 모델이 준비되었으며 로딩을 대기 중입니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(20107-20133)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(20089-20115)"],
     "$id": 3900,
     "$reviewed": {
       "ar-EG": "ab6f627c",
@@ -2117,7 +2106,7 @@
     "de-DE": "{modelInfo} Konfiguration ist geladen, auf die Verbindung warten",
     "fr-FR": "La configuration de {modelInfo} est chargée, en attente de connexion",
     "ko-KR": "{modelInfo} 구성이 로드되었으며 연결 대기 중입니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(20166-20192)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(20148-20174)"],
     "$id": 3901,
     "$reviewed": {
       "ar-EG": "a34f4453",
@@ -2141,7 +2130,7 @@
     "de-DE": "{modelInfo} Modellressourcen werden geladen...",
     "fr-FR": "Chargement des ressources du modèle {modelInfo} en cours...",
     "ko-KR": "{modelInfo} 모델 리소스를 로딩하는 중입니다...",
-    "$files": ["src/renderer/components/common/Footer.tsx(20362-20388)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(20344-20370)"],
     "$id": 3902,
     "$reviewed": {
       "ar-EG": "3495064f",
@@ -2165,7 +2154,7 @@
     "de-DE": "{modelInfo} testet Dienstverbindung...",
     "fr-FR": "{modelInfo} Test de la connexion au service en cours...",
     "ko-KR": "{modelInfo} 서비스 연결 테스트 중...",
-    "$files": ["src/renderer/components/common/Footer.tsx(20590-20617)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(20572-20599)"],
     "$id": 3903,
     "$reviewed": {
       "ar-EG": "d27c608f",
@@ -2189,7 +2178,7 @@
     "de-DE": "{modelInfo} KI-Dienst bereit",
     "fr-FR": "{modelInfo} Service AI prêt",
     "ko-KR": "{modelInfo} AI 서비스 준비 완료",
-    "$files": ["src/renderer/components/common/Footer.tsx(20813-20836)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(20795-20818)"],
     "$id": 3904,
     "$reviewed": {
       "ar-EG": "ab7940c2",
@@ -2214,8 +2203,8 @@
     "fr-FR": "{modelInfo} Analyse IA en cours...",
     "ko-KR": "{modelInfo} AI 분석 진행 중...",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(21002-21029)",
-      "src/renderer/components/common/Footer.tsx(27936-27963)"
+      "src/renderer/components/common/Footer.tsx(20984-21011)",
+      "src/renderer/components/common/Footer.tsx(27918-27945)"
     ],
     "$id": 3905,
     "$reviewed": {
@@ -2240,7 +2229,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": ["src/renderer/components/common/Footer.tsx(21631-21639)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(21613-21621)"],
     "$id": 3907,
     "$reviewed": {
       "ar-EG": "520e392b",
@@ -2264,7 +2253,7 @@
     "de-DE": "{modelInfo} Dienstfehler: {error}",
     "fr-FR": "{modelInfo} Anomalie de service : {error}",
     "ko-KR": "{modelInfo} 서비스 이상: {error}",
-    "$files": ["src/renderer/components/common/Footer.tsx(21674-21703)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(21656-21685)"],
     "$id": 3906,
     "$reviewed": {
       "ar-EG": "687d439c",
@@ -2288,7 +2277,7 @@
     "de-DE": "Status unbekannt",
     "fr-FR": "Statut inconnu",
     "ko-KR": "상태 알 수 없음",
-    "$files": ["src/renderer/components/common/Footer.tsx(21899-21907)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(21881-21889)"],
     "$id": 3908,
     "$reviewed": {
       "ar-EG": "a6d53fdf",
@@ -2312,7 +2301,7 @@
     "de-DE": "Generative Engine nicht installiert",
     "fr-FR": "Moteur génératif non installé",
     "ko-KR": "생성 엔진이 설치되지 않음",
-    "$files": ["src/renderer/components/common/Footer.tsx(26306-26318)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26288-26300)"],
     "$id": 35091,
     "$reviewed": {
       "ar-EG": "be2c5d85",
@@ -2336,7 +2325,7 @@
     "de-DE": "Generative Engine muss konfiguriert werden",
     "fr-FR": "Moteur génératif à configurer",
     "ko-KR": "생성 엔진 설정 필요",
-    "$files": ["src/renderer/components/common/Footer.tsx(26513-26525)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26495-26507)"],
     "$id": 35092,
     "$reviewed": {
       "ar-EG": "fcbffb89",
@@ -2360,7 +2349,7 @@
     "de-DE": "Generative Engine nicht gestartet",
     "fr-FR": "Moteur génératif non démarré",
     "ko-KR": "생성 엔진이 시작되지 않음",
-    "$files": ["src/renderer/components/common/Footer.tsx(26735-26747)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(26717-26729)"],
     "$id": 35093,
     "$reviewed": {
       "ar-EG": "a48a8f24",
@@ -2384,7 +2373,7 @@
     "de-DE": "Suchmaschine",
     "fr-FR": "Moteur de recherche",
     "ko-KR": "검색 엔진",
-    "$files": ["src/renderer/components/common/Footer.tsx(27982-27991)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(27964-27973)"],
     "$id": 33659,
     "$reviewed": {
       "ar-EG": "65efafeb",
@@ -2408,7 +2397,7 @@
     "de-DE": "[Suchmaschine] Bereit für den Omni-Service",
     "fr-FR": "[Moteur de recherche] Prêt pour le service Omni",
     "ko-KR": "[검색엔진] 옴니 서비스 준비 완료",
-    "$files": ["src/renderer/components/common/Footer.tsx(28171-28192)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(28153-28174)"],
     "$id": 28307,
     "$reviewed": {
       "ar-EG": "34d8e561",
@@ -2432,7 +2421,7 @@
     "de-DE": "[Suchmaschine] Der Omni-Dienst wird nicht ausgeführt",
     "fr-FR": "[Moteur de recherche] Le service Omni ne fonctionne pas",
     "ko-KR": "[검색엔진] 옴니 서비스가 실행되지 않습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(28346-28368)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(28328-28350)"],
     "$id": 28308,
     "$reviewed": {
       "ar-EG": "c4b8bc91",
@@ -2456,7 +2445,7 @@
     "de-DE": "Installiere die generative Engine für ein präziseres Inhaltsverständnis und intelligentere Organisation",
     "fr-FR": "Installez le moteur génératif pour une compréhension plus précise du contenu et une organisation intelligente optimisée",
     "ko-KR": "생성 엔진을 설치하면 더 정확한 콘텐츠 이해와 스마트 정리 경험을 얻을 수 있습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(32272-32302)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(32254-32284)"],
     "$id": 35097,
     "$reviewed": {
       "ar-EG": "1d094f6a",
@@ -2480,7 +2469,7 @@
     "de-DE": "Optional: Aktivieren für präziseres Inhaltsverständnis und intelligentere Organisation",
     "fr-FR": "Facultatif : activez pour une compréhension plus précise du contenu et une organisation intelligente optimisée",
     "ko-KR": "선택 사항: 활성화하면 더 정확한 콘텐츠 이해와 스마트 정리 경험을 얻을 수 있습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(32334-32363)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(32316-32345)"],
     "$id": 33514,
     "$reviewed": {
       "ar-EG": "9e4cb624",
@@ -2504,7 +2493,7 @@
     "de-DE": "Jetzt installieren",
     "fr-FR": "Installer maintenant",
     "ko-KR": "지금 설치",
-    "$files": ["src/renderer/components/common/Footer.tsx(32476-32484)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(32458-32466)"],
     "$id": 35098,
     "$reviewed": {
       "ar-EG": "64541088",
@@ -2528,7 +2517,7 @@
     "de-DE": "Jetzt aktivieren",
     "fr-FR": "Activer maintenant",
     "ko-KR": "지금 활성화",
-    "$files": ["src/renderer/components/common/Footer.tsx(32488-32496)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(32470-32478)"],
     "$id": 33515,
     "$reviewed": {
       "ar-EG": "f162bed7",
@@ -2552,7 +2541,7 @@
     "de-DE": "Hinweis einklappen und nur kompakten Status anzeigen",
     "fr-FR": "Réduire l'avis et n'afficher que l'état compact",
     "ko-KR": "안내를 접고 간략한 상태만 표시",
-    "$files": ["src/renderer/components/common/Footer.tsx(32896-32912)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(32878-32894)"],
     "$id": 33516,
     "$reviewed": {
       "ar-EG": "68b1e6ec",
@@ -2564,30 +2553,6 @@
       "ko-KR": "6efa73ac",
       "pt-PT": "c6ae201c",
       "ru-RU": "16cf5fa5"
-    }
-  },
-  "开发模式标识：区域 - 环境 - 分支": {
-    "en-US": "Development Mode Identifier: Region - Environment - Branch",
-    "es-ES": "Identificador de modo de desarrollo: Región - Entorno - Rama",
-    "ar-EG": "معرّف وضع التطوير: المنطقة - البيئة - الفرع",
-    "pt-PT": "Identificador do modo de desenvolvimento: Região - Ambiente - Ramo",
-    "ru-RU": "Идентификатор режима разработки: Регион - Среда - Ветвь",
-    "ja-JP": "開発モード識別子：ゾーン - 環境 - ブランチ",
-    "de-DE": "Entwicklermodus-Kennung: Region - Umgebung - Zweig",
-    "fr-FR": "Identifiant du mode de développement：Région - Environnement - Branche",
-    "ko-KR": "개발 모드 식별자：영역 - 환경 - 브랜치",
-    "$files": ["src/renderer/components/common/Footer.tsx(35958-35981)"],
-    "$id": 11484,
-    "$reviewed": {
-      "ar-EG": "661f1aba",
-      "de-DE": "aa2bc7a2",
-      "en-US": "2a4d0067",
-      "es-ES": "234cff23",
-      "fr-FR": "3da21dfd",
-      "ja-JP": "1b981a5f",
-      "ko-KR": "dc3c7228",
-      "pt-PT": "e3725616",
-      "ru-RU": "bc21f676"
     }
   },
   "极速归档": {
@@ -2780,7 +2745,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -2821,18 +2785,7 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(5079-5086)"],
-    "$id": 33012,
-    "$reviewed": {
-      "ar-EG": "fd470836",
-      "de-DE": "fd470836",
-      "en-US": "fd470836",
-      "es-ES": "fd470836",
-      "fr-FR": "fd470836",
-      "ja-JP": "fd470836",
-      "ko-KR": "fd470836",
-      "pt-PT": "fd470836",
-      "ru-RU": "fd470836"
-    }
+    "$id": 33012
   },
   "复用数据": {
     "en-US": "Multiplexing data",

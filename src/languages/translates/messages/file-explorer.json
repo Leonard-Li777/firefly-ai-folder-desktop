@@ -3054,18 +3054,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -5064,7 +5053,7 @@
     "fr-FR": "Commutation de mise en page",
     "ko-KR": "레이아웃 전환",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(3890-3898)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(3920-3928)"
     ],
     "$id": 40894,
     "$reviewed": {
@@ -5090,8 +5079,8 @@
     "fr-FR": "Plus de mise en page",
     "ko-KR": "더 많은 레이아웃",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5707-5715)",
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5776-5784)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5737-5745)",
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5806-5814)"
     ],
     "$id": 40895,
     "$reviewed": {
@@ -5117,8 +5106,8 @@
     "fr-FR": "Sélectionner la mise en page",
     "ko-KR": "페이지 레이아웃 선택",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(6690-6700)",
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(7366-7376)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(6720-6730)",
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(7396-7406)"
     ],
     "$id": 40896,
     "$reviewed": {
@@ -5144,7 +5133,7 @@
     "fr-FR": "Outils rapides",
     "ko-KR": "빠른 도구",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(9531-9539)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(9561-9569)"
     ],
     "$id": 41008,
     "$reviewed": {
@@ -5170,7 +5159,7 @@
     "fr-FR": "File d'attente d'analyse",
     "ko-KR": "분석 대기열",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(10445-10453)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(10475-10483)"
     ],
     "$id": 41009,
     "$reviewed": {
@@ -5196,7 +5185,7 @@
     "fr-FR": "Réinitialiser la mise en page",
     "ko-KR": "레이아웃 재설정",
     "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(11325-11333)"
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(11355-11363)"
     ],
     "$id": 41010,
     "$reviewed": {
