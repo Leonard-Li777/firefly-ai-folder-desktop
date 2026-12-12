@@ -1578,11 +1578,16 @@ jobs:
           echo "📦 [DEB] 安装并校验: $DEB_PKG"
           dpkg -i "$DEB_PKG" || (apt-get update && apt-get install -f -y)
 
-          DEB_BIN=$(command -v firefly-ai-folder_v4 || true)
+          DEB_BIN=$(dpkg -L "$DEB_PKG_NAME" 2>/dev/null | grep -E '^/usr/bin/firefly-ai-folder' | head -n 1 || true)
+          if [ -z "$DEB_BIN" ]; then
+            DEB_BIN=$(command -v "$DEB_PKG_NAME" || command -v firefly-ai-folder_v4 || true)
+          fi
           if [ -z "$DEB_BIN" ] || [ ! -x "$DEB_BIN" ]; then
-            echo "❌ [DEB] 安装后 command -v firefly-ai-folder_v4 未命中可执行文件（严禁回退 out/）！"
+            echo "❌ [DEB] 安装后未在 /usr/bin 找到可执行文件（Package=${DEB_PKG_NAME}，严禁回退 out/）！"
+            dpkg -L "$DEB_PKG_NAME" | grep -E '/bin/' || true
             exit 1
           fi
+          echo "✅ [DEB] 定位到已安装可执行文件: $DEB_BIN"
           run_xvfb_smoke "$DEB_BIN" "deb"
 
           echo "🧹 [DEB] 动态卸载并断言零 rc 残留与 PATH 隔离: $DEB_PKG_NAME"
@@ -1592,8 +1597,8 @@ jobs:
             echo "❌ [DEB] 卸载后仍存在残留状态 (含 rc): $DEB_STATUS"
             exit 1
           fi
-          if command -v firefly-ai-folder_v4 >/dev/null 2>&1; then
-            echo "❌ [DEB] 卸载后 command -v firefly-ai-folder_v4 仍可命中，未实现隔离！"
+          if [ -e "$DEB_BIN" ] || command -v "$DEB_PKG_NAME" >/dev/null 2>&1 || command -v firefly-ai-folder_v4 >/dev/null 2>&1; then
+            echo "❌ [DEB] 卸载后仍可命中可执行文件（$DEB_BIN），未实现隔离！"
             exit 1
           fi
           echo "✅ [DEB] 卸载干净，无 rc 残留且命令已清除"
@@ -1603,11 +1608,16 @@ jobs:
           mkdir -p /var/lib/rpm && (rpmdb --initdb 2>/dev/null || rpm --initdb)
           rpm -Uvh --force --nodeps --noscripts "$RPM_PKG"
 
-          RPM_BIN=$(command -v firefly-ai-folder_v4 || true)
+          RPM_BIN=$(rpm -qlp "$RPM_PKG" 2>/dev/null | grep -E '^/usr/bin/firefly-ai-folder' | head -n 1 || true)
+          if [ -z "$RPM_BIN" ]; then
+            RPM_BIN=$(command -v firefly-ai-folder_v4 || command -v firefly-ai-folder-v4 || true)
+          fi
           if [ -z "$RPM_BIN" ] || [ ! -x "$RPM_BIN" ]; then
-            echo "❌ [RPM] 安装后 command -v firefly-ai-folder_v4 未命中可执行文件（严禁回退 out/）！"
+            echo "❌ [RPM] 安装后未在 /usr/bin 找到可执行文件（严禁回退 out/）！"
+            rpm -qlp "$RPM_PKG" | grep -E '/bin/' || true
             exit 1
           fi
+          echo "✅ [RPM] 定位到已安装可执行文件: $RPM_BIN"
           BIN_PATH=$(readlink -f "$RPM_BIN")
           APP_DIR=$(dirname "$BIN_PATH")
           echo "🔍 [RPM] 检查动态链接库依赖 (LD_LIBRARY_PATH=${APP_DIR}): ${BIN_PATH}"
