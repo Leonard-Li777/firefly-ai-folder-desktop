@@ -2,7 +2,7 @@
  * 通用文件下载与资源解压服务 — 固定 4MiB 块网格高弹性并发断点续传下载器 (Ticket 02)
  */
 
-import { net } from 'electron'
+import { net, session } from 'electron'
 import * as fs from 'fs'
 import * as path from 'path'
 import type {
@@ -12,9 +12,40 @@ import type {
   IDownloadTransportResponse,
   VerifiedDownloadResult
 } from './types'
-import { assertPartialResponse, attachDownloadWatchdogs } from './download-watchdog'
+import {
+  assertPartialResponse,
+  attachDownloadWatchdogs,
+  createMultiSocketHttpTransport,
+  type MultiSocketHttpTransport
+} from './download-watchdog'
 import { renameWithRetry, streamVerifySha256 } from './fs-atomics'
 import { DualTrackSourceRouter } from './source-router'
+
+async function shouldUseDirectMultiSocketTransport(url: string): Promise<boolean> {
+  if (
+    process.env.HTTPS_PROXY ||
+    process.env.https_proxy ||
+    process.env.HTTP_PROXY ||
+    process.env.http_proxy ||
+    process.env.ALL_PROXY ||
+    process.env.all_proxy
+  ) {
+    return false
+  }
+  const resolveProxy = session?.defaultSession?.resolveProxy
+  if (typeof resolveProxy !== 'function') {
+    return false
+  }
+  try {
+    const proxySpec = await Promise.race<string>([
+      resolveProxy.call(session.defaultSession, url),
+      new Promise<string>(resolve => setTimeout(() => resolve('PROXY_TIMEOUT'), 500))
+    ])
+    return typeof proxySpec === 'string' && proxySpec.trim().toUpperCase() === 'DIRECT'
+  } catch {
+    return false
+  }
+}
 
 /**
  * 固定 4MiB 块网格高弹性并发断点续传下载器 (Ticket 02)
@@ -95,6 +126,7 @@ export async function executeFixedBlockDownload(
   let initialBytes = 0
   let smoothedSpeed = 0
   const fileHandle = await fs.promises.open(partPath, fs.constants.O_RDWR | fs.constants.O_CREAT)
+  let autoMultiSocketTransport: MultiSocketHttpTransport | null = null
 
   try {
     const stat = await fileHandle.stat()
@@ -213,10 +245,20 @@ export async function executeFixedBlockDownload(
       })
     }
 
-    const activeTransport = transport || customTransport
     const sourceRouter = options.router || new DualTrackSourceRouter()
     let currentSource = sourceRouter.selectBestSource(urls)
     let activeUrl = currentSource.url
+    if (!transport && !customTransport) {
+      const allDirect = (
+        await Promise.all(urls.map(u => shouldUseDirectMultiSocketTransport(u)))
+      ).every(Boolean)
+      if (allDirect) {
+        autoMultiSocketTransport = createMultiSocketHttpTransport({
+          maxSockets: Math.max(maxConcurrency, maxInflightBlocks)
+        })
+      }
+    }
+    const activeTransport = transport || customTransport || autoMultiSocketTransport
     const blockRetryCounts = new Map<number, number>()
     const MAX_BLOCK_RETRIES = 8
 
@@ -380,6 +422,7 @@ export async function executeFixedBlockDownload(
     await writeQueue
     await flushMeta(true)
   } finally {
+    autoMultiSocketTransport?.destroy()
     await fileHandle.close()
   }
 

@@ -186,8 +186,39 @@ export function assertPartialResponse(
 }
 
 export function createNodeFallbackTransport(): IDownloadTransport {
+  return createMultiSocketHttpTransport({ maxSockets: 8 })
+}
+
+export interface MultiSocketHttpTransport extends IDownloadTransport {
+  destroy: () => void
+}
+
+/**
+ * Node.js 原生多独立 TCP 连接 HTTP/1.1 传输层（Win / macOS / Linux 三端通用）：
+ * - 通过独立 http.Agent / https.Agent（keepAlive + maxSockets）强制为并发分片建立多条独立 TCP 连接，
+ *   绕开 Chromium/Electron net.request 对同域名走 HTTP/2 单 TCP 复用导致的丢包队头阻塞（HoL Blocking）；
+ * - 支持 301/302/303/307/308 自动重定向并透传 Range 头（兼容 GitHub Releases -> objects.githubusercontent.com）；
+ * - 完整透传 socket / response / error / abort 事件，无缝兼容三重看门狗。
+ */
+export function createMultiSocketHttpTransport(
+  opts: { maxSockets?: number; maxRedirects?: number } = {}
+): MultiSocketHttpTransport {
   const http = require('node:http')
   const https = require('node:https')
+  const { EventEmitter } = require('node:events')
+
+  const maxSockets = Math.max(1, opts.maxSockets ?? 8)
+  const maxRedirects = Math.max(0, opts.maxRedirects ?? 5)
+  const httpAgent = new http.Agent({
+    keepAlive: true,
+    maxSockets,
+    maxFreeSockets: maxSockets
+  })
+  const httpsAgent = new https.Agent({
+    keepAlive: true,
+    maxSockets,
+    maxFreeSockets: maxSockets
+  })
 
   return {
     request(options: {
@@ -195,28 +226,102 @@ export function createNodeFallbackTransport(): IDownloadTransport {
       method?: string
       headers?: Record<string, string>
     }): IDownloadTransportRequest {
-      const urlObj = new URL(options.url)
-      const client = urlObj.protocol === 'https:' ? https : http
+      const emitter = new EventEmitter()
+      let currentReq: any = null
+      let aborted = false
+      let ended = false
 
-      const req = client.request(options.url, {
-        method: options.method || 'GET',
-        headers: options.headers
-      })
+      const sendRequest = (targetUrl: string, redirectDepth: number) => {
+        if (aborted) return
+        let urlObj: URL
+        try {
+          urlObj = new URL(targetUrl)
+        } catch (err) {
+          emitter.emit('error', err)
+          return
+        }
+        const isHttps = urlObj.protocol === 'https:'
+        const client = isHttps ? https : http
+        const agent = isHttps ? httpsAgent : httpAgent
+
+        const req = client.request(targetUrl, {
+          method: options.method || 'GET',
+          headers: options.headers,
+          agent
+        })
+        currentReq = req
+
+        req.on('socket', (socket: any) => {
+          if (!aborted) emitter.emit('socket', socket)
+        })
+
+        req.on('response', (res: any) => {
+          if (aborted) {
+            try {
+              res.resume()
+            } catch {}
+            return
+          }
+          const status = res.statusCode || 0
+          const locationHeader = res.headers?.location
+          const location = Array.isArray(locationHeader) ? locationHeader[0] : locationHeader
+          if (
+            [301, 302, 303, 307, 308].includes(status) &&
+            location &&
+            redirectDepth < maxRedirects
+          ) {
+            try {
+              res.resume()
+            } catch {}
+            let nextUrl: string
+            try {
+              nextUrl = new URL(location, targetUrl).toString()
+            } catch (err) {
+              emitter.emit('error', err)
+              return
+            }
+            sendRequest(nextUrl, redirectDepth + 1)
+            return
+          }
+          emitter.emit('response', res)
+        })
+
+        req.on('error', (err: any) => {
+          if (!aborted) emitter.emit('error', err)
+        })
+
+        req.end()
+      }
 
       const transportReq: IDownloadTransportRequest = {
         on(event: string, listener: any) {
-          req.on(event, listener)
+          emitter.on(event, listener)
           return this
         },
         end() {
-          req.end()
+          if (ended || aborted) return
+          ended = true
+          sendRequest(options.url, 0)
         },
         abort() {
-          req.destroy()
+          if (aborted) return
+          aborted = true
+          emitter.emit('abort')
+          try {
+            currentReq?.destroy()
+          } catch {}
         }
       }
 
       return transportReq
+    },
+    destroy() {
+      try {
+        httpAgent.destroy()
+      } catch {}
+      try {
+        httpsAgent.destroy()
+      } catch {}
     }
   }
 }
