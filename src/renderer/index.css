@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './i18n-layout.css';
+@import './i18n-rtl.css';
 
 /* ============================================
    Tailwind CSS v4 主题配置 — 已移至 styles.css
