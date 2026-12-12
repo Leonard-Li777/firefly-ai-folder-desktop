@@ -217,7 +217,7 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
             <FilePreview
               filePath={filePath}
               fileName={fileName}
-              extension={extension}
+              extension={context.extension || extension}
               multimodalContent={multimodalContent}
               currentTime={currentTime}
               highlightRange={highlightRange}
@@ -248,7 +248,7 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
               <FlyfishPreviewLazy
                 filePath={filePath}
                 fileName={fileName}
-                extension={extension}
+                extension={context.extension || extension}
                 isPrivate={isPrivate}
               />
             </Suspense>

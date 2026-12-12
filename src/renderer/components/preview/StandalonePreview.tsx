@@ -6,7 +6,7 @@
 import React, { useCallback } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../lib/utils'
-import { getPreviewRouteType } from '../../lib/preview-utils'
+import { getPreviewRouteType, resolvePreviewExtension } from '../../lib/preview-utils'
 import { usePreviewContent } from '../file-explorer/hooks/usePreviewContent'
 import { FlyfishPreview } from '../file-explorer/FlyfishPreview'
 import { FilePreview } from '../file-explorer/FilePreview'
@@ -20,13 +20,20 @@ const StandalonePreview: React.FC = () => {
   const params = new URLSearchParams(window.location.hash.split('?')[1] || window.location.search)
   const filePath = params.get('path') || ''
   const fileName = filePath.split(/[\\/]/).pop() || ''
-  const ext = fileName.split('.').pop() || ''
+  const ext = resolvePreviewExtension({ filePath, fileName })
 
   const routeType = getPreviewRouteType(ext)
   const isPrivate = useIsPrivateFile({ filePath })
 
-  const { showRawText, setShowRawText, rawTextContent, isTextLoading, isTextCapable, showSwitch } =
-    usePreviewContent({ filePath, fileName, extension: ext })
+  const {
+    showRawText,
+    setShowRawText,
+    rawTextContent,
+    isTextLoading,
+    isTextCapable,
+    showSwitch,
+    needsFallbackRawText
+  } = usePreviewContent({ filePath, fileName, extension: ext })
 
   const handleOpenExternal = useCallback(() => {
     if (filePath) {
@@ -89,14 +96,19 @@ const StandalonePreview: React.FC = () => {
       {/* 预览内容 */}
       <div className="flex-1 overflow-hidden relative">
         <ErrorBoundary>
-          {showRawText && isTextCapable ? (
+          {(showRawText && isTextCapable) || needsFallbackRawText ? (
             isTextLoading ? (
               <div className="flex items-center justify-center h-full">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
               </div>
             ) : rawTextContent !== null ? (
               /* 预览内容的正文区 */
-              <div className={cn('h-full w-full overflow-auto p-4 bg-muted/20', isPrivate && 'ph-no-capture')}>
+              <div
+                className={cn(
+                  'h-full w-full overflow-auto p-4 bg-muted/20',
+                  isPrivate && 'ph-no-capture'
+                )}
+              >
                 <pre className="text-[15px] whitespace-pre-wrap break-words text-foreground/90 dark:text-foreground/70 leading-8 tracking-wide font-sans selection:bg-primary/20">
                   {rawTextContent}
                 </pre>
@@ -107,9 +119,19 @@ const StandalonePreview: React.FC = () => {
               </div>
             )
           ) : routeType === 'flyfish' ? (
-            <FlyfishPreview filePath={filePath} fileName={fileName} extension={ext} isPrivate={isPrivate} />
+            <FlyfishPreview
+              filePath={filePath}
+              fileName={fileName}
+              extension={ext}
+              isPrivate={isPrivate}
+            />
           ) : routeType === 'native' ? (
-            <FilePreview filePath={filePath} fileName={fileName} extension={ext} isPrivate={isPrivate} />
+            <FilePreview
+              filePath={filePath}
+              fileName={fileName}
+              extension={ext}
+              isPrivate={isPrivate}
+            />
           ) : (
             <div className="h-full flex flex-col items-center justify-start text-muted-foreground p-6 overflow-y-auto pt-8 select-none">
               <MaterialIcon icon="visibility_off" className="text-5xl mb-3 opacity-20 shrink-0" />

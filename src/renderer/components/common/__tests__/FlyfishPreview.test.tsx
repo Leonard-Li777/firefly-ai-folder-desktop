@@ -29,7 +29,7 @@ vi.mock('../../../stores/config-store', () => ({
     selector({ config: { language: 'zh-CN' } })
 }))
 
-import { FlyfishPreview } from '../FlyfishPreview'
+import { FlyfishPreview, resolveFlyfishExtension } from '../FlyfishPreview'
 
 describe('FlyfishPreview 底部工具栏自动隐藏与紧凑配置', () => {
   beforeEach(() => {
@@ -76,5 +76,25 @@ describe('FlyfishPreview 底部工具栏自动隐藏与紧凑配置', () => {
     expect(css).toContain('.flyfish-preview-container:hover .flyfish-preview-host::part(toolbar)')
     expect(css).toContain('opacity: 1')
     expect(css).toContain('pointer-events: auto')
+  })
+
+  it('物理路径为 .md 但数据库脏扩展名为 txt 时，仍优先解析为 md 传给 FileViewer', async () => {
+    expect(resolveFlyfishExtension('智能文件名', 'D:\\docs\\guide.md', 'txt')).toBe('md')
+
+    render(
+      <FlyfishPreview
+        filePath="D:\\docs\\guide.md"
+        fileName="智能文件名"
+        extension="txt"
+        theme="light"
+      />
+    )
+
+    await waitFor(() => {
+      expect(mockFileViewerProps).toHaveBeenCalled()
+    })
+
+    const lastCallProps = mockFileViewerProps.mock.calls.at(-1)?.[0]
+    expect(lastCallProps.type).toBe('md')
   })
 })
