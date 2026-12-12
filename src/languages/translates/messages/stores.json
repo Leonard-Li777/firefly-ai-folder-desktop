@@ -3215,18 +3215,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(30241-30248)"],
-    "$id": 35592,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 35592
   },
   "下载失败": {
     "en-US": "Download failed",

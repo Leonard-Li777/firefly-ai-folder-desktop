@@ -494,7 +494,7 @@
       "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1322-1337)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3256-3271)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(7406-7421)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(7453-7468)"
     ],
     "$id": 7900,
     "$reviewed": {
@@ -1021,11 +1021,11 @@
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7396-7410)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7629-7643)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(794-808)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(10542-10556)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(11135-11149)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(11931-11945)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(12286-12300)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(9920-9934)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(10589-10603)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(11182-11196)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(11978-11992)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(12333-12347)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(9967-9981)"
     ],
     "$id": 7678,
     "$reviewed": {
@@ -1303,7 +1303,7 @@
     "de-DE": "Echter Verzeichnisdienst nicht initialisiert",
     "fr-FR": "Service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스가 초기화되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(5715-5729)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(5762-5776)"],
     "$id": 7510,
     "$reviewed": {
       "ar-EG": "f7d77793",

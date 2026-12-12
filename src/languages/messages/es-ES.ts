@@ -2634,7 +2634,6 @@ export default {
   '11470': 'Canjear cantidad ilimitada ({cost} Firefly)',
   '11471': 'También necesita {needed} Firefly se puede intercambiar',
   '11478': 'Verifique al menos un archivo',
-  '11484': 'Identificador de modo de desarrollo: Región - Entorno - Rama',
   '11486': 'Distribución de asientos y autorizaciones',
   '11487': 'Distribución de licencias para varios puestos',
   '11488': 'Canal de asistencia técnica prioritaria',
@@ -13142,6 +13141,7 @@ export default {
   '37503':
     'El componente de reconocimiento visual aún no está listo y se ha pausado la finalización en segundo plano.',
   '37504': 'La finalización en segundo plano se ha pausado manualmente',
+  '37514': 'Identificador de modo de desarrollo: Región - Entorno - Rama',
   '37518':
     'Este formato de archivo no es compatible actualmente y no se puede completar el reconocimiento visual.',
   '37519':

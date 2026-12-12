@@ -190,7 +190,7 @@ export default {
   '3390': 'Analysis failed: {error}',
   '3392': 'Unknown error',
   '3393': 'Failed to join the analysis queue, please try again',
-  '3415': 'useTheme must be used within a ThemeProvider',
+  '3415': 'UseTheme must be used within a ThemeProvider',
   '3416': 'Cache / Time Consumed',
   '3435': 'Open in system file browser',
   '3540': 'No models loaded',
@@ -2578,7 +2578,6 @@ export default {
   '11470': 'Redeem unlimited amount ({cost} Firefly)',
   '11471': 'Also need {needed} Firefly can be exchanged',
   '11478': 'Check at least one file',
-  '11484': 'Development Mode Identifier: Region - Environment - Branch',
   '11486': 'Team seats and authorization distribution',
   '11487': 'Multi-Seat License Distribution',
   '11488': 'Priority Technical Support Channel',
@@ -12891,6 +12890,7 @@ export default {
   '37503':
     'The visual recognition component is not ready yet, and background completion has been paused.',
   '37504': 'Background completion has been manually paused',
+  '37514': 'Development Mode Identifier: Region - Environment - Branch',
   '37518':
     'This file format is not currently supported, so visual recognition cannot be completed.',
   '37519':

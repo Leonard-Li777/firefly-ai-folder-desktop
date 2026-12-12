@@ -2610,7 +2610,6 @@ export default {
   '11470': 'Resgatar quantidade ilimitada ({cost} Firefly)',
   '11471': 'Também precisa {needed} vaga-lume pode ser trocado',
   '11478': 'Verifique pelo menos um arquivo',
-  '11484': 'Identificador do modo de desenvolvimento: Região - Ambiente - Ramo',
   '11486': 'Assentos de equipe e distribuição de autorização',
   '11487': 'Distribuição de licenças para vários utilizadores',
   '11488': 'Canal de assistência técnica prioritária',
@@ -13053,6 +13052,7 @@ export default {
   '37503':
     'O componente de reconhecimento visual ainda não está pronto e a conclusão em segundo plano foi pausada.',
   '37504': 'A conclusão em segundo plano foi pausada manualmente',
+  '37514': 'Identificador do modo de desenvolvimento: Região - Ambiente - Ramo',
   '37518':
     'Este formato de ficheiro não é suportado atualmente, pelo que não é possível concluir o reconhecimento visual.',
   '37519':
