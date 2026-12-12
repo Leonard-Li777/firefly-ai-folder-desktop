@@ -57,16 +57,19 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({
   const previewCurrentTime = pageState?.currentTime ?? (isActive ? currentTime : undefined)
   const previewHighlightRange = pageState?.highlightRange ?? (isActive ? highlightRange : undefined)
 
+  const isViewVisible = useViewVisible()
+  const isPanelActive = isViewVisible && pageMode !== 'fullscreen' && !isFullscreenOpen
+
   const { showRawText, setShowRawText, rawTextContent, isTextLoading, isTextCapable, showSwitch } =
     usePreviewContent({
       filePath: previewFilePath,
       fileName: previewFileName,
-      extension: previewExtension
+      extension: previewExtension,
+      enabled: Boolean(isPanelActive && previewFilePath)
     })
 
   const { multimodalContent } = useFileMultimodalContent(previewFilePath)
   const isPrivate = useIsPrivateFile({ filePath: previewFilePath })
-  const isViewVisible = useViewVisible()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -81,7 +84,7 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({
   }, [closePreview, pageId])
 
   // 隐藏 KeepAlive 视图或全屏覆盖层展开时挂起分栏，避免多个预览宿主并发挂载会话、抢占硬件解码器与磁盘 I/O
-  if (!isViewVisible || pageMode === 'fullscreen' || isFullscreenOpen) {
+  if (!isPanelActive) {
     return <div className="h-full w-full bg-[var(--surface-preview)]" />
   }
 

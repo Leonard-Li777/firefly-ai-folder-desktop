@@ -35,7 +35,8 @@ export const PreviewOverlay: React.FC = () => {
     usePreviewContent({
       filePath: effectiveFilePath,
       fileName: effectiveFileName,
-      extension: effectiveExtension
+      extension: effectiveExtension,
+      enabled: Boolean(isOpen && activePageId && effectiveFilePath)
     })
 
   const { multimodalContent } = useFileMultimodalContent(effectiveFilePath)

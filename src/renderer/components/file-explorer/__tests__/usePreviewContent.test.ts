@@ -253,4 +253,35 @@ describe('resolvePreviewContentCapabilities 原文/预览切换与路由策略',
       router.unregisterProvider(pluginId)
     }
   })
+
+  it('所有 isTextCapable 纯文本类文件在预览与原文双态均自动加载原文以供工具栏常驻 TTS，非文本格式不触发', () => {
+    const autoLoadCases = [
+      { filePath: 'D:\\docs\\README.md', fileName: 'README.md', extension: 'md' },
+      { filePath: 'D:\\docs\\note.txt', fileName: 'note.txt', extension: 'txt' },
+      { filePath: 'D:\\logs\\app.log', fileName: 'app.log', extension: 'log' },
+      { filePath: 'D:\\music\\song.lrc', fileName: 'song.lrc', extension: 'lrc' },
+      { filePath: 'D:\\web\\index.html', fileName: 'index.html', extension: 'html' },
+      { filePath: 'D:\\img\\diagram.svg', fileName: 'diagram.svg', extension: 'svg' },
+      { filePath: 'D:\\scripts\\run.bat', fileName: 'run.bat', extension: 'bat' },
+      { filePath: 'D:\\src\\main.dart', fileName: 'main.dart', extension: 'dart' },
+      { filePath: 'D:\\docs\\Makefile', fileName: 'Makefile', extension: '', isTextFile: true }
+    ]
+    for (const item of autoLoadCases) {
+      const res = resolvePreviewContentCapabilities(item)
+      expect(res.isTextCapable, `${item.fileName} 应为 isTextCapable`).toBe(true)
+      expect(res.shouldAutoLoadRawText, `${item.fileName} 应在双态均自动加载文本供 TTS`).toBe(true)
+    }
+
+    const nonTextCases = [
+      { filePath: 'D:\\docs\\report.pdf', fileName: 'report.pdf', extension: 'pdf' },
+      { filePath: 'D:\\img\\photo.png', fileName: 'photo.png', extension: 'png' },
+      { filePath: 'D:\\video\\clip.mp4', fileName: 'clip.mp4', extension: 'mp4' },
+      { filePath: 'D:\\books\\book.epub', fileName: 'book.epub', extension: 'epub' }
+    ]
+    for (const item of nonTextCases) {
+      const res = resolvePreviewContentCapabilities(item)
+      expect(res.isTextCapable, `${item.fileName} 不应为 isTextCapable`).toBe(false)
+      expect(res.shouldAutoLoadRawText, `${item.fileName} 不应触发文本预读`).toBe(false)
+    }
+  })
 })

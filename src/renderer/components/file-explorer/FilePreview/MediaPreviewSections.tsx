@@ -241,8 +241,6 @@ export interface TextPreviewSectionProps {
   textContent: string
   isTruncated: boolean
   fileSize: number
-  fileName: string
-  filePath: string
   isPrivate: boolean
   formatSize: (bytes: number) => string
   handleOpenExternal: () => void
@@ -252,8 +250,6 @@ export const TextPreviewSection: React.FC<TextPreviewSectionProps> = ({
   textContent,
   isTruncated,
   fileSize,
-  fileName,
-  filePath,
   isPrivate,
   formatSize,
   handleOpenExternal
@@ -278,19 +274,7 @@ export const TextPreviewSection: React.FC<TextPreviewSectionProps> = ({
           </button>
         </div>
       )}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-muted/10 shrink-0">
-        <span className="text-xs text-muted-foreground font-mono truncate max-w-xs">
-          {fileName}
-        </span>
-        <TTSActionGroup
-          text={textContent}
-          textId={`filepreview-${filePath}`}
-          filePath={filePath}
-          fieldName="textContent"
-          defaultFileName={`${fileName}.wav`}
-        />
-      </div>
-      {/* 预览内容的正文区 */}
+      {/* 预览内容的正文区（文件名与 TTS 朗读胶囊已由外层 PreviewToolbar 统一常驻承载，此处不再重复渲染） */}
       <div className={cn('flex-1 overflow-auto p-4 bg-muted/20', isPrivate && 'ph-no-capture')}>
         <pre className="text-[15px] whitespace-pre-wrap break-words text-foreground/90 dark:text-foreground/70 leading-8 tracking-wide font-sans selection:bg-primary/20">
           {textContent}
