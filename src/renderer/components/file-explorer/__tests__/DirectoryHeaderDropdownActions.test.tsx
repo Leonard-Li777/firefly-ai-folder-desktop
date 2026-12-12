@@ -63,6 +63,7 @@ vi.mock('../../../lib/utils', () => ({
 }))
 
 import { DirectoryHeader } from '../DirectoryHeader'
+import * as footerDisplayHelpers from '../../common/footer-display-helpers'
 import { useSettingsStore } from '../../../stores/settings-store'
 import {
   SettingsCategory,
@@ -265,6 +266,76 @@ describe('DirectoryHeader 工作目录下拉菜单操作按钮', () => {
       )
 
       expect(screen.getByText('另有 1 项自定义配置')).toBeDefined()
+    })
+  })
+
+  describe('左栏列表弹性填充与开发模式分支标识布局', () => {
+    it('左栏目录列表使用弹性容器填满剩余高度，避免底部统计栏下方留白', () => {
+      const { rerender } = render(
+        <MemoryRouter>
+          <DirectoryHeader {...baseProps} />
+        </MemoryRouter>
+      )
+
+      const wrapper = screen.getByTestId('workspace-dropdown-list-wrapper')
+      const list = screen.getByTestId('workspace-dropdown-list')
+      expect(wrapper.className).toContain('flex-1')
+      expect(wrapper.className).toContain('min-h-0')
+      expect(wrapper.className).toContain('sm:min-h-[220px]')
+      expect(list.className).toContain('sm:absolute')
+      expect(list.className).toContain('sm:inset-0')
+      expect(list.className).toContain('sm:max-h-none')
+
+      // 空目录态保持正常文档流，不启用 sm:absolute 避免多语言折行裁剪
+      rerender(
+        <MemoryRouter>
+          <DirectoryHeader
+            {...baseProps}
+            currentWorkspaceDirectory={null}
+            workspaceDirectories={[]}
+          />
+        </MemoryRouter>
+      )
+      expect(screen.getByTestId('workspace-dropdown-list').className).not.toContain('sm:absolute')
+    })
+
+    it('开发模式下将分支信息渲染在「共 {count} 个工作目录」右侧并保留完整 title 提示', () => {
+      const spy = vi
+        .spyOn(footerDisplayHelpers, 'getDevBuildLabel')
+        .mockReturnValue('国内版 - 开发 - feat-ui')
+
+      try {
+        render(
+          <MemoryRouter>
+            <DirectoryHeader {...baseProps} />
+          </MemoryRouter>
+        )
+
+        const countEl = screen.getByText('共 1 个工作目录')
+        const badge = screen.getByTestId('workspace-dropdown-dev-build-label')
+        expect(badge.textContent).toBe('国内版 - 开发 - feat-ui')
+        expect(badge.parentElement).toBe(countEl.parentElement)
+        expect(countEl.nextElementSibling).toBe(badge)
+        expect(badge.getAttribute('title')).toContain('国内版 - 开发 - feat-ui')
+      } finally {
+        spy.mockRestore()
+      }
+    })
+
+    it('开发模式分支标识为空时不渲染空徽标', () => {
+      const spy = vi.spyOn(footerDisplayHelpers, 'getDevBuildLabel').mockReturnValue('')
+
+      try {
+        render(
+          <MemoryRouter>
+            <DirectoryHeader {...baseProps} />
+          </MemoryRouter>
+        )
+
+        expect(screen.queryByTestId('workspace-dropdown-dev-build-label')).toBeNull()
+      } finally {
+        spy.mockRestore()
+      }
     })
   })
 })
