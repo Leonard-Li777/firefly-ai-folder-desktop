@@ -179,6 +179,9 @@ jobs:
     name: 安全与国际化审计门禁 (Gitleaks + 生产依赖 + i18n)
     needs: [plan]
     runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: '24.15.0'
+      PNPM_VERSION: '11.26.0'
     steps:
       - name: Checkout Open-Source Desktop Code (Pinned to target_sha)
         uses: actions/checkout@v4
@@ -229,30 +232,62 @@ jobs:
       - name: Setup pnpm & Node.js (24.15.0)
         uses: pnpm/action-setup@v4
         with:
-          version: 11.26.0
+          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 缓存 pnpm 元数据目录 (XDG_CACHE_HOME)
+        id: cache-pnpm-meta
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/xdg-cache
+          key: ${{ runner.os }}-security-gate-pnpm-meta-pnpm@${{ env.PNPM_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-security-gate-pnpm-meta-pnpm@${{ env.PNPM_VERSION }}-
 
       - name: 生成临时锁文件并执行生产依赖安全审计 (Fail-Closed)
         shell: bash
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/xdg-cache
         run: |
+          echo "📦 security-gate pnpm 元数据 cache-hit: ${{ steps.cache-pnpm-meta.outputs.cache-hit }}"
+          mkdir -p "$XDG_CACHE_HOME"
           pnpm install --lockfile-only --no-frozen-lockfile
           node pro/scripts/audit-desktop-deps.js --prod
 
+      - name: 缓存 i18n 审计依赖 (typescript@5.9.3)
+        id: cache-i18n-audit-deps
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/i18n-audit-deps
+          key: ${{ runner.os }}-i18n-audit-deps-ts5.9.3-${{ hashFiles('scripts/audit-i18n-t.cjs') }}
+          restore-keys: |
+            ${{ runner.os }}-i18n-audit-deps-ts5.9.3-
+
       - name: 执行国际化合规发版门禁 (TS AST 扫描)
         shell: bash
+        env:
+          I18N_AUDIT_DEPS_DIR: ${{ runner.temp }}/i18n-audit-deps
         run: |
-          npm --prefix /tmp/i18n-audit-deps install --no-save --no-audit --no-fund typescript@5.9.3
-          NODE_PATH=/tmp/i18n-audit-deps/node_modules node scripts/audit-i18n-t.cjs
+          echo "📦 security-gate i18n-audit-deps cache-hit: ${{ steps.cache-i18n-audit-deps.outputs.cache-hit }}"
+          if ! NODE_PATH="${I18N_AUDIT_DEPS_DIR}/node_modules" node -e "if(require('typescript/package.json').version!=='5.9.3')process.exit(1)" 2>/dev/null; then
+            mkdir -p "${I18N_AUDIT_DEPS_DIR}"
+            npm --prefix "${I18N_AUDIT_DEPS_DIR}" install --no-save --no-audit --no-fund typescript@5.9.3
+          fi
+          NODE_PATH="${I18N_AUDIT_DEPS_DIR}/node_modules" node scripts/audit-i18n-t.cjs
 
   build-macos:
     name: Build macOS (${{ matrix.name }})
     needs: [plan, security-gate]
     if: needs.plan.outputs.build_macos == 'true'
     runs-on: ${{ matrix.os }}
+    env:
+      NODE_VERSION: '24.15.0'
+      PNPM_VERSION: '11.26.0'
+      ELECTRON_VERSION: '45.2.1'
     strategy:
       fail-fast: false
       matrix:
@@ -295,19 +330,13 @@ jobs:
           path: pro
           ref: ${{ steps.resolve_pro.outputs.pro_sha }}
 
-      - name: 二次比对 pro HEAD 并按 dev 通道临时注入版本号
+      - name: 二次比对 pro HEAD
         shell: bash
         env:
           EXPECTED_PRO_SHA: ${{ steps.resolve_pro.outputs.pro_sha }}
-          RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
-          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
-          RUN_NUM: ${{ github.run_number }}
         run: |
           ACTUAL=$(git -C pro rev-parse HEAD)
           [ "$ACTUAL" = "$EXPECTED_PRO_SHA" ] || { echo "::error::pro HEAD 漂移"; exit 1; }
-          if [ "$RELEASE_CHANNEL" = "dev" ]; then
-            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
-          fi
 
       - name: Install macOS Dependencies
         shell: bash
@@ -327,12 +356,46 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 11.3.0
+          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 配置 pnpm store 与 Electron 独立缓存路径
+        shell: bash
+        run: |
+          echo "pnpm_config_store_dir=${RUNNER_TEMP}/pnpm-store" >> "$GITHUB_ENV"
+          echo "ELECTRON_CACHE=${RUNNER_TEMP}/electron-cache" >> "$GITHUB_ENV"
+          mkdir -p "${RUNNER_TEMP}/pnpm-store" "${RUNNER_TEMP}/electron-cache"
+
+      - name: Cache pnpm store (macOS)
+        id: cache-pnpm-store
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: Cache Electron binary (macOS)
+        id: cache-electron
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/electron-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: 按 dev 通道临时注入版本号 (macOS)
+        if: needs.plan.outputs.release_channel == 'dev'
+        shell: bash
+        env:
+          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -340,7 +403,10 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        shell: bash
+        run: |
+          echo "📦 macOS cache-hit: pnpm-store=${{ steps.cache-pnpm-store.outputs.cache-hit }}, electron=${{ steps.cache-electron.outputs.cache-hit }}"
+          pnpm install --no-frozen-lockfile
         env:
           ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
           ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
@@ -639,6 +705,10 @@ jobs:
     needs: [plan, security-gate]
     if: needs.plan.outputs.build_windows == 'true'
     runs-on: windows-2022
+    env:
+      NODE_VERSION: '24.15.0'
+      PNPM_VERSION: '11.26.0'
+      ELECTRON_VERSION: '45.2.1'
     steps:
       - name: Checkout Open-Source Desktop Code (Pinned to target_sha)
         uses: actions/checkout@v4
@@ -668,19 +738,13 @@ jobs:
           path: pro
           ref: ${{ steps.resolve_pro.outputs.pro_sha }}
 
-      - name: 二次比对 pro HEAD 并按 dev 通道临时注入版本号
+      - name: 二次比对 pro HEAD
         shell: bash
         env:
           EXPECTED_PRO_SHA: ${{ steps.resolve_pro.outputs.pro_sha }}
-          RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
-          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
-          RUN_NUM: ${{ github.run_number }}
         run: |
           ACTUAL=$(git -C pro rev-parse HEAD)
           [ "$ACTUAL" = "$EXPECTED_PRO_SHA" ] || { echo "::error::pro HEAD 漂移"; exit 1; }
-          if [ "$RELEASE_CHANNEL" = "dev" ]; then
-            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
-          fi
 
       - name: Install gh CLI
         shell: bash
@@ -694,12 +758,48 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 11.3.0
+          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: 配置 pnpm store 与 Electron 独立缓存路径
+        shell: pwsh
+        run: |
+          $pnpmStore = Join-Path $env:RUNNER_TEMP 'pnpm-store'
+          $electronCache = Join-Path $env:RUNNER_TEMP 'electron-cache'
+          New-Item -ItemType Directory -Force -Path $pnpmStore, $electronCache | Out-Null
+          "pnpm_config_store_dir=$pnpmStore" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ELECTRON_CACHE=$electronCache" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Cache pnpm store (Windows)
+        id: cache-pnpm-store
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-store-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: Cache Electron binary (Windows)
+        id: cache-electron
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/electron-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-electron-cache-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: 按 dev 通道临时注入版本号 (Windows)
+        if: needs.plan.outputs.release_channel == 'dev'
+        shell: bash
+        env:
+          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -707,7 +807,10 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        shell: bash
+        run: |
+          echo "📦 Windows cache-hit: pnpm-store=${{ steps.cache-pnpm-store.outputs.cache-hit }}, electron=${{ steps.cache-electron.outputs.cache-hit }}"
+          pnpm install --no-frozen-lockfile
         env:
           ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
           ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
@@ -761,14 +864,6 @@ jobs:
 
       - name: Rebuild native dependencies
         run: pnpm run rebuild:all
-        env:
-          VCINSTALLDIR: ''
-
-      - name: Build extract-file-icon native module (Windows)
-        shell: bash
-        run: |
-          echo "📦 编译 extract-file-icon (面向 Electron)..."
-          pnpm run rebuild:extract-file-icon
         env:
           VCINSTALLDIR: ''
 
@@ -1060,32 +1155,27 @@ jobs:
             out/make/**/*.ini
 
   build-linux:
-    name: Build Linux (${{ matrix.arch.name }} / ${{ matrix.maker }})
+    name: Build Linux (${{ matrix.arch }})
     needs: [plan, security-gate]
     if: needs.plan.outputs.build_linux == 'true'
-    runs-on: ${{ matrix.arch.runner }}
+    runs-on: ${{ matrix.arch == 'arm64' && (github.event.inputs.linux_arm64_runner || 'ubuntu-22.04-arm') || (github.event.inputs.linux_runner || 'ubuntu-latest') }}
     strategy:
       fail-fast: false
       matrix:
-        maker: [deb, rpm]
-        arch:
-          - name: x64
-            runner: ${{ github.event.inputs.linux_runner || 'ubuntu-latest' }}
-            build_arch: x64
-            cache_suffix: x64
-          - name: arm64
-            runner: ${{ github.event.inputs.linux_arm64_runner || 'ubuntu-22.04-arm' }}
-            build_arch: arm64
-            cache_suffix: arm64
+        arch: [x64, arm64]
     container:
       # Debian 12 (bookworm, glibc 2.36)：满足 firefly-omni 引擎的 glibc 2.34+ 要求，
-      # omni 引擎在打包产物中完整可用（老系统 Debian 10/11 已不再支持）
-      image: node:20-bookworm
+      # 钉死 multi-arch manifest list index digest（同时覆盖 linux/amd64 与 linux/arm64），
+      # 严禁使用浮动标签或单架构 child digest
+      image: node:20-bookworm@sha256:8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5
     env:
       NPM_CONFIG_UNSAFE_PERM: 'true'
       PYTHON: python3
-      LINUX_MAKER: ${{ matrix.maker }}
-      BUILD_ARCH: ${{ matrix.arch.build_arch }}
+      BUILD_ARCH: ${{ matrix.arch }}
+      NODE_VERSION: '20.18.0'
+      PNPM_VERSION: '9.15.4'
+      ELECTRON_VERSION: '32.2.0'
+      LINUX_BASE_IMAGE_DIGEST: 'sha256-8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5'
     steps:
       - name: Checkout Open-Source Desktop Code (Pinned to target_sha)
         uses: actions/checkout@v4
@@ -1117,26 +1207,21 @@ jobs:
           path: pro
           ref: ${{ steps.resolve_pro.outputs.pro_sha }}
 
-      - name: 二次比对 pro HEAD 并按 dev 通道临时注入版本号
+      - name: 二次比对 pro HEAD
         shell: bash
         env:
           EXPECTED_PRO_SHA: ${{ steps.resolve_pro.outputs.pro_sha }}
-          RELEASE_CHANNEL: ${{ needs.plan.outputs.release_channel }}
-          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
-          RUN_NUM: ${{ github.run_number }}
         run: |
           ACTUAL=$(git -C pro rev-parse HEAD)
           [ "$ACTUAL" = "$EXPECTED_PRO_SHA" ] || { echo "::error::pro HEAD 漂移"; exit 1; }
-          if [ "$RELEASE_CHANNEL" = "dev" ]; then
-            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
-          fi
 
       - name: Install System Build Dependencies (Linux)
         run: |
-          apt-get update && apt-get install -y \
+          apt-get update && apt-get install -y --no-install-recommends \
             build-essential make g++ python3 fakeroot dpkg rpm libnss3 libnspr4 \
             libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgtk-3-0 libgbm1 \
-            libasound2 libxshmfence1 libx11-xcb1 p7zip-full curl tar
+            libasound2 libxshmfence1 libx11-xcb1 p7zip-full curl tar xz-utils \
+            xvfb procps xauth zstd
 
       - name: Install gh CLI
         shell: bash
@@ -1180,7 +1265,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.18.0'
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Clean packageManager from package.json
         shell: bash
@@ -1195,8 +1280,42 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9.15.4
+          version: ${{ env.PNPM_VERSION }}
           run_install: false
+
+      - name: 配置 Linux 独立轨 pnpm store 与 Electron 缓存路径
+        shell: bash
+        run: |
+          echo "pnpm_config_store_dir=${RUNNER_TEMP}/pnpm-store-linux" >> "$GITHUB_ENV"
+          echo "ELECTRON_CACHE=${RUNNER_TEMP}/electron-cache-linux" >> "$GITHUB_ENV"
+          mkdir -p "${RUNNER_TEMP}/pnpm-store-linux" "${RUNNER_TEMP}/electron-cache-linux"
+
+      - name: Cache pnpm store (Linux 独立双轨)
+        id: cache-pnpm-store
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pnpm-store-linux
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-pnpm-store-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-pnpm-store-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: Cache Electron binary (Linux 独立双轨)
+        id: cache-electron
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/electron-cache-linux
+          key: ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-electron-cache-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-linux-${{ matrix.arch }}-electron-cache-img${{ env.LINUX_BASE_IMAGE_DIGEST }}-node${{ env.NODE_VERSION }}-pnpm${{ env.PNPM_VERSION }}-electron${{ env.ELECTRON_VERSION }}-
+
+      - name: 按 dev 通道临时注入版本号 (Linux)
+        if: needs.plan.outputs.release_channel == 'dev'
+        shell: bash
+        env:
+          PKG_VER: ${{ needs.plan.outputs.pkg_version }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.PKG_VER+'-dev.'+process.env.RUN_NUM;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
 
       # bookworm 自带 python3 (3.11)，原生模块构建直接使用系统 Python，
       # 无需 buster 时代的 python-build-standalone 手动安装
@@ -1221,7 +1340,10 @@ jobs:
           "
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        shell: bash
+        run: |
+          echo "📦 Linux (${{ matrix.arch }}) cache-hit: pnpm-store=${{ steps.cache-pnpm-store.outputs.cache-hit }}, electron=${{ steps.cache-electron.outputs.cache-hit }}"
+          pnpm install --no-frozen-lockfile
         env:
           ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
           ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
@@ -1260,9 +1382,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/presetResources
-          key: desktop-presets-linux-${{ matrix.arch.cache_suffix }}-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
+          key: desktop-presets-linux-${{ matrix.arch }}-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
           restore-keys: |
-            desktop-presets-linux-${{ matrix.arch.cache_suffix }}-v4-
+            desktop-presets-linux-${{ matrix.arch }}-v4-
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
@@ -1350,7 +1472,7 @@ jobs:
         shell: bash
         run: |
           NODE24_VER="v24.15.0"
-          NODE_ARCH="${{ matrix.arch.build_arch }}"
+          NODE_ARCH="${{ matrix.arch }}"
           INSTALL_DIR="/opt/node24"
           if [ ! -x "$INSTALL_DIR/bin/node" ]; then
             mkdir -p "$INSTALL_DIR"
@@ -1360,74 +1482,149 @@ jobs:
           fi
           echo "FF_BLA_NODE_BIN=$INSTALL_DIR/bin/node" >> "$GITHUB_ENV"
 
-      - name: Build Linux Application (${{ matrix.maker }})
+      - name: Build Linux Application (deb + rpm)
+        shell: bash
         run: |
           if [ "$FF_ENABLE_BLA_HARDEN" = "0" ]; then
             echo "⚠️ **安全降级告警**：本次 Linux 构建手动关闭了 BLA 分层防逆向加固 (FF_ENABLE_BLA_HARDEN=0)" >> "$GITHUB_STEP_SUMMARY"
           fi
+          # 全链路构建（fix-pnpm-modules + Vite + BLA 加固 + Forge 双 Maker 打包 + 产物重命名）
           if [ "${{ github.event.inputs.build_region }}" = "INTL" ]; then
             pnpm run make:intl
           else
             pnpm run make
           fi
+
+          # 若任一目标缺失，显式调用 electron-forge make 双 targets 补齐
+          DEB_FOUND=$(find out/make -name "*.deb" -type f -size +0c 2>/dev/null | head -n 1 || true)
+          RPM_FOUND=$(find out/make -name "*.rpm" -type f -size +0c 2>/dev/null | head -n 1 || true)
+          if [ -z "$DEB_FOUND" ] || [ -z "$RPM_FOUND" ]; then
+            echo "⚠️ 检测到双包不完整 (deb=${DEB_FOUND:-missing}, rpm=${RPM_FOUND:-missing})，显式执行双 targets 打包..."
+            pnpm exec electron-forge make --platform linux --arch "${{ matrix.arch }}" --targets @electron-forge/maker-deb,@electron-forge/maker-rpm
+            DEB_FOUND=$(find out/make -name "*.deb" -type f -size +0c 2>/dev/null | head -n 1 || true)
+            RPM_FOUND=$(find out/make -name "*.rpm" -type f -size +0c 2>/dev/null | head -n 1 || true)
+          fi
+
+          if [ -z "$DEB_FOUND" ] || [ ! -s "$DEB_FOUND" ]; then
+            echo "::error::Linux (${{ matrix.arch }}) 构建完成后未产出非空 .deb 安装包！"
+            exit 1
+          fi
+          if [ -z "$RPM_FOUND" ] || [ ! -s "$RPM_FOUND" ]; then
+            echo "::error::Linux (${{ matrix.arch }}) 构建完成后未产出非空 .rpm 安装包！"
+            exit 1
+          fi
+          echo "✅ Linux (${{ matrix.arch }}) 双包非空断言通过:"
+          ls -lh "$DEB_FOUND" "$RPM_FOUND"
         env:
           AI_ENGINE: llama.cpp
           BUILD_REGION: ${{ github.event.inputs.build_region || 'CN' }}
-          LINUX_MAKER: ${{ matrix.maker }}
           FF_ENABLE_BLA_HARDEN: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_bla_harden == false && '0' || '1' }}
 
-      - name: Verify Linux Release Artifacts (Smoke Test)
+      - name: Verify Linux Release Artifacts (双包隔离烟雾验活)
         shell: bash
         run: |
-          echo "🔍 正在安装 Xvfb 及 Linux 运行环境..."
-          apt-get update -y && apt-get install -y --no-install-recommends xvfb procps xauth || true
+          set -euo pipefail
 
-          echo "🔍 正在检索 out/make 目录下的 Linux 构建产物 (${{ matrix.maker }})..."
-          TARGET_PKG=$(find out/make -name "*.${{ matrix.maker }}" 2>/dev/null | head -n 1)
-
-          if [ -n "$TARGET_PKG" ] && [ -f "$TARGET_PKG" ]; then
-            echo "📦 发现 Linux 安装包: $TARGET_PKG，正在测试安装..."
-            if [ "${{ matrix.maker }}" = "deb" ]; then
-              dpkg -i "$TARGET_PKG" || apt-get install -f -y
-            elif [ "${{ matrix.maker }}" = "rpm" ]; then
-              rpm -ivh --nodeps "$TARGET_PKG" || true
-            fi
-          else
-            echo "⚠️ 未在 out/make 找到对应的 ${{ matrix.maker }} 安装包，尝试直接校验解包二进制..."
+          # 确认 Xvfb 验活依赖就绪（已在系统依赖步骤安装，缺则补齐，严禁 || true 吞错）
+          if ! command -v xvfb-run >/dev/null 2>&1 || ! command -v ps >/dev/null 2>&1 || ! command -v xauth >/dev/null 2>&1; then
+            apt-get update -y && apt-get install -y --no-install-recommends xvfb procps xauth
           fi
 
-          # 定位 Electron 主程序：which 命中安装的启动器（CN/INTL 两种命名都要覆盖，
-          # INTL 未命中正是导致 find 兜底误选 omni 的根因）；find 兜底时必须排除
-          # firefly-omni 引擎二进制（它是 spawn 的子进程，崩溃会自动降级不阻断应用）
-          APP_EXEC=$(which firefly-ai-folder_v4_cn 2>/dev/null || which firefly-ai-folder_v4_intl 2>/dev/null || which firefly-ai-folder 2>/dev/null || which firefly-ai-folder-cn 2>/dev/null || which firefly-ai-folder-intl 2>/dev/null || find /opt out /usr/bin -name 'firefly*' -type f -perm /111 2>/dev/null | grep -v "chrome-sandbox" | grep -v "/resources/bin/" | grep -v "bin/omni/" | grep -v "bin/firefly-ai-engine/" | head -n 1)
-          if [ -z "$APP_EXEC" ] || [ ! -x "$APP_EXEC" ]; then
-            echo "❌ 未能定位到已安装或生成的 Linux 二进制程序！"
+          DEB_PKG=$(find out/make -name "*.deb" -type f -size +0c 2>/dev/null | head -n 1 || true)
+          RPM_PKG=$(find out/make -name "*.rpm" -type f -size +0c 2>/dev/null | head -n 1 || true)
+          if [ -z "$DEB_PKG" ] || [ ! -s "$DEB_PKG" ]; then
+            echo "❌ 未找到非空 .deb 安装包，中止验活！"
+            exit 1
+          fi
+          if [ -z "$RPM_PKG" ] || [ ! -s "$RPM_PKG" ]; then
+            echo "❌ 未找到非空 .rpm 安装包，中止验活！"
             exit 1
           fi
 
-          echo "🎯 目标测试程序路径: $APP_EXEC"
-          echo "=== 启动应用进行 15s 烟雾健康监测 (Xvfb) ==="
-          xvfb-run -a "$APP_EXEC" --no-sandbox --disable-gpu --disable-dev-shm-usage > /tmp/linux-smoke.log 2>&1 &
-          APP_PID=$!
-          echo "Linux Application PID: $APP_PID"
+          run_xvfb_smoke() {
+            local bin_path="$1"
+            local label="$2"
+            local log_file="/tmp/linux-smoke-${label}.log"
+            rm -f "$log_file"
+            echo "=== [${label}] 启动应用进行 15s 真实 Xvfb 烟雾验活: ${bin_path} ==="
+            setsid xvfb-run -a "$bin_path" --no-sandbox --disable-gpu --disable-dev-shm-usage > "$log_file" 2>&1 &
+            local app_pid=$!
+            echo "[${label}] PID: ${app_pid}"
+            for i in $(seq 1 8); do
+              sleep 2
+              if ! kill -0 "$app_pid" 2>/dev/null; then
+                echo "❌ [${label}] Linux 应用程序启动异常崩溃！"
+                cat "$log_file" || true
+                exit 1
+              fi
+              echo "  -> [${label}] 健康检测 at $((i * 2))s: 进程存活"
+            done
+            echo "✅ [${label}] 通过 15s 真实 Xvfb 启动验活！"
+            kill -TERM -- -"$app_pid" 2>/dev/null || true
+            sleep 1
+            kill -KILL -- -"$app_pid" 2>/dev/null || true
+            pkill -x "firefly-ai-folder_v4" 2>/dev/null || true
+          }
 
-          for i in $(seq 1 8); do
-            sleep 2
-            if ! kill -0 $APP_PID 2>/dev/null; then
-              echo "❌ Linux 应用程序异常崩溃！"
-              cat /tmp/linux-smoke.log || true
-              exit 1
-            fi
-            echo "  -> Linux 运行健康检测 at $(($i * 2))s: 进程存活 (glibc & 原生依赖正常)"
-          done
+          # ---------- 阶段 1：DEB 预清理 → 安装 → 真实 15s Xvfb 验活 → 彻底卸载隔离断言 ----------
+          DEB_PKG_NAME=$(dpkg-deb -f "$DEB_PKG" Package)
+          if [ -z "$DEB_PKG_NAME" ]; then
+            echo "❌ 无法从 DEB 包解析 Package 名称: $DEB_PKG"
+            exit 1
+          fi
+          echo "🧹 [DEB] 预清理历史状态 (Package=${DEB_PKG_NAME})..."
+          dpkg -P "$DEB_PKG_NAME" 2>/dev/null || true
 
-          echo "✅ Linux 应用程序通过 15s 烟雾启动稳定性测试！"
-          kill -15 $APP_PID 2>/dev/null || kill -9 $APP_PID 2>/dev/null || true
-          echo "🎉 Linux 构建产物校验成功，准备执行后续发布！"
+          echo "📦 [DEB] 安装并校验: $DEB_PKG"
+          dpkg -i "$DEB_PKG" || (apt-get update && apt-get install -f -y)
+
+          DEB_BIN=$(command -v firefly-ai-folder_v4 || true)
+          if [ -z "$DEB_BIN" ] || [ ! -x "$DEB_BIN" ]; then
+            echo "❌ [DEB] 安装后 command -v firefly-ai-folder_v4 未命中可执行文件（严禁回退 out/）！"
+            exit 1
+          fi
+          run_xvfb_smoke "$DEB_BIN" "deb"
+
+          echo "🧹 [DEB] 动态卸载并断言零 rc 残留与 PATH 隔离: $DEB_PKG_NAME"
+          dpkg -P "$(dpkg-deb -f "$DEB_PKG" Package)"
+          DEB_STATUS=$(dpkg-query -W -f='${Status}\n' "$DEB_PKG_NAME" 2>/dev/null || true)
+          if echo "$DEB_STATUS" | grep -qE '(^|[[:space:]])(installed|config-files|half-installed|half-configured)($|[[:space:]])'; then
+            echo "❌ [DEB] 卸载后仍存在残留状态 (含 rc): $DEB_STATUS"
+            exit 1
+          fi
+          if command -v firefly-ai-folder_v4 >/dev/null 2>&1; then
+            echo "❌ [DEB] 卸载后 command -v firefly-ai-folder_v4 仍可命中，未实现隔离！"
+            exit 1
+          fi
+          echo "✅ [DEB] 卸载干净，无 rc 残留且命令已清除"
+
+          # ---------- 阶段 2：RPM 严格安装（无 || true）→ LD_LIBRARY_PATH ldd 依赖核查 → 二次 15s Xvfb 验活 ----------
+          echo "📦 [RPM] 初始化 RPM 数据库并安装: $RPM_PKG"
+          mkdir -p /var/lib/rpm && (rpmdb --initdb 2>/dev/null || rpm --initdb)
+          rpm -Uvh --force --nodeps --noscripts "$RPM_PKG"
+
+          RPM_BIN=$(command -v firefly-ai-folder_v4 || true)
+          if [ -z "$RPM_BIN" ] || [ ! -x "$RPM_BIN" ]; then
+            echo "❌ [RPM] 安装后 command -v firefly-ai-folder_v4 未命中可执行文件（严禁回退 out/）！"
+            exit 1
+          fi
+          BIN_PATH=$(readlink -f "$RPM_BIN")
+          APP_DIR=$(dirname "$BIN_PATH")
+          echo "🔍 [RPM] 检查动态链接库依赖 (LD_LIBRARY_PATH=${APP_DIR}): ${BIN_PATH}"
+          LDD_OUT=$(LD_LIBRARY_PATH="$APP_DIR:${LD_LIBRARY_PATH:-}" ldd "$BIN_PATH")
+          echo "$LDD_OUT"
+          if echo "$LDD_OUT" | grep -q "not found"; then
+            echo "❌ [RPM] 二进制存在缺失动态库 (not found)！"
+            exit 1
+          fi
+          echo "✅ [RPM] 动态链接库核查通过，无 not found 缺失"
+
+          run_xvfb_smoke "$RPM_BIN" "rpm"
+          echo "🎉 Linux (${{ matrix.arch }}) DEB + RPM 双包隔离安装与启动验活全部通过！"
 
           # omni 引擎可用性验证：容器基线为 bookworm (glibc 2.36)，omni (要求 glibc 2.34+)
           # 必须完整可运行，直接执行二进制探活（--help 即可验证动态链接与启动）
-          OMNI_BIN=$(find out -path "*resources/bin/omni/firefly-omni" -type f 2>/dev/null | head -n 1)
+          OMNI_BIN=$(find out -path "*resources/bin/omni/firefly-omni" -type f 2>/dev/null | head -n 1 || true)
           if [ -n "$OMNI_BIN" ] && [ -f "$OMNI_BIN" ]; then
             chmod +x "$OMNI_BIN"
             echo "🧪 验证 omni 引擎可运行性: $OMNI_BIN"
@@ -1449,6 +1646,12 @@ jobs:
         run: |
           echo "📝 生成自动更新渠道清单..."
           node pro/scripts/run.js generate-channel-manifest.js --assert-isolation
+          for yml in out/make/cn-linux*.yml out/make/intl-linux*.yml; do
+            if [ -f "$yml" ]; then
+              echo "📄 核验渠道清单 ($yml):"
+              grep -E '^(version:|path:|  - url:)' "$yml" || true
+            fi
+          done
 
       - name: Publish Candidate to Cloudflare R2 (Fail-Fast)
         if: needs.plan.outputs.release_channel == 'candidate'
@@ -1469,7 +1672,7 @@ jobs:
         if: needs.plan.outputs.release_channel == 'dev'
         uses: actions/upload-artifact@v4
         with:
-          name: dev-linux-${{ matrix.maker }}-${{ matrix.arch.name }}
+          name: dev-linux-${{ matrix.arch }}
           retention-days: 7
           path: |
             out/make/**/*.deb
