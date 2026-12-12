@@ -27,6 +27,8 @@ export interface Tier2EngineStatus {
   active_language_model?: string | null
   /** 激活嵌入向量模型槽位（{model_id}@{source} 或本地物理路径，未激活为 null） */
   active_embedding_model?: string | null
+  /** 当前加载的多模态投影器路径（引擎侧可选上报） */
+  active_mmproj?: string | null
   loaded_models?: string[]
   vram_mb?: number
   gpu_mem_mb?: number

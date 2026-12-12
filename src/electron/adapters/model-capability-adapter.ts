@@ -239,17 +239,45 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
 
       // 构建假的 serviceConfig 来适配 detector
       const modelConfig = this.resolveLocalModelConfig()
+      const engineMm = this.resolveEngineMultimodalInfo()
       const mmprojFile = modelConfig?.files?.find((f: any) => f.type === 'mmproj')
       const mmprojPath =
-        (typeof modelConfig?.mmproj === 'string' ? modelConfig.mmproj : undefined) ||
-        modelConfig?.mmprojPath ||
-        mmprojFile?.name
+        engineMm?.isMultiModal === false
+          ? undefined
+          : engineMm?.mmprojPath ||
+            (typeof modelConfig?.mmproj === 'string' ? modelConfig.mmproj : undefined) ||
+            modelConfig?.mmprojPath ||
+            mmprojFile?.name
       const baseModelId = modelId.split(/[/\\]/).pop() || modelId
       const isKnownVisionModel =
         /minicpm-v|qwen.*vl|llava|internvl|cogvlm|glm-4v|vision|omni/i.test(
           `${baseModelId} ${modelName}`
         )
-      const isMultiModal = isKnownVisionModel || modelConfig?.isMultiModal === true || !!mmprojPath
+      const isMultiModal =
+        engineMm !== null
+          ? engineMm.isMultiModal
+          : isKnownVisionModel || modelConfig?.isMultiModal === true || !!mmprojPath
+      const rawCapabilities: string[] =
+        Array.isArray(engineMm?.capabilities) && engineMm.capabilities.length > 0
+          ? engineMm.capabilities
+          : Array.isArray(modelConfig?.capabilities) && modelConfig.capabilities.length > 0
+            ? modelConfig.capabilities
+            : []
+      const capSet = new Set(
+        rawCapabilities
+          .map(c => (typeof c === 'string' ? c : (c as any)?.type || '').toUpperCase().trim())
+          .filter(Boolean)
+      )
+      if (isMultiModal) {
+        capSet.add('TEXT')
+        if (!capSet.has('IMAGE') && !capSet.has('VISION')) {
+          capSet.add('IMAGE')
+        }
+      } else if (engineMm?.isMultiModal === false) {
+        capSet.delete('IMAGE')
+        capSet.delete('VISION')
+      }
+      const mergedCapabilities = Array.from(capSet)
       const serviceConfig = {
         mode: 'local' as const,
         local: {
@@ -260,7 +288,7 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
           contextSize: modelConfig?.contextLength || 4096,
           gpuLayers: 0,
           port: 0,
-          capabilities: modelConfig?.capabilities || (isMultiModal ? ['TEXT', 'IMAGE'] : [])
+          capabilities: mergedCapabilities
         },
         cloud: { provider: '' as any, model: '', apiKey: '', baseUrl: '' },
         retryConfig: {
@@ -394,7 +422,11 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
    */
   private resolveLocalModelConfig(explicitModelId?: string): any | undefined {
     if (explicitModelId) {
-      return this.findLocalModelConfig(explicitModelId)
+      return (
+        this.findLocalModelConfig(explicitModelId) ||
+        engineBridgeService.getCachedEngineModelMeta?.(explicitModelId) ||
+        undefined
+      )
     }
     const snapshot = engineBridgeService.getSnapshot()
     const candidates = [snapshot.model, snapshot.modelName].filter(
@@ -404,7 +436,74 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
       const hit = this.findLocalModelConfig(candidate)
       if (hit) return hit
     }
-    return undefined
+    return engineBridgeService.getCachedEngineModelMeta?.() || undefined
+  }
+
+  /**
+   * 读取引擎桥接层缓存的权威多模态能力信号（优先级高于可能陈旧的 SQLite LOCAL_MODEL_CONFIGS）：
+   * 1. `snapshot.activeMmproj`（引擎状态直接上报或由 `/api/models` 物理扫描派生的 mmproj 路径）；
+   * 2. `engineBridgeService.getDownloadedModelCapabilities()`（`/api/models` 物理磁盘扫描的 `isMultiModal` / `mmprojLocalPath`）；
+   * 3. `engineBridgeService.getCachedEngineModelMeta()`（引擎侧权威 `/api/models/meta` 目录定义）。
+   */
+  private resolveEngineMultimodalInfo(explicitModelId?: string): {
+    isMultiModal: boolean
+    mmprojPath?: string
+    capabilities?: string[]
+  } | null {
+    const engineMeta = engineBridgeService.getCachedEngineModelMeta?.(explicitModelId)
+    const metaCaps: string[] | undefined = Array.isArray(engineMeta?.capabilities)
+      ? engineMeta.capabilities
+      : undefined
+
+    if (!explicitModelId) {
+      const snapshot = engineBridgeService.getSnapshot()
+      if (typeof snapshot.activeMmproj === 'string' && snapshot.activeMmproj.trim()) {
+        return {
+          isMultiModal: true,
+          mmprojPath: snapshot.activeMmproj.trim(),
+          capabilities: metaCaps
+        }
+      }
+    }
+
+    const downloadedCaps = engineBridgeService.getDownloadedModelCapabilities?.(explicitModelId)
+    if (downloadedCaps !== null && downloadedCaps !== undefined) {
+      // 物理磁盘扫描命中具体已下载条目时，其结论为三态权威真相：
+      // 存在 mmprojLocalPath/isMultiModal=true -> 确定多模态；
+      // 物理扫描明确无 mmproj (isMultiModal=false) -> 确定非多模态（短路静态目录与正则，防止缺 mmproj 触发 400/500）
+      if (downloadedCaps.isMultiModal || downloadedCaps.mmprojLocalPath) {
+        return {
+          isMultiModal: true,
+          mmprojPath: downloadedCaps.mmprojLocalPath,
+          capabilities: metaCaps
+        }
+      }
+      return {
+        isMultiModal: false,
+        capabilities: metaCaps
+      }
+    }
+
+    if (engineMeta) {
+      const metaHasVision =
+        engineMeta.isMultiModal === true ||
+        Boolean(engineMeta.mmproj) ||
+        Boolean(
+          metaCaps?.some(c => {
+            const upper = String(c).toUpperCase()
+            return upper === 'IMAGE' || upper === 'VISION'
+          })
+        )
+      if (metaHasVision) {
+        return {
+          isMultiModal: true,
+          mmprojPath: typeof engineMeta.mmproj === 'string' ? engineMeta.mmproj : undefined,
+          capabilities: metaCaps
+        }
+      }
+    }
+
+    return null
   }
 
   /**
@@ -472,7 +571,14 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
         (ConfigOrchestrator.getInstance().getValue<string>('AI_CLOUD_SELECTED_MODEL_ID') as string)
       return modelCapabilityDetector.isMultiModalCloudModel(provider, model || 'unknown')
     } else {
-      // PRD-0044：本地模型身份真相 = 引擎桥接快照
+      // PRD-0044：本地模型身份真相 = 引擎桥接快照；优先采信引擎物理扫描与权威目录的多模态信号
+      // 防止 SQLite 中陈旧的 LOCAL_MODEL_CONFIGS（如将 Qwen3.5-0.8B 错标为 isMultiModal=false）屏蔽真实视觉能力，
+      // 同时在物理扫描确认缺 mmproj 时短路返回 false，杜绝无投影器传图报错
+      const engineMm = this.resolveEngineMultimodalInfo(modelId)
+      if (engineMm !== null) {
+        return engineMm.isMultiModal
+      }
+
       const snapshot = engineBridgeService.getSnapshot()
       const currentModelId = modelId || snapshot.model || ''
       const currentModelName = modelId

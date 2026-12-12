@@ -196,13 +196,15 @@ export abstract class EngineBridgeBase {
     null
   protected builtinModelCatalogLang: string | null = null
   protected catalogRefreshSeq = 0
-  /** 引擎 /api/models 模型列表缓存（随 refreshModelCount 更新，作为 matchSlotToCatalog 第二层匹配源） */
+  /** 引擎 /api/models 模型列表缓存（随 refreshModelCount 更新，作为 matchSlotToCatalog 第二层匹配源与物理多模态真值源） */
   protected downloadedModelCatalog: Array<{
     id: string
     name: string
     localPath?: string
     fileName?: string
     isEmbedding?: boolean
+    isMultiModal?: boolean
+    mmprojLocalPath?: string
   }> = []
   /** 引擎模型元数据全量缓存（含 totalSize / vramRequiredGB / recommendedConfig 等，供 enrichAIStatus 匹配） */
   protected modelMetaCache: { lang: string; models: any[]; fetchedAt: number } | null = null
@@ -746,6 +748,213 @@ export abstract class EngineBridgeBase {
       this.loadBuiltinModelCatalog(),
       this.downloadedModelCatalog
     ])
+  }
+
+  /**
+   * 仅当 `@` 位于最后一个路径分隔符之后且后缀属于已知模型源白名单时才剥离 `@source`，
+   * 避免误截断包含 `@` 的本地用户名或目录路径（如 `C:\Users\alice@corp.com\models\...`）。
+   */
+  private stripKnownSourceSuffix(raw: string): { clean: string; source?: string } {
+    const trimmed = raw.trim()
+    const lastSep = Math.max(trimmed.lastIndexOf('/'), trimmed.lastIndexOf('\\'))
+    const atIdx = trimmed.lastIndexOf('@')
+    if (atIdx > lastSep && atIdx > 0) {
+      const candidateSource = trimmed.slice(atIdx + 1).toLowerCase()
+      const knownSources = ['huggingface', 'modelscope', 'ollama', 'local']
+      if (knownSources.includes(candidateSource)) {
+        return { clean: trimmed.slice(0, atIdx), source: candidateSource }
+      }
+    }
+    return { clean: trimmed }
+  }
+
+  /**
+   * 同步查询引擎 `/api/models` 物理扫描缓存中指定模型（或当前激活模型）的多模态能力。
+   * 引擎侧 `list_models` 直接扫描物理磁盘上的 `mmproj*.gguf` 并设置 `isMultiModal` / `mmprojLocalPath`，
+   * 是本地运行时是否具备视觉投影器的权威物理真相，避免被陈旧的云端/SQLite 目录配置误判为纯文本模型。
+   */
+  public getDownloadedModelCapabilities(
+    identifier?: string | null
+  ): { isMultiModal: boolean; mmprojLocalPath?: string } | null {
+    if (this.downloadedModelCatalog.length === 0) return null
+    let candidates: string[]
+    if (identifier) {
+      candidates = [identifier]
+    } else if (
+      typeof this.lastRawStatus?.current_model === 'string' &&
+      this.lastRawStatus.current_model.trim().length > 0
+    ) {
+      // 运行态已有明确加载的 current_model 时，严格只匹配当前实际加载的模型，
+      // 严禁在切换为 Embedding 模型（如 WeMM）或未命中条目时穿透到旧的 active_language_model
+      candidates = [this.lastRawStatus.current_model]
+    } else {
+      candidates = [
+        this.resolveDisplayModelPair().model,
+        this.lastRawStatus?.active_language_model
+      ].filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    }
+    if (candidates.length === 0) return null
+
+    const normalizePath = (p: string): string => p.replace(/\\/g, '/').toLowerCase().trim()
+    const canonical = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const stripModelExt = (s: string): string =>
+      s.replace(/\.(gguf|bin|safetensors|onnx|pt|pth)$/i, '')
+    const matchesRepoBoundary = (normalizedPath: string, repo: string): boolean =>
+      normalizedPath === repo ||
+      normalizedPath.startsWith(`${repo}/`) ||
+      normalizedPath.endsWith(`/${repo}`) ||
+      normalizedPath.includes(`/${repo}/`)
+
+    for (const rawCandidate of candidates) {
+      const cand = rawCandidate.trim()
+      if (!cand) continue
+      const candNorm = normalizePath(cand)
+      const candNoSource = normalizePath(this.stripKnownSourceSuffix(cand).clean)
+      const candHasPathSep = candNoSource.includes('/')
+      const candBase = candNoSource.split('/').pop() || candNoSource
+      const candStem = canonical(stripModelExt(candBase))
+      const rawRepoPart = candHasPathSep ? candNoSource.split(':')[0] : ''
+      const candRepo = rawRepoPart.includes('/') ? rawRepoPart : ''
+
+      // 1) 高置信精确匹配：仅匹配完整 localPath / id / name（禁止纯 fileName 混入，防止同名文件劫持全路径匹配）
+      const exactHit = this.downloadedModelCatalog.find(entry => {
+        const lp = entry.localPath ? normalizePath(entry.localPath) : ''
+        const id = normalizePath(entry.id)
+        const idNoSource = normalizePath(this.stripKnownSourceSuffix(entry.id).clean)
+        const nm = normalizePath(entry.name)
+        return (
+          (lp && (lp === candNorm || lp === candNoSource)) ||
+          id === candNorm ||
+          id === candNoSource ||
+          idNoSource === candNoSource ||
+          nm === candNorm ||
+          nm === candNoSource
+        )
+      })
+      if (exactHit) {
+        return {
+          isMultiModal: Boolean(exactHit.isMultiModal || exactHit.mmprojLocalPath),
+          mmprojLocalPath: exactHit.mmprojLocalPath
+        }
+      }
+
+      // 2) 确定性路径/文件名/主干回退：要求完整 owner/repo 路径段边界匹配、无路径时的纯文件名匹配或去模型扩展名后的主干相等；
+      // 若命中多条且多模态结论冲突，fail-closed 返回 null（拒绝猜测）
+      const pathOrStemMatches = this.downloadedModelCatalog.filter(entry => {
+        const lp = entry.localPath ? normalizePath(entry.localPath) : ''
+        if (candRepo.length > 3 && lp && matchesRepoBoundary(lp, candRepo)) {
+          return true
+        }
+        if (!candHasPathSep) {
+          const fn = entry.fileName ? normalizePath(entry.fileName) : ''
+          if (fn && (fn === candBase || fn === candNoSource)) {
+            return true
+          }
+        }
+        if (candStem) {
+          const entryBase = (entry.fileName || entry.id || '').replace(/.*[/\\]/, '')
+          const entryStem = canonical(stripModelExt(entryBase))
+          if (entryStem && entryStem === candStem) return true
+        }
+        return false
+      })
+      if (pathOrStemMatches.length > 0) {
+        const firstMm = Boolean(
+          pathOrStemMatches[0].isMultiModal || pathOrStemMatches[0].mmprojLocalPath
+        )
+        const hasConflict = pathOrStemMatches.some(
+          m => Boolean(m.isMultiModal || m.mmprojLocalPath) !== firstMm
+        )
+        if (hasConflict) {
+          return null
+        }
+        const uniqueMmprojs = Array.from(
+          new Set(
+            pathOrStemMatches
+              .map(m => m.mmprojLocalPath?.trim())
+              .filter((p): p is string => Boolean(p))
+          )
+        )
+        return {
+          isMultiModal: firstMm,
+          mmprojLocalPath: uniqueMmprojs.length === 1 ? uniqueMmprojs[0] : undefined
+        }
+      }
+    }
+
+    return null
+  }
+
+  /**
+   * 同步查询引擎 `/api/models/meta` 权威模型目录缓存（model_*.json 权威落点在 engine）。
+   * 供 `ModelCapabilityAdapter` 在本地 SQLite `LOCAL_MODEL_CONFIGS` 陈旧或缺失时读取权威能力定义。
+   */
+  public getCachedEngineModelMeta(identifier?: string | null): Record<string, any> | null {
+    const models = this.modelMetaCache?.models
+    if (!Array.isArray(models) || models.length === 0) return null
+
+    const candidates = identifier
+      ? [identifier]
+      : [
+          this.lastRawStatus?.active_language_model,
+          this.resolveDisplayModelPair().model,
+          this.resolveDisplayModelPair().modelName,
+          this.lastRawStatus?.current_model
+        ].filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    if (candidates.length === 0) return null
+
+    const normalizePath = (p: string): string => p.replace(/\\/g, '/').toLowerCase().trim()
+    const matchesRepoBoundary = (normalizedPath: string, repo: string): boolean =>
+      normalizedPath === repo ||
+      normalizedPath.startsWith(`${repo}/`) ||
+      normalizedPath.endsWith(`/${repo}`) ||
+      normalizedPath.includes(`/${repo}/`)
+
+    for (const rawCandidate of candidates) {
+      const cand = rawCandidate.trim()
+      if (!cand) continue
+      const { clean: candClean, source: candSource } = this.stripKnownSourceSuffix(cand)
+      const candLower = candClean.toLowerCase()
+      const candNorm = normalizePath(candClean)
+
+      // 1) 精确匹配 id（优先带 source）或展示名 name
+      if (candSource) {
+        const byIdSource = models.find(
+          (m: any) =>
+            typeof m?.id === 'string' &&
+            m.id.toLowerCase() === candLower &&
+            typeof m?.source === 'string' &&
+            m.source.toLowerCase() === candSource
+        )
+        if (byIdSource) return byIdSource
+      }
+      const byDirect = models.find(
+        (m: any) =>
+          (typeof m?.id === 'string' && m.id.toLowerCase() === candLower) ||
+          (typeof m?.name === 'string' && m.name.toLowerCase() === candLower)
+      )
+      if (byDirect) return byDirect
+
+      // 2) 物理路径形态回退：仅匹配包含 `/` 的完整 `owner/repo` 路径段边界（防 Windows 盘符误命中）
+      let best: Record<string, any> | null = null
+      let bestRepoLen = 0
+      for (const m of models) {
+        if (typeof m?.id !== 'string') continue
+        const repo = m.id.split(':')[0].toLowerCase()
+        if (
+          repo.includes('/') &&
+          repo.length > bestRepoLen &&
+          repo.length > 3 &&
+          matchesRepoBoundary(candNorm, repo)
+        ) {
+          best = m
+          bestRepoLen = repo.length
+        }
+      }
+      if (best) return best
+    }
+
+    return null
   }
 
   /**
