@@ -78,6 +78,7 @@ import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore } from '@/renderer/stores/engine-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
+import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 
 describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () => {
   beforeEach(() => {
@@ -325,5 +326,82 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       expect.any(Object)
     )
     _resetAppRegionStoreForTesting()
+  })
+
+  it('非当前工作区后台分析时（items 已被过滤为空），Footer 仍正确展示后台正在分析的文件与全局等待数而非「空闲 · 等待」', () => {
+    useVirtualDirectoryStore.setState({
+      workspaceDirectories: [
+        { id: 1, name: '当前工作区', path: 'D:/ws1' },
+        { id: 2, name: '后台工作区', path: 'D:/ws2' }
+      ],
+      currentWorkspaceDirectory: { id: 1, name: '当前工作区', path: 'D:/ws1' }
+    } as any)
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        status: 'running',
+        running: false,
+        activeRunningWorkspaceId: 2,
+        runningWorkspaceStack: [2],
+        globalPendingCount: 5,
+        currentAnalyzingItem: {
+          id: 9,
+          name: 'bg-doc.pdf',
+          status: 'analyzing',
+          analysisStage: 3,
+          progress: 60,
+          workspaceId: 2
+        },
+        items: []
+      }
+    } as any)
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('【后台工作区】bg-doc.pdf')
+    expect(container.textContent).toContain('等待: 5')
+    expect(container.textContent).not.toContain('空闲')
+  })
+
+  it('主队列已暂停但待补分析长视频后台补全运行中时，Footer 正确显示当前正在待补分析的文件而非「队列暂停」或「空闲」', () => {
+    useVirtualDirectoryStore.setState({
+      workspaceDirectories: [
+        { id: 1, name: '当前工作区', path: 'D:/ws1' },
+        { id: 2, name: '视频素材库', path: 'D:/ws2' }
+      ],
+      currentWorkspaceDirectory: { id: 1, name: '当前工作区', path: 'D:/ws1' }
+    } as any)
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        status: 'paused',
+        running: false,
+        globalPendingCount: 1,
+        items: [],
+        videoBackfill: {
+          running: true,
+          userPaused: false,
+          pendingVideoCount: 3,
+          pendingSliceCount: 8,
+          current: {
+            fileFingerprint: 'fp-video-1',
+            workspaceId: 2,
+            fileName: 'long-movie.mp4',
+            filePath: 'D:/ws2/long-movie.mp4',
+            completedSlices: 2,
+            targetSlices: 6,
+            totalSlices: 6,
+            currentSliceIndex: 2,
+            progressPct: 40
+          }
+        }
+      }
+    } as any)
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('视频补全 (2/6):')
+    expect(container.textContent).toContain('【视频素材库】long-movie.mp4')
+    expect(container.textContent).toContain('待补: 3')
+    expect(container.textContent).not.toContain('队列暂停')
+    expect(container.textContent).not.toContain('空闲')
   })
 })

@@ -128,6 +128,9 @@ export class AnalysisWriteDispatcher {
         : [],
       currentItemId: snapAny.currentItemId ?? snapshot.currentAnalyzingItem?.id ?? null,
       currentAnalyzingItem: snapshot.currentAnalyzingItem ?? null,
+      ...(typeof snapshot.globalPendingCount === 'number'
+        ? { globalPendingCount: snapshot.globalPendingCount }
+        : {}),
       ...(snapshot.lifecyclePhase !== undefined ? { lifecyclePhase: snapshot.lifecyclePhase } : {}),
       warmupHintCode: snapshot.warmupHintCode ?? null,
       ...(snapshot.videoBackfill !== undefined ? { videoBackfill: snapshot.videoBackfill } : {})

@@ -244,6 +244,9 @@ function applyMetaPatchToSnapshot(
   } else if (patch.currentAnalyzingItem !== undefined) {
     next.currentAnalyzingItem = patch.currentAnalyzingItem
   }
+  if (typeof patch.globalPendingCount === 'number') {
+    next.globalPendingCount = patch.globalPendingCount
+  }
   if (patch.lifecyclePhase !== undefined) {
     next.lifecyclePhase = patch.lifecyclePhase
   }
