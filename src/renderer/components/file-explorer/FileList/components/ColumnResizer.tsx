@@ -30,6 +30,10 @@ export const ColumnResizer: React.FC<ColumnResizerProps> = ({
 
       const startX = e.clientX
       const startWidth = currentWidth
+      const isRtl =
+        getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl' ||
+        document.documentElement.dir === 'rtl'
+      const deltaSign = isRtl ? -1 : 1
       let latestClientX = startX
 
       const onMouseMove = (moveEvent: MouseEvent) => {
@@ -37,8 +41,8 @@ export const ColumnResizer: React.FC<ColumnResizerProps> = ({
         if (!listenersRef.current || listenersRef.current.rafId !== null) return
         listenersRef.current.rafId = requestAnimationFrame(() => {
           if (listenersRef.current) listenersRef.current.rafId = null
-          const nextWidth = Math.max(minWidth, startWidth + (latestClientX - startX))
-          const clampedX = startX + (nextWidth - startWidth)
+          const nextWidth = Math.max(minWidth, startWidth + deltaSign * (latestClientX - startX))
+          const clampedX = startX + deltaSign * (nextWidth - startWidth)
           setGuideLineX(clampedX)
         })
       }
@@ -54,7 +58,10 @@ export const ColumnResizer: React.FC<ColumnResizerProps> = ({
         setGuideLineX(null)
         document.body.style.cursor = ''
 
-        const finalWidth = Math.max(minWidth, Math.round(startWidth + (upEvent.clientX - startX)))
+        const finalWidth = Math.max(
+          minWidth,
+          Math.round(startWidth + deltaSign * (upEvent.clientX - startX))
+        )
         if (finalWidth !== startWidth) {
           onResize(finalWidth)
         }
