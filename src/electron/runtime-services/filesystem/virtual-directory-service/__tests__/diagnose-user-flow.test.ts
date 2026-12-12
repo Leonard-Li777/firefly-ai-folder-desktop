@@ -268,9 +268,11 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
     const allList = await vdirService.list()
     expect(allList).toHaveLength(1)
 
-    // 错位 ID + Windows 路径大小写/斜杠差异隔离：
+    // 错位 ID（子目录表 workspace_directories.id 与其他工作区 workspaces.workspace_id 数值碰撞）+ Windows 路径大小写/斜杠差异隔离：
     // workspaces(workspace_id=10, path='D:\\ws-alpha') 与 workspace_directories(id=20, workspace_id=10, path='D:/ws-alpha/')
     // workspaces(workspace_id=20, path='G:\\ws-beta')  与 workspace_directories(id=10, workspace_id=20, path='G:/ws-beta')
+    // 场景复现：当工作区 1 拥有多个子目录导致 workspace_directories.id=8 归属工作区 1，而新建工作区 workspaces.workspace_id=8 时，
+    // list(8) 必须严格命中 workspaces.workspace_id=8，严禁被子目录表 id=8 劫持到工作区 1。
     db.prepare(
       "INSERT INTO workspaces (workspace_id, name, path) VALUES (10, 'Alpha', 'D:\\ws-alpha')"
     ).run()
@@ -290,11 +292,11 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
       'blueprint',
       'identity-blueprint'
     )
-    // 传入 workspace_directories.id=20 (Alpha)，应命中 Alpha（含跨表同路径）且绝不串联 Beta
-    const alphaList = await vdirService.list(20)
+    // 传入 workspaces.workspace_id=10 (Alpha)，即使 workspace_directories.id=10 属于 Beta，也必须精准命中 Alpha
+    const alphaList = await vdirService.list(10)
     expect(alphaList.map(v => v.id)).toEqual([alphaVdir.id])
-    // 传入 workspace_directories.id=10 (Beta，无虚拟目录)，严禁因 workspaces.workspace_id=10 泄露 Alpha 的虚拟目录
-    const betaList = await vdirService.list(10)
+    // 传入 workspaces.workspace_id=20 (Beta，无虚拟目录)，即使 workspace_directories.id=20 属于 Alpha，也严禁泄露 Alpha 的虚拟目录
+    const betaList = await vdirService.list(20)
     expect(betaList).toEqual([])
     // Windows 大小写与斜杠变体路径查询同样精准匹配
     const alphaByPath = await vdirService.list('d:\\WS-ALPHA\\')
@@ -323,18 +325,30 @@ describe('User Flow Diagnostic: 微调新增目录与是否勾选【不创建空
     // 边界防御：未注册路径严格返回空数组，绝不回退全表或跨工作区泄露
     expect(await vdirService.list('G:/ws-nonexistent')).toEqual([])
 
-    // 边界防御：workspace_directories.id 与另一工作区的 workspaces.workspace_id 数值碰撞，且目标工作区无虚拟目录时严格返回 []
+    // 边界防御：工作区 40 (Gamma) 有虚拟目录，其子目录在 workspace_directories 中占据 id=41；
+    // 工作区 41 (GammaEmpty) 无虚拟目录时，list(41) 必须返回 []（不被 workspace_directories.id=41 误导至 Gamma），
+    // list(40) 必须返回 Gamma 专属虚拟目录（不被 workspace_directories.id=40 误导至 GammaEmpty）
     db.prepare(
       "INSERT INTO workspaces (workspace_id, name, path) VALUES (40, 'Gamma', 'D:/ws-gamma')"
     ).run()
-    await vdirService.createFromStrategy(40, 'Gamma专属', 'blueprint', 'identity-blueprint')
+    const gammaVdir = await vdirService.createFromStrategy(
+      40,
+      'Gamma专属',
+      'blueprint',
+      'identity-blueprint'
+    )
     db.prepare(
       "INSERT INTO workspaces (workspace_id, name, path) VALUES (41, 'GammaEmpty', 'G:/ws-gamma-empty')"
     ).run()
     db.prepare(
       "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (40, 41, 'gamma-empty', 'G:/ws-gamma-empty')"
     ).run()
-    expect(await vdirService.list(40)).toEqual([])
+    db.prepare(
+      "INSERT INTO workspace_directories (id, workspace_id, name, path) VALUES (41, 40, 'gamma-sub', 'D:/ws-gamma/sub')"
+    ).run()
+    expect((await vdirService.list(40)).map(v => v.id)).toEqual([gammaVdir.id])
+    expect(await vdirService.list(41)).toEqual([])
     expect(await vdirService.list('G:/ws-gamma-empty')).toEqual([])
+    expect((await vdirService.list('D:/ws-gamma/sub')).map(v => v.id)).toEqual([gammaVdir.id])
   })
 })

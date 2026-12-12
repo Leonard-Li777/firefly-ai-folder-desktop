@@ -136,6 +136,7 @@ export function registerVirtualDirectoryIPCHandlers() {
             statistics: {
               exportedCount: result.exportedCount,
               failedCount: result.failedCount,
+              failedFiles: result.failedFiles,
               exportPath: result.exportPath,
               firstDirPath
             }

@@ -60,6 +60,7 @@ export const OrganizeModals = React.memo(
         exportSuccessCount,
         setExportSuccessCount,
         exportFailedOperations,
+        setExportFailedOperations,
         handleRetryWithCopy,
         handleExportPhysical,
         executeExportReal
@@ -95,16 +96,28 @@ export const OrganizeModals = React.memo(
             window.electronAPI.utils.openPathInExplorer(result.exportPath)
           }
           useTierStore.getState().fetchProfile()
-          // 有失败文件时显示弹窗
-          if (result.failedCount > 0 && result.failedFiles?.length > 0) {
-            setExportFailedFiles(result.failedFiles)
-            setExportSuccessCount(result.exportedCount ?? 0)
-            setShowExportFailedDialog(true)
+        } else if (result.failedCount > 0 && result.failedFiles?.length > 0) {
+          // 存在失败文件（如物理文件已被删除/移动或链接创建失败）时，弹出失败文件清单弹窗而非仅提示模糊的“导出失败”
+          if ((result.exportedCount ?? 0) > 0 && result.exportPath) {
+            window.electronAPI.utils.openPathInExplorer(result.exportPath)
+            useTierStore.getState().fetchProfile()
           }
+          setExportFailedFiles(result.failedFiles)
+          setExportSuccessCount(result.exportedCount ?? 0)
+          setExportFailedOperations(result.failedOperations || [])
+          setShowExportFailedDialog(true)
         } else {
           toast.error(result.message || t('导出失败'))
         }
-      }, [selectedId, previewTree, exportPreviewOptions, setExportFailedFiles, setExportSuccessCount, setShowExportFailedDialog])
+      }, [
+        selectedId,
+        previewTree,
+        exportPreviewOptions,
+        setExportFailedFiles,
+        setExportSuccessCount,
+        setExportFailedOperations,
+        setShowExportFailedDialog
+      ])
 
       const handleExportRealWithPreview = useCallback(async () => {
         if (!selectedId || !currentWorkspaceDirectory?.path) return
@@ -126,22 +139,27 @@ export const OrganizeModals = React.memo(
         })
         toast.dismiss(toastId)
         if (result.success) {
-          toast.success(t('导出成功'))
-          // 选中工作目录下第一个导出的子目录，让用户直观看到导出结果
-          const firstDirPath = result.statistics?.firstDirPath
-          if (firstDirPath) {
-            window.electronAPI.utils.showItemInFolder(firstDirPath)
-          } else {
-            window.electronAPI.utils.openPathInExplorer(currentWorkspaceDirectory.path)
+          const statistics = result.statistics
+          const exportedCount = statistics?.exportedCount ?? 0
+          const failedCount = statistics?.failedCount ?? 0
+          if (exportedCount > 0 || failedCount === 0) {
+            toast.success(t('导出成功'))
+            // 选中工作目录下第一个导出的子目录，让用户直观看到导出结果
+            const firstDirPath = statistics?.firstDirPath
+            if (firstDirPath) {
+              window.electronAPI.utils.showItemInFolder(firstDirPath)
+            } else {
+              window.electronAPI.utils.openPathInExplorer(currentWorkspaceDirectory.path)
+            }
           }
           await loadVDirs()
           await loadTree()
           useTierStore.getState().fetchProfile()
           // 有失败文件时显示弹窗
-          const statistics = result.statistics
-          if (statistics?.failedCount > 0) {
-            setExportFailedFiles(statistics.failedFiles || [])
-            setExportSuccessCount(statistics.exportedCount ?? 0)
+          if (failedCount > 0) {
+            setExportFailedFiles(statistics?.failedFiles || [])
+            setExportSuccessCount(exportedCount)
+            setExportFailedOperations([])
             setShowExportFailedDialog(true)
           }
         } else {
@@ -157,6 +175,7 @@ export const OrganizeModals = React.memo(
         loadTree,
         setExportFailedFiles,
         setExportSuccessCount,
+        setExportFailedOperations,
         setShowExportFailedDialog
       ])
 

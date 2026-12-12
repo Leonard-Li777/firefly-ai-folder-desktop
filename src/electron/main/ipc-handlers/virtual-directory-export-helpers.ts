@@ -143,6 +143,16 @@ export async function exportTreeToDirectory(
   let exportedCount = 0
   let failedCount = 0
   const failedFiles: string[] = []
+  const failedFileSet = new Set<string>()
+  const failedOperations: Array<{ source: string; target: string }> = []
+
+  const recordFailedFile = (filePath: string) => {
+    failedCount++
+    if (!failedFileSet.has(filePath)) {
+      failedFileSet.add(filePath)
+      failedFiles.push(filePath)
+    }
+  }
 
   const walk = async (nodes: any[], currentPath: string) => {
     for (const node of nodes) {
@@ -156,8 +166,8 @@ export async function exportTreeToDirectory(
       for (const f of node.files || []) {
         const sourcePath = f.originalPath || f.path
         if (!sourcePath || !(await fs.pathExists(sourcePath))) {
-          failedCount++
-          failedFiles.push(sourcePath || 'Unknown')
+          // 物理源文件已不存在（被移动/删除），仅计入失败清单，不加入拷贝重试列表
+          recordFailedFile(sourcePath || 'Unknown')
           continue
         }
         const swap =
@@ -186,8 +196,8 @@ export async function exportTreeToDirectory(
           await fs.link(sourcePath, targetPath).catch(() => fs.symlink(sourcePath, targetPath))
           exportedCount++
         } catch {
-          failedCount++
-          failedFiles.push(sourcePath)
+          recordFailedFile(sourcePath)
+          failedOperations.push({ source: sourcePath, target: targetPath })
         }
       }
       if (node.subdirectories?.length > 0) {
@@ -202,6 +212,7 @@ export async function exportTreeToDirectory(
     exportedCount,
     failedCount,
     failedFiles,
+    failedOperations,
     exportPath: targetDir
   }
 }

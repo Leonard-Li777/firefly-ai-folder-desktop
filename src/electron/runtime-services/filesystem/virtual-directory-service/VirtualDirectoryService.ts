@@ -183,24 +183,15 @@ export class VirtualDirectoryService {
     let cleanPath: string | null = rawPath ? normalizeSqlPath(rawPath) : null
     let resolvedWorkspaceId: number | null = null
 
-    // 先确定性解析唯一工作区的主键 (workspaces.workspace_id)，避免 workspace_directories.id 与 workspaces.workspace_id 错位串联
-    // 说明：渲染层统一传入 currentWorkspaceDirectory.id（workspace_directories.id），故优先按 workspace_directories.id 解析
+    // 先确定性解析唯一工作区的主键 (workspaces.workspace_id)：
+    // 渲染层与主进程统一传入 currentWorkspaceDirectory.id（由 WorkspaceDao 映射自 workspaces.workspace_id），
+    // virtual_directories.workspace_id 亦外键约束于 workspaces(workspace_id)。
+    // 严禁按 workspace_directories.id（子目录表自增主键）反查，否则会与其他工作区的子目录 ID 碰撞导致查错工作区。
     if (wsId !== null && !cleanPath) {
-      const dirRow = this.db
-        .prepare('SELECT id, workspace_id, path FROM workspace_directories WHERE id = ? LIMIT 1')
-        .get(wsId) as { id?: number; workspace_id?: number | null; path?: string } | undefined
-      if (dirRow) {
-        if (dirRow.workspace_id != null) {
-          resolvedWorkspaceId = dirRow.workspace_id
-        } else if (dirRow.path) {
-          cleanPath = normalizeSqlPath(dirRow.path)
-        }
-      } else {
-        const wsRow = this.db
-          .prepare('SELECT workspace_id, path FROM workspaces WHERE workspace_id = ? LIMIT 1')
-          .get(wsId) as { workspace_id?: number; path?: string } | undefined
-        resolvedWorkspaceId = wsRow?.workspace_id ?? null
-      }
+      const wsRow = this.db
+        .prepare('SELECT workspace_id FROM workspaces WHERE workspace_id = ? LIMIT 1')
+        .get(wsId) as { workspace_id?: number } | undefined
+      resolvedWorkspaceId = wsRow?.workspace_id ?? null
     }
 
     if (resolvedWorkspaceId === null && cleanPath) {

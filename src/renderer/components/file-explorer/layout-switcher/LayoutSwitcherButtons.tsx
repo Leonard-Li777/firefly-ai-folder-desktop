@@ -3,16 +3,15 @@ import { createPortal } from 'react-dom'
 import { ListOrdered, RotateCcw } from 'lucide-react'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import i18nScope, { t } from '../../../../languages'
+import { LayoutKey, PAGE_IDS } from './types'
 import {
-  LayoutKey,
   LAYOUT_PRESETS,
   getPageLayouts,
   getPageDefaultLayout,
   isLayoutSwitcherEnabled,
   getLayoutLabel,
-  MAX_COMMON_LAYOUT_COUNT,
-  PAGE_IDS
-} from './index'
+  MAX_COMMON_LAYOUT_COUNT
+} from './layout-presets'
 import { LayoutPresetIcon } from './LayoutPresetIcon'
 import { resetCurrentPageLayout } from './reset-layout'
 import { useLayoutSwitcherStore } from '../../../stores/layout-switcher-store'

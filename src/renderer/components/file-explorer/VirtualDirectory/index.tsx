@@ -45,6 +45,7 @@ export const VirtualDirectory: React.FC = () => {
     vdirSidebarTab,
     setVdirSidebarTab,
     dimensionGroups,
+    pathCountMap,
     selectedTags,
     setSelectedTags,
     isDimensionLoading,
@@ -257,6 +258,7 @@ export const VirtualDirectory: React.FC = () => {
                   isExportMode={isExportMode}
                   currentWorkspaceDirectory={currentWorkspaceDirectory}
                   dimensionGroups={dimensionGroups}
+                  pathCountMap={pathCountMap}
                   isDimensionLoading={isDimensionLoading}
                   isTagFiltering={vdirSidebarTab === 'dimensions' && tagFilterLoading.isPending}
                   unionMode={unionMode}

@@ -5,13 +5,15 @@ import {
   LAYOUT_KEYS,
   LayoutKey,
   PAGE_IDS,
-  PageId,
+  PageId
+} from '../components/file-explorer/layout-switcher/types'
+import {
   LAYOUT_PRESETS,
   getPageDefaultLayout,
   getPageLayouts,
   getLayoutDefinition,
   isLayoutSwitcherEnabled
-} from '../components/file-explorer/layout-switcher'
+} from '../components/file-explorer/layout-switcher/layout-presets'
 
 const LEGACY_STORAGE_KEY = 'layout_switcher_v1_layouts'
 
@@ -214,8 +216,14 @@ export interface LayoutSwitcherState {
   clearUserLayout: (workspaceId?: string | number, pageId?: PageId | string) => void
 }
 
+const HMR_STORE_KEY = '__FIREFLY_LAYOUT_SWITCHER_STORE__'
+const HMR_CACHE_KEY = '__FIREFLY_LAYOUT_SWITCHER_DISK_CACHE__'
+
 /** 用户覆盖持久化对象内存缓存（避免反复 JSON.parse 产生新数组引用破坏 React 19 快照比对） */
-export const persistedDiskCache = new Map<string, UserLayoutItem | null>()
+export const persistedDiskCache: Map<string, UserLayoutItem | null> =
+  import.meta.hot && typeof globalThis !== 'undefined'
+    ? ((globalThis as any)[HMR_CACHE_KEY] ??= new Map<string, UserLayoutItem | null>())
+    : new Map<string, UserLayoutItem | null>()
 
 /** 清空磁盘缓存镜像（单测与强重置使用） */
 export function clearPersistedLayoutCache(): void {
@@ -299,264 +307,270 @@ function loadLegacyPersistedState(): {
 
 const legacyPersisted = loadLegacyPersistedState()
 
-export const useLayoutSwitcherStore = create<LayoutSwitcherState>((set, get) => ({
-  pageLayouts: legacyPersisted.pageLayouts,
-  visiblePanels: legacyPersisted.visiblePanels,
-  userOverrides: {},
+const createLayoutSwitcherStore = () =>
+  create<LayoutSwitcherState>((set, get) => ({
+    pageLayouts: legacyPersisted.pageLayouts,
+    visiblePanels: legacyPersisted.visiblePanels,
+    userOverrides: {},
 
-  getEffectiveLayout: (
-    pageId: string,
-    workspaceId?: number | string | null,
-    workspaceConfig?: any
-  ): LayoutKey => {
-    const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
-    let userOverride = get().userOverrides[overrideKey]
-    if (!userOverride) {
-      // 检查 localStorage 中是否有持久化的该工作区覆盖
-      const fromDisk = readPersistedUserOverride(pageId, workspaceId)
-      if (fromDisk) {
-        userOverride = fromDisk
-      } else if (workspaceId == null && get().pageLayouts[pageId]) {
-        // 兼容旧全局状态
-        const legacyKey = get().pageLayouts[pageId]
-        if (LAYOUT_PRESETS[legacyKey]) {
-          userOverride = {
-            key: legacyKey,
-            visiblePanels: get().visiblePanels[pageId] ?? [...LAYOUT_PRESETS[legacyKey].panels]
+    getEffectiveLayout: (
+      pageId: string,
+      workspaceId?: number | string | null,
+      workspaceConfig?: any
+    ): LayoutKey => {
+      const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
+      let userOverride = get().userOverrides[overrideKey]
+      if (!userOverride) {
+        // 检查 localStorage 中是否有持久化的该工作区覆盖
+        const fromDisk = readPersistedUserOverride(pageId, workspaceId)
+        if (fromDisk) {
+          userOverride = fromDisk
+        } else if (workspaceId == null && get().pageLayouts[pageId]) {
+          // 兼容旧全局状态
+          const legacyKey = get().pageLayouts[pageId]
+          if (LAYOUT_PRESETS[legacyKey]) {
+            userOverride = {
+              key: legacyKey,
+              visiblePanels: get().visiblePanels[pageId] ?? [...LAYOUT_PRESETS[legacyKey].panels]
+            }
           }
         }
       }
-    }
 
-    const decision = resolveLayoutDecision({
-      pageId,
-      workspaceId,
-      workspaceConfig,
-      persistedUserLayout: userOverride
-    })
-    return decision.key
-  },
-
-  getLayoutKey: (
-    pageId: string,
-    workspaceId?: number | string | null,
-    workspaceConfig?: any
-  ): LayoutKey => {
-    return get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
-  },
-
-  getVisiblePanels: (
-    pageId: string,
-    workspaceId?: number | string | null,
-    workspaceConfig?: any
-  ): PanelId[] => {
-    const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
-    let userOverride = get().userOverrides[overrideKey]
-    if (!userOverride) {
-      const fromDisk = readPersistedUserOverride(pageId, workspaceId)
-      if (fromDisk) {
-        userOverride = fromDisk
-      } else if (workspaceId == null && get().visiblePanels[pageId]) {
-        const legacyPanels = get().visiblePanels[pageId]
-        if (legacyPanels && legacyPanels.length > 0 && legacyPanels.includes(PANEL_IDS.LIST)) {
-          return legacyPanels
-        }
-      }
-    }
-
-    const decision = resolveLayoutDecision({
-      pageId,
-      workspaceId,
-      workspaceConfig,
-      persistedUserLayout: userOverride
-    })
-    return decision.visiblePanels
-  },
-
-  setPageLayout: (pageId: string, key: LayoutKey, workspaceId?: number | string | null) => {
-    const targetDef = LAYOUT_PRESETS[key] ?? LAYOUT_PRESETS[LAYOUT_KEYS.ALL_ROW]
-    // 切换布局无条件重置可见面板为预设完整集合（一键恢复 AC-3）
-    const nextPanels = [...targetDef.panels]
-    const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
-    const item: UserLayoutItem = { key: targetDef.key, visiblePanels: nextPanels }
-
-    // 1. 持久化到安全存储 (工作区专用隔离键)
-    const storageKey = buildLayoutStorageKey(pageId, workspaceId)
-    persistedDiskCache.set(storageKey, item)
-    safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
-
-    // 2. 兼容旧版单一存储键（保证旧单测与无工作区调用 100% 兼容）
-    try {
-      const currentLegacy = loadLegacyPersistedState()
-      currentLegacy.pageLayouts[pageId] = targetDef.key
-      currentLegacy.visiblePanels[pageId] = nextPanels
-      safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
-    } catch {
-      // ignore
-    }
-
-    set(state => {
-      const nextPageLayouts = { ...state.pageLayouts, [pageId]: targetDef.key }
-      const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextPanels }
-      const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
-      return {
-        pageLayouts: nextPageLayouts,
-        visiblePanels: nextVisiblePanels,
-        userOverrides: nextUserOverrides
-      }
-    })
-  },
-
-  closePanel: (
-    pageId: string,
-    panel: PanelId,
-    workspaceId?: number | string | null,
-    workspaceConfig?: any
-  ) => {
-    // 列表恒显不可关！(AC-1)
-    if (panel === PANEL_IDS.LIST) return
-
-    const currentVisible = get().getVisiblePanels(pageId, workspaceId, workspaceConfig)
-    if (!currentVisible.includes(panel)) return
-
-    const nextVisible = currentVisible.filter(p => p !== panel)
-    if (!nextVisible.includes(PANEL_IDS.LIST)) {
-      nextVisible.unshift(PANEL_IDS.LIST)
-    }
-
-    const currentKey = get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
-    const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
-    const item: UserLayoutItem = { key: currentKey, visiblePanels: nextVisible }
-
-    const storageKey = buildLayoutStorageKey(pageId, workspaceId)
-    persistedDiskCache.set(storageKey, item)
-    safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
-
-    // 兼容旧版单一存储键
-    try {
-      const currentLegacy = loadLegacyPersistedState()
-      currentLegacy.visiblePanels[pageId] = nextVisible
-      safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
-    } catch {
-      // ignore
-    }
-
-    set(state => {
-      const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextVisible }
-      const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
-      return {
-        visiblePanels: nextVisiblePanels,
-        userOverrides: nextUserOverrides
-      }
-    })
-  },
-
-  openPanel: (
-    pageId: string,
-    panel: PanelId,
-    workspaceId?: number | string | null,
-    workspaceConfig?: any
-  ) => {
-    const currentVisible = get().getVisiblePanels(pageId, workspaceId, workspaceConfig)
-    if (currentVisible.includes(panel)) return
-
-    const currentKey = get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
-    let nextKey = currentKey
-    let nextPanels = [...currentVisible, panel]
-
-    // 状态代数升级确定性映射表 (AC-2)
-    if (currentKey === LAYOUT_KEYS.LIST_ONLY) {
-      if (panel === PANEL_IDS.PREVIEW) {
-        nextKey = LAYOUT_KEYS.LIST_PREVIEW
-        nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW]
-      } else if (panel === PANEL_IDS.DETAILS) {
-        nextKey = LAYOUT_KEYS.LIST_DETAILS
-        nextPanels = [PANEL_IDS.LIST, PANEL_IDS.DETAILS]
-      }
-    } else if (currentKey === LAYOUT_KEYS.LIST_PREVIEW) {
-      if (panel === PANEL_IDS.DETAILS) {
-        nextKey = LAYOUT_KEYS.ALL_ROW
-        nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS]
-      }
-    } else if (currentKey === LAYOUT_KEYS.LIST_DETAILS) {
-      if (panel === PANEL_IDS.PREVIEW) {
-        nextKey = LAYOUT_KEYS.ALL_ROW
-        nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS]
-      }
-    } else {
-      // 当前预设已含三面板，仅将面板重新加回可见集
-      const preset = LAYOUT_PRESETS[currentKey]
-      nextPanels = preset.panels.filter(p => p === panel || currentVisible.includes(p))
-    }
-
-    const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
-    const item: UserLayoutItem = { key: nextKey, visiblePanels: nextPanels }
-
-    const storageKey = buildLayoutStorageKey(pageId, workspaceId)
-    persistedDiskCache.set(storageKey, item)
-    safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
-
-    // 兼容旧版单一存储键
-    try {
-      const currentLegacy = loadLegacyPersistedState()
-      currentLegacy.pageLayouts[pageId] = nextKey
-      currentLegacy.visiblePanels[pageId] = nextPanels
-      safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
-    } catch {
-      // ignore
-    }
-
-    set(state => {
-      const nextPageLayouts = { ...state.pageLayouts, [pageId]: nextKey }
-      const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextPanels }
-      const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
-      return {
-        pageLayouts: nextPageLayouts,
-        visiblePanels: nextVisiblePanels,
-        userOverrides: nextUserOverrides
-      }
-    })
-  },
-
-  resetPageLayout: (pageId: string, workspaceId?: number | string | null) => {
-    const defaultKey = getPageDefaultLayout(pageId)
-    get().setPageLayout(pageId, defaultKey, workspaceId)
-  },
-
-  resetAll: () => {
-    persistedDiskCache.clear()
-    safeLayoutStorage.removeItem(LEGACY_STORAGE_KEY)
-    set({
-      pageLayouts: {},
-      visiblePanels: {},
-      userOverrides: {}
-    })
-  },
-
-  clearUserLayout: (workspaceId?: string | number, pageId?: PageId | string) => {
-    if (workspaceId != null) {
-      const hubPages = pageId
-        ? [pageId]
-        : [
-            PAGE_IDS.REAL_DIRECTORY,
-            PAGE_IDS.ANALYZED_DIRECTORY,
-            PAGE_IDS.VIRTUAL_DIRECTORY,
-            PAGE_IDS.SEARCH_OVERLAY
-          ]
-      for (const pId of hubPages) {
-        const storageKey = buildLayoutStorageKey(pId, workspaceId)
-        persistedDiskCache.delete(storageKey)
-        safeLayoutStorage.removeItem(storageKey)
-      }
-      set(state => {
-        const nextOverrides = { ...state.userOverrides }
-        for (const pId of hubPages) {
-          delete nextOverrides[`${pId}:${workspaceId}`]
-        }
-        return { userOverrides: nextOverrides }
+      const decision = resolveLayoutDecision({
+        pageId,
+        workspaceId,
+        workspaceConfig,
+        persistedUserLayout: userOverride
       })
-    } else {
-      get().resetAll()
+      return decision.key
+    },
+
+    getLayoutKey: (
+      pageId: string,
+      workspaceId?: number | string | null,
+      workspaceConfig?: any
+    ): LayoutKey => {
+      return get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
+    },
+
+    getVisiblePanels: (
+      pageId: string,
+      workspaceId?: number | string | null,
+      workspaceConfig?: any
+    ): PanelId[] => {
+      const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
+      let userOverride = get().userOverrides[overrideKey]
+      if (!userOverride) {
+        const fromDisk = readPersistedUserOverride(pageId, workspaceId)
+        if (fromDisk) {
+          userOverride = fromDisk
+        } else if (workspaceId == null && get().visiblePanels[pageId]) {
+          const legacyPanels = get().visiblePanels[pageId]
+          if (legacyPanels && legacyPanels.length > 0 && legacyPanels.includes(PANEL_IDS.LIST)) {
+            return legacyPanels
+          }
+        }
+      }
+
+      const decision = resolveLayoutDecision({
+        pageId,
+        workspaceId,
+        workspaceConfig,
+        persistedUserLayout: userOverride
+      })
+      return decision.visiblePanels
+    },
+
+    setPageLayout: (pageId: string, key: LayoutKey, workspaceId?: number | string | null) => {
+      const targetDef = LAYOUT_PRESETS[key] ?? LAYOUT_PRESETS[LAYOUT_KEYS.ALL_ROW]
+      // 切换布局无条件重置可见面板为预设完整集合（一键恢复 AC-3）
+      const nextPanels = [...targetDef.panels]
+      const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
+      const item: UserLayoutItem = { key: targetDef.key, visiblePanels: nextPanels }
+
+      // 1. 持久化到安全存储 (工作区专用隔离键)
+      const storageKey = buildLayoutStorageKey(pageId, workspaceId)
+      persistedDiskCache.set(storageKey, item)
+      safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
+
+      // 2. 兼容旧版单一存储键（保证旧单测与无工作区调用 100% 兼容）
+      try {
+        const currentLegacy = loadLegacyPersistedState()
+        currentLegacy.pageLayouts[pageId] = targetDef.key
+        currentLegacy.visiblePanels[pageId] = nextPanels
+        safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
+      } catch {
+        // ignore
+      }
+
+      set(state => {
+        const nextPageLayouts = { ...state.pageLayouts, [pageId]: targetDef.key }
+        const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextPanels }
+        const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
+        return {
+          pageLayouts: nextPageLayouts,
+          visiblePanels: nextVisiblePanels,
+          userOverrides: nextUserOverrides
+        }
+      })
+    },
+
+    closePanel: (
+      pageId: string,
+      panel: PanelId,
+      workspaceId?: number | string | null,
+      workspaceConfig?: any
+    ) => {
+      // 列表恒显不可关！(AC-1)
+      if (panel === PANEL_IDS.LIST) return
+
+      const currentVisible = get().getVisiblePanels(pageId, workspaceId, workspaceConfig)
+      if (!currentVisible.includes(panel)) return
+
+      const nextVisible = currentVisible.filter(p => p !== panel)
+      if (!nextVisible.includes(PANEL_IDS.LIST)) {
+        nextVisible.unshift(PANEL_IDS.LIST)
+      }
+
+      const currentKey = get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
+      const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
+      const item: UserLayoutItem = { key: currentKey, visiblePanels: nextVisible }
+
+      const storageKey = buildLayoutStorageKey(pageId, workspaceId)
+      persistedDiskCache.set(storageKey, item)
+      safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
+
+      // 兼容旧版单一存储键
+      try {
+        const currentLegacy = loadLegacyPersistedState()
+        currentLegacy.visiblePanels[pageId] = nextVisible
+        safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
+      } catch {
+        // ignore
+      }
+
+      set(state => {
+        const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextVisible }
+        const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
+        return {
+          visiblePanels: nextVisiblePanels,
+          userOverrides: nextUserOverrides
+        }
+      })
+    },
+
+    openPanel: (
+      pageId: string,
+      panel: PanelId,
+      workspaceId?: number | string | null,
+      workspaceConfig?: any
+    ) => {
+      const currentVisible = get().getVisiblePanels(pageId, workspaceId, workspaceConfig)
+      if (currentVisible.includes(panel)) return
+
+      const currentKey = get().getEffectiveLayout(pageId, workspaceId, workspaceConfig)
+      let nextKey = currentKey
+      let nextPanels = [...currentVisible, panel]
+
+      // 状态代数升级确定性映射表 (AC-2)
+      if (currentKey === LAYOUT_KEYS.LIST_ONLY) {
+        if (panel === PANEL_IDS.PREVIEW) {
+          nextKey = LAYOUT_KEYS.LIST_PREVIEW
+          nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW]
+        } else if (panel === PANEL_IDS.DETAILS) {
+          nextKey = LAYOUT_KEYS.LIST_DETAILS
+          nextPanels = [PANEL_IDS.LIST, PANEL_IDS.DETAILS]
+        }
+      } else if (currentKey === LAYOUT_KEYS.LIST_PREVIEW) {
+        if (panel === PANEL_IDS.DETAILS) {
+          nextKey = LAYOUT_KEYS.ALL_ROW
+          nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS]
+        }
+      } else if (currentKey === LAYOUT_KEYS.LIST_DETAILS) {
+        if (panel === PANEL_IDS.PREVIEW) {
+          nextKey = LAYOUT_KEYS.ALL_ROW
+          nextPanels = [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS]
+        }
+      } else {
+        // 当前预设已含三面板，仅将面板重新加回可见集
+        const preset = LAYOUT_PRESETS[currentKey]
+        nextPanels = preset.panels.filter(p => p === panel || currentVisible.includes(p))
+      }
+
+      const overrideKey = `${pageId}:${workspaceId ?? 'global'}`
+      const item: UserLayoutItem = { key: nextKey, visiblePanels: nextPanels }
+
+      const storageKey = buildLayoutStorageKey(pageId, workspaceId)
+      persistedDiskCache.set(storageKey, item)
+      safeLayoutStorage.setItem(storageKey, JSON.stringify(item))
+
+      // 兼容旧版单一存储键
+      try {
+        const currentLegacy = loadLegacyPersistedState()
+        currentLegacy.pageLayouts[pageId] = nextKey
+        currentLegacy.visiblePanels[pageId] = nextPanels
+        safeLayoutStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(currentLegacy))
+      } catch {
+        // ignore
+      }
+
+      set(state => {
+        const nextPageLayouts = { ...state.pageLayouts, [pageId]: nextKey }
+        const nextVisiblePanels = { ...state.visiblePanels, [pageId]: nextPanels }
+        const nextUserOverrides = { ...state.userOverrides, [overrideKey]: item }
+        return {
+          pageLayouts: nextPageLayouts,
+          visiblePanels: nextVisiblePanels,
+          userOverrides: nextUserOverrides
+        }
+      })
+    },
+
+    resetPageLayout: (pageId: string, workspaceId?: number | string | null) => {
+      const defaultKey = getPageDefaultLayout(pageId)
+      get().setPageLayout(pageId, defaultKey, workspaceId)
+    },
+
+    resetAll: () => {
+      persistedDiskCache.clear()
+      safeLayoutStorage.removeItem(LEGACY_STORAGE_KEY)
+      set({
+        pageLayouts: {},
+        visiblePanels: {},
+        userOverrides: {}
+      })
+    },
+
+    clearUserLayout: (workspaceId?: string | number, pageId?: PageId | string) => {
+      if (workspaceId != null) {
+        const hubPages = pageId
+          ? [pageId]
+          : [
+              PAGE_IDS.REAL_DIRECTORY,
+              PAGE_IDS.ANALYZED_DIRECTORY,
+              PAGE_IDS.VIRTUAL_DIRECTORY,
+              PAGE_IDS.SEARCH_OVERLAY
+            ]
+        for (const pId of hubPages) {
+          const storageKey = buildLayoutStorageKey(pId, workspaceId)
+          persistedDiskCache.delete(storageKey)
+          safeLayoutStorage.removeItem(storageKey)
+        }
+        set(state => {
+          const nextOverrides = { ...state.userOverrides }
+          for (const pId of hubPages) {
+            delete nextOverrides[`${pId}:${workspaceId}`]
+          }
+          return { userOverrides: nextOverrides }
+        })
+      } else {
+        get().resetAll()
+      }
     }
-  }
-}))
+  }))
+
+export const useLayoutSwitcherStore: ReturnType<typeof createLayoutSwitcherStore> =
+  import.meta.hot && typeof globalThis !== 'undefined'
+    ? ((globalThis as any)[HMR_STORE_KEY] ??= createLayoutSwitcherStore())
+    : createLayoutSwitcherStore()
