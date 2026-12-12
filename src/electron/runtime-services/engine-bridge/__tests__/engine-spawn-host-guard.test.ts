@@ -28,4 +28,9 @@ describe('EngineBridgeService 引擎拉起契约', () => {
   it('必须注入 FIREFLY_USER_DATA_DIR 以支撑 userData/run/engine-config.json 同源发现', () => {
     expect(source).toMatch(/FIREFLY_USER_DATA_DIR:\s*this\.userDataPath/)
   })
+
+  it('必须注入 FIREFLY_LANGUAGE 并通过 --lang 参数透传当前展示语言', () => {
+    expect(source).toMatch(/FIREFLY_LANGUAGE:\s*activeLanguage/)
+    expect(source).toMatch(/`--lang=\$\{activeLanguage\}`/)
+  })
 })
