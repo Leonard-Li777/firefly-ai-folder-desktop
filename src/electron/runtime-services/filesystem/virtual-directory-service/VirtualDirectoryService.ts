@@ -71,6 +71,7 @@ export class VirtualDirectoryService {
   }
 
   private initDelegates() {
+    this._tagTreeQuery?.dispose()
     const db = this._db!
     this._tagTreeQuery = new TagTreeQuery(db)
     this._linkManager = new LinkManager(
@@ -111,6 +112,7 @@ export class VirtualDirectoryService {
    */
   reset(): void {
     this._tagTreeQuery?.invalidateDimensionGroupsCache()
+    this._tagTreeQuery?.dispose()
     this._db = null
     this._tagTreeQuery = null
     this._linkManager = null

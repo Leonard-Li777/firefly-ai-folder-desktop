@@ -144,6 +144,13 @@ export class TagTreeQuery implements TagTreeQuery {
       fetchVideoCoverageBatch: fps => this.fileDao.getVideoCoverageStatsBatch(fps)
     })
   }
+
+  /**
+   * 释放内部 HybridSearchArbiter 持有的定时器和空闲任务，防止数据库关闭或重置后继续访问旧连接。
+   */
+  dispose(): void {
+    this.hybridArbiter.dispose()
+  }
 }
 
 // ─── partial-class 原型挂载：将各职责查询器方法挂回 TagTreeQuery.prototype ───

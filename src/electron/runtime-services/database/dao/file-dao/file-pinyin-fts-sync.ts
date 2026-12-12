@@ -20,6 +20,11 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
     this.ftsProjection = new FtsProjectionService(db)
   }
 
+  /** 判断数据库连接是否已关闭（兼容单测未定义 open 字段的 mock 对象） */
+  private isDbClosed(): boolean {
+    return !this.db || ('open' in this.db && this.db.open === false)
+  }
+
   /**
    * 聚合某文件指纹的标签展示名文本（唯一实现收口于 FtsProjectionService）。
    */
@@ -127,7 +132,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
    * @returns 本次刷新行数
    */
   syncPinyinPendingBatch(limit = 200): number {
-    if (limit <= 0) return 0
+    if (limit <= 0 || this.isDbClosed()) return 0
     let refreshed = 0
     try {
       this.db.transaction(() => {
@@ -178,6 +183,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
 
   /** 拼音索引当前行数（启动回填判定用：行数 < files 行数即存在缺口） */
   countPinyinIndexRows(): number {
+    if (this.isDbClosed()) return 0
     try {
       const r = this.db.prepare(`SELECT COUNT(*) AS n FROM files_pinyin_fts`).get() as
         | { n: number }
@@ -203,6 +209,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
    * 禁止据此无限自调度。
    */
   hasPinyinBacklog(): boolean {
+    if (this.isDbClosed()) return false
     try {
       const columns = this.db.prepare(`PRAGMA table_info(files)`).all() as Array<{ name: string }>
       if (columns.some(column => column.name === 'pinyin_state')) {
@@ -226,7 +233,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
    * 窗口游标内存推进、越界绕回表头；每次调用处理最多 limit 个文件。返回实际刷新行数。
    */
   syncPinyinIndexDirty(limit = 300): number {
-    if (limit <= 0) return 0
+    if (limit <= 0 || this.isDbClosed()) return 0
     let rewritten = 0
     try {
       this.db.transaction(() => {
@@ -314,6 +321,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
    * 无中文文件会造成恒定小缺口，此时 hash 闸以近零成本逐行跳过（rowid 寻址，A-H1）。
    */
   syncPinyinIndexBackfill(timeBudgetMs = 10_000): number {
+    if (this.isDbClosed()) return 0
     const start = Date.now()
     let total = 0
     try {
@@ -358,6 +366,7 @@ export class FilePinyinFtsSyncMixin extends FileCrudMixin {
    * 启动回填后执行一次（R1 盲审超纲建议，低挂果实：一行 SQL）。
    */
   optimizePinyinIndex(): void {
+    if (this.isDbClosed()) return
     try {
       this.db.prepare(`INSERT INTO files_pinyin_fts(files_pinyin_fts) VALUES('optimize')`).run()
     } catch (error) {

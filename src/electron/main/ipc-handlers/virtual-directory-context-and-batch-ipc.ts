@@ -187,6 +187,20 @@ export function registerVirtualDirectoryContextAndBatchIpc() {
     return await activeContextService.getEffectiveDirectoryConfig(dirPath)
   })
 
+  // 渲染进程按当前语言从 tag_aliases SSOT 批量反查受控 tag_code 展示名（供命名模板槽位本地化显示复用）
+  ipcMain.handle(
+    'resolve-tag-display-names',
+    async (_event, codes: string[], locale?: string): Promise<Record<string, string>> => {
+      if (!Array.isArray(codes) || codes.length === 0) return {}
+      try {
+        return databaseService.resolveTagDisplayNames(codes, locale)
+      } catch (err) {
+        logger.warn(LogCategory.MAIN, '[IPC] resolve-tag-display-names 失败:', err)
+        return {}
+      }
+    }
+  )
+
   // ADR-0086：纯只读目录画像聚合视图（零写副作用、零自动 LLM）
   ipcMain.handle(
     'get-directory-profile-view',

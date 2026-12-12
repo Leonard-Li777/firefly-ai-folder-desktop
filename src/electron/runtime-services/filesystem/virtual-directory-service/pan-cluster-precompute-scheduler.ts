@@ -22,7 +22,12 @@ export interface PanClusterPrecomputeRequest {
 
 export interface PanClusterPrecomputeOutcome {
   status:
-    'precomputed' | 'up_to_date' | 'skipped_omni_not_ready' | 'yielded' | 'in_flight' | 'error'
+    | 'precomputed'
+    | 'up_to_date'
+    | 'skipped_omni_not_ready'
+    | 'yielded'
+    | 'in_flight'
+    | 'error'
   workspaceId: number
   reason: string
   durationMs: number
@@ -69,7 +74,11 @@ export class PanClusterPrecomputeScheduler {
     }
     const { TagTreeQuery } = await import('./TagTreeQuery')
     const query = new TagTreeQuery(db)
-    return query.getDimensionGroups(opts)
+    try {
+      return await query.getDimensionGroups(opts)
+    } finally {
+      query.dispose()
+    }
   }
 
   /**
