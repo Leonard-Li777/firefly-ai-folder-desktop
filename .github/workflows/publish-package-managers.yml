@@ -61,7 +61,8 @@ jobs:
           const releaseTag = process.env.RELEASE_TAG
           const eventName = process.env.EVENT_NAME
           const targetRepo = process.env.TARGET_REPO
-          const apiToken = process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN
+          const sanitizeToken = v => String(v || '').replace(/^\uFEFF/, '').trim()
+          const apiToken = sanitizeToken(process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN)
           const assetRegex = /^firefly-ai-folder-[0-9]+\.[0-9]+\.[0-9]+-setup-full-x64\.exe$/
 
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -181,7 +182,7 @@ jobs:
           const targetVersion = releaseTag.replace(/^v/, '')
           const targetRepo = process.env.TARGET_REPO
           const bucketRepo = process.env.SCOOP_BUCKET_REPO
-          const token = process.env.WINGET_GITHUB_TOKEN
+          const token = String(process.env.WINGET_GITHUB_TOKEN || '').replace(/^\uFEFF/, '').trim()
           const assetUrl = process.env.ASSET_URL
           const assetName = process.env.ASSET_NAME
 
@@ -438,7 +439,8 @@ jobs:
           const releaseTag = process.env.RELEASE_TAG
           const eventName = process.env.EVENT_NAME
           const targetRepo = process.env.TARGET_REPO
-          const apiToken = process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN
+          const sanitizeToken = v => String(v || '').replace(/^\uFEFF/, '').trim()
+          const apiToken = sanitizeToken(process.env.GH_API_TOKEN || process.env.WINGET_GITHUB_TOKEN)
           const assetRegex = new RegExp(process.env.INSTALLERS_REGEX)
 
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -540,7 +542,7 @@ jobs:
           const forceWinget = process.env.FORCE_WINGET === 'true'
           const forkOwner = (process.env.FORK_OWNER || '').toLowerCase()
           const identifier = process.env.WINGET_IDENTIFIER
-          const token = process.env.WINGET_GITHUB_TOKEN
+          const token = String(process.env.WINGET_GITHUB_TOKEN || '').replace(/^\uFEFF/, '').trim()
 
           const STRICT_SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/
 
@@ -721,6 +723,15 @@ jobs:
           })
           EOF
 
+      - name: Sanitize WINGET_GITHUB_TOKEN (strip UTF-8 BOM / whitespace)
+        if: steps.probe.outputs.should_run == 'true'
+        env:
+          RAW_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+        run: |
+          CLEAN_TOKEN=$(node -e "process.stdout.write(String(process.env.RAW_TOKEN || '').replace(/^\uFEFF/, '').trim())")
+          echo "::add-mask::${CLEAN_TOKEN}"
+          echo "CLEAN_WINGET_TOKEN=${CLEAN_TOKEN}" >> "$GITHUB_ENV"
+
       - name: Publish to WinGet via winget-releaser
         if: steps.probe.outputs.should_run == 'true'
         uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
@@ -728,4 +739,4 @@ jobs:
           identifier: FireflyAIStudio.FireflyAIFolder
           release-tag: ${{ env.RELEASE_TAG }}
           installers-regex: '^firefly-ai-folder-[0-9]+\.[0-9]+\.[0-9]+-setup-full-x64\.exe$'
-          token: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          token: ${{ env.CLEAN_WINGET_TOKEN }}
