@@ -43,6 +43,7 @@ export interface WorktreeEnvInfo {
   worktreeName: string
   region: AppRegion
   isProd: boolean
+  appEnv: string
   appName: string
   userDataDir: string
   peerRegion?: AppRegion
@@ -1047,6 +1048,7 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
     worktreeName,
     region: hintRegion,
     isProd,
+    appEnv,
     appName,
     userDataDir,
     peerRegion: hintRegion === 'cn' ? 'intl' : 'cn'

@@ -262,7 +262,7 @@ describe('DoneView Component & Filtering logic', () => {
     expect(wrapPanel).not.toBeNull()
     expect(sliders[1].closest('.flex-wrap')).toBe(wrapPanel)
     // 6. 两个滑块容器均带 min-w 约束，容器放不下两列时自然换行
-    expect(container.querySelectorAll('.min-w-\\[240px\\]').length).toBe(2)
+    expect(container.querySelectorAll('.min-w-\\[180px\\]').length).toBe(2)
   })
 
   it('当 rawMatches 预置有效时，拖拽滑块应成功触发纯内存重塑 handleReshape 并更新 finalTree', () => {

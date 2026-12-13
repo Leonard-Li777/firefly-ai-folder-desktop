@@ -43,6 +43,7 @@ vi.mock('@app/languages', () => ({
     }
     return res
   },
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   default: {}
 }))
 

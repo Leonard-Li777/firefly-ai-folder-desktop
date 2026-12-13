@@ -24,6 +24,22 @@ vi.mock('@app/languages', () => ({
   default: { t: (s: string) => s, activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' }
 }))
 
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (key: string, params?: any) => {
+      if (params && typeof params === 'object') {
+        let res = key
+        for (const k in params) {
+          res = res.replace(new RegExp('\\{' + k + '\\}', 'g'), String(params[k]))
+        }
+        return res
+      }
+      return key
+    },
+    activeLanguage: 'zh-CN'
+  })
+}))
+
 // Mock Toast
 vi.mock('../../../common/Toast', () => ({
   toast: {

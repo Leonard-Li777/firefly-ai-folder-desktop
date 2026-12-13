@@ -10,7 +10,18 @@ vi.mock('@app/languages', () => ({
     if (!Array.isArray(args)) return str
     return args.reduce((acc, val, idx) => acc.replace(`{${idx}}`, String(val)), str)
   },
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   default: {}
+}))
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (str: string, args?: any[]) => {
+      if (!Array.isArray(args)) return str
+      return args.reduce((acc, val, idx) => acc.replace(`{${idx}}`, String(val)), str)
+    },
+    activeLanguage: 'zh-CN'
+  })
 }))
 
 vi.mock('../../lib/external-link', () => ({

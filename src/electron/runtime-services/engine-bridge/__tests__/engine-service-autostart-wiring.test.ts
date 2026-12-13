@@ -33,7 +33,7 @@ function methodBody(signature: string): string {
 describe('判定逻辑必须委托纯模块（不得内联分叉）', () => {
   it('服务文件必须 import 纯模块的判定函数', () => {
     expect(source).toMatch(
-      /import\s*\{\s*isServiceUsableStatus,\s*shouldTriggerServiceStartAt\s*\}\s*from\s*'\.\.?\/service-start-policy'/
+      /import\s*\{[^}]*\bisServiceUsableStatus\b[^}]*\bshouldTriggerServiceStartAt\b[^}]*\}\s*from\s*'\.\.?\/service-start-policy'/
     )
   })
 
@@ -126,13 +126,17 @@ describe('ensureRunning 状态分层：error 必须诚实降级', () => {
 describe('startService 并发语义：同意图合并 + 跨意图串行', () => {
   it('单飞 key 必须同时包含 mode 与 modelId（否则 embedding 会拿到 language 的 Promise）', () => {
     const body = methodBody('public async startService(')
-    expect(body).toMatch(/const key = `\$\{options\?\.mode \?\? 'auto'\}\|\$\{options\?\.modelId \?\? ''\}`/)
+    expect(body).toMatch(
+      /const key = `\$\{options\?\.mode \?\? 'auto'\}\|\$\{options\?\.modelId \?\? ''\}`/
+    )
     expect(body).toMatch(/this\.startServiceInFlight\.get\(key\)/)
   })
 
   it('不同意图必须挂在串行链上（并发会让引擎 Starting 态虚假成功）', () => {
     const body = methodBody('public async startService(')
-    expect(body).toMatch(/const task = this\.startServiceChain\.then\(\(\) => this\.doStartService\(options\)\)/)
+    expect(body).toMatch(
+      /const task = this\.startServiceChain\.then\(\(\) => this\.doStartService\(options\)\)/
+    )
   })
 
   it('串行链必须吞掉 Reject（一次失败不得毒化后续所有启动）', () => {

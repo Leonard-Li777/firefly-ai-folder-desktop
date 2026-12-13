@@ -637,15 +637,3 @@ export async function completeAsCpuOnlyImpl(params: {
   cloudSyncWorker.triggerSync(2000)
   return 'completed'
 }
-
-/**
- * 中止哨兵：若 signal 已被 abort，抛出标准 AbortError。
- *
- * 为什么需要显式检查：CPU 内容提取依赖 markitdown / Omni 等原生调用，
- * 这些调用无法被 AbortSignal 打断，也不会抛出 AbortError。
- * 若不在阶段边界主动检查，pause() 触发的 abort() 将成为一个空动作 ——
- * 信号被置为 aborted 却无人读取，导致用户点击暂停后文件继续被逐个分析。
- *
- * 抛出的错误会被 processFile 的 catch 识别（name === 'AbortError'），
- * 将队列项恢复为 pending 而非标记失败。
- */

@@ -257,7 +257,7 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       db.prepare(
         `INSERT INTO pan_cluster_snapshots
          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
-         VALUES (?, 'builtin.content_tags', 'image', 'c_self', '风景', 'medoid', '["tagA","tagB"]', 'classic_light::raw_v2', ?)`
+         VALUES (?, 'builtin.content_tags', 'image', 'c_self', '风景', 'medoid', '["tag_a","tag_b"]', 'classic_light::raw_v2', ?)`
       ).run(String(wsId), Date.now())
 
       expect(getCurrentDimensionTreeRev(db)).toBeGreaterThan(rev0)
@@ -287,28 +287,28 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       const pathA = Number(
         db
           .prepare(
-            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagA', 'tagA', 2)`
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tag_a', 'tag_a', 2)`
           )
           .run().lastInsertRowid
       )
       const pathB = Number(
         db
           .prepare(
-            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagB', 'tagB', 2)`
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tag_b', 'tag_b', 2)`
           )
           .run().lastInsertRowid
       )
       const pathC = Number(
         db
           .prepare(
-            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagC', 'tagC', 2)`
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tag_c', 'tag_c', 2)`
           )
           .run().lastInsertRowid
       )
       const pathD = Number(
         db
           .prepare(
-            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagD', 'tagD', 2)`
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tag_d', 'tag_d', 2)`
           )
           .run().lastInsertRowid
       )
@@ -316,20 +316,20 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
         `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, created_at, updated_at)
          VALUES (?, ?, 'builtin.content_tags', ?, ?, ?)`
       )
-      insertFtr.run('fp1', 'tagA', pathA, now, now)
-      insertFtr.run('fp2', 'tagA', pathA, now, now)
-      insertFtr.run('fp2', 'tagB', pathB, now, now)
-      insertFtr.run('fp3', 'tagB', pathB, now, now)
+      insertFtr.run('fp1', 'tag_a', pathA, now, now)
+      insertFtr.run('fp2', 'tag_a', pathA, now, now)
+      insertFtr.run('fp2', 'tag_b', pathB, now, now)
+      insertFtr.run('fp3', 'tag_b', pathB, now, now)
       // 第二组完全不重叠（且 fp7 为缺失文件 status=0）
-      insertFtr.run('fp4', 'tagC', pathC, now, now)
-      insertFtr.run('fp5', 'tagC', pathC, now, now)
-      insertFtr.run('fp6', 'tagD', pathD, now, now)
-      insertFtr.run('fp7', 'tagD', pathD, now, now)
+      insertFtr.run('fp4', 'tag_c', pathC, now, now)
+      insertFtr.run('fp5', 'tag_c', pathC, now, now)
+      insertFtr.run('fp6', 'tag_d', pathD, now, now)
+      insertFtr.run('fp7', 'tag_d', pathD, now, now)
 
       db.prepare(
         `INSERT INTO pan_cluster_snapshots
          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
-         VALUES (?, 'builtin.content_tags', 'image', 'c_disjoint', '建筑', 'medoid', '["tagC","tagD"]', 'classic_light::raw_v2', ?)`
+         VALUES (?, 'builtin.content_tags', 'image', 'c_disjoint', '建筑', 'medoid', '["tag_c","tag_d"]', 'classic_light::raw_v2', ?)`
       ).run(String(wsId), now)
 
       // 验证 Stage 1 纯 SQL 只读折叠遵循 Spec G4 公理：精确计算聚簇并集去重文件数，且严格跟随 showMissing 作用域
@@ -341,32 +341,32 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
         tags: [
           {
             dimensionId: 28,
-            tagValue: 'tagA',
-            code: 'tagA',
+            tagValue: 'tag_a',
+            code: 'tag_a',
             fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'
           },
           {
             dimensionId: 28,
-            tagValue: 'tagB',
-            code: 'tagB',
+            tagValue: 'tag_b',
+            code: 'tag_b',
             fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'
           },
           {
             dimensionId: 28,
-            tagValue: 'tagC',
-            code: 'tagC',
+            tagValue: 'tag_c',
+            code: 'tag_c',
             fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'
           },
           {
             dimensionId: 28,
-            tagValue: 'tagD',
-            code: 'tagD',
+            tagValue: 'tag_d',
+            code: 'tag_d',
             fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'

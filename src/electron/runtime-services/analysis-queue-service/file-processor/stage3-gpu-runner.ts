@@ -7,7 +7,6 @@ import {
   cleanSmartName,
   isSmartNameCopied,
   isControlledTagCode,
-  CONTROLLED_CONCEPTS,
   normalizeFileExtension,
   calculateFileFingerprint,
   type ControlledTagPrefix,
@@ -57,7 +56,8 @@ import {
   getExistingBasicData,
   resolveEffectiveDirectoryContextForInference,
   applyEffectiveNamingTemplatePostReconciliation,
-  upsertGpuFallbackFingerprintRecords
+  upsertGpuFallbackFingerprintRecords,
+  restoreGpuStage2TagContext
 } from './stage-persistence-helpers'
 
 export async function runStage3GpuPhase(
@@ -238,54 +238,13 @@ export async function runStage3GpuPhase(
   const effectiveMimeType =
     existingBasicData.category?.mime_type || getMimeType(enhancedInfo.fileType)
 
-  // 回捞 Stage 2 存量标签（解除 !forceReanalyze 屏蔽）：
-  // 1. 全量标签用于计算 fallbackRating（严防缺失指标冲掉 R-18）；
-  // 2. 仅将 tag_group IN ('fact', 'fused', 'visual') 注入 groundTruthTags（绝不注入 'user' / 'ai'）。
-  let existingTagRows: Array<any> = []
-  if (fileFingerprint) {
-    try {
-      existingTagRows = db
-        .prepare(
-          `
-                SELECT r.tag_code, r.via_parent_code, r.tag_group, r.confidence,
-                       tp.code_path, tp.depth, t.name as tag_name, t.origin_locale as origin_locale
-                FROM file_tag_relations r
-                JOIN tag_paths tp ON tp.path_id = r.path_id
-                LEFT JOIN file_tags_private t ON r.tag_code = t.code
-                WHERE r.file_fingerprint = ?
-              `
-        )
-        .all(fileFingerprint) as Array<any>
-    } catch (fetchErr) {
-      logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 回捞已存在标签失败:', fetchErr)
-    }
-  }
-
-  // 双重保底：优先从 file_contents.meta.perception 恢复 omniPerception（严禁再从 exif 读写分析结果）；
-  // 若缺失，从 Stage 2 已持久化的标签中反查内容分级（严禁缺失指标或未完备时回退生成全年龄冲掉 R-18）
-  const persistedPerception = existingBasicData.perception || {}
-  const isBaseIncomplete =
-    persistedPerception.nsfw_completeness === 'partial' ||
-    persistedPerception.nsfw_completeness === 'disabled'
-  let fallbackRating: string | undefined
-  if (!persistedPerception.content_rating && Array.isArray(existingTagRows)) {
-    const existingCodes = new Set(existingTagRows.map(r => r.tag_code))
-    if (existingCodes.has(CONTROLLED_CONCEPTS['R-18G'])) fallbackRating = 'R-18G'
-    else if (existingCodes.has(CONTROLLED_CONCEPTS['R-18'])) fallbackRating = 'R-18'
-    else if (existingCodes.has(CONTROLLED_CONCEPTS['R-15'])) fallbackRating = 'R-15'
-    else if (existingCodes.has(CONTROLLED_CONCEPTS['PG-13'])) fallbackRating = 'PG-13'
-    else if (!isBaseIncomplete && existingCodes.has(CONTROLLED_CONCEPTS['全年龄'])) {
-      fallbackRating = '全年龄'
-    }
-  }
-
-  // 全量恢复 Stage 2 持久化到 file_contents.meta.perception 的所有感知信号，
-  // 避免逐字段手工枚举导致 mosaic_*/watermark_*/audio_events/clip_high_confidence_tags 等下游字段断链
-  const restoredOmniPerception: Record<string, any> = {
-    ...persistedPerception,
-    content_rating: persistedPerception.content_rating || fallbackRating,
-    author: persistedPerception.author ?? baseMetadata?.author
-  }
+  // 回捞 Stage 2 存量标签并恢复感知信号（仅 fact/fused/visual 注入 groundTruthTags，绝不注入 user/ai）
+  const { existingTagRows, restoredOmniPerception } = restoreGpuStage2TagContext(
+    db,
+    fileFingerprint,
+    existingBasicData.perception || {},
+    baseMetadata
+  )
 
   const preflightContext = await executeProPreflightAsync(
     {
