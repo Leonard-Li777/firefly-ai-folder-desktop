@@ -241,8 +241,11 @@ describe('EngineBridgeService 多模态能力与权威目录缓存', () => {
       mmprojLocalPath: undefined
     })
 
-    // 2) 版本号 0.8b 不会因正则剥离与 0.5b 碰撞
+    // 2) 版本号 0.8b 不会因正则剥离与 0.5b 碰撞；未入库的跨目录同名完整路径不会经 stem 误命中多模态目录
     expect(bridge.getDownloadedModelCapabilities('qwen3.5-0.8b')).toBeNull()
+    expect(
+      bridge.getDownloadedModelCapabilities('D:\\models\\unregistered-org\\model.gguf')
+    ).toBeNull()
 
     // 3) 空白 active_mmproj 自动回退到已下载目录中的 mmprojLocalPath
     expect(bridge.getSnapshot().activeMmproj).toBe(vlMmproj)

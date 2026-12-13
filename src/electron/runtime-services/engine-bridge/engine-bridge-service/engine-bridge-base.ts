@@ -799,6 +799,10 @@ export abstract class EngineBridgeBase {
     const canonical = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
     const stripModelExt = (s: string): string =>
       s.replace(/\.(gguf|bin|safetensors|onnx|pt|pth)$/i, '')
+    const trimmedMmproj = (entry: { mmprojLocalPath?: string }): string | undefined => {
+      const trimmed = entry.mmprojLocalPath?.trim()
+      return trimmed ? trimmed : undefined
+    }
     const matchesRepoBoundary = (normalizedPath: string, repo: string): boolean =>
       normalizedPath === repo ||
       normalizedPath.startsWith(`${repo}/`) ||
@@ -832,13 +836,15 @@ export abstract class EngineBridgeBase {
         )
       })
       if (exactHit) {
+        const mmprojLocalPath = trimmedMmproj(exactHit)
         return {
-          isMultiModal: Boolean(exactHit.isMultiModal || exactHit.mmprojLocalPath),
-          mmprojLocalPath: exactHit.mmprojLocalPath
+          isMultiModal: Boolean(exactHit.isMultiModal || mmprojLocalPath),
+          mmprojLocalPath
         }
       }
 
-      // 2) 确定性路径/文件名/主干回退：要求完整 owner/repo 路径段边界匹配、无路径时的纯文件名匹配或去模型扩展名后的主干相等；
+      // 2) 确定性路径/文件名/主干回退：含路径分隔符时仅允许完整 owner/repo 路径段边界匹配，
+      // 无路径分隔符时才允许纯文件名或去模型扩展名后的主干相等；
       // 若命中多条且多模态结论冲突，fail-closed 返回 null（拒绝猜测）
       const pathOrStemMatches = this.downloadedModelCatalog.filter(entry => {
         const lp = entry.localPath ? normalizePath(entry.localPath) : ''
@@ -850,29 +856,27 @@ export abstract class EngineBridgeBase {
           if (fn && (fn === candBase || fn === candNoSource)) {
             return true
           }
-        }
-        if (candStem) {
-          const entryBase = (entry.fileName || entry.id || '').replace(/.*[/\\]/, '')
-          const entryStem = canonical(stripModelExt(entryBase))
-          if (entryStem && entryStem === candStem) return true
+          if (candStem) {
+            const entryBase = (entry.fileName || entry.id || '').replace(/.*[/\\]/, '')
+            const entryStem = canonical(stripModelExt(entryBase))
+            if (entryStem && entryStem === candStem) return true
+          }
         }
         return false
       })
       if (pathOrStemMatches.length > 0) {
         const firstMm = Boolean(
-          pathOrStemMatches[0].isMultiModal || pathOrStemMatches[0].mmprojLocalPath
+          pathOrStemMatches[0].isMultiModal || trimmedMmproj(pathOrStemMatches[0])
         )
         const hasConflict = pathOrStemMatches.some(
-          m => Boolean(m.isMultiModal || m.mmprojLocalPath) !== firstMm
+          m => Boolean(m.isMultiModal || trimmedMmproj(m)) !== firstMm
         )
         if (hasConflict) {
           return null
         }
         const uniqueMmprojs = Array.from(
           new Set(
-            pathOrStemMatches
-              .map(m => m.mmprojLocalPath?.trim())
-              .filter((p): p is string => Boolean(p))
+            pathOrStemMatches.map(m => trimmedMmproj(m)).filter((p): p is string => Boolean(p))
           )
         )
         return {
