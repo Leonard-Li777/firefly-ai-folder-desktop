@@ -1135,6 +1135,51 @@ declare global {
         onBusyRejected: (callback: (payload: any) => void) => () => void
       }
       modularResource?: import('../../renderer/stores/plugin-center-store').IModularResourceBridge
+      database?: {
+        resetAnalysisDatabase?: () => Promise<void>
+        getAnalysisIgnoreRules?: () => Promise<AnalysisIgnoreRule[]>
+        saveAnalysisIgnoreRules?: (rules: AnalysisIgnoreRule[]) => Promise<void>
+        getBodyIndexReady: () => Promise<
+          | { bodyIndexReady: boolean }
+          | { ok: false; code: string; message?: string; repairHint?: string }
+        >
+        runStorageOptimization: () => Promise<
+          | { executed: boolean; skippedReason?: string }
+          | { ok: false; code: string; message?: string; repairHint?: string }
+        >
+        runDeepIntegrityCheck: () => Promise<
+          | {
+              status:
+                | 'ok'
+                | 'fts_index_corrupt'
+                | 'corrupt'
+                | 'busy_or_unavailable'
+                | 'skipped_genesis_incomplete'
+                | 'stale_path_ignored'
+              action?: string
+              errorDetail?: string
+            }
+          | { ok: false; code: string; message?: string; repairHint?: string }
+          | null
+        >
+        confirmQuarantineRelaunch: () => Promise<
+          | {
+              quarantinedPaths: string[]
+              stoppedOmniFallback: boolean
+              relaunched: boolean
+              relaunchCapped: boolean
+            }
+          | { ok: false; code: string; message?: string; repairHint?: string }
+          | null
+        >
+        onDatabaseQuarantined: (
+          listener: (payload: {
+            code: 'DB_QUARANTINED'
+            repairHint: 'restart_or_restore'
+            detail?: string
+          }) => void
+        ) => () => void
+      }
       deviceBind: {
         getStatus: () => Promise<any>
         createCode: (payload?: { forceRefresh?: boolean }) => Promise<any>

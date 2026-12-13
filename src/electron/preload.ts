@@ -39,7 +39,12 @@ const electronAPI = {
   ...organizeApi,
   ...mediaAiApi,
   ...systemApi,
-  ...regionApi
+  ...regionApi,
+  // 合并 workspaceApi.database（分析忽略规则/重置）与 systemApi.database（空间优化/体检/隔离重启），避免对象展开互相覆盖
+  database: {
+    ...workspaceApi.database,
+    ...systemApi.database
+  }
 }
 
 // 类型定义

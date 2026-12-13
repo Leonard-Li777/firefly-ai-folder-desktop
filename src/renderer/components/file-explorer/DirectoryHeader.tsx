@@ -20,6 +20,7 @@ import { Button } from '../ui/button'
 
 import { PaymentFlowDialog } from '../tier/PaymentFlowDialog'
 import { ResourceContentionBanner } from './ResourceContentionBanner'
+import { BodyIndexRebuildingHint } from '../common/BodyIndexRebuildingHint'
 import { WorkspacePendingConfigBanner } from './WorkspacePendingConfigBanner'
 import { GlobalTTSPlaybackBar } from './GlobalTTSPlaybackBar'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
@@ -1492,6 +1493,9 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
 
         {/* 算力争抢横幅（处于 DirectoryHeader 底边）：仅在界面卡顿且分析队列在跑时出现 */}
         <ResourceContentionBanner />
+
+        {/* 正文搜索索引后台整理轻提示（仅在 bodyIndexReady === false 时非阻塞展示） */}
+        <BodyIndexRebuildingHint className="w-full px-4 py-1 text-xs text-muted-foreground bg-muted/50 border-t border-border/40 flex items-center gap-1.5" />
 
         {/* 通栏 Loading 条 (处于 DirectoryHeader 底边，贯穿整个视口宽度) */}
         {isLoading && (

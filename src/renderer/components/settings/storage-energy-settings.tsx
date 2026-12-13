@@ -1,5 +1,14 @@
-import React, { useState, useEffect } from 'react'
-import { FolderOpen, AlertTriangle, HardDrive, Trash2, Loader2, Check } from 'lucide-react'
+import React, { useState, useEffect, useRef } from 'react'
+import {
+  FolderOpen,
+  AlertTriangle,
+  HardDrive,
+  Trash2,
+  Loader2,
+  Check,
+  Database,
+  ShieldCheck
+} from 'lucide-react'
 import { Card } from '../ui/card'
 import { Label } from '../ui/label'
 import { Switch } from '../ui/switch'
@@ -67,6 +76,203 @@ export const StorageEnergySettings: React.FC = () => {
   const [showRestartDialog, setShowRestartDialog] = useState(false)
   const [isCleaningOldDir, setIsCleaningOldDir] = useState(false)
   const [isStartingMigration, setIsStartingMigration] = useState(false)
+
+  // 资料库空间整理与健康检查状态（Spec §2.2 / §2.3 / Ticket 06）
+  const [isOptimizingStorage, setIsOptimizingStorage] = useState(false)
+  const isOptimizingStorageRef = useRef(false)
+  const [isCheckingHealth, setIsCheckingHealth] = useState(false)
+  const isCheckingHealthRef = useRef(false)
+  const mountedRef = useRef(true)
+  const pendingRafIdsRef = useRef<number[]>([])
+  const pendingFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [healthStatusMessage, setHealthStatusMessage] = useState<{
+    tone: 'success' | 'warning' | 'error' | 'info'
+    text: string
+  } | null>(null)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      for (const id of pendingRafIdsRef.current) {
+        cancelAnimationFrame(id)
+      }
+      pendingRafIdsRef.current = []
+      if (pendingFallbackTimerRef.current !== null) {
+        clearTimeout(pendingFallbackTimerRef.current)
+        pendingFallbackTimerRef.current = null
+      }
+    }
+  }, [])
+
+  const handleRunStorageOptimization = async () => {
+    if (isOptimizingStorageRef.current) return
+    const runOptimization = window.electronAPI?.database?.runStorageOptimization
+    if (typeof runOptimization !== 'function') {
+      toast.error(t('空间整理未能完成，请稍后重试'))
+      return
+    }
+
+    isOptimizingStorageRef.current = true
+    setIsOptimizingStorage(true)
+
+    try {
+      // 等待两帧动画确保阻塞提示已在界面上完整绘制后再触发主进程整理；
+      // 同时附带短超时兜底，防止窗口最小化/后台节流时 rAF 暂停导致挂起。
+      await new Promise<void>(resolve => {
+        let settled = false
+        const finish = () => {
+          if (settled) return
+          settled = true
+          if (pendingFallbackTimerRef.current !== null) {
+            clearTimeout(pendingFallbackTimerRef.current)
+            pendingFallbackTimerRef.current = null
+          }
+          pendingRafIdsRef.current = []
+          resolve()
+        }
+        const id1 = requestAnimationFrame(() => {
+          const id2 = requestAnimationFrame(() => finish())
+          pendingRafIdsRef.current.push(id2)
+        })
+        pendingRafIdsRef.current = [id1]
+        pendingFallbackTimerRef.current = setTimeout(finish, 200)
+      })
+
+      if (!mountedRef.current) return
+
+      const result = await runOptimization()
+      if (result && 'ok' in result && result.ok === false) {
+        if (result.code === 'DB_QUARANTINED') {
+          toast.error(t('资料库处于修复状态，请先完成重启修复'))
+        } else {
+          toast.info(t('资料库当前正忙，请等待现有任务完成后再试'))
+        }
+        return
+      }
+
+      if (result && 'executed' in result && result.executed) {
+        toast.success(t('资料库空间整理完成'))
+        return
+      }
+
+      const reason = result && 'skippedReason' in result ? result.skippedReason : undefined
+      if (reason === 'db_quarantined') {
+        toast.error(t('资料库处于修复状态，请先完成重启修复'))
+      } else if (
+        reason === 'integrity_check_running' ||
+        reason === 'maintenance_locked' ||
+        reason === 'in_transaction' ||
+        reason === 'active_readers_busy' ||
+        reason === 'release_taxonomy_timeout' ||
+        reason === 'release_taxonomy_failed'
+      ) {
+        toast.info(t('当前有文件正在分析或整理，请稍后再试'))
+      } else if (reason === 'throttled_24h') {
+        toast.info(t('资料库空间刚刚整理过，暂时无需重复清理'))
+      } else if (reason === 'insufficient_disk_space') {
+        toast.warning(t('当前磁盘可用空间不足，请先释放部分空间后再试'))
+      } else if (
+        reason === 'not_pending' ||
+        reason === 'freelist_below_threshold' ||
+        reason === 'auto_vacuum_not_incremental'
+      ) {
+        toast.info(t('资料库空间目前较为紧凑，暂无需整理'))
+      } else if (reason === 'db_not_initialized') {
+        toast.info(t('资料库尚未完成初始化，请稍后再试'))
+      } else {
+        toast.info(t('当前暂无需整理，请稍后再试'))
+      }
+    } catch {
+      toast.error(t('空间整理未能完成，请稍后重试'))
+    } finally {
+      if (mountedRef.current) {
+        setIsOptimizingStorage(false)
+      }
+      isOptimizingStorageRef.current = false
+    }
+  }
+
+  const handleRunDeepIntegrityCheck = async () => {
+    if (isCheckingHealthRef.current) return
+    const runHealthCheck = window.electronAPI?.database?.runDeepIntegrityCheck
+    if (typeof runHealthCheck !== 'function') {
+      const text = t('健康检查未能完成，请稍后重试')
+      setHealthStatusMessage({ tone: 'error', text })
+      toast.error(text)
+      return
+    }
+
+    isCheckingHealthRef.current = true
+    setIsCheckingHealth(true)
+    setHealthStatusMessage(null)
+
+    try {
+      const result = await runHealthCheck()
+      if (result && 'ok' in result && result.ok === false) {
+        const text =
+          result.code === 'DB_QUARANTINED'
+            ? t('资料库处于修复状态，请先完成重启修复')
+            : t('资料库当前正忙，请等待现有任务完成后再试')
+        if (mountedRef.current) {
+          setHealthStatusMessage({
+            tone: result.code === 'DB_QUARANTINED' ? 'error' : 'info',
+            text
+          })
+        }
+        if (result.code === 'DB_QUARANTINED') {
+          toast.error(text)
+        } else {
+          toast.info(text)
+        }
+        return
+      }
+
+      const status = result && 'status' in result ? result.status : null
+      const action = result && 'action' in result ? result.action : undefined
+      if (status === 'ok') {
+        const text = t('资料库状态良好，未发现异常')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'success', text })
+        toast.success(text)
+      } else if (status === 'fts_index_corrupt') {
+        const text =
+          action === 'exhausted_retries'
+            ? t('搜索索引存在异常且自动整理暂未完成，请稍后重试或重启应用')
+            : t('搜索索引存在异常，已自动安排后台重新整理，不影响您的文件')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'warning', text })
+        toast.warning(text)
+      } else if (status === 'corrupt') {
+        const text = t('检测到资料库数据异常，请按弹窗提示重启并完成修复')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'error', text })
+        toast.error(text)
+      } else if (status === 'busy_or_unavailable') {
+        const text = t('资料库当前正忙，请等待现有任务完成后再试')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'info', text })
+        toast.info(text)
+      } else if (status === 'skipped_genesis_incomplete') {
+        const text = t('资料库尚未完成初始化，已跳过本次检查')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'info', text })
+        toast.info(text)
+      } else if (status === 'stale_path_ignored') {
+        const text = t('资料库位置已切换，请重新发起检查')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'info', text })
+        toast.info(text)
+      } else {
+        const text = t('资料库尚未完成初始化，请稍后再试')
+        if (mountedRef.current) setHealthStatusMessage({ tone: 'info', text })
+        toast.info(text)
+      }
+    } catch {
+      const text = t('健康检查未能完成，请稍后重试')
+      if (mountedRef.current) setHealthStatusMessage({ tone: 'error', text })
+      toast.error(text)
+    } finally {
+      if (mountedRef.current) {
+        setIsCheckingHealth(false)
+      }
+      isCheckingHealthRef.current = false
+    }
+  }
 
   // 全局公共资源目录（缩略图与语音合成音频共享目录）状态
   const [commonResourceInfo, setCommonResourceInfo] = useState<{
@@ -513,6 +719,94 @@ export const StorageEnergySettings: React.FC = () => {
             </div>
           </Card>
         )}
+
+      {/* 资料库空间与健康维护 */}
+      <Card className="p-4 border border-border/60 bg-card/40">
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <Label className="text-sm font-medium flex items-center gap-2">
+              <Database className="w-4 h-4 text-primary" />
+              {t('资料库空间与健康维护')}
+            </Label>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('定期整理资料库空间或检查健康状态，让文件检索更顺畅。')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              size="sm"
+              variant="outline"
+              data-testid="run-storage-optimization-btn"
+              disabled={isOptimizingStorage}
+              onClick={handleRunStorageOptimization}
+              className="h-8 text-xs cursor-pointer flex items-center gap-1.5"
+            >
+              {isOptimizingStorage ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <HardDrive className="w-3.5 h-3.5" />
+              )}
+              <span>{t('清理并压缩资料库空间')}</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
+              data-testid="run-deep-integrity-check-btn"
+              disabled={isCheckingHealth || isOptimizingStorage}
+              onClick={handleRunDeepIntegrityCheck}
+              className="h-8 text-xs cursor-pointer flex items-center gap-1.5"
+            >
+              {isCheckingHealth ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {isCheckingHealth ? t('正在检查健康状态...') : t('检查资料库健康状态')}
+              </span>
+            </Button>
+          </div>
+
+          {healthStatusMessage && (
+            <div
+              role="status"
+              data-testid="database-health-status-banner"
+              className={
+                healthStatusMessage.tone === 'success'
+                  ? 'p-2.5 rounded-md text-xs bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                  : healthStatusMessage.tone === 'warning'
+                    ? 'p-2.5 rounded-md text-xs bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300'
+                    : healthStatusMessage.tone === 'error'
+                      ? 'p-2.5 rounded-md text-xs bg-destructive/10 border border-destructive/25 text-destructive'
+                      : 'p-2.5 rounded-md text-xs bg-muted/60 border border-border/60 text-muted-foreground'
+              }
+            >
+              {healthStatusMessage.text}
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* 资料库空间整理阻塞提示弹层 */}
+      <AlertDialog open={isOptimizingStorage} onOpenChange={() => {}}>
+        <AlertDialogContent
+          className="border-2 border-border"
+          data-testid="storage-optimization-blocking-dialog"
+          onEscapeKeyDown={e => e.preventDefault()}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-base">
+              <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+              {t('正在整理空间，请暂时不要关闭应用')}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-muted-foreground pt-1">
+              {t('整理完成后将自动恢复操作，请耐心等待。')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* 迁移确认对话框 */}
       <AlertDialog open={showConfirmMigrationDialog} onOpenChange={setShowConfirmMigrationDialog}>
