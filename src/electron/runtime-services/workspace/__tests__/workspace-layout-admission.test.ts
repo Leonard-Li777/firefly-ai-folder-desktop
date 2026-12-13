@@ -4,6 +4,7 @@ import {
   WorkspaceAdmissionService,
   type WorkspacePolicyMutation
 } from '../workspace-admission-service'
+import { CURRENT_WORKFLOW_PRESET_VERSION } from '../../../config/local-workflow-source'
 import { LAYOUT_KEYS, type WorkspaceConfigReady } from '@firefly/types'
 
 describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Algebra', () => {
@@ -26,6 +27,16 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
         meta TEXT NOT NULL DEFAULT '{}',
         bound_workflow_id TEXT,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE workspace_directories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workspace_id INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        name TEXT NOT NULL,
+        bound_workflow_id TEXT,
+        context_analysis TEXT,
+        modified_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
 
       CREATE TABLE local_workflows (
@@ -276,7 +287,7 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
 
     const upgraded = service.ensureBaselineVersion(1)
     expect(upgraded).not.toBeNull()
-    expect((upgraded as any).presetVersion).toBe(3)
+    expect((upgraded as any).presetVersion).toBe(CURRENT_WORKFLOW_PRESET_VERSION)
     expect(upgraded?.baseAIConfig.qualityScorePrompt).toBe('侧重画面清晰度、构图与光影层次')
     expect(upgraded?.baseAIConfig.tagGenerationPrompt).toBe('优先提炼拍摄场景与主体人物')
     expect(upgraded?.overrides?.videoQuotaMax).toBe(40)

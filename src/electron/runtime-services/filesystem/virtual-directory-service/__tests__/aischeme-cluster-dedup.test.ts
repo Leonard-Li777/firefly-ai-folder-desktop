@@ -6,7 +6,8 @@ import { omniService } from '../../../system/omni-service'
 vi.mock('../../../system/omni-service', () => ({
   omniService: {
     clusterDocuments: vi.fn(),
-    batchEmbedText: vi.fn()
+    batchEmbedText: vi.fn(),
+    onReady: vi.fn().mockReturnValue(() => {})
   }
 }))
 

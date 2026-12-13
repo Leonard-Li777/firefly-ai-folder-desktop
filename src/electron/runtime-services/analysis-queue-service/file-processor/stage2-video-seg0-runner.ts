@@ -615,9 +615,7 @@ export async function runStage2VideoAndPerceive(params: {
           databaseService.pruneVideoSegmentsFromIndex(fileFingerprint, windows.length)
         }
 
-        // Spec §2.2：首段快速分析封顶 + 进度条对齐（analysis-queue-slice-progress-visualization-spec §3.2/§3.4）
-        // 主队列仅完成 0 号切片并上报 videoTotalSlices=1 / 98%，立即释放主队列进入 Stage 3/4；
-        // 剩余 k >= 1 切片已登记为 pending，由独立单切片后台回填器 VideoSegmentBackfillWorker 在空闲时静默补全。
+        // Spec §2.2：首段快速分析封顶 (98%)，剩余 k >= 1 切片交由 VideoSegmentBackfillWorker 空闲补全
         const VIDEO_PROGRESS_BASE = 10
         const VIDEO_PROGRESS_SPAN = 88
         const firstSliceDonePct = VIDEO_PROGRESS_BASE + VIDEO_PROGRESS_SPAN // 98%

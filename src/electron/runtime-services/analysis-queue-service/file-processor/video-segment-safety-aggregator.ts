@@ -574,20 +574,17 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       const subCode = resolveCode(subTag)
       const mapping = resolveSubtagMapping(subTag, subCode)
       if (!mapping) continue
-      // 若子标签对应母类此前尚未记录进 perceptionState.sensitive_types，顺带补齐母类事实关联
+      // 若子标签对应母类此前尚未记录进 perceptionState.sensitive_types，顺带补齐 perceptionState；
+      // 同时幂等补推母类事实标签，确保库中与本批上下文均具备母类（满足色情细分/血腥细分等触发条件门禁）
       const knownCats = Array.isArray(perceptionState.sensitive_types)
         ? perceptionState.sensitive_types
         : []
       if (!knownCats.includes(mapping.parentCategoryName)) {
         perceptionState.sensitive_types = [...knownCats, mapping.parentCategoryName]
         perceptionUpdated = true
-        const catCode = resolveCode(mapping.parentCategoryName)
-        pushNormalizedFactTag(
-          catCode,
-          mapping.parentCategoryName,
-          DIMENSION_CODES.SENSITIVE_CONTENT
-        )
       }
+      const catCode = resolveCode(mapping.parentCategoryName)
+      pushNormalizedFactTag(catCode, mapping.parentCategoryName, DIMENSION_CODES.SENSITIVE_CONTENT)
       pushNormalizedFactTag(subCode, subTag, mapping.rootCode)
     }
   }

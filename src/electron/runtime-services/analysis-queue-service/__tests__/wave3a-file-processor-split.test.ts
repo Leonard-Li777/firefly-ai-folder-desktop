@@ -84,7 +84,8 @@ function createVideoDb() {
       chunk_index INTEGER NOT NULL,
       sampling_interval_seconds REAL,
       start_sec REAL,
-      end_sec REAL
+      end_sec REAL,
+      meta TEXT
     );
     CREATE TABLE file_tag_relations (
       file_fingerprint TEXT NOT NULL,
@@ -183,7 +184,9 @@ describe('Wave 3a FileProcessor Stage Decomposition & Single Reuse Kernel (Ticke
         }
       })
     )
-    db.prepare(`INSERT INTO file_video_chunks VALUES ('fp-long-vid', 0, 1.0, 0, 4)`).run()
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, sampling_interval_seconds, start_sec, end_sec) VALUES ('fp-long-vid', 0, 1.0, 0, 4)`
+    ).run()
     // seg_0 (0~300s) completed, seg_1 (300~600s) pending, seg_2 (600~900s) pending
     db.prepare(
       `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, created_at, updated_at)

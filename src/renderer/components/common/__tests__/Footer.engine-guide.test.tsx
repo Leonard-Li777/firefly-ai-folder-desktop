@@ -267,6 +267,24 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     let listener: ((state: AppRegionStateSnapshot) => void) | null = null
     ;(window as any).electronAPI = {
       ...(window as any).electronAPI,
+      update: {
+        getState: vi.fn().mockResolvedValue({
+          status: 'idle',
+          currentVersion: '1.0.0',
+          latestVersion: null,
+          minVersion: null,
+          isMandatory: false,
+          progress: null,
+          error: null,
+          currentTrack: 'r2',
+          downloadedFilePath: null,
+          releaseNotes: null,
+          releaseDate: null,
+          managedByStore: false,
+          distributionChannel: 'standalone'
+        }),
+        onStatusChanged: vi.fn(() => () => {})
+      },
       region: {
         getState: vi.fn().mockResolvedValue({
           ok: true,

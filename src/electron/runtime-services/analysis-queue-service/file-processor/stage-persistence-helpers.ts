@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { LogCategory, logger, normalizeFileExtension } from '@firefly/shared'
+import { CONTROLLED_CONCEPTS, LogCategory, logger, normalizeFileExtension } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { databaseService } from '../../database/database-service'
 import { decompressText } from '../../../utils/text-compressor'
@@ -433,4 +433,56 @@ export function upsertGpuFallbackFingerprintRecords(params: {
     Math.trunc(stats?.mtimeMs ?? Date.now()),
     shouldIgnoreFile(filePath, path.basename(filePath), ignoreRules) ? 1 : 0
   )
+}
+
+export function restoreGpuStage2TagContext(
+  db: any,
+  fileFingerprint: string,
+  persistedPerception: Record<string, any>,
+  baseMetadata: Record<string, any>
+): {
+  existingTagRows: Array<any>
+  restoredOmniPerception: Record<string, any>
+} {
+  let existingTagRows: Array<any> = []
+  if (fileFingerprint) {
+    try {
+      existingTagRows = db
+        .prepare(
+          `
+                SELECT r.tag_code, r.via_parent_code, r.tag_group, r.confidence,
+                       tp.code_path, tp.depth, t.name as tag_name, t.origin_locale as origin_locale
+                FROM file_tag_relations r
+                JOIN tag_paths tp ON tp.path_id = r.path_id
+                LEFT JOIN file_tags_private t ON r.tag_code = t.code
+                WHERE r.file_fingerprint = ?
+              `
+        )
+        .all(fileFingerprint) as Array<any>
+    } catch (fetchErr) {
+      logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 回捞已存在标签失败:', fetchErr)
+    }
+  }
+
+  const isBaseIncomplete =
+    persistedPerception.nsfw_completeness === 'partial' ||
+    persistedPerception.nsfw_completeness === 'disabled'
+  let fallbackRating: string | undefined
+  if (!persistedPerception.content_rating && Array.isArray(existingTagRows)) {
+    const existingCodes = new Set(existingTagRows.map(r => r.tag_code))
+    if (existingCodes.has(CONTROLLED_CONCEPTS['R-18G'])) fallbackRating = 'R-18G'
+    else if (existingCodes.has(CONTROLLED_CONCEPTS['R-18'])) fallbackRating = 'R-18'
+    else if (existingCodes.has(CONTROLLED_CONCEPTS['R-15'])) fallbackRating = 'R-15'
+    else if (existingCodes.has(CONTROLLED_CONCEPTS['PG-13'])) fallbackRating = 'PG-13'
+    else if (!isBaseIncomplete && existingCodes.has(CONTROLLED_CONCEPTS['全年龄'])) {
+      fallbackRating = '全年龄'
+    }
+  }
+
+  const restoredOmniPerception: Record<string, any> = {
+    ...persistedPerception,
+    content_rating: persistedPerception.content_rating || fallbackRating,
+    author: persistedPerception.author ?? baseMetadata?.author
+  }
+  return { existingTagRows, restoredOmniPerception }
 }

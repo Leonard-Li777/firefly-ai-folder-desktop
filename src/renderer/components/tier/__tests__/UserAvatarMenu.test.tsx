@@ -76,7 +76,16 @@ vi.mock('react-router-dom', () => ({
 }))
 
 vi.mock('@app/languages', () => ({
-  t: (key: string) => key
+  t: (key: string) => key,
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
+  default: {}
+}))
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (key: string) => key,
+    activeLanguage: 'zh-CN'
+  })
 }))
 
 import { UserAvatarMenu } from '../UserAvatarMenu'

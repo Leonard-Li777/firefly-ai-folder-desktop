@@ -17,6 +17,7 @@ import {
 
 vi.mock('@app/languages', () => ({
   default: {},
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   t: (key: string, params?: Record<string, unknown>) => {
     if (params && typeof params === 'object') {
       let res = key
@@ -27,6 +28,22 @@ vi.mock('@app/languages', () => ({
     }
     return key
   }
+}))
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (params && typeof params === 'object') {
+        let res = key
+        for (const k in params) {
+          res = res.replace(new RegExp('\\{' + k + '\\}', 'g'), String(params[k]))
+        }
+        return res
+      }
+      return key
+    },
+    activeLanguage: 'zh-CN'
+  })
 }))
 
 vi.mock('../../../../common/SystemFileIcon', () => ({

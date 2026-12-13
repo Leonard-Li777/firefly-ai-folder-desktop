@@ -787,7 +787,7 @@ describe('DeviceEvictDialog (真实组件换绑与改用其他账号登录)', ()
     vi.clearAllMocks()
     mockListSeatedDevices.mockResolvedValue({
       success: true,
-      slot_limit: 2,
+      slot_limit: 1,
       devices: [
         {
           id: 'dev-1',

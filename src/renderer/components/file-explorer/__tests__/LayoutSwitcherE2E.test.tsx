@@ -47,6 +47,7 @@ if (typeof window.PointerEvent === 'undefined') {
 // Mock 语言包
 vi.mock('@app/languages', () => ({
   t: (str: string) => str,
+  i18nScope: { activeLanguage: 'zh-CN', defaultLanguage: 'zh-CN' },
   default: {}
 }))
 
