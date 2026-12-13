@@ -207,10 +207,12 @@ export function queryShortHanInvertedIndexCandidates(
       // Step 1: 受控概念内存字典点查（Ingress 归一化为受控 code，绝不落入 SQL 模糊比对）
       const conceptCode = CONTROLLED_CONCEPTS[token as keyof typeof CONTROLLED_CONCEPTS]
       if (conceptCode) targetCodes.add(conceptCode)
-      // Step 2: 私有标签映射点查（用户自定义/动态扩展标签的显示名 → 受控 code）
+      // Step 2: 私有标签映射点查（用户自定义/动态扩展标签的显示名 → 受控 code；走 COLLATE NOCASE 索引避免全表扫描）
       const privRow = db
-        .prepare('SELECT code FROM file_tags_private WHERE name = ? LIMIT 1')
-        .get(token) as { code: string } | undefined
+        .prepare(
+          'SELECT code FROM file_tags_private WHERE name = ? COLLATE NOCASE AND name = ? LIMIT 1'
+        )
+        .get(token, token) as { code: string } | undefined
       if (privRow?.code) targetCodes.add(privRow.code)
     }
     if (targetCodes.size === 0) return []

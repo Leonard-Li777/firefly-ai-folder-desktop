@@ -575,8 +575,10 @@ export async function saveCloudResult(
               let finalTagCode = isSafePrivateCode ? tagCode : ''
               if (!finalTagCode) {
                 const existingPrivate = db
-                  .prepare('SELECT code FROM file_tags_private WHERE name = ? LIMIT 1')
-                  .get(cleanName) as { code: string } | undefined
+                  .prepare(
+                    'SELECT code FROM file_tags_private WHERE name = ? COLLATE NOCASE AND name = ? LIMIT 1'
+                  )
+                  .get(cleanName, cleanName) as { code: string } | undefined
                 if (existingPrivate?.code) {
                   finalTagCode = existingPrivate.code
                 }
@@ -634,7 +636,8 @@ export async function saveCloudResult(
                   'SELECT tag_group FROM file_tag_relations WHERE file_fingerprint = ? AND tag_code = ? AND via_parent_code = ?'
                 )
                 .get(fileFingerprint, finalTagCode, localDimCode) as
-                { tag_group?: string } | undefined
+                | { tag_group?: string }
+                | undefined
               if (existingRel && shouldKeepExistingGroup(existingRel.tag_group, cloudGroup)) {
                 continue
               }

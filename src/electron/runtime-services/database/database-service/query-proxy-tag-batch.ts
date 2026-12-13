@@ -456,8 +456,10 @@ export async function batchApplyTags(
           // ⚠️ 私有自定义标签：在 file_tags_private 中注册或复用
           let code: string | undefined
           const existingRow = db
-            .prepare('SELECT code, parent_codes FROM file_tags_private WHERE name = ?')
-            .get(item.tagName) as { code: string; parent_codes?: string } | undefined
+            .prepare(
+              'SELECT code, parent_codes FROM file_tags_private WHERE name = ? COLLATE NOCASE AND name = ?'
+            )
+            .get(item.tagName, item.tagName) as { code: string; parent_codes?: string } | undefined
 
           if (existingRow?.code) {
             code = existingRow.code
@@ -555,8 +557,10 @@ export async function batchApplyTags(
               // 3. 开放动态私有标签：防范多维度同名多代码遗漏
               try {
                 const rows = db
-                  .prepare('SELECT code FROM file_tags_private WHERE name = ?')
-                  .all(tagName) as Array<{ code: string }>
+                  .prepare(
+                    'SELECT code FROM file_tags_private WHERE name = ? COLLATE NOCASE AND name = ?'
+                  )
+                  .all(tagName, tagName) as Array<{ code: string }>
                 for (const r of rows) {
                   if (r.code) {
                     itemCodes.push(r.code)
