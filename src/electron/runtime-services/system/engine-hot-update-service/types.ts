@@ -110,7 +110,7 @@ export interface EngineHotUpdateServiceOptions {
   buildIdentityPath?: string
   platform?: 'win32' | 'darwin' | 'linux'
   fetchEnvelope?: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
-  downloadArchive?: (assetName: string, destPath: string) => Promise<void>
+  downloadArchive?: (assetName: string, destPath: string, meta?: { size?: number; sha256?: string }) => Promise<void>
   extractArchive?: (archivePath: string, targetDir: string) => void | Promise<void>
   renameFn?: (src: string, dst: string) => void | Promise<void>
   avBackoffMs?: readonly number[]

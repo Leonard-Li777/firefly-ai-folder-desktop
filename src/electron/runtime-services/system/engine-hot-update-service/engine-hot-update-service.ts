@@ -25,6 +25,7 @@ import {
   type SlotRecord
 } from '@firefly/shared'
 import { engineSwappingCoordinator } from '../../engine-bridge/engine-swapping-coordinator'
+import { fileDownloadService } from '../file-download-service'
 import {
   CONTRACT_FAILURE_BASE_BACKOFF_MS,
   CONTRACT_FAILURE_MAX_BACKOFF_MS,
@@ -652,8 +653,41 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     return { engineId, action: 'swap_failed', reason: swapResult.errorCode, swapResult }
   }
 
-  protected async defaultDownloadArchive(assetName: string, destPath: string): Promise<void> {
+  protected async defaultDownloadArchive(
+    assetName: string,
+    destPath: string,
+    meta?: { size?: number; sha256?: string }
+  ): Promise<void> {
     const urls = [`${HOT_ARCHIVE_R2_BASE}/${assetName}`, `${HOT_ARCHIVE_GH_BASE}/${assetName}`]
+
+    // 优先走多连接 HTTP/1.1 分片并发下载（直连自动启用 MultiSocketHttpTransport + 断点续传 + 慢速熔断）
+    if (meta?.size && meta.size > 0 && meta?.sha256) {
+      try {
+        const res = await fileDownloadService.downloadWithFixedBlocks({
+          taskId: `hot-engine:${assetName}`,
+          assetId: assetName,
+          urls,
+          destPath,
+          expectedBytes: meta.size,
+          expectedSha256: meta.sha256,
+          maxConcurrency: 4,
+          maxInflightBlocks: 4
+        })
+        if (res.success) {
+          return
+        }
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineHotUpdate] 多连接分片下载未成功，回退单连接 fetch (${assetName}): ${res.errorMessage || res.errorCode || 'unknown'}`
+        )
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineHotUpdate] 多连接分片下载异常，回退单连接 fetch (${assetName}): ${err?.message || String(err)}`
+        )
+      }
+    }
+
     let lastErr: Error | null = null
     for (const url of urls) {
       try {
@@ -728,7 +762,7 @@ export class EngineHotUpdateService extends EngineHotUpdateReconcile {
     const stagingDir = path.join(engineSlotsDir, `.s-${crypto.randomBytes(3).toString('hex')}`)
 
     try {
-      await this.downloadArchiveFn(asset.name, archivePath)
+      await this.downloadArchiveFn(asset.name, archivePath, { size: asset.size, sha256: asset.sha256 })
       const actualSha = crypto
         .createHash('sha256')
         .update(await fs.promises.readFile(archivePath))

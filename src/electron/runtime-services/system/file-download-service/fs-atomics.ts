@@ -39,6 +39,34 @@ export async function streamVerifySha256(
 }
 
 /**
+ * 落地后统一单向流式异步 SHA-512 (Base64) 校验（与 electron-updater 摘要格式一致）
+ */
+export async function streamVerifySha512(
+  filePath: string,
+  expectedSha512?: string
+): Promise<{ valid: boolean; actualSha512: string }> {
+  return new Promise((resolve, reject) => {
+    if (!fs.existsSync(filePath)) {
+      return reject(new Error(`文件不存在，无法校验 SHA-512 哈希: ${filePath}`))
+    }
+
+    const hash = crypto.createHash('sha512')
+    const stream = fs.createReadStream(filePath)
+
+    stream.on('data', chunk => hash.update(chunk))
+    stream.on('error', err => reject(err))
+    stream.on('end', () => {
+      const actualSha512 = hash.digest('base64')
+      if (!expectedSha512) {
+        return resolve({ valid: true, actualSha512 })
+      }
+      const valid = actualSha512 === expectedSha512.trim()
+      resolve({ valid, actualSha512 })
+    })
+  })
+}
+
+/**
  * Windows 强化重命名操作（遭遇 EBUSY / EPERM / EACCES / ENOTEMPTY 时指数退避重试，最大预算 8 秒）
  */
 export async function renameWithRetry(
