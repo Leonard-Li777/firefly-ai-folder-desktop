@@ -55,7 +55,11 @@ export abstract class EngineHotUpdateBase {
   protected readonly inFlightVersionOps = new Map<string, Promise<unknown>>()
   protected readonly negativeCache = new Map<HotEngineId, NegativeCacheEntry>()
   protected readonly fetchEnvelopeFn: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
-  protected readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
+  protected readonly downloadArchiveFn: (
+    assetName: string,
+    destPath: string,
+    meta?: { size?: number; sha256?: string }
+  ) => Promise<void>
   protected readonly extractArchiveFn: (
     archivePath: string,
     targetDir: string
@@ -92,7 +96,8 @@ export abstract class EngineHotUpdateBase {
     this.buildIdentityPath = opts?.buildIdentityPath ?? null
     this.fetchEnvelopeFn = opts?.fetchEnvelope || (id => this.defaultFetchEnvelope(id))
     this.downloadArchiveFn =
-      opts?.downloadArchive || ((assetName, dest) => this.defaultDownloadArchive(assetName, dest))
+      opts?.downloadArchive ||
+      ((assetName, dest, meta) => this.defaultDownloadArchive(assetName, dest, meta))
     this.extractArchiveFn = opts?.extractArchive || ((a, d) => this.extractArchive(a, d))
     this.renameFn = opts?.renameFn || ((a, b) => fs.promises.rename(a, b))
     this.avBackoffMs = opts?.avBackoffMs ?? AV_RENAME_BACKOFF_MS
@@ -624,6 +629,10 @@ export abstract class EngineHotUpdateBase {
   }
 
   protected abstract defaultFetchEnvelope(engineId: HotEngineId): Promise<HotEngineEnvelope>
-  protected abstract defaultDownloadArchive(assetName: string, destPath: string): Promise<void>
+  protected abstract defaultDownloadArchive(
+    assetName: string,
+    destPath: string,
+    meta?: { size?: number; sha256?: string }
+  ): Promise<void>
   protected abstract extractArchive(archivePath: string, targetDir: string): Promise<void>
 }

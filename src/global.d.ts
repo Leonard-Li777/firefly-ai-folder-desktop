@@ -18,6 +18,10 @@ declare global {
   const __IS_PROD__: boolean
   const __FF_E2E__: boolean | undefined
 
+  interface ImportMeta {
+    readonly hot?: unknown
+  }
+
   interface Window {
     VITE_POSTHOG_HOST: string
     VITE_POSTHOG_KEY: string
