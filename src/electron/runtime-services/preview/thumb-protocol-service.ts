@@ -23,9 +23,16 @@ export class ThumbProtocolService {
   private isRegistered = false
   private unsubscribeWhitelist: (() => void) | null = null
 
+  private isDbReadyForWhitelist(): boolean {
+    return isDatabaseGateReady() && databaseService.tryEnsureInitialized()
+  }
+
   private constructor() {
     this.adapter = new ThumbProtocolAdapter({
       getWorkspacePaths: async () => {
+        if (!this.isDbReadyForWhitelist()) {
+          return []
+        }
         const list = await databaseService.getWorkspaceDirectoriesWithStats()
         return Array.isArray(list)
           ? list.map((w: any) => (typeof w?.path === 'string' ? w.path : '')).filter(Boolean)
@@ -63,7 +70,19 @@ export class ThumbProtocolService {
   public initProtocolHandler(): void {
     if (this.isRegistered) return
     try {
-      protocol.handle(FF_THUMB_SCHEME, request => this.adapter.handleRequest(request))
+      protocol.handle(FF_THUMB_SCHEME, request => {
+        if (request.method.toUpperCase() !== 'OPTIONS' && !this.isDbReadyForWhitelist()) {
+          return new Response('Database not ready', {
+            status: 503,
+            headers: {
+              'Cache-Control': 'no-store',
+              'Retry-After': '1',
+              'Access-Control-Allow-Origin': '*'
+            }
+          })
+        }
+        return this.adapter.handleRequest(request)
+      })
       this.isRegistered = true
       if (
         !this.unsubscribeWhitelist &&
@@ -81,10 +100,10 @@ export class ThumbProtocolService {
   }
 
   public refreshWhitelist(): Promise<void> {
-    if (!isDatabaseGateReady()) {
+    if (!this.isDbReadyForWhitelist()) {
       logger.debug(
         LogCategory.MAIN,
-        '[ThumbProtocolService] 数据库门控尚未就绪，跳过缩略图白名单刷新'
+        '[ThumbProtocolService] 数据库门控或实例尚未就绪，跳过缩略图白名单刷新'
       )
       return Promise.resolve()
     }

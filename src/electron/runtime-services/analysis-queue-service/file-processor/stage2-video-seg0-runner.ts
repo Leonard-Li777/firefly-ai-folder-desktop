@@ -9,6 +9,7 @@ import {
   buildVideoSegmentWindows
 } from '@firefly/shared'
 import { isAiStageEnabled } from '../../../config/analysis-mode'
+import { processReaper } from '../../../main/process-reaper'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { engineBridgeService } from '../../engine-bridge'
 import { databaseService } from '../../database/database-service'
@@ -352,7 +353,13 @@ export async function runStage2VideoAndPerceive(params: {
       }
 
       let seg0DegradedRecord: VideoDegradedRecord | null = null
-      if (isVideo && capabilities.videoVisualAnalysisEnabled) {
+      if (processReaper.isQuittingState()) {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[Omni/anydoc] 应用正在退出，提前终止 Stage 2 避免误清切片或写失败态: ${filePath}`
+        )
+        return { kind: 'terminal' }
+      } else if (isVideo && capabilities.videoVisualAnalysisEnabled) {
         const targetFilePath: string = filePath
         const videoBudget = resolveAnalysisTimeoutBudget(
           targetFilePath,
@@ -374,6 +381,13 @@ export async function runStage2VideoAndPerceive(params: {
                 perceiveTimeoutSec: effectiveCpuCapMs / 1000
               })
               .catch((err: any): AnydocResult => {
+                if (processReaper.isQuittingState()) {
+                  logger.debug(
+                    LogCategory.ANALYSIS_QUEUE,
+                    `[Omni/anydoc] 退出期忽略 0号切片提取中断: ${err?.message ?? err}`
+                  )
+                  return { content: '', assets: [], metadata: undefined, benchmark: undefined }
+                }
                 if (err instanceof OmniPerceptionHttpError) {
                   throw err
                 }
@@ -394,12 +408,27 @@ export async function runStage2VideoAndPerceive(params: {
         seg0DegradedRecord = perceiveOutcome.degradedRecord
       } else {
         anydocResult = await anydocService.perceive(filePath, perceiveOptions).catch((err: any) => {
+          if (processReaper.isQuittingState()) {
+            logger.debug(
+              LogCategory.ANALYSIS_QUEUE,
+              `[Omni/anydoc] 退出期忽略 0号切片提取中断: ${err?.message ?? err}`
+            )
+            return { content: '', assets: [], metadata: undefined, benchmark: undefined }
+          }
           if (err instanceof OmniPerceptionHttpError) {
             throw err
           }
           logger.warn(LogCategory.ANALYSIS_QUEUE, `[Omni/anydoc] 0号切片提取失败: ${err.message}`)
           return { content: '', assets: [], metadata: undefined, benchmark: undefined }
         })
+      }
+
+      if (processReaper.isQuittingState()) {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[Omni/anydoc] 应用在感知在途期间进入退出态，静默终止 Stage 2 避免清切片或误标失败: ${filePath}`
+        )
+        return { kind: 'terminal' }
       }
 
       if (isVideo && seg0DegradedRecord) {

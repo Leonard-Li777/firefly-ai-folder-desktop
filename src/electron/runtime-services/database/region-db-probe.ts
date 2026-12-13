@@ -64,7 +64,7 @@ function isTransientSqliteError(err: any): boolean {
   )
 }
 
-function isCorruptSqliteError(err: any): boolean {
+export function isCorruptSqliteError(err: any): boolean {
   const code = String(err?.code || '').toUpperCase()
   const msg = String(err?.message || '').toUpperCase()
   return (
@@ -90,9 +90,10 @@ function isNonSymlinkRegularFile(p: string, lstatFn: (p: string) => fs.Stats): f
 }
 
 /**
- * 经 SQLite 只读连接校验本地主库的 `genesis_complete` 元数据标记与按需完整性检查（Spec §2.3）：
- * - 遇 SQLITE_BUSY / IOERR / CANTOPEN 走短退避重试，仍失败返 `'probe_failed'`（禁止隔离或重建）；
- * - 仅在检测到 `-wal` 非空、脏退出标记或抛 SQLITE_CORRUPT/NOTADB 时跑 `PRAGMA quick_check`；
+ * 经 SQLite 只读连接校验本地主库的 `genesis_complete` 元数据标记（Spec §2.1 / §3.2）：
+ * - 永不执行 `PRAGMA quick_check`（常规启动、脏退出与手动深度诊断均严禁在主进程同步扫描）；
+ * - 遇 SQLITE_BUSY / LOCKED / IOERR / CANTOPEN 走短退避重试，仍失败返 `'probe_failed'`（禁止隔离或重建）；
+ * - 仅白名单 `SQLITE_CORRUPT` / `SQLITE_NOTADB` 判为 `'corrupt'`，其余保守交由主库 RW 恢复；
  * - 仅在只读连接成功、查询成功且确认缺失 `genesis_complete` 时返 `'incomplete'`。
  */
 export async function probeDatabaseGenesisReadOnly(
@@ -116,22 +117,15 @@ export async function probeDatabaseGenesisReadOnly(
     return 'incomplete'
   }
 
-  const walStat = isNonSymlinkRegularFile(`${dbPath}-wal`, lstatFn)
-  const needsQuickCheck = Boolean(options?.dirtyExit) || Boolean(walStat && walStat.size > 0)
-
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     let conn: ReadOnlySqliteLike | null = null
     try {
       conn = openReadOnly(dbPath)
-      if (needsQuickCheck) {
-        const checkResult = conn.pragma('quick_check', { simple: true })
-        if (String(checkResult || '').toLowerCase() !== 'ok') {
-          return 'corrupt'
-        }
-      }
 
       const tableExists = conn
-        .prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'system_config'")
+        .prepare(
+          "SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'system_config'"
+        )
         .get()
       if (!tableExists) {
         return 'incomplete'

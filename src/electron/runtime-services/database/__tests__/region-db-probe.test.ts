@@ -221,6 +221,56 @@ describe('Ticket 02 · 分区数据库路径与只读探库/隔离/对侧三态�
       expect(moved).toEqual([])
       expect(renameSpy).not.toHaveBeenCalled()
     })
+
+    it('Ticket 03: 非空 -wal 且 dirtyExit=true 均严禁调用 pragma(quick_check)，保持 O(1) 只读探库', async () => {
+      const dbPath = path.join(tmpDir, 'firefly-ai-folder_v4_cn.db')
+      createRealSqliteDb(dbPath, true)
+      fs.writeFileSync(`${dbPath}-wal`, 'non-empty-wal-bytes')
+
+      const pragmaSpy = vi.fn(() => 'ok')
+      const openReadOnly = vi.fn(() => ({
+        pragma: pragmaSpy,
+        prepare: (sql: string) => ({
+          get: () => {
+            if (sql.includes('sqlite_master')) return { ok: 1 }
+            return { value: '1' }
+          }
+        }),
+        close: vi.fn()
+      }))
+
+      const outcome1 = await probeDatabaseGenesisReadOnly(dbPath, {
+        deps: { openReadOnly }
+      })
+      const outcome2 = await probeDatabaseGenesisReadOnly(dbPath, {
+        dirtyExit: true,
+        deps: { openReadOnly }
+      })
+
+      expect(outcome1).toBe('complete')
+      expect(outcome2).toBe('complete')
+      expect(pragmaSpy).not.toHaveBeenCalled()
+    })
+
+    it('Ticket 03: SQLITE_READONLY_RECOVERY / SQLITE_IOERR 绝不误判为 corrupt', async () => {
+      const dbPath = path.join(tmpDir, 'firefly-ai-folder_v4_cn.db')
+      createRealSqliteDb(dbPath, true)
+
+      const recoveryErr = Object.assign(
+        new Error('SQLITE_READONLY_RECOVERY: wal recovery needed'),
+        {
+          code: 'SQLITE_READONLY_RECOVERY'
+        }
+      )
+      const openReadOnly = vi.fn(() => {
+        throw recoveryErr
+      })
+
+      const outcome = await probeDatabaseGenesisReadOnly(dbPath, {
+        deps: { openReadOnly, maxRetries: 2, retryDelayMs: 1 }
+      })
+      expect(outcome).toBe('probe_failed')
+    })
   })
 
   describe('checkPeerRegionDataPresenceAsync', () => {

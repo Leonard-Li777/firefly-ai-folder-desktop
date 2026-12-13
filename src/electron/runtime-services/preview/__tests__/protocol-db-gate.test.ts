@@ -4,10 +4,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const mockState = vi.hoisted(() => ({
   gateReady: false,
+  dbInitialized: true,
   protocolHandle: vi.fn(),
   getWorkspaces: vi.fn(),
   onWhitelistChanged: vi.fn(),
-  adapterRefreshWhitelist: vi.fn()
+  adapterRefreshWhitelist: vi.fn(),
+  adapterHandleRequest: vi.fn(),
+  capturedGetWorkspacePaths: null as null | (() => Promise<string[]>)
 }))
 
 vi.mock('electron', () => ({
@@ -49,6 +52,7 @@ vi.mock('@/electron/main/region-lifecycle', () => ({
 
 vi.mock('@/electron/runtime-services/database/database-service', () => ({
   databaseService: {
+    tryEnsureInitialized: () => mockState.dbInitialized,
     getWorkspaceDirectoriesWithStats: (...args: any[]) => mockState.getWorkspaces(...args),
     onWorkspaceWhitelistChanged: (...args: any[]) => mockState.onWhitelistChanged(...args)
   }
@@ -63,10 +67,13 @@ vi.mock('@/electron/runtime-services/filesystem/thumbnail-service', () => ({
 
 vi.mock('@pro/perf/thumb-protocol-adapter', () => ({
   FF_THUMB_SCHEME: 'ff-thumb',
-  ThumbProtocolAdapter: vi.fn().mockImplementation(() => ({
-    handleRequest: vi.fn(),
-    refreshWhitelist: (...args: any[]) => mockState.adapterRefreshWhitelist(...args)
-  }))
+  ThumbProtocolAdapter: vi.fn().mockImplementation((deps: any) => {
+    mockState.capturedGetWorkspacePaths = deps?.getWorkspacePaths ?? null
+    return {
+      handleRequest: (...args: any[]) => mockState.adapterHandleRequest(...args),
+      refreshWhitelist: (...args: any[]) => mockState.adapterRefreshWhitelist(...args)
+    }
+  })
 }))
 
 import { logger } from '@firefly/shared'
@@ -77,9 +84,13 @@ describe('Ticket 05 · P2-2 启动期协议服务 DB 门控与单飞刷新 (AC-6
   beforeEach(() => {
     vi.clearAllMocks()
     mockState.gateReady = false
+    mockState.dbInitialized = true
     mockState.getWorkspaces.mockReset().mockResolvedValue([{ path: '/ws/a' }])
     mockState.onWhitelistChanged.mockReset().mockReturnValue(() => {})
     mockState.adapterRefreshWhitelist.mockReset().mockResolvedValue(undefined)
+    mockState.adapterHandleRequest
+      .mockReset()
+      .mockResolvedValue(new Response('ok', { status: 200 }))
   })
 
   it('AC-6: LocalMediaProtocolService 在门控为 false 时跳过查库、不置 hasLoadedWorkspaces=true、0 warn，门控翻转后单飞刷新', async () => {
@@ -127,5 +138,36 @@ describe('Ticket 05 · P2-2 启动期协议服务 DB 门控与单飞刷新 (AC-6
     mockState.gateReady = true
     await thumbProtocolService.refreshWhitelist()
     expect(mockState.adapterRefreshWhitelist).toHaveBeenCalledTimes(1)
+  })
+
+  it('Ticket 03: gateReady=true 但 tryEnsureInitialized=false 时全入口零触库，缩略图返回 503 + no-store 防永久缓存失败', async () => {
+    mockState.gateReady = true
+    mockState.dbInitialized = false
+
+    const mediaSvc = new LocalMediaProtocolService()
+    await mediaSvc.refreshWhitelist()
+    expect(mockState.getWorkspaces).not.toHaveBeenCalled()
+    expect((mediaSvc as any).hasLoadedWorkspaces).toBe(false)
+
+    await thumbProtocolService.refreshWhitelist()
+    expect(mockState.adapterRefreshWhitelist).not.toHaveBeenCalled()
+
+    // ThumbProtocolService 构造器注入给 Adapter 的 getWorkspacePaths 回调也必须零触库
+    expect(mockState.capturedGetWorkspacePaths).not.toBeNull()
+    const paths = await mockState.capturedGetWorkspacePaths!()
+    expect(paths).toEqual([])
+    expect(mockState.getWorkspaces).not.toHaveBeenCalled()
+
+    // 未就绪态直接请求 ff-thumb:// 返回 503 + Cache-Control: no-store，不透传给 adapter
+    ;(thumbProtocolService as any).isRegistered = false
+    thumbProtocolService.initProtocolHandler()
+    const thumbHandler = mockState.protocolHandle.mock.calls.find(c => c[0] === 'ff-thumb')?.[1] as
+      | ((req: Request) => Promise<Response> | Response)
+      | undefined
+    expect(thumbHandler).toBeDefined()
+    const res = await thumbHandler!(new Request('ff-thumb://local?path=C%3A%5Ctest.jpg&w=384'))
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(mockState.adapterHandleRequest).not.toHaveBeenCalled()
   })
 })

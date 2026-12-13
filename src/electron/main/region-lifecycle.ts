@@ -9,6 +9,11 @@ import {
   setRegionSwitchQuitting,
   type AppRegion
 } from './worktree-env'
+import {
+  hasPendingDirtyExitCheck,
+  initSessionSentinelsOnStartup,
+  scheduleDirtyExitQuickCheck
+} from '../runtime-services/database/dirty-exit-sentinel'
 
 export type BootRegionCause = 'confirmed_cold_start' | 'first_activation'
 
@@ -22,7 +27,7 @@ export const B7_STEP_BUDGETS_MS = {
   videoStreamShutdown: 2_500,
   fileWatcherCleanup: 1_500,
   analysisQueueDispose: 3_000,
-  releaseTaxonomyDb: 1_500,
+  releaseTaxonomyDb: 2_000,
   checkpointAndCloseDb: 2_500,
   posthogAndRevoke: 1_500
 } as const
@@ -176,6 +181,18 @@ function executeBootRegionUnlocked(
       setMountedDbRegion(region)
       // 数据库门控就绪后主动触发托盘与协议白名单非阻断刷新（单点异常仅 warn 不阻断 bootRegion 收尾）
       await refreshServicesAfterDbReady(options.postDbReadyRefreshers)
+      // Spec §2.3 / Ticket 05：若本次启动检测到脏退出哨兵残留，排期 15s 后异步体检
+      if (hasPendingDirtyExitCheck() && !options.initCoreFn) {
+        try {
+          const { databaseService } = await import('../runtime-services/database')
+          const deps = databaseService.buildAsyncQuickCheckDeps()
+          if (deps) {
+            scheduleDirtyExitQuickCheck(deps)
+          }
+        } catch (err) {
+          logger.warn(LogCategory.MAIN, '[RegionLifecycle] 排期脏退出异步体检失败:', err)
+        }
+      }
     }
   })()
 
@@ -337,16 +354,36 @@ export function executeSingleFlightRelaunch(deps?: {
   return true
 }
 
+let singleInstanceLockHeld = false
+
+export function isSingleInstanceLockHeld(): boolean {
+  return singleInstanceLockHeld
+}
+
+function tryInitSessionSentinels(appLike: { getPath?: (name: 'userData') => string }): void {
+  if (typeof appLike.getPath !== 'function') return
+  try {
+    const userDataDir = appLike.getPath('userData')
+    if (userDataDir) {
+      initSessionSentinelsOnStartup(userDataDir, { singleInstanceLockHeld: true })
+    }
+  } catch (err) {
+    logger.warn(LogCategory.STARTUP, '[SingleInstance] 初始化脏退出双哨兵失败（不阻断启动）:', err)
+  }
+}
+
 /**
  * 新进程单实例锁抢占重试（Spec §2.3）：
  * 跨区重启新进程若首次 requestSingleInstanceLock() 失败，按 100ms 步进最多重试 5s，
  * 吸收 Windows 句柄释放尾延迟；耗尽后输出可诊断日志。
  */
 export function acquireSingleInstanceLockWithRetry(
-  appLike: { requestSingleInstanceLock(): boolean } = app,
+  appLike: { requestSingleInstanceLock(): boolean; getPath?: (name: 'userData') => string } = app,
   options?: { maxWaitMs?: number; stepMs?: number; sleepSync?: (ms: number) => void }
 ): boolean {
   if (appLike.requestSingleInstanceLock()) {
+    singleInstanceLockHeld = true
+    tryInitSessionSentinels(appLike)
     return true
   }
   const maxWaitMs = options?.maxWaitMs ?? 5_000
@@ -373,6 +410,8 @@ export function acquireSingleInstanceLockWithRetry(
     waited += stepMs
     attempts += 1
     if (appLike.requestSingleInstanceLock()) {
+      singleInstanceLockHeld = true
+      tryInitSessionSentinels(appLike)
       logger.info(
         LogCategory.STARTUP,
         `[SingleInstance] 跨区重启抢锁重试成功 (attempts=${attempts}, waitedMs=${waited})`
@@ -441,6 +480,7 @@ export function buildRendererStorageWhitelistCleanupScript(): string {
 
 export function _resetRegionLifecycleForTesting(): void {
   bootRegionMutex = Promise.resolve()
+  singleInstanceLockHeld = false
   relaunchScheduled = false
   userInitiatedQuit = false
   systemShutdown = false

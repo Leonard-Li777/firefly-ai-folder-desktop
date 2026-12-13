@@ -31,6 +31,7 @@ import {
 import { processReaper } from './process-reaper'
 import { iconExtractorClient } from './icon-extractor-client'
 import { disposePowerEventHub } from './power-hub'
+import { clearSessionSentinelsSync } from '../runtime-services/database/dirty-exit-sentinel'
 
 export interface QuitCoordinatorDeps {
   trayService: { setQuitting: (quitting: boolean) => void }
@@ -101,6 +102,11 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
     devRuntimeController,
     flushLogsBeforeExit
   } = deps
+
+  // Windows 关机/注销 session-end 同步清理双哨兵（Spec §2.3 / Ticket 05）
+  app.on('session-end' as any, () => {
+    clearSessionSentinelsSync()
+  })
 
   app.on('before-quit', event => {
     trayService.setQuitting(true)
@@ -178,6 +184,18 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
             }
           )
         }
+        // Spec §2.1 / §3.2 退出期确定性偏序：先优雅关停分析队列（3s 兜底）并释放 Omni 只读连接池（2s 兜底），
+        // 再停止 Omni 进程，避免 Omni 已停后才 releaseTaxonomyDb 或分析队列回退触发 ECONNREFUSED 噪音。
+        await runWithStepBudget(
+          'analysisQueueDispose',
+          B7_STEP_BUDGETS_MS.analysisQueueDispose,
+          () => analysisQueueService.dispose()
+        )
+        const mainDbPath =
+          (databaseService.db as any)?.name || (databaseService.db as any)?.filename
+        await runWithStepBudget('releaseTaxonomyDb', B7_STEP_BUDGETS_MS.releaseTaxonomyDb, () =>
+          omniClient.releaseTaxonomyDb(mainDbPath)
+        )
         await runWithStepBudget('omniStop', B7_STEP_BUDGETS_MS.omniStop, async () => {
           await omniService.stop()
         })
@@ -221,17 +239,7 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
         voiceArchiveService.stopCleanupTimer()
         // 停止事件循环延迟监控并释放直方图/定时器
         stopEventLoopDelayMonitor()
-        // 退出关库前优雅关停分析队列、Worker 线程、孤儿 watchdog 并冲刷防抖 FTS 与尾钩子，防止末批漏索引
-        await runWithStepBudget(
-          'analysisQueueDispose',
-          B7_STEP_BUDGETS_MS.analysisQueueDispose,
-          () => analysisQueueService.dispose()
-        )
-        // [R2-8] 释放 Omni 只读连接池后再对主库做安全 checkpoint，再真正关闭连接
-        const mainDbPath = (databaseService.db as any)?.name || (databaseService.db as any)?.filename
-        await runWithStepBudget('releaseTaxonomyDb', B7_STEP_BUDGETS_MS.releaseTaxonomyDb, () =>
-          omniClient.releaseTaxonomyDb(mainDbPath)
-        )
+        // [R2-8] Omni 已先释放连接池并停止进程，此处安全执行 WAL checkpoint 后关闭主库
         await runWithStepBudget(
           'checkpointAndCloseDb',
           B7_STEP_BUDGETS_MS.checkpointAndCloseDb,
@@ -245,11 +253,15 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
           if (aiService && aiService.isInitialized()) await aiService.stop()
         }
         // 确保 PostHog 挂起事件在退出前全部发送
-        await runWithStepBudget('posthogAndRevoke', B7_STEP_BUDGETS_MS.posthogAndRevoke, async () => {
-          await postHogMain.shutdown()
-          // 撤销开发模式 desktop-dev-config.json 与工作区 .firefly-dev-runtime 镜像（严禁挂 will-quit，因 app.exit 会跳过）
-          await devRuntimeController.revokeAsync()
-        })
+        await runWithStepBudget(
+          'posthogAndRevoke',
+          B7_STEP_BUDGETS_MS.posthogAndRevoke,
+          async () => {
+            await postHogMain.shutdown()
+            // 撤销开发模式 desktop-dev-config.json 与工作区 .firefly-dev-runtime 镜像（严禁挂 will-quit，因 app.exit 会跳过）
+            await devRuntimeController.revokeAsync()
+          }
+        )
         // 精准清理所有名下登记的子进程
         processReaper.cleanup()
         disposePowerEventHub()
@@ -292,6 +304,8 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
           restoreAutoInstallOnQuit = null
         }
         // 清理失败以非零码退出，禁止用 exit(0) 掩盖 R2-8 时序故障
+        // Spec §2.3 / Ticket 05：正常退出同步清理双哨兵 (.session.alive + .session.alive.checking)
+        clearSessionSentinelsSync()
         flushLogsBeforeExit()
         if (isRegionRelaunch) {
           executeSingleFlightRelaunch()

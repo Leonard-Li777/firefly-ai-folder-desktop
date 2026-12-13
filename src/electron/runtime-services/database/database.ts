@@ -1130,8 +1130,8 @@ export const GENESIS_V1_SCHEMA = `
     tokenize='trigram'
   );
 
-  -- 17.7 冷正文 FTS5（长字段）：由 FtsProjectionService.syncBodyFts 直接写明文，
-  -- 任何路径不得从 BLOB 反读解压（Issue 03 Step 2）。
+  -- 17.7 冷正文 FTS5（长字段）：由 FtsProjectionService.syncBodyFts 直接写采样明文，
+  -- 启用 content='', contentless_delete=1 彻底消除 160MB+ 影子明文双存，保留 file_fingerprint 占位列对齐 bm25() 权重（Spec §2.2 / §3.1）。
   CREATE VIRTUAL TABLE IF NOT EXISTS files_body_fts USING fts5(
     file_fingerprint UNINDEXED,
     content,
@@ -1139,7 +1139,9 @@ export const GENESIS_V1_SCHEMA = `
     ocr,
     lrc,
     asr,
-    tokenize='trigram'
+    tokenize='trigram',
+    content='',
+    contentless_delete=1
   );
 
   -- 18. 高频索引
@@ -1289,6 +1291,9 @@ export const GENESIS_V1_SCHEMA = `
 
   -- 31. 单事务创世完成元数据标记（Spec §2.3 / ADR-0083：只读探库校验依据）
   INSERT OR REPLACE INTO system_config (key, value) VALUES ('genesis_complete', '1');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_cursor', '0');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_done', '1');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_vacuum_pending', '0');
 `
 
 /**
@@ -1684,13 +1689,18 @@ export { ensureTagPath, parseCodePath } from '@firefly/shared'
  * @param db     better-sqlite3 连接
  * @param locale 目标语言（如 zh-CN）
  */
+function normalizeViewDdl(sql: string | null | undefined): string {
+  return String(sql || '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*;\s*$/, '')
+    .trim()
+}
+
 export function rebuildDebugTagViews(db: Database, locale: string): void {
   // 白名单校验（非法 locale 回退 en-US），视图 SQL 用此安全 locale 参数化拼入 WHERE 字面量，
   // 杜绝 SQL 注入与非法 locale 拼串（Fix-09 防护 + 禁止静默降级）。
   const safeLocale = normalizeSupportedLocale(locale)
-  db.exec(`
-    DROP VIEW IF EXISTS v_tag_paths_readable;
-    CREATE VIEW v_tag_paths_readable AS
+  const tagPathsViewSql = `CREATE VIEW v_tag_paths_readable AS
     WITH RECURSIVE split(path_id, idx, code, rest) AS (
       SELECT path_id, 0, '', ltrim(code_path, '/') || '/' FROM tag_paths
       UNION ALL
@@ -1712,17 +1722,42 @@ export function rebuildDebugTagViews(db: Database, locale: string): void {
     SELECT tp.path_id, tp.leaf_code, tp.via_parent_code, tp.depth,
            '/' || group_concat(l.label, '/' ORDER BY l.idx) AS name_path, tp.code_path
     FROM tag_paths tp JOIN labels l ON l.path_id = tp.path_id
-    GROUP BY tp.path_id;
+    GROUP BY tp.path_id`
 
-    DROP VIEW IF EXISTS v_file_tags_readable;
-    CREATE VIEW v_file_tags_readable AS
+  const fileTagsViewSql = `CREATE VIEW v_file_tags_readable AS
     SELECT
       wf.path AS file_path, wf.name AS file_name, f.smart_name, ftr.tag_group,
       vp.name_path, vp.code_path, ftr.confidence, ftr.source, ftr.file_fingerprint
     FROM file_tag_relations ftr
     JOIN v_tag_paths_readable vp ON vp.path_id = ftr.path_id
     JOIN files f ON f.file_fingerprint = ftr.file_fingerprint
-    LEFT JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint;
+    LEFT JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint`
+
+  // 无状态 DDL 幂等比对：与 sqlite_master 现有视图定义一致则零 DROP/CREATE VIEW，
+  // 保护 SQLite schema_cookie 与全连接预编译语句缓存（Spec §2.1 / §3.2）。
+  const existingViews = db
+    .prepare(
+      `SELECT name, sql FROM sqlite_master WHERE type = 'view' AND name IN ('v_tag_paths_readable', 'v_file_tags_readable')`
+    )
+    .all() as Array<{ name: string; sql: string | null }>
+  const existingMap = new Map(existingViews.map(row => [row.name, normalizeViewDdl(row.sql)]))
+  if (
+    existingMap.get('v_tag_paths_readable') === normalizeViewDdl(tagPathsViewSql) &&
+    existingMap.get('v_file_tags_readable') === normalizeViewDdl(fileTagsViewSql)
+  ) {
+    logger.debug(
+      LogCategory.DATABASE,
+      `调试视图 v_tag_paths_readable / v_file_tags_readable 已与 locale=${safeLocale} 一致，跳过 DDL 重建`
+    )
+    return
+  }
+
+  db.exec(`
+    DROP VIEW IF EXISTS v_tag_paths_readable;
+    ${tagPathsViewSql};
+
+    DROP VIEW IF EXISTS v_file_tags_readable;
+    ${fileTagsViewSql};
   `)
   logger.debug(
     LogCategory.DATABASE,

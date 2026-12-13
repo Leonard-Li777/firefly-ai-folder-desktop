@@ -109,6 +109,112 @@ export function markFilesPinyinDirtyForTagCodes(db: any, codes: readonly string[
   }
 }
 
+export const FTS_BODY_COL_PRIORITY = ['content', 'multimodal_content', 'ocr', 'lrc', 'asr'] as const
+export const FTS_BODY_COL_MAX_CHARS = 65_536
+export const FTS_BODY_TOTAL_MAX_CHARS = 98_304
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff
+}
+
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff
+}
+
+/**
+ * UTF-16 代理对安全切片（左退对齐，防撕裂 Emoji / CJK Ext B 代理对）：
+ * - 若 start 落在低代理位（前一位为高代理），向内右移 1 码元避免越界重叠前段；
+ * - 若 end 落在低代理位（前一位为高代理），向左回退 1 码元确保绝不产出孤立高代理且长度严格 <= end - start。
+ */
+function sliceAligned(text: string, rawStart: number, rawEnd: number): string {
+  let start = Math.max(0, Math.min(text.length, Math.floor(rawStart)))
+  let end = Math.max(start, Math.min(text.length, Math.floor(rawEnd)))
+  if (start > 0 && start < text.length) {
+    if (isLowSurrogate(text.charCodeAt(start)) && isHighSurrogate(text.charCodeAt(start - 1))) {
+      start += 1
+    }
+  }
+  if (end > start && end < text.length) {
+    if (isLowSurrogate(text.charCodeAt(end)) && isHighSurrogate(text.charCodeAt(end - 1))) {
+      end -= 1
+    }
+  }
+  if (end <= start) return ''
+  return text.slice(start, end)
+}
+
+/**
+ * 正文 FTS 确定性采样封顶函数（Spec §2.2 / §3.1）：
+ * - quota <= 0 返回 ''；text.length <= quota 原样返回；
+ * - quota < 8 或 L < floor(quota * 1.3) 直接执行代理对安全头部连续截断（消除三段重叠）；
+ * - 其余执行头 60% + 中段连续区间 20% + 尾 20% 非重叠切片，以 '\n' 分隔并硬 clamp 保证严格 <= quota。
+ */
+export function sampleTextForFtsBody(text: string, maxChars: number): string {
+  const quota = Math.floor(maxChars)
+  if (!text || quota <= 0) return ''
+  const len = text.length
+  if (len <= quota) return text
+  if (quota < 8 || len < Math.floor(quota * 1.3)) {
+    return sliceAligned(text, 0, quota)
+  }
+
+  const headLen = Math.floor(quota * 0.6)
+  const midLen = Math.floor(quota * 0.2)
+  const tailLen = Math.max(0, quota - headLen - midLen - 2)
+  const tailStart = len - tailLen
+  const midStart = Math.max(headLen, Math.min(Math.floor((len - midLen) / 2), tailStart - midLen))
+
+  const head = sliceAligned(text, 0, headLen)
+  const mid = sliceAligned(text, midStart, Math.min(tailStart, midStart + midLen))
+  const tail = sliceAligned(text, tailStart, len)
+  const joined = `${head}\n${mid}\n${tail}`
+  return sliceAligned(joined, 0, quota)
+}
+
+/**
+ * 五列固定优先级贪心总预算采样（单列 64K / 单文件总预算 96K 字符，Spec §3.1）。
+ */
+export function sampleBodyColumnsForFts(body: {
+  content?: string
+  multimodalContent?: string
+  ocr?: string
+  lrc?: string
+  asr?: string
+}): {
+  content: string
+  multimodal_content: string
+  ocr: string
+  lrc: string
+  asr: string
+} {
+  const rawByCol: Record<(typeof FTS_BODY_COL_PRIORITY)[number], string> = {
+    content: body.content ?? '',
+    multimodal_content: body.multimodalContent ?? '',
+    ocr: body.ocr ?? '',
+    lrc: body.lrc ?? '',
+    asr: body.asr ?? ''
+  }
+  const result: Record<(typeof FTS_BODY_COL_PRIORITY)[number], string> = {
+    content: '',
+    multimodal_content: '',
+    ocr: '',
+    lrc: '',
+    asr: ''
+  }
+  let remaining = FTS_BODY_TOTAL_MAX_CHARS
+  for (const col of FTS_BODY_COL_PRIORITY) {
+    if (remaining <= 0) {
+      result[col] = ''
+      continue
+    }
+    const quota = Math.min(FTS_BODY_COL_MAX_CHARS, remaining)
+    const sampled = sampleTextForFtsBody(rawByCol[col], quota)
+    result[col] = sampled
+    remaining = Math.max(0, remaining - sampled.length)
+  }
+  return result
+}
+
 /**
  * FTS Projection Service (Ticket 10 · 全文检索与拼音正排联合投影).
  *
@@ -279,7 +385,7 @@ export class FtsProjectionService {
       .run(fileId)
   }
 
-  /** Issue 03 Step 2：冷正文同事务直写明文，禁止从 file_contents 反读解压 */
+  /** Issue 03 Step 2 + Spec §2.2：冷正文同事务直写明文（唯一写入口 SSOT 五列代理对安全采样封顶） */
   syncBodyFts(
     fileId: number,
     body: {
@@ -292,6 +398,7 @@ export class FtsProjectionService {
     }
   ): void {
     if (!fileId) return
+    const sampled = sampleBodyColumnsForFts(body)
     this.db.prepare(`DELETE FROM files_body_fts WHERE rowid = ?`).run(fileId)
     this.db
       .prepare(
@@ -301,11 +408,11 @@ export class FtsProjectionService {
       .run(
         fileId,
         body.fileFingerprint,
-        body.content ?? '',
-        body.multimodalContent ?? '',
-        body.ocr ?? '',
-        body.lrc ?? '',
-        body.asr ?? ''
+        sampled.content,
+        sampled.multimodal_content,
+        sampled.ocr,
+        sampled.lrc,
+        sampled.asr
       )
   }
 
