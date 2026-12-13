@@ -107,13 +107,13 @@
       }
     },
     "offline-bundle": {
-      "version": "1.1.33",
+      "version": "1.1.34",
       "source": "shared",
       "asset": {
-        "name": "firefly-offline-bundle-1.1.33.zip",
-        "sha256": "da7ca58d20c5afbc60e5b397fa6358a6cb11425c8e66efe00beac6501b504712",
-        "size": 1268723488,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-1.1.33.zip"
+        "name": "firefly-offline-bundle-1.1.34.zip",
+        "sha256": "2bca1a9a2f0f619d6ef7222df950e28df4004702ee0caa3b166dacf0339a586e",
+        "size": 1268723485,
+        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-1.1.34.zip"
       }
     }
   },
