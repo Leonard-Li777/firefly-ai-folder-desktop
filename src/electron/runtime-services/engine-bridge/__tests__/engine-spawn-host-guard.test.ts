@@ -33,4 +33,12 @@ describe('EngineBridgeService 引擎拉起契约', () => {
     expect(source).toMatch(/FIREFLY_LANGUAGE:\s*activeLanguage/)
     expect(source).toMatch(/`--lang=\$\{activeLanguage\}`/)
   })
+
+  it('必须显式注入 APP_ENV 与开发态 FIREFLY_ENGINE_DEV，并在生产态清除脏开发标记与透传 WORKTREE_NAME', () => {
+    expect(source).toMatch(/APP_ENV:\s*resolvedAppEnv/)
+    expect(source).toMatch(/env\.FIREFLY_ENGINE_DEV\s*=\s*'1'/)
+    expect(source).toMatch(/delete env\.FIREFLY_ENGINE_DEV/)
+    expect(source).toMatch(/delete env\.OMNI_DEV_MODE/)
+    expect(source).toMatch(/env\.WORKTREE_NAME\s*=\s*resolvedWorktreeName/)
+  })
 })
