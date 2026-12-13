@@ -10,6 +10,8 @@
  * - 任何非取消异常自动无缝回退至 electron-updater 原生 download 实现，确保零回归。
  */
 
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 import { logger, LogCategory } from '@firefly/shared'
 import { fileDownloadService } from './file-download-service'
 import type { ChunkDownloadOptions, VerifiedDownloadResult } from './file-download-service/types'
@@ -37,6 +39,89 @@ function isLoopbackHost(urlStr: string): boolean {
   }
 }
 
+function hasAuthorizationHeader(headers: Record<string, unknown> | undefined): boolean {
+  if (!headers || typeof headers !== 'object') return false
+  for (const [key, val] of Object.entries(headers)) {
+    if (key.toLowerCase() === 'authorization' && val != null && String(val).trim() !== '') {
+      return true
+    }
+  }
+  return false
+}
+
+function createCancellationError(): Error {
+  const err = new Error('Cancelled')
+  err.name = 'CancellationError'
+  return err
+}
+
+function cleanupPartialArtifacts(destination: string): void {
+  for (const suffix of ['.part', '.meta.json']) {
+    const p = `${destination}${suffix}`
+    try {
+      if (fs.existsSync(p)) {
+        fs.unlinkSync(p)
+      }
+    } catch {
+      // 忽略清理瞬态错误，不影响回退原生下载
+    }
+  }
+}
+
+/**
+ * 解析目标安装包精确字节数：
+ * electron-updater 的 AppUpdater.executeDownload 构造的 downloadOptions 不包含 size，
+ * 因此优先读取 options.size，缺失时从 updater.updateInfoAndProvider.info.files 按 sha512 或文件名匹配。
+ */
+function resolveExpectedBytes(
+  updater: any,
+  urlStr: string,
+  options: any,
+  expectedSha512?: string
+): number {
+  const directSize = Number(options?.size || 0)
+  if (Number.isFinite(directSize) && directSize > 0) {
+    return directSize
+  }
+
+  const files = updater?.updateInfoAndProvider?.info?.files
+  if (!Array.isArray(files) || files.length === 0) {
+    return 0
+  }
+
+  if (expectedSha512) {
+    const bySha = files.find(
+      (f: any) => typeof f?.sha512 === 'string' && f.sha512.trim() === expectedSha512.trim()
+    )
+    const size = Number(bySha?.size || 0)
+    if (Number.isFinite(size) && size > 0) {
+      return size
+    }
+  }
+
+  try {
+    const urlBase = path.basename(decodeURIComponent(new URL(urlStr).pathname))
+    if (urlBase) {
+      const byName = files.find((f: any) => {
+        if (typeof f?.url !== 'string') return false
+        try {
+          return path.basename(decodeURIComponent(f.url)) === urlBase
+        } catch {
+          return path.basename(f.url) === urlBase
+        }
+      })
+      const size = Number(byName?.size || 0)
+      if (Number.isFinite(size) && size > 0) {
+        return size
+      }
+    }
+  } catch {
+    // URL 解析失败则放弃推断，回退原生下载
+  }
+
+  return 0
+}
+
 export function attachMultiSocketDownloadAccelerator(
   updater: any,
   opts: MultiSocketAcceleratorOptions = {}
@@ -60,12 +145,13 @@ export function attachMultiSocketDownloadAccelerator(
 
   httpExecutor.download = async (url: URL | string, destination: string, options: any = {}) => {
     const urlStr = typeof url === 'string' ? url : url?.href
-    const expectedBytes = Number(options?.size || 0)
     const expectedSha512 = typeof options?.sha512 === 'string' ? options.sha512 : undefined
+    const expectedBytes = urlStr ? resolveExpectedBytes(updater, urlStr, options, expectedSha512) : 0
 
     const canAccelerate =
       Boolean(urlStr) &&
       /^https?:\/\//i.test(urlStr) &&
+      !hasAuthorizationHeader(options?.headers) &&
       Number.isFinite(expectedBytes) &&
       expectedBytes >= minBytes &&
       (allowLoopback || !isLoopbackHost(urlStr))
@@ -76,7 +162,7 @@ export function attachMultiSocketDownloadAccelerator(
 
     const cancellationToken = options?.cancellationToken
     if (cancellationToken?.cancelled) {
-      throw new Error('Cancelled')
+      throw createCancellationError()
     }
 
     const controller = new AbortController()
@@ -125,7 +211,8 @@ export function attachMultiSocketDownloadAccelerator(
       }
 
       if (cancelled || cancellationToken?.cancelled) {
-        throw new Error('Cancelled')
+        cleanupPartialArtifacts(destination)
+        throw createCancellationError()
       }
 
       logger.warn(
@@ -134,7 +221,8 @@ export function attachMultiSocketDownloadAccelerator(
       )
     } catch (err: any) {
       if (cancelled || cancellationToken?.cancelled || controller.signal.aborted) {
-        throw err
+        cleanupPartialArtifacts(destination)
+        throw err?.name === 'CancellationError' ? err : createCancellationError()
       }
       logger.warn(
         LogCategory.SYSTEM,
@@ -142,6 +230,7 @@ export function attachMultiSocketDownloadAccelerator(
       )
     }
 
+    cleanupPartialArtifacts(destination)
     return origDownload(url, destination, options)
   }
 

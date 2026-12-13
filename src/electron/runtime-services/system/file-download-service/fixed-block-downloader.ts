@@ -77,6 +77,19 @@ export async function executeFixedBlockDownload(
   }
 
   const verifyFileIntegrity = async (targetPath: string) => {
+    // 仅要求 SHA-512 校验（如 electron-updater 整包更新）时跳过无用的全文件 SHA-256 读取，避免双次全盘 I/O
+    if (!expectedSha256 && expectedSha512) {
+      const sha512Res = await streamVerifySha512(targetPath, expectedSha512)
+      if (!sha512Res.valid) {
+        return {
+          valid: false,
+          actualSha256: '',
+          errorMessage: `CHECKSUM_MISMATCH: expected sha512 ${expectedSha512}, got ${sha512Res.actualSha512}`
+        }
+      }
+      return { valid: true, actualSha256: '', errorMessage: '' }
+    }
+
     const sha256Res = await streamVerifySha256(targetPath, expectedSha256)
     if (!sha256Res.valid) {
       return {

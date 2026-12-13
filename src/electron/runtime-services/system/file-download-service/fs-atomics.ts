@@ -10,60 +10,67 @@ import { logger, LogCategory } from '@firefly/shared'
 import type { DirSwitchIntent, DiskSpaceCheckResult } from './types'
 
 /**
- * 落地后统一单向流式异步 SHA-256 校验
+ * 通用单向流式异步哈希校验辅助函数
  * 避免大文件全量读入内存造成 I/O 尖刺，通过流式计算哈希摘要
  */
-export async function streamVerifySha256(
+async function streamVerifyHash(
   filePath: string,
-  expectedSha256?: string
-): Promise<{ valid: boolean; actualSha256: string }> {
+  algorithm: 'sha256' | 'sha512',
+  encoding: 'hex' | 'base64',
+  expected?: string,
+  caseInsensitive: boolean = false
+): Promise<{ valid: boolean; actual: string }> {
   return new Promise((resolve, reject) => {
     if (!fs.existsSync(filePath)) {
-      return reject(new Error(`文件不存在，无法校验哈希: ${filePath}`))
+      return reject(new Error(`文件不存在，无法校验 ${algorithm.toUpperCase()} 哈希: ${filePath}`))
     }
 
-    const hash = crypto.createHash('sha256')
+    const hash = crypto.createHash(algorithm)
     const stream = fs.createReadStream(filePath)
 
     stream.on('data', chunk => hash.update(chunk))
     stream.on('error', err => reject(err))
     stream.on('end', () => {
-      const actualSha256 = hash.digest('hex').toLowerCase()
-      if (!expectedSha256) {
-        return resolve({ valid: true, actualSha256 })
+      const rawActual = hash.digest(encoding)
+      const actual = caseInsensitive ? rawActual.toLowerCase() : rawActual
+      if (!expected) {
+        return resolve({ valid: true, actual })
       }
-      const valid = actualSha256 === expectedSha256.trim().toLowerCase()
-      resolve({ valid, actualSha256 })
+      const trimmed = expected.trim()
+      const valid = caseInsensitive ? actual === trimmed.toLowerCase() : actual === trimmed
+      resolve({ valid, actual })
     })
   })
 }
 
 /**
- * 落地后统一单向流式异步 SHA-512 (Base64) 校验（与 electron-updater 摘要格式一致）
+ * 落地后统一单向流式异步 SHA-256 校验
+ */
+export async function streamVerifySha256(
+  filePath: string,
+  expectedSha256?: string
+): Promise<{ valid: boolean; actualSha256: string }> {
+  const res = await streamVerifyHash(filePath, 'sha256', 'hex', expectedSha256, true)
+  return { valid: res.valid, actualSha256: res.actual }
+}
+
+/**
+ * 落地后统一单向流式异步 SHA-512 校验（默认 Base64，自动兼容 128 位 Hex，与 electron-updater 摘要格式一致）
  */
 export async function streamVerifySha512(
   filePath: string,
   expectedSha512?: string
 ): Promise<{ valid: boolean; actualSha512: string }> {
-  return new Promise((resolve, reject) => {
-    if (!fs.existsSync(filePath)) {
-      return reject(new Error(`文件不存在，无法校验 SHA-512 哈希: ${filePath}`))
-    }
-
-    const hash = crypto.createHash('sha512')
-    const stream = fs.createReadStream(filePath)
-
-    stream.on('data', chunk => hash.update(chunk))
-    stream.on('error', err => reject(err))
-    stream.on('end', () => {
-      const actualSha512 = hash.digest('base64')
-      if (!expectedSha512) {
-        return resolve({ valid: true, actualSha512 })
-      }
-      const valid = actualSha512 === expectedSha512.trim()
-      resolve({ valid, actualSha512 })
-    })
-  })
+  const trimmed = expectedSha512?.trim() || ''
+  const isHex = trimmed.length === 128 && /^[0-9a-f]{128}$/i.test(trimmed)
+  const res = await streamVerifyHash(
+    filePath,
+    'sha512',
+    isHex ? 'hex' : 'base64',
+    trimmed || undefined,
+    isHex
+  )
+  return { valid: res.valid, actualSha512: res.actual }
 }
 
 /**
