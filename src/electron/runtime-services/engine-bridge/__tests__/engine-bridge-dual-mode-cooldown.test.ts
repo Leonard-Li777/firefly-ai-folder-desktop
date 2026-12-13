@@ -458,6 +458,13 @@ describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消�
     expect(blocked.code).toBe('no_engine_installed')
     expect(startCalls).toBe(1)
 
+    // 3.5 冷却到期后列表集合仍未变化：禁止由列表轮询主动清错或拉起（防每 60s 错误态闪烁）
+    const triggerSpy = vi.spyOn(bridge as any, 'triggerServiceStartIfNeeded')
+    vi.advanceTimersByTime(ENGINE_MISSING_COOLDOWN_MS + 1)
+    await (bridge as any).refreshBackendMatchType()
+    expect(bridge.hasInstalledEngines).toBe(false)
+    expect(triggerSpy).not.toHaveBeenCalled()
+
     // 4. 用户新安装了 cpu 引擎导致集合变化：立即清冷却并允许后续探测
     installedList = [
       { backend: 'cuda', isInstalled: true },
@@ -466,6 +473,71 @@ describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消�
     await (bridge as any).refreshBackendMatchType()
     expect(bridge.hasInstalledEngines).toBe(true)
     await bridge.startService({ mode: 'language', explicit: false })
+    expect(startCalls).toBe(2)
+  })
+
+  it('engineStateEpoch 代际隔离: 滞后在途 422 不得覆写最新安装恢复态', async () => {
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    ;(bridge as any).lastRawStatus = { status: 'stopped' }
+    vi.spyOn(bridge, 'ensureRunning').mockResolvedValue(true)
+    vi.spyOn(bridge as any, 'shouldEngineRun').mockResolvedValue(false)
+
+    let resolveStale422!: (res: Response) => void
+    let startCalls = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/list')) {
+        return Promise.resolve(
+          new Response(JSON.stringify([{ backend: 'vulkan', isInstalled: true }]), { status: 200 })
+        )
+      }
+      if (url.includes('/api/engine/start')) {
+        startCalls++
+        if (startCalls === 1) {
+          // 请求 A：滞后在途 422
+          return new Promise<Response>(resolve => {
+            resolveStale422 = resolve
+          })
+        }
+        // 后续请求：200 成功
+        return Promise.resolve(
+          new Response(JSON.stringify({ success: true, mode: 'language' }), { status: 200 })
+        )
+      }
+      return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }))
+    })
+
+    // 1. 发起隐式请求 A（挂起在途，此时已捕获旧 engineStateEpoch）
+    const pendingStale = bridge.startService({ mode: 'language', explicit: false })
+    await Promise.resolve()
+    await Promise.resolve()
+
+    // 2. 在途期间发生引擎安装完成刷新（hasInstalledEngines false -> true，递增 engineStateEpoch）
+    bridge.hasInstalledEngines = false
+    await (bridge as any).refreshBackendMatchType()
+    expect(bridge.hasInstalledEngines).toBe(true)
+
+    // 3. 滞后请求 A 返回 422 no_engine_installed：必须被 engineStateEpoch 拦截丢弃写回
+    resolveStale422(
+      new Response(
+        JSON.stringify({
+          success: false,
+          code: 'no_engine_installed',
+          mode: 'language',
+          error: '[I18N:ENGINE_NOT_INSTALLED_OR_INCOMPATIBLE]'
+        }),
+        { status: 422 }
+      )
+    )
+    const staleRes = await pendingStale
+    expect(staleRes.code).toBe('no_engine_installed')
+    expect(bridge.hasInstalledEngines).toBe(true)
+    expect((bridge as any).engineMissingAt).toBeNull()
+
+    // 4. 后续隐式启动不得被滞后 422 误伤短路
+    const nextRes = await bridge.startService({ mode: 'language', explicit: false })
+    expect(nextRes.ok).toBe(true)
     expect(startCalls).toBe(2)
   })
 })
