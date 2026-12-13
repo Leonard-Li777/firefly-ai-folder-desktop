@@ -276,12 +276,23 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         LogCategory.SYSTEM,
         `[EngineBridge] 静默拉起 Tier 2 引擎: ${exePath} (lang=${activeLanguage || 'default'})`
       )
-      // ENGINE_PORT 仅作前向兼容提示：引擎当前从自身 %APPDATA%/com.firefly.ai-engine/config.json
-      // 的 base_port 取基准端口，并在被占用时于 38400~38419 内顺延；
+      // ENGINE_PORT 仅作前向兼容提示：引擎当前从自身按环境隔离的数据目录
+      // （生产 %APPDATA%/com.firefly.ai-engine，开发 %APPDATA%/com.firefly.ai-engine_development[_<worktree>]）
+      // 的 config.json 取 base_port 基准端口，并在被占用时于 38400~38419 内顺延；
+      // APP_ENV / FIREFLY_ENGINE_DEV 显式透传当前 Desktop 环境策略（与 worktree-env.ts 对齐），
+      // 确保打包与开发态的引擎数据目录严格隔离；
       // FIREFLY_USER_DATA_DIR 显式传递当前 Desktop userData 目录，供引擎写入 userData/run/engine-config.json 并做同源校验；
       // FIREFLY_LANGUAGE + --lang 显式传递当前 Desktop 展示语言，确保引擎首次冷启与语言切换后均以一致语种启动。
-      const env = {
+      const isDev = this.isDevMode()
+      const resolvedAppEnv = isDev
+        ? 'development'
+        : process.env.APP_ENV === 'canary'
+          ? 'canary'
+          : 'production'
+      const resolvedWorktreeName = (process.env.WORKTREE_NAME || '').trim()
+      const env: NodeJS.ProcessEnv = {
         ...process.env,
+        APP_ENV: resolvedAppEnv,
         ENGINE_PORT: String(TIER2_ENGINE_PORT),
         FIREFLY_USER_DATA_DIR: this.userDataPath,
         ...(activeLanguage ? { FIREFLY_LANGUAGE: activeLanguage } : {}),
@@ -289,6 +300,18 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         // （正常退出 / 崩溃 / 任务管理器强杀），管道写端由内核关闭，引擎读到 EOF 后
         // 主动退出并带走 llama-server。与 firefly-omni 的 OMNI_WATCH_STDIN 同一约定。
         ENGINE_WATCH_STDIN: '1'
+      }
+      if (isDev) {
+        env.FIREFLY_ENGINE_DEV = '1'
+      } else {
+        // 生产打包态显式清除可能从宿主机终端继承的开发标记，防止污染生产数据目录与日志级别
+        delete env.FIREFLY_ENGINE_DEV
+        delete env.OMNI_DEV_MODE
+      }
+      if (resolvedWorktreeName) {
+        env.WORKTREE_NAME = resolvedWorktreeName
+      } else {
+        delete env.WORKTREE_NAME
       }
       // windowsHide: 抑制 Windows 控制台窗口闪烁（debug 构建的引擎为控制台子系统）
       // stdio[0] 必须保留 'pipe'：'ignore' 会让引擎拿到 NUL 设备句柄而永远读不到 EOF；
