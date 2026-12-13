@@ -84,7 +84,7 @@ export function resolveUniqueSmartNameWithDb(
       .filter((n): n is string => typeof n === 'string' && n.length > 0)
   )
   if (extraReservedNames) {
-    if (extraReservedNames instanceof Map) {
+    if ('get' in extraReservedNames) {
       for (const [reserved, ownerFp] of extraReservedNames) {
         if (ownerFp === excludeFingerprint) continue
         const norm = reserved.trim().toLowerCase()
