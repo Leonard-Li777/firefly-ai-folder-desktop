@@ -21,6 +21,7 @@ import {
   type LatestJsonExtension
 } from './shell-short-circuit'
 import { engineHotUpdateService } from './engine-hot-update-service'
+import { attachMultiSocketDownloadAccelerator } from './auto-update-multi-socket-executor'
 import { getDistributionUpdatePolicy, type DistributionUpdatePolicy } from './distribution-channel'
 import type {
   DistributionChannel,
@@ -336,6 +337,7 @@ export class AutoUpdateService {
       error: (msg: any) => logger.error(LogCategory.SYSTEM, `[AutoUpdater] ${msg}`)
     }
 
+    attachMultiSocketDownloadAccelerator(updater)
     this.setupUpdaterListeners()
     if (!this.hasExplicitFeedConfig) {
       this.configureFeedUrl(this.state.currentTrack)

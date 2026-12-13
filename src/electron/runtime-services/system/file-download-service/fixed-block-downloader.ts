@@ -18,7 +18,7 @@ import {
   createMultiSocketHttpTransport,
   type MultiSocketHttpTransport
 } from './download-watchdog'
-import { renameWithRetry, streamVerifySha256 } from './fs-atomics'
+import { renameWithRetry, streamVerifySha256, streamVerifySha512 } from './fs-atomics'
 import { DualTrackSourceRouter } from './source-router'
 
 async function shouldUseDirectMultiSocketTransport(url: string): Promise<boolean> {
@@ -61,6 +61,7 @@ export async function executeFixedBlockDownload(
     destPath,
     expectedBytes,
     expectedSha256,
+    expectedSha512,
     maxConcurrency = 4,
     maxInflightBlocks = 4,
     transport,
@@ -75,9 +76,31 @@ export async function executeFixedBlockDownload(
     fs.mkdirSync(destDir, { recursive: true })
   }
 
+  const verifyFileIntegrity = async (targetPath: string) => {
+    const sha256Res = await streamVerifySha256(targetPath, expectedSha256)
+    if (!sha256Res.valid) {
+      return {
+        valid: false,
+        actualSha256: sha256Res.actualSha256,
+        errorMessage: `CHECKSUM_MISMATCH: expected sha256 ${expectedSha256}, got ${sha256Res.actualSha256}`
+      }
+    }
+    if (expectedSha512) {
+      const sha512Res = await streamVerifySha512(targetPath, expectedSha512)
+      if (!sha512Res.valid) {
+        return {
+          valid: false,
+          actualSha256: sha256Res.actualSha256,
+          errorMessage: `CHECKSUM_MISMATCH: expected sha512 ${expectedSha512}, got ${sha512Res.actualSha512}`
+        }
+      }
+    }
+    return { valid: true, actualSha256: sha256Res.actualSha256, errorMessage: '' }
+  }
+
   // 1. 若目标正式文件已存在且哈希校验吻合，直接完成
   if (fs.existsSync(destPath) && fs.statSync(destPath).size === expectedBytes) {
-    const verify = await streamVerifySha256(destPath, expectedSha256)
+    const verify = await verifyFileIntegrity(destPath)
     if (verify.valid) {
       onProgress?.({
         percent: 100,
@@ -101,6 +124,7 @@ export async function executeFixedBlockDownload(
         meta.version === 1 &&
         meta.expectedBytes === expectedBytes &&
         meta.expectedSha256?.toLowerCase() === expectedSha256.toLowerCase() &&
+        (meta.expectedSha512 || '') === (expectedSha512 || '') &&
         Array.isArray(meta.completedBlocks)
       ) {
         for (const b of meta.completedBlocks) {
@@ -181,6 +205,7 @@ export async function executeFixedBlockDownload(
           assetId: assetId || taskId,
           expectedBytes,
           expectedSha256,
+          ...(expectedSha512 ? { expectedSha512 } : {}),
           blockSize: FIXED_BLOCK_SIZE,
           blockCount,
           completedBlocks: Array.from(completedBlocks).sort((a, b) => a - b)
@@ -426,8 +451,8 @@ export async function executeFixedBlockDownload(
     await fileHandle.close()
   }
 
-  // 6. 全量整包 SHA-256 流式校验
-  const finalVerify = await streamVerifySha256(partPath, expectedSha256)
+  // 6. 全量整包完整性流式校验 (SHA-256 / 可选 SHA-512)
+  const finalVerify = await verifyFileIntegrity(partPath)
   if (!finalVerify.valid) {
     if (fs.existsSync(partPath)) fs.unlinkSync(partPath)
     if (fs.existsSync(metaPath)) fs.unlinkSync(metaPath)
@@ -439,7 +464,7 @@ export async function executeFixedBlockDownload(
       finalBytes: 0,
       isResumed,
       errorCode: 'CHECKSUM_MISMATCH',
-      errorMessage: `CHECKSUM_MISMATCH: expected ${expectedSha256}, got ${finalVerify.actualSha256}`,
+      errorMessage: finalVerify.errorMessage,
       ...(failedUrl ? { failedUrl } : {})
     }
   }

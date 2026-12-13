@@ -39,6 +39,8 @@ export interface ChunkDownloadOptions {
   destPath: string
   expectedBytes: number
   expectedSha256: string
+  /** 可选 Base64 SHA-512 完整性摘要（供 electron-updater 整包加速复用） */
+  expectedSha512?: string
   maxConcurrency?: number
   maxInflightBlocks?: number
   maxRedownloadRetries?: number
