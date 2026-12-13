@@ -21,6 +21,7 @@ import { attachMultiSocketDownloadAccelerator } from '../auto-update-multi-socke
 import { fileDownloadService } from '../file-download-service'
 import { createMultiSocketHttpTransport } from '../file-download-service/download-watchdog'
 import { executeFixedBlockDownload } from '../file-download-service/fixed-block-downloader'
+import { streamVerifySha512 } from '../file-download-service/fs-atomics'
 import { EngineHotUpdateService } from '../engine-hot-update-service'
 
 describe('AutoUpdate & HotEngine Multi-Socket HTTP/1.1 Acceleration', () => {
@@ -74,7 +75,21 @@ describe('AutoUpdate & HotEngine Multi-Socket HTTP/1.1 Acceleration', () => {
 
     try {
       const origDownload = vi.fn(async () => dest)
-      const updater = { httpExecutor: { download: origDownload } }
+      // 模拟真实 electron-updater 契约：downloadOptions 不含 size，由 updater.updateInfoAndProvider.info.files 提供
+      const updater = {
+        httpExecutor: { download: origDownload },
+        updateInfoAndProvider: {
+          info: {
+            files: [
+              {
+                url: 'firefly-4.1.1-setup.exe',
+                sha512: expectedSha512,
+                size: payload.length
+              }
+            ]
+          }
+        }
+      }
       const transport = createMultiSocketHttpTransport({ maxSockets: 4 })
 
       try {
@@ -87,7 +102,6 @@ describe('AutoUpdate & HotEngine Multi-Socket HTTP/1.1 Acceleration', () => {
 
         const progressEvents: Array<{ percent: number; transferred: number; total: number }> = []
         const resultPath = await updater.httpExecutor.download(new URL(url), dest, {
-          size: payload.length,
           sha512: expectedSha512,
           onProgress: (p: any) => progressEvents.push(p)
         })
@@ -123,21 +137,30 @@ describe('AutoUpdate & HotEngine Multi-Socket HTTP/1.1 Acceleration', () => {
     await updater.httpExecutor.download('http://127.0.0.1:8080/setup.exe', '/tmp/setup.exe', {
       size: 50 * 1024 * 1024
     })
+    // Authenticated request header even if large
+    await updater.httpExecutor.download('https://download.iocn.cn/setup.exe', '/tmp/setup2.exe', {
+      size: 50 * 1024 * 1024,
+      headers: { Authorization: 'Bearer token' }
+    })
 
     expect(downloadFn).not.toHaveBeenCalled()
-    expect(origDownload).toHaveBeenCalledTimes(2)
+    expect(origDownload).toHaveBeenCalledTimes(3)
   })
 
-  it('falls back seamlessly to native httpExecutor.download on SHA-512 mismatch or chunked failure', async () => {
+  it('falls back seamlessly to native httpExecutor.download on failure, cleans partial files, and throws CancellationError on cancel', async () => {
     const dest = path.join(tmpDir, 'fallback.exe')
     const origDownload = vi.fn(async () => dest)
-    const downloadFn = vi.fn(async () => ({
-      success: false,
-      actualSha256: '',
-      finalBytes: 0,
-      errorCode: 'CHECKSUM_MISMATCH',
-      errorMessage: 'sha512 mismatch'
-    }))
+    const downloadFn = vi.fn(async () => {
+      fs.writeFileSync(`${dest}.part`, 'partial-data')
+      fs.writeFileSync(`${dest}.meta.json`, '{}')
+      return {
+        success: false,
+        actualSha256: '',
+        finalBytes: 0,
+        errorCode: 'CHECKSUM_MISMATCH',
+        errorMessage: 'sha512 mismatch'
+      }
+    })
     const updater = { httpExecutor: { download: origDownload } }
 
     attachMultiSocketDownloadAccelerator(updater, {
@@ -154,6 +177,29 @@ describe('AutoUpdate & HotEngine Multi-Socket HTTP/1.1 Acceleration', () => {
     expect(out).toBe(dest)
     expect(downloadFn).toHaveBeenCalledTimes(1)
     expect(origDownload).toHaveBeenCalledTimes(1)
+    expect(fs.existsSync(`${dest}.part`)).toBe(false)
+    expect(fs.existsSync(`${dest}.meta.json`)).toBe(false)
+
+    // Pre-cancelled token throws CancellationError
+    await expect(
+      updater.httpExecutor.download('https://download.iocn.cn/firefly-4.1.1-setup.exe', dest, {
+        size: 10 * 1024 * 1024,
+        cancellationToken: { cancelled: true }
+      })
+    ).rejects.toMatchObject({ name: 'CancellationError' })
+  })
+
+  it('streamVerifySha512 supports both Base64 and 128-char Hex digests', async () => {
+    const samplePath = path.join(tmpDir, 'sample.bin')
+    const data = Buffer.from('firefly-sha512-verification-sample')
+    fs.writeFileSync(samplePath, data)
+
+    const b64 = crypto.createHash('sha512').update(data).digest('base64')
+    const hex = crypto.createHash('sha512').update(data).digest('hex')
+
+    expect((await streamVerifySha512(samplePath, b64)).valid).toBe(true)
+    expect((await streamVerifySha512(samplePath, hex.toUpperCase())).valid).toBe(true)
+    expect((await streamVerifySha512(samplePath, 'invalid-b64')).valid).toBe(false)
   })
 
   it('EngineHotUpdateService defaultDownloadArchive delegates to fileDownloadService.downloadWithFixedBlocks when size & sha256 are provided', async () => {
