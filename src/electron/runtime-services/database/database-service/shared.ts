@@ -45,7 +45,15 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { t } from '@app/languages'
 
-import { WorkspaceDao, FileDao, TagUnitDao, QueueDao, LocalWorkflowDao, FileSystemMutationDao, VisualTaggerStateDao } from '.././dao'
+import {
+  WorkspaceDao,
+  FileDao,
+  TagUnitDao,
+  QueueDao,
+  LocalWorkflowDao,
+  FileSystemMutationDao,
+  VisualTaggerStateDao
+} from '.././dao'
 import type { AnalysisTaskType } from '.././dao'
 import { DeterministicCodeGenerator } from '@firefly/core-engine'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -172,11 +180,13 @@ export abstract class DatabaseSharedBase {
         if (row?.tag_code) return row.tag_code
       } catch {}
 
-      // 2. 查询 file_tags_private 本地私有表
+      // 2. 查询 file_tags_private 本地私有表（走 COLLATE NOCASE 索引定位再精确过滤大小写，避免全表扫描）
       try {
         const row = this._db
-          .prepare('SELECT code FROM file_tags_private WHERE name = ? LIMIT 1')
-          .get(trimmed) as { code: string } | undefined
+          .prepare(
+            'SELECT code FROM file_tags_private WHERE name = ? COLLATE NOCASE AND name = ? LIMIT 1'
+          )
+          .get(trimmed, trimmed) as { code: string } | undefined
         if (row?.code) return row.code
       } catch {}
     }
