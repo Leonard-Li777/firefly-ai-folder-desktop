@@ -10,6 +10,7 @@
  */
 
 import { LogCategory, logger } from '@firefly/shared'
+import { processReaper } from '../main/process-reaper'
 import { omniService, type OmniFetchOptions } from '../runtime-services/system/omni-service'
 import {
   type StreamChunkPayload,
@@ -259,6 +260,19 @@ export interface TTSChunkResult {
   steps: number
 }
 
+/** Spec §3.3 冻结契约：POST /api/v1/db/quick-check 响应状态 */
+export type OmniDbQuickCheckStatus = 'ok' | 'fts_index_corrupt' | 'corrupt' | 'busy_or_unavailable'
+
+/** Spec §3.3 冻结契约：POST /api/v1/db/quick-check 响应体 */
+export interface OmniDbQuickCheckResponse {
+  status: OmniDbQuickCheckStatus
+  real_path?: string
+  error_detail?: string
+}
+
+/** 异步体检客户端最小超时预算（Spec §3.3：>= 120s） */
+const DB_QUICK_CHECK_MIN_TIMEOUT_MS = 120_000
+
 export class OmniClientBase {
   /** 解析当前 Omni 服务基址（随 omni-service 端口探测同步） */
   getBaseUrl(): string {
@@ -272,6 +286,29 @@ export class OmniClientBase {
   protected _taxonomyCacheEpoch = 0
   protected _lastTaxonomyAliasesError: { status: number; errorCode?: string; at: number } | null =
     null
+  /** 退出/隔离释放幂等标记（按规范化 dbPath 隔离，避免切库或二次打开后误拦 releaseTaxonomyDb，Spec §2.1 / Ticket 03） */
+  protected _releasedTaxonomyDbPaths = new Set<string>()
+  /** 损坏隔离停派发标志：主库被判定核心损坏后阻断 taxonomy/检索派发（Spec §2.3 / Ticket 05） */
+  protected _quarantineDispatchBlocked = false
+
+  protected normalizeReleaseDbKey(dbPath?: string): string {
+    if (!dbPath) return '*'
+    const trimmed = dbPath.trim()
+    return process.platform === 'win32' ? trimmed.toLowerCase() : trimmed
+  }
+
+  /** 获取当前是否已处于主库损坏停派发状态 */
+  isQuarantineDispatchBlocked(): boolean {
+    return this._quarantineDispatchBlocked
+  }
+
+  /** 设置/解除主库损坏停派发门禁 */
+  setQuarantineDispatchBlocked(blocked: boolean): void {
+    this._quarantineDispatchBlocked = blocked
+    if (blocked) {
+      this.clearTaxonomyTreeCache(true)
+    }
+  }
 
   /** 获取最近一次 getTaxonomyAliases 的 HTTP 错误元信息（用于识别 503 MODULE_NOT_INSTALLED） */
   getLastTaxonomyAliasesError(): { status: number; errorCode?: string; at: number } | null {
@@ -300,10 +337,22 @@ export class OmniClientBase {
     retries: number = 2,
     options?: {
       bypassEnsureRunning?: boolean
+      allowDuringQuit?: boolean
       onErrorResponse?: (status: number, errorCode?: string) => void
     }
   ): Promise<T | null> {
+    if (processReaper.isQuittingState() && !options?.allowDuringQuit) {
+      logger.debug(LogCategory.DIMENSION_SERVICE, `[OmniClient] 应用正在退出，短路请求 ${path}`)
+      return null
+    }
     for (let attempt = 0; attempt <= retries; attempt++) {
+      if (processReaper.isQuittingState() && !options?.allowDuringQuit) {
+        logger.debug(
+          LogCategory.DIMENSION_SERVICE,
+          `[OmniClient] 应用退出中终止重试 ${path} (第 ${attempt + 1} 次)`
+        )
+        return null
+      }
       try {
         if (!options?.bypassEnsureRunning) {
           await omniService.ensureRunning()
@@ -325,6 +374,13 @@ export class OmniClientBase {
             else if (typeof errBody?.code === 'string') errorCode = errBody.code
             options?.onErrorResponse?.(res.status, errorCode)
           }
+          if (processReaper.isQuittingState()) {
+            logger.debug(
+              LogCategory.DIMENSION_SERVICE,
+              `[OmniClient] 退出期 HTTP ${res.status} ${path}，停止重试`
+            )
+            return null
+          }
           logger.warn(
             LogCategory.DIMENSION_SERVICE,
             `[OmniClient] HTTP ${res.status} ${path} (第 ${attempt + 1}/${retries + 1} 次尝试)`
@@ -342,6 +398,13 @@ export class OmniClientBase {
         return (await res.json()) as T
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err)
+        if (processReaper.isQuittingState()) {
+          logger.debug(
+            LogCategory.DIMENSION_SERVICE,
+            `[OmniClient] 退出期请求短路降级 ${path}: ${msg}`
+          )
+          return null
+        }
         logger.debug(
           LogCategory.DIMENSION_SERVICE,
           `[OmniClient] 请求失败 ${path} (第 ${attempt + 1}/${retries + 1} 次尝试):`,
@@ -394,6 +457,13 @@ export class OmniClientBase {
       showMissing?: boolean
     }
   ): Promise<OmniTaxonomyTreeResponse | null> {
+    if (processReaper.isQuittingState() || this._quarantineDispatchBlocked) {
+      logger.debug(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] 退出期或主库损坏隔离态，短路 getTaxonomyTree 请求'
+      )
+      return null
+    }
     const wsPart =
       options?.workspaceId !== undefined && options?.workspaceId !== null
         ? String(options.workspaceId)
@@ -462,6 +532,7 @@ export class OmniClientBase {
           params.set('showMissing', options.showMissing ? 'true' : 'false')
         }
         // 单次 20s 预算且不做重试（retries = 0），防止重查询二次放大超时拖垮前端 25s 加载上限
+        this._releasedTaxonomyDbPaths.clear()
         const res = await this.request<OmniTaxonomyTreeResponse>(
           `/api/v1/taxonomy/tree?${params.toString()}`,
           undefined,
@@ -496,15 +567,33 @@ export class OmniClientBase {
 
   /**
    * 主动释放 Omni 缓存的主库只读 SQLite 连接：POST /api/v1/taxonomy/release-db
-   * 供 Desktop 在数据库重置、备份恢复或退出关库前调用，防止 Windows 文件句柄锁死 (EBUSY/EPERM)。
+   * 供 Desktop 在数据库重置、备份恢复、低峰 VACUUM、损坏隔离或退出关库前调用，防止 Windows 文件句柄锁死 (EBUSY/EPERM)。
+   * 内部维护 `_taxonomyDbReleased` 幂等状态，避免二次释放产生冗余 warn（Spec §2.1 / Ticket 03）。
    */
-  async releaseTaxonomyDb(dbPath?: string): Promise<number> {
+  async releaseTaxonomyDb(
+    dbPath?: string,
+    options?: { force?: boolean; throwOnError?: boolean }
+  ): Promise<number> {
+    const dbKey = this.normalizeReleaseDbKey(dbPath)
+    if (
+      !options?.force &&
+      (this._releasedTaxonomyDbPaths.has(dbKey) || this._releasedTaxonomyDbPaths.has('*'))
+    ) {
+      logger.debug(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] releaseTaxonomyDb 已释放，跳过重复调用'
+      )
+      return 0
+    }
     if (typeof omniService?.isReady !== 'function' || !omniService.isReady()) {
+      if (options?.throwOnError) {
+        throw new Error('omni_not_ready')
+      }
       return 0
     }
     try {
       const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 1000)
+      const timer = setTimeout(() => controller.abort(), 2000)
       try {
         const res = await this.request<{ success?: boolean; released?: number }>(
           '/api/v1/taxonomy/release-db',
@@ -513,19 +602,92 @@ export class OmniClientBase {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(dbPath ? { dbPath } : {}),
             signal: controller.signal
-          }
+          },
+          2000,
+          0,
+          { bypassEnsureRunning: true, allowDuringQuit: true }
         )
-        return Number(res?.released ?? 0)
+        if (res !== null) {
+          this._releasedTaxonomyDbPaths.add(dbKey)
+          return Number(res.released ?? 0)
+        }
+        if (options?.throwOnError) {
+          throw new Error('release_taxonomy_db_failed')
+        }
+        return 0
       } finally {
         clearTimeout(timer)
       }
     } catch (err) {
-      logger.warn(
-        LogCategory.DIMENSION_SERVICE,
-        '[OmniClient] releaseTaxonomyDb 调用失败（降级继续主流程）:',
-        err
-      )
+      if (options?.throwOnError) {
+        throw err
+      }
+      if (processReaper.isQuittingState()) {
+        logger.debug(
+          LogCategory.DIMENSION_SERVICE,
+          '[OmniClient] 退出期 releaseTaxonomyDb 调用异常（降级继续退出）:',
+          err
+        )
+      } else {
+        logger.warn(
+          LogCategory.DIMENSION_SERVICE,
+          '[OmniClient] releaseTaxonomyDb 调用失败（降级继续主流程）:',
+          err
+        )
+      }
       return 0
+    }
+  }
+
+  /**
+   * Spec §3.3 冻结契约：POST /api/v1/db/quick-check
+   * 委托 Omni 侧只读连接异步执行 PRAGMA quick_check + FTS 完整性核验（客户端超时 >= 120s，走 kind: 'long' 避免长耗时误判不健康）。
+   */
+  async quickCheckDb(
+    dbPath: string,
+    options?: { timeoutMs?: number }
+  ): Promise<OmniDbQuickCheckResponse> {
+    if (processReaper.isQuittingState()) {
+      return { status: 'busy_or_unavailable', error_detail: 'app_quitting' }
+    }
+    if (typeof omniService?.isReady !== 'function' || !omniService.isReady()) {
+      return { status: 'busy_or_unavailable', error_detail: 'omni_not_ready' }
+    }
+    this._releasedTaxonomyDbPaths.delete(this.normalizeReleaseDbKey(dbPath))
+    this._releasedTaxonomyDbPaths.delete('*')
+    const requestedTimeout =
+      typeof options?.timeoutMs === 'number' && Number.isFinite(options.timeoutMs)
+        ? options.timeoutMs
+        : DB_QUICK_CHECK_MIN_TIMEOUT_MS
+    const timeoutMs = Math.max(DB_QUICK_CHECK_MIN_TIMEOUT_MS, requestedTimeout)
+    try {
+      const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/db/quick-check`, {
+        method: 'POST',
+        kind: 'long',
+        timeoutMs,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ db_path: dbPath })
+      })
+      if (!res.ok) {
+        return { status: 'busy_or_unavailable', error_detail: `http_${res.status}` }
+      }
+      const data = (await res.json().catch(() => null)) as OmniDbQuickCheckResponse | null
+      if (
+        data &&
+        (data.status === 'ok' ||
+          data.status === 'fts_index_corrupt' ||
+          data.status === 'corrupt' ||
+          data.status === 'busy_or_unavailable')
+      ) {
+        return data
+      }
+      return { status: 'busy_or_unavailable', error_detail: 'invalid_or_empty_response' }
+    } catch (err) {
+      logger.warn(LogCategory.DIMENSION_SERVICE, '[OmniClient] quickCheckDb 调用异常:', err)
+      return {
+        status: 'busy_or_unavailable',
+        error_detail: err instanceof Error ? err.message : String(err)
+      }
     }
   }
 
@@ -655,6 +817,13 @@ export class OmniClientBase {
       retries?: number
     }
   ): Promise<OmniVectorSearchResponse | null> {
+    if (this._quarantineDispatchBlocked) {
+      logger.debug(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] 主库损坏隔离态，短路 searchVectors 请求'
+      )
+      return null
+    }
     const payload: Record<string, unknown> = {
       vector,
       topK,

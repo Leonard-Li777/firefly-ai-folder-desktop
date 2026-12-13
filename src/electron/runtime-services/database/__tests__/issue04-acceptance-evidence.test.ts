@@ -60,7 +60,11 @@ vi.mock('@runtime/config/config-db-manager', () => ({
   }
 }))
 
-import { GENESIS_V1_SCHEMA, registerDatabaseFunctions } from '@runtime/database/database'
+import {
+  GENESIS_V1_SCHEMA,
+  rebuildDebugTagViews,
+  registerDatabaseFunctions
+} from '@runtime/database/database'
 import { DatabaseQueryProxyMixin } from '@runtime/database/database-service/query-proxy'
 import { TagUnitDao } from '@runtime/database/dao/tag-unit-dao'
 
@@ -166,16 +170,49 @@ describe('Ticket 14 · C5：Issue 04 退出时序 R2-8 显式验证', () => {
     const bqBlock = stripLineComments(bqMatch![0])
 
     const preventIdx = bqBlock.indexOf('event.preventDefault()')
+    const disposeIdx = bqBlock.indexOf('analysisQueueService.dispose()')
+    const releaseIdx = bqBlock.indexOf('omniClient.releaseTaxonomyDb(')
     const omniStopIdx = bqBlock.indexOf('await omniService.stop()')
     const checkpointIdx = bqBlock.indexOf('await databaseService.checkpointBeforeClose()')
     const closeIdx = bqBlock.indexOf('databaseService.close()')
     const exitAfterCloseIdx = bqBlock.indexOf('app.exit(', closeIdx)
 
     expect(preventIdx).toBeGreaterThan(-1)
-    expect(omniStopIdx).toBeGreaterThan(preventIdx)
+    expect(disposeIdx).toBeGreaterThan(preventIdx)
+    expect(releaseIdx).toBeGreaterThan(disposeIdx)
+    expect(omniStopIdx).toBeGreaterThan(releaseIdx)
     expect(checkpointIdx).toBeGreaterThan(omniStopIdx)
     expect(closeIdx).toBeGreaterThan(checkpointIdx)
     expect(exitAfterCloseIdx).toBeGreaterThan(closeIdx)
+  })
+
+  it('Ticket 03: rebuildDebugTagViews 无状态 DDL 幂等：同语言重复调用零 DROP/CREATE，视图被外部删后可自动重建', () => {
+    const execSpy = vi.spyOn(db, 'exec')
+
+    // 首次构建应执行 DDL
+    rebuildDebugTagViews(db, 'zh-CN')
+    expect(execSpy).toHaveBeenCalledTimes(1)
+
+    // 同语言连续调用应命中 sqlite_master 幂等比对，零 DDL
+    execSpy.mockClear()
+    rebuildDebugTagViews(db, 'zh-CN')
+    expect(execSpy).not.toHaveBeenCalled()
+
+    // 外部删除其中一个视图后应自动重建
+    db.exec('DROP VIEW v_file_tags_readable')
+    execSpy.mockClear()
+    rebuildDebugTagViews(db, 'zh-CN')
+    expect(execSpy).toHaveBeenCalledTimes(1)
+
+    // 切换语言后应触发重建，再重复调用同语言仍零 DDL
+    execSpy.mockClear()
+    rebuildDebugTagViews(db, 'en-US')
+    expect(execSpy).toHaveBeenCalledTimes(1)
+    execSpy.mockClear()
+    rebuildDebugTagViews(db, 'en-US')
+    expect(execSpy).not.toHaveBeenCalled()
+
+    execSpy.mockRestore()
   })
 })
 

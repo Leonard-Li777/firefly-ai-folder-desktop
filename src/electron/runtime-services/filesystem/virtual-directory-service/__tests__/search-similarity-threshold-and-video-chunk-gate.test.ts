@@ -111,12 +111,15 @@ function createTestDb(): Database.Database {
       tokenize='trigram'
     );
     CREATE VIRTUAL TABLE files_body_fts USING fts5(
+      file_fingerprint UNINDEXED,
       content,
       multimodal_content,
       ocr,
       asr,
       lrc,
-      tokenize='trigram'
+      tokenize='trigram',
+      content='',
+      contentless_delete=1
     );
   `)
   return db

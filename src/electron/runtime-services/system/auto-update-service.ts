@@ -943,6 +943,13 @@ export class AutoUpdateService {
         await this.initPromise
       }
       const updater = await this.getAutoUpdater()
+      // Spec §2.3 / Ticket 05：更新器 quitAndInstall 重启前同步清理双哨兵，防误判为脏退出
+      try {
+        const { clearSessionSentinelsSync } = await import('../database/dirty-exit-sentinel')
+        clearSessionSentinelsSync()
+      } catch {
+        // 忽略清理异常，不阻断更新安装
+      }
       updater.quitAndInstall(true, true)
     } catch (quitErr: any) {
       logger.error(LogCategory.SYSTEM, '[AutoUpdater] quitAndInstall 异常，尝试强制退出:', quitErr)

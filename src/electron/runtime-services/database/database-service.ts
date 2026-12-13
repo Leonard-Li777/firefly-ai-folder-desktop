@@ -1,4 +1,5 @@
 import { DatabaseQueryProxyMixin } from './database-service/query-proxy'
+export { DatabaseQuarantinedError, DB_QUARANTINED_CODE } from './database-service/shared'
 
 /**
  * 数据库服务 Facade
@@ -8,7 +9,6 @@ import { DatabaseQueryProxyMixin } from './database-service/query-proxy'
  * 本文件保留原路径作为聚合出口，对外导出与导入路径完全不变。
  */
 export class DatabaseService extends DatabaseQueryProxyMixin {}
-
 
 /** @deprecated 向量已由 Omni zvec 托管，类型保留仅为兼容外部引用 */
 export interface FileVectorRecord {

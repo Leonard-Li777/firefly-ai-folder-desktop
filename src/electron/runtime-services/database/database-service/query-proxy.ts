@@ -60,6 +60,11 @@ import {
   batchApplyTags as batchApplyTagsImpl,
   resolveBatchTagScopeMode as resolveBatchTagScopeModeImpl
 } from './query-proxy-tag-batch'
+import {
+  runIncrementalVacuumIfNeeded,
+  runPhaseBVacuum,
+  type PhaseBVacuumResult
+} from '../fts-body-upgrade'
 
 export {
   bumpJ13WorkspaceGeneration,
@@ -88,9 +93,25 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       get db() {
         return self._db
       },
+      get dbPath() {
+        return self.dbPath
+      },
       get currentLanguage() {
         return self.currentLanguage
       },
+      get isBodyFtsContentless() {
+        return self.isBodyFtsContentless
+      },
+      get isIntegrityCheckRunning() {
+        return self.isIntegrityCheckRunning
+      },
+      get isQuarantined() {
+        return self.isQuarantined
+      },
+      acquireMaintenanceLock: () => this.acquireMaintenanceLock(),
+      releaseMaintenanceLock: () => this.releaseMaintenanceLock(),
+      cancelScheduledFtsBodyBackfill: () => this.cancelScheduledFtsBodyBackfill(),
+      assertNotQuarantined: () => this.assertNotQuarantined(),
       addDirectory: (dirPath, existingWorkspaceId) =>
         this.addDirectory(dirPath, existingWorkspaceId),
       findRootWorkspaceDirectory: p => this.findRootWorkspaceDirectory(p),
@@ -126,6 +147,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     existingWorkspaceId?: number,
     skipHash = false
   ): Promise<number | null> {
+    this.assertNotQuarantined()
     return addFileFromPathImpl(
       this.getQueryProxyHost(),
       filePath,
@@ -145,15 +167,18 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * @param statMtimeMs 移动后文件 mtime_ms（Math.trunc(stats.mtimeMs)，FileGuard 围栏锚点）
    */
   async updateFilePath(oldPath: string, newPath: string, statMtimeMs?: number): Promise<void> {
+    this.assertNotQuarantined()
     await this.addDirectory(path.dirname(newPath))
     this.fsMutationDao.updateFilePathAtomic(oldPath, newPath, statMtimeMs)
   }
 
   async addDirectory(dirPath: string, existingWorkspaceId?: number): Promise<number> {
+    this.assertNotQuarantined()
     return addDirectoryImpl(this.getQueryProxyHost(), dirPath, existingWorkspaceId)
   }
 
   async resetWorkspaceDirectoryAnalysis(directoryPath: string): Promise<string[]> {
+    this.assertNotQuarantined()
     return resetWorkspaceDirectoryAnalysisImpl(this.getQueryProxyHost(), directoryPath)
   }
 
@@ -165,7 +190,13 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao.getDirectoryAnalysisResult(p)
   }
   async updateFileAnalysisResult(id: string, r: any) {
-    return this.fileDao.updateFileAnalysisResult(id, r)
+    this.assertNotQuarantined()
+    try {
+      return await this.fileDao.updateFileAnalysisResult(id, r)
+    } catch (err) {
+      void this.reportRuntimeCorruption(err)
+      throw err
+    }
   }
   async resolveUniqueSmartName(
     smartName: string,
@@ -175,6 +206,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao.resolveUniqueSmartName(smartName, excludeFingerprint, workspaceId)
   }
   async updateAnalysisStage(fileFingerprint: string, stage: number): Promise<void> {
+    this.assertNotQuarantined()
     return this.fileDao.updateAnalysisStage(fileFingerprint, stage)
   }
   /**
@@ -182,6 +214,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 供分析管道在提前结束的路径上回写状态，避免队列已完成但 is_analyzed 仍为 0。
    */
   async markFileAnalyzed(workspaceId: number, filePath: string): Promise<number> {
+    this.assertNotQuarantined()
     return this.fileDao.markFileAnalyzed(workspaceId, filePath)
   }
   async updateAnalysisStageAndQuality(
@@ -194,9 +227,11 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       qualityCriteria?: any | null
     }
   ): Promise<void> {
+    this.assertNotQuarantined()
     return this.fileDao.updateAnalysisStageAndQuality(fileFingerprint, stage, qualityData)
   }
   syncFTSTags(fingerprint: string): void {
+    this.assertNotQuarantined()
     if (this.fileDao) {
       this.fileDao.syncFTSTags(fingerprint)
     }
@@ -204,10 +239,12 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   /** P1-D 方案 B：分批刷新 pinyin_state=0 的脏文件（后台调用，非冷启动全库同步） */
   syncPinyinPendingBatch(limit = 200): number {
+    if (this.isQuarantined) return 0
     return this.fileDao ? this.fileDao.syncPinyinPendingBatch(limit) : 0
   }
 
   syncFTSTagsBatch(fingerprints: string[]): void {
+    this.assertNotQuarantined()
     if (this.fileDao) {
       this.fileDao.syncFTSTagsBatch(fingerprints)
     }
@@ -222,7 +259,12 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.fileDao.getAllFiles(limit, offset)
   }
   async searchFilesFTS(q: string, wsId?: number) {
-    return this.fileDao.searchFilesFTS(q, wsId)
+    try {
+      return await this.fileDao.searchFilesFTS(q, wsId)
+    } catch (err) {
+      void this.reportRuntimeCorruption(err)
+      throw err
+    }
   }
   async searchVirtualDirectoryFiles(keyword: string, virtualDirectoryId?: number): Promise<any[]> {
     return this.fileDao.searchVirtualDirectoryFTS(keyword, virtualDirectoryId)
@@ -291,24 +333,30 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     updatedToIgnored: number
     updatedToActive: number
   }> {
+    this.assertNotQuarantined()
     return refreshWorkspaceFilesIgnoredStateImpl(this.getQueryProxyHost(), rules)
   }
   async getFilesByWorkspaceId(workspaceId: number) {
     return getFilesByWorkspaceIdImpl(this.getQueryProxyHost(), workspaceId)
   }
   async updateFileMetadata(p: string, s: fs.Stats) {
+    this.assertNotQuarantined()
     return this.fileDao.updateFileMetadata(p, s)
   }
   async updateFileHitStatus(h: string, h2: boolean) {
+    this.assertNotQuarantined()
     return this.fileDao.updateFileHitStatus(h, h2)
   }
   async updateFileThumbnail(p: string, t: string | null) {
+    this.assertNotQuarantined()
     return this.fileDao.updateFileThumbnail(p, t)
   }
   async resetFileAnalysis(p: string) {
+    this.assertNotQuarantined()
     return this.fileDao.resetFileAnalysis(p)
   }
   async updateFileModifiedTime(p: string, m: Date) {
+    this.assertNotQuarantined()
     return this.updateFileMetadata(p, await fs.promises.stat(p))
   }
 
@@ -334,6 +382,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   }
 
   async addWorkspaceDirectory(d: WorkspaceDirectory) {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return null
     const wsId = await this.workspaceDao.add(d)
@@ -357,11 +406,13 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.workspaceDao.getCurrent()
   }
   async setCurrentWorkspaceDirectory(p: string) {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return
     return this.workspaceDao.setCurrent(p)
   }
   async deleteWorkspaceDirectory(p: string) {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return
     const wsId = await this.getWorkspaceIdByPath(p)
@@ -373,6 +424,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return deleted
   }
   async updateWorkspaceDirectoryAutoWatch(id: number, a: boolean) {
+    this.assertNotQuarantined()
     if (!this.workspaceDao) return
     return this.workspaceDao.updateAutoWatch(id, a)
   }
@@ -380,6 +432,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     return this.updateWorkspaceDirectoryAutoWatch(id, a)
   }
   async updateWorkspaceDirectoryLastScan(id: number) {
+    this.assertNotQuarantined()
     if (!this.workspaceDao) return
     return this.workspaceDao.updateLastScan(id)
   }
@@ -387,6 +440,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     workspaceId: number,
     patterns: string[]
   ): Promise<boolean> {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return false
     return this.workspaceDao.updateWhitelistPatterns(workspaceId, patterns)
@@ -400,11 +454,13 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     workspaceId: number,
     workflowId: string | null
   ): Promise<boolean> {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return false
     return this.workspaceDao.updateBoundWorkflow(workspaceId, workflowId)
   }
   deleteAnalysisQueueItems(ids: number[]): void {
+    this.assertNotQuarantined()
     deleteAnalysisQueueItemsImpl(this.getQueryProxyHost(), ids)
   }
   async getWorkspaceDirectoryById(id: number) {
@@ -437,6 +493,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 更新工作区专有配置
    */
   async updateWorkspaceConfig(workspaceId: number, config: WorkspaceConfig): Promise<boolean> {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.workspaceDao) return false
     return this.workspaceDao.updateConfig(workspaceId, config)
@@ -476,12 +533,14 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   async saveLocalWorkflow(
     record: Omit<LocalWorkflowRecord, 'created_at' | 'modified_at'>
   ): Promise<boolean> {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.localWorkflowDao) return false
     return this.localWorkflowDao.upsert(record)
   }
 
   async deleteLocalWorkflow(id: string): Promise<boolean> {
+    this.assertNotQuarantined()
     await this.ensureInitialized()
     if (!this.localWorkflowDao) return false
     return this.localWorkflowDao.delete(id)
@@ -489,21 +548,25 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   // --- Tag & Unit Methods ---
   async createUnit(d: UnitCreationData) {
+    this.assertNotQuarantined()
     return this.tagUnitDao.createUnit(d)
   }
   async getUnit(id: number) {
     return this.tagUnitDao.getUnit(id)
   }
   async updateUnit(id: number, p: Partial<Unit>) {
+    this.assertNotQuarantined()
     return this.tagUnitDao.updateUnit(id, p)
   }
   async deleteUnit(id: number) {
+    this.assertNotQuarantined()
     return this.tagUnitDao.deleteUnit(id)
   }
   async getUnitsForFile(id: number) {
     return this.tagUnitDao.getUnitsForFile(id)
   }
   async createFileUnitRelation(id: number, uid: number) {
+    this.assertNotQuarantined()
     return this.tagUnitDao.createFileUnitRelation(id, uid)
   }
   async getUnitsForPath(p: string) {
@@ -530,6 +593,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     force_reanalyze?: boolean
     meta?: Record<string, any>
   }): Promise<number> {
+    this.assertNotQuarantined()
     return this.queueDao.enqueueAnalysis(item)
   }
   enqueueAnalysisSync(item: {
@@ -541,6 +605,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     force_reanalyze?: boolean
     meta?: Record<string, any>
   }): number {
+    this.assertNotQuarantined()
     return this.queueDao.enqueueAnalysis(item)
   }
   updateAnalysisQueue(item: {
@@ -553,18 +618,23 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     task_type?: AnalysisTaskType
     filterTaskType?: AnalysisTaskType
   }) {
+    this.assertNotQuarantined()
     return this.queueDao.updateAnalysisQueue(item)
   }
   clearNonCompletedAnalysis() {
+    this.assertNotQuarantined()
     return this.queueDao.clearNonCompletedAnalysis()
   }
   clearPendingAnalysis(taskType?: AnalysisTaskType) {
+    this.assertNotQuarantined()
     return this.queueDao.clearPendingAnalysis(taskType)
   }
   retryFailedAnalysis(taskType?: AnalysisTaskType) {
+    this.assertNotQuarantined()
     return this.queueDao.retryFailedAnalysis(taskType)
   }
   deleteAnalysis(id: number) {
+    this.assertNotQuarantined()
     return this.queueDao.deleteAnalysis(id)
   }
 
@@ -572,17 +642,45 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     fileInfos: { filePath: string; stats: fs.Stats }[],
     workspaceId: number
   ): Promise<void> {
+    this.assertNotQuarantined()
     return addFilesFromPathsBatchImpl(this.getQueryProxyHost(), fileInfos, workspaceId)
   }
 
   // --- Misc Methods ---
+  getDbPath(): string {
+    return this.dbPath
+  }
+
+  async runPhaseBStorageOptimization(options?: {
+    forceIgnoreThrottle?: boolean
+  }): Promise<PhaseBVacuumResult> {
+    if (!this._db || !this.dbPath) {
+      return { executed: false, skippedReason: 'db_not_initialized' }
+    }
+    if (this.isQuarantined) {
+      return { executed: false, skippedReason: 'db_quarantined' }
+    }
+    return runPhaseBVacuum({
+      db: this._db,
+      dbPath: this.dbPath,
+      isIntegrityCheckRunning: () => this.isIntegrityCheckRunning,
+      acquireMaintenanceLock: () => this.acquireMaintenanceLock(),
+      releaseMaintenanceLock: () => this.releaseMaintenanceLock(),
+      releaseTaxonomyDb: targetPath =>
+        omniClient.releaseTaxonomyDb(targetPath, { force: true, throwOnError: true }),
+      forceIgnoreThrottle: options?.forceIgnoreThrottle
+    })
+  }
+
   async addFile(file: FileInfo) {
+    this.assertNotQuarantined()
     return this.addFileFromPath(file.path, '')
   }
   async isConnected() {
     return this._db !== null
   }
   async close() {
+    this.cancelScheduledFtsBodyBackfill()
     this.idleCheckpointHandle?.cancel()
     this.idleCheckpointHandle = null
     try {
@@ -635,6 +733,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 根据 ID 更新 workspace_files 的 status 状态
    */
   async updateFileStatus(fileId: number, status: number): Promise<void> {
+    this.assertNotQuarantined()
     return updateFileStatusImpl(this.getQueryProxyHost(), fileId, status)
   }
 
@@ -642,6 +741,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 根据路径更新 workspace_files 的 status 状态
    */
   async updateFileStatusByPath(filePath: string, status: number): Promise<void> {
+    this.assertNotQuarantined()
     return updateFileStatusByPathImpl(this.getQueryProxyHost(), filePath, status)
   }
 
@@ -665,6 +765,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       viaParentCode?: string
     }
   ): Promise<boolean> {
+    this.assertNotQuarantined()
     return deleteTagGloballyImpl(this.getQueryProxyHost(), dimensionId, tagName, options)
   }
 
@@ -674,6 +775,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   async batchApplyTags(
     operation: import('@firefly/types').BatchTagOperation
   ): Promise<import('@firefly/types').BatchTagResult> {
+    this.assertNotQuarantined()
     return batchApplyTagsImpl(this.getQueryProxyHost(), operation)
   }
 
@@ -764,7 +866,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     }>,
     locale?: string
   ): number {
-    if (!this._db) return 0
+    if (!this._db || this.isQuarantined) return 0
     try {
       return seedTagAliasesSingleTable(this._db, locale || this.currentLanguage || 'zh-CN', rows)
     } catch (error) {
@@ -841,6 +943,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 批量写入视频时序切片记录
    */
   insertVideoChunks(chunks: VideoChunkRecord[]): void {
+    this.assertNotQuarantined()
     this.ensureInitialized()
     this.fileDao!.insertVideoChunks(chunks)
   }
@@ -855,6 +958,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     startSec: number,
     endSec: number
   ): void {
+    this.assertNotQuarantined()
     this.ensureInitialized()
     this.fileDao!.replaceVideoChunksInRange(fileFingerprint, chunks, startSec, endSec)
   }
@@ -928,6 +1032,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 按指纹删除视频时序切片记录
    */
   deleteVideoChunks(fileFingerprint: string): void {
+    this.assertNotQuarantined()
     this.ensureInitialized()
     this.fileDao!.deleteVideoChunks(fileFingerprint)
   }
@@ -990,30 +1095,37 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   }
 
   upsertVideoSegment(segment: Parameters<FileDao['upsertVideoSegment']>[0]): void {
+    this.assertNotQuarantined()
     this.fileDao?.upsertVideoSegment(segment)
   }
 
   pruneVideoSegmentsFromIndex(fileId: string, fromSegmentIndex: number): number {
+    this.assertNotQuarantined()
     return this.fileDao?.pruneVideoSegmentsFromIndex(fileId, fromSegmentIndex) ?? 0
   }
 
   markVideoSegmentProcessing(fileId: string, segmentIndex: number): boolean {
+    this.assertNotQuarantined()
     return this.fileDao?.markVideoSegmentProcessing(fileId, segmentIndex) ?? false
   }
 
   markVideoSegmentFailedOrPending(fileId: string, segmentIndex: number, errorMsg: string): void {
+    this.assertNotQuarantined()
     this.fileDao?.markVideoSegmentFailedOrPending(fileId, segmentIndex, errorMsg)
   }
 
   markVideoSegmentTerminalFailed(fileId: string, segmentIndex: number, errorMsg: string): void {
+    this.assertNotQuarantined()
     this.fileDao?.markVideoSegmentTerminalFailed(fileId, segmentIndex, errorMsg)
   }
 
   rollbackVideoSegmentProcessing(fileId: string, segmentIndex: number): void {
+    if (this.isQuarantined) return
     this.fileDao?.rollbackVideoSegmentProcessing(fileId, segmentIndex)
   }
 
   resetEmptyCompletedVideoSegment(fileId: string, segmentIndex: number): boolean {
+    this.assertNotQuarantined()
     return this.fileDao?.resetEmptyCompletedVideoSegment(fileId, segmentIndex) ?? false
   }
 
@@ -1031,6 +1143,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       paramsHash?: string
     }
   ): void {
+    this.assertNotQuarantined()
     this.fileDao?.markVideoSegmentCompleted(fileId, segmentIndex, stats)
   }
 
@@ -1053,6 +1166,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     expectedFingerprint?: string | null
     markStateNonOk?: boolean
   }): { failureGeneration: number } {
+    this.assertNotQuarantined()
     if (!this.visualTaggerStateDao) {
       return { failureGeneration: 0 }
     }
@@ -1068,6 +1182,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     expectedFingerprint?: string | null
     markStateNonOk?: boolean
   }): { failureGeneration: number } {
+    this.assertNotQuarantined()
     if (!this.visualTaggerStateDao) {
       return { failureGeneration: 0 }
     }
@@ -1084,6 +1199,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     previousGeneration: number
     currentGeneration: number
   } {
+    this.assertNotQuarantined()
     if (!this.visualTaggerStateDao) {
       return {
         bumped: false,
@@ -1100,6 +1216,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   }
 
   incrementQueueRetryCount(id: number): number {
+    this.assertNotQuarantined()
     return this.queueDao?.incrementRetryCountSync(id) ?? 1
   }
 
@@ -1109,6 +1226,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     limit?: number
     includeNeedsAppUpdate?: boolean
   }): { requeuedQueueCount: number; requeuedSegmentCount: number } {
+    this.assertNotQuarantined()
     if (!this.visualTaggerStateDao) {
       return { requeuedQueueCount: 0, requeuedSegmentCount: 0 }
     }
@@ -1142,6 +1260,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     inputs: PreparedFileUpsertInput[],
     options: UpsertPreparedFilesBatchOptions
   ): Promise<UpsertPreparedFilesBatchResult> {
+    this.assertNotQuarantined()
     return upsertPreparedFilesBatchImpl(this.getQueryProxyHost(), inputs, options)
   }
 }

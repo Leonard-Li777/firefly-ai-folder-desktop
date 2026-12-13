@@ -72,6 +72,24 @@ import { AccessTimeBatchUpdater } from '.././access-time-batch-updater'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { getSchedulerService, type IdleTaskHandle } from '@pro/perf/scheduler'
+import {
+  FTS_BODY_REBUILD_CURSOR_KEY,
+  FTS_BODY_REBUILD_DONE_KEY,
+  healFtsBodyRebuildState,
+  isBodyFtsIndexReady,
+  isFilesBodyFtsContentless,
+  runFtsBodyBackfillSlice,
+  runFtsBodyIncrementalMerge,
+  swapFilesBodyFtsToContentless
+} from '../fts-body-upgrade'
+import {
+  confirmAndQuarantineCorruptDb,
+  handleRuntimeSqliteCorruptionError,
+  runAsyncDbQuickCheck,
+  type AsyncDbQuickCheckDeps,
+  type ConfirmQuarantineResult,
+  type QuickCheckOutcome
+} from '../dirty-exit-sentinel'
 
 /** [J-10] 空闲拼音回填所需的最小 DAO 接缝（便于单测注入，不拖入整个 FileDao） */
 export interface J10PinyinFileDao {
@@ -230,7 +248,7 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
           try {
             try {
               const { omniClient } = await import('../../../services/omni-client')
-              await omniClient.releaseTaxonomyDb(this.dbPath)
+              await omniClient.releaseTaxonomyDb(this.dbPath, { force: true })
             } catch (releaseErr) {
               logger.warn(
                 LogCategory.DATABASE_SERVICE,
@@ -255,6 +273,17 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         }
 
         this._db = new Database(this.dbPath)
+        // Spec §2.2 / Ticket 04: 空库（page_count === 0）必须在首次建表与 WAL 模式之前前置 auto_vacuum = INCREMENTAL
+        const initialPageCount = Number(this._db.pragma('page_count', { simple: true }) ?? 0)
+        if (initialPageCount === 0) {
+          this._db.pragma('auto_vacuum = INCREMENTAL')
+          const autoVacuumMode = Number(this._db.pragma('auto_vacuum', { simple: true }) ?? 0)
+          if (autoVacuumMode !== 2) {
+            throw new Error(
+              `新库设置 PRAGMA auto_vacuum = INCREMENTAL 失败: 实际值=${autoVacuumMode}`
+            )
+          }
+        }
         registerDatabaseFunctions(this._db)
         AccessTimeBatchUpdater.getInstance().setDbProvider(() => this._db)
         this.registerIgnoreFunction()
@@ -524,9 +553,375 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
           '检测到既有库缺失 dimension_tree_snapshots，已按创世 DDL 自愈补建'
         )
       }
+
+      // Spec §2.2 / Ticket 04: 检测 files_body_fts 无内容表状态并按需排期 V4.1.1 在线原子换表与断点回填
+      this.isBodyFtsContentless = isFilesBodyFtsContentless(this._db)
+      if (!this.isBodyFtsContentless) {
+        this.scheduleFtsBodyUpgradeAndBackfill()
+      } else {
+        const healState = healFtsBodyRebuildState(this._db)
+        if (healState.done === '0') {
+          this.scheduleFtsBodyBackfill()
+        } else {
+          try {
+            const vacPending = this._db
+              .prepare(`SELECT value FROM system_config WHERE key = 'fts_body_vacuum_pending'`)
+              .get() as { value?: string } | undefined
+            if (vacPending?.value === '1') {
+              this.schedulePhaseBAutoOptimization()
+            }
+          } catch {
+            // 忽略待收缩标记探查异常
+          }
+        }
+      }
     } catch (error) {
       logger.warn(LogCategory.DATABASE_SERVICE, '确保兼容表结构自愈失败:', error)
     }
+  }
+
+  /**
+   * 读路径可查询正文 FTS 索引是否已就绪（Spec §2.2）。
+   */
+  public isBodyIndexReady(): boolean {
+    return isBodyFtsIndexReady(this._db)
+  }
+
+  /**
+   * 触发正文 FTS 索引清空并重新走断点回填（供 Slice 3A fts_index_corrupt 独立修复与手动重建复用）。
+   */
+  public triggerFtsBodyRebuild(reason = 'manual'): boolean {
+    if (!this._db || this.isQuarantined) return false
+    if (!this.acquireMaintenanceLock()) {
+      logger.warn(
+        LogCategory.DATABASE_SERVICE,
+        `[FtsBodyUpgrade] 触发正文 FTS 重建跳过（维护锁被占用）: reason=${reason}`
+      )
+      return false
+    }
+    this.cancelScheduledFtsBodyBackfill()
+    try {
+      const db = this._db
+      db.transaction(() => {
+        if (this.isBodyFtsContentless) {
+          db.exec(`INSERT INTO files_body_fts(files_body_fts) VALUES('delete-all');`)
+        } else {
+          db.exec(`DELETE FROM files_body_fts;`)
+        }
+        const upsert = db.prepare(
+          `INSERT INTO system_config (key, value, updated_at)
+           VALUES (?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
+        )
+        upsert.run(FTS_BODY_REBUILD_CURSOR_KEY, '0')
+        upsert.run(FTS_BODY_REBUILD_DONE_KEY, '0')
+      })()
+    } finally {
+      this.releaseMaintenanceLock()
+    }
+    logger.info(
+      LogCategory.DATABASE_SERVICE,
+      `[FtsBodyUpgrade] 已清空 files_body_fts 并重置游标，排期后台重建: reason=${reason}`
+    )
+    this.scheduleFtsBodyBackfill()
+    return true
+  }
+
+  /**
+   * V4.1.1 存量库无条件排期至主窗口可交互后的首个空闲 tick 执行单事务原子换表（Spec §2.2）。
+   */
+  protected scheduleFtsBodyUpgradeAndBackfill(): void {
+    if (!this._db || this.ftsBodySwapHandle) return
+    const generation = this.ftsBodyBackfillGeneration
+    this.ftsBodySwapHandle = getSchedulerService().runWhenIdle(
+      'db:fts-body-v411-swap',
+      () => {
+        this.ftsBodySwapHandle = null
+        if (!this._db || this.isQuarantined || generation !== this.ftsBodyBackfillGeneration) return
+        // 前置确认分析队列无正在运行的写任务
+        try {
+          const activeRow = this._db
+            .prepare(`SELECT 1 FROM analysis_queue WHERE status = 'processing' LIMIT 1`)
+            .get()
+          if (activeRow) {
+            this.scheduleFtsBodyUpgradeAndBackfill()
+            return
+          }
+        } catch {
+          // 忽略队列探查异常，由维护锁兜底
+        }
+        if (!this.acquireMaintenanceLock()) {
+          this.scheduleFtsBodyUpgradeAndBackfill()
+          return
+        }
+        let swapResult: { swapped: boolean; isContentless: boolean; reason?: string }
+        try {
+          swapResult = swapFilesBodyFtsToContentless(this._db)
+          this.isBodyFtsContentless = swapResult.isContentless
+        } catch (err) {
+          logger.error(LogCategory.DATABASE_SERVICE, '[FtsBodyUpgrade] 原子换表失败:', err)
+          return
+        } finally {
+          this.releaseMaintenanceLock()
+        }
+        if (swapResult.isContentless && !isBodyFtsIndexReady(this._db)) {
+          this.scheduleFtsBodyBackfill()
+        }
+      },
+      { priority: 'startup-deferred' }
+    )
+  }
+
+  /**
+   * 后台空闲通道时间片断点回填（Spec §2.2）。
+   */
+  protected scheduleFtsBodyBackfill(): void {
+    if (!this._db || this.ftsBodyBackfillHandle || this.isQuarantined) return
+    const generation = this.ftsBodyBackfillGeneration
+    this.ftsBodyBackfillHandle = getSchedulerService().runWhenIdle(
+      'db:fts-body-backfill',
+      () => {
+        this.ftsBodyBackfillHandle = null
+        if (!this._db || this.isQuarantined || generation !== this.ftsBodyBackfillGeneration) return
+        if (!this.acquireMaintenanceLock()) {
+          this.scheduleFtsBodyBackfill()
+          return
+        }
+        let sliceRes: { completed: boolean }
+        try {
+          sliceRes = runFtsBodyBackfillSlice(this._db, {
+            transientFailCounts: this.ftsBodyTransientFailCounts
+          })
+          this.ftsBodyBackfillErrorRetries = 0
+        } catch (err) {
+          const code = String((err as any)?.code ?? '')
+          const msg = String((err as any)?.message ?? err ?? '')
+          const isLockErr =
+            code.startsWith('SQLITE_BUSY') ||
+            code.startsWith('SQLITE_LOCKED') ||
+            /SQLITE_BUSY|SQLITE_LOCKED|database is locked|database table is locked/i.test(msg)
+          logger.warn(LogCategory.DATABASE_SERVICE, '[FtsBodyUpgrade] 回填时间片执行异常:', err)
+          if (isLockErr && this.ftsBodyBackfillErrorRetries < 5) {
+            this.ftsBodyBackfillErrorRetries += 1
+            this.scheduleFtsBodyBackfill()
+          }
+          return
+        } finally {
+          this.releaseMaintenanceLock()
+        }
+        if (generation !== this.ftsBodyBackfillGeneration) return
+        if (!sliceRes.completed) {
+          this.scheduleFtsBodyBackfill()
+        } else {
+          this.scheduleFtsBodyIncrementalMerge()
+        }
+      },
+      { priority: 'normal' }
+    )
+  }
+
+  /**
+   * 回填完成后后台分步执行 FTS5 增量 merge（失败仅 warn，绝不重置 done）。
+   */
+  protected scheduleFtsBodyIncrementalMerge(): void {
+    if (!this._db || this.isQuarantined || this.ftsBodyMergeHandle) return
+    const generation = this.ftsBodyBackfillGeneration
+    this.ftsBodyMergeHandle = getSchedulerService().runWhenIdle(
+      'db:fts-body-merge',
+      () => {
+        this.ftsBodyMergeHandle = null
+        if (!this._db || this.isQuarantined || generation !== this.ftsBodyBackfillGeneration) return
+        if (this.isIntegrityCheckRunning) return
+        if (!this.acquireMaintenanceLock()) return
+        let res: { finished: boolean; failed: boolean }
+        try {
+          res = runFtsBodyIncrementalMerge(this._db, { pagesPerStep: 16, maxSteps: 8 })
+        } finally {
+          this.releaseMaintenanceLock()
+        }
+        if (!res.finished && !res.failed && generation === this.ftsBodyBackfillGeneration) {
+          this.scheduleFtsBodyIncrementalMerge()
+        } else if (generation === this.ftsBodyBackfillGeneration) {
+          this.schedulePhaseBAutoOptimization()
+        }
+      },
+      { priority: 'normal' }
+    )
+  }
+
+  /**
+   * 后台空闲自动触发 Phase B VACUUM（Spec §2.2：仅在系统空闲 >= 120s 且全部窗口最小化/隐藏时执行，由 runPhaseBVacuum 负责 24h 节流与安全门控）。
+   */
+  protected schedulePhaseBAutoOptimization(): void {
+    if (!this._db || this.isQuarantined || this.ftsBodyPhaseBVacuumHandle) return
+    const generation = this.ftsBodyBackfillGeneration
+    this.ftsBodyPhaseBVacuumHandle = getSchedulerService().runWhenIdle(
+      'db:fts-body-phase-b-vacuum',
+      async () => {
+        this.ftsBodyPhaseBVacuumHandle = null
+        if (!this._db || this.isQuarantined || this.isIntegrityCheckRunning) return
+        if (generation !== this.ftsBodyBackfillGeneration) return
+        let readyForAutoVacuum = false
+        try {
+          const { powerMonitor, BrowserWindow } = await import('electron')
+          const idleSec = powerMonitor?.getSystemIdleTime?.() ?? 0
+          const windows = BrowserWindow?.getAllWindows?.() ?? []
+          const anyActiveVisible = windows.some(
+            w => !w.isDestroyed() && w.isVisible() && !w.isMinimized()
+          )
+          readyForAutoVacuum = idleSec >= 120 && !anyActiveVisible
+        } catch {
+          return
+        }
+        if (!readyForAutoVacuum) {
+          // 窗口仍活跃或空闲不足：5 分钟后 unref 重探，不阻断进程退出
+          if (!this.ftsBodyPhaseBRetryTimer) {
+            this.ftsBodyPhaseBRetryTimer = setTimeout(() => {
+              this.ftsBodyPhaseBRetryTimer = null
+              this.schedulePhaseBAutoOptimization()
+            }, 5 * 60_000)
+            this.ftsBodyPhaseBRetryTimer.unref?.()
+          }
+          return
+        }
+        try {
+          await (this as any).runPhaseBStorageOptimization?.()
+        } catch (err) {
+          logger.warn(LogCategory.DATABASE_SERVICE, '[FtsBodyUpgrade] 自动 Phase B 收缩异常:', err)
+        }
+      },
+      { priority: 'normal' }
+    )
+  }
+
+  /**
+   * 构造异步主库体检依赖包（供脏退出 15s 延迟体检、运行期反应式钩子、设置页手动深度诊断统一复用，Spec §2.3）。
+   */
+  public buildAsyncQuickCheckDeps(userDataDir?: string): AsyncDbQuickCheckDeps | null {
+    if (!this._db || !this.dbPath || this.dbPath === ':memory:') return null
+    let resolvedUserData = userDataDir
+    if (!resolvedUserData) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { app } = require('electron') as typeof import('electron')
+        resolvedUserData = app?.getPath?.('userData')
+      } catch {
+        resolvedUserData = path.dirname(this.dbPath)
+      }
+    }
+    const dbRef = this._db
+    return {
+      dbPath: this.dbPath,
+      userDataDir: resolvedUserData || path.dirname(this.dbPath),
+      isGenesisComplete: () => {
+        try {
+          const row = dbRef
+            .prepare(`SELECT value FROM system_config WHERE key = 'genesis_complete'`)
+            .get() as { value?: string } | undefined
+          return row?.value === '1'
+        } catch {
+          return false
+        }
+      },
+      setIntegrityCheckRunning: running => {
+        this.isIntegrityCheckRunning = running
+      },
+      quickCheckDb: targetPath => omniClient.quickCheckDb(targetPath),
+      triggerFtsBodyRebuild: reason => this.triggerFtsBodyRebuild(reason),
+      setQuarantined: quarantined => {
+        this.isQuarantined = quarantined
+      },
+      setOmniQuarantineDispatchBlocked: blocked => {
+        omniClient.setQuarantineDispatchBlocked(blocked)
+      },
+      releaseTaxonomyDb: targetPath => omniClient.releaseTaxonomyDb(targetPath, { force: true }),
+      pauseAnalysisQueue: async () => {
+        try {
+          const { analysisQueueService } = await import('../../analysis-queue-service')
+          analysisQueueService?.pause?.()
+        } catch (err) {
+          logger.warn(LogCategory.DATABASE_SERVICE, '[DirtyExitSentinel] 暂停分析队列失败:', err)
+        }
+      },
+      notifyRepairRequired: async detail => {
+        await this.notifyFrontend(
+          'error',
+          t('检测到本地数据库损坏，已进入只读保护模式，请确认后隔离修复并重启'),
+          true,
+          'db-corrupt-quarantine'
+        )
+        try {
+          const { BrowserWindow } = await import('electron')
+          for (const win of BrowserWindow.getAllWindows()) {
+            if (!win.isDestroyed()) {
+              win.webContents.send('database:quarantined', {
+                code: 'DB_QUARANTINED',
+                repairHint: 'restart_or_restore',
+                detail
+              })
+            }
+          }
+        } catch {
+          // 忽略无窗口场景
+        }
+      }
+    }
+  }
+
+  /**
+   * 设置页手动深度诊断统一入口（复用同一 Omni 异步体检通道）。
+   */
+  public async runDeepIntegrityCheck(): Promise<QuickCheckOutcome | null> {
+    const deps = this.buildAsyncQuickCheckDeps()
+    if (!deps) return null
+    return runAsyncDbQuickCheck(deps)
+  }
+
+  /**
+   * 运行期常规读写捕获 SQLITE_CORRUPT / SQLITE_NOTADB 时的反应式异步核验钩子。
+   */
+  public reportRuntimeCorruption(err: unknown): Promise<QuickCheckOutcome> | null {
+    const deps = this.buildAsyncQuickCheckDeps()
+    if (!deps) return null
+    return handleRuntimeSqliteCorruptionError(err, deps)
+  }
+
+  /**
+   * 用户确认损坏修复后的零 EBUSY 隔离与封顶重启闭环（Spec §2.3 / Ticket 05）。
+   */
+  public async confirmQuarantineAndRelaunch(
+    userDataDir?: string
+  ): Promise<ConfirmQuarantineResult | null> {
+    if (!this.dbPath || this.dbPath === ':memory:') return null
+    let resolvedUserData = userDataDir
+    if (!resolvedUserData) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { app } = require('electron') as typeof import('electron')
+        resolvedUserData = app?.getPath?.('userData')
+      } catch {
+        resolvedUserData = path.dirname(this.dbPath)
+      }
+    }
+    return confirmAndQuarantineCorruptDb({
+      dbPath: this.dbPath,
+      userDataDir: resolvedUserData || path.dirname(this.dbPath),
+      releaseTaxonomyDb: targetPath =>
+        omniClient.releaseTaxonomyDb(targetPath, { force: true, throwOnError: true }),
+      stopOmniService: async () => {
+        const { omniService } = await import('../../system/omni-service')
+        await omniService.stop()
+      },
+      closeDatabase: async () => {
+        await (this as any).close()
+      },
+      relaunchApp: () => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { executeSingleFlightRelaunch } =
+          require('../../../main/region-lifecycle') as typeof import('../../../main/region-lifecycle')
+        executeSingleFlightRelaunch()
+      }
+    })
   }
 
   /**

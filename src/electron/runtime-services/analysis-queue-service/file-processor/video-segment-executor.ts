@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import { t } from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
+import { processReaper } from '../../../main/process-reaper'
 import {
   OmniPerceptionHttpError,
   type OmniPerceptionOptions
@@ -165,6 +166,14 @@ export async function executeSingleVideoSegment(
   }
 
   try {
+    if (processReaper.isQuittingState()) {
+      logger.debug(
+        LogCategory.ANALYSIS_QUEUE,
+        `[视频补全] 应用正在退出，短路跳过切片 ${segmentIndex} 感知请求: ${filePath}`
+      )
+      deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
+      return { outcome: 'skipped', frameCount: 0, reason: 'quitting' }
+    }
     // 4. 纯 Stage 2 视觉感知（强制禁 ASR、禁文本分析、禁缩略图、禁 5W），并接入预算降级状态机
     const perceiveOutcome = await runVideoPerceiveWithDegradedRetry(
       () =>
@@ -192,9 +201,15 @@ export async function executeSingleVideoSegment(
       }
     )
 
-    if (perceiveOutcome.aborted || signal?.aborted) {
+    if (perceiveOutcome.aborted || signal?.aborted || processReaper.isQuittingState()) {
       deps.databaseService.rollbackVideoSegmentProcessing(fileFingerprint, segmentIndex)
-      return { outcome: 'aborted', frameCount: 0, reason: 'aborted after perceive' }
+      return {
+        outcome: 'aborted',
+        frameCount: 0,
+        reason: processReaper.isQuittingState()
+          ? 'quitting after perceive'
+          : 'aborted after perceive'
+      }
     }
 
     if (perceiveOutcome.degradedRecord) {

@@ -1,5 +1,6 @@
 import { LogCategory, logger } from '@firefly/shared'
 import { OmniPerceptionHttpError, omniService } from './omni-service'
+import { processReaper } from '../../main/process-reaper'
 
 export interface AnydocAsset {
   path: string
@@ -46,6 +47,13 @@ export class AnydocService {
     filePath: string,
     options?: import('./omni-service').OmniExtractOptions
   ): Promise<AnydocResult> {
+    if (processReaper.isQuittingState()) {
+      logger.debug(
+        LogCategory.ANALYSIS_QUEUE,
+        `[AnydocService] 应用正在退出，短路 extract: ${filePath}`
+      )
+      return { content: '', assets: [] }
+    }
     try {
       const omniData = await omniService.extract(filePath, options)
       const rawContent = omniData?.markdown_content || ''
@@ -58,11 +66,19 @@ export class AnydocService {
         benchmark: omniData?.benchmark
       }
     } catch (error: any) {
-      logger.warn(
-        LogCategory.ANALYSIS_QUEUE,
-        `[AnydocService] 提取异常 (${filePath}):`,
-        error?.message || error
-      )
+      if (processReaper.isQuittingState()) {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[AnydocService] 退出期忽略提取中断 (${filePath}):`,
+          error?.message || error
+        )
+      } else {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[AnydocService] 提取异常 (${filePath}):`,
+          error?.message || error
+        )
+      }
       return {
         content: '',
         assets: []
@@ -78,7 +94,7 @@ export class AnydocService {
     filePath: string,
     options?: import('./omni-service').OmniPerceptionOptions
   ): Promise<AnydocResult> {
-    if (options?.signal?.aborted) {
+    if (options?.signal?.aborted || processReaper.isQuittingState()) {
       return {
         content: '',
         assets: []
@@ -113,8 +129,8 @@ export class AnydocService {
             : {})
         }
       }
-      // 主动取消（如后台待补切片为新入队视频让路）直接返回空结果，不触发无意义的 /api/extract 回退与误导告警
-      if (options?.signal?.aborted) {
+      // 主动取消或应用退出期直接返回空结果，不触发无意义的 /api/extract 回退与误导告警
+      if (options?.signal?.aborted || processReaper.isQuittingState()) {
         return {
           content: '',
           assets: []
@@ -128,7 +144,7 @@ export class AnydocService {
         `[AnydocService] 原生多模态感知返回空（引擎未就绪/推理失败），回退基础提取；视频将无法产出视觉切片: ${filePath}`
       )
     } catch (error: any) {
-      if (options?.signal?.aborted) {
+      if (options?.signal?.aborted || processReaper.isQuittingState()) {
         return {
           content: '',
           assets: []

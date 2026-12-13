@@ -5,6 +5,10 @@ import {
   ERR_DATABASE_NOT_READY,
   ERR_DB_PROBE_FAILED
 } from '../../runtime-services/database/region-db-probe'
+import {
+  DatabaseQuarantinedError,
+  DB_QUARANTINED_CODE
+} from '../../runtime-services/database/database-service/shared'
 
 export interface IpcMainLike {
   handle(
@@ -17,12 +21,14 @@ export interface SafeIpcErrorEnvelope {
   ok: false
   code: string
   message?: string
+  repairHint?: string
 }
 
 const STRUCTURED_ERROR_CODES = new Set<string>([
   ERR_DATABASE_NOT_READY,
   ERR_REGION_UNRESOLVED,
   ERR_DB_PROBE_FAILED,
+  DB_QUARANTINED_CODE,
   'ERR_QUITTING'
 ])
 
@@ -43,21 +49,27 @@ export function registerSafeIpcHandler<TArgs extends any[], TResult>(
       const code =
         err instanceof DatabaseNotReadyError
           ? ERR_DATABASE_NOT_READY
-          : typeof err?.code === 'string' && STRUCTURED_ERROR_CODES.has(err.code)
-            ? err.code
-            : typeof err?.message === 'string' && err.message.includes(ERR_REGION_UNRESOLVED)
-              ? ERR_REGION_UNRESOLVED
-              : null
+          : err instanceof DatabaseQuarantinedError
+            ? DB_QUARANTINED_CODE
+            : typeof err?.code === 'string' && STRUCTURED_ERROR_CODES.has(err.code)
+              ? err.code
+              : typeof err?.message === 'string' && err.message.includes(ERR_REGION_UNRESOLVED)
+                ? ERR_REGION_UNRESOLVED
+                : null
 
       if (code) {
         logger.warn(
           LogCategory.MAIN,
           `[SafeIpcHandler] 通道 ${channel} 返回结构化门控错误 (${code}): ${err?.message || err}`
         )
+        if (err instanceof DatabaseQuarantinedError) {
+          return err.toIpcError()
+        }
         const envelope: SafeIpcErrorEnvelope = {
           ok: false,
           code,
-          message: typeof err?.message === 'string' ? err.message : undefined
+          message: typeof err?.message === 'string' ? err.message : undefined,
+          ...(typeof err?.repairHint === 'string' ? { repairHint: err.repairHint } : {})
         }
         return envelope
       }

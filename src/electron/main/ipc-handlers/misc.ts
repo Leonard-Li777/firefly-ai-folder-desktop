@@ -46,6 +46,7 @@ import {
 } from '@pro/perf/startup-timeline'
 import { getDistributionUpdatePolicy } from '../../runtime-services/system/distribution-channel'
 import { MS_STORE_PDP_URI, MS_STORE_WEB_URL } from '../../../shared/types/update-state'
+import { registerSafeIpcHandler } from './safe-ipc-handler'
 
 /**
  * 校验 open-external 允许放行的外部链接：
@@ -880,6 +881,20 @@ export function registerMiscIPCHandlers() {
 
   // 本地推理引擎已外置为 Tier 2 独立应用（firefly-ai-engine），
   // 引擎状态由 engine-bridge IPC（engine-bridge/*）暴露给渲染层。
+
+  // Spec §2.2 / §2.3（Ticket 04 & 05）：主库正文 FTS 就绪态、手动存储优化、深度诊断与损坏隔离重启生产 IPC
+  registerSafeIpcHandler('database:get-body-index-ready', () => {
+    return { bodyIndexReady: databaseService.isBodyIndexReady() }
+  })
+  registerSafeIpcHandler('database:run-storage-optimization', async () => {
+    return await databaseService.runPhaseBStorageOptimization({ forceIgnoreThrottle: true })
+  })
+  registerSafeIpcHandler('database:run-deep-integrity-check', async () => {
+    return await databaseService.runDeepIntegrityCheck()
+  })
+  registerSafeIpcHandler('database:confirm-quarantine-relaunch', async () => {
+    return await databaseService.confirmQuarantineAndRelaunch()
+  })
 
   if (
     !app.isPackaged ||

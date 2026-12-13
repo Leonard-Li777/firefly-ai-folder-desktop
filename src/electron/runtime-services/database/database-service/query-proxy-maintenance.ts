@@ -5,6 +5,12 @@ import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignor
 import type { IIgnoreRule } from '@firefly/types/settings-types'
 import { getSchedulerService } from '@pro/perf/scheduler'
 import type { DatabaseQueryProxyHost, IdleCheckpointRecord } from './query-proxy-host'
+import {
+  FTS_BODY_REBUILD_CURSOR_KEY,
+  FTS_BODY_REBUILD_DONE_KEY,
+  FTS_BODY_VACUUM_PENDING_KEY,
+  runIncrementalVacuumIfNeeded
+} from '../fts-body-upgrade'
 
 export async function resetWorkspaceDirectoryAnalysis(
   host: DatabaseQueryProxyHost,
@@ -166,9 +172,9 @@ export async function resetWorkspaceDirectoryAnalysis(
 
         // [RV-03] 清理 file_video_segments：防止切片 completed 状态残留导致重置后调度器跳过重新分析
         // 注：file_video_segments 创世 DDL 外键列名为 file_fingerprint (REFERENCES files(file_fingerprint))
-        db.prepare(`DELETE FROM file_video_segments WHERE file_fingerprint IN (${placeholders})`).run(
-          ...batch
-        )
+        db.prepare(
+          `DELETE FROM file_video_segments WHERE file_fingerprint IN (${placeholders})`
+        ).run(...batch)
 
         // 清理视频分块记录，确保再次分析时切片重新计算
         db.prepare(`DELETE FROM file_video_chunks WHERE file_fingerprint IN (${placeholders})`).run(
@@ -304,8 +310,19 @@ export function runIdleCheckpointNow(host: DatabaseQueryProxyHost, reason: strin
       at: Date.now()
     }
     host.setLastIdleCheckpointRecord(record)
-    // 低频 optimize：批量尾段不做全表段合并，避免把空闲片撑爆 50ms 预算
-    if (host.incrementIdleCheckpointCount() % 10 === 0) db.pragma('optimize')
+    // 低频 optimize：批量尾段不做全表段合并，避免把空闲片撑爆 50ms 预算；后台体检进行中延后 optimize
+    if (!host.isIntegrityCheckRunning && host.incrementIdleCheckpointCount() % 10 === 0) {
+      db.pragma('optimize')
+    }
+    // Spec §2.2 常态增量回收：空闲且未体检/未熔断时检查 freelist 占比并按 500 页分片回收
+    if (!host.isIntegrityCheckRunning && !host.isQuarantined) {
+      runIncrementalVacuumIfNeeded(db, {
+        isIntegrityCheckRunning: () => Boolean(host.isIntegrityCheckRunning),
+        acquireMaintenanceLock: () =>
+          host.acquireMaintenanceLock ? host.acquireMaintenanceLock() : true,
+        releaseMaintenanceLock: () => host.releaseMaintenanceLock?.()
+      })
+    }
     logger.debug(LogCategory.DATABASE_SERVICE, '空闲 WAL checkpoint 完成 (PASSIVE)', {
       reason,
       result: record
@@ -336,8 +353,17 @@ export async function checkpointBeforeClose(host: DatabaseQueryProxyHost): Promi
 }
 
 export async function resetAllAnalysisData(host: DatabaseQueryProxyHost): Promise<void> {
+  host.assertNotQuarantined?.()
   const db = host.db
   if (!db) throw new Error('数据库未初始化')
+
+  // Spec §2.2 / Ticket 04: 先获取 isMaintenanceLocked 再取消在途回填排期，防获取锁失败时误取消既有排期
+  const lockAcquired = host.acquireMaintenanceLock ? host.acquireMaintenanceLock() : true
+  if (!lockAcquired) {
+    throw new Error('数据库维护任务进行中，请稍后重试重置操作')
+  }
+  host.cancelScheduledFtsBodyBackfill?.()
+
   try {
     host.clearDimensionsCache()
     db.transaction(() => {
@@ -354,6 +380,21 @@ export async function resetAllAnalysisData(host: DatabaseQueryProxyHost): Promis
       db.prepare('DELETE FROM analysis_queue').run()
       db.prepare('DELETE FROM dimension_tree_snapshots').run()
       db.prepare('DELETE FROM pan_cluster_snapshots').run()
+
+      // Spec §2.2 / Ticket 04: 按 isBodyFtsContentless 双分支清空 files_body_fts，杜绝无内容表 DELETE 抛错
+      if (host.isBodyFtsContentless) {
+        db.exec(`INSERT INTO files_body_fts(files_body_fts) VALUES('delete-all');`)
+      } else {
+        db.exec(`DELETE FROM files_body_fts;`)
+      }
+      const upsertCfg = db.prepare(
+        `INSERT INTO system_config (key, value, updated_at)
+         VALUES (?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`
+      )
+      upsertCfg.run(FTS_BODY_REBUILD_CURSOR_KEY, '0')
+      upsertCfg.run(FTS_BODY_REBUILD_DONE_KEY, '1')
+      upsertCfg.run(FTS_BODY_VACUUM_PENDING_KEY, '1')
       // Spec §3.3 铁律：清空分析数据仅重置文件业务状态，坚决不删除 file_video_chunks，保护切片时序与向量资产
     })()
     // [DB-15] 全量重置是大事务尾段，收尾 checkpoint 走空闲通道
@@ -362,6 +403,8 @@ export async function resetAllAnalysisData(host: DatabaseQueryProxyHost): Promis
   } catch (error) {
     logger.error(LogCategory.DATABASE_SERVICE, t('重置所有AI分析数据失败'), { error })
     throw error
+  } finally {
+    host.releaseMaintenanceLock?.()
   }
 }
 

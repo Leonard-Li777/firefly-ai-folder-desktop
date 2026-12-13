@@ -60,6 +60,36 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { AccessTimeBatchUpdater } from '.././access-time-batch-updater'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import { ConfigDbManager } from '../../config/config-db-manager'
+import type { IdleTaskHandle } from '@pro/perf/scheduler'
+
+export const DB_QUARANTINED_CODE = 'DB_QUARANTINED' as const
+
+/**
+ * 主库核心表被异步体检确认为损坏并置位 `isQuarantined` 后，所有写入口抛出的强类型熔断错误（Spec §2.3 / §3.2）。
+ */
+export class DatabaseQuarantinedError extends Error {
+  public readonly code = DB_QUARANTINED_CODE
+  public readonly repairHint = 'restart_or_restore' as const
+
+  constructor(message = '本地主库检测到损坏，已进入只读保护模式，请重启或恢复数据库') {
+    super(message)
+    this.name = 'DatabaseQuarantinedError'
+  }
+
+  toIpcError(): {
+    ok: false
+    code: typeof DB_QUARANTINED_CODE
+    message: string
+    repairHint: 'restart_or_restore'
+  } {
+    return {
+      ok: false,
+      code: this.code,
+      message: this.message,
+      repairHint: this.repairHint
+    }
+  }
+}
 
 /**
  * 数据库服务 Facade
@@ -68,6 +98,66 @@ import { ConfigDbManager } from '../../config/config-db-manager'
 export abstract class DatabaseSharedBase {
   protected _db: Database.Database | null = null
   protected dbPath: string
+
+  /** 写入维护互斥锁（换表 / 回填 / VACUUM / resetAllAnalysisData 共用，统一 try/finally 释放，Spec §3.2） */
+  public isMaintenanceLocked = false
+  /** 后台只读体检租约标志（仅延后 VACUUM/optimize/TRUNCATE，严禁阻断正常 WAL 写入，Spec §3.2） */
+  public isIntegrityCheckRunning = false
+  /** 主库核心损坏写熔断标志（置位后写入口抛 DatabaseQuarantinedError、读放行，Spec §3.2） */
+  public isQuarantined = false
+  /** 当前连接的 files_body_fts 是否已为 content='', contentless_delete=1 无内容可删表 */
+  public isBodyFtsContentless = false
+
+  protected ftsBodySwapHandle: IdleTaskHandle | null = null
+  protected ftsBodyBackfillHandle: IdleTaskHandle | null = null
+  protected ftsBodyMergeHandle: IdleTaskHandle | null = null
+  protected ftsBodyPhaseBVacuumHandle: IdleTaskHandle | null = null
+  protected ftsBodyPhaseBRetryTimer: NodeJS.Timeout | null = null
+  protected ftsBodyBackfillGeneration = 0
+  protected ftsBodyBackfillErrorRetries = 0
+  protected ftsBodyTransientFailCounts = new Map<number, number>()
+
+  public acquireMaintenanceLock(): boolean {
+    if (this.isMaintenanceLocked) return false
+    this.isMaintenanceLocked = true
+    return true
+  }
+
+  public releaseMaintenanceLock(): void {
+    this.isMaintenanceLocked = false
+  }
+
+  public assertNotQuarantined(): void {
+    if (this.isQuarantined) {
+      throw new DatabaseQuarantinedError()
+    }
+  }
+
+  public cancelScheduledFtsBodyBackfill(): void {
+    this.ftsBodyBackfillGeneration += 1
+    if (this.ftsBodySwapHandle) {
+      this.ftsBodySwapHandle.cancel()
+      this.ftsBodySwapHandle = null
+    }
+    if (this.ftsBodyBackfillHandle) {
+      this.ftsBodyBackfillHandle.cancel()
+      this.ftsBodyBackfillHandle = null
+    }
+    if (this.ftsBodyMergeHandle) {
+      this.ftsBodyMergeHandle.cancel()
+      this.ftsBodyMergeHandle = null
+    }
+    if (this.ftsBodyPhaseBVacuumHandle) {
+      this.ftsBodyPhaseBVacuumHandle.cancel()
+      this.ftsBodyPhaseBVacuumHandle = null
+    }
+    if (this.ftsBodyPhaseBRetryTimer) {
+      clearTimeout(this.ftsBodyPhaseBRetryTimer)
+      this.ftsBodyPhaseBRetryTimer = null
+    }
+    this.ftsBodyBackfillErrorRetries = 0
+    this.ftsBodyTransientFailCounts.clear()
+  }
 
   protected workspaceDao!: WorkspaceDao
   protected fileDao!: FileDao

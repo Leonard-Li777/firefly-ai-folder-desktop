@@ -16,7 +16,15 @@ export interface IdleCheckpointRecord {
  */
 export interface DatabaseQueryProxyHost {
   readonly db: Database.Database | null
+  readonly dbPath?: string
   readonly currentLanguage: string
+  readonly isBodyFtsContentless?: boolean
+  readonly isIntegrityCheckRunning?: boolean
+  readonly isQuarantined?: boolean
+  acquireMaintenanceLock?: () => boolean
+  releaseMaintenanceLock?: () => void
+  cancelScheduledFtsBodyBackfill?: () => void
+  assertNotQuarantined?: () => void
   addDirectory(dirPath: string, existingWorkspaceId?: number): Promise<number>
   findRootWorkspaceDirectory(p: string): Promise<{ id?: number } | null>
   clearDimensionsCache(): void

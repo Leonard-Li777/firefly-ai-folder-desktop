@@ -64,6 +64,7 @@ export interface LocalMediaProtocolDeps {
   getAppResourceDir?: () => string
   isDev?: boolean
   isDatabaseGateReady?: () => boolean
+  tryEnsureInitialized?: () => boolean
 }
 
 export class LocalMediaProtocolService {
@@ -85,7 +86,26 @@ export class LocalMediaProtocolService {
     return LocalMediaProtocolService.instance
   }
 
+  private isDbReadyForWhitelist(): boolean {
+    const gateReady = this.deps.isDatabaseGateReady
+      ? this.deps.isDatabaseGateReady()
+      : isDatabaseGateReady()
+    if (!gateReady) {
+      return false
+    }
+    if (this.deps.tryEnsureInitialized) {
+      return this.deps.tryEnsureInitialized()
+    }
+    if (this.deps.getWorkspacePaths) {
+      return true
+    }
+    return databaseService.tryEnsureInitialized()
+  }
+
   private async fetchWorkspacePaths(): Promise<string[]> {
+    if (!this.isDbReadyForWhitelist()) {
+      return []
+    }
     if (this.deps.getWorkspacePaths) {
       return this.deps.getWorkspacePaths()
     }
@@ -104,20 +124,17 @@ export class LocalMediaProtocolService {
   }
 
   public refreshWhitelist(): Promise<void> {
-    const gateReady = this.deps.isDatabaseGateReady
-      ? this.deps.isDatabaseGateReady()
-      : isDatabaseGateReady()
-    if (!gateReady) {
+    if (!this.isDbReadyForWhitelist()) {
       if (!this.dbGateSkipLogged) {
         this.dbGateSkipLogged = true
         logger.info(
           LogCategory.MAIN,
-          '[LocalMediaProtocolService] 数据库门控尚未就绪，暂缓加载工作区白名单'
+          '[LocalMediaProtocolService] 数据库门控或实例尚未就绪，暂缓加载工作区白名单'
         )
       } else {
         logger.debug(
           LogCategory.MAIN,
-          '[LocalMediaProtocolService] 数据库门控尚未就绪，跳过工作区白名单刷新'
+          '[LocalMediaProtocolService] 数据库门控或实例尚未就绪，跳过工作区白名单刷新'
         )
       }
       return Promise.resolve()
@@ -335,6 +352,19 @@ export class LocalMediaProtocolService {
       const afterWhitelistMs = Date.now()
 
       if (!allowed) {
+        if (!this.isDbReadyForWhitelist()) {
+          return new Response('Database not ready', {
+            status: 503,
+            headers: buildCorsHeaders(
+              request,
+              {
+                'Cache-Control': 'no-store',
+                'Retry-After': '1'
+              },
+              isDev
+            )
+          })
+        }
         logger.warn(
           LogCategory.MAIN,
           `[LocalMediaProtocolService] 拦截白名单外媒体访问: ${resolvedTarget} (real=${realTarget})`
