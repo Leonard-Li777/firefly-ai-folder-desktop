@@ -1123,15 +1123,21 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           const nextInstalledKey = installedBackends.join(',')
           this.lastEngineListInstalledKey = nextInstalledKey
 
-          // 当已安装引擎集合未发生任何变化且正处于 422 no_engine_installed 冷却窗内（即已安装引擎全部不合规），
-          // 严禁清冷却或触发 explicit 拉起，杜绝 422 <-> /api/engine/list 振荡死循环。
+          // 当已安装引擎集合未发生任何变化且曾触发 422 no_engine_installed（已安装引擎全部不合规）时：
+          // - 冷却窗内（含首次列表尚未记录 prevInstalledKey 的窗口）严禁清冷却或拉起，杜绝 422 <-> 列表振荡；
+          // - 冷却到期后若已确认集合仍未变化（prevInstalledKey === nextInstalledKey），同样禁止由列表轮询主动清错/拉起，
+          //   避免每 60s 错误态闪烁，到期按需探测统一由 checkEngineMissingBeforeImplicitStart 承接。
           const engineInstalledChanged =
             prevInstalledKey !== null && prevInstalledKey !== nextInstalledKey
           const isInMissingCooldown =
             this.engineMissingAt != null &&
             isEngineMissingCooldownActive(this.engineMissingAt, Date.now())
+          const shouldSuppressUnchangedNonCompliant =
+            hasAnyInstalled &&
+            !engineInstalledChanged &&
+            (isInMissingCooldown || (this.engineMissingAt != null && prevInstalledKey !== null))
 
-          if (!(hasAnyInstalled && isInMissingCooldown && !engineInstalledChanged)) {
+          if (!shouldSuppressUnchangedNonCompliant) {
             this.hasInstalledEngines = hasAnyInstalled
             // 引擎从未安装（false）变为已安装（true），或冷却期间新增安装了可用引擎：
             // 清除旧的未安装错误并自动拉起推理服务，覆盖 stopped 与 error 两种前态
