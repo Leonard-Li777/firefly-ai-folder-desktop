@@ -69,19 +69,6 @@ const resolveNodeModule = (moduleName: string): string => {
   return resolve(__dirname, `../../node_modules/${moduleName}`)
 }
 
-// @testing-library/react 位于 monorepo 根 node_modules，以 CJS require('react-dom/client') 加载；
-// 若 apps/desktop/node_modules 也存在独立物理副本（非软链），优先对齐到与 @testing-library/react 同源的 React，
-// 避免双 React 实例触发 Invalid hook call。
-const resolveReactModule = (moduleName: string): string => {
-  const rootTestingLib = resolve(__dirname, '../../node_modules/@testing-library/react')
-  const localTestingLib = resolve(__dirname, 'node_modules/@testing-library/react')
-  const rootMod = resolve(__dirname, `../../node_modules/${moduleName}`)
-  if (!existsSync(localTestingLib) && existsSync(rootTestingLib) && existsSync(rootMod)) {
-    return rootMod
-  }
-  return resolveNodeModule(moduleName)
-}
-
 export default defineConfig({
   server: {
     fs: {
@@ -224,8 +211,8 @@ export default defineConfig({
       '@desktop-tests': resolve(__dirname, 'pro/tests'),
       '@app/languages': resolve(__dirname, 'src/languages'),
       '@app/electron': resolve(__dirname, 'src/electron'),
-      react: resolveReactModule('react'),
-      'react-dom': resolveReactModule('react-dom'),
+      react: resolveNodeModule('react'),
+      'react-dom': resolveNodeModule('react-dom'),
       events: resolveNodeModule('events')
     }
   }

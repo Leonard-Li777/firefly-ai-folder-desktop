@@ -23,6 +23,46 @@
 import '@testing-library/jest-dom'
 import { vi } from 'vitest'
 
+// 强制 monorepo 根 node_modules 中的测试库（如 @testing-library/react）与 apps/desktop 共享同一份 react / react-dom 实例，
+// 防止 node-linker=hoisted 下同时存在根与子包双份物理副本导致 Invalid hook call。
+if (typeof process !== 'undefined') {
+  try {
+    const Module = require('module')
+    const path = require('path')
+    const desktopPkgPath = path.resolve(__dirname, '../package.json')
+    const desktopRequire = Module.createRequire(desktopPkgPath)
+    const origResolveFilename = Module._resolveFilename
+    if (
+      typeof origResolveFilename === 'function' &&
+      !(origResolveFilename as any).__fireflyReactDeduped
+    ) {
+      const patched = function (
+        this: any,
+        request: string,
+        parent: any,
+        isMain: boolean,
+        options: any
+      ) {
+        if (
+          request === 'react' ||
+          request.startsWith('react/') ||
+          request === 'react-dom' ||
+          request.startsWith('react-dom/')
+        ) {
+          try {
+            return desktopRequire.resolve(request)
+          } catch {
+            // fallback to original resolution
+          }
+        }
+        return origResolveFilename.call(this, request, parent, isMain, options)
+      }
+      ;(patched as any).__fireflyReactDeduped = true
+      Module._resolveFilename = patched
+    }
+  } catch {}
+}
+
 // 全局变量设置
 ;(globalThis as unknown as { vi: typeof vi }).vi = vi
 ;(globalThis as any).__APP_VERSION__ = '2.2.0'
@@ -80,5 +120,3 @@ if (typeof process !== 'undefined') {
     }
   })
 }
-
-
