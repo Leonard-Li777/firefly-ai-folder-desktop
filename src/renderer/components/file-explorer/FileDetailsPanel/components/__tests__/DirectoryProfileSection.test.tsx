@@ -367,19 +367,28 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     const saveButtons = screen.getAllByRole('button', { name: '保存' })
     const templateSaveBtn = saveButtons[0]
 
-    // 1. 输入未知维度或具体标签值（非 dimension） -> toast.error 且绝不调用保存
+    // 1. 输入未知维度或具体标签值（非 dimension） -> 透传主进程查 tag_aliases DB 校验，主进程拒绝后 toast.error
+    mockUpdateDirectoryContextAnalysis.mockRejectedValueOnce(
+      new Error('TEMPLATE_UNKNOWN_TAG_DIMENSION')
+    )
     fireEvent.change(templateInput, { target: { value: '[{TAG:不存在维度}]{SMART_NAME}' } })
     fireEvent.click(templateSaveBtn)
 
-    expect(toast.error).toHaveBeenCalled()
-    expect(mockUpdateDirectoryContextAnalysis).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalled()
+    })
 
     vi.mocked(toast.error).mockClear()
+    mockUpdateDirectoryContextAnalysis.mockRejectedValueOnce(
+      new Error('TEMPLATE_UNKNOWN_TAG_DIMENSION')
+    )
     fireEvent.change(templateInput, { target: { value: '[{TAG:4K}]{SMART_NAME}' } })
     fireEvent.click(templateSaveBtn)
 
-    expect(toast.error).toHaveBeenCalled()
-    expect(mockUpdateDirectoryContextAnalysis).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalled()
+    })
+    mockUpdateDirectoryContextAnalysis.mockClear()
 
     // 2. 输入受控中文维度 -> 查表转换为 code 后保存
     fireEvent.change(templateInput, {
