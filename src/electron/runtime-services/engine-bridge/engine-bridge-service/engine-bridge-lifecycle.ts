@@ -6,7 +6,7 @@ import { ChildProcess, spawn } from 'node:child_process'
 import * as path from 'node:path'
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
 import { t } from '@app/languages'
-import { isModelCooldownActive } from '../service-start-policy'
+import { isEngineMissingCooldownActive, isModelCooldownActive } from '../service-start-policy'
 import {
   createAbortError,
   DEFAULT_ENSURE_MODE_TIMEOUT_MS,
@@ -881,6 +881,56 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
   }
 
   /**
+   * 隐式拉起前置引擎可用性门控（覆盖 `runSharedEnsureReady` 与 `startService({ explicit: false })`）：
+   * 1. 若已知无可用引擎且未记录 422 冷却（由 `/api/engine/list` 空列表确立），零 HTTP 往返直接短路；
+   * 2. 若因 422 `no_engine_installed` 进入 60s 冷却窗：窗内零 HTTP 往返短路；到期（或时钟回拨）时
+   *    在同一同步段内立即乐观续期 `engineMissingAt = now`，防止多入口并发打穿 `/api/engine/start`，
+   *    仅放行单次探测以支持引擎侧合规缓存被清除后的自动恢复。
+   */
+  protected checkEngineMissingBeforeImplicitStart(
+    targetMode: 'language' | 'embedding'
+  ): { ok: false; code: 'no_engine_installed'; canDegrade: true; error: string } | null {
+    const missingAt = this.engineMissingAt
+    const now = Date.now()
+    if (missingAt != null) {
+      if (isEngineMissingCooldownActive(missingAt, now)) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[EngineBridge] 处于无可用计算引擎冷却窗内，跳过隐式启动 (mode=${targetMode})`
+        )
+        return {
+          ok: false,
+          code: 'no_engine_installed',
+          canDegrade: true,
+          error: sanitizeEngineError(undefined, 'no_engine_installed', targetMode)
+        }
+      }
+      // 冷却窗到期（或时钟回拨）：同一同步段内乐观续期，防并发惊群，仅放行本次单次探测
+      this.engineMissingAt = now
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 无可用计算引擎冷却窗已到期，放行单次隐式探测并乐观续期 (mode=${targetMode})`
+      )
+      return null
+    }
+
+    if (this.hasInstalledEngines === false) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[EngineBridge] 已知未安装可用计算引擎，跳过隐式启动 (mode=${targetMode})`
+      )
+      return {
+        ok: false,
+        code: 'no_engine_installed',
+        canDegrade: true,
+        error: sanitizeEngineError(undefined, 'no_engine_installed', targetMode)
+      }
+    }
+
+    return null
+  }
+
+  /**
    * 隐式拉起统一前置门控（覆盖 `runSharedEnsureReady` 与 `startService({ explicit: false })`）：
    * 1. 冷却窗内零 HTTP 往返短路返回 `no_model_installed`；
    * 2. 超 60s 到期放行时，在同一同步段内（无 `await` 间隔）乐观续期 `modelMissingAt[targetMode] = now`
@@ -983,6 +1033,10 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       // 显式启动跳过冷却短路，先 best-effort 刷新模型计数（失败不阻断显式启动、亦不清冷却）
       await this.refreshModelCount().catch(() => {})
     } else if (!options?.skipImplicitProbe) {
+      const engineBlocked = this.checkEngineMissingBeforeImplicitStart(reqMode)
+      if (engineBlocked) {
+        return engineBlocked
+      }
       const blocked = await this.probeModelsBeforeImplicitStart(reqMode)
       if (blocked) {
         return blocked
@@ -1003,6 +1057,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     if (options?.modelId) payload.modelId = options.modelId
     if (options?.forceRestart !== undefined) payload.forceRestart = options.forceRestart
     const hasPayload = Object.keys(payload).length > 0
+    const engineEpochAtStart = this.engineStateEpoch
 
     try {
       const res = await fetch(`${this.baseUrl}${ENGINE_SERVICE_START_PATH}`, {
@@ -1021,10 +1076,18 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       if (!ok) {
         // 统一按 body.code 分流，禁止仅按 HTTP 422 误判 no_engine_installed
         if (body.code === 'no_engine_installed') {
-          this.hasInstalledEngines = false
           const errMsg = sanitizeEngineError(body.error, 'no_engine_installed', reqMode)
-          this.setLastError(errMsg)
-          this.broadcastStatus()
+          if (this.engineStateEpoch === engineEpochAtStart) {
+            this.hasInstalledEngines = false
+            this.engineMissingAt = Date.now()
+            this.setLastError(errMsg)
+            this.broadcastStatus()
+          } else {
+            logger.debug(
+              LogCategory.SYSTEM,
+              `[EngineBridge] 丢弃过期在途 no_engine_installed 422 写回 (reqEpoch=${engineEpochAtStart}, currentEpoch=${this.engineStateEpoch})`
+            )
+          }
           logger.info(
             LogCategory.SYSTEM,
             `[EngineBridge] 引擎未安装或无兼容硬件引擎包，切换至未安装降级待命态: ${body.error || 'no_engine_installed'}`
@@ -1039,6 +1102,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
 
         if (body.code === 'no_model_installed') {
           this.hasInstalledEngines = true
+          this.engineMissingAt = null
+          this.engineStateEpoch++
           // 缺模型属状态非故障，不写入 this.lastError，避免 stopped 态红字残留
           const targetMode: 'language' | 'embedding' | null =
             body.mode === 'embedding' || body.mode === 'language'
@@ -1089,6 +1154,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         return { ok: false, code: resolvedCode, error: errMsg }
       } else {
         this.hasInstalledEngines = true
+        this.engineMissingAt = null
+        this.engineStateEpoch++
         this.setLastError(null)
         const targetMode: 'language' | 'embedding' =
           body.mode === 'embedding' ? 'embedding' : body.mode === 'language' ? 'language' : reqMode
@@ -1212,6 +1279,11 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     force: boolean
   ): Promise<EnsureReadyResult> {
     if (!force) {
+      const engineBlocked = this.checkEngineMissingBeforeImplicitStart(mode)
+      if (engineBlocked) {
+        this.emitEnsureFailed(mode, engineBlocked)
+        return engineBlocked
+      }
       const blocked = await this.probeModelsBeforeImplicitStart(mode)
       if (blocked) {
         this.emitEnsureFailed(mode, blocked)

@@ -17,7 +17,11 @@ import {
   isPathEqual,
   isTestEnvironment
 } from '@firefly/shared'
-import { isServiceUsableStatus, shouldTriggerServiceStartAt } from '../service-start-policy'
+import {
+  isEngineMissingCooldownActive,
+  isServiceUsableStatus,
+  shouldTriggerServiceStartAt
+} from '../service-start-policy'
 import { engineSwappingCoordinator } from '../engine-swapping-coordinator'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import {
@@ -1110,28 +1114,51 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
         }>
         if (Array.isArray(list)) {
           const prevHasInstalled = this.hasInstalledEngines
-          const hasAnyInstalled = list.some(e => e?.isInstalled === true || e?.installed === true)
-          this.hasInstalledEngines = hasAnyInstalled
-          // 引擎从未安装（false）变为已安装（true）：清除旧的未安装错误并自动拉起推理服务，
-          // 同时覆盖 stopped 与 error 两种前态，并以 explicit=true 穿透 error 保护门禁
-          if (prevHasInstalled === false && hasAnyInstalled) {
-            this.setLastError(null)
-            this.lastImplicitStartAt = 0
-            this.broadcastStatus()
-            const curStatus = this.lastRawStatus?.status
+          const prevInstalledKey = this.lastEngineListInstalledKey
+          const installedBackends = list
+            .filter(e => e?.isInstalled === true || e?.installed === true)
+            .map(e => String(e?.backend ?? '').toLowerCase())
+            .sort()
+          const hasAnyInstalled = installedBackends.length > 0
+          const nextInstalledKey = installedBackends.join(',')
+          this.lastEngineListInstalledKey = nextInstalledKey
+
+          // 当已安装引擎集合未发生任何变化且正处于 422 no_engine_installed 冷却窗内（即已安装引擎全部不合规），
+          // 严禁清冷却或触发 explicit 拉起，杜绝 422 <-> /api/engine/list 振荡死循环。
+          const engineInstalledChanged =
+            prevInstalledKey !== null && prevInstalledKey !== nextInstalledKey
+          const isInMissingCooldown =
+            this.engineMissingAt != null &&
+            isEngineMissingCooldownActive(this.engineMissingAt, Date.now())
+
+          if (!(hasAnyInstalled && isInMissingCooldown && !engineInstalledChanged)) {
+            this.hasInstalledEngines = hasAnyInstalled
+            // 引擎从未安装（false）变为已安装（true），或冷却期间新增安装了可用引擎：
+            // 清除旧的未安装错误并自动拉起推理服务，覆盖 stopped 与 error 两种前态
             if (
-              (curStatus === 'stopped' || curStatus === 'error') &&
-              (await this.shouldEngineRun())
+              (prevHasInstalled === false && hasAnyInstalled) ||
+              (engineInstalledChanged && hasAnyInstalled && this.engineMissingAt != null)
             ) {
-              logger.info(
-                LogCategory.SYSTEM,
-                `[EngineBridge] 检测到计算引擎已安装就绪（前态=${curStatus}），自动拉起推理服务`
-              )
-              this.triggerServiceStartIfNeeded(true, this.lastRawStatus)
+              this.engineMissingAt = null
+              this.engineStateEpoch++
+              this.setLastError(null)
+              this.lastImplicitStartAt = 0
+              this.broadcastStatus()
+              const curStatus = this.lastRawStatus?.status
+              if (
+                (curStatus === 'stopped' || curStatus === 'error') &&
+                (await this.shouldEngineRun())
+              ) {
+                logger.info(
+                  LogCategory.SYSTEM,
+                  `[EngineBridge] 检测到计算引擎已安装就绪（前态=${curStatus}），自动拉起推理服务`
+                )
+                this.triggerServiceStartIfNeeded(true, this.lastRawStatus)
+              }
+            } else if (prevHasInstalled !== hasAnyInstalled) {
+              // 首次从 null -> false/true 或 true -> false 变更时必须立即广播，避免渲染层停留在旧状态
+              this.broadcastStatus()
             }
-          } else if (prevHasInstalled !== hasAnyInstalled) {
-            // 首次从 null -> false/true 或 true -> false 变更时必须立即广播，避免渲染层停留在旧状态
-            this.broadcastStatus()
           }
         }
         const activeBackend = this.lastRawStatus.active_backend || this.lastRawStatus.backend
