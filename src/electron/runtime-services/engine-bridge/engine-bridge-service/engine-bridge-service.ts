@@ -552,6 +552,9 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     this.lastEmbeddingModelCount = null
     this.modelCountDirty = false
     this.modelMissingAt = { language: null, embedding: null }
+    this.engineMissingAt = null
+    this.lastEngineListInstalledKey = null
+    this.engineStateEpoch++
     this.modelCacheEpoch.language++
     this.modelCacheEpoch.embedding++
     this.lastBackendMatchType = null

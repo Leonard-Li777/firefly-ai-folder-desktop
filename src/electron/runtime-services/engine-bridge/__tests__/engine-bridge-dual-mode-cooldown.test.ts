@@ -38,7 +38,10 @@ import {
   getNoModelHint,
   sanitizeEngineError
 } from '../engine-bridge-service/engine-bridge-lifecycle'
-import { MODEL_MISSING_PROBE_INTERVAL_MS } from '../service-start-policy'
+import {
+  ENGINE_MISSING_COOLDOWN_MS,
+  MODEL_MISSING_PROBE_INTERVAL_MS
+} from '../service-start-policy'
 
 describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消毒（AC-4 / AC-9）', () => {
   const bridges: EngineBridgeService[] = []
@@ -330,5 +333,139 @@ describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消�
     const ok = await bridge.ensureRunning({ mode: 'embedding', force: false })
     expect(ok).toBe(true)
     expect(startSpy).not.toHaveBeenCalled()
+  })
+
+  it('422 风暴防护: no_engine_installed 后 60s 内隐式 ensureMode/startService 0 请求短路，显式 force 穿透，到期并发仅探 1 次', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-12T08:00:00.000Z'))
+
+    const bridge = createBridge()
+    bridge.hasInstalledEngines = true
+    ;(bridge as any).lastRawStatus = { status: 'stopped' }
+    vi.spyOn(bridge, 'ensureRunning').mockResolvedValue(true)
+
+    let startCalls = 0
+    let shouldSucceed = false
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/start')) {
+        startCalls++
+        if (shouldSucceed) {
+          return new Response(JSON.stringify({ success: true, mode: 'language' }), { status: 200 })
+        }
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'no_engine_installed',
+            mode: 'language',
+            error: '[I18N:ENGINE_NOT_INSTALLED_OR_INCOMPATIBLE]'
+          }),
+          { status: 422 }
+        )
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    // 首次隐式调用命中 422 no_engine_installed
+    const first = await bridge.ensureMode('language')
+    expect(first.ok).toBe(false)
+    expect(first.code).toBe('no_engine_installed')
+    expect(first.canDegrade).toBe(true)
+    expect(first.error).not.toContain('[I18N:')
+    expect(bridge.hasInstalledEngines).toBe(false)
+    expect(startCalls).toBe(1)
+
+    // 60s 冷却窗内连续 5 次隐式 ensureMode 与 startService：必须全部短路，0 次 HTTP 请求
+    for (let i = 0; i < 5; i++) {
+      const r1 = await bridge.ensureMode('language')
+      expect(r1.ok).toBe(false)
+      expect(r1.code).toBe('no_engine_installed')
+      expect(r1.canDegrade).toBe(true)
+      const r2 = await bridge.startService({ mode: 'language', explicit: false })
+      expect(r2.ok).toBe(false)
+      expect(r2.code).toBe('no_engine_installed')
+      expect(r2.canDegrade).toBe(true)
+    }
+    expect(startCalls).toBe(1)
+
+    // 冷却窗边界前 1ms 仍应拦截（0 次额外 HTTP 请求）
+    vi.advanceTimersByTime(ENGINE_MISSING_COOLDOWN_MS - 1)
+    const beforeBoundary = await bridge.startService({ mode: 'language', explicit: false })
+    expect(beforeBoundary.code).toBe('no_engine_installed')
+    expect(startCalls).toBe(1)
+
+    // 推进至 60s 到期后，并发 2 次隐式调用：同一同步段乐观续期，仅放行 1 次 /api/engine/start
+    vi.advanceTimersByTime(1)
+    const [p1, p2] = await Promise.all([
+      bridge.startService({ mode: 'language', explicit: false }),
+      bridge.startService({ mode: 'language', explicit: false })
+    ])
+    expect(p1.code).toBe('no_engine_installed')
+    expect(p2.code).toBe('no_engine_installed')
+    expect(startCalls).toBe(2)
+
+    // 仍在冷却窗内时，用户显式 force/explicit 启动必须穿透冷却并在成功后恢复状态
+    shouldSucceed = true
+    const explicitRes = await bridge.startService({ mode: 'language', explicit: true })
+    expect(explicitRes.ok).toBe(true)
+    expect(startCalls).toBe(3)
+    expect(bridge.hasInstalledEngines).toBe(true)
+  })
+
+  it('422 振荡防护: 已安装引擎全不合规时 /api/engine/list 未变更不破坏冷却，新增安装引擎后立即清冷却', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-12T08:10:00.000Z'))
+
+    const bridge = createBridge()
+    ;(bridge as any).lastRawStatus = { status: 'stopped' }
+    vi.spyOn(bridge, 'ensureRunning').mockResolvedValue(true)
+    vi.spyOn(bridge as any, 'shouldEngineRun').mockResolvedValue(false)
+
+    let installedList = [{ backend: 'cuda', isInstalled: true }]
+    let startCalls = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
+      const url = String(input)
+      if (url.includes('/api/engine/list')) {
+        return new Response(JSON.stringify(installedList), { status: 200 })
+      }
+      if (url.includes('/api/engine/start')) {
+        startCalls++
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'no_engine_installed',
+            mode: 'language',
+            error: '[I18N:ENGINE_NOT_INSTALLED_OR_INCOMPATIBLE]'
+          }),
+          { status: 422 }
+        )
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    })
+
+    // 1. 初始拉取列表：cuda 已安装
+    await (bridge as any).refreshBackendMatchType()
+    expect(bridge.hasInstalledEngines).toBe(true)
+
+    // 2. 启动触发 422（所有已安装引擎不合规）进入 60s 冷却
+    const res422 = await bridge.startService({ mode: 'language', explicit: false })
+    expect(res422.code).toBe('no_engine_installed')
+    expect(startCalls).toBe(1)
+
+    // 3. 冷却窗内再次拉取 /api/engine/list 返回相同集合：严禁清冷却或触发振荡
+    await (bridge as any).refreshBackendMatchType()
+    const blocked = await bridge.startService({ mode: 'language', explicit: false })
+    expect(blocked.code).toBe('no_engine_installed')
+    expect(startCalls).toBe(1)
+
+    // 4. 用户新安装了 cpu 引擎导致集合变化：立即清冷却并允许后续探测
+    installedList = [
+      { backend: 'cuda', isInstalled: true },
+      { backend: 'cpu', isInstalled: true }
+    ]
+    await (bridge as any).refreshBackendMatchType()
+    expect(bridge.hasInstalledEngines).toBe(true)
+    await bridge.startService({ mode: 'language', explicit: false })
+    expect(startCalls).toBe(2)
   })
 })

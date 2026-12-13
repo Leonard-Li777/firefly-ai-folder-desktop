@@ -162,6 +162,12 @@ export abstract class EngineBridgeBase {
     language: null,
     embedding: null
   }
+  /** 无可用/兼容计算引擎（422 no_engine_installed）冷却时间戳（毫秒）；全局共享同一计算引擎池，null 表示未处于该冷却 */
+  protected engineMissingAt: number | null = null
+  /** 最近一次 `/api/engine/list` 返回的已安装引擎集合签名，用于区分「新安装引擎」与「已安装但全不合规」 */
+  protected lastEngineListInstalledKey: string | null = null
+  /** 引擎可用性状态代际号（防止在途 422 覆盖更新的 200 / 安装完成 / 复位状态） */
+  protected engineStateEpoch = 0
   /** 按模式独立递增的模型缓存代际号（防止在途 422 或过期 refreshModelCount 覆盖最新状态） */
   protected modelCacheEpoch: { language: number; embedding: number } = {
     language: 0,
@@ -1110,6 +1116,10 @@ export abstract class EngineBridgeBase {
     this.lastModelCount = null
     this.lastEmbeddingModelCount = null
     this.modelMissingAt = { language: null, embedding: null }
+    this.engineMissingAt = null
+    this.hasInstalledEngines = null
+    this.lastEngineListInstalledKey = null
+    this.engineStateEpoch++
     this.modelCacheEpoch.language++
     this.modelCacheEpoch.embedding++
     this.circuitBreaker.reset()

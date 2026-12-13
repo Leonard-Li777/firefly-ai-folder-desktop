@@ -55,6 +55,14 @@ export const IMPLICIT_START_MIN_INTERVAL_MS = 30_000
 export const MODEL_MISSING_PROBE_INTERVAL_MS = 60_000
 
 /**
+ * 无可用/兼容计算引擎（422 `no_engine_installed`）时的隐式启动冷却窗口（毫秒）。
+ *
+ * 窗口内短路隐式拉起请求，防止所有引擎被标记不合规或未安装时形成高频 422 请求风暴；
+ * 显式启动（用户点击 / `force: true`）穿透该冷却窗口。
+ */
+export const ENGINE_MISSING_COOLDOWN_MS = 60_000
+
+/**
  * 目标模式是否处于「缺模型冷却窗」内（纯函数）。
  *
  * - `missingAt == null`：未记录缺模型，返回 `false`；
@@ -71,6 +79,17 @@ export function isModelCooldownActive(
   }
   const dt = now - missingAt
   return dt >= 0 && dt < cooldownMs
+}
+
+/**
+ * 是否处于「无可用计算引擎冷却窗」内（纯函数，复用同源防时钟回拨判定）。
+ */
+export function isEngineMissingCooldownActive(
+  missingAt: number | null | undefined,
+  now: number,
+  cooldownMs: number = ENGINE_MISSING_COOLDOWN_MS
+): boolean {
+  return isModelCooldownActive(missingAt, now, cooldownMs)
 }
 
 /**
