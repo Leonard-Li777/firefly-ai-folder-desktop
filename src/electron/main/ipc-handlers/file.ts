@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { ipcMain, BrowserWindow } from 'electron'
+import { registerSafeIpcHandler } from './safe-ipc-handler'
 import { createLimiter, existsAsync } from '../../infra/fs'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { fileWatcherService } from '../../runtime-services/filesystem/file-watcher-service'
@@ -130,7 +131,7 @@ export function registerFileIPCHandlers() {
     return await databaseService.getAllFiles()
   })
 
-  ipcMain.handle('add-file', async (event, file: FileInfo) => {
+  registerSafeIpcHandler('add-file', async (event, file: FileInfo) => {
     await databaseService.addFile(file)
   })
 
@@ -387,7 +388,7 @@ export function registerFileIPCHandlers() {
     }
   })
 
-  ipcMain.handle('add-workspace-directory', async (event, directory: WorkspaceDirectory) => {
+  registerSafeIpcHandler('add-workspace-directory', async (event, directory: WorkspaceDirectory) => {
     const wsId = await databaseService.addWorkspaceDirectory(directory)
     trayService
       .updateContextMenu()
@@ -410,7 +411,7 @@ export function registerFileIPCHandlers() {
     }
     return databaseService.getCurrentWorkspaceDirectory()
   })
-  ipcMain.handle('set-current-workspace-directory', async (event, path: string) => {
+  registerSafeIpcHandler('set-current-workspace-directory', async (event, path: string) => {
     await databaseService.setCurrentWorkspaceDirectory(path)
     trayService
       .updateContextMenu()

@@ -59,6 +59,7 @@ import { PAGE_IDS } from './constants/page-ids'
 import { useTierStore } from './stores/tier-store'
 import { DeviceBindModal } from './components/tier/DeviceBindModal'
 import { UpdateNotification } from './components/update/UpdateNotification'
+import { DatabaseQuarantineDialog } from './components/common/DatabaseQuarantineDialog'
 import type { FsAccessDeniedPayload } from '../shared/types/update-state'
 import { CrossRegionNoticeBanner } from './components/common/CrossRegionNoticeBanner'
 import {
@@ -1246,6 +1247,7 @@ const App: React.FC = () => {
           <QueueWindowPageLazy />
         </Suspense>
         <ToastContainer />
+        <DatabaseQuarantineDialog />
       </ErrorBoundary>
     )
   }
@@ -1274,6 +1276,7 @@ const App: React.FC = () => {
           />
         </div>
         <ToastContainer />
+        <DatabaseQuarantineDialog />
       </ErrorBoundary>
     )
   }
@@ -1458,6 +1461,7 @@ const App: React.FC = () => {
           }}
         />
         <UpdateNotification />
+        <DatabaseQuarantineDialog />
         <DeviceBindModal
           open={
             (isDeviceBindOpen || gateDecision.shouldAutoOpenBindModal) &&

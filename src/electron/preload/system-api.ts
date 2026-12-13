@@ -194,5 +194,61 @@ export const systemApi = {
 
   // 模块化资源与插件中心生命周期桥
   modularResource: modularResourcePreloadBridge,
-  hibernation: hibernationPreloadBridge
+  hibernation: hibernationPreloadBridge,
+
+  // 资料库空间维护、健康诊断与损坏隔离重启桥（Spec §2.2 / §2.3 / Ticket 06）
+  database: {
+    getBodyIndexReady: (): Promise<
+      { bodyIndexReady: boolean } | { ok: false; code: string; message?: string; repairHint?: string }
+    > => ipcRenderer.invoke('database:get-body-index-ready'),
+    runStorageOptimization: (): Promise<
+      | { executed: boolean; skippedReason?: string }
+      | { ok: false; code: string; message?: string; repairHint?: string }
+    > => ipcRenderer.invoke('database:run-storage-optimization'),
+    runDeepIntegrityCheck: (): Promise<
+      | {
+          status:
+            | 'ok'
+            | 'fts_index_corrupt'
+            | 'corrupt'
+            | 'busy_or_unavailable'
+            | 'skipped_genesis_incomplete'
+            | 'stale_path_ignored'
+          action?: string
+          errorDetail?: string
+        }
+      | { ok: false; code: string; message?: string; repairHint?: string }
+      | null
+    > => ipcRenderer.invoke('database:run-deep-integrity-check'),
+    confirmQuarantineRelaunch: (): Promise<
+      | {
+          quarantinedPaths: string[]
+          stoppedOmniFallback: boolean
+          relaunched: boolean
+          relaunchCapped: boolean
+        }
+      | { ok: false; code: string; message?: string; repairHint?: string }
+      | null
+    > => ipcRenderer.invoke('database:confirm-quarantine-relaunch'),
+    onDatabaseQuarantined: (
+      listener: (payload: {
+        code: 'DB_QUARANTINED'
+        repairHint: 'restart_or_restore'
+        detail?: string
+      }) => void
+    ): (() => void) => {
+      const handler = (
+        _event: Electron.IpcRendererEvent,
+        payload: {
+          code: 'DB_QUARANTINED'
+          repairHint: 'restart_or_restore'
+          detail?: string
+        }
+      ) => listener(payload)
+      ipcRenderer.on('database:quarantined', handler)
+      return () => {
+        ipcRenderer.removeListener('database:quarantined', handler)
+      }
+    }
+  }
 }

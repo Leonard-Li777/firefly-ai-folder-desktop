@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import { logger, LogCategory } from '@firefly/shared'
+import { registerSafeIpcHandler } from './safe-ipc-handler'
 
 /**
  * 渲染进程可声明的 canonical 重建来源白名单。
@@ -15,7 +16,7 @@ export function registerAnalysisQueueIPCHandlers() {
   ipcMain.handle('analysis-queue/get', async (event, workspaceId?: number) => {
     return analysisQueueService.getSnapshot(workspaceId)
   })
-  ipcMain.handle(
+  registerSafeIpcHandler(
     'analysis-queue/add',
     async (
       event,
@@ -30,7 +31,7 @@ export function registerAnalysisQueueIPCHandlers() {
       }
     }
   )
-  ipcMain.handle(
+  registerSafeIpcHandler(
     'analysis-queue/add-resolve',
     async (
       event,
@@ -45,7 +46,7 @@ export function registerAnalysisQueueIPCHandlers() {
       }
     }
   )
-  ipcMain.handle('analysis-queue/retry-failed', async () => {
+  registerSafeIpcHandler('analysis-queue/retry-failed', async () => {
     try {
       await analysisQueueService.retryFailed()
     } catch (error) {
@@ -53,7 +54,7 @@ export function registerAnalysisQueueIPCHandlers() {
       throw error
     }
   })
-  ipcMain.handle('analysis-queue/clear-pending', async () => {
+  registerSafeIpcHandler('analysis-queue/clear-pending', async () => {
     try {
       await analysisQueueService.clearPending()
     } catch (error) {
@@ -61,7 +62,7 @@ export function registerAnalysisQueueIPCHandlers() {
       throw error
     }
   })
-  ipcMain.handle('analysis-queue/clear-all', async () => {
+  registerSafeIpcHandler('analysis-queue/clear-all', async () => {
     try {
       await analysisQueueService.clearAll()
     } catch (error) {
@@ -69,7 +70,7 @@ export function registerAnalysisQueueIPCHandlers() {
       throw error
     }
   })
-  ipcMain.handle('analysis-queue/delete-item', async (event, id: number) => {
+  registerSafeIpcHandler('analysis-queue/delete-item', async (event, id: number) => {
     try {
       await analysisQueueService.deleteItem(id)
     } catch (error) {
@@ -78,7 +79,7 @@ export function registerAnalysisQueueIPCHandlers() {
     }
   })
   // Spec §10.2 (N-1) / B6：用户主动取消任务，状态落库 failed + error='canceled_by_user'
-  ipcMain.handle('analysis-queue/cancel-item', async (_event, id: number) => {
+  registerSafeIpcHandler('analysis-queue/cancel-item', async (_event, id: number) => {
     try {
       await analysisQueueService.cancelItemByUser(id)
     } catch (error) {
@@ -86,7 +87,7 @@ export function registerAnalysisQueueIPCHandlers() {
       throw error
     }
   })
-  ipcMain.handle('analysis-queue/start', async (event, workspaceId?: number) => {
+  registerSafeIpcHandler('analysis-queue/start', async (event, workspaceId?: number) => {
     try {
       await analysisQueueService.start(workspaceId)
     } catch (error) {
@@ -94,7 +95,7 @@ export function registerAnalysisQueueIPCHandlers() {
       throw error
     }
   })
-  ipcMain.handle('analysis-queue/pause', async (event, workspaceId?: number) => {
+  registerSafeIpcHandler('analysis-queue/pause', async (event, workspaceId?: number) => {
     try {
       await analysisQueueService.pause(workspaceId)
     } catch (error) {
@@ -124,7 +125,7 @@ export function registerAnalysisQueueIPCHandlers() {
     }
   })
 
-  ipcMain.handle(
+  registerSafeIpcHandler(
     'analysis-queue/batch-fix-extensions',
     async (event, fixes: Array<{ fileFingerprint: string; chosenExtension: string | null }>) => {
       try {
@@ -171,19 +172,22 @@ export function registerAnalysisQueueIPCHandlers() {
   })
 
   /** 工单 13：手动触发 canonical 语义索引重建（设置页「重建语义索引」入口） */
-  ipcMain.handle('analysis-queue/run-canonical-maintenance', async (_event, reason?: unknown) => {
-    try {
-      // reason 会进入日志行与设置页「最近一次重建：{reason}」文案，
-      // 渲染进程可控字符串必须先收敛到白名单，避免换行注入与任意文案上屏。
-      const safeReason =
-        typeof reason === 'string' && CANONICAL_MAINTENANCE_REASONS.has(reason)
-          ? reason
-          : 'settings_manual'
-      await analysisQueueService.runCanonicalMaintenance(safeReason)
-      return { success: true }
-    } catch (error) {
-      logger.error(LogCategory.MAIN, '[IPC] 触发 canonical 重建失败:', error)
-      throw error
+  registerSafeIpcHandler(
+    'analysis-queue/run-canonical-maintenance',
+    async (_event, reason?: unknown) => {
+      try {
+        // reason 会进入日志行与设置页「最近一次重建：{reason}」文案，
+        // 渲染进程可控字符串必须先收敛到白名单，避免换行注入与任意文案上屏。
+        const safeReason =
+          typeof reason === 'string' && CANONICAL_MAINTENANCE_REASONS.has(reason)
+            ? reason
+            : 'settings_manual'
+        await analysisQueueService.runCanonicalMaintenance(safeReason)
+        return { success: true }
+      } catch (error) {
+        logger.error(LogCategory.MAIN, '[IPC] 触发 canonical 重建失败:', error)
+        throw error
+      }
     }
-  })
+  )
 }
