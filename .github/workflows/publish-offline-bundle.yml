@@ -207,7 +207,7 @@ jobs:
           fi
           if [ -n "$ENV_BASE_B64" ]; then
             echo "$ENV_BASE_B64" | base64 --decode > .env.ci.tmp
-            for KEY in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
+            for KEY in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME CF_ZONE_ID CF_API_TOKEN CLOUDFLARE_API_TOKEN EDGEONE_ZONE_ID TENCENTCLOUD_SECRET_ID TENCENTCLOUD_SECRET_KEY; do
               if [ -z "${!KEY}" ]; then
                 VAL=$(grep -oE "^${KEY}=\"?[^\"]*\"?" .env.ci.tmp | sed -E "s/^${KEY}=\"?//; s/\"$//" | head -1 || true)
                 if [ -n "$VAL" ]; then
@@ -258,6 +258,56 @@ jobs:
             --version="$VER" \
             --keep="$KEEP" \
             $FETCH_FLAG
+
+      - name: 同步回写 firefly-resources 索引 (master + release 防三方分裂)
+        if: ${{ success() && (steps.parse_ver.outputs.mode == 'release' || steps.parse_ver.outputs.mode == 'github') }}
+        shell: bash
+        env:
+          PUSH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PUSH_TOKEN" ]; then
+            echo "::error::缺失 firefly-resources 推送凭据，无法回写 index.json！"
+            exit 1
+          fi
+          VER="${{ steps.parse_ver.outputs.target_version }}"
+          PUSH_URL="https://x-access-token:${PUSH_TOKEN}@github.com/Leonard-Li777/firefly-resources.git"
+          TMP_ENTRY=$(mktemp "${RUNNER_TEMP:-/tmp}/offline-bundle-XXXXXX.json")
+          trap 'rm -f "$TMP_ENTRY"' EXIT
+          cd apps/firefly-resources
+          if git diff --quiet index.json; then
+            echo "ℹ️ index.json 无 offline-bundle 变更，跳过回写"
+            exit 0
+          fi
+          node -e "
+            const fs = require('fs');
+            const idx = JSON.parse(fs.readFileSync('index.json', 'utf8'));
+            fs.writeFileSync(process.argv[1], JSON.stringify(idx.resources['offline-bundle'], null, 2));
+          " "$TMP_ENTRY"
+          git checkout -- index.json
+          git -c http.https://github.com/.extraheader= fetch "$PUSH_URL" +refs/heads/master:refs/remotes/origin/master +refs/heads/release:refs/remotes/origin/release
+          git checkout -f -B master refs/remotes/origin/master
+          if ! git merge-base --is-ancestor refs/remotes/origin/release HEAD; then
+            echo "::error::firefly-resources origin/release 存在未合入 master 的分叉提交，中止自动回写以防覆盖！"
+            exit 1
+          fi
+          node -e "
+            const fs = require('fs');
+            const idx = JSON.parse(fs.readFileSync('index.json', 'utf8'));
+            const entry = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+            idx.resources['offline-bundle'] = entry;
+            fs.writeFileSync('index.json', JSON.stringify(idx, null, 2) + '\n', 'utf8');
+          " "$TMP_ENTRY"
+          if git diff --quiet index.json; then
+            echo "ℹ️ 远端 origin/master 已包含相同 offline-bundle 条目，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.json
+          git commit -m "chore(resources): sync offline-bundle v${VER} index sha256" -- index.json
+          git -c http.https://github.com/.extraheader= push --atomic "$PUSH_URL" HEAD:refs/heads/master HEAD:refs/heads/release
+          echo "✅ 已将 offline-bundle v${VER} 索引原子同步推送至 firefly-resources (master == release)"
 
       - name: 跨仓回调根仓部署官网 (仅限手动显式勾选 deploy_marketing=true；正式发版由 promote-official 转正后触发)
         if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.deploy_marketing == true && (inputs.mode || 'release') == 'release' }}
