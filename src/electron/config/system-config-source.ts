@@ -51,6 +51,10 @@ export const SYSTEM_CONFIG_SOURCE = () => ({
     {
       text: t('功能答疑、产品交流，欢迎前往萤核知乎官方圈子参与讨论'),
       url: 'https://www.zhihu.com/ring/2019089912897478826'
+    },
+    {
+      text: t('发版公告与产品交流，欢迎关注官方 Telegram 频道（点击频道底部「讨论」进群）'),
+      url: 'https://t.me/Firefly_AI_Folder_CN'
     }
   ]
 })

@@ -24,7 +24,9 @@ import confetti from 'canvas-confetti'
 import {
   buildEnterprisePricingUrl,
   buildSupportMailto,
-  TELEGRAM_CHANNEL_URL,
+  getSupportEmail,
+  TELEGRAM_OFFICIAL_HANDLE,
+  TELEGRAM_OFFICIAL_URL,
   openMarketingPricingUrl
 } from '../../lib/marketing-link'
 import { openExternalLink } from '../../lib/external-link'
@@ -228,7 +230,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   }
 
   const handleOpenTelegram = () => {
-    void openExternalLink(TELEGRAM_CHANNEL_URL)
+    void openExternalLink(TELEGRAM_OFFICIAL_URL)
   }
 
   const handleActivate = async () => {
@@ -441,9 +443,9 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('客服邮箱：')}</span>
-                    <span className="font-mono select-all">support@iocn.cn</span>
+                    <span className="font-mono select-all">{getSupportEmail('cn')}</span>
                     <button
-                      onClick={() => handleCopyText('support@iocn.cn', t('邮箱已复制'))}
+                      onClick={() => handleCopyText(getSupportEmail('cn'), t('邮箱已复制'))}
                       className="text-primary hover:underline font-bold text-[11px] cursor-pointer"
                     >
                       {t('复制')}
@@ -454,7 +456,9 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                 <>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('Official Email:')}</span>
-                    <span className="font-mono font-bold select-all">support@aifolder.net</span>
+                    <span className="font-mono font-bold select-all">
+                      {getSupportEmail('intl')}
+                    </span>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={handleSendMail}
@@ -465,7 +469,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                       </button>
                       <span className="text-border">|</span>
                       <button
-                        onClick={() => handleCopyText('support@aifolder.net', t('邮箱已复制'))}
+                        onClick={() => handleCopyText(getSupportEmail('intl'), t('邮箱已复制'))}
                         className="text-primary hover:underline font-bold text-[11px] cursor-pointer"
                       >
                         {t('复制')}
@@ -474,7 +478,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">{t('Telegram:')}</span>
-                    <span className="font-mono">@firefly_ai_folder</span>
+                    <span className="font-mono">{TELEGRAM_OFFICIAL_HANDLE}</span>
                     <button
                       onClick={handleOpenTelegram}
                       className="text-primary hover:underline font-bold text-[11px] cursor-pointer"

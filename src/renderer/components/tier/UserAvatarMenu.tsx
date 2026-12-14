@@ -32,7 +32,12 @@ import { TelegramQRDialog } from './TelegramQRDialog'
 import { cn } from '../../lib/utils'
 import { createPortal } from 'react-dom'
 import { openExternalLink } from '../../lib/external-link'
-import { openMarketingPricingUrl } from '../../lib/marketing-link'
+import {
+  openMarketingPricingUrl,
+  TELEGRAM_OFFICIAL_HANDLE,
+  TELEGRAM_CHANNEL_CN_URL,
+  ZHIHU_COMMUNITY_URL
+} from '../../lib/marketing-link'
 import { useAppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 import { useLocation } from 'react-router-dom'
@@ -607,7 +612,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       <QrCode className="w-4 h-4 opacity-70 group-hover:opacity-100 text-sky-400 transition-all" />
                     </div>
                     <span className="flex-1 font-medium whitespace-normal break-words min-w-0 text-left leading-snug">
-                      Telegram: @firefly_ai_folder
+                      Telegram: {TELEGRAM_OFFICIAL_HANDLE}
                     </span>
                   </button>
                 ) : (
@@ -616,7 +621,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-200 group active:scale-[0.98] cursor-pointer"
                       onClick={() =>
                         handleMenuClick(() => {
-                          openExternalLink('https://www.zhihu.com/ring/2019089912897478826')
+                          openExternalLink(ZHIHU_COMMUNITY_URL)
                         })
                       }
                     >
@@ -642,6 +647,24 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       <span className="flex-1 font-medium whitespace-normal break-words min-w-0 text-left leading-snug">
                         {t('扫码加微信群')}
                       </span>
+                    </button>
+                    <button
+                      data-testid="user-avatar-telegram-cn-btn"
+                      title={t('前往 Telegram 中文频道（频道底部「讨论」可进入交流群）')}
+                      className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-200 group active:scale-[0.98] cursor-pointer"
+                      onClick={() =>
+                        handleMenuClick(() => {
+                          openExternalLink(TELEGRAM_CHANNEL_CN_URL)
+                        })
+                      }
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-muted/60 flex items-center justify-center shrink-0 group-hover:bg-sky-500/10 transition-colors">
+                        <MessageCircle className="w-4 h-4 opacity-70 group-hover:opacity-100 text-sky-400 transition-all" />
+                      </div>
+                      <span className="flex-1 font-medium whitespace-normal break-words min-w-0 text-left leading-snug">
+                        {t('Telegram 中文频道')}
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 opacity-40 group-hover:opacity-70 shrink-0" />
                     </button>
                   </>
                 )}

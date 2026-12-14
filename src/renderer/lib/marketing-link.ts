@@ -499,7 +499,38 @@ export async function openMarketingPricingUrl(
 export const IDENT_CODE_PATTERN = /^[A-Za-z0-9+/]{43}=$/
 
 export const ENTERPRISE_PRODUCT_ID = 'ent_year' as const
-export const TELEGRAM_CHANNEL_URL = 'https://t.me/firefly_ai_folder' as const
+
+/** 官方 Telegram 主账号（总联系账号 / 商务对接 / 客服支持） */
+export const TELEGRAM_OFFICIAL_URL = 'https://t.me/Firefly_AI_Folder' as const
+export const TELEGRAM_OFFICIAL_HANDLE = '@Firefly_AI_Folder' as const
+/** 官方 Telegram 中文频道（频道底部「讨论」直达中文讨论组：萤核智能文件夹 Chat） */
+export const TELEGRAM_CHANNEL_CN_URL = 'https://t.me/Firefly_AI_Folder_CN' as const
+export const TELEGRAM_CHANNEL_CN_HANDLE = '@Firefly_AI_Folder_CN' as const
+/** 官方 Telegram 国际频道（频道底部「Discuss」直达国际讨论组：Firefly_AI_Folder Chat） */
+export const TELEGRAM_CHANNEL_INTL_URL = 'https://t.me/Firefly_AI_Folder_INTL' as const
+export const TELEGRAM_CHANNEL_INTL_HANDLE = '@Firefly_AI_Folder_INTL' as const
+/** 官方知乎圈子 */
+export const ZHIHU_COMMUNITY_URL = 'https://www.zhihu.com/ring/2019089912897478826' as const
+/** 官方 GitHub 开源桌面仓库 */
+export const GITHUB_REPO_URL = 'https://github.com/Leonard-Li777/firefly-ai-folder-desktop' as const
+
+/**
+ * 按区域获取官方 Telegram 频道链接
+ * cn -> https://t.me/Firefly_AI_Folder_CN
+ * intl -> https://t.me/Firefly_AI_Folder_INTL
+ */
+export function getTelegramChannelUrl(region?: AppRegion): string {
+  return (region ?? getAppRegion()) === 'cn' ? TELEGRAM_CHANNEL_CN_URL : TELEGRAM_CHANNEL_INTL_URL
+}
+
+/**
+ * 按区域获取官方支持邮箱
+ * cn -> support@iocn.cn
+ * intl -> support@aifolder.net
+ */
+export function getSupportEmail(region?: AppRegion): string {
+  return (region ?? getAppRegion()) === 'cn' ? 'support@iocn.cn' : 'support@aifolder.net'
+}
 
 /**
  * 严格 Base64 格式校验，必须先将 URL query 中的空格还原为 '+'，防止误杀
@@ -554,5 +585,5 @@ export function buildSupportMailto(identCode: string): string {
     subject: 'Enterprise Offline License Inquiry',
     body: `Hello Support Team,\n\nI would like to inquire about enterprise offline licensing.\nMachine Identifier:\n${validCode || '(Not Available)'}\n`
   })
-  return `mailto:support@aifolder.net?${q.toString()}`
+  return `mailto:${getSupportEmail('intl')}?${q.toString()}`
 }

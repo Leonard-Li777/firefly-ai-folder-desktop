@@ -32,7 +32,14 @@ import { useConfigStore } from '../../stores/config-store'
 import { API_ERROR_CODES, UserTier, formatDateOnly, encodeMachineIdToBase64 } from '@firefly/shared'
 import { translateApiError } from '../../constants/api-error-i18n'
 import { openExternalLink } from '../../lib/external-link'
-import { resolveDevCreemUrl, getOfficialSiteOrigin } from '../../lib/marketing-link'
+import { useAppRegion } from '../../lib/app-region'
+import {
+  resolveDevCreemUrl,
+  getOfficialSiteOrigin,
+  getSupportEmail,
+  TELEGRAM_OFFICIAL_HANDLE,
+  TELEGRAM_OFFICIAL_URL
+} from '../../lib/marketing-link'
 import { EmailSvg } from '../ui/EmailSvg'
 import { cn } from '../../lib/utils'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
@@ -48,6 +55,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
   onOpenChange
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
+  const { activeRegion } = useAppRegion()
   // R-20：整店订阅改稳定细粒度 selector
   const tier = useTierStore(s => s.tier)
   const subscription = useTierStore(s => s.subscription)
@@ -187,7 +195,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
     paymentInfo?.cancellation_portal?.url ||
     (isCreemBilling ? 'https://www.creem.io/portal' : `${siteDomain}/${legalLang}/pricing`)
   const supportEmail =
-    paymentInfo?.support_email || (isCreemBilling ? 'support@aifolder.net' : 'support@iocn.cn')
+    paymentInfo?.support_email || getSupportEmail(isCreemBilling ? 'intl' : activeRegion)
   const privacyUrl = paymentInfo?.legal_urls?.privacy_policy || `${siteDomain}/${legalLang}/privacy`
   const termsUrl = paymentInfo?.legal_urls?.terms_of_service || `${siteDomain}/${legalLang}/terms`
 
@@ -933,11 +941,11 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
             {paymentInfo?.method === 'creem' && (
               <button
                 type="button"
-                onClick={() => openExternalLink('https://t.me/firefly_ai_folder')}
+                onClick={() => openExternalLink(TELEGRAM_OFFICIAL_URL)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/10 text-sky-500 hover:bg-sky-500/20 transition-colors cursor-pointer shrink-0"
               >
                 <MessageCircle className="w-3 h-3" />
-                <span>Telegram: @firefly_ai_folder</span>
+                <span>Telegram: {TELEGRAM_OFFICIAL_HANDLE}</span>
               </button>
             )}
           </div>
