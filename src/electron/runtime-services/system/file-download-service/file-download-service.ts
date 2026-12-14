@@ -296,6 +296,8 @@ export class FileDownloadService {
       const startTime = Date.now()
       let lastReportTime = 0
       let isAborted = false
+      let isSettled = false
+      let isFinishing = false
 
       let clearWatchdogs: (() => void) | null = null
 
@@ -316,6 +318,16 @@ export class FileDownloadService {
         }
       }
 
+      // 统一终态收敛：先原子置位 isSettled 再执行 cleanup()，杜绝 cleanup() 同步触发级联事件或抛错导致 Promise 挂起
+      const settle = (result: VerifiedDownloadResult) => {
+        if (isSettled) return
+        isSettled = true
+        try {
+          cleanup()
+        } catch {}
+        resolve(result)
+      }
+
       clearWatchdogs = attachDownloadWatchdogs(
         request,
         {
@@ -323,9 +335,13 @@ export class FileDownloadService {
           signal: (options as any)?.signal
         },
         stage => {
+          if (isSettled) return
           isAborted = true
-          cleanup()
-          resolve({
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[Download] 看门狗超时 (${stage})，中止请求并保留断点 .part 文件 (${receivedBytes}/${totalBytes}): ${partPath}`
+          )
+          settle({
             success: false,
             actualSha256: '',
             finalBytes: receivedBytes,
@@ -432,13 +448,22 @@ export class FileDownloadService {
         }
 
         // 立即同步绑定流写入完成与错误监听，杜绝异步轮询竞态
-        fileStream.on('finish', () => {
-          onStreamFinish()
+        fileStream.once('finish', () => {
+          onStreamFinish().catch(err => {
+            logger.error(LogCategory.SYSTEM, `[Download] 流完成收尾异常:`, err)
+            settle({
+              success: false,
+              actualSha256: '',
+              finalBytes: receivedBytes,
+              errorCode: 'STREAM_FINISH_ERROR',
+              errorMessage: err?.message || String(err)
+            })
+          })
         })
         fileStream.on('error', err => {
+          if (isSettled || isAborted) return
           logger.error(LogCategory.SYSTEM, `[Download] 文件写入流异常:`, err)
-          cleanup()
-          resolve({
+          settle({
             success: false,
             actualSha256: '',
             finalBytes: receivedBytes,
@@ -474,9 +499,9 @@ export class FileDownloadService {
         })
 
         response.on('error', err => {
+          if (isSettled || isAborted) return
           logger.error(LogCategory.SYSTEM, `[Download] 响应流读取错误:`, err)
-          cleanup()
-          resolve({
+          settle({
             success: false,
             actualSha256: '',
             finalBytes: receivedBytes,
@@ -487,9 +512,9 @@ export class FileDownloadService {
       })
 
       request.on('error', err => {
+        if (isSettled || isAborted) return
         logger.error(LogCategory.SYSTEM, `[Download] 请求发送错误:`, err)
-        cleanup()
-        resolve({
+        settle({
           success: false,
           actualSha256: '',
           finalBytes: receivedBytes,
@@ -499,11 +524,11 @@ export class FileDownloadService {
       })
 
       request.on('abort', () => {
+        if (isSettled) return
         isAborted = true
-        cleanup()
         // 关键设计：取消时完整保留 .part 文件，用于后续断点续传，绝不物理删除！
         logger.info(LogCategory.SYSTEM, `[Download] 任务已中止，保留断点 .part 文件: ${partPath}`)
-        resolve({
+        settle({
           success: false,
           actualSha256: '',
           finalBytes: receivedBytes,
@@ -513,6 +538,8 @@ export class FileDownloadService {
       })
 
       const onStreamFinish = async () => {
+        if (isSettled || isAborted || isFinishing) return
+        isFinishing = true
         cleanup()
 
         // 校验下载字节数
@@ -528,7 +555,7 @@ export class FileDownloadService {
               logger.warn(LogCategory.SYSTEM, `删除不完整的正式文件失败: ${destPath}`, e)
             }
           }
-          resolve({
+          settle({
             success: false,
             actualSha256: '',
             finalBytes: receivedBytes,
@@ -546,6 +573,7 @@ export class FileDownloadService {
         if (expectedSha256) {
           try {
             const verifyResult = await streamVerifySha256(partPath, expectedSha256)
+            if (isSettled || isAborted) return
             actualSha256 = verifyResult.actualSha256
             if (!verifyResult.valid) {
               logger.error(
@@ -555,7 +583,7 @@ export class FileDownloadService {
               if (fs.existsSync(partPath)) {
                 fs.unlinkSync(partPath)
               }
-              resolve({
+              settle({
                 success: false,
                 actualSha256,
                 finalBytes: receivedBytes,
@@ -568,8 +596,9 @@ export class FileDownloadService {
               return
             }
           } catch (hashErr: any) {
+            if (isSettled || isAborted) return
             logger.error(LogCategory.SYSTEM, `[Download] 哈希计算异常:`, hashErr)
-            resolve({
+            settle({
               success: false,
               actualSha256: '',
               finalBytes: receivedBytes,
@@ -582,12 +611,15 @@ export class FileDownloadService {
           try {
             if (typeof (fs as any).createReadStream === 'function' && fs.existsSync(partPath)) {
               const verifyResult = await streamVerifySha256(partPath)
+              if (isSettled || isAborted) return
               actualSha256 = verifyResult.actualSha256
             }
           } catch {
             actualSha256 = ''
           }
         }
+
+        if (isSettled || isAborted) return
 
         // 校验成功，原子 rename 为最终正式文件 (防御 mock 环境下缺失 renameSync)
         let canRename = false
@@ -604,7 +636,7 @@ export class FileDownloadService {
             }
             fs.renameSync(partPath, destPath)
           }
-          resolve({
+          settle({
             success: true,
             actualSha256,
             finalBytes: receivedBytes,
@@ -614,7 +646,7 @@ export class FileDownloadService {
           })
         } catch (renameErr: any) {
           logger.error(LogCategory.SYSTEM, `[Download] 重命名 .part 至正式文件失败:`, renameErr)
-          resolve({
+          settle({
             success: false,
             actualSha256,
             finalBytes: receivedBytes,

@@ -49,10 +49,14 @@ export function attachDownloadWatchdogs(
       if (settled) return
       settled = true
       clearAll()
+      // 先回调 onTimeout 锁定真实超时阶段，再中止请求，防止 req.abort() 同步触发 'abort' 事件抢先覆写为 ABORTED
       try {
-        if (typeof req.abort === 'function') req.abort()
-      } catch {}
-      onTimeout(stage)
+        onTimeout(stage)
+      } finally {
+        try {
+          if (typeof req.abort === 'function') req.abort()
+        } catch {}
+      }
     }, ms)
   }
 
