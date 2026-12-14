@@ -52,8 +52,26 @@ let isManualLogout = false
 /** Profile 拉取单调序号：防止启动期并发的早发旧请求（如未就绪占位 FREE）晚返回覆盖更新后的真实会员态 */
 let fetchProfileSeq = 0
 
+/** 云端同步单调序号：防止并发/乱序的旧 syncFromCloud 回包晚到覆盖较新云端状态 */
+let syncCloudSeq = 0
+
 /** 账号会话代次：仅在 logout / onDeviceUnbound 时递增，确保云端同步结果不会被普通本地读反杀，但会被登出/解绑作废 */
 let authEpoch = 0
+
+function createDefaultComputedLimits(): ComputedLimits {
+  return {
+    analysis_quota_total: 0,
+    video_max_duration_seconds: 300,
+    speedy_dir_slot_limit: 0,
+    private_dir_slot_limit: 0,
+    vdir_slot_limit: 0,
+    vdir_slot_limit_by_workspace: {},
+    can_offline: false,
+    sync_analysis_to_cloud: true,
+    telemetry: true,
+    training_data_collection: true
+  }
+}
 
 /** 当前最新在途 profile 拉取 Promise：被新请求抢占的调用方等待最新结果落地后再 resolve，避免读到过期默认态 */
 let activeProfilePromise: Promise<void> | null = null
@@ -71,18 +89,7 @@ export const useTierStore = create<TierState>()(
     refCode: null,
     entitlements: [],
     counters: {},
-    computed_limits: {
-      analysis_quota_total: 0,
-      video_max_duration_seconds: 300,
-      speedy_dir_slot_limit: 0,
-      private_dir_slot_limit: 0,
-      vdir_slot_limit: 0,
-      vdir_slot_limit_by_workspace: {},
-      can_offline: false,
-      sync_analysis_to_cloud: true,
-      telemetry: true,
-      training_data_collection: true
-    },
+    computed_limits: createDefaultComputedLimits(),
     current_counts: {},
     isLoading: false,
     isConsumptionLoading: false,
@@ -122,6 +129,7 @@ export const useTierStore = create<TierState>()(
       isManualLogout = true
       ++authEpoch
       ++fetchProfileSeq
+      ++syncCloudSeq
       activeProfilePromise = null
       set({ isLoading: true })
       try {
@@ -139,6 +147,7 @@ export const useTierStore = create<TierState>()(
           refCode: null,
           entitlements: [],
           counters: {},
+          computed_limits: createDefaultComputedLimits(),
           subscription: undefined,
           isLoading: false,
           isDeviceBindOpen: true
@@ -186,9 +195,15 @@ export const useTierStore = create<TierState>()(
           }
         } catch (error) {
           console.error('Failed to fetch user profile:', error)
-          if (epoch === authEpoch && seq === fetchProfileSeq) {
-            set({ isLoading: false })
+          if (epoch !== authEpoch) return
+          if (seq !== fetchProfileSeq) {
+            // 已被更新的在途 profile 请求抢占时等待其落地，避免过期错误覆盖状态或提前放行调用方
+            if (activeProfilePromise && activeProfilePromise !== task) {
+              await activeProfilePromise
+            }
+            return
           }
+          set({ isLoading: false })
         } finally {
           if (activeProfilePromise === task) {
             activeProfilePromise = null
@@ -202,14 +217,21 @@ export const useTierStore = create<TierState>()(
     syncFromCloud: async () => {
       if (!window.electronAPI?.userTier?.syncFromCloud) return
       const epoch = authEpoch
+      const cloudSeq = ++syncCloudSeq
       const seq = ++fetchProfileSeq
       set({ isLoading: true })
       let task!: Promise<void>
       task = (async () => {
         try {
           const profile = await window.electronAPI.userTier.syncFromCloud()
-          // 仅在账号未发生登出/解绑时采纳云端权威结果；写入时递增 fetchProfileSeq 防止并发的旧本地读反杀
+          // 仅在账号未发生登出/解绑且未被更新的云端同步抢占时采纳结果；写入时递增 fetchProfileSeq 防止并发的旧本地读反杀
           if (epoch !== authEpoch) return
+          if (cloudSeq !== syncCloudSeq) {
+            if (activeProfilePromise && activeProfilePromise !== task) {
+              await activeProfilePromise
+            }
+            return
+          }
           if (profile) {
             ++fetchProfileSeq
             set({
@@ -227,9 +249,14 @@ export const useTierStore = create<TierState>()(
           }
         } catch (error) {
           console.error('Failed to sync user tier from cloud:', error)
-          if (epoch === authEpoch && seq === fetchProfileSeq) {
-            set({ isLoading: false })
+          if (epoch !== authEpoch) return
+          if (cloudSeq !== syncCloudSeq || seq !== fetchProfileSeq) {
+            if (activeProfilePromise && activeProfilePromise !== task) {
+              await activeProfilePromise
+            }
+            return
           }
+          set({ isLoading: false })
         } finally {
           if (activeProfilePromise === task) {
             activeProfilePromise = null
@@ -328,10 +355,15 @@ export const useTierStore = create<TierState>()(
       window.electronAPI.userTier.onDeviceUnbound?.(() => {
         ++authEpoch
         ++fetchProfileSeq
+        ++syncCloudSeq
         activeProfilePromise = null
         set({
           tier: UserTier.FREE,
+          firecores: 0,
           refCode: null,
+          entitlements: [],
+          counters: {},
+          computed_limits: createDefaultComputedLimits(),
           subscription: undefined,
           isLoading: false,
           isDeviceBindOpen: true

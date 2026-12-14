@@ -9,7 +9,7 @@ import { t } from '@app/languages'
 
 export const SYSTEM_CONFIG_SOURCE = () => ({
   nextVersion: {
-    version: '4.0.0',
+    version: '4.1.2',
     releaseNotes: [
       t('【AI引擎重构】内置基础AI引擎开箱即用，可选萤核/云端高级AI引擎，按需增强分析'),
       t('【低配电脑友好】基于CPU推理重建高速AI架构，无独立显卡、低内存设备流畅运行'),

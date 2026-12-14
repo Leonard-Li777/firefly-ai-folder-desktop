@@ -2723,6 +2723,12 @@ export default {
   '11647':
     'Low on VRAM but still want accurate file classification? Choose this unrestricted (Abliterated) version.',
   '14746': 'Best graphics memory adaptation',
+  '15923':
+    'Core plugin model files are missing. Please re-download or repair the plugin and try again.',
+  '15924':
+    'Local AI Engine failed to load the model. Click Retry or restart the app and try again.',
+  '15925':
+    'Local AI Engine self-check failed. Click Retry; if it still fails, go back to try another installation method or restart the app.',
   '19344': 'Violence & Terrorism',
   '19345': 'Abuse',
   '19376':

@@ -1,6 +1,6 @@
 {
   "nextVersion": {
-    "version": "4.0.0",
+    "version": "4.1.2",
     "releaseNotes": [
       "[Reconstrução do motor de IA] O motor de IA básico integrado funciona de imediato, com motores avançados opcionais Firefly/nuvem para melhorar a análise sob demanda.",
       "[Amigável ao computador de baixa configuração] Reconstrua a arquitetura de IA de alta velocidade com base na inferência da CPU, funcionando perfeitamente em dispositivos com pouca memória sem placas gráficas independentes",

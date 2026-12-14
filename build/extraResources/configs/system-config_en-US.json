@@ -1,6 +1,6 @@
 {
   "nextVersion": {
-    "version": "4.0.0",
+    "version": "4.1.2",
     "releaseNotes": [
       "[AI Engine Rebuild] Built-in basic AI engine works out of the box, with optional Firefly/cloud advanced AI engines to enhance analysis on demand.",
       "[Low-configuration computer friendly] Reconstruct high-speed AI architecture based on CPU inference, running smoothly on low-memory devices without independent graphics cards",

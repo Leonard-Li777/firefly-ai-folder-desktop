@@ -2781,6 +2781,12 @@ export default {
   '11647':
     'Si tienes poca VRAM y aun así quieres clasificar archivos con precisión, elige esta versión sin restricciones (Abliterated).',
   '14746': 'Mejor adaptación de memoria gráfica.',
+  '15923':
+    'Faltan archivos de modelo principales del complemento. Vuelva a descargar o reparar el complemento e inténtelo de nuevo.',
+  '15924':
+    'El motor de IA local no pudo cargar el modelo. Haga clic en Reintentar o reinicie la aplicación e inténtelo de nuevo.',
+  '15925':
+    'La autocomprobación del motor de IA local falló. Haga clic en Reintentar; si sigue fallando, vuelva al paso anterior para probar otro método de instalación o reinicie la aplicación.',
   '19344': 'Violencia terrorista',
   '19345': 'Insultos',
   '19376':

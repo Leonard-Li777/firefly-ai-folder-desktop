@@ -39,7 +39,7 @@ function createHarness(options: {
   const onHibernationChange = vi.fn()
 
   const worker = new VideoSegmentBackfillWorker({
-    hasMainQueuePendingOrRunning: options.mainQueueBusy ?? (() => false),
+    isMainQueueActive: options.mainQueueBusy ?? (() => false),
     emitSnapshotUpdate,
     onHibernationChange,
     sliceYieldDelayMs: 0,
@@ -699,7 +699,7 @@ describe('VideoSegmentBackfillWorker (Ticket 02)', () => {
   it('U-13: getSnapshot 按 user / visual_breaker / main_queue 准确输出 pauseReason', async () => {
     let mainBusy = true
     const worker = new VideoSegmentBackfillWorker({
-      hasMainQueuePendingOrRunning: () => mainBusy,
+      isMainQueueActive: () => mainBusy,
       emitSnapshotUpdate: () => {},
       resolveWorkspaceContext: async () => null,
       getWorkspaceIdsWithPendingVideoSegments: () => [],
