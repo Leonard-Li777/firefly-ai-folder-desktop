@@ -62,13 +62,13 @@
     "start:error": "cross-env LOG_LEVEL=warn,error BUILD_REGION=CN electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
     "start:ai-only": "cross-env BUILD_REGION=CN electron-vite dev -- --log-categories=AI_SERVICE,PROCESS_MANAGER,MODEL_MANAGER",
     "start:analysis": "cross-env BUILD_REGION=CN electron-vite dev -- --log-categories=ANALYSIS_QUEUE,FILE_ANALYSIS,DIMENSION_SERVICE",
-    "package": "cross-env BUILD_REGION=CN node pro/scripts/run.js fix-pnpm-modules.js && cross-env BUILD_REGION=CN pnpm run build:prebuild && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=CN electron-vite build && cross-env BUILD_REGION=CN electron-forge package && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js restore",
-    "package:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js fix-pnpm-modules.js && cross-env BUILD_REGION=INTL pnpm run build:prebuild && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=INTL electron-vite build && cross-env BUILD_REGION=INTL electron-forge package && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js restore",
+    "package": "cross-env BUILD_REGION=CN node pro/scripts/run.js fix-pnpm-modules.js && cross-env NODE_ENV=production BUILD_REGION=CN pnpm run build:prebuild && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=CN electron-vite build && cross-env BUILD_REGION=CN electron-forge package && cross-env BUILD_REGION=CN node pro/scripts/run.js patch-product-name.js restore",
+    "package:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js fix-pnpm-modules.js && cross-env NODE_ENV=production BUILD_REGION=INTL pnpm run build:prebuild && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js patch && cross-env BUILD_REGION=INTL electron-vite build && cross-env BUILD_REGION=INTL electron-forge package && cross-env BUILD_REGION=INTL node pro/scripts/run.js patch-product-name.js restore",
     "package:msix": "node pro/scripts/run.js make-msix.js",
-    "make": "cross-env BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
-    "make:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js make-installers.js",
-    "make:llamafile": "cross-env BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
-    "publish": "pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && electron-vite build && electron-forge publish && node pro/scripts/run.js patch-product-name.js restore",
+    "make": "cross-env NODE_ENV=production BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
+    "make:intl": "cross-env NODE_ENV=production BUILD_REGION=INTL node pro/scripts/run.js make-installers.js",
+    "make:llamafile": "cross-env NODE_ENV=production BUILD_REGION=CN node pro/scripts/run.js make-installers.js",
+    "publish": "cross-env NODE_ENV=production pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && electron-vite build && electron-forge publish && node pro/scripts/run.js patch-product-name.js restore",
     "validate-deployment": "node pro/scripts/run.js validate-deployment.js",
     "verify-sharp": "node pro/scripts/run.js verify-sharp.js",
     "verify-native-modules": "node pro/scripts/run.js verify-native-modules.js",
@@ -107,7 +107,7 @@
     "build:sync": "pnpm run build:prebuild && electron-vite build && (robocopy out_build out\\firefly-ai-folder-win32-x64\\resources\\app\\out_build /E /IS /IT /NC /NS /NP /NFL /NDL || exit 0)",
     "prebuild": "pnpm run build:prebuild",
     "build:prebuild": "node pro/scripts/run.js prebuild-setup.js && node pro/scripts/run.js copy-viewer-resources.js",
-    "build:package": "pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && pnpm run build && electron-forge package && node pro/scripts/run.js patch-product-name.js restore",
+    "build:package": "cross-env NODE_ENV=production pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && pnpm run build && electron-forge package && node pro/scripts/run.js patch-product-name.js restore",
     "build:dist": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js",
     "build:dist:win": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js --platform=win32",
     "build:dist:mac": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js --platform=darwin",
@@ -116,7 +116,7 @@
     "dist:win": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js --platform=win32",
     "dist:mac": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js --platform=darwin",
     "dist:linux": "pnpm run build:prebuild && electron-vite build && node pro/scripts/run.js ci-build-forge.js --platform=linux",
-    "build:publish": "pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && pnpm run build && electron-forge publish && node pro/scripts/run.js patch-product-name.js restore",
+    "build:publish": "cross-env NODE_ENV=production pnpm run build:prebuild && node pro/scripts/run.js patch-product-name.js patch && pnpm run build && electron-forge publish && node pro/scripts/run.js patch-product-name.js restore",
     "restartApp:win": "node pro/scripts/run.js restart-app.js win",
     "restartApp:linux": "node pro/scripts/run.js restart-app.js linux",
     "restartApp:mac": "node pro/scripts/run.js restart-app.js mac",
@@ -307,9 +307,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     },

@@ -39,6 +39,7 @@ import { CpuEngineDashboard } from './cpu-engine-dashboard'
 import {
   deriveEngineBadge,
   deriveEngineHealthState,
+  formatBackendLabel,
   isEngineServiceOnline,
   isEngineServiceReady,
   type EngineBadgeResult,
@@ -1164,10 +1165,10 @@ export const AIEngineConfigSettings: React.FC = () => {
                           </span>
                           <span
                             className="text-xs font-semibold truncate"
-                            title={snapshot?.backend || undefined}
+                            title={formatBackendLabel(snapshot?.backend) || undefined}
                           >
                             {snapshot?.backend
-                              ? `${snapshot.backend}${snapshot?.raw?.hardware?.gpu_name ? ` · ${snapshot.raw.hardware.gpu_name}` : ''}`
+                              ? `${formatBackendLabel(snapshot.backend)}${snapshot?.raw?.hardware?.gpu_name ? ` · ${snapshot.raw.hardware.gpu_name}` : ''}`
                               : snapshot?.connected
                                 ? t('未知')
                                 : t('离线')}

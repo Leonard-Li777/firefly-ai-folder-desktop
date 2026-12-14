@@ -171,3 +171,17 @@ export function deriveEngineBadge(input: EngineBadgeInput): EngineBadgeResult {
   if (input.selected) return base
   return { ...base, cls: CLS.grayed, grayed: true }
 }
+
+/**
+ * 将后端内部标识格式化为用户可读文案
+ * （API/配置/目录契约仍保持 `cuda134` 以兼容旧客户端与清单，仅展示层转义为 `cuda13.4`）
+ */
+export function formatBackendLabel(backend?: string | null): string {
+  if (!backend) return ''
+  const trimmed = backend.trim()
+  const lower = trimmed.toLowerCase()
+  if (lower === 'cuda134' || lower === 'cuda13') {
+    return trimmed === trimmed.toUpperCase() ? 'CUDA13.4' : 'cuda13.4'
+  }
+  return trimmed
+}
