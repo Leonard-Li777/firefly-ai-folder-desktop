@@ -61,7 +61,7 @@ export async function assertWorkspaceCreationAuthorized(): Promise<void> {
   if (licenseResult?.source === 'offline_file' && licenseResult?.status === 'AUTHORIZED') {
     return
   }
-  const err = new Error('创建工作目录前请先完成账号登录或企业离线授权') as Error & {
+  const err = new Error(t('创建工作目录前请先完成账号登录或企业离线授权')) as Error & {
     code: string
   }
   err.code = ERR_AUTH_REQUIRED
