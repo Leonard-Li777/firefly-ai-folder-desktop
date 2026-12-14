@@ -11,6 +11,7 @@ import { SystemIdentityService } from '../system/system-identity-service'
 import { userTierService } from '../user-tier/user-tier-service'
 import { UserTierData } from '@firefly/types'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
+import { databaseService } from '../database/database-service'
 import { t } from '../../../languages'
 
 class InvitationService {
@@ -53,7 +54,14 @@ class InvitationService {
 
         const tierConstants = ConfigOrchestrator.getInstance().getTierConstants()
         if (!tierConstants) {
-          logger.warn(LogCategory.INVITATION, '[Invitation] TIER_CONSTANTS 未加载，使用默认配额')
+          if (databaseService.tryEnsureInitialized()) {
+            logger.warn(LogCategory.INVITATION, '[Invitation] TIER_CONSTANTS 未加载，使用默认配额')
+          } else {
+            logger.debug(
+              LogCategory.INVITATION,
+              '[Invitation] 延迟建库前 TIER_CONSTANTS 尚未就绪，暂用默认配额'
+            )
+          }
           const fallbackQuota = tierData?.computed_limits?.analysis_quota_total || 500
           return { count, isInvited, quota: fallbackQuota }
         }

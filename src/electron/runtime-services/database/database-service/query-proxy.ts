@@ -184,9 +184,11 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   // --- DAO Methods ---
   async getFileAnalysisResult(p: string) {
+    if (!this.tryEnsureInitialized()) return null
     return this.fileDao.getFileAnalysisResult(p)
   }
   async getDirectoryAnalysisResult(p: string) {
+    if (!this.tryEnsureInitialized()) return null
     return this.fileDao.getDirectoryAnalysisResult(p)
   }
   async updateFileAnalysisResult(id: string, r: any) {

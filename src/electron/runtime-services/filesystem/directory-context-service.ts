@@ -1062,6 +1062,9 @@ export class DirectoryContextService {
   }
 
   async getDirectoryContext(directoryPath: string): Promise<DirectoryContextAnalysis | null> {
+    if (!databaseService.tryEnsureInitialized()) {
+      return null
+    }
     try {
       let row = this.db
         .prepare(
