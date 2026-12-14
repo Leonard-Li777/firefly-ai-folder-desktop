@@ -98,7 +98,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
   })
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   })
 
   it('activates hot slot executable override on successful swap and rolls back on probe failure', async () => {

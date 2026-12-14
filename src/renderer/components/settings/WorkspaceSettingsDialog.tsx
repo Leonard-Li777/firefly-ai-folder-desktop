@@ -1,4 +1,14 @@
-import React, { useState, useEffect, useMemo, useCallback, memo, lazy, Suspense } from 'react'
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useContext,
+  memo,
+  lazy,
+  Suspense
+} from 'react'
+import { UNSAFE_NavigationContext } from 'react-router-dom'
 import {
   WorkspaceDirectory,
   WorkspaceConfig,
@@ -167,6 +177,7 @@ function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined)
  *    - 点击「深度自定义设置 ➔」就地切换至 4-Tab 高级模式；
  */
 export const WorkspaceSettingsDialog: React.FC = () => {
+  const navigationContext = useContext(UNSAFE_NavigationContext)
   const isOpen = useSettingsStore(s => s.isWorkspaceSettingsOpen)
   const closeSettings = useSettingsStore(s => s.closeWorkspaceSettings)
   const openSystemSettings = useSettingsStore(s => s.openSystemSettings)
@@ -864,7 +875,26 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                     }
 
                     if (mode === 'complete') {
+                      // 向导最后一步点击「立即应用并进入工作目录」：确保当前工作区已切换至目标目录，并跳转真实目录页
+                      const latestDirs = useVirtualDirectoryStore.getState().workspaceDirectories
+                      const freshTarget =
+                        (targetWorkspaceId != null
+                          ? latestDirs.find(d => d.id === targetWorkspaceId)
+                          : undefined) ?? activeWorkspace
+                      const currentDir =
+                        useVirtualDirectoryStore.getState().currentWorkspaceDirectory
+                      if (freshTarget && freshTarget.id !== currentDir?.id) {
+                        try {
+                          await window.electronAPI?.setCurrentWorkspaceDirectory?.(freshTarget.path)
+                        } catch (err) {
+                          console.warn('[WorkspaceSettingsDialog] 切换当前工作目录失败:', err)
+                        }
+                        useVirtualDirectoryStore
+                          .getState()
+                          .setCurrentWorkspaceDirectory(freshTarget)
+                      }
                       closeSettings()
+                      navigationContext?.navigator?.push('/real-directory')
                     } else {
                       // 切入深度自定义模式：直达「文件准入与包含排除」Tab
                       setManualWizardMode(false)
