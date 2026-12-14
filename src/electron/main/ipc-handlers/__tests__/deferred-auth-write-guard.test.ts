@@ -36,6 +36,16 @@ vi.mock('electron', () => ({
   },
   dialog: {
     showOpenDialog: vi.fn()
+  },
+  powerMonitor: {
+    on: vi.fn(),
+    removeListener: vi.fn()
+  },
+  net: {
+    isOnline: vi.fn(() => true)
+  },
+  shell: {
+    openExternal: vi.fn()
   }
 }))
 
