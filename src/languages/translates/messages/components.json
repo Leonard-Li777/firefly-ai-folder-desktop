@@ -90,7 +90,7 @@
     "de-DE": "Grundlegende semantische Suchmaschine",
     "fr-FR": "Moteur de recherche sémantique de base",
     "ko-KR": "기본 의미 검색 엔진",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(1954-1966)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2021-2033)"],
     "$id": 28311,
     "$reviewed": {
       "ar-EG": "a13f2c72",
@@ -114,7 +114,7 @@
     "de-DE": "Erforderlicher Singleton · Beide Optionen schließen sich gegenseitig aus",
     "fr-FR": "Singleton requis · Les deux choix s'excluent mutuellement",
     "ko-KR": "필수 싱글톤 · 둘 중 하나를 선택하면 상호 배타적입니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2046-2062)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2113-2129)"],
     "$id": 28312,
     "$reviewed": {
       "ar-EG": "c2cf9c52",
@@ -138,7 +138,7 @@
     "de-DE": "Das zentrale Suchhirn der gesamten Software (wählen Sie eines von zwei). Beim Ändern der Engine wird der Suchindex aller Dateien automatisch wiederhergestellt.",
     "fr-FR": "Le cerveau de recherche principal de l'ensemble du logiciel (choisissez l'un des deux). Changer de moteur rétablira automatiquement l'index de recherche de tous les fichiers.",
     "ko-KR": "전체 소프트웨어의 핵심 검색 두뇌입니다(둘 중 하나 선택). 엔진을 변경하면 모든 파일의 검색 색인이 자동으로 다시 설정됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2086-2138)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2153-2205)"],
     "$id": 28536,
     "$reviewed": {
       "ar-EG": "e485f81f",
@@ -162,7 +162,7 @@
     "de-DE": "Leichte CPU-Engine",
     "fr-FR": "Moteur CPU léger",
     "ko-KR": "경량 CPU 엔진",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2261-2272)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2328-2339)"],
     "$id": 31826,
     "$reviewed": {
       "ar-EG": "3187e4c6",
@@ -186,7 +186,7 @@
     "de-DE": "Leicht und extrem schnell · Reiner CPU-Betrieb",
     "fr-FR": "Léger et extrêmement rapide · Fonctionnement pur du processeur",
     "ko-KR": "가볍고 매우 빠릅니다. · 순수한 CPU 작동",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2351-2368)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2418-2435)"],
     "$id": 31402,
     "$reviewed": {
       "ar-EG": "bd4dbe77",
@@ -210,7 +210,7 @@
     "de-DE": "Ein standardmäßiger dünner und leichter Laptop für den Bürogebrauch mit nur etwa 400 MB Speicher, einer Reaktionszeit von 0 Sekunden und vollständiger Offline-Privatsphäre.",
     "fr-FR": "Un ordinateur portable standard fin et léger pour une utilisation bureautique, avec seulement environ 400 Mo de mémoire, une réponse en 0 seconde et une confidentialité totale hors ligne.",
     "ko-KR": "약 400MB의 메모리, 0초 응답, 완전한 오프라인 개인 정보 보호 기능을 갖춘 얇고 가벼운 사무실용 표준 노트북입니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2392-2430)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2459-2497)"],
     "$id": 31403,
     "$reviewed": {
       "ar-EG": "cc7b4219",
@@ -234,7 +234,7 @@
     "de-DE": "Spracherkennung und Untertitelextraktion",
     "fr-FR": "Reconnaissance vocale et extraction de sous-titres",
     "ko-KR": "음성인식 및 자막 추출",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2552-2565)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2619-2632)"],
     "$id": 31827,
     "$reviewed": {
       "ar-EG": "6553de75",
@@ -259,9 +259,9 @@
     "fr-FR": "Sélection radio en option · Effet mutuellement exclusif",
     "ko-KR": "선택적 라디오 선택 · 상호 배타적 효과",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2646-2661)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2934-2949)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3761-3776)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2713-2728)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3001-3016)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3828-3843)"
     ],
     "$id": 28315,
     "$reviewed": {
@@ -286,7 +286,7 @@
     "de-DE": "Verstehen Sie den gesprochenen Inhalt in Audio und Video und wandeln Sie ihn in Textuntertitel um. Sie können Dateien direkt per Dialog durchsuchen.",
     "fr-FR": "Comprenez le contenu parlé en audio et vidéo et convertissez-le en sous-titres texte. Vous pouvez rechercher des fichiers directement par dialogue.",
     "ko-KR": "오디오 및 비디오의 음성 내용을 이해하고 이를 텍스트 자막으로 변환합니다. 대화를 통해 직접 파일을 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2685-2719)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2752-2786)"],
     "$id": 28537,
     "$reviewed": {
       "ar-EG": "f2ed32a9",
@@ -310,7 +310,7 @@
     "de-DE": "Offline-Sprachsynthese und Vorlesen",
     "fr-FR": "Synthèse vocale hors ligne et lecture à haute voix",
     "ko-KR": "오프라인 음성 합성 및 소리내어 읽기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2841-2854)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2908-2921)"],
     "$id": 31828,
     "$reviewed": {
       "ar-EG": "a6999231",
@@ -334,7 +334,7 @@
     "de-DE": "Lesen Sie das Dokument mit einer netten Stimme einer echten Person vor und unterstützen Sie das Offline-Lesen und Anhören von Büchern und Materialien mit Kopfhörern.",
     "fr-FR": "Lisez le document avec une belle voix réelle et prenez en charge la lecture et l'écoute hors ligne de livres et de documents avec des écouteurs.",
     "ko-KR": "실제 사람의 목소리로 문서를 읽어주고, 헤드폰으로 책과 자료를 오프라인으로 읽고 들을 수 있도록 지원합니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(2973-3006)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3040-3073)"],
     "$id": 28538,
     "$reviewed": {
       "ar-EG": "0dddbc36",
@@ -358,7 +358,7 @@
     "de-DE": "Identifizierung von Inhaltsbewusstsein und Compliance-Klassifizierung",
     "fr-FR": "Identification du contenu et de la classification de conformité",
     "ko-KR": "콘텐츠 인식 및 규정 준수 분류 식별",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3124-3139)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3191-3206)"],
     "$id": 28319,
     "$reviewed": {
       "ar-EG": "e1a67475",
@@ -382,7 +382,7 @@
     "de-DE": "Optionaler Bewusstseins-Slot",
     "fr-FR": "Sensibilisation facultative · Emplacement natif",
     "ko-KR": "선택적 인식 · 기본 슬롯",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3220-3235)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3287-3302)"],
     "$id": 28320,
     "$reviewed": {
       "ar-EG": "ddb159e3",
@@ -406,7 +406,7 @@
     "de-DE": "Identifizieren und markieren Sie Boudoir-Fotos und sensible Inhalte automatisch, um Peinlichkeiten beim Casting oder beim Ansehen in der Öffentlichkeit zu vermeiden.",
     "fr-FR": "Identifiez et marquez automatiquement les photos privées et le contenu sensible pour éviter tout embarras lors de la diffusion ou du visionnage en public.",
     "ko-KR": "프라이빗 사진과 민감한 콘텐츠를 자동으로 식별하고 표시하여 공개적으로 전송하거나 볼 때 당황하지 않도록 하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3259-3293)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3326-3360)"],
     "$id": 28539,
     "$reviewed": {
       "ar-EG": "b6c6f0ee",
@@ -430,7 +430,7 @@
     "de-DE": "Parsen und Grooven spezieller Formate",
     "fr-FR": "Analyse et rainurage de formats spéciaux",
     "ko-KR": "특수 형식 구문 분석 및 그루빙",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3393-3405)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3460-3472)"],
     "$id": 28322,
     "$reviewed": {
       "ar-EG": "c304719a",
@@ -454,7 +454,7 @@
     "de-DE": "Parallelität bei Mehrfachauswahl · Kostenlose Erweiterung",
     "fr-FR": "Concurrence à sélection multiple · Expansion gratuite",
     "ko-KR": "다중 선택 동시성 · 무료 확장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3479-3494)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3546-3561)"],
     "$id": 28323,
     "$reviewed": {
       "ar-EG": "c7358634",
@@ -478,7 +478,7 @@
     "de-DE": "Sie können den Inhalt spezieller Dateien wie komprimierter Dateien durchsehen, ohne diese zu dekomprimieren, und direkt nach internen Informationen suchen.",
     "fr-FR": "Vous pouvez voir le contenu de fichiers spéciaux tels que des fichiers compressés sans les décompresser et rechercher directement des informations internes.",
     "ko-KR": "압축파일 등 특수파일의 내용을 압축을 풀지 않고도 훑어볼 수 있고, 내부정보를 직접 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3518-3550)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3585-3617)"],
     "$id": 28540,
     "$reviewed": {
       "ar-EG": "761d60ec",
@@ -502,7 +502,7 @@
     "de-DE": "Porträt- und Szenenerkennung",
     "fr-FR": "Reconnaissance de portraits et de scènes",
     "ko-KR": "인물 및 장면 인식",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3668-3681)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3735-3748)"],
     "$id": 31642,
     "$reviewed": {
       "ar-EG": "e6f4d8fc",
@@ -526,7 +526,7 @@
     "de-DE": "Identifizieren Sie auf intelligente Weise die Merkmale von Personen auf Fotos und erleichtern Sie so die Suche in Alben basierend auf den Erinnerungen der Personen.",
     "fr-FR": "Identifiez intelligemment les caractéristiques des personnes sur les photos, ce qui facilite la recherche d'albums en fonction des souvenirs des personnes.",
     "ko-KR": "사진 속 인물의 특징을 지능적으로 식별하여 인물의 추억을 바탕으로 앨범을 쉽게 검색할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3800-3831)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3867-3898)"],
     "$id": 31643,
     "$reviewed": {
       "ar-EG": "24c12498",
@@ -550,7 +550,7 @@
     "de-DE": "Erweiterte Engine zur visuellen Generierung",
     "fr-FR": "Moteur de génération visuelle avancé",
     "ko-KR": "고급 비주얼 생성 엔진",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3955-3967)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4022-4034)"],
     "$id": 31644,
     "$reviewed": {
       "ar-EG": "5364c58c",
@@ -574,7 +574,7 @@
     "de-DE": "Optionale Einzelauswahl. Empfohlen für eigenständige Grafiken",
     "fr-FR": "Choix unique en option·Recommandé pour les graphiques autonomes",
     "ko-KR": "선택적 단일 선택·독립형 그래픽에 권장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4047-4062)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4114-4129)"],
     "$id": 31645,
     "$reviewed": {
       "ar-EG": "13daee65",
@@ -598,7 +598,7 @@
     "de-DE": "Eine leistungsstarke Erweiterungs-Engine zum lokalen Zeichnen und Reparieren von Bildern auf Ihrem Computer (erfordert unabhängige Grafikkarte).",
     "fr-FR": "Un moteur d'extension performant pour dessiner et réparer des images localement sur votre ordinateur (nécessite une carte graphique indépendante).",
     "ko-KR": "컴퓨터에서 로컬로 이미지를 그리고 복구하기 위한 고성능 확장 엔진(독립 그래픽 카드 필요)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4086-4118)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4153-4185)"],
     "$id": 31646,
     "$reviewed": {
       "ar-EG": "a301a2f1",
@@ -622,7 +622,7 @@
     "de-DE": "Intelligente Tools und erweiterte Fähigkeiten",
     "fr-FR": "Outils intelligents et compétences étendues",
     "ko-KR": "스마트 도구 및 확장된 기술",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4213-4226)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4280-4293)"],
     "$id": 28325,
     "$reviewed": {
       "ar-EG": "9e390b30",
@@ -646,7 +646,7 @@
     "de-DE": "Parallelität bei Mehrfachauswahl · Unabhängiger Betrieb",
     "fr-FR": "Concurrence à sélection multiple · opération indépendante",
     "ko-KR": "다중 선택 동시성 · 독립 운영",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4326-4341)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4393-4408)"],
     "$id": 28326,
     "$reviewed": {
       "ar-EG": "5993a095",
@@ -670,7 +670,7 @@
     "de-DE": "Umfangreiche intelligente Erweiterungs-Widgets, von denen Sie eine Vielzahl frei öffnen können, um die tägliche Organisation und Analyse zu erleichtern.",
     "fr-FR": "De riches widgets d'extension intelligents, vous pouvez en ouvrir librement une variété pour faciliter l'organisation et l'analyse quotidiennes.",
     "ko-KR": "풍부한 스마트 확장 위젯을 통해 다양한 위젯을 자유롭게 열어 일상적인 구성 및 분석을 지원할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4365-4398)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(4432-4465)"],
     "$id": 28541,
     "$reviewed": {
       "ar-EG": "0a004e2b",
@@ -694,7 +694,7 @@
     "de-DE": "Alle Plugins",
     "fr-FR": "Tous les plugins",
     "ko-KR": "모든 플러그인",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11105-11113)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11247-11255)"],
     "$id": 22991,
     "$reviewed": {
       "ar-EG": "7e8f15c6",
@@ -719,7 +719,7 @@
     "fr-FR": "Moteur d'IA",
     "ko-KR": "AI 엔진",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11150-11159)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11292-11301)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5049-5058)"
     ],
     "$id": 22973,
@@ -746,7 +746,7 @@
     "fr-FR": "Analyse perceptuelle",
     "ko-KR": "지각 분석",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11197-11205)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11339-11347)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5100-5108)"
     ],
     "$id": 22974,
@@ -773,7 +773,7 @@
     "fr-FR": "Multimédia",
     "ko-KR": "멀티미디어",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11238-11245)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11380-11387)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5145-5152)"
     ],
     "$id": 22975,
@@ -799,7 +799,7 @@
     "de-DE": "Bild- und Video-KI-Verfeinerung",
     "fr-FR": "Affinement de l'IA photo et vidéo",
     "ko-KR": "사진 및 비디오 AI 개선",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11286-11298)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11428-11440)"],
     "$id": 38325,
     "$reviewed": {
       "ar-EG": "5220edc8",
@@ -824,7 +824,7 @@
     "fr-FR": "Analyse des formats",
     "ko-KR": "형식 분석",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11332-11340)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(11474-11482)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5190-5198)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(5241-5249)"
     ],
@@ -851,7 +851,7 @@
     "de-DE": "Auf {name} umgestellt, wurde das ursprüngliche Plug-in derselben Kategorie automatisch deaktiviert",
     "fr-FR": "Basculé sur {name}, le plug-in d'origine de la même catégorie a été automatiquement désactivé",
     "ko-KR": "{name}로 전환되어 원래 동일한 카테고리 플러그인이 자동으로 비활성화되었습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(13701-13728)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(13843-13870)"],
     "$id": 31647,
     "$reviewed": {
       "ar-EG": "58c83c28",
@@ -875,7 +875,7 @@
     "de-DE": "{name} ermöglicht",
     "fr-FR": "{name} activé",
     "ko-KR": "{name} 활성화됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(13771-13785)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(13913-13927)"],
     "$id": 31648,
     "$reviewed": {
       "ar-EG": "7878606a",
@@ -899,7 +899,7 @@
     "de-DE": "Deaktiviert {name}",
     "fr-FR": "Désactivé {name}",
     "ko-KR": "장애가 있는 {name}",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(13878-13892)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(14020-14034)"],
     "$id": 31649,
     "$reviewed": {
       "ar-EG": "45e1528f",
@@ -923,7 +923,7 @@
     "de-DE": "Die Basis-KI-Engine ist die Kernkomponente des Systems und muss aktiv bleiben. Bitte wechseln Sie direkt zu einer anderen Engine.",
     "fr-FR": "Le moteur d’IA de base est la base du système et doit rester activé. Veuillez passer directement à un autre moteur.",
     "ko-KR": "기본 AI 엔진은 시스템의 핵심 기반이며 활성화된 상태를 유지해야 합니다. 다른 엔진으로 직접 전환해 보세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(14460-14497)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(14602-14639)"],
     "$id": 28328,
     "$reviewed": {
       "ar-EG": "c5c6a974",
@@ -947,7 +947,7 @@
     "de-DE": "Plug-in erfolgreich deinstalliert",
     "fr-FR": "Plug-in désinstallé avec succès",
     "ko-KR": "플러그인이 성공적으로 제거되었습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(15818-15828)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(16338-16348)"],
     "$id": 31650,
     "$reviewed": {
       "ar-EG": "bf311c85",
@@ -971,7 +971,7 @@
     "de-DE": "Das Format des Konfigurationsinhalts ist falsch. Bitte prüfen Sie, ob die Klammern, Anführungszeichen und Kommas paarweise übereinstimmen.",
     "fr-FR": "Le format du contenu de configuration est incorrect. Veuillez vérifier si les accolades, les guillemets et les virgules correspondent par paires.",
     "ko-KR": "구성 콘텐츠의 형식이 잘못되었습니다. 중괄호, 따옴표, 쉼표가 쌍으로 일치하는지 확인하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17682-17713)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(18243-18274)"],
     "$id": 31651,
     "$reviewed": {
       "ar-EG": "d82cc350",
@@ -995,7 +995,7 @@
     "de-DE": "Das Plug-in-Speicherverzeichnis wurde erfolgreich migriert und die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden. Alle Schreibvorgänge im aktuellen Plug-in-Center wurden vorübergehend sicherheitsgesperrt.",
     "fr-FR": "Le répertoire de stockage du plug-in a été migré avec succès et le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire. Toutes les opérations d'écriture dans le centre de plug-ins actuel ont été temporairement verrouillées.",
     "ko-KR": "플러그인 스토리지 디렉터리가 성공적으로 마이그레이션되었으며 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다. 현재 플러그인 센터의 모든 쓰기 작업이 일시적으로 안전 잠금되었습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(18944-19010)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19505-19571)"],
     "$id": 31405,
     "$reviewed": {
       "ar-EG": "e4020676",
@@ -1019,7 +1019,7 @@
     "de-DE": "Starten Sie jetzt neu",
     "fr-FR": "Redémarrer maintenant",
     "ko-KR": "지금 다시 시작",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19284-19292)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19845-19853)"],
     "$id": 31406,
     "$reviewed": {
       "ar-EG": "a1668f6b",
@@ -1043,7 +1043,7 @@
     "de-DE": "Zurück zur Plugin-Liste",
     "fr-FR": "Revenir à la liste des plugins",
     "ko-KR": "플러그인 목록으로 돌아가기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19855-19865)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20416-20426)"],
     "$id": 22993,
     "$reviewed": {
       "ar-EG": "f5fc113f",
@@ -1067,7 +1067,7 @@
     "de-DE": "Zurückkehren",
     "fr-FR": "Retour",
     "ko-KR": "뒤로",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(19953-19959)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20514-20520)"],
     "$id": 22994,
     "$reviewed": {
       "ar-EG": "89b36c09",
@@ -1091,7 +1091,7 @@
     "de-DE": "Plug-in-Center",
     "fr-FR": "Centre de plug-ins",
     "ko-KR": "플러그인 센터",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20210-20218)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20771-20779)"],
     "$id": 22995,
     "$reviewed": {
       "ar-EG": "e2be0706",
@@ -1115,7 +1115,7 @@
     "de-DE": "Konfigurieren Sie Plug-in-Laufzeitparameter und proprietäre Modellkanäle",
     "fr-FR": "Configurer les paramètres d'exécution du plug-in et les canaux de modèle propriétaires",
     "ko-KR": "플러그인 런타임 매개변수 및 독점 모델 채널 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20759-20779)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21320-21340)"],
     "$id": 22996,
     "$reviewed": {
       "ar-EG": "8ebb3311",
@@ -1139,7 +1139,7 @@
     "de-DE": "Verwalten Sie die lokale KI-Engine, Offline-Multimedia-Tools und Format-Parsing-Erweiterungsfunktionen",
     "fr-FR": "Gérez le moteur d'IA local, les outils multimédias hors ligne et les capacités d'extension d'analyse de format.",
     "ko-KR": "로컬 AI 엔진, 오프라인 멀티미디어 도구 및 형식 구문 분석 확장 기능을 관리합니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(20799-20830)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21360-21391)"],
     "$id": 22997,
     "$reviewed": {
       "ar-EG": "c1d2d79c",
@@ -1164,8 +1164,8 @@
     "fr-FR": "Mode développeur",
     "ko-KR": "개발자 모드",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21357-21366)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21579-21588)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(21918-21927)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22140-22149)"
     ],
     "$id": 28329,
     "$reviewed": {
@@ -1190,7 +1190,7 @@
     "de-DE": "Lokales Entwicklungs-Plug-in erfolgreich importiert",
     "fr-FR": "Plug-in de développement local importé avec succès",
     "ko-KR": "로컬 개발 플러그인을 성공적으로 가져왔습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22060-22074)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22621-22635)"],
     "$id": 28330,
     "$reviewed": {
       "ar-EG": "1958d24f",
@@ -1214,7 +1214,7 @@
     "de-DE": "Wählen Sie das lokale Entwicklungsverzeichnis aus und importieren Sie es",
     "fr-FR": "Sélectionnez le répertoire de développement local et importez",
     "ko-KR": "로컬 개발 디렉터리를 선택하고 가져옵니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22464-22479)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23025-23040)"],
     "$id": 28331,
     "$reviewed": {
       "ar-EG": "f7040d27",
@@ -1238,7 +1238,7 @@
     "de-DE": "Lokales Plugin importieren",
     "fr-FR": "Importer un plugin local",
     "ko-KR": "로컬 플러그인 가져오기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(22547-22557)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23108-23118)"],
     "$id": 28332,
     "$reviewed": {
       "ar-EG": "e4ba0627",
@@ -1262,7 +1262,7 @@
     "de-DE": "Das Offline-Plugin-Gesamtpaket wurde erfolgreich exportiert",
     "fr-FR": "Le package total du plug-in hors ligne a été exporté avec succès",
     "ko-KR": "오프라인 플러그인 전체 패키지를 성공적으로 내보냈습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23095-23109)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23656-23670)"],
     "$id": 31410,
     "$reviewed": {
       "ar-EG": "70af7157",
@@ -1286,7 +1286,7 @@
     "de-DE": "Exportieren Sie ein Offline-Bundle (.ffbundle), das alle installierten Plugins und freigegebenen Assets enthält",
     "fr-FR": "Exportez un bundle hors ligne (.ffbundle) contenant tous les plugins installés et les ressources partagées",
     "ko-KR": "설치된 모든 플러그인과 공유 자산이 포함된 오프라인 번들(.ffbundle) 내보내기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23503-23540)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24064-24101)"],
     "$id": 31652,
     "$reviewed": {
       "ar-EG": "fc7ec271",
@@ -1310,7 +1310,7 @@
     "de-DE": "Allgemeines Paket exportieren...",
     "fr-FR": "Exportation du package général...",
     "ko-KR": "일반 패키지를 내보내는 중...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23707-23720)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24268-24281)"],
     "$id": 31412,
     "$reviewed": {
       "ar-EG": "5cab36ea",
@@ -1334,7 +1334,7 @@
     "de-DE": "Offline-Gesamtpaket exportieren",
     "fr-FR": "Exporter le package total hors ligne",
     "ko-KR": "오프라인 전체 패키지 내보내기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(23867-23877)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24428-24438)"],
     "$id": 31413,
     "$reviewed": {
       "ar-EG": "19da0dfc",
@@ -1359,8 +1359,8 @@
     "fr-FR": "Une nouvelle version du composant a été importée et prendra effet après le redémarrage",
     "ko-KR": "구성 요소의 새 버전을 가져왔으며 다시 시작하면 적용됩니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24374-24391)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40092-40109)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24935-24952)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40665-40682)"
     ],
     "$id": 37575,
     "$reviewed": {
@@ -1386,8 +1386,8 @@
     "fr-FR": "Les composants fonctionnels compatibles avec les anciennes versions ont été importés et peuvent être utilisés normalement ; les dernières ressources peuvent être mises à jour après avoir été connectées à Internet",
     "ko-KR": "이전 버전과 호환되는 기능 구성 요소를 가져와 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24722-24754)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40842-40919)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25283-25315)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(41415-41492)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(14443-14475)"
     ],
     "$id": 37576,
@@ -1414,8 +1414,8 @@
     "fr-FR": "Package de plug-in hors ligne importé avec succès",
     "ko-KR": "오프라인 플러그인 패키지를 성공적으로 가져왔습니다.",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(24906-24919)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(41095-41108)"
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25467-25480)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(41668-41681)"
     ],
     "$id": 31414,
     "$reviewed": {
@@ -1440,7 +1440,7 @@
     "de-DE": "Offline-Plugin-Paket importieren (.ffp / .zip)",
     "fr-FR": "Importer un package de plug-in hors ligne (.ffp / .zip)",
     "ko-KR": "오프라인 플러그인 패키지 가져오기(.ffp / .zip)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25300-25325)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25861-25886)"],
     "$id": 28333,
     "$reviewed": {
       "ar-EG": "64f4fc75",
@@ -1464,7 +1464,7 @@
     "de-DE": "Importieren...",
     "fr-FR": "Importation...",
     "ko-KR": "가져오는 중...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25482-25493)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26043-26054)"],
     "$id": 31415,
     "$reviewed": {
       "ar-EG": "46915f63",
@@ -1488,7 +1488,7 @@
     "de-DE": "Offline-Paket importieren",
     "fr-FR": "Importer un package hors ligne",
     "ko-KR": "오프라인 패키지 가져오기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25632-25641)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26193-26202)"],
     "$id": 28334,
     "$reviewed": {
       "ar-EG": "6a47299e",
@@ -1512,7 +1512,7 @@
     "de-DE": "Plugin Center schließen (Esc)",
     "fr-FR": "Fermer le centre de plugins (Esc)",
     "ko-KR": "플러그인 센터 닫기(Esc)",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(25985-26001)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26546-26562)"],
     "$id": 28335,
     "$reviewed": {
       "ar-EG": "875c84cf",
@@ -1536,7 +1536,7 @@
     "de-DE": "Schließen Sie das Plugin-Center",
     "fr-FR": "Fermer le centre de plugins",
     "ko-KR": "플러그인 센터 닫기",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26028-26038)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(26589-26599)"],
     "$id": 28336,
     "$reviewed": {
       "ar-EG": "c07138f8",
@@ -1560,7 +1560,7 @@
     "de-DE": "Generative Motorkonfiguration",
     "fr-FR": "Configuration du moteur génératif",
     "ko-KR": "생성 엔진 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27010-27021)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27571-27582)"],
     "$id": 28337,
     "$reviewed": {
       "ar-EG": "3e2c675c",
@@ -1584,7 +1584,7 @@
     "de-DE": "Extrem schnelle Sprachsynthesekonfiguration",
     "fr-FR": "Configuration de synthèse vocale extrêmement rapide",
     "ko-KR": "매우 빠른 음성 합성 구성",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(27719-27731)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28280-28292)"],
     "$id": 31829,
     "$reviewed": {
       "ar-EG": "67383abe",
@@ -1608,7 +1608,7 @@
     "de-DE": "Offline-Sprachsynthese und Sprecherverwaltung",
     "fr-FR": "Synthèse vocale hors ligne et gestion des locuteurs",
     "ko-KR": "오프라인 음성 합성 및 스피커 관리",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(28556-28572)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29117-29133)"],
     "$id": 22999,
     "$reviewed": {
       "ar-EG": "215a608d",
@@ -1632,7 +1632,7 @@
     "de-DE": "Plug-in für personalisierte Konfigurationselemente",
     "fr-FR": "Éléments de configuration personnalisés du plug-in",
     "ko-KR": "플러그인 개인화 구성 항목",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29231-29243)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29792-29804)"],
     "$id": 31653,
     "$reviewed": {
       "ar-EG": "20328396",
@@ -1656,7 +1656,7 @@
     "de-DE": "Sie können die Ausführungseinstellungen des Plug-ins über die folgenden Einstellungen anpassen. Nach dem Speichern wird es sofort wirksam und bleibt bestehen.",
     "fr-FR": "Vous pouvez personnaliser les préférences d'exécution du plug-in via les paramètres ci-dessous. Une fois enregistré, il prendra effet immédiatement et sera conservé.",
     "ko-KR": "아래 설정을 통해 플러그인의 실행 기본 설정을 사용자 정의할 수 있습니다. 저장하면 즉시 적용되고 지속됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29379-29418)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(29940-29979)"],
     "$id": 31654,
     "$reviewed": {
       "ar-EG": "b1720212",
@@ -1680,7 +1680,7 @@
     "de-DE": "Bitte geben Sie den Inhalt der Plug-in-Parameterkonfiguration ein (z. B. {\"key\": \"value\"}).",
     "fr-FR": "Veuillez saisir le contenu de configuration des paramètres du plug-in (tel que {\"key\": \"value\"})",
     "ko-KR": "플러그인 매개변수 구성 내용(예: {\"key\": \"value\"})을 입력하세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30093-30128)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30654-30689)"],
     "$id": 31655,
     "$reviewed": {
       "ar-EG": "f3d86da8",
@@ -1705,8 +1705,8 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30753-30759)",
-      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43088-43094)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(31314-31320)",
+      "src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43661-43667)",
       "src/renderer/components/plugin-center/PluginListItem.tsx(31319-31325)"
     ],
     "$id": 23002,
@@ -1732,7 +1732,7 @@
     "de-DE": "Konfiguration speichern",
     "fr-FR": "Enregistrer la configuration",
     "ko-KR": "구성 저장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(30901-30909)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(31462-31470)"],
     "$id": 23003,
     "$reviewed": {
       "ar-EG": "557b60ea",
@@ -1756,7 +1756,7 @@
     "de-DE": "Alle Märkte",
     "fr-FR": "Tous les marchés",
     "ko-KR": "모든 시장",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(32184-32192)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(32745-32753)"],
     "$id": 28338,
     "$reviewed": {
       "ar-EG": "62d117f6",
@@ -1780,7 +1780,7 @@
     "de-DE": "Installiert",
     "fr-FR": "Installé",
     "ko-KR": "설치됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(32781-32788)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(33342-33349)"],
     "$id": 28339,
     "$reviewed": {
       "ar-EG": "e84dd19b",
@@ -1804,7 +1804,7 @@
     "de-DE": "Nach Name oder Beschreibung des Plugins suchen...",
     "fr-FR": "Rechercher le nom ou la description du plugin...",
     "ko-KR": "플러그인 이름 또는 설명 검색...",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34068-34084)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34629-34645)"],
     "$id": 23004,
     "$reviewed": {
       "ar-EG": "60ec53bc",
@@ -1828,7 +1828,7 @@
     "de-DE": "Die neue Version ist fertig, die alte Modellbereinigung ist vom System belegt",
     "fr-FR": "La nouvelle version est prête, le nettoyage de l'ancien modèle est occupé par le système",
     "ko-KR": "새 버전이 준비되었으며 이전 모델 정리가 시스템에서 사용됩니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(34929-34950)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(35490-35511)"],
     "$id": 28340,
     "$reviewed": {
       "ar-EG": "12036bc7",
@@ -1852,7 +1852,7 @@
     "de-DE": "🔄 Starten Sie die App jetzt neu, um die Festplatte freizugeben",
     "fr-FR": "🔄 Redémarrez l'application maintenant pour libérer le disque",
     "ko-KR": "🔄 지금 앱을 다시 시작하여 디스크 공간을 확보하세요",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(35435-35453)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(35996-36014)"],
     "$id": 28341,
     "$reviewed": {
       "ar-EG": "8b886e78",
@@ -1876,7 +1876,7 @@
     "de-DE": "Kein passendes Plugin-Modul gefunden",
     "fr-FR": "Aucun module de plugin correspondant trouvé",
     "ko-KR": "일치하는 플러그인 모듈을 찾을 수 없습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(35812-35826)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36373-36387)"],
     "$id": 23005,
     "$reviewed": {
       "ar-EG": "1a479906",
@@ -1900,7 +1900,7 @@
     "de-DE": "Versuchen Sie bitte, die Kategorien zu wechseln oder eine kürzere Stichwortsuche zu verwenden",
     "fr-FR": "Veuillez essayer de changer de catégorie ou d'utiliser une recherche par mot clé plus courte.",
     "ko-KR": "카테고리를 전환하거나 더 짧은 키워드 검색을 사용해 보세요.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(35912-35935)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(36473-36496)"],
     "$id": 23006,
     "$reviewed": {
       "ar-EG": "664e2e09",
@@ -1924,7 +1924,7 @@
     "de-DE": "Slot",
     "fr-FR": "Fente",
     "ko-KR": "슬롯",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(38865-38873)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(39426-39434)"],
     "$id": 31656,
     "$reviewed": {
       "ar-EG": "1557ce0b",
@@ -1948,7 +1948,7 @@
     "de-DE": "Mit der alten Version ({names}) kompatible Funktionskomponenten wurden importiert und können normal verwendet werden; Die neuesten Ressourcen können aktualisiert werden, nachdem eine Verbindung zum Internet hergestellt wurde",
     "fr-FR": "Les composants fonctionnels compatibles avec l'ancienne version ({names}) ont été importés et peuvent être utilisés normalement ; les dernières ressources peuvent être mises à jour après avoir été connectées à Internet",
     "ko-KR": "이전 버전({names})과 호환되는 기능 구성 요소를 가져왔으며 정상적으로 사용할 수 있습니다. 최신 리소스는 인터넷에 연결한 후 업데이트할 수 있습니다.",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(40599-40685)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(41172-41258)"],
     "$id": 37577,
     "$reviewed": {
       "ar-EG": "51539117",
@@ -1972,7 +1972,7 @@
     "de-DE": "{total} integrierte und Erweiterungsmodule geladen",
     "fr-FR": "{total} modules intégrés et d'extension chargés",
     "ko-KR": "{total} 내장 및 확장 모듈이 로드됨",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(41915-41939)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42488-42512)"],
     "$id": 23007,
     "$reviewed": {
       "ar-EG": "a4e45376",
@@ -1996,7 +1996,7 @@
     "de-DE": "Rein lokale Offline-Inferenz · Daten-Backhaul ohne Datenschutz",
     "fr-FR": "Inférence hors ligne purement locale · Liaison de données sans confidentialité",
     "ko-KR": "순수 로컬 오프라인 추론 · 개인정보 데이터 백홀 없음",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42015-42036)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42588-42609)"],
     "$id": 23008,
     "$reviewed": {
       "ar-EG": "75596d61",
@@ -2020,7 +2020,7 @@
     "de-DE": "Wechseln Sie die grundlegende semantische Suchmaschine",
     "fr-FR": "Changer de moteur de recherche sémantique de base",
     "ko-KR": "기본 의미 검색 엔진 전환",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42547-42561)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43120-43134)"],
     "$id": 31573,
     "$reviewed": {
       "ar-EG": "d9c4feee",
@@ -2044,7 +2044,7 @@
     "de-DE": "Der Wechsel der Engine erfordert die Neuerstellung von Dateiindizes, was viel Zeit in Anspruch nimmt. Möchten Sie wechseln?",
     "fr-FR": "Changer de moteur nécessite de reconstruire les index de fichiers, ce qui prend beaucoup de temps. Voulez-vous changer ?",
     "ko-KR": "스위칭 엔진을 사용하려면 파일 인덱스를 다시 작성해야 하는데, 이는 많은 시간이 걸립니다. 전환하시겠습니까?",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(42779-42808)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43352-43381)"],
     "$id": 31574,
     "$reviewed": {
       "ar-EG": "4803602a",
@@ -2068,7 +2068,7 @@
     "de-DE": "Wechsel bestätigen",
     "fr-FR": "Confirmer le changement",
     "ko-KR": "스위치 확인",
-    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43387-43395)"],
+    "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(43960-43968)"],
     "$id": 31575,
     "$reviewed": {
       "ar-EG": "207146a4",

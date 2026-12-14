@@ -1,28 +1,4 @@
 {
-  "添加工作目录失败": {
-    "en-US": "Failed to add working directory",
-    "es-ES": "Fallo al añadir el directorio de trabajo",
-    "ar-EG": "فشل إضافة مجلد العمل",
-    "pt-PT": "Falha ao adicionar o diretório de trabalho.",
-    "ru-RU": "Не удалось добавить рабочий каталог",
-    "ja-JP": "作業ディレクトリの追加に失敗しました",
-    "de-DE": "Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen",
-    "fr-FR": "Échec de l'ajout du répertoire de travail",
-    "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6146-6158)"],
-    "$id": 8752,
-    "$reviewed": {
-      "ar-EG": "9a1eb345",
-      "de-DE": "a8a4c178",
-      "en-US": "d0cfdd53",
-      "es-ES": "610f97fa",
-      "fr-FR": "76cc3f5d",
-      "ja-JP": "14948cbe",
-      "ko-KR": "3f6ca43a",
-      "pt-PT": "feb807a3",
-      "ru-RU": "6a329391"
-    }
-  },
   "暂无已保存的虚拟目录": {
     "en-US": "No saved virtual directories yet",
     "es-ES": "No hay directorios virtuales guardados",
@@ -33,7 +9,7 @@
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel sauvegardé pour le moment",
     "ko-KR": "저장된 가상 디렉토리가 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6857-6871)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(5246-5260)"],
     "$id": 8753,
     "$reviewed": {
       "ar-EG": "95015c3d",
@@ -57,7 +33,7 @@
     "de-DE": "Bitte gehen Sie zur analysierten Seite, wählen Sie die Dateien aus und klicken Sie auf Jetzt organisieren",
     "fr-FR": "Veuillez vous rendre sur la page analysée, sélectionner les fichiers et cliquer sur Organiser maintenant",
     "ko-KR": "분석된 페이지로 이동하여 파일을 선택하고 지금 구성을 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6897-6920)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(5286-5309)"],
     "$id": 8754,
     "$reviewed": {
       "ar-EG": "f75c29d9",
@@ -83,7 +59,7 @@
     "ko-KR": "가상 디렉터리 만들기",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10485-10495)",
-      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7263-7273)"
+      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(5652-5662)"
     ],
     "$id": 8755,
     "$reviewed": {
@@ -108,7 +84,7 @@
     "de-DE": "Überprüfen Sie mindestens eine Datei",
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17809-17821)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(16198-16210)"],
     "$id": 11478,
     "$reviewed": {
       "ar-EG": "bab2f78b",
