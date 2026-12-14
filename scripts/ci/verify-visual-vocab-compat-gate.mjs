@@ -15,6 +15,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -263,18 +264,139 @@ export function resolveOmniPluginDirRsPath(startDir = __dirname) {
   return null
 }
 
+/**
+ * 从 builtin-plugin-catalog.ts 源码无编译提取各视觉资源的单调性基线字段
+ */
+export function parseCatalogVisualEntries(catalogSrc) {
+  const metaBlockMatch = String(catalogSrc || '').match(
+    /export const BUILTIN_PLUGIN_CATALOG_META[\s\S]*?=\s*\{([\s\S]*?)\n\}(?:\s*as const)?\r?\n\r?\nexport const ALL_BUILTIN_SHARED_RESOURCE_IDS/
+  )
+  const parsed = {}
+  if (!metaBlockMatch) return parsed
+  const block = metaBlockMatch[1]
+  const headerRegex = /^\s{2}'([a-z0-9_-]+)'\s*:\s*\{/gm
+  const starts = []
+  let hm
+  while ((hm = headerRegex.exec(block)) !== null) {
+    starts.push({ id: hm[1], index: hm.index })
+  }
+  for (let i = 0; i < starts.length; i++) {
+    const resId = starts[i].id
+    const slice = block.slice(
+      starts[i].index,
+      i + 1 < starts.length ? starts[i + 1].index : block.length
+    )
+    const vMatch = slice.match(/visualVocabMeta\s*:\s*\{([\s\S]*?)\}/)
+    if (!vMatch) continue
+    const encMatch = slice.match(/encoderId\s*:\s*(\d+)/)
+    const body = vMatch[1]
+    const bakeMatch = body.match(/bakeRevision\s*:\s*(\d+)/)
+    const minBakeMatch = body.match(/minBakeRevision\s*:\s*(\d+)/)
+    const encDigestMatch = body.match(/encoderDigestPrefix\s*:\s*'([^']*)'/)
+    const matrixMatch = body.match(/matrixSha256\s*:\s*'([a-f0-9]{64})'/i)
+    const metaMatch = body.match(/metaSha256\s*:\s*'([a-f0-9]{64})'/i)
+    if (bakeMatch) {
+      parsed[resId] = {
+        encoderId: encMatch ? Number(encMatch[1]) : undefined,
+        bakeRevision: Number(bakeMatch[1]),
+        minBakeRevision: minBakeMatch ? Number(minBakeMatch[1]) : 1,
+        encoderDigestPrefix: encDigestMatch ? encDigestMatch[1].toLowerCase() : '',
+        matrixSha256: matrixMatch ? matrixMatch[1].toLowerCase() : '',
+        metaSha256: metaMatch ? metaMatch[1].toLowerCase() : ''
+      }
+    }
+  }
+  return parsed
+}
+
+/**
+ * 基于基线与当前视觉目录自动判定兼容性分级与发版影响面
+ */
+export function classifyVisualCatalogReleaseImpact(baseline, current) {
+  const changedResources = []
+  const breakingResources = []
+  for (const [resId, curr] of Object.entries(current || {})) {
+    const prev = baseline?.[resId]
+    if (!prev) {
+      changedResources.push(resId)
+      continue
+    }
+    const encChanged =
+      Boolean(prev.encoderDigestPrefix) &&
+      Boolean(curr.encoderDigestPrefix) &&
+      prev.encoderDigestPrefix.toLowerCase() !== curr.encoderDigestPrefix.toLowerCase()
+    const minRaised = (curr.minBakeRevision ?? 1) > (prev.minBakeRevision ?? 1)
+    const contentChanged =
+      prev.matrixSha256 !== curr.matrixSha256 ||
+      prev.metaSha256 !== curr.metaSha256 ||
+      prev.bakeRevision !== curr.bakeRevision
+    if (encChanged || minRaised) {
+      changedResources.push(resId)
+      breakingResources.push(resId)
+    } else if (contentChanged) {
+      changedResources.push(resId)
+    }
+  }
+  const compatibility =
+    breakingResources.length > 0
+      ? 'breaking'
+      : changedResources.length > 0
+        ? 'compatible_evolution'
+        : 'unchanged'
+  return {
+    compatibility,
+    changedResources,
+    breakingResources,
+    desktopReleaseRequired: changedResources.length > 0,
+    offlineBundleRebuildRequired: changedResources.length > 0
+  }
+}
+
 // ─── CLI 独立执行入口 ───
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
   const args = process.argv.slice(2)
+  const checkMonotonicityArg = args.find(a => a.startsWith('--check-monotonicity-git-base='))
+  const monotonicityBaseRef = checkMonotonicityArg
+    ? checkMonotonicityArg.slice('--check-monotonicity-git-base='.length)
+    : null
   const checkTsRust = args.length === 0 || args.includes('--check-ts-rust')
   const emitAntigcArg = args.find(a => a.startsWith('--emit-antigc='))
   const emitAntigcPath = emitAntigcArg ? emitAntigcArg.slice('--emit-antigc='.length) : null
 
-  const catalogTsPath = path.resolve(
-    __dirname,
-    '../../pro/packages/shared/src/utils/builtin-plugin-catalog.ts'
-  )
+  const proDir = path.resolve(__dirname, '../../pro')
+  const catalogTsPath = path.resolve(proDir, 'packages/shared/src/utils/builtin-plugin-catalog.ts')
   const catalogSrc = fs.readFileSync(catalogTsPath, 'utf8')
+
+  if (monotonicityBaseRef) {
+    const gitRes = spawnSync(
+      'git',
+      [
+        '-C',
+        proDir,
+        'show',
+        `${monotonicityBaseRef}:packages/shared/src/utils/builtin-plugin-catalog.ts`
+      ],
+      { encoding: 'utf8', shell: false }
+    )
+    if (gitRes.status !== 0) {
+      console.error(
+        `[verify-visual-vocab-compat-gate] 无法读取基线 ${monotonicityBaseRef}: ${(gitRes.stderr || '').trim()}`
+      )
+      process.exit(1)
+    }
+    const baseline = parseCatalogVisualEntries(gitRes.stdout)
+    const current = parseCatalogVisualEntries(catalogSrc)
+    const check = verifyVisualVocabMonotonicity(baseline, current)
+    const impact = classifyVisualCatalogReleaseImpact(baseline, current)
+    console.log(`[verify-visual-vocab-compat-gate] [release-impact] ${JSON.stringify(impact)}`)
+    if (!check.ok) {
+      console.error('[verify-visual-vocab-compat-gate] FAIL 单调性门禁阻断:', check.errors)
+      process.exit(1)
+    }
+    console.log(
+      `[verify-visual-vocab-compat-gate] PASS: 视觉词表发布单调性校验通过 (base=${monotonicityBaseRef}, compatibility=${impact.compatibility})`
+    )
+  }
 
   if (checkTsRust) {
     const rustPath = resolveOmniPluginDirRsPath(__dirname)

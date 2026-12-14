@@ -1586,7 +1586,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(18939-18947)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(22995-23003)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(22825-22833)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(23115-23123)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(36816-36824)"
     ],
     "$id": 23173,
@@ -4014,7 +4014,7 @@
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51831-51837)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(10557-10563)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(3260-3266)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(31397-31403)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(32019-32025)",
       "src/renderer/components/settings/tts-settings.tsx(44823-44829)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(29142-29148)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(28345-28351)",
@@ -9987,8 +9987,8 @@
     "fr-FR": "L'organisation de l'espace n'a pas pu être terminée. Veuillez réessayer plus tard.",
     "ko-KR": "우주 조직을 완료하지 못했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(4210-4228)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(6687-6705)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(4500-4518)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(6977-6995)"
     ],
     "$id": 37678
   },
@@ -10003,9 +10003,9 @@
     "fr-FR": "La base de données est en état de réparation. Veuillez d'abord effectuer la réparation de redémarrage.",
     "ko-KR": "데이터베이스가 복구 상태입니다. 먼저 재시작 복구를 완료하십시오.",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(5327-5349)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(5729-5751)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(7514-7536)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(5617-5639)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(6019-6041)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(7804-7826)"
     ],
     "$id": 37679
   },
@@ -10020,9 +10020,9 @@
     "fr-FR": "La base de données est actuellement occupée, veuillez attendre que les tâches existantes soient terminées avant de réessayer",
     "ko-KR": "데이터베이스가 현재 사용 중입니다. 다시 시도하기 전에 기존 작업이 완료될 때까지 기다리십시오.",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(5390-5414)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(7552-7576)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(8833-8857)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(5680-5704)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(7842-7866)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(9123-9147)"
     ],
     "$id": 37680
   },
@@ -10036,7 +10036,7 @@
     "de-DE": "Die Organisation des Datenbankspeicherplatzes ist abgeschlossen",
     "fr-FR": "Organisation de l'espace base de données terminée",
     "ko-KR": "데이터베이스 공간 정리 완료",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(5536-5549)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(5826-5839)"],
     "$id": 37681
   },
   "当前有文件正在分析或整理，请稍后再试": {
@@ -10049,7 +10049,7 @@
     "de-DE": "Derzeit werden Dateien analysiert oder sortiert. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Des fichiers sont en cours d'analyse ou de tri, veuillez réessayer plus tard.",
     "ko-KR": "현재 분석 또는 정렬 중인 파일이 있습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6069-6091)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6359-6381)"],
     "$id": 37682
   },
   "资料库空间刚刚整理过，暂时无需重复清理": {
@@ -10062,7 +10062,7 @@
     "de-DE": "Der Datenbankplatz wurde gerade aussortiert, eine erneute Bereinigung ist vorerst nicht erforderlich.",
     "fr-FR": "L'espace de la base de données vient d'être trié, il n'est pas nécessaire de le nettoyer à nouveau pour le moment.",
     "ko-KR": "데이터베이스 공간이 방금 정리되었으므로 당분간 다시 정리할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6160-6183)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6450-6473)"],
     "$id": 37683
   },
   "当前磁盘可用空间不足，请先释放部分空间后再试": {
@@ -10075,7 +10075,7 @@
     "de-DE": "Der derzeit verfügbare Speicherplatz reicht nicht aus. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.",
     "fr-FR": "L'espace disque disponible actuellement est insuffisant. Veuillez libérer de l'espace et réessayer.",
     "ko-KR": "현재 사용 가능한 디스크 공간이 부족합니다. 여유 공간을 확보한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6265-6291)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6555-6581)"],
     "$id": 37684
   },
   "资料库空间目前较为紧凑，暂无需整理": {
@@ -10088,7 +10088,7 @@
     "de-DE": "Der Datenbankraum ist derzeit relativ kompakt und muss vorerst nicht organisiert werden.",
     "fr-FR": "L'espace de la base de données est actuellement relativement compact et n'a pas besoin d'être organisé pour le moment.",
     "ko-KR": "데이터베이스 공간은 현재 비교적 컴팩트하므로 당분간 정리할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6475-6496)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6765-6786)"],
     "$id": 37685
   },
   "资料库尚未完成初始化，请稍后再试": {
@@ -10102,8 +10102,8 @@
     "fr-FR": "La base de données n'a pas encore été initialisée, veuillez réessayer plus tard.",
     "ko-KR": "데이터베이스가 아직 초기화되지 않았습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(6570-6590)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(9407-9427)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(6860-6880)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(9697-9717)"
     ],
     "$id": 37686
   },
@@ -10117,7 +10117,7 @@
     "de-DE": "Im Moment besteht keine Notwendigkeit, das Problem zu klären. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Il n'est pas nécessaire de régler ce problème pour le moment, veuillez réessayer plus tard.",
     "ko-KR": "지금은 정리할 필요가 없습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6627-6644)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6917-6934)"],
     "$id": 37687
   },
   "健康检查未能完成，请稍后重试": {
@@ -10131,8 +10131,8 @@
     "fr-FR": "Le contrôle de santé a échoué, veuillez réessayer plus tard",
     "ko-KR": "상태 확인에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(7100-7118)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(9574-9592)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(7390-7408)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(9864-9882)"
     ],
     "$id": 37688
   },
@@ -10146,7 +10146,7 @@
     "de-DE": "Die Datenbank ist in gutem Zustand und es wurden keine Auffälligkeiten festgestellt.",
     "fr-FR": "La base de données est en bon état et aucune anomalie n'a été trouvée.",
     "ko-KR": "데이터베이스 상태는 양호하며 이상이 발견되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8113-8130)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8403-8420)"],
     "$id": 37689
   },
   "搜索索引存在异常且自动整理暂未完成，请稍后重试或重启应用": {
@@ -10159,7 +10159,7 @@
     "de-DE": "Es liegt eine Ausnahme im Suchindex vor und die automatische Sortierung wurde nicht abgeschlossen. Bitte versuchen Sie es später noch einmal oder starten Sie die Anwendung neu.",
     "fr-FR": "Il existe une exception dans l'index de recherche et le tri automatique n'est pas terminé. Veuillez réessayer plus tard ou redémarrer l'application.",
     "ko-KR": "검색 인덱스에 예외가 있어 자동 정렬이 완료되지 않았습니다. 나중에 다시 시도하거나 애플리케이션을 다시 시작하세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8369-8401)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8659-8691)"],
     "$id": 37690
   },
   "搜索索引存在异常，已自动安排后台重新整理，不影响您的文件": {
@@ -10172,7 +10172,7 @@
     "de-DE": "Es liegt eine Anomalie im Suchindex vor. Die Neuanordnung des Hintergrunds wurde automatisch vorgenommen und hat keine Auswirkungen auf Ihre Dateien.",
     "fr-FR": "Il y a une anomalie dans l'index de recherche. La réorganisation de l'arrière-plan a été automatiquement organisée et n'affectera pas vos fichiers.",
     "ko-KR": "검색 색인에 이상이 있습니다. 배경 재배열은 자동으로 정렬되었으며 파일에 영향을 주지 않습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8417-8449)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8707-8739)"],
     "$id": 37691
   },
   "检测到资料库数据异常，请按弹窗提示重启并完成修复": {
@@ -10185,7 +10185,7 @@
     "de-DE": "Es wurde eine Anomalie in den Datenbankdaten festgestellt. Bitte folgen Sie den Popup-Aufforderungen, um neu zu starten und die Reparatur abzuschließen.",
     "fr-FR": "Une anomalie dans les données de la base de données a été détectée. Veuillez suivre les invites contextuelles pour redémarrer et terminer la réparation.",
     "ko-KR": "데이터베이스 데이터에 이상이 감지되었습니다. 팝업 메시지에 따라 다시 시작하고 복구를 완료하세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8623-8651)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8913-8941)"],
     "$id": 37692
   },
   "资料库尚未完成初始化，已跳过本次检查": {
@@ -10198,7 +10198,7 @@
     "de-DE": "Die Datenbank wurde noch nicht initialisiert und diese Prüfung wurde übersprungen.",
     "fr-FR": "La base de données n'a pas encore été initialisée et cette vérification a été ignorée.",
     "ko-KR": "데이터베이스가 아직 초기화되지 않았으므로 이 검사를 건너뛰었습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9044-9066)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9334-9356)"],
     "$id": 37693
   },
   "资料库位置已切换，请重新发起检查": {
@@ -10211,7 +10211,7 @@
     "de-DE": "Der Datenbankstandort wurde geändert. Bitte starten Sie die Prüfung erneut",
     "fr-FR": "L'emplacement de la base de données a été modifié, veuillez relancer la vérification",
     "ko-KR": "데이터베이스 위치가 전환되었습니다. 확인을 다시 시작하십시오.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9245-9265)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9535-9555)"],
     "$id": 37694
   },
   "已更新缩略图与语音缓存目录，新生成的文件将保存到新位置": {
@@ -10224,7 +10224,7 @@
     "de-DE": "Das Miniaturbild- und Sprachcache-Verzeichnis wurde aktualisiert, und die neu generierten Dateien werden am neuen Speicherort gespeichert",
     "fr-FR": "La vignette et le répertoire de cache vocal ont été mis à jour et les fichiers nouvellement générés seront enregistrés au nouvel emplacement",
     "ko-KR": "썸네일 및 음성 캐시 디렉터리가 업데이트되었으며 새로 생성된 파일이 새 위치에 저장됩니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11062-11093)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11352-11383)"],
     "$id": 38342,
     "$reviewed": {
       "ar-EG": "921b5240",
@@ -10248,7 +10248,7 @@
     "de-DE": "Das ausgewählte Verzeichnis ist nicht beschreibbar, bitte ersetzen Sie es durch einen anderen Ordner",
     "fr-FR": "Le répertoire sélectionné n'est pas accessible en écriture, veuillez le remplacer par un autre dossier",
     "ko-KR": "선택한 디렉터리가 쓰기 불가능하므로 다른 폴더로 바꾸십시오",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11148-11169)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11438-11459)"],
     "$id": 38343,
     "$reviewed": {
       "ar-EG": "99725274",
@@ -10272,7 +10272,7 @@
     "de-DE": "Das Ändern des Verzeichnisses ist fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La modification du répertoire a échoué, veuillez réessayer plus tard",
     "ko-KR": "디렉터리 변경 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11239-11255)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11529-11545)"],
     "$id": 38344,
     "$reviewed": {
       "ar-EG": "7459eca5",
@@ -10296,7 +10296,7 @@
     "de-DE": "Wurde in das Standard-Cache-Verzeichnis wiederhergestellt",
     "fr-FR": "A été restauré dans le répertoire de cache par défaut",
     "ko-KR": "기본 캐시 디렉터리로 복원되었습니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11728-11742)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12018-12032)"],
     "$id": 38345,
     "$reviewed": {
       "ar-EG": "60e4cea8",
@@ -10321,8 +10321,8 @@
     "fr-FR": "Impossible de restaurer le répertoire par défaut",
     "ko-KR": "기본 디렉터리 복원 실패",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(11799-11811)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(11881-11893)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(12089-12101)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(12171-12183)"
     ],
     "$id": 38346,
     "$reviewed": {
@@ -10347,7 +10347,7 @@
     "de-DE": "Der ausgewählte Pfad entspricht nicht den Anforderungen",
     "fr-FR": "Le chemin sélectionné ne répond pas aux exigences",
     "ko-KR": "선택한 경로가 요구 사항을 충족하지 않습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12602-12615)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12892-12905)"],
     "$id": 38347,
     "$reviewed": {
       "ar-EG": "3e3f902f",
@@ -10371,7 +10371,7 @@
     "de-DE": "Migration des Plug-in-Verzeichnisses abgebrochen",
     "fr-FR": "Migration du répertoire de plug-ins annulée",
     "ko-KR": "플러그인 디렉터리 마이그레이션이 취소되었습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(13734-13747)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14024-14037)"],
     "$id": 38348,
     "$reviewed": {
       "ar-EG": "366c1c26",
@@ -10395,7 +10395,7 @@
     "de-DE": "Das alte Plugin-Verzeichnis wurde bereinigt und {size} Speicherplatz freigegeben",
     "fr-FR": "L'ancien répertoire des plugins a été nettoyé, libérant {size} d'espace",
     "ko-KR": "이전 플러그인 디렉터리를 정리하여 {size} 공간을 확보했습니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14050-14077)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14340-14367)"],
     "$id": 35498,
     "$reviewed": {
       "ar-EG": "1383782a",
@@ -10419,7 +10419,7 @@
     "de-DE": "Lagerung und Energieeinsparung",
     "fr-FR": "Stockage et économie d'énergie",
     "ko-KR": "저장과 에너지 절약",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14600-14609)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14890-14899)"],
     "$id": 38349,
     "$reviewed": {
       "ar-EG": "ba4740a3",
@@ -10443,7 +10443,7 @@
     "de-DE": "Verwalten Sie den Speicherort des Modells und der Plug-Ins, das freigegebene Cache-Verzeichnis und die Energiesparstrategie im Leerlauf",
     "fr-FR": "Gérez l'emplacement de stockage du modèle et des plug - ins, le répertoire de cache partagé et la stratégie d'économie d'énergie en cas d'inactivité",
     "ko-KR": "유휴 상태일 때 모델 및 플러그인의 저장소 위치,공유 캐시 디렉터리 및 에너지 절약 전략을 관리합니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14682-14716)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14972-15006)"],
     "$id": 38350,
     "$reviewed": {
       "ar-EG": "54736928",
@@ -10467,7 +10467,7 @@
     "de-DE": "Aktivieren Sie intelligenten Schlaf, um Energie zu sparen",
     "fr-FR": "Activer le sommeil intelligent pour économiser de l'énergie",
     "ko-KR": "스마트 수면을 사용하여 에너지 절약",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15092-15104)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15382-15394)"],
     "$id": 38351,
     "$reviewed": {
       "ar-EG": "c651c4c5",
@@ -10491,7 +10491,7 @@
     "de-DE": "Nach dem Einschalten wird der Speicher automatisch freigegeben, wenn sich das Modul im Leerlauf befindet und der Speicher des Computers knapp ist, wodurch Energie für den Computer gespart wird. Es muss für kurze Zeit geladen werden, wenn die entsprechende Funktion zum ersten Mal verwendet wird, und es muss nicht auf die spätere Verwendung gewartet werden, nachdem es fertig ist.",
     "fr-FR": "Après la mise sous tension, la mémoire sera automatiquement libérée lorsque le module est inactif et que la mémoire de l'ordinateur est serrée, économisant de l'énergie pour l'ordinateur; il doit être chargé pendant une courte période lors de la première utilisation de la fonction correspondante, et il n'est pas nécessaire d'attendre une utilisation ultérieure une fois qu'il est prêt.",
     "ko-KR": "켠 후,모듈이 유휴 상태이고 컴퓨터의 메모리가 빡빡하여 컴퓨터의 에너지를 절약 할 때 메모리가 자동으로 해제됩니다.해당 기능을 처음으로 사용할 때 짧은 시간 동안로드해야하며 준비가 된 후 후속 사용을 기다릴 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15201-15281)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15491-15571)"],
     "$id": 38352,
     "$reviewed": {
       "ar-EG": "9bac8a44",
@@ -10515,7 +10515,7 @@
     "de-DE": "Plug-in- und Modellspeicherverzeichnis",
     "fr-FR": "Répertoire de stockage des plug-ins et des modèles",
     "ko-KR": "플러그인 및 모델 저장 디렉터리",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15883-15893)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(16173-16183)"],
     "$id": 38353,
     "$reviewed": {
       "ar-EG": "461a9400",
@@ -10539,7 +10539,7 @@
     "de-DE": "Ein lokaler Ordner, der KI-Gehirnmodelle und funktionale Erweiterungskomponenten speichert",
     "fr-FR": "Un dossier local qui stocke les modèles cérébraux d'IA et les composants d'expansion fonctionnelle",
     "ko-KR": "AI 두뇌 모델과 기능 확장 구성 요소를 저장하는 로컬 폴더",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15982-16009)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(16272-16299)"],
     "$id": 38354,
     "$reviewed": {
       "ar-EG": "2dc45d94",
@@ -10563,7 +10563,7 @@
     "de-DE": "Der aktuelle Standard-Plug-In-Speicherpfad enthält chinesische Zeichen, die den stabilen Betrieb einiger KI-Modelle beeinträchtigen können. Es wird dringend empfohlen, auf ein rein englisches Festplattenverzeichnis zu wechseln.",
     "fr-FR": "Le chemin de stockage actuel du plug-in par défaut contient des caractères chinois, ce qui peut affecter le fonctionnement stable de certains modèles d'IA. Il est fortement recommandé de passer à un répertoire de disque en anglais pur.",
     "ko-KR": "현재 기본 플러그인 저장 경로에는 중국어 문자가 포함되어 있어 일부 AI 모델의 안정적인 작동에 영향을 미칠 수 있습니다. 순수 영어 디스크 디렉터리로 변경하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(16484-16555)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(16774-16845)"],
     "$id": 38355,
     "$reviewed": {
       "ar-EG": "4fa35589",
@@ -10587,7 +10587,7 @@
     "de-DE": "Das Plug-in-Verzeichnis wurde migriert und die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden.",
     "fr-FR": "Le répertoire du plug-in a été migré et le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire.",
     "ko-KR": "플러그인 디렉터리가 마이그레이션되었으며 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17096-17123)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17386-17413)"],
     "$id": 38356,
     "$reviewed": {
       "ar-EG": "acc42d92",
@@ -10612,8 +10612,8 @@
     "fr-FR": "Redémarrer maintenant",
     "ko-KR": "지금 다시 시작",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(17385-17393)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(32894-32902)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(17675-17683)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(33516-33524)"
     ],
     "$id": 38357,
     "$reviewed": {
@@ -10638,7 +10638,7 @@
     "de-DE": "Plug-Ins und Modelldateien werden migriert...",
     "fr-FR": "Migration des plug-ins et des fichiers de modèle...",
     "ko-KR": "플러그인 및 모델 파일 마이그레이션 중...",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17937-17955)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(18227-18245)"],
     "$id": 38358,
     "$reviewed": {
       "ar-EG": "ed201e7c",
@@ -10663,7 +10663,7 @@
     "fr-FR": "Fichiers",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(18216-18223)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(18506-18513)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27276-27283)"
     ],
     "$id": 38359,
@@ -10689,7 +10689,7 @@
     "de-DE": "Migration abbrechen",
     "fr-FR": "Annuler la migration",
     "ko-KR": "이전 취소",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19076-19084)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19366-19374)"],
     "$id": 38360,
     "$reviewed": {
       "ar-EG": "54bb0a19",
@@ -10714,8 +10714,8 @@
     "fr-FR": "Obtention d'informations sur l'annuaire...",
     "ko-KR": "디렉터리 정보를 가져오는 중...",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(19678-19693)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(22029-22044)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(19968-19983)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(22319-22334)"
     ],
     "$id": 38361,
     "$reviewed": {
@@ -10740,7 +10740,7 @@
     "de-DE": "Platz belegt",
     "fr-FR": "Espace occupé",
     "ko-KR": "점유 공간",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19818-19827)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20108-20117)"],
     "$id": 38362,
     "$reviewed": {
       "ar-EG": "14bcf97c",
@@ -10765,8 +10765,8 @@
     "fr-FR": "Changer de répertoire",
     "ko-KR": "디렉토리 변경",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(20444-20452)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(23475-23483)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(20734-20742)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(23765-23773)"
     ],
     "$id": 38363,
     "$reviewed": {
@@ -10791,7 +10791,7 @@
     "de-DE": "Thumbnail- und Voice-Cache-Verzeichnis",
     "fr-FR": "Répertoire des vignettes et du cache vocal",
     "ko-KR": "썸네일 및 음성 캐시 디렉토리",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20767-20781)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21057-21071)"],
     "$id": 38364,
     "$reviewed": {
       "ar-EG": "f59c85cf",
@@ -10815,7 +10815,7 @@
     "de-DE": "Speichern Sie die freigegebenen Miniaturbilder und das Sprachleseaudio aller Arbeitskataloge auf einheitliche Weise, und es ist keine Neugenerierung erforderlich, wenn Ordner gewechselt oder Arbeitsbereiche bereinigt werden. Es kann auf eine Festplatte mit mehr Speicherplatz geändert werden.",
     "fr-FR": "Stockez les images miniatures partagées et l'audio de lecture vocale de tous les catalogues de travail de manière unifiée, et il n'est pas nécessaire de les régénérer lors du changement de dossiers ou du nettoyage des zones de travail; il peut être remplacé par un disque avec plus d'espace.",
     "ko-KR": "통합 된 방식으로 모든 작업 카탈로그의 공유 썸네일 이미지 및 음성 읽기 오디오를 저장하고 폴더를 변경하거나 작업 영역을 정리할 때 다시 생성 할 필요가 없습니다;그것은 더 많은 공간을 가진 디스크로 변경 될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20883-20959)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21173-21249)"],
     "$id": 38365,
     "$reviewed": {
       "ar-EG": "846aacd3",
@@ -10839,7 +10839,7 @@
     "de-DE": "Auf das von Ihnen festgelegte Verzeichnis kann derzeit nicht zugegriffen werden oder es kann nicht geschrieben werden. Es wurde vorübergehend in den temporären Systemordner geändert. Bitte überprüfen Sie die Festplattenverbindung oder wählen Sie das Verzeichnis erneut aus.",
     "fr-FR": "Le répertoire que vous avez défini est actuellement inaccessible ou ne peut pas être écrit. Il a été temporairement remplacé par le dossier temporaire du système. Veuillez vérifier la connexion du disque ou sélectionner à nouveau le répertoire.",
     "ko-KR": "현재 설정한 디렉터리에 액세스할 수 없거나 작성할 수 없습니다. 시스템 임시 폴더로 일시적으로 변경되었습니다. 디스크 연결을 확인하거나 디렉토리를 다시 선택하십시오.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21321-21391)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21611-21681)"],
     "$id": 38366,
     "$reviewed": {
       "ar-EG": "584d09cd",
@@ -10863,7 +10863,7 @@
     "de-DE": "Derzeit wird ein benutzerdefinierter Speicherort verwendet, der generierte Cache im alten Verzeichnis wird nach dem Wechsel weiterhin automatisch wiederverwendet.",
     "fr-FR": "En utilisant actuellement un emplacement de sauvegarde personnalisé, le cache généré dans l'ancien répertoire sera toujours automatiquement réutilisé après le basculement.",
     "ko-KR": "현재 사용자 정의 저장 위치를 사용하여 이전 디렉토리에서 생성 된 캐시는 여전히 전환 후 자동으로 재사용됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22218-22254)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22508-22544)"],
     "$id": 38367,
     "$reviewed": {
       "ar-EG": "4f3aa5c1",
@@ -10887,7 +10887,7 @@
     "de-DE": "Derzeit wird das Standarddatenverzeichnis der Software verwendet, das global für alle Arbeitsverzeichnisse freigegeben ist.",
     "fr-FR": "Le répertoire de données par défaut du logiciel est actuellement utilisé, qui est partagé globalement dans tous les répertoires de travail.",
     "ko-KR": "현재 소프트웨어 기본 데이터 디렉토리가 사용되고 있으며,이는 모든 작업 디렉토리에서 전 세계적으로 공유됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22276-22305)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22566-22595)"],
     "$id": 38368,
     "$reviewed": {
       "ar-EG": "9b193cc6",
@@ -10911,7 +10911,7 @@
     "de-DE": "Bereinigen Sie die Überreste des alten Plug-in-Verzeichnisses",
     "fr-FR": "Nettoyer les restes de l'ancien répertoire des plug-ins",
     "ko-KR": "이전 플러그인 디렉토리의 남은 부분을 정리합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24166-24179)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24456-24469)"],
     "$id": 38369,
     "$reviewed": {
       "ar-EG": "ab1bfded",
@@ -10935,7 +10935,7 @@
     "de-DE": "Alte Verzeichnisse, die von früheren Migrationen übrig geblieben sind, werden erkannt und können sicher bereinigt werden, um Speicherplatz freizugeben:",
     "fr-FR": "Les anciens répertoires laissés par les migrations précédentes sont détectés et peuvent être nettoyés en toute sécurité pour libérer de l'espace disque :",
     "ko-KR": "이전 마이그레이션에서 남은 오래된 디렉터리가 감지되고 안전하게 정리되어 디스크 공간을 확보할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24306-24337)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24596-24627)"],
     "$id": 38370,
     "$reviewed": {
       "ar-EG": "7c320555",
@@ -10959,7 +10959,7 @@
     "de-DE": "Vernachlässigung",
     "fr-FR": "Négligence",
     "ko-KR": "소홀히 하다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24939-24945)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(25229-25235)"],
     "$id": 38371,
     "$reviewed": {
       "ar-EG": "7aace36e",
@@ -10983,7 +10983,7 @@
     "de-DE": "Jetzt aufräumen",
     "fr-FR": "Nettoyer maintenant",
     "ko-KR": "지금 청소하세요",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(25575-25583)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(25865-25873)"],
     "$id": 38372,
     "$reviewed": {
       "ar-EG": "05470dc6",
@@ -11007,7 +11007,7 @@
     "de-DE": "Datenbankspeicherplatz und Gesundheitserhaltung",
     "fr-FR": "Espace de base de données et maintenance de la santé",
     "ko-KR": "데이터베이스 공간 및 상태 유지",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26003-26017)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26293-26307)"],
     "$id": 37695
   },
   "定期整理资料库空间或检查健康状态，让文件检索更顺畅。": {
@@ -11020,7 +11020,7 @@
     "de-DE": "Organisieren Sie regelmäßig den Datenbankspeicherplatz oder überprüfen Sie den Gesundheitsstatus, um den Dateiabruf reibungsloser zu gestalten.",
     "fr-FR": "Organisez régulièrement l'espace de la base de données ou vérifiez l'état de santé pour faciliter la récupération des fichiers.",
     "ko-KR": "정기적으로 데이터베이스 공간을 정리하거나 상태를 확인하여 파일 검색을 원활하게 하세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26130-26160)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26420-26450)"],
     "$id": 37696
   },
   "清理并压缩资料库空间": {
@@ -11033,7 +11033,7 @@
     "de-DE": "Bereinigen und komprimieren Sie den Datenbankspeicher",
     "fr-FR": "Nettoyer et compresser l'espace de la base de données",
     "ko-KR": "데이터베이스 공간 정리 및 압축",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26802-26816)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27125-27139)"],
     "$id": 37697
   },
   "正在检查健康状态...": {
@@ -11046,7 +11046,7 @@
     "de-DE": "Gesundheitszustand prüfen...",
     "fr-FR": "Vérification de l'état de santé...",
     "ko-KR": "건강상태를 확인하는 중...",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27443-27458)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27799-27814)"],
     "$id": 37698
   },
   "检查资料库健康状态": {
@@ -11059,8 +11059,21 @@
     "de-DE": "Überprüfen Sie den Gesundheitsstatus der Datenbank",
     "fr-FR": "Vérifier l'état de santé de la base de données",
     "ko-KR": "데이터베이스 상태 확인",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27462-27475)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27818-27831)"],
     "$id": 37699
+  },
+  "创建工作目录并初始化资料库后可用": {
+    "en-US": "Available after creating a working directory and initializing the database",
+    "es-ES": "Disponible después de crear un directorio de trabajo e inicializar la base de datos",
+    "ar-EG": "متاح بعد إنشاء دليل العمل وتهيئة قاعدة البيانات",
+    "pt-PT": "Disponível após a criação de um diretório de trabalho e inicialização do banco de dados",
+    "ru-RU": "Доступно после создания рабочего каталога и инициализации базы данных.",
+    "ja-JP": "作業ディレクトリを作成し、データベースを初期化した後に使用可能になります",
+    "de-DE": "Verfügbar nach dem Erstellen eines Arbeitsverzeichnisses und der Initialisierung der Datenbank",
+    "fr-FR": "Disponible après création d'un répertoire de travail et initialisation de la base de données",
+    "ko-KR": "작업 디렉터리 생성 및 데이터베이스 초기화 후 사용 가능",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(28108-28128)"],
+    "$id": 38321
   },
   "正在整理空间，请暂时不要关闭应用": {
     "en-US": "Space is being organized, please do not close the app yet",
@@ -11072,7 +11085,7 @@
     "de-DE": "Der Platz wird gerade organisiert, bitte schließen Sie die App noch nicht",
     "fr-FR": "L'espace est en cours d'organisation, merci de ne pas fermer l'application pour l'instant",
     "ko-KR": "공간을 정리하는 중입니다. 아직 앱을 닫지 마세요.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(28993-29013)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29615-29635)"],
     "$id": 37700
   },
   "整理完成后将自动恢复操作，请耐心等待。": {
@@ -11085,7 +11098,7 @@
     "de-DE": "Der Vorgang wird nach Abschluss der Sortierung automatisch fortgesetzt. Bitte warten Sie geduldig.",
     "fr-FR": "L'opération reprendra automatiquement une fois le tri terminé, veuillez patienter.",
     "ko-KR": "정렬이 완료되면 작업이 자동으로 재개되므로 기다려 주시기 바랍니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29147-29170)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29769-29792)"],
     "$id": 37701
   },
   "确认迁移插件存储目录": {
@@ -11098,7 +11111,7 @@
     "de-DE": "Bestätigen Sie das Speicherverzeichnis des Migrations-Plug-Ins",
     "fr-FR": "Confirmez le répertoire de stockage du plug-in de migration",
     "ko-KR": "마이그레이션 플러그인 저장소 디렉터리 확인",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29661-29675)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30283-30297)"],
     "$id": 38373,
     "$reviewed": {
       "ar-EG": "0ec6d5b1",
@@ -11122,7 +11135,7 @@
     "de-DE": "Vorhandene Plug-in- und Modelldaten werden sicher in das neue Verzeichnis kopiert. Während der Migration bleiben die ursprünglichen Verzeichnisressourcen schreibgeschützt.",
     "fr-FR": "Les données de plug-in et de modèle existantes seront copiées en toute sécurité dans le nouveau répertoire. Pendant la migration, les ressources du répertoire d'origine restent protégées en lecture seule.",
     "ko-KR": "기존 플러그인 및 모델 데이터는 새 디렉터리에 안전하게 복사됩니다. 마이그레이션 중에 원래 디렉터리 리소스는 읽기 전용으로 보호된 상태로 유지됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29865-29929)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30487-30551)"],
     "$id": 38374,
     "$reviewed": {
       "ar-EG": "a4c112f4",
@@ -11146,7 +11159,7 @@
     "de-DE": "Neuer Speicherpfad",
     "fr-FR": "Nouveau chemin de stockage",
     "ko-KR": "새로운 저장 경로",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30181-30190)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30803-30812)"],
     "$id": 38375,
     "$reviewed": {
       "ar-EG": "a0e24bf0",
@@ -11170,7 +11183,7 @@
     "de-DE": "Verfügbarer Speicherplatz auf der Zielfestplatte",
     "fr-FR": "Espace disponible sur le disque cible",
     "ko-KR": "대상 디스크 사용 가능 공간",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30520-30531)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31142-31153)"],
     "$id": 38376,
     "$reviewed": {
       "ar-EG": "13c612cc",
@@ -11194,7 +11207,7 @@
     "de-DE": "Geschätzte zu migrierende Größe",
     "fr-FR": "Taille estimée à migrer",
     "ko-KR": "마이그레이션할 예상 크기",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30786-30797)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31408-31419)"],
     "$id": 38377,
     "$reviewed": {
       "ar-EG": "e0660da1",
@@ -11218,7 +11231,7 @@
     "de-DE": "Nach Abschluss der Migration muss die Software neu gestartet werden, um die Modelle und Plug-Ins offiziell am neuen Speicherort zu laden.",
     "fr-FR": "Une fois la migration terminée, le logiciel doit être redémarré pour charger officiellement les modèles et les plug-ins dans le nouvel emplacement.",
     "ko-KR": "마이그레이션이 완료된 후 모델과 플러그인을 새 위치에 공식적으로 로드하려면 소프트웨어를 다시 시작해야 합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31073-31102)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31695-31724)"],
     "$id": 38378,
     "$reviewed": {
       "ar-EG": "206150be",
@@ -11242,7 +11255,7 @@
     "de-DE": "Starten Sie die Migration",
     "fr-FR": "Démarrer la migration",
     "ko-KR": "마이그레이션 시작",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31670-31678)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32292-32300)"],
     "$id": 38379,
     "$reviewed": {
       "ar-EG": "0c1647a9",
@@ -11266,7 +11279,7 @@
     "de-DE": "Die Migration des Plug-in-Verzeichnisses ist abgeschlossen",
     "fr-FR": "Migration du répertoire des plug-ins terminée",
     "ko-KR": "플러그인 디렉토리 마이그레이션 완료",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32167-32179)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32789-32801)"],
     "$id": 38380,
     "$reviewed": {
       "ar-EG": "67528ce0",
@@ -11290,7 +11303,7 @@
     "de-DE": "Das Plugin und das Modell wurden erfolgreich an den neuen Speicherort kopiert. Die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden. Möchten Sie jetzt neu starten?",
     "fr-FR": "Le plugin et le modèle ont été copiés avec succès vers le nouvel emplacement. Le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire. Voulez-vous redémarrer maintenant ?",
     "ko-KR": "플러그인과 모델이 새 위치에 성공적으로 복사되었습니다. 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다. 지금 다시 시작하시겠습니까?",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32317-32359)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32939-32981)"],
     "$id": 38381,
     "$reviewed": {
       "ar-EG": "4fa2d611",
@@ -11314,7 +11327,7 @@
     "de-DE": "Später neu starten",
     "fr-FR": "Redémarrer plus tard",
     "ko-KR": "나중에 다시 시작",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32603-32611)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(33225-33233)"],
     "$id": 38382,
     "$reviewed": {
       "ar-EG": "e1a58aae",

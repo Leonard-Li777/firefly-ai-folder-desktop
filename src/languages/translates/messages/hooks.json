@@ -1,4 +1,30 @@
 {
+  "添加工作目录失败": {
+    "en-US": "Failed to add working directory",
+    "es-ES": "Fallo al añadir el directorio de trabajo",
+    "ar-EG": "فشل إضافة مجلد العمل",
+    "pt-PT": "Falha ao adicionar o diretório de trabalho.",
+    "ru-RU": "Не удалось добавить рабочий каталог",
+    "ja-JP": "作業ディレクトリの追加に失敗しました",
+    "de-DE": "Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen",
+    "fr-FR": "Échec de l'ajout du répertoire de travail",
+    "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
+    "$files": [
+      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(3348-3360)",
+      "src/renderer/hooks/useCreateWorkspaceDirectory.ts(5130-5142)"
+    ],
+    "$id": 38280,
+    "$reviewed": {
+      "ar-EG": "9a1eb345",
+      "de-DE": "a8a4c178",
+      "en-US": "d0cfdd53",
+      "es-ES": "610f97fa",
+      "fr-FR": "76cc3f5d",
+      "ko-KR": "3f6ca43a",
+      "pt-PT": "feb807a3",
+      "ru-RU": "6a329391"
+    }
+  },
   "质量评分": {
     "en-US": "Quality score",
     "es-ES": "Puntuación de calidad",
