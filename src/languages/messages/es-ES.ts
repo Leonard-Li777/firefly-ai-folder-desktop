@@ -193,7 +193,6 @@ export default {
   '3380':
     'Si el archivo que deseas analizar ya ha sido procesado por otra persona, puedes utilizar la caché desensibilizada del servidor',
   '3381': 'Para acelerar significativamente el procesamiento',
-  '3389': 'Fallo al añadir el directorio de trabajo',
   '3390': 'Análisis fallido: {error}',
   '3392': 'Error desconocido',
   '3393': 'No se ha podido unir a la cola de análisis. Inténtelo de nuevo.',
@@ -7011,7 +7010,7 @@ export default {
   '26123': 'Boda en el césped',
   '26124': 'cazador de ambulancias',
   '26125': 'estar encima',
-  '26126': 'Driver',
+  '26126': 'dirigir',
   '26127': 'Cantante principal',
   '26128': 'dar',
   '26129': 'cabeza',
@@ -11465,9 +11464,6 @@ export default {
     'Se detectó una anomalía en los datos locales y se creó una copia de seguridad; es posible que deba volver a sincronizar algunos datos.',
   '35247': 'Error al reintentar el inicio. Inténtelo de nuevo más tarde.',
   '35248': 'Debe iniciar sesión en su cuenta antes de comprar artículos',
-  '35249':
-    'Algunos servicios básicos no pudieron iniciarse. Haga clic en Reintentar para restaurar toda la funcionalidad.',
-  '35251': 'Reintentar ahora',
   '35252': 'Yunxi',
   '35253': 'Yunye',
   '35254': 'Donald Trump',
@@ -13438,11 +13434,22 @@ export default {
     '¿Seguro que quieres gastar {cost} Firecores para añadir permanentemente 1 plaza de dispositivo? (Máximo 3 dispositivos vinculados; no reembolsable ni transferible)',
   '37954':
     'Añade permanentemente 1 plaza de dispositivo (hasta 3 dispositivos vinculados; al alcanzar el límite, desvincular un dispositivo antiguo cuesta 100 Firecores; no reembolsable ni transferible, y las liberaciones concurrentes no se revierten automáticamente).',
+  '38060': 'No se pudo restaurar la lista del directorio de trabajo, inténtelo de nuevo',
+  '38061': 'Preparando el entorno de la aplicación, espere...',
+  '38062': 'Tiempo de espera de inicialización de la aplicación',
+  '38063':
+    'No se pudo leer el estado de inicio a tiempo; haga clic en el botón a continuación para recargar.',
+  '38064': 'Recargando...',
+  '38066': 'El servicio local no pudo completar temporalmente el inicio.',
+  '38067':
+    'Algunos servicios básicos no pueden iniciarse. Puede hacer clic en Reintentar para restaurar la funcionalidad completa o cambiar de cuenta y volver a verificar.',
   '38069': 'Gestión completa del proceso de proyectos de decoración del hogar.',
   '38070':
     'Archivos de todo el proceso de decoración, desde la medición y el diseño de la habitación, el contrato presupuestario hasta la aceptación de la construcción y la garantía de mudanza.',
   '38071':
     'Propietarios de viviendas y gerentes de proyectos de mejoras para el hogar que están renovando o renovando sus hogares',
+  '38072': 'Inicia sesión nuevamente',
+  '38073': 'Activación sin conexión',
   '38074': '01-Medidas y dibujos originales.',
   '38075': 'Plano de casa original CAD',
   '38076': 'Manuscritos y fotografías de la sala de medición.',
@@ -13657,6 +13664,7 @@ export default {
   '38277': 'Ceremonia de clausura del campamento',
   '38278': 'Informe de reordenamiento',
   '38279': 'Comentarios de los padres',
+  '38280': 'Fallo al añadir el directorio de trabajo',
   '38281':
     '[Cinco modos de clasificación de gran volumen] Plan de identidad, agrupación inteligente... Y otros nuevos modos de clasificación, procesando miles de archivos en segundos',
   '38282':
@@ -13699,6 +13707,9 @@ export default {
   '38315': 'Memoria disponible actualmente en la computadora: {mem}',
   '38316': '(Protección de memoria baja activada)',
   '38317': '(En modo inactivo para ahorrar energía)',
+  '38319': 'No iniciado sesión',
+  '38320': 'Inicia sesión ahora',
+  '38321': 'Disponible después de crear un directorio de trabajo e inicializar la base de datos',
   '38325': 'Refinamiento de la IA de imágenes y videos',
   '38326': 'última versión',
   '38327':

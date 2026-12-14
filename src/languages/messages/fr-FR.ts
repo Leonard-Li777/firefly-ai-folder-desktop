@@ -195,7 +195,6 @@ export default {
   '3380':
     'Si le fichier que vous souhaitez analyser a déjà été traité par quelqu’un d’autre, vous pouvez utiliser le cache de désensibilisation du serveur',
   '3381': 'Afin d’accélérer considérablement le traitement.',
-  '3389': "Échec de l'ajout du répertoire de travail",
   '3390': "Échec de l'analyse : {error}",
   '3392': 'Erreur inconnue',
   '3393': "L'ajout à la file d'analyse a échoué, veuillez réessayer",
@@ -8642,7 +8641,7 @@ export default {
   '27767': 'Dîner de thanksgiving',
   '27768': 'théâtre',
   '27769': 'Acteur de théâtre',
-  '27770': 'Guérison',
+  '27770': 'guérir',
   '27771': 'mercure',
   '27772': 'Thermos',
   '27773': 'thermos',
@@ -8693,7 +8692,7 @@ export default {
   '27818': 'Boîte à Outils',
   '27819': 'brosse à dents',
   '27820': 'dentifrice',
-  '27821': 'Healing-dent',
+  '27821': 'cure-dent',
   '27822': 'Jardin bien entretenu',
   '27823': 'ingrédient',
   '27825': 'Omelette',
@@ -11506,9 +11505,6 @@ export default {
     'Anomalie détectée dans les données locales et sauvegardée ; certaines données devront peut-être être resynchronisées.',
   '35247': 'Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.',
   '35248': "Veuillez vous connecter à votre compte avant d'acheter des articles",
-  '35249':
-    "Certains services de base n'ont pas pu démarrer. Cliquez sur Réessayer pour restaurer toutes les fonctionnalités.",
-  '35251': 'Réessayer maintenant',
   '35252': 'Yunxi',
   '35253': 'Yunye',
   '35254': 'Donald Trump',
@@ -13475,11 +13471,22 @@ export default {
     "Voulez-vous vraiment dépenser {cost} Firecores pour ajouter définitivement 1 emplacement d'appareil ? (3 appareils maximum ; non remboursable et non transférable)",
   '37954':
     "Ajoute définitivement 1 emplacement d'appareil (jusqu'à 3 appareils liés ; une fois la limite atteinte, la dissociation d'un ancien appareil coûte 100 Firecores ; non remboursable ni transférable, et les libérations simultanées ne sont pas annulées automatiquement).",
+  '38060': 'Échec de la restauration de la liste des répertoires de travail, veuillez réessayer',
+  '38061': "Préparation de l'environnement d'application, veuillez patienter...",
+  '38062': "Délai d'initialisation de l'application",
+  '38063':
+    "Impossible de lire l'état de démarrage à temps, veuillez cliquer sur le bouton ci-dessous pour recharger.",
+  '38064': 'Rechargement...',
+  '38066': "Le service local n'a temporairement pas réussi à terminer le démarrage.",
+  '38067':
+    'Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.',
   '38069': "Gestion complète du processus des projets de décoration d'intérieur",
   '38070':
     "Archives de l'ensemble du processus de décoration, depuis la mesure et la conception de la pièce, le contrat budgétaire jusqu'à l'acceptation de la construction et la garantie d'emménagement.",
   '38071':
     'Propriétaires et chefs de projets de rénovation domiciliaire qui rénovent ou rénovent leur maison',
+  '38072': 'Connectez-vous à nouveau',
+  '38073': 'Activation hors ligne',
   '38074': '01-Mesures et dessins originaux',
   '38075': 'Plan de maison original CAO',
   '38076': 'Manuscrits et photos de la salle de mesure',
@@ -13694,6 +13701,7 @@ export default {
   '38277': 'Cérémonie de clôture du camp',
   '38278': 'Rapport de réorganisation',
   '38279': 'Commentaires des parents',
+  '38280': "Échec de l'ajout du répertoire de travail",
   '38281':
     "[Cinq modes de tri à grand volume] Plan d'identité, clustering intelligent... Et d'autres nouveaux modes de tri, traitant des milliers de fichiers en quelques secondes",
   '38282':
@@ -13739,6 +13747,10 @@ export default {
   '38315': "Mémoire actuellement disponible sur l'ordinateur : {mem}",
   '38316': '(Protection de mémoire faible déclenchée)',
   '38317': "(En mode veille pour économiser de l'énergie)",
+  '38319': 'Non connecté',
+  '38320': 'Connectez-vous maintenant',
+  '38321':
+    "Disponible après création d'un répertoire de travail et initialisation de la base de données",
   '38325': "Affinement de l'IA photo et vidéo",
   '38326': 'Dernière version',
   '38327':

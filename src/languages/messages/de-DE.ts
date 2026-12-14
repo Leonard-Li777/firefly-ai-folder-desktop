@@ -194,7 +194,6 @@ export default {
   '3380':
     'Wenn die von Ihnen zu analysierende Datei bereits von anderen analysiert wurde, können Sie den serverseitigen Desensibilisierungs-Cache nutzen,',
   '3381': 'Um die Verarbeitungsgeschwindigkeit erheblich zu steigern.',
-  '3389': 'Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen',
   '3390': 'Analyse fehlgeschlagen: {error}',
   '3392': 'Unbekannter Fehler',
   '3393': 'Fehler beim Hinzufügen zur Analyse-Warteschlange, bitte versuchen Sie es erneut',
@@ -11476,9 +11475,6 @@ export default {
     'Lokale Datenanomalie erkannt und gesichert; einige Daten müssen möglicherweise erneut synchronisiert werden.',
   '35247': 'Erneuter Start fehlgeschlagen. Bitte versuchen Sie es später erneut.',
   '35248': 'Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen',
-  '35249':
-    'Einige Basisdienste konnten nicht gestartet werden. Klicken Sie auf „Erneut versuchen“, um alle Funktionen wiederherzustellen.',
-  '35251': 'Jetzt erneut versuchen',
   '35252': 'Yunxi',
   '35253': 'Yunye',
   '35254': 'Donald Trump',
@@ -13467,11 +13463,23 @@ export default {
     'Möchten Sie wirklich {cost} Firecores ausgeben, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 3 Geräte verknüpfbar; nicht erstattungsfähig oder übertragbar)',
   '37954':
     'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
+  '38060':
+    'Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut',
+  '38061': 'Anwendungsumgebung wird vorbereitet, bitte warten...',
+  '38062': 'Zeitüberschreitung bei der Anwendungsinitialisierung',
+  '38063':
+    'Der Startstatus konnte nicht rechtzeitig gelesen werden. Klicken Sie zum erneuten Laden auf die Schaltfläche unten.',
+  '38064': 'Neuladen...',
+  '38066': 'Der lokale Dienst konnte den Start vorübergehend nicht abschließen.',
+  '38067':
+    'Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.',
   '38069': 'Vollständiges Prozessmanagement von Heimdekorationsprojekten',
   '38070':
     'Archiv des gesamten Dekorationsprozesses von der Raumvermessung und -gestaltung, dem Budgetvertrag bis zur Bauabnahme und Einzugsgarantie',
   '38071':
     'Hausbesitzer und Projektmanager für Heimwerkerprojekte, die ihre Häuser renovieren oder sanieren',
+  '38072': 'Melden Sie sich erneut an',
+  '38073': 'Offline-Aktivierung',
   '38074': '01-Aufmaß und Originalzeichnungen',
   '38075': 'Ursprünglicher Hausplan CAD',
   '38076': 'Messraummanuskripte und Fotos',
@@ -13686,6 +13694,7 @@ export default {
   '38277': 'Abschlussfeier des Camps',
   '38278': 'Bericht nachbestellen',
   '38279': 'Feedback der Eltern',
+  '38280': 'Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen',
   '38281':
     '[Fünf großvolumige Sortiermodi] Identitätsentwurf, intelligentes Clustering... Und andere neue Sortiermodi, die Tausende von Dateien in Sekunden verarbeiten',
   '38282':
@@ -13731,6 +13740,10 @@ export default {
   '38315': 'Derzeit verfügbarer Computerspeicher: {mem}',
   '38316': '(Schutz vor zu geringem Speicherbedarf ausgelöst)',
   '38317': '(Im Ruhezustand, um Energie zu sparen)',
+  '38319': 'Nicht angemeldet',
+  '38320': 'Melden Sie sich jetzt an',
+  '38321':
+    'Verfügbar nach dem Erstellen eines Arbeitsverzeichnisses und der Initialisierung der Datenbank',
   '38325': 'Bild- und Video-KI-Verfeinerung',
   '38326': 'Neueste Version',
   '38327': 'Unterstützt bis zu {count} Geräte zur gleichzeitigen Anmeldung und Sitzplatzverwaltung',
