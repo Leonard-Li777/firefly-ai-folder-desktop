@@ -51,7 +51,11 @@ import {
   validateIdentCode,
   buildEnterprisePricingUrl,
   buildSupportMailto,
-  TELEGRAM_CHANNEL_URL,
+  getSupportEmail,
+  getTelegramChannelUrl,
+  TELEGRAM_OFFICIAL_URL,
+  TELEGRAM_CHANNEL_CN_URL,
+  TELEGRAM_CHANNEL_INTL_URL,
   getInviteLink,
   extractInvitationCodeInput
 } from '../marketing-link'
@@ -315,8 +319,26 @@ describe('定价页区域域名分流', () => {
       expect(mailto).toContain(encodeURIComponent(validIdentCode))
     })
 
-    it('TELEGRAM_CHANNEL_URL: 固化官方频道常量', () => {
-      expect(TELEGRAM_CHANNEL_URL).toBe('https://t.me/firefly_ai_folder')
+    it('Telegram 与支持邮箱 SSOT：双区精准分流', () => {
+      expect(TELEGRAM_OFFICIAL_URL).toBe('https://t.me/Firefly_AI_Folder')
+      expect(TELEGRAM_CHANNEL_CN_URL).toBe('https://t.me/Firefly_AI_Folder_CN')
+      expect(TELEGRAM_CHANNEL_INTL_URL).toBe('https://t.me/Firefly_AI_Folder_INTL')
+
+      expect(getOfficialSiteDomain('cn')).toBe('https://aifolder.iocn.cn')
+      expect(getSupportEmail('cn')).toBe('support@iocn.cn')
+      expect(getTelegramChannelUrl('cn')).toBe('https://t.me/Firefly_AI_Folder_CN')
+
+      expect(getOfficialSiteDomain('intl')).toBe('https://www.aifolder.net')
+      expect(getSupportEmail('intl')).toBe('support@aifolder.net')
+      expect(getTelegramChannelUrl('intl')).toBe('https://t.me/Firefly_AI_Folder_INTL')
+
+      setRegion('cn')
+      expect(getSupportEmail()).toBe('support@iocn.cn')
+      expect(getTelegramChannelUrl()).toBe('https://t.me/Firefly_AI_Folder_CN')
+
+      setRegion('intl')
+      expect(getSupportEmail()).toBe('support@aifolder.net')
+      expect(getTelegramChannelUrl()).toBe('https://t.me/Firefly_AI_Folder_INTL')
     })
 
     describe('getInviteLink & extractInvitationCodeInput', () => {

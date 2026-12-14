@@ -5,14 +5,25 @@ import React, { act } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { UserTier } from '@firefly/shared'
 
-const { mockLogout, mockFetchProfile, mockOpenRulesDialog, mockOpenSettings, regionState } =
-  vi.hoisted(() => ({
-    mockLogout: vi.fn().mockResolvedValue(undefined),
-    mockFetchProfile: vi.fn().mockResolvedValue(undefined),
-    mockOpenRulesDialog: vi.fn(),
-    mockOpenSettings: vi.fn(),
-    regionState: { activeRegion: 'cn' as 'cn' | 'intl' }
-  }))
+const {
+  mockLogout,
+  mockFetchProfile,
+  mockOpenRulesDialog,
+  mockOpenSettings,
+  mockOpenExternalLink,
+  regionState
+} = vi.hoisted(() => ({
+  mockLogout: vi.fn().mockResolvedValue(undefined),
+  mockFetchProfile: vi.fn().mockResolvedValue(undefined),
+  mockOpenRulesDialog: vi.fn(),
+  mockOpenSettings: vi.fn(),
+  mockOpenExternalLink: vi.fn().mockResolvedValue(undefined),
+  regionState: { activeRegion: 'cn' as 'cn' | 'intl' }
+}))
+
+vi.mock('../../../lib/external-link', () => ({
+  openExternalLink: mockOpenExternalLink
+}))
 
 vi.mock('../../../lib/app-region', () => {
   const buildSnapshot = () => ({
@@ -128,18 +139,19 @@ describe('UserAvatarMenu - 退出登录功能', () => {
     expect(mockLogout).toHaveBeenCalledTimes(1)
   })
 
-  it('国际版下隐藏微信群与知乎圈子，仅显示 Telegram: @firefly_ai_folder', () => {
+  it('国际版下隐藏微信群与知乎圈子，仅显示 Telegram: @Firefly_AI_Folder', () => {
     regionState.activeRegion = 'intl'
     render(<UserAvatarMenu />)
 
     fireEvent.click(screen.getByRole('button'))
 
-    expect(screen.getByText('Telegram: @firefly_ai_folder')).toBeDefined()
+    expect(screen.getByText('Telegram: @Firefly_AI_Folder')).toBeDefined()
     expect(screen.queryByText('扫码加微信群')).toBeNull()
     expect(screen.queryByText('知乎萤核圈子')).toBeNull()
+    expect(screen.queryByTestId('user-avatar-telegram-cn-btn')).toBeNull()
   })
 
-  it('国内版下展示知乎萤核圈子与扫码加微信群，不显示 Telegram 入口', () => {
+  it('国内版下展示知乎萤核圈子、扫码加微信群与次级 Telegram 中文频道外链入口', () => {
     regionState.activeRegion = 'cn'
     render(<UserAvatarMenu />)
 
@@ -147,6 +159,16 @@ describe('UserAvatarMenu - 退出登录功能', () => {
 
     expect(screen.getByText('扫码加微信群')).toBeDefined()
     expect(screen.getByText('知乎萤核圈子')).toBeDefined()
-    expect(screen.queryByText('Telegram: @firefly_ai_folder')).toBeNull()
+    expect(screen.queryByText('Telegram: @Firefly_AI_Folder')).toBeNull()
+
+    const tgCnBtn = screen.getByTestId('user-avatar-telegram-cn-btn')
+    expect(tgCnBtn).toBeDefined()
+    fireEvent.click(tgCnBtn)
+    expect(mockOpenExternalLink).toHaveBeenCalledWith('https://t.me/Firefly_AI_Folder_CN')
+    // 国内版直接打开中文频道外链，不挂载/不弹出 TelegramQRDialog
+    expect(screen.queryByText('@Firefly_AI_Folder_INTL')).toBeNull()
+    expect(
+      screen.queryByText('扫码联系官方主账号，或前往国际频道底部「Discuss」进入交流群 Firefly_AI_Folder Chat')
+    ).toBeNull()
   })
 })

@@ -1,5 +1,14 @@
 import React from 'react'
-import { CheckCircle2, ExternalLink, Heart, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import {
+  CheckCircle2,
+  ExternalLink,
+  Heart,
+  Mail,
+  MessageCircle,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles
+} from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -11,7 +20,16 @@ import {
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
-import { getOfficialSiteDomain } from '../../lib/marketing-link'
+import {
+  getOfficialSiteDomain,
+  getSupportEmail,
+  getTelegramChannelUrl,
+  GITHUB_REPO_URL,
+  TELEGRAM_OFFICIAL_HANDLE,
+  TELEGRAM_OFFICIAL_URL,
+  ZHIHU_COMMUNITY_URL
+} from '../../lib/marketing-link'
+import { useAppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 import {
   canUseStandaloneUpdater,
@@ -62,6 +80,10 @@ const getOpenSourceNotices = () => [
 ]
 
 export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) => {
+  const { activeRegion } = useAppRegion()
+  const isCn = activeRegion === 'cn'
+  const supportEmail = getSupportEmail(activeRegion)
+  const telegramChannelUrl = getTelegramChannelUrl(activeRegion)
   const [omniVersion, setOmniVersion] = React.useState<string>('')
   const [isCheckingUpdate, setIsCheckingUpdate] = React.useState(false)
   const [isStartingDownload, setIsStartingDownload] = React.useState(false)
@@ -248,9 +270,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 variant="outline"
                 size="sm"
                 className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
-                onClick={() =>
-                  openExternalLink('https://github.com/Leonard-Li777/firefly-ai-folder-desktop')
-                }
+                onClick={() => openExternalLink(GITHUB_REPO_URL)}
               >
                 <MaterialIcon icon="code" className="mr-1.5 text-sm" />
                 {t('GitHub')}
@@ -360,6 +380,61 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 {t('© 2026 萤核智能文件夹. All rights reserved.')}
               </span>
             </div>
+          </div>
+
+          {/* 官方社区与支持 */}
+          <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <MessageCircle className="w-3.5 h-3.5" />
+              </span>
+              <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                {t('官方社区与支持')}
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {isCn && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-xs px-2.5"
+                  onClick={() => openExternalLink(ZHIHU_COMMUNITY_URL)}
+                >
+                  {t('知乎官方圈子')}
+                  <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs px-2.5"
+                onClick={() => openExternalLink(telegramChannelUrl)}
+              >
+                {isCn ? t('Telegram 中文频道') : t('Telegram 国际频道')}
+                <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs px-2.5"
+                onClick={() => openExternalLink(TELEGRAM_OFFICIAL_URL)}
+              >
+                Telegram: {TELEGRAM_OFFICIAL_HANDLE}
+                <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+              </Button>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs text-muted-foreground bg-muted/50 border border-border/50">
+                <Mail className="w-3 h-3 shrink-0" />
+                <span className="font-mono select-all">{supportEmail}</span>
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              {isCn
+                ? t('在 Telegram 中文频道底部点击「讨论」即可进入「萤核智能文件夹 Chat」交流群')
+                : t('在 Telegram 国际频道底部点击「Discuss」即可进入「Firefly_AI_Folder Chat」交流群')}
+            </p>
           </div>
 
           {/* 隐私与安全承诺 */}
