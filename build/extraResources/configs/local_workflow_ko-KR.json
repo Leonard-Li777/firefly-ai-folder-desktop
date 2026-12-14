@@ -2528,7 +2528,7 @@
             "name": "장면과 소품 스티커"
           },
           {
-            "name": "자료"
+            "name": "UI 에셋"
           }
         ]
       },
@@ -25651,7 +25651,7 @@
             "name": "타임라인 자막"
           },
           {
-            "name": "shownotes"
+            "name": "쇼노트"
           }
         ]
       },
@@ -27692,5 +27692,1961 @@
     ],
     "preview_tree": null,
     "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 4h16v12H5.17L4 17.17V4z\"/><path d=\"M8 9h8\"/><path d=\"M8 13h5\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.comfyui-sd-aigc",
+    "templateId": "tpl_comfyui_sd_aigc",
+    "templateType": "workflow",
+    "targetIdentityIds": [
+      "id.designer.illustrator",
+      "id.dev.ai_ml"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "ComfyUI / Stable Diffusion AI 이미지 생성 라이브러리",
+    "version": "1.0.0",
+    "persona": "AI 아트 크리에이터 및 AIGC 알고리즘 엔지니어",
+    "category": "creative",
+    "summary": "ComfyUI 및 Stable Diffusion 출력 폴더 전용으로 설계되어 대용량 모델 가중치, LoRA 및 플러그인 디렉터리를 자동 제외하고, 텍스트-투-이미지 결과물, 이미지-투-이미지 리드로잉, 워크플로 JSON 아카이브에 집중합니다",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.comfyui-sd-aigc",
+      "defaultLayout": "tri",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-1",
+          "type": "directory",
+          "value": "models",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-2",
+          "type": "directory",
+          "value": "checkpoints",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-3",
+          "type": "directory",
+          "value": "loras",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-4",
+          "type": "directory",
+          "value": "vae",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-5",
+          "type": "directory",
+          "value": "controlnet",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-6",
+          "type": "directory",
+          "value": "embeddings",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-7",
+          "type": "directory",
+          "value": "custom_nodes",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-8",
+          "type": "directory",
+          "value": "venv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-dir-9",
+          "type": "directory",
+          "value": "temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-1",
+          "type": "extension",
+          "value": ".safetensors",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-2",
+          "type": "extension",
+          "value": ".ckpt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-3",
+          "type": "extension",
+          "value": ".pt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-4",
+          "type": "extension",
+          "value": ".pth",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-5",
+          "type": "extension",
+          "value": ".bin",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-6",
+          "type": "extension",
+          "value": ".onnx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-ignore-ext-7",
+          "type": "extension",
+          "value": ".yaml",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-1",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-2",
+          "type": "extension",
+          "value": ".webp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-3",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-4",
+          "type": "extension",
+          "value": ".jpeg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-5",
+          "type": "extension",
+          "value": ".json",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.comfyui-sd-aigc-common-6",
+          "type": "extension",
+          "value": ".txt",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 0,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": false,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "face_recognition_tool",
+        "object_detection_pro"
+      ],
+      "extensionWeights": {
+        ".png": 0.4,
+        ".webp": 0.2,
+        ".jpg": 0.16,
+        ".jpeg": 0.06,
+        ".json": 0.12,
+        ".txt": 0.06
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "comfyui",
+          "txt2img-images",
+          "img2img-images",
+          "txt2img-grids",
+          "stable-diffusion-webui"
+        ],
+        "combo": [
+          "custom_nodes",
+          "checkpoints",
+          "loras",
+          "controlnet",
+          "workflows"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-텍스트 생성 및 완성 이미지",
+        "children": [
+          {
+            "name": "엄선된 고품질 완성 이미지"
+          },
+          {
+            "name": "그리드 미리보기 및 배치 이미지"
+          }
+        ]
+      },
+      {
+        "name": "02-이미지 변환 및 리드로잉",
+        "children": [
+          {
+            "name": "고해상도 보정 및 업스케일링"
+          },
+          {
+            "name": "인페인팅 및 ControlNet"
+          }
+        ]
+      },
+      {
+        "name": "03-워크플로 및 프롬프트",
+        "children": [
+          {
+            "name": "ComfyUI 워크플로 JSON"
+          },
+          {
+            "name": "프롬프트 및 파라미터 기록"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><path d=\"M21 15l-5-5L5 21\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.obsidian-logseq-vault",
+    "templateId": "tpl_obsidian_logseq_vault",
+    "templateType": "classification",
+    "targetIdentityIds": [
+      "id.life.digital_hoarder",
+      "id.student.self_learner"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Obsidian / Logseq 양방향 링크 지식 베이스",
+    "version": "1.0.0",
+    "persona": "개인 지식 관리(PKM) 및 양방향 링크 노트 고급 사용자",
+    "category": "office",
+    "summary": "Obsidian 및 Logseq 로컬 Markdown 양방향 링크 지식 베이스 전용으로 설계되어 플러그인 설정과 백업 조각을 자동 제외하고, 노트 본문, 일기, PDF 주석 및 이미지 첨부 파일 관리에 집중합니다",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.obsidian-logseq-vault",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-dir-1",
+          "type": "directory",
+          "value": ".obsidian",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-dir-2",
+          "type": "directory",
+          "value": "bak",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-dir-3",
+          "type": "directory",
+          "value": "logseq",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-ext-1",
+          "type": "extension",
+          "value": ".canvas",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-ext-2",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-ignore-ext-3",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-1",
+          "type": "extension",
+          "value": ".md",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-2",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-3",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-4",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-5",
+          "type": "extension",
+          "value": ".webp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-6",
+          "type": "extension",
+          "value": ".txt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.obsidian-logseq-vault-common-7",
+          "type": "extension",
+          "value": ".svg",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 0,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 5,
+        "maxDocumentOcrItems": 5,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
+      "extensionWeights": {
+        ".md": 0.5,
+        ".pdf": 0.15,
+        ".png": 0.15,
+        ".jpg": 0.08,
+        ".webp": 0.05,
+        ".txt": 0.04,
+        ".svg": 0.03
+      },
+      "matchMarkers": {
+        "anyOf": [
+          ".obsidian",
+          "logseq"
+        ],
+        "combo": [
+          "journals",
+          "pages",
+          "whiteboards",
+          "logseq.edn"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-양방향 노트 및 일기",
+        "children": [
+          {
+            "name": "에버그린 카드 노트"
+          },
+          {
+            "name": "일일 로그 및 회고"
+          }
+        ]
+      },
+      {
+        "name": "02-첨부 파일 및 삽화 자료",
+        "children": [
+          {
+            "name": "노트 삽화 및 스크린샷"
+          },
+          {
+            "name": "참고 PDF 및 문서"
+          }
+        ]
+      },
+      {
+        "name": "03-템플릿 및 아카이브",
+        "children": [
+          {
+            "name": "노트 템플릿 라이브러리"
+          },
+          {
+            "name": "과거 프로젝트 아카이브"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.zotero-endnote-library",
+    "templateId": "tpl_zotero_endnote_library",
+    "templateType": "classification",
+    "targetIdentityIds": [
+      "id.researcher.faculty",
+      "id.student.grad"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Zotero / EndNote 학술 문헌 라이브러리",
+    "version": "1.0.0",
+    "persona": "대학 연구원 및 석·박사 대학원생",
+    "category": "office",
+    "summary": "Zotero 및 EndNote 로컬 문헌 라이브러리 폴더 전용으로 설계되어 SQLite 데이터베이스, 스타일 스크립트 및 번역기 캐시를 자동 제외하고, 학술 논문 PDF, 전자책 및 문헌 독서 노트에 집중합니다",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.zotero-endnote-library",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-1",
+          "type": "directory",
+          "value": "styles",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-2",
+          "type": "directory",
+          "value": "translators",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-3",
+          "type": "directory",
+          "value": "locate",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-4",
+          "type": "directory",
+          "value": "pipes",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-5",
+          "type": "directory",
+          "value": "tmp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-dir-6",
+          "type": "directory",
+          "value": "rdb",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-1",
+          "type": "extension",
+          "value": ".sqlite",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-2",
+          "type": "extension",
+          "value": ".sqlite-journal",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-3",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-4",
+          "type": "extension",
+          "value": ".enl",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-5",
+          "type": "extension",
+          "value": ".rdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-6",
+          "type": "extension",
+          "value": ".csl",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-ignore-ext-7",
+          "type": "extension",
+          "value": ".prop",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-1",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-2",
+          "type": "extension",
+          "value": ".epub",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-3",
+          "type": "extension",
+          "value": ".docx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-4",
+          "type": "extension",
+          "value": ".md",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-5",
+          "type": "extension",
+          "value": ".bib",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-6",
+          "type": "extension",
+          "value": ".ris",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.zotero-endnote-library-common-7",
+          "type": "extension",
+          "value": ".txt",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 0,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 5,
+        "maxDocumentOcrItems": 5,
+        "enableOfficeCover": true,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "archive_vfs_parser"
+      ],
+      "extensionWeights": {
+        ".pdf": 0.55,
+        ".epub": 0.1,
+        ".docx": 0.1,
+        ".md": 0.08,
+        ".bib": 0.07,
+        ".ris": 0.05,
+        ".txt": 0.05
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "zotero.sqlite",
+          "zotero.sqlite.bak",
+          "endnote libraries"
+        ],
+        "combo": [
+          "storage",
+          "styles",
+          "translators",
+          "better-bibtex.sqlite"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-핵심 논문 및 학술지",
+        "children": [
+          {
+            "name": "정독 학술지 논문"
+          },
+          {
+            "name": "학회 논문 및 프리프린트"
+          }
+        ]
+      },
+      {
+        "name": "02-학위 논문 및 전문 서적",
+        "children": [
+          {
+            "name": "석·박사 학위 논문"
+          },
+          {
+            "name": "학술 전문서 및 교재"
+          }
+        ]
+      },
+      {
+        "name": "03-노트 및 인용 자료",
+        "children": [
+          {
+            "name": "문헌 독서 노트"
+          },
+          {
+            "name": "인용 및 데이터셋 첨부 파일"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 10v6M2 10l10-5 10 5-10 5z\"/><path d=\"M6 12v5c3 3 9 3 12 0v-5\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.meeting-recordings-hub",
+    "templateId": "tpl_meeting_recordings_hub",
+    "templateType": "workflow",
+    "targetIdentityIds": [
+      "id.pm.product",
+      "id.office.general_clerk"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "Tencent Meeting / Zoom / Feishu 회의 녹화 라이브러리",
+    "version": "1.0.0",
+    "persona": "프로덕트 매니저, 프로젝트 리드 및 회의가 잦은 직장인",
+    "category": "office",
+    "summary": "Tencent Meeting, Zoom, Feishu 회의 로컬 녹화 폴더 전용으로 설계되어 스트리밍 조각과 클라이언트 캐시를 자동 제외하고, 전체 화면 녹화, 오디오 전용 음성 회의록 및 회의 채팅 문서에 집중합니다",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.meeting-recordings-hub",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-dir-1",
+          "type": "directory",
+          "value": "cache",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-dir-2",
+          "type": "directory",
+          "value": "logs",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-dir-3",
+          "type": "directory",
+          "value": "temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-dir-4",
+          "type": "directory",
+          "value": "avatars",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-1",
+          "type": "extension",
+          "value": ".zoom",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-2",
+          "type": "extension",
+          "value": ".m3u8",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-3",
+          "type": "extension",
+          "value": ".ts",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-4",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-5",
+          "type": "extension",
+          "value": ".idx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-ignore-ext-6",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-1",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-2",
+          "type": "extension",
+          "value": ".m4a",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-3",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-4",
+          "type": "extension",
+          "value": ".wav",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-5",
+          "type": "extension",
+          "value": ".txt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-6",
+          "type": "extension",
+          "value": ".vtt",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-7",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.meeting-recordings-hub-common-8",
+          "type": "extension",
+          "value": ".pptx",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 600,
+        "videoAnalyzeDurationSec": 600,
+        "audioAnalysisDurationSec": 180,
+        "enableImageOcr": false,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "보컬 선명도, 효과적인 콘텐츠 밀도 및 낮은 노이즈 플로어 성능에 중점을 둡니다.",
+        "tagGenerationPrompt": "토론 주제, 연설 시나리오, 코스/회의 제목 및 주요 결론을 다듬는 데 우선순위를 둡니다.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx"
+      ],
+      "extensionWeights": {
+        ".mp4": 0.36,
+        ".m4a": 0.24,
+        ".mp3": 0.1,
+        ".wav": 0.06,
+        ".txt": 0.08,
+        ".vtt": 0.06,
+        ".pdf": 0.05,
+        ".pptx": 0.05
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "wemeet",
+          "tencent meeting",
+          "zoom recordings",
+          "feishu_meetings"
+        ],
+        "combo": [
+          "zoom_0.mp4",
+          "audio_only.m4a",
+          "chat.txt",
+          "playback.m3u8",
+          "meeting_saved_chat.txt"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-전체 회의 녹화",
+        "children": [
+          {
+            "name": "프로젝트 리뷰 및 정기 회의 녹화"
+          },
+          {
+            "name": "고객 미팅 및 교육 녹화 영상"
+          }
+        ]
+      },
+      {
+        "name": "02-오디오 전용 및 음성 회의록",
+        "children": [
+          {
+            "name": "회의 원본 음성 녹음"
+          },
+          {
+            "name": "녹취록 텍스트 및 회의록"
+          }
+        ]
+      },
+      {
+        "name": "03-채팅 기록 및 프레젠테이션",
+        "children": [
+          {
+            "name": "회의 채팅 기록"
+          },
+          {
+            "name": "회의 PPT 및 참고 문서"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"23\"/><line x1=\"8\" y1=\"23\" x2=\"16\" y2=\"23\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.action-cam-drone-footage",
+    "templateId": "tpl_action_cam_drone_footage",
+    "templateType": "workflow",
+    "targetIdentityIds": [
+      "id.hobby.vlogger",
+      "id.life.traveler"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "DJI / GoPro / Insta360 드론 및 액션캠 미디어 라이브러리",
+    "version": "1.0.0",
+    "persona": "항공 사진작가, 액션캠 사용자 및 여행 Vlogger",
+    "category": "creative",
+    "summary": "DJI 드론과 GoPro, Insta360 액션캠의 메모리 카드 및 내보내기 폴더에 최적화되어 있습니다. 저해상도 프록시 영상, 썸네일, 비행 로그를 자동으로 제외하고 고화질 원본 영상과 파노라마 사진 정리에 집중합니다.",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.action-cam-drone-footage",
+      "defaultLayout": "tri",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-dir-1",
+          "type": "directory",
+          "value": "MISC",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-dir-2",
+          "type": "directory",
+          "value": "THM",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-dir-3",
+          "type": "directory",
+          "value": "LRC",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-dir-4",
+          "type": "directory",
+          "value": "LOG",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-1",
+          "type": "extension",
+          "value": ".lrf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-2",
+          "type": "extension",
+          "value": ".lrv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-3",
+          "type": "extension",
+          "value": ".thm",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-4",
+          "type": "extension",
+          "value": ".bin",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-5",
+          "type": "extension",
+          "value": ".dat",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-ignore-ext-6",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-1",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-2",
+          "type": "extension",
+          "value": ".mov",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-3",
+          "type": "extension",
+          "value": ".insv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-4",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-5",
+          "type": "extension",
+          "value": ".dng",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-6",
+          "type": "extension",
+          "value": ".insp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.action-cam-drone-footage-common-7",
+          "type": "extension",
+          "value": ".srt",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 40,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 60,
+        "videoAnalyzeDurationSec": 10800,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": false,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "face_recognition_tool",
+        "object_detection_pro"
+      ],
+      "extensionWeights": {
+        ".mp4": 0.36,
+        ".mov": 0.16,
+        ".insv": 0.12,
+        ".jpg": 0.14,
+        ".dng": 0.1,
+        ".insp": 0.06,
+        ".srt": 0.06
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "100media",
+          "100gopro",
+          "101gopro",
+          "camera01",
+          "dji_album"
+        ],
+        "combo": [
+          "dcim",
+          "panorama",
+          "hyperlapse",
+          "timelapse"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-드론 및 액션 메인 영상",
+        "children": [
+          {
+            "name": "고화질 메인 영상 소스"
+          },
+          {
+            "name": "타임랩스 및 슬로 모션 클립"
+          }
+        ]
+      },
+      {
+        "name": "02-파노라마 및 광각 사진",
+        "children": [
+          {
+            "name": "항공 및 파노라마 사진"
+          },
+          {
+            "name": "RAW 및 DNG 원본 파일"
+          }
+        ]
+      },
+      {
+        "name": "03-편집 후보 엄선",
+        "children": [
+          {
+            "name": "하이라이트 샷 엄선"
+          },
+          {
+            "name": "완성본 내보내기 및 공유"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"5\" cy=\"5\" r=\"2.5\"/><circle cx=\"19\" cy=\"5\" r=\"2.5\"/><circle cx=\"5\" cy=\"19\" r=\"2.5\"/><circle cx=\"19\" cy=\"19\" r=\"2.5\"/><path d=\"M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.iphone-dcim-import",
+    "templateId": "tpl_iphone_dcim_import",
+    "templateType": "classification",
+    "targetIdentityIds": [
+      "id.scene.personal_photos_album",
+      "id.scene.cross_device_transfer"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "iPhone / iOS DCIM 앨범 내보내기 라이브러리",
+    "version": "1.0.0",
+    "persona": "iPhone / iPad 앨범 백업 및 기기 간 내보내기 사용자",
+    "category": "entertainment",
+    "summary": "iPhone 및 iPad에서 내보낸 DCIM 및 Apple 사진 폴더에 최적화되어 있습니다. .AAE 편집 사이드카 파일과 썸네일 캐시를 자동으로 제외하고 Live Photos, HEIC 원본, 모바일 동영상 및 스크린샷 아카이빙에 집중합니다.",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.iphone-dcim-import",
+      "defaultLayout": "tri",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-dir-1",
+          "type": "directory",
+          "value": ".MISC",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-dir-2",
+          "type": "directory",
+          "value": "Thumbnails",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-ext-1",
+          "type": "extension",
+          "value": ".aae",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-ext-2",
+          "type": "extension",
+          "value": ".plist",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-ext-3",
+          "type": "extension",
+          "value": ".thm",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-ignore-ext-4",
+          "type": "extension",
+          "value": ".db",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-1",
+          "type": "extension",
+          "value": ".heic",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-2",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-3",
+          "type": "extension",
+          "value": ".jpeg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-4",
+          "type": "extension",
+          "value": ".mov",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-5",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-6",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.iphone-dcim-import-common-7",
+          "type": "extension",
+          "value": ".dng",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 16,
+        "videoCutSensitivity": "low",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 30,
+        "videoAnalyzeDurationSec": 300,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주요 인물/피사체, 조명 분위기 및 화면 스타일 태그 추출을 우선시합니다",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "perception_nsfw",
+        "face_recognition_tool",
+        "object_detection_pro",
+        "asr_sensevoice_onnx"
+      ],
+      "extensionWeights": {
+        ".heic": 0.3,
+        ".jpg": 0.24,
+        ".jpeg": 0.06,
+        ".mov": 0.18,
+        ".mp4": 0.08,
+        ".png": 0.1,
+        ".dng": 0.04
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "100apple",
+          "101apple",
+          "102apple"
+        ],
+        "combo": [
+          "dcim",
+          "apple_photo_import",
+          "100cloud"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-Live Photos 및 일상 사진",
+        "children": [
+          {
+            "name": "HEIC 및 JPG 사진"
+          },
+          {
+            "name": "인물 및 여행 베스트 컷"
+          }
+        ]
+      },
+      {
+        "name": "02-모바일 촬영 동영상",
+        "children": [
+          {
+            "name": "일상 영상 및 Vlog"
+          },
+          {
+            "name": "슬로 모션 및 타임랩스 동영상"
+          }
+        ]
+      },
+      {
+        "name": "03-스크린샷 및 저장된 이미지",
+        "children": [
+          {
+            "name": "모바일 스크린샷 및 메모"
+          },
+          {
+            "name": "SNS 저장 이미지"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\"/><line x1=\"12\" y1=\"18\" x2=\"12.01\" y2=\"18\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.cloud-drive-downloads",
+    "templateId": "tpl_cloud_drive_downloads",
+    "templateType": "classification",
+    "targetIdentityIds": [
+      "id.scene.downloads_triage",
+      "id.life.digital_hoarder"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "클라우드 드라이브 및 다운로더 혼합 파일 라이브러리",
+    "version": "1.0.0",
+    "persona": "클라우드 대용량 다운로더 및 디지털 자료 수집가",
+    "category": "office",
+    "summary": "Baidu Netdisk, Quark, Alibaba Cloud Drive, 115, Xunlei 등의 다운로드 폴더에 최적화되어 있습니다. 미완료 분할 파일과 다운로드 설정 잔여물을 자동으로 제외하고 압축 파일, 미디어, 전자책 및 흩어진 문서 분류에 집중합니다.",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.cloud-drive-downloads",
+      "defaultLayout": "all-row",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-dir-1",
+          "type": "directory",
+          "value": "downloading",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-dir-2",
+          "type": "directory",
+          "value": "temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-dir-3",
+          "type": "directory",
+          "value": "cache",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-dir-4",
+          "type": "directory",
+          "value": ".downloading",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-1",
+          "type": "extension",
+          "value": ".xltd",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-2",
+          "type": "extension",
+          "value": ".td",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-3",
+          "type": "extension",
+          "value": ".crdownload",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-4",
+          "type": "extension",
+          "value": ".part",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-5",
+          "type": "extension",
+          "value": ".aria2",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-ext-6",
+          "type": "extension",
+          "value": ".downloading",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-ignore-wc-1",
+          "type": "wildcard",
+          "value": "*.td.cfg",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-1",
+          "type": "extension",
+          "value": ".zip",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-2",
+          "type": "extension",
+          "value": ".rar",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-3",
+          "type": "extension",
+          "value": ".7z",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-4",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-5",
+          "type": "extension",
+          "value": ".mkv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-6",
+          "type": "extension",
+          "value": ".pdf",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-7",
+          "type": "extension",
+          "value": ".epub",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-8",
+          "type": "extension",
+          "value": ".docx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-9",
+          "type": "extension",
+          "value": ".xlsx",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-10",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-11",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.cloud-drive-downloads-common-12",
+          "type": "extension",
+          "value": ".mp3",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 24,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 30,
+        "videoAnalyzeDurationSec": 10800,
+        "audioAnalysisDurationSec": 60,
+        "enableImageOcr": true,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 4096,
+        "extractPages": 3,
+        "maxDocumentOcrItems": 3,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "archive_vfs_parser",
+        "perception_nsfw",
+        "asr_sensevoice_onnx"
+      ],
+      "extensionWeights": {
+        ".zip": 0.16,
+        ".rar": 0.1,
+        ".7z": 0.08,
+        ".mp4": 0.14,
+        ".mkv": 0.06,
+        ".pdf": 0.12,
+        ".epub": 0.06,
+        ".docx": 0.06,
+        ".xlsx": 0.04,
+        ".jpg": 0.06,
+        ".png": 0.06,
+        ".mp3": 0.06
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "baidunetdiskdownload",
+          "quarkdownload",
+          "alipan",
+          "aliyunpan",
+          "115download",
+          "pikpak",
+          "thunderdownload"
+        ],
+        "combo": [
+          "xltd",
+          "downloading",
+          "baiduyunguanjia"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-압축 파일 및 자료 모음",
+        "children": [
+          {
+            "name": "종합 자료 압축 파일"
+          },
+          {
+            "name": "소프트웨어 및 펌웨어 설치 패키지"
+          }
+        ]
+      },
+      {
+        "name": "02-미디어 및 전자책",
+        "children": [
+          {
+            "name": "다운로드된 동영상 및 오디오"
+          },
+          {
+            "name": "전자책 및 강의 자료"
+          }
+        ]
+      },
+      {
+        "name": "03-이미지 및 개별 문서",
+        "children": [
+          {
+            "name": "업무 문서 및 PDF"
+          },
+          {
+            "name": "이미지 및 디자인 에셋"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z\"/><polyline points=\"10 13 12 15 14 13\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"15\"/></svg>"
+  },
+  {
+    "id": "builtin.workflow.game-highlights-clips",
+    "templateId": "tpl_game_highlights_clips",
+    "templateType": "workflow",
+    "targetIdentityIds": [
+      "id.hobby.gamer",
+      "id.scene.screenshots_recordings"
+    ],
+    "user_id": null,
+    "author": "Firefly Official",
+    "name": "NVIDIA / Medal / Outplayed 게임 하이라이트 녹화 라이브러리",
+    "version": "1.0.0",
+    "persona": "게이머, e스포츠 영상 편집자 및 방송 클립 크리에이터",
+    "category": "entertainment",
+    "summary": "NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed 및 Radeon ReLive 게임 녹화 폴더에 최적화되어 있습니다. 메타데이터와 캐시 잔여물을 자동으로 제외하고 멋진 킬 리플레이와 게임 스크린샷 정리에 집중합니다.",
+    "source": "official",
+    "status": "published",
+    "workspace_config": {
+      "schemaVersion": 1,
+      "status": "ready",
+      "policyVersion": 1,
+      "presetVersion": 4,
+      "workflowId": "builtin.workflow.game-highlights-clips",
+      "defaultLayout": "tri",
+      "customExcludeRules": [
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-dir-1",
+          "type": "directory",
+          "value": "Temp",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-dir-2",
+          "type": "directory",
+          "value": "Cache",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-dir-3",
+          "type": "directory",
+          "value": "Logs",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-dir-4",
+          "type": "directory",
+          "value": "Thumbnails",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-dir-5",
+          "type": "directory",
+          "value": "Metadata",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-ext-1",
+          "type": "extension",
+          "value": ".json",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-ext-2",
+          "type": "extension",
+          "value": ".log",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-ext-3",
+          "type": "extension",
+          "value": ".bak",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-ext-4",
+          "type": "extension",
+          "value": ".part",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-ignore-ext-5",
+          "type": "extension",
+          "value": ".nv-meta",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "customIncludeRules": [
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-1",
+          "type": "extension",
+          "value": ".mp4",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-2",
+          "type": "extension",
+          "value": ".mkv",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-3",
+          "type": "extension",
+          "value": ".webm",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-4",
+          "type": "extension",
+          "value": ".mov",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-5",
+          "type": "extension",
+          "value": ".png",
+          "isActive": true,
+          "isSystem": true
+        },
+        {
+          "id": "builtin.workflow.game-highlights-clips-common-6",
+          "type": "extension",
+          "value": ".jpg",
+          "isActive": true,
+          "isSystem": true
+        }
+      ],
+      "baseAIConfig": {
+        "analysisMode": "full",
+        "videoQuotaMax": 40,
+        "videoCutSensitivity": "medium",
+        "videoSoftTokenBudget": 48,
+        "videoAsrDurationSec": 60,
+        "videoAnalyzeDurationSec": 10800,
+        "audioAnalysisDurationSec": 0,
+        "enableImageOcr": false,
+        "ocrModelSize": "tiny",
+        "maxContentSizeKb": 2048,
+        "extractPages": 2,
+        "maxDocumentOcrItems": 0,
+        "enableOfficeCover": false,
+        "reuseBasicAnalysisData": true,
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "화면 안정성, 선명도 및 서사적 완결성에 중점을 둡니다. 검은 화면이나 심한 흔들림이 있는 클립은 감점됩니다.",
+        "tagGenerationPrompt": "촬영 장면, 샷 크기/카메라 앵글, 인물 동작, 영상 분위기 및 소스 용도 추출을 우선시합니다.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
+      },
+      "workflowPluginDefaults": [
+        "asr_sensevoice_onnx",
+        "perception_nsfw",
+        "face_recognition_tool",
+        "object_detection_pro"
+      ],
+      "extensionWeights": {
+        ".mp4": 0.45,
+        ".mkv": 0.15,
+        ".webm": 0.1,
+        ".mov": 0.05,
+        ".png": 0.15,
+        ".jpg": 0.1
+      },
+      "matchMarkers": {
+        "anyOf": [
+          "overwolf",
+          "outplayed",
+          "geforce experience"
+        ],
+        "combo": [
+          "medal",
+          "nvidia",
+          "shadowplay",
+          "radeon relive",
+          "geforce"
+        ],
+        "minComboHits": 2
+      },
+      "configuredAt": 1762425600000
+    },
+    "naming_pattern": "[비즈니스 속성]_[제목 이름]",
+    "naming_template": "[{TAG:builtin.file_type}]{SMART_NAME}_{CRE:YYYYMMDD}",
+    "preset_directory_tree": [
+      {
+        "name": "01-멋진 킬 및 하이라이트 클립",
+        "children": [
+          {
+            "name": "한타 및 펜타킬 리플레이"
+          },
+          {
+            "name": "재미있는 순간 및 예능 클립"
+          }
+        ]
+      },
+      {
+        "name": "02-게임 스크린샷 및 전적",
+        "children": [
+          {
+            "name": "경기 결과 화면 스크린샷"
+          },
+          {
+            "name": "풍경 및 캐릭터 스크린샷"
+          }
+        ]
+      },
+      {
+        "name": "03-편집 대기 및 공유",
+        "children": [
+          {
+            "name": "편집 대기 클립 풀"
+          },
+          {
+            "name": "내보내기 완료된 공유용 영상"
+          }
+        ]
+      }
+    ],
+    "preview_tree": null,
+    "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"4\"/><line x1=\"6\" y1=\"12\" x2=\"10\" y2=\"12\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/><circle cx=\"15.5\" cy=\"11\" r=\"1\"/><circle cx=\"17.5\" cy=\"13\" r=\"1\"/></svg>"
   }
 ]

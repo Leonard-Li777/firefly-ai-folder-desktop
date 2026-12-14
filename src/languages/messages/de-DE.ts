@@ -1596,10 +1596,6 @@ export default {
     'Bitte beschreiben Sie Ihre Aufräumungsbedürfnisse, zum Beispiel: Organisation von Materialdateien aus der Perspektive eines Designers.',
   '8584': 'Beispiel wiederherstellen',
   '8585': 'Lösung generieren',
-  '8587': 'Es wird empfohlen, die Anzahl der zu organisierenden Dateien zu reduzieren',
-  '8588':
-    'Derzeit gibt es viele Dateien. Es wird empfohlen, die Anzahl der zu sortierenden Dateien zu reduzieren, da die Sortierung sonst zu lange dauern und fehlschlagen kann.',
-  '8589': 'Gehen Sie zur Dateiauswahl',
   '8594': 'KI-Empfehlung',
   '8598': 'Die Erstellung des empfohlenen Plans ist fehlgeschlagen',
   '8600': 'Plan neu generieren',
@@ -12104,7 +12100,7 @@ export default {
   '36141': 'Meilensteine in diesem Monat',
   '36142': 'Aufgaben erledigt',
   '36144': 'Verbesserung der beruflichen Fähigkeiten',
-  '36145': 'Gesundheitsmanagement',
+  '36145': 'Gesundheitsverwaltung',
   '36146': 'Finanzplanung',
   '36148': 'Branchenforschungsberichte',
   '36149': 'Studiengänge',
@@ -12226,7 +12222,7 @@ export default {
   '36336': 'Leveldesign-Dokumentation',
   '36338': 'Vorbild',
   '36339': 'Szene- und Requisitenaufkleber',
-  '36340': 'Benutzeroberflächenmaterial',
+  '36340': 'UI-Assets',
   '36342': 'Schlagzeugklang',
   '36343': 'Hintergrundmusik BGM',
   '36344': 'Umgebungsgeräusche',
@@ -13223,6 +13219,8 @@ export default {
     'Die Dimensionsbezeichnung in der angehängten Attributvorlage stimmt nicht mit der vom System gesteuerten Codierung überein',
   '37587':
     'Die Dimensionsbezeichnung in der angehängten Attributvorlage stimmt nicht mit der vom System gesteuerten Codierung überein. Bitte überprüfen Sie dies und versuchen Sie es erneut.',
+  '37599':
+    'Es wurde festgestellt, dass die lokale Datenbank beschädigt ist und in den schreibgeschützten Schutzmodus wechselt. Bitte bestätigen, isolieren, reparieren und neu starten.',
   '37600': 'Jianying / CapCut Kurzvideo-Assets & Entwürfe',
   '37601':
     'Speziell für Jianying- und CapCut-Entwurfsverzeichnisse entwickelt; blendet Projektfragmente, Matting- und Wellenform-Caches automatisch aus und fokussiert fertige Videos, Voiceovers, Cover und Untertitel',
@@ -13274,8 +13272,6 @@ export default {
   '37644': 'Qwen3.5-0.8B ist das kleinste Bilderkennungsmodell, ein klassisches Modell.',
   '37645':
     'Hohe Übereinstimmung mit der Verzeichnisstruktur und charakteristischen Dateien erkannt; präzise zugeordnet und interne Cache-Fragmente automatisch ausgeschlossen',
-  '37646':
-    'Sind Sie sicher, dass Sie {cost} Firecores verbrauchen möchten, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 20 Geräte, nicht erstattungsfähig oder übertragbar)',
   '37647': '1 zusätzlicher permanenter Geräteplatz wurde erfolgreich erworben',
   '37648': 'Zum Kauf hinzufügen...',
   '37649': 'Dauerhaften Platz hinzukaufen ({cost} Firecores)',
@@ -13288,18 +13284,189 @@ export default {
     'Sie haben erfolgreich einen dauerhaften Geräteplatz erworben und Ihre Anmeldung abgeschlossen!',
   '37654': 'Permanente Plätze kaufen und anmelden...',
   '37655': 'Dauerhaften Platz kaufen und fortfahren ({cost} Firecores)',
-  '37656':
-    'Fügen Sie dauerhaft 1 Geräteplatz hinzu (maximal 20 Einheiten, nicht erstattungsfähig oder übertragbar; wenn andere Geräte Plätze freigeben, wird dieser zusätzliche Kauf nicht automatisch storniert).',
   '37657': 'Platz nehmen...',
   '37658': 'Platz direkt belegen (0 Firecores)',
   '37659': '{cost} Firecores verbrauchen, um die Bindung des alten Geräts aufzuheben',
   '37660': 'Gerät entbinden',
+  '37661':
+    'Für Veröffentlichungsankündigungen und Produktaustausch können Sie gerne dem offiziellen Telegram-Kanal folgen (klicken Sie unten im Kanal auf „Diskussion“, um der Gruppe beizutreten).',
+  '37662':
+    'Der Textsuchindex wird organisiert. Die Suchergebnisse werden im Verlauf des Fortschritts automatisch vervollständigt.',
+  '37663':
+    'Die Neustartreparatur konnte nicht automatisch abgeschlossen werden. Bitte schließen Sie die App und öffnen Sie sie manuell erneut.',
+  '37664':
+    'Die Quarantäne ist abgeschlossen, aber der automatische Neustart ist fehlgeschlagen. Bitte schließen Sie die App und öffnen Sie sie manuell erneut.',
+  '37665': 'Die lokale Datenbank ist abnormal und muss zur Reparatur neu gestartet werden.',
+  '37666':
+    'Es wurde eine Anomalie in den lokalen Datenbankdaten festgestellt. Um die Sicherheit Ihrer Daten zu schützen, sind Schreibvorgänge derzeit ausgesetzt; Ihre lokalen Originaldateien werden in keiner Weise gelöscht oder geändert.',
+  '37667':
+    'Klicken Sie auf die Schaltfläche unten, um den abnormalen Datensatz sicher zu isolieren und die Anwendung neu zu starten. Nach dem Neustart wird der Dateiindex automatisch wiederhergestellt.',
+  '37668':
+    'Die Anzahl der automatischen Neustarts hat die Obergrenze erreicht. Bitte schließen Sie die App und öffnen Sie sie manuell erneut oder wenden Sie sich an den Support, um Hilfe bei der Wiederherstellung zu erhalten.',
+  '37670': 'Isolieren und neu starten...',
+  '37671': 'Isolieren Sie die Reparatur und starten Sie sie jetzt neu',
+  '37672': 'Offizielle Community und Support',
+  '37673': 'Offizieller Zhihu-Kreis',
+  '37675': 'Internationaler Telegram-Kanal',
+  '37676':
+    'Klicken Sie unten im chinesischen Telegram-Kanal auf „Diskussion“, um der Kommunikationsgruppe „Firefly AI Folder Chat“ beizutreten',
+  '37677':
+    'Klicken Sie unten im internationalen Telegram-Kanal auf „Diskutieren“, um der Kommunikationsgruppe „Firefly_AI_Folder Chat“ beizutreten',
+  '37678':
+    'Die Raumorganisation konnte nicht abgeschlossen werden. Bitte versuchen Sie es später noch einmal.',
+  '37679':
+    'Die Datenbank befindet sich im Reparaturzustand. Bitte schließen Sie zunächst die Neustart-Reparatur ab.',
+  '37680':
+    'Die Datenbank ist derzeit ausgelastet. Bitte warten Sie, bis die vorhandenen Aufgaben abgeschlossen sind, bevor Sie es erneut versuchen',
+  '37681': 'Die Organisation des Datenbankspeicherplatzes ist abgeschlossen',
+  '37682':
+    'Derzeit werden Dateien analysiert oder sortiert. Bitte versuchen Sie es später noch einmal.',
+  '37683':
+    'Der Datenbankplatz wurde gerade aussortiert, eine erneute Bereinigung ist vorerst nicht erforderlich.',
+  '37684':
+    'Der derzeit verfügbare Speicherplatz reicht nicht aus. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.',
+  '37685':
+    'Der Datenbankraum ist derzeit relativ kompakt und muss vorerst nicht organisiert werden.',
+  '37686': 'Die Datenbank wurde noch nicht initialisiert. Bitte versuchen Sie es später erneut.',
+  '37687':
+    'Im Moment besteht keine Notwendigkeit, das Problem zu klären. Bitte versuchen Sie es später noch einmal.',
+  '37688': 'Die Gesundheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal',
+  '37689': 'Die Datenbank ist in gutem Zustand und es wurden keine Auffälligkeiten festgestellt.',
+  '37690':
+    'Es liegt eine Ausnahme im Suchindex vor und die automatische Sortierung wurde nicht abgeschlossen. Bitte versuchen Sie es später noch einmal oder starten Sie die Anwendung neu.',
+  '37691':
+    'Es liegt eine Anomalie im Suchindex vor. Die Neuanordnung des Hintergrunds wurde automatisch vorgenommen und hat keine Auswirkungen auf Ihre Dateien.',
+  '37692':
+    'Es wurde eine Anomalie in den Datenbankdaten festgestellt. Bitte folgen Sie den Popup-Aufforderungen, um neu zu starten und die Reparatur abzuschließen.',
+  '37693': 'Die Datenbank wurde noch nicht initialisiert und diese Prüfung wurde übersprungen.',
+  '37694': 'Der Datenbankstandort wurde geändert. Bitte starten Sie die Prüfung erneut',
+  '37695': 'Datenbankspeicherplatz und Gesundheitserhaltung',
+  '37696':
+    'Organisieren Sie regelmäßig den Datenbankspeicherplatz oder überprüfen Sie den Gesundheitsstatus, um den Dateiabruf reibungsloser zu gestalten.',
+  '37697': 'Bereinigen und komprimieren Sie den Datenbankspeicher',
+  '37698': 'Gesundheitszustand prüfen...',
+  '37699': 'Überprüfen Sie den Gesundheitsstatus der Datenbank',
+  '37700': 'Der Platz wird gerade organisiert, bitte schließen Sie die App noch nicht',
+  '37701':
+    'Der Vorgang wird nach Abschluss der Sortierung automatisch fortgesetzt. Bitte warten Sie geduldig.',
+  '37702':
+    'Scannen Sie den QR-Code, um Kontakt zum offiziellen Hauptkonto aufzunehmen, oder gehen Sie unten im internationalen Kanal auf „Diskutieren“, um der Kommunikationsgruppe Firefly_AI_Folder Chat beizutreten',
+  '37703':
+    'Gehen Sie zum Telegram-Chinesisch-Kanal (Sie können der Kommunikationsgruppe über „Diskussion“ unten im Kanal beitreten)',
+  '37704': 'Chinesischer Telegram-Kanal',
   '37721': 'Keine IP, völlig anonym',
   '37722': '100 % Datenschutz und Sicherheit, der Code ist Open Source und überprüfbar',
   '37723': 'Verzeichnis erneut analysieren',
   '37724': '{name} analysieren',
   '37725': 'Verzeichnis analysieren',
   '37726': 'Dateien im gesamten Verzeichnis erneut analysieren',
+  '37858': 'ComfyUI / Stable Diffusion KI-Bildausgabe-Bibliothek',
+  '37859':
+    'Speziell für Ausgabeordner von ComfyUI und Stable Diffusion entwickelt; schließt Modellgewichte, LoRA und Plugin-Verzeichnisse automatisch aus und fokussiert sich auf Text-zu-Bild-Ergebnisse, Bild-zu-Bild-Überarbeitungen und Workflow-JSON-Archive',
+  '37860': 'KI-Künstler und AIGC-Algorithmus-Ingenieure',
+  '37861': '01-Text-zu-Bild & Endergebnisse',
+  '37862': 'Ausgewählte hochwertige Endergebnisse',
+  '37863': 'Rastervorschauen & Stapelbilder',
+  '37864': '02-Bild-zu-Bild & Überarbeitungen',
+  '37865': 'HD-Korrektur & Hochskalierung',
+  '37866': 'Inpainting & ControlNet',
+  '37867': '03-Workflows & Prompts',
+  '37868': 'ComfyUI-Workflow-JSON',
+  '37869': 'Prompt- & Parameterprotokolle',
+  '37870': 'Obsidian / Logseq Bidirektionale Wissensdatenbank',
+  '37871':
+    'Speziell für lokale Obsidian- und Logseq-Markdown-Wissensdatenbanken entwickelt; schließt Plugin-Konfigurationen und Backup-Fragmente automatisch aus und fokussiert sich auf Notizen, Tagebücher, PDF-Anmerkungen und Bildanhänge',
+  '37872': 'Power-User für persönliches Wissensmanagement und vernetzte Notizen',
+  '37873': '01-Vernetzte Notizen & Tagebücher',
+  '37874': 'Evergreen-Zettelkasten-Notizen',
+  '37875': 'Tagesprotokolle & Rückblicke',
+  '37876': '02-Anhänge & Bildmaterial',
+  '37877': 'Notiz-Abbildungen & Screenshots',
+  '37878': 'Referenz-PDFs & Dokumente',
+  '37879': '03-Vorlagen & Archiv',
+  '37880': 'Notizvorlagen-Bibliothek',
+  '37881': 'Archiv vergangener Projekte',
+  '37882': 'Zotero / EndNote Wissenschaftliche Literaturbibliothek',
+  '37883':
+    'Speziell für lokale Zotero- und EndNote-Bibliotheksordner entwickelt; schließt SQLite-Datenbanken, Stil-Skripte und Translator-Caches automatisch aus und fokussiert sich auf wissenschaftliche PDFs, E-Books und Lektürenotizen',
+  '37884': 'Universitätsforscher sowie Master- und Promotionsstudierende',
+  '37885': '01-Kernpublikationen & Fachzeitschriften',
+  '37886': 'Ausführlich gelesene Fachartikel',
+  '37887': 'Konferenzbeiträge & Preprints',
+  '37888': '02-Abschlussarbeiten & Monografien',
+  '37889': 'Master- und Doktorarbeiten',
+  '37890': 'Wissenschaftliche Monografien & Lehrbücher',
+  '37891': '03-Notizen & Zitiermaterial',
+  '37892': 'Literatur-Lektürenotizen',
+  '37893': 'Zitate & Datensatz-Anhänge',
+  '37894': 'Tencent Meeting / Zoom / Feishu Meeting-Aufnahmebibliothek',
+  '37895':
+    'Speziell für lokale Aufnahmeordner von Tencent Meeting, Zoom und Feishu Meeting entwickelt; schließt Streaming-Segmente und Client-Caches automatisch aus und fokussiert sich auf vollständige Bildschirmaufnahmen, reine Audio-Protokolle und Meeting-Chat-Dokumente',
+  '37896': 'Produktmanager, Projektleiter und Berufstätige mit häufigen Meetings',
+  '37897': '01-Vollständige Meeting-Aufnahmen',
+  '37898': 'Aufnahmen von Projekt-Reviews & Regelmeetings',
+  '37899': 'Kundengespräche & Schulungsvideos',
+  '37900': '02-Nur Audio & Sprachprotokolle',
+  '37901': 'Original-Audioaufnahmen von Meetings',
+  '37902': 'Transkripte & Sitzungsprotokolle',
+  '37903': '03-Chatverläufe & Präsentationen',
+  '37904': 'Meeting-Chatverläufe',
+  '37905': 'Meeting-PPTs & Referenzdokumente',
+  '37906': 'DJI / GoPro / Insta360 Drohnen- & Action-Kamera-Mediathek',
+  '37907':
+    'Speziell für Speicherkarten und Exportordner von DJI-Drohnen sowie GoPro- und Insta360-Action-Kameras entwickelt. Blendet niedrig aufgelöste Proxy-Videos, Vorschaubilder und Flugprotokolle automatisch aus und konzentriert sich auf HD-Hauptvideos und Panoramafotos.',
+  '37908': 'Luftbildfotografen, Action-Kamera-Enthusiasten und Reise-Vlogger',
+  '37909': '01-Drohnen- & Action-Hauptmaterial',
+  '37910': 'HD-Hauptvideomaterial',
+  '37911': 'Zeitraffer- & Zeitlupenclips',
+  '37912': '02-Panorama- & Weitwinkelfotos',
+  '37913': 'Luftbild- & Panoramafotos',
+  '37914': 'RAW- & DNG-Originaldateien',
+  '37915': '03-Ausgewählte Schnittkandidaten',
+  '37916': 'Ausgewählte Highlight-Aufnahmen',
+  '37917': 'Fertige Exporte & Teilen',
+  '37918': 'iPhone / iOS DCIM-Fotoexport-Mediathek',
+  '37919':
+    'Speziell für DCIM- und Apple-Fotos-Exportordner von iPhone und iPad entwickelt. Blendet .AAE-Bearbeitungsdateien und Vorschaubild-Caches automatisch aus und konzentriert sich auf die Archivierung von Live Photos, HEIC-Originalen, Smartphone-Videos und Screenshots.',
+  '37920': 'Nutzer von iPhone-/iPad-Fotobackups und geräteübergreifenden Exporten',
+  '37921': '01-Live Photos & Alltagsfotos',
+  '37922': 'HEIC- & JPG-Fotos',
+  '37923': 'Porträt- & Reise-Highlights',
+  '37924': '02-Smartphone-Videos',
+  '37925': 'Alltagsaufnahmen & Vlogs',
+  '37926': 'Zeitlupen- & Zeitraffervideos',
+  '37927': '03-Screenshots & gespeicherte Bilder',
+  '37928': 'Handy-Screenshots & Notizen',
+  '37929': 'Aus sozialen Medien gespeicherte Bilder',
+  '37930': 'Gemischte Cloud-Speicher- & Downloader-Dateibibliothek',
+  '37931':
+    'Speziell für Download-Ordner von Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 und Xunlei entwickelt. Blendet unvollständige Dateifragmente und Download-Konfigurationsreste automatisch aus und konzentriert sich auf das Sortieren von Archiven, Medien, E-Books und losen Dokumenten.',
+  '37932': 'Intensivnutzer von Cloud-Downloads und Sammler digitaler Ressourcen',
+  '37933': '01-Archive & Materialsammlungen',
+  '37934': 'Allgemeine Ressourcenarchive',
+  '37935': 'Software- & Firmware-Installationspakete',
+  '37936': '02-Medien & E-Books',
+  '37937': 'Heruntergeladene Videos & Audios',
+  '37938': 'E-Books & Kursmaterialien',
+  '37939': '03-Bilder & lose Dokumente',
+  '37940': 'Bilder & Design-Assets',
+  '37941': 'NVIDIA / Medal / Outplayed Gaming-Highlight-Bibliothek',
+  '37942':
+    'Speziell für Spielaufnahme-Ordner von NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed und Radeon ReLive entwickelt. Blendet Metadaten und Cache-Fragmente automatisch aus und konzentriert sich auf packende Kill-Replays und Spiel-Screenshots.',
+  '37943': 'Gamer, E-Sport-Videoeditoren und Stream-Clip-Kuratoren',
+  '37944': '01-Spektakuläre Kills & Highlight-Clips',
+  '37945': 'Teamfight- & Pentakill-Replays',
+  '37946': 'Lustige & kuriose Momente',
+  '37947': '02-Spiel-Screenshots & Match-Statistiken',
+  '37948': 'Screenshots der Spielauswertung',
+  '37949': 'Landschafts- & Charakter-Screenshots',
+  '37950': '03-Zum Bearbeiten & Teilen',
+  '37951': 'Clip-Pool für den Schnitt',
+  '37952': 'Exportierte Videos zum Teilen',
+  '37953':
+    'Möchten Sie wirklich {cost} Firecores ausgeben, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 3 Geräte verknüpfbar; nicht erstattungsfähig oder übertragbar)',
+  '37954':
+    'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
   '38069': 'Vollständiges Prozessmanagement von Heimdekorationsprojekten',
   '38070':
     'Archiv des gesamten Dekorationsprozesses von der Raumvermessung und -gestaltung, dem Budgetvertrag bis zur Bauabnahme und Einzugsgarantie',
@@ -14035,7 +14202,7 @@ export default {
   '39375': 'BGM-Lizenzierung',
   '39376': '04 – Transkription und Shownotes',
   '39377': 'Untertitel der Zeitleiste',
-  '39378': 'Shownotes',
+  '39378': 'Episodennotizen',
   '39379': '05 – Titelbild',
   '39380': 'Cover der Einzelepisode',
   '39381': 'Hauptmotiv der Sendung',

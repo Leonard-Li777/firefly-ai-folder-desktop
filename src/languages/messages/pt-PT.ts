@@ -1577,10 +1577,6 @@ export default {
     'Descreva as suas necessidades de organização, por exemplo: organizar ficheiros de recursos à perspetiva de um designer',
   '8584': 'Recuperar exemplo',
   '8585': 'Gerar solução',
-  '8587': 'Recomenda-se reduzir o número de arquivos a serem organizados',
-  '8588':
-    'Atualmente existem muitos arquivos. Recomenda-se reduzir o número de arquivos a serem classificados, caso contrário a classificação pode demorar muito e falhar.',
-  '8589': 'Vá para selecionar o arquivo',
   '8594': 'Recomendação de IA',
   '8598': 'Falha na geração do plano recomendado',
   '8600': 'Regenerar plano',
@@ -12110,7 +12106,7 @@ export default {
   '36336': 'Documentação do projecto de nível',
   '36338': 'Modelo a seguir',
   '36339': 'Cena e adereços adesivos',
-  '36340': 'Material da interface do Usuário',
+  '36340': 'Recursos de UI',
   '36342': 'Som de percussão',
   '36343': 'Música de fundo BGM',
   '36344': 'Som ambiente',
@@ -13104,6 +13100,8 @@ export default {
     'O rótulo da dimensão no modelo de atributo anexado não corresponde à codificação controlada pelo sistema',
   '37587':
     'O rótulo de dimensão no modelo de atributo anexado não corresponde à codificação controlada pelo sistema. Verifique e tente novamente.',
+  '37599':
+    'Foi detectado que o banco de dados local está danificado e entrou no modo de proteção somente leitura. Confirme, isole, repare e reinicie.',
   '37600': 'Biblioteca de recursos e rascunhos de vídeo curto Jianying / CapCut',
   '37601':
     'Criado para diretórios de rascunhos do Jianying e CapCut; exclui automaticamente fragmentos de projeto, recorte e caches de forma de onda para focar em vídeos finais, locuções, capas e legendas',
@@ -13155,8 +13153,6 @@ export default {
   '37644': 'Qwen3.5-0.8B é o modelo de reconhecimento de imagem mais pequeno, um modelo clássico.',
   '37645':
     'Foi detetada uma forte correspondência com a estrutura do diretório e os ficheiros característicos; correspondido com precisão e fragmentos de cache internos excluídos automaticamente',
-  '37646':
-    'Tem a certeza de que pretende consumir {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo 20 dispositivos, não reembolsável nem transferível)',
   '37647': '1 assento de dispositivo permanente adicional adquirido com sucesso',
   '37648': 'Adicionando à compra...',
   '37649': 'Comprar lugar permanente ({cost} Firecores)',
@@ -13167,18 +13163,188 @@ export default {
   '37653': 'Comprou com sucesso um lugar de dispositivo permanente e concluiu o início de sessão!',
   '37654': 'Comprar assentos permanentes e fazer login...',
   '37655': 'Comprar um lugar permanente e continuar ({cost} Firecores)',
-  '37656':
-    'Adicionar permanentemente 1 assento de dispositivo (máximo de 20 unidades, não retornável ou transferível; caso outros dispositivos liberem assentos, esta compra adicional não será cancelada automaticamente).',
   '37657': 'Sentando-se...',
   '37658': 'Ocupar lugar diretamente (0 Firecores)',
   '37659': 'Consumir {cost} Firecores para desvincular o dispositivo antigo',
   '37660': 'Desvincular dispositivo',
+  '37661':
+    'Para anúncios de lançamento e troca de produtos, siga o canal oficial do Telegram (clique em "Discussão" na parte inferior do canal para ingressar no grupo)',
+  '37662':
+    'O índice de pesquisa de texto está sendo organizado. Os resultados da pesquisa serão concluídos automaticamente à medida que o progresso avança.',
+  '37663':
+    'O reparo de reinicialização não foi concluído automaticamente. Feche e reabra o aplicativo manualmente.',
+  '37664':
+    'A quarentena foi concluída, mas a reinicialização automática falhou. Feche e reabra o aplicativo manualmente.',
+  '37665': 'O banco de dados local está anormal e precisa ser reiniciado para reparo.',
+  '37666':
+    'Foi detectada uma anormalidade nos dados do banco de dados local. Para proteger a segurança dos seus dados, as operações de gravação estão atualmente suspensas; seus arquivos originais locais não serão excluídos ou modificados de forma alguma.',
+  '37667':
+    'Clique no botão abaixo para isolar com segurança o registro anormal e reiniciar o aplicativo. Após reiniciar, o índice do arquivo será restabelecido automaticamente.',
+  '37668':
+    'O número de reinicializações automáticas atingiu o limite superior. Feche e reabra o aplicativo manualmente ou entre em contato com o suporte para obter assistência na recuperação.',
+  '37670': 'Isolando e reiniciando...',
+  '37671': 'Isole e reinicie o reparo agora',
+  '37672': 'Comunidade oficial e suporte',
+  '37673': 'Círculo oficial de Zhihu',
+  '37675': 'Canal Internacional Telegram',
+  '37676':
+    'Clique em "Discussão" na parte inferior do canal chinês do Telegram para entrar no grupo de comunicação "Firefly AI Folder Chat"',
+  '37677':
+    'Clique em "Discutir" na parte inferior do canal internacional do Telegram para entrar no grupo de comunicação "Firefly_AI_Folder Chat"',
+  '37678': 'A organização do espaço não foi concluída. Tente novamente mais tarde.',
+  '37679':
+    'O banco de dados está em estado de reparo. Conclua primeiro o reparo de reinicialização.',
+  '37680':
+    'O banco de dados está ocupado no momento. Aguarde a conclusão das tarefas existentes antes de tentar novamente',
+  '37681': 'Organização do espaço do banco de dados concluída',
+  '37682': 'Há arquivos sendo analisados ​​ou classificados. Tente novamente mais tarde.',
+  '37683':
+    'O espaço do banco de dados acabou de ser resolvido, não há necessidade de limpá-lo novamente por enquanto.',
+  '37684':
+    'O espaço em disco disponível atualmente é insuficiente. Libere espaço e tente novamente.',
+  '37685':
+    'O espaço do banco de dados é atualmente relativamente compacto e não precisa ser organizado por enquanto.',
+  '37686': 'O banco de dados ainda não foi inicializado. Tente novamente mais tarde.',
+  '37687': 'Não há necessidade de resolver o problema no momento, tente novamente mais tarde.',
+  '37688': 'A verificação de integridade falhou. Tente novamente mais tarde',
+  '37689': 'O banco de dados está em boas condições e nenhuma anormalidade foi encontrada.',
+  '37690':
+    'Há uma exceção no índice de pesquisa e a classificação automática não foi concluída. Tente novamente mais tarde ou reinicie o aplicativo.',
+  '37691':
+    'Há uma anormalidade no índice de pesquisa. A reorganização do plano de fundo foi organizada automaticamente e não afetará seus arquivos.',
+  '37692':
+    'Foi detectada uma anormalidade nos dados do banco de dados. Siga as instruções pop-up para reiniciar e concluir o reparo.',
+  '37693': 'O banco de dados ainda não foi inicializado e esta verificação foi ignorada.',
+  '37694': 'A localização do banco de dados foi alterada, reinicie a verificação',
+  '37695': 'Espaço de banco de dados e manutenção de integridade',
+  '37696':
+    'Organize regularmente o espaço do banco de dados ou verifique o status de integridade para tornar a recuperação de arquivos mais fácil.',
+  '37697': 'Limpe e comprima o espaço do banco de dados',
+  '37698': 'Verificando o estado de saúde...',
+  '37699': 'Verifique o status de integridade do banco de dados',
+  '37700': 'O espaço está sendo organizado, por favor não feche o aplicativo ainda',
+  '37701':
+    'A operação será retomada automaticamente após a conclusão da classificação, aguarde pacientemente.',
+  '37702':
+    'Digitalize o código QR para entrar em contato com a conta principal oficial ou vá em "Discutir" na parte inferior do canal internacional para entrar no grupo de comunicação Firefly_AI_Folder Chat',
+  '37703':
+    'Acesse o canal chinês do Telegram (você pode entrar no grupo de comunicação através de “Discussão” na parte inferior do canal)',
+  '37704': 'Canal chinês do Telegram',
   '37721': 'Sem IP, completamente anónimo',
   '37722': '100% de privacidade e segurança, o código é de código aberto e auditável',
   '37723': 'Reanalisar diretório',
   '37724': 'Analisar {name}',
   '37725': 'Analisar diretório',
   '37726': 'Reanalisar ficheiros em todo o diretório',
+  '37858': 'Biblioteca de criações IA do ComfyUI / Stable Diffusion',
+  '37859':
+    'Concebido para diretórios de saída do ComfyUI e Stable Diffusion; exclui automaticamente pesos de modelos, LoRA e pastas de extensões para se focar em resultados texto-para-imagem, redesenhos imagem-para-imagem e arquivo de fluxos de trabalho JSON',
+  '37860': 'Criadores de arte IA e engenheiros de algoritmos AIGC',
+  '37861': '01-Texto para imagem e finais',
+  '37862': 'Imagens finais selecionadas de alta qualidade',
+  '37863': 'Pré-visualizações em grelha e imagens em lote',
+  '37864': '02-Imagem para imagem e redesenho',
+  '37865': 'Correção HD e ampliação',
+  '37866': 'Inpainting e ControlNet',
+  '37867': '03-Fluxos de trabalho e prompts',
+  '37868': 'JSON de fluxos do ComfyUI',
+  '37869': 'Registo de prompts e parâmetros',
+  '37870': 'Base de conhecimento bidirecional Obsidian / Logseq',
+  '37871':
+    'Concebido para bases de conhecimento locais em Markdown do Obsidian e Logseq; exclui automaticamente configurações de extensões e fragmentos de cópias de segurança para se focar em notas, diários, anotações PDF e anexos visuais',
+  '37872': 'Utilizadores avançados de PKM e notas bidirecionais',
+  '37873': '01-Notas ligadas e diários',
+  '37874': 'Notas permanentes (Evergreen)',
+  '37875': 'Registos diários e revisões',
+  '37876': '02-Anexos e ilustrações',
+  '37877': 'Ilustrações e capturas de ecrã de notas',
+  '37878': 'PDFs e documentos de referência',
+  '37879': '03-Modelos e arquivo',
+  '37880': 'Biblioteca de modelos de notas',
+  '37881': 'Arquivo de projetos anteriores',
+  '37882': 'Biblioteca académica Zotero / EndNote',
+  '37883':
+    'Concebido para diretórios locais do Zotero e EndNote; exclui automaticamente bases de dados SQLite, scripts de estilos e caches de tradutores para se focar em artigos PDF, livros eletrónicos e notas de leitura',
+  '37884': 'Investigadores universitários e estudantes de pós-graduação',
+  '37885': '01-Artigos principais e revistas',
+  '37886': 'Artigos de revista de leitura aprofundada',
+  '37887': 'Artigos de conferências e preprints',
+  '37888': '02-Teses e monografias',
+  '37889': 'Dissertações de mestrado e teses de doutoramento',
+  '37890': 'Monografias académicas e manuais',
+  '37891': '03-Notas e citações',
+  '37892': 'Notas de leitura bibliográfica',
+  '37893': 'Citações e anexos de conjuntos de dados',
+  '37894': 'Biblioteca de gravações do Tencent Meeting / Zoom / Feishu Meeting',
+  '37895':
+    'Concebido para diretórios locais de gravação do Tencent Meeting, Zoom e Feishu Meeting; exclui automaticamente segmentos de transmissão e caches do cliente para se focar em gravações completas, atas de áudio e registos de chat',
+  '37896': 'Gestores de produto, líderes de projeto e profissionais com reuniões frequentes',
+  '37897': '01-Gravações completas de reuniões',
+  '37898': 'Gravações de revisões de projeto e reuniões regulares',
+  '37899': 'Vídeos de reuniões com clientes e formação',
+  '37900': '02-Apenas áudio e atas de voz',
+  '37901': 'Gravações de áudio originais de reuniões',
+  '37902': 'Transcrições e atas de reuniões',
+  '37903': '03-Registos de chat e apresentações',
+  '37904': 'Registos de chat de reuniões',
+  '37905': 'PPT de reuniões e documentos de referência',
+  '37906': 'Biblioteca de filmagens aéreas e câmaras de ação DJI / GoPro / Insta360',
+  '37907':
+    'Concebida para cartões de memória e pastas de exportação de drones DJI e câmaras de ação GoPro e Insta360. Exclui automaticamente vídeos proxy de baixa resolução, miniaturas e registos de voo para se focar na organização dos vídeos principais em HD e das fotografias panorâmicas.',
+  '37908': 'Fotógrafos aéreos, entusiastas de câmaras de ação e vloggers de viagens',
+  '37909': '01-Filmagens principais aéreas e de ação',
+  '37910': 'Vídeos principais em HD',
+  '37911': 'Clipes de time-lapse e câmara lenta',
+  '37912': '02-Fotografias panorâmicas e grande angular',
+  '37913': 'Fotografias aéreas e panorâmicas',
+  '37914': 'Originais RAW e DNG',
+  '37915': '03-Candidatos selecionados para edição',
+  '37916': 'Seleção dos melhores planos',
+  '37917': 'Exportação e partilha de vídeos finais',
+  '37918': 'Biblioteca de exportação de álbuns DCIM de iPhone / iOS',
+  '37919':
+    'Concebida para pastas de exportação DCIM e Fotografias da Apple a partir de iPhone e iPad. Exclui automaticamente ficheiros auxiliares de edição .AAE e caches de miniaturas para se focar no arquivo de Live Photos, originais HEIC, vídeos do telemóvel e capturas de ecrã.',
+  '37920':
+    'Utilizadores de cópias de segurança de álbuns iPhone / iPad e exportação entre dispositivos',
+  '37921': '01-Live Photos e fotografias diárias',
+  '37922': 'Fotografias HEIC e JPG',
+  '37923': 'Seleção de retratos e viagens',
+  '37924': '02-Vídeos gravados no telemóvel',
+  '37925': 'Gravações diárias e vlogs',
+  '37926': 'Vídeos em câmara lenta e time-lapse',
+  '37927': '03-Capturas de ecrã e imagens guardadas',
+  '37928': 'Capturas de telemóvel e notas',
+  '37929': 'Imagens guardadas das redes sociais',
+  '37930': 'Biblioteca mista de nuvem e gestores de transferências',
+  '37931':
+    'Concebida para pastas de transferências do Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 e Xunlei. Exclui automaticamente partes incompletas e ficheiros de configuração de transferências para se focar na organização de ficheiros comprimidos, multimédia, e-books e documentos avulsos.',
+  '37932':
+    'Utilizadores intensivos de transferências na nuvem e colecionadores de recursos digitais',
+  '37933': '01-Ficheiros comprimidos e coletâneas',
+  '37934': 'Arquivos comprimidos de recursos gerais',
+  '37935': 'Instaladores de software e firmware',
+  '37936': '02-Multimédia e e-books',
+  '37937': 'Vídeos e áudios transferidos',
+  '37938': 'E-books e materiais de cursos',
+  '37939': '03-Imagens e documentos avulsos',
+  '37940': 'Imagens e recursos de design',
+  '37941': 'Biblioteca de clipes de destaques de jogos NVIDIA / Medal / Outplayed',
+  '37942':
+    'Concebida para pastas de gravação de jogos do NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed e Radeon ReLive. Exclui automaticamente metadados e fragmentos de cache para se focar na organização de repetições de jogadas memoráveis e capturas de ecrã.',
+  '37943': 'Jogadores, editores de vídeo de esports e criadores de clipes de transmissões',
+  '37944': '01-Eliminações épicas e momentos de destaque',
+  '37945': 'Repetições de combates em equipa e pentakills',
+  '37946': 'Momentos divertidos e caricatos',
+  '37947': '02-Capturas de jogo e estatísticas',
+  '37948': 'Capturas do quadro de resultados finais',
+  '37949': 'Capturas de paisagens e personagens',
+  '37950': '03-Por editar e partilhar',
+  '37951': 'Repositório de clipes para edição',
+  '37952': 'Vídeos exportados prontos a partilhar',
+  '37953':
+    'Tem a certeza de que pretende gastar {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo de 3 dispositivos associados; não reembolsável nem transferível)',
+  '37954':
+    'Adiciona permanentemente 1 lugar de dispositivo (até 3 dispositivos associados; ao atingir o limite, desvincular um dispositivo antigo custa 100 Firecores; não reembolsável nem transferível, e libertações concorrentes não são revertidas automaticamente).',
   '38069': 'Gestão completa do processo de projetos de decoração residencial',
   '38070':
     'Arquivos de todo o processo de decoração, desde a medição e design do ambiente, contrato de orçamento até aceitação da construção e garantia de mudança',
@@ -13912,7 +14078,7 @@ export default {
   '39375': 'Licença de BGM',
   '39376': '04 – Transcrição e notas do episódio',
   '39377': 'Legendas da linha do tempo',
-  '39378': 'Shownotes',
+  '39378': 'Notas do episódio',
   '39379': '05 – Imagem da capa',
   '39380': 'Capa do episódio',
   '39381': 'Imagem principal do programa',

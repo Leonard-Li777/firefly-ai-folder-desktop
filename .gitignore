@@ -67,6 +67,7 @@ build/extraResources/model/*.bak.json
 build/extraResources/model/* - 副本*.json
 build/extraResources/model/*_v2_*.json
 build/presetResources/
+build/intermediate/
 build/deps-to-package.json
 build/.download.lock
 build/llama-lib-zip

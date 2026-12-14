@@ -1,13 +1,13 @@
 {
   "version": "1.0.0",
-  "count": 91,
+  "count": 99,
   "dimensions": {
     "bekko": 384,
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "464489e3dc4c927caca36f714641a7d8e2bf7684022884c0edfb9d50e6a573d9",
-  "bake_fingerprint": "2e6319eefa132cf4eae2e0be4d695674a00f51ba4f55217890c93f4fc4efda10",
+  "canonical_sha256": "564cc60cf079467bd441a71f6b5897f1a3cce74f2c19717cfa1676783b4ec015",
+  "bake_fingerprint": "27ce8d1b6ab99898ba670db72c33e20af057554be7ba7d26df62af4e46560bce",
   "media_type_code_by_extension": {
     "3ga": "omw.05056386.n",
     "3gp": "omw.06277280.n",
@@ -1176,7 +1176,7 @@
           "01-Projects (ongoing projects)/Milestones this month",
           "01-Projects (ongoing projects)/Tasks completed",
           "02-Areas (long-term responsibility areas)/Professional skills improvement",
-          "02-Areas (long-term responsibility areas)/Health management",
+          "02-Areas (long-term responsibility areas)/Health Management",
           "02-Areas (long-term responsibility areas)/Financial planning",
           "03-Resources (knowledge and material library)/Industry research reports",
           "03-Resources (knowledge and material library)/Study courses",
@@ -1190,7 +1190,7 @@
           "01-プロジェクト（進行中のプロジェクト）/今月のマイルストーン",
           "01-プロジェクト（進行中のプロジェクト）/完成したタフなアイテム",
           "02-エリア（長期責任エリア）/職業能力向上",
-          "02-エリア（長期責任エリア）/健康管理",
+          "02-エリア（長期責任エリア）/ヘルスケア管理",
           "02-エリア（長期責任エリア）/ファイナンシャルプランニング",
           "03-リソース (知識と資料のライブラリ)/産業調査報告書",
           "03-リソース (知識と資料のライブラリ)/学習コース",
@@ -1218,7 +1218,7 @@
           "01-Projekte (laufende Projekte)/Meilensteine in diesem Monat",
           "01-Projekte (laufende Projekte)/Aufgaben erledigt",
           "02-Bereiche (langfristige Verantwortungsbereiche)/Verbesserung der beruflichen Fähigkeiten",
-          "02-Bereiche (langfristige Verantwortungsbereiche)/Gesundheitsmanagement",
+          "02-Bereiche (langfristige Verantwortungsbereiche)/Gesundheitsverwaltung",
           "02-Bereiche (langfristige Verantwortungsbereiche)/Finanzplanung",
           "03-Ressourcen (Wissens- und Materialbibliothek)/Branchenforschungsberichte",
           "03-Ressourcen (Wissens- und Materialbibliothek)/Studiengänge",
@@ -1232,7 +1232,7 @@
           "01-Proyectos (proyectos en curso)/Hitos de este mes",
           "01-Proyectos (proyectos en curso)/Tareas completadas",
           "02-Áreas (áreas de responsabilidad a largo plazo)/Mejora de habilidades profesionales",
-          "02-Áreas (áreas de responsabilidad a largo plazo)/Gestion sanitaria",
+          "02-Áreas (áreas de responsabilidad a largo plazo)/Gestión de la salud",
           "02-Áreas (áreas de responsabilidad a largo plazo)/Planificación financiera",
           "03-Recursos (biblioteca de conocimientos y materiales)/Informes de investigación de la industria",
           "03-Recursos (biblioteca de conocimientos y materiales)/Cursos de estudio",
@@ -1274,7 +1274,7 @@
           "01-Проекты (текущие проекты)/Вехи этого месяца",
           "01-Проекты (текущие проекты)/Задачи выполнены",
           "02-Области (зоны долгосрочной ответственности)/Повышение профессиональных навыков",
-          "02-Области (зоны долгосрочной ответственности)/управление здравоохранением",
+          "02-Области (зоны долгосрочной ответственности)/Управление здоровьем",
           "02-Области (зоны долгосрочной ответственности)/финансовое планирование",
           "03-Ресурсы (библиотека знаний и материалов)/Отчеты об отраслевых исследованиях",
           "03-Ресурсы (библиотека знаний и материалов)/учебные курсы",
@@ -3525,7 +3525,7 @@
           "01-Game Design Document GDD/Level design documentation",
           "02-Art sprites and materials 2D-3D/Role model",
           "02-Art sprites and materials 2D-3D/Scene and prop stickers",
-          "02-Art sprites and materials 2D-3D/UI material",
+          "02-Art sprites and materials 2D-3D/UI Assets",
           "03-Audio and environmental sound effectsAudio/Percussion sound",
           "03-Audio and environmental sound effectsAudio/Background music BGM",
           "03-Audio and environmental sound effectsAudio/Ambient sound",
@@ -3542,7 +3542,7 @@
           "01-ゲームデザインドキュメントGDD/レベル設計ドキュメント",
           "02-アートスプライトとマテリアル2D-3D/ロールモデル",
           "02-アートスプライトとマテリアル2D-3D/シーンと小道具のステッカー",
-          "02-アートスプライトとマテリアル2D-3D/UI素材",
+          "02-アートスプライトとマテリアル2D-3D/UIアセット",
           "03-オーディオと環境音効果オーディオ/パーカッション音",
           "03-オーディオと環境音効果オーディオ/Bgm",
           "03-オーディオと環境音効果オーディオ/アンビエントサウンド",
@@ -3559,7 +3559,7 @@
           "01-Document de conception du jeu GDD/Documentation de conception de niveau",
           "02-Sprites et matériaux artistiques 2D-3D/Modèle de rôle",
           "02-Sprites et matériaux artistiques 2D-3D/Autocollants de scène et d'accessoires",
-          "02-Sprites et matériaux artistiques 2D-3D/Matériel d'interface utilisateur",
+          "02-Sprites et matériaux artistiques 2D-3D/Ressources UI",
           "03-Audio et effets sonores environnementauxAudio/Son de percussion",
           "03-Audio et effets sonores environnementauxAudio/Musique de fond BGM",
           "03-Audio et effets sonores environnementauxAudio/Son ambiant",
@@ -3576,7 +3576,7 @@
           "01-Spieldesigndokument GDD/Leveldesign-Dokumentation",
           "02-Kunst-Sprites und Materialien 2D-3D/Vorbild",
           "02-Kunst-Sprites und Materialien 2D-3D/Szene- und Requisitenaufkleber",
-          "02-Kunst-Sprites und Materialien 2D-3D/Benutzeroberflächenmaterial",
+          "02-Kunst-Sprites und Materialien 2D-3D/UI-Assets",
           "03-Audio und UmgebungsgeräuscheffekteAudio/Schlagzeugklang",
           "03-Audio und UmgebungsgeräuscheffekteAudio/Hintergrundmusik BGM",
           "03-Audio und UmgebungsgeräuscheffekteAudio/Umgebungsgeräusche",
@@ -3593,7 +3593,7 @@
           "01-Documento de diseño del juego GDD/Documentación de diseño de niveles",
           "02-Sprites y materiales artísticos 2D-3D/Modelo a seguir",
           "02-Sprites y materiales artísticos 2D-3D/Pegatinas de escena y utilería",
-          "02-Sprites y materiales artísticos 2D-3D/Material de UI",
+          "02-Sprites y materiales artísticos 2D-3D/Recursos de UI",
           "03-Audio y efectos de sonido ambientalAudio/Sonido de percusión",
           "03-Audio y efectos de sonido ambientalAudio/Música de fondo BGM",
           "03-Audio y efectos de sonido ambientalAudio/Sonido ambiental",
@@ -3610,7 +3610,7 @@
           "01-게임 디자인 문서 GDD/레벨 설계 문서",
           "02-아트 스프라이트 및 재료 2D-3D/역할 모델",
           "02-아트 스프라이트 및 재료 2D-3D/장면과 소품 스티커",
-          "02-아트 스프라이트 및 재료 2D-3D/자료",
+          "02-아트 스프라이트 및 재료 2D-3D/UI 에셋",
           "03-오디오 및 환경 음향 효과오디오/타악기 소리",
           "03-오디오 및 환경 음향 효과오디오/배경 음악 배경 음악",
           "03-오디오 및 환경 음향 효과오디오/주변 소리",
@@ -3627,7 +3627,7 @@
           "01-Documento de design de jogo GDD/Documentação do projecto de nível",
           "02-Sprites de arte e materiais 2D-3D/Modelo a seguir",
           "02-Sprites de arte e materiais 2D-3D/Cena e adereços adesivos",
-          "02-Sprites de arte e materiais 2D-3D/Material da interface do Usuário",
+          "02-Sprites de arte e materiais 2D-3D/Recursos de UI",
           "03-Áudio e efeitos sonoros ambientaisÁudio/Som de percussão",
           "03-Áudio e efeitos sonoros ambientaisÁudio/Música de fundo BGM",
           "03-Áudio e efeitos sonoros ambientaisÁudio/Som ambiente",
@@ -3644,7 +3644,7 @@
           "01-Документ по дизайну игры GDD/Уровень проектной документации",
           "02-Арт спрайты и материалы 2D-3D/Образец для подражания",
           "02-Арт спрайты и материалы 2D-3D/Наклейки для сцены и реквизита",
-          "02-Арт спрайты и материалы 2D-3D/Материал пользовательского интерфейса",
+          "02-Арт спрайты и материалы 2D-3D/UI-ресурсы",
           "03-Аудио и звуковые эффекты окружающей средыАудио/Перкуссионный звук",
           "03-Аудио и звуковые эффекты окружающей средыАудио/Фоновая музыка BGM",
           "03-Аудио и звуковые эффекты окружающей средыАудио/Окружающий звук",
@@ -3661,7 +3661,7 @@
           "01- وثيقة تصميم اللعبة GDD/وثائق تصميم المستوى",
           "02-العفاريت الفنية والمواد 2D-3D/قدوة",
           "02-العفاريت الفنية والمواد 2D-3D/ملصقات المشهد والدعامة",
-          "02-العفاريت الفنية والمواد 2D-3D/مادة واجهة المستخدم",
+          "02-العفاريت الفنية والمواد 2D-3D/أصول واجهة المستخدم",
           "03-مؤثرات صوتية وبيئيةصوتية/صوت قرع",
           "03-مؤثرات صوتية وبيئيةصوتية/الموسيقى الخلفية بغم",
           "03-مؤثرات صوتية وبيئيةصوتية/الصوت المحيط",
@@ -20315,7 +20315,7 @@
           "03-Music and Sound Effects/BGM Authorization",
           "04-Transcript and Show Notes/Verbatim",
           "04-Transcript and Show Notes/Timeline Subtitles",
-          "04-Transcript and Show Notes/Shownotes",
+          "04-Transcript and Show Notes/Show Notes",
           "05-Cover Visual/Episode Cover",
           "05-Cover Visual/Program Main Visual",
           "05-Cover Visual/Publicity map",
@@ -20335,7 +20335,7 @@
           "03-音楽と効果音/BGMのライセンス",
           "04-書き起こしとshownotes/逐語的な草案",
           "04-書き起こしとshownotes/タイムライン字幕",
-          "04-書き起こしとshownotes/shownotes",
+          "04-書き起こしとshownotes/ショーノート",
           "05-カバービジュアル/単話のカバー",
           "05-カバービジュアル/番組のメインビジュアル",
           "05-カバービジュアル/広報マップ",
@@ -20355,7 +20355,7 @@
           "03-Musique et effets sonores/Autorisation d'utilisation de la musique de fond",
           "04 - Transcription et notes d'épisode/Textuellement",
           "04 - Transcription et notes d'épisode/Sous-titres de la chronologie",
-          "04 - Transcription et notes d'épisode/Shownotes",
+          "04 - Transcription et notes d'épisode/Notes d'épisode",
           "05-Visuel de couverture/Couverture de l'épisode",
           "05-Visuel de couverture/Visuel principal du programme",
           "05-Visuel de couverture/Carte publicitaire",
@@ -20375,7 +20375,7 @@
           "03 – Musik und Soundeffekte/BGM-Lizenzierung",
           "04 – Transkription und Shownotes/Wörtlich",
           "04 – Transkription und Shownotes/Untertitel der Zeitleiste",
-          "04 – Transkription und Shownotes/Shownotes",
+          "04 – Transkription und Shownotes/Episodennotizen",
           "05 – Titelbild/Cover der Einzelepisode",
           "05 – Titelbild/Hauptmotiv der Sendung",
           "05 – Titelbild/Werbekarte",
@@ -20395,7 +20395,7 @@
           "03-Música y efectos de sonido/Licencia de música de fondo",
           "04-Transcripción y notas del episodio/Literal",
           "04-Transcripción y notas del episodio/Subtítulos de la línea temporal",
-          "04-Transcripción y notas del episodio/Shownotes",
+          "04-Transcripción y notas del episodio/Notas del episodio",
           "05-Imagen de portada/Portada del episodio",
           "05-Imagen de portada/Imagen principal del programa",
           "05-Imagen de portada/Mapa publicitario",
@@ -20415,7 +20415,7 @@
           "03-음악 및 음향 효과/BGM 라이선스",
           "04-대본 및 쇼노트/말 그대로",
           "04-대본 및 쇼노트/타임라인 자막",
-          "04-대본 및 쇼노트/shownotes",
+          "04-대본 및 쇼노트/쇼노트",
           "05-커버 비주얼/단일 에피소드 커버",
           "05-커버 비주얼/프로그램 메인 비주얼",
           "05-커버 비주얼/홍보지도",
@@ -20435,7 +20435,7 @@
           "03 – Música e efeitos sonoros/Licença de BGM",
           "04 – Transcrição e notas do episódio/Literalmente",
           "04 – Transcrição e notas do episódio/Legendas da linha do tempo",
-          "04 – Transcrição e notas do episódio/Shownotes",
+          "04 – Transcrição e notas do episódio/Notas do episódio",
           "05 – Imagem da capa/Capa do episódio",
           "05 – Imagem da capa/Imagem principal do programa",
           "05 – Imagem da capa/Mapa publicitário",
@@ -20455,7 +20455,7 @@
           "03-Музыка и звуковые эффекты/Лицензия на фоновую музыку",
           "04-Стенограмма и шоу-ноты/дословно",
           "04-Стенограмма и шоу-ноты/Субтитры с временной шкалой",
-          "04-Стенограмма и шоу-ноты/shownotes",
+          "04-Стенограмма и шоу-ноты/Заметки к выпуску",
           "05-Визуальное оформление обложки/Обложка серии",
           "05-Визуальное оформление обложки/Основной визуальный образ программы",
           "05-Визуальное оформление обложки/Карта рекламы",
@@ -20475,7 +20475,7 @@
           "03 - الموسيقى والمؤثرات الصوتية/ترخيص الموسيقى التصويرية",
           "04 - النص الحرفي والملاحظات/حرفي",
           "04 - النص الحرفي والملاحظات/ترجمة الخط الزمني",
-          "04 - النص الحرفي والملاحظات/shownotes",
+          "04 - النص الحرفي والملاحظات/ملاحظات الحلقة",
           "05 - الصورة المرئية للغلاف/غلاف الحلقة الواحدة",
           "05 - الصورة المرئية للغلاف/المظهر المرئي الرئيسي للبرنامج",
           "05 - الصورة المرئية للغلاف/خريطة الدعاية",
@@ -21925,6 +21925,1229 @@
         "omw.06277280.n",
         "omw.06470073.n",
         "omw.06473563.n"
+      ]
+    },
+    {
+      "template_id": "tpl_comfyui_sd_aigc",
+      "name": {
+        "zh-CN": "ComfyUI / Stable Diffusion AI 绘图产物库",
+        "en-US": "ComfyUI / Stable Diffusion AI Art Output Library",
+        "ja-JP": "ComfyUI / Stable Diffusion AI画像生成ライブラリ",
+        "fr-FR": "Bibliothèque de créations IA ComfyUI / Stable Diffusion",
+        "de-DE": "ComfyUI / Stable Diffusion KI-Bildausgabe-Bibliothek",
+        "es-ES": "Biblioteca de creaciones IA de ComfyUI / Stable Diffusion",
+        "ko-KR": "ComfyUI / Stable Diffusion AI 이미지 생성 라이브러리",
+        "pt-PT": "Biblioteca de criações IA do ComfyUI / Stable Diffusion",
+        "ru-RU": "Библиотека AI-генераций ComfyUI / Stable Diffusion",
+        "ar-EG": "مكتبة مخرجات الرسم بالذكاء الاصطناعي ComfyUI / Stable Diffusion"
+      },
+      "description": {
+        "zh-CN": "专为 ComfyUI 与 Stable Diffusion 绘图输出目录打造，自动屏蔽大模型权重、LoRA 与插件目录，聚焦文生图成图、图生图重绘与工作流 JSON 归档",
+        "en-US": "Built for ComfyUI and Stable Diffusion output folders; automatically excludes base model weights, LoRA, and plugin directories to focus on text-to-image outputs, image-to-image redraws, and workflow JSON archives",
+        "ja-JP": "ComfyUI や Stable Diffusion の出力フォルダ向けに設計。大規模モデルの重み、LoRA、プラグインフォルダを自動除外し、Text-to-Image の完成画像、Image-to-Image のリペイント、ワークフロー JSON のアーカイブに集中できます",
+        "fr-FR": "Conçu pour les dossiers de sortie ComfyUI et Stable Diffusion ; exclut automatiquement les poids de modèles, LoRA et dossiers de plugins pour se concentrer sur les rendus texte-vers-image, les retouches image-vers-image et l'archivage des workflows JSON",
+        "de-DE": "Speziell für Ausgabeordner von ComfyUI und Stable Diffusion entwickelt; schließt Modellgewichte, LoRA und Plugin-Verzeichnisse automatisch aus und fokussiert sich auf Text-zu-Bild-Ergebnisse, Bild-zu-Bild-Überarbeitungen und Workflow-JSON-Archive",
+        "es-ES": "Diseñado para directorios de salida de ComfyUI y Stable Diffusion; excluye automáticamente pesos de modelos, LoRA y carpetas de complementos para centrarse en resultados texto-a-imagen, redibujados imagen-a-imagen y archivos JSON de flujos de trabajo",
+        "ko-KR": "ComfyUI 및 Stable Diffusion 출력 폴더 전용으로 설계되어 대용량 모델 가중치, LoRA 및 플러그인 디렉터리를 자동 제외하고, 텍스트-투-이미지 결과물, 이미지-투-이미지 리드로잉, 워크플로 JSON 아카이브에 집중합니다",
+        "pt-PT": "Concebido para diretórios de saída do ComfyUI e Stable Diffusion; exclui automaticamente pesos de modelos, LoRA e pastas de extensões para se focar em resultados texto-para-imagem, redesenhos imagem-para-imagem e arquivo de fluxos de trabalho JSON",
+        "ru-RU": "Создано для каталогов вывода ComfyUI и Stable Diffusion: автоматически исключает веса базовых моделей, LoRA и папки плагинов, фокусируясь на результатах text-to-image, перерисовках img2img и архивах рабочих процессов JSON",
+        "ar-EG": "مصمم خصيصًا لمجلدات مخرجات ComfyUI وStable Diffusion؛ يستبعد تلقائيًا أوزان النماذج الضخمة وملفات LoRA ومجلدات الإضافات، للتركيز على مخرجات تحويل النص إلى صورة وإعادة الرسم وأرشفة ملفات سير العمل بصيغة JSON"
+      },
+      "template_type": "workflow",
+      "target_identities": [
+        "id.designer.illustrator",
+        "id.dev.ai_ml"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-文生图与成图/精选高质量成图",
+        "01-文生图与成图/网格预览与批次图",
+        "02-图生图与重绘/高清修复与放大",
+        "02-图生图与重绘/局部重绘与ControlNet",
+        "03-工作流与提示词/ComfyUI工作流JSON",
+        "03-工作流与提示词/提示词与参数记录"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-文生图与成图/精选高质量成图",
+          "01-文生图与成图/网格预览与批次图",
+          "02-图生图与重绘/高清修复与放大",
+          "02-图生图与重绘/局部重绘与ControlNet",
+          "03-工作流与提示词/ComfyUI工作流JSON",
+          "03-工作流与提示词/提示词与参数记录"
+        ],
+        "en-US": [
+          "01-Text-to-Image & Finals/Curated High-Quality Outputs",
+          "01-Text-to-Image & Finals/Grid Previews & Batch Renders",
+          "02-Image-to-Image & Redraws/Hi-Res Fix & Upscaling",
+          "02-Image-to-Image & Redraws/Inpainting & ControlNet",
+          "03-Workflows & Prompts/ComfyUI Workflow JSON",
+          "03-Workflows & Prompts/Prompts & Parameter Logs"
+        ],
+        "ja-JP": [
+          "01-テキスト生成・完成画像/厳選された高品質な完成画像",
+          "01-テキスト生成・完成画像/グリッドプレビュー・バッチ生成画像",
+          "02-画像生成・リペイント/高解像度修正・アップスケール",
+          "02-画像生成・リペイント/インペイント・ControlNet",
+          "03-ワークフロー・プロンプト/ComfyUIワークフローJSON",
+          "03-ワークフロー・プロンプト/プロンプト・パラメータ記録"
+        ],
+        "fr-FR": [
+          "01-Texte vers image et rendus finaux/Rendus finaux sélectionnés haute qualité",
+          "01-Texte vers image et rendus finaux/Aperçus en grille et rendus par lots",
+          "02-Image vers image et retouches/Correction HD et mise à l'échelle",
+          "02-Image vers image et retouches/Inpainting et ControlNet",
+          "03-Workflows et prompts/JSON de workflow ComfyUI",
+          "03-Workflows et prompts/Journaux de prompts et paramètres"
+        ],
+        "de-DE": [
+          "01-Text-zu-Bild & Endergebnisse/Ausgewählte hochwertige Endergebnisse",
+          "01-Text-zu-Bild & Endergebnisse/Rastervorschauen & Stapelbilder",
+          "02-Bild-zu-Bild & Überarbeitungen/HD-Korrektur & Hochskalierung",
+          "02-Bild-zu-Bild & Überarbeitungen/Inpainting & ControlNet",
+          "03-Workflows & Prompts/ComfyUI-Workflow-JSON",
+          "03-Workflows & Prompts/Prompt- & Parameterprotokolle"
+        ],
+        "es-ES": [
+          "01-Texto a imagen y finales/Imágenes finales seleccionadas de alta calidad",
+          "01-Texto a imagen y finales/Vistas en cuadrícula e imágenes por lotes",
+          "02-Imagen a imagen y redibujado/Corrección HD y escalado",
+          "02-Imagen a imagen y redibujado/Inpainting y ControlNet",
+          "03-Flujos de trabajo y prompts/JSON de flujos de ComfyUI",
+          "03-Flujos de trabajo y prompts/Registro de prompts y parámetros"
+        ],
+        "ko-KR": [
+          "01-텍스트 생성 및 완성 이미지/엄선된 고품질 완성 이미지",
+          "01-텍스트 생성 및 완성 이미지/그리드 미리보기 및 배치 이미지",
+          "02-이미지 변환 및 리드로잉/고해상도 보정 및 업스케일링",
+          "02-이미지 변환 및 리드로잉/인페인팅 및 ControlNet",
+          "03-워크플로 및 프롬프트/ComfyUI 워크플로 JSON",
+          "03-워크플로 및 프롬프트/프롬프트 및 파라미터 기록"
+        ],
+        "pt-PT": [
+          "01-Texto para imagem e finais/Imagens finais selecionadas de alta qualidade",
+          "01-Texto para imagem e finais/Pré-visualizações em grelha e imagens em lote",
+          "02-Imagem para imagem e redesenho/Correção HD e ampliação",
+          "02-Imagem para imagem e redesenho/Inpainting e ControlNet",
+          "03-Fluxos de trabalho e prompts/JSON de fluxos do ComfyUI",
+          "03-Fluxos de trabalho e prompts/Registo de prompts e parâmetros"
+        ],
+        "ru-RU": [
+          "01-Text-to-Image и финалы/Отобранные высококачественные генерации",
+          "01-Text-to-Image и финалы/Сетки предпросмотра и пакетные генерации",
+          "02-Img2Img и перерисовка/HD-улучшение и апскейлинг",
+          "02-Img2Img и перерисовка/Инпейнтинг и ControlNet",
+          "03-Рабочие процессы и промпты/JSON рабочих процессов ComfyUI",
+          "03-Рабочие процессы и промпты/Записи промптов и параметров"
+        ],
+        "ar-EG": [
+          "01-تحويل النص إلى صورة والمخرجات النهائية/مخرجات مختارة عالية الجودة",
+          "01-تحويل النص إلى صورة والمخرجات النهائية/معاينات شبكية وصور الدفعات",
+          "02-تحويل الصورة إلى صورة وإعادة الرسم/التحسين عالي الدقة والتكبير",
+          "02-تحويل الصورة إلى صورة وإعادة الرسم/إعادة الرسم الجزئي وControlNet",
+          "03-مسارات العمل والمطالبات/ملفات JSON لسير عمل ComfyUI",
+          "03-مسارات العمل والمطالبات/سجلات المطالبات والمعاملات"
+        ]
+      },
+      "extension_weights": {
+        "png": 0.4,
+        "webp": 0.2,
+        "jpg": 0.16,
+        "jpeg": 0.06,
+        "json": 0.12,
+        "txt": 0.06
+      },
+      "concept_codes": [
+        "builtin.prompt_word",
+        "builtin.redraw",
+        "builtin.tu_sheng_tu",
+        "builtin.vincentian_picture",
+        "omw.00207588.v",
+        "omw.00367427.n",
+        "omw.00409483.n",
+        "omw.04728376.n",
+        "omw.13809207.n"
+      ]
+    },
+    {
+      "template_id": "tpl_obsidian_logseq_vault",
+      "name": {
+        "zh-CN": "Obsidian / Logseq 双链知识库",
+        "en-US": "Obsidian / Logseq Bidirectional Knowledge Base",
+        "ja-JP": "Obsidian / Logseq 双方向リンク知識ベース",
+        "fr-FR": "Base de connaissances bidirectionnelle Obsidian / Logseq",
+        "de-DE": "Obsidian / Logseq Bidirektionale Wissensdatenbank",
+        "es-ES": "Base de conocimiento bidireccional Obsidian / Logseq",
+        "ko-KR": "Obsidian / Logseq 양방향 링크 지식 베이스",
+        "pt-PT": "Base de conhecimento bidirecional Obsidian / Logseq",
+        "ru-RU": "База знаний с двусторонними ссылками Obsidian / Logseq",
+        "ar-EG": "قاعدة المعرفة ثنائية الروابط Obsidian / Logseq"
+      },
+      "description": {
+        "zh-CN": "专为 Obsidian 与 Logseq 本地 Markdown 双链知识库打造，自动屏蔽插件配置与历史备份碎片，聚焦笔记正文、日记、PDF 批注与插图附件管理",
+        "en-US": "Built for local Obsidian and Logseq Markdown knowledge bases; automatically excludes plugin configs and backup fragments to focus on note content, daily journals, PDF annotations, and image attachments",
+        "ja-JP": "Obsidian や Logseq のローカル Markdown 双方向リンク知識ベース向けに設計。プラグイン設定やバックアップ断片を自動除外し、ノート本文、デイリーノート、PDF 注釈、画像・添付ファイル管理に集中できます",
+        "fr-FR": "Conçu pour les bases de connaissances locales Markdown Obsidian et Logseq ; exclut automatiquement les configurations de plugins et fragments de sauvegarde pour se concentrer sur les notes, journaux, annotations PDF et pièces jointes",
+        "de-DE": "Speziell für lokale Obsidian- und Logseq-Markdown-Wissensdatenbanken entwickelt; schließt Plugin-Konfigurationen und Backup-Fragmente automatisch aus und fokussiert sich auf Notizen, Tagebücher, PDF-Anmerkungen und Bildanhänge",
+        "es-ES": "Diseñado para bases de conocimiento locales Markdown de Obsidian y Logseq; excluye automáticamente configuraciones de complementos y fragmentos de copias de seguridad para centrarse en notas, diarios, anotaciones PDF y archivos adjuntos",
+        "ko-KR": "Obsidian 및 Logseq 로컬 Markdown 양방향 링크 지식 베이스 전용으로 설계되어 플러그인 설정과 백업 조각을 자동 제외하고, 노트 본문, 일기, PDF 주석 및 이미지 첨부 파일 관리에 집중합니다",
+        "pt-PT": "Concebido para bases de conhecimento locais em Markdown do Obsidian e Logseq; exclui automaticamente configurações de extensões e fragmentos de cópias de segurança para se focar em notas, diários, anotações PDF e anexos visuais",
+        "ru-RU": "Создано для локальных Markdown-баз знаний Obsidian и Logseq: автоматически исключает настройки плагинов и фрагменты резервных копий, фокусируясь на заметках, ежедневниках, аннотациях PDF и вложенных изображениях",
+        "ar-EG": "مصمم خصيصًا لقواعد المعرفة المحلية بصيغة Markdown في Obsidian وLogseq؛ يستبعد تلقائيًا إعدادات الإضافات وبقايا النسخ الاحتياطي للتركيز على نصوص الملاحظات واليوميات وتعليقات PDF والصور والمرفقات"
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.life.digital_hoarder",
+        "id.student.self_learner"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-双链笔记与日记/常青卡片笔记",
+        "01-双链笔记与日记/每日日志与复盘",
+        "02-附件与插图素材/笔记插图与截图",
+        "02-附件与插图素材/参考PDF与文档",
+        "03-模板与归档/笔记模板库",
+        "03-模板与归档/历史项目归档"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-双链笔记与日记/常青卡片笔记",
+          "01-双链笔记与日记/每日日志与复盘",
+          "02-附件与插图素材/笔记插图与截图",
+          "02-附件与插图素材/参考PDF与文档",
+          "03-模板与归档/笔记模板库",
+          "03-模板与归档/历史项目归档"
+        ],
+        "en-US": [
+          "01-Linked Notes & Journals/Evergreen Slip-Box Notes",
+          "01-Linked Notes & Journals/Daily Logs & Reviews",
+          "02-Attachments & Illustrations/Note Images & Screenshots",
+          "02-Attachments & Illustrations/Reference PDFs & Documents",
+          "03-Templates & Archives/Note Template Library",
+          "03-Templates & Archives/Past Project Archives"
+        ],
+        "ja-JP": [
+          "01-双方向ノート・デイリーノート/エバーグリーン・カードノート",
+          "01-双方向ノート・デイリーノート/デイリーログ・振り返り",
+          "02-添付ファイル・挿絵素材/ノート用の挿絵・スクリーンショット",
+          "02-添付ファイル・挿絵素材/参考PDF・ドキュメント",
+          "03-テンプレート・アーカイブ/ノートテンプレート集",
+          "03-テンプレート・アーカイブ/過去プロジェクトのアーカイブ"
+        ],
+        "fr-FR": [
+          "01-Notes liées et journaux/Notes permanentes (Evergreen)",
+          "01-Notes liées et journaux/Journaux quotidiens et bilans",
+          "02-Pièces jointes et illustrations/Illustrations et captures d'écran de notes",
+          "02-Pièces jointes et illustrations/PDF et documents de référence",
+          "03-Modèles et archives/Bibliothèque de modèles de notes",
+          "03-Modèles et archives/Archives de projets passés"
+        ],
+        "de-DE": [
+          "01-Vernetzte Notizen & Tagebücher/Evergreen-Zettelkasten-Notizen",
+          "01-Vernetzte Notizen & Tagebücher/Tagesprotokolle & Rückblicke",
+          "02-Anhänge & Bildmaterial/Notiz-Abbildungen & Screenshots",
+          "02-Anhänge & Bildmaterial/Referenz-PDFs & Dokumente",
+          "03-Vorlagen & Archiv/Notizvorlagen-Bibliothek",
+          "03-Vorlagen & Archiv/Archiv vergangener Projekte"
+        ],
+        "es-ES": [
+          "01-Notas enlazadas y diarios/Notas permanentes (Evergreen)",
+          "01-Notas enlazadas y diarios/Registros diarios y revisiones",
+          "02-Adjuntos e ilustraciones/Ilustraciones y capturas de notas",
+          "02-Adjuntos e ilustraciones/PDFs y documentos de referencia",
+          "03-Plantillas y archivos/Biblioteca de plantillas de notas",
+          "03-Plantillas y archivos/Archivo de proyectos anteriores"
+        ],
+        "ko-KR": [
+          "01-양방향 노트 및 일기/에버그린 카드 노트",
+          "01-양방향 노트 및 일기/일일 로그 및 회고",
+          "02-첨부 파일 및 삽화 자료/노트 삽화 및 스크린샷",
+          "02-첨부 파일 및 삽화 자료/참고 PDF 및 문서",
+          "03-템플릿 및 아카이브/노트 템플릿 라이브러리",
+          "03-템플릿 및 아카이브/과거 프로젝트 아카이브"
+        ],
+        "pt-PT": [
+          "01-Notas ligadas e diários/Notas permanentes (Evergreen)",
+          "01-Notas ligadas e diários/Registos diários e revisões",
+          "02-Anexos e ilustrações/Ilustrações e capturas de ecrã de notas",
+          "02-Anexos e ilustrações/PDFs e documentos de referência",
+          "03-Modelos e arquivo/Biblioteca de modelos de notas",
+          "03-Modelos e arquivo/Arquivo de projetos anteriores"
+        ],
+        "ru-RU": [
+          "01-Связанные заметки и дневники/Вечнозеленые заметки-карточки",
+          "01-Связанные заметки и дневники/Ежедневные записи и ретроспективы",
+          "02-Вложения и иллюстрации/Иллюстрации и скриншоты заметок",
+          "02-Вложения и иллюстрации/Справочные PDF и документы",
+          "03-Шаблоны и архив/Библиотека шаблонов заметок",
+          "03-Шаблоны и архив/Архив прошлых проектов"
+        ],
+        "ar-EG": [
+          "01-الملاحظات المترابطة واليوميات/ملاحظات البطاقات الدائمة",
+          "01-الملاحظات المترابطة واليوميات/السجلات اليومية والمراجعات",
+          "02-المرفقات والصور التوضيحية/صور ولقطات شاشة الملاحظات",
+          "02-المرفقات والصور التوضيحية/ملفات PDF والمستندات المرجعية",
+          "03-القوالب والأرشيف/مكتبة قوالب الملاحظات",
+          "03-القوالب والأرشيف/أرشيف المشاريع السابقة"
+        ]
+      },
+      "extension_weights": {
+        "md": 0.5,
+        "pdf": 0.15,
+        "png": 0.15,
+        "jpg": 0.08,
+        "webp": 0.05,
+        "txt": 0.04,
+        "svg": 0.03
+      },
+      "concept_codes": [
+        "hownet.000000091371.v",
+        "hownet.000000135085.v",
+        "hownet.000000169257.n",
+        "omw.00154433.n",
+        "omw.00250798.r",
+        "omw.01705257.v",
+        "omw.02728763.n",
+        "omw.06156752.n",
+        "omw.06402031.n",
+        "omw.06504462.n",
+        "omw.06635509.n",
+        "omw.06998748.n"
+      ]
+    },
+    {
+      "template_id": "tpl_zotero_endnote_library",
+      "name": {
+        "zh-CN": "Zotero / EndNote 学术文献库",
+        "en-US": "Zotero / EndNote Academic Literature Library",
+        "ja-JP": "Zotero / EndNote 学術文献ライブラリ",
+        "fr-FR": "Bibliothèque académique Zotero / EndNote",
+        "de-DE": "Zotero / EndNote Wissenschaftliche Literaturbibliothek",
+        "es-ES": "Biblioteca académica Zotero / EndNote",
+        "ko-KR": "Zotero / EndNote 학술 문헌 라이브러리",
+        "pt-PT": "Biblioteca académica Zotero / EndNote",
+        "ru-RU": "Академическая библиотека Zotero / EndNote",
+        "ar-EG": "مكتبة الأبحاث الأكاديمية Zotero / EndNote"
+      },
+      "description": {
+        "zh-CN": "专为 Zotero 与 EndNote 本地文献库目录打造，自动屏蔽 SQLite 数据库、样式脚本与翻译器缓存，聚焦学术论文 PDF、电子书与文献阅读笔记",
+        "en-US": "Built for local Zotero and EndNote library folders; automatically excludes SQLite databases, citation style scripts, and translator caches to focus on academic PDFs, e-books, and literature reading notes",
+        "ja-JP": "Zotero や EndNote のローカル文献ライブラリ向けに設計。SQLite データベース、スタイルスクリプト、トランスレータキャッシュを自動除外し、学術論文 PDF、電子書籍、文献リーディングノートに集中できます",
+        "fr-FR": "Conçu pour les dossiers locaux Zotero et EndNote ; exclut automatiquement les bases SQLite, scripts de style et caches de traducteurs pour se concentrer sur les articles PDF, livres numériques et notes de lecture",
+        "de-DE": "Speziell für lokale Zotero- und EndNote-Bibliotheksordner entwickelt; schließt SQLite-Datenbanken, Stil-Skripte und Translator-Caches automatisch aus und fokussiert sich auf wissenschaftliche PDFs, E-Books und Lektürenotizen",
+        "es-ES": "Diseñado para directorios locales de Zotero y EndNote; excluye automáticamente bases de datos SQLite, scripts de estilo y cachés de traductores para centrarse en artículos PDF, libros electrónicos y notas de lectura",
+        "ko-KR": "Zotero 및 EndNote 로컬 문헌 라이브러리 폴더 전용으로 설계되어 SQLite 데이터베이스, 스타일 스크립트 및 번역기 캐시를 자동 제외하고, 학술 논문 PDF, 전자책 및 문헌 독서 노트에 집중합니다",
+        "pt-PT": "Concebido para diretórios locais do Zotero e EndNote; exclui automaticamente bases de dados SQLite, scripts de estilos e caches de tradutores para se focar em artigos PDF, livros eletrónicos e notas de leitura",
+        "ru-RU": "Создано для локальных библиотек Zotero и EndNote: автоматически исключает базы SQLite, скрипты стилей и кэш трансляторов, фокусируясь на научных PDF-статьях, электронных книгах и конспектах литературы",
+        "ar-EG": "مصمم خصيصًا لمجلدات مكتبات Zotero وEndNote المحلية؛ يستبعد تلقائيًا قواعد بيانات SQLite ونصوص الأنماط وذاكرة التخزين المؤقت للمترجمات، للتركيز على الأوراق الأكاديمية بصيغة PDF والكتب الإلكترونية وملاحظات القراءة"
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.researcher.faculty",
+        "id.student.grad"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-核心论文与期刊/精读期刊论文",
+        "01-核心论文与期刊/会议论文与预印本",
+        "02-学位论文与专著/硕博学位论文",
+        "02-学位论文与专著/学术专著与教材",
+        "03-笔记与引用资料/文献阅读笔记",
+        "03-笔记与引用资料/引文与数据集附件"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-核心论文与期刊/精读期刊论文",
+          "01-核心论文与期刊/会议论文与预印本",
+          "02-学位论文与专著/硕博学位论文",
+          "02-学位论文与专著/学术专著与教材",
+          "03-笔记与引用资料/文献阅读笔记",
+          "03-笔记与引用资料/引文与数据集附件"
+        ],
+        "en-US": [
+          "01-Core Papers & Journals/In-Depth Journal Articles",
+          "01-Core Papers & Journals/Conference Papers & Preprints",
+          "02-Theses & Monographs/Master's & Doctoral Dissertations",
+          "02-Theses & Monographs/Academic Monographs & Textbooks",
+          "03-Notes & Citations/Literature Reading Notes",
+          "03-Notes & Citations/Citations & Dataset Attachments"
+        ],
+        "ja-JP": [
+          "01-主要論文・学術誌/精読する学術誌論文",
+          "01-主要論文・学術誌/会議論文・プレプリント",
+          "02-学位論文・専門書/修士・博士学位論文",
+          "02-学位論文・専門書/学術専門書・教科書",
+          "03-ノート・引用資料/文献リーディングノート",
+          "03-ノート・引用資料/引用データ・データセット添付"
+        ],
+        "fr-FR": [
+          "01-Articles clés et revues/Articles de revues en lecture approfondie",
+          "01-Articles clés et revues/Articles de conférences et prépublications",
+          "02-Thèses et monographies/Mémoires de master et thèses de doctorat",
+          "02-Thèses et monographies/Monographies académiques et manuels",
+          "03-Notes et citations/Notes de lecture bibliographique",
+          "03-Notes et citations/Citations et pièces jointes de jeux de données"
+        ],
+        "de-DE": [
+          "01-Kernpublikationen & Fachzeitschriften/Ausführlich gelesene Fachartikel",
+          "01-Kernpublikationen & Fachzeitschriften/Konferenzbeiträge & Preprints",
+          "02-Abschlussarbeiten & Monografien/Master- und Doktorarbeiten",
+          "02-Abschlussarbeiten & Monografien/Wissenschaftliche Monografien & Lehrbücher",
+          "03-Notizen & Zitiermaterial/Literatur-Lektürenotizen",
+          "03-Notizen & Zitiermaterial/Zitate & Datensatz-Anhänge"
+        ],
+        "es-ES": [
+          "01-Artículos clave y revistas/Artículos de revista de lectura profunda",
+          "01-Artículos clave y revistas/Artículos de conferencias y preprints",
+          "02-Tesis y monografías/Tesis de máster y doctorado",
+          "02-Tesis y monografías/Monografías académicas y libros de texto",
+          "03-Notas y referencias/Notas de lectura bibliográfica",
+          "03-Notas y referencias/Citas y adjuntos de conjuntos de datos"
+        ],
+        "ko-KR": [
+          "01-핵심 논문 및 학술지/정독 학술지 논문",
+          "01-핵심 논문 및 학술지/학회 논문 및 프리프린트",
+          "02-학위 논문 및 전문 서적/석·박사 학위 논문",
+          "02-학위 논문 및 전문 서적/학술 전문서 및 교재",
+          "03-노트 및 인용 자료/문헌 독서 노트",
+          "03-노트 및 인용 자료/인용 및 데이터셋 첨부 파일"
+        ],
+        "pt-PT": [
+          "01-Artigos principais e revistas/Artigos de revista de leitura aprofundada",
+          "01-Artigos principais e revistas/Artigos de conferências e preprints",
+          "02-Teses e monografias/Dissertações de mestrado e teses de doutoramento",
+          "02-Teses e monografias/Monografias académicas e manuais",
+          "03-Notas e citações/Notas de leitura bibliográfica",
+          "03-Notas e citações/Citações e anexos de conjuntos de dados"
+        ],
+        "ru-RU": [
+          "01-Ключевые статьи и журналы/Журнальные статьи для глубокого изучения",
+          "01-Ключевые статьи и журналы/Доклады конференций и препринты",
+          "02-Диссертации и монографии/Магистерские и докторские диссертации",
+          "02-Диссертации и монографии/Научные монографии и учебники",
+          "03-Заметки и цитируемые материалы/Конспекты научной литературы",
+          "03-Заметки и цитируемые материалы/Цитаты и вложения наборов данных"
+        ],
+        "ar-EG": [
+          "01-الأوراق الأساسية والدوريات/أوراق الدوريات للقراءة المتعمقة",
+          "01-الأوراق الأساسية والدوريات/أوراق المؤتمرات والمسودات الأولية",
+          "02-الرسائل العلمية والمؤلفات المتخصصة/رسائل الماجستير والدكتوراه",
+          "02-الرسائل العلمية والمؤلفات المتخصصة/المؤلفات الأكاديمية والكتب الدراسية",
+          "03-الملاحظات ومواد الاستشهاد/ملاحظات قراءة الأبحاث",
+          "03-الملاحظات ومواد الاستشهاد/الاستشهادات ومرفقات مجموعات البيانات"
+        ]
+      },
+      "extension_weights": {
+        "pdf": 0.55,
+        "epub": 0.1,
+        "docx": 0.1,
+        "md": 0.08,
+        "bib": 0.07,
+        "ris": 0.05,
+        "txt": 0.05
+      },
+      "concept_codes": [
+        "builtin.sqlite",
+        "hownet.000000150401.n",
+        "omw.00333203.n",
+        "omw.00625119.v",
+        "omw.00813651.v",
+        "omw.01230965.n",
+        "omw.02662538.a",
+        "omw.02728763.n",
+        "omw.05816622.n",
+        "omw.05985999.n",
+        "omw.05999797.n",
+        "omw.06269956.n",
+        "omw.06408651.n",
+        "omw.06504462.n",
+        "omw.06597466.n",
+        "omw.06613056.n",
+        "omw.06637824.n",
+        "omw.06697331.n",
+        "omw.08524262.n"
+      ]
+    },
+    {
+      "template_id": "tpl_meeting_recordings_hub",
+      "name": {
+        "zh-CN": "腾讯会议 / Zoom / 飞书会议录制库",
+        "en-US": "Tencent Meeting / Zoom / Feishu Meeting Recording Library",
+        "ja-JP": "Tencent Meeting / Zoom / Feishu ミーティング録画ライブラリ",
+        "fr-FR": "Bibliothèque d'enregistrements Tencent Meeting / Zoom / Feishu Meeting",
+        "de-DE": "Tencent Meeting / Zoom / Feishu Meeting-Aufnahmebibliothek",
+        "es-ES": "Biblioteca de grabaciones de Tencent Meeting / Zoom / Feishu Meeting",
+        "ko-KR": "Tencent Meeting / Zoom / Feishu 회의 녹화 라이브러리",
+        "pt-PT": "Biblioteca de gravações do Tencent Meeting / Zoom / Feishu Meeting",
+        "ru-RU": "Библиотека записей Tencent Meeting / Zoom / Feishu Meeting",
+        "ar-EG": "مكتبة تسجيلات Tencent Meeting / Zoom / Feishu Meeting"
+      },
+      "description": {
+        "zh-CN": "专为腾讯会议、Zoom 与飞书会议本地录制目录打造，自动屏蔽流媒体切片与客户端缓存，聚焦完整录屏、纯音频语音纪要与会议聊天文档",
+        "en-US": "Built for local Tencent Meeting, Zoom, and Feishu Meeting recording folders; automatically excludes streaming segments and client caches to focus on full screen recordings, audio-only voice notes, and meeting chat logs",
+        "ja-JP": "Tencent Meeting、Zoom、Feishu ミーティングのローカル録画フォルダ向けに設計。ストリーミング断片やクライアントキャッシュを自動除外し、完全な画面録画、音声のみの議事録、会議チャットログに集中できます",
+        "fr-FR": "Conçu pour les dossiers d'enregistrement locaux de Tencent Meeting, Zoom et Feishu Meeting ; exclut automatiquement les segments de flux et caches client pour se concentrer sur les enregistrements complets, comptes rendus audio et historiques de chat",
+        "de-DE": "Speziell für lokale Aufnahmeordner von Tencent Meeting, Zoom und Feishu Meeting entwickelt; schließt Streaming-Segmente und Client-Caches automatisch aus und fokussiert sich auf vollständige Bildschirmaufnahmen, reine Audio-Protokolle und Meeting-Chat-Dokumente",
+        "es-ES": "Diseñado para directorios locales de grabación de Tencent Meeting, Zoom y Feishu Meeting; excluye automáticamente fragmentos de transmisión y cachés del cliente para centrarse en grabaciones completas, resúmenes de audio y registros de chat",
+        "ko-KR": "Tencent Meeting, Zoom, Feishu 회의 로컬 녹화 폴더 전용으로 설계되어 스트리밍 조각과 클라이언트 캐시를 자동 제외하고, 전체 화면 녹화, 오디오 전용 음성 회의록 및 회의 채팅 문서에 집중합니다",
+        "pt-PT": "Concebido para diretórios locais de gravação do Tencent Meeting, Zoom e Feishu Meeting; exclui automaticamente segmentos de transmissão e caches do cliente para se focar em gravações completas, atas de áudio e registos de chat",
+        "ru-RU": "Создано для локальных папок записей Tencent Meeting, Zoom и Feishu Meeting: автоматически исключает сегменты потока и кэш клиента, фокусируясь на полных записях экрана, аудиопротоколах и документах чата встреч",
+        "ar-EG": "مصمم خصيصًا لمجلدات التسجيل المحلية لـ Tencent Meeting وZoom وFeishu Meeting؛ يستبعد تلقائيًا مقاطع البث وذاكرة التخزين المؤقت للعميل للتركيز على تسجيلات الشاشة الكاملة وملخصات الصوت وسجلات دردشة الاجتماعات"
+      },
+      "template_type": "workflow",
+      "target_identities": [
+        "id.pm.product",
+        "id.office.general_clerk"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-完整会议录屏/项目评审与例会录屏",
+        "01-完整会议录屏/客户沟通与培训录像",
+        "02-纯音频与语音纪要/会议原始录音",
+        "02-纯音频与语音纪要/转写文本与纪要",
+        "03-聊天记录与演示稿/会议聊天记录",
+        "03-聊天记录与演示稿/会议PPT与参考文档"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-完整会议录屏/项目评审与例会录屏",
+          "01-完整会议录屏/客户沟通与培训录像",
+          "02-纯音频与语音纪要/会议原始录音",
+          "02-纯音频与语音纪要/转写文本与纪要",
+          "03-聊天记录与演示稿/会议聊天记录",
+          "03-聊天记录与演示稿/会议PPT与参考文档"
+        ],
+        "en-US": [
+          "01-Full Meeting Recordings/Project Review & Regular Meeting Recordings",
+          "01-Full Meeting Recordings/Client Calls & Training Videos",
+          "02-Audio-Only & Voice Minutes/Raw Meeting Audio Recordings",
+          "02-Audio-Only & Voice Minutes/Transcripts & Meeting Minutes",
+          "03-Chat Logs & Presentations/Meeting Chat Logs",
+          "03-Chat Logs & Presentations/Meeting PPTs & Reference Docs"
+        ],
+        "ja-JP": [
+          "01-会議フル録画/プロジェクトレビュー・定例会議の録画",
+          "01-会議フル録画/顧客打ち合わせ・トレーニング録画",
+          "02-音声のみ・音声議事録/会議のオリジナル音声録音",
+          "02-音声のみ・音声議事録/文字起こしテキスト・議事録",
+          "03-チャット履歴とプレゼン資料/会議チャット履歴",
+          "03-チャット履歴とプレゼン資料/会議用PPTと参考資料"
+        ],
+        "fr-FR": [
+          "01-Enregistrements complets de réunions/Enregistrements de revues de projet et réunions régulières",
+          "01-Enregistrements complets de réunions/Appels clients et vidéos de formation",
+          "02-Audio seul et comptes rendus vocaux/Enregistrements audio bruts de réunions",
+          "02-Audio seul et comptes rendus vocaux/Transcriptions et comptes rendus",
+          "03-Historiques de chat et présentations/Historiques de chat de réunion",
+          "03-Historiques de chat et présentations/PPT de réunion et documents de référence"
+        ],
+        "de-DE": [
+          "01-Vollständige Meeting-Aufnahmen/Aufnahmen von Projekt-Reviews & Regelmeetings",
+          "01-Vollständige Meeting-Aufnahmen/Kundengespräche & Schulungsvideos",
+          "02-Nur Audio & Sprachprotokolle/Original-Audioaufnahmen von Meetings",
+          "02-Nur Audio & Sprachprotokolle/Transkripte & Sitzungsprotokolle",
+          "03-Chatverläufe & Präsentationen/Meeting-Chatverläufe",
+          "03-Chatverläufe & Präsentationen/Meeting-PPTs & Referenzdokumente"
+        ],
+        "es-ES": [
+          "01-Grabaciones completas de reuniones/Grabaciones de revisiones de proyecto y reuniones periódicas",
+          "01-Grabaciones completas de reuniones/Vídeos de reuniones con clientes y formación",
+          "02-Solo audio y actas de voz/Grabaciones de audio originales de reuniones",
+          "02-Solo audio y actas de voz/Transcripciones y actas de reuniones",
+          "03-Registros de chat y presentaciones/Registros de chat de reuniones",
+          "03-Registros de chat y presentaciones/PPT de reuniones y documentos de referencia"
+        ],
+        "ko-KR": [
+          "01-전체 회의 녹화/프로젝트 리뷰 및 정기 회의 녹화",
+          "01-전체 회의 녹화/고객 미팅 및 교육 녹화 영상",
+          "02-오디오 전용 및 음성 회의록/회의 원본 음성 녹음",
+          "02-오디오 전용 및 음성 회의록/녹취록 텍스트 및 회의록",
+          "03-채팅 기록 및 프레젠테이션/회의 채팅 기록",
+          "03-채팅 기록 및 프레젠테이션/회의 PPT 및 참고 문서"
+        ],
+        "pt-PT": [
+          "01-Gravações completas de reuniões/Gravações de revisões de projeto e reuniões regulares",
+          "01-Gravações completas de reuniões/Vídeos de reuniões com clientes e formação",
+          "02-Apenas áudio e atas de voz/Gravações de áudio originais de reuniões",
+          "02-Apenas áudio e atas de voz/Transcrições e atas de reuniões",
+          "03-Registos de chat e apresentações/Registos de chat de reuniões",
+          "03-Registos de chat e apresentações/PPT de reuniões e documentos de referência"
+        ],
+        "ru-RU": [
+          "01-Полные записи встреч/Записи проектных обзоров и регулярных встреч",
+          "01-Полные записи встреч/Записи общения с клиентами и обучения",
+          "02-Только аудио и голосовые протоколы/Исходные аудиозаписи встреч",
+          "02-Только аудио и голосовые протоколы/Расшифровки и протоколы встреч",
+          "03-История чата и презентации/История чата встреч",
+          "03-История чата и презентации/Презентации PPT и справочные документы встреч"
+        ],
+        "ar-EG": [
+          "01-تسجيلات الاجتماعات الكاملة/تسجيلات مراجعات المشاريع والاجتماعات الدورية",
+          "01-تسجيلات الاجتماعات الكاملة/مكالمات العملاء وفيديوهات التدريب",
+          "02-الصوت فقط ومحاضر الاجتماعات الصوتية/التسجيلات الصوتية الأصلية للاجتماعات",
+          "02-الصوت فقط ومحاضر الاجتماعات الصوتية/النصوص المفرغة ومحاضر الاجتماعات",
+          "03-سجلات الدردشة والعروض التقديمية/سجلات دردشة الاجتماعات",
+          "03-سجلات الدردشة والعروض التقديمية/عروض PPT للاجتماعات والمستندات المرجعية"
+        ]
+      },
+      "extension_weights": {
+        "mp4": 0.36,
+        "m4a": 0.24,
+        "mp3": 0.1,
+        "wav": 0.06,
+        "txt": 0.08,
+        "vtt": 0.06,
+        "pdf": 0.05,
+        "pptx": 0.05
+      },
+      "concept_codes": [
+        "builtin.instrumental_music",
+        "builtin.record_screen",
+        "hownet.000000104880.n",
+        "hownet.000000151455.n",
+        "hownet.000000257141.v",
+        "omw.00154433.n",
+        "omw.00602805.v",
+        "omw.00740577.v",
+        "omw.00998399.v",
+        "omw.01003049.v",
+        "omw.01038666.v",
+        "omw.01230965.n",
+        "omw.01444230.a",
+        "omw.01705257.v",
+        "omw.01852812.s",
+        "omw.04262678.n",
+        "omw.05056386.n"
+      ]
+    },
+    {
+      "template_id": "tpl_action_cam_drone_footage",
+      "name": {
+        "zh-CN": "DJI / GoPro / Insta360 航拍与运动相机素材库",
+        "en-US": "DJI / GoPro / Insta360 Drone & Action Camera Media Library",
+        "ja-JP": "DJI / GoPro / Insta360 空撮・アクションカメラ素材ライブラリ",
+        "fr-FR": "Bibliothèque de rushs drone et caméra d'action DJI / GoPro / Insta360",
+        "de-DE": "DJI / GoPro / Insta360 Drohnen- & Action-Kamera-Mediathek",
+        "es-ES": "Biblioteca de material de drones y cámaras de acción DJI / GoPro / Insta360",
+        "ko-KR": "DJI / GoPro / Insta360 드론 및 액션캠 미디어 라이브러리",
+        "pt-PT": "Biblioteca de filmagens aéreas e câmaras de ação DJI / GoPro / Insta360",
+        "ru-RU": "Медиатека аэросъемки и экшн-камер DJI / GoPro / Insta360",
+        "ar-EG": "مكتبة وسائط التصوير الجوي وكاميرات الحركة DJI / GoPro / Insta360"
+      },
+      "description": {
+        "zh-CN": "专为大疆航拍、GoPro 与 Insta360 运动相机存储卡及导出目录打造，自动屏蔽低清代理视频、缩略图与飞控日志，聚焦高清主视频与全景照片整理",
+        "en-US": "Built for DJI drone, GoPro, and Insta360 action camera SD cards and export folders. Automatically excludes low-res proxy videos, thumbnails, and flight logs to focus on organizing HD master footage and panoramic photos.",
+        "ja-JP": "DJIドローンやGoPro・Insta360アクションカメラのSDカードおよび書き出しフォルダ向けに設計。低解像度プロキシ動画・サムネイル・フライトログを自動除外し、高画質なメイン動画やパノラマ写真の整理に集中できます。",
+        "fr-FR": "Conçue pour les cartes mémoire et dossiers d'export des drones DJI et caméras d'action GoPro et Insta360. Exclut automatiquement les vidéos proxy basse résolution, les miniatures et les journaux de vol pour se concentrer sur le tri des vidéos principales HD et des photos panoramiques.",
+        "de-DE": "Speziell für Speicherkarten und Exportordner von DJI-Drohnen sowie GoPro- und Insta360-Action-Kameras entwickelt. Blendet niedrig aufgelöste Proxy-Videos, Vorschaubilder und Flugprotokolle automatisch aus und konzentriert sich auf HD-Hauptvideos und Panoramafotos.",
+        "es-ES": "Diseñada para tarjetas de memoria y carpetas de exportación de drones DJI y cámaras de acción GoPro e Insta360. Filtra automáticamente vídeos proxy de baja resolución, miniaturas y registros de vuelo para centrarse en organizar los vídeos principales en HD y las fotos panorámicas.",
+        "ko-KR": "DJI 드론과 GoPro, Insta360 액션캠의 메모리 카드 및 내보내기 폴더에 최적화되어 있습니다. 저해상도 프록시 영상, 썸네일, 비행 로그를 자동으로 제외하고 고화질 원본 영상과 파노라마 사진 정리에 집중합니다.",
+        "pt-PT": "Concebida para cartões de memória e pastas de exportação de drones DJI e câmaras de ação GoPro e Insta360. Exclui automaticamente vídeos proxy de baixa resolução, miniaturas e registos de voo para se focar na organização dos vídeos principais em HD e das fotografias panorâmicas.",
+        "ru-RU": "Создано для карт памяти и папок экспорта дронов DJI и экшн-камер GoPro и Insta360. Автоматически исключает прокси-видео низкого разрешения, миниатюры и журналы полетов, фокусируясь на организации основных HD-видео и панорамных фото.",
+        "ar-EG": "مُصممة لبطاقات الذاكرة ومجلدات التصدير لطائرات DJI وكاميرات الحركة GoPro وInsta360؛ تستبعد تلقائيًا مقاطع البروكسي منخفضة الدقة والصور المصغرة وسجلات الطيران للتركيز على تنظيم الفيديوهات الأساسية عالية الدقة والصور البانورامية."
+      },
+      "template_type": "workflow",
+      "target_identities": [
+        "id.hobby.vlogger",
+        "id.life.traveler"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-航拍与运动主素材/高清主视频素材",
+        "01-航拍与运动主素材/延时与慢动作片段",
+        "02-全景与广角照片/航拍与全景照片",
+        "02-全景与广角照片/RAW与DNG原片",
+        "03-精选剪辑候选/高光镜头精选",
+        "03-精选剪辑候选/成片导出与分享"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-航拍与运动主素材/高清主视频素材",
+          "01-航拍与运动主素材/延时与慢动作片段",
+          "02-全景与广角照片/航拍与全景照片",
+          "02-全景与广角照片/RAW与DNG原片",
+          "03-精选剪辑候选/高光镜头精选",
+          "03-精选剪辑候选/成片导出与分享"
+        ],
+        "en-US": [
+          "01-Drone & Action Master Footage/HD Master Video Footage",
+          "01-Drone & Action Master Footage/Timelapse & Slow-Motion Clips",
+          "02-Panoramic & Wide-Angle Photos/Aerial & Panoramic Photos",
+          "02-Panoramic & Wide-Angle Photos/RAW & DNG Originals",
+          "03-Selected Edit Candidates/Highlight Shot Picks",
+          "03-Selected Edit Candidates/Final Exports & Sharing"
+        ],
+        "ja-JP": [
+          "01-空撮・アクションメイン素材/高画質メイン動画素材",
+          "01-空撮・アクションメイン素材/タイムラプス・スローモーションクリップ",
+          "02-パノラマ・広角写真/空撮・パノラマ写真",
+          "02-パノラマ・広角写真/RAW・DNGオリジナル画像",
+          "03-編集候補ピックアップ/ハイライトカット厳選",
+          "03-編集候補ピックアップ/完成動画の書き出し・共有"
+        ],
+        "fr-FR": [
+          "01-Rushs principaux drone et action/Vidéos principales en HD",
+          "01-Rushs principaux drone et action/Séquences accélérées et au ralenti",
+          "02-Photos panoramiques et grand angle/Photos aériennes et panoramiques",
+          "02-Photos panoramiques et grand angle/Originaux RAW et DNG",
+          "03-Sélection pour montage/Sélection des meilleurs plans",
+          "03-Sélection pour montage/Exports finaux et partage"
+        ],
+        "de-DE": [
+          "01-Drohnen- & Action-Hauptmaterial/HD-Hauptvideomaterial",
+          "01-Drohnen- & Action-Hauptmaterial/Zeitraffer- & Zeitlupenclips",
+          "02-Panorama- & Weitwinkelfotos/Luftbild- & Panoramafotos",
+          "02-Panorama- & Weitwinkelfotos/RAW- & DNG-Originaldateien",
+          "03-Ausgewählte Schnittkandidaten/Ausgewählte Highlight-Aufnahmen",
+          "03-Ausgewählte Schnittkandidaten/Fertige Exporte & Teilen"
+        ],
+        "es-ES": [
+          "01-Material principal aéreo y de acción/Vídeos principales en HD",
+          "01-Material principal aéreo y de acción/Clips en time-lapse y cámara lenta",
+          "02-Fotos panorámicas y gran angular/Fotos aéreas y panorámicas",
+          "02-Fotos panorámicas y gran angular/Originales RAW y DNG",
+          "03-Selección para edición/Selección de mejores tomas",
+          "03-Selección para edición/Exportación y uso compartido de vídeos finales"
+        ],
+        "ko-KR": [
+          "01-드론 및 액션 메인 영상/고화질 메인 영상 소스",
+          "01-드론 및 액션 메인 영상/타임랩스 및 슬로 모션 클립",
+          "02-파노라마 및 광각 사진/항공 및 파노라마 사진",
+          "02-파노라마 및 광각 사진/RAW 및 DNG 원본 파일",
+          "03-편집 후보 엄선/하이라이트 샷 엄선",
+          "03-편집 후보 엄선/완성본 내보내기 및 공유"
+        ],
+        "pt-PT": [
+          "01-Filmagens principais aéreas e de ação/Vídeos principais em HD",
+          "01-Filmagens principais aéreas e de ação/Clipes de time-lapse e câmara lenta",
+          "02-Fotografias panorâmicas e grande angular/Fotografias aéreas e panorâmicas",
+          "02-Fotografias panorâmicas e grande angular/Originais RAW e DNG",
+          "03-Candidatos selecionados para edição/Seleção dos melhores planos",
+          "03-Candidatos selecionados para edição/Exportação e partilha de vídeos finais"
+        ],
+        "ru-RU": [
+          "01-Основные материалы аэросъемки и экшн-камер/Основные HD-видеоматериалы",
+          "01-Основные материалы аэросъемки и экшн-камер/Клипы таймлапс и замедленной съемки",
+          "02-Панорамные и широкоугольные фото/Аэрофото и панорамные снимки",
+          "02-Панорамные и широкоугольные фото/Исходники RAW и DNG",
+          "03-Отобранные фрагменты для монтажа/Подборка лучших кадров",
+          "03-Отобранные фрагменты для монтажа/Экспорт и публикация готовых видео"
+        ],
+        "ar-EG": [
+          "01-لقطات التصوير الجوي والحركة الأساسية/مقاطع الفيديو الأساسية عالية الدقة",
+          "01-لقطات التصوير الجوي والحركة الأساسية/مقاطع التصوير المتقطع والحركة البطيئة",
+          "02-الصور البانورامية وذات الزاوية العريضة/الصور الجوية والبانورامية",
+          "02-الصور البانورامية وذات الزاوية العريضة/الصور الأصلية بصيغتي RAW وDNG",
+          "03-لقطات مرشحة للمونتاج/مختارات اللقطات المميزة",
+          "03-لقطات مرشحة للمونتاج/تصدير المقاطع النهائية ومشاركتها"
+        ]
+      },
+      "extension_weights": {
+        "mp4": 0.36,
+        "mov": 0.16,
+        "insv": 0.12,
+        "jpg": 0.14,
+        "dng": 0.1,
+        "insp": 0.06,
+        "srt": 0.06
+      },
+      "concept_codes": [
+        "builtin.completed_film",
+        "hownet.000000241072.n",
+        "hownet.000000281198.n",
+        "omw.00392582.n",
+        "omw.02295208.v",
+        "omw.02728812.a",
+        "omw.03002724.a",
+        "omw.03668642.n",
+        "omw.04728604.n",
+        "omw.05933246.n",
+        "omw.06277280.n",
+        "omw.06617866.n",
+        "omw.06635509.n"
+      ]
+    },
+    {
+      "template_id": "tpl_iphone_dcim_import",
+      "name": {
+        "zh-CN": "iPhone / iOS DCIM 相册导出库",
+        "en-US": "iPhone / iOS DCIM Photo Export Library",
+        "ja-JP": "iPhone / iOS DCIM アルバム書き出しライブラリ",
+        "fr-FR": "Bibliothèque d'export d'albums DCIM iPhone / iOS",
+        "de-DE": "iPhone / iOS DCIM-Fotoexport-Mediathek",
+        "es-ES": "Biblioteca de exportación de álbumes DCIM de iPhone / iOS",
+        "ko-KR": "iPhone / iOS DCIM 앨범 내보내기 라이브러리",
+        "pt-PT": "Biblioteca de exportação de álbuns DCIM de iPhone / iOS",
+        "ru-RU": "Библиотека экспорта фотоальбомов DCIM для iPhone / iOS",
+        "ar-EG": "مكتبة تصدير ألبومات DCIM لأجهزة iPhone / iOS"
+      },
+      "description": {
+        "zh-CN": "专为 iPhone 与 iPad 导出的 DCIM / Apple 相册目录打造，自动屏蔽 .AAE 调色附属与缩略图缓存，聚焦实况照片、HEIC 原图、手机视频与截屏归档",
+        "en-US": "Built for DCIM and Apple Photos export folders from iPhone and iPad. Automatically excludes .AAE edit sidecars and thumbnail caches to focus on archiving Live Photos, original HEIC images, mobile videos, and screenshots.",
+        "ja-JP": "iPhoneやiPadから書き出したDCIM・Apple写真フォルダ向けに設計。.AAE編集サイドカーやサムネイルキャッシュを自動除外し、Live Photos・HEIC原本・スマホ動画・スクリーンショットの整理に集中できます。",
+        "fr-FR": "Conçue pour les dossiers d'export DCIM et Apple Photos issus d'iPhone et d'iPad. Exclut automatiquement les fichiers annexes de retouche .AAE et les caches de miniatures pour se concentrer sur l'archivage des Live Photos, des originaux HEIC, des vidéos mobiles et des captures d'écran.",
+        "de-DE": "Speziell für DCIM- und Apple-Fotos-Exportordner von iPhone und iPad entwickelt. Blendet .AAE-Bearbeitungsdateien und Vorschaubild-Caches automatisch aus und konzentriert sich auf die Archivierung von Live Photos, HEIC-Originalen, Smartphone-Videos und Screenshots.",
+        "es-ES": "Diseñada para carpetas de exportación DCIM y Fotos de Apple desde iPhone y iPad. Filtra automáticamente los archivos auxiliares de edición .AAE y las cachés de miniaturas para centrarse en archivar Live Photos, originales HEIC, vídeos móviles y capturas de pantalla.",
+        "ko-KR": "iPhone 및 iPad에서 내보낸 DCIM 및 Apple 사진 폴더에 최적화되어 있습니다. .AAE 편집 사이드카 파일과 썸네일 캐시를 자동으로 제외하고 Live Photos, HEIC 원본, 모바일 동영상 및 스크린샷 아카이빙에 집중합니다.",
+        "pt-PT": "Concebida para pastas de exportação DCIM e Fotografias da Apple a partir de iPhone e iPad. Exclui automaticamente ficheiros auxiliares de edição .AAE e caches de miniaturas para se focar no arquivo de Live Photos, originais HEIC, vídeos do telemóvel e capturas de ecrã.",
+        "ru-RU": "Создано для папок экспорта DCIM и Apple Фото с iPhone и iPad. Автоматически исключает служебные файлы правок .AAE и кэш миниатюр, фокусируясь на архивации Live Photos, оригиналов HEIC, мобильных видео и скриншотов.",
+        "ar-EG": "مُصممة لمجلدات تصدير DCIM وصور Apple من iPhone وiPad؛ تستبعد تلقائيًا ملفات التعديل الجانبية .AAE وذاكرة الصور المصغرة المؤقتة للتركيز على أرشفة صور Live Photos وصور HEIC الأصلية وفيديوهات الهاتف ولقطات الشاشة."
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.scene.personal_photos_album",
+        "id.scene.cross_device_transfer"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-实况与日常照片/HEIC与JPG照片",
+        "01-实况与日常照片/人像与旅行精选",
+        "02-手机拍摄视频/日常录影与Vlog",
+        "02-手机拍摄视频/慢动作与延时视频",
+        "03-截屏与保存图/手机截屏与备忘",
+        "03-截屏与保存图/社交保存图片"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-实况与日常照片/HEIC与JPG照片",
+          "01-实况与日常照片/人像与旅行精选",
+          "02-手机拍摄视频/日常录影与Vlog",
+          "02-手机拍摄视频/慢动作与延时视频",
+          "03-截屏与保存图/手机截屏与备忘",
+          "03-截屏与保存图/社交保存图片"
+        ],
+        "en-US": [
+          "01-Live & Daily Photos/HEIC & JPG Photos",
+          "01-Live & Daily Photos/Portrait & Travel Picks",
+          "02-Mobile-Shot Videos/Everyday Recordings & Vlogs",
+          "02-Mobile-Shot Videos/Slow-Motion & Timelapse Videos",
+          "03-Screenshots & Saved Images/Phone Screenshots & Notes",
+          "03-Screenshots & Saved Images/Social Media Saved Images"
+        ],
+        "ja-JP": [
+          "01-Live Photos・日常写真/HEIC・JPG写真",
+          "01-Live Photos・日常写真/ポートレート・旅行ベストショット",
+          "02-スマホ撮影動画/日常ムービー・Vlog",
+          "02-スマホ撮影動画/スローモーション・タイムラプス動画",
+          "03-スクリーンショット・保存画像/スマホスクショ・メモ画像",
+          "03-スクリーンショット・保存画像/SNS保存画像"
+        ],
+        "fr-FR": [
+          "01-Live Photos et photos du quotidien/Photos HEIC et JPG",
+          "01-Live Photos et photos du quotidien/Sélection portraits et voyages",
+          "02-Vidéos filmées sur mobile/Vidéos du quotidien et vlogs",
+          "02-Vidéos filmées sur mobile/Vidéos au ralenti et en accéléré",
+          "03-Captures d'écran et images enregistrées/Captures d'écran mobiles et mémos",
+          "03-Captures d'écran et images enregistrées/Images enregistrées depuis les réseaux sociaux"
+        ],
+        "de-DE": [
+          "01-Live Photos & Alltagsfotos/HEIC- & JPG-Fotos",
+          "01-Live Photos & Alltagsfotos/Porträt- & Reise-Highlights",
+          "02-Smartphone-Videos/Alltagsaufnahmen & Vlogs",
+          "02-Smartphone-Videos/Zeitlupen- & Zeitraffervideos",
+          "03-Screenshots & gespeicherte Bilder/Handy-Screenshots & Notizen",
+          "03-Screenshots & gespeicherte Bilder/Aus sozialen Medien gespeicherte Bilder"
+        ],
+        "es-ES": [
+          "01-Live Photos y fotos diarias/Fotos HEIC y JPG",
+          "01-Live Photos y fotos diarias/Selección de retratos y viajes",
+          "02-Vídeos grabados con el móvil/Grabaciones diarias y vlogs",
+          "02-Vídeos grabados con el móvil/Vídeos en cámara lenta y time-lapse",
+          "03-Capturas de pantalla e imágenes guardadas/Capturas de móvil y notas",
+          "03-Capturas de pantalla e imágenes guardadas/Imágenes guardadas de redes sociales"
+        ],
+        "ko-KR": [
+          "01-Live Photos 및 일상 사진/HEIC 및 JPG 사진",
+          "01-Live Photos 및 일상 사진/인물 및 여행 베스트 컷",
+          "02-모바일 촬영 동영상/일상 영상 및 Vlog",
+          "02-모바일 촬영 동영상/슬로 모션 및 타임랩스 동영상",
+          "03-스크린샷 및 저장된 이미지/모바일 스크린샷 및 메모",
+          "03-스크린샷 및 저장된 이미지/SNS 저장 이미지"
+        ],
+        "pt-PT": [
+          "01-Live Photos e fotografias diárias/Fotografias HEIC e JPG",
+          "01-Live Photos e fotografias diárias/Seleção de retratos e viagens",
+          "02-Vídeos gravados no telemóvel/Gravações diárias e vlogs",
+          "02-Vídeos gravados no telemóvel/Vídeos em câmara lenta e time-lapse",
+          "03-Capturas de ecrã e imagens guardadas/Capturas de telemóvel e notas",
+          "03-Capturas de ecrã e imagens guardadas/Imagens guardadas das redes sociais"
+        ],
+        "ru-RU": [
+          "01-Live Photos и повседневные фото/Фотографии HEIC и JPG",
+          "01-Live Photos и повседневные фото/Избранные портреты и фото из путешествий",
+          "02-Видео со смартфона/Повседневные видео и влоги",
+          "02-Видео со смартфона/Замедленные и таймлапс-видео",
+          "03-Скриншоты и сохраненные изображения/Скриншоты с телефона и заметки",
+          "03-Скриншоты и сохраненные изображения/Сохраненные картинки из соцсетей"
+        ],
+        "ar-EG": [
+          "01-صور Live Photos والصور اليومية/صور HEIC وJPG",
+          "01-صور Live Photos والصور اليومية/مختارات صور البورتريه والسفر",
+          "02-فيديوهات مصورة بالهاتف/التسجيلات اليومية والـ Vlog",
+          "02-فيديوهات مصورة بالهاتف/فيديوهات الحركة البطيئة والتصوير المتقطع",
+          "03-لقطات الشاشة والصور المحفوظة/لقطات شاشة الهاتف والملاحظات",
+          "03-لقطات الشاشة والصور المحفوظة/الصور المحفوظة من شبكات التواصل"
+        ]
+      },
+      "extension_weights": {
+        "heic": 0.3,
+        "jpg": 0.24,
+        "jpeg": 0.06,
+        "mov": 0.18,
+        "mp4": 0.08,
+        "png": 0.1,
+        "dng": 0.04
+      },
+      "concept_codes": [
+        "builtin.ios",
+        "builtin.memo",
+        "hownet.000000135087.v",
+        "omw.00212414.v",
+        "omw.00295701.n",
+        "omw.00789934.v",
+        "omw.01711965.v",
+        "omw.02248349.a",
+        "omw.03234306.n",
+        "omw.03668642.n",
+        "omw.04728604.n",
+        "omw.06277280.n",
+        "omw.06617866.n"
+      ]
+    },
+    {
+      "template_id": "tpl_cloud_drive_downloads",
+      "name": {
+        "zh-CN": "网盘与下载器混合文件库",
+        "en-US": "Cloud Drive & Downloader Mixed File Library",
+        "ja-JP": "クラウドストレージ・ダウンローダー混在ファイルライブラリ",
+        "fr-FR": "Bibliothèque mixte de stockage cloud et gestionnaires de téléchargement",
+        "de-DE": "Gemischte Cloud-Speicher- & Downloader-Dateibibliothek",
+        "es-ES": "Biblioteca mixta de discos en la nube y gestores de descarga",
+        "ko-KR": "클라우드 드라이브 및 다운로더 혼합 파일 라이브러리",
+        "pt-PT": "Biblioteca mista de nuvem e gestores de transferências",
+        "ru-RU": "Смешанная библиотека облачных дисков и загрузчиков",
+        "ar-EG": "مكتبة الملفات المختلطة للتخزين السحابي ومديري التنزيل"
+      },
+      "description": {
+        "zh-CN": "专为百度网盘、夸克、阿里云盘、115 与迅雷等下载目录打造，自动屏蔽未完成分片与下载配置碎片，聚焦压缩包、影音电子书与零散文档分类整理",
+        "en-US": "Built for download folders from Baidu Netdisk, Quark, Alibaba Cloud Drive, 115, and Xunlei. Automatically excludes incomplete file chunks and download config fragments to focus on sorting archives, media, e-books, and loose documents.",
+        "ja-JP": "Baidu Netdisk、Quark、Alibaba Cloud Drive、115、Xunleiなどのダウンロードフォルダ向けに設計。未完了の分割ファイルや設定ゴミを自動除外し、圧縮アーカイブ・映像音声・電子書籍・散在ドキュメントの分類に集中できます。",
+        "fr-FR": "Conçue pour les dossiers de téléchargement de Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 et Xunlei. Exclut automatiquement les segments incomplets et les fichiers de configuration temporaires pour se concentrer sur le tri des archives, médias, livres numériques et documents épars.",
+        "de-DE": "Speziell für Download-Ordner von Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 und Xunlei entwickelt. Blendet unvollständige Dateifragmente und Download-Konfigurationsreste automatisch aus und konzentriert sich auf das Sortieren von Archiven, Medien, E-Books und losen Dokumenten.",
+        "es-ES": "Diseñada para carpetas de descarga de Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 y Xunlei. Filtra automáticamente fragmentos incompletos y archivos de configuración de descarga para centrarse en clasificar archivos comprimidos, contenido audiovisual, libros electrónicos y documentos sueltos.",
+        "ko-KR": "Baidu Netdisk, Quark, Alibaba Cloud Drive, 115, Xunlei 등의 다운로드 폴더에 최적화되어 있습니다. 미완료 분할 파일과 다운로드 설정 잔여물을 자동으로 제외하고 압축 파일, 미디어, 전자책 및 흩어진 문서 분류에 집중합니다.",
+        "pt-PT": "Concebida para pastas de transferências do Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 e Xunlei. Exclui automaticamente partes incompletas e ficheiros de configuração de transferências para se focar na organização de ficheiros comprimidos, multimédia, e-books e documentos avulsos.",
+        "ru-RU": "Создано для папок загрузок Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 и Xunlei. Автоматически исключает недокачанные фрагменты и служебные файлы загрузок, фокусируясь на сортировке архивов, медиа, электронных книг и разрозненных документов.",
+        "ar-EG": "مُصممة لمجلدات التنزيل من Baidu Netdisk وQuark وAlibaba Cloud Drive و115 وXunlei؛ تستبعد تلقائيًا الأجزاء غير المكتملة وملفات إعدادات التنزيل المؤقتة للتركيز على تصنيف الملفات المضغوطة والوسائط والكتب الإلكترونية والمستندات المتفرقة."
+      },
+      "template_type": "classification",
+      "target_identities": [
+        "id.scene.downloads_triage",
+        "id.life.digital_hoarder"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-压缩包与资料合集/综合资源压缩包",
+        "01-压缩包与资料合集/软件与固件安装包",
+        "02-影音与电子书/下载视频与音频",
+        "02-影音与电子书/电子书与课程资料",
+        "03-图片与零散文档/办公文档与PDF",
+        "03-图片与零散文档/图片与设计素材"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-压缩包与资料合集/综合资源压缩包",
+          "01-压缩包与资料合集/软件与固件安装包",
+          "02-影音与电子书/下载视频与音频",
+          "02-影音与电子书/电子书与课程资料",
+          "03-图片与零散文档/办公文档与PDF",
+          "03-图片与零散文档/图片与设计素材"
+        ],
+        "en-US": [
+          "01-Archives & Resource Bundles/General Resource Archives",
+          "01-Archives & Resource Bundles/Software & Firmware Installers",
+          "02-Media & E-Books/Downloaded Video & Audio",
+          "02-Media & E-Books/E-Books & Course Materials",
+          "03-Images & Loose Documents/Office Docs & PDFs",
+          "03-Images & Loose Documents/Images & Design Assets"
+        ],
+        "ja-JP": [
+          "01-圧縮ファイル・資料パック/総合リソース圧縮アーカイブ",
+          "01-圧縮ファイル・資料パック/ソフトウェア・ファームウェアインストーラー",
+          "02-映像音声・電子書籍/ダウンロード動画・音声",
+          "02-映像音声・電子書籍/電子書籍・講座教材",
+          "03-画像・散在ドキュメント/オフィス文書・PDF",
+          "03-画像・散在ドキュメント/画像・デザイン素材"
+        ],
+        "fr-FR": [
+          "01-Archives et packs de ressources/Archives de ressources diverses",
+          "01-Archives et packs de ressources/Installeurs de logiciels et firmwares",
+          "02-Médias et livres numériques/Vidéos et audios téléchargés",
+          "02-Médias et livres numériques/Livres numériques et supports de cours",
+          "03-Images et documents épars/Documents bureautiques et PDF",
+          "03-Images et documents épars/Images et ressources graphiques"
+        ],
+        "de-DE": [
+          "01-Archive & Materialsammlungen/Allgemeine Ressourcenarchive",
+          "01-Archive & Materialsammlungen/Software- & Firmware-Installationspakete",
+          "02-Medien & E-Books/Heruntergeladene Videos & Audios",
+          "02-Medien & E-Books/E-Books & Kursmaterialien",
+          "03-Bilder & lose Dokumente/Bürodokumente & PDFs",
+          "03-Bilder & lose Dokumente/Bilder & Design-Assets"
+        ],
+        "es-ES": [
+          "01-Archivos comprimidos y recopilaciones/Archivos comprimidos de recursos generales",
+          "01-Archivos comprimidos y recopilaciones/Instaladores de software y firmware",
+          "02-Audiovisuales y libros electrónicos/Vídeos y audios descargados",
+          "02-Audiovisuales y libros electrónicos/Libros electrónicos y materiales de cursos",
+          "03-Imágenes y documentos sueltos/Documentos de oficina y PDF",
+          "03-Imágenes y documentos sueltos/Imágenes y recursos de diseño"
+        ],
+        "ko-KR": [
+          "01-압축 파일 및 자료 모음/종합 자료 압축 파일",
+          "01-압축 파일 및 자료 모음/소프트웨어 및 펌웨어 설치 패키지",
+          "02-미디어 및 전자책/다운로드된 동영상 및 오디오",
+          "02-미디어 및 전자책/전자책 및 강의 자료",
+          "03-이미지 및 개별 문서/업무 문서 및 PDF",
+          "03-이미지 및 개별 문서/이미지 및 디자인 에셋"
+        ],
+        "pt-PT": [
+          "01-Ficheiros comprimidos e coletâneas/Arquivos comprimidos de recursos gerais",
+          "01-Ficheiros comprimidos e coletâneas/Instaladores de software e firmware",
+          "02-Multimédia e e-books/Vídeos e áudios transferidos",
+          "02-Multimédia e e-books/E-books e materiais de cursos",
+          "03-Imagens e documentos avulsos/Documentos de escritório e PDFs",
+          "03-Imagens e documentos avulsos/Imagens e recursos de design"
+        ],
+        "ru-RU": [
+          "01-Архивы и подборки материалов/Сборные архивы ресурсов",
+          "01-Архивы и подборки материалов/Установщики ПО и прошивок",
+          "02-Медиа и электронные книги/Загруженные видео и аудио",
+          "02-Медиа и электронные книги/Электронные книги и материалы курсов",
+          "03-Изображения и разрозненные документы/Офисные документы и PDF",
+          "03-Изображения и разрозненные документы/Изображения и дизайн-ассеты"
+        ],
+        "ar-EG": [
+          "01-الملفات المضغوطة وحزم الموارد/أرشيفات الموارد المتنوعة",
+          "01-الملفات المضغوطة وحزم الموارد/حزم تثبيت البرامج والبرمجيات الثابتة",
+          "02-الوسائط والكتب الإلكترونية/الفيديوهات والملفات الصوتية المنزلة",
+          "02-الوسائط والكتب الإلكترونية/الكتب الإلكترونية ومواد الدورات",
+          "03-الصور والمستندات المتفرقة/مستندات المكتب وPDF",
+          "03-الصور والمستندات المتفرقة/الصور وموارد التصميم"
+        ]
+      },
+      "extension_weights": {
+        "zip": 0.16,
+        "rar": 0.1,
+        "7z": 0.08,
+        "mp4": 0.14,
+        "mkv": 0.06,
+        "pdf": 0.12,
+        "epub": 0.06,
+        "docx": 0.06,
+        "xlsx": 0.04,
+        "jpg": 0.06,
+        "png": 0.06,
+        "mp3": 0.06
+      },
+      "concept_codes": [
+        "builtin.compressed_archive",
+        "builtin.design_assets",
+        "builtin.installation_package",
+        "hownet.000000060276.v",
+        "hownet.000000207706.n",
+        "omw.00154433.n",
+        "omw.02233704.v",
+        "omw.03234306.n",
+        "omw.05056386.n",
+        "omw.06277280.n",
+        "omw.06376572.n",
+        "omw.06470073.n",
+        "omw.09401834.n"
+      ]
+    },
+    {
+      "template_id": "tpl_game_highlights_clips",
+      "name": {
+        "zh-CN": "NVIDIA / Medal / Outplayed 游戏高光录屏库",
+        "en-US": "NVIDIA / Medal / Outplayed Gaming Highlight Clip Library",
+        "ja-JP": "NVIDIA / Medal / Outplayed ゲームハイライト録画ライブラリ",
+        "fr-FR": "Bibliothèque de temps forts gaming NVIDIA / Medal / Outplayed",
+        "de-DE": "NVIDIA / Medal / Outplayed Gaming-Highlight-Bibliothek",
+        "es-ES": "Biblioteca de clips destacados de videojuegos NVIDIA / Medal / Outplayed",
+        "ko-KR": "NVIDIA / Medal / Outplayed 게임 하이라이트 녹화 라이브러리",
+        "pt-PT": "Biblioteca de clipes de destaques de jogos NVIDIA / Medal / Outplayed",
+        "ru-RU": "Библиотека игровых хайлайтов NVIDIA / Medal / Outplayed",
+        "ar-EG": "مكتبة مقاطع اللقطات المميزة للألعاب NVIDIA / Medal / Outplayed"
+      },
+      "description": {
+        "zh-CN": "专为 NVIDIA ShadowPlay、GeForce Experience、Medal、Outplayed 与 Radeon ReLive 游戏录屏目录打造，自动屏蔽元数据与缓存碎片，聚焦精彩击杀回放与游戏截图整理",
+        "en-US": "Built for game capture folders from NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed, and Radeon ReLive. Automatically excludes metadata and cache fragments to focus on organizing epic kill replays and game screenshots.",
+        "ja-JP": "NVIDIA ShadowPlay、GeForce Experience、Medal、Outplayed、Radeon ReLiveのゲーム録画フォルダ向けに設計。メタデータやキャッシュ断片を自動除外し、スーパープレイのリプレイやゲームスクリーンショットの整理に集中できます。",
+        "fr-FR": "Conçue pour les dossiers de capture gaming de NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed et Radeon ReLive. Exclut automatiquement les métadonnées et fragments de cache pour se concentrer sur le tri des replays d'actions décisives et des captures d'écran.",
+        "de-DE": "Speziell für Spielaufnahme-Ordner von NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed und Radeon ReLive entwickelt. Blendet Metadaten und Cache-Fragmente automatisch aus und konzentriert sich auf packende Kill-Replays und Spiel-Screenshots.",
+        "es-ES": "Diseñada para carpetas de captura de videojuegos de NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed y Radeon ReLive. Filtra automáticamente metadatos y restos de caché para centrarse en organizar repeticiones de jugadas clave y capturas de pantalla.",
+        "ko-KR": "NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed 및 Radeon ReLive 게임 녹화 폴더에 최적화되어 있습니다. 메타데이터와 캐시 잔여물을 자동으로 제외하고 멋진 킬 리플레이와 게임 스크린샷 정리에 집중합니다.",
+        "pt-PT": "Concebida para pastas de gravação de jogos do NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed e Radeon ReLive. Exclui automaticamente metadados e fragmentos de cache para se focar na organização de repetições de jogadas memoráveis e capturas de ecrã.",
+        "ru-RU": "Создано для папок записи игр NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed и Radeon ReLive. Автоматически исключает метаданные и фрагменты кэша, фокусируясь на организации повторов эффектных фрагов и игровых скриншотов.",
+        "ar-EG": "مُصممة لمجلدات تسجيل الألعاب من NVIDIA ShadowPlay وGeForce Experience وMedal وOutplayed وRadeon ReLive؛ تستبعد تلقائيًا البيانات الوصفية وبقايا الذاكرة المؤقتة للتركيز على تنظيم إعادات اللقطات القتالية المميزة ولقطات شاشة الألعاب."
+      },
+      "template_type": "workflow",
+      "target_identities": [
+        "id.hobby.gamer",
+        "id.scene.screenshots_recordings"
+      ],
+      "lifecycle_stages": [
+        "inbox",
+        "in_progress",
+        "exported",
+        "archived"
+      ],
+      "paths": [
+        "01-精彩击杀与高光片段/团战与五杀回放",
+        "01-精彩击杀与高光片段/搞笑与整活瞬间",
+        "02-游戏截图与战绩/战绩结算截图",
+        "02-游戏截图与战绩/风景与角色截图",
+        "03-待剪辑与分享/待剪辑素材池",
+        "03-待剪辑与分享/已导出分享成片"
+      ],
+      "paths_i18n": {
+        "zh-CN": [
+          "01-精彩击杀与高光片段/团战与五杀回放",
+          "01-精彩击杀与高光片段/搞笑与整活瞬间",
+          "02-游戏截图与战绩/战绩结算截图",
+          "02-游戏截图与战绩/风景与角色截图",
+          "03-待剪辑与分享/待剪辑素材池",
+          "03-待剪辑与分享/已导出分享成片"
+        ],
+        "en-US": [
+          "01-Epic Kills & Highlight Clips/Teamfight & Pentakill Replays",
+          "01-Epic Kills & Highlight Clips/Funny & Meme Moments",
+          "02-Game Screenshots & Match Stats/Post-Match Scoreboard Screenshots",
+          "02-Game Screenshots & Match Stats/Scenery & Character Screenshots",
+          "03-To Edit & Share/Clip Pool for Editing",
+          "03-To Edit & Share/Exported Share-Ready Videos"
+        ],
+        "ja-JP": [
+          "01-スーパープレイ・ハイライトクリップ/集団戦・ペンタキルリプレイ",
+          "01-スーパープレイ・ハイライトクリップ/おもしろ・ネタシーン",
+          "02-ゲームスクショ・戦績/リザルト画面スクリーンショット",
+          "02-ゲームスクショ・戦績/風景・キャラクタースクリーンショット",
+          "03-編集待ち・共有用/編集待ち素材プール",
+          "03-編集待ち・共有用/書き出し済み共有動画"
+        ],
+        "fr-FR": [
+          "01-Éliminations épiques et temps forts/Replays de combats d'équipe et pentakills",
+          "01-Éliminations épiques et temps forts/Moments drôles et insolites",
+          "02-Captures de jeu et statistiques de match/Captures du tableau des scores final",
+          "02-Captures de jeu et statistiques de match/Captures de paysages et de personnages",
+          "03-À monter et partager/Réserve de clips à monter",
+          "03-À monter et partager/Vidéos exportées prêtes à partager"
+        ],
+        "de-DE": [
+          "01-Spektakuläre Kills & Highlight-Clips/Teamfight- & Pentakill-Replays",
+          "01-Spektakuläre Kills & Highlight-Clips/Lustige & kuriose Momente",
+          "02-Spiel-Screenshots & Match-Statistiken/Screenshots der Spielauswertung",
+          "02-Spiel-Screenshots & Match-Statistiken/Landschafts- & Charakter-Screenshots",
+          "03-Zum Bearbeiten & Teilen/Clip-Pool für den Schnitt",
+          "03-Zum Bearbeiten & Teilen/Exportierte Videos zum Teilen"
+        ],
+        "es-ES": [
+          "01-Eliminaciones épicas y mejores jugadas/Repeticiones de peleas en equipo y pentakills",
+          "01-Eliminaciones épicas y mejores jugadas/Momentos divertidos y ocurrencias",
+          "02-Capturas de juego y resultados/Capturas de tabla de resultados",
+          "02-Capturas de juego y resultados/Capturas de paisajes y personajes",
+          "03-Pendientes de editar y compartir/Banco de clips para editar",
+          "03-Pendientes de editar y compartir/Vídeos exportados listos para compartir"
+        ],
+        "ko-KR": [
+          "01-멋진 킬 및 하이라이트 클립/한타 및 펜타킬 리플레이",
+          "01-멋진 킬 및 하이라이트 클립/재미있는 순간 및 예능 클립",
+          "02-게임 스크린샷 및 전적/경기 결과 화면 스크린샷",
+          "02-게임 스크린샷 및 전적/풍경 및 캐릭터 스크린샷",
+          "03-편집 대기 및 공유/편집 대기 클립 풀",
+          "03-편집 대기 및 공유/내보내기 완료된 공유용 영상"
+        ],
+        "pt-PT": [
+          "01-Eliminações épicas e momentos de destaque/Repetições de combates em equipa e pentakills",
+          "01-Eliminações épicas e momentos de destaque/Momentos divertidos e caricatos",
+          "02-Capturas de jogo e estatísticas/Capturas do quadro de resultados finais",
+          "02-Capturas de jogo e estatísticas/Capturas de paisagens e personagens",
+          "03-Por editar e partilhar/Repositório de clipes para edição",
+          "03-Por editar e partilhar/Vídeos exportados prontos a partilhar"
+        ],
+        "ru-RU": [
+          "01-Эффектные фраги и хайлайты/Повторы командных боев и пентакиллов",
+          "01-Эффектные фраги и хайлайты/Смешные и курьезные моменты",
+          "02-Игровые скриншоты и статистика матчей/Скриншоты итогов матча",
+          "02-Игровые скриншоты и статистика матчей/Скриншоты пейзажей и персонажей",
+          "03-Для монтажа и публикации/Подборка исходников для монтажа",
+          "03-Для монтажа и публикации/Экспортированные ролики для публикации"
+        ],
+        "ar-EG": [
+          "01-لقطات القضاء المميزة وأبرز اللحظات/إعادات المعارك الجماعية والـ Pentakill",
+          "01-لقطات القضاء المميزة وأبرز اللحظات/اللحظات المضحكة والمواقف الطريفة",
+          "02-لقطات شاشة الألعاب وإحصائيات المباريات/لقطات لوحة نتائج ما بعد المباراة",
+          "02-لقطات شاشة الألعاب وإحصائيات المباريات/لقطات المناظر والشخصيات",
+          "03-بانتظار المونتاج والمشاركة/مجموعة المقاطع الجاهزة للمونتاج",
+          "03-بانتظار المونتاج والمشاركة/المقاطع المصدّرة والجاهزة للمشاركة"
+        ]
+      },
+      "extension_weights": {
+        "mp4": 0.45,
+        "mkv": 0.15,
+        "webm": 0.1,
+        "mov": 0.05,
+        "png": 0.15,
+        "jpg": 0.1
+      },
+      "concept_codes": [
+        "builtin.completed_film",
+        "builtin.game_screenshot",
+        "hownet.000000135085.v",
+        "hownet.000000201115.n",
+        "omw.00392582.n",
+        "omw.00641138.v",
+        "omw.01020770.n",
+        "omw.01724083.v",
+        "omw.02295208.v",
+        "omw.03892891.n",
+        "omw.06635509.n"
       ]
     }
   ]

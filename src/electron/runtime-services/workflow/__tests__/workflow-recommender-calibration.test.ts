@@ -45,8 +45,8 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
   const OFFICIAL_WORKFLOWS = LOCAL_WORKFLOW_SOURCE()
 
   describe('1. 全量模板权重和门禁与 11 套清洗 / 8 套重度工程核验', () => {
-    it('LOCAL_WORKFLOW_SOURCE 全部 91 套模板的 extensionWeights 权重和均满足 |sum - 1.0| <= 0.001', () => {
-      expect(OFFICIAL_WORKFLOWS.length).toBe(91)
+    it('LOCAL_WORKFLOW_SOURCE 全部 99 套模板的 extensionWeights 权重和均满足 |sum - 1.0| <= 0.001', () => {
+      expect(OFFICIAL_WORKFLOWS.length).toBe(99)
       for (const tpl of OFFICIAL_WORKFLOWS) {
         const weights =
           (tpl as any).extensionWeights ?? (tpl as any).workspace_config?.extensionWeights
@@ -706,14 +706,34 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
         customIncludeRules: capcutWf.workspace_config.customIncludeRules,
         customExcludeRules: capcutWf.workspace_config.customExcludeRules
       })
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/draft_content.json', false, capcutPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/Resources/audioAlg/foo.bin', false, capcutPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/matting/mask.png', false, capcutPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/template.tmp', false, capcutPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/exports/final.mp4', false, capcutPolicy)).toBe(true)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/audio/voice.wav', false, capcutPolicy)).toBe(true)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/cover/thumb.jpg', false, capcutPolicy)).toBe(true)
-      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/sub/zh.srt', false, capcutPolicy)).toBe(true)
+      expect(
+        shouldIngressFile('D:/JianyingPro Drafts/p1/draft_content.json', false, capcutPolicy)
+      ).toBe(false)
+      expect(
+        shouldIngressFile(
+          'D:/JianyingPro Drafts/p1/Resources/audioAlg/foo.bin',
+          false,
+          capcutPolicy
+        )
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/JianyingPro Drafts/p1/matting/mask.png', false, capcutPolicy)
+      ).toBe(false)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/template.tmp', false, capcutPolicy)).toBe(
+        false
+      )
+      expect(
+        shouldIngressFile('D:/JianyingPro Drafts/p1/exports/final.mp4', false, capcutPolicy)
+      ).toBe(true)
+      expect(
+        shouldIngressFile('D:/JianyingPro Drafts/p1/audio/voice.wav', false, capcutPolicy)
+      ).toBe(true)
+      expect(
+        shouldIngressFile('D:/JianyingPro Drafts/p1/cover/thumb.jpg', false, capcutPolicy)
+      ).toBe(true)
+      expect(shouldIngressFile('D:/JianyingPro Drafts/p1/sub/zh.srt', false, capcutPolicy)).toBe(
+        true
+      )
 
       // 3. wechat-files 缓存拦截与文档放行
       const wechatWf = byId.get('builtin.workflow.wechat-files') as any
@@ -724,11 +744,29 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
         customIncludeRules: wechatWf.workspace_config.customIncludeRules,
         customExcludeRules: wechatWf.workspace_config.customExcludeRules
       })
-      expect(shouldIngressFile('D:/WeChat Files/wxid/Msg/MicroMsg.db', false, wechatPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/Image/2025-03/abc.dat', false, wechatPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/Thumb/t.jpg', false, wechatPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/WeChat Files/wxid/Applet/pkg.mp4', false, wechatPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/WeChat Files/wxid/FileStorage/File/2025-03/合同.pdf', false, wechatPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/Msg/MicroMsg.db', false, wechatPolicy)).toBe(
+        false
+      )
+      expect(
+        shouldIngressFile(
+          'D:/WeChat Files/wxid/FileStorage/Image/2025-03/abc.dat',
+          false,
+          wechatPolicy
+        )
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/WeChat Files/wxid/FileStorage/Thumb/t.jpg', false, wechatPolicy)
+      ).toBe(false)
+      expect(shouldIngressFile('D:/WeChat Files/wxid/Applet/pkg.mp4', false, wechatPolicy)).toBe(
+        false
+      )
+      expect(
+        shouldIngressFile(
+          'D:/WeChat Files/wxid/FileStorage/File/2025-03/合同.pdf',
+          false,
+          wechatPolicy
+        )
+      ).toBe(true)
 
       // 4. telegram-desktop 会话/贴纸拦截与媒体放行
       const tgWf = byId.get('builtin.workflow.telegram-desktop') as any
@@ -739,9 +777,13 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
         customIncludeRules: tgWf.workspace_config.customIncludeRules,
         customExcludeRules: tgWf.workspace_config.customExcludeRules
       })
-      expect(shouldIngressFile('D:/Telegram Desktop/tdata/D877F783D5D3EF8C', false, tgPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Telegram Desktop/tdata/D877F783D5D3EF8C', false, tgPolicy)).toBe(
+        false
+      )
       expect(shouldIngressFile('D:/Telegram Desktop/stickers/a.tgs', false, tgPolicy)).toBe(false)
-      expect(shouldIngressFile('D:/Telegram Desktop/video_2025-03-10.mp4', false, tgPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/Telegram Desktop/video_2025-03-10.mp4', false, tgPolicy)).toBe(
+        true
+      )
       expect(shouldIngressFile('D:/Telegram Desktop/report.pdf', false, tgPolicy)).toBe(true)
     })
 
@@ -787,6 +829,611 @@ describe('Workflow Recommender Calibration & 12 Golden Matrix (Spec v1.4)', () =
       } finally {
         await fs.rm(tmpRoot, { recursive: true, force: true })
       }
+    })
+  })
+
+  describe('5. Phase 2 Wave 2A（创作与知识库 4 套专项工作流）T1 命中、防误报反例与强排除验证 (Spec §3.3)', () => {
+    it('4 类 Wave 2A 专项目录均稳定首推对应工作流（T1 >= 97, reasonCode=directory_marker_match）', () => {
+      // 1. ComfyUI / Stable Diffusion AI 绘图产物库（anyOf 与 combo(2) 双通道）
+      const comfyRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 30,
+          countsByExt: { '.png': 20, '.webp': 6, '.json': 4 },
+          directoryPath: 'D:\\AIGC\\ComfyUI\\output',
+          observedEntryNames: ['ComfyUI_00001_.png', 'flux_workflow.json']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(comfyRecs[0].workflowId).toBe('builtin.workflow.comfyui-sd-aigc')
+      expect(comfyRecs[0].tier).toBe('T1')
+      expect(comfyRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(comfyRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const comfyComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 12,
+          countsByExt: { '.png': 8, '.json': 4 },
+          directoryPath: 'D:\\AI_Art_Workspace',
+          observedEntryNames: ['custom_nodes', 'checkpoints', 'loras', 'output']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(comfyComboRecs[0].workflowId).toBe('builtin.workflow.comfyui-sd-aigc')
+      expect(comfyComboRecs[0].tier).toBe('T1')
+      expect(comfyComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(comfyComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 2. Obsidian / Logseq 双链知识库（anyOf 与 combo(2) 双通道）
+      const obsidianRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 28,
+          countsByExt: { '.md': 20, '.png': 5, '.pdf': 3 },
+          directoryPath: 'D:\\Knowledge\\SecondBrain',
+          observedEntryNames: ['.obsidian', 'Daily', 'Attachments']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(obsidianRecs[0].workflowId).toBe('builtin.workflow.obsidian-logseq-vault')
+      expect(obsidianRecs[0].tier).toBe('T1')
+      expect(obsidianRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(obsidianRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const logseqComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.md': 16, '.png': 4 },
+          directoryPath: 'D:\\MyNotes',
+          observedEntryNames: ['journals', 'pages', 'assets']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(logseqComboRecs[0].workflowId).toBe('builtin.workflow.obsidian-logseq-vault')
+      expect(logseqComboRecs[0].tier).toBe('T1')
+      expect(logseqComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(logseqComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 3. Zotero / EndNote 学术文献库（anyOf 与 combo(2) 双通道）
+      const zoteroRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 35,
+          countsByExt: { '.pdf': 28, '.md': 4, '.bib': 3 },
+          directoryPath: 'D:\\Research\\Zotero',
+          observedEntryNames: ['zotero.sqlite', 'storage', 'styles']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(zoteroRecs[0].workflowId).toBe('builtin.workflow.zotero-endnote-library')
+      expect(zoteroRecs[0].tier).toBe('T1')
+      expect(zoteroRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(zoteroRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const zoteroComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 24,
+          countsByExt: { '.pdf': 20, '.bib': 4 },
+          directoryPath: 'D:\\Academic\\Refs',
+          observedEntryNames: ['storage', 'translators', 'styles']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(zoteroComboRecs[0].workflowId).toBe('builtin.workflow.zotero-endnote-library')
+      expect(zoteroComboRecs[0].tier).toBe('T1')
+      expect(zoteroComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(zoteroComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 4. 腾讯会议 / Zoom / 飞书会议录制库（anyOf 与 combo(2) 双通道）
+      const meetingRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.mp4': 10, '.m4a': 6, '.txt': 4 },
+          directoryPath: 'D:\\Documents\\Zoom Recordings\\2026-04-10_Weekly',
+          observedEntryNames: ['zoom_0.mp4', 'audio_only.m4a', 'chat.txt']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(meetingRecs[0].workflowId).toBe('builtin.workflow.meeting-recordings-hub')
+      expect(meetingRecs[0].tier).toBe('T1')
+      expect(meetingRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(meetingRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const meetingComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 12,
+          countsByExt: { '.mp4': 6, '.m4a': 4, '.txt': 2 },
+          directoryPath: 'D:\\Work\\2026-04-10_Review',
+          observedEntryNames: ['zoom_0.mp4', 'audio_only.m4a']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(meetingComboRecs[0].workflowId).toBe('builtin.workflow.meeting-recordings-hub')
+      expect(meetingComboRecs[0].tier).toBe('T1')
+      expect(meetingComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(meetingComboRecs[0].reasonCode).toBe('directory_marker_match')
+    })
+
+    it('防误报反例：Next.js pages/+assets/ 项目与普通 Zoom 镜头目录均不得误触发 directory_marker_match', () => {
+      // 反例 1：Next.js 项目含 pages/ 与 assets/ 不得误触发 obsidian-logseq-vault
+      const nextjsRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 30,
+          countsByExt: { '.ts': 10, '.tsx': 10, '.md': 4, '.png': 6 },
+          directoryPath: 'D:\\Code\\my-nextjs-app',
+          observedEntryNames: ['pages', 'assets', 'public', 'package.json', 'next.config.js']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(nextjsRecs[0]?.workflowId).not.toBe('builtin.workflow.obsidian-logseq-vault')
+      expect(nextjsRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 2：普通摄影 Zoom 镜头目录（单裸词 Zoom）不得误触发 meeting-recordings-hub
+      const zoomLensRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 25,
+          countsByExt: { '.jpg': 15, '.cr3': 10 },
+          directoryPath: 'D:\\Photos\\Zoom\\70-200mm',
+          observedEntryNames: ['IMG_001.CR3', 'IMG_002.JPG', 'lens_notes.txt']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(zoomLensRecs[0]?.workflowId).not.toBe('builtin.workflow.meeting-recordings-hub')
+      expect(zoomLensRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+    })
+
+    it('Wave 2A 4 套模板强排除规则生效、与系统硬黑名单零重复，且 AI 预设参数与插件符合契约', () => {
+      const byId = new Map(OFFICIAL_WORKFLOWS.map(w => [w.id, w]))
+      const systemRules = DEFAULT_UNIFIED_CONFIG.analysis.IGNORE_RULES
+      const systemHardKeys = new Set(
+        systemRules
+          .filter(r => r.isSystem === true)
+          .map(r => `${r.type}:${String(r.value).toLowerCase()}`)
+      )
+
+      const wave2aIds = [
+        'builtin.workflow.comfyui-sd-aigc',
+        'builtin.workflow.obsidian-logseq-vault',
+        'builtin.workflow.zotero-endnote-library',
+        'builtin.workflow.meeting-recordings-hub'
+      ]
+
+      for (const wfId of wave2aIds) {
+        const wf = byId.get(wfId)
+        expect(wf, `缺少模板 ${wfId}`).toBeDefined()
+        const excludeRules = (wf as any).workspace_config?.customExcludeRules ?? []
+        for (const rule of excludeRules) {
+          const key = `${rule.type}:${String(rule.value).toLowerCase()}`
+          expect(systemHardKeys.has(key), `${wfId} 排除规则 ${key} 与系统硬黑名单重复`).toBe(false)
+        }
+      }
+
+      // 1. comfyui-sd-aigc：拦截模型权重/插件目录，放行成图与工作流 JSON；复用 PHOTO_GALLERY 含 perception_nsfw
+      const comfyWf = byId.get('builtin.workflow.comfyui-sd-aigc') as any
+      expect(comfyWf.workspace_config.workflowPluginDefaults).toContain('perception_nsfw')
+      const comfyPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90101,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: comfyWf.workspace_config.customIncludeRules,
+        customExcludeRules: comfyWf.workspace_config.customExcludeRules
+      })
+      expect(
+        shouldIngressFile('D:/ComfyUI/models/checkpoints/sdxl.safetensors', false, comfyPolicy)
+      ).toBe(false)
+      expect(shouldIngressFile('D:/ComfyUI/loras/anime_v2.ckpt', false, comfyPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/ComfyUI/custom_nodes/rgthree/node.py', false, comfyPolicy)).toBe(
+        false
+      )
+      expect(shouldIngressFile('D:/ComfyUI/venv/Lib/site.py', false, comfyPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/ComfyUI/output/render_0001.png', false, comfyPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/ComfyUI/workflows/flux_api.json', false, comfyPolicy)).toBe(true)
+
+      // 2. obsidian-logseq-vault：拦截 .obsidian/bak/logseq 与 .canvas/.bak/.log，放行 .md/.png/.pdf；含 OCR
+      const obsidianWf = byId.get('builtin.workflow.obsidian-logseq-vault') as any
+      expect(obsidianWf.workspace_config.baseAIConfig.enableImageOcr).toBe(true)
+      const obsidianPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90102,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: obsidianWf.workspace_config.customIncludeRules,
+        customExcludeRules: obsidianWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/Vault/.obsidian/workspace.json', false, obsidianPolicy)).toBe(
+        false
+      )
+      expect(shouldIngressFile('D:/Vault/logseq/config.edn', false, obsidianPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Vault/bak/note.md', false, obsidianPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Vault/mindmap.canvas', false, obsidianPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Vault/pages/architecture.md', false, obsidianPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/Vault/attachments/diagram.png', false, obsidianPolicy)).toBe(
+        true
+      )
+
+      // 3. zotero-endnote-library：拦截数据库与样式脚本目录，放行 storage PDF 与阅读笔记
+      const zoteroWf = byId.get('builtin.workflow.zotero-endnote-library') as any
+      const zoteroPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90103,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: zoteroWf.workspace_config.customIncludeRules,
+        customExcludeRules: zoteroWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/Zotero/zotero.sqlite', false, zoteroPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Zotero/styles/apa.csl', false, zoteroPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Zotero/translators/doi.js', false, zoteroPolicy)).toBe(false)
+      expect(shouldIngressFile('D:/Zotero/tmp/extract.pdf', false, zoteroPolicy)).toBe(false)
+      expect(
+        shouldIngressFile('D:/Zotero/storage/ABCD1234/paper_2026.pdf', false, zoteroPolicy)
+      ).toBe(true)
+      expect(shouldIngressFile('D:/Zotero/notes/reading_notes.md', false, zoteroPolicy)).toBe(true)
+
+      // 4. meeting-recordings-hub：拦截切片/日志/缓存，放行录屏/音频/纪要；含 ASR 且 600s 时长
+      const meetingWf = byId.get('builtin.workflow.meeting-recordings-hub') as any
+      expect(meetingWf.workspace_config.workflowPluginDefaults).toContain('asr_sensevoice_onnx')
+      expect(meetingWf.workspace_config.baseAIConfig.videoAnalyzeDurationSec).toBe(600)
+      expect(meetingWf.workspace_config.baseAIConfig.videoAsrDurationSec).toBe(600)
+      const meetingPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90104,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: meetingWf.workspace_config.customIncludeRules,
+        customExcludeRules: meetingWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/Zoom Recordings/cache/thumb.jpg', false, meetingPolicy)).toBe(
+        false
+      )
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/playback.m3u8', false, meetingPolicy)
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/seg_01.ts', false, meetingPolicy)
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/raw.zoom', false, meetingPolicy)
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/zoom_0.mp4', false, meetingPolicy)
+      ).toBe(true)
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/audio_only.m4a', false, meetingPolicy)
+      ).toBe(true)
+      expect(
+        shouldIngressFile('D:/Zoom Recordings/2026-04-10/chat.txt', false, meetingPolicy)
+      ).toBe(true)
+    })
+  })
+
+  describe('6. Phase 2 Wave 2B（硬件与下载归档 4 套专项工作流）T1 命中、防误报反例与强排除验证 (Spec §3.3)', () => {
+    it('4 类 Wave 2B 专项目录均稳定首推对应工作流（T1 >= 97, reasonCode=directory_marker_match）', () => {
+      // 1. DJI / GoPro / Insta360 航拍与运动相机素材库（anyOf 与 combo(2) 双通道）
+      const droneRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 24,
+          countsByExt: { '.mp4': 14, '.jpg': 6, '.dng': 4 },
+          directoryPath: 'E:\\DCIM\\100MEDIA',
+          observedEntryNames: ['DJI_0001.MP4', 'DJI_0002.DNG', 'DJI_0001.SRT']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(droneRecs[0].workflowId).toBe('builtin.workflow.action-cam-drone-footage')
+      expect(droneRecs[0].tier).toBe('T1')
+      expect(droneRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(droneRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const droneComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 18,
+          countsByExt: { '.mp4': 10, '.jpg': 8 },
+          directoryPath: 'E:\\DJI_Trip_Card',
+          observedEntryNames: ['DCIM', 'PANORAMA', 'HYPERLAPSE']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(droneComboRecs[0].workflowId).toBe('builtin.workflow.action-cam-drone-footage')
+      expect(droneComboRecs[0].tier).toBe('T1')
+      expect(droneComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(droneComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 2. iPhone / iOS DCIM 相册导出库（anyOf 与 combo(2) 双通道）
+      const iphoneRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 40,
+          countsByExt: { '.heic': 22, '.mov': 10, '.jpg': 5, '.png': 3 },
+          directoryPath: 'D:\\PhoneBackup\\DCIM\\100APPLE',
+          observedEntryNames: ['IMG_1001.HEIC', 'IMG_1001.MOV', 'IMG_1002.PNG']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(iphoneRecs[0].workflowId).toBe('builtin.workflow.iphone-dcim-import')
+      expect(iphoneRecs[0].tier).toBe('T1')
+      expect(iphoneRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(iphoneRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const iphoneComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 25,
+          countsByExt: { '.heic': 15, '.mov': 6, '.jpg': 4 },
+          directoryPath: 'D:\\iOS_Export',
+          observedEntryNames: ['DCIM', '100CLOUD', 'IMG_001.HEIC']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(iphoneComboRecs[0].workflowId).toBe('builtin.workflow.iphone-dcim-import')
+      expect(iphoneComboRecs[0].tier).toBe('T1')
+      expect(iphoneComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(iphoneComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 3. 网盘与下载器混合文件库（anyOf 与 combo(2) 双通道）
+      const cloudRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 30,
+          countsByExt: { '.zip': 8, '.mp4': 8, '.pdf': 8, '.epub': 6 },
+          directoryPath: 'D:\\BaiduNetdiskDownload',
+          observedEntryNames: ['课程合集.zip', '电子书.epub', '视频教程.mp4']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(cloudRecs[0].workflowId).toBe('builtin.workflow.cloud-drive-downloads')
+      expect(cloudRecs[0].tier).toBe('T1')
+      expect(cloudRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(cloudRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const cloudComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.zip': 6, '.mp4': 6, '.pdf': 8 },
+          directoryPath: 'D:\\NetDisk_Inbox',
+          observedEntryNames: ['xltd', 'downloading', 'archive.zip']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(cloudComboRecs[0].workflowId).toBe('builtin.workflow.cloud-drive-downloads')
+      expect(cloudComboRecs[0].tier).toBe('T1')
+      expect(cloudComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(cloudComboRecs[0].reasonCode).toBe('directory_marker_match')
+
+      // 4. NVIDIA / Medal / Outplayed 游戏高光录屏库（anyOf 与 combo(2) 双通道）
+      const gameRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 22,
+          countsByExt: { '.mp4': 16, '.png': 6 },
+          directoryPath: 'D:\\Videos\\Overwolf\\Outplayed\\Valorant',
+          observedEntryNames: ['Match_01_Ace.mp4', 'Scoreboard.png']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(gameRecs[0].workflowId).toBe('builtin.workflow.game-highlights-clips')
+      expect(gameRecs[0].tier).toBe('T1')
+      expect(gameRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(gameRecs[0].reasonCode).toBe('directory_marker_match')
+
+      const gameComboRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 16,
+          countsByExt: { '.mp4': 12, '.png': 4 },
+          directoryPath: 'D:\\Gaming\\NVIDIA\\ShadowPlay',
+          observedEntryNames: ['Apex_Kill_01.mp4', 'Apex_Win.png']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(gameComboRecs[0].workflowId).toBe('builtin.workflow.game-highlights-clips')
+      expect(gameComboRecs[0].tier).toBe('T1')
+      expect(gameComboRecs[0].score).toBeGreaterThanOrEqual(97)
+      expect(gameComboRecs[0].reasonCode).toBe('directory_marker_match')
+    })
+
+    it('防误报反例：普通 DCIM、DCIM/+MISC/ 相机卡、单目录 100cloud/、普通 Downloads、Medal 奖牌目录与 Videos\\Captures\\ 均不得误触发 directory_marker_match', () => {
+      // 反例 1：普通 DCIM 目录（单裸词 DCIM）
+      const plainDcimRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 30,
+          countsByExt: { '.jpg': 20, '.cr3': 10 },
+          directoryPath: 'E:\\DCIM\\100CANON',
+          observedEntryNames: ['IMG_0001.JPG', 'IMG_0001.CR3']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(plainDcimRecs[0]?.workflowId).not.toBe('builtin.workflow.action-cam-drone-footage')
+      expect(plainDcimRecs[0]?.workflowId).not.toBe('builtin.workflow.iphone-dcim-import')
+      expect(plainDcimRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 2：标准 DCF 相机卡（DCIM/ + MISC/）不得被 action-cam-drone-footage 劫持
+      const dcfCardRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 25,
+          countsByExt: { '.jpg': 15, '.arw': 10 },
+          directoryPath: 'E:\\SonyCard',
+          observedEntryNames: ['DCIM', 'MISC', 'AVF_INFO']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(dcfCardRecs[0]?.workflowId).not.toBe('builtin.workflow.action-cam-drone-footage')
+      expect(dcfCardRecs[0]?.workflowId).not.toBe('builtin.workflow.iphone-dcim-import')
+      expect(dcfCardRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 3：仅含 100cloud/ 单目录无 dcim/apple_photo_import 配对不得误触发 iphone-dcim-import
+      const singleCloudDirRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 18,
+          countsByExt: { '.jpg': 12, '.png': 6 },
+          directoryPath: 'D:\\Sync\\100CLOUD',
+          observedEntryNames: ['photo_01.jpg', 'photo_02.png']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(singleCloudDirRecs[0]?.workflowId).not.toBe('builtin.workflow.iphone-dcim-import')
+      expect(singleCloudDirRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 4：普通系统 Downloads 目录不得误触发 cloud-drive-downloads
+      const plainDownloadsRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 30,
+          countsByExt: { '.pdf': 10, '.zip': 8, '.docx': 6, '.png': 6 },
+          directoryPath: 'C:\\Users\\Alice\\Downloads',
+          observedEntryNames: ['invoice.pdf', 'report.docx', 'archive.zip']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(plainDownloadsRecs[0]?.workflowId).not.toBe('builtin.workflow.cloud-drive-downloads')
+      expect(plainDownloadsRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 5：奖牌图片 Medal 目录（单裸词 Medal）不得误触发 game-highlights-clips
+      const medalPhotosRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 20,
+          countsByExt: { '.jpg': 14, '.png': 6 },
+          directoryPath: 'D:\\Events\\Marathon\\Medal',
+          observedEntryNames: ['gold_medal.jpg', 'finisher_medal.png']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(medalPhotosRecs[0]?.workflowId).not.toBe('builtin.workflow.game-highlights-clips')
+      expect(medalPhotosRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+
+      // 反例 6：Windows 默认 Videos\Captures\ 目录不得误触发 game-highlights-clips
+      const winCapturesRecs = recommendWorkflowByProfile(
+        {
+          totalFiles: 16,
+          countsByExt: { '.mp4': 10, '.png': 6 },
+          directoryPath: 'C:\\Users\\Alice\\Videos\\Captures',
+          observedEntryNames: ['screen_demo.mp4', 'bug_repro.png']
+        },
+        OFFICIAL_WORKFLOWS
+      )
+      expect(winCapturesRecs[0]?.workflowId).not.toBe('builtin.workflow.game-highlights-clips')
+      expect(winCapturesRecs[0]?.reasonCode).not.toBe('directory_marker_match')
+    })
+
+    it('Wave 2B 4 套模板强排除规则（含 *.td.cfg wildcard）生效、与系统硬黑名单零重复，且 AI 预设与插件符合契约', () => {
+      const byId = new Map(OFFICIAL_WORKFLOWS.map(w => [w.id, w]))
+      const systemRules = DEFAULT_UNIFIED_CONFIG.analysis.IGNORE_RULES
+      const systemHardKeys = new Set(
+        systemRules
+          .filter(r => r.isSystem === true)
+          .map(r => `${r.type}:${String(r.value).toLowerCase()}`)
+      )
+
+      const wave2bIds = [
+        'builtin.workflow.action-cam-drone-footage',
+        'builtin.workflow.iphone-dcim-import',
+        'builtin.workflow.cloud-drive-downloads',
+        'builtin.workflow.game-highlights-clips'
+      ]
+
+      for (const wfId of wave2bIds) {
+        const wf = byId.get(wfId)
+        expect(wf, `缺少模板 ${wfId}`).toBeDefined()
+        const excludeRules = (wf as any).workspace_config?.customExcludeRules ?? []
+        for (const rule of excludeRules) {
+          const key = `${rule.type}:${String(rule.value).toLowerCase()}`
+          expect(systemHardKeys.has(key), `${wfId} 排除规则 ${key} 与系统硬黑名单重复`).toBe(false)
+        }
+      }
+
+      // 1. action-cam-drone-footage：拦截低清代理与飞控日志，放行主视频与全景照片；VIDEO_CREATOR 含 ASR
+      const droneWf = byId.get('builtin.workflow.action-cam-drone-footage') as any
+      expect(droneWf.workspace_config.workflowPluginDefaults).toContain('asr_sensevoice_onnx')
+      const dronePolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90201,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: droneWf.workspace_config.customIncludeRules,
+        customExcludeRules: droneWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('E:/DCIM/100MEDIA/DJI_0001.LRF', false, dronePolicy)).toBe(false)
+      expect(shouldIngressFile('E:/DCIM/100GOPRO/GL010001.LRV', false, dronePolicy)).toBe(false)
+      expect(shouldIngressFile('E:/MISC/LOG/flight.log', false, dronePolicy)).toBe(false)
+      expect(shouldIngressFile('E:/THM/thumb.thm', false, dronePolicy)).toBe(false)
+      expect(shouldIngressFile('E:/DCIM/100MEDIA/DJI_0001.MP4', false, dronePolicy)).toBe(true)
+      expect(shouldIngressFile('E:/DCIM/Camera01/VID_001.insv', false, dronePolicy)).toBe(true)
+      expect(shouldIngressFile('E:/DCIM/100MEDIA/DJI_0002.DNG', false, dronePolicy)).toBe(true)
+
+      // 2. iphone-dcim-import：拦截 .AAE/.plist/.MISC/Thumbnails，放行 HEIC/MOV/PNG；保留预设插件并含 object_detection_pro + OCR + ASR
+      const iphoneWf = byId.get('builtin.workflow.iphone-dcim-import') as any
+      expect(iphoneWf.workspace_config.baseAIConfig.enableImageOcr).toBe(true)
+      expect(iphoneWf.workspace_config.workflowPluginDefaults).toContain('face_recognition_tool')
+      expect(iphoneWf.workspace_config.workflowPluginDefaults).toContain('perception_nsfw')
+      expect(iphoneWf.workspace_config.workflowPluginDefaults).toContain('object_detection_pro')
+      expect(iphoneWf.workspace_config.workflowPluginDefaults).toContain('asr_sensevoice_onnx')
+      const iphonePolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90202,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: iphoneWf.workspace_config.customIncludeRules,
+        customExcludeRules: iphoneWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/DCIM/100APPLE/IMG_0001.AAE', false, iphonePolicy)).toBe(false)
+      expect(shouldIngressFile('D:/DCIM/.MISC/meta.plist', false, iphonePolicy)).toBe(false)
+      expect(shouldIngressFile('D:/DCIM/Thumbnails/t.jpg', false, iphonePolicy)).toBe(false)
+      expect(shouldIngressFile('D:/DCIM/100APPLE/IMG_0001.HEIC', false, iphonePolicy)).toBe(true)
+      expect(shouldIngressFile('D:/DCIM/100APPLE/IMG_0001.MOV', false, iphonePolicy)).toBe(true)
+      expect(shouldIngressFile('D:/DCIM/100APPLE/IMG_0002.PNG', false, iphonePolicy)).toBe(true)
+
+      // 3. cloud-drive-downloads：拦截未完成分片及 *.td.cfg wildcard，不含无效多段后缀 .baiduyun.p.downloading；含 archive_vfs_parser + perception_nsfw + ASR
+      const cloudWf = byId.get('builtin.workflow.cloud-drive-downloads') as any
+      expect(cloudWf.workspace_config.workflowPluginDefaults).toContain('archive_vfs_parser')
+      expect(cloudWf.workspace_config.workflowPluginDefaults).toContain('perception_nsfw')
+      expect(cloudWf.workspace_config.workflowPluginDefaults).toContain('asr_sensevoice_onnx')
+      const cloudExcludeRules = cloudWf.workspace_config.customExcludeRules as Array<{
+        type: string
+        value: string
+      }>
+      expect(
+        cloudExcludeRules.some(r => r.type === 'wildcard' && r.value === '*.td.cfg'),
+        '*.td.cfg 必须声明为 wildcard 规则'
+      ).toBe(true)
+      expect(
+        cloudExcludeRules.some(r => r.value.toLowerCase() === '.baiduyun.p.downloading'),
+        '不得包含无效多段 extension 后缀 .baiduyun.p.downloading'
+      ).toBe(false)
+      const cloudPolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90203,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: cloudWf.workspace_config.customIncludeRules,
+        customExcludeRules: cloudWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/ThunderDownload/movie.mp4.td.cfg', false, cloudPolicy)).toBe(
+        false
+      )
+      expect(shouldIngressFile('D:/ThunderDownload/movie.mp4.xltd', false, cloudPolicy)).toBe(false)
+      expect(
+        shouldIngressFile(
+          'D:/BaiduNetdiskDownload/course.zip.baiduyun.p.downloading',
+          false,
+          cloudPolicy
+        )
+      ).toBe(false)
+      expect(
+        shouldIngressFile('D:/BaiduNetdiskDownload/downloading/part1.zip', false, cloudPolicy)
+      ).toBe(false)
+      expect(shouldIngressFile('D:/BaiduNetdiskDownload/course_pack.zip', false, cloudPolicy)).toBe(
+        true
+      )
+      expect(shouldIngressFile('D:/QuarkDownload/ebook.epub', false, cloudPolicy)).toBe(true)
+      expect(shouldIngressFile('D:/Alipan/demo_video.mp4', false, cloudPolicy)).toBe(true)
+
+      // 4. game-highlights-clips：拦截缓存/元数据碎片，放行录屏与截图；VIDEO_CREATOR 含 ASR
+      const gameWf = byId.get('builtin.workflow.game-highlights-clips') as any
+      expect(gameWf.workspace_config.workflowPluginDefaults).toContain('asr_sensevoice_onnx')
+      const gamePolicy = resolveEffectiveFilterPolicy({
+        workspaceId: 90204,
+        policyVersion: 1,
+        systemRules,
+        customIncludeRules: gameWf.workspace_config.customIncludeRules,
+        customExcludeRules: gameWf.workspace_config.customExcludeRules
+      })
+      expect(shouldIngressFile('D:/Overwolf/Outplayed/Metadata/clip.json', false, gamePolicy)).toBe(
+        false
+      )
+      expect(shouldIngressFile('D:/Overwolf/Outplayed/Cache/thumb.jpg', false, gamePolicy)).toBe(
+        false
+      )
+      expect(shouldIngressFile('D:/NVIDIA/ShadowPlay/clip.nv-meta', false, gamePolicy)).toBe(false)
+      expect(
+        shouldIngressFile('D:/Overwolf/Outplayed/Valorant/ace_clip.mp4', false, gamePolicy)
+      ).toBe(true)
+      expect(
+        shouldIngressFile('D:/Overwolf/Outplayed/Valorant/victory.png', false, gamePolicy)
+      ).toBe(true)
     })
   })
 })

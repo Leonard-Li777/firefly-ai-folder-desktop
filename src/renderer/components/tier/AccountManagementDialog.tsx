@@ -102,7 +102,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
     !isEnterpriseOffline &&
     isDeviceBound &&
     !accountLocked &&
-    slotLimit < 20 &&
+    slotLimit < 3 &&
     hasPaidUnbindCapability &&
     typeof slotAddonCost === 'number' &&
     slotAddonCost > 0
@@ -733,7 +733,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                       if (isBuyingSlot || isUnbindingSelf) return
                       const confirmed = window.confirm(
                         t(
-                          '确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（上限 20 台，不可退换或转移）',
+                          '确定消耗 {cost} 萤火永久增加 1 个设备席位吗？（最多绑定 3 台设备，不可退换或转移）',
                           { cost: slotAddonCost }
                         )
                       )

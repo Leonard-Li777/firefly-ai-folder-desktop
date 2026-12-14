@@ -21637,6 +21637,1434 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       enableImageOcr: true
     },
     enabledWorkspacePlugins: ['asr_sensevoice_onnx', 'archive_vfs_parser']
+  },
+  {
+    id: 'builtin.workflow.comfyui-sd-aigc',
+    templateId: 'tpl_comfyui_sd_aigc',
+    templateType: 'workflow',
+    targetIdentityIds: ['id.designer.illustrator', 'id.dev.ai_ml'],
+    name: t('ComfyUI / Stable Diffusion AI 绘图产物库'),
+    summary: t(
+      '专为 ComfyUI 与 Stable Diffusion 绘图输出目录打造，自动屏蔽大模型权重、LoRA 与插件目录，聚焦文生图成图、图生图重绘与工作流 JSON 归档'
+    ),
+    version: '1.0.0',
+    persona: t('AI 绘图创作者与 AIGC 算法工程师'),
+    category: 'creative',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-文生图与成图'),
+        children: [{ name: t('精选高质量成图') }, { name: t('网格预览与批次图') }]
+      },
+      {
+        name: t('02-图生图与重绘'),
+        children: [{ name: t('高清修复与放大') }, { name: t('局部重绘与ControlNet') }]
+      },
+      {
+        name: t('03-工作流与提示词'),
+        children: [{ name: t('ComfyUI工作流JSON') }, { name: t('提示词与参数记录') }]
+      }
+    ],
+    extensionWeights: {
+      '.png': 0.4,
+      '.webp': 0.2,
+      '.jpg': 0.16,
+      '.jpeg': 0.06,
+      '.json': 0.12,
+      '.txt': 0.06
+    },
+    matchMarkers: {
+      anyOf: [
+        'comfyui',
+        'txt2img-images',
+        'img2img-images',
+        'txt2img-grids',
+        'stable-diffusion-webui'
+      ],
+      combo: ['custom_nodes', 'checkpoints', 'loras', 'controlnet', 'workflows'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-1',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-2',
+        type: 'extension',
+        value: '.webp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-3',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-4',
+        type: 'extension',
+        value: '.jpeg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-5',
+        type: 'extension',
+        value: '.json',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-common-6',
+        type: 'extension',
+        value: '.txt',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-1',
+        type: 'directory',
+        value: 'models',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-2',
+        type: 'directory',
+        value: 'checkpoints',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-3',
+        type: 'directory',
+        value: 'loras',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-4',
+        type: 'directory',
+        value: 'vae',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-5',
+        type: 'directory',
+        value: 'controlnet',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-6',
+        type: 'directory',
+        value: 'embeddings',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-7',
+        type: 'directory',
+        value: 'custom_nodes',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-8',
+        type: 'directory',
+        value: 'venv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-dir-9',
+        type: 'directory',
+        value: 'temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-1',
+        type: 'extension',
+        value: '.safetensors',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-2',
+        type: 'extension',
+        value: '.ckpt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-3',
+        type: 'extension',
+        value: '.pt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-4',
+        type: 'extension',
+        value: '.pth',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-5',
+        type: 'extension',
+        value: '.bin',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-6',
+        type: 'extension',
+        value: '.onnx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.comfyui-sd-aigc-ignore-ext-7',
+        type: 'extension',
+        value: '.yaml',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'PHOTO_GALLERY'
+  },
+  {
+    id: 'builtin.workflow.obsidian-logseq-vault',
+    templateId: 'tpl_obsidian_logseq_vault',
+    templateType: 'classification',
+    targetIdentityIds: ['id.life.digital_hoarder', 'id.student.self_learner'],
+    name: t('Obsidian / Logseq 双链知识库'),
+    summary: t(
+      '专为 Obsidian 与 Logseq 本地 Markdown 双链知识库打造，自动屏蔽插件配置与历史备份碎片，聚焦笔记正文、日记、PDF 批注与插图附件管理'
+    ),
+    version: '1.0.0',
+    persona: t('个人知识管理与双链笔记深度用户'),
+    category: 'office',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-双链笔记与日记'),
+        children: [{ name: t('常青卡片笔记') }, { name: t('每日日志与复盘') }]
+      },
+      {
+        name: t('02-附件与插图素材'),
+        children: [{ name: t('笔记插图与截图') }, { name: t('参考PDF与文档') }]
+      },
+      {
+        name: t('03-模板与归档'),
+        children: [{ name: t('笔记模板库') }, { name: t('历史项目归档') }]
+      }
+    ],
+    extensionWeights: {
+      '.md': 0.5,
+      '.pdf': 0.15,
+      '.png': 0.15,
+      '.jpg': 0.08,
+      '.webp': 0.05,
+      '.txt': 0.04,
+      '.svg': 0.03
+    },
+    matchMarkers: {
+      anyOf: ['.obsidian', 'logseq'],
+      combo: ['journals', 'pages', 'whiteboards', 'logseq.edn'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-1',
+        type: 'extension',
+        value: '.md',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-2',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-3',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-4',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-5',
+        type: 'extension',
+        value: '.webp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-6',
+        type: 'extension',
+        value: '.txt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-common-7',
+        type: 'extension',
+        value: '.svg',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-dir-1',
+        type: 'directory',
+        value: '.obsidian',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-dir-2',
+        type: 'directory',
+        value: 'bak',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-dir-3',
+        type: 'directory',
+        value: 'logseq',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-ext-1',
+        type: 'extension',
+        value: '.canvas',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-ext-2',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.obsidian-logseq-vault-ignore-ext-3',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'OFFICE_RESEARCH_DOC'
+  },
+  {
+    id: 'builtin.workflow.zotero-endnote-library',
+    templateId: 'tpl_zotero_endnote_library',
+    templateType: 'classification',
+    targetIdentityIds: ['id.researcher.faculty', 'id.student.grad'],
+    name: t('Zotero / EndNote 学术文献库'),
+    summary: t(
+      '专为 Zotero 与 EndNote 本地文献库目录打造，自动屏蔽 SQLite 数据库、样式脚本与翻译器缓存，聚焦学术论文 PDF、电子书与文献阅读笔记'
+    ),
+    version: '1.0.0',
+    persona: t('高校科研人员与硕博研究生'),
+    category: 'office',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-核心论文与期刊'),
+        children: [{ name: t('精读期刊论文') }, { name: t('会议论文与预印本') }]
+      },
+      {
+        name: t('02-学位论文与专著'),
+        children: [{ name: t('硕博学位论文') }, { name: t('学术专著与教材') }]
+      },
+      {
+        name: t('03-笔记与引用资料'),
+        children: [{ name: t('文献阅读笔记') }, { name: t('引文与数据集附件') }]
+      }
+    ],
+    extensionWeights: {
+      '.pdf': 0.55,
+      '.epub': 0.1,
+      '.docx': 0.1,
+      '.md': 0.08,
+      '.bib': 0.07,
+      '.ris': 0.05,
+      '.txt': 0.05
+    },
+    matchMarkers: {
+      anyOf: ['zotero.sqlite', 'zotero.sqlite.bak', 'endnote libraries'],
+      combo: ['storage', 'styles', 'translators', 'better-bibtex.sqlite'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-1',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-2',
+        type: 'extension',
+        value: '.epub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-3',
+        type: 'extension',
+        value: '.docx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-4',
+        type: 'extension',
+        value: '.md',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-5',
+        type: 'extension',
+        value: '.bib',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-6',
+        type: 'extension',
+        value: '.ris',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-common-7',
+        type: 'extension',
+        value: '.txt',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-1',
+        type: 'directory',
+        value: 'styles',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-2',
+        type: 'directory',
+        value: 'translators',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-3',
+        type: 'directory',
+        value: 'locate',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-4',
+        type: 'directory',
+        value: 'pipes',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-5',
+        type: 'directory',
+        value: 'tmp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-dir-6',
+        type: 'directory',
+        value: 'rdb',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-1',
+        type: 'extension',
+        value: '.sqlite',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-2',
+        type: 'extension',
+        value: '.sqlite-journal',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-3',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-4',
+        type: 'extension',
+        value: '.enl',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-5',
+        type: 'extension',
+        value: '.rdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-6',
+        type: 'extension',
+        value: '.csl',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.zotero-endnote-library-ignore-ext-7',
+        type: 'extension',
+        value: '.prop',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'OFFICE_RESEARCH_DOC'
+  },
+  {
+    id: 'builtin.workflow.meeting-recordings-hub',
+    templateId: 'tpl_meeting_recordings_hub',
+    templateType: 'workflow',
+    targetIdentityIds: ['id.pm.product', 'id.office.general_clerk'],
+    name: t('腾讯会议 / Zoom / 飞书会议录制库'),
+    summary: t(
+      '专为腾讯会议、Zoom 与飞书会议本地录制目录打造，自动屏蔽流媒体切片与客户端缓存，聚焦完整录屏、纯音频语音纪要与会议聊天文档'
+    ),
+    version: '1.0.0',
+    persona: t('产品经理、项目负责人与高频会议办公人群'),
+    category: 'office',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-完整会议录屏'),
+        children: [{ name: t('项目评审与例会录屏') }, { name: t('客户沟通与培训录像') }]
+      },
+      {
+        name: t('02-纯音频与语音纪要'),
+        children: [{ name: t('会议原始录音') }, { name: t('转写文本与纪要') }]
+      },
+      {
+        name: t('03-聊天记录与演示稿'),
+        children: [{ name: t('会议聊天记录') }, { name: t('会议PPT与参考文档') }]
+      }
+    ],
+    extensionWeights: {
+      '.mp4': 0.36,
+      '.m4a': 0.24,
+      '.mp3': 0.1,
+      '.wav': 0.06,
+      '.txt': 0.08,
+      '.vtt': 0.06,
+      '.pdf': 0.05,
+      '.pptx': 0.05
+    },
+    matchMarkers: {
+      anyOf: ['wemeet', 'tencent meeting', 'zoom recordings', 'feishu_meetings'],
+      combo: [
+        'zoom_0.mp4',
+        'audio_only.m4a',
+        'chat.txt',
+        'playback.m3u8',
+        'meeting_saved_chat.txt'
+      ],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-1',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-2',
+        type: 'extension',
+        value: '.m4a',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-3',
+        type: 'extension',
+        value: '.mp3',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-4',
+        type: 'extension',
+        value: '.wav',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-5',
+        type: 'extension',
+        value: '.txt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-6',
+        type: 'extension',
+        value: '.vtt',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-7',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-common-8',
+        type: 'extension',
+        value: '.pptx',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-dir-1',
+        type: 'directory',
+        value: 'cache',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-dir-2',
+        type: 'directory',
+        value: 'logs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-dir-3',
+        type: 'directory',
+        value: 'temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-dir-4',
+        type: 'directory',
+        value: 'avatars',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-1',
+        type: 'extension',
+        value: '.zoom',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-2',
+        type: 'extension',
+        value: '.m3u8',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-3',
+        type: 'extension',
+        value: '.ts',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-4',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-5',
+        type: 'extension',
+        value: '.idx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.meeting-recordings-hub-ignore-ext-6',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'AUDIO_VOICE_RECORD',
+    aiOverrides: {
+      videoAnalyzeDurationSec: 600,
+      videoAsrDurationSec: 600
+    },
+    enabledWorkspacePlugins: ['asr_sensevoice_onnx']
+  },
+  {
+    id: 'builtin.workflow.action-cam-drone-footage',
+    templateId: 'tpl_action_cam_drone_footage',
+    templateType: 'workflow',
+    targetIdentityIds: ['id.hobby.vlogger', 'id.life.traveler'],
+    name: t('DJI / GoPro / Insta360 航拍与运动相机素材库'),
+    summary: t(
+      '专为大疆航拍、GoPro 与 Insta360 运动相机存储卡及导出目录打造，自动屏蔽低清代理视频、缩略图与飞控日志，聚焦高清主视频与全景照片整理'
+    ),
+    version: '1.0.0',
+    persona: t('航拍摄影师、运动相机玩家与旅行 Vlogger'),
+    category: 'creative',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-航拍与运动主素材'),
+        children: [{ name: t('高清主视频素材') }, { name: t('延时与慢动作片段') }]
+      },
+      {
+        name: t('02-全景与广角照片'),
+        children: [{ name: t('航拍与全景照片') }, { name: t('RAW与DNG原片') }]
+      },
+      {
+        name: t('03-精选剪辑候选'),
+        children: [{ name: t('高光镜头精选') }, { name: t('成片导出与分享') }]
+      }
+    ],
+    extensionWeights: {
+      '.mp4': 0.36,
+      '.mov': 0.16,
+      '.insv': 0.12,
+      '.jpg': 0.14,
+      '.dng': 0.1,
+      '.insp': 0.06,
+      '.srt': 0.06
+    },
+    matchMarkers: {
+      anyOf: ['100media', '100gopro', '101gopro', 'camera01', 'dji_album'],
+      combo: ['dcim', 'panorama', 'hyperlapse', 'timelapse'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-1',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-2',
+        type: 'extension',
+        value: '.mov',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-3',
+        type: 'extension',
+        value: '.insv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-4',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-5',
+        type: 'extension',
+        value: '.dng',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-6',
+        type: 'extension',
+        value: '.insp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-common-7',
+        type: 'extension',
+        value: '.srt',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-dir-1',
+        type: 'directory',
+        value: 'MISC',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-dir-2',
+        type: 'directory',
+        value: 'THM',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-dir-3',
+        type: 'directory',
+        value: 'LRC',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-dir-4',
+        type: 'directory',
+        value: 'LOG',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-1',
+        type: 'extension',
+        value: '.lrf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-2',
+        type: 'extension',
+        value: '.lrv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-3',
+        type: 'extension',
+        value: '.thm',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-4',
+        type: 'extension',
+        value: '.bin',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-5',
+        type: 'extension',
+        value: '.dat',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.action-cam-drone-footage-ignore-ext-6',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'VIDEO_CREATOR'
+  },
+  {
+    id: 'builtin.workflow.iphone-dcim-import',
+    templateId: 'tpl_iphone_dcim_import',
+    templateType: 'classification',
+    targetIdentityIds: ['id.scene.personal_photos_album', 'id.scene.cross_device_transfer'],
+    name: t('iPhone / iOS DCIM 相册导出库'),
+    summary: t(
+      '专为 iPhone 与 iPad 导出的 DCIM / Apple 相册目录打造，自动屏蔽 .AAE 调色附属与缩略图缓存，聚焦实况照片、HEIC 原图、手机视频与截屏归档'
+    ),
+    version: '1.0.0',
+    persona: t('iPhone / iPad 手机相册备份与跨设备导出用户'),
+    category: 'entertainment',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><circle cx="12" cy="9" r="2.5"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-实况与日常照片'),
+        children: [{ name: t('HEIC与JPG照片') }, { name: t('人像与旅行精选') }]
+      },
+      {
+        name: t('02-手机拍摄视频'),
+        children: [{ name: t('日常录影与Vlog') }, { name: t('慢动作与延时视频') }]
+      },
+      {
+        name: t('03-截屏与保存图'),
+        children: [{ name: t('手机截屏与备忘') }, { name: t('社交保存图片') }]
+      }
+    ],
+    extensionWeights: {
+      '.heic': 0.3,
+      '.jpg': 0.24,
+      '.jpeg': 0.06,
+      '.mov': 0.18,
+      '.mp4': 0.08,
+      '.png': 0.1,
+      '.dng': 0.04
+    },
+    matchMarkers: {
+      anyOf: ['100apple', '101apple', '102apple'],
+      combo: ['dcim', 'apple_photo_import', '100cloud'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-1',
+        type: 'extension',
+        value: '.heic',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-2',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-3',
+        type: 'extension',
+        value: '.jpeg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-4',
+        type: 'extension',
+        value: '.mov',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-5',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-6',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-common-7',
+        type: 'extension',
+        value: '.dng',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-dir-1',
+        type: 'directory',
+        value: '.MISC',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-dir-2',
+        type: 'directory',
+        value: 'Thumbnails',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-ext-1',
+        type: 'extension',
+        value: '.aae',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-ext-2',
+        type: 'extension',
+        value: '.plist',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-ext-3',
+        type: 'extension',
+        value: '.thm',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.iphone-dcim-import-ignore-ext-4',
+        type: 'extension',
+        value: '.db',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'PHOTO_GALLERY',
+    aiOverrides: {
+      enableImageOcr: true
+    },
+    enabledWorkspacePlugins: ['perception_nsfw', 'face_recognition_tool', 'object_detection_pro']
+  },
+  {
+    id: 'builtin.workflow.cloud-drive-downloads',
+    templateId: 'tpl_cloud_drive_downloads',
+    templateType: 'classification',
+    targetIdentityIds: ['id.scene.downloads_triage', 'id.life.digital_hoarder'],
+    name: t('网盘与下载器混合文件库'),
+    summary: t(
+      '专为百度网盘、夸克、阿里云盘、115 与迅雷等下载目录打造，自动屏蔽未完成分片与下载配置碎片，聚焦压缩包、影音电子书与零散文档分类整理'
+    ),
+    version: '1.0.0',
+    persona: t('网盘重度下载用户与数字资源收藏者'),
+    category: 'office',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="10 13 12 15 14 13"/><line x1="12" y1="9" x2="12" y2="15"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-压缩包与资料合集'),
+        children: [{ name: t('综合资源压缩包') }, { name: t('软件与固件安装包') }]
+      },
+      {
+        name: t('02-影音与电子书'),
+        children: [{ name: t('下载视频与音频') }, { name: t('电子书与课程资料') }]
+      },
+      {
+        name: t('03-图片与零散文档'),
+        children: [{ name: t('办公文档与PDF') }, { name: t('图片与设计素材') }]
+      }
+    ],
+    extensionWeights: {
+      '.zip': 0.16,
+      '.rar': 0.1,
+      '.7z': 0.08,
+      '.mp4': 0.14,
+      '.mkv': 0.06,
+      '.pdf': 0.12,
+      '.epub': 0.06,
+      '.docx': 0.06,
+      '.xlsx': 0.04,
+      '.jpg': 0.06,
+      '.png': 0.06,
+      '.mp3': 0.06
+    },
+    matchMarkers: {
+      anyOf: [
+        'baidunetdiskdownload',
+        'quarkdownload',
+        'alipan',
+        'aliyunpan',
+        '115download',
+        'pikpak',
+        'thunderdownload'
+      ],
+      combo: ['xltd', 'downloading', 'baiduyunguanjia'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-1',
+        type: 'extension',
+        value: '.zip',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-2',
+        type: 'extension',
+        value: '.rar',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-3',
+        type: 'extension',
+        value: '.7z',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-4',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-5',
+        type: 'extension',
+        value: '.mkv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-6',
+        type: 'extension',
+        value: '.pdf',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-7',
+        type: 'extension',
+        value: '.epub',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-8',
+        type: 'extension',
+        value: '.docx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-9',
+        type: 'extension',
+        value: '.xlsx',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-10',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-11',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-common-12',
+        type: 'extension',
+        value: '.mp3',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-dir-1',
+        type: 'directory',
+        value: 'downloading',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-dir-2',
+        type: 'directory',
+        value: 'temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-dir-3',
+        type: 'directory',
+        value: 'cache',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-dir-4',
+        type: 'directory',
+        value: '.downloading',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-1',
+        type: 'extension',
+        value: '.xltd',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-2',
+        type: 'extension',
+        value: '.td',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-3',
+        type: 'extension',
+        value: '.crdownload',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-4',
+        type: 'extension',
+        value: '.part',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-5',
+        type: 'extension',
+        value: '.aria2',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-ext-6',
+        type: 'extension',
+        value: '.downloading',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.cloud-drive-downloads-ignore-wc-1',
+        type: 'wildcard',
+        value: '*.td.cfg',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'MIXED_INBOX',
+    enabledWorkspacePlugins: ['archive_vfs_parser', 'perception_nsfw']
+  },
+  {
+    id: 'builtin.workflow.game-highlights-clips',
+    templateId: 'tpl_game_highlights_clips',
+    templateType: 'workflow',
+    targetIdentityIds: ['id.hobby.gamer', 'id.scene.screenshots_recordings'],
+    name: t('NVIDIA / Medal / Outplayed 游戏高光录屏库'),
+    summary: t(
+      '专为 NVIDIA ShadowPlay、GeForce Experience、Medal、Outplayed 与 Radeon ReLive 游戏录屏目录打造，自动屏蔽元数据与缓存碎片，聚焦精彩击杀回放与游戏截图整理'
+    ),
+    version: '1.0.0',
+    persona: t('游戏玩家、电竞剪辑创作者与直播切片整理者'),
+    category: 'entertainment',
+    icon_svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>',
+    naming_pattern: t('[业务归属]_[主题名称]'),
+    naming_template: `[{TAG:${concept('文件类型')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
+    preset_directory_tree: [
+      {
+        name: t('01-精彩击杀与高光片段'),
+        children: [{ name: t('团战与五杀回放') }, { name: t('搞笑与整活瞬间') }]
+      },
+      {
+        name: t('02-游戏截图与战绩'),
+        children: [{ name: t('战绩结算截图') }, { name: t('风景与角色截图') }]
+      },
+      {
+        name: t('03-待剪辑与分享'),
+        children: [{ name: t('待剪辑素材池') }, { name: t('已导出分享成片') }]
+      }
+    ],
+    extensionWeights: {
+      '.mp4': 0.45,
+      '.mkv': 0.15,
+      '.webm': 0.1,
+      '.mov': 0.05,
+      '.png': 0.15,
+      '.jpg': 0.1
+    },
+    matchMarkers: {
+      anyOf: ['overwolf', 'outplayed', 'geforce experience'],
+      combo: ['medal', 'nvidia', 'shadowplay', 'radeon relive', 'geforce'],
+      minComboHits: 2
+    },
+    customIncludeRules: [
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-1',
+        type: 'extension',
+        value: '.mp4',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-2',
+        type: 'extension',
+        value: '.mkv',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-3',
+        type: 'extension',
+        value: '.webm',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-4',
+        type: 'extension',
+        value: '.mov',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-5',
+        type: 'extension',
+        value: '.png',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-common-6',
+        type: 'extension',
+        value: '.jpg',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    customExcludeRules: [
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-dir-1',
+        type: 'directory',
+        value: 'Temp',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-dir-2',
+        type: 'directory',
+        value: 'Cache',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-dir-3',
+        type: 'directory',
+        value: 'Logs',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-dir-4',
+        type: 'directory',
+        value: 'Thumbnails',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-dir-5',
+        type: 'directory',
+        value: 'Metadata',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-ext-1',
+        type: 'extension',
+        value: '.json',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-ext-2',
+        type: 'extension',
+        value: '.log',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-ext-3',
+        type: 'extension',
+        value: '.bak',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-ext-4',
+        type: 'extension',
+        value: '.part',
+        isActive: true,
+        isSystem: true
+      },
+      {
+        id: 'builtin.workflow.game-highlights-clips-ignore-ext-5',
+        type: 'extension',
+        value: '.nv-meta',
+        isActive: true,
+        isSystem: true
+      }
+    ],
+    aiPresetKey: 'VIDEO_CREATOR'
   }
 ]
 
@@ -21844,9 +23272,12 @@ export function validateWorkflowMediaConsistency(
         `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件` // i18n-disable-line: 构建期内部断言，非用户 UI 文案
       )
     }
-    if (!(
-      final.baseAIConfig.videoAsrDurationSec > 0 || final.baseAIConfig.audioAnalysisDurationSec > 0
-    )) {
+    if (
+      !(
+        final.baseAIConfig.videoAsrDurationSec > 0 ||
+        final.baseAIConfig.audioAnalysisDurationSec > 0
+      )
+    ) {
       throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`) // i18n-disable-line: 构建期内部断言，非用户 UI 文案
     }
   }

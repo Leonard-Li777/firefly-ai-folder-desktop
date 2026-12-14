@@ -6,8 +6,8 @@
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "464489e3dc4c927caca36f714641a7d8e2bf7684022884c0edfb9d50e6a573d9",
-  "bake_fingerprint": "2e6319eefa132cf4eae2e0be4d695674a00f51ba4f55217890c93f4fc4efda10",
+  "canonical_sha256": "564cc60cf079467bd441a71f6b5897f1a3cce74f2c19717cfa1676783b4ec015",
+  "bake_fingerprint": "27ce8d1b6ab99898ba670db72c33e20af057554be7ba7d26df62af4e46560bce",
   "domains": [
     {
       "domain_id": "domain_universal_cleanup",
@@ -158,7 +158,8 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_downloads_triage",
-                "tpl_para_universal"
+                "tpl_para_universal",
+                "tpl_cloud_drive_downloads"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_universal_triage"
@@ -390,7 +391,8 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_cross_device_transfer_vault",
-                "tpl_inbox_staging_universal"
+                "tpl_inbox_staging_universal",
+                "tpl_iphone_dcim_import"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_staging_and_transfer"
@@ -469,7 +471,8 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_screenshots_screenrecord_vault",
-                "tpl_inbox_staging_universal"
+                "tpl_inbox_staging_universal",
+                "tpl_game_highlights_clips"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_scratchpad_and_captures"
@@ -907,7 +910,8 @@
               "associated_template_ids": [
                 "tpl_photography_pipeline",
                 "tpl_family_household",
-                "tpl_visual_appreciation_vault"
+                "tpl_visual_appreciation_vault",
+                "tpl_iphone_dcim_import"
               ],
               "domain_id": "domain_universal_cleanup",
               "category_id": "cat_pictures_library"
@@ -1320,7 +1324,8 @@
               "associated_template_ids": [
                 "tpl_gamer_library",
                 "tpl_para_universal",
-                "tpl_game_dev_assets"
+                "tpl_game_dev_assets",
+                "tpl_game_highlights_clips"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_gaming"
@@ -1672,7 +1677,8 @@
                 "tpl_travelblogger_shoot_studio",
                 "tpl_podcast_production",
                 "tpl_ai_generated_content",
-                "tpl_capcut_short_video"
+                "tpl_capcut_short_video",
+                "tpl_action_cam_drone_footage"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_audiovisual"
@@ -1847,7 +1853,8 @@
               "associated_template_ids": [
                 "tpl_travel_outdoor_journey",
                 "tpl_photography_pipeline",
-                "tpl_travelblogger_shoot_studio"
+                "tpl_travelblogger_shoot_studio",
+                "tpl_action_cam_drone_footage"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_travel_photo"
@@ -2293,7 +2300,9 @@
               "associated_template_ids": [
                 "tpl_pkm_knowledge_vault",
                 "tpl_johnny_decimal",
-                "tpl_collectible_model_archive"
+                "tpl_collectible_model_archive",
+                "tpl_obsidian_logseq_vault",
+                "tpl_cloud_drive_downloads"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_wellness_growth"
@@ -2341,7 +2350,8 @@
                 "tpl_code_asset_vault",
                 "tpl_pkm_knowledge_vault",
                 "tpl_frontend_dev",
-                "tpl_online_course_production"
+                "tpl_online_course_production",
+                "tpl_obsidian_logseq_vault"
               ],
               "domain_id": "domain_life_entertainment",
               "category_id": "cat_life_wellness_growth"
@@ -2818,7 +2828,8 @@
               "associated_template_ids": [
                 "tpl_data_science_analytics",
                 "tpl_backend_arch",
-                "tpl_ai_generated_content"
+                "tpl_ai_generated_content",
+                "tpl_comfyui_sd_aigc"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_it_dev"
@@ -2941,7 +2952,8 @@
               },
               "associated_template_ids": [
                 "tpl_pm_product_workflow",
-                "tpl_para_universal"
+                "tpl_para_universal",
+                "tpl_meeting_recordings_hub"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_design_product"
@@ -3130,7 +3142,8 @@
               "external_ids": {},
               "associated_template_ids": [
                 "tpl_illustration_cg_art",
-                "tpl_graphic_brand_design"
+                "tpl_graphic_brand_design",
+                "tpl_comfyui_sd_aigc"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_design_product"
@@ -4220,7 +4233,8 @@
                 "tpl_office_document_dispatch_flow",
                 "tpl_career_jobhunt_portfolio",
                 "tpl_wechat_files",
-                "tpl_im_office_recv"
+                "tpl_im_office_recv",
+                "tpl_meeting_recordings_hub"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_finance_hr_legal"
@@ -4296,7 +4310,8 @@
               },
               "associated_template_ids": [
                 "tpl_academic_thesis",
-                "tpl_johnny_decimal"
+                "tpl_johnny_decimal",
+                "tpl_zotero_endnote_library"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_education_academic"
@@ -4345,7 +4360,8 @@
               "associated_template_ids": [
                 "tpl_academic_thesis",
                 "tpl_johnny_decimal",
-                "tpl_career_jobhunt_portfolio"
+                "tpl_career_jobhunt_portfolio",
+                "tpl_zotero_endnote_library"
               ],
               "domain_id": "domain_work_profession",
               "category_id": "cat_prof_education_academic"
@@ -5003,7 +5019,8 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_downloads_triage",
-        "tpl_para_universal"
+        "tpl_para_universal",
+        "tpl_cloud_drive_downloads"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_universal_triage"
@@ -5206,7 +5223,8 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_cross_device_transfer_vault",
-        "tpl_inbox_staging_universal"
+        "tpl_inbox_staging_universal",
+        "tpl_iphone_dcim_import"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_staging_and_transfer"
@@ -5256,7 +5274,8 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_screenshots_screenrecord_vault",
-        "tpl_inbox_staging_universal"
+        "tpl_inbox_staging_universal",
+        "tpl_game_highlights_clips"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_scratchpad_and_captures"
@@ -5607,7 +5626,8 @@
       "associated_template_ids": [
         "tpl_photography_pipeline",
         "tpl_family_household",
-        "tpl_visual_appreciation_vault"
+        "tpl_visual_appreciation_vault",
+        "tpl_iphone_dcim_import"
       ],
       "domain_id": "domain_universal_cleanup",
       "category_id": "cat_pictures_library"
@@ -5904,7 +5924,8 @@
       "associated_template_ids": [
         "tpl_gamer_library",
         "tpl_para_universal",
-        "tpl_game_dev_assets"
+        "tpl_game_dev_assets",
+        "tpl_game_highlights_clips"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_gaming"
@@ -6198,7 +6219,8 @@
         "tpl_travelblogger_shoot_studio",
         "tpl_podcast_production",
         "tpl_ai_generated_content",
-        "tpl_capcut_short_video"
+        "tpl_capcut_short_video",
+        "tpl_action_cam_drone_footage"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_audiovisual"
@@ -6344,7 +6366,8 @@
       "associated_template_ids": [
         "tpl_travel_outdoor_journey",
         "tpl_photography_pipeline",
-        "tpl_travelblogger_shoot_studio"
+        "tpl_travelblogger_shoot_studio",
+        "tpl_action_cam_drone_footage"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_travel_photo"
@@ -6732,7 +6755,9 @@
       "associated_template_ids": [
         "tpl_pkm_knowledge_vault",
         "tpl_johnny_decimal",
-        "tpl_collectible_model_archive"
+        "tpl_collectible_model_archive",
+        "tpl_obsidian_logseq_vault",
+        "tpl_cloud_drive_downloads"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_wellness_growth"
@@ -6780,7 +6805,8 @@
         "tpl_code_asset_vault",
         "tpl_pkm_knowledge_vault",
         "tpl_frontend_dev",
-        "tpl_online_course_production"
+        "tpl_online_course_production",
+        "tpl_obsidian_logseq_vault"
       ],
       "domain_id": "domain_life_entertainment",
       "category_id": "cat_life_wellness_growth"
@@ -7199,7 +7225,8 @@
       "associated_template_ids": [
         "tpl_data_science_analytics",
         "tpl_backend_arch",
-        "tpl_ai_generated_content"
+        "tpl_ai_generated_content",
+        "tpl_comfyui_sd_aigc"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_it_dev"
@@ -7293,7 +7320,8 @@
       },
       "associated_template_ids": [
         "tpl_pm_product_workflow",
-        "tpl_para_universal"
+        "tpl_para_universal",
+        "tpl_meeting_recordings_hub"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_design_product"
@@ -7482,7 +7510,8 @@
       "external_ids": {},
       "associated_template_ids": [
         "tpl_illustration_cg_art",
-        "tpl_graphic_brand_design"
+        "tpl_graphic_brand_design",
+        "tpl_comfyui_sd_aigc"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_design_product"
@@ -8514,7 +8543,8 @@
         "tpl_office_document_dispatch_flow",
         "tpl_career_jobhunt_portfolio",
         "tpl_wechat_files",
-        "tpl_im_office_recv"
+        "tpl_im_office_recv",
+        "tpl_meeting_recordings_hub"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_finance_hr_legal"
@@ -8561,7 +8591,8 @@
       },
       "associated_template_ids": [
         "tpl_academic_thesis",
-        "tpl_johnny_decimal"
+        "tpl_johnny_decimal",
+        "tpl_zotero_endnote_library"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_education_academic"
@@ -8610,7 +8641,8 @@
       "associated_template_ids": [
         "tpl_academic_thesis",
         "tpl_johnny_decimal",
-        "tpl_career_jobhunt_portfolio"
+        "tpl_career_jobhunt_portfolio",
+        "tpl_zotero_endnote_library"
       ],
       "domain_id": "domain_work_profession",
       "category_id": "cat_prof_education_academic"

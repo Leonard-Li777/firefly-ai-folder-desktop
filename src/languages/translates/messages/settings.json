@@ -9,7 +9,7 @@
     "de-DE": "Es ist derzeit die neueste Version",
     "fr-FR": "C'est actuellement la dernière version",
     "ko-KR": "그것은 현재 최신 버전입니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4780-4792)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5207-5219)"],
     "$id": 21093,
     "$reviewed": {
       "ar-EG": "f16a617b",
@@ -33,7 +33,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5018-5038)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5445-5465)"],
     "$id": 21094,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -58,8 +58,8 @@
     "fr-FR": "La vérification des mises à jour a échoué, veuillez réessayer plus tard",
     "ko-KR": "업데이트 확인 실패,나중에 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(5185-5201)",
-      "src/renderer/components/settings/about-dialog.tsx(5275-5291)"
+      "src/renderer/components/settings/about-dialog.tsx(5612-5628)",
+      "src/renderer/components/settings/about-dialog.tsx(5702-5718)"
     ],
     "$id": 21095,
     "$reviewed": {
@@ -84,7 +84,7 @@
     "de-DE": "Das Update konnte nicht heruntergeladen werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec du téléchargement de la mise à jour, veuillez réessayer plus tard",
     "ko-KR": "업데이트를 다운로드하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5675-5691)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6102-6118)"],
     "$id": 35050,
     "$reviewed": {
       "ar-EG": "f7e07f13",
@@ -108,7 +108,7 @@
     "de-DE": "Über Firefly AI Folder",
     "fr-FR": "À propos du Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정보",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6474-6487)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6901-6914)"],
     "$id": 10542,
     "$reviewed": {
       "ar-EG": "adfcc4a2",
@@ -132,7 +132,7 @@
     "de-DE": "Version von Firefly AI Folder, Engine-Status, Datenschutzverpflichtung, Open-Source-Danksagungen und Update-Informationen anzeigen",
     "fr-FR": "Afficher la version de Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
     "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인정보 보호 약속, 오픈 소스 감사 및 업데이트 정보 보기",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6547-6582)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6974-7009)"],
     "$id": 35051,
     "$reviewed": {
       "ar-EG": "fc7148ee",
@@ -157,8 +157,8 @@
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(7099-7110)",
-      "src/renderer/components/settings/about-dialog.tsx(7311-7322)"
+      "src/renderer/components/settings/about-dialog.tsx(7526-7537)",
+      "src/renderer/components/settings/about-dialog.tsx(7738-7749)"
     ],
     "$id": 10543,
     "$reviewed": {
@@ -183,7 +183,7 @@
     "de-DE": "Lokaler KI-Assistent für intelligente Dateiorganisation und -suche, der unordentliche Dateien automatisch strukturiert",
     "fr-FR": "Assistant IA local-first d'organisation et de recherche de fichiers qui met automatiquement de l'ordre dans vos documents",
     "ko-KR": "로컬 우선 AI 스마트 파일 정리 및 검색 도우미로, 흩어진 자료를 자동으로 깔끔하게 정리합니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7457-7493)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7884-7920)"],
     "$id": 35052,
     "$reviewed": {
       "ar-EG": "4e0b341b",
@@ -207,7 +207,7 @@
     "de-DE": "Version {version}",
     "fr-FR": "Version {version}",
     "ko-KR": "버전 {version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7810-7826)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8237-8253)"],
     "$id": 10544,
     "$reviewed": {
       "ar-EG": "691dc353",
@@ -231,7 +231,7 @@
     "de-DE": "Engine",
     "fr-FR": "Moteur",
     "ko-KR": "엔진",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8231-8237)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8658-8664)"],
     "$id": 11240,
     "$reviewed": {
       "ar-EG": "917c0205",
@@ -255,7 +255,7 @@
     "de-DE": "Nach Updates suchen...",
     "fr-FR": "Vérification des mises à jour...",
     "ko-KR": "업데이트 확인...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8999-9012)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9426-9439)"],
     "$id": 21096,
     "$reviewed": {
       "ar-EG": "68b4f358",
@@ -279,7 +279,7 @@
     "de-DE": "Nach Aktualisierungen suchen",
     "fr-FR": "Vérifier les mises à jour",
     "ko-KR": "업데이트 확인",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9016-9024)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9443-9451)"],
     "$id": 21097,
     "$reviewed": {
       "ar-EG": "4112374c",
@@ -303,7 +303,7 @@
     "de-DE": "Gehen Sie zum Microsoft Store, um nach Updates zu suchen",
     "fr-FR": "Accédez au Microsoft Store pour rechercher des mises à jour",
     "ko-KR": "업데이트를 확인하려면 Microsoft Store로 이동하세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9503-9530)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(9930-9957)"],
     "$id": 37491,
     "$reviewed": {
       "ar-EG": "79840d4d",
@@ -327,7 +327,7 @@
     "de-DE": "Besuchen Sie die offizielle Website",
     "fr-FR": "Visitez le site officiel",
     "ko-KR": "공식 웹사이트 방문",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(9941-9949)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10368-10376)"],
     "$id": 35053,
     "$reviewed": {
       "ar-EG": "d0e2b998",
@@ -351,17 +351,11 @@
     "de-DE": "GitHub",
     "fr-FR": "GitHub",
     "ko-KR": "깃허브",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10478-10488)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(10825-10835)"],
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
-      "de-DE": "5442e2b6",
-      "en-US": "5442e2b6",
-      "es-ES": "5442e2b6",
-      "fr-FR": "5442e2b6",
-      "ja-JP": "5442e2b6",
       "ko-KR": "6ba78a90",
-      "pt-PT": "5442e2b6",
       "ru-RU": "10499872"
     }
   },
@@ -375,7 +369,7 @@
     "de-DE": "Die aktuelle Version wird vom App Store verwaltet und aktualisiert",
     "fr-FR": "La version actuelle est gérée et mise à jour par l'App Store",
     "ko-KR": "현재 버전은 앱스토어에서 관리 및 업데이트됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(10721-10738)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(11068-11085)"],
     "$id": 37495,
     "$reviewed": {
       "ar-EG": "cf6b9ed4",
@@ -399,7 +393,7 @@
     "de-DE": "Jetzt Updates herunterladen",
     "fr-FR": "Téléchargez les mises à jour maintenant",
     "ko-KR": "지금 업데이트 다운로드",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12213-12223)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12560-12570)"],
     "$id": 35054,
     "$reviewed": {
       "ar-EG": "27d6bb43",
@@ -423,7 +417,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent} %",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12703-12722)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(13050-13069)"],
     "$id": 35055,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -447,7 +441,7 @@
     "de-DE": "Neustart zur Installation fehlgeschlagen. Bitte versuchen Sie es später erneut",
     "fr-FR": "Échec du redémarrage pour l'installation, veuillez réessayer plus tard",
     "ko-KR": "재시작 및 설치에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13663-13679)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14010-14026)"],
     "$id": 35056,
     "$reviewed": {
       "ar-EG": "df4bea89",
@@ -471,7 +465,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14164-14177)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14511-14524)"],
     "$id": 35057,
     "$reviewed": {
       "ar-EG": "8a0f8ed2",
@@ -495,7 +489,7 @@
     "de-DE": "Sofort neu starten",
     "fr-FR": "Redémarrer immédiatement pour mettre à jour",
     "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14205-14215)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14552-14562)"],
     "$id": 35058,
     "$reviewed": {
       "ar-EG": "7dbdacae",
@@ -519,7 +513,7 @@
     "de-DE": "Firefly AI Folder wurde von seaeye über zwei Jahre hinweg in Vollzeit unabhängig entwickelt und wird stetig weiterentwickelt. Feedback und Austausch sind jederzeit willkommen.",
     "fr-FR": "Firefly AI Folder a été conçu de manière indépendante par seaeye pendant deux ans à temps plein et continue d'évoluer. Vos retours et échanges sont toujours les bienvenus.",
     "ko-KR": "Firefly AI Folder는 seaeye가 2년간 전업으로 독립 개발했으며 지금도 계속 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14672-14738)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15019-15085)"],
     "$id": 35059,
     "$reviewed": {
       "ar-EG": "f0581bb7",
@@ -543,7 +537,7 @@
     "de-DE": "Die zentrale Geschäftslogik der Desktop-App ist als Open Source unter der Lizenz CC BY-NC-SA 4.0 veröffentlicht.",
     "fr-FR": "La logique métier principale de l'application de bureau est publiée en open source sous licence CC BY-NC-SA 4.0.",
     "ko-KR": "데스크톱 앱의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 라이선스로 오픈 소스 공개됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14939-14977)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15286-15324)"],
     "$id": 35060,
     "$reviewed": {
       "ar-EG": "506228c3",
@@ -567,7 +561,7 @@
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
     "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15058-15098)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15405-15445)"],
     "$id": 35061,
     "$reviewed": {
       "ar-EG": "d056c62e",
@@ -581,6 +575,84 @@
       "ru-RU": "67352b3b"
     }
   },
+  "官方社区与支持": {
+    "en-US": "Official community and support",
+    "es-ES": "Comunidad oficial y soporte.",
+    "ar-EG": "المجتمع الرسمي والدعم",
+    "pt-PT": "Comunidade oficial e suporte",
+    "ru-RU": "Официальное сообщество и поддержка",
+    "ja-JP": "公式コミュニティとサポート",
+    "de-DE": "Offizielle Community und Support",
+    "fr-FR": "Communauté officielle et support",
+    "ko-KR": "공식 커뮤니티 및 지원",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16001-16012)"],
+    "$id": 37672
+  },
+  "知乎官方圈子": {
+    "en-US": "Zhihu official circle",
+    "es-ES": "Círculo oficial de Zhihu",
+    "ar-EG": "دائرة Zhihu الرسمية",
+    "pt-PT": "Círculo oficial de Zhihu",
+    "ru-RU": "Официальный круг Чжиху",
+    "ja-JP": "志胡公式サークル",
+    "de-DE": "Offizieller Zhihu-Kreis",
+    "fr-FR": "Cercle officiel de Zhihu",
+    "ko-KR": "Zhihu 공식 서클",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16421-16431)"],
+    "$id": 37673
+  },
+  "Telegram 中文频道": {
+    "en-US": "Telegram Chinese channel",
+    "es-ES": "Canal chino de Telegram.",
+    "ar-EG": "قناة التليجرام الصينية",
+    "pt-PT": "Canal chinês do Telegram",
+    "ru-RU": "Telegram китайский канал",
+    "ja-JP": "電報中国語チャンネル",
+    "de-DE": "Chinesischer Telegram-Kanal",
+    "fr-FR": "Chaîne chinoise Telegram",
+    "ko-KR": "텔레그램 중국어 채널",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16816-16833)"],
+    "$id": 37674
+  },
+  "Telegram 国际频道": {
+    "en-US": "Telegram International Channel",
+    "es-ES": "Canal Internacional de Telegram",
+    "ar-EG": "قناة التليجرام الدولية",
+    "pt-PT": "Canal Internacional Telegram",
+    "ru-RU": "Телеграмма Международный канал",
+    "ja-JP": "テレグラム国際チャンネル",
+    "de-DE": "Internationaler Telegram-Kanal",
+    "fr-FR": "Chaîne internationale Telegram",
+    "ko-KR": "텔레그램 국제 채널",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16837-16854)"],
+    "$id": 37675
+  },
+  "在 Telegram 中文频道底部点击「讨论」即可进入「萤核智能文件夹 Chat」交流群": {
+    "en-US": "Click \"Discussion\" at the bottom of the Telegram Chinese channel to enter the \"Firefly AI Folder Chat\" communication group",
+    "es-ES": "Haga clic en \"Discusión\" en la parte inferior del canal chino de Telegram para ingresar al grupo de comunicación \"Firefly AI Folder Chat\"",
+    "ar-EG": "انقر فوق \"مناقشة\" أسفل قناة Telegram الصينية للدخول إلى مجموعة الاتصال \"Firefly AI Folder Chat\"",
+    "pt-PT": "Clique em \"Discussão\" na parte inferior do canal chinês do Telegram para entrar no grupo de comunicação \"Firefly AI Folder Chat\"",
+    "ru-RU": "Нажмите «Обсуждение» в нижней части китайского канала Telegram, чтобы войти в группу общения «Чат смарт-папок Инхэ».",
+    "ja-JP": "Telegram 中国語チャンネルの下部にある「ディスカッション」をクリックして、「Firefly AI Folder Chat」コミュニケーション グループに入ります。",
+    "de-DE": "Klicken Sie unten im chinesischen Telegram-Kanal auf „Diskussion“, um der Kommunikationsgruppe „Firefly AI Folder Chat“ beizutreten",
+    "fr-FR": "Cliquez sur « Discussion » en bas de la chaîne chinoise Telegram pour accéder au groupe de communication « Firefly AI Folder Chat »",
+    "ko-KR": "텔레그램 중국어 채널 하단의 \"토론\"을 클릭하여 \"Firefly AI Folder 채팅\" 커뮤니케이션 그룹에 들어갑니다.",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17786-17834)"],
+    "$id": 37676
+  },
+  "在 Telegram 国际频道底部点击「Discuss」即可进入「Firefly_AI_Folder Chat」交流群": {
+    "en-US": "Click \"Discuss\" at the bottom of the Telegram international channel to enter the \"Firefly_AI_Folder Chat\" communication group",
+    "es-ES": "Haga clic en \"Discutir\" en la parte inferior del canal internacional de Telegram para ingresar al grupo de comunicación \"Firefly_AI_Folder Chat\".",
+    "ar-EG": "انقر على \"مناقشة\" أسفل قناة Telegram الدولية للدخول إلى مجموعة الاتصال \"Firefly_AI_Folder Chat\"",
+    "pt-PT": "Clique em \"Discutir\" na parte inferior do canal internacional do Telegram para entrar no grupo de comunicação \"Firefly_AI_Folder Chat\"",
+    "ru-RU": "Нажмите «Обсудить» внизу международного канала Telegram, чтобы войти в группу общения «Firefly_AI_Folder Chat».",
+    "ja-JP": "Telegram 国際チャネルの下部にある「Discuss」をクリックして、「Firefly_AI_Folder Chat」コミュニケーション グループに入ります。",
+    "de-DE": "Klicken Sie unten im internationalen Telegram-Kanal auf „Diskutieren“, um der Kommunikationsgruppe „Firefly_AI_Folder Chat“ beizutreten",
+    "fr-FR": "Cliquez sur « Discuter » en bas de la chaîne internationale Telegram pour accéder au groupe de communication « Firefly_AI_Folder Chat »",
+    "ko-KR": "텔레그램 국제 채널 하단의 \"토론\"을 클릭하여 \"Firefly_AI_Folder 채팅\" 커뮤니케이션 그룹에 들어갑니다.",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17854-17917)"],
+    "$id": 37677
+  },
   "隐私与安全承诺": {
     "en-US": "Privacy and Security Commitment",
     "es-ES": "Compromiso de Privacidad y Seguridad",
@@ -591,7 +663,7 @@
     "de-DE": "Datenschutz- und Sicherheitsverpflichtung",
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15699-15710)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18494-18505)"],
     "$id": 35062,
     "$reviewed": {
       "ar-EG": "ea98e541",
@@ -615,7 +687,7 @@
     "de-DE": "Local-First-Analyse: Alle Analysen privater Verzeichnisse erfolgen lokal; es werden weder Dateiinhalte noch Analyseprotokolle hochgeladen.",
     "fr-FR": "Analyse locale prioritaire : toute l'analyse des répertoires privés s'effectue en local ; aucun contenu de fichier ni historique d'analyse n'est envoyé.",
     "ko-KR": "로컬 우선 분석: 개인 디렉터리의 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15856-15896)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18651-18691)"],
     "$id": 35063,
     "$reviewed": {
       "ar-EG": "4a7934ac",
@@ -639,7 +711,7 @@
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15915-15953)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18710-18748)"],
     "$id": 35064,
     "$reviewed": {
       "ar-EG": "93c118e5",
@@ -663,7 +735,7 @@
     "de-DE": "Minimale Diagnoseprotokolle: Es werden nur notwendige anonymisierte Fehlerinformationen zur Fehlerbehebung und kontinuierlichen Verbesserung erfasst.",
     "fr-FR": "Journaux de diagnostic minimaux : seules les informations d'erreur anonymisées nécessaires au dépannage et à l'amélioration continue sont collectées.",
     "ko-KR": "진단 로그 최소화: 문제 해결과 지속적인 품질 개선에 필요한 비식별화된 오류 정보만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15972-16010)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18767-18805)"],
     "$id": 35065,
     "$reviewed": {
       "ar-EG": "fb7acf68",
@@ -687,7 +759,7 @@
     "de-DE": "Keine Datenweitergabe: Benutzerdaten werden niemals an Dritte weitergegeben, und die zentrale Geschäftslogik ist als Open Source überprüfbar.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(16029-16066)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18824-18861)"],
     "$id": 35066,
     "$reviewed": {
       "ar-EG": "146a4107",
@@ -711,7 +783,7 @@
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(16085-16120)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18880-18915)"],
     "$id": 35067,
     "$reviewed": {
       "ar-EG": "e6725b7d",
@@ -735,7 +807,7 @@
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(17019-17027)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(19814-19822)"],
     "$id": 35068,
     "$reviewed": {
       "ar-EG": "454a81ac",
@@ -759,19 +831,8 @@
     "de-DE": "Open Source Notices",
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(17203-17226)"],
-    "$id": 35069,
-    "$reviewed": {
-      "ar-EG": "35c4a4ef",
-      "de-DE": "35c4a4ef",
-      "en-US": "35c4a4ef",
-      "es-ES": "35c4a4ef",
-      "fr-FR": "35c4a4ef",
-      "ja-JP": "35c4a4ef",
-      "ko-KR": "35c4a4ef",
-      "pt-PT": "35c4a4ef",
-      "ru-RU": "35c4a4ef"
-    }
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(19998-20021)"],
+    "$id": 35069
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
     "en-US": "Thanks to the following outstanding open source projects and communities for their continued contributions (excerpts of some core dependencies):",
@@ -783,7 +844,7 @@
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
     "ko-KR": "지속적인 기여를 해 주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌):",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(17359-17392)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(20154-20187)"],
     "$id": 35070,
     "$reviewed": {
       "ar-EG": "9c2fd37f",
@@ -807,7 +868,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
     "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
     "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18234-18278)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(21029-21073)"],
     "$id": 35071,
     "$reviewed": {
       "ar-EG": "afffb0e0",
@@ -832,7 +893,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(18633-18639)",
+      "src/renderer/components/settings/about-dialog.tsx(21428-21434)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3314-3320)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",
@@ -942,7 +1003,7 @@
     "fr-FR": "Défini par l'utilisateur",
     "ko-KR": "사용자 정의",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(26577-26586)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(26730-26739)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13033-13042)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(15449-15458)",
       "src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(8486-8495)"
@@ -971,7 +1032,7 @@
     "fr-FR": "Workflow par défaut",
     "ko-KR": "워크플로 기본값",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25777-25786)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25930-25939)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13371-13380)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(15752-15761)"
     ],
@@ -999,7 +1060,7 @@
     "fr-FR": "Économie...",
     "ko-KR": "절약...",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51598-51609)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(52892-52903)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(13636-13647)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(16065-16076)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(14626-14637)"
@@ -1133,7 +1194,7 @@
     "fr-FR": "Mots d'invite génératifs",
     "ko-KR": "생성 프롬프트 단어",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16651-16661)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16804-16814)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(14372-14382)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(3048-3058)"
     ],
@@ -1485,7 +1546,7 @@
     "fr-FR": "Restaurer le flux de travail par défaut",
     "ko-KR": "워크플로 기본값 복원",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29049-29060)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29202-29213)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(18924-18935)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(22980-22991)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(19704-19715)",
@@ -1525,7 +1586,7 @@
     "$files": [
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(18939-18947)",
       "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(22995-23003)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(15891-15899)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(22825-22833)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(36816-36824)"
     ],
     "$id": 23173,
@@ -1761,7 +1822,7 @@
     "de-DE": "Engine-Status: Gut",
     "fr-FR": "Moteur opérationnel",
     "ko-KR": "엔진 상태 양호",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2105-2115)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2127-2137)"],
     "$id": 19430,
     "$reviewed": {
       "ar-EG": "9e39826d",
@@ -1785,7 +1846,7 @@
     "de-DE": "Die Engine weist gelegentliche Fehler auf; automatischer Reparaturversuch läuft",
     "fr-FR": "Anomalie intermittente du moteur, réessai automatique en cours",
     "ko-KR": "엔진 간헐적 오류 발생, 자동 재시도 중",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2158-2175)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2180-2197)"],
     "$id": 19431,
     "$reviewed": {
       "ar-EG": "28bf8cd5",
@@ -1809,7 +1870,7 @@
     "de-DE": "Die Suchmaschine ist ständig ausgefallen und wurde vorübergehend deaktiviert und wird von der Suchmaschine übernommen.",
     "fr-FR": "Le moteur est en panne continuellement et a été temporairement désactivé et est repris par le moteur de recherche.",
     "ko-KR": "엔진이 지속적으로 오류가 발생하여 일시적으로 비활성화되어 검색 엔진에 의해 대체되고 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2214-2239)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2236-2261)"],
     "$id": 28362,
     "$reviewed": {
       "ar-EG": "f683e581",
@@ -1833,7 +1894,7 @@
     "de-DE": "Umstellung abgebrochen und Originalmotor wiederhergestellt",
     "fr-FR": "Commutation annulée et moteur d'origine restauré",
     "ko-KR": "전환이 취소되고 원래 엔진이 복원되었습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(11148-11163)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(11170-11185)"],
     "$id": 30513,
     "$reviewed": {
       "ar-EG": "4aba751c",
@@ -1857,7 +1918,7 @@
     "de-DE": "Der Vorgang ist fehlgeschlagen, bitte überprüfen Sie das Protokoll",
     "fr-FR": "L'opération a échoué, veuillez vérifier le journal",
     "ko-KR": "작업이 실패,로그를 확인하시기 바랍니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(15029-15043)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(15051-15065)"],
     "$id": 20099,
     "$reviewed": {
       "ar-EG": "8ecdcf8c",
@@ -1881,7 +1942,7 @@
     "de-DE": "Engine-Fehler",
     "fr-FR": "Exception de moteur",
     "ko-KR": "엔진 예외",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16511-16519)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16533-16541)"],
     "$id": 11422,
     "$reviewed": {
       "ar-EG": "6b61a43f",
@@ -1905,7 +1966,7 @@
     "de-DE": "Gestartet",
     "fr-FR": "Démarré",
     "ko-KR": "시작됨",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16558-16565)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16580-16587)"],
     "$id": 19433,
     "$reviewed": {
       "ar-EG": "16c1ad47",
@@ -1929,7 +1990,7 @@
     "de-DE": "Verbunden",
     "fr-FR": "Connecté",
     "ko-KR": "연결됨",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16606-16613)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16628-16635)"],
     "$id": 20101,
     "$reviewed": {
       "ar-EG": "ebd4b515",
@@ -1954,7 +2015,7 @@
     "fr-FR": "Détection en cours...",
     "ko-KR": "감지 중...",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(16654-16664)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(16676-16686)",
       "src/renderer/components/settings/content-extraction-settings.tsx(15525-15535)",
       "src/renderer/components/settings/content-extraction-settings.tsx(16735-16745)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(21623-21633)",
@@ -1983,7 +2044,7 @@
     "de-DE": "Engine nicht installiert",
     "fr-FR": "Moteur non déployé",
     "ko-KR": "엔진 미배포",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16708-16717)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16730-16739)"],
     "$id": 20102,
     "$reviewed": {
       "ar-EG": "cf340f6e",
@@ -2007,7 +2068,7 @@
     "de-DE": "Nicht verbunden",
     "fr-FR": "Non connecté",
     "ko-KR": "미연결",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16749-16756)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16771-16778)"],
     "$id": 20103,
     "$reviewed": {
       "ar-EG": "46e8c49b",
@@ -2031,7 +2092,7 @@
     "de-DE": "Die Datei ist beschädigt und muss repariert werden",
     "fr-FR": "Le fichier est endommagé et doit être réparé",
     "ko-KR": "파일이 손상되어 복구가 필요합니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(21473-21485)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(21495-21507)"],
     "$id": 31558,
     "$reviewed": {
       "ar-EG": "bb45bb1d",
@@ -2056,7 +2117,7 @@
     "fr-FR": "Non installé",
     "ko-KR": "미설치",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(21734-21741)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(21756-21763)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5947-5954)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(6098-6105)"
     ],
@@ -2083,7 +2144,7 @@
     "de-DE": "Sicherungsschutz",
     "fr-FR": "Protection par fusible",
     "ko-KR": "퓨즈 보호",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22046-22054)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22068-22076)"],
     "$id": 30514,
     "$reviewed": {
       "ar-EG": "2e860d2c",
@@ -2107,7 +2168,7 @@
     "de-DE": "Kein Speicher mehr",
     "fr-FR": "Manque de mémoire",
     "ko-KR": "메모리 부족",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22366-22374)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22388-22396)"],
     "$id": 30515,
     "$reviewed": {
       "ar-EG": "e0ada6db",
@@ -2131,7 +2192,7 @@
     "de-DE": "Laden...",
     "fr-FR": "Chargement...",
     "ko-KR": "로드 중...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22702-22712)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22724-22734)"],
     "$id": 30516,
     "$reviewed": {
       "ar-EG": "e0dd8d5e",
@@ -2157,7 +2218,7 @@
     "ko-KR": "준비가 된",
     "$files": [
       "src/renderer/components/settings/VramArbiterMeterCard.tsx(10775-10783)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(23169-23177)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(23191-23199)",
       "src/renderer/components/settings/cpu-engine-dashboard.tsx(2810-2818)"
     ],
     "$id": 23043,
@@ -2183,7 +2244,7 @@
     "de-DE": "Modell nicht geladen",
     "fr-FR": "Modèle non chargé",
     "ko-KR": "모델이 로드되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23412-23421)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23434-23443)"],
     "$id": 30517,
     "$reviewed": {
       "ar-EG": "a4c28f29",
@@ -2207,7 +2268,7 @@
     "de-DE": "Das Starten der Firefly AI Folder-Engine ist fehlgeschlagen. Bitte öffnen Sie die Firefly AI Folder-Engine manuell über das Startmenü und versuchen Sie es erneut",
     "fr-FR": "Échec du démarrage du moteur IA Firefly, veuillez ouvrir manuellement le moteur IA Firefly depuis le menu Démarrer puis réessayer",
     "ko-KR": "Firefly AI 엔진 시작 실패. 시작 메뉴에서 Firefly AI 엔진을 수동으로 시작한 후 다시 시도하십시오",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24321-24355)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24343-24377)"],
     "$id": 19434,
     "$reviewed": {
       "ar-EG": "00898d78",
@@ -2231,7 +2292,7 @@
     "de-DE": "Reiner lokaler CPU-Betrieb, nur wenige hundert Megabyte Speicher, Antwort der zweiten Ebene mit 0 Schwellenwert, vollständig offline und privat.",
     "fr-FR": "Fonctionnement local pur du processeur, seulement quelques centaines de mégaoctets de mémoire, réponse de deuxième niveau à seuil 0, complètement hors ligne et privé.",
     "ko-KR": "순수 CPU 로컬 작업, 불과 수백 메가바이트의 메모리, 0-임계값 2차 수준 응답, 완전 오프라인 및 비공개입니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24475-24511)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24497-24533)"],
     "$id": 30518,
     "$reviewed": {
       "ar-EG": "849e5fac",
@@ -2255,7 +2316,7 @@
     "de-DE": "Eine lokal ausgeführte KI-Dienstleistung mit Hardwarebeschleunigung, die von der eigenentwickelten und quelloffenen KI-Engine von Firefly AI Folder unterstützt wird und die datenschutzkonforme Offline-Nutzung sicherstellt.",
     "fr-FR": "Prise en charge par Firefly AI Folder, application open source indépendante offrant un service local accéléré par le matériel, utilisée hors ligne pour la confidentialité et la sécurité.",
     "ko-KR": "Firefly AI 엔진 독립 오픈소스 앱이 하드웨어 가속 로컬 AI 서비스를 제공하여 오프라인에서도 안전하게 프라이버시를 보호하며 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24525-24567)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24547-24589)"],
     "$id": 19435,
     "$reviewed": {
       "ar-EG": "3f5b5a83",
@@ -2279,7 +2340,7 @@
     "de-DE": "Verbindung zu anderen KI-Diensten Dritter zur Analyse, um eine leistungsfähigere sprachliche Erkennungsfähigkeit zu bieten; hierfür muss eine Netzwerkverbindung bestehen.",
     "fr-FR": "Connectez d'autres services d'IA tiers pour une analyse, offrant de meilleures capacités de cognition linguistique. Une connexion réseau est requise.",
     "ko-KR": "기타 제3자 AI 서비스에 연결하여 분석을 수행하며, 더 강력한 언어 인지 기능을 제공합니다. 네트워크 연결 유지가 필요합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24581-24620)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24603-24642)"],
     "$id": 19436,
     "$reviewed": {
       "ar-EG": "edbfa5db",
@@ -2304,8 +2365,8 @@
     "fr-FR": "Allumez le moteur générateur",
     "ko-KR": "생성 엔진을 켜세요",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28533-28544)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(29198-29209)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28555-28566)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(29220-29231)"
     ],
     "$id": 28363,
     "$reviewed": {
@@ -2331,7 +2392,7 @@
     "fr-FR": "Activé",
     "ko-KR": "활성화됨",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28880-28887)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28902-28909)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(6038-6045)"
     ],
     "$id": 19438,
@@ -2358,7 +2419,7 @@
     "fr-FR": "Désactivé",
     "ko-KR": "비활성화됨",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28891-28898)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28913-28920)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(7326-7333)"
     ],
     "$id": 19439,
@@ -2384,7 +2445,7 @@
     "de-DE": "Wählen Sie die effektive Engine aus: Wenn sie aktiviert ist, kann sie ein besseres KI-Analyseerlebnis unterstützen. Bei Deaktivierung wird nur die Abruf-Engine verwendet und die generative Engine ist nicht aktiviert, um Ressourcen zu belegen.",
     "fr-FR": "Sélectionnez le moteur efficace : lorsqu'il est activé, il peut prendre en charge une meilleure expérience d'analyse de l'IA. Lorsqu'il est désactivé, seul le moteur de récupération est utilisé et le moteur génératif n'est pas autorisé à occuper des ressources.",
     "ko-KR": "효과적인 엔진 선택: 활성화하면 더 나은 AI 분석 경험을 지원할 수 있습니다. 비활성화되면 검색 엔진만 사용되며 생성 엔진은 리소스를 점유할 수 없습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29013-29080)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29035-29102)"],
     "$id": 28364,
     "$reviewed": {
       "ar-EG": "511dbdc1",
@@ -2408,7 +2469,7 @@
     "de-DE": "Generative Engine deaktiviert",
     "fr-FR": "Moteur générateur désactivé",
     "ko-KR": "생성 엔진이 비활성화되었습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29836-29848)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29858-29870)"],
     "$id": 28365,
     "$reviewed": {
       "ar-EG": "5f961fd2",
@@ -2432,7 +2493,7 @@
     "de-DE": "Die generative KI-Analyse ist deaktiviert und Dateien werden automatisch von der integrierten Lightweight-Retrieval-Engine verarbeitet.",
     "fr-FR": "L'analyse générative de l'IA est désactivée et les fichiers seront automatiquement traités par le moteur de récupération léger intégré.",
     "ko-KR": "AI 생성 분석이 꺼지고 내장된 경량 검색 엔진에 의해 파일이 자동으로 처리됩니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29969-30002)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29991-30024)"],
     "$id": 28366,
     "$reviewed": {
       "ar-EG": "fc86001c",
@@ -2456,7 +2517,7 @@
     "de-DE": "Möglichkeiten zur Suchmaschinenbindung",
     "fr-FR": "Capacités de rétention des moteurs de recherche",
     "ko-KR": "검색 엔진 보존 기능",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30446-30459)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30468-30481)"],
     "$id": 28367,
     "$reviewed": {
       "ar-EG": "5930e4e7",
@@ -2480,7 +2541,7 @@
     "de-DE": "Unterstützt die automatische und präzise Verschlagwortung von Dateien",
     "fr-FR": "Prise en charge de l'attribution automatique d'étiquettes précises aux fichiers",
     "ko-KR": "파일에는 자동적으로 정확한 태그를 지정할 수 있음",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30584-30600)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30606-30622)"],
     "$id": 19563,
     "$reviewed": {
       "ar-EG": "d55d94c8",
@@ -2504,7 +2565,7 @@
     "de-DE": "Unterstützt die semantische Suche nach Bild- und Textinhalten",
     "fr-FR": "Prise en charge de la recherche sémantique du contenu texte et image",
     "ko-KR": "텍스트와 이미지 콘텐츠의 의미 기반 검색 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30625-30640)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30647-30662)"],
     "$id": 19564,
     "$reviewed": {
       "ar-EG": "a57d7fe8",
@@ -2528,7 +2589,7 @@
     "de-DE": "Unterstützt intelligente Dateinamen und Beschreibungen",
     "fr-FR": "Prise en charge de noms de fichiers et de descriptions intelligents",
     "ko-KR": "지능형 파일 이름 및 설명 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30665-30679)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30687-30701)"],
     "$id": 19565,
     "$reviewed": {
       "ar-EG": "0da564fb",
@@ -2552,7 +2613,7 @@
     "de-DE": "Unterstützt die Generierung von Ordnungsstrukturen für Dateien und die Kategorisierung nach Verzeichnisstruktur",
     "fr-FR": "Prise en charge de la génération d'une structure de répertoires d'organisation des fichiers et de la classification selon cette structure",
     "ko-KR": "파일 정리를 위한 디렉터리 구조 생성 지원, 디렉터리 구조에 따른 분류 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30704-30730)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30726-30752)"],
     "$id": 19566,
     "$reviewed": {
       "ar-EG": "b52c7fd9",
@@ -2576,7 +2637,7 @@
     "de-DE": "Leichtgewichtig und schnell, unterstützt alle Hardwareumgebungen",
     "fr-FR": "Léger et rapide, compatible avec tous les environnements matériels",
     "ko-KR": "경량 및 고속, 모든 하드웨어 환경 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30755-30772)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30777-30794)"],
     "$id": 19567,
     "$reviewed": {
       "ar-EG": "490ba8e5",
@@ -2600,7 +2661,7 @@
     "de-DE": "Entsperrt durch Einschalten des Generativmotors",
     "fr-FR": "Débloqué en allumant le moteur générateur",
     "ko-KR": "생성 엔진을 켜면 잠금 해제됩니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31571-31585)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31593-31607)"],
     "$id": 28368,
     "$reviewed": {
       "ar-EG": "bdcf999d",
@@ -2624,7 +2685,7 @@
     "de-DE": "Intelligente, vertiefte Nachbearbeitung von Dateinamen und Beschreibungen (Abschied vom mechanischen Stil)",
     "fr-FR": "Reformulation approfondie intelligente des noms de fichiers et descriptions (fini le ton mécanique)",
     "ko-KR": "파일 이름 및 설명의 자연스러운 심층 정제(기계적인 느낌 제거)",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31710-31733)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31732-31755)"],
     "$id": 20540,
     "$reviewed": {
       "ar-EG": "245b6dde",
@@ -2648,7 +2709,7 @@
     "de-DE": "Erweitern Sie weitere Datei-Tags",
     "fr-FR": "Développer plus de balises de fichier",
     "ko-KR": "더 많은 파일 태그 확장",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31758-31770)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31780-31792)"],
     "$id": 31419,
     "$reviewed": {
       "ar-EG": "194c83a3",
@@ -2672,7 +2733,7 @@
     "de-DE": "Natürliche, vertiefte sprachliche Beschreibung von Bildern und visuellem Inhalt",
     "fr-FR": "Description approfondie en langage naturel des images et contenus visuels",
     "ko-KR": "이미지 및 시각 콘텐츠의 자연어 심층 설명",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31795-31815)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31817-31837)"],
     "$id": 20541,
     "$reviewed": {
       "ar-EG": "65e77ff6",
@@ -2696,7 +2757,7 @@
     "de-DE": "Intelligente Bewertung der Dateigüte nach fachlichen Kriterien",
     "fr-FR": "Évaluation intelligente de la qualité des fichiers selon des critères professionnels",
     "ko-KR": "전문적 차원 기준에 따른 파일 품질의 지능형 평가",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31840-31857)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31862-31879)"],
     "$id": 20542,
     "$reviewed": {
       "ar-EG": "954398a8",
@@ -2720,7 +2781,7 @@
     "de-DE": "Erstellen mehrerer Dateibestandspläne zur freien Auswahl",
     "fr-FR": "Génération de plusieurs plans de rangement de fichiers au choix",
     "ko-KR": "다양한 파일 정리 방식 생성으로 자유로운 선택 가능",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31882-31901)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31904-31923)"],
     "$id": 20543,
     "$reviewed": {
       "ar-EG": "811082ab",
@@ -2744,7 +2805,7 @@
     "de-DE": "Aktiver Engine-Typ",
     "fr-FR": "Moteur actif",
     "ko-KR": "적용 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32689-32697)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32711-32719)"],
     "$id": 19443,
     "$reviewed": {
       "ar-EG": "526e7d00",
@@ -2768,7 +2829,7 @@
     "de-DE": "Leichte CPU-Engine",
     "fr-FR": "Moteur CPU léger",
     "ko-KR": "경량 CPU 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32982-32993)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33004-33015)"],
     "$id": 30519,
     "$reviewed": {
       "ar-EG": "3187e4c6",
@@ -2793,7 +2854,7 @@
     "fr-FR": "Réparer",
     "ko-KR": "수리하다",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(33835-33842)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(33857-33864)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(35912-35919)"
     ],
     "$id": 31559,
@@ -2819,7 +2880,7 @@
     "de-DE": "Download-Engine",
     "fr-FR": "Moteur de téléchargement",
     "ko-KR": "다운로드 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33846-33854)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33868-33876)"],
     "$id": 31420,
     "$reviewed": {
       "ar-EG": "0e3100d8",
@@ -2844,9 +2905,9 @@
     "fr-FR": "Moteur AI Firefly",
     "ko-KR": "Firefly AI Folder 엔진",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(34072-34082)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(40042-40052)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(40109-40119)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(34094-34104)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(40064-40074)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(40131-40141)"
     ],
     "$id": 19444,
     "$reviewed": {
@@ -2871,7 +2932,7 @@
     "de-DE": "Ihr Gerät verfügt über weniger als 4 GB Videospeicher. Es wird empfohlen, eine leichte CPU-Engine zu verwenden.",
     "fr-FR": "Votre appareil dispose de moins de 4 Go de mémoire vidéo. Il est recommandé d'utiliser un moteur CPU léger.",
     "ko-KR": "귀하의 장치에는 4GB 미만의 비디오 메모리가 있습니다. 가벼운 CPU 엔진을 사용하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34332-34360)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34354-34382)"],
     "$id": 30521,
     "$reviewed": {
       "ar-EG": "6f2bc8e0",
@@ -2895,7 +2956,7 @@
     "de-DE": "Cloud-basierte AI-Engine",
     "fr-FR": "Moteur IA cloud",
     "ko-KR": "클라우드 AI 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34535-34545)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34557-34567)"],
     "$id": 19445,
     "$reviewed": {
       "ar-EG": "7251a5b7",
@@ -2919,7 +2980,7 @@
     "de-DE": "Bitte wählen Sie den Cloud-Dienst aus und schließen Sie die Konfiguration ab.Die Engine schaltet automatisch um...",
     "fr-FR": "Veuillez sélectionner le service cloud et terminer la configuration, le moteur basculera automatiquement...",
     "ko-KR": "클라우드 서비스를 선택하고 구성을 완료하십시오,엔진이 자동으로 전환됩니다...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35580-35606)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35602-35628)"],
     "$id": 41013,
     "$reviewed": {
       "ar-EG": "aaca7c67",
@@ -2943,7 +3004,7 @@
     "de-DE": "Engine-Wechsel läuft (bereits über 3 Sekunden); Sie können weiter warten oder sofort abbrechen.",
     "fr-FR": "Le changement de moteur est en cours (attend plus de 3 secondes), vous pouvez continuer à attendre ou annuler immédiatement.",
     "ko-KR": "엔진 전환이 진행 중인 경우(3초 이상 대기 중) 계속 대기하거나 즉시 취소할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35630-35668)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35652-35690)"],
     "$id": 30523,
     "$reviewed": {
       "ar-EG": "568d9fce",
@@ -2967,7 +3028,7 @@
     "de-DE": "Schalter abbrechen und Originalmotor wiederherstellen",
     "fr-FR": "Annuler le changement et restaurer le moteur d'origine",
     "ko-KR": "전환을 취소하고 원래 엔진을 복원합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(36157-36171)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(36179-36193)"],
     "$id": 30524,
     "$reviewed": {
       "ar-EG": "222ca92d",
@@ -2991,7 +3052,7 @@
     "de-DE": "Modelldenkenmodus",
     "fr-FR": "Mode de pensée modèle",
     "ko-KR": "모델 사고 모드",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37625-37635)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37647-37657)"],
     "$id": 7738,
     "$reviewed": {
       "ar-EG": "c6a587a8",
@@ -3015,7 +3076,7 @@
     "de-DE": "Wird den Zeitverbrauch erhöhen",
     "fr-FR": "Augmentera la consommation de temps",
     "ko-KR": "시간 소모가 늘어나게 됩니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37846-37855)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37868-37877)"],
     "$id": 8286,
     "$reviewed": {
       "ar-EG": "e192b8e4",
@@ -3039,7 +3100,7 @@
     "de-DE": "Nach dem Einschalten können lokale und Cloud-Modelle in den Denkmodus wechseln, was möglicherweise die Qualität der KI-Analyse verbessert, aber auch die Reaktionszeit erheblich verlängert.",
     "fr-FR": "Après l'avoir activé, les modèles locaux et cloud sont autorisés à passer en mode réflexion, ce qui peut améliorer la qualité de l'analyse de l'IA, mais augmentera considérablement le temps de réponse.",
     "ko-KR": "이 기능을 켜면 로컬 및 클라우드 모델이 사고 모드를 시작할 수 있어 AI 분석 품질이 향상될 수 있지만 응답 시간이 크게 늘어납니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38080-38154)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38102-38176)"],
     "$id": 7850,
     "$reviewed": {
       "ar-EG": "efb66020",
@@ -3063,7 +3124,7 @@
     "de-DE": "Modelle mit dem Tag „Instruct“ werden nicht unterstützt.",
     "fr-FR": "Les modèles étiquetés Instruct ne sont pas pris en charge.",
     "ko-KR": "Instruct 태그가 지정된 모델은 지원되지 않습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38316-38339)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38338-38361)"],
     "$id": 7741,
     "$reviewed": {
       "ar-EG": "b4845c1e",
@@ -3087,7 +3148,7 @@
     "de-DE": "Lokaler Kommunikationsport",
     "fr-FR": "Port de communication local",
     "ko-KR": "로컬 통신 포트",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(41004-41014)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(41026-41036)"],
     "$id": 20107,
     "$reviewed": {
       "ar-EG": "af1a15ac",
@@ -3111,7 +3172,7 @@
     "de-DE": "Wird gestoppt ...",
     "fr-FR": "Arrêt en cours...",
     "ko-KR": "중지 중...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42228-42238)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42250-42260)"],
     "$id": 19446,
     "$reviewed": {
       "ar-EG": "e2cffb2b",
@@ -3135,7 +3196,7 @@
     "de-DE": "Service stoppen",
     "fr-FR": "Arrêter le service",
     "ko-KR": "서비스 중지",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42242-42250)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42264-42272)"],
     "$id": 19447,
     "$reviewed": {
       "ar-EG": "b257266c",
@@ -3160,8 +3221,8 @@
     "fr-FR": "Démarrage en cours...",
     "ko-KR": "시작 중...",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(43000-43010)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(52558-52568)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(43022-43032)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(52620-52630)"
     ],
     "$id": 20109,
     "$reviewed": {
@@ -3186,7 +3247,7 @@
     "de-DE": "Service starten",
     "fr-FR": "Démarrer le service",
     "ko-KR": "서비스 시작",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(43014-43022)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(43036-43044)"],
     "$id": 19448,
     "$reviewed": {
       "ar-EG": "ad9dc78b",
@@ -3211,8 +3272,8 @@
     "fr-FR": "Gérer les modèles dans le moteur Firefly AI",
     "ko-KR": "Firefly AI 엔진에서 모델 관리",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(43739-43755)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(45862-45878)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(43761-43777)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(45884-45900)"
     ],
     "$id": 30525,
     "$reviewed": {
@@ -3237,7 +3298,7 @@
     "de-DE": "Installieren Sie bei der ersten Verwendung bitte zuerst die Modelle und Laufzeitkomponenten",
     "fr-FR": "Lors de la première utilisation, veuillez d'abord installer les modèles et les composants d'exécution",
     "ko-KR": "처음 사용하는 경우 먼저 모델과 런타임 구성 요소를 설치해 주세요",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44657-44677)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44679-44699)"],
     "$id": 33320,
     "$reviewed": {
       "ar-EG": "faff11a3",
@@ -3261,7 +3322,7 @@
     "de-DE": "Bitte gehen Sie zur Firefly AI Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.",
     "fr-FR": "Veuillez vous rendre sur Firefly AI Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
     "ko-KR": "필요한 AI 모델과 컴퓨팅 구성요소를 다운로드하려면 Firefly AI Engine으로 이동하세요. 설치가 완료된 후 여기로 돌아오면 자동으로 준비됩니다. 데이터 개인 정보 보호를 위해 전체 프로세스는 로컬 및 오프라인으로 실행됩니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44839-44930)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44861-44952)"],
     "$id": 33321,
     "$reviewed": {
       "ar-EG": "24fe43c9",
@@ -3285,7 +3346,7 @@
     "de-DE": "Firefly AI-Engine wird geöffnet...",
     "fr-FR": "Ouverture du moteur Firefly AI...",
     "ko-KR": "Firefly AI 엔진을 여는 중...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45813-45830)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45835-45852)"],
     "$id": 33322,
     "$reviewed": {
       "ar-EG": "45cbf6fa",
@@ -3310,8 +3371,8 @@
     "fr-FR": "Modèles installés",
     "ko-KR": "설치된 모델",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(46127-46136)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(47679-47688)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(46149-46158)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(47741-47750)"
     ],
     "$id": 19453,
     "$reviewed": {
@@ -3337,8 +3398,8 @@
     "fr-FR": "Disponibles",
     "ko-KR": "개 사용 가능",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(46173-46180)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(47944-47951)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(46195-46202)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(48006-48013)"
     ],
     "$id": 19575,
     "$reviewed": {
@@ -3363,7 +3424,7 @@
     "de-DE": "Berechnungs-Engine",
     "fr-FR": "Moteur de calcul",
     "ko-KR": "컴퓨팅 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(46771-46779)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(46793-46801)"],
     "$id": 19450,
     "$reviewed": {
       "ar-EG": "03b3fc04",
@@ -3387,7 +3448,7 @@
     "de-DE": "Unbekannt",
     "fr-FR": "Inconnu",
     "ko-KR": "알려지지 않은",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47283-47289)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47345-47351)"],
     "$id": 10571,
     "$reviewed": {
       "ar-EG": "0ded3785",
@@ -3411,7 +3472,7 @@
     "de-DE": "Offline",
     "fr-FR": "Hors ligne",
     "ko-KR": "오프라인",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47325-47331)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47387-47393)"],
     "$id": 20113,
     "$reviewed": {
       "ar-EG": "46e8c49b",
@@ -3435,7 +3496,7 @@
     "de-DE": "Aktuelles Modell",
     "fr-FR": "Modèle actuel",
     "ko-KR": "현재 모델",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48449-48457)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48511-48519)"],
     "$id": 19576,
     "$reviewed": {
       "ar-EG": "dc2b3c73",
@@ -3459,7 +3520,7 @@
     "de-DE": "Engine-Status",
     "fr-FR": "État de santé du moteur",
     "ko-KR": "엔진 상태",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(49265-49275)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(49327-49337)"],
     "$id": 19454,
     "$reviewed": {
       "ar-EG": "5aa56da7",
@@ -3484,8 +3545,8 @@
     "fr-FR": "Le binaire du moteur est déployé",
     "ko-KR": "엔진 바이너리가 배포되었습니다",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(50902-50914)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(53161-53173)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(50964-50976)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(53223-53235)"
     ],
     "$id": 20118,
     "$reviewed": {
@@ -3510,7 +3571,7 @@
     "de-DE": "Die Engine-Binärdatei wird nicht erkannt und die Online-Analyse wird automatisch von der Suchmaschine durchgeführt.",
     "fr-FR": "Le binaire du moteur n'est pas détecté et l'analyse en ligne est automatiquement effectuée par le moteur de recherche.",
     "ko-KR": "엔진 바이너리가 감지되지 않으며 검색 엔진에서 자동으로 온라인 분석을 수행합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(50944-50973)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51006-51035)"],
     "$id": 28369,
     "$reviewed": {
       "ar-EG": "50575b04",
@@ -3534,7 +3595,7 @@
     "de-DE": "Firefly AI Engine ist nicht verbunden",
     "fr-FR": "Le moteur Firefly AI Folder n'est pas connecté",
     "ko-KR": "Firefly AI Folder 엔진이 연결되지 않았습니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51695-51708)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51757-51770)"],
     "$id": 19456,
     "$reviewed": {
       "ar-EG": "deb7cd6f",
@@ -3558,7 +3619,7 @@
     "de-DE": "Die Firefly AI Engine läuft derzeit nicht. Ein Klick auf die Schaltfläche unten startet die Engine automatisch und öffnet das Engine-Fenster.",
     "fr-FR": "Le moteur Firefly AI Folder n'est actuellement pas en cours d'exécution. Cliquez sur le bouton ci-dessous pour démarrer automatiquement le moteur et ouvrir la fenêtre du moteur.",
     "ko-KR": "Firefly AI Folder 엔진이 현재 실행되지 않습니다. 아래 버튼을 클릭하면 엔진이 자동으로 시작되고 엔진 창이 열립니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51893-51931)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51955-51993)"],
     "$id": 19457,
     "$reviewed": {
       "ar-EG": "7a35592e",
@@ -3582,7 +3643,7 @@
     "de-DE": "Engineprogramm \"Firefly AI Engine\" nicht erkannt. Bitte stellen Sie sicher, dass die App vollständig installiert ist, und versuchen Sie es erneut. Klicken Sie auf die Schaltfläche unten, um den Start erneut zu versuchen.",
     "fr-FR": "Aucun moteur IA Firefly AI Folder n’a été détecté. Veuillez vous assurer que l’installation de l’application est complète, puis réessayer. Cliquez sur le bouton ci-dessous pour tenter de nouveau de le démarrer.",
     "ko-KR": "Firefly AI 엔진 프로그램이 감지되지 않았습니다. 애플리케이션이 완전히 설치되었는지 확인한 후 다시 시도하십시오. 다시 시작하려면 아래 버튼을 클릭하세요.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51961-52036)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(52023-52098)"],
     "$id": 19458,
     "$reviewed": {
       "ar-EG": "4322136a",
@@ -3606,7 +3667,7 @@
     "de-DE": "\"Firefly AI Engine\" öffnen",
     "fr-FR": "Ouvrir le moteur IA Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 엔진 열기",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(52572-52584)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(52634-52646)"],
     "$id": 19459,
     "$reviewed": {
       "ar-EG": "dbe9378a",
@@ -3630,7 +3691,7 @@
     "de-DE": "Kein Engine-Binary erkannt",
     "fr-FR": "Binaire du moteur non détecté",
     "ko-KR": "엔진 바이너리가 감지되지 않았습니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(53203-53216)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(53265-53278)"],
     "$id": 19577,
     "$reviewed": {
       "ar-EG": "2fd20a54",
@@ -3654,7 +3715,7 @@
     "de-DE": "Suchmaschinen sagen automatisch die Wahrheit",
     "fr-FR": "Les moteurs de recherche disent automatiquement la vérité",
     "ko-KR": "검색 엔진은 자동으로 진실을 말해줍니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54014-54027)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54076-54089)"],
     "$id": 28370,
     "$reviewed": {
       "ar-EG": "b88a6f73",
@@ -3678,7 +3739,7 @@
     "de-DE": "Wenn die generative Engine (Firefox Engine oder Cloud) keine kontinuierliche Analyse durchführt oder nicht verbunden ist, wird die Analysepipeline stillschweigend auf den rein lokalen Kanal der Suchmaschine heruntergestuft, um sicherzustellen, dass Dateien weiterhin intelligente Benennungen und Tags ohne für den Benutzer sichtbare Fehler erhalten können.",
     "fr-FR": "Lorsque le moteur génératif (Firefox Engine ou cloud) ne parvient pas à analyser en continu ou n'est pas connecté, le pipeline d'analyse rétrograde silencieusement vers le canal purement local du moteur de recherche, garantissant que les fichiers peuvent toujours recevoir des noms et des balises intelligents sans échecs visibles par l'utilisateur.",
     "ko-KR": "생성 엔진(Firefox 엔진 또는 클라우드)이 지속적으로 분석에 실패하거나 연결되지 않은 경우 분석 파이프라인은 검색 엔진의 순수 로컬 채널로 자동으로 다운그레이드되어 사용자가 볼 수 있는 오류 없이 파일이 지능적인 이름 지정 및 태그를 계속 수신할 수 있도록 합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54181-54286)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54243-54348)"],
     "$id": 28371,
     "$reviewed": {
       "ar-EG": "46aba673",
@@ -3702,7 +3763,7 @@
     "de-DE": "Letzte Ausnahmen",
     "fr-FR": "Exceptions récentes",
     "ko-KR": "최근 예외",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54581-54589)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54643-54651)"],
     "$id": 20122,
     "$reviewed": {
       "ar-EG": "162d23ba",
@@ -3933,7 +3994,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -3951,10 +4011,10 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(28782-28788)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50537-50543)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51831-51837)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(10557-10563)",
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(3260-3266)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(20858-20864)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(31397-31403)",
       "src/renderer/components/settings/tts-settings.tsx(44823-44829)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(29142-29148)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(28345-28351)",
@@ -5386,7 +5446,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6172,7 +6231,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -8386,8 +8444,8 @@
     "ko-KR": "준비가 된",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(11281-11288)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20633-20640)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23877-23884)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20786-20793)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(24030-24037)",
       "src/renderer/components/settings/external-api-settings.tsx(22917-22924)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(14594-14601)"
     ],
@@ -9918,6 +9976,244 @@
       "ru-RU": "d54f910c"
     }
   },
+  "空间整理未能完成，请稍后重试": {
+    "en-US": "Space organization failed to complete, please try again later.",
+    "es-ES": "No se pudo completar la organización del espacio. Vuelve a intentarlo más tarde.",
+    "ar-EG": "فشل تنظيم الفضاء، يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "A organização do espaço não foi concluída. Tente novamente mais tarde.",
+    "ru-RU": "Не удалось завершить организацию пространства. Повторите попытку позже.",
+    "ja-JP": "スペースの整理が完了できませんでした。後でもう一度お試しください。",
+    "de-DE": "Die Raumorganisation konnte nicht abgeschlossen werden. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "L'organisation de l'espace n'a pas pu être terminée. Veuillez réessayer plus tard.",
+    "ko-KR": "우주 조직을 완료하지 못했습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/settings/storage-energy-settings.tsx(4210-4228)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(6687-6705)"
+    ],
+    "$id": 37678
+  },
+  "资料库处于修复状态，请先完成重启修复": {
+    "en-US": "The database is in repair state. Please complete the restart repair first.",
+    "es-ES": "La base de datos está en estado de reparación. Primero complete la reparación de reinicio.",
+    "ar-EG": "قاعدة البيانات في حالة إصلاح. يرجى إكمال إصلاح إعادة التشغيل أولاً.",
+    "pt-PT": "O banco de dados está em estado de reparo. Conclua primeiro o reparo de reinicialização.",
+    "ru-RU": "База данных находится в состоянии восстановления. Пожалуйста, сначала завершите перезапуск восстановления.",
+    "ja-JP": "データベースは修復状態です。まず再起動修復を完了してください。",
+    "de-DE": "Die Datenbank befindet sich im Reparaturzustand. Bitte schließen Sie zunächst die Neustart-Reparatur ab.",
+    "fr-FR": "La base de données est en état de réparation. Veuillez d'abord effectuer la réparation de redémarrage.",
+    "ko-KR": "데이터베이스가 복구 상태입니다. 먼저 재시작 복구를 완료하십시오.",
+    "$files": [
+      "src/renderer/components/settings/storage-energy-settings.tsx(5327-5349)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(5729-5751)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(7514-7536)"
+    ],
+    "$id": 37679
+  },
+  "资料库当前正忙，请等待现有任务完成后再试": {
+    "en-US": "The database is currently busy, please wait for existing tasks to complete before trying again",
+    "es-ES": "La base de datos está actualmente ocupada. Espere a que se completen las tareas existentes antes de volver a intentarlo.",
+    "ar-EG": "قاعدة البيانات مشغولة حاليًا، يرجى الانتظار حتى تكتمل المهام الموجودة قبل المحاولة مرة أخرى",
+    "pt-PT": "O banco de dados está ocupado no momento. Aguarde a conclusão das tarefas existentes antes de tentar novamente",
+    "ru-RU": "База данных в настоящее время занята. Прежде чем повторить попытку, дождитесь завершения существующих задач.",
+    "ja-JP": "データベースは現在ビジーです。既存のタスクが完了するまで待ってから再試行してください。",
+    "de-DE": "Die Datenbank ist derzeit ausgelastet. Bitte warten Sie, bis die vorhandenen Aufgaben abgeschlossen sind, bevor Sie es erneut versuchen",
+    "fr-FR": "La base de données est actuellement occupée, veuillez attendre que les tâches existantes soient terminées avant de réessayer",
+    "ko-KR": "데이터베이스가 현재 사용 중입니다. 다시 시도하기 전에 기존 작업이 완료될 때까지 기다리십시오.",
+    "$files": [
+      "src/renderer/components/settings/storage-energy-settings.tsx(5390-5414)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(7552-7576)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(8833-8857)"
+    ],
+    "$id": 37680
+  },
+  "资料库空间整理完成": {
+    "en-US": "Database space organization completed",
+    "es-ES": "Organización del espacio de la base de datos completada.",
+    "ar-EG": "اكتمل تنظيم مساحة قاعدة البيانات",
+    "pt-PT": "Organização do espaço do banco de dados concluída",
+    "ru-RU": "Организация пространства базы данных завершена",
+    "ja-JP": "データベーススペースの組織化が完了",
+    "de-DE": "Die Organisation des Datenbankspeicherplatzes ist abgeschlossen",
+    "fr-FR": "Organisation de l'espace base de données terminée",
+    "ko-KR": "데이터베이스 공간 정리 완료",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(5536-5549)"],
+    "$id": 37681
+  },
+  "当前有文件正在分析或整理，请稍后再试": {
+    "en-US": "There are files currently being analyzed or sorted, please try again later.",
+    "es-ES": "Actualmente hay archivos que se están analizando u ordenando. Vuelva a intentarlo más tarde.",
+    "ar-EG": "هناك ملفات قيد التحليل أو الفرز حاليًا، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "Há arquivos sendo analisados ​​ou classificados. Tente novamente mais tarde.",
+    "ru-RU": "В данный момент есть файлы, которые анализируются или сортируются. Повторите попытку позже.",
+    "ja-JP": "現在分析中または並べ替え中のファイルがあります。後でもう一度試してください。",
+    "de-DE": "Derzeit werden Dateien analysiert oder sortiert. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Des fichiers sont en cours d'analyse ou de tri, veuillez réessayer plus tard.",
+    "ko-KR": "현재 분석 또는 정렬 중인 파일이 있습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6069-6091)"],
+    "$id": 37682
+  },
+  "资料库空间刚刚整理过，暂时无需重复清理": {
+    "en-US": "The database space has just been sorted out, there is no need to clean it up again for the time being.",
+    "es-ES": "El espacio de la base de datos acaba de ser ordenado, no es necesario limpiarlo nuevamente por el momento.",
+    "ar-EG": "لقد تم فرز مساحة قاعدة البيانات للتو، وليست هناك حاجة لتنظيفها مرة أخرى في الوقت الحالي.",
+    "pt-PT": "O espaço do banco de dados acabou de ser resolvido, não há necessidade de limpá-lo novamente por enquanto.",
+    "ru-RU": "С пространством базы данных только что разобрались, очищать его еще раз нет необходимости.",
+    "ja-JP": "データベーススペースは整理されたばかりなので、当面は再度クリーンアップする必要はありません。",
+    "de-DE": "Der Datenbankplatz wurde gerade aussortiert, eine erneute Bereinigung ist vorerst nicht erforderlich.",
+    "fr-FR": "L'espace de la base de données vient d'être trié, il n'est pas nécessaire de le nettoyer à nouveau pour le moment.",
+    "ko-KR": "데이터베이스 공간이 방금 정리되었으므로 당분간 다시 정리할 필요가 없습니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6160-6183)"],
+    "$id": 37683
+  },
+  "当前磁盘可用空间不足，请先释放部分空间后再试": {
+    "en-US": "The current available disk space is insufficient. Please free up some space and try again.",
+    "es-ES": "El espacio en disco disponible actualmente es insuficiente. Libere espacio e inténtelo de nuevo.",
+    "ar-EG": "مساحة القرص المتوفرة حاليًا غير كافية. يرجى تحرير بعض المساحة والمحاولة مرة أخرى.",
+    "pt-PT": "O espaço em disco disponível atualmente é insuficiente. Libere espaço e tente novamente.",
+    "ru-RU": "Текущего доступного дискового пространства недостаточно. Пожалуйста, освободите место и повторите попытку.",
+    "ja-JP": "現在利用可能なディスク容量が不足しています。スペースを解放して、もう一度お試しください。",
+    "de-DE": "Der derzeit verfügbare Speicherplatz reicht nicht aus. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.",
+    "fr-FR": "L'espace disque disponible actuellement est insuffisant. Veuillez libérer de l'espace et réessayer.",
+    "ko-KR": "현재 사용 가능한 디스크 공간이 부족합니다. 여유 공간을 확보한 후 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6265-6291)"],
+    "$id": 37684
+  },
+  "资料库空间目前较为紧凑，暂无需整理": {
+    "en-US": "The database space is currently relatively compact and does not need to be organized for the time being.",
+    "es-ES": "El espacio de la base de datos es actualmente relativamente compacto y no es necesario organizarlo por el momento.",
+    "ar-EG": "مساحة قاعدة البيانات مضغوطة نسبيًا حاليًا ولا تحتاج إلى تنظيم في الوقت الحالي.",
+    "pt-PT": "O espaço do banco de dados é atualmente relativamente compacto e não precisa ser organizado por enquanto.",
+    "ru-RU": "Пространство базы данных в настоящее время относительно компактно и на данный момент не нуждается в организации.",
+    "ja-JP": "データベースのスペースは現在比較的コンパクトであるため、当面は整理する必要はありません。",
+    "de-DE": "Der Datenbankraum ist derzeit relativ kompakt und muss vorerst nicht organisiert werden.",
+    "fr-FR": "L'espace de la base de données est actuellement relativement compact et n'a pas besoin d'être organisé pour le moment.",
+    "ko-KR": "데이터베이스 공간은 현재 비교적 컴팩트하므로 당분간 정리할 필요가 없습니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6475-6496)"],
+    "$id": 37685
+  },
+  "资料库尚未完成初始化，请稍后再试": {
+    "en-US": "The database has not been initialized yet, please try again later.",
+    "es-ES": "La base de datos aún no se ha inicializado. Vuelva a intentarlo más tarde.",
+    "ar-EG": "لم تتم تهيئة قاعدة البيانات بعد، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "O banco de dados ainda não foi inicializado. Tente novamente mais tarde.",
+    "ru-RU": "База данных еще не инициализирована, повторите попытку позже.",
+    "ja-JP": "データベースはまだ初期化されていません。後でもう一度試してください。",
+    "de-DE": "Die Datenbank wurde noch nicht initialisiert. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "La base de données n'a pas encore été initialisée, veuillez réessayer plus tard.",
+    "ko-KR": "데이터베이스가 아직 초기화되지 않았습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/settings/storage-energy-settings.tsx(6570-6590)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(9407-9427)"
+    ],
+    "$id": 37686
+  },
+  "当前暂无需整理，请稍后再试": {
+    "en-US": "There is no need to sort it out at the moment, please try again later.",
+    "es-ES": "No es necesario solucionarlo en este momento; inténtalo de nuevo más tarde.",
+    "ar-EG": "ليست هناك حاجة لحل هذه المشكلة في الوقت الحالي، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "Não há necessidade de resolver o problema no momento, tente novamente mais tarde.",
+    "ru-RU": "На данный момент нет необходимости в этом разбираться, попробуйте еще раз позже.",
+    "ja-JP": "現時点では解決する必要はありません。後でもう一度お試しください。",
+    "de-DE": "Im Moment besteht keine Notwendigkeit, das Problem zu klären. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Il n'est pas nécessaire de régler ce problème pour le moment, veuillez réessayer plus tard.",
+    "ko-KR": "지금은 정리할 필요가 없습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6627-6644)"],
+    "$id": 37687
+  },
+  "健康检查未能完成，请稍后重试": {
+    "en-US": "The health check failed, please try again later",
+    "es-ES": "La verificación de estado falló. Vuelve a intentarlo más tarde.",
+    "ar-EG": "فشل التحقق من الصحة، يرجى المحاولة مرة أخرى في وقت لاحق",
+    "pt-PT": "A verificação de integridade falhou. Tente novamente mais tarde",
+    "ru-RU": "Проверка работоспособности не удалась. Повторите попытку позже.",
+    "ja-JP": "ヘルスチェックに失敗しました。後でもう一度お試しください。",
+    "de-DE": "Die Gesundheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
+    "fr-FR": "Le contrôle de santé a échoué, veuillez réessayer plus tard",
+    "ko-KR": "상태 확인에 실패했습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/settings/storage-energy-settings.tsx(7100-7118)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(9574-9592)"
+    ],
+    "$id": 37688
+  },
+  "资料库状态良好，未发现异常": {
+    "en-US": "The database is in good condition and no abnormalities are found.",
+    "es-ES": "La base de datos está en buenas condiciones y no se encuentran anomalías.",
+    "ar-EG": "قاعدة البيانات في حالة جيدة ولم يتم العثور على أي خلل.",
+    "pt-PT": "O banco de dados está em boas condições e nenhuma anormalidade foi encontrada.",
+    "ru-RU": "База данных находится в хорошем состоянии, никаких отклонений не обнаружено.",
+    "ja-JP": "データベースは良好な状態にあり、異常は見つかりません。",
+    "de-DE": "Die Datenbank ist in gutem Zustand und es wurden keine Auffälligkeiten festgestellt.",
+    "fr-FR": "La base de données est en bon état et aucune anomalie n'a été trouvée.",
+    "ko-KR": "데이터베이스 상태는 양호하며 이상이 발견되지 않았습니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8113-8130)"],
+    "$id": 37689
+  },
+  "搜索索引存在异常且自动整理暂未完成，请稍后重试或重启应用": {
+    "en-US": "There is an exception in the search index and automatic sorting has not been completed. Please try again later or restart the application.",
+    "es-ES": "Hay una excepción en el índice de búsqueda y no se ha completado la clasificación automática. Inténtelo de nuevo más tarde o reinicie la aplicación.",
+    "ar-EG": "يوجد استثناء في فهرس البحث ولم يكتمل الفرز التلقائي. يرجى المحاولة مرة أخرى لاحقًا أو إعادة تشغيل التطبيق.",
+    "pt-PT": "Há uma exceção no índice de pesquisa e a classificação automática não foi concluída. Tente novamente mais tarde ou reinicie o aplicativo.",
+    "ru-RU": "В индексе поиска имеется исключение и автоматическая сортировка не завершена. Пожалуйста, повторите попытку позже или перезапустите приложение.",
+    "ja-JP": "検索インデックスに例外があり、自動ソートが完了していません。後でもう一度試すか、アプリケーションを再起動してください。",
+    "de-DE": "Es liegt eine Ausnahme im Suchindex vor und die automatische Sortierung wurde nicht abgeschlossen. Bitte versuchen Sie es später noch einmal oder starten Sie die Anwendung neu.",
+    "fr-FR": "Il existe une exception dans l'index de recherche et le tri automatique n'est pas terminé. Veuillez réessayer plus tard ou redémarrer l'application.",
+    "ko-KR": "검색 인덱스에 예외가 있어 자동 정렬이 완료되지 않았습니다. 나중에 다시 시도하거나 애플리케이션을 다시 시작하세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8369-8401)"],
+    "$id": 37690
+  },
+  "搜索索引存在异常，已自动安排后台重新整理，不影响您的文件": {
+    "en-US": "There is an abnormality in the search index. Background rearrangement has been automatically arranged and will not affect your files.",
+    "es-ES": "Hay una anomalía en el índice de búsqueda. La reorganización del fondo se ha organizado automáticamente y no afectará a sus archivos.",
+    "ar-EG": "هناك خلل في فهرس البحث. تم ترتيب إعادة ترتيب الخلفية تلقائيًا ولن تؤثر على ملفاتك.",
+    "pt-PT": "Há uma anormalidade no índice de pesquisa. A reorganização do plano de fundo foi organizada automaticamente e não afetará seus arquivos.",
+    "ru-RU": "В индексе поиска обнаружена аномалия. Перестановка фона производится автоматически и не повлияет на ваши файлы.",
+    "ja-JP": "検索インデックスに異常があります。背景の再配置は自動的に行われるため、ファイルには影響しません。",
+    "de-DE": "Es liegt eine Anomalie im Suchindex vor. Die Neuanordnung des Hintergrunds wurde automatisch vorgenommen und hat keine Auswirkungen auf Ihre Dateien.",
+    "fr-FR": "Il y a une anomalie dans l'index de recherche. La réorganisation de l'arrière-plan a été automatiquement organisée et n'affectera pas vos fichiers.",
+    "ko-KR": "검색 색인에 이상이 있습니다. 배경 재배열은 자동으로 정렬되었으며 파일에 영향을 주지 않습니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8417-8449)"],
+    "$id": 37691
+  },
+  "检测到资料库数据异常，请按弹窗提示重启并完成修复": {
+    "en-US": "An abnormality in database data has been detected. Please follow the pop-up prompts to restart and complete the repair.",
+    "es-ES": "Se ha detectado una anomalía en los datos de la base de datos. Siga las indicaciones emergentes para reiniciar y completar la reparación.",
+    "ar-EG": "تم اكتشاف خلل في بيانات قاعدة البيانات. يرجى اتباع المطالبات المنبثقة لإعادة التشغيل وإكمال الإصلاح.",
+    "pt-PT": "Foi detectada uma anormalidade nos dados do banco de dados. Siga as instruções pop-up para reiniciar e concluir o reparo.",
+    "ru-RU": "Обнаружена аномалия в данных базы данных. Следуйте всплывающим подсказкам, чтобы перезагрузить компьютер и завершить восстановление.",
+    "ja-JP": "データベースのデータに異常を検出しました。ポップアップの指示に従って再起動し、修復を完了してください。",
+    "de-DE": "Es wurde eine Anomalie in den Datenbankdaten festgestellt. Bitte folgen Sie den Popup-Aufforderungen, um neu zu starten und die Reparatur abzuschließen.",
+    "fr-FR": "Une anomalie dans les données de la base de données a été détectée. Veuillez suivre les invites contextuelles pour redémarrer et terminer la réparation.",
+    "ko-KR": "데이터베이스 데이터에 이상이 감지되었습니다. 팝업 메시지에 따라 다시 시작하고 복구를 완료하세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8623-8651)"],
+    "$id": 37692
+  },
+  "资料库尚未完成初始化，已跳过本次检查": {
+    "en-US": "The database has not been initialized yet and this check has been skipped.",
+    "es-ES": "La base de datos aún no se ha inicializado y se ha omitido esta comprobación.",
+    "ar-EG": "لم تتم تهيئة قاعدة البيانات بعد وتم تخطي هذا الفحص.",
+    "pt-PT": "O banco de dados ainda não foi inicializado e esta verificação foi ignorada.",
+    "ru-RU": "База данных еще не инициализирована, и эта проверка пропущена.",
+    "ja-JP": "データベースはまだ初期化されていないため、このチェックはスキップされました。",
+    "de-DE": "Die Datenbank wurde noch nicht initialisiert und diese Prüfung wurde übersprungen.",
+    "fr-FR": "La base de données n'a pas encore été initialisée et cette vérification a été ignorée.",
+    "ko-KR": "데이터베이스가 아직 초기화되지 않았으므로 이 검사를 건너뛰었습니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9044-9066)"],
+    "$id": 37693
+  },
+  "资料库位置已切换，请重新发起检查": {
+    "en-US": "The database location has been switched, please re-initiate the check",
+    "es-ES": "La ubicación de la base de datos ha sido cambiada, reinicie la verificación",
+    "ar-EG": "تم تبديل موقع قاعدة البيانات، يرجى إعادة بدء التحقق",
+    "pt-PT": "A localização do banco de dados foi alterada, reinicie a verificação",
+    "ru-RU": "Расположение базы данных было изменено, повторите проверку.",
+    "ja-JP": "データベースの場所が切り替えられました。チェックを再度開始してください。",
+    "de-DE": "Der Datenbankstandort wurde geändert. Bitte starten Sie die Prüfung erneut",
+    "fr-FR": "L'emplacement de la base de données a été modifié, veuillez relancer la vérification",
+    "ko-KR": "데이터베이스 위치가 전환되었습니다. 확인을 다시 시작하십시오.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9245-9265)"],
+    "$id": 37694
+  },
   "已更新缩略图与语音缓存目录，新生成的文件将保存到新位置": {
     "en-US": "The thumbnail and voice cache directory have been updated, and the newly generated files will be saved to the new location",
     "es-ES": "Se han actualizado el directorio de miniaturas y caché de voz, y los archivos recién generados se guardarán en la nueva ubicación",
@@ -9928,7 +10224,7 @@
     "de-DE": "Das Miniaturbild- und Sprachcache-Verzeichnis wurde aktualisiert, und die neu generierten Dateien werden am neuen Speicherort gespeichert",
     "fr-FR": "La vignette et le répertoire de cache vocal ont été mis à jour et les fichiers nouvellement générés seront enregistrés au nouvel emplacement",
     "ko-KR": "썸네일 및 음성 캐시 디렉터리가 업데이트되었으며 새로 생성된 파일이 새 위치에 저장됩니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(4128-4159)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11062-11093)"],
     "$id": 38342,
     "$reviewed": {
       "ar-EG": "921b5240",
@@ -9952,7 +10248,7 @@
     "de-DE": "Das ausgewählte Verzeichnis ist nicht beschreibbar, bitte ersetzen Sie es durch einen anderen Ordner",
     "fr-FR": "Le répertoire sélectionné n'est pas accessible en écriture, veuillez le remplacer par un autre dossier",
     "ko-KR": "선택한 디렉터리가 쓰기 불가능하므로 다른 폴더로 바꾸십시오",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(4214-4235)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11148-11169)"],
     "$id": 38343,
     "$reviewed": {
       "ar-EG": "99725274",
@@ -9976,7 +10272,7 @@
     "de-DE": "Das Ändern des Verzeichnisses ist fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La modification du répertoire a échoué, veuillez réessayer plus tard",
     "ko-KR": "디렉터리 변경 실패,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(4305-4321)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11239-11255)"],
     "$id": 38344,
     "$reviewed": {
       "ar-EG": "7459eca5",
@@ -10000,7 +10296,7 @@
     "de-DE": "Wurde in das Standard-Cache-Verzeichnis wiederhergestellt",
     "fr-FR": "A été restauré dans le répertoire de cache par défaut",
     "ko-KR": "기본 캐시 디렉터리로 복원되었습니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(4794-4808)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11728-11742)"],
     "$id": 38345,
     "$reviewed": {
       "ar-EG": "60e4cea8",
@@ -10025,8 +10321,8 @@
     "fr-FR": "Impossible de restaurer le répertoire par défaut",
     "ko-KR": "기본 디렉터리 복원 실패",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(4865-4877)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(4947-4959)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(11799-11811)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(11881-11893)"
     ],
     "$id": 38346,
     "$reviewed": {
@@ -10051,7 +10347,7 @@
     "de-DE": "Der ausgewählte Pfad entspricht nicht den Anforderungen",
     "fr-FR": "Le chemin sélectionné ne répond pas aux exigences",
     "ko-KR": "선택한 경로가 요구 사항을 충족하지 않습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(5668-5681)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12602-12615)"],
     "$id": 38347,
     "$reviewed": {
       "ar-EG": "3e3f902f",
@@ -10075,7 +10371,7 @@
     "de-DE": "Migration des Plug-in-Verzeichnisses abgebrochen",
     "fr-FR": "Migration du répertoire de plug-ins annulée",
     "ko-KR": "플러그인 디렉터리 마이그레이션이 취소되었습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(6800-6813)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(13734-13747)"],
     "$id": 38348,
     "$reviewed": {
       "ar-EG": "366c1c26",
@@ -10099,7 +10395,7 @@
     "de-DE": "Das alte Plugin-Verzeichnis wurde bereinigt und {size} Speicherplatz freigegeben",
     "fr-FR": "L'ancien répertoire des plugins a été nettoyé, libérant {size} d'espace",
     "ko-KR": "이전 플러그인 디렉터리를 정리하여 {size} 공간을 확보했습니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(7116-7143)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14050-14077)"],
     "$id": 35498,
     "$reviewed": {
       "ar-EG": "1383782a",
@@ -10123,7 +10419,7 @@
     "de-DE": "Lagerung und Energieeinsparung",
     "fr-FR": "Stockage et économie d'énergie",
     "ko-KR": "저장과 에너지 절약",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(7666-7675)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14600-14609)"],
     "$id": 38349,
     "$reviewed": {
       "ar-EG": "ba4740a3",
@@ -10147,7 +10443,7 @@
     "de-DE": "Verwalten Sie den Speicherort des Modells und der Plug-Ins, das freigegebene Cache-Verzeichnis und die Energiesparstrategie im Leerlauf",
     "fr-FR": "Gérez l'emplacement de stockage du modèle et des plug - ins, le répertoire de cache partagé et la stratégie d'économie d'énergie en cas d'inactivité",
     "ko-KR": "유휴 상태일 때 모델 및 플러그인의 저장소 위치,공유 캐시 디렉터리 및 에너지 절약 전략을 관리합니다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(7748-7782)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14682-14716)"],
     "$id": 38350,
     "$reviewed": {
       "ar-EG": "54736928",
@@ -10171,7 +10467,7 @@
     "de-DE": "Aktivieren Sie intelligenten Schlaf, um Energie zu sparen",
     "fr-FR": "Activer le sommeil intelligent pour économiser de l'énergie",
     "ko-KR": "스마트 수면을 사용하여 에너지 절약",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8158-8170)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15092-15104)"],
     "$id": 38351,
     "$reviewed": {
       "ar-EG": "c651c4c5",
@@ -10195,7 +10491,7 @@
     "de-DE": "Nach dem Einschalten wird der Speicher automatisch freigegeben, wenn sich das Modul im Leerlauf befindet und der Speicher des Computers knapp ist, wodurch Energie für den Computer gespart wird. Es muss für kurze Zeit geladen werden, wenn die entsprechende Funktion zum ersten Mal verwendet wird, und es muss nicht auf die spätere Verwendung gewartet werden, nachdem es fertig ist.",
     "fr-FR": "Après la mise sous tension, la mémoire sera automatiquement libérée lorsque le module est inactif et que la mémoire de l'ordinateur est serrée, économisant de l'énergie pour l'ordinateur; il doit être chargé pendant une courte période lors de la première utilisation de la fonction correspondante, et il n'est pas nécessaire d'attendre une utilisation ultérieure une fois qu'il est prêt.",
     "ko-KR": "켠 후,모듈이 유휴 상태이고 컴퓨터의 메모리가 빡빡하여 컴퓨터의 에너지를 절약 할 때 메모리가 자동으로 해제됩니다.해당 기능을 처음으로 사용할 때 짧은 시간 동안로드해야하며 준비가 된 후 후속 사용을 기다릴 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8267-8347)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15201-15281)"],
     "$id": 38352,
     "$reviewed": {
       "ar-EG": "9bac8a44",
@@ -10219,7 +10515,7 @@
     "de-DE": "Plug-in- und Modellspeicherverzeichnis",
     "fr-FR": "Répertoire de stockage des plug-ins et des modèles",
     "ko-KR": "플러그인 및 모델 저장 디렉터리",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(8949-8959)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15883-15893)"],
     "$id": 38353,
     "$reviewed": {
       "ar-EG": "461a9400",
@@ -10243,7 +10539,7 @@
     "de-DE": "Ein lokaler Ordner, der KI-Gehirnmodelle und funktionale Erweiterungskomponenten speichert",
     "fr-FR": "Un dossier local qui stocke les modèles cérébraux d'IA et les composants d'expansion fonctionnelle",
     "ko-KR": "AI 두뇌 모델과 기능 확장 구성 요소를 저장하는 로컬 폴더",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9048-9075)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15982-16009)"],
     "$id": 38354,
     "$reviewed": {
       "ar-EG": "2dc45d94",
@@ -10267,7 +10563,7 @@
     "de-DE": "Der aktuelle Standard-Plug-In-Speicherpfad enthält chinesische Zeichen, die den stabilen Betrieb einiger KI-Modelle beeinträchtigen können. Es wird dringend empfohlen, auf ein rein englisches Festplattenverzeichnis zu wechseln.",
     "fr-FR": "Le chemin de stockage actuel du plug-in par défaut contient des caractères chinois, ce qui peut affecter le fonctionnement stable de certains modèles d'IA. Il est fortement recommandé de passer à un répertoire de disque en anglais pur.",
     "ko-KR": "현재 기본 플러그인 저장 경로에는 중국어 문자가 포함되어 있어 일부 AI 모델의 안정적인 작동에 영향을 미칠 수 있습니다. 순수 영어 디스크 디렉터리로 변경하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(9550-9621)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(16484-16555)"],
     "$id": 38355,
     "$reviewed": {
       "ar-EG": "4fa35589",
@@ -10291,7 +10587,7 @@
     "de-DE": "Das Plug-in-Verzeichnis wurde migriert und die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden.",
     "fr-FR": "Le répertoire du plug-in a été migré et le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire.",
     "ko-KR": "플러그인 디렉터리가 마이그레이션되었으며 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(10162-10189)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17096-17123)"],
     "$id": 38356,
     "$reviewed": {
       "ar-EG": "acc42d92",
@@ -10316,8 +10612,8 @@
     "fr-FR": "Redémarrer maintenant",
     "ko-KR": "지금 다시 시작",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(10451-10459)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(22355-22363)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(17385-17393)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(32894-32902)"
     ],
     "$id": 38357,
     "$reviewed": {
@@ -10342,7 +10638,7 @@
     "de-DE": "Plug-Ins und Modelldateien werden migriert...",
     "fr-FR": "Migration des plug-ins et des fichiers de modèle...",
     "ko-KR": "플러그인 및 모델 파일 마이그레이션 중...",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(11003-11021)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17937-17955)"],
     "$id": 38358,
     "$reviewed": {
       "ar-EG": "ed201e7c",
@@ -10367,7 +10663,7 @@
     "fr-FR": "Fichiers",
     "ko-KR": "파일",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(11282-11289)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(18216-18223)",
       "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27276-27283)"
     ],
     "$id": 38359,
@@ -10393,7 +10689,7 @@
     "de-DE": "Migration abbrechen",
     "fr-FR": "Annuler la migration",
     "ko-KR": "이전 취소",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12142-12150)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19076-19084)"],
     "$id": 38360,
     "$reviewed": {
       "ar-EG": "54bb0a19",
@@ -10418,8 +10714,8 @@
     "fr-FR": "Obtention d'informations sur l'annuaire...",
     "ko-KR": "디렉터리 정보를 가져오는 중...",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(12744-12759)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(15095-15110)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(19678-19693)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(22029-22044)"
     ],
     "$id": 38361,
     "$reviewed": {
@@ -10444,7 +10740,7 @@
     "de-DE": "Platz belegt",
     "fr-FR": "Espace occupé",
     "ko-KR": "점유 공간",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(12884-12893)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19818-19827)"],
     "$id": 38362,
     "$reviewed": {
       "ar-EG": "14bcf97c",
@@ -10469,8 +10765,8 @@
     "fr-FR": "Changer de répertoire",
     "ko-KR": "디렉토리 변경",
     "$files": [
-      "src/renderer/components/settings/storage-energy-settings.tsx(13510-13518)",
-      "src/renderer/components/settings/storage-energy-settings.tsx(16541-16549)"
+      "src/renderer/components/settings/storage-energy-settings.tsx(20444-20452)",
+      "src/renderer/components/settings/storage-energy-settings.tsx(23475-23483)"
     ],
     "$id": 38363,
     "$reviewed": {
@@ -10495,7 +10791,7 @@
     "de-DE": "Thumbnail- und Voice-Cache-Verzeichnis",
     "fr-FR": "Répertoire des vignettes et du cache vocal",
     "ko-KR": "썸네일 및 음성 캐시 디렉토리",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(13833-13847)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20767-20781)"],
     "$id": 38364,
     "$reviewed": {
       "ar-EG": "f59c85cf",
@@ -10519,7 +10815,7 @@
     "de-DE": "Speichern Sie die freigegebenen Miniaturbilder und das Sprachleseaudio aller Arbeitskataloge auf einheitliche Weise, und es ist keine Neugenerierung erforderlich, wenn Ordner gewechselt oder Arbeitsbereiche bereinigt werden. Es kann auf eine Festplatte mit mehr Speicherplatz geändert werden.",
     "fr-FR": "Stockez les images miniatures partagées et l'audio de lecture vocale de tous les catalogues de travail de manière unifiée, et il n'est pas nécessaire de les régénérer lors du changement de dossiers ou du nettoyage des zones de travail; il peut être remplacé par un disque avec plus d'espace.",
     "ko-KR": "통합 된 방식으로 모든 작업 카탈로그의 공유 썸네일 이미지 및 음성 읽기 오디오를 저장하고 폴더를 변경하거나 작업 영역을 정리할 때 다시 생성 할 필요가 없습니다;그것은 더 많은 공간을 가진 디스크로 변경 될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(13949-14025)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20883-20959)"],
     "$id": 38365,
     "$reviewed": {
       "ar-EG": "846aacd3",
@@ -10543,7 +10839,7 @@
     "de-DE": "Auf das von Ihnen festgelegte Verzeichnis kann derzeit nicht zugegriffen werden oder es kann nicht geschrieben werden. Es wurde vorübergehend in den temporären Systemordner geändert. Bitte überprüfen Sie die Festplattenverbindung oder wählen Sie das Verzeichnis erneut aus.",
     "fr-FR": "Le répertoire que vous avez défini est actuellement inaccessible ou ne peut pas être écrit. Il a été temporairement remplacé par le dossier temporaire du système. Veuillez vérifier la connexion du disque ou sélectionner à nouveau le répertoire.",
     "ko-KR": "현재 설정한 디렉터리에 액세스할 수 없거나 작성할 수 없습니다. 시스템 임시 폴더로 일시적으로 변경되었습니다. 디스크 연결을 확인하거나 디렉토리를 다시 선택하십시오.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(14387-14457)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21321-21391)"],
     "$id": 38366,
     "$reviewed": {
       "ar-EG": "584d09cd",
@@ -10567,7 +10863,7 @@
     "de-DE": "Derzeit wird ein benutzerdefinierter Speicherort verwendet, der generierte Cache im alten Verzeichnis wird nach dem Wechsel weiterhin automatisch wiederverwendet.",
     "fr-FR": "En utilisant actuellement un emplacement de sauvegarde personnalisé, le cache généré dans l'ancien répertoire sera toujours automatiquement réutilisé après le basculement.",
     "ko-KR": "현재 사용자 정의 저장 위치를 사용하여 이전 디렉토리에서 생성 된 캐시는 여전히 전환 후 자동으로 재사용됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15284-15320)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22218-22254)"],
     "$id": 38367,
     "$reviewed": {
       "ar-EG": "4f3aa5c1",
@@ -10591,7 +10887,7 @@
     "de-DE": "Derzeit wird das Standarddatenverzeichnis der Software verwendet, das global für alle Arbeitsverzeichnisse freigegeben ist.",
     "fr-FR": "Le répertoire de données par défaut du logiciel est actuellement utilisé, qui est partagé globalement dans tous les répertoires de travail.",
     "ko-KR": "현재 소프트웨어 기본 데이터 디렉토리가 사용되고 있으며,이는 모든 작업 디렉토리에서 전 세계적으로 공유됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(15342-15371)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22276-22305)"],
     "$id": 38368,
     "$reviewed": {
       "ar-EG": "9b193cc6",
@@ -10615,7 +10911,7 @@
     "de-DE": "Bereinigen Sie die Überreste des alten Plug-in-Verzeichnisses",
     "fr-FR": "Nettoyer les restes de l'ancien répertoire des plug-ins",
     "ko-KR": "이전 플러그인 디렉토리의 남은 부분을 정리합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17232-17245)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24166-24179)"],
     "$id": 38369,
     "$reviewed": {
       "ar-EG": "ab1bfded",
@@ -10639,7 +10935,7 @@
     "de-DE": "Alte Verzeichnisse, die von früheren Migrationen übrig geblieben sind, werden erkannt und können sicher bereinigt werden, um Speicherplatz freizugeben:",
     "fr-FR": "Les anciens répertoires laissés par les migrations précédentes sont détectés et peuvent être nettoyés en toute sécurité pour libérer de l'espace disque :",
     "ko-KR": "이전 마이그레이션에서 남은 오래된 디렉터리가 감지되고 안전하게 정리되어 디스크 공간을 확보할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(17372-17403)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24306-24337)"],
     "$id": 38370,
     "$reviewed": {
       "ar-EG": "7c320555",
@@ -10663,7 +10959,7 @@
     "de-DE": "Vernachlässigung",
     "fr-FR": "Négligence",
     "ko-KR": "소홀히 하다",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(18005-18011)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(24939-24945)"],
     "$id": 38371,
     "$reviewed": {
       "ar-EG": "7aace36e",
@@ -10687,7 +10983,7 @@
     "de-DE": "Jetzt aufräumen",
     "fr-FR": "Nettoyer maintenant",
     "ko-KR": "지금 청소하세요",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(18641-18649)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(25575-25583)"],
     "$id": 38372,
     "$reviewed": {
       "ar-EG": "05470dc6",
@@ -10701,6 +10997,97 @@
       "ru-RU": "223478fe"
     }
   },
+  "资料库空间与健康维护": {
+    "en-US": "Database space and health maintenance",
+    "es-ES": "Espacio de base de datos y mantenimiento de la salud.",
+    "ar-EG": "مساحة قاعدة البيانات والصيانة الصحية",
+    "pt-PT": "Espaço de banco de dados e manutenção de integridade",
+    "ru-RU": "Пространство базы данных и поддержание работоспособности",
+    "ja-JP": "データベーススペースと健全性の維持",
+    "de-DE": "Datenbankspeicherplatz und Gesundheitserhaltung",
+    "fr-FR": "Espace de base de données et maintenance de la santé",
+    "ko-KR": "데이터베이스 공간 및 상태 유지",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26003-26017)"],
+    "$id": 37695
+  },
+  "定期整理资料库空间或检查健康状态，让文件检索更顺畅。": {
+    "en-US": "Regularly organize the database space or check the health status to make file retrieval smoother.",
+    "es-ES": "Organice periódicamente el espacio de la base de datos o verifique el estado de salud para facilitar la recuperación de archivos.",
+    "ar-EG": "قم بتنظيم مساحة قاعدة البيانات بانتظام أو التحقق من الحالة الصحية لجعل استرجاع الملفات أكثر سلاسة.",
+    "pt-PT": "Organize regularmente o espaço do banco de dados ou verifique o status de integridade para tornar a recuperação de arquivos mais fácil.",
+    "ru-RU": "Регулярно организуйте пространство базы данных или проверяйте состояние ее работоспособности, чтобы облегчить поиск файлов.",
+    "ja-JP": "データベーススペースを定期的に整理したり、健全性状態をチェックしたりして、ファイルの取得をよりスムーズにします。",
+    "de-DE": "Organisieren Sie regelmäßig den Datenbankspeicherplatz oder überprüfen Sie den Gesundheitsstatus, um den Dateiabruf reibungsloser zu gestalten.",
+    "fr-FR": "Organisez régulièrement l'espace de la base de données ou vérifiez l'état de santé pour faciliter la récupération des fichiers.",
+    "ko-KR": "정기적으로 데이터베이스 공간을 정리하거나 상태를 확인하여 파일 검색을 원활하게 하세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26130-26160)"],
+    "$id": 37696
+  },
+  "清理并压缩资料库空间": {
+    "en-US": "Clean and compress database space",
+    "es-ES": "Limpiar y comprimir el espacio de la base de datos",
+    "ar-EG": "تنظيف وضغط مساحة قاعدة البيانات",
+    "pt-PT": "Limpe e comprima o espaço do banco de dados",
+    "ru-RU": "Очистить и сжать пространство базы данных",
+    "ja-JP": "データベーススペースをクリーンアップして圧縮する",
+    "de-DE": "Bereinigen und komprimieren Sie den Datenbankspeicher",
+    "fr-FR": "Nettoyer et compresser l'espace de la base de données",
+    "ko-KR": "데이터베이스 공간 정리 및 압축",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(26802-26816)"],
+    "$id": 37697
+  },
+  "正在检查健康状态...": {
+    "en-US": "Checking health status...",
+    "es-ES": "Comprobando estado de salud...",
+    "ar-EG": "التحقق من الحالة الصحية...",
+    "pt-PT": "Verificando o estado de saúde...",
+    "ru-RU": "Проверка состояния здоровья...",
+    "ja-JP": "健康状態をチェックしています...",
+    "de-DE": "Gesundheitszustand prüfen...",
+    "fr-FR": "Vérification de l'état de santé...",
+    "ko-KR": "건강상태를 확인하는 중...",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27443-27458)"],
+    "$id": 37698
+  },
+  "检查资料库健康状态": {
+    "en-US": "Check database health status",
+    "es-ES": "Verificar el estado de salud de la base de datos",
+    "ar-EG": "التحقق من الحالة الصحية لقاعدة البيانات",
+    "pt-PT": "Verifique o status de integridade do banco de dados",
+    "ru-RU": "Проверьте состояние работоспособности базы данных",
+    "ja-JP": "データベースの健全性ステータスを確認する",
+    "de-DE": "Überprüfen Sie den Gesundheitsstatus der Datenbank",
+    "fr-FR": "Vérifier l'état de santé de la base de données",
+    "ko-KR": "데이터베이스 상태 확인",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(27462-27475)"],
+    "$id": 37699
+  },
+  "正在整理空间，请暂时不要关闭应用": {
+    "en-US": "Space is being organized, please do not close the app yet",
+    "es-ES": "Se está organizando el espacio, no cierres la aplicación todavía.",
+    "ar-EG": "يتم تنظيم المساحة، يرجى عدم إغلاق التطبيق بعد",
+    "pt-PT": "O espaço está sendo organizado, por favor não feche o aplicativo ainda",
+    "ru-RU": "Пространство организуется, пожалуйста, пока не закрывайте приложение",
+    "ja-JP": "スペースを整理中です。まだアプリを閉じないでください",
+    "de-DE": "Der Platz wird gerade organisiert, bitte schließen Sie die App noch nicht",
+    "fr-FR": "L'espace est en cours d'organisation, merci de ne pas fermer l'application pour l'instant",
+    "ko-KR": "공간을 정리하는 중입니다. 아직 앱을 닫지 마세요.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(28993-29013)"],
+    "$id": 37700
+  },
+  "整理完成后将自动恢复操作，请耐心等待。": {
+    "en-US": "The operation will be automatically resumed after the sorting is completed, please wait patiently.",
+    "es-ES": "La operación se reanudará automáticamente una vez completada la clasificación. Espere pacientemente.",
+    "ar-EG": "سيتم استئناف العملية تلقائيًا بعد اكتمال الفرز، يرجى الانتظار بصبر.",
+    "pt-PT": "A operação será retomada automaticamente após a conclusão da classificação, aguarde pacientemente.",
+    "ru-RU": "Операция будет автоматически возобновлена ​​после завершения сортировки, пожалуйста, подождите терпеливо.",
+    "ja-JP": "仕分けが完了すると自動的に動作が再開されますので、そのままお待ちください。",
+    "de-DE": "Der Vorgang wird nach Abschluss der Sortierung automatisch fortgesetzt. Bitte warten Sie geduldig.",
+    "fr-FR": "L'opération reprendra automatiquement une fois le tri terminé, veuillez patienter.",
+    "ko-KR": "정렬이 완료되면 작업이 자동으로 재개되므로 기다려 주시기 바랍니다.",
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29147-29170)"],
+    "$id": 37701
+  },
   "确认迁移插件存储目录": {
     "en-US": "Confirm the migration plug-in storage directory",
     "es-ES": "Confirme el directorio de almacenamiento del complemento de migración",
@@ -10711,7 +11098,7 @@
     "de-DE": "Bestätigen Sie das Speicherverzeichnis des Migrations-Plug-Ins",
     "fr-FR": "Confirmez le répertoire de stockage du plug-in de migration",
     "ko-KR": "마이그레이션 플러그인 저장소 디렉터리 확인",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19122-19136)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29661-29675)"],
     "$id": 38373,
     "$reviewed": {
       "ar-EG": "0ec6d5b1",
@@ -10735,7 +11122,7 @@
     "de-DE": "Vorhandene Plug-in- und Modelldaten werden sicher in das neue Verzeichnis kopiert. Während der Migration bleiben die ursprünglichen Verzeichnisressourcen schreibgeschützt.",
     "fr-FR": "Les données de plug-in et de modèle existantes seront copiées en toute sécurité dans le nouveau répertoire. Pendant la migration, les ressources du répertoire d'origine restent protégées en lecture seule.",
     "ko-KR": "기존 플러그인 및 모델 데이터는 새 디렉터리에 안전하게 복사됩니다. 마이그레이션 중에 원래 디렉터리 리소스는 읽기 전용으로 보호된 상태로 유지됩니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19326-19390)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(29865-29929)"],
     "$id": 38374,
     "$reviewed": {
       "ar-EG": "a4c112f4",
@@ -10759,7 +11146,7 @@
     "de-DE": "Neuer Speicherpfad",
     "fr-FR": "Nouveau chemin de stockage",
     "ko-KR": "새로운 저장 경로",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19642-19651)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30181-30190)"],
     "$id": 38375,
     "$reviewed": {
       "ar-EG": "a0e24bf0",
@@ -10783,7 +11170,7 @@
     "de-DE": "Verfügbarer Speicherplatz auf der Zielfestplatte",
     "fr-FR": "Espace disponible sur le disque cible",
     "ko-KR": "대상 디스크 사용 가능 공간",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(19981-19992)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30520-30531)"],
     "$id": 38376,
     "$reviewed": {
       "ar-EG": "13c612cc",
@@ -10807,7 +11194,7 @@
     "de-DE": "Geschätzte zu migrierende Größe",
     "fr-FR": "Taille estimée à migrer",
     "ko-KR": "마이그레이션할 예상 크기",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20247-20258)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(30786-30797)"],
     "$id": 38377,
     "$reviewed": {
       "ar-EG": "e0660da1",
@@ -10831,7 +11218,7 @@
     "de-DE": "Nach Abschluss der Migration muss die Software neu gestartet werden, um die Modelle und Plug-Ins offiziell am neuen Speicherort zu laden.",
     "fr-FR": "Une fois la migration terminée, le logiciel doit être redémarré pour charger officiellement les modèles et les plug-ins dans le nouvel emplacement.",
     "ko-KR": "마이그레이션이 완료된 후 모델과 플러그인을 새 위치에 공식적으로 로드하려면 소프트웨어를 다시 시작해야 합니다.",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(20534-20563)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31073-31102)"],
     "$id": 38378,
     "$reviewed": {
       "ar-EG": "206150be",
@@ -10855,7 +11242,7 @@
     "de-DE": "Starten Sie die Migration",
     "fr-FR": "Démarrer la migration",
     "ko-KR": "마이그레이션 시작",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21131-21139)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(31670-31678)"],
     "$id": 38379,
     "$reviewed": {
       "ar-EG": "0c1647a9",
@@ -10879,7 +11266,7 @@
     "de-DE": "Die Migration des Plug-in-Verzeichnisses ist abgeschlossen",
     "fr-FR": "Migration du répertoire des plug-ins terminée",
     "ko-KR": "플러그인 디렉토리 마이그레이션 완료",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21628-21640)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32167-32179)"],
     "$id": 38380,
     "$reviewed": {
       "ar-EG": "67528ce0",
@@ -10903,7 +11290,7 @@
     "de-DE": "Das Plugin und das Modell wurden erfolgreich an den neuen Speicherort kopiert. Die Software muss neu gestartet werden, um die neuen Verzeichnisressourcen zu laden. Möchten Sie jetzt neu starten?",
     "fr-FR": "Le plugin et le modèle ont été copiés avec succès vers le nouvel emplacement. Le logiciel doit être redémarré pour charger les nouvelles ressources du répertoire. Voulez-vous redémarrer maintenant ?",
     "ko-KR": "플러그인과 모델이 새 위치에 성공적으로 복사되었습니다. 새 디렉터리 리소스를 로드하려면 소프트웨어를 다시 시작해야 합니다. 지금 다시 시작하시겠습니까?",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(21778-21820)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32317-32359)"],
     "$id": 38381,
     "$reviewed": {
       "ar-EG": "4fa2d611",
@@ -10927,7 +11314,7 @@
     "de-DE": "Später neu starten",
     "fr-FR": "Redémarrer plus tard",
     "ko-KR": "나중에 다시 시작",
-    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(22064-22072)"],
+    "$files": ["src/renderer/components/settings/storage-energy-settings.tsx(32603-32611)"],
     "$id": 38382,
     "$reviewed": {
       "ar-EG": "e1a58aae",
@@ -11586,7 +11973,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -12114,7 +12500,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -12355,7 +12740,7 @@
     "fr-FR": "Identification des unités minimales",
     "ko-KR": "최소 단위 식별",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16798-16808)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16951-16961)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(17733-17743)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(3102-3112)"
     ],
@@ -14857,7 +15242,7 @@
     "de-DE": "Verzeichniswartung und sicheres Zurücksetzen",
     "fr-FR": "Maintenance de l'annuaire et réinitialisation sécurisée",
     "ko-KR": "디렉터리 유지 관리 및 보안 재설정",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16075-16088)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16228-16241)"],
     "$id": 23129,
     "$reviewed": {
       "ar-EG": "f0be54bd",
@@ -14881,7 +15266,7 @@
     "de-DE": "Wiederholungsassistent und zweistufiger sicherer Reset",
     "fr-FR": "Réexécution de l'assistant et réinitialisation sécurisée en deux étapes",
     "ko-KR": "마법사 재실행 및 2단계 안전 재설정",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16141-16159)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16294-16312)"],
     "$id": 23130,
     "$reviewed": {
       "ar-EG": "49159955",
@@ -14906,7 +15291,7 @@
     "fr-FR": "Audit de configuration",
     "ko-KR": "구성 감사",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16220-16228)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16373-16381)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(23996-24004)"
     ],
     "$id": 33028,
@@ -14932,7 +15317,7 @@
     "de-DE": "Effektiver Vergleich und schnelle Positionierung aller Parameter",
     "fr-FR": "Comparaison efficace et positionnement rapide de tous les paramètres",
     "ko-KR": "모든 매개변수의 효과적인 비교 그리고 빠른 포지셔닝",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16280-16297)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16433-16450)"],
     "$id": 33029,
     "$reviewed": {
       "ar-EG": "69e67554",
@@ -14957,7 +15342,7 @@
     "fr-FR": "Moteur de recherche",
     "ko-KR": "검색 엔진",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16361-16370)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16514-16523)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(17086-17095)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(2936-2945)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/rule-confirmation-step.tsx(6204-6213)"
@@ -14985,7 +15370,7 @@
     "de-DE": "Analysemodus und Extraktion von Videobildschirmen",
     "fr-FR": "Mode d'analyse et extraction d'écran vidéo",
     "ko-KR": "분석 모드 및 비디오 화면 추출",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16416-16431)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16569-16584)"],
     "$id": 38396,
     "$reviewed": {
       "ar-EG": "5a24718c",
@@ -15010,7 +15395,7 @@
     "fr-FR": "Extraction du contenu du fichier",
     "ko-KR": "파일 콘텐츠 추출",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16498-16508)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16651-16661)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(8268-8278)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(2991-3001)"
     ],
@@ -15037,7 +15422,7 @@
     "de-DE": "Textextraktion Klarheit und Homepage-Titelbild",
     "fr-FR": "Clarté de l'extraction de texte et image de couverture de la page d'accueil",
     "ko-KR": "텍스트 추출 선명도 및 홈페이지 표지 이미지",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16566-16583)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16719-16736)"],
     "$id": 38397,
     "$reviewed": {
       "ar-EG": "6da01091",
@@ -15061,7 +15446,7 @@
     "de-DE": "Eingabeaufforderungen für intelligente Generierung von Qualitätsbewertungen und Labels",
     "fr-FR": "Prompts pour le score de qualité et la génération intelligente d'étiquettes",
     "ko-KR": "품질 점수 및 태그 스마트 생성 프롬프트",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16715-16733)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16868-16886)"],
     "$id": 34993,
     "$reviewed": {
       "ar-EG": "f0af6e23",
@@ -15085,7 +15470,7 @@
     "de-DE": "Projekt-, Album- oder Seriendateien als Ganzes erkennen (kann globale Einstellungen überschreiben)",
     "fr-FR": "Reconnaître les fichiers de projet, d'album ou de série dans leur ensemble (peut remplacer les paramètres globaux)",
     "ko-KR": "프로젝트, 앨범 또는 시리즈 파일을 전체 단위로 인식합니다(전체 설정을 재정의할 수 있음)",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16862-16894)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17015-17047)"],
     "$id": 36046,
     "$reviewed": {
       "ar-EG": "5e15548f",
@@ -15110,7 +15495,7 @@
     "fr-FR": "Configuration du plug-in d'annuaire",
     "ko-KR": "디렉토리 플러그인 구성",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(16960-16970)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17113-17123)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(3157-3167)"
     ],
     "$id": 38398,
@@ -15136,7 +15521,7 @@
     "de-DE": "Komponenten wie Sprachdiktat und sensible Bilderkennung getrennt nach dem aktuellen Verzeichnis umschalten",
     "fr-FR": "Commutez séparément les composants tels que la dictée vocale et la reconnaissance d'image sensible en fonction du répertoire actuel",
     "ko-KR": "현재 디렉토리에 따라 음성 받아쓰기 및 민감한 이미지 인식과 같은 구성 요소를 별도로 전환합니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17021-17047)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17174-17200)"],
     "$id": 38399,
     "$reviewed": {
       "ar-EG": "593c90c1",
@@ -15160,7 +15545,7 @@
     "de-DE": "Zu ergänzende Analysedatei",
     "fr-FR": "Dossier d'analyse à compléter",
     "ko-KR": "보충 할 분석 파일",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17112-17122)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17265-17275)"],
     "$id": 39829,
     "$reviewed": {
       "ar-EG": "eb7ef0c4",
@@ -15184,7 +15569,7 @@
     "de-DE": "Verwalten Sie lange Video-Leerlauf-Abschluss- und Umweltwiederherstellungsaufgaben, die abgeschlossen werden müssen",
     "fr-FR": "Gérer les longues tâches d'achèvement des vidéos inactives et de récupération de l'environnement à effectuer",
     "ko-KR": "긴 비디오 유휴 완료 및 완료 할 환경 복구 작업 관리",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17179-17201)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17332-17354)"],
     "$id": 39830,
     "$reviewed": {
       "ar-EG": "7d1dea19",
@@ -15209,7 +15594,7 @@
     "fr-FR": "Admission de fichiers et exclusion d’inclusion",
     "ko-KR": "파일 허용 및 포함 제외",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17262-17275)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17415-17428)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(3207-3220)"
     ],
     "$id": 26560,
@@ -15235,7 +15620,7 @@
     "de-DE": "Einschlussregeln und Ausschlussregeln können gleichzeitig gesetzt werden und überlagert wirken.",
     "fr-FR": "Les règles d'inclusion et les règles d'exclusion peuvent être définies en même temps et prendre effet de manière superposée.",
     "ko-KR": "포함 규칙과 제외 규칙을 동시에 설정하여 중첩하여 적용할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17323-17346)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(17476-17499)"],
     "$id": 31679,
     "$reviewed": {
       "ar-EG": "e1edf5d8",
@@ -15260,7 +15645,7 @@
     "fr-FR": "Assistant de flux de travail du répertoire de travail",
     "ko-KR": "작업 디렉터리 워크플로 마법사",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(19849-19862)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20002-20015)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1124-1137)"
     ],
     "$id": 31702,
@@ -15287,8 +15672,8 @@
     "fr-FR": "Flux de travail indépendant",
     "ko-KR": "바인딩되지 않은 워크플로",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20444-20454)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23678-23688)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20597-20607)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23831-23841)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(16878-16888)"
     ],
     "$id": 32287,
@@ -15315,7 +15700,7 @@
     "fr-FR": "Sélectionnez le flux de travail",
     "ko-KR": "워크플로 선택",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(21696-21705)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(21849-21858)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1964-1973)"
     ],
     "$id": 31451,
@@ -15342,7 +15727,7 @@
     "fr-FR": "Inclure et exclure la confirmation de règle",
     "ko-KR": "규칙 확인 포함 및 제외",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(22324-22337)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(22477-22490)",
       "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(2534-2547)"
     ],
     "$id": 31452,
@@ -15368,7 +15753,7 @@
     "de-DE": "Arbeitsverzeichniseinstellungen",
     "fr-FR": "Paramètres du répertoire de travail",
     "ko-KR": "작업 디렉터리 설정",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23009-23019)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23162-23172)"],
     "$id": 23131,
     "$reviewed": {
       "ar-EG": "aac3dd19",
@@ -15392,7 +15777,7 @@
     "de-DE": "Wirkt unabhängig für das aktuell ausgewählte Arbeitsverzeichnis",
     "fr-FR": "Efficace indépendamment pour le répertoire de travail actuellement sélectionné",
     "ko-KR": "현재 선택된 작업 디렉터리에 대해 독립적으로 적용됩니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(24174-24192)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(24327-24345)"],
     "$id": 23133,
     "$reviewed": {
       "ar-EG": "81bef670",
@@ -15416,7 +15801,7 @@
     "de-DE": "Gebundener Workflow",
     "fr-FR": "Flux de travail lié",
     "ko-KR": "바운드 워크플로우",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(24885-24895)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25038-25048)"],
     "$id": 38400,
     "$reviewed": {
       "ar-EG": "b4cf2089",
@@ -15440,7 +15825,7 @@
     "de-DE": "Ungebundener Workflow (allgemeine Konfiguration)",
     "fr-FR": "Flux de travail non lié (configuration commune)",
     "ko-KR": "언바운드 워크플로(공통 구성)",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25109-25125)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25262-25278)"],
     "$id": 38401,
     "$reviewed": {
       "ar-EG": "e748bca2",
@@ -15464,7 +15849,7 @@
     "de-DE": "Klicken Sie hier, um alle Parameter im Konfigurationsaudit anzuzeigen",
     "fr-FR": "Cliquez pour afficher tous les paramètres dans l'audit de configuration",
     "ko-KR": "구성 감사에서 모든 매개 변수를 보려면 클릭합니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25393-25411)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25546-25564)"],
     "$id": 33030,
     "$reviewed": {
       "ar-EG": "b6157365",
@@ -15489,7 +15874,7 @@
     "fr-FR": "Configuration par défaut",
     "ko-KR": "기본 구성",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25790-25798)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(25943-25951)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(17498-17506)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(8683-8691)"
     ],
@@ -15516,7 +15901,7 @@
     "de-DE": "Klicken Sie hier, um die benutzerdefinierten Elemente im Konfigurations-Audit anzuzeigen",
     "fr-FR": "Cliquez pour afficher les éléments personnalisés dans l'audit de configuration",
     "ko-KR": "구성 감사에서 사용자 지정된 항목을 보려면 클릭합니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(26193-26212)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(26346-26365)"],
     "$id": 33031,
     "$reviewed": {
       "ar-EG": "93cc5266",
@@ -15540,7 +15925,7 @@
     "de-DE": "Klicken Sie hier, um eingeschränkte Downgrade-Elemente in der Konfigurationsüberwachung anzuzeigen",
     "fr-FR": "Cliquez pour afficher les éléments de rétrogradation restreints dans l'audit de configuration",
     "ko-KR": "구성 감사에서 제한된 다운그레이드 항목을 보려면 클릭합니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(27022-27041)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(27175-27194)"],
     "$id": 33032,
     "$reviewed": {
       "ar-EG": "fbff3d60",
@@ -15564,7 +15949,7 @@
     "de-DE": "Automatische Herabstufung der Umgebung",
     "fr-FR": "Déclassement automatique de l'environnement",
     "ko-KR": "환경 자동 다운 그레이드",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(27391-27401)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(27544-27554)"],
     "$id": 38405,
     "$reviewed": {
       "ar-EG": "04499fdf",
@@ -15589,7 +15974,7 @@
     "fr-FR": "La configuration par défaut du workflow a été restaurée",
     "ko-KR": "워크플로의 기본 구성이 복원되었습니다",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28323-28337)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28476-28490)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(21132-21146)"
     ],
     "$id": 38406,
@@ -15616,7 +16001,7 @@
     "fr-FR": "Les paramètres globaux ont été restaurés",
     "ko-KR": "전역 설정이 복원되었습니다",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28341-28354)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28494-28507)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(21150-21163)"
     ],
     "$id": 33033,
@@ -15643,8 +16028,8 @@
     "fr-FR": "Échec de la restauration de la configuration par défaut",
     "ko-KR": "기본 구성을 복원하지 못했습니다.",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28596-28608)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28865-28877)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(28749-28761)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29018-29030)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(21056-21068)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(21350-21362)"
     ],
@@ -15672,7 +16057,7 @@
     "fr-FR": "Suivez les paramètres globaux",
     "ko-KR": "전역 설정을 따릅니다",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29064-29074)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29217-29227)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(18739-18749)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38266-38276)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(9924-9934)",
@@ -15705,7 +16090,7 @@
     "de-DE": "Es wurde noch kein Arbeitsverzeichnis hinzugefügt. Bitte fügen Sie zunächst ein Arbeitsverzeichnis auf der Hauptschnittstelle hinzu.",
     "fr-FR": "Aucun répertoire de travail n'a encore été ajouté. Veuillez d'abord ajouter un répertoire de travail sur l'interface principale.",
     "ko-KR": "아직 작업 디렉터리가 추가되지 않았습니다. 먼저 기본 인터페이스에 작업 디렉터리를 추가하세요.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29425-29453)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29578-29606)"],
     "$id": 23136,
     "$reviewed": {
       "ar-EG": "c7231881",
@@ -15729,7 +16114,7 @@
     "de-DE": "Die Workflow-Konfiguration wurde geändert und die ursprünglichen benutzerdefinierten Parameter wurden zurückgesetzt",
     "fr-FR": "La configuration du flux de travail a été modifiée et les paramètres personnalisés d'origine ont été réinitialisés",
     "ko-KR": "워크플로 구성이 전환되었으며 원래 사용자 지정 매개 변수가 재설정되었습니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(31942-31965)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32095-32118)"],
     "$id": 38411,
     "$reviewed": {
       "ar-EG": "670fa45a",
@@ -15754,7 +16139,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "복원",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32075-32081)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32228-32234)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(10823-10829)"
     ],
     "$id": 38412,
@@ -15780,7 +16165,7 @@
     "de-DE": "Die Workflow- und Parameterkonfiguration vor der Umstellung wurde wiederhergestellt",
     "fr-FR": "Le workflow et la configuration des paramètres avant le basculement ont été restaurés",
     "ko-KR": "전환 전의 워크플로 및 매개 변수 구성이 복원되었습니다",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(32987-33006)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33140-33159)"],
     "$id": 38413,
     "$reviewed": {
       "ar-EG": "72877e5a",
@@ -15805,8 +16190,8 @@
     "fr-FR": "Échec de l'annulation",
     "ko-KR": "취소 실패",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33240-33248)",
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33536-33544)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33393-33401)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(33689-33697)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(11391-11399)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(11637-11645)"
     ],
@@ -15834,7 +16219,7 @@
     "fr-FR": "Échec de l'enregistrement de la configuration du plug-in de répertoire",
     "ko-KR": "디렉터리 플러그인 구성을 저장하지 못했습니다.",
     "$files": [
-      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(47628-47642)",
+      "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(48922-48936)",
       "src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(4935-4949)",
       "src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(5750-5764)"
     ],
@@ -15861,7 +16246,7 @@
     "de-DE": "Die Zulassungs- und Aufnahmeregeln für Dateien wurden geändert",
     "fr-FR": "Les règles d'admission et d'inclusion des dossiers ont été modifiées",
     "ko-KR": "파일 허용 및 포함 규칙이 수정되었습니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49485-49501)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50779-50795)"],
     "$id": 32078,
     "$reviewed": {
       "ar-EG": "980043f4",
@@ -15885,7 +16270,7 @@
     "de-DE": "Die Regeln für den Dateizugriff und die Aufnahme wurden geändert. Möchten Sie sie retten?",
     "fr-FR": "Les règles d'accès et d'inclusion des fichiers ont été modifiées. Voulez-vous les sauvegarder ?",
     "ko-KR": "파일 액세스 및 포함 규칙이 수정되었습니다. 저장하시겠습니까?",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49796-49818)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51090-51112)"],
     "$id": 32079,
     "$reviewed": {
       "ar-EG": "3f372f7d",
@@ -15909,7 +16294,7 @@
     "de-DE": "Die Dateizulassungs- und -einschlussregeln für das aktuelle Arbeitsverzeichnis wurden geändert, aber nicht gespeichert. Wenn Sie nicht speichern, gehen alle gerade vorgenommenen Änderungen verloren.",
     "fr-FR": "Les règles d'admission et d'inclusion des fichiers pour le répertoire de travail actuel ont été modifiées mais n'ont pas été enregistrées. Si vous n'enregistrez pas, toutes les modifications que vous venez d'effectuer seront perdues.",
     "ko-KR": "현재 작업 디렉토리에 대한 파일 허용 및 포함 규칙이 변경되었지만 저장되지 않았습니다. 저장하지 않으면 방금 변경한 모든 내용이 손실됩니다.",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(49887-49960)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51181-51254)"],
     "$id": 32080,
     "$reviewed": {
       "ar-EG": "2e1bb7db",
@@ -15933,7 +16318,7 @@
     "de-DE": "Sparen Sie nicht",
     "fr-FR": "Ne sauvegardez pas",
     "ko-KR": "저장하지 않음",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(50944-50951)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(52238-52245)"],
     "$id": 32081,
     "$reviewed": {
       "ar-EG": "8b8d3ad4",
@@ -15957,7 +16342,7 @@
     "de-DE": "Speichern und fortfahren",
     "fr-FR": "Enregistrer et continuer",
     "ko-KR": "저장하고 계속하세요",
-    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(51613-51622)"],
+    "$files": ["src/renderer/components/settings/WorkspaceSettingsDialog.tsx(52907-52916)"],
     "$id": 32082,
     "$reviewed": {
       "ar-EG": "d15c57d0",
@@ -16541,7 +16926,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -20367,7 +20751,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"

@@ -97,7 +97,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     !hasFreeSlot &&
     hasPaidUnbindCapability &&
     !accountLocked &&
-    slotLimit < 20 &&
+    slotLimit < 3 &&
     typeof slotAddonCost === 'number' &&
     slotAddonCost > 0
 
@@ -535,7 +535,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                 </Button>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {t(
-                    '永久增加 1 个设备席位（上限 20 台，不可退换或转移；若其他设备恰好释放席位不会自动取消本次加购）。'
+                    '永久增加 1 个设备席位（最多绑定 3 台设备，达上限后仅支持消耗 100 萤火解绑旧设备；不可退换或转移，并发释放席位不自动撤销）。'
                   )}
                 </p>
               </div>
