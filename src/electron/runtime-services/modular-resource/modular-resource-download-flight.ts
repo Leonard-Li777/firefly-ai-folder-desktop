@@ -839,6 +839,17 @@ export async function mrFlightAcquireResourceDownloadLease(
 
           if (!successfulResult) {
             if (lastChecksumError) {
+              if (lastDownloadError) {
+                const fallbackReason =
+                  lastDownloadError?.message ||
+                  lastDownloadError?.errorMessage ||
+                  lastDownloadError?.errorCode ||
+                  String(lastDownloadError)
+                logger.warn(
+                  LogCategory.SYSTEM,
+                  `[Download] 多源下载均失败 (${req.task.resource_id}): 校验失败=${lastChecksumError.errorMessage || lastChecksumError.errorCode}；备用源末次失败=${fallbackReason}`
+                )
+              }
               result = lastChecksumError
             } else {
               throw lastDownloadError || new Error(`所有可用下载源均失败: ${req.task.resource_id}`)
