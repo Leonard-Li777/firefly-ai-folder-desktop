@@ -400,5 +400,63 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
         vi.useRealTimers()
       }
     })
+
+    it('Ticket 01: bootRegion 成功但 initializeFullServices 失败时 startupDegraded=true；retryDeferredStartup 完整成功后同一提交边界原子复位 ready 且不写 HAS_EVER_LOGGED_IN', async () => {
+      let hasEverLoggedIn = false
+      const markHasEverLoggedIn = vi.fn(async () => {
+        hasEverLoggedIn = true
+      })
+      const broadcasts: any[] = []
+      let shouldFailFullServices = true
+
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isLanguageConfirmed: () => true,
+        hasLocalDeviceToken: () => true,
+        hasEverLoggedIn: () => hasEverLoggedIn,
+        markHasEverLoggedIn,
+        isActivationEstablished: () => true,
+        hasOfflineLicenseEvidence: () => false,
+        persistDeviceToken: vi.fn().mockResolvedValue(undefined),
+        clearTempAuthTokens: vi.fn().mockResolvedValue(undefined),
+        bootRegionFn: vi.fn(async region => {
+          setMountedDbRegion(region)
+        }),
+        runFullServicesFn: vi.fn(async () => {
+          if (shouldFailFullServices) {
+            throw new Error('full services init failed')
+          }
+        }),
+        checkPeerDataFn: vi.fn().mockResolvedValue({ peerRegion: 'intl', status: 'absent' }),
+        broadcastStateFn: state => broadcasts.push({ ...state })
+      })
+
+      const res = await controller.confirmAndActivate({
+        region: 'cn',
+        confirmedBy: 'login'
+      })
+      expect(res).toEqual({
+        ok: true,
+        status: 'degraded',
+        region: 'cn',
+        code: 'ERR_STARTUP_DEFERRED'
+      })
+      expect(markHasEverLoggedIn).toHaveBeenCalledTimes(1)
+
+      const degradedState = (await controller.getState()).state
+      expect(degradedState.mountedDbRegion).toBe('cn')
+      expect(degradedState.startupPhase).toBe('degraded')
+      expect(degradedState.startupDegraded).toBe(true)
+
+      // 重试：完整服务初始化成功后，同一提交边界原子复位 startupPhase='ready' & startupDegraded=false，且不再写 HAS_EVER_LOGGED_IN
+      shouldFailFullServices = false
+      broadcasts.length = 0
+      const retryRes = await controller.retryDeferredStartup()
+      expect(retryRes).toEqual({ ok: true })
+      expect(markHasEverLoggedIn).toHaveBeenCalledTimes(1)
+      expect(broadcasts.length).toBeGreaterThanOrEqual(1)
+      expect(broadcasts[0].startupPhase).toBe('ready')
+      expect(broadcasts[0].startupDegraded).toBe(false)
+    })
   })
 })

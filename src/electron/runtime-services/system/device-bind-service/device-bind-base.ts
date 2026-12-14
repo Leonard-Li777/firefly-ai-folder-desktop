@@ -208,7 +208,13 @@ export abstract class DeviceBindServiceBase {
    */
   public async setDeviceToken(token: string): Promise<void> {
     try {
-      await ConfigOrchestrator.getInstance().updateValue('DEVICE_AUTH_TOKEN', token)
+      const config = ConfigOrchestrator.getInstance()
+      await config.updateValue('DEVICE_AUTH_TOKEN', token)
+      if (typeof token === 'string' && token.trim().length > 0) {
+        if (config.getValue<boolean>('HAS_EVER_LOGGED_IN') !== true) {
+          await config.updateValue('HAS_EVER_LOGGED_IN', true)
+        }
+      }
     } catch (err) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] 持久化 DEVICE_AUTH_TOKEN 异常:', err)
       throw err

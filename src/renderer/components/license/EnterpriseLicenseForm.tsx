@@ -31,6 +31,7 @@ import {
 } from '../../lib/marketing-link'
 import { openExternalLink } from '../../lib/external-link'
 import type { AppRegion } from '../../lib/app-region'
+import type { RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
 import { useTierStore } from '../../stores/tier-store'
 
 const staticWechatQrSrc = new URL('../../../../assets/wechat-qr.jpg', import.meta.url).href
@@ -48,8 +49,10 @@ export interface EnterpriseLicenseFormProps {
   onDraftChange: (draft: string) => void
   onBack: () => void
   onActivated?: () => void
-  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  onConfirmRegion?: () => Promise<RegionConfirmOutcome>
   isRegionSubmitting?: boolean
+  skipSuccessDelay?: boolean
+  onPhaseChange?: (phase: 'editing' | 'submitting' | 'succeeded') => void
   tier?: 'pro' | 'enterprise'
 }
 
@@ -68,6 +71,8 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   onActivated,
   onConfirmRegion,
   isRegionSubmitting = false,
+  skipSuccessDelay = false,
+  onPhaseChange,
   tier = 'enterprise'
 }) => {
   const [isActivating, setIsActivating] = useState(false)
@@ -247,6 +252,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
 
     setIsActivating(true)
     setError(null)
+    onPhaseChange?.('submitting')
 
     try {
       const result = await window.electronAPI!.license.activate(cleanCode)
@@ -255,8 +261,25 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
         if (regionOutcome === 'switching') {
           return
         }
+        if (regionOutcome === 'degraded') {
+          onPhaseChange?.('editing')
+          return
+        }
         if (regionOutcome === 'error') {
           setError(t('区域确认失败，请稍后重试'))
+          onPhaseChange?.('editing')
+          return
+        }
+        onPhaseChange?.('succeeded')
+        toast.success(tier === 'pro' ? t('Pro 版授权激活成功！') : t('企业版授权激活成功！'))
+        if (skipSuccessDelay) {
+          void useTierStore
+            .getState()
+            .fetchProfile()
+            .catch(() => undefined)
+          void Promise.resolve().then(() => {
+            onActivated?.()
+          })
           return
         }
         setIsSuccess(true)
@@ -267,16 +290,17 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
         // 激活成功后主动刷新等级 store，确保门控与头像菜单同步切换
         await useTierStore.getState().fetchProfile()
         fireCelebration()
-        toast.success(tier === 'pro' ? t('Pro 版授权激活成功！') : t('企业版授权激活成功！'))
         activatedTimerRef.current = setTimeout(() => {
           if (onActivated) onActivated()
         }, 5000)
       } else {
         // 全量大白话，严禁出现密码学术语
         setError(t('这个授权码不对，请确认复制完整后重试；如刚购买，请等几分钟再试'))
+        onPhaseChange?.('editing')
       }
     } catch (e) {
       setError(t('这个授权码不对，请确认复制完整后重试；如刚购买，请等几分钟再试'))
+      onPhaseChange?.('editing')
     } finally {
       setIsActivating(false)
     }
@@ -335,7 +359,8 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
             variant="ghost"
             size="sm"
             onClick={onBack}
-            className="h-7 px-2 gap-1 text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+            disabled={isActivating || isRegionSubmitting}
+            className="h-7 px-2 gap-1 text-xs font-bold text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
           >
             <ChevronLeft className="w-4 h-4" />
             {t('返回')}

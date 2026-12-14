@@ -37,6 +37,7 @@ import { PAGE_IDS } from '../../constants/page-ids'
 import { useTierStore } from '../../stores/tier-store'
 import { RestrictedFeatureOverlay } from '../common/RestrictedFeatureOverlay'
 import { reportRendererStartupMarkAfterPaint } from '../../lib/startup-timeline'
+import { useCreateWorkspaceDirectory } from '../../hooks/useCreateWorkspaceDirectory'
 
 interface RealDirectoryProps {
   onFileSelect?: (files: any[], isFromCheckbox?: boolean) => void
@@ -714,69 +715,10 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     ]
   )
 
-  // 添加工作目录
-  const handleAddWorkspaceDirectory = useCallback(
-    async (type: 'SPEEDY' | 'PRIVATE' = 'SPEEDY') => {
-      // 私有目录完全限制取消，邀请码弹窗只通过 QuotaWarningBar 组件由用户手动点开
-
-      try {
-        const result = await window.electronAPI!.utils.showOpenDialog({
-          properties: ['openDirectory']
-        })
-
-        if (!result.canceled && result.filePaths.length > 0) {
-          const directoryPath = result.filePaths[0]
-          const directoryName = directoryPath.split(/[\\/]/).pop() || directoryPath
-
-          const newDirectory: WorkspaceDirectory = {
-            path: directoryPath,
-            name: directoryName,
-            type: type,
-            recursive: true,
-            isActive: true,
-            lastScanAt: null,
-            createdAt: new Date(),
-            updatedAt: new Date()
-          }
-
-          // 4. 调用后端添加目录
-          await window.electronAPI!.addWorkspaceDirectory(newDirectory)
-
-          // 5. 显式重新加载所有目录以获取完整的后端对象（含 ID 等）
-          const allDirectories = await window.electronAPI!.getAllWorkspaceDirectories()
-          setWorkspaceDirectories(allDirectories)
-
-          // 6. 自动选中新创建的目录
-          const { isPathEqual } = window.electronAPI!.utils
-          const officialDirectory = allDirectories.find(d => isPathEqual(d.path, directoryPath))
-
-          if (officialDirectory) {
-            logger.info(LogCategory.RENDERER, '自动选中新创建的工作目录:', officialDirectory.name)
-            await handleSelectWorkspaceDirectory(officialDirectory)
-          } else {
-            // 兜底：如果列表中没找到（不应该发生），则使用原始对象
-            logger.warn(LogCategory.RENDERER, '列表中未找到新添加的目录，尝试使用原始对象选中')
-            await handleSelectWorkspaceDirectory(newDirectory)
-          }
-
-          // 7. 新建工作目录主动弹出配置向导
-          const targetDir = officialDirectory || newDirectory
-          if (targetDir?.id) {
-            useSettingsStore.getState().openWorkspaceSettings({
-              workspaceId: targetDir.id,
-              targetTab: 'wizard'
-            })
-          }
-        }
-      } catch (error: any) {
-        logger.error(LogCategory.RENDERER, '添加工作目录失败:', error)
-        const msg = error instanceof Error ? error.message : t('添加工作目录失败')
-        // 提取实际错误消息，去掉 IPC 调用前缀
-        toast.error(msg.replace(/^Error invoking remote method.*?: Error: /, ''), 5000)
-      }
-    },
-    [handleSelectWorkspaceDirectory, setWorkspaceDirectories]
-  )
+  // 统一建目录入口（受全局防重入锁与探索态门禁保护）
+  const { createWorkspaceDirectory: handleAddWorkspaceDirectory } = useCreateWorkspaceDirectory({
+    onWorkspaceSelected: handleSelectWorkspaceDirectory
+  })
 
   const handleBack = useCallback(() => {
     if (currentHistoryIndex > 0) {

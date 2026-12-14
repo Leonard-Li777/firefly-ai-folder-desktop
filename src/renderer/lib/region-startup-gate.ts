@@ -6,6 +6,7 @@
  * - 离线授权文件 source === 'offline_file' 显式放行免登录直入主界面。
  */
 
+import { useSyncExternalStore } from 'react'
 import type { AppRegion } from './app-region'
 
 export interface RendererProbeOutcome {
@@ -84,6 +85,345 @@ export function shouldTriggerStartupProbe(input: StartupProbeTriggerInput): bool
   return true
 }
 
+export type AuthGateIntent =
+  | { kind: 'login' }
+  | { kind: 'purchase' }
+  | { kind: 'create_workspace'; dirType: 'SPEEDY' | 'PRIVATE' }
+
+export type AuthGateReason =
+  | 'has_workspace'
+  | 'has_ever_logged_in'
+  | 'device_unbound'
+  | 'license_hard_block'
+  | 'database_degraded'
+
+export type AuthGatePhase = 'editing' | 'submitting' | 'succeeded'
+
+export type AuthGateSession =
+  | { mode: 'idle' }
+  | {
+      mode: 'mandatory'
+      phase: AuthGatePhase
+      view: 'online' | 'offline'
+      reason: AuthGateReason
+      pendingIntent?: AuthGateIntent
+    }
+  | {
+      mode: 'optional'
+      phase: AuthGatePhase
+      view: 'online' | 'offline'
+      intent: AuthGateIntent
+    }
+
+export type AuthGateAction =
+  | { type: 'OPEN_OPTIONAL'; view: 'online' | 'offline'; intent: AuthGateIntent }
+  | {
+      type: 'SWITCH_VIEW'
+      view: 'online' | 'offline'
+      onlyIfIntentKind?: AuthGateIntent['kind']
+      onlyIfCurrentView?: 'online' | 'offline'
+    }
+  | { type: 'SET_PHASE'; phase: AuthGatePhase }
+  | {
+      type: 'PREEMPT_MANDATORY'
+      reason: AuthGateReason
+      view?: 'online' | 'offline'
+      forceReplaceReason?: boolean
+      pendingIntent?: AuthGateIntent
+    }
+  | { type: 'LICENSE_HARD_BLOCK'; view?: 'online' | 'offline' }
+  | { type: 'RETRY_DB_MOUNT' }
+  | { type: 'GATE_RECONCILED'; isAuthorizedFormalState: boolean }
+  | { type: 'AUTH_COMPLETED' }
+  | { type: 'AUTH_FAILED' }
+  | { type: 'CANCEL' }
+  | { type: 'OPEN_REGION_LOGIN'; forPurchase?: boolean; view?: 'online' | 'offline' }
+  | { type: 'PURCHASE_RESUME' }
+  | { type: 'HYDRATION_RETRY' }
+
+export interface AuthGateReducerContext {
+  hydrationFailed?: boolean
+}
+
+export interface DerivedAuthGateProps {
+  showDegradedPanel: boolean
+  showDeviceBindModal: boolean
+  showLicenseGateway: boolean
+  allowClose: boolean
+  showOfflineSwitch: boolean
+  skipSuccessDelay: boolean
+}
+
+const MANDATORY_REASON_PRIORITY: Record<AuthGateReason, number> = {
+  database_degraded: 5,
+  license_hard_block: 4,
+  device_unbound: 3,
+  has_workspace: 2,
+  has_ever_logged_in: 2
+}
+
+/**
+ * 单一受控状态机 AuthGateSession 纯函数 Reducer（Spec v1.8 §2.4 / Ticket 03）
+ */
+export function reduceAuthGateSession(
+  session: AuthGateSession,
+  action: AuthGateAction,
+  ctx?: AuthGateReducerContext
+): AuthGateSession {
+  // 水合失败期间：除 HYDRATION_RETRY 外全量短路（含 RETRY_DB_MOUNT / OPEN_REGION_LOGIN / PURCHASE_RESUME / GATE_RECONCILED）
+  if (ctx?.hydrationFailed && action.type !== 'HYDRATION_RETRY') {
+    return session
+  }
+
+  switch (action.type) {
+    case 'HYDRATION_RETRY':
+      return { mode: 'idle' }
+
+    case 'OPEN_OPTIONAL': {
+      if (session.mode !== 'idle') return session
+      const view = action.intent.kind === 'purchase' ? 'online' : action.view
+      return {
+        mode: 'optional',
+        phase: 'editing',
+        view,
+        intent: action.intent
+      }
+    }
+
+    case 'OPEN_REGION_LOGIN': {
+      if (session.mode !== 'idle') return session
+      const intent: AuthGateIntent = action.forPurchase ? { kind: 'purchase' } : { kind: 'login' }
+      const view = action.forPurchase ? 'online' : (action.view ?? 'online')
+      return {
+        mode: 'optional',
+        phase: 'editing',
+        view,
+        intent
+      }
+    }
+
+    case 'SWITCH_VIEW': {
+      if (session.mode === 'idle' || session.phase !== 'editing') return session
+      if (action.onlyIfCurrentView && session.view !== action.onlyIfCurrentView) {
+        return session
+      }
+      if (action.onlyIfIntentKind) {
+        const currentKind =
+          session.mode === 'optional' ? session.intent.kind : session.pendingIntent?.kind
+        if (currentKind !== action.onlyIfIntentKind) {
+          return session
+        }
+      }
+      if (session.view === action.view) return session
+      return { ...session, view: action.view }
+    }
+
+    case 'SET_PHASE': {
+      if (session.mode === 'idle') return session
+      if (session.phase === action.phase) return session
+      return { ...session, phase: action.phase }
+    }
+
+    case 'PREEMPT_MANDATORY': {
+      const pendingIntent =
+        action.pendingIntent ??
+        (session.mode === 'optional'
+          ? session.intent
+          : session.mode === 'mandatory'
+            ? session.pendingIntent
+            : undefined)
+      if (session.mode === 'mandatory' && !action.forceReplaceReason) {
+        const currentPriority = MANDATORY_REASON_PRIORITY[session.reason]
+        const incomingPriority = MANDATORY_REASON_PRIORITY[action.reason]
+        if (incomingPriority <= currentPriority) {
+          // 同级或低级抢占绝不覆盖当前 view，也绝不冲断 submitting / succeeded 锁；仅合并新带入的 pendingIntent
+          if (pendingIntent && !session.pendingIntent) {
+            return { ...session, pendingIntent }
+          }
+          return session
+        }
+      }
+      const nextView =
+        action.view ?? (session.mode !== 'idle' ? session.view : 'online')
+      return {
+        mode: 'mandatory',
+        phase: 'editing',
+        view: nextView,
+        reason: action.reason,
+        ...(pendingIntent ? { pendingIntent } : {})
+      }
+    }
+
+    case 'LICENSE_HARD_BLOCK': {
+      return reduceAuthGateSession(
+        session,
+        {
+          type: 'PREEMPT_MANDATORY',
+          reason: 'license_hard_block',
+          view: action.view ?? 'offline'
+        },
+        ctx
+      )
+    }
+
+    case 'RETRY_DB_MOUNT': {
+      if (session.mode === 'mandatory' && session.reason === 'database_degraded') {
+        if (session.phase === 'submitting') return session
+        return { ...session, phase: 'submitting' }
+      }
+      return session
+    }
+
+    case 'GATE_RECONCILED': {
+      if (!action.isAuthorizedFormalState) return session
+      if (session.mode === 'mandatory' && session.reason === 'database_degraded') {
+        return session
+      }
+      return { mode: 'idle' }
+    }
+
+    case 'AUTH_COMPLETED': {
+      if (session.mode === 'idle') return session
+      return { mode: 'idle' }
+    }
+
+    case 'AUTH_FAILED': {
+      if (session.mode === 'idle') return session
+      if (session.phase === 'editing') return session
+      return { ...session, phase: 'editing' }
+    }
+
+    case 'CANCEL': {
+      if (session.mode === 'optional' && session.phase === 'editing') {
+        return { mode: 'idle' }
+      }
+      return session
+    }
+
+    case 'PURCHASE_RESUME': {
+      if (session.mode === 'optional' && session.intent.kind === 'purchase') {
+        return { mode: 'idle' }
+      }
+      return session
+    }
+
+    default:
+      return session
+  }
+}
+
+/**
+ * 唯一弹窗显隐与交互能力派生选择器（Spec v1.8 §2.4）
+ */
+export function deriveAuthGateProps(session: AuthGateSession): DerivedAuthGateProps {
+  const showDegradedPanel =
+    session.mode === 'mandatory' && session.reason === 'database_degraded'
+  const showDeviceBindModal =
+    session.mode !== 'idle' && !showDegradedPanel && session.view === 'online'
+  const showLicenseGateway =
+    session.mode !== 'idle' && !showDegradedPanel && session.view === 'offline'
+  const allowClose = session.mode === 'optional' && session.phase === 'editing'
+  const showOfflineSwitch = !(session.mode === 'optional' && session.intent.kind === 'purchase')
+  const skipSuccessDelay =
+    session.mode === 'optional' && session.intent.kind === 'create_workspace'
+  return {
+    showDegradedPanel,
+    showDeviceBindModal,
+    showLicenseGateway,
+    allowClose,
+    showOfflineSwitch,
+    skipSuccessDelay
+  }
+}
+
+export interface StartupGateFlagsInput {
+  hasDeterminedPhase: boolean
+  regionStateHydrated: boolean
+  workspaceDirsHydrated: boolean
+  licenseStatusHydrated: boolean
+  hydrationFailed: boolean
+  regionConfirmed: boolean
+  activationEstablished: boolean
+  offlineLicenseEvidence: boolean
+  mountedDbRegion: AppRegion | null
+  startupPhase: 'idle' | 'running' | 'ready' | 'degraded'
+  startupDegraded: boolean
+  hasWorkspaceDirectories: boolean
+  isAuthenticatedBound: boolean
+  licenseStatus?: string | null
+  licenseSource?: string | null
+  sessionLoggedOutOrUnbound?: boolean
+}
+
+export interface StartupGateFlags {
+  startupGateHydrated: boolean
+  isAuthorizedFormalState: boolean
+  isGuestPreviewAllowed: boolean
+  isMandatoryLogin: boolean
+}
+
+/**
+ * 渲染层唯一四级互斥门禁计算纯函数（Spec v1.8 §2.2）：
+ * startupDegraded > isMandatoryLogin > isAuthorizedFormalState > isGuestPreviewAllowed
+ */
+export function computeStartupGateFlags(input: StartupGateFlagsInput): StartupGateFlags {
+  const needsDeferredStartupReady = input.regionConfirmed && input.activationEstablished
+  const startupPhaseSettled =
+    !needsDeferredStartupReady ||
+    input.startupPhase === 'ready' ||
+    input.startupPhase === 'degraded'
+
+  const startupGateHydrated =
+    input.hasDeterminedPhase &&
+    input.regionStateHydrated &&
+    input.workspaceDirsHydrated &&
+    input.licenseStatusHydrated &&
+    startupPhaseSettled
+
+  const isValidOfflineLicense =
+    input.licenseSource === 'offline_file' && input.licenseStatus === 'AUTHORIZED'
+
+  const isAuthorizedFormalState =
+    !input.startupDegraded &&
+    input.startupPhase === 'ready' &&
+    input.mountedDbRegion !== null &&
+    (isValidOfflineLicense || (input.isAuthenticatedBound && input.regionConfirmed))
+
+  const isGuestPreviewAllowed =
+    startupGateHydrated &&
+    !input.hydrationFailed &&
+    !input.startupDegraded &&
+    !isAuthorizedFormalState &&
+    !input.activationEstablished &&
+    !input.sessionLoggedOutOrUnbound &&
+    !input.hasWorkspaceDirectories &&
+    !input.offlineLicenseEvidence &&
+    input.licenseSource !== 'offline_file'
+
+  const isExpiredOrInvalidOffline =
+    !input.isAuthenticatedBound &&
+    (input.offlineLicenseEvidence || input.licenseSource === 'offline_file') &&
+    input.licenseStatus !== 'AUTHORIZED'
+
+  const isMandatoryLogin =
+    startupGateHydrated &&
+    !input.hydrationFailed &&
+    !input.startupDegraded &&
+    !isAuthorizedFormalState &&
+    !isGuestPreviewAllowed &&
+    (input.activationEstablished ||
+      input.hasWorkspaceDirectories ||
+      Boolean(input.sessionLoggedOutOrUnbound) ||
+      isExpiredOrInvalidOffline)
+
+  return {
+    startupGateHydrated,
+    isAuthorizedFormalState,
+    isGuestPreviewAllowed,
+    isMandatoryLogin
+  }
+}
+
 export interface GateRoutingInput {
   hasDeterminedPhase: boolean
   regionConfirmed: boolean
@@ -92,6 +432,10 @@ export interface GateRoutingInput {
   licenseSource?: string | null
   userForcedOfflineGateway?: boolean
   userForcedOnlineLogin?: boolean
+  startupGateHydrated?: boolean
+  hydrationFailed?: boolean
+  isGuestPreviewAllowed?: boolean
+  sessionMode?: AuthGateSession['mode']
 }
 
 export interface GateRoutingDecision {
@@ -108,7 +452,12 @@ export interface GateRoutingDecision {
  * 4. 支持在线登录弹窗与离线授权弹窗之间的双向显式切换。
  */
 export function resolveGateRoutingDecision(input: GateRoutingInput): GateRoutingDecision {
-  if (!input.hasDeterminedPhase) {
+  if (
+    !input.hasDeterminedPhase ||
+    input.startupGateHydrated === false ||
+    input.hydrationFailed === true ||
+    (input.isGuestPreviewAllowed === true && (input.sessionMode ?? 'idle') === 'idle')
+  ) {
     return {
       showLicenseOverlay: false,
       exemptBindAuthorizedGuard: false,
@@ -217,4 +566,78 @@ export function shouldRequireDeviceLogin(input: {
     return true
   }
   return false
+}
+
+export interface AuthGateRuntimeSnapshot {
+  session: AuthGateSession
+  isGuestPreviewAllowed: boolean
+  isAuthorizedFormalState: boolean
+  startupGateHydrated: boolean
+  hydrationFailed: boolean
+  cachedProbeView: 'online' | 'offline' | null
+  dispatch: (action: AuthGateAction) => void
+  openOptionalAuth: (intent: AuthGateIntent, preferredView?: 'online' | 'offline') => void
+}
+
+const DEFAULT_AUTH_GATE_RUNTIME: AuthGateRuntimeSnapshot = {
+  session: { mode: 'idle' },
+  isGuestPreviewAllowed: false,
+  isAuthorizedFormalState: false,
+  startupGateHydrated: false,
+  hydrationFailed: false,
+  cachedProbeView: null,
+  dispatch: () => {},
+  openOptionalAuth: () => {}
+}
+
+let currentAuthGateRuntime: AuthGateRuntimeSnapshot = DEFAULT_AUTH_GATE_RUNTIME
+const authGateRuntimeListeners = new Set<() => void>()
+
+export function getAuthGateRuntime(): AuthGateRuntimeSnapshot {
+  return currentAuthGateRuntime
+}
+
+export function setAuthGateRuntime(patch: Partial<AuthGateRuntimeSnapshot>): void {
+  const next: AuthGateRuntimeSnapshot = {
+    ...currentAuthGateRuntime,
+    ...patch
+  }
+  if (
+    next.session === currentAuthGateRuntime.session &&
+    next.isGuestPreviewAllowed === currentAuthGateRuntime.isGuestPreviewAllowed &&
+    next.isAuthorizedFormalState === currentAuthGateRuntime.isAuthorizedFormalState &&
+    next.startupGateHydrated === currentAuthGateRuntime.startupGateHydrated &&
+    next.hydrationFailed === currentAuthGateRuntime.hydrationFailed &&
+    next.cachedProbeView === currentAuthGateRuntime.cachedProbeView &&
+    next.dispatch === currentAuthGateRuntime.dispatch &&
+    next.openOptionalAuth === currentAuthGateRuntime.openOptionalAuth
+  ) {
+    return
+  }
+  currentAuthGateRuntime = next
+  for (const listener of authGateRuntimeListeners) {
+    listener()
+  }
+}
+
+export function resetAuthGateRuntime(): void {
+  currentAuthGateRuntime = DEFAULT_AUTH_GATE_RUNTIME
+  for (const listener of authGateRuntimeListeners) {
+    listener()
+  }
+}
+
+export function subscribeAuthGateRuntime(listener: () => void): () => void {
+  authGateRuntimeListeners.add(listener)
+  return () => {
+    authGateRuntimeListeners.delete(listener)
+  }
+}
+
+export function useAuthGateRuntime(): AuthGateRuntimeSnapshot {
+  return useSyncExternalStore(
+    subscribeAuthGateRuntime,
+    getAuthGateRuntime,
+    getAuthGateRuntime
+  )
 }

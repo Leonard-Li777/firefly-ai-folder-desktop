@@ -24,10 +24,13 @@ export interface SafeIpcErrorEnvelope {
   repairHint?: string
 }
 
+export const ERR_AUTH_REQUIRED = 'ERR_AUTH_REQUIRED'
+
 const STRUCTURED_ERROR_CODES = new Set<string>([
   ERR_DATABASE_NOT_READY,
   ERR_REGION_UNRESOLVED,
   ERR_DB_PROBE_FAILED,
+  ERR_AUTH_REQUIRED,
   DB_QUARANTINED_CODE,
   'ERR_QUITTING'
 ])

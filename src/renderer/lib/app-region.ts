@@ -27,6 +27,11 @@ export interface AppRegionStateSnapshot {
   mountedDbRegion: AppRegion | null
   startupPhase: DeferredStartupPhase
   peerDataStatus: PeerDataStatus
+  activationEstablished: boolean
+  offlineLicenseEvidence: boolean
+  hasEverLoggedIn: boolean
+  startupDegraded: boolean
+  hydrated: boolean
 }
 
 function readInitialActiveRegion(): AppRegion {
@@ -47,7 +52,12 @@ function createInitialSnapshot(): AppRegionStateSnapshot {
     canSwitchInAuth: true,
     mountedDbRegion: null,
     startupPhase: 'idle',
-    peerDataStatus: 'unknown'
+    peerDataStatus: 'unknown',
+    activationEstablished: false,
+    offlineLicenseEvidence: false,
+    hasEverLoggedIn: false,
+    startupDegraded: false,
+    hydrated: false
   }
 }
 
@@ -62,7 +72,12 @@ function isSameRegionState(a: AppRegionStateSnapshot, b: AppRegionStateSnapshot)
     a.canSwitchInAuth === b.canSwitchInAuth &&
     a.mountedDbRegion === b.mountedDbRegion &&
     a.startupPhase === b.startupPhase &&
-    a.peerDataStatus === b.peerDataStatus
+    a.peerDataStatus === b.peerDataStatus &&
+    a.activationEstablished === b.activationEstablished &&
+    a.offlineLicenseEvidence === b.offlineLicenseEvidence &&
+    a.hasEverLoggedIn === b.hasEverLoggedIn &&
+    a.startupDegraded === b.startupDegraded &&
+    a.hydrated === b.hydrated
   )
 }
 
@@ -71,23 +86,53 @@ const listeners = new Set<() => void>()
 let bridgeAttached = false
 let unsubscribeIpc: (() => void) | null = null
 
-function updateSnapshotIfChanged(next: Partial<AppRegionStateSnapshot> | null | undefined): void {
+function updateSnapshotIfChanged(
+  next: Partial<AppRegionStateSnapshot> | null | undefined,
+  markHydrated = true
+): void {
   if (!next || typeof next !== 'object') return
+  const nextConfirmedBy =
+    next.confirmedBy === undefined ? cachedSnapshot.confirmedBy : next.confirmedBy
+  const nextAccountLinked =
+    next.accountLinked === undefined ? cachedSnapshot.accountLinked : Boolean(next.accountLinked)
+  const nextStartupPhase = next.startupPhase ?? cachedSnapshot.startupPhase
+  const nextHasEverLoggedIn =
+    next.hasEverLoggedIn === undefined
+      ? cachedSnapshot.hasEverLoggedIn || nextConfirmedBy === 'login' || nextAccountLinked
+      : Boolean(next.hasEverLoggedIn)
+  const nextOfflineLicenseEvidence =
+    next.offlineLicenseEvidence === undefined
+      ? cachedSnapshot.offlineLicenseEvidence || nextConfirmedBy === 'offline_license'
+      : Boolean(next.offlineLicenseEvidence)
+  const nextActivationEstablished =
+    next.activationEstablished === undefined
+      ? cachedSnapshot.activationEstablished ||
+        nextHasEverLoggedIn ||
+        nextOfflineLicenseEvidence
+      : Boolean(next.activationEstablished)
+  const nextStartupDegraded =
+    next.startupDegraded === undefined
+      ? nextActivationEstablished && nextStartupPhase === 'degraded'
+      : Boolean(next.startupDegraded)
   const merged: AppRegionStateSnapshot = {
     activeRegion: next.activeRegion ? normalizeAppRegion(next.activeRegion) : cachedSnapshot.activeRegion,
     pendingAuthRegion:
       next.pendingAuthRegion === undefined ? cachedSnapshot.pendingAuthRegion : next.pendingAuthRegion,
     confirmed: next.confirmed === undefined ? cachedSnapshot.confirmed : Boolean(next.confirmed),
     source: next.source ?? cachedSnapshot.source,
-    confirmedBy: next.confirmedBy === undefined ? cachedSnapshot.confirmedBy : next.confirmedBy,
-    accountLinked:
-      next.accountLinked === undefined ? cachedSnapshot.accountLinked : Boolean(next.accountLinked),
+    confirmedBy: nextConfirmedBy,
+    accountLinked: nextAccountLinked,
     canSwitchInAuth:
       next.canSwitchInAuth === undefined ? cachedSnapshot.canSwitchInAuth : Boolean(next.canSwitchInAuth),
     mountedDbRegion:
       next.mountedDbRegion === undefined ? cachedSnapshot.mountedDbRegion : next.mountedDbRegion,
-    startupPhase: next.startupPhase ?? cachedSnapshot.startupPhase,
-    peerDataStatus: next.peerDataStatus ?? cachedSnapshot.peerDataStatus
+    startupPhase: nextStartupPhase,
+    peerDataStatus: next.peerDataStatus ?? cachedSnapshot.peerDataStatus,
+    activationEstablished: nextActivationEstablished,
+    offlineLicenseEvidence: nextOfflineLicenseEvidence,
+    hasEverLoggedIn: nextHasEverLoggedIn,
+    startupDegraded: nextStartupDegraded,
+    hydrated: markHydrated ? true : next.hydrated ?? cachedSnapshot.hydrated
   }
 
   if (isSameRegionState(cachedSnapshot, merged)) {
@@ -102,6 +147,24 @@ function updateSnapshotIfChanged(next: Partial<AppRegionStateSnapshot> | null | 
       console.warn('[AppRegion] 订阅监听器执行异常:', err)
     }
   })
+}
+
+export function applyAppRegionStateSnapshot(next: Partial<AppRegionStateSnapshot> | null | undefined): void {
+  updateSnapshotIfChanged(next, true)
+}
+
+export async function refreshAppRegionState(): Promise<AppRegionStateSnapshot> {
+  const regionBridge = typeof window !== 'undefined' ? (window as any)?.electronAPI?.region : null
+  if (!regionBridge || typeof regionBridge.getState !== 'function') {
+    updateSnapshotIfChanged({ hydrated: true }, true)
+    return cachedSnapshot
+  }
+  const res = await regionBridge.getState()
+  if (res?.ok && res.state) {
+    updateSnapshotIfChanged(res.state, true)
+    return cachedSnapshot
+  }
+  throw new Error('region:getState returned invalid response')
 }
 
 function ensureBridgeAttached(): void {

@@ -36,7 +36,12 @@ vi.mock('../../../lib/app-region', () => {
     canSwitchInAuth: false,
     mountedDbRegion: regionState.activeRegion,
     startupPhase: 'ready',
-    peerDataStatus: 'absent'
+    peerDataStatus: 'absent',
+    activationEstablished: true,
+    offlineLicenseEvidence: false,
+    hasEverLoggedIn: true,
+    startupDegraded: false,
+    hydrated: true
   })
   return {
     useAppRegion: buildSnapshot,
@@ -100,10 +105,16 @@ vi.mock('@voerkai18n/react', () => ({
 }))
 
 import { UserAvatarMenu } from '../UserAvatarMenu'
+import {
+  setAuthGateRuntime,
+  resetAuthGateRuntime,
+  computeStartupGateFlags
+} from '../../../lib/region-startup-gate'
 
 describe('UserAvatarMenu - 退出登录功能', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    resetAuthGateRuntime()
     regionState.activeRegion = 'cn'
   })
 
@@ -170,5 +181,61 @@ describe('UserAvatarMenu - 退出登录功能', () => {
     expect(
       screen.queryByText('扫码联系官方主账号，或前往国际频道底部「Discuss」进入交流群 Firefly_AI_Folder Chat')
     ).toBeNull()
+  })
+
+  it('探索态（isGuestPreviewAllowed=true）隐藏退出登录、跳过 fetchProfile，点击立即登录/升级帐户分别触发 optional(login)/optional(purchase)', () => {
+    const openOptionalAuth = vi.fn()
+    setAuthGateRuntime({
+      isGuestPreviewAllowed: true,
+      startupGateHydrated: true,
+      openOptionalAuth
+    })
+
+    render(<UserAvatarMenu />)
+    expect(mockFetchProfile).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button'))
+    expect(mockFetchProfile).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('user-avatar-logout-btn')).toBeNull()
+    expect(screen.getByTestId('user-avatar-guest-badge')).toBeDefined()
+
+    fireEvent.click(screen.getByTestId('user-avatar-login-btn'))
+    expect(openOptionalAuth).toHaveBeenCalledWith({ kind: 'login' })
+
+    // 重新展开点击「升级帐户」
+    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button', { name: /升级帐户/ }))
+    expect(openOptionalAuth).toHaveBeenCalledWith({ kind: 'purchase' }, 'online')
+  })
+
+  it('过期离线授权（accountLinked=false, status=EXPIRED, source=local_fast, offlineLicenseEvidence=true）不误判为探索态', () => {
+    const flags = computeStartupGateFlags({
+      hasDeterminedPhase: true,
+      regionStateHydrated: true,
+      workspaceDirsHydrated: true,
+      licenseStatusHydrated: true,
+      hydrationFailed: false,
+      regionConfirmed: true,
+      activationEstablished: true,
+      offlineLicenseEvidence: true,
+      mountedDbRegion: 'cn',
+      startupPhase: 'ready',
+      startupDegraded: false,
+      hasWorkspaceDirectories: false,
+      isAuthenticatedBound: false,
+      licenseStatus: 'EXPIRED',
+      licenseSource: 'local_fast'
+    })
+    expect(flags.isGuestPreviewAllowed).toBe(false)
+    expect(flags.isMandatoryLogin).toBe(true)
+
+    setAuthGateRuntime({
+      isGuestPreviewAllowed: flags.isGuestPreviewAllowed,
+      startupGateHydrated: flags.startupGateHydrated
+    })
+    render(<UserAvatarMenu />)
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.queryByTestId('user-avatar-guest-badge')).toBeNull()
+    expect(screen.getByTestId('user-avatar-logout-btn')).toBeDefined()
   })
 })

@@ -28,15 +28,23 @@ import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welco
 import { LicenseGateway } from './components/license/LicenseGateway'
 import { i18nScope, t } from '@app/languages'
 import { applyLangFamilyAttribute } from './lib/lang-family'
-import { useAppRegion } from './lib/app-region'
+import { useAppRegion, refreshAppRegionState } from './lib/app-region'
 import {
+  computeStartupGateFlags,
+  deriveAuthGateProps,
   probeRegionWithTimeout,
-  resolveGateRoutingDecision,
+  reduceAuthGateSession,
+  resetAuthGateRuntime,
+  setAuthGateRuntime,
   shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS,
+  type AuthGateAction,
+  type AuthGateIntent,
+  type AuthGateSession,
   type RendererProbeOutcome
 } from './lib/region-startup-gate'
+import { continueCreateWorkspaceAfterAuth } from './hooks/useCreateWorkspaceDirectory'
 import { openMarketingPricingUrl } from './lib/marketing-link'
 import { useAIModelStore } from './stores/app-store'
 import { useModelStore } from './stores/model-store'
@@ -176,12 +184,10 @@ const App: React.FC = () => {
   // Initialize invitation system
   useInvitation()
 
-  // R-20/R-05：整店订阅改精确 selector；isRulesOpen/isUpgradeOpen 等开合订阅
-  // 已下沉 LazyMount 边界自订阅，根组件仅保留低频 prop 与豁免项（DeviceBindModal）所需字段
+  // R-20/R-05：整店订阅改精确 selector；弹窗显隐完全由 AuthGateSession 单一受控状态机驱动
   const rulesDefaultTab = useTierStore(s => s.rulesDefaultTab)
-  const isDeviceBindOpen = useTierStore(s => s.isDeviceBindOpen)
-  const setIsDeviceBindOpen = useTierStore(s => s.setIsDeviceBindOpen)
   const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
+  const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
 
   const location = useLocation()
   const currentPath = location.pathname
@@ -198,16 +204,89 @@ const App: React.FC = () => {
     canOffline?: boolean
     source?: string
   } | null>(null)
+  const licenseInfoRef = useRef(licenseInfo)
+  licenseInfoRef.current = licenseInfo
 
   const regionState = useAppRegion()
   const [probeOutcome, setProbeOutcome] = useState<RendererProbeOutcome | null>(null)
-  const [userForcedOfflineGateway, setUserForcedOfflineGateway] = useState(false)
-  const [userForcedOnlineLogin, setUserForcedOnlineLogin] = useState(false)
+  const [authSession, setAuthSession] = useState<AuthGateSession>({ mode: 'idle' })
+  const authSessionRef = useRef<AuthGateSession>(authSession)
+  authSessionRef.current = authSession
+
+  const [workspaceDirsHydrated, setWorkspaceDirsHydrated] = useState(false)
+  const [licenseStatusHydrated, setLicenseStatusHydrated] = useState(false)
+  const [hydrationFailed, setHydrationFailed] = useState(false)
+  const hydrationFailedRef = useRef(hydrationFailed)
+  hydrationFailedRef.current = hydrationFailed
+  const [hydrationAttempt, setHydrationAttempt] = useState(1)
+  const hydrationAttemptRef = useRef(hydrationAttempt)
+  hydrationAttemptRef.current = hydrationAttempt
+  const [isRetryingHydration, setIsRetryingHydration] = useState(false)
+  const isRetryingHydrationRef = useRef(false)
+  const [sessionLoggedOutOrUnbound, setSessionLoggedOutOrUnbound] = useState(false)
+
   const [isRetryingStartup, setIsRetryingStartup] = useState(false)
-  const [isLoginForPurchase, setIsLoginForPurchase] = useState(false)
-  const loginOpenedForPurchaseRef = useRef(false)
   const hasStartedProbeRef = useRef(false)
   const isAppMountedRef = useRef(true)
+
+  const dispatchAuthGate = useCallback((action: AuthGateAction) => {
+    setAuthSession(prev => {
+      const next = reduceAuthGateSession(prev, action, {
+        hydrationFailed: hydrationFailedRef.current
+      })
+      authSessionRef.current = next
+      return next
+    })
+  }, [])
+
+  const consumeAuthContinuationIntent = useCallback(
+    (intent: AuthGateIntent | undefined) => {
+      if (!intent) return
+      if (intent.kind === 'create_workspace') {
+        void continueCreateWorkspaceAfterAuth(intent.dirType, {
+          navigate: path => navigate(path)
+        })
+      }
+    },
+    [navigate]
+  )
+
+  const openOptionalAuth = useCallback(
+    (intent: AuthGateIntent, preferredView?: 'online' | 'offline') => {
+      if (hydrationFailedRef.current) return
+      const initialView: 'online' | 'offline' =
+        intent.kind === 'purchase'
+          ? 'online'
+          : (preferredView ?? (probeOutcome?.online === false ? 'offline' : 'online'))
+      dispatchAuthGate({ type: 'OPEN_OPTIONAL', intent, view: initialView })
+
+      // 探索态点击建目录：非 env 锁定且尚无探针缓存时后台探测，仅在 editing && online 时平滑切至 offline
+      if (
+        intent.kind === 'create_workspace' &&
+        !regionState.confirmed &&
+        regionState.source !== 'env_override' &&
+        probeOutcome == null &&
+        window.electronAPI?.region?.probe
+      ) {
+        const probeApi = window.electronAPI.region.probe
+        void probeRegionWithTimeout(() => probeApi(), {
+          timeoutMs: RENDERER_PROBE_TIMEOUT_MS
+        }).then(outcome => {
+          if (!isAppMountedRef.current) return
+          setProbeOutcome(outcome)
+          if (!outcome.online) {
+            dispatchAuthGate({
+              type: 'SWITCH_VIEW',
+              view: 'offline',
+              onlyIfIntentKind: 'create_workspace',
+              onlyIfCurrentView: 'online'
+            })
+          }
+        })
+      }
+    },
+    [dispatchAuthGate, probeOutcome, regionState.confirmed, regionState.source]
+  )
 
   useEffect(() => {
     isAppMountedRef.current = true
@@ -315,93 +394,444 @@ const App: React.FC = () => {
     [regionState.confirmed]
   )
 
-  // 首次启动时检测当前设备是否已绑定账号（离线授权文件显式放行免登录直入主界面）
+  const loadDirectoriesRef = useRef<(attempt?: number) => Promise<boolean>>(async () => false)
+
+  // 四级互斥门禁判定（Spec v1.8 §2.2）
+  const [startupPhase, setStartupPhase] = useState<StartupPhase>(() => {
+    // 独立窗口（预览窗/队列窗）直接就绪，跳过主窗口启动判定
+    if (currentPath === '/preview-window' || currentPath === '/queue-window') return 'ready'
+    if (typeof window !== 'undefined') {
+      const confirmed = localStorage.getItem('languageConfirmed') === 'true'
+      return confirmed ? 'initializing' : 'config'
+    }
+    return 'config'
+  })
+  const [welcomeInitialStep, setWelcomeInitialStep] = useState<1 | 2>(1)
+  const startupPhaseRef = useRef<StartupPhase>(startupPhase)
+  const hasDeterminedPhaseRef = useRef(false)
+  const [hasDeterminedPhase, setHasDeterminedPhase] = useState(false)
+  const markPhaseDetermined = useCallback(() => {
+    hasDeterminedPhaseRef.current = true
+    setHasDeterminedPhase(true)
+  }, [])
   useEffect(() => {
-    let isMounted = true
-    if (licenseInfo?.source === 'offline_file') {
+    startupPhaseRef.current = startupPhase
+  }, [startupPhase])
+
+  const gateFlags = computeStartupGateFlags({
+    hasDeterminedPhase,
+    regionStateHydrated: regionState.hydrated,
+    workspaceDirsHydrated,
+    licenseStatusHydrated,
+    hydrationFailed,
+    regionConfirmed: regionState.confirmed,
+    activationEstablished: regionState.activationEstablished,
+    offlineLicenseEvidence: regionState.offlineLicenseEvidence,
+    mountedDbRegion: regionState.mountedDbRegion,
+    startupPhase: regionState.startupPhase,
+    startupDegraded: regionState.startupDegraded,
+    hasWorkspaceDirectories: workspaceDirectories.length > 0,
+    isAuthenticatedBound: regionState.accountLinked,
+    licenseStatus: licenseInfo?.status,
+    licenseSource: licenseInfo?.source,
+    sessionLoggedOutOrUnbound
+  })
+
+  const startupGateHydratedRef = useRef(gateFlags.startupGateHydrated)
+  startupGateHydratedRef.current = gateFlags.startupGateHydrated
+  const isGuestPreviewAllowedRef = useRef(gateFlags.isGuestPreviewAllowed)
+  isGuestPreviewAllowedRef.current = gateFlags.isGuestPreviewAllowed
+  const isAuthorizedFormalStateRef = useRef(gateFlags.isAuthorizedFormalState)
+  isAuthorizedFormalStateRef.current = gateFlags.isAuthorizedFormalState
+  const startupDegradedRef = useRef(regionState.startupDegraded)
+  startupDegradedRef.current = regionState.startupDegraded
+  const activationEstablishedRef = useRef(regionState.activationEstablished)
+  activationEstablishedRef.current = regionState.activationEstablished
+  const hasWorkspaceDirectoriesRef = useRef(workspaceDirectories.length > 0)
+  hasWorkspaceDirectoriesRef.current = workspaceDirectories.length > 0
+  const degradedEscapeActiveRef = useRef(false)
+
+  const derivedGateProps = deriveAuthGateProps(authSession)
+
+  // 向全局渲染层桥接发布实时门禁快照（供 UserAvatarMenu 与 useCreateWorkspaceDirectory 单源消费）
+  useEffect(() => {
+    setAuthGateRuntime({
+      session: authSession,
+      isGuestPreviewAllowed: gateFlags.isGuestPreviewAllowed,
+      isAuthorizedFormalState: gateFlags.isAuthorizedFormalState,
+      startupGateHydrated: gateFlags.startupGateHydrated,
+      hydrationFailed,
+      cachedProbeView: probeOutcome == null ? null : probeOutcome.online ? 'online' : 'offline',
+      dispatch: dispatchAuthGate,
+      openOptionalAuth
+    })
+  }, [
+    authSession,
+    dispatchAuthGate,
+    gateFlags.isAuthorizedFormalState,
+    gateFlags.isGuestPreviewAllowed,
+    gateFlags.startupGateHydrated,
+    hydrationFailed,
+    openOptionalAuth,
+    probeOutcome
+  ])
+
+  useEffect(() => {
+    return () => {
+      resetAuthGateRuntime()
+    }
+  }, [])
+
+  // 冷启动 10000ms 水合超时兜底（防止主进程状态异常导致无限遮罩）
+  useEffect(() => {
+    if (
+      currentPath === '/queue-window' ||
+      currentPath === '/preview-window' ||
+      startupPhase === 'config' ||
+      gateFlags.startupGateHydrated ||
+      hydrationFailed
+    ) {
+      return
+    }
+    const attemptAtStart = hydrationAttempt
+    const timer = window.setTimeout(() => {
+      if (
+        isAppMountedRef.current &&
+        hydrationAttemptRef.current === attemptAtStart &&
+        !startupGateHydratedRef.current
+      ) {
+        setHydrationFailed(true)
+      }
+    }, 10_000)
+    return () => window.clearTimeout(timer)
+  }, [currentPath, gateFlags.startupGateHydrated, hydrationAttempt, hydrationFailed, startupPhase])
+
+  // 四级互斥门禁自动同步至 AuthGateSession 状态机（Spec v1.8 §2.2 / §2.4）
+  useEffect(() => {
+    if (
+      currentPath === '/queue-window' ||
+      currentPath === '/preview-window' ||
+      startupPhase === 'config' ||
+      !gateFlags.startupGateHydrated ||
+      hydrationFailed
+    ) {
+      return
+    }
+
+    if (!regionState.startupDegraded) {
+      degradedEscapeActiveRef.current = false
+    } else if (!degradedEscapeActiveRef.current) {
+      dispatchAuthGate({
+        type: 'PREEMPT_MANDATORY',
+        reason: 'database_degraded',
+        view: 'online'
+      })
+      return
+    }
+
+    if (gateFlags.isMandatoryLogin) {
+      const isExpiredOrInvalidOffline =
+        !regionState.accountLinked &&
+        (regionState.offlineLicenseEvidence || licenseInfo?.source === 'offline_file') &&
+        licenseInfo?.status !== 'AUTHORIZED'
+
+      if (isExpiredOrInvalidOffline) {
+        dispatchAuthGate({
+          type: 'LICENSE_HARD_BLOCK',
+          view: 'offline'
+        })
+        return
+      }
+
+      const defaultView: 'online' | 'offline' =
+        probeOutcome?.online === false ? 'offline' : 'online'
+      const reason = sessionLoggedOutOrUnbound
+        ? 'device_unbound'
+        : workspaceDirectories.length > 0
+          ? 'has_workspace'
+          : 'has_ever_logged_in'
+      dispatchAuthGate({
+        type: 'PREEMPT_MANDATORY',
+        reason,
+        view: defaultView
+      })
+      return
+    }
+
+    if (gateFlags.isAuthorizedFormalState) {
+      const currentSession = authSessionRef.current
+      const pendingIntent =
+        currentSession.mode === 'optional'
+          ? currentSession.intent
+          : currentSession.mode === 'mandatory' && currentSession.reason !== 'database_degraded'
+            ? currentSession.pendingIntent
+            : undefined
+      if (currentSession.mode !== 'idle') {
+        dispatchAuthGate({ type: 'GATE_RECONCILED', isAuthorizedFormalState: true })
+        if (pendingIntent) {
+          consumeAuthContinuationIntent(pendingIntent)
+        }
+      }
+    }
+  }, [
+    consumeAuthContinuationIntent,
+    currentPath,
+    dispatchAuthGate,
+    gateFlags.isAuthorizedFormalState,
+    gateFlags.isMandatoryLogin,
+    gateFlags.startupGateHydrated,
+    hydrationFailed,
+    licenseInfo?.source,
+    licenseInfo?.status,
+    probeOutcome?.online,
+    regionState.accountLinked,
+    regionState.offlineLicenseEvidence,
+    regionState.startupDegraded,
+    sessionLoggedOutOrUnbound,
+    startupPhase,
+    workspaceDirectories.length
+  ])
+
+  // 首次启动时检测当前设备是否已绑定账号（探索态、水合未完、水合失败、降级态均首行短路）
+  useEffect(() => {
+    if (
+      !gateFlags.startupGateHydrated ||
+      hydrationFailed ||
+      gateFlags.isGuestPreviewAllowed ||
+      regionState.startupDegraded
+    ) {
+      return
+    }
+    if (licenseInfo?.source === 'offline_file' && licenseInfo?.status === 'AUTHORIZED') {
       return
     }
     if (licenseInfo?.status !== 'AUTHORIZED') {
       return
     }
+    let isMounted = true
     const checkBind = async () => {
       if (!window.electronAPI?.deviceBind?.getStatus) {
         return
       }
       const requiresLogin = await evaluateRequiresDeviceLogin(licenseInfo?.source)
-      if (isMounted && requiresLogin) {
-        setIsDeviceBindOpen(true)
+      if (
+        isMounted &&
+        requiresLogin &&
+        !hydrationFailedRef.current &&
+        !isGuestPreviewAllowedRef.current &&
+        !startupDegradedRef.current
+      ) {
+        dispatchAuthGate({
+          type: 'PREEMPT_MANDATORY',
+          reason: 'has_ever_logged_in',
+          view: 'online'
+        })
       }
     }
     void checkBind()
 
-    const handleDeviceUnbound = () => {
-      if (isMounted) {
-        setIsDeviceBindOpen(true)
-      }
-    }
-    window.addEventListener('firefly:device-unbound', handleDeviceUnbound)
-
     return () => {
       isMounted = false
+    }
+  }, [
+    dispatchAuthGate,
+    evaluateRequiresDeviceLogin,
+    gateFlags.isGuestPreviewAllowed,
+    gateFlags.startupGateHydrated,
+    hydrationFailed,
+    licenseInfo?.source,
+    licenseInfo?.status,
+    regionState.accountLinked,
+    regionState.activationEstablished,
+    regionState.startupDegraded,
+    workspaceDirectories.length
+  ])
+
+  // 无条件独立监听 firefly:device-unbound（豁免未完成水合、探索态、水合失败及有效离线授权文件）
+  useEffect(() => {
+    const handleDeviceUnbound = () => {
+      if (!startupGateHydratedRef.current) return
+      if (hydrationFailedRef.current) return
+      if (isGuestPreviewAllowedRef.current) return
+      if (!activationEstablishedRef.current && !hasWorkspaceDirectoriesRef.current) return
+      if (
+        licenseInfoRef.current?.source === 'offline_file' &&
+        licenseInfoRef.current?.status === 'AUTHORIZED'
+      ) {
+        return
+      }
+      setSessionLoggedOutOrUnbound(true)
+      dispatchAuthGate({
+        type: 'PREEMPT_MANDATORY',
+        reason: 'device_unbound',
+        view: 'online'
+      })
+    }
+    window.addEventListener('firefly:device-unbound', handleDeviceUnbound)
+    return () => {
       window.removeEventListener('firefly:device-unbound', handleDeviceUnbound)
     }
-  }, [evaluateRequiresDeviceLogin, licenseInfo?.source, licenseInfo?.status, setIsDeviceBindOpen])
+  }, [dispatchAuthGate])
 
   // 离线授权后置交易登录唤起与 purchase:resume 自动续跳
   useEffect(() => {
     const handleOpenRegionLogin = (event: Event) => {
+      if (hydrationFailedRef.current) return
       const detail = (event as CustomEvent<{ forPurchase?: boolean }>).detail
       const forPurchase = Boolean(detail?.forPurchase)
-      loginOpenedForPurchaseRef.current = forPurchase
-      setIsLoginForPurchase(forPurchase)
-      setUserForcedOfflineGateway(false)
-      setUserForcedOnlineLogin(true)
-      setIsDeviceBindOpen(true)
+      dispatchAuthGate({
+        type: 'OPEN_REGION_LOGIN',
+        forPurchase,
+        view: 'online'
+      })
     }
     window.addEventListener('firefly:open-region-login', handleOpenRegionLogin)
     const unsubscribeResume = window.electronAPI?.purchase?.onResume?.(intent => {
       if (!intent?.action) return
-      loginOpenedForPurchaseRef.current = false
-      setIsLoginForPurchase(false)
+      dispatchAuthGate({ type: 'PURCHASE_RESUME' })
       void openMarketingPricingUrl(intent.action as any, { skipPurchaseGuard: true })
     })
     return () => {
       window.removeEventListener('firefly:open-region-login', handleOpenRegionLogin)
       unsubscribeResume?.()
     }
-  }, [setIsDeviceBindOpen])
+  }, [dispatchAuthGate])
 
   const handleRetryDeferredStartup = useCallback(async () => {
-    if (isRetryingStartup || !window.electronAPI?.region?.retryDeferredStartup) return
+    if (isRetryingStartup || hydrationFailedRef.current) return
+    if (!window.electronAPI?.region?.retryDeferredStartup) return
     setIsRetryingStartup(true)
+    dispatchAuthGate({ type: 'RETRY_DB_MOUNT' })
     try {
       const res = await window.electronAPI.region.retryDeferredStartup()
       if (res && res.ok === false) {
+        dispatchAuthGate({ type: 'AUTH_FAILED' })
         toast.error(t('重试启动失败，请稍后再试'))
+        return
+      }
+      await refreshAppRegionState()
+      // 强制重水合工作目录后再允许路由收敛，防止旧空数组制造老用户假阴性（Spec v1.8 §2.1）
+      setWorkspaceDirsHydrated(false)
+      const dirsReloaded = await loadDirectoriesRef.current(hydrationAttemptRef.current)
+      if (!dirsReloaded) {
+        dispatchAuthGate({ type: 'AUTH_FAILED' })
+        toast.error(t('恢复工作目录列表失败，请重试'))
+        return
+      }
+      const nextRegion = await refreshAppRegionState()
+      if (nextRegion?.startupDegraded) {
+        dispatchAuthGate({ type: 'AUTH_FAILED' })
+        toast.error(t('重试启动失败，请稍后再试'))
+        return
+      }
+      degradedEscapeActiveRef.current = false
+      const latestDirs = useVirtualDirectoryStore.getState().workspaceDirectories
+      const currentSession = authSessionRef.current
+      const pendingIntent =
+        currentSession.mode === 'mandatory'
+          ? currentSession.pendingIntent
+          : currentSession.mode === 'optional'
+            ? currentSession.intent
+            : undefined
+      const nextFlags = computeStartupGateFlags({
+        hasDeterminedPhase: true,
+        regionStateHydrated: nextRegion?.hydrated ?? true,
+        workspaceDirsHydrated: true,
+        licenseStatusHydrated: true,
+        hydrationFailed: false,
+        regionConfirmed: nextRegion?.confirmed ?? regionState.confirmed,
+        activationEstablished:
+          nextRegion?.activationEstablished ?? regionState.activationEstablished,
+        offlineLicenseEvidence:
+          nextRegion?.offlineLicenseEvidence ?? regionState.offlineLicenseEvidence,
+        mountedDbRegion: nextRegion?.mountedDbRegion ?? regionState.mountedDbRegion,
+        startupPhase: nextRegion?.startupPhase ?? regionState.startupPhase,
+        startupDegraded: false,
+        hasWorkspaceDirectories: latestDirs.length > 0,
+        isAuthenticatedBound: nextRegion?.accountLinked ?? regionState.accountLinked,
+        licenseStatus: licenseInfoRef.current?.status,
+        licenseSource: licenseInfoRef.current?.source,
+        sessionLoggedOutOrUnbound
+      })
+      if (nextFlags.isMandatoryLogin) {
+        const isExpiredOffline =
+          !(nextRegion?.accountLinked ?? regionState.accountLinked) &&
+          ((nextRegion?.offlineLicenseEvidence ?? regionState.offlineLicenseEvidence) ||
+            licenseInfoRef.current?.source === 'offline_file') &&
+          licenseInfoRef.current?.status !== 'AUTHORIZED'
+        dispatchAuthGate({
+          type: 'PREEMPT_MANDATORY',
+          reason: isExpiredOffline
+            ? 'license_hard_block'
+            : sessionLoggedOutOrUnbound
+              ? 'device_unbound'
+              : latestDirs.length > 0
+                ? 'has_workspace'
+                : 'has_ever_logged_in',
+          view: isExpiredOffline ? 'offline' : probeOutcome?.online === false ? 'offline' : 'online',
+          forceReplaceReason: true,
+          ...(pendingIntent ? { pendingIntent } : {})
+        })
+        return
+      }
+      dispatchAuthGate({ type: 'AUTH_COMPLETED' })
+      if (pendingIntent) {
+        consumeAuthContinuationIntent(pendingIntent)
       }
     } catch (err) {
       logger.warn(LogCategory.RENDERER, '[App] 重试后台服务启动失败:', err)
+      dispatchAuthGate({ type: 'AUTH_FAILED' })
       toast.error(t('重试启动失败，请稍后再试'))
     } finally {
       setIsRetryingStartup(false)
     }
-  }, [isRetryingStartup])
+  }, [
+    consumeAuthContinuationIntent,
+    dispatchAuthGate,
+    isRetryingStartup,
+    probeOutcome?.online,
+    regionState.accountLinked,
+    regionState.activationEstablished,
+    regionState.confirmed,
+    regionState.mountedDbRegion,
+    regionState.offlineLicenseEvidence,
+    regionState.startupPhase,
+    sessionLoggedOutOrUnbound
+  ])
 
   const handleDeviceBindOpenChange = useCallback(
     (nextOpen: boolean) => {
-      setIsDeviceBindOpen(nextOpen)
       if (!nextOpen) {
-        setUserForcedOnlineLogin(false)
-        setIsLoginForPurchase(false)
-        if (loginOpenedForPurchaseRef.current && !regionState.accountLinked) {
-          loginOpenedForPurchaseRef.current = false
-          toast.info(t('购买道具需要先登录账号'))
+        const current = authSessionRef.current
+        if (current.mode === 'optional' && current.phase === 'editing') {
+          if (current.intent.kind === 'purchase' && !regionState.accountLinked) {
+            toast.info(t('购买道具需要先登录账号'))
+          }
+          dispatchAuthGate({ type: 'CANCEL' })
         }
       }
     },
-    [regionState.accountLinked, setIsDeviceBindOpen]
+    [dispatchAuthGate, regionState.accountLinked]
   )
+
+  const handleOnlineLoginSuccess = useCallback(async () => {
+    const current = authSessionRef.current
+    const intent =
+      current.mode === 'optional'
+        ? current.intent
+        : current.mode === 'mandatory'
+          ? current.pendingIntent
+          : undefined
+    degradedEscapeActiveRef.current = false
+    setSessionLoggedOutOrUnbound(false)
+    try {
+      await refreshAppRegionState()
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[App] 登录成功后刷新区域状态失败:', err)
+    }
+    dispatchAuthGate({ type: 'AUTH_COMPLETED' })
+    consumeAuthContinuationIntent(intent)
+  }, [consumeAuthContinuationIntent, dispatchAuthGate])
 
   useEffect(() => {
     if (currentPath === '/' || currentPath === '/real-directory') {
@@ -554,27 +984,35 @@ const App: React.FC = () => {
       }
     })
 
-    // 全局初始化和更新工作目录列表监听
-    const loadDirectories = async () => {
+    // 全局初始化和更新工作目录列表监听（带 hydrationAttempt 请求代次隔离，丢弃迟到旧代次响应）
+    const loadDirectories = async (attempt = hydrationAttemptRef.current): Promise<boolean> => {
       try {
         if (typeof window.electronAPI?.getAllWorkspaceDirectories === 'function') {
           const dirs = await window.electronAPI.getAllWorkspaceDirectories()
+          if (attempt !== hydrationAttemptRef.current) return false
           useVirtualDirectoryStore.getState().setWorkspaceDirectories(dirs || [])
         }
         if (typeof window.electronAPI?.getCurrentWorkspaceDirectory === 'function') {
           const current = await window.electronAPI.getCurrentWorkspaceDirectory()
+          if (attempt !== hydrationAttemptRef.current) return false
           useVirtualDirectoryStore.getState().setCurrentWorkspaceDirectory(current)
         }
+        if (attempt === hydrationAttemptRef.current && isAppMountedRef.current) {
+          setWorkspaceDirsHydrated(true)
+        }
+        return true
       } catch (err) {
         logger.error(LogCategory.RENDERER, '全局初始化加载工作目录列表失败:', err)
+        return false
       }
     }
 
-    loadDirectories()
+    loadDirectoriesRef.current = loadDirectories
+    void loadDirectories(hydrationAttemptRef.current)
 
     const unsubscribe = window.electronAPI?.onWorkspaceDirectoriesUpdated?.(() => {
       logger.info(LogCategory.RENDERER, '收到工作目录更新事件，全局更新列表并广播 DOM 事件...')
-      loadDirectories().then(() => {
+      void loadDirectories(hydrationAttemptRef.current).then(() => {
         window.dispatchEvent(new CustomEvent('workspace-directories-updated'))
       })
     })
@@ -587,33 +1025,11 @@ const App: React.FC = () => {
   }, [])
 
   const { setTheme } = useTheme()
-  const [startupPhase, setStartupPhase] = useState<StartupPhase>(() => {
-    // 独立窗口（预览窗/队列窗）直接就绪，跳过主窗口启动判定
-    if (currentPath === '/preview-window' || currentPath === '/queue-window') return 'ready'
-    if (typeof window !== 'undefined') {
-      const confirmed = localStorage.getItem('languageConfirmed') === 'true'
-      return confirmed ? 'initializing' : 'config'
-    }
-    return 'config'
-  })
-  const [welcomeInitialStep, setWelcomeInitialStep] = useState<1 | 2>(1)
-  const startupPhaseRef = useRef<StartupPhase>(startupPhase)
-  const hasDeterminedPhaseRef = useRef(false)
-  const [hasDeterminedPhase, setHasDeterminedPhase] = useState(false)
-  const markPhaseDetermined = useCallback(() => {
-    hasDeterminedPhaseRef.current = true
-    setHasDeterminedPhase(true)
-  }, [])
-  useEffect(() => {
-    startupPhaseRef.current = startupPhase
-  }, [startupPhase])
 
   // Spec §2.4 / Ticket 04：欢迎向导完成且启动阶段判定落定、区域未确认时执行一次性带 2000ms 超时兜底的网络探测分流
   // 必须等待 hasDeterminedPhase === true，防止冷启抢跑锁死 hasStartedProbeRef 导致欢迎向导退出后漏探或误入离线页
   useEffect(() => {
     if (regionState.confirmed) {
-      setUserForcedOfflineGateway(false)
-      setUserForcedOnlineLogin(false)
       return
     }
     if (
@@ -657,6 +1073,8 @@ const App: React.FC = () => {
   const determineStartupPhase = useCallback(
     async (options?: { ignoreForceFlag?: boolean }) => {
       if (!window.electronAPI) {
+        setLicenseStatusHydrated(true)
+        setWorkspaceDirsHydrated(true)
         markPhaseDetermined()
         startupPhaseRef.current = 'config'
         setStartupPhase('config')
@@ -775,21 +1193,45 @@ const App: React.FC = () => {
         }
 
         // 3. 授权检查（在欢迎向导完成后执行，避免离线授权弹窗取代或打断欢迎向导）
-        const licenseResult = await window.electronAPI!.license.getStatus()
+        const attemptAtCall = hydrationAttemptRef.current
+        let licenseResult: Awaited<ReturnType<NonNullable<typeof window.electronAPI>['license']['getStatus']>>
+        try {
+          licenseResult = await window.electronAPI!.license.getStatus()
+        } catch (licenseErr) {
+          logger.error(LogCategory.RENDERER, '冷启动读取授权状态失败，切入水合失败兜底:', licenseErr)
+          if (attemptAtCall === hydrationAttemptRef.current) {
+            setLicenseStatusHydrated(false)
+            hydrationFailedRef.current = true
+            setHydrationFailed(true)
+            markPhaseDetermined()
+            startupPhaseRef.current = 'initializing'
+            setStartupPhase('initializing')
+          }
+          return
+        }
+        if (attemptAtCall !== hydrationAttemptRef.current) {
+          return
+        }
 
         // 获取 tier 数据中的 can_offline 门控
         // 注意：tierStore.tier 默认值为 UserTier.FREE（真值），不能用 `!tierStore.tier` 判断是否已加载
         let canOffline = false
-        try {
-          const tierStore = useTierStore.getState()
-          await tierStore.fetchProfile?.()
-          const { computed_limits } = useTierStore.getState()
-          canOffline = computed_limits?.can_offline === true
-        } catch (e) {
-          logger.warn(LogCategory.RENDERER, '获取 tier 数据失败', e)
+        if (licenseResult.status === 'AUTHORIZED') {
+          try {
+            const tierStore = useTierStore.getState()
+            await tierStore.fetchProfile?.()
+            const { computed_limits } = useTierStore.getState()
+            canOffline = computed_limits?.can_offline === true
+          } catch (e) {
+            logger.warn(LogCategory.RENDERER, '获取 tier 数据失败', e)
+          }
         }
 
+        if (attemptAtCall !== hydrationAttemptRef.current) {
+          return
+        }
         setLicenseInfo({ ...licenseResult, canOffline })
+        setLicenseStatusHydrated(true)
 
         if (
           licenseResult.status !== 'AUTHORIZED' &&
@@ -1079,23 +1521,29 @@ const App: React.FC = () => {
           setLicenseInfo(result)
           return
         }
+        // 探索态、冷启水合期及水合失败期豁免强制刷新，避免探索期死循环刷新（Spec v1.8 §2.2）
+        if (
+          isGuestPreviewAllowedRef.current ||
+          !startupGateHydratedRef.current ||
+          hydrationFailedRef.current
+        ) {
+          setLicenseInfo(result)
+          return
+        }
         logger.warn(LogCategory.RENDERER, '收到授权失效通知，准备刷新页面:', result.status)
-        // 如果当前不在 licensing 阶段，强制刷新整个页面以清理环境
-        // 这也避免了在启动阶段的重复刷新循环
-        if (startupPhase !== 'licensing') {
+        if (isAuthorizedFormalStateRef.current && startupPhase !== 'licensing') {
           window.location.reload()
           return
         }
         setLicenseInfo(result)
-        startupPhaseRef.current = 'licensing'
-        setStartupPhase('licensing')
+        dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })
       })
       return () => {
         if (unsubscribe) unsubscribe()
       }
     }
     return undefined
-  }, [startupPhase])
+  }, [dispatchAuthGate, startupPhase])
 
   // 渲染端首帧时间点上报（W0-02）
   useEffect(() => {
@@ -1168,13 +1616,15 @@ const App: React.FC = () => {
     if (isQueueWindow || isConfigPhase) return
     const tierStore = useTierStore.getState()
     const cleanup = tierStore.registerProfileListener?.()
-    void tierStore.fetchProfile?.()
+    if (gateFlags.startupGateHydrated && !gateFlags.isGuestPreviewAllowed) {
+      void tierStore.fetchProfile?.()
+    }
     return () => {
       if (typeof cleanup === 'function') {
         cleanup()
       }
     }
-  }, [isQueueWindow, isConfigPhase])
+  }, [isQueueWindow, isConfigPhase, gateFlags.startupGateHydrated, gateFlags.isGuestPreviewAllowed])
 
   // 主界面就绪后空闲预取工作目录设置弹窗壳（独立队列窗与独立预览窗豁免）
   useEffect(() => {
@@ -1218,20 +1668,64 @@ const App: React.FC = () => {
         setLicenseInfo(result)
         return
       }
+      if (
+        isGuestPreviewAllowedRef.current ||
+        !startupGateHydratedRef.current ||
+        hydrationFailedRef.current
+      ) {
+        setLicenseInfo(result)
+        return
+      }
       logger.warn(LogCategory.RENDERER, '收到手动触发的授权失效事件:', result.status)
-      if (startupPhase !== 'licensing') {
+      if (isAuthorizedFormalStateRef.current && startupPhase !== 'licensing') {
         window.location.reload()
         return
       }
       setLicenseInfo(result)
-      startupPhaseRef.current = 'licensing'
-      setStartupPhase('licensing')
+      dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })
     }
 
     window.addEventListener('app:unauthorized', handleManualUnauthorized as EventListener)
     return () =>
       window.removeEventListener('app:unauthorized', handleManualUnauthorized as EventListener)
-  }, [startupPhase])
+  }, [dispatchAuthGate, startupPhase])
+
+  // 冷启水合失败单飞重试（递增请求代次，彻底丢弃旧代次迟到响应）
+  const handleRetryHydration = useCallback(async () => {
+    if (isRetryingHydrationRef.current) return
+    isRetryingHydrationRef.current = true
+    setIsRetryingHydration(true)
+    const nextAttempt = hydrationAttemptRef.current + 1
+    hydrationAttemptRef.current = nextAttempt
+    setHydrationAttempt(nextAttempt)
+    setHydrationFailed(false)
+    hydrationFailedRef.current = false
+    setWorkspaceDirsHydrated(false)
+    setLicenseStatusHydrated(false)
+    dispatchAuthGate({ type: 'HYDRATION_RETRY' })
+    try {
+      const [, dirsOk] = await Promise.all([
+        refreshAppRegionState(),
+        loadDirectoriesRef.current(nextAttempt),
+        determineStartupPhase({ ignoreForceFlag: true })
+      ])
+      if (!dirsOk && hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
+        hydrationFailedRef.current = true
+        setHydrationFailed(true)
+      }
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[App] 重新水合启动状态失败:', err)
+      if (hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
+        hydrationFailedRef.current = true
+        setHydrationFailed(true)
+      }
+    } finally {
+      isRetryingHydrationRef.current = false
+      if (isAppMountedRef.current) {
+        setIsRetryingHydration(false)
+      }
+    }
+  }, [determineStartupPhase, dispatchAuthGate])
 
   // R-11：renderStartupScreen 死代码已删除（无任何调用点，startupMessage 从未上屏）
 
@@ -1264,8 +1758,6 @@ const App: React.FC = () => {
               // 重置探针状态，确保离开欢迎向导后总是基于当前网络执行一次新鲜 region:probe 分流
               hasStartedProbeRef.current = false
               setProbeOutcome(null)
-              setUserForcedOfflineGateway(false)
-              setUserForcedOnlineLogin(false)
               // 立即进入初始化阶段，隐藏欢迎向导；后台异步执行授权/模型检查，并刷新插件状态以即时呈现后台安装进度
               void usePluginCenterStore.getState().loadModules()
               markPhaseDetermined()
@@ -1281,49 +1773,122 @@ const App: React.FC = () => {
     )
   }
 
-  // 进入主界面后，按区域启动分流与防门禁死锁规则决定授权弹层与登录弹层（Spec §2.4 / Ticket 04）
-  const gateDecision = resolveGateRoutingDecision({
-    hasDeterminedPhase,
-    regionConfirmed: regionState.confirmed,
-    probeOutcome,
-    licenseStatus: licenseInfo?.status,
-    licenseSource: licenseInfo?.source,
-    userForcedOfflineGateway,
-    userForcedOnlineLogin
-  })
-  const showLicenseOverlay = gateDecision.showLicenseOverlay
+  const showHydrationMask =
+    !gateFlags.startupGateHydrated &&
+    !hydrationFailed &&
+    currentPath !== '/preview-window' &&
+    currentPath !== '/queue-window'
 
   return (
     <ErrorBoundary>
       <div className="app h-screen flex flex-col overflow-hidden">
         <CrossRegionNoticeBanner />
-        {regionState.startupPhase === 'degraded' && (
+        {showHydrationMask && (
           <div
-            data-testid="region-degraded-banner"
-            className="relative z-[10050] w-full px-4 py-2 bg-amber-500/15 border-b border-amber-500/30 text-xs text-foreground flex items-center justify-between gap-3 shrink-0"
+            data-testid="startup-gate-hydration-mask"
+            className="fixed inset-0 z-[10060] flex items-center justify-center bg-background/85 backdrop-blur-xs"
           >
-            <span>{t('部分基础服务启动受阻，您可以点击重试以恢复完整功能。')}</span>
-            <button
-              type="button"
-              data-testid="region-degraded-retry-btn"
-              disabled={isRetryingStartup}
-              onClick={() => void handleRetryDeferredStartup()}
-              className="px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold hover:bg-amber-700 disabled:opacity-60 cursor-pointer shrink-0"
-            >
-              {isRetryingStartup ? t('正在重试...') : t('立即重试')}
-            </button>
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-5 shadow-lg">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              <p className="text-sm font-medium text-foreground">{t('正在准备应用环境，请稍候...')}</p>
+            </div>
           </div>
         )}
-        {showLicenseOverlay && (
+        {hydrationFailed && (
+          <div
+            data-testid="startup-gate-hydration-failed-panel"
+            className="fixed inset-0 z-[10065] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4"
+          >
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 text-center">
+              <h2 className="text-lg font-bold text-foreground">{t('应用初始化超时')}</h2>
+              <p className="text-sm text-muted-foreground">
+                {t('未能及时读取启动状态，请点击下方按钮重新加载。')}
+              </p>
+              <button
+                type="button"
+                data-testid="startup-gate-hydration-retry-btn"
+                disabled={isRetryingHydration}
+                onClick={() => void handleRetryHydration()}
+                className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 cursor-pointer"
+              >
+                {isRetryingHydration ? t('正在重新加载...') : t('重新加载')}
+              </button>
+            </div>
+          </div>
+        )}
+        {!hydrationFailed && derivedGateProps.showDegradedPanel && (
+          <div
+            data-testid="region-degraded-panel"
+            className="fixed inset-0 z-[10055] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4"
+          >
+            <div className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-card p-6 shadow-2xl space-y-4 text-center">
+              <h2 className="text-lg font-bold text-foreground">{t('本地服务暂时未能完成启动')}</h2>
+              <p className="text-sm text-muted-foreground">
+                {t('部分基础服务启动受阻，您可以点击重试以恢复完整功能，或切换账号重新验证。')}
+              </p>
+              <div className="flex flex-col gap-2.5 pt-1">
+                <button
+                  type="button"
+                  data-testid="region-degraded-retry-btn"
+                  disabled={isRetryingStartup}
+                  onClick={() => void handleRetryDeferredStartup()}
+                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60 cursor-pointer"
+                >
+                  {isRetryingStartup ? t('正在重试...') : t('重试')}
+                </button>
+                <div className="flex items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-testid="region-degraded-relogin-btn"
+                    disabled={isRetryingStartup}
+                    onClick={() => {
+                      degradedEscapeActiveRef.current = true
+                      dispatchAuthGate({
+                        type: 'PREEMPT_MANDATORY',
+                        reason: 'has_ever_logged_in',
+                        view: 'online',
+                        forceReplaceReason: true
+                      })
+                    }}
+                    className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
+                  >
+                    {t('重新登录')}
+                  </button>
+                  <span className="text-border">|</span>
+                  <button
+                    type="button"
+                    data-testid="region-degraded-offline-btn"
+                    disabled={isRetryingStartup}
+                    onClick={() => {
+                      degradedEscapeActiveRef.current = true
+                      dispatchAuthGate({
+                        type: 'PREEMPT_MANDATORY',
+                        reason: 'license_hard_block',
+                        view: 'offline',
+                        forceReplaceReason: true
+                      })
+                    }}
+                    className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
+                  >
+                    {t('离线激活')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {!hydrationFailed && derivedGateProps.showLicenseGateway && (
           <LicenseGateway
             status={(licenseInfo?.status as any) || 'UNAUTHORIZED'}
             error={licenseInfo?.error}
             canOffline={licenseInfo?.canOffline}
+            allowClose={derivedGateProps.allowClose}
+            skipSuccessDelay={derivedGateProps.skipSuccessDelay}
             suggestedRegion={probeOutcome?.suggestedRegion}
+            onClose={() => dispatchAuthGate({ type: 'CANCEL' })}
+            onPhaseChange={phase => dispatchAuthGate({ type: 'SET_PHASE', phase })}
             onSwitchToOnlineLogin={() => {
-              setUserForcedOfflineGateway(false)
-              setUserForcedOnlineLogin(true)
-              setIsDeviceBindOpen(true)
+              dispatchAuthGate({ type: 'SWITCH_VIEW', view: 'online' })
             }}
             onActivated={async activatedInfo => {
               logger.info(LogCategory.RENDERER, '授权成功，正在刷新授权状态与登录态校验...')
@@ -1348,9 +1913,17 @@ const App: React.FC = () => {
 
               // 企业离线授权文件显式放行免登录直入主界面
               if (effectiveSource === 'offline_file' && effectiveStatus === 'AUTHORIZED') {
-                setUserForcedOfflineGateway(false)
-                setUserForcedOnlineLogin(false)
-                setIsDeviceBindOpen(false)
+                const current = authSessionRef.current
+                const intent =
+                  current.mode === 'optional'
+                    ? current.intent
+                    : current.mode === 'mandatory'
+                      ? current.pendingIntent
+                      : undefined
+                setSessionLoggedOutOrUnbound(false)
+                void refreshAppRegionState()
+                dispatchAuthGate({ type: 'AUTH_COMPLETED' })
+                consumeAuthContinuationIntent(intent)
                 return 'entered'
               }
 
@@ -1363,15 +1936,22 @@ const App: React.FC = () => {
                     ? prev
                     : { online: true, suggestedRegion: prev?.suggestedRegion, timedOut: false }
                 )
-                setUserForcedOfflineGateway(false)
-                setUserForcedOnlineLogin(true)
-                setIsDeviceBindOpen(true)
+                dispatchAuthGate({ type: 'SET_PHASE', phase: 'editing' })
+                dispatchAuthGate({ type: 'SWITCH_VIEW', view: 'online' })
                 return 'require_login'
               }
 
-              setUserForcedOfflineGateway(false)
-              setUserForcedOnlineLogin(false)
-              setIsDeviceBindOpen(false)
+              const current = authSessionRef.current
+              const intent =
+                current.mode === 'optional'
+                  ? current.intent
+                  : current.mode === 'mandatory'
+                    ? current.pendingIntent
+                    : undefined
+              setSessionLoggedOutOrUnbound(false)
+              void refreshAppRegionState()
+              dispatchAuthGate({ type: 'AUTH_COMPLETED' })
+              consumeAuthContinuationIntent(intent)
               return 'entered'
             }}
           />
@@ -1463,18 +2043,16 @@ const App: React.FC = () => {
         <UpdateNotification />
         <DatabaseQuarantineDialog />
         <DeviceBindModal
-          open={
-            (isDeviceBindOpen || gateDecision.shouldAutoOpenBindModal) &&
-            !showLicenseOverlay &&
-            (licenseInfo?.status === 'AUTHORIZED' || gateDecision.exemptBindAuthorizedGuard)
-          }
+          open={!hydrationFailed && derivedGateProps.showDeviceBindModal}
           onOpenChange={handleDeviceBindOpenChange}
-          allowClose={isLoginForPurchase}
+          allowClose={derivedGateProps.allowClose}
+          showOfflineSwitch={derivedGateProps.showOfflineSwitch}
+          skipSuccessDelay={derivedGateProps.skipSuccessDelay}
+          onPhaseChange={phase => dispatchAuthGate({ type: 'SET_PHASE', phase })}
+          onLoginSuccess={handleOnlineLoginSuccess}
           suggestedRegion={probeOutcome?.suggestedRegion}
           onSwitchToOfflineLicense={() => {
-            setUserForcedOnlineLogin(false)
-            setUserForcedOfflineGateway(true)
-            setIsDeviceBindOpen(false)
+            dispatchAuthGate({ type: 'SWITCH_VIEW', view: 'offline' })
           }}
         />
 

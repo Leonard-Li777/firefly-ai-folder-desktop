@@ -26,6 +26,7 @@ import {
 import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store'
 import { usePluginCenterStore, formatPluginErrorMessage } from '../../stores/plugin-center-store'
 import { toast } from '../common/Toast'
+import { useAppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 
 /**
@@ -78,6 +79,10 @@ export const StorageEnergySettings: React.FC = () => {
   const [isStartingMigration, setIsStartingMigration] = useState(false)
 
   // 资料库空间整理与健康检查状态（Spec §2.2 / §2.3 / Ticket 06）
+  const { mountedDbRegion } = useAppRegion()
+  const hasRegionBridge =
+    typeof window !== 'undefined' && Boolean(window.electronAPI?.region?.getState)
+  const isDatabaseMaintenanceDisabled = hasRegionBridge && mountedDbRegion === null
   const [isOptimizingStorage, setIsOptimizingStorage] = useState(false)
   const isOptimizingStorageRef = useRef(false)
   const [isCheckingHealth, setIsCheckingHealth] = useState(false)
@@ -738,7 +743,7 @@ export const StorageEnergySettings: React.FC = () => {
               size="sm"
               variant="outline"
               data-testid="run-storage-optimization-btn"
-              disabled={isOptimizingStorage}
+              disabled={isOptimizingStorage || isDatabaseMaintenanceDisabled}
               onClick={handleRunStorageOptimization}
               className="h-8 text-xs cursor-pointer flex items-center gap-1.5"
             >
@@ -754,7 +759,7 @@ export const StorageEnergySettings: React.FC = () => {
               size="sm"
               variant="outline"
               data-testid="run-deep-integrity-check-btn"
-              disabled={isCheckingHealth || isOptimizingStorage}
+              disabled={isCheckingHealth || isOptimizingStorage || isDatabaseMaintenanceDisabled}
               onClick={handleRunDeepIntegrityCheck}
               className="h-8 text-xs cursor-pointer flex items-center gap-1.5"
             >
@@ -768,6 +773,15 @@ export const StorageEnergySettings: React.FC = () => {
               </span>
             </Button>
           </div>
+
+          {isDatabaseMaintenanceDisabled && (
+            <p
+              data-testid="database-maintenance-unavailable-hint"
+              className="text-xs text-muted-foreground"
+            >
+              {t('创建工作目录并初始化资料库后可用')}
+            </p>
+          )}
 
           {healthStatusMessage && (
             <div

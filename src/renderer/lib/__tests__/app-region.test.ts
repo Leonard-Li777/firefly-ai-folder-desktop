@@ -28,7 +28,12 @@ describe('Ticket 03 · AC 5 渲染层 useAppRegion() 响应式同步与引用稳
         canSwitchInAuth: false,
         mountedDbRegion: 'cn',
         startupPhase: 'running',
-        peerDataStatus: 'unknown'
+        peerDataStatus: 'unknown',
+        activationEstablished: true,
+        offlineLicenseEvidence: false,
+        hasEverLoggedIn: true,
+        startupDegraded: false,
+        hydrated: true
       } satisfies AppRegionStateSnapshot
     })
 

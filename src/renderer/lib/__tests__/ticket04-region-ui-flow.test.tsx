@@ -8,11 +8,15 @@ import { logger } from '@firefly/shared'
 
 import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../app-region'
 import {
+  computeStartupGateFlags,
+  deriveAuthGateProps,
   probeRegionWithTimeout,
+  reduceAuthGateSession,
   resolveGateRoutingDecision,
   shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
-  RENDERER_PROBE_TIMEOUT_MS
+  RENDERER_PROBE_TIMEOUT_MS,
+  type AuthGateSession
 } from '../region-startup-gate'
 import {
   buildOfflineBundleDownloadUrl,
@@ -95,6 +99,11 @@ function createRegionState(
     mountedDbRegion: null,
     startupPhase: 'idle',
     peerDataStatus: 'unknown',
+    activationEstablished: false,
+    offlineLicenseEvidence: false,
+    hasEverLoggedIn: false,
+    startupDegraded: false,
+    hydrated: true,
     ...overrides
   }
 }
@@ -915,6 +924,246 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         expect(toastSpy).toHaveBeenCalledWith('在线验证成功！')
       })
       toastSpy.mockRestore()
+    })
+  })
+
+  describe('8. AuthGateSession 单一受控状态机、四级互斥门禁与零延迟续接 (Spec v1.8 / Ticket 03)', () => {
+    it('hydrationFailed=true 时除 HYDRATION_RETRY 外所有动作全短路（含 RETRY_DB_MOUNT 与 OPEN_REGION_LOGIN）', () => {
+      const initial: AuthGateSession = {
+        mode: 'mandatory',
+        phase: 'editing',
+        view: 'online',
+        reason: 'database_degraded'
+      }
+      expect(
+        reduceAuthGateSession(initial, { type: 'RETRY_DB_MOUNT' }, { hydrationFailed: true })
+      ).toBe(initial)
+      expect(
+        reduceAuthGateSession(
+          { mode: 'idle' },
+          { type: 'OPEN_REGION_LOGIN', forPurchase: true },
+          { hydrationFailed: true }
+        )
+      ).toEqual({ mode: 'idle' })
+      expect(
+        reduceAuthGateSession(
+          initial,
+          { type: 'GATE_RECONCILED', isAuthorizedFormalState: true },
+          { hydrationFailed: true }
+        )
+      ).toBe(initial)
+      expect(
+        reduceAuthGateSession(initial, { type: 'HYDRATION_RETRY' }, { hydrationFailed: true })
+      ).toEqual({ mode: 'idle' })
+    })
+
+    it('探索态建目录 optional 会话：互切保留 intent，submitting/succeeded 锁关闭并屏蔽迟到探针，AUTH_FAILED 回置 editing', () => {
+      let s: AuthGateSession = { mode: 'idle' }
+      s = reduceAuthGateSession(s, {
+        type: 'OPEN_OPTIONAL',
+        view: 'online',
+        intent: { kind: 'create_workspace', dirType: 'SPEEDY' }
+      })
+      expect(deriveAuthGateProps(s)).toMatchObject({
+        showDeviceBindModal: true,
+        showLicenseGateway: false,
+        allowClose: true,
+        showOfflineSwitch: true,
+        skipSuccessDelay: true
+      })
+
+      // 互切至离线授权并保留 create_workspace 意图
+      s = reduceAuthGateSession(s, { type: 'SWITCH_VIEW', view: 'offline' })
+      expect(s).toEqual({
+        mode: 'optional',
+        phase: 'editing',
+        view: 'offline',
+        intent: { kind: 'create_workspace', dirType: 'SPEEDY' }
+      })
+
+      // 进入 submitting 后锁定关闭与切换
+      s = reduceAuthGateSession(s, { type: 'SET_PHASE', phase: 'submitting' })
+      expect(deriveAuthGateProps(s).allowClose).toBe(false)
+      expect(reduceAuthGateSession(s, { type: 'CANCEL' })).toBe(s)
+      expect(
+        reduceAuthGateSession(s, {
+          type: 'SWITCH_VIEW',
+          view: 'online',
+          onlyIfIntentKind: 'create_workspace'
+        })
+      ).toBe(s)
+
+      // 失败回置 editing 重新允许关闭与切换
+      s = reduceAuthGateSession(s, { type: 'AUTH_FAILED' })
+      expect(s.mode === 'optional' && s.phase === 'editing').toBe(true)
+      expect(deriveAuthGateProps(s).allowClose).toBe(true)
+
+      // 购买意图强制 view='online' 且隐藏离线切换入口
+      const purchase = reduceAuthGateSession(
+        { mode: 'idle' },
+        { type: 'OPEN_OPTIONAL', view: 'offline', intent: { kind: 'purchase' } }
+      )
+      expect(purchase).toEqual({
+        mode: 'optional',
+        phase: 'editing',
+        view: 'online',
+        intent: { kind: 'purchase' }
+      })
+      expect(deriveAuthGateProps(purchase).showOfflineSwitch).toBe(false)
+    })
+
+    it('强登录防绕过：mandatory 不可关闭、不因 OPEN_REGION_LOGIN 降级、reason 遵循优先级且保留 pendingIntent', () => {
+      let s: AuthGateSession = reduceAuthGateSession(
+        { mode: 'idle' },
+        {
+          type: 'OPEN_OPTIONAL',
+          view: 'online',
+          intent: { kind: 'create_workspace', dirType: 'PRIVATE' }
+        }
+      )
+      // 抢占为 mandatory，保留 pendingIntent
+      s = reduceAuthGateSession(s, {
+        type: 'PREEMPT_MANDATORY',
+        reason: 'device_unbound',
+        view: 'online'
+      })
+      expect(s).toEqual({
+        mode: 'mandatory',
+        phase: 'editing',
+        view: 'online',
+        reason: 'device_unbound',
+        pendingIntent: { kind: 'create_workspace', dirType: 'PRIVATE' }
+      })
+      expect(deriveAuthGateProps(s).allowClose).toBe(false)
+      expect(reduceAuthGateSession(s, { type: 'CANCEL' })).toBe(s)
+      // 收到 OPEN_REGION_LOGIN 不降级为 optional
+      expect(reduceAuthGateSession(s, { type: 'OPEN_REGION_LOGIN', forPurchase: true })).toBe(s)
+      // 低优先级 reason 不可覆盖高优先级 reason
+      const lower = reduceAuthGateSession(s, {
+        type: 'PREEMPT_MANDATORY',
+        reason: 'has_ever_logged_in'
+      })
+      expect(lower.mode === 'mandatory' && lower.reason).toBe('device_unbound')
+      // GATE_RECONCILED 自愈非降级会话
+      expect(
+        reduceAuthGateSession(s, { type: 'GATE_RECONCILED', isAuthorizedFormalState: true })
+      ).toEqual({ mode: 'idle' })
+    })
+
+    it('四级互斥门禁：activationEstablished && !confirmed 不死等；bootRegion 成功但 initializeFullServices 失败仍禁入正式态', () => {
+      const unconfirmedActivated = computeStartupGateFlags({
+        hasDeterminedPhase: true,
+        regionStateHydrated: true,
+        workspaceDirsHydrated: true,
+        licenseStatusHydrated: true,
+        hydrationFailed: false,
+        regionConfirmed: false,
+        activationEstablished: true,
+        offlineLicenseEvidence: false,
+        mountedDbRegion: null,
+        startupPhase: 'idle',
+        startupDegraded: false,
+        hasWorkspaceDirectories: false,
+        isAuthenticatedBound: false
+      })
+      expect(unconfirmedActivated.startupGateHydrated).toBe(true)
+      expect(unconfirmedActivated.isMandatoryLogin).toBe(true)
+      expect(unconfirmedActivated.isGuestPreviewAllowed).toBe(false)
+
+      const degradedAfterDbMount = computeStartupGateFlags({
+        hasDeterminedPhase: true,
+        regionStateHydrated: true,
+        workspaceDirsHydrated: true,
+        licenseStatusHydrated: true,
+        hydrationFailed: false,
+        regionConfirmed: true,
+        activationEstablished: true,
+        offlineLicenseEvidence: false,
+        mountedDbRegion: 'cn',
+        startupPhase: 'degraded',
+        startupDegraded: true,
+        hasWorkspaceDirectories: true,
+        isAuthenticatedBound: true,
+        licenseStatus: 'AUTHORIZED',
+        licenseSource: 'online'
+      })
+      expect(degradedAfterDbMount.startupGateHydrated).toBe(true)
+      expect(degradedAfterDbMount.isAuthorizedFormalState).toBe(false)
+      expect(degradedAfterDbMount.isGuestPreviewAllowed).toBe(false)
+
+      // 在线绑定老用户不受残留过期离线文件误锁
+      const onlineBoundWithResidualFile = computeStartupGateFlags({
+        hasDeterminedPhase: true,
+        regionStateHydrated: true,
+        workspaceDirsHydrated: true,
+        licenseStatusHydrated: true,
+        hydrationFailed: false,
+        regionConfirmed: true,
+        activationEstablished: true,
+        offlineLicenseEvidence: true,
+        mountedDbRegion: 'cn',
+        startupPhase: 'ready',
+        startupDegraded: false,
+        hasWorkspaceDirectories: true,
+        isAuthenticatedBound: true,
+        licenseStatus: 'EXPIRED',
+        licenseSource: 'local_fast'
+      })
+      expect(onlineBoundWithResidualFile.isAuthorizedFormalState).toBe(true)
+      expect(onlineBoundWithResidualFile.isMandatoryLogin).toBe(false)
+    })
+
+    it('DeviceBindModal 解耦 showOfflineSwitch 与 allowClose，且 skipSuccessDelay=true 时无 1200ms 延迟、下一微任务即关闭', async () => {
+      vi.useFakeTimers()
+      try {
+        const { regionMock, deviceBindMock } = installRegionBridge(
+          createRegionState({ activeRegion: 'intl', confirmed: false, canSwitchInAuth: true })
+        )
+        regionMock.confirmAndActivate.mockResolvedValueOnce({
+          ok: true,
+          status: 'activated',
+          region: 'intl'
+        })
+        deviceBindMock.startIntlOAuth.mockResolvedValueOnce({
+          success: true,
+          status: 'bound',
+          user: { id: 'intl-fast-1' }
+        })
+
+        const onOpenChange = vi.fn()
+        const onLoginSuccess = vi.fn()
+        const onSwitchToOfflineLicense = vi.fn()
+
+        render(
+          <DeviceBindModal
+            open={true}
+            onOpenChange={onOpenChange}
+            allowClose={true}
+            showOfflineSwitch={true}
+            skipSuccessDelay={true}
+            onLoginSuccess={onLoginSuccess}
+            onSwitchToOfflineLicense={onSwitchToOfflineLicense}
+          />
+        )
+
+        // allowClose=true 与 showOfflineSwitch=true 同时展示两个底部按钮
+        expect(screen.getByTestId('cancel-purchase-login-btn')).toBeTruthy()
+        expect(screen.getByTestId('switch-to-offline-license-btn')).toBeTruthy()
+
+        await act(async () => {
+          fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+          await Promise.resolve()
+          await Promise.resolve()
+          await Promise.resolve()
+          await Promise.resolve()
+        })
+
+        // 零定时器推进下（未 advanceTimersByTime(1200)）已在下一微任务触发关闭与续接
+        expect(onLoginSuccess).toHaveBeenCalledTimes(1)
+        expect(onOpenChange).toHaveBeenCalledWith(false)
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 })

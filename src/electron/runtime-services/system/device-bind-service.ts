@@ -1060,6 +1060,16 @@ export class DeviceBindService extends DeviceBindServiceBase {
           tierErr
         )
       }
+      try {
+        const { regionIpcController } = await import('../../main/ipc-handlers/region')
+        regionIpcController.broadcastRegionState()
+      } catch (regionErr) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[DeviceBindService] 退出登录广播 region:stateChanged 异常:',
+          regionErr
+        )
+      }
       const mainWindow = getMainWindow()
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('userTier/deviceUnbound')
@@ -1162,6 +1172,16 @@ export class DeviceBindService extends DeviceBindServiceBase {
 
       if (isSelf) {
         await this.clearAllTokens()
+        try {
+          const { regionIpcController } = await import('../../main/ipc-handlers/region')
+          regionIpcController.broadcastRegionState()
+        } catch (regionErr) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            '[DeviceBindService] 解绑设备广播 region:stateChanged 异常:',
+            regionErr
+          )
+        }
         const mainWindow = getMainWindow()
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send('userTier/deviceUnbound')

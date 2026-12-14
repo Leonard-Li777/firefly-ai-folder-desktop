@@ -101,10 +101,24 @@ export class UserTierService {
           )
         },
         onDeviceUnbound: () => {
-          BrowserWindow.getAllWindows().forEach(win =>
-            win.webContents.send('userTier/deviceUnbound')
-          )
-          this.emitRuntimeContextIfTierChanged()
+          void (async () => {
+            try {
+              const { DeviceBindService } = await import('../system/device-bind-service')
+              await DeviceBindService.getInstance().clearAllTokens()
+            } catch (err) {
+              logger.warn(LogCategory.MAIN, '[UserTierService] 被动解绑清理本地凭据失败:', err)
+            }
+            try {
+              const { regionIpcController } = await import('../../main/ipc-handlers/region')
+              regionIpcController.broadcastRegionState()
+            } catch (err) {
+              logger.warn(LogCategory.MAIN, '[UserTierService] 被动解绑广播区域状态失败:', err)
+            }
+            BrowserWindow.getAllWindows().forEach(win =>
+              win.webContents.send('userTier/deviceUnbound')
+            )
+            this.emitRuntimeContextIfTierChanged()
+          })()
         },
         checkIntervalMs: -1 // 不启动定时同步，仅消费/查流水/启动时手动触发
       })

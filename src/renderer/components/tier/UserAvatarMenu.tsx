@@ -39,6 +39,7 @@ import {
   ZHIHU_COMMUNITY_URL
 } from '../../lib/marketing-link'
 import { useAppRegion } from '../../lib/app-region'
+import { useAuthGateRuntime } from '../../lib/region-startup-gate'
 import { t } from '@app/languages'
 import { useLocation } from 'react-router-dom'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -61,6 +62,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
   const logout = useTierStore(s => s.logout)
   const openSettings = useSettingsStore(s => s.openSettings)
   const { activeRegion } = useAppRegion()
+  const { isGuestPreviewAllowed, openOptionalAuth } = useAuthGateRuntime()
   const isIntl = activeRegion === 'intl'
   const location = useLocation()
 
@@ -85,15 +87,16 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
+    if (isGuestPreviewAllowed) return
     fetchProfile()
-  }, [fetchProfile])
+  }, [fetchProfile, isGuestPreviewAllowed])
 
-  // 展开头像菜单时，主动拉取最新资产与等级数据，确保余额显示即时无延迟
+  // 展开头像菜单时，主动拉取最新资产与等级数据，确保余额显示即时无延迟（探索态跳过）
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isGuestPreviewAllowed) {
       fetchProfile()
     }
-  }, [isOpen, fetchProfile])
+  }, [isOpen, fetchProfile, isGuestPreviewAllowed])
 
   const getTierConfig = useCallback((tier: UserTier) => {
     switch (tier) {
@@ -207,8 +210,17 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
     updateIsOpen(false)
   }
 
-  // 主行动按钮配置：根据用户当前等级动态调整文案、图标、跳转目标及渐变风格，但保持黄金入口位置绝对不变
+  // 主行动按钮配置：探索态点击升级帐户直接触发 optional(purchase)
   const primaryActionConfig = (() => {
+    if (isGuestPreviewAllowed) {
+      return {
+        label: t('升级帐户'),
+        icon: <Sparkles className="w-4 h-4 shrink-0 text-white" />,
+        action: () => openOptionalAuth({ kind: 'purchase' }, 'online'),
+        className:
+          'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sky-500/20 hover:from-sky-600 hover:to-blue-700'
+      }
+    }
     switch (tier) {
       case UserTier.ENTERPRISE:
         return {
@@ -332,43 +344,71 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                     )}
                   />
 
-                  {/* 1. 顶部身份首行：左侧等级徽章 + 右侧退出登录，单行左右平衡对齐 */}
+                  {/* 1. 顶部身份首行：探索态展示「未登录 + 立即登录」，隐藏「退出登录」 */}
                   <div className="flex items-center justify-between gap-2 relative z-10 min-w-0">
-                    <span
-                      className={cn(
-                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none shrink-0 whitespace-nowrap',
-                        tierConfig.badgeClass
-                      )}
-                    >
-                      {tierConfig.name}
-                    </span>
+                    {isGuestPreviewAllowed ? (
+                      <>
+                        <span
+                          data-testid="user-avatar-guest-badge"
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none shrink-0 whitespace-nowrap bg-secondary text-secondary-foreground"
+                        >
+                          {t('未登录')}
+                        </span>
+                        <button
+                          type="button"
+                          data-no-drag
+                          data-testid="user-avatar-login-btn"
+                          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                          onClick={e => {
+                            e.stopPropagation()
+                            handleMenuClick(() => {
+                              openOptionalAuth({ kind: 'login' })
+                            })
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/90 hover:bg-primary/10 transition-all px-2.5 py-1 rounded-lg cursor-pointer no-drag select-none border border-primary/30 bg-background/60 shadow-2xs shrink-0 whitespace-nowrap"
+                        >
+                          <span>{t('立即登录')}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          className={cn(
+                            'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none shrink-0 whitespace-nowrap',
+                            tierConfig.badgeClass
+                          )}
+                        >
+                          {tierConfig.name}
+                        </span>
 
-                    <button
-                      type="button"
-                      data-no-drag
-                      data-testid="user-avatar-logout-btn"
-                      style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                      disabled={isLoggingOut}
-                      onClick={async e => {
-                        e.stopPropagation()
-                        setIsLoggingOut(true)
-                        try {
-                          updateIsOpen(false)
-                          await logout()
-                        } finally {
-                          setIsLoggingOut(false)
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-destructive/30 bg-background/50 shadow-2xs shrink-0 whitespace-nowrap"
-                      title={t('退出登录')}
-                    >
-                      <LogOut className="w-3 h-3 text-muted-foreground/70 group-hover:text-destructive transition-colors shrink-0" />
-                      <span>{isLoggingOut ? t('退出中...') : t('退出登录')}</span>
-                    </button>
+                        <button
+                          type="button"
+                          data-no-drag
+                          data-testid="user-avatar-logout-btn"
+                          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                          disabled={isLoggingOut}
+                          onClick={async e => {
+                            e.stopPropagation()
+                            setIsLoggingOut(true)
+                            try {
+                              updateIsOpen(false)
+                              await logout()
+                            } finally {
+                              setIsLoggingOut(false)
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-destructive/30 bg-background/50 shadow-2xs shrink-0 whitespace-nowrap"
+                          title={t('退出登录')}
+                        >
+                          <LogOut className="w-3 h-3 text-muted-foreground/70 group-hover:text-destructive transition-colors shrink-0" />
+                          <span>{isLoggingOut ? t('退出中...') : t('退出登录')}</span>
+                        </button>
+                      </>
+                    )}
                   </div>
 
                   {/* 2. 订阅有效期与管理入口同行展示：仅付费会员展示，语义成对且左右均衡 */}
-                  {tier !== UserTier.FREE && (
+                  {!isGuestPreviewAllowed && tier !== UserTier.FREE && (
                     <div className="flex items-center justify-between gap-2 mt-2.5 text-xs relative z-10 select-none min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <CalendarClock className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
@@ -437,6 +477,10 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       type="button"
                       onClick={() =>
                         handleMenuClick(() => {
+                          if (isGuestPreviewAllowed) {
+                            openOptionalAuth({ kind: 'login' })
+                            return
+                          }
                           openRulesDialog('consumption')
                         })
                       }
@@ -491,6 +535,10 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       title={t('收集萤火')}
                       onClick={() =>
                         handleMenuClick(() => {
+                          if (isGuestPreviewAllowed) {
+                            openOptionalAuth({ kind: 'login' })
+                            return
+                          }
                           openRulesDialog('earn')
                         })
                       }
@@ -505,6 +553,10 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                       title={t('兑换激活码')}
                       onClick={() =>
                         handleMenuClick(() => {
+                          if (isGuestPreviewAllowed) {
+                            openOptionalAuth({ kind: 'login' })
+                            return
+                          }
                           setIsActivationCodeOpen(true)
                         })
                       }
