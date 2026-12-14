@@ -16,11 +16,21 @@ import {
 } from '@firefly/shared'
 
 export type PluginCategory =
-  'ai-engine' | 'perception' | 'media' | 'media_enhance' | 'tool' | 'parser' | 'vfs-archive'
+  | 'ai-engine'
+  | 'perception'
+  | 'media'
+  | 'media_enhance'
+  | 'tool'
+  | 'parser'
+  | 'vfs-archive'
 export type PluginAuthorCode = 'official' | 'community' | 'third_party'
 export type PluginAvailability = 'coming_soon' | 'draft' | 'approved' | 'delisted'
 export type PluginInstallState =
-  'not_installed' | 'downloading' | 'installed_inactive' | 'active' | 'error'
+  | 'not_installed'
+  | 'downloading'
+  | 'installed_inactive'
+  | 'active'
+  | 'error'
 
 export interface DownloadProgress {
   percentage: number
@@ -266,8 +276,11 @@ const HTTP_TRANSPORT_IPC_PATTERNS: readonly RegExp[] = [
 ]
 
 /** 末级纵深防御：字母边界全词匹配纯底层技术/引擎词（不误伤 IMPORT/EXPORT/REPORT/PORT 及业务 JSON/token 文案） */
-const FALLBACK_JARGON_PATTERN =
-  /(?<![A-Za-z])(?:(?:ORT|DML|COREML)[_-][A-Z0-9_-]+|ONNX|Checksum|CRC32|SHA-?256|Ed25519|JSON\s*Schema|user_config|CoreML|DirectML|CUDA|ORT|HTTP(?:\/[\d.]+)?[\s_/-]?[1-5]\d{2})(?![A-Za-z0-9])/i
+const FALLBACK_JARGON_PATTERNS: readonly RegExp[] = [
+  /(?<![A-Za-z])(?:ORT|DML|COREML)[_-][A-Z0-9_-]+(?![A-Za-z0-9])/i,
+  /(?<![A-Za-z])(?:ONNX|Checksum|CRC32|SHA-?256|Ed25519|JSON\s{0,4}Schema|user_config|CoreML|DirectML|CUDA|ORT)(?![A-Za-z0-9])/i,
+  /(?<![A-Za-z])HTTP(?:\/\d(?:\.\d)?)?[\s_/-]?[1-5]\d{2}(?![A-Za-z0-9])/i
+]
 
 /**
  * 将底层错误对象或消息转换为零黑话的大白话排障提示
@@ -387,7 +400,7 @@ export function formatPluginErrorMessage(error: unknown): string {
   }
 
   // 末级纵深防御：命中底层技术/引擎词时整句回落为通用大白话引导（不做词级挖空拼接，杜绝残句）
-  if (FALLBACK_JARGON_PATTERN.test(rawMessage)) {
+  if (FALLBACK_JARGON_PATTERNS.some(pattern => pattern.test(rawMessage))) {
     return messages.UNKNOWN_ERROR
   }
 

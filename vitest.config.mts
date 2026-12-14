@@ -147,13 +147,19 @@ export default defineConfig({
           '@firefly/types',
           '@firefly/core-engine',
           '@firefly/electron-llamaIndex-service',
-          '@firefly/i18n-content'
+          '@firefly/i18n-content',
+          // 防止根 node_modules/@testing-library/react 与 apps/desktop/node_modules/react-router
+          // 在 Node 原生 require 外部化路径下各自解析到两份 React 副本（导致 Invalid hook call / useRef null）
+          '@testing-library/react',
+          'react-router',
+          'react-router-dom'
         ]
       }
     }
   },
   resolve: {
     preserveSymlinks: true,
+    dedupe: ['react', 'react-dom'],
     extensions: ['.ts', '.tsx', '.mjs', '.js', '.jsx', '.json'],
     alias: {
       '@': resolve(__dirname, 'src'),

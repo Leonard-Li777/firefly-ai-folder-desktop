@@ -114,10 +114,6 @@ export const Organize: React.FC = () => {
     resetGuidancePrompt,
     showEditStrategy,
     setShowEditStrategy,
-    showBatchLimitConfirm,
-    setShowBatchLimitConfirm,
-    executeStartOrganize,
-    handleSelectFilesToOrganize,
     showStartDropdown,
     setShowStartDropdown,
     showSaveDropdown,
@@ -1408,45 +1404,6 @@ export const Organize: React.FC = () => {
               className="text-xs text-muted-foreground hover:text-foreground i18n-expand-fit"
             >
               {t('暂不整理，留在当前页')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={showBatchLimitConfirm} onOpenChange={setShowBatchLimitConfirm}>
-        <DialogContent className="sm:max-w-[440px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-warning font-bold">
-              <MaterialIcon icon="warning" className="text-warning text-xl" />
-              {t('建议减少待整理文件')}
-            </DialogTitle>
-          </DialogHeader>
-          <DialogDescription className="py-3 text-sm text-muted-foreground leading-relaxed">
-            {t('当前文件较多。建议减少待整理文件数，否则整理耗时过长可能导致失败。')}
-          </DialogDescription>
-          <DialogFooter className="flex-row justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => setShowBatchLimitConfirm(false)}
-              className="text-xs"
-            >
-              {t('取消')}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={handleSelectFilesToOrganize}
-              className="text-xs font-medium"
-            >
-              {t('去选择文件')}
-            </Button>
-            <Button
-              onClick={() => {
-                setShowBatchLimitConfirm(false)
-                executeStartOrganize()
-              }}
-              className="text-xs font-semibold"
-            >
-              {t('继续整理')}
             </Button>
           </DialogFooter>
         </DialogContent>

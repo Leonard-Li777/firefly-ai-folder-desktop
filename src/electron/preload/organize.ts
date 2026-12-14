@@ -165,12 +165,6 @@ export const organizeApi = {
       anonymize?: boolean
     }): Promise<string | null> =>
       ipcRenderer.invoke('virtual-directory/generate-external-directory-plan-prompt', params),
-    estimateReorganizeBatches: (virtualDirectoryId: number, options: any) =>
-      ipcRenderer.invoke(
-        'virtual-directory/estimate-reorganize-batches',
-        virtualDirectoryId,
-        options
-      ),
     reorganize: (virtualDirectoryId: number, options: any) =>
       ipcRenderer.invoke('virtual-directory/reorganize', virtualDirectoryId, options),
     pauseReorganize: (virtualDirectoryId: number) =>

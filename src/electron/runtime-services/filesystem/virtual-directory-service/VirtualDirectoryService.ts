@@ -1114,18 +1114,6 @@ export class VirtualDirectoryService {
     return this._aiSchemeGenerator!.reorganize(virtualDirectoryId, options)
   }
 
-  /**
-   * 估算整理所需的总批次（与后端实际整理上报的 totalSteps 保持一致，不调用 AI 推理）
-   * 用于整理开始前判断是否超过批次告警阈值
-   */
-  async estimateReorganizeBatches(
-    virtualDirectoryId: number,
-    options: DirectoryReorganizeOptions
-  ): Promise<number> {
-    this.ensureInitialized()
-    return this._aiSchemeGenerator!.estimateReorganizeBatches(virtualDirectoryId, options)
-  }
-
   public async copyReadmeFile(virtualDirPath: string): Promise<void> {
     return copyReadmeFile(virtualDirPath)
   }

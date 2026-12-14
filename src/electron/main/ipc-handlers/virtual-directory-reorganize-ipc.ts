@@ -19,26 +19,6 @@ const reorganizeAbortControllers = new Map<number, AbortController>()
  */
 export function registerVirtualDirectoryReorganizeIpc() {
   ipcMain.handle(
-    'virtual-directory/estimate-reorganize-batches',
-    async (_event, virtualDirectoryId: number, options: any) => {
-      if (!virtualDirectoryService) throw new Error(t('虚拟目录服务未初始化'))
-      // 估算整理批次只做数据库查询与数学计算，不调用 AI，模型切换期间仍可正常估算；
-      // 仅当核心引擎尚未创建/初始化完成时返回 0，前端会回退到本地估算
-      if (!coreEngine || !coreEngine.isInitialized()) {
-        logger.warn(
-          LogCategory.MAIN,
-          '[IPC] virtual-directory/estimate-reorganize-batches: 核心引擎未就绪，返回 0'
-        )
-        return 0
-      }
-      return await virtualDirectoryService.estimateReorganizeBatches(virtualDirectoryId, {
-        ...options,
-        language: ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') as string
-      })
-    }
-  )
-
-  ipcMain.handle(
     'virtual-directory/reorganize',
     async (event, virtualDirectoryId: number, options: any) => {
       // 前置快速模式门控：在 waitForReady(60000) 之前拦截关闭态、轻量模式与不可用的本地生成式引擎，避免盲等 60 秒
