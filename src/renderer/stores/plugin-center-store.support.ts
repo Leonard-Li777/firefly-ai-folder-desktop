@@ -390,11 +390,16 @@ export function formatPluginErrorMessage(error: unknown): string {
   }
 
   // 第三优先级（底层推理/自检/HTTP/传输层/IPC 异常整句拦截）
+  // 注意：不可直接对 rawInputMessage 无条件匹配 `Error invoking remote method`，
+  // 否则会劫持所有经 Electron IPC 抛出的正常中文业务提示；仅在剥离 IPC 前缀后仍残留
+  // 该标记、或裸英文底层异常（不含中文）时才拦截。
+  const hasIpcWrapperPrefix = /^Error invoking remote method '[^']+':/i.test(rawInputMessage)
+  const isUnwrappedNativeIpcError =
+    hasIpcWrapperPrefix && (!rawMessage || !/[\u4e00-\u9fff]/.test(rawMessage))
   if (
     ORT_EP_INTERCEPT_PATTERNS.some(pattern => pattern.test(rawMessage)) ||
-    HTTP_TRANSPORT_IPC_PATTERNS.some(
-      pattern => pattern.test(rawMessage) || pattern.test(rawInputMessage)
-    )
+    HTTP_TRANSPORT_IPC_PATTERNS.some(pattern => pattern.test(rawMessage)) ||
+    isUnwrappedNativeIpcError
   ) {
     return t('本地智能引擎自检未通过，请点击重试；如仍失败可返回上一步换一种安装方式或重启软件再试')
   }
