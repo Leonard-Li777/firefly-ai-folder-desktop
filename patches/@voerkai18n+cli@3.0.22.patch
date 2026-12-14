@@ -672,7 +672,7 @@ new file mode 100644
 index 0000000..d8e1fc2
 --- /dev/null
 +++ b/src/commands/extract/messages.js
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,269 @@
 +const path = require("path");
 +const fs = require("node:fs");
 +const crypto = require("node:crypto");
@@ -682,6 +682,8 @@ index 0000000..d8e1fc2
 +
 +
 +let messageIds = []
++let messageIdSet = new Set()
++let nextIdCursor = 1
 +
 +/**
 + * ????id
@@ -702,20 +704,23 @@ index 0000000..d8e1fc2
 +            if(message.$id) ids.push(message.$id)
 +        }        
 +    }
-+    messageIds = [...new Set(ids)]
++    messageIdSet = new Set(ids)
++    messageIds = [...messageIdSet]
++    nextIdCursor = messageIds.length + 1
 +    if(messageIds.length !== ids.length){ // ??ids?????id       
-+        const repeatIds = ids.filter((id, index) => ids.indexOf(id) !== index && ids.lastIndexOf(id) === index);
 +        // ?? id ??????logsets ????
 +    }
 +    return messageIds
 +}
 +
 +function getNextId(){
-+    let id = messageIds.length + 1
-+    while(messageIds.includes(id)){
++    let id = Math.max(nextIdCursor, messageIdSet.size + 1)
++    while(messageIdSet.has(id)){
 +        id++
 +    }
 +    messageIds.push(id)
++    messageIdSet.add(id)
++    nextIdCursor = id + 1
 +    return id
 +}
 +

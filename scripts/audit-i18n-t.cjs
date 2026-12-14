@@ -726,26 +726,43 @@ const PROMPT_MARKER_REGEX =
   /(?:你是一个|你是文件|你是专业|请严格输出\s*JSON|请根据用户提供|请为未归类文件|You are (?:a|an) [^.\n]{4,}|Output JSON:|Return ONLY valid JSON|System prompt:|## 输出格式)/i
 
 function loadValidParagraphIds() {
-  const candidates = [
+  const i18nContentCandidates = [
     path.join(
       ROOT_DIR,
       'apps/desktop/pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts'
     ),
     path.join(ROOT_DIR, 'pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts')
   ]
-  for (const idxPath of candidates) {
+  const marketingHomeCandidates = [
+    path.join(ROOT_DIR, 'apps/marketing-home/src/languages/paragraphs/zh-CN/index.ts')
+  ]
+  const ids = new Set()
+  let foundAny = false
+  const re = /'([a-z0-9-]+)'\s*:\s*\(\)\s*=>\s*import/g
+
+  const readIndexFile = idxPath => {
+    const content = fs.readFileSync(idxPath, 'utf8')
+    re.lastIndex = 0
+    let m
+    while ((m = re.exec(content)) !== null) {
+      ids.add(m[1])
+    }
+    foundAny = true
+  }
+
+  for (const idxPath of i18nContentCandidates) {
     if (fs.existsSync(idxPath)) {
-      const content = fs.readFileSync(idxPath, 'utf8')
-      const ids = new Set()
-      const re = /'([a-z0-9-]+)'\s*:\s*\(\)\s*=>\s*import/g
-      let m
-      while ((m = re.exec(content)) !== null) {
-        ids.add(m[1])
-      }
-      return ids
+      readIndexFile(idxPath)
+      break
     }
   }
-  return null
+  for (const idxPath of marketingHomeCandidates) {
+    if (fs.existsSync(idxPath)) {
+      readIndexFile(idxPath)
+      break
+    }
+  }
+  return foundAny ? ids : null
 }
 
 function loadDesktopRendererParagraphIds() {
