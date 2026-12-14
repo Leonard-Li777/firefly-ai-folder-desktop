@@ -60,7 +60,7 @@ export interface VideoBackfillWorkspaceContext {
 }
 
 export interface VideoSegmentBackfillWorkerDeps {
-  hasMainQueuePendingOrRunning: () => boolean
+  isMainQueueActive: () => boolean
   emitSnapshotUpdate: () => void
   onHibernationChange?: (active: boolean) => void
   resolveWorkspaceContext: (workspaceId: number) => Promise<VideoBackfillWorkspaceContext | null>
@@ -148,7 +148,7 @@ export class VideoSegmentBackfillWorker {
         pauseReason = 'user'
       } else if (this.visualBreakerPaused) {
         pauseReason = 'visual_breaker'
-      } else if (this.deps.hasMainQueuePendingOrRunning()) {
+      } else if (this.deps.isMainQueueActive()) {
         pauseReason = 'main_queue'
       }
     }
@@ -169,7 +169,7 @@ export class VideoSegmentBackfillWorker {
     if (this.running || this.userPaused || this.visualBreakerPaused) {
       return false
     }
-    if (this.deps.hasMainQueuePendingOrRunning()) {
+    if (this.deps.isMainQueueActive()) {
       return false
     }
     this.yieldRequested = false
@@ -493,7 +493,7 @@ export class VideoSegmentBackfillWorker {
     try {
       while (!this.yieldRequested && !this.userPaused && !this.visualBreakerPaused) {
         // 1. 抢占让路检查：主队列忙碌或有待办则立即退出让位
-        if (this.deps.hasMainQueuePendingOrRunning()) {
+        if (this.deps.isMainQueueActive()) {
           logger.debug(LogCategory.ANALYSIS_QUEUE, '[视频补全] 主队列有新任务，后台回填暂停让路')
           break
         }
@@ -636,7 +636,7 @@ export class VideoSegmentBackfillWorker {
       this.current = undefined
       this.currentAbortController = null
       await this.refreshPendingCounts()
-      if (!this.deps.hasMainQueuePendingOrRunning()) {
+      if (!this.deps.isMainQueueActive()) {
         this.deps.onHibernationChange?.(false)
       }
       this.deps.emitSnapshotUpdate()

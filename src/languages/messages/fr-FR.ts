@@ -2784,6 +2784,12 @@ export default {
   '11647':
     'Peu de VRAM mais besoin d’une classification précise ? Choisissez cette version sans restriction (Abliterated).',
   '14746': 'Meilleure adaptation de la mémoire graphique',
+  '15923':
+    'Les fichiers de modèle principaux du plugin sont manquants. Veuillez retélécharger ou réparer le plugin, puis réessayer.',
+  '15924':
+    "Le moteur d'IA local n'a pas pu charger le modèle. Cliquez sur Réessayer ou redémarrez l'application et réessayez.",
+  '15925':
+    "L'auto-vérification du moteur d'IA local a échoué. Cliquez sur Réessayer ; si le problème persiste, revenez à l'étape précédente pour essayer une autre méthode d'installation ou redémarrez l'application.",
   '19344': 'Violence et terrorisme',
   '19345': 'Injures',
   '19376':

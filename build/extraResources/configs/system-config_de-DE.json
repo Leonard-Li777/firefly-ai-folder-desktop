@@ -1,6 +1,6 @@
 {
   "nextVersion": {
-    "version": "4.0.0",
+    "version": "4.1.2",
     "releaseNotes": [
       "[KI-Engine-Umbau] Integrierte Basis-KI-Engine sofort einsatzbereit, optional erweiterbar durch Firefly- oder Cloud-KI-Engines nach Bedarf.",
       "[Computerfreundlich mit geringer Konfiguration] Rekonstruieren Sie eine Hochgeschwindigkeits-KI-Architektur basierend auf CPU-Inferenz und laufen Sie reibungslos auf Geräten mit geringem Speicher und ohne unabhängige Grafikkarten",

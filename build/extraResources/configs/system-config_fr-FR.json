@@ -1,6 +1,6 @@
 {
   "nextVersion": {
-    "version": "4.0.0",
+    "version": "4.1.2",
     "releaseNotes": [
       "[Refonte du moteur IA] Moteur IA de base intégré prêt à l'emploi, avec moteurs avancés Firefly/cloud en option pour renforcer l'analyse à la demande.",
       "[Convivial pour ordinateur à faible configuration] Reconstruisez une architecture d'IA à haute vitesse basée sur l'inférence du processeur, fonctionnant de manière fluide sur des appareils à faible mémoire sans cartes graphiques indépendantes.",

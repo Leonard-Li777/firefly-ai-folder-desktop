@@ -243,7 +243,7 @@ export class AnalysisQueueService {
     this.videoSegmentBackfillWorker = createVideoSegmentBackfillWorker({
       // 仅当主分析队列处于活跃运行态（运行中/主循环未退出/运行栈非空）时让路；
       // 主队列被用户暂停后虽仍有 pending 项，但并未在分析新文件，应放行后台长视频补全。
-      hasMainQueuePendingOrRunning: () =>
+      isMainQueueActive: () =>
         this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
       emitSnapshotUpdate: () => {
         this.writeDispatcher.emitUpdate()

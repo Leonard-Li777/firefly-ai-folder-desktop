@@ -215,7 +215,7 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
 
   it('k>=1 宏观切片 422 仅独立标 failed 绝不计入熔断，VideoSegmentBackfillWorker 随视觉熔断暂停与恢复', async () => {
     const backfill = new VideoSegmentBackfillWorker({
-      hasMainQueuePendingOrRunning: () => false,
+      isMainQueueActive: () => false,
       emitSnapshotUpdate: () => {},
       resolveWorkspaceContext: async () => null,
       getWorkspaceIdsWithPendingVideoSegments: () => [],

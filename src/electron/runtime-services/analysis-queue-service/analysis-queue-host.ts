@@ -157,14 +157,14 @@ export function createAnalysisDbWriterProcess(deps: {
  * 构造独立单切片长视频后台回填器
  */
 export function createVideoSegmentBackfillWorker(deps: {
-  hasMainQueuePendingOrRunning: () => boolean
+  isMainQueueActive: () => boolean
   emitSnapshotUpdate: () => void
   onHibernationChange: (active: boolean) => void
   wakeVisualBreakerWaiter: () => void
   getSelf: () => VideoSegmentBackfillWorker
 }): VideoSegmentBackfillWorker {
   return new VideoSegmentBackfillWorker({
-    hasMainQueuePendingOrRunning: deps.hasMainQueuePendingOrRunning,
+    isMainQueueActive: deps.isMainQueueActive,
     emitSnapshotUpdate: deps.emitSnapshotUpdate,
     onHibernationChange: deps.onHibernationChange,
     resolveWorkspaceContext: async workspaceId => {

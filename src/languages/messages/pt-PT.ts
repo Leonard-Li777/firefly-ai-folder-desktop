@@ -2757,6 +2757,12 @@ export default {
   '11647':
     'Com pouca VRAM mas quer classificar ficheiros com precisão? Escolha esta versão sem restrições (Abliterated).',
   '14746': 'Melhor adaptação de memória gráfica',
+  '15923':
+    'Faltam ficheiros de modelo principais do plugin. Transfira novamente ou repare o plugin e tente de novo.',
+  '15924':
+    'O motor de IA local falhou ao carregar o modelo. Clique em Tentar novamente ou reinicie a aplicação e tente de novo.',
+  '15925':
+    'A autoverificação do motor de IA local falhou. Clique em Tentar novamente; se continuar a falhar, volte ao passo anterior para experimentar outro método de instalação ou reinicie a aplicação.',
   '19344': 'Violência Terrorista',
   '19345': 'Injúria',
   '19376':
