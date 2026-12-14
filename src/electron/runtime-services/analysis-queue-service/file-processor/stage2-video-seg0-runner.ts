@@ -115,6 +115,12 @@ export async function runStage2VideoAndPerceive(params: {
   const videoSoftTokenBudget = isVideo ? effectiveVideoSoftTokenBudget : undefined
   const videoFrameIntervalSeconds = undefined
   let videoCreepTimer: ReturnType<typeof setInterval> | null = null
+  const stopCreepTimer = () => {
+    if (videoCreepTimer) {
+      clearInterval(videoCreepTimer)
+      videoCreepTimer = null
+    }
+  }
   const existingSegments = isVideo ? databaseService.getVideoSegments(fileFingerprint) : []
   const existingSegMap = new Map(existingSegments.map(s => [s.segment_index, s]))
 
@@ -352,6 +358,19 @@ export async function runStage2VideoAndPerceive(params: {
         signal
       }
 
+      const handlePerceiveError = (err: any): AnydocResult => {
+        if (processReaper.isQuittingState()) {
+          logger.debug(
+            LogCategory.ANALYSIS_QUEUE,
+            `[Omni/anydoc] 退出期忽略 0号切片提取中断: ${err?.message ?? err}`
+          )
+          return { content: '', assets: [], metadata: undefined, benchmark: undefined }
+        }
+        if (err instanceof OmniPerceptionHttpError) throw err
+        logger.warn(LogCategory.ANALYSIS_QUEUE, `[Omni/anydoc] 0号切片提取失败: ${err.message}`)
+        return { content: '', assets: [], metadata: undefined, benchmark: undefined }
+      }
+
       let seg0DegradedRecord: VideoDegradedRecord | null = null
       if (processReaper.isQuittingState()) {
         logger.debug(
@@ -380,23 +399,7 @@ export async function runStage2VideoAndPerceive(params: {
                 ...perceiveOptions,
                 perceiveTimeoutSec: effectiveCpuCapMs / 1000
               })
-              .catch((err: any): AnydocResult => {
-                if (processReaper.isQuittingState()) {
-                  logger.debug(
-                    LogCategory.ANALYSIS_QUEUE,
-                    `[Omni/anydoc] 退出期忽略 0号切片提取中断: ${err?.message ?? err}`
-                  )
-                  return { content: '', assets: [], metadata: undefined, benchmark: undefined }
-                }
-                if (err instanceof OmniPerceptionHttpError) {
-                  throw err
-                }
-                logger.warn(
-                  LogCategory.ANALYSIS_QUEUE,
-                  `[Omni/anydoc] 0号切片提取失败: ${err.message}`
-                )
-                return { content: '', assets: [], metadata: undefined, benchmark: undefined }
-              }),
+              .catch(handlePerceiveError),
           {
             filePath: targetFilePath,
             perceiveTimeoutSec: effectiveCpuCapMs / 1000,
@@ -407,20 +410,9 @@ export async function runStage2VideoAndPerceive(params: {
         anydocResult = perceiveOutcome.result
         seg0DegradedRecord = perceiveOutcome.degradedRecord
       } else {
-        anydocResult = await anydocService.perceive(filePath, perceiveOptions).catch((err: any) => {
-          if (processReaper.isQuittingState()) {
-            logger.debug(
-              LogCategory.ANALYSIS_QUEUE,
-              `[Omni/anydoc] 退出期忽略 0号切片提取中断: ${err?.message ?? err}`
-            )
-            return { content: '', assets: [], metadata: undefined, benchmark: undefined }
-          }
-          if (err instanceof OmniPerceptionHttpError) {
-            throw err
-          }
-          logger.warn(LogCategory.ANALYSIS_QUEUE, `[Omni/anydoc] 0号切片提取失败: ${err.message}`)
-          return { content: '', assets: [], metadata: undefined, benchmark: undefined }
-        })
+        anydocResult = await anydocService
+          .perceive(filePath, perceiveOptions)
+          .catch(handlePerceiveError)
       }
 
       if (processReaper.isQuittingState()) {
@@ -443,10 +435,7 @@ export async function runStage2VideoAndPerceive(params: {
         } catch (e) {
           logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 0号视频片段降级落库失败:', e)
         }
-        if (videoCreepTimer) {
-          clearInterval(videoCreepTimer)
-          videoCreepTimer = null
-        }
+        stopCreepTimer()
         host.updateItemStatus(item.id, 'failed', 100, seg0DegradedRecord.userMessage, {
           analysisStatus: 'analysis_degraded',
           degradedMetadata: {
@@ -588,10 +577,7 @@ export async function runStage2VideoAndPerceive(params: {
             status: 'failed'
           })
           // 提前返回前清理时间渐近定时器，避免泄漏
-          if (videoCreepTimer) {
-            clearInterval(videoCreepTimer)
-            videoCreepTimer = null
-          }
+          stopCreepTimer()
           host.updateItemStatus(item.id, 'failed', 100, '视频时长超出24小时物理上限')
           return {
             kind: 'terminal',
@@ -617,17 +603,11 @@ export async function runStage2VideoAndPerceive(params: {
             existingSeg &&
             (Math.abs(existingSeg.start_pts_sec - w.startPtsSec) > 0.01 ||
               Math.abs(existingSeg.end_pts_sec - w.endPtsSec) > 0.01)
-          if (!existingSeg) {
-            databaseService.upsertVideoSegment({
-              id: `${fileFingerprint}_seg_${w.segmentIndex}`,
-              fileId: fileFingerprint,
-              segmentIndex: w.segmentIndex,
-              startPtsSec: w.startPtsSec,
-              endPtsSec: w.endPtsSec,
-              paramsHash,
-              status: 'pending'
-            })
-          } else if (!seg0Completed && (existingSeg.status !== 'completed' || boundaryChanged)) {
+          const shouldReset =
+            Boolean(existingSeg) &&
+            !seg0Completed &&
+            (existingSeg!.status !== 'completed' || boundaryChanged)
+          if (!existingSeg || shouldReset) {
             databaseService.upsertVideoSegment({
               id: `${fileFingerprint}_seg_${w.segmentIndex}`,
               fileId: fileFingerprint,
@@ -636,7 +616,7 @@ export async function runStage2VideoAndPerceive(params: {
               endPtsSec: w.endPtsSec,
               paramsHash,
               status: 'pending',
-              resetStatusOnConflict: true
+              ...(shouldReset ? { resetStatusOnConflict: true } : {})
             })
           }
         }
@@ -659,10 +639,7 @@ export async function runStage2VideoAndPerceive(params: {
     }
   } finally {
     // 视频处理块结束或异常退出：无条件停掉时间渐近爬升定时器，避免泄漏与异常后倒写 analyzing
-    if (videoCreepTimer) {
-      clearInterval(videoCreepTimer)
-      videoCreepTimer = null
-    }
+    stopCreepTimer()
   }
 
   const anydocDurationMs = Date.now() - anydocStartTime
