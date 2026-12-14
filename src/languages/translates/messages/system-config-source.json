@@ -598,5 +598,18 @@
       "pt-PT": "2bfbc023",
       "ru-RU": "2d4c3444"
     }
+  },
+  "发版公告与产品交流，欢迎关注官方 Telegram 频道（点击频道底部「讨论」进群）": {
+    "en-US": "For release announcements and product exchanges, welcome to follow the official Telegram channel (click \"Discussion\" at the bottom of the channel to join the group)",
+    "es-ES": "Para anuncios de lanzamiento e intercambios de productos, bienvenido a seguir el canal oficial de Telegram (haga clic en \"Discusión\" en la parte inferior del canal para unirse al grupo)",
+    "ar-EG": "لإعلانات الإصدارات وتبادل المنتجات، مرحبًا بكم في متابعة قناة Telegram الرسمية (انقر فوق \"مناقشة\" في أسفل القناة للانضمام إلى المجموعة)",
+    "pt-PT": "Para anúncios de lançamento e troca de produtos, siga o canal oficial do Telegram (clique em \"Discussão\" na parte inferior do canal para ingressar no grupo)",
+    "ru-RU": "Для анонсов релизов и обмена продуктами следите за официальным каналом Telegram (нажмите «Обсуждение» внизу канала, чтобы присоединиться к группе)",
+    "ja-JP": "リリースの発表や製品の交換については、公式 Telegram チャンネルをフォローしてください (グループに参加するには、チャンネルの下部にある「ディスカッション」をクリックしてください)",
+    "de-DE": "Für Veröffentlichungsankündigungen und Produktaustausch können Sie gerne dem offiziellen Telegram-Kanal folgen (klicken Sie unten im Kanal auf „Diskussion“, um der Gruppe beizutreten).",
+    "fr-FR": "Pour les annonces de sorties et les échanges de produits, n'hésitez pas à suivre la chaîne Telegram officielle (cliquez sur « Discussion » en bas de la chaîne pour rejoindre le groupe)",
+    "ko-KR": "출시 발표 및 제품 교환을 위해 공식 텔레그램 채널을 팔로우하는 것을 환영합니다. (그룹에 가입하려면 채널 하단의 \"토론\"을 클릭하세요)",
+    "$files": ["src/electron/config/system-config-source.ts(1938-1984)"],
+    "$id": 37661
   }
 }

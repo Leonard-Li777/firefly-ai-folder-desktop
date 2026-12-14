@@ -2209,7 +2209,7 @@
     "de-DE": "In Ihrem privaten Verzeichnis wurden insgesamt {count} Dateien analysiert, wodurch das Kontingent überschritten wurde. Sie können das Geschwindigkeitsverzeichnis unbegrenzt nutzen.",
     "fr-FR": "Un total de {count} fichiers ont été analysés dans votre répertoire privé, ce qui a dépassé le quota. Vous pouvez utiliser le répertoire speed sans limite.",
     "ko-KR": "총 {count}개의 파일이 프라이빗 디렉터리에서 분석되어 할당량을 초과했습니다. 속도 디렉토리는 제한 없이 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(4831-4875)"],
+    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(4946-4990)"],
     "$id": 8236,
     "$reviewed": {
       "ar-EG": "7a2aa1b5",
@@ -2233,7 +2233,7 @@
     "de-DE": "Insgesamt wurden {count} Dateien in Ihrem privaten Verzeichnis analysiert und es sind nur noch {remaining} Kontingente übrig. Sie können das Speed-Verzeichnis ohne Kontingent nutzen.",
     "fr-FR": "Un total de {count} fichiers ont été analysés dans votre répertoire privé et il ne reste que {remaining} quota. Vous pouvez utiliser le répertoire speed sans quota.",
     "ko-KR": "총 {count}개의 파일이 프라이빗 디렉터리에서 분석되었으며, {remaining} 할당량만 남았습니다. 할당량 없이 속도 디렉터리를 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(4953-5029)"],
+    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5068-5144)"],
     "$id": 8237,
     "$reviewed": {
       "ar-EG": "e20f66ff",
@@ -2257,7 +2257,7 @@
     "de-DE": "Wie kann ich die Einschränkungen für private Verzeichnisse aufheben?",
     "fr-FR": "Comment annuler les restrictions des répertoires privés ?",
     "ko-KR": "개인 디렉토리 제한을 취소하는 방법은 무엇입니까?",
-    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5553-5568)"],
+    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5668-5683)"],
     "$id": 8263,
     "$reviewed": {
       "ar-EG": "99e5d362",
@@ -2281,7 +2281,7 @@
     "de-DE": "Tipps: Doppelklicken Sie auf die Datei, um die Vorschau zu aktivieren, verwenden Sie die Pfeiltasten, um zwischen den Dateien zu wechseln, und drücken Sie ESC, um die Vorschau zu schließen.",
     "fr-FR": "Conseils : Double-cliquez sur le fichier pour activer l'aperçu, utilisez les touches fléchées pour changer de fichier et ESC pour fermer l'aperçu.",
     "ko-KR": "팁: 미리보기를 활성화하려면 파일을 두 번 클릭하고, 파일을 전환하려면 화살표 키를 사용하고, 미리보기를 닫으려면 ESC를 사용하세요.",
-    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5746-5778)"],
+    "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5861-5893)"],
     "$id": 10269,
     "$reviewed": {
       "ar-EG": "f4a1226e",
@@ -3054,18 +3054,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",

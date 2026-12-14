@@ -321,7 +321,7 @@
     "de-DE": "AI-Engine-Prüfung abgeschlossen",
     "fr-FR": "Vérification du moteur IA terminée",
     "ko-KR": "AI 엔진 검사 완료",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4529-4542)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4694-4707)"],
     "$id": 19416,
     "$reviewed": {
       "ar-EG": "488032bf",
@@ -345,7 +345,7 @@
     "de-DE": "Die Initialisierung des AI-Dienstes ist fehlgeschlagen: Instanz kann nicht erstellt werden",
     "fr-FR": "Échec de l'initialisation du service AI : impossible de créer une instance",
     "ko-KR": "AI 서비스 초기화 실패: 인스턴스를 생성할 수 없습니다.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4914-4934)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(5127-5147)"],
     "$id": 7670,
     "$reviewed": {
       "ar-EG": "6fafbd1b",
@@ -369,7 +369,7 @@
     "de-DE": "Initialisierung des LlamaIndex AI-Dienstes erfolgreich",
     "fr-FR": "Initialisation réussie du service LlamaIndex AI",
     "ko-KR": "LlamaIndex AI 서비스 초기화 성공",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6411-6435)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6624-6648)"],
     "$id": 10173,
     "$reviewed": {
       "ar-EG": "262e8355",
@@ -393,7 +393,7 @@
     "de-DE": "AI-Dienst nicht erstellt",
     "fr-FR": "Service IA non créé",
     "ko-KR": "AI 서비스가 생성되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(8967-8978)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9180-9191)"],
     "$id": 10175,
     "$reviewed": {
       "ar-EG": "f74d2f15",
@@ -417,7 +417,7 @@
     "de-DE": "Modellwechselbenachrichtigung verarbeitet",
     "fr-FR": "Notification de changement de modèle traitée",
     "ko-KR": "모델 전환 알림 처리됨",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9969-9982)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10182-10195)"],
     "$id": 10176,
     "$reviewed": {
       "ar-EG": "aa6638d7",
@@ -441,7 +441,7 @@
     "de-DE": "Die Verarbeitung ist fehlgeschlagen",
     "fr-FR": "Échec du traitement",
     "ko-KR": "처리 실패",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10111-10119)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10324-10332)"],
     "$id": 10177,
     "$reviewed": {
       "ar-EG": "f158d0f1",
@@ -465,7 +465,7 @@
     "de-DE": "Initialisierung des KI-Dienstes erfolgreich",
     "fr-FR": "Initialisation du service IA réussie",
     "ko-KR": "AI 서비스 초기화 성공",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15639-15652)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15898-15911)"],
     "$id": 10178,
     "$reviewed": {
       "ar-EG": "7a7d748a",
@@ -490,10 +490,10 @@
     "fr-FR": "Le modèle est en cours de commutation, veuillez patienter",
     "ko-KR": "모델이 전환 중입니다. 기다려 주세요",
     "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(16418-16433)",
-      "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
+      "src/electron/main/ipc-handlers/ai-service.ts(16677-16692)",
+      "src/electron/main/ipc-handlers/ai-service.ts(18515-18530)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1322-1337)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3256-3271)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2520-2535)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(7453-7468)"
     ],
     "$id": 7900,
@@ -519,7 +519,7 @@
     "de-DE": "Die KI arbeitet derzeit, etwa an der Analyse der Warteschlange. Bitte stoppen Sie und fordern Sie dann erneut an.",
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18616-18645)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18875-18904)"],
     "$id": 11303,
     "$reviewed": {
       "ar-EG": "3a11abb7",
@@ -544,10 +544,10 @@
     "fr-FR": "Le service AI est en cours d'initialisation, veuillez réessayer plus tard.",
     "ko-KR": "AI 서비스를 초기화 중입니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(18981-19002)",
+      "src/electron/main/ipc-handlers/ai-service.ts(19240-19261)",
       "src/electron/main/ipc-handlers/virtual-directory-context-and-batch-ipc.ts(1728-1749)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3673-3694)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(4018-4039)"
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2937-2958)",
+      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3282-3303)"
     ],
     "$id": 10179,
     "$reviewed": {
@@ -692,7 +692,7 @@
     "de-DE": "Die Dateiinformationen wurden im Arbeitsbereich nicht gefunden",
     "fr-FR": "Les informations du fichier sont introuvables dans l'espace de travail",
     "ko-KR": "작업공간에서 파일정보를 찾을 수 없습니다",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(11633-11650)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(11693-11710)"],
     "$id": 7671,
     "$reviewed": {
       "ar-EG": "8b5652ef",
@@ -716,7 +716,7 @@
     "de-DE": "Nicht unterstütztes Bildformat",
     "fr-FR": "Format d'image non pris en charge",
     "ko-KR": "지원되지 않는 이미지 형식",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(12013-12025)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(12073-12085)"],
     "$id": 22246,
     "$reviewed": {
       "ar-EG": "1ae4890f",
@@ -740,7 +740,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(18404-18412)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(18464-18472)"],
     "$id": 10180,
     "$reviewed": {
       "ar-EG": "520e392b",
@@ -765,8 +765,8 @@
     "fr-FR": "Service de nettoyage de fichiers non initialisé",
     "ko-KR": "파일 정리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(18565-18579)",
-      "src/electron/main/ipc-handlers/misc.ts(19079-19093)"
+      "src/electron/main/ipc-handlers/misc.ts(18625-18639)",
+      "src/electron/main/ipc-handlers/misc.ts(19139-19153)"
     ],
     "$id": 7673,
     "$reviewed": {
@@ -792,8 +792,8 @@
     "fr-FR": "Base de données non connectée",
     "ko-KR": "데이터베이스가 연결되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(19623-19633)",
-      "src/electron/main/ipc-handlers/misc.ts(20031-20041)"
+      "src/electron/main/ipc-handlers/misc.ts(19683-19693)",
+      "src/electron/main/ipc-handlers/misc.ts(20091-20101)"
     ],
     "$id": 7674,
     "$reviewed": {
@@ -818,7 +818,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen",
     "fr-FR": "La connexion réseau a échoué",
     "ko-KR": "네트워크 연결 실패",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(21188-21198)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(21248-21258)"],
     "$id": 10181,
     "$reviewed": {
       "ar-EG": "04f33545",
@@ -843,9 +843,9 @@
     "fr-FR": "URL invalide",
     "ko-KR": "잘못된 URL",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(27704-27715)",
-      "src/electron/main/ipc-handlers/misc.ts(27921-27932)",
-      "src/electron/main/ipc-handlers/misc.ts(28262-28273)"
+      "src/electron/main/ipc-handlers/misc.ts(27764-27775)",
+      "src/electron/main/ipc-handlers/misc.ts(27981-27992)",
+      "src/electron/main/ipc-handlers/misc.ts(28322-28333)"
     ],
     "$id": 10183,
     "$reviewed": {
@@ -870,7 +870,7 @@
     "de-DE": "Es sind nur die Protokolle http: und https: zulässig",
     "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
     "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(27836-27861)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(27896-27921)"],
     "$id": 10182,
     "$reviewed": {
       "ar-EG": "40d1700d",
@@ -894,7 +894,7 @@
     "de-DE": "Die App-Store-Seite kann nicht geöffnet werden",
     "fr-FR": "Impossible d'ouvrir la page de la boutique d'applications",
     "ko-KR": "앱 스토어 페이지를 열 수 없습니다",
-    "$files": ["src/electron/main/ipc-handlers/misc.ts(28198-28212)"],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(28258-28272)"],
     "$id": 37490,
     "$reviewed": {
       "ar-EG": "e1e07291",
@@ -919,11 +919,11 @@
     "fr-FR": "Moteur principal non initialisé",
     "ko-KR": "코어 엔진이 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(28509-28521)",
-      "src/electron/main/ipc-handlers/misc.ts(28693-28705)",
-      "src/electron/main/ipc-handlers/misc.ts(28878-28890)",
-      "src/electron/main/ipc-handlers/misc.ts(29040-29052)",
-      "src/electron/main/ipc-handlers/misc.ts(29188-29200)"
+      "src/electron/main/ipc-handlers/misc.ts(28569-28581)",
+      "src/electron/main/ipc-handlers/misc.ts(28753-28765)",
+      "src/electron/main/ipc-handlers/misc.ts(28938-28950)",
+      "src/electron/main/ipc-handlers/misc.ts(29100-29112)",
+      "src/electron/main/ipc-handlers/misc.ts(29248-29260)"
     ],
     "$id": 7675,
     "$reviewed": {
@@ -949,9 +949,9 @@
     "fr-FR": "Base de données non initialisée",
     "ko-KR": "데이터베이스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(32709-32720)",
-      "src/electron/main/ipc-handlers/misc.ts(32955-32966)",
-      "src/electron/main/ipc-handlers/misc.ts(33201-33212)"
+      "src/electron/main/ipc-handlers/misc.ts(33443-33454)",
+      "src/electron/main/ipc-handlers/misc.ts(33689-33700)",
+      "src/electron/main/ipc-handlers/misc.ts(33935-33946)"
     ],
     "$id": 7676,
     "$reviewed": {
@@ -1006,7 +1006,7 @@
     "fr-FR": "Service d'annuaire virtuel non initialisé",
     "ko-KR": "가상 디렉터리 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19143-19157)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19261-19275)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(2078-2092)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(4659-4673)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(4894-4908)",
@@ -1017,10 +1017,9 @@
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6342-6356)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6591-6605)",
       "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(6856-6870)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7144-7158)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7396-7410)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7629-7643)",
-      "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(794-808)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7204-7218)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7514-7528)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7747-7761)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(10589-10603)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(11182-11196)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(11978-11992)",
@@ -1050,7 +1049,7 @@
     "de-DE": "Kein Arbeitsverzeichnis festgelegt",
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7809-7820)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(7927-7938)"],
     "$id": 7679,
     "$reviewed": {
       "ar-EG": "41c8940c",
@@ -1075,15 +1074,15 @@
     "fr-FR": "Assembler un service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스 대조가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10698-10714)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11017-11033)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11317-11333)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11637-11653)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11973-11989)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12372-12388)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12739-12755)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8220-8236)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9482-9498)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10816-10832)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11135-11151)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11435-11451)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(11755-11771)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12091-12107)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12490-12506)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(12857-12873)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8338-8354)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9600-9616)"
     ],
     "$id": 10186,
     "$reviewed": {
@@ -1109,8 +1108,8 @@
     "fr-FR": "Pas assez de grains de feu",
     "ko-KR": "Firecores이 부족해요",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10352-10360)",
-      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(8911-8919)"
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(10470-10478)",
+      "src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(9029-9037)"
     ],
     "$id": 10184,
     "$reviewed": {
@@ -1135,7 +1134,7 @@
     "de-DE": "Fehlende Arbeitsbereich-ID",
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19467-19479)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(19585-19597)"],
     "$id": 21563,
     "$reviewed": {
       "ar-EG": "435deec7",
@@ -1159,7 +1158,7 @@
     "de-DE": "Die Ausführung des intelligenten Clusters ist fehlgeschlagen oder die Anzahl der gültigen Vektordateien ist unzureichend",
     "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
     "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(20953-20975)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-organize-ipc.ts(21071-21093)"],
     "$id": 21564,
     "$reviewed": {
       "ar-EG": "d8d7b378",
@@ -1183,7 +1182,7 @@
     "de-DE": "Bitte aktivieren Sie zuerst den intelligenten Organisationsdienst in den Einstellungen, bevor Sie die Tiefen-Nachanalyse verwenden.",
     "fr-FR": "Veuillez d'abord activer le service d'organisation intelligente dans les paramètres avant d'utiliser l'analyse complémentaire approfondie.",
     "ko-KR": "심층 보완 분석을 사용하기 전에 설정에서 스마트 정리 서비스를 먼저 활성화해 주세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(1805-1833)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(1069-1097)"],
     "$id": 33492,
     "$reviewed": {
       "ar-EG": "d2b960bb",
@@ -1207,7 +1206,7 @@
     "de-DE": "Im leichten Schnellmodus wird die Tiefen-Nachanalyse nicht unterstützt. Bitte wechseln Sie in den Einstellungen zum Standard-Smart-Modus oder zu Cloud-KI und versuchen Sie es erneut.",
     "fr-FR": "Le mode rapide léger ne prend pas en charge l'analyse complémentaire approfondie. Veuillez passer en mode intelligent standard ou IA cloud dans les paramètres et réessayer.",
     "ko-KR": "현재 경량 고속 모드에서는 심층 보완 분석을 지원하지 않습니다. 설정에서 표준 스마트 모드 또는 클라우드 AI로 전환한 후 다시 시도해 주세요.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2021-2079)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(1285-1343)"],
     "$id": 33493,
     "$reviewed": {
       "ar-EG": "04b11828",
@@ -1231,7 +1230,7 @@
     "de-DE": "Die generative Engine ist derzeit nicht verfügbar. Bitte aktivieren Sie zunächst die generative Engine (Firefly AI Engine oder Cloud AI Engine) in den Einstellungen.",
     "fr-FR": "Le moteur génératif est actuellement indisponible. Veuillez d'abord activer le moteur génératif (moteur Firefly AI ou moteur d'IA cloud) dans les paramètres.",
     "ko-KR": "현재 생성 엔진을 사용할 수 없습니다. 먼저 설정에서 생성 엔진(Firefly AI 엔진 또는 클라우드 AI 엔진)을 활성화하십시오.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2900-2943)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2164-2207)"],
     "$id": 37369,
     "$reviewed": {
       "ar-EG": "f6e9d13e",
