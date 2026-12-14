@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
 import { WorkspaceDirectory } from '@firefly/types'
+import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 import { toast } from '../components/common/Toast'
-import { logger, LogCategory } from '../utils/logger'
 import { useVirtualDirectoryStore } from '../stores/virtual-directory-store'
 import { useAnalyzedDirectoryStore } from '../stores/analyzed-directory-store'
-import { useFileExplorerStore } from '../stores/file-explorer-store'
+import { useFileExplorerStore } from '../stores/app-store'
 import { useSettingsStore } from '../stores/settings-store'
 import { useTierStore } from '../stores/tier-store'
 import { getAuthGateRuntime } from '../lib/region-startup-gate'
@@ -169,7 +169,11 @@ export async function continueCreateWorkspaceAfterAuth(
       .getState()
       .syncFromCloud()
       .catch(err => {
-        logger.warn(LogCategory.RENDERER, '[useCreateWorkspaceDirectory] 续接后台同步权益失败:', err)
+        logger.warn(
+          LogCategory.RENDERER,
+          '[useCreateWorkspaceDirectory] 续接后台同步权益失败:',
+          err
+        )
       })
     return await runFolderPickerAndPersist(dirType, options)
   } finally {
@@ -186,17 +190,17 @@ export function useCreateWorkspaceDirectory(options?: CreateWorkspaceOptions) {
   const navigate = options?.navigate
 
   const createWorkspaceDirectory = useCallback(
-    async (dirType: WorkspaceDirType = 'SPEEDY'): Promise<boolean> => {
+    async (dirType: WorkspaceDirType = 'SPEEDY'): Promise<void> => {
       if (createWorkspaceInFlight) {
-        return false
+        return
       }
 
       const runtime = getAuthGateRuntime()
       if (runtime.hydrationFailed || !runtime.startupGateHydrated) {
-        return false
+        return
       }
       if (runtime.session.mode !== 'idle') {
-        return false
+        return
       }
 
       // 探索态或未进入正式授权态：立即以缓存视图或 online 弹可关闭登录窗
@@ -205,12 +209,12 @@ export function useCreateWorkspaceDirectory(options?: CreateWorkspaceOptions) {
           { kind: 'create_workspace', dirType },
           runtime.cachedProbeView ?? 'online'
         )
-        return false
+        return
       }
 
       createWorkspaceInFlight = true
       try {
-        return await runFolderPickerAndPersist(dirType, {
+        await runFolderPickerAndPersist(dirType, {
           onWorkspaceSelected,
           onDirectoriesLoaded,
           navigate

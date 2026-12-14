@@ -6,10 +6,7 @@ import { Key, ShieldAlert, Wifi, Loader2, RefreshCw, X } from 'lucide-react'
 import { toast } from '../common/Toast'
 import { t } from '@app/languages'
 import type { AppRegion } from '../../lib/app-region'
-import {
-  useRegionAuthSwitcher,
-  type RegionConfirmOutcome
-} from '../../hooks/useRegionAuthSwitcher'
+import { useRegionAuthSwitcher, type RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
 import { validateIdentCode } from '../../lib/marketing-link'
 import { EnterpriseLicenseForm, type IdentCodeState } from './EnterpriseLicenseForm'
 
@@ -71,14 +68,12 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
   })
 
   const handleConfirmOfflineRegion = useCallback(async () => {
-    const outcome = onAuthCompleted
-      ? await onAuthCompleted()
-      : await confirmRegion('offline_license')
+    const outcome = await confirmRegion('offline_license')
     if (outcome === 'error') {
       toast.error(t('区域确认失败，请稍后重试'))
     }
     return outcome
-  }, [confirmRegion, onAuthCompleted])
+  }, [confirmRegion])
 
   const region = selectedRegion
 
