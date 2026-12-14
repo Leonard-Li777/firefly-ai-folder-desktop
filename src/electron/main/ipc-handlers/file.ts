@@ -423,7 +423,9 @@ export function registerFileIPCHandlers() {
 
   ipcMain.handle('read-directory', async (event, dirPath: string) => {
     try {
-      if (!syncedDirectories.has(dirPath)) {
+      // 首次登录延迟建库前，跳过目录同步登记与虚拟目录清理，避免 syncedDirectories 被空跑污染及未建库报错
+      const dbReady = databaseService.tryEnsureInitialized()
+      if (dbReady && !syncedDirectories.has(dirPath)) {
         logger.info(LogCategory.MAIN, `[Main] 首次访问目录，触发同步: ${dirPath}`)
         syncedDirectories.add(dirPath)
         // TM-13: 插入超 100 时按 FIFO 批量裁回 50，取代 5 分钟周期定时器
@@ -454,8 +456,8 @@ export function registerFileIPCHandlers() {
 
       const [entries, workspace] = await Promise.all([
         fs.promises.readdir(dirPath, { withFileTypes: true }),
-        databaseService.findRootWorkspaceDirectory(dirPath),
-        virtualDirectoryService
+        dbReady ? databaseService.findRootWorkspaceDirectory(dirPath) : Promise.resolve(null),
+        dbReady && virtualDirectoryService
           ? virtualDirectoryService.cleanupVirtualDirectory(dirPath).catch(e => {
               logger.warn(LogCategory.MAIN, '[IPC] 清理虚拟目录失败:', dirPath, e)
             })

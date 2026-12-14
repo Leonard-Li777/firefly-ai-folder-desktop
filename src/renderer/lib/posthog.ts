@@ -137,9 +137,31 @@ export const initPostHog = async () => {
     `PostHog: 初始化启动，Session 录屏状态: ${enableRecording ? '已开启' : '已禁用'} (${reason})`
   )
 
+  // 2.5 防御 @posthog/react 间接引入默认 posthog-js 入口（dist/module.js）向全局挂载的
+  // loadExternalDependency，避免在严格 CSP（script-src 'self' 'wasm-unsafe-eval'）下动态注入
+  // exception-autocapture.js / dead-clicks-autocapture.js / config.js 触发拦截报错；
+  // 移除后 module.full.no-external 内置扩展直接生效，remote-config 自动回退到走 connect-src 的 JSON fetch。
+  if (typeof window !== 'undefined') {
+    const phExtensions = (
+      window as Window & { __PosthogExtensions__?: Record<string, unknown> }
+    ).__PosthogExtensions__
+    const extDesc = phExtensions
+      ? Object.getOwnPropertyDescriptor(phExtensions, 'loadExternalDependency')
+      : undefined
+    if (phExtensions && extDesc?.configurable) {
+      try {
+        delete phExtensions.loadExternalDependency
+      } catch (err) {
+        console.warn('PostHog: 移除 loadExternalDependency 失败:', err)
+      }
+    }
+  }
+
   // 3. 立即带入精准的录屏配置初始化 PostHog
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
+    // 禁止外链动态脚本加载，与 module.full.no-external + 静态 posthog-recorder 和严格 CSP 对齐
+    disable_external_dependency_loading: true,
     // 开发环境下开启调试模式，可以在浏览器控制台看到事件发送情况
     debug: !__IS_PROD__,
     // 捕获所有点击、表单提交等行为

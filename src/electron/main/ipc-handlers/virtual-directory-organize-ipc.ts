@@ -172,11 +172,13 @@ export function registerVirtualDirectoryOrganizeIpc() {
   ipcMain.handle(
     'analyzed-directory/get-analyzed-files-count',
     async (event, workspaceDirectoryPath?: string) => {
+      if (!databaseService.tryEnsureInitialized()) return 0
       if (!virtualDirectoryService) throw new Error(t('虚拟目录服务未初始化'))
       return await virtualDirectoryService.getAnalyzedFilesCount(workspaceDirectoryPath)
     }
   )
   ipcMain.handle('analyzed-directory/get-private-analyzed-files-count', async () => {
+    if (!databaseService.tryEnsureInitialized()) return 0
     if (!virtualDirectoryService) throw new Error(t('虚拟目录服务未初始化'))
     return await virtualDirectoryService.getAnalyzedFilesCount()
   })

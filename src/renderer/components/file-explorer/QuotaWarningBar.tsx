@@ -45,13 +45,15 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [])
 
-  // 统计全局私有目录已分析文件数
+  const hasQuota = quota !== undefined
+
+  // 统计全局私有目录已分析文件数（登录建库后 hasQuota 就绪时自动补拉一次）
   useEffect(() => {
-    // 极速目录不限额度，无需获取
-    if (currentWorkspaceDirectory?.type !== 'SPEEDY') {
+    // 极速目录不限额度，无需获取；冷启动建库/权益未就绪前也先跳过，避免无意义早期请求
+    if (currentWorkspaceDirectory?.type !== 'SPEEDY' && hasQuota) {
       fetchAnalyzedCount()
     }
-  }, [currentWorkspaceDirectory?.type, fetchAnalyzedCount])
+  }, [currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
 
   // 监听分析队列变化，自动刷新计数
   useEffect(() => {
