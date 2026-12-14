@@ -827,10 +827,18 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                   createdAt: new Date(),
                   updatedAt: new Date()
                 })
-                loadWorkspaceDirectories()
+                await loadWorkspaceDirectories()
                 const { isPathEqual } = window.electronAPI!.utils
                 const allDirs = await window.electronAPI!.getAllWorkspaceDirectories()
                 const official = allDirs.find(d => isPathEqual(d.path, p))
+                if (official) {
+                  await window.electronAPI!.setCurrentWorkspaceDirectory(official.path)
+                  setCurrentWorkspaceDirectory(official)
+                  useFileExplorerStore.getState().setFiles([])
+                  useFileExplorerStore.getState().setDirectories([])
+                  useFileExplorerStore.getState().setSelectedFiles([])
+                }
+                navigate('/real-directory')
                 if (official?.id) {
                   useSettingsStore.getState().openWorkspaceSettings({
                     workspaceId: official.id,

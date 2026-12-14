@@ -5,7 +5,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React, { StrictMode } from 'react'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { WorkspaceDirectory } from '@firefly/types'
 
@@ -46,6 +47,13 @@ vi.mock('../workspace/WorkspaceSetupWizard', () => ({
     <div data-testid="mock-setup-wizard">
       <button type="button" data-testid="mock-skip-wizard-btn" onClick={props.onSkip}>
         跳过向导
+      </button>
+      <button
+        type="button"
+        data-testid="mock-complete-wizard-btn"
+        onClick={() => props.onFinish?.('complete', { schemaVersion: 1, status: 'ready' })}
+      >
+        立即应用并进入工作目录
       </button>
     </div>
   )
@@ -374,6 +382,36 @@ describe('WorkspaceSettingsDialog 首次打开性能优化验收 (AC-1 ~ AC-3)',
     fireEvent.click(rerunBtn)
 
     expect(await screen.findByTestId('mock-setup-wizard')).toBeInTheDocument()
+  })
+
+  it('回归锁定：从已分析页面打开工作流向导并应用完成后，关闭弹窗并跳转真实目录页', async () => {
+    const LocationProbe = () => {
+      const location = useLocation()
+      return <div data-testid="current-route">{location.pathname}</div>
+    }
+
+    useSettingsStore.setState({
+      isWorkspaceSettingsOpen: true,
+      targetWorkspaceId: 1,
+      targetWorkspaceTab: 'wizard'
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/analyzed-directory']}>
+        <LocationProbe />
+        <WorkspaceSettingsDialog />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByTestId('current-route').textContent).toBe('/analyzed-directory')
+
+    const completeBtn = await screen.findByTestId('mock-complete-wizard-btn')
+    fireEvent.click(completeBtn)
+
+    await waitFor(() => {
+      expect(useSettingsStore.getState().isWorkspaceSettingsOpen).toBe(false)
+      expect(screen.getByTestId('current-route').textContent).toBe('/real-directory')
+    })
   })
 
   it('WorkspaceSettingsPrefetch：并发调用复用同一 Promise，重置后可重新触发预取', async () => {
