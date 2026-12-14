@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
@@ -20,6 +21,28 @@ import { databaseService } from '../../database/database-service'
 import { queueFtsSync } from '../fts-sync-hooks'
 import { shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import type { FileProcessorHost } from './stage-shared'
+
+/**
+ * 解析 mock 标签的唯一 code：
+ * - 若夹具显式声明了 code，原样透传（保留受控/废弃前缀门控语义）；
+ * - 若旧版夹具仅含 name（如中文名），回退为合法全小写 ASCII `user.*` 编码，
+ *   避免被 file_tags_private 的 ASCII 预校验拦截。
+ */
+function resolveMockTagCode(tag: { code?: unknown; name?: unknown }): string {
+  if (typeof tag.code === 'string' && tag.code.trim().length > 0) {
+    return tag.code.trim()
+  }
+  const rawName = String(tag.name ?? '').trim()
+  if (
+    /^[a-z0-9][a-z0-9._-]*$/i.test(rawName) &&
+    !rawName.includes('..') &&
+    !rawName.endsWith('.')
+  ) {
+    return `user.${rawName.toLowerCase()}`
+  }
+  const hash = crypto.createHash('sha256').update(rawName).digest('hex').slice(0, 12)
+  return `user.mock_${hash}`
+}
 
 /**
  * 双门禁测试模式拦截器判定：
@@ -206,7 +229,7 @@ export async function applyMockResultImpl(
             (t.id !== undefined && rel.tag_id !== undefined && t.id === rel.tag_id)
         )
         if (tag) {
-          const tagCode = tag.code || `user.${tag.name}`
+          const tagCode = resolveMockTagCode(tag)
           const viaParentCode = rel.via_parent_code || ''
           // mock 回灌须显式携带 tag_group，否则落 DEFAULT '' 不进属性面板分组视图；
           // 夹具未声明分组时按分析引擎产出归 'ai'（勿依赖 insertTagToDb 的 'fact' 缺省）
