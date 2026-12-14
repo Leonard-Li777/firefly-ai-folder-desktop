@@ -191,7 +191,6 @@ export default {
   '3380':
     'Se o ficheiro que pretende analisar já tiver sido analisado por outra pessoa, pode utilizar a cache ofuscada do servidor,',
   '3381': 'Aumentando significativamente a velocidade de processamento',
-  '3389': 'Falha ao adicionar o diretório de trabalho.',
   '3390': 'Análise falhou: {error}',
   '3392': 'Erro desconhecido',
   '3393': 'Falha ao adicionar à fila de análise, tente novamente',
@@ -11398,9 +11397,6 @@ export default {
     'Foi detetada uma anomalia nos dados locais e criada uma cópia de segurança; alguns dados podem precisar de nova sincronização.',
   '35247': 'Falha ao tentar iniciar novamente. Tente mais tarde.',
   '35248': 'Inicie sessão na sua conta antes de comprar itens',
-  '35249':
-    'Alguns serviços básicos não conseguiram iniciar. Clique em Tentar novamente para restaurar todas as funcionalidades.',
-  '35251': 'Tentar novamente agora',
   '35252': 'Yunxi',
   '35253': 'Yunye',
   '35254': 'Donald Trump',
@@ -11408,7 +11404,7 @@ export default {
   '35256': 'Japanese Daily',
   '35257': 'Gangue do Machado · Kung Fu',
   '35258': 'Ding Zhen',
-  '35259': 'Colegas mais velhos do Nordeste',
+  '35259': 'Irmã mais velha do Nordeste',
   '35260': 'Documentário aprofundado',
   '35261': 'Piadas clássicas',
   '35262': 'Jovens práticos',
@@ -13345,11 +13341,22 @@ export default {
     'Tem a certeza de que pretende gastar {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo de 3 dispositivos associados; não reembolsável nem transferível)',
   '37954':
     'Adiciona permanentemente 1 lugar de dispositivo (até 3 dispositivos associados; ao atingir o limite, desvincular um dispositivo antigo custa 100 Firecores; não reembolsável nem transferível, e libertações concorrentes não são revertidas automaticamente).',
+  '38060': 'Falha ao restaurar a lista de diretórios de trabalho. Tente novamente',
+  '38061': 'Preparando o ambiente do aplicativo, aguarde...',
+  '38062': 'Tempo limite de inicialização do aplicativo',
+  '38063':
+    'Falha ao ler o status de inicialização a tempo, clique no botão abaixo para recarregar.',
+  '38064': 'Recarregando...',
+  '38066': 'O serviço local falhou temporariamente ao concluir a inicialização.',
+  '38067':
+    'Alguns serviços básicos estão bloqueados para serem iniciados. Você pode clicar em Tentar novamente para restaurar a funcionalidade completa ou trocar de conta e verificar novamente.',
   '38069': 'Gestão completa do processo de projetos de decoração residencial',
   '38070':
     'Arquivos de todo o processo de decoração, desde a medição e design do ambiente, contrato de orçamento até aceitação da construção e garantia de mudança',
   '38071':
     'Proprietários de casas e gerentes de projetos de reforma que estão reformando ou reformando suas casas',
+  '38072': 'Faça login novamente',
+  '38073': 'Ativação off-line',
   '38074': '01-Medição e desenhos originais',
   '38075': 'Planta original da casa CAD',
   '38076': 'Medindo manuscritos e fotos da sala',
@@ -13564,6 +13571,7 @@ export default {
   '38277': 'Cerimónia de encerramento do acampamento',
   '38278': 'Reordenar o relatório',
   '38279': 'Feedback dos pais',
+  '38280': 'Falha ao adicionar o diretório de trabalho.',
   '38281':
     '[Cinco modos de classificação de grande volume] modelo de identidade, agrupamento inteligente... E outros novos modos de classificação, processando milhares de arquivos em segundos',
   '38282':
@@ -13606,6 +13614,10 @@ export default {
   '38315': 'Memória disponível atualmente no computador: {mem}',
   '38316': '(Proteção de pouca memória acionada)',
   '38317': '(No modo inativo para economizar energia)',
+  '38319': 'Não logado',
+  '38320': 'Faça login agora',
+  '38321':
+    'Disponível após a criação de um diretório de trabalho e inicialização do banco de dados',
   '38325': 'Refinamento de IA de imagem e vídeo',
   '38326': 'Versão mais recente',
   '38327':
@@ -14558,7 +14570,7 @@ export default {
   '40511': 'Ultra largo',
   '40512': 'Pontos de circulação',
   '40513': 'Acompanhamento',
-  '40514': 'Script',
+  '40514': 'Roteiro',
   '40516': 'Light novel',
   '40517': 'Carta de porte',
   '40518': 'Educação continuada',
