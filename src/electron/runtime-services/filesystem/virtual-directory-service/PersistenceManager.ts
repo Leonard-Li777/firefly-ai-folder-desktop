@@ -6,14 +6,23 @@ import { t } from '@app/languages'
 export class PersistenceManager {
   constructor(private db: Database.Database) {}
 
+  private resolveWorkspaceId(workspaceDirectoryPath: string): number | null {
+    const dirRow = this.db
+      .prepare('SELECT workspace_id FROM workspace_directories WHERE path = ?')
+      .get(workspaceDirectoryPath) as { workspace_id: number } | undefined
+    if (dirRow?.workspace_id != null) return dirRow.workspace_id
+    const wsRow = this.db
+      .prepare('SELECT workspace_id FROM workspaces WHERE path = ? COLLATE NOCASE')
+      .get(workspaceDirectoryPath) as { workspace_id: number } | undefined
+    return wsRow?.workspace_id ?? null
+  }
+
   async saveDirectory(
     directory: SavedVirtualDirectory,
     workspaceDirectoryPath: string
   ): Promise<void> {
-    const directoryResult = this.db
-      .prepare('SELECT id FROM workspace_directories WHERE path = ?')
-      .get(workspaceDirectoryPath) as any
-    if (!directoryResult)
+    const workspaceId = this.resolveWorkspaceId(workspaceDirectoryPath)
+    if (workspaceId === null)
       throw new Error(t('工作目录不存在: {workspaceDirectoryPath}', { workspaceDirectoryPath }))
 
     const numericId =
@@ -41,7 +50,7 @@ export class PersistenceManager {
         directory.description || null,
         JSON.stringify(directory.filter),
         numericParentId,
-        directoryResult.id,
+        workspaceId,
         directory.createdAt.toISOString(),
         directory.updatedAt.toISOString()
       )
@@ -55,7 +64,7 @@ export class PersistenceManager {
         directory.description || null,
         JSON.stringify(directory.filter),
         numericParentId,
-        directoryResult.id,
+        workspaceId,
         directory.createdAt.toISOString(),
         directory.updatedAt.toISOString()
       )
@@ -69,12 +78,8 @@ export class PersistenceManager {
     saveFn: (d: SavedVirtualDirectory) => Promise<any>
   ): Promise<Array<{ name: string; path: string }>> {
     const res: any[] = []
-    const workspaceId = (
-      this.db
-        .prepare('SELECT id FROM workspace_directories WHERE path = ?')
-        .get(workspaceDirectoryPath) as any
-    )?.id
-    if (!workspaceId) return res
+    const workspaceId = this.resolveWorkspaceId(workspaceDirectoryPath)
+    if (workspaceId === null) return res
     for (const d of directories) {
       const saved: SavedVirtualDirectory = {
         id: `vdir-${Date.now()}-${Math.random().toString(36).substring(7)}`,
@@ -95,8 +100,10 @@ export class PersistenceManager {
     let query = `SELECT id, name, description, filters, parent_id, workspace_id, created_at, updated_at FROM virtual_directories`
     const params: any[] = []
     if (workspaceDirectoryPath) {
-      query += ' WHERE workspace_id = (SELECT id FROM workspace_directories WHERE path = ?)'
-      params.push(workspaceDirectoryPath)
+      const workspaceId = this.resolveWorkspaceId(workspaceDirectoryPath)
+      if (workspaceId === null) return []
+      query += ' WHERE workspace_id = ?'
+      params.push(workspaceId)
     }
     query += ' ORDER BY created_at DESC'
     const directories = this.db.prepare(query).all(...params) as any[]
@@ -130,8 +137,10 @@ export class PersistenceManager {
     let query = 'SELECT COUNT(*) as count FROM virtual_directories'
     const params: any[] = []
     if (workspaceDirectoryPath) {
-      query += ' WHERE workspace_id = (SELECT id FROM workspace_directories WHERE path = ?)'
-      params.push(workspaceDirectoryPath)
+      const workspaceId = this.resolveWorkspaceId(workspaceDirectoryPath)
+      if (workspaceId === null) return false
+      query += ' WHERE workspace_id = ?'
+      params.push(workspaceId)
     }
     return (this.db.prepare(query).get(...params) as any).count === 1
   }
