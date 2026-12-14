@@ -474,7 +474,7 @@ export async function openMarketingPricingUrl(
       typeof window !== 'undefined' && Boolean(window.electronAPI?.region?.probe)
     if (!options?.skipPurchaseGuard && hasRegionBridge && shouldBlockPurchaseAction(action)) {
       const regionSnap = getAppRegionStateSnapshot()
-      let isBound = !(regionSnap.confirmedBy === 'offline_license' && !regionSnap.accountLinked)
+      let isBound = Boolean(regionSnap.confirmed && regionSnap.accountLinked)
       try {
         const statusRes = await window.electronAPI?.deviceBind?.getStatus?.()
         if (statusRes && statusRes.success) {

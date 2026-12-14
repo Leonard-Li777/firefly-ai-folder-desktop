@@ -37,6 +37,8 @@ import {
 } from '../worktree-env'
 import {
   bootRegion,
+  hasOfflineLicenseEvidenceSync,
+  isActivationEstablishedSync,
   prepareRegionSwitchRelaunch,
   scheduleRegionSwitchRelaunch
 } from '../region-lifecycle'
@@ -103,6 +105,10 @@ export interface RegionIpcDeps {
   isLanguageConfirmed?: () => boolean
   getDefaultLanguage?: () => LanguageCode
   hasLocalDeviceToken?: () => boolean
+  hasEverLoggedIn?: () => boolean
+  markHasEverLoggedIn?: () => Promise<void>
+  isActivationEstablished?: () => boolean
+  hasOfflineLicenseEvidence?: () => boolean
   persistDeviceToken?: (token: string) => Promise<void>
   clearTempAuthTokens?: () => Promise<void>
   probeRegion?: (options?: { force?: boolean }) => Promise<RegionProbeResult>
@@ -171,6 +177,62 @@ export class RegionIpcController {
     return Boolean(DeviceBindService.getInstance().getDeviceToken())
   }
 
+  private getHasEverLoggedIn(): boolean {
+    if (this.deps.hasEverLoggedIn) return this.deps.hasEverLoggedIn()
+    try {
+      return ConfigOrchestrator.getInstance().getValue<boolean>('HAS_EVER_LOGGED_IN') === true
+    } catch {
+      return false
+    }
+  }
+
+  private async markHasEverLoggedIn(): Promise<void> {
+    if (this.deps.markHasEverLoggedIn) {
+      await this.deps.markHasEverLoggedIn()
+      return
+    }
+    const config = ConfigOrchestrator.getInstance()
+    if (config.getValue<boolean>('HAS_EVER_LOGGED_IN') !== true) {
+      await config.updateValue('HAS_EVER_LOGGED_IN', true)
+    }
+  }
+
+  private getOfflineLicenseEvidence(): boolean {
+    if (this.deps.hasOfflineLicenseEvidence) return this.deps.hasOfflineLicenseEvidence()
+    return hasOfflineLicenseEvidenceSync(this.getUserDataDir())
+  }
+
+  private getActivationEstablished(
+    isAccountBound: boolean,
+    hasEverLoggedIn: boolean,
+    offlineLicenseEvidence: boolean
+  ): boolean {
+    if (this.deps.isActivationEstablished) return this.deps.isActivationEstablished()
+    return (
+      isAccountBound ||
+      hasEverLoggedIn ||
+      offlineLicenseEvidence ||
+      isActivationEstablishedSync(this.getUserDataDir())
+    )
+  }
+
+  private buildAppRegionState(): AppRegionState {
+    const isAccountBound = this.isAccountBound()
+    const hasEverLoggedIn = this.getHasEverLoggedIn()
+    const offlineLicenseEvidence = this.getOfflineLicenseEvidence()
+    const activationEstablished = this.getActivationEstablished(
+      isAccountBound,
+      hasEverLoggedIn,
+      offlineLicenseEvidence
+    )
+    return resolveAppRegionState({
+      isAccountBound,
+      hasEverLoggedIn,
+      offlineLicenseEvidence,
+      activationEstablished
+    })
+  }
+
   private async persistDeviceToken(token: string): Promise<void> {
     if (this.deps.persistDeviceToken) {
       await this.deps.persistDeviceToken(token)
@@ -188,8 +250,12 @@ export class RegionIpcController {
     await Promise.all([svc.clearBindSessionToken(), svc.clearUnseatedDeviceToken()])
   }
 
+  public broadcastRegionState(): AppRegionState {
+    return this.broadcastState()
+  }
+
   private broadcastState(): AppRegionState {
-    const state = resolveAppRegionState({ isAccountBound: this.isAccountBound() })
+    const state = this.buildAppRegionState()
     if (this.deps.broadcastStateFn) {
       this.deps.broadcastStateFn(state)
     } else {
@@ -245,7 +311,7 @@ export class RegionIpcController {
 
   public async getState(): Promise<{ ok: true; state: AppRegionState }> {
     await this.reconcileAccountLinkedIfNeeded()
-    const state = resolveAppRegionState({ isAccountBound: this.isAccountBound() })
+    const state = this.buildAppRegionState()
     return { ok: true, state }
   }
 
@@ -364,6 +430,14 @@ export class RegionIpcController {
           return { ok: false, code: 'ERR_AUTH_PERSIST_FAILED' }
         }
       }
+      if (confirmedBy === 'login') {
+        try {
+          await this.markHasEverLoggedIn()
+        } catch (err) {
+          logger.error(LogCategory.MAIN, '[RegionIPC] 同区幂等写入 HAS_EVER_LOGGED_IN 失败:', err)
+          return { ok: false, code: 'ERR_AUTH_PERSIST_FAILED' }
+        }
+      }
 
       // 释放 pendingAuthRegion（持有确认锁期间通过内部方法清理，无需临时翻转锁标志）
       clearPendingAuthRegionInternal()
@@ -441,9 +515,17 @@ export class RegionIpcController {
       }
     }
 
-    if (!isLockedByEnv) {
-      applyConfirmedRegionState(newPref)
+    // 全在线渠道必写 HAS_EVER_LOGGED_IN = true（含 app_env_file 直写与离线授权后置补登）
+    if (confirmedBy === 'login') {
+      try {
+        await this.markHasEverLoggedIn()
+      } catch (err) {
+        logger.error(LogCategory.MAIN, '[RegionIPC] 首次激活写入 HAS_EVER_LOGGED_IN 失败:', err)
+        return { ok: false, code: 'ERR_AUTH_PERSIST_FAILED' }
+      }
     }
+
+    applyConfirmedRegionState(newPref)
 
     // 清理 pendingAuthRegion（持有确认锁期间通过内部方法清理）
     clearPendingAuthRegionInternal()
@@ -505,7 +587,7 @@ export class RegionIpcController {
     if (this.retryInFlight || this.confirmInFlight) {
       return { ok: false, code: 'ERR_IN_PROGRESS' }
     }
-    const state = resolveAppRegionState({ isAccountBound: this.isAccountBound() })
+    const state = this.buildAppRegionState()
     if (!isRegionConfirmed() || state.startupPhase !== 'degraded') {
       return { ok: true }
     }

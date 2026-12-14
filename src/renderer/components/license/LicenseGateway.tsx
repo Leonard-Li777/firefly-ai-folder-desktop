@@ -2,11 +2,14 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert'
-import { Key, ShieldAlert, Wifi, Loader2, RefreshCw } from 'lucide-react'
+import { Key, ShieldAlert, Wifi, Loader2, RefreshCw, X } from 'lucide-react'
 import { toast } from '../common/Toast'
 import { t } from '@app/languages'
 import type { AppRegion } from '../../lib/app-region'
-import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
+import {
+  useRegionAuthSwitcher,
+  type RegionConfirmOutcome
+} from '../../hooks/useRegionAuthSwitcher'
 import { validateIdentCode } from '../../lib/marketing-link'
 import { EnterpriseLicenseForm, type IdentCodeState } from './EnterpriseLicenseForm'
 
@@ -26,6 +29,10 @@ interface LicenseGatewayProps {
   status: 'UNAUTHORIZED' | 'EXPIRED' | 'TIME_TAMPERED' | 'AUTHORIZED'
   error?: string
   canOffline?: boolean
+  allowClose?: boolean
+  onClose?: () => void
+  skipSuccessDelay?: boolean
+  onPhaseChange?: (phase: 'editing' | 'submitting' | 'succeeded') => void
   onSwitchToOnlineLogin?: () => void
   suggestedRegion?: AppRegion | null
   initialView?: LicenseView
@@ -36,6 +43,10 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
   status,
   error: initialError,
   canOffline = false,
+  allowClose = false,
+  onClose,
+  skipSuccessDelay = false,
+  onPhaseChange,
   onSwitchToOnlineLogin,
   suggestedRegion,
   initialView = 'choice'
@@ -60,12 +71,14 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
   })
 
   const handleConfirmOfflineRegion = useCallback(async () => {
-    const outcome = await confirmRegion('offline_license')
+    const outcome = onAuthCompleted
+      ? await onAuthCompleted()
+      : await confirmRegion('offline_license')
     if (outcome === 'error') {
       toast.error(t('区域确认失败，请稍后重试'))
     }
     return outcome
-  }, [confirmRegion])
+  }, [confirmRegion, onAuthCompleted])
 
   const region = selectedRegion
 
@@ -100,9 +113,21 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
     void fetchIdentCode()
   }, [fetchIdentCode])
 
+  useEffect(() => {
+    if (!allowClose || !onClose) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isActivating && !isRegionSubmitting && !isSwitching) {
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [allowClose, isActivating, isRegionSubmitting, isSwitching, onClose])
+
   const handleRetryOnline = async () => {
     setIsActivating(true)
     setError(null)
+    onPhaseChange?.('submitting')
     try {
       const result = await window.electronAPI!.license.checkOnline()
       if (result.status === 'AUTHORIZED') {
@@ -111,14 +136,19 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
           status: result.status,
           source: result.source
         })
-        if (outcome !== 'require_login') {
+        if (outcome === 'require_login') {
+          onPhaseChange?.('editing')
+        } else {
+          onPhaseChange?.('succeeded')
           toast.success(t('在线验证成功！'))
         }
       } else {
         setError(result.error || t('网络连接失败，请检查设置'))
+        onPhaseChange?.('editing')
       }
     } catch (e) {
       setError(t('在线验证过程中发生错误'))
+      onPhaseChange?.('editing')
     } finally {
       setIsActivating(false)
     }
@@ -129,10 +159,24 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
   return (
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4 overflow-y-auto">
       <Card
-        className={`w-full max-w-2xl shadow-2xl border-2 border-primary/20 transition-all duration-300 ${
+        className={`relative w-full max-w-2xl shadow-2xl border-2 border-primary/20 transition-all duration-300 ${
           isChoiceView ? '' : 'p-2 sm:p-4'
         }`}
       >
+        {allowClose && onClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            data-testid="license-gateway-close-btn"
+            aria-label={t('关闭')}
+            disabled={isActivating || isRegionSubmitting || isSwitching}
+            className="absolute right-3 top-3 h-8 w-8 text-muted-foreground hover:text-foreground"
+            onClick={onClose}
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        )}
         {/* 第一屏独占：Header 区域。进入企业离线屏时彻底条件卸载，释放空间 */}
         {isChoiceView && (
           <CardHeader className="text-center space-y-4">
@@ -267,6 +311,8 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
               onBack={() => setCurrentView('choice')}
               onConfirmRegion={handleConfirmOfflineRegion}
               isRegionSubmitting={isRegionSubmitting || isSwitching}
+              skipSuccessDelay={skipSuccessDelay}
+              onPhaseChange={onPhaseChange}
               onActivated={() => {
                 void onActivated({ status: 'AUTHORIZED', source: 'offline_file' })
               }}

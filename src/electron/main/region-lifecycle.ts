@@ -1,3 +1,5 @@
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 import { app } from 'electron'
 import type { LanguageCode } from '@firefly/types'
 import { logger, LogCategory, createRegionUnresolvedError } from '@firefly/shared'
@@ -5,6 +7,8 @@ import { ConfigOrchestrator } from '../config/config-orchestrator'
 import {
   isRegionConfirmed,
   requireConfirmedRegion,
+  resolveAppRegionState,
+  setDeferredStartupPhase,
   setMountedDbRegion,
   setRegionSwitchQuitting,
   type AppRegion
@@ -34,14 +38,124 @@ export const B7_STEP_BUDGETS_MS = {
 
 export const B7_WATCHDOG_TIMEOUT_MS = 20_000
 
+let backfillHasEverLoggedInInFlight = false
+
+function resolveUserDataDirSafe(): string {
+  try {
+    return app.getPath('userData') || ''
+  } catch {
+    return ''
+  }
+}
+
 /**
- * 唯一数据库建库门控（Spec §2.3 / Ticket 02）：
- * 严格要求 LANGUAGE_CONFIRMED === true && isRegionConfirmed() === true。
+ * 本地离线授权证据同步检测（仅用于建库兜底与状态快照，严禁作为授权放行依据）
+ * 严禁缓存 fs.existsSync 结果，确保首次激活或清理文件后实时反映真实磁盘状态。
+ */
+export function hasOfflineLicenseEvidenceSync(userDataDir?: string): boolean {
+  const state = resolveAppRegionState()
+  if (state.confirmedBy === 'offline_license') {
+    return true
+  }
+  try {
+    const offlineLicense = ConfigOrchestrator.getInstance().getValue<string | null>(
+      'OFFLINE_LICENSE'
+    )
+    if (typeof offlineLicense === 'string' && offlineLicense.trim().length > 0) {
+      return true
+    }
+  } catch {
+    // 配置尚未就绪时降级检查磁盘证据
+  }
+  const dir = userDataDir ?? resolveUserDataDirSafe()
+  if (!dir) return false
+  try {
+    return fs.existsSync(path.join(dir, 'license.dat'))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 同步检测当前区域隔离主库文件是否存在（兜底存量老用户升级）
+ * 严禁缓存 fs.existsSync 结果。
+ */
+export function hasExistingRegionalDbFileSync(userDataDir?: string): boolean {
+  if (!isRegionConfirmed()) return false
+  const dir = userDataDir ?? resolveUserDataDirSafe()
+  if (!dir) return false
+  try {
+    const region = requireConfirmedRegion()
+    const dbPath = path.join(dir, `firefly-ai-folder_v4_${region}.db`)
+    return fs.existsSync(dbPath)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 开发态 env_override 或非真实门禁测试豁免判定（Spec v1.8 §2.1）
+ */
+export function isEnvOverrideOrTestSync(): boolean {
+  const state = resolveAppRegionState()
+  if (state.source === 'env_override') {
+    return true
+  }
+  return process.env.NODE_ENV === 'test' && process.env.FIREFLY_TEST_REAL_AUTH_GATE !== '1'
+}
+
+/**
+ * 全渠道唯一同步激活事实判定（Spec v1.8 §2.1）：
+ * 严禁顶层引入 DeviceBindService，直接通过 ConfigOrchestrator 与 fs.existsSync 完成纯同步判定，
+ * 且严禁缓存动态布尔判定结果。
+ */
+export function isActivationEstablishedSync(userDataDir?: string): boolean {
+  const config = ConfigOrchestrator.getInstance()
+  let hasEverLoggedIn = false
+  let hasDeviceToken = false
+  try {
+    hasEverLoggedIn = config.getValue<boolean>('HAS_EVER_LOGGED_IN') === true
+    hasDeviceToken = Boolean(String(config.getValue<string>('DEVICE_AUTH_TOKEN') || '').trim())
+  } catch {
+    // ConfigOrchestrator 未初始化时按 false 处理
+  }
+  if (hasEverLoggedIn || hasDeviceToken) {
+    return true
+  }
+
+  const offlineEvidence = hasOfflineLicenseEvidenceSync(userDataDir)
+  if (hasExistingRegionalDbFileSync(userDataDir)) {
+    // 存量老用户升级命中区域主库且非离线授权时，自动回填 HAS_EVER_LOGGED_IN = true
+    if (!offlineEvidence && !backfillHasEverLoggedInInFlight) {
+      backfillHasEverLoggedInInFlight = true
+      Promise.resolve()
+        .then(() => config.updateValue('HAS_EVER_LOGGED_IN', true))
+        .catch(err => {
+          logger.warn(LogCategory.MAIN, '[RegionLifecycle] 存量老用户回填 HAS_EVER_LOGGED_IN 失败:', err)
+        })
+        .finally(() => {
+          backfillHasEverLoggedInInFlight = false
+        })
+    }
+    return true
+  }
+
+  if (offlineEvidence) {
+    return true
+  }
+
+  return isEnvOverrideOrTestSync()
+}
+
+/**
+ * 唯一数据库建库门控（Spec v1.8 §2.1 / Ticket 01）：
+ * 严格要求 LANGUAGE_CONFIRMED === true && isRegionConfirmed() === true && isActivationEstablishedSync()。
+ * 严禁缓存动态布尔或 fs.existsSync 结果，避免首次登录后读到陈旧 false 死锁。
  */
 export function isDatabaseGateReady(): boolean {
   const isLanguageConfirmed =
     ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
-  return isLanguageConfirmed && isRegionConfirmed()
+  return isLanguageConfirmed && isRegionConfirmed() && isActivationEstablishedSync()
 }
 
 let bootRegionMutex: Promise<void> = Promise.resolve()
@@ -167,32 +281,37 @@ function executeBootRegionUnlocked(
       )
     }
 
-    process.env.APP_REGION = region
-    if (options.initCoreFn) {
-      await options.initCoreFn(options.language, options.force ?? false, region)
-    } else {
-      const { initDatabaseCore } = await import('./initialization')
-      await initDatabaseCore(options.language, options.force ?? false, region)
-    }
-    const hasDb = options.hasDbFn
-      ? options.hasDbFn()
-      : Boolean((await import('../runtime-services/database')).databaseService.db)
-    if (hasDb) {
-      setMountedDbRegion(region)
-      // 数据库门控就绪后主动触发托盘与协议白名单非阻断刷新（单点异常仅 warn 不阻断 bootRegion 收尾）
-      await refreshServicesAfterDbReady(options.postDbReadyRefreshers)
-      // Spec §2.3 / Ticket 05：若本次启动检测到脏退出哨兵残留，排期 15s 后异步体检
-      if (hasPendingDirtyExitCheck() && !options.initCoreFn) {
-        try {
-          const { databaseService } = await import('../runtime-services/database')
-          const deps = databaseService.buildAsyncQuickCheckDeps()
-          if (deps) {
-            scheduleDirtyExitQuickCheck(deps)
+    try {
+      process.env.APP_REGION = region
+      if (options.initCoreFn) {
+        await options.initCoreFn(options.language, options.force ?? false, region)
+      } else {
+        const { initDatabaseCore } = await import('./initialization')
+        await initDatabaseCore(options.language, options.force ?? false, region)
+      }
+      const hasDb = options.hasDbFn
+        ? options.hasDbFn()
+        : Boolean((await import('../runtime-services/database')).databaseService.db)
+      if (hasDb) {
+        setMountedDbRegion(region)
+        // 数据库门控就绪后主动触发托盘与协议白名单非阻断刷新（单点异常仅 warn 不阻断 bootRegion 收尾）
+        await refreshServicesAfterDbReady(options.postDbReadyRefreshers)
+        // Spec §2.3 / Ticket 05：若本次启动检测到脏退出哨兵残留，排期 15s 后异步体检
+        if (hasPendingDirtyExitCheck() && !options.initCoreFn) {
+          try {
+            const { databaseService } = await import('../runtime-services/database')
+            const deps = databaseService.buildAsyncQuickCheckDeps()
+            if (deps) {
+              scheduleDirtyExitQuickCheck(deps)
+            }
+          } catch (err) {
+            logger.warn(LogCategory.MAIN, '[RegionLifecycle] 排期脏退出异步体检失败:', err)
           }
-        } catch (err) {
-          logger.warn(LogCategory.MAIN, '[RegionLifecycle] 排期脏退出异步体检失败:', err)
         }
       }
+    } catch (err) {
+      setDeferredStartupPhase('degraded')
+      throw err
     }
   })()
 
@@ -480,6 +599,7 @@ export function buildRendererStorageWhitelistCleanupScript(): string {
 
 export function _resetRegionLifecycleForTesting(): void {
   bootRegionMutex = Promise.resolve()
+  backfillHasEverLoggedInInFlight = false
   singleInstanceLockHeld = false
   relaunchScheduled = false
   userInitiatedQuit = false

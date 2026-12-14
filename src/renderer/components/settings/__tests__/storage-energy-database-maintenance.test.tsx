@@ -185,4 +185,36 @@ describe('StorageEnergySettings — 资料库空间与健康维护 (Ticket 06)',
       expect(document.body.textContent).not.toMatch(JARGON_PATTERN)
     }
   )
+
+  it('当存在 region.getState 桥且 mountedDbRegion 为 null 时禁用资料库维护按钮并展示白话说明', async () => {
+    const { applyAppRegionStateSnapshot, _resetAppRegionStoreForTesting } = await import(
+      '../../../lib/app-region'
+    )
+    try {
+      ;(window as any).electronAPI = {
+        ...(window as any).electronAPI,
+        region: {
+          getState: vi.fn().mockResolvedValue({
+            activeRegion: 'cn',
+            mountedDbRegion: null
+          })
+        }
+      }
+      applyAppRegionStateSnapshot({
+        activeRegion: 'cn',
+        mountedDbRegion: null
+      })
+
+      render(<StorageEnergySettings />)
+
+      expect(screen.getByTestId('run-storage-optimization-btn')).toBeDisabled()
+      expect(screen.getByTestId('run-deep-integrity-check-btn')).toBeDisabled()
+      expect(screen.getByTestId('database-maintenance-unavailable-hint')).toHaveTextContent(
+        '创建工作目录并初始化资料库后可用'
+      )
+      expect(document.body.textContent).not.toMatch(JARGON_PATTERN)
+    } finally {
+      _resetAppRegionStoreForTesting()
+    }
+  })
 })

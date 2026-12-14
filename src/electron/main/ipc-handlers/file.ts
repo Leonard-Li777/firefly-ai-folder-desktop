@@ -1,7 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { ipcMain, BrowserWindow } from 'electron'
-import { registerSafeIpcHandler } from './safe-ipc-handler'
+import { registerSafeIpcHandler, ERR_AUTH_REQUIRED } from './safe-ipc-handler'
 import { createLimiter, existsAsync } from '../../infra/fs'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { fileWatcherService } from '../../runtime-services/filesystem/file-watcher-service'
@@ -28,17 +28,45 @@ import type {
 } from '@firefly/types'
 import { virtualDirectoryService, syncedDirectories } from '../state'
 import { trayService } from '../../runtime-services/system/tray-service'
+import { DeviceBindService } from '../../runtime-services/system/device-bind-service'
+import { LicenseService } from '../../runtime-services/system/license-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { getModularResourceDao } from '../../runtime-services/database/dao/modular-resource-dao'
 import { workspaceAdmissionService } from '../../runtime-services/workspace/workspace-admission-service'
-
-export { getDirectoryAccessErrorMessage } from './directory-error'
 import { getDirectoryAccessErrorMessage } from './directory-error'
 import {
   getDistributionUpdatePolicy,
   isFsAccessDeniedError
 } from '../../runtime-services/system/distribution-channel'
 import type { FsAccessDeniedPayload } from '../../../shared/types/update-state'
+
+export { getDirectoryAccessErrorMessage } from './directory-error'
+
+/**
+ * 主进程创建工作目录写门禁短路断言（Spec v1.8 §3.2.4 / Ticket 02）：
+ * - 测试豁免与 isEnvOverrideOrTestSync 严格同构；
+ * - 优先同步检查 DEVICE_AUTH_TOKEN，命中则短路放行（不触发 checkLicenseStatus()）；
+ * - 无 Token 时仅以 LicenseService.checkLicenseStatus() 权威结果为准（source === 'offline_file' && status === 'AUTHORIZED'），
+ *   严禁以 fs.existsSync('license.dat') 替代授权校验。
+ */
+export async function assertWorkspaceCreationAuthorized(): Promise<void> {
+  if (process.env.NODE_ENV === 'test' && process.env.FIREFLY_TEST_REAL_AUTH_GATE !== '1') {
+    return
+  }
+  const hasDeviceToken = Boolean(DeviceBindService.getInstance().getDeviceToken())
+  if (hasDeviceToken) {
+    return
+  }
+  const licenseResult = await LicenseService.getInstance().checkLicenseStatus()
+  if (licenseResult?.source === 'offline_file' && licenseResult?.status === 'AUTHORIZED') {
+    return
+  }
+  const err = new Error('创建工作目录前请先完成账号登录或企业离线授权') as Error & {
+    code: string
+  }
+  err.code = ERR_AUTH_REQUIRED
+  throw err
+}
 
 /**
  * 统一识别受控文件夹 / Flatpak 沙箱目录访问被拒错误，并向所有活跃窗口派发结构化事件
@@ -389,6 +417,7 @@ export function registerFileIPCHandlers() {
   })
 
   registerSafeIpcHandler('add-workspace-directory', async (event, directory: WorkspaceDirectory) => {
+    await assertWorkspaceCreationAuthorized()
     const wsId = await databaseService.addWorkspaceDirectory(directory)
     trayService
       .updateContextMenu()

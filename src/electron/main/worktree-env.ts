@@ -30,6 +30,14 @@ export interface AppRegionState {
   mountedDbRegion: AppRegion | null
   startupPhase: DeferredStartupPhase
   peerDataStatus: PeerDataStatus
+  /** 与主进程建库门控完全同源的唯一激活事实（Spec v1.8 §3.2.2） */
+  activationEstablished: boolean
+  /** 本地离线授权证据（仅用于建库兜底与过期态识别，不构成授权放行） */
+  offlineLicenseEvidence: boolean
+  /** 本机是否曾完成过在线登录（退出登录后不重置） */
+  hasEverLoggedIn: boolean
+  /** 本次启动或首次激活的完整服务链是否处于降级态（activationEstablished && startupPhase === 'degraded'） */
+  startupDegraded: boolean
 }
 
 export interface AuthAttemptSnapshot {
@@ -703,7 +711,13 @@ export function computeCanSwitchInAuth(params: {
 /**
  * 获取主进程完整区域状态快照（SSOT）
  */
-export function resolveAppRegionState(options?: { isAccountBound?: boolean }): AppRegionState {
+export function resolveAppRegionState(options?: {
+  isAccountBound?: boolean
+  hasEverLoggedIn?: boolean
+  activationEstablished?: boolean
+  offlineLicenseEvidence?: boolean
+  startupDegraded?: boolean
+}): AppRegionState {
   if (!cachedInfo && !regionConfirmed && regionSuggested === null) {
     refreshRegionResolution()
   }
@@ -714,6 +728,21 @@ export function resolveAppRegionState(options?: { isAccountBound?: boolean }): A
     accountLinked: regionAccountLinked,
     isAccountBound
   })
+  const hasEverLoggedIn =
+    Boolean(options?.hasEverLoggedIn) || regionConfirmedBy === 'login' || regionAccountLinked
+  const offlineLicenseEvidence =
+    Boolean(options?.offlineLicenseEvidence) || regionConfirmedBy === 'offline_license'
+  const activationEstablished =
+    options?.activationEstablished !== undefined
+      ? Boolean(options.activationEstablished)
+      : isAccountBound ||
+        hasEverLoggedIn ||
+        offlineLicenseEvidence ||
+        regionSource === 'env_override'
+  const startupDegraded =
+    options?.startupDegraded !== undefined
+      ? Boolean(options.startupDegraded)
+      : activationEstablished && deferredStartupPhase === 'degraded'
   return {
     activeRegion: getRegionHint(),
     pendingAuthRegion,
@@ -724,7 +753,11 @@ export function resolveAppRegionState(options?: { isAccountBound?: boolean }): A
     canSwitchInAuth,
     mountedDbRegion,
     startupPhase: deferredStartupPhase,
-    peerDataStatus
+    peerDataStatus,
+    activationEstablished,
+    offlineLicenseEvidence,
+    hasEverLoggedIn,
+    startupDegraded
   }
 }
 

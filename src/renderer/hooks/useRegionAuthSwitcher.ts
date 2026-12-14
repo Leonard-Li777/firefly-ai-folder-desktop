@@ -11,9 +11,15 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { getAppRegion, useAppRegion, type AppRegion } from '../lib/app-region'
+import {
+  getAppRegion,
+  refreshAppRegionState,
+  useAppRegion,
+  type AppRegion
+} from '../lib/app-region'
+import { getAuthGateRuntime } from '../lib/region-startup-gate'
 
-export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
+export type RegionConfirmOutcome = 'ok' | 'switching' | 'degraded' | 'error'
 
 export interface UseRegionAuthSwitcherOptions {
   open: boolean
@@ -151,9 +157,25 @@ export function useRegionAuthSwitcher({
           await regionApi.acknowledgeRestart?.()
           return 'switching'
         }
+        if (
+          res.status === 'degraded' ||
+          res.code === 'ERR_DB_PROBE_FAILED' ||
+          res.code === 'ERR_STARTUP_DEFERRED'
+        ) {
+          submittingRef.current = false
+          setIsRegionSubmitting(false)
+          await refreshAppRegionState().catch(() => undefined)
+          getAuthGateRuntime().dispatch({
+            type: 'PREEMPT_MANDATORY',
+            reason: 'database_degraded',
+            view: 'online',
+            forceReplaceReason: true
+          })
+          return 'degraded'
+        }
         submittingRef.current = false
         setIsRegionSubmitting(false)
-        return 'ok'
+        return res.status === 'activated' ? 'ok' : 'error'
       } catch (err) {
         console.warn(`[${logPrefix}] 区域确认提交失败:`, err)
         submittingRef.current = false

@@ -13,12 +13,17 @@ import { extractInvitationCodeInput } from '../../lib/marketing-link'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
 
-export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
+import type { RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
+
+export type { RegionConfirmOutcome }
 
 export interface IntlDeviceBindModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   allowClose?: boolean
+  skipSuccessDelay?: boolean
+  onLoginSuccess?: () => void
+  onPhaseChange?: (phase: 'editing' | 'submitting' | 'succeeded') => void
   regionTabHeader?: React.ReactNode
   footerExtra?: React.ReactNode
   switchingNotice?: React.ReactNode
@@ -93,6 +98,9 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
   open,
   onOpenChange,
   allowClose = false,
+  skipSuccessDelay = false,
+  onLoginSuccess,
+  onPhaseChange,
   regionTabHeader,
   footerExtra,
   switchingNotice,
@@ -233,10 +241,12 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
       if (event.phase === 'committing') {
         setPhase('committing')
+        onPhaseChange?.('submitting')
         return
       }
       if (event.phase === 'unknown') {
         setPhase('unknown')
+        onPhaseChange?.('submitting')
         return
       }
       const eventErrCode = (event.error_code || '').trim().toUpperCase()
@@ -244,6 +254,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         const code = eventErrCode || API_ERROR_CODES.LOGIN_SESSION_EXPIRED
         setStep('select')
         setPhase('idle')
+        onPhaseChange?.('editing')
         setError({ code, params: event.params })
         toast.error(translateApiError(code, event.params, t))
       }
@@ -284,6 +295,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
   const completeIntlLogin = useCallback(
     async (user?: IntlAuthResult['user']) => {
+      onPhaseChange?.('submitting')
       if (onAuthCompleted) {
         const outcome = await onAuthCompleted()
         if (outcome === 'switching') {
@@ -291,14 +303,23 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
           setPhase('idle')
           return
         }
+        if (outcome === 'degraded') {
+          setForceAccountPicker(false)
+          setStep('select')
+          setPhase('idle')
+          onPhaseChange?.('editing')
+          return
+        }
         if (outcome === 'error') {
           setStep('select')
           setPhase('idle')
           setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
           toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
+          onPhaseChange?.('editing')
           return
         }
       }
+      onPhaseChange?.('succeeded')
       setForceAccountPicker(false)
       setStep('success')
       setPhase('idle')
@@ -306,15 +327,36 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
       if (user?.ref_code) {
         useTierStore.setState({ refCode: user.ref_code })
       }
+      if (skipSuccessDelay) {
+        void redeemPendingInvitationCode()
+        void syncFromCloud().catch(syncErr => {
+          console.warn('[IntlDeviceBindModal] 国际版登录后同步云端权益失败:', syncErr)
+        })
+        void Promise.resolve().then(() => {
+          onLoginSuccess?.()
+          onOpenChange(false)
+        })
+        return
+      }
       await redeemPendingInvitationCode()
       await syncFromCloud().catch(syncErr => {
         console.warn('[IntlDeviceBindModal] 国际版登录后同步云端权益失败:', syncErr)
       })
       closeTimerRef.current = setTimeout(() => {
+        onLoginSuccess?.()
         onOpenChange(false)
       }, 1200)
     },
-    [onAuthCompleted, onOpenChange, redeemPendingInvitationCode, syncFromCloud, t]
+    [
+      onAuthCompleted,
+      onLoginSuccess,
+      onOpenChange,
+      onPhaseChange,
+      redeemPendingInvitationCode,
+      skipSuccessDelay,
+      syncFromCloud,
+      t
+    ]
   )
 
   const handleStartIntlOAuth = async (provider: IntlOAuthProvider) => {
@@ -493,15 +535,18 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
     const seq = ++clientSeqRef.current
     setVerifyingOtp(true)
+    onPhaseChange?.('submitting')
     setError(null)
     try {
       const res = await bridge.verifyIntlEmailOtp({ email: cleanEmail, code: cleanOtp })
       if (res?.status === 'superseded' || seq !== clientSeqRef.current) {
+        onPhaseChange?.('editing')
         return
       }
       if (res?.status === 'need_evict') {
         setForceAccountPicker(false)
         setEvictOpen(true)
+        onPhaseChange?.('editing')
         return
       }
       if (res?.success && res.status === 'bound') {
@@ -518,10 +563,12 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         setOtpCode('')
       }
       setError({ code: errCode, params: res?.params })
+      onPhaseChange?.('editing')
     } catch (err) {
       console.warn('[IntlDeviceBindModal] 校验国际版邮箱验证码异常:', err)
       if (seq !== clientSeqRef.current) return
       setError({ code: API_ERROR_CODES.NETWORK_ERROR })
+      onPhaseChange?.('editing')
     } finally {
       setVerifyingOtp(false)
       setPhase('idle')
@@ -535,8 +582,8 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
       open={open}
       onOpenChange={nextOpen => {
         if (!nextOpen) {
-          cancelPendingOAuthOnClose()
           if (step === 'success' || (allowClose && !switchingNotice)) {
+            cancelPendingOAuthOnClose()
             onOpenChange(false)
           }
         }
@@ -848,6 +895,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
           setError(null)
         }}
         onEvictedSuccess={async () => {
+          onPhaseChange?.('submitting')
           if (onAuthCompleted) {
             const outcome = await onAuthCompleted()
             if (outcome === 'switching') {
@@ -855,23 +903,44 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
               setPhase('idle')
               return
             }
+            if (outcome === 'degraded') {
+              setForceAccountPicker(false)
+              setStep('select')
+              setPhase('idle')
+              onPhaseChange?.('editing')
+              return
+            }
             if (outcome === 'error') {
               setStep('select')
               setPhase('idle')
               setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
               toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
+              onPhaseChange?.('editing')
               return
             }
           }
+          onPhaseChange?.('succeeded')
           setForceAccountPicker(false)
           setStep('success')
           setPhase('idle')
           toast.success(t('设备替换成功，已完成登录！'))
+          if (skipSuccessDelay) {
+            void redeemPendingInvitationCode()
+            void syncFromCloud().catch(syncErr => {
+              console.warn('[IntlDeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
+            })
+            void Promise.resolve().then(() => {
+              onLoginSuccess?.()
+              onOpenChange(false)
+            })
+            return
+          }
           await redeemPendingInvitationCode()
           await syncFromCloud().catch(syncErr => {
             console.warn('[IntlDeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
           })
           closeTimerRef.current = setTimeout(() => {
+            onLoginSuccess?.()
             onOpenChange(false)
           }, 1200)
         }}

@@ -8,7 +8,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const mockState = vi.hoisted(() => ({
   userDataDir: '',
   languageConfirmed: true,
-  defaultLanguage: 'zh-CN'
+  defaultLanguage: 'zh-CN',
+  hasEverLoggedIn: false,
+  deviceAuthToken: '',
+  offlineLicense: null as string | null,
+  updateValueSpy: vi.fn()
 }))
 
 vi.mock('electron', () => ({
@@ -74,8 +78,16 @@ vi.mock('../../config/config-orchestrator', () => ({
       getValue: (key: string) => {
         if (key === 'LANGUAGE_CONFIRMED') return mockState.languageConfirmed
         if (key === 'DEFAULT_LANGUAGE') return mockState.defaultLanguage
+        if (key === 'HAS_EVER_LOGGED_IN') return mockState.hasEverLoggedIn
+        if (key === 'DEVICE_AUTH_TOKEN') return mockState.deviceAuthToken
+        if (key === 'OFFLINE_LICENSE') return mockState.offlineLicense
         return undefined
-      }
+      },
+      updateValue: vi.fn(async (key: string, val: unknown) => {
+        mockState.updateValueSpy(key, val)
+        if (key === 'HAS_EVER_LOGGED_IN') mockState.hasEverLoggedIn = Boolean(val)
+        if (key === 'DEVICE_AUTH_TOKEN') mockState.deviceAuthToken = String(val ?? '')
+      })
     })
   }
 }))
@@ -89,6 +101,7 @@ import {
 } from '../worktree-env'
 import {
   isDatabaseGateReady,
+  isActivationEstablishedSync,
   bootRegion,
   B7_STEP_BUDGETS_MS,
   B7_WATCHDOG_TIMEOUT_MS,
@@ -131,6 +144,11 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
     mockState.userDataDir = tmpDir
     mockState.languageConfirmed = true
     mockState.defaultLanguage = 'zh-CN'
+    mockState.hasEverLoggedIn = false
+    mockState.deviceAuthToken = ''
+    mockState.offlineLicense = null
+    mockState.updateValueSpy.mockClear()
+    delete process.env.FIREFLY_TEST_REAL_AUTH_GATE
     _resetCachedInfoForTesting()
     _resetRegionLifecycleForTesting()
   })
@@ -182,6 +200,43 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
 
       mockState.languageConfirmed = true
       expect(isDatabaseGateReady()).toBe(true)
+    })
+
+    it('真实门禁模式下：全新安装无激活证据返回 false；存量老用户命中区域 .db 自动回填 HAS_EVER_LOGGED_IN；登出后凭 HAS_EVER_LOGGED_IN 仍放行建库', async () => {
+      process.env.FIREFLY_TEST_REAL_AUTH_GATE = '1'
+      try {
+        confirmRegion('cn')
+        mockState.languageConfirmed = true
+        expect(isActivationEstablishedSync(tmpDir)).toBe(false)
+        expect(isDatabaseGateReady()).toBe(false)
+
+        // 模拟存量老用户升级：已有区域主库但未写 HAS_EVER_LOGGED_IN、无 Token、非离线
+        const dbPath = path.join(tmpDir, 'firefly-ai-folder_v4_cn.db')
+        fs.writeFileSync(dbPath, 'legacy-db')
+        expect(isDatabaseGateReady()).toBe(true)
+        await Promise.resolve()
+        expect(mockState.updateValueSpy).toHaveBeenCalledWith('HAS_EVER_LOGGED_IN', true)
+        expect(mockState.hasEverLoggedIn).toBe(true)
+
+        // 模拟登出并删库（或切区后新库不存在），但 HAS_EVER_LOGGED_IN 仍为 true -> 依然满足门控
+        fs.unlinkSync(dbPath)
+        mockState.deviceAuthToken = ''
+        expect(isDatabaseGateReady()).toBe(true)
+
+        // 核验 region-lifecycle.ts 无顶层 DeviceBindService 导入、worktree-env.ts 零 ConfigOrchestrator 耦合
+        const lifecycleSource = fs.readFileSync(
+          path.resolve(__dirname, '../region-lifecycle.ts'),
+          'utf8'
+        )
+        expect(lifecycleSource).not.toMatch(/import\s+.*DeviceBindService/)
+        const worktreeSource = fs.readFileSync(
+          path.resolve(__dirname, '../worktree-env.ts'),
+          'utf8'
+        )
+        expect(worktreeSource).not.toMatch(/ConfigOrchestrator/)
+      } finally {
+        delete process.env.FIREFLY_TEST_REAL_AUTH_GATE
+      }
     })
   })
 

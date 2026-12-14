@@ -34,6 +34,7 @@ import {
   formatPluginErrorMessage,
   type PluginModuleItem
 } from '../../stores/plugin-center-store'
+import { useAuthGateRuntime } from '../../lib/region-startup-gate'
 import { resolveLocalizedPluginDisplay } from '../../stores/plugin-center-store.support'
 import { normalizeCapabilitySlot } from '@firefly/shared'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -193,6 +194,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const subscribeProgress = usePluginCenterStore(s => s.subscribeProgress)
   const installPlugin = usePluginCenterStore(s => s.installPlugin)
   const uninstallPlugin = usePluginCenterStore(s => s.uninstallPlugin)
+  const { isGuestPreviewAllowed, openOptionalAuth } = useAuthGateRuntime()
   const togglePluginActive = usePluginCenterStore(s => s.togglePluginActive)
   const updateUserConfig = usePluginCenterStore(s => s.updateUserConfig)
   const hasPendingTombstones = usePluginCenterStore(s => s.hasPendingTombstones)
@@ -458,8 +460,23 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
     await executeTogglePluginActive(target, true, true)
   }, [pendingSwitchEngineModule, executeTogglePluginActive])
 
+  const handleInstallPlugin = useCallback(
+    async (id: string) => {
+      if (isGuestPreviewAllowed) {
+        openOptionalAuth({ kind: 'login' })
+        return
+      }
+      await installPlugin(id)
+    },
+    [installPlugin, isGuestPreviewAllowed, openOptionalAuth]
+  )
+
   const handleUninstallPlugin = useCallback(
     async (id: string) => {
+      if (isGuestPreviewAllowed) {
+        openOptionalAuth({ kind: 'login' })
+        return
+      }
       try {
         await uninstallPlugin(id)
         toast.success(t('插件卸载成功'))
@@ -467,7 +484,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
         toast.error(formatPluginErrorMessage(err))
       }
     },
-    [uninstallPlugin, t]
+    [isGuestPreviewAllowed, openOptionalAuth, uninstallPlugin, t]
   )
 
   // 卡片配置一键直达系统设置对应 Tab
@@ -991,12 +1008,12 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                                 ? `${t('所属槽位')}: ${group.definition.name} (${group.definition.badgeText})`
                                 : undefined
                             }
-                            onInstall={installPlugin}
+                            onInstall={handleInstallPlugin}
                             onUninstall={handleUninstallPlugin}
                             onToggleActive={handleTogglePluginActive}
                             onConfigure={handleOpenConfig}
                             onRestart={restartPlugin}
-                            onRetryOnlineUpdate={installPlugin}
+                            onRetryOnlineUpdate={handleInstallPlugin}
                             onRetryCompatCheck={async () => {
                               try {
                                 await (window as any)?.electronAPI?.modularResource?.reconcile?.()

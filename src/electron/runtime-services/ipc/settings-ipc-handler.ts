@@ -412,6 +412,9 @@ export function registerSettingsIPCHandlers(): void {
   ipcMain.handle(
     'get-local-workflows',
     async (_event, filter?: { source?: string; category?: string }) => {
+      if (!databaseService.tryEnsureInitialized()) {
+        return { success: true, data: [] }
+      }
       try {
         const data = ConfigDbManager.getInstance().getLocalWorkflows(filter)
         return { success: true, data }

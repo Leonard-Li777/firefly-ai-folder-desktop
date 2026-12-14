@@ -27,13 +27,13 @@ import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../common/Toast'
 import { useAnalyzedDirectoryStore } from '../../../stores/analyzed-directory-store'
-import { useFileExplorerStore } from '../../../stores/app-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { PAGE_IDS } from '../../../constants/page-ids'
 import { RestrictedFeatureOverlay } from '../../common/RestrictedFeatureOverlay'
 import { PaymentFlowDialog } from '../../tier/PaymentFlowDialog'
 
 import { useSettingsStore } from '../../../stores/settings-store'
+import { useCreateWorkspaceDirectory } from '../../../hooks/useCreateWorkspaceDirectory'
 import { useOrganizeState } from './hooks/useOrganizeState'
 import { StageBreadcrumb } from './components/StageBreadcrumb'
 import { OrganizeSidebar } from './components/OrganizeSidebar'
@@ -189,6 +189,13 @@ export const Organize: React.FC = () => {
     organizeFileLimitOverride,
     rawToOrganizeCount
   } = useOrganizeState()
+
+  const { createWorkspaceDirectory } = useCreateWorkspaceDirectory({
+    navigate,
+    onDirectoriesLoaded: async () => {
+      await loadWorkspaceDirectories()
+    }
+  })
 
   const handleSidebarSelectStage = useCallback(
     (targetStage: any) => {
@@ -486,49 +493,7 @@ export const Organize: React.FC = () => {
               isSwitchingWorkspaceRef.current = false
             }
           }}
-          onAddWorkspaceDirectory={async type => {
-            const res = await window.electronAPI!.utils.showOpenDialog({
-              properties: ['openDirectory']
-            })
-            if (!res.canceled && res.filePaths.length > 0) {
-              const p = res.filePaths[0]
-              const n = p.split(/[\\/]/).pop() || p
-              const newDir: WorkspaceDirectory = {
-                path: p,
-                name: n,
-                type,
-                recursive: true,
-                isActive: true,
-                createdAt: new Date(),
-                updatedAt: new Date()
-              }
-              try {
-                await window.electronAPI!.addWorkspaceDirectory(newDir)
-                await loadWorkspaceDirectories()
-                const { isPathEqual } = window.electronAPI!.utils
-                const allDirs = await window.electronAPI!.getAllWorkspaceDirectories()
-                const official = allDirs.find(d => isPathEqual(d.path, p))
-                const target = official || newDir
-                await window.electronAPI!.setCurrentWorkspaceDirectory(target.path)
-                const store = useAnalyzedDirectoryStore.getState()
-                await store.setCurrentWorkspaceDirectory(target)
-                // 切换工作区前清空旧文件列表，防止旧文件与新工作区路径混用造成缩略图 404
-                const explorerStore = useFileExplorerStore.getState()
-                explorerStore.setFiles([])
-                explorerStore.setDirectories([])
-                explorerStore.setSelectedFiles([])
-                navigate('/real-directory')
-                if (target?.id) {
-                  useSettingsStore.getState().openWorkspaceSettings({
-                    workspaceId: target.id,
-                    targetTab: 'wizard'
-                  })
-                }
-              } catch (e: any) {
-                toast.error(e?.message || t('添加工作目录失败'))
-              }
-            }
-          }}
+          onAddWorkspaceDirectory={createWorkspaceDirectory}
           dropdownRef={dropdownRef}
           onSearch={kw => {
             setAnalyzedDirectoryKeyword(kw)

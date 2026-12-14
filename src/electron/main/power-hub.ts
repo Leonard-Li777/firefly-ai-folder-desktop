@@ -90,7 +90,8 @@ export const SILENT_INTERNAL_CONFIG_KEYS: ReadonlySet<string> = new Set([
   'LAST_RUN_TIME_HMAC',
   'LAST_SERVER_CONNECT_TIME',
   'LAST_SERVER_CONNECT_TIME_HMAC',
-  'CACHE_KEY_DATA'
+  'CACHE_KEY_DATA',
+  'HAS_EVER_LOGGED_IN'
 ])
 
 /** 判定配置变更是否仅涉及静默内部键；若是则跳过 config:change 广播 */

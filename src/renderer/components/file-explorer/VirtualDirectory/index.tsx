@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react'
-import { getFileNameFromPath } from '@firefly/shared'
 import { useVirtualDirectory } from './hooks/useVirtualDirectory'
 import { DimensionTreeSidebar } from '../DimensionTreeSidebar'
 import { VirtualDirectorySidebar } from './components/VirtualDirectorySidebar'
@@ -24,9 +23,7 @@ import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../common/Toast'
 import { useTierStore } from '../../../stores/tier-store'
-import { useSettingsStore } from '../../../stores/settings-store'
-import { useFileExplorerStore } from '../../../stores/app-store'
-import { WorkspaceDirectory } from '@firefly/types'
+import { useCreateWorkspaceDirectory } from '../../../hooks/useCreateWorkspaceDirectory'
 
 export const VirtualDirectory: React.FC = () => {
   useVoerkaI18n(i18nScope)
@@ -123,6 +120,13 @@ export const VirtualDirectory: React.FC = () => {
     isDelayedLoading: false
   })
 
+  const { createWorkspaceDirectory } = useCreateWorkspaceDirectory({
+    navigate,
+    onDirectoriesLoaded: async () => {
+      await loadWorkspaceDirectories()
+    }
+  })
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-background">
       <DirectoryHeader
@@ -139,46 +143,7 @@ export const VirtualDirectory: React.FC = () => {
           setCurrentWorkspaceDirectory(d)
           setShowDirectoryDropdown(false)
         }}
-        onAddWorkspaceDirectory={async type => {
-          const res = await window.electronAPI!.utils.showOpenDialog({
-            properties: ['openDirectory']
-          })
-          if (!res.canceled && res.filePaths.length > 0) {
-            const p = res.filePaths[0]
-            const n = getFileNameFromPath(p) || p
-            const newDir: WorkspaceDirectory = {
-              path: p,
-              name: n,
-              type,
-              recursive: true,
-              isActive: true,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }
-            try {
-              await window.electronAPI!.addWorkspaceDirectory(newDir)
-              await loadWorkspaceDirectories()
-              const { isPathEqual } = window.electronAPI!.utils
-              const allDirs = await window.electronAPI!.getAllWorkspaceDirectories()
-              const official = allDirs.find(d => isPathEqual(d.path, p))
-              const target = official || newDir
-              await window.electronAPI!.setCurrentWorkspaceDirectory(target.path)
-              setCurrentWorkspaceDirectory(target)
-              useFileExplorerStore.getState().setFiles([])
-              useFileExplorerStore.getState().setDirectories([])
-              useFileExplorerStore.getState().setSelectedFiles([])
-              navigate('/real-directory')
-              if (target?.id) {
-                useSettingsStore.getState().openWorkspaceSettings({
-                  workspaceId: target.id,
-                  targetTab: 'wizard'
-                })
-              }
-            } catch (e: any) {
-              toast.error(e?.message || t('添加工作目录失败'))
-            }
-          }
-        }}
+        onAddWorkspaceDirectory={createWorkspaceDirectory}
         dropdownRef={dropdownRef}
         isLoading={
           isDimensionLoading ||

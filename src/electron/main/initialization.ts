@@ -1104,11 +1104,23 @@ export async function initializeFullServices(): Promise<void> {
 
       logger.info(LogCategory.MAIN, '完整服务初始化完成')
       setDeferredStartupPhase('ready')
+      try {
+        const { regionIpcController } = await import('./ipc-handlers/region')
+        regionIpcController.broadcastRegionState()
+      } catch (broadcastErr) {
+        logger.warn(LogCategory.MAIN, '[Initialization] 广播 ready 区域状态失败:', broadcastErr)
+      }
       mark('full:done')
     } catch (error) {
       deferredStartupPromise = null
       setInitializationPhaseStarted(false)
       setDeferredStartupPhase('degraded')
+      try {
+        const { regionIpcController } = await import('./ipc-handlers/region')
+        regionIpcController.broadcastRegionState()
+      } catch (broadcastErr) {
+        logger.warn(LogCategory.MAIN, '[Initialization] 广播 degraded 区域状态失败:', broadcastErr)
+      }
       logger.error(LogCategory.MAIN, '服务初始化失败:', error)
       mark('full:done')
       throw error

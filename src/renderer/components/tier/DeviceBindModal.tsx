@@ -35,6 +35,10 @@ export interface DeviceBindModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   allowClose?: boolean
+  showOfflineSwitch?: boolean
+  skipSuccessDelay?: boolean
+  onLoginSuccess?: () => void
+  onPhaseChange?: (phase: 'editing' | 'submitting' | 'succeeded') => void
   onSwitchToOfflineLicense?: () => void
   suggestedRegion?: AppRegion | null
 }
@@ -69,6 +73,9 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   open,
   onOpenChange,
   allowClose = false,
+  skipSuccessDelay = false,
+  onLoginSuccess,
+  onPhaseChange,
   regionTabHeader,
   footerExtra,
   switchingNotice,
@@ -244,26 +251,44 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
             if (pollRes?.success) {
               if (pollRes.status === 'bound' && pollRes.seated !== false) {
                 stopPolling()
+                onPhaseChange?.('submitting')
                 if (onAuthCompleted) {
                   const outcome = await onAuthCompleted()
                   if (outcome === 'switching') {
                     return
                   }
+                  if (outcome === 'degraded') {
+                    onPhaseChange?.('editing')
+                    return
+                  }
                   if (outcome === 'error') {
                     setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
                     toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
+                    onPhaseChange?.('editing')
                     return
                   }
                 }
+                onPhaseChange?.('succeeded')
                 setStep('success')
                 toast.success(t('微信设备绑定成功！'))
                 if (pollRes.user?.ref_code) {
                   useTierStore.setState({ refCode: pollRes.user.ref_code })
                 }
+                if (skipSuccessDelay) {
+                  void syncFromCloud().catch(syncErr => {
+                    console.warn('[DeviceBindModal] 绑定成功后同步云端权益失败:', syncErr)
+                  })
+                  void Promise.resolve().then(() => {
+                    onLoginSuccess?.()
+                    onOpenChange(false)
+                  })
+                  return
+                }
                 await syncFromCloud().catch(syncErr => {
                   console.warn('[DeviceBindModal] 绑定成功后同步云端权益失败:', syncErr)
                 })
                 closeTimerRef.current = setTimeout(() => {
+                  onLoginSuccess?.()
                   onOpenChange(false)
                 }, 1200)
               } else if (pollRes.status === 'need_evict') {
@@ -298,7 +323,17 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         }
       }
     },
-    [onAuthCompleted, open, onOpenChange, stopPolling, syncFromCloud, t]
+    [
+      onAuthCompleted,
+      onLoginSuccess,
+      onOpenChange,
+      onPhaseChange,
+      open,
+      skipSuccessDelay,
+      stopPolling,
+      syncFromCloud,
+      t
+    ]
   )
 
   const loadBindCodeRef = useRef(loadBindCode)
@@ -394,23 +429,32 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       setPendingSessionToken(res.device_token || '')
       setStep('qr_polling')
       setEvictOpen(true)
+      onPhaseChange?.('editing')
       return
     }
 
     if (res?.success && res.status === 'active') {
+      onPhaseChange?.('submitting')
       if (onAuthCompleted) {
         const outcome = await onAuthCompleted()
         if (outcome === 'switching') {
+          return
+        }
+        if (outcome === 'degraded') {
+          setStep('contact_input')
+          onPhaseChange?.('editing')
           return
         }
         if (outcome === 'error') {
           setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
           setStep('contact_input')
           toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
+          onPhaseChange?.('editing')
           return
         }
       }
 
+      onPhaseChange?.('succeeded')
       if (cleanInvite && res.invitation_result) {
         if (res.invitation_result.success) {
           toast.success(t('账号激活成功！好友邀请奖励已发放至您的账户'))
@@ -427,10 +471,21 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       }
 
       setStep('success')
+      if (skipSuccessDelay) {
+        void syncFromCloud().catch(syncErr => {
+          console.warn('[DeviceBindModal] 激活后同步云端权益失败:', syncErr)
+        })
+        void Promise.resolve().then(() => {
+          onLoginSuccess?.()
+          onOpenChange(false)
+        })
+        return
+      }
       await syncFromCloud().catch(syncErr => {
         console.warn('[DeviceBindModal] 激活后同步云端权益失败:', syncErr)
       })
       closeTimerRef.current = setTimeout(() => {
+        onLoginSuccess?.()
         onOpenChange(false)
       }, 1200)
       return
@@ -447,6 +502,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         await window.electronAPI.deviceBind.resetToQr()
       }
       loadBindCode(true)
+      onPhaseChange?.('editing')
       return
     }
 
@@ -455,6 +511,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       params: res?.params
     })
     setStep('contact_input')
+    onPhaseChange?.('editing')
   }
 
   // 返回重新扫码（重置会话并刷新二维码）
@@ -483,6 +540,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     }
 
     setStep('submitting')
+    onPhaseChange?.('submitting')
     setError(null)
     setOaPasscodeError(false)
 
@@ -494,6 +552,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     } catch {
       setError({ code: API_ERROR_CODES.NETWORK_ERROR })
       setStep('contact_input')
+      onPhaseChange?.('editing')
     }
   }
 
@@ -513,6 +572,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     }
 
     setStep('submitting')
+    onPhaseChange?.('submitting')
     setError(null)
     setOaPasscodeError(false)
 
@@ -526,6 +586,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     } catch {
       setError({ code: API_ERROR_CODES.NETWORK_ERROR })
       setStep('contact_input')
+      onPhaseChange?.('editing')
     }
   }
 
@@ -918,17 +979,24 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         }}
         sessionToken={pendingSessionToken}
         onEvictedSuccess={async () => {
+          onPhaseChange?.('submitting')
           if (onAuthCompleted) {
             const outcome = await onAuthCompleted()
             if (outcome === 'switching') {
               return
             }
+            if (outcome === 'degraded') {
+              onPhaseChange?.('editing')
+              return
+            }
             if (outcome === 'error') {
               setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
               toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
+              onPhaseChange?.('editing')
               return
             }
           }
+          onPhaseChange?.('succeeded')
           setStep('success')
           toast.success(t('设备替换成功，已完成登录！'))
           const codeCandidate = extractInvitationCodeInput(invitationCode)
@@ -954,10 +1022,21 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               console.warn('[DeviceBindModal] 换绑后置补兑邀请码异常:', redeemErr)
             }
           }
+          if (skipSuccessDelay) {
+            void syncFromCloud().catch(syncErr => {
+              console.warn('[DeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
+            })
+            void Promise.resolve().then(() => {
+              onLoginSuccess?.()
+              onOpenChange(false)
+            })
+            return
+          }
           await syncFromCloud().catch(syncErr => {
             console.warn('[DeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
           })
           closeTimerRef.current = setTimeout(() => {
+            onLoginSuccess?.()
             onOpenChange(false)
           }, 1200)
         }}
@@ -983,13 +1062,6 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
   })
 
   const handleAuthCompleted = useCallback(() => confirmRegion('login'), [confirmRegion])
-
-  if (!hasRegionBridge) {
-    if (getAppRegion() === 'intl') {
-      return <IntlDeviceBindModal open={props.open} onOpenChange={props.onOpenChange} />
-    }
-    return <CnDeviceBindModal open={props.open} onOpenChange={props.onOpenChange} />
-  }
 
   const regionTabHeader = canShowRegionTabs ? (
     <div
@@ -1036,8 +1108,9 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
     </div>
   ) : null
 
+  const showOfflineSwitch = props.showOfflineSwitch ?? true
   const footerExtra =
-    props.onSwitchToOfflineLicense || props.allowClose ? (
+    (props.onSwitchToOfflineLicense && showOfflineSwitch) || props.allowClose ? (
       <div className="pt-2 border-t border-border/50 flex items-center justify-center gap-3">
         {props.allowClose && (
           <Button
@@ -1052,7 +1125,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
             {t('暂不登录')}
           </Button>
         )}
-        {props.onSwitchToOfflineLicense && !props.allowClose && (
+        {props.onSwitchToOfflineLicense && showOfflineSwitch && (
           <Button
             type="button"
             variant="ghost"
@@ -1068,12 +1141,37 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
       </div>
     ) : null
 
+  if (!hasRegionBridge) {
+    if (getAppRegion() === 'intl') {
+      return (
+        <IntlDeviceBindModal
+          open={props.open}
+          onOpenChange={props.onOpenChange}
+          allowClose={props.allowClose}
+          skipSuccessDelay={props.skipSuccessDelay}
+          onLoginSuccess={props.onLoginSuccess}
+          onPhaseChange={props.onPhaseChange}
+          footerExtra={footerExtra}
+        />
+      )
+    }
+    return (
+      <CnDeviceBindModal
+        {...props}
+        footerExtra={footerExtra}
+      />
+    )
+  }
+
   if (selectedRegion === 'intl') {
     return (
       <IntlDeviceBindModal
         open={props.open}
         onOpenChange={props.onOpenChange}
         allowClose={props.allowClose}
+        skipSuccessDelay={props.skipSuccessDelay}
+        onLoginSuccess={props.onLoginSuccess}
+        onPhaseChange={props.onPhaseChange}
         regionTabHeader={regionTabHeader}
         footerExtra={footerExtra}
         switchingNotice={switchingNotice}

@@ -38,6 +38,7 @@ import { toast } from '../../common/Toast'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSearchStore } from '../../../stores/search-store'
 import { usePreviewOverlayStore } from '../../../stores/preview-overlay-store'
+import { useCreateWorkspaceDirectory } from '../../../hooks/useCreateWorkspaceDirectory'
 import { useFileExplorerStore } from '../../../stores/app-store'
 import { getPreviewRouteType, getExtFromSmartName } from '../../../lib/preview-utils'
 import { SplitPreviewPanel } from '../SplitPreviewPanel'
@@ -151,6 +152,13 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
 
   const pageStates = usePreviewOverlayStore(s => s.pageStates)
   const isSplitView = (pageStates[PAGE_IDS.ANALYZED_DIRECTORY]?.mode ?? 'split') === 'split'
+
+  const { createWorkspaceDirectory } = useCreateWorkspaceDirectory({
+    navigate,
+    onDirectoriesLoaded: async () => {
+      await loadWorkspaceDirectories()
+    }
+  })
 
   // 当路由切回已分析页面或选中项发生变化时，自动刷新/恢复属于当前页面的预览
   useEffect(() => {
@@ -469,46 +477,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
           setCurrentWorkspaceDirectory(d)
           setShowDirectoryDropdown(false)
         }}
-        onAddWorkspaceDirectory={async type => {
-          const res = await window.electronAPI!.utils.showOpenDialog({
-            properties: ['openDirectory']
-          })
-          if (!res.canceled && res.filePaths.length > 0) {
-            const p = res.filePaths[0]
-            const n = p.split(/[\\/]/).pop() || p
-            const newDir: WorkspaceDirectory = {
-              path: p,
-              name: n,
-              type,
-              recursive: true,
-              isActive: true,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }
-            try {
-              await window.electronAPI!.addWorkspaceDirectory(newDir)
-              await loadWorkspaceDirectories()
-              const { isPathEqual } = window.electronAPI!.utils
-              const allDirs = await window.electronAPI!.getAllWorkspaceDirectories()
-              const official = allDirs.find(d => isPathEqual(d.path, p))
-              const target = official || newDir
-              await window.electronAPI!.setCurrentWorkspaceDirectory(target.path)
-              setCurrentWorkspaceDirectory(target)
-              useFileExplorerStore.getState().setFiles([])
-              useFileExplorerStore.getState().setDirectories([])
-              useFileExplorerStore.getState().setSelectedFiles([])
-              navigate('/real-directory')
-              if (target?.id) {
-                useSettingsStore.getState().openWorkspaceSettings({
-                  workspaceId: target.id,
-                  targetTab: 'wizard'
-                })
-              }
-            } catch (e: any) {
-              toast.error(e?.message || t('添加工作目录失败'))
-            }
-          }
-        }}
+        onAddWorkspaceDirectory={createWorkspaceDirectory}
         dropdownRef={dropdownRef}
         isLoading={isLoading || isDimensionLoading || tagFilterLoading.isDelayedLoading}
         onSearch={kw => {
@@ -810,46 +779,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
         </div>
       ) : (
         <NoWorkspaceDirectoryMessage
-          onAddWorkspaceDirectory={async type => {
-            const res = await window.electronAPI!.utils.showOpenDialog({
-              properties: ['openDirectory']
-            })
-            if (!res.canceled && res.filePaths.length > 0) {
-              const p = res.filePaths[0]
-              const n = p.split(/[\\/]/).pop() || p
-              try {
-                await window.electronAPI!.addWorkspaceDirectory({
-                  path: p,
-                  name: n,
-                  type,
-                  recursive: true,
-                  isActive: true,
-                  createdAt: new Date(),
-                  updatedAt: new Date()
-                })
-                await loadWorkspaceDirectories()
-                const { isPathEqual } = window.electronAPI!.utils
-                const allDirs = await window.electronAPI!.getAllWorkspaceDirectories()
-                const official = allDirs.find(d => isPathEqual(d.path, p))
-                if (official) {
-                  await window.electronAPI!.setCurrentWorkspaceDirectory(official.path)
-                  setCurrentWorkspaceDirectory(official)
-                  useFileExplorerStore.getState().setFiles([])
-                  useFileExplorerStore.getState().setDirectories([])
-                  useFileExplorerStore.getState().setSelectedFiles([])
-                }
-                navigate('/real-directory')
-                if (official?.id) {
-                  useSettingsStore.getState().openWorkspaceSettings({
-                    workspaceId: official.id,
-                    targetTab: 'wizard'
-                  })
-                }
-              } catch (e: any) {
-                toast.error(e?.message || t('添加工作目录失败'))
-              }
-            }
-          }}
+          onAddWorkspaceDirectory={createWorkspaceDirectory}
         />
       )}
 
