@@ -1146,7 +1146,8 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
           />
         )
 
-        // allowClose=true 与 showOfflineSwitch=true 同时展示两个底部按钮
+        // 切换到国际版 Tab 后验证 allowClose=true 与 showOfflineSwitch=true 同时展示两个底部按钮
+        fireEvent.click(screen.getByTestId('region-tab-intl'))
         expect(screen.getByTestId('cancel-purchase-login-btn')).toBeTruthy()
         expect(screen.getByTestId('switch-to-offline-license-btn')).toBeTruthy()
 

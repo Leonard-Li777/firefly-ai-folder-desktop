@@ -24,14 +24,17 @@ import {
 import { toast } from '../common/Toast'
 import { t } from '@app/languages'
 import confetti from 'canvas-confetti'
-import { openMarketingPricingUrl, getMarketingPricingUrl, buildPricingUrlSync } from '../../lib/marketing-link'
+import {
+  openMarketingPricingUrl,
+  getMarketingPricingUrl,
+  buildPricingUrlSync
+} from '../../lib/marketing-link'
 import { useTierStore } from '../../stores/tier-store'
-
 
 interface ActivationCodeSectionProps {
   tier: 'pro' | 'enterprise'
   onActivated?: () => void
-  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'degraded' | 'error'>
   disabled?: boolean
 }
 
@@ -79,9 +82,7 @@ const ProActivationCode: React.FC<{ onActivated?: () => void }> = ({ onActivated
             <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-mono font-black text-xs flex items-center justify-center ring-1 ring-primary/20">
               01
             </div>
-            <Label className="text-sm font-black tracking-tight">
-              {t('我的设备标识码')}
-            </Label>
+            <Label className="text-sm font-black tracking-tight">{t('我的设备标识码')}</Label>
           </div>
           <Button
             variant="outline"
@@ -135,7 +136,7 @@ const ProActivationCode: React.FC<{ onActivated?: () => void }> = ({ onActivated
 
 const EnterpriseActivationFlow: React.FC<{
   onActivated?: () => void
-  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'degraded' | 'error'>
   disabled?: boolean
 }> = ({ onActivated, onConfirmRegion, disabled = false }) => {
   const [identCode, setIdentCode] = useState<string>('')
@@ -361,7 +362,6 @@ const EnterpriseActivationFlow: React.FC<{
     setTimeout(() => setHasCopiedUrl(false), 2000)
   }
 
-
   const handleActivate = async (code: string) => {
     const target = code.replace(/\s+/g, '')
     if (!target) return
@@ -509,9 +509,7 @@ const EnterpriseActivationFlow: React.FC<{
             <div className="relative group">
               <Input
                 readOnly
-                value={
-                  purchaseUrl || buildPricingUrlSync('enterprise', identCode || undefined)
-                }
+                value={purchaseUrl || buildPricingUrlSync('enterprise', identCode || undefined)}
                 className="font-mono text-xs md:text-sm bg-muted/40 border border-amber-500/30 h-12 pr-32 focus-visible:ring-amber-500/30 transition-all rounded-xl shadow-inner select-all text-foreground/90"
               />
               <Button
@@ -553,8 +551,6 @@ const EnterpriseActivationFlow: React.FC<{
         )}
       </div>
 
-
-
       {/* 步骤二：输入离线授权码 */}
       <div className="rounded-2xl border border-border/70 bg-card/60 dark:bg-card/40 backdrop-blur-md p-4 space-y-3 shadow-xs transition-all hover:border-violet-500/30">
         <div className="flex items-center justify-between">
@@ -562,7 +558,10 @@ const EnterpriseActivationFlow: React.FC<{
             <div className="w-5 h-5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-400 font-mono font-black text-[11px] flex items-center justify-center ring-1 ring-violet-500/30">
               02
             </div>
-            <Label htmlFor="license" className="text-xs md:text-sm font-black tracking-tight text-foreground">
+            <Label
+              htmlFor="license"
+              className="text-xs md:text-sm font-black tracking-tight text-foreground"
+            >
               {t('第二步：输入离线授权码')}
             </Label>
           </div>

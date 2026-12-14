@@ -75,8 +75,19 @@ vi.mock('../../../runtime-services/database/database-service', () => ({
   databaseService: {
     tryEnsureInitialized: () => mockState.dbInitialized,
     addWorkspaceDirectory: (...args: any[]) => mockState.addWorkspaceDirectorySpy(...args),
-    getAllWorkspaceDirectories: (...args: any[]) => mockState.getAllWorkspaceDirectoriesSpy(...args),
+    getAllWorkspaceDirectories: (...args: any[]) =>
+      mockState.getAllWorkspaceDirectoriesSpy(...args),
     getCurrentWorkspaceDirectory: () => null
+  }
+}))
+
+vi.mock('../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: vi.fn(),
+      updateValue: vi.fn(),
+      onValueChange: vi.fn()
+    })
   }
 }))
 
