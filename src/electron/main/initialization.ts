@@ -8,7 +8,7 @@ import {
   ResourceLocator
 } from '@firefly/shared'
 import { AIErrorType, UserTier } from '@firefly/types'
-import type { AICapabilities, LanguageCode } from '@firefly/types'
+import type { AICapabilities, ILlamaIndexAIService, LanguageCode } from '@firefly/types'
 import { databaseService } from '../runtime-services/database/database-service'
 import { cloudAnalysisService, WORKSPACE_CONSTANTS } from '@firefly/server'
 import { createSupabaseClient } from '../runtime-services/system/supabase-client-factory'
@@ -87,6 +87,247 @@ export {
   startDatabaseRuntimeWatchers,
   initDatabaseAndDependentServices,
   registerServiceHealthChecks
+}
+
+/**
+ * 幂等记录已绑定钩子与监听器的 LlamaIndexAIService 实例，
+ * 防止 Split Critical 阶段、initializeFullServices 与 IPC 懒初始化重复挂载或漏绑 setEnsureLocalServerHandler。
+ */
+const boundLlamaIndexServices = new WeakSet<object>()
+
+export function ensureLlamaIndexServiceBound(
+  service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
+): void {
+  if (!service || boundLlamaIndexServices.has(service as unknown as object)) {
+    return
+  }
+  boundLlamaIndexServices.add(service as unknown as object)
+
+  const emitter = service as unknown as LlamaIndexAIService
+
+  if (typeof emitter.on === 'function') {
+    emitter.on('memory-cache-save', (data: any) => {
+      try {
+        if (!databaseService.db) return
+
+        // training_data_collection 门控：企业版禁用训练数据收集
+        try {
+          const tierData = userTierService.getCachedData()
+          if (tierData?.computed_limits?.training_data_collection === false) {
+            return
+          }
+        } catch {
+          // 未就绪时默认允许写入
+        }
+
+        // 排除 ollama 服务商，不需要缓存
+        if (data.provider === 'ollama') {
+          return
+        }
+
+        // 如果指纹为全零 0000...（文件操作但获取指纹失败），不保存
+        // 空字符串表示非文件操作，允许通过
+        if (data.fileFingerprint && data.fileFingerprint.startsWith('0000')) {
+          return
+        }
+
+        const id = require('crypto').randomUUID()
+        databaseService.db
+          .prepare(
+            `
+            INSERT INTO memory_cache (
+              id, request_data, response_data, model, provider, latency_ms,
+              file_fingerprint, sync_status, created_at_ms
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+          `
+          )
+          .run(
+            id,
+            data.requestData,
+            data.responseData,
+            data.model,
+            data.provider || 'unknown',
+            data.latencyMs,
+            data.fileFingerprint,
+            Date.now()
+          )
+        logger.debug(LogCategory.AI_SERVICE, `[initialization] 微调数据已存入 memory_cache: ${id}`)
+      } catch (err) {
+        logger.error(LogCategory.AI_SERVICE, `[initialization] 存入 memory_cache 失败: ${err}`)
+      }
+    })
+  }
+
+  if (typeof emitter.listenerCount === 'function' && emitter.listenerCount('error') <= 1) {
+    logger.debug(
+      LogCategory.MAIN,
+      `正在注册 AI 服务全局错误监听器 (当前监听器数: ${emitter.listenerCount('error')})`
+    )
+    emitter.on('error', (error: any) => {
+      const normalized = ErrorNormalizer.normalize(error, error?.code || error?.aiErrorType)
+      logger.warn(
+        LogCategory.AI_SERVICE,
+        `[initialization] 捕获到 AI 服务错误: ${normalized.message}, 代码: ${normalized.code || '未知'}`
+      )
+      const code = (normalized.code as AIErrorType) || AIErrorType.UNKNOWN_ERROR
+      const aiError = aiErrorHandler.createAIError(
+        code,
+        normalized.message,
+        'LlamaIndexAIService',
+        normalized.details,
+        error instanceof Error ? error : undefined
+      )
+      aiErrorHandler.handleError(aiError).catch(err => {
+        logger.error(LogCategory.AI_SERVICE, '[initialization] AI 错误处理器处理失败:', err)
+      })
+    })
+  }
+
+  if (
+    !shouldSkipAIServiceInTest() &&
+    typeof (service as any).setEnsureLocalServerHandler === 'function'
+  ) {
+    ;(service as any).setEnsureLocalServerHandler(async () => {
+      const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+      if (isExternalEngineDisabledMode(mode)) {
+        return false
+      }
+      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+      const targetMode = analysisQueueService.determineIntentMode() ?? 'language'
+      const res = await engineBridgeService.ensureMode(targetMode, { force: true })
+      return res.ok
+    })
+  }
+
+  // 缓存上次的模型身份和能力信息，避免未切换模型时重复检测
+  let lastModelIdentity: string | null = null
+  let lastCapabilities: AICapabilities | null = null
+
+  // 监听模型配置更新，发生变更时强行使状态缓存与能力缓存失效
+  ConfigOrchestrator.getInstance().onConfigChange(changes => {
+    if (
+      // PRD-0044：SELECTED_MODEL_ID / SELECTED_MODEL_SOURCE 订阅点随配置键删除（本地模型身份以引擎桥接快照为准）
+      'AI_CLOUD_SELECTED_MODEL_ID' in changes ||
+      'AI_SERVICE_MODE' in changes ||
+      'AI_CLOUD_PROVIDER' in changes
+    ) {
+      logger.info(LogCategory.MAIN, '[initialization] 模型关键配置变更，重置模型身份与能力缓存')
+      lastModelIdentity = null
+      lastCapabilities = null
+      clearEnrichCache()
+      createModelCapabilityAdapter().clearCache()
+    }
+
+    // PRD-0044：生效引擎切换为「禁用/云端」时，完全退出萤核AI引擎应用（不再需要本地推理）；
+    // 反向对称：用户显式选择「萤核AI引擎」（local）时，desktop 主动拉起引擎应用，
+    // 避免用户还要额外点一次设置页按钮。
+    // onConfigChange 回调的 changes 值即为该 key 的新值
+    if ('AI_SERVICE_MODE' in changes) {
+      const newMode = changes['AI_SERVICE_MODE']
+      if (isExternalEngineDisabledMode(newMode)) {
+        logger.info(
+          LogCategory.MAIN,
+          `[initialization] 生效引擎切换为 ${newMode}，请求萤核AI引擎完全退出`
+        )
+        void (async () => {
+          try {
+            const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+            await engineBridgeService.shutdown()
+          } catch (err) {
+            logger.warn(
+              LogCategory.MAIN,
+              '[initialization] 请求引擎退出失败（引擎可能未运行）:',
+              err
+            )
+          }
+        })()
+      } else if (newMode === 'local') {
+        logger.info(
+          LogCategory.MAIN,
+          '[initialization] 生效引擎切换为 local，主动自适应拉起萤核AI引擎模型'
+        )
+        void (async () => {
+          try {
+            const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+            const targetMode = analysisQueueService.determineIntentMode()
+            if (targetMode) {
+              const res = await engineBridgeService.ensureMode(targetMode)
+              logger.info(
+                LogCategory.MAIN,
+                `[initialization] 萤核AI引擎${res.ok ? `已就绪并启动 (${targetMode})` : '未能拉起（将由 Tier 1 兜底）'}`
+              )
+            } else {
+              logger.info(
+                LogCategory.MAIN,
+                '[initialization] 生效引擎切换为 local，当前无需拉起模型（标准分析或无待办）'
+              )
+            }
+            if (analysisQueueService.hasPendingItems()) {
+              logger.info(
+                LogCategory.MAIN,
+                '[initialization] 切换 local 模式后检测到待办任务，自动启动分析队列循环'
+              )
+              void analysisQueueService.start()
+            }
+          } catch (err) {
+            logger.warn(LogCategory.MAIN, '[initialization] 主动拉起萤核AI引擎失败:', err)
+          }
+        })()
+      }
+    }
+  })
+
+  service.onStatusChange(async info => {
+    const orchestrator = ConfigOrchestrator.getInstance()
+    const mode = orchestrator.getValue<string>('AI_SERVICE_MODE') || 'local'
+    // PRD-0044：本地分支模型身份唯一真相 = 萤核AI引擎侧当前加载模型（桥接快照），desktop 不再读 SELECTED_MODEL_ID
+    const activeModelId =
+      mode === 'cloud'
+        ? orchestrator.getValue<string>('AI_CLOUD_SELECTED_MODEL_ID')
+        : (await import('../runtime-services/engine-bridge')).engineBridgeService.getSnapshot()
+            .model
+    const cloudProvider =
+      mode === 'cloud' ? orchestrator.getValue<string>('AI_CLOUD_PROVIDER') : null
+
+    // 构建当前模型身份标识（结合真实选中的 modelId、mode 和 provider，避免受滞后 status 干扰）
+    const currentModelIdentity = JSON.stringify({
+      mode,
+      modelId: activeModelId,
+      provider: cloudProvider || info.provider
+    })
+
+    // 仅当模型身份发生变化或未命中缓存时才重新检测能力
+    if (currentModelIdentity !== lastModelIdentity || !lastCapabilities) {
+      try {
+        const adapter = createModelCapabilityAdapter()
+        adapter.clearCache()
+        const caps = await adapter.getCapabilities()
+        lastCapabilities = caps
+        info.capabilities = caps
+        info.modelName = caps.modelName || activeModelId || info.modelName
+        info.provider = caps.provider || cloudProvider || info.provider
+      } catch (err) {
+        logger.error(LogCategory.MAIN, '[StatusChange] Failed to fetch capabilities:', err)
+      }
+      lastModelIdentity = currentModelIdentity
+    } else if (lastCapabilities) {
+      // 模型未切换，复用缓存的能力信息
+      info.capabilities = lastCapabilities
+      info.modelName = lastCapabilities.modelName || activeModelId || info.modelName
+      info.provider = lastCapabilities.provider || cloudProvider || info.provider
+    }
+
+    const enrichedInfo = await enrichAIStatus(info)
+    logger.debug(LogCategory.MAIN, 'AI服务状态变更，广播给渲染进程:', enrichedInfo)
+    BrowserWindow.getAllWindows().forEach(win => {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send('ai-model-status-changed', enrichedInfo)
+      }
+    })
+  })
+
+  // PRD-0044（S5）：模型未下载通知链（onModelNotDownloaded → model-not-downloaded IPC）
+  // 随「内置模型下载链」清退删除：渲染侧强制跳转监听器已下线，模型存在性归萤核AI引擎自管
 }
 
 /**
@@ -198,15 +439,18 @@ export async function initializeMinimalServices(options?: {
         settleGateOk('dbReady')
       }
 
-      // 构造轻量 LlamaIndexAIService 实例供阶段 A 注入 DirectoryContextService
+      // 构造轻量 LlamaIndexAIService 实例供阶段 A 注入 DirectoryContextService，
+      // 并同步幂等绑定外部引擎预热钩子与监听器，避免首次运行结束提前 initialize() 时漏绑 setEnsureLocalServerHandler 导致 38400 端口 30s 超时
       if (!globalLlamaIndexService) {
-        setGlobalLlamaIndexService(
-          LlamaIndexAIService.getInstance(
-            ConfigOrchestrator.getInstance(),
-            llamaServerService,
-            ConfigOrchestrator.getInstance()
-          )
+        const service = LlamaIndexAIService.getInstance(
+          ConfigOrchestrator.getInstance(),
+          llamaServerService,
+          ConfigOrchestrator.getInstance()
         )
+        setGlobalLlamaIndexService(service)
+        ensureLlamaIndexServiceBound(service)
+      } else {
+        ensureLlamaIndexServiceBound(globalLlamaIndexService)
       }
       settleGateOk('phaseAGate')
 
@@ -510,236 +754,11 @@ export async function initializeFullServices(): Promise<void> {
           throw new Error('无法获取 LlamaIndexAIService 实例')
         }
 
-        service.on('memory-cache-save', (data: any) => {
-          try {
-            if (!databaseService.db) return
-
-            // training_data_collection 门控：企业版禁用训练数据收集
-            try {
-              const tierData = userTierService.getCachedData()
-              if (tierData?.computed_limits?.training_data_collection === false) {
-                return
-              }
-            } catch {
-              // 未就绪时默认允许写入
-            }
-
-            // 排除 ollama 服务商，不需要缓存
-            if (data.provider === 'ollama') {
-              return
-            }
-
-            // 如果指纹为全零 0000...（文件操作但获取指纹失败），不保存
-            // 空字符串表示非文件操作，允许通过
-            if (data.fileFingerprint && data.fileFingerprint.startsWith('0000')) {
-              return
-            }
-
-            const id = require('crypto').randomUUID()
-            databaseService.db
-              .prepare(
-                `
-            INSERT INTO memory_cache (
-              id, request_data, response_data, model, provider, latency_ms,
-              file_fingerprint, sync_status, created_at_ms
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
-          `
-              )
-              .run(
-                id,
-                data.requestData,
-                data.responseData,
-                data.model,
-                data.provider || 'unknown',
-                data.latencyMs,
-                data.fileFingerprint,
-                Date.now()
-              )
-            logger.debug(
-              LogCategory.AI_SERVICE,
-              `[initialization] 微调数据已存入 memory_cache: ${id}`
-            )
-          } catch (err) {
-            logger.error(LogCategory.AI_SERVICE, `[initialization] 存入 memory_cache 失败: ${err}`)
-          }
-        })
-
-        if (service.listenerCount('error') <= 1) {
-          logger.debug(
-            LogCategory.MAIN,
-            `正在注册 AI 服务全局错误监听器 (当前监听器数: ${service.listenerCount('error')})`
-          )
-          service.on('error', (error: any) => {
-            const normalized = ErrorNormalizer.normalize(error, error?.code || error?.aiErrorType)
-            logger.warn(
-              LogCategory.AI_SERVICE,
-              `[initialization] 捕获到 AI 服务错误: ${normalized.message}, 代码: ${normalized.code || '未知'}`
-            )
-            const code = (normalized.code as AIErrorType) || AIErrorType.UNKNOWN_ERROR
-            const aiError = aiErrorHandler.createAIError(
-              code,
-              normalized.message,
-              'LlamaIndexAIService',
-              normalized.details,
-              error instanceof Error ? error : undefined
-            )
-            aiErrorHandler.handleError(aiError).catch(err => {
-              logger.error(LogCategory.AI_SERVICE, '[initialization] AI 错误处理器处理失败:', err)
-            })
-          })
-        }
-
         setGlobalLlamaIndexService(service)
+      }
 
-        if (
-          !shouldSkipAIServiceInTest() &&
-          typeof (service as any).setEnsureLocalServerHandler === 'function'
-        ) {
-          ;(service as any).setEnsureLocalServerHandler(async () => {
-            const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-            if (isExternalEngineDisabledMode(mode)) {
-              return false
-            }
-            const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-            const targetMode = analysisQueueService.determineIntentMode() ?? 'language'
-            const res = await engineBridgeService.ensureMode(targetMode, { force: true })
-            return res.ok
-          })
-        }
-
-        // 缓存上次的模型身份和能力信息，避免未切换模型时重复检测
-        let lastModelIdentity: string | null = null
-        let lastCapabilities: AICapabilities | null = null
-
-        // 监听模型配置更新，发生变更时强行使状态缓存与能力缓存失效
-        ConfigOrchestrator.getInstance().onConfigChange(changes => {
-          if (
-            // PRD-0044：SELECTED_MODEL_ID / SELECTED_MODEL_SOURCE 订阅点随配置键删除（本地模型身份以引擎桥接快照为准）
-            'AI_CLOUD_SELECTED_MODEL_ID' in changes ||
-            'AI_SERVICE_MODE' in changes ||
-            'AI_CLOUD_PROVIDER' in changes
-          ) {
-            logger.info(
-              LogCategory.MAIN,
-              '[initialization] 模型关键配置变更，重置模型身份与能力缓存'
-            )
-            lastModelIdentity = null
-            lastCapabilities = null
-            clearEnrichCache()
-            createModelCapabilityAdapter().clearCache()
-          }
-
-          // PRD-0044：生效引擎切换为「禁用/云端」时，完全退出萤核AI引擎应用（不再需要本地推理）；
-          // 反向对称：用户显式选择「萤核AI引擎」（local）时，desktop 主动拉起引擎应用，
-          // 避免用户还要额外点一次设置页按钮。
-          // onConfigChange 回调的 changes 值即为该 key 的新值
-          if ('AI_SERVICE_MODE' in changes) {
-            const newMode = changes['AI_SERVICE_MODE']
-            if (isExternalEngineDisabledMode(newMode)) {
-              logger.info(
-                LogCategory.MAIN,
-                `[initialization] 生效引擎切换为 ${newMode}，请求萤核AI引擎完全退出`
-              )
-              void (async () => {
-                try {
-                  const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-                  await engineBridgeService.shutdown()
-                } catch (err) {
-                  logger.warn(
-                    LogCategory.MAIN,
-                    '[initialization] 请求引擎退出失败（引擎可能未运行）:',
-                    err
-                  )
-                }
-              })()
-            } else if (newMode === 'local') {
-              logger.info(
-                LogCategory.MAIN,
-                '[initialization] 生效引擎切换为 local，主动自适应拉起萤核AI引擎模型'
-              )
-              void (async () => {
-                try {
-                  const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-                  const targetMode = analysisQueueService.determineIntentMode()
-                  if (targetMode) {
-                    const res = await engineBridgeService.ensureMode(targetMode)
-                    logger.info(
-                      LogCategory.MAIN,
-                      `[initialization] 萤核AI引擎${res.ok ? `已就绪并启动 (${targetMode})` : '未能拉起（将由 Tier 1 兜底）'}`
-                    )
-                  } else {
-                    logger.info(
-                      LogCategory.MAIN,
-                      '[initialization] 生效引擎切换为 local，当前无需拉起模型（标准分析或无待办）'
-                    )
-                  }
-                  if (analysisQueueService.hasPendingItems()) {
-                    logger.info(
-                      LogCategory.MAIN,
-                      '[initialization] 切换 local 模式后检测到待办任务，自动启动分析队列循环'
-                    )
-                    void analysisQueueService.start()
-                  }
-                } catch (err) {
-                  logger.warn(LogCategory.MAIN, '[initialization] 主动拉起萤核AI引擎失败:', err)
-                }
-              })()
-            }
-          }
-        })
-
-        service.onStatusChange(async info => {
-          const orchestrator = ConfigOrchestrator.getInstance()
-          const mode = orchestrator.getValue<string>('AI_SERVICE_MODE') || 'local'
-          // PRD-0044：本地分支模型身份唯一真相 = 萤核AI引擎侧当前加载模型（桥接快照），desktop 不再读 SELECTED_MODEL_ID
-          const activeModelId =
-            mode === 'cloud'
-              ? orchestrator.getValue<string>('AI_CLOUD_SELECTED_MODEL_ID')
-              : (
-                  await import('../runtime-services/engine-bridge')
-                ).engineBridgeService.getSnapshot().model
-          const cloudProvider =
-            mode === 'cloud' ? orchestrator.getValue<string>('AI_CLOUD_PROVIDER') : null
-
-          // 构建当前模型身份标识（结合真实选中的 modelId、mode 和 provider，避免受滞后 status 干扰）
-          const currentModelIdentity = JSON.stringify({
-            mode,
-            modelId: activeModelId,
-            provider: cloudProvider || info.provider
-          })
-
-          // 仅当模型身份发生变化或未命中缓存时才重新检测能力
-          if (currentModelIdentity !== lastModelIdentity || !lastCapabilities) {
-            try {
-              const adapter = createModelCapabilityAdapter()
-              adapter.clearCache()
-              const caps = await adapter.getCapabilities()
-              lastCapabilities = caps
-              info.capabilities = caps
-              info.modelName = caps.modelName || activeModelId || info.modelName
-              info.provider = caps.provider || cloudProvider || info.provider
-            } catch (err) {
-              logger.error(LogCategory.MAIN, '[StatusChange] Failed to fetch capabilities:', err)
-            }
-            lastModelIdentity = currentModelIdentity
-          } else if (lastCapabilities) {
-            // 模型未切换，复用缓存的能力信息
-            info.capabilities = lastCapabilities
-            info.modelName = lastCapabilities.modelName || activeModelId || info.modelName
-            info.provider = lastCapabilities.provider || cloudProvider || info.provider
-          }
-
-          const enrichedInfo = await enrichAIStatus(info)
-          logger.debug(LogCategory.MAIN, 'AI服务状态变更，广播给渲染进程:', enrichedInfo)
-          BrowserWindow.getAllWindows().forEach(win => {
-            if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
-              win.webContents.send('ai-model-status-changed', enrichedInfo)
-            }
-          })
-        })
-
-        // PRD-0044（S5）：模型未下载通知链（onModelNotDownloaded → model-not-downloaded IPC）
-        // 随「内置模型下载链」清退删除：渲染侧强制跳转监听器已下线，模型存在性归萤核AI引擎自管
+      if (globalLlamaIndexService) {
+        ensureLlamaIndexServiceBound(globalLlamaIndexService)
       }
 
       if (globalLlamaIndexService) {

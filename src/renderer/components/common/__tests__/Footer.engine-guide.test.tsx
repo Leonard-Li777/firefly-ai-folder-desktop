@@ -422,4 +422,45 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(container.textContent).not.toContain('队列暂停')
     expect(container.textContent).not.toContain('空闲')
   })
+
+  it('本地引擎后端为 cuda134 时，Footer 展示层应格式化为 cuda13.4 而非原始 cuda134', () => {
+    useAIServiceStore.setState({
+      error: null,
+      status: AIServiceStatus.PROCESSING,
+      isErrorDialogOpen: false,
+      capabilities: {
+        supportsImage: true,
+        supportsAudio: false,
+        supportsVideo: false
+      } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.PROCESSING,
+      modelMode: 'local',
+      lastError: null,
+      modelName: 'Ornith 1.5 9B（擅长英文）',
+      backend: 'cuda134'
+    })
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda134',
+        modelName: 'Ornith 1.5 9B（擅长英文）',
+        modelCount: 1,
+        hasInstalledEngines: true,
+        setupState: 'ready',
+        raw: { status: 'processing' }
+      },
+      loading: false,
+      subscribe: () => () => {}
+    } as any)
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain(
+      '[本地] cuda13.4 Ornith 1.5 9B（擅长英文）[支持: 图片] AI 分析进行中...'
+    )
+    expect(container.textContent).not.toContain('cuda134')
+  })
 })

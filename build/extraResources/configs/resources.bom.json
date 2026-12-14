@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-05T02:44:48.308Z",
+  "generatedAt": "2026-12-14T05:10:33.947Z",
   "resourcePackage": {
     "repo": "Leonard-Li777/firefly-resources",
     "containerTag": "resources"
@@ -119,28 +119,28 @@
   },
   "engines": {
     "firefly-omni": {
-      "version": "v0.1.9",
+      "version": "v0.1.11",
       "source": "upstream",
       "files": [
         {
-          "name": "firefly-omni-v0.1.9-win32-x64.zip",
-          "size": 43644431,
+          "name": "firefly-omni-v0.1.11-win32-x64.zip",
+          "size": 43957775,
           "platform": "win32",
           "arch": "x64",
-          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-win32-x64.zip"
+          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.11-win32-x64.zip"
         }
       ]
     },
     "firefly-ai-engine": {
-      "version": "v1.0.0",
+      "version": "v1.0.5",
       "source": "upstream",
       "files": [
         {
-          "name": "firefly-ai-engine-v1.0.0-win32-x64.zip",
-          "size": 5748764,
+          "name": "firefly-ai-engine-v1.0.5-win32-x64.zip",
+          "size": 9721129,
           "platform": "win32",
           "arch": "x64",
-          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.0-win32-x64.zip"
+          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-ai-engine-v1.0.5-win32-x64.zip"
         }
       ]
     }

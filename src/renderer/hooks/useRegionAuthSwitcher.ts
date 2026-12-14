@@ -64,8 +64,7 @@ export function useRegionAuthSwitcher({
     if (userPickedRegionRef.current) {
       return
     }
-    const nextRegion =
-      regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion
+    const nextRegion = regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion
     setSelectedRegion(nextRegion)
   }, [
     canShowRegionTabs,
@@ -75,17 +74,28 @@ export function useRegionAuthSwitcher({
     regionState.pendingAuthRegion
   ])
 
-  // Spec §3.3 跨切片接缝修复：默认采纳 suggestedRegion !== activeRegion 时立即同步主进程 pendingAuthRegion，
-  // 确保用户不点 Tab 直接发起登录/激活时，主进程认证服务路由至与 UI 一致的目标区域 Schema
+  // Spec §3.3 跨切片接缝修复：
+  // 1) 默认采纳 suggestedRegion !== activeRegion 时立即同步主进程 pendingAuthRegion；
+  // 2) 未确认态（!regionState.confirmed）下也必须显式锁定 pendingAuthRegion，
+  //    防止后台 RegionProbe 静默改写主进程 regionSuggested 导致 UI（cn 微信扫码）与主进程路由（intl Schema）分裂。
   useEffect(() => {
     if (!hasRegionBridge || !open || !canShowRegionTabs || isSwitching || submittingRef.current) {
       return
     }
-    if (selectedRegion !== regionState.activeRegion && lastSyncedPendingRef.current !== selectedRegion) {
+    const needsSync = !regionState.confirmed || selectedRegion !== regionState.activeRegion
+    if (needsSync && lastSyncedPendingRef.current !== selectedRegion) {
       lastSyncedPendingRef.current = selectedRegion
       void window.electronAPI?.region?.setPendingAuthRegion?.(selectedRegion)
     }
-  }, [canShowRegionTabs, hasRegionBridge, isSwitching, open, regionState.activeRegion, selectedRegion])
+  }, [
+    canShowRegionTabs,
+    hasRegionBridge,
+    isSwitching,
+    open,
+    regionState.activeRegion,
+    regionState.confirmed,
+    selectedRegion
+  ])
 
   // 关闭或卸载时清理主进程 pendingAuthRegion
   useEffect(() => {

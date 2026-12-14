@@ -802,8 +802,8 @@
     tokenize='trigram'
   );
 
-  -- 17.7 冷正文 FTS5（长字段）：由 FtsProjectionService.syncBodyFts 直接写明文，
-  -- 任何路径不得从 BLOB 反读解压（Issue 03 Step 2）。
+  -- 17.7 冷正文 FTS5（长字段）：由 FtsProjectionService.syncBodyFts 直接写采样明文，
+  -- 启用 content='', contentless_delete=1 彻底消除 160MB+ 影子明文双存，保留 file_fingerprint 占位列对齐 bm25() 权重（Spec §2.2 / §3.1）。
   CREATE VIRTUAL TABLE IF NOT EXISTS files_body_fts USING fts5(
     file_fingerprint UNINDEXED,
     content,
@@ -811,7 +811,9 @@
     ocr,
     lrc,
     asr,
-    tokenize='trigram'
+    tokenize='trigram',
+    content='',
+    contentless_delete=1
   );
 
   -- 18. 高频索引
@@ -1142,3 +1144,6 @@
 
   -- 31. 单事务创世完成元数据标记（Spec §2.3 / ADR-0083：只读探库校验依据）
   INSERT OR REPLACE INTO system_config (key, value) VALUES ('genesis_complete', '1');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_cursor', '0');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_done', '1');
+  INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_vacuum_pending', '0');

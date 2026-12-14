@@ -21,6 +21,7 @@ import {
   isLocalGenerativeEngineUnavailable,
   resolveFooterEnginePresentation
 } from '@/renderer/lib/footer-engine-state'
+import { formatBackendLabel } from '@/renderer/lib/engine-status-badge'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 import { useWorkspaceRuntimeContext } from '@/renderer/stores/workspace-runtime-context-store'
@@ -453,7 +454,9 @@ export function Footer() {
       effectiveModelMode === 'local' ? engineSnapshot?.modelName || modelName : modelName
     const validModelName =
       rawActiveModelName && rawActiveModelName !== 'unknown' ? rawActiveModelName : null
-    const backendLabel = effectiveModelMode === 'local' && activeBackend ? ` ${activeBackend}` : ''
+    const formattedBackend = formatBackendLabel(activeBackend)
+    const backendLabel =
+      effectiveModelMode === 'local' && formattedBackend ? ` ${formattedBackend}` : ''
     const header = `[${modeName}]${compatibleLabel}${backendLabel}`
     let modelInfo = header
 

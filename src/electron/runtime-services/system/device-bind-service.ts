@@ -17,6 +17,8 @@ import { getMainWindow } from '../../main/window'
 import {
   isRegionConfirmed,
   resolveAppRegion,
+  resolveAppRegionState,
+  getCurrentAuthAttempt,
   isCurrentAttempt,
   getAuthAbortSignal
 } from '../../main/worktree-env'
@@ -72,7 +74,20 @@ export class DeviceBindService extends DeviceBindServiceBase {
    * 3. 短码与小程序码配套下发，轮询时必须持有原始 poll_secret。
    */
   public async createDeviceBindCode(forceRefresh = false): Promise<DeviceBindCodeResult> {
-    const targetRegion = this.getTargetRegion()
+    // 微信官方小程序码（wxpay-qrcode）仅服务中国大陆区 Schema（aifolder_v4_cn_production）。
+    // 未确认态下若后台 RegionProbe 静默将主进程 regionSuggested 改写为 intl，或子组件 useEffect 先于
+    // setPendingAuthRegion('cn') 到达，允许切区时必须锚定 targetRegion='cn'，严禁将微信短码错写进 intl Schema。
+    let targetRegion = this.getTargetRegion()
+    if (targetRegion !== 'cn') {
+      const regionState = resolveAppRegionState({ isAccountBound: Boolean(this.getDeviceToken()) })
+      if (regionState.canSwitchInAuth) {
+        logger.info(
+          LogCategory.SYSTEM,
+          `[DeviceBindService] createDeviceBindCode 检测到目标区域漂移 (${targetRegion})，微信扫码流程强制锚定至 cn`
+        )
+        targetRegion = 'cn'
+      }
+    }
     const attemptId = this.ensureActiveAttemptId(targetRegion)
     const authSignal = getAuthAbortSignal()
     try {
@@ -101,8 +116,8 @@ export class DeviceBindService extends DeviceBindServiceBase {
       let bindCodeErrorParams: ApiErrorParams | undefined
 
       // 1. 调用云端原子 RPC rpc_create_device_bind_code 生成 8 位设备绑定码
+      const schema = getSharedSchemaName({ region: targetRegion })
       try {
-        const schema = getSharedSchemaName({ region: targetRegion })
         const { data: rpcData, error: rpcErr } = await (client as any)
           .schema(schema)
           .rpc('rpc_create_device_bind_code', {
@@ -166,6 +181,21 @@ export class DeviceBindService extends DeviceBindServiceBase {
         if (!qrErr && qrData?.imageDataUrl && qrData.imageDataUrl.startsWith('data:image/')) {
           imageDataUrl = qrData.imageDataUrl
         } else {
+          let rawStatus: number | undefined
+          let rawBodyPreview: string | undefined
+          try {
+            const ctx = (qrErr as any)?.context
+            if (ctx) {
+              rawStatus = Number(ctx.status) || undefined
+              const reader = typeof ctx.clone === 'function' ? ctx.clone() : ctx
+              if (reader && typeof reader.text === 'function') {
+                const text = await reader.text()
+                if (text) rawBodyPreview = text.slice(0, 300)
+              }
+            }
+          } catch {
+            // 忽略诊断体读取异常，不影响主错误解析链路
+          }
           const parsed = await parseFunctionInvokeError(qrData, qrErr)
           qrErrorCode =
             parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
@@ -175,7 +205,13 @@ export class DeviceBindService extends DeviceBindServiceBase {
           logger.warn(
             LogCategory.SYSTEM,
             '[DeviceBindService] wxpay-qrcode bind 换码失败:',
-            parsed.debug_message || qrErr || qrData
+            parsed.debug_message || qrErr || qrData,
+            {
+              region: targetRegion,
+              schema,
+              httpStatus: rawStatus,
+              rawBody: rawBodyPreview
+            }
           )
         }
       } catch (qrEx: any) {
@@ -228,7 +264,14 @@ export class DeviceBindService extends DeviceBindServiceBase {
    * 轮询设备绑定状态 (对接创世基线四态 rpc_get_device_bind_status)
    */
   public async pollBindResult(code: string, pollSecret: string): Promise<PollBindResultResponse> {
-    const targetRegion = this.getTargetRegion()
+    const activeAttempt = getCurrentAuthAttempt()
+    let targetRegion = activeAttempt?.targetRegion ?? this.getTargetRegion()
+    if (targetRegion !== 'cn') {
+      const regionState = resolveAppRegionState({ isAccountBound: Boolean(this.getDeviceToken()) })
+      if (regionState.canSwitchInAuth) {
+        targetRegion = 'cn'
+      }
+    }
     const attemptId = this.ensureActiveAttemptId(targetRegion)
     const authSignal = getAuthAbortSignal()
     try {

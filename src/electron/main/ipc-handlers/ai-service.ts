@@ -17,6 +17,7 @@ import {
   setDirectoryContextService
 } from '../state'
 import { enrichAIStatus, getActiveHardwareBackend, clearEnrichCache } from '../utils'
+import { ensureLlamaIndexServiceBound } from '../initialization'
 
 export function registerAIServiceIPCHandlers() {
   ipcMain.handle(
@@ -47,6 +48,7 @@ export function registerAIServiceIPCHandlers() {
               ConfigOrchestrator.getInstance()
             )
             setGlobalLlamaIndexService(service)
+            ensureLlamaIndexServiceBound(service)
           }
           logger.debug(
             LogCategory.MAIN,
@@ -95,6 +97,7 @@ export function registerAIServiceIPCHandlers() {
               ConfigOrchestrator.getInstance()
             )
             setGlobalLlamaIndexService(service)
+            ensureLlamaIndexServiceBound(service)
           }
           if (globalLlamaIndexService) {
             await globalLlamaIndexService.initialize(StartupPhase.CONFIGURATION)
@@ -112,6 +115,7 @@ export function registerAIServiceIPCHandlers() {
             ConfigOrchestrator.getInstance()
           )
           setGlobalLlamaIndexService(service)
+          ensureLlamaIndexServiceBound(service)
         }
 
         if (!globalLlamaIndexService) {
@@ -413,6 +417,7 @@ export function registerAIServiceIPCHandlers() {
           ConfigOrchestrator.getInstance()
         )
         setGlobalLlamaIndexService(service)
+        ensureLlamaIndexServiceBound(service)
       }
       if (globalLlamaIndexService) {
         await globalLlamaIndexService.initialize()
