@@ -297,14 +297,25 @@ jobs:
               repo: 'firefly-resources',
               tag: 'resources'
             });
-            const candidates = (res.data.assets || []).filter(a => {
-              const n = a.name.toLowerCase();
-              return n.startsWith('firefly-offline-bundle-') && (n.endsWith('.zip') || n.endsWith('.ffbundle'));
+            const candidates = (res.data.assets || []).filter(a => /^firefly-offline-bundle-.*\.(zip|ffbundle)$/i.test(a.name));
+            const parseVer = (name) => {
+              const m = name.match(/firefly-offline-bundle-(\d+)\.(\d+)\.(\d+)/i);
+              return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+            };
+            candidates.sort((a, b) => {
+              const va = parseVer(a.name);
+              const vb = parseVer(b.name);
+              for (let i = 0; i < 3; i++) {
+                if (va[i] !== vb[i]) return vb[i] - va[i];
+              }
+              return (b.updated_at || '').localeCompare(a.updated_at || '');
             });
-            candidates.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
             if (candidates[0]) {
+              core.info(`Selected V4 Offline Bundle: ${candidates[0].name} (${candidates[0].size} bytes)`);
               core.setOutput('offline_bundle_url', candidates[0].browser_download_url);
               core.setOutput('offline_bundle_name', candidates[0].name);
+            } else {
+              core.warning('未在 firefly-resources/resources Release 中找到 firefly-offline-bundle-*.zip 资产');
             }
 
       - name: Upload Ephemeral Test-Profile Installer (1-day retention, never released)
