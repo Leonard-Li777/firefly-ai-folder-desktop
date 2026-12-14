@@ -145,6 +145,8 @@ export function getPluginErrorMessages(): Record<string, string> {
     MODULE_NOT_FOUND: t('未找到对应的插件信息，可能已被移除。'),
     MODULE_ROLLBACK: t('插件激活校验未通过，已自动为您恢复至原运行状态。'),
     MODEL_CORRUPT: t('检测到插件模型文件不完整或损坏，请重新下载修复。'),
+    MODEL_MISSING: t('插件核心模型文件缺失，请重新下载或修复该插件后重试'),
+    MODEL_LOAD_FAILED: t('本地智能引擎加载模型失败，请点击重试或重启软件后再试'),
     FAST_READY_TIMEOUT: t('插件快速检测超时，后台正在校验中。'),
     SLOT_REQUIRED_EMPTY: t('当前分类必须保留一个启用的插件，无法直接停用。'),
     CANNOT_DEACTIVATE_REQUIRED_SLOT: t('基础 AI 引擎为系统核心底座，必须保持激活，无法直接停用。'),
@@ -221,6 +223,52 @@ export function extractRawMessage(error: unknown): string {
   return ''
 }
 
+/** 高精 AEAD 解密失败标识（第一优先级早退，防止 HTTP_503 抢跑吞掉解密错误） */
+const AEAD_DECRYPT_PATTERNS: readonly RegExp[] = [
+  /aead_decrypt_failed/i,
+  /aeaddecryptfailed/i,
+  /decrypt_failed/i,
+  /解密失败/,
+  /密钥版本不匹配/
+]
+
+function isAeadDecryptIndicator(value: string): boolean {
+  if (!value) return false
+  return AEAD_DECRYPT_PATTERNS.some(pattern => pattern.test(value))
+}
+
+/** 第三优先级：底层 ORT/EP 推理与自检特征整句拦截模式 */
+const ORT_EP_INTERCEPT_PATTERNS: readonly RegExp[] = [
+  /coremlexecutionprovider/i,
+  /executionprovider/i,
+  /coreml_execution_provider/i,
+  /onnxruntime/i,
+  /non-zero status code/i,
+  /status message:/i,
+  /internal_inference_error/i,
+  /dml_runtime_failed/i,
+  /\b(?:ort|dml|coreml)[_-][a-z0-9_-]+\b/i,
+  /modelunavailable\s*[:(]/i
+]
+
+/** 第三优先级：HTTP/传输层/IPC 特征整句拦截模式 */
+const HTTP_TRANSPORT_IPC_PATTERNS: readonly RegExp[] = [
+  /\bhttp(?:\/[\d.]+)?[\s_/-]*[1-5]\d{2}\b/i,
+  /request failed with status|status code [1-5]\d{2}/i,
+  /\b(?:internal server error|bad request|service unavailable)\b/i,
+  /und_err_/i,
+  /other side closed/i,
+  /fetch failed/i,
+  /\bE(?:CONN\w+|PIPE|TIMEDOUT)\b/i,
+  /socket hang up/i,
+  /\bAbortError\b/i,
+  /Error invoking remote method/i
+]
+
+/** 末级纵深防御：字母边界全词匹配纯底层技术/引擎词（不误伤 IMPORT/EXPORT/REPORT/PORT 及业务 JSON/token 文案） */
+const FALLBACK_JARGON_PATTERN =
+  /(?<![A-Za-z])(?:(?:ORT|DML|COREML)[_-][A-Z0-9_-]+|ONNX|Checksum|CRC32|SHA-?256|Ed25519|JSON\s*Schema|user_config|CoreML|DirectML|CUDA|ORT|HTTP(?:\/[\d.]+)?[\s_/-]?[1-5]\d{2})(?![A-Za-z0-9])/i
+
 /**
  * 将底层错误对象或消息转换为零黑话的大白话排障提示
  */
@@ -230,18 +278,45 @@ export function formatPluginErrorMessage(error: unknown): string {
 
   const errObj =
     typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null
-  const rawCode = String(errObj?.code || '')
-    .trim()
-    .toUpperCase()
-  if (rawCode && messages[rawCode]) {
-    return messages[rawCode]
-  }
+  const codeField = typeof errObj?.code === 'string' ? errObj.code.trim() : ''
+  const errorCodeField = typeof errObj?.errorCode === 'string' ? errObj.errorCode.trim() : ''
 
-  const rawMessage = extractRawMessage(error)
+  const rawInputMessage = extractRawMessage(error).trim()
+  const rawMessage = rawInputMessage
     .replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
     .trim()
 
-  // 全词边界匹配已知错误码（防止 EBUSY 误撞 BUSY 子串）
+  // 第一优先级（高精 AEAD 解密早退，独立于 messages 查表）：
+  // 分别检查 code、errorCode 与 rawMessage，防止 HTTP_503 抢跑误吞 AEAD_DECRYPT_FAILED
+  if (
+    isAeadDecryptIndicator(codeField) ||
+    isAeadDecryptIndicator(errorCodeField) ||
+    isAeadDecryptIndicator(rawMessage)
+  ) {
+    return messages.AEAD_DECRYPT_FAILED
+  }
+
+  // 第二优先级（结构化错误码查表与 ModelUnavailable 差异化引导）：
+  // ① 依次按 errObj.code 与 errObj.errorCode 查表（严禁用 ?? 丢弃第二个字段）
+  const normalizedCode = codeField.toUpperCase()
+  if (normalizedCode && messages[normalizedCode]) {
+    return messages[normalizedCode]
+  }
+  const normalizedErrorCode = errorCodeField.toUpperCase()
+  if (normalizedErrorCode && messages[normalizedErrorCode]) {
+    return messages[normalizedErrorCode]
+  }
+
+  // ② 提取 ModelUnavailable (<atomic_code>) 括号内原子码实现 model_missing / model_load_failed 差异化引导
+  const modelUnavailableMatch = rawMessage.match(/ModelUnavailable\s*\(([a-z0-9_]+)\)/i)
+  if (modelUnavailableMatch) {
+    const innerCode = modelUnavailableMatch[1].toUpperCase()
+    if (messages[innerCode]) {
+      return messages[innerCode]
+    }
+  }
+
+  // ③ 全词边界匹配已知错误码（防止 EBUSY 误撞 BUSY 子串）
   const tokenMatches = rawMessage.match(/\b[A-Z][A-Z0-9_]{2,}\b/g)
   if (tokenMatches) {
     for (const token of tokenMatches) {
@@ -254,16 +329,9 @@ export function formatPluginErrorMessage(error: unknown): string {
     }
   }
 
-  // 常见系统异常转换与解密/503拦截
-  if (
-    rawMessage.includes('AEAD') ||
-    rawMessage.includes('解密失败') ||
-    rawMessage.includes('密钥版本不匹配') ||
-    rawMessage.includes('AeadDecryptFailed') ||
-    rawMessage.toLowerCase().includes('http_503') ||
-    rawMessage.toLowerCase().includes('decrypt_failed')
-  ) {
-    return t('插件文件可能被篡改或密钥版本不匹配，请从官方源下载')
+  // 常见系统原生 IO / 网络 / 历史小写 http_503 兼容转换
+  if (rawMessage.toLowerCase().includes('http_503')) {
+    return messages.HTTP_503
   }
   if (rawMessage.includes('EBUSY') || rawMessage.includes('resource busy')) {
     return t('文件正在被其他程序占用，请关闭相关应用后重试。')
@@ -308,19 +376,25 @@ export function formatPluginErrorMessage(error: unknown): string {
     return t('本地智能引擎暂时没能正常启动，请点击重试或重启软件后再试')
   }
 
-  // 过滤专业术语黑话（ONNX, IPC, SHA-256, JSON Schema 等），避免残缺符号句直出
-  const sanitized = rawMessage
-    .replace(
-      /\b(ONNX|IPC|Token|Checksum|CRC32|SHA-?256|Ed25519|JSON\s*Schema|JSON|user_config|HTTP_?503)\b/gi,
-      ''
+  // 第三优先级（底层推理/自检/HTTP/传输层/IPC 异常整句拦截）
+  if (
+    ORT_EP_INTERCEPT_PATTERNS.some(pattern => pattern.test(rawMessage)) ||
+    HTTP_TRANSPORT_IPC_PATTERNS.some(
+      pattern => pattern.test(rawMessage) || pattern.test(rawInputMessage)
     )
-    .replace(/\s{2,}/g, ' ')
-    .trim()
+  ) {
+    return t('本地智能引擎自检未通过，请点击重试；如仍失败可返回上一步换一种安装方式或重启软件再试')
+  }
 
-  if (!sanitized || /^[\s:：,，.。;；()（）\-_/\\]+$/.test(sanitized)) {
+  // 末级纵深防御：命中底层技术/引擎词时整句回落为通用大白话引导（不做词级挖空拼接，杜绝残句）
+  if (FALLBACK_JARGON_PATTERN.test(rawMessage)) {
     return messages.UNKNOWN_ERROR
   }
-  return sanitized
+
+  if (!rawMessage || /^[\s:：,，.。;；()（）\-_/\\]+$/.test(rawMessage)) {
+    return messages.UNKNOWN_ERROR
+  }
+  return rawMessage
 }
 
 export interface IModularResourceBridge {
@@ -349,7 +423,7 @@ export interface IModularResourceBridge {
     profile: 'classic_light' | 'gemma_unified'
     model_paths?: Record<string, string>
     test_tokens?: string[]
-  }) => Promise<{ success: boolean; latency_ms?: number; error?: string }>
+  }) => Promise<{ success: boolean; latency_ms?: number; error?: string; errorCode?: string }>
   getPendingTombstones?: () => Promise<
     Array<{ path: string; registeredAt: string; reason?: string }>
   >

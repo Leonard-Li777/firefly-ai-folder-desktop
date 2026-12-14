@@ -43,6 +43,10 @@ type InstallPhase =
 
 type OfflineImportStage = 'verifying' | 'extracting' | 'committing' | 'completed'
 
+interface PluginSmokeError extends Error {
+  code?: string
+}
+
 interface WelcomeStep5InstallReadyProps {
   selection: WelcomeSelection
   hardware: HardwareProbeResult
@@ -277,7 +281,7 @@ export function WelcomeStep5InstallReady({
         if (!smokeRes?.success) {
           // 携带 errorCode，供 catch 里的 formatPluginErrorMessage 按码表转译大白话；
           // FAST_READY_TIMEOUT 等已知码走统一文案，未知则回退到 error 文本。
-          const smokeErr: any = new Error(
+          const smokeErr: PluginSmokeError = new Error(
             smokeRes?.error || t('引擎启动遇到问题，请尝试重试或切换为极速轻巧引擎')
           )
           if (smokeRes?.errorCode) smokeErr.code = smokeRes.errorCode
@@ -408,7 +412,12 @@ export function WelcomeStep5InstallReady({
       if (modular?.smokeTest) {
         const smokeRes = await modular.smokeTest({ profile })
         if (!smokeRes?.success) {
-          throw new Error(smokeRes?.error || t('离线引擎自检未通过，请确认离线总包文件完整无损'))
+          // 与在线安装对齐：同步透传结构化 errorCode，供 catch 里的 formatPluginErrorMessage 优先按码表转译
+          const smokeErr: PluginSmokeError = new Error(
+            smokeRes?.error || t('离线引擎自检未通过，请确认离线总包文件完整无损')
+          )
+          if (smokeRes?.errorCode) smokeErr.code = smokeRes.errorCode
+          throw smokeErr
         }
       }
 
