@@ -335,7 +335,8 @@ export class AISchemeGenerator {
               'SELECT id, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND (name = ? OR path LIKE ?) LIMIT 1'
             )
             .get(workspaceId, file, `%/${file}`) as
-            { id: number; file_fingerprint: string } | undefined
+            | { id: number; file_fingerprint: string }
+            | undefined
           if (foundRow) {
             fileId = foundRow.id
             fileName = file
@@ -758,28 +759,8 @@ export class AISchemeGenerator {
   }
 
   /**
-   * 估算整理所需的总批次（与后端实际整理上报的 totalSteps 保持一致，不调用 AI 推理）。
-   * 供整理开始前判断是否超过批次告警阈值，避免前端预估（按全部文件数）与实际批次数不一致。
-   * 注意：估算阶段即使 virtualDirectoryId 为 0 也会回填标签文件，以便得到真实的骨架直出预分配数量。
-   */
-  async estimateReorganizeBatches(
-    virtualDirectoryId: number,
-    options: DirectoryReorganizeOptions
-  ): Promise<number> {
-    const { coreEngine } = await import('../../../main/state')
-    if (!coreEngine) throw new Error(t('核心引擎未初始化，请等待初始化完成后再试'))
-
-    const { filesToOrganize } = await this.prepareReorganizeData(virtualDirectoryId, options, true)
-
-    return (coreEngine as any).directoryReorganizeService.estimateReorganizeBatches({
-      ...options,
-      files: filesToOrganize
-    })
-  }
-
-  /**
    * 整理前数据准备：收集待整理文件列表，并按需将文件按标签回填到 selectedTagsTree 的骨架节点上。
-   * @param backfillFiles 是否回填标签文件。正式整理与批次估算需要回填（true），预览模式不应回填（false）
+   * @param backfillFiles 是否回填标签文件。正式整理需要回填（true），预览模式不应回填（false）
    */
   private async prepareReorganizeData(
     virtualDirectoryId: number,

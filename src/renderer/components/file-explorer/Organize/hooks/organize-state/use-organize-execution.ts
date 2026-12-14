@@ -93,11 +93,8 @@ export function useOrganizeExecution({
   const isForceReorganizeRef = useRef(false)
 
   // R-20 双层 getter 硬规则：渲染层禁止 getState().getConfigValue()，
-  // 队列批大小与批次数告警上限统一经 useConfigValue 取活值（config-sync 装载后自动生效）
+  // 队列批大小统一经 useConfigValue 取活值（config-sync 装载后自动生效）
   const queueBatchSize = useConfigValue<number>('QUEUE_BATCH_SIZE') ?? 50
-  const maxBatchWarnLimit = useConfigValue<number>('ORGANIZE_MAX_BATCH_WARN_LIMIT') ?? 20
-
-  const [showBatchLimitConfirm, setShowBatchLimitConfirm] = useState(false)
 
   // 真正的执行整理逻辑
   const executeStartOrganize = useCallback(async () => {
@@ -442,45 +439,6 @@ export function useOrganizeExecution({
       return
     }
 
-    const batchSize = queueBatchSize
-
-    // 优先使用后端估算的批次数（与实际整理上报的 totalSteps 保持一致）。
-    // 此前按全部文件数估算会导致与实际批次数不一致（例如快速整理的骨架直出会先按已有标签预分配文件）。
-    let batchCount = Math.ceil(toOrganizeFiles.map(f => f.id).length / batchSize)
-    const isBlueprintOrPreset =
-      organizeMode === 'identity-blueprint' ||
-      organizeMode === 'workflow-preset' ||
-      organizeMode === 'custom-tree' ||
-      (draft as any)?.source === 'identity-blueprint' ||
-      (draft as any)?.source === 'workflow-preset' ||
-      (draft as any)?.source === 'custom-tree' ||
-      (draft as any)?.source === 'external-ai'
-    if (!isBlueprintOrPreset) {
-      try {
-        const backendTagsTree = convertTreeForBackend(draftTree)
-        const allFiles = collectAllFiles(dimensionGroups, regenerateFiles)
-        const estimated = await window.electronAPI!.virtualDirectory.estimateReorganizeBatches(
-          currentVDir?.id || 0,
-          {
-            workspaceDirectoryPath: currentWorkspaceDirectory.path,
-            mode: organizeMode,
-            selectedFileIds: toOrganizeFiles.map(f => f.id),
-            selectedTagsTree: backendTagsTree,
-            files: allFiles,
-            userInstruction: draft.strategy,
-            allowCreateNew: options.allowCreateNew,
-            batchSize,
-            dimensionInfo: dimensionGroups
-          }
-        )
-        if (typeof estimated === 'number' && estimated > 0) {
-          batchCount = estimated
-        }
-      } catch (e) {
-        logger.error(LogCategory.FILE_ORGANIZATION, '估算整理批次失败，使用本地估算:', e)
-      }
-    }
-
     if (toOrganizeFiles.length > organizeCapacityLimit) {
       logger.warn(
         LogCategory.FILE_ORGANIZATION,
@@ -488,34 +446,17 @@ export function useOrganizeExecution({
       )
     }
 
-    if (batchCount > maxBatchWarnLimit) {
-      setShowBatchLimitConfirm(true)
-      return
-    }
-
     await executeStartOrganize()
   }, [
     currentWorkspaceDirectory,
-    currentVDir?.id,
     draft,
     isGeneratingTree,
     draftTree.length,
-    toOrganizeFiles,
-    options.allowCreateNew,
-    organizeMode,
-    dimensionGroups,
-    regenerateFiles,
+    toOrganizeFiles.length,
     executeStartOrganize,
-    bypassCapacityLimit,
     organizeCapacityLimit,
-    queueBatchSize,
-    maxBatchWarnLimit
+    t
   ])
-
-  const handleSelectFilesToOrganize = useCallback(() => {
-    setShowBatchLimitConfirm(false)
-    navigate('/analyzed-directory', { state: { startInOrganizeMode: true } })
-  }, [navigate])
 
   // ─── 暂停 ─────────────────────────────────────────────────────────────────
   const handlePause = useCallback(async () => {
@@ -924,14 +865,11 @@ export function useOrganizeExecution({
   )
 
   return {
-    showBatchLimitConfirm,
-    setShowBatchLimitConfirm,
     isExecutingRename,
     isSavingTags,
     isTrashingDuplicates,
     executeStartOrganize,
     handleStartOrganize,
-    handleSelectFilesToOrganize,
     handlePause,
     handleResume,
     handleEnd,

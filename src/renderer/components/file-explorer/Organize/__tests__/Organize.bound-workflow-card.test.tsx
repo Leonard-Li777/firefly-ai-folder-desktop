@@ -122,10 +122,7 @@ function buildBaseOrganizeState(overrides: Record<string, any> = {}) {
     resetGuidancePrompt: vi.fn(),
     showEditStrategy: false,
     setShowEditStrategy: vi.fn(),
-    showBatchLimitConfirm: false,
-    setShowBatchLimitConfirm: vi.fn(),
     executeStartOrganize: vi.fn(),
-    handleSelectFilesToOrganize: vi.fn(),
     showStartDropdown: false,
     setShowStartDropdown: vi.fn(),
     showSaveDropdown: false,
@@ -279,7 +276,6 @@ describe('Organize 工作流预置目录树模式卡片展示回归测试', () =
       .mockResolvedValueOnce({ success: true, data: [] })
       .mockResolvedValueOnce({ success: true, data: [mockWorkflow] })
     ;(window as any).electronAPI = { getLocalWorkflows }
-
     ;(useOrganizeState as any).mockReturnValue(
       buildBaseOrganizeState({
         currentWorkspaceDirectory: {
