@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  formatPluginErrorMessage,
-  getPluginErrorMessages
-} from '../plugin-center-store.support'
+import { formatPluginErrorMessage, getPluginErrorMessages } from '../plugin-center-store.support'
 
 const REAL_COREML_ERROR =
   "HTTP 400: Bad Request - Non-zero status code returned while running 6359847062288366224_CoreML_6359847062288366224_0 node. Name:'CoreMLExecutionProvider_6359847062288366224_CoreML_6359847062288366224_0_0' Status Message: coreml_execution_provider.cc:222 operator() Input (video_features) has a dynamic shape ({-1,512}) but the runtime shape ({0,512}) has zero elements. This is not supported by the CoreML EP."
@@ -168,6 +165,15 @@ describe('plugin-center-store.support / formatPluginErrorMessage 四级零黑话
         expect(() => formatPluginErrorMessage(msg)).not.toThrow()
         expect(formatPluginErrorMessage(msg)).toBe(msg)
       }
+    })
+
+    it('负向用例：经 Electron IPC 包装的正常中文业务提示剥离前缀后原样保留，不被误劫持为自检失败', () => {
+      const ipcChineseBusinessErr = new Error(
+        "Error invoking remote method 'modular-resource:import-offline-package': Error: 所选离线包版本不兼容，请下载最新版"
+      )
+      expect(formatPluginErrorMessage(ipcChineseBusinessErr)).toBe(
+        '所选离线包版本不兼容，请下载最新版'
+      )
     })
   })
 })
