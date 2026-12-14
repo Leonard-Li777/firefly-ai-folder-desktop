@@ -500,6 +500,302 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     ticket: 'B2-09 / #200',
     reason: '拆分锁后在应用启动对账阶段一次性扫描并清理 downloadsTmpDir 残留的崩溃孤儿临时文件',
     removalCondition: '当启动对账清理改为后台异步 fs.promises 扫描时移除'
+  },
+  // ── #262: 同步 I/O 棘轮基线收口（崩溃哨兵 / 启动兼容对账 / 事务暂存 / better-sqlite3 DAO） ──
+  {
+    file: 'apps/desktop/src/electron/main/quit-coordinator.ts',
+    function: '<anonymous>',
+    ticket: '#262',
+    reason:
+      '应用退出协调阶段同步清理数据库脏退出哨兵文件（clearSessionSentinelsSync），事件循环即将结束无法异步',
+    removalCondition: '仅当数据库脏退出检测不再依赖本地哨兵文件时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'initSessionSentinelsOnStartup',
+    ticket: '#262',
+    reason: '启动最早期同步检查并初始化数据库会话哨兵与上次崩溃痕迹（先于主窗口与数据库建连）',
+    removalCondition: '仅当启动崩溃哨兵机制改造为独立守护进程时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'clearSessionSentinelsSync',
+    ticket: '#262',
+    reason: '正常退出钩子中同步清除会话哨兵，防止下一次启动误判为异常崩溃',
+    removalCondition: '仅当数据库脏退出检测不再依赖本地哨兵文件时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'removeCheckingSentinelSync',
+    ticket: '#262',
+    reason: '数据库完整性检查完成后同步移除 checking 哨兵文件',
+    removalCondition: '当完整性检查收尾改造为异步清理且不影响崩溃恢复状态机时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'normalizeCanonicalDbPath',
+    ticket: '#262',
+    reason: '启动阶段同步规范化数据库物理路径（realpathSync）以保证哨兵键跨符号链接一致',
+    removalCondition: '当启动哨兵初始化整体异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: '<anonymous>',
+    ticket: '#262',
+    reason: '崩溃哨兵检测回调与恢复分支中同步清理 checking 哨兵文件（removeCheckingSentinelSync）',
+    removalCondition: '当回调抽离为具名异步清理流程时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'readAndBumpCorruptRelaunchCount',
+    ticket: '#262',
+    reason: '启动阶段同步读写损坏重启计数文件，防止损坏数据库触发无限重启循环',
+    removalCondition: '当启动崩溃计数改为独立存储或异步初始化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dirty-exit-sentinel.ts',
+    function: 'executeConfirmAndQuarantineCorruptDb',
+    ticket: '#262',
+    reason: '确认并隔离损坏数据库前同步清理会话哨兵（clearSessionSentinelsSync）',
+    removalCondition: '仅当损坏库隔离不再依赖本地哨兵文件时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/fts-body-upgrade.ts',
+    function: 'getFreeBytesForPath',
+    ticket: '#262',
+    reason: 'FTS 升级前一次性同步检测目标卷可用空间（statfsSync），确保 VACUUM 磁盘余量安全',
+    removalCondition: '当 FTS 升级前置磁盘检测切换为 fs.promises.statfs 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/fts-body-upgrade.ts',
+    function: 'runPhaseBVacuum',
+    ticket: '#262',
+    reason: 'FTS 升级 Phase B 执行 VACUUM 前同步读取数据库文件大小用于空间校验与进度记录',
+    removalCondition: '当 Phase B 前置文件大小读取改为 fs.promises.stat 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'computeOmniBinaryDigest',
+    ticket: '#262',
+    reason: '启动兼容对账阶段一次性扫描 Omni 二进制目录计算摘要指纹',
+    removalCondition: '当启动兼容对账指纹计算迁移至后台 Worker/异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'computeFileHeader178Sha256',
+    ticket: '#262',
+    reason: '启动兼容对账阶段同步读取文件头 178 字节计算快速 SHA-256 指纹',
+    removalCondition: '当启动兼容对账指纹计算迁移至异步 fs.promises.open 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'computeResourceCompatFingerprint',
+    ticket: '#262',
+    reason: '启动兼容对账阶段同步检测资源目录存在性与元信息以计算兼容指纹',
+    removalCondition: '当启动兼容对账指纹计算迁移至异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'walk',
+    ticket: '#262',
+    reason: '启动兼容对账阶段递归扫描插件资源目录清单与关键清单文件',
+    removalCondition: '当兼容指纹目录遍历迁移至异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'readDesktopCompatSnapshot',
+    ticket: '#262',
+    reason: '启动兼容对账阶段同步读取上次落盘的兼容快照 JSON',
+    removalCondition: '当兼容快照读写迁移至异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'writeDesktopCompatSnapshotAtomic',
+    ticket: '#262',
+    reason: '兼容快照通过 tmp + fsyncSync + renameSync 原子落盘，避免崩溃导致快照半写损坏',
+    removalCondition: '当原子落盘辅助迁移至异步 FileHandle.sync + rename 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'recoverPendingApplyDirectories',
+    ticket: '#262',
+    reason: '启动对账阶段检查 pending-apply 暂存目录存在性以恢复中断的插件升级事务',
+    removalCondition: '当 pending-apply 启动恢复整体异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'runInsideLock',
+    ticket: '#262',
+    reason: '启动兼容对账锁内同步完成 pending-apply 恢复、无效目录清理与状态落盘以防竞态',
+    removalCondition: '当锁内文件操作全面迁移至异步 fs.promises 且保持锁语义等价时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'runStartupCompatCheck',
+    ticket: '#262',
+    reason: '启动兼容检查入口检测 Omni 二进制存在性决定是否进入预检流程',
+    removalCondition: '当启动兼容检查入口改为异步 fs.promises.access 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'writeCorrupt',
+    ticket: '#262',
+    reason: '兼容对账发现损坏插件时同步检查目录状态并标记损坏',
+    removalCondition: '当损坏标记流程迁移至异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: '<anonymous>',
+    ticket: '#262',
+    reason: '兼容对账事务回调中同步检查并清理失效暂存目录',
+    removalCondition: '当对账事务回调抽离为具名异步函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/compat-reconcile-coordinator.ts',
+    function: 'runStartupAutoUpgradeQueue',
+    ticket: '#262',
+    reason: '启动自动升级队列收尾阶段同步清理已废弃的旧暂存目录',
+    removalCondition: '当启动自动升级队列清理改为异步 fs.promises.rm 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-reconcile.ts',
+    function: 'checkPhysicalDirValid',
+    ticket: '#262',
+    reason: '启动对账阶段同步校验插件物理目录完整性与必需文件组（checkRequiredFileGroupsSync）',
+    removalCondition: '当物理目录校验迁移至异步 fs.promises 且保持启动对账时序时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-reconcile.ts',
+    function: '<anonymous>',
+    ticket: '#262',
+    reason:
+      '启动对账锁内回调同步查询 better-sqlite3 DAO（listAllSync/findResourcesByModuleSync）并核对磁盘清单',
+    removalCondition: '当启动对账回调具名化且磁盘核对改为异步时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/preflight-batch-client.ts',
+    function: 'probeBinarySupportsPreflightBatch',
+    ticket: '#262',
+    reason: '启动兼容预检前同步探测 Omni 二进制存在性与文件信息',
+    removalCondition: '当二进制能力探测改为异步 fs.promises.stat 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/preflight-batch-client.ts',
+    function: 'push',
+    ticket: '#262',
+    reason: '预检批量请求组装阶段同步检查待检插件目录是否存在',
+    removalCondition: '当预检批量组装改为异步并发检查时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/preflight-batch-client.ts',
+    function: 'assertItemsWithinPluginsRoot',
+    ticket: '#262',
+    reason:
+      '预检安全边界同步通过 realpathSync 校验所有待检路径严格位于 plugins 根目录内（防路径穿越）',
+    removalCondition: '当路径边界校验改为异步 fs.promises.realpath 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/preflight-batch-client.ts',
+    function: 'runSinglePreflightAttempt',
+    ticket: '#262',
+    reason: '单次预检拉起子进程前同步校验可执行文件路径存在性',
+    removalCondition: '当预检执行前校验改为异步 fs.promises.access 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/auto-update-multi-socket-executor.ts',
+    function: 'cleanupPartialArtifacts',
+    ticket: '#262',
+    reason: '多连接更新下载失败或取消时同步清理残余临时分片文件',
+    removalCondition: '当取消清理路径改造为异步 fs.promises.unlink 并确保退出前完成时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-installer.ts',
+    function: 'mrInstallerDownloadResourceToStaging',
+    ticket: '#262',
+    reason:
+      '兼容升级下载至暂存区流程中同步查询 better-sqlite3 DAO（findByIdSync/listAllSync/findResourcesByModuleSync）并准备/清理 staging 目录',
+    removalCondition: '当 staging 目录准备与清理迁移至异步 fs.promises 队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-state-executor.ts',
+    function: 'mrStateExecuteUpdateModuleState',
+    ticket: '#262',
+    reason:
+      '模块状态切换事务内调用 better-sqlite3 同步 DAO（updateUserConfigSync/activateExclusiveModuleSync/flipEpochSync 等）保证 SQLite 事务原子性',
+    removalCondition: '仅当 SQLite 访问层迁离 better-sqlite3 同步事务模型时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/auto-update-service.ts',
+    function: 'quitAndInstall',
+    ticket: '#262',
+    reason:
+      '应用更新重启安装前同步清理数据库会话哨兵（clearSessionSentinelsSync），避免更新重启被误判为崩溃',
+    removalCondition: '仅当自动更新退出路径不再依赖本地哨兵文件时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-core.ts',
+    function: 'resolveResourceDir',
+    ticket: '#262',
+    reason: '同步调用 better-sqlite3 DAO（findByIdSync）解析已安装资源目录',
+    removalCondition: '仅当资源元数据查询改为异步 DAO 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-core.ts',
+    function: 'commitDbFn',
+    ticket: '#262',
+    reason:
+      '插件目录事务提交回调中同步调用 better-sqlite3 DAO（findByIdSync/markVerifiedSync）更新已校验状态',
+    removalCondition: '仅当事务提交回调与 SQLite 层改为异步模型时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/modular-resource-service-core.ts',
+    function: 'getModuleCompatStatus',
+    ticket: '#262',
+    reason: '同步调用 better-sqlite3 DAO（findResourcesByModuleSync）读取模块兼容性状态',
+    removalCondition: '仅当兼容状态查询改为异步 DAO 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts',
+    function: '<anonymous>',
+    ticket: '#262',
+    reason: '启动阶段同步探测 Omni 二进制候选路径存在性与文件状态（existsSync/statSync）',
+    removalCondition: '当二进制探测回调具名化并切换为异步 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/visual-vocab-txn.ts',
+    function: 'verifyStagedVisualVocabDir',
+    ticket: '#262',
+    reason: '插件事务提交前同步校验暂存目录结构、必需文件与 SHA-256 摘要（computeFileSha256Sync）',
+    removalCondition: '当暂存目录完整性校验迁移至后台异步校验管道时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/visual-vocab-txn.ts',
+    function: 'stagePendingApplyDirectory',
+    ticket: '#262',
+    reason:
+      '通过 tmp + fsyncSync + renameSync 原子写入 pending-apply 暂存目录与元数据，防止更新中途掉电损坏',
+    removalCondition: '当 pending-apply 原子落盘迁移至异步 FileHandle.sync + rename 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/visual-vocab-txn.ts',
+    function: 'readPendingApplyMeta',
+    ticket: '#262',
+    reason: '启动恢复阶段同步读取 pending-apply 元数据文件',
+    removalCondition: '当 pending-apply 启动恢复流程整体异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/visual-vocab-txn.ts',
+    function: 'discardPendingApplyDir',
+    ticket: '#262',
+    reason: '回滚或放弃待应用更新时同步清理 pending-apply 暂存目录',
+    removalCondition: '当暂存目录清理迁移至异步 fs.promises.rm 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/visual-vocab-txn.ts',
+    function: 'commitPluginDirectoryWithTxn',
+    ticket: '#262',
+    reason: '插件目录原子替换事务内同步写入/清理事务日志与目录交换，保障崩溃可恢复性',
+    removalCondition: '当插件目录原子事务引擎整体迁移至异步事务队列时移除'
   }
 ]
 
