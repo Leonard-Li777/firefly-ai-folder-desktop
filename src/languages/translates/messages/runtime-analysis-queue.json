@@ -882,5 +882,50 @@
       "pt-PT": "248d84e8",
       "ru-RU": "9e6796a1"
     }
+  },
+  "高频画面标签": {
+    "en-US": "High-frequency visual tags",
+    "es-ES": "Etiquetas visuales frecuentes",
+    "ar-EG": "الوسوم البصرية عالية التكرار",
+    "pt-PT": "Etiquetas visuais frequentes",
+    "ru-RU": "Частые визуальные теги",
+    "ja-JP": "高頻出の映像タグ",
+    "de-DE": "Häufige visuelle Tags",
+    "fr-FR": "Étiquettes visuelles fréquentes",
+    "ko-KR": "고빈도 화면 태그",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-timeline-context.ts"
+    ],
+    "$id": 41148
+  },
+  "关键时段": {
+    "en-US": "Key segments",
+    "es-ES": "Segmentos clave",
+    "ar-EG": "المقاطع الرئيسية",
+    "pt-PT": "Segmentos-chave",
+    "ru-RU": "Ключевые фрагменты",
+    "ja-JP": "主要シーン区間",
+    "de-DE": "Schlüsselabschnitte",
+    "fr-FR": "Séquences clés",
+    "ko-KR": "주요 구간",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-timeline-context.ts"
+    ],
+    "$id": 41149
+  },
+  "视频画面包含：{tags}": {
+    "en-US": "Video visuals include: {tags}",
+    "es-ES": "El vídeo muestra: {tags}",
+    "ar-EG": "تتضمن مشاهد الفيديو: {tags}",
+    "pt-PT": "As cenas do vídeo incluem: {tags}",
+    "ru-RU": "В кадрах видео присутствует: {tags}",
+    "ja-JP": "動画の映像内容：{tags}",
+    "de-DE": "Videoinhalte umfassen: {tags}",
+    "fr-FR": "Les images de la vidéo incluent : {tags}",
+    "ko-KR": "동영상 화면 포함 내용: {tags}",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-enrichment-aggregator.ts"
+    ],
+    "$id": 41150
   }
 }

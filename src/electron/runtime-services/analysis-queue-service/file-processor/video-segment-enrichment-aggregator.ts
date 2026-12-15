@@ -8,18 +8,27 @@ import {
 } from '@firefly/shared'
 import {
   TagReconciliationArbiter,
+  isPlaceholderOrHashFileName,
   normalizeAndAssertPipelineTagInput,
   preResolveControlledCandidates,
   resolveControlledTagCode,
   type NormalizedPipelineTagInput,
   type PipelineTagInput
 } from '@firefly/core-engine'
+import { t } from '@app/languages'
 import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
 import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
 import {
   mergePerceptionIntoContentMeta,
   readPerceptionFromContentMeta
 } from '../../../utils/exif-sanitizer'
+import {
+  buildVideoTimelineNamingEvidence,
+  isExcludedVideoNamingCode,
+  meetsVideoVisualEvidenceThreshold,
+  pruneAncestorTimelineTags,
+  synthesizeVideoCoreNameFromTags
+} from './video-timeline-context'
 
 export interface VideoSegmentEnrichmentInput {
   db: any
@@ -37,6 +46,7 @@ export interface VideoSegmentEnrichmentResult {
   allTargetSegmentsCompleted: boolean
   tagsAdded: string[]
   descriptionEnriched: boolean
+  smartNameBackfilled?: boolean
   stage34Triggered: false
 }
 
@@ -224,7 +234,16 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
     return emptyResult
   }
 
-  let fileRow: { description?: string | null } | undefined
+  let fileRow:
+    | {
+        description?: string | null
+        smart_name?: string | null
+        raw_smart_name?: string | null
+        smart_name_source?: string | null
+        smart_name_template_source?: string | null
+        extension?: string | null
+      }
+    | undefined
   let contentRow: { meta?: unknown } | undefined
   let segmentRows: Array<{
     segment_index?: number
@@ -233,7 +252,9 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
   }> = []
 
   try {
-    const fileStmt = db.prepare('SELECT description FROM files WHERE file_fingerprint = ?')
+    const fileStmt = db.prepare(
+      'SELECT description, smart_name, raw_smart_name, smart_name_source, smart_name_template_source, extension FROM files WHERE file_fingerprint = ?'
+    )
     const contentStmt = db.prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?')
     const segStmt = db.prepare(
       'SELECT segment_index, status, start_pts_sec FROM file_video_segments WHERE file_fingerprint = ?'
@@ -245,7 +266,16 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
     ) {
       return emptyResult
     }
-    fileRow = fileStmt.get(fileFingerprint) as { description?: string | null } | undefined
+    fileRow = fileStmt.get(fileFingerprint) as
+      | {
+          description?: string | null
+          smart_name?: string | null
+          raw_smart_name?: string | null
+          smart_name_source?: string | null
+          smart_name_template_source?: string | null
+          extension?: string | null
+        }
+      | undefined
     contentRow = contentStmt.get(fileFingerprint) as { meta?: unknown } | undefined
     segmentRows =
       (segStmt.all(fileFingerprint) as Array<{
@@ -296,11 +326,229 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
         )
       : segmentRows
 
+  const completedTargetSegments = targetSegments.filter(row => row.status === 'completed')
+  const hasPendingOrProcessingTarget = targetSegments.some(
+    row => row.status === 'pending' || row.status === 'processing'
+  )
+  // 终态判定（§3.2.4）：目标范围内无 pending/processing 分段且至少有 1 个 completed 分段
+  const allTargetSegmentsTerminal =
+    targetSegments.length > 0 &&
+    !hasPendingOrProcessingTarget &&
+    completedTargetSegments.length >= 1
   const allTargetSegmentsCompleted =
     targetSegments.length > 1 && targetSegments.every(row => row.status === 'completed')
 
   let tagsAdded: string[] = []
   let descriptionEnriched = false
+  let smartNameBackfilled = false
+  let optimisticLockConflicted = false
+
+  // §3.2.4 Backfill 确定性无名补位（双列主权 + 占位名守卫 + 单语句对称乐观锁）
+  if (allTargetSegmentsTerminal) {
+    const expectedPrevSource = fileRow.smart_name_source ?? ''
+    const expectedPrevRaw = fileRow.raw_smart_name ?? ''
+    const rawSource = fileRow.smart_name_source ?? null
+    const rawTemplateSource = fileRow.smart_name_template_source ?? null
+    const rawSmartNameTrimmed = (fileRow.raw_smart_name ?? '').trim()
+    const smartNameTrimmed = (fileRow.smart_name ?? '').trim()
+
+    const isSovereigntyProtected =
+      rawSource === 'user' || rawSource === 'ai' || rawTemplateSource === 'user'
+
+    const isEligibleForNameBackfill =
+      !isSovereigntyProtected &&
+      ((rawSource == null &&
+        (rawSmartNameTrimmed
+          ? isPlaceholderOrHashFileName(rawSmartNameTrimmed)
+          : !smartNameTrimmed || isPlaceholderOrHashFileName(smartNameTrimmed))) ||
+        (rawSource === 'machine' &&
+          ((!rawSmartNameTrimmed && !smartNameTrimmed) ||
+            (Boolean(rawSmartNameTrimmed) && isPlaceholderOrHashFileName(rawSmartNameTrimmed)) ||
+            (Boolean(smartNameTrimmed) && isPlaceholderOrHashFileName(smartNameTrimmed)))))
+
+    if (isEligibleForNameBackfill) {
+      const completedIndices = new Set<number>(
+        completedTargetSegments
+          .map(row => row.segment_index)
+          .filter((idx): idx is number => typeof idx === 'number' && Number.isFinite(idx))
+      )
+
+      // 合并时间轴切片证据（file_video_chunks）与已完成分段暂存信号（backfill_segment_signals）
+      const timelineEvidence = buildVideoTimelineNamingEvidence({
+        db,
+        fileFingerprint,
+        language
+      })
+
+      type BackfillTagCandidate = {
+        code: string
+        displayName: string
+        meanConf: number
+        sliceHits: number
+        rankingScore: number
+        viaParentCode?: string
+        parentCodes?: string[]
+      }
+
+      const mergedByCode = new Map<string, BackfillTagCandidate>()
+      for (const item of timelineEvidence.topTags) {
+        if (isExcludedVideoNamingCode(item.code)) continue
+        mergedByCode.set(item.code, {
+          code: item.code,
+          displayName: item.displayName,
+          meanConf: item.meanConf,
+          sliceHits: item.sliceHits,
+          rankingScore: item.rankingScore
+        })
+      }
+
+      // 仅从已完成分段提取暂存视觉标签，绝不推断失败分段
+      const stagedAgg = new Map<
+        string,
+        {
+          code: string
+          fallbackName: string
+          confSum: number
+          sliceHits: number
+          viaParentCode?: string
+          parentCodes?: string[]
+        }
+      >()
+      for (const sig of Object.values(stagedSignals)) {
+        if (!sig || typeof sig !== 'object') continue
+        if (completedIndices.size > 0 && !completedIndices.has(sig.segmentIndex)) continue
+        if (!Array.isArray(sig.tags)) continue
+        const seenInSeg = new Map<string, StagedSegmentTag>()
+        for (const tag of sig.tags) {
+          if (!tag?.code) continue
+          const code = tag.code.trim().toLowerCase()
+          if (isExcludedVideoNamingCode(code, tag.viaParentCode, tag.parentCodes)) continue
+          if (!Number.isFinite(tag.confidence) || tag.confidence < 0.5 || tag.confidence > 1) {
+            continue
+          }
+          const prev = seenInSeg.get(code)
+          if (!prev || tag.confidence > prev.confidence) {
+            seenInSeg.set(code, tag)
+          }
+        }
+        for (const [code, tag] of seenInSeg.entries()) {
+          const acc = stagedAgg.get(code)
+          if (!acc) {
+            stagedAgg.set(code, {
+              code,
+              fallbackName: tag.tagName,
+              confSum: tag.confidence,
+              sliceHits: 1,
+              viaParentCode: tag.viaParentCode,
+              parentCodes: tag.parentCodes
+            })
+          } else {
+            acc.confSum += tag.confidence
+            acc.sliceHits += 1
+            if (tag.viaParentCode && !acc.viaParentCode) acc.viaParentCode = tag.viaParentCode
+            if (tag.parentCodes && tag.parentCodes.length > 0 && !acc.parentCodes) {
+              acc.parentCodes = tag.parentCodes
+            }
+          }
+        }
+      }
+
+      if (stagedAgg.size > 0) {
+        const denom = Math.max(1, completedTargetSegments.length)
+        const stagedCodes = Array.from(stagedAgg.keys())
+        const ssotMap = resolveTagDisplayNamesSSOT(db, stagedCodes, language)
+        for (const acc of stagedAgg.values()) {
+          const meanConf = acc.confSum / acc.sliceHits
+          const rankingScore = meanConf * Math.sqrt(Math.min(1, acc.sliceHits / denom))
+          const ssotName = ssotMap[acc.code]
+          if (!ssotName || ssotName === acc.code) continue
+          const displayName = ssotName
+          const existing = mergedByCode.get(acc.code)
+          if (!existing || rankingScore > existing.rankingScore) {
+            mergedByCode.set(acc.code, {
+              code: acc.code,
+              displayName,
+              meanConf,
+              sliceHits: acc.sliceHits,
+              rankingScore,
+              viaParentCode: acc.viaParentCode,
+              parentCodes: acc.parentCodes
+            })
+          }
+        }
+      }
+
+      const prunedCandidates = pruneAncestorTimelineTags(Array.from(mergedByCode.values())).sort(
+        (a, b) => {
+          const scoreDiff = Math.round(b.rankingScore * 10000) - Math.round(a.rankingScore * 10000)
+          if (scoreDiff !== 0) return scoreDiff
+          if (b.sliceHits !== a.sliceHits) return b.sliceHits - a.sliceHits
+          const meanDiff = Math.round(b.meanConf * 10000) - Math.round(a.meanConf * 10000)
+          if (meanDiff !== 0) return meanDiff
+          return a.code < b.code ? -1 : a.code > b.code ? 1 : 0
+        }
+      )
+
+      if (meetsVideoVisualEvidenceThreshold(prunedCandidates)) {
+        const displayNames = prunedCandidates.map(item => item.displayName)
+        const coreName = synthesizeVideoCoreNameFromTags(displayNames, language)
+        if (coreName) {
+          const rawExt = (fileRow.extension ?? '').trim()
+          const dotExt = rawExt ? (rawExt.startsWith('.') ? rawExt : `.${rawExt}`) : ''
+          const finalName =
+            dotExt && !coreName.toLowerCase().endsWith(dotExt.toLowerCase())
+              ? `${coreName}${dotExt}`
+              : coreName
+          const summaryTags = displayNames.slice(0, MAX_DESCRIPTION_ENRICH_TAGS).join(' / ')
+          const backfillDescription = t('视频画面包含：{tags}', { tags: summaryTags }).slice(
+            0,
+            MAX_DESCRIPTION_TOTAL_LENGTH
+          )
+
+          try {
+            const updRes = db
+              .prepare(
+                `UPDATE files
+                 SET raw_smart_name = ?,
+                     smart_name = ?,
+                     smart_name_source = 'machine',
+                     description = CASE WHEN COALESCE(TRIM(description), '') = '' THEN ? ELSE description END,
+                     pinyin_state = 0,
+                     modified_at = CURRENT_TIMESTAMP
+                 WHERE file_fingerprint = ?
+                   AND COALESCE(smart_name_source, '') = ?
+                   AND COALESCE(raw_smart_name, '') = ?
+                   AND COALESCE(smart_name_template_source, '') != 'user'`
+              )
+              .run(
+                coreName,
+                finalName,
+                backfillDescription,
+                fileFingerprint,
+                expectedPrevSource,
+                expectedPrevRaw
+              )
+
+            if (updRes && updRes.changes > 0) {
+              smartNameBackfilled = true
+              if (!(fileRow.description || '').trim()) {
+                descriptionEnriched = true
+                fileRow.description = backfillDescription
+              }
+            } else {
+              optimisticLockConflicted = true
+            }
+          } catch (err) {
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[视频补全无名补位] 原子更新 files.smart_name 失败 (file=${fileFingerprint}):`,
+              err
+            )
+          }
+        }
+      }
+    }
+  }
 
   if (allTargetSegmentsCompleted) {
     const allStaged = Object.values(stagedSignals)
@@ -493,7 +741,12 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
         : {}
     const highlightTerms = Array.from(new Set([...tagsAdded, ...Array.from(keywordPool)]))
 
-    if (!prevEnrichment.descriptionEnriched && highlightTerms.length > 0) {
+    if (
+      !prevEnrichment.descriptionEnriched &&
+      !descriptionEnriched &&
+      !optimisticLockConflicted &&
+      highlightTerms.length > 0
+    ) {
       const nextDesc = buildIncrementalDescription(fileRow.description, highlightTerms, language)
       if (nextDesc && nextDesc !== (fileRow.description || '').trim()) {
         try {
@@ -519,14 +772,15 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
       addedTags: tagsAdded,
       enrichedKeywords: Array.from(keywordPool).slice(0, MAX_STAGED_KEYWORDS_PER_SEGMENT),
       descriptionEnriched: Boolean(prevEnrichment.descriptionEnriched || descriptionEnriched),
+      smartNameBackfilled,
       stage34Triggered: false,
       stage34DecisionReason: 'zero_llm_waste_policy'
     }
     perceptionUpdated = true
+  }
 
-    if (tagsAdded.length > 0 || descriptionEnriched) {
-      input.queueFtsSync?.(fileFingerprint)
-    }
+  if (tagsAdded.length > 0 || descriptionEnriched || smartNameBackfilled) {
+    input.queueFtsSync?.(fileFingerprint)
   }
 
   if (perceptionUpdated) {
@@ -554,6 +808,7 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
     allTargetSegmentsCompleted,
     tagsAdded,
     descriptionEnriched,
+    smartNameBackfilled,
     stage34Triggered: false
   }
 }

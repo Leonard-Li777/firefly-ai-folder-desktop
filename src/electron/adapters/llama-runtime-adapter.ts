@@ -4,7 +4,7 @@ import { t } from '@app/languages'
  * 将 Llama 服务器 API 适配到核心引擎
  */
 
-import { ILlamaRuntimeAdapter } from '@firefly/core-engine'
+import { ILlamaRuntimeAdapter, VisualInputUnusableError } from '@firefly/core-engine'
 import { llamaServerService } from '@firefly/electron-llamaIndex-service'
 import { modelCapabilityDetector } from '../runtime-services/llama'
 // PRD-0044：SELECTED_MODEL_ID 配置键删除，当前模型身份改读萤核AI引擎桥接快照
@@ -18,6 +18,44 @@ import fs from 'node:fs'
  */
 export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
   /**
+   * 前置视觉输入可用性预检（§3.2.3）：
+   * - 校验图像可解码与有效尺寸；
+   * - 对含 Alpha 的透明图先以白底 flatten，仅检查 RGB 可见 3 通道的方差（stdev）；
+   * - 当 max(R/G/B stdev) < 3 时判定为纯黑/纯白淡入/纯色退化帧，避免误杀暗夜景含主体图。
+   */
+  async prepareVisualInput(imagePath: string): Promise<{ usable: boolean; reason?: string }> {
+    if (!imagePath || !imagePath.trim()) {
+      return { usable: false, reason: 'empty_path' }
+    }
+    try {
+      const metadata = await sharp(imagePath).metadata()
+      if (!metadata.width || !metadata.height) {
+        return { usable: false, reason: 'invalid_dimensions' }
+      }
+      const pipeline = metadata.hasAlpha
+        ? sharp(imagePath).flatten({ background: '#ffffff' })
+        : sharp(imagePath)
+      const stats = await pipeline.stats()
+      const visibleChannels = stats.channels.slice(0, 3)
+      if (visibleChannels.length === 0) {
+        return { usable: false, reason: 'no_channels' }
+      }
+      const maxStdev = Math.max(
+        ...visibleChannels.map(ch =>
+          typeof ch?.stdev === 'number' && Number.isFinite(ch.stdev) ? ch.stdev : 0
+        )
+      )
+      if (maxStdev < 3) {
+        return { usable: false, reason: 'degenerate_uniform_frame' }
+      }
+      return { usable: true }
+    } catch (err) {
+      logger.warn(LogCategory.AI_SERVICE, '[AI多模态] 视觉输入预检失败:', err)
+      return { usable: false, reason: 'decode_failed' }
+    }
+  }
+
+  /**
    * 统一推理接口
    */
   async inference(request: {
@@ -25,6 +63,7 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
     temperature?: number
     maxTokens?: number
     filePath?: string
+    visualInputKind?: 'none' | 'image' | 'video_cover'
     response_format?: { type: 'json_object' | 'text' }
     json_schema?: any // JSON Schema 约束
     messages?: Array<{
@@ -58,73 +97,114 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
         }
       }
 
-      // 如果有 filePath 且为图片，则根据 ADR-0007 要求处理尺寸
+      // 如果有 filePath 且为图片或视频封面，则根据 ADR-0007 与 §3.2.3 要求处理尺寸及格式
+      const isVideoCover = request.visualInputKind === 'video_cover'
+      const shouldAttachVisual = Boolean(
+        request.visualInputKind !== 'none' &&
+        request.filePath &&
+        (isVideoCover || isCategory(request.filePath, FileCategory.IMAGE))
+      )
       let imageBuffer: Buffer | null = null
       let imageMimeType = 'image/jpeg'
-      if (request.filePath && isCategory(request.filePath, FileCategory.IMAGE)) {
-        try {
-          const metadata = await sharp(request.filePath).metadata()
-          if (metadata.format) {
-            imageMimeType = `image/${metadata.format}`
-          }
-          if (metadata.width && metadata.width > 500) {
-            imageBuffer = await sharp(request.filePath)
-              .resize(500, null, { withoutEnlargement: true })
-              .toBuffer()
-            logger.info(
-              LogCategory.AI_SERVICE,
-              `[AI多模态] 图片宽度 > 500px (${metadata.width}px)，已临时 resize 到 500px`
+      if (shouldAttachVisual && request.filePath) {
+        if (isVideoCover) {
+          try {
+            const metadata = await sharp(request.filePath).metadata()
+            const fmt = (metadata.format || '').toLowerCase()
+            const needsJpegTranscode = fmt !== 'jpeg' && fmt !== 'jpg' && fmt !== 'png'
+            if (needsJpegTranscode) {
+              let pipeline = sharp(request.filePath)
+              if (metadata.width && metadata.width > 500) {
+                pipeline = pipeline.resize(500, null, { withoutEnlargement: true })
+              }
+              imageBuffer = await pipeline
+                .flatten({ background: '#ffffff' })
+                .jpeg({ quality: 85 })
+                .toBuffer()
+              imageMimeType = 'image/jpeg'
+            } else {
+              imageMimeType = fmt === 'png' ? 'image/png' : 'image/jpeg'
+              if (metadata.width && metadata.width > 500) {
+                imageBuffer = await sharp(request.filePath)
+                  .resize(500, null, { withoutEnlargement: true })
+                  .toBuffer()
+              } else {
+                imageBuffer = await fs.promises.readFile(request.filePath)
+              }
+            }
+          } catch (err) {
+            logger.warn(LogCategory.AI_SERVICE, '[AI多模态] 视频封面内存转码/读取失败:', err)
+            throw new VisualInputUnusableError(
+              'video_cover_transcode_failed',
+              err instanceof Error ? err.message : String(err)
             )
           }
-        } catch (err) {
-          logger.warn(LogCategory.AI_SERVICE, '[AI多模态] 图片尺寸检查/缩放失败，使用原图:', err)
+        } else {
+          try {
+            const metadata = await sharp(request.filePath).metadata()
+            if (metadata.format) {
+              imageMimeType = `image/${metadata.format}`
+            }
+            if (metadata.width && metadata.width > 500) {
+              imageBuffer = await sharp(request.filePath)
+                .resize(500, null, { withoutEnlargement: true })
+                .toBuffer()
+              logger.info(
+                LogCategory.AI_SERVICE,
+                `[AI多模态] 图片宽度 > 500px (${metadata.width}px)，已临时 resize 到 500px`
+              )
+            }
+          } catch (err) {
+            logger.warn(LogCategory.AI_SERVICE, '[AI多模态] 图片尺寸检查/缩放失败，使用原图:', err)
+          }
         }
       }
 
       // 转换消息格式
-      const messages = request.messages?.map(msg => {
-        if (typeof msg.content === 'string') {
-          return {
-            role: msg.role,
-            content: msg.content
-          }
-        } else {
-          // 处理多模态内容
-          const multimodalContents: any[] = []
-          msg.content.forEach(item => {
-            if (item.type === 'text' && item.text) {
-              multimodalContents.push({
-                type: 'text',
-                data: item.text
-              })
-            } else if (item.image_url) {
-              // 如果已有缩放后的 buffer，则替换原本的 image_url (如有)
-              // 注意：此处假设 item.image_url 如果存在，可能是原本的文件路径或 base64
-              // 但 ADR 要求在 inference 前检查尺寸，如果是图片且 > 600px 则 resize。
-              // 如果 llamaServerService 支持直接传 buffer，这里可以优化。
-              // 如果 item.image_url 是路径，这里可以用 base64 替换它以确保使用了 resize 后的数据。
-              if (imageBuffer) {
-                multimodalContents.push({
-                  type: 'image',
-                  data: `data:${imageMimeType};base64,${imageBuffer.toString('base64')}`
-                })
-              } else {
-                multimodalContents.push({
-                  type: 'image',
-                  data: item.image_url
-                })
-              }
+      const messages =
+        request.messages?.map(msg => {
+          if (typeof msg.content === 'string') {
+            return {
+              role: msg.role,
+              content: msg.content
             }
-          })
-          return {
-            role: msg.role,
-            content: multimodalContents
+          } else {
+            // 处理多模态内容
+            const multimodalContents: any[] = []
+            msg.content.forEach(item => {
+              if (item.type === 'text' && item.text) {
+                multimodalContents.push({
+                  type: 'text',
+                  data: item.text
+                })
+              } else if (item.image_url) {
+                // 如果已有缩放后的 buffer，则替换原本的 image_url (如有)
+                // 注意：此处假设 item.image_url 如果存在，可能是原本的文件路径或 base64
+                // 但 ADR 要求在 inference 前检查尺寸，如果是图片且 > 600px 则 resize。
+                // 如果 llamaServerService 支持直接传 buffer，这里可以优化。
+                // 如果 item.image_url 是路径，这里可以用 base64 替换它以确保使用了 resize 后的数据。
+                if (imageBuffer) {
+                  multimodalContents.push({
+                    type: 'image',
+                    data: `data:${imageMimeType};base64,${imageBuffer.toString('base64')}`
+                  })
+                } else {
+                  multimodalContents.push({
+                    type: 'image',
+                    data: item.image_url
+                  })
+                }
+              }
+            })
+            return {
+              role: msg.role,
+              content: multimodalContents
+            }
           }
-        }
-      }) || []
+        }) || []
 
-      // 如果有 filePath 且为图片，并且消息中未显式包含该图片，则将图片注入到最后一条 user 消息中
-      if (request.filePath && isCategory(request.filePath, FileCategory.IMAGE)) {
+      // 如果有 filePath 且为图片/视频封面，并且消息中未显式包含该图片，则将图片注入到最后一条 user 消息中
+      if (shouldAttachVisual && request.filePath) {
         try {
           const base64Data = imageBuffer
             ? `data:${imageMimeType};base64,${imageBuffer.toString('base64')}`
@@ -211,6 +291,9 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
         processingTime
       }
     } catch (error) {
+      if (error instanceof VisualInputUnusableError) {
+        throw error
+      }
       const processingTime = Date.now() - startTime
       return {
         success: false,

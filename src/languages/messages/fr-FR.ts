@@ -14886,5 +14886,8 @@ export default {
   '41144': 'Autorisation reçue',
   '41145': "Vous pouvez fermer cet onglet et revenir à l'application.",
   '41146': 'Connexion non terminée',
-  '41147': "Vous pouvez fermer cet onglet et revenir à l'application pour réessayer."
+  '41147': "Vous pouvez fermer cet onglet et revenir à l'application pour réessayer.",
+  '41148': 'Étiquettes visuelles fréquentes',
+  '41149': 'Séquences clés',
+  '41150': 'Les images de la vidéo incluent : {tags}'
 }

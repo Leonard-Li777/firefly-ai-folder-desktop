@@ -4,6 +4,28 @@ import { LogCategory, logger, isDecodableImage } from '@firefly/shared'
 import type { AnydocAsset } from '../../system/anydoc-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
 
+/**
+ * 统一缩略图绝对路径解析：
+ * - 兼容全局 CAS 绝对路径（原样返回，避免 Windows 下二次 path.join 拼出非法路径）
+ * - 兼容工作区相对路径（root 缺失或空串时安全返回 undefined 不抛错）
+ */
+export function resolveThumbnailAbsolutePath(
+  rootWorkspaceDirPath: string | undefined,
+  thumbnailPath: string | undefined
+): string | undefined {
+  if (!thumbnailPath || !thumbnailPath.trim()) {
+    return undefined
+  }
+  const trimmed = thumbnailPath.trim()
+  if (path.isAbsolute(trimmed) || /^[a-zA-Z]:[\\/]/.test(trimmed)) {
+    return trimmed
+  }
+  if (!rootWorkspaceDirPath || !rootWorkspaceDirPath.trim()) {
+    return undefined
+  }
+  return path.join(rootWorkspaceDirPath, trimmed)
+}
+
 export async function resolveStage2ThumbTask(params: {
   itemName: string
   filePath: string

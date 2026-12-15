@@ -14571,5 +14571,8 @@ export default {
   '41144': 'Authorization Received',
   '41145': 'You can close this tab and return to the app.',
   '41146': 'Sign-In Not Completed',
-  '41147': 'You can close this tab and return to the app to try again.'
+  '41147': 'You can close this tab and return to the app to try again.',
+  '41148': 'High-frequency visual tags',
+  '41149': 'Key segments',
+  '41150': 'Video visuals include: {tags}'
 }

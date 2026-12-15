@@ -14841,5 +14841,8 @@ export default {
   '41144': 'Autorización recibida',
   '41145': 'Puede cerrar esta pestaña y volver a la aplicación.',
   '41146': 'Inicio de sesión no completado',
-  '41147': 'Puede cerrar esta pestaña y volver a la aplicación para intentarlo de nuevo.'
+  '41147': 'Puede cerrar esta pestaña y volver a la aplicación para intentarlo de nuevo.',
+  '41148': 'Etiquetas visuales frecuentes',
+  '41149': 'Segmentos clave',
+  '41150': 'El vídeo muestra: {tags}'
 }

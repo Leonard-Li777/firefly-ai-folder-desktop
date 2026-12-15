@@ -14744,5 +14744,8 @@ export default {
   '41144': 'Autorização recebida',
   '41145': 'Pode fechar este separador e voltar à aplicação.',
   '41146': 'Início de sessão não concluído',
-  '41147': 'Pode fechar este separador e voltar à aplicação para tentar novamente.'
+  '41147': 'Pode fechar este separador e voltar à aplicação para tentar novamente.',
+  '41148': 'Etiquetas visuais frequentes',
+  '41149': 'Segmentos-chave',
+  '41150': 'As cenas do vídeo incluem: {tags}'
 }

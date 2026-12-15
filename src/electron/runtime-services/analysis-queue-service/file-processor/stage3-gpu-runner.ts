@@ -52,6 +52,7 @@ import {
   getEnhancedFileInfo
 } from './stage-shared'
 import { resolveArbitratedSmartName } from './stage3-ai-runner'
+import { prepareVideoNamingContext } from './video-timeline-context'
 import {
   getExistingBasicData,
   resolveEffectiveDirectoryContextForInference,
@@ -419,6 +420,34 @@ export async function runStage3GpuPhase(
   const elapsedBeforeAiMs = cpuPhaseElapsedMs.get(item.id) ?? 0
   cpuPhaseElapsedMs.delete(item.id)
 
+  const gpuMagikaGroup =
+    typeof existingBasicData.category === 'string'
+      ? existingBasicData.category
+      : existingBasicData.category?.group || null
+  const isVideoFile =
+    gpuMagikaGroup === 'video' ||
+    enhancedInfo.fileType === 'video' ||
+    effectiveMimeType.startsWith('video/')
+
+  let videoCoverPath: string | undefined
+  let videoTimelineContext: string | undefined
+  if (isVideoFile) {
+    const videoNamingCtx = await prepareVideoNamingContext({
+      db,
+      fileFingerprint,
+      language,
+      rootWorkspaceDirPath: rootWorkspaceDir?.path,
+      thumbnailRelativePath,
+      groundTruthTags: preflightContext.groundTruthTags,
+      prepareVisualInput:
+        typeof deps.dimensionAnalyzer.prepareVisualInput === 'function'
+          ? imagePath => deps.dimensionAnalyzer!.prepareVisualInput(imagePath)
+          : undefined
+    })
+    videoCoverPath = videoNamingCtx.videoCoverPath
+    videoTimelineContext = videoNamingCtx.videoTimelineContext
+  }
+
   if (analysisMode === 'quick_name') {
     const quickRes = await processQuickNameAnalysis(
       item,
@@ -436,7 +465,10 @@ export async function runStage3GpuPhase(
         isSpeedy,
         initialStage,
         forceReanalyze: item.forceReanalyze === true,
-        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt,
+        videoCoverPath,
+        videoCoverPrechecked: isVideoFile,
+        videoTimelineContext
       },
       host.updateItemStatus
     ).catch(err => {
@@ -472,7 +504,10 @@ export async function runStage3GpuPhase(
         },
         qualityScorePrompt: effectiveParams.qualityScorePrompt,
         tagGenerationPrompt: effectiveParams.tagGenerationPrompt,
-        signal
+        signal,
+        videoCoverPath,
+        videoCoverPrechecked: isVideoFile,
+        videoTimelineContext
       },
       host.updateItemStatus
     ).catch(err => {
