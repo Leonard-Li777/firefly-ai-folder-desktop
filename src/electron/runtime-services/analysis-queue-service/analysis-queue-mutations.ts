@@ -70,6 +70,41 @@ export function bumpRetagEpochsIfIdle(fingerprints: ReadonlyArray<string>): void
   }
 }
 
+async function scheduleAfterEnqueue(
+  host: AnalysisQueueMutationHost,
+  result: EnqueueResult
+): Promise<void> {
+  if (result.addedCount > 0 || result.updatedCount > 0) {
+    host.getBatchPlanSession().clear()
+    host.getVideoSegmentBackfillWorker().requestYield()
+    host.wakeVisualBreakerWaiter()
+  }
+  if (!host.isInitialized()) return
+
+  const enqueuedWsIds = result.enqueuedWorkspaceIds ?? []
+  const currentWs =
+    typeof databaseService.getCurrentWorkspaceDirectory === 'function'
+      ? await databaseService.getCurrentWorkspaceDirectory()
+      : null
+  const currentWsId = currentWs?.id ?? null
+
+  // 用户在当前工作目录入队时，无论主循环是否已在跑其它工作目录，都立即置顶当前工作目录并抢占优先分析
+  if (currentWsId != null && enqueuedWsIds.includes(currentWsId)) {
+    void host.start(currentWsId)
+    return
+  }
+
+  if (!host.isProcessingLoopActive()) {
+    void host.start()
+    return
+  }
+
+  // 主循环已在运行且本次入队属于非当前工作目录（例如后台扫描），仅排入栈底，不抢占当前工作目录
+  for (const wsId of enqueuedWsIds) {
+    host.enqueueWorkspaceInBackground(wsId)
+  }
+}
+
 export async function addItems(
   host: AnalysisQueueMutationHost,
   inputs: EnqueueInput[],
@@ -77,14 +112,7 @@ export async function addItems(
 ): Promise<EnqueueResult> {
   await host.ensureInitialized()
   const result = await host.getQueueManager().addItems(inputs, forceReanalyze)
-  if (result.addedCount > 0 || result.updatedCount > 0) {
-    host.getBatchPlanSession().clear()
-    host.getVideoSegmentBackfillWorker().requestYield()
-    host.wakeVisualBreakerWaiter()
-  }
-  if (!host.isProcessingLoopActive() && host.isInitialized()) {
-    void host.start()
-  }
+  await scheduleAfterEnqueue(host, result)
   return result
 }
 
@@ -95,13 +123,7 @@ export async function addItemsResolved(
 ): Promise<EnqueueResult> {
   await host.ensureInitialized()
   const result = await host.getQueueManager().addItemsResolved(inputs, forceReanalyze)
-  if (result.addedCount > 0 || result.updatedCount > 0) {
-    host.getBatchPlanSession().clear()
-    host.getVideoSegmentBackfillWorker().requestYield()
-  }
-  if (!host.isProcessingLoopActive() && host.isInitialized()) {
-    void host.start()
-  }
+  await scheduleAfterEnqueue(host, result)
   return result
 }
 
@@ -139,8 +161,7 @@ export async function deleteItemByPath(
   }
   const warmingUpWorkspaceId = host.getWarmingUpWorkspaceId()
   const isWarmupHit =
-    warmingUpWorkspaceId !== null &&
-    matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
+    warmingUpWorkspaceId !== null && matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
   const current = host.getCurrent()
   if ((current?.path && isPathEqual(current.path, filePath)) || isWarmupHit) {
     host.triggerAbort('drain')
@@ -165,8 +186,7 @@ export async function deleteItemsByDirectory(
   host.getBatchPlanSession().invalidateItems(matchedItems.map(m => m.id))
   const warmingUpWorkspaceId = host.getWarmingUpWorkspaceId()
   const isWarmupHit =
-    warmingUpWorkspaceId !== null &&
-    matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
+    warmingUpWorkspaceId !== null && matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
   const current = host.getCurrent()
   if (
     (current?.path &&
@@ -207,8 +227,7 @@ export async function abortAndDeleteItemsByDirectory(
   host.getBatchPlanSession().invalidateItems(matchedItems.map(m => m.id))
   const warmingUpWorkspaceId = host.getWarmingUpWorkspaceId()
   const isWarmupHit =
-    warmingUpWorkspaceId !== null &&
-    matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
+    warmingUpWorkspaceId !== null && matchedItems.some(m => m.workspaceId === warmingUpWorkspaceId)
 
   const current = host.getCurrent()
   const shouldAbortDirectoryTask =
@@ -290,8 +309,7 @@ export async function cancelUnmatchedTasks(
     host.getBatchPlanSession().invalidateItems(removedIds)
     const current = host.getCurrent()
     const activeHit =
-      (current && removedIds.includes(current.id)) ||
-      host.getWarmingUpWorkspaceId() === workspaceId
+      (current && removedIds.includes(current.id)) || host.getWarmingUpWorkspaceId() === workspaceId
     if (activeHit) {
       host.triggerAbort('drain')
     }
@@ -344,7 +362,10 @@ export async function retryFailed(host: AnalysisQueueMutationHost): Promise<void
 export async function cancelItemByUser(host: AnalysisQueueMutationHost, id: number): Promise<void> {
   await host.ensureInitialized()
   const affectedFps = collectQueuedFingerprintsByItemId(id)
-  const targetWsId = host.getQueueManager().getSnapshot().items.find(i => i.id === id)?.workspaceId
+  const targetWsId = host
+    .getQueueManager()
+    .getSnapshot()
+    .items.find(i => i.id === id)?.workspaceId
   host.getBatchPlanSession().invalidateItem(id)
   const warmingUpWorkspaceId = host.getWarmingUpWorkspaceId()
   const isWarmupHit =

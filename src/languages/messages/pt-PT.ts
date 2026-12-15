@@ -13321,6 +13321,8 @@ export default {
     'Adiciona permanentemente 1 lugar de dispositivo (até 3 dispositivos associados; ao atingir o limite, desvincular um dispositivo antigo custa 100 Firecores; não reembolsável nem transferível, e libertações concorrentes não são revertidas automaticamente).',
   '38038':
     'O status de associação da conta atual é anormal. Entre em contato com o atendimento ao cliente para obter assistência.',
+  '38048': 'Acordando o motor gerador...',
+  '38049': 'O motor generativo está em hibernação para economia de energia',
   '38052': 'Veja por quê',
   '38053': 'Fechar mensagem de erro atual',
   '38054':

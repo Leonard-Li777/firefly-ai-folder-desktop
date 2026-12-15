@@ -88,6 +88,8 @@ export interface AnalysisQueueMutationHost {
   triggerAbort: (reason: WarmupAbortReason) => void
   wakeVisualBreakerWaiter: () => void
   start: (workspaceId?: number) => Promise<void>
+  /** 运行中收到非当前工作目录的后台入队时，将其放入运行栈底而不抢占当前工作目录 */
+  enqueueWorkspaceInBackground: (workspaceId: number) => void
 }
 
 /**

@@ -42,6 +42,8 @@ export interface EnqueueResult {
   updatedCount: number
   blockedCount: number
   blockedWorkspaces: number[]
+  /** 本次入队涉及的工作区 ID（包含新增、重置为 pending 或原本即处于 pending 状态的条目所属工作区） */
+  enqueuedWorkspaceIds?: number[]
 }
 
 export type { QueueUpdateHint } from '@firefly/types'
@@ -390,6 +392,7 @@ export class QueueManager {
     let updatedCount = 0
     let blockedCount = 0
     const blockedWorkspaces: number[] = []
+    const enqueuedWorkspaceIds = new Set<number>()
 
     // 第一步：确保所有目录/文件记录存在于数据库中（异步）并确定 workspaceId
     const resolvedInputs: any[] = []
@@ -577,7 +580,8 @@ export class QueueManager {
             file.type !== 'folder'
           ) {
             const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
-              FileAnalyzedRow | undefined
+              | FileAnalyzedRow
+              | undefined
             const evalRes = evaluateFileModeSatisfaction(wf, workspaceMode, file.nativePath)
             existingStageValue = evalRes.stageValue
             if (!evalRes.satisfied) {
@@ -606,6 +610,7 @@ export class QueueManager {
               exists.expand = file.expand
             }
             updatedCount++
+            enqueuedWorkspaceIds.add(file.workspaceId)
 
             const reason = isExplicitForce
               ? '用户强制重新分析'
@@ -678,6 +683,8 @@ export class QueueManager {
                 }
               }
             }
+          } else if (exists.status === 'pending') {
+            enqueuedWorkspaceIds.add(file.workspaceId)
           }
           continue
         }
@@ -697,7 +704,8 @@ export class QueueManager {
           isAlreadySatisfiedForMode = file.expand === false && isAlreadyAnalyzed
         } else {
           const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
-            FileAnalyzedRow | undefined
+            | FileAnalyzedRow
+            | undefined
           itemId = wf?.id ?? null
           isAlreadyAnalyzed = wf?.is_analyzed === 1
           isAlreadySatisfiedForMode = evaluateFileModeSatisfaction(
@@ -765,6 +773,7 @@ export class QueueManager {
         this.queue.push(item)
         this.itemById.set(item.id, item)
         addedCount++
+        enqueuedWorkspaceIds.add(file.workspaceId)
       }
     })
 
@@ -795,7 +804,8 @@ export class QueueManager {
       addedCount,
       updatedCount,
       blockedCount,
-      blockedWorkspaces
+      blockedWorkspaces,
+      enqueuedWorkspaceIds: Array.from(enqueuedWorkspaceIds)
     }
   }
 

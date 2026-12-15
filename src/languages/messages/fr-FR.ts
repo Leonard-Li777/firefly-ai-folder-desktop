@@ -13450,6 +13450,8 @@ export default {
     "Ajoute définitivement 1 emplacement d'appareil (jusqu'à 3 appareils liés ; une fois la limite atteinte, la dissociation d'un ancien appareil coûte 100 Firecores ; non remboursable ni transférable, et les libérations simultanées ne sont pas annulées automatiquement).",
   '38038':
     "Le statut actuel de l'association du compte est anormal, veuillez contacter le service client pour obtenir de l'aide.",
+  '38048': 'Réveiller le moteur générateur...',
+  '38049': "Le moteur génératif est en hibernation pour économiser l'énergie",
   '38052': 'Voyez pourquoi',
   '38053': "Fermer le message d'erreur actuel",
   '38054':

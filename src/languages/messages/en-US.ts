@@ -13157,6 +13157,8 @@ export default {
     'Permanently add 1 device slot (up to 3 devices can be bound; once the limit is reached, unbinding an old device costs 100 Firecores; non-refundable and non-transferable, and concurrent slot releases are not automatically reversed).',
   '38038':
     'The current account association status is abnormal, please contact customer service for assistance.',
+  '38048': 'Waking up the generative engine...',
+  '38049': 'The generative engine is in energy-saving hibernation',
   '38052': 'See why',
   '38053': 'Close current error message',
   '38054':

@@ -13442,6 +13442,8 @@ export default {
     'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
   '38038':
     'Der aktuelle Kontozuordnungsstatus ist ungewöhnlich. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
+  '38048': 'Den generativen Motor zum Leben erwecken...',
+  '38049': 'Der generative Motor befindet sich im energiesparenden Ruhezustand',
   '38052': 'Sehen Sie, warum',
   '38053': 'Aktuelle Fehlermeldung schließen',
   '38054':
