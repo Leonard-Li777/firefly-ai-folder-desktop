@@ -1411,7 +1411,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       LogCategory.SYSTEM,
       `[OmniService] firefly-omni 启动探活超时 (80s)，终止当前未就绪子进程`
     )
-    await host.stop()
+    await host.stop({ internal: true })
     // 启动失败（探活超时），推送"未运行"状态
     host.pushStatus().catch(() => {})
     return false

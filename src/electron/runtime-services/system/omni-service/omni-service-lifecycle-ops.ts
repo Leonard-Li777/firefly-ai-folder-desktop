@@ -139,8 +139,18 @@ export function omniLifecycleStopImmediately(host: any): void {
   const lastInstanceId =
     host.connectedTarget?.instanceId || host.expectedIdentity?.instanceId || undefined
 
+  // 同步段最前端登记外部停机意图与不可逆关机闩锁，并原子清零重启单飞状态与防抖定时器
+  host.stopIntentSeq = (host.stopIntentSeq ?? 0) + 1
+  host.shutdownLatched = true
   host.isIntentionalStopping = true
+  host.restartDetailedPromise = null
   host.restartPromise = null
+  host.restartPhase = 'idle'
+  host.queuedFollowupRestart = false
+  if (host.configRestartTimer) {
+    clearTimeout(host.configRestartTimer)
+    host.configRestartTimer = null
+  }
   host.isStarting = false
   if (host.currentLaunchCtx && host.currentLaunchCtx.child === child) {
     host.currentLaunchCtx.intentionalKill = true

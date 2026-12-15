@@ -342,8 +342,28 @@ export class OmniService extends OmniServiceBase {
   }
 
   public async start(options?: { fromRestart?: boolean }): Promise<boolean> {
-    if (!options?.fromRestart && this.restartPromise) {
-      return this.restartPromise
+    if (this.shutdownLatched) {
+      this.lastMountValidationError = '引擎已进入关机退出态，禁止拉起'
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[OmniService] start() 命中不可逆关机闩锁 (shutdownLatched=true)，跳过拉起'
+      )
+      return false
+    }
+    if (this.externalStopCount > 0) {
+      this.lastMountValidationError = '引擎正在执行外部停机，暂无法拉起'
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[OmniService] start() 命中在途外部停机门禁 (externalStopCount>0)，跳过拉起'
+      )
+      return false
+    }
+    if (!options?.fromRestart && this.restartDetailedPromise) {
+      if ((this.stopIntentSeq ?? 0) !== (this.restartBaseSeq ?? 0)) {
+        await this.restartDetailedPromise.catch(() => {})
+        return this.start(options)
+      }
+      return this.restartPromise ?? this.restartDetailedPromise.then(r => r.ok)
     }
     if (this.isIntentionalStopping) {
       this.lastMountValidationError = '引擎正在停止中，暂无法拉起'
@@ -681,8 +701,8 @@ export class OmniService extends OmniServiceBase {
   /**
    * 两阶段停机协议：同步段先捕获身份并断开 SSE / watcher -> SIGTERM 优雅落盘（<=1.5s）-> taskkill /T /F + SIGKILL -> 按 pid/instanceId 撤销发现文件
    */
-  public async stop(): Promise<void> {
-    return omniLauncherStop(this)
+  public async stop(options?: { internal?: boolean }): Promise<void> {
+    return omniLauncherStop(this, options)
   }
 
   /**
