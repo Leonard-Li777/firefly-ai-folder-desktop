@@ -3,6 +3,7 @@ import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import {
   clearEngineGuideDismiss,
   clearEngineGuideDismissVariants,
+  deriveEngineHibernationState,
   ENGINE_GUIDE_DISMISS_TTL_MS,
   ENGINE_GUIDE_DISMISSED_STORAGE_KEY,
   isEngineGuideVariantDismissed,
@@ -49,7 +50,8 @@ describe('resolveFooterEnginePresentation', () => {
       isCurrentGuideDismissed: false,
       isRecommendationDismissed: false,
       topBanner: 'first_run_guide',
-      showAiError: false
+      showAiError: false,
+      hibernationDisplay: 'none'
     })
   })
 
@@ -68,7 +70,8 @@ describe('resolveFooterEnginePresentation', () => {
       isCurrentGuideDismissed: false,
       isRecommendationDismissed: false,
       topBanner: 'first_run_guide',
-      showAiError: false
+      showAiError: false,
+      hibernationDisplay: 'none'
     })
   })
 
@@ -216,8 +219,19 @@ describe('resolveFooterEnginePresentation', () => {
       isCurrentGuideDismissed: false,
       isRecommendationDismissed: false,
       topBanner: 'none',
-      showAiError: false
+      showAiError: false,
+      hibernationDisplay: 'none'
     })
+
+    // 探活窗口内正在从休眠冷启动唤醒：直接展示 waking，避免首帧闪烁
+    const probingWaking = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: null,
+        isEngineWaking: true
+      })
+    )
+    expect(probingWaking.isProbing).toBe(true)
+    expect(probingWaking.hibernationDisplay).toBe('waking')
   })
 
   it('AC-7: 已配置态与离线真实运行时故障不丢失且与引导/推荐通栏严格互斥（error 优先级最高）', () => {
@@ -298,6 +312,162 @@ describe('resolveFooterEnginePresentation', () => {
       expect(disabled.guideVariant).toBe('none')
       expect(disabled.topBanner).toBe('none')
     }
+  })
+
+  it('AC-9: 引擎处于节能休眠态或休眠唤醒中时，offline 不弹出「生成式引擎未启动」引导，但不影响 needs_binary/needs_model 与真实报错', () => {
+    // 节能休眠态 + offline（无错或初始化缺失错）→ 不展示 guide_offline 横幅，不展示红字错误
+    const hibernated = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'offline',
+        isEngineHibernated: true,
+        serviceStatus: AIServiceStatus.STOPPED
+      })
+    )
+    expect(hibernated.guideVariant).toBe('none')
+    expect(hibernated.topBanner).toBe('none')
+    expect(hibernated.showAiError).toBe(false)
+    expect(hibernated.hibernationDisplay).toBe('hibernated')
+
+    // 正在从休眠中唤醒 + offline → 不闪烁「生成式引擎未启动」引导
+    const waking = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'offline',
+        isEngineWaking: true,
+        serviceStatus: AIServiceStatus.STOPPED
+      })
+    )
+    expect(waking.guideVariant).toBe('none')
+    expect(waking.topBanner).toBe('none')
+    expect(waking.showAiError).toBe(false)
+    expect(waking.hibernationDisplay).toBe('waking')
+
+    // 真实缺失二进制或模型时，不受休眠态误伤
+    const needsBinary = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'needs_binary',
+        isEngineHibernated: true
+      })
+    )
+    expect(needsBinary.guideVariant).toBe('install_engine')
+    expect(needsBinary.topBanner).toBe('first_run_guide')
+    expect(needsBinary.hibernationDisplay).toBe('none')
+
+    const needsModel = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'needs_model',
+        isEngineHibernated: true
+      })
+    )
+    expect(needsModel.guideVariant).toBe('setup_model')
+    expect(needsModel.topBanner).toBe('first_run_guide')
+    expect(needsModel.hibernationDisplay).toBe('none')
+
+    // 休眠态但出现真实驱动故障，保留错误通栏且主行不得再显示绿色休眠态
+    const realError = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'offline',
+        isEngineHibernated: true,
+        serviceStatus: AIServiceStatus.ERROR,
+        hasStoreError: true,
+        effectiveErrorCode: AIErrorType.GPU_DRIVER_OUTDATED
+      })
+    )
+    expect(realError.guideVariant).toBe('none')
+    expect(realError.topBanner).toBe('error')
+    expect(realError.showAiError).toBe(true)
+    expect(realError.hibernationDisplay).toBe('none')
+  })
+})
+
+describe('deriveEngineHibernationState', () => {
+  const makeSnapshot = (engineOverrides: Record<string, unknown> | null): any => ({
+    enabled: true,
+    isEnergySaving: true,
+    totalResidentRamBytes: 0,
+    totalResidentVramBytes: 0,
+    totalSavedRamBytes: 0,
+    totalSavedVramBytes: 0,
+    availableMemoryBytes: 0,
+    hasUncertainVramModules: false,
+    hasUncertainMemoryModules: false,
+    uncertainKinds: [],
+    modules: engineOverrides
+      ? [
+          {
+            id: 'firefly-ai-engine',
+            clusterId: 'analysis_suite',
+            modelGeneration: 0,
+            defaultMemoryKind: 'vram',
+            effectiveMemoryKind: 'vram',
+            i18nNameKey: '萤核AI引擎',
+            state: 'hibernated',
+            residentBytes: 0,
+            lastActiveTimestamp: 0,
+            crashStreak: 0,
+            unloadFailStreak: 0,
+            blockedUnloadNoHandle: 0,
+            blockedUnloadIdentity: null,
+            activeTasks: 0,
+            ...engineOverrides
+          }
+        ]
+      : []
+  })
+
+  it('无快照、无目标模块或初始默认 hibernated（无释放记录）时返回 none', () => {
+    expect(deriveEngineHibernationState(null)).toBe('none')
+    expect(deriveEngineHibernationState(undefined)).toBe('none')
+    expect(deriveEngineHibernationState(makeSnapshot(null))).toBe('none')
+    // 从未运行过的默认初始 hibernated（无 lastReleasedBytes / lastReleased）
+    expect(deriveEngineHibernationState(makeSnapshot({ state: 'hibernated' }))).toBe('none')
+    expect(
+      deriveEngineHibernationState(makeSnapshot({ state: 'hibernated', lastReleasedBytes: 0 }))
+    ).toBe('none')
+    // lastReleased.state === 'reserved'（与 memory-gauges 同源：未确认释放）返回 none
+    expect(
+      deriveEngineHibernationState(
+        makeSnapshot({
+          state: 'hibernated',
+          lastReleasedBytes: 1800 * 1024 * 1024,
+          lastReleased: {
+            bytes: 1800 * 1024 * 1024,
+            releasedAt: Date.now(),
+            modelGeneration: 1,
+            kind: 'vram',
+            state: 'reserved'
+          }
+        })
+      )
+    ).toBe('none')
+    expect(deriveEngineHibernationState(makeSnapshot({ state: 'resident' }))).toBe('none')
+    expect(deriveEngineHibernationState(makeSnapshot({ state: 'error' }))).toBe('none')
+  })
+
+  it('已休眠释放内存或排空准备休眠时返回 hibernated，冷启动唤醒时返回 waking', () => {
+    expect(
+      deriveEngineHibernationState(
+        makeSnapshot({
+          state: 'hibernated',
+          lastReleasedBytes: 1800 * 1024 * 1024
+        })
+      )
+    ).toBe('hibernated')
+    expect(
+      deriveEngineHibernationState(
+        makeSnapshot({
+          state: 'hibernated',
+          lastReleased: {
+            bytes: 1800 * 1024 * 1024,
+            releasedAt: Date.now(),
+            modelGeneration: 1,
+            kind: 'vram',
+            state: 'available'
+          }
+        })
+      )
+    ).toBe('hibernated')
+    expect(deriveEngineHibernationState(makeSnapshot({ state: 'draining' }))).toBe('hibernated')
+    expect(deriveEngineHibernationState(makeSnapshot({ state: 'loading' }))).toBe('waking')
   })
 })
 
