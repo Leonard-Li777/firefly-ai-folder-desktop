@@ -362,6 +362,63 @@ export interface StartupGateFlags {
   isMandatoryLogin: boolean
 }
 
+export const HYDRATION_TIMEOUT_DEFAULT_MS = 10_000
+export const HYDRATION_TIMEOUT_RUNNING_MS = 60_000
+
+export type HydrationFailedReason = 'none' | 'timeout' | 'error'
+
+export interface HydrationTimeoutInput {
+  regionStateHydrated: boolean
+  regionConfirmed: boolean
+  activationEstablished: boolean
+  startupPhase: string
+}
+
+/**
+ * 冷启动水合超时档位分流纯函数（V4.1.3 Spec §3.5 / AC-9）：
+ * - 当主进程 IPC 已水合、已确权且已激活，并且处于 `startupPhase === 'running'`（后台拉起 9B 本地模型与 Omni）时，
+ *   返回 60_000ms，避免慢冷启动触发 10s 误报；
+ * - 其余场景（IPC 未水合或未进入 `running` 态）一律维持 10_000ms fail-closed 兜底。
+ */
+export function resolveHydrationTimeoutMs(input: HydrationTimeoutInput): number {
+  if (
+    input.regionStateHydrated &&
+    input.regionConfirmed &&
+    input.activationEstablished &&
+    input.startupPhase === 'running'
+  ) {
+    return HYDRATION_TIMEOUT_RUNNING_MS
+  }
+  return HYDRATION_TIMEOUT_DEFAULT_MS
+}
+
+/**
+ * 水合失败原因状态转移纯函数（V4.1.3 Spec §3.5 / AC-9）：
+ * - `'error'` 单向锁定：无论此前为 `'none'` 或 `'timeout'`，一旦发生真实 IPC/引导异常即锁定为 `'error'`；
+ * - `'timeout'` 仅在 `'none'` 时写入，绝不降级已锁定的 `'error'`；
+ * - `'reset'` 用于人工重试或超时就绪自愈复位为 `'none'`。
+ */
+export function nextHydrationFailedReason(
+  current: HydrationFailedReason,
+  event: 'timeout' | 'error' | 'reset'
+): HydrationFailedReason {
+  if (event === 'reset') return 'none'
+  if (event === 'error') return 'error'
+  return current === 'none' ? 'timeout' : current
+}
+
+/**
+ * 判断当前水合失败态是否允许在主进程就绪后自动恢复（V4.1.3 Spec §3.5 / AC-9）：
+ * 仅限纯 `'timeout'` 态在 `startupGateHydrated === true` 时自愈，真实 `'error'` 绝不静默清除。
+ */
+export function shouldAutoRecoverHydrationFailure(input: {
+  hydrationFailed: boolean
+  reason: HydrationFailedReason
+  startupGateHydrated: boolean
+}): boolean {
+  return input.hydrationFailed && input.reason === 'timeout' && input.startupGateHydrated
+}
+
 /**
  * 渲染层唯一四级互斥门禁计算纯函数（Spec v1.8 §2.2）：
  * startupDegraded > isMandatoryLogin > isAuthorizedFormalState > isGuestPreviewAllowed

@@ -32,16 +32,20 @@ import { useAppRegion, refreshAppRegionState } from './lib/app-region'
 import {
   computeStartupGateFlags,
   deriveAuthGateProps,
+  nextHydrationFailedReason,
   probeRegionWithTimeout,
   reduceAuthGateSession,
   resetAuthGateRuntime,
+  resolveHydrationTimeoutMs,
   setAuthGateRuntime,
+  shouldAutoRecoverHydrationFailure,
   shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS,
   type AuthGateAction,
   type AuthGateIntent,
   type AuthGateSession,
+  type HydrationFailedReason,
   type RendererProbeOutcome
 } from './lib/region-startup-gate'
 import { continueCreateWorkspaceAfterAuth } from './hooks/useCreateWorkspaceDirectory'
@@ -218,6 +222,7 @@ const App: React.FC = () => {
   const [hydrationFailed, setHydrationFailed] = useState(false)
   const hydrationFailedRef = useRef(hydrationFailed)
   hydrationFailedRef.current = hydrationFailed
+  const hydrationFailedReasonRef = useRef<HydrationFailedReason>('none')
   const [hydrationAttempt, setHydrationAttempt] = useState(1)
   const hydrationAttemptRef = useRef(hydrationAttempt)
   hydrationAttemptRef.current = hydrationAttempt
@@ -482,7 +487,7 @@ const App: React.FC = () => {
     }
   }, [])
 
-  // 冷启动 10000ms 水合超时兜底（防止主进程状态异常导致无限遮罩）
+  // 冷启动水合超时兜底（IPC 10s / 主进程 running 后台拉起重服务 60s，V4.1.3 Spec §3.5 / AC-9）
   useEffect(() => {
     if (
       currentPath === '/queue-window' ||
@@ -493,18 +498,68 @@ const App: React.FC = () => {
     ) {
       return
     }
+    const timeoutMs = resolveHydrationTimeoutMs({
+      regionStateHydrated: regionState.hydrated,
+      regionConfirmed: regionState.confirmed,
+      activationEstablished: regionState.activationEstablished,
+      startupPhase: regionState.startupPhase
+    })
     const attemptAtStart = hydrationAttempt
     const timer = window.setTimeout(() => {
       if (
         isAppMountedRef.current &&
         hydrationAttemptRef.current === attemptAtStart &&
-        !startupGateHydratedRef.current
+        !startupGateHydratedRef.current &&
+        !hydrationFailedRef.current
       ) {
+        logger.warn(
+          LogCategory.RENDERER,
+          `[App] 冷启动水合超时 (startupPhase=${regionState.startupPhase ?? 'unknown'}, timeoutMs=${timeoutMs})`
+        )
+        hydrationFailedReasonRef.current = nextHydrationFailedReason(
+          hydrationFailedReasonRef.current,
+          'timeout'
+        )
+        hydrationFailedRef.current = true
         setHydrationFailed(true)
       }
-    }, 10_000)
+    }, timeoutMs)
     return () => window.clearTimeout(timer)
-  }, [currentPath, gateFlags.startupGateHydrated, hydrationAttempt, hydrationFailed, startupPhase])
+  }, [
+    currentPath,
+    gateFlags.startupGateHydrated,
+    hydrationAttempt,
+    hydrationFailed,
+    regionState.activationEstablished,
+    regionState.confirmed,
+    regionState.hydrated,
+    regionState.startupPhase,
+    startupPhase
+  ])
+
+  // 仅限超时态的就绪自愈：超时后若主进程随后广播 ready/degraded 使 startupGateHydrated 变为 true，
+  // 自动复位并派发 HYDRATION_RETRY 进入主界面；真实 'error' 单向锁定绝不静默清除（V4.1.3 Spec §3.5 / AC-9）
+  useEffect(() => {
+    if (
+      shouldAutoRecoverHydrationFailure({
+        hydrationFailed,
+        reason: hydrationFailedReasonRef.current,
+        startupGateHydrated: gateFlags.startupGateHydrated
+      })
+    ) {
+      logger.info(
+        LogCategory.RENDERER,
+        `[App] 冷启动水合超时后主进程已就绪，自动恢复主界面 (startupPhase=${regionState.startupPhase})`
+      )
+      hydrationFailedReasonRef.current = nextHydrationFailedReason(
+        hydrationFailedReasonRef.current,
+        'reset'
+      )
+      hydrationFailedRef.current = false
+      setHydrationFailed(false)
+      dispatchAuthGate({ type: 'HYDRATION_RETRY' })
+    }
+  }, [dispatchAuthGate, gateFlags.startupGateHydrated, hydrationFailed, regionState.startupPhase])
 
   // 四级互斥门禁自动同步至 AuthGateSession 状态机（Spec v1.8 §2.2 / §2.4）
   useEffect(() => {
@@ -1201,6 +1256,10 @@ const App: React.FC = () => {
           logger.error(LogCategory.RENDERER, '冷启动读取授权状态失败，切入水合失败兜底:', licenseErr)
           if (attemptAtCall === hydrationAttemptRef.current) {
             setLicenseStatusHydrated(false)
+            hydrationFailedReasonRef.current = nextHydrationFailedReason(
+              hydrationFailedReasonRef.current,
+              'error'
+            )
             hydrationFailedRef.current = true
             setHydrationFailed(true)
             markPhaseDetermined()
@@ -1698,6 +1757,10 @@ const App: React.FC = () => {
     const nextAttempt = hydrationAttemptRef.current + 1
     hydrationAttemptRef.current = nextAttempt
     setHydrationAttempt(nextAttempt)
+    hydrationFailedReasonRef.current = nextHydrationFailedReason(
+      hydrationFailedReasonRef.current,
+      'reset'
+    )
     setHydrationFailed(false)
     hydrationFailedRef.current = false
     setWorkspaceDirsHydrated(false)
@@ -1710,12 +1773,20 @@ const App: React.FC = () => {
         determineStartupPhase({ ignoreForceFlag: true })
       ])
       if (!dirsOk && hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
+        hydrationFailedReasonRef.current = nextHydrationFailedReason(
+          hydrationFailedReasonRef.current,
+          'error'
+        )
         hydrationFailedRef.current = true
         setHydrationFailed(true)
       }
     } catch (err) {
       logger.warn(LogCategory.RENDERER, '[App] 重新水合启动状态失败:', err)
       if (hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
+        hydrationFailedReasonRef.current = nextHydrationFailedReason(
+          hydrationFailedReasonRef.current,
+          'error'
+        )
         hydrationFailedRef.current = true
         setHydrationFailed(true)
       }
