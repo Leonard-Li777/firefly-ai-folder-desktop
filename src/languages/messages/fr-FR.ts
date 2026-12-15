@@ -13448,13 +13448,17 @@ export default {
     "Voulez-vous vraiment dépenser {cost} Firecores pour ajouter définitivement 1 emplacement d'appareil ? (3 appareils maximum ; non remboursable et non transférable)",
   '37954':
     "Ajoute définitivement 1 emplacement d'appareil (jusqu'à 3 appareils liés ; une fois la limite atteinte, la dissociation d'un ancien appareil coûte 100 Firecores ; non remboursable ni transférable, et les libérations simultanées ne sont pas annulées automatiquement).",
-  '38052': '查看原因',
-  '38053': '收起当前错误提示',
-  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
-  '38055': '立即设置',
-  '38056': '收起提示，24 小时内不再提醒',
-  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
-  '38058': '收起提示，24 小时内不再提醒当前状态',
+  '38038':
+    "Le statut actuel de l'association du compte est anormal, veuillez contacter le service client pour obtenir de l'aide.",
+  '38052': 'Voyez pourquoi',
+  '38053': "Fermer le message d'erreur actuel",
+  '38054':
+    "Vous disposez d'une carte graphique hautes performances. Veuillez passer à un modèle d'IA plus intelligent.",
+  '38055': 'Configurer maintenant',
+  '38056': 'Masquez le rappel et ne recevrez plus de rappel dans les 24 heures',
+  '38057':
+    "Le moteur génératif n'est pas installé : après l'installation, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
+  '38058': "Masquez le rappel et ne vous rappelez plus l'état actuel dans les 24 heures",
   '38059':
     "Avant de créer un répertoire de travail, veuillez effectuer la connexion au compte ou l'autorisation hors ligne de l'entreprise.",
   '38060': 'Échec de la restauration de la liste des répertoires de travail, veuillez réessayer',
@@ -13753,8 +13757,10 @@ export default {
   '38336': 'Remboursement de transaction',
   '38337': "Migration d'équilibre historique",
   '38338': 'Étalonnage historique de la balance',
-  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
-  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
+  '38339':
+    "Moteur génératif à configurer : après avoir téléchargé le modèle, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente",
+  '38340':
+    "Le moteur génératif n'est pas démarré : le moteur de base intégré est actuellement utilisé. L'activation du moteur génératif peut encore améliorer l'effet d'analyse.",
   '38341': "Échec de l'autotest",
   '38342':
     'La vignette et le répertoire de cache vocal ont été mis à jour et les fichiers nouvellement générés seront enregistrés au nouvel emplacement',

@@ -13319,13 +13319,17 @@ export default {
     'Tem a certeza de que pretende gastar {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo de 3 dispositivos associados; não reembolsável nem transferível)',
   '37954':
     'Adiciona permanentemente 1 lugar de dispositivo (até 3 dispositivos associados; ao atingir o limite, desvincular um dispositivo antigo custa 100 Firecores; não reembolsável nem transferível, e libertações concorrentes não são revertidas automaticamente).',
-  '38052': '查看原因',
-  '38053': '收起当前错误提示',
-  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
-  '38055': '立即设置',
-  '38056': '收起提示，24 小时内不再提醒',
-  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
-  '38058': '收起提示，24 小时内不再提醒当前状态',
+  '38038':
+    'O status de associação da conta atual é anormal. Entre em contato com o atendimento ao cliente para obter assistência.',
+  '38052': 'Veja por quê',
+  '38053': 'Fechar mensagem de erro atual',
+  '38054':
+    'Detectado que você tem uma placa gráfica de alto desempenho, mude para um modelo de IA mais inteligente',
+  '38055': 'Configurar agora',
+  '38056': 'Oculte o lembrete e não receberá lembretes novamente em 24 horas',
+  '38057':
+    'O mecanismo generativo não está instalado: após a instalação, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.',
+  '38058': 'Oculte o lembrete e não lembre mais do status atual em 24 horas',
   '38059':
     'Antes de criar um diretório de trabalho, conclua o login da conta ou a autorização offline da empresa.',
   '38060': 'Falha ao restaurar a lista de diretórios de trabalho. Tente novamente',
@@ -13621,8 +13625,10 @@ export default {
   '38336': 'Reembolso da transacção',
   '38337': 'Equilíbrio histórico migração',
   '38338': 'Calibração do balanço histórico',
-  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
-  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
+  '38339':
+    'Mecanismo generativo a ser configurado: após baixar o modelo, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente',
+  '38340':
+    'O motor generativo não é iniciado: o motor básico integrado é usado atualmente. A ativação do mecanismo generativo pode melhorar ainda mais o efeito da análise.',
   '38341': 'Falha no autoteste',
   '38342':
     'O diretório thumbnail e voice cache foi atualizado e os arquivos recém-gerados serão salvos no novo local',

@@ -632,7 +632,7 @@
     "de-DE": "Klicken Sie unten im internationalen Telegram-Kanal auf „Diskutieren“, um der Kommunikationsgruppe „Firefly_AI_Folder Chat“ beizutreten",
     "fr-FR": "Cliquez sur « Discuter » en bas de la chaîne internationale Telegram pour accéder au groupe de communication « Firefly_AI_Folder Chat »",
     "ko-KR": "텔레그램 국제 채널 하단의 \"토론\"을 클릭하여 \"Firefly_AI_Folder 채팅\" 커뮤니케이션 그룹에 들어갑니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(17847-17910)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(17847-17931)"],
     "$id": 37677
   },
   "隐私与安全承诺": {
@@ -645,7 +645,7 @@
     "de-DE": "Datenschutz- und Sicherheitsverpflichtung",
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18487-18498)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18527-18538)"],
     "$id": 35062,
     "$reviewed": {
       "ar-EG": "ea98e541",
@@ -669,7 +669,7 @@
     "de-DE": "Local-First-Analyse: Alle Analysen privater Verzeichnisse erfolgen lokal; es werden weder Dateiinhalte noch Analyseprotokolle hochgeladen.",
     "fr-FR": "Analyse locale prioritaire : toute l'analyse des répertoires privés s'effectue en local ; aucun contenu de fichier ni historique d'analyse n'est envoyé.",
     "ko-KR": "로컬 우선 분석: 개인 디렉터리의 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18644-18684)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18684-18724)"],
     "$id": 35063,
     "$reviewed": {
       "ar-EG": "4a7934ac",
@@ -693,7 +693,7 @@
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18703-18741)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18743-18781)"],
     "$id": 35064,
     "$reviewed": {
       "ar-EG": "93c118e5",
@@ -717,7 +717,7 @@
     "de-DE": "Minimale Diagnoseprotokolle: Es werden nur notwendige anonymisierte Fehlerinformationen zur Fehlerbehebung und kontinuierlichen Verbesserung erfasst.",
     "fr-FR": "Journaux de diagnostic minimaux : seules les informations d'erreur anonymisées nécessaires au dépannage et à l'amélioration continue sont collectées.",
     "ko-KR": "진단 로그 최소화: 문제 해결과 지속적인 품질 개선에 필요한 비식별화된 오류 정보만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18760-18798)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18800-18838)"],
     "$id": 35065,
     "$reviewed": {
       "ar-EG": "fb7acf68",
@@ -741,7 +741,7 @@
     "de-DE": "Keine Datenweitergabe: Benutzerdaten werden niemals an Dritte weitergegeben, und die zentrale Geschäftslogik ist als Open Source überprüfbar.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18817-18854)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18857-18894)"],
     "$id": 35066,
     "$reviewed": {
       "ar-EG": "146a4107",
@@ -765,7 +765,7 @@
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(18873-18908)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(18913-18948)"],
     "$id": 35067,
     "$reviewed": {
       "ar-EG": "e6725b7d",
@@ -789,7 +789,7 @@
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(19807-19815)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(19847-19855)"],
     "$id": 35068,
     "$reviewed": {
       "ar-EG": "454a81ac",
@@ -813,7 +813,7 @@
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
     "ko-KR": "지속적인 기여를 해 주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌):",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(20140-20173)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(20180-20213)"],
     "$id": 35070,
     "$reviewed": {
       "ar-EG": "9c2fd37f",
@@ -837,7 +837,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzhinweise richten sich nach der Datei package.json im Quellcode-Repository und den jeweiligen Projektlizenzen.",
     "fr-FR": "La liste complète des dépendances et les mentions de licence font foi selon le fichier package.json du dépôt source et la licence de chaque projet.",
     "ko-KR": "전체 종속성 목록 및 라이선스 고지는 소스 저장소의 package.json과 각 프로젝트의 라이선스를 따릅니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(21015-21059)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(21055-21099)"],
     "$id": 35071,
     "$reviewed": {
       "ar-EG": "afffb0e0",
@@ -862,7 +862,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(21414-21420)",
+      "src/renderer/components/settings/about-dialog.tsx(21454-21460)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3397-3403)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",

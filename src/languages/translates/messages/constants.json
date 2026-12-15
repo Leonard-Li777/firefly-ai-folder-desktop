@@ -3585,7 +3585,7 @@
     "ko-KR": "작업을 일시적으로 완료할 수 없습니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/renderer/constants/api-error-i18n.ts(11241-11259)",
-      "src/renderer/constants/api-error-i18n.ts(12426-12444)"
+      "src/renderer/constants/api-error-i18n.ts(12502-12520)"
     ],
     "$id": 35869,
     "$reviewed": {
@@ -3723,6 +3723,19 @@
       "ru-RU": "3311815b"
     }
   },
+  "当前账号关联状态异常，请联系客服协助处理": {
+    "en-US": "The current account association status is abnormal, please contact customer service for assistance.",
+    "es-ES": "El estado de asociación de la cuenta actual es anormal; comuníquese con el servicio de atención al cliente para obtener ayuda.",
+    "ar-EG": "حالة اقتران الحساب الحالي غير طبيعية، يرجى الاتصال بخدمة العملاء للحصول على المساعدة.",
+    "pt-PT": "O status de associação da conta atual é anormal. Entre em contato com o atendimento ao cliente para obter assistência.",
+    "ru-RU": "Текущий статус привязки учетной записи ненормальный. Обратитесь за помощью в службу поддержки клиентов.",
+    "ja-JP": "現在のアカウントの関連付けステータスが異常です。カスタマー サービスにお問い合わせください。",
+    "de-DE": "Der aktuelle Kontozuordnungsstatus ist ungewöhnlich. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
+    "fr-FR": "Le statut actuel de l'association du compte est anormal, veuillez contacter le service client pour obtenir de l'aide.",
+    "ko-KR": "현재 계정 연결 상태가 비정상입니다. 고객센터에 문의해 도움을 받으세요.",
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11750-11774)"],
+    "$id": 38038
+  },
   "未找到对应的账号信息": {
     "en-US": "The corresponding account information was not found",
     "es-ES": "No se encontró la información de la cuenta correspondiente.",
@@ -3733,7 +3746,7 @@
     "de-DE": "Die entsprechenden Kontoinformationen wurden nicht gefunden",
     "fr-FR": "Les informations de compte correspondantes n'ont pas été trouvées",
     "ko-KR": "해당 계정 정보를 찾을 수 없습니다",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11740-11754)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11816-11830)"],
     "$id": 35875,
     "$reviewed": {
       "ar-EG": "a5ba298d",
@@ -3757,7 +3770,7 @@
     "de-DE": "Der aktuelle Kontostatus unterstützt keine Inanspruchnahme und Zusammenführung. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.",
     "fr-FR": "L'état actuel du compte ne prend pas en charge la réclamation et la fusion, veuillez contacter le service client pour le traitement.",
     "ko-KR": "현재 계정 상태에서는 등록 및 병합을 지원하지 않습니다. 고객 서비스에 문의해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11807-11832)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11883-11908)"],
     "$id": 35876,
     "$reviewed": {
       "ar-EG": "c9776b00",
@@ -3781,7 +3794,7 @@
     "de-DE": "Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.",
     "fr-FR": "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 계정은 비활성화되었습니다. 질문이 있는 경우 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11874-11897)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11950-11973)"],
     "$id": 35877,
     "$reviewed": {
       "ar-EG": "dc824f6e",
@@ -3805,7 +3818,7 @@
     "de-DE": "Die Bestätigung des Bestätigungscodes ist fehlgeschlagen. Bitte versuchen Sie es erneut",
     "fr-FR": "La vérification du code de vérification a échoué, veuillez réessayer",
     "ko-KR": "인증코드 확인에 실패했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11942-11957)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12018-12033)"],
     "$id": 35878,
     "$reviewed": {
       "ar-EG": "46acf217",
@@ -3829,7 +3842,7 @@
     "de-DE": "Es wurde eine doppelte Buchhaltungsanfrage erkannt. Bitte aktualisieren Sie den Kontostand und versuchen Sie es erneut",
     "fr-FR": "Demande comptable en double détectée, veuillez actualiser le solde et réessayer",
     "ko-KR": "중복된 회계 요청이 감지되었습니다. 잔액을 새로고침하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12018-12040)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12094-12116)"],
     "$id": 35879,
     "$reviewed": {
       "ar-EG": "501fc814",
@@ -3853,7 +3866,7 @@
     "de-DE": "Die Kontoänderungsparameter sind abnormal. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Les paramètres de modification du compte sont anormaux, veuillez réessayer plus tard.",
     "ko-KR": "계정 변경 매개변수가 비정상입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12093-12111)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12169-12187)"],
     "$id": 35880,
     "$reviewed": {
       "ar-EG": "4bb5bfd1",
@@ -3877,7 +3890,7 @@
     "de-DE": "Die Informationen zum Kontovermögen wurden nicht gefunden. Bitte melden Sie sich erneut an und versuchen Sie es erneut",
     "fr-FR": "Les informations sur les actifs du compte sont introuvables. Veuillez vous reconnecter et réessayer.",
     "ko-KR": "계정 자산 정보를 찾을 수 없습니다. 다시 로그인한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12155-12177)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12231-12253)"],
     "$id": 35881,
     "$reviewed": {
       "ar-EG": "0cd245bf",
@@ -3901,7 +3914,7 @@
     "de-DE": "Die WeChat-Anmeldung ist fehlgeschlagen. Bitte rufen Sie das Miniprogramm erneut auf und versuchen Sie es erneut",
     "fr-FR": "La connexion à WeChat a échoué, veuillez entrer à nouveau dans le mini-programme et réessayer",
     "ko-KR": "WeChat 로그인에 실패했습니다. 미니 프로그램에 다시 접속한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12224-12245)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12300-12321)"],
     "$id": 35882,
     "$reviewed": {
       "ar-EG": "ab5a1534",
@@ -3925,7 +3938,7 @@
     "de-DE": "Der Login-QR-Code kann vorübergehend nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.",
     "fr-FR": "Le code QR de connexion ne peut pas être généré temporairement, veuillez cliquer sur Actualiser pour réessayer.",
     "ko-KR": "일시적으로 로그인 QR 코드를 생성할 수 없습니다. 다시 시도하려면 새로고침을 클릭하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12294-12317)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12370-12393)"],
     "$id": 35883,
     "$reviewed": {
       "ar-EG": "293ac26d",
@@ -3949,7 +3962,7 @@
     "de-DE": "Das WeChat-Zahlungslimit hat diesen Monat die Obergrenze erreicht und wird am 1. des nächsten Monats wiederhergestellt",
     "fr-FR": "La limite de paiement WeChat a atteint la limite supérieure ce mois-ci et sera rétablie le 1er du mois prochain",
     "ko-KR": "이번 달 위챗 결제 한도가 상한선에 도달해 다음 달 1일에 복원됩니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12373-12398)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12449-12474)"],
     "$id": 35884,
     "$reviewed": {
       "ar-EG": "094f80f6",
