@@ -33,14 +33,14 @@ describe('NoWorkspaceDirectoryMessage（新建工作目录双卡片）', () => {
     expect(screen.getByText('极速目录')).toBeDefined()
     expect(screen.getByText('无 IP，全匿名')).toBeDefined()
 
-    // 私有目录新增文案：100% 隐私安全，代码开源可审计
+    // 私有目录新增文案：100% 零上传，代码开源可审计
     expect(screen.getByText('私有目录')).toBeDefined()
-    expect(screen.getByText('100% 隐私安全，代码开源可审计')).toBeDefined()
+    expect(screen.getByText('100% 零上传，代码开源可审计')).toBeDefined()
 
-    fireEvent.click(screen.getByText('极速目录'))
+    fireEvent.click(screen.getByTestId('no-workspace-speedy-card'))
     expect(onAdd).toHaveBeenCalledWith('SPEEDY')
 
-    fireEvent.click(screen.getByText('私有目录'))
+    fireEvent.click(screen.getByTestId('no-workspace-private-card'))
     expect(onAdd).toHaveBeenCalledWith('PRIVATE')
   })
 })

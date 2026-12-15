@@ -38,6 +38,7 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full items-stretch">
         {/* 极速目录 */}
         <Card
+          data-testid="no-workspace-speedy-card"
           className={cn(
             'relative flex flex-col justify-between transition-all duration-200 border-2 border-border/60 group',
             isEnterprise
@@ -173,6 +174,7 @@ export const NoWorkspaceDirectoryMessage: React.FC<NoWorkspaceDirectoryMessagePr
 
         {/* 私有目录 */}
         <Card
+          data-testid="no-workspace-private-card"
           className="relative flex flex-col justify-between hover:border-violet-500/50 dark:hover:border-violet-400/50 hover:shadow-lg hover:shadow-violet-500/5 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer border-2 border-border/60 group"
           onClick={() => onAddWorkspaceDirectory('PRIVATE')}
         >
