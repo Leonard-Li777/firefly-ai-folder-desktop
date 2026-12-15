@@ -16,6 +16,7 @@ import {
   resolveAnalysisTimeoutBudget,
   resolveAiStageTimeoutMs
 } from '../../system/analysis-timeout-policy'
+import { shouldSkipQualityScoring } from './quality-scoring-skip-policy'
 
 /**
  * 处理本地 AI 分析任务（质量评分 + 维度标签）
@@ -94,6 +95,13 @@ export async function processLocalAnalysis(
   }
 
   // ========== 第三阶段：AI 文件质量分析 ==========
+  const filePath = fileInfo.path
+  const fileType = fileInfo.type
+  const isImage = fileType === 'image' || isCategory(filePath || '', FileCategory.IMAGE)
+  const isVideo = fileType === 'video' || isCategory(filePath || '', FileCategory.VIDEO)
+  const isAudio = fileType === 'audio' || isCategory(filePath || '', FileCategory.AUDIO)
+  const isMedia = isImage || isVideo || isAudio
+
   updateItemStatus(item.id, 'analyzing', 12, undefined, { analysisStage: 3 })
   timer.start('qualityScoring')
   let processResult: any
@@ -127,8 +135,8 @@ export async function processLocalAnalysis(
         const parsedExif = decompressJson<Record<string, any>>(existingQuality.exif)
         return parsedExif ?? {}
       })(),
-      qualityScore: existingQuality.quality_score ?? 3,
-      qualityConfidence: existingQuality.quality_confidence ?? 0.5,
+      qualityScore: existingQuality.quality_score ?? null,
+      qualityConfidence: existingQuality.quality_confidence ?? null,
       qualityReasoning: existingQuality.quality_reasoning ?? undefined,
       qualityCriteria: (() => {
         if (!existingQuality.quality_criteria) return undefined
@@ -147,28 +155,52 @@ export async function processLocalAnalysis(
       lrc: existingQuality.lrc ? decompressText(existingQuality.lrc) || undefined : undefined
     }
   } else {
-    processResult = deps.fileProcessor
-      ? await deps.fileProcessor.processFileWithTimeout(
-          fileFingerprint,
-          fileInfo,
-          thumbnailRelativePath
-            ? path.join(rootWorkspaceDirPath, thumbnailRelativePath)
-            : undefined,
-          aiStageTimeoutMs,
-          isSpeedy,
-          options.qualityScorePrompt,
-          options.signal
-        )
-      : {
-          content: fileInfo.content,
-          metadata: fileInfo.metadata,
-          qualityScore: 3,
-          qualityConfidence: 0.5,
-          multimodalContent: undefined,
-          lrc: options.lrc ?? undefined,
-          qualityReasoning: undefined,
-          qualityCriteria: undefined
-        }
+    const skipDecision = shouldSkipQualityScoring({
+      filePath,
+      magikaCategory,
+      extractedContent: fileInfo.content,
+      isMedia
+    })
+    if (skipDecision.skip) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[质量评分跳过] 非内容型文件跳过 AI 评分 (${skipDecision.reason}): ${item.name}`
+      )
+      processResult = {
+        content: fileInfo.content,
+        metadata: fileInfo.metadata,
+        qualityScore: null,
+        qualityConfidence: null,
+        qualityReasoning: null,
+        qualityCriteria: null,
+        multimodalContent: undefined,
+        lrc: options.lrc ?? undefined,
+        qualitySkipped: true
+      }
+    } else {
+      processResult = deps.fileProcessor
+        ? await deps.fileProcessor.processFileWithTimeout(
+            fileFingerprint,
+            fileInfo,
+            thumbnailRelativePath
+              ? path.join(rootWorkspaceDirPath, thumbnailRelativePath)
+              : undefined,
+            aiStageTimeoutMs,
+            isSpeedy,
+            options.qualityScorePrompt,
+            options.signal
+          )
+        : {
+            content: fileInfo.content,
+            metadata: fileInfo.metadata,
+            qualityScore: 3,
+            qualityConfidence: 0.5,
+            multimodalContent: undefined,
+            lrc: options.lrc ?? undefined,
+            qualityReasoning: undefined,
+            qualityCriteria: undefined
+          }
+    }
   }
   if (!processResult.lrc && options.lrc) {
     processResult.lrc = options.lrc
@@ -176,9 +208,6 @@ export async function processLocalAnalysis(
   timer.end('qualityScoring')
 
   // --- 歌词处理增强逻辑 ---
-  const filePath = fileInfo.path
-  const fileType = fileInfo.type
-  const isAudio = fileType === 'audio' || isCategory(filePath || '', FileCategory.AUDIO)
   if (isAudio) {
     const metadataLyrics = getFallbackLyrics(processResult.metadata)
     const aiLyrics = processResult.lrc || ''
@@ -234,17 +263,16 @@ export async function processLocalAnalysis(
     directoryContext,
     magikaCategory,
     isSpeedy,
-    // 全面分析额外携带质量评分：既是「全面 vs 增强」的判别位（传入即全面），也驱动「文件质量」
-    // 维度的确定性映射。沿用历史 `|| 3` 兜底：Stage 3 正常/降级均会给出 1~10 分，此处兜底仅防
-    // 极端缺值——若传 undefined 会被下游误判为「增强分析」而整体跳过质量分与 GPS 找补。
-    processResult.qualityScore ?? 3,
+    // 全面分析额外携带质量评分：驱动「文件质量」维度的确定性映射与媒体 GPS 找补门控。
+    // 不可评分文件（如 .lnk / 二进制）跳过 Stage 3 后 qualityScore 为 null，此处透传 undefined
+    // 以避免伪造 3 分质量标签；同时护栏 1 保证 isMedia === true 绝不跳过 ⇒ 照片/视频 GPS 找补零回归。
+    processResult.qualityScore ?? undefined,
     options.tagGenerationPrompt,
     options.directoryContextAnchor,
     options.supportsComplexContextExamples
   )
 
   if (dimResult) {
-    const isAudio = fileType === 'audio' || isCategory(filePath || '', FileCategory.AUDIO)
     if (isAudio) {
       const metadataLyrics = getFallbackLyrics(processResult.metadata)
       const aiLyrics = (dimResult.lrc || processResult.lrc || '').trim()

@@ -868,27 +868,25 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
           const setClauses: string[] = []
           const bindParams: any[] = []
 
-          if (qualityData?.qualityScore !== undefined && qualityData?.qualityScore !== null) {
+          if (qualityData?.qualityScore !== undefined) {
             setClauses.push('quality_score = ?')
             bindParams.push(qualityData.qualityScore)
           }
-          if (
-            qualityData?.qualityConfidence !== undefined &&
-            qualityData?.qualityConfidence !== null
-          ) {
+          if (qualityData?.qualityConfidence !== undefined) {
             setClauses.push('quality_confidence = ?')
             bindParams.push(qualityData.qualityConfidence)
           }
-          if (
-            qualityData?.qualityReasoning !== undefined &&
-            qualityData?.qualityReasoning !== null
-          ) {
+          if (qualityData?.qualityReasoning !== undefined) {
             setClauses.push('quality_reasoning = ?')
             bindParams.push(qualityData.qualityReasoning)
           }
-          if (qualityData?.qualityCriteria !== undefined && qualityData?.qualityCriteria !== null) {
+          if (qualityData?.qualityCriteria !== undefined) {
             setClauses.push('quality_criteria = ?')
-            bindParams.push(JSON.stringify(qualityData.qualityCriteria))
+            bindParams.push(
+              qualityData.qualityCriteria === null
+                ? null
+                : JSON.stringify(qualityData.qualityCriteria)
+            )
           }
           setClauses.push('analysis_stats = ?')
           bindParams.push(JSON.stringify(stats))

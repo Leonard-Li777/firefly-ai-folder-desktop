@@ -886,6 +886,17 @@ export class FileCrudMixin extends FileDaoSharedBase {
       const compressedAsr = compressText((result as any).asr ?? null)
       const compressedExif = compressJson(finalMetadata ?? null)
 
+      const clearQuality = result.clearQuality === true
+      const clearQualityFlag = clearQuality ? 1 : 0
+      const qualityScoreVal = clearQuality ? null : (result.qualityScore ?? null)
+      const qualityConfidenceVal = clearQuality ? null : (result.qualityConfidence ?? null)
+      const qualityReasoningVal = clearQuality ? null : (result.qualityReasoning ?? null)
+      const qualityCriteriaVal = clearQuality
+        ? null
+        : result.qualityCriteria
+          ? JSON.stringify(result.qualityCriteria)
+          : null
+
       this.db
         .prepare(
           `
@@ -901,10 +912,10 @@ export class FileCrudMixin extends FileDaoSharedBase {
           lrc = COALESCE(?, lrc),
           asr = COALESCE(?, asr),
           exif = COALESCE(?, exif),
-          quality_score = COALESCE(?, quality_score),
-          quality_confidence = COALESCE(?, quality_confidence),
-          quality_reasoning = COALESCE(?, quality_reasoning),
-          quality_criteria = COALESCE(?, quality_criteria),
+          quality_score = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_score) END,
+          quality_confidence = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_confidence) END,
+          quality_reasoning = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_reasoning) END,
+          quality_criteria = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_criteria) END,
           grouping_reason = COALESCE(?, grouping_reason),
           grouping_confidence = COALESCE(?, grouping_confidence),
           meta = COALESCE(?, meta),
@@ -920,10 +931,10 @@ export class FileCrudMixin extends FileDaoSharedBase {
           compressedAsr,
           compressedExif,
           newStatsJson || (result.analysisStats ? JSON.stringify(result.analysisStats) : null),
-          result.qualityScore ?? null,
-          result.qualityConfidence ?? null,
-          result.qualityCriteria ? JSON.stringify(result.qualityCriteria) : null,
-          result.qualityReasoning ?? null,
+          qualityScoreVal,
+          qualityConfidenceVal,
+          qualityCriteriaVal,
+          qualityReasoningVal,
           result.groupingReason ?? null,
           result.groupingConfidence ?? null,
           // meta 列恢复纯弹性数据，不再混入扩展元数据
@@ -934,10 +945,14 @@ export class FileCrudMixin extends FileDaoSharedBase {
           compressedLrc,
           compressedAsr,
           compressedExif,
-          result.qualityScore ?? null,
-          result.qualityConfidence ?? null,
-          result.qualityReasoning ?? null,
-          result.qualityCriteria ? JSON.stringify(result.qualityCriteria) : null,
+          clearQualityFlag,
+          qualityScoreVal,
+          clearQualityFlag,
+          qualityConfidenceVal,
+          clearQualityFlag,
+          qualityReasoningVal,
+          clearQualityFlag,
+          qualityCriteriaVal,
           result.groupingReason ?? null,
           result.groupingConfidence ?? null,
           (result as any).meta ? JSON.stringify((result as any).meta) : null,

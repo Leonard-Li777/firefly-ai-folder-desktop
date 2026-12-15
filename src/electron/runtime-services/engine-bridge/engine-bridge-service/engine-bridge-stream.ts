@@ -274,6 +274,15 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     const embSlotChanged =
       (data.active_embedding_model || null) !== (this.lastRawStatus?.active_embedding_model || null)
     const statusChanged = data.status !== this.lastRawStatus?.status
+    const normalizeCtxSize = (val: unknown): number | null =>
+      typeof val === 'number' && Number.isFinite(val) && val > 0 ? Math.floor(val) : null
+    const prevCtxSize = normalizeCtxSize(
+      (this.lastRawStatus?.runtime_params as { ctx_size?: unknown } | undefined)?.ctx_size
+    )
+    const nextCtxSize = normalizeCtxSize(
+      (data.runtime_params as { ctx_size?: unknown } | undefined)?.ctx_size
+    )
+    const ctxSizeChanged = nextCtxSize !== prevCtxSize
     const wasOffline = this.lastRawStatus === null
 
     this.lastRawStatus = data
@@ -300,13 +309,14 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
       this.setLastError(null)
     }
     const errorChanged = this.lastError !== prevLastError
-    // 状态变化（错误变更、模型切换、激活槽位切换、运行状态 ready/processing 切换、从离线恢复）时立即广播，无需等待后续异步操作
+    // 状态变化（错误变更、模型切换、激活槽位切换、运行状态 ready/processing 切换、运行时上下文窗口变化、从离线恢复）时立即广播，无需等待后续异步操作
     if (
       errorChanged ||
       modelChanged ||
       langSlotChanged ||
       embSlotChanged ||
       statusChanged ||
+      ctxSizeChanged ||
       wasOffline
     ) {
       this.broadcastStatus()

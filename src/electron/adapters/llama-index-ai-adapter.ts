@@ -179,49 +179,57 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
               )
             }
 
+            const normalizedPath = path.resolve(request.filePath)
             try {
-              const normalizedPath = path.resolve(request.filePath)
-              const image = nativeImage.createFromPath(normalizedPath)
-
-              if (image.isEmpty()) {
-                throw new Error('nativeImage returned empty image')
-              }
-
-              const { width, height } = image.getSize()
-
-              // 统一转换为 JPEG 格式以确保模型兼容性
-              // 如果尺寸过大，则进行缩放
-              if (
-                (width > maxImageEdge || height > maxImageEdge) &&
-                typeof (nativeImage as any).createThumbnailFromPath === 'function'
-              ) {
-                const resizedImage = await (nativeImage as any).createThumbnailFromPath(
-                  normalizedPath,
-                  { width: maxImageEdge, height: maxImageEdge }
-                )
-                buffer = resizedImage.toJPEG(80)
-              } else if (width > maxImageEdge || height > maxImageEdge) {
-                // 使用 sharp 调整大图尺寸并转换
-                buffer = await sharp(normalizedPath)
-                  .resize(maxImageEdge, maxImageEdge, { fit: 'inside', withoutEnlargement: true })
-                  .jpeg({ quality: 80 })
-                  .toBuffer()
-              } else {
-                // 即使不缩放，也强制通过 sharp 转换为 JPEG
-                buffer = await sharp(normalizedPath).jpeg({ quality: 90 }).toBuffer()
-              }
-            } catch (imgError) {
-              const errMsg = imgError instanceof Error ? imgError.message : String(imgError)
-              logger.warn(
-                LogCategory.AI_SERVICE,
-                '[LlamaIndexAIAdapter] Native处理图片失败，尝试直接使用sharp:',
-                errMsg
-              )
-              const normalizedPath = path.resolve(request.filePath)
-              buffer = await sharp(normalizedPath)
+              // 主路径：异步 sharp 解码（libuv 线程池，不阻塞主线程 Event Loop；animated: false 避免动图多帧膨胀）
+              buffer = await sharp(normalizedPath, { animated: false })
+                .rotate()
                 .resize(maxImageEdge, maxImageEdge, { fit: 'inside', withoutEnlargement: true })
                 .jpeg({ quality: 80 })
                 .toBuffer()
+            } catch (sharpError) {
+              const sharpErrMsg =
+                sharpError instanceof Error ? sharpError.message : String(sharpError)
+
+              // 备路径：仅在 sharp 抛错时回退异步 OS 缩略图解码（兼容 .heic/.ico/.bmp 及超大像素图降级）
+              if (typeof (nativeImage as any).createThumbnailFromPath === 'function') {
+                logger.debug(
+                  LogCategory.AI_SERVICE,
+                  '[LlamaIndexAIAdapter] sharp处理图片失败，回退至系统缩略图解码:',
+                  sharpErrMsg
+                )
+                try {
+                  const thumb = await (nativeImage as any).createThumbnailFromPath(normalizedPath, {
+                    width: maxImageEdge,
+                    height: maxImageEdge
+                  })
+                  if (!thumb || thumb.isEmpty()) {
+                    throw new Error('createThumbnailFromPath returned empty image')
+                  }
+                  buffer = thumb.toJPEG(80)
+                } catch (thumbError) {
+                  const thumbErrMsg =
+                    thumbError instanceof Error ? thumbError.message : String(thumbError)
+                  logger.warn(
+                    LogCategory.AI_SERVICE,
+                    '[LlamaIndexAIAdapter] 图片主备解码均失败:',
+                    `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
+                  )
+                  throw new Error(
+                    `Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`
+                  )
+                }
+              } else {
+                const thumbErrMsg = 'nativeImage.createThumbnailFromPath is not available'
+                logger.warn(
+                  LogCategory.AI_SERVICE,
+                  '[LlamaIndexAIAdapter] 图片解码失败且系统缩略图不可用:',
+                  `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
+                )
+                throw new Error(
+                  `Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`
+                )
+              }
             }
 
             mediaPart = {
@@ -418,7 +426,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
         }
       }
 
-      const isDSpark = request.isDSpark ?? (engineBridgeService.isDSparkActive?.() ?? false)
+      const isDSpark = request.isDSpark ?? engineBridgeService.isDSparkActive?.() ?? false
       const response = await service.chat(messages, false, {
         isDSpark,
         temperature: request.temperature,

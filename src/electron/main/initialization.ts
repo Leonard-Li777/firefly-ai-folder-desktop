@@ -95,6 +95,12 @@ export {
  */
 const boundLlamaIndexServices = new WeakSet<object>()
 
+/**
+ * 进程级单例护栏：确保 engineBridgeService -> llamaServerService.setContextSize 的
+ * 上下文窗口订阅全进程仅注册一次，避免跨实例调用 ensureLlamaIndexServiceBound 时泄漏监听器。
+ */
+let engineCtxSyncBound = false
+
 export function ensureLlamaIndexServiceBound(
   service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
 ): void {
@@ -328,6 +334,28 @@ export function ensureLlamaIndexServiceBound(
 
   // PRD-0044（S5）：模型未下载通知链（onModelNotDownloaded → model-not-downloaded IPC）
   // 随「内置模型下载链」清退删除：渲染侧强制跳转监听器已下线，模型存在性归萤核AI引擎自管
+
+  // 进程级单例订阅：零耦合同步引擎真实运行时上下文窗口至 llamaServerService / HttpClient
+  if (!engineCtxSyncBound) {
+    engineCtxSyncBound = true
+    void import('../runtime-services/engine-bridge')
+      .then(({ engineBridgeService }) => {
+        const initialCtx = engineBridgeService.getRuntimeContextSize?.()
+        if (initialCtx) {
+          llamaServerService.setContextSize(initialCtx)
+        }
+        if (typeof engineBridgeService.subscribe === 'function') {
+          engineBridgeService.subscribe(snap => {
+            if (snap.runtimeContextSize) {
+              llamaServerService.setContextSize(snap.runtimeContextSize)
+            }
+          })
+        }
+      })
+      .catch(() => {
+        engineCtxSyncBound = false
+      })
+  }
 }
 
 /**
