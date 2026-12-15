@@ -21,7 +21,7 @@ const getAiPlatforms = () => [
     badge: t('推荐')
   },
   {
-    name: t('OpenAI · ChatGPT'),
+    name: 'OpenAI · ChatGPT',
     desc: t('全球顶尖大模型，架构逻辑严密'),
     url: 'https://chatgpt.com/',
     icon: 'bolt',

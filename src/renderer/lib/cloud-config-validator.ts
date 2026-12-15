@@ -29,12 +29,12 @@ export function validateCloudConfig(
 
   const isOllama = provider === 'ollama'
   if (!isOllama && (!apiKey || !apiKey.trim())) {
-    missingFields.push(t('API Key'))
+    missingFields.push('API Key')
   }
 
   const effectiveBaseUrl = baseUrl?.trim() || presetDefaultBaseUrl || ''
   if (!effectiveBaseUrl) {
-    missingFields.push(t('Base URL'))
+    missingFields.push('Base URL')
   }
 
   if (!model || !model.trim() || model === '-') {

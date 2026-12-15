@@ -176,12 +176,26 @@ jobs:
             let release;
             if (targetTag) {
               core.info(`Fetching release by tag: ${targetTag} from ${targetOwner}/${targetRepo}`);
-              const res = await github.rest.repos.getReleaseByTag({
-                owner: targetOwner,
-                repo: targetRepo,
-                tag: targetTag
-              });
-              release = res.data;
+              try {
+                const res = await github.rest.repos.getReleaseByTag({
+                  owner: targetOwner,
+                  repo: targetRepo,
+                  tag: targetTag
+                });
+                release = res.data;
+              } catch (e) {
+                // 候选期 Release 为 draft: true，getReleaseByTag 返回 404，需通过 listReleases 匹配 tag_name
+                core.info(`getReleaseByTag(${targetTag}) 未命中 (${e.status || e.message})，回退 listReleases 查找 Draft 候选 Release...`);
+                const listRes = await github.rest.repos.listReleases({
+                  owner: targetOwner,
+                  repo: targetRepo,
+                  per_page: 30
+                });
+                release = (listRes.data || []).find(r => r && r.tag_name === targetTag);
+                if (!release) {
+                  throw e;
+                }
+              }
             } else {
               core.info(`Fetching latest release from ${targetOwner}/${targetRepo}...`);
               try {
@@ -205,8 +219,9 @@ jobs:
               }
             }
 
-            core.info(`Target Release: ${release.tag_name} (${release.name})`);
+            core.info(`Target Release: ${release.tag_name} (${release.name}, draft=${Boolean(release.draft)})`);
             core.setOutput('tag_name', release.tag_name);
+            const pickAssetUrl = (asset) => (release.draft ? asset.url : asset.browser_download_url);
             core.setOutput('app_name', appName);
 
             const assets = release.assets || [];
@@ -229,11 +244,11 @@ jobs:
             });
             if (winExe) {
               core.info(`Selected Windows Installer: ${winExe.name}`);
-              core.setOutput('win_exe_url', winExe.browser_download_url);
+              core.setOutput('win_exe_url', pickAssetUrl(winExe));
               core.setOutput('win_exe_name', winExe.name);
               const winBlockmap = assets.find(a => a.name.toLowerCase() === `${winExe.name.toLowerCase()}.blockmap`);
               if (winBlockmap) {
-                core.setOutput('win_blockmap_url', winBlockmap.browser_download_url);
+                core.setOutput('win_blockmap_url', pickAssetUrl(winBlockmap));
               }
             }
             const winManifest =
@@ -242,7 +257,7 @@ jobs:
               assets.find(a => a.name.toLowerCase() === 'latest.yml');
             if (winManifest) {
               core.info(`Selected Windows Update Manifest: ${winManifest.name}`);
-              core.setOutput('win_manifest_url', winManifest.browser_download_url);
+              core.setOutput('win_manifest_url', pickAssetUrl(winManifest));
               core.setOutput('win_manifest_name', winManifest.name);
             }
 
@@ -331,10 +346,10 @@ jobs:
             });
             if (macArm64Dmg) {
               core.info(`Selected macOS ARM64 Package: ${macArm64Dmg.name}`);
-              core.setOutput('mac_arm64_dmg_url', macArm64Dmg.browser_download_url);
+              core.setOutput('mac_arm64_dmg_url', pickAssetUrl(macArm64Dmg));
               core.setOutput('mac_arm64_dmg_name', macArm64Dmg.name);
               // 兼容旧字段
-              core.setOutput('mac_dmg_url', macArm64Dmg.browser_download_url);
+              core.setOutput('mac_dmg_url', pickAssetUrl(macArm64Dmg));
               core.setOutput('mac_dmg_name', macArm64Dmg.name);
             }
 
@@ -348,7 +363,7 @@ jobs:
             });
             if (macX64Dmg) {
               core.info(`Selected macOS Intel (x64) Package: ${macX64Dmg.name}`);
-              core.setOutput('mac_x64_dmg_url', macX64Dmg.browser_download_url);
+              core.setOutput('mac_x64_dmg_url', pickAssetUrl(macX64Dmg));
               core.setOutput('mac_x64_dmg_name', macX64Dmg.name);
             }
 
@@ -364,12 +379,12 @@ jobs:
             const debArm64 = debPool.find(a => /arm64|aarch64/i.test(a.name));
             if (debAmd64) {
               core.info(`Selected Linux DEB (x64): ${debAmd64.name}`);
-              core.setOutput('linux_deb_url', debAmd64.browser_download_url);
+              core.setOutput('linux_deb_url', pickAssetUrl(debAmd64));
               core.setOutput('linux_deb_name', debAmd64.name);
             }
             if (debArm64) {
               core.info(`Selected Linux DEB (arm64): ${debArm64.name}`);
-              core.setOutput('linux_deb_arm64_url', debArm64.browser_download_url);
+              core.setOutput('linux_deb_arm64_url', pickAssetUrl(debArm64));
               core.setOutput('linux_deb_arm64_name', debArm64.name);
             }
 
@@ -385,12 +400,12 @@ jobs:
             const rpmArm64 = rpmPool.find(a => /arm64|aarch64/i.test(a.name));
             if (rpmAmd64) {
               core.info(`Selected Linux RPM (x64): ${rpmAmd64.name}`);
-              core.setOutput('linux_rpm_url', rpmAmd64.browser_download_url);
+              core.setOutput('linux_rpm_url', pickAssetUrl(rpmAmd64));
               core.setOutput('linux_rpm_name', rpmAmd64.name);
             }
             if (rpmArm64) {
               core.info(`Selected Linux RPM (arm64): ${rpmArm64.name}`);
-              core.setOutput('linux_rpm_arm64_url', rpmArm64.browser_download_url);
+              core.setOutput('linux_rpm_arm64_url', pickAssetUrl(rpmArm64));
               core.setOutput('linux_rpm_arm64_name', rpmArm64.name);
             }
 
@@ -472,11 +487,17 @@ jobs:
 
       - name: Download Windows Installer
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           $url = "${{ needs.resolve-release.outputs.win_exe_url }}"
           $fileName = "${{ needs.resolve-release.outputs.win_exe_name }}"
           Write-Host "Downloading: $url -> $fileName"
-          curl.exe -L -s -S -o $fileName $url
+          if ($url -like "https://api.github.com/*") {
+            curl.exe -L -s -S -f -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/octet-stream" -o $fileName $url
+          } else {
+            curl.exe -L -s -S -f -o $fileName $url
+          }
 
       - name: Silent Install and Locate Binary
         shell: pwsh
@@ -659,18 +680,27 @@ jobs:
       # 下载 v(N+1) 新版全套发布产物（含 .exe / .blockmap / cn.yml / latest.yml）供计量服务器提供差分块
       - name: Download New Version Release Artifacts (v(N+1))
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
+          function Download-ReleaseAsset($Url, $OutFile) {
+            if ($Url -like "https://api.github.com/*") {
+              curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/octet-stream" -o $OutFile $Url
+            } else {
+              curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o $OutFile $Url
+            }
+          }
           New-Item -ItemType Directory -Path "D:\diff-new" -Force | Out-Null
           $newUrl = "${{ needs.resolve-release.outputs.win_exe_url }}"
           $newName = "${{ needs.resolve-release.outputs.win_exe_name }}"
           Write-Host "Downloading NEW installer (${{ needs.resolve-release.outputs.tag_name }}): $newUrl -> D:\diff-new\$newName"
-          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-new\$newName" "$newUrl"
+          Download-ReleaseAsset $newUrl "D:\diff-new\$newName"
           if ($LASTEXITCODE -ne 0) { throw "Failed to download NEW installer: $newUrl" }
 
           $newBlockmapUrl = "${{ needs.resolve-release.outputs.win_blockmap_url }}"
           if (-not $newBlockmapUrl) { $newBlockmapUrl = "$newUrl.blockmap" }
           Write-Host "Downloading NEW blockmap: $newBlockmapUrl"
-          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-new\$newName.blockmap" "$newBlockmapUrl"
+          Download-ReleaseAsset $newBlockmapUrl "D:\diff-new\$newName.blockmap"
           if ($LASTEXITCODE -ne 0) { throw "NEW blockmap missing at $newBlockmapUrl - differential gate cannot run" }
 
           # 优先下载 resolve-release 解析到的精确渠道清单 URL；缺失时回退同目录探测 cn.yml / latest.yml
@@ -678,7 +708,7 @@ jobs:
           $manifestName = "${{ needs.resolve-release.outputs.win_manifest_name }}"
           if ($manifestUrl -and $manifestName) {
             Write-Host "Downloading NEW manifest: $manifestUrl -> D:\diff-new\$manifestName"
-            curl.exe -L -s -S -f -o "D:\diff-new\$manifestName" "$manifestUrl"
+            Download-ReleaseAsset $manifestUrl "D:\diff-new\$manifestName"
             if ($LASTEXITCODE -ne 0) {
               Remove-Item "D:\diff-new\$manifestName" -ErrorAction SilentlyContinue
             }
@@ -812,8 +842,14 @@ jobs:
           E2E_REGION: ${{ inputs.region || 'cn' }}
           OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
           OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -s -S -o /tmp/app.deb "${{ needs.resolve-release.outputs.linux_deb_url }}"
+          DEB_URL="${{ needs.resolve-release.outputs.linux_deb_url }}"
+          if [[ "$DEB_URL" == https://api.github.com/* ]]; then
+            curl -L -s -S -f -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/app.deb "$DEB_URL"
+          else
+            curl -L -s -S -f -o /tmp/app.deb "$DEB_URL"
+          fi
 
           mkdir -p /tmp/offline-bundle
           CONTAINER_BUNDLE_PATH=""
@@ -976,8 +1012,14 @@ jobs:
           E2E_REGION: ${{ inputs.region || 'cn' }}
           OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
           OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -s -S -f -o /tmp/app-arm64.deb "${{ needs.resolve-release.outputs.linux_deb_arm64_url }}"
+          DEB_ARM64_URL="${{ needs.resolve-release.outputs.linux_deb_arm64_url }}"
+          if [[ "$DEB_ARM64_URL" == https://api.github.com/* ]]; then
+            curl -L -s -S -f -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/app-arm64.deb "$DEB_ARM64_URL"
+          else
+            curl -L -s -S -f -o /tmp/app-arm64.deb "$DEB_ARM64_URL"
+          fi
 
           mkdir -p /tmp/offline-bundle
           CONTAINER_BUNDLE_PATH=""
@@ -1096,8 +1138,14 @@ jobs:
           E2E_REGION: ${{ inputs.region || 'cn' }}
           OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
           OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -s -S -o /tmp/app.rpm "${{ needs.resolve-release.outputs.linux_rpm_url }}"
+          RPM_URL="${{ needs.resolve-release.outputs.linux_rpm_url }}"
+          if [[ "$RPM_URL" == https://api.github.com/* ]]; then
+            curl -L -s -S -f -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/app.rpm "$RPM_URL"
+          else
+            curl -L -s -S -f -o /tmp/app.rpm "$RPM_URL"
+          fi
 
           mkdir -p /tmp/offline-bundle
           CONTAINER_BUNDLE_PATH=""
@@ -1254,8 +1302,15 @@ jobs:
         run: npm --prefix pro/tests/e2e/release-pkg install
 
       - name: Download & Mount macOS DMG (ARM64)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -s -S -o /tmp/app.dmg "${{ needs.resolve-release.outputs.mac_arm64_dmg_url }}"
+          DMG_URL="${{ needs.resolve-release.outputs.mac_arm64_dmg_url }}"
+          if [[ "$DMG_URL" == https://api.github.com/* ]]; then
+            curl -L -s -S -f -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/app.dmg "$DMG_URL"
+          else
+            curl -L -s -S -f -o /tmp/app.dmg "$DMG_URL"
+          fi
           hdiutil attach /tmp/app.dmg -mountpoint /tmp/firefly-mount -nobrowse -quiet
 
           APP_PATH=$(find /tmp/firefly-mount -maxdepth 2 -name "*.app" | head -n 1)
@@ -1385,8 +1440,15 @@ jobs:
         run: npm --prefix pro/tests/e2e/release-pkg install
 
       - name: Download & Mount macOS DMG (x64)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -s -S -o /tmp/app.dmg "${{ needs.resolve-release.outputs.mac_x64_dmg_url }}"
+          DMG_X64_URL="${{ needs.resolve-release.outputs.mac_x64_dmg_url }}"
+          if [[ "$DMG_X64_URL" == https://api.github.com/* ]]; then
+            curl -L -s -S -f -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/app.dmg "$DMG_X64_URL"
+          else
+            curl -L -s -S -f -o /tmp/app.dmg "$DMG_X64_URL"
+          fi
           hdiutil attach /tmp/app.dmg -mountpoint /tmp/firefly-mount -nobrowse -quiet
 
           APP_PATH=$(find /tmp/firefly-mount -maxdepth 2 -name "*.app" | head -n 1)

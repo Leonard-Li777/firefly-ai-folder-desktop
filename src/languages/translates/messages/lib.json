@@ -23,52 +23,6 @@
       "ru-RU": "dc1cbc2f"
     }
   },
-  "API Key": {
-    "en-US": "API Key",
-    "es-ES": "Clave API",
-    "ar-EG": "مفتاح API",
-    "pt-PT": "Chave API",
-    "ru-RU": "Ключ API",
-    "ja-JP": "APIキー",
-    "de-DE": "API-Schlüssel",
-    "fr-FR": "Clé API",
-    "ko-KR": "API 키",
-    "$files": ["src/renderer/lib/cloud-config-validator.ts(664-675)"],
-    "$id": 7774,
-    "$reviewed": {
-      "ar-EG": "28dd6cac",
-      "de-DE": "a24f75c6",
-      "es-ES": "738062e0",
-      "fr-FR": "b5857657",
-      "ja-JP": "05f28dfa",
-      "ko-KR": "84a0aecd",
-      "pt-PT": "62b1e128",
-      "ru-RU": "ca3dea3b"
-    }
-  },
-  "Base URL": {
-    "en-US": "Base URL",
-    "es-ES": "URL base",
-    "ar-EG": "الرابط الأساسي",
-    "pt-PT": "URL base",
-    "ru-RU": "Базовый URL",
-    "ja-JP": "ベースURL",
-    "de-DE": "Basis-URL",
-    "fr-FR": "URL de base",
-    "ko-KR": "기본 URL",
-    "$files": ["src/renderer/lib/cloud-config-validator.ts(806-818)"],
-    "$id": 7775,
-    "$reviewed": {
-      "ar-EG": "40820957",
-      "de-DE": "ae5fba6a",
-      "es-ES": "bf99a02e",
-      "fr-FR": "9abdd29e",
-      "ja-JP": "ce869143",
-      "ko-KR": "9433fb66",
-      "pt-PT": "bf99a02e",
-      "ru-RU": "0f883d3e"
-    }
-  },
   "模型 ID": {
     "en-US": "Model ID",
     "es-ES": "ID del modelo",
@@ -79,7 +33,7 @@
     "de-DE": "Modell-ID",
     "fr-FR": "ID du modèle",
     "ko-KR": "모델 ID",
-    "$files": ["src/renderer/lib/cloud-config-validator.ts(899-908)"],
+    "$files": ["src/renderer/lib/cloud-config-validator.ts(893-902)"],
     "$id": 7776,
     "$reviewed": {
       "ar-EG": "666eb526",

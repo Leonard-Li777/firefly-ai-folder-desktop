@@ -37,7 +37,6 @@ export default {
   '3048': 'Bitte füllen Sie alle Konfigurationsfelder vollständig aus.',
   '3050': 'Wurde als aktuelle Cloud-Konfiguration festgelegt.',
   '3051': 'Kann nicht als Cloud-Konfiguration aktiviert werden. Fehlermeldung: {message}',
-  '3052': 'Benutzerdefiniert (OpenAI-kompatibel)',
   '3055': 'Wird geladen...',
   '3056': 'Cloud-Anbieter',
   '3057': 'Anbieter auswählen',
@@ -197,7 +196,6 @@ export default {
   '3390': 'Analyse fehlgeschlagen: {error}',
   '3392': 'Unbekannter Fehler',
   '3393': 'Fehler beim Hinzufügen zur Analyse-Warteschlange, bitte versuchen Sie es erneut',
-  '3415': 'useTheme muss innerhalb eines ThemeProvider verwendet werden',
   '3416': 'Cache / Laufzeit',
   '3435': 'Im System-Dateibrowser öffnen',
   '3540': 'Keine geladenen Modelle',
@@ -1304,8 +1302,6 @@ export default {
   '7770': 'Leichtes Mosaik',
   '7771': 'Datenbank kann nicht automatisch initialisiert werden: Es wurde keine Sprache angegeben',
   '7772': 'Bei der Datenbankinitialisierung muss der Sprachcode angegeben werden',
-  '7774': 'API-Schlüssel',
-  '7775': 'Basis-URL',
   '7776': 'Modell-ID',
   '7777': 'Zensiert',
   '7778': 'Mosaik-Zensurgrad des Dateiinhalts',
@@ -1521,7 +1517,6 @@ export default {
   '8450': 'MIME-Typ',
   '8452': 'Dateigruppierung',
   '8453': 'Ob Text',
-  '8461': 'OCR',
   '8476': 'Analysezeit',
   '8480': 'Physische Zeit dieser Ausführung',
   '8481': 'Schritt',
@@ -2138,7 +2133,6 @@ export default {
   '10541': 'Nur lesen',
   '10542': 'Über Firefly AI Folder',
   '10544': 'Version {version}',
-  '10546': 'GitHub',
   '10571': 'Unbekannt',
   '10674': 'Intelligente Dateinamen',
   '10675': 'Datum',
@@ -2454,7 +2448,6 @@ export default {
   '11210': 'Behalten Sie alle in dieser Gruppe',
   '11211': 'Alles reserviert',
   '11212': 'Kehren Sie den Status dieser Gruppe um',
-  '11214': 'Klicken Sie hier, um zu sehen, warum',
   '11215': 'Das tatsächliche Format sollte sein: {ext}',
   '11216': 'Maximal',
   '11217': 'Optimal',
@@ -2515,8 +2508,6 @@ export default {
   '11297': 'Ornith 1.5 Multimodales Modell, unterstützt Text- und Bildanalyse.',
   '11298': 'Bilderkennung',
   '11299': 'AI-Dienstanomalie',
-  '11301':
-    'Im KI-Dienst ist eine Anomalie aufgetreten. Klicken Sie hier, um Details und Reparaturplan anzuzeigen.',
   '11302': 'Klicken Sie hier, um Details zu AI-Dienstfehlern anzuzeigen',
   '11304':
     'Die KI arbeitet derzeit, etwa an der Analyse der Warteschlange. Bitte stoppen Sie und fordern Sie dann erneut an.',
@@ -11254,7 +11245,6 @@ export default {
   '33512': 'Verbleibende Dateien',
   '33514': 'Optional: Aktivieren für präziseres Inhaltsverständnis und intelligentere Organisation',
   '33515': 'Jetzt aktivieren',
-  '33516': 'Hinweis einklappen und nur kompakten Status anzeigen',
   '33517': '{{name}} und Verwandtes',
   '33518': 'Angeheftete Gruppe · {{count}} Tags',
   '33519': 'Automatisch gruppiert · {{count}} Tags',
@@ -11445,7 +11435,6 @@ export default {
   '35067':
     'Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen',
   '35068': 'Danksagungen für Open Source',
-  '35069': 'Open Source Notices',
   '35070':
     'Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):',
   '35071':
@@ -11455,12 +11444,8 @@ export default {
   '35091': 'Generative Engine nicht installiert',
   '35092': 'Generative Engine muss konfiguriert werden',
   '35093': 'Generative Engine nicht gestartet',
-  '35094':
-    'Die grundlegende intelligente Organisation ist bereits integriert. Die Installation der generativen Engine verbessert Erkennung und Organisation weiter.',
   '35095':
     'Optionale Erweiterung: Lade ein Modell herunter, um Inhalte präziser zu verstehen und intelligenter zu organisieren',
-  '35096':
-    'Derzeit wird die integrierte Basis-Engine verwendet. Aktiviere die generative Engine für bessere Analyseergebnisse.',
   '35097':
     'Installiere die generative Engine für ein präziseres Inhaltsverständnis und intelligentere Organisation',
   '35098': 'Jetzt installieren',
@@ -13455,6 +13440,13 @@ export default {
     'Möchten Sie wirklich {cost} Firecores ausgeben, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 3 Geräte verknüpfbar; nicht erstattungsfähig oder übertragbar)',
   '37954':
     'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
+  '38052': '查看原因',
+  '38053': '收起当前错误提示',
+  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
+  '38055': '立即设置',
+  '38056': '收起提示，24 小时内不再提醒',
+  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
+  '38058': '收起提示，24 小时内不再提醒当前状态',
   '38059':
     'Bevor Sie ein Arbeitsverzeichnis erstellen, schließen Sie bitte die Kontoanmeldung oder die Offline-Autorisierung für Unternehmen ab.',
   '38060':
@@ -13753,6 +13745,8 @@ export default {
   '38336': 'Rückerstattung der Transaktion',
   '38337': 'Historischer Saldo Migration',
   '38338': 'Kalibrierung historischer Waagen',
+  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
+  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
   '38341': 'Selbsttest fehlgeschlagen',
   '38342':
     'Das Miniaturbild- und Sprachcache-Verzeichnis wurde aktualisiert, und die neu generierten Dateien werden am neuen Speicherort gespeichert',
@@ -13828,6 +13822,7 @@ export default {
   '38404': 'Benutzerdefinierte',
   '38405': 'Automatische Herabstufung der Umgebung',
   '38406': 'Die Standardkonfiguration des Workflows wurde wiederhergestellt',
+  '38407': 'Benutzerdefiniert (OpenAI-kompatibel)',
   '38408': 'Fehler beim Wiederherstellen der Standardkonfiguration',
   '38409': 'Workflow-Standard wiederherstellen',
   '38411':
@@ -14025,11 +14020,9 @@ export default {
   '38559': 'Globaler Dienst',
   '38560': 'Offizielle E-Mail:',
   '38561': 'Senden',
-  '38562': 'Telegram:',
   '38563': 'Beitreten',
   '38564': 'Scannen zum Online-Kauf',
   '38577': 'Bytedance · Doubao',
-  '38578': 'OpenAI · ChatGPT',
   '38579': 'Dunkle Seite des Mondes · Kimi',
   '38580': 'Tiefensuche · DeepSeek',
   '38581': '- Hochfrequenz-Feature-Tags:',
@@ -14216,7 +14209,6 @@ export default {
   '39375': 'BGM-Lizenzierung',
   '39376': '04 – Transkription und Shownotes',
   '39377': 'Untertitel der Zeitleiste',
-  '39378': 'Episodennotizen',
   '39379': '05 – Titelbild',
   '39380': 'Cover der Einzelepisode',
   '39381': 'Hauptmotiv der Sendung',
@@ -14291,7 +14283,6 @@ export default {
   '39447': 'Saatparameter',
   '39448': '04-Modell und Workflow',
   '39449': 'Großes Modellgewicht',
-  '39450': 'LoRA',
   '39451': 'Workflow-Konfiguration',
   '39452': '05-Sammlung Ausgewählter Werke',
   '39453': 'Vorgestellter Atlas',
