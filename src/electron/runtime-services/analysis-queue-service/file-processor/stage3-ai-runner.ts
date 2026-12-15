@@ -32,6 +32,7 @@ import {
   resolveEffectiveDirectoryContextForInference,
   applyEffectiveNamingTemplatePostReconciliation
 } from './stage-persistence-helpers'
+import { prepareVideoNamingContext } from './video-timeline-context'
 
 export { runStage3GpuPhase } from './stage3-gpu-runner'
 
@@ -185,6 +186,25 @@ export async function runStage3SerialAiPhase(params: {
   let processResult: any
   let dimResult: any
 
+  let videoCoverPath: string | undefined
+  let videoTimelineContext: string | undefined
+  if (isVideo) {
+    const videoNamingCtx = await prepareVideoNamingContext({
+      db,
+      fileFingerprint,
+      language,
+      rootWorkspaceDirPath: rootWorkspaceDir?.path,
+      thumbnailRelativePath: thumbnailRelativePath || undefined,
+      groundTruthTags: preflightContext.groundTruthTags,
+      prepareVisualInput:
+        typeof deps.dimensionAnalyzer?.prepareVisualInput === 'function'
+          ? imagePath => deps.dimensionAnalyzer!.prepareVisualInput(imagePath)
+          : undefined
+    })
+    videoCoverPath = videoNamingCtx.videoCoverPath
+    videoTimelineContext = videoNamingCtx.videoTimelineContext
+  }
+
   if (analysisMode === 'quick_name') {
     const quickRes = await processQuickNameAnalysis(
       item,
@@ -203,7 +223,10 @@ export async function runStage3SerialAiPhase(params: {
         initialStage,
         forceReanalyze: item.forceReanalyze === true,
         lrc: activeLrc,
-        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt,
+        videoCoverPath,
+        videoCoverPrechecked: isVideo,
+        videoTimelineContext
       },
       host.updateItemStatus
     ).catch(err => {
@@ -238,7 +261,10 @@ export async function runStage3SerialAiPhase(params: {
         },
         qualityScorePrompt: effectiveParams.qualityScorePrompt,
         tagGenerationPrompt: effectiveParams.tagGenerationPrompt,
-        signal
+        signal,
+        videoCoverPath,
+        videoCoverPrechecked: isVideo,
+        videoTimelineContext
       },
       host.updateItemStatus
     ).catch(err => {

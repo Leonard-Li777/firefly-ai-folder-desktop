@@ -1,7 +1,29 @@
+import os from 'node:os'
 import Database from 'better-sqlite3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DIMENSION_CODES, concept } from '@firefly/shared'
-import { GENESIS_V1_SCHEMA } from '../../database/database'
+
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => os.tmpdir(),
+    isPackaged: false,
+    getLocale: () => 'zh-CN'
+  }
+}))
+
+vi.mock('electron-conf', () => ({
+  Conf: class {
+    get() {
+      return undefined
+    }
+    set() {}
+  }
+}))
+
+vi.mock('@app/languages', () => ({
+  t: (text: string, vars?: Record<string, any>) =>
+    vars ? text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? '')) : text
+}))
 
 vi.mock('@firefly/core-engine', async importOriginal => {
   const actual = await importOriginal<typeof import('@firefly/core-engine')>()
@@ -11,6 +33,7 @@ vi.mock('@firefly/core-engine', async importOriginal => {
   }
 })
 
+import { GENESIS_V1_SCHEMA } from '../../database/database'
 import { aggregateVideoSegmentEnrichmentAfterCompletion } from '../file-processor/video-segment-enrichment-aggregator'
 
 function createInMemoryDb(): Database.Database {
@@ -69,7 +92,8 @@ function readTagCodes(db: Database.Database, fp: string): string[] {
 
 function readPerception(db: Database.Database, fp: string): Record<string, any> {
   const row = db.prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?').get(fp) as
-    { meta?: string } | undefined
+    | { meta?: string }
+    | undefined
   if (!row?.meta) return {}
   return JSON.parse(row.meta).perception || {}
 }
@@ -258,5 +282,299 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
       .prepare('SELECT description FROM files WHERE file_fingerprint = ?')
       .get(fp) as { description: string }
     expect(fileRow2.description).toBe(fileRow.description)
+  })
+
+  it('AC-8: user / ai / 有意义 machine / template_source=user / 并发修改 raw_smart_name 均严格保护，更新 0 行且不触发 queueFtsSync', async () => {
+    const cases: Array<{
+      fp: string
+      smartName: string
+      rawSmartName: string | null
+      source: string | null
+      templateSource: string | null
+    }> = [
+      {
+        fp: 'fp_guard_user',
+        smartName: 'a1b2c3d4e5f67890.mp4',
+        rawSmartName: 'a1b2c3d4e5f67890',
+        source: 'user',
+        templateSource: null
+      },
+      {
+        fp: 'fp_guard_ai',
+        smartName: 'a1b2c3d4e5f67890.mp4',
+        rawSmartName: 'a1b2c3d4e5f67890',
+        source: 'ai',
+        templateSource: null
+      },
+      {
+        fp: 'fp_guard_meaningful_machine',
+        smartName: '海边日落旅行.mp4',
+        rawSmartName: '海边日落旅行',
+        source: 'machine',
+        templateSource: null
+      },
+      {
+        fp: 'fp_guard_machine_null_raw_meaningful_smart',
+        smartName: '海边日落旅行.mp4',
+        rawSmartName: null,
+        source: 'machine',
+        templateSource: null
+      },
+      {
+        fp: 'fp_guard_user_template',
+        smartName: 'IMG_20250101_123456.mp4',
+        rawSmartName: 'IMG_20250101_123456',
+        source: 'machine',
+        templateSource: 'user'
+      }
+    ]
+
+    for (const c of cases) {
+      db.prepare(
+        `INSERT INTO files (
+           file_fingerprint, smart_name, raw_smart_name, smart_name_source, smart_name_template_source,
+           description, size, extension, file_group, pinyin_state
+         ) VALUES (?, ?, ?, ?, ?, '已有描述', 204800, '.mp4', 'video', 1)`
+      ).run(c.fp, c.smartName, c.rawSmartName, c.source, c.templateSource)
+
+      db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+        c.fp,
+        JSON.stringify({ perception: { backfill_enrichment: { descriptionEnriched: true } } })
+      )
+      db.prepare(
+        `INSERT INTO file_video_segments (
+           id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+         ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000)`
+      ).run(`${c.fp}:0`, c.fp)
+      db.prepare(
+        `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+         VALUES (?, 0, 0, 10, ?)`
+      ).run(
+        c.fp,
+        JSON.stringify({
+          degenerate_blank: false,
+          visual_tags: [
+            { code: concept('旅行'), confidence: 0.9 },
+            { code: concept('美食'), confidence: 0.85 }
+          ]
+        })
+      )
+
+      const queueFtsSync = vi.fn()
+      const res = await aggregateVideoSegmentEnrichmentAfterCompletion({
+        db,
+        fileFingerprint: c.fp,
+        segmentIndex: 0,
+        effectiveLimitSec: 300,
+        perception: undefined,
+        queueFtsSync
+      })
+
+      expect(res.smartNameBackfilled).toBe(false)
+      expect(res.stage34Triggered).toBe(false)
+      expect(queueFtsSync).not.toHaveBeenCalled()
+
+      const after = db
+        .prepare(
+          'SELECT smart_name, raw_smart_name, pinyin_state FROM files WHERE file_fingerprint = ?'
+        )
+        .get(c.fp) as { smart_name: string; raw_smart_name: string | null; pinyin_state: number }
+      expect(after.smart_name).toBe(c.smartName)
+      expect(after.raw_smart_name).toBe(c.rawSmartName)
+      expect(after.pinyin_state).toBe(1)
+    }
+
+    // 并发修改 raw_smart_name 乐观锁冲突验证：SELECT 与 UPDATE 之间 raw_smart_name 被外部并发改写
+    const fpRace = 'fp_guard_optimistic_race'
+    db.prepare(
+      `INSERT INTO files (
+         file_fingerprint, smart_name, raw_smart_name, smart_name_source,
+         description, size, extension, file_group, pinyin_state
+       ) VALUES (?, 'a1b2c3d4e5f67890.mp4', 'a1b2c3d4e5f67890', NULL, '', 204800, '.mp4', 'video', 1)`
+    ).run(fpRace)
+    db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+      fpRace,
+      JSON.stringify({ perception: {} })
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (
+         id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+       ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000)`
+    ).run(`${fpRace}:0`, fpRace)
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+       VALUES (?, 0, 0, 10, ?)`
+    ).run(
+      fpRace,
+      JSON.stringify({
+        degenerate_blank: false,
+        visual_tags: [
+          { code: concept('旅行'), confidence: 0.9 },
+          { code: concept('美食'), confidence: 0.85 }
+        ]
+      })
+    )
+
+    let simulatedConcurrentWrite = false
+    const raceDb = new Proxy(db, {
+      get(target, prop) {
+        if (prop === 'prepare') {
+          return (sql: string) => {
+            if (!simulatedConcurrentWrite && sql.includes('SET raw_smart_name = ?')) {
+              simulatedConcurrentWrite = true
+              target
+                .prepare(
+                  `UPDATE files SET raw_smart_name = '用户并发改名', smart_name = '用户并发改名.mp4', smart_name_source = 'user' WHERE file_fingerprint = ?`
+                )
+                .run(fpRace)
+            }
+            return target.prepare(sql)
+          }
+        }
+        const val = (target as any)[prop]
+        return typeof val === 'function' ? val.bind(target) : val
+      }
+    })
+
+    const raceFts = vi.fn()
+    const raceRes = await aggregateVideoSegmentEnrichmentAfterCompletion({
+      db: raceDb,
+      fileFingerprint: fpRace,
+      segmentIndex: 0,
+      effectiveLimitSec: 300,
+      perception: undefined,
+      queueFtsSync: raceFts
+    })
+
+    expect(simulatedConcurrentWrite).toBe(true)
+    expect(raceRes.smartNameBackfilled).toBe(false)
+    expect(raceFts).not.toHaveBeenCalled()
+    const raceRow = db
+      .prepare('SELECT smart_name, smart_name_source FROM files WHERE file_fingerprint = ?')
+      .get(fpRace) as { smart_name: string; smart_name_source: string }
+    expect(raceRow.smart_name).toBe('用户并发改名.mp4')
+    expect(raceRow.smart_name_source).toBe('user')
+  })
+
+  it('AC-8 & AC-12: 哈希/相机流水号占位名 + 终态达标累计标签单语句原子补位纯净核心名并条件补写空描述（非空描述保留）', async () => {
+    // 场景 1: 空描述 + 相机流水号占位名 + seg_0 completed / seg_1 failed（无 pending/processing 终态）
+    const fpEmptyDesc = 'fp_backfill_empty_desc'
+    db.prepare(
+      `INSERT INTO files (
+         file_fingerprint, smart_name, raw_smart_name, smart_name_source,
+         description, size, extension, file_group, pinyin_state
+       ) VALUES (?, 'IMG_20250101_123456.mp4', 'IMG_20250101_123456', 'machine', '', 204800, '.mp4', 'video', 1)`
+    ).run(fpEmptyDesc)
+    db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+      fpEmptyDesc,
+      JSON.stringify({ perception: {} })
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (
+         id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+       ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000), (?, ?, 1, 300, 600, 'failed', 'h', 1000, 1000)`
+    ).run(`${fpEmptyDesc}:0`, fpEmptyDesc, `${fpEmptyDesc}:1`, fpEmptyDesc)
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+       VALUES (?, 0, 0, 10, ?)`
+    ).run(
+      fpEmptyDesc,
+      JSON.stringify({
+        degenerate_blank: false,
+        visual_tags: [
+          { code: concept('旅行'), confidence: 0.9 },
+          { code: concept('美食'), confidence: 0.85 }
+        ]
+      })
+    )
+
+    const fts1 = vi.fn()
+    const res1 = await aggregateVideoSegmentEnrichmentAfterCompletion({
+      db,
+      fileFingerprint: fpEmptyDesc,
+      segmentIndex: 0,
+      effectiveLimitSec: 600,
+      perception: undefined,
+      queueFtsSync: fts1
+    })
+
+    expect(res1.smartNameBackfilled).toBe(true)
+    expect(res1.descriptionEnriched).toBe(true)
+    expect(res1.stage34Triggered).toBe(false)
+    expect(fts1).toHaveBeenCalledTimes(1)
+    expect(fts1).toHaveBeenCalledWith(fpEmptyDesc)
+
+    const row1 = db
+      .prepare(
+        'SELECT smart_name, raw_smart_name, smart_name_source, description, pinyin_state FROM files WHERE file_fingerprint = ?'
+      )
+      .get(fpEmptyDesc) as {
+      smart_name: string
+      raw_smart_name: string
+      smart_name_source: string
+      description: string
+      pinyin_state: number
+    }
+    expect(row1.smart_name.endsWith('.mp4')).toBe(true)
+    expect(row1.smart_name).toBe(`${row1.raw_smart_name}.mp4`)
+    expect(row1.raw_smart_name).not.toMatch(/^\[|^【/)
+    expect(row1.smart_name_source).toBe('machine')
+    expect(row1.description.trim().length).toBeGreaterThan(0)
+    expect(row1.pinyin_state).toBe(0)
+
+    // 场景 2: 哈希占位名 + 原有非空描述 -> 仅补位核心名，原描述原样保留
+    const fpKeepDesc = 'fp_backfill_keep_desc'
+    db.prepare(
+      `INSERT INTO files (
+         file_fingerprint, smart_name, raw_smart_name, smart_name_source,
+         description, size, extension, file_group, pinyin_state
+       ) VALUES (?, 'a1b2c3d4e5f67890.mp4', NULL, NULL, '首段已有完整视觉描述', 204800, '.mp4', 'video', 1)`
+    ).run(fpKeepDesc)
+    db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+      fpKeepDesc,
+      JSON.stringify({ perception: {} })
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (
+         id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+       ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000)`
+    ).run(`${fpKeepDesc}:0`, fpKeepDesc)
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+       VALUES (?, 0, 0, 10, ?)`
+    ).run(
+      fpKeepDesc,
+      JSON.stringify({
+        degenerate_blank: false,
+        visual_tags: [
+          { code: concept('旅行'), confidence: 0.9 },
+          { code: concept('美食'), confidence: 0.85 }
+        ]
+      })
+    )
+
+    const fts2 = vi.fn()
+    const res2 = await aggregateVideoSegmentEnrichmentAfterCompletion({
+      db,
+      fileFingerprint: fpKeepDesc,
+      segmentIndex: 0,
+      effectiveLimitSec: 300,
+      perception: undefined,
+      queueFtsSync: fts2
+    })
+
+    expect(res2.smartNameBackfilled).toBe(true)
+    expect(res2.descriptionEnriched).toBe(false)
+    expect(fts2).toHaveBeenCalledTimes(1)
+
+    const row2 = db
+      .prepare(
+        'SELECT smart_name, description, smart_name_source FROM files WHERE file_fingerprint = ?'
+      )
+      .get(fpKeepDesc) as { smart_name: string; description: string; smart_name_source: string }
+    expect(row2.smart_name.endsWith('.mp4')).toBe(true)
+    expect(row2.smart_name).not.toBe('a1b2c3d4e5f67890.mp4')
+    expect(row2.smart_name_source).toBe('machine')
+    expect(row2.description).toBe('首段已有完整视觉描述')
   })
 })

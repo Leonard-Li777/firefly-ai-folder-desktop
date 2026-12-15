@@ -14876,5 +14876,8 @@ export default {
   '41144': 'Autorisierung erhalten',
   '41145': 'Sie können diesen Tab schließen und zur App zurückkehren.',
   '41146': 'Anmeldung nicht abgeschlossen',
-  '41147': 'Sie können diesen Tab schließen und zur App zurückkehren, um es erneut zu versuchen.'
+  '41147': 'Sie können diesen Tab schließen und zur App zurückkehren, um es erneut zu versuchen.',
+  '41148': 'Häufige visuelle Tags',
+  '41149': 'Schlüsselabschnitte',
+  '41150': 'Videoinhalte umfassen: {tags}'
 }

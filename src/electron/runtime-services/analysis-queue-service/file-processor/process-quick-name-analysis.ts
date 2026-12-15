@@ -1,9 +1,10 @@
 import { AnalysisQueueItem, MagikaFileCategory as MagikaCategory } from '@firefly/types'
-import { LogCategory, logger, PerformanceTimer } from '@firefly/shared'
+import { LogCategory, logger, PerformanceTimer, FileCategory, isCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 import { DimensionAnalyzer, type FileInfoInput } from '@firefly/core-engine'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { IErrorRecoveryConfig } from '../types'
+import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
 
 /**
  * 处理快速命名模式下的本地 AI 分析任务
@@ -32,6 +33,12 @@ export async function processQuickNameAnalysis(
     lrc?: string | null
     /** 当前工作目录生效的标签与智能文件名自定义提示词 */
     tagGenerationPrompt?: string
+    /** 视频预检后的可用封面绝对路径（仅视频；未通过预检时为 undefined） */
+    videoCoverPath?: string
+    /** 标记 Runner 是否已完成视频封面前置预检（为 true 时严格采信 videoCoverPath） */
+    videoCoverPrechecked?: boolean
+    /** 视频时间轴线索文本（受控，仅透传至 Stage 4 PromptBuilder 独立块，绝不拼入正文） */
+    videoTimelineContext?: string
   },
   updateItemStatus: (
     itemId: number,
@@ -54,6 +61,12 @@ export async function processQuickNameAnalysis(
 
   const filePath = fileInfo.path
   const fileType = fileInfo.type
+  const isVideo = fileType === 'video' || isCategory(filePath || '', FileCategory.VIDEO)
+  const resolvedVideoCoverPath = isVideo
+    ? options.videoCoverPrechecked
+      ? options.videoCoverPath
+      : resolveThumbnailAbsolutePath(rootWorkspaceDirPath, thumbnailRelativePath)
+    : undefined
 
   const processResult = {
     content: fileInfo.content || '',
@@ -83,7 +96,14 @@ export async function processQuickNameAnalysis(
     undefined,
     options.tagGenerationPrompt,
     options.directoryContextAnchor,
-    options.supportsComplexContextExamples
+    options.supportsComplexContextExamples,
+    isVideo
+      ? {
+          visualCoverPath: resolvedVideoCoverPath,
+          videoTimelineContext: options.videoTimelineContext,
+          hasValidStage3Visual: false
+        }
+      : undefined
   )
 
   // 标签持久化统一由外层 executeProTagReconciliation / TagReconciliationArbiter 权威仲裁并单事务原子持久化
