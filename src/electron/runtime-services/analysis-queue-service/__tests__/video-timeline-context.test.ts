@@ -31,6 +31,7 @@ import { GENESIS_V1_SCHEMA } from '../../database/database'
 import {
   buildVideoTimelineNamingEvidence,
   prepareVideoNamingContext,
+  pruneAncestorTimelineTags,
   synthesizeVideoCoreNameFromTags
 } from '../file-processor/video-timeline-context'
 import { processLocalAnalysis } from '../file-processor/process-local-analysis'
@@ -114,7 +115,7 @@ describe('video-timeline-context (AC-6 / AC-10 / AC-11 / AC-13)', () => {
         { code: catCode, confidence: 1.5, via_parent_code: animalCode },
         { code: safetyCode, confidence: 0.99, via_parent_code: DIMENSION_CODES.CONTENT_RATING },
         { code: '_ext.deadbeef', confidence: 0.95 },
-        { code: 'builtin.landscape', confidence: 0.95 }
+        { code: concept('横屏'), confidence: 0.95 }
       ]
     })
     // chunk 1..3: 猫 + 动物 + 海滩
@@ -179,7 +180,7 @@ describe('video-timeline-context (AC-6 / AC-10 / AC-11 / AC-13)', () => {
     expect(codes).not.toContain(lowConfCode)
     expect(codes).not.toContain(safetyCode)
     expect(codes).not.toContain('_ext.deadbeef')
-    expect(codes).not.toContain('builtin.landscape')
+    expect(codes).not.toContain(concept('横屏'))
     expect(codes).not.toContain(blackNoiseCode)
 
     // 核对 N = 10 分母公式：猫 hits=4, mean=0.80 => 0.80 * sqrt(4/10) ≈ 0.505964
@@ -433,5 +434,60 @@ describe('video-timeline-context (AC-6 / AC-10 / AC-11 / AC-13)', () => {
     )
     expect(quickImageCalls).toHaveLength(1)
     expect(quickImageCalls[0]).toBe(`stage4:${dummyCoverPath}`)
+  })
+
+  it('跨泳道接缝回归：缺 via_parent_code 时准确拦截安全/画幅/水印叶子码，并完成 BFS 多跳传递闭包剪枝与环路保护', () => {
+    const fp = 'fp_seam_leaf_and_bfs'
+    seedFile(db, fp)
+
+    const catCode = 'omw.02121620.n'
+    const beachCode = 'omw.09217230.n'
+
+    // 切片 meta 均不带 via_parent_code（与 perceive.rs 真实输出一致）
+    for (let i = 0; i < 3; i++) {
+      insertChunk(db, fp, i, i * 10, (i + 1) * 10, {
+        visual_tags: [
+          { code: catCode, confidence: 0.85 },
+          { code: beachCode, confidence: 0.8 },
+          { code: concept('横屏'), confidence: 0.99 },
+          { code: concept('无字图'), confidence: 0.99 },
+          { code: concept('R-18'), confidence: 0.99 },
+          { code: concept('全年龄'), confidence: 0.99 },
+          { code: concept('无水印'), confidence: 0.99 },
+          { code: concept('视频'), confidence: 0.99 }
+        ]
+      })
+    }
+
+    const evidence = buildVideoTimelineNamingEvidence({
+      db,
+      fileFingerprint: fp,
+      language: 'zh-CN'
+    })
+    const codes = evidence.topTags.map(t => t.code)
+
+    // 1. 物理/安全/水印/泛载体叶子码 100% 拦截（即使 chunk.meta 无 via_parent_code）
+    expect(codes).not.toContain(concept('横屏'))
+    expect(codes).not.toContain(concept('无字图'))
+    expect(codes).not.toContain(concept('R-18'))
+    expect(codes).not.toContain(concept('全年龄'))
+    expect(codes).not.toContain(concept('无水印'))
+    expect(codes).not.toContain(concept('视频'))
+    expect(codes).toContain(catCode)
+    expect(codes).toContain(beachCode)
+
+    // 2. BFS 多跳传递闭包剪枝（root -> mid -> leaf 剪掉 root 与 mid）+ 环路防互杀（cycleA <-> cycleB 均保留）
+    const pruned = pruneAncestorTimelineTags([
+      { code: 'omw.root.n' },
+      { code: 'omw.mid.n', viaParentCode: 'omw.root.n' },
+      { code: 'omw.leaf.n', viaParentCode: 'omw.mid.n' },
+      { code: 'omw.cycle_a.n', parentCodes: ['omw.cycle_b.n'] },
+      { code: 'omw.cycle_b.n', parentCodes: ['omw.cycle_a.n'] }
+    ]).map(item => item.code)
+    expect(pruned).toContain('omw.leaf.n')
+    expect(pruned).not.toContain('omw.root.n')
+    expect(pruned).not.toContain('omw.mid.n')
+    expect(pruned).toContain('omw.cycle_a.n')
+    expect(pruned).toContain('omw.cycle_b.n')
   })
 })

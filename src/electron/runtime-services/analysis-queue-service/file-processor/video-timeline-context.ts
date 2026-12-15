@@ -1,5 +1,13 @@
 import fs from 'node:fs'
-import { DIMENSION_CODES, LogCategory, isControlledTagCode, logger } from '@firefly/shared'
+import {
+  CONTROLLED_CONCEPTS,
+  CONTROLLED_CONCEPT_DETAILS,
+  DIMENSION_CODES,
+  LogCategory,
+  concept,
+  isControlledTagCode,
+  logger
+} from '@firefly/shared'
 import { t } from '@app/languages'
 import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
 import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
@@ -46,8 +54,8 @@ const MAX_PROMPT_CODE_POINTS = 300
 const QUANTIZATION_SCALE = 10000
 
 /**
- * 安全/分级/打码相关维度码（与 `video-segment-enrichment-aggregator.ts` 同源）：
- * 命名线索与 Backfill 补位严禁泄漏敏感分级维度词。
+ * 安全/分级/打码相关维度码与叶子受控概念码（与 Rust `VIDEO_TIMELINE_EXCLUDED_CONCEPTS` 1:1 对齐）：
+ * 命名线索与 Backfill 补位严禁泄漏敏感分级维度词（即使 `chunk.meta` 缺失 `via_parent_code` 也能精准拦截）。
  */
 export const SAFETY_OWNED_DIMENSION_CODES = new Set<string>([
   DIMENSION_CODES.CONTENT_RATING,
@@ -61,12 +69,34 @@ export const SAFETY_OWNED_DIMENSION_CODES = new Set<string>([
   DIMENSION_CODES.VIOLATION_SUBDIVISION,
   DIMENSION_CODES.TEACHER_STUDENT_EROTICA_BREAKDOWN,
   DIMENSION_CODES.WORKPLACE_EROTICA_BREAKDOWN,
-  DIMENSION_CODES.EROTIC_LITERATURE_SUBCATEGORIES
+  DIMENSION_CODES.EROTIC_LITERATURE_SUBCATEGORIES,
+  concept('全年龄'),
+  concept('PG-13'),
+  concept('R-15'),
+  concept('R-18'),
+  concept('R-18G'),
+  concept('软色情'),
+  concept('半肉'),
+  concept('纯肉'),
+  concept('特殊XP'),
+  concept('重度猎奇'),
+  concept('无码'),
+  concept('薄码'),
+  concept('有码'),
+  concept('暴恐'),
+  concept('血腥'),
+  concept('涉政'),
+  concept('违规'),
+  concept('辱骂'),
+  concept('公开'),
+  concept('内部'),
+  concept('机密'),
+  concept('绝密')
 ])
 
 /**
- * 物理元数据与非语义维度/概念码（画幅、文字密度、画质、水印、色彩模式等），
- * 严禁混入视频内容主题命名线索或核心名。
+ * 物理元数据与非语义维度/概念码（画幅、文字密度、画质、水印、色彩模式、孤立泛载体词等），
+ * 100% 使用强类型 `concept()` 与 Rust `VIDEO_TIMELINE_EXCLUDED_CONCEPTS` 严格对齐，严禁手敲伪码。
  */
 export const PHYSICAL_METADATA_EXCLUDED_CODES = new Set<string>([
   DIMENSION_CODES.ASPECT_RATIO,
@@ -74,11 +104,17 @@ export const PHYSICAL_METADATA_EXCLUDED_CODES = new Set<string>([
   DIMENSION_CODES.TEXT_DENSITY,
   DIMENSION_CODES.IMAGE_QUALITY_LEVEL,
   DIMENSION_CODES.WATERMARK_LEVEL,
-  'builtin.text_in_image',
-  'builtin.no_text_in_image',
-  'builtin.landscape',
-  'builtin.portrait',
-  'builtin.square'
+  concept('画幅'),
+  concept('横屏'),
+  concept('竖屏'),
+  concept('正方形'),
+  concept('超宽长条'),
+  concept('有字图'),
+  concept('无字图'),
+  concept('无水印'),
+  concept('轻水印'),
+  concept('有水印'),
+  concept('视频')
 ])
 
 /**
@@ -117,34 +153,122 @@ export function isExcludedVideoNamingCode(
   return false
 }
 
+let cachedControlledParentMap: Map<string, string> | null = null
+
 /**
- * 截断前父子祖先剪枝：
- * 若候选池中同时存在父节点 A 与更具体子节点 B（B 的 viaParentCode 或 parentCodes 包含 A），
- * 剔除宽泛上位词 A、保留具体子标签 B，避免高覆盖父标签挤掉具体子标签。
+ * 惰性构建受控概念 code -> 父概念 code 内存映射（O(1) 零 DB 查表，供 perceive.rs 缺省 via_parent_code 时补链）。
+ */
+function getControlledParentCodeMap(): Map<string, string> {
+  if (cachedControlledParentMap) return cachedControlledParentMap
+  const map = new Map<string, string>()
+  for (const detail of Object.values(CONTROLLED_CONCEPT_DETAILS)) {
+    if (!detail?.code || !detail.parentName) continue
+    const parentCode = (CONTROLLED_CONCEPTS as Record<string, string>)[detail.parentName]
+    if (parentCode && parentCode !== detail.code) {
+      map.set(detail.code.toLowerCase(), parentCode.toLowerCase())
+    }
+  }
+  cachedControlledParentMap = map
+  return map
+}
+
+/**
+ * 截断前 BFS 传递闭包父子祖先剪枝（与 Rust `collect_pruned_ancestors` 100% 同构）：
+ * 支持多跳 `A -> B -> C` 且对任意 2+/3+ 节点环路防互杀，剔除宽泛上位词保留具体子标签。
  */
 export function pruneAncestorTimelineTags<
   T extends { code: string; viaParentCode?: string; parentCodes?: string[] }
 >(candidates: T[]): T[] {
   if (candidates.length <= 1) return candidates
-  const ancestorCodes = new Set<string>()
+  const survivingCodes = new Set<string>()
+  const parentMap = new Map<string, Set<string>>()
+
   for (const item of candidates) {
     const selfCode = item.code.trim().toLowerCase()
+    if (!selfCode) continue
+    survivingCodes.add(selfCode)
+    let pset = parentMap.get(selfCode)
+    if (!pset) {
+      pset = new Set<string>()
+      parentMap.set(selfCode, pset)
+    }
     if (item.viaParentCode) {
       const vp = item.viaParentCode.trim().toLowerCase()
-      if (vp && vp !== selfCode) ancestorCodes.add(vp)
+      if (vp && vp !== selfCode) pset.add(vp)
     }
     if (Array.isArray(item.parentCodes)) {
       for (const p of item.parentCodes) {
         if (typeof p !== 'string') continue
         const normalizedP = p.trim().toLowerCase()
         if (normalizedP && normalizedP !== selfCode) {
-          ancestorCodes.add(normalizedP)
+          pset.add(normalizedP)
         }
       }
     }
   }
-  if (ancestorCodes.size === 0) return candidates
-  return candidates.filter(item => !ancestorCodes.has(item.code.trim().toLowerCase()))
+
+  const reaches = (start: string, target: string): boolean => {
+    const visited = new Set<string>()
+    const queue: string[] = []
+    const init = parentMap.get(start)
+    if (init) {
+      for (const p of init) {
+        if (!visited.has(p)) {
+          visited.add(p)
+          queue.push(p)
+        }
+      }
+    }
+    let head = 0
+    while (head < queue.length) {
+      const curr = queue[head++]
+      if (curr === target) return true
+      const next = parentMap.get(curr)
+      if (next) {
+        for (const p of next) {
+          if (!visited.has(p)) {
+            visited.add(p)
+            queue.push(p)
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  const prunedAncestors = new Set<string>()
+  for (const code of survivingCodes) {
+    const visited = new Set<string>()
+    const queue: string[] = []
+    const init = parentMap.get(code)
+    if (init) {
+      for (const p of init) {
+        if (p !== code && !visited.has(p)) {
+          visited.add(p)
+          queue.push(p)
+        }
+      }
+    }
+    let head = 0
+    while (head < queue.length) {
+      const anc = queue[head++]
+      if (anc !== code && survivingCodes.has(anc) && !reaches(anc, code)) {
+        prunedAncestors.add(anc)
+      }
+      const next = parentMap.get(anc)
+      if (next) {
+        for (const p of next) {
+          if (p !== code && !visited.has(p)) {
+            visited.add(p)
+            queue.push(p)
+          }
+        }
+      }
+    }
+  }
+
+  if (prunedAncestors.size === 0) return candidates
+  return candidates.filter(item => !prunedAncestors.has(item.code.trim().toLowerCase()))
 }
 
 /**
@@ -419,8 +543,25 @@ export function buildVideoTimelineNamingEvidence(params: {
     }
   }
 
-  // 截断前父子祖先剪枝
-  const prunedScored = pruneAncestorTimelineTags(scoredCandidates)
+  // 补全缺失父链：perceive.rs 落盘 chunk.meta 时 via_parent_code 常为 null，
+  // 通过 O(1) 内存受控本体映射补齐直接父码（零 DB 开销），确保真实切片数据也能触发安全过滤与 BFS 父子剪枝
+  if (scoredCandidates.length > 0) {
+    const controlledParentMap = getControlledParentCodeMap()
+    for (const cand of scoredCandidates) {
+      if (!cand.viaParentCode && (!cand.parentCodes || cand.parentCodes.length === 0)) {
+        const parentCode = controlledParentMap.get(cand.code)
+        if (parentCode) {
+          cand.viaParentCode = parentCode
+        }
+      }
+    }
+  }
+
+  // 父链补齐后再过一次安全/物理排除检查，随后执行截断前 BFS 父子祖先剪枝
+  const filteredScored = scoredCandidates.filter(
+    c => !isExcludedVideoNamingCode(c.code, c.viaParentCode, c.parentCodes)
+  )
+  const prunedScored = pruneAncestorTimelineTags(filteredScored)
 
   // 1e-4 量化全序排序：(rankingScoreQ desc, sliceHits desc, meanConfQ desc, code asc)
   prunedScored.sort((a, b) => {
