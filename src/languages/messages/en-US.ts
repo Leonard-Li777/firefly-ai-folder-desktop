@@ -13065,7 +13065,6 @@ export default {
     'Go to the Telegram Chinese channel (you can enter the communication group through "Discussion" at the bottom of the channel)',
   '37704': 'Telegram Chinese channel',
   '37721': 'No IP, completely anonymous',
-  '37722': '100% privacy and security, the code is open source and auditable',
   '37723': 'Reanalyze directory',
   '37724': 'Analyze {name}',
   '37725': 'Analyze directory',
@@ -13717,6 +13716,7 @@ export default {
   '38541': 'Installation directory',
   '38542': 'Plug-in installation method',
   '38543': 'Installation complete',
+  '38544': '100% zero upload, the code is open source and auditable',
   '38545': 'Lightweight text semantic search',
   '38546': 'Batch deletion of tags failed: interface unavailable',
   '38547':

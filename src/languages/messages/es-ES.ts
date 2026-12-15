@@ -13321,7 +13321,6 @@ export default {
     'Vaya al canal chino de Telegram (puede ingresar al grupo de comunicación a través de "Discusión" en la parte inferior del canal)',
   '37704': 'Canal chino de Telegram.',
   '37721': 'Sin IP, completamente anónimo',
-  '37722': '100% privacidad y seguridad, el código es de código abierto y auditable',
   '37723': 'Volver a analizar el directorio',
   '37724': 'Analizar {name}',
   '37725': 'Analizar directorio',
@@ -13981,6 +13980,7 @@ export default {
   '38541': 'Directorio de instalación',
   '38542': 'Método de instalación del complemento',
   '38543': 'Instalación completa',
+  '38544': 'Carga 100% cero, el código es de código abierto y auditable',
   '38545': 'Búsqueda semántica de texto ligero',
   '38546': 'Error al eliminar etiquetas por lotes: interfaz no disponible',
   '38547':

@@ -13351,7 +13351,6 @@ export default {
     'Gehen Sie zum Telegram-Chinesisch-Kanal (Sie können der Kommunikationsgruppe über „Diskussion“ unten im Kanal beitreten)',
   '37704': 'Chinesischer Telegram-Kanal',
   '37721': 'Keine IP, völlig anonym',
-  '37722': '100 % Datenschutz und Sicherheit, der Code ist Open Source und überprüfbar',
   '37723': 'Verzeichnis erneut analysieren',
   '37724': '{name} analysieren',
   '37725': 'Verzeichnis analysieren',
@@ -14010,6 +14009,7 @@ export default {
   '38541': 'Installationsverzeichnis',
   '38542': 'Plug-In-Installationsmethode',
   '38543': 'Installation abgeschlossen',
+  '38544': '100 % kein Upload, der Code ist Open Source und überprüfbar',
   '38545': 'Leichte semantische Textsuche',
   '38546': 'Batch-Löschung von Tags fehlgeschlagen: Schnittstelle nicht verfügbar',
   '38547':

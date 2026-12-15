@@ -13359,7 +13359,6 @@ export default {
     'Accédez à la chaîne chinoise Telegram (vous pouvez accéder au groupe de communication via « Discussion » en bas de la chaîne)',
   '37704': 'Chaîne chinoise Telegram',
   '37721': "Pas d'adresse IP, complètement anonyme",
-  '37722': '100 % de confidentialité et de sécurité, le code est open source et auditable',
   '37723': 'Réanalyser le répertoire',
   '37724': 'Analyser {name}',
   '37725': 'Analyser le répertoire',
@@ -14023,6 +14022,7 @@ export default {
   '38541': "Répertoire d'installation",
   '38542': "Méthode d'installation du plug-in",
   '38543': 'Installation terminée',
+  '38544': '100% zéro téléchargement, le code est open source et auditable',
   '38545': 'Recherche sémantique de texte légère',
   '38546': 'Échec de la suppression groupée des tags : interface indisponible',
   '38547':

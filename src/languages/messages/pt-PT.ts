@@ -13227,7 +13227,6 @@ export default {
     'Acesse o canal chinês do Telegram (você pode entrar no grupo de comunicação através de “Discussão” na parte inferior do canal)',
   '37704': 'Canal chinês do Telegram',
   '37721': 'Sem IP, completamente anónimo',
-  '37722': '100% de privacidade e segurança, o código é de código aberto e auditável',
   '37723': 'Reanalisar diretório',
   '37724': 'Analisar {name}',
   '37725': 'Analisar diretório',
@@ -13885,6 +13884,7 @@ export default {
   '38541': 'Directório de instalação',
   '38542': 'Método de instalação do Plug-in',
   '38543': 'Instalação concluída',
+  '38544': 'Upload 100% zero, o código é de código aberto e auditável',
   '38545': 'Pesquisa semântica de texto leve',
   '38546': 'Falha na exclusão em lote de tags: interface indisponível',
   '38547':
