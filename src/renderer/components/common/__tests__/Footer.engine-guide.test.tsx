@@ -141,7 +141,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(container.textContent).not.toContain('cuda')
   })
 
-  it('生产首次态（offline + 含 GGUF 报错的 SERVER_START_FAILED）仅渲染 1 条温和引导，不暴露 GGUF 与红字报错', () => {
+  it('生产首次态（offline + 含 GGUF 报错的 SERVER_START_FAILED）在 Footer 上方共用通栏展示引导，不暴露 GGUF 与红字报错', () => {
     const rawGgufError = '当前模型存储目录下未检测到任何 GGUF 模型文件，请先在模型管理中下载模型'
 
     useAIServiceStore.setState({
@@ -176,22 +176,69 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const { container } = render(<Footer />)
 
-    const slot = screen.getByTestId('footer-secondary-banner-slot')
-    expect(slot.children.length).toBeLessThanOrEqual(1)
-    expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
+    const footerEl = container.querySelector('footer')
+    const guideBanner = screen.getByTestId('engine-guide-bar')
+    // 引导条以独立通栏渲染在 footer 外部上方，footer 内部不再保留任何次级行槽位
+    expect(screen.queryByTestId('footer-secondary-banner-slot')).toBeNull()
+    expect(footerEl?.contains(guideBanner)).toBe(false)
+    expect(guideBanner.getAttribute('role')).toBe('status')
     expect(screen.getByTestId('footer-enable-engine-cta')).toBeTruthy()
     expect(screen.getByTestId('footer-dismiss-engine-guide')).toBeTruthy()
+    expect(screen.getByTestId('footer-close-engine-guide')).toBeTruthy()
     expect(container.textContent).not.toMatch(/GGUF/i)
-    expect(container.textContent).not.toContain('点击查看原因')
+    expect(container.textContent).not.toContain('查看原因')
 
-    // 点击「知道了」后立即收起 CTA 与副行引导
+    // 点击「知道了」后立即收起当前子态通栏
     fireEvent.click(screen.getByTestId('footer-dismiss-engine-guide'))
     expect(screen.queryByTestId('footer-enable-engine-cta')).toBeNull()
     expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
-    expect(slot.children.length).toBe(0)
+
+    // 切换到另一子态（needs_model）时仍正常弹出通栏，互不误伤
+    act(() => {
+      useEngineStore.setState({
+        snapshot: {
+          connected: true,
+          available: true,
+          modelCount: 0,
+          hasInstalledEngines: true,
+          setupState: 'needs_model',
+          raw: { status: 'stopped' }
+        }
+      })
+    })
+    expect(screen.getByTestId('engine-initial-setup-bar')).toBeTruthy()
+    expect(screen.getByTestId('engine-initial-setup-bar').textContent).toContain('生成式引擎待配置')
+
+    // 引擎就绪后自动清零静默记录；随后若再次退回 offline，通栏可重新弹出
+    act(() => {
+      useEngineStore.setState({
+        snapshot: {
+          connected: true,
+          available: true,
+          modelCount: 1,
+          hasInstalledEngines: true,
+          setupState: 'ready',
+          raw: { status: 'ready' }
+        }
+      })
+    })
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toBeNull()
+
+    act(() => {
+      useEngineStore.setState({
+        snapshot: {
+          connected: false,
+          available: true,
+          modelCount: null,
+          hasInstalledEngines: null,
+          setupState: 'offline'
+        }
+      })
+    })
+    expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
   })
 
-  it('未安装引擎二进制（needs_binary）展示「立即安装」与 engine-initial-setup-bar，且单槽位子节点 <= 1', () => {
+  it('未安装引擎二进制（needs_binary）在 Footer 上方展示「立即安装」共用通栏，且支持右侧 X 关闭', () => {
     useEngineStore.setState({
       snapshot: {
         connected: false,
@@ -206,14 +253,19 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const { container } = render(<Footer />)
 
-    const slot = screen.getByTestId('footer-secondary-banner-slot')
-    expect(slot.children.length).toBe(1)
-    expect(screen.getByTestId('engine-initial-setup-bar')).toBeTruthy()
+    const footerEl = container.querySelector('footer')
+    const setupBanner = screen.getByTestId('engine-initial-setup-bar')
+    expect(screen.queryByTestId('footer-secondary-banner-slot')).toBeNull()
+    expect(footerEl?.contains(setupBanner)).toBe(false)
     expect(screen.getByTestId('footer-enable-engine-cta').textContent).toContain('立即安装')
     expect(container.textContent).not.toMatch(/GGUF/i)
+
+    // 右侧 X 关闭按钮同样触发收起
+    fireEvent.click(screen.getByTestId('footer-close-engine-guide'))
+    expect(screen.queryByTestId('engine-initial-setup-bar')).toBeNull()
   })
 
-  it('已配置态（ready）发生真实显存错误时正常展示红字错误且不叠加引导条', () => {
+  it('已配置态（ready）发生真实显存错误时在 Footer 上方展示红色错误通栏且支持关闭与新错误重现', () => {
     useAIServiceStore.setState({
       status: AIServiceStatus.ERROR,
       error: {
@@ -245,12 +297,100 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const { container } = render(<Footer />)
 
-    const slot = screen.getByTestId('footer-secondary-banner-slot')
-    expect(slot.children.length).toBe(1)
+    const footerEl = container.querySelector('footer')
+    const errorBanner = screen.getByTestId('footer-error-banner')
+    expect(screen.queryByTestId('footer-secondary-banner-slot')).toBeNull()
+    expect(footerEl?.contains(errorBanner)).toBe(false)
+    expect(errorBanner.getAttribute('role')).toBe('alert')
+    expect(screen.getByTestId('footer-error-detail-cta').textContent).toContain('查看原因')
     expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
     expect(screen.queryByTestId('engine-initial-setup-bar')).toBeNull()
     expect(screen.queryByTestId('footer-enable-engine-cta')).toBeNull()
-    expect(container.textContent).toContain('点击查看原因')
+
+    // 关闭当前错误通栏
+    fireEvent.click(screen.getByTestId('footer-dismiss-error-banner'))
+    expect(screen.queryByTestId('footer-error-banner')).toBeNull()
+
+    // 发生不同错误 B 时通栏自动重新弹出，随后无间隔切回原错误 A 时同样重新弹出（防 A->B->A 静默吞错）
+    act(() => {
+      useAIServiceStore.setState({
+        status: AIServiceStatus.ERROR,
+        error: {
+          type: 'runtime',
+          code: AIErrorType.SERVER_CRASHED,
+          message: '推理进程意外退出',
+          suggestions: [],
+          canRetry: true,
+          canSwitchModel: false,
+          autoRecovery: false
+        }
+      })
+    })
+    expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
+
+    act(() => {
+      useAIServiceStore.setState({
+        status: AIServiceStatus.ERROR,
+        error: {
+          type: 'memory',
+          code: AIErrorType.INSUFFICIENT_VRAM,
+          message: '显存不足，无法加载模型',
+          suggestions: [],
+          canRetry: true,
+          canSwitchModel: true,
+          autoRecovery: false
+        }
+      })
+    })
+    expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
+  })
+
+  it('高性能显卡模型推荐在 Footer 上方共用通栏展示，按 24h 子态静默并在切换大模型后自动清零', async () => {
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      getHardwareInfo: vi.fn().mockResolvedValue({ vramGB: 8 })
+    }
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.IDLE,
+      modelMode: 'local',
+      vramRequiredGB: 1.5,
+      totalSizeBytes: 500 * 1024 * 1024,
+      lastError: null
+    })
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        modelCount: 1,
+        hasInstalledEngines: true,
+        setupState: 'ready',
+        raw: { status: 'ready' }
+      }
+    })
+
+    const { container } = render(<Footer />)
+
+    const recBanner = await screen.findByTestId('footer-recommendation-banner')
+    const footerEl = container.querySelector('footer')
+    expect(footerEl?.contains(recBanner)).toBe(false)
+    expect(recBanner.textContent).toContain('检测到您有高性能显卡')
+    expect(screen.getByTestId('footer-recommendation-cta').textContent).toContain('立即设置')
+
+    // 点击「知道了」收起推荐并记录 gpu_recommendation 24h 静默
+    fireEvent.click(screen.getByTestId('footer-dismiss-recommendation'))
+    expect(screen.queryByTestId('footer-recommendation-banner')).toBeNull()
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toContain(
+      'gpu_recommendation'
+    )
+
+    // 切换至 >= 1GB 大模型后，自动清零 gpu_recommendation 静默记录
+    act(() => {
+      useModelStore.setState({
+        totalSizeBytes: 2 * 1024 * 1024 * 1024,
+        vramRequiredGB: 4
+      })
+    })
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toBeNull()
   })
 
   it('官网下载链接随 useAppRegion() 实时刷新域名（CN -> INTL）', async () => {

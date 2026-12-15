@@ -7,9 +7,180 @@ import type { EngineBridgeSnapshotUI, EngineSetupStateUI } from '../stores/engin
 export type FooterGuideVariant = 'none' | 'install_engine' | 'setup_model' | 'engine_offline'
 
 /**
- * 底部状态栏次级提示单槽位枚举（严格互斥：同一时刻至多展示 1 条）
+ * 可按子态 24 小时静默的 Footer 上方提示子态
+ * - install_engine / setup_model / engine_offline：生成式引擎未就绪引导
+ * - gpu_recommendation：高性能显卡模型切换推荐
  */
-export type FooterSecondaryBanner = 'none' | 'error' | 'recommendation' | 'first_run_guide'
+export type DismissibleFooterNoticeVariant =
+  | Exclude<FooterGuideVariant, 'none'>
+  | 'gpu_recommendation'
+
+/**
+ * 按子态记录的关闭时间戳映射表（毫秒时间戳）
+ */
+export type EngineGuideDismissMap = Partial<Record<DismissibleFooterNoticeVariant, number>>
+
+/**
+ * 生成式引擎引导/模型推荐横幅按子态静默存储键（JSON 对象，记录各子态关闭时间戳）
+ */
+export const ENGINE_GUIDE_DISMISSED_STORAGE_KEY = 'firefly.footer.engineGuideDismissedAt'
+
+/**
+ * 历史永久布尔静默键（引擎就绪自动清零时一并清理残留）
+ */
+export const LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY = 'firefly.footer.engineGuideDismissed'
+
+/**
+ * Footer 上方通栏单子态静默时长：24 小时（与待补文件横幅保持一致）
+ */
+export const ENGINE_GUIDE_DISMISS_TTL_MS = 24 * 60 * 60 * 1000
+
+const VALID_DISMISSIBLE_VARIANTS: readonly DismissibleFooterNoticeVariant[] = [
+  'install_engine',
+  'setup_model',
+  'engine_offline',
+  'gpu_recommendation'
+]
+
+/**
+ * Footer 上方引擎/AI 状态通栏枚举（严格互斥：同一时刻至多展示 1 条）
+ *
+ * 所有原 Footer 左下角次级行（错误 / 高性能显卡模型推荐 / 生成式引擎首次引导）
+ * 已统一迁至 Footer 上方共用通栏组件（FooterNoticeBanner），确保 Footer 内部严格单行。
+ */
+export type FooterTopBanner = 'none' | 'error' | 'recommendation' | 'first_run_guide'
+
+/**
+ * 从存储安全读取各子态的关闭时间戳映射
+ */
+export function readEngineGuideDismissMap(
+  storage?: Pick<Storage, 'getItem'> | null
+): EngineGuideDismissMap {
+  const store =
+    storage !== undefined ? storage : typeof window !== 'undefined' ? window.localStorage : null
+  if (!store) return {}
+  try {
+    const raw = store.getItem(ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    const result: EngineGuideDismissMap = {}
+    for (const key of VALID_DISMISSIBLE_VARIANTS) {
+      const ts = (parsed as Record<string, unknown>)[key]
+      if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0) {
+        result[key] = ts
+      }
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * 判断指定提示子态当前是否处于 24 小时静默窗口内
+ */
+export function isEngineGuideVariantDismissed(
+  map: EngineGuideDismissMap | null | undefined,
+  variant: FooterGuideVariant | 'gpu_recommendation',
+  nowMs: number = Date.now()
+): boolean {
+  if (!map || variant === 'none') return false
+  const dismissedAt = map[variant]
+  if (typeof dismissedAt !== 'number' || !Number.isFinite(dismissedAt) || dismissedAt <= 0) {
+    return false
+  }
+  const elapsed = nowMs - dismissedAt
+  return elapsed >= 0 && elapsed < ENGINE_GUIDE_DISMISS_TTL_MS
+}
+
+/**
+ * 记录某个提示子态的关闭时间戳并持久化（仅静默当前子态，不影响其他子态）
+ */
+export function recordEngineGuideDismiss(
+  map: EngineGuideDismissMap,
+  variant: DismissibleFooterNoticeVariant,
+  nowMs: number = Date.now(),
+  storage?: Pick<Storage, 'setItem'> | null
+): EngineGuideDismissMap {
+  const next: EngineGuideDismissMap = {
+    ...map,
+    [variant]: nowMs
+  }
+  const store =
+    storage !== undefined ? storage : typeof window !== 'undefined' ? window.localStorage : null
+  if (store) {
+    try {
+      store.setItem(ENGINE_GUIDE_DISMISSED_STORAGE_KEY, JSON.stringify(next))
+    } catch {
+      // 忽略本地存储异常，保证当前会话立即收起
+    }
+  }
+  return next
+}
+
+/**
+ * 局部清除指定子态的静默记录（例如引擎就绪时仅清零引擎引导子态，或切换大模型时仅清零推荐子态）
+ */
+export function clearEngineGuideDismissVariants(
+  map: EngineGuideDismissMap,
+  variants: readonly DismissibleFooterNoticeVariant[],
+  options?: {
+    clearLegacyKey?: boolean
+    storage?: Pick<Storage, 'setItem' | 'removeItem'> | null
+  }
+): EngineGuideDismissMap {
+  let changed = false
+  const next: EngineGuideDismissMap = { ...map }
+  for (const variant of variants) {
+    if (variant in next) {
+      delete next[variant]
+      changed = true
+    }
+  }
+  const store =
+    options?.storage !== undefined
+      ? options.storage
+      : typeof window !== 'undefined'
+        ? window.localStorage
+        : null
+  if (store) {
+    try {
+      if (options?.clearLegacyKey) {
+        store.removeItem(LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
+      }
+      if (changed) {
+        if (Object.keys(next).length === 0) {
+          store.removeItem(ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
+        } else {
+          store.setItem(ENGINE_GUIDE_DISMISSED_STORAGE_KEY, JSON.stringify(next))
+        }
+      }
+    } catch {
+      // 忽略本地存储异常
+    }
+  }
+  return changed ? next : map
+}
+
+/**
+ * 全量清零所有子态静默记录（并顺带清理历史永久布尔键）
+ */
+export function clearEngineGuideDismiss(
+  storage?: Pick<Storage, 'removeItem'> | null
+): EngineGuideDismissMap {
+  const store =
+    storage !== undefined ? storage : typeof window !== 'undefined' ? window.localStorage : null
+  if (store) {
+    try {
+      store.removeItem(ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
+      store.removeItem(LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
+    } catch {
+      // 忽略本地存储异常
+    }
+  }
+  return {}
+}
 
 /**
  * 初始化缺失类错误码集合（纯强类型枚举，严禁自然语言字符串比对）
@@ -52,8 +223,12 @@ export interface FooterEngineStateInput {
   hasCpuError: boolean
   /** 高显存模型推荐是否处于展示窗口 */
   showRecommendation: boolean
-  /** 用户是否已点击「知道了」收起引导 */
-  engineGuideDismissed: boolean
+  /** 用户是否已手动收起引导（向后兼容直接传布尔值，优先与按子态静默表取并集） */
+  engineGuideDismissed?: boolean
+  /** 按子态记录的 24 小时静默时间戳表 */
+  engineGuideDismissedMap?: EngineGuideDismissMap
+  /** 可选当前时间戳（供单测精确控制 24 小时静默边界） */
+  nowMs?: number
   /** 桥接快照中的权威配置就绪态（engineSnapshot === null 首次探活中时为 null） */
   setupState: EngineSetupStateUI | null
 }
@@ -63,11 +238,13 @@ export interface FooterEnginePresentation {
   isProbing: boolean
   /** 首次安装/配置引导子态 */
   guideVariant: FooterGuideVariant
-  /** 是否在主行右侧显示「立即安装 / 立即启用」+「知道了」操作按钮（已与 showAiError 互斥） */
-  showEnableEngineCta: boolean
-  /** 严格互斥的次级提示槽位（同一时刻至多展示 1 条） */
-  secondaryBanner: FooterSecondaryBanner
-  /** 是否允许展示红色错误行（等价于 secondaryBanner === 'error'） */
+  /** 当前激活的引导子态是否正处于静默状态（供 Footer 主行弱化文字配色） */
+  isCurrentGuideDismissed: boolean
+  /** 高性能显卡模型推荐当前是否处于 24h 静默状态 */
+  isRecommendationDismissed: boolean
+  /** Footer 上方严格互斥的引擎/AI 通栏类型（error > recommendation > first_run_guide > none） */
+  topBanner: FooterTopBanner
+  /** 是否允许展示报错通栏（等价于 topBanner === 'error'） */
   showAiError: boolean
 }
 
@@ -143,8 +320,9 @@ export function resolveFooterEnginePresentation(
     return {
       isProbing: true,
       guideVariant: 'none',
-      showEnableEngineCta: false,
-      secondaryBanner: 'none',
+      isCurrentGuideDismissed: false,
+      isRecommendationDismissed: false,
+      topBanner: 'none',
       showAiError: false
     }
   }
@@ -205,24 +383,32 @@ export function resolveFooterEnginePresentation(
 
   const showAiError = hasRawError && !suppressError
 
-  // 5. CTA 严格与 showAiError 互斥（如 offline + 显卡驱动错误时仅展示故障，不叠加立即启用）
-  const showEnableEngineCta = guideVariant !== 'none' && !input.engineGuideDismissed && !showAiError
+  // 5. 按子态判定当前引导与高性能显卡推荐是否处于 24h 静默期
+  const isCurrentGuideDismissed =
+    guideVariant !== 'none' &&
+    (Boolean(input.engineGuideDismissed) ||
+      isEngineGuideVariantDismissed(input.engineGuideDismissedMap, guideVariant, input.nowMs))
 
-  // 6. 次级提示单槽位严格互斥优先级：error > recommendation > first_run_guide > none
-  let secondaryBanner: FooterSecondaryBanner = 'none'
+  const isRecommendationDismissed =
+    input.showRecommendation &&
+    isEngineGuideVariantDismissed(input.engineGuideDismissedMap, 'gpu_recommendation', input.nowMs)
+
+  // 6. Footer 上方引擎/AI 通栏单槽位严格互斥优先级：error > recommendation > first_run_guide > none
+  let topBanner: FooterTopBanner = 'none'
   if (showAiError) {
-    secondaryBanner = 'error'
-  } else if (input.showRecommendation) {
-    secondaryBanner = 'recommendation'
-  } else if (guideVariant !== 'none' && !input.engineGuideDismissed) {
-    secondaryBanner = 'first_run_guide'
+    topBanner = 'error'
+  } else if (input.showRecommendation && !isRecommendationDismissed) {
+    topBanner = 'recommendation'
+  } else if (guideVariant !== 'none' && !isCurrentGuideDismissed) {
+    topBanner = 'first_run_guide'
   }
 
   return {
     isProbing: false,
     guideVariant,
-    showEnableEngineCta,
-    secondaryBanner,
+    isCurrentGuideDismissed,
+    isRecommendationDismissed,
+    topBanner,
     showAiError
   }
 }

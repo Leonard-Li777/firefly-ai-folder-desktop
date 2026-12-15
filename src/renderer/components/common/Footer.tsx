@@ -17,9 +17,15 @@ import { useShallow } from 'zustand/react/shallow'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
 import {
+  clearEngineGuideDismissVariants,
   deriveEngineSetupState,
+  ENGINE_GUIDE_DISMISS_TTL_MS,
   isLocalGenerativeEngineUnavailable,
-  resolveFooterEnginePresentation
+  LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY,
+  readEngineGuideDismissMap,
+  recordEngineGuideDismiss,
+  resolveFooterEnginePresentation,
+  type EngineGuideDismissMap
 } from '@/renderer/lib/footer-engine-state'
 import { formatBackendLabel } from '@/renderer/lib/engine-status-badge'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
@@ -27,13 +33,13 @@ import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-st
 import { useWorkspaceRuntimeContext } from '@/renderer/stores/workspace-runtime-context-store'
 import { useLlmGatewaySnapshot } from '@/renderer/hooks/useLlmGatewaySnapshot'
 import { EnvRecoveryBanner } from './EnvRecoveryBanner'
+import { FooterNoticeBanner } from './FooterNoticeBanner'
 import { ErrorNormalizer } from '@firefly/shared'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
-import { FooterSecondaryBanner } from '@/renderer/components/common/FooterSecondaryBanner'
 import { pickFriendlyErrorText } from './footer-display-helpers'
 
 /**
@@ -106,26 +112,60 @@ export function Footer() {
   }, [])
   const engineOnline = engineSnapshot ? !!engineSnapshot.connected : null
 
-  // 用户点击「知道了」后持久化收起所有复杂引导提示，仅保留极简「生成式AI引擎未启动」
-  const [engineGuideDismissed, setEngineGuideDismissed] = useState<boolean>(() => {
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('firefly.footer.engineGuideDismissed') === '1'
-      )
-    } catch {
-      return false
-    }
-  })
+  // 按子态记录「知道了」/ X 的 24 小时静默时间戳（覆盖引擎引导与高性能显卡推荐，条件解除后自动清零）
+  const [engineGuideDismissedMap, setEngineGuideDismissedMap] = useState<EngineGuideDismissMap>(
+    () => readEngineGuideDismissMap()
+  )
+  // 驱动 24h 静默到期自动恢复的时间锚点（含定时器与窗口聚焦/休眠唤醒刷新）
+  const [dismissNowMs, setDismissNowMs] = useState<number>(() => Date.now())
+  // 当前会话已收起的 AI 报错签名（报错消除或切换为新错误后自动重置）
+  const [dismissedErrorKey, setDismissedErrorKey] = useState<string | null>(null)
 
-  const handleDismissEngineGuide = () => {
-    setEngineGuideDismissed(true)
+  // 一次性迁移清理历史永久布尔静默键，避免升级老用户残留死键
+  useEffect(() => {
     try {
-      window.localStorage.setItem('firefly.footer.engineGuideDismissed', '1')
+      window.localStorage.removeItem(LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY)
     } catch {
-      // 忽略本地存储异常，保证当前会话立即收起
+      // 忽略本地存储异常
     }
-  }
+  }, [])
+
+  // 桌面端长驻超过 24h 或系统休眠唤醒后，自动推进时间锚点使到期静默恢复提示
+  useEffect(() => {
+    const timestamps = Object.values(engineGuideDismissedMap).filter(
+      (ts): ts is number => typeof ts === 'number' && Number.isFinite(ts) && ts > 0
+    )
+    if (timestamps.length === 0) return
+
+    const now = Date.now()
+    const nextExpiry = timestamps.reduce<number | null>((minExp, ts) => {
+      const exp = ts + ENGINE_GUIDE_DISMISS_TTL_MS
+      if (exp <= now) return minExp
+      return minExp === null ? exp : Math.min(minExp, exp)
+    }, null)
+
+    let timer: ReturnType<typeof setTimeout> | null = null
+    if (nextExpiry !== null) {
+      timer = setTimeout(
+        () => {
+          setDismissNowMs(Date.now())
+        },
+        Math.max(1000, nextExpiry - now + 100)
+      )
+    }
+
+    const handleRefreshNow = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      setDismissNowMs(Date.now())
+    }
+    window.addEventListener('focus', handleRefreshNow)
+    document.addEventListener('visibilitychange', handleRefreshNow)
+    return () => {
+      if (timer) clearTimeout(timer)
+      window.removeEventListener('focus', handleRefreshNow)
+      document.removeEventListener('visibilitychange', handleRefreshNow)
+    }
+  }, [engineGuideDismissedMap])
 
   // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态
   // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
@@ -137,7 +177,7 @@ export function Footer() {
    * 1. openSettings：即刻打开 desktop 的 AI 引擎配置设置页
    * 2. openUI({panel:'models'})：深链直达引擎模型列表页（openUI 内部已包含平稳拉起与就绪等待）
    */
-  const handleEngineGuideClick = async () => {
+  const handleEngineGuideClick = useCallback(async () => {
     openSettings(SettingsCategory.AI_ENGINE_CONFIG)
     const bridge = (window as any).electronAPI?.engineBridge
     if (bridge?.openUI) {
@@ -145,7 +185,7 @@ export function Footer() {
     } else if (bridge?.start) {
       await bridge.start().catch(() => {})
     }
-  }
+  }, [openSettings])
 
   // 统一归一化错误文案与结构化错误码：
   // 无论 candidate 是含泛化码（SERVER_START_FAILED）的对象还是纯字符串，都先经 ErrorNormalizer 细化，
@@ -341,25 +381,6 @@ export function Footer() {
     totalSizeBytes,
     isModelTransitioning
   ])
-
-  // 控制推荐提示的显示，每次启动时显示，超过1分钟自动隐藏
-  const [showRecommendation, setShowRecommendation] = useState(false)
-
-  useEffect(() => {
-    if (shouldShowRecommendation) {
-      setShowRecommendation(true)
-      // 1分钟后自动隐藏
-      const timer = setTimeout(
-        () => {
-          setShowRecommendation(false)
-        },
-        20 * 60 * 1000
-      )
-      return () => clearTimeout(timer)
-    } else {
-      setShowRecommendation(false)
-    }
-  }, [shouldShowRecommendation])
 
   // 同时检查小写和大写，以防同步映射逻辑由于某种原因没能正确应用
   const nextVersion = config?.nextVersion || (config as any)?.NEXT_VERSION
@@ -693,7 +714,7 @@ export function Footer() {
     engineSnapshot?.connected && engineSnapshot?.raw?.status === 'error'
   )
 
-  // 纯函数统一裁决：首次安装/配置引导、探活防闪烁、初始化缺失错误抑制与次级单槽位互斥
+  // 纯函数统一裁决：首次安装/配置引导、高性能显卡推荐、探活防闪烁、初始化缺失错误抑制与上方通栏互斥
   const enginePresentation = useMemo(
     () =>
       resolveFooterEnginePresentation({
@@ -707,8 +728,9 @@ export function Footer() {
         engineReportedError,
         isCloudApiKeyError,
         hasCpuError,
-        showRecommendation,
-        engineGuideDismissed,
+        showRecommendation: shouldShowRecommendation,
+        engineGuideDismissedMap,
+        nowMs: dismissNowMs,
         setupState: derivedSetupState
       }),
     [
@@ -722,13 +744,132 @@ export function Footer() {
       engineReportedError,
       isCloudApiKeyError,
       hasCpuError,
-      showRecommendation,
-      engineGuideDismissed,
+      shouldShowRecommendation,
+      engineGuideDismissedMap,
+      dismissNowMs,
       derivedSetupState
     ]
   )
 
-  const { isProbing, guideVariant, showEnableEngineCta, secondaryBanner } = enginePresentation
+  const { isProbing, guideVariant, isCurrentGuideDismissed, topBanner, showAiError } =
+    enginePresentation
+
+  // 当前报错签名：用于会话内关闭同一条报错；错误恢复或变成新报错（含 A->B->A 连续切换）时自动重置
+  const errorIdSuffix = isCpuMode
+    ? 'cpu'
+    : String(error?.code || (error as any)?.type || effectiveErrorCode || 'general')
+  const currentErrorKey = showAiError ? `${errorIdSuffix}::${finalErrorMessage}` : null
+
+  useEffect(() => {
+    if (dismissedErrorKey !== null && currentErrorKey !== dismissedErrorKey) {
+      setDismissedErrorKey(null)
+    }
+  }, [currentErrorKey, dismissedErrorKey])
+
+  // 引擎进入真实就绪态（已连接且非探测态且无任何引导子态）后，自动清零三个引擎引导子态的 24h 静默记录（保留推荐子态）
+  useEffect(() => {
+    const hasEngineGuideDismiss =
+      'install_engine' in engineGuideDismissedMap ||
+      'setup_model' in engineGuideDismissedMap ||
+      'engine_offline' in engineGuideDismissedMap
+    if (
+      !isProbing &&
+      currentAiServiceMode === 'local' &&
+      isAdvancedAiEnabled &&
+      !isCpuMode &&
+      derivedSetupState === 'ready' &&
+      guideVariant === 'none' &&
+      engineSnapshot?.connected === true &&
+      hasEngineGuideDismiss
+    ) {
+      const next = clearEngineGuideDismissVariants(
+        engineGuideDismissedMap,
+        ['install_engine', 'setup_model', 'engine_offline'],
+        { clearLegacyKey: true }
+      )
+      if (next !== engineGuideDismissedMap) {
+        setEngineGuideDismissedMap(next)
+      }
+    }
+  }, [
+    isProbing,
+    currentAiServiceMode,
+    isAdvancedAiEnabled,
+    isCpuMode,
+    derivedSetupState,
+    guideVariant,
+    engineSnapshot?.connected,
+    engineGuideDismissedMap
+  ])
+
+  // 高性能显卡模型推荐自动清零：仅在本地引擎已就绪连接、硬件与模型水合完成且明确不再触发推荐时清零，避免冷启动误清
+  useEffect(() => {
+    if (
+      !isProbing &&
+      currentAiServiceMode === 'local' &&
+      isAdvancedAiEnabled &&
+      !isCpuMode &&
+      modelMode === 'local' &&
+      derivedSetupState === 'ready' &&
+      engineSnapshot?.connected === true &&
+      !isModelTransitioning &&
+      hardwareInfo !== null &&
+      vramRequiredGB !== undefined &&
+      !shouldShowRecommendation &&
+      'gpu_recommendation' in engineGuideDismissedMap
+    ) {
+      const next = clearEngineGuideDismissVariants(engineGuideDismissedMap, ['gpu_recommendation'])
+      if (next !== engineGuideDismissedMap) {
+        setEngineGuideDismissedMap(next)
+      }
+    }
+  }, [
+    isProbing,
+    currentAiServiceMode,
+    isAdvancedAiEnabled,
+    isCpuMode,
+    modelMode,
+    derivedSetupState,
+    engineSnapshot?.connected,
+    isModelTransitioning,
+    hardwareInfo,
+    vramRequiredGB,
+    shouldShowRecommendation,
+    engineGuideDismissedMap
+  ])
+
+  const handleDismissEngineGuide = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation()
+      if (guideVariant === 'none') return
+      const now = Date.now()
+      const next = recordEngineGuideDismiss(engineGuideDismissedMap, guideVariant, now)
+      setDismissNowMs(now)
+      setEngineGuideDismissedMap(next)
+    },
+    [engineGuideDismissedMap, guideVariant]
+  )
+
+  const handleDismissRecommendation = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation()
+      const now = Date.now()
+      const next = recordEngineGuideDismiss(engineGuideDismissedMap, 'gpu_recommendation', now)
+      setDismissNowMs(now)
+      setEngineGuideDismissedMap(next)
+    },
+    [engineGuideDismissedMap]
+  )
+
+  const handleDismissErrorBanner = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation()
+      if (currentErrorKey) {
+        setDismissedErrorKey(currentErrorKey)
+      }
+    },
+    [currentErrorKey]
+  )
 
   const effectiveAiServiceInfo = isProbing
     ? {
@@ -740,21 +881,120 @@ export function Footer() {
       ? {
           text: t('未安装生成式引擎'),
           icon: 'stop_circle',
-          color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+          color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
         }
       : guideVariant === 'setup_model'
         ? {
             text: t('生成式引擎待配置'),
             icon: 'stop_circle',
-            color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+            color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
           }
         : guideVariant === 'engine_offline'
           ? {
               text: t('生成式引擎未启动'),
               icon: 'radio_button_unchecked',
-              color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+              color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
             }
           : aiServiceInfo
+
+  // Footer 上方统一 AI 提示通栏（严格互斥：AI 报错 > 高性能显卡推荐 > 生成式引擎未就绪引导）
+  // 全部共用 FooterNoticeBanner，确保 Footer 内部左下角始终保持单行不拥挤
+  const topAiNoticeBanner = useMemo(() => {
+    if (topBanner === 'error') {
+      if (!currentErrorKey || dismissedErrorKey === currentErrorKey) return null
+      return {
+        tone: 'error' as const,
+        testId: 'footer-error-banner',
+        message: finalErrorMessage,
+        actionLabel: t('查看原因'),
+        actionTitle: t('点击查看AI服务错误详情'),
+        actionTestId: 'footer-error-detail-cta',
+        dismissTextTestId: 'footer-dismiss-error-banner',
+        dismissTextTitle: t('收起当前错误提示'),
+        closeButtonTestId: 'footer-close-error-banner',
+        onAction: () =>
+          isCpuMode ? openSettings(SettingsCategory.AI_ENGINE_CONFIG) : openErrorDialog(),
+        onDismiss: handleDismissErrorBanner
+      }
+    }
+    if (topBanner === 'recommendation') {
+      return {
+        tone: 'amber' as const,
+        testId: 'footer-recommendation-banner',
+        message: t('检测到您有高性能显卡，请切换更聪明的AI模型'),
+        actionLabel: t('立即设置'),
+        actionTitle: t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置'),
+        actionTestId: 'footer-recommendation-cta',
+        dismissTextTestId: 'footer-dismiss-recommendation',
+        dismissTextTitle: t('收起提示，24 小时内不再提醒'),
+        closeButtonTestId: 'footer-close-recommendation',
+        onAction: () => openSettings(SettingsCategory.AI_ENGINE_CONFIG),
+        onDismiss: handleDismissRecommendation
+      }
+    }
+    if (topBanner === 'first_run_guide') {
+      if (guideVariant === 'install_engine') {
+        return {
+          tone: 'amber' as const,
+          testId: 'engine-initial-setup-bar',
+          message: t('未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验'),
+          actionLabel: t('立即安装'),
+          actionTitle: t('安装生成式引擎后可获得更精准的内容理解与智能整理体验'),
+          actionTestId: 'footer-enable-engine-cta',
+          dismissTextTestId: 'footer-dismiss-engine-guide',
+          dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
+          closeButtonTestId: 'footer-close-engine-guide',
+          onAction: () => openSettings(SettingsCategory.AI_ENGINE_CONFIG),
+          onDismiss: handleDismissEngineGuide
+        }
+      }
+      if (guideVariant === 'setup_model') {
+        return {
+          tone: 'amber' as const,
+          testId: 'engine-initial-setup-bar',
+          message: t('生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验'),
+          actionLabel: t('立即启用'),
+          actionTitle: t('可选增强功能：下载模型后可获得更精准的内容理解与智能整理体验'),
+          actionTestId: 'footer-enable-engine-cta',
+          dismissTextTestId: 'footer-dismiss-engine-guide',
+          dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
+          closeButtonTestId: 'footer-close-engine-guide',
+          onAction: () => openSettings(SettingsCategory.AI_ENGINE_CONFIG),
+          onDismiss: handleDismissEngineGuide
+        }
+      }
+      if (guideVariant === 'engine_offline') {
+        return {
+          tone: 'amber' as const,
+          testId: 'engine-guide-bar',
+          message: t('生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果'),
+          actionLabel: t('立即启用'),
+          actionTitle: t('可选项：启用后可获得更精准的内容理解与智能整理体验'),
+          actionTestId: 'footer-enable-engine-cta',
+          dismissTextTestId: 'footer-dismiss-engine-guide',
+          dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
+          closeButtonTestId: 'footer-close-engine-guide',
+          onAction: () => void handleEngineGuideClick(),
+          onDismiss: handleDismissEngineGuide
+        }
+      }
+    }
+    return null
+  }, [
+    topBanner,
+    currentErrorKey,
+    dismissedErrorKey,
+    finalErrorMessage,
+    isCpuMode,
+    guideVariant,
+    openSettings,
+    openErrorDialog,
+    handleDismissErrorBanner,
+    handleDismissRecommendation,
+    handleDismissEngineGuide,
+    handleEngineGuideClick,
+    activeLanguage
+  ])
 
   // 高级AI引擎禁用时：基础AI引擎（Omni）为实际生效引擎，Footer 展示其启动与连接状态
   // Omni 主进程在状态跃迁点（启动就绪/退出/停止）主动推送 omni:status-changed，
@@ -851,8 +1091,32 @@ export function Footer() {
           className="border-t-0"
         />
       )}
+      {/* AI 状态/引导/推荐/报错通栏横幅：与待补全提示共用 FooterNoticeBanner，渲染在 Footer 上方 */}
+      {topAiNoticeBanner && (
+        <FooterNoticeBanner
+          tone={topAiNoticeBanner.tone}
+          testId={topAiNoticeBanner.testId}
+          message={topAiNoticeBanner.message}
+          actions={[
+            {
+              label: topAiNoticeBanner.actionLabel,
+              title: topAiNoticeBanner.actionTitle,
+              testId: topAiNoticeBanner.actionTestId,
+              onClick: e => {
+                e.stopPropagation()
+                topAiNoticeBanner.onAction()
+              }
+            }
+          ]}
+          dismissTextTestId={topAiNoticeBanner.dismissTextTestId}
+          dismissTextTitle={topAiNoticeBanner.dismissTextTitle}
+          closeButtonTestId={topAiNoticeBanner.closeButtonTestId}
+          onDismiss={topAiNoticeBanner.onDismiss}
+          className="border-t-0"
+        />
+      )}
       <footer className="relative z-30 bg-[var(--surface-footer)] border-t border-[var(--surface-divider)] px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2 overflow-x-clip">
-        {/* 左侧AI状态区：flex-1+min-w-0 允许在空间不足时单行省略收缩，防止撑破footer布局 */}
+        {/* 左侧AI状态区：严格单行展示，flex-1+min-w-0 允许在空间不足时省略收缩，防止撑破footer布局 */}
         <div className="flex-1 flex items-center gap-4 min-w-0 overflow-hidden">
           <div className="flex items-center space-x-6 min-w-0 overflow-hidden">
             <div className="flex items-center space-x-2 group min-w-0 overflow-hidden">
@@ -872,49 +1136,6 @@ export function Footer() {
                   >
                     {finalAiServiceInfo.text}
                   </button>
-                  {showEnableEngineCta && (
-                    <>
-                      <button
-                        data-testid="footer-enable-engine-cta"
-                        className="i18n-expand-fit text-xs font-medium text-primary/85 hover:text-primary hover:underline transition-colors cursor-pointer"
-                        onClick={() =>
-                          guideVariant === 'engine_offline'
-                            ? void handleEngineGuideClick()
-                            : openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-                        }
-                        title={
-                          guideVariant === 'install_engine'
-                            ? t('安装生成式引擎后可获得更精准的内容理解与智能整理体验')
-                            : t('可选项：启用后可获得更精准的内容理解与智能整理体验')
-                        }
-                      >
-                        {guideVariant === 'install_engine' ? t('立即安装') : t('立即启用')}
-                      </button>
-                      <button
-                        data-testid="footer-dismiss-engine-guide"
-                        className="i18n-expand-fit shrink-0 whitespace-nowrap min-w-0 text-[11px] text-muted-foreground/70 hover:text-foreground transition-colors cursor-pointer"
-                        onClick={handleDismissEngineGuide}
-                        title={t('收起提示，仅保留精简状态')}
-                      >
-                        {t('知道了')}
-                      </button>
-                    </>
-                  )}
-                </div>
-                {/* min-w-0 保护：次级提示行在西文语种下可能很长，需允许截断而非撑破footer */}
-                <div className="min-w-0 max-w-full" data-testid="footer-secondary-banner-slot">
-                  <FooterSecondaryBanner
-                    secondaryBanner={secondaryBanner}
-                    guideVariant={guideVariant}
-                    isCpuMode={isCpuMode}
-                    errorIdSuffix={
-                      isCpuMode ? 'cpu' : String(error?.code || (error as any)?.type || 'general')
-                    }
-                    finalErrorMessage={finalErrorMessage}
-                    onOpenSettings={openSettings}
-                    onOpenErrorDialog={openErrorDialog}
-                    onEngineGuideClick={handleEngineGuideClick}
-                  />
                 </div>
               </div>
             </div>
