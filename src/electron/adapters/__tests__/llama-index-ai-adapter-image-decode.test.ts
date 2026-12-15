@@ -15,7 +15,10 @@ const mockState = vi.hoisted(() => {
   jpeg.mockReturnValue(pipeline)
 
   const sharpCache = vi.fn()
-  const sharpFn = Object.assign(vi.fn(() => pipeline), { cache: sharpCache })
+  const sharpFn = Object.assign(
+    vi.fn(() => pipeline),
+    { cache: sharpCache }
+  )
 
   const fsStat = vi.fn()
   const fsReadFile = vi.fn()
@@ -216,7 +219,7 @@ describe('LlamaIndexAIAdapter 图片解码主备加固 (AC-1)', () => {
   it('边界放行：文件体积恰好等于 100 MB 时正常走 sharp 主路径不误杀', async () => {
     const filePath = path.join('D:\\tmp', 'exact-100mb.jpg')
     const expectedBuf = Buffer.from('jpeg-from-sharp-exact-100mb')
-    const exactBoundaryBuf = Object.assign(Buffer.alloc(0), { length: MAX_IMAGE_FILE_BYTES })
+    const exactBoundaryBuf = { length: MAX_IMAGE_FILE_BYTES } as unknown as Buffer
     mockState.fsStat.mockResolvedValueOnce({ size: MAX_IMAGE_FILE_BYTES, isFile: () => true })
     mockState.fsReadFile.mockResolvedValueOnce(exactBoundaryBuf)
     mockState.toBuffer.mockResolvedValueOnce(expectedBuf)
