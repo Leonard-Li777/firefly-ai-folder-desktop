@@ -122,8 +122,10 @@ export interface EngineBridgeSnapshot {
   setupState?: EngineSetupState
   /** 最近一次状态快照时间戳 */
   updatedAt: number | null
-  /** 引擎实际加载的上下文窗口（tokens，来自 runtime_params.ctx_size；未连接或未上报时为 null） */
+  /** 引擎实际加载的上下文窗口（tokens，仅 status 为 ready/processing 时发布正整数，离线或过渡态为 null） */
   runtimeContextSize: number | null
+  /** 引擎状态变更单调递增版本号（来自 raw.revision，离线或未上报时为 undefined） */
+  revision?: number
   /** 原始引擎状态（可能为空） */
   raw: Tier2EngineStatus | null
   /** 统一引擎运行时指标快照（/v1/engine/metrics 归一化） */
