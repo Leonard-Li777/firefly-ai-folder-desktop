@@ -156,6 +156,24 @@ export abstract class OmniServiceBase {
   protected lastFailureAt: number | null = null
   protected restartUnhealthyPromise: Promise<boolean> | null = null
   protected restartPromise: Promise<boolean> | null = null
+  protected restartDetailedPromise: Promise<{
+    ok: boolean
+    outcome: 'ok' | 'failed' | 'cancelled'
+  }> | null = null
+  protected restartPhase: 'idle' | 'stopping' | 'starting' = 'idle'
+  protected queuedFollowupRestart = false
+  /** 单调递增的外部停机意图计数（仅外部主动停机与强制退出递增，内部停机不递增） */
+  protected stopIntentSeq = 0
+  /** 在途外部停机引用计数（每次外部 stop() 1 对 1 绑定 targetStopPromise 结算递减） */
+  protected externalStopCount = 0
+  /** 实例级不可逆进程退出闩锁（仅 stopImmediatelySync 置 true，永不清除） */
+  protected shutdownLatched = false
+  /** 当前在途 restartDetailedPromise 入口同步快照的 stopIntentSeq */
+  protected restartBaseSeq = 0
+  /** 配置变更防抖代际号（每次 scheduleConfigRestart 同步递增） */
+  protected configChangeGen = 0
+  /** 双配置变更 80ms 防抖定时器句柄 */
+  protected configRestartTimer: NodeJS.Timeout | null = null
   protected missingInstanceIdHeaderWarned = false
 
   /**
@@ -435,23 +453,15 @@ export abstract class OmniServiceBase {
             })
           })
 
-          // 监听多模态嵌入档位与 MRL 维度变更，执行优雅热重启并切换运行时
-          orchestrator.onValueChange('AI_EMBEDDING_PROFILE' as any, async (newVal, oldVal) => {
+          // 监听多模态嵌入档位与 MRL 维度变更，统一经 80ms 防抖入口触发优雅热重启
+          orchestrator.onValueChange('AI_EMBEDDING_PROFILE' as any, (newVal, oldVal) => {
             if (newVal && oldVal && newVal !== oldVal) {
-              logger.info(
-                LogCategory.SYSTEM,
-                `[OmniService] 检测到 AI_EMBEDDING_PROFILE 变更 (${oldVal} -> ${newVal})，正在优雅重启 Omni 服务...`
-              )
-              await this.restart()
+              this.scheduleConfigRestart(`AI_EMBEDDING_PROFILE 变更 (${oldVal} -> ${newVal})`)
             }
           })
-          orchestrator.onValueChange('EMBEDDING_MRL_DIMENSION' as any, async (newVal, oldVal) => {
+          orchestrator.onValueChange('EMBEDDING_MRL_DIMENSION' as any, (newVal, oldVal) => {
             if (newVal && oldVal && newVal !== oldVal) {
-              logger.info(
-                LogCategory.SYSTEM,
-                `[OmniService] 检测到 EMBEDDING_MRL_DIMENSION 变更 (${oldVal} -> ${newVal})，正在优雅重启 Omni 服务...`
-              )
-              await this.restart()
+              this.scheduleConfigRestart(`EMBEDDING_MRL_DIMENSION 变更 (${oldVal} -> ${newVal})`)
             }
           })
         })
@@ -593,10 +603,67 @@ export abstract class OmniServiceBase {
   protected visualVocabRefreshInFlight = false
   protected visualVocabRefreshQueued = false
 
+  /**
+   * 配置变更消费侧防抖重启入口：
+   * - 未启动态（兼顾外部复用态）直接短路跳过；
+   * - 80ms 防抖窗口合并连续配置写入，到期同步校验 stopIntentSeq/configChangeGen/managedLifecycleActive/shutdownLatched 后直接同步调用 restart()。
+   */
+  protected scheduleConfigRestart(reason: string, debounceMs = 80): void {
+    if (
+      !this.managedLifecycleActive ||
+      this.shutdownLatched ||
+      this.externalStopCount > 0 ||
+      (!this.process &&
+        !this.startPromise &&
+        !this.restartPromise &&
+        !this.restartDetailedPromise &&
+        !this.isReady())
+    ) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[OmniService] 跳过配置变更重启 (${reason})：Omni 尚未启动或处于未托管/停机/关机态`
+      )
+      return
+    }
+
+    if (this.configRestartTimer) {
+      clearTimeout(this.configRestartTimer)
+      this.configRestartTimer = null
+    }
+
+    const scheduledGen = ++this.configChangeGen
+    const scheduledSeq = this.stopIntentSeq
+    logger.info(
+      LogCategory.SYSTEM,
+      `[OmniService] 检测到 ${reason}，已安排 ${debounceMs}ms 防抖重启 (gen=${scheduledGen}, seq=${scheduledSeq})...`
+    )
+
+    this.configRestartTimer = setTimeout(() => {
+      this.configRestartTimer = null
+      if (
+        this.stopIntentSeq !== scheduledSeq ||
+        this.configChangeGen !== scheduledGen ||
+        !this.managedLifecycleActive ||
+        this.shutdownLatched ||
+        this.externalStopCount > 0
+      ) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[OmniService] 取消已过期的配置变更防抖重启 (${reason}, gen=${scheduledGen}/${this.configChangeGen}, seq=${scheduledSeq}/${this.stopIntentSeq})`
+        )
+        return
+      }
+      // 直接同步调用 restart()，不额外包裹 Promise.resolve().then(...)，消除校验与 seq0 快照之间的微任务穿透窗口
+      void this.restart().catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[OmniService] 配置变更防抖重启异常:', err)
+      })
+    }, debounceMs)
+  }
+
   public lastSpawnedExePath: string | null = null
   public abstract stopDevBinaryWatch(): void
   public abstract stopImmediatelySync(): void
-  public abstract stop(): Promise<void>
+  public abstract stop(options?: { internal?: boolean }): Promise<void>
   public abstract restart(): Promise<boolean>
   public abstract syncConfigFromDesktop(): Promise<boolean>
 }

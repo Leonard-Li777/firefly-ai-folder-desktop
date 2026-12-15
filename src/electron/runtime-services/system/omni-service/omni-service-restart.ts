@@ -129,44 +129,162 @@ import {
   type LaunchContext
 } from './omni-service'
 
+export interface OmniRestartDetailedResult {
+  ok: boolean
+  outcome: 'ok' | 'failed' | 'cancelled'
+}
+
+const MAX_FOLLOWUP_ROUNDS = 3
+
 /**
- * 优雅热重启 Omni 服务（档位变更、插件拓扑变化或异常恢复）
+ * 优雅热重启 Omni 服务（带精确终态结果，唯一单飞真源为 host.restartDetailedPromise）：
+ * - stopping 期间并发调用合并至当前重启；
+ * - starting 期间并发调用置 queuedFollowupRestart 折叠为至多 1 次尾沿重启（单 task 上限 3 轮，超限诚实返回 failed）；
+ * - 外部停机/关机（stopIntentSeq 变更、externalStopCount > 0、shutdownLatched）全窗口安全取消，返回 { ok: false, outcome: 'cancelled' }；
+ * - 底层 stop()/start() 抛出未捕获异常时原样 reject，finally 按身份守卫原子复位状态。
  */
-export async function omniRestartRestart(host: any): Promise<boolean> {
-  const prevRestart = host.restartPromise
-  const task = (async () => {
-    if (prevRestart) {
-      await prevRestart.catch(() => false)
-      if (host.isIntentionalStopping) {
-        return false
+export async function omniRestartDetailed(host: any): Promise<OmniRestartDetailedResult> {
+  // 守卫 1：不可逆关机闩锁或外部停机正在进行中 -> 直接取消（严禁读取 isIntentionalStopping）
+  if (host.shutdownLatched || (host.externalStopCount ?? 0) > 0) {
+    return { ok: false, outcome: 'cancelled' }
+  }
+
+  // 守卫 2：已有在途重启单飞任务
+  if (host.restartDetailedPromise) {
+    // 2a. 已注定取消交接：在途任务已被外部 stop() 标记取消，严禁入队或复用其结果；
+    //     等待旧任务退出后重新进入 omniRestartDetailed（若外部停机仍在途/已关机由守卫 1 取消，否则起全新任务）
+    if ((host.stopIntentSeq ?? 0) !== (host.restartBaseSeq ?? 0)) {
+      await host.restartDetailedPromise.catch(() => {})
+      return omniRestartDetailed(host)
+    }
+    // 2b. 有效在途折叠：starting 阶段标记尾沿重启，其余阶段直接合并至同一单飞任务
+    if (host.restartPhase === 'starting') {
+      host.queuedFollowupRestart = true
+    }
+    return await host.restartDetailedPromise
+  }
+
+  // 入口同步快照：必须在 Promise.resolve().then(...) 之前同步完成，杜绝同 tick `restart(); stop()` 吸收外部停机意图
+  const seq0 = host.stopIntentSeq ?? 0
+  host.restartBaseSeq = seq0
+
+  const detailedTask: Promise<OmniRestartDetailedResult> = Promise.resolve().then(async () => {
+    const isCancelledOrStale = (): boolean =>
+      host.restartDetailedPromise !== detailedTask ||
+      (host.stopIntentSeq ?? 0) !== seq0 ||
+      Boolean(host.shutdownLatched)
+
+    let round = 0
+    let shouldRun = true
+    let lastResult = false
+    let genAtSpawn = host.configChangeGen ?? 0
+    let capped = false
+
+    try {
+      // 首句校验：拦截同 tick 外部停机或关机闩锁
+      if (isCancelledOrStale()) {
+        return { ok: false, outcome: 'cancelled' as const }
+      }
+
+      while (shouldRun) {
+        shouldRun = false
+        lastResult = false
+        host.queuedFollowupRestart = false
+
+        logger.info(
+          LogCategory.SYSTEM,
+          round === 0
+            ? '[OmniService] 正在优雅重启 Omni 服务进程...'
+            : `[OmniService] 正在执行折叠尾沿重启 (round=${round}/${MAX_FOLLOWUP_ROUNDS})...`
+        )
+
+        // 阶段 1：内部停机（不递增 stopIntentSeq/externalStopCount）
+        host.restartPhase = 'stopping'
+        const pendingStart = host.startPromise
+        await host.stop({ internal: true })
+        if (isCancelledOrStale()) {
+          return { ok: false, outcome: 'cancelled' as const }
+        }
+        if (pendingStart) {
+          try {
+            await pendingStart
+          } catch {}
+        }
+        if (isCancelledOrStale()) {
+          return { ok: false, outcome: 'cancelled' as const }
+        }
+
+        // 阶段 2：等待端口释放
+        await host.waitForPortReleased(3000)
+        if (isCancelledOrStale()) {
+          return { ok: false, outcome: 'cancelled' as const }
+        }
+
+        // 阶段 3：拉起前同步快照 configChangeGen 并即时清理已被吸收的旧防抖定时器
+        host.restartPhase = 'starting'
+        genAtSpawn = host.configChangeGen ?? 0
+        if (host.configRestartTimer) {
+          clearTimeout(host.configRestartTimer)
+          host.configRestartTimer = null
+        }
+
+        lastResult = await host.start({ fromRestart: true })
+        if (isCancelledOrStale()) {
+          return { ok: false, outcome: 'cancelled' as const }
+        }
+
+        // 轮末判定：若 starting 期间又有新请求入队，受控进入下一轮收敛或触发单 task 熔断
+        if (host.queuedFollowupRestart) {
+          if (round < MAX_FOLLOWUP_ROUNDS) {
+            round++
+            shouldRun = true
+          } else {
+            capped = true
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[OmniService] 单次重启任务命中尾沿折叠上限 (${MAX_FOLLOWUP_ROUNDS} 轮)，停止继续重试并返回失败`
+            )
+            break
+          }
+        }
+      }
+
+      if (capped) {
+        return { ok: false, outcome: 'failed' as const }
+      }
+      return { ok: lastResult, outcome: lastResult ? ('ok' as const) : ('failed' as const) }
+    } finally {
+      if (host.restartDetailedPromise === detailedTask) {
+        host.restartDetailedPromise = null
+        host.restartPromise = null
+        host.restartPhase = 'idle'
+        host.queuedFollowupRestart = false
+        // 仅当真正收敛成功、未命中熔断且最后一次拉起之后无新配置变更时，兜底清理防抖定时器
+        if (!capped && lastResult === true && (host.configChangeGen ?? 0) === genAtSpawn) {
+          if (host.configRestartTimer) {
+            clearTimeout(host.configRestartTimer)
+            host.configRestartTimer = null
+          }
+        }
       }
     }
-    logger.info(LogCategory.SYSTEM, '[OmniService] 正在优雅重启 Omni 服务进程...')
-    const pendingStart = host.startPromise
-    await host.stop()
-    if (pendingStart) {
-      try {
-        await pendingStart
-      } catch {}
-    }
-    if (host.isIntentionalStopping) {
-      return false
-    }
-    await host.waitForPortReleased(3000)
-    if (host.isIntentionalStopping) {
-      return false
-    }
-    return await host.start({ fromRestart: true })
-  })()
+  })
 
-  host.restartPromise = task
-  try {
-    return await task
-  } finally {
-    if (host.restartPromise === task) {
-      host.restartPromise = null
-    }
-  }
+  host.restartDetailedPromise = detailedTask
+  const compatPromise = detailedTask.then(r => r.ok)
+  // 防止无人订阅兼容视图 restartPromise 时底层 reject 触发 Node unhandledRejection
+  void compatPromise.catch(() => {})
+  host.restartPromise = compatPromise
+
+  return await detailedTask
+}
+
+/**
+ * 优雅热重启 Omni 服务（向后兼容 boolean 签名，委托 omniRestartDetailed）
+ */
+export async function omniRestartRestart(host: any): Promise<boolean> {
+  const res = await omniRestartDetailed(host)
+  return res.ok
 }
 
 /**

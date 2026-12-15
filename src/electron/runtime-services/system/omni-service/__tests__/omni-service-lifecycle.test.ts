@@ -15,14 +15,16 @@ const {
   mockAppState,
   mockDbState,
   mockKillProcessTree,
-  mockAlivePids
+  mockAlivePids,
+  mockConfigListeners
 } = vi.hoisted(() => ({
   mockSpawn: vi.fn(),
   mockBroadcastOmniStatus: vi.fn(),
   mockAppState: { userDataDir: '' },
   mockDbState: { dbPath: null as string | null },
   mockKillProcessTree: vi.fn(),
-  mockAlivePids: new Set<number>([51000, 51001, 51002])
+  mockAlivePids: new Set<number>([51000, 51001, 51002]),
+  mockConfigListeners: new Map<string, Array<(newVal: any, oldVal: any) => void>>()
 }))
 
 vi.mock('@firefly/shared', async importOriginal => {
@@ -79,7 +81,18 @@ vi.mock('../../../../config/config-orchestrator', () => ({
   ConfigOrchestrator: {
     getInstance: vi.fn(() => ({
       getValue: vi.fn(),
-      onValueChange: vi.fn(() => () => {})
+      onValueChange: vi.fn((key: string, cb: (newVal: any, oldVal: any) => void) => {
+        const list = mockConfigListeners.get(key) ?? []
+        list.push(cb)
+        mockConfigListeners.set(key, list)
+        return () => {
+          const cur = mockConfigListeners.get(key)
+          if (cur) {
+            const idx = cur.indexOf(cb)
+            if (idx >= 0) cur.splice(idx, 1)
+          }
+        }
+      })
     }))
   }
 }))
@@ -105,6 +118,7 @@ vi.mock('../../modular-resource-service', () => ({
 }))
 
 import { OmniService } from '../omni-service'
+import { omniRestartDetailed } from '../omni-service-restart'
 
 function createFakeChild(pid: number) {
   const child = new EventEmitter() as any
@@ -149,6 +163,7 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     mockAlivePids.add(51000)
     mockAlivePids.add(51001)
     mockAlivePids.add(51002)
+    mockConfigListeners.clear()
   })
 
   afterEach(() => {
@@ -939,5 +954,465 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     const result = await svc.perceive('/tmp/late-catch.docx')
     expect(fetchCalls).toBe(2)
     expect(result?.markdown_content).toBe('recovered after gen bump')
+  })
+})
+
+describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重启折叠 (AC-1 ~ AC-4)', () => {
+  let tmpDir: string
+  const originalFetch = globalThis.fetch
+
+  function emitConfigChange(key: string, newVal: any, oldVal: any): void {
+    const list = mockConfigListeners.get(key) ?? []
+    for (const cb of list) {
+      cb(newVal, oldVal)
+    }
+  }
+
+  async function flushMicrotasks(rounds = 6): Promise<void> {
+    for (let i = 0; i < rounds; i++) {
+      await Promise.resolve()
+    }
+  }
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-restart-t01-'))
+    mockAppState.userDataDir = tmpDir
+    mockDbState.dbPath = path.join(tmpDir, 'firefly-ai-folder.db')
+    mockSpawn.mockReset()
+    mockBroadcastOmniStatus.mockReset()
+    mockKillProcessTree.mockReset()
+    mockAlivePids.clear()
+    mockAlivePids.add(51000)
+    mockConfigListeners.clear()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    globalThis.fetch = originalFetch
+    const inst = (OmniService as any).instance as OmniService | undefined
+    if (inst) {
+      try {
+        inst.stopImmediatelySync()
+      } catch {}
+      ;(OmniService as any).instance = undefined
+    }
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    } catch {}
+  })
+
+  it('AC-1：运行态 10ms 内连写 AI_EMBEDDING_PROFILE 与 EMBEDDING_MRL_DIMENSION，80ms 防抖后 stop/start 各仅触发 1 次', async () => {
+    vi.useFakeTimers()
+    const svc = resetOmniSingleton()
+    await flushMicrotasks()
+
+    ;(svc as any).managedLifecycleActive = true
+    ;(svc as any).process = createFakeChild(51000)
+    const stopSpy = vi.spyOn(svc, 'stop').mockResolvedValue(undefined)
+    vi.spyOn(svc, 'waitForPortReleased').mockResolvedValue(true)
+    const startSpy = vi.spyOn(svc, 'start').mockResolvedValue(true)
+
+    emitConfigChange('AI_EMBEDDING_PROFILE', 'gemma_unified', 'classic_light')
+    vi.advanceTimersByTime(10)
+    emitConfigChange('EMBEDDING_MRL_DIMENSION', 512, 256)
+
+    // 第 2 次写入重排 80ms 防抖（总计 90ms 到期），89ms 时仍未触发
+    vi.advanceTimersByTime(79)
+    await flushMicrotasks()
+    expect(stopSpy).toHaveBeenCalledTimes(0)
+    expect(startSpy).toHaveBeenCalledTimes(0)
+
+    vi.advanceTimersByTime(1)
+    await flushMicrotasks(12)
+    expect(stopSpy).toHaveBeenCalledTimes(1)
+    expect(stopSpy).toHaveBeenCalledWith({ internal: true })
+    expect(startSpy).toHaveBeenCalledTimes(1)
+    expect(startSpy).toHaveBeenCalledWith({ fromRestart: true })
+  })
+
+  it('AC-2：未启动态变更两键不触发重启；外部复用态正常触发 1 次重启', async () => {
+    vi.useFakeTimers()
+    const svc = resetOmniSingleton()
+    await flushMicrotasks()
+
+    ;(svc as any).managedLifecycleActive = true
+    ;(svc as any).process = null
+    ;(svc as any).startPromise = null
+    ;(svc as any).restartPromise = null
+    const restartSpy = vi.spyOn(svc, 'restart').mockResolvedValue(true)
+
+    // 1. 未启动态短路
+    emitConfigChange('AI_EMBEDDING_PROFILE', 'gemma_unified', 'classic_light')
+    emitConfigChange('EMBEDDING_MRL_DIMENSION', 512, 256)
+    vi.advanceTimersByTime(200)
+    await flushMicrotasks()
+    expect(restartSpy).toHaveBeenCalledTimes(0)
+
+    // 2. 外部复用态（process === null && isReady() === true && managedLifecycleActive === true）正常触发 1 次
+    ;(svc as any).cachedVersion = '1.8.0'
+    ;(svc as any).expectedIdentity = { pid: 51000, instanceId: 'reuse-1', port: 38200 }
+    ;(svc as any).lastVerifiedAtMs = Date.now()
+    expect(svc.isReady()).toBe(true)
+
+    emitConfigChange('AI_EMBEDDING_PROFILE', 'classic_light', 'gemma_unified')
+    vi.advanceTimersByTime(10)
+    emitConfigChange('EMBEDDING_MRL_DIMENSION', 256, 512)
+    vi.advanceTimersByTime(80)
+    await flushMicrotasks()
+    expect(restartSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC-3a：stopping 期并发 3 次 restart 仅拉起 1 次，且进入 starting 前即时清理 stopping 期遗留防抖定时器', async () => {
+    vi.useFakeTimers()
+    const svc = resetOmniSingleton()
+    await flushMicrotasks()
+
+    ;(svc as any).managedLifecycleActive = true
+    ;(svc as any).process = createFakeChild(51000)
+
+    let releaseStop!: () => void
+    const stopGate = new Promise<void>(resolve => {
+      releaseStop = resolve
+    })
+    let releaseStart!: () => void
+    const startGate = new Promise<boolean>(resolve => {
+      releaseStart = () => resolve(true)
+    })
+
+    vi.spyOn(svc, 'stop').mockImplementation(async () => {
+      await stopGate
+    })
+    vi.spyOn(svc, 'waitForPortReleased').mockResolvedValue(true)
+    const startSpy = vi.spyOn(svc, 'start').mockImplementation(async () => startGate)
+
+    const p1 = svc.restart()
+    await flushMicrotasks()
+    expect((svc as any).restartPhase).toBe('stopping')
+
+    // stopping 期并发再发起 2 次 restart，并在末段安排一个 20ms 防抖定时器
+    const p2 = svc.restart()
+    const p3 = svc.restart()
+    ;(svc as any).scheduleConfigRestart('stopping-late-config', 20)
+    expect((svc as any).configRestartTimer).not.toBeNull()
+
+    // 放行 stop -> 进入 starting（应立即清理旧防抖定时器）
+    releaseStop()
+    await flushMicrotasks(8)
+    expect((svc as any).restartPhase).toBe('starting')
+    expect((svc as any).configRestartTimer).toBeNull()
+
+    // 推进 50ms 超过原 20ms 防抖期，不应触发尾沿入队
+    vi.advanceTimersByTime(50)
+    await flushMicrotasks()
+    expect((svc as any).queuedFollowupRestart).toBe(false)
+
+    releaseStart()
+    expect(await Promise.all([p1, p2, p3])).toEqual([true, true, true])
+    expect(startSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC-3b：starting 期并发 3 次 restart 折叠为 2 次；底层 start 抛错零 unhandledRejection 且 finally 全复位', async () => {
+    const svc = resetOmniSingleton()
+    ;(svc as any).managedLifecycleActive = true
+
+    vi.spyOn(svc, 'stop').mockResolvedValue(undefined)
+    vi.spyOn(svc, 'waitForPortReleased').mockResolvedValue(true)
+
+    let startCall = 0
+    let releaseFirstStart!: () => void
+    const firstStartGate = new Promise<boolean>(resolve => {
+      releaseFirstStart = () => resolve(true)
+    })
+    const startSpy = vi.spyOn(svc, 'start').mockImplementation(async () => {
+      startCall++
+      if (startCall === 1) {
+        return firstStartGate
+      }
+      return true
+    })
+
+    const p1 = svc.restart()
+    await flushMicrotasks(8)
+    expect((svc as any).restartPhase).toBe('starting')
+
+    // starting 期间并发 3 次 restart 折叠为 1 次尾沿
+    const p2 = svc.restart()
+    const p3 = svc.restart()
+    const p4 = svc.restart()
+    expect((svc as any).queuedFollowupRestart).toBe(true)
+
+    releaseFirstStart()
+    expect(await Promise.all([p1, p2, p3, p4])).toEqual([true, true, true, true])
+    expect(startSpy).toHaveBeenCalledTimes(2)
+
+    // 底层 start 抛错且无人订阅兼容 restartPromise -> 原样 reject、零 unhandledRejection、finally 全复位
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      startSpy.mockRejectedValueOnce(new Error('spawn-boom'))
+      await expect(omniRestartDetailed(svc)).rejects.toThrow('spawn-boom')
+      await new Promise(r => setTimeout(r, 20))
+      expect(unhandled).toEqual([])
+      expect((svc as any).restartPhase).toBe('idle')
+      expect((svc as any).restartPromise).toBeNull()
+      expect((svc as any).restartDetailedPromise).toBeNull()
+      expect((svc as any).queuedFollowupRestart).toBe(false)
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
+  })
+
+  it('AC-3c：单 task 超过 3 轮尾沿诚实返回 failed 且保留定时器；不吞 configChangeGen > genAtSpawn 后发配置变更', async () => {
+    vi.useFakeTimers()
+    const svc = resetOmniSingleton()
+    ;(svc as any).managedLifecycleActive = true
+    ;(svc as any).process = createFakeChild(51000)
+
+    vi.spyOn(svc, 'stop').mockResolvedValue(undefined)
+    vi.spyOn(svc, 'waitForPortReleased').mockResolvedValue(true)
+
+    // 1. 连续触发尾沿超出 MAX_FOLLOWUP_ROUNDS (3 轮)
+    let startCalls = 0
+    const startSpy = vi.spyOn(svc, 'start').mockImplementation(async () => {
+      startCalls++
+      // 每轮 starting 期间均再入队尾沿请求
+      void svc.restart()
+      if (startCalls === 4) {
+        ;(svc as any).scheduleConfigRestart('post-cap-config', 80)
+      }
+      return true
+    })
+
+    const cappedRes = await omniRestartDetailed(svc)
+    expect(cappedRes).toEqual({ ok: false, outcome: 'failed' })
+    expect(startCalls).toBe(4) // 初始 1 轮 + 3 轮尾沿
+    expect((svc as any).configRestartTimer).not.toBeNull()
+    clearTimeout((svc as any).configRestartTimer)
+    ;(svc as any).configRestartTimer = null
+
+    // 2. 最后一次 start() 拉起之后新触发的配置变更 (configChangeGen > genAtSpawn) 不被收敛清理吞掉
+    startSpy.mockImplementationOnce(async () => {
+      ;(svc as any).scheduleConfigRestart('after-spawn-config', 80)
+      return true
+    })
+    const okRes = await omniRestartDetailed(svc)
+    expect(okRes).toEqual({ ok: true, outcome: 'ok' })
+    expect((svc as any).configRestartTimer).not.toBeNull()
+    clearTimeout((svc as any).configRestartTimer)
+    ;(svc as any).configRestartTimer = null
+  })
+
+  it('AC-4a：全窗口外部停机取消（同 tick、防抖挂起、stopping 复用 stopPromise、starting+尾沿）且拓扑变更取消不误回滚', async () => {
+    // 1. 同 tick restart(); stop()
+    const svc1 = resetOmniSingleton()
+    vi.spyOn(svc1, 'waitForPortReleased').mockResolvedValue(true)
+    const startSpy1 = vi.spyOn(svc1, 'start').mockResolvedValue(true)
+    const r1 = omniRestartDetailed(svc1)
+    const s1 = svc1.stop()
+    const [res1] = await Promise.all([r1, s1])
+    expect(res1).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(startSpy1).toHaveBeenCalledTimes(0)
+    expect((svc1 as any).externalStopCount).toBe(0)
+
+    // 2. 防抖挂起期间发生外部 stop()
+    vi.useFakeTimers()
+    const svc2 = resetOmniSingleton()
+    ;(svc2 as any).managedLifecycleActive = true
+    ;(svc2 as any).process = createFakeChild(51000)
+    vi.spyOn(svc2, 'waitForPortReleased').mockResolvedValue(true)
+    const restartSpy2 = vi.spyOn(svc2, 'restart').mockResolvedValue(true)
+    ;(svc2 as any).scheduleConfigRestart('profile-change', 80)
+    expect((svc2 as any).configRestartTimer).not.toBeNull()
+    const stopP2 = svc2.stop()
+    vi.advanceTimersByTime(200)
+    await stopP2
+    expect(restartSpy2).toHaveBeenCalledTimes(0)
+    vi.useRealTimers()
+
+    // 3. stopping 期间复用在途 stopPromise 的外部 stop()
+    const svc3 = resetOmniSingleton()
+    let releasePort3!: () => void
+    const portGate3 = new Promise<boolean>(resolve => {
+      releasePort3 = () => resolve(true)
+    })
+    vi.spyOn(svc3, 'waitForPortReleased').mockImplementation(() => portGate3)
+    const startSpy3 = vi.spyOn(svc3, 'start').mockResolvedValue(true)
+    const r3 = omniRestartDetailed(svc3)
+    await flushMicrotasks(6)
+    expect((svc3 as any).restartPhase).toBe('stopping')
+    expect((svc3 as any).stopPromise).not.toBeNull()
+
+    // 外部 stop() 复用在途 stopPromise
+    const extStop3 = svc3.stop()
+    expect((svc3 as any).externalStopCount).toBe(1)
+    releasePort3()
+    const [res3] = await Promise.all([r3, extStop3])
+    expect(res3).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(startSpy3).toHaveBeenCalledTimes(0)
+    expect((svc3 as any).externalStopCount).toBe(0)
+
+    // 4. starting + queuedFollowupRestart=true 期间发生外部 stop()
+    const svc4 = resetOmniSingleton()
+    vi.spyOn(svc4, 'waitForPortReleased').mockResolvedValue(true)
+    let releaseStart4!: () => void
+    const startGate4 = new Promise<boolean>(resolve => {
+      releaseStart4 = () => resolve(true)
+    })
+    const startSpy4 = vi.spyOn(svc4, 'start').mockImplementation(() => startGate4)
+    const r4 = omniRestartDetailed(svc4)
+    await flushMicrotasks(8)
+    expect((svc4 as any).restartPhase).toBe('starting')
+    const followup4 = svc4.restart()
+    expect((svc4 as any).queuedFollowupRestart).toBe(true)
+    const extStop4 = svc4.stop()
+    releaseStart4()
+    const [res4, followupRes4] = await Promise.all([r4, followup4, extStop4])
+    expect(res4).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(followupRes4).toBe(false)
+    expect(startSpy4).toHaveBeenCalledTimes(1)
+
+    // 5. handleTopologyChanged 遇到外部停机取消不抛异常（不误回滚），遇到失败则抛异常
+    const svc5 = resetOmniSingleton()
+    ;(svc5 as any).managedLifecycleActive = true
+    vi.spyOn(svc5, 'waitForPortReleased').mockResolvedValue(true)
+    vi.spyOn(svc5, 'start').mockResolvedValue(false)
+    await expect(
+      svc5.handleTopologyChanged({ reason: 'test', restartPolicy: 'restart' })
+    ).rejects.toThrow()
+
+    svc5.stopImmediatelySync()
+    await expect(
+      svc5.handleTopologyChanged({ reason: 'test', restartPolicy: 'restart' })
+    ).resolves.toBeUndefined()
+
+    // 6. ensure-running 策略在 start() 挂起期间遭遇外部 stop()（即使 stop 先 settle）不误回滚
+    const svc6 = resetOmniSingleton()
+    ;(svc6 as any).managedLifecycleActive = true
+    ;(svc6 as any).process = null
+    vi.spyOn(svc6, 'checkHealth').mockResolvedValue(false)
+    vi.spyOn(svc6, 'waitForPortReleased').mockResolvedValue(true)
+    let releaseStart6!: () => void
+    vi.spyOn(svc6, 'start').mockImplementation(
+      () =>
+        new Promise<boolean>(resolve => {
+          releaseStart6 = () => resolve(false)
+        })
+    )
+    const topoP6 = svc6.handleTopologyChanged({
+      reason: 'test-ensure-running',
+      restartPolicy: 'ensure-running'
+    })
+    await flushMicrotasks(6)
+    await svc6.stop()
+    expect((svc6 as any).externalStopCount).toBe(0)
+    releaseStart6()
+    await expect(topoP6).resolves.toBeUndefined()
+  })
+
+  it('AC-4b：externalStopCount>0 与 shutdownLatched 阻断新拉起；stop settle 后交接新任务；内部停机不误判 cancelled', async () => {
+    // 1. externalStopCount > 0 期间新 restart / start / ensureRunning 均不拉起
+    const svc1 = resetOmniSingleton()
+    let releasePort1!: () => void
+    const portGate1 = new Promise<boolean>(resolve => {
+      releasePort1 = () => resolve(true)
+    })
+    vi.spyOn(svc1, 'waitForPortReleased').mockImplementation(() => portGate1)
+    const extStop1 = svc1.stop()
+    expect((svc1 as any).externalStopCount).toBe(1)
+
+    expect(await omniRestartDetailed(svc1)).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(await svc1.start()).toBe(false)
+    expect(await svc1.ensureRunning()).toBe(false)
+    expect(mockSpawn).not.toHaveBeenCalled()
+
+    releasePort1()
+    await extStop1
+    expect((svc1 as any).externalStopCount).toBe(0)
+
+    // 2. stopImmediatelySync() 置不可逆 shutdownLatched=true，后续新请求一律阻断
+    const svc2 = resetOmniSingleton()
+    svc2.stopImmediatelySync()
+    expect((svc2 as any).shutdownLatched).toBe(true)
+    expect(await omniRestartDetailed(svc2)).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(await svc2.start()).toBe(false)
+    expect(await svc2.ensureRunning()).toBe(false)
+    expect(mockSpawn).not.toHaveBeenCalled()
+
+    // 3. 外部 stop() 已 settle，但旧注定取消 task 尚未退出时到达的新 restart() 等待旧 task 退出后独立执行
+    const svc3 = resetOmniSingleton()
+    vi.spyOn(svc3, 'waitForPortReleased').mockResolvedValue(true)
+    let releaseOldStart!: () => void
+    const oldStartGate = new Promise<boolean>(resolve => {
+      releaseOldStart = () => resolve(true)
+    })
+    let startCount3 = 0
+    vi.spyOn(svc3, 'start').mockImplementation(async () => {
+      startCount3++
+      if (startCount3 === 1) return oldStartGate
+      return true
+    })
+
+    const oldRestart = omniRestartDetailed(svc3)
+    await flushMicrotasks(8)
+    expect((svc3 as any).restartPhase).toBe('starting')
+
+    // 外部 stop() 完整 settle（externalStopCount 归 0），但 oldRestart 仍卡在 oldStartGate 未退出
+    await svc3.stop()
+    expect((svc3 as any).externalStopCount).toBe(0)
+    expect((svc3 as any).restartDetailedPromise).not.toBeNull()
+
+    // 此时新 restart() 到达 -> 等待 oldRestart 退出后作为全新任务独立执行成功
+    const freshRestart = omniRestartDetailed(svc3)
+    releaseOldStart()
+    const [oldRes, freshRes] = await Promise.all([oldRestart, freshRestart])
+    expect(oldRes).toEqual({ ok: false, outcome: 'cancelled' })
+    expect(freshRes).toEqual({ ok: true, outcome: 'ok' })
+    expect(startCount3).toBe(2)
+
+    // 4. 内部停机 stop({ internal: true }) 不递增 stopIntentSeq/externalStopCount，不误判 cancelled
+    const svc4 = resetOmniSingleton()
+    let releaseInternalPort!: () => void
+    const internalPortGate = new Promise<boolean>(resolve => {
+      releaseInternalPort = () => resolve(true)
+    })
+    let portCalls4 = 0
+    vi.spyOn(svc4, 'waitForPortReleased').mockImplementation(async () => {
+      portCalls4++
+      if (portCalls4 === 1) return internalPortGate
+      return true
+    })
+    vi.spyOn(svc4, 'start').mockResolvedValue(true)
+
+    const seqBefore = (svc4 as any).stopIntentSeq
+    const internalStopP = svc4.stop({ internal: true })
+    expect((svc4 as any).stopIntentSeq).toBe(seqBefore)
+    expect((svc4 as any).externalStopCount).toBe(0)
+
+    const restartDuringInternalStop = omniRestartDetailed(svc4)
+    releaseInternalPort()
+    await internalStopP
+    expect(await restartDuringInternalStop).toEqual({ ok: true, outcome: 'ok' })
+
+    // 5. externalStopCount > 0 期间配置变更防抖必须短路，避免 stop settle 后误复活引擎
+    vi.useFakeTimers()
+    const svc5 = resetOmniSingleton()
+    ;(svc5 as any).managedLifecycleActive = true
+    ;(svc5 as any).process = createFakeChild(51000)
+    let releasePort5!: () => void
+    const portGate5 = new Promise<boolean>(resolve => {
+      releasePort5 = () => resolve(true)
+    })
+    vi.spyOn(svc5, 'waitForPortReleased').mockImplementation(() => portGate5)
+    const restartSpy5 = vi.spyOn(svc5, 'restart').mockResolvedValue(true)
+    const extStop5 = svc5.stop()
+    expect((svc5 as any).externalStopCount).toBe(1)
+    ;(svc5 as any).scheduleConfigRestart('mid-external-stop-change', 80)
+    expect((svc5 as any).configRestartTimer).toBeNull()
+    releasePort5()
+    await extStop5
+    vi.advanceTimersByTime(200)
+    await flushMicrotasks()
+    expect(restartSpy5).toHaveBeenCalledTimes(0)
   })
 })

@@ -116,6 +116,7 @@ import {
   buildServeContractMismatchDetail,
   probeServeContract
 } from './omni-binary-contract'
+import { omniRestartDetailed } from './omni-service-restart'
 import {
   OmniService,
   type VerifyInstanceResult,
@@ -379,9 +380,41 @@ export async function omniLauncherHandleTopologyChanged(
   let ok = false
   if (opts.restartPolicy === 'ensure-running' && !host.process) {
     const alive = await host.checkHealth().catch(() => false)
-    ok = alive ? true : await host.start()
+    if (alive) {
+      ok = true
+    } else {
+      const seqBeforeStart = host.stopIntentSeq ?? 0
+      if (host.shutdownLatched || (host.externalStopCount ?? 0) > 0) {
+        logger.info(
+          LogCategory.SYSTEM,
+          `[OmniService] 拓扑变更 (${opts.reason}, module=${opts.moduleId || 'none'}, policy=${opts.restartPolicy}) 因外部停机/关机中止，跳过回滚`
+        )
+        return
+      }
+      ok = await host.start()
+      if (
+        !ok &&
+        (host.shutdownLatched ||
+          (host.externalStopCount ?? 0) > 0 ||
+          (host.stopIntentSeq ?? 0) !== seqBeforeStart)
+      ) {
+        logger.info(
+          LogCategory.SYSTEM,
+          `[OmniService] 拓扑变更 (${opts.reason}, module=${opts.moduleId || 'none'}, policy=${opts.restartPolicy}) 拉起期间被外部停机/关机取消，跳过回滚`
+        )
+        return
+      }
+    }
   } else {
-    ok = await host.restart()
+    const res = await omniRestartDetailed(host)
+    if (res.outcome === 'cancelled') {
+      logger.info(
+        LogCategory.SYSTEM,
+        `[OmniService] 拓扑变更 (${opts.reason}, module=${opts.moduleId || 'none'}, policy=${opts.restartPolicy}) 重启被外部停机/关机取消，跳过回滚`
+      )
+      return
+    }
+    ok = res.ok
   }
 
   if (!ok) {
@@ -506,119 +539,153 @@ export async function omniLauncherHandleTopologyChanged(
 /**
  * 两阶段停机协议：同步段先捕获身份并断开 SSE / watcher -> SIGTERM 优雅落盘（<=1.5s）-> taskkill /T /F + SIGKILL -> 按 pid/instanceId 撤销发现文件
  */
-export async function omniLauncherStop(host: any): Promise<void> {
-  // 并发重入合并：若已有停机流程在途，直接复用同一 Promise，防止后发空 stop() 覆盖 stopPromise 并提前复位 isIntentionalStopping
-  if (host.stopPromise) {
-    return host.stopPromise
+export async function omniLauncherStop(
+  host: any,
+  options?: { internal?: boolean }
+): Promise<void> {
+  const isExternal = !options?.internal
+  let externalCountTracked = false
+  const decExternalStopCount = () => {
+    if (!externalCountTracked) return
+    externalCountTracked = false
+    host.externalStopCount = Math.max(0, (host.externalStopCount ?? 1) - 1)
   }
 
-  // 同步段：先局部捕获 childPid 与 lastInstanceId，再清空连接状态并递增代际
-  const child = host.process
-  const childPid = child?.pid
-  const lastInstanceId =
-    host.connectedTarget?.instanceId || host.expectedIdentity?.instanceId || undefined
-
-  host.isIntentionalStopping = true
-  host.isStarting = false
-  if (host.currentLaunchCtx && host.currentLaunchCtx.child === child) {
-    host.currentLaunchCtx.intentionalKill = true
+  // 在复用 stopPromise 之前的最前端同步段登记外部停机意图与引用计数
+  if (isExternal) {
+    host.stopIntentSeq = (host.stopIntentSeq ?? 0) + 1
+    host.externalStopCount = (host.externalStopCount ?? 0) + 1
+    externalCountTracked = true
+    host.queuedFollowupRestart = false
+    if (host.configRestartTimer) {
+      clearTimeout(host.configRestartTimer)
+      host.configRestartTimer = null
+    }
   }
-  ++host.stopEpoch
-  ++host.connectionEpoch
-  host.stopController.abort()
-  host.unmountDiscoveryWatcher()
-  host.eventStreamAbortController?.abort()
-  host.reconnectAbortController?.abort()
-  host.activeLoopEpoch = null
-  host.cachedVersion = null
-  host.connectedTarget = null
-  host.expectedIdentity = null
-  host.lastVerifiedAtMs = 0
-  host.unhealthySince = null
-  host.lastFailureAt = null
-  host.lastStatusEvent = null
-  host.visualVocabWarmingPending = false
-  host.visualVocabRefreshInFlight = false
-  host.visualVocabRefreshQueued = false
 
-  const nextGen = ++host.currentGeneration
-  host.emitLifecycleInactive(nextGen)
+  try {
+    // 并发重入合并：若已有停机流程在途，直接复用同一 Promise，防止后发空 stop() 覆盖 stopPromise 并提前复位 isIntentionalStopping
+    if (host.stopPromise) {
+      const targetStopPromise: Promise<void> = host.stopPromise
+      if (isExternal) {
+        void targetStopPromise.then(decExternalStopCount, decExternalStopCount)
+      }
+      return await targetStopPromise
+    }
 
-  if (host.restartTimeout) {
-    clearTimeout(host.restartTimeout)
-    host.restartTimeout = null
-  }
-  const manifestToCleanup = host.currentMountManifestPath
-  host.currentMountManifestPath = null
+    // 同步段：先局部捕获 childPid 与 lastInstanceId，再清空连接状态并递增代际
+    const child = host.process
+    const childPid = child?.pid
+    const lastInstanceId =
+      host.connectedTarget?.instanceId || host.expectedIdentity?.instanceId || undefined
 
-  const runAsyncStop = async (): Promise<void> => {
-    try {
-      if (child) {
-        const pid = child.pid
-        host.process = null
-        try {
-          const { processReaper } = require('../../../main/process-reaper')
-          processReaper.unregisterChild(pid)
-        } catch {}
+    host.isIntentionalStopping = true
+    host.isStarting = false
+    if (host.currentLaunchCtx && host.currentLaunchCtx.child === child) {
+      host.currentLaunchCtx.intentionalKill = true
+    }
+    ++host.stopEpoch
+    ++host.connectionEpoch
+    host.stopController.abort()
+    host.unmountDiscoveryWatcher()
+    host.eventStreamAbortController?.abort()
+    host.reconnectAbortController?.abort()
+    host.activeLoopEpoch = null
+    host.cachedVersion = null
+    host.connectedTarget = null
+    host.expectedIdentity = null
+    host.lastVerifiedAtMs = 0
+    host.unhealthySince = null
+    host.lastFailureAt = null
+    host.lastStatusEvent = null
+    host.visualVocabWarmingPending = false
+    host.visualVocabRefreshInFlight = false
+    host.visualVocabRefreshQueued = false
 
-        const waitChildClose = new Promise<void>(resolve => {
-          if (child.exitCode !== null || child.signalCode !== null) {
-            resolve()
-            return
-          }
-          const onDone = () => resolve()
-          child.once('close', onDone)
-          child.once('exit', onDone)
-        })
+    const nextGen = ++host.currentGeneration
+    host.emitLifecycleInactive(nextGen)
 
-        try {
-          if (child.exitCode === null && child.signalCode === null) {
-            child.kill('SIGTERM')
-          }
-        } catch {}
+    if (host.restartTimeout) {
+      clearTimeout(host.restartTimeout)
+      host.restartTimeout = null
+    }
+    const manifestToCleanup = host.currentMountManifestPath
+    host.currentMountManifestPath = null
 
-        await Promise.race([
-          waitChildClose,
-          new Promise<void>(resolve => setTimeout(resolve, 1500))
-        ])
+    const runAsyncStop = async (): Promise<void> => {
+      try {
+        if (child) {
+          const pid = child.pid
+          host.process = null
+          try {
+            const { processReaper } = require('../../../main/process-reaper')
+            processReaper.unregisterChild(pid)
+          } catch {}
 
-        if (child.exitCode === null && child.signalCode === null) {
-          host.forceKillProcessTree(child, 'stop_graceful_timeout')
+          const waitChildClose = new Promise<void>(resolve => {
+            if (child.exitCode !== null || child.signalCode !== null) {
+              resolve()
+              return
+            }
+            const onDone = () => resolve()
+            child.once('close', onDone)
+            child.once('exit', onDone)
+          })
+
+          try {
+            if (child.exitCode === null && child.signalCode === null) {
+              child.kill('SIGTERM')
+            }
+          } catch {}
+
           await Promise.race([
             waitChildClose,
-            new Promise<void>(resolve => setTimeout(resolve, 2000))
+            new Promise<void>(resolve => setTimeout(resolve, 1500))
           ])
+
+          if (child.exitCode === null && child.signalCode === null) {
+            host.forceKillProcessTree(child, 'stop_graceful_timeout')
+            await Promise.race([
+              waitChildClose,
+              new Promise<void>(resolve => setTimeout(resolve, 2000))
+            ])
+          }
         }
-      }
 
-      if (childPid) {
-        await host.getDiscoveryFile()?.revoke({ pid: childPid, instanceId: lastInstanceId })
-      }
+        if (childPid) {
+          await host.getDiscoveryFile()?.revoke({ pid: childPid, instanceId: lastInstanceId })
+        }
 
-      if (host.instanceLock) {
-        host.instanceLock.release()
-        host.instanceLock = null
+        if (host.instanceLock) {
+          host.instanceLock.release()
+          host.instanceLock = null
+        }
+        if (host.tokenManager) {
+          host.tokenManager.removeToken()
+          host.tokenManager = null
+        }
+        host.unlinkManifestSafe(manifestToCleanup)
+        await host.waitForPortReleased(3000)
+        // 主动推送"未运行"状态至渲染进程（基础AI引擎 Footer 展示）
+        broadcastOmniStatus({ running: false, version: null })
+      } finally {
+        host.isIntentionalStopping = false
       }
-      if (host.tokenManager) {
-        host.tokenManager.removeToken()
-        host.tokenManager = null
-      }
-      host.unlinkManifestSafe(manifestToCleanup)
-      await host.waitForPortReleased(3000)
-      // 主动推送"未运行"状态至渲染进程（基础AI引擎 Footer 展示）
-      broadcastOmniStatus({ running: false, version: null })
+    }
+
+    const p = runAsyncStop()
+    host.stopPromise = p
+    if (isExternal) {
+      void p.then(decExternalStopCount, decExternalStopCount)
+    }
+    try {
+      await p
     } finally {
-      host.isIntentionalStopping = false
+      if (host.stopPromise === p) {
+        host.stopPromise = null
+      }
     }
-  }
-
-  const p = runAsyncStop()
-  host.stopPromise = p
-  try {
-    await p
   } finally {
-    if (host.stopPromise === p) {
-      host.stopPromise = null
-    }
+    decExternalStopCount()
   }
 }
