@@ -489,5 +489,10 @@ describe('video-timeline-context (AC-6 / AC-10 / AC-11 / AC-13)', () => {
     expect(pruned).not.toContain('omw.mid.n')
     expect(pruned).toContain('omw.cycle_a.n')
     expect(pruned).toContain('omw.cycle_b.n')
+
+    // 3. 中英边界自动补空格 + 跳过单字第二拼接词（与 Rust av_salience_router 同口径）
+    expect(synthesizeVideoCoreNameFromTags(['cave', '典', '山洞'], 'zh-CN')).toBe('cave 山洞')
+    expect(synthesizeVideoCoreNameFromTags(['swimming hole', '典'], 'zh-CN')).toBe('swimming hole')
+    expect(synthesizeVideoCoreNameFromTags(['海滩', 'vlog'], 'zh-CN')).toBe('海滩 vlog')
   })
 })
