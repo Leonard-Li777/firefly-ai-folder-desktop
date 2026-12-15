@@ -9,7 +9,7 @@
     "de-DE": "Auf Pfade außerhalb des Home-Verzeichnisses kann nicht zugegriffen werden. Bitte autorisieren Sie das Verzeichnis separat in den Flatpak-Berechtigungen",
     "fr-FR": "Impossible d'accéder aux chemins en dehors du répertoire personnel, veuillez autoriser le répertoire séparément dans les autorisations Flatpak",
     "ko-KR": "홈 디렉터리 외부 경로에 접근할 수 없습니다. Flatpak 권한에서 해당 디렉터리를 별도로 승인해 주세요.",
-    "$files": ["src/renderer/App.tsx(13303-13341)"],
+    "$files": ["src/renderer/App.tsx(13501-13539)"],
     "$id": 37488,
     "$reviewed": {
       "ar-EG": "15b2c917",
@@ -33,7 +33,7 @@
     "de-DE": "Auf das Verzeichnis kann nicht zugegriffen werden. Bitte überprüfen Sie die Ordnerberechtigungen oder erlauben Sie dieser App den Zugriff auf kontrollierte Ordner im Windows-Sicherheitscenter",
     "fr-FR": "Le répertoire n'est pas accessible, veuillez vérifier les autorisations du dossier ou autoriser cette application à accéder aux dossiers contrôlés dans le Centre de sécurité Windows.",
     "ko-KR": "디렉터리에 액세스할 수 없습니다. 폴더 권한을 확인하거나 이 앱이 Windows 보안 센터에서 제어된 폴더에 액세스하도록 허용하세요.",
-    "$files": ["src/renderer/App.tsx(13585-13632)"],
+    "$files": ["src/renderer/App.tsx(13783-13830)"],
     "$id": 37489,
     "$reviewed": {
       "ar-EG": "801067b5",
@@ -58,9 +58,9 @@
     "fr-FR": "Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.",
     "ko-KR": "다시 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/App.tsx(26319-26335)",
-      "src/renderer/App.tsx(26889-26905)",
-      "src/renderer/App.tsx(29563-29579)"
+      "src/renderer/App.tsx(28236-28252)",
+      "src/renderer/App.tsx(28806-28822)",
+      "src/renderer/App.tsx(31480-31496)"
     ],
     "$id": 35247,
     "$reviewed": {
@@ -85,7 +85,7 @@
     "de-DE": "Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec de la restauration de la liste des répertoires de travail, veuillez réessayer",
     "ko-KR": "작업 디렉터리 목록을 복원하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(26679-26697)"],
+    "$files": ["src/renderer/App.tsx(28596-28614)"],
     "$id": 38060
   },
   "购买道具需要先登录账号": {
@@ -98,7 +98,7 @@
     "de-DE": "Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen",
     "fr-FR": "Veuillez vous connecter à votre compte avant d'acheter des articles",
     "ko-KR": "아이템을 구매하려면 먼저 계정에 로그인하세요",
-    "$files": ["src/renderer/App.tsx(30315-30330)"],
+    "$files": ["src/renderer/App.tsx(32232-32247)"],
     "$id": 35248,
     "$reviewed": {
       "ar-EG": "7e519a31",
@@ -122,7 +122,7 @@
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(64773-64792)"],
+    "$files": ["src/renderer/App.tsx(67258-67277)"],
     "$id": 38061
   },
   "应用初始化超时": {
@@ -135,7 +135,7 @@
     "de-DE": "Zeitüberschreitung bei der Anwendungsinitialisierung",
     "fr-FR": "Délai d'initialisation de l'application",
     "ko-KR": "애플리케이션 초기화 시간 초과",
-    "$files": ["src/renderer/App.tsx(65273-65284)"],
+    "$files": ["src/renderer/App.tsx(67758-67769)"],
     "$id": 38062
   },
   "未能及时读取启动状态，请点击下方按钮重新加载。": {
@@ -148,7 +148,7 @@
     "de-DE": "Der Startstatus konnte nicht rechtzeitig gelesen werden. Klicken Sie zum erneuten Laden auf die Schaltfläche unten.",
     "fr-FR": "Impossible de lire l'état de démarrage à temps, veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 제때 읽지 못했습니다. 다시 로드하려면 아래 버튼을 클릭하세요.",
-    "$files": ["src/renderer/App.tsx(65369-65396)"],
+    "$files": ["src/renderer/App.tsx(67854-67881)"],
     "$id": 38063
   },
   "正在重新加载...": {
@@ -161,7 +161,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(65898-65911)"],
+    "$files": ["src/renderer/App.tsx(68383-68396)"],
     "$id": 38064
   },
   "重新加载": {
@@ -174,7 +174,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(65915-65923)"],
+    "$files": ["src/renderer/App.tsx(68400-68408)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -198,7 +198,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(66455-66471)"],
+    "$files": ["src/renderer/App.tsx(68940-68956)"],
     "$id": 38066
   },
   "部分基础服务启动受阻，您可以点击重试以恢复完整功能，或切换账号重新验证。": {
@@ -211,7 +211,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(66556-66596)"],
+    "$files": ["src/renderer/App.tsx(69041-69081)"],
     "$id": 38067
   },
   "正在重试...": {
@@ -224,7 +224,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(67135-67146)"],
+    "$files": ["src/renderer/App.tsx(69620-69631)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -248,7 +248,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(67150-67156)"],
+    "$files": ["src/renderer/App.tsx(69635-69641)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -271,7 +271,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(67987-67995)"],
+    "$files": ["src/renderer/App.tsx(70472-70480)"],
     "$id": 38072
   },
   "离线激活": {
@@ -284,7 +284,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(68808-68816)"],
+    "$files": ["src/renderer/App.tsx(71293-71301)"],
     "$id": 38073
   },
   "萤核智能文件夹需要访问您的“下载”文件夹以整理和检索文件。": {
@@ -1446,136 +1446,6 @@
       "ru-RU": "8232be64"
     }
   },
-  "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {
-    "en-US": "No available embedding model file found, please check or download in model management",
-    "es-ES": "No se encontró ningún archivo de modelo de incrustación disponible; compruébelo o descárguelo en la gestión de modelos.",
-    "ar-EG": "لم يتم العثور على ملف نموذج مضمن متاح، يرجى التحقق من ذلك أو تنزيله في إدارة النماذج",
-    "pt-PT": "Nenhum ficheiro de modelo de incorporação disponível encontrado. Verifique ou transfira na gestão de modelos.",
-    "ru-RU": "Доступный файл встроенной модели не найден, проверьте или загрузите в управлении моделями.",
-    "ja-JP": "利用可能な埋め込みモデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
-    "de-DE": "Keine verfügbare eingebettete Modelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
-    "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
-    "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1579-1608)"
-    ],
-    "$id": 37462,
-    "$reviewed": {
-      "ar-EG": "ca073790",
-      "de-DE": "85fa10f6",
-      "en-US": "78b18d10",
-      "es-ES": "7993d760",
-      "fr-FR": "5726b741",
-      "ja-JP": "291f0fb8",
-      "ko-KR": "5ef32115",
-      "pt-PT": "702c757f",
-      "ru-RU": "ab4b2df3"
-    }
-  },
-  "未找到可用的语言模型文件，请在模型管理中检查或下载": {
-    "en-US": "No available language model file found, please check or download in model management",
-    "es-ES": "No se encontró ningún archivo de modelo de idioma disponible; compruébelo o descárguelo en la gestión de modelos.",
-    "ar-EG": "لم يتم العثور على ملف نموذج اللغة المتاح، يرجى التحقق أو التنزيل في إدارة النماذج",
-    "pt-PT": "Nenhum ficheiro de modelo de idioma disponível encontrado. Verifique ou transfira na gestão de modelos.",
-    "ru-RU": "Доступный файл языковой модели не найден. Проверьте или загрузите в разделе «Управление моделью».",
-    "ja-JP": "利用可能な言語モデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
-    "de-DE": "Keine verfügbare Sprachmodelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
-    "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
-    "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1623-1652)"
-    ],
-    "$id": 37463,
-    "$reviewed": {
-      "ar-EG": "3c9e2314",
-      "de-DE": "fb247269",
-      "en-US": "13a10d4f",
-      "es-ES": "8ea568c2",
-      "fr-FR": "ef1d683f",
-      "ja-JP": "dd53f2ab",
-      "ko-KR": "63f846cb",
-      "pt-PT": "7f7f83f7",
-      "ru-RU": "fcd70526"
-    }
-  },
-  "未检测到可用的本地 AI 引擎，请在模型管理中安装": {
-    "en-US": "No available local AI engine detected, please install it in model management",
-    "es-ES": "No se detectó ningún motor de IA local disponible; instálelo en la gestión de modelos",
-    "ar-EG": "لم يتم اكتشاف أي محرك ذكاء اصطناعي محلي متاح، يرجى تثبيته في إدارة النموذج",
-    "pt-PT": "Não foi detetado nenhum motor de IA local disponível. Instale-o na gestão de modelos.",
-    "ru-RU": "Не обнаружен доступный локальный механизм искусственного интеллекта, установите его в разделе управления моделями.",
-    "ja-JP": "利用可能なローカル AI エンジンが検出されませんでした。モデル管理にインストールしてください。",
-    "de-DE": "Es wurde keine verfügbare lokale KI-Engine erkannt. Bitte installieren Sie sie in der Modellverwaltung",
-    "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
-    "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2043-2072)"
-    ],
-    "$id": 37464,
-    "$reviewed": {
-      "ar-EG": "b30e7933",
-      "de-DE": "d0350b35",
-      "en-US": "c9928526",
-      "es-ES": "75dd6fd0",
-      "fr-FR": "77498667",
-      "ja-JP": "986fda89",
-      "ko-KR": "3e30be17",
-      "pt-PT": "b1856c0f",
-      "ru-RU": "27f47caa"
-    }
-  },
-  "本地 AI 引擎启动失败，请稍后重试或查看日志": {
-    "en-US": "The local AI engine failed to start, please try again later or check the log",
-    "es-ES": "El motor de IA local no pudo iniciarse. Vuelva a intentarlo más tarde o consulte el registro.",
-    "ar-EG": "فشل محرك الذكاء الاصطناعي المحلي في البدء، يرجى المحاولة مرة أخرى لاحقًا أو التحقق من السجل",
-    "pt-PT": "O motor de IA local falhou ao iniciar. Tente novamente mais tarde ou verifique o registo.",
-    "ru-RU": "Не удалось запустить локальный механизм искусственного интеллекта. Повторите попытку позже или проверьте журнал.",
-    "ja-JP": "ローカル AI エンジンの起動に失敗しました。後で再試行するか、ログを確認してください。",
-    "de-DE": "Die lokale KI-Engine konnte nicht gestartet werden. Bitte versuchen Sie es später noch einmal oder überprüfen Sie das Protokoll",
-    "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
-    "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2207-2234)"
-    ],
-    "$id": 37465,
-    "$reviewed": {
-      "ar-EG": "21777d74",
-      "de-DE": "0c813b2a",
-      "en-US": "5abbfefa",
-      "es-ES": "3d48b82e",
-      "fr-FR": "eaf22538",
-      "ja-JP": "201d0793",
-      "ko-KR": "c15c0e21",
-      "pt-PT": "dc5ba3bb",
-      "ru-RU": "a3397454"
-    }
-  },
-  "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
-    "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",
-    "es-ES": "No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente",
-    "ar-EG": "غير قادر على الاتصال بخدمة محرك الذكاء الاصطناعي المحلي، يرجى التحقق مما إذا كان المحرك يعمل بشكل صحيح",
-    "pt-PT": "Não foi possível ligar-se ao serviço do motor de IA local. Verifique se o motor está a funcionar corretamente.",
-    "ru-RU": "Невозможно подключиться к локальному сервису движка AI. Проверьте, правильно ли работает движок.",
-    "ja-JP": "ローカル AI エンジン サービスに接続できません。エンジンが適切に実行されているかどうかを確認してください。",
-    "de-DE": "Es konnte keine Verbindung zum lokalen KI-Engine-Dienst hergestellt werden. Bitte überprüfen Sie, ob die Engine ordnungsgemäß läuft",
-    "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
-    "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
-    "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(41651-41682)"
-    ],
-    "$id": 37466,
-    "$reviewed": {
-      "ar-EG": "7ef8b697",
-      "de-DE": "d9dc8629",
-      "en-US": "d8883c45",
-      "es-ES": "298716d4",
-      "fr-FR": "1adb6641",
-      "ja-JP": "8958c6db",
-      "ko-KR": "622c6c62",
-      "pt-PT": "3030b4c6",
-      "ru-RU": "0a9479be"
-    }
-  },
   "无法自动初始化数据库：尚未指定语言": {
     "en-US": "Unable to auto-initialize database: No language has been specified",
     "es-ES": "No se puede inicializar automáticamente la base de datos: no se ha especificado ningún idioma",
@@ -2249,6 +2119,136 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
+    }
+  },
+  "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {
+    "en-US": "No available embedding model file found, please check or download in model management",
+    "es-ES": "No se encontró ningún archivo de modelo de incrustación disponible; compruébelo o descárguelo en la gestión de modelos.",
+    "ar-EG": "لم يتم العثور على ملف نموذج مضمن متاح، يرجى التحقق من ذلك أو تنزيله في إدارة النماذج",
+    "pt-PT": "Nenhum ficheiro de modelo de incorporação disponível encontrado. Verifique ou transfira na gestão de modelos.",
+    "ru-RU": "Доступный файл встроенной модели не найден, проверьте или загрузите в управлении моделями.",
+    "ja-JP": "利用可能な埋め込みモデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
+    "de-DE": "Keine verfügbare eingebettete Modelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
+    "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
+    "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1579-1608)"
+    ],
+    "$id": 37462,
+    "$reviewed": {
+      "ar-EG": "ca073790",
+      "de-DE": "85fa10f6",
+      "en-US": "78b18d10",
+      "es-ES": "7993d760",
+      "fr-FR": "5726b741",
+      "ja-JP": "291f0fb8",
+      "ko-KR": "5ef32115",
+      "pt-PT": "702c757f",
+      "ru-RU": "ab4b2df3"
+    }
+  },
+  "未找到可用的语言模型文件，请在模型管理中检查或下载": {
+    "en-US": "No available language model file found, please check or download in model management",
+    "es-ES": "No se encontró ningún archivo de modelo de idioma disponible; compruébelo o descárguelo en la gestión de modelos.",
+    "ar-EG": "لم يتم العثور على ملف نموذج اللغة المتاح، يرجى التحقق أو التنزيل في إدارة النماذج",
+    "pt-PT": "Nenhum ficheiro de modelo de idioma disponível encontrado. Verifique ou transfira na gestão de modelos.",
+    "ru-RU": "Доступный файл языковой модели не найден. Проверьте или загрузите в разделе «Управление моделью».",
+    "ja-JP": "利用可能な言語モデル ファイルが見つかりません。モデル管理で確認またはダウンロードしてください。",
+    "de-DE": "Keine verfügbare Sprachmodelldatei gefunden, bitte in der Modellverwaltung prüfen oder herunterladen",
+    "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
+    "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1623-1652)"
+    ],
+    "$id": 37463,
+    "$reviewed": {
+      "ar-EG": "3c9e2314",
+      "de-DE": "fb247269",
+      "en-US": "13a10d4f",
+      "es-ES": "8ea568c2",
+      "fr-FR": "ef1d683f",
+      "ja-JP": "dd53f2ab",
+      "ko-KR": "63f846cb",
+      "pt-PT": "7f7f83f7",
+      "ru-RU": "fcd70526"
+    }
+  },
+  "未检测到可用的本地 AI 引擎，请在模型管理中安装": {
+    "en-US": "No available local AI engine detected, please install it in model management",
+    "es-ES": "No se detectó ningún motor de IA local disponible; instálelo en la gestión de modelos",
+    "ar-EG": "لم يتم اكتشاف أي محرك ذكاء اصطناعي محلي متاح، يرجى تثبيته في إدارة النموذج",
+    "pt-PT": "Não foi detetado nenhum motor de IA local disponível. Instale-o na gestão de modelos.",
+    "ru-RU": "Не обнаружен доступный локальный механизм искусственного интеллекта, установите его в разделе управления моделями.",
+    "ja-JP": "利用可能なローカル AI エンジンが検出されませんでした。モデル管理にインストールしてください。",
+    "de-DE": "Es wurde keine verfügbare lokale KI-Engine erkannt. Bitte installieren Sie sie in der Modellverwaltung",
+    "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
+    "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2043-2072)"
+    ],
+    "$id": 37464,
+    "$reviewed": {
+      "ar-EG": "b30e7933",
+      "de-DE": "d0350b35",
+      "en-US": "c9928526",
+      "es-ES": "75dd6fd0",
+      "fr-FR": "77498667",
+      "ja-JP": "986fda89",
+      "ko-KR": "3e30be17",
+      "pt-PT": "b1856c0f",
+      "ru-RU": "27f47caa"
+    }
+  },
+  "本地 AI 引擎启动失败，请稍后重试或查看日志": {
+    "en-US": "The local AI engine failed to start, please try again later or check the log",
+    "es-ES": "El motor de IA local no pudo iniciarse. Vuelva a intentarlo más tarde o consulte el registro.",
+    "ar-EG": "فشل محرك الذكاء الاصطناعي المحلي في البدء، يرجى المحاولة مرة أخرى لاحقًا أو التحقق من السجل",
+    "pt-PT": "O motor de IA local falhou ao iniciar. Tente novamente mais tarde ou verifique o registo.",
+    "ru-RU": "Не удалось запустить локальный механизм искусственного интеллекта. Повторите попытку позже или проверьте журнал.",
+    "ja-JP": "ローカル AI エンジンの起動に失敗しました。後で再試行するか、ログを確認してください。",
+    "de-DE": "Die lokale KI-Engine konnte nicht gestartet werden. Bitte versuchen Sie es später noch einmal oder überprüfen Sie das Protokoll",
+    "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
+    "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2207-2234)"
+    ],
+    "$id": 37465,
+    "$reviewed": {
+      "ar-EG": "21777d74",
+      "de-DE": "0c813b2a",
+      "en-US": "5abbfefa",
+      "es-ES": "3d48b82e",
+      "fr-FR": "eaf22538",
+      "ja-JP": "201d0793",
+      "ko-KR": "c15c0e21",
+      "pt-PT": "dc5ba3bb",
+      "ru-RU": "a3397454"
+    }
+  },
+  "无法连接到本地 AI 引擎服务，请检查引擎是否正常运行": {
+    "en-US": "Unable to connect to local AI engine service, please check if the engine is running properly",
+    "es-ES": "No se puede conectar al servicio del motor de IA local; verifique si el motor está funcionando correctamente",
+    "ar-EG": "غير قادر على الاتصال بخدمة محرك الذكاء الاصطناعي المحلي، يرجى التحقق مما إذا كان المحرك يعمل بشكل صحيح",
+    "pt-PT": "Não foi possível ligar-se ao serviço do motor de IA local. Verifique se o motor está a funcionar corretamente.",
+    "ru-RU": "Невозможно подключиться к локальному сервису движка AI. Проверьте, правильно ли работает движок.",
+    "ja-JP": "ローカル AI エンジン サービスに接続できません。エンジンが適切に実行されているかどうかを確認してください。",
+    "de-DE": "Es konnte keine Verbindung zum lokalen KI-Engine-Dienst hergestellt werden. Bitte überprüfen Sie, ob die Engine ordnungsgemäß läuft",
+    "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
+    "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
+    "$files": [
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(41651-41682)"
+    ],
+    "$id": 37466,
+    "$reviewed": {
+      "ar-EG": "7ef8b697",
+      "de-DE": "d9dc8629",
+      "en-US": "d8883c45",
+      "es-ES": "298716d4",
+      "fr-FR": "1adb6641",
+      "ja-JP": "8958c6db",
+      "ko-KR": "622c6c62",
+      "pt-PT": "3030b4c6",
+      "ru-RU": "0a9479be"
     }
   },
   "正文摘要": {

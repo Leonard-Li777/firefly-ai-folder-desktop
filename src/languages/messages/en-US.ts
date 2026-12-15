@@ -13155,13 +13155,17 @@ export default {
     'Are you sure you want to spend {cost} Firecores to permanently add 1 device slot? (Up to 3 devices can be bound; non-refundable and non-transferable)',
   '37954':
     'Permanently add 1 device slot (up to 3 devices can be bound; once the limit is reached, unbinding an old device costs 100 Firecores; non-refundable and non-transferable, and concurrent slot releases are not automatically reversed).',
-  '38052': '查看原因',
-  '38053': '收起当前错误提示',
-  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
-  '38055': '立即设置',
-  '38056': '收起提示，24 小时内不再提醒',
-  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
-  '38058': '收起提示，24 小时内不再提醒当前状态',
+  '38038':
+    'The current account association status is abnormal, please contact customer service for assistance.',
+  '38052': 'See why',
+  '38053': 'Close current error message',
+  '38054':
+    'Detected you have a high performance graphics card, please switch to a smarter AI model',
+  '38055': 'Set up now',
+  '38056': 'Hide the reminder and won’t be reminded again within 24 hours',
+  '38057':
+    'The generative engine is not installed: after installation, you can get a more accurate content understanding and intelligent organization experience.',
+  '38058': 'Hide the reminder and no longer remind you of the current status within 24 hours',
   '38059':
     'Before creating a working directory, please complete account login or enterprise offline authorization.',
   '38060': 'Failed to restore working directory list, please try again',
@@ -13454,8 +13458,10 @@ export default {
   '38336': 'Transaction refund',
   '38337': 'Historical balance migration',
   '38338': 'Historical balance calibration',
-  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
-  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
+  '38339':
+    'Generative engine to be configured: After downloading the model, you can get a more accurate content understanding and intelligent organization experience',
+  '38340':
+    'The generative engine is not started: the built-in basic engine is currently used. Enabling the generative engine can further enhance the analysis effect.',
   '38341': 'Self-test failed',
   '38342':
     'The thumbnail and voice cache directory have been updated, and the newly generated files will be saved to the new location',

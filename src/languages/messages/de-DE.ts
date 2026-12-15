@@ -13440,13 +13440,19 @@ export default {
     'Möchten Sie wirklich {cost} Firecores ausgeben, um dauerhaft 1 Geräteplatz hinzuzufügen? (Maximal 3 Geräte verknüpfbar; nicht erstattungsfähig oder übertragbar)',
   '37954':
     'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
-  '38052': '查看原因',
-  '38053': '收起当前错误提示',
-  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
-  '38055': '立即设置',
-  '38056': '收起提示，24 小时内不再提醒',
-  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
-  '38058': '收起提示，24 小时内不再提醒当前状态',
+  '38038':
+    'Der aktuelle Kontozuordnungsstatus ist ungewöhnlich. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
+  '38052': 'Sehen Sie, warum',
+  '38053': 'Aktuelle Fehlermeldung schließen',
+  '38054':
+    'Es wurde festgestellt, dass Sie über eine leistungsstarke Grafikkarte verfügen. Bitte wechseln Sie zu einem intelligenteren KI-Modell',
+  '38055': 'Jetzt einrichten',
+  '38056':
+    'Blenden Sie die Erinnerung aus und Sie werden innerhalb von 24 Stunden nicht erneut erinnert',
+  '38057':
+    'Die generative Engine ist nicht installiert: Nach der Installation erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.',
+  '38058':
+    'Blenden Sie die Erinnerung aus und erinnern Sie sich nicht mehr innerhalb von 24 Stunden an den aktuellen Status',
   '38059':
     'Bevor Sie ein Arbeitsverzeichnis erstellen, schließen Sie bitte die Kontoanmeldung oder die Offline-Autorisierung für Unternehmen ab.',
   '38060':
@@ -13745,8 +13751,10 @@ export default {
   '38336': 'Rückerstattung der Transaktion',
   '38337': 'Historischer Saldo Migration',
   '38338': 'Kalibrierung historischer Waagen',
-  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
-  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
+  '38339':
+    'Zu konfigurierende generative Engine: Nach dem Herunterladen des Modells erhalten Sie ein genaueres Inhaltsverständnis und eine intelligente Organisationserfahrung',
+  '38340':
+    'Die generative Engine ist nicht gestartet: Die eingebaute Basis-Engine wird derzeit verwendet. Durch die Aktivierung der generativen Engine kann der Analyseeffekt weiter verbessert werden.',
   '38341': 'Selbsttest fehlgeschlagen',
   '38342':
     'Das Miniaturbild- und Sprachcache-Verzeichnis wurde aktualisiert, und die neu generierten Dateien werden am neuen Speicherort gespeichert',
