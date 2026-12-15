@@ -1005,7 +1005,6 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     vi.useFakeTimers()
     const svc = resetOmniSingleton()
     await flushMicrotasks()
-
     ;(svc as any).managedLifecycleActive = true
     ;(svc as any).process = createFakeChild(51000)
     const stopSpy = vi.spyOn(svc, 'stop').mockResolvedValue(undefined)
@@ -1034,7 +1033,6 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     vi.useFakeTimers()
     const svc = resetOmniSingleton()
     await flushMicrotasks()
-
     ;(svc as any).managedLifecycleActive = true
     ;(svc as any).process = null
     ;(svc as any).startPromise = null
@@ -1066,7 +1064,6 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     vi.useFakeTimers()
     const svc = resetOmniSingleton()
     await flushMicrotasks()
-
     ;(svc as any).managedLifecycleActive = true
     ;(svc as any).process = createFakeChild(51000)
 
@@ -1219,13 +1216,20 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     vi.useFakeTimers()
     const svc2 = resetOmniSingleton()
     ;(svc2 as any).managedLifecycleActive = true
-    ;(svc2 as any).process = createFakeChild(51000)
+    const child2 = createFakeChild(51000)
+    child2.kill = vi.fn(() => {
+      child2.killed = true
+      child2.exitCode = 0
+      child2.emit('exit', 0)
+      return true
+    })
+    ;(svc2 as any).process = child2
     vi.spyOn(svc2, 'waitForPortReleased').mockResolvedValue(true)
     const restartSpy2 = vi.spyOn(svc2, 'restart').mockResolvedValue(true)
     ;(svc2 as any).scheduleConfigRestart('profile-change', 80)
     expect((svc2 as any).configRestartTimer).not.toBeNull()
     const stopP2 = svc2.stop()
-    vi.advanceTimersByTime(200)
+    await vi.advanceTimersByTimeAsync(200)
     await stopP2
     expect(restartSpy2).toHaveBeenCalledTimes(0)
     vi.useRealTimers()
@@ -1398,7 +1402,14 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     vi.useFakeTimers()
     const svc5 = resetOmniSingleton()
     ;(svc5 as any).managedLifecycleActive = true
-    ;(svc5 as any).process = createFakeChild(51000)
+    const child5 = createFakeChild(51000)
+    child5.kill = vi.fn(() => {
+      child5.killed = true
+      child5.exitCode = 0
+      child5.emit('exit', 0)
+      return true
+    })
+    ;(svc5 as any).process = child5
     let releasePort5!: () => void
     const portGate5 = new Promise<boolean>(resolve => {
       releasePort5 = () => resolve(true)
@@ -1411,7 +1422,7 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     expect((svc5 as any).configRestartTimer).toBeNull()
     releasePort5()
     await extStop5
-    vi.advanceTimersByTime(200)
+    await vi.advanceTimersByTimeAsync(200)
     await flushMicrotasks()
     expect(restartSpy5).toHaveBeenCalledTimes(0)
   })
