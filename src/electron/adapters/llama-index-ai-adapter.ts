@@ -4,7 +4,7 @@
  * 确保Core Engine的纯净性，不直接依赖具体的AI服务实现
  */
 
-import { nativeImage } from 'electron'
+import { nativeImage, type NativeImage } from 'electron'
 import * as fs from 'fs/promises'
 import sharp from 'sharp'
 import * as path from 'path'
@@ -40,6 +40,162 @@ import { audioConverter } from '../runtime-services/filesystem/audio-converter'
 // PRD-0049：accelerationMemoryService 已清退（BEST_ACCELERATION 配置键删除）
 import { JSONParser } from '@firefly/core-engine'
 import { t } from '@app/languages'
+
+/** 图片预处理单文件体积硬上限（100 MB），防压缩文件读盘 OOM */
+export const MAX_IMAGE_FILE_BYTES = 100 * 1024 * 1024
+
+/** 备路径 OS 缩略图解码调用等待超时上限（8s），防止异常 Windows Shell 缩略图处理器永久挂死 */
+export const THUMBNAIL_FALLBACK_TIMEOUT_MS = 8000
+
+// 模块初始化一次性禁用进程级 libvips 缓存，避免 Windows 下延迟释放文件句柄导致后续重命名/移动触发 EBUSY
+if (typeof sharp?.cache === 'function') {
+  sharp.cache(false)
+}
+
+type NativeImageWithThumbnail = typeof nativeImage & {
+  createThumbnailFromPath?: (
+    filePath: string,
+    maxSize: { width: number; height: number }
+  ) => Promise<NativeImage>
+}
+
+/**
+ * 判断 sharp 异常是否属于像素安全上限（limitInputPixels）触发的硬失败。
+ * 命中时严禁回退 OS 缩略图，避免绕过保护在主进程侧通过 WIC 展开超大位图引发 OOM。
+ */
+function isSharpPixelLimitError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error)
+  return /exceeds pixel limit|limitInputPixels/i.test(msg)
+}
+
+/**
+ * 带调用等待超时的异步 OS 缩略图解码：
+ * Electron 当前 createThumbnailFromPath 不支持 AbortSignal，此处 8s 为调用等待上限，
+ * 通过 finally 清理定时器并对原始 Promise 挂载空 catch 吞掉超时后的延迟 reject，杜绝 UnhandledPromiseRejection。
+ */
+async function createThumbnailWithTimeout(
+  normalizedPath: string,
+  maxImageEdge: number
+): Promise<NativeImage> {
+  const createThumb = (nativeImage as NativeImageWithThumbnail).createThumbnailFromPath
+  if (typeof createThumb !== 'function') {
+    throw new Error('nativeImage.createThumbnailFromPath is not available')
+  }
+  let timeoutTimer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const thumbPromise: Promise<NativeImage> = Promise.resolve(
+      createThumb.call(nativeImage, normalizedPath, {
+        width: maxImageEdge,
+        height: maxImageEdge
+      })
+    )
+    thumbPromise.catch(() => {})
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutTimer = setTimeout(() => {
+        reject(
+          new Error(`createThumbnailFromPath timed out after ${THUMBNAIL_FALLBACK_TIMEOUT_MS}ms`)
+        )
+      }, THUMBNAIL_FALLBACK_TIMEOUT_MS)
+    })
+    return await Promise.race([thumbPromise, timeoutPromise])
+  } finally {
+    if (timeoutTimer !== undefined) {
+      clearTimeout(timeoutTimer)
+    }
+  }
+}
+
+/**
+ * 全异步图片解码主备两级链路：
+ * 1. 前置 stat 100 MB 门控 + 异步 Buffer 读盘 + 二次 length 校验（闭合 TOCTOU 窗口）
+ * 2. 主路径：sharp(fileBuffer, { animated: false }).rotate().resize(...).flatten('#ffffff').jpeg(80)
+ * 3. 备路径：仅格式/编解码器不兼容时回退带 8s 超时的 createThumbnailFromPath；体积超限与像素超限禁回退
+ */
+async function decodeImageToJpegBuffer(
+  normalizedPath: string,
+  maxImageEdge: number
+): Promise<Buffer> {
+  const stat = await fs.stat(normalizedPath)
+  if (typeof stat.isFile === 'function' && !stat.isFile()) {
+    throw new Error(`Image path is not a regular file: ${normalizedPath}`)
+  }
+  if (stat.size > MAX_IMAGE_FILE_BYTES) {
+    logger.warn(
+      LogCategory.AI_SERVICE,
+      `[LlamaIndexAIAdapter] 图片体积超过安全上限，拒绝预处理: ${stat.size} > ${MAX_IMAGE_FILE_BYTES}`
+    )
+    throw new Error(
+      `Image file size (${stat.size} bytes) exceeds limit (${MAX_IMAGE_FILE_BYTES} bytes)`
+    )
+  }
+
+  const fileBuffer = await fs.readFile(normalizedPath)
+  if (fileBuffer.length > MAX_IMAGE_FILE_BYTES) {
+    logger.warn(
+      LogCategory.AI_SERVICE,
+      `[LlamaIndexAIAdapter] 读盘后图片缓冲区体积超过安全上限，拒绝预处理: ${fileBuffer.length} > ${MAX_IMAGE_FILE_BYTES}`
+    )
+    throw new Error(
+      `Image buffer size (${fileBuffer.length} bytes) exceeds limit (${MAX_IMAGE_FILE_BYTES} bytes)`
+    )
+  }
+
+  try {
+    // 主路径：异步 Buffer 读盘 + sharp 解码（libuv 线程池，不阻塞主线程 Event Loop；
+    // animated: false 避免动图多帧膨胀；flatten('#ffffff') 避免透明底 PNG/WebP 合成为纯黑底导致 VLM 失真；
+    // 保留 sharp 默认 limitInputPixels (~2.68 亿像素) 兼顾 108MP/200MP 旗舰手机照片与内存安全）
+    return await sharp(fileBuffer, { animated: false })
+      .rotate()
+      .resize(maxImageEdge, maxImageEdge, { fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })
+      .jpeg({ quality: 80 })
+      .toBuffer()
+  } catch (sharpError) {
+    const sharpErrMsg = sharpError instanceof Error ? sharpError.message : String(sharpError)
+
+    // 安全护栏：像素上限类异常归为预处理硬失败，严禁回退 OS 缩略图
+    if (isSharpPixelLimitError(sharpError)) {
+      logger.warn(
+        LogCategory.AI_SERVICE,
+        '[LlamaIndexAIAdapter] 图片像素超过安全上限，拒绝回退系统缩略图:',
+        sharpErrMsg
+      )
+      throw new Error(`Image pixel limit exceeded (sharp: ${sharpErrMsg})`)
+    }
+
+    // 备路径：仅在普通格式/编解码器不兼容（如 .heic/.ico/.bmp/.jp2/.jxl）抛错时回退异步 OS 缩略图解码
+    if (typeof (nativeImage as NativeImageWithThumbnail).createThumbnailFromPath === 'function') {
+      logger.debug(
+        LogCategory.AI_SERVICE,
+        '[LlamaIndexAIAdapter] sharp处理图片失败，回退至系统缩略图解码:',
+        sharpErrMsg
+      )
+      try {
+        const thumb = await createThumbnailWithTimeout(normalizedPath, maxImageEdge)
+        if (!thumb || thumb.isEmpty()) {
+          throw new Error('createThumbnailFromPath returned empty image')
+        }
+        return thumb.toJPEG(80)
+      } catch (thumbError) {
+        const thumbErrMsg = thumbError instanceof Error ? thumbError.message : String(thumbError)
+        logger.warn(
+          LogCategory.AI_SERVICE,
+          '[LlamaIndexAIAdapter] 图片主备解码均失败:',
+          `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
+        )
+        throw new Error(`Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`)
+      }
+    } else {
+      const thumbErrMsg = 'nativeImage.createThumbnailFromPath is not available'
+      logger.warn(
+        LogCategory.AI_SERVICE,
+        '[LlamaIndexAIAdapter] 图片解码失败且系统缩略图不可用:',
+        `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
+      )
+      throw new Error(`Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`)
+    }
+  }
+}
 /**
  * LlamaIndex AI适配器接口
  * 提供Core Engine的依赖注入机制
@@ -180,57 +336,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
             }
 
             const normalizedPath = path.resolve(request.filePath)
-            try {
-              // 主路径：异步 sharp 解码（libuv 线程池，不阻塞主线程 Event Loop；animated: false 避免动图多帧膨胀）
-              buffer = await sharp(normalizedPath, { animated: false })
-                .rotate()
-                .resize(maxImageEdge, maxImageEdge, { fit: 'inside', withoutEnlargement: true })
-                .jpeg({ quality: 80 })
-                .toBuffer()
-            } catch (sharpError) {
-              const sharpErrMsg =
-                sharpError instanceof Error ? sharpError.message : String(sharpError)
-
-              // 备路径：仅在 sharp 抛错时回退异步 OS 缩略图解码（兼容 .heic/.ico/.bmp 及超大像素图降级）
-              if (typeof (nativeImage as any).createThumbnailFromPath === 'function') {
-                logger.debug(
-                  LogCategory.AI_SERVICE,
-                  '[LlamaIndexAIAdapter] sharp处理图片失败，回退至系统缩略图解码:',
-                  sharpErrMsg
-                )
-                try {
-                  const thumb = await (nativeImage as any).createThumbnailFromPath(normalizedPath, {
-                    width: maxImageEdge,
-                    height: maxImageEdge
-                  })
-                  if (!thumb || thumb.isEmpty()) {
-                    throw new Error('createThumbnailFromPath returned empty image')
-                  }
-                  buffer = thumb.toJPEG(80)
-                } catch (thumbError) {
-                  const thumbErrMsg =
-                    thumbError instanceof Error ? thumbError.message : String(thumbError)
-                  logger.warn(
-                    LogCategory.AI_SERVICE,
-                    '[LlamaIndexAIAdapter] 图片主备解码均失败:',
-                    `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
-                  )
-                  throw new Error(
-                    `Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`
-                  )
-                }
-              } else {
-                const thumbErrMsg = 'nativeImage.createThumbnailFromPath is not available'
-                logger.warn(
-                  LogCategory.AI_SERVICE,
-                  '[LlamaIndexAIAdapter] 图片解码失败且系统缩略图不可用:',
-                  `sharp=${sharpErrMsg}; thumbnail=${thumbErrMsg}`
-                )
-                throw new Error(
-                  `Image decode failed (sharp: ${sharpErrMsg}; thumbnail: ${thumbErrMsg})`
-                )
-              }
-            }
+            buffer = await decodeImageToJpegBuffer(normalizedPath, maxImageEdge)
 
             mediaPart = {
               type: 'image_url',
