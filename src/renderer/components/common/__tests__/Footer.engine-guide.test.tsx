@@ -77,6 +77,7 @@ import { useAIServiceStore } from '@/renderer/stores/ai-service-store'
 import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore } from '@/renderer/stores/engine-store'
+import { useHibernationStore } from '@/renderer/stores/hibernation-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 
@@ -101,6 +102,9 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       snapshot: null,
       loading: false,
       subscribe: () => () => {}
+    } as any)
+    useHibernationStore.setState({
+      snapshot: null
     } as any)
     useAnalysisQueueStore.setState({
       snapshot: null
@@ -602,5 +606,134 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       '[本地] cuda13.4 Ornith 1.5 9B（擅长英文）[支持: 图片] AI 分析进行中...'
     )
     expect(container.textContent).not.toContain('cuda134')
+  })
+
+  it('生成式引擎处于节能休眠态时，不弹出「生成式引擎未启动」通栏，Footer 主行展示节能休眠态；初次未运行无释放记录时仍正常引导', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: false,
+        available: true,
+        modelCount: null,
+        hasInstalledEngines: null,
+        setupState: 'offline'
+      }
+    })
+    useHibernationStore.setState({
+      snapshot: {
+        enabled: true,
+        isEnergySaving: true,
+        totalResidentRamBytes: 0,
+        totalResidentVramBytes: 0,
+        totalSavedRamBytes: 0,
+        totalSavedVramBytes: 1800 * 1024 * 1024,
+        availableMemoryBytes: 8 * 1024 * 1024 * 1024,
+        hasUncertainVramModules: false,
+        hasUncertainMemoryModules: false,
+        uncertainKinds: [],
+        modules: [
+          {
+            id: 'firefly-ai-engine',
+            clusterId: 'analysis_suite',
+            modelGeneration: 1,
+            defaultMemoryKind: 'vram',
+            effectiveMemoryKind: 'vram',
+            i18nNameKey: '萤核AI引擎',
+            state: 'hibernated',
+            residentBytes: 0,
+            lastReleasedBytes: 1800 * 1024 * 1024,
+            lastActiveTimestamp: Date.now(),
+            crashStreak: 0,
+            unloadFailStreak: 0,
+            blockedUnloadNoHandle: 0,
+            blockedUnloadIdentity: null,
+            activeTasks: 0
+          }
+        ]
+      }
+    } as any)
+
+    const { container } = render(<Footer />)
+
+    // 节能休眠态：严禁弹出「生成式引擎未启动」引导横幅
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+    expect(screen.queryByTestId('footer-enable-engine-cta')).toBeNull()
+    expect(container.textContent).toContain('生成式引擎节能休眠中')
+    expect(container.textContent).not.toContain('生成式引擎未启动')
+
+    // 唤醒中（loading）：同样不弹出引导横幅，显示正在唤醒
+    act(() => {
+      useHibernationStore.setState({
+        snapshot: {
+          ...useHibernationStore.getState().snapshot!,
+          modules: [
+            {
+              ...useHibernationStore.getState().snapshot!.modules[0],
+              state: 'loading'
+            }
+          ]
+        }
+      } as any)
+    })
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+    expect(container.textContent).toContain('正在唤醒生成式引擎...')
+
+    // 首次安装从未启动（初始 hibernated 且无释放记录）：照常展示「生成式引擎未启动」引导
+    act(() => {
+      useHibernationStore.setState({
+        snapshot: {
+          ...useHibernationStore.getState().snapshot!,
+          isEnergySaving: false,
+          totalSavedVramBytes: 0,
+          modules: [
+            {
+              ...useHibernationStore.getState().snapshot!.modules[0],
+              state: 'hibernated',
+              lastReleasedBytes: undefined,
+              lastReleased: undefined
+            }
+          ]
+        }
+      } as any)
+    })
+    expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
+    expect(screen.getByTestId('engine-guide-bar').textContent).toContain('生成式引擎未启动')
+
+    // 休眠态但叠加真实驱动故障时：展示错误通栏且左下角不显示绿色休眠态
+    act(() => {
+      useHibernationStore.setState({
+        snapshot: {
+          ...useHibernationStore.getState().snapshot!,
+          isEnergySaving: true,
+          totalSavedVramBytes: 1800 * 1024 * 1024,
+          modules: [
+            {
+              ...useHibernationStore.getState().snapshot!.modules[0],
+              state: 'hibernated',
+              lastReleasedBytes: 1800 * 1024 * 1024
+            }
+          ]
+        }
+      } as any)
+      useAIServiceStore.setState({
+        status: AIServiceStatus.ERROR,
+        error: {
+          type: 'runtime',
+          code: AIErrorType.GPU_DRIVER_OUTDATED,
+          message: '显卡驱动版本过低',
+          details: '显卡驱动版本过低',
+          suggestions: [],
+          canRetry: false,
+          canSwitchModel: false,
+          autoRecovery: false
+        }
+      })
+      useModelStore.setState({
+        serviceStatus: AIServiceStatus.ERROR,
+        modelMode: 'local',
+        lastError: '显卡驱动版本过低'
+      })
+    })
+    expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
+    expect(container.textContent).not.toContain('生成式引擎节能休眠中')
   })
 })

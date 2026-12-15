@@ -16,8 +16,10 @@ import { useConfigStore } from '@/renderer/stores/config-store'
 import { useShallow } from 'zustand/react/shallow'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
+import { useHibernationStore } from '@/renderer/stores/hibernation-store'
 import {
   clearEngineGuideDismissVariants,
+  deriveEngineHibernationState,
   deriveEngineSetupState,
   ENGINE_GUIDE_DISMISS_TTL_MS,
   isLocalGenerativeEngineUnavailable,
@@ -106,6 +108,8 @@ export function Footer() {
 
   // Tier 2 引擎在线状态（PRD-0043 下载引导流）：共用 useEngineStore 统一快照与广播订阅
   const engineSnapshot = useEngineStore(s => s.snapshot)
+  // 细粒度订阅本地生成式引擎节能休眠态（返回原始枚举字符串，仅状态跃迁时触发重渲染）
+  const engineHibernationState = useHibernationStore(s => deriveEngineHibernationState(s.snapshot))
   useEffect(() => {
     const unsub = useEngineStore.getState().subscribe()
     return () => unsub?.()
@@ -731,7 +735,9 @@ export function Footer() {
         showRecommendation: shouldShowRecommendation,
         engineGuideDismissedMap,
         nowMs: dismissNowMs,
-        setupState: derivedSetupState
+        setupState: derivedSetupState,
+        isEngineHibernated: engineHibernationState === 'hibernated',
+        isEngineWaking: engineHibernationState === 'waking'
       }),
     [
       currentAiServiceMode,
@@ -747,12 +753,19 @@ export function Footer() {
       shouldShowRecommendation,
       engineGuideDismissedMap,
       dismissNowMs,
-      derivedSetupState
+      derivedSetupState,
+      engineHibernationState
     ]
   )
 
-  const { isProbing, guideVariant, isCurrentGuideDismissed, topBanner, showAiError } =
-    enginePresentation
+  const {
+    isProbing,
+    guideVariant,
+    isCurrentGuideDismissed,
+    topBanner,
+    showAiError,
+    hibernationDisplay
+  } = enginePresentation
 
   // 当前报错签名：用于会话内关闭同一条报错；错误恢复或变成新报错（含 A->B->A 连续切换）时自动重置
   const errorIdSuffix = isCpuMode
@@ -871,31 +884,45 @@ export function Footer() {
     [currentErrorKey]
   )
 
-  const effectiveAiServiceInfo = isProbing
-    ? {
-        text: t('AI 服务未就绪'),
-        icon: 'radio_button_unchecked',
-        color: 'text-gray-400'
-      }
-    : guideVariant === 'install_engine'
+  const effectiveAiServiceInfo =
+    hibernationDisplay === 'waking'
       ? {
-          text: t('未安装生成式引擎'),
-          icon: 'stop_circle',
-          color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+          text: t('正在唤醒生成式引擎...'),
+          icon: 'sync',
+          color: 'text-blue-500',
+          animate: 'animate-spin'
         }
-      : guideVariant === 'setup_model'
+      : isProbing
         ? {
-            text: t('生成式引擎待配置'),
-            icon: 'stop_circle',
-            color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+            text: t('AI 服务未就绪'),
+            icon: 'radio_button_unchecked',
+            color: 'text-gray-400'
           }
-        : guideVariant === 'engine_offline'
+        : guideVariant === 'install_engine'
           ? {
-              text: t('生成式引擎未启动'),
-              icon: 'radio_button_unchecked',
+              text: t('未安装生成式引擎'),
+              icon: 'stop_circle',
               color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
             }
-          : aiServiceInfo
+          : guideVariant === 'setup_model'
+            ? {
+                text: t('生成式引擎待配置'),
+                icon: 'stop_circle',
+                color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+              }
+            : guideVariant === 'engine_offline'
+              ? {
+                  text: t('生成式引擎未启动'),
+                  icon: 'radio_button_unchecked',
+                  color: isCurrentGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+                }
+              : hibernationDisplay === 'hibernated'
+                ? {
+                    text: t('生成式引擎节能休眠中'),
+                    icon: 'bedtime',
+                    color: 'text-emerald-600 dark:text-emerald-400'
+                  }
+                : aiServiceInfo
 
   // Footer 上方统一 AI 提示通栏（严格互斥：AI 报错 > 高性能显卡推荐 > 生成式引擎未就绪引导）
   // 全部共用 FooterNoticeBanner，确保 Footer 内部左下角始终保持单行不拥挤

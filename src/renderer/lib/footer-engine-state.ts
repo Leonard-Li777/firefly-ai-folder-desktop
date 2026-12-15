@@ -1,5 +1,46 @@
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import type { EngineBridgeSnapshotUI, EngineSetupStateUI } from '../stores/engine-store'
+import type { HibernationSnapshot } from '../../electron/runtime-services/hibernation/types'
+
+/**
+ * 本地生成式引擎（firefly-ai-engine）的节能休眠派生状态
+ * - none: 正常常驻、未运行过（无释放记录的初始 hibernated）、或异常态
+ * - hibernated: 已执行节能休眠释放内存（state === 'hibernated' 且有释放字节证据）或正在排空准备休眠（draining）
+ * - waking: 正在从节能休眠中冷启动唤醒（loading）
+ */
+export type FooterEngineHibernationState = 'none' | 'hibernated' | 'waking'
+
+export const GENERATIVE_ENGINE_HIBERNATION_TARGET_ID = 'firefly-ai-engine'
+
+/**
+ * 从休眠快照派生本地生成式引擎（firefly-ai-engine）是否处于真实节能休眠/唤醒态。
+ *
+ * 注意：ModuleRuntimeStore 对从未启动过的模块默认初始化为 state === 'hibernated' 且无释放记录，
+ * 因此仅当 state === 'draining' 或（state === 'hibernated' 且存在 >0 的释放字节证据）时，
+ * 才判定为真实节能休眠态，避免误吞首次安装/从未启动时的「生成式引擎未启动」引导。
+ */
+export function deriveEngineHibernationState(
+  snapshot: HibernationSnapshot | null | undefined
+): FooterEngineHibernationState {
+  if (!snapshot?.modules?.length) return 'none'
+  const engineModule = snapshot.modules.find(m => m.id === GENERATIVE_ENGINE_HIBERNATION_TARGET_ID)
+  if (!engineModule) return 'none'
+
+  if (engineModule.state === 'loading') {
+    return 'waking'
+  }
+  if (engineModule.state === 'draining') {
+    return 'hibernated'
+  }
+  if (engineModule.state === 'hibernated') {
+    const hasReleasedEvidence =
+      engineModule.lastReleased !== undefined
+        ? engineModule.lastReleased.state === 'available' && engineModule.lastReleased.bytes > 0
+        : typeof engineModule.lastReleasedBytes === 'number' && engineModule.lastReleasedBytes > 0
+    return hasReleasedEvidence ? 'hibernated' : 'none'
+  }
+  return 'none'
+}
 
 /**
  * 底部状态栏首次安装/配置引导子态
@@ -231,6 +272,10 @@ export interface FooterEngineStateInput {
   nowMs?: number
   /** 桥接快照中的权威配置就绪态（engineSnapshot === null 首次探活中时为 null） */
   setupState: EngineSetupStateUI | null
+  /** 本地生成式引擎是否处于真实节能休眠态（已释放内存休眠或排空休眠中） */
+  isEngineHibernated?: boolean
+  /** 本地生成式引擎是否正在从节能休眠中冷启动唤醒 */
+  isEngineWaking?: boolean
 }
 
 export interface FooterEnginePresentation {
@@ -246,6 +291,8 @@ export interface FooterEnginePresentation {
   topBanner: FooterTopBanner
   /** 是否允许展示报错通栏（等价于 topBanner === 'error'） */
   showAiError: boolean
+  /** Footer 左下角主行节能休眠/唤醒覆盖态（已与 showAiError / guideVariant 严格互斥） */
+  hibernationDisplay: FooterEngineHibernationState
 }
 
 /**
@@ -323,7 +370,8 @@ export function resolveFooterEnginePresentation(
       isCurrentGuideDismissed: false,
       isRecommendationDismissed: false,
       topBanner: 'none',
-      showAiError: false
+      showAiError: false,
+      hibernationDisplay: input.isEngineWaking ? 'waking' : 'none'
     }
   }
 
@@ -368,7 +416,11 @@ export function resolveFooterEnginePresentation(
         isSetupMissingError)
     ) {
       guideVariant = 'setup_model'
-    } else if (input.setupState === 'offline') {
+    } else if (
+      input.setupState === 'offline' &&
+      !input.isEngineHibernated &&
+      !input.isEngineWaking
+    ) {
       guideVariant = 'engine_offline'
     }
   }
@@ -403,12 +455,27 @@ export function resolveFooterEnginePresentation(
     topBanner = 'first_run_guide'
   }
 
+  // 7. Footer 左下角主行节能休眠/唤醒态覆盖（严格互斥：真实报错 / 首次引导优先于休眠展示）
+  let hibernationDisplay: FooterEngineHibernationState = 'none'
+  if (isLocalAdvancedMode && !showAiError && guideVariant === 'none') {
+    if (
+      input.isEngineWaking &&
+      (input.effectiveStatus === AIServiceStatus.STOPPED ||
+        input.effectiveStatus === AIServiceStatus.INITIALIZING)
+    ) {
+      hibernationDisplay = 'waking'
+    } else if (input.isEngineHibernated && input.effectiveStatus === AIServiceStatus.STOPPED) {
+      hibernationDisplay = 'hibernated'
+    }
+  }
+
   return {
     isProbing: false,
     guideVariant,
     isCurrentGuideDismissed,
     isRecommendationDismissed,
     topBanner,
-    showAiError
+    showAiError,
+    hibernationDisplay
   }
 }
