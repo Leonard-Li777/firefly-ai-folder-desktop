@@ -342,6 +342,8 @@ export function translateApiError(
       return t('当前账号状态异常，无法继续操作')
     case 'USER_LOCKED':
       return t('当前账号已被锁定，请联系客服协助')
+    case 'USER_MERGE_CHAIN_INVALID':
+      return t('当前账号关联状态异常，请联系客服协助处理')
     case 'USER_NOT_FOUND':
       return t('未找到对应的账号信息')
     case 'USER_STATUS_NOT_CLAIMABLE':
