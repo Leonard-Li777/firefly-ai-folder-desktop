@@ -1,9 +1,11 @@
 import { EventEmitter } from 'node:events'
+import * as fs from 'node:fs'
 import { Conf } from 'electron-conf'
 import { setDisplayLocaleReader } from '../runtime-services/database/database-service/display-locale-seam'
 import {
   logger,
   LogCategory,
+  ResourceLocator,
   defaultRendererConfig,
   CONFIG_METADATA,
   CONFIG_KEY_TO_RENDERER_FIELD_MAP,
@@ -113,6 +115,11 @@ export class ConfigOrchestrator extends EventEmitter {
   private cachedConfig: UnifiedAppConfig
   private cachedFlatValues: Map<ConfigKey, unknown> = new Map()
   private runtimeOverrides: Partial<UnifiedAppConfig> = {}
+  private preDbSystemConfigCache: {
+    language: string
+    latestNews?: unknown
+    nextVersion?: unknown
+  } | null = null
   private aiConfigManager: AIServiceConfigManager
   private valueChangeHandlers = new Map<ConfigKey, Set<ConfigChangeHandler<any>>>()
 
@@ -162,6 +169,7 @@ export class ConfigOrchestrator extends EventEmitter {
   static __dangerouslyResetForTests(): void {
     if (process.env.NODE_ENV === 'test' || process.env.VITEST) {
       ConfigOrchestrator.instance = null
+      ConfigOrchestrator.configDbManager = null
     }
   }
 
@@ -312,12 +320,86 @@ export class ConfigOrchestrator extends EventEmitter {
           : (mgr.getSystemValue(key) as T)
         if (val !== undefined) return val
       }
+      // 无库态/未登录态（数据库门控未放行，ConfigDbManager 尚未注册或尚未完成落库）下，
+      // 直接只读本地预置 system-config_<lang>.json 提供 LATEST_NEWS / NEXT_VERSION，
+      // 避免生产包登录前顶部最新消息退化为空数组并显示硬编码兜底文案。
+      if (key === 'LATEST_NEWS' || key === 'NEXT_VERSION') {
+        const preDbVal = this.getPreDbSystemConfigValue<T>(key)
+        if (preDbVal !== undefined) return preDbVal
+      }
     }
     const rawVal = this.cachedFlatValues.get(key) as T
     if (key === 'ANALYSIS_MODE' && (rawVal as any) === 'document') {
       return 'simple' as T
     }
     return rawVal
+  }
+
+  /**
+   * 无库态（ConfigDbManager 未就绪）按当前语言只读加载本地预置 system-config_<lang>.json
+   * 仅服务于公开展示项 LATEST_NEWS / NEXT_VERSION，按语种内存缓存，切换 DEFAULT_LANGUAGE 时自动重读。
+   */
+  private getPreDbSystemConfigValue<T>(key: 'LATEST_NEWS' | 'NEXT_VERSION'): T | undefined {
+    const rawLang = this.cachedFlatValues.get('DEFAULT_LANGUAGE')
+    const trimmedLang = typeof rawLang === 'string' ? rawLang.trim() : ''
+    const language = /^[A-Za-z0-9-]+$/.test(trimmedLang) ? trimmedLang : 'zh-CN'
+
+    if (!this.preDbSystemConfigCache || this.preDbSystemConfigCache.language !== language) {
+      this.preDbSystemConfigCache = this.loadPreDbSystemConfigForLanguage(language)
+    }
+
+    const value =
+      key === 'LATEST_NEWS'
+        ? this.preDbSystemConfigCache.latestNews
+        : this.preDbSystemConfigCache.nextVersion
+    return value as T | undefined
+  }
+
+  private loadPreDbSystemConfigForLanguage(language: string): {
+    language: string
+    latestNews?: unknown
+    nextVersion?: unknown
+  } {
+    const candidateFiles =
+      language === 'zh-CN'
+        ? ['system-config_zh-CN.json']
+        : [`system-config_${language}.json`, 'system-config_zh-CN.json']
+
+    let lastMissingPath = ''
+    for (const fileName of candidateFiles) {
+      const filePath = ResourceLocator.resolveConfig(fileName)
+      try {
+        const raw = fs.readFileSync(filePath, 'utf-8')
+        const parsed = JSON.parse(raw) as { latestNews?: unknown; nextVersion?: unknown }
+        return {
+          language,
+          latestNews: Array.isArray(parsed?.latestNews) ? parsed.latestNews : undefined,
+          nextVersion:
+            parsed?.nextVersion && typeof parsed.nextVersion === 'object'
+              ? parsed.nextVersion
+              : undefined
+        }
+      } catch (err: any) {
+        if (err?.code === 'ENOENT') {
+          lastMissingPath = filePath
+          continue
+        }
+        logger.warn(
+          LogCategory.CONFIG,
+          `[ConfigOrchestrator] 无库态读取本地预置配置失败 (${filePath}):`,
+          err
+        )
+        return { language }
+      }
+    }
+
+    if (lastMissingPath) {
+      logger.warn(
+        LogCategory.CONFIG,
+        `[ConfigOrchestrator] 无库态未找到本地预置配置文件 (lang=${language}, lastTried=${lastMissingPath})`
+      )
+    }
+    return { language }
   }
 
   /**

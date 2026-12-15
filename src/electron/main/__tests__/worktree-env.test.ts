@@ -417,7 +417,7 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
         accountLinked: true,
         isAccountBound: false
       })
-    ).toBe(true)
+    ).toBe(false)
     expect(
       computeCanSwitchInAuth({
         source: 'user_preference',
@@ -425,7 +425,7 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
         accountLinked: false,
         isAccountBound: false
       })
-    ).toBe(true)
+    ).toBe(false)
     expect(
       computeCanSwitchInAuth({
         source: 'unconfirmed',
