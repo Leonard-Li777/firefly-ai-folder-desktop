@@ -21,6 +21,7 @@ import { databaseService } from '../../database/database-service'
 import fs from 'node:fs'
 import path from 'node:path'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
+import { isBinaryNulPlaceholder } from './quality-scoring-skip-policy'
 
 /**
  * 将本地分析结果持久化到数据库
@@ -59,8 +60,7 @@ export async function saveLocalAnalysisResult(
     ? extractedContent.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
     : extractedContent
 
-  const isBinaryNulSkip =
-    !!cleanedContent && cleanedContent.includes('[Binary File] NUL byte detected')
+  const isBinaryNulSkip = isBinaryNulPlaceholder(cleanedContent)
   const isReadable = !isBinaryNulSkip && isHumanReadable(cleanedContent)
 
   const shouldSaveContent = isReadable
