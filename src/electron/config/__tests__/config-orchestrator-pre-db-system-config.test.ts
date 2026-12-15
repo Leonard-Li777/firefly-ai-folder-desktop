@@ -157,7 +157,27 @@ describe('ConfigOrchestrator 无库态本地 system-config_<lang>.json 读取', 
     ])
   })
 
-  it('目标语种缺少 system-config 文件时，应回退到 system-config_zh-CN.json', async () => {
+  it('支持下划线/大小写语种规范化，且英语变体（如 en-GB）应优先回退 en-US 再回退 zh-CN', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
+    const orchestrator = ConfigOrchestrator.getInstance()
+
+    // 模拟历史持久化配置中的非标准写法 en_us
+    ;(orchestrator as any).cachedFlatValues.set('DEFAULT_LANGUAGE', 'en_us')
+    expect(orchestrator.getValue('LATEST_NEWS')).toEqual([
+      { text: 'English News 1', url: 'https://example.com/en' }
+    ])
+    expect(warnSpy).toHaveBeenCalledTimes(0)
+
+    // 模拟英语区域变体 en-GB：先尝试 en-GB (ENOENT)，优先回退 en-US 并记录单次告警
+    ;(orchestrator as any).cachedFlatValues.set('DEFAULT_LANGUAGE', 'en-GB')
+    expect(orchestrator.getValue('LATEST_NEWS')).toEqual([
+      { text: 'English News 1', url: 'https://example.com/en' }
+    ])
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('目标语种缺少 system-config 文件时，应告警并回退到 system-config_zh-CN.json', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
     const orchestrator = ConfigOrchestrator.getInstance()
     await orchestrator.updateValue('DEFAULT_LANGUAGE', 'zh-TW')
 
@@ -165,21 +185,47 @@ describe('ConfigOrchestrator 无库态本地 system-config_<lang>.json 读取', 
       { text: '中文公告一' },
       { text: '中文公告二', url: 'https://example.com/zh' }
     ])
-  })
-
-  it('本地配置文件缺失或 JSON 损坏时，必须显式 logger.warn 且回退空数组默认值', () => {
-    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
-    fs.writeFileSync(path.join(tempConfigsDir, 'system-config_zh-CN.json'), '{bad json', 'utf-8')
-
-    const orchestrator = ConfigOrchestrator.getInstance()
-    expect(orchestrator.getValue('LATEST_NEWS')).toEqual([])
     expect(warnSpy).toHaveBeenCalledTimes(1)
   })
 
-  it('注册 ConfigDbManager 后（登录建库态），ConfigDbManager 返回值应优先于本地预置 JSON', () => {
-    const orchestrator = ConfigOrchestrator.getInstance()
-    const cloudNews = [{ text: '云端最新公告', url: 'https://example.com/cloud' }]
+  it('本地配置文件损坏、字段类型异常或 resolveConfig 抛错时，必须显式 logger.warn 且安全兜底', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined)
+    fs.writeFileSync(
+      path.join(tempConfigsDir, 'system-config_zh-CN.json'),
+      JSON.stringify({ latestNews: [{ text: 'ok' }], nextVersion: ['invalid-array'] }),
+      'utf-8'
+    )
 
+    const orchestrator = ConfigOrchestrator.getInstance()
+    expect(orchestrator.getValue('LATEST_NEWS')).toEqual([{ text: 'ok' }])
+    expect(orchestrator.getValue('NEXT_VERSION')).toBeNull()
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+
+    // resolveConfig 抛错时不得击穿调用链
+    ConfigOrchestrator.__dangerouslyResetForTests()
+    vi.spyOn(ResourceLocator, 'resolveConfig').mockImplementation(() => {
+      throw new Error('resolveConfig unavailable')
+    })
+    const orchestrator2 = ConfigOrchestrator.getInstance()
+    expect(orchestrator2.getValue('LATEST_NEWS')).toEqual([])
+    expect(warnSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('返回的无库态配置应隔离内部缓存引用，防止调用方原地修改污染缓存', () => {
+    const orchestrator = ConfigOrchestrator.getInstance()
+    const first = orchestrator.getValue<Array<{ text: string }>>('LATEST_NEWS')
+    first.push({ text: 'mutated' })
+
+    const second = orchestrator.getValue<Array<{ text: string }>>('LATEST_NEWS')
+    expect(second).toHaveLength(2)
+  })
+
+  it('注册 ConfigDbManager 后（登录建库态），严格以 ConfigDbManager 为准且不再穿透本地预置 JSON', () => {
+    const orchestrator = ConfigOrchestrator.getInstance()
+    // 先触发无库态缓存
+    expect(orchestrator.getValue('LATEST_NEWS')).toHaveLength(2)
+
+    const cloudNews = [{ text: '云端最新公告', url: 'https://example.com/cloud' }]
     ConfigOrchestrator.registerConfigDbManager({
       getAppValue: vi.fn(() => undefined),
       getSystemValue: vi.fn((key: string) => (key === 'LATEST_NEWS' ? cloudNews : undefined))
@@ -187,5 +233,7 @@ describe('ConfigOrchestrator 无库态本地 system-config_<lang>.json 读取', 
 
     expect(orchestrator.getValue('LATEST_NEWS')).toEqual(cloudNews)
     expect(orchestrator.getConfig().LATEST_NEWS).toEqual(cloudNews)
+    // DB 中 NEXT_VERSION 为 undefined 时，不应穿透回退到本地旧 JSON
+    expect(orchestrator.getValue('NEXT_VERSION')).toBeNull()
   })
 })
