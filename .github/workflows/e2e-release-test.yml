@@ -184,14 +184,28 @@ jobs:
                 });
                 release = res.data;
               } catch (e) {
-                // 候选期 Release 为 draft: true，getReleaseByTag 返回 404，需通过 listReleases 匹配 tag_name
+                // 候选期 Release 为 draft: true，getReleaseByTag 返回 404，且 GitHub API 会将草稿 tag_name 掩码为 untagged-*
                 core.info(`getReleaseByTag(${targetTag}) 未命中 (${e.status || e.message})，回退 listReleases 查找 Draft 候选 Release...`);
                 const listRes = await github.rest.repos.listReleases({
                   owner: targetOwner,
                   repo: targetRepo,
                   per_page: 30
                 });
-                release = (listRes.data || []).find(r => r && r.tag_name === targetTag);
+                const ver = targetTag.replace(/^v/i, '');
+                const escapedTag = targetTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const nameTagRe = new RegExp(`(?:^|[^0-9A-Za-z._-])${escapedTag}(?:$|[^0-9A-Za-z._-])`);
+                release = (listRes.data || []).find(r => {
+                  if (!r) return false;
+                  if (r.tag_name === targetTag) return true;
+                  if (!r.draft) return false;
+                  const body = String(r.body || '');
+                  const name = String(r.name || '');
+                  return (
+                    body.includes(`"version":"${ver}"`) ||
+                    body.includes(`"version": "${ver}"`) ||
+                    nameTagRe.test(name)
+                  );
+                });
                 if (!release) {
                   throw e;
                 }
@@ -219,8 +233,9 @@ jobs:
               }
             }
 
-            core.info(`Target Release: ${release.tag_name} (${release.name}, draft=${Boolean(release.draft)})`);
-            core.setOutput('tag_name', release.tag_name);
+            const resolvedTagName = (release.draft && targetTag) ? targetTag : release.tag_name;
+            core.info(`Target Release: ${resolvedTagName} (raw_tag=${release.tag_name}, name=${release.name}, draft=${Boolean(release.draft)})`);
+            core.setOutput('tag_name', resolvedTagName);
             const pickAssetUrl = (asset) => (release.draft ? asset.url : asset.browser_download_url);
             core.setOutput('app_name', appName);
 
