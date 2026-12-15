@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import {
+  clearEngineGuideDismiss,
+  clearEngineGuideDismissVariants,
+  ENGINE_GUIDE_DISMISS_TTL_MS,
+  ENGINE_GUIDE_DISMISSED_STORAGE_KEY,
+  isEngineGuideVariantDismissed,
   isLocalGenerativeEngineUnavailable,
+  LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY,
+  readEngineGuideDismissMap,
+  recordEngineGuideDismiss,
   resolveFooterEnginePresentation,
   type FooterEngineStateInput
 } from '../footer-engine-state'
@@ -26,7 +34,7 @@ function makeInput(overrides: Partial<FooterEngineStateInput> = {}): FooterEngin
 }
 
 describe('resolveFooterEnginePresentation', () => {
-  it('AC-1: 生产首次态 offline + MODEL_NOT_FOUND 时抑制红字报错，展示温和引导与 CTA', () => {
+  it('AC-1: 生产首次态 offline + MODEL_NOT_FOUND 时抑制红字报错，展示上方通栏引导', () => {
     const res = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'offline',
@@ -38,13 +46,14 @@ describe('resolveFooterEnginePresentation', () => {
     expect(res).toEqual({
       isProbing: false,
       guideVariant: 'engine_offline',
-      showEnableEngineCta: true,
-      secondaryBanner: 'first_run_guide',
+      isCurrentGuideDismissed: false,
+      isRecommendationDismissed: false,
+      topBanner: 'first_run_guide',
       showAiError: false
     })
   })
 
-  it('AC-2: 未安装引擎二进制 needs_binary + 任意报错时强制抑制红字，展示安装引导', () => {
+  it('AC-2: 未安装引擎二进制 needs_binary + 任意报错时强制抑制红字，展示安装引导通栏', () => {
     const res = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'needs_binary',
@@ -56,13 +65,14 @@ describe('resolveFooterEnginePresentation', () => {
     expect(res).toEqual({
       isProbing: false,
       guideVariant: 'install_engine',
-      showEnableEngineCta: true,
-      secondaryBanner: 'first_run_guide',
+      isCurrentGuideDismissed: false,
+      isRecommendationDismissed: false,
+      topBanner: 'first_run_guide',
       showAiError: false
     })
   })
 
-  it('AC-3: 引擎已连接但 0 模型 / 未装后端 / 建连竞态时展示待配置引导并抑制红字', () => {
+  it('AC-3: 引擎已连接但 0 模型 / 未装后端 / 建连竞态时展示待配置引导通栏并抑制红字', () => {
     for (const setupState of ['needs_model', 'needs_backend'] as const) {
       const res = resolveFooterEnginePresentation(
         makeInput({
@@ -74,8 +84,7 @@ describe('resolveFooterEnginePresentation', () => {
         })
       )
       expect(res.guideVariant).toBe('setup_model')
-      expect(res.showEnableEngineCta).toBe(true)
-      expect(res.secondaryBanner).toBe('first_run_guide')
+      expect(res.topBanner).toBe('first_run_guide')
       expect(res.showAiError).toBe(false)
     }
 
@@ -90,7 +99,7 @@ describe('resolveFooterEnginePresentation', () => {
       })
     )
     expect(racing.guideVariant).toBe('setup_model')
-    expect(racing.secondaryBanner).toBe('first_run_guide')
+    expect(racing.topBanner).toBe('first_run_guide')
     expect(racing.showAiError).toBe(false)
   })
 
@@ -112,13 +121,72 @@ describe('resolveFooterEnginePresentation', () => {
         })
       )
       expect(res.guideVariant).toBe('none')
-      expect(res.showEnableEngineCta).toBe(false)
-      expect(res.secondaryBanner).toBe('none')
+      expect(res.topBanner).toBe('none')
       expect(res.showAiError).toBe(false)
     }
   })
 
-  it('AC-5: 点击「知道了」后统一收起 CTA 与副行引导', () => {
+  it('AC-5: 点击「知道了」后仅收起当前子态引导/推荐通栏，其他子态不受影响且 24h 后重新提醒', () => {
+    const now = 1_700_000_000_000
+    const dismissedMap = { install_engine: now, gpu_recommendation: now }
+
+    // install_engine 在 24h 内被静默
+    const installDismissed = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'needs_binary',
+        engineGuideDismissedMap: dismissedMap,
+        nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS - 1000
+      })
+    )
+    expect(installDismissed.isCurrentGuideDismissed).toBe(true)
+    expect(installDismissed.topBanner).toBe('none')
+
+    // 切换到 setup_model（未静默）仍正常显示
+    const setupStillShown = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'needs_model',
+        engineGuideDismissedMap: dismissedMap,
+        nowMs: now + 1000
+      })
+    )
+    expect(setupStillShown.isCurrentGuideDismissed).toBe(false)
+    expect(setupStillShown.topBanner).toBe('first_run_guide')
+
+    // gpu_recommendation 在 24h 内静默，到期后重新展示
+    const recDismissed = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        showRecommendation: true,
+        engineGuideDismissedMap: dismissedMap,
+        nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS - 1000
+      })
+    )
+    expect(recDismissed.isRecommendationDismissed).toBe(true)
+    expect(recDismissed.topBanner).toBe('none')
+
+    const recExpired = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        showRecommendation: true,
+        engineGuideDismissedMap: dismissedMap,
+        nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS
+      })
+    )
+    expect(recExpired.isRecommendationDismissed).toBe(false)
+    expect(recExpired.topBanner).toBe('recommendation')
+
+    // 超过 24h 后 install_engine 自动恢复显示
+    const installExpired = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'needs_binary',
+        engineGuideDismissedMap: dismissedMap,
+        nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS
+      })
+    )
+    expect(installExpired.isCurrentGuideDismissed).toBe(false)
+    expect(installExpired.topBanner).toBe('first_run_guide')
+
+    // 兼容显式布尔 engineGuideDismissed=true
     for (const setupState of ['needs_binary', 'needs_model', 'offline'] as const) {
       const res = resolveFooterEnginePresentation(
         makeInput({
@@ -128,8 +196,7 @@ describe('resolveFooterEnginePresentation', () => {
           serviceStatus: AIServiceStatus.ERROR
         })
       )
-      expect(res.showEnableEngineCta).toBe(false)
-      expect(res.secondaryBanner).toBe('none')
+      expect(res.topBanner).toBe('none')
       expect(res.showAiError).toBe(false)
     }
   })
@@ -146,25 +213,26 @@ describe('resolveFooterEnginePresentation', () => {
     expect(res).toEqual({
       isProbing: true,
       guideVariant: 'none',
-      showEnableEngineCta: false,
-      secondaryBanner: 'none',
+      isCurrentGuideDismissed: false,
+      isRecommendationDismissed: false,
+      topBanner: 'none',
       showAiError: false
     })
   })
 
-  it('AC-7: 已配置态与离线真实运行时故障不丢失且与 CTA 严格互斥', () => {
+  it('AC-7: 已配置态与离线真实运行时故障不丢失且与引导/推荐通栏严格互斥（error 优先级最高）', () => {
     // 7a: ready + 显存不足
     const vramErr = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'ready',
+        showRecommendation: true,
         serviceStatus: AIServiceStatus.ERROR,
         hasStoreError: true,
         effectiveErrorCode: AIErrorType.INSUFFICIENT_VRAM
       })
     )
-    expect(vramErr.secondaryBanner).toBe('error')
+    expect(vramErr.topBanner).toBe('error')
     expect(vramErr.showAiError).toBe(true)
-    expect(vramErr.showEnableEngineCta).toBe(false)
 
     // 7b: ready + raw.status === 'error'（即使 model-store 未切 ERROR）
     const rawErr = resolveFooterEnginePresentation(
@@ -176,10 +244,10 @@ describe('resolveFooterEnginePresentation', () => {
         effectiveErrorCode: AIErrorType.SERVER_CRASHED
       })
     )
-    expect(rawErr.secondaryBanner).toBe('error')
+    expect(rawErr.topBanner).toBe('error')
     expect(rawErr.showAiError).toBe(true)
 
-    // 7c: offline + 明确显卡驱动故障（非初始化缺失类）→ 显示错误且不叠加 CTA
+    // 7c: offline + 明确显卡驱动故障（非初始化缺失类）→ 仅展示错误通栏，不叠加引导
     const driverErr = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'offline',
@@ -188,9 +256,8 @@ describe('resolveFooterEnginePresentation', () => {
         effectiveErrorCode: AIErrorType.GPU_DRIVER_OUTDATED
       })
     )
-    expect(driverErr.secondaryBanner).toBe('error')
+    expect(driverErr.topBanner).toBe('error')
     expect(driverErr.showAiError).toBe(true)
-    expect(driverErr.showEnableEngineCta).toBe(false)
   })
 
   it('AC-8: 非本地模式（cloud / cpu / disabled / none）零回归', () => {
@@ -205,8 +272,7 @@ describe('resolveFooterEnginePresentation', () => {
     )
     expect(cloud.isProbing).toBe(false)
     expect(cloud.guideVariant).toBe('none')
-    expect(cloud.showEnableEngineCta).toBe(false)
-    expect(cloud.secondaryBanner).toBe('error')
+    expect(cloud.topBanner).toBe('error')
 
     const cpu = resolveFooterEnginePresentation(
       makeInput({
@@ -218,7 +284,7 @@ describe('resolveFooterEnginePresentation', () => {
     )
     expect(cpu.isProbing).toBe(false)
     expect(cpu.guideVariant).toBe('none')
-    expect(cpu.secondaryBanner).toBe('error')
+    expect(cpu.topBanner).toBe('error')
 
     for (const disabledMode of ['disabled', 'none']) {
       const disabled = resolveFooterEnginePresentation(
@@ -230,9 +296,56 @@ describe('resolveFooterEnginePresentation', () => {
       )
       expect(disabled.isProbing).toBe(false)
       expect(disabled.guideVariant).toBe('none')
-      expect(disabled.showEnableEngineCta).toBe(false)
-      expect(disabled.secondaryBanner).toBe('none')
+      expect(disabled.topBanner).toBe('none')
     }
+  })
+})
+
+describe('生成式引擎引导与显卡推荐按子态 24h 静默持久化辅助函数', () => {
+  it('按子态写入/读取/过期判定、局部清零与全量清零（含历史键清理）', () => {
+    const store = new Map<string, string>()
+    const mockStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v)
+      },
+      removeItem: (k: string) => {
+        store.delete(k)
+      }
+    }
+    store.set(LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY, '1')
+
+    const t0 = 1_700_000_000_000
+    let map = recordEngineGuideDismiss({}, 'setup_model', t0, mockStorage)
+    map = recordEngineGuideDismiss(map, 'gpu_recommendation', t0, mockStorage)
+    expect(map).toEqual({ setup_model: t0, gpu_recommendation: t0 })
+    expect(readEngineGuideDismissMap(mockStorage)).toEqual({
+      setup_model: t0,
+      gpu_recommendation: t0
+    })
+    expect(isEngineGuideVariantDismissed(map, 'setup_model', t0 + 1000)).toBe(true)
+    expect(isEngineGuideVariantDismissed(map, 'gpu_recommendation', t0 + 1000)).toBe(true)
+    expect(isEngineGuideVariantDismissed(map, 'engine_offline', t0 + 1000)).toBe(false)
+    expect(
+      isEngineGuideVariantDismissed(map, 'setup_model', t0 + ENGINE_GUIDE_DISMISS_TTL_MS)
+    ).toBe(false)
+    // 系统时钟回拨不永久锁死
+    expect(isEngineGuideVariantDismissed(map, 'setup_model', t0 - 1)).toBe(false)
+
+    // 局部清零仅清除引擎引导子态，不影响 gpu_recommendation
+    const afterReady = clearEngineGuideDismissVariants(
+      map,
+      ['install_engine', 'setup_model', 'engine_offline'],
+      { clearLegacyKey: true, storage: mockStorage }
+    )
+    expect(afterReady).toEqual({ gpu_recommendation: t0 })
+    expect(store.has(LEGACY_ENGINE_GUIDE_DISMISSED_STORAGE_KEY)).toBe(false)
+    expect(readEngineGuideDismissMap(mockStorage)).toEqual({ gpu_recommendation: t0 })
+
+    // 全量清零
+    const cleared = clearEngineGuideDismiss(mockStorage)
+    expect(cleared).toEqual({})
+    expect(store.has(ENGINE_GUIDE_DISMISSED_STORAGE_KEY)).toBe(false)
   })
 })
 
