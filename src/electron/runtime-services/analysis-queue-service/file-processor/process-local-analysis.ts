@@ -117,15 +117,14 @@ export async function processLocalAnalysis(
   updateItemStatus(item.id, 'analyzing', 12, undefined, { analysisStage: 3 })
   timer.start('qualityScoring')
   let processResult: any
-  // AI 质量评分（stage3）与复用开关无关（复用开关只控制 stage1/2 的 CPU 提取数据）：
-  // 仅当文件已处于 stage 3 且不是强制重新分析时，复用已有质量数据；否则重新运行 AI 质量评分
+  // 强制判定顺序：跳过策略 ➔ Stage 3 复用 ➔ LLM 评分
+  // 命中跳过策略时无视 existingQuality 历史假分，直接产出四字段全 null + qualitySkipped: true，
+  // 确保存量旧版写入假分的 .lnk/二进制文件在 initialStage === 3 恢复或重分析时均能清空为 NULL。
+  // 当处于 Stage 3 恢复且 fileInfo.content 为空时，预先查询一次 file_contents 以补全历史已提取正文，
+  // 避免被 Magika 标为 archive/unknown 但 Stage 2 已提取正文的容器文档在恢复路径被误跳过。
+  let existingQuality: any = null
   if (options.initialStage === 3 && !options.forceReanalyze) {
-    logger.info(
-      LogCategory.ANALYSIS_QUEUE,
-      `[阶段复用] 已处于 stage 3 且非重新分析，复用已有质量数据，跳过 AI 质量评分: ${item.name}`
-    )
     const db = databaseService.db
-    let existingQuality: any = {}
     if (db) {
       existingQuality =
         db
@@ -137,80 +136,92 @@ export async function processLocalAnalysis(
       `
           )
           .get(fileFingerprint) || {}
+    } else {
+      existingQuality = {}
     }
+  }
+  const effectiveExtractedContent =
+    fileInfo.content || (existingQuality?.content ? decompressText(existingQuality.content) || '' : '')
+
+  const skipDecision = shouldSkipQualityScoring({
+    filePath,
+    magikaCategory,
+    extractedContent: effectiveExtractedContent,
+    isMedia
+  })
+  if (skipDecision.skip) {
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      `[质量评分跳过] 非内容型文件跳过 AI 评分 (${skipDecision.reason}): ${item.name}`
+    )
     processResult = {
-      content: fileInfo.content || decompressText(existingQuality.content) || '',
+      content: fileInfo.content,
+      metadata: fileInfo.metadata,
+      qualityScore: null,
+      qualityConfidence: null,
+      qualityReasoning: null,
+      qualityCriteria: null,
+      multimodalContent: undefined,
+      lrc: options.lrc ?? undefined,
+      qualitySkipped: true
+    }
+  } else if (options.initialStage === 3 && !options.forceReanalyze) {
+    // AI 质量评分（stage3）与复用开关无关（复用开关只控制 stage1/2 的 CPU 提取数据）：
+    // 仅当非跳过文件已处于 stage 3 且不是强制重新分析时，复用已有质量数据；否则重新运行 AI 质量评分
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      `[阶段复用] 已处于 stage 3 且非重新分析，复用已有质量数据，跳过 AI 质量评分: ${item.name}`
+    )
+    const cachedQuality = existingQuality || {}
+    processResult = {
+      content: effectiveExtractedContent,
       metadata: (() => {
         if (fileInfo.metadata && Object.keys(fileInfo.metadata).length > 0) return fileInfo.metadata
-        if (!existingQuality.exif) return {}
+        if (!cachedQuality.exif) return {}
         // exif 列是 BLOB（compressText 压缩），需用 decompressJson 解压
-        const parsedExif = decompressJson<Record<string, any>>(existingQuality.exif)
+        const parsedExif = decompressJson<Record<string, any>>(cachedQuality.exif)
         return parsedExif ?? {}
       })(),
-      qualityScore: existingQuality.quality_score ?? null,
-      qualityConfidence: existingQuality.quality_confidence ?? null,
-      qualityReasoning: existingQuality.quality_reasoning ?? undefined,
+      qualityScore: cachedQuality.quality_score ?? null,
+      qualityConfidence: cachedQuality.quality_confidence ?? null,
+      qualityReasoning: cachedQuality.quality_reasoning ?? undefined,
       qualityCriteria: (() => {
-        if (!existingQuality.quality_criteria) return undefined
-        if (typeof existingQuality.quality_criteria === 'string') {
+        if (!cachedQuality.quality_criteria) return undefined
+        if (typeof cachedQuality.quality_criteria === 'string') {
           try {
-            return JSON.parse(existingQuality.quality_criteria)
+            return JSON.parse(cachedQuality.quality_criteria)
           } catch {
             return undefined
           }
         }
-        return existingQuality.quality_criteria
+        return cachedQuality.quality_criteria
       })(),
-      multimodalContent: existingQuality.multimodal_content
-        ? decompressText(existingQuality.multimodal_content) || undefined
+      multimodalContent: cachedQuality.multimodal_content
+        ? decompressText(cachedQuality.multimodal_content) || undefined
         : undefined,
-      lrc: existingQuality.lrc ? decompressText(existingQuality.lrc) || undefined : undefined
+      lrc: cachedQuality.lrc ? decompressText(cachedQuality.lrc) || undefined : undefined
     }
   } else {
-    const skipDecision = shouldSkipQualityScoring({
-      filePath,
-      magikaCategory,
-      extractedContent: fileInfo.content,
-      isMedia
-    })
-    if (skipDecision.skip) {
-      logger.info(
-        LogCategory.ANALYSIS_QUEUE,
-        `[质量评分跳过] 非内容型文件跳过 AI 评分 (${skipDecision.reason}): ${item.name}`
-      )
-      processResult = {
-        content: fileInfo.content,
-        metadata: fileInfo.metadata,
-        qualityScore: null,
-        qualityConfidence: null,
-        qualityReasoning: null,
-        qualityCriteria: null,
-        multimodalContent: undefined,
-        lrc: options.lrc ?? undefined,
-        qualitySkipped: true
-      }
-    } else {
-      processResult = deps.fileProcessor
-        ? await deps.fileProcessor.processFileWithTimeout(
-            fileFingerprint,
-            fileInfo,
-            resolvedThumbnailPath,
-            aiStageTimeoutMs,
-            isSpeedy,
-            options.qualityScorePrompt,
-            options.signal
-          )
-        : {
-            content: fileInfo.content,
-            metadata: fileInfo.metadata,
-            qualityScore: 3,
-            qualityConfidence: 0.5,
-            multimodalContent: undefined,
-            lrc: options.lrc ?? undefined,
-            qualityReasoning: undefined,
-            qualityCriteria: undefined
-          }
-    }
+    processResult = deps.fileProcessor
+      ? await deps.fileProcessor.processFileWithTimeout(
+          fileFingerprint,
+          fileInfo,
+          resolvedThumbnailPath,
+          aiStageTimeoutMs,
+          isSpeedy,
+          options.qualityScorePrompt,
+          options.signal
+        )
+      : {
+          content: fileInfo.content,
+          metadata: fileInfo.metadata,
+          qualityScore: 3,
+          qualityConfidence: 0.5,
+          multimodalContent: undefined,
+          lrc: options.lrc ?? undefined,
+          qualityReasoning: undefined,
+          qualityCriteria: undefined
+        }
   }
   if (!processResult.lrc && options.lrc) {
     processResult.lrc = options.lrc
@@ -283,9 +294,10 @@ export async function processLocalAnalysis(
     directoryContext,
     magikaCategory,
     isSpeedy,
-    // 全面分析额外携带质量评分：驱动「文件质量」维度的确定性映射与媒体 GPS 找补门控。
+    // 全面分析额外携带质量评分：仅驱动「文件质量」维度的确定性映射。
     // 不可评分文件（如 .lnk / 二进制）跳过 Stage 3 后 qualityScore 为 null，此处透传 undefined
-    // 以避免伪造 3 分质量标签；同时护栏 1 保证 isMedia === true 绝不跳过 ⇒ 照片/视频 GPS 找补零回归。
+    // 以避免伪造 3 分质量标签；EXIF GPS 找补已由独立参数 enableGeoLocation（isImage || isVideo）门控，
+    // 彻底与 qualityScore 解耦（照片/视频即便评分超时或双解码失败仍正常找补 GPS，音频/非媒体为 false）。
     processResult.qualityScore ?? undefined,
     options.tagGenerationPrompt,
     options.directoryContextAnchor,
@@ -296,7 +308,8 @@ export async function processLocalAnalysis(
           videoTimelineContext: options.videoTimelineContext,
           hasValidStage3Visual
         }
-      : undefined
+      : undefined,
+    isImage || isVideo
   )
 
   if (dimResult) {

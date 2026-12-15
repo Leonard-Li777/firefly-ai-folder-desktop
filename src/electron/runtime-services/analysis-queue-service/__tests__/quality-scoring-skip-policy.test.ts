@@ -60,10 +60,14 @@ import { PerformanceTimer } from '@firefly/shared'
 import { GENESIS_V1_SCHEMA } from '../../database/database'
 import { FileDao } from '../../database/dao/file-dao'
 import {
+  BINARY_NUL_PLACEHOLDER_PREFIX,
+  hasMeaningfulContent,
+  isBinaryNulPlaceholder,
   NON_SCORABLE_BINARY_EXTS,
   NON_SCORABLE_MAGIKA_GROUPS,
   shouldSkipQualityScoring
 } from '../file-processor/quality-scoring-skip-policy'
+import { compressText } from '../../../utils/text-compressor'
 import { processLocalAnalysis } from '../file-processor/process-local-analysis'
 
 function makeMagika(overrides: Partial<MagikaCategory>): MagikaCategory {
@@ -86,11 +90,14 @@ function makeDb(): Database.Database {
 }
 
 describe('AC-2.1: shouldSkipQualityScoring 组合安全谓词', () => {
-  it('导出预期常量集合', () => {
+  it('导出预期常量集合（.dat / .bin 已移出无条件集合，archive 单独按正文判定）', () => {
     expect(NON_SCORABLE_BINARY_EXTS.has('.lnk')).toBe(true)
     expect(NON_SCORABLE_BINARY_EXTS.has('.exe')).toBe(true)
     expect(NON_SCORABLE_BINARY_EXTS.has('.url')).toBe(true)
-    expect(NON_SCORABLE_MAGIKA_GROUPS).toEqual(new Set(['executable', 'archive', 'inode', 'font']))
+    expect(NON_SCORABLE_BINARY_EXTS.has('.dat')).toBe(false)
+    expect(NON_SCORABLE_BINARY_EXTS.has('.bin')).toBe(false)
+    expect(NON_SCORABLE_MAGIKA_GROUPS).toEqual(new Set(['executable', 'inode', 'font']))
+    expect(BINARY_NUL_PLACEHOLDER_PREFIX).toBe('[Binary File] NUL byte detected')
   })
 
   it('命中跳过：.lnk / 显式二进制扩展名（大小写不敏感）', () => {
@@ -113,8 +120,8 @@ describe('AC-2.1: shouldSkipQualityScoring 组合安全谓词', () => {
     ).toEqual({ skip: true, reason: 'ext:.exe' })
   })
 
-  it('命中跳过：Magika group 为 executable / archive / inode / font', () => {
-    for (const group of ['executable', 'archive', 'inode', 'font'] as const) {
+  it('命中跳过：Magika group 为 executable / inode / font，以及无实质正文的 archive', () => {
+    for (const group of ['executable', 'inode', 'font'] as const) {
       expect(
         shouldSkipQualityScoring({
           filePath: `/tmp/sample_${group}.custom`,
@@ -124,6 +131,75 @@ describe('AC-2.1: shouldSkipQualityScoring 组合安全谓词', () => {
         })
       ).toEqual({ skip: true, reason: `magika_group:${group}` })
     }
+
+    // archive 且无正文 / NUL 占位符 / 纯控制字符噪声 → 跳过
+    for (const extractedContent of [
+      '',
+      null,
+      `${BINARY_NUL_PLACEHOLDER_PREFIX} (skipped extraction)`,
+      '\x00\x01\u200b   \n'
+    ]) {
+      expect(
+        shouldSkipQualityScoring({
+          filePath: '/tmp/bundle.zip',
+          magikaCategory: makeMagika({ group: 'archive', label: 'zip', is_text: false }),
+          extractedContent,
+          isMedia: false
+        })
+      ).toEqual({ skip: true, reason: 'magika_group:archive' })
+    }
+  })
+
+  it('防误杀：文本型 .dat/.bin 与含实质正文的 archive 容器文档（.docx/.epub）均返回 skip: false', () => {
+    // 1. 文本型 .dat 日志（is_text: true 或有可读正文）不跳过
+    expect(
+      shouldSkipQualityScoring({
+        filePath: '/logs/sensor_2026.dat',
+        magikaCategory: makeMagika({ group: 'unknown', label: 'txt', is_text: true }),
+        extractedContent: '2026-12-15 INFO temperature=24.5',
+        isMedia: false
+      })
+    ).toEqual({ skip: false })
+
+    // 2. 含可读正文的 .bin 文件不跳过
+    expect(
+      shouldSkipQualityScoring({
+        filePath: '/notes/export.bin',
+        magikaCategory: makeMagika({ group: 'unknown', label: 'unknown', is_text: false }),
+        extractedContent: '配置摘要：主节点已上线',
+        isMedia: false
+      })
+    ).toEqual({ skip: false })
+
+    // 3. 纯二进制无正文 .dat/.bin 由规则 4 组合判定跳过
+    expect(
+      shouldSkipQualityScoring({
+        filePath: '/cache/blob.dat',
+        magikaCategory: makeMagika({ group: 'unknown', label: 'unknown', is_text: false }),
+        extractedContent: `${BINARY_NUL_PLACEHOLDER_PREFIX}`,
+        isMedia: false
+      })
+    ).toEqual({ skip: true, reason: 'magika_binary_no_content:unknown:unknown' })
+
+    // 4. 被 Magika 标为 archive 但已提取正文的容器文档（如 .docx / .epub）不跳过
+    expect(
+      shouldSkipQualityScoring({
+        filePath: '/docs/report.docx',
+        magikaCategory: makeMagika({ group: 'archive', label: 'zip', is_text: false }),
+        extractedContent: '2026 年度产品路线图与架构评审纪要',
+        isMedia: false
+      })
+    ).toEqual({ skip: false })
+
+    expect(hasMeaningfulContent('待办：买牛奶')).toBe(true)
+    expect(hasMeaningfulContent(`${BINARY_NUL_PLACEHOLDER_PREFIX} (skipped)`)).toBe(false)
+    expect(hasMeaningfulContent('\x00\x01\u200b   ')).toBe(false)
+    expect(isBinaryNulPlaceholder(`\x00\u200b  ${BINARY_NUL_PLACEHOLDER_PREFIX} (skipped)`)).toBe(
+      true
+    )
+    expect(
+      isBinaryNulPlaceholder(`正文日志中提到了 ${BINARY_NUL_PLACEHOLDER_PREFIX} 字样`)
+    ).toBe(false)
   })
 
   it('命中跳过：unknown/application 且 is_text===false 且无正文 / NUL 占位符 / 纯控制字符噪声', () => {
@@ -295,9 +371,11 @@ describe('AC-2.2: processLocalAnalysis 跳过与复用全链路契约', () => {
     expect(quickAnalyzeFile).toHaveBeenCalledTimes(1)
     // 第 11 个参数（索引 10）为 qualityScore，必须为 undefined 而非 3
     expect(quickAnalyzeFile.mock.calls[0][10]).toBeUndefined()
+    // 第 16 个参数（索引 15）为 enableGeoLocation，非媒体必须为 false
+    expect(quickAnalyzeFile.mock.calls[0][15]).toBe(false)
   })
 
-  it('媒体文件绝不跳过评分，且向 Stage 4 透传有效质量分以保留 GPS 找补门控', async () => {
+  it('媒体文件绝不跳过评分，且向 Stage 4 透传有效质量分与独立 enableGeoLocation=true', async () => {
     const processFileWithTimeout = vi.fn(async () => ({
       content: '',
       metadata: { gps: { lat: 31.23, lng: 121.47 } },
@@ -341,14 +419,189 @@ describe('AC-2.2: processLocalAnalysis 跳过与复用全链路契约', () => {
     expect(processFileWithTimeout).toHaveBeenCalledTimes(1)
     expect(processResult.qualityScore).toBe(8)
     expect(quickAnalyzeFile.mock.calls[0][10]).toBe(8)
+    expect(quickAnalyzeFile.mock.calls[0][15]).toBe(true)
   })
 
-  it('initialStage === 3 && !forceReanalyze 复用 quality_score = NULL 记录时不篡改为 3 / 0.5', async () => {
+  it('图片/视频在 Stage 3 评分失败（qualityScore=null）时，Stage 4 仍透传 enableGeoLocation=true；音频透传 false', async () => {
+    const processFileWithTimeout = vi.fn(async () => ({
+      content: '',
+      metadata: { gps: { lat: 31.23, lng: 121.47 } },
+      qualityScore: null,
+      qualityConfidence: null,
+      qualityReasoning: null,
+      qualityCriteria: null,
+      multimodalContent: undefined
+    }))
+
+    // 1. 图片评分失败/超时（qualityScore=null）→ enableGeoLocation=true
+    const imgQuickAnalyze = vi.fn(async () => ({ smartName: '外滩照片', tags: [] }))
+    await processLocalAnalysis(
+      makeQueueItem('broken.heic', '/photos/broken.heic'),
+      'fp-img-fail',
+      {
+        path: '/photos/broken.heic',
+        name: 'broken.heic',
+        type: 'image',
+        size: 102400,
+        content: '',
+        metadata: { gps: { lat: 31.23, lng: 121.47 } }
+      } as any,
+      undefined,
+      '/photos',
+      new PerformanceTimer(),
+      {
+        fileProcessor: { processFileWithTimeout } as any,
+        dimensionAnalyzer: { quickAnalyzeFile: imgQuickAnalyze } as any,
+        errorRecoveryConfig: {} as any
+      },
+      {
+        language: 'zh-CN',
+        directoryContext: null,
+        magikaCategory: makeMagika({ group: 'image', label: 'heic', is_text: false }),
+        isSpeedy: false
+      },
+      vi.fn()
+    )
+    expect(imgQuickAnalyze.mock.calls[0][10]).toBeUndefined()
+    expect(imgQuickAnalyze.mock.calls[0][15]).toBe(true)
+
+    // 2. 视频评分失败/超时（qualityScore=null）→ enableGeoLocation=true
+    const vidQuickAnalyze = vi.fn(async () => ({ smartName: '外滩视频', tags: [] }))
+    await processLocalAnalysis(
+      makeQueueItem('clip.mp4', '/videos/clip.mp4'),
+      'fp-vid-fail',
+      {
+        path: '/videos/clip.mp4',
+        name: 'clip.mp4',
+        type: 'video',
+        size: 512000,
+        content: '',
+        metadata: { gps: { lat: 31.23, lng: 121.47 } }
+      } as any,
+      undefined,
+      '/videos',
+      new PerformanceTimer(),
+      {
+        fileProcessor: { processFileWithTimeout } as any,
+        dimensionAnalyzer: { quickAnalyzeFile: vidQuickAnalyze } as any,
+        errorRecoveryConfig: {} as any
+      },
+      {
+        language: 'zh-CN',
+        directoryContext: null,
+        magikaCategory: makeMagika({ group: 'video', label: 'mp4', is_text: false }),
+        isSpeedy: false
+      },
+      vi.fn()
+    )
+    expect(vidQuickAnalyze.mock.calls[0][10]).toBeUndefined()
+    expect(vidQuickAnalyze.mock.calls[0][15]).toBe(true)
+
+    // 3. 音频文件 → enableGeoLocation=false
+    const audioQuickAnalyze = vi.fn(async () => ({ smartName: '会议录音', tags: [] }))
+    await processLocalAnalysis(
+      makeQueueItem('voice.mp3', '/audio/voice.mp3'),
+      'fp-audio-001',
+      {
+        path: '/audio/voice.mp3',
+        name: 'voice.mp3',
+        type: 'audio',
+        size: 64000,
+        content: '',
+        metadata: {}
+      } as any,
+      undefined,
+      '/audio',
+      new PerformanceTimer(),
+      {
+        fileProcessor: { processFileWithTimeout } as any,
+        dimensionAnalyzer: { quickAnalyzeFile: audioQuickAnalyze } as any,
+        errorRecoveryConfig: {} as any
+      },
+      {
+        language: 'zh-CN',
+        directoryContext: null,
+        magikaCategory: makeMagika({ group: 'audio', label: 'mp3', is_text: false }),
+        isSpeedy: false
+      },
+      vi.fn()
+    )
+    expect(audioQuickAnalyze.mock.calls[0][15]).toBe(false)
+  })
+
+  it('存量已有 quality_score=6 的 .lnk 在 initialStage===3 恢复与 forceReanalyze 重分析两条路径均优先触发跳过并清空为 NULL', async () => {
+    const db = makeDb()
+    try {
+      const fp = 'fp-legacy-lnk-6'
+      db.prepare('INSERT INTO files (file_fingerprint, extension) VALUES (?, ?)').run(fp, '.lnk')
+      db.prepare(
+        `INSERT INTO file_contents (file_fingerprint, quality_score, quality_confidence, quality_reasoning, quality_criteria, analysis_stats)
+         VALUES (?, 6, 0.85, 'legacy fake score', '{"clarity":6}', '{"analysis_stage":3}')`
+      ).run(fp)
+
+      mockDbService.db = db
+
+      for (const forceReanalyze of [false, true]) {
+        mockDbService.updateAnalysisStageAndQuality.mockClear()
+        const processFileWithTimeout = vi.fn()
+        const quickAnalyzeFile = vi.fn(async () => ({ smartName: 'Chrome 快捷方式', tags: [] }))
+
+        const { processResult } = await processLocalAnalysis(
+          makeQueueItem('Chrome.lnk', 'C:\\Desktop\\Chrome.lnk'),
+          fp,
+          {
+            path: 'C:\\Desktop\\Chrome.lnk',
+            name: 'Chrome.lnk',
+            type: 'other',
+            size: 512,
+            content: '',
+            metadata: {}
+          } as any,
+          undefined,
+          'C:\\Desktop',
+          new PerformanceTimer(),
+          {
+            fileProcessor: { processFileWithTimeout } as any,
+            dimensionAnalyzer: { quickAnalyzeFile } as any,
+            errorRecoveryConfig: {} as any
+          },
+          {
+            language: 'zh-CN',
+            directoryContext: null,
+            magikaCategory: makeMagika({ group: 'application', label: 'lnk', is_text: false }),
+            isSpeedy: false,
+            initialStage: 3,
+            forceReanalyze
+          },
+          vi.fn()
+        )
+
+        expect(processFileWithTimeout).not.toHaveBeenCalled()
+        expect(processResult.qualitySkipped).toBe(true)
+        expect(processResult.qualityScore).toBeNull()
+        expect(processResult.qualityConfidence).toBeNull()
+        expect(processResult.qualityReasoning).toBeNull()
+        expect(processResult.qualityCriteria).toBeNull()
+        expect(mockDbService.updateAnalysisStageAndQuality).toHaveBeenCalledWith(fp, 3, {
+          qualityScore: null,
+          qualityConfidence: null,
+          qualityReasoning: null,
+          qualityCriteria: null
+        })
+        expect(quickAnalyzeFile.mock.calls[0][10]).toBeUndefined()
+        expect(quickAnalyzeFile.mock.calls[0][15]).toBe(false)
+      }
+    } finally {
+      db.close()
+    }
+  })
+
+  it('非跳过文件在 initialStage === 3 && !forceReanalyze 复用 quality_score = NULL 记录时不篡改为 3 / 0.5', async () => {
     const db = makeDb()
     try {
       db.prepare('INSERT INTO files (file_fingerprint, extension) VALUES (?, ?)').run(
         'fp-reuse-null',
-        '.lnk'
+        '.txt'
       )
       db.prepare(
         `INSERT INTO file_contents (file_fingerprint, quality_score, quality_confidence, quality_reasoning, quality_criteria)
@@ -358,18 +611,18 @@ describe('AC-2.2: processLocalAnalysis 跳过与复用全链路契约', () => {
       mockDbService.db = db
 
       const processFileWithTimeout = vi.fn()
-      const quickAnalyzeFile = vi.fn(async () => ({ smartName: '复用快捷方式', tags: [] }))
+      const quickAnalyzeFile = vi.fn(async () => ({ smartName: '复用笔记', tags: [] }))
       const timer = new PerformanceTimer()
 
       const { processResult } = await processLocalAnalysis(
-        makeQueueItem('App.lnk', 'C:\\Desktop\\App.lnk'),
+        makeQueueItem('notes.txt', 'C:\\Desktop\\notes.txt'),
         'fp-reuse-null',
         {
-          path: 'C:\\Desktop\\App.lnk',
-          name: 'App.lnk',
-          type: 'other',
+          path: 'C:\\Desktop\\notes.txt',
+          name: 'notes.txt',
+          type: 'text',
           size: 512,
-          content: '',
+          content: '会议纪要正文',
           metadata: {}
         } as any,
         undefined,
@@ -383,7 +636,7 @@ describe('AC-2.2: processLocalAnalysis 跳过与复用全链路契约', () => {
         {
           language: 'zh-CN',
           directoryContext: null,
-          magikaCategory: makeMagika({ group: 'application', label: 'lnk', is_text: false }),
+          magikaCategory: makeMagika({ group: 'text', label: 'txt', is_text: true }),
           isSpeedy: false,
           initialStage: 3,
           forceReanalyze: false
@@ -392,9 +645,65 @@ describe('AC-2.2: processLocalAnalysis 跳过与复用全链路契约', () => {
       )
 
       expect(processFileWithTimeout).not.toHaveBeenCalled()
+      expect(processResult.qualitySkipped).toBeUndefined()
       expect(processResult.qualityScore).toBeNull()
       expect(processResult.qualityConfidence).toBeNull()
       expect(quickAnalyzeFile.mock.calls[0][10]).toBeUndefined()
+    } finally {
+      db.close()
+    }
+  })
+
+  it('Stage 3 恢复时，被标为 archive 且 fileInfo.content 为空但库内已有提取正文的容器文档不被误跳过', async () => {
+    const db = makeDb()
+    try {
+      const fp = 'fp-archive-docx-resume'
+      db.prepare('INSERT INTO files (file_fingerprint, extension) VALUES (?, ?)').run(fp, '.docx')
+      db.prepare(
+        `INSERT INTO file_contents (file_fingerprint, content, quality_score, quality_confidence, analysis_stats)
+         VALUES (?, ?, 8, 0.9, '{"analysis_stage":3}')`
+      ).run(fp, compressText('2026 年度财务审计报告正文内容'))
+
+      mockDbService.db = db
+
+      const processFileWithTimeout = vi.fn()
+      const quickAnalyzeFile = vi.fn(async () => ({ smartName: '财务审计报告', tags: [] }))
+
+      const { processResult } = await processLocalAnalysis(
+        makeQueueItem('audit.docx', 'C:\\Docs\\audit.docx'),
+        fp,
+        {
+          path: 'C:\\Docs\\audit.docx',
+          name: 'audit.docx',
+          type: 'document',
+          size: 4096,
+          content: '',
+          metadata: {}
+        } as any,
+        undefined,
+        'C:\\Docs',
+        new PerformanceTimer(),
+        {
+          fileProcessor: { processFileWithTimeout } as any,
+          dimensionAnalyzer: { quickAnalyzeFile } as any,
+          errorRecoveryConfig: {} as any
+        },
+        {
+          language: 'zh-CN',
+          directoryContext: null,
+          magikaCategory: makeMagika({ group: 'archive', label: 'zip', is_text: false }),
+          isSpeedy: false,
+          initialStage: 3,
+          forceReanalyze: false
+        },
+        vi.fn()
+      )
+
+      expect(processFileWithTimeout).not.toHaveBeenCalled()
+      expect(processResult.qualitySkipped).toBeUndefined()
+      expect(processResult.qualityScore).toBe(8)
+      expect(processResult.qualityConfidence).toBe(0.9)
+      expect(quickAnalyzeFile.mock.calls[0][10]).toBe(8)
     } finally {
       db.close()
     }
