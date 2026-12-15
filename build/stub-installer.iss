@@ -34,7 +34,7 @@
 #define AppName "Firefly AI Folder"
 #define AppVersion "4.0.0"
 #if LowerCase(APP_REGION) == "cn"
-#define AppPublisher "萤核"
+#define AppPublisher "李伦"
 #else
 #define AppPublisher "Firefly"
 #endif
@@ -47,6 +47,10 @@ AppId={{eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d}
 AppName={#SHORTCUT_NAME}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
+VersionInfoCompany={#AppPublisher}
+VersionInfoCopyright=Copyright (C) 2026 {#AppPublisher}
+VersionInfoProductName={#SHORTCUT_NAME}
+VersionInfoDescription={#SHORTCUT_NAME} 安装程序
 DefaultDirName={autopf}\{#AppName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
