@@ -249,11 +249,26 @@ export function createRetagCompletedHandler(filePath: string, fileFingerprint: s
   }
 }
 
-/** 当前是否已安装可用 AI 引擎（唯一事实源，仅信 hasInstalledEngines，移除 backend/model 启发式防止冷启 stopped 被误降 simple）。 */
+/**
+ * 当前是否已安装可用本地生成式 AI 引擎与语言模型（单一事实源）：
+ * - 优先消费 `engineBridgeService.getSnapshot().setupState`（`needs_binary` / `needs_backend` / `needs_model` 均判不可用）；
+ * - 兼容 `hasInstalledEngines === false`；
+ * - 冷启动 `offline`（尚未建连）或 `ready` 保持 `true`，防止冷启 `stopped` 被误降 `simple`。
+ */
 export function getHasInstalledAiEngine(): boolean {
   const aiServiceMode =
     ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE') ?? 'local'
-  return aiServiceMode === 'local' ? engineBridgeService.hasInstalledEngines !== false : true
+  if (aiServiceMode !== 'local') return true
+  if (engineBridgeService?.hasInstalledEngines === false) return false
+  const setupState = engineBridgeService?.getSnapshot?.()?.setupState
+  if (
+    setupState === 'needs_binary' ||
+    setupState === 'needs_backend' ||
+    setupState === 'needs_model'
+  ) {
+    return false
+  }
+  return true
 }
 
 /**

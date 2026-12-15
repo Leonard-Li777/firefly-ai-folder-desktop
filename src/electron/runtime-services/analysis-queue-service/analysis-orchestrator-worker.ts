@@ -45,11 +45,21 @@ function isAbortErrorLike(err: unknown, signal?: AbortSignal): boolean {
   return e.name === 'AbortError' || e.message === 'Aborted'
 }
 
-/** 唯一事实源：仅信 hasInstalledEngines，杜绝冷启 stopped 误降 simple */
+/** 单一事实源：同步核验 hasInstalledEngines 与 setupState（needs_binary/needs_backend/needs_model），杜绝冷启 offline 误降 simple */
 function resolveHasInstalledAiEngine(): boolean {
   const aiServiceMode =
     ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE') ?? 'local'
-  return aiServiceMode === 'local' ? engineBridgeService?.hasInstalledEngines !== false : true
+  if (aiServiceMode !== 'local') return true
+  if (engineBridgeService?.hasInstalledEngines === false) return false
+  const setupState = engineBridgeService?.getSnapshot?.()?.setupState
+  if (
+    setupState === 'needs_binary' ||
+    setupState === 'needs_backend' ||
+    setupState === 'needs_model'
+  ) {
+    return false
+  }
+  return true
 }
 
 export class AnalysisOrchestratorWorker {

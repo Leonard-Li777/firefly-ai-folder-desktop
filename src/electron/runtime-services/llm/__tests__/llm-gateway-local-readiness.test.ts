@@ -47,6 +47,10 @@ vi.mock('electron-conf', () => {
 
 import { engineBridgeService } from '../../engine-bridge/engine-bridge-service'
 import { LlmGatewayService } from '../llm-gateway-service'
+import { subscribeRuntimeContextChange } from '../../system/workspace-runtime-context-bus'
+import { resolveEffectiveAIConfig } from '@firefly/shared'
+import { getHasInstalledAiEngine } from '../../analysis-queue-service/file-processor/stage-shared'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
 describe('LlmGatewayService 本地高级引擎主动就绪门控与 503 自愈', () => {
   let gateway: LlmGatewayService
@@ -176,5 +180,104 @@ describe('LlmGatewayService 本地高级引擎主动就绪门控与 503 自愈',
 
     expect(ensureReadySpy).not.toHaveBeenCalled()
     expect(res.content).toBe('ok')
+  })
+
+  it('setupState 为 needs_model / needs_backend / needs_binary 时，网关判定 not_installed 并使结算模式落回 simple', () => {
+    ;(gateway as any).installationOverride = null
+    gateway.invalidateLocalProbeCache()
+    vi.spyOn(ConfigOrchestrator, 'getInstance').mockReturnValue({
+      getValue: (key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)
+    } as any)
+
+    for (const setupState of ['needs_model', 'needs_backend', 'needs_binary'] as const) {
+      vi.spyOn(engineBridgeService, 'getSnapshot').mockReturnValue({
+        connected: true,
+        port: 38400,
+        setupState,
+        raw: { status: 'stopped' }
+      } as any)
+
+      const snap = gateway.getSnapshot()
+      expect(snap.installation.local).toBe('not_installed')
+      expect(snap.effectiveMode).toBe('disabled')
+      expect(snap.unavailableReason).toBe('NOT_INSTALLED')
+      expect(getHasInstalledAiEngine()).toBe(false)
+
+      const resolved = resolveEffectiveAIConfig(
+        {
+          baseAIConfig: {
+            analysisMode: 'full',
+            enableImageOcr: true,
+            enableAsr: false,
+            enableVideoVisualAnalysis: true,
+            enableOfficeCover: false,
+            enableNsfwPerception: true,
+            enableFacePerception: false,
+            ocrModelSize: 'tiny',
+            videoQuotaMax: 16,
+            videoSoftTokenBudget: 48,
+            videoCutSensitivity: 'medium',
+            videoAsrDurationSec: 0,
+            audioAnalysisDurationSec: 0,
+            reuseBasicAnalysisData: false
+          }
+        } as any,
+        {
+          isGenerativeAiEnabled: snap.effectiveMode !== 'disabled',
+          globalEmbeddingProfile: 'gemma_unified',
+          globalPluginStates: {},
+          libreOfficeInstalled: false,
+          userTier: 'pro',
+          tierReady: true
+        }
+      )
+      expect(resolved.effectiveParams.analysisMode).toBe('simple')
+    }
+  })
+
+  it('冷启 offline 或 ready 态保持 installed，不误降 simple，且 setupState 跃迁触发 runtime context 变更', () => {
+    ;(gateway as any).installationOverride = null
+    gateway.invalidateLocalProbeCache()
+    vi.spyOn(ConfigOrchestrator, 'getInstance').mockReturnValue({
+      getValue: (key: string) => (key === 'AI_SERVICE_MODE' ? 'local' : undefined)
+    } as any)
+
+    let subscribedListener: ((snap: any) => void) | null = null
+    vi.spyOn(engineBridgeService, 'subscribe').mockImplementation((cb: any) => {
+      subscribedListener = cb
+      return () => {}
+    })
+    ;(LlmGatewayService as any).instance = null
+    const freshGateway = LlmGatewayService.getInstance()
+    ;(freshGateway as any).desiredMode = 'local'
+    ;(freshGateway as any).installationOverride = null
+
+    for (const setupState of ['offline', 'ready'] as const) {
+      vi.spyOn(engineBridgeService, 'getSnapshot').mockReturnValue({
+        connected: setupState === 'ready',
+        port: 38400,
+        setupState,
+        raw: setupState === 'ready' ? { status: 'stopped' } : null
+      } as any)
+      const snap = freshGateway.getSnapshot()
+      expect(snap.installation.local).toBe('installed')
+      expect(snap.effectiveMode).toBe('local')
+      expect(getHasInstalledAiEngine()).toBe(true)
+    }
+
+    const reasons: string[] = []
+    const unsub = subscribeRuntimeContextChange(r => reasons.push(r))
+    try {
+      expect(subscribedListener).not.toBeNull()
+      subscribedListener!({
+        connected: true,
+        setupState: 'needs_model',
+        raw: { status: 'stopped' }
+      })
+      subscribedListener!({ connected: true, setupState: 'ready', raw: { status: 'stopped' } })
+      expect(reasons).toContain('generative_engine_setup_changed')
+    } finally {
+      unsub()
+    }
   })
 })

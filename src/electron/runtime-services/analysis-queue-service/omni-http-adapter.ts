@@ -35,6 +35,15 @@ export class OmniHttpAdapter {
   }
 
   hasInstalledEngines(): boolean {
-    return engineBridgeService.hasInstalledEngines !== false
+    if (engineBridgeService.hasInstalledEngines === false) return false
+    const setupState = engineBridgeService.getSnapshot?.()?.setupState
+    if (
+      setupState === 'needs_binary' ||
+      setupState === 'needs_backend' ||
+      setupState === 'needs_model'
+    ) {
+      return false
+    }
+    return true
   }
 }
