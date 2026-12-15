@@ -298,30 +298,45 @@ export function synthesizeVideoCoreNameFromTags(displayNames: string[], language
   if (cleaned.length === 0) return ''
 
   const langLower = (language || 'zh-CN').toLowerCase()
-  const isCjk =
-    langLower.startsWith('zh') || langLower.startsWith('ja') || langLower.startsWith('ko')
-  const separator = isCjk ? '' : ' '
-  const maxCodePoints = isCjk ? 14 : 48
+  const isNoSpaceCjk = langLower.startsWith('zh') || langLower.startsWith('ja')
+  const maxCodePoints = isNoSpaceCjk ? 14 : 48
 
-  const picked: string[] = []
+  let acc = ''
+  let picked = 0
   let currentLen = 0
 
   for (const tag of cleaned) {
-    if (picked.length >= 2) break
-    const tagLen = Array.from(tag).length
-    const addedLen = picked.length === 0 ? tagLen : separator.length + tagLen
-    if (currentLen + addedLen <= maxCodePoints) {
-      picked.push(tag)
-      currentLen += addedLen
-    } else if (picked.length === 0) {
-      // 首个标签即超长：整标签不腰斩，放弃该过长词继续看下一候选
+    if (picked >= 2) break
+    const tagChars = Array.from(tag)
+    const tagLen = tagChars.length
+    if (picked === 0) {
+      if (tagLen <= maxCodePoints) {
+        acc = tag
+        picked = 1
+        currentLen = tagLen
+      }
       continue
-    } else {
-      break
+    }
+
+    // CJK 语种已有首标签时，跳过仅 1 个字符的孤立单字作第二拼接词（与 Rust av_salience_router 同口径）
+    if (isNoSpaceCjk && tagLen === 1) {
+      continue
+    }
+
+    const lastChar = acc.slice(-1)
+    const firstChar = tagChars[0] || ''
+    const needsBoundarySpace =
+      !isNoSpaceCjk || /[A-Za-z0-9]/.test(lastChar) || /[A-Za-z0-9]/.test(firstChar)
+    const sep = needsBoundarySpace ? ' ' : ''
+    const addedLen = sep.length + tagLen
+    if (currentLen + addedLen <= maxCodePoints) {
+      acc += sep + tag
+      picked += 1
+      currentLen += addedLen
     }
   }
 
-  return picked.join(separator)
+  return acc
 }
 
 function formatTimestampSec(sec: number): string {
