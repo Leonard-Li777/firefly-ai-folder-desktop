@@ -107,6 +107,9 @@ export class ConfigOrchestrator extends EventEmitter {
   /** 注册 ConfigDbManager 实例，替代动态 require */
   static registerConfigDbManager(mgr: ConfigDbManager): void {
     ConfigOrchestrator.configDbManager = mgr
+    if (ConfigOrchestrator.instance) {
+      ConfigOrchestrator.instance.preDbSystemConfigCache = null
+    }
   }
 
   private rendererStore: Conf<AppConfig>
@@ -319,11 +322,10 @@ export class ConfigOrchestrator extends EventEmitter {
           ? (mgr.getAppValue(key) as T)
           : (mgr.getSystemValue(key) as T)
         if (val !== undefined) return val
-      }
-      // 无库态/未登录态（数据库门控未放行，ConfigDbManager 尚未注册或尚未完成落库）下，
-      // 直接只读本地预置 system-config_<lang>.json 提供 LATEST_NEWS / NEXT_VERSION，
-      // 避免生产包登录前顶部最新消息退化为空数组并显示硬编码兜底文案。
-      if (key === 'LATEST_NEWS' || key === 'NEXT_VERSION') {
+      } else if (key === 'LATEST_NEWS' || key === 'NEXT_VERSION') {
+        // 无库态/未登录态（数据库门控未放行，ConfigDbManager 尚未注册）下，
+        // 直接只读本地预置 system-config_<lang>.json 提供 LATEST_NEWS / NEXT_VERSION，
+        // 避免生产包登录前顶部最新消息退化为空数组并显示硬编码兜底文案。
         const preDbVal = this.getPreDbSystemConfigValue<T>(key)
         if (preDbVal !== undefined) return preDbVal
       }
@@ -336,23 +338,73 @@ export class ConfigOrchestrator extends EventEmitter {
   }
 
   /**
-   * 无库态（ConfigDbManager 未就绪）按当前语言只读加载本地预置 system-config_<lang>.json
+   * 无库态（ConfigDbManager 未注册）按当前语言只读加载本地预置 system-config_<lang>.json
    * 仅服务于公开展示项 LATEST_NEWS / NEXT_VERSION，按语种内存缓存，切换 DEFAULT_LANGUAGE 时自动重读。
    */
   private getPreDbSystemConfigValue<T>(key: 'LATEST_NEWS' | 'NEXT_VERSION'): T | undefined {
-    const rawLang = this.cachedFlatValues.get('DEFAULT_LANGUAGE')
-    const trimmedLang = typeof rawLang === 'string' ? rawLang.trim() : ''
-    const language = /^[A-Za-z0-9-]+$/.test(trimmedLang) ? trimmedLang : 'zh-CN'
+    const rawLang = this.getValue<string>('DEFAULT_LANGUAGE')
+    const normalizedLang = typeof rawLang === 'string' ? rawLang.trim().replace(/_/g, '-') : ''
+    const isValidLang = /^[A-Za-z0-9-]{2,32}$/.test(normalizedLang)
+    const cacheKey = isValidLang ? normalizedLang : 'zh-CN'
 
-    if (!this.preDbSystemConfigCache || this.preDbSystemConfigCache.language !== language) {
-      this.preDbSystemConfigCache = this.loadPreDbSystemConfigForLanguage(language)
+    if (!this.preDbSystemConfigCache || this.preDbSystemConfigCache.language !== cacheKey) {
+      if (normalizedLang && !isValidLang) {
+        logger.warn(
+          LogCategory.CONFIG,
+          `[ConfigOrchestrator] 无库态语种标识非法 (${rawLang})，回退至 zh-CN`
+        )
+      }
+      this.preDbSystemConfigCache = this.loadPreDbSystemConfigForLanguage(cacheKey)
     }
 
     const value =
       key === 'LATEST_NEWS'
         ? this.preDbSystemConfigCache.latestNews
         : this.preDbSystemConfigCache.nextVersion
-    return value as T | undefined
+    return (value !== undefined ? structuredClone(value) : undefined) as T | undefined
+  }
+
+  private buildPreDbCandidateFiles(language: string): string[] {
+    const canonicalByLower: Record<string, string> = {
+      'zh-cn': 'zh-CN',
+      'en-us': 'en-US',
+      'ja-jp': 'ja-JP',
+      'ko-kr': 'ko-KR',
+      'de-de': 'de-DE',
+      'fr-fr': 'fr-FR',
+      'es-es': 'es-ES',
+      'pt-pt': 'pt-PT',
+      'ru-ru': 'ru-RU',
+      'ar-eg': 'ar-EG'
+    }
+    const baseLangFallback: Record<string, string> = {
+      zh: 'zh-CN',
+      en: 'en-US',
+      ja: 'ja-JP',
+      ko: 'ko-KR',
+      de: 'de-DE',
+      fr: 'fr-FR',
+      es: 'es-ES',
+      pt: 'pt-PT',
+      ru: 'ru-RU',
+      ar: 'ar-EG'
+    }
+
+    const lower = language.toLowerCase()
+    const base = lower.split('-')[0]
+    const candidates: string[] = []
+    const pushUnique = (langTag: string | undefined) => {
+      if (!langTag) return
+      const fileName = `system-config_${langTag}.json`
+      if (!candidates.includes(fileName)) {
+        candidates.push(fileName)
+      }
+    }
+
+    pushUnique(canonicalByLower[lower] || language)
+    pushUnique(baseLangFallback[base])
+    pushUnique('zh-CN')
+    return candidates
   }
 
   private loadPreDbSystemConfigForLanguage(language: string): {
@@ -360,28 +412,58 @@ export class ConfigOrchestrator extends EventEmitter {
     latestNews?: unknown
     nextVersion?: unknown
   } {
-    const candidateFiles =
-      language === 'zh-CN'
-        ? ['system-config_zh-CN.json']
-        : [`system-config_${language}.json`, 'system-config_zh-CN.json']
+    const candidateFiles = this.buildPreDbCandidateFiles(language)
+    const missingPaths: string[] = []
 
-    let lastMissingPath = ''
-    for (const fileName of candidateFiles) {
-      const filePath = ResourceLocator.resolveConfig(fileName)
+    for (let idx = 0; idx < candidateFiles.length; idx++) {
+      const fileName = candidateFiles[idx]
+      let filePath = fileName
       try {
+        filePath = ResourceLocator.resolveConfig(fileName)
         const raw = fs.readFileSync(filePath, 'utf-8')
-        const parsed = JSON.parse(raw) as { latestNews?: unknown; nextVersion?: unknown }
-        return {
-          language,
-          latestNews: Array.isArray(parsed?.latestNews) ? parsed.latestNews : undefined,
-          nextVersion:
-            parsed?.nextVersion && typeof parsed.nextVersion === 'object'
-              ? parsed.nextVersion
-              : undefined
+        const parsed: unknown = JSON.parse(raw)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态本地预置配置结构非法，非 JSON 对象 (${filePath})`
+          )
+          continue
         }
-      } catch (err: any) {
-        if (err?.code === 'ENOENT') {
-          lastMissingPath = filePath
+
+        const record = parsed as Record<string, unknown>
+        const latestNews = Array.isArray(record.latestNews) ? record.latestNews : undefined
+        if (record.latestNews !== undefined && latestNews === undefined) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态本地预置配置 latestNews 非数组，已忽略 (${filePath})`
+          )
+        }
+
+        const nextVersion =
+          record.nextVersion &&
+          typeof record.nextVersion === 'object' &&
+          !Array.isArray(record.nextVersion)
+            ? record.nextVersion
+            : undefined
+        if (record.nextVersion !== undefined && nextVersion === undefined) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态本地预置配置 nextVersion 非对象，已忽略 (${filePath})`
+          )
+        }
+
+        if (idx > 0 && missingPaths.length > 0) {
+          logger.warn(
+            LogCategory.CONFIG,
+            `[ConfigOrchestrator] 无库态目标语种预置配置缺失 (lang=${language})，已回退至 ${fileName}`
+          )
+        }
+
+        return { language, latestNews, nextVersion }
+      } catch (err: unknown) {
+        const errno = err as NodeJS.ErrnoException
+        if (errno?.code === 'ENOENT') {
+          missingPaths.push(filePath)
           continue
         }
         logger.warn(
@@ -389,14 +471,14 @@ export class ConfigOrchestrator extends EventEmitter {
           `[ConfigOrchestrator] 无库态读取本地预置配置失败 (${filePath}):`,
           err
         )
-        return { language }
+        continue
       }
     }
 
-    if (lastMissingPath) {
+    if (missingPaths.length > 0) {
       logger.warn(
         LogCategory.CONFIG,
-        `[ConfigOrchestrator] 无库态未找到本地预置配置文件 (lang=${language}, lastTried=${lastMissingPath})`
+        `[ConfigOrchestrator] 无库态未找到本地预置配置文件 (lang=${language}, lastTried=${missingPaths[missingPaths.length - 1]})`
       )
     }
     return { language }
