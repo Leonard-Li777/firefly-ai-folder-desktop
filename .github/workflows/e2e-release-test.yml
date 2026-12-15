@@ -165,7 +165,8 @@ jobs:
           INPUT_OLD_WIN_EXE_NAME: ${{ inputs.old_win_exe_name }}
           INPUT_OFFLINE_BUNDLE_URL: ${{ inputs.offline_bundle_url }}
         with:
-          github-token: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.GITHUB_TOKEN }}
+          # 查询 draft: true 候选 Release 需要对 firefly-ai-folder-desktop 具备 contents:write 权限的 Token
+          github-token: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
           script: |
             const targetTag = (process.env.INPUT_TAG_NAME || context.payload.inputs?.tag_name || '').trim();
             const region = (process.env.INPUT_REGION || context.payload.inputs?.region || 'cn').trim().toLowerCase();
