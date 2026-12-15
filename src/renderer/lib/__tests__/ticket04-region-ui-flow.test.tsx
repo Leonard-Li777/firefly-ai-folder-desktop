@@ -4,7 +4,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
-import { logger } from '@firefly/shared'
+import { LogCategory, logger } from '@firefly/shared'
 
 import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../app-region'
 import {
