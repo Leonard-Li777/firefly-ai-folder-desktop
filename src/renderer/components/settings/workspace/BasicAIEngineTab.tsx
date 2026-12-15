@@ -140,6 +140,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   onConfigSaved,
   resolvedFields,
   hasBoundWorkflow = false,
+  isGenerativeAiEnabled,
   onFixAction,
   onNavigateTab,
   highlightedFieldKey,
@@ -216,8 +217,11 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
     toast.success(t('已恢复当前场景的基础引擎推荐参数'))
   }
 
-  // 高级AI引擎是否开启
-  const isAdvancedAiEnabled = (config?.aiServiceMode ?? 'local') !== 'disabled'
+  // 高级AI引擎是否开启（优先对齐主进程运行态快照与三态仲裁结果，避免未配置生成式引擎时仍误选全面分析、违背最终结算值）
+  const isAdvancedAiEnabled =
+    isGenerativeAiEnabled ??
+    (resolvedFields?.analysisMode?.degradationReason !== 'generative_ai_disabled' &&
+      (config?.aiServiceMode ?? 'local') !== 'disabled')
   const analysisMode = isAdvancedAiEnabled ? effectiveParams.analysisMode : 'simple'
 
   // 全局插件中心底座模块与活跃状态（SSOT：优先从插件中心读取当前激活的 base_embedding 模块）

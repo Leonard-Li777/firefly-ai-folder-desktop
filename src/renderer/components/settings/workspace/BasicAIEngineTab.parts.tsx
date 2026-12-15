@@ -70,6 +70,8 @@ export interface BasicAIEngineTabProps {
     import('../../../lib/workspace-policy/workspace-ai-client').ResolvedTriStateField
   >
   hasBoundWorkflow?: boolean
+  /** 主进程运行态快照的生成式引擎可用态（与配置审计页「最终结算值」保持单一事实源） */
+  isGenerativeAiEnabled?: boolean
   onFixAction?: (
     action: import('../../../lib/workspace-policy/workspace-ai-client').DegradationFixAction,
     pluginId?: string
