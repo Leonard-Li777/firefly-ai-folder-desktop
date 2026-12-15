@@ -10,13 +10,20 @@ import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../
 import {
   computeStartupGateFlags,
   deriveAuthGateProps,
+  HYDRATION_TIMEOUT_DEFAULT_MS,
+  HYDRATION_TIMEOUT_RUNNING_MS,
+  nextHydrationFailedReason,
   probeRegionWithTimeout,
   reduceAuthGateSession,
   resolveGateRoutingDecision,
+  resolveHydrationTimeoutMs,
+  shouldAutoRecoverHydrationFailure,
   shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS,
-  type AuthGateSession
+  type AuthGateAction,
+  type AuthGateSession,
+  type HydrationFailedReason
 } from '../region-startup-gate'
 import {
   buildOfflineBundleDownloadUrl,
@@ -1147,6 +1154,485 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         expect(onLoginSuccess).toHaveBeenCalledTimes(1)
         expect(onOpenChange).toHaveBeenCalledWith(false)
       } finally {
+        vi.useRealTimers()
+      }
+    })
+  })
+
+  describe('9. V4.1.3 AC-9: 渲染层冷启动水合超时拆分（10s/60s）与仅限超时态的就绪自愈', () => {
+    it('resolveHydrationTimeoutMs：已水合且已确权/激活的 running 态返回 60_000，其余场景严格返回 10_000', () => {
+      expect(
+        resolveHydrationTimeoutMs({
+          regionStateHydrated: true,
+          regionConfirmed: true,
+          activationEstablished: true,
+          startupPhase: 'running'
+        })
+      ).toBe(HYDRATION_TIMEOUT_RUNNING_MS)
+      expect(HYDRATION_TIMEOUT_RUNNING_MS).toBe(60_000)
+      expect(HYDRATION_TIMEOUT_DEFAULT_MS).toBe(10_000)
+
+      // IPC 未水合：即便处于 running 态也必须维持 10s fail-closed
+      expect(
+        resolveHydrationTimeoutMs({
+          regionStateHydrated: false,
+          regionConfirmed: true,
+          activationEstablished: true,
+          startupPhase: 'running'
+        })
+      ).toBe(10_000)
+
+      // 未确权或未激活：维持 10s
+      expect(
+        resolveHydrationTimeoutMs({
+          regionStateHydrated: true,
+          regionConfirmed: false,
+          activationEstablished: true,
+          startupPhase: 'running'
+        })
+      ).toBe(10_000)
+      expect(
+        resolveHydrationTimeoutMs({
+          regionStateHydrated: true,
+          regionConfirmed: true,
+          activationEstablished: false,
+          startupPhase: 'running'
+        })
+      ).toBe(10_000)
+
+      // 非 running 态（idle / ready / degraded）：维持 10s
+      for (const phase of ['idle', 'ready', 'degraded', '']) {
+        expect(
+          resolveHydrationTimeoutMs({
+            regionStateHydrated: true,
+            regionConfirmed: true,
+            activationEstablished: true,
+            startupPhase: phase
+          })
+        ).toBe(10_000)
+      }
+    })
+
+    it('nextHydrationFailedReason & shouldAutoRecoverHydrationFailure：error 单向锁定，仅 timeout 态允许就绪自愈', () => {
+      // 纯超时 -> 允许自愈 -> reset 归零
+      const afterTimeout = nextHydrationFailedReason('none', 'timeout')
+      expect(afterTimeout).toBe('timeout')
+      expect(
+        shouldAutoRecoverHydrationFailure({
+          hydrationFailed: true,
+          reason: afterTimeout,
+          startupGateHydrated: true
+        })
+      ).toBe(true)
+      expect(
+        shouldAutoRecoverHydrationFailure({
+          hydrationFailed: true,
+          reason: afterTimeout,
+          startupGateHydrated: false
+        })
+      ).toBe(false)
+      expect(nextHydrationFailedReason(afterTimeout, 'reset')).toBe('none')
+
+      // 先 error 再 timeout：绝不降级，绝不自愈
+      const afterError = nextHydrationFailedReason('none', 'error')
+      expect(afterError).toBe('error')
+      const afterLateTimeout = nextHydrationFailedReason(afterError, 'timeout')
+      expect(afterLateTimeout).toBe('error')
+      expect(
+        shouldAutoRecoverHydrationFailure({
+          hydrationFailed: true,
+          reason: afterLateTimeout,
+          startupGateHydrated: true
+        })
+      ).toBe(false)
+
+      // 先 timeout 再 error：单向升级锁定为 error，绝不自愈
+      const upgradedToError = nextHydrationFailedReason('timeout', 'error')
+      expect(upgradedToError).toBe('error')
+      expect(
+        shouldAutoRecoverHydrationFailure({
+          hydrationFailed: true,
+          reason: upgradedToError,
+          startupGateHydrated: true
+        })
+      ).toBe(false)
+
+      // 人工重试 reset 后允许从头记录
+      expect(nextHydrationFailedReason('error', 'reset')).toBe('none')
+    })
+
+    it('冷启动 10s~60s 等待 running -> ready 期间不误报超时，进入 ready 后立即 teardown 且不再新挂 10s 定时器', () => {
+      vi.useFakeTimers()
+      const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      try {
+        interface HarnessProps {
+          regionState: AppRegionStateSnapshot
+          onDispatch?: (action: AuthGateAction) => void
+          exposeErrorTrigger?: (trigger: () => void) => void
+          exposeResetTrigger?: (trigger: () => void) => void
+        }
+
+        const HydrationHarness: React.FC<HarnessProps> = ({
+          regionState,
+          onDispatch,
+          exposeErrorTrigger,
+          exposeResetTrigger
+        }) => {
+          const [hydrationFailed, setHydrationFailed] = React.useState(false)
+          const hydrationFailedRef = React.useRef(hydrationFailed)
+          hydrationFailedRef.current = hydrationFailed
+          const hydrationFailedReasonRef = React.useRef<HydrationFailedReason>('none')
+          const [hydrationAttempt] = React.useState(1)
+          const hydrationAttemptRef = React.useRef(hydrationAttempt)
+          hydrationAttemptRef.current = hydrationAttempt
+          const isMountedRef = React.useRef(true)
+          const [authSession, setAuthSession] = React.useState<AuthGateSession>({
+            mode: 'mandatory',
+            phase: 'editing',
+            reason: 'has_workspace',
+            view: 'online'
+          })
+
+          const gateFlags = computeStartupGateFlags({
+            hasDeterminedPhase: true,
+            regionStateHydrated: regionState.hydrated,
+            workspaceDirsHydrated: true,
+            licenseStatusHydrated: true,
+            hydrationFailed,
+            regionConfirmed: regionState.confirmed,
+            activationEstablished: regionState.activationEstablished,
+            offlineLicenseEvidence: false,
+            mountedDbRegion: regionState.mountedDbRegion,
+            startupPhase: regionState.startupPhase,
+            startupDegraded: regionState.startupDegraded,
+            hasWorkspaceDirectories: true,
+            isAuthenticatedBound: true,
+            licenseStatus: 'AUTHORIZED',
+            licenseSource: 'online'
+          })
+          const startupGateHydratedRef = React.useRef(gateFlags.startupGateHydrated)
+          startupGateHydratedRef.current = gateFlags.startupGateHydrated
+
+          const dispatchAuthGate = React.useCallback(
+            (action: AuthGateAction) => {
+              onDispatch?.(action)
+              setAuthSession(prev =>
+                reduceAuthGateSession(prev, action, {
+                  hydrationFailed: hydrationFailedRef.current
+                })
+              )
+            },
+            [onDispatch]
+          )
+
+          React.useEffect(() => {
+            isMountedRef.current = true
+            return () => {
+              isMountedRef.current = false
+            }
+          }, [])
+
+          React.useEffect(() => {
+            exposeErrorTrigger?.(() => {
+              hydrationFailedReasonRef.current = nextHydrationFailedReason(
+                hydrationFailedReasonRef.current,
+                'error'
+              )
+              hydrationFailedRef.current = true
+              setHydrationFailed(true)
+            })
+          }, [exposeErrorTrigger])
+
+          React.useEffect(() => {
+            exposeResetTrigger?.(() => {
+              hydrationFailedReasonRef.current = nextHydrationFailedReason(
+                hydrationFailedReasonRef.current,
+                'reset'
+              )
+              hydrationFailedRef.current = false
+              setHydrationFailed(false)
+            })
+          }, [exposeResetTrigger])
+
+          React.useEffect(() => {
+            if (gateFlags.startupGateHydrated || hydrationFailed) {
+              return
+            }
+            const timeoutMs = resolveHydrationTimeoutMs({
+              regionStateHydrated: regionState.hydrated,
+              regionConfirmed: regionState.confirmed,
+              activationEstablished: regionState.activationEstablished,
+              startupPhase: regionState.startupPhase
+            })
+            const attemptAtStart = hydrationAttempt
+            const timer = window.setTimeout(() => {
+              if (
+                isMountedRef.current &&
+                hydrationAttemptRef.current === attemptAtStart &&
+                !startupGateHydratedRef.current &&
+                !hydrationFailedRef.current
+              ) {
+                logger.warn(
+                  LogCategory.RENDERER,
+                  `[App] 冷启动水合超时 (startupPhase=${regionState.startupPhase ?? 'unknown'}, timeoutMs=${timeoutMs})`
+                )
+                hydrationFailedReasonRef.current = nextHydrationFailedReason(
+                  hydrationFailedReasonRef.current,
+                  'timeout'
+                )
+                hydrationFailedRef.current = true
+                setHydrationFailed(true)
+              }
+            }, timeoutMs)
+            return () => window.clearTimeout(timer)
+          }, [
+            gateFlags.startupGateHydrated,
+            hydrationAttempt,
+            hydrationFailed,
+            regionState.activationEstablished,
+            regionState.confirmed,
+            regionState.hydrated,
+            regionState.startupPhase
+          ])
+
+          React.useEffect(() => {
+            if (
+              shouldAutoRecoverHydrationFailure({
+                hydrationFailed,
+                reason: hydrationFailedReasonRef.current,
+                startupGateHydrated: gateFlags.startupGateHydrated
+              })
+            ) {
+              hydrationFailedReasonRef.current = nextHydrationFailedReason(
+                hydrationFailedReasonRef.current,
+                'reset'
+              )
+              hydrationFailedRef.current = false
+              setHydrationFailed(false)
+              dispatchAuthGate({ type: 'HYDRATION_RETRY' })
+            }
+          }, [dispatchAuthGate, gateFlags.startupGateHydrated, hydrationFailed])
+
+          return (
+            <div>
+              <span data-testid="hydration-failed">{String(hydrationFailed)}</span>
+              <span data-testid="hydration-hydrated">{String(gateFlags.startupGateHydrated)}</span>
+              <span data-testid="auth-mode">{authSession.mode}</span>
+            </div>
+          )
+        }
+
+        // 场景 1：26.8s 慢冷启动（running -> ready）在 10s~60s 期间不误报超时，就绪后立即 teardown
+        const runningState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'running',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+        const readyState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'ready',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+
+        const { rerender, unmount } = render(<HydrationHarness regionState={runningState} />)
+        act(() => {
+          vi.advanceTimersByTime(10_500)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+
+        act(() => {
+          vi.advanceTimersByTime(16_300) // 累计 26.8s
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+
+        // 主进程广播 ready，startupGateHydrated 变为 true 并立即 teardown
+        rerender(<HydrationHarness regionState={readyState} />)
+        expect(screen.getByTestId('hydration-hydrated').textContent).toBe('true')
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+
+        // 继续推进 60s，绝不再新挂 10s 定时器或触发超时
+        act(() => {
+          vi.advanceTimersByTime(60_000)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        expect(warnSpy).not.toHaveBeenCalled()
+        unmount()
+
+        // 场景 2：极端慢启动超过 60s 触发纯超时，随后 ready 到达自动恢复并派发 HYDRATION_RETRY
+        const dispatchSpy = vi.fn()
+        const view2 = render(
+          <HydrationHarness regionState={runningState} onDispatch={dispatchSpy} />
+        )
+        act(() => {
+          vi.advanceTimersByTime(59_999)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+
+        act(() => {
+          vi.advanceTimersByTime(1)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        expect(warnSpy).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.stringContaining('startupPhase=running')
+        )
+        expect(warnSpy).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.stringContaining('timeoutMs=60000')
+        )
+
+        // 随后广播 ready，自动恢复进入主界面
+        view2.rerender(<HydrationHarness regionState={readyState} onDispatch={dispatchSpy} />)
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        expect(screen.getByTestId('auth-mode').textContent).toBe('idle')
+        expect(dispatchSpy).toHaveBeenCalledWith({ type: 'HYDRATION_RETRY' })
+        view2.unmount()
+
+        // 场景 3：极端慢启动超过 60s 触发纯超时，随后 degraded 到达同样使 startupGateHydrated=true 并自动恢复
+        const degradedState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'degraded',
+          startupDegraded: true,
+          mountedDbRegion: null,
+          accountLinked: true
+        })
+        const dispatchSpyDegraded = vi.fn()
+        const view3 = render(
+          <HydrationHarness regionState={runningState} onDispatch={dispatchSpyDegraded} />
+        )
+        act(() => {
+          vi.advanceTimersByTime(60_000)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        view3.rerender(
+          <HydrationHarness regionState={degradedState} onDispatch={dispatchSpyDegraded} />
+        )
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        expect(dispatchSpyDegraded).toHaveBeenCalledWith({ type: 'HYDRATION_RETRY' })
+        view3.unmount()
+
+        // 场景 4：先 timeout 再发生真实 error -> error 单向锁定，随后 ready 到达绝不清除错误页
+        let triggerError: (() => void) | null = null
+        const dispatchSpyLocked = vi.fn()
+        const view4 = render(
+          <HydrationHarness
+            regionState={runningState}
+            onDispatch={dispatchSpyLocked}
+            exposeErrorTrigger={fn => {
+              triggerError = fn
+            }}
+          />
+        )
+        act(() => {
+          vi.advanceTimersByTime(60_000)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        act(() => {
+          triggerError?.()
+        })
+        view4.rerender(<HydrationHarness regionState={readyState} onDispatch={dispatchSpyLocked} />)
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        expect(dispatchSpyLocked).not.toHaveBeenCalled()
+        view4.unmount()
+
+        // 场景 5：先发生真实 error 再推进 60s -> error 单向锁定，随后 ready 到达绝不清除错误页
+        let triggerErrorFirst: (() => void) | null = null
+        const dispatchSpyErrorFirst = vi.fn()
+        const view5 = render(
+          <HydrationHarness
+            regionState={runningState}
+            onDispatch={dispatchSpyErrorFirst}
+            exposeErrorTrigger={fn => {
+              triggerErrorFirst = fn
+            }}
+          />
+        )
+        act(() => {
+          triggerErrorFirst?.()
+        })
+        act(() => {
+          vi.advanceTimersByTime(60_000)
+        })
+        view5.rerender(
+          <HydrationHarness regionState={readyState} onDispatch={dispatchSpyErrorFirst} />
+        )
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        expect(dispatchSpyErrorFirst).not.toHaveBeenCalled()
+        view5.unmount()
+
+        // 场景 6：IPC 未水合时严格维持 10s fail-closed
+        const unhydratedState = createRegionState({
+          hydrated: false,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'idle'
+        })
+        const view6 = render(<HydrationHarness regionState={unhydratedState} />)
+        act(() => {
+          vi.advanceTimersByTime(9_999)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        act(() => {
+          vi.advanceTimersByTime(1)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        view6.unmount()
+
+        // 场景 7：前 5s 未水合（10s 档）-> 第 5s 进入 running（60s 档）时清理旧 10s 定时器，11s 不误报
+        const view7 = render(<HydrationHarness regionState={unhydratedState} />)
+        act(() => {
+          vi.advanceTimersByTime(5_000)
+        })
+        view7.rerender(<HydrationHarness regionState={runningState} />)
+        act(() => {
+          vi.advanceTimersByTime(6_000) // 累计 11s
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        view7.unmount()
+
+        // 场景 8：error -> 人工重试 reset -> 再次纯超时 -> ready 到达可正常自愈
+        let triggerErr8: (() => void) | null = null
+        let triggerReset8: (() => void) | null = null
+        const dispatchSpy8 = vi.fn()
+        const view8 = render(
+          <HydrationHarness
+            regionState={runningState}
+            onDispatch={dispatchSpy8}
+            exposeErrorTrigger={fn => {
+              triggerErr8 = fn
+            }}
+            exposeResetTrigger={fn => {
+              triggerReset8 = fn
+            }}
+          />
+        )
+        act(() => {
+          triggerErr8?.()
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        act(() => {
+          triggerReset8?.()
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        act(() => {
+          vi.advanceTimersByTime(60_000)
+        })
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        view8.rerender(<HydrationHarness regionState={readyState} onDispatch={dispatchSpy8} />)
+        expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        expect(dispatchSpy8).toHaveBeenCalledTimes(1)
+        expect(dispatchSpy8).toHaveBeenCalledWith({ type: 'HYDRATION_RETRY' })
+        view8.unmount()
+      } finally {
+        warnSpy.mockRestore()
         vi.useRealTimers()
       }
     })
