@@ -257,10 +257,12 @@ export class LlmGatewayService implements ILlmGatewayService {
   private statusPushWired = false
   /** 最近一次映射出的本地底座运行态（仅真实跃迁时递增 contextEpoch） */
   private lastLocalRuntime: GenerativeEngineRuntimeState['local'] | null = null
+  /** 最近一次观测到的引擎桥接 setupState（用于模型/后端安装态跃迁时实时刷新 WorkspaceRuntimeContext） */
+  private lastLocalSetupState: EngineBridgeSnapshot['setupState'] | null = null
 
   /**
    * 接线状态推送源（构造期调用一次）：
-   * 1. 订阅引擎桥接快照广播：本地底座真实运行态跃迁时推送网关快照，
+   * 1. 订阅引擎桥接快照广播：本地底座真实运行态或 setupState 跃迁时推送网关快照，
    *    并 emit 运行时上下文变更（供 WorkspaceRuntimeContextService 重算生效模式）；
    * 2. 订阅运行时上下文总线的模块态变更（module_*）：CPU 安装探测缓存失效并推送。
    */
@@ -270,10 +272,18 @@ export class LlmGatewayService implements ILlmGatewayService {
     try {
       engineBridgeService.subscribe(snapshot => {
         const mapped = this.mapBridgeSnapshotToLocalRuntime(snapshot)
-        if (mapped !== this.lastLocalRuntime) {
+        const nextSetupState = snapshot.setupState ?? null
+        const runtimeChanged = mapped !== this.lastLocalRuntime
+        const setupChanged = nextSetupState !== this.lastLocalSetupState
+        if (runtimeChanged || setupChanged) {
           this.lastLocalRuntime = mapped
-          this.notifySnapshotChanged('engine_bridge_status_changed')
-          emitRuntimeContextChange('generative_engine_runtime_changed')
+          this.lastLocalSetupState = nextSetupState
+          this.notifySnapshotChanged(
+            setupChanged ? 'engine_bridge_setup_changed' : 'engine_bridge_status_changed'
+          )
+          emitRuntimeContextChange(
+            setupChanged ? 'generative_engine_setup_changed' : 'generative_engine_runtime_changed'
+          )
         }
       })
     } catch (err) {
@@ -560,6 +570,19 @@ export class LlmGatewayService implements ILlmGatewayService {
     if (this.installationOverride?.local) {
       return this.installationOverride.local
     }
+    // 单一事实源：实时消费引擎桥接派生的 setupState（不写入进程级静态缓存，确保模型/后端安装态跃迁即时生效）
+    try {
+      const setupState = engineBridgeService?.getSnapshot?.()?.setupState
+      if (
+        setupState === 'needs_binary' ||
+        setupState === 'needs_backend' ||
+        setupState === 'needs_model'
+      ) {
+        return 'not_installed'
+      }
+    } catch {
+      // 桥接未就绪或单测环境异常时回退可执行文件探测
+    }
     if (this.cachedLocalInstallState !== null) {
       return this.cachedLocalInstallState
     }
@@ -668,7 +691,8 @@ export class LlmGatewayService implements ILlmGatewayService {
   public getSnapshot(): GenerativeEngineSnapshot {
     // 始终以 ConfigOrchestrator 为单一事实源同步 desiredMode（避免运行时动态切配置后失步）
     const orchestratorMode = ConfigOrchestrator?.getInstance?.()?.getValue?.('AI_SERVICE_MODE') as
-      GenerativeEngineMode | undefined
+      | GenerativeEngineMode
+      | undefined
     if (orchestratorMode && ['local', 'cpu', 'cloud', 'disabled'].includes(orchestratorMode)) {
       this.desiredMode = orchestratorMode
     }
@@ -808,7 +832,8 @@ export class LlmGatewayService implements ILlmGatewayService {
 
   private async preheatInternal(options?: { wait?: boolean }): Promise<void> {
     const configMode = ConfigOrchestrator?.getInstance?.()?.getValue?.('AI_SERVICE_MODE') as
-      GenerativeEngineMode | undefined
+      | GenerativeEngineMode
+      | undefined
     if (configMode && ['local', 'cpu', 'cloud', 'disabled'].includes(configMode)) {
       this.desiredMode = configMode
     }

@@ -104,8 +104,14 @@ export async function saveLocalAnalysisResult(
   // 注意：isBasic 表示走的是简单分类分支，此时模式可能是 simple。
   const aiServiceMode =
     ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE') ?? 'local'
+  const setupState = engineBridgeService?.getSnapshot?.()?.setupState
   const hasInstalledAiEngine =
-    aiServiceMode === 'local' ? engineBridgeService.hasInstalledEngines !== false : true
+    aiServiceMode === 'local'
+      ? engineBridgeService.hasInstalledEngines !== false &&
+        setupState !== 'needs_binary' &&
+        setupState !== 'needs_backend' &&
+        setupState !== 'needs_model'
+      : true
   const prAny = processResult as any
   const effectiveMode =
     prAny?.effectiveAnalysisMode || resolveEffectiveAnalysisMode(hasInstalledAiEngine)
