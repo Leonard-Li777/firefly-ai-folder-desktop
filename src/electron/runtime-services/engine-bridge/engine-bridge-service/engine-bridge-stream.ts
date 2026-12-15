@@ -233,6 +233,17 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     return this.discoveryFile
   }
 
+  /**
+   * 单一事实来源：仅在 ready/processing 态提取合法正整数 runtime_params.ctx_size，离线或过渡态返回 null
+   */
+  protected extractEffectiveCtxSize(raw: Tier2EngineStatus | null | undefined): number | null {
+    if (!raw || (raw.status !== 'ready' && raw.status !== 'processing')) {
+      return null
+    }
+    const val = (raw.runtime_params as { ctx_size?: unknown } | undefined)?.ctx_size
+    return typeof val === 'number' && Number.isFinite(val) && val >= 1 ? Math.floor(val) : null
+  }
+
   /** 采纳探活结果：刷新版本缓存与原始状态，并异步刷新模型计数 */
   public applyStatus(data: Tier2EngineStatus): void {
     // 1. 同源身份核验：若携带 user_data_dir 且与当前实例不一致，严禁采纳
@@ -274,14 +285,8 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     const embSlotChanged =
       (data.active_embedding_model || null) !== (this.lastRawStatus?.active_embedding_model || null)
     const statusChanged = data.status !== this.lastRawStatus?.status
-    const normalizeCtxSize = (val: unknown): number | null =>
-      typeof val === 'number' && Number.isFinite(val) && val > 0 ? Math.floor(val) : null
-    const prevCtxSize = normalizeCtxSize(
-      (this.lastRawStatus?.runtime_params as { ctx_size?: unknown } | undefined)?.ctx_size
-    )
-    const nextCtxSize = normalizeCtxSize(
-      (data.runtime_params as { ctx_size?: unknown } | undefined)?.ctx_size
-    )
+    const prevCtxSize = this.extractEffectiveCtxSize(this.lastRawStatus)
+    const nextCtxSize = this.extractEffectiveCtxSize(data)
     const ctxSizeChanged = nextCtxSize !== prevCtxSize
     const wasOffline = this.lastRawStatus === null
 

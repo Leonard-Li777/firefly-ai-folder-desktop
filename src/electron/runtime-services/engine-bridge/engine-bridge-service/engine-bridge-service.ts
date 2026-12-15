@@ -377,6 +377,10 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       setupState: this.deriveSetupState(exePath, raw),
       updatedAt: raw ? Date.now() : null,
       runtimeContextSize: this.getRuntimeContextSize(),
+      revision:
+        typeof raw?.revision === 'number' && Number.isFinite(raw.revision)
+          ? raw.revision
+          : undefined,
       raw,
       ...this.buildRuntimeMetricsSnapshotSection(),
       ...this.buildLifecycleAndModelSnapshotSection()
@@ -395,12 +399,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
    * 调用方应保持既有兜底行为（不得凭空放大预算）。
    */
   public getRuntimeContextSize(): number | null {
-    const runtimeParams = this.lastRawStatus?.runtime_params as { ctx_size?: unknown } | undefined
-    const ctxSize = runtimeParams?.ctx_size
-    if (typeof ctxSize !== 'number' || !Number.isFinite(ctxSize) || ctxSize <= 0) {
-      return null
-    }
-    return Math.floor(ctxSize)
+    return this.extractEffectiveCtxSize(this.lastRawStatus)
   }
 
   /**

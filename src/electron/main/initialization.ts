@@ -100,6 +100,7 @@ const boundLlamaIndexServices = new WeakSet<object>()
  * 上下文窗口订阅全进程仅注册一次，避免跨实例调用 ensureLlamaIndexServiceBound 时泄漏监听器。
  */
 let engineCtxSyncBound = false
+let engineCtxSyncUnsubscribe: (() => void) | null = null
 
 export function ensureLlamaIndexServiceBound(
   service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
@@ -342,14 +343,18 @@ export function ensureLlamaIndexServiceBound(
       .then(({ engineBridgeService }) => {
         const initialCtx = engineBridgeService.getRuntimeContextSize?.()
         if (initialCtx) {
-          llamaServerService.setContextSize(initialCtx)
+          const initialSnap = engineBridgeService.getSnapshot?.()
+          const initialRev = initialSnap?.revision ?? initialSnap?.raw?.revision
+          llamaServerService?.setContextSize?.(initialCtx, initialRev)
         }
         if (typeof engineBridgeService.subscribe === 'function') {
-          engineBridgeService.subscribe(snap => {
-            if (snap.runtimeContextSize) {
-              llamaServerService.setContextSize(snap.runtimeContextSize)
-            }
+          engineCtxSyncUnsubscribe?.()
+          const unsub = engineBridgeService.subscribe(snap => {
+            if (!snap) return
+            const rev = snap.revision ?? snap.raw?.revision
+            llamaServerService?.setContextSize?.(snap.runtimeContextSize, rev)
           })
+          engineCtxSyncUnsubscribe = typeof unsub === 'function' ? unsub : null
         }
       })
       .catch(() => {

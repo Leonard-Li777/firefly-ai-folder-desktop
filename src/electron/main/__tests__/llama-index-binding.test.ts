@@ -173,21 +173,29 @@ describe('ensureLlamaIndexServiceBound (Split-init 钩子幂等绑定回归)', (
 })
 
 describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapshot 广播', () => {
-  it('跨不同 service 实例连续调用 ensureLlamaIndexServiceBound 时仅向 engineBridgeService.subscribe 注册 1 次，并同步首帧与增量 ctx_size', async () => {
+  it('跨不同 service 实例连续调用 ensureLlamaIndexServiceBound 时仅向 engineBridgeService.subscribe 注册 1 次，并完整透传首帧、增量 ctx_size、离线 null 与 revision', async () => {
     vi.resetModules()
 
-    let capturedSubscriber: ((snap: { runtimeContextSize: number | null }) => void) | null = null
+    let capturedSubscriber:
+      | ((snap: {
+          runtimeContextSize: number | null
+          revision?: number
+          raw?: { revision?: number } | null
+        }) => void)
+      | null = null
     const mockSubscribe = vi.fn(fn => {
       capturedSubscriber = fn
       return () => {}
     })
     const mockGetRuntimeContextSize = vi.fn(() => 8192)
+    const mockGetSnapshot = vi.fn(() => ({ runtimeContextSize: 8192, revision: 3 }))
     const mockSetContextSize = vi.fn()
 
     vi.doMock('../../runtime-services/engine-bridge', () => ({
       engineBridgeService: {
         ensureMode: mockEnsureMode,
         getRuntimeContextSize: mockGetRuntimeContextSize,
+        getSnapshot: mockGetSnapshot,
         subscribe: mockSubscribe
       }
     }))
@@ -218,19 +226,25 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     expect(mockGetRuntimeContextSize).toHaveBeenCalledTimes(1)
     expect(mockSubscribe).toHaveBeenCalledTimes(1)
     expect(mockSetContextSize).toHaveBeenCalledTimes(1)
-    expect(mockSetContextSize).toHaveBeenCalledWith(8192)
+    expect(mockSetContextSize).toHaveBeenCalledWith(8192, 3)
 
     expect(capturedSubscriber).toBeTypeOf('function')
-    capturedSubscriber!({ runtimeContextSize: 16384 })
+    capturedSubscriber!({ runtimeContextSize: 16384, revision: 4 })
     expect(mockSetContextSize).toHaveBeenCalledTimes(2)
-    expect(mockSetContextSize).toHaveBeenLastCalledWith(16384)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(16384, 4)
 
-    // 离线态 null 不触发 setContextSize
-    capturedSubscriber!({ runtimeContextSize: null })
-    expect(mockSetContextSize).toHaveBeenCalledTimes(2)
+    // 离线/过渡态 null 与 revision 必须完整透传至 setContextSize(null, revision) 触发清除
+    capturedSubscriber!({ runtimeContextSize: null, revision: 5 })
+    expect(mockSetContextSize).toHaveBeenCalledTimes(3)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, 5)
+
+    // 彻底离线（revision 为 undefined）同样透传 null
+    capturedSubscriber!({ runtimeContextSize: null, revision: undefined, raw: null })
+    expect(mockSetContextSize).toHaveBeenCalledTimes(4)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, undefined)
   })
 
-  it('EngineBridgeService.getSnapshot() 填充 runtimeContextSize，applyStatus 在 ctx_size 变化时触发广播，applyOffline() 后复位 null', async () => {
+  it('EngineBridgeService.getSnapshot() 仅在 ready/processing 返回 ctx_size，过渡态/离线态返回 null，applyStatus 变化触发广播', async () => {
     const { EngineBridgeService } =
       await import('../../runtime-services/engine-bridge/engine-bridge-service/engine-bridge-service')
     const bridge = EngineBridgeService.createForTest({
@@ -245,11 +259,12 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     vi.spyOn(bridge as any, 'ensureEventStream').mockImplementation(() => {})
 
     expect(bridge.getSnapshot().runtimeContextSize).toBeNull()
+    expect(bridge.getSnapshot().revision).toBeUndefined()
 
     const listener = vi.fn()
     const unsubscribe = bridge.subscribe(listener)
 
-    // 1. 首次在线同步 ctx_size = 4096
+    // 1. 首次在线同步 ready ctx_size = 4096
     bridge.applyStatus({
       status: 'ready',
       current_model: 'qwen3-8b',
@@ -257,8 +272,11 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       runtime_params: { ctx_size: 4096 }
     })
     expect(bridge.getSnapshot().runtimeContextSize).toBe(4096)
+    expect(bridge.getSnapshot().revision).toBe(1)
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ runtimeContextSize: 4096 }))
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runtimeContextSize: 4096, revision: 1 })
+    )
 
     // 2. 同状态同 ctx_size 不重复广播
     bridge.applyStatus({
@@ -278,13 +296,56 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     })
     expect(bridge.getSnapshot().runtimeContextSize).toBe(8192)
     expect(listener).toHaveBeenCalledTimes(2)
-    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ runtimeContextSize: 8192 }))
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runtimeContextSize: 8192, revision: 3 })
+    )
 
-    // 4. applyOffline 后 runtimeContextSize 复位为 null 并广播离线快照
+    // 4. processing 态同样发布有效 ctx_size
+    bridge.applyStatus({
+      status: 'processing',
+      current_model: 'qwen3-8b',
+      revision: 4,
+      runtime_params: { ctx_size: 8192 }
+    })
+    expect(bridge.getSnapshot().runtimeContextSize).toBe(8192)
+    expect(listener).toHaveBeenCalledTimes(3)
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runtimeContextSize: 8192, revision: 4 })
+    )
+
+    // 5. 过渡态（starting / stopped / error）即使 payload 残留 runtime_params.ctx_size，也必须发布 null
+    for (const [idx, transitionStatus] of (['starting', 'stopped', 'error'] as const).entries()) {
+      const rev = 5 + idx
+      bridge.applyStatus({
+        status: transitionStatus,
+        current_model: 'qwen3-8b',
+        revision: rev,
+        runtime_params: { ctx_size: 8192 }
+      })
+      expect(bridge.getSnapshot().runtimeContextSize).toBeNull()
+      expect(bridge.getSnapshot().revision).toBe(rev)
+      expect(listener).toHaveBeenLastCalledWith(
+        expect.objectContaining({ runtimeContextSize: null, revision: rev })
+      )
+    }
+
+    // 6. 恢复 ready 后 applyOffline 复位 runtimeContextSize 与 revision 并广播离线快照
+    bridge.applyStatus({
+      status: 'ready',
+      current_model: 'qwen3-8b',
+      revision: 10,
+      runtime_params: { ctx_size: 4096 }
+    })
+    expect(bridge.getSnapshot().runtimeContextSize).toBe(4096)
+
+    const countBeforeOffline = listener.mock.calls.length
     bridge.applyOffline()
     expect(bridge.getSnapshot().runtimeContextSize).toBeNull()
-    expect(listener).toHaveBeenCalledTimes(3)
-    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ runtimeContextSize: null }))
+    expect(bridge.getSnapshot().revision).toBeUndefined()
+    expect(listener).toHaveBeenCalledTimes(countBeforeOffline + 1)
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runtimeContextSize: null, revision: undefined })
+    )
 
     unsubscribe()
   })
