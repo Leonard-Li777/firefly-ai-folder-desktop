@@ -376,6 +376,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
       hasInstalledEngines: raw ? this.hasInstalledEngines : null,
       setupState: this.deriveSetupState(exePath, raw),
       updatedAt: raw ? Date.now() : null,
+      runtimeContextSize: this.getRuntimeContextSize(),
       raw,
       ...this.buildRuntimeMetricsSnapshotSection(),
       ...this.buildLifecycleAndModelSnapshotSection()
