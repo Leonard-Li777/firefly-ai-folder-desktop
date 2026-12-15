@@ -146,6 +146,8 @@ export class AnalysisQueueService {
   private abortGeneration = 0
   private currentAbortReason: WarmupAbortReason | null = null
   private warmingUpWorkspaceId: number | null = null
+  /** 当前主循环迭代正在执行的工作区 ID（用于跨工作区实时抢占，不仅限于预热阶段） */
+  private activeCycleWorkspaceId: number | null = null
   private lifecyclePhase: QueueLifecyclePhase = 'idle'
   private warmupHintCode: WarmupHintCode | undefined = undefined
   private backoffMs = 50
@@ -337,7 +339,8 @@ export class AnalysisQueueService {
     getWriteDispatcher: () => this.writeDispatcher,
     triggerAbort: reason => this.triggerAbort(reason),
     wakeVisualBreakerWaiter: () => this.wakeVisualBreakerWaiter(),
-    start: workspaceId => this.start(workspaceId)
+    start: workspaceId => this.start(workspaceId),
+    enqueueWorkspaceInBackground: workspaceId => this.enqueueWorkspaceInBackground(workspaceId)
   }
 
   private readonly snapshotHost: AnalysisQueueSnapshotHost = {
@@ -568,23 +571,92 @@ export class AnalysisQueueService {
     return true
   }
 
+  /**
+   * 后台入队（非当前工作目录）时，若队列正在运行且该工作区尚未在运行栈中，
+   * 将其压入栈底（unshift），确保当前栈顶工作区优先跑完后再自然处理该工作区。
+   */
+  private enqueueWorkspaceInBackground(workspaceId: number): void {
+    if (!this.running || !workspaceId) return
+    if (!this.runningWorkspaceStack.includes(workspaceId)) {
+      this.runningWorkspaceStack.unshift(workspaceId)
+      this.writeDispatcher.emitUpdate()
+    }
+  }
+
+  /**
+   * 切换当前工作目录时调用：仅当分析队列已经在运行中，且目标工作目录存在待分析任务
+   * （或已在运行栈中）时，将其置顶并抢占切换；绝不擅自拉起已暂停或空闲的队列。
+   */
+  async prioritizeWorkspaceIfRunning(workspaceId?: number): Promise<void> {
+    if (!this.running || this.runningWorkspaceStack.length === 0) return
+    let targetWsId = workspaceId
+    if (!targetWsId && typeof databaseService.getCurrentWorkspaceDirectory === 'function') {
+      const currentWs = await databaseService.getCurrentWorkspaceDirectory()
+      targetWsId = currentWs?.id
+    }
+    if (!targetWsId) return
+
+    const hasPendingInTarget = Boolean(
+      this.queueManager
+        ?.getSnapshot(undefined, targetWsId)
+        .items.some(item => item.status === 'pending')
+    )
+    const alreadyInStack = this.runningWorkspaceStack.includes(targetWsId)
+    if (!hasPendingInTarget && !alreadyInStack) return
+
+    const stackTop = this.runningWorkspaceStack[this.runningWorkspaceStack.length - 1]
+    if (
+      stackTop === targetWsId &&
+      (this.activeCycleWorkspaceId === null || this.activeCycleWorkspaceId === targetWsId) &&
+      (this.warmingUpWorkspaceId === null || this.warmingUpWorkspaceId === targetWsId)
+    ) {
+      return
+    }
+
+    await this.start(targetWsId)
+  }
+
+  private preemptOtherWorkspaceIfActive(priorityWorkspaceId: number): void {
+    const isOtherWorkspaceWarmingUp =
+      this.warmingUpWorkspaceId !== null && this.warmingUpWorkspaceId !== priorityWorkspaceId
+    const isOtherWorkspaceRunningCycle =
+      this.activeCycleWorkspaceId !== null && this.activeCycleWorkspaceId !== priorityWorkspaceId
+    if (isOtherWorkspaceWarmingUp || isOtherWorkspaceRunningCycle) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 工作空间 ${priorityWorkspaceId} 置顶抢占当前在途工作空间 ${this.activeCycleWorkspaceId ?? this.warmingUpWorkspaceId}`
+      )
+      this.triggerAbort('preempt')
+      this.wakeVisualBreakerWaiter()
+    }
+  }
+
   async start(workspaceId?: number): Promise<void> {
     if (workspaceId) {
       if (!(await this.ensureWorkspaceConfigReadyOrBrake(workspaceId, false))) return
       // 步骤 1：指定了工作空间，先置顶运行栈
       this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== workspaceId)
       this.runningWorkspaceStack.push(workspaceId)
-      // 步骤 2（必须在 isProcessingLoopActive 早退之前）：跨工作区预热抢占立即中止当前等待
-      if (this.warmingUpWorkspaceId !== null && this.warmingUpWorkspaceId !== workspaceId) {
-        this.triggerAbort('preempt')
-      }
+      // 步骤 2（必须在 isProcessingLoopActive 早退之前）：跨工作区实时抢占（涵盖预热与执行周期）
+      this.preemptOtherWorkspaceIfActive(workspaceId)
     } else {
-      // 未指定工作空间：将所有活跃工作空间推入处理栈（确保不重复）
+      // 未指定工作空间：将所有活跃工作空间推入处理栈，并确保用户当前工作目录始终位于栈顶（最先分析）
       const allWorkspaces = await databaseService.getAllWorkspaceDirectories()
+      const currentWs =
+        typeof databaseService.getCurrentWorkspaceDirectory === 'function'
+          ? await databaseService.getCurrentWorkspaceDirectory()
+          : null
+      const currentWsId = currentWs?.id ?? null
+
       for (const ws of allWorkspaces) {
-        if (ws.id && !this.runningWorkspaceStack.includes(ws.id)) {
+        if (ws.id && ws.id !== currentWsId && !this.runningWorkspaceStack.includes(ws.id)) {
           this.runningWorkspaceStack.push(ws.id)
         }
+      }
+      if (currentWsId != null) {
+        this.runningWorkspaceStack = this.runningWorkspaceStack.filter(id => id !== currentWsId)
+        this.runningWorkspaceStack.push(currentWsId)
+        this.preemptOtherWorkspaceIfActive(currentWsId)
       }
     }
 
@@ -621,6 +693,7 @@ export class AnalysisQueueService {
 
       try {
         const activeWorkspaceId = this.runningWorkspaceStack[this.runningWorkspaceStack.length - 1]
+        this.activeCycleWorkspaceId = activeWorkspaceId ?? null
 
         // TASK-01 动态刹车：若当前工作区尚未确认配置 (pending)，尝试自适应就绪默认配置
         if (
@@ -858,6 +931,7 @@ export class AnalysisQueueService {
         windowAsrLease?.release()
         windowAsrLease = null
         this.warmingUpWorkspaceId = null
+        this.activeCycleWorkspaceId = null
         if (this.currentAbortController === localController) {
           this.currentAbortController = null
         }

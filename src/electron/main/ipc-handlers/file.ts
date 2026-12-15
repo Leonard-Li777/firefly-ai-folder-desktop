@@ -416,14 +416,17 @@ export function registerFileIPCHandlers() {
     }
   })
 
-  registerSafeIpcHandler('add-workspace-directory', async (event, directory: WorkspaceDirectory) => {
-    await assertWorkspaceCreationAuthorized()
-    const wsId = await databaseService.addWorkspaceDirectory(directory)
-    trayService
-      .updateContextMenu()
-      .catch(err => logger.warn(LogCategory.MAIN, '[IPC] 刷新托盘菜单失败:', err))
-    return wsId
-  })
+  registerSafeIpcHandler(
+    'add-workspace-directory',
+    async (event, directory: WorkspaceDirectory) => {
+      await assertWorkspaceCreationAuthorized()
+      const wsId = await databaseService.addWorkspaceDirectory(directory)
+      trayService
+        .updateContextMenu()
+        .catch(err => logger.warn(LogCategory.MAIN, '[IPC] 刷新托盘菜单失败:', err))
+      return wsId
+    }
+  )
   ipcMain.handle('get-all-workspace-directories', async () => {
     if (!databaseService.tryEnsureInitialized()) {
       return []
@@ -442,6 +445,12 @@ export function registerFileIPCHandlers() {
   })
   registerSafeIpcHandler('set-current-workspace-directory', async (event, path: string) => {
     await databaseService.setCurrentWorkspaceDirectory(path)
+    // 切换当前工作目录时，若分析队列正在运行且新当前目录有待分析任务，立即将其置顶优先分析
+    import('../../runtime-services/analysis-queue-service')
+      .then(({ analysisQueueService }) => analysisQueueService.prioritizeWorkspaceIfRunning())
+      .catch(err =>
+        logger.warn(LogCategory.MAIN, '[IPC] 切换工作目录后调整分析队列优先级失败:', err)
+      )
     trayService
       .updateContextMenu()
       .catch(err => logger.warn(LogCategory.MAIN, '[IPC] 刷新托盘菜单失败:', err))

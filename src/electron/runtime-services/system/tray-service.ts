@@ -124,6 +124,17 @@ export class TrayService {
           click: async () => {
             try {
               await databaseService.setCurrentWorkspaceDirectory(ws.path)
+              import('../analysis-queue-service')
+                .then(({ analysisQueueService }) =>
+                  analysisQueueService.prioritizeWorkspaceIfRunning(ws.id)
+                )
+                .catch(err =>
+                  logger.warn(
+                    LogCategory.SYSTEM,
+                    '[TrayService] 切换工作目录后调整分析队列优先级失败:',
+                    err
+                  )
+                )
               if (this.mainWindow && !this.mainWindow.isDestroyed()) {
                 this.mainWindow.webContents.send('workspace-directories-updated')
               }
