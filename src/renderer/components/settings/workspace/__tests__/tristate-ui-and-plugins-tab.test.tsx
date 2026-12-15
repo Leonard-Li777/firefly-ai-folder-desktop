@@ -1633,4 +1633,96 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
       }
     })
   })
+
+  describe('BasicAIEngineTab 选择分析模式与生成式引擎运行态对齐', () => {
+    const makeFullModeWorkspace = (): any => ({
+      id: 99,
+      name: 'NoEngineWs',
+      path: 'D:\\NoEngineWs',
+      workspace_config: JSON.stringify({
+        schemaVersion: 1,
+        status: 'ready',
+        policyVersion: 1,
+        baseAIConfig: {
+          analysisMode: 'full',
+          clipTextEnabled: false,
+          videoQuotaMax: 16,
+          videoCutSensitivity: 'medium',
+          videoSoftTokenBudget: 48,
+          videoAsrDurationSec: 30,
+          audioAnalysisDurationSec: 60,
+          enableImageOcr: false,
+          maxDocumentOcrItems: 0,
+          ocrModelSize: 'tiny',
+          extractPages: 10,
+          maxContentSizeKb: 1024,
+          enableOfficeCover: true,
+          reuseBasicAnalysisData: true
+        }
+      })
+    })
+
+    it('未配置生成式引擎（isGenerativeAiEnabled=false）时：默认选中标准分析并锁定增强/全面分析，与最终结算值一致', () => {
+      const { container } = render(
+        <BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={false} />
+      )
+
+      const modeCard = container.querySelector('[data-audit-field="analysisMode"]') as HTMLElement
+      expect(modeCard).toBeTruthy()
+
+      const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
+      const enhancedCard = screen.getByText('增强分析').closest('.rounded-xl') as HTMLElement
+      const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
+
+      // 标准分析处于选中态，增强/全面分析处于锁定态且未被选中
+      expect(simpleCard.classList.contains('border-primary')).toBe(true)
+      expect(enhancedCard.classList.contains('cursor-not-allowed')).toBe(true)
+      expect(enhancedCard.classList.contains('border-primary')).toBe(false)
+      expect(fullCard.classList.contains('cursor-not-allowed')).toBe(true)
+      expect(fullCard.classList.contains('border-primary')).toBe(false)
+      expect(screen.getAllByText('需在系统设置开启生成式引擎')).toHaveLength(2)
+
+      // 点击已锁定的全面分析不会触发写入
+      fireEvent.click(fullCard)
+      expect(mockApplyMutation).not.toHaveBeenCalled()
+    })
+
+    it('未传 isGenerativeAiEnabled 但三态仲裁降级为 generative_ai_disabled 时：同样选中标准分析并锁定增强/全面分析', () => {
+      render(
+        <BasicAIEngineTab
+          workspace={makeFullModeWorkspace()}
+          resolvedFields={{
+            analysisMode: {
+              effectiveValue: 'simple',
+              desiredValue: 'full',
+              origin: 'unbound_default',
+              applicability: 'degraded',
+              visible: true,
+              isUserCustom: false,
+              degradationReason: 'generative_ai_disabled',
+              fixAction: 'open_generative_engine'
+            }
+          }}
+        />
+      )
+
+      const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
+      const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
+
+      expect(simpleCard.classList.contains('border-primary')).toBe(true)
+      expect(fullCard.classList.contains('cursor-not-allowed')).toBe(true)
+      expect(fullCard.classList.contains('border-primary')).toBe(false)
+    })
+
+    it('生成式引擎已就绪（isGenerativeAiEnabled=true）时：按工作区配置选中全面分析', () => {
+      render(<BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={true} />)
+
+      const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
+      const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
+
+      expect(fullCard.classList.contains('border-primary')).toBe(true)
+      expect(fullCard.classList.contains('cursor-not-allowed')).toBe(false)
+      expect(simpleCard.classList.contains('border-primary')).toBe(false)
+    })
+  })
 })

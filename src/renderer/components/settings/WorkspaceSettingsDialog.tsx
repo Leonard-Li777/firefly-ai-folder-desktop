@@ -1026,6 +1026,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           onConfigSaved={refreshWorkspaceData}
                           resolvedFields={resolvedEffectiveConfig?.fields}
                           hasBoundWorkflow={hasBoundWorkflow}
+                          isGenerativeAiEnabled={runtimeSnapshot?.generativeAiEnabled}
                           onFixAction={handleDegradationFixAction}
                           onNavigateTab={tabId => handleTabChange(tabId)}
                           highlightedFieldKey={highlightedFieldKey}
