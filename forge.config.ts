@@ -1860,10 +1860,13 @@ const config: ForgeConfig = {
     appBundleId: 'com.firefly.firefly-ai-folder',
     // 应用分类类型（macOS）
     appCategoryType: 'public.app-category.productivity',
-    // Windows 元数据
+    // Windows 元数据（与 360 等国内软件平台个人开发者实名主体对齐）
+    appCopyright: 'Copyright © 2026 李伦',
     win32metadata: {
-      CompanyName: 'Firefly',
-      OriginalFilename: EXECUTABLE_NAME
+      CompanyName: '李伦',
+      FileDescription: '萤核智能文件夹 (Firefly AI Folder)',
+      ProductName: '萤核智能文件夹 (Firefly AI Folder)',
+      OriginalFilename: `${EXECUTABLE_NAME}.exe`
     },
     // macOS 代码签名配置
     osxSign: FLAGS.IS_CODESIGNING_ENABLED
@@ -1923,7 +1926,8 @@ const config: ForgeConfig = {
       {
         name: `firefly-ai-folder_${MAJOR_VERSION}`,
         productName: 'firefly-ai-folder',
-        authors: 'seaeye777',
+        authors: '李伦',
+        copyright: 'Copyright © 2026 李伦',
         exe: 'firefly-ai-folder.exe',
         executableName: 'firefly-ai-folder',
         win: {
@@ -1950,6 +1954,7 @@ const config: ForgeConfig = {
         },
         getAppBuilderConfig: async () => ({
           productName: 'firefly-ai-folder',
+          copyright: 'Copyright © 2026 李伦',
           win: {
             executableName: 'firefly-ai-folder'
           },
