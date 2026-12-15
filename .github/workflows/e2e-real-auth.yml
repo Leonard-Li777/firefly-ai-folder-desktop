@@ -34,6 +34,29 @@ on:
         default: ''
         type: string
 
+  workflow_call:
+    inputs:
+      tag_name:
+        description: 'Candidate release tag passed by release pipeline'
+        required: false
+        default: ''
+        type: string
+      release_sha:
+        description: 'Candidate commit SHA passed by release pipeline'
+        required: false
+        default: ''
+        type: string
+      tracks:
+        description: 'Layer 2 tracks to execute (all / track1-intl-otp / track2-cn-wechat / track3-offline-license)'
+        required: false
+        default: 'all'
+        type: string
+      offline_bundle_url:
+        description: 'Optional override URL for V4 offline plugin bundle'
+        required: false
+        default: ''
+        type: string
+
 permissions:
   contents: read
 
@@ -84,6 +107,8 @@ jobs:
 
       - name: Checkout Open-Source Desktop Code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
 
       - name: Resolve pro gitlink SHA
         id: resolve_pro
