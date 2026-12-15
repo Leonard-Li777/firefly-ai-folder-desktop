@@ -38,9 +38,10 @@ export function useRegionAuthSwitcher({
 
   const canShowRegionTabs =
     hasRegionBridge &&
+    regionState.hydrated &&
     regionState.canSwitchInAuth === true &&
-    regionState.source !== 'app_env_file' &&
-    regionState.source !== 'env_override'
+    !regionState.confirmed &&
+    regionState.source === 'unconfirmed'
 
   const userPickedRegionRef = useRef<AppRegion | null>(null)
   const submittingRef = useRef(false)

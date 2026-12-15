@@ -684,11 +684,10 @@ export function resolveAppRegion(): AppRegion {
 }
 
 /**
- * 主进程唯一切区许可谓词（Spec §3.2）：
- * - app_env_file / env_override -> false
- * - isAccountBound === true -> false
- * - confirmedBy === 'offline_license' && !accountLinked -> false
- * - 其余 -> true
+ * 主进程唯一切区许可谓词：
+ * - 仅在尚未确认区域（source === 'unconfirmed'）且未绑定/未登录/未离线激活前允许选区；
+ * - 一旦已通过登录（confirmedBy === 'login'）或离线授权（confirmedBy === 'offline_license'）确认区域，
+ *   或由 app_env_file / env_override 锁定，退出登录后同样禁止再切区（canSwitchInAuth = false）。
  */
 export function computeCanSwitchInAuth(params: {
   source: RegionSource
@@ -696,13 +695,10 @@ export function computeCanSwitchInAuth(params: {
   accountLinked: boolean
   isAccountBound: boolean
 }): boolean {
-  if (params.source === 'app_env_file' || params.source === 'env_override') {
+  if (params.source !== 'unconfirmed') {
     return false
   }
-  if (params.isAccountBound) {
-    return false
-  }
-  if (params.confirmedBy === 'offline_license' && !params.accountLinked) {
+  if (params.isAccountBound || params.confirmedBy !== null || params.accountLinked) {
     return false
   }
   return true

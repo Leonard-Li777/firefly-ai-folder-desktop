@@ -682,6 +682,19 @@
       "ru-RU": "2667ee8e"
     }
   },
+  "创建工作目录前请先完成账号登录或企业离线授权": {
+    "en-US": "Before creating a working directory, please complete account login or enterprise offline authorization.",
+    "es-ES": "Antes de crear un directorio de trabajo, complete el inicio de sesión de la cuenta o la autorización empresarial fuera de línea.",
+    "ar-EG": "قبل إنشاء دليل العمل، يرجى إكمال تسجيل الدخول إلى الحساب أو ترخيص المؤسسة دون اتصال بالإنترنت.",
+    "pt-PT": "Antes de criar um diretório de trabalho, conclua o login da conta ou a autorização offline da empresa.",
+    "ru-RU": "Прежде чем создавать рабочий каталог, пожалуйста, выполните вход в учетную запись или авторизацию в автономном режиме предприятия.",
+    "ja-JP": "作業ディレクトリを作成する前に、アカウントのログインまたはエンタープライズ オフライン認証を完了してください。",
+    "de-DE": "Bevor Sie ein Arbeitsverzeichnis erstellen, schließen Sie bitte die Kontoanmeldung oder die Offline-Autorisierung für Unternehmen ab.",
+    "fr-FR": "Avant de créer un répertoire de travail, veuillez effectuer la connexion au compte ou l'autorisation hors ligne de l'entreprise.",
+    "ko-KR": "작업 디렉터리를 생성하기 전에 계정 로그인 또는 기업 오프라인 인증을 완료하세요.",
+    "$files": ["src/electron/main/ipc-handlers/file.ts(2658-2684)"],
+    "$id": 38059
+  },
   "未在工作空间找到该文件信息": {
     "en-US": "The file information was not found in the workspace",
     "es-ES": "La información del archivo no se encontró en el espacio de trabajo.",

@@ -46,12 +46,17 @@ function installRegionBridge(initialState: AppRegionStateSnapshot) {
 }
 
 function Harness({ open }: { open: boolean }) {
-  const { selectedRegion } = useRegionAuthSwitcher({
+  const { selectedRegion, canShowRegionTabs } = useRegionAuthSwitcher({
     open,
     suggestedRegion: null,
     logPrefix: '[TestSwitcher]'
   })
-  return <div data-testid="selected-region">{selectedRegion}</div>
+  return (
+    <div>
+      <div data-testid="selected-region">{selectedRegion}</div>
+      <div data-testid="can-show-tabs">{String(canShowRegionTabs)}</div>
+    </div>
+  )
 }
 
 describe('useRegionAuthSwitcher (未确权态显式锁定 pendingAuthRegion 回归)', () => {
@@ -81,18 +86,19 @@ describe('useRegionAuthSwitcher (未确权态显式锁定 pendingAuthRegion 回�
     })
   })
 
-  it('已确权且可切区态 (confirmed=true) 且 selectedRegion === activeRegion 时，不冗余调用 setPendingAuthRegion', async () => {
+  it('已确权态 (confirmed=true, source=user_preference) 退出登录后隐藏选区 Tab 且不调用 setPendingAuthRegion', async () => {
     const { setPendingAuthRegion } = installRegionBridge(
       createRegionState({
         activeRegion: 'cn',
         confirmed: true,
-        source: 'region_file',
-        canSwitchInAuth: true
+        source: 'user_preference',
+        confirmedBy: 'login',
+        accountLinked: true,
+        canSwitchInAuth: false
       })
     )
 
-    // 先以 open=false 挂载完成异步 regionState 水合，再打开弹窗验证已确权态行为
-    const { rerender } = render(<Harness open={false} />)
+    const { rerender, getByTestId } = render(<Harness open={false} />)
     await waitFor(() => {
       expect((window as any).electronAPI.region.getState).toHaveBeenCalled()
     })
@@ -101,6 +107,7 @@ describe('useRegionAuthSwitcher (未确权态显式锁定 pendingAuthRegion 回�
     rerender(<Harness open={true} />)
     await Promise.resolve()
 
+    expect(getByTestId('can-show-tabs').textContent).toBe('false')
     expect(setPendingAuthRegion).not.toHaveBeenCalledWith('cn')
   })
 })

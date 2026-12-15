@@ -377,7 +377,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
             {t('一次激活，没网也能永久正常用')}
           </span>
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-            {isCn ? t('国内服务') : t('Global Service')}
+            {isCn ? t('国内服务') : t('国际服务')}
           </span>
         </div>
       </div>
@@ -449,7 +449,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
               className="w-full h-9 rounded-xl font-bold text-xs gap-1.5 shadow-xs border-border/90 hover:text-primary transition-all cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5 text-primary" />
-              <span>{isCn ? t('前往官网查看价格') : t('View Pricing on Website')}</span>
+              <span>{t('前往官网查看价格')}</span>
             </Button>
 
             {/* 客服与官方联系方式条目 */}
@@ -480,7 +480,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
               ) : (
                 <>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{t('Official Email:')}</span>
+                    <span className="text-muted-foreground">{t('官方邮箱：')}</span>
                     <span className="font-mono font-bold select-all">
                       {getSupportEmail('intl')}
                     </span>
@@ -490,7 +490,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                         disabled={!isIdentReady}
                         className="text-primary hover:underline font-bold text-[11px] cursor-pointer"
                       >
-                        {t('Send')}
+                        {t('发送')}
                       </button>
                       <span className="text-border">|</span>
                       <button
@@ -502,13 +502,13 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{t('Telegram:')}</span>
+                    <span className="text-muted-foreground">{t('Telegram：')}</span>
                     <span className="font-mono">{TELEGRAM_OFFICIAL_HANDLE}</span>
                     <button
                       onClick={handleOpenTelegram}
                       className="text-primary hover:underline font-bold text-[11px] cursor-pointer"
                     >
-                      {t('Join')}
+                      {t('加入')}
                     </button>
                   </div>
                 </>
@@ -545,9 +545,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="text-[11px] font-bold text-foreground">
-                📱 {t('Scan to purchase online')}
-              </div>
+              <div className="text-[11px] font-bold text-foreground">📱 {t('扫码在线购买')}</div>
             )}
 
             {/* 二维码图像渲染区 */}

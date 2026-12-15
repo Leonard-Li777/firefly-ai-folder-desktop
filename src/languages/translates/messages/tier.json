@@ -2035,7 +2035,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(38548-38557)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(38616-38625)"
     ],
     "$id": 35363,
     "$reviewed": {
@@ -2062,7 +2062,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(38909-38916)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(38977-38984)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -2113,7 +2113,7 @@
     "ko-KR": "선택한 지역 버전으로 전환 중입니다. 앱이 곧 자동으로 재시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39337-39366)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(39405-39434)"
     ],
     "$id": 35366,
     "$reviewed": {
@@ -2140,7 +2140,7 @@
     "ko-KR": "오랫동안 자동으로 재시작되지 않으면 앱을 수동으로 닫고 다시 열어 주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39441-39469)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(39509-39537)"
     ],
     "$id": 35367,
     "$reviewed": {
@@ -4360,7 +4360,7 @@
     "de-DE": "Später anmelden",
     "fr-FR": "Se connecter plus tard",
     "ko-KR": "나중에 로그인",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40157-40165)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40225-40233)"],
     "$id": 35369,
     "$reviewed": {
       "ar-EG": "729d563d",
@@ -4384,7 +4384,7 @@
     "de-DE": "Mit Offline-Unternehmenslizenz aktivieren",
     "fr-FR": "Activer avec une clé de licence entreprise hors ligne",
     "ko-KR": "기업용 오프라인 라이선스 코드로 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40640-40655)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40708-40723)"],
     "$id": 35370,
     "$reviewed": {
       "ar-EG": "45233c58",

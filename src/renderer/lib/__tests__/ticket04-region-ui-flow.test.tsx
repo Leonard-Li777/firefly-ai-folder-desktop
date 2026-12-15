@@ -377,61 +377,40 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith(null)
     })
 
-    it('CN 登录 → 主动登出 → INTL 登录 → 成功切换 INTL（switching 回执 acknowledgeRestart + 过渡提示）', async () => {
-      const initialCnConfirmed = createRegionState({
-        activeRegion: 'cn',
-        confirmed: true,
-        source: 'user_preference',
-        confirmedBy: 'login',
-        accountLinked: true,
-        // 登出后主进程置回 canSwitchInAuth: true（Spec §2.3 / Ticket 03）
-        canSwitchInAuth: true,
-        mountedDbRegion: 'cn'
-      })
-      const { regionMock, deviceBindMock } = installRegionBridge(initialCnConfirmed)
-
-      regionMock.confirmAndActivate.mockResolvedValueOnce({
-        ok: true,
-        status: 'switching',
-        region: 'intl'
-      })
-      deviceBindMock.startIntlOAuth.mockResolvedValueOnce({
-        success: true,
-        status: 'bound',
-        user: { id: 'intl-u1', display_name: 'Intl User' }
-      })
-
-      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
-
-      // 从 CN 切到 INTL Tab 并发起 Google 登录
-      fireEvent.click(await screen.findByTestId('region-tab-intl'))
-      fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
-
-      await waitFor(() => {
-        expect(regionMock.confirmAndActivate).toHaveBeenCalledWith({
-          region: 'intl',
-          confirmedBy: 'login'
-        })
-      })
-      await waitFor(() => {
-        expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
-      })
-      expect(await screen.findByTestId('region-switching-notice')).toBeTruthy()
-      expect(screen.getByText('正在为您切换至目标区域版本，应用即将自动重启...')).toBeTruthy()
-      expect(screen.getByText('如果长时间未自动重启，请手动关闭并重新打开应用。')).toBeTruthy()
-    })
-
-    it('CN 登出 + 探针建议 INTL + 不点 Tab 直接登录 INTL 时自动同步 pendingAuthRegion 避免错区 Schema', async () => {
+    it('已通过中国大陆版登录确认后退出登录，不再显示选区 Tab 且锁定中国大陆版登录入口', async () => {
       const cnLoggedOutState = createRegionState({
         activeRegion: 'cn',
         confirmed: true,
         source: 'user_preference',
         confirmedBy: 'login',
-        accountLinked: false,
-        canSwitchInAuth: true,
+        accountLinked: true,
+        canSwitchInAuth: false,
         mountedDbRegion: 'cn'
       })
-      const { regionMock, deviceBindMock } = installRegionBridge(cnLoggedOutState)
+      const { regionMock } = installRegionBridge(cnLoggedOutState)
+
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} suggestedRegion="intl" />)
+
+      await waitFor(() => {
+        expect(screen.getByTestId('device-bind-modal')).toBeTruthy()
+      })
+      expect(screen.queryByTestId('region-tabs')).toBeNull()
+      expect(screen.queryByTestId('region-tab-cn')).toBeNull()
+      expect(screen.queryByTestId('region-tab-intl')).toBeNull()
+      expect(regionMock.setPendingAuthRegion).not.toHaveBeenCalledWith('intl')
+    })
+
+    it('未确认态 (unconfirmed) + 探针建议 INTL + 不点 Tab 直接登录 INTL 时自动同步 pendingAuthRegion 并触发 switching 回执', async () => {
+      const unconfirmedState = createRegionState({
+        activeRegion: 'cn',
+        confirmed: false,
+        source: 'unconfirmed',
+        confirmedBy: null,
+        accountLinked: false,
+        canSwitchInAuth: true,
+        mountedDbRegion: null
+      })
+      const { regionMock, deviceBindMock } = installRegionBridge(unconfirmedState)
       regionMock.confirmAndActivate.mockResolvedValueOnce({
         ok: true,
         status: 'switching',
@@ -461,6 +440,7 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       await waitFor(() => {
         expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
       })
+      expect(await screen.findByTestId('region-switching-notice')).toBeTruthy()
     })
 
     it('confirmAndActivate 返回失败信封时不进入成功态、不关闭弹窗并展示报错', async () => {
@@ -1146,7 +1126,11 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
           />
         )
 
-        // 切换到国际版 Tab 后验证 allowClose=true 与 showOfflineSwitch=true 同时展示两个底部按钮
+        // 等待区域状态快照完成水合后再切换到国际版 Tab，验证 allowClose=true 与 showOfflineSwitch=true 同时展示两个底部按钮
+        await act(async () => {
+          await Promise.resolve()
+          await Promise.resolve()
+        })
         fireEvent.click(screen.getByTestId('region-tab-intl'))
         expect(screen.getByTestId('cancel-purchase-login-btn')).toBeTruthy()
         expect(screen.getByTestId('switch-to-offline-license-btn')).toBeTruthy()

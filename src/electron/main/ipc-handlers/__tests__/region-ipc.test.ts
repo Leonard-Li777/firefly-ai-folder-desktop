@@ -349,56 +349,41 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
       expect(controller.getPendingPurchaseIntentSnapshot()).toBeNull()
     })
 
-    it('跨区切换返 switching（不广播 region:stateChanged），acknowledgeRestart 与 500ms 兜底共用单飞防重', async () => {
-      vi.useFakeTimers()
-      try {
-        applyConfirmedRegionState({
-          version: 1,
-          region: 'cn',
-          confirmedAt: '2026-10-01T00:00:00.000Z',
-          confirmedBy: 'login',
-          accountLinked: true
-        })
-        setMountedDbRegion('cn')
+    it('已通过中国大陆版登录确认区域后，即便退出登录，尝试跨区切换到 intl 也必须被锁区拒绝（ERR_REGION_LOCKED）', async () => {
+      applyConfirmedRegionState({
+        version: 1,
+        region: 'cn',
+        confirmedAt: '2026-10-01T00:00:00.000Z',
+        confirmedBy: 'login',
+        accountLinked: true
+      })
+      setMountedDbRegion('cn')
 
-        const quitSpy = vi.fn()
-        const broadcastStateFn = vi.fn()
-        const controller = new RegionIpcController({
-          getUserDataDir: () => tmpDir,
-          isLanguageConfirmed: () => true,
-          hasLocalDeviceToken: () => false, // 已登出，允许跨区
-          persistDeviceToken: vi.fn().mockResolvedValue(undefined),
-          clearTempAuthTokens: vi.fn().mockResolvedValue(undefined),
-          prepareRelaunchFn: opts =>
-            prepareRegionSwitchRelaunch({
-              fallbackDelayMs: opts?.fallbackDelayMs ?? 500,
-              quitFn: quitSpy
-            }),
-          scheduleRelaunchFn: () => scheduleRegionSwitchRelaunch(quitSpy),
-          broadcastStateFn
-        })
+      const quitSpy = vi.fn()
+      const broadcastStateFn = vi.fn()
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isLanguageConfirmed: () => true,
+        hasLocalDeviceToken: () => false, // 已登出，但区域已由 login 确认锁定
+        persistDeviceToken: vi.fn().mockResolvedValue(undefined),
+        clearTempAuthTokens: vi.fn().mockResolvedValue(undefined),
+        prepareRelaunchFn: opts =>
+          prepareRegionSwitchRelaunch({
+            fallbackDelayMs: opts?.fallbackDelayMs ?? 500,
+            quitFn: quitSpy
+          }),
+        scheduleRelaunchFn: () => scheduleRegionSwitchRelaunch(quitSpy),
+        broadcastStateFn
+      })
 
-        const attempt = beginAuthAttempt({ targetRegion: 'intl', isAccountBound: false })
-        setPendingDeviceToken(attempt.attemptId, 'new-intl-token')
+      const res = await controller.confirmAndActivate({
+        region: 'intl',
+        confirmedBy: 'login'
+      })
 
-        const res = await controller.confirmAndActivate({
-          region: 'intl',
-          confirmedBy: 'login',
-          attemptId: attempt.attemptId
-        })
-
-        expect(res).toEqual({ ok: true, status: 'switching', region: 'intl' })
-        // 跨区重启绝不广播 region:stateChanged
-        expect(broadcastStateFn).not.toHaveBeenCalled()
-        expect(readPersistedRegionPreference(tmpDir)?.region).toBe('intl')
-
-        // 渲染层回执 + 推进 500ms 兜底，单飞守卫确保 quitSpy 仅触发 1 次
-        expect(controller.acknowledgeRestart()).toEqual({ ok: true })
-        vi.advanceTimersByTime(600)
-        expect(quitSpy).toHaveBeenCalledTimes(1)
-      } finally {
-        vi.useRealTimers()
-      }
+      expect(res).toEqual({ ok: false, code: 'ERR_REGION_LOCKED' })
+      expect(broadcastStateFn).not.toHaveBeenCalled()
+      expect(quitSpy).not.toHaveBeenCalled()
     })
 
     it('Ticket 01: bootRegion 成功但 initializeFullServices 失败时 startupDegraded=true；retryDeferredStartup 完整成功后同一提交边界原子复位 ready 且不写 HAS_EVER_LOGGED_IN', async () => {
