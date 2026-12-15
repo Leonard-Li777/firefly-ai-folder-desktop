@@ -195,7 +195,10 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
 
         <CardContent className={isChoiceView ? 'space-y-6' : 'p-2 sm:p-3'}>
           {canShowRegionTabs && !isSwitching && (
-            <div className="space-y-1.5 mb-3" data-testid="license-region-tabs">
+            <div
+              className={`space-y-1.5 mb-3 ${!isChoiceView && allowClose && onClose ? 'mt-8' : ''}`}
+              data-testid="license-region-tabs"
+            >
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60">
                 <Button
                   type="button"

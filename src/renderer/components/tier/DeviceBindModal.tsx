@@ -1066,7 +1066,9 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
   const regionTabHeader = canShowRegionTabs ? (
     <div
       data-testid="region-tabs"
-      className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60 mb-2"
+      className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60 mb-2 ${
+        props.allowClose && !isSwitching ? 'mt-8' : ''
+      }`}
     >
       <Button
         type="button"
@@ -1155,12 +1157,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
         />
       )
     }
-    return (
-      <CnDeviceBindModal
-        {...props}
-        footerExtra={footerExtra}
-      />
-    )
+    return <CnDeviceBindModal {...props} footerExtra={footerExtra} />
   }
 
   if (selectedRegion === 'intl') {
