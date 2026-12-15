@@ -150,7 +150,7 @@ export const FooterConfigTicker: React.FC<FooterConfigTickerProps> = ({
       : t('已关闭')
     list.push({
       id: 'ocr',
-      label: t('OCR'),
+      label: 'OCR',
       value: ocrValue,
       toneClass: imageOcrEnabled
         ? 'text-cyan-700 bg-cyan-500/10 dark:text-cyan-400'

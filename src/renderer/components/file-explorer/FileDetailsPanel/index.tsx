@@ -238,7 +238,7 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
     const hasImageOcr =
       isImageFile && Boolean(analysisResult.ocr?.trim() || analysisResult.content?.trim())
     if (hasImageOcr) {
-      tabs.push({ id: 'ocr', label: t('OCR'), icon: 'document_scanner' })
+      tabs.push({ id: 'ocr', label: 'OCR', icon: 'document_scanner' })
     }
 
     if (isAudioVideo) {

@@ -528,7 +528,7 @@ export const CloudModelConfigSettings: React.FC = () => {
     if (!hasCustom) {
       fromPresets.push({
         id: 'custom',
-        name: t('Custom（OpenAI Compatible）'),
+        name: t('自定义（兼容 OpenAI）'),
         baseUrl: '',
         models: []
       } satisfies ProviderPreset)
@@ -971,9 +971,7 @@ export const CloudModelConfigSettings: React.FC = () => {
                       </span>
                     </div>
                     <div className="col-span-2 flex items-center gap-2">
-                      <span className="text-muted-foreground text-xs shrink-0">
-                        {t('Base URL')}：
-                      </span>
+                      <span className="text-muted-foreground text-xs shrink-0">Base URL：</span>
                       <span
                         className={`font-medium truncate text-xs break-all ${
                           !activeConfigValidation.baseUrl || activeConfigValidation.baseUrl === '-'

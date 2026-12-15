@@ -22,6 +22,11 @@
  *    （如确属内部调试文本或特例，允许在同行显式标注 `// i18n-paragraph-ok` 或 `// i18n-disable-line` 豁免）
  * 10. [HARDCODED_LOCALE_BRANCH] 禁止用 `isZh` / `startsWith('zh')` / `=== 'zh-CN'` 硬编码双语三元分支，或定义 `*_ZH` / `*_EN`、`{ zh: ..., en: ... }` 双语 UI 文案映射表；必须统一使用 VoerkaI18n 静态 `t('中文')` 以覆盖全部 10 种语言
  *    （如确属非 UI 语种逻辑如排序 locale 或模型选择，允许在同行显式标注 `// i18n-locale-branch-ok` 或 `// i18n-disable-line` 豁免）
+ * 11. [NON_CHINESE_T_ARG] 禁止向 t() 传入不含任何中文字符的纯英文静态字符串（如 `t('Telegram:')`、`t('Global Service')`、`t('Send')`）：
+ *    VoerkaI18n 以简体中文（zh-CN）为源语言，命中的词条必须由 Agent / 开发者明确二选一处理：
+ *    ① 若属国际化专有产品/品牌名、通用缩写、技术标识或 CLI 参数（如 `Telegram:`、`GitHub`、`OCR`、`API Key`、`Base URL`），各语种均无需翻译 ➔ 直接去掉 t() 原样输出；
+ *    ② 若属面向用户的英文业务文案（如 `Global Service`、`View Pricing on Website`、`Send`、`Join`），应随用户当前语言显示 ➔ 改写为中文源文案 `t('中文')`（避免中文界面回显英文）。
+ *    （极少数确需按语种翻译的非中文源串，允许在同行显式标注 `// i18n-non-zh-ok` 或 `// i18n-disable-line` 豁免）
  *
  * 运行环境自适应：
  * - 在根目录 Monorepo 运行：自动扫描 apps/desktop/src/renderer、apps/firefly-ai-engine/src 以及引擎 Rust UI 契约文件
@@ -250,12 +255,14 @@ const SYSTEM_INTERNAL_FILES = new Set([
 ])
 
 const CHINESE_REGEX = /[\u4e00-\u9fa5]/
+const ASCII_LETTER_REGEX = /[A-Za-z]/
 
 // 单行豁免注解与特定非 UI 常量模式
 const LINE_DISABLE_REGEX = /(?:\/\/|\/\*)\s*i18n-(?:disable-line|ignore)\b/i
 const LINE_DYNAMIC_OK_REGEX = /(?:\/\/|\/\*)\s*i18n-(?:dynamic-ok|disable-line|ignore)\b/i
 const LINE_LOCALE_BRANCH_OK_REGEX =
   /(?:\/\/|\/\*)\s*i18n-(?:locale-branch-ok|disable-line|ignore)\b/i
+const LINE_NON_ZH_OK_REGEX = /(?:\/\/|\/\*)\s*i18n-(?:non-zh-ok|disable-line|ignore)\b/i
 const ZH_LOCALE_IDENT_REGEX = /^(?:isZh|isChinese|isZhCN|isZhLocale|isChineseLocale)$/i
 const ZH_LOCALE_EXPR_REGEX =
   /(?:\.startsWith\s*\(\s*['"]zh['"]|===?\s*['"]zh(?:-CN)?['"]|!==?\s*['"]zh(?:-CN)?['"])/i
@@ -512,10 +519,16 @@ function inspectTsFile(filePath) {
     })
   }
 
-  function hasLineDisable(lineNum, allowDynamicOk = false, allowLocaleBranchOk = false) {
+  function hasLineDisable(
+    lineNum,
+    allowDynamicOk = false,
+    allowLocaleBranchOk = false,
+    allowNonZhOk = false
+  ) {
     const rawLine = rawLines[lineNum - 1] || ''
     if (allowDynamicOk && LINE_DYNAMIC_OK_REGEX.test(rawLine)) return true
     if (allowLocaleBranchOk && LINE_LOCALE_BRANCH_OK_REGEX.test(rawLine)) return true
+    if (allowNonZhOk && LINE_NON_ZH_OK_REGEX.test(rawLine)) return true
     if (LINE_DISABLE_REGEX.test(rawLine)) return true
     if (NON_UI_LINE_PATTERNS.some(p => p.test(rawLine))) return true
     return false
@@ -658,6 +671,18 @@ function inspectTsFile(filePath) {
         if (!hasLineDisable(lineNum, true)) {
           addFinding('DYNAMIC_T_ARG', lineNum, callSnippet, classifyDynamicTArg(arg0))
         }
+      } else if (
+        ASCII_LETTER_REGEX.test(arg0.text) &&
+        !CHINESE_REGEX.test(arg0.text) &&
+        !hasLineDisable(lineNum, false, false, true)
+      ) {
+        // 规则 11：[NON_CHINESE_T_ARG] 禁止向 t() 传入纯英文/不含任何中文的静态字面量（如 t('Telegram:') / t('Global Service')）
+        addFinding(
+          'NON_CHINESE_T_ARG',
+          lineNum,
+          callSnippet,
+          "t() 源语言为简体中文，禁止传入纯英文静态串。请明确判断：① 若为国际化专有产品/品牌名/通用缩写/CLI 参数（如 'Telegram:'、'GitHub'、'OCR'）无需翻译，请直接去掉 t() 原样输出；② 若为面向用户的英文业务文案（如 'Global Service'、'Send'），请改为中文源文案 t('中文')（极少数特例可加 // i18n-non-zh-ok）"
+        )
       }
     }
 
@@ -1411,7 +1436,7 @@ function runAudit() {
 
   if (findings.length === 0) {
     console.log(
-      '✅ 完美！未检测到任何国际化违规（0 裸中文 / 0 非法动态 t() / 0 顶层静态 t() / 0 硬编码双语分支 / 0 长段文本未走 i18n-content / 0 Rust UI 硬编码中文）。'
+      '✅ 完美！未检测到任何国际化违规（0 裸中文 / 0 非法动态 t() / 0 非中文源串 t() / 0 顶层静态 t() / 0 硬编码双语分支 / 0 长段文本未走 i18n-content / 0 Rust UI 硬编码中文）。'
     )
     return
   }
@@ -1419,6 +1444,7 @@ function runAudit() {
   const countByRule = {
     MISSING_T: 0,
     DYNAMIC_T_ARG: 0,
+    NON_CHINESE_T_ARG: 0,
     STATIC_TOP_LEVEL_T: 0,
     HARDCODED_LOCALE_BRANCH: 0,
     RUST_UI_CHINESE: 0,
@@ -1436,7 +1462,7 @@ function runAudit() {
   }
 
   console.log(
-    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | 硬编码双语分支: ${countByRule.HARDCODED_LOCALE_BRANCH} | 长段塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拼接长段: ${countByRule.CONCAT_PARAGRAPH} | 硬编码提示词/长段: ${countByRule.HARDCODED_PROMPT_OR_PARAGRAPH} | 无效段落 ID: ${countByRule.MISSING_PARAGRAPH_ID} | 段落域越界: ${countByRule.PARAGRAPH_DOMAIN_MISMATCH} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
+    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 非中文源串 t(): ${countByRule.NON_CHINESE_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | 硬编码双语分支: ${countByRule.HARDCODED_LOCALE_BRANCH} | 长段塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拼接长段: ${countByRule.CONCAT_PARAGRAPH} | 硬编码提示词/长段: ${countByRule.HARDCODED_PROMPT_OR_PARAGRAPH} | 无效段落 ID: ${countByRule.MISSING_PARAGRAPH_ID} | 段落域越界: ${countByRule.PARAGRAPH_DOMAIN_MISMATCH} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
   )
 
   for (const [file, items] of Object.entries(groupedByFile)) {

@@ -36,7 +36,6 @@ export default {
   '3048': 'Preencha as informações completas da configuração',
   '3050': 'Definido como a configuração atual na nuvem',
   '3051': 'Não é possível ativar como configuração na nuvem, mensagem de erro: {message}',
-  '3052': 'Personalizado (Compatível com OpenAI)',
   '3055': 'A carregar...',
   '3056': 'Fornecedor na nuvem',
   '3057': 'Selecionar fornecedor',
@@ -194,7 +193,6 @@ export default {
   '3390': 'Análise falhou: {error}',
   '3392': 'Erro desconhecido',
   '3393': 'Falha ao adicionar à fila de análise, tente novamente',
-  '3415': 'useTheme deve ser utilizado dentro de um ThemeProvider',
   '3416': 'Cache/Tempo gasto',
   '3435': 'Abrir no explorador de ficheiros do sistema',
   '3540': 'Nenhum modelo carregado',
@@ -1292,8 +1290,6 @@ export default {
   '7771':
     'Não é possível inicializar automaticamente o banco de dados: nenhum idioma foi especificado',
   '7772': 'A inicialização do banco de dados deve especificar o código do idioma',
-  '7774': 'Chave API',
-  '7775': 'URL base',
   '7776': 'ID do modelo',
   '7777': 'Com censura',
   '7778': 'Nível de mosaico de censura do conteúdo',
@@ -1503,7 +1499,6 @@ export default {
   '8450': 'Tipo MIME',
   '8452': 'Agrupamento de arquivos',
   '8453': 'Seja texto',
-  '8461': 'OCR',
   '8476': 'Tempo de análise',
   '8480': 'Duração Física Atual',
   '8481': 'Fase',
@@ -2105,7 +2100,6 @@ export default {
   '10541': 'Somente leitura',
   '10542': 'Sobre a Firefly AI Folder',
   '10544': 'Versão {version}',
-  '10546': 'GitHub',
   '10571': 'Desconhecido',
   '10674': 'Nomes de arquivos inteligentes',
   '10675': 'Data',
@@ -2420,7 +2414,6 @@ export default {
   '11210': 'Manter todos neste grupo',
   '11211': 'Tudo reservado',
   '11212': 'Inverter o status deste grupo',
-  '11214': 'Clique para ver o porquê',
   '11215': 'O formato real deveria ser: {ext}',
   '11216': 'Máximo',
   '11217': 'Ideal',
@@ -2479,7 +2472,6 @@ export default {
   '11297': 'Ornith 1.5 Modelo multimodal, suporta análise de texto e imagem.',
   '11298': 'Análise de imagem',
   '11299': 'Exceção no serviço de IA',
-  '11301': 'Ocorre uma anormalidade no serviço de IA. Clique para ver detalhes e plano de reparo.',
   '11302': 'Clique para ver detalhes do erro do serviço de IA',
   '11304': 'A IA está funcionando atualmente, como analisar a fila. Pare e solicite novamente.',
   '11315': 'Alta qualidade',
@@ -11181,7 +11173,6 @@ export default {
   '33514':
     'Opcional: ativa para obteres uma compreensão mais precisa do conteúdo e uma melhor organização inteligente',
   '33515': 'Ativar agora',
-  '33516': 'Recolher o aviso e manter apenas o estado compacto',
   '33517': '{{name}} e relacionados',
   '33518': 'Grupo fixado · Contém {{count}} etiquetas',
   '33519': 'Agrupado automaticamente · Contém {{count}} etiquetas',
@@ -11367,7 +11358,6 @@ export default {
   '35067':
     'Suporte para funcionamento offline: a edição empresarial suporta implementação totalmente offline em intranet isolada para cenários de elevada conformidade de segurança',
   '35068': 'Agradecimentos de código aberto',
-  '35069': 'Open Source Notices',
   '35070':
     'Agradecemos aos seguintes excelentes projetos e comunidades de código aberto pelas suas contribuições contínuas (excerto de algumas dependências principais):',
   '35071':
@@ -11377,12 +11367,8 @@ export default {
   '35091': 'Motor generativo não instalado',
   '35092': 'Motor generativo por configurar',
   '35093': 'Motor generativo não iniciado',
-  '35094':
-    'A organização inteligente básica já está integrada; instalar o motor generativo melhora ainda mais o reconhecimento e a organização.',
   '35095':
     'Melhoria opcional: transfere um modelo para obteres uma compreensão mais precisa do conteúdo e uma melhor organização inteligente',
-  '35096':
-    'A utilizar o motor básico integrado. Ativa o motor generativo para melhorar ainda mais a análise.',
   '35097':
     'Instala o motor generativo para obteres uma compreensão mais precisa do conteúdo e uma melhor organização inteligente',
   '35098': 'Instalar agora',
@@ -13333,6 +13319,13 @@ export default {
     'Tem a certeza de que pretende gastar {cost} Firecores para adicionar permanentemente 1 lugar de dispositivo? (Máximo de 3 dispositivos associados; não reembolsável nem transferível)',
   '37954':
     'Adiciona permanentemente 1 lugar de dispositivo (até 3 dispositivos associados; ao atingir o limite, desvincular um dispositivo antigo custa 100 Firecores; não reembolsável nem transferível, e libertações concorrentes não são revertidas automaticamente).',
+  '38052': '查看原因',
+  '38053': '收起当前错误提示',
+  '38054': '检测到您有高性能显卡，请切换更聪明的AI模型',
+  '38055': '立即设置',
+  '38056': '收起提示，24 小时内不再提醒',
+  '38057': '未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验',
+  '38058': '收起提示，24 小时内不再提醒当前状态',
   '38059':
     'Antes de criar um diretório de trabalho, conclua o login da conta ou a autorização offline da empresa.',
   '38060': 'Falha ao restaurar a lista de diretórios de trabalho. Tente novamente',
@@ -13628,6 +13621,8 @@ export default {
   '38336': 'Reembolso da transacção',
   '38337': 'Equilíbrio histórico migração',
   '38338': 'Calibração do balanço histórico',
+  '38339': '生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验',
+  '38340': '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果',
   '38341': 'Falha no autoteste',
   '38342':
     'O diretório thumbnail e voice cache foi atualizado e os arquivos recém-gerados serão salvos no novo local',
@@ -13702,6 +13697,7 @@ export default {
   '38404': 'Definido pelo utilizador',
   '38405': 'Rebaixamento automático do ambiente',
   '38406': 'A configuração padrão do fluxo de trabalho foi restaurada',
+  '38407': 'Personalizado (compatível com OpenAI)',
   '38408': 'Falha ao restaurar a configuração padrão',
   '38409': 'Restaurar o padrão do fluxo de trabalho',
   '38411':
@@ -13900,11 +13896,9 @@ export default {
   '38559': 'Serviço global',
   '38560': 'E-mail oficial:',
   '38561': 'Enviar',
-  '38562': 'Telegram:',
   '38563': 'Aderir',
   '38564': 'Digitalize para comprar online',
   '38577': 'Bytedance · Doubao',
-  '38578': 'OpenAI · ChatGPT',
   '38579': 'Lado Negro da Lua · Kimi',
   '38580': 'Pesquisa Profunda · DeepSeek',
   '38581': '- Tags de recursos de alta frequência:',
@@ -14091,7 +14085,6 @@ export default {
   '39375': 'Licença de BGM',
   '39376': '04 – Transcrição e notas do episódio',
   '39377': 'Legendas da linha do tempo',
-  '39378': 'Notas do episódio',
   '39379': '05 – Imagem da capa',
   '39380': 'Capa do episódio',
   '39381': 'Imagem principal do programa',
@@ -14166,7 +14159,6 @@ export default {
   '39447': 'Parâmetros da semente',
   '39448': '04-Modelo e fluxo de trabalho',
   '39449': 'Grande peso do modelo',
-  '39450': 'LoRA',
   '39451': 'Configuração do fluxo de trabalho',
   '39452': '05-Colecção De Obras Seleccionadas',
   '39453': 'Atlas Em Destaque',

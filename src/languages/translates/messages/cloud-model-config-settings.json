@@ -438,28 +438,28 @@
       "ru-RU": "ce4e5e99"
     }
   },
-  "Custom（OpenAI Compatible）": {
+  "自定义（兼容 OpenAI）": {
     "en-US": "Custom (OpenAI Compatible)",
-    "es-ES": "Custom (Compatible con OpenAI)",
+    "es-ES": "Personalizado (compatible con OpenAI)",
     "ar-EG": "مخصص (متوافق مع OpenAI)",
-    "pt-PT": "Personalizado (Compatível com OpenAI)",
-    "ru-RU": "Custom (совместимо с OpenAI)",
-    "ja-JP": "カスタム（OpenAI互換）",
+    "pt-PT": "Personalizado (compatível com OpenAI)",
+    "ru-RU": "Пользовательский (совместимый с OpenAI)",
+    "ja-JP": "カスタム（OpenAI 互換）",
     "de-DE": "Benutzerdefiniert (OpenAI-kompatibel)",
     "fr-FR": "Personnalisé (compatible OpenAI)",
-    "ko-KR": "사용자 정의（OpenAI Compatible）",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(17755-17784)"],
-    "$id": 3052,
+    "ko-KR": "사용자 지정 (OpenAI 호환)",
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(17755-17773)"],
+    "$id": 38407,
     "$reviewed": {
       "ar-EG": "de39f44b",
       "de-DE": "dbe8cf55",
       "en-US": "c00f18fd",
-      "es-ES": "bd538fb8",
+      "es-ES": "1fc21679",
       "fr-FR": "b82fde74",
-      "ja-JP": "8fd814fa",
-      "ko-KR": "ef7b4d6b",
-      "pt-PT": "e2e772ec",
-      "ru-RU": "573d06bf"
+      "ja-JP": "7f643189",
+      "ko-KR": "ebc8b568",
+      "pt-PT": "94395cfd",
+      "ru-RU": "a9ebc197"
     }
   },
   "正在加载...": {
@@ -472,7 +472,7 @@
     "de-DE": "Wird geladen...",
     "fr-FR": "Chargement en cours...",
     "ko-KR": "로딩 중...",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(19722-19733)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(19711-19722)"],
     "$id": 3055,
     "$reviewed": {
       "ar-EG": "cee8f138",
@@ -496,7 +496,7 @@
     "de-DE": "Cloud-Anbieter",
     "fr-FR": "Fournisseur cloud",
     "ko-KR": "클라우드 서비스 제공업체",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(19962-19970)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(19951-19959)"],
     "$id": 3056,
     "$reviewed": {
       "ar-EG": "d97ea54c",
@@ -520,7 +520,7 @@
     "de-DE": "Anbieter auswählen",
     "fr-FR": "Sélectionner un fournisseur",
     "ko-KR": "서비스 제공업체 선택",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(20256-20265)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(20245-20254)"],
     "$id": 3057,
     "$reviewed": {
       "ar-EG": "b6494dfe",
@@ -544,7 +544,7 @@
     "de-DE": "Empfohlen",
     "fr-FR": "Recommandé",
     "ko-KR": "추천",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(21803-21809)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(21792-21798)"],
     "$id": 11274,
     "$reviewed": {
       "ar-EG": "09d8cdd2",
@@ -568,7 +568,7 @@
     "de-DE": "Lokal",
     "fr-FR": "Locale",
     "ko-KR": "로컬",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(22163-22169)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(22152-22158)"],
     "$id": 4391,
     "$reviewed": {
       "ar-EG": "dd7793ab",
@@ -593,8 +593,8 @@
     "fr-FR": "Gratuit",
     "ko-KR": "무료",
     "$files": [
-      "src/renderer/components/settings/cloud-model-config-settings.tsx(22516-22522)",
-      "src/renderer/components/settings/cloud-model-config-settings.tsx(32485-32491)"
+      "src/renderer/components/settings/cloud-model-config-settings.tsx(22505-22511)",
+      "src/renderer/components/settings/cloud-model-config-settings.tsx(32474-32480)"
     ],
     "$id": 4374,
     "$reviewed": {
@@ -619,7 +619,7 @@
     "de-DE": "Optional",
     "fr-FR": "Facultatif",
     "ko-KR": "선택 사항",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(22885-22891)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(22874-22880)"],
     "$id": 9508,
     "$reviewed": {
       "ar-EG": "4dad7684",
@@ -643,7 +643,7 @@
     "de-DE": "Registrieren/Schlüssel holen",
     "fr-FR": "Aller s'inscrire / obtenir une clé",
     "ko-KR": "등록/키 받기",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(24659-24671)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(24648-24660)"],
     "$id": 4375,
     "$reviewed": {
       "ar-EG": "b638e5ae",
@@ -668,8 +668,8 @@
     "fr-FR": "Obtenir la liste des modèles",
     "ko-KR": "모델 목록 가져오기",
     "$files": [
-      "src/renderer/components/settings/cloud-model-config-settings.tsx(25956-25966)",
-      "src/renderer/components/settings/cloud-model-config-settings.tsx(27741-27751)"
+      "src/renderer/components/settings/cloud-model-config-settings.tsx(25945-25955)",
+      "src/renderer/components/settings/cloud-model-config-settings.tsx(27730-27740)"
     ],
     "$id": 4392,
     "$reviewed": {
@@ -694,7 +694,7 @@
     "de-DE": "Bitte laden Sie Ollama herunter",
     "fr-FR": "Veuillez télécharger Ollama",
     "ko-KR": "Ollama를 다운로드하세요",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(26240-26254)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(26229-26243)"],
     "$id": 4393,
     "$reviewed": {
       "ar-EG": "cf1ea302",
@@ -718,7 +718,7 @@
     "de-DE": "Klicken Sie nach der Installation des Modells der Qwen3.5-Serie in Ollama auf „Modellliste abrufen“.",
     "fr-FR": "Après avoir installé le modèle de la série Qwen3.5 dans Ollama, cliquez sur « Obtenir la liste des modèles »",
     "ko-KR": "Ollama에 Qwen3.5 시리즈 모델을 설치한 후 \"모델 목록 가져오기\"를 클릭하세요.",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(27077-27115)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(27066-27104)"],
     "$id": 4394,
     "$reviewed": {
       "ar-EG": "e0d198c0",
@@ -742,7 +742,7 @@
     "de-DE": "Bitte geben Sie eine Modell-ID ein oder wählen Sie eine aus",
     "fr-FR": "Veuillez saisir ou sélectionner un identifiant de modèle",
     "ko-KR": "모델 ID를 입력하거나 선택하세요",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(28905-28919)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(28894-28908)"],
     "$id": 3064,
     "$reviewed": {
       "ar-EG": "0ef28837",
@@ -766,7 +766,7 @@
     "de-DE": "Kein passendes Modell gefunden",
     "fr-FR": "Aucun modèle correspondant trouvé",
     "ko-KR": "일치하는 모델을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(33560-33573)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(33549-33562)"],
     "$id": 3065,
     "$reviewed": {
       "ar-EG": "c5812768",
@@ -790,7 +790,7 @@
     "de-DE": "Multimodale Fähigkeiten",
     "fr-FR": "Capacité multimodale",
     "ko-KR": "멀티모달 기능",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(34892-34901)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(34881-34890)"],
     "$id": 3066,
     "$reviewed": {
       "ar-EG": "84a4444f",
@@ -814,7 +814,7 @@
     "de-DE": "Die aktuell verwendete Konfiguration (aktiviert)",
     "fr-FR": "Configuration actuellement utilisée (activée)",
     "ko-KR": "현재 사용 중인 구성(활성화됨)",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(35907-35923)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(35896-35912)"],
     "$id": 2638,
     "$reviewed": {
       "ar-EG": "f5af1475",
@@ -838,7 +838,7 @@
     "de-DE": "Als aktuelle Konfiguration festlegen (aktivieren)",
     "fr-FR": "Définir comme configuration actuelle (activer)",
     "ko-KR": "현재 구성으로 설정(활성화)",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(35927-35941)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(35916-35930)"],
     "$id": 2639,
     "$reviewed": {
       "ar-EG": "1142e204",
@@ -862,7 +862,7 @@
     "de-DE": "Derzeit aktivierte Cloud-Konfiguration",
     "fr-FR": "Configuration cloud actuellement activée",
     "ko-KR": "현재 활성화된 클라우드 구성",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37259-37272)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37248-37261)"],
     "$id": 4670,
     "$reviewed": {
       "ar-EG": "59eb5417",
@@ -886,7 +886,7 @@
     "de-DE": "Fehlend",
     "fr-FR": "Manquant",
     "ko-KR": "누락",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37589-37595)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37578-37584)"],
     "$id": 7915,
     "$reviewed": {
       "ar-EG": "c38d14ba",
@@ -910,7 +910,7 @@
     "de-DE": "Dienstleister",
     "fr-FR": "Fournisseur de services",
     "ko-KR": "서비스 제공자",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37990-37997)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(37979-37986)"],
     "$id": 4671,
     "$reviewed": {
       "ar-EG": "af9614a3",
@@ -934,7 +934,7 @@
     "de-DE": "Wird bearbeitet",
     "fr-FR": "En cours de modification",
     "ko-KR": "현재 편집 중",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(38458-38466)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(38447-38455)"],
     "$id": 4672,
     "$reviewed": {
       "ar-EG": "5fd8b883",
@@ -958,7 +958,7 @@
     "de-DE": "Modell",
     "fr-FR": "Modèle",
     "ko-KR": "모델",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(38691-38697)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(38680-38686)"],
     "$id": 4673,
     "$reviewed": {
       "ar-EG": "35d07d6e",
@@ -982,7 +982,7 @@
     "de-DE": "Nicht ausgewählt",
     "fr-FR": "Non sélectionné",
     "ko-KR": "선택되지 않음",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(39131-39138)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(39120-39127)"],
     "$id": 7916,
     "$reviewed": {
       "ar-EG": "b2c702e7",
@@ -996,29 +996,6 @@
       "ru-RU": "24da5932"
     }
   },
-  "Base URL": {
-    "en-US": "Base URL",
-    "es-ES": "URL base",
-    "ar-EG": "عنوان URL الأساسي",
-    "pt-PT": "URL base",
-    "ru-RU": "Базовый URL",
-    "ja-JP": "ベースURL",
-    "de-DE": "Basis-URL",
-    "fr-FR": "URL de base",
-    "ko-KR": "기본 URL",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(39381-39393)"],
-    "$id": 4674,
-    "$reviewed": {
-      "ar-EG": "ccfdd348",
-      "de-DE": "ae5fba6a",
-      "es-ES": "bf99a02e",
-      "fr-FR": "9abdd29e",
-      "ja-JP": "ce869143",
-      "ko-KR": "9433fb66",
-      "pt-PT": "bf99a02e",
-      "ru-RU": "0f883d3e"
-    }
-  },
   "未配置": {
     "en-US": "Not configured",
     "es-ES": "No configurado",
@@ -1029,7 +1006,7 @@
     "de-DE": "Nicht konfiguriert",
     "fr-FR": "Non configuré",
     "ko-KR": "구성되지 않음",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(39888-39895)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(39870-39877)"],
     "$id": 7917,
     "$reviewed": {
       "ar-EG": "664c804e",
@@ -1053,7 +1030,7 @@
     "de-DE": "Konfiguration wird geladen...",
     "fr-FR": "Chargement de la configuration…",
     "ko-KR": "설정을 불러오는 중...",
-    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(40124-40137)"],
+    "$files": ["src/renderer/components/settings/cloud-model-config-settings.tsx(40106-40119)"],
     "$id": 3069,
     "$reviewed": {
       "ar-EG": "86641369",

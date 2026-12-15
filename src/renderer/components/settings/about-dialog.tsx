@@ -273,7 +273,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 onClick={() => openExternalLink(GITHUB_REPO_URL)}
               >
                 <MaterialIcon icon="code" className="mr-1.5 text-sm" />
-                {t('GitHub')}
+                GitHub
                 <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
               </Button>
             </div>
@@ -433,7 +433,9 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               {isCn
                 ? t('在 Telegram 中文频道底部点击「讨论」即可进入「萤核智能文件夹 Chat」交流群')
-                : t('在 Telegram 国际频道底部点击「Discuss」即可进入「Firefly_AI_Folder Chat」交流群')}
+                : t(
+                    '在 Telegram 国际频道底部点击「Discuss」即可进入「Firefly_AI_Folder Chat」交流群'
+                  )}
             </p>
           </div>
 
@@ -475,7 +477,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                 </h3>
               </div>
               <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                {t('Open Source Notices')}
+                Open Source Notices
               </span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">

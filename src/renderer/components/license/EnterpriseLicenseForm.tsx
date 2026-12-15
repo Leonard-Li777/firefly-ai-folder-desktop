@@ -502,7 +502,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{t('Telegram：')}</span>
+                    <span className="text-muted-foreground">Telegram:</span>
                     <span className="font-mono">{TELEGRAM_OFFICIAL_HANDLE}</span>
                     <button
                       onClick={handleOpenTelegram}

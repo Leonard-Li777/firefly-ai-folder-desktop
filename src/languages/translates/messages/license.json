@@ -829,30 +829,6 @@
       "ru-RU": "76dcf737"
     }
   },
-  "Telegram：": {
-    "en-US": "Telegram:",
-    "es-ES": "Telegram:",
-    "ar-EG": "Telegram:",
-    "pt-PT": "Telegram:",
-    "ru-RU": "Telegram:",
-    "ja-JP": "Telegram:",
-    "de-DE": "Telegram:",
-    "fr-FR": "Telegram:",
-    "ko-KR": "Telegram:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17763-17776)"],
-    "$id": 38562,
-    "$reviewed": {
-      "ar-EG": "06568067",
-      "de-DE": "06568067",
-      "en-US": "06568067",
-      "es-ES": "06568067",
-      "fr-FR": "06568067",
-      "ja-JP": "06568067",
-      "ko-KR": "06568067",
-      "pt-PT": "06568067",
-      "ru-RU": "06568067"
-    }
-  },
   "加入": {
     "en-US": "Join",
     "es-ES": "Unirse",
@@ -863,7 +839,7 @@
     "de-DE": "Beitreten",
     "fr-FR": "Rejoindre",
     "ko-KR": "참여하기",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18092-18098)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18085-18091)"],
     "$id": 38563,
     "$reviewed": {
       "ar-EG": "b75a115d",
@@ -887,7 +863,7 @@
     "de-DE": "Scannen Sie den QR-Code, um zu kaufen",
     "fr-FR": "Scannez le code QR pour acheter",
     "ko-KR": "구매하려면 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19071-19079)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19064-19072)"],
     "$id": 31388,
     "$reviewed": {
       "ar-EG": "71ac15cb",
@@ -911,7 +887,7 @@
     "de-DE": "WeChat hinzufügen",
     "fr-FR": "Ajouter WeChat",
     "ko-KR": "위챗 추가",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19583-19590)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19576-19583)"],
     "$id": 31389,
     "$reviewed": {
       "ar-EG": "a9fd8117",
@@ -935,7 +911,7 @@
     "de-DE": "Scannen zum Online-Kauf",
     "fr-FR": "Scanner pour acheter en ligne",
     "ko-KR": "스캔하여 온라인 구매",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19748-19758)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19724-19734)"],
     "$id": 38564,
     "$reviewed": {
       "ar-EG": "1cae5721",
@@ -959,7 +935,7 @@
     "de-DE": "Kundendienst WeChat QR-Code",
     "fr-FR": "Code QR WeChat du service client",
     "ko-KR": "고객 서비스 WeChat QR 코드",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20216-20227)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20177-20188)"],
     "$id": 31391,
     "$reviewed": {
       "ar-EG": "02ad195e",
@@ -983,7 +959,7 @@
     "de-DE": "Kundendienst-WeChat-ID hinzufügen:",
     "fr-FR": "Ajouter l'identifiant WeChat du service client :",
     "ko-KR": "고객 서비스 WeChat ID 추가:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20746-20758)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20707-20719)"],
     "$id": 31392,
     "$reviewed": {
       "ar-EG": "d62fafd7",
@@ -1007,7 +983,7 @@
     "de-DE": "Generieren...",
     "fr-FR": "Générateur...",
     "ko-KR": "생성 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21392-21402)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21353-21363)"],
     "$id": 31393,
     "$reviewed": {
       "ar-EG": "112323c7",
@@ -1030,7 +1006,7 @@
     "de-DE": "QR-Code kaufen",
     "fr-FR": "Acheter le code QR",
     "ko-KR": "QR코드 구매",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21551-21560)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21512-21521)"],
     "$id": 31394,
     "$reviewed": {
       "ar-EG": "a0bc385a",
@@ -1054,7 +1030,7 @@
     "de-DE": "Vorbereitung läuft...",
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22000-22010)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21961-21971)"],
     "$id": 31395,
     "$reviewed": {
       "ar-EG": "603fa255",
@@ -1078,7 +1054,7 @@
     "de-DE": "Scannen Sie den QR-Code, um den Kundendienst WeChat hinzuzufügen",
     "fr-FR": "Scannez le code QR pour ajouter le service client WeChat",
     "ko-KR": "고객 서비스 WeChat을 추가하려면 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22234-22246)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22195-22207)"],
     "$id": 31396,
     "$reviewed": {
       "ar-EG": "6f4b8db4",
@@ -1102,7 +1078,7 @@
     "de-DE": "Scannen Sie es mit Ihrem Mobiltelefon und aktivieren Sie es direkt",
     "fr-FR": "Scannez-le avec votre téléphone portable et activez-le directement",
     "ko-KR": "휴대폰으로 스캔하여 직접 활성화하세요",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22266-22280)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22227-22241)"],
     "$id": 31397,
     "$reviewed": {
       "ar-EG": "735279d6",
@@ -1126,7 +1102,7 @@
     "de-DE": "Schritt 2: Fügen Sie den Autorisierungscode ein",
     "fr-FR": "Étape 2 : Collez le code d'autorisation",
     "ko-KR": "2단계: 인증 코드 붙여넣기",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22812-22825)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22773-22786)"],
     "$id": 31398,
     "$reviewed": {
       "ar-EG": "6ade661c",
@@ -1150,7 +1126,7 @@
     "de-DE": "Nachdem Sie den Autorisierungscode erhalten haben, fügen Sie ihn direkt hier ein...",
     "fr-FR": "Après avoir reçu le code d'autorisation, collez-le directement ici...",
     "ko-KR": "인증코드를 받은 후 여기에 직접 붙여넣으세요...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(23016-23037)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22977-22998)"],
     "$id": 31399,
     "$reviewed": {
       "ar-EG": "f9aa5520",
@@ -1174,7 +1150,7 @@
     "de-DE": "Aktivieren",
     "fr-FR": "Activer",
     "ko-KR": "활성화",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(24120-24128)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(24081-24089)"],
     "$id": 31400,
     "$reviewed": {
       "ar-EG": "ce57feae",
@@ -1199,7 +1175,7 @@
     "fr-FR": "La vérification de l'autorisation a échoué",
     "ko-KR": "승인 확인 실패",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(24390-24400)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(24351-24361)",
       "src/renderer/components/license/LicenseGateway.tsx(9131-9141)"
     ],
     "$id": 10518,

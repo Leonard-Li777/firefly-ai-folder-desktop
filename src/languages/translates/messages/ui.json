@@ -73,28 +73,5 @@
       "pt-PT": "6e68f7e5",
       "ru-RU": "cfc7d89b"
     }
-  },
-  "useTheme must be used within a ThemeProvider": {
-    "en-US": "UseTheme must be used within a ThemeProvider",
-    "es-ES": "useTheme debe usarse dentro de un ThemeProvider",
-    "ar-EG": "يجب استخدام useTheme داخل ThemeProvider",
-    "pt-PT": "useTheme deve ser utilizado dentro de um ThemeProvider",
-    "ru-RU": "useTheme должен использоваться внутри ThemeProvider",
-    "ja-JP": "useTheme は ThemeProvider 内で使用する必要があります",
-    "de-DE": "useTheme muss innerhalb eines ThemeProvider verwendet werden",
-    "fr-FR": "useTheme doit être utilisé à l'intérieur d'un ThemeProvider",
-    "ko-KR": "useTheme는 ThemeProvider 내부에서 사용되어야 합니다",
-    "$files": ["src/renderer/components/ui/theme-provider.tsx(3633-3681)"],
-    "$id": 3415,
-    "$reviewed": {
-      "ar-EG": "ca3829e9",
-      "de-DE": "9959873b",
-      "es-ES": "4d693ff0",
-      "fr-FR": "7feabcb5",
-      "ja-JP": "9b013831",
-      "ko-KR": "d4bb029a",
-      "pt-PT": "879dd4f7",
-      "ru-RU": "6a350b5a"
-    }
   }
 }

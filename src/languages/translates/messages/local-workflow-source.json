@@ -895,22 +895,22 @@
       "src/electron/config/local-workflow-source.ts(51861-51878)",
       "src/electron/config/local-workflow-source.ts(522343-522360)",
       "src/electron/config/local-workflow-source.ts(527788-527805)",
-      "src/electron/config/local-workflow-source.ts(533947-533964)",
-      "src/electron/config/local-workflow-source.ts(539398-539415)",
-      "src/electron/config/local-workflow-source.ts(544618-544635)",
-      "src/electron/config/local-workflow-source.ts(550729-550746)",
+      "src/electron/config/local-workflow-source.ts(533944-533961)",
+      "src/electron/config/local-workflow-source.ts(539395-539412)",
+      "src/electron/config/local-workflow-source.ts(544615-544632)",
+      "src/electron/config/local-workflow-source.ts(550723-550740)",
       "src/electron/config/local-workflow-source.ts(55635-55652)",
-      "src/electron/config/local-workflow-source.ts(556727-556744)",
-      "src/electron/config/local-workflow-source.ts(562931-562948)",
-      "src/electron/config/local-workflow-source.ts(568818-568835)",
-      "src/electron/config/local-workflow-source.ts(574076-574093)",
-      "src/electron/config/local-workflow-source.ts(579699-579716)",
-      "src/electron/config/local-workflow-source.ts(583605-583622)",
-      "src/electron/config/local-workflow-source.ts(588953-588970)",
-      "src/electron/config/local-workflow-source.ts(594244-594261)",
-      "src/electron/config/local-workflow-source.ts(599048-599065)",
-      "src/electron/config/local-workflow-source.ts(603125-603142)",
-      "src/electron/config/local-workflow-source.ts(609341-609358)"
+      "src/electron/config/local-workflow-source.ts(556721-556738)",
+      "src/electron/config/local-workflow-source.ts(562925-562942)",
+      "src/electron/config/local-workflow-source.ts(568812-568829)",
+      "src/electron/config/local-workflow-source.ts(574070-574087)",
+      "src/electron/config/local-workflow-source.ts(579693-579710)",
+      "src/electron/config/local-workflow-source.ts(583599-583616)",
+      "src/electron/config/local-workflow-source.ts(588947-588964)",
+      "src/electron/config/local-workflow-source.ts(594238-594255)",
+      "src/electron/config/local-workflow-source.ts(599042-599059)",
+      "src/electron/config/local-workflow-source.ts(603119-603136)",
+      "src/electron/config/local-workflow-source.ts(609335-609352)"
     ],
     "$id": 38593,
     "$reviewed": {
@@ -32263,7 +32263,7 @@
     "ko-KR": "자막 파일",
     "$files": [
       "src/electron/config/local-workflow-source.ts(479253-479261)",
-      "src/electron/config/local-workflow-source.ts(551167-551175)"
+      "src/electron/config/local-workflow-source.ts(551161-551169)"
     ],
     "$id": 38166,
     "$reviewed": {
@@ -38293,30 +38293,6 @@
       "ru-RU": "6489e954"
     }
   },
-  "shownotes": {
-    "en-US": "Show Notes",
-    "es-ES": "Notas del episodio",
-    "ar-EG": "ملاحظات الحلقة",
-    "pt-PT": "Notas do episódio",
-    "ru-RU": "Заметки к выпуску",
-    "ja-JP": "ショーノート",
-    "de-DE": "Episodennotizen",
-    "fr-FR": "Notes d'épisode",
-    "ko-KR": "쇼노트",
-    "$files": ["src/electron/config/local-workflow-source.ts(528416-528429)"],
-    "$id": 39378,
-    "$reviewed": {
-      "ar-EG": "028d333d",
-      "de-DE": "2b85358a",
-      "en-US": "56994172",
-      "es-ES": "5fbbf5b6",
-      "fr-FR": "60d74789",
-      "ja-JP": "f1026074",
-      "ko-KR": "59be2a36",
-      "pt-PT": "441936fa",
-      "ru-RU": "79e631ef"
-    }
-  },
   "05-封面视觉": {
     "en-US": "05-Cover Visual",
     "es-ES": "05-Imagen de portada",
@@ -38327,7 +38303,7 @@
     "de-DE": "05 – Titelbild",
     "fr-FR": "05-Visuel de couverture",
     "ko-KR": "05-커버 비주얼",
-    "$files": ["src/electron/config/local-workflow-source.ts(528465-528476)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528462-528473)"],
     "$id": 39379,
     "$reviewed": {
       "ar-EG": "52581266",
@@ -38351,7 +38327,7 @@
     "de-DE": "Cover der Einzelepisode",
     "fr-FR": "Couverture de l'épisode",
     "ko-KR": "단일 에피소드 커버",
-    "$files": ["src/electron/config/local-workflow-source.ts(528506-528514)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528503-528511)"],
     "$id": 39380,
     "$reviewed": {
       "ar-EG": "da8330aa",
@@ -38375,7 +38351,7 @@
     "de-DE": "Hauptmotiv der Sendung",
     "fr-FR": "Visuel principal du programme",
     "ko-KR": "프로그램 메인 비주얼",
-    "$files": ["src/electron/config/local-workflow-source.ts(528527-528536)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528524-528533)"],
     "$id": 39381,
     "$reviewed": {
       "ar-EG": "de303775",
@@ -38399,7 +38375,7 @@
     "de-DE": "Werbekarte",
     "fr-FR": "Carte publicitaire",
     "ko-KR": "홍보지도",
-    "$files": ["src/electron/config/local-workflow-source.ts(528549-528556)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528546-528553)"],
     "$id": 39382,
     "$reviewed": {
       "ar-EG": "cf56fbb3",
@@ -38423,7 +38399,7 @@
     "de-DE": "06-Verteilung des fertigen Films",
     "fr-FR": "06-Distribution des films",
     "ko-KR": "06-완성된 영상 배포",
-    "$files": ["src/electron/config/local-workflow-source.ts(528592-528603)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528589-528600)"],
     "$id": 39383,
     "$reviewed": {
       "ar-EG": "caab9740",
@@ -38447,7 +38423,7 @@
     "de-DE": "Fertige Filme für verschiedene Plattformen",
     "fr-FR": "Vidéos finales pour chaque plateforme",
     "ko-KR": "각 플랫폼 완성본",
-    "$files": ["src/electron/config/local-workflow-source.ts(528633-528642)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528630-528639)"],
     "$id": 39384,
     "$reviewed": {
       "ar-EG": "bdd1c8f7",
@@ -38471,7 +38447,7 @@
     "de-DE": "Plattform-Metadaten",
     "fr-FR": "Métadonnées de la plateforme",
     "ko-KR": "플랫폼 메타데이터",
-    "$files": ["src/electron/config/local-workflow-source.ts(528655-528664)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528652-528661)"],
     "$id": 39385,
     "$reviewed": {
       "ar-EG": "e671eb51",
@@ -38495,7 +38471,7 @@
     "de-DE": "Veröffentlichungsaufzeichnung",
     "fr-FR": "Historique des publications",
     "ko-KR": "게시 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(528677-528685)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(528674-528682)"],
     "$id": 39386,
     "$reviewed": {
       "ar-EG": "10ec4026",
@@ -38519,7 +38495,7 @@
     "de-DE": "3D-Druck und Maker-Workshop",
     "fr-FR": "Atelier d'impression 3D et de fabrication créative",
     "ko-KR": "3D 프린팅 및 메이커 워크숍",
-    "$files": ["src/electron/config/local-workflow-source.ts(533499-533512)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(533496-533509)"],
     "$id": 39387,
     "$reviewed": {
       "ar-EG": "ee948066",
@@ -38543,7 +38519,7 @@
     "de-DE": "Archivierung von Modelldateien, Slicing-Parametern, Fotos von fehlgeschlagenen Druckvorgängen, Open-Source-Elektronikprojekten und Verbrauchsmateriallisten für 3D-Druck-Enthusiasten und Arduino-Raspberry-Pi-Maker, mit klarer Abgrenzung zu Engineering-Entwicklung und Animationsrendering",
     "fr-FR": "Les passionnés d'impression 3D et les makers Arduino et Raspberry Pi. Archivage des fichiers de modèles, des paramètres de découpe, des photos d'analyse des échecs, des projets électroniques open source et des listes de consommables. Délimitation claire entre le développement d'ingénierie et le rendu d'animations.",
     "ko-KR": "3D 프린팅 애호가와 Arduino 라즈베리파이 메이커, 모델 파일, 슬라이싱 파라미터, 실패한 복원 사진, 오픈 소스 전자 프로젝트 및 소모품 목록 아카이브, 엔지니어링 개발 및 애니메이션 렌더링과의 경계가 명확함",
-    "$files": ["src/electron/config/local-workflow-source.ts(533528-533605)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(533525-533602)"],
     "$id": 39388,
     "$reviewed": {
       "ar-EG": "f5121ea1",
@@ -38567,7 +38543,7 @@
     "de-DE": "3D-Druck-Enthusiasten und Open-Source-Hardware-Macher",
     "fr-FR": "Passionné d'impression 3D et maker de matériel open source",
     "ko-KR": "3D 프린팅 애호가 및 오픈소스 하드웨어 메이커",
-    "$files": ["src/electron/config/local-workflow-source.ts(533648-533666)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(533645-533663)"],
     "$id": 39389,
     "$reviewed": {
       "ar-EG": "b96ca54d",
@@ -38591,7 +38567,7 @@
     "de-DE": "01 – Modelldatei",
     "fr-FR": "01 - Fichier modèle",
     "ko-KR": "01-모델 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(534096-534107)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534093-534104)"],
     "$id": 39390,
     "$reviewed": {
       "ar-EG": "e4978249",
@@ -38615,7 +38591,7 @@
     "de-DE": "STL-Modell",
     "fr-FR": "Modèle STL",
     "ko-KR": "STL 모델",
-    "$files": ["src/electron/config/local-workflow-source.ts(534137-534146)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534134-534143)"],
     "$id": 39391,
     "$reviewed": {
       "ar-EG": "cd4f19f3",
@@ -38639,7 +38615,7 @@
     "de-DE": "3MF-Projekt",
     "fr-FR": "Projet 3MF",
     "ko-KR": "3MF 프로젝트",
-    "$files": ["src/electron/config/local-workflow-source.ts(534159-534168)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534156-534165)"],
     "$id": 39392,
     "$reviewed": {
       "ar-EG": "9da1e8fc",
@@ -38663,7 +38639,7 @@
     "de-DE": "Quelldatei",
     "fr-FR": "Fichier source",
     "ko-KR": "원본",
-    "$files": ["src/electron/config/local-workflow-source.ts(534181-534188)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534178-534185)"],
     "$id": 39393,
     "$reviewed": {
       "ar-EG": "85282c37",
@@ -38687,7 +38663,7 @@
     "de-DE": "02-Druckparameter",
     "fr-FR": "02-Paramètres d'impression",
     "ko-KR": "02-인쇄 매개변수",
-    "$files": ["src/electron/config/local-workflow-source.ts(534224-534235)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534221-534232)"],
     "$id": 39394,
     "$reviewed": {
       "ar-EG": "9151a5c6",
@@ -38711,7 +38687,7 @@
     "de-DE": "Slice-Konfiguration",
     "fr-FR": "Configuration des tranches",
     "ko-KR": "슬라이스 설정",
-    "$files": ["src/electron/config/local-workflow-source.ts(534265-534273)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534262-534270)"],
     "$id": 39395,
     "$reviewed": {
       "ar-EG": "1843c6ae",
@@ -38735,7 +38711,7 @@
     "de-DE": "Verbrauchsmaterialdatei",
     "fr-FR": "Dossier des consommables",
     "ko-KR": "소모품 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(534286-534294)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534283-534291)"],
     "$id": 39396,
     "$reviewed": {
       "ar-EG": "2b50dbd1",
@@ -38759,7 +38735,7 @@
     "de-DE": "Druckerkonfiguration",
     "fr-FR": "Configuration de l'imprimante",
     "ko-KR": "프린터 구성",
-    "$files": ["src/electron/config/local-workflow-source.ts(534307-534316)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534304-534313)"],
     "$id": 39397,
     "$reviewed": {
       "ar-EG": "3da01829",
@@ -38783,7 +38759,7 @@
     "de-DE": "03 – Fertiges Produkt und Nachbesprechung",
     "fr-FR": "03-Produit fini et bilan",
     "ko-KR": "03-완성품 및 복기",
-    "$files": ["src/electron/config/local-workflow-source.ts(534352-534364)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534349-534361)"],
     "$id": 39398,
     "$reviewed": {
       "ar-EG": "e18a2989",
@@ -38807,7 +38783,7 @@
     "de-DE": "Foto des fertigen Produkts",
     "fr-FR": "Photos du produit fini",
     "ko-KR": "완성품 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(534394-534402)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534391-534399)"],
     "$id": 39399,
     "$reviewed": {
       "ar-EG": "48c656b3",
@@ -38831,7 +38807,7 @@
     "de-DE": "Analyse fehlerhafter Teile",
     "fr-FR": "Analyse des pièces défectueuses",
     "ko-KR": "불량품 검토",
-    "$files": ["src/electron/config/local-workflow-source.ts(534415-534424)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534412-534421)"],
     "$id": 39400,
     "$reviewed": {
       "ar-EG": "e59fffbd",
@@ -38855,7 +38831,7 @@
     "de-DE": "Protokoll drucken",
     "fr-FR": "Imprimer le relevé",
     "ko-KR": "기록 인쇄",
-    "$files": ["src/electron/config/local-workflow-source.ts(534437-534445)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534434-534442)"],
     "$id": 39401,
     "$reviewed": {
       "ar-EG": "bda10bcb",
@@ -38879,7 +38855,7 @@
     "de-DE": "04-Elektronikprojekte",
     "fr-FR": "04-Projets électroniques",
     "ko-KR": "04-전자 프로젝트",
-    "$files": ["src/electron/config/local-workflow-source.ts(534481-534492)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534478-534489)"],
     "$id": 39402,
     "$reviewed": {
       "ar-EG": "bd967de0",
@@ -38903,7 +38879,7 @@
     "de-DE": "Arduino-Firmware",
     "fr-FR": "Firmware Arduino",
     "ko-KR": "아두이노 펌웨어",
-    "$files": ["src/electron/config/local-workflow-source.ts(534522-534535)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534519-534532)"],
     "$id": 39403,
     "$reviewed": {
       "ar-EG": "1e4f83b1",
@@ -38927,7 +38903,7 @@
     "de-DE": "Raspberry-Pi-Skript",
     "fr-FR": "Script Raspberry Pi",
     "ko-KR": "라즈베리 파이 스크립트",
-    "$files": ["src/electron/config/local-workflow-source.ts(534548-534557)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534545-534554)"],
     "$id": 39404,
     "$reviewed": {
       "ar-EG": "56fc2304",
@@ -38951,7 +38927,7 @@
     "de-DE": "Schaltkreis",
     "fr-FR": "Schéma électrique",
     "ko-KR": "회로",
-    "$files": ["src/electron/config/local-workflow-source.ts(534570-534577)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534567-534574)"],
     "$id": 39405,
     "$reviewed": {
       "ar-EG": "f75356d3",
@@ -38975,7 +38951,7 @@
     "de-DE": "05 – Werkzeuge und Verbrauchsmaterialien",
     "fr-FR": "05 – Outils et consommables",
     "ko-KR": "05-공구 및 소모품",
-    "$files": ["src/electron/config/local-workflow-source.ts(534613-534625)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534610-534622)"],
     "$id": 39406,
     "$reviewed": {
       "ar-EG": "8c64a9ae",
@@ -38999,7 +38975,7 @@
     "de-DE": "Werkzeugliste:",
     "fr-FR": "Liste des outils",
     "ko-KR": "도구 목록",
-    "$files": ["src/electron/config/local-workflow-source.ts(534655-534663)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534652-534660)"],
     "$id": 39407,
     "$reviewed": {
       "ar-EG": "aa014d42",
@@ -39023,7 +38999,7 @@
     "de-DE": "Lagerbestand an Verbrauchsmaterialien",
     "fr-FR": "Stock de consommables",
     "ko-KR": "소모품 재고",
-    "$files": ["src/electron/config/local-workflow-source.ts(534676-534684)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534673-534681)"],
     "$id": 39408,
     "$reviewed": {
       "ar-EG": "f88e766f",
@@ -39047,7 +39023,7 @@
     "de-DE": "Einkaufsaufzeichnungen",
     "fr-FR": "Historique des achats",
     "ko-KR": "구매 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(534697-534705)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(534694-534702)"],
     "$id": 39409,
     "$reviewed": {
       "ar-EG": "861b1a17",
@@ -39071,7 +39047,7 @@
     "de-DE": "Archiv für Figuren und Sammlerstücke",
     "fr-FR": "Dossier des figurines et des objets de collection",
     "ko-KR": "피규어 및 컬렉션 아카이브",
-    "$files": ["src/electron/config/local-workflow-source.ts(538860-538874)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(538857-538871)"],
     "$id": 39410,
     "$reviewed": {
       "ar-EG": "212db14b",
@@ -39095,7 +39071,7 @@
     "de-DE": "Sammler von High-End-LEGO-Figuren, Statuen und Sneakern, die Fotos vom Zusammenbaufortschritt, von den lackierten fertigen Produkten, von den Verpackungen, von den Kaufbelegen und von der Auflistung der Sammlerstücke mit Schätzungen archivieren, im Unterschied zu den physischen Sammlungen, die zu den Spielerdaten gehören",
     "fr-FR": "Collectionneur de figurines LEGO, de figurines d'action, de sneakers et de jouets tendance. Archivage des photos de l'état d'avancement du montage, des produits finis peints, des photos des boîtes, des preuves d'achat et de la liste des objets de collection avec estimation de leur valeur. Collection physique distincte des informations sur les joueurs.",
     "ko-KR": "레고 피규어, 스태츄, 스니커즈, 트렌디한 장난감 수집가. 조립 진행 사진, 도색 완성품, 박스 사진, 구매 증빙 서류 및 수집품 목록 평가 자료를 보관하며, 플레이어 정보와는 별도의 실물 수집 라인.",
-    "$files": ["src/electron/config/local-workflow-source.ts(538890-538958)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(538887-538955)"],
     "$id": 39411,
     "$reviewed": {
       "ar-EG": "ae17dd62",
@@ -39119,7 +39095,7 @@
     "de-DE": "Sammler von Figuren und Trendspielzeug",
     "fr-FR": "Passionnés de collection de figurines et de jouets tendance",
     "ko-KR": "피규어 및 트렌디한 장난감 수집 애호가",
-    "$files": ["src/electron/config/local-workflow-source.ts(539001-539017)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(538998-539014)"],
     "$id": 39412,
     "$reviewed": {
       "ar-EG": "08f1b08c",
@@ -39143,7 +39119,7 @@
     "de-DE": "01 – Liste der Exponate",
     "fr-FR": "01-Liste des œuvres",
     "ko-KR": "01-소장품 목록",
-    "$files": ["src/electron/config/local-workflow-source.ts(539547-539558)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539544-539555)"],
     "$id": 39413,
     "$reviewed": {
       "ar-EG": "3f5c9704",
@@ -39167,7 +39143,7 @@
     "de-DE": "Gesamtliste der Exponate",
     "fr-FR": "Liste générale des œuvres",
     "ko-KR": "소장품 총표",
-    "$files": ["src/electron/config/local-workflow-source.ts(539588-539596)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539585-539593)"],
     "$id": 39414,
     "$reviewed": {
       "ar-EG": "f10c25d7",
@@ -39191,7 +39167,7 @@
     "de-DE": "Bewertungsaufzeichnung",
     "fr-FR": "Dossier d'évaluation",
     "ko-KR": "평가 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(539609-539617)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539606-539614)"],
     "$id": 39415,
     "$reviewed": {
       "ar-EG": "94ab1a01",
@@ -39215,7 +39191,7 @@
     "de-DE": "Serien-Galerie",
     "fr-FR": "Catalogue de la collection",
     "ko-KR": "시리즈 도감",
-    "$files": ["src/electron/config/local-workflow-source.ts(539630-539638)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539627-539635)"],
     "$id": 39416,
     "$reviewed": {
       "ar-EG": "d693d996",
@@ -39239,7 +39215,7 @@
     "de-DE": "02 – Herstellungsprozess",
     "fr-FR": "02- Processus de fabrication",
     "ko-KR": "02-제작 과정",
-    "$files": ["src/electron/config/local-workflow-source.ts(539674-539685)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539671-539682)"],
     "$id": 39417,
     "$reviewed": {
       "ar-EG": "13e845ee",
@@ -39263,7 +39239,7 @@
     "de-DE": "Fortschritt der Elementgruppe",
     "fr-FR": "Progression de la préparation des éléments",
     "ko-KR": "속성 그룹 진행도",
-    "$files": ["src/electron/config/local-workflow-source.ts(539715-539723)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539712-539720)"],
     "$id": 39418,
     "$reviewed": {
       "ar-EG": "182ee93c",
@@ -39287,7 +39263,7 @@
     "de-DE": "Lackierprozess",
     "fr-FR": "Processus de peinture",
     "ko-KR": "도장 공정",
-    "$files": ["src/electron/config/local-workflow-source.ts(539736-539744)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539733-539741)"],
     "$id": 39419,
     "$reviewed": {
       "ar-EG": "80b08ad4",
@@ -39311,7 +39287,7 @@
     "de-DE": "Umbauprotokoll",
     "fr-FR": "Historique des modifications",
     "ko-KR": "개조 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(539757-539765)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539754-539762)"],
     "$id": 39420,
     "$reviewed": {
       "ar-EG": "d3ce45e8",
@@ -39335,7 +39311,7 @@
     "de-DE": "03 – Präsentation des fertigen Produkts",
     "fr-FR": "03-Présentation des produits finis",
     "ko-KR": "03-완성품 전시",
-    "$files": ["src/electron/config/local-workflow-source.ts(539801-539812)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539798-539809)"],
     "$id": 39421,
     "$reviewed": {
       "ar-EG": "95435e03",
@@ -39359,7 +39335,7 @@
     "de-DE": "Fotos des fertigen Produkts",
     "fr-FR": "Photos du produit fini",
     "ko-KR": "완제품 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(539842-539849)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539839-539846)"],
     "$id": 39422,
     "$reviewed": {
       "ar-EG": "48c656b3",
@@ -39383,7 +39359,7 @@
     "de-DE": "Szenenfoto",
     "fr-FR": "Photo de scène",
     "ko-KR": "현장 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(539862-539869)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539859-539866)"],
     "$id": 39423,
     "$reviewed": {
       "ar-EG": "b08f0ba9",
@@ -39407,7 +39383,7 @@
     "de-DE": "Vergleichsfotos",
     "fr-FR": "Photos de comparaison",
     "ko-KR": "비교 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(539882-539889)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539879-539886)"],
     "$id": 39424,
     "$reviewed": {
       "ar-EG": "1d253a6b",
@@ -39431,7 +39407,7 @@
     "de-DE": "04 – Kaufbeleg",
     "fr-FR": "04-Justificatif d'achat",
     "ko-KR": "04-구매 증빙",
-    "$files": ["src/electron/config/local-workflow-source.ts(539925-539936)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539922-539933)"],
     "$id": 39425,
     "$reviewed": {
       "ar-EG": "d132a9f5",
@@ -39455,7 +39431,7 @@
     "de-DE": "Rechnung für den Kauf",
     "fr-FR": "Facture d'achat",
     "ko-KR": "영수증 구매",
-    "$files": ["src/electron/config/local-workflow-source.ts(539966-539974)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539963-539971)"],
     "$id": 39426,
     "$reviewed": {
       "ar-EG": "ac6ad49f",
@@ -39479,7 +39455,7 @@
     "de-DE": "Passbild",
     "fr-FR": "Photo d'identité",
     "ko-KR": "증명사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(539987-539993)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(539984-539990)"],
     "$id": 39427,
     "$reviewed": {
       "ar-EG": "0271a176",
@@ -39503,7 +39479,7 @@
     "de-DE": "Teilliste :",
     "fr-FR": "Liste d’accessoires,",
     "ko-KR": "부품 목록",
-    "$files": ["src/electron/config/local-workflow-source.ts(540006-540014)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(540003-540011)"],
     "$id": 39428,
     "$reviewed": {
       "ar-EG": "87263eba",
@@ -39527,7 +39503,7 @@
     "de-DE": "05 – Tauschverkauf",
     "fr-FR": "05-Échange contre vente",
     "ko-KR": "05-교환 판매",
-    "$files": ["src/electron/config/local-workflow-source.ts(540050-540061)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(540047-540058)"],
     "$id": 39429,
     "$reviewed": {
       "ar-EG": "ed14730d",
@@ -39551,7 +39527,7 @@
     "de-DE": "Verkaufsaufzeichnungen",
     "fr-FR": "Historique des ventes",
     "ko-KR": "판매 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(540091-540099)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(540088-540096)"],
     "$id": 39430,
     "$reviewed": {
       "ar-EG": "0817f83d",
@@ -39575,7 +39551,7 @@
     "de-DE": "Austausch von Aufzeichnungen",
     "fr-FR": "Enregistrement des échanges",
     "ko-KR": "교환 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(540112-540120)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(540109-540117)"],
     "$id": 39431,
     "$reviewed": {
       "ar-EG": "696a6f07",
@@ -39599,7 +39575,7 @@
     "de-DE": "Marktbedingungen",
     "fr-FR": "Conditions du marché",
     "ko-KR": "시장 상황",
-    "$files": ["src/electron/config/local-workflow-source.ts(540133-540141)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(540130-540138)"],
     "$id": 39432,
     "$reviewed": {
       "ar-EG": "0db22a6c",
@@ -39623,7 +39599,7 @@
     "de-DE": "KI-generierter Inhalt und prompter Thesaurus",
     "fr-FR": "Contenu généré par l'IA et thésaurus rapide",
     "ko-KR": "인공 지능 생성 콘텐츠 및 프롬프트 동의어 사전",
-    "$files": ["src/electron/config/local-workflow-source.ts(544113-544128)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544110-544125)"],
     "$id": 39433,
     "$reviewed": {
       "ar-EG": "b04ccd85",
@@ -39647,7 +39623,7 @@
     "de-DE": "Starke KI-Benutzer MJ und SD produzieren Bilder, KI-Videos und GPT-Dialogprodukte, generieren Bildvideos, fordern Wortparameter, Konfiguration des Modellversions-Workflows und archivieren ausgewählte Werke, das derzeit am schnellsten wachsende neue Asset",
     "fr-FR": "Les gros utilisateurs d'IA MJ et SD produisent des images, des vidéos d'IA et des produits de dialogue GPT, génèrent des vidéos d'images, des paramètres de mots rapides, une configuration du flux de travail de la version du modèle et archivent les œuvres sélectionnées, le nouvel actif à la croissance la plus rapide pour le moment",
     "ko-KR": "현재 가장 빠르게 성장하는 새로운 자산인 사진,인공지능 비디오 및 지피티 대화 제품,사진 비디오 생성,프롬프트 단어 매개 변수,모델 버전 워크플로 구성 및 선택된 작품 보관",
-    "$files": ["src/electron/config/local-workflow-source.ts(544144-544223)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544141-544220)"],
     "$id": 39434,
     "$reviewed": {
       "ar-EG": "bd1ba102",
@@ -39671,7 +39647,7 @@
     "de-DE": "Starker KI-generierter Inhaltsersteller und prompter Wortingenieur",
     "fr-FR": "Créateur de contenu lourd généré par l'IA et ingénieur de mots rapide",
     "ko-KR": "무거운 인공 지능 생성 콘텐츠 제작자 및 프롬프트 단어 엔지니어",
-    "$files": ["src/electron/config/local-workflow-source.ts(544266-544288)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544263-544285)"],
     "$id": 39435,
     "$reviewed": {
       "ar-EG": "c7902d9b",
@@ -39695,7 +39671,7 @@
     "de-DE": "01-Bild generieren",
     "fr-FR": "01-Générer une image",
     "ko-KR": "01-이미지 생성",
-    "$files": ["src/electron/config/local-workflow-source.ts(544767-544778)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544764-544775)"],
     "$id": 39436,
     "$reviewed": {
       "ar-EG": "3070eabb",
@@ -39719,7 +39695,7 @@
     "de-DE": "Vinzentinisches Bild",
     "fr-FR": "Image vincentienne",
     "ko-KR": "빈첸시안 그림",
-    "$files": ["src/electron/config/local-workflow-source.ts(544808-544815)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544805-544812)"],
     "$id": 39437,
     "$reviewed": {
       "ar-EG": "c7c5ab9e",
@@ -39743,7 +39719,7 @@
     "de-DE": "Tu Sheng Tu",
     "fr-FR": "Tu Sheng Tu",
     "ko-KR": "투 셩 투",
-    "$files": ["src/electron/config/local-workflow-source.ts(544828-544835)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544825-544832)"],
     "$id": 39438,
     "$reviewed": {
       "ar-EG": "60c46ffe",
@@ -39767,7 +39743,7 @@
     "de-DE": "Teilweises Neuzeichnen",
     "fr-FR": "Redessiner partiellement",
     "ko-KR": "부분 다시 그리기",
-    "$files": ["src/electron/config/local-workflow-source.ts(544848-544856)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544845-544853)"],
     "$id": 39439,
     "$reviewed": {
       "ar-EG": "cfffbf3b",
@@ -39791,7 +39767,7 @@
     "de-DE": "02-Video erstellen",
     "fr-FR": "02-Générer une vidéo",
     "ko-KR": "02-비디오 생성",
-    "$files": ["src/electron/config/local-workflow-source.ts(544892-544903)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544889-544900)"],
     "$id": 39440,
     "$reviewed": {
       "ar-EG": "5c8bd079",
@@ -39815,7 +39791,7 @@
     "de-DE": "KI-Video in einen Film verwandeln",
     "fr-FR": "Une vidéo IA dans un film",
     "ko-KR": "인공지능 비디오 를 영화 로",
-    "$files": ["src/electron/config/local-workflow-source.ts(544933-544943)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544930-544940)"],
     "$id": 39441,
     "$reviewed": {
       "ar-EG": "190ebd62",
@@ -39839,7 +39815,7 @@
     "de-DE": "Grafisches Video",
     "fr-FR": "Vidéo graphique",
     "ko-KR": "그래픽 비디오",
-    "$files": ["src/electron/config/local-workflow-source.ts(544956-544964)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544953-544961)"],
     "$id": 39442,
     "$reviewed": {
       "ar-EG": "861ec487",
@@ -39863,7 +39839,7 @@
     "de-DE": "Video-Arbeitsablauf",
     "fr-FR": "Flux de travail vidéo",
     "ko-KR": "비디오 워크플로우",
-    "$files": ["src/electron/config/local-workflow-source.ts(544977-544986)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(544974-544983)"],
     "$id": 39443,
     "$reviewed": {
       "ar-EG": "0525dc2d",
@@ -39887,7 +39863,7 @@
     "de-DE": "03-Eingabeaufforderungswörter und -parameter",
     "fr-FR": "03-Mots et paramètres rapides",
     "ko-KR": "03-프롬프트 단어 및 매개 변수",
-    "$files": ["src/electron/config/local-workflow-source.ts(545022-545035)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545019-545032)"],
     "$id": 39444,
     "$reviewed": {
       "ar-EG": "000e9ec2",
@@ -39911,7 +39887,7 @@
     "de-DE": "Aufforderungswort weiterleiten",
     "fr-FR": "Mot d'invite avant",
     "ko-KR": "앞으로 프롬프트 단어",
-    "$files": ["src/electron/config/local-workflow-source.ts(545065-545074)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545062-545071)"],
     "$id": 39445,
     "$reviewed": {
       "ar-EG": "e96bc992",
@@ -39935,7 +39911,7 @@
     "de-DE": "Eingabeaufforderungswort umkehren",
     "fr-FR": "Mot d'invite inversé",
     "ko-KR": "역방향 프롬프트 단어",
-    "$files": ["src/electron/config/local-workflow-source.ts(545087-545096)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545084-545093)"],
     "$id": 39446,
     "$reviewed": {
       "ar-EG": "95e73fcb",
@@ -39959,7 +39935,7 @@
     "de-DE": "Saatparameter",
     "fr-FR": "Paramètres des semences",
     "ko-KR": "종자 매개 변수",
-    "$files": ["src/electron/config/local-workflow-source.ts(545109-545117)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545106-545114)"],
     "$id": 39447,
     "$reviewed": {
       "ar-EG": "0711ad98",
@@ -39983,7 +39959,7 @@
     "de-DE": "04-Modell und Workflow",
     "fr-FR": "04-Modèle et flux de travail",
     "ko-KR": "04-모델 및 워크 플로우",
-    "$files": ["src/electron/config/local-workflow-source.ts(545153-545166)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545150-545163)"],
     "$id": 39448,
     "$reviewed": {
       "ar-EG": "6ff326e6",
@@ -40007,7 +39983,7 @@
     "de-DE": "Großes Modellgewicht",
     "fr-FR": "Poids du grand modèle",
     "ko-KR": "큰 모형 무게",
-    "$files": ["src/electron/config/local-workflow-source.ts(545196-545205)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545193-545202)"],
     "$id": 39449,
     "$reviewed": {
       "ar-EG": "16d4cf24",
@@ -40021,19 +39997,6 @@
       "ru-RU": "f5c1da34"
     }
   },
-  "LoRA": {
-    "en-US": "LoRA",
-    "es-ES": "LoRA",
-    "ar-EG": "LoRA",
-    "pt-PT": "LoRA",
-    "ru-RU": "LoRA",
-    "ja-JP": "LoRA",
-    "de-DE": "LoRA",
-    "fr-FR": "LoRA",
-    "ko-KR": "LoRA",
-    "$files": ["src/electron/config/local-workflow-source.ts(545218-545226)"],
-    "$id": 39450
-  },
   "工作流配置": {
     "en-US": "Workflow configuration",
     "es-ES": "Configuración del flujo de trabajo",
@@ -40044,7 +40007,7 @@
     "de-DE": "Workflow-Konfiguration",
     "fr-FR": "Configuration du flux de travail",
     "ko-KR": "워크플로 구성",
-    "$files": ["src/electron/config/local-workflow-source.ts(545239-545248)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545233-545242)"],
     "$id": 39451,
     "$reviewed": {
       "ar-EG": "5d3e913f",
@@ -40068,7 +40031,7 @@
     "de-DE": "05-Sammlung Ausgewählter Werke",
     "fr-FR": "05-Collection d'œuvres sélectionnées",
     "ko-KR": "05-선택된 작품 컬렉션",
-    "$files": ["src/electron/config/local-workflow-source.ts(545284-545296)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545278-545290)"],
     "$id": 39452,
     "$reviewed": {
       "ar-EG": "d8e6728a",
@@ -40092,7 +40055,7 @@
     "de-DE": "Vorgestellter Atlas",
     "fr-FR": "Atlas en vedette",
     "ko-KR": "주요 아틀라스",
-    "$files": ["src/electron/config/local-workflow-source.ts(545326-545334)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545320-545328)"],
     "$id": 39453,
     "$reviewed": {
       "ar-EG": "0396ae2c",
@@ -40116,7 +40079,7 @@
     "de-DE": "Arbeitsanmerkung",
     "fr-FR": "Annotation des travaux",
     "ko-KR": "작업 주석",
-    "$files": ["src/electron/config/local-workflow-source.ts(545347-545355)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545341-545349)"],
     "$id": 39454,
     "$reviewed": {
       "ar-EG": "10f32691",
@@ -40140,7 +40103,7 @@
     "de-DE": "Reproduktionsparameter",
     "fr-FR": "Paramètres de reproduction",
     "ko-KR": "복제 매개 변수",
-    "$files": ["src/electron/config/local-workflow-source.ts(545368-545376)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(545362-545370)"],
     "$id": 39455,
     "$reviewed": {
       "ar-EG": "e9c323ab",
@@ -40164,7 +40127,7 @@
     "de-DE": "Jianying / CapCut Kurzvideo-Assets & Entwürfe",
     "fr-FR": "Bibliothèque de brouillons et ressources vidéo courtes Jianying / CapCut",
     "ko-KR": "Jianying / CapCut 숏폼 영상 소재 및 초안 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(550292-550317)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550286-550311)"],
     "$id": 37600,
     "$reviewed": {
       "ar-EG": "0033f348",
@@ -40188,7 +40151,7 @@
     "de-DE": "Speziell für Jianying- und CapCut-Entwurfsverzeichnisse entwickelt; blendet Projektfragmente, Matting- und Wellenform-Caches automatisch aus und fokussiert fertige Videos, Voiceovers, Cover und Untertitel",
     "fr-FR": "Conçu pour les répertoires de brouillons Jianying et CapCut ; exclut automatiquement les fragments de projet, caches de détourage et de formes d'onde pour cibler vidéos finales, voix off, miniatures et sous-titres",
     "ko-KR": "Jianying 및 CapCut 초안 디렉터리 전용으로 프로젝트 조각, 매팅 및 파형 캐시를 자동 제외하고 완성 영상, 내레이션, 썸네일 및 자막 소재 검색에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(550333-550404)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550327-550398)"],
     "$id": 37601,
     "$reviewed": {
       "ar-EG": "0f3a0230",
@@ -40212,7 +40175,7 @@
     "de-DE": "Kurzvideo-Editor & CapCut-Creator",
     "fr-FR": "Monteur vidéo courte et créateur CapCut",
     "ko-KR": "숏폼 영상 편집자 및 CapCut 크리에이터",
-    "$files": ["src/electron/config/local-workflow-source.ts(550447-550462)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550441-550456)"],
     "$id": 37602,
     "$reviewed": {
       "ar-EG": "605e45bd",
@@ -40236,7 +40199,7 @@
     "de-DE": "01-Fertige & exportierte Videos",
     "fr-FR": "01-Vidéos finales et exports",
     "ko-KR": "01-완성 및 내보내기 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(550878-550892)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550872-550886)"],
     "$id": 37603,
     "$reviewed": {
       "ar-EG": "2fb45430",
@@ -40260,7 +40223,7 @@
     "de-DE": "Finale Exporte",
     "fr-FR": "Exports finaux",
     "ko-KR": "완성본 내보내기",
-    "$files": ["src/electron/config/local-workflow-source.ts(550922-550930)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550916-550924)"],
     "$id": 37604,
     "$reviewed": {
       "ar-EG": "7e5730a1",
@@ -40284,7 +40247,7 @@
     "de-DE": "Talking-Head- & Schnittclips",
     "fr-FR": "Séquences face-caméra et montage",
     "ko-KR": "토킹헤드 및 편집 클립",
-    "$files": ["src/electron/config/local-workflow-source.ts(550943-550954)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550937-550948)"],
     "$id": 37605,
     "$reviewed": {
       "ar-EG": "9a34b8f2",
@@ -40308,7 +40271,7 @@
     "de-DE": "02-Voiceover & Hintergrundmusik",
     "fr-FR": "02-Voix off et musique de fond",
     "ko-KR": "02-더빙 및 배경음악",
-    "$files": ["src/electron/config/local-workflow-source.ts(550990-551004)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(550984-550998)"],
     "$id": 37606,
     "$reviewed": {
       "ar-EG": "9c9be043",
@@ -40332,7 +40295,7 @@
     "de-DE": "Sprachaufnahmen",
     "fr-FR": "Voix off",
     "ko-KR": "내레이션 녹음",
-    "$files": ["src/electron/config/local-workflow-source.ts(551034-551042)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(551028-551036)"],
     "$id": 37607,
     "$reviewed": {
       "ar-EG": "1f675c8a",
@@ -40356,7 +40319,7 @@
     "de-DE": "BGM & Soundeffekte",
     "fr-FR": "BGM et effets sonores",
     "ko-KR": "BGM 및 효과음",
-    "$files": ["src/electron/config/local-workflow-source.ts(551055-551065)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(551049-551059)"],
     "$id": 37608,
     "$reviewed": {
       "ar-EG": "9063e9d4",
@@ -40380,7 +40343,7 @@
     "de-DE": "03-Cover & Untertitel",
     "fr-FR": "03-Miniatures et sous-titres",
     "ko-KR": "03-썸네일 및 자막 소재",
-    "$files": ["src/electron/config/local-workflow-source.ts(551101-551115)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(551095-551109)"],
     "$id": 37609,
     "$reviewed": {
       "ar-EG": "25492ada",
@@ -40404,7 +40367,7 @@
     "de-DE": "Cover & Grafiken",
     "fr-FR": "Miniatures et visuels",
     "ko-KR": "썸네일 및 그래픽",
-    "$files": ["src/electron/config/local-workflow-source.ts(551145-551154)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(551139-551148)"],
     "$id": 37610,
     "$reviewed": {
       "ar-EG": "18b6266d",
@@ -40428,7 +40391,7 @@
     "de-DE": "WeChat / WeCom Empfangene Dateien",
     "fr-FR": "Fichiers reçus WeChat / WeCom",
     "ko-KR": "WeChat / WeCom 수신 파일 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(556303-556321)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556297-556315)"],
     "$id": 37611,
     "$reviewed": {
       "ar-EG": "f1187798",
@@ -40452,7 +40415,7 @@
     "de-DE": "Speziell für lokale WeChat- und WeCom-Verzeichnisse entwickelt; blendet verschlüsselte Bildcaches, Nachrichtendatenbanken und Mini-Programm-Fragmente automatisch aus und fokussiert Verträge, Tabellen, lesbare Bilder und Videos",
     "fr-FR": "Conçu pour les répertoires locaux WeChat et WeCom ; exclut automatiquement les caches d'images chiffrées, bases de messages et fragments de mini-programmes pour cibler contrats, tableaux, images lisibles et vidéos",
     "ko-KR": "WeChat 및 WeCom 로컬 디렉터리 전용으로 암호화된 이미지 캐시, 메시지 DB 및 미니프로그램 조각을 자동 제외하고 계약서, 스프레드시트, 열람 가능한 이미지 및 영상 정리에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(556337-556406)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556331-556400)"],
     "$id": 37612,
     "$reviewed": {
       "ar-EG": "6d49d158",
@@ -40476,7 +40439,7 @@
     "de-DE": "Intensiver WeChat- & WeCom-Büronutzer",
     "fr-FR": "Utilisateur professionnel assidu de WeChat et WeCom",
     "ko-KR": "WeChat 및 WeCom 업무 헤비 유저",
-    "$files": ["src/electron/config/local-workflow-source.ts(556449-556466)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556443-556460)"],
     "$id": 37613,
     "$reviewed": {
       "ar-EG": "a39b4150",
@@ -40500,7 +40463,7 @@
     "de-DE": "01-Empfangene Bürodokumente",
     "fr-FR": "01-Documents bureautiques reçus",
     "ko-KR": "01-수신 업무 문서",
-    "$files": ["src/electron/config/local-workflow-source.ts(556876-556889)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556870-556883)"],
     "$id": 37614,
     "$reviewed": {
       "ar-EG": "57276042",
@@ -40524,7 +40487,7 @@
     "de-DE": "Verträge & PDFs",
     "fr-FR": "Contrats et PDF",
     "ko-KR": "계약서 및 PDF",
-    "$files": ["src/electron/config/local-workflow-source.ts(556919-556929)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556913-556923)"],
     "$id": 37615,
     "$reviewed": {
       "ar-EG": "22e721f1",
@@ -40548,7 +40511,7 @@
     "de-DE": "Tabellen & Präsentationen",
     "fr-FR": "Tableurs et présentations",
     "ko-KR": "스프레드시트 및 프레젠테이션",
-    "$files": ["src/electron/config/local-workflow-source.ts(556942-556952)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556936-556946)"],
     "$id": 37616,
     "$reviewed": {
       "ar-EG": "081ef3e8",
@@ -40572,7 +40535,7 @@
     "de-DE": "02-Bilder & Videomaterial",
     "fr-FR": "02-Images et vidéos",
     "ko-KR": "02-이미지 및 영상 소재",
-    "$files": ["src/electron/config/local-workflow-source.ts(556988-557002)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(556982-556996)"],
     "$id": 37617,
     "$reviewed": {
       "ar-EG": "a1f6e2d1",
@@ -40596,7 +40559,7 @@
     "de-DE": "Lesbare Bilder & Screenshots",
     "fr-FR": "Images lisibles et captures d'écran",
     "ko-KR": "열람 가능한 이미지 및 스크린샷",
-    "$files": ["src/electron/config/local-workflow-source.ts(557032-557043)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(557026-557037)"],
     "$id": 37618,
     "$reviewed": {
       "ar-EG": "1f0e0636",
@@ -40620,7 +40583,7 @@
     "de-DE": "Empfangene Videos & Sprachnachrichten",
     "fr-FR": "Vidéos et messages vocaux reçus",
     "ko-KR": "수신 영상 및 음성",
-    "$files": ["src/electron/config/local-workflow-source.ts(557056-557067)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(557050-557061)"],
     "$id": 37619,
     "$reviewed": {
       "ar-EG": "230d3e23",
@@ -40644,7 +40607,7 @@
     "de-DE": "03-Archive & Materialpakete",
     "fr-FR": "03-Archives et dossiers compressés",
     "ko-KR": "03-압축 파일 및 자료 아카이브",
-    "$files": ["src/electron/config/local-workflow-source.ts(557103-557118)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(557097-557112)"],
     "$id": 37620,
     "$reviewed": {
       "ar-EG": "4ab3967b",
@@ -40668,7 +40631,7 @@
     "de-DE": "Komprimierte Materialpakete",
     "fr-FR": "Archives de documents",
     "ko-KR": "압축 자료 패키지",
-    "$files": ["src/electron/config/local-workflow-source.ts(557148-557157)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(557142-557151)"],
     "$id": 37621,
     "$reviewed": {
       "ar-EG": "a357b12d",
@@ -40692,7 +40655,7 @@
     "de-DE": "Telegram Desktop Medien & Downloads",
     "fr-FR": "Médias et téléchargements Telegram Desktop",
     "ko-KR": "Telegram Desktop 미디어 및 다운로드 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(562487-562514)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(562481-562508)"],
     "$id": 37622,
     "$reviewed": {
       "ar-EG": "29e5a323",
@@ -40716,7 +40679,7 @@
     "de-DE": "Speziell für Telegram-Desktop-Downloadverzeichnisse entwickelt; blendet tdata-Sitzungen, Sticker und unvollständige Dateien automatisch aus und fokussiert Videos, Bilder, E-Books und Archive",
     "fr-FR": "Conçu pour les répertoires de téléchargement Telegram Desktop ; exclut automatiquement les sessions tdata, autocollants et fichiers incomplets pour cibler vidéos, images, livres numériques et archives",
     "ko-KR": "Telegram Desktop 다운로드 디렉터리 전용으로 tdata 세션, 스티커 및 미완료 조각 파일을 자동 제외하고 영상, 이미지, 전자책 및 자료 패키지 검색에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(562530-562610)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(562524-562604)"],
     "$id": 37623,
     "$reviewed": {
       "ar-EG": "430a949c",
@@ -40740,7 +40703,7 @@
     "de-DE": "Sammler von Telegram-Kanal-Medien & Ressourcen",
     "fr-FR": "Collectionneur de médias et ressources de chaînes Telegram",
     "ko-KR": "Telegram 채널 자료 및 미디어 수집가",
-    "$files": ["src/electron/config/local-workflow-source.ts(562653-562676)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(562647-562670)"],
     "$id": 37624,
     "$reviewed": {
       "ar-EG": "3b301b41",
@@ -40764,7 +40727,7 @@
     "de-DE": "01-Kanal-Videos & Audio",
     "fr-FR": "01-Vidéos et audio de chaînes",
     "ko-KR": "01-채널 영상 및 오디오",
-    "$files": ["src/electron/config/local-workflow-source.ts(563080-563094)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563074-563088)"],
     "$id": 37625,
     "$reviewed": {
       "ar-EG": "70e0a8f8",
@@ -40788,7 +40751,7 @@
     "de-DE": "Heruntergeladene Videos",
     "fr-FR": "Vidéos téléchargées",
     "ko-KR": "다운로드 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(563124-563132)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563118-563126)"],
     "$id": 37626,
     "$reviewed": {
       "ar-EG": "226c5689",
@@ -40812,7 +40775,7 @@
     "de-DE": "Audio & Podcasts",
     "fr-FR": "Audio et podcasts",
     "ko-KR": "오디오 및 팟캐스트",
-    "$files": ["src/electron/config/local-workflow-source.ts(563145-563154)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563139-563148)"],
     "$id": 37627,
     "$reviewed": {
       "ar-EG": "745767ce",
@@ -40836,7 +40799,7 @@
     "de-DE": "02-Bilder & Hintergrundbilder",
     "fr-FR": "02-Images et fonds d'écran",
     "ko-KR": "02-이미지 및 배경화면",
-    "$files": ["src/electron/config/local-workflow-source.ts(563190-563202)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563184-563196)"],
     "$id": 37628,
     "$reviewed": {
       "ar-EG": "6d1441a4",
@@ -40860,7 +40823,7 @@
     "de-DE": "Kanalbilder",
     "fr-FR": "Images de chaînes",
     "ko-KR": "채널 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(563232-563240)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563226-563234)"],
     "$id": 37629,
     "$reviewed": {
       "ar-EG": "f91b6830",
@@ -40884,7 +40847,7 @@
     "de-DE": "03-Dokumente & Archive",
     "fr-FR": "03-Documents et archives",
     "ko-KR": "03-문서 및 압축 자료",
-    "$files": ["src/electron/config/local-workflow-source.ts(563276-563290)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563270-563284)"],
     "$id": 37630,
     "$reviewed": {
       "ar-EG": "91e107cd",
@@ -40908,7 +40871,7 @@
     "de-DE": "PDFs & E-Books",
     "fr-FR": "PDF et livres numériques",
     "ko-KR": "PDF 및 전자책",
-    "$files": ["src/electron/config/local-workflow-source.ts(563320-563331)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563314-563325)"],
     "$id": 37631,
     "$reviewed": {
       "ar-EG": "66caa664",
@@ -40932,7 +40895,7 @@
     "de-DE": "Komprimierte Ressourcenarchive",
     "fr-FR": "Packs de ressources compressés",
     "ko-KR": "압축 리소스 패키지",
-    "$files": ["src/electron/config/local-workflow-source.ts(563344-563353)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(563338-563347)"],
     "$id": 37632,
     "$reviewed": {
       "ar-EG": "0e4b5e7c",
@@ -40956,7 +40919,7 @@
     "de-DE": "QQ / DingTalk / Feishu Empfangene Bürodateien",
     "fr-FR": "Fichiers professionnels reçus QQ / DingTalk / Feishu",
     "ko-KR": "QQ / DingTalk / Feishu 업무 수신 파일 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(568378-568401)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(568372-568395)"],
     "$id": 37633,
     "$reviewed": {
       "ar-EG": "5f9f7f2a",
@@ -40980,7 +40943,7 @@
     "de-DE": "Speziell für Empfangsverzeichnisse von QQ FileRecv, DingTalk und Feishu entwickelt; blendet Client-Caches und Gruppen-Emoji-Fragmente automatisch aus und fokussiert Bürodokumente, Tabellen, Screenshots und Projektpakete",
     "fr-FR": "Conçu pour les répertoires de réception QQ FileRecv, DingTalk et Feishu ; exclut automatiquement les caches clients et fragments d'emojis pour cibler documents bureautiques, tableurs, captures d'écran et dossiers projet",
     "ko-KR": "QQ FileRecv, DingTalk 및 Feishu 업무 수신 디렉터리 전용으로 클라이언트 캐시와 그룹 이모티콘 조각을 자동 제외하고 업무 문서, 표, 스크린샷 및 프로젝트 자료 패키지에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(568417-568492)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(568411-568486)"],
     "$id": 37634,
     "$reviewed": {
       "ar-EG": "a6e45fd3",
@@ -41004,7 +40967,7 @@
     "de-DE": "Nutzer für Unternehmenszusammenarbeit & mehrere IMs",
     "fr-FR": "Utilisateur de collaboration d'entreprise et multi-messageries",
     "ko-KR": "기업 협업 및 멀티 IM 수신 사용자",
-    "$files": ["src/electron/config/local-workflow-source.ts(568535-568555)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(568529-568549)"],
     "$id": 37635,
     "$reviewed": {
       "ar-EG": "75746832",
@@ -41028,7 +40991,7 @@
     "de-DE": "01-Projektdokumente & Berichte",
     "fr-FR": "01-Documents et rapports de projet",
     "ko-KR": "01-프로젝트 문서 및 보고서",
-    "$files": ["src/electron/config/local-workflow-source.ts(568967-568981)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(568961-568975)"],
     "$id": 37636,
     "$reviewed": {
       "ar-EG": "e500da19",
@@ -41053,8 +41016,8 @@
     "fr-FR": "Documents bureautiques et PDF",
     "ko-KR": "업무 문서 및 PDF",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(569011-569023)",
-      "src/electron/config/local-workflow-source.ts(603550-603562)"
+      "src/electron/config/local-workflow-source.ts(569005-569017)",
+      "src/electron/config/local-workflow-source.ts(603544-603556)"
     ],
     "$id": 37637,
     "$reviewed": {
@@ -41079,7 +41042,7 @@
     "de-DE": "Tabellen & Präsentationen",
     "fr-FR": "Tableurs et présentations PPT",
     "ko-KR": "데이터 표 및 PPT",
-    "$files": ["src/electron/config/local-workflow-source.ts(569036-569048)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569030-569042)"],
     "$id": 37638,
     "$reviewed": {
       "ar-EG": "fd38dcbb",
@@ -41103,7 +41066,7 @@
     "de-DE": "02-Chat-Screenshots & Aufnahmen",
     "fr-FR": "02-Captures et enregistrements de discussion",
     "ko-KR": "02-채팅 스크린샷 및 화면 녹화",
-    "$files": ["src/electron/config/local-workflow-source.ts(569084-569098)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569078-569092)"],
     "$id": 37639,
     "$reviewed": {
       "ar-EG": "b863c57b",
@@ -41127,7 +41090,7 @@
     "de-DE": "Kommunikations-Screenshots",
     "fr-FR": "Captures de conversation",
     "ko-KR": "대화 스크린샷",
-    "$files": ["src/electron/config/local-workflow-source.ts(569128-569136)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569122-569130)"],
     "$id": 37640,
     "$reviewed": {
       "ar-EG": "b7af1830",
@@ -41151,7 +41114,7 @@
     "de-DE": "Demovideos",
     "fr-FR": "Vidéos de démonstration",
     "ko-KR": "데모 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(569149-569157)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569143-569151)"],
     "$id": 37641,
     "$reviewed": {
       "ar-EG": "5ad4c9cb",
@@ -41175,7 +41138,7 @@
     "de-DE": "03-Projektlieferungs-Archive",
     "fr-FR": "03-Archives de livraison projet",
     "ko-KR": "03-프로젝트 납품 압축 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(569193-569207)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569187-569201)"],
     "$id": 37642,
     "$reviewed": {
       "ar-EG": "b6bacd2d",
@@ -41199,7 +41162,7 @@
     "de-DE": "In Gruppen geteilte Pakete",
     "fr-FR": "Dossiers partagés en groupe",
     "ko-KR": "그룹 공유 자료 패키지",
-    "$files": ["src/electron/config/local-workflow-source.ts(569237-569246)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(569231-569240)"],
     "$id": 37643,
     "$reviewed": {
       "ar-EG": "df53ad2d",
@@ -41223,7 +41186,7 @@
     "de-DE": "ComfyUI / Stable Diffusion KI-Bildausgabe-Bibliothek",
     "fr-FR": "Bibliothèque de créations IA ComfyUI / Stable Diffusion",
     "ko-KR": "ComfyUI / Stable Diffusion AI 이미지 생성 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(573556-573595)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(573550-573589)"],
     "$id": 37858,
     "$reviewed": {
       "ar-EG": "38857f78",
@@ -41247,7 +41210,7 @@
     "de-DE": "Speziell für Ausgabeordner von ComfyUI und Stable Diffusion entwickelt; schließt Modellgewichte, LoRA und Plugin-Verzeichnisse automatisch aus und fokussiert sich auf Text-zu-Bild-Ergebnisse, Bild-zu-Bild-Überarbeitungen und Workflow-JSON-Archive",
     "fr-FR": "Conçu pour les dossiers de sortie ComfyUI et Stable Diffusion ; exclut automatiquement les poids de modèles, LoRA et dossiers de plugins pour se concentrer sur les rendus texte-vers-image, les retouches image-vers-image et l'archivage des workflows JSON",
     "ko-KR": "ComfyUI 및 Stable Diffusion 출력 폴더 전용으로 설계되어 대용량 모델 가중치, LoRA 및 플러그인 디렉터리를 자동 제외하고, 텍스트-투-이미지 결과물, 이미지-투-이미지 리드로잉, 워크플로 JSON 아카이브에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(573611-573707)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(573605-573701)"],
     "$id": 37859,
     "$reviewed": {
       "ar-EG": "d117b697",
@@ -41271,7 +41234,7 @@
     "de-DE": "KI-Künstler und AIGC-Algorithmus-Ingenieure",
     "fr-FR": "Créateurs d'art IA et ingénieurs en algorithmes AIGC",
     "ko-KR": "AI 아트 크리에이터 및 AIGC 알고리즘 엔지니어",
-    "$files": ["src/electron/config/local-workflow-source.ts(573750-573774)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(573744-573768)"],
     "$id": 37860,
     "$reviewed": {
       "ar-EG": "07a58595",
@@ -41295,7 +41258,7 @@
     "de-DE": "01-Text-zu-Bild & Endergebnisse",
     "fr-FR": "01-Texte vers image et rendus finaux",
     "ko-KR": "01-텍스트 생성 및 완성 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(574225-574238)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574219-574232)"],
     "$id": 37861,
     "$reviewed": {
       "ar-EG": "f7d24090",
@@ -41319,7 +41282,7 @@
     "de-DE": "Ausgewählte hochwertige Endergebnisse",
     "fr-FR": "Rendus finaux sélectionnés haute qualité",
     "ko-KR": "엄선된 고품질 완성 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(574268-574279)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574262-574273)"],
     "$id": 37862,
     "$reviewed": {
       "ar-EG": "5f91fd80",
@@ -41343,7 +41306,7 @@
     "de-DE": "Rastervorschauen & Stapelbilder",
     "fr-FR": "Aperçus en grille et rendus par lots",
     "ko-KR": "그리드 미리보기 및 배치 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(574292-574304)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574286-574298)"],
     "$id": 37863,
     "$reviewed": {
       "ar-EG": "58ab8e84",
@@ -41367,7 +41330,7 @@
     "de-DE": "02-Bild-zu-Bild & Überarbeitungen",
     "fr-FR": "02-Image vers image et retouches",
     "ko-KR": "02-이미지 변환 및 리드로잉",
-    "$files": ["src/electron/config/local-workflow-source.ts(574340-574353)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574334-574347)"],
     "$id": 37864,
     "$reviewed": {
       "ar-EG": "3215cc2f",
@@ -41391,7 +41354,7 @@
     "de-DE": "HD-Korrektur & Hochskalierung",
     "fr-FR": "Correction HD et mise à l'échelle",
     "ko-KR": "고해상도 보정 및 업스케일링",
-    "$files": ["src/electron/config/local-workflow-source.ts(574383-574394)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574377-574388)"],
     "$id": 37865,
     "$reviewed": {
       "ar-EG": "672804f3",
@@ -41415,7 +41378,7 @@
     "de-DE": "Inpainting & ControlNet",
     "fr-FR": "Inpainting et ControlNet",
     "ko-KR": "인페인팅 및 ControlNet",
-    "$files": ["src/electron/config/local-workflow-source.ts(574407-574426)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574401-574420)"],
     "$id": 37866,
     "$reviewed": {
       "ar-EG": "e43b3f9e",
@@ -41439,7 +41402,7 @@
     "de-DE": "03-Workflows & Prompts",
     "fr-FR": "03-Workflows et prompts",
     "ko-KR": "03-워크플로 및 프롬프트",
-    "$files": ["src/electron/config/local-workflow-source.ts(574462-574476)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574456-574470)"],
     "$id": 37867,
     "$reviewed": {
       "ar-EG": "bf8e2016",
@@ -41463,7 +41426,7 @@
     "de-DE": "ComfyUI-Workflow-JSON",
     "fr-FR": "JSON de workflow ComfyUI",
     "ko-KR": "ComfyUI 워크플로 JSON",
-    "$files": ["src/electron/config/local-workflow-source.ts(574506-574524)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574500-574518)"],
     "$id": 37868,
     "$reviewed": {
       "ar-EG": "7566c314",
@@ -41487,7 +41450,7 @@
     "de-DE": "Prompt- & Parameterprotokolle",
     "fr-FR": "Journaux de prompts et paramètres",
     "ko-KR": "프롬프트 및 파라미터 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(574537-574549)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(574531-574543)"],
     "$id": 37869,
     "$reviewed": {
       "ar-EG": "eb2d3094",
@@ -41511,7 +41474,7 @@
     "de-DE": "Obsidian / Logseq Bidirektionale Wissensdatenbank",
     "fr-FR": "Base de connaissances bidirectionnelle Obsidian / Logseq",
     "ko-KR": "Obsidian / Logseq 양방향 링크 지식 베이스",
-    "$files": ["src/electron/config/local-workflow-source.ts(579198-579225)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579192-579219)"],
     "$id": 37870,
     "$reviewed": {
       "ar-EG": "6a2b1702",
@@ -41535,7 +41498,7 @@
     "de-DE": "Speziell für lokale Obsidian- und Logseq-Markdown-Wissensdatenbanken entwickelt; schließt Plugin-Konfigurationen und Backup-Fragmente automatisch aus und fokussiert sich auf Notizen, Tagebücher, PDF-Anmerkungen und Bildanhänge",
     "fr-FR": "Conçu pour les bases de connaissances locales Markdown Obsidian et Logseq ; exclut automatiquement les configurations de plugins et fragments de sauvegarde pour se concentrer sur les notes, journaux, annotations PDF et pièces jointes",
     "ko-KR": "Obsidian 및 Logseq 로컬 Markdown 양방향 링크 지식 베이스 전용으로 설계되어 플러그인 설정과 백업 조각을 자동 제외하고, 노트 본문, 일기, PDF 주석 및 이미지 첨부 파일 관리에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(579241-579332)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579235-579326)"],
     "$id": 37871,
     "$reviewed": {
       "ar-EG": "da8916e4",
@@ -41559,7 +41522,7 @@
     "de-DE": "Power-User für persönliches Wissensmanagement und vernetzte Notizen",
     "fr-FR": "Utilisateurs avancés de PKM et de notes bidirectionnelles",
     "ko-KR": "개인 지식 관리(PKM) 및 양방향 링크 노트 고급 사용자",
-    "$files": ["src/electron/config/local-workflow-source.ts(579375-579394)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579369-579388)"],
     "$id": 37872,
     "$reviewed": {
       "ar-EG": "b7fffdc2",
@@ -41583,7 +41546,7 @@
     "de-DE": "01-Vernetzte Notizen & Tagebücher",
     "fr-FR": "01-Notes liées et journaux",
     "ko-KR": "01-양방향 노트 및 일기",
-    "$files": ["src/electron/config/local-workflow-source.ts(579848-579862)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579842-579856)"],
     "$id": 37873,
     "$reviewed": {
       "ar-EG": "6fc54369",
@@ -41607,7 +41570,7 @@
     "de-DE": "Evergreen-Zettelkasten-Notizen",
     "fr-FR": "Notes permanentes (Evergreen)",
     "ko-KR": "에버그린 카드 노트",
-    "$files": ["src/electron/config/local-workflow-source.ts(579892-579902)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579886-579896)"],
     "$id": 37874,
     "$reviewed": {
       "ar-EG": "0025c1c6",
@@ -41631,7 +41594,7 @@
     "de-DE": "Tagesprotokolle & Rückblicke",
     "fr-FR": "Journaux quotidiens et bilans",
     "ko-KR": "일일 로그 및 회고",
-    "$files": ["src/electron/config/local-workflow-source.ts(579915-579926)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579909-579920)"],
     "$id": 37875,
     "$reviewed": {
       "ar-EG": "20ec3612",
@@ -41655,7 +41618,7 @@
     "de-DE": "02-Anhänge & Bildmaterial",
     "fr-FR": "02-Pièces jointes et illustrations",
     "ko-KR": "02-첨부 파일 및 삽화 자료",
-    "$files": ["src/electron/config/local-workflow-source.ts(579962-579976)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(579956-579970)"],
     "$id": 37876,
     "$reviewed": {
       "ar-EG": "c77ba587",
@@ -41679,7 +41642,7 @@
     "de-DE": "Notiz-Abbildungen & Screenshots",
     "fr-FR": "Illustrations et captures d'écran de notes",
     "ko-KR": "노트 삽화 및 스크린샷",
-    "$files": ["src/electron/config/local-workflow-source.ts(580006-580017)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(580000-580011)"],
     "$id": 37877,
     "$reviewed": {
       "ar-EG": "78a690a8",
@@ -41703,7 +41666,7 @@
     "de-DE": "Referenz-PDFs & Dokumente",
     "fr-FR": "PDF et documents de référence",
     "ko-KR": "참고 PDF 및 문서",
-    "$files": ["src/electron/config/local-workflow-source.ts(580030-580042)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(580024-580036)"],
     "$id": 37878,
     "$reviewed": {
       "ar-EG": "9f9ed7dc",
@@ -41727,7 +41690,7 @@
     "de-DE": "03-Vorlagen & Archiv",
     "fr-FR": "03-Modèles et archives",
     "ko-KR": "03-템플릿 및 아카이브",
-    "$files": ["src/electron/config/local-workflow-source.ts(580078-580090)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(580072-580084)"],
     "$id": 37879,
     "$reviewed": {
       "ar-EG": "4a716ec4",
@@ -41751,7 +41714,7 @@
     "de-DE": "Notizvorlagen-Bibliothek",
     "fr-FR": "Bibliothèque de modèles de notes",
     "ko-KR": "노트 템플릿 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(580120-580129)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(580114-580123)"],
     "$id": 37880,
     "$reviewed": {
       "ar-EG": "b5e6ef1a",
@@ -41775,7 +41738,7 @@
     "de-DE": "Archiv vergangener Projekte",
     "fr-FR": "Archives de projets passés",
     "ko-KR": "과거 프로젝트 아카이브",
-    "$files": ["src/electron/config/local-workflow-source.ts(580142-580152)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(580136-580146)"],
     "$id": 37881,
     "$reviewed": {
       "ar-EG": "0b1cc0d8",
@@ -41799,7 +41762,7 @@
     "de-DE": "Zotero / EndNote Wissenschaftliche Literaturbibliothek",
     "fr-FR": "Bibliothèque académique Zotero / EndNote",
     "ko-KR": "Zotero / EndNote 학술 문헌 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(583151-583177)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583145-583171)"],
     "$id": 37882,
     "$reviewed": {
       "ar-EG": "4a141ade",
@@ -41823,7 +41786,7 @@
     "de-DE": "Speziell für lokale Zotero- und EndNote-Bibliotheksordner entwickelt; schließt SQLite-Datenbanken, Stil-Skripte und Translator-Caches automatisch aus und fokussiert sich auf wissenschaftliche PDFs, E-Books und Lektürenotizen",
     "fr-FR": "Conçu pour les dossiers locaux Zotero et EndNote ; exclut automatiquement les bases SQLite, scripts de style et caches de traducteurs pour se concentrer sur les articles PDF, livres numériques et notes de lecture",
     "ko-KR": "Zotero 및 EndNote 로컬 문헌 라이브러리 폴더 전용으로 설계되어 SQLite 데이터베이스, 스타일 스크립트 및 번역기 캐시를 자동 제외하고, 학술 논문 PDF, 전자책 및 문헌 독서 노트에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(583193-583282)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583187-583276)"],
     "$id": 37883,
     "$reviewed": {
       "ar-EG": "7396d2a8",
@@ -41847,7 +41810,7 @@
     "de-DE": "Universitätsforscher sowie Master- und Promotionsstudierende",
     "fr-FR": "Chercheurs universitaires et étudiants en master/doctorat",
     "ko-KR": "대학 연구원 및 석·박사 대학원생",
-    "$files": ["src/electron/config/local-workflow-source.ts(583325-583341)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583319-583335)"],
     "$id": 37884,
     "$reviewed": {
       "ar-EG": "87b72356",
@@ -41871,7 +41834,7 @@
     "de-DE": "01-Kernpublikationen & Fachzeitschriften",
     "fr-FR": "01-Articles clés et revues",
     "ko-KR": "01-핵심 논문 및 학술지",
-    "$files": ["src/electron/config/local-workflow-source.ts(583754-583768)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583748-583762)"],
     "$id": 37885,
     "$reviewed": {
       "ar-EG": "1d6dd6b2",
@@ -41895,7 +41858,7 @@
     "de-DE": "Ausführlich gelesene Fachartikel",
     "fr-FR": "Articles de revues en lecture approfondie",
     "ko-KR": "정독 학술지 논문",
-    "$files": ["src/electron/config/local-workflow-source.ts(583798-583808)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583792-583802)"],
     "$id": 37886,
     "$reviewed": {
       "ar-EG": "d6ac0a66",
@@ -41919,7 +41882,7 @@
     "de-DE": "Konferenzbeiträge & Preprints",
     "fr-FR": "Articles de conférences et prépublications",
     "ko-KR": "학회 논문 및 프리프린트",
-    "$files": ["src/electron/config/local-workflow-source.ts(583821-583833)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583815-583827)"],
     "$id": 37887,
     "$reviewed": {
       "ar-EG": "11779355",
@@ -41943,7 +41906,7 @@
     "de-DE": "02-Abschlussarbeiten & Monografien",
     "fr-FR": "02-Thèses et monographies",
     "ko-KR": "02-학위 논문 및 전문 서적",
-    "$files": ["src/electron/config/local-workflow-source.ts(583869-583883)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583863-583877)"],
     "$id": 37888,
     "$reviewed": {
       "ar-EG": "a8ea90ba",
@@ -41967,7 +41930,7 @@
     "de-DE": "Master- und Doktorarbeiten",
     "fr-FR": "Mémoires de master et thèses de doctorat",
     "ko-KR": "석·박사 학위 논문",
-    "$files": ["src/electron/config/local-workflow-source.ts(583913-583923)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583907-583917)"],
     "$id": 37889,
     "$reviewed": {
       "ar-EG": "dfbc12c0",
@@ -41991,7 +41954,7 @@
     "de-DE": "Wissenschaftliche Monografien & Lehrbücher",
     "fr-FR": "Monographies académiques et manuels",
     "ko-KR": "학술 전문서 및 교재",
-    "$files": ["src/electron/config/local-workflow-source.ts(583936-583947)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583930-583941)"],
     "$id": 37890,
     "$reviewed": {
       "ar-EG": "c1323c17",
@@ -42015,7 +41978,7 @@
     "de-DE": "03-Notizen & Zitiermaterial",
     "fr-FR": "03-Notes et citations",
     "ko-KR": "03-노트 및 인용 자료",
-    "$files": ["src/electron/config/local-workflow-source.ts(583983-583997)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(583977-583991)"],
     "$id": 37891,
     "$reviewed": {
       "ar-EG": "8862dc98",
@@ -42039,7 +42002,7 @@
     "de-DE": "Literatur-Lektürenotizen",
     "fr-FR": "Notes de lecture bibliographique",
     "ko-KR": "문헌 독서 노트",
-    "$files": ["src/electron/config/local-workflow-source.ts(584027-584037)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(584021-584031)"],
     "$id": 37892,
     "$reviewed": {
       "ar-EG": "a26a9d5e",
@@ -42063,7 +42026,7 @@
     "de-DE": "Zitate & Datensatz-Anhänge",
     "fr-FR": "Citations et pièces jointes de jeux de données",
     "ko-KR": "인용 및 데이터셋 첨부 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(584050-584062)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(584044-584056)"],
     "$id": 37893,
     "$reviewed": {
       "ar-EG": "2787b708",
@@ -42087,7 +42050,7 @@
     "de-DE": "Tencent Meeting / Zoom / Feishu Meeting-Aufnahmebibliothek",
     "fr-FR": "Bibliothèque d'enregistrements Tencent Meeting / Zoom / Feishu Meeting",
     "ko-KR": "Tencent Meeting / Zoom / Feishu 회의 녹화 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(588405-588430)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(588399-588424)"],
     "$id": 37894,
     "$reviewed": {
       "ar-EG": "639c8e62",
@@ -42111,7 +42074,7 @@
     "de-DE": "Speziell für lokale Aufnahmeordner von Tencent Meeting, Zoom und Feishu Meeting entwickelt; schließt Streaming-Segmente und Client-Caches automatisch aus und fokussiert sich auf vollständige Bildschirmaufnahmen, reine Audio-Protokolle und Meeting-Chat-Dokumente",
     "fr-FR": "Conçu pour les dossiers d'enregistrement locaux de Tencent Meeting, Zoom et Feishu Meeting ; exclut automatiquement les segments de flux et caches client pour se concentrer sur les enregistrements complets, comptes rendus audio et historiques de chat",
     "ko-KR": "Tencent Meeting, Zoom, Feishu 회의 로컬 녹화 폴더 전용으로 설계되어 스트리밍 조각과 클라이언트 캐시를 자동 제외하고, 전체 화면 녹화, 오디오 전용 음성 회의록 및 회의 채팅 문서에 집중합니다",
-    "$files": ["src/electron/config/local-workflow-source.ts(588446-588520)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(588440-588514)"],
     "$id": 37895,
     "$reviewed": {
       "ar-EG": "05ab5cc5",
@@ -42135,7 +42098,7 @@
     "de-DE": "Produktmanager, Projektleiter und Berufstätige mit häufigen Meetings",
     "fr-FR": "Chefs de produit, responsables de projet et professionnels en réunions fréquentes",
     "ko-KR": "프로덕트 매니저, 프로젝트 리드 및 회의가 잦은 직장인",
-    "$files": ["src/electron/config/local-workflow-source.ts(588563-588586)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(588557-588580)"],
     "$id": 37896,
     "$reviewed": {
       "ar-EG": "329bab7e",
@@ -42159,7 +42122,7 @@
     "de-DE": "01-Vollständige Meeting-Aufnahmen",
     "fr-FR": "01-Enregistrements complets de réunions",
     "ko-KR": "01-전체 회의 녹화",
-    "$files": ["src/electron/config/local-workflow-source.ts(589102-589115)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589096-589109)"],
     "$id": 37897,
     "$reviewed": {
       "ar-EG": "0e8cdc32",
@@ -42183,7 +42146,7 @@
     "de-DE": "Aufnahmen von Projekt-Reviews & Regelmeetings",
     "fr-FR": "Enregistrements de revues de projet et réunions régulières",
     "ko-KR": "프로젝트 리뷰 및 정기 회의 녹화",
-    "$files": ["src/electron/config/local-workflow-source.ts(589145-589158)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589139-589152)"],
     "$id": 37898,
     "$reviewed": {
       "ar-EG": "257ffb06",
@@ -42207,7 +42170,7 @@
     "de-DE": "Kundengespräche & Schulungsvideos",
     "fr-FR": "Appels clients et vidéos de formation",
     "ko-KR": "고객 미팅 및 교육 녹화 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(589171-589184)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589165-589178)"],
     "$id": 37899,
     "$reviewed": {
       "ar-EG": "7ea27d64",
@@ -42231,7 +42194,7 @@
     "de-DE": "02-Nur Audio & Sprachprotokolle",
     "fr-FR": "02-Audio seul et comptes rendus vocaux",
     "ko-KR": "02-오디오 전용 및 음성 회의록",
-    "$files": ["src/electron/config/local-workflow-source.ts(589220-589235)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589214-589229)"],
     "$id": 37900,
     "$reviewed": {
       "ar-EG": "b03ef546",
@@ -42255,7 +42218,7 @@
     "de-DE": "Original-Audioaufnahmen von Meetings",
     "fr-FR": "Enregistrements audio bruts de réunions",
     "ko-KR": "회의 원본 음성 녹음",
-    "$files": ["src/electron/config/local-workflow-source.ts(589265-589275)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589259-589269)"],
     "$id": 37901,
     "$reviewed": {
       "ar-EG": "5e2fce67",
@@ -42279,7 +42242,7 @@
     "de-DE": "Transkripte & Sitzungsprotokolle",
     "fr-FR": "Transcriptions et comptes rendus",
     "ko-KR": "녹취록 텍스트 및 회의록",
-    "$files": ["src/electron/config/local-workflow-source.ts(589288-589299)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589282-589293)"],
     "$id": 37902,
     "$reviewed": {
       "ar-EG": "f7830b72",
@@ -42303,7 +42266,7 @@
     "de-DE": "03-Chatverläufe & Präsentationen",
     "fr-FR": "03-Historiques de chat et présentations",
     "ko-KR": "03-채팅 기록 및 프레젠테이션",
-    "$files": ["src/electron/config/local-workflow-source.ts(589335-589350)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589329-589344)"],
     "$id": 37903,
     "$reviewed": {
       "ar-EG": "bd6dafb9",
@@ -42327,7 +42290,7 @@
     "de-DE": "Meeting-Chatverläufe",
     "fr-FR": "Historiques de chat de réunion",
     "ko-KR": "회의 채팅 기록",
-    "$files": ["src/electron/config/local-workflow-source.ts(589380-589390)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589374-589384)"],
     "$id": 37904,
     "$reviewed": {
       "ar-EG": "d69bd849",
@@ -42351,7 +42314,7 @@
     "de-DE": "Meeting-PPTs & Referenzdokumente",
     "fr-FR": "PPT de réunion et documents de référence",
     "ko-KR": "회의 PPT 및 참고 문서",
-    "$files": ["src/electron/config/local-workflow-source.ts(589403-589417)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(589397-589411)"],
     "$id": 37905,
     "$reviewed": {
       "ar-EG": "3def4e82",
@@ -42375,7 +42338,7 @@
     "de-DE": "DJI / GoPro / Insta360 Drohnen- & Action-Kamera-Mediathek",
     "fr-FR": "Bibliothèque de rushs drone et caméra d'action DJI / GoPro / Insta360",
     "ko-KR": "DJI / GoPro / Insta360 드론 및 액션캠 미디어 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(593622-593659)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(593616-593653)"],
     "$id": 37906,
     "$reviewed": {
       "ar-EG": "9ab044a5",
@@ -42399,7 +42362,7 @@
     "de-DE": "Speziell für Speicherkarten und Exportordner von DJI-Drohnen sowie GoPro- und Insta360-Action-Kameras entwickelt. Blendet niedrig aufgelöste Proxy-Videos, Vorschaubilder und Flugprotokolle automatisch aus und konzentriert sich auf HD-Hauptvideos und Panoramafotos.",
     "fr-FR": "Conçue pour les cartes mémoire et dossiers d'export des drones DJI et caméras d'action GoPro et Insta360. Exclut automatiquement les vidéos proxy basse résolution, les miniatures et les journaux de vol pour se concentrer sur le tri des vidéos principales HD et des photos panoramiques.",
     "ko-KR": "DJI 드론과 GoPro, Insta360 액션캠의 메모리 카드 및 내보내기 폴더에 최적화되어 있습니다. 저해상도 프록시 영상, 썸네일, 비행 로그를 자동으로 제외하고 고화질 원본 영상과 파노라마 사진 정리에 집중합니다.",
-    "$files": ["src/electron/config/local-workflow-source.ts(593675-593759)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(593669-593753)"],
     "$id": 37907,
     "$reviewed": {
       "ar-EG": "6f4bffc4",
@@ -42423,7 +42386,7 @@
     "de-DE": "Luftbildfotografen, Action-Kamera-Enthusiasten und Reise-Vlogger",
     "fr-FR": "Photographes aériens, amateurs de caméras d'action et vlogueurs de voyage",
     "ko-KR": "항공 사진작가, 액션캠 사용자 및 여행 Vlogger",
-    "$files": ["src/electron/config/local-workflow-source.ts(593802-593829)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(593796-593823)"],
     "$id": 37908,
     "$reviewed": {
       "ar-EG": "d22d2c85",
@@ -42447,7 +42410,7 @@
     "de-DE": "01-Drohnen- & Action-Hauptmaterial",
     "fr-FR": "01-Rushs principaux drone et action",
     "ko-KR": "01-드론 및 액션 메인 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(594393-594408)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594387-594402)"],
     "$id": 37909,
     "$reviewed": {
       "ar-EG": "071a194a",
@@ -42471,7 +42434,7 @@
     "de-DE": "HD-Hauptvideomaterial",
     "fr-FR": "Vidéos principales en HD",
     "ko-KR": "고화질 메인 영상 소스",
-    "$files": ["src/electron/config/local-workflow-source.ts(594438-594449)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594432-594443)"],
     "$id": 37910,
     "$reviewed": {
       "ar-EG": "94a7fee8",
@@ -42495,7 +42458,7 @@
     "de-DE": "Zeitraffer- & Zeitlupenclips",
     "fr-FR": "Séquences accélérées et au ralenti",
     "ko-KR": "타임랩스 및 슬로 모션 클립",
-    "$files": ["src/electron/config/local-workflow-source.ts(594462-594474)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594456-594468)"],
     "$id": 37911,
     "$reviewed": {
       "ar-EG": "4456056a",
@@ -42519,7 +42482,7 @@
     "de-DE": "02-Panorama- & Weitwinkelfotos",
     "fr-FR": "02-Photos panoramiques et grand angle",
     "ko-KR": "02-파노라마 및 광각 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(594510-594524)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594504-594518)"],
     "$id": 37912,
     "$reviewed": {
       "ar-EG": "8674c48d",
@@ -42543,7 +42506,7 @@
     "de-DE": "Luftbild- & Panoramafotos",
     "fr-FR": "Photos aériennes et panoramiques",
     "ko-KR": "항공 및 파노라마 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(594554-594565)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594548-594559)"],
     "$id": 37913,
     "$reviewed": {
       "ar-EG": "8ac3cfed",
@@ -42567,7 +42530,7 @@
     "de-DE": "RAW- & DNG-Originaldateien",
     "fr-FR": "Originaux RAW et DNG",
     "ko-KR": "RAW 및 DNG 원본 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(594578-594591)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594572-594585)"],
     "$id": 37914,
     "$reviewed": {
       "ar-EG": "7f669cba",
@@ -42591,7 +42554,7 @@
     "de-DE": "03-Ausgewählte Schnittkandidaten",
     "fr-FR": "03-Sélection pour montage",
     "ko-KR": "03-편집 후보 엄선",
-    "$files": ["src/electron/config/local-workflow-source.ts(594627-594640)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594621-594634)"],
     "$id": 37915,
     "$reviewed": {
       "ar-EG": "1b06d48f",
@@ -42615,7 +42578,7 @@
     "de-DE": "Ausgewählte Highlight-Aufnahmen",
     "fr-FR": "Sélection des meilleurs plans",
     "ko-KR": "하이라이트 샷 엄선",
-    "$files": ["src/electron/config/local-workflow-source.ts(594670-594680)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594664-594674)"],
     "$id": 37916,
     "$reviewed": {
       "ar-EG": "e67ef5d6",
@@ -42639,7 +42602,7 @@
     "de-DE": "Fertige Exporte & Teilen",
     "fr-FR": "Exports finaux et partage",
     "ko-KR": "완성본 내보내기 및 공유",
-    "$files": ["src/electron/config/local-workflow-source.ts(594693-594704)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(594687-594698)"],
     "$id": 37917,
     "$reviewed": {
       "ar-EG": "b0af074e",
@@ -42663,7 +42626,7 @@
     "de-DE": "iPhone / iOS DCIM-Fotoexport-Mediathek",
     "fr-FR": "Bibliothèque d'export d'albums DCIM iPhone / iOS",
     "ko-KR": "iPhone / iOS DCIM 앨범 내보내기 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(598515-598542)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(598509-598536)"],
     "$id": 37918,
     "$reviewed": {
       "ar-EG": "28093fda",
@@ -42687,7 +42650,7 @@
     "de-DE": "Speziell für DCIM- und Apple-Fotos-Exportordner von iPhone und iPad entwickelt. Blendet .AAE-Bearbeitungsdateien und Vorschaubild-Caches automatisch aus und konzentriert sich auf die Archivierung von Live Photos, HEIC-Originalen, Smartphone-Videos und Screenshots.",
     "fr-FR": "Conçue pour les dossiers d'export DCIM et Apple Photos issus d'iPhone et d'iPad. Exclut automatiquement les fichiers annexes de retouche .AAE et les caches de miniatures pour se concentrer sur l'archivage des Live Photos, des originaux HEIC, des vidéos mobiles et des captures d'écran.",
     "ko-KR": "iPhone 및 iPad에서 내보낸 DCIM 및 Apple 사진 폴더에 최적화되어 있습니다. .AAE 편집 사이드카 파일과 썸네일 캐시를 자동으로 제외하고 Live Photos, HEIC 원본, 모바일 동영상 및 스크린샷 아카이빙에 집중합니다.",
-    "$files": ["src/electron/config/local-workflow-source.ts(598558-598655)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(598552-598649)"],
     "$id": 37919,
     "$reviewed": {
       "ar-EG": "3f59fc49",
@@ -42711,7 +42674,7 @@
     "de-DE": "Nutzer von iPhone-/iPad-Fotobackups und geräteübergreifenden Exporten",
     "fr-FR": "Utilisateurs sauvegardant et exportant des albums iPhone / iPad entre appareils",
     "ko-KR": "iPhone / iPad 앨범 백업 및 기기 간 내보내기 사용자",
-    "$files": ["src/electron/config/local-workflow-source.ts(598698-598730)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(598692-598724)"],
     "$id": 37920,
     "$reviewed": {
       "ar-EG": "8ab8a440",
@@ -42735,7 +42698,7 @@
     "de-DE": "01-Live Photos & Alltagsfotos",
     "fr-FR": "01-Live Photos et photos du quotidien",
     "ko-KR": "01-Live Photos 및 일상 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(599197-599211)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599191-599205)"],
     "$id": 37921,
     "$reviewed": {
       "ar-EG": "1e8e249f",
@@ -42759,7 +42722,7 @@
     "de-DE": "HEIC- & JPG-Fotos",
     "fr-FR": "Photos HEIC et JPG",
     "ko-KR": "HEIC 및 JPG 사진",
-    "$files": ["src/electron/config/local-workflow-source.ts(599241-599255)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599235-599249)"],
     "$id": 37922,
     "$reviewed": {
       "ar-EG": "cc6609fc",
@@ -42783,7 +42746,7 @@
     "de-DE": "Porträt- & Reise-Highlights",
     "fr-FR": "Sélection portraits et voyages",
     "ko-KR": "인물 및 여행 베스트 컷",
-    "$files": ["src/electron/config/local-workflow-source.ts(599268-599279)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599262-599273)"],
     "$id": 37923,
     "$reviewed": {
       "ar-EG": "c731e0c1",
@@ -42807,7 +42770,7 @@
     "de-DE": "02-Smartphone-Videos",
     "fr-FR": "02-Vidéos filmées sur mobile",
     "ko-KR": "02-모바일 촬영 동영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(599315-599328)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599309-599322)"],
     "$id": 37924,
     "$reviewed": {
       "ar-EG": "04329328",
@@ -42831,7 +42794,7 @@
     "de-DE": "Alltagsaufnahmen & Vlogs",
     "fr-FR": "Vidéos du quotidien et vlogs",
     "ko-KR": "일상 영상 및 Vlog",
-    "$files": ["src/electron/config/local-workflow-source.ts(599358-599371)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599352-599365)"],
     "$id": 37925,
     "$reviewed": {
       "ar-EG": "d42e8194",
@@ -42855,7 +42818,7 @@
     "de-DE": "Zeitlupen- & Zeitraffervideos",
     "fr-FR": "Vidéos au ralenti et en accéléré",
     "ko-KR": "슬로 모션 및 타임랩스 동영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(599384-599396)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599378-599390)"],
     "$id": 37926,
     "$reviewed": {
       "ar-EG": "cfb8be10",
@@ -42879,7 +42842,7 @@
     "de-DE": "03-Screenshots & gespeicherte Bilder",
     "fr-FR": "03-Captures d'écran et images enregistrées",
     "ko-KR": "03-스크린샷 및 저장된 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(599432-599445)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599426-599439)"],
     "$id": 37927,
     "$reviewed": {
       "ar-EG": "05d1cf48",
@@ -42903,7 +42866,7 @@
     "de-DE": "Handy-Screenshots & Notizen",
     "fr-FR": "Captures d'écran mobiles et mémos",
     "ko-KR": "모바일 스크린샷 및 메모",
-    "$files": ["src/electron/config/local-workflow-source.ts(599475-599486)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599469-599480)"],
     "$id": 37928,
     "$reviewed": {
       "ar-EG": "5f9a606d",
@@ -42927,7 +42890,7 @@
     "de-DE": "Aus sozialen Medien gespeicherte Bilder",
     "fr-FR": "Images enregistrées depuis les réseaux sociaux",
     "ko-KR": "SNS 저장 이미지",
-    "$files": ["src/electron/config/local-workflow-source.ts(599499-599509)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(599493-599503)"],
     "$id": 37929,
     "$reviewed": {
       "ar-EG": "5c222eef",
@@ -42951,7 +42914,7 @@
     "de-DE": "Gemischte Cloud-Speicher- & Downloader-Dateibibliothek",
     "fr-FR": "Bibliothèque mixte de stockage cloud et gestionnaires de téléchargement",
     "ko-KR": "클라우드 드라이브 및 다운로더 혼합 파일 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(602632-602647)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(602626-602641)"],
     "$id": 37930,
     "$reviewed": {
       "ar-EG": "b6c9f500",
@@ -42975,7 +42938,7 @@
     "de-DE": "Speziell für Download-Ordner von Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 und Xunlei entwickelt. Blendet unvollständige Dateifragmente und Download-Konfigurationsreste automatisch aus und konzentriert sich auf das Sortieren von Archiven, Medien, E-Books und losen Dokumenten.",
     "fr-FR": "Conçue pour les dossiers de téléchargement de Baidu Netdisk, Quark, Alibaba Cloud Drive, 115 et Xunlei. Exclut automatiquement les segments incomplets et les fichiers de configuration temporaires pour se concentrer sur le tri des archives, médias, livres numériques et documents épars.",
     "ko-KR": "Baidu Netdisk, Quark, Alibaba Cloud Drive, 115, Xunlei 등의 다운로드 폴더에 최적화되어 있습니다. 미완료 분할 파일과 다운로드 설정 잔여물을 자동으로 제외하고 압축 파일, 미디어, 전자책 및 흩어진 문서 분류에 집중합니다.",
-    "$files": ["src/electron/config/local-workflow-source.ts(602663-602741)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(602657-602735)"],
     "$id": 37931,
     "$reviewed": {
       "ar-EG": "f20f9ed5",
@@ -42999,7 +42962,7 @@
     "de-DE": "Intensivnutzer von Cloud-Downloads und Sammler digitaler Ressourcen",
     "fr-FR": "Gros téléchargeurs sur le cloud et collectionneurs de ressources numériques",
     "ko-KR": "클라우드 대용량 다운로더 및 디지털 자료 수집가",
-    "$files": ["src/electron/config/local-workflow-source.ts(602784-602804)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(602778-602798)"],
     "$id": 37932,
     "$reviewed": {
       "ar-EG": "ae60ed50",
@@ -43023,7 +42986,7 @@
     "de-DE": "01-Archive & Materialsammlungen",
     "fr-FR": "01-Archives et packs de ressources",
     "ko-KR": "01-압축 파일 및 자료 모음",
-    "$files": ["src/electron/config/local-workflow-source.ts(603274-603289)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603268-603283)"],
     "$id": 37933,
     "$reviewed": {
       "ar-EG": "3f97526e",
@@ -43047,7 +43010,7 @@
     "de-DE": "Allgemeine Ressourcenarchive",
     "fr-FR": "Archives de ressources diverses",
     "ko-KR": "종합 자료 압축 파일",
-    "$files": ["src/electron/config/local-workflow-source.ts(603319-603330)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603313-603324)"],
     "$id": 37934,
     "$reviewed": {
       "ar-EG": "7ff2725a",
@@ -43071,7 +43034,7 @@
     "de-DE": "Software- & Firmware-Installationspakete",
     "fr-FR": "Installeurs de logiciels et firmwares",
     "ko-KR": "소프트웨어 및 펌웨어 설치 패키지",
-    "$files": ["src/electron/config/local-workflow-source.ts(603343-603355)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603337-603349)"],
     "$id": 37935,
     "$reviewed": {
       "ar-EG": "ae3b101c",
@@ -43095,7 +43058,7 @@
     "de-DE": "02-Medien & E-Books",
     "fr-FR": "02-Médias et livres numériques",
     "ko-KR": "02-미디어 및 전자책",
-    "$files": ["src/electron/config/local-workflow-source.ts(603391-603404)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603385-603398)"],
     "$id": 37936,
     "$reviewed": {
       "ar-EG": "c1cdaf66",
@@ -43119,7 +43082,7 @@
     "de-DE": "Heruntergeladene Videos & Audios",
     "fr-FR": "Vidéos et audios téléchargés",
     "ko-KR": "다운로드된 동영상 및 오디오",
-    "$files": ["src/electron/config/local-workflow-source.ts(603434-603445)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603428-603439)"],
     "$id": 37937,
     "$reviewed": {
       "ar-EG": "a45ac6fe",
@@ -43143,7 +43106,7 @@
     "de-DE": "E-Books & Kursmaterialien",
     "fr-FR": "Livres numériques et supports de cours",
     "ko-KR": "전자책 및 강의 자료",
-    "$files": ["src/electron/config/local-workflow-source.ts(603458-603470)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603452-603464)"],
     "$id": 37938,
     "$reviewed": {
       "ar-EG": "b9cf3fa3",
@@ -43167,7 +43130,7 @@
     "de-DE": "03-Bilder & lose Dokumente",
     "fr-FR": "03-Images et documents épars",
     "ko-KR": "03-이미지 및 개별 문서",
-    "$files": ["src/electron/config/local-workflow-source.ts(603506-603520)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603500-603514)"],
     "$id": 37939,
     "$reviewed": {
       "ar-EG": "77250658",
@@ -43191,7 +43154,7 @@
     "de-DE": "Bilder & Design-Assets",
     "fr-FR": "Images et ressources graphiques",
     "ko-KR": "이미지 및 디자인 에셋",
-    "$files": ["src/electron/config/local-workflow-source.ts(603575-603586)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(603569-603580)"],
     "$id": 37940,
     "$reviewed": {
       "ar-EG": "6a1d0400",
@@ -43215,7 +43178,7 @@
     "de-DE": "NVIDIA / Medal / Outplayed Gaming-Highlight-Bibliothek",
     "fr-FR": "Bibliothèque de temps forts gaming NVIDIA / Medal / Outplayed",
     "ko-KR": "NVIDIA / Medal / Outplayed 게임 하이라이트 녹화 라이브러리",
-    "$files": ["src/electron/config/local-workflow-source.ts(608715-608753)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(608709-608747)"],
     "$id": 37941,
     "$reviewed": {
       "ar-EG": "a07e3a41",
@@ -43239,7 +43202,7 @@
     "de-DE": "Speziell für Spielaufnahme-Ordner von NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed und Radeon ReLive entwickelt. Blendet Metadaten und Cache-Fragmente automatisch aus und konzentriert sich auf packende Kill-Replays und Spiel-Screenshots.",
     "fr-FR": "Conçue pour les dossiers de capture gaming de NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed et Radeon ReLive. Exclut automatiquement les métadonnées et fragments de cache pour se concentrer sur le tri des replays d'actions décisives et des captures d'écran.",
     "ko-KR": "NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed 및 Radeon ReLive 게임 녹화 폴더에 최적화되어 있습니다. 메타데이터와 캐시 잔여물을 자동으로 제외하고 멋진 킬 리플레이와 게임 스크린샷 정리에 집중합니다.",
-    "$files": ["src/electron/config/local-workflow-source.ts(608769-608889)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(608763-608883)"],
     "$id": 37942,
     "$reviewed": {
       "ar-EG": "0cb6f162",
@@ -43263,7 +43226,7 @@
     "de-DE": "Gamer, E-Sport-Videoeditoren und Stream-Clip-Kuratoren",
     "fr-FR": "Joueurs, monteurs vidéo esports et créateurs de clips de streams",
     "ko-KR": "게이머, e스포츠 영상 편집자 및 방송 클립 크리에이터",
-    "$files": ["src/electron/config/local-workflow-source.ts(608932-608956)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(608926-608950)"],
     "$id": 37943,
     "$reviewed": {
       "ar-EG": "31b2eeef",
@@ -43287,7 +43250,7 @@
     "de-DE": "01-Spektakuläre Kills & Highlight-Clips",
     "fr-FR": "01-Éliminations épiques et temps forts",
     "ko-KR": "01-멋진 킬 및 하이라이트 클립",
-    "$files": ["src/electron/config/local-workflow-source.ts(609490-609506)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609484-609500)"],
     "$id": 37944,
     "$reviewed": {
       "ar-EG": "11e2379b",
@@ -43311,7 +43274,7 @@
     "de-DE": "Teamfight- & Pentakill-Replays",
     "fr-FR": "Replays de combats d'équipe et pentakills",
     "ko-KR": "한타 및 펜타킬 리플레이",
-    "$files": ["src/electron/config/local-workflow-source.ts(609536-609547)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609530-609541)"],
     "$id": 37945,
     "$reviewed": {
       "ar-EG": "1cde8c82",
@@ -43335,7 +43298,7 @@
     "de-DE": "Lustige & kuriose Momente",
     "fr-FR": "Moments drôles et insolites",
     "ko-KR": "재미있는 순간 및 예능 클립",
-    "$files": ["src/electron/config/local-workflow-source.ts(609560-609571)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609554-609565)"],
     "$id": 37946,
     "$reviewed": {
       "ar-EG": "d919d3c4",
@@ -43359,7 +43322,7 @@
     "de-DE": "02-Spiel-Screenshots & Match-Statistiken",
     "fr-FR": "02-Captures de jeu et statistiques de match",
     "ko-KR": "02-게임 스크린샷 및 전적",
-    "$files": ["src/electron/config/local-workflow-source.ts(609607-609621)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609601-609615)"],
     "$id": 37947,
     "$reviewed": {
       "ar-EG": "8aa94e43",
@@ -43383,7 +43346,7 @@
     "de-DE": "Screenshots der Spielauswertung",
     "fr-FR": "Captures du tableau des scores final",
     "ko-KR": "경기 결과 화면 스크린샷",
-    "$files": ["src/electron/config/local-workflow-source.ts(609651-609661)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609645-609655)"],
     "$id": 37948,
     "$reviewed": {
       "ar-EG": "190554d2",
@@ -43407,7 +43370,7 @@
     "de-DE": "Landschafts- & Charakter-Screenshots",
     "fr-FR": "Captures de paysages et de personnages",
     "ko-KR": "풍경 및 캐릭터 스크린샷",
-    "$files": ["src/electron/config/local-workflow-source.ts(609674-609685)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609668-609679)"],
     "$id": 37949,
     "$reviewed": {
       "ar-EG": "a1c9eea6",
@@ -43431,7 +43394,7 @@
     "de-DE": "03-Zum Bearbeiten & Teilen",
     "fr-FR": "03-À monter et partager",
     "ko-KR": "03-편집 대기 및 공유",
-    "$files": ["src/electron/config/local-workflow-source.ts(609721-609734)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609715-609728)"],
     "$id": 37950,
     "$reviewed": {
       "ar-EG": "efdb7c7e",
@@ -43455,7 +43418,7 @@
     "de-DE": "Clip-Pool für den Schnitt",
     "fr-FR": "Réserve de clips à monter",
     "ko-KR": "편집 대기 클립 풀",
-    "$files": ["src/electron/config/local-workflow-source.ts(609764-609774)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609758-609768)"],
     "$id": 37951,
     "$reviewed": {
       "ar-EG": "fdd21b0b",
@@ -43479,7 +43442,7 @@
     "de-DE": "Exportierte Videos zum Teilen",
     "fr-FR": "Vidéos exportées prêtes à partager",
     "ko-KR": "내보내기 완료된 공유용 영상",
-    "$files": ["src/electron/config/local-workflow-source.ts(609787-609798)"],
+    "$files": ["src/electron/config/local-workflow-source.ts(609781-609792)"],
     "$id": 37952,
     "$reviewed": {
       "ar-EG": "ef0b15ef",

@@ -19939,7 +19939,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       },
       {
         name: t('04-逐字稿与shownotes'),
-        children: [{ name: t('逐字稿') }, { name: t('时间轴字幕') }, { name: t('shownotes') }]
+        children: [{ name: t('逐字稿') }, { name: t('时间轴字幕') }, { name: 'shownotes' }]
       },
       {
         name: t('05-封面视觉'),
@@ -20557,7 +20557,7 @@ const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
       },
       {
         name: t('04-模型与工作流'),
-        children: [{ name: t('大模型权重') }, { name: t('LoRA') }, { name: t('工作流配置') }]
+        children: [{ name: t('大模型权重') }, { name: 'LoRA' }, { name: t('工作流配置') }]
       },
       {
         name: t('05-精选作品集'),
