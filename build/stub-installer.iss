@@ -775,11 +775,96 @@ begin
   end;
 end;
 
-// 用户在选盘页点击「安装」后，先探测在线清单，优先走 4 线程分片加速下载，不满足条件则回退原生单连接下载
+// 根据 R2 下载地址推导 GitHub Releases 兜底回退 URL（Spec §3.6）
+// 例：https://download.iocn.cn/firefly-ai-folder/4.1.4/Firefly-AI-Folder-4.1.4-win-x64.exe
+//  -> https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases/download/v4.1.4/Firefly-AI-Folder-4.1.4-win-x64.exe
+function BuildGitHubFallbackUrl(const R2Url: String): String;
+var
+  MarkerPos, SlashPos, QPos, HPos: Integer;
+  Tail, VerPart, FilePart: String;
+begin
+  Result := '';
+  if Pos('github.com/', LowerCase(R2Url)) > 0 then
+    exit;
+
+  MarkerPos := Pos('/firefly-ai-folder/', R2Url);
+  if MarkerPos > 0 then
+  begin
+    Tail := Copy(R2Url, MarkerPos + Length('/firefly-ai-folder/'), Length(R2Url));
+    QPos := Pos('?', Tail);
+    if QPos > 0 then
+      Tail := Copy(Tail, 1, QPos - 1);
+    HPos := Pos('#', Tail);
+    if HPos > 0 then
+      Tail := Copy(Tail, 1, HPos - 1);
+
+    SlashPos := Pos('/', Tail);
+    if SlashPos > 1 then
+    begin
+      VerPart := Copy(Tail, 1, SlashPos - 1);
+      FilePart := Copy(Tail, SlashPos + 1, Length(Tail));
+      if (VerPart <> '') and (LowerCase(VerPart) <> 'candidates') and (FilePart <> '') and (Pos('/', FilePart) = 0) then
+      begin
+        if (Copy(VerPart, 1, 1) <> 'v') and (Copy(VerPart, 1, 1) <> 'V') then
+          VerPart := 'v' + VerPart;
+        Result := 'https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases/download/' + VerPart + '/' + FilePart;
+        exit;
+      end;
+    end;
+  end;
+
+  Result := 'https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases/download/v{#APP_VERSION}/{#MOTHER_BASENAME}';
+end;
+
+// 单连接 TDownloadWizardPage 下载封装（支持主源与 GitHub Releases 兜底源复用）
+function TrySingleConnectionDownload(const Url, DestFile, ExpectedHash: String; out UserAborted: Boolean; out ErrMsg: String): Boolean;
+begin
+  Result := False;
+  UserAborted := False;
+  ErrMsg := '';
+  DeleteFile(DestFile);
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Clear;
+      DownloadPage.SetText(
+        MsgText('正在连接下载服务器…', 'Connecting to download server...'),
+        ''
+      );
+      DownloadPage.Add(Url, '{#MOTHER_BASENAME}', ExpectedHash);
+      DownloadPage.Download;
+
+      if not FileExists(DestFile) then
+      begin
+        ErrMsg := 'Downloaded file missing after transfer';
+        exit;
+      end;
+
+      Log('母包单连接下载与完整性校验通过: ' + DestFile + ' | URL: ' + Url);
+      Result := True;
+    except
+      DeleteFile(DestFile);
+      if DownloadPage.AbortedByUser or (GetExceptionMessage = 'USER_ABORTED') then
+      begin
+        UserAborted := True;
+      end
+      else
+      begin
+        ErrMsg := GetExceptionMessage;
+        Log('单连接下载或校验失败: ' + ErrMsg + ' | URL: ' + Url);
+      end;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
+// 用户在选盘页点击「安装」后，先探测在线清单，优先走 4 线程分片加速下载，不满足条件则回退原生单连接下载；
+// 若主源 R2 失败/404，自动切换至 GitHub Releases 兜底下载并执行同等 SHA-256 完整性校验（Spec §3.6）。
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
-  DownloadedFile, ManifestUrl, CacheBust, ErrMsg: String;
-  MultiOk: Boolean;
+  DownloadedFile, ManifestUrl, CacheBust, ErrMsg, GhFallbackUrl: String;
+  MultiOk, SingleOk, UserAborted: Boolean;
 begin
   Result := True;
   if CurPageID <> wpSelectDir then
@@ -815,7 +900,7 @@ begin
     DownloadPage.Hide;
   end;
 
-  // 2. 优先尝试 4 线程并发分片下载（内置低速超时重试与实时速率显示）
+  // 2. 优先尝试 6 线程并发分片下载（内置低速超时重试与实时速率显示）
   MultiOk := TryMultiThreadDownload(ActualDownloadUrl, DownloadedFile, ExpectedSha256, ExpectedFileSize);
   if MultiOk then
     exit;
@@ -828,54 +913,54 @@ begin
   end;
 
   // 3. 回退到 Inno Setup 原生 TDownloadWizardPage 单连接下载（兼容无 curl 或企业代理认证环境）
-  DeleteFile(DownloadedFile);
-  DownloadPage.Show;
-  try
-    try
-      DownloadPage.Clear;
-      DownloadPage.SetText(
-        MsgText('正在连接下载服务器…', 'Connecting to download server...'),
-        ''
-      );
-      DownloadPage.Add(ActualDownloadUrl, '{#MOTHER_BASENAME}', ExpectedSha256);
-      DownloadPage.Download;
+  SingleOk := TrySingleConnectionDownload(ActualDownloadUrl, DownloadedFile, ExpectedSha256, UserAborted, ErrMsg);
+  if SingleOk then
+    exit;
 
-      if not FileExists(DownloadedFile) then
-      begin
-        PromptFallbackBrowserDownload(
-          MsgText(
-            '安装包未能完整保存到本地，可能被安全软件拦截或磁盘空间不足。',
-            'The installer file could not be saved. It may have been blocked by security software or disk space may be low.'
-          )
-        );
-        Result := False;
-        exit;
-      end;
-
-      Log('母包单连接下载与完整性校验通过: ' + DownloadedFile);
-    except
-      DeleteFile(DownloadedFile);
-      if DownloadPage.AbortedByUser or (GetExceptionMessage = 'USER_ABORTED') then
-      begin
-        Log('用户主动取消了下载');
-        Result := False;
-      end
-      else
-      begin
-        ErrMsg := GetExceptionMessage;
-        Log('下载或校验失败: ' + ErrMsg + ' | URL: ' + ActualDownloadUrl);
-        PromptFallbackBrowserDownload(
-          MsgText(
-            '安装包下载中断、网络连接异常或文件完整性校验未通过，请检查网络后重试。',
-            'The download was interrupted, a network error occurred, or integrity verification failed. Please check your connection and try again.'
-          )
-        );
-        Result := False;
-      end;
-    end;
-  finally
-    DownloadPage.Hide;
+  if UserAborted then
+  begin
+    Log('用户主动取消了下载');
+    Result := False;
+    exit;
   end;
+
+  // 4. 主源 R2 失败或 404 时，自动回退至 GitHub Releases 兜底源并执行同等 SHA-256 校验（Spec §3.6）
+  // 保留 ActualDownloadUrl 不变，以便 GitHub 在国内不可达时 PromptFallbackBrowserDownload 仍引导至主下载源
+  GhFallbackUrl := BuildGitHubFallbackUrl(ActualDownloadUrl);
+  if (GhFallbackUrl <> '') and (CompareText(GhFallbackUrl, ActualDownloadUrl) <> 0) then
+  begin
+    Log('主源下载失败，自动切换 GitHub Releases 兜底源: ' + GhFallbackUrl);
+
+    MultiOk := TryMultiThreadDownload(GhFallbackUrl, DownloadedFile, ExpectedSha256, ExpectedFileSize);
+    if MultiOk then
+      exit;
+
+    if MultiDownloadAborted then
+    begin
+      Log('用户主动取消了 GitHub Releases 兜底多线程下载');
+      Result := False;
+      exit;
+    end;
+
+    SingleOk := TrySingleConnectionDownload(GhFallbackUrl, DownloadedFile, ExpectedSha256, UserAborted, ErrMsg);
+    if SingleOk then
+      exit;
+
+    if UserAborted then
+    begin
+      Log('用户主动取消了 GitHub Releases 兜底下载');
+      Result := False;
+      exit;
+    end;
+  end;
+
+  PromptFallbackBrowserDownload(
+    MsgText(
+      '安装包下载中断、网络连接异常或文件完整性校验未通过，请检查网络后重试。',
+      'The download was interrupted, a network error occurred, or integrity verification failed. Please check your connection and try again.'
+    )
+  );
+  Result := False;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
