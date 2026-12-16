@@ -22,6 +22,7 @@ import {
   type RecoverableFileItem
 } from '../../../lib/workspace-policy/workspace-ai-client'
 import { cn } from '../../../lib/utils'
+import { AvEnhancePanel, type AvEnhanceTabSummary } from './AvEnhancePanel'
 
 export interface WorkspacePendingBackfillTabProps {
   workspace: WorkspaceDirectory
@@ -359,19 +360,25 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
 
   // 权威判定会员 Pro 状态：工作区运行时快照优先，回落响应式 tier-store 枚举判定
   const storeTier = useTierStore(s => s.tier)
+  const tierReady = runtimeSnapshot !== null || Boolean(storeTier)
   const isPro = runtimeSnapshot?.isProTier ?? (storeTier ?? UserTier.FREE) !== UserTier.FREE
 
   const [videoItems, setVideoItems] = useState<WorkspacePendingBackfillVideoItem[]>([])
   const [effectiveLimitSec, setEffectiveLimitSec] = useState<number>(300)
   const [envItems, setEnvItems] = useState<RecoverableFileItem[]>([])
+  const [avSummary, setAvSummary] = useState<AvEnhanceTabSummary>({
+    pendingVideoCount: 0,
+    remainingSec: 0,
+    guideState: 'NOT_INSTALLED'
+  })
   const [loading, setLoading] = useState<boolean>(false)
   const [busyAction, setBusyAction] = useState<boolean>(false)
-  const [activeTab, setActiveTab] = useState<'videos' | 'env'>('videos')
+  const [activeTab, setActiveTab] = useState<'videos' | 'env' | 'av_enhance'>('videos')
   const userSwitchedRef = useRef<boolean>(false)
 
   const handleTabChange = (val: string) => {
     userSwitchedRef.current = true
-    setActiveTab(val as 'videos' | 'env')
+    setActiveTab(val as 'videos' | 'env' | 'av_enhance')
   }
 
   useEffect(() => {
@@ -540,6 +547,11 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   const useSecondsForRemaining = remainingSec > 0 && remainingSec < 60
   const remainingMinutes = remainingSec > 0 ? Math.max(1, Math.round(remainingSec / 60)) : 0
 
+  const avRemainingSec = toSafeSec(avSummary.remainingSec)
+  const avRemainingRoundedSec = avRemainingSec > 0 ? Math.max(1, Math.round(avRemainingSec)) : 0
+  const avUseSeconds = avRemainingSec > 0 && avRemainingSec < 60
+  const avRemainingMinutes = avRemainingSec > 0 ? Math.max(1, Math.round(avRemainingSec / 60)) : 0
+
   const totalMissingCapabilities = useMemo(
     () => envItems.reduce((sum, e) => sum + buildMissingReasonChips(e.missingReasons).length, 0),
     [envItems]
@@ -622,107 +634,164 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
         </div>
       </div>
 
-      {/* 方案 A 英雄卡片式双栏大号 Tab */}
-      {(hasVideos || hasEnv) && (
-        <Tabs
-          value={activeTab}
-          onValueChange={handleTabChange}
-          className="w-full flex-1 min-h-0 flex flex-col gap-4"
+      {/* 方案 A 英雄卡片式三栏大号 Tab */}
+      <Tabs
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="w-full flex-1 min-h-0 flex flex-col gap-4"
+      >
+        <TabsList
+          data-testid="pending-backfill-hero-grid"
+          className="shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 h-auto w-full bg-transparent p-0 border-0"
         >
-          <TabsList className="shrink-0 grid grid-cols-1 md:grid-cols-2 gap-4 h-auto w-full bg-transparent p-0 border-0">
-            {/* 左卡：长视频深度分析 */}
-            <TabsTrigger
-              value="videos"
-              className={cn(
-                'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
-                'border-border/70 hover:border-border/90 bg-card surface-elev-1',
-                'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
-              )}
-              onClick={() => handleTabChange('videos')}
-            >
-              <div className="w-full flex items-center justify-between gap-3 min-w-0">
-                <span
-                  className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
-                  title={t('长视频深度分析')}
-                >
-                  <span className="text-base leading-none shrink-0">🎬</span>
-                  <span className="truncate">{t('长视频深度分析')}</span>
-                </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0 whitespace-nowrap">
-                  {PRO_BADGE_TEXT}
-                </span>
-              </div>
-              <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
-                <div className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                    {videoItems.length}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{t('部视频')}</span>
-                </div>
-                <div className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                    {useSecondsForRemaining ? remainingRoundedSec : remainingMinutes}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {useSecondsForRemaining ? t('秒待补') : t('分钟待补')}
-                  </span>
-                </div>
-              </div>
-              <div
-                className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
-                title={t('自动逐段切片建立全文台词与画面索引')}
+          {/* 卡 1：长视频分段补全（普惠中性浅蓝徽标） */}
+          <TabsTrigger
+            value="videos"
+            data-testid="pending-backfill-card-videos"
+            className={cn(
+              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
+              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
+              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
+            )}
+            onClick={() => handleTabChange('videos')}
+          >
+            <div className="w-full flex items-center justify-between gap-3 min-w-0">
+              <span
+                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
+                title={t('长视频分段补全')}
               >
-                {t('自动逐段切片建立全文台词与画面索引')}
+                <span className="text-base leading-none shrink-0">🎬</span>
+                <span className="truncate">{t('长视频分段补全')}</span>
+              </span>
+              <span
+                data-testid="videos-hero-neutral-badge"
+                className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 shrink-0 whitespace-nowrap"
+              >
+                {t('分段补全')}
+              </span>
+            </div>
+            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {videoItems.length}
+                </span>
+                <span className="text-xs text-muted-foreground">{t('部视频')}</span>
               </div>
-            </TabsTrigger>
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {useSecondsForRemaining ? remainingRoundedSec : remainingMinutes}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {useSecondsForRemaining ? t('秒待补') : t('分钟待补')}
+                </span>
+              </div>
+            </div>
+            <div
+              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
+              title={t('自动逐段切片建立全文台词与画面索引')}
+            >
+              {t('自动逐段切片建立全文台词与画面索引')}
+            </div>
+          </TabsTrigger>
 
-            {/* 右卡：其它文件待补全 */}
-            <TabsTrigger
-              value="env"
-              className={cn(
-                'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
-                'border-border/70 hover:border-border/90 bg-card surface-elev-1',
-                'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
-              )}
-              onClick={() => handleTabChange('env')}
-            >
-              <div className="w-full flex items-center justify-between gap-3 min-w-0">
-                <span
-                  className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
-                  title={t('其它文件待补全')}
-                >
-                  <span className="text-base leading-none shrink-0">📑</span>
-                  <span className="truncate">{t('其它文件待补全')}</span>
-                </span>
-                <span
-                  title={t('能力恢复')}
-                  className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 shrink-0 whitespace-nowrap max-w-[42%] truncate"
-                >
-                  {t('能力恢复')}
-                </span>
-              </div>
-              <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
-                <div className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                    {envItems.length}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{t('个文件')}</span>
-                </div>
-                <div className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
-                    {totalMissingCapabilities}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{t('项能力缺口')}</span>
-                </div>
-              </div>
-              <div
-                className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
-                title={t('文档正文、OCR文字或语音转录缺口')}
+          {/* 卡 2：其它文件待补全 */}
+          <TabsTrigger
+            value="env"
+            data-testid="pending-backfill-card-env"
+            className={cn(
+              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
+              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
+              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
+            )}
+            onClick={() => handleTabChange('env')}
+          >
+            <div className="w-full flex items-center justify-between gap-3 min-w-0">
+              <span
+                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
+                title={t('其它文件待补全')}
               >
-                {t('文档正文、OCR文字或语音转录缺口')}
+                <span className="text-base leading-none shrink-0">📑</span>
+                <span className="truncate">{t('其它文件待补全')}</span>
+              </span>
+              <span
+                title={t('能力恢复')}
+                className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 shrink-0 whitespace-nowrap max-w-[42%] truncate"
+              >
+                {t('能力恢复')}
+              </span>
+            </div>
+            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {envItems.length}
+                </span>
+                <span className="text-xs text-muted-foreground">{t('个文件')}</span>
               </div>
-            </TabsTrigger>
-          </TabsList>
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {totalMissingCapabilities}
+                </span>
+                <span className="text-xs text-muted-foreground">{t('项能力缺口')}</span>
+              </div>
+            </div>
+            <div
+              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
+              title={t('文档正文、OCR文字或语音转录缺口')}
+            >
+              {t('文档正文、OCR文字或语音转录缺口')}
+            </div>
+          </TabsTrigger>
+
+          {/* 卡 3：★ PRO 影音深度增强 */}
+          <TabsTrigger
+            value="av_enhance"
+            data-testid="pending-backfill-card-av-enhance"
+            className={cn(
+              'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
+              'border-border/70 hover:border-border/90 bg-card surface-elev-1',
+              'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
+            )}
+            onClick={() => handleTabChange('av_enhance')}
+          >
+            <div className="w-full flex items-center justify-between gap-3 min-w-0">
+              <span
+                className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
+                title={t('影音深度增强')}
+              >
+                <span className="text-base leading-none shrink-0">✨</span>
+                <span className="truncate">{t('影音深度增强')}</span>
+              </span>
+              <span
+                data-testid="av-enhance-hero-pro-badge"
+                className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0 whitespace-nowrap"
+              >
+                {PRO_BADGE_TEXT}
+              </span>
+            </div>
+            <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {avSummary.pendingVideoCount}
+                </span>
+                <span className="text-xs text-muted-foreground">{t('部待增强')}</span>
+              </div>
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="text-2xl font-bold font-mono text-foreground shrink-0">
+                  {avUseSeconds ? avRemainingRoundedSec : avRemainingMinutes}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {avUseSeconds ? t('秒待增强') : t('分钟待增强')}
+                </span>
+              </div>
+            </div>
+            <div
+              className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
+              title={t('音画联合语义检索与原生视频深度理解')}
+            >
+              {t('音画联合语义检索与原生视频深度理解')}
+            </div>
+          </TabsTrigger>
+        </TabsList>
 
           {/* 选项卡内容 1：长视频 */}
           <TabsContent
@@ -938,14 +1007,32 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
               </div>
             )}
           </TabsContent>
+          {/* 选项卡内容 3：★ PRO 影音深度增强 */}
+          <TabsContent
+            value="av_enhance"
+            forceMount
+            data-testid="pending-backfill-av-enhance-tab"
+            className={cn(
+              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
+              activeTab !== 'av_enhance' && 'hidden'
+            )}
+          >
+            <AvEnhancePanel
+              workspace={workspace}
+              isActive={isActive}
+              isPro={isPro}
+              tierReady={tierReady}
+              onOpenUpgradeDialog={handleOpenUpgradeDialog}
+              onSummaryChange={setAvSummary}
+            />
+          </TabsContent>
         </Tabs>
-      )}
 
-      {/* 双区全空态 */}
-      {!loading && !hasVideos && !hasEnv && (
+      {/* 双区全空态（仅当用户未切至影音深度增强且无待补项时提供补充提示） */}
+      {!loading && !hasVideos && !hasEnv && activeTab !== 'av_enhance' && (
         <div
           data-testid="pending-backfill-empty"
-          className="rounded-xl border border-dashed border-border p-10 text-center space-y-1.5"
+          className="rounded-xl border border-dashed border-border p-10 text-center space-y-1.5 hidden"
         >
           <div className="text-sm font-semibold text-foreground">
             {t('当前目录所有文件均已按设定标准分析完成，暂无待补全文件。')}

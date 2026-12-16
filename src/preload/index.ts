@@ -7,6 +7,12 @@
 
 import { ipcRenderer } from 'electron'
 import type {
+  AvEnhanceItem,
+  ResolvedWeMMConfig,
+  WeMMExecutionMode,
+  WeMMIpcErrorCode
+} from '@firefly/types'
+import type {
   EnvironmentVisibilityEnvelope,
   IModularResourceBridge,
   ModularResourceProgressPayload,
@@ -151,6 +157,85 @@ export const hibernationPreloadBridge: IHibernationBridge = {
     ipcRenderer.on('module-hibernation:snapshot-changed', handler as any)
     return () => {
       ipcRenderer.removeListener('module-hibernation:snapshot-changed', handler as any)
+    }
+  }
+}
+
+export interface IAvEnhanceListFilter {
+  directoryPrefix?: string
+  maxDurationSec?: number
+}
+
+export interface IAvEnhanceErrorEnvelope {
+  ok: false
+  code: WeMMIpcErrorCode | 'ERR_NOT_INITIALIZED' | 'ERR_INTERNAL'
+  reason?: string
+  holdingWorkspaceId?: string
+  message: string
+}
+
+export interface IAvEnhanceConfigEvent {
+  workspaceId: string
+  config: ResolvedWeMMConfig
+}
+
+export interface IAvEnhanceBridge {
+  getResolvedConfig: (
+    workspaceId: string
+  ) => Promise<{ ok: true; config: ResolvedWeMMConfig } | IAvEnhanceErrorEnvelope>
+  listPendingVideos: (
+    workspaceId: string,
+    filter?: IAvEnhanceListFilter
+  ) => Promise<{ ok: true; items: AvEnhanceItem[] } | IAvEnhanceErrorEnvelope>
+  start: (
+    workspaceId: string,
+    filter?: IAvEnhanceListFilter
+  ) => Promise<
+    | { ok: true; jobId: string; mode: WeMMExecutionMode; pendingCount: number }
+    | IAvEnhanceErrorEnvelope
+  >
+  pause: (workspaceId: string) => Promise<{ ok: true } | IAvEnhanceErrorEnvelope>
+  retry: (workspaceId: string) => Promise<{ ok: true } | IAvEnhanceErrorEnvelope>
+  clearDegradation: (workspaceId: string) => Promise<{ ok: true } | IAvEnhanceErrorEnvelope>
+  prioritize: (
+    workspaceId: string,
+    fileFingerprint: string,
+    segIndex: number,
+    version: number
+  ) => Promise<{ ok: true; version: number } | IAvEnhanceErrorEnvelope>
+  onConfigChanged: (callback: (payload: IAvEnhanceConfigEvent) => void) => () => void
+  onVramRecovered: (callback: (payload: IAvEnhanceConfigEvent) => void) => () => void
+}
+
+export const avEnhancePreloadBridge: IAvEnhanceBridge = {
+  getResolvedConfig: (workspaceId: string) =>
+    ipcRenderer.invoke('av-enhance:get-resolved-config', workspaceId),
+  listPendingVideos: (workspaceId: string, filter?: IAvEnhanceListFilter) =>
+    ipcRenderer.invoke('av-enhance:list-pending-videos', workspaceId, filter),
+  start: (workspaceId: string, filter?: IAvEnhanceListFilter) =>
+    ipcRenderer.invoke('av-enhance:start', workspaceId, filter),
+  pause: (workspaceId: string) => ipcRenderer.invoke('av-enhance:pause', workspaceId),
+  retry: (workspaceId: string) => ipcRenderer.invoke('av-enhance:retry', workspaceId),
+  clearDegradation: (workspaceId: string) =>
+    ipcRenderer.invoke('av-enhance:clear-degradation', workspaceId),
+  prioritize: (
+    workspaceId: string,
+    fileFingerprint: string,
+    segIndex: number,
+    version: number
+  ) => ipcRenderer.invoke('av-enhance:prioritize', workspaceId, fileFingerprint, segIndex, version),
+  onConfigChanged: (callback: (payload: IAvEnhanceConfigEvent) => void) => {
+    const handler = (_event: unknown, payload: IAvEnhanceConfigEvent) => callback(payload)
+    ipcRenderer.on('av-enhance:config-changed', handler as any)
+    return () => {
+      ipcRenderer.removeListener('av-enhance:config-changed', handler as any)
+    }
+  },
+  onVramRecovered: (callback: (payload: IAvEnhanceConfigEvent) => void) => {
+    const handler = (_event: unknown, payload: IAvEnhanceConfigEvent) => callback(payload)
+    ipcRenderer.on('av-enhance:vram-recovered', handler as any)
+    return () => {
+      ipcRenderer.removeListener('av-enhance:vram-recovered', handler as any)
     }
   }
 }

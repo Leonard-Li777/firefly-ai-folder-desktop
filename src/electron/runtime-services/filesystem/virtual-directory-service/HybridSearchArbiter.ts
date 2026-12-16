@@ -21,6 +21,14 @@
 
 import Database from 'better-sqlite3'
 import { LogCategory, logger, isTestEnvironment } from '@firefly/shared'
+import type { Stage3Summary } from '@firefly/types'
+import {
+  VideoAvEnhancementDao,
+  filterStage3SummaryForTier,
+  type Stage2ReadChunkCandidate
+} from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
+import { WEMM_CHUNK_WINDOW_SEC } from '@firefly/core-engine/av-enhance/wemm-config-resolver'
+import { parseWeMMVectorKey } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import type {
   OmniMatchPassagesItem,
   OmniPassageMatch,
@@ -101,6 +109,144 @@ export type {
 } from './hybrid-search-host'
 export { formatExactPhraseQuery, sanitizeFtsQuery } from './hybrid-candidates-lexical'
 export { mergeContinuousShotIntervals, cleanSearchQueryEntities } from './hybrid-candidates-vector'
+
+export const WEMM_RRF_K = 60
+export const WEMM_TOP_ANCHORS_PER_FILE = 3
+export const WEMM_ROUTE5_OVERFETCH_MULTIPLIER = 2
+
+export interface WeMMAnchorHit {
+  chunkIdx: number
+  startSec: number
+  anchorSec: number
+  score: number
+}
+
+export interface WeMMRouteSearchCandidate {
+  vectorKey?: string
+  fileFingerprint: string
+  workspaceId?: string
+  chunkIdx?: number
+  startSec?: number
+  score: number
+}
+
+export interface WeMMDualRouteFileHit {
+  workspaceId: string
+  fileFingerprint: string
+  rrfScore: number
+  route4Rank?: number
+  route5Rank?: number
+  topAnchors: WeMMAnchorHit[]
+  stage3Summary?: Stage3Summary
+}
+
+export interface WeMMDualRouteSearchResult {
+  hits: WeMMDualRouteFileHit[]
+  active_routes: Array<4 | 5>
+  degraded_single_route: boolean
+  degradationReason?: 'wave_active' | 'not_warm_resident' | 'no_v5_vectors' | 'route5_error'
+}
+
+export interface WeMMRoute5Provider {
+  isWaveActive(): boolean
+  isWeMMWarmResident(): boolean
+  hasWorkspaceV5Vectors?(workspaceId: string): boolean
+  searchRoute4Vectors(query: string, topK: number): Promise<WeMMRouteSearchCandidate[]>
+  /** 必须按 `encoderFilter: [5]` + `k' = 2k` 超取调用 Omni */
+  searchRoute5Vectors(query: string, topK: number): Promise<WeMMRouteSearchCandidate[]>
+  onDegradedSingleRoute?: () => void
+}
+
+/**
+ * WeMM 两阶段文件级 RRF（Spec §2.2.2）：
+ * - 阶段一：各路按 `(workspaceId, fileFingerprint)` 聚合；`[5]` 路保留单文件 Top-3 精确跳转锚点（`start_sec + chunk_idx * 20s`）；
+ * - 阶段二：文件级 RRF（`k = 60`）融合 `[4]` 与 `[5]` 路，按融合分降序返回。
+ */
+export function fuseWeMMTwoStageFileRrf(params: {
+  workspaceId: string
+  route4Hits: readonly WeMMRouteSearchCandidate[]
+  route5AllowedHits: ReadonlyArray<{
+    fileFingerprint: string
+    chunkIdx: number
+    startSec: number
+    score: number
+  }>
+  k?: number
+  topK?: number
+}): WeMMDualRouteFileHit[] {
+  const rrfK = params.k ?? WEMM_RRF_K
+  const wsId = String(params.workspaceId)
+
+  // Stage 1A: [4] 路按 (workspace_id, file_fingerprint) 取最高分并排序
+  const route4BestByFile = new Map<string, number>()
+  for (const hit of params.route4Hits) {
+    const prev = route4BestByFile.get(hit.fileFingerprint)
+    if (prev === undefined || hit.score > prev) {
+      route4BestByFile.set(hit.fileFingerprint, hit.score)
+    }
+  }
+  const route4Ranked = Array.from(route4BestByFile.entries()).sort((a, b) => b[1] - a[1])
+  const route4RankMap = new Map<string, number>()
+  route4Ranked.forEach(([fp], idx) => route4RankMap.set(fp, idx + 1))
+
+  // Stage 1B: [5] 路（已过批量 SQLite 权限/孤儿过滤）按文件聚合，保留 Top-3 精确锚点
+  const route5AnchorsByFile = new Map<string, WeMMAnchorHit[]>()
+  for (const hit of params.route5AllowedHits) {
+    const anchorSec = hit.startSec + hit.chunkIdx * WEMM_CHUNK_WINDOW_SEC
+    const list = route5AnchorsByFile.get(hit.fileFingerprint) ?? []
+    list.push({
+      chunkIdx: hit.chunkIdx,
+      startSec: hit.startSec,
+      anchorSec,
+      score: hit.score
+    })
+    route5AnchorsByFile.set(hit.fileFingerprint, list)
+  }
+
+  const route5TopAnchorsByFile = new Map<string, WeMMAnchorHit[]>()
+  const route5BestByFile: Array<[string, number]> = []
+  for (const [fp, anchors] of route5AnchorsByFile.entries()) {
+    const dedupByChunk = new Map<number, WeMMAnchorHit>()
+    for (const a of anchors) {
+      const prev = dedupByChunk.get(a.chunkIdx)
+      if (!prev || a.score > prev.score) dedupByChunk.set(a.chunkIdx, a)
+    }
+    const sorted = Array.from(dedupByChunk.values())
+      .sort((a, b) => b.score - a.score || a.anchorSec - b.anchorSec)
+      .slice(0, WEMM_TOP_ANCHORS_PER_FILE)
+    if (sorted.length > 0) {
+      route5TopAnchorsByFile.set(fp, sorted)
+      route5BestByFile.push([fp, sorted[0].score])
+    }
+  }
+  route5BestByFile.sort((a, b) => b[1] - a[1])
+  const route5RankMap = new Map<string, number>()
+  route5BestByFile.forEach(([fp], idx) => route5RankMap.set(fp, idx + 1))
+
+  // Stage 2: 文件级 RRF (k = 60)
+  const allFiles = new Set<string>([...route4RankMap.keys(), ...route5RankMap.keys()])
+  const fused: WeMMDualRouteFileHit[] = []
+  for (const fp of allFiles) {
+    const r4 = route4RankMap.get(fp)
+    const r5 = route5RankMap.get(fp)
+    const rrfScore = (r4 ? 1 / (rrfK + r4) : 0) + (r5 ? 1 / (rrfK + r5) : 0)
+    fused.push({
+      workspaceId: wsId,
+      fileFingerprint: fp,
+      rrfScore,
+      route4Rank: r4,
+      route5Rank: r5,
+      topAnchors: route5TopAnchorsByFile.get(fp) ?? []
+    })
+  }
+
+  fused.sort((a, b) => {
+    if (b.rrfScore !== a.rrfScore) return b.rrfScore - a.rrfScore
+    return a.fileFingerprint.localeCompare(b.fileFingerprint)
+  })
+
+  return typeof params.topK === 'number' && params.topK > 0 ? fused.slice(0, params.topK) : fused
+}
 
 /**
  * 严格标识符特征探针（Strict Identifier Probe）
@@ -250,6 +396,8 @@ export class HybridSearchArbiter {
   private lastClipSuccessAt = 0
   /** 上次成功时的热态纪元（与当前纪元不一致 ⇒ 已发生引擎重启 ⇒ 冷态） */
   private lastClipWarmEpoch = -1
+  /** 会话级去重：WeMM 单路降级告警键 (`${workspaceId}:${reason}`) */
+  private readonly wemmDegradedWarnedKeys = new Set<string>()
 
   constructor(
     private readonly db: Database.Database,
@@ -789,6 +937,224 @@ export class HybridSearchArbiter {
       // 工单 13：仅当冷态发起且未并入 phase2 时，才交出 pendingClip Promise；
       // 热态（clipJoined）或未启用/跳过时必须为 undefined，严禁传出假 Promise
       pendingClip: shouldRunClip && !clipJoined && clipPromise ? clipPromise : undefined
+    }
+  }
+
+  /**
+   * WeMM `[4]` + `[5]` 双路文件级 RRF 检索（Spec §2.2.2 / Ticket 07）：
+   * - Wave 占用或 `wemm-omni-server` 未热驻留：0ms 回退 `[4]` 路，返回 `active_routes: [4], degraded_single_route: true`，
+   *   会话去重 `logger.warn` 并累加 `degraded_single_route` 计数器；无 `v5` 向量记 `logger.debug`；
+   * - 双路可用：`[5]` 路按 `k' = 2k` 超取，RRF 融合前执行单次批量 SQLite 权限/孤儿过滤（复用 Ticket 06 DAO），
+   *   再经两阶段文件级 RRF（`k = 60`，保留 Top-3 精确锚点 `start_sec + chunk_idx * 20s`）输出。
+   */
+  async searchWeMMDualRoute(params: {
+    workspaceId: string | number
+    query: string
+    topK?: number
+    dao?: VideoAvEnhancementDao
+    provider: WeMMRoute5Provider
+    resolveBoundAccountId?: (workspaceId: string) => string | null
+  }): Promise<WeMMDualRouteSearchResult> {
+    const wsId = String(params.workspaceId)
+    const topK = Math.max(1, Math.floor(params.topK ?? 20))
+    const dao =
+      params.dao ??
+      new VideoAvEnhancementDao(this.db, {
+        resolveBoundAccountId: params.resolveBoundAccountId
+      })
+
+    const fallbackRoute4 = async (
+      reason: 'wave_active' | 'not_warm_resident' | 'no_v5_vectors' | 'route5_error',
+      degraded: boolean
+    ): Promise<WeMMDualRouteSearchResult> => {
+      if (reason === 'no_v5_vectors') {
+        logger.debug(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[HybridSearchArbiter] 工作区 ${wsId} 尚无 WeMM v5 向量，仅执行 [4] 路检索`
+        )
+      } else {
+        const warnKey = `${wsId}:${reason}`
+        if (!this.wemmDegradedWarnedKeys.has(warnKey)) {
+          this.wemmDegradedWarnedKeys.add(warnKey)
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[HybridSearchArbiter] WeMM [5] 路 0ms 降级回退 [4] 路 (workspace=${wsId}, reason=${reason})`
+          )
+        }
+        if (degraded) {
+          params.provider.onDegradedSingleRoute?.()
+        }
+      }
+
+      const route4Hits = await params.provider.searchRoute4Vectors(params.query, topK)
+      const hits = fuseWeMMTwoStageFileRrf({
+        workspaceId: wsId,
+        route4Hits,
+        route5AllowedHits: [],
+        k: WEMM_RRF_K,
+        topK
+      })
+      return {
+        hits,
+        active_routes: [4],
+        degraded_single_route: degraded,
+        degradationReason: reason
+      }
+    }
+
+    // 无 v5 向量：记 debug，不计为降级告警
+    if (params.provider.hasWorkspaceV5Vectors && !params.provider.hasWorkspaceV5Vectors(wsId)) {
+      return fallbackRoute4('no_v5_vectors', false)
+    }
+
+    // Wave 占用或未热驻留：0ms 立即回退 [4] 路
+    if (params.provider.isWaveActive()) {
+      return fallbackRoute4('wave_active', true)
+    }
+    if (!params.provider.isWeMMWarmResident()) {
+      return fallbackRoute4('not_warm_resident', true)
+    }
+
+    const route5TopK = topK * WEMM_ROUTE5_OVERFETCH_MULTIPLIER
+    const [route4Hits, route5Result] = await Promise.all([
+      params.provider.searchRoute4Vectors(params.query, topK),
+      params.provider.searchRoute5Vectors(params.query, route5TopK).catch(err => {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[HybridSearchArbiter] WeMM [5] 路检索失败，回退 [4] 路 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return null
+      })
+    ])
+
+    if (route5Result === null) {
+      params.provider.onDegradedSingleRoute?.()
+      const hits = fuseWeMMTwoStageFileRrf({
+        workspaceId: wsId,
+        route4Hits,
+        route5AllowedHits: [],
+        k: WEMM_RRF_K,
+        topK
+      })
+      return {
+        hits,
+        active_routes: [4],
+        degraded_single_route: true,
+        degradationReason: 'route5_error'
+      }
+    }
+
+    // 解析 [5] 路候选 chunk，并在 RRF 融合前执行单次批量 SQLite 权限/孤儿过滤
+    const parsedRoute5: Array<{
+      fileFingerprint: string
+      chunkIdx: number
+      startSec?: number
+      score: number
+    }> = []
+    const filterCandidates: Stage2ReadChunkCandidate[] = []
+
+    for (const raw of route5Result) {
+      const parsedKey = raw.vectorKey ? parseWeMMVectorKey(raw.vectorKey) : null
+      if (parsedKey && parsedKey.workspaceId !== wsId) continue
+      const fileFingerprint = parsedKey?.fileFingerprint ?? raw.fileFingerprint
+      const chunkIdx = parsedKey?.chunkIdx ?? raw.chunkIdx
+      if (!fileFingerprint || typeof chunkIdx !== 'number' || !Number.isFinite(chunkIdx) || chunkIdx < 0) {
+        continue
+      }
+      parsedRoute5.push({
+        fileFingerprint,
+        chunkIdx,
+        startSec: raw.startSec,
+        score: raw.score
+      })
+      filterCandidates.push({ fileFingerprint, chunkIdx })
+    }
+
+    const allowedChunks = dao.filterAllowedStage2ChunksForRead(wsId, filterCandidates)
+    const allowedKeySet = new Set(allowedChunks.map(c => `${c.fileFingerprint}:${c.chunkIdx}`))
+
+    // 批量查 seg_0 的 start_sec（单次 SQLite 查询）用于精确计算 start_sec + chunk_idx * 20s
+    const startSecByFp = new Map<string, number>()
+    const uniqueAllowedFps = Array.from(
+      new Set(
+        parsedRoute5
+          .filter(c => allowedKeySet.has(`${c.fileFingerprint}:${c.chunkIdx}`))
+          .map(c => c.fileFingerprint)
+      )
+    )
+    if (uniqueAllowedFps.length > 0 && !this.isDbClosed()) {
+      try {
+        const placeholders = uniqueAllowedFps.map(() => '?').join(',')
+        const rows = this.db
+          .prepare(
+            `SELECT file_fingerprint, start_sec FROM video_av_enhancements
+             WHERE workspace_id = ? AND seg_index = 0 AND file_fingerprint IN (${placeholders})`
+          )
+          .all(wsId, ...uniqueAllowedFps) as Array<{ file_fingerprint: string; start_sec: number }>
+        for (const r of rows) {
+          startSecByFp.set(r.file_fingerprint, r.start_sec)
+        }
+      } catch (err) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[HybridSearchArbiter] 批量读取 seg_0 start_sec 失败，回退候选 startSec/0: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+      }
+    }
+
+    const route5AllowedHits = parsedRoute5
+      .filter(c => allowedKeySet.has(`${c.fileFingerprint}:${c.chunkIdx}`))
+      .map(c => ({
+        fileFingerprint: c.fileFingerprint,
+        chunkIdx: c.chunkIdx,
+        startSec: startSecByFp.get(c.fileFingerprint) ?? c.startSec ?? 0,
+        score: c.score
+      }))
+
+    const hits = fuseWeMMTwoStageFileRrf({
+      workspaceId: wsId,
+      route4Hits,
+      route5AllowedHits,
+      k: WEMM_RRF_K,
+      topK
+    })
+
+    return {
+      hits,
+      active_routes: [4, 5],
+      degraded_single_route: false
+    }
+  }
+
+  /**
+   * 读路径 Stage 3 摘要权益门控（Pro -> Free 自动截断超限分段，不删库内摘要）
+   */
+  getStage3SummaryForRead(
+    workspaceId: string | number,
+    fileFingerprint: string,
+    dao?: VideoAvEnhancementDao
+  ): Stage3Summary | null {
+    const wsId = String(workspaceId)
+    const effectiveDao = dao ?? new VideoAvEnhancementDao(this.db)
+    const segments = effectiveDao.getVideoSegments(wsId, fileFingerprint)
+    const seg0 = segments.find(s => s.seg_index === 0)
+    if (!seg0 || !seg0.stage3_summary_json) return null
+    try {
+      const parsed = JSON.parse(seg0.stage3_summary_json) as Stage3Summary
+      const tier = effectiveDao.getWorkspaceEffectiveTier(wsId)
+      return filterStage3SummaryForTier(parsed, seg0.video_duration_sec, tier)
+    } catch (err) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[HybridSearchArbiter] 解析 stage3_summary_json 失败 (${fileFingerprint}): ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+      return null
     }
   }
 

@@ -26,11 +26,24 @@ let mockRuntimeContext: {
   }
 }
 
-vi.mock('@app/languages', () => ({
-  t: (str: string, params?: Record<string, any>) => {
+vi.mock('@app/languages', () => {
+  const translate = (str: string, params?: Record<string, any>) => {
     if (!params) return str
     return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
   }
+  return {
+    default: {},
+    t: translate
+  }
+})
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (str: string, params?: Record<string, any>) => {
+      if (!params) return str
+      return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
+    }
+  })
 }))
 
 vi.mock('../../../../stores/workspace-runtime-context-store', () => ({
@@ -178,9 +191,10 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
       expect(screen.getByTestId('pending-backfill-env-section')).toBeTruthy()
     })
 
-    // 验证方案 A 英雄卡片 Tab 渲染
-    expect(screen.getByRole('tab', { name: /长视频深度分析/ })).toBeTruthy()
+    // 验证方案 A 三栏英雄卡片 Tab 渲染
+    expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: /其它文件待补全/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /影音深度增强/ })).toBeTruthy()
     expect(screen.getByText('★ PRO')).toBeTruthy()
     // Pro 用户不显示免费升级 Pro 横幅 Banner
     expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
@@ -257,8 +271,9 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
 
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /长视频深度分析/ })).toBeTruthy()
+      expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
       expect(screen.getByRole('tab', { name: /其它文件待补全/ })).toBeTruthy()
+      expect(screen.getByRole('tab', { name: /影音深度增强/ })).toBeTruthy()
     })
 
     const videoTab = screen.getByTestId('pending-backfill-videos-tab')
@@ -303,7 +318,7 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
 
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /长视频深度分析/ })).toBeTruthy()
+      expect(screen.getByRole('tab', { name: /长视频分段补全/ })).toBeTruthy()
     })
 
     // 切换到其它文件待补全 Tab
@@ -621,5 +636,37 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     } finally {
       mockQueueSnapshot = createDefaultQueueSnapshot()
     }
+  })
+
+  it('V-12: Tab 6 三栏英雄卡片升级——卡 1 去 PRO 改浅蓝徽标、卡 3 承载 ★ PRO 徽标并可切入影音深度增强面板', async () => {
+    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('pending-backfill-hero-grid')).toBeTruthy()
+    })
+
+    const heroGrid = screen.getByTestId('pending-backfill-hero-grid')
+    expect(heroGrid.className).toContain('md:grid-cols-3')
+    expect(heroGrid.className).toContain('mb-6')
+
+    // 卡 1：长视频分段补全（已移除 ★ PRO，改为中性浅蓝徽标）
+    const card1 = screen.getByTestId('pending-backfill-card-videos')
+    expect(card1.textContent).toContain('长视频分段补全')
+    expect(card1.textContent).toContain('分段补全')
+    expect(card1.textContent).not.toContain('★ PRO')
+
+    // 卡 3：★ PRO 影音深度增强
+    const card3 = screen.getByTestId('pending-backfill-card-av-enhance')
+    expect(card3.textContent).toContain('影音深度增强')
+    expect(card3.textContent).toContain('★ PRO')
+
+    const avTab = screen.getByTestId('pending-backfill-av-enhance-tab')
+    expect(avTab.classList.contains('hidden')).toBe(true)
+
+    // 点击卡 3 切换到影音深度增强面板
+    fireEvent.click(card3)
+    await waitFor(() => {
+      expect(avTab.classList.contains('hidden')).toBe(false)
+    })
   })
 })

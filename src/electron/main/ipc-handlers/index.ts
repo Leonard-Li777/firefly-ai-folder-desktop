@@ -15,6 +15,7 @@ import { registerRegionIPCHandlers } from './region'
 import { registerPreviewIPCHandlers } from './preview'
 import { registerVoiceIPCHandlers } from './voice'
 import { registerExternalApiIPCHandlers } from './external-api'
+import { registerAvEnhanceIPCHandlers } from './av-enhance-ipc'
 import { registerModularResourceIpcHandlers } from '../../runtime-services/ipc/modular-resource-ipc-handler'
 import { registerHibernationIPCHandlers } from '../../runtime-services/ipc/hibernation-ipc-handler'
 import { workspaceRuntimeContextService } from '../../runtime-services/system/workspace-runtime-context-service'
@@ -38,6 +39,7 @@ export async function setupIPCHandlers(): Promise<void> {
   registerPreviewIPCHandlers()
   registerVoiceIPCHandlers()
   registerExternalApiIPCHandlers()
+  registerAvEnhanceIPCHandlers()
   registerModularResourceIpcHandlers()
   registerHibernationIPCHandlers()
   // 延迟建库期间渲染层同样会请求 workspace-runtime-context:get-snapshot，必须随主 IPC 一并提前注册

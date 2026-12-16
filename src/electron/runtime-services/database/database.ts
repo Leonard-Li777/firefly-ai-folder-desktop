@@ -115,6 +115,97 @@ export const GENESIS_FILE_VIDEO_SEGMENTS_DDL = `
 `
 
 /**
+ * WeMM 影音深度增强创世与 V4 平滑迁移单一事实源 DDL（Spec v1.10.0 §3.2 / Ticket 06）
+ *
+ * 声明前置于 GENESIS_V1_SCHEMA 以避免 ESM TDZ；
+ * 严格不包含已取消的 outbox 表（D-2 = B）；v_video_av_summary 直接输出 seg_0 最新有效摘要。
+ */
+export const GENESIS_WEMM_AV_ENHANCE_DDL = `
+  -- 工作区级影音深度增强暂停与粘滞 OOM 降档控制表
+  CREATE TABLE IF NOT EXISTS workspace_av_control (
+    workspace_id TEXT PRIMARY KEY,
+    user_paused INTEGER NOT NULL DEFAULT 0,
+    sticky_stage3_preset TEXT CHECK (sticky_stage3_preset IS NULL OR sticky_stage3_preset IN ('standard', 'stage2_only')),
+    sticky_oom_count_24h INTEGER NOT NULL DEFAULT 0,
+    sticky_expires_at INTEGER,
+    profile_ver TEXT,
+    updated_at INTEGER NOT NULL
+  );
+
+  -- 账号级本地权益快照表（fail-closed：缺失或登出默认 free；事务外异步更新、事务内只读）
+  CREATE TABLE IF NOT EXISTS entitlement_snapshot (
+    account_id TEXT PRIMARY KEY,
+    tier TEXT NOT NULL CHECK (tier IN ('free', 'pro')),
+    revision INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+
+  -- 视频影音深度增强任务与断点状态表（主键防多工作区权益串用）
+  CREATE TABLE IF NOT EXISTS video_av_enhancements (
+    workspace_id TEXT NOT NULL,
+    file_fingerprint TEXT NOT NULL,
+    seg_index INTEGER NOT NULL,
+    video_duration_sec REAL NOT NULL,
+    start_sec REAL NOT NULL,
+    end_sec REAL NOT NULL,
+    has_audio_stream INTEGER NOT NULL DEFAULT 1,
+    has_effective_audio INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 0,
+    active_job_id TEXT,
+    stage2_status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (stage2_status IN ('pending', 'processing', 'done', 'skipped', 'failed', 'locked_pro')),
+    stage2_chunk_count INTEGER NOT NULL DEFAULT 0,
+    stage2_committed_chunk_count INTEGER NOT NULL DEFAULT 0,
+    stage2_retry_count INTEGER NOT NULL DEFAULT 0,
+    stage2_error_code TEXT NOT NULL DEFAULT 'none'
+      CHECK (stage2_error_code IN ('none', 'codec_error', 'io_error', 'disk_full', 'oom_error', 'vram_overflow', 'timeout_recoverable', 'process_crash', 'module_uninstalled', 'entitlement_downgraded', 'cancelled')),
+    stage3_status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (stage3_status IN ('pending', 'processing', 'done', 'skipped', 'failed', 'locked_pro')),
+    stage3_summary_schema_ver INTEGER NOT NULL DEFAULT 1,
+    stage3_summary_json TEXT,
+    stage3_retry_count INTEGER NOT NULL DEFAULT 0,
+    stage3_error_code TEXT NOT NULL DEFAULT 'none'
+      CHECK (stage3_error_code IN ('none', 'codec_error', 'io_error', 'disk_full', 'oom_error', 'vram_overflow', 'timeout_recoverable', 'process_crash', 'module_uninstalled', 'entitlement_downgraded', 'cancelled')),
+    pending_reason TEXT CHECK (pending_reason IS NULL OR pending_reason IN ('wemm_pro_cap', 'vram_busy', 'disk_full')),
+    stage2_model_ver TEXT NOT NULL DEFAULT '',
+    stage3_model_ver TEXT NOT NULL DEFAULT '',
+    version INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, file_fingerprint, seg_index)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_vae_workspace_stage2
+    ON video_av_enhancements(workspace_id, stage2_status, priority DESC, updated_at ASC);
+  CREATE INDEX IF NOT EXISTS idx_vae_workspace_stage3
+    ON video_av_enhancements(workspace_id, stage2_status, stage3_status, priority DESC, updated_at ASC);
+  CREATE INDEX IF NOT EXISTS idx_vae_active_job
+    ON video_av_enhancements(active_job_id) WHERE active_job_id IS NOT NULL;
+
+  -- 单段摘要视图：Pro 与 Free 可分析区均严格收敛于 seg_0，直接输出 seg_0 最新有效摘要（无双段合并死代码）
+  CREATE VIEW IF NOT EXISTS v_video_av_summary AS
+  SELECT
+    workspace_id,
+    file_fingerprint,
+    video_duration_sec,
+    start_sec,
+    end_sec,
+    has_audio_stream,
+    has_effective_audio,
+    stage2_status,
+    stage2_chunk_count,
+    stage2_committed_chunk_count,
+    stage3_status,
+    stage3_summary_schema_ver,
+    stage3_summary_json,
+    stage3_model_ver,
+    updated_at
+  FROM video_av_enhancements
+  WHERE seg_index = 0
+    AND stage3_status = 'done'
+    AND stage3_summary_json IS NOT NULL;
+`
+
+/**
  * 虚拟目录质心本地派生表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
  */
 export const GENESIS_VIRTUAL_DIRECTORY_CENTROIDS_DDL = `
@@ -992,7 +1083,9 @@ export const GENESIS_V1_SCHEMA = `
       'perception_nsfw',
       'perception_face',
       'ai_engine_cpu',
-      'advanced_ai_engine'
+      'advanced_ai_engine',
+      'av_embed',
+      'av_video'
     );
 
   -- 复合索引：支持市场主视图按 availability、category 与 install_state 复合过滤
@@ -1294,7 +1387,174 @@ export const GENESIS_V1_SCHEMA = `
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_cursor', '0');
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_done', '1');
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_vacuum_pending', '0');
+
+  -- WeMM 影音深度增强核心表与单段摘要视图（与 V4 平滑迁移共享 GENESIS_WEMM_AV_ENHANCE_DDL 单源）
+  ${GENESIS_WEMM_AV_ENHANCE_DDL}
 `
+
+export const V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION = 4
+
+export const V4_WEMM_AV_ENHANCEMENT_UP_SQL = `
+  CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at INTEGER NOT NULL
+  );
+
+  ${GENESIS_WEMM_AV_ENHANCE_DDL}
+
+  -- 同步升级独占排他槽位局部唯一索引，纳入 media_enhance 独立槽位 av_embed / av_video（绝不触碰 base_embedding 互斥锁）
+  DROP INDEX IF EXISTS ux_exclusive_active_slot;
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_exclusive_active_slot
+  ON builtin_modules(capability_slot)
+  WHERE install_state = 'active'
+    AND capability_slot IN (
+      'base_embedding',
+      'asr',
+      'voice_asr',
+      'tts',
+      'voice_tts',
+      'perception_nsfw',
+      'perception_face',
+      'ai_engine_cpu',
+      'advanced_ai_engine',
+      'av_embed',
+      'av_video'
+    );
+
+  -- 幂等清理存量老库 file_video_segments 中 ADR-0079 历史 Free 锁态行，解除主队列默认基座时长硬截断
+  UPDATE file_video_segments
+  SET status = 'pending',
+      failure_code = NULL,
+      error_message = NULL,
+      updated_at = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+  WHERE status IN ('locked_pro', 'pro_locked')
+     OR failure_code IN ('free_cap', 'pro_cap', 'pro_required', 'free_tier_cap', 'locked_pro', 'wemm_pro_cap');
+
+  INSERT OR REPLACE INTO schema_migrations (version, name, applied_at)
+  VALUES (4, 'v4_wemm_av_deep_enhancement', CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+`
+
+export const V4_WEMM_AV_ENHANCEMENT_DOWN_SQL = `
+  DROP VIEW IF EXISTS v_video_av_summary;
+  DROP TABLE IF EXISTS video_av_enhancements;
+  DROP TABLE IF EXISTS workspace_av_control;
+  DROP TABLE IF EXISTS entitlement_snapshot;
+  DELETE FROM schema_migrations WHERE version = 4;
+`
+
+/**
+ * 单事务幂等执行 V4 影音深度增强平滑迁移（Spec v1.10.0 §3.2 / AC-1）：
+ * 1. 创建 schema_migrations、video_av_enhancements、workspace_av_control、entitlement_snapshot 与 v_video_av_summary；
+ * 2. 若存在 builtin_modules，同步重建 ux_exclusive_active_slot 纳入 av_embed / av_video；
+ * 3. 若存量老库 file_video_segments 存在 ADR-0079 历史 Free 锁态行/列（含可选 lock_reason / pending_reason 列），
+ *    精确清理为 pending 并清空锁原因；
+ * 4. 写入 schema_migrations version=4 并递增 PRAGMA user_version = 4；任一步失败全量回滚。
+ */
+export function runV4WemmAvEnhancementMigration(
+  db: Database,
+  options?: { beforeCommitHook?: () => void }
+): { migrated: boolean; clearedLegacyLocks: number } {
+  const tx = db.transaction(() => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS schema_migrations (
+        version INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        applied_at INTEGER NOT NULL
+      );
+    `)
+
+    const existing = db
+      .prepare('SELECT version FROM schema_migrations WHERE version = ?')
+      .get(V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION) as { version: number } | undefined
+
+    db.exec(GENESIS_WEMM_AV_ENHANCE_DDL)
+
+    const hasBuiltinModules = db
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'builtin_modules'")
+      .get()
+    if (hasBuiltinModules) {
+      db.exec(`
+        DROP INDEX IF EXISTS ux_exclusive_active_slot;
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_exclusive_active_slot
+        ON builtin_modules(capability_slot)
+        WHERE install_state = 'active'
+          AND capability_slot IN (
+            'base_embedding',
+            'asr',
+            'voice_asr',
+            'tts',
+            'voice_tts',
+            'perception_nsfw',
+            'perception_face',
+            'ai_engine_cpu',
+            'advanced_ai_engine',
+            'av_embed',
+            'av_video'
+          );
+      `)
+    }
+
+    let clearedLegacyLocks = 0
+    const hasFileVideoSegments = db
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'file_video_segments'")
+      .get()
+    if (hasFileVideoSegments) {
+      const cols = new Set(
+        (db.pragma('table_info(file_video_segments)') as Array<{ name: string }>).map(c => c.name)
+      )
+      const setClauses = ["status = 'pending'"]
+      const whereClauses = ["status IN ('locked_pro', 'pro_locked')"]
+
+      if (cols.has('failure_code')) {
+        setClauses.push('failure_code = NULL')
+        whereClauses.push(
+          "failure_code IN ('free_cap', 'pro_cap', 'pro_required', 'free_tier_cap', 'locked_pro', 'wemm_pro_cap')"
+        )
+      }
+      if (cols.has('error_message')) {
+        setClauses.push('error_message = NULL')
+      }
+      if (cols.has('lock_reason')) {
+        setClauses.push('lock_reason = NULL')
+        whereClauses.push('lock_reason IS NOT NULL')
+      }
+      if (cols.has('pending_reason')) {
+        setClauses.push('pending_reason = NULL')
+        whereClauses.push(
+          "pending_reason IN ('free_cap', 'pro_cap', 'wemm_pro_cap', 'locked_pro', 'free_tier_cap')"
+        )
+      }
+      if (cols.has('updated_at')) {
+        setClauses.push(`updated_at = ${Date.now()}`)
+      }
+
+      const info = db
+        .prepare(
+          `UPDATE file_video_segments SET ${setClauses.join(', ')} WHERE ${whereClauses.join(' OR ')}`
+        )
+        .run()
+      clearedLegacyLocks = Number(info.changes ?? 0)
+    }
+
+    if (options?.beforeCommitHook) {
+      options.beforeCommitHook()
+    }
+
+    db.prepare(
+      `INSERT OR REPLACE INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)`
+    ).run(V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION, 'v4_wemm_av_deep_enhancement', Date.now())
+
+    const currentUserVersion = Number(db.pragma('user_version', { simple: true }) ?? 0)
+    if (currentUserVersion < V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION) {
+      db.pragma(`user_version = ${V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION}`)
+    }
+
+    return { migrated: !existing, clearedLegacyLocks }
+  })
+
+  return tx.immediate()
+}
 
 /**
  * 数据库迁移列表
@@ -1345,9 +1605,21 @@ export const migrations: IMigrationConfig[] = [
       DROP TABLE IF EXISTS files_meta_fts;
       DROP TABLE IF EXISTS files_body_fts;
       DROP TABLE IF EXISTS files_pinyin_fts;
+      DROP VIEW IF EXISTS v_video_av_summary;
+      DROP TABLE IF EXISTS video_av_enhancements;
+      DROP TABLE IF EXISTS workspace_av_control;
+      DROP TABLE IF EXISTS entitlement_snapshot;
       DROP TABLE IF EXISTS tag_path_ancestors;
       DROP TABLE IF EXISTS tag_paths;
     `
+  },
+  {
+    version: V4_WEMM_AV_ENHANCEMENT_MIGRATION_VERSION,
+    name: 'v4_wemm_av_deep_enhancement',
+    description:
+      'V4 平滑迁移：创建 WeMM 影音深度增强三表与 v_video_av_summary 单段视图，更新 av_embed/av_video 独占槽位索引，并幂等清理 file_video_segments 历史 ADR-0079 Free 锁态',
+    up: V4_WEMM_AV_ENHANCEMENT_UP_SQL,
+    down: V4_WEMM_AV_ENHANCEMENT_DOWN_SQL
   }
 ]
 

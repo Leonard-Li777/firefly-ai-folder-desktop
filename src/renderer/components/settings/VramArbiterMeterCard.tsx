@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import {
   Activity,
+  AlertTriangle,
   Cpu,
   Sparkles,
   Layers,
@@ -11,14 +12,36 @@ import {
 } from 'lucide-react'
 import { Card } from '../ui/card'
 import { Badge } from '../ui/badge'
+import { Button } from '../ui/button'
 import { cn } from '../../lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { useEngineStore } from '../../stores/engine-store'
 import { useAnalysisQueueStore } from '../../stores/analysis-queue-store'
 
+export interface AvEnhanceHardwareSummary {
+  hardwareTier: 'FULL_WAVE' | 'STAGE2_ONLY' | 'BLOCKED'
+  executionMode:
+    | 'wave_batched_swap'
+    | 'stage2_only_gpu'
+    | 'paused_vram_busy'
+    | 'cpu_stage2_only'
+    | 'unsupported'
+  netVramMb: number
+  physicalVramMb: number
+  isUnifiedMemory?: boolean
+}
+
 export interface VramArbiterMeterCardProps {
   className?: string
+  /** 紧凑模式：仅展示显卡与显存总览条，隐藏底部 4 栏卡片矩阵 */
+  compact?: boolean
+  /** 可选：影音深度增强硬件检测大白话摘要 */
+  avEnhanceSummary?: AvEnhanceHardwareSummary | null
+  /** 可选：显卡加速通道是否处于安全保护隔离态 */
+  isQuarantined?: boolean
+  /** 可选：重启本地计算引擎回调 */
+  onRestartEngine?: () => void
 }
 
 /**
@@ -29,7 +52,13 @@ export interface VramArbiterMeterCardProps {
  * 2. 4 栏 Worker 状态矩阵：纯大白话中文，展示大语言模型、向量计算、生图与语音状态；
  * 3. 置换呼吸横幅：持有排队任务且处于模型置换时展示温和黄色呼吸灯横幅。
  */
-export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ className }) => {
+export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({
+  className,
+  compact = false,
+  avEnhanceSummary = null,
+  isQuarantined = false,
+  onRestartEngine
+}) => {
   const { t } = useVoerkaI18n(i18nScope)
   const snapshot = useEngineStore(s => s.snapshot)
 
@@ -147,6 +176,23 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
     raw?.status === 'processing' ||
     arbiter?.phase === 'serving'
 
+  const avSummaryModeLabel = useMemo(() => {
+    if (!avEnhanceSummary) return null
+    switch (avEnhanceSummary.executionMode) {
+      case 'wave_batched_swap':
+        return t('已适配双阶段全量增强模式')
+      case 'stage2_only_gpu':
+        return t('已适配音画联合检索加速模式')
+      case 'paused_vram_busy':
+        return t('当前显存占用较高，空闲后自动恢复')
+      case 'cpu_stage2_only':
+        return t('已适配低功耗兼容模式')
+      case 'unsupported':
+      default:
+        return t('当前硬件或系统暂不支持显卡加速增强')
+    }
+  }, [avEnhanceSummary, t])
+
   return (
     <Card
       className={cn(
@@ -154,6 +200,32 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
         className
       )}
     >
+      {/* 0. 显卡保护隔离提醒（仅在受控隔离态显示） */}
+      {isQuarantined && (
+        <div
+          data-testid="vram-meter-quarantined-banner"
+          className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300"
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <span className="text-xs font-medium leading-relaxed">
+              {t('显卡加速通道已进入安全保护状态，请重启引擎后恢复正常使用。')}
+            </span>
+          </div>
+          {onRestartEngine && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 shrink-0"
+              onClick={onRestartEngine}
+            >
+              {t('重启引擎')}
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* 1. Swapping 置换呼吸横幅 */}
       {showSwappingBanner && (
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 animate-pulse transition-opacity duration-300">
@@ -232,9 +304,25 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
             </p>
           </div>
         )}
+        {/* 影音深度增强硬件检测大白话摘要（按需展示） */}
+        {avEnhanceSummary && avSummaryModeLabel && (
+          <div
+            data-testid="vram-meter-av-summary"
+            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-muted/25 border border-border/50 text-xs"
+          >
+            <span className="font-medium text-foreground/90">{avSummaryModeLabel}</span>
+            <span className="text-muted-foreground">
+              {t('当前净可用显存约 {netGb} GB / 物理显存 {physGb} GB', {
+                netGb: (Math.max(0, avEnhanceSummary.netVramMb) / 1024).toFixed(1),
+                physGb: (Math.max(0, avEnhanceSummary.physicalVramMb) / 1024).toFixed(1)
+              })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 3. 4 栏 Worker 状态矩阵 */}
+      {!compact && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
         {/* 栏 1：大语言模型 */}
         <div className="p-3 rounded-xl border border-border/60 bg-muted/15 flex flex-col justify-between space-y-2">
@@ -332,6 +420,7 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
           </div>
         </div>
       </div>
+      )}
     </Card>
   )
 }
