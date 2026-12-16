@@ -1,0 +1,400 @@
+/**
+ * WeMM 影音深度增强主进程 IPC 处理与推送事件 (Spec v1.10.0 · §3.4 / Ticket 07)
+ *
+ * 暴露通道：
+ * - `av-enhance:get-resolved-config`
+ * - `av-enhance:list-pending-videos`
+ * - `av-enhance:start`
+ * - `av-enhance:pause`
+ * - `av-enhance:retry`
+ * - `av-enhance:clear-degradation`
+ * - `av-enhance:prioritize`
+ *
+ * 推送事件：
+ * - `av-enhance:config-changed`
+ * - `av-enhance:vram-recovered`
+ *
+ * 契约：所有错误返回稳定错误 key（`av_enhance.error.*`），严禁将原始 stack trace 透传给渲染层。
+ */
+
+import { BrowserWindow } from 'electron'
+import { logger, LogCategory } from '@firefly/shared'
+import type {
+  AvEnhanceItem,
+  ResolvedWeMMConfig,
+  WeMMExecutionMode,
+  WeMMIpcErrorCode
+} from '@firefly/types'
+import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
+import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
+import { registerSafeIpcHandler, type IpcMainLike } from './safe-ipc-handler'
+
+export const AV_ENHANCE_CHANNELS = {
+  GET_RESOLVED_CONFIG: 'av-enhance:get-resolved-config',
+  LIST_PENDING_VIDEOS: 'av-enhance:list-pending-videos',
+  START: 'av-enhance:start',
+  PAUSE: 'av-enhance:pause',
+  RETRY: 'av-enhance:retry',
+  CLEAR_DEGRADATION: 'av-enhance:clear-degradation',
+  PRIORITIZE: 'av-enhance:prioritize'
+} as const
+
+export const AV_ENHANCE_EVENTS = {
+  CONFIG_CHANGED: 'av-enhance:config-changed',
+  VRAM_RECOVERED: 'av-enhance:vram-recovered'
+} as const
+
+export interface AvEnhanceListFilter {
+  directoryPrefix?: string
+  maxDurationSec?: number
+}
+
+export interface AvEnhanceConfigChangedEvent {
+  workspaceId: string
+  config: ResolvedWeMMConfig
+}
+
+export interface AvEnhanceVramRecoveredEvent {
+  workspaceId: string
+  config: ResolvedWeMMConfig
+}
+
+export type AvEnhanceIpcError = {
+  ok: false
+  code: WeMMIpcErrorCode | 'ERR_NOT_INITIALIZED' | 'ERR_INTERNAL'
+  reason?: string
+  holdingWorkspaceId?: string
+  message: string
+}
+
+export type AvEnhanceGetResolvedConfigResult =
+  | { ok: true; config: ResolvedWeMMConfig }
+  | AvEnhanceIpcError
+
+export type AvEnhanceListPendingVideosResult =
+  | { ok: true; items: AvEnhanceItem[] }
+  | AvEnhanceIpcError
+
+export type AvEnhanceStartResult =
+  | { ok: true; jobId: string; mode: WeMMExecutionMode; pendingCount: number }
+  | AvEnhanceIpcError
+
+export type AvEnhanceSimpleResult = { ok: true } | AvEnhanceIpcError
+
+export type AvEnhancePrioritizeIpcResult =
+  | { ok: true; version: number }
+  | AvEnhanceIpcError
+
+export interface AvEnhanceIpcRuntime {
+  dao: VideoAvEnhancementDao
+  orchestrator: WeMMWaveOrchestrator
+  /** 可选：根据 `directoryPrefix` 过滤待增强视频列表 */
+  filterItemsByDirectoryPrefix?: (
+    workspaceId: string,
+    items: AvEnhanceItem[],
+    directoryPrefix: string
+  ) => Promise<AvEnhanceItem[]> | AvEnhanceItem[]
+}
+
+let activeRuntime: AvEnhanceIpcRuntime | null = null
+
+export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): void {
+  activeRuntime = runtime
+}
+
+export function getAvEnhanceIpcRuntime(): AvEnhanceIpcRuntime | null {
+  return activeRuntime
+}
+
+function stableErrorKey(code: WeMMIpcErrorCode | 'ERR_NOT_INITIALIZED' | 'ERR_INTERNAL'): string {
+  switch (code) {
+    case 'ERR_PRO_REQUIRED':
+      return 'av_enhance.error.pro_required'
+    case 'ERR_VRAM_BUSY':
+      return 'av_enhance.error.vram_busy'
+    case 'ERR_HARDWARE_UNSUPPORTED':
+      return 'av_enhance.error.hardware_unsupported'
+    case 'ERR_MODULE_MISSING':
+      return 'av_enhance.error.module_missing'
+    case 'ERR_ENGINE_BUSY':
+      return 'av_enhance.error.engine_busy'
+    case 'ERR_JOB_ALREADY_RUNNING':
+      return 'av_enhance.error.job_already_running'
+    case 'ERR_STALE_VERSION':
+      return 'av_enhance.error.stale_version'
+    case 'ERR_NOT_FOUND':
+      return 'av_enhance.error.not_found'
+    case 'ERR_CHUNK_OUT_OF_ORDER':
+      return 'av_enhance.error.chunk_out_of_order'
+    case 'ERR_NOT_INITIALIZED':
+      return 'av_enhance.error.not_initialized'
+    default:
+      return 'av_enhance.error.internal'
+  }
+}
+
+function requireRuntime(): AvEnhanceIpcRuntime | AvEnhanceIpcError {
+  if (!activeRuntime) {
+    return {
+      ok: false,
+      code: 'ERR_NOT_INITIALIZED',
+      message: stableErrorKey('ERR_NOT_INITIALIZED')
+    }
+  }
+  return activeRuntime
+}
+
+function normalizeWorkspaceId(workspaceId: unknown): string | null {
+  if (typeof workspaceId === 'string' && workspaceId.trim().length > 0) {
+    return workspaceId.trim()
+  }
+  if (typeof workspaceId === 'number' && Number.isFinite(workspaceId)) {
+    return String(workspaceId)
+  }
+  return null
+}
+
+/** 向所有未销毁的渲染窗口广播 `av-enhance:config-changed` */
+export function broadcastAvEnhanceConfigChanged(payload: AvEnhanceConfigChangedEvent): void {
+  try {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) {
+        win.webContents.send(AV_ENHANCE_EVENTS.CONFIG_CHANGED, payload)
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] 广播 ${AV_ENHANCE_EVENTS.CONFIG_CHANGED} 失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+}
+
+/** 向所有未销毁的渲染窗口广播 `av-enhance:vram-recovered` */
+export function broadcastAvEnhanceVramRecovered(payload: AvEnhanceVramRecoveredEvent): void {
+  try {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) {
+        win.webContents.send(AV_ENHANCE_EVENTS.VRAM_RECOVERED, payload)
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] 广播 ${AV_ENHANCE_EVENTS.VRAM_RECOVERED} 失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+  }
+}
+
+export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void {
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.GET_RESOLVED_CONFIG,
+    async (_event, workspaceId: string): Promise<AvEnhanceGetResolvedConfigResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
+        return { ok: true, config }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] get-resolved-config 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.LIST_PENDING_VIDEOS,
+    async (
+      _event,
+      workspaceId: string,
+      filter?: AvEnhanceListFilter
+    ): Promise<AvEnhanceListPendingVideosResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        const maxDurationSec =
+          typeof filter?.maxDurationSec === 'number' && Number.isFinite(filter.maxDurationSec)
+            ? filter.maxDurationSec
+            : 600
+        let items = rt.dao.listPendingVideos(wsId, { maxDurationSec })
+        if (filter?.directoryPrefix && rt.filterItemsByDirectoryPrefix) {
+          items = await rt.filterItemsByDirectoryPrefix(wsId, items, filter.directoryPrefix)
+        }
+        return { ok: true, items }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] list-pending-videos 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.START,
+    async (_event, workspaceId: string, filter?: AvEnhanceListFilter): Promise<AvEnhanceStartResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        return await rt.orchestrator.startWorkspaceWave(wsId, {
+          maxDurationSec: filter?.maxDurationSec
+        })
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] start 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.PAUSE,
+    async (_event, workspaceId: string): Promise<AvEnhanceSimpleResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        await rt.orchestrator.pauseWorkspace(wsId, 'user_paused')
+        return { ok: true }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] pause 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.RETRY,
+    async (_event, workspaceId: string): Promise<AvEnhanceSimpleResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        const res = await rt.orchestrator.startWorkspaceWave(wsId)
+        if (!res.ok) {
+          return {
+            ok: false,
+            code: res.code,
+            reason: res.reason,
+            holdingWorkspaceId: res.holdingWorkspaceId,
+            message: res.message
+          }
+        }
+        return { ok: true }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] retry 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.CLEAR_DEGRADATION,
+    async (_event, workspaceId: string): Promise<AvEnhanceSimpleResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        rt.orchestrator.clearDegradation(wsId)
+        const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
+        broadcastAvEnhanceConfigChanged({ workspaceId: wsId, config })
+        return { ok: true }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] clear-degradation 失败 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.PRIORITIZE,
+    async (
+      _event,
+      workspaceId: string,
+      fileFingerprint: string,
+      segIndex: number,
+      version: number
+    ): Promise<AvEnhancePrioritizeIpcResult> => {
+      const wsId = normalizeWorkspaceId(workspaceId)
+      if (!wsId || typeof fileFingerprint !== 'string' || !fileFingerprint.trim()) {
+        return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
+      }
+      const rt = requireRuntime()
+      if ('ok' in rt) return rt
+      try {
+        const res = rt.dao.prioritize(wsId, fileFingerprint, segIndex, version)
+        if (!res.ok) {
+          return { ok: false, code: res.code, message: stableErrorKey(res.code) }
+        }
+        return { ok: true, version: res.version }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] prioritize 失败 (workspace=${wsId}, file=${fileFingerprint}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+}

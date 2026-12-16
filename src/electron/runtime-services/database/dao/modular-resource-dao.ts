@@ -34,6 +34,68 @@ export type SlotPolicy = BuiltinSlotPolicy
 
 export type BackendType = BuiltinBackendType
 
+/**
+ * WeMM 影音深度增强双自包含互斥插件槽位定义 (Spec v1.10.0 §2.2.1)
+ * 归属 category = 'media_enhance'，与 base_embedding 二选一互斥锁完全独立。
+ * 量化硬约束：av_embed 强制 Q6_K（防音频余弦漂移），av_video 使用 Q4_K_M。
+ */
+export interface WeMMMediaEnhanceSlotSpec {
+  readonly moduleId: 'wemm-stage2-omni-0.9b' | 'wemm-stage3-video-2b'
+  readonly category: 'media_enhance'
+  readonly capabilitySlot: 'av_embed' | 'av_video'
+  readonly slotPolicy: 'exclusive_optional'
+  readonly backendType: 'ai_engine'
+  readonly quantization: 'Q6_K' | 'Q4_K_M'
+  readonly version: string
+  readonly catalogVersion: number
+  readonly totalBytes: number
+}
+
+export const WEMM_MEDIA_ENHANCE_SLOT_SPECS: readonly WeMMMediaEnhanceSlotSpec[] = Object.freeze([
+  {
+    moduleId: 'wemm-stage2-omni-0.9b',
+    category: 'media_enhance',
+    capabilitySlot: 'av_embed',
+    slotPolicy: 'exclusive_optional',
+    backendType: 'ai_engine',
+    quantization: 'Q6_K',
+    version: '1.0.0',
+    catalogVersion: 1,
+    totalBytes: 2_072_321_024
+  },
+  {
+    moduleId: 'wemm-stage3-video-2b',
+    category: 'media_enhance',
+    capabilitySlot: 'av_video',
+    slotPolicy: 'exclusive_optional',
+    backendType: 'ai_engine',
+    quantization: 'Q4_K_M',
+    version: '1.0.0',
+    catalogVersion: 1,
+    totalBytes: 5_347_233_792
+  }
+])
+
+/**
+ * 任一 media_enhance 模块处于下列忙碌/销毁态时，必须拒绝启动影音深度增强 (§2.2.4)
+ */
+export const MEDIA_ENHANCE_BUSY_STATES = [
+  'downloading',
+  'verifying',
+  'decompressing',
+  'extracting',
+  'uninstalling',
+  'tombstone',
+  'pending_delete'
+] as const
+
+const MEDIA_ENHANCE_BUSY_STATE_SET = new Set<string>(MEDIA_ENHANCE_BUSY_STATES)
+
+export interface MediaEnhanceBusyGateResult {
+  allowed: boolean
+  busyModules: Array<{ moduleId: string; state: string; source: 'module' | 'download' | 'runtime' }>
+}
+
 export interface EmbeddingEpochRecord {
   epoch: number
   module_id: string
@@ -171,6 +233,8 @@ export interface IBuiltinModuleDAO {
   activateExclusiveModuleSync(id: string): void
   deactivateModuleSync(id: string): void
   updateTotalBytesAndMetaSync(id: string, totalBytes: number, catalogMetaJson?: string | null): void
+  registerWeMMMediaEnhanceSlotsSync(): void
+  checkMediaEnhanceBusyGateSync(runtimeStates?: Record<string, string>): MediaEnhanceBusyGateResult
 }
 
 export interface IEmbeddingEpochDAO {
@@ -586,6 +650,110 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
   async deleteModule(id: string): Promise<void> {
     // 外键级联自动清除 module_resource_downloads
     this.db.prepare('DELETE FROM builtin_modules WHERE id = ?').run(id)
+  }
+
+  /**
+   * 幂等注册 media_enhance 分类下的 av_embed / av_video 两个自包含独立互斥槽位（绝不触碰 base_embedding 互斥锁）
+   */
+  registerWeMMMediaEnhanceSlotsSync(): void {
+    const tx = this.db.transaction(() => {
+      for (const spec of WEMM_MEDIA_ENHANCE_SLOT_SPECS) {
+        const existing = this.findByIdSync(spec.moduleId)
+        this.upsertModuleSync({
+          id: spec.moduleId,
+          kind: 'builtin-module',
+          version: spec.version,
+          catalog_version: spec.catalogVersion,
+          category: spec.category,
+          author_code: 'official',
+          availability: 'approved',
+          total_bytes: spec.totalBytes,
+          selected_variant: existing?.selected_variant ?? spec.quantization,
+          install_state: existing?.install_state ?? 'not_installed',
+          capability_slot: spec.capabilitySlot,
+          slot_policy: spec.slotPolicy,
+          backend_type: spec.backendType,
+          catalog_meta_json: JSON.stringify({
+            quantization: spec.quantization,
+            capabilitySlot: spec.capabilitySlot
+          })
+        })
+      }
+    })
+    tx.immediate()
+  }
+
+  /**
+   * 模块态门禁检查：任一 media_enhance 模块处于 downloading | verifying | decompressing | uninstalling | tombstone
+   * （含底层下载表的 extracting / pending_delete）时拒绝启动影音深度增强 (§2.2.4)
+   */
+  checkMediaEnhanceBusyGateSync(runtimeStates?: Record<string, string>): MediaEnhanceBusyGateResult {
+    return checkMediaEnhanceBusyGateSync(this.db, runtimeStates)
+  }
+}
+
+/**
+ * 独立导出函数：检查数据库中所有 category = 'media_enhance' 模块及其关联下载/运行态是否处于忙碌门禁态
+ */
+export function checkMediaEnhanceBusyGateSync(
+  db: Database,
+  runtimeStates?: Record<string, string>
+): MediaEnhanceBusyGateResult {
+  const busyModules: MediaEnhanceBusyGateResult['busyModules'] = []
+
+  const mediaEnhanceRows = db
+    .prepare(
+      `SELECT id, install_state FROM builtin_modules WHERE category = 'media_enhance'`
+    )
+    .all() as Array<{ id: string; install_state: string }>
+
+  const mediaEnhanceIdSet = new Set<string>(mediaEnhanceRows.map(r => r.id))
+  for (const spec of WEMM_MEDIA_ENHANCE_SLOT_SPECS) {
+    mediaEnhanceIdSet.add(spec.moduleId)
+  }
+
+  for (const row of mediaEnhanceRows) {
+    if (MEDIA_ENHANCE_BUSY_STATE_SET.has(row.install_state)) {
+      busyModules.push({ moduleId: row.id, state: row.install_state, source: 'module' })
+    }
+  }
+
+  const hasDownloadTables =
+    db
+      .prepare(
+        `SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name IN ('module_resource_downloads', 'resource_downloads')`
+      )
+      .get() as { cnt: number }
+
+  if (hasDownloadTables.cnt === 2) {
+    const downloadRows = db
+      .prepare(
+        `SELECT m.id AS module_id, rd.download_state
+         FROM builtin_modules m
+         JOIN module_resource_downloads mrd ON mrd.module_id = m.id
+         JOIN resource_downloads rd ON rd.resource_id = mrd.resource_id
+         WHERE m.category = 'media_enhance'`
+      )
+      .all() as Array<{ module_id: string; download_state: string }>
+
+    for (const row of downloadRows) {
+      if (MEDIA_ENHANCE_BUSY_STATE_SET.has(row.download_state)) {
+        busyModules.push({ moduleId: row.module_id, state: row.download_state, source: 'download' })
+      }
+    }
+  }
+
+  if (runtimeStates) {
+    for (const [moduleId, state] of Object.entries(runtimeStates)) {
+      if (mediaEnhanceIdSet.has(moduleId) && MEDIA_ENHANCE_BUSY_STATE_SET.has(state)) {
+        busyModules.push({ moduleId, state, source: 'runtime' })
+      }
+    }
+  }
+
+  return {
+    allowed: busyModules.length === 0,
+    busyModules
   }
 }
 

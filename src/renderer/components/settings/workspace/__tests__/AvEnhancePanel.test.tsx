@@ -1,0 +1,489 @@
+import React from 'react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import type { AvEnhanceItem, ResolvedWeMMConfig, WeMMStageErrorCode } from '@firefly/types'
+import {
+  AvEnhancePanel,
+  resolveAvEnhanceErrorMessage,
+  resolveAvEnhanceStageErrorLabel,
+  buildPlainLanguageDiagnosticSummary
+} from '../AvEnhancePanel'
+
+const mockLoadModules = vi.fn().mockResolvedValue([])
+const mockLoadDirInfo = vi.fn().mockResolvedValue(null)
+const mockInstallPlugin = vi.fn().mockResolvedValue(undefined)
+const mockUninstallPlugin = vi.fn().mockResolvedValue(undefined)
+const mockSubscribeProgress = vi.fn(() => () => undefined)
+const mockOpenUpgradeDialog = vi.fn()
+const mockJumpToTimestamp = vi.fn()
+
+let mockPluginState: {
+  modules: any[]
+  dirInfo: { freeBytes: number } | null
+} = {
+  modules: [],
+  dirInfo: { freeBytes: 50 * 1024 ** 3 }
+}
+
+vi.mock('@app/languages', () => {
+  const translate = (str: string, params?: Record<string, any>) => {
+    if (!params) return str
+    return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
+  }
+  return { default: {}, t: translate }
+})
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (str: string, params?: Record<string, any>) => {
+      if (!params) return str
+      return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
+    }
+  })
+}))
+
+vi.mock('../../../../stores/plugin-center-store', () => ({
+  usePluginCenterStore: (selector: any) =>
+    selector({
+      modules: mockPluginState.modules,
+      dirInfo: mockPluginState.dirInfo,
+      loadModules: mockLoadModules,
+      loadDirInfo: mockLoadDirInfo,
+      installPlugin: mockInstallPlugin,
+      uninstallPlugin: mockUninstallPlugin,
+      subscribeProgress: mockSubscribeProgress
+    })
+}))
+
+vi.mock('../../../../stores/engine-store', () => ({
+  useEngineStore: (selector: any) =>
+    selector({
+      snapshot: {
+        connected: true,
+        raw: {
+          hardware: { gpu_name: 'NVIDIA GeForce RTX 4060', total_vram_gb: 8, used_vram_gb: 2 },
+          arbiter: { phase: 'idle', vram_budget_mb: 8192, vram_used_mb: 2048 }
+        }
+      }
+    })
+}))
+
+vi.mock('../../../../stores/analysis-queue-store', () => ({
+  useAnalysisQueueStore: (selector: any) =>
+    selector({ snapshot: { running: false, items: [] } })
+}))
+
+/** AC-2 严格禁止泄露给用户的工程黑话与原始错误码正则清单 */
+const FORBIDDEN_UI_TERMS: RegExp[] = [
+  /\bWeMM\b/i,
+  /Omni-0\.9B/i,
+  /Video-2B/i,
+  /Q6_K/,
+  /Q4_K_M/,
+  /\bmmproj\b/i,
+  /ctx=/i,
+  /VramArbiter/,
+  /focus_guard/,
+  /FocusJob/,
+  /wemm-server/i,
+  /wemm_query_guard/i,
+  /\bav_embed\b/,
+  /\bav_video\b/,
+  /stage2_chunk_count/,
+  /codec_error/,
+  /ERR_PRO_REQUIRED/,
+  /\bT[0-4]\b/,
+  /encoder_id/
+]
+
+function assertZeroForbiddenJargon(text: string, contextLabel: string): void {
+  for (const pattern of FORBIDDEN_UI_TERMS) {
+    expect(text, `[${contextLabel}] 严禁泄露工程黑话 ${pattern}`).not.toMatch(pattern)
+  }
+}
+
+function makeConfig(overrides?: Partial<ResolvedWeMMConfig>): ResolvedWeMMConfig {
+  return {
+    hardwareTier: 'FULL_WAVE',
+    executionMode: 'wave_batched_swap',
+    isUnifiedMemory: false,
+    netVramMb: 9200,
+    physicalVramMb: 12288,
+    freeRamMb: 16384,
+    stage2: {
+      enabled: true,
+      slot: 'av_embed',
+      moduleId: 'wemm-stage2-omni-0.9b',
+      device: 'gpu',
+      encoderId: 5,
+      embeddingDim: 512,
+      chunkWindowSec: 20
+    },
+    stage3: {
+      enabled: true,
+      slot: 'av_video',
+      moduleId: 'wemm-stage3-video-2b',
+      qualityPreset: 'standard',
+      device: 'gpu',
+      thinking: false,
+      ctxSize: 4096,
+      fps: 1,
+      maxFrames: 16,
+      totalPixels: 262144
+    },
+    quota: {
+      tier: 'pro',
+      capPolicy: 'full',
+      maxCapSec: null,
+      capRatio: 1,
+      allowTailBackfill: true
+    },
+    scheduler: {
+      pauseMainQueue: true,
+      evictGeneralLlmOnStart: true,
+      waveBatchSize: 20,
+      idleResidencySec: 30,
+      autoResumeDelaySec: 30,
+      arbiterCooldownSec: 30,
+      leaseTtlSec: 10,
+      p0BudgetMs: 10000,
+      streamHeartbeatTimeoutMs: 15000,
+      stallTimeoutMs: 30000,
+      swapBarrierMs: 10000,
+      p0ReclaimBarrierMs: 3000,
+      vramBusyRetryIntervalSec: 300
+    },
+    pluginRequirements: {
+      requiredModuleIds: ['wemm-stage2-omni-0.9b', 'wemm-stage3-video-2b'],
+      canInstall: true,
+      canStart: true,
+      estimatedDownloadMb: 7076
+    },
+    probeConfidence: 'high',
+    degradationReason: 'none',
+    ...overrides
+  }
+}
+
+function makeItem(overrides?: Partial<AvEnhanceItem>): AvEnhanceItem {
+  return {
+    workspaceId: '7',
+    fileFingerprint: 'fp_clip_01',
+    segIndex: 0,
+    videoDurationSec: 400,
+    startSec: 0,
+    endSec: 240,
+    hasAudioStream: true,
+    hasEffectiveAudio: true,
+    priority: 0,
+    stage2Status: 'pending',
+    stage2ChunkCount: 12,
+    stage2CommittedChunkCount: 4,
+    stage2ErrorCode: 'none',
+    stage3Status: 'pending',
+    stage3ErrorCode: 'none',
+    pendingReason: null,
+    version: 3,
+    updatedAt: Date.now(),
+    ...overrides
+  }
+}
+
+describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱敏验收)', () => {
+  const workspace = { id: 7, name: '影视素材库', path: 'D:\\media' } as any
+  let mockAvEnhanceBridge: any
+  let mockAbortAll: ReturnType<typeof vi.fn>
+  let mockEngineStart: ReturnType<typeof vi.fn>
+  let prevElectronAPI: any
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    prevElectronAPI = (window as any).electronAPI
+    mockAbortAll = vi.fn().mockResolvedValue(true)
+    mockEngineStart = vi.fn().mockResolvedValue(true)
+    mockAvEnhanceBridge = {
+      getResolvedConfig: vi.fn().mockResolvedValue({ ok: true, config: makeConfig() }),
+      listPendingVideos: vi.fn().mockResolvedValue({ ok: true, items: [] }),
+      start: vi.fn().mockResolvedValue({ ok: true, jobId: 'job-1', mode: 'wave_batched_swap', pendingCount: 1 }),
+      pause: vi.fn().mockResolvedValue({ ok: true }),
+      retry: vi.fn().mockResolvedValue({ ok: true }),
+      clearDegradation: vi.fn().mockResolvedValue({ ok: true }),
+      prioritize: vi.fn().mockResolvedValue({ ok: true, version: 4 }),
+      onConfigChanged: vi.fn(() => () => undefined),
+      onVramRecovered: vi.fn(() => () => undefined)
+    }
+    ;(window as any).electronAPI = {
+      platform: 'win32',
+      avEnhance: mockAvEnhanceBridge,
+      modularResource: { abortAll: mockAbortAll },
+      engineBridge: { start: mockEngineStart }
+    }
+    mockPluginState = {
+      modules: [
+        { id: 'wemm-stage2-omni-0.9b', install_state: 'not_installed', total_bytes: 2_072_321_024 },
+        { id: 'wemm-stage3-video-2b', install_state: 'not_installed', total_bytes: 5_347_233_792 }
+      ],
+      dirInfo: { freeBytes: 50 * 1024 ** 3 }
+    }
+  })
+
+  afterEach(() => {
+    ;(window as any).electronAPI = prevElectronAPI
+  })
+
+  it('T-01: HARDWARE_BLOCKED（非 Windows 与 unsupported）展示大白话提示并严格隐藏下载按钮', async () => {
+    mockAvEnhanceBridge.getResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: makeConfig({
+        hardwareTier: 'BLOCKED',
+        executionMode: 'unsupported',
+        pluginRequirements: {
+          requiredModuleIds: [],
+          canInstall: false,
+          canStart: false,
+          estimatedDownloadMb: 0
+        }
+      })
+    })
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        platformOverride="darwin"
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-hardware-blocked')).toBeTruthy()
+    })
+    expect(screen.getByText('当前系统暂不支持影音深度增强')).toBeTruthy()
+    expect(screen.queryByTestId('av-enhance-download-btn')).toBeNull()
+    assertZeroForbiddenJargon(container.textContent || '', 'HARDWARE_BLOCKED')
+  })
+
+  it('T-02: NOT_INSTALLED 在 STAGE2_ONLY 档位仅勾选音画检索组件，绝不引导下载 4.98 GiB 视频理解包，并校验 1.5x 磁盘预检', async () => {
+    mockAvEnhanceBridge.getResolvedConfig.mockResolvedValue({
+      ok: true,
+      config: makeConfig({
+        hardwareTier: 'STAGE2_ONLY',
+        executionMode: 'stage2_only_gpu',
+        netVramMb: 4600,
+        physicalVramMb: 8192,
+        stage3: {
+          enabled: false,
+          slot: 'av_video',
+          moduleId: 'keep_main_queue_summary',
+          qualityPreset: 'disabled',
+          device: 'disabled',
+          thinking: false,
+          ctxSize: 4096,
+          fps: 1,
+          maxFrames: 16,
+          totalPixels: 262144
+        },
+        pluginRequirements: {
+          requiredModuleIds: ['wemm-stage2-omni-0.9b'],
+          canInstall: true,
+          canStart: true,
+          estimatedDownloadMb: 1976
+        }
+      })
+    })
+    // 磁盘仅剩 2 GB，低于 1.93 GB * 1.5 = 2.90 GB
+    mockPluginState.dirInfo = { freeBytes: 2 * 1024 ** 3 }
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-not-installed')).toBeTruthy()
+    })
+    expect(screen.getByTestId('av-enhance-module-item-stage2')).toBeTruthy()
+    expect(screen.queryByTestId('av-enhance-module-item-stage3')).toBeNull()
+    expect(screen.getByText('磁盘剩余空间不足，请先清理空间后再开始配置。')).toBeTruthy()
+    expect((screen.getByTestId('av-enhance-download-btn') as HTMLButtonElement).disabled).toBe(true)
+    assertZeroForbiddenJargon(container.textContent || '', 'NOT_INSTALLED')
+  })
+
+  it('T-03: DOWNLOADING 态进度与速率初始为 0，支持暂停/继续/取消且严禁乐观置 active', async () => {
+    mockPluginState.modules = [
+      {
+        id: 'wemm-stage2-omni-0.9b',
+        install_state: 'downloading',
+        total_bytes: 2_072_321_024,
+        download_progress: { percentage: 0, speed_bytes_per_sec: 0, is_resumed: false }
+      },
+      { id: 'wemm-stage3-video-2b', install_state: 'not_installed', total_bytes: 5_347_233_792 }
+    ]
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-downloading')).toBeTruthy()
+    })
+    expect(screen.getAllByText(/0% · 0 KB\/s/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByTestId('av-enhance-ready')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('av-enhance-pause-download-btn'))
+    await waitFor(() => {
+      expect(mockAbortAll).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId('av-enhance-resume-download-btn')).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByTestId('av-enhance-cancel-download-btn'))
+    await waitFor(() => {
+      expect(mockAbortAll).toHaveBeenCalledTimes(2)
+    })
+    assertZeroForbiddenJargon(container.textContent || '', 'DOWNLOADING')
+  })
+
+  it('T-04: READY 态完整覆盖 Free/Pro 门禁、默认 600s 筛选、无音轨、搜索降级、Quarantined、时间轴跳转与组件管理抽屉', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.listPendingVideos.mockResolvedValue({
+      ok: true,
+      items: [
+        makeItem({
+          fileFingerprint: 'fp_silent',
+          segIndex: 0,
+          startSec: 0,
+          endSec: 120,
+          hasAudioStream: false,
+          hasEffectiveAudio: false,
+          stage2ChunkCount: 6,
+          stage2CommittedChunkCount: 3
+        }),
+        makeItem({
+          fileFingerprint: 'fp_locked',
+          segIndex: 1,
+          startSec: 240,
+          endSec: 400,
+          stage2Status: 'locked_pro',
+          stage2ChunkCount: 8,
+          stage2CommittedChunkCount: 0
+        })
+      ]
+    })
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={false}
+        tierReady={true}
+        searchDegraded={true}
+        isQuarantinedOverride={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+        onJumpToTimestamp={mockJumpToTimestamp}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-ready')).toBeTruthy()
+    })
+
+    // 默认 maxDurationSec = 600
+    expect(mockAvEnhanceBridge.listPendingVideos).toHaveBeenCalledWith('7', {
+      directoryPrefix: undefined,
+      maxDurationSec: 600
+    })
+    expect((screen.getByTestId('av-enhance-duration-filter') as HTMLSelectElement).value).toBe('600')
+
+    // Quarantined 提醒与重启引擎入口
+    expect(screen.getByTestId('av-enhance-quarantined-alert')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('av-enhance-restart-engine-btn'))
+    await waitFor(() => expect(mockEngineStart).toHaveBeenCalledTimes(1))
+
+    // 搜索降级轻提示与依赖音画路的筛选项置灰
+    expect(screen.getByText('深度检索将在本轮增强完成后恢复')).toBeTruthy()
+    expect((screen.getByTestId('av-enhance-mood-filter') as HTMLInputElement).disabled).toBe(true)
+
+    // 无有效音轨提示
+    expect(screen.getByText('未检测到有效音轨，已跳过音频分析')).toBeTruthy()
+
+    // Free/Pro 门禁：seg_1 绝不渲染假置顶按钮，只渲染解锁按钮
+    expect(screen.getByTestId('av-enhance-free-upgrade-banner')).toBeTruthy()
+    expect(screen.queryByTestId('av-enhance-prioritize-fp_locked-1')).toBeNull()
+    fireEvent.click(screen.getByTestId('av-enhance-unlock-fp_locked-1'))
+    expect(mockOpenUpgradeDialog).toHaveBeenCalledTimes(1)
+
+    // 时间轴精确锚点跳转：startSec=0, committed=3 -> 0 + (3 - 1) * 20 = 40s
+    fireEvent.click(screen.getByTestId('av-enhance-jump-fp_silent-0'))
+    expect(mockJumpToTimestamp).toHaveBeenCalledWith('fp_silent', 40)
+
+    // 右上角组件管理抽屉：支持单独卸载视频理解组件与彻底卸载
+    fireEvent.click(screen.getByTestId('av-enhance-manage-modules-btn'))
+    expect(screen.getByTestId('av-enhance-module-drawer')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('av-enhance-uninstall-stage3-btn'))
+    await waitFor(() => expect(mockUninstallPlugin).toHaveBeenCalledWith('wemm-stage3-video-2b'))
+
+    assertZeroForbiddenJargon(container.textContent || '', 'READY')
+  })
+
+  it('T-05: 静态大白话脱敏全量扫描——全部 IPC 错误映射、阶段错误映射与用户可见诊断摘要 0 黑话泄露', () => {
+    const ipcKeys = [
+      'av_enhance.error.pro_required',
+      'av_enhance.error.vram_busy',
+      'av_enhance.error.hardware_unsupported',
+      'av_enhance.error.module_missing',
+      'av_enhance.error.engine_busy',
+      'av_enhance.error.job_already_running',
+      'av_enhance.error.stale_version',
+      'av_enhance.error.not_found',
+      'av_enhance.error.chunk_out_of_order',
+      'av_enhance.error.not_initialized',
+      'av_enhance.error.internal',
+      'unknown_key'
+    ]
+    for (const key of ipcKeys) {
+      const msg = resolveAvEnhanceErrorMessage(key)
+      expect(msg.length).toBeGreaterThan(4)
+      assertZeroForbiddenJargon(msg, `IPC:${key}`)
+    }
+
+    const stageCodes: WeMMStageErrorCode[] = [
+      'codec_error',
+      'io_error',
+      'disk_full',
+      'oom_error',
+      'vram_overflow',
+      'timeout_recoverable',
+      'process_crash',
+      'module_uninstalled',
+      'entitlement_downgraded',
+      'cancelled'
+    ]
+    for (const code of stageCodes) {
+      const label = resolveAvEnhanceStageErrorLabel(code)
+      expect(label.length).toBeGreaterThan(2)
+      assertZeroForbiddenJargon(label, `STAGE:${code}`)
+    }
+
+    const diag = buildPlainLanguageDiagnosticSummary({
+      guideState: 'READY',
+      executionMode: 'wave_batched_swap',
+      isQuarantined: true,
+      degradedSingleRouteCount: 2,
+      pendingVideoCount: 5
+    })
+    expect(diag).toContain('影音深度增强状态')
+    assertZeroForbiddenJargon(diag, 'DIAGNOSTIC_SUMMARY')
+  })
+})
