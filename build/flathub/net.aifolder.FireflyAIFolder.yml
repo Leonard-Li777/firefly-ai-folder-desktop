@@ -33,9 +33,9 @@ modules:
         only-arches:
           - x86_64
         # 当前锚定已发布的 v4.0.4 官方 .deb 产物；v4.1.0 正式发布后更新 url/sha256/size
-        url: https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases/download/v4.0.4/firefly-ai-folder-v4_4.0.4_amd64.deb
-        sha256: e579a291c62341fd37b2519971f7969c2e6c8085a880845fc468017899fe935e
-        size: 356651948
+        url: https://github.com/Leonard-Li777/firefly-ai-folder-desktop/releases/download/v4.1.4/firefly-ai-folder-v4_4.1.4_amd64.deb
+        sha256: 85fcb26fdbec8a4f87c8c6f2a2c24d5c5ce6b707ab21b413c18b4c8a945cee57
+        size: 358372016
         # 首次提交 Flathub 人工过审合入后，取消下方 x-checker-data 注释由 Flathub Bot 自动追版：
         # x-checker-data:
         #   type: json
