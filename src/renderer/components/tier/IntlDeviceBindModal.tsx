@@ -10,6 +10,7 @@ import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { API_ERROR_CODES } from '@firefly/shared'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
+import { formatCampaignBenefitMessage } from './campaign-benefit-toast'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
 
@@ -279,7 +280,8 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         (await (window.electronAPI as any)?.tier?.redeemInvitationCode?.(codeCandidate)) ??
         (await (window.electronAPI as any)?.userTier?.redeemInvitationCode?.(codeCandidate))
       if (redeemRes?.success) {
-        toast.success(t('好友邀请奖励兑换成功！'))
+        const benefitMsg = formatCampaignBenefitMessage(redeemRes.campaign_benefit, t)
+        toast.success(benefitMsg || t('好友邀请奖励兑换成功！'))
       } else if (redeemRes && redeemRes.success === false) {
         const warnMsg = translateApiError(
           redeemRes.error_code || API_ERROR_CODES.UNKNOWN_ERROR,

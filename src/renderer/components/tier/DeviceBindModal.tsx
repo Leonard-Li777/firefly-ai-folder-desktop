@@ -18,6 +18,7 @@ import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { IntlDeviceBindModal, type RegionConfirmOutcome } from './IntlDeviceBindModal'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
+import { formatCampaignBenefitMessage } from './campaign-benefit-toast'
 import { getAppRegion, type AppRegion } from '../../lib/app-region'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { API_ERROR_CODES } from '@firefly/shared'
@@ -1009,7 +1010,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 )) ??
                 (await window.electronAPI.invitation?.redeem?.(codeCandidate))
               if (redeemRes?.success) {
-                toast.success(t('好友邀请奖励兑换成功！'))
+                const benefitMsg = formatCampaignBenefitMessage(redeemRes.campaign_benefit, t)
+                toast.success(benefitMsg || t('好友邀请奖励兑换成功！'))
               } else if (redeemRes && redeemRes.success === false) {
                 const warnMsg = translateApiError(
                   redeemRes.error_code || API_ERROR_CODES.UNKNOWN_ERROR,

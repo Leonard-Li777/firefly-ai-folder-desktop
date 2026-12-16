@@ -355,29 +355,35 @@ describe('定价页区域域名分流', () => {
         expect(link).toBe('https://aifolder.iocn.cn/?ref=ABC23456')
       })
 
-      it('extractInvitationCodeInput: 纯 8 位邀请码忽略大小写转为大写', () => {
-        expect(extractInvitationCodeInput('abc23456')).toBe('ABC23456')
+      it('extractInvitationCodeInput: 8 位邀请码仅 trim 原始透传（不强转大写）', () => {
+        expect(extractInvitationCodeInput('abc23456')).toBe('abc23456')
         expect(extractInvitationCodeInput('  8HKLMNPQ  ')).toBe('8HKLMNPQ')
       })
 
-      it('extractInvitationCodeInput: 从包含 ?ref= 或 &ref= 的 URL 中提取邀请码', () => {
+      it('extractInvitationCodeInput: 从包含 ?ref= 或 ?code= 的 URL 中提取邀请码/专属码', () => {
         expect(extractInvitationCodeInput('https://aifolder.iocn.cn/?ref=abc23456')).toBe(
-          'ABC23456'
+          'abc23456'
         )
         expect(
           extractInvitationCodeInput('https://aifolder.net/zh-CN/pricing?ref=XYZ23456&source=share')
         ).toBe('XYZ23456')
+        expect(
+          extractInvitationCodeInput('https://aifolder.iocn.cn/zh-CN/kol?code=laowang-2026')
+        ).toBe('laowang-2026')
       })
 
-      it('extractInvitationCodeInput: 16 位 V3 邀请码严禁改变大小写，原样返回', () => {
+      it('extractInvitationCodeInput: 16 位含小写 V3 码与 16 位含连接符小写活动码均原始透传', () => {
         const v3Code = '0123456789aBcDeF'
+        const kolCode16 = 'laowang-kol-2026'
         expect(extractInvitationCodeInput(v3Code)).toBe(v3Code)
         expect(extractInvitationCodeInput(`https://aifolder.iocn.cn/?ref=${v3Code}`)).toBe(v3Code)
+        expect(extractInvitationCodeInput(`  ${kolCode16}  `)).toBe(kolCode16)
+        expect(extractInvitationCodeInput('KOL_2026_SUMMER_VIP')).toBe('KOL_2026_SUMMER_VIP')
       })
 
       it('extractInvitationCodeInput: 无效字符或错误长度返回 null', () => {
-        expect(extractInvitationCodeInput('123')).toBeNull() // 太短
-        expect(extractInvitationCodeInput('INVALIDCHAR01')).toBeNull() // 包含排除字符 0/1/I/O
+        expect(extractInvitationCodeInput('123')).toBeNull() // 太短 (<4)
+        expect(extractInvitationCodeInput('A'.repeat(25))).toBeNull() // 太长 (>24)
         expect(extractInvitationCodeInput('!@#$%^&*()')).toBeNull()
       })
     })

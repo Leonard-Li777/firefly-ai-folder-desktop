@@ -28,10 +28,15 @@ export function translateApiError(
     case 'ACCESS_DENIED':
       return t('登录授权未完成或无访问权限，请重试')
     case 'AGENT_COMMISSION_BELOW_MIN':
-      if (isValidParam(params?.min_amount)) {
-        return t('待结算佣金满 {min_amount} 元才可申请提现', { min_amount: params.min_amount })
+      if (isValidParam(params?.min_amount) && isValidParam(params?.matured_amount) && isValidParam(params?.immature_amount)) {
+        return t('可提现佣金需满 {min_amount} 元（当前可提现 {matured_amount} 元，另有 {immature_amount} 元在确认期内）', { min_amount: params.min_amount, matured_amount: params.matured_amount, immature_amount: params.immature_amount })
       }
       return t('待结算佣金未达到最低提现门槛')
+    case 'AGENT_COMMISSION_COOLING_ONLY':
+      if (isValidParam(params?.immature_amount) && isValidParam(params?.earliest_mature_at) && isValidParam(params?.cooling_days)) {
+        return t('有 {immature_amount} 元佣金还在 {cooling_days} 天确认期内，预计 {earliest_mature_at} 后可提现', { immature_amount: params.immature_amount, earliest_mature_at: params.earliest_mature_at, cooling_days: params.cooling_days })
+      }
+      return t('当前佣金还在确认期内，请到期后再申请提现')
     case 'AGENT_NOT_ACTIVE':
       return t('当前代理权限未激活或已暂停，请联系管理员处理')
     case 'AGENT_QR_CREATE_FAILED':
@@ -183,6 +188,8 @@ export function translateApiError(
       return t('这个邀请码无效，请核对后再试')
     case 'INVALID_MACHINE_ID':
       return t('当前电脑硬件标识无效，请重启软件后重试')
+    case 'INVALID_MILESTONE_RULE':
+      return t('里程碑奖励规则配置不合法，请检查后重试')
     case 'INVALID_OPENID':
       return t('未获取到微信身份信息，请重新进入小程序再试')
     case 'INVALID_OPERATION':
@@ -225,6 +232,12 @@ export function translateApiError(
       return t('邀请人账号状态异常，暂不支持此次兑换')
     case 'IOS_VIRTUAL_PAY_DISABLED':
       return t('根据相关平台规范，苹果手机用户请通过官方网站完成购买')
+    case 'KOL_CAMPAIGN_CODE_CONFLICT':
+      return t('活动码与已有活动码或邀请码冲突，请换一个试试')
+    case 'KOL_MILESTONE_RULE_IMMUTABLE':
+      return t('活动已上线，已有解锁规则和所属博主不能修改，只能新增规则')
+    case 'L3_LOCK_NOT_HELD':
+      return t('系统内部校验未通过，请稍后重试')
     case 'LATE_PAID_CONFLICT':
       return t('该订单支付状态存在冲突，系统将自动原路退款')
     case 'LIST_DEVICES_FAILED':
@@ -286,6 +299,18 @@ export function translateApiError(
       return t('口令无效或不存在，请在电脑端重新获取')
     case 'PRODUCT_NOT_FOUND':
       return t('所选商品已下架或不存在，请刷新页面后重新选择')
+    case 'PROMO_CODE_ALREADY_REDEEMED':
+      return t('这个兑换码已经被使用过了')
+    case 'PROMO_CODE_CAMPAIGN_LIMIT_REACHED':
+      return t('同一活动的福利码每个账号限领 1 张')
+    case 'PROMO_CODE_EXPIRED_OR_REVOKED':
+      return t('这个兑换码已过期或已作废')
+    case 'PROMO_CODE_GEN_RETRY_EXHAUSTED':
+      return t('兑换码生成碰撞重试次数已耗尽，请更换前缀后重试')
+    case 'PROMO_CODE_NOT_APPLICABLE':
+      return t('你已经是终身会员，这张码先帮你留着，可以送给朋友')
+    case 'PROMO_CODE_NOT_FOUND':
+      return t('这个兑换码不存在，请核对后重新输入')
     case 'RATE_LIMIT_EXCEEDED':
       return t('操作过于频繁，请 1 分钟后再试')
     case 'RATE_LIMITED':
