@@ -487,11 +487,14 @@ const App: React.FC = () => {
     }
   }, [])
 
+  // 独立窗口（队列窗/预览窗）豁免主窗口门禁与水合超时；提取布尔标志避免主窗口切页触发无关 effect 重跑
+  const isStandaloneGateExemptWindow =
+    currentPath === '/queue-window' || currentPath === '/preview-window'
+
   // 冷启动水合超时兜底（IPC 10s / 主进程 running 后台拉起重服务 60s，V4.1.3 Spec §3.5 / AC-9）
   useEffect(() => {
     if (
-      currentPath === '/queue-window' ||
-      currentPath === '/preview-window' ||
+      isStandaloneGateExemptWindow ||
       startupPhase === 'config' ||
       gateFlags.startupGateHydrated ||
       hydrationFailed
@@ -526,10 +529,10 @@ const App: React.FC = () => {
     }, timeoutMs)
     return () => window.clearTimeout(timer)
   }, [
-    currentPath,
     gateFlags.startupGateHydrated,
     hydrationAttempt,
     hydrationFailed,
+    isStandaloneGateExemptWindow,
     regionState.activationEstablished,
     regionState.confirmed,
     regionState.hydrated,
@@ -564,8 +567,7 @@ const App: React.FC = () => {
   // 四级互斥门禁自动同步至 AuthGateSession 状态机（Spec v1.8 §2.2 / §2.4）
   useEffect(() => {
     if (
-      currentPath === '/queue-window' ||
-      currentPath === '/preview-window' ||
+      isStandaloneGateExemptWindow ||
       startupPhase === 'config' ||
       !gateFlags.startupGateHydrated ||
       hydrationFailed
@@ -630,12 +632,12 @@ const App: React.FC = () => {
     }
   }, [
     consumeAuthContinuationIntent,
-    currentPath,
     dispatchAuthGate,
     gateFlags.isAuthorizedFormalState,
     gateFlags.isMandatoryLogin,
     gateFlags.startupGateHydrated,
     hydrationFailed,
+    isStandaloneGateExemptWindow,
     licenseInfo?.source,
     licenseInfo?.status,
     probeOutcome?.online,
@@ -823,7 +825,11 @@ const App: React.FC = () => {
               : latestDirs.length > 0
                 ? 'has_workspace'
                 : 'has_ever_logged_in',
-          view: isExpiredOffline ? 'offline' : probeOutcome?.online === false ? 'offline' : 'online',
+          view: isExpiredOffline
+            ? 'offline'
+            : probeOutcome?.online === false
+              ? 'offline'
+              : 'online',
           forceReplaceReason: true,
           ...(pendingIntent ? { pendingIntent } : {})
         })
@@ -1249,11 +1255,17 @@ const App: React.FC = () => {
 
         // 3. 授权检查（在欢迎向导完成后执行，避免离线授权弹窗取代或打断欢迎向导）
         const attemptAtCall = hydrationAttemptRef.current
-        let licenseResult: Awaited<ReturnType<NonNullable<typeof window.electronAPI>['license']['getStatus']>>
+        let licenseResult: Awaited<
+          ReturnType<NonNullable<typeof window.electronAPI>['license']['getStatus']>
+        >
         try {
           licenseResult = await window.electronAPI!.license.getStatus()
         } catch (licenseErr) {
-          logger.error(LogCategory.RENDERER, '冷启动读取授权状态失败，切入水合失败兜底:', licenseErr)
+          logger.error(
+            LogCategory.RENDERER,
+            '冷启动读取授权状态失败，切入水合失败兜底:',
+            licenseErr
+          )
           if (attemptAtCall === hydrationAttemptRef.current) {
             setLicenseStatusHydrated(false)
             hydrationFailedReasonRef.current = nextHydrationFailedReason(
@@ -1861,7 +1873,9 @@ const App: React.FC = () => {
           >
             <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-5 shadow-lg">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              <p className="text-sm font-medium text-foreground">{t('正在准备应用环境，请稍候...')}</p>
+              <p className="text-sm font-medium text-foreground">
+                {t('正在准备应用环境，请稍候...')}
+              </p>
             </div>
           </div>
         )}
