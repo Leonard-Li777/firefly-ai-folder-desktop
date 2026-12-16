@@ -2087,6 +2087,8 @@
     "ko-KR": "미설치",
     "$files": [
       "src/renderer/components/settings/ai-engine-config-settings.tsx(21756-21763)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33966-33973)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34288-34295)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5947-5954)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(6098-6105)"
     ],
@@ -2186,7 +2188,7 @@
     "fr-FR": "Prêt",
     "ko-KR": "준비가 된",
     "$files": [
-      "src/renderer/components/settings/VramArbiterMeterCard.tsx(10775-10783)",
+      "src/renderer/components/settings/VramArbiterMeterCard.tsx(13777-13785)",
       "src/renderer/components/settings/ai-engine-config-settings.tsx(23191-23199)",
       "src/renderer/components/settings/cpu-engine-dashboard.tsx(2810-2818)"
     ],
@@ -3985,6 +3987,7 @@
       "src/renderer/components/settings/analysis-exclusion-rules-settings.tsx(3260-3266)",
       "src/renderer/components/settings/storage-energy-settings.tsx(32019-32025)",
       "src/renderer/components/settings/tts-settings.tsx(44823-44829)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27665-27671)",
       "src/renderer/components/settings/workspace/WorkspaceAdmissionRulesTab.tsx(29142-29148)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(28345-28351)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(30149-30155)",
@@ -5807,6 +5810,8 @@
     "ko-KR": "설치됨",
     "$files": [
       "src/renderer/components/settings/content-extraction-settings.tsx(15854-15861)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33955-33962)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34277-34284)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(21962-21969)"
     ],
     "$id": 20662,
@@ -8416,6 +8421,7 @@
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20786-20793)",
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(24030-24037)",
       "src/renderer/components/settings/external-api-settings.tsx(22917-22924)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(28538-28545)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(14594-14601)"
     ],
     "$id": 23076,
@@ -8974,7 +8980,11 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/components/settings/GenericPluginSettingsPanel.tsx(311-318)"],
+    "$files": [
+      "src/renderer/components/settings/GenericPluginSettingsPanel.tsx(311-318)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3438-3445)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4538-4545)"
+    ],
     "$id": 38632
   },
   "平面设计与摄影深度支持": {
@@ -10802,7 +10812,7 @@
     "ko-KR": "파일",
     "$files": [
       "src/renderer/components/settings/storage-energy-settings.tsx(18506-18513)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27276-27283)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27994-28001)"
     ],
     "$id": 38359,
     "$reviewed": {
@@ -12139,7 +12149,10 @@
     "de-DE": "Pausieren",
     "fr-FR": "Suspendre",
     "ko-KR": "일시 중지",
-    "$files": ["src/renderer/components/settings/tts-settings.tsx(35869-35875)"],
+    "$files": [
+      "src/renderer/components/settings/tts-settings.tsx(35869-35875)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27410-27416)"
+    ],
     "$id": 21272,
     "$reviewed": {
       "ar-EG": "1e5093f2",
@@ -12163,7 +12176,10 @@
     "de-DE": "Fortsetzen",
     "fr-FR": "Reprendre",
     "ko-KR": "계속",
-    "$files": ["src/renderer/components/settings/tts-settings.tsx(36088-36094)"],
+    "$files": [
+      "src/renderer/components/settings/tts-settings.tsx(36088-36094)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(27144-27150)"
+    ],
     "$id": 21273,
     "$reviewed": {
       "ar-EG": "56b1af0e",
@@ -13263,7 +13279,7 @@
     "de-DE": "Standard-Grafikkarte",
     "fr-FR": "Carte graphique par défaut",
     "ko-KR": "기본 그래픽 카드",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(1480-1488)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(2189-2197)"],
     "$id": 23032,
     "$reviewed": {
       "ar-EG": "3fea48f7",
@@ -13277,6 +13293,100 @@
       "ru-RU": "59896925"
     }
   },
+  "已适配双阶段全量增强模式": {
+    "en-US": "Adapted to dual-stage full enhancement mode",
+    "es-ES": "Adaptado al modo de mejora total de dos etapas",
+    "ar-EG": "تتكيف مع وضع التحسين الكامل ثنائي المرحلة",
+    "pt-PT": "Adaptado ao modo de aprimoramento total de dois estágios",
+    "ru-RU": "Адаптирован к двухэтапному режиму полного улучшения.",
+    "ja-JP": "デュアルステージフルエンハンスメントモードに対応",
+    "de-DE": "Angepasst an den zweistufigen Vollverstärkungsmodus",
+    "fr-FR": "Adapté au mode d'amélioration complète en deux étapes",
+    "ko-KR": "듀얼 스테이지 전체 강화 모드에 적합",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6513-6529)"],
+    "$id": 38766
+  },
+  "已适配音画联合检索加速模式": {
+    "en-US": "Adapted to animation joint retrieval acceleration mode",
+    "es-ES": "Adaptado al modo de aceleración de recuperación conjunta de animación.",
+    "ar-EG": "تتكيف مع وضع تسريع استرجاع الرسوم المتحركة المشترك",
+    "pt-PT": "Adaptado ao modo de aceleração de recuperação conjunta de animação",
+    "ru-RU": "Адаптирован к режиму ускорения совместного поиска анимации.",
+    "ja-JP": "アニメーション関節検索加速モードに対応しました",
+    "de-DE": "Angepasst an den Beschleunigungsmodus für den Gelenkabruf der Animation",
+    "fr-FR": "Adapté au mode d'accélération de la récupération des articulations d'animation",
+    "ko-KR": "애니메이션 관절 검색 가속 모드에 적합",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6576-6593)"],
+    "$id": 38767
+  },
+  "当前显存占用较高，空闲后自动恢复": {
+    "en-US": "The current video memory usage is high and will automatically recover after idle time.",
+    "es-ES": "El uso actual de la memoria de video es alto y se recuperará automáticamente después de un tiempo de inactividad.",
+    "ar-EG": "الاستخدام الحالي لذاكرة الفيديو مرتفع وسيتم استرداده تلقائيًا بعد وقت الخمول.",
+    "pt-PT": "O uso atual da memória de vídeo é alto e será recuperado automaticamente após o tempo ocioso.",
+    "ru-RU": "Текущее использование видеопамяти велико, и оно будет автоматически восстановлено после простоя.",
+    "ja-JP": "現在のビデオ メモリの使用量は多く、アイドル時間が経過すると自動的に回復します。",
+    "de-DE": "Die aktuelle Videospeicherauslastung ist hoch und wird nach einer Leerlaufzeit automatisch wiederhergestellt.",
+    "fr-FR": "L'utilisation actuelle de la mémoire vidéo est élevée et sera automatiquement récupérée après une période d'inactivité.",
+    "ko-KR": "현재 비디오 메모리 사용량이 높으며 유휴 시간이 지나면 자동으로 복구됩니다.",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6641-6661)"],
+    "$id": 38768
+  },
+  "已适配低功耗兼容模式": {
+    "en-US": "Adapted to low power consumption compatibility mode",
+    "es-ES": "Adaptado al modo de compatibilidad de bajo consumo de energía.",
+    "ar-EG": "تتكيف مع وضع التوافق منخفض استهلاك الطاقة",
+    "pt-PT": "Adaptado ao modo de compatibilidade de baixo consumo de energia",
+    "ru-RU": "Адаптирован к режиму совместимости с низким энергопотреблением.",
+    "ja-JP": "低消費電力互換モードに対応",
+    "de-DE": "Angepasst an den Kompatibilitätsmodus mit geringem Stromverbrauch",
+    "fr-FR": "Adapté au mode de compatibilité faible consommation d'énergie",
+    "ko-KR": "저전력 소비 호환 모드에 적합",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6708-6722)"],
+    "$id": 38769
+  },
+  "当前硬件或系统暂不支持显卡加速增强": {
+    "en-US": "The current hardware or system does not currently support graphics card acceleration enhancement.",
+    "es-ES": "El hardware o sistema actual no admite actualmente la mejora de la aceleración de la tarjeta gráfica.",
+    "ar-EG": "لا يدعم الجهاز أو النظام الحالي حاليًا تحسين تسريع بطاقة الرسومات.",
+    "pt-PT": "O hardware ou sistema atual não oferece suporte ao aprimoramento de aceleração da placa gráfica.",
+    "ru-RU": "Текущее оборудование или система в настоящее время не поддерживает улучшение ускорения видеокарты.",
+    "ja-JP": "現在のハードウェアまたはシステムは、グラフィック カード アクセラレーションの強化をサポートしていません。",
+    "de-DE": "Die aktuelle Hardware oder das aktuelle System unterstützt derzeit keine Verbesserung der Grafikkartenbeschleunigung.",
+    "fr-FR": "Le matériel ou le système actuel ne prend pas actuellement en charge l'amélioration de l'accélération de la carte graphique.",
+    "ko-KR": "현재 하드웨어나 시스템은 그래픽 카드 가속 향상을 지원하지 않습니다.",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6780-6801)"],
+    "$id": 38770
+  },
+  "显卡加速通道已进入安全保护状态，请重启引擎后恢复正常使用。": {
+    "en-US": "The graphics card acceleration channel has entered a security protection state. Please restart the engine and resume normal use.",
+    "es-ES": "El canal de aceleración de la tarjeta gráfica ha entrado en un estado de protección de seguridad. Reinicie el motor y reanude el uso normal.",
+    "ar-EG": "دخلت قناة تسريع بطاقة الرسومات إلى حالة الحماية الأمنية. يرجى إعادة تشغيل المحرك واستئناف الاستخدام العادي.",
+    "pt-PT": "O canal de aceleração da placa gráfica entrou em estado de proteção de segurança. Reinicie o motor e retome o uso normal.",
+    "ru-RU": "Канал ускорения видеокарты перешел в состояние защиты. Пожалуйста, перезапустите двигатель и возобновите нормальное использование.",
+    "ja-JP": "グラフィックス カード アクセラレーション チャネルがセキュリティ保護状態になりました。エンジンを再始動し、通常の使用を再開してください。",
+    "de-DE": "Der Beschleunigungskanal der Grafikkarte ist in einen Sicherheitsschutzzustand eingetreten. Bitte starten Sie den Motor neu und nehmen Sie den normalen Betrieb wieder auf.",
+    "fr-FR": "Le canal d'accélération de la carte graphique est entré dans un état de protection de sécurité. Veuillez redémarrer le moteur et reprendre une utilisation normale.",
+    "ko-KR": "그래픽 카드 가속 채널이 보안 보호 상태에 들어갔습니다. 엔진을 다시 시작하고 정상적인 사용을 재개하십시오.",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(7555-7588)"],
+    "$id": 38771
+  },
+  "重启引擎": {
+    "en-US": "Restart engine",
+    "es-ES": "Reiniciar el motor",
+    "ar-EG": "إعادة تشغيل المحرك",
+    "pt-PT": "Reiniciar o motor",
+    "ru-RU": "перезапустить двигатель",
+    "ja-JP": "エンジンを再始動する",
+    "de-DE": "Motor neu starten",
+    "fr-FR": "Redémarrer le moteur",
+    "ko-KR": "엔진 다시 시작",
+    "$files": [
+      "src/renderer/components/settings/VramArbiterMeterCard.tsx(7953-7961)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30275-30283)"
+    ],
+    "$id": 38772
+  },
   "正在调度释放显卡显存空间，大约还需 {seconds} 秒，任务已自动挂起排队，无需担心失败。": {
     "en-US": "Scheduling is in progress to release the graphics card memory space. It will take about {seconds} seconds. The task has been automatically suspended and queued, so there is no need to worry about failure.",
     "es-ES": "Se está programando la liberación del espacio de memoria de la tarjeta gráfica. Tardará unos {seconds} segundos. La tarea se suspendió y puso en cola automáticamente, por lo que no hay necesidad de preocuparse por fallas.",
@@ -13287,7 +13397,7 @@
     "de-DE": "Die Planung zur Freigabe des Grafikkartenspeicherplatzes ist im Gange. Es dauert etwa {seconds} Sekunden. Die Aufgabe wurde automatisch angehalten und in die Warteschlange gestellt, sodass Sie sich keine Sorgen über einen Fehler machen müssen.",
     "fr-FR": "Une planification est en cours pour libérer l'espace mémoire de la carte graphique. Cela prendra environ {seconds} secondes. La tâche a été automatiquement suspendue et mise en file d'attente, vous n'avez donc pas à vous soucier d'un échec.",
     "ko-KR": "그래픽 카드 메모리 공간을 해제하기 위한 스케줄이 진행 중입니다. 약 {seconds}초 정도 걸립니다. 작업이 자동으로 일시 중지되고 대기열에 추가되므로 실패에 대해 걱정할 필요가 없습니다.",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6234-6300)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(8468-8534)"],
     "$id": 23033,
     "$reviewed": {
       "ar-EG": "8d8ffeea",
@@ -13311,7 +13421,7 @@
     "de-DE": "Grafikkarten- und Speicherübersicht",
     "fr-FR": "Présentation de la carte graphique et de la mémoire",
     "ko-KR": "그래픽 카드 및 메모리 개요",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(6912-6923)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(9146-9157)"],
     "$id": 23034,
     "$reviewed": {
       "ar-EG": "17751aa9",
@@ -13335,7 +13445,7 @@
     "de-DE": "Gemeinsamer beschleunigter Speicher",
     "fr-FR": "Mémoire accélérée partagée",
     "ko-KR": "공유 가속 메모리",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(7312-7322)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(9546-9556)"],
     "$id": 23035,
     "$reviewed": {
       "ar-EG": "cf3cbf2f",
@@ -13359,7 +13469,7 @@
     "de-DE": "Der vom System gemeinsam genutzte Beschleunigungsspeicher wird verwendet (intelligenter Anti-Steckschutz ist aktiviert)",
     "fr-FR": "La mémoire d'accélération partagée du système est utilisée (la protection intelligente anti-blocage est activée)",
     "ko-KR": "시스템 공유 가속 메모리가 사용 중입니다(지능형 정지 방지 보호가 켜져 있음).",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(7882-7910)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(10116-10144)"],
     "$id": 23036,
     "$reviewed": {
       "ar-EG": "4509acd7",
@@ -13383,7 +13493,7 @@
     "de-DE": "Verwendeter Videospeicher",
     "fr-FR": "Mémoire vidéo utilisée",
     "ko-KR": "사용된 비디오 메모리",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(8356-8364)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(10590-10598)"],
     "$id": 23037,
     "$reviewed": {
       "ar-EG": "8f41d078",
@@ -13407,7 +13517,7 @@
     "de-DE": "System-Anti-Blockier-Garantie",
     "fr-FR": "Garantie anti-blocage du système",
     "ko-KR": "시스템 막힘 방지 보증",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(8647-8658)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(10881-10892)"],
     "$id": 23038,
     "$reviewed": {
       "ar-EG": "c22644a8",
@@ -13431,7 +13541,7 @@
     "de-DE": "Verwendeter Videospeicher: {used} GB / Gesamte Videospeicherkapazität: {total} GB (verbleibend verfügbar: {free} GB, System-Anti-Stuttering-Garantie: {safety} GB)",
     "fr-FR": "Mémoire vidéo utilisée : {used} Go / Capacité totale de la mémoire vidéo : {total} Go (restant disponible : {free} Go, garantie anti-bégaiement du système : {safety} Go)",
     "ko-KR": "사용된 비디오 메모리: {used} GB / 총 비디오 메모리 용량: {total} GB(남은 사용 가능 용량: {free} GB, 시스템 끊김 방지 보장: {safety} GB)",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(8851-8947)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(11085-11181)"],
     "$id": 23039,
     "$reviewed": {
       "ar-EG": "ae527b40",
@@ -13445,6 +13555,19 @@
       "ru-RU": "67966830"
     }
   },
+  "当前净可用显存约 {netGb} GB / 物理显存 {physGb} GB": {
+    "en-US": "Current net available video memory is approximately {netGb} GB / physical video memory {physGb} GB",
+    "es-ES": "La memoria de video neta disponible actualmente es de aproximadamente {netGb} GB/memoria de video física {physGb} GB",
+    "ar-EG": "يبلغ صافي ذاكرة الفيديو المتوفرة حاليًا {netGb} جيجابايت تقريبًا / ذاكرة الفيديو الفعلية {physGb} جيجابايت",
+    "pt-PT": "A memória de vídeo disponível atualmente é de aproximadamente {netGb} GB/memória de vídeo física {physGb} GB",
+    "ru-RU": "Текущая чистая доступная видеопамять составляет примерно {netGb} ГБ / физическая видеопамять {physGb} ГБ.",
+    "ja-JP": "現在正味利用可能なビデオ メモリは約 {netGb} GB / 物理ビデオ メモリ {physGb} GB です",
+    "de-DE": "Der derzeit verfügbare Netto-Videospeicher beträgt ungefähr {netGb} GB / physischer Videospeicher {physGb} GB",
+    "fr-FR": "La mémoire vidéo nette disponible actuellement est d'environ {netGb} Go/mémoire vidéo physique {physGb} Go",
+    "ko-KR": "현재 사용 가능한 순 비디오 메모리는 약 {netGb}GB / 물리적 비디오 메모리 {physGb}GB입니다.",
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(11941-11983)"],
+    "$id": 38773
+  },
   "大语言模型": {
     "en-US": "Large language model",
     "es-ES": "Modelo de lenguaje grande",
@@ -13455,7 +13578,7 @@
     "de-DE": "Großes Sprachmodell",
     "fr-FR": "Grand modèle de langage",
     "ko-KR": "대규모 언어 모델",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(9882-9891)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(12884-12893)"],
     "$id": 23040,
     "$reviewed": {
       "ar-EG": "a057bc98",
@@ -13479,7 +13602,7 @@
     "de-DE": "Tiefes semantisches Verständnis und intelligente Umbenennung",
     "fr-FR": "Compréhension sémantique approfondie et renommage intelligent",
     "ko-KR": "깊은 의미론적 이해와 지능적인 이름 변경",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(10240-10256)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(13242-13258)"],
     "$id": 23041,
     "$reviewed": {
       "ar-EG": "eb4ea65d",
@@ -13503,7 +13626,7 @@
     "de-DE": "Läuft",
     "fr-FR": "En cours d'exécution",
     "ko-KR": "달리기",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(10763-10771)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(13765-13773)"],
     "$id": 23042,
     "$reviewed": {
       "ar-EG": "feb0ab6d",
@@ -13527,7 +13650,7 @@
     "de-DE": "Vektorberechnung",
     "fr-FR": "Calcul vectoriel",
     "ko-KR": "벡터 계산",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(11370-11378)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(14372-14380)"],
     "$id": 23044,
     "$reviewed": {
       "ar-EG": "e23a34e4",
@@ -13551,7 +13674,7 @@
     "de-DE": "Semantische Indizierung und schnelle Suche",
     "fr-FR": "Indexation sémantique et recherche rapide",
     "ko-KR": "의미론적 인덱싱 및 빠른 검색",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(11604-11617)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(14606-14619)"],
     "$id": 23045,
     "$reviewed": {
       "ar-EG": "8842be2a",
@@ -13575,7 +13698,7 @@
     "de-DE": "Unabhängiger Resident, stabile Speichernutzung und keine Teilnahme am Austausch großer Modelle",
     "fr-FR": "Résident indépendant, utilisation stable de la mémoire et ne participe pas au remplacement de grands modèles",
     "ko-KR": "독립 상주, 안정적인 메모리 사용, 대규모 모델 교체에 참여하지 않음",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(11919-11943)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(14921-14945)"],
     "$id": 23046,
     "$reviewed": {
       "ar-EG": "912390c6",
@@ -13599,7 +13722,7 @@
     "de-DE": "Lokale Karte",
     "fr-FR": "Carte locale",
     "ko-KR": "지역 지도",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(12548-12556)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(15550-15558)"],
     "$id": 23047,
     "$reviewed": {
       "ar-EG": "f466d6b2",
@@ -13623,7 +13746,7 @@
     "de-DE": "Bilderzeugung und Bildschirmwiederherstellung",
     "fr-FR": "Génération d'images et restauration d'écran",
     "ko-KR": "이미지 생성 및 화면 복원",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(12790-12803)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(15792-15805)"],
     "$id": 23048,
     "$reviewed": {
       "ar-EG": "04a76d6a",
@@ -13648,8 +13771,8 @@
     "fr-FR": "à venir",
     "ko-KR": "곧 온다",
     "$files": [
-      "src/renderer/components/settings/VramArbiterMeterCard.tsx(13065-13073)",
-      "src/renderer/components/settings/VramArbiterMeterCard.tsx(14194-14202)"
+      "src/renderer/components/settings/VramArbiterMeterCard.tsx(16067-16075)",
+      "src/renderer/components/settings/VramArbiterMeterCard.tsx(17196-17204)"
     ],
     "$id": 23049,
     "$reviewed": {
@@ -13674,7 +13797,7 @@
     "de-DE": "Hochwertige Sprachsynthese",
     "fr-FR": "Synthèse vocale de haute qualité",
     "ko-KR": "고품질 음성 합성",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(13674-13685)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(16676-16687)"],
     "$id": 38384,
     "$reviewed": {
       "ar-EG": "4fcfba55",
@@ -13698,7 +13821,7 @@
     "de-DE": "Textlesen und begleitende Tonerzeugung",
     "fr-FR": "Lecture de texte et génération de sons qui l'accompagnent",
     "ko-KR": "텍스트 읽기 및 그에 따른 사운드 생성",
-    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(13919-13932)"],
+    "$files": ["src/renderer/components/settings/VramArbiterMeterCard.tsx(16921-16934)"],
     "$id": 23051,
     "$reviewed": {
       "ar-EG": "571d0afa",
@@ -14685,7 +14808,7 @@
     "ko-KR": "그림 텍스트 인식",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(19491-19501)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3888-3898)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3964-3974)"
     ],
     "$id": 38390,
     "$reviewed": {
@@ -16506,6 +16629,1225 @@
       "pt-PT": "56f85859",
       "ru-RU": "9c24f101"
     }
+  },
+  "当前为免费版体验范围，升级 Pro 后可解锁整部视频的影音深度增强与优先处理。": {
+    "en-US": "The current experience range is the free version. After upgrading to Pro, you can unlock the audio and video depth enhancement and priority processing of the entire video.",
+    "es-ES": "El rango de experiencia actual es la versión gratuita. Después de actualizar a Pro, puede desbloquear la mejora de profundidad de audio y video y el procesamiento prioritario de todo el video.",
+    "ar-EG": "نطاق الخبرة الحالي هو الإصدار المجاني. بعد الترقية إلى Pro، يمكنك فتح تحسين عمق الصوت والفيديو ومعالجة الأولوية للفيديو بأكمله.",
+    "pt-PT": "A gama de experiência atual é a versão gratuita. Após atualizar para o Pro, você pode desbloquear o aprimoramento de profundidade de áudio e vídeo e o processamento prioritário de todo o vídeo.",
+    "ru-RU": "Текущий диапазон опыта — бесплатная версия. После обновления до Pro вы можете разблокировать улучшение глубины звука и видео, а также приоритетную обработку всего видео.",
+    "ja-JP": "現在の体験範囲は無料版です。 Pro にアップグレードすると、オーディオとビデオの深さの強化とビデオ全体の優先処理のロックを解除できます。",
+    "de-DE": "Der aktuelle Erfahrungsbereich ist die kostenlose Version. Nach dem Upgrade auf Pro können Sie die Verbesserung der Audio- und Videotiefe sowie die Prioritätsverarbeitung des gesamten Videos freischalten.",
+    "fr-FR": "La gamme d'expérience actuelle est la version gratuite. Après la mise à niveau vers Pro, vous pouvez débloquer l'amélioration de la profondeur audio et vidéo et le traitement prioritaire de l'intégralité de la vidéo.",
+    "ko-KR": "현재 체험 범위는 무료 버전입니다. Pro로 업그레이드한 후 오디오 및 비디오 깊이 향상과 전체 비디오의 우선 처리를 잠금 해제할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3639-3682)"],
+    "$id": 38774
+  },
+  "当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。": {
+    "en-US": "The current graphics card memory usage is high and has been automatically suspended. It will automatically resume after the memory is released. You can also try again manually later.",
+    "es-ES": "El uso actual de la memoria de la tarjeta gráfica es elevado y se ha suspendido automáticamente. Se reanudará automáticamente después de que se libere la memoria. También puedes volver a intentarlo manualmente más tarde.",
+    "ar-EG": "الاستخدام الحالي لذاكرة بطاقة الرسومات مرتفع وتم تعليقه تلقائيًا. سيتم استئنافه تلقائيًا بعد تحرير الذاكرة. ويمكنك أيضًا المحاولة مرة أخرى يدويًا لاحقًا.",
+    "pt-PT": "O uso atual de memória da placa gráfica é alto e foi suspenso automaticamente. Ele será retomado automaticamente depois que a memória for liberada. Você também pode tentar novamente manualmente mais tarde.",
+    "ru-RU": "Текущее использование памяти видеокарты велико, и оно было автоматически приостановлено. Он автоматически возобновится после освобождения памяти. Вы также можете попробовать еще раз вручную позже.",
+    "ja-JP": "現在のグラフィックス カードのメモリ使用量が高いため、自動的に一時停止されています。メモリが解放されると自動的に再開されます。後で手動で再試行することもできます。",
+    "de-DE": "Die aktuelle Speicherauslastung der Grafikkarte ist hoch und wurde automatisch angehalten. Es wird automatisch fortgesetzt, nachdem der Speicher freigegeben wurde. Sie können es auch später manuell noch einmal versuchen.",
+    "fr-FR": "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Il reprendra automatiquement une fois la mémoire libérée. Vous pouvez également réessayer manuellement plus tard.",
+    "ko-KR": "현재 그래픽 카드 메모리 사용량이 높아 자동으로 일시 중지되었습니다. 메모리가 해제되면 자동으로 다시 시작됩니다. 나중에 수동으로 다시 시도할 수도 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3730-3771)"],
+    "$id": 38775
+  },
+  "当前系统或显卡硬件暂不支持影音深度增强。": {
+    "en-US": "The current system or graphics card hardware does not currently support audio and video depth enhancement.",
+    "es-ES": "El sistema actual o el hardware de la tarjeta gráfica no admiten actualmente la mejora de profundidad de audio y video.",
+    "ar-EG": "لا يدعم النظام الحالي أو أجهزة بطاقة الرسومات حاليًا تحسين عمق الصوت والفيديو.",
+    "pt-PT": "O sistema atual ou o hardware da placa gráfica não suporta aprimoramento de profundidade de áudio e vídeo.",
+    "ru-RU": "Текущее оборудование системы или видеокарты в настоящее время не поддерживает повышение глубины звука и видео.",
+    "ja-JP": "現在のシステムまたはグラフィックス カード ハードウェアは、オーディオおよびビデオの深度拡張をサポートしていません。",
+    "de-DE": "Die aktuelle System- oder Grafikkartenhardware unterstützt derzeit keine Verbesserung der Audio- und Videotiefe.",
+    "fr-FR": "Le système actuel ou le matériel de la carte graphique ne prend actuellement pas en charge l'amélioration de la profondeur audio et vidéo.",
+    "ko-KR": "현재 시스템 또는 그래픽 카드 하드웨어는 현재 오디오 및 비디오 깊이 향상을 지원하지 않습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3830-3854)"],
+    "$id": 38776
+  },
+  "尚未完成影音深度增强组件配置，请先一键配置所需组件。": {
+    "en-US": "The configuration of audio and video depth enhancement components has not been completed yet. Please configure the required components with one click first.",
+    "es-ES": "La configuración de los componentes de mejora de profundidad de audio y video aún no se ha completado. Primero configure los componentes necesarios con un solo clic.",
+    "ar-EG": "لم يتم الانتهاء بعد من تكوين مكونات تحسين عمق الصوت والفيديو. يرجى تكوين المكونات المطلوبة بنقرة واحدة أولاً.",
+    "pt-PT": "A configuração dos componentes de aprimoramento de profundidade de áudio e vídeo ainda não foi concluída. Configure primeiro os componentes necessários com um clique.",
+    "ru-RU": "Настройка компонентов повышения глубины звука и видео еще не завершена. Пожалуйста, сначала настройте необходимые компоненты одним щелчком мыши.",
+    "ja-JP": "オーディオおよびビデオの深度拡張コンポーネントの構成はまだ完了していません。最初にワンクリックで必要なコンポーネントを構成してください。",
+    "de-DE": "Die Konfiguration der Audio- und Video-Tiefenverbesserungskomponenten ist noch nicht abgeschlossen. Bitte konfigurieren Sie zunächst die benötigten Komponenten mit einem Klick.",
+    "fr-FR": "La configuration des composants d'amélioration de la profondeur audio et vidéo n'est pas encore terminée. Veuillez d'abord configurer les composants requis en un seul clic.",
+    "ko-KR": "오디오 및 비디오 깊이 향상 구성 요소의 구성이 아직 완료되지 않았습니다. 먼저 한 번의 클릭으로 필요한 구성 요소를 구성하십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3907-3937)"],
+    "$id": 38777
+  },
+  "本地计算引擎正在处理其他任务，请稍候片刻再试。": {
+    "en-US": "The local computing engine is processing other tasks, please wait and try again.",
+    "es-ES": "El motor informático local está procesando otras tareas. Espere y vuelva a intentarlo.",
+    "ar-EG": "يقوم محرك الحوسبة المحلي بمعالجة مهام أخرى، يرجى الانتظار والمحاولة مرة أخرى.",
+    "pt-PT": "O mecanismo de computação local está processando outras tarefas. Aguarde e tente novamente.",
+    "ru-RU": "Локальный вычислительный механизм обрабатывает другие задачи, подождите и повторите попытку.",
+    "ja-JP": "ローカル コンピューティング エンジンは他のタスクを処理中です。待ってから再試行してください。",
+    "de-DE": "Die lokale Computer-Engine verarbeitet andere Aufgaben. Bitte warten Sie und versuchen Sie es erneut.",
+    "fr-FR": "Le moteur informatique local traite d'autres tâches, veuillez patienter et réessayer.",
+    "ko-KR": "로컬 컴퓨팅 엔진이 다른 작업을 처리 중입니다. 잠시 후 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(3987-4014)"],
+    "$id": 38778
+  },
+  "当前目录正在执行影音深度增强，请等待本轮完成或先暂停。": {
+    "en-US": "The current directory is performing audio and video depth enhancement, please wait for this round to complete or pause first.",
+    "es-ES": "El directorio actual está mejorando la profundidad del audio y el video. Espere a que se complete esta ronda o haga una pausa primero.",
+    "ar-EG": "يقوم الدليل الحالي بتحسين عمق الصوت والفيديو، يرجى الانتظار حتى تكتمل هذه الجولة أو تتوقف مؤقتًا أولاً.",
+    "pt-PT": "O diretório atual está realizando aprimoramento de profundidade de áudio e vídeo. Aguarde a conclusão desta rodada ou faça uma pausa primeiro.",
+    "ru-RU": "В текущем каталоге выполняется улучшение глубины звука и видео. Сначала дождитесь завершения этого раунда или приостановите его.",
+    "ja-JP": "現在のディレクトリはオーディオとビデオの深度拡張を実行しています。このラウンドが完了するまで待つか、最初に一時停止してください。",
+    "de-DE": "Das aktuelle Verzeichnis führt eine Verbesserung der Audio- und Videotiefe durch. Bitte warten Sie, bis diese Runde abgeschlossen ist, oder pausieren Sie zunächst.",
+    "fr-FR": "Le répertoire actuel effectue une amélioration de la profondeur audio et vidéo, veuillez attendre la fin de ce cycle ou faire une pause d'abord.",
+    "ko-KR": "현재 디렉터리는 오디오 및 비디오 깊이 향상을 수행하고 있습니다. 먼저 이 라운드가 완료되거나 일시 중지될 때까지 기다리십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4072-4103)"],
+    "$id": 38779
+  },
+  "任务状态刚刚发生变化，已为您刷新最新列表，请重新操作。": {
+    "en-US": "The task status has just changed. The latest list has been refreshed for you. Please try again.",
+    "es-ES": "El estado de la tarea acaba de cambiar. La lista más reciente se ha actualizado para usted. Por favor inténtalo de nuevo.",
+    "ar-EG": "لقد تغيرت حالة المهمة للتو. لقد تم تحديث القائمة الأخيرة لك. يرجى المحاولة مرة أخرى.",
+    "pt-PT": "O status da tarefa acabou de mudar. A lista mais recente foi atualizada para você. Por favor, tente novamente.",
+    "ru-RU": "Статус задачи только что изменился. Последний список был обновлен для вас. Пожалуйста, попробуйте еще раз.",
+    "ja-JP": "タスクのステータスが変更されました。最新のリストが更新されました。もう一度試してください。",
+    "de-DE": "Der Aufgabenstatus hat sich gerade geändert. Die neueste Liste wurde für Sie aktualisiert. Bitte versuchen Sie es erneut.",
+    "fr-FR": "Le statut de la tâche vient de changer. La dernière liste a été actualisée pour vous. Veuillez réessayer.",
+    "ko-KR": "작업 상태가 방금 변경되었습니다. 최신 목록이 새로 고쳐졌습니다. 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4155-4186)"],
+    "$id": 38780
+  },
+  "未找到对应的视频增强任务，可能已完成或被移除。": {
+    "en-US": "The corresponding video enhancement task was not found. It may have been completed or removed.",
+    "es-ES": "No se encontró la tarea de mejora de video correspondiente. Es posible que se haya completado o eliminado.",
+    "ar-EG": "لم يتم العثور على مهمة تحسين الفيديو المقابلة. ربما تم إكماله أو إزالته.",
+    "pt-PT": "A tarefa de aprimoramento de vídeo correspondente não foi encontrada. Pode ter sido concluído ou removido.",
+    "ru-RU": "Соответствующая задача по улучшению видео не найдена. Возможно, оно было завершено или удалено.",
+    "ja-JP": "対応するビデオ拡張タスクが見つかりませんでした。完了または削除された可能性があります。",
+    "de-DE": "The corresponding video enhancement task was not found. Möglicherweise wurde es vervollständigt oder entfernt.",
+    "fr-FR": "La tâche d'amélioration vidéo correspondante n'a pas été trouvée. Il a peut-être été complété ou supprimé.",
+    "ko-KR": "해당 비디오 향상 작업을 찾을 수 없습니다. 완료되었거나 제거되었을 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4234-4261)"],
+    "$id": 38781
+  },
+  "视频片段进度出现偏差，系统将自动校正，请稍后重试。": {
+    "en-US": "There is a deviation in the progress of the video clip. The system will automatically correct it. Please try again later.",
+    "es-ES": "Hay una desviación en el progreso del videoclip. El sistema lo corregirá automáticamente. Inténtelo de nuevo más tarde.",
+    "ar-EG": "هناك انحراف في تقدم مقطع الفيديو. سيقوم النظام بتصحيحه تلقائيا. يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "Há um desvio no andamento do videoclipe. O sistema irá corrigi-lo automaticamente. Por favor, tente novamente mais tarde.",
+    "ru-RU": "Происходит отклонение в ходе видеоклипа. Система автоматически исправит это. Пожалуйста, повторите попытку позже.",
+    "ja-JP": "ビデオクリップの進行にずれがあります。 The system will automatically correct it.後でもう一度試してください。",
+    "de-DE": "Es gibt eine Abweichung im Fortschritt des Videoclips. Das System korrigiert dies automatisch. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Il y a un écart dans la progression du clip vidéo. Le système le corrigera automatiquement. Veuillez réessayer plus tard.",
+    "ko-KR": "영상 진행에 편차가 있습니다. 시스템이 자동으로 이를 수정합니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4318-4347)"],
+    "$id": 38782
+  },
+  "影音深度增强服务正在准备中，请稍候再试。": {
+    "en-US": "The audio and video depth enhancement service is being prepared, please try again later.",
+    "es-ES": "El servicio de mejora de profundidad de audio y video se está preparando. Vuelva a intentarlo más tarde.",
+    "ar-EG": "جاري إعداد خدمة تحسين عمق الصوت والفيديو، يرجى المحاولة مرة أخرى لاحقاً.",
+    "pt-PT": "O serviço de aprimoramento de profundidade de áudio e vídeo está sendo preparado. Tente novamente mais tarde.",
+    "ru-RU": "Служба повышения глубины звука и видео находится в стадии подготовки. Повторите попытку позже.",
+    "ja-JP": "音声とビデオの深度拡張サービスを準備中です。後でもう一度お試しください。",
+    "de-DE": "Der Dienst zur Verbesserung der Audio- und Videotiefe wird vorbereitet. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Le service d'amélioration de la profondeur audio et vidéo est en cours de préparation, veuillez réessayer plus tard.",
+    "ko-KR": "오디오 및 비디오 깊이 향상 서비스를 준비 중입니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4401-4425)"],
+    "$id": 38783
+  },
+  "影音深度增强操作未能完成，请稍后重试。": {
+    "en-US": "The video depth enhancement operation failed to complete, please try again later.",
+    "es-ES": "La operación de mejora de la profundidad del video no se pudo completar; inténtelo nuevamente más tarde.",
+    "ar-EG": "فشلت عملية تحسين عمق الفيديو، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "A operação de aprimoramento de profundidade de vídeo não foi concluída. Tente novamente mais tarde.",
+    "ru-RU": "Не удалось завершить операцию повышения глубины видео. Повторите попытку позже.",
+    "ja-JP": "ビデオ深度拡張操作が完了できませんでした。後でもう一度試してください。",
+    "de-DE": "Der Vorgang zur Verbesserung der Videotiefe konnte nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "L'opération d'amélioration de la profondeur de la vidéo n'a pas abouti. Veuillez réessayer plus tard.",
+    "ko-KR": "동영상 심도 향상 작업을 완료하지 못했습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4485-4508)"],
+    "$id": 38784
+  },
+  "视频编码格式暂不支持，已自动跳过": {
+    "en-US": "The video encoding format is currently not supported and has been automatically skipped.",
+    "es-ES": "El formato de codificación de video no es compatible actualmente y se omitió automáticamente.",
+    "ar-EG": "تنسيق ترميز الفيديو غير مدعوم حاليًا وتم تخطيه تلقائيًا.",
+    "pt-PT": "O formato de codificação de vídeo não é compatível no momento e foi ignorado automaticamente.",
+    "ru-RU": "Формат кодирования видео в настоящее время не поддерживается и автоматически пропускается.",
+    "ja-JP": "ビデオ エンコード形式は現在サポートされていないため、自動的にスキップされます。",
+    "de-DE": "Das Videokodierungsformat wird derzeit nicht unterstützt und wurde automatisch übersprungen.",
+    "fr-FR": "Le format d'encodage vidéo n'est actuellement pas pris en charge et a été automatiquement ignoré.",
+    "ko-KR": "비디오 인코딩 형식은 현재 지원되지 않으며 자동으로 건너뛰었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4699-4719)"],
+    "$id": 38785
+  },
+  "视频文件读取异常，请检查磁盘连接": {
+    "en-US": "Video file reading exception, please check the disk connection",
+    "es-ES": "Excepción de lectura de archivos de video, verifique la conexión del disco",
+    "ar-EG": "استثناء قراءة ملف الفيديو، يرجى التحقق من اتصال القرص",
+    "pt-PT": "Exceção de leitura de arquivo de vídeo, verifique a conexão do disco",
+    "ru-RU": "Исключение чтения видеофайла, проверьте подключение к диску",
+    "ja-JP": "ビデオ ファイルの読み取り例外。ディスク接続を確認してください。",
+    "de-DE": "Ausnahme beim Lesen der Videodatei. Bitte überprüfen Sie die Festplattenverbindung",
+    "fr-FR": "Exception de lecture de fichier vidéo, veuillez vérifier la connexion du disque",
+    "ko-KR": "비디오 파일 읽기 예외입니다. 디스크 연결을 확인하십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4749-4769)"],
+    "$id": 38786
+  },
+  "磁盘剩余空间不足，已暂停以保护系统盘": {
+    "en-US": "Insufficient disk space remaining, paused to protect system disk",
+    "es-ES": "No queda suficiente espacio en disco, pausado para proteger el disco del sistema",
+    "ar-EG": "مساحة القرص غير كافية، تم الإيقاف مؤقتًا لحماية قرص النظام",
+    "pt-PT": "Espaço em disco restante insuficiente, pausado para proteger o disco do sistema",
+    "ru-RU": "Недостаточно места на диске, приостановлено для защиты системного диска.",
+    "ja-JP": "残りのディスク容量が不十分です。システムディスクを保護するために一時停止しています",
+    "de-DE": "Der verbleibende Speicherplatz reicht nicht aus. Zum Schutz der Systemfestplatte wurde die Datei angehalten",
+    "fr-FR": "Espace disque restant insuffisant, mis en pause pour protéger le disque système",
+    "ko-KR": "남은 디스크 공간이 부족하여 시스템 디스크를 보호하기 위해 일시 ​​중지되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4800-4822)"],
+    "$id": 38787
+  },
+  "可用内存不足，已暂停处理": {
+    "en-US": "Insufficient available memory, processing paused",
+    "es-ES": "Memoria disponible insuficiente, procesamiento en pausa",
+    "ar-EG": "الذاكرة المتوفرة غير كافية، المعالجة متوقفة مؤقتًا",
+    "pt-PT": "Memória disponível insuficiente, processamento pausado",
+    "ru-RU": "Недостаточно доступной памяти, обработка приостановлена",
+    "ja-JP": "利用可能なメモリが不足しているため、処理が一時停止されました",
+    "de-DE": "Nicht genügend verfügbarer Speicher, Verarbeitung angehalten",
+    "fr-FR": "Mémoire disponible insuffisante, traitement interrompu",
+    "ko-KR": "사용 가능한 메모리가 부족하여 처리가 일시 중지되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4853-4869)"],
+    "$id": 38788
+  },
+  "显存占用过高，已自动降级保护": {
+    "en-US": "Video memory usage is too high, protection has been automatically downgraded",
+    "es-ES": "El uso de la memoria de video es demasiado alto y la protección se ha degradado automáticamente.",
+    "ar-EG": "استخدام ذاكرة الفيديو مرتفع جدًا وتم خفض مستوى الحماية تلقائيًا.",
+    "pt-PT": "O uso da memória de vídeo é muito alto e a proteção foi automaticamente reduzida.",
+    "ru-RU": "Использование видеопамяти слишком велико, и уровень защиты был автоматически понижен.",
+    "ja-JP": "ビデオ メモリの使用量が多すぎるため、保護が自動的にダウングレードされました。",
+    "de-DE": "Die Videospeichernutzung ist zu hoch und der Schutz wurde automatisch herabgestuft.",
+    "fr-FR": "L'utilisation de la mémoire vidéo est trop élevée et la protection a été automatiquement dégradée.",
+    "ko-KR": "비디오 메모리 사용량이 너무 높아 보호 기능이 자동으로 다운그레이드되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4904-4922)"],
+    "$id": 38789
+  },
+  "当前片段处理超时，可点击重试": {
+    "en-US": "The current fragment processing has timed out, you can click to try again.",
+    "es-ES": "Se agotó el tiempo de procesamiento del fragmento actual; puede hacer clic para intentarlo nuevamente.",
+    "ar-EG": "انتهت مهلة معالجة الجزء الحالي، يمكنك النقر للمحاولة مرة أخرى.",
+    "pt-PT": "O tempo limite de processamento do fragmento atual expirou. Você pode clicar para tentar novamente.",
+    "ru-RU": "Время обработки текущего фрагмента истекло. Вы можете нажать, чтобы повторить попытку.",
+    "ja-JP": "現在のフラグメント処理がタイムアウトしました。クリックして再試行できます。",
+    "de-DE": "Bei der aktuellen Fragmentverarbeitung ist eine Zeitüberschreitung aufgetreten. Sie können auf klicken, um es erneut zu versuchen.",
+    "fr-FR": "Le traitement actuel du fragment a expiré, vous pouvez cliquer pour réessayer.",
+    "ko-KR": "현재 조각 처리 시간이 초과되었습니다. 클릭하여 다시 시도할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(4963-4981)"],
+    "$id": 38790
+  },
+  "本地分析进程意外中断，可点击重试": {
+    "en-US": "The local analysis process was unexpectedly interrupted. Please click to try again.",
+    "es-ES": "El proceso de análisis local se interrumpió inesperadamente. Por favor haga clic para intentarlo nuevamente.",
+    "ar-EG": "تمت مقاطعة عملية التحليل المحلي بشكل غير متوقع. الرجاء الضغط للمحاولة مرة أخرى.",
+    "pt-PT": "O processo de análise local foi interrompido inesperadamente. Clique para tentar novamente.",
+    "ru-RU": "Процесс локального анализа был неожиданно прерван. Пожалуйста, нажмите, чтобы повторить попытку.",
+    "ja-JP": "ローカル分析プロセスが予期せず中断されました。クリックしてもう一度お試しください。",
+    "de-DE": "Der lokale Analyseprozess wurde unerwartet unterbrochen. Bitte klicken Sie, um es erneut zu versuchen.",
+    "fr-FR": "Le processus d’analyse locale a été interrompu de manière inattendue. Veuillez cliquer pour réessayer.",
+    "ko-KR": "로컬 분석 프로세스가 예기치 않게 중단되었습니다. 다시 시도하려면 클릭하세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5016-5036)"],
+    "$id": 38791
+  },
+  "所需增强组件已卸载": {
+    "en-US": "The required enhancement has been uninstalled",
+    "es-ES": "La mejora requerida ha sido desinstalada.",
+    "ar-EG": "تمت إزالة تثبيت التحسين المطلوب",
+    "pt-PT": "O aprimoramento necessário foi desinstalado",
+    "ru-RU": "Требуемое расширение удалено.",
+    "ja-JP": "必要な拡張機能がアンインストールされました",
+    "de-DE": "Die erforderliche Erweiterung wurde deinstalliert",
+    "fr-FR": "L'amélioration requise a été désinstallée",
+    "ko-KR": "필요한 개선 사항이 제거되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5076-5089)"],
+    "$id": 38792
+  },
+  "超出当前版本体验范围": {
+    "en-US": "Beyond the experience range of the current version",
+    "es-ES": "Más allá del rango de experiencia de la versión actual",
+    "ar-EG": "خارج نطاق تجربة الإصدار الحالي",
+    "pt-PT": "Além da gama de experiência da versão atual",
+    "ru-RU": "За пределами диапазона опыта текущей версии",
+    "ja-JP": "現在のバージョンのエクスペリエンスの範囲を超えて",
+    "de-DE": "Über den Erfahrungsbereich der aktuellen Version hinaus",
+    "fr-FR": "Au-delà de la gamme d'expériences de la version actuelle",
+    "ko-KR": "현재 버전의 경험 범위를 넘어서",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5133-5147)"],
+    "$id": 38793
+  },
+  "已取消处理": {
+    "en-US": "Processing canceled",
+    "es-ES": "Procesamiento cancelado",
+    "ar-EG": "تم إلغاء المعالجة",
+    "pt-PT": "Processamento cancelado",
+    "ru-RU": "Обработка отменена",
+    "ja-JP": "処理がキャンセルされました",
+    "de-DE": "Verarbeitung abgebrochen",
+    "fr-FR": "Traitement annulé",
+    "ko-KR": "처리가 취소되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5178-5187)"],
+    "$id": 38794
+  },
+  "影音深度增强状态：{mode}": {
+    "en-US": "Audio and video depth enhancement status: {mode}",
+    "es-ES": "Estado de mejora de profundidad de audio y video: {mode}",
+    "ar-EG": "حالة تحسين عمق الصوت والفيديو: {mode}",
+    "pt-PT": "Status de aprimoramento de profundidade de áudio e vídeo: {mode}",
+    "ru-RU": "Статус повышения глубины звука и видео: {mode}",
+    "ja-JP": "オーディオとビデオの深度拡張ステータス: {mode}",
+    "de-DE": "Status der Verbesserung der Audio- und Videotiefe: {mode}",
+    "fr-FR": "État d'amélioration de la profondeur audio et vidéo : {mode}",
+    "ko-KR": "오디오 및 비디오 깊이 향상 상태: {mode}",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5561-5580)"],
+    "$id": 38795
+  },
+  "待增强视频数：{count}": {
+    "en-US": "Number of videos to be enhanced: {count}",
+    "es-ES": "Número de vídeos que se van a mejorar: {count}",
+    "ar-EG": "عدد مقاطع الفيديو المراد تحسينها: {count}",
+    "pt-PT": "Número de vídeos a serem aprimorados: {count}",
+    "ru-RU": "Количество видео, которые необходимо улучшить: {count}",
+    "ja-JP": "強化される動画の数: {count}",
+    "de-DE": "Anzahl der zu verbessernden Videos: {count}",
+    "fr-FR": "Nombre de vidéos à améliorer : {count}",
+    "ko-KR": "개선할 동영상 수: {count}",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5646-5664)"],
+    "$id": 38796
+  },
+  "显卡加速通道当前处于安全保护隔离状态，建议重启本地计算引擎": {
+    "en-US": "The graphics card acceleration channel is currently in a security isolation state. It is recommended to restart the local computing engine.",
+    "es-ES": "El canal de aceleración de la tarjeta gráfica se encuentra actualmente en un estado de aislamiento de seguridad. Se recomienda reiniciar el motor informático local.",
+    "ar-EG": "قناة تسريع بطاقة الرسومات حاليًا في حالة عزل أمني. يوصى بإعادة تشغيل محرك الحوسبة المحلي.",
+    "pt-PT": "O canal de aceleração da placa gráfica está atualmente em estado de isolamento de segurança. Recomenda-se reiniciar o mecanismo de computação local.",
+    "ru-RU": "Канал ускорения видеокарты в настоящее время находится в состоянии изоляции безопасности. Рекомендуется перезапустить локальный вычислительный механизм.",
+    "ja-JP": "グラフィックス カード アクセラレーション チャネルは現在、セキュリティ分離状態にあります。ローカル コンピューティング エンジンを再起動することをお勧めします。",
+    "de-DE": "Der Beschleunigungskanal der Grafikkarte befindet sich derzeit in einem Sicherheitsisolationszustand. Es wird empfohlen, die lokale Computer-Engine neu zu starten.",
+    "fr-FR": "Le canal d'accélération de la carte graphique est actuellement dans un état d'isolement de sécurité. Il est recommandé de redémarrer le moteur informatique local.",
+    "ko-KR": "그래픽 카드 가속 채널은 현재 보안 격리 상태에 있습니다. 로컬 컴퓨팅 엔진을 다시 시작하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5757-5790)"],
+    "$id": 38797
+  },
+  "近期检索降级保护触发次数：{count}": {
+    "en-US": "Number of recent search downgrade protection triggers: {count}",
+    "es-ES": "Número de activadores recientes de protección de degradación de búsqueda: {count}",
+    "ar-EG": "عدد مشغلات الحماية الأخيرة لإصدار البحث السابق: {count}",
+    "pt-PT": "Número de acionadores recentes de proteção contra downgrade de pesquisa: {count}",
+    "ru-RU": "Количество недавних срабатываний защиты от понижения версии поиска: {count}",
+    "ja-JP": "最近の検索ダウングレード保護トリガーの数: {count}",
+    "de-DE": "Anzahl der letzten Auslöser für den Such-Downgrade-Schutz: {count}",
+    "fr-FR": "Nombre de déclencheurs récents de protection contre la rétrogradation de la recherche : {count}",
+    "ko-KR": "최근 검색 다운그레이드 보호 트리거 수: {count}",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(5864-5888)"],
+    "$id": 38798
+  },
+  "双阶段全量增强模式": {
+    "en-US": "Dual-stage full enhancement mode",
+    "es-ES": "Modo de mejora total de dos etapas",
+    "ar-EG": "وضع التحسين الكامل ثنائي المرحلة",
+    "pt-PT": "Modo de aprimoramento total de dois estágios",
+    "ru-RU": "Двухэтапный режим полного улучшения",
+    "ja-JP": "デュアルステージフルエンハンスメントモード",
+    "de-DE": "Zweistufiger Vollverstärkungsmodus",
+    "fr-FR": "Mode d'amélioration complète en deux étapes",
+    "ko-KR": "듀얼 스테이지 완전 강화 모드",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6127-6140)"],
+    "$id": 38799
+  },
+  "音画联合检索模式": {
+    "en-US": "Audio and video joint search mode",
+    "es-ES": "Modo de búsqueda conjunta audiovisual",
+    "ar-EG": "وضع البحث المشترك الصوتي والمرئي",
+    "pt-PT": "Modo de pesquisa conjunta de áudio e vídeo",
+    "ru-RU": "Режим совместного поиска аудио и видео",
+    "ja-JP": "視聴覚共同検索モード",
+    "de-DE": "Audiovisueller gemeinsamer Suchmodus",
+    "fr-FR": "Mode de recherche conjointe audiovisuelle",
+    "ko-KR": "시청각 공동 검색 모드",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6177-6189)"],
+    "$id": 38800
+  },
+  "显存紧张等待恢复": {
+    "en-US": "Memory is tight and waiting to be restored",
+    "es-ES": "La memoria está escasa y esperando ser restaurada",
+    "ar-EG": "الذاكرة ضيقة وتنتظر استعادتها",
+    "pt-PT": "A memória está apertada e aguardando para ser restaurada",
+    "ru-RU": "Память ограничена и ждет восстановления.",
+    "ja-JP": "メモリが不足しており、復元を待っています",
+    "de-DE": "Der Speicher ist knapp und wartet darauf, wiederhergestellt zu werden",
+    "fr-FR": "La mémoire est serrée et attend d'être restaurée",
+    "ko-KR": "메모리가 부족하여 복원을 기다리고 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6227-6239)"],
+    "$id": 38801
+  },
+  "低功耗兼容模式": {
+    "en-US": "Low power compatibility mode",
+    "es-ES": "Modo de compatibilidad de bajo consumo",
+    "ar-EG": "وضع توافق الطاقة المنخفضة",
+    "pt-PT": "Modo de compatibilidade de baixo consumo de energia",
+    "ru-RU": "Режим совместимости с низким энергопотреблением",
+    "ja-JP": "低電力互換モード",
+    "de-DE": "Kompatibilitätsmodus mit geringem Stromverbrauch",
+    "fr-FR": "Mode de compatibilité basse consommation",
+    "ko-KR": "저전력 호환 모드",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6276-6287)"],
+    "$id": 38802
+  },
+  "当前设备暂不支持": {
+    "en-US": "The current device does not support it yet",
+    "es-ES": "El dispositivo actual aún no lo admite.",
+    "ar-EG": "الجهاز الحالي لا يدعمه بعد",
+    "pt-PT": "O dispositivo atual ainda não é compatível",
+    "ru-RU": "Текущее устройство еще не поддерживает его",
+    "ja-JP": "現在のデバイスはまだサポートしていません",
+    "de-DE": "Das aktuelle Gerät unterstützt es noch nicht",
+    "fr-FR": "L'appareil actuel ne le prend pas encore en charge",
+    "ko-KR": "현재 기기에서는 아직 지원하지 않습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6333-6345)"],
+    "$id": 38803
+  },
+  "音画联合检索组件": {
+    "en-US": "Audio and video joint search component",
+    "es-ES": "Componente de búsqueda conjunta de audio y vídeo.",
+    "ar-EG": "مكون البحث المشترك للصوت والفيديو",
+    "pt-PT": "Componente de pesquisa conjunta de áudio e vídeo",
+    "ru-RU": "Компонент совместного поиска аудио и видео",
+    "ja-JP": "オーディオとビデオの共同検索コンポーネント",
+    "de-DE": "Audio- und Video-Joint-Suchkomponente",
+    "fr-FR": "Composant de recherche conjointe audio et vidéo",
+    "ko-KR": "오디오 및 비디오 공동 검색 구성 요소",
+    "$files": [
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33860-33872)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6476-6488)"
+    ],
+    "$id": 38804
+  },
+  "原生视频理解组件": {
+    "en-US": "Native video understanding component",
+    "es-ES": "Componente de comprensión de video nativo",
+    "ar-EG": "مكون فهم الفيديو الأصلي",
+    "pt-PT": "Componente de compreensão de vídeo nativo",
+    "ru-RU": "Собственный компонент понимания видео",
+    "ja-JP": "ネイティブビデオ理解コンポーネント",
+    "de-DE": "Native Video-Verständniskomponente",
+    "fr-FR": "Composant de compréhension vidéo natif",
+    "ko-KR": "네이티브 비디오 이해 구성 요소",
+    "$files": [
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34124-34136)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6524-6536)"
+    ],
+    "$id": 38805
+  },
+  "影音增强组件": {
+    "en-US": "Audio and video enhancement components",
+    "es-ES": "Componentes de mejora de audio y vídeo.",
+    "ar-EG": "مكونات تحسين الصوت والفيديو",
+    "pt-PT": "Componentes de aprimoramento de áudio e vídeo",
+    "ru-RU": "Компоненты улучшения звука и видео",
+    "ja-JP": "オーディオとビデオの強化コンポーネント",
+    "de-DE": "Komponenten zur Audio- und Videoverbesserung",
+    "fr-FR": "Composants d'amélioration audio et vidéo",
+    "ko-KR": "오디오 및 비디오 향상 구성요소",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6558-6568)"],
+    "$id": 38806
+  },
+  "支持按画面氛围、背景音乐、音效与口播内容联合搜索视频片段": {
+    "en-US": "Supports joint search for video clips based on screen atmosphere, background music, sound effects and spoken content",
+    "es-ES": "Admite la búsqueda conjunta de videoclips según la atmósfera de la pantalla, música de fondo, efectos de sonido y contenido hablado.",
+    "ar-EG": "يدعم البحث المشترك عن مقاطع الفيديو بناءً على أجواء الشاشة وموسيقى الخلفية والمؤثرات الصوتية والمحتوى المنطوق",
+    "pt-PT": "Suporta pesquisa conjunta de videoclipes com base na atmosfera da tela, música de fundo, efeitos sonoros e conteúdo falado",
+    "ru-RU": "Поддерживает совместный поиск видеоклипов на основе атмосферы экрана, фоновой музыки, звуковых эффектов и разговорного контента.",
+    "ja-JP": "画面の雰囲気、BGM、効果音、音声内容に基づいたビデオクリップの共同検索をサポート",
+    "de-DE": "Unterstützt die gemeinsame Suche nach Videoclips basierend auf Bildschirmatmosphäre, Hintergrundmusik, Soundeffekten und gesprochenen Inhalten",
+    "fr-FR": "Prend en charge la recherche conjointe de clips vidéo en fonction de l'atmosphère de l'écran, de la musique de fond, des effets sonores et du contenu parlé",
+    "ko-KR": "화면 분위기, 배경 음악, 음향 효과, 음성 내용을 기반으로 영상 클립 공동 검색 지원",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6706-6738)"],
+    "$id": 38807
+  },
+  "深度理解视频镜头运动、情绪氛围与完整剧情，生成精细内容摘要": {
+    "en-US": "Deeply understand video camera movements, emotional atmosphere and complete plot, and generate detailed content summaries",
+    "es-ES": "Comprender profundamente los movimientos de la cámara de video, la atmósfera emocional y la trama completa, y generar resúmenes de contenido detallados.",
+    "ar-EG": "فهم عميق لحركات كاميرا الفيديو والجو العاطفي والحبكة الكاملة وإنشاء ملخصات مفصلة للمحتوى",
+    "pt-PT": "Compreenda profundamente os movimentos da câmera de vídeo, a atmosfera emocional e o enredo completo e gere resumos detalhados do conteúdo",
+    "ru-RU": "Глубоко понимать движения видеокамеры, эмоциональную атмосферу и полный сюжет, а также создавать подробные сводки контента.",
+    "ja-JP": "ビデオカメラの動き、感情的な雰囲気、完全なプロットを深く理解し、詳細なコンテンツの概要を生成します。",
+    "de-DE": "Verstehen Sie die Bewegungen der Videokamera, die emotionale Atmosphäre und die gesamte Handlung genau und erstellen Sie detaillierte Inhaltszusammenfassungen",
+    "fr-FR": "Comprendre en profondeur les mouvements de la caméra vidéo, l'atmosphère émotionnelle et l'intrigue complète, et générer des résumés de contenu détaillés",
+    "ko-KR": "비디오 카메라 움직임, 감정적인 분위기 및 완전한 플롯을 깊이 이해하고 자세한 콘텐츠 요약을 생성합니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6774-6807)"],
+    "$id": 38808
+  },
+  "提升视频画面与声音的综合检索理解能力": {
+    "en-US": "Improve comprehensive retrieval and understanding capabilities of video images and sounds",
+    "es-ES": "Mejorar las capacidades integrales de recuperación y comprensión de imágenes y sonidos de video.",
+    "ar-EG": "تحسين قدرات الاسترجاع والفهم الشاملة لصور وأصوات الفيديو",
+    "pt-PT": "Melhore os recursos abrangentes de recuperação e compreensão de imagens e sons de vídeo",
+    "ru-RU": "Улучшите комплексные возможности поиска и понимания видеоизображений и звуков.",
+    "ja-JP": "ビデオ画像と音声の包括的な検索および理解機能を向上させます。",
+    "de-DE": "Verbessern Sie die umfassenden Abruf- und Verständnisfähigkeiten von Videobildern und -tönen",
+    "fr-FR": "Améliorer les capacités complètes de récupération et de compréhension des images et des sons vidéo",
+    "ko-KR": "비디오 이미지 및 사운드의 포괄적인 검색 및 이해 기능 향상",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(6829-6851)"],
+    "$id": 38809
+  },
+  "显卡显存已恢复充足，可继续进行影音深度增强": {
+    "en-US": "The graphics memory of the graphics card has been restored to sufficient level, and you can continue to enhance the depth of audio and video.",
+    "es-ES": "La memoria gráfica de la tarjeta gráfica se ha restaurado a un nivel suficiente y puede continuar mejorando la profundidad del audio y el video.",
+    "ar-EG": "تمت استعادة الذاكرة الرسومية لبطاقة الرسومات إلى المستوى الكافي، ويمكنك الاستمرار في تحسين عمق الصوت والفيديو.",
+    "pt-PT": "A memória gráfica da placa gráfica foi restaurada para um nível suficiente e você pode continuar a melhorar a profundidade do áudio e do vídeo.",
+    "ru-RU": "Графическая память видеокарты восстановлена ​​до достаточного уровня, и вы можете продолжать повышать глубину звука и видео.",
+    "ja-JP": "グラフィックス カードのグラフィックス メモリが十分なレベルに回復したため、オーディオとビデオの深みを引き続き向上させることができます。",
+    "de-DE": "Der Grafikspeicher der Grafikkarte wurde auf ein ausreichendes Niveau wiederhergestellt und Sie können die Tiefe von Audio und Video weiter verbessern.",
+    "fr-FR": "La mémoire graphique de la carte graphique a été restaurée à un niveau suffisant et vous pouvez continuer à améliorer la profondeur de l'audio et de la vidéo.",
+    "ko-KR": "그래픽 카드의 그래픽 메모리가 충분한 수준으로 복원되었으며 오디오 및 비디오의 깊이를 계속해서 향상시킬 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(11894-11919)"],
+    "$id": 38810
+  },
+  "已暂停组件下载，可随时继续": {
+    "en-US": "Component download has been paused and can be continued at any time",
+    "es-ES": "La descarga del componente se ha pausado y puede continuar en cualquier momento.",
+    "ar-EG": "تم إيقاف تنزيل المكونات مؤقتًا ويمكن متابعته في أي وقت",
+    "pt-PT": "O download do componente foi pausado e pode continuar a qualquer momento",
+    "ru-RU": "Загрузка компонента приостановлена ​​и может быть продолжена в любое время.",
+    "ja-JP": "コンポーネントのダウンロードは一時停止されていますが、いつでも続行できます",
+    "de-DE": "Der Komponenten-Download wurde angehalten und kann jederzeit fortgesetzt werden",
+    "fr-FR": "Le téléchargement du composant a été suspendu et peut être repris à tout moment",
+    "ko-KR": "구성요소 다운로드가 일시중지되었으며 언제든지 계속할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(16943-16960)"],
+    "$id": 38811
+  },
+  "已取消本次组件配置": {
+    "en-US": "This component configuration has been canceled",
+    "es-ES": "La configuración de este componente ha sido cancelada.",
+    "ar-EG": "تم إلغاء تكوين هذا المكون",
+    "pt-PT": "Esta configuração de componente foi cancelada",
+    "ru-RU": "Эта конфигурация компонента была отменена",
+    "ja-JP": "このコンポーネント構成はキャンセルされました",
+    "de-DE": "Diese Komponentenkonfiguration wurde abgebrochen",
+    "fr-FR": "Cette configuration de composant a été annulée",
+    "ko-KR": "이 구성요소 구성이 취소되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(17457-17470)"],
+    "$id": 38812
+  },
+  "已开始影音深度增强": {
+    "en-US": "Video depth enhancement has started",
+    "es-ES": "La mejora de la profundidad del vídeo ha comenzado.",
+    "ar-EG": "بدأ تحسين عمق الفيديو",
+    "pt-PT": "O aprimoramento da profundidade do vídeo começou",
+    "ru-RU": "Улучшение глубины видео началось.",
+    "ja-JP": "ビデオ深度の強化が開始されました",
+    "de-DE": "Die Verbesserung der Videotiefe hat begonnen",
+    "fr-FR": "L'amélioration de la profondeur vidéo a commencé",
+    "ko-KR": "영상 깊이 향상이 시작되었습니다",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(17858-17871)"],
+    "$id": 38813
+  },
+  "已暂停影音深度增强，已处理的片段进度已保留": {
+    "en-US": "Video depth enhancement has been paused, and the progress of processed clips has been retained",
+    "es-ES": "Se ha pausado la mejora de la profundidad del vídeo y se ha retenido el progreso de los clips procesados.",
+    "ar-EG": "تم إيقاف تحسين عمق الفيديو مؤقتًا، وتم الاحتفاظ بتقدم المقاطع التي تمت معالجتها",
+    "pt-PT": "O aprimoramento da profundidade do vídeo foi pausado e o progresso dos clipes processados ​​foi mantido",
+    "ru-RU": "Повышение глубины видео было приостановлено, а ход обработки клипов сохранен.",
+    "ja-JP": "ビデオの深度向上は一時停止され、処理されたクリップの進行状況は保持されます。",
+    "de-DE": "Die Verbesserung der Videotiefe wurde angehalten und der Fortschritt der verarbeiteten Clips wurde beibehalten",
+    "fr-FR": "L'amélioration de la profondeur vidéo a été suspendue et la progression des clips traités a été conservée",
+    "ko-KR": "비디오 깊이 향상이 일시 중지되었으며 처리된 클립의 진행 상황은 유지되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18557-18582)"],
+    "$id": 38814
+  },
+  "已重新启动影音深度增强": {
+    "en-US": "Video depth enhancement has been restarted",
+    "es-ES": "Se ha reiniciado la mejora de profundidad de vídeo.",
+    "ar-EG": "تمت إعادة تشغيل تحسين عمق الفيديو",
+    "pt-PT": "O aprimoramento de profundidade de vídeo foi reiniciado",
+    "ru-RU": "Улучшение глубины видео перезапущено.",
+    "ja-JP": "ビデオ深度の強化が再開されました",
+    "de-DE": "Die Verbesserung der Videotiefe wurde neu gestartet",
+    "fr-FR": "L'amélioration de la profondeur vidéo a été redémarrée",
+    "ko-KR": "영상 심도 강화가 다시 시작되었습니다",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(18989-19004)"],
+    "$id": 38815
+  },
+  "已恢复完整增强模式检测": {
+    "en-US": "Full enhanced mode detection restored",
+    "es-ES": "Se restablece la detección completa del modo mejorado",
+    "ar-EG": "تمت استعادة الكشف عن الوضع المحسن بالكامل",
+    "pt-PT": "Detecção de modo totalmente aprimorado restaurada",
+    "ru-RU": "Полное обнаружение расширенного режима восстановлено.",
+    "ja-JP": "完全な拡張モード検出が復元されました",
+    "de-DE": "Vollständig erweiterte Moduserkennung wiederhergestellt",
+    "fr-FR": "Détection complète du mode amélioré restaurée",
+    "ko-KR": "전체 강화 모드 감지가 복원되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(19386-19401)"],
+    "$id": 38816
+  },
+  "已置顶优先增强此视频": {
+    "en-US": "Pinned to prioritize enhancing this video",
+    "es-ES": "Fijado para priorizar la mejora de este vídeo.",
+    "ar-EG": "تم التثبيت لإعطاء الأولوية لتعزيز هذا الفيديو",
+    "pt-PT": "Fixado para priorizar o aprimoramento deste vídeo",
+    "ru-RU": "Прикреплено, чтобы улучшить это видео в приоритетном порядке",
+    "ja-JP": "この動画の強化を優先するために固定されています",
+    "de-DE": "Angepinnt, um die Verbesserung dieses Videos zu priorisieren",
+    "fr-FR": "Épinglé pour donner la priorité à l'amélioration de cette vidéo",
+    "ko-KR": "이 동영상을 개선하는 데 우선순위를 두기 위해 고정되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(19841-19855)"],
+    "$id": 38817
+  },
+  "正在重启本地计算引擎，请稍候片刻": {
+    "en-US": "Restarting local computing engine, please wait a moment",
+    "es-ES": "Reiniciando el motor informático local, espere un momento",
+    "ar-EG": "جارٍ إعادة تشغيل محرك الحوسبة المحلي، يرجى الانتظار لحظة",
+    "pt-PT": "Reiniciando o mecanismo de computação local, aguarde um momento",
+    "ru-RU": "Перезапуск локального вычислительного механизма, подождите немного.",
+    "ja-JP": "ローカル コンピューティング エンジンを再起動しています。しばらくお待ちください。",
+    "de-DE": "Die lokale Computer-Engine wird neu gestartet. Bitte warten Sie einen Moment",
+    "fr-FR": "Redémarrage du moteur informatique local, veuillez patienter un instant",
+    "ko-KR": "로컬 컴퓨팅 엔진을 다시 시작하는 중입니다. 잠시만 기다려 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20371-20391)"],
+    "$id": 38818
+  },
+  "已单独卸载原生视频理解组件，音画联合检索能力保持可用": {
+    "en-US": "The native video understanding component has been uninstalled separately, and the combined audio and video retrieval capability remains available.",
+    "es-ES": "El componente de comprensión de video nativo se desinstaló por separado y la capacidad combinada de recuperación de audio y video permanece disponible.",
+    "ar-EG": "تم إلغاء تثبيت مكون فهم الفيديو الأصلي بشكل منفصل، وتظل إمكانية استرجاع الصوت والفيديو المدمجة متاحة.",
+    "pt-PT": "O componente nativo de compreensão de vídeo foi desinstalado separadamente e o recurso combinado de recuperação de áudio e vídeo permanece disponível.",
+    "ru-RU": "Собственный компонент распознавания видео был удален отдельно, а комбинированная возможность извлечения аудио и видео остается доступной.",
+    "ja-JP": "ネイティブ ビデオ理解コンポーネントは個別にアンインストールされましたが、オーディオとビデオを組み合わせた検索機能は引き続き利用できます。",
+    "de-DE": "Die native Videoverständniskomponente wurde separat deinstalliert und die kombinierte Audio- und Videoabruffunktion bleibt weiterhin verfügbar.",
+    "fr-FR": "Le composant natif de compréhension vidéo a été désinstallé séparément et la capacité combinée de récupération audio et vidéo reste disponible.",
+    "ko-KR": "기본 비디오 이해 구성 요소는 별도로 제거되었으며 결합된 오디오 및 비디오 검색 기능은 계속 사용할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(20598-20628)"],
+    "$id": 38819
+  },
+  "已彻底卸载影音深度增强组件，相关空间将在安全清理后释放": {
+    "en-US": "The audio and video depth enhancement component has been completely uninstalled, and the relevant space will be released after safe cleaning.",
+    "es-ES": "El componente de mejora de profundidad de audio y video se desinstaló por completo y el espacio relevante se liberará después de una limpieza segura.",
+    "ar-EG": "تمت إزالة تثبيت مكون تحسين عمق الصوت والفيديو بالكامل، وسيتم تحرير المساحة ذات الصلة بعد التنظيف الآمن.",
+    "pt-PT": "O componente de aprimoramento de profundidade de áudio e vídeo foi completamente desinstalado e o espaço relevante será liberado após uma limpeza segura.",
+    "ru-RU": "Компонент повышения глубины звука и видео был полностью удален, а соответствующее пространство будет освобождено после безопасной очистки.",
+    "ja-JP": "オーディオとビデオの奥行き強化コンポーネントは完全にアンインストールされており、関連するスペースは安全なクリーニング後に解放されます。",
+    "de-DE": "Die Komponente zur Verbesserung der Audio- und Videotiefe wurde vollständig deinstalliert und der entsprechende Speicherplatz wird nach sicherer Reinigung freigegeben.",
+    "fr-FR": "Le composant d'amélioration de la profondeur audio et vidéo a été complètement désinstallé et l'espace correspondant sera libéré après un nettoyage en toute sécurité.",
+    "ko-KR": "오디오 및 비디오 깊이 향상 구성 요소가 완전히 제거되었으며 해당 공간은 안전한 청소 후 해제됩니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(21044-21075)"],
+    "$id": 38820
+  },
+  "当前系统暂不支持影音深度增强": {
+    "en-US": "The current system does not support audio and video depth enhancement.",
+    "es-ES": "El sistema actual no admite la mejora de profundidad de audio y vídeo.",
+    "ar-EG": "النظام الحالي لا يدعم تحسين عمق الصوت والفيديو.",
+    "pt-PT": "O sistema atual não suporta aprimoramento de profundidade de áudio e vídeo.",
+    "ru-RU": "Текущая система не поддерживает повышение глубины звука и видео.",
+    "ja-JP": "現在のシステムは、オーディオとビデオの深度拡張をサポートしていません。",
+    "de-DE": "Das aktuelle System unterstützt keine Verbesserung der Audio- und Videotiefe.",
+    "fr-FR": "Le système actuel ne prend pas en charge l'amélioration de la profondeur audio et vidéo.",
+    "ko-KR": "현재 시스템은 오디오 및 비디오 깊이 향상을 지원하지 않습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(21853-21871)"],
+    "$id": 38821
+  },
+  "影音深度增强目前仅支持在具备独立显卡加速能力的 Windows 电脑上运行，当前系统暂未开放此功能。": {
+    "en-US": "Deep audio and video enhancement currently only supports running on Windows computers with independent graphics card acceleration capabilities. This feature is not yet enabled in the current system.",
+    "es-ES": "Actualmente, la mejora profunda de audio y video solo admite la ejecución en computadoras con Windows con capacidades de aceleración de tarjetas gráficas independientes. Esta característica aún no está habilitada en el sistema actual.",
+    "ar-EG": "يدعم التحسين العميق للصوت والفيديو حاليًا التشغيل فقط على أجهزة الكمبيوتر التي تعمل بنظام Windows والتي تتمتع بإمكانيات تسريع بطاقة الرسومات المستقلة. هذه الميزة لم يتم تفعيلها بعد في النظام الحالي.",
+    "pt-PT": "Atualmente, o aprimoramento profundo de áudio e vídeo só é compatível com computadores Windows com recursos de aceleração de placa gráfica independente. Este recurso ainda não está habilitado no sistema atual.",
+    "ru-RU": "Глубокое улучшение звука и видео в настоящее время поддерживается только на компьютерах Windows с независимыми возможностями ускорения видеокарты. Эта функция еще не включена в текущей системе.",
+    "ja-JP": "高度なオーディオとビデオの拡張機能は、現在、独立したグラフィックス カード アクセラレーション機能を備えた Windows コンピューターでの実行のみをサポートしています。この機能は現在のシステムではまだ有効になっていません。",
+    "de-DE": "Die umfassende Audio- und Videoverbesserung unterstützt derzeit nur die Ausführung auf Windows-Computern mit unabhängigen Grafikkartenbeschleunigungsfunktionen. Diese Funktion ist im aktuellen System noch nicht aktiviert.",
+    "fr-FR": "L'amélioration audio et vidéo approfondie ne prend actuellement en charge que l'exécution sur les ordinateurs Windows dotés de capacités d'accélération de carte graphique indépendantes. Cette fonctionnalité n'est pas encore activée dans le système actuel.",
+    "ko-KR": "심층적인 오디오 및 비디오 향상은 현재 독립적인 그래픽 카드 가속 기능이 있는 Windows 컴퓨터에서만 실행을 지원합니다. 이 기능은 현재 시스템에서 아직 활성화되지 않았습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22000-22054)"],
+    "$id": 38822
+  },
+  "检测到当前设备的可用显存未达到运行要求，已自动关闭增强功能以避免画面卡顿。": {
+    "en-US": "It is detected that the available video memory of the current device does not meet the operating requirements, and the enhancement function has been automatically turned off to avoid screen freezes.",
+    "es-ES": "Se detecta que la memoria de video disponible del dispositivo actual no cumple con los requisitos operativos y la función de mejora se desactivó automáticamente para evitar que la pantalla se congele.",
+    "ar-EG": "تم اكتشاف أن ذاكرة الفيديو المتوفرة بالجهاز الحالي لا تفي بمتطلبات التشغيل، وتم إيقاف تشغيل وظيفة التحسين تلقائيًا لتجنب تجميد الشاشة.",
+    "pt-PT": "Foi detectado que a memória de vídeo disponível do dispositivo atual não atende aos requisitos operacionais e a função de aprimoramento foi desligada automaticamente para evitar congelamentos de tela.",
+    "ru-RU": "Обнаружено, что доступная видеопамять текущего устройства не соответствует эксплуатационным требованиям, а функция улучшения была автоматически отключена во избежание зависаний экрана.",
+    "ja-JP": "現在のデバイスの使用可能なビデオ メモリが動作要件を満たしていないことが検出され、画面のフリーズを避けるために拡張機能が自動的にオフになりました。",
+    "de-DE": "Es wurde festgestellt, dass der verfügbare Videospeicher des aktuellen Geräts nicht den Betriebsanforderungen entspricht, und die Verbesserungsfunktion wurde automatisch deaktiviert, um ein Einfrieren des Bildschirms zu verhindern.",
+    "fr-FR": "Il est détecté que la mémoire vidéo disponible de l'appareil actuel ne répond pas aux exigences de fonctionnement et la fonction d'amélioration a été automatiquement désactivée pour éviter le gel de l'écran.",
+    "ko-KR": "현재 장치의 사용 가능한 비디오 메모리가 작동 요구 사항을 충족하지 않는 것으로 감지되어 화면 정지를 방지하기 위해 향상 기능이 자동으로 꺼졌습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22074-22115)"],
+    "$id": 38823
+  },
+  "一键配置影音深度增强": {
+    "en-US": "One-click configuration of audio and video depth enhancement",
+    "es-ES": "Configuración con un clic de mejora de profundidad de audio y vídeo",
+    "ar-EG": "تكوين بنقرة واحدة لتحسين عمق الصوت والفيديو",
+    "pt-PT": "Configuração com um clique para aprimoramento de profundidade de áudio e vídeo",
+    "ru-RU": "Конфигурация повышения глубины звука и видео одним щелчком мыши",
+    "ja-JP": "ワンクリックでオーディオとビデオの深度を拡張できる設定",
+    "de-DE": "Konfiguration der Audio- und Videotiefenverbesserung mit einem Klick",
+    "fr-FR": "Configuration en un clic de l'amélioration de la profondeur audio et vidéo",
+    "ko-KR": "오디오 및 비디오 깊이 향상을 위한 원클릭 구성",
+    "$files": [
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(22963-22977)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(26212-26226)"
+    ],
+    "$id": 38824
+  },
+  "已根据本机显卡显存自动为您匹配音画联合检索方案，仅需配置轻量化检索组件，无需下载大型视频理解包。": {
+    "en-US": "The audio and video joint retrieval solution has been automatically matched for you based on the local graphics card memory. You only need to configure lightweight retrieval components, and there is no need to download a large video understanding package.",
+    "es-ES": "La solución combinada de recuperación de audio y video se ha combinado automáticamente según la memoria de la tarjeta gráfica local. Solo necesita configurar componentes de recuperación livianos y no es necesario descargar un gran paquete de comprensión de videos.",
+    "ar-EG": "تمت مطابقة حل استرجاع الصوت والفيديو المشترك تلقائيًا لك بناءً على ذاكرة بطاقة الرسومات المحلية. ما عليك سوى تكوين مكونات استرجاع خفيفة الوزن، وليست هناك حاجة لتنزيل حزمة فهم فيديو كبيرة.",
+    "pt-PT": "A solução combinada de recuperação de áudio e vídeo foi automaticamente combinada para você com base na memória local da placa gráfica. Você só precisa configurar componentes de recuperação leves e não há necessidade de baixar um grande pacote de compreensão de vídeo.",
+    "ru-RU": "Комбинированное решение для извлечения аудио и видео автоматически подбирается для вас на основе памяти локальной видеокарты. Вам нужно только настроить легкие компоненты поиска, и нет необходимости загружать большой пакет для понимания видео.",
+    "ja-JP": "オーディオとビデオを組み合わせた検索ソリューションは、ローカル グラフィックス カード メモリに基づいて自動的にマッチングされます。軽量の取得コンポーネントを構成するだけで済み、大規模なビデオ理解パッケージをダウンロードする必要はありません。",
+    "de-DE": "Die kombinierte Audio- und Video-Abruflösung wurde basierend auf dem lokalen Grafikkartenspeicher automatisch für Sie angepasst. Sie müssen lediglich einfache Abrufkomponenten konfigurieren und müssen kein umfangreiches Videoverständnispaket herunterladen.",
+    "fr-FR": "La solution combinée de récupération audio et vidéo a été automatiquement adaptée pour vous en fonction de la mémoire de la carte graphique locale. Il vous suffit de configurer des composants de récupération légers et il n'est pas nécessaire de télécharger un package de compréhension vidéo volumineux.",
+    "ko-KR": "결합된 오디오 및 비디오 검색 솔루션은 로컬 그래픽 카드 메모리를 기반으로 자동으로 일치됩니다. 경량 검색 구성 요소만 구성하면 되며 대규모 비디오 이해 패키지를 다운로드할 필요가 없습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(23387-23439)"],
+    "$id": 38825
+  },
+  "已根据本机显卡性能为您匹配完整增强方案，配置完成后可同时解锁音画联合检索与原生视频深度理解。": {
+    "en-US": "A complete enhancement solution has been matched for you based on the performance of the local graphics card. After the configuration is completed, joint retrieval of audio and video and in-depth understanding of native video can be unlocked at the same time.",
+    "es-ES": "Se ha creado una solución de mejora completa para usted en función del rendimiento de la tarjeta gráfica local. Una vez completada la configuración, se puede desbloquear al mismo tiempo la recuperación conjunta de audio y video y la comprensión profunda del video nativo.",
+    "ar-EG": "تمت مطابقة حل التحسين الكامل لك بناءً على أداء بطاقة الرسومات المحلية. بعد اكتمال التكوين، يمكن فتح الاسترجاع المشترك للصوت والفيديو والفهم المتعمق للفيديو الأصلي في نفس الوقت.",
+    "pt-PT": "Uma solução completa de aprimoramento foi escolhida para você com base no desempenho da placa gráfica local. Após a conclusão da configuração, a recuperação conjunta de áudio e vídeo e a compreensão aprofundada do vídeo nativo podem ser desbloqueadas ao mesmo tempo.",
+    "ru-RU": "Для вас было подобрано комплексное решение по улучшению производительности локальной видеокарты. После завершения настройки можно одновременно разблокировать совместное извлечение аудио и видео и углубленное понимание собственного видео.",
+    "ja-JP": "ローカル グラフィックス カードのパフォーマンスに基づいて、完全な拡張ソリューションが最適化されています。構成が完了すると、オーディオとビデオの共同取得とネイティブ ビデオの深い理解が同時にロック解除されます。",
+    "de-DE": "Basierend auf der Leistung der lokalen Grafikkarte wurde eine komplette Verbesserungslösung für Sie zusammengestellt. Nach Abschluss der Konfiguration können gleichzeitig der gemeinsame Abruf von Audio und Video sowie ein umfassendes Verständnis nativer Videos freigeschaltet werden.",
+    "fr-FR": "Une solution d'amélioration complète a été adaptée pour vous en fonction des performances de la carte graphique locale. Une fois la configuration terminée, la récupération conjointe de l'audio et de la vidéo et une compréhension approfondie de la vidéo native peuvent être débloquées en même temps.",
+    "ko-KR": "로컬 그래픽 카드의 성능에 따라 완벽한 향상 솔루션이 선택되었습니다. 구성이 완료되면 오디오와 비디오의 공동 검색과 네이티브 비디오에 대한 심층적인 이해가 동시에 잠금 해제될 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(23457-23507)"],
+    "$id": 38826
+  },
+  "预计下载 {downloadGb}，需预留至少 {requiredGb} 磁盘空间（含解压缓冲）": {
+    "en-US": "Estimated download {downloadGb}, need to reserve at least {requiredGb} disk space (including decompression buffer)",
+    "es-ES": "Descarga estimada {downloadGb}, es necesario reservar al menos {requiredGb} espacio en disco (incluido el búfer de descompresión)",
+    "ar-EG": "التنزيل المقدر {downloadGb}، يلزم حجز مساحة على القرص {requiredGb} على الأقل (بما في ذلك المخزن المؤقت لإلغاء الضغط)",
+    "pt-PT": "Download estimado {downloadGb}, é necessário reservar pelo menos {requiredGb} espaço em disco (incluindo buffer de descompactação)",
+    "ru-RU": "Предполагаемая загрузка {downloadGb}, необходимо зарезервировать как минимум {requiredGb} дискового пространства (включая буфер декомпрессии)",
+    "ja-JP": "推定ダウンロード {downloadGb}、少なくとも {requiredGb} のディスク容量を予約する必要があります（解凍バッファを含む）",
+    "de-DE": "Geschätzter Download {downloadGb}, es müssen mindestens {requiredGb} Speicherplatz reserviert werden (einschließlich Dekomprimierungspuffer)",
+    "fr-FR": "Téléchargement estimé {downloadGb}, nécessité de réserver au moins {requiredGb} espace disque (y compris le tampon de décompression)",
+    "ko-KR": "예상 다운로드 {downloadGb}, 최소 {requiredGb}개의 디스크 공간을 예약해야 함(압축 해제 버퍼 포함)",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(25165-25217)"],
+    "$id": 38827
+  },
+  "当前可用：{freeGb}": {
+    "en-US": "Currently available: {freeGb}",
+    "es-ES": "Actualmente disponible: {freeGb}",
+    "ar-EG": "متاح حاليا: {freeGb}",
+    "pt-PT": "Atualmente disponível: {freeGb}",
+    "ru-RU": "Доступно на данный момент: {freeGb}",
+    "ja-JP": "現在利用可能: {freeGb}",
+    "de-DE": "Derzeit verfügbar: {freeGb}",
+    "fr-FR": "Actuellement disponible : {freeGb}",
+    "ko-KR": "현재 사용 가능: {freeGb}",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(25498-25515)"],
+    "$id": 38828
+  },
+  "磁盘剩余空间不足，请先清理空间后再开始配置。": {
+    "en-US": "There is insufficient remaining space on the disk. Please clear the space before starting configuration.",
+    "es-ES": "No hay suficiente espacio restante en el disco. Borre el espacio antes de comenzar la configuración.",
+    "ar-EG": "لا توجد مساحة متبقية كافية على القرص. يرجى مسح المساحة قبل بدء التكوين.",
+    "pt-PT": "Não há espaço restante suficiente no disco. Limpe o espaço antes de iniciar a configuração.",
+    "ru-RU": "На диске недостаточно свободного места. Пожалуйста, очистите место перед началом настройки.",
+    "ja-JP": "ディスクの残り容量が不足しています。設定を開始する前にスペースをクリアしてください。",
+    "de-DE": "Der verbleibende Speicherplatz auf der Festplatte reicht nicht aus. Bitte räumen Sie den Platz frei, bevor Sie mit der Konfiguration beginnen.",
+    "fr-FR": "L'espace restant sur le disque est insuffisant. Veuillez libérer l'espace avant de commencer la configuration.",
+    "ko-KR": "디스크에 남은 공간이 부족합니다. 구성을 시작하기 전에 공간을 비우십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(25741-25767)"],
+    "$id": 38829
+  },
+  "组件配置已暂停": {
+    "en-US": "Component configuration is paused",
+    "es-ES": "La configuración del componente está en pausa",
+    "ar-EG": "تم إيقاف تكوين المكون مؤقتًا",
+    "pt-PT": "A configuração do componente está pausada",
+    "ru-RU": "Конфигурация компонента приостановлена",
+    "ja-JP": "コンポーネント構成は一時停止されています",
+    "de-DE": "Die Komponentenkonfiguration ist angehalten",
+    "fr-FR": "La configuration des composants est suspendue",
+    "ko-KR": "구성요소 구성이 일시중지되었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(26810-26821)"],
+    "$id": 38830
+  },
+  "正在下载并校验增强组件": {
+    "en-US": "Downloading and verifying enhanced components",
+    "es-ES": "Descarga y verificación de componentes mejorados",
+    "ar-EG": "تنزيل المكونات المحسنة والتحقق منها",
+    "pt-PT": "Fazendo download e verificando componentes aprimorados",
+    "ru-RU": "Загрузка и проверка расширенных компонентов",
+    "ja-JP": "拡張コンポーネントのダウンロードと検証",
+    "de-DE": "Erweiterte Komponenten herunterladen und überprüfen",
+    "fr-FR": "Téléchargement et vérification des composants améliorés",
+    "ko-KR": "향상된 구성 요소 다운로드 및 확인",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(26825-26840)"],
+    "$id": 38831
+  },
+  "校验与准备中…": {
+    "en-US": "Checking and preparing...",
+    "es-ES": "Comprobando y preparando...",
+    "ar-EG": "فحص وتحضير...",
+    "pt-PT": "Verificando e preparando...",
+    "ru-RU": "Проверка и подготовка...",
+    "ja-JP": "確認と準備をしています...",
+    "de-DE": "Prüfen und Vorbereiten...",
+    "fr-FR": "Vérification et préparation...",
+    "ko-KR": "확인하고 준비 중입니다..",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(28612-28623)"],
+    "$id": 38832
+  },
+  "组件下载完成后将自动完成完整性校验并由后台激活，请耐心等待。": {
+    "en-US": "After the component is downloaded, the integrity check will be automatically completed and activated by the background. Please wait patiently.",
+    "es-ES": "Una vez descargado el componente, la verificación de integridad se completará y activará automáticamente en segundo plano. Espere pacientemente.",
+    "ar-EG": "بعد تنزيل المكون، سيتم إكمال التحقق من التكامل تلقائيًا وتنشيطه بواسطة الخلفية. يرجى الانتظار بصبر.",
+    "pt-PT": "Após o download do componente, a verificação de integridade será automaticamente concluída e ativada em segundo plano. Por favor, espere pacientemente.",
+    "ru-RU": "После загрузки компонента проверка целостности будет автоматически завершена и активирована в фоновом режиме. Пожалуйста, подождите терпеливо.",
+    "ja-JP": "コンポーネントがダウンロードされると、整合性チェックが自動的に完了し、バックグラウンドでアクティブ化されます。気長にお待ちください。",
+    "de-DE": "Nachdem die Komponente heruntergeladen wurde, wird die Integritätsprüfung automatisch abgeschlossen und im Hintergrund aktiviert. Bitte warten Sie geduldig.",
+    "fr-FR": "Une fois le composant téléchargé, le contrôle d'intégrité sera automatiquement complété et activé par l'arrière-plan. S'il vous plaît, attendez patiemment.",
+    "ko-KR": "구성 요소가 다운로드되면 무결성 검사가 자동으로 완료되고 백그라운드에서 활성화됩니다. 참을성있게 기다려주십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(29127-29161)"],
+    "$id": 38833
+  },
+  "显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。": {
+    "en-US": "The graphics card acceleration channel is currently in a protection and isolation state, and the audio and video depth enhancement has been suspended. Please restart the engine to resume.",
+    "es-ES": "El canal de aceleración de la tarjeta gráfica se encuentra actualmente en estado de protección y aislamiento, y la mejora de profundidad de audio y video se ha suspendido. Reinicie el motor para continuar.",
+    "ar-EG": "قناة تسريع البطاقة الرسومية حاليًا في حالة حماية وعزل، وتم تعليق تحسين عمق الصوت والفيديو. يرجى إعادة تشغيل المحرك لاستئنافه.",
+    "pt-PT": "O canal de aceleração da placa gráfica está atualmente em estado de proteção e isolamento, e o aprimoramento de profundidade de áudio e vídeo foi suspenso. Por favor, reinicie o motor para retomar.",
+    "ru-RU": "Канал ускорения видеокарты в настоящее время находится в состоянии защиты и изоляции, а повышение глубины звука и видео приостановлено. Пожалуйста, перезапустите двигатель, чтобы возобновить работу.",
+    "ja-JP": "グラフィックス カード アクセラレーション チャネルは現在保護および分離状態にあり、オーディオとビデオの深さの拡張は一時停止されています。再開するにはエンジンを再始動してください。",
+    "de-DE": "Der Beschleunigungskanal der Grafikkarte befindet sich derzeit in einem Schutz- und Isolationszustand und die Verbesserung der Audio- und Videotiefe wurde ausgesetzt. Bitte starten Sie den Motor neu, um fortzufahren.",
+    "fr-FR": "Le canal d'accélération de la carte graphique est actuellement dans un état de protection et d'isolement, et l'amélioration de la profondeur audio et vidéo a été suspendue. Veuillez redémarrer le moteur pour reprendre.",
+    "ko-KR": "그래픽 카드 가속 채널은 현재 보호 및 격리 상태에 있으며 오디오 및 비디오 깊이 향상이 일시 중지되었습니다. 재개하려면 엔진을 다시 시작하십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(29782-29822)"],
+    "$id": 38834
+  },
+  "深度检索将在本轮增强完成后恢复": {
+    "en-US": "Depth search will resume after this round of enhancements is completed",
+    "es-ES": "La búsqueda en profundidad se reanudará después de que se complete esta ronda de mejoras.",
+    "ar-EG": "سيتم استئناف البحث المتعمق بعد اكتمال هذه الجولة من التحسينات",
+    "pt-PT": "A pesquisa em profundidade será retomada após a conclusão desta rodada de melhorias",
+    "ru-RU": "Поиск глубины возобновится после завершения этого раунда улучшений.",
+    "ja-JP": "このラウンドの強化が完了すると、深さ検索が再開されます",
+    "de-DE": "Die Tiefensuche wird fortgesetzt, sobald diese Verbesserungsrunde abgeschlossen ist",
+    "fr-FR": "La recherche en profondeur reprendra une fois cette série d'améliorations terminée.",
+    "ko-KR": "이번 개선 작업이 완료된 후 깊이 검색이 재개됩니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(30673-30692)",
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37718-37737)"
+    ],
+    "$id": 38835
+  },
+  "重新检测完整模式": {
+    "en-US": "Recheck full mode",
+    "es-ES": "Vuelve a comprobar el modo completo",
+    "ar-EG": "إعادة فحص الوضع الكامل",
+    "pt-PT": "Verifique novamente o modo completo",
+    "ru-RU": "Перепроверьте полный режим",
+    "ja-JP": "フルモードを再確認してください",
+    "de-DE": "Überprüfen Sie den Vollmodus erneut",
+    "fr-FR": "Revérifier le mode complet",
+    "ko-KR": "전체 모드를 다시 확인하세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31440-31452)"],
+    "$id": 38836
+  },
+  "正在暂停…": {
+    "en-US": "Pausing…",
+    "es-ES": "Pausando…",
+    "ar-EG": "جارٍ الإيقاف مؤقتًا…",
+    "pt-PT": "Pausa…",
+    "ru-RU": "Пауза…",
+    "ja-JP": "一時停止中…",
+    "de-DE": "Pausieren…",
+    "fr-FR": "Pause…",
+    "ko-KR": "일시중지 중…",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31823-31832)"],
+    "$id": 38837
+  },
+  "暂停增强": {
+    "en-US": "Pause enhancement",
+    "es-ES": "Pausar mejora",
+    "ar-EG": "تعزيز وقفة",
+    "pt-PT": "Pausar aprimoramento",
+    "ru-RU": "Приостановить улучшение",
+    "ja-JP": "一時停止強化",
+    "de-DE": "Verstärkung pausieren",
+    "fr-FR": "Suspendre l'amélioration",
+    "ko-KR": "강화 일시중지",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(31836-31844)"],
+    "$id": 38838
+  },
+  "开始深度增强": {
+    "en-US": "Start deep enhancement",
+    "es-ES": "Iniciar una mejora profunda",
+    "ar-EG": "ابدأ بالتحسين العميق",
+    "pt-PT": "Comece o aprimoramento profundo",
+    "ru-RU": "Начать глубокое улучшение",
+    "ja-JP": "徹底的な強化を開始する",
+    "de-DE": "Beginnen Sie mit einer tiefgreifenden Verbesserung",
+    "fr-FR": "Commencer une amélioration en profondeur",
+    "ko-KR": "심층 강화 시작",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(32231-32241)"],
+    "$id": 38839
+  },
+  "重试": {
+    "en-US": "Retry",
+    "es-ES": "Reintentar",
+    "ar-EG": "إعادة المحاولة",
+    "pt-PT": "Repetir",
+    "ru-RU": "Повторить",
+    "ja-JP": "もう一度やり直してください",
+    "de-DE": "Wiederholen",
+    "fr-FR": "Réessayer",
+    "ko-KR": "재시도",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(32596-32602)"],
+    "$id": 38840,
+    "$reviewed": {
+      "ar-EG": "2e47b5f2",
+      "de-DE": "6a36d3b7",
+      "en-US": "9f5cd8a2",
+      "es-ES": "adec7b4f",
+      "fr-FR": "895d416b",
+      "ko-KR": "548fe005",
+      "pt-PT": "4536605b",
+      "ru-RU": "9e506acb"
+    }
+  },
+  "组件管理": {
+    "en-US": "Component management",
+    "es-ES": "Gestión de componentes",
+    "ar-EG": "إدارة المكونات",
+    "pt-PT": "Gerenciamento de componentes",
+    "ru-RU": "Управление компонентами",
+    "ja-JP": "コンポーネント管理",
+    "de-DE": "Komponentenverwaltung",
+    "fr-FR": "Gestion des composants",
+    "ko-KR": "구성요소 관리",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(32843-32851)"],
+    "$id": 38841
+  },
+  "正在暂停… 请稍候当前片段安全落盘": {
+    "en-US": "Pausing... Please wait for the current clip to be safely placed.",
+    "es-ES": "En pausa... Espere a que el clip actual se coloque de forma segura.",
+    "ar-EG": "جارٍ الإيقاف مؤقتًا... يرجى الانتظار حتى يتم وضع المقطع الحالي بأمان.",
+    "pt-PT": "Pausa... Aguarde até que o clipe atual seja colocado com segurança.",
+    "ru-RU": "Пауза... Подождите, пока текущий клип не будет безопасно размещен.",
+    "ja-JP": "一時停止中... 現在のクリップが安全に配置されるまでお待ちください。",
+    "de-DE": "Pausiert... Bitte warten Sie, bis der aktuelle Clip sicher platziert wurde.",
+    "fr-FR": "Pause... Veuillez attendre que le clip actuel soit placé en toute sécurité.",
+    "ko-KR": "일시중지 중... 현재 클립이 안전하게 배치될 때까지 기다려 주세요.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33120-33141)"],
+    "$id": 38842
+  },
+  "影音深度增强组件管理": {
+    "en-US": "Deeply enhanced audio and video component management",
+    "es-ES": "Gestión de componentes de audio y vídeo profundamente mejorada",
+    "ar-EG": "إدارة مكونات الصوت والفيديو المحسنة بعمق",
+    "pt-PT": "Gerenciamento de componentes de áudio e vídeo profundamente aprimorado",
+    "ru-RU": "Глубоко улучшенное управление аудио- и видеокомпонентами.",
+    "ja-JP": "大幅に強化されたオーディオおよびビデオコンポーネント管理",
+    "de-DE": "Deutlich verbesserte Verwaltung von Audio- und Videokomponenten",
+    "fr-FR": "Gestion des composants audio et vidéo profondément améliorée",
+    "ko-KR": "대폭 향상된 오디오 및 비디오 구성 요소 관리",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(33463-33477)"],
+    "$id": 38843
+  },
+  "单独卸载视频理解组件": {
+    "en-US": "Uninstall the video understanding component separately",
+    "es-ES": "Desinstale el componente de comprensión de video por separado",
+    "ar-EG": "قم بإلغاء تثبيت مكون فهم الفيديو بشكل منفصل",
+    "pt-PT": "Desinstale o componente de compreensão de vídeo separadamente",
+    "ru-RU": "Удалите компонент распознавания видео отдельно.",
+    "ja-JP": "ビデオ理解コンポーネントを個別にアンインストールする",
+    "de-DE": "Deinstallieren Sie die Video-Verstehenskomponente separat",
+    "fr-FR": "Désinstallez le composant de compréhension vidéo séparément",
+    "ko-KR": "비디오 이해 구성 요소를 별도로 제거하십시오.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(34583-34597)"],
+    "$id": 38844
+  },
+  "彻底卸载全部增强组件": {
+    "en-US": "Completely uninstall all enhanced components",
+    "es-ES": "Desinstale completamente todos los componentes mejorados",
+    "ar-EG": "قم بإلغاء تثبيت كافة المكونات المحسنة بالكامل",
+    "pt-PT": "Desinstale completamente todos os componentes aprimorados",
+    "ru-RU": "Полностью удалите все расширенные компоненты.",
+    "ja-JP": "すべての拡張コンポーネントを完全にアンインストールします",
+    "de-DE": "Deinstallieren Sie alle erweiterten Komponenten vollständig",
+    "fr-FR": "Désinstallez complètement tous les composants améliorés",
+    "ko-KR": "모든 향상된 구성 요소를 완전히 제거합니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35001-35015)"],
+    "$id": 38845
+  },
+  "免费版可完整体验每部视频前 60%（最长 5 分钟）的影音深度增强": {
+    "en-US": "The free version allows you to fully experience the first 60% (up to 5 minutes) of each video’s audio and video depth enhancement.",
+    "es-ES": "La versión gratuita le permite experimentar completamente el primer 60% (hasta 5 minutos) de la mejora de audio y profundidad de cada video.",
+    "ar-EG": "يتيح لك الإصدار المجاني تجربة أول 60% (حتى 5 دقائق) بشكل كامل من تحسين عمق الصوت والفيديو لكل فيديو.",
+    "pt-PT": "A versão gratuita permite que você experimente totalmente os primeiros 60% (até 5 minutos) do aprimoramento de áudio e profundidade de cada vídeo.",
+    "ru-RU": "Бесплатная версия позволяет вам полностью ощутить первые 60% (до 5 минут) звука и глубины видео каждого видео.",
+    "ja-JP": "無料版では、各ビデオのオーディオとビデオの奥行きの強化の最初の 60% (最大 5 分) を完全に体験できます。",
+    "de-DE": "Mit der kostenlosen Version können Sie die ersten 60 % (bis zu 5 Minuten) der Audio- und Videotiefenverbesserung jedes Videos vollständig erleben.",
+    "fr-FR": "La version gratuite vous permet de profiter pleinement des premiers 60 % (jusqu’à 5 minutes) de l’amélioration de la profondeur audio et vidéo de chaque vidéo.",
+    "ko-KR": "무료 버전을 사용하면 각 비디오의 오디오 및 비디오 심도 향상의 처음 60%(최대 5분)를 완전히 경험할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35694-35731)"],
+    "$id": 38846
+  },
+  "升级 Pro 后自动解锁整部视频深度增强，无需重头分析即可补齐剩余片段。": {
+    "en-US": "After upgrading to Pro, the depth enhancement of the entire video will be automatically unlocked, allowing you to complete the remaining clips without re-analyzing it.",
+    "es-ES": "Después de actualizar a Pro, la mejora de profundidad de todo el vídeo se desbloqueará automáticamente, lo que le permitirá completar los clips restantes sin volver a analizarlos.",
+    "ar-EG": "بعد الترقية إلى Pro، سيتم إلغاء قفل تحسين عمق الفيديو بأكمله تلقائيًا، مما يسمح لك بإكمال المقاطع المتبقية دون إعادة تحليلها.",
+    "pt-PT": "Após a atualização para o Pro, o aprimoramento de profundidade de todo o vídeo será desbloqueado automaticamente, permitindo que você conclua os clipes restantes sem analisá-los novamente.",
+    "ru-RU": "После обновления до версии Pro улучшение глубины всего видео будет автоматически разблокировано, что позволит вам завершить оставшиеся клипы без их повторного анализа.",
+    "ja-JP": "Pro にアップグレードすると、ビデオ全体の深度強調が自動的にロック解除され、再分析せずに残りのクリップを完成できるようになります。",
+    "de-DE": "Nach dem Upgrade auf Pro wird die Tiefenverbesserung des gesamten Videos automatisch freigeschaltet, sodass Sie die verbleibenden Clips ohne erneute Analyse fertigstellen können.",
+    "fr-FR": "Après la mise à niveau vers Pro, l'amélioration de la profondeur de l'ensemble de la vidéo sera automatiquement déverrouillée, vous permettant de terminer les clips restants sans les réanalyser.",
+    "ko-KR": "Pro로 업그레이드하면 전체 비디오의 심도 강화가 자동으로 잠금 해제되어 다시 분석하지 않고도 나머지 클립을 완성할 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(35827-35867)"],
+    "$id": 38847
+  },
+  "立即升级 Pro 解锁 →": {
+    "en-US": "Upgrade Pro now to unlock →",
+    "es-ES": "Actualice Pro ahora para desbloquear →",
+    "ar-EG": "ترقية برو الآن لفتح unlock",
+    "pt-PT": "Atualize o Pro agora para desbloquear o",
+    "ru-RU": "Обновите Pro прямо сейчас, чтобы разблокировать →",
+    "ja-JP": "プロを今すぐアップグレードしてロックを解除→",
+    "de-DE": "Upgrade Pro jetzt zum Entsperren →",
+    "fr-FR": "Mise à niveau Pro maintenant pour déverrouiller →",
+    "ko-KR": "이제 프로를 업그레이드하여 잠금을 해제하십시오.",
+    "$files": [
+      "src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36269-36286)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(36187-36204)"
+    ],
+    "$id": 41141,
+    "$reviewed": {
+      "ar-EG": "253c0853",
+      "de-DE": "2c278f28",
+      "en-US": "07191270",
+      "es-ES": "053d7008",
+      "fr-FR": "683d3684",
+      "ja-JP": "11b19d92",
+      "ko-KR": "fb6e9128",
+      "pt-PT": "f89c9ba6",
+      "ru-RU": "e3b6aa13"
+    }
+  },
+  "按子目录筛选（可选）": {
+    "en-US": "Filter by subdirectory (optional)",
+    "es-ES": "Filtrar por subdirectorio (opcional)",
+    "ar-EG": "التصفية حسب الدليل الفرعي (اختياري)",
+    "pt-PT": "Filtrar por subdiretório (opcional)",
+    "ru-RU": "Фильтровать по подкаталогу (необязательно)",
+    "ja-JP": "サブディレクトリによるフィルタリング (オプション)",
+    "de-DE": "Nach Unterverzeichnis filtern (optional)",
+    "fr-FR": "Filtrer par sous-répertoire (facultatif)",
+    "ko-KR": "하위 디렉터리로 필터링(선택 사항)",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36664-36678)"],
+    "$id": 38848
+  },
+  "视频时长范围": {
+    "en-US": "Video duration range",
+    "es-ES": "Rango de duración del vídeo",
+    "ar-EG": "نطاق مدة الفيديو",
+    "pt-PT": "Intervalo de duração do vídeo",
+    "ru-RU": "Диапазон продолжительности видео",
+    "ja-JP": "動画の長さの範囲",
+    "de-DE": "Bereich der Videodauer",
+    "fr-FR": "Plage de durée de la vidéo",
+    "ko-KR": "동영상 재생 시간 범위",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(36953-36963)"],
+    "$id": 38849
+  },
+  "5 分钟以内": {
+    "en-US": "Within 5 minutes",
+    "es-ES": "En 5 minutos",
+    "ar-EG": "في غضون 5 دقائق",
+    "pt-PT": "Dentro de 5 minutos",
+    "ru-RU": "В течение 5 минут",
+    "ja-JP": "5分以内",
+    "de-DE": "Innerhalb von 5 Minuten",
+    "fr-FR": "Dans les 5 minutes",
+    "ko-KR": "5분 이내",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37297-37307)"],
+    "$id": 38850
+  },
+  "10 分钟以内（默认）": {
+    "en-US": "Within 10 minutes (default)",
+    "es-ES": "Dentro de 10 minutos (predeterminado)",
+    "ar-EG": "خلال 10 دقائق (افتراضي)",
+    "pt-PT": "Dentro de 10 minutos (padrão)",
+    "ru-RU": "В течение 10 минут (по умолчанию)",
+    "ja-JP": "10分以内（デフォルト）",
+    "de-DE": "Innerhalb von 10 Minuten (Standard)",
+    "fr-FR": "Dans les 10 minutes (par défaut)",
+    "ko-KR": "10분 이내(기본값)",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37352-37367)"],
+    "$id": 38851
+  },
+  "30 分钟以内": {
+    "en-US": "Within 30 minutes",
+    "es-ES": "En 30 minutos",
+    "ar-EG": "في غضون 30 دقيقة",
+    "pt-PT": "Dentro de 30 minutos",
+    "ru-RU": "В течение 30 минут",
+    "ja-JP": "30分以内",
+    "de-DE": "Innerhalb von 30 Minuten",
+    "fr-FR": "Dans les 30 minutes",
+    "ko-KR": "30분 이내",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37413-37424)"],
+    "$id": 38852
+  },
+  "不限时长": {
+    "en-US": "No time limit",
+    "es-ES": "Sin límite de tiempo",
+    "ar-EG": "لا يوجد حد زمني",
+    "pt-PT": "Sem limite de tempo",
+    "ru-RU": "Нет ограничения по времени",
+    "ja-JP": "時間制限なし",
+    "de-DE": "Keine zeitliche Begrenzung",
+    "fr-FR": "Aucune limite de temps",
+    "ko-KR": "시간 제한 없음",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(37471-37479)"],
+    "$id": 38853
+  },
+  "按音画氛围筛选": {
+    "en-US": "Filter by audio and video atmosphere",
+    "es-ES": "Filtrar por atmósfera de audio y vídeo.",
+    "ar-EG": "تصفية حسب جو الصوت والفيديو",
+    "pt-PT": "Filtrar por atmosfera de áudio e vídeo",
+    "ru-RU": "Фильтровать по аудио и видео атмосфере",
+    "ja-JP": "オーディオとビデオの雰囲気によるフィルター",
+    "de-DE": "Filtern Sie nach Audio- und Videoatmosphäre",
+    "fr-FR": "Filtrer par ambiance audio et vidéo",
+    "ko-KR": "오디오 및 비디오 분위기로 필터링",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38044-38055)"],
+    "$id": 38854
+  },
+  "当前筛选条件下暂无待增强视频。": {
+    "en-US": "There are no videos to be enhanced under the current filter conditions.",
+    "es-ES": "No hay videos para mejorar bajo las condiciones de filtro actuales.",
+    "ar-EG": "لا توجد مقاطع فيديو يمكن تحسينها في ظل ظروف التصفية الحالية.",
+    "pt-PT": "Não há vídeos a serem aprimorados nas atuais condições de filtro.",
+    "ru-RU": "Нет видео, которые можно было бы улучшить в соответствии с текущими условиями фильтра.",
+    "ja-JP": "現在のフィルター条件では強化するビデオはありません。",
+    "de-DE": "Unter den aktuellen Filterbedingungen sind keine Videos vorhanden, die verbessert werden könnten.",
+    "fr-FR": "Aucune vidéo ne doit être améliorée dans les conditions de filtrage actuelles.",
+    "ko-KR": "현재 필터 조건에서는 개선할 비디오가 없습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38425-38444)"],
+    "$id": 38855
+  },
+  "可调整时长范围或子目录筛选条件查看更多视频。": {
+    "en-US": "You can adjust the duration range or subcategory filters to view more videos.",
+    "es-ES": "Puede ajustar el rango de duración o los filtros de subcategoría para ver más videos.",
+    "ar-EG": "يمكنك ضبط نطاق المدة أو مرشحات الفئات الفرعية لعرض المزيد من مقاطع الفيديو.",
+    "pt-PT": "Você pode ajustar o intervalo de duração ou filtros de subcategoria para visualizar mais vídeos.",
+    "ru-RU": "Вы можете настроить диапазон продолжительности или фильтры подкатегорий, чтобы просмотреть больше видео.",
+    "ja-JP": "再生時間の範囲やサブカテゴリ フィルターを調整して、より多くのビデオを表示できます。",
+    "de-DE": "Sie können den Dauerbereich oder die Unterkategoriefilter anpassen, um mehr Videos anzuzeigen.",
+    "fr-FR": "Vous pouvez ajuster la plage de durée ou les filtres de sous-catégorie pour afficher plus de vidéos.",
+    "ko-KR": "기간 범위 또는 하위 카테고리 필터를 조정하여 더 많은 동영상을 볼 수 있습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(38469-38495)"],
+    "$id": 38856
+  },
+  "增强中": {
+    "en-US": "Enhanced",
+    "es-ES": "Mejorado",
+    "ar-EG": "معزز",
+    "pt-PT": "Aprimorado",
+    "ru-RU": "Улучшенный",
+    "ja-JP": "強化された",
+    "de-DE": "Erweitert",
+    "fr-FR": "Amélioré",
+    "ko-KR": "향상된",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40486-40493)"],
+    "$id": 38857
+  },
+  "已完成音画索引": {
+    "en-US": "Audio and video index completed",
+    "es-ES": "Índice de audio y vídeo completado.",
+    "ar-EG": "تم الانتهاء من فهرس الصوت والفيديو",
+    "pt-PT": "Índice de áudio e vídeo concluído",
+    "ru-RU": "Индекс аудио и видео завершен",
+    "ja-JP": "オーディオとビデオのインデックスが完成しました",
+    "de-DE": "Audio- und Videoindex fertiggestellt",
+    "fr-FR": "Index audio et vidéo terminé",
+    "ko-KR": "오디오 및 비디오 색인 완료됨",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(40805-40816)"],
+    "$id": 38858
+  },
+  "超出体验范围部分暂未建立深度索引": {
+    "en-US": "The parts beyond the experience scope have not been indexed in depth yet.",
+    "es-ES": "Las partes más allá del alcance de la experiencia aún no se han indexado en profundidad.",
+    "ar-EG": "لم يتم فهرسة الأجزاء التي تقع خارج نطاق الخبرة بعمق بعد.",
+    "pt-PT": "As partes além do escopo da experiência ainda não foram indexadas em profundidade.",
+    "ru-RU": "Части, выходящие за рамки опыта, еще не были подробно проиндексированы.",
+    "ja-JP": "エクスペリエンスの範囲を超えた部分はまだ詳細にインデックス化されていません。",
+    "de-DE": "Die Teile, die über den Erfahrungsbereich hinausgehen, wurden noch nicht ausführlich indiziert.",
+    "fr-FR": "Les parties dépassant le cadre de l'expérience n'ont pas encore été indexées en profondeur.",
+    "ko-KR": "경험 범위를 벗어나는 부분은 아직 심층적으로 색인화되지 않았습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(41055-41075)"],
+    "$id": 38859
+  },
+  "未检测到有效音轨，已跳过音频分析": {
+    "en-US": "No valid audio track detected, audio analysis skipped",
+    "es-ES": "No se detectó ninguna pista de audio válida, se omitió el análisis de audio",
+    "ar-EG": "لم يتم اكتشاف مسار صوتي صالح، وتم تخطي تحليل الصوت",
+    "pt-PT": "Nenhuma faixa de áudio válida detectada, análise de áudio ignorada",
+    "ru-RU": "Не обнаружена действующая звуковая дорожка, анализ звука пропущен",
+    "ja-JP": "有効なオーディオ トラックが検出されませんでした。オーディオ分析はスキップされました。",
+    "de-DE": "Keine gültige Audiospur erkannt, Audioanalyse übersprungen",
+    "fr-FR": "Aucune piste audio valide détectée, analyse audio ignorée",
+    "ko-KR": "유효한 오디오 트랙이 감지되지 않았습니다. 오디오 분석을 건너뛰었습니다.",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(41413-41433)"],
+    "$id": 38860
+  },
+  "跳转至 {time}": {
+    "en-US": "Jump to {time}",
+    "es-ES": "Saltar a {time}",
+    "ar-EG": "انتقل إلى {time}",
+    "pt-PT": "Ir para {time}",
+    "ru-RU": "Перейти к {time}",
+    "ja-JP": "{time} にジャンプ",
+    "de-DE": "Springe zu {time}",
+    "fr-FR": "Aller à {time}",
+    "ko-KR": "{time}로 이동",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(42075-42089)"],
+    "$id": 38861
+  },
+  "👑 解锁整片增强": {
+    "en-US": "👑 Unlock the entire patch of enhancements",
+    "es-ES": "👑 Desbloquea todo el parche de mejoras",
+    "ar-EG": "👑 فتح تصحيح التحسينات بالكامل",
+    "pt-PT": "👑 Desbloqueie todo o patch de melhorias",
+    "ru-RU": "👑 Разблокируйте весь патч улучшений",
+    "ja-JP": "👑 強化パッチ全体のロックを解除する",
+    "de-DE": "👑 Schalten Sie den gesamten Patch mit Verbesserungen frei",
+    "fr-FR": "👑 Débloquez l'intégralité du patch d'améliorations",
+    "ko-KR": "😘 향상된 기능의 전체 패치를 잠금 해제하세요",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(42561-42574)"],
+    "$id": 38862
+  },
+  "置顶优先": {
+    "en-US": "Top priority",
+    "es-ES": "Máxima prioridad",
+    "ar-EG": "الأولوية القصوى",
+    "pt-PT": "Prioridade máxima",
+    "ru-RU": "Высший приоритет",
+    "ja-JP": "最優先事項",
+    "de-DE": "Oberste Priorität",
+    "fr-FR": "Priorité absolue",
+    "ko-KR": "최우선",
+    "$files": ["src/renderer/components/settings/workspace/AvEnhancePanel.tsx(42941-42949)"],
+    "$id": 38863
   },
   "选择分析模式": {
     "en-US": "Select Analysis Mode",
@@ -21801,7 +23143,7 @@
     "fr-FR": "Identification de la sécurité du contenu",
     "ko-KR": "콘텐츠 보안 식별",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4839-4849)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4915-4925)",
       "src/renderer/components/settings/workspace/WorkspacePluginsTab.tsx(13597-13607)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3506-3516)"
     ],
@@ -26558,7 +27900,7 @@
     "fr-FR": "Long clip de suivi vidéo",
     "ko-KR": "긴 비디오 후속 클립",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3497-3508)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3573-3584)"
     ],
     "$id": 32708,
     "$reviewed": {
@@ -26584,7 +27926,7 @@
     "fr-FR": "Analyse approfondie de l'image",
     "ko-KR": "심층 사진 분석",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3797-3807)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3873-3883)"
     ],
     "$id": 32709,
     "$reviewed": {
@@ -26610,7 +27952,7 @@
     "fr-FR": "Amélioration de la précision de la reconnaissance de texte",
     "ko-KR": "텍스트 인식 정확도 업그레이드",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(3989-4001)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4065-4077)"
     ],
     "$id": 32710,
     "$reviewed": {
@@ -26636,7 +27978,7 @@
     "fr-FR": "Couverture de la page d'accueil du document",
     "ko-KR": "문서 홈페이지 커버",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4087-4097)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4163-4173)"
     ],
     "$id": 39833,
     "$reviewed": {
@@ -26662,7 +28004,7 @@
     "fr-FR": "Miniature",
     "ko-KR": "썸네일",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4180-4187)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4256-4263)"
     ],
     "$id": 39834,
     "$reviewed": {
@@ -26688,7 +28030,7 @@
     "fr-FR": "Extraction du corps du document",
     "ko-KR": "문서 본문 추출",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4281-4291)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4357-4367)"
     ],
     "$id": 39836,
     "$reviewed": {
@@ -26714,7 +28056,7 @@
     "fr-FR": "Parole au texte",
     "ko-KR": "텍스트 음성 변환",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4385-4394)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4461-4470)"
     ],
     "$id": 39835,
     "$reviewed": {
@@ -26740,7 +28082,7 @@
     "fr-FR": "Index du contenu",
     "ko-KR": "콘텐츠 인덱스",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4526-4534)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4602-4610)"
     ],
     "$id": 32711,
     "$reviewed": {
@@ -26766,7 +28108,7 @@
     "fr-FR": "Mise à niveau de la version de l'index",
     "ko-KR": "인덱스 버전 업그레이드",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4633-4643)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4709-4719)"
     ],
     "$id": 32712,
     "$reviewed": {
@@ -26792,7 +28134,7 @@
     "fr-FR": "Reconnaissance du contenu de l'écran",
     "ko-KR": "화면 콘텐츠 인식",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4735-4745)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4811-4821)"
     ],
     "$id": 32713,
     "$reviewed": {
@@ -26818,7 +28160,7 @@
     "fr-FR": "Achèvement du contenu",
     "ko-KR": "콘텐츠 완성",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4896-4904)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(4972-4980)"
     ],
     "$id": 39837,
     "$reviewed": {
@@ -26844,7 +28186,7 @@
     "fr-FR": "En cours d'achèvement",
     "ko-KR": "완료 중",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(7918-7925)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(7994-8001)"
     ],
     "$id": 39861,
     "$reviewed": {
@@ -26870,7 +28212,7 @@
     "fr-FR": "Une partie du fragment a échoué",
     "ko-KR": "조각의 일부가 실패했습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8173-8183)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8249-8259)"
     ],
     "$id": 39862,
     "$reviewed": {
@@ -26896,8 +28238,8 @@
     "fr-FR": "En attente d'achèvement inactif",
     "ko-KR": "유휴 완료 대기 중",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22309-22319)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8388-8398)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22955-22965)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8464-8474)"
     ],
     "$id": 39848,
     "$reviewed": {
@@ -26923,7 +28265,7 @@
     "fr-FR": "Secondes analysées {done} / cibles {target} (total {total} secondes)",
     "ko-KR": "분석{done}/목표{target}초(총{total}초)",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8676-8719)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8752-8795)"
     ],
     "$id": 32801,
     "$reviewed": {
@@ -26949,7 +28291,7 @@
     "fr-FR": "Minutes analysées {done} / cibles {target} (total {total} minutes)",
     "ko-KR": "분석{done}/목표{target}분(총{total}분)",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(8933-8978)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(9009-9054)"
     ],
     "$id": 39863,
     "$reviewed": {
@@ -26975,7 +28317,7 @@
     "fr-FR": "La partie excédentaire n'est pas indexée et ne peut pas être récupérée",
     "ko-KR": "초과 부분은 인덱싱되지 않으며 검색할 수 없습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(9318-9335)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(9394-9411)"
     ],
     "$id": 41078,
     "$reviewed": {
@@ -27001,7 +28343,7 @@
     "fr-FR": "Unlock Déverrouillez l'intégralité de l'analyse",
     "ko-KR": "전체 분석 조각을 잠금 해제하십시오.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(9900-9913)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(9976-9989)"
     ],
     "$id": 41079,
     "$reviewed": {
@@ -27027,7 +28369,7 @@
     "fr-FR": "Complétez d'abord ce fichier",
     "ko-KR": "이 파일을 먼저 완료하십시오",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(10239-10250)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(10315-10326)"
     ],
     "$id": 39864,
     "$reviewed": {
@@ -27053,7 +28395,7 @@
     "fr-FR": "N'est plus complet",
     "ko-KR": "더 이상 완료되지 않음",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(10692-10700)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(10768-10776)"
     ],
     "$id": 40901,
     "$reviewed": {
@@ -27079,7 +28421,7 @@
     "fr-FR": "Terminez immédiatement",
     "ko-KR": "즉시 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(13150-13158)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(13226-13234)"
     ],
     "$id": 39869,
     "$reviewed": {
@@ -27105,7 +28447,7 @@
     "fr-FR": "La complétion inactive en arrière-plan a été restaurée",
     "ko-KR": "백그라운드 유휴 완료가 복원되었습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(15981-15994)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16306-16319)"
     ],
     "$id": 39838,
     "$reviewed": {
@@ -27131,7 +28473,7 @@
     "fr-FR": "L'achèvement de la vidéo en arrière-plan a été suspendu",
     "ko-KR": "배경 비디오 완성이 일시 중지되었습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16066-16079)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16391-16404)"
     ],
     "$id": 39839,
     "$reviewed": {
@@ -27157,7 +28499,7 @@
     "fr-FR": "{count} Les fragments ayant échoué ont été réinitialisés et la complétion a commencé",
     "ko-KR": "{count}실패한 조각이 재설정되고 다시 완료가 시작되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16401-16429)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16726-16754)"
     ],
     "$id": 39840,
     "$reviewed": {
@@ -27183,7 +28525,7 @@
     "fr-FR": "A été défini sur achèvement prioritaire",
     "ko-KR": "우선 순위 완료로 설정되었습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(16757-16768)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(17082-17093)"
     ],
     "$id": 39841,
     "$reviewed": {
@@ -27209,7 +28551,7 @@
     "fr-FR": "Les fichiers {count} ont été ajoutés à la file d'attente d'analyse pour compléter le contenu",
     "ko-KR": "{count}파일을 분석 큐에 추가하여 콘텐츠를 완성했습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(17229-17257)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(17554-17582)"
     ],
     "$id": 39842,
     "$reviewed": {
@@ -27235,7 +28577,7 @@
     "fr-FR": "La liste à remplir a été effacée",
     "ko-KR": "채워질 목록이 지워졌습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(18156-18167)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(18481-18492)"
     ],
     "$id": 40897,
     "$reviewed": {
@@ -27261,7 +28603,7 @@
     "fr-FR": "Impossible d'effacer la liste en attente",
     "ko-KR": "보류 중인 목록을 지우지 못했습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(18391-18403)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(18716-18728)"
     ],
     "$id": 40898,
     "$reviewed": {
@@ -27287,7 +28629,7 @@
     "fr-FR": "Atelier de complétion automatique inactif",
     "ko-KR": "유휴 자동 완성 작업대",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21292-21305)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21938-21951)"
     ],
     "$id": 39844,
     "$reviewed": {
@@ -27313,7 +28655,7 @@
     "fr-FR": "Compléter en arrière-plan",
     "ko-KR": "백그라운드에서 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21555-21565)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22201-22211)"
     ],
     "$id": 39847,
     "$reviewed": {
@@ -27339,7 +28681,7 @@
     "fr-FR": "De nouveaux fichiers sont en cours d'analyse et la complétion en arrière-plan cède automatiquement la priorité.",
     "ko-KR": "새 파일을 분석 중이므로 백그라운드 보완이 자동으로 양보합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21781-21802)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22427-22448)"
     ],
     "$id": 37502,
     "$reviewed": {
@@ -27365,7 +28707,7 @@
     "fr-FR": "Le composant de reconnaissance visuelle n'est pas encore prêt et la complétion en arrière-plan a été suspendue.",
     "ko-KR": "화면 인식 구성 요소가 아직 준비되지 않아 백그라운드 보완이 일시 중지되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(21984-22006)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22630-22652)"
     ],
     "$id": 37503,
     "$reviewed": {
@@ -27391,7 +28733,7 @@
     "fr-FR": "L'achèvement en arrière-plan a été manuellement suspendu",
     "ko-KR": "백그라운드 완료가 수동으로 일시중지되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22159-22172)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22805-22818)"
     ],
     "$id": 37504,
     "$reviewed": {
@@ -27417,7 +28759,7 @@
     "fr-FR": "Aucune vidéo à inventer",
     "ko-KR": "만들 비디오 없음",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22323-22333)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22969-22979)"
     ],
     "$id": 39849,
     "$reviewed": {
@@ -27443,8 +28785,8 @@
     "fr-FR": "Compléter automatiquement segment par segment lorsqu'il est inactif; pause automatique pour faire place lors de l'importation de nouveaux fichiers",
     "ko-KR": "유휴 상태 일 때 세그먼트별로 자동으로 세그먼트 완료;새 파일을 가져올 때 자동으로 일시 중지됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22494-22520)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(22544-22570)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23140-23166)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23190-23216)"
     ],
     "$id": 41065,
     "$reviewed": {
@@ -27459,32 +28801,36 @@
       "ru-RU": "17e9d247"
     }
   },
-  "长视频深度分析": {
-    "en-US": "Long video in-depth analysis",
-    "es-ES": "Análisis en profundidad de video largo",
-    "ar-EG": "فيديو طويل تحليل متعمق",
-    "pt-PT": "Vídeo longo análise aprofundada",
-    "ru-RU": "Подробный анализ длинного видео",
-    "ja-JP": "長いビデオの詳細な分析",
-    "de-DE": "Lange Video-Tiefenanalyse",
-    "fr-FR": "Longue analyse vidéo approfondie",
-    "ko-KR": "긴 비디오 심층 분석",
+  "长视频分段补全": {
+    "en-US": "Long video segment completion",
+    "es-ES": "Finalización de segmentos de vídeo largos",
+    "ar-EG": "إكمال مقطع الفيديو الطويل",
+    "pt-PT": "Conclusão de segmento de vídeo longo",
+    "ru-RU": "Завершение длинного видеосегмента",
+    "ja-JP": "長いビデオセグメントの完了",
+    "de-DE": "Fertigstellung eines langen Videosegments",
+    "fr-FR": "Achèvement d'un long segment vidéo",
+    "ko-KR": "긴 비디오 세그먼트 완성",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23824-23835)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(23980-23991)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24537-24548)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24687-24698)"
     ],
-    "$id": 41066,
-    "$reviewed": {
-      "ar-EG": "07a0fe8c",
-      "de-DE": "221c1ba1",
-      "en-US": "2a83d067",
-      "es-ES": "b543916f",
-      "fr-FR": "a1cc1957",
-      "ja-JP": "f4a9e13d",
-      "ko-KR": "1e13a434",
-      "pt-PT": "30f9c886",
-      "ru-RU": "a7b8be6a"
-    }
+    "$id": 38864
+  },
+  "分段补全": {
+    "en-US": "Segment completion",
+    "es-ES": "Finalización del segmento",
+    "ar-EG": "استكمال الجزء",
+    "pt-PT": "Conclusão do segmento",
+    "ru-RU": "завершение сегмента",
+    "ja-JP": "セグメントの完了",
+    "de-DE": "Segmentabschluss",
+    "fr-FR": "Achèvement du segment",
+    "ko-KR": "세그먼트 완료",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25013-25021)"
+    ],
+    "$id": 38865
   },
   "部视频": {
     "en-US": "Video",
@@ -27497,7 +28843,7 @@
     "fr-FR": "Une partie de la vidéo",
     "ko-KR": "비디오의 일부",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(24680-24687)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25441-25448)"
     ],
     "$id": 41067,
     "$reviewed": {
@@ -27523,7 +28869,7 @@
     "fr-FR": "Secondes à recharger",
     "ko-KR": "보충 할 초",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25106-25113)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25853-25860)"
     ],
     "$id": 32796,
     "$reviewed": {
@@ -27549,7 +28895,7 @@
     "fr-FR": "Minutes à reconstituer",
     "ko-KR": "보충 할 분",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25117-25125)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25864-25872)"
     ],
     "$id": 41068,
     "$reviewed": {
@@ -27575,8 +28921,8 @@
     "fr-FR": "Découpez automatiquement paragraphe par paragraphe pour établir une ligne de texte intégral et un index d'image",
     "ko-KR": "단락별로 단락을 자동으로 슬라이스하여 전체 텍스트 줄 및 그림 인덱스를 설정합니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25338-25359)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(25395-25416)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26073-26094)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26126-26147)"
     ],
     "$id": 41069,
     "$reviewed": {
@@ -27602,8 +28948,8 @@
     "fr-FR": "Autres documents à compléter",
     "ko-KR": "기타 완료해야 할 서류",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26337-26348)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26493-26504)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27089-27100)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27239-27250)"
     ],
     "$id": 41070,
     "$reviewed": {
@@ -27629,8 +28975,8 @@
     "fr-FR": "Capacité à récupérer",
     "ko-KR": "회복 능력",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26585-26593)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(26834-26842)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27325-27333)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27568-27576)"
     ],
     "$id": 41071,
     "$reviewed": {
@@ -27656,7 +29002,7 @@
     "fr-FR": "Écart de capacité d'article",
     "ko-KR": "품목 수용량 간격",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27617-27626)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28323-28332)"
     ],
     "$id": 41072,
     "$reviewed": {
@@ -27682,8 +29028,8 @@
     "fr-FR": "Lacunes dans le corps du document, le texte OCR ou la transcription vocale",
     "ko-KR": "문서 본문,원문 텍스트 또는 음성 전사의 간격",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27820-27841)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(27877-27898)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28516-28537)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28569-28590)"
     ],
     "$id": 41073,
     "$reviewed": {
@@ -27698,6 +29044,83 @@
       "ru-RU": "91797b34"
     }
   },
+  "影音深度增强": {
+    "en-US": "Audio and video depth enhancement",
+    "es-ES": "Mejora de la profundidad de audio y vídeo",
+    "ar-EG": "تحسين عمق الصوت والفيديو",
+    "pt-PT": "Aprimoramento de profundidade de áudio e vídeo",
+    "ru-RU": "Улучшение глубины звука и видео",
+    "ja-JP": "オーディオとビデオの奥行きの強化",
+    "de-DE": "Verbesserung der Audio- und Videotiefe",
+    "fr-FR": "Amélioration de la profondeur audio et vidéo",
+    "ko-KR": "오디오 및 비디오 깊이 향상",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29558-29568)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29706-29716)"
+    ],
+    "$id": 38866
+  },
+  "部待增强": {
+    "en-US": "Department to be enhanced",
+    "es-ES": "Departamento a mejorar",
+    "ar-EG": "القسم المراد تعزيزه",
+    "pt-PT": "Departamento será aprimorado",
+    "ru-RU": "Отделение, которое нужно усилить",
+    "ja-JP": "強化する部門",
+    "de-DE": "Abteilung soll erweitert werden",
+    "fr-FR": "Un département à valoriser",
+    "ko-KR": "강화할 부서",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30480-30488)"
+    ],
+    "$id": 38867
+  },
+  "秒待增强": {
+    "en-US": "Waiting for enhancement in seconds",
+    "es-ES": "Esperando mejora en segundos",
+    "ar-EG": "في انتظار التحسين في ثوان",
+    "pt-PT": "Aguardando aprimoramento em segundos",
+    "ru-RU": "Ожидание улучшения в считанные секунды",
+    "ja-JP": "数秒以内に強化を待機中",
+    "de-DE": "Warten auf eine Verbesserung in Sekundenschnelle",
+    "fr-FR": "En attente d'amélioration en quelques secondes",
+    "ko-KR": "몇 초 안에 개선을 기다리는 중",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30877-30885)"
+    ],
+    "$id": 38868
+  },
+  "分钟待增强": {
+    "en-US": "Minutes to be enhanced",
+    "es-ES": "Minutos a mejorar",
+    "ar-EG": "دقائق ليتم تعزيزها",
+    "pt-PT": "Minutos para ser aprimorado",
+    "ru-RU": "минут на доработку",
+    "ja-JP": "強化されるべき分",
+    "de-DE": "Minuten verbessert werden",
+    "fr-FR": "Minutes à enrichir",
+    "ko-KR": "개선할 시간(분)",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30889-30898)"
+    ],
+    "$id": 38869
+  },
+  "音画联合语义检索与原生视频深度理解": {
+    "en-US": "Joint semantic retrieval of audio and video and in-depth understanding of native videos",
+    "es-ES": "Recuperación semántica conjunta de audio y video y comprensión profunda de videos nativos.",
+    "ar-EG": "الاسترجاع الدلالي المشترك للصوت والفيديو والفهم المتعمق لمقاطع الفيديو الأصلية",
+    "pt-PT": "Recuperação semântica conjunta de áudio e vídeo e compreensão aprofundada de vídeos nativos",
+    "ru-RU": "Совместный семантический поиск аудио и видео и углубленное понимание нативного видео.",
+    "ja-JP": "オーディオとビデオの共同セマンティック検索とネイティブビデオの深い理解",
+    "de-DE": "Gemeinsamer semantischer Abruf von Audio und Video und vertieftes Verständnis nativer Videos",
+    "fr-FR": "Récupération sémantique conjointe de l'audio et de la vidéo et compréhension approfondie des vidéos natives",
+    "ko-KR": "오디오와 비디오의 공동 의미 검색 및 네이티브 비디오에 대한 심층적 이해",
+    "$files": [
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31099-31120)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31152-31173)"
+    ],
+    "$id": 38870
+  },
   "待补全长视频清单": {
     "en-US": "Full-length video list to be supplemented",
     "es-ES": "Lista de videos completos a componer",
@@ -27709,7 +29132,7 @@
     "fr-FR": "Liste des vidéos intégrales à réaliser",
     "ko-KR": "구성될 전체 길이의 비디오 목록",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28841-28853)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32110-32122)"
     ],
     "$id": 41074,
     "$reviewed": {
@@ -27735,7 +29158,7 @@
     "fr-FR": "Prise en charge de l'achèvement prioritaire d'une seule vidéo ou de la nouvelle tentative en un clic des clips ayant échoué",
     "ko-KR": "단일 비디오의 우선 순위 완료 또는 실패한 클립의 원 클릭 재시도 지원",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(28983-29007)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32252-32276)"
     ],
     "$id": 32797,
     "$reviewed": {
@@ -27761,7 +29184,7 @@
     "fr-FR": "Upgrade Mise à niveau Pro pour terminer immédiatement",
     "ko-KR": "업그레이드 프로는 즉시 완료 할 수 있습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29527-29545)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32796-32814)"
     ],
     "$id": 41076,
     "$reviewed": {
@@ -27787,7 +29210,7 @@
     "fr-FR": "Terminez toutes les longues vidéos immédiatement",
     "ko-KR": "모든 긴 비디오를 즉시 완료하십시오",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29965-29978)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33234-33247)"
     ],
     "$id": 41077,
     "$reviewed": {
@@ -27813,7 +29236,7 @@
     "fr-FR": "Suspendre l'achèvement de l'arrière-plan",
     "ko-KR": "배경 완료 일시 중지",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(29982-29992)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33251-33261)"
     ],
     "$id": 39852,
     "$reviewed": {
@@ -27839,7 +29262,7 @@
     "fr-FR": "Réessayez tous les fragments ayant échoué",
     "ko-KR": "실패한 모든 조각을 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30414-30426)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33683-33695)"
     ],
     "$id": 39853,
     "$reviewed": {
@@ -27865,8 +29288,8 @@
     "fr-FR": "Effacer la liste à remplir",
     "ko-KR": "채울 목록 지우기",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(30794-30804)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(36189-36199)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34063-34073)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(39458-39468)"
     ],
     "$id": 40899,
     "$reviewed": {
@@ -27892,7 +29315,7 @@
     "fr-FR": "La version gratuite a terminé l'analyse de l'écran et la récupération des premiers 60% (jusqu'à 5 minutes) de chaque vidéo pour vous",
     "ko-KR": "무료 버전은 당신을 위해 각 비디오의 첫 번째 60%(최대 5 분)의 화면 분석 및 검색을 완료했습니다",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(31811-31849)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35080-35118)"
     ],
     "$id": 32798,
     "$reviewed": {
@@ -27918,7 +29341,7 @@
     "fr-FR": "Upgrading Pro peut remplir automatiquement les {seconds} secondes restantes de l'écran (pas besoin de réanalyser) et prend en charge la récupération de second niveau de n'importe quel écran du film entier.",
     "ko-KR": "업그레이드 프로는 자동으로 화면(다시 분석 할 필요가 없습니다)의 나머지{seconds}초를 채울 수 있으며,전체 필름의 모든 화면의 두 번째 수준의 검색을 지원합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32034-32121)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35303-35390)"
     ],
     "$id": 32799,
     "$reviewed": {
@@ -27944,7 +29367,7 @@
     "fr-FR": "La mise à niveau Pro peut remplir automatiquement les {minutes} minutes restantes du plein écran (pas besoin de réanalyser), et prend en charge jusqu'à 3 heures de la vidéo entière pour trouver n'importe quelle image.",
     "ko-KR": "업그레이드 프로는 자동으로 전체 화면(다시 분석 할 필요가 없습니다)의 나머지{minutes}분을 채울 수 있으며,어떤 사진을 찾기 위해 전체 비디오의 3 시간까지 지원합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32250-32347)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35519-35616)"
     ],
     "$id": 32800,
     "$reviewed": {
@@ -27959,32 +29382,6 @@
       "ru-RU": "15a0feac"
     }
   },
-  "立即升级 Pro 解锁 →": {
-    "en-US": "Upgrade Pro now to unlock →",
-    "es-ES": "Actualice Pro ahora para desbloquear →",
-    "ar-EG": "ترقية برو الآن لفتح unlock",
-    "pt-PT": "Atualize o Pro agora para desbloquear o",
-    "ru-RU": "Обновите Pro прямо сейчас, чтобы разблокировать →",
-    "ja-JP": "プロを今すぐアップグレードしてロックを解除→",
-    "de-DE": "Upgrade Pro jetzt zum Entsperren →",
-    "fr-FR": "Mise à niveau Pro maintenant pour déverrouiller →",
-    "ko-KR": "이제 프로를 업그레이드하여 잠금을 해제하십시오.",
-    "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32918-32935)"
-    ],
-    "$id": 41141,
-    "$reviewed": {
-      "ar-EG": "253c0853",
-      "de-DE": "2c278f28",
-      "en-US": "07191270",
-      "es-ES": "053d7008",
-      "fr-FR": "683d3684",
-      "ja-JP": "11b19d92",
-      "ko-KR": "fb6e9128",
-      "pt-PT": "f89c9ba6",
-      "ru-RU": "e3b6aa13"
-    }
-  },
   "当前目录暂无待续跑的长视频片段。": {
     "en-US": "There are no long video clips to be continued in the current directory.",
     "es-ES": "No hay videoclips largos que continúen en el directorio actual.",
@@ -27996,7 +29393,7 @@
     "fr-FR": "Il n'y a pas de longs clips vidéo à poursuivre dans le répertoire actuel.",
     "ko-KR": "현재 디렉토리에 계속 될 긴 비디오 클립이 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34050-34070)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37319-37339)"
     ],
     "$id": 40902,
     "$reviewed": {
@@ -28022,7 +29419,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film seront automatiquement mises en file d'attente ici pour être remplies.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진은 자동으로 여기에 대기하여 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34181-34215)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37450-37484)"
     ],
     "$id": 32802,
     "$reviewed": {
@@ -28048,7 +29445,7 @@
     "fr-FR": "Autres documents à compléter (récupération de capacité)",
     "ko-KR": "보충해야 할 기타 서류(능력 회복)",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35148-35165)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38417-38434)"
     ],
     "$id": 39865,
     "$reviewed": {
@@ -28074,7 +29471,7 @@
     "fr-FR": "Après avoir terminé la reconnaissance du texte de l'image, la couverture du document ou la synthèse vocale, les étiquettes et les descriptions seront automatiquement réorganisées.",
     "ko-KR": "그림 텍스트 인식,문서 표지 또는 음성 텍스트 변환을 완료하면 레이블과 설명이 자동으로 재구성됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35311-35349)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38580-38618)"
     ],
     "$id": 39866,
     "$reviewed": {
@@ -28100,7 +29497,7 @@
     "fr-FR": "Complétez tout immédiatement",
     "ko-KR": "즉시 모두 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35858-35868)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(39127-39137)"
     ],
     "$id": 39867,
     "$reviewed": {
@@ -28126,7 +29523,7 @@
     "fr-FR": "Il n'y a pas de fichiers à restaurer dans d'autres environnements ou de texte/OCR/transcription manquant dans le répertoire actuel.",
     "ko-KR": "다른 환경에서 복원 할 파일이 없거나 현재 디렉토리에 텍스트/오커/전사가 누락되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37308-37342)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(40577-40611)"
     ],
     "$id": 40904,
     "$reviewed": {
@@ -28152,7 +29549,7 @@
     "fr-FR": "Si une lacune est détectée après la restauration de l'environnement (par exemple, terminer le modèle, installer des composants dépendants), elle sera automatiquement répertoriée ici pour une complétion en un clic.",
     "ko-KR": "환경이 복원된 후(모델 완료,종속 구성 요소 설치 등)간격이 발견되면 한 번의 클릭으로 완료하기 위해 여기에 자동으로 나열됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37453-37517)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(40722-40786)"
     ],
     "$id": 40905,
     "$reviewed": {
@@ -28178,7 +29575,7 @@
     "fr-FR": "Tous les documents du catalogue actuel ont été analysés selon les normes établies, et il n'y a aucun document à compléter.",
     "ko-KR": "현재 카탈로그의 모든 문서는 설정된 표준에 따라 분석되었으며 보충 할 문서가 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37959-37991)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(41955-41987)"
     ],
     "$id": 39870,
     "$reviewed": {
@@ -28204,7 +29601,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film apparaîtront automatiquement ici et seront remplies lorsqu'elles seront libres.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진이 자동으로 여기에 표시되고 무료일 때 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38080-38118)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(42076-42114)"
     ],
     "$id": 32803,
     "$reviewed": {

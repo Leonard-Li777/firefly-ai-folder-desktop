@@ -1,28 +1,19 @@
 {
   "nextVersion": {
-    "version": "4.1.2",
+    "version": "4.1.0",
     "releaseNotes": [
-      "[KI-Engine-Umbau] Integrierte Basis-KI-Engine sofort einsatzbereit, optional erweiterbar durch Firefly- oder Cloud-KI-Engines nach Bedarf.",
-      "[Computerfreundlich mit geringer Konfiguration] Rekonstruieren Sie eine Hochgeschwindigkeits-KI-Architektur basierend auf CPU-Inferenz und laufen Sie reibungslos auf Geräten mit geringem Speicher und ohne unabhängige Grafikkarten",
-      "[Eigenständige Firefly AI Engine] Läuft unabhängig von der Hauptanwendung und stellt Drittanbieter-Apps KI-Funktionen bereit.",
-      "[Semantische Multimedia-Suche] Bilder, Audios und Videos unterstützen das Abrufen natürlicher Sprache und durchsuchen Inhalte nach Semantik, Bildern und Stimmen",
-      "[Analyseliste der zu ergänzenden Dateien] Unterstützung von Daten zur nachträglichen Dateianalyse, langen Videografiken und anderen ersten Analysen blockiert die Analysewarteschlange nicht mehr",
-      "[Sprach-zu-Text-ASR] Transkribieren Sie Audio- und Videogespräche schnell in Text, um sie einfach abzurufen und zu archivieren",
-      "[Sprachsynthese TTS] Text-to-Speech mit über 50 integrierten Stimmen und 3-Sekunden-Stimmklonen zum Vorlesen von Dokumenten und Romanen.",
-      "[Datei-Tag-Upgrade] Erweitern Sie die Fakten-Tag-Typen, die Tags sind genauer und interpretierbarer und der Tag-Baum unterstützt 10 Erweiterungsstufen",
-      "[Creator Material Optimization] Für Designer und Self-Media, spezielle Optimierung der Sortierung von Audio-, Video- und Bildmaterial",
-      "[Erweiterte Erkennung sensibler Inhalte] Identifizieren Sie segmentweise pornografische, gewalttätige, terroristische, politische, beleidigende, blutige und andere illegale Inhalte und deren Unterkategorien",
-      "[Workflow] Integrierte über 80 Sätze von Workflows sind an verschiedene Szenarien der Dateisortierung angepasst, ohne komplexe Konfiguration ist es einfach, mit der Dateisortierung zu beginnen",
-      "[Fünf großvolumige Sortiermodi] Identitätsentwurf, intelligentes Clustering... Und andere neue Sortiermodi, die Tausende von Dateien in Sekunden verarbeiten",
-      "[Identity Blueprint (empfohlen)] Wählen Sie Branchenrollen aus, optimieren Sie sie in vier Stufen und klassifizieren Sie alle Dateien in Millisekunden auf der Clientseite",
-      "[Intelligentes Clustering] Endseitiges unbeaufsichtigtes HAC-Clustering, Generierung von Verzeichnisbäumen in Millisekunden, Klassifizierung aller Dateien in Sekunden und Unterstützung der Feinabstimmung in Echtzeit",
-      "[Externes, von der KI generiertes Verzeichnis] Kopieren Sie Eingabeaufforderungswörter mit einem Klick nach Doubao, Kimi, ChatGPT und zeigen Sie die Ergebnisse in Echtzeit in der Vorschau an und organisieren Sie sie",
-      "[Verzeichnisbäume aus Dateien ableiten] Die fortschrittliche KI-Engine gibt jeweils drei Sätze von Verzeichniskandidaten aus und wählt die automatische Klassifizierung aus",
-      "[Angepasster Verzeichnisbaum] Markdown-Verzeichnis einfügen, zweispaltige Echtzeitvorschau erstellen und exklusive Organisationsregeln erstellen",
-      "[Intelligenter Ruhezustand] Erkennt Benutzeraktivität und gibt bei Inaktivität automatisch Speicher frei, um die Speicherauslastung niedrig zu halten.",
-      "[Öffnung externer Schnittstellen] Umfassendes Upgrade der externen Schnittstellen, sodass externe KI-Agenten die vielfältigen KI-Funktionen von Firefly direkt aufrufen können",
-      "【Mehr Videoformat-Wiedergabe】 Erweitert, um die direkte Wiedergabe aller gängigen Videoformate zu unterstützen",
-      "[Tiefgreifende UI-Optimierung] Die Architektur der Einstellungsseite wurde überarbeitet, Anleitungen und Hilfeerfassungs- und Layoutwechselfunktionen hinzugefügt und die Bedienung ist intuitiver"
+      "[Leistungsoptimierung] Startleistung und KI-Leistung werden nochmals beschleunigt",
+      "[Intelligentes Clustering-Upgrade] Unterstützt die Bezeichnung von Organisationsdimensionen in natürlicher Sprache, die KI-Bereinigung von Verzeichnisnamen mit einem Klick und neue Dateien können automatisch in bestehende Kategorien klassifiziert werden.",
+      "[Video-Timeline-Beschriftung] Der Videovorschau wird eine neue Bildschirm-Timeline-Beschriftung hinzugefügt. Klicken Sie hier, um direkt zum entsprechenden Clip zu gelangen. Die Hintergrundvervollständigung langer Videos ist intelligenter.",
+      "[Suche und Tags beschleunigen] Klicken Sie auf Tags und Stichwortsuchen, um sie in Sekundenschnelle anzuzeigen, mit neuer Pinyin- und Tag-Hervorhebung und Unterstützung für das Abrufen von Videoclip-Inhalten.",
+      "[Unabhängige Anpassung der Verzeichnisrichtlinien] unterstützt die unabhängige Konfiguration des Analysefokus und der Benennungsregeln entsprechend dem Arbeitsverzeichnis und fügt weitere voreingestellte Arbeitsabläufe und eine sofortige Desensibilisierung von Wörtern hinzu",
+      "[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.",
+      "[Anmelde- und Kontoerfahrung] Unterstützt zuerst die Testversion und dann die Anmeldung, wodurch Installationspakete im In- und Ausland vereinheitlicht werden. Die internationale Version unterstützt Schnellanmeldung, E-Mail-Verifizierung und Einlösung von Einladungscodes.",
+      "[Dokument- und Videovorschau] Residente Sprachlese-Symbolleiste für reine Textvorschau, Behebung des Markdown-Umschaltproblems, Optimierung der lokalen Video- und Spaltenvorschau-Flüssigkeit",
+      "[Verbesserte Erkennungsgenauigkeit] Reduziert die Fehleinschätzungsrate langer Dokumente und Romane erheblich, verbessert die doppelte Überprüfung vertraulicher Inhalte und behebt Probleme mit intelligenten Namenserweiterungen und doppelten Namen",
+      "[Umfassende Mehrsprachenverbesserung] Angepasst an arabischen Schriftsatz, Echtzeit-Sprachsynchronisierung zwischen dem Desktop und der lokalen KI-Engine sowie Kalibrierung von Beschriftungen und Schnittstellenlayouts in 10 Sprachen",
+      "[Sicherheits- und Stabilitätsverbesserung] Hinzugefügt: Selbstprüfung bei abnormalem Beenden und Datenverwaltungseingang, verbesserte Offline-Plug-in-Importüberprüfung und Unterstützung für die Verteilung von Geschäften auf mehreren Plattformen",
+      "[Schnittstellen- und Engine-Stabilität] Integrieren Sie aktualisierte Engine- und Status-Eingabeaufforderungsleisten, optimieren Sie Fehlerbeschreibungen vollständig und beheben Sie Startprobleme der KI-Engine in älteren Windows-Systemen."
     ],
     "forceUpdate": false
   },
@@ -30,10 +21,6 @@
   "latestNews": [
     {
       "text": "V4 Große Einführung, KI-Video- und Audiosuche, Sprachsynthese, stärkere KI-Engine usw."
-    },
-    {
-      "text": "MiniCPM5-2B kostengünstiger König, 2G Videospeicher, super smart",
-      "url": "https://github.com/openbmb/minicpm"
     },
     {
       "text": "Neuer Cloud-Dienst Agnes AI hinzugefügt, dauerhaft kostenlose API, aus dem Landesinneren erreichbar",

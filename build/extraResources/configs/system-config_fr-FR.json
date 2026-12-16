@@ -1,28 +1,19 @@
 {
   "nextVersion": {
-    "version": "4.1.2",
+    "version": "4.1.0",
     "releaseNotes": [
-      "[Refonte du moteur IA] Moteur IA de base intégré prêt à l'emploi, avec moteurs avancés Firefly/cloud en option pour renforcer l'analyse à la demande.",
-      "[Convivial pour ordinateur à faible configuration] Reconstruisez une architecture d'IA à haute vitesse basée sur l'inférence du processeur, fonctionnant de manière fluide sur des appareils à faible mémoire sans cartes graphiques indépendantes.",
-      "[Moteur Firefly AI autonome] Peut s'exécuter indépendamment de l'application principale pour fournir des capacités d'IA aux applications tierces.",
-      "[Recherche sémantique multimédia] Les images, les audios et les vidéos prennent en charge la récupération en langage naturel et la recherche de contenu par sémantique, images et voix.",
-      "[Liste d'analyse des fichiers à compléter] Prise en charge des données d'analyse de fichiers post-supplémentaires, des graphiques vidéo longs et d'autres premières analyses ne bloqueront plus la file d'attente d'analyse",
-      "[ASR parole en texte] Transcrivez rapidement les conversations audio et vidéo en texte pour une récupération et un archivage faciles",
-      "[Synthèse vocale TTS] Synthèse vocale avec plus de 50 voix intégrées et clonage vocal en 3 secondes pour lire documents et romans à voix haute.",
-      "[Mise à niveau des balises de fichier] Enrichissez les types de balises de faits, les balises sont plus précises et interprétables, et l'arborescence des balises prend en charge 10 niveaux d'expansion",
-      "[Optimisation du matériel du créateur] Pour les concepteurs et les auto-médias, optimisation spéciale du tri du matériel audio, vidéo et image",
-      "[Détection améliorée des contenus sensibles] Identifiez de manière segmentaire les contenus pornographiques, violents, terroristes, politiques, abusifs, sanglants et autres contenus illégaux et leurs sous-catégories",
-      "[Flux de travail] Plus de 80 ensembles de flux de travail intégrés sont adaptés à divers scénarios de tri de fichiers, sans configuration complexe, il est facile de démarrer avec le tri des fichiers",
-      "[Cinq modes de tri à grand volume] Plan d'identité, clustering intelligent... Et d'autres nouveaux modes de tri, traitant des milliers de fichiers en quelques secondes",
-      "[Plan d'identité (recommandé)] Sélectionnez les rôles de l'industrie, l'optimisation en quatre étapes et classez tous les fichiers en millisecondes côté client",
-      "[Clustering intelligent] Clustering non supervisé HAC côté extrémité, génère des arborescences de répertoires en millisecondes, classe tous les fichiers en quelques secondes et prend en charge le réglage fin en temps réel",
-      "[Répertoire externe généré par l'IA] Copiez les mots d'invite sur Doubao, Kimi, ChatGPT en un seul clic, puis prévisualisez et organisez les résultats en temps réel",
-      "[Dérivation d'arborescences de répertoires à partir de fichiers] Le moteur d'IA avancé génère 3 ensembles de répertoires candidats à la fois et la classification automatique est sélectionnée",
-      "[Arborescence de répertoires personnalisée] Collez le répertoire Markdown, aperçu en temps réel sur deux colonnes et créez des règles d'organisation exclusives",
-      "[Veille intelligente] Détecte l'activité de l'utilisateur et libère automatiquement la mémoire en cas d'inactivité afin de maintenir une faible empreinte mémoire.",
-      "[Ouverture aux capacités externes] Améliorez complètement les capacités externes, afin que les agents externes puissent appeler directement les différentes capacités d'IA de Firefly core",
-      "【Plus de lecture de format vidéo】 Étendu pour prendre en charge la lecture directe de tous les formats vidéo courants",
-      "[Optimisation approfondie de l'interface utilisateur] Refactorisation de l'architecture de la page de configuration, ajout de fonctions de guidage et d'aide à la saisie et à la commutation de la mise en page, et l'opération est plus intuitive"
+      "[Optimisation des performances] Les performances de démarrage et les performances de l'IA sont à nouveau accélérées",
+      "[Mise à niveau intelligente du clustering] Prend en charge la désignation en langage naturel des dimensions d'organisation, le polissage IA en un clic des noms de répertoires et les nouveaux fichiers peuvent être automatiquement classés dans les catégories existantes.",
+      "[Étiquette de chronologie vidéo] Une nouvelle étiquette de chronologie d'écran est ajoutée à l'aperçu vidéo. Cliquez pour accéder directement au clip correspondant. La réalisation en arrière-plan des longues vidéos est plus intelligente.",
+      "[Accélérer la recherche et les balises] Cliquez sur les balises et les recherches par mots clés pour les afficher en quelques secondes, avec une nouvelle mise en évidence du pinyin et des balises, et la prise en charge de la récupération du contenu des clips vidéo.",
+      "[Personnalisation indépendante des politiques de répertoire] prend en charge la configuration indépendante du focus d'analyse et des règles de dénomination en fonction du répertoire de travail, et ajoute davantage de flux de travail prédéfinis et une désensibilisation des mots rapides",
+      "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
+      "[Expérience de connexion et de compte] Prend en charge l'essai d'abord, puis la connexion, unifiant les packages d'installation dans le pays et à l'étranger. La version internationale prend en charge la connexion rapide, la vérification des e-mails et l'utilisation du code d'invitation.",
+      "[Aperçu des documents et des vidéos] Barre d'outils de lecture vocale résidente d'aperçu de texte pur, résolution du problème de commutation Markdown, optimisation de la fluidité de l'aperçu des vidéos et des colonnes locales",
+      "[Précision de reconnaissance améliorée] Réduit considérablement le taux d'erreur de jugement des documents longs et des romans, améliore la double vérification du contenu sensible et corrige les problèmes liés aux extensions de dénomination intelligentes et aux noms en double.",
+      "[Amélioration multilingue complète] Adapté à la composition arabe, à la synchronisation linguistique en temps réel entre le bureau et le moteur d'IA local, et à l'étalonnage des étiquettes et des dispositions d'interface en 10 langues",
+      "[Amélioration de la sécurité et de la stabilité] Ajout d'un auto-contrôle de sortie anormale et d'une entrée de maintenance des données, vérification renforcée de l'importation de plug-ins hors ligne et prise en charge de la distribution de magasins multiplateformes",
+      "[Stabilité de l'interface et du moteur] Intégrez l'actualisation du moteur et des barres d'invite d'état, optimisez entièrement les descriptions d'erreurs et corrigez les problèmes de démarrage du moteur AI dans les anciens systèmes Windows."
     ],
     "forceUpdate": false
   },
@@ -30,10 +21,6 @@
   "latestNews": [
     {
       "text": "V4 Lancement majeur, recherche vidéo et audio IA, synthèse vocale, moteur IA plus puissant, etc."
-    },
-    {
-      "text": "MiniCPM5-2B roi rentable, mémoire vidéo 2G, super intelligent",
-      "url": "https://github.com/openbmb/minicpm"
     },
     {
       "text": "Nouveau fournisseur cloud ajouté  Agnes AI, API gratuite à vie, accessible normalement sur les réseaux chinois",

@@ -2556,7 +2556,6 @@ export default {
   '11391':
     'Il est recommandé d’exécuter [RÉDUCION DE DOSSIER] avant l’analyse approfondie par IA : le nettoyage des fichiers temporaires et des doublons permet de gagner du temps et de la puissance de calcul.',
   '11392': 'RÉDUCION DE DOSSIER',
-  '11394': 'MiniCPM5-2B roi rentable, mémoire vidéo 2G, super intelligent',
   '11400': "Extraction d'identité de base",
   '11401': "Confirmer la portée de l'analyse",
   '11402': "Télécharger le modèle d'accélération",
@@ -4308,34 +4307,6 @@ export default {
     'Exemples : ajoutez plus de points aux histoires comiques ; réduire le poids des indicateurs techniques ; la description du contenu multimodal se concentre sur les relations entre les personnages, traduites par {activeLanguage}',
   '22321':
     'Exemple : les noms de fichiers intelligents doivent être traduits en {activeLanguage}. Un maximum de 20 balises peuvent être générées, et chaque balise ne doit pas dépasser 2 mots. Au moins une balise doit être extraite du nom du fichier, et les autres doivent être extraites de cet ensemble : [Bonheur, Douleur, Ressentiment,...]',
-  '22334':
-    "[Refonte du moteur IA] Moteur IA de base intégré prêt à l'emploi, avec moteurs avancés Firefly/cloud en option pour renforcer l'analyse à la demande.",
-  '22335':
-    "[Convivial pour ordinateur à faible configuration] Reconstruisez une architecture d'IA à haute vitesse basée sur l'inférence du processeur, fonctionnant de manière fluide sur des appareils à faible mémoire sans cartes graphiques indépendantes.",
-  '22336':
-    "[Moteur Firefly AI autonome] Peut s'exécuter indépendamment de l'application principale pour fournir des capacités d'IA aux applications tierces.",
-  '22337':
-    '[Recherche sémantique multimédia] Les images, les audios et les vidéos prennent en charge la récupération en langage naturel et la recherche de contenu par sémantique, images et voix.',
-  '22338':
-    '[ASR parole en texte] Transcrivez rapidement les conversations audio et vidéo en texte pour une récupération et un archivage faciles',
-  '22339':
-    '[Synthèse vocale TTS] Synthèse vocale avec plus de 50 voix intégrées et clonage vocal en 3 secondes pour lire documents et romans à voix haute.',
-  '22340':
-    "[Mise à niveau des balises de fichier] Enrichissez les types de balises de faits, les balises sont plus précises et interprétables, et l'arborescence des balises prend en charge 10 niveaux d'expansion",
-  '22341':
-    '[Optimisation du matériel du créateur] Pour les concepteurs et les auto-médias, optimisation spéciale du tri du matériel audio, vidéo et image',
-  '22342':
-    '[Détection améliorée des contenus sensibles] Identifiez de manière segmentaire les contenus pornographiques, violents, terroristes, politiques, abusifs, sanglants et autres contenus illégaux et leurs sous-catégories',
-  '22344':
-    "[Plan d'identité (recommandé)] Sélectionnez les rôles de l'industrie, l'optimisation en quatre étapes et classez tous les fichiers en millisecondes côté client",
-  '22345':
-    '[Clustering intelligent] Clustering non supervisé HAC côté extrémité, génère des arborescences de répertoires en millisecondes, classe tous les fichiers en quelques secondes et prend en charge le réglage fin en temps réel',
-  '22346':
-    "[Répertoire externe généré par l'IA] Copiez les mots d'invite sur Doubao, Kimi, ChatGPT en un seul clic, puis prévisualisez et organisez les résultats en temps réel",
-  '22347':
-    "[Dérivation d'arborescences de répertoires à partir de fichiers] Le moteur d'IA avancé génère 3 ensembles de répertoires candidats à la fois et la classification automatique est sélectionnée",
-  '22348':
-    "[Arborescence de répertoires personnalisée] Collez le répertoire Markdown, aperçu en temps réel sur deux colonnes et créez des règles d'organisation exclusives",
   '22350': "Une exception se produit dans l'interface",
   '22351':
     "Le processus de rendu de l'interface s'est terminé et l'application n'a pas pu reprendre automatiquement. Veuillez redémarrer l'application et réessayer.",
@@ -11603,9 +11574,6 @@ export default {
   '35588': 'Migration du répertoire de plugins en cours',
   '35589':
     "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
-  '35590': 'Analyseur de perspective et de profondeur du brouillon de conception',
-  '35591':
-    "[Recherchez dans vos maquettes sans logiciel de design] Lit directement les calques, plans de travail et textes des fichiers PSD, AI et similaires pour rechercher instantanément par nom de calque ou texte interne, sans surcharger l'ordinateur.",
   '35592': '...',
   '35593': 'Ouvrir la fenêtre principale',
   '35594': 'Aucun répertoire de travail ajouté',
@@ -13694,10 +13662,6 @@ export default {
   '38278': 'Rapport de réorganisation',
   '38279': 'Commentaires des parents',
   '38280': "Échec de l'ajout du répertoire de travail",
-  '38281':
-    "[Cinq modes de tri à grand volume] Plan d'identité, clustering intelligent... Et d'autres nouveaux modes de tri, traitant des milliers de fichiers en quelques secondes",
-  '38282':
-    "[Veille intelligente] Détecte l'activité de l'utilisateur et libère automatiquement la mémoire en cas d'inactivité afin de maintenir une faible empreinte mémoire.",
   '38283': 'Icônes système et métadonnées',
   '38284': 'Moteur de prévisualisation universel Flyfish',
   '38285': "Aperçu natif de l'audio, de la vidéo et des documents",
@@ -13968,8 +13932,6 @@ export default {
     "Identifiez automatiquement les graphiques et les textes qui ne conviennent pas à la divulgation et vous aidez à marquer ou à filtrer à l'avance",
   '38511':
     'Vous pouvez directement afficher et rechercher le contenu des fichiers sans extraire zip / rar, sans charge informatique supplémentaire',
-  '38512':
-    'Comprenez directement les calques, les planches à dessin et le texte dans les brouillons PSD, AI et autres projets de conception, et recherchez des fichiers en quelques secondes par nom de calque ou texte dans le brouillon.',
   '38513':
     "Identifiez automatiquement les personnes sur les photos et aidez-vous à organiser l'album par personnes",
   '38514':
@@ -13990,8 +13952,6 @@ export default {
     "Lors de la numérisation d'images, cela prendra une petite quantité de ressources d'arrière-plan et les ordinateurs ordinaires peuvent fonctionner correctement.",
   '38522':
     'Ne consomme des ressources que pendant une courte période lors de la navigation dans les packages compressés',
-  '38523':
-    "Cela ne prend que peu de temps en ressources lors de l'analyse du brouillon de conception",
   '38524':
     "La numérisation de photos nécessitera une certaine quantité de ressources d'arrière-plan. Il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
   '38525': "Cela prendra certaines ressources d'arrière-plan lors de la numérisation d'images",
@@ -14044,11 +14004,33 @@ export default {
   '38561': 'Envoyer',
   '38563': 'Rejoindre',
   '38564': 'Scanner pour acheter en ligne',
+  '38575':
+    "[Optimisation des performances] Les performances de démarrage et les performances de l'IA sont à nouveau accélérées",
+  '38576':
+    "[Mise à niveau intelligente du clustering] Prend en charge la désignation en langage naturel des dimensions d'organisation, le polissage IA en un clic des noms de répertoires et les nouveaux fichiers peuvent être automatiquement classés dans les catégories existantes.",
   '38577': 'Bytedance · Doubao',
+  '38578':
+    "[Étiquette de chronologie vidéo] Une nouvelle étiquette de chronologie d'écran est ajoutée à l'aperçu vidéo. Cliquez pour accéder directement au clip correspondant. La réalisation en arrière-plan des longues vidéos est plus intelligente.",
   '38579': 'La face cachée de la Lune · Kimi',
   '38580': 'Recherche approfondie · DeepSeek',
   '38581': '- Balises de fonctionnalités haute fréquence :',
   '38582': "Vous pouvez affiner l'arborescence des répertoires",
+  '38583':
+    '[Accélérer la recherche et les balises] Cliquez sur les balises et les recherches par mots clés pour les afficher en quelques secondes, avec une nouvelle mise en évidence du pinyin et des balises, et la prise en charge de la récupération du contenu des clips vidéo.',
+  '38584':
+    "[Personnalisation indépendante des politiques de répertoire] prend en charge la configuration indépendante du focus d'analyse et des règles de dénomination en fonction du répertoire de travail, et ajoute davantage de flux de travail prédéfinis et une désensibilisation des mots rapides",
+  '38585':
+    "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
+  '38586':
+    "[Expérience de connexion et de compte] Prend en charge l'essai d'abord, puis la connexion, unifiant les packages d'installation dans le pays et à l'étranger. La version internationale prend en charge la connexion rapide, la vérification des e-mails et l'utilisation du code d'invitation.",
+  '38587':
+    "[Aperçu des documents et des vidéos] Barre d'outils de lecture vocale résidente d'aperçu de texte pur, résolution du problème de commutation Markdown, optimisation de la fluidité de l'aperçu des vidéos et des colonnes locales",
+  '38588':
+    "[Précision de reconnaissance améliorée] Réduit considérablement le taux d'erreur de jugement des documents longs et des romans, améliore la double vérification du contenu sensible et corrige les problèmes liés aux extensions de dénomination intelligentes et aux noms en double.",
+  '38589':
+    "[Amélioration multilingue complète] Adapté à la composition arabe, à la synchronisation linguistique en temps réel entre le bureau et le moteur d'IA local, et à l'étalonnage des étiquettes et des dispositions d'interface en 10 langues",
+  '38590':
+    "[Amélioration de la sécurité et de la stabilité] Ajout d'un auto-contrôle de sortie anormale et d'une entrée de maintenance des données, vérification renforcée de l'importation de plug-ins hors ligne et prise en charge de la distribution de magasins multiplateformes",
   '38592': 'Occupation totale: environ {size}',
   '38593': '[Attribution commerciale]_[Nom du sujet]',
   '38594': "[Titre de l'ouvrage]_[Chapitre du volume]",
@@ -14076,6 +14058,191 @@ export default {
   '38612': 'Choisir un nouveau flux de travail et remplacer le plan actuel',
   '38613': 'Ouvrir l’assistant pour choisir un plan d’organisation adapté à ce dossier',
   '38614': 'Relier à nouveau le flux de travail',
+  '38615':
+    "[Stabilité de l'interface et du moteur] Intégrez l'actualisation du moteur et des barres d'invite d'état, optimisez entièrement les descriptions d'erreurs et corrigez les problèmes de démarrage du moteur AI dans les anciens systèmes Windows.",
+  '38616': "Pack d'extension des ressources de conception professionnelle",
+  '38617':
+    "[Vous n'avez pas besoin d'installer un logiciel professionnel pour rechercher et afficher les brouillons de conception] Comprenez les brouillons de conception graphique, les images originales de la caméra, les dessins techniques, les modèles 3D et les matériaux à effets de mouvement, recherchez par contenu et texte en quelques secondes et fonctionnez sans problème sur des ordinateurs ordinaires.",
+  '38618': 'Les ordinateurs ordinaires fonctionnent sans problème · Téléchargement sur demande',
+  '38620':
+    'Un ordinateur de bureau ordinaire peut fonctionner sans problème sans carte graphique séparée',
+  '38621':
+    "Laissez les brouillons de conception professionnels, les photos originales de l'appareil photo, les dessins techniques et les matériaux 3D être visualisés et recherchés directement comme des images ordinaires.",
+  '38622':
+    "La première analyse est quelques secondes plus lente, puis vous pouvez l'ouvrir pour la visualiser sans attendre.",
+  '38623':
+    "Le package d'installation fait moins de 100 Mo et n'occupe qu'une petite quantité de mémoire nécessaire lors de la visualisation des fichiers correspondants.",
+  '38624': "Compatible avec l'environnement système actuel et exécuté à la demande",
+  '38625':
+    "Capacités supplémentaires d'affichage et d'organisation des fichiers fournies par des extensions externes",
+  '38626': "Chargement à la demande lors de l'ouverture du fichier correspondant",
+  '38627':
+    'Exécutez dans un environnement isolé et libérez automatiquement les ressources après la désactivation',
+  '38628': 'Adaptation matérielle :',
+  '38629': 'Avantages principaux :',
+  '38630': 'Temps estimé :',
+  '38631': 'Impact sur les ressources :',
+  '38633': 'Soutien approfondi en conception graphique et en photographie',
+  '38634': 'Prise en charge des dessins techniques et des modèles 3D',
+  '38635': "Prise en charge du matériel de jeu et des fichiers d'animation",
+  '38636': "Clarté de l'aperçu",
+  '38637': 'Limite du cache des vignettes (Mo)',
+  '38638': 'Répertoire de ressources étendu',
+  '38639': 'Éléments de configuration du plug-in',
+  '38640':
+    "Pour protéger la confidentialité, il est interdit de sélectionner le répertoire de confidentialité comme chemin d'extension.",
+  '38641': "Le chemin sélectionné n'est pas valide, veuillez choisir à nouveau",
+  '38642': 'Cette extension ne nécessite actuellement aucun réglage de paramètre supplémentaire.',
+  '38643': 'Aucun chemin sélectionné',
+  '38644': 'Sélectionnez le chemin',
+  '38646':
+    "Comprenez les ébauches de conception, les images originales de la caméra, les modèles 3D et les matériaux à effets de mouvement, et prévisualisez et recherchez directement par calque, contenu et qualité d'image.",
+  '38647':
+    "Il ne fonctionne qu'à la demande lors de l'analyse ou de la prévisualisation de fichiers de conception professionnels et peut être utilisé sans problème par des ordinateurs ordinaires.",
+  '38766': "Adapté au mode d'amélioration complète en deux étapes",
+  '38767': "Adapté au mode d'accélération de la récupération des articulations d'animation",
+  '38768':
+    "L'utilisation actuelle de la mémoire vidéo est élevée et sera automatiquement récupérée après une période d'inactivité.",
+  '38769': "Adapté au mode de compatibilité faible consommation d'énergie",
+  '38770':
+    "Le matériel ou le système actuel ne prend pas actuellement en charge l'amélioration de l'accélération de la carte graphique.",
+  '38771':
+    "Le canal d'accélération de la carte graphique est entré dans un état de protection de sécurité. Veuillez redémarrer le moteur et reprendre une utilisation normale.",
+  '38772': 'Redémarrer le moteur',
+  '38773':
+    "La mémoire vidéo nette disponible actuellement est d'environ {netGb} Go/mémoire vidéo physique {physGb} Go",
+  '38774':
+    "La gamme d'expérience actuelle est la version gratuite. Après la mise à niveau vers Pro, vous pouvez débloquer l'amélioration de la profondeur audio et vidéo et le traitement prioritaire de l'intégralité de la vidéo.",
+  '38775':
+    "L'utilisation actuelle de la mémoire de la carte graphique est élevée et a été automatiquement suspendue. Il reprendra automatiquement une fois la mémoire libérée. Vous pouvez également réessayer manuellement plus tard.",
+  '38776':
+    "Le système actuel ou le matériel de la carte graphique ne prend actuellement pas en charge l'amélioration de la profondeur audio et vidéo.",
+  '38777':
+    "La configuration des composants d'amélioration de la profondeur audio et vidéo n'est pas encore terminée. Veuillez d'abord configurer les composants requis en un seul clic.",
+  '38778': "Le moteur informatique local traite d'autres tâches, veuillez patienter et réessayer.",
+  '38779':
+    "Le répertoire actuel effectue une amélioration de la profondeur audio et vidéo, veuillez attendre la fin de ce cycle ou faire une pause d'abord.",
+  '38780':
+    'Le statut de la tâche vient de changer. La dernière liste a été actualisée pour vous. Veuillez réessayer.',
+  '38781':
+    "La tâche d'amélioration vidéo correspondante n'a pas été trouvée. Il a peut-être été complété ou supprimé.",
+  '38782':
+    'Il y a un écart dans la progression du clip vidéo. Le système le corrigera automatiquement. Veuillez réessayer plus tard.',
+  '38783':
+    "Le service d'amélioration de la profondeur audio et vidéo est en cours de préparation, veuillez réessayer plus tard.",
+  '38784':
+    "L'opération d'amélioration de la profondeur de la vidéo n'a pas abouti. Veuillez réessayer plus tard.",
+  '38785':
+    "Le format d'encodage vidéo n'est actuellement pas pris en charge et a été automatiquement ignoré.",
+  '38786': 'Exception de lecture de fichier vidéo, veuillez vérifier la connexion du disque',
+  '38787': 'Espace disque restant insuffisant, mis en pause pour protéger le disque système',
+  '38788': 'Mémoire disponible insuffisante, traitement interrompu',
+  '38789':
+    "L'utilisation de la mémoire vidéo est trop élevée et la protection a été automatiquement dégradée.",
+  '38790': 'Le traitement actuel du fragment a expiré, vous pouvez cliquer pour réessayer.',
+  '38791':
+    'Le processus d’analyse locale a été interrompu de manière inattendue. Veuillez cliquer pour réessayer.',
+  '38792': "L'amélioration requise a été désinstallée",
+  '38793': "Au-delà de la gamme d'expériences de la version actuelle",
+  '38794': 'Traitement annulé',
+  '38795': "État d'amélioration de la profondeur audio et vidéo : {mode}",
+  '38796': 'Nombre de vidéos à améliorer : {count}',
+  '38797':
+    "Le canal d'accélération de la carte graphique est actuellement dans un état d'isolement de sécurité. Il est recommandé de redémarrer le moteur informatique local.",
+  '38798':
+    'Nombre de déclencheurs récents de protection contre la rétrogradation de la recherche : {count}',
+  '38799': "Mode d'amélioration complète en deux étapes",
+  '38800': 'Mode de recherche conjointe audiovisuelle',
+  '38801': "La mémoire est serrée et attend d'être restaurée",
+  '38802': 'Mode de compatibilité basse consommation',
+  '38803': "L'appareil actuel ne le prend pas encore en charge",
+  '38804': 'Composant de recherche conjointe audio et vidéo',
+  '38805': 'Composant de compréhension vidéo natif',
+  '38806': "Composants d'amélioration audio et vidéo",
+  '38807':
+    "Prend en charge la recherche conjointe de clips vidéo en fonction de l'atmosphère de l'écran, de la musique de fond, des effets sonores et du contenu parlé",
+  '38808':
+    "Comprendre en profondeur les mouvements de la caméra vidéo, l'atmosphère émotionnelle et l'intrigue complète, et générer des résumés de contenu détaillés",
+  '38809':
+    'Améliorer les capacités complètes de récupération et de compréhension des images et des sons vidéo',
+  '38810':
+    "La mémoire graphique de la carte graphique a été restaurée à un niveau suffisant et vous pouvez continuer à améliorer la profondeur de l'audio et de la vidéo.",
+  '38811': 'Le téléchargement du composant a été suspendu et peut être repris à tout moment',
+  '38812': 'Cette configuration de composant a été annulée',
+  '38813': "L'amélioration de la profondeur vidéo a commencé",
+  '38814':
+    "L'amélioration de la profondeur vidéo a été suspendue et la progression des clips traités a été conservée",
+  '38815': "L'amélioration de la profondeur vidéo a été redémarrée",
+  '38816': 'Détection complète du mode amélioré restaurée',
+  '38817': "Épinglé pour donner la priorité à l'amélioration de cette vidéo",
+  '38818': 'Redémarrage du moteur informatique local, veuillez patienter un instant',
+  '38819':
+    'Le composant natif de compréhension vidéo a été désinstallé séparément et la capacité combinée de récupération audio et vidéo reste disponible.',
+  '38820':
+    "Le composant d'amélioration de la profondeur audio et vidéo a été complètement désinstallé et l'espace correspondant sera libéré après un nettoyage en toute sécurité.",
+  '38821':
+    "Le système actuel ne prend pas en charge l'amélioration de la profondeur audio et vidéo.",
+  '38822':
+    "L'amélioration audio et vidéo approfondie ne prend actuellement en charge que l'exécution sur les ordinateurs Windows dotés de capacités d'accélération de carte graphique indépendantes. Cette fonctionnalité n'est pas encore activée dans le système actuel.",
+  '38823':
+    "Il est détecté que la mémoire vidéo disponible de l'appareil actuel ne répond pas aux exigences de fonctionnement et la fonction d'amélioration a été automatiquement désactivée pour éviter le gel de l'écran.",
+  '38824': "Configuration en un clic de l'amélioration de la profondeur audio et vidéo",
+  '38825':
+    "La solution combinée de récupération audio et vidéo a été automatiquement adaptée pour vous en fonction de la mémoire de la carte graphique locale. Il vous suffit de configurer des composants de récupération légers et il n'est pas nécessaire de télécharger un package de compréhension vidéo volumineux.",
+  '38826':
+    "Une solution d'amélioration complète a été adaptée pour vous en fonction des performances de la carte graphique locale. Une fois la configuration terminée, la récupération conjointe de l'audio et de la vidéo et une compréhension approfondie de la vidéo native peuvent être débloquées en même temps.",
+  '38827':
+    'Téléchargement estimé {downloadGb}, nécessité de réserver au moins {requiredGb} espace disque (y compris le tampon de décompression)',
+  '38828': 'Actuellement disponible : {freeGb}',
+  '38829':
+    "L'espace restant sur le disque est insuffisant. Veuillez libérer l'espace avant de commencer la configuration.",
+  '38830': 'La configuration des composants est suspendue',
+  '38831': 'Téléchargement et vérification des composants améliorés',
+  '38832': 'Vérification et préparation...',
+  '38833':
+    "Une fois le composant téléchargé, le contrôle d'intégrité sera automatiquement complété et activé par l'arrière-plan. S'il vous plaît, attendez patiemment.",
+  '38834':
+    "Le canal d'accélération de la carte graphique est actuellement dans un état de protection et d'isolement, et l'amélioration de la profondeur audio et vidéo a été suspendue. Veuillez redémarrer le moteur pour reprendre.",
+  '38835': "La recherche en profondeur reprendra une fois cette série d'améliorations terminée.",
+  '38836': 'Revérifier le mode complet',
+  '38837': 'Pause…',
+  '38838': "Suspendre l'amélioration",
+  '38839': 'Commencer une amélioration en profondeur',
+  '38841': 'Gestion des composants',
+  '38842': 'Pause... Veuillez attendre que le clip actuel soit placé en toute sécurité.',
+  '38843': 'Gestion des composants audio et vidéo profondément améliorée',
+  '38844': 'Désinstallez le composant de compréhension vidéo séparément',
+  '38845': 'Désinstallez complètement tous les composants améliorés',
+  '38846':
+    'La version gratuite vous permet de profiter pleinement des premiers 60 % (jusqu’à 5 minutes) de l’amélioration de la profondeur audio et vidéo de chaque vidéo.',
+  '38847':
+    "Après la mise à niveau vers Pro, l'amélioration de la profondeur de l'ensemble de la vidéo sera automatiquement déverrouillée, vous permettant de terminer les clips restants sans les réanalyser.",
+  '38848': 'Filtrer par sous-répertoire (facultatif)',
+  '38849': 'Plage de durée de la vidéo',
+  '38850': 'Dans les 5 minutes',
+  '38851': 'Dans les 10 minutes (par défaut)',
+  '38852': 'Dans les 30 minutes',
+  '38853': 'Aucune limite de temps',
+  '38854': 'Filtrer par ambiance audio et vidéo',
+  '38855': 'Aucune vidéo ne doit être améliorée dans les conditions de filtrage actuelles.',
+  '38856':
+    'Vous pouvez ajuster la plage de durée ou les filtres de sous-catégorie pour afficher plus de vidéos.',
+  '38857': 'Amélioré',
+  '38858': 'Index audio et vidéo terminé',
+  '38859':
+    "Les parties dépassant le cadre de l'expérience n'ont pas encore été indexées en profondeur.",
+  '38860': 'Aucune piste audio valide détectée, analyse audio ignorée',
+  '38861': 'Aller à {time}',
+  '38862': "👑 Débloquez l'intégralité du patch d'améliorations",
+  '38863': 'Priorité absolue',
+  '38864': "Achèvement d'un long segment vidéo",
+  '38865': 'Achèvement du segment',
+  '38866': 'Amélioration de la profondeur audio et vidéo',
+  '38867': 'Un département à valoriser',
+  '38868': "En attente d'amélioration en quelques secondes",
+  '38869': 'Minutes à enrichir',
+  '38870':
+    "Récupération sémantique conjointe de l'audio et de la vidéo et compréhension approfondie des vidéos natives",
   '38916':
     "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
   '38917': 'Lire ce clip dans un lecteur externe',
@@ -14417,10 +14584,6 @@ export default {
   '39550': 'Fonction récemment appelée',
   '39551': 'Statut de la réponse récente',
   '39552': 'Dernier enregistrement de connexion',
-  '39817':
-    '[Flux de travail] Plus de 80 ensembles de flux de travail intégrés sont adaptés à divers scénarios de tri de fichiers, sans configuration complexe, il est facile de démarrer avec le tri des fichiers',
-  '39818':
-    "[Ouverture aux capacités externes] Améliorez complètement les capacités externes, afin que les agents externes puissent appeler directement les différentes capacités d'IA de Firefly core",
   '39819': "L'achèvement de la vidéo d'arrière-plan est en attente",
   '39820': '{videos} longues vidéos à composer (segments {slices} restants)',
   '39822': 'Gérer les documents en attente',
@@ -14840,7 +15003,6 @@ export default {
   '41064': '0 est désactivé * illimité peut être réglé',
   '41065':
     "Compléter automatiquement segment par segment lorsqu'il est inactif; pause automatique pour faire place lors de l'importation de nouveaux fichiers",
-  '41066': 'Longue analyse vidéo approfondie',
   '41067': 'Une partie de la vidéo',
   '41068': 'Minutes à reconstituer',
   '41069':
@@ -14875,12 +15037,6 @@ export default {
   '41098': "Éteignez l'écran",
   '41099':
     'Les outils satellites peuvent être utilisés pour un changement de nom standard, un marquage supplémentaire ou une inspection de sécurité et un nettoyage avant la finition.',
-  '41136':
-    "[Liste d'analyse des fichiers à compléter] Prise en charge des données d'analyse de fichiers post-supplémentaires, des graphiques vidéo longs et d'autres premières analyses ne bloqueront plus la file d'attente d'analyse",
-  '41137':
-    '【Plus de lecture de format vidéo】 Étendu pour prendre en charge la lecture directe de tous les formats vidéo courants',
-  '41138':
-    "[Optimisation approfondie de l'interface utilisateur] Refactorisation de l'architecture de la page de configuration, ajout de fonctions de guidage et d'aide à la saisie et à la commutation de la mise en page, et l'opération est plus intuitive",
   '41141': 'Mise à niveau Pro maintenant pour déverrouiller →',
   '41142':
     "Vous n'avez pas de package d'installation ? Rendez-vous sur la page de téléchargement officielle pour obtenir le bundle hors ligne :",
