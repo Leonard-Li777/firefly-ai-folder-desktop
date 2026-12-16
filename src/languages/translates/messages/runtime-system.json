@@ -448,7 +448,7 @@
     "de-DE": "Aufstellen",
     "fr-FR": "Installation",
     "ko-KR": "설정",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(4274-4280)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(4354-4360)"],
     "$id": 35595,
     "$reviewed": {
       "ar-EG": "b2a4e7d0",
@@ -472,7 +472,7 @@
     "de-DE": "Beenden",
     "fr-FR": "Quitter",
     "ko-KR": "종료",
-    "$files": ["src/electron/runtime-services/system/tray-service.ts(4554-4560)"],
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(4634-4640)"],
     "$id": 35596,
     "$reviewed": {
       "ar-EG": "a8bdc009",
