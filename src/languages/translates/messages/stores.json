@@ -2747,8 +2747,8 @@
     "ko-KR": "더 높은 구성 · 별도의 그래픽 카드 필요",
     "$files": [
       "src/renderer/stores/plugin-center-store.support.ts(27173-27190)",
-      "src/renderer/stores/plugin-center-store.support.ts(31373-31390)",
-      "src/renderer/stores/plugin-center-store.support.ts(32567-32584)"
+      "src/renderer/stores/plugin-center-store.support.ts(31368-31385)",
+      "src/renderer/stores/plugin-center-store.support.ts(32562-32579)"
     ],
     "$id": 31356,
     "$reviewed": {
@@ -2821,10 +2821,7 @@
     "de-DE": "Minimale Konfigurationsanforderungen · Keine zusätzliche Belastung",
     "fr-FR": "Exigences de configuration minimales · Aucune charge supplémentaire",
     "ko-KR": "최소 구성 요구 사항 · 추가 부담 없음",
-    "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(27757-27775)",
-      "src/renderer/stores/plugin-center-store.support.ts(28357-28375)"
-    ],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(27757-27775)"],
     "$id": 31359,
     "$reviewed": {
       "ar-EG": "9e1a6885",
@@ -2838,53 +2835,44 @@
       "ru-RU": "0b5f11f3"
     }
   },
-  "设计稿透视与深度解析器": {
-    "en-US": "Perspective and depth parser of design draft",
-    "es-ES": "Analizador de perspectiva y profundidad del borrador de diseño",
-    "ar-EG": "منظور ومحلل عمق مشروع التصميم",
-    "pt-PT": "Analisador de perspectiva e profundidade do projecto de projecto",
-    "ru-RU": "Анализатор перспективы и глубины проектного решения",
-    "ja-JP": "デザインファイル内部解析ツール",
-    "de-DE": "Perspektivischer und Tiefenparser des Entwurfsentwurfs",
-    "fr-FR": "Analyseur de perspective et de profondeur du brouillon de conception",
-    "ko-KR": "디자인 초안의 원근법 및 깊이 파서",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(27865-27880)"],
-    "$id": 35590,
-    "$reviewed": {
-      "ar-EG": "2c8b1be9",
-      "de-DE": "3ede27bb",
-      "en-US": "6ff78f89",
-      "es-ES": "bd524305",
-      "fr-FR": "5bdd2af3",
-      "ja-JP": "2f402d99",
-      "ko-KR": "25a1ed48",
-      "pt-PT": "e78a29e6",
-      "ru-RU": "8f2262ee"
-    }
+  "专业设计资产扩展包": {
+    "en-US": "Professional Design Assets Expansion Pack",
+    "es-ES": "Paquete de expansión de activos de diseño profesional",
+    "ar-EG": "حزمة توسيع أصول التصميم الاحترافي",
+    "pt-PT": "Pacote de expansão de ativos de design profissional",
+    "ru-RU": "Пакет расширения ресурсов профессионального дизайна",
+    "ja-JP": "プロフェッショナル デザイン アセット拡張パック",
+    "de-DE": "Erweiterungspaket für professionelle Design-Assets",
+    "fr-FR": "Pack d'extension des ressources de conception professionnelle",
+    "ko-KR": "전문 디자인 자산 확장 팩",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(27862-27875)"],
+    "$id": 38616
   },
-  "【不用装设计软件也能搜设计稿】直接看懂 PSD、AI 等设计稿里的图层、画板与文字内容，按图层名或稿内文字秒搜文件，无额外电脑负担。": {
-    "en-US": "[Search design files without design software] Directly reads layers, artboards, and text inside PSD, AI, and other design files so you can search by layer name or embedded text instantly, with minimal system overhead.",
-    "es-ES": "[Busca en archivos de diseño sin software de diseño] Lee directamente capas, mesas de trabajo y texto en archivos PSD, AI y similares para buscar al instante por nombre de capa o texto interno, sin carga extra para tu equipo.",
-    "ar-EG": "[ابحث في ملفات التصميم دون تثبيت برامج التصميم] يقرأ مباشرة الطبقات ولوحات الرسم والنصوص داخل ملفات PSD وAI وغيرها، للبحث الفوري باسم الطبقة أو النص الداخلي دون أي عبء إضافي على جهازك.",
-    "pt-PT": "[Pesquisa ficheiros de design sem instalar software de design] Lê diretamente camadas, pranchetas e texto em ficheiros PSD, AI e semelhantes para pesquisares num instante por nome de camada ou texto interno, sem sobrecarga para o computador.",
-    "ru-RU": "[Поиск по макетам без графических редакторов] Считывает слои, монтажные области и текст в файлах PSD, AI и других макетах для мгновенного поиска по названию слоя или тексту внутри, без лишней нагрузки на ПК.",
-    "ja-JP": "【デザインソフト不要でデザインファイルを検索】PSD や AI などのレイヤー、アートボード、テキストを直接解析し、レイヤー名や内部テキストで瞬時に検索できます。PC への追加負荷もありません。",
-    "de-DE": "[Designdateien ohne Designsoftware durchsuchen] Liest Ebenen, Zeichenflächen und Texte in PSD-, AI- und ähnlichen Dateien direkt aus – für sekundenschnelle Suche nach Ebenenname oder Text ohne spürbare Systemlast.",
-    "fr-FR": "[Recherchez dans vos maquettes sans logiciel de design] Lit directement les calques, plans de travail et textes des fichiers PSD, AI et similaires pour rechercher instantanément par nom de calque ou texte interne, sans surcharger l'ordinateur.",
-    "ko-KR": "[디자인 소프트웨어 없이 디자인 파일 검색] PSD, AI 등 디자인 파일의 레이어, 아트보드, 텍스트를 직접 분석해 레이어 이름이나 내부 텍스트로 즉시 검색할 수 있으며 PC 부담이 없습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28198-28277)"],
-    "$id": 35591,
-    "$reviewed": {
-      "ar-EG": "2807c4f5",
-      "de-DE": "6fd9678d",
-      "en-US": "b7b29455",
-      "es-ES": "1b9095a6",
-      "fr-FR": "6ad92be6",
-      "ja-JP": "a552f0da",
-      "ko-KR": "bd0f4d1e",
-      "pt-PT": "348dc1a2",
-      "ru-RU": "2e0b02c3"
-    }
+  "【不用装专业软件也能搜和看设计稿】看懂平面设计稿、相机原图、工程图纸、3D 模型与动效素材，按内容和文字秒搜，普通电脑可流畅运行。": {
+    "en-US": "[You don’t need to install professional software to search and view design drafts] Understand graphic design drafts, original camera images, engineering drawings, 3D models and motion effects materials, search by content and text in seconds, and run smoothly on ordinary computers.",
+    "es-ES": "[No necesita instalar software profesional para buscar y ver borradores de diseño] Comprenda borradores de diseño gráfico, imágenes originales de cámaras, dibujos de ingeniería, modelos 3D y materiales de efectos de movimiento, busque por contenido y texto en segundos y ejecute sin problemas en computadoras comunes.",
+    "ar-EG": "[لست بحاجة إلى تثبيت برامج احترافية للبحث عن مسودات التصميم وعرضها] فهم مسودات التصميم الجرافيكي وصور الكاميرا الأصلية والرسومات الهندسية والنماذج ثلاثية الأبعاد ومواد تأثيرات الحركة، والبحث حسب المحتوى والنص في ثوانٍ، والعمل بسلاسة على أجهزة الكمبيوتر العادية.",
+    "pt-PT": "[Você não precisa instalar software profissional para pesquisar e visualizar rascunhos de design] Entenda rascunhos de design gráfico, imagens originais de câmeras, desenhos de engenharia, modelos 3D e materiais de efeitos de movimento, pesquise por conteúdo e texto em segundos e execute sem problemas em computadores comuns.",
+    "ru-RU": "[Вам не нужно устанавливать профессиональное программное обеспечение для поиска и просмотра проектов дизайна] Понимайте проекты графического дизайна, исходные изображения с камеры, инженерные чертежи, 3D-модели и материалы с эффектами движения, осуществляйте поиск по содержимому и тексту за считанные секунды и без проблем работайте на обычных компьютерах.",
+    "ja-JP": "【デザインドラフトの検索や表示に専門的なソフトウェアをインストールする必要はありません】グラフィックデザインのドラフト、オリジナルのカメラ画像、エンジニアリング図面、3Dモデル、モーションエフェクト素材を理解し、内容やテキストで数秒で検索し、通常のコンピューターでスムーズに実行できます。",
+    "de-DE": "[Sie müssen keine professionelle Software installieren, um Designentwürfe zu suchen und anzuzeigen.] Verstehen Sie Grafikdesignentwürfe, Originalkamerabilder, Konstruktionszeichnungen, 3D-Modelle und Bewegungseffektmaterialien, suchen Sie in Sekundenschnelle nach Inhalten und Text und laufen Sie reibungslos auf normalen Computern.",
+    "fr-FR": "[Vous n'avez pas besoin d'installer un logiciel professionnel pour rechercher et afficher les brouillons de conception] Comprenez les brouillons de conception graphique, les images originales de la caméra, les dessins techniques, les modèles 3D et les matériaux à effets de mouvement, recherchez par contenu et texte en quelques secondes et fonctionnez sans problème sur des ordinateurs ordinaires.",
+    "ko-KR": "[디자인 초안을 검색하고 보기 위해 전문 소프트웨어를 설치할 필요가 없습니다.] 그래픽 디자인 초안, 카메라 원본 이미지, 엔지니어링 도면, 3D 모델 및 모션 효과 자료를 이해하고 몇 초 안에 콘텐츠와 텍스트로 검색하며 일반 컴퓨터에서 원활하게 실행됩니다.",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28193-28271)"],
+    "$id": 38617
+  },
+  "普通电脑流畅运行 · 按需下载": {
+    "en-US": "Ordinary computers run smoothly · Download on demand",
+    "es-ES": "Las computadoras comunes funcionan sin problemas · Descarga bajo demanda",
+    "ar-EG": "تعمل أجهزة الكمبيوتر العادية بسلاسة. · التنزيل عند الطلب",
+    "pt-PT": "Computadores comuns funcionam perfeitamente · Baixe sob demanda",
+    "ru-RU": "Обычные компьютеры работают без сбоев · Загрузка по требованию",
+    "ja-JP": "通常のコンピュータはスムーズに動作します・オンデマンドでダウンロード",
+    "de-DE": "Normale Computer laufen reibungslos · Download auf Anfrage",
+    "fr-FR": "Les ordinateurs ordinaires fonctionnent sans problème · Téléchargement sur demande",
+    "ko-KR": "일반 컴퓨터는 원활하게 실행됩니다. · 요청 시 다운로드",
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28351-28370)"],
+    "$id": 38618
   },
   "人脸识别与相册人物聚类": {
     "en-US": "Face recognition and photo album character clustering",
@@ -2896,7 +2884,7 @@
     "de-DE": "Gesichtserkennung und Clustering von Fotoalbum-Charakteren",
     "fr-FR": "Reconnaissance faciale et regroupement de personnages d'albums photo",
     "ko-KR": "얼굴 인식 및 사진 앨범 문자 클러스터링",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28468-28483)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28463-28478)"],
     "$id": 34935,
     "$reviewed": {
       "ar-EG": "125fbd20",
@@ -2920,7 +2908,7 @@
     "de-DE": "[Automatisch erkennen, wer auf dem Foto ist] Erkennen Sie automatisch das Gesicht auf dem Foto, fügen Sie die Fotos derselben Person zusammen und stöbern Sie schnell nach Zeichen im Album.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Reconnaître automatiquement qui est sur la photo] Reconnaissez automatiquement le visage sur la photo, rassemblez les photos de la même personne et parcourez rapidement l'album par personnage.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[자동으로 사진에 누가 인식]자동으로 사진에 얼굴을 인식 함께 같은 사람의 사진을 넣어,신속하게 문자로 앨범을 뒤적 거리다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28803-28870)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(28798-28865)"],
     "$id": 34936,
     "$reviewed": {
       "ar-EG": "1edbe78d",
@@ -2945,10 +2933,10 @@
     "fr-FR": "Faibles exigences de configuration · Les ordinateurs ordinaires fonctionnent correctement",
     "ko-KR": "낮은 구성 요구 사항*일반 컴퓨터가 원활하게 실행",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(28950-28970)",
-      "src/renderer/stores/plugin-center-store.support.ts(29544-29564)",
-      "src/renderer/stores/plugin-center-store.support.ts(30778-30798)",
-      "src/renderer/stores/plugin-center-store.support.ts(31962-31982)"
+      "src/renderer/stores/plugin-center-store.support.ts(28945-28965)",
+      "src/renderer/stores/plugin-center-store.support.ts(29539-29559)",
+      "src/renderer/stores/plugin-center-store.support.ts(30773-30793)",
+      "src/renderer/stores/plugin-center-store.support.ts(31957-31977)"
     ],
     "$id": 34937,
     "$reviewed": {
@@ -2973,7 +2961,7 @@
     "de-DE": "Professionelle Objekterkennung",
     "fr-FR": "Détection d'objets professionnelle",
     "ko-KR": "직업적인 목표 탐지",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29063-29073)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29058-29068)"],
     "$id": 34938,
     "$reviewed": {
       "ar-EG": "5dfb1766",
@@ -2997,7 +2985,7 @@
     "de-DE": "[Markieren Sie auf einen Blick, was auf dem Foto zu sehen ist] Rahmen und identifizieren Sie gängige Objekte (Personen, Autos, Tiere, Gegenstände usw.) automatisch ein.) auf dem Foto, und Sie können nach Objektinhalten nach Bildern suchen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Marquez ce qu'il y a sur la photo en un coup d'œil] Cadrez et identifiez automatiquement les objets courants (personnes, voitures, animaux, objets, etc.) sur la photo, et vous pouvez rechercher des images par contenu d'objet.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[사진에 있는 것을 한눈에 표시]일반적인 물체(사람,자동차,동물,물체 등)를 자동으로 프레임과 식별합니다.)사진에서,당신은 객체 내용에 의해 사진을 검색 할 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29393-29464)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29388-29459)"],
     "$id": 34939,
     "$reviewed": {
       "ar-EG": "29a22ae8",
@@ -3021,7 +3009,7 @@
     "de-DE": "Passwort-Manager und lokale Verschlüsselung knacken",
     "fr-FR": "Gestionnaire de mots de passe et craquage de cryptage local",
     "ko-KR": "암호 관리자 및 로컬 암호화 크래킹",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29661-29676)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29656-29671)"],
     "$id": 34940,
     "$reviewed": {
       "ar-EG": "6d7c1692",
@@ -3045,7 +3033,7 @@
     "de-DE": "[Zwei Möglichkeiten zum Öffnen verschlüsselter Dateien] ① Haben Sie ein Passwort: Merken Sie sich Ihr komprimiertes Paket- / Office-Passwort einheitlich, und Sie müssen es beim nächsten Entpacken nicht manuell eingeben. ② Passwort vergessen: Verwenden Sie eine professionelle und effiziente Cracking-Technologie, um es automatisch lokal auf Ihrem Computer abzurufen. , Der gesamte Prozess befindet sich nicht in der Cloud und die Dateien sind nicht durchgesickert.",
     "fr-FR": "[Deux façons de vous aider à ouvrir des fichiers cryptés] ① Ayez un mot de passe: mémorisez uniformément votre mot de passe de package/Bureau compressé, et vous n'avez pas besoin de le saisir manuellement la prochaine fois que vous le décompressez; ② Mot de passe oublié: Utilisez une technologie de craquage professionnelle et efficace pour le récupérer automatiquement localement sur votre ordinateur. , L'ensemble du processus n'est pas sur le cloud et les fichiers ne sont pas divulgués.",
     "ko-KR": "[당신이 암호화 된 파일을 열 수 있도록하는 두 가지 방법]①암호가:균일하게 압축 된 패키지/사무실 암호를 기억하고 당신이 그것을 압축을 수동으로 다음 시간을 입력 할 필요가 없습니다;②암호를 잊어 버렸습니다:자동으로 컴퓨터에 로컬로 검색하는 전문적이고 효율적인 크래킹 기술을 사용합니다. ,전체 프로세스가 클라우드에 있지 않고,파일이 유출되지 않습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29990-30096)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(29985-30091)"],
     "$id": 34941,
     "$reviewed": {
       "ar-EG": "74a592b0",
@@ -3069,7 +3057,7 @@
     "de-DE": "Geringe Konfigurationsanforderungen * Gewöhnlicher Computer kann ausgeführt werden",
     "fr-FR": "Faibles exigences de configuration * Un ordinateur ordinaire peut fonctionner",
     "ko-KR": "낮은 구성 요구 사항·일반 컴퓨터를 실행할 수 있습니다",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30176-30196)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30171-30191)"],
     "$id": 34942,
     "$reviewed": {
       "ar-EG": "2aa3a0c2",
@@ -3093,7 +3081,7 @@
     "de-DE": "Hochauflösende Bilder und Videos",
     "fr-FR": "Photos et vidéos haute définition",
     "ko-KR": "고화질 사진 및 비디오",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30288-30299)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30283-30294)"],
     "$id": 38290,
     "$reviewed": {
       "ar-EG": "82f9bd55",
@@ -3117,7 +3105,7 @@
     "de-DE": "[Ein-Klick-Klarheit von Fotos und Videos mit niedriger Auflösung] Intelligentes High-Definition von Bildern und Videos mit niedriger Auflösung, alten Fotos, Handy-Screenshots und unscharfen Videos ist nach dem Vergrößern immer noch deutlich zu sehen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Clarté en un clic des photos et vidéos basse définition] La haute définition intelligente des images et vidéos basse résolution, des anciennes photos, des captures d'écran de téléphones portables et des vidéos floues peut toujours être vue clairement après un zoom avant.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[저해상도 사진 및 비디오의 원 클릭 선명도]저해상도 사진 및 비디오,오래된 사진,휴대 전화 스크린 샷 및 흐린 비디오의 지능형 고화질은 확대 후에도 명확하게 볼 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30622-30698)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30617-30693)"],
     "$id": 38291,
     "$reviewed": {
       "ar-EG": "23e3f4ee",
@@ -3141,7 +3129,7 @@
     "de-DE": "Bildvideo zum Code",
     "fr-FR": "Image vidéo au code",
     "ko-KR": "코드에 그림 비디오",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30891-30902)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(30886-30897)"],
     "$id": 38292,
     "$reviewed": {
       "ar-EG": "5d072429",
@@ -3165,7 +3153,7 @@
     "de-DE": "[Identifizieren und Wiederherstellen des codierten Bereichs] Ermitteln Sie automatisch den Speicherort der teilweise codierten Bilder und Videos und versuchen Sie mit intelligenter Reparaturtechnologie, das Original wiederherzustellen content.It es wird empfohlen, einen Computer mit einer separaten Grafikkarte einzuschalten.",
     "fr-FR": "[Identifier et restaurer la zone codée] Découvrez automatiquement l'emplacement des images et vidéos partiellement codées et utilisez une technologie de réparation intelligente pour essayer de restaurer l'original content.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[코딩 된 영역 식별 및 복원]부분적으로 코딩 된 사진 및 비디오의 위치를 자동으로 찾고 지능형 복구 기술을 사용하여 원본을 복원하려고합니다.content.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31225-31296)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31220-31291)"],
     "$id": 38293,
     "$reviewed": {
       "ar-EG": "7ea96fb0",
@@ -3189,7 +3177,7 @@
     "de-DE": "Bild- und Video-Wasserzeichen",
     "fr-FR": "Filigranage d'images et de vidéos",
     "ko-KR": "사진 및 비디오 워터 마킹",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31484-31495)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31479-31490)"],
     "$id": 38294,
     "$reviewed": {
       "ar-EG": "4ead28db",
@@ -3213,7 +3201,7 @@
     "de-DE": "[Lokale Wasserzeichen identifizieren und sauber entfernen] Ermitteln Sie automatisch die Position von Wasserzeichen in Bildern und Videos und löschen Sie sie sauber, ohne Spuren auf dem Bild zu hinterlassen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Identifier et supprimer proprement les filigranes locaux] Découvrez automatiquement l'emplacement des filigranes dans les images et les vidéos et effacez-les proprement, ne laissant aucune marque sur l'image.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[로컬 워터마크 식별 및 깨끗하게 제거]사진 및 비디오에서 워터마크의 위치를 자동으로 찾아 깨끗하게 지우고 사진에 자국을 남기지 않습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31818-31882)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(31813-31877)"],
     "$id": 38295,
     "$reviewed": {
       "ar-EG": "37f26d73",
@@ -3237,7 +3225,7 @@
     "de-DE": "Datei AI Titelbild",
     "fr-FR": "Image de couverture du fichier AI",
     "ko-KR": "파일 인공 지능 커버 이미지",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(32065-32076)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(32060-32071)"],
     "$id": 38296,
     "$reviewed": {
       "ar-EG": "2b6af67a",
@@ -3261,7 +3249,7 @@
     "de-DE": "[Automatische Zuordnung von Dokumenten ohne Cover] Generieren Sie auf intelligente Weise schöne AI-Cover-Bilder für Textdateien ohne Cover und erkennen Sie den Inhalt der Datei auf einen Blick beim Durchsuchen und organizing.It es wird empfohlen, einen Computer mit einer separaten Grafikkarte einzuschalten.",
     "fr-FR": "[Mappage automatique des documents sans couverture] Générez intelligemment de belles images de couverture AI pour les fichiers texte sans couverture, et reconnaissez le contenu du fichier en un coup d'œil lors de la navigation et organizing.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[표지 없는 문서 자동 매핑]표지 없는 텍스트 파일의 아름다운 인공지능 표지 이미지를 지능적으로 생성하고 탐색 및 탐색할 때 파일의 내용을 한 눈에 인식합니다.organizing.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(32415-32490)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(32410-32485)"],
     "$id": 38297,
     "$reviewed": {
       "ar-EG": "93bf25dd",
@@ -3285,7 +3273,7 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(33457-33464)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(33452-33459)"],
     "$id": 35592
   },
   "下载失败": {

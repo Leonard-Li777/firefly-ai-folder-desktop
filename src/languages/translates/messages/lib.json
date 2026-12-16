@@ -345,7 +345,7 @@
     "de-DE": "Systemsymbole und Metadaten",
     "fr-FR": "Icônes système et métadonnées",
     "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/lib/preview-router.ts(4412-4424)"],
+    "$files": ["src/renderer/lib/preview-router.ts(4619-4631)"],
     "$id": 38283,
     "$reviewed": {
       "ar-EG": "1e58e501",
@@ -369,7 +369,7 @@
     "de-DE": "Universelle Vorschau-Engine von Flyfish",
     "fr-FR": "Moteur de prévisualisation universel Flyfish",
     "ko-KR": "Flyfish 범용 미리보기 엔진",
-    "$files": ["src/renderer/lib/preview-router.ts(4734-4752)"],
+    "$files": ["src/renderer/lib/preview-router.ts(4941-4959)"],
     "$id": 38284,
     "$reviewed": {
       "ar-EG": "72fdbc85",
@@ -393,7 +393,7 @@
     "de-DE": "Native Audio-, Video- und Dokumentvorschau",
     "fr-FR": "Aperçu natif de l'audio, de la vidéo et des documents",
     "ko-KR": "기본 오디오, 비디오 및 문서 미리보기",
-    "$files": ["src/renderer/lib/preview-router.ts(5085-5100)"],
+    "$files": ["src/renderer/lib/preview-router.ts(5292-5307)"],
     "$id": 38285,
     "$reviewed": {
       "ar-EG": "d38e5147",
