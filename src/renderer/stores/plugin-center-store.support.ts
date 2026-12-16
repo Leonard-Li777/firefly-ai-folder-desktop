@@ -846,8 +846,8 @@ export function getInitialPlugins(): PluginModuleItem[] {
       icon: 'Archive'
     },
     {
-      id: 'design_file_parser',
-      name: t('设计稿透视与深度解析器'),
+      id: 'pack-pro-design',
+      name: t('专业设计资产扩展包'),
       version: '1.0.0',
       category: 'parser',
       capability_slot: 'parser',
@@ -859,11 +859,11 @@ export function getInitialPlugins(): PluginModuleItem[] {
       total_bytes: 0,
       install_state: 'not_installed',
       description: t(
-        '【不用装设计软件也能搜设计稿】直接看懂 PSD、AI 等设计稿里的图层、画板与文字内容，按图层名或稿内文字秒搜文件，无额外电脑负担。'
+        '【不用装专业软件也能搜和看设计稿】看懂平面设计稿、相机原图、工程图纸、3D 模型与动效素材，按内容和文字秒搜，普通电脑可流畅运行。'
       ),
       hardware_requirement: {
         level: 'minimal',
-        text: t('配置要求极低 · 无额外负担')
+        text: t('普通电脑流畅运行 · 按需下载')
       },
       icon: 'Palette'
     },
