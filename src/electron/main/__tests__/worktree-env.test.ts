@@ -35,6 +35,7 @@ vi.mock('electron', () => ({
 import {
   isLocalDevRuntime,
   initWorktreeEnvironment,
+  isPersistedRegionAccountLinked,
   resolveAppRegion,
   getRegionHint,
   requireConfirmedRegion,
@@ -594,5 +595,57 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     })
     expect(resolveAppRegionState().source).toBe('app_env_file')
     expect(resolveAppRegionState().canSwitchInAuth).toBe(false)
+  })
+
+  it('resolveAppRegionState 在 env_override / app_env_file / 登出场景下按实时 isAccountBound 映射 accountLinked，同时保留持久化标志', () => {
+    // 1. env_override（本地开发态）：持有设备凭据时 accountLinked 必须为 true，防止主界面切页反复弹出登录墙
+    mockIsPackaged = false
+    process.env.APP_REGION = 'cn'
+    _resetCachedInfoForTesting()
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'Asia/Shanghai',
+      getLocale: () => 'zh-CN'
+    })
+    initWorktreeEnvironment()
+    expect(resolveAppRegionState({ isAccountBound: true }).source).toBe('env_override')
+    expect(resolveAppRegionState({ isAccountBound: true }).accountLinked).toBe(true)
+    expect(resolveAppRegionState({ isAccountBound: false }).accountLinked).toBe(false)
+    delete process.env.APP_REGION
+
+    // 2. app_env_file（单区安装包）：同样按实时 isAccountBound 返回 accountLinked
+    fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'intl' }))
+    _resetCachedInfoForTesting()
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'Asia/Shanghai',
+      getLocale: () => 'zh-CN'
+    })
+    initWorktreeEnvironment()
+    expect(resolveAppRegionState({ isAccountBound: true }).source).toBe('app_env_file')
+    expect(resolveAppRegionState({ isAccountBound: true }).accountLinked).toBe(true)
+    expect(resolveAppRegionState({ isAccountBound: false }).accountLinked).toBe(false)
+    fs.unlinkSync(path.join(installRoot, 'app_env.json'))
+
+    // 3. user_preference 已登录过但主动登出（isAccountBound=false）：accountLinked 实时降为 false，
+    //    但持久化标志与锁区/历史登录标记保持 true
+    _resetCachedInfoForTesting()
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'Asia/Shanghai',
+      getLocale: () => 'zh-CN'
+    })
+    applyConfirmedRegionState({
+      version: 1,
+      region: 'cn',
+      confirmedAt: '2026-12-04T12:00:00.000Z',
+      confirmedBy: 'login',
+      accountLinked: true
+    })
+    const loggedOutState = resolveAppRegionState({ isAccountBound: false })
+    expect(loggedOutState.accountLinked).toBe(false)
+    expect(loggedOutState.canSwitchInAuth).toBe(false)
+    expect(loggedOutState.hasEverLoggedIn).toBe(true)
+    expect(isPersistedRegionAccountLinked()).toBe(true)
   })
 })

@@ -17,6 +17,7 @@ import { logger, LogCategory } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import {
   isRegionConfirmed,
+  isPersistedRegionAccountLinked,
   resolveAppRegionState,
   clearPendingAuthRegionInternal,
   setPendingAuthRegion,
@@ -294,7 +295,7 @@ export class RegionIpcController {
   private async reconcileAccountLinkedIfNeeded(): Promise<void> {
     const bound = this.isAccountBound()
     const state = resolveAppRegionState({ isAccountBound: bound })
-    if (!bound || state.confirmedBy !== 'offline_license' || state.accountLinked) {
+    if (!bound || state.confirmedBy !== 'offline_license' || isPersistedRegionAccountLinked()) {
       return
     }
     const userDataDir = this.getUserDataDir()
@@ -446,7 +447,7 @@ export class RegionIpcController {
       let accountLinkedUpgraded = false
       if (
         currentState.confirmedBy === 'offline_license' &&
-        !currentState.accountLinked &&
+        !isPersistedRegionAccountLinked() &&
         (confirmedBy === 'login' || this.isAccountBound())
       ) {
         const updated = await updateRegionPreferenceAtomic(current => {
@@ -464,7 +465,11 @@ export class RegionIpcController {
         try {
           await existingDeferred
         } catch (err) {
-          logger.warn(LogCategory.MAIN, '[RegionIPC] 等待在途延迟启动链异常（将按最新状态回报）:', err)
+          logger.warn(
+            LogCategory.MAIN,
+            '[RegionIPC] 等待在途延迟启动链异常（将按最新状态回报）:',
+            err
+          )
         }
       }
 

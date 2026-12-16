@@ -644,6 +644,14 @@ export function isRegionConfirmed(): boolean {
 }
 
 /**
+ * 读取持久化来源（region.json）记录的 accountLinked 标志，
+ * 供离线授权后置补登幂等升级与 purchase:resume 消费判定使用，避免与实时登录态混淆。
+ */
+export function isPersistedRegionAccountLinked(): boolean {
+  return regionAccountLinked
+}
+
+/**
  * 只读区域提示（Spec §2.2）：
  * 返回已确认区域或 pendingAuthRegion ?? suggestedRegion ?? timezoneRegion，
  * 仅供欢迎向导插件源、启动图、官网下载域名等只读 UX 路由使用，严禁用于云端 Schema 或建库。
@@ -739,13 +747,15 @@ export function resolveAppRegionState(options?: {
     options?.startupDegraded !== undefined
       ? Boolean(options.startupDegraded)
       : activationEstablished && deferredStartupPhase === 'degraded'
+  const effectiveAccountLinked =
+    options?.isAccountBound !== undefined ? isAccountBound : regionAccountLinked
   return {
     activeRegion: getRegionHint(),
     pendingAuthRegion,
     confirmed: isRegionConfirmed(),
     source: regionSource,
     confirmedBy: regionConfirmedBy,
-    accountLinked: regionAccountLinked,
+    accountLinked: effectiveAccountLinked,
     canSwitchInAuth,
     mountedDbRegion,
     startupPhase: deferredStartupPhase,
