@@ -1,28 +1,19 @@
 {
   "nextVersion": {
-    "version": "4.1.2",
+    "version": "4.1.0",
     "releaseNotes": [
-      "[AI Engine Rebuild] Built-in basic AI engine works out of the box, with optional Firefly/cloud advanced AI engines to enhance analysis on demand.",
-      "[Low-configuration computer friendly] Reconstruct high-speed AI architecture based on CPU inference, running smoothly on low-memory devices without independent graphics cards",
-      "[Standalone Firefly AI Engine] Runs independently of the main app to provide AI capabilities to third-party applications.",
-      "[Multimedia Semantic Search] Pictures, audios, and videos support natural language retrieval, and search content by semantics, pictures, and voices",
-      "[Analysis list of files to be supplemented] Support post-supplementary file analysis data, long video graphics and other first analysis will no longer block the analysis queue",
-      "[Speech to text ASR] Quickly transcribe audio and video conversations into text for easy retrieval and archiving",
-      "[Text-to-Speech (TTS)] Convert text to speech with 50+ built-in voices and 3-second voice cloning to read documents and novels aloud.",
-      "[File tag upgrade] Enrich fact tag types, the tags are more accurate and interpretable, and the tag tree supports 10 levels of expansion",
-      "[Creator Material Optimization] For designers and self-media, special optimization of audio, video and picture material sorting",
-      "[Enhanced Sensitive Content Detection] Segmentally identify pornographic, violent, terrorist, political, abusive, bloody and other illegal content and its subcategories",
-      "[Workflow] Built-in 80+ sets of workflows are adapted to various scenarios of file sorting, without complex configuration, it is easy to get started with file sorting",
-      "[Five large-volume sorting modes] Identity blueprint, intelligent clustering... And other new sorting modes, processing thousands of files in seconds",
-      "[Identity Blueprint (Recommended)] Select industry roles, four-stage optimization, and classify all files in milliseconds on the client side",
-      "[Intelligent Clustering] End-side HAC unsupervised clustering, generate directory trees in milliseconds, classify all files in seconds, and support real-time fine-tuning",
-      "[External AI generated directory] Copy prompt words to Doubao, Kimi, ChatGPT with one click, and preview and organize the results in real time",
-      "[Deriving directory trees from files] The advanced AI engine outputs 3 sets of directory candidates at a time, and automatic classification is selected",
-      "[Customized directory tree] Paste Markdown directory, double-column real-time preview, and build exclusive organizing rules",
-      "[Smart Sleep] Intelligently detects user activity and automatically releases memory when idle under a low memory threshold.",
-      "[Open External Capabilities] Comprehensively upgraded external APIs so external agents can directly invoke Firefly AI capabilities.",
-      "【More video format playback】 Expanded to support direct playback of all common video formats",
-      "[Deep UI optimization] Refactored the setting page architecture, added guidance and help entry and layout switching functions, and the operation is more intuitive"
+      "[Performance Optimization] Startup performance and AI performance are accelerated again",
+      "[Intelligent Clustering Upgrade] Supports natural language designation of organizing dimensions, one-click AI polishing of directory names, and new files can be automatically classified into existing categories.",
+      "[Video timeline label] A new screen timeline label is added to the video preview. Click to go directly to the corresponding clip. The background completion of long videos is more intelligent.",
+      "[Speed ​​up search and tags] Click tags and keyword searches to be displayed in seconds, with new pinyin and tag highlighting, and support for video clip content retrieval.",
+      "[Independent customization of directory policies] supports independent configuration of analysis focus and naming rules according to the working directory, and adds more preset workflows and prompt word desensitization",
+      "[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.",
+      "[Login and Account Experience] Supports trial first and then login, unifying installation packages at home and abroad. The international version supports quick login, email verification and invitation code redemption.",
+      "[Document and video preview] Pure text preview resident voice reading toolbar, fix Markdown switching problem, optimize local video and column preview fluency",
+      "[Improved recognition accuracy] Significantly reduces the misjudgment rate of long documents and novels, upgrades double verification of sensitive content, and fixes problems with smart naming extensions and duplicate names",
+      "[Comprehensive multi-language improvement] Adapted to Arabic typesetting, real-time language synchronization between the desktop and the local AI engine, and calibration of labels and interface layouts in 10 languages",
+      "[Security and Stability Enhancement] Added abnormal exit self-check and data maintenance entrance, strengthened offline plug-in import verification and multi-platform store distribution support",
+      "[Interface and Engine Stability] Integrate refreshing engine and status prompt bars, fully optimize error descriptions, and fix AI engine startup issues in older Windows systems."
     ],
     "forceUpdate": false
   },
@@ -30,10 +21,6 @@
   "latestNews": [
     {
       "text": "V4 Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc."
-    },
-    {
-      "text": "MiniCPM5-2B: Best value — runs with strong intelligence on just 2 GB VRAM",
-      "url": "https://github.com/openbmb/minicpm"
     },
     {
       "text": "New cloud service provider Agnes AI added, with a permanently free API that is accessible from mainland China networks",

@@ -61,7 +61,7 @@
     "de-DE": "[Unabhängige Anpassung der Verzeichnisrichtlinien] unterstützt die unabhängige Konfiguration des Analysefokus und der Benennungsregeln entsprechend dem Arbeitsverzeichnis und fügt weitere voreingestellte Arbeitsabläufe und eine sofortige Desensibilisierung von Wörtern hinzu",
     "fr-FR": "[Personnalisation indépendante des politiques de répertoire] prend en charge la configuration indépendante du focus d'analyse et des règles de dénomination en fonction du répertoire de travail, et ajoute davantage de flux de travail prédéfinis et une désensibilisation des mots rapides",
     "ko-KR": "[디렉터리 정책의 독립적 사용자 정의]는 작업 디렉토리에 따라 분석 초점 및 명명 규칙의 독립적 구성을 지원하고 더 많은 사전 설정 워크플로우 및 프롬프트 단어 둔감화를 추가합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(598-648)"],
+    "$files": ["src/electron/config/system-config-source.ts(598-657)"],
     "$id": 38584
   },
   "【极速下载与热更新】安装、更新与插件引擎升级多线程加速下载，底栏常驻更新进度，支持引擎后台静默更新": {
@@ -74,7 +74,7 @@
     "de-DE": "[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.",
     "fr-FR": "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
     "ko-KR": "[매우 빠른 다운로드 및 핫 업데이트] 다운로드 속도를 높이기 위해 설치, 업데이트 및 플러그인 엔진 업그레이드가 멀티 스레드로 이루어집니다. 하단 표시줄에는 영구적인 업데이트 진행 상황이 표시되며 백그라운드에서 자동 엔진 업데이트를 지원합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(657-710)"],
+    "$files": ["src/electron/config/system-config-source.ts(673-735)"],
     "$id": 38585
   },
   "【登录与账号体验】支持先体验再登录，统一海内外安装包，国际版支持快捷登录、邮箱验证与邀请码兑换": {
@@ -87,7 +87,7 @@
     "de-DE": "[Anmelde- und Kontoerfahrung] Unterstützt zuerst die Testversion und dann die Anmeldung, wodurch Installationspakete im In- und Ausland vereinheitlicht werden. Die internationale Version unterstützt Schnellanmeldung, E-Mail-Verifizierung und Einlösung von Einladungscodes.",
     "fr-FR": "[Expérience de connexion et de compte] Prend en charge l'essai d'abord, puis la connexion, unifiant les packages d'installation dans le pays et à l'étranger. La version internationale prend en charge la connexion rapide, la vérification des e-mails et l'utilisation du code d'invitation.",
     "ko-KR": "[로그인 및 계정 체험] 체험판을 먼저 지원하고 로그인을 지원하여 국내외 설치 패키지를 통합합니다. 국제 버전은 빠른 로그인, 이메일 확인 및 초대 코드 사용을 지원합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(719-770)"],
+    "$files": ["src/electron/config/system-config-source.ts(751-811)"],
     "$id": 38586
   },
   "【文档与视频预览】纯文本预览常驻语音朗读工具条，修复Markdown切换问题，优化本地视频与分栏预览流畅度": {
@@ -100,7 +100,7 @@
     "de-DE": "[Dokument- und Videovorschau] Residente Sprachlese-Symbolleiste für reine Textvorschau, Behebung des Markdown-Umschaltproblems, Optimierung der lokalen Video- und Spaltenvorschau-Flüssigkeit",
     "fr-FR": "[Aperçu des documents et des vidéos] Barre d'outils de lecture vocale résidente d'aperçu de texte pur, résolution du problème de commutation Markdown, optimisation de la fluidité de l'aperçu des vidéos et des colonnes locales",
     "ko-KR": "[문서 및 비디오 미리보기] 순수 텍스트 미리보기 상주 음성 읽기 도구 모음, 마크다운 전환 문제 수정, 로컬 비디오 및 열 미리보기 유창성 최적화",
-    "$files": ["src/electron/config/system-config-source.ts(779-836)"],
+    "$files": ["src/electron/config/system-config-source.ts(827-893)"],
     "$id": 38587
   },
   "【识别精度提升】大幅降低长篇文档与小说的误判率，升级敏感内容双重校验，修复智能命名扩展名与重名问题": {
@@ -113,7 +113,7 @@
     "de-DE": "[Verbesserte Erkennungsgenauigkeit] Reduziert die Fehleinschätzungsrate langer Dokumente und Romane erheblich, verbessert die doppelte Überprüfung vertraulicher Inhalte und behebt Probleme mit intelligenten Namenserweiterungen und doppelten Namen",
     "fr-FR": "[Précision de reconnaissance améliorée] Réduit considérablement le taux d'erreur de jugement des documents longs et des romans, améliore la double vérification du contenu sensible et corrige les problèmes liés aux extensions de dénomination intelligentes et aux noms en double.",
     "ko-KR": "[인식 정확도 향상] 긴 문서, 소설의 오판율 대폭 감소, 민감한 내용의 이중 검증 업그레이드, 스마트 네이밍 확장자 및 중복 이름 문제 수정",
-    "$files": ["src/electron/config/system-config-source.ts(845-898)"],
+    "$files": ["src/electron/config/system-config-source.ts(909-971)"],
     "$id": 38588
   },
   "【多语言全面完善】适配阿拉伯语排版，桌面端与本地AI引擎实时同步语言，校准10语种标签与界面布局": {
@@ -126,7 +126,7 @@
     "de-DE": "[Umfassende Mehrsprachenverbesserung] Angepasst an arabischen Schriftsatz, Echtzeit-Sprachsynchronisierung zwischen dem Desktop und der lokalen KI-Engine sowie Kalibrierung von Beschriftungen und Schnittstellenlayouts in 10 Sprachen",
     "fr-FR": "[Amélioration multilingue complète] Adapté à la composition arabe, à la synchronisation linguistique en temps réel entre le bureau et le moteur d'IA local, et à l'étalonnage des étiquettes et des dispositions d'interface en 10 langues",
     "ko-KR": "[다국어 종합 개선] 아랍어 조판 적용, 데스크톱과 로컬 AI 엔진 간 실시간 언어 동기화, 10개 언어의 라벨 및 인터페이스 레이아웃 보정",
-    "$files": ["src/electron/config/system-config-source.ts(907-959)"],
+    "$files": ["src/electron/config/system-config-source.ts(987-1048)"],
     "$id": 38589
   },
   "【安全与稳定性加固】新增异常退出自检与数据维护入口，强化离线插件导入校验与多平台商店分发支持": {
@@ -139,7 +139,7 @@
     "de-DE": "[Sicherheits- und Stabilitätsverbesserung] Hinzugefügt: Selbstprüfung bei abnormalem Beenden und Datenverwaltungseingang, verbesserte Offline-Plug-in-Importüberprüfung und Unterstützung für die Verteilung von Geschäften auf mehreren Plattformen",
     "fr-FR": "[Amélioration de la sécurité et de la stabilité] Ajout d'un auto-contrôle de sortie anormale et d'une entrée de maintenance des données, vérification renforcée de l'importation de plug-ins hors ligne et prise en charge de la distribution de magasins multiplateformes",
     "ko-KR": "[보안 및 안정성 강화] 비정상 종료 자체 점검 및 데이터 유지 관리 입구 추가, 오프라인 플러그인 가져오기 검증 강화 및 멀티 플랫폼 스토어 배포 지원",
-    "$files": ["src/electron/config/system-config-source.ts(968-1018)"],
+    "$files": ["src/electron/config/system-config-source.ts(1064-1123)"],
     "$id": 38590
   },
   "【界面与引擎稳定性】整合清爽的引擎与状态提示条，全面优化错误说明，修复旧版Windows系统AI引擎启动问题": {
@@ -152,7 +152,7 @@
     "de-DE": "[Schnittstellen- und Engine-Stabilität] Integrieren Sie aktualisierte Engine- und Status-Eingabeaufforderungsleisten, optimieren Sie Fehlerbeschreibungen vollständig und beheben Sie Startprobleme der KI-Engine in älteren Windows-Systemen.",
     "fr-FR": "[Stabilité de l'interface et du moteur] Intégrez l'actualisation du moteur et des barres d'invite d'état, optimisez entièrement les descriptions d'erreurs et corrigez les problèmes de démarrage du moteur AI dans les anciens systèmes Windows.",
     "ko-KR": "[인터페이스 및 엔진 안정성] 새로 고침 엔진 및 상태 프롬프트 표시줄을 통합하고, 오류 설명을 완전히 최적화하고, 이전 Windows 시스템의 AI 엔진 시작 문제를 수정합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(1027-1085)"],
+    "$files": ["src/electron/config/system-config-source.ts(1139-1206)"],
     "$id": 38615
   },
   "重磅上线，AI视频音频搜索，语音合成，更强AI引擎等": {
@@ -165,7 +165,7 @@
     "de-DE": "Große Einführung, KI-Video- und Audiosuche, Sprachsynthese, stärkere KI-Engine usw.",
     "fr-FR": "Lancement majeur, recherche vidéo et audio IA, synthèse vocale, moteur IA plus puissant, etc.",
     "ko-KR": "주요 출시, AI 영상 및 음성 검색, 음성 합성, 더욱 강력해진 AI 엔진 등",
-    "$files": ["src/electron/config/system-config-source.ts(1205-1235)"],
+    "$files": ["src/electron/config/system-config-source.ts(1333-1363)"],
     "$id": 22189,
     "$reviewed": {
       "ar-EG": "7704176a",
@@ -189,7 +189,7 @@
     "de-DE": "Neuer Cloud-Dienst Agnes AI hinzugefügt, dauerhaft kostenlose API, aus dem Landesinneren erreichbar",
     "fr-FR": "Nouveau fournisseur cloud ajouté  Agnes AI, API gratuite à vie, accessible normalement sur les réseaux chinois",
     "ko-KR": "Agnes AI 신규 클라우드 서비스 제공, 영구 무료 API, 중국 내 네트워크에서 정상적으로 접속 가능",
-    "$files": ["src/electron/config/system-config-source.ts(1264-1302)"],
+    "$files": ["src/electron/config/system-config-source.ts(1392-1430)"],
     "$id": 9895,
     "$reviewed": {
       "ar-EG": "99d72767",
@@ -213,7 +213,7 @@
     "de-DE": "Fragen zu Funktionen, Produktaustausch – willkommen im offiziellen Firefly AI Folder Zhihu Community-Forum zur Teilnahme an Diskussionen",
     "fr-FR": "Pour des questions fonctionnelles et des échanges produits, rejoignez notre communauté officielle Firefly AI Folder sur Zhihu pour participer aux discussions",
     "ko-KR": "기능 문의 및 제품 교류는 Firefly AI Folder Zhihu 공식 커뮤니티에서 참여해 주세요",
-    "$files": ["src/electron/config/system-config-source.ts(1368-1398)"],
+    "$files": ["src/electron/config/system-config-source.ts(1496-1526)"],
     "$id": 9898,
     "$reviewed": {
       "ar-EG": "a54abc59",
@@ -237,7 +237,7 @@
     "de-DE": "Für Veröffentlichungsankündigungen und Produktaustausch können Sie gerne dem offiziellen Telegram-Kanal folgen (klicken Sie unten im Kanal auf „Diskussion“, um der Gruppe beizutreten).",
     "fr-FR": "Pour les annonces de sorties et les échanges de produits, n'hésitez pas à suivre la chaîne Telegram officielle (cliquez sur « Discussion » en bas de la chaîne pour rejoindre le groupe)",
     "ko-KR": "출시 발표 및 제품 교환을 위해 공식 텔레그램 채널을 팔로우하는 것을 환영합니다. (그룹에 가입하려면 채널 하단의 \"토론\"을 클릭하세요)",
-    "$files": ["src/electron/config/system-config-source.ts(1486-1532)"],
+    "$files": ["src/electron/config/system-config-source.ts(1614-1660)"],
     "$id": 37661
   }
 }

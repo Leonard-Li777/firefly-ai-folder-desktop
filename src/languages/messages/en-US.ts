@@ -2500,7 +2500,6 @@ export default {
   '11391':
     'It is recommended to perform [Directory Cleanup] before the in-depth AI analysis, and to clear temporary files and duplicates to save analysis time and computing power.',
   '11392': 'Directory Cleanup',
-  '11394': 'MiniCPM5-2B: Best value — runs with strong intelligence on just 2 GB VRAM',
   '11400': 'Basic identity extraction',
   '11401': 'Confirm the scope of analysis',
   '11402': 'Download acceleration model',
@@ -4193,34 +4192,6 @@ export default {
     'Examples: Add more points to comedy stories; reduce the weight of technical indicators; multi-modal content description focuses on character relationships, translated as {activeLanguage}',
   '22321':
     'Example: Smart filenames need to be translated into {activeLanguage}. A maximum of 20 tags can be generated, and each tag should not exceed 2 words. At least one tag must be extracted from the file name, and the others must be extracted from this set: [Happiness, Pain, Resentment,...]',
-  '22334':
-    '[AI Engine Rebuild] Built-in basic AI engine works out of the box, with optional Firefly/cloud advanced AI engines to enhance analysis on demand.',
-  '22335':
-    '[Low-configuration computer friendly] Reconstruct high-speed AI architecture based on CPU inference, running smoothly on low-memory devices without independent graphics cards',
-  '22336':
-    '[Standalone Firefly AI Engine] Runs independently of the main app to provide AI capabilities to third-party applications.',
-  '22337':
-    '[Multimedia Semantic Search] Pictures, audios, and videos support natural language retrieval, and search content by semantics, pictures, and voices',
-  '22338':
-    '[Speech to text ASR] Quickly transcribe audio and video conversations into text for easy retrieval and archiving',
-  '22339':
-    '[Text-to-Speech (TTS)] Convert text to speech with 50+ built-in voices and 3-second voice cloning to read documents and novels aloud.',
-  '22340':
-    '[File tag upgrade] Enrich fact tag types, the tags are more accurate and interpretable, and the tag tree supports 10 levels of expansion',
-  '22341':
-    '[Creator Material Optimization] For designers and self-media, special optimization of audio, video and picture material sorting',
-  '22342':
-    '[Enhanced Sensitive Content Detection] Segmentally identify pornographic, violent, terrorist, political, abusive, bloody and other illegal content and its subcategories',
-  '22344':
-    '[Identity Blueprint (Recommended)] Select industry roles, four-stage optimization, and classify all files in milliseconds on the client side',
-  '22345':
-    '[Intelligent Clustering] End-side HAC unsupervised clustering, generate directory trees in milliseconds, classify all files in seconds, and support real-time fine-tuning',
-  '22346':
-    '[External AI generated directory] Copy prompt words to Doubao, Kimi, ChatGPT with one click, and preview and organize the results in real time',
-  '22347':
-    '[Deriving directory trees from files] The advanced AI engine outputs 3 sets of directory candidates at a time, and automatic classification is selected',
-  '22348':
-    '[Customized directory tree] Paste Markdown directory, double-column real-time preview, and build exclusive organizing rules',
   '22350': 'An exception occurs in the interface',
   '22351':
     'The interface rendering process has exited and the application failed to automatically resume. Please restart the app and try again.',
@@ -11370,9 +11341,6 @@ export default {
   '35588': 'Migrating plugin directory',
   '35589':
     'Directory migration is in progress. Closing the app will abort the migration and automatically roll back copied data. Are you sure you want to exit?',
-  '35590': 'Perspective and depth parser of design draft',
-  '35591':
-    '[Search design files without design software] Directly reads layers, artboards, and text inside PSD, AI, and other design files so you can search by layer name or embedded text instantly, with minimal system overhead.',
   '35592': '...',
   '35593': 'Open main window',
   '35594': 'No working directory added',
@@ -13400,10 +13368,6 @@ export default {
   '38278': 'Re-order report',
   '38279': 'Parent feedback',
   '38280': 'Failed to add working directory',
-  '38281':
-    '[Five large-volume sorting modes] Identity blueprint, intelligent clustering... And other new sorting modes, processing thousands of files in seconds',
-  '38282':
-    '[Smart Sleep] Intelligently detects user activity and automatically releases memory when idle under a low memory threshold.',
   '38283': 'System icons and metadata',
   '38284': 'Flyfish universal preview engine',
   '38285': 'Native audio, video and document previewer',
@@ -13666,8 +13630,6 @@ export default {
     'Automatically identify graphics and texts that are not suitable for disclosure, and help you mark or filter in advance',
   '38511':
     'You can directly view and search the contents of the files without extracting zip/rar, without additional computer burden',
-  '38512':
-    'Directly understand the layers, drawing boards and text in PSD, AI and other design drafts, and search for files in seconds by layer name or text in the draft.',
   '38513':
     'Automatically identify the people in the photos and help you organize the album by people',
   '38514':
@@ -13686,7 +13648,6 @@ export default {
   '38521':
     'When scanning pictures, it will take up a small amount of background resources, and ordinary computers can run smoothly.',
   '38522': 'Only consume resources for a short time when browsing compressed packages',
-  '38523': 'It only takes up resources for a short time when analyzing the design draft',
   '38524':
     'Scanning photos will take up a certain amount of background resources. It is recommended to turn on a computer with a discrete graphics card.',
   '38525': 'It will take up certain background resources when scanning pictures',
@@ -13737,11 +13698,33 @@ export default {
   '38561': 'Send',
   '38563': 'Join',
   '38564': 'Scan to purchase online',
+  '38575':
+    '[Performance Optimization] Startup performance and AI performance are accelerated again',
+  '38576':
+    '[Intelligent Clustering Upgrade] Supports natural language designation of organizing dimensions, one-click AI polishing of directory names, and new files can be automatically classified into existing categories.',
   '38577': 'Bytedance · Doubao',
+  '38578':
+    '[Video timeline label] A new screen timeline label is added to the video preview. Click to go directly to the corresponding clip. The background completion of long videos is more intelligent.',
   '38579': 'Dark Side of the Moon · Kimi',
   '38580': 'Deep Search · DeepSeek',
   '38581': '- High frequency feature tags:',
   '38582': 'You can fine-tune the directory tree',
+  '38583':
+    '[Speed ​​up search and tags] Click tags and keyword searches to be displayed in seconds, with new pinyin and tag highlighting, and support for video clip content retrieval.',
+  '38584':
+    '[Independent customization of directory policies] supports independent configuration of analysis focus and naming rules according to the working directory, and adds more preset workflows and prompt word desensitization',
+  '38585':
+    '[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.',
+  '38586':
+    '[Login and Account Experience] Supports trial first and then login, unifying installation packages at home and abroad. The international version supports quick login, email verification and invitation code redemption.',
+  '38587':
+    '[Document and video preview] Pure text preview resident voice reading toolbar, fix Markdown switching problem, optimize local video and column preview fluency',
+  '38588':
+    '[Improved recognition accuracy] Significantly reduces the misjudgment rate of long documents and novels, upgrades double verification of sensitive content, and fixes problems with smart naming extensions and duplicate names',
+  '38589':
+    '[Comprehensive multi-language improvement] Adapted to Arabic typesetting, real-time language synchronization between the desktop and the local AI engine, and calibration of labels and interface layouts in 10 languages',
+  '38590':
+    '[Security and Stability Enhancement] Added abnormal exit self-check and data maintenance entrance, strengthened offline plug-in import verification and multi-platform store distribution support',
   '38592': 'Total occupancy: approximately {size}',
   '38593': '[Business Attribution]_[Subject name]',
   '38594': '[Work Title]_[Volume Chapter]',
@@ -13768,6 +13751,180 @@ export default {
   '38612': 'Pick a new workflow and replace the current plan',
   '38613': 'Open the wizard to pick a suitable organization plan for this folder',
   '38614': 'Rebind workflow',
+  '38615':
+    '[Interface and Engine Stability] Integrate refreshing engine and status prompt bars, fully optimize error descriptions, and fix AI engine startup issues in older Windows systems.',
+  '38616': 'Professional Design Assets Expansion Pack',
+  '38617':
+    '[You don’t need to install professional software to search and view design drafts] Understand graphic design drafts, original camera images, engineering drawings, 3D models and motion effects materials, search by content and text in seconds, and run smoothly on ordinary computers.',
+  '38618': 'Ordinary computers run smoothly · Download on demand',
+  '38620': 'An ordinary office computer can run smoothly without a separate graphics card',
+  '38621':
+    'Let professional design drafts, original camera photos, engineering drawings and 3D materials be viewed and searched directly like ordinary pictures.',
+  '38622':
+    'The first scan is a few seconds slower, and then you can open it to view without waiting.',
+  '38623':
+    'The installation package is less than 100 MB and only takes up a small amount of memory as needed when viewing the corresponding files.',
+  '38624': 'Compatible with the current system environment and run on demand',
+  '38625': 'Additional file viewing and organization capabilities provided by external extensions',
+  '38626': 'Load on demand when opening the corresponding file',
+  '38627': 'Run in an isolated environment and automatically release resources after deactivation',
+  '38628': 'Hardware adaptation:',
+  '38629': 'Core benefits:',
+  '38630': 'Estimated time:',
+  '38631': 'Resource impact:',
+  '38633': 'Graphic design and photography in-depth support',
+  '38634': 'Engineering drawings and 3D model support',
+  '38635': 'Game material and animation file support',
+  '38636': 'Preview clarity',
+  '38637': 'Thumbnail cache limit (MB)',
+  '38638': 'Extended resource directory',
+  '38639': 'Plug-in configuration items',
+  '38640':
+    'To protect privacy, it is prohibited to select the privacy directory as the extension path.',
+  '38641': 'The selected path is invalid, please choose again',
+  '38642': 'This extension currently requires no additional parameter settings.',
+  '38643': 'No path selected',
+  '38644': 'Select path',
+  '38646':
+    'Understand design drafts, original camera images, 3D models and motion effects materials, and directly preview and search instantly by layer, content and image quality',
+  '38647':
+    'It only runs on demand when parsing or previewing professional design files, and can be used smoothly by ordinary computers.',
+  '38766': 'Adapted to dual-stage full enhancement mode',
+  '38767': 'Adapted to animation joint retrieval acceleration mode',
+  '38768': 'The current video memory usage is high and will automatically recover after idle time.',
+  '38769': 'Adapted to low power consumption compatibility mode',
+  '38770':
+    'The current hardware or system does not currently support graphics card acceleration enhancement.',
+  '38771':
+    'The graphics card acceleration channel has entered a security protection state. Please restart the engine and resume normal use.',
+  '38772': 'Restart engine',
+  '38773':
+    'Current net available video memory is approximately {netGb} GB / physical video memory {physGb} GB',
+  '38774':
+    'The current experience range is the free version. After upgrading to Pro, you can unlock the audio and video depth enhancement and priority processing of the entire video.',
+  '38775':
+    'The current graphics card memory usage is high and has been automatically suspended. It will automatically resume after the memory is released. You can also try again manually later.',
+  '38776':
+    'The current system or graphics card hardware does not currently support audio and video depth enhancement.',
+  '38777':
+    'The configuration of audio and video depth enhancement components has not been completed yet. Please configure the required components with one click first.',
+  '38778': 'The local computing engine is processing other tasks, please wait and try again.',
+  '38779':
+    'The current directory is performing audio and video depth enhancement, please wait for this round to complete or pause first.',
+  '38780':
+    'The task status has just changed. The latest list has been refreshed for you. Please try again.',
+  '38781':
+    'The corresponding video enhancement task was not found. It may have been completed or removed.',
+  '38782':
+    'There is a deviation in the progress of the video clip. The system will automatically correct it. Please try again later.',
+  '38783':
+    'The audio and video depth enhancement service is being prepared, please try again later.',
+  '38784': 'The video depth enhancement operation failed to complete, please try again later.',
+  '38785':
+    'The video encoding format is currently not supported and has been automatically skipped.',
+  '38786': 'Video file reading exception, please check the disk connection',
+  '38787': 'Insufficient disk space remaining, paused to protect system disk',
+  '38788': 'Insufficient available memory, processing paused',
+  '38789': 'Video memory usage is too high, protection has been automatically downgraded',
+  '38790': 'The current fragment processing has timed out, you can click to try again.',
+  '38791': 'The local analysis process was unexpectedly interrupted. Please click to try again.',
+  '38792': 'The required enhancement has been uninstalled',
+  '38793': 'Beyond the experience range of the current version',
+  '38794': 'Processing canceled',
+  '38795': 'Audio and video depth enhancement status: {mode}',
+  '38796': 'Number of videos to be enhanced: {count}',
+  '38797':
+    'The graphics card acceleration channel is currently in a security isolation state. It is recommended to restart the local computing engine.',
+  '38798': 'Number of recent search downgrade protection triggers: {count}',
+  '38799': 'Dual-stage full enhancement mode',
+  '38800': 'Audio and video joint search mode',
+  '38801': 'Memory is tight and waiting to be restored',
+  '38802': 'Low power compatibility mode',
+  '38803': 'The current device does not support it yet',
+  '38804': 'Audio and video joint search component',
+  '38805': 'Native video understanding component',
+  '38806': 'Audio and video enhancement components',
+  '38807':
+    'Supports joint search for video clips based on screen atmosphere, background music, sound effects and spoken content',
+  '38808':
+    'Deeply understand video camera movements, emotional atmosphere and complete plot, and generate detailed content summaries',
+  '38809':
+    'Improve comprehensive retrieval and understanding capabilities of video images and sounds',
+  '38810':
+    'The graphics memory of the graphics card has been restored to sufficient level, and you can continue to enhance the depth of audio and video.',
+  '38811': 'Component download has been paused and can be continued at any time',
+  '38812': 'This component configuration has been canceled',
+  '38813': 'Video depth enhancement has started',
+  '38814':
+    'Video depth enhancement has been paused, and the progress of processed clips has been retained',
+  '38815': 'Video depth enhancement has been restarted',
+  '38816': 'Full enhanced mode detection restored',
+  '38817': 'Pinned to prioritize enhancing this video',
+  '38818': 'Restarting local computing engine, please wait a moment',
+  '38819':
+    'The native video understanding component has been uninstalled separately, and the combined audio and video retrieval capability remains available.',
+  '38820':
+    'The audio and video depth enhancement component has been completely uninstalled, and the relevant space will be released after safe cleaning.',
+  '38821': 'The current system does not support audio and video depth enhancement.',
+  '38822':
+    'Deep audio and video enhancement currently only supports running on Windows computers with independent graphics card acceleration capabilities. This feature is not yet enabled in the current system.',
+  '38823':
+    'It is detected that the available video memory of the current device does not meet the operating requirements, and the enhancement function has been automatically turned off to avoid screen freezes.',
+  '38824': 'One-click configuration of audio and video depth enhancement',
+  '38825':
+    'The audio and video joint retrieval solution has been automatically matched for you based on the local graphics card memory. You only need to configure lightweight retrieval components, and there is no need to download a large video understanding package.',
+  '38826':
+    'A complete enhancement solution has been matched for you based on the performance of the local graphics card. After the configuration is completed, joint retrieval of audio and video and in-depth understanding of native video can be unlocked at the same time.',
+  '38827':
+    'Estimated download {downloadGb}, need to reserve at least {requiredGb} disk space (including decompression buffer)',
+  '38828': 'Currently available: {freeGb}',
+  '38829':
+    'There is insufficient remaining space on the disk. Please clear the space before starting configuration.',
+  '38830': 'Component configuration is paused',
+  '38831': 'Downloading and verifying enhanced components',
+  '38832': 'Checking and preparing...',
+  '38833':
+    'After the component is downloaded, the integrity check will be automatically completed and activated by the background. Please wait patiently.',
+  '38834':
+    'The graphics card acceleration channel is currently in a protection and isolation state, and the audio and video depth enhancement has been suspended. Please restart the engine to resume.',
+  '38835': 'Depth search will resume after this round of enhancements is completed',
+  '38836': 'Recheck full mode',
+  '38837': 'Pausing…',
+  '38838': 'Pause enhancement',
+  '38839': 'Start deep enhancement',
+  '38841': 'Component management',
+  '38842': 'Pausing... Please wait for the current clip to be safely placed.',
+  '38843': 'Deeply enhanced audio and video component management',
+  '38844': 'Uninstall the video understanding component separately',
+  '38845': 'Completely uninstall all enhanced components',
+  '38846':
+    'The free version allows you to fully experience the first 60% (up to 5 minutes) of each video’s audio and video depth enhancement.',
+  '38847':
+    'After upgrading to Pro, the depth enhancement of the entire video will be automatically unlocked, allowing you to complete the remaining clips without re-analyzing it.',
+  '38848': 'Filter by subdirectory (optional)',
+  '38849': 'Video duration range',
+  '38850': 'Within 5 minutes',
+  '38851': 'Within 10 minutes (default)',
+  '38852': 'Within 30 minutes',
+  '38853': 'No time limit',
+  '38854': 'Filter by audio and video atmosphere',
+  '38855': 'There are no videos to be enhanced under the current filter conditions.',
+  '38856': 'You can adjust the duration range or subcategory filters to view more videos.',
+  '38857': 'Enhanced',
+  '38858': 'Audio and video index completed',
+  '38859': 'The parts beyond the experience scope have not been indexed in depth yet.',
+  '38860': 'No valid audio track detected, audio analysis skipped',
+  '38861': 'Jump to {time}',
+  '38862': '👑 Unlock the entire patch of enhancements',
+  '38863': 'Top priority',
+  '38864': 'Long video segment completion',
+  '38865': 'Segment completion',
+  '38866': 'Audio and video depth enhancement',
+  '38867': 'Department to be enhanced',
+  '38868': 'Waiting for enhancement in seconds',
+  '38869': 'Minutes to be enhanced',
+  '38870':
+    'Joint semantic retrieval of audio and video and in-depth understanding of native videos',
   '38916':
     'This file cannot be played within the app. Try opening it in an external player to view it.',
   '38917': 'Play this clip in an external player',
@@ -14106,10 +14263,6 @@ export default {
   '39550': 'Recently called function',
   '39551': 'Recent response status',
   '39552': 'Last connection record',
-  '39817':
-    '[Workflow] Built-in 80+ sets of workflows are adapted to various scenarios of file sorting, without complex configuration, it is easy to get started with file sorting',
-  '39818':
-    '[Open External Capabilities] Comprehensively upgraded external APIs so external agents can directly invoke Firefly AI capabilities.',
   '39819': 'Background video completion is waiting',
   '39820': '{videos} long videos to be made up (remaining {slices} segments)',
   '39822': 'Manage pending documents',
@@ -14526,7 +14679,6 @@ export default {
   '41064': '0 is off · unlimited can be set',
   '41065':
     'Automatically complete segment by segment when idle; automatically pause to make way when importing new files',
-  '41066': 'Long video in-depth analysis',
   '41067': 'Video',
   '41068': 'Minutes to be replenished',
   '41069':
@@ -14560,12 +14712,6 @@ export default {
   '41098': 'Turn off the display',
   '41099':
     'Satellite tools can be used for standard renaming, supplementary marking or safety inspection and cleaning before finishing.',
-  '41136':
-    '[Analysis list of files to be supplemented] Support post-supplementary file analysis data, long video graphics and other first analysis will no longer block the analysis queue',
-  '41137':
-    '【More video format playback】 Expanded to support direct playback of all common video formats',
-  '41138':
-    '[Deep UI optimization] Refactored the setting page architecture, added guidance and help entry and layout switching functions, and the operation is more intuitive',
   '41141': 'Upgrade Pro now to unlock →',
   '41142':
     "Don't have an installation package? Go to the official download page to get the offline bundle:",
