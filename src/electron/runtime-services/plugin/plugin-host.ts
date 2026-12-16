@@ -197,9 +197,14 @@ export class PluginHost {
         const generation = this.stateMachine.bumpGeneration()
         this.logger.debug(`[PluginHost:${this.manifest.id}] Spawning generation ${generation}...`)
 
+        const entryPath = this.manifest.entry
+        if (!entryPath) {
+          throw new Error(`[PluginHost:${this.manifest.id}] 缺少 manifest.entry，无法启动 UtilityProcess`)
+        }
+
         let proc: IPluginUtilityProcess
         if (this.utilityProcessFactory) {
-          proc = this.utilityProcessFactory(this.manifest.entry, [], {
+          proc = this.utilityProcessFactory(entryPath, [], {
             stdio: 'pipe',
             env: {
               ...process.env,
@@ -210,7 +215,7 @@ export class PluginHost {
         } else {
           // Electron 生产环境原生适配
           const { utilityProcess } = require('electron')
-          proc = utilityProcess.fork(this.manifest.entry, [], {
+          proc = utilityProcess.fork(entryPath, [], {
             stdio: 'pipe',
             env: {
               ...process.env,

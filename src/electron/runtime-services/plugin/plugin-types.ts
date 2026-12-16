@@ -4,6 +4,23 @@
  * 遵循 L3 深度技术规格书：plugin-runtime-sandbox-and-omni-seams-spec.md §2 与 §4.2
  */
 
+import type {
+  PluginManifest as SharedPluginManifest,
+  PluginPreviewerContribution,
+  PluginSettingsContribution,
+  PluginSettingsFieldSchema,
+  NoviceCardKeys,
+  PreviewersChangedEvent
+} from '@firefly/types'
+
+export type {
+  PluginPreviewerContribution,
+  PluginSettingsContribution,
+  PluginSettingsFieldSchema,
+  NoviceCardKeys,
+  PreviewersChangedEvent
+}
+
 /**
  * 宿主显式 7 态生命周期状态
  */
@@ -100,17 +117,55 @@ export interface ExitDetails {
 }
 
 /**
- * 插件清单基础定义
+ * 插件清单基础定义（收敛复用 @firefly/types 的单一契约）
  */
-export interface PluginManifest {
-  id: string
-  name: string
-  version: string
-  entry: string
-  timeoutProfile?: {
-    baseSec?: number
-    perMbSec?: number
-    maxSec?: number
+export type PluginManifest = SharedPluginManifest
+
+/**
+ * 解析并钳制插件运行期有效强杀超时（Spec §7.1）：
+ * 声明值须为正整数 ≤ 10_000ms，运行时有效强杀一律钳制为 min(declared ?? 5_000, 8_000)ms。
+ */
+export function resolveEffectivePluginTimeoutMs(manifest: PluginManifest): number {
+  const declared = manifest.timeoutProfile?.taskTimeoutMs
+  if (typeof declared === 'number' && Number.isFinite(declared) && declared > 0) {
+    return Math.min(Math.floor(declared), 8_000)
+  }
+  return 5_000
+}
+
+/**
+ * 连续超时熔断计数器（连续 3 次超时拉黑熔断）
+ */
+export class PluginTimeoutCircuitBreaker {
+  private readonly consecutiveTimeouts = new Map<string, number>()
+  private readonly blacklisted = new Set<string>()
+  private readonly maxConsecutive: number
+
+  constructor(maxConsecutive: number = 3) {
+    this.maxConsecutive = maxConsecutive
+  }
+
+  recordTimeout(pluginId: string): boolean {
+    const next = (this.consecutiveTimeouts.get(pluginId) ?? 0) + 1
+    this.consecutiveTimeouts.set(pluginId, next)
+    if (next >= this.maxConsecutive) {
+      this.blacklisted.add(pluginId)
+      return true
+    }
+    return false
+  }
+
+  recordSuccess(pluginId: string): void {
+    this.consecutiveTimeouts.set(pluginId, 0)
+  }
+
+  isBlacklisted(pluginId: string): boolean {
+    return this.blacklisted.has(pluginId)
+  }
+
+  reset(pluginId: string): void {
+    this.consecutiveTimeouts.delete(pluginId)
+    this.blacklisted.delete(pluginId)
   }
 }
 

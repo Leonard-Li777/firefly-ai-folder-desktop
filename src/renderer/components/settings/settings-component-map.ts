@@ -7,6 +7,7 @@ import { M5TTSSettings } from './m5-tts-settings'
 import { AnalysisIgnoreRulesSettings } from './analysis-ignore-rules-settings'
 import { ExternalApiSettingsTab } from './external-api-settings'
 import { UnitRecognitionSettings } from './unit-recognition-settings'
+import { GenericPluginSettingsPanel } from './GenericPluginSettingsPanel'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 
 // 工作区作用域 Tab 采用编译期静态字面量 React.lazy 导出：
@@ -77,5 +78,6 @@ export const SETTINGS_COMPONENT_MAP: Record<string, React.ComponentType<any>> = 
   workspace_admission_rules: LazyWorkspaceAdmissionRulesTab,
   workspace_maintenance: LazyWorkspaceMaintenanceTab,
   pending_backfill: LazyWorkspacePendingBackfillTab,
-  advanced_ai_prompts: LazyAdvancedAIPromptsSettings
+  advanced_ai_prompts: LazyAdvancedAIPromptsSettings,
+  generic_plugin_settings: GenericPluginSettingsPanel
 }

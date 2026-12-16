@@ -29,6 +29,37 @@ import {
 } from 'lucide-react'
 
 import { t } from '@app/languages'
+import { logger, LogCategory } from '@firefly/shared'
+
+/**
+ * 过滤存量工作区中已下线/未知插件 ID（如 design_file_parser），静默忽略并记录 deprecated_plugin_id，
+ * 不报错、不做破坏性迁移（Ticket 07）。
+ */
+export function filterKnownWorkspacePlugins(
+  plugins: Record<string, ResolvedPluginTriState>,
+  knownIds: ReadonlySet<string> = new Set([
+    ...WORKSPACE_AVAILABLE_PLUGIN_IDS,
+    ...WORKSPACE_COMING_SOON_PLUGIN_IDS
+  ])
+): {
+  activePlugins: Record<string, ResolvedPluginTriState>
+  deprecatedIds: string[]
+} {
+  const activePlugins: Record<string, ResolvedPluginTriState> = {}
+  const deprecatedIds: string[] = []
+  for (const [id, state] of Object.entries(plugins || {})) {
+    if (knownIds.has(id)) {
+      activePlugins[id] = state
+    } else {
+      deprecatedIds.push(id)
+      logger.info(
+        LogCategory.RENDERER,
+        `[WorkspacePluginsTab] deprecated_plugin_id=${id} 已静默忽略，保留存量配置不做破坏性迁移`
+      )
+    }
+  }
+  return { activePlugins, deprecatedIds }
+}
 
 import {
   WORKSPACE_AVAILABLE_PLUGIN_IDS,

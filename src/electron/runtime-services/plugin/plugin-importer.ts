@@ -20,7 +20,15 @@ import {
   type BuiltinModuleRecord
 } from '../database/dao/modular-resource-dao'
 
-export const SIDECAR_PERMISSIONS_WHITELIST = ['vfs:read-user-selected', 'omni:emit-tags'] as const
+import type { PluginManifest, PluginPreviewerContribution, PluginSettingsContribution } from '@firefly/types'
+
+export type { PluginManifest }
+
+export const SIDECAR_PERMISSIONS_WHITELIST = [
+  'vfs:read-user-selected',
+  'omni:emit-tags',
+  'preview:sandbox-iframe'
+] as const
 
 export type SidecarPermission = (typeof SIDECAR_PERMISSIONS_WHITELIST)[number]
 
@@ -51,16 +59,23 @@ const WINDOWS_RESERVED_NAMES = new Set([
 
 const ID_REGEX = /^[a-z0-9][a-z0-9._-]{0,63}$/
 
-export interface PluginManifest {
-  id: string
-  name: string
-  version: string
-  category?: string
-  description?: string
-  entry?: string
-  permissions?: string[]
-  author?: string
-  icon?: string
+export interface ValidateManifestOptions {
+  /** 仅由 Staging 验签与 checksum 派生的官方认证结果，严禁由 manifest 自报 */
+  stagingSignatureVerified?: boolean
+  checksumVerified?: boolean
+}
+
+/**
+ * 将历史单对象 contributes.settings 归一化为数组
+ */
+export function normalizeSettingsContributions(
+  rawSettings: PluginSettingsContribution | ReadonlyArray<PluginSettingsContribution> | undefined
+): PluginSettingsContribution[] {
+  if (!rawSettings) return []
+  if (Array.isArray(rawSettings)) {
+    return [...rawSettings]
+  }
+  return [rawSettings as PluginSettingsContribution]
 }
 
 export interface ImportPluginOptions {
@@ -85,9 +100,9 @@ export class PluginImporter {
   }
 
   /**
-   * 校验 manifest.json 格式与安全约束
+   * 校验 manifest.json 格式与安全约束（Ticket 06 加载期硬校验）
    */
-  public validateManifest(raw: any): PluginManifest {
+  public validateManifest(raw: any, options?: ValidateManifestOptions): PluginManifest {
     if (!raw || typeof raw !== 'object') {
       throw new Error('无效的 manifest.json：内容必须为 JSON 对象')
     }
@@ -133,16 +148,77 @@ export class PluginImporter {
       }
     }
 
+    // timeoutProfile 校验：若声明 taskTimeoutMs，必须为正整数且 ≤ 10_000
+    if (raw.timeoutProfile?.taskTimeoutMs !== undefined) {
+      const tm = raw.timeoutProfile.taskTimeoutMs
+      if (typeof tm !== 'number' || !Number.isInteger(tm) || tm <= 0 || tm > 10_000) {
+        throw new Error(
+          `INVALID_TIMEOUT_PROFILE: timeoutProfile.taskTimeoutMs 必须为 1..10000 的正整数，收到 ${String(tm)}`
+        )
+      }
+    }
+
+    const rawContributes = raw.contributes && typeof raw.contributes === 'object' ? raw.contributes : undefined
+    const parsers: string[] = Array.isArray(rawContributes?.parsers) ? rawContributes.parsers : []
+    const thumbnails: string[] = Array.isArray(rawContributes?.thumbnails) ? rawContributes.thumbnails : []
+    const rawPreviewers: PluginPreviewerContribution[] = Array.isArray(rawContributes?.previewers)
+      ? rawContributes.previewers
+      : []
+
+    // 加载期硬校验 ①：声明 parsers/thumbnails 时缺失 entry 必须拒载
+    const explicitEntry = typeof raw.entry === 'string' && raw.entry.trim().length > 0 ? raw.entry.trim() : undefined
+    const hasBackendWork = parsers.length > 0 || thumbnails.length > 0
+    if (hasBackendWork && !explicitEntry) {
+      throw new Error(
+        `MANIFEST_MISSING_ENTRY: 插件 "${id}" 声明了 parsers/thumbnails，必须提供有效的 entry 入口`
+      )
+    }
+
+    // 加载期硬校验 ②：纯预览插件可省略 entry（不回退 'dist/index.js'，零 utilityProcess 进程开销）
+    const isPurePreviewPlugin = rawPreviewers.length > 0 && !hasBackendWork
+    const resolvedEntry = explicitEntry ?? (isPurePreviewPlugin ? undefined : 'dist/index.js')
+
+    // 加载期硬校验 ③：声明 previewers 但缺少 'preview:sandbox-iframe' 权限 → 跳过注册并记录 warn
+    let validatedPreviewers: PluginPreviewerContribution[] = []
+    if (rawPreviewers.length > 0) {
+      if (!declaredPermissions.includes('preview:sandbox-iframe')) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[PluginImporter] 插件 "${id}" 声明了 previewers 但缺少 'preview:sandbox-iframe' 权限，已跳过预览器注册`
+        )
+      } else {
+        validatedPreviewers = rawPreviewers
+      }
+    }
+
+    // 加载期硬校验 ④：isOfficialCertified 仅由 Staging 验签与 checksum 派生，严禁信任 manifest 自报
+    const isOfficialCertified = Boolean(
+      options?.stagingSignatureVerified && options?.checksumVerified
+    )
+
+    const normalizedSettings = normalizeSettingsContributions(rawContributes?.settings)
+
     return {
       id,
       name,
       version,
       category: raw.category || 'tool',
       description: raw.description || '',
-      entry: raw.entry || 'dist/index.js',
+      entry: resolvedEntry,
       permissions: declaredPermissions,
       author: raw.author || 'Local Developer',
-      icon: raw.icon
+      icon: raw.icon,
+      isOfficialCertified,
+      timeoutProfile: raw.timeoutProfile,
+      noviceCard: raw.noviceCard,
+      contributes: rawContributes
+        ? {
+            settings: normalizedSettings,
+            previewers: validatedPreviewers,
+            parsers,
+            thumbnails
+          }
+        : undefined
     }
   }
 
