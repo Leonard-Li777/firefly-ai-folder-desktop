@@ -42,6 +42,7 @@ export const workspaceApi = {
     }> => ipcRenderer.invoke('userTier/getProfile'),
     redeemInvitationCode: (inviterRef: string) =>
       ipcRenderer.invoke('invitation/redeem', inviterRef),
+    redeemPromoCode: (code: string) => ipcRenderer.invoke('invitation/redeem-promo-code', code),
     syncFromCloud: (): Promise<any> => ipcRenderer.invoke('userTier/syncFromCloud'),
     getConsumptionDetails: (): Promise<any[]> =>
       ipcRenderer.invoke('userTier/getConsumptionDetails'),

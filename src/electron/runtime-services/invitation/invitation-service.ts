@@ -227,6 +227,73 @@ class InvitationService {
         }
       }
     })
+
+    // 一次性福利码 / 抽奖码核销（rpc_redeem_promo_code）
+    ipcMain.handle('invitation/redeem-promo-code', async (_, rawCode: string) => {
+      try {
+        const { RemoteConfigService } = await import('../system/remote-config-service')
+        const supabase = RemoteConfigService.getInstance().getSupabaseClient()
+
+        if (!supabase) {
+          return { success: false, error_code: API_ERROR_CODES.NETWORK_ERROR }
+        }
+
+        const sharedSchema = this.getSharedSchemaName()
+        const { data, error } = await supabase
+          .schema(sharedSchema)
+          .rpc('rpc_redeem_promo_code', {
+            p_code: rawCode?.trim()
+          })
+
+        if (error) {
+          const parsed = parseApiError(null, error)
+          logger.warn(LogCategory.INVITATION, '[PromoCode] 核销福利码 RPC 错误:', {
+            schema: sharedSchema,
+            error_code: parsed.error_code,
+            message: parsed.debug_message
+          })
+          return {
+            success: false,
+            error_code: parsed.error_code,
+            ...(parsed.params ? { params: parsed.params } : {})
+          }
+        }
+
+        if (data && data.success === false) {
+          const parsed = parseApiError(data)
+          logger.warn(LogCategory.INVITATION, '[PromoCode] 核销福利码未通过:', {
+            schema: sharedSchema,
+            error_code: parsed.error_code,
+            message: parsed.debug_message
+          })
+          return {
+            success: false,
+            error_code: parsed.error_code,
+            ...(parsed.params ? { params: parsed.params } : {}),
+            ...(parsed.debug_message ? { message: parsed.debug_message } : {})
+          }
+        }
+
+        // 核销成功后立即同步云端权威权益快照，刷新本地缓存与 UI
+        if (data && data.success) {
+          try {
+            await userTierService.syncToCache(SystemIdentityService.getInstance().getMachineId())
+          } catch (e) {
+            logger.warn(LogCategory.AI_SERVICE, '[PromoCode] 同步本地权益缓存失败:', e)
+          }
+        }
+
+        return data
+      } catch (error: any) {
+        logger.error(LogCategory.AI_SERVICE, 'Promo code redemption failed', error)
+        const parsed = parseApiError(null, error)
+        return {
+          success: false,
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
+      }
+    })
   }
 }
 

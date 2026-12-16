@@ -27,6 +27,10 @@ import { UserTier,TierConstants } from '@firefly/types'
 import { UpgradeAccountDialog } from './UpgradeAccountDialog'
 import { translateApiError } from '../../constants/api-error-i18n'
 import {
+  formatCampaignBenefitMessage,
+  formatPromoRedeemSuccessMessage
+} from './campaign-benefit-toast'
+import {
 openMarketingPricingUrl,
 getInviteLink,
 extractInvitationCodeInput
@@ -49,6 +53,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
   const [machineId, setMachineId] = useState('')
   const [redeemCode, setRedeemCode] = useState('')
   const [isRedeeming, setIsRedeeming] = useState(false)
+  const [promoCode, setPromoCode] = useState('')
+  const [isRedeemingPromo, setIsRedeemingPromo] = useState(false)
   const [hasCopied, setHasCopied] = useState(false)
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false)
   // 兑换无限额度：处理中状态
@@ -59,6 +65,7 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
   const tier = useTierStore(s => s.tier)
   const subscription = useTierStore(s => s.subscription)
   const spendFirecores = useTierStore(s => s.spendFirecores)
+  const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const refCode = useTierStore(s => s.refCode)
   const wasInvited = counters?.is_invited === 1
 
@@ -140,15 +147,19 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
 
     const code = extractInvitationCodeInput(input)
     if (!code) {
-      toast.error(t('请输入有效的 8位或16位邀请码'))
+      toast.error(t('请输入有效的邀请码、博主专属码或邀请链接'))
       return
     }
     setIsRedeeming(true)
     try {
       const result = await window.electronAPI!.invitation.redeem(code)
       if (result.success) {
-        toast.success(t('兑换成功！已增加 {amount} 个文件分析额度', { amount: inviteQuotaBonus }))
+        const benefitMsg = formatCampaignBenefitMessage((result as any).campaign_benefit, t)
+        toast.success(
+          benefitMsg || t('兑换成功！已增加 {amount} 个文件分析额度', { amount: inviteQuotaBonus })
+        )
         setRedeemCode('')
+        void syncFromCloud().catch(() => {})
       } else {
         const errMsg = translateApiError(
           (result as any).error_code || API_ERROR_CODES.UNKNOWN_ERROR,
@@ -161,6 +172,35 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
       toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
     } finally {
       setIsRedeeming(false)
+    }
+  }
+
+  const handleRedeemPromoCode = async () => {
+    const cleanCode = promoCode.trim()
+    if (!cleanCode) return
+
+    setIsRedeemingPromo(true)
+    try {
+      const result = await (
+        (window.electronAPI as any)?.invitation?.redeemPromoCode?.(cleanCode) ??
+        (window.electronAPI as any)?.userTier?.redeemPromoCode?.(cleanCode)
+      )
+      if (result?.success) {
+        await syncFromCloud().catch(() => {})
+        toast.success(formatPromoRedeemSuccessMessage(result, t))
+        setPromoCode('')
+      } else {
+        const errMsg = translateApiError(
+          result?.error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+          result?.params,
+          t
+        )
+        toast.error(errMsg)
+      }
+    } catch {
+      toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
+    } finally {
+      setIsRedeemingPromo(false)
     }
   }
 
@@ -722,7 +762,7 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                     </div>
                     <div className="flex gap-2">
                       <Input
-                        placeholder={t('8位或16位邀请码或邀请链接')}
+                        placeholder={t('4–24 位邀请码、博主专属码或邀请链接')}
                         value={redeemCode}
                         onChange={e => setRedeemCode(e.target.value)}
                         className="flex-1 font-mono"
@@ -747,6 +787,38 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                     </p>
                   </div>
                 )}
+
+                {/* 一次性福利码 / 抽奖码兑换入口 */}
+                <div className="rounded-2xl border border-dashed border-primary/30 bg-primary/[0.03] p-4 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <MaterialIcon icon="redeem" className="text-primary text-lg" />
+                    <h3 className="text-sm font-black tracking-tight">
+                      {t('我有福利码 / 抽奖码')}
+                    </h3>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder={t('输入一次性活动福利码或抽奖码')}
+                      value={promoCode}
+                      onChange={e => setPromoCode(e.target.value)}
+                      className="flex-1 font-mono"
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={handleRedeemPromoCode}
+                      disabled={isRedeemingPromo || !promoCode.trim()}
+                      className="shrink-0 border-primary/60 text-primary hover:bg-primary/10"
+                    >
+                      {isRedeemingPromo ? (
+                        <MaterialIcon icon="sync" className="animate-spin mr-1" />
+                      ) : null}
+                      {t('兑换福利码')}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {t('输入活动赠送的一次性福利码后，对应会员天数或萤火奖励将立即同步到您的账号。')}
+                  </p>
+                </div>
 
                 {/* 底部按需充值优化入口：高质感卡片与充值引导 */}
                 <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-primary/10 to-background p-5 shadow-sm transition-all hover:border-amber-500/50">

@@ -100,7 +100,8 @@ export const aiEngineApi = {
     getCount: () => ipcRenderer.invoke('invitation/get-count'),
     redeem: (inviterRef: string) => ipcRenderer.invoke('invitation/redeem', inviterRef),
     redeemInvitationCode: (inviterRef: string) =>
-      ipcRenderer.invoke('invitation/redeem', inviterRef)
+      ipcRenderer.invoke('invitation/redeem', inviterRef),
+    redeemPromoCode: (code: string) => ipcRenderer.invoke('invitation/redeem-promo-code', code)
   },
 
   // 分析队列

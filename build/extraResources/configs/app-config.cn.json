@@ -254,6 +254,22 @@
   "AGENT_COMMISSION_RATE": {
     "rate": 0.2
   },
+  "AGENT_COMMISSION_POLICY": {
+    "max_rate_cap": 0.4,
+    "cooling_days": 14,
+    "tier_window_days": 90,
+    "milestone_paid_min_amount_cents": 1,
+    "attribution_window_years": 3,
+    "kind_multipliers": {
+      "tier": 1.0,
+      "firecores": 1.0
+    },
+    "tiers": [
+      { "code": "L1", "min_paid_buyers": 0, "min_gmv_cents": 0, "rate": 0.2 },
+      { "code": "L2", "min_paid_buyers": 15, "min_gmv_cents": 300000, "rate": 0.25 },
+      { "code": "L3", "min_paid_buyers": 50, "min_gmv_cents": 1500000, "rate": 0.3 }
+    ]
+  },
   "SITE_DOMAIN": "https://aifolder.iocn.cn",
   "PAYMENT_INFO": {
     "method": "wechat",

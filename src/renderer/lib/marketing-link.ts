@@ -370,12 +370,13 @@ export function buildPricingUrlSync(action?: MarketingAction, identCode?: string
 }
 
 /**
- * 提取并校验用户输入的邀请码或包含 ref= 的完整邀请链接
- * 纯函数解析：8 位转大写，16 位 V3 Base62 严禁改变大小写
+ * 提取并校验用户输入的邀请码、KOL 专属码或包含 ref=/code= 的链接。
+ * 纯函数解析：兼容 4–24 位字母/数字/`-`/`_`，仅执行 trim() 后原始大小写透传（严禁 .toUpperCase()），
+ * 由云端统一区分 16 位大小写敏感的 V3 Base62 机器码与不区分大小写的活动码/邀请码。
  */
 export function extractInvitationCodeInput(raw: string): string | null {
   const text = (raw || '').trim()
-  const fromQuery = text.match(/[?&]ref=([^&#\s]+)/i)?.[1]
+  const fromQuery = text.match(/[?&](?:ref|code)=([^&#\s]+)/i)?.[1]
   let candidate = text
   if (fromQuery) {
     try {
@@ -384,10 +385,7 @@ export function extractInvitationCodeInput(raw: string): string | null {
       candidate = fromQuery.trim()
     }
   }
-  if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/i.test(candidate)) {
-    return candidate.toUpperCase()
-  }
-  if (/^[0-9A-Za-z]{16}$/.test(candidate)) {
+  if (/^[0-9A-Za-z_-]{4,24}$/.test(candidate)) {
     return candidate
   }
   return null
