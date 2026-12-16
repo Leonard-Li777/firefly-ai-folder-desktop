@@ -4,6 +4,7 @@
  */
 
 import { PreviewCandidate, PreviewContext, PreviewRouteType } from './preview-types'
+import type { PreviewersChangedEvent } from '@firefly/types'
 import { FLYFISH_EXTENSIONS, NATIVE_EXTENSIONS } from './preview-utils'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -140,6 +141,8 @@ export class PreviewRouter {
   private providers: PreviewCandidate[] = []
   private circuitBreaker = new PreviewCircuitBreaker()
   private userOffsets = new Map<string, number>()
+  private pluginGenerations = new Map<string, number>()
+  private previewersChangedListeners = new Set<(event: PreviewersChangedEvent) => void>()
 
   constructor() {
     this.initDefaultProviders()
@@ -298,6 +301,67 @@ export class PreviewRouter {
 
     const candidates = this.resolveCandidates(dummyContext)
     return candidates.length > 0 ? candidates[0] : null
+  }
+
+  /**
+   * 订阅主进程广播的 plugin:previewers-changed 热更新事件（用于销毁受影响活跃沙箱并重渲染回退链）
+   */
+  onPreviewersChanged(listener: (event: PreviewersChangedEvent) => void): () => void {
+    this.previewersChangedListeners.add(listener)
+    return () => {
+      this.previewersChangedListeners.delete(listener)
+    }
+  }
+
+  /**
+   * 处理主进程广播的 plugin:previewers-changed（Ticket 06）：
+   * 1. 更新插件代际号；2. 原子替换该插件全部预览器候选；3. 通知活跃沙箱销毁并回退重渲染。
+   */
+  applyPreviewersChangedEvent(event: PreviewersChangedEvent): void {
+    const prevGen = this.pluginGenerations.get(event.pluginId) ?? 0
+    if (event.generation < prevGen) {
+      return
+    }
+    this.pluginGenerations.set(event.pluginId, event.generation)
+
+    // 先移除该插件旧代际的全部 external_iframe 预览器
+    const prefix = `${event.pluginId}:`
+    this.providers = this.providers.filter(
+      p => p.id !== event.pluginId && !p.id.startsWith(prefix)
+    )
+    this.circuitBreaker.resetPlugin(event.pluginId)
+
+    // 若为启用或更新，注册新代际预览器（PRIVATE 目录仅允许官方认证且显式授权者）
+    if (event.action === 'enabled' || event.action === 'updated') {
+      for (const contrib of event.previewers) {
+        const candidateId = contrib.id.startsWith(prefix) ? contrib.id : `${event.pluginId}:${contrib.id}`
+        const entryClean = contrib.entryHtml.replace(/^\/+/, '')
+        this.registerProvider({
+          id: candidateId,
+          name: contrib.name || contrib.id,
+          kind: 'external_iframe',
+          supportedExtensions: contrib.extensions.map(e => e.toLowerCase().replace(/^\./, '')),
+          declaredPriority: contrib.declaredPriority ?? 50,
+          effectivePriority: contrib.declaredPriority ?? 50,
+          isOfficialCertified: Boolean(contrib.isOfficialCertified),
+          isTrustedForPrivate: Boolean(contrib.isOfficialCertified && contrib.allowPrivateWorkspace),
+          entryHtmlUrl: `ff-preview://plugin/${encodeURIComponent(event.pluginId)}/${entryClean}?gen=${event.generation}`
+        })
+      }
+    }
+
+    // 广播给活跃的 ExternalIframeAdapter 立即销毁旧沙箱并触发回退
+    for (const listener of Array.from(this.previewersChangedListeners)) {
+      try {
+        listener(event)
+      } catch (err) {
+        logger.warn(LogCategory.RENDERER, `[PreviewRouter] 热更新监听器执行异常: ${String(err)}`)
+      }
+    }
+  }
+
+  getPluginGeneration(pluginId: string): number {
+    return this.pluginGenerations.get(pluginId) ?? 0
   }
 
   getCircuitBreaker(): PreviewCircuitBreaker {

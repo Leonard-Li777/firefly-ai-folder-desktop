@@ -42,6 +42,20 @@ export const ExternalIframeAdapter: React.FC<ExternalIframeAdapterProps> = ({
     channelSecretRef.current = `sec_${Math.random().toString(36).slice(2, 9)}`
   }, [session.sessionId, session.generation])
 
+  // Ticket 06: 监听 plugin:previewers-changed，插件停用/更新/卸载时立即销毁旧沙箱并回退重渲染（无空白死帧）
+  useEffect(() => {
+    const router = PreviewRouter.getInstance()
+    return router.onPreviewersChanged(event => {
+      const affectsCurrent =
+        candidate.id === event.pluginId || candidate.id.startsWith(`${event.pluginId}:`)
+      if (!affectsCurrent) return
+      if (event.action === 'disabled' || event.action === 'uninstalled' || event.action === 'updated') {
+        killIframe(true)
+        onError?.(new Error(`PLUGIN_PREVIEWER_${event.action.toUpperCase()}:gen=${event.generation}`))
+      }
+    })
+  }, [candidate.id, onError])
+
   // 辅助函数：双轨强杀（软注销消息 + 硬卸载 about:blank 强释 WebGL 上下文）
   const killIframe = (immediate: boolean = false) => {
     const targetIframe = iframeRef.current

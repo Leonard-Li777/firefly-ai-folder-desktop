@@ -14,10 +14,61 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '../ui/button'
 import { useSettingsStore, systemSettingsCategories } from '../../stores/settings-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
-import { SettingsCategory } from '@firefly/types'
+import { SettingsCategory, type PluginSettingsContribution } from '@firefly/types'
+import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 import { cn } from '../../lib/utils'
 import { SETTINGS_COMPONENT_MAP } from './settings-component-map'
+
+export interface DynamicPluginSettingsTab {
+  readonly id: string
+  readonly pluginId: string
+  readonly componentId: string
+  readonly tabTitle: string
+  readonly priority: number
+  readonly fields?: PluginSettingsContribution['fields']
+}
+
+/**
+ * 动态派生全局插件设置 Tab（Ticket 07）：
+ * - 仅合并已激活插件 contributes.settings 中 scope 为 'global' | 'both' 的项；
+ * - 严格查静态白名单 SETTINGS_COMPONENT_MAP，未命中则安全跳过并记录 warn（严禁动态加载外部组件）。
+ */
+export function resolveDynamicPluginSettingsTabs(
+  modules: ReadonlyArray<{
+    id: string
+    install_state?: string
+    contributes?: { settings?: PluginSettingsContribution | ReadonlyArray<PluginSettingsContribution> }
+  }>
+): DynamicPluginSettingsTab[] {
+  const result: DynamicPluginSettingsTab[] = []
+  for (const mod of modules || []) {
+    if (mod.install_state !== 'active') continue
+    const rawSettings = mod.contributes?.settings
+    if (!rawSettings) continue
+    const list = Array.isArray(rawSettings) ? rawSettings : [rawSettings]
+    for (const item of list) {
+      if (item.scope !== 'global' && item.scope !== 'both') continue
+      if (item.componentId === 'tts') continue // 内置 TTS Tab 已由互斥容器托管
+      if (!Object.prototype.hasOwnProperty.call(SETTINGS_COMPONENT_MAP, item.componentId)) {
+        logger.warn(
+          LogCategory.RENDERER,
+          `[SystemSettingsDialog] 跳过未命中静态白名单 SETTINGS_COMPONENT_MAP 的插件设置组件: plugin=${mod.id}, componentId=${item.componentId}`
+        )
+        continue
+      }
+      result.push({
+        id: `plugin:${mod.id}:${item.componentId}`,
+        pluginId: mod.id,
+        componentId: item.componentId,
+        tabTitle: item.tabTitle,
+        priority: item.priority ?? 100,
+        fields: item.fields
+      })
+    }
+  }
+  return result.sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id))
+}
 
 const SYSTEM_CATEGORY_COMPONENTS: Array<{
   category: SettingsCategory
