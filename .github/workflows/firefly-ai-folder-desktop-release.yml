@@ -1153,6 +1153,43 @@ jobs:
           echo "📤 Uploading Windows candidate artifacts to R2 candidates/..."
           pnpm run publish:r2
 
+      - name: Build Microsoft Store MSIX Package (Candidate Only, Skip R2)
+        if: needs.plan.outputs.release_channel == 'candidate'
+        shell: pwsh
+        run: |
+          $pkgVersion = "${{ needs.plan.outputs.pkg_version }}"
+          $sourceDir = "out/firefly-ai-folder_v4-win32-x64"
+          if (-not (Test-Path $sourceDir)) {
+            $found = Get-ChildItem -Path "out" -Directory -Filter "*-win32-x64" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) {
+              $sourceDir = $found.FullName
+            }
+          }
+          Write-Host "📦 Building Microsoft Store MSIX from $sourceDir (v$pkgVersion)..."
+          node pro/scripts/make-msix.js --source-dir "$sourceDir" --out-dir "out/msix" --release-tag "v$pkgVersion"
+          if ($LASTEXITCODE -ne 0) {
+            throw "❌ MSIX 打包失败 (exit code: $LASTEXITCODE)"
+          }
+          $msix = Get-ChildItem -Path "out/msix" -Filter "*.msix" | Select-Object -First 1
+          if (-not $msix) {
+            throw "❌ 未在 out/msix 找到生成的 .msix 产物"
+          }
+          $sha256 = (Get-FileHash -Path $msix.FullName -Algorithm SHA256).Hash.ToLower()
+          $sizeMb = [math]::Round($msix.Length / 1MB, 2)
+          Write-Host "✅ MSIX 产物就绪: $($msix.Name) (${sizeMb} MB, SHA-256: $sha256)"
+          "### Microsoft Store MSIX 产物（仅 Actions Artifact，不上传 R2）" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          "- 文件: ``$($msix.Name)`` (${sizeMb} MB)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          "- SHA-256: ``$sha256``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Upload Microsoft Store MSIX Artifact (Skip R2)
+        if: needs.plan.outputs.release_channel == 'candidate'
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-windows-x64-${{ needs.plan.outputs.pkg_version }}
+          retention-days: 30
+          if-no-files-found: error
+          path: out/msix/*.msix
+
       - name: Upload Dev Artifacts (Skip R2)
         if: needs.plan.outputs.release_channel == 'dev'
         uses: actions/upload-artifact@v4
