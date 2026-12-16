@@ -535,7 +535,7 @@ export const WORKSPACE_COMING_SOON_PLUGIN_IDS = [
   'image_video_deobfuscate',
   'image_video_dewatermark',
   'file_ai_cover',
-  'design_file_parser'
+  'pack-pro-design'
 ] as const
 
 /** 判定是否目录级可配置插件 */

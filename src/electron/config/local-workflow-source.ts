@@ -54,7 +54,8 @@ export const WORKSPACE_CONFIGURABLE_PLUGIN_IDS = [
   'image_video_enhance',
   'image_video_deobfuscate',
   'image_video_dewatermark',
-  'file_ai_cover'
+  'file_ai_cover',
+  'pack-pro-design'
 ] as const
 
 export type WorkspacePluginId = (typeof WORKSPACE_CONFIGURABLE_PLUGIN_IDS)[number]
