@@ -328,7 +328,17 @@ export class AvEnhanceSetupService {
       return
     }
     const d = profileRes.data
-
+    const readyMap: Record<AvEnhanceModuleId, boolean> = {
+      av_embed: Boolean(d.embedRuntimeReady && d.embedModelReady),
+      av_video: Boolean(d.videoRuntimeReady && d.videoModelReady)
+    }
+    for (const moduleId of ['av_embed', 'av_video'] as const) {
+      // ???????????????????????????????
+      if (this.inFlightTasks.has(moduleId)) {
+        continue
+      }
+      const daoId = toDaoModuleId(moduleId)
+      // ?????????? Windows DLL ????? pending_delete Tombstone
       if (this.dao.hasPendingDeleteSync(daoId)) {
         const paths = this.dao.getPendingDeletePathsSync(daoId)
         let allCleaned = true
@@ -343,7 +353,9 @@ export class AvEnhanceSetupService {
         }
       }
       if (this.inFlightTasks.has(moduleId)) {
-
+        continue
+      }
+      const ready = readyMap[moduleId]
       const current = this.dao.getInstallStateSync(daoId)
       if (ready && current !== 'active') {
         this.dao.activateExclusiveModuleSync(daoId)
@@ -355,7 +367,6 @@ export class AvEnhanceSetupService {
         hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
       })
     }
-
   }
 
   /**
