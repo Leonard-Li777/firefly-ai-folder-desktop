@@ -788,12 +788,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                       {t('画面深度分析覆盖范围')}
                     </span>
                     <span className="px-2 py-0.2 rounded-full font-medium bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 text-[10px]">
-                      {t('智能比例体验 (前 60% · 最长 5 分钟)')}
+                      {t('全版本通用 · 最长 3 小时')}
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
                     {t(
-                      '免费版享有高清与防漏检满血能力，自动分析每个视频前 60% 画面（至少 3 秒，最长 5 分钟）；升级 Pro 自动补齐剩余画面，无需重新分析。'
+                      '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。'
                     )}
                   </p>
                 </div>

@@ -124,16 +124,6 @@ function renderDegradationReason(
           )}
         />
       )
-    case 'free_tier_video_limit':
-      return (
-        <DegradationCallout
-          message={t(
-            '免费版默认分析每个视频前 60% 画面（最长 5 分钟），升级专业版可自动补齐整片无需重扫'
-          )}
-          primaryActionLabel={canFix ? t('了解专业版') : undefined}
-          onPrimary={canFix ? () => onFixAction?.('open_pro_upgrade') : undefined}
-        />
-      )
     case 'ocr_disabled_cascade':
       // 无一键引导动作
       return <DegradationCallout message={t('已关闭图片与文档文字提取，清晰度选项已暂停')} />

@@ -217,7 +217,7 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     await waitFor(() => expect(mockRetryFailed).toHaveBeenCalledWith(7))
   })
 
-  it('V-02: 免费用户视角：无假按钮铁律，顶部与单卡渲染升级 Pro 按钮并直达 UpgradeDialog', async () => {
+  it('V-02: 免费用户视角：卡 1「长视频分段补全」已中性化普惠放开，无 Pro 升级横幅与锁态按钮，可直接操作补全与重试', async () => {
     // 切换为免费用户上下文
     mockRuntimeContext = {
       refresh: mockRefreshRuntimeContext,
@@ -232,39 +232,23 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
       expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
     })
 
-    // 免费用户升级 Pro 权益横幅 Banner（含剩余分钟数大白话引导与升级按钮直达 UpgradeDialog）
-    const upgradeBanner = screen.getByTestId('pending-backfill-free-upgrade-banner')
-    expect(upgradeBanner).toBeTruthy()
-    expect(
-      screen.getByText('免费版已为您完成每个视频前 60%（最长 5 分钟）的画面分析与检索')
-    ).toBeTruthy()
-    expect(
-      screen.getByText(
-        '升级 Pro 可自动补齐剩余 35 分钟全量画面（无需重头分析），支持最长 3 小时整部视频任意画面找图。'
-      )
-    ).toBeTruthy()
-    const bannerUpgradeBtn = screen.getByText('立即升级 Pro 解锁 →')
-    fireEvent.click(bannerUpgradeBtn)
-    expect(mockOpenUpgradeDialog).toHaveBeenCalledTimes(1)
+    // 卡 1 不再渲染免费版 60% / 5 分钟升级 Pro 横幅与锁态按钮（Pro 转化漏斗已收口至卡 3「影音深度增强」）
+    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
+    expect(screen.queryByText(/免费版已为您完成每个视频前 60%/)).toBeNull()
+    expect(screen.queryByText('立即升级 Pro 解锁 →')).toBeNull()
+    expect(screen.queryByText('👑 升级 Pro 立即补全')).toBeNull()
+    expect(screen.queryByText('👑 解锁整片分析')).toBeNull()
+    expect(screen.queryByText(/超出部分未建立索引无法检索/)).toBeNull()
 
-    // 顶部主按钮显示为「👑 升级 Pro 立即补全」
-    const upgradeTopBtn = screen.getByText('👑 升级 Pro 立即补全')
-    expect(upgradeTopBtn).toBeTruthy()
-    fireEvent.click(upgradeTopBtn)
-    expect(mockOpenUpgradeDialog).toHaveBeenCalledTimes(2)
+    // 免费用户可直接对卡 1 执行暂停、优先补全与重试失败片段
+    fireEvent.click(screen.getByText('暂停后台补全'))
+    await waitFor(() => expect(mockPauseBackfill).toHaveBeenCalledTimes(1))
 
-    // 单卡按钮明确渲染为「👑 解锁整片分析」
-    const unlockCardBtns = screen.getAllByText('👑 解锁整片分析')
-    expect(unlockCardBtns.length).toBeGreaterThanOrEqual(1)
-    fireEvent.click(unlockCardBtns[0])
-    expect(mockOpenUpgradeDialog).toHaveBeenCalledTimes(3)
+    fireEvent.click(screen.getByText('优先补全此文件'))
+    await waitFor(() => expect(mockPrioritize).toHaveBeenCalledWith(7, 'fp_v2'))
 
-    // 铁律验证：严禁出现欺诈性的假「优先补全此文件」按钮，也禁止向免费用户渲染无作用的「重试全部失败片段」按钮
-    expect(screen.queryByText('优先补全此文件')).toBeNull()
-    expect(screen.queryByText(/重试全部失败片段/)).toBeNull()
-
-    // 盲区透视提示
-    expect(screen.getAllByText(/超出部分未建立索引无法检索/).length).toBeGreaterThanOrEqual(1)
+    fireEvent.click(screen.getByText(/重试全部失败片段/))
+    await waitFor(() => expect(mockRetryFailed).toHaveBeenCalledWith(7))
   })
 
   it('V-03: 正确支持方案 A 英雄卡片 Tab 切换与能力恢复全链路操作', async () => {
@@ -331,7 +315,7 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     })
   })
 
-  it('V-05: runtimeSnapshot 为 null 时响应式回落 useTierStore(s => s.tier)，升级后实时隐藏升级 Banner', async () => {
+  it('V-05: runtimeSnapshot 为 null 时响应式回落 useTierStore(s => s.tier)，卡 1 始终保持中性普惠无升级 Banner', async () => {
     mockRuntimeContext = {
       refresh: mockRefreshRuntimeContext,
       snapshot: null
@@ -341,11 +325,12 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
 
     await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-free-upgrade-banner')).toBeTruthy()
+      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
     })
-    expect(screen.queryByText('暂停后台补全')).toBeNull()
+    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
+    expect(screen.getByText('暂停后台补全')).toBeTruthy()
 
-    // 模拟异步刷新为 AGENT / PRO：组件通过 Zustand selector 立即重渲染并隐藏 Banner
+    // 模拟异步刷新为 AGENT / PRO：卡 1 仍保持中性且操作按钮持续可用
     act(() => {
       ;(useTierStore as any).setState({ tier: UserTier.AGENT })
     })
@@ -355,7 +340,7 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     expect(screen.getByText('暂停后台补全')).toBeTruthy()
   })
 
-  it('V-06: remainingMinutes 边界守卫——不足 30 秒按至少 1 分钟展示，含 NaN 时安全消毒不溢出', async () => {
+  it('V-06: remainingMinutes 边界守卫——不足 60 秒精确按秒展示，含 NaN 时安全消毒不溢出', async () => {
     mockRuntimeContext = {
       refresh: mockRefreshRuntimeContext,
       snapshot: { isProTier: false }
@@ -399,16 +384,15 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
 
     await waitFor(() => {
-      expect(screen.getByTestId('pending-backfill-free-upgrade-banner')).toBeTruthy()
+      expect(screen.getByTestId('pending-backfill-video-section')).toBeTruthy()
     })
-    // 20s 尾片 + 脏 NaN 项安全消毒：精准显示为 20 秒（严禁渲染 NaN 或 0 分钟）
+    // 20s 尾片 + 脏 NaN 项安全消毒：全屏严禁渲染 NaN，英雄卡片精准显示 20 秒待补（严禁退化为 0 分钟）
     expect(screen.queryByText(/NaN/)).toBeNull()
-    expect(screen.queryByText(/剩余 0 分钟/)).toBeNull()
-    expect(
-      screen.getByText(
-        '升级 Pro 可自动补齐剩余 20 秒画面（无需重头分析），支持整片任意画面秒级检索。'
-      )
-    ).toBeTruthy()
+    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
+    const videoCard = screen.getByTestId('pending-backfill-card-videos')
+    expect(videoCard.textContent).not.toContain('0 分钟')
+    expect(videoCard.textContent).toContain('20')
+    expect(videoCard.textContent).toContain('秒待补')
   })
 
   it('V-07: 真实 workspace-ai-client 对 agent / enterprise / max / pro / free 的 isProTier 归一化判定', async () => {
@@ -520,11 +504,7 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
 
     expect(screen.getByText('已分析 12 / 目标 20 秒（共 20 秒）')).toBeTruthy()
     expect(screen.getByText('秒待补')).toBeTruthy()
-    expect(
-      screen.getByText(
-        '升级 Pro 可自动补齐剩余 8 秒画面（无需重头分析），支持整片任意画面秒级检索。'
-      )
-    ).toBeTruthy()
+    expect(screen.queryByTestId('pending-backfill-free-upgrade-banner')).toBeNull()
     expect(screen.queryByText(/0 分钟/)).toBeNull()
   })
 

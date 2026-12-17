@@ -58,6 +58,7 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
         t('每目录 {count} 个虚拟目录槽位', { count: freeLimits.vdir_slot_limit }),
         t('极速目录无限文件分析额度'),
         t('私有目录共享 {count} 个文件基础分析额度', { count: tierConstants.freeBaseQuota }),
+        t('支持最长 3 小时视频基础分析'),
         t('赠送 {count} 萤火，体验各项功能', { count: tierConstants.welcomeGrantFirecores }),
         t('不断通过萤火兑换等同Pro的权益'),
         t('专业技术支持')
@@ -75,7 +76,9 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
         ? t('低至 {price}/月，为生产力而生', { price: getProMonthlyPrice() })
         : t('为生产力而生'),
       features: [
-        t('视频全片深度分析（支持最长 3 小时整片检索，免费版限前 60% 且最长 5 分钟）'),
+        t(
+          '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）'
+        ),
         t('无限文件分析额度'),
         t('无限极速目录槽位'),
         t('无限私有目录槽位'),
