@@ -226,22 +226,85 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     expect(mockGetRuntimeContextSize).toHaveBeenCalledTimes(1)
     expect(mockSubscribe).toHaveBeenCalledTimes(1)
     expect(mockSetContextSize).toHaveBeenCalledTimes(1)
-    expect(mockSetContextSize).toHaveBeenCalledWith(8192, 3)
+    expect(mockSetContextSize).toHaveBeenCalledWith(8192, 3, null)
 
     expect(capturedSubscriber).toBeTypeOf('function')
-    capturedSubscriber!({ runtimeContextSize: 16384, revision: 4 })
+    capturedSubscriber!({
+      runtimeContextSize: 16384,
+      revision: 4,
+      raw: { instance_id: 'inst-A', status: 'ready' }
+    })
     expect(mockSetContextSize).toHaveBeenCalledTimes(2)
-    expect(mockSetContextSize).toHaveBeenLastCalledWith(16384, 4)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(16384, 4, 'inst-A')
 
-    // 离线/过渡态 null 与 revision 必须完整透传至 setContextSize(null, revision) 触发清除
-    capturedSubscriber!({ runtimeContextSize: null, revision: 5 })
+    // 离线/过渡态 null 与 revision、instance_id 必须完整透传至 setContextSize(null, revision, instanceId) 触发清除
+    capturedSubscriber!({
+      runtimeContextSize: null,
+      revision: 5,
+      raw: { instance_id: 'inst-A', status: 'stopped' }
+    })
     expect(mockSetContextSize).toHaveBeenCalledTimes(3)
-    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, 5)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, 5, 'inst-A')
 
     // 彻底离线（revision 为 undefined）同样透传 null
     capturedSubscriber!({ runtimeContextSize: null, revision: undefined, raw: null })
     expect(mockSetContextSize).toHaveBeenCalledTimes(4)
-    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, undefined)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(null, undefined, null)
+
+    // 同端口新引擎实例换代（instance_id: inst-B, revision: 1）完整透传 instanceId
+    capturedSubscriber!({
+      runtimeContextSize: 60416,
+      revision: 1,
+      raw: { instance_id: 'inst-B', status: 'ready' }
+    })
+    expect(mockSetContextSize).toHaveBeenCalledTimes(5)
+    expect(mockSetContextSize).toHaveBeenLastCalledWith(60416, 1, 'inst-B')
+  })
+
+  it('ensureEngineCtxSyncBound 首次订阅异常复位后，同 service 实例重入 ensureLlamaIndexServiceBound 可自愈重试订阅', async () => {
+    vi.resetModules()
+
+    const mockSetContextSize = vi.fn()
+    const mockSubscribe = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error('transient subscribe failure')
+      })
+      .mockImplementationOnce(() => () => {})
+
+    vi.doMock('../../runtime-services/engine-bridge', () => ({
+      engineBridgeService: {
+        getRuntimeContextSize: vi.fn().mockReturnValue(null),
+        getSnapshot: vi
+          .fn()
+          .mockReturnValue({ runtimeContextSize: null, revision: undefined, raw: null }),
+        subscribe: mockSubscribe
+      }
+    }))
+
+    vi.doMock('@firefly/electron-llamaIndex-service', async importOriginal => {
+      const actual = await importOriginal<any>()
+      return {
+        ...actual,
+        llamaServerService: {
+          ...actual.llamaServerService,
+          setContextSize: mockSetContextSize
+        }
+      }
+    })
+
+    const { ensureLlamaIndexServiceBound: freshEnsureBound } = await import('../initialization')
+    const sameStub = createStubLlamaIndexService()
+
+    // 首次调用把 sameStub 加入 boundLlamaIndexServices，但 engine-bridge 订阅抛错将 engineCtxSyncBound 复位为 false
+    freshEnsureBound(sameStub as any)
+    await new Promise(resolve => setImmediate(resolve))
+    expect(mockSubscribe).toHaveBeenCalledTimes(1)
+
+    // 同一 service 实例再次调用，不得因 boundLlamaIndexServices.has(sameStub) 早退而跳过重试订阅
+    freshEnsureBound(sameStub as any)
+    await new Promise(resolve => setImmediate(resolve))
+    expect(mockSubscribe).toHaveBeenCalledTimes(2)
   })
 
   it('EngineBridgeService.getSnapshot() 仅在 ready/processing 返回 ctx_size，过渡态/离线态返回 null，applyStatus 变化触发广播', async () => {
