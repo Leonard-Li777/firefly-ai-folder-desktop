@@ -10,7 +10,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/constants/api-error-i18n.ts(169-176)"],
-    "$id": 35718
+    "$id": 35718,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "网络开小差了，请稍后重试": {
     "en-US": "Network error. Please try again later.",
@@ -61,17 +72,28 @@
     }
   },
   "可提现佣金需满 {min_amount} 元（当前可提现 {matured_amount} 元，另有 {immature_amount} 元在确认期内）": {
-    "en-US": "The commission that can be withdrawn must exceed {min_amount} yuan (currently {matured_amount} yuan can be withdrawn, and another {immature_amount} yuan is within the confirmation period)",
+    "en-US": "Withdrawable commission must reach at least {min_amount} yuan (currently {matured_amount} yuan withdrawable, plus {immature_amount} yuan in the confirmation period)",
     "es-ES": "La comisión que se puede retirar debe exceder los {min_amount} yuanes (actualmente se pueden retirar {matured_amount} yuanes y otros {immature_amount} yuanes están dentro del período de confirmación)",
     "ar-EG": "يجب أن تتجاوز العمولة التي يمكن سحبها {min_amount} يوان (حاليًا يمكن سحب {matured_amount} يوان، و{immature_amount} يوان أخرى خلال فترة التأكيد)",
-    "pt-PT": "A comissão que pode ser retirada deve exceder {min_amount} yuans (atualmente {matured_amount} yuans podem ser sacados e outros {immature_amount} yuans estão dentro do período de confirmação)",
+    "pt-PT": "A comissão disponível para levantamento deve atingir pelo menos {min_amount} yuans (atualmente {matured_amount} yuans disponíveis para levantamento e outros {immature_amount} yuans em período de confirmação)",
     "ru-RU": "Комиссия, которую можно снять, должна превышать {min_amount} юаней (в настоящее время можно снять {matured_amount} юаней, и еще {immature_amount} юаней находится в пределах периода подтверждения)",
-    "ja-JP": "出金できる手数料は {min_amount} 元を超える必要があります（現在、{matured_amount} 元が出金可能で、確認期間内にさらに {immature_amount} 元が出金されます）",
+    "ja-JP": "出金可能な報酬は {min_amount} 元以上である必要があります（現在 {matured_amount} 元が出金可能、他に {immature_amount} 元が確認期間中です）",
     "de-DE": "Die Provision, die abgehoben werden kann, muss {min_amount} Yuan übersteigen (derzeit können {matured_amount} Yuan abgehoben werden, und weitere {immature_amount} Yuan liegen innerhalb der Bestätigungsfrist)",
     "fr-FR": "La commission qui peut être retirée doit dépasser {min_amount} yuans (actuellement, {matured_amount} yuans peuvent être retirés et {immature_amount} yuans supplémentaires sont dans la période de confirmation)",
     "ko-KR": "인출할 수 있는 수수료는 {min_amount}위안을 초과해야 합니다(현재 {matured_amount}위안은 인출 가능하며 확인 기간 내에 추가로 {immature_amount}위안이 있음)",
     "$files": ["src/renderer/constants/api-error-i18n.ts(1152-1232)"],
-    "$id": 39009
+    "$id": 39009,
+    "$reviewed": {
+      "ar-EG": "d807ad8c",
+      "de-DE": "241b2b43",
+      "en-US": "77cea588",
+      "es-ES": "4d297605",
+      "fr-FR": "d8b8024b",
+      "ja-JP": "1b5e92e8",
+      "ko-KR": "1388c58c",
+      "pt-PT": "f0f03229",
+      "ru-RU": "9ce5eab6"
+    }
   },
   "待结算佣金未达到最低提现门槛": {
     "en-US": "Pending commission has not reached the minimum withdrawal threshold.",
@@ -98,17 +120,28 @@
     }
   },
   "有 {immature_amount} 元佣金还在 {cooling_days} 天确认期内，预计 {earliest_mature_at} 后可提现": {
-    "en-US": "There are {immature_amount} yuan commissions still within the {cooling_days} day confirmation period, and it is expected to be withdrawn after {earliest_mature_at}",
-    "es-ES": "Aún quedan {immature_amount} comisiones en yuanes dentro del período de confirmación de {cooling_days} días y se espera que se retiren después de {earliest_mature_at}",
-    "ar-EG": "لا تزال هناك {immature_amount} عمولة باليوان خلال فترة التأكيد البالغة {cooling_days} يوم، ومن المتوقع سحبها بعد {earliest_mature_at}",
-    "pt-PT": "Há comissões de {immature_amount} yuans ainda dentro do período de confirmação de {cooling_days} dias e espera-se que sejam retiradas após {earliest_mature_at}",
-    "ru-RU": "В течение {immature_amount}-дневного периода подтверждения еще остаются комиссии в размере {cooling_days} юаней, и ожидается, что они будут сняты после {earliest_mature_at}",
-    "ja-JP": "{immature_amount} 日の確認期間内にまだ {cooling_days} 元の手数料があり、{earliest_mature_at} 後に引き落とされる予定です",
-    "de-DE": "Innerhalb der Bestätigungsfrist von {immature_amount} Tagen fallen noch {cooling_days} Yuan-Provisionen an, die voraussichtlich nach {earliest_mature_at} abgehoben werden.",
-    "fr-FR": "Il reste encore {immature_amount} commissions en yuans dans la période de confirmation de {cooling_days} jours, et elles devraient être retirées après {earliest_mature_at}",
-    "ko-KR": "{immature_amount}일 확인 기간 내에 아직 {cooling_days}위안 수수료가 있으며, {earliest_mature_at} 이후에 인출될 것으로 예상됩니다.",
+    "en-US": "There is {immature_amount} yuan in commission still within the {cooling_days}-day confirmation period, expected to be withdrawable after {earliest_mature_at}",
+    "es-ES": "Hay {immature_amount} yuanes en comisiones todavía dentro del período de confirmación de {cooling_days} días; se espera que puedan retirarse después del {earliest_mature_at}",
+    "ar-EG": "لا تزال هناك عمولة بقيمة {immature_amount} يوان ضمن فترة التأكيد البالغة {cooling_days} يومًا، ومن المتوقع إمكانية سحبها بعد {earliest_mature_at}",
+    "pt-PT": "Há {immature_amount} yuans em comissões ainda dentro do período de confirmação de {cooling_days} dias, prevendo-se que fiquem disponíveis para levantamento após {earliest_mature_at}",
+    "ru-RU": "Комиссия в размере {immature_amount} юаней всё ещё находится в {cooling_days}-дневном периоде подтверждения; ориентировочно её можно будет вывести после {earliest_mature_at}",
+    "ja-JP": "{immature_amount} 元の報酬が {cooling_days} 日間の確認期間中です。{earliest_mature_at} 以降に出金可能になる見込みです",
+    "de-DE": "Provisionen in Höhe von {immature_amount} Yuan befinden sich noch in der {cooling_days}-tägigen Bestätigungsfrist und können voraussichtlich nach dem {earliest_mature_at} ausgezahlt werden",
+    "fr-FR": "Il reste {immature_amount} yuans de commissions dans la période de confirmation de {cooling_days} jours, qui devraient pouvoir être retirés après le {earliest_mature_at}",
+    "ko-KR": "{immature_amount}위안의 수수료가 아직 {cooling_days}일 확인 기간 내에 있으며, {earliest_mature_at} 이후에 출금 가능할 예정입니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(1580-1659)"],
-    "$id": 39010
+    "$id": 39010,
+    "$reviewed": {
+      "ar-EG": "460c5ed1",
+      "de-DE": "c85bf55b",
+      "en-US": "3b61bef7",
+      "es-ES": "f3b56630",
+      "fr-FR": "de45042e",
+      "ja-JP": "c4e8fa44",
+      "ko-KR": "dfd2d4d6",
+      "pt-PT": "80fe75da",
+      "ru-RU": "b38a91f1"
+    }
   },
   "当前佣金还在确认期内，请到期后再申请提现": {
     "en-US": "The current commission is still within the confirmation period, please apply for withdrawal after expiration.",
@@ -121,7 +154,18 @@
     "fr-FR": "La commission actuelle est toujours dans la période de confirmation, veuillez demander le retrait après l'expiration.",
     "ko-KR": "현재 커미션은 아직 확인 기간 내이므로 만료 후 출금을 신청하시기 바랍니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(1809-1833)"],
-    "$id": 39011
+    "$id": 39011,
+    "$reviewed": {
+      "ar-EG": "53a53bbc",
+      "de-DE": "bc204230",
+      "en-US": "8d5ed3f5",
+      "es-ES": "00724b87",
+      "fr-FR": "ace4cdb8",
+      "ja-JP": "59ce7345",
+      "ko-KR": "f91c7751",
+      "pt-PT": "60ec9acc",
+      "ru-RU": "a1af1296"
+    }
   },
   "当前代理权限未激活或已暂停，请联系管理员处理": {
     "en-US": "Your agent permission is not activated or has been suspended. Please contact the administrator.",
@@ -1927,17 +1971,28 @@
     }
   },
   "里程碑奖励规则配置不合法，请检查后重试": {
-    "en-US": "The configuration of the milestone reward rules is illegal, please check and try again.",
-    "es-ES": "La configuración de las reglas de recompensa por hitos es ilegal; verifíquela e inténtelo nuevamente.",
-    "ar-EG": "تكوين قواعد مكافأة الإنجاز غير قانوني، يرجى التحقق والمحاولة مرة أخرى.",
-    "pt-PT": "A configuração das regras de recompensa por marco é ilegal. Verifique e tente novamente.",
+    "en-US": "Invalid milestone reward rule configuration. Please check and try again.",
+    "es-ES": "La configuración de las reglas de recompensa por hitos no es válida. Verifícala e inténtalo de nuevo.",
+    "ar-EG": "تكوين قواعد مكافأة المراحل غير صالح، يرجى التحقق والمحاولة مرة أخرى.",
+    "pt-PT": "A configuração das regras de recompensa por marco não é válida. Verifique e tente novamente.",
     "ru-RU": "Конфигурация правил вознаграждения за этапы недопустима. Проверьте и повторите попытку.",
     "ja-JP": "マイルストーン報酬ルールの構成が不正です。確認して再試行してください。",
-    "de-DE": "Die Konfiguration der Meilenstein-Belohnungsregeln ist illegal. Bitte überprüfen Sie dies und versuchen Sie es erneut.",
-    "fr-FR": "La configuration des règles de récompense d'étape est illégale, veuillez vérifier et réessayer.",
-    "ko-KR": "마일스톤 보상 규칙 구성이 불법입니다. 확인 후 다시 시도해 주세요.",
+    "de-DE": "Die Konfiguration der Meilenstein-Belohnungsregeln ist ungültig. Bitte überprüfen Sie sie und versuchen Sie es erneut.",
+    "fr-FR": "La configuration des règles de récompense par palier n'est pas valide. Veuillez vérifier et réessayer.",
+    "ko-KR": "마일스톤 보상 규칙 구성이 올바르지 않습니다. 확인 후 다시 시도해 주세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(7075-7098)"],
-    "$id": 39012
+    "$id": 39012,
+    "$reviewed": {
+      "ar-EG": "86398fc8",
+      "de-DE": "e5e9764d",
+      "en-US": "d9e20518",
+      "es-ES": "1ea7a88f",
+      "fr-FR": "b40f95f2",
+      "ja-JP": "da817437",
+      "ko-KR": "e7c17866",
+      "pt-PT": "87a87fdb",
+      "ru-RU": "d4d39408"
+    }
   },
   "未获取到微信身份信息，请重新进入小程序再试": {
     "en-US": "Failed to obtain WeChat identity information. Please reopen the Mini Program and try again.",
@@ -2454,20 +2509,42 @@
     "fr-FR": "Le code d'activité est en conflit avec un code d'activité ou un code d'invitation existant. Veuillez en essayer un autre.",
     "ko-KR": "활동 코드가 기존 활동 코드 또는 초대 코드와 충돌합니다. 다른 것을 시도해 보세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(8560-8586)"],
-    "$id": 39013
+    "$id": 39013,
+    "$reviewed": {
+      "ar-EG": "9ee34981",
+      "de-DE": "1a37b8df",
+      "en-US": "14205050",
+      "es-ES": "7168ede7",
+      "fr-FR": "24a81ce5",
+      "ja-JP": "fd987dd1",
+      "ko-KR": "a859d08c",
+      "pt-PT": "bd456f2f",
+      "ru-RU": "b5182a38"
+    }
   },
   "活动已上线，已有解锁规则和所属博主不能修改，只能新增规则": {
-    "en-US": "The event is online. The existing unlocking rules and bloggers cannot modify them. Only new rules can be added.",
-    "es-ES": "El evento está en línea. Las reglas de desbloqueo existentes y los bloggers no pueden modificarlas. Sólo se pueden agregar nuevas reglas.",
-    "ar-EG": "الحدث على الانترنت. لا يمكن لقواعد إلغاء القفل الحالية والمدونين تعديلها. يمكن إضافة قواعد جديدة فقط.",
-    "pt-PT": "O evento é on-line. As regras de desbloqueio existentes e os blogueiros não podem modificá-las. Apenas novas regras podem ser adicionadas.",
-    "ru-RU": "Мероприятие проходит онлайн. Существующие правила разблокировки и блоггеры не могут их изменить. Добавлять можно только новые правила.",
-    "ja-JP": "イベントはオンラインです。既存のロック解除ルールとブロガーはそれらを変更できません。新しいルールのみを追加できます。",
-    "de-DE": "Die Veranstaltung ist online. Die bestehenden Entsperrregeln können von Bloggern nicht geändert werden. Es können nur neue Regeln hinzugefügt werden.",
-    "fr-FR": "The event is online. Les règles de déverrouillage existantes et les blogueurs ne peuvent pas les modifier. Seules de nouvelles règles peuvent être ajoutées.",
-    "ko-KR": "행사는 온라인으로 진행됩니다. 기존 잠금 해제 규칙과 블로거는 이를 수정할 수 없습니다. 새 규칙만 추가할 수 있습니다.",
+    "en-US": "The campaign is live. Existing unlock rules and the assigned creator cannot be modified; you can only add new rules.",
+    "es-ES": "La campaña ya está activa. No se pueden modificar las reglas de desbloqueo existentes ni el creador asociado; solo se pueden añadir nuevas reglas.",
+    "ar-EG": "الحملة قيد التشغيل بالفعل. لا يمكن تعديل قواعد الفتح الحالية أو صانع المحتوى المرتبط؛ يمكن فقط إضافة قواعد جديدة.",
+    "pt-PT": "A campanha já está ativa. Não é possível alterar as regras de desbloqueio existentes nem o criador associado; apenas pode adicionar novas regras.",
+    "ru-RU": "Кампания уже запущена. Существующие правила разблокировки и привязанного автора изменить нельзя — можно только добавить новые правила.",
+    "ja-JP": "キャンペーンは公開済みです。既存のアンロックルールと担当クリエイターは変更できません。新しいルールの追加のみ可能です。",
+    "de-DE": "Die Kampagne ist bereits live. Bestehende Freischaltregeln und der zugeordnete Creator können nicht geändert werden; es können nur neue Regeln hinzugefügt werden.",
+    "fr-FR": "La campagne est en ligne. Les règles de déblocage existantes et le créateur associé ne peuvent pas être modifiés ; vous pouvez uniquement ajouter de nouvelles règles.",
+    "ko-KR": "캠페인이 이미 게시되었습니다. 기존 잠금 해제 규칙과 담당 크리에이터는 수정할 수 없으며 새 규칙만 추가할 수 있습니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(8642-8674)"],
-    "$id": 39014
+    "$id": 39014,
+    "$reviewed": {
+      "ar-EG": "eea5e589",
+      "de-DE": "cfbfff43",
+      "en-US": "c68b40c5",
+      "es-ES": "95e1c85f",
+      "fr-FR": "9a1c25e3",
+      "ja-JP": "256fca83",
+      "ko-KR": "e4cc6dff",
+      "pt-PT": "27042d58",
+      "ru-RU": "6a30e40f"
+    }
   },
   "系统内部校验未通过，请稍后重试": {
     "en-US": "The system's internal verification failed, please try again later.",
@@ -2480,7 +2557,18 @@
     "fr-FR": "La vérification interne du système a échoué. Veuillez réessayer plus tard.",
     "ko-KR": "시스템 내부 확인에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(8718-8737)"],
-    "$id": 39015
+    "$id": 39015,
+    "$reviewed": {
+      "ar-EG": "cf20f4b2",
+      "de-DE": "35ade1f9",
+      "en-US": "6af77bcd",
+      "es-ES": "b872a72f",
+      "fr-FR": "146c4291",
+      "ja-JP": "da280b9b",
+      "ko-KR": "3e081b55",
+      "pt-PT": "12ab0871",
+      "ru-RU": "b7758b9b"
+    }
   },
   "该订单支付状态存在冲突，系统将自动原路退款": {
     "en-US": "There is a payment status conflict for this order. The system will automatically refund to your original payment method.",
@@ -3213,23 +3301,45 @@
     "ru-RU": "Этот код активации уже использовался",
     "ja-JP": "この引き換えコードはすでに使用されています",
     "de-DE": "Dieser Einlösecode wurde bereits verwendet",
-    "fr-FR": "Ce code de réduction a déjà été utilisé",
+    "fr-FR": "Ce code d'échange a déjà été utilisé",
     "ko-KR": "이 쿠폰 사용 코드는 이미 사용되었습니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(10894-10910)"],
-    "$id": 39016
+    "$id": 39016,
+    "$reviewed": {
+      "ar-EG": "3a19303a",
+      "de-DE": "6a20aa25",
+      "en-US": "e4aa9b5e",
+      "es-ES": "600feb76",
+      "fr-FR": "0ec6de86",
+      "ja-JP": "8871186b",
+      "ko-KR": "8b28a079",
+      "pt-PT": "7ea8792f",
+      "ru-RU": "9f219e43"
+    }
   },
   "同一活动的福利码每个账号限领 1 张": {
-    "en-US": "Each account is limited to 1 welfare code for the same activity.",
-    "es-ES": "Cada cuenta está limitada a 1 código de bienestar para la misma actividad.",
-    "ar-EG": "يقتصر كل حساب على رمز رعاية واحد لنفس النشاط.",
-    "pt-PT": "Cada conta está limitada a 1 código de bem-estar para a mesma atividade.",
-    "ru-RU": "Каждая учетная запись ограничена одним кодом благосостояния для одного и того же вида деятельности.",
-    "ja-JP": "各アカウントは、同じアクティビティに対して 1 つの福利厚生コードに制限されています。",
-    "de-DE": "Jedes Konto ist auf 1 Wohlfahrtscode für dieselbe Aktivität beschränkt.",
-    "fr-FR": "Chaque compte est limité à 1 code social pour la même activité.",
-    "ko-KR": "각 계정은 동일한 활동에 대해 1개의 복지 코드로 제한됩니다.",
+    "en-US": "Each account is limited to 1 promo code per campaign.",
+    "es-ES": "Cada cuenta está limitada a 1 código promocional por campaña.",
+    "ar-EG": "يقتصر كل حساب على رمز مكافأة واحد لكل حملة.",
+    "pt-PT": "Cada conta está limitada a 1 código promocional por campanha.",
+    "ru-RU": "Каждый аккаунт может получить не более 1 промокода в рамках одной кампании.",
+    "ja-JP": "同一キャンペーンの特典コードは、1アカウントにつき1枚まで受け取れます。",
+    "de-DE": "Pro Konto kann für dieselbe Kampagne nur 1 Aktionscode eingelöst werden.",
+    "fr-FR": "Chaque compte est limité à 1 code promotionnel pour une même campagne.",
+    "ko-KR": "동일한 캠페인의 혜택 코드는 계정당 1개만 받을 수 있습니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(10971-10993)"],
-    "$id": 39017
+    "$id": 39017,
+    "$reviewed": {
+      "ar-EG": "0054242e",
+      "de-DE": "427ecd8f",
+      "en-US": "69fa7cc2",
+      "es-ES": "14c02b3d",
+      "fr-FR": "83254b7d",
+      "ja-JP": "6e8f4fb3",
+      "ko-KR": "804cd09c",
+      "pt-PT": "5d4248a8",
+      "ru-RU": "18870a60"
+    }
   },
   "这个兑换码已过期或已作废": {
     "en-US": "This redemption code has expired or been invalidated",
@@ -3239,10 +3349,21 @@
     "ru-RU": "Срок действия этого кода активации истек или он признан недействительным.",
     "ja-JP": "この引き換えコードは有効期限が切れているか、無効になっています",
     "de-DE": "Dieser Einlösecode ist abgelaufen oder wurde ungültig",
-    "fr-FR": "Ce code de réduction a expiré ou a été invalidé",
-    "ko-KR": "이 상환 코드는 만료되었거나 무효화되었습니다.",
+    "fr-FR": "Ce code d'échange a expiré ou a été invalidé",
+    "ko-KR": "이 교환 코드는 만료되었거나 무효화되었습니다.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(11050-11066)"],
-    "$id": 39018
+    "$id": 39018,
+    "$reviewed": {
+      "ar-EG": "d7f54fa4",
+      "de-DE": "007fc43f",
+      "en-US": "de3c4283",
+      "es-ES": "36931f9d",
+      "fr-FR": "ba987cf8",
+      "ja-JP": "2c0eb8e2",
+      "ko-KR": "1b724659",
+      "pt-PT": "846f51d9",
+      "ru-RU": "2193b4c0"
+    }
   },
   "兑换码生成碰撞重试次数已耗尽，请更换前缀后重试": {
     "en-US": "The number of collision retries for redemption code generation has been exhausted. Please change the prefix and try again.",
@@ -3250,25 +3371,47 @@
     "ar-EG": "تم استنفاد عدد مرات إعادة المحاولة لإنشاء رمز الاسترداد. الرجاء تغيير البادئة والمحاولة مرة أخرى.",
     "pt-PT": "O número de novas tentativas de colisão para geração de código de resgate se esgotou. Altere o prefixo e tente novamente.",
     "ru-RU": "Исчерпано количество повторных попыток коллизий для генерации кода погашения. Пожалуйста, измените префикс и повторите попытку.",
-    "ja-JP": "償還コード生成のための衝突再試行回数が限界に達しました。プレフィックスを変更して再試行してください。",
+    "ja-JP": "引き換えコード生成の衝突リトライ回数が上限に達しました。プレフィックスを変更して再試行してください。",
     "de-DE": "Die Anzahl der Kollisionswiederholungsversuche für die Generierung des Einlösungscodes ist erschöpft. Bitte ändern Sie das Präfix und versuchen Sie es erneut.",
     "fr-FR": "Le nombre de tentatives de collision pour la génération du code d’échange a été épuisé. Veuillez modifier le préfixe et réessayer.",
-    "ko-KR": "상환 코드 생성을 위한 충돌 재시도 횟수가 소진되었습니다. 접두사를 변경하고 다시 시도하십시오.",
+    "ko-KR": "교환 코드 생성 충돌 재시도 횟수가 소진되었습니다. 접두사를 변경한 후 다시 시도하세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(11124-11151)"],
-    "$id": 39019
+    "$id": 39019,
+    "$reviewed": {
+      "ar-EG": "f9180a22",
+      "de-DE": "dcb7f130",
+      "en-US": "e12947b2",
+      "es-ES": "1138180e",
+      "fr-FR": "79594534",
+      "ja-JP": "ecd33b9d",
+      "ko-KR": "1f25e15f",
+      "pt-PT": "64b48f95",
+      "ru-RU": "88d22037"
+    }
   },
   "你已经是终身会员，这张码先帮你留着，可以送给朋友": {
-    "en-US": "You are already a lifelong member. I will keep this code for you and can give it to your friends.",
+    "en-US": "You are already a lifetime member. We've left this code unused so you can gift it to a friend.",
     "es-ES": "Ya eres miembro vitalicio. Guardaré este código para ti y se lo podré dar a tus amigos.",
     "ar-EG": "أنت بالفعل عضو مدى الحياة. سأحتفظ بهذا الرمز لك ويمكنني إعطاؤه لأصدقائك.",
-    "pt-PT": "Você já é um membro vitalício. Vou guardar esse código para você e posso fornecê-lo aos seus amigos.",
+    "pt-PT": "Já é membro vitalício. Este código permanece por utilizar e pode oferecê-lo a um amigo.",
     "ru-RU": "Вы уже являетесь пожизненным участником. Я сохраню этот код для вас и смогу передать его вашим друзьям.",
     "ja-JP": "あなたはすでに生涯会員です。このコードは保管しておきますので、お友達に教えてください。",
     "de-DE": "Sie sind bereits lebenslanges Mitglied. Ich behalte diesen Code für Sie und kann ihn an Ihre Freunde weitergeben.",
     "fr-FR": "Vous êtes déjà membre à vie. Je garderai ce code pour vous et je pourrai le donner à vos amis.",
-    "ko-KR": "귀하는 이미 평생회원이십니다. 나는 이 코드를 당신을 위해 보관하고 당신의 친구들에게 줄 수 있습니다.",
+    "ko-KR": "이미 평생 회원이시므로 이 코드는 사용하지 않고 남겨 두었습니다. 친구에게 선물해 보세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(11204-11232)"],
-    "$id": 39020
+    "$id": 39020,
+    "$reviewed": {
+      "ar-EG": "f4cd5c34",
+      "de-DE": "1fe8911e",
+      "en-US": "35a098ab",
+      "es-ES": "80b69d89",
+      "fr-FR": "8e466023",
+      "ja-JP": "b386aed7",
+      "ko-KR": "546e80e1",
+      "pt-PT": "35758835",
+      "ru-RU": "030059a9"
+    }
   },
   "这个兑换码不存在，请核对后重新输入": {
     "en-US": "This redemption code does not exist, please check and re-enter it.",
@@ -3278,10 +3421,21 @@
     "ru-RU": "Этот код активации не существует, проверьте его и введите повторно.",
     "ja-JP": "この引き換えコードは存在しません。確認して再入力してください。",
     "de-DE": "Dieser Einlösecode existiert nicht. Bitte überprüfen Sie ihn und geben Sie ihn erneut ein.",
-    "fr-FR": "Ce code de remboursement n'existe pas, veuillez le vérifier et le saisir à nouveau.",
+    "fr-FR": "Ce code d'échange n'existe pas, veuillez le vérifier et le saisir à nouveau.",
     "ko-KR": "이 쿠폰 사용 코드가 존재하지 않습니다. 확인하고 다시 입력하세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(11280-11301)"],
-    "$id": 39021
+    "$id": 39021,
+    "$reviewed": {
+      "ar-EG": "0cd28d23",
+      "de-DE": "67d2b9d9",
+      "en-US": "f4dedcb8",
+      "es-ES": "aa0dcf8a",
+      "fr-FR": "de9c591a",
+      "ja-JP": "b1963538",
+      "ko-KR": "419aae47",
+      "pt-PT": "7efc5a0b",
+      "ru-RU": "26c3c05a"
+    }
   },
   "操作过于频繁，请 1 分钟后再试": {
     "en-US": "The operation is too frequent, please try again in 1 minute.",
@@ -3872,14 +4026,25 @@
     "en-US": "The current account association status is abnormal, please contact customer service for assistance.",
     "es-ES": "El estado de asociación de la cuenta actual es anormal; comuníquese con el servicio de atención al cliente para obtener ayuda.",
     "ar-EG": "حالة اقتران الحساب الحالي غير طبيعية، يرجى الاتصال بخدمة العملاء للحصول على المساعدة.",
-    "pt-PT": "O status de associação da conta atual é anormal. Entre em contato com o atendimento ao cliente para obter assistência.",
+    "pt-PT": "O estado de associação da conta atual está anómalo. Contacte o apoio ao cliente para obter ajuda.",
     "ru-RU": "Текущий статус привязки учетной записи ненормальный. Обратитесь за помощью в службу поддержки клиентов.",
     "ja-JP": "現在のアカウントの関連付けステータスが異常です。カスタマー サービスにお問い合わせください。",
     "de-DE": "Der aktuelle Kontozuordnungsstatus ist ungewöhnlich. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
     "fr-FR": "Le statut actuel de l'association du compte est anormal, veuillez contacter le service client pour obtenir de l'aide.",
     "ko-KR": "현재 계정 연결 상태가 비정상입니다. 고객센터에 문의해 도움을 받으세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(13171-13195)"],
-    "$id": 38038
+    "$id": 38038,
+    "$reviewed": {
+      "ar-EG": "fc5d47f9",
+      "de-DE": "4beebdd9",
+      "en-US": "7f298223",
+      "es-ES": "16fa2d30",
+      "fr-FR": "efc6f41d",
+      "ja-JP": "8fd564e1",
+      "ko-KR": "13cc23a8",
+      "pt-PT": "93d39016",
+      "ru-RU": "fbfbd7ff"
+    }
   },
   "未找到对应的账号信息": {
     "en-US": "The corresponding account information was not found",
@@ -4420,7 +4585,18 @@
     "fr-FR": "Donald Trump",
     "ko-KR": "Donald Trump",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1063-1079)"],
-    "$id": 35254
+    "$id": 35254,
+    "$reviewed": {
+      "ar-EG": "e2787c99",
+      "de-DE": "e2787c99",
+      "en-US": "e2787c99",
+      "es-ES": "e2787c99",
+      "fr-FR": "e2787c99",
+      "ja-JP": "e2787c99",
+      "ko-KR": "e2787c99",
+      "pt-PT": "e2787c99",
+      "ru-RU": "e2787c99"
+    }
   },
   "English Native Male": {
     "en-US": "English Native Male",
@@ -4433,7 +4609,18 @@
     "fr-FR": "English Native Male",
     "ko-KR": "English Native Male",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1126-1149)"],
-    "$id": 35255
+    "$id": 35255,
+    "$reviewed": {
+      "ar-EG": "781294ba",
+      "de-DE": "781294ba",
+      "en-US": "781294ba",
+      "es-ES": "781294ba",
+      "fr-FR": "781294ba",
+      "ja-JP": "781294ba",
+      "ko-KR": "781294ba",
+      "pt-PT": "781294ba",
+      "ru-RU": "781294ba"
+    }
   },
   "Japanese Daily": {
     "en-US": "Japanese Daily",
@@ -4446,7 +4633,18 @@
     "fr-FR": "Japanese Daily",
     "ko-KR": "Japanese Daily",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1191-1209)"],
-    "$id": 35256
+    "$id": 35256,
+    "$reviewed": {
+      "ar-EG": "02bb7692",
+      "de-DE": "02bb7692",
+      "en-US": "02bb7692",
+      "es-ES": "02bb7692",
+      "fr-FR": "02bb7692",
+      "ja-JP": "02bb7692",
+      "ko-KR": "02bb7692",
+      "pt-PT": "02bb7692",
+      "ru-RU": "02bb7692"
+    }
   },
   "功夫·斧头帮": {
     "en-US": "Kung Fu Hustle · Axe Gang",
@@ -4915,7 +5113,18 @@
     "fr-FR": "Tim",
     "ko-KR": "Tim",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(1980-1987)"],
-    "$id": 35276
+    "$id": 35276,
+    "$reviewed": {
+      "ar-EG": "14e4f66c",
+      "de-DE": "14e4f66c",
+      "en-US": "14e4f66c",
+      "es-ES": "14e4f66c",
+      "fr-FR": "14e4f66c",
+      "ja-JP": "14e4f66c",
+      "ko-KR": "14e4f66c",
+      "pt-PT": "14e4f66c",
+      "ru-RU": "14e4f66c"
+    }
   },
   "懒羊羊": {
     "en-US": "Lazy sheep",
@@ -5199,6 +5408,7 @@
       "en-US": "c70fca65",
       "es-ES": "c70fca65",
       "fr-FR": "c70fca65",
+      "ja-JP": "db0308f8",
       "ko-KR": "b5ed1cf4",
       "pt-PT": "c70fca65",
       "ru-RU": "6f7c3d70"
@@ -5263,7 +5473,18 @@
     "fr-FR": "Japanese Anime",
     "ko-KR": "Japanese Anime",
     "$files": ["src/renderer/constants/tts-voice-i18n.ts(2577-2595)"],
-    "$id": 35291
+    "$id": 35291,
+    "$reviewed": {
+      "ar-EG": "b4d1f31e",
+      "de-DE": "b4d1f31e",
+      "en-US": "b4d1f31e",
+      "es-ES": "b4d1f31e",
+      "fr-FR": "b4d1f31e",
+      "ja-JP": "b4d1f31e",
+      "ko-KR": "b4d1f31e",
+      "pt-PT": "b4d1f31e",
+      "ru-RU": "b4d1f31e"
+    }
   },
   "短视频解说": {
     "en-US": "Short Video Narrator",
@@ -5403,6 +5624,7 @@
       "en-US": "bf0b5194",
       "es-ES": "bf0b5194",
       "fr-FR": "bf0b5194",
+      "ja-JP": "3d4acc38",
       "ko-KR": "8e4e3190",
       "pt-PT": "bf0b5194",
       "ru-RU": "fc4d15b9"

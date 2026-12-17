@@ -3864,8 +3864,6 @@ export default {
     'Choose the appropriate path based on file characteristics and organization requirements, and efficiently build a clear and orderly directory system.',
   '21834':
     'Copy the current file portrait prompt words to Doubao/ChatGPT/Kimi planning directory with one click, supporting extremely fast import.',
-  '21837':
-    '3 sets of final complete hierarchical directory tree solutions are planned end-to-end in depth from the large model, and can be directly compared and selected without tedious steps.',
   '21838': 'Flexibility and freedom',
   '21840':
     'Incremental defragmentation is used to append new files to existing virtual directories. Your current workspace has not saved any virtual directories. Please select the appropriate organization mode from above to complete and save the virtual directories.',
@@ -11303,7 +11301,6 @@ export default {
   '35588': 'Migrating plugin directory',
   '35589':
     'Directory migration is in progress. Closing the app will abort the migration and automatically roll back copied data. Are you sure you want to exit?',
-  '35592': '...',
   '35593': 'Open main window',
   '35594': 'No working directory added',
   '35596': 'Quit',
@@ -12913,7 +12910,7 @@ export default {
   '37661':
     'For release announcements and product exchanges, welcome to follow the official Telegram channel (click "Discussion" at the bottom of the channel to join the group)',
   '37662':
-    'The text search index is being organized. Search results will be automatically completed as the progress progresses.',
+    'Building the full-text search index. Search results will populate automatically as indexing progresses.',
   '37663':
     'The restart repair failed to complete automatically. Please close and reopen the app manually.',
   '37664':
@@ -12926,34 +12923,33 @@ export default {
   '37668':
     'The number of automatic restarts has reached the upper limit. Please close and reopen the app manually, or contact support for assistance with recovery.',
   '37670': 'Isolating and restarting...',
-  '37671': 'Isolate and restart repair now',
+  '37671': 'Isolate and restart to repair now',
   '37672': 'Official community and support',
   '37673': 'Zhihu official circle',
   '37675': 'Telegram International Channel',
   '37676':
-    'Click "Discussion" at the bottom of the Telegram Chinese channel to enter the "Firefly AI Folder Chat" communication group',
+    'Click "Discussion" at the bottom of the Telegram Chinese channel to join the "Firefly AI Folder Chat" group',
   '37677':
     'Click "Discuss" at the bottom of the Telegram international channel to enter the "Firefly_AI_Folder Chat" communication group',
-  '37678': 'Space organization failed to complete, please try again later.',
+  '37678': 'Space optimization failed to complete. Please try again later.',
   '37679': 'The database is in repair state. Please complete the restart repair first.',
   '37680':
     'The database is currently busy, please wait for existing tasks to complete before trying again',
-  '37681': 'Database space organization completed',
+  '37681': 'Database space optimization completed',
   '37682': 'There are files currently being analyzed or sorted, please try again later.',
-  '37683':
-    'The database space has just been sorted out, there is no need to clean it up again for the time being.',
+  '37683': 'The database space was just optimized; no need to clean it again for now.',
   '37684':
     'The current available disk space is insufficient. Please free up some space and try again.',
   '37685':
     'The database space is currently relatively compact and does not need to be organized for the time being.',
   '37686': 'The database has not been initialized yet, please try again later.',
-  '37687': 'There is no need to sort it out at the moment, please try again later.',
+  '37687': 'No optimization is needed at the moment. Please try again later.',
   '37688': 'The health check failed, please try again later',
   '37689': 'The database is in good condition and no abnormalities are found.',
   '37690':
     'There is an exception in the search index and automatic sorting has not been completed. Please try again later or restart the application.',
   '37691':
-    'There is an abnormality in the search index. Background rearrangement has been automatically arranged and will not affect your files.',
+    'An abnormality was found in the search index. Background re-indexing has been scheduled automatically and will not affect your files.',
   '37692':
     'An abnormality in database data has been detected. Please follow the pop-up prompts to restart and complete the repair.',
   '37693': 'The database has not been initialized yet and this check has been skipped.',
@@ -13668,9 +13664,9 @@ export default {
   '38581': '- High frequency feature tags:',
   '38582': 'You can fine-tune the directory tree',
   '38583':
-    '[Speed ​​up search and tags] Click tags and keyword searches to be displayed in seconds, with new pinyin and tag highlighting, and support for video clip content retrieval.',
+    '[Faster search and tags] Tag clicks and keyword searches appear in seconds, with new Pinyin and tag highlighting plus video clip content search.',
   '38584':
-    '[Independent customization of directory policies] supports independent configuration of analysis focus and naming rules according to the working directory, and adds more preset workflows and prompt word desensitization',
+    '[Per-directory policy customization] Configure analysis focus and naming rules independently per working directory, with more preset workflows and prompt redaction.',
   '38585':
     '[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.',
   '38586':
@@ -13732,7 +13728,7 @@ export default {
   '38631': 'Resource impact:',
   '38633': 'Graphic design and photography in-depth support',
   '38634': 'Engineering drawings and 3D model support',
-  '38635': 'Game material and animation file support',
+  '38635': 'Game assets and animation file support',
   '38636': 'Preview clarity',
   '38637': 'Thumbnail cache limit (MB)',
   '38638': 'Extended resource directory',
@@ -13748,7 +13744,7 @@ export default {
   '38647':
     'It only runs on demand when parsing or previewing professional design files, and can be used smoothly by ordinary computers.',
   '38766': 'Adapted to dual-stage full enhancement mode',
-  '38767': 'Adapted to animation joint retrieval acceleration mode',
+  '38767': 'Adapted to audio-visual joint retrieval acceleration mode',
   '38768': 'The current video memory usage is high and will automatically recover after idle time.',
   '38769': 'Adapted to low power consumption compatibility mode',
   '38770':
@@ -13851,8 +13847,8 @@ export default {
   '38838': 'Pause enhancement',
   '38839': 'Start deep enhancement',
   '38841': 'Component management',
-  '38842': 'Pausing... Please wait for the current clip to be safely placed.',
-  '38843': 'Deeply enhanced audio and video component management',
+  '38842': 'Pausing... Please wait for the current clip to be safely saved to disk.',
+  '38843': 'Audio-visual deep enhancement component management',
   '38844': 'Uninstall the video understanding component separately',
   '38845': 'Completely uninstall all enhanced components',
   '38846':
@@ -13861,26 +13857,26 @@ export default {
     'After upgrading to Pro, the depth enhancement of the entire video will be automatically unlocked, allowing you to complete the remaining clips without re-analyzing it.',
   '38848': 'Filter by subdirectory (optional)',
   '38849': 'Video duration range',
-  '38850': 'Within 5 minutes',
-  '38851': 'Within 10 minutes (default)',
-  '38852': 'Within 30 minutes',
+  '38850': 'Under 5 minutes',
+  '38851': 'Under 10 minutes (default)',
+  '38852': 'Under 30 minutes',
   '38853': 'No time limit',
   '38854': 'Filter by audio and video atmosphere',
   '38855': 'There are no videos to be enhanced under the current filter conditions.',
-  '38856': 'You can adjust the duration range or subcategory filters to view more videos.',
-  '38857': 'Enhanced',
+  '38856': 'You can adjust the duration range or subdirectory filters to view more videos.',
+  '38857': 'Enhancing',
   '38858': 'Audio and video index completed',
   '38859': 'The parts beyond the experience scope have not been indexed in depth yet.',
   '38860': 'No valid audio track detected, audio analysis skipped',
   '38861': 'Jump to {time}',
-  '38862': '👑 Unlock the entire patch of enhancements',
+  '38862': '👑 Unlock full-video enhancement',
   '38863': 'Top priority',
   '38864': 'Long video segment completion',
   '38865': 'Segment completion',
   '38866': 'Audio and video depth enhancement',
-  '38867': 'Department to be enhanced',
-  '38868': 'Waiting for enhancement in seconds',
-  '38869': 'Minutes to be enhanced',
+  '38867': 'videos pending enhancement',
+  '38868': 'sec pending enhancement',
+  '38869': 'min pending enhancement',
   '38870':
     'Joint semantic retrieval of audio and video and in-depth understanding of native videos',
   '38916':
@@ -13895,44 +13891,41 @@ export default {
     "The actual effective setting value based on your computer's performance and current membership level.",
   '38930': 'Explanation of Final Settlement Value',
   '39009':
-    'The commission that can be withdrawn must exceed {min_amount} yuan (currently {matured_amount} yuan can be withdrawn, and another {immature_amount} yuan is within the confirmation period)',
+    'Withdrawable commission must reach at least {min_amount} yuan (currently {matured_amount} yuan withdrawable, plus {immature_amount} yuan in the confirmation period)',
   '39010':
-    'There are {immature_amount} yuan commissions still within the {cooling_days} day confirmation period, and it is expected to be withdrawn after {earliest_mature_at}',
+    'There is {immature_amount} yuan in commission still within the {cooling_days}-day confirmation period, expected to be withdrawable after {earliest_mature_at}',
   '39011':
     'The current commission is still within the confirmation period, please apply for withdrawal after expiration.',
-  '39012':
-    'The configuration of the milestone reward rules is illegal, please check and try again.',
+  '39012': 'Invalid milestone reward rule configuration. Please check and try again.',
   '39013':
     'The activity code conflicts with an existing activity code or invitation code. Please try another one.',
   '39014':
-    'The event is online. The existing unlocking rules and bloggers cannot modify them. Only new rules can be added.',
+    'The campaign is live. Existing unlock rules and the assigned creator cannot be modified; you can only add new rules.',
   '39015': "The system's internal verification failed, please try again later.",
   '39016': 'This redemption code has already been used',
-  '39017': 'Each account is limited to 1 welfare code for the same activity.',
+  '39017': 'Each account is limited to 1 promo code per campaign.',
   '39018': 'This redemption code has expired or been invalidated',
   '39019':
     'The number of collision retries for redemption code generation has been exhausted. Please change the prefix and try again.',
   '39020':
-    'You are already a lifelong member. I will keep this code for you and can give it to your friends.',
+    "You are already a lifetime member. We've left this code unused so you can gift it to a friend.",
   '39021': 'This redemption code does not exist, please check and re-enter it.',
   '39022':
     'The joint benefits have arrived! Received {days} days of Pro membership and {firecores} Firefly rewards',
   '39023': 'The joint benefits have arrived! Obtained {days} days of Pro membership',
-  '39024': 'The joint benefits have arrived! Received {firecores} firefly reward',
+  '39024': 'Joint benefits credited! Received {firecores} Firecores',
   '39025': 'The joint benefits have arrived!',
   '39026':
     'The bonus quota for this joint event has been used up, and regular invitation rewards have been issued to you.',
   '39027':
     'The joint activity has not taken effect yet. Regular invitation rewards have been issued to you.',
-  '39028': 'The welfare code was redeemed successfully!',
-  '39029':
-    'The welfare code was redeemed successfully! Lifetime Pro membership has been opened for you',
-  '39030':
-    'The welfare code was redeemed successfully! Pro membership has been received for {days} days',
-  '39031': 'The welfare code was redeemed successfully! Received {amount} Yinghuo',
+  '39028': 'Promo code redeemed successfully!',
+  '39029': 'Promo code redeemed! Lifetime Pro membership has been activated for you.',
+  '39030': 'Promo code redeemed! {days} days of Pro membership have been credited.',
+  '39031': 'Promo code redeemed! {amount} Firecores have been credited.',
   '39032': 'Please enter a valid invitation code, blogger exclusive code or invitation link',
   '39033': '4–24 digit invitation code, blogger exclusive code or invitation link',
-  '39034': 'I have a welfare code / lottery code',
+  '39034': 'I have a promo / giveaway code',
   '39035': 'Enter the one-time event benefit code or lottery code',
   '39036': 'Redeem benefit code',
   '39037':
@@ -13967,50 +13960,73 @@ export default {
   '39106': 'Entering software...',
   '39107': 'There is no invitation code yet, skip and enter the software',
   '39108': 'Return to previous step',
-  '39123': 'Satisfied content can be saved as a virtual directory and can be exported at any time.',
+  '39123': "If you're satisfied, save it as a virtual directory and export it anytime.",
   '39166': 'Switching back to universal AI assistant...',
   '39167': 'Switching to native video understanding engine...',
   '39168': 'Switching to joint audio and video search engine...',
   '39169': 'Freeing video memory buffer (about {sec} seconds)...',
   '39170': 'Releasing video memory buffer...',
   '39171': 'Preparing native video understanding engine...',
-  '39172': 'Preparing a combined music and video search engine...',
+  '39172': 'Preparing joint audio and video search engine...',
   '39173': 'The native video understanding engine is running',
   '39174': 'The combined audio and video search engine is running',
-  '39175': 'Video depth enhancement is temporarily unavailable, please go to settings to check',
-  '39176': '重试配置',
+  '39175':
+    'Deep audio/video enhancement is temporarily unavailable. Please go to Settings to check.',
+  '39176': 'Retry configuration',
   '39182': 'Starting AI engine...',
-  '39183': '磁盘剩余空间不足，请清理存储空间后重试。',
-  '39184': '当前网络代理需要身份验证，请检查系统代理设置后重试。',
-  '39185': '下载文件校验未通过，可能是网络波动或安全软件拦截所致，请点击重试。',
-  '39186': '尚未安装本地计算引擎，请先前往 AI 引擎设置完成安装。',
-  '39187': '本地计算引擎正在处理其他任务，请稍候再试。',
-  '39188': '另一项组件配置任务正在进行中，请稍候再试。',
-  '39189': '上次卸载的旧文件正等待系统释放，请重启应用后再试。',
-  '39190': '增强组件正在运行中，请先暂停分析任务后再卸载。',
-  '39191': '当前本地计算引擎版本偏低，请先更新应用后再配置。',
-  '39192': '已取消本次组件配置。',
-  '39193': '组件配置未能完成，请检查网络连接或安全软件拦截记录后点击重试。',
-  '39194': '推荐方案',
-  '39195': '开箱即用，无需配置外部模型，适合绝大多数整理场景',
-  '39196': '推荐 · 角色模板',
-  '39197': '按职业与生活角色挑选成熟目录模板，一键套用清晰规范的文件夹结构，省心好用。',
-  '39198': '内置行业模板',
-  '39199': '结构规范省心',
-  '39200': '立即开始',
-  '39201': '推荐 · 秒级归类',
-  '39202': '自动发现文件之间的相似主题，几秒钟理出清晰文件夹，还支持一句话指定分类方向并随手微调。',
-  '39203': '秒级自动归类',
-  '39204': '支持一句话引导',
-  '39205': '更多整理方式',
-  '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
-  '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39183':
+    'There is insufficient disk space remaining. Please clear the storage space and try again.',
+  '39184':
+    'The current network proxy requires authentication, please check the system proxy settings and try again.',
+  '39185':
+    'The downloaded file failed to pass the verification, which may be caused by network fluctuations or security software interception. Please click to try again.',
+  '39186':
+    'The local computing engine has not been installed yet. Please go to the AI engine settings to complete the installation first.',
+  '39187': 'The local computing engine is processing other tasks, please try again later.',
+  '39188': 'Another component configuration task is in progress, please try again later.',
+  '39189':
+    'Old files from the previous uninstallation are still locked by the system. Please restart the app and try again.',
+  '39190':
+    'The enhancement component is running. Please pause the analysis task before uninstalling it.',
+  '39191':
+    'The current version of the local computing engine is relatively low, please update the application first and then configure it.',
+  '39192': 'This component configuration has been cancelled.',
+  '39193':
+    'Component configuration failed to complete. Please check the network connection or security software interception record and click Retry.',
+  '39194': 'Recommended plan',
+  '39195':
+    'Ready to use out of the box, no need to configure external models, suitable for most organizing scenarios',
+  '39196': 'Recommended · Role Templates',
+  '39197':
+    'Select mature directory templates based on career and life roles, and apply a clear and standardized folder structure with one click, making it worry-free and easy to use.',
+  '39198': 'Built-in industry templates',
+  '39199': 'Clean, standardized structure',
+  '39200': 'Start now',
+  '39201': 'Recommended · Instant Classification',
+  '39202':
+    'Automatically discover similar topics between files, sort out clear folders in a few seconds, and also support specifying the classification direction in one sentence and fine-tuning it at will.',
+  '39203': 'Automatic classification in seconds',
+  '39204': 'One-sentence guidance supported',
+  '39205': 'More ways to organize',
+  '39206': 'Use external AI, local large models, or a custom directory outline as needed',
+  '39207':
+    'Directly handwrite or paste the directory outline, preview the structure in real time on the right, and quickly put files into designated folders.',
   '39221': 'Memory-saving slow mode',
   '39222':
     'Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.',
   '39223': 'Slow processor mode',
   '39224':
     'Graphics acceleration is currently disabled, so the model is running slowly on the processor and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management or check your graphics driver.',
+  '39226': 'Region switching verification failed, please try again',
+  '39227': '...',
+  '39228':
+    'It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.',
+  '39229':
+    'It is detected that your current network and time zone are more suitable for using the Mainland China version. If you download the wrong installation package, you can directly switch to the mainland China version account to log in above.',
+  '39230':
+    'It is detected that the current network environment is inconsistent with the current version area. You can switch the version above and log in again.',
+  '39231':
+    'Three complete sets of folder solutions are directly planned for you by the local or cloud large model, and you can compare and select them in one step.',
   '39240': 'Internal service error',
   '39241': 'Complete Wedding Planning File',
   '39242':
@@ -14802,20 +14818,13 @@ export default {
     'The application environment is still being prepared in the background. Please wait (it will open automatically once ready), or click the button below to reload.',
   '54188': 'Failed to read startup status. Please click the button below to reload.',
   '54189':
-    '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）',
-  '54190': '支持最长 3 小时视频基础分析',
+    'Deeply enhanced audio and video of the entire film (unlocks joint retrieval of the entire film’s audio and video and native video understanding, the free version can experience the first 60% · up to 5 minutes)',
+  '54190': 'Supports basic video analysis for up to 3 hours',
   '54191':
-    '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。',
+    'Firecores consumption follows a "deduct first, use after" principle, supporting perks such as directory slots, unlimited private directories, and exports (some features remain permanently unlocked). Full-length deep audio/video enhancement is exclusive to Pro; the free version lets you try the first 60% of each video (up to 5 minutes).',
   '54192':
-    '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片音画联合检索',
-  '54193': '全版本通用 · 最长 3 小时',
+    'Basic long-video visual analysis is available to all editions; the Free edition lets you try advanced "Audio-Visual Deep Enhancement" on the first 60% of each video (up to 5 minutes). Upgrade to Pro to unlock full-video audio-visual joint search.',
+  '54193': 'Common to all versions · Up to 3 hours',
   '54194':
-    '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
-  '54195':
-    'Your current network and time zone are better suited for the International Edition. If you downloaded the wrong installer, you can switch to an International Edition account above to sign in.',
-  '54196':
-    'Your current network and time zone are better suited for the Mainland China Edition. If you downloaded the wrong installer, you can switch to a Mainland China Edition account above to sign in.',
-  '54197':
-    "Your current network environment does not match this edition's region. You can switch editions above before signing in.",
-  '54198': 'Region switch verification failed. Please try again.'
+    'The upper limit of basic video screen analysis time is open to all versions and can be adjusted freely below to up to 3 hours; if you need joint retrieval of the entire film\'s audio and video and in-depth understanding of the original video, you can turn on the audio and video depth enhancement in the "Pending Analysis File".'
 }

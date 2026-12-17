@@ -2846,33 +2846,66 @@
     "fr-FR": "Pack d'extension des ressources de conception professionnelle",
     "ko-KR": "전문 디자인 자산 확장 팩",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(27941-27954)"],
-    "$id": 38616
+    "$id": 38616,
+    "$reviewed": {
+      "ar-EG": "6f45235d",
+      "de-DE": "e87a42da",
+      "en-US": "417d1adb",
+      "es-ES": "0307a503",
+      "fr-FR": "410a47ce",
+      "ja-JP": "2d1894c2",
+      "ko-KR": "5d2e73c1",
+      "pt-PT": "c011864e",
+      "ru-RU": "8804999f"
+    }
   },
   "【不用装专业软件也能搜和看设计稿】看懂平面设计稿、相机原图、工程图纸、3D 模型与动效素材，按内容和文字秒搜，普通电脑可流畅运行。": {
     "en-US": "[You don’t need to install professional software to search and view design drafts] Understand graphic design drafts, original camera images, engineering drawings, 3D models and motion effects materials, search by content and text in seconds, and run smoothly on ordinary computers.",
     "es-ES": "[No necesita instalar software profesional para buscar y ver borradores de diseño] Comprenda borradores de diseño gráfico, imágenes originales de cámaras, dibujos de ingeniería, modelos 3D y materiales de efectos de movimiento, busque por contenido y texto en segundos y ejecute sin problemas en computadoras comunes.",
     "ar-EG": "[لست بحاجة إلى تثبيت برامج احترافية للبحث عن مسودات التصميم وعرضها] فهم مسودات التصميم الجرافيكي وصور الكاميرا الأصلية والرسومات الهندسية والنماذج ثلاثية الأبعاد ومواد تأثيرات الحركة، والبحث حسب المحتوى والنص في ثوانٍ، والعمل بسلاسة على أجهزة الكمبيوتر العادية.",
-    "pt-PT": "[Você não precisa instalar software profissional para pesquisar e visualizar rascunhos de design] Entenda rascunhos de design gráfico, imagens originais de câmeras, desenhos de engenharia, modelos 3D e materiais de efeitos de movimento, pesquise por conteúdo e texto em segundos e execute sem problemas em computadores comuns.",
+    "pt-PT": "[Não precisa de instalar software profissional para pesquisar e ver projetos de design] Compreenda projetos de design gráfico, imagens originais de câmaras, desenhos de engenharia, modelos 3D e materiais de efeitos de movimento, pesquise por conteúdo e texto em segundos e execute sem problemas em computadores comuns.",
     "ru-RU": "[Вам не нужно устанавливать профессиональное программное обеспечение для поиска и просмотра проектов дизайна] Понимайте проекты графического дизайна, исходные изображения с камеры, инженерные чертежи, 3D-модели и материалы с эффектами движения, осуществляйте поиск по содержимому и тексту за считанные секунды и без проблем работайте на обычных компьютерах.",
     "ja-JP": "【デザインドラフトの検索や表示に専門的なソフトウェアをインストールする必要はありません】グラフィックデザインのドラフト、オリジナルのカメラ画像、エンジニアリング図面、3Dモデル、モーションエフェクト素材を理解し、内容やテキストで数秒で検索し、通常のコンピューターでスムーズに実行できます。",
     "de-DE": "[Sie müssen keine professionelle Software installieren, um Designentwürfe zu suchen und anzuzeigen.] Verstehen Sie Grafikdesignentwürfe, Originalkamerabilder, Konstruktionszeichnungen, 3D-Modelle und Bewegungseffektmaterialien, suchen Sie in Sekundenschnelle nach Inhalten und Text und laufen Sie reibungslos auf normalen Computern.",
     "fr-FR": "[Vous n'avez pas besoin d'installer un logiciel professionnel pour rechercher et afficher les brouillons de conception] Comprenez les brouillons de conception graphique, les images originales de la caméra, les dessins techniques, les modèles 3D et les matériaux à effets de mouvement, recherchez par contenu et texte en quelques secondes et fonctionnez sans problème sur des ordinateurs ordinaires.",
     "ko-KR": "[디자인 초안을 검색하고 보기 위해 전문 소프트웨어를 설치할 필요가 없습니다.] 그래픽 디자인 초안, 카메라 원본 이미지, 엔지니어링 도면, 3D 모델 및 모션 효과 자료를 이해하고 몇 초 안에 콘텐츠와 텍스트로 검색하며 일반 컴퓨터에서 원활하게 실행됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(28272-28350)"],
-    "$id": 38617
+    "$id": 38617,
+    "$reviewed": {
+      "ar-EG": "16c0a89e",
+      "de-DE": "31d04ab6",
+      "en-US": "b8d00427",
+      "es-ES": "f2e1b7b2",
+      "fr-FR": "c2d1bce6",
+      "ja-JP": "6a6eeb07",
+      "ko-KR": "d7a124e6",
+      "pt-PT": "1440717a",
+      "ru-RU": "4424063f"
+    }
   },
   "普通电脑流畅运行 · 按需下载": {
     "en-US": "Ordinary computers run smoothly · Download on demand",
     "es-ES": "Las computadoras comunes funcionan sin problemas · Descarga bajo demanda",
     "ar-EG": "تعمل أجهزة الكمبيوتر العادية بسلاسة. · التنزيل عند الطلب",
-    "pt-PT": "Computadores comuns funcionam perfeitamente · Baixe sob demanda",
+    "pt-PT": "Computadores comuns funcionam perfeitamente · Transferir a pedido",
     "ru-RU": "Обычные компьютеры работают без сбоев · Загрузка по требованию",
     "ja-JP": "通常のコンピュータはスムーズに動作します・オンデマンドでダウンロード",
     "de-DE": "Normale Computer laufen reibungslos · Download auf Anfrage",
     "fr-FR": "Les ordinateurs ordinaires fonctionnent sans problème · Téléchargement sur demande",
     "ko-KR": "일반 컴퓨터는 원활하게 실행됩니다. · 요청 시 다운로드",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(28430-28449)"],
-    "$id": 38618
+    "$id": 38618,
+    "$reviewed": {
+      "ar-EG": "a6c90898",
+      "de-DE": "802bd89d",
+      "en-US": "dc291505",
+      "es-ES": "70287804",
+      "fr-FR": "eafdd559",
+      "ja-JP": "61ea41be",
+      "ko-KR": "8027f651",
+      "pt-PT": "96dd4ad8",
+      "ru-RU": "5a9f4ba6"
+    }
   },
   "人脸识别与相册人物聚类": {
     "en-US": "Face recognition and photo album character clustering",
@@ -3274,7 +3307,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(33531-33538)"],
-    "$id": 35592
+    "$id": 35592,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "下载失败": {
     "en-US": "Download failed",

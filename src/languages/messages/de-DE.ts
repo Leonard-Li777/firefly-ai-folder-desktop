@@ -3958,8 +3958,6 @@ export default {
     'Wählen Sie den geeigneten Pfad basierend auf Dateimerkmalen und Organisationsanforderungen und erstellen Sie effizient ein klares und geordnetes Verzeichnissystem.',
   '21834':
     'Kopieren Sie die Eingabeaufforderungswörter des aktuellen Dateiporträts mit einem Klick in das Planungsverzeichnis Doubao/ChatGPT/Kimi, was einen extrem schnellen Import unterstützt.',
-  '21837':
-    'Drei Sätze endgültiger, vollständiger hierarchischer Verzeichnisbaumlösungen werden anhand des großen Modells umfassend geplant und können ohne langwierige Schritte direkt verglichen und ausgewählt werden.',
   '21838': 'Flexibilität und Freiheit',
   '21840':
     'Die inkrementelle Defragmentierung wird verwendet, um neue Dateien an vorhandene virtuelle Verzeichnisse anzuhängen. Ihr aktueller Arbeitsbereich hat keine virtuellen Verzeichnisse gespeichert. Bitte wählen Sie oben den entsprechenden Organisationsmodus aus, um die virtuellen Verzeichnisse zu vervollständigen und zu speichern.',
@@ -11504,7 +11502,6 @@ export default {
   '35588': 'Plugin-Verzeichnis wird migriert',
   '35589':
     'Die Verzeichnismigration läuft gerade. Wenn Sie die App schließen, wird die Migration abgebrochen und kopierte Daten werden automatisch zurückgesetzt. Möchten Sie wirklich beenden?',
-  '35592': '...',
   '35593': 'Hauptfenster öffnen',
   '35594': 'Kein Arbeitsverzeichnis hinzugefügt',
   '35596': 'Beenden',
@@ -13193,7 +13190,7 @@ export default {
   '37661':
     'Für Veröffentlichungsankündigungen und Produktaustausch können Sie gerne dem offiziellen Telegram-Kanal folgen (klicken Sie unten im Kanal auf „Diskussion“, um der Gruppe beizutreten).',
   '37662':
-    'Der Textsuchindex wird organisiert. Die Suchergebnisse werden im Verlauf des Fortschritts automatisch vervollständigt.',
+    'Der Volltextsuchindex wird erstellt. Die Suchergebnisse werden mit zunehmendem Fortschritt automatisch vervollständigt.',
   '37663':
     'Die Neustartreparatur konnte nicht automatisch abgeschlossen werden. Bitte schließen Sie die App und öffnen Sie sie manuell erneut.',
   '37664':
@@ -13206,7 +13203,7 @@ export default {
   '37668':
     'Die Anzahl der automatischen Neustarts hat die Obergrenze erreicht. Bitte schließen Sie die App und öffnen Sie sie manuell erneut oder wenden Sie sich an den Support, um Hilfe bei der Wiederherstellung zu erhalten.',
   '37670': 'Isolieren und neu starten...',
-  '37671': 'Isolieren Sie die Reparatur und starten Sie sie jetzt neu',
+  '37671': 'Jetzt isolieren und zur Reparatur neu starten',
   '37672': 'Offizielle Community und Support',
   '37673': 'Offizieller Zhihu-Kreis',
   '37675': 'Internationaler Telegram-Kanal',
@@ -13215,7 +13212,7 @@ export default {
   '37677':
     'Klicken Sie unten im internationalen Telegram-Kanal auf „Diskutieren“, um der Kommunikationsgruppe „Firefly_AI_Folder Chat“ beizutreten',
   '37678':
-    'Die Raumorganisation konnte nicht abgeschlossen werden. Bitte versuchen Sie es später noch einmal.',
+    'Die Speicherplatzoptimierung konnte nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.',
   '37679':
     'Die Datenbank befindet sich im Reparaturzustand. Bitte schließen Sie zunächst die Neustart-Reparatur ab.',
   '37680':
@@ -13224,30 +13221,29 @@ export default {
   '37682':
     'Derzeit werden Dateien analysiert oder sortiert. Bitte versuchen Sie es später noch einmal.',
   '37683':
-    'Der Datenbankplatz wurde gerade aussortiert, eine erneute Bereinigung ist vorerst nicht erforderlich.',
+    'Der Datenbankspeicherplatz wurde gerade optimiert; eine erneute Bereinigung ist vorerst nicht erforderlich.',
   '37684':
     'Der derzeit verfügbare Speicherplatz reicht nicht aus. Bitte geben Sie etwas Speicherplatz frei und versuchen Sie es erneut.',
   '37685':
     'Der Datenbankraum ist derzeit relativ kompakt und muss vorerst nicht organisiert werden.',
   '37686': 'Die Datenbank wurde noch nicht initialisiert. Bitte versuchen Sie es später erneut.',
-  '37687':
-    'Im Moment besteht keine Notwendigkeit, das Problem zu klären. Bitte versuchen Sie es später noch einmal.',
-  '37688': 'Die Gesundheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal',
+  '37687': 'Derzeit ist keine Optimierung erforderlich. Bitte versuchen Sie es später erneut.',
+  '37688': 'Die Integritätsprüfung ist fehlgeschlagen. Bitte versuchen Sie es später erneut',
   '37689': 'Die Datenbank ist in gutem Zustand und es wurden keine Auffälligkeiten festgestellt.',
   '37690':
     'Es liegt eine Ausnahme im Suchindex vor und die automatische Sortierung wurde nicht abgeschlossen. Bitte versuchen Sie es später noch einmal oder starten Sie die Anwendung neu.',
   '37691':
-    'Es liegt eine Anomalie im Suchindex vor. Die Neuanordnung des Hintergrunds wurde automatisch vorgenommen und hat keine Auswirkungen auf Ihre Dateien.',
+    'Im Suchindex wurde eine Anomalie festgestellt. Eine Neuorganisation im Hintergrund wurde automatisch geplant und hat keine Auswirkungen auf Ihre Dateien.',
   '37692':
     'Es wurde eine Anomalie in den Datenbankdaten festgestellt. Bitte folgen Sie den Popup-Aufforderungen, um neu zu starten und die Reparatur abzuschließen.',
   '37693': 'Die Datenbank wurde noch nicht initialisiert und diese Prüfung wurde übersprungen.',
   '37694': 'Der Datenbankstandort wurde geändert. Bitte starten Sie die Prüfung erneut',
-  '37695': 'Datenbankspeicherplatz und Gesundheitserhaltung',
+  '37695': 'Datenbankspeicherplatz und Integritätspflege',
   '37696':
     'Organisieren Sie regelmäßig den Datenbankspeicherplatz oder überprüfen Sie den Gesundheitsstatus, um den Dateiabruf reibungsloser zu gestalten.',
   '37697': 'Bereinigen und komprimieren Sie den Datenbankspeicher',
-  '37698': 'Gesundheitszustand prüfen...',
-  '37699': 'Überprüfen Sie den Gesundheitsstatus der Datenbank',
+  '37698': 'Integritätsstatus wird geprüft...',
+  '37699': 'Datenbank-Integritätsstatus prüfen',
   '37700': 'Der Platz wird gerade organisiert, bitte schließen Sie die App noch nicht',
   '37701':
     'Der Vorgang wird nach Abschluss der Sortierung automatisch fortgesetzt. Bitte warten Sie geduldig.',
@@ -13370,8 +13366,8 @@ export default {
     'Fügt dauerhaft 1 Geräteplatz hinzu (maximal 3 Geräte verknüpfbar; bei Erreichen des Limits kostet das Trennen eines alten Geräts 100 Firecores; nicht erstattungsfähig oder übertragbar, gleichzeitige Freigaben werden nicht automatisch rückgängig gemacht).',
   '38038':
     'Der aktuelle Kontozuordnungsstatus ist ungewöhnlich. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
-  '38048': 'Den generativen Motor zum Leben erwecken...',
-  '38049': 'Der generative Motor befindet sich im energiesparenden Ruhezustand',
+  '38048': 'Generative Engine wird aufgeweckt...',
+  '38049': 'Generative Engine im Energiespar-Ruhezustand',
   '38052': 'Sehen Sie, warum',
   '38053': 'Aktuelle Fehlermeldung schließen',
   '38054':
@@ -13962,7 +13958,7 @@ export default {
   '38583':
     '[Suche und Tags beschleunigen] Klicken Sie auf Tags und Stichwortsuchen, um sie in Sekundenschnelle anzuzeigen, mit neuer Pinyin- und Tag-Hervorhebung und Unterstützung für das Abrufen von Videoclip-Inhalten.',
   '38584':
-    '[Unabhängige Anpassung der Verzeichnisrichtlinien] unterstützt die unabhängige Konfiguration des Analysefokus und der Benennungsregeln entsprechend dem Arbeitsverzeichnis und fügt weitere voreingestellte Arbeitsabläufe und eine sofortige Desensibilisierung von Wörtern hinzu',
+    '[Individuelle Verzeichnisrichtlinien] Unabhängige Konfiguration von Analysefokus und Benennungsregeln pro Arbeitsverzeichnis sowie weitere vorgefertigte Workflows und Prompt-Anonymisierung.',
   '38585':
     '[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.',
   '38586':
@@ -14026,14 +14022,14 @@ export default {
   '38631': 'Auswirkungen auf die Ressourcen:',
   '38633': 'Umfangreiche Unterstützung bei Grafikdesign und Fotografie',
   '38634': 'Technische Zeichnungen und 3D-Modellunterstützung',
-  '38635': 'Unterstützung für Spielmaterial und Animationsdateien',
-  '38636': 'Klarheit in der Vorschau',
+  '38635': 'Unterstützung für Spiel-Assets und Animationsdateien',
+  '38636': 'Vorschauschärfe',
   '38637': 'Miniaturbild-Cache-Limit (MB)',
   '38638': 'Erweitertes Ressourcenverzeichnis',
   '38639': 'Plug-in-Konfigurationselemente',
   '38640':
     'Aus Datenschutzgründen ist es verboten, das Datenschutzverzeichnis als Erweiterungspfad auszuwählen.',
-  '38641': 'Der ausgewählte Pfad ist ungültig. Bitte wählen Sie ihn erneut',
+  '38641': 'Der ausgewählte Pfad ist ungültig. Bitte wählen Sie einen anderen Pfad',
   '38642': 'Diese Erweiterung erfordert derzeit keine zusätzlichen Parametereinstellungen.',
   '38643': 'Kein Pfad ausgewählt',
   '38644': 'Pfad auswählen',
@@ -14042,15 +14038,15 @@ export default {
   '38647':
     'Es wird nur bei Bedarf ausgeführt, wenn professionelle Designdateien analysiert oder in der Vorschau angezeigt werden, und kann problemlos auf normalen Computern verwendet werden.',
   '38766': 'Angepasst an den zweistufigen Vollverstärkungsmodus',
-  '38767': 'Angepasst an den Beschleunigungsmodus für den Gelenkabruf der Animation',
+  '38767': 'Angepasst an den Beschleunigungsmodus für die kombinierte Audio-Video-Suche',
   '38768':
     'Die aktuelle Videospeicherauslastung ist hoch und wird nach einer Leerlaufzeit automatisch wiederhergestellt.',
   '38769': 'Angepasst an den Kompatibilitätsmodus mit geringem Stromverbrauch',
   '38770':
     'Die aktuelle Hardware oder das aktuelle System unterstützt derzeit keine Verbesserung der Grafikkartenbeschleunigung.',
   '38771':
-    'Der Beschleunigungskanal der Grafikkarte ist in einen Sicherheitsschutzzustand eingetreten. Bitte starten Sie den Motor neu und nehmen Sie den normalen Betrieb wieder auf.',
-  '38772': 'Motor neu starten',
+    'Der GPU-Beschleunigungskanal hat den Sicherheitsmodus aktiviert. Bitte starten Sie die Engine neu, um den normalen Betrieb wieder aufzunehmen.',
+  '38772': 'Engine neu starten',
   '38773':
     'Der derzeit verfügbare Netto-Videospeicher beträgt ungefähr {netGb} GB / physischer Videospeicher {physGb} GB',
   '38774':
@@ -14068,7 +14064,7 @@ export default {
   '38780':
     'Der Aufgabenstatus hat sich gerade geändert. Die neueste Liste wurde für Sie aktualisiert. Bitte versuchen Sie es erneut.',
   '38781':
-    'The corresponding video enhancement task was not found. Möglicherweise wurde es vervollständigt oder entfernt.',
+    'Die entsprechende Videoverbesserungsaufgabe wurde nicht gefunden. Sie wurde möglicherweise abgeschlossen oder entfernt.',
   '38782':
     'Es gibt eine Abweichung im Fortschritt des Videoclips. Das System korrigiert dies automatisch. Bitte versuchen Sie es später noch einmal.',
   '38783':
@@ -14079,11 +14075,11 @@ export default {
     'Das Videokodierungsformat wird derzeit nicht unterstützt und wurde automatisch übersprungen.',
   '38786': 'Ausnahme beim Lesen der Videodatei. Bitte überprüfen Sie die Festplattenverbindung',
   '38787':
-    'Der verbleibende Speicherplatz reicht nicht aus. Zum Schutz der Systemfestplatte wurde die Datei angehalten',
+    'Der verbleibende Speicherplatz reicht nicht aus. Zum Schutz der Systemfestplatte wurde die Verarbeitung angehalten',
   '38788': 'Nicht genügend verfügbarer Speicher, Verarbeitung angehalten',
   '38789': 'Die Videospeichernutzung ist zu hoch und der Schutz wurde automatisch herabgestuft.',
   '38790':
-    'Bei der aktuellen Fragmentverarbeitung ist eine Zeitüberschreitung aufgetreten. Sie können auf klicken, um es erneut zu versuchen.',
+    'Bei der aktuellen Fragmentverarbeitung ist eine Zeitüberschreitung aufgetreten. Klicken Sie, um es erneut zu versuchen.',
   '38791':
     'Der lokale Analyseprozess wurde unerwartet unterbrochen. Bitte klicken Sie, um es erneut zu versuchen.',
   '38792': 'Die erforderliche Erweiterung wurde deinstalliert',
@@ -14144,14 +14140,15 @@ export default {
   '38833':
     'Nachdem die Komponente heruntergeladen wurde, wird die Integritätsprüfung automatisch abgeschlossen und im Hintergrund aktiviert. Bitte warten Sie geduldig.',
   '38834':
-    'Der Beschleunigungskanal der Grafikkarte befindet sich derzeit in einem Schutz- und Isolationszustand und die Verbesserung der Audio- und Videotiefe wurde ausgesetzt. Bitte starten Sie den Motor neu, um fortzufahren.',
+    'Der GPU-Beschleunigungskanal befindet sich derzeit im Schutzisolationsmodus, und die audiovisuelle Tiefenverbesserung wurde angehalten. Bitte starten Sie die Engine neu, um fortzufahren.',
   '38835': 'Die Tiefensuche wird fortgesetzt, sobald diese Verbesserungsrunde abgeschlossen ist',
   '38836': 'Überprüfen Sie den Vollmodus erneut',
   '38837': 'Pausieren…',
   '38838': 'Verstärkung pausieren',
   '38839': 'Beginnen Sie mit einer tiefgreifenden Verbesserung',
   '38841': 'Komponentenverwaltung',
-  '38842': 'Pausiert... Bitte warten Sie, bis der aktuelle Clip sicher platziert wurde.',
+  '38842':
+    'Wird angehalten... Bitte warten Sie, bis der aktuelle Clip sicher auf der Festplatte gespeichert wurde.',
   '38843': 'Deutlich verbesserte Verwaltung von Audio- und Videokomponenten',
   '38844': 'Deinstallieren Sie die Video-Verstehenskomponente separat',
   '38845': 'Deinstallieren Sie alle erweiterten Komponenten vollständig',
@@ -14169,21 +14166,21 @@ export default {
   '38855':
     'Unter den aktuellen Filterbedingungen sind keine Videos vorhanden, die verbessert werden könnten.',
   '38856':
-    'Sie können den Dauerbereich oder die Unterkategoriefilter anpassen, um mehr Videos anzuzeigen.',
-  '38857': 'Erweitert',
+    'Sie können den Dauerbereich oder die Unterverzeichnisfilter anpassen, um weitere Videos anzuzeigen.',
+  '38857': 'Wird verbessert',
   '38858': 'Audio- und Videoindex fertiggestellt',
   '38859':
     'Die Teile, die über den Erfahrungsbereich hinausgehen, wurden noch nicht ausführlich indiziert.',
   '38860': 'Keine gültige Audiospur erkannt, Audioanalyse übersprungen',
   '38861': 'Springe zu {time}',
-  '38862': '👑 Schalten Sie den gesamten Patch mit Verbesserungen frei',
+  '38862': '👑 Verbesserung für das gesamte Video freischalten',
   '38863': 'Oberste Priorität',
   '38864': 'Fertigstellung eines langen Videosegments',
   '38865': 'Segmentabschluss',
   '38866': 'Verbesserung der Audio- und Videotiefe',
-  '38867': 'Abteilung soll erweitert werden',
-  '38868': 'Warten auf eine Verbesserung in Sekundenschnelle',
-  '38869': 'Minuten verbessert werden',
+  '38867': 'Videos warten auf Verbesserung',
+  '38868': 'Sek. warten auf Verbesserung',
+  '38869': 'Min. warten auf Verbesserung',
   '38870':
     'Gemeinsamer semantischer Abruf von Audio und Video und vertieftes Verständnis nativer Videos',
   '38916':
@@ -14200,19 +14197,19 @@ export default {
   '39009':
     'Die Provision, die abgehoben werden kann, muss {min_amount} Yuan übersteigen (derzeit können {matured_amount} Yuan abgehoben werden, und weitere {immature_amount} Yuan liegen innerhalb der Bestätigungsfrist)',
   '39010':
-    'Innerhalb der Bestätigungsfrist von {immature_amount} Tagen fallen noch {cooling_days} Yuan-Provisionen an, die voraussichtlich nach {earliest_mature_at} abgehoben werden.',
+    'Provisionen in Höhe von {immature_amount} Yuan befinden sich noch in der {cooling_days}-tägigen Bestätigungsfrist und können voraussichtlich nach dem {earliest_mature_at} ausgezahlt werden',
   '39011':
     'Die aktuelle Provision liegt noch innerhalb der Bestätigungsfrist, bitte beantragen Sie nach Ablauf die Auszahlung.',
   '39012':
-    'Die Konfiguration der Meilenstein-Belohnungsregeln ist illegal. Bitte überprüfen Sie dies und versuchen Sie es erneut.',
+    'Die Konfiguration der Meilenstein-Belohnungsregeln ist ungültig. Bitte überprüfen Sie sie und versuchen Sie es erneut.',
   '39013':
     'Der Aktivitätscode steht in Konflikt mit einem vorhandenen Aktivitätscode oder Einladungscode. Bitte versuchen Sie es mit einem anderen.',
   '39014':
-    'Die Veranstaltung ist online. Die bestehenden Entsperrregeln können von Bloggern nicht geändert werden. Es können nur neue Regeln hinzugefügt werden.',
+    'Die Kampagne ist bereits live. Bestehende Freischaltregeln und der zugeordnete Creator können nicht geändert werden; es können nur neue Regeln hinzugefügt werden.',
   '39015':
     'Die interne Überprüfung des Systems ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
   '39016': 'Dieser Einlösecode wurde bereits verwendet',
-  '39017': 'Jedes Konto ist auf 1 Wohlfahrtscode für dieselbe Aktivität beschränkt.',
+  '39017': 'Pro Konto kann für dieselbe Kampagne nur 1 Aktionscode eingelöst werden.',
   '39018': 'Dieser Einlösecode ist abgelaufen oder wurde ungültig',
   '39019':
     'Die Anzahl der Kollisionswiederholungsversuche für die Generierung des Einlösungscodes ist erschöpft. Bitte ändern Sie das Präfix und versuchen Sie es erneut.',
@@ -14223,22 +14220,22 @@ export default {
   '39022':
     'Die gemeinsamen Vorteile sind da! {days} Tage Pro-Mitgliedschaft und {firecores} Firefly-Prämien erhalten',
   '39023': 'Die gemeinsamen Vorteile sind da! {days} Tage Pro-Mitgliedschaft erhalten',
-  '39024': 'Die gemeinsamen Vorteile sind da! {firecores} Glühwürmchen-Belohnung erhalten',
+  '39024': 'Gemeinsame Vorteile gutgeschrieben! {firecores} Firecores erhalten',
   '39025': 'Die gemeinsamen Vorteile sind da!',
   '39026':
     'Das Bonuskontingent für diese gemeinsame Veranstaltung ist ausgeschöpft und es wurden regelmäßige Einladungsprämien an Sie ausgezahlt.',
   '39027':
     'Die gemeinsame Aktion hat noch keine Wirkung gezeigt. Ihnen wurden regelmäßig Einladungsprämien zugeteilt.',
-  '39028': 'Der Sozialcode wurde erfolgreich eingelöst!',
+  '39028': 'Aktionscode erfolgreich eingelöst!',
   '39029':
-    'Der Sozialcode wurde erfolgreich eingelöst! Die Lifetime Pro-Mitgliedschaft wurde für Sie eröffnet',
+    'Aktionscode erfolgreich eingelöst! Die lebenslange Pro-Mitgliedschaft wurde für Sie aktiviert.',
   '39030':
-    'Der Sozialcode wurde erfolgreich eingelöst! Die Pro-Mitgliedschaft besteht seit {days} Tagen',
-  '39031': 'Der Sozialcode wurde erfolgreich eingelöst! {amount} Yinghuo erhalten',
+    'Aktionscode erfolgreich eingelöst! {days} Tage Pro-Mitgliedschaft wurden gutgeschrieben.',
+  '39031': 'Aktionscode erfolgreich eingelöst! {amount} Firecores wurden gutgeschrieben.',
   '39032':
     'Bitte geben Sie einen gültigen Einladungscode, Blogger-Exklusivcode oder Einladungslink ein',
   '39033': '4–24-stelliger Einladungscode, exklusiver Blogger-Code oder Einladungslink',
-  '39034': 'Ich habe einen Wohlfahrtscode / Lotteriecode',
+  '39034': 'Ich habe einen Aktions- / Gewinnspielcode',
   '39035': 'Geben Sie den einmaligen Event-Vorteilscode oder Lotteriecode ein',
   '39036': 'Vorteilscode einlösen',
   '39037':
@@ -14270,57 +14267,81 @@ export default {
     'Geben Sie den 8- oder 16-stelligen Einladungscode oder Einladungslink Ihres Freundes ein',
   '39104':
     'Unterstützt das direkte Einfügen von Einladungslinks, die von Freunden geteilt wurden, und das System extrahiert automatisch den Einladungscode',
-  '39105': 'Verwenden Sie den Einladungscode und geben Sie die Software ein',
-  '39106': 'Software eingeben...',
-  '39107':
-    'Es gibt noch keinen Einladungscode, überspringen Sie ihn und geben Sie die Software ein',
+  '39105': 'Einladungscode verwenden und App öffnen',
+  '39106': 'App wird geöffnet...',
+  '39107': 'Kein Einladungscode vorhanden — überspringen und App öffnen',
   '39108': 'Kehren Sie zum vorherigen Schritt zurück',
   '39123':
-    'Zufriedene Inhalte können als virtuelles Verzeichnis gespeichert und jederzeit exportiert werden.',
+    'Wenn Sie zufrieden sind, können Sie das Ergebnis als virtuelles Verzeichnis speichern und jederzeit exportieren.',
   '39166': 'Zurück zum universellen KI-Assistenten wechseln...',
   '39167': 'Wechsel zur nativen Video-Verstehens-Engine...',
   '39168': 'Wechsel zur gemeinsamen Audio- und Videosuchmaschine...',
   '39169': 'Videospeicherpuffer wird freigegeben (ca. {sec} Sekunden)...',
   '39170': 'Videospeicherpuffer wird freigegeben...',
   '39171': 'Native Video-Verstehens-Engine wird vorbereitet...',
-  '39172': 'Vorbereitung einer kombinierten Musik- und Videosuchmaschine...',
+  '39172': 'Gemeinsame Audio- und Videosuch-Engine wird vorbereitet...',
   '39173': 'Die native Video-Verstehens-Engine läuft',
   '39174': 'Die kombinierte Audio- und Videosuchmaschine läuft',
   '39175':
-    'Die Verbesserung der Videotiefe ist vorübergehend nicht verfügbar. Bitte gehen Sie zu den Einstellungen, um dies zu überprüfen',
-  '39176': '重试配置',
+    'Die tiefgehende Audio-/Video-Erweiterung ist vorübergehend nicht verfügbar. Bitte prüfen Sie die Einstellungen.',
+  '39176': 'Versuchen Sie es erneut mit der Konfiguration',
   '39182': 'KI-Engine wird gestartet...',
-  '39183': '磁盘剩余空间不足，请清理存储空间后重试。',
-  '39184': '当前网络代理需要身份验证，请检查系统代理设置后重试。',
-  '39185': '下载文件校验未通过，可能是网络波动或安全软件拦截所致，请点击重试。',
-  '39186': '尚未安装本地计算引擎，请先前往 AI 引擎设置完成安装。',
-  '39187': '本地计算引擎正在处理其他任务，请稍候再试。',
-  '39188': '另一项组件配置任务正在进行中，请稍候再试。',
-  '39189': '上次卸载的旧文件正等待系统释放，请重启应用后再试。',
-  '39190': '增强组件正在运行中，请先暂停分析任务后再卸载。',
-  '39191': '当前本地计算引擎版本偏低，请先更新应用后再配置。',
-  '39192': '已取消本次组件配置。',
-  '39193': '组件配置未能完成，请检查网络连接或安全软件拦截记录后点击重试。',
-  '39194': '推荐方案',
-  '39195': '开箱即用，无需配置外部模型，适合绝大多数整理场景',
-  '39196': '推荐 · 角色模板',
-  '39197': '按职业与生活角色挑选成熟目录模板，一键套用清晰规范的文件夹结构，省心好用。',
-  '39198': '内置行业模板',
-  '39199': '结构规范省心',
-  '39200': '立即开始',
-  '39201': '推荐 · 秒级归类',
-  '39202': '自动发现文件之间的相似主题，几秒钟理出清晰文件夹，还支持一句话指定分类方向并随手微调。',
-  '39203': '秒级自动归类',
-  '39204': '支持一句话引导',
-  '39205': '更多整理方式',
-  '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
-  '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39183':
+    'Der verbleibende Speicherplatz auf der Festplatte reicht nicht aus. Bitte löschen Sie den Speicherplatz und versuchen Sie es erneut.',
+  '39184':
+    'Der aktuelle Netzwerk-Proxy erfordert eine Authentifizierung. Bitte überprüfen Sie die System-Proxy-Einstellungen und versuchen Sie es erneut.',
+  '39185':
+    'Die heruntergeladene Datei hat die Überprüfung nicht bestanden, was an Netzwerkschwankungen oder dem Abfangen durch Sicherheitssoftware liegen kann. Bitte klicken Sie, um es erneut zu versuchen.',
+  '39186':
+    'Die lokale Computer-Engine wurde noch nicht installiert. Bitte gehen Sie zunächst zu den AI-Engine-Einstellungen, um die Installation abzuschließen.',
+  '39187':
+    'Die lokale Computer-Engine verarbeitet gerade andere Aufgaben. Bitte versuchen Sie es später noch einmal.',
+  '39188':
+    'Eine weitere Komponentenkonfigurationsaufgabe wird ausgeführt. Bitte versuchen Sie es später noch einmal.',
+  '39189':
+    'Alte Dateien aus der letzten Deinstallation warten noch auf die Freigabe durch das System. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut.',
+  '39190':
+    'Die Erweiterungskomponente läuft. Bitte pausieren Sie die Analyseaufgabe, bevor Sie sie deinstallieren.',
+  '39191':
+    'Die aktuelle Version der lokalen Computer-Engine ist relativ niedrig. Bitte aktualisieren Sie zuerst die Anwendung und konfigurieren Sie sie dann.',
+  '39192': 'Diese Komponentenkonfiguration wurde abgebrochen.',
+  '39193':
+    'Die Komponentenkonfiguration konnte nicht abgeschlossen werden. Bitte überprüfen Sie die Netzwerkverbindung oder das Blockierungsprotokoll der Sicherheitssoftware und klicken Sie auf „Wiederholen“.',
+  '39194': 'Empfohlener Plan',
+  '39195':
+    'Sofort einsatzbereit, keine Konfiguration externer Modelle erforderlich, geeignet für die meisten Organisationsszenarien',
+  '39196': 'Empfohlen · Rollenvorlagen',
+  '39197':
+    'Wählen Sie ausgereifte Verzeichnisvorlagen basierend auf Karriere- und Lebensrollen aus und wenden Sie mit einem Klick eine klare und standardisierte Ordnerstruktur an, sodass die Verwendung problemlos und einfach ist.',
+  '39198': 'Integrierte Branchenvorlagen',
+  '39199': 'Klare, standardisierte Struktur',
+  '39200': 'Beginnen Sie jetzt',
+  '39201': 'Empfohlen · Klassifizierung in Sekunden',
+  '39202':
+    'Erkennen Sie automatisch ähnliche Themen zwischen Dateien, sortieren Sie übersichtliche Ordner in wenigen Sekunden und unterstützen Sie außerdem die Angabe der Klassifizierungsrichtung in einem Satz und deren Feinabstimmung nach Belieben.',
+  '39203': 'Automatische Klassifizierung in Sekunden',
+  '39204': 'Unterstützen Sie die Ein-Satz-Anleitung',
+  '39205': 'Mehr Möglichkeiten zur Organisation',
+  '39206':
+    'Nutzen Sie je nach Bedarf externe KI, lokale große Modelle oder eine benutzerdefinierte Verzeichnisstruktur',
+  '39207':
+    'Schreiben Sie die Verzeichnisgliederung direkt von Hand oder fügen Sie sie ein, sehen Sie sich rechts in Echtzeit eine Vorschau der Struktur an und legen Sie Dateien schnell in den angegebenen Ordnern ab.',
   '39221': 'Langsamer Modus (Videospeicher sparen)',
   '39222':
     'Der verfügbare Videospeicher ist derzeit knapp, daher läuft das Modell im langsamen Modus zum Sparen von Videospeicher und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln.',
   '39223': 'Langsamer Prozessormodus',
   '39224':
     'Die Grafikkartenbeschleunigung ist derzeit nicht aktiviert, daher läuft das Modell langsam über den Prozessor und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln oder den Grafikkartentreiber überprüfen.',
+  '39226': 'Die Überprüfung des Regionswechsels ist fehlgeschlagen. Bitte versuchen Sie es erneut',
+  '39227': '...',
+  '39228':
+    'Es wurde festgestellt, dass Ihr aktuelles Netzwerk und Ihre Zeitzone besser für die Verwendung der internationalen Version geeignet sind. Wenn Sie das falsche Installationspaket heruntergeladen haben, können Sie direkt zum Konto der internationalen Version wechseln, um sich oben anzumelden.',
+  '39229':
+    'Es wurde festgestellt, dass Ihr aktuelles Netzwerk und Ihre Zeitzone besser für die Verwendung der Version für Festlandchina geeignet sind. Wenn Sie das falsche Installationspaket herunterladen, können Sie oben direkt zum Konto der Festland-China-Version wechseln und sich anmelden.',
+  '39230':
+    'Es wurde festgestellt, dass die aktuelle Netzwerkumgebung nicht mit dem aktuellen Versionsbereich übereinstimmt. Sie können oben die Version wechseln und sich erneut anmelden.',
+  '39231':
+    'Drei komplette Sets an Ordnerlösungen werden direkt vom lokalen oder Cloud-Großmodell für Sie geplant und können in einem Schritt verglichen und ausgewählt werden.',
   '39240': 'Interner Dienstfehler',
   '39241': 'Vollständige Unterlagen zur Hochzeitsplanung',
   '39242':
@@ -15122,20 +15143,13 @@ export default {
   '54188':
     'Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.',
   '54189':
-    '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）',
-  '54190': '支持最长 3 小时视频基础分析',
+    'Deutlich verbesserte Audio- und Videoqualität des gesamten Films (schaltet den gemeinsamen Abruf der Audio- und Videoqualität des gesamten Films und des nativen Videoverständnisses frei; in der kostenlosen Version können die ersten 60 % (bis zu 5 Minuten) erlebt werden)',
+  '54190': 'Unterstützt eine grundlegende Videoanalyse für bis zu 3 Stunden',
   '54191':
-    '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。',
+    'Der Verbrauch von Firecores folgt dem Prinzip „erst abziehen, dann nutzen“ und unterstützt Vorteile wie Verzeichnis-Slots, unbegrenzte private Verzeichnisse und Exporte (einige Funktionen bleiben nach Freischaltung dauerhaft aktiv). Die tiefgehende Audio-/Video-Erweiterung in voller Länge ist Pro-exklusiv; in der kostenlosen Version können die ersten 60 % jedes Videos (bis zu 5 Minuten) getestet werden.',
   '54192':
-    '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片音画联合检索',
-  '54193': '全版本通用 · 最长 3 小时',
+    'Die grundlegende visuelle Analyse langer Videos steht allen Versionen offen; in der kostenlosen Version können Sie die erweiterte „Audiovisuelle Tiefenverbesserung“ für die ersten 60 % jedes Videos (bis zu 5 Minuten) testen. Upgraden Sie auf Pro, um die kombinierte Audio-Video-Suche für das gesamte Video freizuschalten.',
+  '54193': 'Allen Versionen gemeinsam · Bis zu 3 Stunden',
   '54194':
-    '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
-  '54195':
-    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die internationale Version. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem internationalen Konto wechseln und sich anmelden.',
-  '54196':
-    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die Version für Festlandchina. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem Konto für Festlandchina wechseln und sich anmelden.',
-  '54197':
-    'Ihre aktuelle Netzwerkumgebung stimmt nicht mit der Region dieser Version überein. Sie können oben die Version wechseln, bevor Sie sich anmelden.',
-  '54198': 'Überprüfung des Regionswechsels fehlgeschlagen. Bitte versuchen Sie es erneut.'
+    'Die Obergrenze der Basis-Videobildschirmanalysezeit steht allen Versionen offen und kann im Folgenden frei auf bis zu 3 Stunden angepasst werden; Wenn Sie den gesamten Ton und das Video des Films gemeinsam abrufen und ein detailliertes Verständnis des Originalvideos benötigen, können Sie die Verbesserung der Audio- und Videotiefe in der „Ausstehenden Analysedatei“ aktivieren.'
 }

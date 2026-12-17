@@ -3,43 +3,76 @@
     "en-US": "[Performance Optimization] Startup performance and AI performance are accelerated again",
     "es-ES": "[Optimización del rendimiento] El rendimiento del inicio y el rendimiento de la IA se aceleran nuevamente",
     "ar-EG": "[تحسين الأداء] تم تسريع أداء بدء التشغيل وأداء الذكاء الاصطناعي مرة أخرى",
-    "pt-PT": "[Otimização de desempenho] ​​O desempenho da inicialização e da IA ​​são acelerados novamente",
+    "pt-PT": "[Otimização de desempenho] O desempenho de arranque e de IA foi novamente acelerado",
     "ru-RU": "[Оптимизация производительности] Производительность запуска и производительность искусственного интеллекта снова увеличены.",
     "ja-JP": "【パフォーマンスの最適化】起動パフォーマンスとAIパフォーマンスが再び高速化されます",
     "de-DE": "[Leistungsoptimierung] Startleistung und KI-Leistung werden nochmals beschleunigt",
     "fr-FR": "[Optimisation des performances] Les performances de démarrage et les performances de l'IA sont à nouveau accélérées",
-    "ko-KR": "[성능 최적화] 스타트업 성능과 AI 성능이 다시 가속화됩니다",
+    "ko-KR": "[성능 최적화] 시작 성능과 AI 성능이 다시 가속화되었습니다",
     "$files": ["src/electron/config/system-config-source.ts(395-418)"],
-    "$id": 38575
+    "$id": 38575,
+    "$reviewed": {
+      "ar-EG": "7f8cf8ae",
+      "de-DE": "0ff2070e",
+      "en-US": "6f0e7984",
+      "es-ES": "d159088a",
+      "fr-FR": "d40937bc",
+      "ja-JP": "dba9658a",
+      "ko-KR": "51ce2a8b",
+      "pt-PT": "da7fe5c9",
+      "ru-RU": "ddd04b84"
+    }
   },
   "【智能聚类升级】支持自然语言指定整理维度、一键AI润色目录名，新增文件可自动归入已有分类": {
     "en-US": "[Intelligent Clustering Upgrade] Supports natural language designation of organizing dimensions, one-click AI polishing of directory names, and new files can be automatically classified into existing categories.",
     "es-ES": "[Actualización de agrupación en clústeres inteligente] Admite la designación en lenguaje natural de las dimensiones de organización, el pulido de nombres de directorios con IA con un solo clic y los archivos nuevos se pueden clasificar automáticamente en categorías existentes.",
     "ar-EG": "[ترقية التجميع الذكي] يدعم تعيين اللغة الطبيعية للأبعاد التنظيمية، وتلميع الذكاء الاصطناعي لأسماء الدليل بنقرة واحدة، ويمكن تصنيف الملفات الجديدة تلقائيًا إلى فئات موجودة.",
-    "pt-PT": "[Atualização de cluster inteligente] Suporta designação de linguagem natural de dimensões de organização, polimento de nomes de diretórios por IA com um clique e novos arquivos podem ser classificados automaticamente em categorias existentes.",
+    "pt-PT": "[Atualização de agrupamento inteligente] Suporta a definição de dimensões de organização em linguagem natural, otimização de nomes de diretórios por IA num clique e classificação automática de novos ficheiros em categorias existentes.",
     "ru-RU": "[Обновление интеллектуальной кластеризации] Поддерживает обозначение организационных размеров на естественном языке, обработку имен каталогов с помощью искусственного интеллекта одним щелчком мыши, а новые файлы могут автоматически классифицироваться по существующим категориям.",
     "ja-JP": "[インテリジェント クラスタリング アップグレード] ディメンションの整理の自然言語指定、ディレクトリ名のワンクリック AI ポリッシュをサポートし、新しいファイルを既存のカテゴリに自動的に分類できます。",
     "de-DE": "[Intelligentes Clustering-Upgrade] Unterstützt die Bezeichnung von Organisationsdimensionen in natürlicher Sprache, die KI-Bereinigung von Verzeichnisnamen mit einem Klick und neue Dateien können automatisch in bestehende Kategorien klassifiziert werden.",
     "fr-FR": "[Mise à niveau intelligente du clustering] Prend en charge la désignation en langage naturel des dimensions d'organisation, le polissage IA en un clic des noms de répertoires et les nouveaux fichiers peuvent être automatiquement classés dans les catégories existantes.",
     "ko-KR": "[지능형 클러스터링 업그레이드] 차원 구성의 자연어 지정, 디렉토리 이름의 원클릭 AI 연마를 지원하며 새 파일을 기존 카테고리로 자동 분류할 수 있습니다.",
     "$files": ["src/electron/config/system-config-source.ts(427-475)"],
-    "$id": 38576
+    "$id": 38576,
+    "$reviewed": {
+      "ar-EG": "992cc23e",
+      "de-DE": "ca64321a",
+      "en-US": "20854a5b",
+      "es-ES": "884ea985",
+      "fr-FR": "b5a165f8",
+      "ja-JP": "87a91088",
+      "ko-KR": "2a0309e6",
+      "pt-PT": "0377387c",
+      "ru-RU": "c27c4dfb"
+    }
   },
   "【视频时间轴标签】视频预览新增画面时间轴标签，点击即可直达对应片段，长视频后台补全更智能": {
     "en-US": "[Video timeline label] A new screen timeline label is added to the video preview. Click to go directly to the corresponding clip. The background completion of long videos is more intelligent.",
     "es-ES": "[Etiqueta de la línea de tiempo del video] Se agrega una nueva etiqueta de la línea de tiempo de la pantalla a la vista previa del video. Haga clic para ir directamente al clip correspondiente. La finalización en segundo plano de vídeos largos es más inteligente.",
     "ar-EG": "[تسمية المخطط الزمني للفيديو] تتم إضافة تسمية مخطط زمني جديد للشاشة إلى معاينة الفيديو. انقر للانتقال مباشرة إلى المقطع المقابل. يعد إكمال مقاطع الفيديو الطويلة في الخلفية أكثر ذكاءً.",
-    "pt-PT": "[Rótulo da linha do tempo do vídeo] Um novo rótulo da linha do tempo da tela é adicionado à visualização do vídeo. Clique para ir diretamente para o clipe correspondente. A conclusão em segundo plano de vídeos longos é mais inteligente.",
+    "pt-PT": "[Etiquetas de linha temporal de vídeo] Novas etiquetas de linha temporal visual na pré-visualização de vídeo. Clique para ir diretamente ao segmento correspondente. A conclusão em segundo plano de vídeos longos está mais inteligente.",
     "ru-RU": "[Метка шкалы времени видео] К предварительному просмотру видео добавляется новая метка шкалы времени на экране. Нажмите, чтобы перейти непосредственно к соответствующему клипу. Фоновое завершение длинных видео стало более интеллектуальным.",
-    "ja-JP": "[ビデオタイムラインラベル] ビデオプレビューに新しい画面タイムラインラベルが追加されます。 Click to go directly to the corresponding clip.長いビデオのバックグラウンド補完がよりインテリジェントになりました。",
+    "ja-JP": "[ビデオタイムラインラベル] 動画プレビューに映像タイムラインラベルを追加。クリックで該当クリップへ直接移動でき、長尺動画のバックグラウンド補完もさらにスマートに。",
     "de-DE": "[Video-Timeline-Beschriftung] Der Videovorschau wird eine neue Bildschirm-Timeline-Beschriftung hinzugefügt. Klicken Sie hier, um direkt zum entsprechenden Clip zu gelangen. Die Hintergrundvervollständigung langer Videos ist intelligenter.",
     "fr-FR": "[Étiquette de chronologie vidéo] Une nouvelle étiquette de chronologie d'écran est ajoutée à l'aperçu vidéo. Cliquez pour accéder directement au clip correspondant. La réalisation en arrière-plan des longues vidéos est plus intelligente.",
     "ko-KR": "[동영상 타임라인 라벨] 동영상 미리보기에 새로운 화면 타임라인 라벨이 추가됩니다. 클릭하면 해당 클립으로 바로 이동합니다. 긴 동영상의 배경 완성이 더욱 지능적입니다.",
     "$files": ["src/electron/config/system-config-source.ts(484-532)"],
-    "$id": 38578
+    "$id": 38578,
+    "$reviewed": {
+      "ar-EG": "351f10f3",
+      "de-DE": "01640149",
+      "en-US": "1a84c8b7",
+      "es-ES": "2cc3ad84",
+      "fr-FR": "962609bd",
+      "ja-JP": "9d040ff0",
+      "ko-KR": "0b768a32",
+      "pt-PT": "5991a845",
+      "ru-RU": "ff90bada"
+    }
   },
   "【搜索与标签提速】点击标签与关键词搜索秒级呈现，新增拼音与标签高亮，支持视频片段内容检索": {
-    "en-US": "[Speed ​​up search and tags] Click tags and keyword searches to be displayed in seconds, with new pinyin and tag highlighting, and support for video clip content retrieval.",
+    "en-US": "[Faster search and tags] Tag clicks and keyword searches appear in seconds, with new Pinyin and tag highlighting plus video clip content search.",
     "es-ES": "[Acelere la búsqueda y las etiquetas] Haga clic en las etiquetas y las búsquedas de palabras clave para que se muestren en segundos, con nuevo pinyin y resaltado de etiquetas, y soporte para la recuperación de contenido de videoclips.",
     "ar-EG": "[تسريع البحث والعلامات] انقر فوق العلامات وعمليات البحث عن الكلمات الرئيسية ليتم عرضها في ثوانٍ، مع تمييز بينيين وعلامات جديدة، ودعم استرجاع محتوى مقطع الفيديو.",
     "pt-PT": "[Acelere pesquisas e tags] Clique em tags e pesquisas por palavras-chave para serem exibidas em segundos, com novo pinyin e destaque de tags e suporte para recuperação de conteúdo de videoclipe.",
@@ -49,46 +82,90 @@
     "fr-FR": "[Accélérer la recherche et les balises] Cliquez sur les balises et les recherches par mots clés pour les afficher en quelques secondes, avec une nouvelle mise en évidence du pinyin et des balises, et la prise en charge de la récupération du contenu des clips vidéo.",
     "ko-KR": "[검색 및 태그 속도 향상] 새로운 병음 및 태그 강조 표시, 비디오 클립 콘텐츠 검색 지원을 통해 태그 및 키워드 검색을 클릭하면 몇 초 만에 표시됩니다.",
     "$files": ["src/electron/config/system-config-source.ts(541-589)"],
-    "$id": 38583
+    "$id": 38583,
+    "$reviewed": {
+      "ar-EG": "439529df",
+      "de-DE": "90ad42b8",
+      "en-US": "6f012397",
+      "es-ES": "d5e611af",
+      "fr-FR": "d49a61ab",
+      "ja-JP": "4a8d0fb3",
+      "ko-KR": "b351aa8a",
+      "pt-PT": "3cfb68fc",
+      "ru-RU": "6b72225c"
+    }
   },
   "【目录策略独立定制】支持按工作目录单独配置分析重点与命名规则，新增更多预设工作流与提示词脱敏": {
-    "en-US": "[Independent customization of directory policies] supports independent configuration of analysis focus and naming rules according to the working directory, and adds more preset workflows and prompt word desensitization",
-    "es-ES": "[Personalización independiente de políticas de directorio] admite la configuración independiente del enfoque de análisis y las reglas de nomenclatura según el directorio de trabajo, y agrega más flujos de trabajo preestablecidos y desensibilización rápida de palabras",
-    "ar-EG": "[التخصيص المستقل لسياسات الدليل] يدعم التكوين المستقل لتركيز التحليل وقواعد التسمية وفقًا لدليل العمل، ويضيف المزيد من مسارات العمل المعدة مسبقًا وإزالة حساسية الكلمات بشكل سريع",
-    "pt-PT": "[Personalização independente de políticas de diretório] suporta configuração independente de foco de análise e regras de nomenclatura de acordo com o diretório de trabalho e adiciona mais fluxos de trabalho predefinidos e dessensibilização imediata de palavras",
-    "ru-RU": "[Независимая настройка политик каталогов] поддерживает независимую настройку фокуса анализа и правил именования в соответствии с рабочим каталогом, а также добавляет больше предустановленных рабочих процессов и быстрое снижение чувствительности к словам.",
+    "en-US": "[Per-directory policy customization] Configure analysis focus and naming rules independently per working directory, with more preset workflows and prompt redaction.",
+    "es-ES": "[Personalización independiente de políticas de directorio] Configura el enfoque de análisis y las reglas de nomenclatura por directorio de trabajo, con más flujos predefinidos y anonimización de prompts.",
+    "ar-EG": "[تخصيص مستقل لسياسات الدليل] يدعم ضبط تركيز التحليل وقواعد التسمية لكل دليل عمل على حدة، مع المزيد من مسارات العمل الجاهزة وإخفاء البيانات الحساسة في الموجهات.",
+    "pt-PT": "[Personalização independente de políticas de diretório] Permite configurar o foco de análise e as regras de nomenclatura por diretório de trabalho, com mais fluxos de trabalho predefinidos e anonimização de prompts.",
+    "ru-RU": "[Индивидуальная настройка политик каталогов] Независимая настройка фокуса анализа и правил именования для каждого рабочего каталога, больше готовых сценариев и маскировка чувствительных данных в промптах.",
     "ja-JP": "[ディレクトリ ポリシーの独立したカスタマイズ] は、作業ディレクトリに応じた分析フォーカスと命名規則の独立した構成をサポートし、より多くのプリセット ワークフローとプロンプト ワードの感度を下げる機能を追加します。",
-    "de-DE": "[Unabhängige Anpassung der Verzeichnisrichtlinien] unterstützt die unabhängige Konfiguration des Analysefokus und der Benennungsregeln entsprechend dem Arbeitsverzeichnis und fügt weitere voreingestellte Arbeitsabläufe und eine sofortige Desensibilisierung von Wörtern hinzu",
-    "fr-FR": "[Personnalisation indépendante des politiques de répertoire] prend en charge la configuration indépendante du focus d'analyse et des règles de dénomination en fonction du répertoire de travail, et ajoute davantage de flux de travail prédéfinis et une désensibilisation des mots rapides",
+    "de-DE": "[Individuelle Verzeichnisrichtlinien] Unabhängige Konfiguration von Analysefokus und Benennungsregeln pro Arbeitsverzeichnis sowie weitere vorgefertigte Workflows und Prompt-Anonymisierung.",
+    "fr-FR": "[Personnalisation indépendante des politiques de répertoire] Configurez le focus d'analyse et les règles de nommage par répertoire de travail, avec davantage de flux prédéfinis et le masquage des données sensibles dans les prompts.",
     "ko-KR": "[디렉터리 정책의 독립적 사용자 정의]는 작업 디렉토리에 따라 분석 초점 및 명명 규칙의 독립적 구성을 지원하고 더 많은 사전 설정 워크플로우 및 프롬프트 단어 둔감화를 추가합니다.",
     "$files": ["src/electron/config/system-config-source.ts(598-657)"],
-    "$id": 38584
+    "$id": 38584,
+    "$reviewed": {
+      "ar-EG": "56c696be",
+      "de-DE": "efffa889",
+      "en-US": "347505c3",
+      "es-ES": "d3e41b8b",
+      "fr-FR": "21c5458a",
+      "ja-JP": "aaca4949",
+      "ko-KR": "907d13ee",
+      "pt-PT": "29635d96",
+      "ru-RU": "2f5b24ae"
+    }
   },
   "【极速下载与热更新】安装、更新与插件引擎升级多线程加速下载，底栏常驻更新进度，支持引擎后台静默更新": {
     "en-US": "[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.",
     "es-ES": "[Descargas extremadamente rápidas y actualizaciones en caliente] La instalación, las actualizaciones y las actualizaciones del motor de complementos son multiproceso para acelerar las descargas. La barra inferior tiene un progreso de actualización permanente y admite actualizaciones silenciosas del motor en segundo plano.",
     "ar-EG": "[تنزيلات سريعة للغاية وتحديثات ساخنة] التثبيت والتحديثات وترقيات محرك المكونات الإضافية متعددة الخيوط لتسريع التنزيلات. يحتوي الشريط السفلي على تقدم دائم في التحديث ويدعم تحديثات المحرك الصامتة في الخلفية.",
-    "pt-PT": "[Downloads extremamente rápidos e atualizações quentes] A instalação, as atualizações e as atualizações do mecanismo de plug-in são multithread para acelerar os downloads. A barra inferior apresenta o progresso da atualização permanente e oferece suporte a atualizações silenciosas do mecanismo em segundo plano.",
+    "pt-PT": "[Transferências ultrarrápidas e atualizações a quente] Instalação, atualizações e melhorias do motor de plug-ins com transferências multithread aceleradas. A barra inferior mostra o progresso contínuo e suporta atualizações silenciosas do motor em segundo plano.",
     "ru-RU": "[Чрезвычайно быстрая загрузка и горячие обновления] Установка, обновления и обновления подключаемых модулей выполняются в многопоточном режиме для ускорения загрузки. Нижняя панель отображает постоянный прогресс обновления и поддерживает автоматические обновления ядра в фоновом режиме.",
     "ja-JP": "[非常に高速なダウンロードとホット アップデート] インストール、アップデート、プラグイン エンジンのアップグレードはマルチスレッドで行われ、ダウンロードが高速化されます。下部のバーには永続的な更新の進行状況が表示され、バックグラウンドでのサイレント エンジン更新をサポートしています。",
     "de-DE": "[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.",
     "fr-FR": "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
     "ko-KR": "[매우 빠른 다운로드 및 핫 업데이트] 다운로드 속도를 높이기 위해 설치, 업데이트 및 플러그인 엔진 업그레이드가 멀티 스레드로 이루어집니다. 하단 표시줄에는 영구적인 업데이트 진행 상황이 표시되며 백그라운드에서 자동 엔진 업데이트를 지원합니다.",
     "$files": ["src/electron/config/system-config-source.ts(673-735)"],
-    "$id": 38585
+    "$id": 38585,
+    "$reviewed": {
+      "ar-EG": "f3e2ae33",
+      "de-DE": "58e17a2c",
+      "en-US": "daeb00fa",
+      "es-ES": "08f2df6f",
+      "fr-FR": "b2942545",
+      "ja-JP": "449dd5c3",
+      "ko-KR": "e1eb9ea1",
+      "pt-PT": "112e0b02",
+      "ru-RU": "33303645"
+    }
   },
   "【登录与账号体验】支持先体验再登录，统一海内外安装包，国际版支持快捷登录、邮箱验证与邀请码兑换": {
     "en-US": "[Login and Account Experience] Supports trial first and then login, unifying installation packages at home and abroad. The international version supports quick login, email verification and invitation code redemption.",
     "es-ES": "[Experiencia de inicio de sesión y cuenta] Admite la prueba primero y luego el inicio de sesión, unificando los paquetes de instalación en el país y en el extranjero. La versión internacional admite inicio de sesión rápido, verificación de correo electrónico y canje de códigos de invitación.",
     "ar-EG": "[تجربة تسجيل الدخول والحساب] يدعم الإصدار التجريبي أولاً ثم تسجيل الدخول، وتوحيد حزم التثبيت في الداخل والخارج. يدعم الإصدار الدولي تسجيل الدخول السريع والتحقق من البريد الإلكتروني واسترداد رمز الدعوة.",
-    "pt-PT": "[Experiência de login e conta] Suporta primeiro teste e depois login, unificando pacotes de instalação no país e no exterior. A versão internacional suporta login rápido, verificação de e-mail e resgate de código de convite.",
+    "pt-PT": "[Experiência de início de sessão e conta] Suporta experimentar antes de iniciar sessão, unificando pacotes de instalação nacionais e internacionais. A versão internacional suporta início de sessão rápido, verificação por e-mail e resgate de códigos de convite.",
     "ru-RU": "[Вход в систему и учетная запись] Сначала поддерживается пробная версия, а затем вход в систему, что позволяет объединить установочные пакеты дома и за рубежом. Международная версия поддерживает быстрый вход в систему, проверку электронной почты и погашение кода приглашения.",
     "ja-JP": "[ログインとアカウントエクスペリエンス] 最初に試用してからログインすることをサポートし、国内外のインストールパッケージを統一します。国際版では、クイック ログイン、メール認証、招待コードの引き換えがサポートされています。",
     "de-DE": "[Anmelde- und Kontoerfahrung] Unterstützt zuerst die Testversion und dann die Anmeldung, wodurch Installationspakete im In- und Ausland vereinheitlicht werden. Die internationale Version unterstützt Schnellanmeldung, E-Mail-Verifizierung und Einlösung von Einladungscodes.",
     "fr-FR": "[Expérience de connexion et de compte] Prend en charge l'essai d'abord, puis la connexion, unifiant les packages d'installation dans le pays et à l'étranger. La version internationale prend en charge la connexion rapide, la vérification des e-mails et l'utilisation du code d'invitation.",
     "ko-KR": "[로그인 및 계정 체험] 체험판을 먼저 지원하고 로그인을 지원하여 국내외 설치 패키지를 통합합니다. 국제 버전은 빠른 로그인, 이메일 확인 및 초대 코드 사용을 지원합니다.",
     "$files": ["src/electron/config/system-config-source.ts(751-811)"],
-    "$id": 38586
+    "$id": 38586,
+    "$reviewed": {
+      "ar-EG": "d4601b1b",
+      "de-DE": "2e09fb6a",
+      "en-US": "e654122c",
+      "es-ES": "cc297d03",
+      "fr-FR": "538cbec8",
+      "ja-JP": "ddd52f83",
+      "ko-KR": "6b13f348",
+      "pt-PT": "6b291418",
+      "ru-RU": "31114038"
+    }
   },
   "【文档与视频预览】纯文本预览常驻语音朗读工具条，修复Markdown切换问题，优化本地视频与分栏预览流畅度": {
     "en-US": "[Document and video preview] Pure text preview resident voice reading toolbar, fix Markdown switching problem, optimize local video and column preview fluency",
@@ -99,9 +176,20 @@
     "ja-JP": "[ドキュメントとビデオのプレビュー] 純粋なテキスト プレビューの常駐音声読み上げツールバー、Markdown 切り替え問題の修正、ローカル ビデオと列プレビューの流暢性の最適化",
     "de-DE": "[Dokument- und Videovorschau] Residente Sprachlese-Symbolleiste für reine Textvorschau, Behebung des Markdown-Umschaltproblems, Optimierung der lokalen Video- und Spaltenvorschau-Flüssigkeit",
     "fr-FR": "[Aperçu des documents et des vidéos] Barre d'outils de lecture vocale résidente d'aperçu de texte pur, résolution du problème de commutation Markdown, optimisation de la fluidité de l'aperçu des vidéos et des colonnes locales",
-    "ko-KR": "[문서 및 비디오 미리보기] 순수 텍스트 미리보기 상주 음성 읽기 도구 모음, 마크다운 전환 문제 수정, 로컬 비디오 및 열 미리보기 유창성 최적화",
+    "ko-KR": "[문서 및 비디오 미리보기] 일반 텍스트 미리보기 상주 음성 읽기 도구 모음, Markdown 전환 문제 수정, 로컬 비디오 및 분할 미리보기 부드러움 최적화",
     "$files": ["src/electron/config/system-config-source.ts(827-893)"],
-    "$id": 38587
+    "$id": 38587,
+    "$reviewed": {
+      "ar-EG": "71826777",
+      "de-DE": "3db53faf",
+      "en-US": "3085e56e",
+      "es-ES": "65c2d728",
+      "fr-FR": "3b8e3a79",
+      "ja-JP": "bce0f119",
+      "ko-KR": "233e3e2d",
+      "pt-PT": "4edb2224",
+      "ru-RU": "1bbf337c"
+    }
   },
   "【识别精度提升】大幅降低长篇文档与小说的误判率，升级敏感内容双重校验，修复智能命名扩展名与重名问题": {
     "en-US": "[Improved recognition accuracy] Significantly reduces the misjudgment rate of long documents and novels, upgrades double verification of sensitive content, and fixes problems with smart naming extensions and duplicate names",
@@ -114,7 +202,18 @@
     "fr-FR": "[Précision de reconnaissance améliorée] Réduit considérablement le taux d'erreur de jugement des documents longs et des romans, améliore la double vérification du contenu sensible et corrige les problèmes liés aux extensions de dénomination intelligentes et aux noms en double.",
     "ko-KR": "[인식 정확도 향상] 긴 문서, 소설의 오판율 대폭 감소, 민감한 내용의 이중 검증 업그레이드, 스마트 네이밍 확장자 및 중복 이름 문제 수정",
     "$files": ["src/electron/config/system-config-source.ts(909-971)"],
-    "$id": 38588
+    "$id": 38588,
+    "$reviewed": {
+      "ar-EG": "1e6292c4",
+      "de-DE": "17440d03",
+      "en-US": "986438d8",
+      "es-ES": "4fbba280",
+      "fr-FR": "d28a2107",
+      "ja-JP": "b6983b28",
+      "ko-KR": "e5f353b4",
+      "pt-PT": "4103c9fc",
+      "ru-RU": "9c608c23"
+    }
   },
   "【多语言全面完善】适配阿拉伯语排版，桌面端与本地AI引擎实时同步语言，校准10语种标签与界面布局": {
     "en-US": "[Comprehensive multi-language improvement] Adapted to Arabic typesetting, real-time language synchronization between the desktop and the local AI engine, and calibration of labels and interface layouts in 10 languages",
@@ -127,20 +226,42 @@
     "fr-FR": "[Amélioration multilingue complète] Adapté à la composition arabe, à la synchronisation linguistique en temps réel entre le bureau et le moteur d'IA local, et à l'étalonnage des étiquettes et des dispositions d'interface en 10 langues",
     "ko-KR": "[다국어 종합 개선] 아랍어 조판 적용, 데스크톱과 로컬 AI 엔진 간 실시간 언어 동기화, 10개 언어의 라벨 및 인터페이스 레이아웃 보정",
     "$files": ["src/electron/config/system-config-source.ts(987-1048)"],
-    "$id": 38589
+    "$id": 38589,
+    "$reviewed": {
+      "ar-EG": "a0161ec3",
+      "de-DE": "aa00c691",
+      "en-US": "7e25b264",
+      "es-ES": "ce1130c8",
+      "fr-FR": "811120fb",
+      "ja-JP": "45f3ce2e",
+      "ko-KR": "15d090e6",
+      "pt-PT": "50304cc1",
+      "ru-RU": "54cc739b"
+    }
   },
   "【安全与稳定性加固】新增异常退出自检与数据维护入口，强化离线插件导入校验与多平台商店分发支持": {
     "en-US": "[Security and Stability Enhancement] Added abnormal exit self-check and data maintenance entrance, strengthened offline plug-in import verification and multi-platform store distribution support",
     "es-ES": "[Mejora de seguridad y estabilidad] Se agregó autocomprobación de salida anormal y entrada de mantenimiento de datos, verificación de importación de complementos fuera de línea reforzada y soporte de distribución de tiendas multiplataforma",
     "ar-EG": "[تحسين الأمان والاستقرار] تمت إضافة فحص ذاتي للخروج غير الطبيعي ومدخل لصيانة البيانات، وتعزيز التحقق من استيراد المكونات الإضافية دون اتصال ودعم توزيع المتجر متعدد المنصات",
-    "pt-PT": "[Aprimoramento de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-in off-line e suporte de distribuição de loja multiplataforma",
-    "ru-RU": "[Повышение безопасности и стабильности] Добавлена ​​возможность самопроверки при аварийном выходе и вход для обслуживания данных, усилена проверка импорта офлайн-модулей и поддержка распространения в магазине на нескольких платформах.",
+    "pt-PT": "[Reforço de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-ins offline e suporte de distribuição em lojas multiplataforma.",
+    "ru-RU": "[Повышение безопасности и стабильности] Добавлена самопроверка при аварийном выходе и раздел обслуживания данных, усилена проверка импорта офлайн-плагинов и поддержка распространения в магазинах на нескольких платформах.",
     "ja-JP": "【セキュリティ・安定性強化】異常終了セルフチェックとデータメンテナンス入口の追加、オフラインプラグインインポート検証の強化、マルチプラットフォームストア配信対応",
     "de-DE": "[Sicherheits- und Stabilitätsverbesserung] Hinzugefügt: Selbstprüfung bei abnormalem Beenden und Datenverwaltungseingang, verbesserte Offline-Plug-in-Importüberprüfung und Unterstützung für die Verteilung von Geschäften auf mehreren Plattformen",
     "fr-FR": "[Amélioration de la sécurité et de la stabilité] Ajout d'un auto-contrôle de sortie anormale et d'une entrée de maintenance des données, vérification renforcée de l'importation de plug-ins hors ligne et prise en charge de la distribution de magasins multiplateformes",
     "ko-KR": "[보안 및 안정성 강화] 비정상 종료 자체 점검 및 데이터 유지 관리 입구 추가, 오프라인 플러그인 가져오기 검증 강화 및 멀티 플랫폼 스토어 배포 지원",
     "$files": ["src/electron/config/system-config-source.ts(1064-1123)"],
-    "$id": 38590
+    "$id": 38590,
+    "$reviewed": {
+      "ar-EG": "e097e141",
+      "de-DE": "df477f4f",
+      "en-US": "2b9a79e7",
+      "es-ES": "82d765bc",
+      "fr-FR": "6a7fdc2f",
+      "ja-JP": "7ca7fa68",
+      "ko-KR": "ea1ba8f8",
+      "pt-PT": "91036f51",
+      "ru-RU": "57913d72"
+    }
   },
   "【界面与引擎稳定性】整合清爽的引擎与状态提示条，全面优化错误说明，修复旧版Windows系统AI引擎启动问题": {
     "en-US": "[Interface and Engine Stability] Integrate refreshing engine and status prompt bars, fully optimize error descriptions, and fix AI engine startup issues in older Windows systems.",
@@ -153,7 +274,18 @@
     "fr-FR": "[Stabilité de l'interface et du moteur] Intégrez l'actualisation du moteur et des barres d'invite d'état, optimisez entièrement les descriptions d'erreurs et corrigez les problèmes de démarrage du moteur AI dans les anciens systèmes Windows.",
     "ko-KR": "[인터페이스 및 엔진 안정성] 새로 고침 엔진 및 상태 프롬프트 표시줄을 통합하고, 오류 설명을 완전히 최적화하고, 이전 Windows 시스템의 AI 엔진 시작 문제를 수정합니다.",
     "$files": ["src/electron/config/system-config-source.ts(1139-1206)"],
-    "$id": 38615
+    "$id": 38615,
+    "$reviewed": {
+      "ar-EG": "c489aa06",
+      "de-DE": "56d4d8d4",
+      "en-US": "44a89163",
+      "es-ES": "f1c4a3d1",
+      "fr-FR": "3408fe81",
+      "ja-JP": "c5f33205",
+      "ko-KR": "80071ab7",
+      "pt-PT": "4959cb3c",
+      "ru-RU": "879e4ae3"
+    }
   },
   "重磅上线，AI视频音频搜索，语音合成，更强AI引擎等": {
     "en-US": "Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc.",
@@ -238,6 +370,17 @@
     "fr-FR": "Pour les annonces de sorties et les échanges de produits, n'hésitez pas à suivre la chaîne Telegram officielle (cliquez sur « Discussion » en bas de la chaîne pour rejoindre le groupe)",
     "ko-KR": "출시 발표 및 제품 교환을 위해 공식 텔레그램 채널을 팔로우하는 것을 환영합니다. (그룹에 가입하려면 채널 하단의 \"토론\"을 클릭하세요)",
     "$files": ["src/electron/config/system-config-source.ts(1614-1660)"],
-    "$id": 37661
+    "$id": 37661,
+    "$reviewed": {
+      "ar-EG": "7233d2f5",
+      "de-DE": "d4cb2d25",
+      "en-US": "94374bdb",
+      "es-ES": "60d90f45",
+      "fr-FR": "c9aec73e",
+      "ja-JP": "5722cd25",
+      "ko-KR": "b8be95ce",
+      "pt-PT": "1cfdbab4",
+      "ru-RU": "c742838e"
+    }
   }
 }
