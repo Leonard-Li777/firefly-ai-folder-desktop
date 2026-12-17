@@ -36,7 +36,6 @@ interface UseOrganizeExecutionParams {
   options: any
   isGeneratingTree: boolean
   organizeCapacityLimit: number
-  bypassCapacityLimit: boolean
   displayTree: VirtualDirectoryNode[]
   currentVDir: VirtualDirectory | null
   isSavedRef: MutableRefObject<boolean>
@@ -61,7 +60,6 @@ export function useOrganizeExecution({
   options,
   isGeneratingTree,
   organizeCapacityLimit,
-  bypassCapacityLimit,
   displayTree,
   currentVDir,
   isSavedRef,

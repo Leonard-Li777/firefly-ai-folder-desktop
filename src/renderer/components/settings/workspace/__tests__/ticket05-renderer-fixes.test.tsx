@@ -106,7 +106,6 @@ describe('Ticket 05 Renderer Fixes (#78, #120, #125)', () => {
         options: { allowCreateNew: false },
         isGeneratingTree: false,
         organizeCapacityLimit: 1000,
-        bypassCapacityLimit: false,
         displayTree: [],
         currentVDir: null,
         isSavedRef: { current: false },

@@ -212,7 +212,6 @@ export function useOrganizeState() {
     options,
     isGeneratingTree,
     organizeCapacityLimit: capacity.organizeCapacityLimit,
-    bypassCapacityLimit: capacity.bypassCapacityLimit,
     displayTree,
     currentVDir,
     isSavedRef,
