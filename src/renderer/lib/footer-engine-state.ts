@@ -39,7 +39,9 @@ export function deriveEngineHibernationState(
   if (engineModule.state === 'hibernated') {
     const hasReleasedEvidence =
       engineModule.lastReleased !== undefined
-        ? engineModule.lastReleased.state === 'available' && engineModule.lastReleased.bytes > 0
+        ? engineModule.lastReleased.modelGeneration === engineModule.modelGeneration &&
+          engineModule.lastReleased.state === 'available' &&
+          engineModule.lastReleased.bytes > 0
         : typeof engineModule.lastReleasedBytes === 'number' && engineModule.lastReleasedBytes > 0
     return hasReleasedEvidence ? 'hibernated' : 'none'
   }

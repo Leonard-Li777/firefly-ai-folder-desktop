@@ -9,7 +9,7 @@
     "de-DE": "Auf Pfade außerhalb des Home-Verzeichnisses kann nicht zugegriffen werden. Bitte autorisieren Sie das Verzeichnis separat in den Flatpak-Berechtigungen",
     "fr-FR": "Impossible d'accéder aux chemins en dehors du répertoire personnel, veuillez autoriser le répertoire séparément dans les autorisations Flatpak",
     "ko-KR": "홈 디렉터리 외부 경로에 접근할 수 없습니다. Flatpak 권한에서 해당 디렉터리를 별도로 승인해 주세요.",
-    "$files": ["src/renderer/App.tsx(14357-14395)"],
+    "$files": ["src/renderer/App.tsx(14969-15007)"],
     "$id": 37488,
     "$reviewed": {
       "ar-EG": "15b2c917",
@@ -33,7 +33,7 @@
     "de-DE": "Auf das Verzeichnis kann nicht zugegriffen werden. Bitte überprüfen Sie die Ordnerberechtigungen oder erlauben Sie dieser App den Zugriff auf kontrollierte Ordner im Windows-Sicherheitscenter",
     "fr-FR": "Le répertoire n'est pas accessible, veuillez vérifier les autorisations du dossier ou autoriser cette application à accéder aux dossiers contrôlés dans le Centre de sécurité Windows.",
     "ko-KR": "디렉터리에 액세스할 수 없습니다. 폴더 권한을 확인하거나 이 앱이 Windows 보안 센터에서 제어된 폴더에 액세스하도록 허용하세요.",
-    "$files": ["src/renderer/App.tsx(14639-14686)"],
+    "$files": ["src/renderer/App.tsx(15251-15298)"],
     "$id": 37489,
     "$reviewed": {
       "ar-EG": "801067b5",
@@ -58,9 +58,9 @@
     "fr-FR": "Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.",
     "ko-KR": "다시 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/App.tsx(29247-29263)",
-      "src/renderer/App.tsx(29817-29833)",
-      "src/renderer/App.tsx(32543-32559)"
+      "src/renderer/App.tsx(29859-29875)",
+      "src/renderer/App.tsx(30429-30445)",
+      "src/renderer/App.tsx(33155-33171)"
     ],
     "$id": 35247,
     "$reviewed": {
@@ -85,8 +85,19 @@
     "de-DE": "Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec de la restauration de la liste des répertoires de travail, veuillez réessayer",
     "ko-KR": "작업 디렉터리 목록을 복원하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(29607-29625)"],
-    "$id": 38060
+    "$files": ["src/renderer/App.tsx(30219-30237)"],
+    "$id": 38060,
+    "$reviewed": {
+      "ar-EG": "b4637bc8",
+      "de-DE": "b16b455e",
+      "en-US": "7e035cfc",
+      "es-ES": "35a9f525",
+      "fr-FR": "f3a21e1a",
+      "ja-JP": "2ec63932",
+      "ko-KR": "a303017e",
+      "pt-PT": "a2085c34",
+      "ru-RU": "a29c0c12"
+    }
   },
   "购买道具需要先登录账号": {
     "en-US": "Please sign in to your account before purchasing items",
@@ -98,7 +109,7 @@
     "de-DE": "Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen",
     "fr-FR": "Veuillez vous connecter à votre compte avant d'acheter des articles",
     "ko-KR": "아이템을 구매하려면 먼저 계정에 로그인하세요",
-    "$files": ["src/renderer/App.tsx(33295-33310)"],
+    "$files": ["src/renderer/App.tsx(33907-33922)"],
     "$id": 35248,
     "$reviewed": {
       "ar-EG": "7e519a31",
@@ -116,14 +127,25 @@
     "en-US": "Preparing application environment, please wait...",
     "es-ES": "Preparando el entorno de la aplicación, espere...",
     "ar-EG": "جارٍ تحضير بيئة التطبيق، يرجى الانتظار...",
-    "pt-PT": "Preparando o ambiente do aplicativo, aguarde...",
+    "pt-PT": "A preparar o ambiente da aplicação, aguarde...",
     "ru-RU": "Идет подготовка среды приложения, подождите...",
     "ja-JP": "アプリケーション環境を準備しています。お待ちください...",
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(67908-67927)"],
-    "$id": 38061
+    "$files": ["src/renderer/App.tsx(68715-68734)"],
+    "$id": 38061,
+    "$reviewed": {
+      "ar-EG": "bcfc8e62",
+      "de-DE": "378e83b3",
+      "en-US": "d4a4f1dc",
+      "es-ES": "abb02e02",
+      "fr-FR": "8be4af02",
+      "ja-JP": "66efd8f5",
+      "ko-KR": "0dff6f32",
+      "pt-PT": "401fe96a",
+      "ru-RU": "2111ddf1"
+    }
   },
   "AI 引擎启动中...": {
     "en-US": "Starting AI engine...",
@@ -135,7 +157,7 @@
     "de-DE": "KI-Engine wird gestartet...",
     "fr-FR": "Démarrage du moteur IA...",
     "ko-KR": "AI 엔진 시작 중...",
-    "$files": ["src/renderer/App.tsx(68239-68254)"],
+    "$files": ["src/renderer/App.tsx(69046-69061)"],
     "$id": 39182,
     "$reviewed": {
       "ar-EG": "4c2faa0a",
@@ -159,7 +181,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(68812-68824)"],
+    "$files": ["src/renderer/App.tsx(69619-69631)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -183,7 +205,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(68828-68839)"],
+    "$files": ["src/renderer/App.tsx(69635-69646)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -207,7 +229,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(68995-69036)"],
+    "$files": ["src/renderer/App.tsx(69802-69843)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -231,7 +253,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(69058-69083)"],
+    "$files": ["src/renderer/App.tsx(69865-69890)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -249,14 +271,25 @@
     "en-US": "Reloading...",
     "es-ES": "Recargando...",
     "ar-EG": "جارٍ إعادة التحميل...",
-    "pt-PT": "Recarregando...",
+    "pt-PT": "A recarregar...",
     "ru-RU": "Перезагрузка...",
     "ja-JP": "再読み込み中...",
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(69585-69598)"],
-    "$id": 38064
+    "$files": ["src/renderer/App.tsx(70392-70405)"],
+    "$id": 38064,
+    "$reviewed": {
+      "ar-EG": "f445040f",
+      "de-DE": "5c703bc5",
+      "en-US": "43958d85",
+      "es-ES": "c3635d17",
+      "fr-FR": "7996c937",
+      "ja-JP": "1e96cb81",
+      "ko-KR": "c1e594c5",
+      "pt-PT": "462ecadd",
+      "ru-RU": "06cf4891"
+    }
   },
   "重新加载": {
     "en-US": "Reload",
@@ -268,7 +301,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(69602-69610)"],
+    "$files": ["src/renderer/App.tsx(70409-70417)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -292,21 +325,43 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(70142-70158)"],
-    "$id": 38066
+    "$files": ["src/renderer/App.tsx(70949-70965)"],
+    "$id": 38066,
+    "$reviewed": {
+      "ar-EG": "a5a34444",
+      "de-DE": "4efebe32",
+      "en-US": "752e24f2",
+      "es-ES": "de7d2ead",
+      "fr-FR": "0a059ca4",
+      "ja-JP": "9431d302",
+      "ko-KR": "5861fd8b",
+      "pt-PT": "ab95b562",
+      "ru-RU": "43a1a7b7"
+    }
   },
   "部分基础服务启动受阻，您可以点击重试以恢复完整功能，或切换账号重新验证。": {
     "en-US": "Some basic services are blocked from starting. You can click Retry to restore full functionality, or switch accounts and re-verify.",
     "es-ES": "Algunos servicios básicos no pueden iniciarse. Puede hacer clic en Reintentar para restaurar la funcionalidad completa o cambiar de cuenta y volver a verificar.",
     "ar-EG": "تم حظر بعض الخدمات الأساسية من البدء. يمكنك النقر فوق \"إعادة المحاولة\" لاستعادة الوظائف الكاملة، أو تبديل الحسابات وإعادة التحقق.",
-    "pt-PT": "Alguns serviços básicos estão bloqueados para serem iniciados. Você pode clicar em Tentar novamente para restaurar a funcionalidade completa ou trocar de conta e verificar novamente.",
+    "pt-PT": "Alguns serviços básicos não conseguiram iniciar. Pode clicar em Tentar novamente para restaurar todas as funcionalidades ou mudar de conta e voltar a verificar.",
     "ru-RU": "Запуск некоторых базовых служб заблокирован. Вы можете нажать «Повторить», чтобы восстановить полную функциональность, или сменить учетную запись и повторить проверку.",
     "ja-JP": "一部の基本サービスの開始がブロックされます。 [再試行] をクリックしてすべての機能を復元するか、アカウントを切り替えて再確認することができます。",
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(70243-70283)"],
-    "$id": 38067
+    "$files": ["src/renderer/App.tsx(71050-71090)"],
+    "$id": 38067,
+    "$reviewed": {
+      "ar-EG": "a09b0b6c",
+      "de-DE": "6a42833a",
+      "en-US": "a0f6864a",
+      "es-ES": "44a8b731",
+      "fr-FR": "2604481f",
+      "ja-JP": "a73f4a1a",
+      "ko-KR": "569dcec8",
+      "pt-PT": "f80550d6",
+      "ru-RU": "c4611f08"
+    }
   },
   "正在重试...": {
     "en-US": "Trying again...",
@@ -318,7 +373,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(70822-70833)"],
+    "$files": ["src/renderer/App.tsx(71629-71640)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -338,11 +393,11 @@
     "ar-EG": "إعادة المحاولة",
     "pt-PT": "Repetir",
     "ru-RU": "Повторить",
-    "ja-JP": "もう一度やり直してください",
+    "ja-JP": "再試行",
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(70837-70843)"],
+    "$files": ["src/renderer/App.tsx(71644-71650)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -350,6 +405,7 @@
       "en-US": "9f5cd8a2",
       "es-ES": "adec7b4f",
       "fr-FR": "895d416b",
+      "ja-JP": "5213848a",
       "ko-KR": "548fe005",
       "pt-PT": "4536605b",
       "ru-RU": "9e506acb"
@@ -359,27 +415,49 @@
     "en-US": "Log in again",
     "es-ES": "Inicia sesión nuevamente",
     "ar-EG": "قم بتسجيل الدخول مرة أخرى",
-    "pt-PT": "Faça login novamente",
+    "pt-PT": "Iniciar sessão novamente",
     "ru-RU": "Войдите снова",
-    "ja-JP": "再度ログインしてください",
+    "ja-JP": "再ログイン",
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(71674-71682)"],
-    "$id": 38072
+    "$files": ["src/renderer/App.tsx(72481-72489)"],
+    "$id": 38072,
+    "$reviewed": {
+      "ar-EG": "2c3f94f8",
+      "de-DE": "9dae0fc6",
+      "en-US": "1ee6e18f",
+      "es-ES": "338afabb",
+      "fr-FR": "3204a677",
+      "ja-JP": "5d45b295",
+      "ko-KR": "39ce5c96",
+      "pt-PT": "cfd8dea7",
+      "ru-RU": "22e54ca9"
+    }
   },
   "离线激活": {
     "en-US": "Offline activation",
     "es-ES": "Activación sin conexión",
     "ar-EG": "تفعيل دون اتصال",
-    "pt-PT": "Ativação off-line",
+    "pt-PT": "Ativação offline",
     "ru-RU": "Оффлайн активация",
     "ja-JP": "オフラインアクティベーション",
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(72495-72503)"],
-    "$id": 38073
+    "$files": ["src/renderer/App.tsx(73302-73310)"],
+    "$id": 38073,
+    "$reviewed": {
+      "ar-EG": "0c2b2845",
+      "de-DE": "2b8b880c",
+      "en-US": "cacd3512",
+      "es-ES": "c6529455",
+      "fr-FR": "e664388b",
+      "ja-JP": "76abd870",
+      "ko-KR": "531fea2d",
+      "pt-PT": "5b05150a",
+      "ru-RU": "0925ab82"
+    }
   },
   "萤核智能文件夹需要访问您的“下载”文件夹以整理和检索文件。": {
     "en-US": "Firefly AI Folder needs access to your \"Downloads\" folder to organize and search files.",
@@ -1235,7 +1313,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(49783-49797)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
@@ -1550,7 +1628,7 @@
     "de-DE": "Datenbank kann nicht automatisch initialisiert werden: Es wurde keine Sprache angegeben",
     "fr-FR": "Impossible d'initialiser automatiquement la base de données : aucune langue n'a été spécifiée",
     "ko-KR": "데이터베이스를 자동 초기화할 수 없습니다. 언어가 지정되지 않았습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6218-6239)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6504-6525)"],
     "$id": 7771,
     "$reviewed": {
       "ar-EG": "1f2617cb",
@@ -1574,7 +1652,7 @@
     "de-DE": "Bei der Datenbankinitialisierung muss der Sprachcode angegeben werden",
     "fr-FR": "L'initialisation de la base de données doit spécifier le code de langue",
     "ko-KR": "데이터베이스 초기화에서는 언어 코드를 지정해야 합니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6773-6791)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7059-7077)"],
     "$id": 7772,
     "$reviewed": {
       "ar-EG": "0ab0cb70",
@@ -1598,7 +1676,7 @@
     "de-DE": "Migrationssicherungsdatei erkannt, wird wiederhergestellt...",
     "fr-FR": "Fichier de sauvegarde de migration détecté, restauration...",
     "ko-KR": "마이그레이션 백업 파일이 감지되었습니다. 복원 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7945-7966)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(8231-8252)"],
     "$id": 7633,
     "$reviewed": {
       "ar-EG": "001362dc",
@@ -1622,7 +1700,7 @@
     "de-DE": "Datenbank aus Sicherung wiederhergestellt",
     "fr-FR": "Base de données restaurée à partir d'une sauvegarde",
     "ko-KR": "백업에서 복원된 데이터베이스",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(8901-8914)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9187-9200)"],
     "$id": 7634,
     "$reviewed": {
       "ar-EG": "4e4a5c28",
@@ -1646,7 +1724,7 @@
     "de-DE": "Das Wiederherstellen des Backups ist fehlgeschlagen",
     "fr-FR": "La restauration de la sauvegarde a échoué",
     "ko-KR": "백업 복원 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9007-9017)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(9293-9303)"],
     "$id": 7635,
     "$reviewed": {
       "ar-EG": "429b25eb",
@@ -1670,7 +1748,7 @@
     "de-DE": "Lokale Datenanomalie erkannt und gesichert; einige Daten müssen möglicherweise erneut synchronisiert werden.",
     "fr-FR": "Anomalie détectée dans les données locales et sauvegardée ; certaines données devront peut-être être resynchronisées.",
     "ko-KR": "로컬 데이터 이상이 감지되어 백업되었습니다. 일부 데이터는 다시 동기화해야 할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14841-14866)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(15127-15152)"],
     "$id": 35102,
     "$reviewed": {
       "ar-EG": "2d375011",
@@ -1694,7 +1772,7 @@
     "de-DE": "Die Datenbankinitialisierung ist fehlgeschlagen",
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(15030-15042)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(15316-15328)"],
     "$id": 7636,
     "$reviewed": {
       "ar-EG": "ee103169",
@@ -1718,7 +1796,7 @@
     "de-DE": "Das Bereinigen verwaister Elemente in der Analysewarteschlange ist fehlgeschlagen",
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16043-16058)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16329-16344)"],
     "$id": 7653,
     "$reviewed": {
       "ar-EG": "ff29ab73",
@@ -1742,7 +1820,7 @@
     "de-DE": "Brandneue Installation, bereit für die Architekturinitialisierung (Genesis Baseline V1)...",
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16421-16464)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16707-16750)"],
     "$id": 19637,
     "$reviewed": {
       "ar-EG": "3ef49030",
@@ -1766,7 +1844,7 @@
     "de-DE": "Datentabelle konnte nicht erstellt werden",
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16555-16566)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16841-16852)"],
     "$id": 7657,
     "$reviewed": {
       "ar-EG": "53b849e8",
@@ -1784,14 +1862,25 @@
     "en-US": "The local database is detected to be damaged and has entered read-only protection mode. Please confirm, isolate, repair and restart.",
     "es-ES": "Se detecta que la base de datos local está dañada y ha entrado en modo de protección de solo lectura. Confirme, aísle, repare y reinicie.",
     "ar-EG": "تم اكتشاف أن قاعدة البيانات المحلية تالفة ودخلت في وضع الحماية للقراءة فقط. يرجى التأكيد والعزل والإصلاح وإعادة التشغيل.",
-    "pt-PT": "Foi detectado que o banco de dados local está danificado e entrou no modo de proteção somente leitura. Confirme, isole, repare e reinicie.",
+    "pt-PT": "Foi detetado que a base de dados local está danificada e entrou em modo de proteção só de leitura. Confirme para isolar, reparar e reiniciar.",
     "ru-RU": "Локальная база данных была обнаружена поврежденной и переведена в режим защиты только для чтения. Пожалуйста, подтвердите, изолируйте, отремонтируйте и перезапустите.",
     "ja-JP": "ローカル データベースが破損していることが検出され、読み取り専用保護モードになりました。確認、切り分け、修復して再起動してください。",
     "de-DE": "Es wurde festgestellt, dass die lokale Datenbank beschädigt ist und in den schreibgeschützten Schutzmodus wechselt. Bitte bestätigen, isolieren, reparieren und neu starten.",
     "fr-FR": "La base de données locale a été détectée comme étant endommagée et est passée en mode de protection en lecture seule. Veuillez confirmer, isoler, réparer et redémarrer.",
     "ko-KR": "로컬 데이터베이스가 손상된 것으로 감지되어 읽기 전용 보호 모드로 전환되었습니다. 확인, 분리, 수리 후 다시 시작하십시오.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(29966-30002)"],
-    "$id": 37599
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(30252-30288)"],
+    "$id": 37599,
+    "$reviewed": {
+      "ar-EG": "a87453f7",
+      "de-DE": "e66b5e3b",
+      "en-US": "c76f8457",
+      "es-ES": "2fe260ba",
+      "fr-FR": "78021c77",
+      "ja-JP": "b58c94cf",
+      "ko-KR": "3c5af7ab",
+      "pt-PT": "87601564",
+      "ru-RU": "5e0203e7"
+    }
   },
   "发送前端通知失败": {
     "en-US": "Failed to send frontend notification",
@@ -1803,7 +1892,7 @@
     "de-DE": "Das Senden der Frontend-Benachrichtigung ist fehlgeschlagen",
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(33102-33114)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(33388-33400)"],
     "$id": 7658,
     "$reviewed": {
       "ar-EG": "e097b0a7",
@@ -1827,7 +1916,7 @@
     "de-DE": "Die Sicherungsdatei konnte nicht gelöscht werden",
     "fr-FR": "Échec de la suppression du fichier de sauvegarde",
     "ko-KR": "백업 파일을 삭제하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2498-2510)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2534-2546)"],
     "$id": 7637,
     "$reviewed": {
       "ar-EG": "047d13f1",
@@ -1851,7 +1940,7 @@
     "de-DE": "Datenbanksicherung erstellt: {path}",
     "fr-FR": "Sauvegarde de base de données créée : {path}",
     "ko-KR": "생성된 데이터베이스 백업: {path}",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3025-3045)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3061-3081)"],
     "$id": 7638,
     "$reviewed": {
       "ar-EG": "69deb6a3",
@@ -1875,7 +1964,7 @@
     "de-DE": "Datenbanksicherung konnte nicht erstellt werden",
     "fr-FR": "Échec de la création d'une sauvegarde de la base de données",
     "ko-KR": "데이터베이스 백업을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3165-3178)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3201-3214)"],
     "$id": 7639,
     "$reviewed": {
       "ar-EG": "46dad996",
@@ -1899,7 +1988,7 @@
     "de-DE": "Datenbankmigration erforderlich, Backup erstellen...",
     "fr-FR": "Migration de base de données requise, création de sauvegarde...",
     "ko-KR": "데이터베이스 마이그레이션이 필요합니다. 백업을 만드는 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3616-3637)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3652-3673)"],
     "$id": 7640,
     "$reviewed": {
       "ar-EG": "1fb6b2e8",
@@ -1923,7 +2012,7 @@
     "de-DE": "Migration erfolgreich, Backup gelöscht",
     "fr-FR": "Migration réussie, sauvegarde supprimée",
     "ko-KR": "마이그레이션이 완료되었습니다. 백업이 삭제되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3787-3801)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3823-3837)"],
     "$id": 7641,
     "$reviewed": {
       "ar-EG": "5efd7d8f",
@@ -1947,7 +2036,7 @@
     "de-DE": "Die Datenbankmigration ist fehlgeschlagen",
     "fr-FR": "La migration de la base de données a échoué",
     "ko-KR": "데이터베이스 마이그레이션 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3884-3895)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3920-3931)"],
     "$id": 7642,
     "$reviewed": {
       "ar-EG": "cdb5e14a",
@@ -1971,7 +2060,7 @@
     "de-DE": "Migrationsversion {version} wird ausgeführt: {name}",
     "fr-FR": "Exécution de la version de migration {version} : {name}",
     "ko-KR": "마이그레이션 버전 {version} 실행 중: {name}",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(4474-4504)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(4510-4540)"],
     "$id": 7643,
     "$reviewed": {
       "ar-EG": "347adb55",
@@ -1995,7 +2084,7 @@
     "de-DE": "Migrationsversion {version} abgeschlossen",
     "fr-FR": "Version de migration {version} terminée",
     "ko-KR": "마이그레이션 버전 {version}이(가) 완료되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5120-5141)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5156-5177)"],
     "$id": 7644,
     "$reviewed": {
       "ar-EG": "ac2b7826",
@@ -2019,7 +2108,7 @@
     "de-DE": "Die Datenbankmigration konnte nicht durchgeführt werden",
     "fr-FR": "Échec de la migration de la base de données",
     "ko-KR": "데이터베이스 마이그레이션을 수행하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5276-5289)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5312-5325)"],
     "$id": 7645,
     "$reviewed": {
       "ar-EG": "5e7bcd9a",
@@ -2044,9 +2133,9 @@
     "fr-FR": "La mise à niveau de la base de données a échoué",
     "ko-KR": "데이터베이스 업그레이드 실패",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(9074-9085)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9448-9459)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9479-9490)"
+      "src/electron/runtime-services/database/database-service/migration.ts(9156-9167)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9530-9541)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9561-9572)"
     ],
     "$id": 7647,
     "$reviewed": {
@@ -2071,7 +2160,7 @@
     "de-DE": "Neustart",
     "fr-FR": "Redémarrage",
     "ko-KR": "다시 시작",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9535-9543)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9617-9625)"],
     "$id": 7648,
     "$reviewed": {
       "ar-EG": "54ae0cbd",
@@ -2096,8 +2185,8 @@
     "fr-FR": "Quitter l'application",
     "ko-KR": "애플리케이션 종료",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(10928-10936)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9546-9554)"
+      "src/electron/runtime-services/database/database-service/migration.ts(11010-11018)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9628-9636)"
     ],
     "$id": 7649,
     "$reviewed": {
@@ -2123,8 +2212,8 @@
     "fr-FR": "La version de la base de données est incompatible",
     "ko-KR": "데이터베이스 버전이 호환되지 않습니다",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(10498-10510)",
-      "src/electron/runtime-services/database/database-service/migration.ts(10839-10851)"
+      "src/electron/runtime-services/database/database-service/migration.ts(10580-10592)",
+      "src/electron/runtime-services/database/database-service/migration.ts(10921-10933)"
     ],
     "$id": 7651,
     "$reviewed": {
@@ -2149,7 +2238,7 @@
     "de-DE": "Die Datenbankversion ist zu alt",
     "fr-FR": "La version de la base de données est trop ancienne",
     "ko-KR": "데이터베이스 버전이 너무 오래되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10871-10882)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10953-10964)"],
     "$id": 7652,
     "$reviewed": {
       "ar-EG": "3fd824d7",
@@ -2226,7 +2315,7 @@
     "fr-FR": "Aucun fichier de modèle intégré disponible trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 내장 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1686-1715)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1708-1737)"
     ],
     "$id": 37462,
     "$reviewed": {
@@ -2252,7 +2341,7 @@
     "fr-FR": "Aucun fichier de modèle de langue disponible n'a été trouvé, veuillez vérifier ou télécharger dans la gestion des modèles",
     "ko-KR": "사용 가능한 언어 모델 파일이 없습니다. 모델 관리에서 확인하거나 다운로드하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1730-1759)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(1752-1781)"
     ],
     "$id": 37463,
     "$reviewed": {
@@ -2278,7 +2367,7 @@
     "fr-FR": "Aucun moteur d'IA local disponible détecté, veuillez l'installer dans la gestion des modèles",
     "ko-KR": "사용 가능한 로컬 AI 엔진이 감지되지 않습니다. 모델 관리에 설치하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2150-2179)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2172-2201)"
     ],
     "$id": 37464,
     "$reviewed": {
@@ -2304,7 +2393,7 @@
     "fr-FR": "Le moteur d'IA local n'a pas pu démarrer. Veuillez réessayer plus tard ou consulter le journal.",
     "ko-KR": "로컬 AI 엔진을 시작하지 못했습니다. 나중에 다시 시도하거나 로그를 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2314-2341)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(2336-2363)"
     ],
     "$id": 37465,
     "$reviewed": {
@@ -2330,7 +2419,7 @@
     "fr-FR": "Impossible de se connecter au service du moteur d'IA local. Veuillez vérifier si le moteur fonctionne correctement.",
     "ko-KR": "로컬 AI 엔진 서비스에 연결할 수 없습니다. 엔진이 제대로 실행되고 있는지 확인하세요.",
     "$files": [
-      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(45121-45152)"
+      "src/electron/runtime-services/engine-bridge/engine-bridge-service/engine-bridge-lifecycle.ts(46441-46472)"
     ],
     "$id": 37466,
     "$reviewed": {
@@ -2444,53 +2533,5 @@
       "pt-PT": "49aefe6a",
       "ru-RU": "7c6107c8"
     }
-  },
-  "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
-    "en-US": "Your current network and time zone are better suited for the International Edition. If you downloaded the wrong installer, you can switch to an International Edition account above to sign in.",
-    "ja-JP": "現在のネットワークとタイムゾーンは国際版に適しています。誤ったインストーラーをダウンロードした場合は、上部から直接国際版アカウントに切り替えてログインできます。",
-    "ko-KR": "현재 네트워크와 시간대는 글로벌 버전에 더 적합합니다. 잘못된 설치 프로그램을 다운로드한 경우 위에서 바로 글로벌 버전 계정으로 전환하여 로그인할 수 있습니다.",
-    "fr-FR": "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition internationale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte international ci-dessus pour vous connecter.",
-    "de-DE": "Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die internationale Version. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem internationalen Konto wechseln und sich anmelden.",
-    "es-ES": "Tu red y zona horaria actuales son más adecuadas para la edición internacional. Si descargaste el instalador equivocado, puedes cambiar directamente a una cuenta de la edición internacional arriba para iniciar sesión.",
-    "ru-RU": "Ваша текущая сеть и часовой пояс лучше подходят для международной версии. Если вы скачали не тот установщик, вы можете переключиться выше на аккаунт международной версии для входа.",
-    "pt-PT": "A sua rede e o seu fuso horário atuais são mais adequados para a edição internacional. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da edição internacional para iniciar sessão.",
-    "ar-EG": "تناسب شبكتك الحالية ومنطقتك الزمنية الإصدار الدولي بشكل أفضل. إذا قمت بتنزيل ملف التثبيت الخطأ، يمكنك التبديل مباشرةً أعلاه إلى حساب الإصدار الدولي لتسجيل الدخول.",
-    "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx"]
-  },
-  "检测到您当前网络与时区更适合使用中国大陆版。若下载错了安装包，可直接在上方切换至中国大陆版账号登录。": {
-    "en-US": "Your current network and time zone are better suited for the Mainland China Edition. If you downloaded the wrong installer, you can switch to a Mainland China Edition account above to sign in.",
-    "ja-JP": "現在のネットワークとタイムゾーンは中国本土版に適しています。誤ったインストーラーをダウンロードした場合は、上部から直接中国本土版アカウントに切り替えてログインできます。",
-    "ko-KR": "현재 네트워크와 시간대는 중국 본토 버전에 더 적합합니다. 잘못된 설치 프로그램을 다운로드한 경우 위에서 바로 중국 본토 버전 계정으로 전환하여 로그인할 수 있습니다.",
-    "fr-FR": "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition Chine continentale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte Chine continentale ci-dessus pour vous connecter.",
-    "de-DE": "Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die Version für Festlandchina. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem Konto für Festlandchina wechseln und sich anmelden.",
-    "es-ES": "Tu red y zona horaria actuales son más adecuadas para la edición de China continental. Si descargaste el instalador equivocado, puedes cambiar directamente a una cuenta de China continental arriba para iniciar sesión.",
-    "ru-RU": "Ваша текущая сеть и часовой пояс лучше подходят для версии для материкового Китая. Если вы скачали не тот установщик, вы можете переключиться выше на аккаунт версии для материкового Китая для входа.",
-    "pt-PT": "A sua rede e o seu fuso horário atuais são mais adequados para a edição da China Continental. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da China Continental para iniciar sessão.",
-    "ar-EG": "تناسب شبكتك الحالية ومنطقتك الزمنية إصدار البر الرئيسي للصين بشكل أفضل. إذا قمت بتنزيل ملف التثبيت الخطأ، يمكنك التبديل مباشرةً أعلاه إلى حساب إصدار البر الرئيسي للصين لتسجيل الدخول.",
-    "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx"]
-  },
-  "检测到当前网络环境与当前版本区域不一致，您可在上方切换版本后再登录。": {
-    "en-US": "Your current network environment does not match this edition's region. You can switch editions above before signing in.",
-    "ja-JP": "現在のネットワーク環境はこのエディションの地域と一致していません。ログイン前に上部でエディションを切り替えることができます。",
-    "ko-KR": "현재 네트워크 환경이 이 버전의 지역과 일치하지 않습니다. 로그인하기 전에 위에서 버전을 전환할 수 있습니다.",
-    "fr-FR": "Votre environnement réseau actuel ne correspond pas à la région de cette édition. Vous pouvez changer d'édition ci-dessus avant de vous connecter.",
-    "de-DE": "Ihre aktuelle Netzwerkumgebung stimmt nicht mit der Region dieser Version überein. Sie können oben die Version wechseln, bevor Sie sich anmelden.",
-    "es-ES": "Tu entorno de red actual no coincide con la región de esta edición. Puedes cambiar de edición arriba antes de iniciar sesión.",
-    "ru-RU": "Текущая сетевая среда не соответствует региону этой версии. Вы можете переключить версию выше перед входом.",
-    "pt-PT": "O seu ambiente de rede atual não corresponde à região desta edição. Pode mudar de edição acima antes de iniciar sessão.",
-    "ar-EG": "لا تتطابق بيئة شبكتك الحالية مع منطقة هذا الإصدار. يمكنك تبديل الإصدار أعلاه قبل تسجيل الدخول.",
-    "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx"]
-  },
-  "区域切换校验失败，请重试": {
-    "en-US": "Region switch verification failed. Please try again.",
-    "ja-JP": "地域切り替えの検証に失敗しました。もう一度お試しください。",
-    "ko-KR": "지역 전환 확인에 실패했습니다. 다시 시도해 주세요.",
-    "fr-FR": "Échec de la vérification du changement de région. Veuillez réessayer.",
-    "de-DE": "Überprüfung des Regionswechsels fehlgeschlagen. Bitte versuchen Sie es erneut.",
-    "es-ES": "Error al verificar el cambio de región. Inténtalo de nuevo.",
-    "ru-RU": "Не удалось проверить переключение региона. Повторите попытку.",
-    "pt-PT": "Falha na verificação da mudança de região. Tente novamente.",
-    "ar-EG": "فشل التحقق من تبديل المنطقة. يُرجى المحاولة مرة أخرى.",
-    "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx"]
   }
 }

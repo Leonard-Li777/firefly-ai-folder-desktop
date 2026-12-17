@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { deriveOffloadMode } from '@firefly/shared'
+import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import type { EngineBridgeSnapshotUI } from '@/renderer/stores/engine-store'
 
@@ -19,7 +20,7 @@ export const FooterOffloadHintBadge: React.FC<FooterOffloadHintBadgeProps> = ({
   isLocalMode,
   engineSnapshot
 }) => {
-  const { t } = useVoerkaI18n()
+  const { t, activeLanguage } = useVoerkaI18n(i18nScope)
 
   const hint = useMemo(() => {
     if (!isLocalMode || !engineSnapshot) {
@@ -52,7 +53,7 @@ export const FooterOffloadHintBadge: React.FC<FooterOffloadHintBadgeProps> = ({
       }
     }
     return null
-  }, [isLocalMode, engineSnapshot, t])
+  }, [isLocalMode, engineSnapshot, activeLanguage])
 
   if (!hint) {
     return null

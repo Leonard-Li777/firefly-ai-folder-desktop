@@ -181,7 +181,7 @@
     "de-DE": "Der öffentliche Schlüssel des Systems ist nicht konfiguriert",
     "fr-FR": "La clé publique du système n'est pas configurée",
     "ko-KR": "시스템에 공개 키가 구성되지 않았습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(20800-20811)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(20817-20828)"],
     "$id": 11064,
     "$reviewed": {
       "ar-EG": "de2541b2",
@@ -205,7 +205,7 @@
     "de-DE": "Der Autorisierungscode gilt nicht für die aktuelle Maschine",
     "fr-FR": "Le code d'autorisation ne s'applique pas à la machine actuelle",
     "ko-KR": "인증 코드는 현재 기기에 적용되지 않습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(21197-21213)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(21214-21230)"],
     "$id": 11065,
     "$reviewed": {
       "ar-EG": "5321343e",
@@ -230,8 +230,8 @@
     "fr-FR": "Le code d'autorisation a expiré",
     "ko-KR": "인증 코드가 만료되었습니다",
     "$files": [
-      "src/electron/runtime-services/system/license-service.ts(21685-21696)",
-      "src/electron/runtime-services/system/license-service.ts(21899-21910)"
+      "src/electron/runtime-services/system/license-service.ts(21702-21713)",
+      "src/electron/runtime-services/system/license-service.ts(21916-21927)"
     ],
     "$id": 11066,
     "$reviewed": {
@@ -256,7 +256,7 @@
     "de-DE": "Lizenzautorisierung konnte nicht gespeichert werden",
     "fr-FR": "Échec de l'enregistrement de l'autorisation de licence",
     "ko-KR": "라이선스 인증 정보 저장에 실패했습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(24908-24918)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(24925-24935)"],
     "$id": 11067,
     "$reviewed": {
       "ar-EG": "1959463c",

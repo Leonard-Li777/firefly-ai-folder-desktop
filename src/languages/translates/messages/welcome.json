@@ -9,7 +9,7 @@
     "de-DE": "Willkommen - Erste Einrichtung",
     "fr-FR": "Bienvenue - Configuration initiale",
     "ko-KR": "어서오세요 - 초기 설정",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(1943-1958)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3255-3270)"],
     "$id": 4599,
     "$reviewed": {
       "ar-EG": "e3411c36",
@@ -33,7 +33,7 @@
     "de-DE": "Bitte wählen Sie Ihre bevorzugte Sprache, um fortzufahren",
     "fr-FR": "Veuillez sélectionner la langue de votre choix pour continuer",
     "ko-KR": "계속 진행하기 위해 사용자 선호 언어를 선택하십시오.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(1977-1993)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3289-3305)"],
     "$id": 4600,
     "$reviewed": {
       "ar-EG": "1d370c48",
@@ -57,7 +57,7 @@
     "de-DE": "Weiter",
     "fr-FR": "Continuer",
     "ko-KR": "계속",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(2288-2294)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(3600-3606)"],
     "$id": 4583,
     "$reviewed": {
       "ar-EG": "b1f6bc26",
@@ -81,7 +81,7 @@
     "de-DE": "Sprachauswahl",
     "fr-FR": "Sélection de la langue",
     "ko-KR": "언어 선택",
-    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(2739-2747)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(4051-4059)"],
     "$id": 4595,
     "$reviewed": {
       "ar-EG": "dea32dc1",
