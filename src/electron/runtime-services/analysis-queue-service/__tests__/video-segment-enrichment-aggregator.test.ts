@@ -686,7 +686,7 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
       .get(fpCross) as { raw_smart_name: string; description: string }
 
     // 英文 input.language 下 backfillDescription 必须输出英文口径而非中文硬编码
-    expect(row.description).toMatch(/^Video scenes include: /)
+    expect(row.description).toMatch(/^Video visuals include: /)
     expect(row.description).not.toContain('视频画面包含')
     // 跨源合并后经多跳父链补全，祖父 A 已被孙子叶 C 剪除（即使 A 的置信度 0.95 高于 C 的 0.88 且 B 缺席）
     expect(row.description).not.toContain(rootEnName)
@@ -694,4 +694,178 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
     expect(row.raw_smart_name).toContain(leafEnName)
     expect(row.raw_smart_name).not.toContain(rootEnName)
   })
+
+  it.each([
+    {
+      language: 'ja-JP',
+      tag1: '旅行',
+      tag2: 'グルメ',
+      baseDesc: '冒頭は海辺の散歩シーン',
+      backfillPrefix: '動画の映像内容：',
+      incrementalPrefix: '後続シーンの補足映像：',
+      expectCjkSep: true,
+      forbidHanzi: false
+    },
+    {
+      language: 'ko-KR',
+      tag1: '여행',
+      tag2: '음식',
+      baseDesc: '오프닝은 해변 산책 장면입니다',
+      backfillPrefix: '동영상 화면 포함 내용: ',
+      incrementalPrefix: '후속 구간 추가 장면: ',
+      expectCjkSep: false,
+      forbidHanzi: true
+    },
+    {
+      language: 'fr-FR',
+      tag1: 'Voyage',
+      tag2: 'Cuisine',
+      baseDesc: 'Ouverture sur une promenade au bord de mer',
+      backfillPrefix: 'Les images de la vidéo incluent : ',
+      incrementalPrefix: 'Scènes vidéo supplémentaires : ',
+      expectCjkSep: false,
+      forbidHanzi: true
+    },
+    {
+      language: 'it-IT',
+      tag1: 'Travel',
+      tag2: 'Food',
+      baseDesc: 'Opening scene on the beach',
+      backfillPrefix: 'Video visuals include: ',
+      incrementalPrefix: 'Additional video scenes: ',
+      expectCjkSep: false,
+      forbidHanzi: true
+    }
+  ])(
+    'P1-1: 10 语静态词典分发 ($language) — Backfill 与增量摘要无汉字/中文顿号泄漏',
+    async ({
+      language,
+      tag1,
+      tag2,
+      baseDesc,
+      backfillPrefix,
+      incrementalPrefix,
+      expectCjkSep,
+      forbidHanzi
+    }) => {
+      const travelCode = concept('旅行')
+      const foodCode = concept('美食')
+      const insertAlias = db.prepare(
+        `INSERT OR IGNORE INTO tag_aliases (locale, tag_code, lemma, is_canonical) VALUES (?, ?, ?, 1)`
+      )
+      const aliasLocales =
+        language === 'it-IT' ? ['it-IT', 'it', 'en-US', 'en'] : [language, language.split('-')[0]]
+      for (const loc of aliasLocales) {
+        insertAlias.run(loc, travelCode, tag1)
+        insertAlias.run(loc, foodCode, tag2)
+      }
+
+      // 1) Backfill 摘要场景（空描述 + 哈希占位名）
+      const fpBackfill = `fp_i18n_backfill_${language}`
+      db.prepare(
+        `INSERT INTO files (
+           file_fingerprint, smart_name, raw_smart_name, smart_name_source,
+           description, size, extension, file_group, pinyin_state
+         ) VALUES (?, 'a1b2c3d4e5f67890.mp4', NULL, NULL, '', 204800, '.mp4', 'video', 1)`
+      ).run(fpBackfill)
+      db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+        fpBackfill,
+        JSON.stringify({ perception: {} })
+      )
+      db.prepare(
+        `INSERT INTO file_video_segments (
+           id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+         ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000)`
+      ).run(`${fpBackfill}:0`, fpBackfill)
+      db.prepare(
+        `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+         VALUES (?, 0, 0, 10, ?)`
+      ).run(
+        fpBackfill,
+        JSON.stringify({
+          degenerate_blank: false,
+          visual_tags: [
+            { code: travelCode, confidence: 0.92 },
+            { code: foodCode, confidence: 0.85 }
+          ]
+        })
+      )
+
+      const backfillRes = await aggregateVideoSegmentEnrichmentAfterCompletion({
+        db,
+        fileFingerprint: fpBackfill,
+        segmentIndex: 0,
+        effectiveLimitSec: 300,
+        language,
+        perception: undefined
+      })
+      expect(backfillRes.smartNameBackfilled).toBe(true)
+      expect(backfillRes.descriptionEnriched).toBe(true)
+
+      const backfillRow = db
+        .prepare('SELECT description FROM files WHERE file_fingerprint = ?')
+        .get(fpBackfill) as { description: string }
+      const expectedTagSep = expectCjkSep ? '、' : ', '
+      expect(backfillRow.description).toBe(`${backfillPrefix}${tag1}${expectedTagSep}${tag2}`)
+      expect(backfillRow.description).not.toContain('视频画面包含')
+      if (!expectCjkSep) {
+        expect(backfillRow.description).not.toContain('、')
+      }
+      if (forbidHanzi) {
+        expect(backfillRow.description).not.toMatch(/[\u4e00-\u9fff]/)
+      }
+
+      // 2) 增量摘要场景（已有描述 + 多切片收口）
+      const fpInc = `fp_i18n_inc_${language}`
+      seedVideo(db, {
+        fileFingerprint: fpInc,
+        smartName: 'ExistingTitle.mp4',
+        description: baseDesc,
+        segments: [
+          { segmentIndex: 0, status: 'completed', startPtsSec: 0, endPtsSec: 300 },
+          { segmentIndex: 1, status: 'completed', startPtsSec: 300, endPtsSec: 600 }
+        ]
+      })
+
+      const incRes = await aggregateVideoSegmentEnrichmentAfterCompletion({
+        db,
+        fileFingerprint: fpInc,
+        segmentIndex: 1,
+        effectiveLimitSec: 600,
+        language,
+        perception: {
+          file_path: 'D:\\demo.mp4',
+          mime_type: 'video/mp4',
+          file_size: 204800,
+          markdown_content: '',
+          metadata: {},
+          is_corrupted: false,
+          audio_events: [],
+          visual_tags: [
+            { code: travelCode, name: tag1, confidence: 0.91 },
+            { code: foodCode, name: tag2, confidence: 0.84 }
+          ],
+          keywords: []
+        }
+      })
+      expect(incRes.allTargetSegmentsCompleted).toBe(true)
+      expect(incRes.descriptionEnriched).toBe(true)
+
+      const incRow = db
+        .prepare('SELECT description FROM files WHERE file_fingerprint = ?')
+        .get(fpInc) as { description: string }
+      const expectedJoiner = expectCjkSep ? '；' : '; '
+      expect(incRow.description).toBe(
+        `${baseDesc}${expectedJoiner}${incrementalPrefix}${tag1}${expectedTagSep}${tag2}`
+      )
+      expect(incRow.description).not.toContain('后续片段补充画面')
+      if (!expectCjkSep) {
+        expect(incRow.description).not.toContain('、')
+        expect(incRow.description).not.toContain('；')
+      }
+      if (forbidHanzi) {
+        expect(incRow.description).not.toMatch(/[\u4e00-\u9fff]/)
+      }
+    }
+  )
 })

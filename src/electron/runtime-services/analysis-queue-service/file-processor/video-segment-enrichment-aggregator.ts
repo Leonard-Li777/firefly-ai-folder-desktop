@@ -15,6 +15,10 @@ import {
   type NormalizedPipelineTagInput,
   type PipelineTagInput
 } from '@firefly/core-engine'
+import {
+  createStaticLocaleTranslator,
+  type StaticLocaleTranslator
+} from '@app/languages/static-locale'
 import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
 import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
 import {
@@ -172,7 +176,7 @@ function extractSegmentSignal(
 function buildIncrementalDescription(
   existingDescription: string | null | undefined,
   highlightTerms: string[],
-  language: string
+  localeTranslator: StaticLocaleTranslator
 ): string | null {
   const base = (existingDescription || '').trim()
   const lowerBase = base.toLowerCase()
@@ -183,17 +187,17 @@ function buildIncrementalDescription(
   if (unseenTerms.length === 0) return null
 
   const picked = unseenTerms.slice(0, MAX_DESCRIPTION_ENRICH_TAGS)
-  const isEnglish = language.toLowerCase().startsWith('en')
-  const separator = isEnglish ? ', ' : '、'
-  const supplement = isEnglish
-    ? `Additional video scenes: ${picked.join(separator)}`
-    : `后续片段补充画面：${picked.join(separator)}`
+  const useCjkPunctuation = /^(zh|ja)/i.test(localeTranslator.locale)
+  const separator = useCjkPunctuation ? '、' : ', '
+  const supplement = localeTranslator.t('后续片段补充画面：{tags}', {
+    tags: picked.join(separator)
+  })
 
   if (!base) {
     return supplement.slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
   }
 
-  const joiner = isEnglish ? '; ' : '；'
+  const joiner = useCjkPunctuation ? '；' : '; '
   const merged = `${base}${joiner}${supplement}`
   return merged.length <= MAX_DESCRIPTION_TOTAL_LENGTH
     ? merged
@@ -342,6 +346,13 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
   let descriptionEnriched = false
   let smartNameBackfilled = false
   let optimisticLockConflicted = false
+  let cachedLocaleTranslator: StaticLocaleTranslator | null = null
+  const getLocaleTranslator = async (): Promise<StaticLocaleTranslator> => {
+    if (!cachedLocaleTranslator) {
+      cachedLocaleTranslator = await createStaticLocaleTranslator(language)
+    }
+    return cachedLocaleTranslator
+  }
 
   // §3.2.4 Backfill 确定性无名补位（双列主权 + 占位名守卫 + 单语句对称乐观锁）
   if (allTargetSegmentsTerminal) {
@@ -501,13 +512,14 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
             dotExt && !coreName.toLowerCase().endsWith(dotExt.toLowerCase())
               ? `${coreName}${dotExt}`
               : coreName
-          const isEnglish = language.toLowerCase().startsWith('en')
+          const localeTranslator = await getLocaleTranslator()
+          const useCjkPunctuation = /^(zh|ja)/i.test(localeTranslator.locale)
           const summaryTags = displayNames
             .slice(0, MAX_DESCRIPTION_ENRICH_TAGS)
-            .join(isEnglish ? ', ' : '、')
-          const backfillDescription = (
-            isEnglish ? `Video scenes include: ${summaryTags}` : `视频画面包含：${summaryTags}`
-          ).slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
+            .join(useCjkPunctuation ? '、' : ', ')
+          const backfillDescription = localeTranslator
+            .t('视频画面包含：{tags}', { tags: summaryTags })
+            .slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
 
           try {
             const updRes = db
@@ -751,7 +763,12 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
       !optimisticLockConflicted &&
       highlightTerms.length > 0
     ) {
-      const nextDesc = buildIncrementalDescription(fileRow.description, highlightTerms, language)
+      const localeTranslator = await getLocaleTranslator()
+      const nextDesc = buildIncrementalDescription(
+        fileRow.description,
+        highlightTerms,
+        localeTranslator
+      )
       if (nextDesc && nextDesc !== (fileRow.description || '').trim()) {
         try {
           db.prepare(

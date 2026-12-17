@@ -14789,6 +14789,7 @@ export default {
   '41148': 'High-frequency visual tags',
   '41149': 'Key segments',
   '41150': 'Video visuals include: {tags}',
+  '41151': 'Additional video scenes: {tags}',
   '54185': 'Application preparation is taking longer than expected',
   '54186': 'Application initialization failed',
   '54187':

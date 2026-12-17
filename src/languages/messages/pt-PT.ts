@@ -14971,6 +14971,7 @@ export default {
   '41148': 'Etiquetas visuais frequentes',
   '41149': 'Segmentos-chave',
   '41150': 'As cenas do vídeo incluem: {tags}',
+  '41151': 'Cenas adicionais do vídeo: {tags}',
   '54185': 'A preparação da aplicação está a demorar mais tempo do que o habitual',
   '54186': 'Falha ao inicializar a aplicação',
   '54187':

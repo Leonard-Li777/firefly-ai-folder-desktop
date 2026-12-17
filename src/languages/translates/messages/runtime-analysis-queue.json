@@ -820,6 +820,21 @@
     ],
     "$id": 41150
   },
+  "后续片段补充画面：{tags}": {
+    "en-US": "Additional video scenes: {tags}",
+    "es-ES": "Escenas adicionales del vídeo: {tags}",
+    "ar-EG": "مشاهد فيديو إضافية: {tags}",
+    "pt-PT": "Cenas adicionais do vídeo: {tags}",
+    "ru-RU": "Дополнительные кадры видео: {tags}",
+    "ja-JP": "後続シーンの補足映像：{tags}",
+    "de-DE": "Zusätzliche Videoszenen: {tags}",
+    "fr-FR": "Scènes vidéo supplémentaires : {tags}",
+    "ko-KR": "후속 구간 추가 장면: {tags}",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-enrichment-aggregator.ts"
+    ],
+    "$id": 41151
+  },
   "需要更新软件版本后才能继续自动识别视频画面标签": {
     "en-US": "Please update the app to continue automatically recognizing video visual tags",
     "es-ES": "Actualice la aplicación para seguir reconociendo automáticamente las etiquetas visuales del vídeo",
