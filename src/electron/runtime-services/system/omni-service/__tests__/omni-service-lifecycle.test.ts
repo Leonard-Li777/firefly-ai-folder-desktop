@@ -1343,6 +1343,23 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     expect(await svc2.ensureRunning()).toBe(false)
     expect(mockSpawn).not.toHaveBeenCalled()
 
+    // 2b. #267：ensureRunning() 入口前置早退（shutdownLatched / externalStopCount > 0）
+    // 即便 isIntentionalStopping 为 false 且存在在途 restartPromise / isReady=true，也必须在入口立即返回 false，不触达后续流程
+    const svc2b = resetOmniSingleton()
+    const isReadySpy2b = vi.spyOn(svc2b, 'isReady').mockReturnValue(true)
+    const startSpy2b = vi.spyOn(svc2b, 'start').mockResolvedValue(true)
+    ;(svc2b as any).isIntentionalStopping = false
+    ;(svc2b as any).restartPromise = Promise.resolve(true)
+    ;(svc2b as any).shutdownLatched = true
+    expect(await svc2b.ensureRunning()).toBe(false)
+    expect(isReadySpy2b).not.toHaveBeenCalled()
+    expect(startSpy2b).not.toHaveBeenCalled()
+    ;(svc2b as any).shutdownLatched = false
+    ;(svc2b as any).externalStopCount = 1
+    expect(await svc2b.ensureRunning()).toBe(false)
+    expect(isReadySpy2b).not.toHaveBeenCalled()
+    expect(startSpy2b).not.toHaveBeenCalled()
+
     // 3. 外部 stop() 已 settle，但旧注定取消 task 尚未退出时到达的新 restart() 等待旧 task 退出后独立执行
     const svc3 = resetOmniSingleton()
     vi.spyOn(svc3, 'waitForPortReleased').mockResolvedValue(true)

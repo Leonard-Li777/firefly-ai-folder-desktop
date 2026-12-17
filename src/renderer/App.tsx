@@ -1885,10 +1885,17 @@ const App: React.FC = () => {
             data-testid="startup-gate-hydration-mask"
             className="fixed inset-0 z-[10060] flex items-center justify-center bg-background/85 backdrop-blur-xs"
           >
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-5 shadow-lg">
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-6 py-5 shadow-lg">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
               <p className="text-sm font-medium text-foreground">
                 {t('正在准备应用环境，请稍候...')}
+              </p>
+              <p
+                data-testid="startup-gate-engine-starting-hint"
+                aria-hidden={regionState.startupPhase !== 'running'}
+                className="min-h-4 text-xs text-muted-foreground"
+              >
+                {regionState.startupPhase === 'running' ? t('AI 引擎启动中...') : null}
               </p>
             </div>
           </div>

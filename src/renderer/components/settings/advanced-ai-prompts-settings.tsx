@@ -37,6 +37,8 @@ export interface AdvancedAIPromptsSettingsProps {
   resolvedFields?: Record<string, ResolvedTriStateField>
   /** 当前工作目录是否绑定了工作流 */
   hasBoundWorkflow?: boolean
+  /** 主进程运行态生成式引擎是否实际可用（优先消费此值，与顶栏/基础引擎/配置审计保持单一事实源） */
+  isGenerativeAiEnabled?: boolean
   /** 当前 Tab 是否处于可见激活态 */
   isActive?: boolean
   /** 从「配置审计」跳转定位的高亮字段键 */
@@ -70,6 +72,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
   workspace,
   resolvedFields,
   hasBoundWorkflow = false,
+  isGenerativeAiEnabled,
   isActive = true,
   highlightedFieldKey,
   highlightSeq,
@@ -88,9 +91,13 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
 
   const hasWorkspaceContext = workspace?.id != null
 
-  // 生成式引擎状态与底座模式
+  // 生成式引擎状态与底座模式（优先对齐主进程运行态快照与三态仲裁结果，避免未配置生成式引擎时仅凭静态 AI_SERVICE_MODE 误判为已生效）
   const aiServiceMode = getConfigValue<string>('AI_SERVICE_MODE') ?? 'disabled'
-  const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
+  const isAdvancedAiEnabled =
+    isGenerativeAiEnabled ??
+    (resolvedFields?.qualityScorePrompt?.degradationReason !== 'generative_ai_disabled' &&
+      resolvedFields?.tagGenerationPrompt?.degradationReason !== 'generative_ai_disabled' &&
+      aiServiceMode !== 'disabled')
   const isLightweightCpuMode = aiServiceMode === 'cpu'
   const recommendedSoftLimit = getRecommendedSoftLimit(aiServiceMode)
 

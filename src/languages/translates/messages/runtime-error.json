@@ -251,7 +251,7 @@
     "ko-KR": "그레이스풀 종료",
     "$files": [
       "src/electron/runtime-services/error/auto-recovery-service.ts(4178-4186)",
-      "src/electron/runtime-services/error/error-handling-service.ts(2467-2475)"
+      "src/electron/runtime-services/error/error-handling-service.ts(2555-2563)"
     ],
     "$id": 5516,
     "$reviewed": {
@@ -278,7 +278,7 @@
     "ko-KR": "애플리케이션 그레이스풀 종료",
     "$files": [
       "src/electron/runtime-services/error/auto-recovery-service.ts(4208-4218)",
-      "src/electron/runtime-services/error/error-handling-service.ts(2499-2509)"
+      "src/electron/runtime-services/error/error-handling-service.ts(2588-2598)"
     ],
     "$id": 5517,
     "$reviewed": {
@@ -327,7 +327,7 @@
     "de-DE": "Wiederholungsversuch",
     "fr-FR": "Nouvelle tentative d'opération",
     "ko-KR": "재시도 작업",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1171-1179)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1211-1219)"],
     "$id": 5519,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -351,7 +351,7 @@
     "de-DE": "Fehlgeschlagene Operation erneut versuchen",
     "fr-FR": "Nouvelle tentative des opérations ayant échoué",
     "ko-KR": "실패한 작업 재시도",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1203-1214)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1244-1255)"],
     "$id": 5520,
     "$reviewed": {
       "ar-EG": "9880dd9e",
@@ -375,7 +375,7 @@
     "de-DE": "Cache bereinigen",
     "fr-FR": "Vidage du cache",
     "ko-KR": "캐시 정리",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1582-1590)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1637-1645)"],
     "$id": 5521,
     "$reviewed": {
       "ar-EG": "38a8a03d",
@@ -399,7 +399,7 @@
     "de-DE": "Anwendungscache bereinigen",
     "fr-FR": "Vidage du cache de l'application",
     "ko-KR": "애플리케이션 캐시 정리",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1614-1624)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1670-1680)"],
     "$id": 5522,
     "$reviewed": {
       "ar-EG": "b8b07c43",
@@ -423,7 +423,7 @@
     "de-DE": "Dienst neustarten",
     "fr-FR": "Redémarrage du service",
     "ko-KR": "서비스 재시작",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(1992-2000)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(2062-2070)"],
     "$id": 5523,
     "$reviewed": {
       "ar-EG": "1f501676",
@@ -447,7 +447,7 @@
     "de-DE": "Der Start des Dienstes ist fehlgeschlagen. Es wird darauf gewartet, dass der Benutzer es manuell erneut versucht",
     "fr-FR": "Le service n'a pas pu démarrer, attendant que l'utilisateur réessaye manuellement.",
     "ko-KR": "서비스 시작에 실패했습니다. 사용자가 수동으로 다시 시도하기를 기다리는 중입니다.",
-    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(2024-2043)"],
+    "$files": ["src/electron/runtime-services/error/error-handling-service.ts(2095-2114)"],
     "$id": 11057,
     "$reviewed": {
       "ar-EG": "ea8a702e",
