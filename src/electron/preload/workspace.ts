@@ -1,6 +1,6 @@
 // 由 preload.ts 按领域分片（工单 01 preload IPC 桥拆分）。正文为原 electronAPI 区间逐字节等价搬运、零行为改动、零顶层 key 增删。
 
-import type { WorkspaceDirectory } from '@firefly/types'
+import type { PreviewersChangedEvent, WorkspaceDirectory } from '@firefly/types'
 import { ipcRenderer } from 'electron'
 import { logger } from './shared-context'
 
@@ -22,7 +22,28 @@ export const workspaceApi = {
     mountSession: (sessionId: string, filePath: string): Promise<boolean> =>
       ipcRenderer.invoke('preview:mount-session', sessionId, filePath),
     unmountSession: (sessionId: string): Promise<boolean> =>
-      ipcRenderer.invoke('preview:unmount-session', sessionId)
+      ipcRenderer.invoke('preview:unmount-session', sessionId),
+    getDesignCover: (
+      filePath: string
+    ): Promise<{
+      success: boolean
+      dataUrl?: string
+      bytes?: number
+      mimeType?: string
+      reason?: 'invalid_path' | 'not_found' | 'no_cover' | 'error'
+      error?: string
+    }> => ipcRenderer.invoke('preview:get-design-cover', filePath),
+    getActivePluginPreviewers: (): Promise<PreviewersChangedEvent[]> =>
+      ipcRenderer.invoke('preview:get-active-plugin-previewers'),
+    onPreviewersChanged: (callback: (event: PreviewersChangedEvent) => void): (() => void) => {
+      const listener = (_ipcEvent: Electron.IpcRendererEvent, data: PreviewersChangedEvent) => {
+        callback(data)
+      }
+      ipcRenderer.on('plugin:previewers-changed', listener)
+      return () => {
+        ipcRenderer.removeListener('plugin:previewers-changed', listener)
+      }
+    }
   },
 
   // 用户等级和萤火

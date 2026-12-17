@@ -29,7 +29,7 @@ export interface PluginStaticSnapshot {
 }
 
 export const PLUGIN_STATIC_CSP =
-  "default-src 'none'; script-src ff-preview://plugin 'wasm-unsafe-eval'; style-src ff-preview://plugin 'unsafe-inline'; img-src ff-preview://plugin data: blob:; connect-src 'none'; font-src ff-preview://plugin data:; frame-ancestors 'none'"
+  "default-src 'none'; script-src ff-preview://plugin 'wasm-unsafe-eval'; style-src ff-preview://plugin 'unsafe-inline'; img-src ff-preview://plugin data: blob:; connect-src ff-preview://session ff-preview://plugin blob:; font-src ff-preview://plugin data:; frame-ancestors 'self' ff-app://renderer file: http://localhost:* http://127.0.0.1:*"
 
 export const PLUGIN_STATIC_MIME_WHITELIST: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -200,11 +200,16 @@ export class PreviewResourceService {
       })
     }
 
+    // sandbox="allow-scripts" iframe 发起跨源 fetch / ES Module 时会携带 Origin: null，需放行 '*'
+    // 未携带 Origin 或普通请求保持 'ff-preview://plugin' 以满足既有协议契约
+    const reqOrigin = request.headers.get('origin')
+    const pluginCorsOrigin = reqOrigin === 'null' ? '*' : 'ff-preview://plugin'
+
     if (method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
         headers: {
-          'Access-Control-Allow-Origin': 'ff-preview://plugin',
+          'Access-Control-Allow-Origin': pluginCorsOrigin,
           'Access-Control-Allow-Methods': 'GET, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Accept',
           'X-Content-Type-Options': 'nosniff',
@@ -214,7 +219,10 @@ export class PreviewResourceService {
     }
 
     const normRel = assetRel.replace(/\\/g, '/').replace(/^\/+/, '')
-    if (snapshot.assetWhitelistMap.size > 0 && !snapshot.assetWhitelistMap.has(normRel.toLowerCase())) {
+    if (
+      snapshot.assetWhitelistMap.size > 0 &&
+      !snapshot.assetWhitelistMap.has(normRel.toLowerCase())
+    ) {
       return new Response('Asset Not Whitelisted', {
         status: 403,
         headers: { 'X-Content-Type-Options': 'nosniff' }
@@ -283,7 +291,11 @@ export class PreviewResourceService {
 
       // 再次检查原子快照是否仍在同一启用代际
       const latestSnapshot = this.pluginStaticSnapshots.get(pluginId)
-      if (!latestSnapshot || !latestSnapshot.enabled || latestSnapshot.generation !== snapshot.generation) {
+      if (
+        !latestSnapshot ||
+        !latestSnapshot.enabled ||
+        latestSnapshot.generation !== snapshot.generation
+      ) {
         await handle.close()
         handle = null
         return new Response('Plugin Generation Expired', {
@@ -302,7 +314,7 @@ export class PreviewResourceService {
           'Content-Type': contentType,
           'Content-Length': String(contentBuf.byteLength),
           'X-Content-Type-Options': 'nosniff',
-          'Access-Control-Allow-Origin': 'ff-preview://plugin',
+          'Access-Control-Allow-Origin': pluginCorsOrigin,
           'Content-Security-Policy': PLUGIN_STATIC_CSP,
           'Cache-Control': 'no-store',
           'X-Plugin-Generation': String(snapshot.generation)

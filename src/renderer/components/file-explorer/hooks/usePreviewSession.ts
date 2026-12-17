@@ -186,6 +186,29 @@ export function usePreviewSession(props: UsePreviewSessionProps): UsePreviewSess
     }
   }, [filePath, isPrivate])
 
+  // 当插件预览器列表在水合完成或热启停/更新后变化时，重新解析当前文件的候选栈并回到最高优先级候选者
+  useEffect(() => {
+    return router.onPreviewersChanged(() => {
+      const nextCandidates = router.resolveCandidates(
+        buildContext(generation, 0, abortControllerRef.current.signal)
+      )
+      setCandidates(prev => {
+        const same =
+          prev.length === nextCandidates.length &&
+          prev.every(
+            (c, idx) =>
+              c.id === nextCandidates[idx]?.id &&
+              c.entryHtmlUrl === nextCandidates[idx]?.entryHtmlUrl
+          )
+        if (same) return prev
+        setCursor(0)
+        setHasFailedCurrent(false)
+        setIsLoading(true)
+        return nextCandidates
+      })
+    })
+  }, [router, buildContext, generation])
+
   const onCandidateReady = useCallback(() => {
     setIsLoading(false)
     setHasFailedCurrent(false)

@@ -5,7 +5,7 @@ import { StreamVideoControls } from './StreamVideoControls'
 import { VideoChunkTagTimeline } from './VideoChunkTagTimeline'
 import { toast } from '../common/Toast'
 import { MaterialIcon, cn } from '../../lib/utils'
-import { resolvePreviewExtension } from '../../lib/preview-utils'
+import { DESIGN_COVER_EXTENSIONS, resolvePreviewExtension } from '../../lib/preview-utils'
 import { toSafeFileUrl } from './FileList/components/thumbnail-url-utils'
 import { t } from '@app/languages'
 import {
@@ -42,6 +42,10 @@ import {
   VideoDecodeFallback,
   VideoMultimodalBox
 } from './FilePreview/MediaPreviewSections'
+import { BlendPreviewSection } from './FilePreview/BlendPreviewSection'
+import { DesignCoverPreviewSection } from './FilePreview/DesignCoverPreviewSection'
+import { IdmlPreviewSection } from './FilePreview/IdmlPreviewSection'
+import { EpsPreviewSection } from './FilePreview/EpsPreviewSection'
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
 
@@ -415,8 +419,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     }
   }, [filePath, category])
 
+  const isBlendFile = resolvedExt === 'blend' || resolvedExt === 'blend1'
+  const isDesignCoverFile = DESIGN_COVER_EXTENSIONS.has(resolvedExt)
+
   useEffect(() => {
-    if (category !== FileCategory.UNKNOWN) {
+    if (isBlendFile || isDesignCoverFile || category !== FileCategory.UNKNOWN) {
       setIsTextFile(null)
       return
     }
@@ -424,13 +431,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       ?.getFileAnalysisResult?.(filePath)
       ?.then(result => setIsTextFile(result?.category?.is_text ?? false))
       ?.catch(() => setIsTextFile(false))
-  }, [filePath, category])
+  }, [filePath, category, isBlendFile, isDesignCoverFile])
 
   const isTextCapable =
-    category === FileCategory.TEXT ||
-    category === FileCategory.EBOOK ||
-    category === FileCategory.CODE ||
-    (category === FileCategory.UNKNOWN && isTextFile === true)
+    !isBlendFile &&
+    !isDesignCoverFile &&
+    (category === FileCategory.TEXT ||
+      category === FileCategory.EBOOK ||
+      category === FileCategory.CODE ||
+      (category === FileCategory.UNKNOWN && isTextFile === true))
 
   useEffect(() => {
     if (!isTextCapable) return
@@ -521,6 +530,59 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     const reservedForCard = Math.min(260, Math.max(140, Math.round(containerSize.height * 0.35)))
     return Math.max(80, containerSize.height - reservedForCard - 36)
   }, [containerSize.height, hasSidePanelForMedia])
+
+  if (isBlendFile) {
+    return (
+      <BlendPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (resolvedExt === 'eps') {
+    return (
+      <EpsPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (resolvedExt === 'idml') {
+    return (
+      <IdmlPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (isDesignCoverFile) {
+    return (
+      <DesignCoverPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        extension={resolvedExt}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
 
   if (category === FileCategory.UNKNOWN && isTextFile === null) {
     return (

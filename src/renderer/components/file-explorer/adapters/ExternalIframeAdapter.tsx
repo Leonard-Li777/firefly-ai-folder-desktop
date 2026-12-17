@@ -36,6 +36,8 @@ export const ExternalIframeAdapter: React.FC<ExternalIframeAdapterProps> = ({
 
   const bootTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const heartbeatTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sessionRef = useRef<PreviewSession>(session)
+  sessionRef.current = session
 
   // 确保每次会话生成的凭据随机会话隔离
   useEffect(() => {
@@ -49,24 +51,40 @@ export const ExternalIframeAdapter: React.FC<ExternalIframeAdapterProps> = ({
       const affectsCurrent =
         candidate.id === event.pluginId || candidate.id.startsWith(`${event.pluginId}:`)
       if (!affectsCurrent) return
-      if (event.action === 'disabled' || event.action === 'uninstalled' || event.action === 'updated') {
+      if (
+        event.action === 'disabled' ||
+        event.action === 'uninstalled' ||
+        event.action === 'updated'
+      ) {
         killIframe(true)
-        onError?.(new Error(`PLUGIN_PREVIEWER_${event.action.toUpperCase()}:gen=${event.generation}`))
+        onError?.(
+          new Error(`PLUGIN_PREVIEWER_${event.action.toUpperCase()}:gen=${event.generation}`)
+        )
       }
     })
   }, [candidate.id, onError])
 
-  // 辅助函数：双轨强杀（软注销消息 + 硬卸载 about:blank 强释 WebGL 上下文）
+  // 辅助函数：双轨强杀（清理计时器 + 软注销消息 + 硬卸载 about:blank 强释 WebGL 上下文）
   const killIframe = (immediate: boolean = false) => {
+    if (bootTimerRef.current) {
+      clearTimeout(bootTimerRef.current)
+      bootTimerRef.current = null
+    }
+    if (heartbeatTimerRef.current) {
+      clearTimeout(heartbeatTimerRef.current)
+      heartbeatTimerRef.current = null
+    }
+
     const targetIframe = iframeRef.current
     if (!targetIframe) return
 
+    const latestSession = sessionRef.current
     try {
       targetIframe.contentWindow?.postMessage(
         {
-          sessionId: session.sessionId,
-          requestId: session.requestId,
-          generation: session.generation,
+          sessionId: latestSession.sessionId,
+          requestId: latestSession.requestId,
+          generation: latestSession.generation,
           channelSecret: channelSecretRef.current,
           type: 'PREVIEW_DISPOSE'
         },
@@ -219,7 +237,7 @@ export const ExternalIframeAdapter: React.FC<ExternalIframeAdapterProps> = ({
         src={entryUrl}
         sandbox="allow-scripts"
         {...({
-          csp: "default-src 'self' 'unsafe-inline' blob:; connect-src 'self' blob:; object-src 'none';"
+          csp: "default-src 'none'; script-src ff-preview://plugin 'wasm-unsafe-eval'; style-src ff-preview://plugin 'unsafe-inline'; img-src ff-preview://plugin data: blob:; connect-src ff-preview://session ff-preview://plugin blob:; font-src ff-preview://plugin data:; object-src 'none';"
         } as any)}
         className="w-full h-full border-none"
         title={candidate.name}

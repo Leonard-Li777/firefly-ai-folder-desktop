@@ -229,6 +229,16 @@ export function registerModularResourceIpcHandlers(
           },
           options
         )
+        if (res?.install_state === 'active') {
+          const { syncPluginPreviewersFromDir } = await import('../preview/plugin-previewer-bridge')
+          const rootDir = res.install_path || path.join(service.getPluginsRootDir(), moduleId)
+          syncPluginPreviewersFromDir({
+            pluginId: moduleId,
+            action: 'updated',
+            rootDir,
+            isOfficialCertified: res.author_code === 'official'
+          })
+        }
         return res
       } catch (err: any) {
         logger.error(LogCategory.MAIN, `[ModularResourceIPC] install(${moduleId}) 失败:`, err)
@@ -258,8 +268,24 @@ export function registerModularResourceIpcHandlers(
   ipcMain.handle('modular-resource:uninstall', async (_event, moduleId: string) => {
     try {
       await ensureModularResourceDbReady(`uninstall(${moduleId})`)
-      const res = await service.uninstallModule(moduleId)
-      return res
+      // 先吊销静态快照并广播 uninstalled，避免卸载过程中活跃 iframe 继续读取文件或造成 Windows 文件句柄占用
+      const { syncPluginPreviewersFromDir } = await import('../preview/plugin-previewer-bridge')
+      syncPluginPreviewersFromDir({ pluginId: moduleId, action: 'uninstalled' })
+      try {
+        return await service.uninstallModule(moduleId)
+      } catch (uninstallErr) {
+        const current = service.getModule(moduleId)
+        if (current?.install_state === 'active') {
+          const rootDir = current.install_path || path.join(service.getPluginsRootDir(), moduleId)
+          syncPluginPreviewersFromDir({
+            pluginId: moduleId,
+            action: 'enabled',
+            rootDir,
+            isOfficialCertified: current.author_code === 'official'
+          })
+        }
+        throw uninstallErr
+      }
     } catch (err: any) {
       logger.error(LogCategory.MAIN, `[ModularResourceIPC] uninstall(${moduleId}) 失败:`, err)
       throw err
@@ -281,6 +307,16 @@ export function registerModularResourceIpcHandlers(
       try {
         await ensureModularResourceDbReady(`update-state(${moduleId})`)
         const res = await service.updateModuleState(moduleId, patch)
+        if (typeof patch.active === 'boolean') {
+          const { syncPluginPreviewersFromDir } = await import('../preview/plugin-previewer-bridge')
+          const rootDir = res?.install_path || path.join(service.getPluginsRootDir(), moduleId)
+          syncPluginPreviewersFromDir({
+            pluginId: moduleId,
+            action: patch.active ? 'enabled' : 'disabled',
+            rootDir,
+            isOfficialCertified: res?.author_code === 'official'
+          })
+        }
         return res
       } catch (err: any) {
         logger.error(LogCategory.MAIN, `[ModularResourceIPC] update-state(${moduleId}) 失败:`, err)
@@ -302,7 +338,10 @@ export function registerModularResourceIpcHandlers(
   ipcMain.handle('modular-resource:reconcile', async () => {
     try {
       await ensureModularResourceDbReady('reconcile')
-      return await service.reconcileOnStartup()
+      const res = await service.reconcileOnStartup()
+      const { hydrateActivePluginPreviewers } = await import('../preview/plugin-previewer-bridge')
+      hydrateActivePluginPreviewers(service.listModules(), service.getPluginsRootDir())
+      return res
     } catch (err: any) {
       logger.error(LogCategory.MAIN, '[ModularResourceIPC] reconcile 失败:', err)
       throw err
@@ -444,13 +483,16 @@ export function registerModularResourceIpcHandlers(
           fileName: path.basename(src),
           percentage: 15
         })
-        return await service.importOfflinePackage(src, {
+        const importRes = await service.importOfflinePackage(src, {
           preferredEngineId: payload?.preferredEngineId,
           autoActivateModuleIds: Array.isArray(payload?.autoActivateModuleIds)
             ? payload.autoActivateModuleIds
             : undefined,
           onProgress: broadcastOfflineImportProgress
         })
+        const { hydrateActivePluginPreviewers } = await import('../preview/plugin-previewer-bridge')
+        hydrateActivePluginPreviewers(service.listModules(), service.getPluginsRootDir())
+        return importRes
       } catch (err: any) {
         logger.error(LogCategory.MAIN, '[ModularResourceIPC] import-offline-package 失败:', err)
         const rejection = toOfflineImportRejection(err)
@@ -474,6 +516,16 @@ export function registerModularResourceIpcHandlers(
         return { canceled: false, error: res.error }
       }
       const view = res.module ? service.getModule(res.module.id) : null
+      if (view?.install_state === 'active') {
+        const { syncPluginPreviewersFromDir } = await import('../preview/plugin-previewer-bridge')
+        const rootDir = view.install_path || path.join(service.getPluginsRootDir(), view.id)
+        syncPluginPreviewersFromDir({
+          pluginId: view.id,
+          action: 'updated',
+          rootDir,
+          isOfficialCertified: view.author_code === 'official'
+        })
+      }
       return { canceled: false, module: view }
     } catch (err: any) {
       logger.error(LogCategory.MAIN, '[ModularResourceIPC] pick-and-import-local-plugin 失败:', err)
