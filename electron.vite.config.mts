@@ -5,6 +5,7 @@ import voerkai18nVitePlugin from '@voerkai18n/plugins/vite'
 import obfuscator from 'vite-plugin-javascript-obfuscator'
 import tailwindcss from '@tailwindcss/vite'
 import { cssLogicalRtlPlugin } from './scripts/vite-plugin-css-logical-rtl.mjs'
+import { patchOcctCspPlugin } from './scripts/vite-plugin-patch-occt-csp.mjs'
 import path from 'path'
 import fs from 'fs'
 import { createRequire, builtinModules } from 'module'
@@ -1306,7 +1307,11 @@ export default defineConfig(({ command, mode }) => {
               removeMaps(viewerRoot)
             }
           }
-        }
+        },
+        patchOcctCspPlugin({
+          publicDir: path.resolve(__dirname, 'public'),
+          outViewerDir: path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
+        })
       ].filter(Boolean) as any,
       // 当 NO_MAIN_RESTART=true 时禁用 HMR 热更新
       // 强制 IPv4 地址避免 Windows 下 IPv6 (::1) 绑定权限问题
