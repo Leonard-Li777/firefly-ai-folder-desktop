@@ -61,7 +61,7 @@ export const WEMM_MEDIA_ENHANCE_SLOT_SPECS: readonly WeMMMediaEnhanceSlotSpec[] 
     quantization: 'Q6_K',
     version: '1.0.0',
     catalogVersion: 1,
-    totalBytes: 2_072_321_024
+    totalBytes: 1_625_513_024
   },
   {
     moduleId: 'wemm-stage3-video-2b',
@@ -687,7 +687,9 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
    * 模块态门禁检查：任一 media_enhance 模块处于 downloading | verifying | decompressing | uninstalling | tombstone
    * （含底层下载表的 extracting / pending_delete）时拒绝启动影音深度增强 (§2.2.4)
    */
-  checkMediaEnhanceBusyGateSync(runtimeStates?: Record<string, string>): MediaEnhanceBusyGateResult {
+  checkMediaEnhanceBusyGateSync(
+    runtimeStates?: Record<string, string>
+  ): MediaEnhanceBusyGateResult {
     return checkMediaEnhanceBusyGateSync(this.db, runtimeStates)
   }
 }
@@ -702,9 +704,7 @@ export function checkMediaEnhanceBusyGateSync(
   const busyModules: MediaEnhanceBusyGateResult['busyModules'] = []
 
   const mediaEnhanceRows = db
-    .prepare(
-      `SELECT id, install_state FROM builtin_modules WHERE category = 'media_enhance'`
-    )
+    .prepare(`SELECT id, install_state FROM builtin_modules WHERE category = 'media_enhance'`)
     .all() as Array<{ id: string; install_state: string }>
 
   const mediaEnhanceIdSet = new Set<string>(mediaEnhanceRows.map(r => r.id))
@@ -718,12 +718,11 @@ export function checkMediaEnhanceBusyGateSync(
     }
   }
 
-  const hasDownloadTables =
-    db
-      .prepare(
-        `SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name IN ('module_resource_downloads', 'resource_downloads')`
-      )
-      .get() as { cnt: number }
+  const hasDownloadTables = db
+    .prepare(
+      `SELECT COUNT(*) AS cnt FROM sqlite_master WHERE type = 'table' AND name IN ('module_resource_downloads', 'resource_downloads')`
+    )
+    .get() as { cnt: number }
 
   if (hasDownloadTables.cnt === 2) {
     const downloadRows = db

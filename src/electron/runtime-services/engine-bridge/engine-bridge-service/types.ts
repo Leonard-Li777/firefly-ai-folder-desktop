@@ -1,5 +1,6 @@
 import type { Tier2CircuitState } from '../tier2-circuit-breaker'
 import type { EngineMetricsSnapshot } from '../engine-swapping-coordinator'
+import type { EngineSseWeMMSummary } from './wemm-footer-projection'
 
 /**
  * 引擎状态快照（来自 /api/engine/status，字段以引擎契约为准，宽容解析）
@@ -54,6 +55,8 @@ export interface Tier2EngineStatus {
     ubatch_size?: number
     [key: string]: any
   } | null
+  /** 引擎 SSE 附带的 WeMM 运行态只读摘要（Spec v1.11.1 §3.3） */
+  wemm?: EngineSseWeMMSummary | null
   [key: string]: any
 }
 

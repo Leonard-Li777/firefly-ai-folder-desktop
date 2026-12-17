@@ -3,6 +3,7 @@
  * （class 主体按职责职责块原样搬移；types/constants 已抽至同目录子文件）
  */
 import { ChildProcess } from 'node:child_process'
+import * as crypto from 'node:crypto'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
@@ -43,11 +44,18 @@ import {
   ENGINE_LANGUAGE_PATH,
   ENGINE_MODEL_META_PATH,
   ENGINE_METRICS_PATH,
+  ENGINE_WEMM_PROFILE_PATH,
+  ENGINE_TOKEN_HEADER,
   STATUS_TIMEOUT_MS,
   ENGINE_BIN_DIR_NAME,
   DEV_BINARY_WATCH_INTERVAL_MS
 } from './constants'
 import type { Tier2EngineStatus, EngineBridgeSnapshot, EngineBridgeServiceOptions } from './types'
+import {
+  WemmFooterProjection,
+  type RuntimeSlotFooterPayload,
+  type WemmProfileHydrationInput
+} from './wemm-footer-projection'
 
 export abstract class EngineBridgeBase {
   protected lastSpawnedExePath: string | null = null
@@ -61,6 +69,7 @@ export abstract class EngineBridgeBase {
   public abstract stopSyncForSignal(): void
   public abstract setThinkingMode(enableThinking: boolean): Promise<{ ok: boolean; error?: string }>
   public abstract broadcastStatus(): void
+  protected abstract broadcastRuntimeSlotFooterState(payload: RuntimeSlotFooterPayload): void
   public abstract ensureRunning(options?: {
     force?: boolean
     mode?: 'language' | 'embedding'
@@ -268,6 +277,77 @@ export abstract class EngineBridgeBase {
     (mode: EngineTargetMode, res: EnsureReadyResult) => void
   >()
   readonly circuitBreaker = new Tier2CircuitBreaker()
+  /**
+   * 进程级 32 字节加密随机鉴权令牌（Spec v1.11.1 §2.4）：
+   * 仅驻留主进程内存并经 FIREFLY_ENGINE_TOKEN 环境变量注入子进程，
+   * 严禁写入 CLI argv、日志、EngineBridgeSnapshot 或经 preload/IPC 暴露给渲染层。
+   */
+  protected readonly engineToken: string = crypto.randomBytes(32).toString('hex')
+  /** 单一权威 SSE Footer 运行态投影模块（由 EngineBridgeService 内部持有，零独立单例） */
+  protected readonly wemmFooterProjection: WemmFooterProjection
+
+  /** 仅供主进程内部调用构造 X-Firefly-Engine-Token 请求头 */
+  public getEngineAuthHeaders(): Record<string, string> {
+    return { [ENGINE_TOKEN_HEADER]: this.engineToken }
+  }
+
+  /** Pull 接口：获取当前 WeMM Footer 运行态投影快照 */
+  public getRuntimeSlotFooterState(): RuntimeSlotFooterPayload {
+    return this.wemmFooterProjection.getState()
+  }
+
+  /** 外部休眠通知入口：进入 hibernated 时立即复位 Footer 运行态投影为 idle */
+  public resetWemmProjectionForHibernation(): void {
+    this.wemmFooterProjection.resetToIdle('hibernated')
+  }
+
+  /** 主进程内部请求 GET /api/wemm/profile（自动附带 X-Firefly-Engine-Token） */
+  public async fetchWemmProfile(options?: {
+    timeoutMs?: number
+  }): Promise<{ ok: boolean; status: number; data?: Record<string, any> }> {
+    const timeoutMs = options?.timeoutMs ?? STATUS_TIMEOUT_MS
+    try {
+      const res = await fetch(`${this.baseUrl}${ENGINE_WEMM_PROFILE_PATH}`, {
+        method: 'GET',
+        headers: this.getEngineAuthHeaders(),
+        signal: AbortSignal.timeout(timeoutMs)
+      })
+      if (!res.ok) {
+        return { ok: false, status: res.status }
+      }
+      const data = (await res.json().catch(() => undefined)) as Record<string, any> | undefined
+      return { ok: true, status: res.status, data }
+    } catch {
+      return { ok: false, status: 0 }
+    }
+  }
+
+  /** 供子类在 SSE 断连重连成功后经 /api/wemm/profile 水合投影态 */
+  protected async rehydrateWemmProjectionAfterReconnect(
+    expectedEpoch: number,
+    expectedStopEpoch: number
+  ): Promise<void> {
+    const res = await this.fetchWemmProfile()
+    if (expectedEpoch !== this.connectionEpoch || expectedStopEpoch !== this.stopEpoch) {
+      return
+    }
+    if (res.status === 401) {
+      this.wemmFooterProjection.resetToIdle('unauthorized_401')
+      return
+    }
+    if (res.ok && res.data) {
+      this.wemmFooterProjection.hydrateFromProfile(res.data as WemmProfileHydrationInput)
+      return
+    }
+    // 水合请求失败时立即检查宿主存活，不可达则复位 idle
+    const alive = await this.healthCheck({ recordFailure: false })
+    if (expectedEpoch !== this.connectionEpoch || expectedStopEpoch !== this.stopEpoch) {
+      return
+    }
+    if (!alive) {
+      this.wemmFooterProjection.resetToIdle('health_check_failed')
+    }
+  }
 
   /** 当前是否正处于拉起启动流程中 */
   public isStartingNow(): boolean {
@@ -297,6 +377,11 @@ export abstract class EngineBridgeBase {
 
   protected constructor(options?: EngineBridgeServiceOptions) {
     this.userDataPath = this.resolveUserDataPath(options?.userDataPath)
+    this.wemmFooterProjection = new WemmFooterProjection({
+      onBroadcast: payload => {
+        this.broadcastRuntimeSlotFooterState(payload)
+      }
+    })
     this.discoveryFile = new ServiceDiscoveryFile({
       fileName: 'engine-config.json',
       serviceId: 'firefly-engine-bridge',
@@ -1137,6 +1222,11 @@ export abstract class EngineBridgeBase {
   /** 当前生效的引擎端点基址 */
   protected get baseUrl(): string {
     return `http://127.0.0.1:${this.activePort}`
+  }
+
+  /** 公开获取当前生效的引擎端点基址（供主进程同级模块调用，避免 any 强转访问 protected 属性） */
+  public getBaseUrl(): string {
+    return this.baseUrl
   }
 
   /**

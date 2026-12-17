@@ -31,6 +31,9 @@ import {
   ENGINE_SERVICE_STOP_PATH,
   ENGINE_SWITCH_PATH,
   ENGINE_THINKING_PATH,
+  ENGINE_TOKEN_ENV_KEY,
+  EXTERNAL_HOST_OFFLINE_POLL_TIMEOUT_MS,
+  EXTERNAL_HOST_OFFLINE_POLL_INTERVAL_MS,
   STATUS_TIMEOUT_MS,
   OPEN_UI_TIMEOUT_MS,
   SHUTDOWN_TIMEOUT_MS,
@@ -295,6 +298,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
         APP_ENV: resolvedAppEnv,
         ENGINE_PORT: String(TIER2_ENGINE_PORT),
         FIREFLY_USER_DATA_DIR: this.userDataPath,
+        [ENGINE_TOKEN_ENV_KEY]: this.engineToken,
         ...(activeLanguage ? { FIREFLY_LANGUAGE: activeLanguage } : {}),
         // 宿主生命周期守护：以管道方式提供 stdin（见下方 stdio），桌面端进程一旦消失
         // （正常退出 / 崩溃 / 任务管理器强杀），管道写端由内核关闭，引擎读到 EOF 后
@@ -419,6 +423,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           }
         }
         this.process = null
+        this.wemmFooterProjection.resetToIdle('process_exit')
         this.applyOffline()
         // 宿主已死：在途的启动请求必然失败（连接被拒 / abort），清空在途表避免残留
         // 最长 130s（SERVICE_ACTION_TIMEOUT_MS）挡住新进程拉起后的下一次启动。
@@ -758,8 +763,111 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     // 若引擎是外部复用（非本实例拉起），本就不该由这里强杀。
     // 引擎已请求退出，端口复位到基准值，下次拉起按默认端口协商
     this.activePort = TIER2_ENGINE_PORT
+    this.wemmFooterProjection.resetToIdle('stop')
     this.applyOffline()
     return { ok: true }
+  }
+
+  /**
+   * 外部复用无令牌宿主（managed === false）或 401 分级自愈接管（Spec v1.11.1 §2.4 第 2 条）：
+   * - 冷启动静默对账（explicit === false）：遇 managed === false 或 401 仅记日志跳过，绝不强杀外部宿主；
+   * - 显式触发（explicit === true，安装/卸载/启用）：
+   *   - 若外部宿主正忙（status === 'processing'），返回可重试提示，绝不中断前台对话；
+   *   - 空闲态调用 shutdown()（POST /api/engine/shutdown，严禁调用空操作 stop()）+ 有界轮询确认彻底离线，
+   *     确认离线后再 start() 重新 spawn 并注入 FIREFLY_ENGINE_TOKEN；轮询超时返回可重试提示，绝不强杀外部进程。
+   */
+  public async ensureManagedTokenHost(options: {
+    explicit: boolean
+    forceTakeover?: boolean
+    offlinePollTimeoutMs?: number
+    offlinePollIntervalMs?: number
+  }): Promise<{
+    ok: boolean
+    code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
+    error?: string
+  }> {
+    const isManagedProcessAlive = this.process !== null && !this.process.killed
+    if (isManagedProcessAlive && !options.forceTakeover) {
+      const alive = await this.healthCheck({ recordFailure: false })
+      if (alive) {
+        return { ok: true }
+      }
+    }
+
+    const status = await this.healthCheck({ recordFailure: false })
+    if (!status) {
+      if (!options.explicit) {
+        logger.debug(LogCategory.SYSTEM, '[EngineBridge] 静默对账跳过：本地 AI 引擎未运行')
+        return { ok: false, code: 'unmanaged_skipped' }
+      }
+      const started = await this.start()
+      return started
+        ? { ok: true }
+        : { ok: false, code: 'start_failed', error: '本地 AI 服务启动失败，请稍后重试' }
+    }
+
+    // 宿主在线但非本进程托管（managed === false）或明确收到 401 需要重建令牌绑定
+    const needsTakeover = !isManagedProcessAlive || options.forceTakeover === true
+    if (!needsTakeover) {
+      return { ok: true }
+    }
+
+    if (!options.explicit) {
+      logger.info(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 检测到外部预启引擎宿主或鉴权未同步，冷启动静默对账跳过且不中断外部进程'
+      )
+      return { ok: false, code: 'unmanaged_skipped' }
+    }
+
+    if (status.status === 'processing') {
+      logger.info(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 外部引擎宿主正在处理前台任务，跳过接管重启并提示稍后重试'
+      )
+      return {
+        ok: false,
+        code: 'busy_processing',
+        error: '当前有 AI 任务正在处理中，请完成后再重试'
+      }
+    }
+
+    logger.info(
+      LogCategory.SYSTEM,
+      '[EngineBridge] 显式操作触发外部无令牌宿主空闲接管：发送优雅关闭并轮询确认离线'
+    )
+    await this.shutdown()
+
+    const pollTimeoutMs = options.offlinePollTimeoutMs ?? EXTERNAL_HOST_OFFLINE_POLL_TIMEOUT_MS
+    const pollIntervalMs = options.offlinePollIntervalMs ?? EXTERNAL_HOST_OFFLINE_POLL_INTERVAL_MS
+    const deadline = Date.now() + pollTimeoutMs
+    let offlineConfirmed = false
+
+    while (Date.now() <= deadline) {
+      const probe = await this.healthCheck({ recordFailure: false })
+      if (!probe) {
+        offlineConfirmed = true
+        break
+      }
+      await new Promise<void>(resolve => setTimeout(resolve, pollIntervalMs))
+    }
+
+    if (!offlineConfirmed) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 外部宿主在优雅关闭超时窗口内未离线，取消重启以防强杀外部进程'
+      )
+      return {
+        ok: false,
+        code: 'takeover_timeout',
+        error: '等待旧服务退出超时，请稍后重试'
+      }
+    }
+
+    const started = await this.start()
+    return started
+      ? { ok: true }
+      : { ok: false, code: 'start_failed', error: '重新启动本地 AI 服务失败，请稍后重试' }
   }
 
   /**
@@ -1513,6 +1621,8 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
           LogCategory.SYSTEM,
           `[EngineBridge] 停止 AI 服务失败: ${body.error || res.status}`
         )
+      } else {
+        this.wemmFooterProjection.resetToIdle('stop')
       }
       return { ok, error: ok ? undefined : body.error || `引擎返回 ${res.status}` }
     } catch (err) {

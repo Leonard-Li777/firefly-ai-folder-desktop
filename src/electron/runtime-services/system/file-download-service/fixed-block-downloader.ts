@@ -16,6 +16,7 @@ import {
   assertPartialResponse,
   attachDownloadWatchdogs,
   createMultiSocketHttpTransport,
+  isPrivateOrLoopbackHostForDownload,
   type MultiSocketHttpTransport
 } from './download-watchdog'
 import { renameWithRetry, streamVerifySha256, streamVerifySha512 } from './fs-atomics'
@@ -62,6 +63,8 @@ export async function executeFixedBlockDownload(
     expectedBytes,
     expectedSha256,
     expectedSha512,
+    maxRedirects,
+    httpsOnly,
     maxConcurrency = 4,
     maxInflightBlocks = 4,
     transport,
@@ -69,7 +72,10 @@ export async function executeFixedBlockDownload(
     onProgress
   } = options
 
-  const FIXED_BLOCK_SIZE = 4 * 1024 * 1024 // 4MiB
+  const FIXED_BLOCK_SIZE =
+    typeof options.blockSize === 'number' && options.blockSize >= 1024 * 1024
+      ? options.blockSize
+      : 4 * 1024 * 1024 // 默认 4MiB，大模型可透传 32MiB
   const blockCount = Math.ceil(expectedBytes / FIXED_BLOCK_SIZE)
   const destDir = path.dirname(destPath)
   if (!fs.existsSync(destDir)) {
@@ -138,6 +144,7 @@ export async function executeFixedBlockDownload(
         meta.expectedBytes === expectedBytes &&
         meta.expectedSha256?.toLowerCase() === expectedSha256.toLowerCase() &&
         (meta.expectedSha512 || '') === (expectedSha512 || '') &&
+        (meta.blockSize ?? 4 * 1024 * 1024) === FIXED_BLOCK_SIZE &&
         Array.isArray(meta.completedBlocks)
       ) {
         for (const b of meta.completedBlocks) {
@@ -292,7 +299,9 @@ export async function executeFixedBlockDownload(
       ).every(Boolean)
       if (allDirect) {
         autoMultiSocketTransport = createMultiSocketHttpTransport({
-          maxSockets: Math.max(maxConcurrency, maxInflightBlocks)
+          maxSockets: Math.max(maxConcurrency, maxInflightBlocks),
+          ...(maxRedirects !== undefined ? { maxRedirects } : {}),
+          ...(httpsOnly ? { httpsOnly: true } : {})
         })
       }
     }
@@ -326,12 +335,38 @@ export async function executeFixedBlockDownload(
               'Accept-Encoding': 'identity'
             }
 
+            if (httpsOnly) {
+              let parsedInitial: URL
+              try {
+                parsedInitial = new URL(requestUrl)
+              } catch {
+                const err: any = new Error(`ERR_UNSAFE_REDIRECT: invalid URL ${requestUrl}`)
+                err.errorCode = 'ERR_UNSAFE_REDIRECT'
+                err.nonRetryable = true
+                rejectNet(err)
+                return
+              }
+              if (
+                parsedInitial.protocol !== 'https:' ||
+                isPrivateOrLoopbackHostForDownload(parsedInitial.hostname)
+              ) {
+                const err: any = new Error(`ERR_UNSAFE_REDIRECT: blocked URL ${requestUrl}`)
+                err.errorCode = 'ERR_UNSAFE_REDIRECT'
+                err.nonRetryable = true
+                rejectNet(err)
+                return
+              }
+            }
+
+            const manualNetRedirect =
+              !activeTransport && (maxRedirects !== undefined || Boolean(httpsOnly))
             const req = activeTransport
               ? activeTransport.request({ url: requestUrl, method: 'GET', headers })
               : (net.request({
                   url: requestUrl,
                   method: 'GET',
-                  headers
+                  headers,
+                  ...(manualNetRedirect ? { redirect: 'manual' as const } : {})
                 }) as unknown as IDownloadTransportRequest)
 
             let clearWorkerWatchdogs: (() => void) | null = null
@@ -349,9 +384,76 @@ export async function executeFixedBlockDownload(
               }
             )
 
+            if (manualNetRedirect && typeof (req as any).on === 'function') {
+              let redirectCount = 0
+              const redirectLimit = Math.max(0, maxRedirects ?? 5)
+              ;(req as any).on(
+                'redirect',
+                (_statusCode: number, _method: string, redirectUrl: string) => {
+                  redirectCount++
+                  if (redirectCount > redirectLimit) {
+                    if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+                    try {
+                      if (typeof req.abort === 'function') req.abort()
+                    } catch {}
+                    const err: any = new Error(`ERR_TOO_MANY_REDIRECTS: exceeded ${redirectLimit}`)
+                    err.errorCode = 'ERR_TOO_MANY_REDIRECTS'
+                    err.nonRetryable = true
+                    rejectNet(err)
+                    return
+                  }
+                  try {
+                    const parsedNext = new URL(redirectUrl, requestUrl)
+                    if (
+                      httpsOnly &&
+                      (parsedNext.protocol !== 'https:' ||
+                        isPrivateOrLoopbackHostForDownload(parsedNext.hostname))
+                    ) {
+                      if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+                      try {
+                        if (typeof req.abort === 'function') req.abort()
+                      } catch {}
+                      const err: any = new Error(
+                        `ERR_UNSAFE_REDIRECT: blocked redirect to ${redirectUrl}`
+                      )
+                      err.errorCode = 'ERR_UNSAFE_REDIRECT'
+                      err.nonRetryable = true
+                      rejectNet(err)
+                      return
+                    }
+                  } catch {
+                    if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+                    try {
+                      if (typeof req.abort === 'function') req.abort()
+                    } catch {}
+                    const err: any = new Error(`ERR_UNSAFE_REDIRECT: invalid redirect URL`)
+                    err.errorCode = 'ERR_UNSAFE_REDIRECT'
+                    err.nonRetryable = true
+                    rejectNet(err)
+                    return
+                  }
+                  if (typeof (req as any).followRedirect === 'function') {
+                    ;(req as any).followRedirect()
+                  }
+                }
+              )
+            }
+
             const chunks: Buffer[] = []
             let blockReceived = 0
             req.on('response', (res: IDownloadTransportResponse) => {
+              if (res.statusCode === 407) {
+                if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+                try {
+                  if (typeof req.abort === 'function') req.abort()
+                } catch {}
+                const err407: any = new Error('HTTP_407_PROXY_AUTH_REQUIRED')
+                err407.errorCode = 'HTTP_407'
+                err407.nonRetryable = true
+                rejectNet(err407)
+                return
+              }
+
               if (res.statusCode === 429) {
                 if (clearWorkerWatchdogs) clearWorkerWatchdogs()
                 const retryHeader =
@@ -421,7 +523,7 @@ export async function executeFixedBlockDownload(
         } catch (err: any) {
           inFlightBlockBytes.delete(blockIndex)
           const msg = String(err?.message || '')
-          if (signal?.aborted || msg === 'DOWNLOAD_ABORTED') {
+          if (signal?.aborted || msg === 'DOWNLOAD_ABORTED' || err?.nonRetryable) {
             throw err
           }
           const retries = (blockRetryCounts.get(blockIndex) ?? 0) + 1
