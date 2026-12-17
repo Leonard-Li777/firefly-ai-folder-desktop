@@ -764,7 +764,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const guideBar = screen.getByTestId('engine-guide-bar')
     expect(guideBar.textContent).toContain(
-      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果'
+      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确的智能文件名和描述'
     )
     expect(screen.getByTestId('footer-enable-engine-cta').textContent).toContain('立即启用')
     expect(screen.getByTestId('footer-dismiss-engine-guide').textContent).toContain('知道了')
