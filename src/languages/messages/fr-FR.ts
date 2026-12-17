@@ -14294,7 +14294,6 @@ export default {
   '39175':
     "L'amélioration approfondie audio et vidéo est temporairement indisponible. Veuillez consulter les paramètres.",
   '39176': 'Réessayer la configuration',
-  '39182': 'Démarrage du moteur IA...',
   '39183':
     "L'espace restant sur le disque est insuffisant. Veuillez libérer l'espace de stockage et réessayer.",
   '39184':

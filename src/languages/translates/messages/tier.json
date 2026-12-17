@@ -4283,12 +4283,12 @@
     "en-US": "After following, click \"Private Message\" to view the 4-digit password in the welcome message (you can also reply \"Password\" to obtain it)",
     "es-ES": "Después de seguir, haga clic en \"Mensaje privado\" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder \"Contraseña\" para obtenerla)",
     "ar-EG": "بعد المتابعة اضغط على \"رسالة خاصة\" لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الرد بكلمة المرور للحصول عليها)",
-    "pt-PT": "Após seguir, clique em \"Mensagem privada\" para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder \"口令\" para o obter)",
+    "pt-PT": "Após seguir, clique em “Mensagem Privada” para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode responder “Senha” para obtê-la)",
     "ru-RU": "После этого нажмите «Личное сообщение», чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете ответить «Пароль», чтобы получить его).",
     "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
     "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
-    "ko-KR": "팔로우 후 '개인 메시지'를 클릭하면 환영 메시지에 포함된 4자리 인증 코드를 확인할 수 있습니다('口令'이라고 답장하여 받을 수도 있습니다).",
+    "ko-KR": "팔로우 후 '비밀번호'를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. ('비밀번호'라고 답장하여 비밀번호를 얻을 수도 있습니다.)",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36267-36306)"],
     "$id": 39097,
     "$reviewed": {
@@ -4298,8 +4298,6 @@
       "es-ES": "4f481bf6",
       "fr-FR": "c2d3afca",
       "ja-JP": "ef8fabe8",
-      "ko-KR": "7a8168a9",
-      "pt-PT": "8fd2567e",
       "ru-RU": "227b696e"
     }
   },
@@ -8089,18 +8087,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(132-139)"],
-    "$id": 39227,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 39227
   },
   "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.",

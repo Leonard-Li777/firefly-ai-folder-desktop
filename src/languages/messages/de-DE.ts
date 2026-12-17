@@ -14285,7 +14285,6 @@ export default {
   '39175':
     'Die tiefgehende Audio-/Video-Erweiterung ist vorübergehend nicht verfügbar. Bitte prüfen Sie die Einstellungen.',
   '39176': 'Versuchen Sie es erneut mit der Konfiguration',
-  '39182': 'KI-Engine wird gestartet...',
   '39183':
     'Der verbleibende Speicherplatz auf der Festplatte reicht nicht aus. Bitte löschen Sie den Speicherplatz und versuchen Sie es erneut.',
   '39184':

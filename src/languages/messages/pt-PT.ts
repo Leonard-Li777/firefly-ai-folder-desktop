@@ -14128,7 +14128,7 @@ export default {
     'O código WeChat foi digitalizado com sucesso! Por favor, digitalize o código QR e siga a conta pública oficial para obter a senha de 4 dígitos',
   '39096': 'Digitalize e siga "{name}" no WeChat',
   '39097':
-    'Após seguir, clique em "Mensagem privada" para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder "口令" para o obter)',
+    'Após seguir, clique em “Mensagem Privada” para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode responder “Senha” para obtê-la)',
   '39098': 'Digite a senha de 4 dígitos',
   '39100': 'Alterar outra conta WeChat',
   '39101': 'Código de convite de amigo (opcional)',
@@ -14154,7 +14154,6 @@ export default {
   '39175':
     'O melhoramento profundo de áudio e vídeo está temporariamente indisponível. Aceda às definições para verificar.',
   '39176': 'Tentar novamente a configuração',
-  '39182': 'A iniciar o motor de IA...',
   '39183':
     'Não há espaço restante suficiente no disco. Limpe o espaço de armazenamento e tente novamente.',
   '39184':
