@@ -122,21 +122,24 @@ export function Footer() {
   const isCpuMode = !isStaleUninstalledCpuMode && currentAiServiceMode === 'cpu'
 
   const autoCorrectedCpuModeRef = useRef(false)
-  const autoCorrectingCpuModeRef = useRef(false)
+  const autoCorrectInFlightRef = useRef(false)
+  const autoCorrectRunIdRef = useRef(0)
   useEffect(() => {
     if (!isStaleUninstalledCpuMode) {
       autoCorrectedCpuModeRef.current = false
+      autoCorrectInFlightRef.current = false
+      autoCorrectRunIdRef.current += 1
       return
     }
     if (
       rawAiServiceMode !== 'cpu' ||
       autoCorrectedCpuModeRef.current ||
-      autoCorrectingCpuModeRef.current
+      autoCorrectInFlightRef.current
     ) {
       return
     }
-    let cancelled = false
-    autoCorrectingCpuModeRef.current = true
+    const runId = ++autoCorrectRunIdRef.current
+    autoCorrectInFlightRef.current = true
     void (async () => {
       try {
         // 先经网关落盘期望模式（同步更新 AI_SERVICE_MODE 与 AI_SERVICE_LAST_ENABLED_MODE），
@@ -144,21 +147,29 @@ export function Footer() {
         if (window.electronAPI?.llmGateway?.setDesiredMode) {
           await window.electronAPI.llmGateway.setDesiredMode('local')
         }
-        if (cancelled) return
+        if (autoCorrectRunIdRef.current !== runId) return
         await useConfigStore.getState().updateConfigValue('AI_SERVICE_MODE', 'local')
-        if (!cancelled) {
+        if (autoCorrectRunIdRef.current !== runId) return
+        // config-store.updateConfigValue 内部会捕获异常并写入 error 而不 rethrow，
+        // 仅在无写入错误时才标记已完成，否则保留重试机会。
+        if (!useConfigStore.getState().error) {
           autoCorrectedCpuModeRef.current = true
         }
       } catch {
-        // 失败时不置位 autoCorrectedCpuModeRef，允许后续状态刷新时安全重试
+        // 失败时不置位 autoCorrectedCpuModeRef，允许后续快照刷新时安全重试
       } finally {
-        autoCorrectingCpuModeRef.current = false
+        if (autoCorrectRunIdRef.current === runId) {
+          autoCorrectInFlightRef.current = false
+        }
       }
     })()
     return () => {
-      cancelled = true
+      if (autoCorrectRunIdRef.current === runId) {
+        autoCorrectRunIdRef.current += 1
+        autoCorrectInFlightRef.current = false
+      }
     }
-  }, [isStaleUninstalledCpuMode, rawAiServiceMode])
+  }, [isStaleUninstalledCpuMode, rawAiServiceMode, llmSnapshot])
 
   // Tier 2 引擎在线状态（PRD-0043 下载引导流）：共用 useEngineStore 统一快照与广播订阅
   const engineSnapshot = useEngineStore(s => s.snapshot)
@@ -663,9 +674,10 @@ export function Footer() {
           animate: 'animate-pulse'
         }
 
-      case AIServiceStatus.ERROR:
+      case AIServiceStatus.ERROR: {
         const safeErrorStr =
-          typeof lastError === 'string'
+          errorMessageDisplay ||
+          (typeof lastError === 'string'
             ? lastError
             : (lastError as any)?.message ||
               (lastError as any)?.details ||
@@ -675,8 +687,8 @@ export function Footer() {
                     (error.code || (error as any).type) as any,
                     'Footer'
                   ).message
-                : '') ||
-              t('未知错误')
+                : '')) ||
+          t('未知错误')
         return {
           text: t('{modelInfo} 服务异常: {error}', {
             modelInfo,
@@ -685,6 +697,7 @@ export function Footer() {
           icon: 'error_outline',
           color: 'text-red-500'
         }
+      }
       default:
         return {
           text: t('状态未知'),

@@ -794,11 +794,15 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     })
     useAnalysisQueueStore.setState({
       snapshot: {
-        analyzing: { id: 1, fileName: 'report.pdf', workspaceId: 1 },
-        waiting: 3,
-        isPaused: false,
-        lifecyclePhase: 'running',
-        items: [{ id: 1, fileName: 'report.pdf', status: 'analyzing', workspaceId: 1 }]
+        status: 'running',
+        currentAnalyzingItem: {
+          id: 1,
+          name: 'report.pdf',
+          status: 'analyzing',
+          progress: 30,
+          workspaceId: 1
+        },
+        items: [{ id: 1, name: 'report.pdf', status: 'analyzing', workspaceId: 1 }]
       } as any
     })
 
@@ -883,11 +887,15 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     act(() => {
       useAnalysisQueueStore.setState({
         snapshot: {
-          analyzing: { id: 2, fileName: 'slides.pptx', workspaceId: 1 },
-          waiting: 1,
-          isPaused: false,
-          lifecyclePhase: 'running',
-          items: [{ id: 2, fileName: 'slides.pptx', status: 'analyzing', workspaceId: 1 }]
+          status: 'running',
+          currentAnalyzingItem: {
+            id: 2,
+            name: 'slides.pptx',
+            status: 'analyzing',
+            progress: 40,
+            workspaceId: 1
+          },
+          items: [{ id: 2, name: 'slides.pptx', status: 'analyzing', workspaceId: 1 }]
         } as any
       })
     })
@@ -900,10 +908,8 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     act(() => {
       useAnalysisQueueStore.setState({
         snapshot: {
-          analyzing: null,
-          waiting: 0,
-          isPaused: false,
-          lifecyclePhase: 'idle',
+          status: 'idle',
+          currentAnalyzingItem: null,
           items: []
         } as any
       })
@@ -911,7 +917,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
   })
 
-  it('P0-2: setupState=ready 且 raw.status=error 时，Footer 展示错误通栏且左下角不被「生成式引擎未启动」覆写', () => {
+  it('P0-2: setupState=ready 且 raw.status=error 时，Footer 展示错误通栏且左下角展示归一化报错而非「生成式引擎未启动」或「未知错误」', () => {
     useEngineStore.setState({
       snapshot: {
         connected: true,
@@ -927,9 +933,12 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const { container } = render(<Footer />)
 
-    expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
+    const errorBanner = screen.getByTestId('footer-error-banner')
+    expect(errorBanner).toBeTruthy()
     expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
     expect(container.textContent).not.toContain('生成式引擎未启动')
+    expect(container.textContent).not.toContain('未知错误')
+    expect(container.textContent).toContain('服务异常:')
   })
 
   it('P1-3: AI_SERVICE_MODE=cloud 但 modelMode 滞留为 cpu 且 cpu 未安装时，保持 cloud 模式，不被误判为 local', () => {
@@ -977,11 +986,15 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     })
     useAnalysisQueueStore.setState({
       snapshot: {
-        analyzing: { id: 3, fileName: 'note.md', workspaceId: 1 },
-        waiting: 0,
-        isPaused: false,
-        lifecyclePhase: 'running',
-        items: [{ id: 3, fileName: 'note.md', status: 'analyzing', workspaceId: 1 }]
+        status: 'running',
+        currentAnalyzingItem: {
+          id: 3,
+          name: 'note.md',
+          status: 'analyzing',
+          progress: 20,
+          workspaceId: 1
+        },
+        items: [{ id: 3, name: 'note.md', status: 'analyzing', workspaceId: 1 }]
       } as any
     })
 
@@ -1012,11 +1025,15 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     })
     useAnalysisQueueStore.setState({
       snapshot: {
-        analyzing: { id: 4, fileName: 'contract.pdf', workspaceId: 1 },
-        waiting: 2,
-        isPaused: false,
-        lifecyclePhase: 'running',
-        items: [{ id: 4, fileName: 'contract.pdf', status: 'analyzing', workspaceId: 1 }]
+        status: 'running',
+        currentAnalyzingItem: {
+          id: 4,
+          name: 'contract.pdf',
+          status: 'analyzing',
+          progress: 50,
+          workspaceId: 1
+        },
+        items: [{ id: 4, name: 'contract.pdf', status: 'analyzing', workspaceId: 1 }]
       } as any
     })
 
@@ -1024,5 +1041,124 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     expect(container.textContent).toContain('[检索式引擎] AI 分析进行中...')
     expect(container.textContent).not.toContain('[本地]')
+  })
+
+  it('P2-7: AI_SERVICE_MODE=cpu 且 llmSnapshot 尚未首次水合（null）时显示「AI 服务未就绪」而非闪烁「[轻量CPU引擎] 已停止」', () => {
+    mockLlmGatewaySnapshot = null
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('AI 服务未就绪')
+    expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
+  })
+
+  it('P2-8: 本地引擎未就绪（raw.status=stopped）时抑制显卡推荐横幅，且不误清 gpu_recommendation 24h 静默记录', async () => {
+    const dismissKey = 'firefly.footer.engineGuideDismissedAt'
+    window.localStorage.setItem(dismissKey, JSON.stringify({ gpu_recommendation: Date.now() }))
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      getHardwareInfo: vi.fn().mockResolvedValue({ vramGB: 8, hasGpu: true })
+    }
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.IDLE,
+      modelMode: 'local',
+      vramRequiredGB: 1,
+      totalSizeBytes: 500 * 1024 * 1024,
+      lastError: null,
+      modelName: 'Qwen3-0.6B'
+    })
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        setupState: 'ready',
+        hasInstalledEngines: true,
+        modelCount: 1,
+        backend: 'cuda',
+        modelName: 'Qwen3-0.6B',
+        raw: { status: 'stopped' }
+      } as any
+    })
+
+    render(<Footer />)
+
+    await waitFor(() => {
+      // 展示未启动引导，不展示推荐横幅
+      expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
+    })
+    expect(screen.queryByTestId('footer-recommendation-banner')).toBeNull()
+    // gpu_recommendation 静默记录必须保留，不被误清
+    expect(window.localStorage.getItem(dismissKey)).toContain('gpu_recommendation')
+  })
+
+  it('P1-4 竞态与重试: StrictMode 双挂载不丢写，且 updateConfigValue 内部写错后在后续快照刷新时允许重试', async () => {
+    let attempt = 0
+    const updateConfigValueSpy = vi.fn().mockImplementation(async () => {
+      attempt += 1
+      if (attempt === 1) {
+        useConfigStore.setState({ error: 'IPC timeout' } as any)
+      } else {
+        useConfigStore.setState({
+          error: null,
+          config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' }
+        } as any)
+      }
+    })
+    const setDesiredModeSpy = vi.fn().mockResolvedValue(true)
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      llmGateway: { setDesiredMode: setDesiredModeSpy }
+    }
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any,
+      error: null,
+      updateConfigValue: updateConfigValueSpy
+    } as any)
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+
+    const { rerender } = render(
+      <React.StrictMode>
+        <Footer />
+      </React.StrictMode>
+    )
+
+    // StrictMode 下二次挂载不能被首次 cleanup 锁死，首次真实提交遇到 error 后保留重试机会
+    await waitFor(() => {
+      expect(updateConfigValueSpy).toHaveBeenCalledTimes(1)
+    })
+
+    // 模拟下一次网关快照推送，触发自动重试并最终成功落盘
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    rerender(
+      <React.StrictMode>
+        <Footer />
+      </React.StrictMode>
+    )
+
+    await waitFor(() => {
+      expect(updateConfigValueSpy).toHaveBeenCalledTimes(2)
+    })
+    expect((useConfigStore.getState().config as any)?.AI_SERVICE_MODE).toBe('local')
   })
 })
