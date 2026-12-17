@@ -1,22 +1,32 @@
-import { logger,LogCategory } from '@firefly/shared'
+import { logger, LogCategory } from '@firefly/shared'
 import { LeaseRegistry } from '../lease-registry'
-import { MemoryProbe,memoryProbe } from '../memory-probe'
-import { IModuleRuntimeStore,moduleRuntimeStore } from '../module-runtime-store'
+import { MemoryProbe, memoryProbe } from '../memory-probe'
+import { IModuleRuntimeStore, moduleRuntimeStore } from '../module-runtime-store'
 import {
-AsyncMutex,CRASH_BREAKER_THRESHOLD,
-CRASH_WINDOW_MS,DrainTransactionContext,
-GateQueueWaiter,HIBERNATABLE_TARGET_CATALOG,HibernationGateAbortedError,HibernationSnapshot,
-IEngineBridgeService,InFlightPhysicalOp,
-InflightLoad,
-IPowerMonitorService,LIFECYCLE_OWNER_MAX_TTL_MS,
-LifecycleOperation,
-LifecycleToken,ModuleRuntimeState,
-ProcessTreeIdentity,
-STABLE_RESIDENT_RESET_MS,StoppingTaskEntry,SuppressedStoppingIdentityEntry,
-SwapCancelContext,TargetCancelIntentEntry
+  AsyncMutex,
+  CRASH_BREAKER_THRESHOLD,
+  CRASH_WINDOW_MS,
+  DrainTransactionContext,
+  GateQueueWaiter,
+  HIBERNATABLE_TARGET_CATALOG,
+  HibernationGateAbortedError,
+  HibernationSnapshot,
+  IEngineBridgeService,
+  InFlightPhysicalOp,
+  InflightLoad,
+  IPowerMonitorService,
+  LIFECYCLE_OWNER_MAX_TTL_MS,
+  LifecycleOperation,
+  LifecycleToken,
+  ModuleRuntimeState,
+  ProcessTreeIdentity,
+  STABLE_RESIDENT_RESET_MS,
+  StoppingTaskEntry,
+  SuppressedStoppingIdentityEntry,
+  SwapCancelContext,
+  TargetCancelIntentEntry
 } from '../types'
-import type { ModuleHibernationCoordinatorOptions,OmniLifecycleProvider } from './types'
-
+import type { ModuleHibernationCoordinatorOptions, OmniLifecycleProvider } from './types'
 
 export abstract class ModuleHibernationCoordinatorBase {
   abstract onClusterActivityChanged(clusterId: 'analysis_suite' | 'tts_media'): void
@@ -28,7 +38,9 @@ export abstract class ModuleHibernationCoordinatorBase {
   protected leaseRegistryInstance?: LeaseRegistry
   protected readonly memoryProbe: MemoryProbe
   protected engineBridgeServiceInstance?: IEngineBridgeService
-  protected readonly onClusterActivityChangedCb?: (clusterId: 'analysis_suite' | 'tts_media') => void
+  protected readonly onClusterActivityChangedCb?: (
+    clusterId: 'analysis_suite' | 'tts_media'
+  ) => void
   protected readonly coldStartTimeoutMsProvider?: (targetId?: string) => number
 
   /** 各目标当前代际 Fencing 计数器: targetId -> epoch */
@@ -286,6 +298,9 @@ export abstract class ModuleHibernationCoordinatorBase {
     this.runtimeStore.update(targetId, d => {
       d.state = 'resident'
       d.residentBytes = effectiveBytes
+      // 重新常驻后清空历史休眠释放快照，防止后续非休眠手动停服误沿用旧释放记录
+      d.lastReleased = undefined
+      d.lastReleasedBytes = undefined
       // 同时固化实测采样以满足 memory-gauges 核验规则，消除“确认中”误报
       d.residentSample = {
         bytes: effectiveBytes,
@@ -325,10 +340,27 @@ export abstract class ModuleHibernationCoordinatorBase {
       // 已经是休眠状态，无需重复通知
       return
     }
+    if (
+      rt.state === 'draining' ||
+      rt.state === 'loading' ||
+      this.activeLifecycleOwner.has(targetId)
+    ) {
+      // 协调器自有生命周期事务（排空休眠 / 冷启动唤醒 / 模型热切换等）进行中，
+      // 交由事务原子提交终态与释放字节，严禁外部下线通知抢先覆写或误清 lastReleased
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[Coordinator] 忽略生命周期过渡期外部休眠通知: targetId=${targetId}, state=${rt.state}, hasOwner=${this.activeLifecycleOwner.has(targetId)}`
+      )
+      return
+    }
     this.runtimeStore.update(targetId, d => {
       d.state = 'hibernated'
       if (lastReleasedBytes && lastReleasedBytes > 0) {
         d.lastReleasedBytes = lastReleasedBytes
+      } else {
+        // 外部停服/离线未携带有效释放字节数时，清空历史释放记录，避免将手动关停误判为节能休眠
+        d.lastReleased = undefined
+        d.lastReleasedBytes = undefined
       }
       d.residentBytes = 0
     })

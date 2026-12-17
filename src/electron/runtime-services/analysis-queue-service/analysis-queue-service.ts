@@ -506,23 +506,25 @@ export class AnalysisQueueService {
   }
 
   private installBodyFtsHooks(): void {
+    const onBodyFtsDirty = (fingerprint: string, dbEpoch: number): void => {
+      queueBodyFtsSync(fingerprint, dbEpoch)
+    }
+    const onBeforeCloseFlushFts = (ctx?: {
+      reason?: 'close' | 'switch' | 'checkpoint' | 'reset'
+    }): void => {
+      panClusterPrecomputeScheduler.cancelAll()
+      cancelScheduledBodyFtsReconcile()
+      if (ctx?.reason === 'reset') {
+        resetBodyFtsState()
+        return
+      }
+      flushFtsSync({ reason: ctx?.reason })
+    }
     if (typeof (databaseService as any).setBodyFtsDirtyHook === 'function') {
-      ;(databaseService as any).setBodyFtsDirtyHook((fingerprint: string, dbEpoch: number) => {
-        queueBodyFtsSync(fingerprint, dbEpoch)
-      })
+      ;(databaseService as any).setBodyFtsDirtyHook(onBodyFtsDirty)
     }
     if (typeof (databaseService as any).setBeforeCloseHook === 'function') {
-      ;(databaseService as any).setBeforeCloseHook(
-        (ctx?: { reason?: 'close' | 'switch' | 'checkpoint' | 'reset' }) => {
-          panClusterPrecomputeScheduler.cancelAll()
-          cancelScheduledBodyFtsReconcile()
-          if (ctx?.reason === 'reset') {
-            resetBodyFtsState()
-            return
-          }
-          flushFtsSync({ reason: ctx?.reason })
-        }
-      )
+      ;(databaseService as any).setBeforeCloseHook(onBeforeCloseFlushFts)
     }
   }
 

@@ -339,6 +339,53 @@ describe('Ticket 11: IPC 通道集成与渲染层快照响应式订阅', () => {
       expect(useHibernationStore.getState().isSubscribed).toBe(false)
     })
 
+    it('subscribe 支持多订阅者引用计数共享通道，全部解绑后才释放底层监听', () => {
+      const unsub1 = useHibernationStore.getState().subscribe()
+      const unsub2 = useHibernationStore.getState().subscribe()
+      expect(mockBridge.onSnapshotChanged).toHaveBeenCalledTimes(1)
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      unsub1()
+      // 重复调用 unsub1 幂等，不误减计数
+      unsub1()
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      unsub2()
+      expect(useHibernationStore.getState().isSubscribed).toBe(false)
+    })
+
+    it('subscribe 在 onSnapshotChanged 同步抛错时不锁死引用计数，且切换 bridge 实例时自动重置旧订阅', () => {
+      // 1. 首次订阅同步抛错后，二次恢复订阅仍可正常绑定
+      mockBridge.onSnapshotChanged.mockImplementationOnce(() => {
+        throw new Error('ipc registration failed')
+      })
+      expect(() => useHibernationStore.getState().subscribe()).toThrow('ipc registration failed')
+      expect(useHibernationStore.getState().isSubscribed).toBe(false)
+
+      const unsub1 = useHibernationStore.getState().subscribe()
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      // 2. 替换为新 bridge 实例时自动清理旧订阅并绑定新实例，旧 unsub1 不误减新计数
+      const newUnsubSpy = vi.fn()
+      const newBridge = {
+        ...mockBridge,
+        onSnapshotChanged: vi.fn().mockReturnValue(newUnsubSpy)
+      }
+      ;(window as any).hibernation = newBridge
+
+      const unsubNew = useHibernationStore.getState().subscribe()
+      expect(newBridge.onSnapshotChanged).toHaveBeenCalledTimes(1)
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      unsub1()
+      expect(newUnsubSpy).not.toHaveBeenCalled()
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      unsubNew()
+      expect(newUnsubSpy).toHaveBeenCalledTimes(1)
+      expect(useHibernationStore.getState().isSubscribed).toBe(false)
+    })
+
     it('selectHibernationGauges 选择器纯函数派生', () => {
       const snapshot: HibernationSnapshot = {
         enabled: true,

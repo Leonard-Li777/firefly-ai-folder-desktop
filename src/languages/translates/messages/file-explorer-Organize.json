@@ -502,21 +502,32 @@
     }
   },
   "满意可以保存为虚拟目录，支持随时导出": {
-    "en-US": "Satisfied content can be saved as a virtual directory and can be exported at any time.",
-    "es-ES": "El contenido satisfecho se puede guardar como un directorio virtual y se puede exportar en cualquier momento.",
-    "ar-EG": "يمكن حفظ المحتوى المُرضي كدليل افتراضي ويمكن تصديره في أي وقت.",
-    "pt-PT": "O conteúdo satisfeito pode ser salvo como um diretório virtual e exportado a qualquer momento.",
-    "ru-RU": "Удовлетворительный контент можно сохранить в виде виртуального каталога и экспортировать в любое время.",
-    "ja-JP": "満足したコンテンツは仮想ディレクトリとして保存でき、いつでもエクスポートできます。",
-    "de-DE": "Zufriedene Inhalte können als virtuelles Verzeichnis gespeichert und jederzeit exportiert werden.",
-    "fr-FR": "Le contenu satisfait peut être enregistré sous forme de répertoire virtuel et exporté à tout moment.",
-    "ko-KR": "만족스러운 콘텐츠는 가상 디렉터리로 저장될 수 있으며 언제든지 내보낼 수 있습니다.",
+    "en-US": "If you're satisfied, save it as a virtual directory and export it anytime.",
+    "es-ES": "Si el resultado te convence, puedes guardarlo como directorio virtual y exportarlo en cualquier momento.",
+    "ar-EG": "إذا كنت راضيًا عن النتيجة، يمكنك حفظها كدليل افتراضي وتصديرها في أي وقت.",
+    "pt-PT": "Se ficar satisfeito, pode guardar o resultado como um diretório virtual e exportá-lo a qualquer momento.",
+    "ru-RU": "Если результат вас устраивает, сохраните его как виртуальный каталог с возможностью экспорта в любое время.",
+    "ja-JP": "結果に満足したら仮想ディレクトリとして保存でき、いつでもエクスポートできます。",
+    "de-DE": "Wenn Sie zufrieden sind, können Sie das Ergebnis als virtuelles Verzeichnis speichern und jederzeit exportieren.",
+    "fr-FR": "Si le résultat vous convient, vous pouvez l'enregistrer en tant que répertoire virtuel et l'exporter à tout moment.",
+    "ko-KR": "결과가 마음에 들면 가상 디렉터리로 저장하고 언제든지 내보낼 수 있습니다.",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(13046-13068)",
       "src/renderer/components/file-explorer/Organize/index.tsx(22768-22790)",
       "src/renderer/components/file-explorer/Organize/index.tsx(31023-31045)"
     ],
-    "$id": 39123
+    "$id": 39123,
+    "$reviewed": {
+      "ar-EG": "b172d1e1",
+      "de-DE": "28e77905",
+      "en-US": "2e23011b",
+      "es-ES": "e53a5883",
+      "fr-FR": "0e32169e",
+      "ja-JP": "bc902e24",
+      "ko-KR": "bdaeab02",
+      "pt-PT": "67005cc4",
+      "ru-RU": "fc1adc42"
+    }
   },
   "保存为虚拟目录": {
     "en-US": "Save as a virtual directory",
@@ -6649,6 +6660,7 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
+      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -9731,12 +9743,23 @@
     "ru-RU": "Рекомендуемый план",
     "ja-JP": "おすすめプラン",
     "de-DE": "Empfohlener Plan",
-    "fr-FR": "Forfait recommandé",
+    "fr-FR": "Solution recommandée",
     "ko-KR": "추천 플랜",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(2529-2537)"
     ],
-    "$id": 39194
+    "$id": 39194,
+    "$reviewed": {
+      "ar-EG": "3b280136",
+      "de-DE": "dca9bf70",
+      "en-US": "9f8866b8",
+      "es-ES": "d19d49ca",
+      "fr-FR": "1c4de8e2",
+      "ja-JP": "eebc58a0",
+      "ko-KR": "9c3a38a0",
+      "pt-PT": "07a964df",
+      "ru-RU": "1a42416d"
+    }
   },
   "开箱即用，无需配置外部模型，适合绝大多数整理场景": {
     "en-US": "Ready to use out of the box, no need to configure external models, suitable for most organizing scenarios",
@@ -9752,7 +9775,18 @@
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(2692-2720)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(2756-2784)"
     ],
-    "$id": 39195
+    "$id": 39195,
+    "$reviewed": {
+      "ar-EG": "8f0e3ce1",
+      "de-DE": "f8c22ffc",
+      "en-US": "f8567e80",
+      "es-ES": "a72d2833",
+      "fr-FR": "09afddbc",
+      "ja-JP": "cd01df8e",
+      "ko-KR": "2da7a290",
+      "pt-PT": "f1b9df0a",
+      "ru-RU": "b5e1849b"
+    }
   },
   "工作流预置目录树": {
     "en-US": "Workflow preset directory tree",
@@ -9820,7 +9854,18 @@
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(7644-7657)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(8005-8018)"
     ],
-    "$id": 39196
+    "$id": 39196,
+    "$reviewed": {
+      "ar-EG": "4e8fce38",
+      "de-DE": "640866f8",
+      "en-US": "f4cd3356",
+      "es-ES": "41d97c65",
+      "fr-FR": "30c7eeae",
+      "ja-JP": "6be5e372",
+      "ko-KR": "a6947e9b",
+      "pt-PT": "9fc4f172",
+      "ru-RU": "cf2907e0"
+    }
   },
   "身份蓝图": {
     "en-US": "Identity blueprint",
@@ -9857,12 +9902,23 @@
     "ru-RU": "Выбирайте продуманные шаблоны каталогов, соответствующие карьерным и жизненным ролям, и применяйте четкую и стандартизированную структуру папок одним щелчком мыши, что делает ее простой и удобной в использовании.",
     "ja-JP": "キャリアと人生の役割に基づいて成熟したディレクトリ テンプレートを選択し、明確で標準化されたフォルダ構造をワンクリックで適用することで、安心して使いやすくなります。",
     "de-DE": "Wählen Sie ausgereifte Verzeichnisvorlagen basierend auf Karriere- und Lebensrollen aus und wenden Sie mit einem Klick eine klare und standardisierte Ordnerstruktur an, sodass die Verwendung problemlos und einfach ist.",
-    "fr-FR": "Sélectionnez des modèles d'annuaire matures en fonction des rôles de carrière et de vie, et appliquez une structure de dossiers claire et standardisée en un seul clic, ce qui la rend facile à utiliser et sans souci.",
+    "fr-FR": "Sélectionnez des modèles de répertoire éprouvés selon votre rôle professionnel ou personnel et appliquez une structure de dossiers claire et structurée en un clic.",
     "ko-KR": "경력 및 인생 역할을 기반으로 성숙한 디렉토리 템플릿을 선택하고 한 번의 클릭으로 명확하고 표준화된 폴더 구조를 적용하여 걱정 없이 쉽게 사용할 수 있습니다.",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(8492-8558)"
     ],
-    "$id": 39197
+    "$id": 39197,
+    "$reviewed": {
+      "ar-EG": "5d601885",
+      "de-DE": "06fdfd79",
+      "en-US": "b273139f",
+      "es-ES": "af2e4a49",
+      "fr-FR": "b908b703",
+      "ja-JP": "56d6c55a",
+      "ko-KR": "a023d549",
+      "pt-PT": "d20950f3",
+      "ru-RU": "750ba706"
+    }
   },
   "内置行业模板": {
     "en-US": "Built-in industry templates",
@@ -9877,22 +9933,44 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(9198-9208)"
     ],
-    "$id": 39198
+    "$id": 39198,
+    "$reviewed": {
+      "ar-EG": "6745f27d",
+      "de-DE": "5b7df882",
+      "en-US": "bd540fa4",
+      "es-ES": "246806b6",
+      "fr-FR": "61a55271",
+      "ja-JP": "ceab5c12",
+      "ko-KR": "b8c6cfbf",
+      "pt-PT": "1edcde39",
+      "ru-RU": "2439f796"
+    }
   },
   "结构规范省心": {
-    "en-US": "Structural specifications save worry",
-    "es-ES": "Las especificaciones estructurales evitan preocupaciones",
-    "ar-EG": "المواصفات الهيكلية توفر القلق",
-    "pt-PT": "Especificações estruturais evitam preocupações",
-    "ru-RU": "Структурные характеристики избавляют от беспокойства",
-    "ja-JP": "構造仕様で安心",
-    "de-DE": "Strukturelle Vorgaben ersparen Sorgen",
-    "fr-FR": "Les spécifications structurelles évitent les soucis",
-    "ko-KR": "구조적 사양으로 걱정이 줄어듭니다.",
+    "en-US": "Clean, standardized structure",
+    "es-ES": "Estructura clara y sin complicaciones",
+    "ar-EG": "بنية منظمة ومريحة",
+    "pt-PT": "Estrutura organizada e sem complicações",
+    "ru-RU": "Чёткая и продуманная структура",
+    "ja-JP": "整った構造で手間いらず",
+    "de-DE": "Klare, standardisierte Struktur",
+    "fr-FR": "Structure claire et sans souci",
+    "ko-KR": "체계적이고 편리한 구조",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(9571-9581)"
     ],
-    "$id": 39199
+    "$id": 39199,
+    "$reviewed": {
+      "ar-EG": "864f323b",
+      "de-DE": "52158dc0",
+      "en-US": "5e122c59",
+      "es-ES": "da840eb0",
+      "fr-FR": "c00afcb9",
+      "ja-JP": "18b5b47a",
+      "ko-KR": "c7bc1ceb",
+      "pt-PT": "20b0ff67",
+      "ru-RU": "62560d37"
+    }
   },
   "立即开始": {
     "en-US": "Start now",
@@ -9908,23 +9986,45 @@
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(13818-13826)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(9803-9811)"
     ],
-    "$id": 39200
+    "$id": 39200,
+    "$reviewed": {
+      "ar-EG": "e822237b",
+      "de-DE": "f1a4d088",
+      "en-US": "67a04c79",
+      "es-ES": "db9c0759",
+      "fr-FR": "c3c53117",
+      "ja-JP": "3a46f79e",
+      "ko-KR": "67e51f41",
+      "pt-PT": "0ce53b3a",
+      "ru-RU": "ab519c00"
+    }
   },
   "推荐 · 秒级归类": {
-    "en-US": "Recommendations · Second-level classification",
-    "es-ES": "Recomendaciones · Clasificación de segundo nivel",
-    "ar-EG": "التوصيات · تصنيف المستوى الثاني",
-    "pt-PT": "Recomendações · Classificação de segundo nível",
-    "ru-RU": "Рекомендации · Классификация второго уровня",
-    "ja-JP": "推奨事項 · 第 2 レベルの分類",
-    "de-DE": "Empfehlungen · Klassifizierung der zweiten Ebene",
-    "fr-FR": "Recommandations · Classification de deuxième niveau",
-    "ko-KR": "권장 사항 · 2차 분류",
+    "en-US": "Recommended · Instant Classification",
+    "es-ES": "Recomendado · Clasificación en segundos",
+    "ar-EG": "موصى به · تصنيف في ثوانٍ",
+    "pt-PT": "Recomendado · Classificação em segundos",
+    "ru-RU": "Рекомендуется · Классификация за секунды",
+    "ja-JP": "おすすめ · 数秒で自動分類",
+    "de-DE": "Empfohlen · Klassifizierung in Sekunden",
+    "fr-FR": "Recommandé · Classement en quelques secondes",
+    "ko-KR": "추천 · 초고속 자동 분류",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(11674-11687)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(12032-12045)"
     ],
-    "$id": 39201
+    "$id": 39201,
+    "$reviewed": {
+      "ar-EG": "218a58e8",
+      "de-DE": "401c3809",
+      "en-US": "51bfa52b",
+      "es-ES": "58246561",
+      "fr-FR": "9d08669c",
+      "ja-JP": "86c80a94",
+      "ko-KR": "5c5f3020",
+      "pt-PT": "fee001ff",
+      "ru-RU": "c124bbf8"
+    }
   },
   "智能聚类": {
     "en-US": "Intelligent clustering",
@@ -9958,7 +10058,7 @@
     "en-US": "Automatically discover similar topics between files, sort out clear folders in a few seconds, and also support specifying the classification direction in one sentence and fine-tuning it at will.",
     "es-ES": "Descubra automáticamente temas similares entre archivos, clasifique carpetas claras en unos segundos y también admita especificar la dirección de clasificación en una oración y ajustarla a voluntad.",
     "ar-EG": "اكتشاف المواضيع المتشابهة بين الملفات تلقائيًا، وفرز المجلدات الواضحة في بضع ثوانٍ، ودعم أيضًا تحديد اتجاه التصنيف في جملة واحدة وضبطه حسب الرغبة.",
-    "pt-PT": "Descubra automaticamente tópicos semelhantes entre arquivos, classifique pastas limpas em alguns segundos e também oferece suporte à especificação da direção da classificação em uma frase e ao ajuste fino à vontade.",
+    "pt-PT": "Descubra automaticamente temas semelhantes entre ficheiros, organize pastas claras em poucos segundos e especifique a direção de classificação numa única frase com ajustes fáceis.",
     "ru-RU": "Автоматически обнаруживайте схожие темы между файлами, сортируйте чистые папки за несколько секунд, а также поддерживайте указание направления классификации в одном предложении и его тонкую настройку по желанию.",
     "ja-JP": "ファイル間で類似したトピックを自動的に検出し、クリア フォルダーを数秒で分類します。また、分類方向を 1 文で指定し、自由に微調整することもできます。",
     "de-DE": "Erkennen Sie automatisch ähnliche Themen zwischen Dateien, sortieren Sie übersichtliche Ordner in wenigen Sekunden und unterstützen Sie außerdem die Angabe der Klassifizierungsrichtung in einem Satz und deren Feinabstimmung nach Belieben.",
@@ -9967,7 +10067,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(12517-12589)"
     ],
-    "$id": 39202
+    "$id": 39202,
+    "$reviewed": {
+      "ar-EG": "746d5717",
+      "de-DE": "c381628a",
+      "en-US": "ab5e2ca8",
+      "es-ES": "72fc13d5",
+      "fr-FR": "b0c6cf50",
+      "ja-JP": "a55ccc50",
+      "ko-KR": "fb953344",
+      "pt-PT": "412dd070",
+      "ru-RU": "201f9342"
+    }
   },
   "秒级自动归类": {
     "en-US": "Automatic classification in seconds",
@@ -9982,13 +10093,24 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(13225-13235)"
     ],
-    "$id": 39203
+    "$id": 39203,
+    "$reviewed": {
+      "ar-EG": "d7475682",
+      "de-DE": "58f86f5f",
+      "en-US": "1029b297",
+      "es-ES": "c780131b",
+      "fr-FR": "81084557",
+      "ja-JP": "82d8023b",
+      "ko-KR": "d8dfe205",
+      "pt-PT": "75af7f08",
+      "ru-RU": "94bfa571"
+    }
   },
   "支持一句话引导": {
-    "en-US": "Support one sentence guidance",
+    "en-US": "One-sentence guidance supported",
     "es-ES": "Admite orientación de una frase",
     "ar-EG": "دعم توجيه جملة واحدة",
-    "pt-PT": "Apoie a orientação de uma frase",
+    "pt-PT": "Suporte para orientação numa frase",
     "ru-RU": "Поддержка руководства в одно предложение",
     "ja-JP": "一文ガイダンスをサポート",
     "de-DE": "Unterstützen Sie die Ein-Satz-Anleitung",
@@ -9997,7 +10119,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(13587-13598)"
     ],
-    "$id": 39204
+    "$id": 39204,
+    "$reviewed": {
+      "ar-EG": "4206cea8",
+      "de-DE": "5c90d137",
+      "en-US": "e733aef5",
+      "es-ES": "8bdca08d",
+      "fr-FR": "bba155ed",
+      "ja-JP": "7f3230a8",
+      "ko-KR": "b362aaf9",
+      "pt-PT": "3d9a819d",
+      "ru-RU": "c2691aba"
+    }
   },
   "更多整理方式": {
     "en-US": "More ways to organize",
@@ -10012,23 +10145,45 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(14555-14565)"
     ],
-    "$id": 39205
+    "$id": 39205,
+    "$reviewed": {
+      "ar-EG": "4587123b",
+      "de-DE": "8d5719fb",
+      "en-US": "98c79db7",
+      "es-ES": "1fa49d07",
+      "fr-FR": "f0d75e20",
+      "ja-JP": "d0ae188f",
+      "ko-KR": "312c68ff",
+      "pt-PT": "cb097c2a",
+      "ru-RU": "577e334c"
+    }
   },
   "按需选用外部 AI、本地大模型或自定义目录大纲": {
-    "en-US": "Use external AI, local large models, or custom catalog outlines as needed",
-    "es-ES": "Utilice IA externa, modelos grandes locales o esquemas de catálogo personalizados según sea necesario",
-    "ar-EG": "استخدم الذكاء الاصطناعي الخارجي أو النماذج المحلية الكبيرة أو مخططات الكتالوج المخصصة حسب الحاجة",
-    "pt-PT": "Use IA externa, grandes modelos locais ou contornos de catálogo personalizados conforme necessário",
-    "ru-RU": "При необходимости используйте внешний искусственный интеллект, локальные большие модели или пользовательские схемы каталога.",
-    "ja-JP": "必要に応じて、外部 AI、ローカルの大規模モデル、またはカスタム カタログ アウトラインを使用します",
-    "de-DE": "Verwenden Sie je nach Bedarf externe KI, lokale große Modelle oder benutzerdefinierte Katalogumrisse",
-    "fr-FR": "Utilisez l'IA externe, de grands modèles locaux ou des plans de catalogue personnalisés selon vos besoins",
-    "ko-KR": "필요에 따라 외부 AI, 로컬 대형 모델 또는 사용자 정의 카탈로그 개요를 사용하십시오.",
+    "en-US": "Use external AI, local large models, or a custom directory outline as needed",
+    "es-ES": "Utiliza IA externa, modelos locales o un esquema de directorios personalizado según necesites",
+    "ar-EG": "استخدم الذكاء الاصطناعي الخارجي أو النماذج المحلية الكبيرة أو مخطط دليل مخصص حسب الحاجة",
+    "pt-PT": "Utilize IA externa, modelos locais ou um esquema de diretórios personalizado conforme necessário",
+    "ru-RU": "При необходимости используйте внешний ИИ, локальные большие модели или пользовательскую структуру каталогов",
+    "ja-JP": "必要に応じて外部 AI、ローカル大規模モデル、またはカスタムディレクトリ構成を選択",
+    "de-DE": "Nutzen Sie je nach Bedarf externe KI, lokale große Modelle oder eine benutzerdefinierte Verzeichnisstruktur",
+    "fr-FR": "Utilisez l'IA externe, des modèles locaux ou un plan de répertoires personnalisé selon vos besoins",
+    "ko-KR": "필요에 따라 외부 AI, 로컬 대형 모델 또는 사용자 정의 디렉터리 개요를 사용하세요",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(14730-14757)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(14797-14824)"
     ],
-    "$id": 39206
+    "$id": 39206,
+    "$reviewed": {
+      "ar-EG": "86c24243",
+      "de-DE": "0f4b63a5",
+      "en-US": "7b6b2a3c",
+      "es-ES": "d172d2bb",
+      "fr-FR": "bb70c529",
+      "ja-JP": "d3216d6d",
+      "ko-KR": "07ea44e1",
+      "pt-PT": "f4863e4a",
+      "ru-RU": "8a4cb2ef"
+    }
   },
   "借力外部AI": {
     "en-US": "Leverage external AI",
@@ -10194,7 +10349,7 @@
     "en-US": "Three complete sets of folder solutions are directly planned for you by the local or cloud large model, and you can compare and select them in one step.",
     "es-ES": "El modelo grande local o en la nube planifica directamente para usted tres conjuntos completos de soluciones de carpetas, y puede compararlos y seleccionarlos en un solo paso.",
     "ar-EG": "تم تخطيط ثلاث مجموعات كاملة من حلول المجلدات لك مباشرةً من خلال النموذج المحلي أو السحابي الكبير، ويمكنك مقارنتها وتحديدها في خطوة واحدة.",
-    "pt-PT": "Três conjuntos completos de soluções de pasta são planejados diretamente para você pelo modelo local ou de nuvem grande, e você pode compará-los e selecioná-los em uma única etapa.",
+    "pt-PT": "Três conjuntos completos de propostas de pastas são planeados diretamente por um modelo local ou na nuvem para comparar e escolher num só passo.",
     "ru-RU": "Для вас напрямую запланированы три полных набора решений для папок в рамках локальной или облачной большой модели, и вы можете сравнить и выбрать их за один шаг.",
     "ja-JP": "フォルダー ソリューションの 3 つの完全なセットが、ローカルまたはクラウドの大規模モデルによって直接計画され、ワン ステップで比較して選択できます。",
     "de-DE": "Drei komplette Sets an Ordnerlösungen werden direkt vom lokalen oder Cloud-Großmodell für Sie geplant und können in einem Schritt verglichen und ausgewählt werden.",
@@ -10203,7 +10358,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(21560-21600)"
     ],
-    "$id": 39231
+    "$id": 39231,
+    "$reviewed": {
+      "ar-EG": "3124dca0",
+      "de-DE": "ff606ae2",
+      "en-US": "3286ea5a",
+      "es-ES": "24290d98",
+      "fr-FR": "c9251543",
+      "ja-JP": "f27ada2f",
+      "ko-KR": "2e354ad8",
+      "pt-PT": "383e6842",
+      "ru-RU": "2d38be62"
+    }
   },
   "建议使用“高中生”级别以上的模型才能获取较好效果": {
     "en-US": "It is recommended to use models above the “high school student” level to get better results",
@@ -10263,7 +10429,7 @@
     "en-US": "Directly handwrite or paste the directory outline, preview the structure in real time on the right, and quickly put files into designated folders.",
     "es-ES": "Escriba o pegue directamente a mano el esquema del directorio, obtenga una vista previa de la estructura en tiempo real a la derecha y coloque rápidamente los archivos en las carpetas designadas.",
     "ar-EG": "قم بالكتابة بخط اليد أو لصق مخطط الدليل مباشرة، ومعاينة البنية في الوقت الفعلي على اليمين، ووضع الملفات بسرعة في المجلدات المخصصة.",
-    "pt-PT": "Escreva à mão ou cole diretamente o contorno do diretório, visualize a estrutura em tempo real à direita e coloque rapidamente os arquivos nas pastas designadas.",
+    "pt-PT": "Escreva ou cole diretamente o esquema de diretórios, pré-visualize a estrutura em tempo real à direita e organize rapidamente os ficheiros nas pastas designadas.",
     "ru-RU": "Напишите или вставьте от руки схему каталога, просмотрите структуру в реальном времени справа и быстро поместите файлы в назначенные папки.",
     "ja-JP": "ディレクトリのアウトラインを直接手書きまたは貼り付け、右側でリアルタイムで構造をプレビューし、ファイルを指定したフォルダーにすばやく配置します。",
     "de-DE": "Schreiben Sie die Verzeichnisgliederung direkt von Hand oder fügen Sie sie ein, sehen Sie sich rechts in Echtzeit eine Vorschau der Struktur an und legen Sie Dateien schnell in den angegebenen Ordnern ab.",
@@ -10272,7 +10438,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(24544-24582)"
     ],
-    "$id": 39207
+    "$id": 39207,
+    "$reviewed": {
+      "ar-EG": "4d015ca8",
+      "de-DE": "fddd2b3e",
+      "en-US": "09115671",
+      "es-ES": "34830915",
+      "fr-FR": "8ed7258c",
+      "ja-JP": "921876ee",
+      "ko-KR": "600d8b57",
+      "pt-PT": "54dc7e90",
+      "ru-RU": "82d2ff77"
+    }
   },
   "修改/更新": {
     "en-US": "Modify/update",
@@ -14871,6 +15048,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -15595,6 +15773,7 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
+      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"

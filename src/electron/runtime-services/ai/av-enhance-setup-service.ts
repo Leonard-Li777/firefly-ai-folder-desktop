@@ -207,6 +207,16 @@ export class AvEnhanceSetupService {
       probeProcess: deps?.probeProcess
     })
 
+    this.initModuleStates()
+
+    if (this.subscribePowerResume) {
+      this.powerResumeUnsubscribe = this.subscribePowerResume(() => {
+        void this.handlePowerResume()
+      })
+    }
+  }
+
+  private initModuleStates(): void {
     for (const moduleId of ['av_embed', 'av_video'] as const) {
       this.moduleStates.set(moduleId, {
         moduleId,
@@ -218,12 +228,6 @@ export class AvEnhanceSetupService {
         installState: this.dao.getInstallStateSync(toDaoModuleId(moduleId)),
         hasPendingDelete: this.dao.hasPendingDeleteSync(toDaoModuleId(moduleId)),
         updatedAtMs: this.now()
-      })
-    }
-
-    if (this.subscribePowerResume) {
-      this.powerResumeUnsubscribe = this.subscribePowerResume(() => {
-        void this.handlePowerResume()
       })
     }
   }

@@ -503,12 +503,15 @@ export function computeStartupGateFlags(input: StartupGateFlagsInput): StartupGa
 
   const isValidOfflineLicense =
     input.licenseSource === 'offline_file' && input.licenseStatus === 'AUTHORIZED'
+  const isValidTestLicense = input.licenseSource === 'test' && input.licenseStatus === 'AUTHORIZED'
 
   const isAuthorizedFormalState =
     !input.startupDegraded &&
     input.startupPhase === 'ready' &&
     input.mountedDbRegion !== null &&
-    (isValidOfflineLicense || (input.isAuthenticatedBound && input.regionConfirmed))
+    (isValidOfflineLicense ||
+      isValidTestLicense ||
+      (input.isAuthenticatedBound && input.regionConfirmed))
 
   const isGuestPreviewAllowed =
     startupGateHydrated &&
@@ -602,8 +605,11 @@ export function resolveGateRoutingDecision(input: GateRoutingInput): GateRouting
     }
   }
 
-  // 离线授权文件激活后显式放行免登录直入主界面
-  if (input.licenseSource === 'offline_file' && input.licenseStatus === 'AUTHORIZED') {
+  // 离线授权文件或集成测试授权激活后显式放行免登录直入主界面
+  if (
+    (input.licenseSource === 'offline_file' || input.licenseSource === 'test') &&
+    input.licenseStatus === 'AUTHORIZED'
+  ) {
     return {
       showLicenseOverlay: false,
       exemptBindAuthorizedGuard: false,

@@ -33,6 +33,11 @@ const getBridge = () => {
   return (window as any).hibernation || (window as any).electronAPI?.hibernation
 }
 
+let activeSubscriberCount = 0
+let activeTeardown: (() => void) | null = null
+let activeBridge: unknown = null
+let activeSubscriptionEpoch = 0
+
 export const useHibernationStore = create<HibernationStoreState>((set, get) => ({
   snapshot: null,
   loading: false,
@@ -109,18 +114,50 @@ export const useHibernationStore = create<HibernationStoreState>((set, get) => (
     const bridge = getBridge()
     if (!bridge?.onSnapshotChanged) return () => {}
 
-    const unsubscribe = bridge.onSnapshotChanged((newSnapshot: HibernationSnapshot) => {
-      set({ snapshot: newSnapshot })
-    })
+    // 若底层 bridge 实例已切换（例如测试替换 mock 或热重载），先安全清理旧订阅避免跨实例串扰
+    if (activeSubscriberCount > 0 && activeBridge !== bridge) {
+      const staleTeardown = activeTeardown
+      activeTeardown = null
+      activeBridge = null
+      activeSubscriberCount = 0
+      staleTeardown?.()
+    }
 
-    set({ isSubscribed: true })
+    if (activeSubscriberCount === 0) {
+      // 先完成底层监听注册再递增计数，避免同步抛错导致计数永久卡死
+      const unsubscribe = bridge.onSnapshotChanged((newSnapshot: HibernationSnapshot) => {
+        set({ snapshot: newSnapshot })
+      })
+      activeSubscriptionEpoch += 1
+      activeBridge = bridge
+      activeSubscriberCount = 1
+      activeTeardown = () => {
+        try {
+          unsubscribe()
+        } finally {
+          set({ isSubscribed: false })
+        }
+      }
+      set({ isSubscribed: true })
+      // 首个订阅者挂载时主动获取一次初始快照
+      void get().fetchSnapshot()
+    } else {
+      activeSubscriberCount += 1
+    }
 
-    // 订阅时主动获取一次初始快照
-    get().fetchSnapshot()
-
+    const myEpoch = activeSubscriptionEpoch
+    let released = false
     return () => {
-      unsubscribe()
-      set({ isSubscribed: false })
+      if (released) return
+      released = true
+      if (myEpoch !== activeSubscriptionEpoch) return
+      activeSubscriberCount = Math.max(0, activeSubscriberCount - 1)
+      if (activeSubscriberCount === 0 && activeTeardown) {
+        const teardown = activeTeardown
+        activeTeardown = null
+        activeBridge = null
+        teardown()
+      }
     }
   }
 }))

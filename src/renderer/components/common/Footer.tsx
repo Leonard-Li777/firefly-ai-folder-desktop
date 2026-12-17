@@ -123,9 +123,11 @@ export function Footer() {
   useEffect(() => {
     const unsubEngine = useEngineStore.getState().subscribe()
     const unsubRuntime = useWemmRuntimeStore.getState().subscribe()
+    const unsubHibernation = useHibernationStore.getState().subscribe()
     return () => {
       unsubEngine?.()
       unsubRuntime?.()
+      unsubHibernation?.()
     }
   }, [])
   const engineOnline = engineSnapshot ? !!engineSnapshot.connected : null

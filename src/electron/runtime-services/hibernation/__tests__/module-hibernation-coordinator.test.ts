@@ -374,5 +374,51 @@ describe('ModuleHibernationCoordinator & MemoryProbe (Ticket 04)', () => {
       coordinator.notifyModuleResident('firefly-ai-engine', 2000 * 1024 * 1024)
       expect(broadcastSpy).toHaveBeenCalledTimes(2)
     })
+
+    it('休眠后重新常驻再外部无参停服时，应清空历史 lastReleasedBytes 避免误判为节能休眠', () => {
+      // 1. 首次常驻 -> 携带释放字节数休眠
+      coordinator.notifyModuleResident('firefly-ai-engine', 1800 * 1024 * 1024)
+      coordinator.notifyModuleHibernated('firefly-ai-engine', 1800 * 1024 * 1024)
+      expect(store.get('firefly-ai-engine').lastReleasedBytes).toBe(1800 * 1024 * 1024)
+
+      // 2. 重新常驻时清空历史释放记录
+      coordinator.notifyModuleResident('firefly-ai-engine', 1800 * 1024 * 1024)
+      expect(store.get('firefly-ai-engine').lastReleasedBytes).toBeUndefined()
+      expect(store.get('firefly-ai-engine').lastReleased).toBeUndefined()
+
+      // 3. 外部手动停服（不传 lastReleasedBytes）不得残留历史释放字节数
+      coordinator.notifyModuleHibernated('firefly-ai-engine')
+      expect(store.get('firefly-ai-engine').state).toBe('hibernated')
+      expect(store.get('firefly-ai-engine').lastReleasedBytes).toBeUndefined()
+      expect(store.get('firefly-ai-engine').lastReleased).toBeUndefined()
+    })
+
+    it('draining / loading 或协调器持锁过渡期间收到无参 notifyModuleHibernated 应忽略，严禁抢先覆写或清空 lastReleased', () => {
+      // 路径 A：draining 期间保留状态与历史释放信息
+      store.update('firefly-ai-engine', d => {
+        d.state = 'draining'
+        d.residentBytes = 1800 * 1024 * 1024
+      })
+      coordinator.notifyModuleHibernated('firefly-ai-engine')
+      expect(store.get('firefly-ai-engine').state).toBe('draining')
+
+      // 路径 B：冷启动唤醒 loading 期间（lastReleased.state === 'reserved'）严禁被外部下线通知清空
+      const reservedSnapshot = {
+        bytes: 1800 * 1024 * 1024,
+        releasedAt: Date.now(),
+        modelGeneration: 1,
+        kind: 'vram' as const,
+        state: 'reserved' as const
+      }
+      store.update('firefly-ai-engine', d => {
+        d.state = 'loading'
+        d.lastReleased = reservedSnapshot
+        d.lastReleasedBytes = 1800 * 1024 * 1024
+      })
+      coordinator.notifyModuleHibernated('firefly-ai-engine')
+      expect(store.get('firefly-ai-engine').state).toBe('loading')
+      expect(store.get('firefly-ai-engine').lastReleased).toEqual(reservedSnapshot)
+      expect(store.get('firefly-ai-engine').lastReleasedBytes).toBe(1800 * 1024 * 1024)
+    })
   })
 })

@@ -13,16 +13,19 @@ vi.mock('@app/languages', () => ({
   t: (str: string) => str
 }))
 
+let mockActiveLanguage = 'zh-CN'
+
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
     t: (str: string, params?: Record<string, any>) => {
-      if (!params) return str
+      const localized = mockActiveLanguage === 'en-US' ? `[en] ${str}` : str
+      if (!params) return localized
       return Object.entries(params).reduce(
         (acc, [k, v]) => acc.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)),
-        str
+        localized
       )
     },
-    activeLanguage: 'zh-CN'
+    activeLanguage: mockActiveLanguage
   })
 }))
 
@@ -80,6 +83,7 @@ import { useConfigStore } from '@/renderer/stores/config-store'
 
 describe('Footer 低速/半卸载零黑话提示与术语防泄漏', () => {
   beforeEach(() => {
+    mockActiveLanguage = 'zh-CN'
     window.localStorage.clear()
     useConfigStore.setState({
       config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' } as any
@@ -209,5 +213,32 @@ describe('Footer 低速/半卸载零黑话提示与术语防泄漏', () => {
     })
     rerender(<Footer />)
     expect(screen.queryByTestId('footer-offload-slow-badge')).toBeNull()
+  })
+
+  it('界面语言切换（activeLanguage 变更）时慢速提示徽章文案实时刷新', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        backend: 'cuda',
+        modelName: 'qwen3-8b',
+        modelCount: 1,
+        hasInstalledEngines: true,
+        setupState: 'ready',
+        raw: {
+          status: 'ready',
+          runtime_params: { ctx_size: 4096, n_gpu_layers: 12 }
+        }
+      }
+    })
+
+    const { rerender } = render(<Footer />)
+    expect(screen.getByTestId('footer-offload-slow-badge').textContent).toContain('省显存慢速运行')
+
+    mockActiveLanguage = 'en-US'
+    rerender(<Footer />)
+    expect(screen.getByTestId('footer-offload-slow-badge').textContent).toContain(
+      '[en] 省显存慢速运行'
+    )
   })
 })

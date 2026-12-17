@@ -796,6 +796,269 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     ticket: '#262',
     reason: '插件目录原子替换事务内同步写入/清理事务日志与目录交换，保障崩溃可恢复性',
     removalCondition: '当插件目录原子事务引擎整体迁移至异步事务队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/config/config-orchestrator.ts',
+    function: 'loadPreDbSystemConfigForLanguage',
+    ticket: 'v4.2-pre-db-config',
+    reason: 'DB 尚未初始化的冷启动探索态阶段同步读取多语种系统配置快照，避免阻塞首屏引导',
+    removalCondition: '当冷启动探索态配置加载整体改为异步初始化阶段时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/ipc-handlers/region.ts',
+    function: 'getOfflineLicenseEvidence',
+    ticket: 'region-mismatch-guard',
+    reason: '区域冲突门禁 IPC 同步探测离线授权凭证存在性，与主进程激活门禁保持单源一致',
+    removalCondition: '当区域激活门禁链路全面异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/ipc-handlers/region.ts',
+    function: 'getActivationEstablished',
+    ticket: 'region-mismatch-guard',
+    reason: '区域冲突门禁 IPC 同步查询主进程激活确立态，防止窗口首屏竞争建库',
+    removalCondition: '当区域激活门禁链路全面异步化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: 'hasOfflineLicenseEvidenceSync',
+    ticket: 'region-mismatch-guard',
+    reason: '冷启动建库门禁阶段同步探测离线授权文件，确保未授权探索态零建库',
+    removalCondition: '当区域生命周期初始化改为纯异步状态机时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: 'hasExistingRegionalDbFileSync',
+    ticket: 'region-mismatch-guard',
+    reason: '冷启动建库门禁阶段同步探测区域数据库文件是否存在',
+    removalCondition: '当区域生命周期初始化改为纯异步状态机时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: 'isActivationEstablishedSync',
+    ticket: 'region-mismatch-guard',
+    reason: '主进程同步汇总离线凭证、存量库与测试覆写标记，判定区域激活是否已确立',
+    removalCondition: '当区域生命周期初始化改为纯异步状态机时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: 'isDatabaseGateReady',
+    ticket: 'region-mismatch-guard',
+    reason: '数据库惰性初始化入口同步校验区域激活门禁状态',
+    removalCondition: '当数据库门禁入口改为异步校验时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: '<anonymous>',
+    ticket: 'region-mismatch-guard',
+    reason: '区域门禁回调内同步读取激活确立态',
+    removalCondition: '当区域门禁回调改为具名异步函数时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'getInstallStateSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器封装 better-sqlite3 同步 DAO 查询安装状态',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'updateInstallStateSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器封装 better-sqlite3 同步 DAO 更新安装状态',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'activateExclusiveModuleSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器在 SQLite 事务内同步切换独占模块激活态',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'hasPendingDeleteSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器同步查询待删除标记',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'markPendingDeleteSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器同步写入待删除标记与资源绑定',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'clearPendingDeleteSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器同步清除待删除标记',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-adapters.ts',
+    function: 'getPendingDeletePathsSync',
+    ticket: 'av-enhance-setup',
+    reason: '音视频增强插件安装器适配器同步读取待清理路径列表',
+    removalCondition: '当模块化资源 DAO 全面迁移至异步写进程代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'getSetupState',
+    ticket: 'av-enhance-setup',
+    reason: '同步读取音视频增强插件当前安装态快照供渲染层查询',
+    removalCondition: '当安装态查询改为异步 DAO 代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'reconcileOnStartup',
+    ticket: 'av-enhance-setup',
+    reason: '应用启动对账阶段同步恢复音视频增强插件安装与待删除状态',
+    removalCondition: '当启动对账流程迁移至后台异步队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'runInstallPipeline',
+    ticket: 'av-enhance-setup',
+    reason: '安装流水线关键状态跃迁点同步落库并校验暂存目录存在性',
+    removalCondition: '当安装流水线状态持久化迁移至异步队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'runUninstallPipeline',
+    ticket: 'av-enhance-setup',
+    reason: '卸载流水线关键状态跃迁点同步落库并探测目标目录存在性',
+    removalCondition: '当卸载流水线迁移至异步队列时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'cleanStaleStagingDirs',
+    ticket: 'av-enhance-setup',
+    reason: '安装前同步检查过期暂存目录存在性以防残留文件干扰',
+    removalCondition: '当暂存目录清理改为纯 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'computeVerifiedStagingBytes',
+    ticket: 'av-enhance-setup',
+    reason: '校验暂存产物字节数前同步确认文件存在性',
+    removalCondition: '当暂存校验改为纯 fs.promises.stat 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'cleanupPartFiles',
+    ticket: 'av-enhance-setup',
+    reason: '异常退出清理分片临时文件前同步探测目录存在性',
+    removalCondition: '当临时分片清理改为纯 fs.promises 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts',
+    function: 'processLocalAnalysis',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '本地分析落库后同步入队 FTS 正文索引同步钩子（仅写内存队列）',
+    removalCondition: '当 queueBodyFtsSync 重命名去除 Sync 后缀或迁入写进程时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/file-processor/stage2-tag-and-persist.ts',
+    function: 'runStage2TagAndPersist',
+    ticket: 'v4.1.3-fts-sync',
+    reason: 'Stage 2 标签落库后同步入队 FTS 正文索引同步钩子（仅写内存队列）',
+    removalCondition: '当 queueBodyFtsSync 重命名去除 Sync 后缀或迁入写进程时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai/av-enhance-setup-service.ts',
+    function: 'initModuleStates',
+    ticket: 'av-enhance-setup',
+    reason:
+      'AvEnhanceSetupService 构造期一次性从本地 SQLite DAO 读取 av_embed/av_video 安装与待删状态快照',
+    removalCondition: '当 AvEnhanceSetupService 改为显式异步 init() 预热模块状态后移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts',
+    function: 'start',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '分析队列启动边界调用 flushFtsSync 触发待同步 FTS 队列冲刷',
+    removalCondition: '当 flushFtsSync 全面切换为纯异步 flushFtsSyncAsync 并移除同步入口时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts',
+    function: 'pause',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '分析队列暂停边界调用 flushFtsSync 保障已落库文件检索可见性',
+    removalCondition: '当 flushFtsSync 全面切换为纯异步 flushFtsSyncAsync 并移除同步入口时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/fts-sync-hooks.ts',
+    function: 'writeSidecarAtomic',
+    ticket: 'v4.1.3-fts-sync',
+    reason:
+      '正文 FTS 待同步指纹集合崩溃恢复 sidecar 原子落盘（tmp + rename），避免异常退出丢失待建索引列表',
+    removalCondition: '当 FTS 正文待同步队列迁入独立 SQLite 写进程持久表后移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/fts-sync-hooks.ts',
+    function: 'removeSidecarBestEffort',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '正文 FTS 冲刷完成后同步清理本地 sidecar 恢复文件',
+    removalCondition: '随 writeSidecarAtomic 迁入独立写进程后一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/fts-sync-hooks.ts',
+    function: 'flushFtsSyncAsync',
+    ticket: 'v4.1.3-fts-sync',
+    reason:
+      '调用纯内存队列抽空函数 drainPendingTagsSync（无磁盘同步 I/O，仅因 *Sync 命名命中棘轮）',
+    removalCondition: '当 drainPendingTagsSync 重命名去除 Sync 后缀时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/fts-sync-hooks.ts',
+    function: 'flushFtsSync',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '同步冲刷 FTS 标签队列并探测正文 FTS sidecar 恢复标记文件',
+    removalCondition: '当 FTS 冲刷全面异步化并移除同步入口时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/fts-sync-hooks.ts',
+    function: 'runBodyFtsReconcileNow',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '启动/定时对账时读取正文 FTS 崩溃恢复 sidecar 并补入内存待同步队列',
+    removalCondition:
+      '当 sidecar 读取改为 fs.promises.readFile 且 queueBodyFtsSync 去除 Sync 后缀时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dao/modular-resource-dao.ts',
+    function: 'checkMediaEnhanceBusyGateSync',
+    ticket: 'av-enhance-setup',
+    reason: 'WeMM 影音增强忙态门禁同步委派到纯 SQLite 查询函数（better-sqlite3 同步契约）',
+    removalCondition: '当 ModularResourceDAO 全面迁入独立 DB Worker 异步代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/dao/modular-resource-dao.ts',
+    function: 'registerWeMMMediaEnhanceSlotsTx',
+    ticket: 'av-enhance-setup',
+    reason: '启动期幂等注册 WeMM av_embed/av_video 槽位，在 better-sqlite3 同步事务内先查后写',
+    removalCondition: '当 ModularResourceDAO 全面迁入独立 DB Worker 异步代理时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts',
+    function: 'onBodyFtsDirty',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '正文写入脏钩子内同步入队 FTS 指纹（仅写内存队列，无磁盘同步 I/O）',
+    removalCondition: '当 queueBodyFtsSync 重命名去除 Sync 后缀或迁入写进程时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts',
+    function: 'onBeforeCloseFlushFts',
+    ticket: 'v4.1.3-fts-sync',
+    reason: '数据库关闭/切换前同步钩子内触发 flushFtsSync 落盘待同步 FTS 队列',
+    removalCondition: '当数据库关闭前钩子全面支持异步排空并移除同步 flushFtsSync 时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/database/database-service/init.ts',
+    function: 'ensureInitialized',
+    ticket: 'v4.1.3-db-init',
+    reason: '数据库初始化阶段调用 isActivationEstablishedSync 读取内存/轻量激活状态门禁标志',
+    removalCondition: '当激活态查询改为异步状态快照注入 DatabaseService 时移除'
   }
 ]
 

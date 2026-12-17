@@ -656,7 +656,7 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
    * 幂等注册 media_enhance 分类下的 av_embed / av_video 两个自包含独立互斥槽位（绝不触碰 base_embedding 互斥锁）
    */
   registerWeMMMediaEnhanceSlotsSync(): void {
-    const tx = this.db.transaction(() => {
+    const registerWeMMMediaEnhanceSlotsTx = (): void => {
       for (const spec of WEMM_MEDIA_ENHANCE_SLOT_SPECS) {
         const existing = this.findByIdSync(spec.moduleId)
         this.upsertModuleSync({
@@ -679,7 +679,8 @@ export class BuiltinModuleDao implements IBuiltinModuleDAO {
           })
         })
       }
-    })
+    }
+    const tx = this.db.transaction(registerWeMMMediaEnhanceSlotsTx)
     tx.immediate()
   }
 

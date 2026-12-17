@@ -439,6 +439,23 @@ describe('deriveEngineHibernationState', () => {
         })
       )
     ).toBe('none')
+    // lastReleased.modelGeneration 与当前 modelGeneration 不一致（跨代残留）返回 none
+    expect(
+      deriveEngineHibernationState(
+        makeSnapshot({
+          state: 'hibernated',
+          modelGeneration: 2,
+          lastReleasedBytes: 1800 * 1024 * 1024,
+          lastReleased: {
+            bytes: 1800 * 1024 * 1024,
+            releasedAt: Date.now(),
+            modelGeneration: 1,
+            kind: 'vram',
+            state: 'available'
+          }
+        })
+      )
+    ).toBe('none')
     expect(deriveEngineHibernationState(makeSnapshot({ state: 'resident' }))).toBe('none')
     expect(deriveEngineHibernationState(makeSnapshot({ state: 'error' }))).toBe('none')
   })
@@ -456,6 +473,7 @@ describe('deriveEngineHibernationState', () => {
       deriveEngineHibernationState(
         makeSnapshot({
           state: 'hibernated',
+          modelGeneration: 1,
           lastReleased: {
             bytes: 1800 * 1024 * 1024,
             releasedAt: Date.now(),
