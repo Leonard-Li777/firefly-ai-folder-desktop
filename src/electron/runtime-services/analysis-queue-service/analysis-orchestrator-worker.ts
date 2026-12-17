@@ -197,6 +197,14 @@ export class AnalysisOrchestratorWorker {
       cloudSyncWorker.triggerSync(2000)
       return 'done'
     } catch (err: unknown) {
+      const staleAction = (err as any)?.staleWriteResolution?.action
+      if (staleAction === 'aborted_db_closed') {
+        return 'aborted'
+      }
+      if (staleAction === 'requeued') {
+        this.updateItemStatus(item.id, 'pending', 0)
+        return 'done'
+      }
       if (isAbortErrorLike(err, signal)) {
         this.updateItemStatus(item.id, 'pending', 0)
         return 'aborted'
@@ -245,6 +253,14 @@ export class AnalysisOrchestratorWorker {
           if (fp) queueFtsSync(fp)
           cloudSyncWorker.triggerSync(2000)
         } catch (retryErr: unknown) {
+          const retryStaleAction = (retryErr as any)?.staleWriteResolution?.action
+          if (retryStaleAction === 'aborted_db_closed') {
+            return 'aborted'
+          }
+          if (retryStaleAction === 'requeued') {
+            this.updateItemStatus(item.id, 'pending', 0)
+            return 'done'
+          }
           if (isAbortErrorLike(retryErr, signal)) {
             this.updateItemStatus(item.id, 'pending', 0)
             return 'aborted'
@@ -317,6 +333,14 @@ export class AnalysisOrchestratorWorker {
         fingerprint: cpuRes.fingerprint
       })
     } catch (err: unknown) {
+      const staleAction = (err as any)?.staleWriteResolution?.action
+      if (staleAction === 'aborted_db_closed') {
+        return
+      }
+      if (staleAction === 'requeued') {
+        this.updateItemStatus(next.id, 'pending', 0)
+        return
+      }
       if (isAbortErrorLike(err, signal)) {
         this.updateItemStatus(next.id, 'pending', 0)
         return
@@ -487,6 +511,16 @@ export class AnalysisOrchestratorWorker {
           notifier.notify(item.id, cpuOutcome)
         } catch (err: unknown) {
           this.handoverPendingIds.delete(item.id)
+          const staleAction = (err as any)?.staleWriteResolution?.action
+          if (staleAction === 'aborted_db_closed') {
+            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
+            break
+          }
+          if (staleAction === 'requeued') {
+            this.updateItemStatus(item.id, 'pending', 0)
+            notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
+            continue
+          }
           if (isAbortErrorLike(err, signal)) {
             this.updateItemStatus(item.id, 'pending', 0)
             notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
@@ -580,11 +614,16 @@ export class AnalysisOrchestratorWorker {
           // 'done' 严格 continue（严禁 return 导致后续文件漏处理）
         } catch (err: unknown) {
           const errObj = err as { name?: string; message?: string } | null
+          const staleAction = (err as any)?.staleWriteResolution?.action
           const isAbort = isAbortErrorLike(err, signal)
           const isStage2Timeout =
             err instanceof Stage2TimeoutError || errObj?.name === 'Stage2TimeoutError'
 
-          if (isAbort) {
+          if (staleAction === 'aborted_db_closed') {
+            shouldBreak = true
+          } else if (staleAction === 'requeued') {
+            this.updateItemStatus(item.id, 'pending', 0)
+          } else if (isAbort) {
             this.updateItemStatus(item.id, 'pending', 0)
             shouldBreak = true
           } else if (isStage2Timeout) {

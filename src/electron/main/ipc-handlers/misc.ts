@@ -49,6 +49,7 @@ import { MS_STORE_PDP_URI, MS_STORE_WEB_URL } from '../../../shared/types/update
 import { registerSafeIpcHandler } from './safe-ipc-handler'
 
 export const MAX_ICON_EXTRACT_CONCURRENCY = 4
+export const DEFAULT_ELECTRON_ICON_TIMEOUT_MS = 3000
 const FILE_ICON_CACHE_MAX = 500
 const EXT_ICON_CACHE_MAX = 256
 
@@ -94,6 +95,7 @@ export interface FileIconResolverDeps {
   extractElectronIcon: (targetPath: string, size: FileIconSize) => Promise<string | null>
   onError?: (filePath: string, error: unknown) => void
   maxConcurrency?: number
+  electronIconTimeoutMs?: number
 }
 
 export function resolveFileIconCacheMeta(
@@ -144,6 +146,43 @@ export function createFileIconResolver(deps: FileIconResolverDeps) {
   const extIconCache = new Map<string, string>()
   const inFlightIconRequests = new Map<string, Promise<string | null>>()
   const limiter = createLimiter(deps.maxConcurrency ?? MAX_ICON_EXTRACT_CONCURRENCY)
+  const electronIconTimeoutMs = deps.electronIconTimeoutMs ?? DEFAULT_ELECTRON_ICON_TIMEOUT_MS
+
+  const extractElectronIconWithTimeout = (
+    targetPath: string,
+    iconSize: FileIconSize
+  ): Promise<string | null> => {
+    if (!Number.isFinite(electronIconTimeoutMs) || electronIconTimeoutMs <= 0) {
+      return deps.extractElectronIcon(targetPath, iconSize)
+    }
+    return new Promise<string | null>((resolve, reject) => {
+      let settled = false
+      const timer = setTimeout(() => {
+        if (settled) return
+        settled = true
+        reject(new Error(`extractElectronIcon timed out after ${electronIconTimeoutMs}ms`))
+      }, electronIconTimeoutMs)
+      if (typeof (timer as any).unref === 'function') {
+        ;(timer as any).unref()
+      }
+      Promise.resolve()
+        .then(() => deps.extractElectronIcon(targetPath, iconSize))
+        .then(
+          value => {
+            if (settled) return
+            settled = true
+            clearTimeout(timer)
+            resolve(value)
+          },
+          err => {
+            if (settled) return
+            settled = true
+            clearTimeout(timer)
+            reject(err)
+          }
+        )
+    })
+  }
 
   const getFileIcon = async (filePath: string, size?: string): Promise<string | null> => {
     if (!filePath || typeof filePath !== 'string' || filePath.trim() === '') return null
@@ -172,9 +211,15 @@ export function createFileIconResolver(deps: FileIconResolverDeps) {
             : filePath
           if (!targetPath || targetPath.trim() === '') return null
 
-          let dataUrl = await deps.extractNativeIcon(targetPath)
+          let dataUrl: string | null = null
+          try {
+            dataUrl = await deps.extractNativeIcon(targetPath)
+          } catch (nativeError) {
+            deps.onError?.(filePath, nativeError)
+            dataUrl = null
+          }
           if (!dataUrl) {
-            dataUrl = await deps.extractElectronIcon(targetPath, iconSize)
+            dataUrl = await extractElectronIconWithTimeout(targetPath, iconSize)
           }
           if (dataUrl) {
             setLru(targetCache, cacheKey, dataUrl, targetMax)

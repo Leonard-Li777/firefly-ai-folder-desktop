@@ -86,6 +86,7 @@ function makeYieldedOutcome(
 export class PanClusterPrecomputeScheduler {
   private readonly pendingTimers = new Map<number, ReturnType<typeof setTimeout>>()
   private readonly inFlightWorkspaces = new Set<number>()
+  private readonly workspaceCancelEpochs = new Map<number, number>()
   private readonly deps: PanClusterPrecomputeSchedulerDeps
   private cancelEpoch = 0
 
@@ -190,11 +191,15 @@ export class PanClusterPrecomputeScheduler {
     const { db, workspaceId, workspacePath, language = 'zh-CN', reason, shouldYield } = req
     const startDbEpoch = this.getDbEpoch()
     const startCancelEpoch = this.cancelEpoch
+    const startWsCancelEpoch = this.workspaceCancelEpochs.get(workspaceId)
 
-    const isStaleOrYielded = (): boolean =>
-      Boolean(shouldYield?.()) ||
+    const isCanceledOrDbStale = (): boolean =>
       this.cancelEpoch !== startCancelEpoch ||
-      this.getDbEpoch() !== startDbEpoch
+      this.workspaceCancelEpochs.get(workspaceId) !== startWsCancelEpoch ||
+      this.getDbEpoch() !== startDbEpoch ||
+      db.open === false
+
+    const isStaleOrYielded = (): boolean => Boolean(shouldYield?.()) || isCanceledOrDbStale()
 
     globalPrecomputeActive = true
     this.inFlightWorkspaces.add(workspaceId)
@@ -260,8 +265,8 @@ export class PanClusterPrecomputeScheduler {
       }
 
       await this.runPrecompute(db, opts)
-      // 异步段完成后复检：若期间发生切区（dbEpoch 变化）或 cancelAll，丢弃旧段结果
-      if (this.cancelEpoch !== startCancelEpoch || this.getDbEpoch() !== startDbEpoch) {
+      // 异步段完成后复检：若期间发生切区（dbEpoch 变化）、DB 关闭或 cancelAll/cancelWorkspace，丢弃旧段结果
+      if (isCanceledOrDbStale()) {
         return makeYieldedOutcome(workspaceId, reason, start)
       }
 
@@ -277,7 +282,7 @@ export class PanClusterPrecomputeScheduler {
         durationMs
       }
     } catch (err) {
-      if (this.cancelEpoch !== startCancelEpoch || this.getDbEpoch() !== startDbEpoch) {
+      if (isCanceledOrDbStale()) {
         return makeYieldedOutcome(workspaceId, reason, start)
       }
       logger.warn(
@@ -333,6 +338,10 @@ export class PanClusterPrecomputeScheduler {
   }
 
   cancelWorkspace(workspaceId: number): void {
+    this.workspaceCancelEpochs.set(
+      workspaceId,
+      (this.workspaceCancelEpochs.get(workspaceId) ?? 0) + 1
+    )
     const timer = this.pendingTimers.get(workspaceId)
     if (timer) {
       clearTimeout(timer)

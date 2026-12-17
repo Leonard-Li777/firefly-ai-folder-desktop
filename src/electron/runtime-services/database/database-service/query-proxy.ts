@@ -257,7 +257,9 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   syncFTSTagsBatch(fingerprints: string[]): void {
     this.assertNotQuarantined()
     if (this.fileDao) {
+      const start = performance.now()
       this.fileDao.syncFTSTagsBatch(fingerprints)
+      recordMainThreadOpDuration('fts_sync.tags_batch', performance.now() - start)
     }
   }
 
@@ -280,7 +282,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
   /** 注册关库/切区前同步排空钩子（在 dbEpoch++ 与 _db.close() 之前执行） */
   setBeforeCloseHook(
-    hook: ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => void) | null
+    hook: ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' | 'reset' }) => void) | null
   ): void {
     this.beforeCloseHook = hook
   }
@@ -445,11 +447,12 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
           processed.push(fp)
           continue
         }
-        const content = decompressText(row.content as any) ?? ''
-        const multimodalContent = decompressText(row.multimodalContent as any) ?? ''
-        const ocr = decompressText(row.ocr as any) ?? ''
-        const lrc = decompressText(row.lrc as any) ?? ''
-        const asr = decompressText(row.asr as any) ?? ''
+        const content = decompressText(row.content as any, { strict: true }) ?? ''
+        const multimodalContent =
+          decompressText(row.multimodalContent as any, { strict: true }) ?? ''
+        const ocr = decompressText(row.ocr as any, { strict: true }) ?? ''
+        const lrc = decompressText(row.lrc as any, { strict: true }) ?? ''
+        const asr = decompressText(row.asr as any, { strict: true }) ?? ''
         db.transaction(() => {
           projection.syncBodyFts(row.fileId, {
             fileFingerprint: row.fileFingerprint,
@@ -1033,7 +1036,17 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   }
 
   async resetAllAnalysisData(): Promise<void> {
-    return resetAllAnalysisDataImpl(this.getQueryProxyHost())
+    return resetAllAnalysisDataImpl(this.getQueryProxyHost(), () => {
+      try {
+        this.beforeCloseHook?.({ reason: 'reset' })
+      } catch (e) {
+        logger.warn(
+          LogCategory.DATABASE_SERVICE,
+          'resetAllAnalysisData 前执行 FTS 重置钩子失败:',
+          e
+        )
+      }
+    })
   }
 
   /**

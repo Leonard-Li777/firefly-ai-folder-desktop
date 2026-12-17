@@ -272,7 +272,9 @@ export class FileProcessor {
   }
 
   async handleEmptyFile(item: AnalysisQueueItem, workspaceId: number): Promise<void> {
-    return handleEmptyFile(item, workspaceId)
+    return handleEmptyFile(item, workspaceId, (id, status, progress, err) =>
+      this.updateItemStatus(id, status, progress, err)
+    )
   }
 
   async applyMockResult(itemId: number, filePath: string, workspaceId: number): Promise<boolean> {

@@ -42,8 +42,10 @@ export class PopplerDetector {
     }
 
     // 1. 优先使用 ResourceLocator 在预置 resources/bin 中定位 pdftoppm
+    // pdftoppm 仅通过 execFile/spawn 参数数组调用，无需走 cmd.exe，禁用同步短路径转换
     const presetBin =
-      ResourceLocator.resolveBin('poppler/pdftoppm') || ResourceLocator.resolveBin('pdftoppm')
+      ResourceLocator.resolveBin('poppler/pdftoppm', { useShortPath: false }) ||
+      ResourceLocator.resolveBin('pdftoppm', { useShortPath: false })
     if (presetBin && (await existsAsync(presetBin))) {
       const fingerprint = await this.computeBinaryFingerprint(presetBin)
       const info: PopplerDetectorInfo = { installed: true, path: presetBin }

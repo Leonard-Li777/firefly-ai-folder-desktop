@@ -4,10 +4,7 @@
  */
 
 import { app } from 'electron'
-import {
-logger,
-LogCategory
-} from '@firefly/shared'
+import { logger, LogCategory } from '@firefly/shared'
 import type { LanguageCode } from '@firefly/types'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
@@ -26,20 +23,20 @@ import { ConfigDbManager } from '../../runtime-services/config/config-db-manager
 import * as path from 'path'
 import { type AppRegion } from '../worktree-env'
 import {
-globalLlamaIndexService,coreEngine,setDirectoryContextService,
-setOrganizeRealDirectoryService,
-setFileCleanupService,
-setOrphanGcScheduler,
-orphanGcScheduler,virtualDirectoryService
+  globalLlamaIndexService,
+  coreEngine,
+  setDirectoryContextService,
+  setOrganizeRealDirectoryService,
+  setFileCleanupService,
+  setOrphanGcScheduler,
+  orphanGcScheduler,
+  virtualDirectoryService
 } from '../state'
 import { OrphanGcScheduler } from '../orphan-gc-scheduler'
 import { recoverPendingFsJournals } from '../../runtime-services/filesystem/fs-journal-recovery'
 import { changeLanguage } from '@app/languages'
 import { mark } from '@pro/perf/startup-timeline'
-import {
-settleGateOk,
-settleGateFailed
-} from '../startup-gates'
+import { settleGateOk, settleGateFailed } from '../startup-gates'
 
 /**
  * 初始化数据库及依赖于数据库的服务
@@ -65,7 +62,7 @@ export async function initDatabaseCore(
       const currentDbPath =
         (databaseService.db as any)?.name || (databaseService.db as any)?.filename
       await omniClient.releaseTaxonomyDb(currentDbPath)
-      await databaseService.close()
+      await databaseService.close({ reason: 'switch' })
       virtualDirectoryService.reset()
       databaseService.clearPostMigrationCallbacks()
     }
@@ -189,7 +186,8 @@ export async function startDatabaseRuntimeWatchers(): Promise<void> {
   }
 
   try {
-    const { tombstoneGCService } = await import('../../runtime-services/modular-resource/tombstone-gc')
+    const { tombstoneGCService } =
+      await import('../../runtime-services/modular-resource/tombstone-gc')
     const { modularResourceService } =
       await import('../../runtime-services/system/modular-resource-service')
     const persistenceFile = path.join(
@@ -356,4 +354,3 @@ export function registerServiceHealthChecks(): void {
 
   logger.debug(LogCategory.MAIN, '服务健康检查注册完成')
 }
-

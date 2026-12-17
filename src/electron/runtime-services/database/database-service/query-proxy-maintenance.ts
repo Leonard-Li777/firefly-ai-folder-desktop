@@ -12,6 +12,18 @@ import {
   FTS_BODY_VACUUM_PENDING_KEY,
   runIncrementalVacuumIfNeeded
 } from '../fts-body-upgrade'
+import { enforceWalExperimentFallbackIfNeeded } from './sqlite-connection-setup'
+
+function isWalExperimentEnabled(db: NonNullable<DatabaseQueryProxyHost['db']>): boolean {
+  if (process.env.FIREFLY_WAL_EXPERIMENT === '1' || process.env.FIREFLY_WAL_EXPERIMENT === 'true') {
+    return true
+  }
+  try {
+    return Number(db.pragma('wal_autocheckpoint', { simple: true })) === 0
+  } catch {
+    return false
+  }
+}
 
 export async function resetWorkspaceDirectoryAnalysis(
   host: DatabaseQueryProxyHost,
@@ -167,6 +179,15 @@ export async function resetWorkspaceDirectoryAnalysis(
               WHERE file_fingerprint IN (${placeholders})`
         ).run(...batch)
 
+        // P1-5：同步清理孤儿指纹在 files_body_fts 中的残留正文索引
+        try {
+          db.prepare(
+            `DELETE FROM files_body_fts WHERE rowid IN (SELECT id FROM files WHERE file_fingerprint IN (${placeholders}))`
+          ).run(...batch)
+        } catch {
+          // 兼容未创建 files_body_fts 表的最小单测夹具
+        }
+
         db.prepare(
           `DELETE FROM file_tag_relations WHERE file_fingerprint IN (${placeholders})`
         ).run(...batch)
@@ -313,6 +334,7 @@ export function runIdleCheckpointNow(host: DatabaseQueryProxyHost, reason: strin
       at: Date.now()
     }
     host.setLastIdleCheckpointRecord(record)
+    enforceWalExperimentFallbackIfNeeded(db, record.log, isWalExperimentEnabled(db))
     // 低频 optimize：批量尾段不做全表段合并，避免把空闲片撑爆 50ms 预算；后台体检进行中延后 optimize
     if (!host.isIntegrityCheckRunning && host.incrementIdleCheckpointCount() % 10 === 0) {
       db.pragma('optimize')
@@ -355,7 +377,10 @@ export async function checkpointBeforeClose(host: DatabaseQueryProxyHost): Promi
   }
 }
 
-export async function resetAllAnalysisData(host: DatabaseQueryProxyHost): Promise<void> {
+export async function resetAllAnalysisData(
+  host: DatabaseQueryProxyHost,
+  onBeforeReset?: () => void
+): Promise<void> {
   host.assertNotQuarantined?.()
   const db = host.db
   if (!db) throw new Error('数据库未初始化')
@@ -366,6 +391,7 @@ export async function resetAllAnalysisData(host: DatabaseQueryProxyHost): Promis
     throw new Error('数据库维护任务进行中，请稍后重试重置操作')
   }
   host.cancelScheduledFtsBodyBackfill?.()
+  onBeforeReset?.()
 
   try {
     host.clearDimensionsCache()

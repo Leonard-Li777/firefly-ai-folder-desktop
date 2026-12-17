@@ -268,7 +268,8 @@ export function omniProberBuildOmniExecutableCandidatePaths(host: any): string[]
 
   // 2. 生产打包或部署态：通过 ResourceLocator 解析随包 bin/omni
   push(
-    ResourceLocator.resolveBin('omni/firefly-omni') || ResourceLocator.resolveBin('firefly-omni')
+    ResourceLocator.resolveBin('omni/firefly-omni', { useShortPath: false }) ||
+      ResourceLocator.resolveBin('firefly-omni', { useShortPath: false })
   )
 
   // 3. 多候选路径兜底检索

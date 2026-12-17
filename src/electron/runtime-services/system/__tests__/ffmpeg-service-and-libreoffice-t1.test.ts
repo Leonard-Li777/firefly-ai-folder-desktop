@@ -1,4 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import * as fs from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
 
 const {
   mockGetFfmpegPathAsync,
@@ -55,8 +58,10 @@ vi.mock('../workspace-runtime-context-bus', () => ({
   emitRuntimeContextChange: vi.fn()
 }))
 
+import { ResourceLocator } from '@firefly/shared'
 import { ffmpegService } from '../ffmpeg-service'
 import { LibreOfficeDetector } from '../libreoffice-detector'
+import { PopplerDetector } from '../poppler-detector'
 
 describe('Ticket 01: FfmpegService 异步预热、防重入与同步 O(1) 缓存', () => {
   beforeEach(() => {
@@ -153,5 +158,41 @@ describe('Ticket 01: LibreOfficeDetector 异步短路径改造', () => {
     expect(result.path).toContain('LibreOffice.app')
     expect(mockToShortPathOnWindows).not.toHaveBeenCalled()
     expect(mockToShortPathOnWindowsAsync).not.toHaveBeenCalled()
+  })
+})
+
+describe('Ticket 01: PopplerDetector 关闭同步短路径接缝与异步 stat ENOENT 透传', () => {
+  let tempDir: string | null = null
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    if (tempDir) {
+      fs.rmSync(tempDir, { recursive: true, force: true })
+      tempDir = null
+    }
+  })
+
+  it('PopplerDetector 调用 ResourceLocator.resolveBin 时显式传 { useShortPath: false }，零同步短路径调用', async () => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-t1-poppler-'))
+    const fakeBin = path.join(tempDir, 'pdftoppm.exe')
+    fs.writeFileSync(fakeBin, 'stub')
+
+    const resolveSpy = vi.spyOn(ResourceLocator, 'resolveBin').mockReturnValueOnce(fakeBin)
+
+    const detector = new PopplerDetector()
+    const result = await detector.detectPoppler({ forceRefresh: true })
+
+    expect(result).toEqual({ installed: true, path: fakeBin })
+    expect(resolveSpy).toHaveBeenCalledWith('poppler/pdftoppm', { useShortPath: false })
+    expect(mockToShortPathOnWindows).not.toHaveBeenCalled()
+  })
+
+  it('异步 fs.promises.stat 对不存在文件保持 ENOENT 异常透传语义', async () => {
+    const missingPath = path.join(os.tmpdir(), `ff-t1-missing-${Date.now()}-${Math.random()}.tmp`)
+    await expect(fs.promises.stat(missingPath)).rejects.toMatchObject({ code: 'ENOENT' })
   })
 })

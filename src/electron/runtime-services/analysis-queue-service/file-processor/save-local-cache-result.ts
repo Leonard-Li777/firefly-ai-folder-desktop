@@ -127,7 +127,13 @@ export async function saveLocalAnalysisResult(
   cpuSkipped?: boolean,
   stage1Benchmark?: Stage1Benchmark | null,
   smartNameSource?: SmartNameSource | null,
-  smartNameTemplateSource?: SmartNameTemplateSource | null
+  smartNameTemplateSource?: SmartNameTemplateSource | null,
+  onUpdateItemStatus?: (
+    itemId: number,
+    status: 'pending' | 'failed',
+    progress: number,
+    error?: string
+  ) => void
 ): Promise<any> {
   const db = databaseService.db
   if (!db) throw new Error(t('数据库未初始化'))
@@ -291,7 +297,7 @@ export async function saveLocalAnalysisResult(
     })
   } catch (err) {
     if (err instanceof StaleWriteError) {
-      handleStaleWriteError(err, item)
+      handleStaleWriteError(err, item, onUpdateItemStatus)
     }
     throw err
   }

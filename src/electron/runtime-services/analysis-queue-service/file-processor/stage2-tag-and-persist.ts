@@ -9,8 +9,7 @@ import {
 import { getCpuTargetStage, resolveAchievedStage } from '../../../config/analysis-mode'
 import { databaseService } from '../../database/database-service'
 import { resolveUniqueSmartNameWithDb } from '../../database/dao/file-dao/smart-name-unique'
-import { FtsProjectionService } from '../../database/fts-projection'
-import { compressText, compressJson } from '../../../utils/text-compressor'
+import { compressTextAsync, compressJsonAsync } from '../../../utils/text-compressor'
 import {
   sanitizePureFileExif,
   extractPerceptionSnapshot,
@@ -19,7 +18,7 @@ import {
 import { executeProTagReconciliation } from '@pro'
 import { omniClient } from '../../../services/omni-client'
 import { shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
-import { queueFtsSync } from '../fts-sync-hooks'
+import { queueBodyFtsSync, queueFtsSync } from '../fts-sync-hooks'
 import { cloudSyncWorker } from '../../ai/cloud-sync-worker'
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
 import { StaleWriteError } from '../../database/dao/file-dao'
@@ -168,6 +167,15 @@ export async function runStage2TagAndPersist(
       true
     )
 
+    const [compressedContent, compressedExif, compressedLrc, compressedOcr, compressedAsr] =
+      await Promise.all([
+        compressTextAsync(contentResult.content ?? null),
+        compressJsonAsync(pureExifMetadata),
+        compressTextAsync(finalLrc),
+        compressTextAsync(detectedOcrText ?? null),
+        compressTextAsync(detectedAudioTranscript ?? null)
+      ])
+
     db.prepare(
       `
           INSERT INTO file_contents (file_fingerprint, content, exif, lrc, ocr, asr, meta)
@@ -185,21 +193,15 @@ export async function runStage2TagAndPersist(
           `
     ).run(
       fileFingerprint,
-      compressText(contentResult.content ?? null),
-      compressJson(pureExifMetadata),
-      compressText(finalLrc),
-      compressText(detectedOcrText ?? null),
-      compressText(detectedAudioTranscript ?? null),
+      compressedContent,
+      compressedExif,
+      compressedLrc,
+      compressedOcr,
+      compressedAsr,
       nextContentMeta
     )
 
-    // Issue 03 Step 2：冷正文同事务投影（此处持有 CPU 提取阶段全部明文，零 BLOB 反读）
-    new FtsProjectionService(db).syncBodyFtsByFingerprint(fileFingerprint, {
-      content: contentResult.content ?? '',
-      lrc: finalLrc ?? '',
-      ocr: detectedOcrText ?? '',
-      asr: detectedAudioTranscript ?? ''
-    })
+    queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
 
     await databaseService.updateAnalysisStage(fileFingerprint, cpuCompletionStage)
   } catch (dbError) {
@@ -451,7 +453,8 @@ export async function runStage2TagAndPersist(
       // simple（标准分析）模式核心名来自 Omni 5W 造句 → 'machine'；未命中（仅清洗原名）→ null。
       // 本分支不套用目录命名模板，模板来源为 null。
       cpuNameIsMachine ? 'machine' : null,
-      null
+      null,
+      (id, status, progress, err) => host.updateItemStatus(id, status, progress, err)
     )
 
     logger.debug(

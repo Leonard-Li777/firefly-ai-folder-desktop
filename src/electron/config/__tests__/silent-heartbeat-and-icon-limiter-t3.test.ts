@@ -282,4 +282,116 @@ describe('Ticket 03 Part 1 & 2: Silent Heartbeat Config & Icon Limiter', () => {
     await resolver.getFileIcon('C:\\bad\\boom.exe', 'small')
     expect(extractCalls).toBe(callsBeforeRetry + 1)
   })
+
+  it('rolls back previously written keys in multi-key silent updateValues on partial disk failure', async () => {
+    const orchestrator = ConfigOrchestrator.getInstance() as any
+
+    // Seed initial paired heartbeat values
+    await orchestrator.updateValues({
+      LAST_RUN_TIME: 1700000100,
+      LAST_RUN_TIME_HMAC: 'hmac-initial'
+    })
+
+    const timePath = CONFIG_METADATA.LAST_RUN_TIME.path
+    const hmacPath = CONFIG_METADATA.LAST_RUN_TIME_HMAC.path
+    expect(orchestrator.unifiedStore.get(timePath)).toBe(1700000100)
+    expect(orchestrator.unifiedStore.get(hmacPath)).toBe('hmac-initial')
+
+    const originalSet = orchestrator.unifiedStore.set.bind(orchestrator.unifiedStore)
+    let setCalls = 0
+    vi.spyOn(orchestrator.unifiedStore, 'set').mockImplementation(
+      (keyPath: string, val: unknown) => {
+        setCalls += 1
+        if (setCalls === 2) {
+          throw new Error('ENOSPC disk full')
+        }
+        return originalSet(keyPath, val)
+      }
+    )
+
+    const cachedBefore = orchestrator.cachedConfig
+    await expect(
+      orchestrator.updateValues({
+        LAST_RUN_TIME: 1700000999,
+        LAST_RUN_TIME_HMAC: 'hmac-new'
+      })
+    ).rejects.toThrow('ENOSPC disk full')
+
+    // First key rolled back on disk; memory cache untouched
+    expect(orchestrator.unifiedStore.get(timePath)).toBe(1700000100)
+    expect(orchestrator.unifiedStore.get(hmacPath)).toBe('hmac-initial')
+    expect(orchestrator.cachedConfig).toBe(cachedBefore)
+    expect(orchestrator.getValue('LAST_RUN_TIME')).toBe(1700000100)
+    expect(orchestrator.getValue('LAST_RUN_TIME_HMAC')).toBe('hmac-initial')
+
+    // Also verify previously unset key is deleted on rollback
+    const cacheKeyPath = CONFIG_METADATA.CACHE_KEY_DATA.path
+    orchestrator.unifiedStore.delete(cacheKeyPath)
+    orchestrator.cachedFlatValues.delete('CACHE_KEY_DATA')
+    setCalls = 0
+    await expect(
+      orchestrator.updateValues({
+        CACHE_KEY_DATA: 'temp-cache-key',
+        LAST_RUN_TIME_HMAC: 'hmac-should-fail'
+      })
+    ).rejects.toThrow('ENOSPC disk full')
+    expect(orchestrator.unifiedStore.get(cacheKeyPath)).toBeUndefined()
+  })
+
+  it('falls back to extractElectronIcon when extractNativeIcon throws, and releases concurrency permit on extractElectronIcon timeout', async () => {
+    const errors: Array<{ filePath: string; error: unknown }> = []
+    let electronCalls = 0
+
+    const fallbackResolver = createFileIconResolver({
+      resolveShortcutTarget: async p => p,
+      extractNativeIcon: async () => {
+        throw new Error('native extractor crashed')
+      },
+      extractElectronIcon: async targetPath => {
+        electronCalls += 1
+        return `data:image/png;base64,electron-${Buffer.from(targetPath).toString('base64')}`
+      },
+      onError: (filePath, error) => {
+        errors.push({ filePath, error })
+      }
+    })
+
+    const fallbackResult = await fallbackResolver.getFileIcon('C:\\apps\\tool.exe', 'small')
+    expect(fallbackResult).toBe(
+      `data:image/png;base64,electron-${Buffer.from('C:\\apps\\tool.exe').toString('base64')}`
+    )
+    expect(electronCalls).toBe(1)
+    expect(errors.length).toBe(1)
+    expect(errors[0].filePath).toBe('C:\\apps\\tool.exe')
+
+    // Hung extractElectronIcon must time out and release the single concurrency permit
+    const timeoutErrors: unknown[] = []
+    const timeoutResolver = createFileIconResolver({
+      maxConcurrency: 1,
+      electronIconTimeoutMs: 40,
+      resolveShortcutTarget: async p => p,
+      extractNativeIcon: async () => null,
+      extractElectronIcon: async targetPath => {
+        if (targetPath.includes('hang')) {
+          return new Promise<string | null>(() => {
+            // intentionally never resolves
+          })
+        }
+        return 'data:image/png;base64,ok-icon'
+      },
+      onError: (_filePath, error) => {
+        timeoutErrors.push(error)
+      }
+    })
+
+    const [hungRes, okRes] = await Promise.all([
+      timeoutResolver.getFileIcon('C:\\apps\\hang.exe', 'small'),
+      timeoutResolver.getFileIcon('C:\\apps\\ok.exe', 'small')
+    ])
+
+    expect(hungRes).toBeNull()
+    expect(okRes).toBe('data:image/png;base64,ok-icon')
+    expect(timeoutErrors.length).toBe(1)
+    expect(timeoutResolver.getStats().inFlightSize).toBe(0)
+  })
 })

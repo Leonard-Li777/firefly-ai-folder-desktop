@@ -1,6 +1,10 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { databaseService } from '../database/database-service'
+import {
+  hasPendingDirtyExitCheck,
+  wasDirtyExitDetectedThisSession
+} from '../database/dirty-exit-sentinel'
 import { sampleBodyColumnsForFts } from '../database/fts-projection'
 import type { DecodedBodyFtsEntry } from '../database/dao/file-dao/shared'
 import { decompressTextAsync } from '../../utils/text-compressor'
@@ -32,7 +36,7 @@ export interface FtsSyncTestHooks {
 
 export interface FlushFtsSyncOptions {
   budgetMs?: number
-  reason?: 'close' | 'switch' | 'checkpoint' | 'manual'
+  reason?: 'close' | 'switch' | 'checkpoint' | 'manual' | 'reset'
 }
 
 export interface FlushFtsSyncResult {
@@ -177,6 +181,12 @@ function scheduleQuarantineRetry(): void {
 
 function drainPendingTagsSync(): void {
   if (pendingTagFingerprints.size === 0) return
+  if (
+    typeof (databaseService as any).isDatabaseQuarantined === 'function' &&
+    (databaseService as any).isDatabaseQuarantined()
+  ) {
+    return
+  }
   const batch = Array.from(pendingTagFingerprints)
   pendingTagFingerprints.clear()
   try {
@@ -263,10 +273,19 @@ export function queueFtsSync(fingerprint: string): void {
  */
 export function queueBodyFtsSync(fingerprint: string, dbEpoch?: number): void {
   if (!fingerprint) return
-  deadLetterBodyFingerprints.delete(fingerprint)
 
   if (dbEpoch !== undefined) {
-    if (bodyQueueDbEpoch !== null && bodyQueueDbEpoch !== dbEpoch) {
+    const currentDbEpoch =
+      typeof (databaseService as any).getDbEpoch === 'function'
+        ? (databaseService as any).getDbEpoch()
+        : undefined
+    if (
+      dbEpoch < (bodyQueueDbEpoch ?? 0) ||
+      (currentDbEpoch !== undefined && dbEpoch !== currentDbEpoch)
+    ) {
+      return
+    }
+    if (bodyQueueDbEpoch !== null && dbEpoch > bodyQueueDbEpoch) {
       pendingBodyFingerprints.clear()
       inFlightBodyFingerprints.clear()
       deadLetterBodyFingerprints.clear()
@@ -274,6 +293,8 @@ export function queueBodyFtsSync(fingerprint: string, dbEpoch?: number): void {
     }
     bodyQueueDbEpoch = dbEpoch
   }
+
+  deadLetterBodyFingerprints.delete(fingerprint)
 
   if (!pendingBodyFingerprints.has(fingerprint)) {
     pendingBodyFingerprints.set(fingerprint, Date.now())
@@ -611,11 +632,37 @@ export function flushFtsSyncAsync(): Promise<void> {
 }
 
 /**
+ * 全量重置分析数据时调用：使所有在途异步解压/写批失活，清空内存队列与旧侧车。
+ */
+export function resetBodyFtsState(): void {
+  clearFlushTimers()
+  clearQuarantineRetryTimer()
+  cancelScheduledBodyFtsReconcile()
+  ftsFlushEpoch += 1
+  pendingTagFingerprints.clear()
+  pendingBodyFingerprints.clear()
+  inFlightBodyFingerprints.clear()
+  deadLetterBodyFingerprints.clear()
+  quarantineBackoffIndex = 0
+  lastTruncationPending = false
+  const dbPath =
+    typeof (databaseService as any).getDbPath === 'function'
+      ? (databaseService as any).getDbPath()
+      : ''
+  removeSidecarBestEffort(dbPath)
+}
+
+/**
  * 同步排空入口（保留同步导出，供退出/切区/测试直接调用）：
  * 顺序：ftsFlushEpoch++ → 立即合并 pending ∪ inFlight 快照 → 用旧连接有界同步排空（绝不等待异步 Promise）
  * → 清空 pending 与 inFlight → 若截断则原子写 <dbPath>.fts-pending.json。
  */
 export function flushFtsSync(options?: FlushFtsSyncOptions): FlushFtsSyncResult {
+  if (options?.reason === 'reset') {
+    resetBodyFtsState()
+    return { truncated: false, remainingCount: 0 }
+  }
+
   clearFlushTimers()
   clearQuarantineRetryTimer()
 
@@ -653,11 +700,14 @@ export function flushFtsSync(options?: FlushFtsSyncOptions): FlushFtsSyncResult 
     typeof (databaseService as any).getDbPath === 'function'
       ? (databaseService as any).getDbPath()
       : ''
+  const hasExistingSidecar = Boolean(
+    dbPath && dbPath !== ':memory:' && fs.existsSync(getBodyFtsSidecarPath(dbPath))
+  )
 
   const syncDrain = (databaseService as any).syncBodyFtsSyncByFingerprints
   if (typeof syncDrain !== 'function') {
-    lastTruncationPending = false
-    return { truncated: false, remainingCount: 0 }
+    lastTruncationPending = hasExistingSidecar
+    return { truncated: hasExistingSidecar, remainingCount: 0 }
   }
 
   const { remaining, failed } = syncDrain.call(databaseService, snapshot, budgetMs) as {
@@ -676,8 +726,14 @@ export function flushFtsSync(options?: FlushFtsSyncOptions): FlushFtsSyncResult 
     return { truncated: true, remainingCount: remaining.length }
   }
 
+  // P0-1：严禁在排空内存快照后删除磁盘上已有的旧侧车；若早期截断已落盘侧车，
+  // 必须保留 lastTruncationPending = true 且不推进 lastCleanFlushAt，交由下次打开/对账的轨道 A 消费清理。
+  if (hasExistingSidecar) {
+    lastTruncationPending = true
+    return { truncated: true, remainingCount: 0 }
+  }
+
   lastTruncationPending = false
-  removeSidecarBestEffort(dbPath)
   if (typeof (databaseService as any).recordBodyFtsCleanFlushAt === 'function') {
     ;(databaseService as any).recordBodyFtsCleanFlushAt(new Date().toISOString())
   }
@@ -725,7 +781,8 @@ export async function runBodyFtsReconcileNow(): Promise<{
       : ''
 
   const trackAFps: string[] = []
-  let trackAFailedOrMissing = false
+  let hasValidSidecar = false
+  let trackACorruptOrFallback = false
 
   if (dbPath && dbPath !== ':memory:') {
     const sidecarPath = getBodyFtsSidecarPath(dbPath)
@@ -741,9 +798,9 @@ export async function runBodyFtsReconcileNow(): Promise<{
             trackAFps.push(fp)
           }
         }
-        removeSidecarBestEffort(dbPath)
+        hasValidSidecar = true
       } catch (err) {
-        trackAFailedOrMissing = true
+        trackACorruptOrFallback = true
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,
           '[分析队列] 冷正文 FTS 侧车 JSON 损坏，已静默丢弃并降级轨道 B 增量对账:',
@@ -751,16 +808,22 @@ export async function runBodyFtsReconcileNow(): Promise<{
         )
         removeSidecarBestEffort(dbPath)
       }
-    } else {
-      trackAFailedOrMissing = true
     }
-  } else {
-    trackAFailedOrMissing = true
   }
 
   let trackBFps: string[] = []
+  const getLastCleanFlushAt = (databaseService as any).getBodyFtsLastCleanFlushAt
+  const hasCleanFlushWatermark =
+    typeof getLastCleanFlushAt === 'function'
+      ? Boolean(getLastCleanFlushAt.call(databaseService))
+      : true
+  const shouldRunTrackB =
+    hasPendingDirtyExitCheck() ||
+    wasDirtyExitDetectedThisSession() ||
+    trackACorruptOrFallback ||
+    !hasCleanFlushWatermark
   const queryCandidates = (databaseService as any).queryBodyFtsReconcileCandidates
-  if (typeof queryCandidates === 'function') {
+  if (shouldRunTrackB && typeof queryCandidates === 'function') {
     trackBFps = queryCandidates.call(databaseService) as string[]
   }
 
@@ -770,22 +833,51 @@ export async function runBodyFtsReconcileNow(): Promise<{
 
   const toFeed = Array.from(ordered)
   if (toFeed.length === 0) {
+    if (hasValidSidecar) {
+      const currentDbEpoch =
+        typeof (databaseService as any).getDbEpoch === 'function'
+          ? (databaseService as any).getDbEpoch()
+          : myDbEpoch
+      const isQuarantined =
+        typeof (databaseService as any).isDatabaseQuarantined === 'function' &&
+        (databaseService as any).isDatabaseQuarantined()
+      if (currentDbEpoch === myDbEpoch && !isQuarantined) {
+        removeSidecarBestEffort(dbPath)
+        lastTruncationPending = false
+      }
+    }
     return { trackACount: trackAFps.length, trackBCount: trackBFps.length }
   }
 
+  let abortedByEpoch = false
   // 低水位空闲回灌：避免与实时分析争抢队列
   for (let i = 0; i < toFeed.length; i += FTS_SYNC_CHUNK_SIZE) {
     const currentDbEpoch =
       typeof (databaseService as any).getDbEpoch === 'function'
         ? (databaseService as any).getDbEpoch()
         : myDbEpoch
-    if (currentDbEpoch !== myDbEpoch) break
+    if (currentDbEpoch !== myDbEpoch) {
+      abortedByEpoch = true
+      break
+    }
 
     let waitRounds = 0
     while (pendingBodyFingerprints.size >= FTS_SYNC_RECONCILE_LOW_WATERMARK && waitRounds < 20) {
-      await yieldToEventLoop()
+      await new Promise<void>(resolve => {
+        const timer = setTimeout(resolve, 25)
+        unrefTimer(timer)
+      })
       waitRounds += 1
+      const epochDuringWait =
+        typeof (databaseService as any).getDbEpoch === 'function'
+          ? (databaseService as any).getDbEpoch()
+          : myDbEpoch
+      if (epochDuringWait !== myDbEpoch) {
+        abortedByEpoch = true
+        break
+      }
     }
+    if (abortedByEpoch) break
 
     const slice = toFeed.slice(i, i + FTS_SYNC_CHUNK_SIZE)
     for (const fp of slice) {
@@ -796,7 +888,30 @@ export async function runBodyFtsReconcileNow(): Promise<{
     }
   }
 
-  if (trackAFailedOrMissing && trackAFps.length === 0 && trackBFps.length > 0) {
+  if (hasValidSidecar && !abortedByEpoch) {
+    const preFlushEpoch = ftsFlushEpoch
+    await flushFtsSyncAsync()
+    const postFlushEpoch =
+      typeof (databaseService as any).getDbEpoch === 'function'
+        ? (databaseService as any).getDbEpoch()
+        : myDbEpoch
+    const isQuarantined =
+      typeof (databaseService as any).isDatabaseQuarantined === 'function' &&
+      (databaseService as any).isDatabaseQuarantined()
+    if (
+      ftsFlushEpoch === preFlushEpoch &&
+      !lastTruncationPending &&
+      postFlushEpoch === myDbEpoch &&
+      !isQuarantined &&
+      pendingBodyFingerprints.size === 0 &&
+      inFlightBodyFingerprints.size === 0
+    ) {
+      removeSidecarBestEffort(dbPath)
+      lastTruncationPending = false
+    }
+  }
+
+  if (trackACorruptOrFallback && trackAFps.length === 0 && trackBFps.length > 0) {
     logger.debug(LogCategory.ANALYSIS_QUEUE, '[分析队列] 轨道 B 增量自愈已回灌冷正文 FTS 候选', {
       count: trackBFps.length
     })

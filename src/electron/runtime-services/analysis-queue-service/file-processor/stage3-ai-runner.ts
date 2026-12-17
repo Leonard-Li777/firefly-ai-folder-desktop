@@ -389,7 +389,8 @@ export async function runStage3SerialAiPhase(params: {
     cpuSkipped,
     stage1Benchmark,
     finalTargetSmartNameSource,
-    null
+    null,
+    (id, status, progress, err) => host.updateItemStatus(id, status, progress, err)
   )
 
   const serialRetagEpoch = bumpRetagEpoch(db, fileFingerprint)

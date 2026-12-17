@@ -404,7 +404,7 @@ export class DirectoryProcessor {
         }
         newItems.push({ path: fullPath, name: entry.name, size: 0, type: 'folder' })
       } else {
-        const stat = fs.statSync(fullPath)
+        const stat = await fs.promises.stat(fullPath)
         if (!existingIds.has(fullPath)) {
           missingFiles.push({ filePath: fullPath, stats: stat })
         }
