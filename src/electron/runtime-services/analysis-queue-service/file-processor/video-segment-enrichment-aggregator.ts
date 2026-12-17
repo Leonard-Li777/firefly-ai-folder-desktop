@@ -20,6 +20,10 @@ import {
   type StaticLocaleTranslator
 } from '@app/languages/static-locale'
 import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
+import {
+  ensureSmartNameExtension,
+  resolveUniqueSmartNameWithDb
+} from '../../database/dao/file-dao/smart-name-unique'
 import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
 import {
   mergePerceptionIntoContentMeta,
@@ -506,12 +510,11 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
         const displayNames = prunedCandidates.map(item => item.displayName)
         const coreName = synthesizeVideoCoreNameFromTags(displayNames, language)
         if (coreName) {
-          const rawExt = (fileRow.extension ?? '').trim()
-          const dotExt = rawExt ? (rawExt.startsWith('.') ? rawExt : `.${rawExt}`) : ''
-          const finalName =
-            dotExt && !coreName.toLowerCase().endsWith(dotExt.toLowerCase())
-              ? `${coreName}${dotExt}`
-              : coreName
+          const normalizedName = ensureSmartNameExtension(
+            coreName,
+            fileRow.extension ?? '',
+            fileRow.smart_name || coreName
+          )
           const localeTranslator = await getLocaleTranslator()
           const useCjkPunctuation = /^(zh|ja)/i.test(localeTranslator.locale)
           const summaryTags = displayNames
@@ -522,6 +525,21 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
             .slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
 
           try {
+            // 与乐观锁 UPDATE 在同一同步执行段内查工作区并去重，防止多个画面相似的无名视频回填同名
+            const wsRow = db
+              .prepare(
+                `SELECT workspace_id FROM workspace_files WHERE file_fingerprint = ? LIMIT 1`
+              )
+              .get(fileFingerprint) as { workspace_id?: number } | undefined
+            const finalName =
+              wsRow?.workspace_id != null
+                ? resolveUniqueSmartNameWithDb(
+                    db,
+                    normalizedName,
+                    fileFingerprint,
+                    wsRow.workspace_id
+                  )
+                : normalizedName
             const updRes = db
               .prepare(
                 `UPDATE files

@@ -166,8 +166,11 @@ export async function applyMockResultImpl(
         INSERT INTO files (file_fingerprint, smart_name, description, size, extension, file_group, author, language, created_at, modified_at, accessed_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(file_fingerprint) DO UPDATE SET
-          smart_name = COALESCE(excluded.smart_name, smart_name),
-          description = COALESCE(excluded.description, description)
+          smart_name = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name
+            ELSE COALESCE(excluded.smart_name, files.smart_name)
+          END,
+          description = COALESCE(excluded.description, files.description)
       `
     ).run(
       fingerprint,
