@@ -3964,8 +3964,6 @@ export default {
     "Choisissez le chemin approprié en fonction des caractéristiques des fichiers et des exigences de l'organisation, et créez efficacement un système de répertoires clair et ordonné.",
   '21834':
     "Copiez les mots d'invite du portrait de fichier actuel dans le répertoire de planification Doubao/ChatGPT/Kimi en un seul clic, prenant en charge une importation extrêmement rapide.",
-  '21837':
-    "3 ensembles de solutions finales complètes d'arborescence de répertoires hiérarchiques sont planifiés de bout en bout en profondeur à partir du grand modèle, et peuvent être directement comparés et sélectionnés sans étapes fastidieuses.",
   '21838': 'Flexibilité et liberté',
   '21840':
     "La défragmentation incrémentielle est utilisée pour ajouter de nouveaux fichiers aux répertoires virtuels existants. Votre espace de travail actuel n'a enregistré aucun répertoire virtuel. Veuillez sélectionner le mode d'organisation approprié ci-dessus pour compléter et enregistrer les répertoires virtuels.",
@@ -11536,7 +11534,6 @@ export default {
   '35588': 'Migration du répertoire de plugins en cours',
   '35589':
     "La migration du répertoire est en cours. Fermer l'application annulera la migration et restaurera automatiquement les données copiées. Voulez-vous vraiment quitter ?",
-  '35592': '...',
   '35593': 'Ouvrir la fenêtre principale',
   '35594': 'Aucun répertoire de travail ajouté',
   '35596': 'Quitter',
@@ -13224,7 +13221,7 @@ export default {
     'Cliquez sur « Discussion » en bas de la chaîne chinoise Telegram pour accéder au groupe de communication « Firefly AI Folder Chat »',
   '37677':
     'Cliquez sur « Discuter » en bas de la chaîne internationale Telegram pour accéder au groupe de communication « Firefly_AI_Folder Chat »',
-  '37678': "L'organisation de l'espace n'a pas pu être terminée. Veuillez réessayer plus tard.",
+  '37678': "L'optimisation de l'espace n'a pas pu être terminée. Veuillez réessayer plus tard.",
   '37679':
     "La base de données est en état de réparation. Veuillez d'abord effectuer la réparation de redémarrage.",
   '37680':
@@ -13238,23 +13235,22 @@ export default {
   '37685':
     "L'espace de la base de données est actuellement relativement compact et n'a pas besoin d'être organisé pour le moment.",
   '37686': "La base de données n'a pas encore été initialisée, veuillez réessayer plus tard.",
-  '37687':
-    "Il n'est pas nécessaire de régler ce problème pour le moment, veuillez réessayer plus tard.",
+  '37687': "Aucune optimisation n'est nécessaire pour le moment. Veuillez réessayer plus tard.",
   '37688': 'Le contrôle de santé a échoué, veuillez réessayer plus tard',
   '37689': "La base de données est en bon état et aucune anomalie n'a été trouvée.",
   '37690':
     "Il existe une exception dans l'index de recherche et le tri automatique n'est pas terminé. Veuillez réessayer plus tard ou redémarrer l'application.",
   '37691':
-    "Il y a une anomalie dans l'index de recherche. La réorganisation de l'arrière-plan a été automatiquement organisée et n'affectera pas vos fichiers.",
+    "Une anomalie a été détectée dans l'index de recherche. Une réorganisation en arrière-plan a été planifiée automatiquement et n'affectera pas vos fichiers.",
   '37692':
     'Une anomalie dans les données de la base de données a été détectée. Veuillez suivre les invites contextuelles pour redémarrer et terminer la réparation.',
   '37693': "La base de données n'a pas encore été initialisée et cette vérification a été ignorée.",
   '37694': "L'emplacement de la base de données a été modifié, veuillez relancer la vérification",
-  '37695': 'Espace de base de données et maintenance de la santé',
+  '37695': "Espace de la base de données et maintenance de l'intégrité",
   '37696':
     "Organisez régulièrement l'espace de la base de données ou vérifiez l'état de santé pour faciliter la récupération des fichiers.",
   '37697': "Nettoyer et compresser l'espace de la base de données",
-  '37698': "Vérification de l'état de santé...",
+  '37698': "Vérification de l'état d'intégrité...",
   '37699': "Vérifier l'état de santé de la base de données",
   '37700':
     "L'espace est en cours d'organisation, merci de ne pas fermer l'application pour l'instant",
@@ -13378,7 +13374,7 @@ export default {
     "Ajoute définitivement 1 emplacement d'appareil (jusqu'à 3 appareils liés ; une fois la limite atteinte, la dissociation d'un ancien appareil coûte 100 Firecores ; non remboursable ni transférable, et les libérations simultanées ne sont pas annulées automatiquement).",
   '38038':
     "Le statut actuel de l'association du compte est anormal, veuillez contacter le service client pour obtenir de l'aide.",
-  '38048': 'Réveiller le moteur générateur...',
+  '38048': 'Réveil du moteur génératif...',
   '38049': "Le moteur génératif est en hibernation pour économiser l'énergie",
   '38052': 'Voyez pourquoi',
   '38053': "Fermer le message d'erreur actuel",
@@ -13936,7 +13932,7 @@ export default {
   '38541': "Répertoire d'installation",
   '38542': "Méthode d'installation du plug-in",
   '38543': 'Installation terminée',
-  '38544': '100% zéro téléchargement, le code est open source et auditable',
+  '38544': '100 % aucun envoi de données, code open source et auditable',
   '38545': 'Recherche sémantique de texte légère',
   '38546': 'Échec de la suppression groupée des tags : interface indisponible',
   '38547':
@@ -13974,7 +13970,7 @@ export default {
   '38583':
     '[Accélérer la recherche et les balises] Cliquez sur les balises et les recherches par mots clés pour les afficher en quelques secondes, avec une nouvelle mise en évidence du pinyin et des balises, et la prise en charge de la récupération du contenu des clips vidéo.',
   '38584':
-    "[Personnalisation indépendante des politiques de répertoire] prend en charge la configuration indépendante du focus d'analyse et des règles de dénomination en fonction du répertoire de travail, et ajoute davantage de flux de travail prédéfinis et une désensibilisation des mots rapides",
+    "[Personnalisation indépendante des politiques de répertoire] Configurez le focus d'analyse et les règles de nommage par répertoire de travail, avec davantage de flux prédéfinis et le masquage des données sensibles dans les prompts.",
   '38585':
     "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
   '38586':
@@ -14038,9 +14034,9 @@ export default {
   '38629': 'Avantages principaux :',
   '38630': 'Temps estimé :',
   '38631': 'Impact sur les ressources :',
-  '38633': 'Soutien approfondi en conception graphique et en photographie',
+  '38633': 'Prise en charge approfondie du design graphique et de la photographie',
   '38634': 'Prise en charge des dessins techniques et des modèles 3D',
-  '38635': "Prise en charge du matériel de jeu et des fichiers d'animation",
+  '38635': "Prise en charge des ressources de jeu et des fichiers d'animation",
   '38636': "Clarté de l'aperçu",
   '38637': 'Limite du cache des vignettes (Mo)',
   '38638': 'Répertoire de ressources étendu',
@@ -14056,7 +14052,7 @@ export default {
   '38647':
     "Il ne fonctionne qu'à la demande lors de l'analyse ou de la prévisualisation de fichiers de conception professionnels et peut être utilisé sans problème par des ordinateurs ordinaires.",
   '38766': "Adapté au mode d'amélioration complète en deux étapes",
-  '38767': "Adapté au mode d'accélération de la récupération des articulations d'animation",
+  '38767': "Adapté au mode d'accélération de recherche conjointe audio-vidéo",
   '38768':
     "L'utilisation actuelle de la mémoire vidéo est élevée et sera automatiquement récupérée après une période d'inactivité.",
   '38769': "Adapté au mode de compatibilité faible consommation d'énergie",
@@ -14109,7 +14105,7 @@ export default {
     'Nombre de déclencheurs récents de protection contre la rétrogradation de la recherche : {count}',
   '38799': "Mode d'amélioration complète en deux étapes",
   '38800': 'Mode de recherche conjointe audiovisuelle',
-  '38801': "La mémoire est serrée et attend d'être restaurée",
+  '38801': 'La mémoire vidéo est limitée et attend sa libération',
   '38802': 'Mode de compatibilité basse consommation',
   '38803': "L'appareil actuel ne le prend pas encore en charge",
   '38804': 'Composant de recherche conjointe audio et vidéo',
@@ -14165,7 +14161,8 @@ export default {
   '38838': "Suspendre l'amélioration",
   '38839': 'Commencer une amélioration en profondeur',
   '38841': 'Gestion des composants',
-  '38842': 'Pause... Veuillez attendre que le clip actuel soit placé en toute sécurité.',
+  '38842':
+    'Mise en pause... Veuillez attendre que le clip actuel soit enregistré en toute sécurité sur le disque.',
   '38843': 'Gestion des composants audio et vidéo profondément améliorée',
   '38844': 'Désinstallez le composant de compréhension vidéo séparément',
   '38845': 'Désinstallez complètement tous les composants améliorés',
@@ -14182,21 +14179,21 @@ export default {
   '38854': 'Filtrer par ambiance audio et vidéo',
   '38855': 'Aucune vidéo ne doit être améliorée dans les conditions de filtrage actuelles.',
   '38856':
-    'Vous pouvez ajuster la plage de durée ou les filtres de sous-catégorie pour afficher plus de vidéos.',
-  '38857': 'Amélioré',
+    'Vous pouvez ajuster la plage de durée ou les filtres de sous-répertoire pour afficher plus de vidéos.',
+  '38857': 'Amélioration en cours',
   '38858': 'Index audio et vidéo terminé',
   '38859':
     "Les parties dépassant le cadre de l'expérience n'ont pas encore été indexées en profondeur.",
   '38860': 'Aucune piste audio valide détectée, analyse audio ignorée',
   '38861': 'Aller à {time}',
-  '38862': "👑 Débloquez l'intégralité du patch d'améliorations",
+  '38862': "👑 Débloquer l'amélioration vidéo complète",
   '38863': 'Priorité absolue',
   '38864': "Achèvement d'un long segment vidéo",
   '38865': 'Achèvement du segment',
   '38866': 'Amélioration de la profondeur audio et vidéo',
-  '38867': 'Un département à valoriser',
-  '38868': "En attente d'amélioration en quelques secondes",
-  '38869': 'Minutes à enrichir',
+  '38867': "vidéos en attente d'amélioration",
+  '38868': "s en attente d'amélioration",
+  '38869': "min en attente d'amélioration",
   '38870':
     "Récupération sémantique conjointe de l'audio et de la vidéo et compréhension approfondie des vidéos natives",
   '38916':
@@ -14213,43 +14210,42 @@ export default {
   '39009':
     'La commission qui peut être retirée doit dépasser {min_amount} yuans (actuellement, {matured_amount} yuans peuvent être retirés et {immature_amount} yuans supplémentaires sont dans la période de confirmation)',
   '39010':
-    'Il reste encore {immature_amount} commissions en yuans dans la période de confirmation de {cooling_days} jours, et elles devraient être retirées après {earliest_mature_at}',
+    'Il reste {immature_amount} yuans de commissions dans la période de confirmation de {cooling_days} jours, qui devraient pouvoir être retirés après le {earliest_mature_at}',
   '39011':
     "La commission actuelle est toujours dans la période de confirmation, veuillez demander le retrait après l'expiration.",
   '39012':
-    "La configuration des règles de récompense d'étape est illégale, veuillez vérifier et réessayer.",
+    "La configuration des règles de récompense par palier n'est pas valide. Veuillez vérifier et réessayer.",
   '39013':
     "Le code d'activité est en conflit avec un code d'activité ou un code d'invitation existant. Veuillez en essayer un autre.",
   '39014':
-    'The event is online. Les règles de déverrouillage existantes et les blogueurs ne peuvent pas les modifier. Seules de nouvelles règles peuvent être ajoutées.',
+    'La campagne est en ligne. Les règles de déblocage existantes et le créateur associé ne peuvent pas être modifiés ; vous pouvez uniquement ajouter de nouvelles règles.',
   '39015': 'La vérification interne du système a échoué. Veuillez réessayer plus tard.',
-  '39016': 'Ce code de réduction a déjà été utilisé',
-  '39017': 'Chaque compte est limité à 1 code social pour la même activité.',
-  '39018': 'Ce code de réduction a expiré ou a été invalidé',
+  '39016': "Ce code d'échange a déjà été utilisé",
+  '39017': 'Chaque compte est limité à 1 code promotionnel pour une même campagne.',
+  '39018': "Ce code d'échange a expiré ou a été invalidé",
   '39019':
     'Le nombre de tentatives de collision pour la génération du code d’échange a été épuisé. Veuillez modifier le préfixe et réessayer.',
   '39020':
     'Vous êtes déjà membre à vie. Je garderai ce code pour vous et je pourrai le donner à vos amis.',
-  '39021': "Ce code de remboursement n'existe pas, veuillez le vérifier et le saisir à nouveau.",
+  '39021': "Ce code d'échange n'existe pas, veuillez le vérifier et le saisir à nouveau.",
   '39022':
     "Les avantages communs sont arrivés ! Vous avez reçu {days} jours d'abonnement Pro et {firecores} récompenses Firefly",
   '39023': "Les avantages communs sont arrivés ! Vous avez obtenu {days} jours d'abonnement Pro",
-  '39024': 'Les avantages communs sont arrivés ! Vous avez reçu {firecores} récompense de luciole',
+  '39024': 'Avantages conjoints crédités ! Vous avez reçu {firecores} Firecores',
   '39025': 'Les avantages communs sont arrivés !',
   '39026':
     "Le quota de bonus pour cet événement commun a été épuisé et des récompenses d'invitation régulières vous ont été décernées.",
   '39027':
     "L'activité commune n'a pas encore pris effet. Des récompenses d'invitation régulières vous ont été décernées.",
-  '39028': 'Le code social a été utilisé avec succès !',
-  '39029':
-    "Le code social a été utilisé avec succès ! L'adhésion Lifetime Pro a été ouverte pour vous",
+  '39028': 'Code promotionnel utilisé avec succès !',
+  '39029': "Code promotionnel utilisé avec succès ! L'abonnement Pro à vie a été activé pour vous.",
   '39030':
-    "Le code social a été utilisé avec succès ! L'adhésion Pro a été reçue depuis {days} jours",
-  '39031': 'Le code social a été utilisé avec succès ! Reçu {amount} Yinghuo',
+    "Code promotionnel utilisé avec succès ! {days} jours d'abonnement Pro ont été crédités.",
+  '39031': 'Code promotionnel utilisé avec succès ! {amount} Firecores ont été crédités.',
   '39032':
     "Veuillez saisir un code d'invitation valide, un code exclusif de blogueur ou un lien d'invitation.",
   '39033': "Code d'invitation de 4 à 24 chiffres, code exclusif de blogueur ou lien d'invitation",
-  '39034': "J'ai un code d'assistance sociale/un code de loterie",
+  '39034': "J'ai un code promotionnel / de tirage au sort",
   '39035': "Entrez le code d'avantage unique de l'événement ou le code de loterie",
   '39036': 'Utiliser le code avantage',
   '39037':
@@ -14281,55 +14277,79 @@ export default {
   '39104':
     "Prend en charge le collage direct des liens d'invitation partagés par des amis, et le système extraira automatiquement le code d'invitation",
   '39105': "Utilisez le code d'invitation et entrez dans le logiciel",
-  '39106': 'Saisie du logiciel...',
+  '39106': "Ouverture de l'application...",
   '39107': "Il n'y a pas encore de code d'invitation, ignorez et entrez dans le logiciel",
   '39108': "Revenir à l'étape précédente",
   '39123':
-    'Le contenu satisfait peut être enregistré sous forme de répertoire virtuel et exporté à tout moment.',
+    "Si le résultat vous convient, vous pouvez l'enregistrer en tant que répertoire virtuel et l'exporter à tout moment.",
   '39166': "Revenir à l'assistant IA universel...",
   '39167': 'Passage au moteur de compréhension vidéo natif...',
   '39168': 'Passage à un moteur de recherche audio et vidéo commun...',
   '39169': 'Libération de la mémoire tampon de la mémoire vidéo (environ {sec} secondes)...',
   '39170': 'Libération du tampon de la mémoire vidéo...',
   '39171': 'Préparation du moteur de compréhension vidéo natif...',
-  '39172': "Préparation d'un moteur de recherche combiné musique et vidéo...",
+  '39172': 'Préparation du moteur de recherche conjoint audio et vidéo...',
   '39173': "Le moteur de compréhension vidéo natif est en cours d'exécution",
   '39174': "Le moteur de recherche combiné audio et vidéo est en cours d'exécution",
   '39175':
-    "L'amélioration de la profondeur de la vidéo est temporairement indisponible. Veuillez accéder aux paramètres pour vérifier.",
-  '39176': '重试配置',
+    "L'amélioration approfondie audio et vidéo est temporairement indisponible. Veuillez consulter les paramètres.",
+  '39176': 'Réessayer la configuration',
   '39182': 'Démarrage du moteur IA...',
-  '39183': '磁盘剩余空间不足，请清理存储空间后重试。',
-  '39184': '当前网络代理需要身份验证，请检查系统代理设置后重试。',
-  '39185': '下载文件校验未通过，可能是网络波动或安全软件拦截所致，请点击重试。',
-  '39186': '尚未安装本地计算引擎，请先前往 AI 引擎设置完成安装。',
-  '39187': '本地计算引擎正在处理其他任务，请稍候再试。',
-  '39188': '另一项组件配置任务正在进行中，请稍候再试。',
-  '39189': '上次卸载的旧文件正等待系统释放，请重启应用后再试。',
-  '39190': '增强组件正在运行中，请先暂停分析任务后再卸载。',
-  '39191': '当前本地计算引擎版本偏低，请先更新应用后再配置。',
-  '39192': '已取消本次组件配置。',
-  '39193': '组件配置未能完成，请检查网络连接或安全软件拦截记录后点击重试。',
-  '39194': '推荐方案',
-  '39195': '开箱即用，无需配置外部模型，适合绝大多数整理场景',
-  '39196': '推荐 · 角色模板',
-  '39197': '按职业与生活角色挑选成熟目录模板，一键套用清晰规范的文件夹结构，省心好用。',
-  '39198': '内置行业模板',
-  '39199': '结构规范省心',
-  '39200': '立即开始',
-  '39201': '推荐 · 秒级归类',
-  '39202': '自动发现文件之间的相似主题，几秒钟理出清晰文件夹，还支持一句话指定分类方向并随手微调。',
-  '39203': '秒级自动归类',
-  '39204': '支持一句话引导',
-  '39205': '更多整理方式',
-  '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
-  '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39183':
+    "L'espace restant sur le disque est insuffisant. Veuillez libérer l'espace de stockage et réessayer.",
+  '39184':
+    'Le proxy réseau actuel nécessite une authentification, veuillez vérifier les paramètres du proxy système et réessayer.',
+  '39185':
+    "Le fichier téléchargé n'a pas réussi la vérification, ce qui peut être dû à des fluctuations du réseau ou à une interception d'un logiciel de sécurité. Veuillez cliquer pour réessayer.",
+  '39186':
+    "Le moteur informatique local n'a pas encore été installé. Veuillez d'abord accéder aux paramètres du moteur AI pour terminer l'installation.",
+  '39187': "Le moteur informatique local traite d'autres tâches. Veuillez réessayer plus tard.",
+  '39188':
+    'Une autre tâche de configuration de composant est en cours, veuillez réessayer plus tard.',
+  '39189':
+    "Les anciens fichiers de la désinstallation précédente attendent d'être libérés par le système. Veuillez redémarrer l'application et réessayer.",
+  '39190':
+    "Le composant d'amélioration est en cours d'exécution. Veuillez suspendre la tâche d'analyse avant de la désinstaller.",
+  '39191':
+    "La version actuelle du moteur informatique local est relativement faible, veuillez d'abord mettre à jour l'application puis la configurer.",
+  '39192': 'Cette configuration de composant a été annulée.',
+  '39193':
+    "La configuration des composants n'a pas pu être terminée. Veuillez vérifier la connexion réseau ou l'enregistrement d'interception du logiciel de sécurité et cliquez sur Réessayer.",
+  '39194': 'Solution recommandée',
+  '39195':
+    "Prêt à l'emploi, pas besoin de configurer des modèles externes, adapté à la plupart des scénarios d'organisation",
+  '39196': 'Recommandé · Modèles de rôle',
+  '39197':
+    'Sélectionnez des modèles de répertoire éprouvés selon votre rôle professionnel ou personnel et appliquez une structure de dossiers claire et structurée en un clic.',
+  '39198': 'Modèles industriels intégrés',
+  '39199': 'Structure claire et sans souci',
+  '39200': 'Commencez maintenant',
+  '39201': 'Recommandé · Classement en quelques secondes',
+  '39202':
+    "Découvrez automatiquement les sujets similaires entre les fichiers, triez les dossiers clairs en quelques secondes et prenez également en charge la spécification de la direction de classification en une phrase et l'affinement à volonté.",
+  '39203': 'Classement automatique en secondes',
+  '39204': 'Soutenir le guidage en une phrase',
+  '39205': "Plus de façons d'organiser",
+  '39206':
+    "Utilisez l'IA externe, des modèles locaux ou un plan de répertoires personnalisé selon vos besoins",
+  '39207':
+    'Écrivez ou collez directement à la main le contour du répertoire, prévisualisez la structure en temps réel sur la droite et placez rapidement les fichiers dans les dossiers désignés.',
   '39221': 'Mode lent (économie de mémoire vidéo)',
   '39222':
     "La mémoire vidéo disponible est actuellement limitée ; le modèle fonctionne donc en mode lent pour économiser la mémoire vidéo et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles.",
   '39223': 'Mode lent sur processeur',
   '39224':
     "L'accélération graphique n'est pas activée actuellement ; le modèle fonctionne donc lentement sur le processeur et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles ou vérifier le pilote graphique.",
+  '39226': 'La vérification du changement de région a échoué. Veuillez réessayer',
+  '39227': '...',
+  '39228':
+    "Il est détecté que votre réseau et votre fuseau horaire actuels sont plus adaptés à l'utilisation de la version internationale. Si vous avez téléchargé le mauvais package d'installation, vous pouvez directement passer au compte de la version internationale pour vous connecter ci-dessus.",
+  '39229':
+    "Il est détecté que votre réseau et votre fuseau horaire actuels sont plus adaptés à l'utilisation de la version de Chine continentale. Si vous téléchargez le mauvais package d'installation, vous pouvez passer directement au compte de la version Chine continentale pour vous connecter ci-dessus.",
+  '39230':
+    "Il est détecté que l'environnement réseau actuel est incohérent avec la zone de version actuelle. Vous pouvez changer la version ci-dessus et vous reconnecter.",
+  '39231':
+    'Trois ensembles complets de solutions de dossiers sont directement planifiés pour vous par le grand modèle local ou cloud, et vous pouvez les comparer et les sélectionner en une seule étape.',
   '39240': 'Anomalie du service interne',
   '39241': 'Dossier complet de planification de mariage',
   '39242':
@@ -15129,20 +15149,13 @@ export default {
   '54188':
     "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
   '54189':
-    '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）',
-  '54190': '支持最长 3 小时视频基础分析',
+    "Audio et vidéo profondément améliorés de l'ensemble du film (déverrouille la récupération conjointe de l'audio et de la vidéo de l'intégralité du film et la compréhension vidéo native, la version gratuite peut profiter des premiers 60 % · jusqu'à 5 minutes)",
+  '54190': "Prend en charge l'analyse vidéo de base jusqu'à 3 heures",
   '54191':
-    '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。',
+    "La consommation de Firecores suit le principe « déduire d'abord, utiliser ensuite » et permet de débloquer des emplacements de répertoires, des répertoires privés illimités et l'exportation (certaines fonctionnalités restent actives en permanence). L'amélioration approfondie audio/vidéo intégrale est exclusive à la version Pro ; la version gratuite permet d'essayer les 60 % initiaux de chaque vidéo (jusqu'à 5 minutes).",
   '54192':
-    '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片音画联合检索',
-  '54193': '全版本通用 · 最长 3 小时',
+    "L'analyse visuelle de base des vidéos longues est ouverte à toutes les versions ; la version gratuite permet de tester « Amélioration audiovisuelle avancée » sur les 60 % initiaux de chaque vidéo (jusqu'à 5 minutes). Passez à Pro pour débloquer la recherche conjointe audio-vidéo sur l'intégralité de la vidéo.",
+  '54193': "Commun à toutes les versions · Jusqu'à 3 heures",
   '54194':
-    '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
-  '54195':
-    "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition internationale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte international ci-dessus pour vous connecter.",
-  '54196':
-    "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition Chine continentale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte Chine continentale ci-dessus pour vous connecter.",
-  '54197':
-    "Votre environnement réseau actuel ne correspond pas à la région de cette édition. Vous pouvez changer d'édition ci-dessus avant de vous connecter.",
-  '54198': 'Échec de la vérification du changement de région. Veuillez réessayer.'
+    "La limite supérieure du temps d'analyse de base de l'écran vidéo est ouverte à toutes les versions et peut être ajustée librement jusqu'à 3 heures ; si vous avez besoin d'une récupération conjointe de l'audio et de la vidéo de l'intégralité du film et d'une compréhension approfondie de la vidéo originale, vous pouvez activer l'amélioration de la profondeur audio et vidéo dans le « Fichier d'analyse en attente »."
 }

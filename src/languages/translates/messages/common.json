@@ -1,16 +1,27 @@
 {
   "正在整理正文搜索索引，搜索结果将随进度自动补全": {
-    "en-US": "The text search index is being organized. Search results will be automatically completed as the progress progresses.",
-    "es-ES": "Se está organizando el índice de búsqueda de texto. Los resultados de la búsqueda se completarán automáticamente a medida que avance el progreso.",
-    "ar-EG": "يجري تنظيم فهرس البحث عن النص. سيتم إكمال نتائج البحث تلقائيًا مع تقدم التقدم.",
-    "pt-PT": "O índice de pesquisa de texto está sendo organizado. Os resultados da pesquisa serão concluídos automaticamente à medida que o progresso avança.",
+    "en-US": "Building the full-text search index. Search results will populate automatically as indexing progresses.",
+    "es-ES": "Se está compilando el índice de búsqueda de texto completo. Los resultados se completarán automáticamente a medida que avance la indexación.",
+    "ar-EG": "جارٍ تنظيم فهرس البحث في النص الكامل. ستكتمل نتائج البحث تلقائيًا مع تقدم الفهرسة.",
+    "pt-PT": "O índice de pesquisa de texto está a ser organizado. Os resultados da pesquisa serão completados automaticamente à medida que a indexação avança.",
     "ru-RU": "Организуется индекс текстового поиска. Результаты поиска будут автоматически заполняться по мере продвижения.",
-    "ja-JP": "テキスト検索インデックスは整理中です。検索が進むと自動的に検索結果が完成します。",
-    "de-DE": "Der Textsuchindex wird organisiert. Die Suchergebnisse werden im Verlauf des Fortschritts automatisch vervollständigt.",
+    "ja-JP": "本文検索インデックスを整理しています。進行状況に応じて検索結果が自動的に補完されます。",
+    "de-DE": "Der Volltextsuchindex wird erstellt. Die Suchergebnisse werden mit zunehmendem Fortschritt automatisch vervollständigt.",
     "fr-FR": "L'index de recherche de texte est en cours d'organisation. Les résultats de la recherche seront automatiquement complétés au fur et à mesure de la progression.",
-    "ko-KR": "텍스트 검색 색인을 정리하는 중입니다. 진행이 진행됨에 따라 검색결과가 자동으로 완성됩니다.",
+    "ko-KR": "본문 검색 색인을 정리하는 중입니다. 진행 상황에 따라 검색 결과가 자동으로 보완됩니다.",
     "$files": ["src/renderer/components/common/BodyIndexRebuildingHint.tsx(3041-3068)"],
-    "$id": 37662
+    "$id": 37662,
+    "$reviewed": {
+      "ar-EG": "9cbd4903",
+      "de-DE": "2d0610a7",
+      "en-US": "28fbf255",
+      "es-ES": "d1caa3f6",
+      "fr-FR": "61ca0ced",
+      "ja-JP": "5c5c53be",
+      "ko-KR": "8c8aa857",
+      "pt-PT": "a864f818",
+      "ru-RU": "02510de0"
+    }
   },
   "缩放卡片尺寸": {
     "en-US": "Zoom Card Size",
@@ -220,7 +231,7 @@
     "en-US": "The restart repair failed to complete automatically. Please close and reopen the app manually.",
     "es-ES": "La reparación de reinicio no se completó automáticamente. Cierra y vuelve a abrir la aplicación manualmente.",
     "ar-EG": "فشل إصلاح إعادة التشغيل في الاكتمال تلقائيًا. يرجى إغلاق التطبيق وإعادة فتحه يدويًا.",
-    "pt-PT": "O reparo de reinicialização não foi concluído automaticamente. Feche e reabra o aplicativo manualmente.",
+    "pt-PT": "A reparação por reinício não foi concluída automaticamente. Feche e reabra a aplicação manualmente.",
     "ru-RU": "Восстановление при перезапуске не удалось завершить автоматически. Пожалуйста, закройте и снова откройте приложение вручную.",
     "ja-JP": "再起動修復は自動的に完了できませんでした。アプリを手動で閉じて再度開いてください。",
     "de-DE": "Die Neustartreparatur konnte nicht automatisch abgeschlossen werden. Bitte schließen Sie die App und öffnen Sie sie manuell erneut.",
@@ -232,72 +243,138 @@
       "src/renderer/components/common/DatabaseQuarantineDialog.tsx(2389-2417)",
       "src/renderer/components/common/DatabaseQuarantineDialog.tsx(2738-2766)"
     ],
-    "$id": 37663
+    "$id": 37663,
+    "$reviewed": {
+      "ar-EG": "8e3ade7b",
+      "de-DE": "76892c10",
+      "en-US": "a38a39ce",
+      "es-ES": "bc6c6977",
+      "fr-FR": "a59262fa",
+      "ja-JP": "37a7ef30",
+      "ko-KR": "0a0af504",
+      "pt-PT": "d4adeeca",
+      "ru-RU": "590f430b"
+    }
   },
   "隔离已完成，但未能自动重启，请手动关闭并重新打开应用。": {
     "en-US": "Quarantine is complete, but automatic restart failed. Please close and reopen the app manually.",
     "es-ES": "La cuarentena está completa, pero el reinicio automático falló. Cierra y vuelve a abrir la aplicación manualmente.",
     "ar-EG": "اكتمل العزل، ولكن فشلت عملية إعادة التشغيل التلقائية. يرجى إغلاق التطبيق وإعادة فتحه يدويًا.",
-    "pt-PT": "A quarentena foi concluída, mas a reinicialização automática falhou. Feche e reabra o aplicativo manualmente.",
+    "pt-PT": "A quarentena foi concluída, mas o reinício automático falhou. Feche e reabra a aplicação manualmente.",
     "ru-RU": "Карантин завершен, но автоматический перезапуск не удался. Пожалуйста, закройте и снова откройте приложение вручную.",
     "ja-JP": "隔離は完了しましたが、自動再起動に失敗しました。アプリを手動で閉じて再度開いてください。",
     "de-DE": "Die Quarantäne ist abgeschlossen, aber der automatische Neustart ist fehlgeschlagen. Bitte schließen Sie die App und öffnen Sie sie manuell erneut.",
     "fr-FR": "La quarantaine est terminée, mais le redémarrage automatique a échoué. Veuillez fermer et rouvrir l'application manuellement.",
     "ko-KR": "격리가 완료되었지만 자동 다시 시작에 실패했습니다. 앱을 수동으로 닫았다가 다시 열어주세요.",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(2593-2624)"],
-    "$id": 37664
+    "$id": 37664,
+    "$reviewed": {
+      "ar-EG": "0998a475",
+      "de-DE": "8f7c0f33",
+      "en-US": "99f6b54b",
+      "es-ES": "82db053c",
+      "fr-FR": "396246d7",
+      "ja-JP": "9c636f52",
+      "ko-KR": "5f459e0b",
+      "pt-PT": "52a04bf4",
+      "ru-RU": "cb594bb3"
+    }
   },
   "本地资料库异常，需要重启修复": {
     "en-US": "The local database is abnormal and needs to be restarted for repair.",
     "es-ES": "La base de datos local es anormal y es necesario reiniciarla para repararla.",
     "ar-EG": "قاعدة البيانات المحلية غير طبيعية ويجب إعادة تشغيلها لإصلاحها.",
-    "pt-PT": "O banco de dados local está anormal e precisa ser reiniciado para reparo.",
+    "pt-PT": "A base de dados local apresenta uma anomalia e precisa de ser reiniciada para reparação.",
     "ru-RU": "Локальная база данных неисправна, и ее необходимо перезапустить для восстановления.",
     "ja-JP": "ローカル データベースに異常があるため、修復のために再起動する必要があります。",
     "de-DE": "Die lokale Datenbank ist abnormal und muss zur Reparatur neu gestartet werden.",
     "fr-FR": "La base de données locale est anormale et doit être redémarrée pour réparation.",
     "ko-KR": "로컬 데이터베이스가 비정상이며 복구를 위해 다시 시작해야 합니다.",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(3539-3557)"],
-    "$id": 37665
+    "$id": 37665,
+    "$reviewed": {
+      "ar-EG": "360c791f",
+      "de-DE": "19ddde8b",
+      "en-US": "350d6d8a",
+      "es-ES": "8463e1f8",
+      "fr-FR": "275ff84c",
+      "ja-JP": "a5a1e4e2",
+      "ko-KR": "d8c3c9ae",
+      "pt-PT": "a1e6871d",
+      "ru-RU": "1efdce16"
+    }
   },
   "检测到本地资料库数据异常。为保护您的数据安全，当前已暂停写入操作；您的本地原始文件不会受到任何删除或修改。": {
     "en-US": "An abnormality in local database data was detected. To protect the security of your data, write operations are currently suspended; your local original files will not be deleted or modified in any way.",
     "es-ES": "Se detectó una anomalía en los datos de la base de datos local. Para proteger la seguridad de sus datos, las operaciones de escritura están actualmente suspendidas; sus archivos originales locales no serán eliminados ni modificados de ninguna manera.",
     "ar-EG": "تم اكتشاف خلل في بيانات قاعدة البيانات المحلية. لحماية أمان بياناتك، تم تعليق عمليات الكتابة حاليًا؛ لن يتم حذف ملفاتك الأصلية المحلية أو تعديلها بأي شكل من الأشكال.",
-    "pt-PT": "Foi detectada uma anormalidade nos dados do banco de dados local. Para proteger a segurança dos seus dados, as operações de gravação estão atualmente suspensas; seus arquivos originais locais não serão excluídos ou modificados de forma alguma.",
+    "pt-PT": "Foi detetada uma anomalia nos dados da base de dados local. Para proteger a segurança dos seus dados, as operações de escrita estão atualmente suspensas; os seus ficheiros originais locais não serão eliminados nem modificados de forma alguma.",
     "ru-RU": "Обнаружена аномалия в данных локальной базы данных. Чтобы защитить безопасность ваших данных, операции записи в настоящее время приостановлены; ваши локальные оригинальные файлы не будут каким-либо образом удалены или изменены.",
     "ja-JP": "ローカルデータベースのデータ異常を検出しました。データのセキュリティを保護するため、書き込み操作は現在一時停止されています。ローカルの元のファイルはいかなる方法でも削除または変更されません。",
     "de-DE": "Es wurde eine Anomalie in den lokalen Datenbankdaten festgestellt. Um die Sicherheit Ihrer Daten zu schützen, sind Schreibvorgänge derzeit ausgesetzt; Ihre lokalen Originaldateien werden in keiner Weise gelöscht oder geändert.",
     "fr-FR": "Une anomalie dans les données de la base de données locale a été détectée. Pour protéger la sécurité de vos données, les opérations d'écriture sont actuellement suspendues ; vos fichiers originaux locaux ne seront en aucun cas supprimés ou modifiés.",
     "ko-KR": "로컬 데이터베이스 데이터에 이상이 감지되었습니다. 데이터 보안을 보호하기 위해 현재 쓰기 작업이 일시 중지되었습니다. 로컬 원본 파일은 어떤 식으로든 삭제되거나 수정되지 않습니다.",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(3737-3813)"],
-    "$id": 37666
+    "$id": 37666,
+    "$reviewed": {
+      "ar-EG": "6aa85f7c",
+      "de-DE": "22b4061d",
+      "en-US": "d82bab3e",
+      "es-ES": "3a3a564c",
+      "fr-FR": "7a18d406",
+      "ja-JP": "2229f4dd",
+      "ko-KR": "96078cc4",
+      "pt-PT": "741cdb6e",
+      "ru-RU": "492c32fd"
+    }
   },
   "点击下方按钮将安全隔离异常记录并重启应用，重启后会自动重新建立文件索引。": {
     "en-US": "Click the button below to safely isolate the abnormal record and restart the application. After restarting, the file index will be automatically re-established.",
     "es-ES": "Haga clic en el botón a continuación para aislar de forma segura el registro anormal y reiniciar la aplicación. Después de reiniciar, el índice del archivo se restablecerá automáticamente.",
     "ar-EG": "انقر فوق الزر أدناه لعزل السجل غير الطبيعي بأمان وإعادة تشغيل التطبيق. بعد إعادة التشغيل، سيتم إعادة إنشاء فهرس الملف تلقائيًا.",
-    "pt-PT": "Clique no botão abaixo para isolar com segurança o registro anormal e reiniciar o aplicativo. Após reiniciar, o índice do arquivo será restabelecido automaticamente.",
+    "pt-PT": "Clique no botão abaixo para isolar com segurança o registo anómalo e reiniciar a aplicação. Após o reinício, o índice de ficheiros será reconstruído automaticamente.",
     "ru-RU": "Нажмите кнопку ниже, чтобы безопасно изолировать ненормальную запись и перезапустить приложение. После перезапуска индекс файла будет автоматически восстановлен.",
     "ja-JP": "下のボタンをクリックして異常なレコードを安全に隔離し、アプリケーションを再起動します。再起動後、ファイルインデックスは自動的に再構築されます。",
     "de-DE": "Klicken Sie auf die Schaltfläche unten, um den abnormalen Datensatz sicher zu isolieren und die Anwendung neu zu starten. Nach dem Neustart wird der Dateiindex automatisch wiederhergestellt.",
     "fr-FR": "Cliquez sur le bouton ci-dessous pour isoler en toute sécurité l'enregistrement anormal et redémarrer l'application. Après le redémarrage, l'index du fichier sera automatiquement rétabli.",
     "ko-KR": "아래 버튼을 클릭하시면 이상기록을 안전하게 격리하고, 애플리케이션을 다시 시작하실 수 있습니다. 다시 시작하면 파일 인덱스가 자동으로 다시 설정됩니다.",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(3921-3961)"],
-    "$id": 37667
+    "$id": 37667,
+    "$reviewed": {
+      "ar-EG": "40fbf06b",
+      "de-DE": "82430dbb",
+      "en-US": "caf4359d",
+      "es-ES": "52e98e94",
+      "fr-FR": "89e1e257",
+      "ja-JP": "61d59dfc",
+      "ko-KR": "8ec73b20",
+      "pt-PT": "93aa3c6a",
+      "ru-RU": "ecd93fbb"
+    }
   },
   "自动重启次数已达上限，请手动关闭并重新打开应用，或联系支持人员协助恢复。": {
     "en-US": "The number of automatic restarts has reached the upper limit. Please close and reopen the app manually, or contact support for assistance with recovery.",
     "es-ES": "El número de reinicios automáticos ha alcanzado el límite superior. Cierre y vuelva a abrir la aplicación manualmente o comuníquese con el soporte técnico para obtener ayuda con la recuperación.",
     "ar-EG": "لقد وصل عدد عمليات إعادة التشغيل التلقائية إلى الحد الأعلى. يرجى إغلاق التطبيق وإعادة فتحه يدويًا، أو الاتصال بالدعم للحصول على المساعدة في عملية الاسترداد.",
-    "pt-PT": "O número de reinicializações automáticas atingiu o limite superior. Feche e reabra o aplicativo manualmente ou entre em contato com o suporte para obter assistência na recuperação.",
+    "pt-PT": "O número de reinícios automáticos atingiu o limite máximo. Feche e reabra a aplicação manualmente ou contacte o suporte para obter ajuda na recuperação.",
     "ru-RU": "Количество автоматических перезапусков достигло верхнего предела. Пожалуйста, закройте и снова откройте приложение вручную или обратитесь в службу поддержки за помощью в восстановлении.",
     "ja-JP": "自動再起動回数が上限に達しました。アプリを手動で閉じて再度開くか、サポートに連絡して回復の支援を受けてください。",
     "de-DE": "Die Anzahl der automatischen Neustarts hat die Obergrenze erreicht. Bitte schließen Sie die App und öffnen Sie sie manuell erneut oder wenden Sie sich an den Support, um Hilfe bei der Wiederherstellung zu erhalten.",
     "fr-FR": "Le nombre de redémarrages automatiques a atteint la limite supérieure. Veuillez fermer et rouvrir l'application manuellement, ou contacter l'assistance pour obtenir de l'aide pour la récupération.",
     "ko-KR": "자동 재시작 횟수가 상한에 도달했습니다. 앱을 수동으로 닫았다가 다시 열거나 지원팀에 문의하여 복구에 대한 도움을 받으세요.",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(4238-4299)"],
-    "$id": 37668
+    "$id": 37668,
+    "$reviewed": {
+      "ar-EG": "e80cf545",
+      "de-DE": "8078f59f",
+      "en-US": "53b94808",
+      "es-ES": "c40639e0",
+      "fr-FR": "e70a90d2",
+      "ja-JP": "9b86057a",
+      "ko-KR": "20c7a9bf",
+      "pt-PT": "f2116c1f",
+      "ru-RU": "8754e453"
+    }
   },
   "我知道了": {
     "en-US": "I see",
@@ -327,27 +404,49 @@
     "en-US": "Isolating and restarting...",
     "es-ES": "Aislando y reiniciando...",
     "ar-EG": "العزل وإعادة التشغيل...",
-    "pt-PT": "Isolando e reiniciando...",
+    "pt-PT": "A isolar e a reiniciar...",
     "ru-RU": "Изолируем и перезапускаем...",
     "ja-JP": "隔離して再起動しています...",
     "de-DE": "Isolieren und neu starten...",
     "fr-FR": "Isolement et redémarrage...",
     "ko-KR": "격리하고 다시 시작하는 중...",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(5307-5321)"],
-    "$id": 37670
+    "$id": 37670,
+    "$reviewed": {
+      "ar-EG": "e2121286",
+      "de-DE": "9b69865c",
+      "en-US": "c42fe7aa",
+      "es-ES": "3706bccb",
+      "fr-FR": "efd410a4",
+      "ja-JP": "9b416dd5",
+      "ko-KR": "0581cc3a",
+      "pt-PT": "fc5abfbf",
+      "ru-RU": "5a8f27b3"
+    }
   },
   "立即隔离并重启修复": {
-    "en-US": "Isolate and restart repair now",
+    "en-US": "Isolate and restart to repair now",
     "es-ES": "Aislar y reiniciar la reparación ahora",
     "ar-EG": "عزل وإعادة تشغيل الإصلاح الآن",
-    "pt-PT": "Isole e reinicie o reparo agora",
-    "ru-RU": "Изолировать и возобновить восстановление прямо сейчас",
-    "ja-JP": "今すぐ修復を隔離して再開してください",
-    "de-DE": "Isolieren Sie die Reparatur und starten Sie sie jetzt neu",
+    "pt-PT": "Isolar e reiniciar para reparar agora",
+    "ru-RU": "Изолировать и перезапустить для восстановления",
+    "ja-JP": "今すぐ隔離して再起動修復する",
+    "de-DE": "Jetzt isolieren und zur Reparatur neu starten",
     "fr-FR": "Isoler et redémarrer la réparation maintenant",
-    "ko-KR": "지금 격리하고 수리를 다시 시작하세요.",
+    "ko-KR": "지금 격리하고 다시 시작하여 복구",
     "$files": ["src/renderer/components/common/DatabaseQuarantineDialog.tsx(5454-5467)"],
-    "$id": 37671
+    "$id": 37671,
+    "$reviewed": {
+      "ar-EG": "6f2101f8",
+      "de-DE": "a7c253fc",
+      "en-US": "00830cc0",
+      "es-ES": "a8ede72e",
+      "fr-FR": "e2cfe550",
+      "ja-JP": "6c09156c",
+      "ko-KR": "8ff08868",
+      "pt-PT": "49bab00e",
+      "ru-RU": "c6b88f6a"
+    }
   },
   "轻量CPU引擎": {
     "en-US": "Lightweight CPU engine",
@@ -1503,7 +1602,18 @@
       "src/renderer/components/common/Footer.tsx(35248-35255)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -2416,14 +2526,25 @@
     "en-US": "Waking up the generative engine...",
     "es-ES": "Despertando el motor generativo...",
     "ar-EG": "إيقاظ المحرك التوليدي...",
-    "pt-PT": "Acordando o motor gerador...",
-    "ru-RU": "Пробуждение генеративного двигателя...",
+    "pt-PT": "A ativar o motor generativo...",
+    "ru-RU": "Пробуждение генеративного движка...",
     "ja-JP": "生成エンジンを目覚めさせています...",
-    "de-DE": "Den generativen Motor zum Leben erwecken...",
-    "fr-FR": "Réveiller le moteur générateur...",
-    "ko-KR": "생성 엔진을 깨우고...",
+    "de-DE": "Generative Engine wird aufgeweckt...",
+    "fr-FR": "Réveil du moteur génératif...",
+    "ko-KR": "생성형 엔진을 깨우는 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(33928-33944)"],
-    "$id": 38048
+    "$id": 38048,
+    "$reviewed": {
+      "ar-EG": "ce248164",
+      "de-DE": "9b53fc3e",
+      "en-US": "44ae9af9",
+      "es-ES": "e276c303",
+      "fr-FR": "34020bd5",
+      "ja-JP": "8dd559e1",
+      "ko-KR": "e4b1e086",
+      "pt-PT": "4b08d317",
+      "ru-RU": "5e406b76"
+    }
   },
   "未安装生成式引擎": {
     "en-US": "Generative engine not installed",
@@ -2502,104 +2623,192 @@
     "es-ES": "El motor generativo está en hibernación para ahorrar energía.",
     "ar-EG": "المحرك التوليدي في حالة سبات موفر للطاقة",
     "pt-PT": "O motor generativo está em hibernação para economia de energia",
-    "ru-RU": "Генераторный двигатель находится в энергосберегающем режиме гибернации",
+    "ru-RU": "Генеративный движок в энергосберегающем спящем режиме",
     "ja-JP": "生成エンジンは省エネ休止状態にあります",
-    "de-DE": "Der generative Motor befindet sich im energiesparenden Ruhezustand",
+    "de-DE": "Generative Engine im Energiespar-Ruhezustand",
     "fr-FR": "Le moteur génératif est en hibernation pour économiser l'énergie",
-    "ko-KR": "발전 엔진이 에너지 절약 최대 절전 모드에 있습니다.",
+    "ko-KR": "생성형 엔진이 절전 휴면 모드에 있습니다",
     "$files": ["src/renderer/components/common/Footer.tsx(35038-35052)"],
-    "$id": 38049
+    "$id": 38049,
+    "$reviewed": {
+      "ar-EG": "9cd7ffa1",
+      "de-DE": "9eb7b8f9",
+      "en-US": "efb117fb",
+      "es-ES": "b2e20f09",
+      "fr-FR": "e1a30f40",
+      "ja-JP": "2f3ce02a",
+      "ko-KR": "8d2306e0",
+      "pt-PT": "e8fdc9a6",
+      "ru-RU": "db83370c"
+    }
   },
   "正在切换回通用 AI 助手...": {
     "en-US": "Switching back to universal AI assistant...",
     "es-ES": "Volviendo al asistente universal de IA...",
     "ar-EG": "العودة إلى مساعد الذكاء الاصطناعي العالمي...",
-    "pt-PT": "Voltando ao assistente universal de IA...",
+    "pt-PT": "A voltar ao assistente de IA universal...",
     "ru-RU": "Возвращаемся к универсальному ИИ-помощнику...",
     "ja-JP": "ユニバーサル AI アシスタントに戻します...",
     "de-DE": "Zurück zum universellen KI-Assistenten wechseln...",
     "fr-FR": "Revenir à l'assistant IA universel...",
     "ko-KR": "범용 AI 도우미로 다시 전환하는 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(35570-35590)"],
-    "$id": 39166
+    "$id": 39166,
+    "$reviewed": {
+      "ar-EG": "48284eac",
+      "de-DE": "0bccb4bf",
+      "en-US": "e1708c1e",
+      "es-ES": "a3cb1bc2",
+      "fr-FR": "9ee9bf71",
+      "ja-JP": "7b48f50b",
+      "ko-KR": "2b4af1bb",
+      "pt-PT": "ccbeae83",
+      "ru-RU": "1430b454"
+    }
   },
   "正在切换至原生视频理解引擎...": {
     "en-US": "Switching to native video understanding engine...",
     "es-ES": "Cambiando al motor de comprensión de vídeo nativo...",
     "ar-EG": "التبديل إلى محرك فهم الفيديو الأصلي...",
-    "pt-PT": "Mudando para mecanismo de compreensão de vídeo nativo...",
+    "pt-PT": "A mudar para o motor nativo de compreensão de vídeo...",
     "ru-RU": "Переключение на собственный механизм распознавания видео...",
     "ja-JP": "ネイティブビデオ理解エンジンに切り替えています...",
     "de-DE": "Wechsel zur nativen Video-Verstehens-Engine...",
     "fr-FR": "Passage au moteur de compréhension vidéo natif...",
     "ko-KR": "기본 비디오 이해 엔진으로 전환 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(35663-35683)"],
-    "$id": 39167
+    "$id": 39167,
+    "$reviewed": {
+      "ar-EG": "6fbe81d8",
+      "de-DE": "27b6d84d",
+      "en-US": "9fdc85a8",
+      "es-ES": "6939431a",
+      "fr-FR": "c976f09e",
+      "ja-JP": "c4eeb99c",
+      "ko-KR": "211653c8",
+      "pt-PT": "c44b32aa",
+      "ru-RU": "b5433c5b"
+    }
   },
   "正在切换至音画联合检索引擎...": {
     "en-US": "Switching to joint audio and video search engine...",
     "es-ES": "Cambiando al motor de búsqueda conjunto de audio y vídeo...",
     "ar-EG": "التحول إلى محرك بحث الصوت والفيديو المشترك...",
-    "pt-PT": "Mudando para mecanismo de pesquisa conjunto de áudio e vídeo...",
+    "pt-PT": "A mudar para o motor de pesquisa conjunta de áudio e vídeo...",
     "ru-RU": "Переход на совместную поисковую систему аудио и видео...",
     "ja-JP": "オーディオとビデオの共同検索エンジンに切り替えています...",
     "de-DE": "Wechsel zur gemeinsamen Audio- und Videosuchmaschine...",
     "fr-FR": "Passage à un moteur de recherche audio et vidéo commun...",
     "ko-KR": "오디오 및 비디오 공동 검색 엔진으로 전환 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(35701-35721)"],
-    "$id": 39168
+    "$id": 39168,
+    "$reviewed": {
+      "ar-EG": "fc537a99",
+      "de-DE": "24831c6f",
+      "en-US": "7e1e8dbb",
+      "es-ES": "a2eec60a",
+      "fr-FR": "8dc50905",
+      "ja-JP": "f4eff469",
+      "ko-KR": "00308e6e",
+      "pt-PT": "5a73de51",
+      "ru-RU": "4cb0b691"
+    }
   },
   "正在释放显存缓冲（约 {sec} 秒）...": {
     "en-US": "Freeing video memory buffer (about {sec} seconds)...",
     "es-ES": "Liberando buffer de memoria de video (aproximadamente {sec} segundos)...",
     "ar-EG": "جارٍ تحرير المخزن المؤقت لذاكرة الفيديو (حوالي {sec} ثانية)...",
-    "pt-PT": "Liberando buffer de memória de vídeo (cerca de {sec} segundos)...",
+    "pt-PT": "A libertar a memória intermédia de vídeo (cerca de {sec} segundos)...",
     "ru-RU": "Освобождение буфера видеопамяти (около {sec} секунд)...",
     "ja-JP": "ビデオ メモリ バッファを解放しています (約 {sec} 秒)...",
     "de-DE": "Videospeicherpuffer wird freigegeben (ca. {sec} Sekunden)...",
     "fr-FR": "Libération de la mémoire tampon de la mémoire vidéo (environ {sec} secondes)...",
     "ko-KR": "비디오 메모리 버퍼 해제 중(약 {sec}초)...",
     "$files": ["src/renderer/components/common/Footer.tsx(35934-35960)"],
-    "$id": 39169
+    "$id": 39169,
+    "$reviewed": {
+      "ar-EG": "8cf0cce9",
+      "de-DE": "88c0bde4",
+      "en-US": "0a0a07f6",
+      "es-ES": "2d402a99",
+      "fr-FR": "0eaebf37",
+      "ja-JP": "83cd8f7e",
+      "ko-KR": "68670294",
+      "pt-PT": "106ae9a8",
+      "ru-RU": "f801c397"
+    }
   },
   "正在释放显存缓冲...": {
     "en-US": "Releasing video memory buffer...",
     "es-ES": "Liberando el búfer de memoria de vídeo...",
     "ar-EG": "جارٍ تحرير المخزن المؤقت لذاكرة الفيديو...",
-    "pt-PT": "Liberando buffer de memória de vídeo...",
+    "pt-PT": "A libertar a memória intermédia de vídeo...",
     "ru-RU": "Освобождение буфера видеопамяти...",
     "ja-JP": "ビデオ メモリ バッファを解放しています...",
     "de-DE": "Videospeicherpuffer wird freigegeben...",
     "fr-FR": "Libération du tampon de la mémoire vidéo...",
     "ko-KR": "비디오 메모리 버퍼를 해제하는 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(36054-36069)"],
-    "$id": 39170
+    "$id": 39170,
+    "$reviewed": {
+      "ar-EG": "885dcfd3",
+      "de-DE": "b45d73dc",
+      "en-US": "45561713",
+      "es-ES": "7c0b2b7d",
+      "fr-FR": "4863ea01",
+      "ja-JP": "20d8a23c",
+      "ko-KR": "5026181b",
+      "pt-PT": "4814eeb0",
+      "ru-RU": "6d5384fb"
+    }
   },
   "正在准备原生视频理解引擎...": {
     "en-US": "Preparing native video understanding engine...",
     "es-ES": "Preparando motor de comprensión de vídeo nativo...",
     "ar-EG": "إعداد محرك فهم الفيديو الأصلي...",
-    "pt-PT": "Preparando mecanismo de compreensão de vídeo nativo...",
+    "pt-PT": "A preparar o motor nativo de compreensão de vídeo...",
     "ru-RU": "Подготовка собственного механизма распознавания видео...",
     "ja-JP": "ネイティブビデオ理解エンジンを準備しています...",
     "de-DE": "Native Video-Verstehens-Engine wird vorbereitet...",
     "fr-FR": "Préparation du moteur de compréhension vidéo natif...",
     "ko-KR": "네이티브 영상 이해 엔진 준비 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(36262-36281)"],
-    "$id": 39171
+    "$id": 39171,
+    "$reviewed": {
+      "ar-EG": "a44e85dc",
+      "de-DE": "3c50c9a3",
+      "en-US": "6485c2e3",
+      "es-ES": "aa508871",
+      "fr-FR": "7130ac8f",
+      "ja-JP": "5a9def2c",
+      "ko-KR": "ca16fa44",
+      "pt-PT": "f8e475b4",
+      "ru-RU": "58563a13"
+    }
   },
   "正在准备音画联合检索引擎...": {
-    "en-US": "Preparing a combined music and video search engine...",
-    "es-ES": "Preparando un buscador combinado de música y vídeos...",
-    "ar-EG": "إعداد محرك بحث مدمج للموسيقى والفيديو...",
-    "pt-PT": "Preparando um mecanismo combinado de busca de música e vídeo...",
-    "ru-RU": "Подготовка комбинированной поисковой системы музыки и видео...",
-    "ja-JP": "音楽とビデオを組み合わせた検索エンジンを準備しています...",
-    "de-DE": "Vorbereitung einer kombinierten Musik- und Videosuchmaschine...",
-    "fr-FR": "Préparation d'un moteur de recherche combiné musique et vidéo...",
-    "ko-KR": "음악·영상 통합 검색엔진 준비 중…",
+    "en-US": "Preparing joint audio and video search engine...",
+    "es-ES": "Preparando el motor de búsqueda conjunto de audio y vídeo...",
+    "ar-EG": "جارٍ إعداد محرك البحث المشترك للصوت والفيديو...",
+    "pt-PT": "A preparar o motor de pesquisa conjunta de áudio e vídeo...",
+    "ru-RU": "Подготовка совместного поискового движка аудио и видео...",
+    "ja-JP": "音声・映像統合検索エンジンを準備しています...",
+    "de-DE": "Gemeinsame Audio- und Videosuch-Engine wird vorbereitet...",
+    "fr-FR": "Préparation du moteur de recherche conjoint audio et vidéo...",
+    "ko-KR": "오디오·비디오 통합 검색 엔진 준비 중...",
     "$files": ["src/renderer/components/common/Footer.tsx(36297-36316)"],
-    "$id": 39172
+    "$id": 39172,
+    "$reviewed": {
+      "ar-EG": "7323095d",
+      "de-DE": "4d17d97e",
+      "en-US": "516831a8",
+      "es-ES": "bbd9e8bf",
+      "fr-FR": "dc49eb72",
+      "ja-JP": "00920772",
+      "ko-KR": "37541b79",
+      "pt-PT": "526e1eab",
+      "ru-RU": "80c577dd"
+    }
   },
   "原生视频理解引擎运行中": {
     "en-US": "The native video understanding engine is running",
@@ -2612,7 +2821,18 @@
     "fr-FR": "Le moteur de compréhension vidéo natif est en cours d'exécution",
     "ko-KR": "기본 비디오 이해 엔진이 실행 중입니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(36523-36538)"],
-    "$id": 39173
+    "$id": 39173,
+    "$reviewed": {
+      "ar-EG": "b3d1bef7",
+      "de-DE": "064049c8",
+      "en-US": "4a6b66bd",
+      "es-ES": "1a01331d",
+      "fr-FR": "db7e9245",
+      "ja-JP": "f873c21c",
+      "ko-KR": "110f98dc",
+      "pt-PT": "d7071760",
+      "ru-RU": "d18c81b6"
+    }
   },
   "音画联合检索引擎运行中": {
     "en-US": "The combined audio and video search engine is running",
@@ -2625,33 +2845,66 @@
     "fr-FR": "Le moteur de recherche combiné audio et vidéo est en cours d'exécution",
     "ko-KR": "오디오 및 비디오 통합 검색 엔진이 실행 중입니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(36554-36569)"],
-    "$id": 39174
+    "$id": 39174,
+    "$reviewed": {
+      "ar-EG": "09a77dd2",
+      "de-DE": "efdc6f3e",
+      "en-US": "8a6823df",
+      "es-ES": "75cb0b67",
+      "fr-FR": "01906e5e",
+      "ja-JP": "6bc16ccc",
+      "ko-KR": "54794a89",
+      "pt-PT": "ec9efee6",
+      "ru-RU": "937db584"
+    }
   },
   "影音深度增强暂时不可用，请前往设置查看": {
-    "en-US": "Video depth enhancement is temporarily unavailable, please go to settings to check",
-    "es-ES": "La mejora de profundidad de video no está disponible temporalmente; vaya a configuración para verificar",
-    "ar-EG": "تحسين عمق الفيديو غير متاح مؤقتًا، يرجى الانتقال إلى الإعدادات للتحقق",
-    "pt-PT": "O aprimoramento de profundidade de vídeo está temporariamente indisponível. Acesse as configurações para verificar",
-    "ru-RU": "Улучшение глубины видео временно недоступно. Чтобы проверить, перейдите в настройки.",
-    "ja-JP": "ビデオ深度拡張機能は一時的に利用できません。設定に移動して確認してください。",
-    "de-DE": "Die Verbesserung der Videotiefe ist vorübergehend nicht verfügbar. Bitte gehen Sie zu den Einstellungen, um dies zu überprüfen",
-    "fr-FR": "L'amélioration de la profondeur de la vidéo est temporairement indisponible. Veuillez accéder aux paramètres pour vérifier.",
-    "ko-KR": "영상 깊이 향상을 일시적으로 사용할 수 없습니다. 설정으로 이동하여 확인하세요.",
+    "en-US": "Deep audio/video enhancement is temporarily unavailable. Please go to Settings to check.",
+    "es-ES": "La mejora profunda de audio y vídeo no está disponible temporalmente. Ve a Ajustes para comprobarlo.",
+    "ar-EG": "التحسين العميق للصوت والفيديو غير متاح مؤقتًا، يرجى الانتقال إلى الإعدادات للتحقق",
+    "pt-PT": "O melhoramento profundo de áudio e vídeo está temporariamente indisponível. Aceda às definições para verificar.",
+    "ru-RU": "Глубокое улучшение аудио и видео временно недоступно. Перейдите в настройки для проверки.",
+    "ja-JP": "音声・映像のディープ拡張は一時的に利用できません。設定で確認してください。",
+    "de-DE": "Die tiefgehende Audio-/Video-Erweiterung ist vorübergehend nicht verfügbar. Bitte prüfen Sie die Einstellungen.",
+    "fr-FR": "L'amélioration approfondie audio et vidéo est temporairement indisponible. Veuillez consulter les paramètres.",
+    "ko-KR": "오디오/비디오 심층 향상을 일시적으로 사용할 수 없습니다. 설정에서 확인하세요.",
     "$files": ["src/renderer/components/common/Footer.tsx(36727-36750)"],
-    "$id": 39175
+    "$id": 39175,
+    "$reviewed": {
+      "ar-EG": "5716b2fb",
+      "de-DE": "b4447d63",
+      "en-US": "510cdf02",
+      "es-ES": "7a69ca68",
+      "fr-FR": "c6f847df",
+      "ja-JP": "237416b9",
+      "ko-KR": "0ce978ea",
+      "pt-PT": "642c0537",
+      "ru-RU": "42d6ceaa"
+    }
   },
   "查看原因": {
     "en-US": "See why",
     "es-ES": "Ver por qué",
     "ar-EG": "انظر لماذا",
-    "pt-PT": "Veja por quê",
+    "pt-PT": "Ver motivo",
     "ru-RU": "Узнайте, почему",
     "ja-JP": "その理由を見てみましょう",
     "de-DE": "Sehen Sie, warum",
     "fr-FR": "Voyez pourquoi",
     "ko-KR": "이유 보기",
     "$files": ["src/renderer/components/common/Footer.tsx(37398-37406)"],
-    "$id": 38052
+    "$id": 38052,
+    "$reviewed": {
+      "ar-EG": "20ac74d3",
+      "de-DE": "f4654e1f",
+      "en-US": "faaa147f",
+      "es-ES": "691a1ab7",
+      "fr-FR": "9068f3af",
+      "ja-JP": "a17216a6",
+      "ko-KR": "04109ba8",
+      "pt-PT": "22c1b633",
+      "ru-RU": "43b203c6"
+    }
   },
   "点击查看AI服务错误详情": {
     "en-US": "Click to view AI service error details",
@@ -2688,20 +2941,42 @@
     "fr-FR": "Fermer le message d'erreur actuel",
     "ko-KR": "현재 오류 메시지 닫기",
     "$files": ["src/renderer/components/common/Footer.tsx(37582-37594)"],
-    "$id": 38053
+    "$id": 38053,
+    "$reviewed": {
+      "ar-EG": "3e6cbba2",
+      "de-DE": "12417964",
+      "en-US": "b54dcea3",
+      "es-ES": "1bcb6671",
+      "fr-FR": "45fa0bd7",
+      "ja-JP": "1ac0c720",
+      "ko-KR": "ccdb5e2f",
+      "pt-PT": "7212a62a",
+      "ru-RU": "bb45d4b0"
+    }
   },
   "检测到您有高性能显卡，请切换更聪明的AI模型": {
     "en-US": "Detected you have a high performance graphics card, please switch to a smarter AI model",
     "es-ES": "Se detectó que tiene una tarjeta gráfica de alto rendimiento; cambie a un modelo de IA más inteligente",
     "ar-EG": "تم اكتشاف أن لديك بطاقة رسومات عالية الأداء، يرجى التبديل إلى طراز أكثر ذكاءً",
-    "pt-PT": "Detectado que você tem uma placa gráfica de alto desempenho, mude para um modelo de IA mais inteligente",
+    "pt-PT": "Foi detetada uma placa gráfica de alto desempenho. Mude para um modelo de IA mais inteligente.",
     "ru-RU": "Обнаружено, что у вас высокопроизводительная видеокарта. Переключитесь на более интеллектуальную модель искусственного интеллекта.",
     "ja-JP": "高性能グラフィックス カードを使用していることが検出されました。よりスマートな AI モデルに切り替えてください",
     "de-DE": "Es wurde festgestellt, dass Sie über eine leistungsstarke Grafikkarte verfügen. Bitte wechseln Sie zu einem intelligenteren KI-Modell",
     "fr-FR": "Vous disposez d'une carte graphique hautes performances. Veuillez passer à un modèle d'IA plus intelligent.",
     "ko-KR": "고성능 그래픽 카드가 있는 것으로 감지되었습니다. 더 스마트한 AI 모델로 전환하세요.",
     "$files": ["src/renderer/components/common/Footer.tsx(37980-38006)"],
-    "$id": 38054
+    "$id": 38054,
+    "$reviewed": {
+      "ar-EG": "c9873d48",
+      "de-DE": "542a8a27",
+      "en-US": "9ba577c4",
+      "es-ES": "8401f818",
+      "fr-FR": "25312906",
+      "ja-JP": "7ff5bb5a",
+      "ko-KR": "6b1925b8",
+      "pt-PT": "6a4accea",
+      "ru-RU": "cbc8b02b"
+    }
   },
   "立即设置": {
     "en-US": "Set up now",
@@ -2714,7 +2989,18 @@
     "fr-FR": "Configurer maintenant",
     "ko-KR": "지금 설정하세요",
     "$files": ["src/renderer/components/common/Footer.tsx(38030-38038)"],
-    "$id": 38055
+    "$id": 38055,
+    "$reviewed": {
+      "ar-EG": "6bcb5f74",
+      "de-DE": "1f469ab7",
+      "en-US": "ab6d6ded",
+      "es-ES": "a3982e23",
+      "fr-FR": "fec7dfc8",
+      "ja-JP": "4d26dd02",
+      "ko-KR": "7cd934c3",
+      "pt-PT": "4a6bc6b0",
+      "ru-RU": "ba64bdcf"
+    }
   },
   "检测到您有高性能显卡，请切换更聪明的AI模型，立即设置": {
     "en-US": "Detected that you have a high-performance graphics card, please switch to a smarter AI model and set it up now",
@@ -2751,20 +3037,42 @@
     "fr-FR": "Masquez le rappel et ne recevrez plus de rappel dans les 24 heures",
     "ko-KR": "알림을 숨기고 24시간 이내에 다시 알림을 받지 않습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(38233-38252)"],
-    "$id": 38056
+    "$id": 38056,
+    "$reviewed": {
+      "ar-EG": "2039a214",
+      "de-DE": "33367440",
+      "en-US": "46d15c71",
+      "es-ES": "07bd08dc",
+      "fr-FR": "594a4385",
+      "ja-JP": "105c6481",
+      "ko-KR": "eae9ae85",
+      "pt-PT": "f76e15e5",
+      "ru-RU": "9497bbe0"
+    }
   },
   "未安装生成式引擎：安装后可获得更精准的内容理解与智能整理体验": {
     "en-US": "The generative engine is not installed: after installation, you can get a more accurate content understanding and intelligent organization experience.",
     "es-ES": "El motor generativo no está instalado: después de la instalación, puede obtener una comprensión más precisa del contenido y una experiencia de organización inteligente.",
     "ar-EG": "لم يتم تثبيت المحرك التوليدي: بعد التثبيت، يمكنك الحصول على فهم أكثر دقة للمحتوى وتجربة تنظيمية ذكية.",
-    "pt-PT": "O mecanismo generativo não está instalado: após a instalação, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.",
+    "pt-PT": "O motor generativo não está instalado: após a instalação, pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.",
     "ru-RU": "Генеративный механизм не установлен: после установки вы можете получить более точное понимание контента и интеллектуальную организацию.",
     "ja-JP": "生成エンジンはインストールされていません。インストール後は、より正確なコンテンツの理解とインテリジェントな編成エクスペリエンスを得ることができます。",
     "de-DE": "Die generative Engine ist nicht installiert: Nach der Installation erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.",
     "fr-FR": "Le moteur génératif n'est pas installé : après l'installation, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
     "ko-KR": "생성 엔진은 설치되어 있지 않습니다. 설치 후에는 보다 정확한 콘텐츠 이해와 지능형 조직 경험을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(38653-38687)"],
-    "$id": 38057
+    "$id": 38057,
+    "$reviewed": {
+      "ar-EG": "a190f97e",
+      "de-DE": "3ce67f73",
+      "en-US": "0afb5205",
+      "es-ES": "94994637",
+      "fr-FR": "7cde3247",
+      "ja-JP": "63cae150",
+      "ko-KR": "fa1c2fe7",
+      "pt-PT": "31af5d9a",
+      "ru-RU": "8a382b44"
+    }
   },
   "立即安装": {
     "en-US": "Install now",
@@ -2818,7 +3126,7 @@
     "en-US": "Hide the reminder and no longer remind you of the current status within 24 hours",
     "es-ES": "Oculta el recordatorio y ya no te recordará el estado actual dentro de las 24 horas",
     "ar-EG": "قم بإخفاء التذكير ولم يعد يذكرك بالحالة الحالية خلال 24 ساعة",
-    "pt-PT": "Oculte o lembrete e não lembre mais do status atual em 24 horas",
+    "pt-PT": "Ocultar o aviso e não voltar a lembrar o estado atual durante 24 horas",
     "ru-RU": "Скройте напоминание и больше не напоминайте вам о текущем статусе в течение 24 часов.",
     "ja-JP": "リマインダーを非表示にし、24 時間以内に現在のステータスを通知しなくなります",
     "de-DE": "Blenden Sie die Erinnerung aus und erinnern Sie sich nicht mehr innerhalb von 24 Stunden an den aktuellen Status",
@@ -2829,20 +3137,42 @@
       "src/renderer/components/common/Footer.tsx(39576-39599)",
       "src/renderer/components/common/Footer.tsx(40227-40250)"
     ],
-    "$id": 38058
+    "$id": 38058,
+    "$reviewed": {
+      "ar-EG": "0b7ed0da",
+      "de-DE": "32282e1a",
+      "en-US": "7f915ccc",
+      "es-ES": "255f86a2",
+      "fr-FR": "4e963c6e",
+      "ja-JP": "dea9c47e",
+      "ko-KR": "b7e8c9e3",
+      "pt-PT": "6f2e0322",
+      "ru-RU": "dba7b488"
+    }
   },
   "生成式引擎待配置：下载模型后可获得更精准的内容理解与智能整理体验": {
     "en-US": "Generative engine to be configured: After downloading the model, you can get a more accurate content understanding and intelligent organization experience",
     "es-ES": "Motor generativo para configurar: después de descargar el modelo, puede obtener una comprensión del contenido más precisa y una experiencia de organización inteligente.",
     "ar-EG": "المحرك التوليدي الذي سيتم تكوينه: بعد تنزيل النموذج، يمكنك الحصول على فهم أكثر دقة للمحتوى وتجربة تنظيمية ذكية",
-    "pt-PT": "Mecanismo generativo a ser configurado: após baixar o modelo, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente",
+    "pt-PT": "Motor generativo por configurar: após transferir o modelo, pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.",
     "ru-RU": "Настраиваемый генеративный механизм: после загрузки модели вы можете получить более точное понимание контента и интеллектуальный организационный опыт.",
     "ja-JP": "構成する生成エンジン: モデルをダウンロードした後、より正確なコンテンツの理解とインテリジェントな組織化エクスペリエンスを得ることができます。",
     "de-DE": "Zu konfigurierende generative Engine: Nach dem Herunterladen des Modells erhalten Sie ein genaueres Inhaltsverständnis und eine intelligente Organisationserfahrung",
     "fr-FR": "Moteur génératif à configurer : après avoir téléchargé le modèle, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente",
     "ko-KR": "구성할 생성 엔진: 모델을 다운로드한 후 보다 정확한 콘텐츠 이해와 지능형 조직 경험을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(39303-39339)"],
-    "$id": 38339
+    "$id": 38339,
+    "$reviewed": {
+      "ar-EG": "99613f1d",
+      "de-DE": "48fd0858",
+      "en-US": "3d40e679",
+      "es-ES": "3a23408c",
+      "fr-FR": "ebbdeadf",
+      "ja-JP": "4018bfa8",
+      "ko-KR": "378050b4",
+      "pt-PT": "0f7122f7",
+      "ru-RU": "7b1f5707"
+    }
   },
   "立即启用": {
     "en-US": "Enable now",
@@ -2900,13 +3230,24 @@
     "es-ES": "El motor generativo no se pone en marcha: actualmente se utiliza el motor básico incorporado. Habilitar el motor generativo puede mejorar aún más el efecto del análisis.",
     "ar-EG": "لم يتم تشغيل المحرك التوليدي: المحرك الأساسي المدمج قيد الاستخدام حاليًا. يمكن أن يؤدي تمكين المحرك التوليدي إلى تعزيز تأثير التحليل.",
     "pt-PT": "O motor generativo não é iniciado: o motor básico integrado é usado atualmente. A ativação do mecanismo generativo pode melhorar ainda mais o efeito da análise.",
-    "ru-RU": "Генеративный двигатель не запущен: в данный момент используется встроенный базовый двигатель. Включение генеративного механизма может еще больше повысить эффект анализа.",
+    "ru-RU": "Генеративный движок не запущен: сейчас используется встроенный базовый движок. Включение генеративного движка дополнительно улучшит качество анализа.",
     "ja-JP": "生成エンジンは開始されていません。現在、組み込みの基本エンジンが使用されています。生成エンジンを有効にすると、分析効果がさらに高まります。",
     "de-DE": "Die generative Engine ist nicht gestartet: Die eingebaute Basis-Engine wird derzeit verwendet. Durch die Aktivierung der generativen Engine kann der Analyseeffekt weiter verbessert werden.",
     "fr-FR": "Le moteur génératif n'est pas démarré : le moteur de base intégré est actuellement utilisé. L'activation du moteur génératif peut encore améliorer l'effet d'analyse.",
     "ko-KR": "생성 엔진이 시작되지 않았습니다. 현재 내장된 기본 엔진이 사용됩니다. 생성 엔진을 활성화하면 분석 효과가 더욱 향상될 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(39954-39995)"],
-    "$id": 38340
+    "$id": 38340,
+    "$reviewed": {
+      "ar-EG": "e73f197d",
+      "de-DE": "cf167030",
+      "en-US": "0fcbc54a",
+      "es-ES": "fea383ec",
+      "fr-FR": "3b470c9d",
+      "ja-JP": "ebae1f42",
+      "ko-KR": "67b0102f",
+      "pt-PT": "96155c89",
+      "ru-RU": "9d7e6c5a"
+    }
   },
   "可选项：启用后可获得更精准的内容理解与智能整理体验": {
     "en-US": "Optional: Enable for more accurate content understanding and smart organization",
@@ -3194,6 +3535,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -3480,7 +3822,18 @@
     "fr-FR": "Mode lent (économie de mémoire vidéo)",
     "ko-KR": "비디오 메모리 절약 저속 모드",
     "$files": ["src/renderer/components/common/FooterOffloadHintBadge.tsx(1195-1206)"],
-    "$id": 39221
+    "$id": 39221,
+    "$reviewed": {
+      "ar-EG": "28bdf0b9",
+      "de-DE": "5ec5d23f",
+      "en-US": "288ab795",
+      "es-ES": "8dc71547",
+      "fr-FR": "60ca172e",
+      "ja-JP": "195478dd",
+      "ko-KR": "196f2a5e",
+      "pt-PT": "9568bba8",
+      "ru-RU": "abe9f866"
+    }
   },
   "当前显存空间较紧张，模型正在省显存慢速运行，单个文件分析会比平时慢一些；系统已自动放宽等待时长，如需提速可在模型管理中切换更轻量的模型。": {
     "en-US": "Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.",
@@ -3493,7 +3846,18 @@
     "fr-FR": "La mémoire vidéo disponible est actuellement limitée ; le modèle fonctionne donc en mode lent pour économiser la mémoire vidéo et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles.",
     "ko-KR": "현재 비디오 메모리 공간이 부족하여 모델이 메모리 절약 저속 모드로 실행되고 있으며, 단일 파일 분석이 평소보다 느릴 수 있습니다. 시스템이 최대 대기 시간을 자동으로 연장했습니다. 속도를 높이려면 모델 관리에서 더 가벼운 모델로 전환해 보세요.",
     "$files": ["src/renderer/components/common/FooterOffloadHintBadge.tsx(1226-1309)"],
-    "$id": 39222
+    "$id": 39222,
+    "$reviewed": {
+      "ar-EG": "1b0a56fa",
+      "de-DE": "90da4f52",
+      "en-US": "83ae3711",
+      "es-ES": "b4399937",
+      "fr-FR": "888de3ef",
+      "ja-JP": "020627de",
+      "ko-KR": "e2676364",
+      "pt-PT": "7ca5c999",
+      "ru-RU": "6607c22b"
+    }
   },
   "处理器慢速运行": {
     "en-US": "Slow processor mode",
@@ -3506,7 +3870,18 @@
     "fr-FR": "Mode lent sur processeur",
     "ko-KR": "프로세서 저속 실행",
     "$files": ["src/renderer/components/common/FooterOffloadHintBadge.tsx(1404-1415)"],
-    "$id": 39223
+    "$id": 39223,
+    "$reviewed": {
+      "ar-EG": "7f8e1814",
+      "de-DE": "24627ba4",
+      "en-US": "98b3a639",
+      "es-ES": "04331c1e",
+      "fr-FR": "64afcaf1",
+      "ja-JP": "c848ee9e",
+      "ko-KR": "aa5a72d5",
+      "pt-PT": "c8d9e70d",
+      "ru-RU": "c34bc135"
+    }
   },
   "当前未启用显卡加速，模型正在使用处理器慢速运行，单个文件分析会比平时慢一些；系统已自动放宽等待时长，如需提速可在模型管理中切换更轻量的模型或检查显卡驱动。": {
     "en-US": "Graphics acceleration is currently disabled, so the model is running slowly on the processor and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management or check your graphics driver.",
@@ -3519,7 +3894,18 @@
     "fr-FR": "L'accélération graphique n'est pas activée actuellement ; le modèle fonctionne donc lentement sur le processeur et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles ou vérifier le pilote graphique.",
     "ko-KR": "현재 그래픽 카드 가속이 활성화되어 있지 않아 모델이 프로세서에서 느리게 실행되고 있으며, 단일 파일 분석이 평소보다 느릴 수 있습니다. 시스템이 최대 대기 시간을 자동으로 연장했습니다. 속도를 높이려면 모델 관리에서 더 가벼운 모델로 전환하거나 그래픽 카드 드라이버를 확인해 보세요.",
     "$files": ["src/renderer/components/common/FooterOffloadHintBadge.tsx(1435-1527)"],
-    "$id": 39224
+    "$id": 39224,
+    "$reviewed": {
+      "ar-EG": "26fea482",
+      "de-DE": "0137169b",
+      "en-US": "db589e42",
+      "es-ES": "7ab59251",
+      "fr-FR": "ee4c91ae",
+      "ja-JP": "8d7da7c8",
+      "ko-KR": "f9e7db30",
+      "pt-PT": "3538cfb4",
+      "ru-RU": "c80ff81e"
+    }
   },
   "正在安装插件 {percent}%": {
     "en-US": "Installing plugin {percent}%",
@@ -5672,16 +6058,27 @@
   },
   "100% 零上传，代码开源可审计": {
     "en-US": "100% zero upload, the code is open source and auditable",
-    "es-ES": "Carga 100% cero, el código es de código abierto y auditable",
+    "es-ES": "100 % sin subidas, código abierto y auditable",
     "ar-EG": "100% صفر تحميل، الكود مفتوح المصدر وقابل للتدقيق",
-    "pt-PT": "Upload 100% zero, o código é de código aberto e auditável",
-    "ru-RU": "100% нулевая загрузка, код с открытым исходным кодом и проверяемый",
+    "pt-PT": "100% sem envios para a nuvem, código aberto e auditável",
+    "ru-RU": "100% без отправки данных, открытый и проверяемый исходный код",
     "ja-JP": "アップロードは 100% ゼロ、コードはオープンソースで監査可能です。",
     "de-DE": "100 % kein Upload, der Code ist Open Source und überprüfbar",
-    "fr-FR": "100% zéro téléchargement, le code est open source et auditable",
+    "fr-FR": "100 % aucun envoi de données, code open source et auditable",
     "ko-KR": "100% 제로 업로드, 코드는 오픈 소스이며 감사 가능합니다.",
     "$files": ["src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(9697-9717)"],
-    "$id": 38544
+    "$id": 38544,
+    "$reviewed": {
+      "ar-EG": "4d64e169",
+      "de-DE": "0d704d1e",
+      "en-US": "b1aebdd9",
+      "es-ES": "4fb23dd3",
+      "fr-FR": "9e674695",
+      "ja-JP": "9159d0ac",
+      "ko-KR": "7feb5892",
+      "pt-PT": "aef5075e",
+      "ru-RU": "24ff7876"
+    }
   },
   "你的分析结果仅保存在本地，不缓存服务器，守护数据主权。但无法享受服务器缓存带来的提速效果。": {
     "en-US": "Your analysis results are only saved locally and not cached on the server, protecting data sovereignty. However, you cannot enjoy the speed improvement brought by server caching.",
