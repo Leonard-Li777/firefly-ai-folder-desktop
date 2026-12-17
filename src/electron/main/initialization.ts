@@ -711,12 +711,7 @@ function settleAllPendingSignals(): void {
   localStackReadySignal?.resolve()
 }
 
-function recordWarmupFailure(
-  epoch: number,
-  lane: 'A' | 'B',
-  step: string,
-  err: unknown
-): void {
+function recordWarmupFailure(epoch: number, lane: 'A' | 'B', step: string, err: unknown): void {
   logger.warn(LogCategory.MAIN, `[BackgroundWarmup] ${step} 失败:`, err)
   if (epoch !== warmupEpoch) {
     return
@@ -877,71 +872,71 @@ async function runLaneA(epoch: number): Promise<void> {
       myTierSignal?.resolve()
     }
 
-  // 2. LicenseService.checkLicenseStatus(true)（前置到云端注册前，避免断网被 15s 云端超时拖累）
-  if (shouldAbort()) return
-  try {
-    const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
-    if (epoch === warmupEpoch) {
-      mark('license:online')
-    }
-    if (licenseResult.status === LicenseStatus.AUTHORIZED) {
-      await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
-      void initializeLlamaServer().catch(err => {
-        logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
-      })
-    }
-  } catch (err) {
-    recordWarmupFailure(epoch, 'A', 'licenseService.checkLicenseStatus', err)
-  }
-
-  // 3. 云端设备注册（仅在 !isGateSettled('cloudReady') 时执行，15s 超时保护）
-  if (shouldAbort()) return
-  if (!isGateSettled('cloudReady')) {
-    let cloudTimeoutTimer: ReturnType<typeof setTimeout> | null = null
+    // 2. LicenseService.checkLicenseStatus(true)（前置到云端注册前，避免断网被 15s 云端超时拖累）
+    if (shouldAbort()) return
     try {
-      const machineId = SystemIdentityService.getInstance().getMachineId()
-      const supabaseClient = createSupabaseClient(
-        WORKSPACE_CONSTANTS.SUPABASE_URL,
-        WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
-        machineId
-      )
-      cloudAnalysisService.setSupabaseClient(supabaseClient)
-      cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
-      const timeoutErr = new Error('cloudAnalysisService.initialize timeout (15000ms)')
-      const cloudInitPromise = cloudAnalysisService.initialize()
-      // 防止超时后晚到的 reject 触发 unhandledRejection
-      void cloudInitPromise.catch(() => {})
-      await Promise.race([
-        cloudInitPromise,
-        new Promise<never>((_, reject) => {
-          cloudTimeoutTimer = setTimeout(() => reject(timeoutErr), 15_000)
+      const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
+      if (epoch === warmupEpoch) {
+        mark('license:online')
+      }
+      if (licenseResult.status === LicenseStatus.AUTHORIZED) {
+        await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
+        void initializeLlamaServer().catch(err => {
+          logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
         })
-      ])
-      if (epoch === warmupEpoch) {
-        mark('cloud:registered')
-        settleGateOk('cloudReady')
       }
     } catch (err) {
-      if (epoch === warmupEpoch) {
-        settleGateFailed('cloudReady', err)
-      }
-      recordWarmupFailure(epoch, 'A', 'cloudAnalysisService.initialize', err)
-    } finally {
-      if (cloudTimeoutTimer !== null) {
-        clearTimeout(cloudTimeoutTimer)
-      }
+      recordWarmupFailure(epoch, 'A', 'licenseService.checkLicenseStatus', err)
     }
-  }
 
-  // 4. 非首次运行后台硬件探测
-  if (shouldAbort()) return
-  if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
-    try {
-      void initializeHardwareDetection(false)
-    } catch (err) {
-      recordWarmupFailure(epoch, 'A', 'initializeHardwareDetection', err)
+    // 3. 云端设备注册（仅在 !isGateSettled('cloudReady') 时执行，15s 超时保护）
+    if (shouldAbort()) return
+    if (!isGateSettled('cloudReady')) {
+      let cloudTimeoutTimer: ReturnType<typeof setTimeout> | null = null
+      try {
+        const machineId = SystemIdentityService.getInstance().getMachineId()
+        const supabaseClient = createSupabaseClient(
+          WORKSPACE_CONSTANTS.SUPABASE_URL,
+          WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
+          machineId
+        )
+        cloudAnalysisService.setSupabaseClient(supabaseClient)
+        cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
+        const timeoutErr = new Error('cloudAnalysisService.initialize timeout (15000ms)')
+        const cloudInitPromise = cloudAnalysisService.initialize()
+        // 防止超时后晚到的 reject 触发 unhandledRejection
+        void cloudInitPromise.catch(() => {})
+        await Promise.race([
+          cloudInitPromise,
+          new Promise<never>((_, reject) => {
+            cloudTimeoutTimer = setTimeout(() => reject(timeoutErr), 15_000)
+          })
+        ])
+        if (epoch === warmupEpoch) {
+          mark('cloud:registered')
+          settleGateOk('cloudReady')
+        }
+      } catch (err) {
+        if (epoch === warmupEpoch) {
+          settleGateFailed('cloudReady', err)
+        }
+        recordWarmupFailure(epoch, 'A', 'cloudAnalysisService.initialize', err)
+      } finally {
+        if (cloudTimeoutTimer !== null) {
+          clearTimeout(cloudTimeoutTimer)
+        }
+      }
     }
-  }
+
+    // 4. 非首次运行后台硬件探测
+    if (shouldAbort()) return
+    if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
+      try {
+        void initializeHardwareDetection(false)
+      } catch (err) {
+        recordWarmupFailure(epoch, 'A', 'initializeHardwareDetection', err)
+      }
+    }
   } finally {
     if (epoch === warmupEpoch) {
       laneAInFlight = false
@@ -1289,9 +1284,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
       const { aiSkillApiReconciler } =
         await import('../runtime-services/system/ai-skill-reconciler')
       const { aiSkillApiService } = await import('../runtime-services/ai-skill-api-service')
-      const initialEnabled = Boolean(
-        orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false
-      )
+      const initialEnabled = Boolean(orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false)
       await aiSkillApiReconciler.initialize(initialEnabled)
 
       if (!aiSkillApiHooksRegistered) {
@@ -1320,9 +1313,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
         })
       }
 
-      const latestEnabled = Boolean(
-        orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false
-      )
+      const latestEnabled = Boolean(orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false)
       if (latestEnabled !== initialEnabled) {
         await aiSkillApiReconciler.setDesired(latestEnabled)
       }
@@ -1447,7 +1438,7 @@ export function resumeLocalStackWarmup(): Promise<void> {
         epoch === warmupEpoch &&
         myLaneBEpoch === laneBEpoch &&
         !laneAInFlight &&
-        backgroundWarmupState !== 'aborted' &&
+        (backgroundWarmupState as BackgroundWarmupState) !== 'aborted' &&
         !isQuittingForRegionSwitch() &&
         rebuildInFlightCount === 0
       ) {

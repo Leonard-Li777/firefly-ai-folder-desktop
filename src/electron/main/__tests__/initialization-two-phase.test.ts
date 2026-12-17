@@ -151,42 +151,53 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('@firefly/shared', () => ({
-  logger: mocks.logger,
-  LogCategory: {
-    MAIN: 'MAIN',
-    SYSTEM: 'SYSTEM',
-    AI_SERVICE: 'AI_SERVICE',
-    ANALYSIS_QUEUE: 'ANALYSIS_QUEUE',
-    SETTING: 'SETTING',
-    CONFIG: 'CONFIG',
-    STARTUP: 'STARTUP'
-  },
-  ErrorNormalizer: {
-    normalize: vi.fn((err: any, fallbackCode?: string) => ({
-      code: err?.code || fallbackCode || 'UNKNOWN_ERROR',
-      message: err?.message || String(err)
-    }))
-  },
-  shouldSkipAIServiceInTest: () => mocks.skipAIServiceInTest,
-  ResourceLocator: {
-    getBaseResourceDir: vi.fn(() => os.tmpdir())
+vi.mock('@firefly/shared', async importOriginal => {
+  const actual = await importOriginal<Record<string, any>>()
+  return {
+    ...actual,
+    logger: mocks.logger,
+    LogCategory: {
+      ...(actual.LogCategory ?? {}),
+      MAIN: 'MAIN',
+      SYSTEM: 'SYSTEM',
+      AI_SERVICE: 'AI_SERVICE',
+      ANALYSIS_QUEUE: 'ANALYSIS_QUEUE',
+      SETTING: 'SETTING',
+      CONFIG: 'CONFIG',
+      STARTUP: 'STARTUP'
+    },
+    ErrorNormalizer: {
+      normalize: vi.fn((err: any, fallbackCode?: string) => ({
+        code: err?.code || fallbackCode || 'UNKNOWN_ERROR',
+        message: err?.message || String(err)
+      }))
+    },
+    shouldSkipAIServiceInTest: () => mocks.skipAIServiceInTest,
+    ResourceLocator: {
+      getBaseResourceDir: vi.fn(() => os.tmpdir())
+    }
   }
-}))
+})
 
-vi.mock('@firefly/types', () => ({
-  AIErrorType: {
-    UNKNOWN_ERROR: 'UNKNOWN_ERROR',
-    SERVER_START_FAILED: 'SERVER_START_FAILED',
-    ENGINE_NOT_FOUND: 'ENGINE_NOT_FOUND',
-    MODEL_NOT_FOUND: 'MODEL_NOT_FOUND'
-  },
-  UserTier: {
-    FREE: 'FREE',
-    PRO: 'PRO',
-    VIP: 'VIP'
+vi.mock('@firefly/types', async importOriginal => {
+  const actual = await importOriginal<Record<string, any>>()
+  return {
+    ...actual,
+    AIErrorType: {
+      ...(actual.AIErrorType ?? {}),
+      UNKNOWN_ERROR: 'UNKNOWN_ERROR',
+      SERVER_START_FAILED: 'SERVER_START_FAILED',
+      ENGINE_NOT_FOUND: 'ENGINE_NOT_FOUND',
+      MODEL_NOT_FOUND: 'MODEL_NOT_FOUND'
+    },
+    UserTier: {
+      ...(actual.UserTier ?? {}),
+      FREE: 'FREE',
+      PRO: 'PRO',
+      VIP: 'VIP'
+    }
   }
-}))
+})
 
 vi.mock('@firefly/server', () => ({
   cloudAnalysisService: {
@@ -502,6 +513,11 @@ vi.mock('../ipc-handlers/region', () => ({
   }
 }))
 
+vi.mock('../utils', () => ({
+  clearEnrichCache: vi.fn(),
+  enrichAIStatus: vi.fn(async (info: any) => info)
+}))
+
 import {
   initializeFullServices,
   getBackgroundWarmupPromise,
@@ -540,25 +556,25 @@ describe('initializeFullServices 两阶段解耦与后台双泳道预热', () =>
     mocks.configValues.IS_FIRST_RUN = true
     mocks.configValues.ENABLE_AI_SKILL_API = false
 
-    mocks.startDatabaseRuntimeWatchers.mockImplementation(async () => {})
-    mocks.reconcileOnStartup.mockImplementation(async () => {})
-    mocks.autoUpdateInitialize.mockImplementation(() => {})
-    mocks.userTierInitialize.mockImplementation(async () => {})
-    mocks.checkLicenseStatus.mockImplementation(async () => ({ status: 'AUTHORIZED' }))
-    mocks.cloudInitialize.mockImplementation(async () => {})
-    mocks.ffmpegInitialize.mockImplementation(async () => {})
-    mocks.engineEnsureMode.mockImplementation(async () => ({ ok: true }))
-    mocks.migrateModels.mockImplementation(async () => {})
-    mocks.llamaInitialize.mockImplementation(async () => {})
-    mocks.omniStart.mockImplementation(async () => {})
-    mocks.omniStop.mockImplementation(async () => {})
-    mocks.coreEngineInitialize.mockImplementation(async () => {})
-    mocks.queueInitialize.mockImplementation(async () => {})
-    mocks.queueRequeueIncompleteVideos.mockImplementation(async () => {})
-    mocks.fileWatcherInitialize.mockImplementation(async () => {
+    mocks.startDatabaseRuntimeWatchers.mockReset().mockImplementation(async () => {})
+    mocks.reconcileOnStartup.mockReset().mockImplementation(async () => {})
+    mocks.autoUpdateInitialize.mockReset().mockImplementation(() => {})
+    mocks.userTierInitialize.mockReset().mockImplementation(async () => {})
+    mocks.checkLicenseStatus.mockReset().mockImplementation(async () => ({ status: 'AUTHORIZED' }))
+    mocks.cloudInitialize.mockReset().mockImplementation(async () => {})
+    mocks.ffmpegInitialize.mockReset().mockImplementation(async () => {})
+    mocks.engineEnsureMode.mockReset().mockImplementation(async () => ({ ok: true }))
+    mocks.migrateModels.mockReset().mockImplementation(async () => {})
+    mocks.llamaInitialize.mockReset().mockImplementation(async () => {})
+    mocks.omniStart.mockReset().mockImplementation(async () => {})
+    mocks.omniStop.mockReset().mockImplementation(async () => {})
+    mocks.coreEngineInitialize.mockReset().mockImplementation(async () => {})
+    mocks.queueInitialize.mockReset().mockImplementation(async () => {})
+    mocks.queueRequeueIncompleteVideos.mockReset().mockImplementation(async () => {})
+    mocks.fileWatcherInitialize.mockReset().mockImplementation(async () => {
       mocks.fileWatcherReady = true
     })
-    mocks.aiSkillInitialize.mockImplementation(async () => {})
+    mocks.aiSkillInitialize.mockReset().mockImplementation(async () => {})
     mocks.broadcastRegionState.mockImplementation(() => {
       mocks.broadcastStatesDuringCall.push({
         phase: mocks.deferredStartupPhase,
@@ -712,16 +728,20 @@ describe('initializeFullServices 两阶段解耦与后台双泳道预热', () =>
 
   it('AC-4: 切区退出短路防僵尸（含 omniService.start 返回后二次检查 stop()），state 锁定 aborted 不被晚归覆写', async () => {
     const laneADeferred = createDeferred<void>()
+    const omniStarted = createDeferred<void>()
     const omniDeferred = createDeferred<void>()
     mocks.userTierInitialize.mockImplementation(() => laneADeferred.promise)
-    mocks.omniStart.mockImplementation(() => omniDeferred.promise)
+    mocks.omniStart.mockImplementation(() => {
+      omniStarted.resolve()
+      return omniDeferred.promise
+    })
 
     await initializeFullServices()
     const warmupPromise = getBackgroundWarmupPromise()
     expect(warmupPromise).not.toBeNull()
 
-    // 让 Lane B 阻塞在 omniService.start()
-    await Promise.resolve()
+    // 等待 Lane B 真实进入 omniService.start() 后触发切区退出
+    await omniStarted.promise
     mocks.quittingForRegionSwitch = true
     omniDeferred.resolve()
 
@@ -797,7 +817,8 @@ describe('initializeFullServices 两阶段解耦与后台双泳道预热', () =>
     expect(getBackgroundWarmupStatus().state).toBe('running')
     await resumePromise
 
-    expect(getBackgroundWarmupStatus().state).toBe('completed')
+    // 此时首轮 Lane A 仍在云端注册挂起中，state 保持 running 不提前覆写为 completed
+    expect(getBackgroundWarmupStatus().state).toBe('running')
     expect(mocks.omniStart).toHaveBeenCalledTimes(1)
     expect(mocks.fileWatcherInitialize).toHaveBeenCalledTimes(1)
     expect(mocks.fileWatcherReady).toBe(true)
@@ -806,10 +827,11 @@ describe('initializeFullServices 两阶段解耦与后台双泳道预热', () =>
     expect(mocks.userTierInitialize).toHaveBeenCalledTimes(1)
     expect(mocks.checkLicenseStatus).toHaveBeenCalledTimes(1)
 
-    // 推进 15s 让首轮 Lane A 结束并触发唯一的 full:done
+    // 推进 15s 让首轮 Lane A 结束并触发唯一的 full:done，随后收口为 completed
     await vi.advanceTimersByTimeAsync(15_000)
     await initialWarmup
 
+    expect(getBackgroundWarmupStatus().state).toBe('completed')
     const fullDoneCalls = mocks.mark.mock.calls.filter(c => c[0] === 'full:done')
     expect(fullDoneCalls).toHaveLength(1)
     expect(getBackgroundWarmupStatus().failedSteps).toEqual(['cloudAnalysisService.initialize'])
