@@ -5,6 +5,7 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { VirtualDirectory } from '@firefly/types'
 import { Input } from '../../../ui/input'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
 
 interface OrganizeToolbarProps {
   currentVDir: VirtualDirectory | null
@@ -314,17 +315,26 @@ export const OrganizeToolbar: React.FC<OrganizeToolbarProps> = ({
           </Button>
         )}
         {isDone && organizeMode !== 'incremental-organize' && (
-          <Button
-            size="sm"
-            onClick={onSave}
-            title={t('保存虚拟目录')}
-            className="group relative overflow-hidden rounded-xl text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-4 py-2 shadow-[0_0_20px_rgba(59,130,246,0.65)] dark:shadow-[0_0_25px_rgba(59,130,246,0.8)] transition-all duration-300 active:scale-95 shrink-0 max-w-[160px]"
+          <PersistentTooltip
+            id="organize_save_virtual_dir_hint"
+            content={t('满意可以保存为虚拟目录')}
+            position="bottom"
+            delay={600}
+            duration={0}
+            dismissOnTriggerClick
           >
-            {/* 划过光线动画层 */}
-            <span className="btn-shimmer-effect" />
-            <MaterialIcon icon="save" className="text-sm relative z-10 shrink-0" />
-            <span className="relative z-10 truncate">{t('保存虚拟目录')}</span>
-          </Button>
+            <Button
+              size="sm"
+              onClick={onSave}
+              title={t('保存虚拟目录')}
+              className="group relative overflow-hidden rounded-xl text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-4 py-2 shadow-[0_0_20px_rgba(59,130,246,0.65)] dark:shadow-[0_0_25px_rgba(59,130,246,0.8)] transition-all duration-300 active:scale-95 shrink-0 max-w-[160px]"
+            >
+              {/* 划过光线动画层 */}
+              <span className="btn-shimmer-effect" />
+              <MaterialIcon icon="save" className="text-sm relative z-10 shrink-0" />
+              <span className="relative z-10 truncate">{t('保存虚拟目录')}</span>
+            </Button>
+          </PersistentTooltip>
         )}
       </div>
     </div>

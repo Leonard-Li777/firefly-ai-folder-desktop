@@ -21,6 +21,8 @@ export interface Step {
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'
   /** 可选：点击步骤胶囊本身时是否同步持久化关闭提示 */
   tooltipDismissOnTriggerClick?: boolean
+  /** 可选：短促高亮脉冲（用于首次自动跳转后的导航锚定） */
+  highlighted?: boolean
 }
 
 export type StepperDisplayMode = 'full' | 'no-badge' | 'text-only'
@@ -237,8 +239,12 @@ export const Stepper: React.FC<StepperProps> = ({
             // 待进行：透明底 + 灰色文字，hover 时轻亮
             'text-muted-foreground',
             'hover:bg-accent/70 hover:text-accent-foreground'
+          ],
+          step.highlighted && [
+            'ring-2 ring-primary/70 ring-offset-1 ring-offset-background animate-pulse'
           ]
         )}
+        data-highlighted={step.highlighted ? 'true' : undefined}
       >
         {/* ─── 橙色计数 Badge（右上角绝对定位） ─── */}
         {showBadge && (

@@ -5,6 +5,45 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { useViewVisible } from '../../lib/view-visibility'
 import { t } from '@app/languages'
 
+const tooltipDismissListeners = new Map<string, Set<() => void>>()
+
+/** 判断指定 ID 的持久提示是否已持久化关闭 */
+export function isTooltipDismissed(id: string): boolean {
+  try {
+    return localStorage.getItem(`tooltip_dismissed_${id}`) === 'true'
+  } catch {
+    return false
+  }
+}
+
+/** 持久化关闭指定 ID 的提示，并同步通知同窗口内所有已挂载的同 ID 实例 */
+export function dismissTooltipPermanently(id: string): void {
+  try {
+    localStorage.setItem(`tooltip_dismissed_${id}`, 'true')
+  } catch {
+    // 忽略受限存储环境异常
+  }
+  const listeners = tooltipDismissListeners.get(id)
+  if (listeners) {
+    listeners.forEach(fn => fn())
+  }
+}
+
+function subscribeTooltipDismiss(id: string, listener: () => void): () => void {
+  let set = tooltipDismissListeners.get(id)
+  if (!set) {
+    set = new Set()
+    tooltipDismissListeners.set(id, set)
+  }
+  set.add(listener)
+  return () => {
+    set?.delete(listener)
+    if (set && set.size === 0) {
+      tooltipDismissListeners.delete(id)
+    }
+  }
+}
+
 interface PersistentTooltipProps {
   id: string // 用于 localStorage 的 key
   content: string
@@ -52,6 +91,10 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
   // 监听元素是否进入视口
   useEffect(() => {
     if (!triggerRef.current) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsIntersecting(triggerRef.current.isConnected)
+      return
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -68,9 +111,17 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
     return () => observer.disconnect()
   }, [])
 
+  // 订阅同窗口跨实例的持久关闭事件（解决 KeepAlive / 多入口共享同 id 不同步问题）
+  useEffect(() => {
+    return subscribeTooltipDismiss(id, () => {
+      setIsDismissed(true)
+      setShow(false)
+    })
+  }, [id])
+
   useEffect(() => {
     setIsClient(true)
-    const dismissed = localStorage.getItem(`tooltip_dismissed_${id}`) === 'true'
+    const dismissed = isTooltipDismissed(id)
     setIsDismissed(dismissed)
 
     // 只有当未被关闭、外部及所属 KeepAlive 视图均可见、且元素在视口中时，才开始计时显示
@@ -147,20 +198,21 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
       window.addEventListener('scroll', updatePosition, true)
 
       // 额外监听布局变化
-      const observer = new ResizeObserver(updatePosition)
-      observer.observe(triggerRef.current)
+      const observer =
+        typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null
+      observer?.observe(triggerRef.current)
 
       return () => {
         window.removeEventListener('resize', updatePosition)
         window.removeEventListener('scroll', updatePosition, true)
-        observer.disconnect()
+        observer?.disconnect()
       }
     }
     return undefined
   }, [show, isIntersecting, isPersistent, isViewVisible, location.pathname])
 
   const dismissPermanently = () => {
-    localStorage.setItem(`tooltip_dismissed_${id}`, 'true')
+    dismissTooltipPermanently(id)
     setIsDismissed(true)
     setShow(false)
     onClose?.()

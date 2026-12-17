@@ -31,6 +31,7 @@ import { LayoutActionSlot, LayoutSwitcherButtons, PAGE_IDS, PageId } from './lay
 import NewsTicker from './header/NewsTicker'
 import { subscribeSharedTicker } from './header/header-clock'
 import { getDevBuildLabel } from '../common/footer-display-helpers'
+import { markFirstAnalyzedAutoJumpDone } from '../../hooks/useFirstAnalyzedAutoJump'
 
 interface DirectoryHeaderProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
@@ -71,6 +72,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
     const hasNewFiles = useAnalyzedDirectoryStore(s => s.hasNewFiles)
     const setHasNewFiles = useAnalyzedDirectoryStore(s => s.setHasNewFiles)
     const newFilesCount = useAnalyzedDirectoryStore(s => s.newFilesCount)
+    const highlightAnalyzedStep = useAnalyzedDirectoryStore(s => s.highlightAnalyzedStep)
     const computed_limits = useTierStore(s => s.computed_limits)
     const [licenseType, setLicenseType] = useState<string | null>(null)
 
@@ -271,7 +273,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
         badgeCount: hasNewFiles ? newFilesCount : 0,
         tooltipId: 'header_analyzed_badge_hint',
         tooltipContent: t('有新分析完成的文件，点击「已分析」查看'),
-        tooltipDismissOnTriggerClick: true
+        tooltipDismissOnTriggerClick: true,
+        highlighted: highlightAnalyzedStep
       },
       { key: 'organize', label: t('整理'), path: '/organize', icon: 'auto_fix_high' },
       {
@@ -1227,6 +1230,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 availableWidth={stepperAvailableWidth}
                 onStepClick={path => {
                   if (path === '/analyzed-directory') {
+                    markFirstAnalyzedAutoJumpDone()
                     if (hasNewFiles) {
                       localStorage.setItem('tooltip_dismissed_header_analyzed_badge_hint', 'true')
                     }
