@@ -2,15 +2,15 @@
   "nextVersion": {
     "version": "4.2.0",
     "releaseNotes": [
-      "[Newly launched audio and video enhancement] Added new audio and video in-depth understanding and enhancement mode, supports bottom quick switching and free migration of model directories, making audio and video content search more accurate",
-      "[Video Analysis Duration Unlocked] Remove the 300-second video analysis limit of the free version, and long videos can also fully generate screen timeline labels and multi-language content summaries",
-      "[Professional design material support] Added professional design material identification and extremely fast thumbnail preview, supporting separate opening and custom organization strategies by working directory",
-      "[Comprehensive acceleration of startup and analysis] Reconstruct the cold start process to realize the main interface opening in seconds, and optimize the experience of batch analysis of large folders, loading of large images, and priority analysis of the current directory",
-      "[Organization and guidance experience upgrade] The organization mode page highlights \"Identity Blueprint\" and \"Smart Clustering\", automatically jumps after the first analysis and supports exporting virtual directories at any time.",
-      "[Optimization of login and benefit redemption] Mainland China version login has been upgraded to a clear three-step guide and the official account QR code has been enlarged, and a new entrance for redeeming discount codes and invitation codes has been added.",
-      "[Intelligent configuration adaptation and anti-stuttering] Automatically adapts and analyzes time consumption based on computer performance, provides vernacular prompts when low-end devices run slowly, and automatically and safely rolls back if the graphics card accelerates abnormally",
-      "[Accurate reinforcement of naming and tags] Comprehensively standardize intelligent naming extensions to prevent duplication and accidental coverage, and optimize Chinese and English tag cleaning, hierarchical classification, and photo location identification.",
-      "[Stable update and multi-language improvement] The installation update adds an alternate download source and integrity check and supports Microsoft App Store distribution, fixes hibernation and status false alarms, and calibrates 10 language translations"
+      "[Audio and video enhancement is launched] Brand-new in-depth understanding of native audio and video and joint search of audio and video, supporting one-click switching at the bottom and free migration of model directories, making it more accurate and faster to find video clips",
+      "[Free user benefits] Unlock basic analysis of videos up to 3 hours long, and easily generate screen timeline labels and multi-language summaries for movies, online classes, and screen recordings",
+      "[Designer efficiency upgrade] Newly added professional design material identification and extremely fast thumbnail preview, massive design drafts can be seen at a glance, and support flexible opening and sorting by directory",
+      "[Start in seconds after opening] Fully optimize the startup and analysis experience, the main interface opens in seconds without waiting, batch analysis of large folders, loading of large images and priority processing of the current directory are smoother",
+      "[It’s easier to get started with organization] The organization mode page highlights the recommendations of “Identity Blueprint” and “Intelligent Clustering”. The first analysis will automatically jump after completion. The virtual directory can be exported at any time.",
+      "[Login and Welfare Code Upgrade] Mainland China version login has been streamlined into a clear three-step guide and the public account QR code has been enlarged. Welfare code and invitation code redemption have been added, and members and Yinghuo can receive their accounts in seconds.",
+      "[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give a thoughtful reminder. If the graphics card accelerates abnormally, it will automatically fall back safely.",
+      "[Intelligent naming and labeling are more reliable] Completely standardize file suffixes to prevent duplication and accidental overwriting of your custom names, optimize Chinese and English label cleaning, hierarchical classification and photo location identification",
+      "[Downloading is more stable, multiple languages ​​and more comprehensive] The installation update adds an alternative download source and integrity check and supports the Microsoft App Store, fixes dormant state false alarms, and fully calibrates translations in 10 languages"
     ],
     "forceUpdate": false
   },
