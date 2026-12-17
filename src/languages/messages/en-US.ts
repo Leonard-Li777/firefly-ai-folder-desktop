@@ -13652,33 +13652,11 @@ export default {
   '38561': 'Send',
   '38563': 'Join',
   '38564': 'Scan to purchase online',
-  '38575':
-    '[Performance Optimization] Startup performance and AI performance are accelerated again',
-  '38576':
-    '[Intelligent Clustering Upgrade] Supports natural language designation of organizing dimensions, one-click AI polishing of directory names, and new files can be automatically classified into existing categories.',
   '38577': 'Bytedance · Doubao',
-  '38578':
-    '[Video timeline label] A new screen timeline label is added to the video preview. Click to go directly to the corresponding clip. The background completion of long videos is more intelligent.',
   '38579': 'Dark Side of the Moon · Kimi',
   '38580': 'Deep Search · DeepSeek',
   '38581': '- High frequency feature tags:',
   '38582': 'You can fine-tune the directory tree',
-  '38583':
-    '[Faster search and tags] Tag clicks and keyword searches appear in seconds, with new Pinyin and tag highlighting plus video clip content search.',
-  '38584':
-    '[Per-directory policy customization] Configure analysis focus and naming rules independently per working directory, with more preset workflows and prompt redaction.',
-  '38585':
-    '[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.',
-  '38586':
-    '[Login and Account Experience] Supports trial first and then login, unifying installation packages at home and abroad. The international version supports quick login, email verification and invitation code redemption.',
-  '38587':
-    '[Document and video preview] Pure text preview resident voice reading toolbar, fix Markdown switching problem, optimize local video and column preview fluency',
-  '38588':
-    '[Improved recognition accuracy] Significantly reduces the misjudgment rate of long documents and novels, upgrades double verification of sensitive content, and fixes problems with smart naming extensions and duplicate names',
-  '38589':
-    '[Comprehensive multi-language improvement] Adapted to Arabic typesetting, real-time language synchronization between the desktop and the local AI engine, and calibration of labels and interface layouts in 10 languages',
-  '38590':
-    '[Security and Stability Enhancement] Added abnormal exit self-check and data maintenance entrance, strengthened offline plug-in import verification and multi-platform store distribution support',
   '38592': 'Total occupancy: approximately {size}',
   '38593': '[Business Attribution]_[Subject name]',
   '38594': '[Work Title]_[Volume Chapter]',
@@ -13705,8 +13683,6 @@ export default {
   '38612': 'Pick a new workflow and replace the current plan',
   '38613': 'Open the wizard to pick a suitable organization plan for this folder',
   '38614': 'Rebind workflow',
-  '38615':
-    '[Interface and Engine Stability] Integrate refreshing engine and status prompt bars, fully optimize error descriptions, and fix AI engine startup issues in older Windows systems.',
   '38616': 'Professional Design Assets Expansion Pack',
   '38617':
     '[You don’t need to install professional software to search and view design drafts] Understand graphic design drafts, original camera images, engineering drawings, 3D models and motion effects materials, search by content and text in seconds, and run smoothly on ordinary computers.',
@@ -14026,6 +14002,16 @@ export default {
     'It is detected that the current network environment is inconsistent with the current version area. You can switch the version above and log in again.',
   '39231':
     'Three complete sets of folder solutions are directly planned for you by the local or cloud large model, and you can compare and select them in one step.',
+  '39235':
+    '[Newly launched audio and video enhancement] Added new audio and video in-depth understanding and enhancement mode, supports bottom quick switching and free migration of model directories, making audio and video content search more accurate',
+  '39236':
+    '[Video Analysis Duration Unlocked] Remove the 300-second video analysis limit of the free version, and long videos can also fully generate screen timeline labels and multi-language content summaries',
+  '39237':
+    '[Professional design material support] Added professional design material identification and extremely fast thumbnail preview, supporting separate opening and custom organization strategies by working directory',
+  '39238':
+    '[Comprehensive acceleration of startup and analysis] Reconstruct the cold start process to realize the main interface opening in seconds, and optimize the experience of batch analysis of large folders, loading of large images, and priority analysis of the current directory',
+  '39239':
+    '[Organization and guidance experience upgrade] The organization mode page highlights "Identity Blueprint" and "Smart Clustering", automatically jumps after the first analysis and supports exporting virtual directories at any time.',
   '39240': 'Internal service error',
   '39241': 'Complete Wedding Planning File',
   '39242':
@@ -14170,6 +14156,8 @@ export default {
   '39375': 'BGM Authorization',
   '39376': '04-Transcript and Show Notes',
   '39377': 'Timeline Subtitles',
+  '39378':
+    '[Optimization of login and benefit redemption] Mainland China version login has been upgraded to a clear three-step guide and the official account QR code has been enlarged, and a new entrance for redeeming discount codes and invitation codes has been added.',
   '39379': '05-Cover Visual',
   '39380': 'Episode Cover',
   '39381': 'Program Main Visual',
@@ -14244,6 +14232,8 @@ export default {
   '39447': 'Seed parameters',
   '39448': '04-Model and Workflow',
   '39449': 'Large model weight',
+  '39450':
+    '[Intelligent configuration adaptation and anti-stuttering] Automatically adapts and analyzes time consumption based on computer performance, provides vernacular prompts when low-end devices run slowly, and automatically and safely rolls back if the graphics card accelerates abnormally',
   '39451': 'Workflow configuration',
   '39452': '05-Selected Works Collection',
   '39453': 'Featured Atlas',
@@ -14265,7 +14255,11 @@ export default {
   '39468': 'Un-mute',
   '39469': 'Mute Volume',
   '39470': 'Volume',
+  '39471':
+    '[Accurate reinforcement of naming and tags] Comprehensively standardize intelligent naming extensions to prevent duplication and accidental coverage, and optimize Chinese and English tag cleaning, hierarchical classification, and photo location identification.',
   '39472': 'Playing in Compatibility Mode',
+  '39473':
+    '[Stable update and multi-language improvement] The installation update adds an alternate download source and integrity check and supports Microsoft App Store distribution, fixes hibernation and status false alarms, and calibrates 10 language translations',
   '39474': 'Fit',
   '39476': 'Smart find files',
   '39477':

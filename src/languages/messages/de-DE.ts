@@ -13945,32 +13945,11 @@ export default {
   '38561': 'Senden',
   '38563': 'Beitreten',
   '38564': 'Scannen zum Online-Kauf',
-  '38575': '[Leistungsoptimierung] Startleistung und KI-Leistung werden nochmals beschleunigt',
-  '38576':
-    '[Intelligentes Clustering-Upgrade] Unterstützt die Bezeichnung von Organisationsdimensionen in natürlicher Sprache, die KI-Bereinigung von Verzeichnisnamen mit einem Klick und neue Dateien können automatisch in bestehende Kategorien klassifiziert werden.',
   '38577': 'Bytedance · Doubao',
-  '38578':
-    '[Video-Timeline-Beschriftung] Der Videovorschau wird eine neue Bildschirm-Timeline-Beschriftung hinzugefügt. Klicken Sie hier, um direkt zum entsprechenden Clip zu gelangen. Die Hintergrundvervollständigung langer Videos ist intelligenter.',
   '38579': 'Dunkle Seite des Mondes · Kimi',
   '38580': 'Tiefensuche · DeepSeek',
   '38581': '- Hochfrequenz-Feature-Tags:',
   '38582': 'Sie können den Verzeichnisbaum feinabstimmen',
-  '38583':
-    '[Suche und Tags beschleunigen] Klicken Sie auf Tags und Stichwortsuchen, um sie in Sekundenschnelle anzuzeigen, mit neuer Pinyin- und Tag-Hervorhebung und Unterstützung für das Abrufen von Videoclip-Inhalten.',
-  '38584':
-    '[Individuelle Verzeichnisrichtlinien] Unabhängige Konfiguration von Analysefokus und Benennungsregeln pro Arbeitsverzeichnis sowie weitere vorgefertigte Workflows und Prompt-Anonymisierung.',
-  '38585':
-    '[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.',
-  '38586':
-    '[Anmelde- und Kontoerfahrung] Unterstützt zuerst die Testversion und dann die Anmeldung, wodurch Installationspakete im In- und Ausland vereinheitlicht werden. Die internationale Version unterstützt Schnellanmeldung, E-Mail-Verifizierung und Einlösung von Einladungscodes.',
-  '38587':
-    '[Dokument- und Videovorschau] Residente Sprachlese-Symbolleiste für reine Textvorschau, Behebung des Markdown-Umschaltproblems, Optimierung der lokalen Video- und Spaltenvorschau-Flüssigkeit',
-  '38588':
-    '[Verbesserte Erkennungsgenauigkeit] Reduziert die Fehleinschätzungsrate langer Dokumente und Romane erheblich, verbessert die doppelte Überprüfung vertraulicher Inhalte und behebt Probleme mit intelligenten Namenserweiterungen und doppelten Namen',
-  '38589':
-    '[Umfassende Mehrsprachenverbesserung] Angepasst an arabischen Schriftsatz, Echtzeit-Sprachsynchronisierung zwischen dem Desktop und der lokalen KI-Engine sowie Kalibrierung von Beschriftungen und Schnittstellenlayouts in 10 Sprachen',
-  '38590':
-    '[Sicherheits- und Stabilitätsverbesserung] Hinzugefügt: Selbstprüfung bei abnormalem Beenden und Datenverwaltungseingang, verbesserte Offline-Plug-in-Importüberprüfung und Unterstützung für die Verteilung von Geschäften auf mehreren Plattformen',
   '38592': 'Gesamtbelegung: ungefähr {size}',
   '38593': '[Geschäftszuordnung]_[Betreff]',
   '38594': '[Werktitel]_[Bandkapitel]',
@@ -13998,8 +13977,6 @@ export default {
   '38612': 'Neuen Workflow wählen und den aktuellen Plan ersetzen',
   '38613': 'Assistent öffnen, um einen passenden Sortierplan für diesen Ordner zu wählen',
   '38614': 'Workflow erneut binden',
-  '38615':
-    '[Schnittstellen- und Engine-Stabilität] Integrieren Sie aktualisierte Engine- und Status-Eingabeaufforderungsleisten, optimieren Sie Fehlerbeschreibungen vollständig und beheben Sie Startprobleme der KI-Engine in älteren Windows-Systemen.',
   '38616': 'Erweiterungspaket für professionelle Design-Assets',
   '38617':
     '[Sie müssen keine professionelle Software installieren, um Designentwürfe zu suchen und anzuzeigen.] Verstehen Sie Grafikdesignentwürfe, Originalkamerabilder, Konstruktionszeichnungen, 3D-Modelle und Bewegungseffektmaterialien, suchen Sie in Sekundenschnelle nach Inhalten und Text und laufen Sie reibungslos auf normalen Computern.',
@@ -14341,6 +14318,16 @@ export default {
     'Es wurde festgestellt, dass die aktuelle Netzwerkumgebung nicht mit dem aktuellen Versionsbereich übereinstimmt. Sie können oben die Version wechseln und sich erneut anmelden.',
   '39231':
     'Drei komplette Sets an Ordnerlösungen werden direkt vom lokalen oder Cloud-Großmodell für Sie geplant und können in einem Schritt verglichen und ausgewählt werden.',
+  '39235':
+    '[Neu eingeführte Audio- und Videoverbesserung] Neuer Audio- und Video-Vertiefungs- und Verbesserungsmodus hinzugefügt, unterstützt den schnellen Wechsel von unten und die kostenlose Migration von Modellverzeichnissen, wodurch die Suche nach Audio- und Videoinhalten genauer wird',
+  '39236':
+    '[Videoanalysedauer freigeschaltet] Entfernen Sie das 300-Sekunden-Videoanalyselimit der kostenlosen Version, und lange Videos können auch vollständig Bildschirm-Timeline-Beschriftungen und mehrsprachige Inhaltszusammenfassungen generieren',
+  '39237':
+    '[Unterstützung für professionelles Designmaterial] Professionelle Identifizierung von Designmaterial und extrem schnelle Vorschau von Miniaturansichten hinzugefügt, wodurch separate Öffnungs- und benutzerdefinierte Organisationsstrategien nach Arbeitsverzeichnis unterstützt werden',
+  '39238':
+    '[Umfassende Beschleunigung von Start und Analyse] Rekonstruieren Sie den Kaltstartprozess, um das Öffnen der Hauptschnittstelle in Sekundenschnelle zu realisieren und das Erlebnis der Stapelanalyse großer Ordner, des Ladens großer Bilder und der Prioritätsanalyse des aktuellen Verzeichnisses zu optimieren',
+  '39239':
+    '[Upgrade der Organisations- und Führungserfahrung] Die Organisationsmodusseite hebt „Identity Blueprint“ und „Smart Clustering“ hervor, springt automatisch nach der ersten Analyse und unterstützt jederzeit den Export virtueller Verzeichnisse.',
   '39240': 'Interner Dienstfehler',
   '39241': 'Vollständige Unterlagen zur Hochzeitsplanung',
   '39242':
@@ -14485,6 +14472,8 @@ export default {
   '39375': 'BGM-Lizenzierung',
   '39376': '04 – Transkription und Shownotes',
   '39377': 'Untertitel der Zeitleiste',
+  '39378':
+    '[Optimierung der Anmeldung und Einlösung von Vorteilen] Die Anmeldung in der Version für Festlandchina wurde auf eine klare dreistufige Anleitung aktualisiert, der offizielle QR-Code des Kontos wurde vergrößert und ein neuer Eingang zum Einlösen von Rabattcodes und Einladungscodes wurde hinzugefügt.',
   '39379': '05 – Titelbild',
   '39380': 'Cover der Einzelepisode',
   '39381': 'Hauptmotiv der Sendung',
@@ -14559,6 +14548,8 @@ export default {
   '39447': 'Saatparameter',
   '39448': '04-Modell und Workflow',
   '39449': 'Großes Modellgewicht',
+  '39450':
+    '[Intelligente Konfigurationsanpassung und Anti-Stuttering] Passt den Zeitverbrauch automatisch an die Computerleistung an und analysiert ihn, gibt volkssprachliche Hinweise, wenn Low-End-Geräte langsam laufen, und führt automatisch und sicher einen Rollback durch, wenn die Grafikkarte ungewöhnlich beschleunigt',
   '39451': 'Workflow-Konfiguration',
   '39452': '05-Sammlung Ausgewählter Werke',
   '39453': 'Vorgestellter Atlas',
@@ -14582,7 +14573,11 @@ export default {
   '39468': 'Stummschaltung aufheben',
   '39469': 'Stumme',
   '39470': 'Lautstärke',
+  '39471':
+    '[Präzise Verstärkung von Benennungen und Tags] Umfassende Standardisierung intelligenter Benennungserweiterungen, um Duplikate und versehentliche Abdeckungen zu verhindern und die Bereinigung chinesischer und englischer Tags, die hierarchische Klassifizierung und die Identifizierung von Fotostandorten zu optimieren.',
   '39472': 'Wiedergabe im Kompatibilitätsmodus',
+  '39473':
+    '[Stabiles Update und mehrsprachige Verbesserung] Das Installationsupdate fügt eine alternative Downloadquelle und Integritätsprüfung hinzu und unterstützt die Microsoft App Store-Verteilung, behebt Ruhezustands- und Status-Fehlalarme und kalibriert 10 Sprachübersetzungen',
   '39474': 'Übereinstimmungsgrad',
   '39476': 'Intelligentes Suchen von Dateien',
   '39477':

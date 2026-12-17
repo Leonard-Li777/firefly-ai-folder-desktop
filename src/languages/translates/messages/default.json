@@ -901,30 +901,6 @@
       "ru-RU": "8a80b445"
     }
   },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
-    }
-  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -1303,6 +1279,30 @@
       "ru-RU": "26362a58"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
     "es-ES": "Procesando, espere a que se complete la tarea actual",
@@ -1568,30 +1568,6 @@
       "ko-KR": "8993870b",
       "pt-PT": "0d22e77d",
       "ru-RU": "342745fa"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -2278,6 +2254,30 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
+    }
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "未找到可用的嵌入模型文件，请在模型管理中检查或下载": {

@@ -13956,33 +13956,11 @@ export default {
   '38561': 'Envoyer',
   '38563': 'Rejoindre',
   '38564': 'Scanner pour acheter en ligne',
-  '38575':
-    "[Optimisation des performances] Les performances de démarrage et les performances de l'IA sont à nouveau accélérées",
-  '38576':
-    "[Mise à niveau intelligente du clustering] Prend en charge la désignation en langage naturel des dimensions d'organisation, le polissage IA en un clic des noms de répertoires et les nouveaux fichiers peuvent être automatiquement classés dans les catégories existantes.",
   '38577': 'Bytedance · Doubao',
-  '38578':
-    "[Étiquette de chronologie vidéo] Une nouvelle étiquette de chronologie d'écran est ajoutée à l'aperçu vidéo. Cliquez pour accéder directement au clip correspondant. La réalisation en arrière-plan des longues vidéos est plus intelligente.",
   '38579': 'La face cachée de la Lune · Kimi',
   '38580': 'Recherche approfondie · DeepSeek',
   '38581': '- Balises de fonctionnalités haute fréquence :',
   '38582': "Vous pouvez affiner l'arborescence des répertoires",
-  '38583':
-    '[Accélérer la recherche et les balises] Cliquez sur les balises et les recherches par mots clés pour les afficher en quelques secondes, avec une nouvelle mise en évidence du pinyin et des balises, et la prise en charge de la récupération du contenu des clips vidéo.',
-  '38584':
-    "[Personnalisation indépendante des politiques de répertoire] Configurez le focus d'analyse et les règles de nommage par répertoire de travail, avec davantage de flux prédéfinis et le masquage des données sensibles dans les prompts.",
-  '38585':
-    "[Téléchargements extrêmement rapides et mises à jour à chaud] L'installation, les mises à jour et les mises à niveau du moteur de plug-in sont multithread pour accélérer les téléchargements. La barre inférieure indique une progression permanente de la mise à jour et prend en charge les mises à jour silencieuses du moteur en arrière-plan.",
-  '38586':
-    "[Expérience de connexion et de compte] Prend en charge l'essai d'abord, puis la connexion, unifiant les packages d'installation dans le pays et à l'étranger. La version internationale prend en charge la connexion rapide, la vérification des e-mails et l'utilisation du code d'invitation.",
-  '38587':
-    "[Aperçu des documents et des vidéos] Barre d'outils de lecture vocale résidente d'aperçu de texte pur, résolution du problème de commutation Markdown, optimisation de la fluidité de l'aperçu des vidéos et des colonnes locales",
-  '38588':
-    "[Précision de reconnaissance améliorée] Réduit considérablement le taux d'erreur de jugement des documents longs et des romans, améliore la double vérification du contenu sensible et corrige les problèmes liés aux extensions de dénomination intelligentes et aux noms en double.",
-  '38589':
-    "[Amélioration multilingue complète] Adapté à la composition arabe, à la synchronisation linguistique en temps réel entre le bureau et le moteur d'IA local, et à l'étalonnage des étiquettes et des dispositions d'interface en 10 langues",
-  '38590':
-    "[Amélioration de la sécurité et de la stabilité] Ajout d'un auto-contrôle de sortie anormale et d'une entrée de maintenance des données, vérification renforcée de l'importation de plug-ins hors ligne et prise en charge de la distribution de magasins multiplateformes",
   '38592': 'Occupation totale: environ {size}',
   '38593': '[Attribution commerciale]_[Nom du sujet]',
   '38594': "[Titre de l'ouvrage]_[Chapitre du volume]",
@@ -14010,8 +13988,6 @@ export default {
   '38612': 'Choisir un nouveau flux de travail et remplacer le plan actuel',
   '38613': 'Ouvrir l’assistant pour choisir un plan d’organisation adapté à ce dossier',
   '38614': 'Relier à nouveau le flux de travail',
-  '38615':
-    "[Stabilité de l'interface et du moteur] Intégrez l'actualisation du moteur et des barres d'invite d'état, optimisez entièrement les descriptions d'erreurs et corrigez les problèmes de démarrage du moteur AI dans les anciens systèmes Windows.",
   '38616': "Pack d'extension des ressources de conception professionnelle",
   '38617':
     "[Vous n'avez pas besoin d'installer un logiciel professionnel pour rechercher et afficher les brouillons de conception] Comprenez les brouillons de conception graphique, les images originales de la caméra, les dessins techniques, les modèles 3D et les matériaux à effets de mouvement, recherchez par contenu et texte en quelques secondes et fonctionnez sans problème sur des ordinateurs ordinaires.",
@@ -14349,6 +14325,16 @@ export default {
     "Il est détecté que l'environnement réseau actuel est incohérent avec la zone de version actuelle. Vous pouvez changer la version ci-dessus et vous reconnecter.",
   '39231':
     'Trois ensembles complets de solutions de dossiers sont directement planifiés pour vous par le grand modèle local ou cloud, et vous pouvez les comparer et les sélectionner en une seule étape.',
+  '39235':
+    "[Amélioration audio et vidéo nouvellement lancée] Ajout d'un nouveau mode de compréhension et d'amélioration audio et vidéo approfondi, prend en charge la commutation rapide par le bas et la migration gratuite des répertoires de modèles, rendant la recherche de contenu audio et vidéo plus précise",
+  '39236':
+    "[Durée de l'analyse vidéo déverrouillée] Supprimez la limite d'analyse vidéo de 300 secondes de la version gratuite, et les vidéos longues peuvent également générer entièrement des étiquettes de chronologie d'écran et des résumés de contenu multilingues",
+  '39237':
+    "[Prise en charge des matériaux de conception professionnels] Ajout d'une identification professionnelle des matériaux de conception et d'un aperçu extrêmement rapide des vignettes, prenant en charge des stratégies d'ouverture et d'organisation personnalisées séparées par répertoire de travail.",
+  '39238':
+    "[Accélération complète du démarrage et de l'analyse] Reconstruisez le processus de démarrage à froid pour réaliser l'ouverture de l'interface principale en quelques secondes et optimisez l'expérience d'analyse par lots de dossiers volumineux, de chargement d'images volumineuses et d'analyse prioritaire du répertoire actuel",
+  '39239':
+    '[Mise à niveau de l\'expérience d\'organisation et de guidage] La page du mode d\'organisation met en évidence "Identity Blueprint" et "Smart Clustering", saute automatiquement après la première analyse et prend en charge l\'exportation de répertoires virtuels à tout moment.',
   '39240': 'Anomalie du service interne',
   '39241': 'Dossier complet de planification de mariage',
   '39242':
@@ -14493,6 +14479,8 @@ export default {
   '39375': "Autorisation d'utilisation de la musique de fond",
   '39376': "04 - Transcription et notes d'épisode",
   '39377': 'Sous-titres de la chronologie',
+  '39378':
+    "[Optimisation de la connexion et de l'utilisation des avantages] La connexion à la version Chine continentale a été mise à niveau vers un guide clair en trois étapes et le code QR du compte officiel a été agrandi, et une nouvelle entrée pour utiliser les codes de réduction et les codes d'invitation a été ajoutée.",
   '39379': '05-Visuel de couverture',
   '39380': "Couverture de l'épisode",
   '39381': 'Visuel principal du programme',
@@ -14567,6 +14555,8 @@ export default {
   '39447': 'Paramètres des semences',
   '39448': '04-Modèle et flux de travail',
   '39449': 'Poids du grand modèle',
+  '39450':
+    "[Adaptation intelligente de la configuration et anti-bégaiement] adapte et analyse automatiquement la consommation de temps en fonction des performances de l'ordinateur, fournit des invites vernaculaires lorsque les appareils bas de gamme fonctionnent lentement et revient automatiquement et en toute sécurité si la carte graphique accélère anormalement",
   '39451': 'Configuration du flux de travail',
   '39452': "05-Collection d'œuvres sélectionnées",
   '39453': 'Atlas en vedette',
@@ -14588,7 +14578,11 @@ export default {
   '39468': 'Désactiver le mode silencieux',
   '39469': 'Mute',
   '39470': 'Volume',
+  '39471':
+    "[Renforcement précis des noms et des balises] Standardisez de manière complète les extensions de dénomination intelligentes pour éviter la duplication et la couverture accidentelle, et optimisez le nettoyage des balises chinoises et anglaises, la classification hiérarchique et l'identification de l'emplacement des photos.",
   '39472': 'Lecture en mode de compatibilité',
+  '39473':
+    "[Mise à jour stable et amélioration multilingue] La mise à jour d'installation ajoute une source de téléchargement alternative et un contrôle d'intégrité et prend en charge la distribution Microsoft App Store, corrige les fausses alarmes d'hibernation et d'état et calibre les traductions en 10 langues.",
   '39474': 'Degré de correspondance',
   '39476': 'Recherche intelligente de fichiers',
   '39477':
