@@ -128,7 +128,7 @@ function ensureEngineCtxSyncBound(): void {
         initialSnap?.raw?.status === 'ready' || initialSnap?.raw?.status === 'processing'
       if (initialCtx) {
         llamaServerService?.setContextSize?.(initialCtx, initialRev, initialInstanceId)
-      } else if (initialSnap?.raw && !initialIsServing) {
+      } else if (initialSnap?.raw) {
         llamaServerService?.setContextSize?.(null, initialRev, initialInstanceId)
       }
       if (initialSnap && initialIsServing) {
