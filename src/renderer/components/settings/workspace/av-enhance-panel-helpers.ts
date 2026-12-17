@@ -1,7 +1,10 @@
 import type { ResolvedWeMMConfig, WeMMModuleId, WeMMStageErrorCode } from '@firefly/types'
 import { t } from '@app/languages'
 import type { PluginModuleItem } from '../../../stores/plugin-center-store'
-import type { AvEnhanceModuleId } from '../../../../electron/runtime-services/ai/av-enhance-setup-lock'
+import type {
+  AvEnhanceModuleId,
+  AvEnhanceSetupErrorCode
+} from '../../../../electron/runtime-services/ai/av-enhance-setup-lock'
 
 /** 内部模块 ID 常量（仅用于后端 IPC / 插件通道，严禁渲染至用户界面） */
 export const STAGE2_MODULE_ID: WeMMModuleId = 'wemm-stage2-omni-0.9b'
@@ -183,4 +186,38 @@ export function detectNonWindowsPlatform(platformOverride?: string): boolean {
     if (typeof p === 'string' && p.length > 0) return p.toLowerCase() !== 'win32'
   }
   return false
+}
+
+export function resolveSetupErrorPlainHint(code: AvEnhanceSetupErrorCode | undefined): string {
+  switch (code) {
+    case 'ERR_DISK_SPACE_INSUFFICIENT':
+      return t('磁盘剩余空间不足，请清理存储空间后重试。')
+    case 'ERR_PROXY_AUTH_REQUIRED':
+      return t('当前网络代理需要身份验证，请检查系统代理设置后重试。')
+    case 'ERR_CHECKSUM_MISMATCH':
+      return t('下载文件校验未通过，可能是网络波动或安全软件拦截所致，请点击重试。')
+    case 'ERR_ENGINE_BINARY_MISSING':
+      return t('尚未安装本地计算引擎，请先前往 AI 引擎设置完成安装。')
+    case 'ERR_ENGINE_BUSY':
+      return t('本地计算引擎正在处理其他任务，请稍候再试。')
+    case 'ERR_LOCK_HELD':
+    case 'ERR_LOCK_LOST':
+      return t('另一项组件配置任务正在进行中，请稍候再试。')
+    case 'ERR_PENDING_DELETE_LOCKED':
+      return t('上次卸载的旧文件正等待系统释放，请重启应用后再试。')
+    case 'ERR_UNINSTALL_BUSY':
+      return t('增强组件正在运行中，请先暂停分析任务后再卸载。')
+    case 'ERR_ENGINE_VERSION_TOO_LOW':
+      return t('当前本地计算引擎版本偏低，请先更新应用后再配置。')
+    case 'ERR_CANCELLED':
+      return t('已取消本次组件配置。')
+    case 'ERR_DOWNLOAD_FAILED':
+    case 'ERR_RELEASE_INVALID':
+    case 'ERR_MODELS_DIR_INVALID':
+    case 'ERR_MIGRATION_IN_PROGRESS':
+    case 'ERR_ENGINE_START_FAILED':
+      return t('组件配置未能完成，请检查网络连接或安全软件拦截记录后点击重试。')
+    default:
+      return ''
+  }
 }

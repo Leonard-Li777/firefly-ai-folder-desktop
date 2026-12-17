@@ -401,10 +401,14 @@ export class AvEnhanceSetupService {
 
     let lockHandle: WemmLockHandle | null = null
     try {
+      // 先探测并短期获取 Fencing 锁以快速识别外部活跃锁（返回 ERR_LOCK_HELD）；
+      // 调用 Engine POST /api/models/delete 前必须先释放锁，避免 Engine 侧再次加锁发生跨进程自死锁。
       lockHandle = await this.lockManager.acquire('download')
       if (!lockHandle) {
         return this.failResult(moduleId, 'ERR_LOCK_HELD')
       }
+      await this.lockManager.release(lockHandle)
+      lockHandle = null
 
       const targetSubdir = moduleId === 'av_embed' ? '_wemm/av_embed' : '_wemm/av_video'
       const delRes = await this.engine.deleteWeMMModels(targetSubdir)
@@ -412,6 +416,12 @@ export class AvEnhanceSetupService {
         const code: AvEnhanceSetupErrorCode =
           delRes.status === 409 ? 'ERR_UNINSTALL_BUSY' : 'ERR_DOWNLOAD_FAILED'
         return this.failResult(moduleId, code)
+      }
+
+      // Engine 删除模型并释放锁后，重新持锁清理运行时目录与 DAO 状态
+      lockHandle = await this.lockManager.acquire('download')
+      if (!lockHandle) {
+        return this.failResult(moduleId, 'ERR_LOCK_HELD')
       }
 
       const runtimeDir = this.getRuntimeDir(moduleId)
