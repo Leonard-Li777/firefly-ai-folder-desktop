@@ -6,6 +6,12 @@ import { ErrorBoundary } from '../ErrorBoundary'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { resolvePreviewExtension } from '../../../lib/preview-utils'
+import {
+  hasIgesSurfaceOrSolidEntities,
+  parseIgesCurves,
+  type IgesCurveParseResult
+} from '../../../lib/iges-curve-parser'
+import { IgesWireframeViewport } from './IgesWireframeViewport'
 import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
 import './styles.css'
@@ -83,9 +89,16 @@ const SPECIALIST_RENDERER_LOADERS: Record<string, () => Promise<any>> = {
   oas: () => import('@file-viewer/renderer-eda').then(m => m.edaRenderer),
   oasis: () => import('@file-viewer/renderer-eda').then(m => m.edaRenderer),
 
-  // 数据 / 设计文件 / 电子书
+  // 数据 / 设计文件 / 字体 / 电子书
+  ai: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
   psd: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  ttf: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  otf: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  woff: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  woff2: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
   sqlite: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  sqlite3: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
+  db: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
   parquet: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
   avro: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
   wasm: () => import('@file-viewer/renderer-data').then(m => m.dataRenderer),
@@ -159,6 +172,9 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   const [fileBuffer, setFileBuffer] = useState<ArrayBuffer | null>(null)
   const [loadMode, setLoadMode] = useState<'url' | 'buffer'>('url')
   const [specialistRenderers, setSpecialistRenderers] = useState<any[]>([])
+  const [igesFallback, setIgesFallback] = useState<IgesCurveParseResult | null>(null)
+  const fileBufferRef = useRef<ArrayBuffer | null>(null)
+  const currentExtRef = useRef<string>('')
   const viewerRef = useRef<FileViewerHandle>(null)
   const config = useConfigStore(s => s.config)
   const viewerLocale = useMemo(() => resolveViewerLocale(config?.language), [config?.language])
@@ -170,11 +186,14 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     let isMounted = true
     setIsLoading(true)
     setError(null)
+    setIgesFallback(null)
     setFileUrl(null)
     setFileBuffer(null)
+    fileBufferRef.current = null
     timeRef.current = performance.now()
 
     const ext = resolveFlyfishExtension(fileName, filePath, extension)
+    currentExtRef.current = ext
     const isArchive = ['zip', 'cbz', 'rar', 'cbr', '7z', 'tar', 'gz'].includes(ext)
 
     // 若该格式有缓存的专用渲染器，直接复用；否则先不重置或置空以待异步加载完成后统一提交
@@ -226,10 +245,39 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
             uint8Array.byteOffset + uint8Array.byteLength
           ) as ArrayBuffer
 
+          // 纯曲线/线框 IGES 预判：无任何曲面/实体 DE 时直接走内置 3D 线框视口，
+          // 避免 occt-import-js 无效解析并在控制台抛出 "IGES geometry parsing completed without any renderable meshes."
+          if (ext === 'igs' || ext === 'iges') {
+            try {
+              const text = new TextDecoder('latin1').decode(cleanBuffer)
+              const parsed = parseIgesCurves(text)
+              if (
+                parsed.polylines.length > 0 &&
+                !hasIgesSurfaceOrSolidEntities(parsed.entityCounts)
+              ) {
+                logger.info(
+                  LogCategory.RENDERER,
+                  `[FlyfishPreview] 预判为纯曲线 IGES 文件，直接使用内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
+                )
+                fileBufferRef.current = cleanBuffer
+                setIsLoading(false)
+                setIgesFallback(parsed)
+                return
+              }
+            } catch (precheckErr) {
+              logger.warn(
+                LogCategory.RENDERER,
+                '[FlyfishPreview] IGES 预判解析失败，回退常规 3D 渲染:',
+                precheckErr
+              )
+            }
+          }
+
           // 原子化更新：如果存在专用渲染器，确保专用渲染器与文件数据同时生效，避免未配置专用渲染器先挂载触发两次初始化与销毁竞态
           if (loadedRenderer) {
             setSpecialistRenderers([loadedRenderer])
           }
+          fileBufferRef.current = cleanBuffer
           setFileBuffer(cleanBuffer)
           setLoadMode('buffer')
           logger.info(
@@ -291,6 +339,25 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       )
     } else if (type === 'error') {
       const payload = event.payload as { message?: string } | undefined
+      const ext = currentExtRef.current
+      // 纯曲线/线框 IGES 文件无 B-Rep 三角网格，occt-import-js 报错时自动降级到 3D 线框视口
+      if ((ext === 'igs' || ext === 'iges') && fileBufferRef.current) {
+        try {
+          const text = new TextDecoder('latin1').decode(fileBufferRef.current)
+          const parsed = parseIgesCurves(text)
+          if (parsed.polylines.length > 0) {
+            logger.info(
+              LogCategory.RENDERER,
+              `[FlyfishPreview] IGES 无实体网格，已切换至内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
+            )
+            setIsLoading(false)
+            setIgesFallback(parsed)
+            return
+          }
+        } catch (fallbackErr) {
+          logger.warn(LogCategory.RENDERER, '[FlyfishPreview] IGES 线框降级解析失败:', fallbackErr)
+        }
+      }
       logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
       setIsLoading(false)
       setError(payload?.message || t('无法加载预览，请检查文件格式或重试。'))
@@ -357,6 +424,14 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       }
     }
   }, [theme, viewerLocale, specialistRenderers])
+
+  if (igesFallback) {
+    return (
+      <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
+        <IgesWireframeViewport data={igesFallback} fileName={fileName} theme={theme} />
+      </div>
+    )
+  }
 
   if (error) {
     return (
