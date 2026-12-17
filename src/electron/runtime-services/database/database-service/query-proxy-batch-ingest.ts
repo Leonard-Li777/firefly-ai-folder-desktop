@@ -368,15 +368,19 @@ export async function addFilesFromPathsBatch(
   // SC-1：一次性预取排除规则，供批量入库计算 is_ignored 预计算列
   const activeIgnoreRules = loadIgnoreRules()
 
-  const dirIdCache = new Map<string, number>()
-
   // OBS-4 Phase 1：复用同文件 J-13 既有的分片短事务 + setImmediate 让出 + YIELD_FOR_UI 租约握手模式，
   // 防止大批量路径入库在单个长事务内独占主线程事件循环与 SQLite 写锁。
-  const handshake = getWriterLeaseHandshake()
-  const needHandshake = handshake?.isWriterProcessActive() ?? false
   const leaseId = `main-ingest-paths:${workspaceId}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`
+  let lockAcquiredAt = 0
+  let lockAcquired = false
 
   const runChunk = db.transaction((chunk: { filePath: string; stats: fs.Stats }[]) => {
+    // better-sqlite3 的 .immediate() 在事务体首句执行前已获得写锁；
+    // 此处打点与 executeJ13Batch 同口径分离采样写锁等待耗时，纳入写进程 p99 监控与熔断视野。
+    lockAcquiredAt = performance.now()
+    lockAcquired = true
+    // 仅在单批同步短事务内缓存目录 ID，避免批间 setImmediate / YIELD_FOR_UI 让出窗口内目录被并发删建导致陈旧 dirId
+    const dirIdCache = new Map<string, number>()
     for (const info of chunk) {
       const { filePath, stats } = info
       const dirPath = path.dirname(filePath)
@@ -402,7 +406,8 @@ export async function addFilesFromPathsBatch(
 
       // 2. 检查已有的工作区文件
       const existing = getExistingStmt.get(workspaceId, filePath) as
-        { file_fingerprint: string | null; is_analyzed: number } | undefined
+        | { file_fingerprint: string | null; is_analyzed: number }
+        | undefined
 
       const fileFingerprint = existing?.file_fingerprint || null
 
@@ -443,10 +448,13 @@ export async function addFilesFromPathsBatch(
       await new Promise<void>(resolve => setImmediate(resolve))
     }
     const chunk = fileInfos.slice(offset, offset + chunkSize)
-    if (needHandshake && handshake) {
+    // 每批动态获取当前活跃的写进程握手句柄，避免批间 setImmediate 让出期间写进程启停/换代导致陈旧引用
+    const chunkHandshake = getWriterLeaseHandshake()
+    const chunkNeedHandshake = chunkHandshake?.isWriterProcessActive() ?? false
+    if (chunkNeedHandshake && chunkHandshake) {
       let acked = true
       try {
-        acked = await handshake.sendYieldAndWaitAck(
+        acked = await chunkHandshake.sendYieldAndWaitAck(
           leaseId,
           DB_WRITE_CONCURRENCY_BOUNDARIES.yieldForUiTimeoutMs
         )
@@ -466,12 +474,32 @@ export async function addFilesFromPathsBatch(
       }
     }
 
+    const waitStart = performance.now()
+    lockAcquired = false
+    lockAcquiredAt = waitStart
     try {
       runChunk.immediate(chunk)
     } finally {
-      if (needHandshake && handshake) {
+      // 无论事务成功、块内抛错或等待写锁超时（SQLITE_BUSY），均在 finally 中隔离上报写锁等待耗时，
+      // 确保高争用失败样本不脱离 p99 监控，且可观测性回调异常绝不阻断核心入库或租约释放。
+      if (chunkHandshake) {
         try {
-          handshake.resumeLease(leaseId)
+          const lockWaitMs = Math.max(
+            0,
+            (lockAcquired ? lockAcquiredAt : performance.now()) - waitStart
+          )
+          chunkHandshake.observeWriteLockWaitMs(lockWaitMs)
+        } catch (error) {
+          logger.warn(
+            LogCategory.DATABASE_SERVICE,
+            `[addFilesFromPathsBatch] lease=${leaseId} 写锁等待耗时上报失败:`,
+            error
+          )
+        }
+      }
+      if (chunkNeedHandshake && chunkHandshake) {
+        try {
+          chunkHandshake.resumeLease(leaseId)
         } catch (error) {
           logger.warn(
             LogCategory.DATABASE_SERVICE,
@@ -600,7 +628,8 @@ export async function upsertPreparedFilesBatch(
     }
 
     const existing = existingStmt.get(workspaceId, input.filePath) as
-      { id: number; file_fingerprint: string | null; is_analyzed: number } | undefined
+      | { id: number; file_fingerprint: string | null; is_analyzed: number }
+      | undefined
 
     // skipHash：复用既有有效指纹，绝不传 null 抹掉
     if (input.skipHash) fingerprint = existing?.file_fingerprint ?? null

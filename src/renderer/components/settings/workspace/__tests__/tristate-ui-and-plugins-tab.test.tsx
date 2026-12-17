@@ -1683,8 +1683,10 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
       expect(fullCard.classList.contains('border-primary')).toBe(false)
       expect(screen.getAllByText('需在系统设置开启生成式引擎')).toHaveLength(2)
 
-      // 点击已锁定的全面分析不会触发写入
+      // 点击已锁定的全面分析或已因降级高亮的标准分析，均不触发写入（避免误写入永久 user_custom 覆盖）
+      expect(simpleCard.classList.contains('cursor-default')).toBe(true)
       fireEvent.click(fullCard)
+      fireEvent.click(simpleCard)
       expect(mockApplyMutation).not.toHaveBeenCalled()
     })
 
@@ -1724,6 +1726,12 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
       expect(fullCard.classList.contains('border-primary')).toBe(true)
       expect(fullCard.classList.contains('cursor-not-allowed')).toBe(false)
       expect(simpleCard.classList.contains('border-primary')).toBe(false)
+      expect(simpleCard.classList.contains('cursor-pointer')).toBe(true)
+
+      // 引擎已就绪时，点击标准分析可正常切换选中态
+      fireEvent.click(simpleCard)
+      expect(simpleCard.classList.contains('border-primary')).toBe(true)
+      expect(fullCard.classList.contains('border-primary')).toBe(false)
     })
   })
 })

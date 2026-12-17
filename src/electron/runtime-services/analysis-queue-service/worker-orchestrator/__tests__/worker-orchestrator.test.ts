@@ -623,6 +623,40 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
       await vi.waitFor(() => {
         expect(writerBatchSizes).toEqual([32, 3])
       })
+      // 3. 边界防御：非法/越界 maxBatchSize 夹取至 [1, 32]（0/-3 → 1，3.9 → 3，NaN/999 → 32）
+      const clampCases: Array<{
+        input: number | undefined
+        sampleCount: number
+        expected: number[]
+      }> = [
+        { input: 0, sampleCount: 2, expected: [1, 1] },
+        { input: -3, sampleCount: 2, expected: [1, 1] },
+        { input: 3.9, sampleCount: 5, expected: [3, 2] },
+        { input: Number.NaN, sampleCount: 5, expected: [5] },
+        { input: 999, sampleCount: 34, expected: [32, 2] }
+      ]
+      for (let idx = 0; idx < clampCases.length; idx++) {
+        const c = clampCases[idx]
+        const sizes: number[] = []
+        const d = new WriteSetBatchDispatcher({
+          getDb: () => db,
+          maxBatchSize: c.input,
+          coalesceWindowMs: 5000,
+          onBatchExecuted: batchSize => sizes.push(batchSize)
+        })
+        try {
+          d.pauseForUi(5000, `test-clamp-${idx}`)
+          for (const item of makeBatchInputs(`clamp-${idx}`, c.sampleCount)) {
+            d.enqueue(item)
+          }
+          d.resumeFromUi(`test-clamp-${idx}`)
+          await vi.waitFor(() => {
+            expect(sizes).toEqual(c.expected)
+          })
+        } finally {
+          d.dispose()
+        }
+      }
     } finally {
       localImmediate.dispose()
       localDispatcher.dispose()
@@ -713,7 +747,9 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
     expect(db.inTransaction).toBe(false)
 
     const chunksAfterCrash = db
-      .prepare(`SELECT chunk_index, meta FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`)
+      .prepare(
+        `SELECT chunk_index, meta FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`
+      )
       .all(fp) as { chunk_index: number; meta: string }[]
     expect(chunksAfterCrash).toEqual([{ chunk_index: 1, meta: '{"stale":true}' }])
 
@@ -729,7 +765,9 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
     expect(okAck.result).toBe('ok')
 
     const chunksAfterRetry = db
-      .prepare(`SELECT chunk_index, start_sec, end_sec FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`)
+      .prepare(
+        `SELECT chunk_index, start_sec, end_sec FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`
+      )
       .all(fp) as { chunk_index: number; start_sec: number; end_sec: number }[]
     expect(chunksAfterRetry).toEqual([
       { chunk_index: 0, start_sec: 0, end_sec: 15 },
@@ -753,13 +791,34 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
       .get(fp) as { cnt: number }
     expect(countRow.cnt).toBe(4)
 
+    // 空切片数组路径：不触发 DELETE ... BETWEEN Infinity AND -Infinity，仍正常标记段 completed
+    const emptySegId = 'seg-b7-empty'
+    db.prepare(
+      `INSERT INTO file_video_segments
+         (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, 1, 60, 120, 'processing', 'hash-v1', ?, ?)`
+    ).run(emptySegId, fp, nowMs, nowMs)
+    const emptyAck = dispatcher.commitVideoSegment({
+      queueId: 9002,
+      fileFingerprint: fp,
+      segmentId: emptySegId,
+      chunks: []
+    })
+    expect(emptyAck.result).toBe('ok')
+    const emptySegRow = db
+      .prepare(`SELECT status FROM file_video_segments WHERE id = ?`)
+      .get(emptySegId) as { status: string }
+    expect(emptySegRow.status).toBe('completed')
+
     dispatcher.dispose()
   })
 
   it('OBS-4 Phase 1：addFilesFromPathsBatch 按小批次切片并在批间通过 setImmediate / YIELD_FOR_UI 让出事件循环', async () => {
     const wsPath = path.join(tmpDir, 'bulk-ws')
     fs.mkdirSync(wsPath, { recursive: true })
-    db.prepare(`INSERT INTO workspaces (name, path, is_active) VALUES ('bulk-ws', ?, 1)`).run(wsPath)
+    db.prepare(`INSERT INTO workspaces (name, path, is_active) VALUES ('bulk-ws', ?, 1)`).run(
+      wsPath
+    )
     const wsRow = db.prepare(`SELECT workspace_id FROM workspaces WHERE path = ?`).get(wsPath) as {
       workspace_id: number
     }
@@ -781,6 +840,7 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
 
     const yieldCalls: string[] = []
     const resumeCalls: string[] = []
+    const lockWaitSamples: number[] = []
     const checkpointReasons: string[] = []
     const setImmediateSpy = vi.spyOn(globalThis, 'setImmediate')
     try {
@@ -793,7 +853,9 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
         resumeLease: leaseId => {
           resumeCalls.push(leaseId)
         },
-        observeWriteLockWaitMs: () => {}
+        observeWriteLockWaitMs: ms => {
+          lockWaitSamples.push(ms)
+        }
       })
       const mockHost = {
         db,
@@ -806,12 +868,86 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
       expect(setImmediateSpy).toHaveBeenCalled()
       expect(yieldCalls).toHaveLength(2)
       expect(resumeCalls).toEqual(yieldCalls)
+      expect(lockWaitSamples).toHaveLength(2)
+      expect(lockWaitSamples.every(ms => Number.isFinite(ms) && ms >= 0)).toBe(true)
       expect(checkpointReasons).toEqual(['addFilesFromPathsBatch'])
 
       const row = db
         .prepare(`SELECT COUNT(*) AS cnt FROM workspace_files WHERE workspace_id = ?`)
         .get(wsRow.workspace_id) as { cnt: number }
       expect(row.cnt).toBe(totalFiles)
+
+      // 空数组早退：不触发 checkpoint 也不发起无意义握手
+      const prevYields = yieldCalls.length
+      const prevCheckpoints = checkpointReasons.length
+      await addFilesFromPathsBatch(mockHost, [], wsRow.workspace_id)
+      expect(yieldCalls).toHaveLength(prevYields)
+      expect(checkpointReasons).toHaveLength(prevCheckpoints)
+
+      // 异常路径 1：observeWriteLockWaitMs 内部抛错时绝不阻断入库且仍成对释放租约
+      const obsThrowYields: string[] = []
+      const obsThrowResumes: string[] = []
+      setWriterLeaseHandshake({
+        isWriterProcessActive: () => true,
+        sendYieldAndWaitAck: async leaseId => {
+          obsThrowYields.push(leaseId)
+          return true
+        },
+        resumeLease: leaseId => {
+          obsThrowResumes.push(leaseId)
+        },
+        observeWriteLockWaitMs: () => {
+          throw new Error('simulated_observer_failure')
+        }
+      })
+      await addFilesFromPathsBatch(
+        mockHost,
+        [{ filePath: path.join(wsPath, 'obs-throw.txt'), stats: fakeStats }],
+        wsRow.workspace_id
+      )
+      expect(obsThrowYields).toHaveLength(1)
+      expect(obsThrowResumes).toEqual(obsThrowYields)
+
+      // 异常路径 2：握手超时返回 false 且事务抛错时，finally 仍必须上报写锁等待并释放租约（无租约泄漏/无监控盲区）
+      const errYieldCalls: string[] = []
+      const errResumeCalls: string[] = []
+      const errLockWaits: number[] = []
+      setWriterLeaseHandshake({
+        isWriterProcessActive: () => true,
+        sendYieldAndWaitAck: async leaseId => {
+          errYieldCalls.push(leaseId)
+          return false
+        },
+        resumeLease: leaseId => {
+          errResumeCalls.push(leaseId)
+        },
+        observeWriteLockWaitMs: ms => {
+          errLockWaits.push(ms)
+        }
+      })
+      db.exec(`
+        CREATE TRIGGER trg_test_fail_wf_insert
+        BEFORE INSERT ON workspace_files
+        WHEN NEW.name = 'boom.txt'
+        BEGIN
+          SELECT RAISE(ABORT, 'simulated_batch_ingest_failure');
+        END;
+      `)
+      try {
+        await expect(
+          addFilesFromPathsBatch(
+            mockHost,
+            [{ filePath: path.join(wsPath, 'boom.txt'), stats: fakeStats }],
+            wsRow.workspace_id
+          )
+        ).rejects.toThrow('simulated_batch_ingest_failure')
+        expect(errYieldCalls).toHaveLength(1)
+        expect(errResumeCalls).toEqual(errYieldCalls)
+        expect(errLockWaits).toHaveLength(1)
+        expect(Number.isFinite(errLockWaits[0]) && errLockWaits[0] >= 0).toBe(true)
+      } finally {
+        db.exec(`DROP TRIGGER IF EXISTS trg_test_fail_wf_insert;`)
+      }
     } finally {
       setImmediateSpy.mockRestore()
       resetWriterLeaseHandshakeForTest()

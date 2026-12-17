@@ -228,13 +228,7 @@ describe('Stage2 S-B AnalysisDbWriterProcess 宿主状态机（工单 05）', ()
     fs.writeFileSync(path.join(tmpDir, 'fake-entry.js'), '// fake entry', 'utf8')
 
     host.enqueue(
-      buildWriteSet(
-        seeded.queueId,
-        seeded.workspaceFileId,
-        path.join(tmpDir, 'b.txt'),
-        5,
-        2000
-      )
+      buildWriteSet(seeded.queueId, seeded.workspaceFileId, path.join(tmpDir, 'b.txt'), 5, 2000)
     )
     // starting 状态：WRITE_SET 应缓冲在 outbox 而非直接下发
     expect(host.getState()).toBe('starting')
@@ -265,13 +259,7 @@ describe('Stage2 S-B AnalysisDbWriterProcess 宿主状态机（工单 05）', ()
     currentFake!.emitMessage({ type: 'READY', pid: 4242 })
 
     host.enqueue(
-      buildWriteSet(
-        seeded.queueId,
-        seeded.workspaceFileId,
-        path.join(tmpDir, 'c.txt'),
-        7,
-        3000
-      )
+      buildWriteSet(seeded.queueId, seeded.workspaceFileId, path.join(tmpDir, 'c.txt'), 7, 3000)
     )
     expect(currentFake!.posted.filter(m => m.type === 'WRITE_SET').length).toBe(1)
 
@@ -330,13 +318,7 @@ describe('Stage2 S-B AnalysisDbWriterProcess 宿主状态机（工单 05）', ()
     host.start()
     currentFake!.emitMessage({ type: 'READY', pid: 4242 })
     host.enqueue(
-      buildWriteSet(
-        seeded.queueId,
-        seeded.workspaceFileId,
-        path.join(tmpDir, 'd.txt'),
-        8,
-        4000
-      )
+      buildWriteSet(seeded.queueId, seeded.workspaceFileId, path.join(tmpDir, 'd.txt'), 8, 4000)
     )
     currentFake!.emitExit(1)
     expect(host.getState()).toBe('exhausted')
@@ -539,9 +521,9 @@ describe('Stage2 S-B 写进程子入口真实链路（复用 WriteSetBatchDispat
       await new Promise(resolve => setTimeout(resolve, 20))
     }
 
-    const ack = captured.find(
-      m => m.type === 'WRITE_ACK' && m.ack.queueId === seeded.queueId
-    ) as Extract<WriterOutMessage, { type: 'WRITE_ACK' }> | undefined
+    const ack = captured.find(m => m.type === 'WRITE_ACK' && m.ack.queueId === seeded.queueId) as
+      | Extract<WriterOutMessage, { type: 'WRITE_ACK' }>
+      | undefined
     expect(ack).toBeDefined()
     expect(ack!.ack.result).toBe('ok')
 
@@ -645,8 +627,9 @@ describe('Stage2 S-B 写进程子入口真实链路（复用 WriteSetBatchDispat
       displayLocale: 'zh-CN',
       coalesceWindowMs: 60
     })
-    await new Promise(resolve => setTimeout(resolve, 30))
-    expect(captured.some(m => m.type === 'READY')).toBe(true)
+    await vi.waitFor(() => {
+      expect(captured.some(m => m.type === 'READY')).toBe(true)
+    })
 
     for (const item of seededItems) {
       messageListener!({
