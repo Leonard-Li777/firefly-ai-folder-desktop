@@ -225,7 +225,10 @@ export function compressText(text: string | null | undefined): Buffer | null {
  * @param data 数据库读出的 Buffer/string/null/undefined
  * @returns 还原后的 UTF-8 字符串；空输入返回 ''
  */
-export function decompressText(data: Buffer | string | null | undefined): string {
+export function decompressText(
+  data: Buffer | string | null | undefined,
+  options?: { strict?: boolean }
+): string {
   if (data === null || data === undefined) {
     return ''
   }
@@ -253,7 +256,10 @@ export function decompressText(data: Buffer | string | null | undefined): string
     case CompressionFormat.ZLIB_DEFLATE:
       try {
         return inflateSync(payload).toString('utf-8')
-      } catch {
+      } catch (err) {
+        if (options?.strict) {
+          throw err
+        }
         // 解压失败时尝试作为原始 Buffer 容错输出
         return payload.toString('utf-8')
       }

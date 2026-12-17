@@ -534,6 +534,18 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
             // 兼容未含 ocr 列的最小单测夹具
           }
 
+          // P1-5：同步清理 files_body_fts 残留正文索引（仅独占孤儿指纹）
+          try {
+            const fileRow = this.db
+              .prepare(`SELECT id FROM files WHERE file_fingerprint = ?`)
+              .get(fileFingerprint) as { id: number } | undefined
+            if (fileRow) {
+              this.db.prepare(`DELETE FROM files_body_fts WHERE rowid = ?`).run(fileRow.id)
+            }
+          } catch {
+            // 兼容未创建 files_body_fts 表的最小单测夹具
+          }
+
           // 4. 清除文件的标签关联
           this.db
             .prepare(

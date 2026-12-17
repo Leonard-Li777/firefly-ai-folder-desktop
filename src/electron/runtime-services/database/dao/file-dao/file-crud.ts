@@ -1131,12 +1131,48 @@ export class FileCrudMixin extends FileDaoSharedBase {
               )
             }
             if (hasAnyBodyField) {
+              const needsExisting =
+                result.content === undefined ||
+                result.multimodalContent === undefined ||
+                (result as any).ocr === undefined ||
+                result.lrc === undefined ||
+                (result as any).asr === undefined
+              const existingBodyRow = needsExisting
+                ? (capturedDb
+                    .prepare(
+                      'SELECT content, multimodal_content, ocr, lrc, asr FROM file_contents WHERE file_fingerprint = ?'
+                    )
+                    .get(fileFingerprint) as
+                    | {
+                        content?: Buffer | string | null
+                        multimodal_content?: Buffer | string | null
+                        ocr?: Buffer | string | null
+                        lrc?: Buffer | string | null
+                        asr?: Buffer | string | null
+                      }
+                    | undefined)
+                : undefined
               this.bodyFtsProjection.syncBodyFtsByFingerprint(fileFingerprint, {
-                content: result.content ?? '',
-                multimodalContent: result.multimodalContent ?? '',
-                ocr: (result as any).ocr ?? '',
-                lrc: result.lrc ?? '',
-                asr: (result as any).asr ?? ''
+                content:
+                  result.content !== undefined
+                    ? (result.content ?? '')
+                    : decompressText(existingBodyRow?.content),
+                multimodalContent:
+                  result.multimodalContent !== undefined
+                    ? (result.multimodalContent ?? '')
+                    : decompressText(existingBodyRow?.multimodal_content),
+                ocr:
+                  (result as any).ocr !== undefined
+                    ? ((result as any).ocr ?? '')
+                    : decompressText(existingBodyRow?.ocr),
+                lrc:
+                  result.lrc !== undefined
+                    ? (result.lrc ?? '')
+                    : decompressText(existingBodyRow?.lrc),
+                asr:
+                  (result as any).asr !== undefined
+                    ? ((result as any).asr ?? '')
+                    : decompressText(existingBodyRow?.asr)
               })
             }
           }

@@ -2035,7 +2035,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(38797-38806)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(49986-49995)"
     ],
     "$id": 35363,
     "$reviewed": {
@@ -2062,7 +2062,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39158-39165)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(50347-50354)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -2113,7 +2113,7 @@
     "ko-KR": "선택한 지역 버전으로 전환 중입니다. 앱이 곧 자동으로 재시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39586-39615)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(50775-50804)"
     ],
     "$id": 35366,
     "$reviewed": {
@@ -2140,7 +2140,7 @@
     "ko-KR": "오랫동안 자동으로 재시작되지 않으면 앱을 수동으로 닫고 다시 열어 주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39690-39718)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(50879-50907)"
     ],
     "$id": 35367,
     "$reviewed": {
@@ -3203,6 +3203,22 @@
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1853-1880)"],
     "$id": 39031
   },
+  "邀请码格式不正确，请输入有效的 8 位或 16 位邀请码或邀请链接": {
+    "en-US": "The invitation code format is incorrect. Please enter a valid 8-digit or 16-digit invitation code or invitation link.",
+    "es-ES": "El formato del código de invitación es incorrecto. Ingrese un código de invitación válido de 8 o 16 dígitos o un enlace de invitación.",
+    "ar-EG": "تنسيق رمز الدعوة غير صحيح. الرجاء إدخال رمز دعوة صالح مكون من 8 أو 16 رقمًا أو رابط دعوة.",
+    "pt-PT": "O formato do código de convite está incorreto. Insira um código de convite válido de 8 ou 16 dígitos ou um link de convite.",
+    "ru-RU": "Неправильный формат кода приглашения. Введите действительный 8-значный или 16-значный код приглашения или ссылку на приглашение.",
+    "ja-JP": "招待コードの形式が正しくありません。有効な 8 桁または 16 桁の招待コードまたは招待リンクを入力してください。",
+    "de-DE": "Das Format des Einladungscodes ist falsch. Bitte geben Sie einen gültigen 8- oder 16-stelligen Einladungscode oder Einladungslink ein.",
+    "fr-FR": "Le format du code d'invitation est incorrect. Veuillez saisir un code d'invitation ou un lien d'invitation valide à 8 ou 16 chiffres.",
+    "ko-KR": "초대코드 형식이 올바르지 않습니다. 유효한 8자리 또는 16자리 초대 코드 또는 초대 링크를 입력하세요.",
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(19204-19241)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(3646-3683)"
+    ],
+    "$id": 39087
+  },
   "口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令": {
     "en-US": "The password is incorrect. Please scan the QR code to follow the public account \"{name}\" and enter the 4-digit password in the automatic reply.",
     "es-ES": "La contraseña es incorrecta. Escanee el código QR para seguir la cuenta pública \"{name}\" e ingrese la contraseña de 4 dígitos en la respuesta automática.",
@@ -3213,7 +3229,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte scannen Sie den QR-Code, um dem öffentlichen Konto „{name}“ zu folgen, und geben Sie das 4-stellige Passwort in die automatische Antwort ein.",
     "fr-FR": "Le mot de passe est incorrect. Veuillez scanner le code QR pour suivre le compte public \"{name}\" et saisir le mot de passe à 4 chiffres dans la réponse automatique.",
     "ko-KR": "비밀번호가 올바르지 않습니다. 공개 계정 \"{name}\"을 팔로우하려면 QR 코드를 스캔하고 자동 회신에 비밀번호 4자리를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3402-3445)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3715-3758)"],
     "$id": 32121,
     "$reviewed": {
       "ar-EG": "c6dd3f52",
@@ -3237,7 +3253,7 @@
     "de-DE": "WeChat-Gerätebindung erfolgreich!",
     "fr-FR": "Liaison de l'appareil WeChat réussie !",
     "ko-KR": "WeChat 장치 바인딩이 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9390-9403)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9832-9845)"],
     "$id": 32112,
     "$reviewed": {
       "ar-EG": "63670946",
@@ -3261,7 +3277,7 @@
     "de-DE": "Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir une adresse e-mail correctement formatée",
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12415-12431)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(13212-13228)"],
     "$id": 32114,
     "$reviewed": {
       "ar-EG": "4b3d0920",
@@ -3286,7 +3302,7 @@
     "fr-FR": "Le code de vérification a été envoyé à votre adresse e-mail, veuillez le vérifier attentivement",
     "ko-KR": "인증번호가 귀하의 이메일로 전송되었습니다. 잘 확인해주세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(12675-12696)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(13472-13493)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(15279-15300)"
     ],
     "$id": 32115,
@@ -3312,7 +3328,7 @@
     "de-DE": "Kontoaktivierung erfolgreich! Die Freundschaftseinladungsbelohnung wurde an Ihr Konto gesendet",
     "fr-FR": "Activation du compte réussie ! La récompense de l'invitation d'ami a été envoyée sur votre compte",
     "ko-KR": "계정 활성화가 완료되었습니다! 친구 초대 보상이 귀하의 계정으로 전송되었습니다",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15294-15319)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16387-16412)"],
     "$id": 32117,
     "$reviewed": {
       "ar-EG": "f50680e6",
@@ -3336,7 +3352,7 @@
     "de-DE": "Die Kontoaktivierung war erfolgreich, aber {msg}",
     "fr-FR": "L'activation du compte a réussi, mais {msg}",
     "ko-KR": "계정 활성화에 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15554-15571)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16647-16664)"],
     "$id": 32119,
     "$reviewed": {
       "ar-EG": "60651573",
@@ -3360,7 +3376,7 @@
     "de-DE": "Kontoaktivierung und Gerätebindung erfolgreich!",
     "fr-FR": "Activation du compte et liaison de l'appareil réussies !",
     "ko-KR": "계정 활성화 및 장치 바인딩이 완료되었습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15638-15654)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16731-16747)"],
     "$id": 32120,
     "$reviewed": {
       "ar-EG": "8b2a5e48",
@@ -3374,30 +3390,6 @@
       "ru-RU": "420331d4"
     }
   },
-  "口令不正确，请核对公众号自动回复": {
-    "en-US": "The password is incorrect, please check the official account’s automatic reply",
-    "es-ES": "La contraseña es incorrecta, por favor revisa la respuesta automática de la cuenta oficial.",
-    "ar-EG": "كلمة المرور غير صحيحة، يرجى التحقق من الرد التلقائي للحساب الرسمي",
-    "pt-PT": "A senha está incorreta, verifique a resposta automática da conta oficial",
-    "ru-RU": "Пароль неверен. Проверьте автоматический ответ официального аккаунта.",
-    "ja-JP": "パスワードが間違っています。公式アカウントの自動返信をご確認ください",
-    "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
-    "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
-    "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17536-17556)"],
-    "$id": 32122,
-    "$reviewed": {
-      "ar-EG": "68ee5cdf",
-      "de-DE": "a730d68c",
-      "en-US": "5d5a20fe",
-      "es-ES": "3f8e51bd",
-      "fr-FR": "cb379acc",
-      "ja-JP": "2b404871",
-      "ko-KR": "efa97b85",
-      "pt-PT": "35cdd517",
-      "ru-RU": "a2e664d6"
-    }
-  },
   "公众号验证成功！": {
     "en-US": "Official account verification successful!",
     "es-ES": "¡Verificación oficial de la cuenta exitosa!",
@@ -3408,7 +3400,7 @@
     "de-DE": "Offizielle Kontobestätigung erfolgreich!",
     "fr-FR": "Vérification du compte officiel réussie !",
     "ko-KR": "공식 계정 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17891-17903)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19781-19793)"],
     "$id": 32123,
     "$reviewed": {
       "ar-EG": "e9e9523b",
@@ -3422,6 +3414,30 @@
       "ru-RU": "75869232"
     }
   },
+  "口令不正确，请核对公众号自动回复": {
+    "en-US": "The password is incorrect, please check the official account’s automatic reply",
+    "es-ES": "La contraseña es incorrecta, por favor revisa la respuesta automática de la cuenta oficial.",
+    "ar-EG": "كلمة المرور غير صحيحة، يرجى التحقق من الرد التلقائي للحساب الرسمي",
+    "pt-PT": "A senha está incorreta, verifique a resposta automática da conta oficial",
+    "ru-RU": "Пароль неверен. Проверьте автоматический ответ официального аккаунта.",
+    "ja-JP": "パスワードが間違っています。公式アカウントの自動返信をご確認ください",
+    "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
+    "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
+    "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20482-20502)"],
+    "$id": 32122,
+    "$reviewed": {
+      "ar-EG": "68ee5cdf",
+      "de-DE": "a730d68c",
+      "en-US": "5d5a20fe",
+      "es-ES": "3f8e51bd",
+      "fr-FR": "cb379acc",
+      "ja-JP": "2b404871",
+      "ko-KR": "efa97b85",
+      "pt-PT": "35cdd517",
+      "ru-RU": "a2e664d6"
+    }
+  },
   "请输入正确的常用邮箱": {
     "en-US": "Please enter the correct common email address",
     "es-ES": "Por favor ingrese la dirección de correo electrónico común correcta",
@@ -3432,7 +3448,7 @@
     "de-DE": "Bitte geben Sie die korrekte gemeinsame E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir l'adresse e-mail commune correcte",
     "ko-KR": "올바른 일반 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18328-18342)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21060-21074)"],
     "$id": 32124,
     "$reviewed": {
       "ar-EG": "da95a4ec",
@@ -3456,7 +3472,7 @@
     "de-DE": "Bitte geben Sie den 6-stelligen E-Mail-Bestätigungscode ein",
     "fr-FR": "Veuillez saisir le code de vérification de l'e-mail à 6 chiffres",
     "ko-KR": "이메일 인증번호 6자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18426-18442)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21158-21174)"],
     "$id": 32125,
     "$reviewed": {
       "ar-EG": "2273b043",
@@ -3480,7 +3496,7 @@
     "de-DE": "E-Mail-Bindung erfolgreich!",
     "fr-FR": "Liaison par e-mail réussie !",
     "ko-KR": "이메일 바인딩에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18824-18835)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21789-21800)"],
     "$id": 32126,
     "$reviewed": {
       "ar-EG": "0ebb100b",
@@ -3494,6 +3510,77 @@
       "ru-RU": "d87b051e"
     }
   },
+  "微信扫码": {
+    "en-US": "WeChat scan code",
+    "es-ES": "Código de escaneo de WeChat",
+    "ar-EG": "رمز مسح WeChat",
+    "pt-PT": "Código de verificação do WeChat",
+    "ru-RU": "Скан-код WeChat",
+    "ja-JP": "WeChatのスキャンコード",
+    "de-DE": "WeChat-Scancode",
+    "fr-FR": "Code d'analyse WeChat",
+    "ko-KR": "위챗 스캔 코드",
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(22763-22771)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(22893-22901)"
+    ],
+    "$id": 39088
+  },
+  "关注公众号": {
+    "en-US": "Follow the public account",
+    "es-ES": "Sigue la cuenta pública",
+    "ar-EG": "متابعة الحساب العام",
+    "pt-PT": "Siga a conta pública",
+    "ru-RU": "Следите за публичным аккаунтом",
+    "ja-JP": "公開アカウントをフォローする",
+    "de-DE": "Folgen Sie dem öffentlichen Konto",
+    "fr-FR": "Suivre le compte public",
+    "ko-KR": "공개 계정을 팔로우하세요",
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(22801-22810)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(22945-22954)"
+    ],
+    "$id": 39089
+  },
+  "好友邀请": {
+    "en-US": "Friend invitation",
+    "es-ES": "Invitación de amigo",
+    "ar-EG": "دعوة صديق",
+    "pt-PT": "Convite de amigo",
+    "ru-RU": "Приглашение друга",
+    "ja-JP": "友達の招待",
+    "de-DE": "Einladung eines Freundes",
+    "fr-FR": "Invitation d'un ami",
+    "ko-KR": "친구 초대",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22840-22848)"],
+    "$id": 39090
+  },
+  "验证邮箱": {
+    "en-US": "Verify email",
+    "es-ES": "Verificar correo electrónico",
+    "ar-EG": "التحقق من البريد الإلكتروني",
+    "pt-PT": "Verificar e-mail",
+    "ru-RU": "Подтвердите адрес электронной почты",
+    "ja-JP": "メールの確認",
+    "de-DE": "E-Mail bestätigen",
+    "fr-FR": "Vérifier l'e-mail",
+    "ko-KR": "이메일 확인",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22958-22966)"],
+    "$id": 39091
+  },
+  "填写好友邀请码 · 领取萤火奖励": {
+    "en-US": "Fill in the friend invitation code · Receive Firefly rewards",
+    "es-ES": "Complete el código de invitación de amigo · Reciba recompensas Firefly",
+    "ar-EG": "املأ رمز دعوة الصديق · احصل على مكافآت Firefly",
+    "pt-PT": "Preencha o código de convite de amigo · Receba recompensas Firefly",
+    "ru-RU": "Введите код приглашения друга · Получите награды Firefly",
+    "ja-JP": "友達招待コードを入力してください · Firefly 報酬を受け取ります",
+    "de-DE": "Geben Sie den Einladungscode für Freunde ein. · Erhalten Sie Firefly-Prämien",
+    "fr-FR": "Remplissez le code d'invitation d'un ami · Recevez des récompenses Firefly",
+    "ko-KR": "친구초대코드 입력 · 반딧불 보상받기",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26563-26583)"],
+    "$id": 39092
+  },
   "关注公众号或绑定邮箱 · 完成账号激活": {
     "en-US": "Follow the official account or bind your email · Complete account activation",
     "es-ES": "Sigue la cuenta oficial o vincula tu correo electrónico · Completa la activación de la cuenta",
@@ -3504,7 +3591,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto oder binden Sie Ihre E-Mail. · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivez le compte officiel ou liez votre email · Terminez l'activation du compte",
     "ko-KR": "공식 계정을 팔로우하거나 이메일을 연결하세요 · 계정 활성화를 완료하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20392-20415)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26674-26697)"],
     "$id": 32127,
     "$reviewed": {
       "ar-EG": "e3683d6c",
@@ -3528,7 +3615,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivre le compte officiel · Activation complète du compte",
     "ko-KR": "공식 계정 팔로우 · 계정 활성화 완료",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20435-20453)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26719-26737)"],
     "$id": 32128,
     "$reviewed": {
       "ar-EG": "ec1e7e4e",
@@ -3552,7 +3639,7 @@
     "de-DE": "Scannen Sie den WeChat-QR-Code, um sich anzumelden. · An den aktuellen Computer binden",
     "fr-FR": "Scannez le code QR WeChat pour vous connecter · Connectez-vous à l'ordinateur actuel",
     "ko-KR": "WeChat QR 코드를 스캔하여 로그인 · 현재 컴퓨터에 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20471-20490)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26757-26776)"],
     "$id": 32129,
     "$reviewed": {
       "ar-EG": "4d6e0b54",
@@ -3566,53 +3653,44 @@
       "ru-RU": "f7fa3d3d"
     }
   },
-  "任选一种方式即可进入软件，后续重要升级与福利通知不错过": {
-    "en-US": "Choose any method to enter the software, and don’t miss any subsequent important upgrades and benefit notifications",
-    "es-ES": "Elija cualquier método para ingresar al software y no se pierda ninguna actualización importante ni notificaciones de beneficios posteriores.",
-    "ar-EG": "اختر أي طريقة للدخول إلى البرنامج، ولا تفوت أي ترقيات مهمة لاحقة وإشعارات المزايا",
-    "pt-PT": "Escolha qualquer método para entrar no software e não perca nenhuma atualização importante e notificações de benefícios subsequentes",
-    "ru-RU": "Выберите любой способ входа в программное обеспечение и не пропустите последующие важные обновления и уведомления о преимуществах.",
-    "ja-JP": "ソフトウェアに入る方法を選択し、その後の重要なアップグレードや特典の通知を見逃すことはありません",
-    "de-DE": "Wählen Sie eine beliebige Methode zum Aufrufen der Software und verpassen Sie keine weiteren wichtigen Upgrades und Vorteilsbenachrichtigungen",
-    "fr-FR": "Choisissez n’importe quelle méthode pour accéder au logiciel et ne manquez aucune mise à niveau importante et notification d’avantages ultérieures",
-    "ko-KR": "소프트웨어에 들어갈 방법을 선택하고 이후의 중요한 업그레이드 및 혜택 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20708-20739)"],
-    "$id": 32130,
-    "$reviewed": {
-      "ar-EG": "c53118e0",
-      "de-DE": "caaa428a",
-      "en-US": "90b212d5",
-      "es-ES": "37224815",
-      "fr-FR": "eea4b7a8",
-      "ja-JP": "f2e2931d",
-      "ko-KR": "de5ad0f6",
-      "pt-PT": "58b30272",
-      "ru-RU": "61f47e7d"
-    }
+  "公众号口令已验证通过！填写好友邀请码，双方均可额外获赠萤火奖励": {
+    "en-US": "The official account password has been verified! Fill in the friend invitation code and both parties will receive additional Firefly rewards",
+    "es-ES": "¡La contraseña de la cuenta oficial ha sido verificada! Complete el código de invitación de amigo y ambas partes recibirán recompensas adicionales de Firefly.",
+    "ar-EG": "تم التحقق من كلمة مرور الحساب الرسمي! املأ رمز دعوة الصديق وسيحصل كلا الطرفين على مكافآت Firefly إضافية",
+    "pt-PT": "A senha oficial da conta foi verificada! Preencha o código de convite de amigo e ambas as partes receberão recompensas Firefly adicionais",
+    "ru-RU": "Официальный пароль аккаунта проверен! Введите код приглашения друга, и обе стороны получат дополнительные награды Firefly.",
+    "ja-JP": "公式アカウントのパスワードが認証されました！友達の招待コードを入力すると、双方が追加の Firefly 報酬を受け取ります",
+    "de-DE": "Das offizielle Kontopasswort wurde überprüft! Geben Sie den Einladungscode für Freunde ein und beide Parteien erhalten zusätzliche Firefly-Prämien",
+    "fr-FR": "Le mot de passe du compte officiel a été vérifié ! Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
+    "ko-KR": "공식 계정 비밀번호가 확인되었습니다! 친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26918-26953)"],
+    "$id": 39093
   },
-  "关注官方公众号获取 4 位数字口令，重要升级与福利通知不错过": {
-    "en-US": "Follow the official public account to obtain the 4-digit password, and don’t miss important upgrades and welfare notifications",
-    "es-ES": "Siga la cuenta pública oficial para obtener la contraseña de 4 dígitos y no se pierda actualizaciones importantes ni notificaciones de bienestar",
-    "ar-EG": "اتبع الحساب العام الرسمي للحصول على كلمة المرور المكونة من 4 أرقام، ولا تفوت الترقيات المهمة وإشعارات الرعاية الاجتماعية",
-    "pt-PT": "Siga a conta pública oficial para obter a senha de 4 dígitos e não perca atualizações importantes e notificações de bem-estar",
-    "ru-RU": "Подпишитесь на официальную общедоступную учетную запись, чтобы получить 4-значный пароль, и не пропустите важные обновления и уведомления о благосостоянии.",
-    "ja-JP": "公式公開アカウントをフォローして4桁のパスワードを取得し、重要なアップグレードや福利厚生のお知らせをお見逃しなく",
-    "de-DE": "Folgen Sie dem offiziellen öffentlichen Konto, um das 4-stellige Passwort zu erhalten, und verpassen Sie keine wichtigen Upgrades und Wohlfahrtsbenachrichtigungen",
-    "fr-FR": "Suivez le compte public officiel pour obtenir le mot de passe à 4 chiffres et ne manquez pas les mises à niveau importantes et les notifications d'assistance sociale",
-    "ko-KR": "공식 공개 계정을 팔로우하여 4자리 비밀번호를 획득하고, 중요한 업그레이드 및 복지 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20759-20793)"],
-    "$id": 32131,
-    "$reviewed": {
-      "ar-EG": "d7f25312",
-      "de-DE": "51289837",
-      "en-US": "404b9607",
-      "es-ES": "3fd3c103",
-      "fr-FR": "c39285da",
-      "ja-JP": "029d9a99",
-      "ko-KR": "1f5a3045",
-      "pt-PT": "5cf75351",
-      "ru-RU": "211c648a"
-    }
+  "微信已扫码成功！任选一种方式即可完成激活，后续升级与福利不错过": {
+    "en-US": "The WeChat code has been scanned successfully! Choose any method to complete the activation, and don’t miss out on subsequent upgrades and benefits.",
+    "es-ES": "¡El código WeChat se ha escaneado correctamente! Elija cualquier método para completar la activación y no se pierda actualizaciones y beneficios posteriores.",
+    "ar-EG": "تم فحص رمز WeChat بنجاح! اختر أي طريقة لإكمال التنشيط، ولا تفوت الترقيات والفوائد اللاحقة.",
+    "pt-PT": "O código WeChat foi digitalizado com sucesso! Escolha qualquer método para concluir a ativação e não perca as atualizações e benefícios subsequentes.",
+    "ru-RU": "Код WeChat успешно отсканирован! Выберите любой метод для завершения активации и не упустите последующие обновления и преимущества.",
+    "ja-JP": "WeChat コードは正常にスキャンされました。アクティベーションを完了するために任意の方法を選択し、その後のアップグレードや特典をお見逃しなく。",
+    "de-DE": "Der WeChat-Code wurde erfolgreich gescannt! Wählen Sie eine beliebige Methode, um die Aktivierung abzuschließen, und verpassen Sie keine weiteren Upgrades und Vorteile.",
+    "fr-FR": "Le code WeChat a été scanné avec succès ! Choisissez n’importe quelle méthode pour terminer l’activation et ne manquez pas les mises à niveau et les avantages ultérieurs.",
+    "ko-KR": "WeChat 코드가 성공적으로 스캔되었습니다! 활성화를 완료하려면 어떤 방법을 선택하세요. 후속 업그레이드와 혜택을 놓치지 마세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27044-27079)"],
+    "$id": 39094
+  },
+  "微信已扫码成功！请扫码关注官方公众号获取 4 位数字口令": {
+    "en-US": "The WeChat code has been scanned successfully! Please scan the QR code and follow the official public account to obtain the 4-digit password",
+    "es-ES": "¡El código WeChat se ha escaneado correctamente! Escanee el código QR y siga la cuenta pública oficial para obtener la contraseña de 4 dígitos",
+    "ar-EG": "تم فحص رمز WeChat بنجاح! يرجى مسح رمز الاستجابة السريعة ضوئيًا واتباع الحساب العام الرسمي للحصول على كلمة المرور المكونة من 4 أرقام",
+    "pt-PT": "O código WeChat foi digitalizado com sucesso! Por favor, digitalize o código QR e siga a conta pública oficial para obter a senha de 4 dígitos",
+    "ru-RU": "Код WeChat успешно отсканирован! Пожалуйста, отсканируйте QR-код и подпишитесь на официальную общедоступную учетную запись, чтобы получить 4-значный пароль.",
+    "ja-JP": "WeChat コードは正常にスキャンされました。 QRコードを読み取って公式公開アカウントをフォローし、4桁のパスワードを取得してください",
+    "de-DE": "Der WeChat-Code wurde erfolgreich gescannt! Bitte scannen Sie den QR-Code und folgen Sie dem offiziellen öffentlichen Konto, um das 4-stellige Passwort zu erhalten",
+    "fr-FR": "Le code WeChat a été scanné avec succès ! Veuillez scanner le code QR et suivre le compte public officiel pour obtenir le mot de passe à 4 chiffres",
+    "ko-KR": "WeChat 코드가 성공적으로 스캔되었습니다! QR 코드를 스캔하고 공식 공개 계정을 따라 4자리 비밀번호를 받으세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27101-27133)"],
+    "$id": 39095
   },
   "使用微信扫描小程序码，同一账号支持在多台设备间共享权益": {
     "en-US": "Use WeChat to scan the mini program code, and the same account supports sharing benefits among multiple devices.",
@@ -3624,7 +3702,7 @@
     "de-DE": "Verwenden Sie WeChat, um den Miniprogrammcode zu scannen, und dasselbe Konto unterstützt die gemeinsame Nutzung von Vorteilen auf mehreren Geräten.",
     "fr-FR": "Utilisez WeChat pour scanner le code du mini-programme, et le même compte prend en charge le partage des avantages entre plusieurs appareils.",
     "ko-KR": "WeChat을 사용하여 미니 프로그램 코드를 스캔하면 동일한 계정으로 여러 장치 간에 혜택을 공유할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20811-20842)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27153-27184)"],
     "$id": 32132,
     "$reviewed": {
       "ar-EG": "450a61b5",
@@ -3648,7 +3726,7 @@
     "de-DE": "Generieren eines exklusiven WeChat-QR-Codes...",
     "fr-FR": "Génération d'un code QR exclusif WeChat...",
     "ko-KR": "위챗 전용 QR코드 생성중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21499-21517)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27841-27859)"],
     "$id": 32133,
     "$reviewed": {
       "ar-EG": "25f59a62",
@@ -3672,7 +3750,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22157-22163)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28499-28505)"],
     "$id": 32134,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -3696,7 +3774,7 @@
     "de-DE": "Bindung des WeChat-Scancodes",
     "fr-FR": "Liaison du code de numérisation WeChat",
     "ko-KR": "WeChat 스캔 코드 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22554-22564)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28896-28906)"],
     "$id": 32135,
     "$reviewed": {
       "ar-EG": "5176c88a",
@@ -3720,7 +3798,7 @@
     "de-DE": "Gerätebestätigungscode:",
     "fr-FR": "Code de vérification de l'appareil :",
     "ko-KR": "기기 인증 코드:",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23100-23110)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29442-29452)"],
     "$id": 32136,
     "$reviewed": {
       "ar-EG": "81745ea3",
@@ -3744,7 +3822,7 @@
     "de-DE": "Aktuellen Computer",
     "fr-FR": "Ordinateur actuel",
     "ko-KR": "현재 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23696-23704)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30038-30046)"],
     "$id": 32137,
     "$reviewed": {
       "ar-EG": "25939407",
@@ -3769,7 +3847,7 @@
     "fr-FR": "Numéro de queue : ...",
     "ko-KR": "꼬리번호: ...",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(23785-23796)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(30127-30138)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(17119-17130)"
     ],
     "$id": 32138,
@@ -3795,7 +3873,7 @@
     "de-DE": "QR-Code aktualisieren",
     "fr-FR": "Actualiser le code QR",
     "ko-KR": "QR 코드 새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24532-24541)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30874-30883)"],
     "$id": 32139,
     "$reviewed": {
       "ar-EG": "4374c441",
@@ -3819,7 +3897,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
     "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
     "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25945-25957)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32260-32272)"],
     "$id": 32140,
     "$reviewed": {
       "ar-EG": "1c9ebac9",
@@ -3844,8 +3922,8 @@
     "fr-FR": "Code de vérification de l'e-mail",
     "ko-KR": "이메일 인증 코드",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(26596-26605)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(29849-29858)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(32911-32920)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(36764-36773)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(26131-26140)"
     ],
     "$id": 32141,
@@ -3871,7 +3949,7 @@
     "de-DE": "Das Laden des QR-Codes ist fehlgeschlagen. Bitte suchen und folgen Sie „{name}“ auf WeChat",
     "fr-FR": "Échec du chargement du code QR, veuillez rechercher et suivre \"{name}\" sur WeChat",
     "ko-KR": "QR 코드 로드에 실패했습니다. WeChat에서 \"{name}\"를 검색하고 팔로우하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27249-27277)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33593-33621)"],
     "$id": 32142,
     "$reviewed": {
       "ar-EG": "89fa9e3d",
@@ -3895,7 +3973,7 @@
     "de-DE": "{name} Offizieller Konto-QR-Code",
     "fr-FR": "{name} Code QR du compte officiel",
     "ko-KR": "{name} 공식 계정 QR 코드",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27461-27477)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33855-33871)"],
     "$id": 32143,
     "$reviewed": {
       "ar-EG": "e87518d9",
@@ -3909,77 +3987,44 @@
       "ru-RU": "81934746"
     }
   },
-  "微信扫码关注「{name}」": {
-    "en-US": "Scan the QR code on WeChat to follow \"{name}\"",
-    "es-ES": "Escanee el código QR en WeChat para seguir a \"{name}\"",
-    "ar-EG": "امسح رمز الاستجابة السريعة على WeChat لمتابعة \"{name}\"",
-    "pt-PT": "Digitalize o código QR no WeChat para seguir \"{name}\"",
-    "ru-RU": "Отсканируйте QR-код в WeChat, чтобы подписаться на «{name}».",
-    "ja-JP": "WeChat で QR コードをスキャンして「{name}」をフォローしてください",
-    "de-DE": "Scannen Sie den QR-Code auf WeChat, um „{name}“ zu folgen",
-    "fr-FR": "Scannez le code QR sur WeChat pour suivre \"{name}\"",
-    "ko-KR": "\"{name}\"를 팔로우하려면 WeChat에서 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27926-27944)"],
-    "$id": 32144,
-    "$reviewed": {
-      "ar-EG": "228f335b",
-      "de-DE": "85b88313",
-      "en-US": "e9428dcb",
-      "es-ES": "f71b955f",
-      "fr-FR": "5b38dea4",
-      "ja-JP": "80c84f22",
-      "ko-KR": "e43d5fe9",
-      "pt-PT": "2381ed8e",
-      "ru-RU": "632246b2"
-    }
+  "微信扫一扫关注「{name}」": {
+    "en-US": "Scan and follow \"{name}\" on WeChat",
+    "es-ES": "Escanee y siga \"{name}\" en WeChat",
+    "ar-EG": "قم بمسح ومتابعة \"{name}\" على WeChat",
+    "pt-PT": "Digitalize e siga \"{name}\" no WeChat",
+    "ru-RU": "Сканируйте и подписывайтесь на «{name}» в WeChat.",
+    "ja-JP": "WeChat で「{name}」をスキャンしてフォローしてください",
+    "de-DE": "Scannen und folgen Sie „{name}“ auf WeChat",
+    "fr-FR": "Scannez et suivez « {name} » sur WeChat",
+    "ko-KR": "WeChat에서 \"{name}\"를 스캔하고 팔로우하세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34314-34333)"],
+    "$id": 39096
   },
-  "关注后点击：私信，查看欢迎消息中的 4 位数字口令（也可在公众号内回复“口令”获取）": {
-    "en-US": "After following, click: Private message to view the 4-digit password in the welcome message (you can also get it by replying \"password\" in the official account)",
-    "es-ES": "Después de seguir, haga clic en: Mensaje privado para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede obtenerla respondiendo \"contraseña\" en la cuenta oficial)",
-    "ar-EG": "بعد المتابعة اضغط على: رسالة خاصة لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الحصول عليها عن طريق الرد بـ \"كلمة المرور\" في الحساب الرسمي)",
-    "pt-PT": "Após seguir, clique em: Mensagem privada para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode obtê-la respondendo \"senha\" na conta oficial)",
-    "ru-RU": "После этого нажмите: Личное сообщение, чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете получить его, ответив «пароль» в официальном аккаунте).",
-    "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（公式アカウントで「パスワード」と返信しても取得できます）",
-    "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können es auch erhalten, indem Sie im offiziellen Konto auf „Passwort“ antworten).",
-    "fr-FR": "Après avoir suivi, cliquez sur : Message privé pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également l'obtenir en répondant « mot de passe » dans le compte officiel)",
-    "ko-KR": "팔로우 후 비공개 메시지를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. (공식 계정에서 \"비밀번호\"라고 답하여 비밀번호를 확인할 수도 있습니다.)",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28094-28165)"],
-    "$id": 32145,
-    "$reviewed": {
-      "ar-EG": "5d3ecf1a",
-      "de-DE": "f7eb1630",
-      "en-US": "6456c6b3",
-      "es-ES": "f7729e88",
-      "fr-FR": "6e8b502e",
-      "ja-JP": "23ec4c54",
-      "ko-KR": "961dc2f7",
-      "pt-PT": "dd249426",
-      "ru-RU": "cf36e260"
-    }
+  "关注后点「私信」查看欢迎语中的 4 位数字口令（也可回复“口令”获取）": {
+    "en-US": "After following, click \"Private Message\" to view the 4-digit password in the welcome message (you can also reply \"Password\" to obtain it)",
+    "es-ES": "Después de seguir, haga clic en \"Mensaje privado\" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder \"Contraseña\" para obtenerla)",
+    "ar-EG": "بعد المتابعة اضغط على \"رسالة خاصة\" لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الرد بكلمة المرور للحصول عليها)",
+    "pt-PT": "Após seguir, clique em “Mensagem Privada” para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode responder “Senha” para obtê-la)",
+    "ru-RU": "После этого нажмите «Личное сообщение», чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете ответить «Пароль», чтобы получить его).",
+    "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
+    "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
+    "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
+    "ko-KR": "팔로우 후 '비밀번호'를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. ('비밀번호'라고 답장하여 비밀번호를 얻을 수도 있습니다.)",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34499-34538)"],
+    "$id": 39097
   },
-  "4 位数字口令": {
-    "en-US": "4 digit password",
-    "es-ES": "Contraseña de 4 dígitos",
-    "ar-EG": "كلمة مرور مكونة من 4 أرقام",
-    "pt-PT": "Senha de 4 dígitos",
-    "ru-RU": "4-значный пароль",
-    "ja-JP": "4桁のパスワード",
-    "de-DE": "4-stelliges Passwort",
-    "fr-FR": "Mot de passe à 4 chiffres",
-    "ko-KR": "비밀번호 4자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28406-28417)"],
-    "$id": 32146,
-    "$reviewed": {
-      "ar-EG": "9ce8d600",
-      "de-DE": "2542b7f6",
-      "en-US": "81e99942",
-      "es-ES": "73448650",
-      "fr-FR": "a142c9de",
-      "ja-JP": "87f1e950",
-      "ko-KR": "f2aaeaca",
-      "pt-PT": "9c791a5f",
-      "ru-RU": "b493de6c"
-    }
+  "输入 4 位数字口令": {
+    "en-US": "Enter 4-digit password",
+    "es-ES": "Ingrese la contraseña de 4 dígitos",
+    "ar-EG": "أدخل كلمة المرور المكونة من 4 أرقام",
+    "pt-PT": "Digite a senha de 4 dígitos",
+    "ru-RU": "Введите 4-значный пароль",
+    "ja-JP": "4桁のパスワードを入力してください",
+    "de-DE": "Geben Sie ein 4-stelliges Passwort ein",
+    "fr-FR": "Entrez le mot de passe à 4 chiffres",
+    "ko-KR": "비밀번호 4자리를 입력하세요",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34758-34772)"],
+    "$id": 39098
   },
   "输入公众号回复的 4 位数字口令": {
     "en-US": "Enter the 4-digit password for the official account reply",
@@ -3991,7 +4036,7 @@
     "de-DE": "Geben Sie das 4-stellige Passwort für die offizielle Kontoantwort ein",
     "fr-FR": "Entrez le mot de passe à 4 chiffres pour la réponse du compte officiel",
     "ko-KR": "공식계정 답글 비밀번호 4자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28663-28683)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(35018-35038)"],
     "$id": 32147,
     "$reviewed": {
       "ar-EG": "beadfef0",
@@ -4015,7 +4060,7 @@
     "de-DE": "Häufig verwendete E-Mails",
     "fr-FR": "E-mails couramment utilisés",
     "ko-KR": "자주 사용되는 이메일",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29312-29320)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36227-36235)"],
     "$id": 32148,
     "$reviewed": {
       "ar-EG": "eb738a90",
@@ -4039,7 +4084,7 @@
     "de-DE": "Zum Beispiel IhrName@qq.com / 163.com",
     "fr-FR": "Par exemple votrenom@qq.com / 163.com",
     "ko-KR": "예를 들어 yourname@qq.com / 163.com",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29422-29454)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36337-36369)"],
     "$id": 32149,
     "$reviewed": {
       "ar-EG": "dc504ab7",
@@ -4063,7 +4108,7 @@
     "de-DE": "6 Ziffern",
     "fr-FR": "6 chiffres",
     "ko-KR": "6자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30048-30057)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36963-36972)"],
     "$id": 32150,
     "$reviewed": {
       "ar-EG": "f925ca41",
@@ -4088,7 +4133,7 @@
     "fr-FR": "Renvoyer dans {count} secondes",
     "ko-KR": "{count}초 후에 다시 보내기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30854-30870)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(37769-37785)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27374-27390)"
     ],
     "$id": 32151,
@@ -4115,7 +4160,7 @@
     "fr-FR": "Obtenir le code de vérification",
     "ko-KR": "인증 코드 받기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30945-30954)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(37860-37869)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27469-27478)"
     ],
     "$id": 32152,
@@ -4142,7 +4187,7 @@
     "fr-FR": "Code d'invitation d'un ami (facultatif)",
     "ko-KR": "친구 초대 코드(선택)",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(31451-31465)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(38361-38375)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(28783-28797)"
     ],
     "$id": 32153,
@@ -4168,7 +4213,7 @@
     "de-DE": "Diese Einheit hat bereits teilgenommen",
     "fr-FR": "Cette unité a déjà participé",
     "ko-KR": "이 단위는 이미 참여했습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31610-31620)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38532-38542)"],
     "$id": 32154,
     "$reviewed": {
       "ar-EG": "3ec853f7",
@@ -4192,7 +4237,7 @@
     "de-DE": "Füllen Sie das Formular aus, um exklusive Prämien zu erhalten",
     "fr-FR": "Remplissez pour recevoir des récompenses exclusives",
     "ko-KR": "독점 보상을 받으려면 작성하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31747-31761)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38681-38695)"],
     "$id": 32155,
     "$reviewed": {
       "ar-EG": "107749bc",
@@ -4216,7 +4261,7 @@
     "de-DE": "Diese Maschine hat bereits an der Freundschaftseinladung teilgenommen, sodass Sie diese nicht erneut ausfüllen müssen.",
     "fr-FR": "Cette machine a déjà participé à l'invitation d'ami, il n'est donc pas nécessaire de la remplir à nouveau.",
     "ko-KR": "이 기계는 이미 친구 초대에 참여했기 때문에 다시 입력할 필요가 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32029-32050)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38999-39020)"],
     "$id": 32156,
     "$reviewed": {
       "ar-EG": "d547a88a",
@@ -4241,7 +4286,7 @@
     "fr-FR": "Facultatif : saisissez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami.",
     "ko-KR": "선택사항: 친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(32074-32104)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(39048-39078)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(28958-28988)"
     ],
     "$id": 32157,
@@ -4257,33 +4302,6 @@
       "ru-RU": "f0aacaa2"
     }
   },
-  "填写好友邀请码，双方均可额外获赠萤火奖励": {
-    "en-US": "Fill in the friend invitation code and both parties will receive additional Firefly rewards",
-    "es-ES": "Complete el código de invitación de amigo y ambas partes recibirán recompensas adicionales de Firefly.",
-    "ar-EG": "املأ رمز دعوة الصديق وسيحصل كلا الطرفين على مكافآت Firefly إضافية",
-    "pt-PT": "Preencha o código de convite de amigo e ambas as partes receberão recompensas Firefly adicionais",
-    "ru-RU": "Введите код приглашения друга, и обе стороны получат дополнительные награды Firefly.",
-    "ja-JP": "友達の招待コードを入力すると、双方が追加の Firefly 報酬を受け取ります",
-    "de-DE": "Geben Sie den Einladungscode für Freunde ein und beide Parteien erhalten zusätzliche Firefly-Prämien",
-    "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
-    "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
-    "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(32520-32544)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(29322-29346)"
-    ],
-    "$id": 32280,
-    "$reviewed": {
-      "ar-EG": "81ba019a",
-      "de-DE": "460c9f0d",
-      "en-US": "32d8b1bd",
-      "es-ES": "c409f308",
-      "fr-FR": "2dbf3cff",
-      "ja-JP": "34cc5f53",
-      "ko-KR": "0ea6b476",
-      "pt-PT": "5b54e16b",
-      "ru-RU": "19610f30"
-    }
-  },
   "正在激活账号...": {
     "en-US": "Activating account...",
     "es-ES": "Activando cuenta...",
@@ -4294,7 +4312,10 @@
     "de-DE": "Konto wird aktiviert...",
     "fr-FR": "Activation du compte...",
     "ko-KR": "계정 활성화 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33432-33445)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(40105-40118)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(43776-43789)"
+    ],
     "$id": 32159,
     "$reviewed": {
       "ar-EG": "d48ae76e",
@@ -4308,6 +4329,29 @@
       "ru-RU": "dbe2241f"
     }
   },
+  "下一步": {
+    "en-US": "Next step",
+    "es-ES": "Siguiente paso",
+    "ar-EG": "الخطوة التالية",
+    "pt-PT": "Próxima etapa",
+    "ru-RU": "Следующий шаг",
+    "ja-JP": "次のステップ",
+    "de-DE": "Nächster Schritt",
+    "fr-FR": "Étape suivante",
+    "ko-KR": "다음 단계",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40224-40231)"],
+    "$id": 39099,
+    "$reviewed": {
+      "ar-EG": "2d1e6c58",
+      "de-DE": "eeba8e5b",
+      "en-US": "5500eef9",
+      "es-ES": "fec96c97",
+      "fr-FR": "992dbd53",
+      "ko-KR": "cd6f9480",
+      "pt-PT": "12219b82",
+      "ru-RU": "3164c0ab"
+    }
+  },
   "完成绑定并进入软件": {
     "en-US": "Complete binding and enter the software",
     "es-ES": "Complete el enlace e ingrese al software.",
@@ -4318,7 +4362,7 @@
     "de-DE": "Schließen Sie die Bindung ab und geben Sie die Software ein",
     "fr-FR": "Terminez la liaison et entrez dans le logiciel",
     "ko-KR": "바인딩 완료 및 소프트웨어 입력",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33504-33517)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40354-40367)"],
     "$id": 32160,
     "$reviewed": {
       "ar-EG": "289bd039",
@@ -4332,29 +4376,122 @@
       "ru-RU": "8da471be"
     }
   },
-  "返回重新扫码": {
-    "en-US": "Go back and scan the code again",
-    "es-ES": "Regresa y escanea el código nuevamente.",
-    "ar-EG": "ارجع وامسح الرمز ضوئيًا مرة أخرى",
-    "pt-PT": "Volte e leia o código novamente",
-    "ru-RU": "Вернитесь и отсканируйте код еще раз.",
-    "ja-JP": "戻ってコードをもう一度スキャンします",
-    "de-DE": "Gehen Sie zurück und scannen Sie den Code erneut",
-    "fr-FR": "Revenez en arrière et scannez à nouveau le code",
-    "ko-KR": "돌아가서 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34085-34095)"],
-    "$id": 32161,
-    "$reviewed": {
-      "ar-EG": "b3cdff6d",
-      "de-DE": "87e77554",
-      "en-US": "47ce81ec",
-      "es-ES": "e4963347",
-      "fr-FR": "98b9aac8",
-      "ja-JP": "dfca78c7",
-      "ko-KR": "32256025",
-      "pt-PT": "655a17c0",
-      "ru-RU": "d9f44e25"
-    }
+  "更换其他微信账号": {
+    "en-US": "Change other WeChat account",
+    "es-ES": "Cambiar otra cuenta de WeChat",
+    "ar-EG": "قم بتغيير حساب WeChat الآخر",
+    "pt-PT": "Alterar outra conta WeChat",
+    "ru-RU": "Изменить другую учетную запись WeChat",
+    "ja-JP": "他のWeChatアカウントを変更する",
+    "de-DE": "Anderes WeChat-Konto ändern",
+    "fr-FR": "Changer un autre compte WeChat",
+    "ko-KR": "다른 WeChat 계정 변경",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40915-40927)"],
+    "$id": 39100
+  },
+  "好友邀请码（选填）": {
+    "en-US": "Friend invitation code (optional)",
+    "es-ES": "Código de invitación de amigo (opcional)",
+    "ar-EG": "رمز دعوة الصديق (اختياري)",
+    "pt-PT": "Código de convite de amigo (opcional)",
+    "ru-RU": "Код приглашения друга (необязательно)",
+    "ja-JP": "友達招待コード（オプション）",
+    "de-DE": "Einladungscode für Freunde (optional)",
+    "fr-FR": "Code d'invitation d'un ami (facultatif)",
+    "ko-KR": "친구 초대 코드(선택)",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(41858-41871)"],
+    "$id": 39101
+  },
+  "双方均可获赠萤火奖励": {
+    "en-US": "Both parties can receive Firefly rewards",
+    "es-ES": "Ambas partes pueden recibir recompensas de Firefly",
+    "ar-EG": "يمكن لكلا الطرفين الحصول على مكافآت Firefly",
+    "pt-PT": "Ambas as partes podem receber recompensas Firefly",
+    "ru-RU": "Обе стороны могут получить награды Firefly.",
+    "ja-JP": "双方が Firefly 報酬を受け取ることができます",
+    "de-DE": "Beide Parteien können Firefly-Belohnungen erhalten",
+    "fr-FR": "Les deux parties peuvent recevoir des récompenses Firefly",
+    "ko-KR": "양측 모두 Firefly 보상을 받을 수 있습니다.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(42029-42043)"],
+    "$id": 39102
+  },
+  "输入好友的 8 位或 16 位邀请码或邀请链接": {
+    "en-US": "Enter your friend’s 8-digit or 16-digit invitation code or invitation link",
+    "es-ES": "Ingrese el código de invitación de 8 o 16 dígitos de su amigo o el enlace de invitación",
+    "ar-EG": "أدخل رمز الدعوة المكون من 8 أو 16 رقمًا أو رابط الدعوة الخاص بصديقك",
+    "pt-PT": "Digite o código de convite de 8 ou 16 dígitos ou o link de convite do seu amigo",
+    "ru-RU": "Введите 8-значный или 16-значный код приглашения вашего друга или ссылку на приглашение.",
+    "ja-JP": "友達の 8 桁または 16 桁の招待コードまたは招待リンクを入力してください",
+    "de-DE": "Geben Sie den 8- oder 16-stelligen Einladungscode oder Einladungslink Ihres Freundes ein",
+    "fr-FR": "Entrez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami",
+    "ko-KR": "친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(42224-42251)"],
+    "$id": 39103
+  },
+  "支持直接粘贴好友分享的邀请链接，系统会自动提取邀请码": {
+    "en-US": "Supports directly pasting invitation links shared by friends, and the system will automatically extract the invitation code",
+    "es-ES": "Admite pegar directamente enlaces de invitación compartidos por amigos y el sistema extraerá automáticamente el código de invitación",
+    "ar-EG": "يدعم لصق روابط الدعوة التي يشاركها الأصدقاء مباشرة، وسيقوم النظام تلقائيًا باستخراج رمز الدعوة",
+    "pt-PT": "Suporta a colagem direta de links de convite compartilhados por amigos, e o sistema extrairá automaticamente o código de convite",
+    "ru-RU": "Поддерживает прямую вставку ссылок на приглашения, которыми поделились друзья, и система автоматически извлекает код приглашения.",
+    "ja-JP": "友人が共有した招待リンクの直接貼り付けをサポートし、システムが自動的に招待コードを抽出します。",
+    "de-DE": "Unterstützt das direkte Einfügen von Einladungslinks, die von Freunden geteilt wurden, und das System extrahiert automatisch den Einladungscode",
+    "fr-FR": "Prend en charge le collage direct des liens d'invitation partagés par des amis, et le système extraira automatiquement le code d'invitation",
+    "ko-KR": "친구가 공유한 초대 링크를 직접 붙여넣는 기능을 지원하며 시스템이 자동으로 초대 코드를 추출합니다.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(43103-43133)"],
+    "$id": 39104
+  },
+  "使用邀请码并进入软件": {
+    "en-US": "Use the invitation code and enter the software",
+    "es-ES": "Utilice el código de invitación e ingrese al software.",
+    "ar-EG": "استخدم رمز الدعوة وأدخل البرنامج",
+    "pt-PT": "Use o código de convite e entre no software",
+    "ru-RU": "Используйте код приглашения и войдите в программное обеспечение",
+    "ja-JP": "招待コードを使用してソフトウェアに入る",
+    "de-DE": "Verwenden Sie den Einladungscode und geben Sie die Software ein",
+    "fr-FR": "Utilisez le code d'invitation et entrez dans le logiciel",
+    "ko-KR": "초대 코드를 사용하여 소프트웨어에 들어가십시오",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(43854-43868)"],
+    "$id": 39105
+  },
+  "正在进入软件...": {
+    "en-US": "Entering software...",
+    "es-ES": "Entrando al software...",
+    "ar-EG": "دخول البرامج...",
+    "pt-PT": "Entrando no software...",
+    "ru-RU": "Ввод программного обеспечения...",
+    "ja-JP": "ソフトウェアを入力中...",
+    "de-DE": "Software eingeben...",
+    "fr-FR": "Saisie du logiciel...",
+    "ko-KR": "소프트웨어를 입력하는 중...",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(44461-44474)"],
+    "$id": 39106
+  },
+  "暂无邀请码，跳过并进入软件": {
+    "en-US": "There is no invitation code yet, skip and enter the software",
+    "es-ES": "Aún no hay código de invitación, omita e ingrese al software.",
+    "ar-EG": "لا يوجد رمز دعوة بعد، قم بالتخطي والدخول إلى البرنامج",
+    "pt-PT": "Ainda não há código de convite, pule e entre no software",
+    "ru-RU": "Кода приглашения пока нет, пропустите и введите программное обеспечение",
+    "ja-JP": "招待コードはまだありません。スキップしてソフトウェアに入ります",
+    "de-DE": "Es gibt noch keinen Einladungscode, überspringen Sie ihn und geben Sie die Software ein",
+    "fr-FR": "Il n'y a pas encore de code d'invitation, ignorez et entrez dans le logiciel",
+    "ko-KR": "아직 초대 코드가 없습니다. 건너뛰고 소프트웨어를 입력하세요.",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(44539-44556)"],
+    "$id": 39107
+  },
+  "返回上一步": {
+    "en-US": "Return to previous step",
+    "es-ES": "Volver al paso anterior",
+    "ar-EG": "العودة إلى الخطوة السابقة",
+    "pt-PT": "Voltar ao passo anterior",
+    "ru-RU": "Вернуться к предыдущему шагу",
+    "ja-JP": "前のステップに戻る",
+    "de-DE": "Kehren Sie zum vorherigen Schritt zurück",
+    "fr-FR": "Revenir à l'étape précédente",
+    "ko-KR": "이전 단계로 돌아가기",
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(45279-45288)"],
+    "$id": 39108
   },
   "绑定与账号激活成功": {
     "en-US": "Binding and account activation successful",
@@ -4366,7 +4503,7 @@
     "de-DE": "Bindung und Kontoaktivierung erfolgreich",
     "fr-FR": "Liaison et activation du compte réussies",
     "ko-KR": "바인딩 및 계정 활성화 성공",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34595-34608)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(45784-45797)"],
     "$id": 32162,
     "$reviewed": {
       "ar-EG": "04fe3e99",
@@ -4390,7 +4527,7 @@
     "de-DE": "Mitgliedervermögen synchronisieren und in die Software eingeben...",
     "fr-FR": "Synchronisation des actifs des membres et saisie du logiciel...",
     "ko-KR": "회원 자산 동기화 및 소프트웨어 진입 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34694-34714)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(45883-45903)"],
     "$id": 32163,
     "$reviewed": {
       "ar-EG": "fb2a6bf8",
@@ -4415,7 +4552,7 @@
     "fr-FR": "Remplacement de l'appareil réussi, connexion terminée !",
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(35892-35909)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(47081-47098)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(10021-10038)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(33316-33333)"
     ],
@@ -4443,7 +4580,7 @@
     "fr-FR": "La récompense de l'invitation d'ami a été utilisée avec succès !",
     "ko-KR": "친구 초대 보상이 성공적으로 사용되었습니다!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(36566-36581)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(47755-47770)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(9464-9479)"
     ],
     "$id": 32165,
@@ -4469,7 +4606,7 @@
     "de-DE": "Die Bindungsänderung war erfolgreich, aber {msg}",
     "fr-FR": "Le changement de liaison a réussi, mais {msg}",
     "ko-KR": "바인딩 변경이 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36881-36896)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(48070-48085)"],
     "$id": 32167,
     "$reviewed": {
       "ar-EG": "58998219",
@@ -4493,7 +4630,7 @@
     "de-DE": "Später anmelden",
     "fr-FR": "Se connecter plus tard",
     "ko-KR": "나중에 로그인",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40406-40414)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(51595-51603)"],
     "$id": 35369,
     "$reviewed": {
       "ar-EG": "729d563d",
@@ -4517,7 +4654,7 @@
     "de-DE": "Mit Offline-Unternehmenslizenz aktivieren",
     "fr-FR": "Activer avec une clé de licence entreprise hors ligne",
     "ko-KR": "기업용 오프라인 라이선스 코드로 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40889-40904)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(52078-52093)"],
     "$id": 35370,
     "$reviewed": {
       "ar-EG": "45233c58",
@@ -6882,6 +7019,30 @@
       "ko-KR": "e225a6fd",
       "pt-PT": "8f4bb7c5",
       "ru-RU": "939e95a1"
+    }
+  },
+  "填写好友邀请码，双方均可额外获赠萤火奖励": {
+    "en-US": "Fill in the friend invitation code and both parties will receive additional Firefly rewards",
+    "es-ES": "Complete el código de invitación de amigo y ambas partes recibirán recompensas adicionales de Firefly.",
+    "ar-EG": "املأ رمز دعوة الصديق وسيحصل كلا الطرفين على مكافآت Firefly إضافية",
+    "pt-PT": "Preencha o código de convite de amigo e ambas as partes receberão recompensas Firefly adicionais",
+    "ru-RU": "Введите код приглашения друга, и обе стороны получат дополнительные награды Firefly.",
+    "ja-JP": "友達の招待コードを入力すると、双方が追加の Firefly 報酬を受け取ります",
+    "de-DE": "Geben Sie den Einladungscode für Freunde ein und beide Parteien erhalten zusätzliche Firefly-Prämien",
+    "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
+    "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29322-29346)"],
+    "$id": 32280,
+    "$reviewed": {
+      "ar-EG": "81ba019a",
+      "de-DE": "460c9f0d",
+      "en-US": "32d8b1bd",
+      "es-ES": "c409f308",
+      "fr-FR": "2dbf3cff",
+      "ja-JP": "34cc5f53",
+      "ko-KR": "0ea6b476",
+      "pt-PT": "5b54e16b",
+      "ru-RU": "19610f30"
     }
   },
   "登录处理中，请稍候": {

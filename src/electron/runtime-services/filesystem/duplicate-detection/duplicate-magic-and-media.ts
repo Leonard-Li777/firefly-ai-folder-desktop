@@ -1,7 +1,7 @@
 import { promises as fsp } from 'node:fs'
 import { spawn } from 'node:child_process'
 import * as path from 'path'
-import { LogCategory, logger, getExifToolPath } from '@firefly/shared'
+import { LogCategory, logger, getExifToolPathAsync } from '@firefly/shared'
 import { existsAsync, readdirTyped, safeUnlink, statOrNull } from '../../../infra/fs'
 
 export interface SpawnAsyncResult {
@@ -36,7 +36,11 @@ export async function spawnAsync(
       })
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err))
-      logger.warn(LogCategory.FILE_ORGANIZATION, `[spawnAsync] 启动外部程序失败 [${command}]:`, error)
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[spawnAsync] 启动外部程序失败 [${command}]:`,
+        error
+      )
       finish({ status: null, error })
       return
     }
@@ -47,7 +51,11 @@ export async function spawnAsync(
           child.kill()
         } catch {}
         const timeoutErr = new Error(`Command timed out after ${options.timeoutMs}ms: ${command}`)
-        logger.warn(LogCategory.FILE_ORGANIZATION, `[spawnAsync] 外部程序超时 [${command}]:`, timeoutErr)
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[spawnAsync] 外部程序超时 [${command}]:`,
+          timeoutErr
+        )
         finish({ status: null, error: timeoutErr })
       }, options.timeoutMs)
     }
@@ -94,28 +102,13 @@ export async function detectExtensionFromMagicBytes(filePath: string): Promise<s
   }
 
   if (buffer[0] === 0xff && buffer[1] === 0xd8) properExt = '.jpg'
-  else if (
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47
-  )
+  else if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47)
     properExt = '.png'
   else if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46) properExt = '.gif'
-  else if (
-    buffer[0] === 0x25 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x44 &&
-    buffer[3] === 0x46
-  )
+  else if (buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46)
     properExt = '.pdf'
   else if (buffer[0] === 0x50 && buffer[1] === 0x4b) properExt = '.zip'
-  else if (
-    buffer[0] === 0x52 &&
-    buffer[1] === 0x49 &&
-    buffer[2] === 0x46 &&
-    buffer[3] === 0x46
-  )
+  else if (buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46)
     properExt = '.webp'
 
   return properExt
@@ -143,8 +136,6 @@ export async function cleanExifForFile(
     // 探测内置 ExifTool 二进制：统一走 @firefly/shared 的 ResourceLocator，
     // 唯一权威来源是 extraResources/bin/exiftool（安装包内置），
     // 严禁回锚 node_modules/exiftool-vendored.exe 副本（打包体积黑洞，运行时不保证存在）
-    const findExifTool = () => getExifToolPath()
-
     const meta = await sharpModule(filePath)
       .metadata()
       .catch(() => null)
@@ -152,7 +143,7 @@ export async function cleanExifForFile(
 
     if (!needsRotation) {
       // 方案 A（无损优先）：图片本就是正向朝向，无需像素重编码。使用 ExifTool 直接剔除元数据
-      const exifToolPath = findExifTool()
+      const exifToolPath = await getExifToolPathAsync()
       if (exifToolPath) {
         try {
           await safeUnlink(outFilePath)

@@ -243,8 +243,8 @@ async function resolvePreflightCapableExecutable(
 
     try {
       push(
-        ResourceLocator.resolveBin('omni/firefly-omni') ||
-          ResourceLocator.resolveBin('firefly-omni')
+        ResourceLocator.resolveBin('omni/firefly-omni', { useShortPath: false }) ||
+          ResourceLocator.resolveBin('firefly-omni', { useShortPath: false })
       )
     } catch {
       // ignore

@@ -11,7 +11,8 @@ import {
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { IErrorRecoveryConfig } from '../types'
 import { databaseService } from '../../database/database-service'
-import { compressText, decompressText, decompressJson } from '../../../utils/text-compressor'
+import { compressTextAsync, decompressText, decompressJson } from '../../../utils/text-compressor'
+import { queueBodyFtsSync } from '../fts-sync-hooks'
 import {
   resolveAnalysisTimeoutBudget,
   resolveAiStageTimeoutMs
@@ -141,7 +142,8 @@ export async function processLocalAnalysis(
     }
   }
   const effectiveExtractedContent =
-    fileInfo.content || (existingQuality?.content ? decompressText(existingQuality.content) || '' : '')
+    fileInfo.content ||
+    (existingQuality?.content ? decompressText(existingQuality.content) || '' : '')
 
   const skipDecision = shouldSkipQualityScoring({
     filePath,
@@ -327,16 +329,19 @@ export async function processLocalAnalysis(
 
       if (processResult.lrc && databaseService.db) {
         try {
-          databaseService.db
-            .prepare(
+          const compressedLrc = await compressTextAsync(processResult.lrc)
+          const db = databaseService.db
+          if (db) {
+            db.prepare(
               `
             INSERT INTO file_contents (file_fingerprint, lrc)
             VALUES (?, ?)
             ON CONFLICT(file_fingerprint) DO UPDATE SET
               lrc = excluded.lrc
             `
-            )
-            .run(fileFingerprint, compressText(processResult.lrc))
+            ).run(fileFingerprint, compressedLrc)
+            queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
+          }
         } catch (lrcDbErr) {
           logger.error(
             LogCategory.ANALYSIS_QUEUE,

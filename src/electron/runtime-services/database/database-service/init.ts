@@ -172,7 +172,7 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
   protected bodyFtsDirtyHook: BodyFtsDirtyHook | null = null
   /** Ticket 02：关库/切区前同步排空钩子（须在 dbEpoch++ 与 _db.close() 之前执行） */
   protected beforeCloseHook:
-    | ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => void)
+    | ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' | 'reset' }) => void)
     | null = null
 
   /**

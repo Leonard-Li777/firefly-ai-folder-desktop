@@ -40,7 +40,6 @@ const CONTENT_TAGS_NAME = CANONICAL_NAMES.CONTENT_TAGS
 import { DeterministicCodeGenerator, stripXmlWrapperTags } from '@firefly/core-engine'
 import { databaseService } from '../../database/database-service'
 import { readDisplayLocale } from '../../database/database-service/display-locale-seam'
-import { FtsProjectionService } from '../../database/fts-projection'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { incrementalAbsorbNewTagsOnWritePath } from '../../filesystem/virtual-directory-service/pan-cluster-persistence'
@@ -48,11 +47,11 @@ import { magikaService } from '../../system/magika-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
 import fs from 'node:fs'
 import path from 'node:path'
-import { compressText, compressJson } from '../../../utils/text-compressor'
+import { compressTextAsync, compressJsonAsync } from '../../../utils/text-compressor'
 import { sanitizePureFileExif } from '../../../utils/exif-sanitizer'
 // 工单 05 终态 D（缓存命中）：与 file-processor 五终态共用同一 canonical 固化入口
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
-import { queueFtsSync } from '../fts-sync-hooks'
+import { queueBodyFtsSync, queueFtsSync } from '../fts-sync-hooks'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 
 /**
@@ -101,7 +100,7 @@ export async function saveCloudResult(
     const physicalExt = path.extname(filePath).toLowerCase()
     const rawType = physicalExt || item.type || ''
     let fileType = normalizeFileExtension(rawType)
-    const stats = fs.statSync(filePath)
+    const stats = await fs.promises.stat(filePath)
     const fileCategory = getFileCategory(filePath)
     const topologyContext = {
       category: fileCategory,
@@ -274,6 +273,17 @@ export async function saveCloudResult(
       )
     }
 
+    // 纯净化守卫：file_contents.exif 严禁写入任何 AI / Omni 分析产物与向量，仅保留 exiftool / 文件原生元数据
+    const sanitizedMetadata = sanitizePureFileExif(fileData.metadata)
+    const [compressedContent, compressedMultimodal, compressedOcr, compressedLrc, compressedExif] =
+      await Promise.all([
+        compressTextAsync(content),
+        compressTextAsync(multimodalContent),
+        compressTextAsync(data.ocr || null),
+        compressTextAsync(data.lrc || null),
+        compressJsonAsync(sanitizedMetadata)
+      ])
+
     // 本次回灌是否造成文件标签集合增删（供事务末尾置 files.pinyin_state=0 脏标记）
     let tagsChanged = false
     const runTransaction = db.transaction(() => {
@@ -314,9 +324,6 @@ export async function saveCloudResult(
         new Date(stats.atime).toISOString()
       )
 
-      // 纯净化守卫：file_contents.exif 严禁写入任何 AI / Omni 分析产物与向量，仅保留 exiftool / 文件原生元数据
-      const sanitizedMetadata = sanitizePureFileExif(fileData.metadata)
-
       db.prepare(
         `
         INSERT INTO file_contents (
@@ -339,11 +346,11 @@ export async function saveCloudResult(
       `
       ).run(
         fileFingerprint,
-        compressText(content),
-        compressText(multimodalContent),
-        compressText(data.ocr || null),
-        compressText(data.lrc || null),
-        compressJson(sanitizedMetadata),
+        compressedContent,
+        compressedMultimodal,
+        compressedOcr,
+        compressedLrc,
+        compressedExif,
         fileData.analysisStats,
         qualityScore,
         fileData.qualityConfidence,
@@ -352,14 +359,6 @@ export async function saveCloudResult(
         fileData.groupingReason,
         fileData.groupingConfidence
       )
-
-      // Issue 03 Step 2：冷正文同事务投影（content/multimodal/ocr/lrc 均为调用方持有的明文）
-      new FtsProjectionService(db).syncBodyFtsByFingerprint(fileFingerprint, {
-        content: content ?? '',
-        multimodalContent: multimodalContent ?? '',
-        ocr: data.ocr || '',
-        lrc: data.lrc || ''
-      })
 
       db.prepare(
         `
@@ -691,6 +690,7 @@ export async function saveCloudResult(
     })
 
     runTransaction()
+    queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
     queueFtsSync(fileFingerprint)
     // Phase 3 写路径增量维护：新落库的内容标签按 O(K) 质心相似度尝试吸附入既有持久化快照簇（零阻塞）
     if (tagsChanged && Array.isArray(data?.tags) && data.tags.length > 0 && workspaceId != null) {

@@ -13,7 +13,16 @@ import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignor
 /**
  * 处理空文件
  */
-export async function handleEmptyFile(item: AnalysisQueueItem, workspaceId: number): Promise<void> {
+export async function handleEmptyFile(
+  item: AnalysisQueueItem,
+  workspaceId: number,
+  onUpdateItemStatus?: (
+    itemId: number,
+    status: 'pending' | 'failed',
+    progress: number,
+    error?: string
+  ) => void
+): Promise<void> {
   const db = databaseService.db
   if (!db) throw new Error(t('数据库未初始化'))
 
@@ -24,7 +33,7 @@ export async function handleEmptyFile(item: AnalysisQueueItem, workspaceId: numb
   // 前缀使用 t() 包裹，与 "空文件" 默认标签保持一致（smart_name 为持久化数据，生成后不随语言切换重算）。
   // 落盘时 updateFileAnalysisResult 内部会经 resolveUniqueSmartName 重名去重（冲突时追加序号）。
   const emptySmartName = `[${t('空文件')}] ${fileName}`
-  const stats = fs.statSync(filePath)
+  const stats = await fs.promises.stat(filePath)
   const emptyHash = '0'.repeat(32)
 
   const dirPath = path.dirname(filePath)
@@ -108,7 +117,7 @@ export async function handleEmptyFile(item: AnalysisQueueItem, workspaceId: numb
     })
   } catch (err) {
     if (err instanceof StaleWriteError) {
-      handleStaleWriteError(err, item)
+      handleStaleWriteError(err, item, onUpdateItemStatus)
     }
     throw err
   }

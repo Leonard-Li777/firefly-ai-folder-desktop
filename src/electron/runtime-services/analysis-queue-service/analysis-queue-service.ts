@@ -60,6 +60,7 @@ import {
   cancelScheduledBodyFtsReconcile,
   flushFtsSync,
   queueBodyFtsSync,
+  resetBodyFtsState,
   scheduleBodyFtsReconcile
 } from './fts-sync-hooks'
 import {
@@ -510,9 +511,13 @@ export class AnalysisQueueService {
     }
     if (typeof (databaseService as any).setBeforeCloseHook === 'function') {
       ;(databaseService as any).setBeforeCloseHook(
-        (ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => {
+        (ctx?: { reason?: 'close' | 'switch' | 'checkpoint' | 'reset' }) => {
           panClusterPrecomputeScheduler.cancelAll()
           cancelScheduledBodyFtsReconcile()
+          if (ctx?.reason === 'reset') {
+            resetBodyFtsState()
+            return
+          }
           flushFtsSync({ reason: ctx?.reason })
         }
       )
@@ -565,6 +570,8 @@ export class AnalysisQueueService {
       // 创世 Baseline V1 起，维度/标签体系已统一由 file_tags 树承载，
       // 不再存在 FileDimensionService 与 file_dimensions 表的运行时初始化流程。
       this.directoryContextService = new DirectoryContextService(this.aiService)
+      this.installBodyFtsHooks()
+      scheduleBodyFtsReconcile()
     } catch (error) {
       logger.error(LogCategory.MAIN, '[AnalysisQueue] 重新加载数据库相关的维度服务失败:', error)
     }

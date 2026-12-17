@@ -567,7 +567,9 @@ export class ConfigOrchestrator extends EventEmitter {
   }
 
   setValue(key: ConfigKey, value: unknown): void {
-    void this.updateValue(key, value)
+    void this.updateValue(key, value).catch(err => {
+      logger.warn(LogCategory.CONFIG, `[ConfigOrchestrator] setValue(${key}) 失败:`, err)
+    })
   }
 
   async updateValue(key: ConfigKey, value: unknown, options?: UpdateOptions): Promise<void> {
@@ -685,12 +687,35 @@ export class ConfigOrchestrator extends EventEmitter {
       )
 
     if (canUseSilentFastPath) {
-      // 强制先批量落盘 unifiedStore；落盘抛错时严禁修改 cachedConfig / cachedFlatValues
+      // 强制先批量落盘 unifiedStore；落盘抛错时 best-effort 回滚本批次已落盘键，且严禁修改 cachedConfig / cachedFlatValues
+      const previousPersisted = pendingEntries.map(entry => ({
+        path: entry.path,
+        previousValue: this.unifiedStore.get(entry.path)
+      }))
+      const writtenIndices: number[] = []
       try {
-        for (const entry of pendingEntries) {
+        for (let i = 0; i < pendingEntries.length; i += 1) {
+          const entry = pendingEntries[i]
           this.unifiedStore.set(entry.path, entry.normalized as unknown)
+          writtenIndices.push(i)
         }
       } catch (error) {
+        for (let i = writtenIndices.length - 1; i >= 0; i -= 1) {
+          const prev = previousPersisted[writtenIndices[i]]
+          try {
+            if (prev.previousValue === undefined) {
+              this.unifiedStore.delete(prev.path)
+            } else {
+              this.unifiedStore.set(prev.path, prev.previousValue as unknown)
+            }
+          } catch (rollbackError) {
+            logger.warn(
+              LogCategory.CONFIG,
+              `[ConfigOrchestrator] 静默内部键回滚失败 (${prev.path}):`,
+              rollbackError
+            )
+          }
+        }
         logger.warn(
           LogCategory.CONFIG,
           '[ConfigOrchestrator] 静默内部键落盘失败，保持内存缓存不变:',

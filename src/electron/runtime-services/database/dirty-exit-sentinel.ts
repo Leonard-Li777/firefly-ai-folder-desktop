@@ -27,6 +27,7 @@ let activeUserDataDir: string | null = null
 let activeSingleInstanceLockHeld = false
 let sentinelsInitializedThisSession = false
 let pendingDirtyExitCheck = false
+let dirtyExitDetectedThisSession = false
 let inFlightQuickCheck: Promise<QuickCheckOutcome> | null = null
 let inFlightConfirmQuarantine: Promise<ConfirmQuarantineResult> | null = null
 let delayedCheckTimer: NodeJS.Timeout | null = null
@@ -115,6 +116,7 @@ export function initSessionSentinelsOnStartup(
   const payload = JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })
   fs.writeFileSync(alivePath, payload, 'utf8')
   pendingDirtyExitCheck = dirtyExitDetected
+  dirtyExitDetectedThisSession = dirtyExitDetected
 
   if (dirtyExitDetected) {
     logger.warn(
@@ -208,6 +210,14 @@ export function removeCheckingSentinelSync(userDataDir?: string): void {
 
 export function hasPendingDirtyExitCheck(): boolean {
   return pendingDirtyExitCheck
+}
+
+/**
+ * 会话级锁存的脏退出检测标志（仅在启动初始化时置位，不被 removeCheckingSentinelSync 清零），
+ * 供 15s 延迟的冷正文 FTS 轨道 B 对账避免与同延迟 15s 异步体检产生竞态。
+ */
+export function wasDirtyExitDetectedThisSession(): boolean {
+  return dirtyExitDetectedThisSession
 }
 
 /**
@@ -632,6 +642,7 @@ export function _resetDirtyExitSentinelForTesting(): void {
   activeSingleInstanceLockHeld = false
   sentinelsInitializedThisSession = false
   pendingDirtyExitCheck = false
+  dirtyExitDetectedThisSession = false
   inFlightQuickCheck = null
   inFlightConfirmQuarantine = null
   if (delayedCheckTimer) {

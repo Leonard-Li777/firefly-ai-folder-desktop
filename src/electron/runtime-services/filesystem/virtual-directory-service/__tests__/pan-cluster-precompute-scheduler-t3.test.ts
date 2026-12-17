@@ -194,4 +194,55 @@ describe('Ticket 03 Part 3: PanClusterPrecomputeScheduler stagger, global serial
     const resCancel = await pCancel
     expect(resCancel.status).toBe('yielded')
   })
+
+  it('aborts in-flight work for a specific workspace on cancelWorkspace(wsId) and yields cleanly on closed DB', async () => {
+    let releaseWs12!: () => void
+    const scheduler = new PanClusterPrecomputeScheduler({
+      isOmniReady: () => true,
+      getDbEpoch: () => 30,
+      executePrecompute: () =>
+        new Promise<void>(resolve => {
+          releaseWs12 = resolve
+        })
+    })
+
+    const pWs12 = scheduler.executeWorkspacePrecomputeNow({
+      db: createFakeDb(),
+      workspaceId: 12,
+      reason: 'cancel-workspace-midflight'
+    })
+
+    // Wait until executePrecompute is entered
+    await new Promise(r => setTimeout(r, 15))
+    expect(scheduler.isInFlight(12)).toBe(true)
+
+    // Canceling a different workspace must not abort ws 12; canceling ws 12 must abort it
+    scheduler.cancelWorkspace(999)
+    scheduler.cancelWorkspace(12)
+    releaseWs12()
+
+    const resWs12 = await pWs12
+    expect(resWs12.status).toBe('yielded')
+    expect(resWs12.workspaceId).toBe(12)
+
+    // Subsequent run for ws 12 after cancelWorkspace succeeds normally
+    const executeSpy = vi.fn(async () => {})
+    const scheduler2 = new PanClusterPrecomputeScheduler({
+      isOmniReady: () => true,
+      getDbEpoch: () => 30,
+      executePrecompute: executeSpy
+    })
+
+    const closedDb = {
+      open: false,
+      prepare: () => ({ get: () => undefined, all: () => [] })
+    }
+    const resClosedDb = await scheduler2.executeWorkspacePrecomputeNow({
+      db: closedDb,
+      workspaceId: 13,
+      reason: 'closed-db-check'
+    })
+    expect(resClosedDb.status).toBe('yielded')
+    expect(executeSpy).not.toHaveBeenCalled()
+  })
 })

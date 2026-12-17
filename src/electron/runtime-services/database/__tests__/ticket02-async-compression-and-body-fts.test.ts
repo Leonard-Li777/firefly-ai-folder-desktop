@@ -39,9 +39,13 @@ import { FileDao, StaleWriteError } from '../dao/file-dao'
 import { FtsProjectionService } from '../fts-projection'
 import { compressJson, compressText, decompressText } from '../../../utils/text-compressor'
 import {
+  _resetDirtyExitSentinelForTesting,
   clearSessionSentinelsSync,
   getSessionSentinelPaths,
-  initSessionSentinelsOnStartup
+  hasPendingDirtyExitCheck,
+  initSessionSentinelsOnStartup,
+  removeCheckingSentinelSync,
+  wasDirtyExitDetectedThisSession
 } from '../dirty-exit-sentinel'
 import {
   FTS_SYNC_MAX_SAMPLED_CHARS,
@@ -845,5 +849,286 @@ describe('Ticket 02: 两段式 updateFileAnalysisResult + 双代际冷正文 FTS
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
+  })
+
+  it('P0-1: 非空二次 flushFtsSync 排空内存快照时严禁删除既有侧车或清除 lastTruncationPending', () => {
+    const epoch = databaseService.getDbEpoch()
+    seedFile(db, {
+      fingerprint: 'fp_p01_first',
+      path: '/ws/p01-1.txt',
+      name: 'p01-1.txt',
+      content: 'p01_first_token '.repeat(20)
+    })
+    seedFile(db, {
+      fingerprint: 'fp_p01_second',
+      path: '/ws/p01-2.txt',
+      name: 'p01-2.txt',
+      content: 'p01_second_token '.repeat(20)
+    })
+    const baselineTs = '2026-01-01T00:00:00.000Z'
+    databaseService.recordBodyFtsCleanFlushAt(baselineTs)
+
+    // 1. 首次 flush 0ms 截断，写盘侧车
+    queueBodyFtsSync('fp_p01_first', epoch)
+    const first = flushFtsSync({ reason: 'checkpoint', budgetMs: 0 })
+    expect(first.truncated).toBe(true)
+    expect(hasPendingBodyFtsTruncation()).toBe(true)
+    const sidecarPath = getBodyFtsSidecarPath(dbPath)
+    expect(fs.existsSync(sidecarPath)).toBe(true)
+
+    // 2. 期间新入队一条并在第二次 flush 充足预算排空，不得删除既有侧车、不得清零截断标记、不得推进 cleanFlushAt
+    queueBodyFtsSync('fp_p01_second', epoch)
+    const second = flushFtsSync({ reason: 'close', budgetMs: 1_500 })
+    expect(second.truncated).toBe(true)
+    expect(second.remainingCount).toBe(0)
+    expect(hasPendingBodyFtsTruncation()).toBe(true)
+    expect(fs.existsSync(sidecarPath)).toBe(true)
+    const parsedSidecar = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'))
+    expect(parsedSidecar.fingerprints).toContain('fp_p01_first')
+    expect(databaseService.getBodyFtsLastCleanFlushAt()).toBe(baselineTs)
+  })
+
+  it('P1-1: queueBodyFtsSync 忽略陈旧或与当前连接不匹配的 dbEpoch，不误清现役待刷队列', () => {
+    const currentEpoch = databaseService.getDbEpoch()
+    queueBodyFtsSync('fp_p11_active', currentEpoch)
+    expect(getPendingBodyFtsSyncCount()).toBe(1)
+
+    // 旧代际回调晚到：必须静默忽略且保留现役队列
+    queueBodyFtsSync('fp_p11_stale_old', currentEpoch - 1)
+    expect(getPendingBodyFtsSyncCount()).toBe(1)
+
+    // 与 databaseService.getDbEpoch() 不一致的未来代际：同样忽略
+    queueBodyFtsSync('fp_p11_mismatch', currentEpoch + 1)
+    expect(getPendingBodyFtsSyncCount()).toBe(1)
+  })
+
+  it('P1-3: runBodyFtsReconcileNow 仅在回灌且 flushFtsSyncAsync 在同代际干净完成后删除侧车', async () => {
+    seedFile(db, {
+      fingerprint: 'fp_p13_recover',
+      path: '/ws/p13.txt',
+      name: 'p13.txt',
+      content: 'p13_reconcile_unique_token '.repeat(20)
+    })
+    const sidecarPath = getBodyFtsSidecarPath(dbPath)
+    fs.writeFileSync(
+      sidecarPath,
+      JSON.stringify({ version: 1, fingerprints: ['fp_p13_recover'] }),
+      'utf8'
+    )
+
+    // 1. 隔离态下对账：flush 被 quarantine 中止，侧车必须保留不得提前删除
+    ;(databaseService as any).isQuarantined = true
+    const quarantinedRes = await runBodyFtsReconcileNow()
+    expect(quarantinedRes.trackACount).toBe(1)
+    expect(fs.existsSync(sidecarPath)).toBe(true)
+
+    // 2. 解除隔离后重新对账：flush 在同 dbEpoch 干净完成，侧车删除且 FTS 可命中
+    ;(databaseService as any).isQuarantined = false
+    const recoveredRes = await runBodyFtsReconcileNow()
+    expect(recoveredRes.trackACount).toBe(1)
+    expect(fs.existsSync(sidecarPath)).toBe(false)
+    expect(hasPendingBodyFtsTruncation()).toBe(false)
+
+    const hits = db
+      .prepare(
+        `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'p13_reconcile_unique_token'`
+      )
+      .all()
+    expect(hits).toHaveLength(1)
+  })
+
+  it('P1-5: resetFileAnalysis 与 resetWorkspaceDirectoryAnalysis 事务内同步清理 files_body_fts', async () => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS workspace_directories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        path TEXT UNIQUE NOT NULL,
+        is_analyzed INTEGER DEFAULT 0,
+        context_analysis TEXT,
+        last_analyzed_at TEXT
+      );
+      CREATE TABLE IF NOT EXISTS analysis_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item_id INTEGER,
+        item_type TEXT
+      );
+      CREATE TABLE IF NOT EXISTS file_video_segments (
+        file_fingerprint TEXT
+      );
+      CREATE TABLE IF NOT EXISTS file_video_chunks (
+        file_fingerprint TEXT,
+        chunk_index INTEGER
+      );
+    `)
+    for (const ddl of [
+      `ALTER TABLE workspace_files ADD COLUMN analysis_error TEXT`,
+      `ALTER TABLE files ADD COLUMN canonical_vector_state TEXT`,
+      `ALTER TABLE files ADD COLUMN canonical_text TEXT`,
+      `ALTER TABLE files ADD COLUMN canonical_text_hash TEXT`
+    ]) {
+      try {
+        db.exec(ddl)
+      } catch {
+        // ignore if already present
+      }
+    }
+
+    const dirRes = db
+      .prepare(`INSERT INTO workspace_directories (path, is_analyzed) VALUES (?, 1)`)
+      .run('/ws/p15_dir')
+    const dirId = Number(dirRes.lastInsertRowid)
+
+    const f1 = seedFile(db, {
+      fingerprint: 'fp_p15_single',
+      path: '/ws/p15_dir/single.txt',
+      name: 'single.txt',
+      content: 'p15_single_body_token '.repeat(20)
+    })
+    db.prepare(`UPDATE workspace_files SET directory_id = ? WHERE id = ?`).run(dirId, f1.pathId)
+
+    const f2 = seedFile(db, {
+      fingerprint: 'fp_p15_dirfile',
+      path: '/ws/p15_dir/dirfile.txt',
+      name: 'dirfile.txt',
+      content: 'p15_dir_body_token '.repeat(20)
+    })
+    db.prepare(`UPDATE workspace_files SET directory_id = ? WHERE id = ?`).run(dirId, f2.pathId)
+
+    const proj = new FtsProjectionService(db)
+    proj.syncBodyFts(f1.fileId, {
+      fileFingerprint: 'fp_p15_single',
+      content: 'p15_single_body_token'
+    })
+    proj.syncBodyFts(f2.fileId, {
+      fileFingerprint: 'fp_p15_dirfile',
+      content: 'p15_dir_body_token'
+    })
+
+    expect(
+      db
+        .prepare(
+          `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'p15_single_body_token'`
+        )
+        .all()
+    ).toHaveLength(1)
+    expect(
+      db
+        .prepare(
+          `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'p15_dir_body_token'`
+        )
+        .all()
+    ).toHaveLength(1)
+
+    // 1. 单文件重置清理 files_body_fts
+    await (databaseService as any).fileDao.resetFileAnalysis('/ws/p15_dir/single.txt')
+    expect(
+      db
+        .prepare(
+          `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'p15_single_body_token'`
+        )
+        .all()
+    ).toHaveLength(0)
+
+    // 2. 目录重置清理 files_body_fts
+    await databaseService.resetWorkspaceDirectoryAnalysis('/ws/p15_dir')
+    expect(
+      db
+        .prepare(
+          `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'p15_dir_body_token'`
+        )
+        .all()
+    ).toHaveLength(0)
+  })
+
+  it('R2-P1-1: 15s 异步体检清掉 .checking 后，会话锁存 wasDirtyExitDetectedThisSession 仍保证轨道 B 执行', async () => {
+    _resetDirtyExitSentinelForTesting()
+    try {
+      const sentinelDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-r2p11-'))
+      try {
+        const { alivePath } = getSessionSentinelPaths(sentinelDir)
+        fs.writeFileSync(alivePath, JSON.stringify({ pid: 99999 }), 'utf8')
+        const startup = initSessionSentinelsOnStartup(sentinelDir, {
+          singleInstanceLockHeld: true,
+          forceReinit: true
+        })
+        expect(startup.dirtyExitDetected).toBe(true)
+        expect(hasPendingDirtyExitCheck()).toBe(true)
+        expect(wasDirtyExitDetectedThisSession()).toBe(true)
+
+        // 模拟 15s quick-check 先于 runBodyFtsReconcileNow 完成并清掉 .checking
+        removeCheckingSentinelSync(sentinelDir)
+        expect(hasPendingDirtyExitCheck()).toBe(false)
+        expect(wasDirtyExitDetectedThisSession()).toBe(true)
+
+        // 写入已有 cleanFlush 水位且无侧车，验证轨道 B 依然触发并修复缺失正文 FTS
+        const fp = 'fp_r2_p1_1_track_b'
+        seedFile(db, {
+          fingerprint: fp,
+          path: '/ws/r2p11.txt',
+          name: 'r2p11.txt',
+          content: 'r2p11_dirty_exit_track_b_token'
+        })
+        databaseService.recordBodyFtsCleanFlushAt(new Date(Date.now() + 60_000).toISOString())
+
+        const res = await runBodyFtsReconcileNow()
+        expect(res.trackBCount).toBeGreaterThanOrEqual(1)
+
+        await flushFtsSyncAsync()
+        const hits = db
+          .prepare(
+            `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH 'r2p11_dirty_exit_track_b_token'`
+          )
+          .all()
+        expect(hits).toHaveLength(1)
+      } finally {
+        fs.rmSync(sentinelDir, { recursive: true, force: true })
+      }
+    } finally {
+      _resetDirtyExitSentinelForTesting()
+    }
+  })
+
+  it('R2-P1-2: runBodyFtsReconcileNow 期间发生并发同步排空截断时，绝不误删新侧车或清除截断标记', async () => {
+    const dbPath = databaseService.getDbPath()!
+    const sidecarPath = getBodyFtsSidecarPath(dbPath)
+    const fpOld = 'fp_r2_p1_2_old'
+    const fpNew = 'fp_r2_p1_2_new'
+    seedFile(db, {
+      fingerprint: fpOld,
+      path: '/ws/r2p12_old.txt',
+      name: 'r2p12_old.txt',
+      content: 'r2p12_old_body_token'
+    })
+    seedFile(db, {
+      fingerprint: fpNew,
+      path: '/ws/r2p12_new.txt',
+      name: 'r2p12_new.txt',
+      content: 'r2p12_new_body_token'
+    })
+
+    // 预置旧侧车
+    fs.writeFileSync(
+      sidecarPath,
+      JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), fingerprints: [fpOld] }),
+      'utf8'
+    )
+
+    let injected = false
+    setFtsSyncTestHooks({
+      afterDecode: () => {
+        if (injected) return
+        injected = true
+        // 在 runBodyFtsReconcileNow await flushFtsSyncAsync() 期间并发触发同步排空截断
+        queueBodyFtsSync(fpNew, databaseService.getDbEpoch())
+        flushFtsSync({ reason: 'checkpoint', budgetMs: 0 })
+      }
+    })
+
+    await runBodyFtsReconcileNow()
+
+    // 并发截断产生的新侧车与 lastTruncationPending 必须保持完好
+    expect(hasPendingBodyFtsTruncation()).toBe(true)
+    expect(fs.existsSync(sidecarPath)).toBe(true)
+    const parsed = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'))
+    expect(parsed.fingerprints).toContain(fpNew)
   })
 })

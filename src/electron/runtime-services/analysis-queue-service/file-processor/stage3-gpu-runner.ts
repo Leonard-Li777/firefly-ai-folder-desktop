@@ -579,7 +579,8 @@ export async function runStage3GpuPhase(
     cpuSkipped,
     undefined, // stage1Benchmark
     coreNameSource,
-    null
+    null,
+    (id, status, progress, err) => host.updateItemStatus(id, status, progress, err)
   )
 
   const existingMagikaGroup =

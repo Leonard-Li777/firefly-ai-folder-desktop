@@ -115,7 +115,9 @@ export class LicenseService {
     const updates: Record<string, unknown> = {}
     updates[key] = value
     updates[`${key}_HMAC`] = hmac
-    config.updateValues(updates)
+    void config.updateValues(updates).catch(err => {
+      logger.warn(LogCategory.SYSTEM, `[License] 更新 ${key} 及其 HMAC 失败:`, err)
+    })
   }
 
   /**
