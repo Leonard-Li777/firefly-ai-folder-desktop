@@ -96,8 +96,8 @@ export function WelcomeWizard({ initialStep = 1, onComplete }: WelcomeWizardProp
           setHardware(hw)
 
           const targetEngine = hw.totalMemGB < 8 ? 'engine_classic_light' : 'engine_gemma_unified'
-          const targetGenMode =
-            !hw.isGpuSupported || hw.vramGB < 4 || hw.totalMemGB <= 16 ? 'cpu' : 'local'
+          // 轻量CPU引擎（pocket-cpu-int8-onnx）已从生产发行版下架，不再按低显存/低内存向新用户写入废弃的 cpu 模式
+          const targetGenMode = 'local' as const
 
           // 硬件推荐只回填「用户尚未手动改动过」的项；用户碰过的键一律保留用户意图
           const touched = userTouchedKeysRef.current

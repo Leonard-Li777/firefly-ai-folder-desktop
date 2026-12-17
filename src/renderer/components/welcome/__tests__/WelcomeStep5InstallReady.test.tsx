@@ -91,7 +91,7 @@ describe('WelcomeStep5InstallReady (欢迎向导第五步：安装与就绪)', (
     expect(api.install).toHaveBeenCalledWith('engine_gemma_unified')
     expect(api.smokeTest).toHaveBeenCalledWith({ profile: 'gemma_unified' })
     expect(api.updateState).toHaveBeenCalledWith('engine_gemma_unified', { active: true })
-    expect((window as any).electronAPI.llmGateway.setDesiredMode).toHaveBeenCalledWith('cpu')
+    expect((window as any).electronAPI.llmGateway.setDesiredMode).toHaveBeenCalledWith('local')
     expect(screen.getByTestId('welcome-step5-container').textContent).toContain('安装到')
   })
 

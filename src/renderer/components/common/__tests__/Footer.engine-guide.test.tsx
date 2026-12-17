@@ -55,8 +55,10 @@ vi.mock('../EnvRecoveryBanner', () => ({
   EnvRecoveryBanner: () => null
 }))
 
+let mockLlmGatewaySnapshot: any = null
+
 vi.mock('@/renderer/hooks/useLlmGatewaySnapshot', () => ({
-  useLlmGatewaySnapshot: () => ({ snapshot: null })
+  useLlmGatewaySnapshot: () => ({ snapshot: mockLlmGatewaySnapshot })
 }))
 
 vi.mock('@/renderer/lib/external-link', () => ({
@@ -84,6 +86,7 @@ import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-st
 describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    mockLlmGatewaySnapshot = null
     useConfigStore.setState({
       config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' } as any
     })
@@ -777,5 +780,70 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       })
     })
     expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toBeNull()
+  })
+
+  it('AI_SERVICE_MODE=cpu 且轻量CPU引擎未推理时，队列分析文件应显示「[检索式引擎] AI 分析进行中...」而非「[轻量CPU引擎] 已停止」', () => {
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        analyzing: { id: 1, fileName: 'report.pdf', workspaceId: 1 },
+        waiting: 3,
+        isPaused: false,
+        lifecyclePhase: 'running',
+        items: [{ id: 1, fileName: 'report.pdf', status: 'analyzing', workspaceId: 1 }]
+      } as any
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('[检索式引擎] AI 分析进行中...')
+    expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
+  })
+
+  it('存量配置停留在 AI_SERVICE_MODE=cpu 且 llmSnapshot.installation.cpu=not_installed 时，Footer 直接按 local 展示未启动引导并自动纠偏配置', () => {
+    const updateConfigValueSpy = vi.fn().mockResolvedValue(undefined)
+    const setDesiredModeSpy = vi.fn().mockResolvedValue(true)
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      llmGateway: { setDesiredMode: setDesiredModeSpy }
+    }
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any,
+      updateConfigValue: updateConfigValueSpy
+    } as any)
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+    useEngineStore.setState({
+      snapshot: {
+        connected: false,
+        available: true,
+        setupState: 'offline',
+        raw: null
+      } as any
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
+    expect(screen.getByTestId('engine-guide-bar').textContent).toContain('生成式引擎未启动')
+    expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
+    expect(updateConfigValueSpy).toHaveBeenCalledWith('AI_SERVICE_MODE', 'local')
+    expect(setDesiredModeSpy).toHaveBeenCalledWith('local')
   })
 })
