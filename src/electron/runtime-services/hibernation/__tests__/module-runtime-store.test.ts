@@ -221,6 +221,25 @@ describe('ModuleRuntimeStore (Ticket 01)', () => {
     expect(customState.blockedUnloadNoHandle).toBe(1) // 持久门闩正确恢复
   })
 
+  it('冷启动从 SQLite 水合 hibernated 记录时，不恢复跨会话残留的 last_released_bytes', () => {
+    db.prepare(
+      `
+      INSERT INTO module_runtime_snapshots (
+        target_id, state, model_generation, resident_bytes, last_released_bytes, crash_streak,
+        unload_fail_streak, blocked_unload_no_handle, blocked_unload_identity
+      ) VALUES (?, 'hibernated', 2, 0, ?, 0, 0, 0, NULL)
+    `
+    ).run('firefly-ai-engine', 1800 * 1024 * 1024)
+
+    const store = new ModuleRuntimeStore()
+    store.init(db)
+
+    const state = store.get('firefly-ai-engine')
+    expect(state.state).toBe('hibernated')
+    expect(state.modelGeneration).toBe(2)
+    expect(state.lastReleasedBytes).toBeUndefined()
+  })
+
   it('全局自由函数包装单例正常生效', () => {
     moduleRuntimeStore.init(db)
     const runtime = getModuleRuntime('pocket-cpu-int8-onnx')

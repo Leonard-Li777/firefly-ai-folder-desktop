@@ -423,7 +423,8 @@ export function resolveFooterEnginePresentation(
     ) {
       guideVariant = 'setup_model'
     } else if (
-      input.setupState === 'offline' &&
+      (input.setupState === 'offline' ||
+        (input.setupState === 'ready' && input.effectiveStatus === AIServiceStatus.STOPPED)) &&
       !input.isEngineHibernated &&
       !input.isEngineWaking
     ) {
