@@ -222,8 +222,25 @@ const App: React.FC = () => {
   const [licenseStatusHydrated, setLicenseStatusHydrated] = useState(false)
   const [hydrationFailed, setHydrationFailed] = useState(false)
   const hydrationFailedRef = useRef(hydrationFailed)
-  hydrationFailedRef.current = hydrationFailed
-  const hydrationFailedReasonRef = useRef<HydrationFailedReason>('none')
+  const [hydrationFailedReason, setHydrationFailedReason] = useState<HydrationFailedReason>('none')
+  const hydrationFailedReasonRef = useRef<HydrationFailedReason>(hydrationFailedReason)
+
+  // 水合失败状态与原因双写薄封装：全文件所有水合失败读写点统一经此收敛，由两封装独占 ref 写入以消除并发渲染回滚
+  const applyHydrationFailure = useCallback((event: 'timeout' | 'error') => {
+    const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, event)
+    hydrationFailedReasonRef.current = nextReason
+    setHydrationFailedReason(nextReason)
+    hydrationFailedRef.current = true
+    setHydrationFailed(true)
+  }, [])
+
+  const resetHydrationFailure = useCallback(() => {
+    const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, 'reset')
+    hydrationFailedReasonRef.current = nextReason
+    setHydrationFailedReason(nextReason)
+    hydrationFailedRef.current = false
+    setHydrationFailed(false)
+  }, [])
   const [hydrationAttempt, setHydrationAttempt] = useState(1)
   const hydrationAttemptRef = useRef(hydrationAttempt)
   hydrationAttemptRef.current = hydrationAttempt
@@ -532,16 +549,12 @@ const App: React.FC = () => {
           LogCategory.RENDERER,
           `[App] 冷启动水合超时 (startupPhase=${regionState.startupPhase ?? 'unknown'}, timeoutMs=${timeoutMs})`
         )
-        hydrationFailedReasonRef.current = nextHydrationFailedReason(
-          hydrationFailedReasonRef.current,
-          'timeout'
-        )
-        hydrationFailedRef.current = true
-        setHydrationFailed(true)
+        applyHydrationFailure('timeout')
       }
     }, timeoutMs)
     return () => window.clearTimeout(timer)
   }, [
+    applyHydrationFailure,
     gateFlags.startupGateHydrated,
     hydrationAttempt,
     hydrationFailed,
@@ -559,7 +572,7 @@ const App: React.FC = () => {
     if (
       shouldAutoRecoverHydrationFailure({
         hydrationFailed,
-        reason: hydrationFailedReasonRef.current,
+        reason: hydrationFailedReason,
         startupGateHydrated: gateFlags.startupGateHydrated
       })
     ) {
@@ -567,15 +580,17 @@ const App: React.FC = () => {
         LogCategory.RENDERER,
         `[App] 冷启动水合超时后主进程已就绪，自动恢复主界面 (startupPhase=${regionState.startupPhase})`
       )
-      hydrationFailedReasonRef.current = nextHydrationFailedReason(
-        hydrationFailedReasonRef.current,
-        'reset'
-      )
-      hydrationFailedRef.current = false
-      setHydrationFailed(false)
+      resetHydrationFailure()
       dispatchAuthGate({ type: 'HYDRATION_RETRY' })
     }
-  }, [dispatchAuthGate, gateFlags.startupGateHydrated, hydrationFailed, regionState.startupPhase])
+  }, [
+    dispatchAuthGate,
+    gateFlags.startupGateHydrated,
+    hydrationFailed,
+    hydrationFailedReason,
+    regionState.startupPhase,
+    resetHydrationFailure
+  ])
 
   // 四级互斥门禁自动同步至 AuthGateSession 状态机（Spec v1.8 §2.2 / §2.4）
   useEffect(() => {
@@ -1082,7 +1097,17 @@ const App: React.FC = () => {
     }
 
     loadDirectoriesRef.current = loadDirectories
-    void loadDirectories(hydrationAttemptRef.current)
+    const initialLoadAttempt = hydrationAttemptRef.current
+    void loadDirectories(initialLoadAttempt).then(ok => {
+      if (
+        !ok &&
+        initialLoadAttempt === hydrationAttemptRef.current &&
+        isAppMountedRef.current &&
+        !startupGateHydratedRef.current
+      ) {
+        applyHydrationFailure('error')
+      }
+    })
 
     const unsubscribe = window.electronAPI?.onWorkspaceDirectoriesUpdated?.(() => {
       logger.info(LogCategory.RENDERER, '收到工作目录更新事件，全局更新列表并广播 DOM 事件...')
@@ -1096,7 +1121,7 @@ const App: React.FC = () => {
       unsubAnalyzed()
       if (unsubscribe) unsubscribe()
     }
-  }, [])
+  }, [applyHydrationFailure])
 
   const { setTheme } = useTheme()
 
@@ -1281,12 +1306,7 @@ const App: React.FC = () => {
           )
           if (attemptAtCall === hydrationAttemptRef.current) {
             setLicenseStatusHydrated(false)
-            hydrationFailedReasonRef.current = nextHydrationFailedReason(
-              hydrationFailedReasonRef.current,
-              'error'
-            )
-            hydrationFailedRef.current = true
-            setHydrationFailed(true)
+            applyHydrationFailure('error')
             markPhaseDetermined()
             startupPhaseRef.current = 'initializing'
             setStartupPhase('initializing')
@@ -1368,7 +1388,7 @@ const App: React.FC = () => {
         setStartupPhase('config')
       }
     },
-    [forceConfigFlagConsumedRef, markPhaseDetermined]
+    [applyHydrationFailure, forceConfigFlagConsumedRef, markPhaseDetermined]
   )
 
   useEffect(() => {
@@ -1614,11 +1634,7 @@ const App: React.FC = () => {
           setLicenseInfo(result)
           return
         }
-        logger.warn(LogCategory.RENDERER, '收到授权失效通知，准备刷新页面:', result.status)
-        if (isAuthorizedFormalStateRef.current && startupPhase !== 'licensing') {
-          window.location.reload()
-          return
-        }
+        logger.warn(LogCategory.RENDERER, '收到授权失效通知，切入授权强锁页:', result.status)
         setLicenseInfo(result)
         dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })
       })
@@ -1627,7 +1643,7 @@ const App: React.FC = () => {
       }
     }
     return undefined
-  }, [dispatchAuthGate, startupPhase])
+  }, [dispatchAuthGate])
 
   // 渲染端首帧时间点上报（W0-02）
   useEffect(() => {
@@ -1782,12 +1798,7 @@ const App: React.FC = () => {
     const nextAttempt = hydrationAttemptRef.current + 1
     hydrationAttemptRef.current = nextAttempt
     setHydrationAttempt(nextAttempt)
-    hydrationFailedReasonRef.current = nextHydrationFailedReason(
-      hydrationFailedReasonRef.current,
-      'reset'
-    )
-    setHydrationFailed(false)
-    hydrationFailedRef.current = false
+    resetHydrationFailure()
     setWorkspaceDirsHydrated(false)
     setLicenseStatusHydrated(false)
     dispatchAuthGate({ type: 'HYDRATION_RETRY' })
@@ -1798,22 +1809,12 @@ const App: React.FC = () => {
         determineStartupPhase({ ignoreForceFlag: true })
       ])
       if (!dirsOk && hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
-        hydrationFailedReasonRef.current = nextHydrationFailedReason(
-          hydrationFailedReasonRef.current,
-          'error'
-        )
-        hydrationFailedRef.current = true
-        setHydrationFailed(true)
+        applyHydrationFailure('error')
       }
     } catch (err) {
       logger.warn(LogCategory.RENDERER, '[App] 重新水合启动状态失败:', err)
       if (hydrationAttemptRef.current === nextAttempt && isAppMountedRef.current) {
-        hydrationFailedReasonRef.current = nextHydrationFailedReason(
-          hydrationFailedReasonRef.current,
-          'error'
-        )
-        hydrationFailedRef.current = true
-        setHydrationFailed(true)
+        applyHydrationFailure('error')
       }
     } finally {
       isRetryingHydrationRef.current = false
@@ -1821,7 +1822,7 @@ const App: React.FC = () => {
         setIsRetryingHydration(false)
       }
     }
-  }, [determineStartupPhase, dispatchAuthGate])
+  }, [applyHydrationFailure, determineStartupPhase, dispatchAuthGate, resetHydrationFailure])
 
   // R-11：renderStartupScreen 死代码已删除（无任何调用点，startupMessage 从未上屏）
 
@@ -1898,9 +1899,13 @@ const App: React.FC = () => {
             className="fixed inset-0 z-[10065] flex items-center justify-center bg-background/95 backdrop-blur-sm p-4"
           >
             <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 text-center">
-              <h2 className="text-lg font-bold text-foreground">{t('应用初始化超时')}</h2>
+              <h2 className="text-lg font-bold text-foreground">
+                {hydrationFailedReason === 'timeout' ? t('应用准备耗时较长') : t('应用初始化失败')}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                {t('未能及时读取启动状态，请点击下方按钮重新加载。')}
+                {hydrationFailedReason === 'timeout'
+                  ? t('后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。')
+                  : t('未能读取启动状态，请点击下方按钮重新加载。')}
               </p>
               <button
                 type="button"

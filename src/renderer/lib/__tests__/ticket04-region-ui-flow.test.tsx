@@ -2,6 +2,8 @@
  * @vitest-environment jsdom
  */
 import React from 'react'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
 import { LogCategory, logger } from '@firefly/shared'
@@ -1281,7 +1283,27 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
           const [hydrationFailed, setHydrationFailed] = React.useState(false)
           const hydrationFailedRef = React.useRef(hydrationFailed)
           hydrationFailedRef.current = hydrationFailed
-          const hydrationFailedReasonRef = React.useRef<HydrationFailedReason>('none')
+          const [hydrationFailedReason, setHydrationFailedReason] =
+            React.useState<HydrationFailedReason>('none')
+          const hydrationFailedReasonRef =
+            React.useRef<HydrationFailedReason>(hydrationFailedReason)
+          hydrationFailedReasonRef.current = hydrationFailedReason
+
+          const applyHydrationFailure = React.useCallback((event: 'timeout' | 'error') => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, event)
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = true
+            setHydrationFailed(true)
+          }, [])
+
+          const resetHydrationFailure = React.useCallback(() => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, 'reset')
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = false
+            setHydrationFailed(false)
+          }, [])
           const [hydrationAttempt] = React.useState(1)
           const hydrationAttemptRef = React.useRef(hydrationAttempt)
           hydrationAttemptRef.current = hydrationAttempt
@@ -1334,25 +1356,15 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
 
           React.useEffect(() => {
             exposeErrorTrigger?.(() => {
-              hydrationFailedReasonRef.current = nextHydrationFailedReason(
-                hydrationFailedReasonRef.current,
-                'error'
-              )
-              hydrationFailedRef.current = true
-              setHydrationFailed(true)
+              applyHydrationFailure('error')
             })
-          }, [exposeErrorTrigger])
+          }, [applyHydrationFailure, exposeErrorTrigger])
 
           React.useEffect(() => {
             exposeResetTrigger?.(() => {
-              hydrationFailedReasonRef.current = nextHydrationFailedReason(
-                hydrationFailedReasonRef.current,
-                'reset'
-              )
-              hydrationFailedRef.current = false
-              setHydrationFailed(false)
+              resetHydrationFailure()
             })
-          }, [exposeResetTrigger])
+          }, [exposeResetTrigger, resetHydrationFailure])
 
           React.useEffect(() => {
             if (gateFlags.startupGateHydrated || hydrationFailed) {
@@ -1376,16 +1388,12 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
                   LogCategory.RENDERER,
                   `[App] 冷启动水合超时 (startupPhase=${regionState.startupPhase ?? 'unknown'}, timeoutMs=${timeoutMs})`
                 )
-                hydrationFailedReasonRef.current = nextHydrationFailedReason(
-                  hydrationFailedReasonRef.current,
-                  'timeout'
-                )
-                hydrationFailedRef.current = true
-                setHydrationFailed(true)
+                applyHydrationFailure('timeout')
               }
             }, timeoutMs)
             return () => window.clearTimeout(timer)
           }, [
+            applyHydrationFailure,
             gateFlags.startupGateHydrated,
             hydrationAttempt,
             hydrationFailed,
@@ -1399,25 +1407,39 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
             if (
               shouldAutoRecoverHydrationFailure({
                 hydrationFailed,
-                reason: hydrationFailedReasonRef.current,
+                reason: hydrationFailedReason,
                 startupGateHydrated: gateFlags.startupGateHydrated
               })
             ) {
-              hydrationFailedReasonRef.current = nextHydrationFailedReason(
-                hydrationFailedReasonRef.current,
-                'reset'
-              )
-              hydrationFailedRef.current = false
-              setHydrationFailed(false)
+              resetHydrationFailure()
               dispatchAuthGate({ type: 'HYDRATION_RETRY' })
             }
-          }, [dispatchAuthGate, gateFlags.startupGateHydrated, hydrationFailed])
+          }, [
+            dispatchAuthGate,
+            gateFlags.startupGateHydrated,
+            hydrationFailed,
+            hydrationFailedReason,
+            resetHydrationFailure
+          ])
 
           return (
             <div>
               <span data-testid="hydration-failed">{String(hydrationFailed)}</span>
+              <span data-testid="hydration-failed-reason">{hydrationFailedReason}</span>
               <span data-testid="hydration-hydrated">{String(gateFlags.startupGateHydrated)}</span>
               <span data-testid="auth-mode">{authSession.mode}</span>
+              {hydrationFailed && (
+                <div data-testid="startup-gate-hydration-failed-panel">
+                  <h2 data-testid="hydration-failed-title">
+                    {hydrationFailedReason === 'timeout' ? '应用准备耗时较长' : '应用初始化失败'}
+                  </h2>
+                  <p data-testid="hydration-failed-desc">
+                    {hydrationFailedReason === 'timeout'
+                      ? '后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'
+                      : '未能读取启动状态，请点击下方按钮重新加载。'}
+                  </p>
+                </div>
+              )}
             </div>
           )
         }
@@ -1478,6 +1500,11 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
           vi.advanceTimersByTime(1)
         })
         expect(screen.getByTestId('hydration-failed').textContent).toBe('true')
+        expect(screen.getByTestId('hydration-failed-reason').textContent).toBe('timeout')
+        expect(screen.getByTestId('hydration-failed-title').textContent).toBe('应用准备耗时较长')
+        expect(screen.getByTestId('hydration-failed-desc').textContent).toBe(
+          '后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'
+        )
         expect(warnSpy).toHaveBeenCalledWith(
           expect.anything(),
           expect.stringContaining('startupPhase=running')
@@ -1490,6 +1517,7 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         // 随后广播 ready，自动恢复进入主界面
         view2.rerender(<HydrationHarness regionState={readyState} onDispatch={dispatchSpy} />)
         expect(screen.getByTestId('hydration-failed').textContent).toBe('false')
+        expect(screen.getByTestId('hydration-failed-reason').textContent).toBe('none')
         expect(screen.getByTestId('auth-mode').textContent).toBe('idle')
         expect(dispatchSpy).toHaveBeenCalledWith({ type: 'HYDRATION_RETRY' })
         view2.unmount()
@@ -1635,6 +1663,675 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         warnSpy.mockRestore()
         vi.useRealTimers()
       }
+    })
+  })
+
+  describe('10. 冷启动壳秒开渲染层闭环：首次 loadDirectories 快败、文案分流与授权强锁零重载 (AC-5 / AC-6 / AC-8(b) / AC-10)', () => {
+    it('AC-5：冷启动首次 loadDirectories() 失败立即进入 error 态（无需等 60s）且后续 ready 不静默自愈；运行期 onWorkspaceDirectoriesUpdated 失败不触碰 hydrationFailed', async () => {
+      vi.useFakeTimers()
+      try {
+        interface InitialDirHarnessProps {
+          regionState: AppRegionStateSnapshot
+          getAllWorkspaceDirectories: () => Promise<unknown[]>
+          onDispatch?: (action: AuthGateAction) => void
+          exposeUpdatedEvent?: (trigger: () => Promise<void>) => void
+        }
+
+        const InitialDirHarness: React.FC<InitialDirHarnessProps> = ({
+          regionState,
+          getAllWorkspaceDirectories,
+          onDispatch,
+          exposeUpdatedEvent
+        }) => {
+          const [workspaceDirsHydrated, setWorkspaceDirsHydrated] = React.useState(false)
+          const [hydrationFailed, setHydrationFailed] = React.useState(false)
+          const hydrationFailedRef = React.useRef(hydrationFailed)
+          hydrationFailedRef.current = hydrationFailed
+          const [hydrationFailedReason, setHydrationFailedReason] =
+            React.useState<HydrationFailedReason>('none')
+          const hydrationFailedReasonRef =
+            React.useRef<HydrationFailedReason>(hydrationFailedReason)
+          hydrationFailedReasonRef.current = hydrationFailedReason
+          const hydrationAttemptRef = React.useRef(1)
+          const isMountedRef = React.useRef(true)
+
+          const applyHydrationFailure = React.useCallback((event: 'timeout' | 'error') => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, event)
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = true
+            setHydrationFailed(true)
+          }, [])
+
+          const resetHydrationFailure = React.useCallback(() => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, 'reset')
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = false
+            setHydrationFailed(false)
+          }, [])
+
+          const gateFlags = computeStartupGateFlags({
+            hasDeterminedPhase: true,
+            regionStateHydrated: regionState.hydrated,
+            workspaceDirsHydrated,
+            licenseStatusHydrated: true,
+            hydrationFailed,
+            regionConfirmed: regionState.confirmed,
+            activationEstablished: regionState.activationEstablished,
+            offlineLicenseEvidence: false,
+            mountedDbRegion: regionState.mountedDbRegion,
+            startupPhase: regionState.startupPhase,
+            startupDegraded: regionState.startupDegraded,
+            hasWorkspaceDirectories: true,
+            isAuthenticatedBound: true,
+            licenseStatus: 'AUTHORIZED',
+            licenseSource: 'online'
+          })
+          const startupGateHydratedRef = React.useRef(gateFlags.startupGateHydrated)
+          startupGateHydratedRef.current = gateFlags.startupGateHydrated
+
+          React.useEffect(() => {
+            isMountedRef.current = true
+            return () => {
+              isMountedRef.current = false
+            }
+          }, [])
+
+          const getAllRef = React.useRef(getAllWorkspaceDirectories)
+          getAllRef.current = getAllWorkspaceDirectories
+
+          React.useEffect(() => {
+            const loadDirectories = async (
+              attempt = hydrationAttemptRef.current
+            ): Promise<boolean> => {
+              try {
+                await getAllRef.current()
+                if (attempt !== hydrationAttemptRef.current) return false
+                if (attempt === hydrationAttemptRef.current && isMountedRef.current) {
+                  setWorkspaceDirsHydrated(true)
+                }
+                return true
+              } catch {
+                return false
+              }
+            }
+
+            // 冷启动首次挂载调用处（与 App.tsx:1085 对齐）：失败立即锁定 'error'
+            const initialLoadAttempt = hydrationAttemptRef.current
+            void loadDirectories(initialLoadAttempt).then(ok => {
+              if (
+                !ok &&
+                initialLoadAttempt === hydrationAttemptRef.current &&
+                isMountedRef.current &&
+                !startupGateHydratedRef.current
+              ) {
+                applyHydrationFailure('error')
+              }
+            })
+
+            // 运行期目录更新事件（与 App.tsx:1089 对齐）：失败绝不触碰 hydrationFailed
+            exposeUpdatedEvent?.(async () => {
+              await loadDirectories(hydrationAttemptRef.current)
+            })
+          }, [applyHydrationFailure, exposeUpdatedEvent])
+
+          React.useEffect(() => {
+            if (
+              shouldAutoRecoverHydrationFailure({
+                hydrationFailed,
+                reason: hydrationFailedReason,
+                startupGateHydrated: gateFlags.startupGateHydrated
+              })
+            ) {
+              resetHydrationFailure()
+              onDispatch?.({ type: 'HYDRATION_RETRY' })
+            }
+          }, [
+            gateFlags.startupGateHydrated,
+            hydrationFailed,
+            hydrationFailedReason,
+            onDispatch,
+            resetHydrationFailure
+          ])
+
+          return (
+            <div>
+              <span data-testid="ac5-failed">{String(hydrationFailed)}</span>
+              <span data-testid="ac5-reason">{hydrationFailedReason}</span>
+              {hydrationFailed && (
+                <div>
+                  <h2 data-testid="ac5-title">
+                    {hydrationFailedReason === 'timeout' ? '应用准备耗时较长' : '应用初始化失败'}
+                  </h2>
+                  <p data-testid="ac5-desc">
+                    {hydrationFailedReason === 'timeout'
+                      ? '后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'
+                      : '未能读取启动状态，请点击下方按钮重新加载。'}
+                  </p>
+                </div>
+              )}
+            </div>
+          )
+        }
+
+        const runningState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'running',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+        const readyState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'ready',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+
+        // 1) 冷启动首次 loadDirectories() 抛错（即使主进程处于 running 态）：0ms 立即进入 error 态
+        const dispatchSpy = vi.fn()
+        const viewFail = render(
+          <InitialDirHarness
+            regionState={runningState}
+            getAllWorkspaceDirectories={vi.fn().mockRejectedValue(new Error('IPC failure'))}
+            onDispatch={dispatchSpy}
+          />
+        )
+        await act(async () => {
+          await Promise.resolve()
+          await Promise.resolve()
+        })
+        expect(screen.getByTestId('ac5-failed').textContent).toBe('true')
+        expect(screen.getByTestId('ac5-reason').textContent).toBe('error')
+        expect(screen.getByTestId('ac5-title').textContent).toBe('应用初始化失败')
+        expect(screen.getByTestId('ac5-desc').textContent).toBe(
+          '未能读取启动状态，请点击下方按钮重新加载。'
+        )
+
+        // 随后主进程广播 ready，绝不静默自愈
+        viewFail.rerender(
+          <InitialDirHarness
+            regionState={readyState}
+            getAllWorkspaceDirectories={vi.fn().mockResolvedValue([])}
+            onDispatch={dispatchSpy}
+          />
+        )
+        expect(screen.getByTestId('ac5-failed').textContent).toBe('true')
+        expect(screen.getByTestId('ac5-reason').textContent).toBe('error')
+        expect(dispatchSpy).not.toHaveBeenCalled()
+        viewFail.unmount()
+
+        // 2) 运行期 onWorkspaceDirectoriesUpdated 触发的 loadDirectories() 失败：绝不触碰 hydrationFailed
+        let triggerRuntimeUpdate: (() => Promise<void>) | null = null
+        let callIndex = 0
+        const mockGetDirs = vi.fn().mockImplementation(() => {
+          callIndex += 1
+          if (callIndex === 1) return Promise.resolve([{ id: '1', path: 'D:\\docs' }])
+          return Promise.reject(new Error('runtime IPC jitter'))
+        })
+        const viewRuntime = render(
+          <InitialDirHarness
+            regionState={readyState}
+            getAllWorkspaceDirectories={mockGetDirs}
+            exposeUpdatedEvent={fn => {
+              triggerRuntimeUpdate = fn
+            }}
+          />
+        )
+        await act(async () => {
+          await Promise.resolve()
+          await Promise.resolve()
+        })
+        expect(screen.getByTestId('ac5-failed').textContent).toBe('false')
+        expect(screen.getByTestId('ac5-reason').textContent).toBe('none')
+
+        await act(async () => {
+          await triggerRuntimeUpdate?.()
+        })
+        expect(screen.getByTestId('ac5-failed').textContent).toBe('false')
+        expect(screen.getByTestId('ac5-reason').textContent).toBe('none')
+        viewRuntime.unmount()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('AC-6 & AC-5：先 timeout 后硬错误单向升级切换文案且不自愈；手动 retry 重置后过期 attempt 迟到失败不污染状态', async () => {
+      vi.useFakeTimers()
+      try {
+        let resolveFirstAttempt!: (value: unknown[]) => void
+        let rejectFirstAttempt!: (reason?: unknown) => void
+        const firstAttemptPromise = new Promise<unknown[]>((resolve, reject) => {
+          resolveFirstAttempt = resolve
+          rejectFirstAttempt = reject
+        })
+        void resolveFirstAttempt
+
+        let triggerTimeout!: () => void
+        let triggerRetry!: () => void
+
+        const UpgradeAndRetryHarness: React.FC<{
+          regionState: AppRegionStateSnapshot
+          onDispatch?: (action: AuthGateAction) => void
+        }> = ({ regionState, onDispatch }) => {
+          const [hydrationFailed, setHydrationFailed] = React.useState(false)
+          const hydrationFailedRef = React.useRef(hydrationFailed)
+          const [hydrationFailedReason, setHydrationFailedReason] =
+            React.useState<HydrationFailedReason>('none')
+          const hydrationFailedReasonRef =
+            React.useRef<HydrationFailedReason>(hydrationFailedReason)
+          const hydrationAttemptRef = React.useRef(1)
+          const isMountedRef = React.useRef(true)
+
+          const applyHydrationFailure = React.useCallback((event: 'timeout' | 'error') => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, event)
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = true
+            setHydrationFailed(true)
+          }, [])
+
+          const resetHydrationFailure = React.useCallback(() => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, 'reset')
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = false
+            setHydrationFailed(false)
+          }, [])
+
+          const gateFlags = computeStartupGateFlags({
+            hasDeterminedPhase: true,
+            regionStateHydrated: regionState.hydrated,
+            workspaceDirsHydrated: false,
+            licenseStatusHydrated: true,
+            hydrationFailed,
+            regionConfirmed: regionState.confirmed,
+            activationEstablished: regionState.activationEstablished,
+            offlineLicenseEvidence: false,
+            mountedDbRegion: regionState.mountedDbRegion,
+            startupPhase: regionState.startupPhase,
+            startupDegraded: regionState.startupDegraded,
+            hasWorkspaceDirectories: false,
+            isAuthenticatedBound: true,
+            licenseStatus: 'AUTHORIZED',
+            licenseSource: 'online'
+          })
+          const startupGateHydratedRef = React.useRef(gateFlags.startupGateHydrated)
+          startupGateHydratedRef.current = gateFlags.startupGateHydrated
+
+          React.useEffect(() => {
+            isMountedRef.current = true
+            return () => {
+              isMountedRef.current = false
+            }
+          }, [])
+
+          React.useEffect(() => {
+            triggerTimeout = () => applyHydrationFailure('timeout')
+            triggerRetry = () => {
+              hydrationAttemptRef.current += 1
+              resetHydrationFailure()
+              onDispatch?.({ type: 'HYDRATION_RETRY' })
+            }
+            const initialLoadAttempt = hydrationAttemptRef.current
+            void firstAttemptPromise
+              .then(() => true)
+              .catch(() => false)
+              .then(ok => {
+                if (
+                  !ok &&
+                  initialLoadAttempt === hydrationAttemptRef.current &&
+                  isMountedRef.current &&
+                  !startupGateHydratedRef.current
+                ) {
+                  applyHydrationFailure('error')
+                }
+              })
+          }, [applyHydrationFailure, onDispatch, resetHydrationFailure])
+
+          React.useEffect(() => {
+            if (
+              shouldAutoRecoverHydrationFailure({
+                hydrationFailed,
+                reason: hydrationFailedReason,
+                startupGateHydrated: gateFlags.startupGateHydrated
+              })
+            ) {
+              resetHydrationFailure()
+              onDispatch?.({ type: 'HYDRATION_RETRY' })
+            }
+          }, [
+            gateFlags.startupGateHydrated,
+            hydrationFailed,
+            hydrationFailedReason,
+            onDispatch,
+            resetHydrationFailure
+          ])
+
+          return (
+            <div>
+              <span data-testid="u-failed">{String(hydrationFailed)}</span>
+              <span data-testid="u-reason">{hydrationFailedReason}</span>
+              {hydrationFailed && (
+                <div>
+                  <h2 data-testid="u-title">
+                    {hydrationFailedReason === 'timeout' ? '应用准备耗时较长' : '应用初始化失败'}
+                  </h2>
+                  <p data-testid="u-desc">
+                    {hydrationFailedReason === 'timeout'
+                      ? '后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'
+                      : '未能读取启动状态，请点击下方按钮重新加载。'}
+                  </p>
+                </div>
+              )}
+            </div>
+          )
+        }
+
+        const runningState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'running',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+        const readyState = createRegionState({
+          hydrated: true,
+          confirmed: true,
+          activationEstablished: true,
+          startupPhase: 'ready',
+          mountedDbRegion: 'cn',
+          accountLinked: true
+        })
+
+        // 1) 先 timeout -> 呈现耗时较长文案，再收到硬错误 -> 单向升级为 error 并切换失败文案，后续 ready 不自愈
+        const dispatchSpy = vi.fn()
+        const view = render(
+          <UpgradeAndRetryHarness regionState={runningState} onDispatch={dispatchSpy} />
+        )
+        act(() => {
+          triggerTimeout()
+        })
+        expect(screen.getByTestId('u-reason').textContent).toBe('timeout')
+        expect(screen.getByTestId('u-title').textContent).toBe('应用准备耗时较长')
+        expect(screen.getByTestId('u-desc').textContent).toBe(
+          '后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'
+        )
+
+        // 首次 loadDirectories 抛错：timeout -> error 单向升级
+        await act(async () => {
+          rejectFirstAttempt(new Error('IPC hard error'))
+          await Promise.resolve()
+          await Promise.resolve()
+        })
+        expect(screen.getByTestId('u-reason').textContent).toBe('error')
+        expect(screen.getByTestId('u-title').textContent).toBe('应用初始化失败')
+        expect(screen.getByTestId('u-desc').textContent).toBe(
+          '未能读取启动状态，请点击下方按钮重新加载。'
+        )
+        view.rerender(<UpgradeAndRetryHarness regionState={readyState} onDispatch={dispatchSpy} />)
+        expect(screen.getByTestId('u-failed').textContent).toBe('true')
+        expect(screen.getByTestId('u-reason').textContent).toBe('error')
+        expect(dispatchSpy).not.toHaveBeenCalled()
+        view.unmount()
+
+        // 2) 手动 retry 重置后，旧 attempt 的迟到失败回调绝不把状态打回 error
+        let rejectStaleAttempt!: (reason?: unknown) => void
+        const stalePromise = new Promise<unknown[]>((_resolve, reject) => {
+          rejectStaleAttempt = reject
+        })
+        let triggerRetry2!: () => void
+        const StaleAttemptHarness: React.FC = () => {
+          const [hydrationFailed, setHydrationFailed] = React.useState(false)
+          const hydrationFailedRef = React.useRef(hydrationFailed)
+          const [hydrationFailedReason, setHydrationFailedReason] =
+            React.useState<HydrationFailedReason>('none')
+          const hydrationFailedReasonRef =
+            React.useRef<HydrationFailedReason>(hydrationFailedReason)
+          const hydrationAttemptRef = React.useRef(1)
+          const applyHydrationFailure = React.useCallback((event: 'timeout' | 'error') => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, event)
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = true
+            setHydrationFailed(true)
+          }, [])
+          const resetHydrationFailure = React.useCallback(() => {
+            const nextReason = nextHydrationFailedReason(hydrationFailedReasonRef.current, 'reset')
+            hydrationFailedReasonRef.current = nextReason
+            setHydrationFailedReason(nextReason)
+            hydrationFailedRef.current = false
+            setHydrationFailed(false)
+          }, [])
+          React.useEffect(() => {
+            triggerRetry2 = () => {
+              hydrationAttemptRef.current += 1
+              resetHydrationFailure()
+            }
+            const initialLoadAttempt = hydrationAttemptRef.current
+            void stalePromise
+              .then(() => true)
+              .catch(() => false)
+              .then(ok => {
+                if (!ok && initialLoadAttempt === hydrationAttemptRef.current) {
+                  applyHydrationFailure('error')
+                }
+              })
+          }, [applyHydrationFailure, resetHydrationFailure])
+          return (
+            <div>
+              <span data-testid="s-failed">{String(hydrationFailed)}</span>
+              <span data-testid="s-reason">{hydrationFailedReason}</span>
+            </div>
+          )
+        }
+        const viewStale = render(<StaleAttemptHarness />)
+        act(() => {
+          triggerRetry2()
+        })
+        await act(async () => {
+          rejectStaleAttempt(new Error('stale attempt error'))
+          await Promise.resolve()
+          await Promise.resolve()
+        })
+        expect(screen.getByTestId('s-failed').textContent).toBe('false')
+        expect(screen.getByTestId('s-reason').textContent).toBe('none')
+        viewStale.unmount()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('AC-8(b) & AC-10：正式主界面态收到 license:unauthorized 直接派发 LICENSE_HARD_BLOCK 且零重载；guest preview 与未水合态不误锁', () => {
+      const reloadSpy = vi.fn()
+      const originalLocation = window.location
+      const originalLocationDesc = Object.getOwnPropertyDescriptor(window, 'location')
+      const mockedLocation = Object.create(Object.getPrototypeOf(originalLocation), {
+        ...Object.getOwnPropertyDescriptors(originalLocation),
+        reload: { configurable: true, writable: true, value: reloadSpy }
+      })
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        writable: true,
+        value: mockedLocation
+      })
+      try {
+        let unauthorizedCb: ((result: { status: string; message?: string }) => void) | null = null
+
+        const UnauthorizedHarness: React.FC<{
+          regionConfirmed?: boolean
+          workspaceDirsHydrated?: boolean
+          activationEstablished?: boolean
+          isAuthenticatedBound?: boolean
+          hasWorkspaceDirectories?: boolean
+        }> = ({
+          regionConfirmed = true,
+          workspaceDirsHydrated = true,
+          activationEstablished = true,
+          isAuthenticatedBound = true,
+          hasWorkspaceDirectories = true
+        }) => {
+          const [licenseInfo, setLicenseInfo] = React.useState<{ status: string } | null>({
+            status: 'LOCAL_GRACE_PENDING'
+          })
+          const [authSession, setAuthSession] = React.useState<AuthGateSession>({ mode: 'idle' })
+
+          const gateFlags = computeStartupGateFlags({
+            hasDeterminedPhase: true,
+            regionStateHydrated: true,
+            workspaceDirsHydrated,
+            licenseStatusHydrated: true,
+            hydrationFailed: false,
+            regionConfirmed,
+            activationEstablished,
+            offlineLicenseEvidence: false,
+            mountedDbRegion: 'cn',
+            startupPhase: 'ready',
+            startupDegraded: false,
+            hasWorkspaceDirectories,
+            isAuthenticatedBound,
+            licenseStatus: licenseInfo?.status,
+            licenseSource: 'online'
+          })
+
+          const dispatchAuthGate = React.useCallback((action: AuthGateAction) => {
+            setAuthSession(prev => reduceAuthGateSession(prev, action, { hydrationFailed: false }))
+          }, [])
+
+          React.useEffect(() => {
+            unauthorizedCb = result => {
+              if (result?.status === 'LOCAL_GRACE_PENDING') return
+              if (gateFlags.isGuestPreviewAllowed || !gateFlags.startupGateHydrated) {
+                setLicenseInfo(result)
+                return
+              }
+              // 与 App.tsx:1637-1643 对齐：统一强锁零重载
+              setLicenseInfo(result)
+              dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })
+            }
+            return () => {
+              unauthorizedCb = null
+            }
+          }, [dispatchAuthGate, gateFlags.isGuestPreviewAllowed, gateFlags.startupGateHydrated])
+
+          const derived = deriveAuthGateProps(authSession)
+          return (
+            <div>
+              <span data-testid="ac8-formal">{String(gateFlags.isAuthorizedFormalState)}</span>
+              <span data-testid="ac8-guest">{String(gateFlags.isGuestPreviewAllowed)}</span>
+              <span data-testid="ac8-hydrated">{String(gateFlags.startupGateHydrated)}</span>
+              <span data-testid="ac8-mode">{authSession.mode}</span>
+              <span data-testid="ac8-reason">
+                {authSession.mode === 'mandatory' ? authSession.reason : 'none'}
+              </span>
+              <span data-testid="ac8-gateway">{String(derived.showLicenseGateway)}</span>
+              <span data-testid="ac8-license">{licenseInfo?.status ?? 'none'}</span>
+            </div>
+          )
+        }
+
+        // 1) 正式主界面态：直接派发 LICENSE_HARD_BLOCK 且零重载
+        const view = render(<UnauthorizedHarness />)
+        expect(screen.getByTestId('ac8-formal').textContent).toBe('true')
+        expect(screen.getByTestId('ac8-mode').textContent).toBe('idle')
+        expect(screen.getByTestId('ac8-gateway').textContent).toBe('false')
+
+        act(() => {
+          unauthorizedCb?.({ status: 'UNAUTHORIZED', message: 'offline probe failed' })
+        })
+        expect(screen.getByTestId('ac8-license').textContent).toBe('UNAUTHORIZED')
+        expect(screen.getByTestId('ac8-mode').textContent).toBe('mandatory')
+        expect(screen.getByTestId('ac8-reason').textContent).toBe('license_hard_block')
+        expect(screen.getByTestId('ac8-gateway').textContent).toBe('true')
+        expect(reloadSpy).toHaveBeenCalledTimes(0)
+        view.unmount()
+
+        // 2) 未水合态（workspaceDirsHydrated=false）：仅更新 licenseInfo，不得派发 LICENSE_HARD_BLOCK
+        const viewUnhydrated = render(<UnauthorizedHarness workspaceDirsHydrated={false} />)
+        expect(screen.getByTestId('ac8-hydrated').textContent).toBe('false')
+        act(() => {
+          unauthorizedCb?.({ status: 'UNAUTHORIZED', message: 'early broadcast' })
+        })
+        expect(screen.getByTestId('ac8-license').textContent).toBe('UNAUTHORIZED')
+        expect(screen.getByTestId('ac8-mode').textContent).toBe('idle')
+        expect(screen.getByTestId('ac8-gateway').textContent).toBe('false')
+        expect(reloadSpy).toHaveBeenCalledTimes(0)
+        viewUnhydrated.unmount()
+
+        // 3) 访客预览态（未激活未绑定且无工作目录）：不得派发 LICENSE_HARD_BLOCK
+        const viewGuest = render(
+          <UnauthorizedHarness
+            regionConfirmed={false}
+            activationEstablished={false}
+            isAuthenticatedBound={false}
+            hasWorkspaceDirectories={false}
+          />
+        )
+        expect(screen.getByTestId('ac8-guest').textContent).toBe('true')
+        act(() => {
+          unauthorizedCb?.({ status: 'UNAUTHORIZED', message: 'guest broadcast' })
+        })
+        expect(screen.getByTestId('ac8-license').textContent).toBe('UNAUTHORIZED')
+        expect(screen.getByTestId('ac8-mode').textContent).toBe('idle')
+        expect(screen.getByTestId('ac8-gateway').textContent).toBe('false')
+        expect(reloadSpy).toHaveBeenCalledTimes(0)
+        viewGuest.unmount()
+      } finally {
+        if (originalLocationDesc) {
+          Object.defineProperty(window, 'location', originalLocationDesc)
+        } else {
+          Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: originalLocation
+          })
+        }
+      }
+    })
+
+    it('源码接线契约校验：App.tsx 统一经薄封装管理 hydrationFailedReason、按分支内联静态 t() 且 onUnauthorized 零 reload', () => {
+      const appSource = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf-8')
+      const appSourceNoComments = appSource
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/[^\n]*/g, '')
+
+      // 1. 必须存在响应式 state 与两个薄封装，且 render 体不覆盖 ref
+      expect(appSourceNoComments).toContain(
+        'const [hydrationFailedReason, setHydrationFailedReason] ='
+      )
+      expect(appSourceNoComments).toContain('const applyHydrationFailure = useCallback(')
+      expect(appSourceNoComments).toContain('const resetHydrationFailure = useCallback(')
+      expect(appSourceNoComments).not.toContain(
+        'hydrationFailedReasonRef.current = hydrationFailedReason'
+      )
+
+      // 2. 去注释后全文件 nextHydrationFailedReason 仅由两个薄封装调用（调用点恰好 2 处）
+      const nextReasonCalls = appSourceNoComments.match(/nextHydrationFailedReason\s*\(/g) ?? []
+      expect(nextReasonCalls.length).toBe(2)
+
+      // 3. 失败兜底面板按条件分支内联静态 t('...') 字面量
+      expect(appSource).toContain("t('应用准备耗时较长')")
+      expect(appSource).toContain(
+        "'后台仍在准备应用环境，请稍候（就绪后将自动进入），或点击下方按钮重新加载。'"
+      )
+      expect(appSource).toContain("t('应用初始化失败')")
+      expect(appSource).toContain("t('未能读取启动状态，请点击下方按钮重新加载。')")
+
+      // 4. license:unauthorized 监听器内保留防误锁守卫、严禁调用 window.location.reload()，统一派发 LICENSE_HARD_BLOCK
+      const onUnauthorizedMatch = appSource.match(
+        /window\.electronAPI\.license\.onUnauthorized\([\s\S]*?\n\s*\}\)/
+      )
+      expect(onUnauthorizedMatch).not.toBeNull()
+      expect(onUnauthorizedMatch![0]).toContain('isGuestPreviewAllowedRef.current')
+      expect(onUnauthorizedMatch![0]).toContain('startupGateHydratedRef.current')
+      expect(onUnauthorizedMatch![0]).not.toContain('window.location.reload')
+      expect(onUnauthorizedMatch![0]).toContain(
+        "dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })"
+      )
     })
   })
 })
