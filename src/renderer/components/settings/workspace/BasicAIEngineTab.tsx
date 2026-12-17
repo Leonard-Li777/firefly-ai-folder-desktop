@@ -593,9 +593,15 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* 标准分析 */}
             <div
-              onClick={() => handleParamChange('analysisMode', 'simple')}
+              onClick={() => {
+                if (!isAdvancedAiEnabled && analysisMode === 'simple') return
+                handleParamChange('analysisMode', 'simple')
+              }}
               className={cn(
-                'relative overflow-hidden flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all',
+                'relative overflow-hidden flex flex-col p-4 rounded-xl border-2 transition-all',
+                !isAdvancedAiEnabled && analysisMode === 'simple'
+                  ? 'cursor-default'
+                  : 'cursor-pointer',
                 analysisMode === 'simple'
                   ? 'border-primary bg-primary/10 shadow-xs ring-1 ring-primary/20'
                   : 'border-border bg-card hover:border-primary/40 hover:bg-muted/30'
