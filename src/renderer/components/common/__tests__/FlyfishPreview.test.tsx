@@ -61,6 +61,9 @@ describe('FlyfishPreview 底部工具栏自动隐藏与紧凑配置', () => {
       position: 'bottom-right',
       theme: false
     })
+    expect(lastCallProps.options.model.dracoDecoderPath).toMatch(
+      /\/file-viewer\/wasm\/model\/draco\/$/
+    )
   })
 
   it('styles.css 通过 ::part(toolbar) 默认隐藏悬浮条并在 focus-within / hover 时显示', () => {
