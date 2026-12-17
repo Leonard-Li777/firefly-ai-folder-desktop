@@ -123,6 +123,16 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
     expect(mockOnSelectMode).toHaveBeenCalledWith('custom-tree')
   })
 
+  it('键盘 Enter / Space 应当能够触发主推卡片回调', () => {
+    render(<ModeSelectView onSelectMode={mockOnSelectMode} />)
+
+    fireEvent.keyDown(screen.getByTestId('mode-card-identity-blueprint'), { key: 'Enter' })
+    expect(mockOnSelectMode).toHaveBeenCalledWith('identity-blueprint')
+
+    fireEvent.keyDown(screen.getByTestId('mode-card-smart-clustering'), { key: ' ' })
+    expect(mockOnSelectMode).toHaveBeenCalledWith('smart-clustering')
+  })
+
   it('未绑定工作流时，不得展示【工作流预置目录树】模式卡片', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} boundWorkflow={null} />)
 
