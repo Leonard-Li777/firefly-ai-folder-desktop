@@ -20,6 +20,11 @@ import * as path from 'node:path'
 import Database from 'better-sqlite3'
 import { decompressText } from '../../../../utils/text-compressor'
 import { GENESIS_V1_SCHEMA } from '../../../database/database'
+import { addFilesFromPathsBatch } from '../../../database/database-service/query-proxy-batch-ingest'
+import {
+  resetWriterLeaseHandshakeForTest,
+  setWriterLeaseHandshake
+} from '../../../database/database-service/writer-lease-seam'
 import { classifyWorkerErrorKind } from '../../file-processor/analysis-error-classifier'
 import {
   prepareWriteSetTransfer,
@@ -519,5 +524,297 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
       kind: 'SQLITE_CORRUPT',
       retryable: false
     })
+  })
+
+  it('ADR-0092 (B1/B8)：WriteSetBatchDispatcher 构造注入 maxBatchSize 按执行域分档（本地 4 vs 写进程 32）', async () => {
+    const makeBatchInputs = (prefix: string, count: number): AnalysisWriteSet[] => {
+      const items: AnalysisWriteSet[] = []
+      for (let i = 0; i < count; i++) {
+        const fileName = `${prefix}-${i}.txt`
+        const filePath = path.join(tmpDir, fileName)
+        fs.writeFileSync(filePath, `payload-${prefix}-${i}`, 'utf8')
+        const stat = fs.statSync(filePath)
+        const seeded = seedWorkspaceAndQueue(db, {
+          filePath,
+          fileName,
+          size: stat.size,
+          mtimeMs: stat.mtimeMs
+        })
+        items.push({
+          queueId: seeded.queueId,
+          workspaceId: seeded.workspaceId,
+          workspaceFileId: seeded.workspaceFileId,
+          physicalPath: filePath,
+          guard: {
+            workspaceFileId: seeded.workspaceFileId,
+            workspaceId: seeded.workspaceId,
+            size: stat.size,
+            mtimeMs: stat.mtimeMs
+          },
+          fileFingerprint: `fp-${prefix}-${i}`,
+          fileUpdate: {
+            size: stat.size,
+            extension: '.txt',
+            description: `desc-${prefix}-${i}`
+          },
+          tagPaths: [],
+          extractedEntities: []
+        })
+      }
+      return items
+    }
+
+    // 1. 主进程本地执行域（maxBatchSize: 4）：10 条写集按 [4, 4, 2] 切分，且满 4 条立即触发冲刷
+    const localBatchSizes: number[] = []
+    const localDispatcher = new WriteSetBatchDispatcher({
+      getDb: () => db,
+      maxBatchSize: 4,
+      coalesceWindowMs: 5000,
+      onBatchExecuted: batchSize => localBatchSizes.push(batchSize)
+    })
+    const immediateBatches: number[] = []
+    const localImmediate = new WriteSetBatchDispatcher({
+      getDb: () => db,
+      maxBatchSize: 4,
+      coalesceWindowMs: 5000,
+      onBatchExecuted: batchSize => immediateBatches.push(batchSize)
+    })
+    const writerBatchSizes: number[] = []
+    const writerDispatcher = new WriteSetBatchDispatcher({
+      getDb: () => db,
+      maxBatchSize: 32,
+      coalesceWindowMs: 5000,
+      onBatchExecuted: batchSize => writerBatchSizes.push(batchSize)
+    })
+
+    try {
+      // 先暂停确保 10 条全部入缓冲后再统一冲刷，精确验证 doFlush 的分批切分行为
+      localDispatcher.pauseForUi(5000, 'test-local-batch')
+      for (const item of makeBatchInputs('local', 10)) {
+        localDispatcher.enqueue(item)
+      }
+      localDispatcher.resumeFromUi('test-local-batch')
+      await vi.waitFor(() => {
+        expect(localBatchSizes).toEqual([4, 4, 2])
+      })
+
+      // 再验证 enqueue 达到 maxBatchSize=4 时不等 5000ms 攒批窗口立即触发 flush
+      for (const item of makeBatchInputs('local-imm', 4)) {
+        localImmediate.enqueue(item)
+      }
+      await vi.waitFor(() => {
+        expect(immediateBatches).toEqual([4])
+      })
+
+      // 2. 独立写进程执行域（maxBatchSize: 32）：入队 4 条不提前冲刷，35 条按 [32, 3] 切分
+      const writerItems = makeBatchInputs('writer', 35)
+      for (let i = 0; i < 4; i++) {
+        writerDispatcher.enqueue(writerItems[i])
+      }
+      // 4 条未达 32 上限且窗口 5000ms 未到期，不应立即冲刷
+      expect(writerDispatcher.getPendingCount()).toBe(4)
+      expect(writerBatchSizes).toEqual([])
+
+      writerDispatcher.pauseForUi(5000, 'test-writer-batch')
+      for (let i = 4; i < writerItems.length; i++) {
+        writerDispatcher.enqueue(writerItems[i])
+      }
+      writerDispatcher.resumeFromUi('test-writer-batch')
+      await vi.waitFor(() => {
+        expect(writerBatchSizes).toEqual([32, 3])
+      })
+    } finally {
+      localImmediate.dispose()
+      localDispatcher.dispose()
+      writerDispatcher.dispose()
+    }
+  })
+
+  it('ADR-0092 (B7)：commitVideoSegment 严守单事务原子性，中途崩溃回滚后重入幂等落库且事务外解析受控码', () => {
+    const fp = 'fp-video-b7-idempotent'
+    const segmentId = 'seg-b7-001'
+    const nowMs = Date.now()
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, size, extension, smart_name) VALUES (?, 102400, '.mp4', 'demo.mp4')`
+    ).run(fp)
+    db.prepare(
+      `INSERT INTO file_video_segments
+         (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, 0, 0, 60, 'processing', 'hash-v1', ?, ?)`
+    ).run(segmentId, fp, nowMs, nowMs)
+
+    // 预置一条旧切片模拟重跑覆盖区间，验证失败回滚不破坏旧状态、成功重入完整区间替换
+    db.prepare(
+      `INSERT INTO file_video_chunks
+         (file_fingerprint, chunk_index, start_sec, end_sec, rep_pts_sec, meta, sampling_interval_seconds)
+       VALUES (?, 1, 10, 20, 15, '{"stale":true}', 1.0)`
+    ).run(fp)
+
+    // 注入触发器模拟写入第 3 个切片（chunk_index=2）时进程/磁盘故障
+    db.exec(`
+      CREATE TRIGGER trg_test_fail_chunk_2
+      BEFORE INSERT ON file_video_chunks
+      WHEN NEW.chunk_index = 2
+      BEGIN
+        SELECT RAISE(ABORT, 'simulated_mid_segment_crash');
+      END;
+    `)
+
+    const persistedCodes: string[][] = []
+    const dispatcher = new WriteSetBatchDispatcher({
+      getDb: () => db,
+      onControlledCodesPersisted: codes => persistedCodes.push(codes)
+    })
+
+    const segPayload = {
+      queueId: 9001,
+      fileFingerprint: fp,
+      segmentId,
+      chunks: [
+        {
+          chunkIndex: 0,
+          startSec: 0,
+          endSec: 15,
+          repPtsSec: 7.5,
+          meta: JSON.stringify({ visual_tags: [{ code: 'omw.00001740.n' }] }),
+          samplingIntervalSeconds: 1.0
+        },
+        {
+          chunkIndex: 1,
+          startSec: 15,
+          endSec: 30,
+          repPtsSec: 22.5,
+          meta: '{invalid-json',
+          samplingIntervalSeconds: 1.0
+        },
+        {
+          chunkIndex: 2,
+          startSec: 30,
+          endSec: 45,
+          repPtsSec: 37.5,
+          meta: JSON.stringify({ visual_tags: [{ code: 'hownet.000000012345.n' }] }),
+          samplingIntervalSeconds: 1.0
+        },
+        {
+          chunkIndex: 3,
+          startSec: 45,
+          endSec: 60,
+          repPtsSec: 52.5,
+          meta: '{}',
+          samplingIntervalSeconds: 1.0
+        }
+      ]
+    }
+
+    // 第 1 次提交：中途崩溃 → 单事务整段回滚，旧切片仍在、段状态仍为 processing、尾回调未触发
+    const failedAck = dispatcher.commitVideoSegment(segPayload)
+    expect(failedAck.result).toBe('error')
+    expect(failedAck.reason).toContain('simulated_mid_segment_crash')
+    expect(db.inTransaction).toBe(false)
+
+    const chunksAfterCrash = db
+      .prepare(`SELECT chunk_index, meta FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`)
+      .all(fp) as { chunk_index: number; meta: string }[]
+    expect(chunksAfterCrash).toEqual([{ chunk_index: 1, meta: '{"stale":true}' }])
+
+    const segAfterCrash = db
+      .prepare(`SELECT status FROM file_video_segments WHERE id = ?`)
+      .get(segmentId) as { status: string }
+    expect(segAfterCrash.status).toBe('processing')
+    expect(persistedCodes).toEqual([])
+
+    // 解除故障后重入同一段：单事务幂等替换区间 [0,3] 并标记 completed
+    db.exec(`DROP TRIGGER trg_test_fail_chunk_2;`)
+    const okAck = dispatcher.commitVideoSegment(segPayload)
+    expect(okAck.result).toBe('ok')
+
+    const chunksAfterRetry = db
+      .prepare(`SELECT chunk_index, start_sec, end_sec FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index`)
+      .all(fp) as { chunk_index: number; start_sec: number; end_sec: number }[]
+    expect(chunksAfterRetry).toEqual([
+      { chunk_index: 0, start_sec: 0, end_sec: 15 },
+      { chunk_index: 1, start_sec: 15, end_sec: 30 },
+      { chunk_index: 2, start_sec: 30, end_sec: 45 },
+      { chunk_index: 3, start_sec: 45, end_sec: 60 }
+    ])
+
+    const segAfterRetry = db
+      .prepare(`SELECT status FROM file_video_segments WHERE id = ?`)
+      .get(segmentId) as { status: string }
+    expect(segAfterRetry.status).toBe('completed')
+    expect(persistedCodes).toHaveLength(1)
+    expect(new Set(persistedCodes[0])).toEqual(new Set(['omw.00001740.n', 'hownet.000000012345.n']))
+
+    // 再次重入（幂等性复验）：不产生重复行
+    const secondRetryAck = dispatcher.commitVideoSegment(segPayload)
+    expect(secondRetryAck.result).toBe('ok')
+    const countRow = db
+      .prepare(`SELECT COUNT(*) AS cnt FROM file_video_chunks WHERE file_fingerprint = ?`)
+      .get(fp) as { cnt: number }
+    expect(countRow.cnt).toBe(4)
+
+    dispatcher.dispose()
+  })
+
+  it('OBS-4 Phase 1：addFilesFromPathsBatch 按小批次切片并在批间通过 setImmediate / YIELD_FOR_UI 让出事件循环', async () => {
+    const wsPath = path.join(tmpDir, 'bulk-ws')
+    fs.mkdirSync(wsPath, { recursive: true })
+    db.prepare(`INSERT INTO workspaces (name, path, is_active) VALUES ('bulk-ws', ?, 1)`).run(wsPath)
+    const wsRow = db.prepare(`SELECT workspace_id FROM workspaces WHERE path = ?`).get(wsPath) as {
+      workspace_id: number
+    }
+
+    const totalFiles = 250
+    const nowDate = new Date()
+    const fakeStats = {
+      size: 128,
+      mtimeMs: nowDate.getTime(),
+      mtime: nowDate,
+      birthtime: nowDate,
+      atime: nowDate
+    } as unknown as fs.Stats
+
+    const fileInfos = Array.from({ length: totalFiles }, (_, i) => ({
+      filePath: path.join(wsPath, `doc-${i}.txt`),
+      stats: fakeStats
+    }))
+
+    const yieldCalls: string[] = []
+    const resumeCalls: string[] = []
+    const checkpointReasons: string[] = []
+    const setImmediateSpy = vi.spyOn(globalThis, 'setImmediate')
+    try {
+      setWriterLeaseHandshake({
+        isWriterProcessActive: () => true,
+        sendYieldAndWaitAck: async leaseId => {
+          yieldCalls.push(leaseId)
+          return true
+        },
+        resumeLease: leaseId => {
+          resumeCalls.push(leaseId)
+        },
+        observeWriteLockWaitMs: () => {}
+      })
+      const mockHost = {
+        db,
+        scheduleIdleCheckpoint: (reason: string) => checkpointReasons.push(reason)
+      } as unknown as Parameters<typeof addFilesFromPathsBatch>[0]
+
+      // 250 条按默认上限 200 分为 2 批（200 + 50），批间触发 1 次 setImmediate 让出与 2 次 YIELD_FOR_UI 租约握手
+      await addFilesFromPathsBatch(mockHost, fileInfos, wsRow.workspace_id)
+
+      expect(setImmediateSpy).toHaveBeenCalled()
+      expect(yieldCalls).toHaveLength(2)
+      expect(resumeCalls).toEqual(yieldCalls)
+      expect(checkpointReasons).toEqual(['addFilesFromPathsBatch'])
+
+      const row = db
+        .prepare(`SELECT COUNT(*) AS cnt FROM workspace_files WHERE workspace_id = ?`)
+        .get(wsRow.workspace_id) as { cnt: number }
+      expect(row.cnt).toBe(totalFiles)
+    } finally {
+      setImmediateSpy.mockRestore()
+      resetWriterLeaseHandshakeForTest()
+    }
   })
 })

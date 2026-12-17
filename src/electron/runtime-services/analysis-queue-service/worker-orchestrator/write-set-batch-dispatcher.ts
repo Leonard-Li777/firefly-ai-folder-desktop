@@ -3,7 +3,7 @@
  *
  * 完整落实 Spec §5（事务外 Pre-step 异步 stat + 事务内 8 步 SAVEPOINT 写集）、
  * §6（两层 FileGuard 过期围栏 + COMMIT 尾钩子与扇出）、
- * §8.3（50ms/32 项攒批 + setImmediate 分片 + YIELD_FOR_UI 双端联动）。
+ * §8.3（50ms / 执行域分档批上限 4|32 攒批 + setImmediate 分片 + YIELD_FOR_UI 双端联动，ADR-0092）。
  *
  * @doc-anchor: docs/specs/stage2-analysis-pipeline-worker-optimization-spec.md#5-提交协议事务外前置--事务内-8-步写集
  */
@@ -85,6 +85,8 @@ export interface WriteSetBatchDispatcherDeps {
   onBatchExecuted?: (batchSize: number, durationMs: number) => void
   /** 可注入自定义 stat（便于单测隔离文件系统） */
   statFile?: (filePath: string) => Promise<{ size: number; mtimeMs: number }>
+  /** 单批最大文件数（ADR-0092 按执行域注入：本地执行器 4 / 独立写进程 32，默认 MAX_WRITE_BATCH_SIZE=32） */
+  maxBatchSize?: number
   coalesceWindowMs?: number
   tailHookDebounceMs?: number
 }
@@ -108,11 +110,16 @@ export class WriteSetBatchDispatcher {
   private pendingWorkspaceDeletes = new Set<number>()
   private tailHookTimer: ReturnType<typeof setTimeout> | null = null
 
+  private readonly maxBatchSize: number
   private readonly coalesceWindowMs: number
   private readonly tailHookDebounceMs: number
   private readonly statFile: (filePath: string) => Promise<{ size: number; mtimeMs: number }>
 
   constructor(private readonly deps: WriteSetBatchDispatcherDeps) {
+    this.maxBatchSize =
+      typeof deps.maxBatchSize === 'number' && Number.isFinite(deps.maxBatchSize)
+        ? Math.max(1, Math.trunc(deps.maxBatchSize))
+        : MAX_WRITE_BATCH_SIZE
     this.coalesceWindowMs = deps.coalesceWindowMs ?? COALESCE_WINDOW_MS
     this.tailHookDebounceMs = deps.tailHookDebounceMs ?? TAIL_HOOK_DEBOUNCE_MS
     this.statFile = deps.statFile ?? (p => fs.stat(p))
@@ -126,7 +133,7 @@ export class WriteSetBatchDispatcher {
     }
     this.pendingWriteSets.push(writeSet)
     if (this.isPausedForUi()) return
-    if (this.pendingWriteSets.length >= MAX_WRITE_BATCH_SIZE) {
+    if (this.pendingWriteSets.length >= this.maxBatchSize) {
       this.clearCoalesceTimer()
       void this.flush()
     } else if (!this.coalesceTimer) {
@@ -221,7 +228,7 @@ export class WriteSetBatchDispatcher {
     const allAcks: WriteAckItem[] = []
 
     while (this.pendingWriteSets.length > 0 && !this.isPausedForUi()) {
-      const batch = this.pendingWriteSets.splice(0, MAX_WRITE_BATCH_SIZE)
+      const batch = this.pendingWriteSets.splice(0, this.maxBatchSize)
       const batchStartMs = performance.now()
       const batchAcks = await this.executeBatch(batch)
       // W4/J-13：executeBatch 内在途 stat 恢复后若已让锁，返回 deferredByPause 哨兵——
@@ -964,7 +971,7 @@ export class WriteSetBatchDispatcher {
     return results
   }
 
-  /** Spec §5.6：视频分段独立事务（不参与 8 步文件事务） */
+  /** Spec §5.6：视频分段独立事务（不参与 8 步文件事务；B7 严禁拆事务，仅事务外解析 meta + cachedStmt） */
   commitVideoSegment(seg: VideoSegmentWriteSet): WriteAckItem {
     const db = this.deps.getDb()
     if (!db) {
@@ -976,19 +983,45 @@ export class WriteSetBatchDispatcher {
       }
     }
 
+    // B7（ADR-0092）：将 JSON.parse(chunk.meta) 与区间边界计算提取至 BEGIN IMMEDIATE 之前，
+    // 缩短 SQLite 写锁持有窗口，同时严格维持 Spec §5.6 单事务区间替换 + 标记 completed 原子性。
+    const segControlledCodes = new Set<string>()
+    let minIdx = Infinity
+    let maxIdx = -Infinity
+    for (const chunk of seg.chunks) {
+      if (chunk.chunkIndex < minIdx) minIdx = chunk.chunkIndex
+      if (chunk.chunkIndex > maxIdx) maxIdx = chunk.chunkIndex
+      if (chunk.meta) {
+        try {
+          const parsed = typeof chunk.meta === 'string' ? JSON.parse(chunk.meta) : chunk.meta
+          const visualTags = Array.isArray(parsed?.visual_tags) ? parsed.visual_tags : []
+          for (const vt of visualTags) {
+            const code = typeof vt?.code === 'string' ? vt.code.trim() : ''
+            if (code && isControlledTagCode(code)) {
+              segControlledCodes.add(code)
+            }
+          }
+        } catch (parseErr) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[WriteSetDispatcher] 视频切片 meta JSON 解析失败，跳过受控码提取 (fp=${seg.fileFingerprint}, chunkIndex=${chunk.chunkIndex}):`,
+            parseErr
+          )
+        }
+      }
+    }
+
     try {
       db.exec('BEGIN IMMEDIATE')
-      const segControlledCodes = new Set<string>()
-      const chunkIndices = seg.chunks.map(c => c.chunkIndex)
-      if (chunkIndices.length > 0) {
-        const minIdx = Math.min(...chunkIndices)
-        const maxIdx = Math.max(...chunkIndices)
-        db.prepare(
+      if (seg.chunks.length > 0) {
+        cachedStmt(
+          db,
           `DELETE FROM file_video_chunks
            WHERE file_fingerprint = ? AND chunk_index BETWEEN ? AND ?`
         ).run(seg.fileFingerprint, minIdx, maxIdx)
 
-        const insertChunk = db.prepare(
+        const insertChunk = cachedStmt(
+          db,
           `INSERT INTO file_video_chunks
              (file_fingerprint, chunk_index, start_sec, end_sec, rep_pts_sec, meta, sampling_interval_seconds)
            VALUES (?, ?, ?, ?, ?, ?, ?)`
@@ -1003,23 +1036,10 @@ export class WriteSetBatchDispatcher {
             chunk.meta ?? '{}',
             chunk.samplingIntervalSeconds ?? 1.0
           )
-          if (chunk.meta) {
-            try {
-              const parsed = typeof chunk.meta === 'string' ? JSON.parse(chunk.meta) : chunk.meta
-              const visualTags = Array.isArray(parsed?.visual_tags) ? parsed.visual_tags : []
-              for (const vt of visualTags) {
-                const code = typeof vt?.code === 'string' ? vt.code.trim() : ''
-                if (code && isControlledTagCode(code)) {
-                  segControlledCodes.add(code)
-                }
-              }
-            } catch {
-              // ignore invalid meta json
-            }
-          }
         }
       }
-      db.prepare(
+      cachedStmt(
+        db,
         `UPDATE file_video_segments
          SET status = 'completed', updated_at = ?
          WHERE id = ? AND status = 'processing'`

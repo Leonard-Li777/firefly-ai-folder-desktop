@@ -609,4 +609,73 @@ describe('Stage2 S-B 写进程子入口真实链路（复用 WriteSetBatchDispat
     expect(guardAck!.ack.reason).toBe('writer_process_not_initialized')
     expect(captured.find(m => m.type === 'READY')).toBeUndefined()
   })
+
+  it('ADR-0092 (B1/B8)：写进程入口保持 maxBatchSize=32，连续 6 条 WRITE_SET 合并为单批提交而非按 4 切分', async () => {
+    expect(messageListener).toBeTypeOf('function')
+
+    const seededItems: Array<{
+      queueId: number
+      workspaceFileId: number
+      physicalPath: string
+      size: number
+      mtimeMs: number
+    }> = []
+    for (let i = 0; i < 6; i++) {
+      const physicalPath = path.join(tmpDir, `writer-batch-${i}.txt`)
+      fs.writeFileSync(physicalPath, `writer-batch-content-${i}`, 'utf8')
+      const stat = fs.statSync(physicalPath)
+      const seeded = seedWorkspaceAndQueue(db, {
+        filePath: physicalPath,
+        fileName: `writer-batch-${i}.txt`,
+        size: stat.size,
+        mtimeMs: stat.mtimeMs
+      })
+      seededItems.push({
+        queueId: seeded.queueId,
+        workspaceFileId: seeded.workspaceFileId,
+        physicalPath,
+        size: stat.size,
+        mtimeMs: stat.mtimeMs
+      })
+    }
+
+    messageListener!({
+      type: 'INIT',
+      dbPath,
+      displayLocale: 'zh-CN',
+      coalesceWindowMs: 60
+    })
+    await new Promise(resolve => setTimeout(resolve, 30))
+    expect(captured.some(m => m.type === 'READY')).toBe(true)
+
+    for (const item of seededItems) {
+      messageListener!({
+        type: 'WRITE_SET',
+        payload: buildWriteSet(
+          item.queueId,
+          item.workspaceFileId,
+          item.physicalPath,
+          item.size,
+          item.mtimeMs
+        )
+      })
+    }
+
+    const deadline = Date.now() + 3000
+    while (
+      Date.now() < deadline &&
+      captured.filter(m => m.type === 'WRITE_ACK' && m.ack.result === 'ok').length < 6
+    ) {
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+
+    const okAcks = captured.filter(m => m.type === 'WRITE_ACK' && m.ack.result === 'ok')
+    expect(okAcks).toHaveLength(6)
+
+    const metricsMessages = captured.filter(
+      (m): m is Extract<WriterOutMessage, { type: 'BATCH_METRICS' }> => m.type === 'BATCH_METRICS'
+    )
+    expect(metricsMessages).toHaveLength(1)
+    expect(metricsMessages[0].metrics.batchSize).toBe(6)
+  })
 })

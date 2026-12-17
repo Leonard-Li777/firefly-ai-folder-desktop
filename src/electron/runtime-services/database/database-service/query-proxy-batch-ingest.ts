@@ -293,38 +293,67 @@ export async function addFileFromPath(
 export async function addFilesFromPathsBatch(
   host: DatabaseQueryProxyHost,
   fileInfos: { filePath: string; stats: fs.Stats }[],
-  workspaceId: number
+  workspaceId: number,
+  options?: { batchSize?: number }
 ): Promise<void> {
   const db = host.db
   if (!db) throw new Error('数据库未初始化')
+  if (fileInfos.length === 0) return
+
+  const chunkSize = Math.min(
+    J13_MAX_BATCH_SIZE,
+    Math.max(
+      1,
+      typeof options?.batchSize === 'number' && Number.isFinite(options.batchSize)
+        ? Math.trunc(options.batchSize)
+        : J13_MAX_BATCH_SIZE
+    )
+  )
   const now = new Date().toISOString()
 
-  const getExistingStmt = db.prepare(`
+  const getExistingStmt = getCachedStatement<any>(
+    db,
+    `
       SELECT id, file_fingerprint, is_analyzed 
       FROM workspace_files 
       WHERE workspace_id = ? AND path = ?
-    `)
+    `
+  )
 
-  const insertDirectoryStmt = db.prepare(`
+  const insertDirectoryStmt = getCachedStatement<any>(
+    db,
+    `
       INSERT OR IGNORE INTO workspace_directories (workspace_id, path, name, created_at, modified_at)
       VALUES (?, ?, ?, ?, ?)
-    `)
+    `
+  )
 
-  const getDirectoryIdStmt = db.prepare(`
+  const getDirectoryIdStmt = getCachedStatement<any>(
+    db,
+    `
       SELECT id FROM workspace_directories WHERE path = ?
-    `)
+    `
+  )
 
-  const insertFileStmt = db.prepare(`
+  const insertFileStmt = getCachedStatement<any>(
+    db,
+    `
       INSERT OR IGNORE INTO files (file_fingerprint, smart_name, size, extension, file_group, created_at, modified_at, accessed_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `)
+    `
+  )
 
-  const insertFileContentStmt = db.prepare(`
+  const insertFileContentStmt = getCachedStatement<any>(
+    db,
+    `
       INSERT OR IGNORE INTO file_contents (file_fingerprint)
       VALUES (?)
-    `)
+    `
+  )
 
-  const insertWorkspaceFileStmt = db.prepare(`
+  const insertWorkspaceFileStmt = getCachedStatement<any>(
+    db,
+    `
       INSERT INTO workspace_files (file_fingerprint, workspace_id, directory_id, path, name, created_at, modified_at, accessed_at, is_analyzed, file_size, mtime_ms, is_ignored)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(workspace_id, path) DO UPDATE SET
@@ -333,15 +362,22 @@ export async function addFilesFromPathsBatch(
         file_size = excluded.file_size,
         mtime_ms = excluded.mtime_ms,
         is_ignored = excluded.is_ignored
-    `)
+    `
+  )
 
   // SC-1：一次性预取排除规则，供批量入库计算 is_ignored 预计算列
   const activeIgnoreRules = loadIgnoreRules()
 
   const dirIdCache = new Map<string, number>()
 
-  db.transaction(() => {
-    for (const info of fileInfos) {
+  // OBS-4 Phase 1：复用同文件 J-13 既有的分片短事务 + setImmediate 让出 + YIELD_FOR_UI 租约握手模式，
+  // 防止大批量路径入库在单个长事务内独占主线程事件循环与 SQLite 写锁。
+  const handshake = getWriterLeaseHandshake()
+  const needHandshake = handshake?.isWriterProcessActive() ?? false
+  const leaseId = `main-ingest-paths:${workspaceId}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`
+
+  const runChunk = db.transaction((chunk: { filePath: string; stats: fs.Stats }[]) => {
+    for (const info of chunk) {
       const { filePath, stats } = info
       const dirPath = path.dirname(filePath)
 
@@ -399,7 +435,53 @@ export async function addFilesFromPathsBatch(
         shouldIgnoreFile(filePath, path.basename(filePath), activeIgnoreRules) ? 1 : 0
       )
     }
-  })()
+  })
+
+  for (let offset = 0; offset < fileInfos.length; offset += chunkSize) {
+    // 批间让出事件循环，确保 UI 交互帧及时插入
+    if (offset > 0) {
+      await new Promise<void>(resolve => setImmediate(resolve))
+    }
+    const chunk = fileInfos.slice(offset, offset + chunkSize)
+    if (needHandshake && handshake) {
+      let acked = true
+      try {
+        acked = await handshake.sendYieldAndWaitAck(
+          leaseId,
+          DB_WRITE_CONCURRENCY_BOUNDARIES.yieldForUiTimeoutMs
+        )
+      } catch (error) {
+        acked = false
+        logger.warn(
+          LogCategory.DATABASE_SERVICE,
+          `[addFilesFromPathsBatch] lease=${leaseId} YIELD_FOR_UI 握手异常，尽力而为继续:`,
+          error
+        )
+      }
+      if (!acked) {
+        logger.warn(
+          LogCategory.DATABASE_SERVICE,
+          `[addFilesFromPathsBatch] lease=${leaseId} 未收到 YIELD_ACK（尽力而为继续，写锁等待 p99 兜底）`
+        )
+      }
+    }
+
+    try {
+      runChunk.immediate(chunk)
+    } finally {
+      if (needHandshake && handshake) {
+        try {
+          handshake.resumeLease(leaseId)
+        } catch (error) {
+          logger.warn(
+            LogCategory.DATABASE_SERVICE,
+            `[addFilesFromPathsBatch] lease=${leaseId} RESUME 失败:`,
+            error
+          )
+        }
+      }
+    }
+  }
   // [DB-15] watcher 初始扫描等大批量入库收尾后，空闲通道做一次 PASSIVE checkpoint
   host.scheduleIdleCheckpoint('addFilesFromPathsBatch')
 }
