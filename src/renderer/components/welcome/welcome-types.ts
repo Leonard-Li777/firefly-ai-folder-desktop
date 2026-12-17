@@ -41,7 +41,8 @@ export const DEFAULT_WELCOME_SELECTION: WelcomeSelection = {
     // 欢迎向导的「离线语音朗读」恒为单一插件，不提供二选一；插件中心不受影响
     tts_m5_onnx: true
   },
-  generativeEngineMode: 'cpu'
+  // 轻量CPU引擎（pocket-cpu-int8-onnx）已从生产发行版下架，新用户默认统一收敛为 local（萤核AI引擎）
+  generativeEngineMode: 'local'
 }
 
 export const DEFAULT_HARDWARE: HardwareProbeResult = {

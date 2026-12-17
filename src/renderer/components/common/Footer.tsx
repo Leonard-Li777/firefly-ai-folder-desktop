@@ -105,11 +105,43 @@ export function Footer() {
   const { capabilities } = useAIServiceStatus()
   const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null)
 
+  // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态与未安装 cpu 模式自动纠偏
+  // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
+  // 订阅与一个受控退避兜底控制器）；仅启动未就绪 / 断连窗口兜底拉取，就绪后停表。
+  const { snapshot: llmSnapshot } = useLlmGatewaySnapshot()
+
   // 是否开启高级AI引擎（AI_SERVICE_MODE）：disabled / none = 仅基础AI引擎（Omni）生效
   const rawAiServiceMode = (config as any)?.AI_SERVICE_MODE
+  // 存量老用户若历史配置停留在已下架的 cpu（pocket-cpu-int8-onnx）且物理资产未安装，
+  // 无需等待打开设置页，直接按 local 处理并静默纠偏配置，避免卡死在「[轻量CPU引擎] 已停止」且吞掉未启动引导。
+  const isStaleUninstalledCpuMode =
+    (rawAiServiceMode === 'cpu' || modelMode === 'cpu') &&
+    llmSnapshot?.installation?.cpu === 'not_installed'
   const isAdvancedAiEnabled = rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none'
-  const currentAiServiceMode = rawAiServiceMode || modelMode || 'local'
-  const isCpuMode = currentAiServiceMode === 'cpu' || modelMode === 'cpu'
+  const currentAiServiceMode = isStaleUninstalledCpuMode
+    ? 'local'
+    : rawAiServiceMode || modelMode || 'local'
+  const isCpuMode =
+    !isStaleUninstalledCpuMode && (currentAiServiceMode === 'cpu' || modelMode === 'cpu')
+
+  const autoCorrectedCpuModeRef = useRef(false)
+  useEffect(() => {
+    if (
+      !isStaleUninstalledCpuMode ||
+      rawAiServiceMode !== 'cpu' ||
+      autoCorrectedCpuModeRef.current
+    ) {
+      return
+    }
+    autoCorrectedCpuModeRef.current = true
+    void useConfigStore
+      .getState()
+      .updateConfigValue('AI_SERVICE_MODE', 'local')
+      .catch(() => {})
+    if (window.electronAPI?.llmGateway?.setDesiredMode) {
+      void window.electronAPI.llmGateway.setDesiredMode('local').catch(() => {})
+    }
+  }, [isStaleUninstalledCpuMode, rawAiServiceMode])
 
   // Tier 2 引擎在线状态（PRD-0043 下载引导流）：共用 useEngineStore 统一快照与广播订阅
   const engineSnapshot = useEngineStore(s => s.snapshot)
@@ -186,11 +218,6 @@ export function Footer() {
       document.removeEventListener('visibilitychange', handleRefreshNow)
     }
   }, [engineGuideDismissedMap])
-
-  // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态
-  // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
-  // 订阅与一个受控退避兜底控制器）；仅启动未就绪 / 断连窗口兜底拉取，就绪后停表。
-  const { snapshot: llmSnapshot } = useLlmGatewaySnapshot()
 
   /**
    * 引导条点击链路（PRD-0043）：
@@ -1203,6 +1230,10 @@ export function Footer() {
         !engineSnapshot.modelName &&
         (!modelName || modelName === 'unknown')))
 
+  // 轻量CPU引擎模式但未实际参与生成式推理（serviceStatus !== PROCESSING）时，
+  // 队列文件分析同样由内置检索式引擎（Omni）执行，不得误报「[轻量CPU引擎] 已停止」。
+  const isCpuEngineNotAnalyzing = isCpuMode && serviceStatus !== AIServiceStatus.PROCESSING
+
   const isLocalEngineAnalyzing =
     currentAiServiceMode === 'local' &&
     isAdvancedAiEnabled &&
@@ -1223,13 +1254,15 @@ export function Footer() {
   // 1) 影音增强单行热切换覆盖层生效时优先展示，不被基础AI引擎（Omni）覆盖；
   // 2) 高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
   //    杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」；
-  // 3) 本地生成式引擎不可用（如未安装任何模型）但分析队列正在运行/预热时，同样归属检索式引擎（Omni）分析中。
+  // 3) 本地生成式引擎不可用（如未安装任何模型）或轻量CPU引擎未参与推理，但分析队列正在运行/预热时，
+  //    同样归属检索式引擎（Omni）分析中。
   const finalAiServiceInfo =
     activeFooterSlot.kind === 'wemm_overlay'
       ? effectiveAiServiceInfo
       : (!isAdvancedAiEnabled &&
             (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)) ||
-          (isLocalEngineNotAnalyzing && (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
+          ((isLocalEngineNotAnalyzing || isCpuEngineNotAnalyzing) &&
+            (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
         ? omniAiServiceInfo
         : effectiveAiServiceInfo
 
