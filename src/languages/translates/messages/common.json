@@ -3321,7 +3321,7 @@
     "ko-KR": "확인",
     "$files": [
       "src/renderer/components/common/FooterNoticeBanner.tsx(4584-4591)",
-      "src/renderer/components/common/PersistentTooltip.tsx(7523-7530)"
+      "src/renderer/components/common/PersistentTooltip.tsx(8779-8786)"
     ],
     "$id": 4631,
     "$reviewed": {

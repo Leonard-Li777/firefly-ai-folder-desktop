@@ -129,7 +129,7 @@
     "de-DE": "Nicht unterstützte Betriebssystemplattform: {platform}",
     "fr-FR": "Plateforme système d'exploitation non prise en charge : {platform}",
     "ko-KR": "지원되지 않는 운영 체제 플랫폼: {platform}",
-    "$files": ["src/electron/runtime-services/system/libreoffice-detector.ts(1961-1987)"],
+    "$files": ["src/electron/runtime-services/system/libreoffice-detector.ts(1897-1923)"],
     "$id": 5980,
     "$reviewed": {
       "ar-EG": "9f3fbdba",
@@ -154,9 +154,9 @@
     "fr-FR": "LibreOffice n'a pas été détecté. Veuillez l'installer dans le chemin par défaut ou vous assurer qu'il se trouve dans le PATH système.",
     "ko-KR": "LibreOffice 가 감지되지 않았습니다. 기본 경로에 설치하거나 시스템 PATH 에 포함되어 있는지 확인하십시오.",
     "$files": [
-      "src/electron/runtime-services/system/libreoffice-detector.ts(12635-12680)",
-      "src/electron/runtime-services/system/libreoffice-detector.ts(6245-6290)",
-      "src/electron/runtime-services/system/libreoffice-detector.ts(8761-8806)"
+      "src/electron/runtime-services/system/libreoffice-detector.ts(12224-12269)",
+      "src/electron/runtime-services/system/libreoffice-detector.ts(6048-6093)",
+      "src/electron/runtime-services/system/libreoffice-detector.ts(8478-8523)"
     ],
     "$id": 3261,
     "$reviewed": {
@@ -181,7 +181,7 @@
     "de-DE": "Der öffentliche Schlüssel des Systems ist nicht konfiguriert",
     "fr-FR": "La clé publique du système n'est pas configurée",
     "ko-KR": "시스템에 공개 키가 구성되지 않았습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(20695-20706)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(20800-20811)"],
     "$id": 11064,
     "$reviewed": {
       "ar-EG": "de2541b2",
@@ -205,7 +205,7 @@
     "de-DE": "Der Autorisierungscode gilt nicht für die aktuelle Maschine",
     "fr-FR": "Le code d'autorisation ne s'applique pas à la machine actuelle",
     "ko-KR": "인증 코드는 현재 기기에 적용되지 않습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(21092-21108)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(21197-21213)"],
     "$id": 11065,
     "$reviewed": {
       "ar-EG": "5321343e",
@@ -230,8 +230,8 @@
     "fr-FR": "Le code d'autorisation a expiré",
     "ko-KR": "인증 코드가 만료되었습니다",
     "$files": [
-      "src/electron/runtime-services/system/license-service.ts(21580-21591)",
-      "src/electron/runtime-services/system/license-service.ts(21794-21805)"
+      "src/electron/runtime-services/system/license-service.ts(21685-21696)",
+      "src/electron/runtime-services/system/license-service.ts(21899-21910)"
     ],
     "$id": 11066,
     "$reviewed": {
@@ -256,7 +256,7 @@
     "de-DE": "Lizenzautorisierung konnte nicht gespeichert werden",
     "fr-FR": "Échec de l'enregistrement de l'autorisation de licence",
     "ko-KR": "라이선스 인증 정보 저장에 실패했습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(24803-24813)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(24908-24918)"],
     "$id": 11067,
     "$reviewed": {
       "ar-EG": "1959463c",
@@ -595,7 +595,7 @@
     "fr-FR": "Composant du moteur de recherche manquant",
     "ko-KR": "검색 엔진 구성 요소가 누락되었습니다.",
     "$files": [
-      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17071-17084)"
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17127-17140)"
     ],
     "$id": 35940,
     "$reviewed": {
@@ -621,7 +621,7 @@
     "fr-FR": "Les composants du moteur de recherche sont manquants et les capacités d'analyse des fichiers sont limitées",
     "ko-KR": "검색 엔진 구성 요소가 누락되고 파일 분석 기능이 제한됩니다.",
     "$files": [
-      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17104-17126)"
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17160-17182)"
     ],
     "$id": 35941,
     "$reviewed": {
@@ -647,7 +647,7 @@
     "fr-FR": "Ouvrir le répertoire des composants",
     "ko-KR": "구성요소 디렉토리 열기",
     "$files": [
-      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17163-17173)"
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17219-17229)"
     ],
     "$id": 35942,
     "$reviewed": {
@@ -673,7 +673,7 @@
     "fr-FR": "Compris",
     "ko-KR": "확인",
     "$files": [
-      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17176-17183)"
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(17232-17239)"
     ],
     "$id": 35943,
     "$reviewed": {

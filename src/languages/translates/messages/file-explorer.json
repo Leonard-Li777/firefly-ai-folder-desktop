@@ -4803,30 +4803,6 @@
       "ru-RU": "5dc820e3"
     }
   },
-  "打开文件失败: {message}": {
-    "en-US": "Failed to open file: {message}",
-    "es-ES": "No se pudo abrir el archivo: {message}",
-    "ar-EG": "فشل في فتح الملف: {message}",
-    "pt-PT": "Falha ao abrir o arquivo: {message}",
-    "ru-RU": "Не удалось открыть файл: {message}",
-    "ja-JP": "ファイルを開けませんでした: {message}",
-    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
-    "fr-FR": "Échec de l'ouverture du fichier : {message}",
-    "ko-KR": "파일을 열지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
-    "$id": 37478,
-    "$reviewed": {
-      "ar-EG": "66e3c1f8",
-      "de-DE": "230402ff",
-      "en-US": "39987501",
-      "es-ES": "620c4de8",
-      "fr-FR": "015b29bd",
-      "ja-JP": "c3ca944b",
-      "ko-KR": "171a69ce",
-      "pt-PT": "2b59a44c",
-      "ru-RU": "6f23ff84"
-    }
-  },
   "仅列表": {
     "en-US": "List only",
     "es-ES": "Solo lista",
@@ -5198,6 +5174,30 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
+    }
+  },
+  "打开文件失败: {message}": {
+    "en-US": "Failed to open file: {message}",
+    "es-ES": "No se pudo abrir el archivo: {message}",
+    "ar-EG": "فشل في فتح الملف: {message}",
+    "pt-PT": "Falha ao abrir o arquivo: {message}",
+    "ru-RU": "Не удалось открыть файл: {message}",
+    "ja-JP": "ファイルを開けませんでした: {message}",
+    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
+    "fr-FR": "Échec de l'ouverture du fichier : {message}",
+    "ko-KR": "파일을 열지 못했습니다: {message}",
+    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
+    "$id": 37478,
+    "$reviewed": {
+      "ar-EG": "66e3c1f8",
+      "de-DE": "230402ff",
+      "en-US": "39987501",
+      "es-ES": "620c4de8",
+      "fr-FR": "015b29bd",
+      "ja-JP": "c3ca944b",
+      "ko-KR": "171a69ce",
+      "pt-PT": "2b59a44c",
+      "ru-RU": "6f23ff84"
     }
   }
 }
