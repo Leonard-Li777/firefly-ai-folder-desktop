@@ -101,6 +101,13 @@ class FileWatcherService {
   }
 
   /**
+   * 查询文件监听服务是否已完成冷启动初始化（含加载 ignoreRules 与自动监听目录）。
+   */
+  isReady(): boolean {
+    return this.isInitialized
+  }
+
+  /**
    * 初始化文件监听服务
    */
   async initialize(): Promise<void> {
