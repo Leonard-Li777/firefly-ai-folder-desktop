@@ -150,7 +150,6 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
           options: { allowCreateNew: false, skipEmptyDirs: false, flattenToRoot: false },
           isGeneratingTree: false,
           organizeCapacityLimit: 3000,
-          bypassCapacityLimit: false,
           displayTree: [],
           currentVDir: { id: 42, name: '财务档案' } as any,
           isSavedRef,
@@ -214,7 +213,6 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
           options: { allowCreateNew: false, skipEmptyDirs: false, flattenToRoot: false },
           isGeneratingTree: false,
           organizeCapacityLimit: 3000,
-          bypassCapacityLimit: false,
           displayTree: [
             {
               name: '财务',
