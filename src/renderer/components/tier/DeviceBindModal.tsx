@@ -11,7 +11,9 @@ import {
   AlertCircle,
   Gift,
   MessageSquareText,
-  ArrowLeft
+  ArrowLeft,
+  ArrowRight,
+  Check
 } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
 import { toast } from '../common/Toast'
@@ -62,7 +64,13 @@ interface BindCodeData {
   expiresAt?: string
 }
 
-type BindStep = 'qr_loading' | 'qr_polling' | 'contact_input' | 'submitting' | 'success'
+type BindStep =
+  | 'qr_loading'
+  | 'qr_polling'
+  | 'contact_input'
+  | 'invite_input'
+  | 'submitting'
+  | 'success'
 type Stage2ContactTab = 'wechat_oa' | 'email'
 
 interface ApiErrorState {
@@ -90,17 +98,23 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   const [bindData, setBindData] = useState<BindCodeData | null>(null)
   const [error, setError] = useState<ApiErrorState | null>(null)
   const [oaPasscodeError, setOaPasscodeError] = useState<boolean>(false)
+  const [inviteFormatError, setInviteFormatError] = useState<boolean>(false)
+  const [submittingAction, setSubmittingAction] = useState<'contact' | 'invite' | 'skip' | null>(
+    null
+  )
   const [deviceConsumedInvitation, setDeviceConsumedInvitation] = useState<boolean>(false)
   const [evictOpen, setEvictOpen] = useState<boolean>(false)
   const [pendingSessionToken, setPendingSessionToken] = useState<string>('')
 
-  const errorMessage = oaPasscodeError
-    ? t('口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令', {
-        name: OA_ACCOUNT_NAME
-      })
-    : error
-      ? translateApiError(error.code, error.params, t)
-      : null
+  const errorMessage = inviteFormatError
+    ? t('邀请码格式不正确，请输入有效的 8 位或 16 位邀请码或邀请链接')
+    : oaPasscodeError
+      ? t('口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令', {
+          name: OA_ACCOUNT_NAME
+        })
+      : error
+        ? translateApiError(error.code, error.params, t)
+        : null
 
   // 阶段二：二选一联系方式与邀请码输入状态（默认展示「关注公众号填口令」）
   const [contactTab, setContactTab] = useState<Stage2ContactTab>('wechat_oa')
@@ -116,6 +130,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   const cooldownTimerRef = useRef<NodeJS.Timeout | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const loadRequestIdRef = useRef<number>(0)
+  const isSubmittingRef = useRef<boolean>(false)
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current) {
@@ -349,13 +364,18 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       })
     } else {
       stopPolling()
+      loadRequestIdRef.current += 1
+      isSubmittingRef.current = false
       setBindData(null)
       setError(null)
       setOaPasscodeError(false)
+      setInviteFormatError(false)
+      setSubmittingAction(null)
       setStep('qr_loading')
       setContactTab('wechat_oa')
       setOaPasscode('')
       setOaQrLoadFailed(false)
+      setInvitationCode('')
     }
     return () => {
       stopPolling()
@@ -424,9 +444,11 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       | null
       | undefined,
     cleanInvite: string,
-    _successPrefix: string
+    _successPrefix: string,
+    returnStep: 'contact_input' | 'invite_input'
   ) => {
     if (res?.success && res.status === 'need_evict') {
+      setSubmittingAction(null)
       setPendingSessionToken(res.device_token || '')
       setStep('qr_polling')
       setEvictOpen(true)
@@ -442,19 +464,22 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
           return
         }
         if (outcome === 'degraded') {
-          setStep('contact_input')
+          setSubmittingAction(null)
+          setStep(returnStep)
           onPhaseChange?.('editing')
           return
         }
         if (outcome === 'error') {
+          setSubmittingAction(null)
           setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
-          setStep('contact_input')
+          setStep(returnStep)
           toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
           onPhaseChange?.('editing')
           return
         }
       }
 
+      setSubmittingAction(null)
       onPhaseChange?.('succeeded')
       if (cleanInvite && res.invitation_result) {
         if (res.invitation_result.success) {
@@ -493,6 +518,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     }
 
     const errCode = (res?.error_code || '').trim().toUpperCase()
+    setSubmittingAction(null)
     if (
       errCode === API_ERROR_CODES.SESSION_EXPIRED ||
       errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED
@@ -511,27 +537,75 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       code: errCode || API_ERROR_CODES.BIND_FAILED,
       params: res?.params
     })
-    setStep('contact_input')
+    setStep(returnStep)
     onPhaseChange?.('editing')
   }
 
   // 返回重新扫码（重置会话并刷新二维码）
   const handleResetToQr = async () => {
     stopPolling()
+    loadRequestIdRef.current += 1
+    isSubmittingRef.current = false
     setError(null)
     setOaPasscodeError(false)
+    setInviteFormatError(false)
+    setSubmittingAction(null)
     setOaPasscode('')
     setOtpCode('')
+    setInvitationCode('')
     if (window.electronAPI?.deviceBind?.resetToQr) {
       await window.electronAPI.deviceBind.resetToQr()
     }
     loadBindCode(true)
   }
 
-  // 提交公众号口令完成激活
+  // 调用后端完成公众号渠道激活（第 2 步老设备直通 / 第 3 步填码或跳过共用）
+  const submitOaActivation = async (rawInvite: string, action: 'contact' | 'invite' | 'skip') => {
+    if (isSubmittingRef.current) return
+
+    const originStep: 'contact_input' | 'invite_input' =
+      action === 'contact' ? 'contact_input' : 'invite_input'
+    const cleanInvite = action === 'invite' ? extractInvitationCodeInput(rawInvite) || '' : ''
+
+    if (action === 'invite' && !cleanInvite) {
+      setError(null)
+      setInviteFormatError(true)
+      toast.error(t('邀请码格式不正确，请输入有效的 8 位或 16 位邀请码或邀请链接'))
+      return
+    }
+
+    const requestGen = loadRequestIdRef.current
+    isSubmittingRef.current = true
+    setSubmittingAction(action)
+    setStep('submitting')
+    onPhaseChange?.('submitting')
+    setError(null)
+    setOaPasscodeError(false)
+    setInviteFormatError(false)
+
+    try {
+      const res = await window.electronAPI.deviceBind.completeOaContactBinding({
+        invitationCode: cleanInvite || undefined
+      })
+      if (requestGen !== loadRequestIdRef.current) return
+      await finishStage2Activation(res, cleanInvite, t('公众号验证成功！'), originStep)
+    } catch {
+      if (requestGen !== loadRequestIdRef.current) return
+      setSubmittingAction(null)
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
+      setStep(originStep)
+      onPhaseChange?.('editing')
+    } finally {
+      if (requestGen === loadRequestIdRef.current) {
+        isSubmittingRef.current = false
+      }
+    }
+  }
+
+  // 第 2 步：校验公众号 4 位口令（新设备进入第 3 步填邀请码；已参与过邀请的设备直接激活）
   const handleSubmitOaContact = async () => {
+    if (isSubmittingRef.current) return
     const cleanPasscode = oaPasscode.replace(/\s+/g, '')
-    const cleanInvite = extractInvitationCodeInput(invitationCode) || ''
 
     if (cleanPasscode !== OA_FOLLOW_PASSCODE) {
       setError(null)
@@ -540,25 +614,21 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       return
     }
 
-    setStep('submitting')
-    onPhaseChange?.('submitting')
     setError(null)
     setOaPasscodeError(false)
+    setInviteFormatError(false)
 
-    try {
-      const res = await window.electronAPI.deviceBind.completeOaContactBinding({
-        invitationCode: cleanInvite || undefined
-      })
-      await finishStage2Activation(res, cleanInvite, t('公众号验证成功！'))
-    } catch {
-      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
-      setStep('contact_input')
-      onPhaseChange?.('editing')
+    if (!deviceConsumedInvitation) {
+      setStep('invite_input')
+      return
     }
+
+    await submitOaActivation('', 'contact')
   }
 
   // 提交完成绑定
   const handleSubmitEmailBinding = async () => {
+    if (isSubmittingRef.current) return
     const cleanEmail = email.trim()
     const cleanOtp = otpCode.trim()
     const cleanInvite = extractInvitationCodeInput(invitationCode) || ''
@@ -572,10 +642,14 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       return
     }
 
+    const requestGen = loadRequestIdRef.current
+    isSubmittingRef.current = true
+    setSubmittingAction('contact')
     setStep('submitting')
     onPhaseChange?.('submitting')
     setError(null)
     setOaPasscodeError(false)
+    setInviteFormatError(false)
 
     try {
       const res = await window.electronAPI.deviceBind.completeEmailBinding({
@@ -583,13 +657,39 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         code: cleanOtp,
         invitationCode: cleanInvite || undefined
       })
-      await finishStage2Activation(res, cleanInvite, t('邮箱绑定成功！'))
+      if (requestGen !== loadRequestIdRef.current) return
+      await finishStage2Activation(res, cleanInvite, t('邮箱绑定成功！'), 'contact_input')
     } catch {
+      if (requestGen !== loadRequestIdRef.current) return
+      setSubmittingAction(null)
       setError({ code: API_ERROR_CODES.NETWORK_ERROR })
       setStep('contact_input')
       onPhaseChange?.('editing')
+    } finally {
+      if (requestGen === loadRequestIdRef.current) {
+        isSubmittingRef.current = false
+      }
     }
   }
+
+  const isOaChannel = !ENABLE_EMAIL_BINDING || contactTab === 'wechat_oa'
+  const isContactStep =
+    step === 'contact_input' || (step === 'submitting' && submittingAction === 'contact')
+  const isInviteStep =
+    step === 'invite_input' ||
+    (step === 'submitting' && (submittingAction === 'invite' || submittingAction === 'skip'))
+  const activeWizardStep = isInviteStep ? 3 : isContactStep ? 2 : 1
+  const showInviteStepInWizard = isOaChannel && !deviceConsumedInvitation
+  const wizardSteps = showInviteStepInWizard
+    ? [
+        { num: 1, label: t('微信扫码') },
+        { num: 2, label: t('关注公众号') },
+        { num: 3, label: t('好友邀请') }
+      ]
+    : [
+        { num: 1, label: t('微信扫码') },
+        { num: 2, label: isOaChannel ? t('关注公众号') : t('验证邮箱') }
+      ]
 
   return (
     <Dialog
@@ -603,7 +703,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     >
       <DialogContent
         data-testid="device-bind-modal"
-        className={`sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl select-none ${
+        className={`sm:max-w-md max-h-[90vh] overflow-y-auto p-6 bg-card text-card-foreground border-border/80 shadow-2xl select-none ${
           allowClose && !switchingNotice ? '' : '[&>button:last-child]:hidden'
         }`}
         onPointerDownOutside={e => {
@@ -614,27 +714,82 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         }}
       >
         {regionTabHeader}
+
+        {/* 步骤进度条：清晰区分第 1 步小程序扫码、第 2 步公众号关注、第 3 步好友邀请 */}
+        {!switchingNotice && step !== 'success' && (
+          <div
+            data-testid="cn-bind-stepper"
+            className="flex items-center justify-center px-2 pt-0.5 pb-1"
+          >
+            {wizardSteps.map((item, idx) => {
+              const isCompleted = activeWizardStep > item.num
+              const isCurrent = activeWizardStep === item.num
+              return (
+                <React.Fragment key={item.num}>
+                  {idx > 0 && (
+                    <div
+                      className={`h-0.5 w-8 mx-1.5 rounded-full transition-colors ${
+                        activeWizardStep >= item.num ? 'bg-emerald-500' : 'bg-border'
+                      }`}
+                    />
+                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span
+                      className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${
+                        isCompleted
+                          ? 'bg-emerald-500 text-white'
+                          : isCurrent
+                            ? 'bg-primary text-primary-foreground ring-4 ring-primary/15'
+                            : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : item.num}
+                    </span>
+                    <span
+                      className={`text-xs transition-colors ${
+                        isCompleted
+                          ? 'text-emerald-600 dark:text-emerald-400 font-medium'
+                          : isCurrent
+                            ? 'text-foreground font-semibold'
+                            : 'text-muted-foreground'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                </React.Fragment>
+              )
+            })}
+          </div>
+        )}
+
         <DialogHeader className="text-center sm:text-center space-y-1">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-1">
-            {step === 'contact_input' || step === 'submitting' ? (
-              <MessageSquareText className="w-6 h-6 text-primary" />
+          <div className="mx-auto w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-0.5">
+            {isInviteStep ? (
+              <Gift className="w-5 h-5 text-primary" />
+            ) : isContactStep ? (
+              <MessageSquareText className="w-5 h-5 text-primary" />
             ) : (
-              <Smartphone className="w-6 h-6" />
+              <Smartphone className="w-5 h-5" />
             )}
           </div>
           <DialogTitle className="text-lg font-bold tracking-tight">
-            {step === 'contact_input' || step === 'submitting'
-              ? ENABLE_EMAIL_BINDING
-                ? t('关注公众号或绑定邮箱 · 完成账号激活')
-                : t('关注公众号 · 完成账号激活')
-              : t('微信扫码登录 · 绑定当前电脑')}
+            {isInviteStep
+              ? t('填写好友邀请码 · 领取萤火奖励')
+              : isContactStep
+                ? ENABLE_EMAIL_BINDING
+                  ? t('关注公众号或绑定邮箱 · 完成账号激活')
+                  : t('关注公众号 · 完成账号激活')
+                : t('微信扫码登录 · 绑定当前电脑')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            {step === 'contact_input' || step === 'submitting'
-              ? ENABLE_EMAIL_BINDING
-                ? t('任选一种方式即可进入软件，后续重要升级与福利通知不错过')
-                : t('关注官方公众号获取 4 位数字口令，重要升级与福利通知不错过')
-              : t('使用微信扫描小程序码，同一账号支持在多台设备间共享权益')}
+            {isInviteStep
+              ? t('公众号口令已验证通过！填写好友邀请码，双方均可额外获赠萤火奖励')
+              : isContactStep
+                ? ENABLE_EMAIL_BINDING
+                  ? t('微信已扫码成功！任选一种方式即可完成激活，后续升级与福利不错过')
+                  : t('微信已扫码成功！请扫码关注官方公众号获取 4 位数字口令')
+                : t('使用微信扫描小程序码，同一账号支持在多台设备间共享权益')}
           </DialogDescription>
         </DialogHeader>
 
@@ -722,9 +877,9 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
           </div>
         )}
 
-        {/* 阶段二：二选一联系方式激活（默认：关注公众号填口令 / 备选：邮箱验证码）与邀请码填报 */}
-        {(step === 'contact_input' || step === 'submitting') && (
-          <div className="flex flex-col py-2 space-y-3.5">
+        {/* 阶段二：关注公众号领 4 位口令（Phase 2 备选：邮箱验证码） */}
+        {!switchingNotice && isContactStep && (
+          <div className="flex flex-col py-1 space-y-3.5">
             {errorMessage && (
               <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -770,16 +925,18 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               </div>
             )}
 
-            {(!ENABLE_EMAIL_BINDING || contactTab === 'wechat_oa') && (
-              <div className="space-y-3" data-testid="panel-wechat-oa">
-                <div className="flex items-center gap-3.5 p-3 rounded-xl bg-muted/40 border border-border/60">
-                  <div className="w-28 h-28 shrink-0 rounded-lg bg-white p-1.5 border border-border/50 flex items-center justify-center overflow-hidden">
+            {isOaChannel && (
+              <div className="space-y-3.5" data-testid="panel-wechat-oa">
+                {/* 居中大号公众号二维码：与第 1 步小程序码保持一致的扫码体感 */}
+                <div className="flex flex-col items-center p-4 rounded-2xl bg-muted/40 border border-border/60 space-y-3">
+                  <div className="w-48 h-48 rounded-2xl bg-white p-2 border border-border/60 shadow-inner flex items-center justify-center overflow-hidden">
                     {oaQrLoadFailed ? (
-                      <div className="text-[11px] text-center text-muted-foreground leading-snug px-1">
+                      <div className="text-xs text-center text-muted-foreground leading-relaxed px-2">
                         {t('二维码加载失败，请在微信搜索关注“{name}”', { name: OA_ACCOUNT_NAME })}
                       </div>
                     ) : (
                       <img
+                        data-testid="oa-qr-image"
                         src={oaQrImageUrl}
                         alt={t('{name}公众号二维码', { name: OA_ACCOUNT_NAME })}
                         className="w-full h-full object-contain"
@@ -789,21 +946,19 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                       />
                     )}
                   </div>
-                  <div className="space-y-1.5 text-xs leading-relaxed">
-                    <div className="font-semibold text-foreground">
-                      {t('微信扫码关注「{name}」', { name: OA_ACCOUNT_NAME })}
+                  <div className="text-center space-y-1">
+                    <div className="text-xs font-semibold text-foreground">
+                      {t('微信扫一扫关注「{name}」', { name: OA_ACCOUNT_NAME })}
                     </div>
-                    <p className="text-muted-foreground text-[11px]">
-                      {t(
-                        '关注后点击：私信，查看欢迎消息中的 4 位数字口令（也可在公众号内回复“口令”获取）'
-                      )}
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {t('关注后点「私信」查看欢迎语中的 4 位数字口令（也可回复“口令”获取）')}
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">
-                    {t('4 位数字口令')}
+                    {t('输入 4 位数字口令')}
                   </label>
                   <Input
                     data-testid="oa-passcode-input"
@@ -812,9 +967,22 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                     maxLength={4}
                     placeholder={t('输入公众号回复的 4 位数字口令')}
                     value={oaPasscode}
-                    onChange={e => setOaPasscode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    onChange={e => {
+                      setOaPasscode(e.target.value.replace(/\D/g, '').slice(0, 4))
+                      if (oaPasscodeError) setOaPasscodeError(false)
+                    }}
+                    onKeyDown={e => {
+                      if (
+                        e.key === 'Enter' &&
+                        oaPasscode.trim() &&
+                        step !== 'submitting' &&
+                        !isRegionSubmitting
+                      ) {
+                        void handleSubmitOaContact()
+                      }
+                    }}
                     disabled={step === 'submitting'}
-                    className="text-xs h-9 font-mono tracking-widest"
+                    className="text-center text-base h-10 font-mono tracking-[0.35em]"
                   />
                 </div>
               </div>
@@ -866,85 +1034,172 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                     </Button>
                   </div>
                 </div>
+
+                {/* Phase 2 邮箱模式内联保留好友邀请码 */}
+                <div className="space-y-1.5 pt-1 border-t border-border/40">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                      <Gift className="w-3.5 h-3.5 text-primary" />
+                      {t('好友邀请码 (选填)')}
+                    </label>
+                    {deviceConsumedInvitation ? (
+                      <span className="text-[11px] text-muted-foreground">{t('本机已参与过')}</span>
+                    ) : (
+                      <span className="text-[11px] text-primary font-medium">
+                        {t('填写可获专属赠送奖励')}
+                      </span>
+                    )}
+                  </div>
+                  <Input
+                    type="text"
+                    data-testid="cn-invitation-code-input"
+                    placeholder={
+                      deviceConsumedInvitation
+                        ? t('本机已参与过好友邀请，无需重复填写')
+                        : t('选填：输入好友的 8 位或 16 位邀请码或邀请链接')
+                    }
+                    value={invitationCode}
+                    onChange={e => setInvitationCode(e.target.value)}
+                    disabled={deviceConsumedInvitation || step === 'submitting'}
+                    className="text-xs h-9 font-mono"
+                  />
+                </div>
               </div>
             )}
 
-            {/* 好友邀请码 (智能墓碑感知) */}
-            <div className="space-y-1.5 pt-1 border-t border-border/40">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                  <Gift className="w-3.5 h-3.5 text-primary" />
-                  {t('好友邀请码 (选填)')}
-                </label>
-                {deviceConsumedInvitation ? (
-                  <span className="text-[11px] text-muted-foreground">{t('本机已参与过')}</span>
-                ) : (
-                  <span className="text-[11px] text-primary font-medium">
-                    {t('填写可获专属赠送奖励')}
-                  </span>
-                )}
-              </div>
-              <Input
-                type="text"
-                data-testid="cn-invitation-code-input"
-                placeholder={
-                  deviceConsumedInvitation
-                    ? t('本机已参与过好友邀请，无需重复填写')
-                    : t('选填：输入好友的 8 位或 16 位邀请码或邀请链接')
-                }
-                value={invitationCode}
-                onChange={e => setInvitationCode(e.target.value)}
-                disabled={deviceConsumedInvitation || step === 'submitting'}
-                className="text-xs h-9 font-mono"
-              />
-              {!deviceConsumedInvitation && (
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t('填写好友邀请码，双方均可额外获赠萤火奖励')}
-                </p>
-              )}
-            </div>
-
-            {/* 提交激活按钮 */}
+            {/* 阶段二主按钮：新设备校验口令后进入第 3 步填邀请码；老设备或邮箱模式直接完成激活 */}
             <Button
               type="button"
               data-testid="stage2-submit-btn"
-              onClick={
-                !ENABLE_EMAIL_BINDING || contactTab === 'wechat_oa'
-                  ? handleSubmitOaContact
-                  : handleSubmitEmailBinding
-              }
+              onClick={isOaChannel ? handleSubmitOaContact : handleSubmitEmailBinding}
               disabled={
                 step === 'submitting' ||
                 isRegionSubmitting ||
-                (!ENABLE_EMAIL_BINDING || contactTab === 'wechat_oa'
-                  ? !oaPasscode.trim()
-                  : !email.trim() || !otpCode.trim())
+                (isOaChannel ? !oaPasscode.trim() : !email.trim() || !otpCode.trim())
               }
-              className="w-full h-9 mt-2 text-xs font-bold"
+              className="w-full h-10 text-xs font-bold"
             >
               {step === 'submitting' ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
                   {t('正在激活账号...')}
                 </>
+              ) : showInviteStepInWizard ? (
+                <>
+                  {t('下一步')}
+                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                </>
               ) : (
                 t('完成绑定并进入软件')
               )}
             </Button>
 
-            {/* 返回重新扫码入口 */}
-            <div className="flex items-center justify-center pt-0.5">
+            {/* 弱化切换账号入口，避免文案误导用户退回重扫小程序码 */}
+            <div className="flex items-center justify-center">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 data-testid="back-to-qr-btn"
-                className="text-xs text-muted-foreground hover:text-foreground h-7 px-3"
+                className="text-[11px] text-muted-foreground/75 hover:text-foreground h-7 px-3"
                 onClick={handleResetToQr}
                 disabled={step === 'submitting'}
               >
+                {t('更换其他微信账号')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* 阶段三：填写好友邀请码（独立步骤，突出邀请奖励并支持一键跳过） */}
+        {!switchingNotice && isInviteStep && (
+          <div className="flex flex-col py-2 space-y-4" data-testid="panel-invite-step">
+            {errorMessage && (
+              <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <div className="rounded-2xl bg-primary/5 border border-primary/20 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Gift className="w-4 h-4 text-primary shrink-0" />
+                  {t('好友邀请码（选填）')}
+                </label>
+                <span className="text-[11px] text-primary font-medium px-2 py-0.5 rounded-full bg-primary/10">
+                  {t('双方均可获赠萤火奖励')}
+                </span>
+              </div>
+              <Input
+                type="text"
+                data-testid="cn-invitation-code-input"
+                placeholder={t('输入好友的 8 位或 16 位邀请码或邀请链接')}
+                value={invitationCode}
+                onChange={e => setInvitationCode(e.target.value)}
+                onKeyDown={e => {
+                  if (
+                    e.key === 'Enter' &&
+                    invitationCode.trim() &&
+                    step !== 'submitting' &&
+                    !isRegionSubmitting
+                  ) {
+                    void submitOaActivation(invitationCode, 'invite_input')
+                  }
+                }}
+                disabled={step === 'submitting'}
+                className="text-xs h-10 font-mono bg-background"
+              />
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t('支持直接粘贴好友分享的邀请链接，系统会自动提取邀请码')}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Button
+                type="button"
+                data-testid="stage3-submit-with-invite-btn"
+                onClick={() => void submitOaActivation(invitationCode, 'invite_input')}
+                disabled={step === 'submitting' || isRegionSubmitting || !invitationCode.trim()}
+                className="w-full h-10 text-xs font-bold"
+              >
+                {step === 'submitting' ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                    {t('正在激活账号...')}
+                  </>
+                ) : (
+                  t('使用邀请码并进入软件')
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="stage3-skip-invite-btn"
+                onClick={() => void submitOaActivation('', 'invite_input')}
+                disabled={step === 'submitting' || isRegionSubmitting}
+                className="w-full h-9 text-xs font-medium"
+              >
+                {t('暂无邀请码，跳过并进入软件')}
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-center">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-testid="stage3-back-to-oa-btn"
+                className="text-[11px] text-muted-foreground/80 hover:text-foreground h-7 px-3"
+                onClick={() => {
+                  setError(null)
+                  setStep('contact_input')
+                }}
+                disabled={step === 'submitting'}
+              >
                 <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-                {t('返回重新扫码')}
+                {t('返回上一步')}
               </Button>
             </div>
           </div>

@@ -137,23 +137,28 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     cleanup()
   })
 
-  it('Phase 1 默认纯净展示公众号关注与 4 位口令输入，隐藏邮箱 Tab 干扰', async () => {
+  it('Phase 1 默认纯净展示公众号关注与 4 位口令输入，显示三步进度条与居中大二维码', async () => {
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     await waitFor(() => {
       expect(screen.getByTestId('panel-wechat-oa')).toBeDefined()
     })
 
-    // Phase 1 收敛：隐藏二选一 Tab 栏
+    // Phase 1 收敛：隐藏二选一 Tab 栏，独立展示三步引导与大号公众号二维码
     expect(screen.queryByTestId('tab-wechat-oa')).toBeNull()
     expect(screen.queryByTestId('tab-email-otp')).toBeNull()
+    expect(screen.getByTestId('cn-bind-stepper')).toBeDefined()
+    expect(screen.getByTestId('oa-qr-image')).toBeDefined()
     expect(screen.getByAltText('萤核智能文件夹公众号二维码')).toBeDefined()
     expect(screen.getByTestId('oa-passcode-input')).toBeDefined()
     expect(screen.queryByTestId('panel-email-otp')).toBeNull()
+    expect(screen.queryByTestId('panel-invite-step')).toBeNull()
     expect(screen.getByText('关注公众号 · 完成账号激活')).toBeDefined()
+    expect(screen.getByTestId('stage2-submit-btn').textContent).toContain('下一步')
+    expect(screen.getByTestId('back-to-qr-btn').textContent).toContain('更换其他微信账号')
   })
 
-  it('输入错误口令时直接在前端拦截，不调用 completeOaContactBinding', async () => {
+  it('输入错误口令时直接在前端拦截，不进入第 3 步也不调用 completeOaContactBinding', async () => {
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     const passcodeInput = await screen.findByTestId('oa-passcode-input')
@@ -166,10 +171,11 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
       expect(mockToastError).toHaveBeenCalled()
     })
     expect(mockCompleteOaContactBinding).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('panel-invite-step')).toBeNull()
     expect(screen.getByText(/口令不正确/)).toBeDefined()
   })
 
-  it('输入正确口令 7394 与邀请码时调用 completeOaContactBinding 并激活成功', async () => {
+  it('输入正确口令 7394 进入第 3 步填写邀请码，提交后调用 completeOaContactBinding 并激活成功', async () => {
     mockCompleteOaContactBinding.mockResolvedValue({
       success: true,
       status: 'active',
@@ -182,11 +188,17 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
 
     const passcodeInput = await screen.findByTestId('oa-passcode-input')
     fireEvent.change(passcodeInput, { target: { value: '7394' } })
-
-    const inviteInput = screen.getByPlaceholderText(/选填：输入好友/)
-    fireEvent.change(inviteInput, { target: { value: 'AB3K7MPQ' } })
-
     fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    // 第 3 步：好友邀请码独立步骤
+    const inviteInput = await screen.findByTestId('cn-invitation-code-input')
+    expect(screen.getByTestId('panel-invite-step')).toBeDefined()
+    expect(
+      (screen.getByTestId('stage3-submit-with-invite-btn') as HTMLButtonElement).disabled
+    ).toBe(true)
+
+    fireEvent.change(inviteInput, { target: { value: 'AB3K7MPQ' } })
+    fireEvent.click(screen.getByTestId('stage3-submit-with-invite-btn'))
 
     await waitFor(() => {
       expect(mockCompleteOaContactBinding).toHaveBeenCalledWith({
@@ -198,6 +210,69 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     })
     expect(mockToastSuccess).toHaveBeenCalledWith('账号激活成功！好友邀请奖励已发放至您的账户')
     expect(mockSyncFromCloud).toHaveBeenCalledTimes(1)
+  })
+
+  it('第 3 步支持一键跳过邀请码直接激活，也支持返回第 2 步而不清空小程序会话', async () => {
+    mockCompleteOaContactBinding.mockResolvedValue({
+      success: true,
+      status: 'active',
+      seated: true,
+      contact_channel: 'wechat_oa'
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    const passcodeInput = await screen.findByTestId('oa-passcode-input')
+    fireEvent.change(passcodeInput, { target: { value: '7394' } })
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    await screen.findByTestId('panel-invite-step')
+
+    // 返回上一步回到第 2 步，不触发 resetToQr
+    fireEvent.click(screen.getByTestId('stage3-back-to-oa-btn'))
+    await screen.findByTestId('panel-wechat-oa')
+    expect(mockResetToQr).not.toHaveBeenCalled()
+
+    // 再次进入第 3 步并点击跳过
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+    await screen.findByTestId('panel-invite-step')
+    fireEvent.click(screen.getByTestId('stage3-skip-invite-btn'))
+
+    await waitFor(() => {
+      expect(mockCompleteOaContactBinding).toHaveBeenCalledWith({
+        invitationCode: undefined
+      })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
+  })
+
+  it('本机已参与过好友邀请时跳过第 3 步，第 2 步口令通过后直接激活', async () => {
+    mockGetStatus.mockResolvedValue({ device_consumed_invitation: true })
+    mockCompleteOaContactBinding.mockResolvedValue({
+      success: true,
+      status: 'active',
+      seated: true,
+      contact_channel: 'wechat_oa'
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    const passcodeInput = await screen.findByTestId('oa-passcode-input')
+    expect(screen.getByTestId('stage2-submit-btn').textContent).toContain('完成绑定并进入软件')
+
+    fireEvent.change(passcodeInput, { target: { value: '7394' } })
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    await waitFor(() => {
+      expect(mockCompleteOaContactBinding).toHaveBeenCalledWith({
+        invitationCode: undefined
+      })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
   })
 
   it('口令输入框为空时，提交激活按钮保持禁用状态', async () => {
@@ -225,13 +300,16 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     fireEvent.change(passcodeInput, { target: { value: '7394' } })
     fireEvent.click(screen.getByTestId('stage2-submit-btn'))
 
+    await screen.findByTestId('panel-invite-step')
+    fireEvent.click(screen.getByTestId('stage3-skip-invite-btn'))
+
     await waitFor(() => {
       const evictStub = screen.getByTestId('device-evict-dialog-stub')
       expect(evictStub.getAttribute('data-session-token')).toBe('session-tok-oa-99')
     })
   })
 
-  it('点击「返回重新扫码」按钮调用 resetToQr 并重新生成二维码', async () => {
+  it('点击「更换其他微信账号」按钮调用 resetToQr 并重新生成二维码', async () => {
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     const backBtn = await screen.findByTestId('back-to-qr-btn')
@@ -254,6 +332,9 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     const passcodeInput = await screen.findByTestId('oa-passcode-input')
     fireEvent.change(passcodeInput, { target: { value: '7394' } })
     fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    await screen.findByTestId('panel-invite-step')
+    fireEvent.click(screen.getByTestId('stage3-skip-invite-btn'))
 
     await waitFor(() => {
       expect(mockToastError).toHaveBeenCalledWith('登录状态已过期，请重新登录')
