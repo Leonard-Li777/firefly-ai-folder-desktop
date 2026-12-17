@@ -21,6 +21,7 @@ import { Organize } from './components/file-explorer/Organize/index'
 import { GlobalSearchOverlay } from './components/file-explorer/GlobalSearchOverlay'
 import { PluginCenterOverlay } from './components/plugin-center/PluginCenterOverlay'
 import { usePluginCenterStore } from './stores/plugin-center-store'
+import { useFirstAnalyzedAutoJump } from './hooks/useFirstAnalyzedAutoJump'
 import { WelcomeWizard } from './components/welcome/WelcomeWizard'
 import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welcome-gate'
 // PRD-0044（S5）：InitialSetupOverlay / GpuDriverOverlay / ModelDownloadProgress / use-model-download
@@ -457,6 +458,18 @@ const App: React.FC = () => {
   const degradedEscapeActiveRef = useRef(false)
 
   const derivedGateProps = deriveAuthGateProps(authSession)
+
+  // 新用户首次完成单文件分析后，经安全门禁与短缓冲自动跳转「已分析」页
+  useFirstAnalyzedAutoJump({
+    currentPath,
+    startupPhase,
+    isBlockingGateActive:
+      hydrationFailed ||
+      derivedGateProps.showLicenseGateway ||
+      derivedGateProps.showDeviceBindModal ||
+      derivedGateProps.showDegradedPanel,
+    navigate
+  })
 
   // 向全局渲染层桥接发布实时门禁快照（供 UserAvatarMenu 与 useCreateWorkspaceDirectory 单源消费）
   useEffect(() => {

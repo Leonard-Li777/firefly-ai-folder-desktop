@@ -123,7 +123,12 @@ interface AnalyzedDirectoryStore {
   hasNewFiles: boolean
   newFilesCount: number
   newAnalyzedPaths: Set<string>
+  /** 每次有新完成文件入账时单调递增，供首次自动跳转等订阅方响应 */
+  completedNotificationSeq: number
+  /** 首次自动跳转后短促高亮顶部 Stepper「已分析」胶囊 */
+  highlightAnalyzedStep: boolean
   setHasNewFiles: (hasNew: boolean, count?: number) => void
+  setHighlightAnalyzedStep: (highlight: boolean) => void
   incrementNewFilesCount: (items: AnalysisQueueItem[]) => void
 }
 
@@ -151,6 +156,8 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
   hasNewFiles: false,
   newFilesCount: 0,
   newAnalyzedPaths: new Set<string>(),
+  completedNotificationSeq: 0,
+  highlightAnalyzedStep: false,
 
   // Current workspace directory
   setCurrentWorkspaceDirectory: (directory, language) => {
@@ -371,8 +378,9 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
       newFilesCount: hasNew ? (count !== undefined ? count : get().newFilesCount) : 0,
       newAnalyzedPaths: hasNew ? get().newAnalyzedPaths : new Set<string>()
     }),
+  setHighlightAnalyzedStep: highlight => set({ highlightAnalyzedStep: highlight }),
   incrementNewFilesCount: items => {
-    const { newAnalyzedPaths } = get()
+    const { newAnalyzedPaths, completedNotificationSeq } = get()
     const newPaths = new Set(newAnalyzedPaths)
     let added = false
 
@@ -387,7 +395,8 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
       set({
         hasNewFiles: true,
         newAnalyzedPaths: newPaths,
-        newFilesCount: newPaths.size
+        newFilesCount: newPaths.size,
+        completedNotificationSeq: completedNotificationSeq + 1
       })
     }
   }

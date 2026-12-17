@@ -618,24 +618,34 @@ export const Organize: React.FC = () => {
             )}
 
             {stage === 'smart-clustering' && (
-              <Button
-                size="sm"
-                onClick={() => smartClusteringRef.current?.save()}
-                disabled={!smartClusterSaveState.canSave}
-                className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
-                title={t('保存为虚拟目录')}
+              <PersistentTooltip
+                id="organize_save_virtual_dir_hint"
+                content={t('满意可以保存为虚拟目录')}
+                visible={smartClusterSaveState.canSave}
+                position="bottom"
+                delay={600}
+                duration={0}
+                dismissOnTriggerClick
               >
-                <MaterialIcon
-                  icon={smartClusterSaveState.isSaving ? 'sync' : 'bookmark_add'}
-                  className={cn(
-                    'text-sm shrink-0',
-                    smartClusterSaveState.isSaving && 'animate-spin'
-                  )}
-                />
-                <span className="truncate">
-                  {smartClusterSaveState.isSaving ? t('正在保存...') : t('保存为虚拟目录')}
-                </span>
-              </Button>
+                <Button
+                  size="sm"
+                  onClick={() => smartClusteringRef.current?.save()}
+                  disabled={!smartClusterSaveState.canSave}
+                  className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
+                  title={t('保存为虚拟目录')}
+                >
+                  <MaterialIcon
+                    icon={smartClusterSaveState.isSaving ? 'sync' : 'bookmark_add'}
+                    className={cn(
+                      'text-sm shrink-0',
+                      smartClusterSaveState.isSaving && 'animate-spin'
+                    )}
+                  />
+                  <span className="truncate">
+                    {smartClusterSaveState.isSaving ? t('正在保存...') : t('保存为虚拟目录')}
+                  </span>
+                </Button>
+              </PersistentTooltip>
             )}
 
             {stage === 'candidates' && organizeMode === 'fine-organize' && (
@@ -805,17 +815,27 @@ export const Organize: React.FC = () => {
             )}
 
             {stage === 'done' && !isSavedVDirOrganize && (
-              <Button
-                size="sm"
-                onClick={handleSave}
-                className="group relative overflow-hidden rounded-md text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 py-2 transition-all duration-300 shrink min-w-0 max-w-[180px] sm:max-w-[220px]"
-                title={t('保存虚拟目录，支持后续继续整理和增量整理')}
+              <PersistentTooltip
+                id="organize_save_virtual_dir_hint"
+                content={t('满意可以保存为虚拟目录')}
+                position="bottom"
+                delay={600}
+                duration={0}
+                dismissOnTriggerClick
+                triggerClassName="shrink min-w-0 max-w-[180px] sm:max-w-[220px]"
               >
-                {/* 划过光线动画层 */}
-                <span className="btn-shimmer-effect" />
-                <MaterialIcon icon="save" className="text-sm relative z-10 shrink-0" />
-                <span className="relative z-10 truncate">{t('保存虚拟目录')}</span>
-              </Button>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  className="group relative overflow-hidden rounded-md text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 py-2 transition-all duration-300 w-full min-w-0"
+                  title={t('保存虚拟目录，支持后续继续整理和增量整理')}
+                >
+                  {/* 划过光线动画层 */}
+                  <span className="btn-shimmer-effect" />
+                  <MaterialIcon icon="save" className="text-sm relative z-10 shrink-0" />
+                  <span className="relative z-10 truncate">{t('保存虚拟目录')}</span>
+                </Button>
+              </PersistentTooltip>
             )}
           </div>
         </div>
