@@ -24,7 +24,11 @@ import { formatCampaignBenefitMessage } from './campaign-benefit-toast'
 import { getAppRegion, type AppRegion } from '../../lib/app-region'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { API_ERROR_CODES } from '@firefly/shared'
-import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
+import {
+  useRegionAuthSwitcher,
+  type PendingRegionSyncResult
+} from '../../hooks/useRegionAuthSwitcher'
+import { RegionConflictNotice } from './RegionConflictNotice'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
 
@@ -51,6 +55,7 @@ interface CnDeviceBindModalProps extends DeviceBindModalProps {
   footerExtra?: React.ReactNode
   switchingNotice?: React.ReactNode
   isRegionSubmitting?: boolean
+  onBeforeAuthRequest?: () => Promise<PendingRegionSyncResult>
   onAuthCompleted?: () => Promise<RegionConfirmOutcome> | RegionConfirmOutcome
 }
 
@@ -89,6 +94,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   footerExtra,
   switchingNotice,
   isRegionSubmitting = false,
+  onBeforeAuthRequest,
   onAuthCompleted
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
@@ -208,6 +214,20 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       stopPolling()
 
       try {
+        if (onBeforeAuthRequest) {
+          const syncRes = await onBeforeAuthRequest()
+          if (currentRequestId !== loadRequestIdRef.current || !open) {
+            return
+          }
+          if (syncRes.status !== 'ok') {
+            if (syncRes.status === 'failed') {
+              setError({ code: syncRes.code || API_ERROR_CODES.INTERNAL_ERROR })
+            }
+            setStep('qr_polling')
+            return
+          }
+        }
+
         if (!window.electronAPI?.deviceBind?.createCode) {
           setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
           setStep('qr_polling')
@@ -343,6 +363,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     },
     [
       onAuthCompleted,
+      onBeforeAuthRequest,
       onLoginSuccess,
       onOpenChange,
       onPhaseChange,
@@ -402,6 +423,15 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     setError(null)
     setOaPasscodeError(false)
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (syncRes.status !== 'ok') {
+          if (syncRes.status === 'failed') {
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await window.electronAPI.deviceBind.sendEmailOtp({ email: cleanEmail })
       if (res?.success) {
         toast.success(t('验证码已发送至您的邮箱，请注意查收'))
@@ -598,6 +628,19 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     setInviteFormatError(false)
 
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (requestGen !== loadRequestIdRef.current) return
+        if (syncRes.status !== 'ok') {
+          setSubmittingAction(null)
+          setStep(originStep)
+          onPhaseChange?.('editing')
+          if (syncRes.status === 'failed') {
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await window.electronAPI.deviceBind.completeOaContactBinding({
         invitationCode: cleanInvite || undefined
       })
@@ -666,6 +709,19 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     setInviteFormatError(false)
 
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (requestGen !== loadRequestIdRef.current) return
+        if (syncRes.status !== 'ok') {
+          setSubmittingAction(null)
+          setStep('contact_input')
+          onPhaseChange?.('editing')
+          if (syncRes.status === 'failed') {
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await window.electronAPI.deviceBind.completeEmailBinding({
         email: cleanEmail,
         code: cleanOtp,
@@ -1343,10 +1399,13 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
   const {
     hasRegionBridge,
     canShowRegionTabs,
+    showConflictNotice,
+    conflictSuggestedRegion,
     selectedRegion,
     isRegionSubmitting,
     isSwitching,
     selectRegionTab,
+    waitPendingRegionSync,
     confirmRegion
   } = useRegionAuthSwitcher({
     open: props.open,
@@ -1357,34 +1416,38 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
   const handleAuthCompleted = useCallback(() => confirmRegion('login'), [confirmRegion])
 
   const regionTabHeader = canShowRegionTabs ? (
-    <div
-      data-testid="region-tabs"
-      className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60 mb-2 ${
-        props.allowClose && !isSwitching ? 'mt-8' : ''
-      }`}
-    >
-      <Button
-        type="button"
-        size="sm"
-        variant={selectedRegion === 'cn' ? 'default' : 'ghost'}
-        data-testid="region-tab-cn"
-        disabled={isRegionSubmitting || isSwitching}
-        className="h-8 text-xs font-semibold rounded-lg"
-        onClick={() => selectRegionTab('cn')}
+    <div className={`space-y-2 mb-2 ${props.allowClose && !isSwitching ? 'mt-8' : ''}`}>
+      <div
+        data-testid="region-tabs"
+        className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60"
       >
-        {t('中国大陆版')}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant={selectedRegion === 'intl' ? 'default' : 'ghost'}
-        data-testid="region-tab-intl"
-        disabled={isRegionSubmitting || isSwitching}
-        className="h-8 text-xs font-semibold rounded-lg"
-        onClick={() => selectRegionTab('intl')}
-      >
-        {t('国际版')}
-      </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={selectedRegion === 'cn' ? 'default' : 'ghost'}
+          data-testid="region-tab-cn"
+          disabled={isRegionSubmitting || isSwitching}
+          className="h-8 text-xs font-semibold rounded-lg"
+          onClick={() => selectRegionTab('cn')}
+        >
+          {t('中国大陆版')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={selectedRegion === 'intl' ? 'default' : 'ghost'}
+          data-testid="region-tab-intl"
+          disabled={isRegionSubmitting || isSwitching}
+          className="h-8 text-xs font-semibold rounded-lg"
+          onClick={() => selectRegionTab('intl')}
+        >
+          {t('国际版')}
+        </Button>
+      </div>
+      <RegionConflictNotice
+        visible={showConflictNotice}
+        suggestedRegion={conflictSuggestedRegion}
+      />
     </div>
   ) : null
 
@@ -1466,6 +1529,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
         footerExtra={footerExtra}
         switchingNotice={switchingNotice}
         isRegionSubmitting={isRegionSubmitting || isSwitching}
+        onBeforeAuthRequest={waitPendingRegionSync}
         onAuthCompleted={handleAuthCompleted}
       />
     )
@@ -1478,6 +1542,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
       footerExtra={footerExtra}
       switchingNotice={switchingNotice}
       isRegionSubmitting={isRegionSubmitting || isSwitching}
+      onBeforeAuthRequest={waitPendingRegionSync}
       onAuthCompleted={handleAuthCompleted}
     />
   )

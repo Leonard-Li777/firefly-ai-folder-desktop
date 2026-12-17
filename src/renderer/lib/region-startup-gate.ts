@@ -16,6 +16,70 @@ export interface RendererProbeOutcome {
 }
 
 export const RENDERER_PROBE_TIMEOUT_MS = 2_000
+export const AUTH_SYNC_PROBE_WAIT_MS = 1_500
+
+let inFlightRegionProbePromise: Promise<RendererProbeOutcome> | null = null
+
+/**
+ * 获取当前渲染层正在进行的 region:probe single-flight Promise（若有）
+ */
+export function getInFlightRegionProbe(): Promise<RendererProbeOutcome> | null {
+  return inFlightRegionProbePromise
+}
+
+/**
+ * 以 single-flight 方式发起渲染层区域探测：若已有在途探针则直接复用，避免并发重复探测
+ */
+export function runSharedRegionProbe(
+  probeFn: () => Promise<
+    { ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined
+  >,
+  options?: {
+    timeoutMs?: number
+    onSettled?: (outcome: RendererProbeOutcome) => void
+  }
+): Promise<RendererProbeOutcome> {
+  if (inFlightRegionProbePromise) {
+    return inFlightRegionProbePromise
+  }
+  const promise = probeRegionWithTimeout(probeFn, options).finally(() => {
+    if (inFlightRegionProbePromise === promise) {
+      inFlightRegionProbePromise = null
+    }
+  })
+  inFlightRegionProbePromise = promise
+  return promise
+}
+
+/**
+ * 认证前对齐屏障 Step 1：若存在在途探针则最多等待 timeoutMs（默认 1500ms）后返回
+ */
+export function waitForInFlightRegionProbe(
+  timeoutMs: number = AUTH_SYNC_PROBE_WAIT_MS
+): Promise<boolean> {
+  const active = inFlightRegionProbePromise
+  if (!active) {
+    return Promise.resolve(false)
+  }
+  return new Promise<boolean>(resolve => {
+    let done = false
+    const finish = (waited: boolean) => {
+      if (done) return
+      done = true
+      clearTimeout(timer)
+      resolve(waited)
+    }
+    const timer = setTimeout(() => finish(true), timeoutMs)
+    void active.then(
+      () => finish(true),
+      () => finish(true)
+    )
+  })
+}
+
+export function _resetInFlightRegionProbeForTesting(): void {
+  inFlightRegionProbePromise = null
+}
 
 /**
  * 带 2000ms 超时熔断的渲染层探针调用器：
@@ -68,6 +132,8 @@ export function probeRegionWithTimeout(
 export interface StartupProbeTriggerInput {
   hasDeterminedPhase: boolean
   regionConfirmed: boolean
+  /** 未激活的 app_env_file 场景允许二次冷启补发探针以检测跨区误装冲突 */
+  allowAppEnvConflictProbe?: boolean
   startupPhase: string
   hasStartedProbe: boolean
 }
@@ -75,10 +141,11 @@ export interface StartupProbeTriggerInput {
 /**
  * 判定当前是否应当发起一次性 `region:probe` 启动探测：
  * - 必须等待 `hasDeterminedPhase === true` 且已离开欢迎向导（`startupPhase !== 'config'`），
- *   避免冷启动尚未完成阶段判定前抢跑锁死 `hasStartedProbeRef` 导致欢迎向导退出后漏探或读到陈旧结果。
+ *   避免冷启动尚未完成阶段判定前抢跑锁死 `hasStartedProbeRef` 导致欢迎向导退出后漏探或读到陈旧结果；
+ * - 未激活的 `app_env_file` 场景（`allowAppEnvConflictProbe === true`）放开 `regionConfirmed` 拦截。
  */
 export function shouldTriggerStartupProbe(input: StartupProbeTriggerInput): boolean {
-  if (input.regionConfirmed) return false
+  if (input.regionConfirmed && !input.allowAppEnvConflictProbe) return false
   if (!input.hasDeterminedPhase) return false
   if (input.startupPhase === 'config') return false
   if (input.hasStartedProbe) return false
@@ -243,8 +310,7 @@ export function reduceAuthGateSession(
           return session
         }
       }
-      const nextView =
-        action.view ?? (session.mode !== 'idle' ? session.view : 'online')
+      const nextView = action.view ?? (session.mode !== 'idle' ? session.view : 'online')
       return {
         mode: 'mandatory',
         phase: 'editing',
@@ -316,16 +382,14 @@ export function reduceAuthGateSession(
  * 唯一弹窗显隐与交互能力派生选择器（Spec v1.8 §2.4）
  */
 export function deriveAuthGateProps(session: AuthGateSession): DerivedAuthGateProps {
-  const showDegradedPanel =
-    session.mode === 'mandatory' && session.reason === 'database_degraded'
+  const showDegradedPanel = session.mode === 'mandatory' && session.reason === 'database_degraded'
   const showDeviceBindModal =
     session.mode !== 'idle' && !showDegradedPanel && session.view === 'online'
   const showLicenseGateway =
     session.mode !== 'idle' && !showDegradedPanel && session.view === 'offline'
   const allowClose = session.mode === 'optional' && session.phase === 'editing'
   const showOfflineSwitch = !(session.mode === 'optional' && session.intent.kind === 'purchase')
-  const skipSuccessDelay =
-    session.mode === 'optional' && session.intent.kind === 'create_workspace'
+  const skipSuccessDelay = session.mode === 'optional' && session.intent.kind === 'create_workspace'
   return {
     showDegradedPanel,
     showDeviceBindModal,
@@ -692,9 +756,5 @@ export function subscribeAuthGateRuntime(listener: () => void): () => void {
 }
 
 export function useAuthGateRuntime(): AuthGateRuntimeSnapshot {
-  return useSyncExternalStore(
-    subscribeAuthGateRuntime,
-    getAuthGateRuntime,
-    getAuthGateRuntime
-  )
+  return useSyncExternalStore(subscribeAuthGateRuntime, getAuthGateRuntime, getAuthGateRuntime)
 }

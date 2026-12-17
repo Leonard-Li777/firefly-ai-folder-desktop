@@ -61,7 +61,11 @@ import {
   applyConfirmedRegionState,
   persistRegionJsonAtomic,
   readPersistedRegionPreference,
-  resolveAppRegionState
+  resolveAppRegionState,
+  allocateProbeSeq,
+  setLatestRegionProbeResult,
+  _setRegionTestHooksForTesting,
+  refreshRegionResolution
 } from '../../worktree-env'
 import {
   _resetRegionLifecycleForTesting,
@@ -442,6 +446,146 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
       expect(broadcasts.length).toBeGreaterThanOrEqual(1)
       expect(broadcasts[0].startupPhase).toBe('ready')
       expect(broadcasts[0].startupDegraded).toBe(false)
+    })
+
+    it('Ticket 03: probe() 在冲突态字段变化时按 diff 广播 region:stateChanged；冲突纠偏 confirmAndActivate 写入 overrideAppEnv: true', async () => {
+      const installRoot = path.join(tmpDir, 'install')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'America/Los_Angeles',
+        getLocale: () => 'en-US'
+      })
+      refreshRegionResolution(tmpDir)
+
+      const broadcasts: any[] = []
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isLanguageConfirmed: () => true,
+        hasLocalDeviceToken: () => false,
+        hasEverLoggedIn: () => false,
+        markHasEverLoggedIn: vi.fn().mockResolvedValue(undefined),
+        isActivationEstablished: () => false,
+        hasOfflineLicenseEvidence: () => false,
+        persistDeviceToken: vi.fn().mockResolvedValue(undefined),
+        clearTempAuthTokens: vi.fn().mockResolvedValue(undefined),
+        bootRegionFn: vi.fn(async region => {
+          setMountedDbRegion(region)
+        }),
+        runFullServicesFn: vi.fn().mockResolvedValue(undefined),
+        checkPeerDataFn: vi.fn().mockResolvedValue({ peerRegion: 'cn', status: 'absent' }),
+        broadcastStateFn: state => broadcasts.push({ ...state }),
+        probeRegion: vi.fn(async () => {
+          const seq = allocateProbeSeq()
+          const result = {
+            online: true,
+            cnReachable: true,
+            intlReachable: true,
+            timezoneRegion: 'intl' as const,
+            rawTimeZone: 'America/Los_Angeles',
+            suggestedRegion: 'intl' as const,
+            probedAt: Date.now()
+          }
+          setLatestRegionProbeResult(result, seq)
+          return result
+        })
+      })
+
+      // 1. 首次 probe 触发冲突态变更 -> 必须广播一次 region:stateChanged
+      const probeRes = await controller.probe()
+      expect(probeRes.ok).toBe(true)
+      expect(broadcasts.length).toBe(1)
+      expect(broadcasts[0].hasAppEnvProbeConflict).toBe(true)
+      expect(broadcasts[0].canSwitchInAuth).toBe(true)
+      expect(broadcasts[0].suggestedRegion).toBe('intl')
+
+      // 2. 再次 probe 无状态变化 -> 不重复广播
+      await controller.probe()
+      expect(broadcasts.length).toBe(1)
+
+      // 3. 发起 intl 登录并确认激活 -> persist-first 写入 overrideAppEnv: true 且晋升为 user_preference
+      const setPendingRes = await controller.setPendingAuthRegion('intl')
+      expect(setPendingRes).toEqual({ ok: true })
+      const confirmRes = await controller.confirmAndActivate({
+        region: 'intl',
+        confirmedBy: 'login'
+      })
+      expect(confirmRes.ok).toBe(true)
+      const persisted = readPersistedRegionPreference(tmpDir)
+      expect(persisted?.region).toBe('intl')
+      expect(persisted?.overrideAppEnv).toBe(true)
+      expect(resolveAppRegionState().source).toBe('user_preference')
+      expect(resolveAppRegionState().activeRegion).toBe('intl')
+    })
+
+    it('P0 #2 回归：冲突态离线授权 setPendingAuthRegion("intl") 后 license.dat 已落盘（isActivationEstablished=true），confirmAndActivate(offline_license) 仍识别为合法冲突纠偏并写入 overrideAppEnv: true', async () => {
+      const installRoot = path.join(tmpDir, 'install-offline-conflict')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'America/Los_Angeles',
+        getLocale: () => 'en-US'
+      })
+      refreshRegionResolution(tmpDir)
+
+      let activationEstablished = false
+      let offlineLicenseEvidence = false
+      const controller = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isLanguageConfirmed: () => true,
+        hasLocalDeviceToken: () => false,
+        hasEverLoggedIn: () => false,
+        isActivationEstablished: () => activationEstablished,
+        hasOfflineLicenseEvidence: () => offlineLicenseEvidence,
+        bootRegionFn: vi.fn(async region => {
+          setMountedDbRegion(region)
+        }),
+        runFullServicesFn: vi.fn().mockResolvedValue(undefined),
+        checkPeerDataFn: vi.fn().mockResolvedValue({ peerRegion: 'cn', status: 'absent' }),
+        broadcastStateFn: vi.fn()
+      })
+
+      // 1. 探针发现 app_env.json=cn 与海外环境冲突
+      const seq = allocateProbeSeq()
+      setLatestRegionProbeResult(
+        {
+          online: true,
+          cnReachable: true,
+          intlReachable: true,
+          timezoneRegion: 'intl',
+          rawTimeZone: 'America/Los_Angeles',
+          suggestedRegion: 'intl',
+          probedAt: Date.now()
+        },
+        seq
+      )
+
+      // 2. 激活前通过 waitPendingRegionSync 打开合法冲突纠偏 attempt
+      const setPendingRes = controller.setPendingAuthRegion('intl')
+      expect(setPendingRes).toEqual({ ok: true })
+
+      // 3. 模拟 window.electronAPI.license.activate() 刚刚落盘 license.dat，导致 activationEstablished=true
+      activationEstablished = true
+      offlineLicenseEvidence = true
+
+      // 4. confirmAndActivate(offline_license) 必须仍按合法冲突纠偏放行，写入 overrideAppEnv: true
+      const confirmRes = await controller.confirmAndActivate({
+        region: 'intl',
+        confirmedBy: 'offline_license'
+      })
+      expect(confirmRes).toEqual({ ok: true, status: 'activated', region: 'intl' })
+      const persisted = readPersistedRegionPreference(tmpDir)
+      expect(persisted?.region).toBe('intl')
+      expect(persisted?.confirmedBy).toBe('offline_license')
+      expect(persisted?.overrideAppEnv).toBe(true)
+      expect(resolveAppRegionState().source).toBe('user_preference')
+      expect(resolveAppRegionState().activeRegion).toBe('intl')
     })
   })
 })

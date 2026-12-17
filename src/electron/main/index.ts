@@ -132,7 +132,10 @@ import '../runtime-services/system/geo-adapter'
 import {
   touchActiveWorktree,
   isRegionConfirmed,
+  getRegionHint,
   requireConfirmedRegion,
+  resolveAppRegionState,
+  resolveDefaultLanguageForRegion,
   isQuittingForRegionSwitch
 } from './worktree-env'
 import {
@@ -800,9 +803,24 @@ ConfigOrchestrator.getInstance().on('unified-change', async (newConfig, prevConf
 
 ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', async confirmed => {
   if (confirmed) {
-    // Spec §2.1 / Ticket 03：LANGUAGE_CONFIRMED 后在后台异步触发首次并发网络探针（绝不阻塞欢迎向导）
-    void import('../runtime-services/system/region-detection-service')
-      .then(({ regionDetectionService }) => regionDetectionService.probe())
+    // Spec §2.1 / Ticket 03：LANGUAGE_CONFIRMED 后在后台异步触发首次并发网络探针（绝不阻塞欢迎向导）；
+    // 探测完成后若冲突态/建议区/切区许可发生变化，立即广播 region:stateChanged 通知渲染层
+    void Promise.all([
+      import('../runtime-services/system/region-detection-service'),
+      import('./ipc-handlers/region')
+    ])
+      .then(async ([{ regionDetectionService }, { regionIpcController }]) => {
+        const before = resolveAppRegionState()
+        await regionDetectionService.probe()
+        const after = resolveAppRegionState()
+        if (
+          after.hasAppEnvProbeConflict !== before.hasAppEnvProbeConflict ||
+          after.suggestedRegion !== before.suggestedRegion ||
+          after.canSwitchInAuth !== before.canSwitchInAuth
+        ) {
+          regionIpcController.broadcastRegionState()
+        }
+      })
       .catch(err => {
         logger.warn(LogCategory.MAIN, '[RegionProbe] LANGUAGE_CONFIRMED 后台首探异常:', err)
       })
@@ -811,12 +829,12 @@ ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', as
     if (!isDatabaseGateReady()) {
       logger.debug(
         LogCategory.MAIN,
-        '用户已确认语言但区域尚未确认 (REGION_CONFIRMED = false)，延迟建库等待选区确认...'
+        '用户已确认语言但区域尚未确认或未建立激活态，延迟建库等待激活确认...'
       )
       return
     }
     const language = (ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
-      'zh-CN') as LanguageCode
+      resolveDefaultLanguageForRegion(getRegionHint())) as LanguageCode
     const activeRegion = requireConfirmedRegion()
     logger.debug(
       LogCategory.MAIN,
@@ -875,7 +893,9 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
           const { bumpDisplayLocaleEpoch } =
             await import('../runtime-services/database/database-service/display-locale-seam')
           const nextLocaleEpoch = bumpDisplayLocaleEpoch()
-          analysisQueueService.getDbWriterProcess().updateDisplayLocale(newLanguage, nextLocaleEpoch)
+          analysisQueueService
+            .getDbWriterProcess()
+            .updateDisplayLocale(newLanguage, nextLocaleEpoch)
 
           await initDatabaseAndDependentServices(newLanguage as any, true, requireConfirmedRegion())
           await analysisQueueService.reloadDatabase()
@@ -902,7 +922,8 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
           omniClient.clearTaxonomyTreeCache()
 
           // 数据库重建后，重新同步 UserTierDataManager
-          const { userTierService } = await import('../runtime-services/user-tier/user-tier-service')
+          const { userTierService } =
+            await import('../runtime-services/user-tier/user-tier-service')
           const { SystemIdentityService } =
             await import('../runtime-services/system/system-identity-service')
           const machineId = await SystemIdentityService.getInstance().getMachineId()

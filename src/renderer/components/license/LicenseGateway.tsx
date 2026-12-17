@@ -6,7 +6,8 @@ import { Key, ShieldAlert, Wifi, Loader2, RefreshCw, X } from 'lucide-react'
 import { toast } from '../common/Toast'
 import { t } from '@app/languages'
 import type { AppRegion } from '../../lib/app-region'
-import { useRegionAuthSwitcher, type RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
+import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
+import { RegionConflictNotice } from '../tier/RegionConflictNotice'
 import { validateIdentCode } from '../../lib/marketing-link'
 import { EnterpriseLicenseForm, type IdentCodeState } from './EnterpriseLicenseForm'
 
@@ -56,10 +57,13 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
 
   const {
     canShowRegionTabs,
+    showConflictNotice,
+    conflictSuggestedRegion,
     selectedRegion,
     isRegionSubmitting,
     isSwitching,
     selectRegionTab: handleSelectRegionTab,
+    waitPendingRegionSync,
     confirmRegion
   } = useRegionAuthSwitcher({
     open: true,
@@ -229,6 +233,10 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
               >
                 {t('激活后将使用该版本的账号体系')}
               </p>
+              <RegionConflictNotice
+                visible={showConflictNotice}
+                suggestedRegion={conflictSuggestedRegion}
+              />
             </div>
           )}
 
@@ -307,6 +315,7 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
               licenseDraft={licenseDraft}
               onDraftChange={setLicenseDraft}
               onBack={() => setCurrentView('choice')}
+              onBeforeActivate={waitPendingRegionSync}
               onConfirmRegion={handleConfirmOfflineRegion}
               isRegionSubmitting={isRegionSubmitting || isSwitching}
               skipSuccessDelay={skipSuccessDelay}

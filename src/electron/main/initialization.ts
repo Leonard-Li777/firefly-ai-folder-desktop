@@ -43,7 +43,9 @@ import { createModelCapabilityAdapter } from '../adapters/model-capability-adapt
 import * as path from 'path'
 import * as fs from 'fs'
 import {
+  getRegionHint,
   requireConfirmedRegion,
+  resolveDefaultLanguageForRegion,
   setDeferredStartupPhase,
   isQuittingForRegionSwitch
 } from './worktree-env'
@@ -481,9 +483,8 @@ export async function initializeMinimalServices(options?: {
       }
 
       if (isDatabaseGateReady()) {
-        const language = ConfigOrchestrator.getInstance().getValue<string>(
-          'DEFAULT_LANGUAGE'
-        ) as LanguageCode
+        const language = (ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
+          resolveDefaultLanguageForRegion(getRegionHint())) as LanguageCode
         await bootRegion(requireConfirmedRegion(), {
           language,
           cause: 'confirmed_cold_start'
@@ -599,9 +600,8 @@ export async function initializeMinimalServices(options?: {
     logger.debug(LogCategory.MAIN, 'FFmpeg 服务初始化完成')
 
     if (isDatabaseGateReady()) {
-      const language = ConfigOrchestrator.getInstance().getValue<string>(
-        'DEFAULT_LANGUAGE'
-      ) as LanguageCode
+      const language = (ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
+        resolveDefaultLanguageForRegion(getRegionHint())) as LanguageCode
       const activeRegion = requireConfirmedRegion()
       await bootRegion(activeRegion, {
         language,
@@ -1192,7 +1192,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
       const rendererConfig = ConfigOrchestrator.getInstance().getConfig()
       const defaultLanguage = (rendererConfig.language ||
         ConfigOrchestrator.getInstance().getValue<LanguageCode>('DEFAULT_LANGUAGE') ||
-        'zh-CN') as LanguageCode
+        resolveDefaultLanguageForRegion(getRegionHint())) as LanguageCode
       const queueConcurrency =
         ConfigOrchestrator.getInstance().getValue<number>('QUEUE_MAX_CONCURRENCY') ?? 3
       const queueBatchSize =

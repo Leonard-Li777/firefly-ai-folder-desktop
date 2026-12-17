@@ -2,6 +2,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { app } from 'electron'
+import type { LanguageCode } from '@firefly/types'
 
 export type AppRegion = 'cn' | 'intl'
 export type RegionSource = 'app_env_file' | 'user_preference' | 'env_override' | 'unconfirmed'
@@ -17,6 +18,19 @@ export interface PersistedRegionPreference {
   confirmedAt: string
   confirmedBy: RegionConfirmedBy
   accountLinked?: boolean
+  /** 仅在 app_env_file 与 RegionProbe 冲突态下由用户主动切区确认时写入 true */
+  overrideAppEnv?: boolean
+}
+
+export interface RegionProbeSnapshot {
+  online: boolean
+  cnReachable: boolean
+  intlReachable: boolean
+  timezoneRegion: AppRegion
+  suggestedRegion: AppRegion
+  rawTimeZone: string
+  probedAt: number
+  timeoutOccurred?: boolean
 }
 
 export interface AppRegionState {
@@ -38,6 +52,10 @@ export interface AppRegionState {
   hasEverLoggedIn: boolean
   /** 本次启动或首次激活的完整服务链是否处于降级态（activationEstablished && startupPhase === 'degraded'） */
   startupDegraded: boolean
+  /** 当前 app_env_file 是否与最新在线 RegionProbe（时区 + 对侧连通性）存在明显冲突 */
+  hasAppEnvProbeConflict: boolean
+  /** 最近一次探针或时区推导的建议区域（同步透传至渲染层，消除 app_env_file 冲突态 suggestedRegion 断链） */
+  suggestedRegion: AppRegion | null
 }
 
 export interface AuthAttemptSnapshot {
@@ -92,6 +110,11 @@ let currentAuthAttempt: AuthAttemptSnapshot | null = null
 let regionPreferenceWriteLock: Promise<void> = Promise.resolve()
 const regionPreferenceWriteLockContext = new AsyncLocalStorage<boolean>()
 let tmpFileSeq = 0
+let nextProbeSeq = 0
+let lastAcceptedProbeSeq = 0
+let latestRegionProbeResult: RegionProbeSnapshot | null = null
+let appEnvProbeConflictLatched = false
+let activationEstablishedReader: (() => boolean) | null = null
 let testHooks: RegionTestHooks = {}
 
 /**
@@ -430,7 +453,8 @@ export function readPersistedRegionPreference(
       region,
       confirmedAt: raw.confirmedAt,
       confirmedBy: raw.confirmedBy,
-      ...(typeof raw.accountLinked === 'boolean' ? { accountLinked: raw.accountLinked } : {})
+      ...(typeof raw.accountLinked === 'boolean' ? { accountLinked: raw.accountLinked } : {}),
+      ...(raw.overrideAppEnv === true ? { overrideAppEnv: true } : {})
     }
   } catch (err: any) {
     if (err?.code === 'ENOENT') return null
@@ -498,7 +522,10 @@ async function writeRegionJsonAtomicUnlocked(
       region: preference.region,
       confirmedAt: preference.confirmedAt,
       confirmedBy: preference.confirmedBy,
-      ...(preference.accountLinked !== undefined ? { accountLinked: preference.accountLinked } : {})
+      ...(preference.accountLinked !== undefined
+        ? { accountLinked: preference.accountLinked }
+        : {}),
+      ...(preference.overrideAppEnv === true ? { overrideAppEnv: true } : {})
     },
     null,
     2
@@ -580,34 +607,37 @@ export function updateRegionPreferenceAtomic(
     const current = readPersistedRegionPreference(userDataDir)
     const next = updater(current)
     if (!next) return current
-    await writeRegionJsonAtomicUnlocked(next, userDataDir)
-    return next
+    // 无损保留已存在的 overrideAppEnv === true（避免后置补写 accountLinked 等场景丢失纠偏标记）
+    const merged: PersistedRegionPreference = {
+      ...next,
+      ...(current?.overrideAppEnv === true && next.overrideAppEnv === undefined
+        ? { overrideAppEnv: true }
+        : {})
+    }
+    await writeRegionJsonAtomicUnlocked(merged, userDataDir)
+    return merged
   })
 }
 
 /**
- * 按决议优先级刷新主进程区域状态机（Spec §2.2）：
- *   1. 安装根目录 app_env.json -> confirmed (app_env_file)
- *   2. 仅非打包态环境变量 APP_REGION / BUILD_REGION -> confirmed (env_override)
- *   3. 统一 userData/region.json -> confirmed (user_preference)
- *   4. 均不存在或无效 -> unconfirmed（suggestedRegion 同步初始化为 timezoneRegion）
+ * 按决议优先级刷新主进程区域状态机（Spec v1.7 §2.3）：
+ *   非打包开发态 (!isPackaged)：
+ *     1. 环境变量 APP_REGION / BUILD_REGION -> confirmed (env_override)
+ *     2. userData/region.json 且 overrideAppEnv === true -> confirmed (user_preference)
+ *     3. 安装根目录 app_env.json -> confirmed (app_env_file)
+ *     4. 普通 userData/region.json -> confirmed (user_preference)
+ *     5. 均不存在或无效 -> unconfirmed
+ *   生产打包态 (isPackaged)：
+ *     1. userData/region.json 且 overrideAppEnv === true -> confirmed (user_preference)
+ *     2. 安装根目录 app_env.json -> confirmed (app_env_file)
+ *     3. 普通 userData/region.json -> confirmed (user_preference)
+ *     4. 均不存在或无效 -> unconfirmed
  */
 export function refreshRegionResolution(userDataDir?: string): void {
   const isPackaged = typeof app !== 'undefined' && Boolean(app?.isPackaged)
   regionSuggested = detectTimezoneRegion()
 
-  // 1. 优先级 1：安装目录 app_env.json（最高锁定源，高于一切）
-  const appEnvRegion = readAppEnvRegion()
-  if (appEnvRegion) {
-    regionConfirmed = true
-    confirmedRegion = appEnvRegion
-    regionSource = 'app_env_file'
-    regionConfirmedBy = null
-    regionAccountLinked = false
-    return
-  }
-
-  // 2. 优先级 2：非打包开发/测试态环境变量覆盖
+  // 非打包态优先级 1：环境变量覆盖（开发/测试最高优先级）
   if (!isPackaged) {
     const envRegion = parseAppRegion(process.env.APP_REGION || process.env.BUILD_REGION)
     if (envRegion) {
@@ -616,27 +646,140 @@ export function refreshRegionResolution(userDataDir?: string): void {
       regionSource = 'env_override'
       regionConfirmedBy = null
       regionAccountLinked = false
+      appEnvProbeConflictLatched = false
       return
     }
   }
 
-  // 3. 优先级 3：userData/region.json 用户记忆源
   const persisted = readPersistedRegionPreference(userDataDir)
+
+  // 经合法冲突纠偏写入的 region.json (overrideAppEnv === true) 优先于只读安装目录 app_env.json
+  if (persisted && persisted.overrideAppEnv === true) {
+    regionConfirmed = true
+    confirmedRegion = persisted.region
+    regionSource = 'user_preference'
+    regionConfirmedBy = persisted.confirmedBy
+    regionAccountLinked = Boolean(persisted.accountLinked)
+    appEnvProbeConflictLatched = false
+    return
+  }
+
+  // 安装目录 app_env.json
+  const appEnvRegion = readAppEnvRegion()
+  if (appEnvRegion) {
+    if (regionSource !== 'app_env_file' || confirmedRegion !== appEnvRegion) {
+      appEnvProbeConflictLatched = false
+    }
+    regionConfirmed = true
+    confirmedRegion = appEnvRegion
+    regionSource = 'app_env_file'
+    regionConfirmedBy = null
+    regionAccountLinked = false
+    return
+  }
+
+  // 普通 userData/region.json 用户记忆源
   if (persisted) {
     regionConfirmed = true
     confirmedRegion = persisted.region
     regionSource = 'user_preference'
     regionConfirmedBy = persisted.confirmedBy
     regionAccountLinked = Boolean(persisted.accountLinked)
+    appEnvProbeConflictLatched = false
     return
   }
 
-  // 4. 未确认态
+  // 未确认态
   regionConfirmed = false
   confirmedRegion = null
   regionSource = 'unconfirmed'
   regionConfirmedBy = null
   regionAccountLinked = false
+  appEnvProbeConflictLatched = false
+}
+
+/**
+ * 零递归只读原语：获取当前区域决议来源（供外部激活判定复用，避免回调 resolveAppRegionState 成环）
+ */
+export function getRegionSource(): RegionSource {
+  return regionSource
+}
+
+/**
+ * 零递归只读原语：获取当前区域确认方式
+ */
+export function getRegionConfirmedBy(): RegionConfirmedBy | null {
+  return regionConfirmedBy
+}
+
+/**
+ * 按区域提示派生国际/国内底层默认语言（intl -> en-US，cn -> zh-CN）
+ */
+export function resolveDefaultLanguageForRegion(regionHint: AppRegion): LanguageCode {
+  return regionHint === 'intl' ? 'en-US' : 'zh-CN'
+}
+
+/**
+ * 注册只读激活态读取回调（由 region-lifecycle 初始化期一次性注入，保持本模块零外部服务耦合）
+ */
+export function registerActivationEstablishedReader(reader: () => boolean): void {
+  activationEstablishedReader = reader
+}
+
+/**
+ * 单点单调探针序号分配器（仅由 RegionDetectionService 在真实探测发起时分配）
+ */
+export function allocateProbeSeq(): number {
+  nextProbeSeq += 1
+  return nextProbeSeq
+}
+
+/**
+ * 唯一冲突准入判定纯函数（Spec v1.7 §2.3）：
+ * 严格要求原始时区有效（非空且非 UTC / GMT / Etc/*），且同时满足「时区归属相反 + 对侧网络可达」。
+ */
+export function evaluateAppEnvProbeConflict(
+  appEnvRegion: AppRegion | null,
+  probe: RegionProbeSnapshot | null
+): boolean {
+  if (!appEnvRegion || !probe || !probe.online) {
+    return false
+  }
+  const rawTz = (probe.rawTimeZone ?? '').trim()
+  if (!rawTz) {
+    return false
+  }
+  const upperTz = rawTz.toUpperCase()
+  if (upperTz === 'UTC' || upperTz === 'GMT' || upperTz.startsWith('ETC/')) {
+    return false
+  }
+  if (appEnvRegion === 'cn') {
+    return probe.timezoneRegion === 'intl' && probe.intlReachable === true
+  }
+  if (appEnvRegion === 'intl') {
+    return probe.timezoneRegion === 'cn' && probe.cnReachable === true
+  }
+  return false
+}
+
+/**
+ * 写入最新探针结果快照（唯一以单调 probeSeq 判新旧：拒绝 seq < lastAcceptedProbeSeq，相等幂等接受）
+ */
+export function setLatestRegionProbeResult(result: RegionProbeSnapshot, probeSeq: number): boolean {
+  if (!Number.isInteger(probeSeq) || probeSeq < lastAcceptedProbeSeq) {
+    return false
+  }
+  lastAcceptedProbeSeq = probeSeq
+  latestRegionProbeResult = { ...result }
+  regionSuggested = result.suggestedRegion
+  if (
+    regionSource === 'app_env_file' &&
+    confirmedRegion !== null &&
+    evaluateAppEnvProbeConflict(confirmedRegion, latestRegionProbeResult)
+  ) {
+    appEnvProbeConflictLatched = true
+  }
+  return true
 }
 
 export function isRegionConfirmed(): boolean {
@@ -693,23 +836,33 @@ export function resolveAppRegion(): AppRegion {
 
 /**
  * 主进程唯一切区许可谓词：
- * - 仅在尚未确认区域（source === 'unconfirmed'）且未绑定/未登录/未离线激活前允许选区；
- * - 一旦已通过登录（confirmedBy === 'login'）或离线授权（confirmedBy === 'offline_license'）确认区域，
- *   或由 app_env_file / env_override 锁定，退出登录后同样禁止再切区（canSwitchInAuth = false）。
+ * - 尚未确认区域（source === 'unconfirmed'）且未绑定/未登录/未离线激活前允许选区；
+ * - 处于 app_env_file 锁定态但未激活（activationEstablished === false）且命中「时区相反 + 对侧可达」双重冲突时，
+ *   允许在登录/离线授权界面主动纠偏切区；
+ * - 一旦已通过登录或离线授权确认区域、建立激活态或由 env_override 锁定，退出登录后同样禁止再切区（canSwitchInAuth = false）。
  */
 export function computeCanSwitchInAuth(params: {
   source: RegionSource
   confirmedBy: RegionConfirmedBy | null
   accountLinked: boolean
   isAccountBound: boolean
+  hasAppEnvProbeConflict?: boolean
+  activationEstablished?: boolean
 }): boolean {
-  if (params.source !== 'unconfirmed') {
-    return false
-  }
   if (params.isAccountBound || params.confirmedBy !== null || params.accountLinked) {
     return false
   }
-  return true
+  if (params.source === 'unconfirmed') {
+    return true
+  }
+  if (
+    params.source === 'app_env_file' &&
+    params.hasAppEnvProbeConflict === true &&
+    params.activationEstablished === false
+  ) {
+    return true
+  }
+  return false
 }
 
 /**
@@ -726,12 +879,6 @@ export function resolveAppRegionState(options?: {
     refreshRegionResolution()
   }
   const isAccountBound = Boolean(options?.isAccountBound)
-  const canSwitchInAuth = computeCanSwitchInAuth({
-    source: regionSource,
-    confirmedBy: regionConfirmedBy,
-    accountLinked: regionAccountLinked,
-    isAccountBound
-  })
   const hasEverLoggedIn =
     Boolean(options?.hasEverLoggedIn) || regionConfirmedBy === 'login' || regionAccountLinked
   const offlineLicenseEvidence =
@@ -742,7 +889,26 @@ export function resolveAppRegionState(options?: {
       : isAccountBound ||
         hasEverLoggedIn ||
         offlineLicenseEvidence ||
-        regionSource === 'env_override'
+        regionSource === 'env_override' ||
+        Boolean(activationEstablishedReader?.())
+
+  let hasAppEnvProbeConflict = false
+  if (regionSource === 'app_env_file' && !activationEstablished) {
+    const liveConflict = evaluateAppEnvProbeConflict(confirmedRegion, latestRegionProbeResult)
+    if (liveConflict) {
+      appEnvProbeConflictLatched = true
+    }
+    hasAppEnvProbeConflict = liveConflict || appEnvProbeConflictLatched
+  }
+
+  const canSwitchInAuth = computeCanSwitchInAuth({
+    source: regionSource,
+    confirmedBy: regionConfirmedBy,
+    accountLinked: regionAccountLinked,
+    isAccountBound,
+    hasAppEnvProbeConflict,
+    activationEstablished
+  })
   const startupDegraded =
     options?.startupDegraded !== undefined
       ? Boolean(options.startupDegraded)
@@ -763,7 +929,9 @@ export function resolveAppRegionState(options?: {
     activationEstablished,
     offlineLicenseEvidence,
     hasEverLoggedIn,
-    startupDegraded
+    startupDegraded,
+    hasAppEnvProbeConflict,
+    suggestedRegion: regionSuggested
   }
 }
 
@@ -804,6 +972,25 @@ export function setRegionConfirmInProgress(inProgress: boolean): void {
  * 若当前处于锁定源（app_env_file / env_override），禁止降级 regionSource，且目标区域必须一致。
  */
 export function applyConfirmedRegionState(preference: PersistedRegionPreference): void {
+  if (regionSource === 'app_env_file' && preference.overrideAppEnv === true) {
+    regionConfirmed = true
+    confirmedRegion = preference.region
+    regionSource = 'user_preference'
+    regionConfirmedBy = preference.confirmedBy
+    regionAccountLinked = Boolean(preference.accountLinked)
+    pendingAuthRegion = null
+    appEnvProbeConflictLatched = false
+    process.env.APP_REGION = preference.region
+    if (cachedInfo) {
+      cachedInfo = {
+        ...cachedInfo,
+        region: preference.region,
+        peerRegion: preference.region === 'cn' ? 'intl' : 'cn'
+      }
+    }
+    return
+  }
+
   if (regionSource === 'app_env_file' || regionSource === 'env_override') {
     if (confirmedRegion && preference.region !== confirmedRegion) {
       const err = new Error(
@@ -815,6 +1002,7 @@ export function applyConfirmedRegionState(preference: PersistedRegionPreference)
     regionConfirmedBy = preference.confirmedBy
     regionAccountLinked = Boolean(preference.accountLinked)
     pendingAuthRegion = null
+    appEnvProbeConflictLatched = false
     return
   }
 
@@ -824,6 +1012,7 @@ export function applyConfirmedRegionState(preference: PersistedRegionPreference)
   regionConfirmedBy = preference.confirmedBy
   regionAccountLinked = Boolean(preference.accountLinked)
   pendingAuthRegion = null
+  appEnvProbeConflictLatched = false
   process.env.APP_REGION = preference.region
   if (cachedInfo) {
     cachedInfo = {
@@ -839,7 +1028,7 @@ export function applyConfirmedRegionState(preference: PersistedRegionPreference)
  */
 export function setPendingAuthRegion(
   region: AppRegion | null,
-  options?: { isAccountBound?: boolean }
+  options?: { isAccountBound?: boolean; activationEstablished?: boolean }
 ): { ok: true } | { ok: false; code: 'ERR_IN_PROGRESS' | 'ERR_QUITTING' | 'ERR_REGION_LOCKED' } {
   if (regionSwitchQuitting) {
     return { ok: false, code: 'ERR_QUITTING' }
@@ -873,7 +1062,10 @@ export function clearPendingAuthRegionInternal(): void {
  * 单点决议当前认证目标区域（Spec §3.3）：
  * 当 !canSwitchInAuth 时强制忽略 pendingAuthRegion，返回 activeRegion。
  */
-export function resolveAuthTargetRegion(options?: { isAccountBound?: boolean }): AppRegion {
+export function resolveAuthTargetRegion(options?: {
+  isAccountBound?: boolean
+  activationEstablished?: boolean
+}): AppRegion {
   const state = resolveAppRegionState(options)
   if (!state.canSwitchInAuth) {
     return state.activeRegion
@@ -895,6 +1087,7 @@ export function abortCurrentAuthAttempt(): void {
 export function beginAuthAttempt(options?: {
   targetRegion?: AppRegion
   isAccountBound?: boolean
+  activationEstablished?: boolean
 }): Readonly<AuthAttemptSnapshot> {
   if (regionSwitchQuitting) {
     const err = new Error('ERR_QUITTING: 正在跨区切换重启，禁止发起新的认证尝试') as Error & {
@@ -915,11 +1108,17 @@ export function beginAuthAttempt(options?: {
   authAbortController.abort()
   authAbortController = new AbortController()
   currentAttemptId += 1
-  const state = resolveAppRegionState({ isAccountBound: options?.isAccountBound })
+  const state = resolveAppRegionState({
+    isAccountBound: options?.isAccountBound,
+    activationEstablished: options?.activationEstablished
+  })
   const targetRegion =
     options?.targetRegion && state.canSwitchInAuth
       ? options.targetRegion
-      : resolveAuthTargetRegion({ isAccountBound: options?.isAccountBound })
+      : resolveAuthTargetRegion({
+          isAccountBound: options?.isAccountBound,
+          activationEstablished: options?.activationEstablished
+        })
   const snapshot: AuthAttemptSnapshot = {
     attemptId: currentAttemptId,
     targetRegion,
@@ -1150,5 +1349,10 @@ export function _resetCachedInfoForTesting(): void {
   currentAuthAttempt = null
   regionPreferenceWriteLock = Promise.resolve()
   tmpFileSeq = 0
+  nextProbeSeq = 0
+  lastAcceptedProbeSeq = 0
+  latestRegionProbeResult = null
+  appEnvProbeConflictLatched = false
+  // 严禁清空模块加载期一次性注册的 activationEstablishedReader
   testHooks = {}
 }

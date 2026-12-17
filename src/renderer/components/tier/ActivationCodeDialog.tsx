@@ -5,6 +5,7 @@ import { t } from '@app/languages'
 import { KeyRound, RefreshCw } from 'lucide-react'
 import { ActivationCodeSection } from './ActivationCodeSection'
 import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
+import { RegionConflictNotice } from './RegionConflictNotice'
 import { toast } from '../common/Toast'
 
 interface ActivationCodeDialogProps {
@@ -23,10 +24,13 @@ export const ActivationCodeDialog: React.FC<ActivationCodeDialogProps> = ({
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const {
     canShowRegionTabs,
+    showConflictNotice,
+    conflictSuggestedRegion,
     selectedRegion,
     isRegionSubmitting,
     isSwitching,
     selectRegionTab: handleSelectRegionTab,
+    waitPendingRegionSync,
     confirmRegion
   } = useRegionAuthSwitcher({
     open,
@@ -129,6 +133,10 @@ export const ActivationCodeDialog: React.FC<ActivationCodeDialogProps> = ({
               >
                 {t('激活后将使用该版本的账号体系')}
               </p>
+              <RegionConflictNotice
+                visible={showConflictNotice}
+                suggestedRegion={conflictSuggestedRegion}
+              />
             </div>
           )}
 
@@ -150,6 +158,7 @@ export const ActivationCodeDialog: React.FC<ActivationCodeDialogProps> = ({
               <ActivationCodeSection
                 tier="enterprise"
                 disabled={isRegionSubmitting || isSwitching}
+                onBeforeActivate={waitPendingRegionSync}
                 onConfirmRegion={handleConfirmRegion}
                 onActivated={handleActivated}
               />

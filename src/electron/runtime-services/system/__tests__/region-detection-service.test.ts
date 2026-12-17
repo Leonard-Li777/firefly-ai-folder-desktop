@@ -95,6 +95,7 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
         cnReachable: false,
         intlReachable: false,
         timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
         suggestedRegion: 'cn'
       })
 
@@ -115,6 +116,7 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
         cnReachable: true,
         intlReachable: false,
         timezoneRegion: 'intl',
+        rawTimeZone: 'America/Los_Angeles',
         suggestedRegion: 'cn'
       })
 

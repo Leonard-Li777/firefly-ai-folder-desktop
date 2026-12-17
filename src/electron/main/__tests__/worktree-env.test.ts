@@ -43,6 +43,10 @@ import {
   resolveAppRegionState,
   computeCanSwitchInAuth,
   detectTimezoneRegion,
+  evaluateAppEnvProbeConflict,
+  allocateProbeSeq,
+  setLatestRegionProbeResult,
+  resolveDefaultLanguageForRegion,
   setPendingAuthRegion,
   resolveAuthTargetRegion,
   beginAuthAttempt,
@@ -255,9 +259,7 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     vi.restoreAllMocks()
   })
 
-  it('优先级 1：app_env.json 最高优先，压倒 env_override 与 region.json 且锁定 canSwitchInAuth', () => {
-    mockIsPackaged = false
-    process.env.APP_REGION = 'intl'
+  it('优先级 1：打包态 app_env.json 压倒 env_override 与普通 region.json；非打包开发态 env_override 压倒 app_env.json', () => {
     fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
     fs.writeFileSync(
       path.join(userDataDir, 'region.json'),
@@ -269,14 +271,33 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
       })
     )
 
+    // 1) 打包态：忽略 env_override，app_env.json 压倒普通 region.json 且锁定 canSwitchInAuth
+    mockIsPackaged = true
+    process.env.APP_REGION = 'intl'
     initWorktreeEnvironment()
-    const state = resolveAppRegionState()
-    expect(state.confirmed).toBe(true)
-    expect(state.source).toBe('app_env_file')
-    expect(state.activeRegion).toBe('cn')
-    expect(state.canSwitchInAuth).toBe(false)
+    const packagedState = resolveAppRegionState()
+    expect(packagedState.confirmed).toBe(true)
+    expect(packagedState.source).toBe('app_env_file')
+    expect(packagedState.activeRegion).toBe('cn')
+    expect(packagedState.canSwitchInAuth).toBe(false)
     expect(requireConfirmedRegion()).toBe('cn')
     expect(process.env.APP_REGION).toBe('cn')
+
+    // 2) 非打包开发态：env_override 最高优先（压倒 app_env.json 与 region.json）
+    _resetCachedInfoForTesting()
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'America/Los_Angeles',
+      getLocale: () => 'en-US'
+    })
+    mockIsPackaged = false
+    process.env.APP_REGION = 'intl'
+    initWorktreeEnvironment()
+    const devState = resolveAppRegionState()
+    expect(devState.confirmed).toBe(true)
+    expect(devState.source).toBe('env_override')
+    expect(devState.activeRegion).toBe('intl')
+    expect(devState.canSwitchInAuth).toBe(false)
   })
 
   it('优先级 2：仅非打包态允许 env_override 覆盖 region.json，打包态忽略环境变量', () => {
@@ -300,6 +321,7 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
 
     // 打包态：忽略 BUILD_REGION / 操作系统继承 APP_REGION，回落有效 region.json
     _resetCachedInfoForTesting()
+    delete process.env.WORKTREE_NAME
     _setRegionTestHooksForTesting({
       getResourcesDir: () => resourcesDir,
       getTimeZone: () => 'America/Los_Angeles',
@@ -647,5 +669,209 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     expect(loggedOutState.canSwitchInAuth).toBe(false)
     expect(loggedOutState.hasEverLoggedIn).toBe(true)
     expect(isPersistedRegionAccountLinked()).toBe(true)
+  })
+
+  it('Ticket 03: evaluateAppEnvProbeConflict 严格要求有效非 UTC/GMT/Etc 时区 + 相反归属 + 对侧网络可达', () => {
+    // 1. 合法冲突：cn 包 + America/Los_Angeles + intl 可达 -> true
+    expect(
+      evaluateAppEnvProbeConflict('cn', {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'intl',
+        rawTimeZone: 'America/Los_Angeles',
+        suggestedRegion: 'intl',
+        probedAt: Date.now()
+      })
+    ).toBe(true)
+
+    // 1b. 反向合法冲突：intl 包 + Asia/Shanghai + cn 可达 -> true
+    expect(
+      evaluateAppEnvProbeConflict('intl', {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn',
+        probedAt: Date.now()
+      })
+    ).toBe(true)
+
+    // 2. VPN 场景：cn 包 + Asia/Shanghai + 仅 intl 可达 -> false（严禁仅凭网络连通性放开）
+    expect(
+      evaluateAppEnvProbeConflict('cn', {
+        online: true,
+        cnReachable: false,
+        intlReachable: true,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'intl',
+        probedAt: Date.now()
+      })
+    ).toBe(false)
+
+    // 3. UTC / GMT / Etc/* / 空时区 -> 全部 false
+    for (const tz of ['', 'UTC', 'GMT', 'Etc/UTC', 'Etc/GMT+8']) {
+      expect(
+        evaluateAppEnvProbeConflict('cn', {
+          online: true,
+          cnReachable: false,
+          intlReachable: true,
+          timezoneRegion: 'intl',
+          rawTimeZone: tz,
+          suggestedRegion: 'intl',
+          probedAt: Date.now()
+        })
+      ).toBe(false)
+    }
+
+    // 4. 对侧网络不可达（离线/受限）-> false
+    expect(
+      evaluateAppEnvProbeConflict('cn', {
+        online: true,
+        cnReachable: true,
+        intlReachable: false,
+        timezoneRegion: 'intl',
+        rawTimeZone: 'America/New_York',
+        suggestedRegion: 'cn',
+        probedAt: Date.now()
+      })
+    ).toBe(false)
+  })
+
+  it('Ticket 03: app_env_file 冲突放开未激活态切区、锁定已激活态，并支持单调 probeSeq 与同进程冲突锁存', () => {
+    mockIsPackaged = true
+    fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
+    initWorktreeEnvironment()
+
+    // 初始无探针结果：不放开切区
+    expect(resolveAppRegionState({ activationEstablished: false })).toMatchObject({
+      source: 'app_env_file',
+      activeRegion: 'cn',
+      hasAppEnvProbeConflict: false,
+      canSwitchInAuth: false
+    })
+
+    // 新序号 seq2 先到达（冲突），旧序号 seq1 后到达（无冲突）-> seq1 必须被单调序号丢弃
+    const seq1 = allocateProbeSeq()
+    const seq2 = allocateProbeSeq()
+    setLatestRegionProbeResult(
+      {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'intl',
+        rawTimeZone: 'America/Los_Angeles',
+        suggestedRegion: 'intl',
+        probedAt: Date.now()
+      },
+      seq2
+    )
+    setLatestRegionProbeResult(
+      {
+        online: true,
+        cnReachable: true,
+        intlReachable: false,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn',
+        probedAt: Date.now()
+      },
+      seq1
+    )
+
+    // 未激活态：冲突成立，放开 canSwitchInAuth，允许 setPendingAuthRegion('intl')
+    const conflictState = resolveAppRegionState({ activationEstablished: false })
+    expect(conflictState.hasAppEnvProbeConflict).toBe(true)
+    expect(conflictState.canSwitchInAuth).toBe(true)
+    expect(conflictState.suggestedRegion).toBe('intl')
+    expect(setPendingAuthRegion('intl', { activationEstablished: false })).toEqual({ ok: true })
+
+    // 已激活态：即使存在冲突也必须锁定 canSwitchInAuth=false
+    const activatedState = resolveAppRegionState({ activationEstablished: true })
+    expect(activatedState.canSwitchInAuth).toBe(false)
+
+    // 已登出历史老用户（hasEverLoggedIn=true, isAccountBound=false）：即便存在冲突也必须锁定
+    const loggedOutHistoryState = resolveAppRegionState({
+      hasEverLoggedIn: true,
+      isAccountBound: false
+    })
+    expect(loggedOutHistoryState.activationEstablished).toBe(true)
+    expect(loggedOutHistoryState.hasAppEnvProbeConflict).toBe(false)
+    expect(loggedOutHistoryState.canSwitchInAuth).toBe(false)
+
+    // 后续新序号 seq3 断网失败：同进程冲突锁存保持 hasAppEnvProbeConflict=true 不闪烁回落
+    const seq3 = allocateProbeSeq()
+    setLatestRegionProbeResult(
+      {
+        online: false,
+        cnReachable: false,
+        intlReachable: false,
+        timezoneRegion: 'intl',
+        rawTimeZone: 'America/Los_Angeles',
+        suggestedRegion: 'intl',
+        probedAt: Date.now()
+      },
+      seq3
+    )
+    expect(resolveAppRegionState({ activationEstablished: false }).hasAppEnvProbeConflict).toBe(
+      true
+    )
+    expect(resolveAppRegionState({ activationEstablished: false }).canSwitchInAuth).toBe(true)
+  })
+
+  it('Ticket 03: overrideAppEnv 严格布尔守卫、优先于 app_env.json、原子更新无损保留，且 resolveDefaultLanguageForRegion 正确映射', async () => {
+    expect(resolveDefaultLanguageForRegion('intl')).toBe('en-US')
+    expect(resolveDefaultLanguageForRegion('cn')).toBe('zh-CN')
+
+    mockIsPackaged = true
+    fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'cn' }))
+
+    // 1. 字符串 "true" 严禁视作 overrideAppEnv=true，仍以 app_env.json 为准
+    fs.writeFileSync(
+      path.join(userDataDir, 'region.json'),
+      JSON.stringify({
+        version: 1,
+        region: 'intl',
+        confirmedAt: '2026-12-04T00:00:00.000Z',
+        confirmedBy: 'login',
+        overrideAppEnv: 'true'
+      })
+    )
+    initWorktreeEnvironment()
+    expect(resolveAppRegionState().source).toBe('app_env_file')
+    expect(resolveAppRegionState().activeRegion).toBe('cn')
+
+    // 2. 合法布尔 overrideAppEnv: true 压倒 app_env.json 成为 user_preference
+    fs.writeFileSync(
+      path.join(userDataDir, 'region.json'),
+      JSON.stringify({
+        version: 1,
+        region: 'intl',
+        confirmedAt: '2026-12-04T00:00:00.000Z',
+        confirmedBy: 'login',
+        overrideAppEnv: true
+      })
+    )
+    _resetCachedInfoForTesting()
+    delete process.env.WORKTREE_NAME
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'America/Los_Angeles',
+      getLocale: () => 'en-US'
+    })
+    initWorktreeEnvironment()
+    expect(resolveAppRegionState().source).toBe('user_preference')
+    expect(resolveAppRegionState().activeRegion).toBe('intl')
+
+    // 3. updateRegionPreferenceAtomic 更新 accountLinked 时无损保留 overrideAppEnv: true
+    await updateRegionPreferenceAtomic(
+      current => (current ? { ...current, accountLinked: true } : null),
+      userDataDir
+    )
+    const afterUpdate = readPersistedRegionPreference(userDataDir)
+    expect(afterUpdate?.overrideAppEnv).toBe(true)
+    expect(afterUpdate?.accountLinked).toBe(true)
   })
 })

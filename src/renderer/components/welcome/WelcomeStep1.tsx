@@ -1,13 +1,14 @@
-﻿import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect, useRef } from 'react'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { Card, CardContent } from '@components/ui/card'
 import { Button } from '@components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@components/ui/radio-group'
 import { type LanguageCode } from '@firefly/types'
-import { useSettingsStore } from '@stores/settings-store'
+import { useSettingsStore, useConfigValue } from '@stores/settings-store'
 import i18nScope from '@src/languages'
 import { WelcomeStepLayout } from './WelcomeStepLayout'
-import { SUPPORTED_LANGUAGES, getDefaultLanguage } from '@firefly/shared'
+import { SUPPORTED_LANGUAGES } from '@firefly/shared'
+import { useAppRegion } from '../../lib/app-region'
 
 interface WelcomeStep1Props {
   onNext: () => void
@@ -18,19 +19,53 @@ export function WelcomeStep1({ onNext }: WelcomeStep1Props) {
   // R-20：整店订阅改稳定细粒度 selector（action 引用稳定，不随配置更新重渲染）
   const getConfigValue = useSettingsStore(s => s.getConfigValue)
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
+  const configuredLanguage = useConfigValue<LanguageCode>('DEFAULT_LANGUAGE')
+  const { activeRegion } = useAppRegion()
+  const regionFallbackLanguage: LanguageCode = activeRegion === 'intl' ? 'en-US' : 'zh-CN'
+
+  const userChangedLanguageRef = useRef(false)
+  const syncedFromStoreRef = useRef(Boolean(configuredLanguage))
+
   const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>(
-    () => getConfigValue<LanguageCode>('DEFAULT_LANGUAGE') || getDefaultLanguage()
+    () =>
+      configuredLanguage ||
+      getConfigValue<LanguageCode>('DEFAULT_LANGUAGE') ||
+      regionFallbackLanguage
   )
 
-  // 初始加载时自动将智能选中的默认语言同步给 i18n 试用界面
+  // 初始加载时自动将选中的默认语言同步给 i18n 试用界面
   useEffect(() => {
     if (selectedLanguage && selectedLanguage !== activeLanguage) {
       changeLanguage(selectedLanguage)
     }
   }, [])
 
+  // settingsStore 延迟水合或区域快照就绪时，若用户尚未手动切换语言，同步一次初始选中语种
+  useEffect(() => {
+    if (userChangedLanguageRef.current) return
+    if (configuredLanguage) {
+      if (!syncedFromStoreRef.current) {
+        syncedFromStoreRef.current = true
+        if (configuredLanguage !== selectedLanguage) {
+          setSelectedLanguage(configuredLanguage)
+        }
+        if (configuredLanguage !== activeLanguage) {
+          void changeLanguage(configuredLanguage)
+        }
+      }
+      return
+    }
+    if (!syncedFromStoreRef.current && regionFallbackLanguage !== selectedLanguage) {
+      setSelectedLanguage(regionFallbackLanguage)
+      if (regionFallbackLanguage !== activeLanguage) {
+        void changeLanguage(regionFallbackLanguage)
+      }
+    }
+  }, [activeLanguage, changeLanguage, configuredLanguage, regionFallbackLanguage, selectedLanguage])
+
   const handleLanguageChange = async (value: string) => {
     const newLanguage = value as LanguageCode
+    userChangedLanguageRef.current = true
     setSelectedLanguage(newLanguage)
     // 仅实时切换 UI 试用语言，不提前持久化或创建数据库
     await changeLanguage(newLanguage)

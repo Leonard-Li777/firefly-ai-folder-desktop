@@ -13,7 +13,11 @@ import { app } from 'electron'
 import { logger, LogCategory } from '@firefly/shared'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import { nativeFetch } from '../../utils/native-network'
-import { setSuggestedRegion, type AppRegion } from '../../main/worktree-env'
+import {
+  allocateProbeSeq,
+  setLatestRegionProbeResult,
+  type AppRegion
+} from '../../main/worktree-env'
 
 export interface RegionProbeResult {
   online: boolean
@@ -21,6 +25,7 @@ export interface RegionProbeResult {
   intlReachable: boolean
   timezoneRegion: AppRegion
   suggestedRegion: AppRegion
+  rawTimeZone: string
   probedAt: number
   timeoutOccurred?: boolean
 }
@@ -63,9 +68,7 @@ const CN_MAINLAND_TIMEZONES = new Set<string>([
 /** 港澳台 locale 纠偏集合（修正 Windows 港澳默认中国标准时间 Asia/Shanghai 偏差） */
 const HK_MO_TW_LOCALE_RE = /^zh-(hk|mo|tw)\b/i
 
-const DEFAULT_CN_ENDPOINTS = [
-  'https://download.iocn.cn/firefly-ai-folder/latest.json'
-]
+const DEFAULT_CN_ENDPOINTS = ['https://download.iocn.cn/firefly-ai-folder/latest.json']
 
 const DEFAULT_INTL_ENDPOINTS = ['https://api.github.com']
 
@@ -90,6 +93,7 @@ export function arbitrateRegionProbe(params: {
   cnReachable: boolean
   intlReachable: boolean
   timezoneRegion: AppRegion
+  rawTimeZone?: string
   probedAt: number
   timeoutOccurred: boolean
 }): RegionProbeResult {
@@ -107,6 +111,7 @@ export function arbitrateRegionProbe(params: {
     intlReachable: params.intlReachable,
     timezoneRegion: params.timezoneRegion,
     suggestedRegion,
+    rawTimeZone: params.rawTimeZone ?? '',
     probedAt: params.probedAt,
     timeoutOccurred: params.timeoutOccurred
   }
@@ -122,7 +127,7 @@ function getHeaderCaseInsensitive(res: ProbeResponseLike, name: string): string 
     const target = name.toLowerCase()
     for (const [k, v] of Object.entries(hdrs)) {
       if (k.toLowerCase() === target) {
-        return (Array.isArray(v) ? v[0] ?? '' : String(v ?? '')).trim()
+        return (Array.isArray(v) ? (v[0] ?? '') : String(v ?? '')).trim()
       }
     }
     return ''
@@ -172,15 +177,15 @@ export function isAuthenticEndpointResponse(requestUrl: string, res: ProbeRespon
   const server = getHeaderCaseInsensitive(res, 'server').toLowerCase()
   const hasKnownServiceHeader = Boolean(
     getHeaderCaseInsensitive(res, 'x-github-request-id') ||
-      getHeaderCaseInsensitive(res, 'x-kong-proxy-latency') ||
-      getHeaderCaseInsensitive(res, 'x-kong-upstream-latency') ||
-      getHeaderCaseInsensitive(res, 'cf-ray') ||
-      getHeaderCaseInsensitive(res, 'x-amz-request-id') ||
-      getHeaderCaseInsensitive(res, 'x-oss-request-id') ||
-      server.includes('github') ||
-      server.includes('cloudflare') ||
-      server.includes('kong') ||
-      server.includes('supabase')
+    getHeaderCaseInsensitive(res, 'x-kong-proxy-latency') ||
+    getHeaderCaseInsensitive(res, 'x-kong-upstream-latency') ||
+    getHeaderCaseInsensitive(res, 'cf-ray') ||
+    getHeaderCaseInsensitive(res, 'x-amz-request-id') ||
+    getHeaderCaseInsensitive(res, 'x-oss-request-id') ||
+    server.includes('github') ||
+    server.includes('cloudflare') ||
+    server.includes('kong') ||
+    server.includes('supabase')
   )
 
   const isJsonContent = contentType.includes('application/json')
@@ -355,6 +360,7 @@ export class RegionDetectionService {
   }
 
   private async executeRealProbe(): Promise<RegionProbeResult> {
+    const probeSeq = allocateProbeSeq()
     const nowFn = this.deps.now ?? Date.now
     const timeoutMs = this.deps.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS
     const fetchFn = this.deps.fetchFn ?? defaultFetch
@@ -384,6 +390,7 @@ export class RegionDetectionService {
         cnReachable: cnOutcome.reachable,
         intlReachable: intlOutcome.reachable,
         timezoneRegion,
+        rawTimeZone: tz,
         probedAt,
         // 仅当双侧均未返回且因超时终止时置 timeoutOccurred = true
         timeoutOccurred: cnOutcome.timedOut && intlOutcome.timedOut
@@ -397,8 +404,8 @@ export class RegionDetectionService {
         this.cachedOnlineResult = null
       }
 
-      // 同步只读建议区域至状态机（绝不写 pendingAuthRegion 或确认态）
-      setSuggestedRegion(result.suggestedRegion)
+      // 经单调序号槽回写完整探针快照（同步更新 suggestedRegion 与冲突锁存，绝不写 pendingAuthRegion 或确认态）
+      setLatestRegionProbeResult(result, probeSeq)
 
       logger.info(
         LogCategory.SYSTEM,
@@ -412,12 +419,13 @@ export class RegionDetectionService {
         cnReachable: false,
         intlReachable: false,
         timezoneRegion,
+        rawTimeZone: tz,
         probedAt,
         timeoutOccurred: timedOut
       })
       this.lastProbeResult = fallback
       this.cachedOnlineResult = null
-      setSuggestedRegion(fallback.suggestedRegion)
+      setLatestRegionProbeResult(fallback, probeSeq)
       logger.warn(LogCategory.SYSTEM, '[RegionProbe] 探测异常，降级为离线态:', err)
       return fallback
     } finally {
@@ -480,8 +488,7 @@ export class RegionDetectionService {
       }
       return { reachable: authentic, timedOut: false }
     } catch (err: any) {
-      const abortedByTimeout =
-        isTimedOut() || err?.name === 'AbortError' || signal.aborted
+      const abortedByTimeout = isTimedOut() || err?.name === 'AbortError' || signal.aborted
       logger.debug(
         LogCategory.SYSTEM,
         `[RegionProbe] 探测 ${url} 失败 (timedOut=${abortedByTimeout}): ${err?.message || err}`
