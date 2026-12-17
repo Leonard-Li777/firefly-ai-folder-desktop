@@ -190,6 +190,19 @@ describe('analysis-timeout-policy 分级卸载档位与超时预算策略 (B3 / 
 
       const zero = resolveAnalysisTimeoutBudget('note.txt', 0, undefined, undefined, null, 'cpu')
       expect(zero.cpuCapMs + zero.aiReserveMs).toBe(zero.totalMs)
+
+      const nanBudget = resolveAnalysisTimeoutBudget(
+        'note.txt',
+        Number.NaN,
+        undefined,
+        undefined,
+        null,
+        'partial'
+      )
+      expect(Number.isFinite(nanBudget.totalMs)).toBe(true)
+      expect(Number.isFinite(nanBudget.cpuCapMs)).toBe(true)
+      expect(Number.isFinite(nanBudget.aiReserveMs)).toBe(true)
+      expect(nanBudget.cpuCapMs + nanBudget.aiReserveMs).toBe(nanBudget.totalMs)
     })
   })
 })
