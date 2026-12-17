@@ -364,11 +364,22 @@ export function ensureLlamaIndexServiceBound(
     engineCtxSyncBound = true
     void import('../runtime-services/engine-bridge')
       .then(({ engineBridgeService }) => {
+        const initialSnap = engineBridgeService.getSnapshot?.()
         const initialCtx = engineBridgeService.getRuntimeContextSize?.()
         if (initialCtx) {
-          const initialSnap = engineBridgeService.getSnapshot?.()
           const initialRev = initialSnap?.revision ?? initialSnap?.raw?.revision
           llamaServerService?.setContextSize?.(initialCtx, initialRev)
+        }
+        if (
+          initialSnap &&
+          (initialSnap.raw?.status === 'ready' || initialSnap.raw?.status === 'processing')
+        ) {
+          const initialRev = initialSnap.revision ?? initialSnap.raw?.revision
+          llamaServerService?.setOffloadModeFromRuntimeParams?.(
+            initialSnap.raw?.runtime_params,
+            initialSnap.backend ?? initialSnap.raw?.active_backend ?? initialSnap.raw?.backend,
+            initialRev
+          )
         }
         if (typeof engineBridgeService.subscribe === 'function') {
           engineCtxSyncUnsubscribe?.()
@@ -376,6 +387,12 @@ export function ensureLlamaIndexServiceBound(
             if (!snap) return
             const rev = snap.revision ?? snap.raw?.revision
             llamaServerService?.setContextSize?.(snap.runtimeContextSize, rev)
+            const isServing = snap.raw?.status === 'ready' || snap.raw?.status === 'processing'
+            llamaServerService?.setOffloadModeFromRuntimeParams?.(
+              isServing ? snap.raw?.runtime_params : null,
+              isServing ? (snap.backend ?? snap.raw?.active_backend ?? snap.raw?.backend) : null,
+              rev
+            )
           })
           engineCtxSyncUnsubscribe = typeof unsub === 'function' ? unsub : null
         }

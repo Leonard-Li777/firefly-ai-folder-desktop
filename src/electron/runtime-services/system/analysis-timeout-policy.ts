@@ -2,8 +2,16 @@ import {
   DEFAULT_VIDEO_QUOTA_MAX,
   getFileCategory,
   FileCategory,
-  computeDynamicVideoTimeoutMs
+  computeDynamicVideoTimeoutMs,
+  OFFLOAD_TIMEOUT_MULTIPLIER,
+  deriveOffloadMode,
+  logger,
+  LogCategory,
+  type OffloadMode,
+  type RuntimeOffloadParams
 } from '@firefly/shared'
+
+export type { OffloadMode }
 
 /**
  * 单文件分析超时预算策略
@@ -126,11 +134,62 @@ export function readBaseAnalysisTimeoutMs(): number {
   }
 }
 
+/**
+ * 基于既有 engine-bridge 快照（`raw.runtime_params.n_gpu_layers` 与激活后端）推导当前卸载档位（B3）。
+ * - 显式传入 `snapshot` 时直接据此推导（供单测与调用方确定性注入）；
+ * - 未传时延迟 `require('../engine-bridge')` 读取单例快照，单测或未初始化阶段安全回落 `unknown`（1x 基线）。
+ * - 引擎处于 `stopped` / `error` / `stopping` / `starting` 非就绪态时返回 `unknown`，避免基于陈旧参数误放宽。
+ */
+export function getOffloadMode(
+  snapshot?: {
+    backend?: string | null
+    raw?: {
+      status?: string
+      backend?: string | null
+      active_backend?: string | null
+      runtime_params?: RuntimeOffloadParams | null
+    } | null
+  } | null
+): OffloadMode {
+  let effectiveSnapshot = snapshot
+  if (effectiveSnapshot === undefined) {
+    try {
+      const mod = require('../engine-bridge') as typeof import('../engine-bridge')
+      effectiveSnapshot = mod.engineBridgeService?.getSnapshot?.() ?? null
+    } catch (err) {
+      logger.debug(
+        LogCategory.ANALYSIS_QUEUE,
+        '[analysis-timeout-policy] 读取 engine-bridge 卸载档位失败，回落 unknown 基线',
+        err instanceof Error ? err.message : String(err)
+      )
+      return 'unknown'
+    }
+  }
+
+  if (!effectiveSnapshot) {
+    return 'unknown'
+  }
+
+  const rawStatus = effectiveSnapshot.raw?.status
+  if (rawStatus !== undefined && rawStatus !== 'ready' && rawStatus !== 'processing') {
+    return 'unknown'
+  }
+
+  return deriveOffloadMode(
+    effectiveSnapshot.raw?.runtime_params,
+    effectiveSnapshot.backend ??
+      effectiveSnapshot.raw?.active_backend ??
+      effectiveSnapshot.raw?.backend
+  )
+}
+
 /** 单文件分析的超时预算切分结果 */
 export interface AnalysisTimeoutBudget {
   /** 文件类型 */
   kind: AnalysisFileKind
-  /** 该类型的总额（基数 + 类型增量） */
+  /** 当前生效的本地卸载档位（full / partial / cpu / unknown） */
+  offloadMode: OffloadMode
+  /** 该类型的总额（基数 + 类型增量 + 低速卸载 AI 放宽增量） */
   totalMs: number
   /** CPU 阶段（perceive：基本信息 + ASR + 向量化）上限 */
   cpuCapMs: number
@@ -143,6 +202,11 @@ export interface AnalysisTimeoutBudget {
  *
  * 不变式：`cpuCapMs + aiReserveMs === totalMs`。
  * CPU 段按上限截断 ⇒ `totalMs − 已用 ≥ aiReserveMs` 恒成立，两段之和不超过该类型总额。
+ *
+ * B4 分级放宽策略：
+ * - `full` / `unknown`：AI 保底倍率 1.0x，预算与既有口径完全一致；
+ * - `partial`（半卸载低速）：AI 保底倍率 2.0x，增量加在 `totalMs` 与 `aiReserveMs` 上，不压缩 `cpuCapMs`；
+ * - `cpu`（纯 CPU 推理）：AI 保底倍率 2.5x，同上保持 `cpuCapMs` 不被挤压且恒满足 `cpuCapMs + aiReserveMs === totalMs`。
  */
 export function resolveAnalysisTimeoutBudget(
   filePath?: string | null,
@@ -159,7 +223,11 @@ export function resolveAnalysisTimeoutBudget(
     videoFrameQuotaMax?: number
     videoSoftTokenBudget?: number
     videoAsrDurationSec?: number
-  } | null
+  } | null,
+  /**
+   * 可选显式卸载档位；缺省时经 `getOffloadMode()` 复用 engine-bridge 既有 `runtime_params.n_gpu_layers`。
+   */
+  offloadMode: OffloadMode = getOffloadMode()
 ): AnalysisTimeoutBudget {
   const kind = detectAnalysisFileKind(filePath, isMediaHint, mimeType)
   let totalMs = Math.max(0, baseMs) + KIND_EXTRA_TIMEOUT_MS[kind]
@@ -186,14 +254,19 @@ export function resolveAnalysisTimeoutBudget(
       }
     }
   }
-  const desired = AI_STAGE_RESERVE_MS[kind]
+  const baseDesiredAiMs = AI_STAGE_RESERVE_MS[kind]
+  const multiplier = OFFLOAD_TIMEOUT_MULTIPLIER[offloadMode] ?? 1
+  const desired = Math.round(baseDesiredAiMs * multiplier)
+  const extraAiMs = Math.max(0, desired - baseDesiredAiMs)
+  totalMs += extraAiMs
+
   // 优先满足 AI 保底；预算不够时退到「至少给 CPU 段留 1s」
   const aiReserveMs = Math.max(
     Math.min(MIN_SEGMENT_MS, totalMs),
     Math.min(desired, Math.max(0, totalMs - MIN_SEGMENT_MS))
   )
   const cpuCapMs = Math.max(0, totalMs - aiReserveMs)
-  return { kind, totalMs, cpuCapMs, aiReserveMs }
+  return { kind, offloadMode, totalMs, cpuCapMs, aiReserveMs }
 }
 
 /**

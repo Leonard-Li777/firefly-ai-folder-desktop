@@ -288,6 +288,11 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     const prevCtxSize = this.extractEffectiveCtxSize(this.lastRawStatus)
     const nextCtxSize = this.extractEffectiveCtxSize(data)
     const ctxSizeChanged = nextCtxSize !== prevCtxSize
+    const prevGpuLayers = this.lastRawStatus?.runtime_params?.n_gpu_layers ?? null
+    const nextGpuLayers = data.runtime_params?.n_gpu_layers ?? null
+    const prevBackend = this.lastRawStatus?.active_backend ?? this.lastRawStatus?.backend ?? null
+    const nextBackend = data.active_backend ?? data.backend ?? null
+    const offloadParamsChanged = prevGpuLayers !== nextGpuLayers || prevBackend !== nextBackend
     const wasOffline = this.lastRawStatus === null
 
     this.lastRawStatus = data
@@ -322,6 +327,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
       embSlotChanged ||
       statusChanged ||
       ctxSizeChanged ||
+      offloadParamsChanged ||
       wasOffline
     ) {
       this.broadcastStatus()
