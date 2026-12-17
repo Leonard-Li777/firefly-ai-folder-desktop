@@ -321,6 +321,21 @@ describe('EngineBridgeService 双模式冷却、计数隔离与 I18N 出口消�
     expect(res.error).toBe(oomMsg)
     expect(res.error).not.toContain('[I18N:')
     expect((bridge as any).modelMissingAt.language).toBeNull()
+
+    // 3. 状态流 applyStatus 上报裸 [I18N:...] 也必须经 setLastError 出口消毒，杜绝透传到错误弹窗
+    bridge.applyStatus({
+      status: 'error',
+      last_error: '[I18N:GUARD_STARTUP_EXCEPTION|detail=ExitStatus(ExitStatus(1))]'
+    } as any)
+    expect((bridge as any).lastError).not.toContain('[I18N:')
+    expect((bridge as any).lastError).toBeTruthy()
+
+    bridge.applyStatus({
+      status: 'error',
+      last_error: '[I18N:GUARD_RUNTIME_EXIT|detail=exit code 1]'
+    } as any)
+    expect((bridge as any).lastError).not.toContain('[I18N:')
+    expect((bridge as any).lastError).toContain('意外中断')
   })
 
   it('接缝回归: ensureRunning({ mode: "embedding" }) 在宿主 stopped 时不误触发无 mode 语言服务启动', async () => {

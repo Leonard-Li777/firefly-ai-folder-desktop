@@ -218,6 +218,10 @@ export function patchGltfDracoPlugin({ publicDir, outViewerDir }) {
       return {
         optimizeDeps: {
           esbuildOptions: {
+            // 显式注入确定性 define，使 Vite configHash 感知补丁版本并自动失效旧的 .vite/deps 缓存
+            define: {
+              __FF_GLTF_DRACO_PATCH__: '"v1"'
+            },
             plugins: [createEsbuildGltfDracoPlugin()]
           }
         }

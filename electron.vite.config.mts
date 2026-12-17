@@ -6,6 +6,7 @@ import obfuscator from 'vite-plugin-javascript-obfuscator'
 import tailwindcss from '@tailwindcss/vite'
 import { cssLogicalRtlPlugin } from './scripts/vite-plugin-css-logical-rtl.mjs'
 import { patchOcctCspPlugin } from './scripts/vite-plugin-patch-occt-csp.mjs'
+import { patchLibredwgCspPlugin } from './scripts/vite-plugin-patch-libredwg-csp.mjs'
 import { patchGltfDracoPlugin } from './scripts/vite-plugin-patch-gltf-draco.mjs'
 import path from 'path'
 import fs from 'fs'
@@ -1310,6 +1311,10 @@ export default defineConfig(({ command, mode }) => {
           }
         },
         patchOcctCspPlugin({
+          publicDir: path.resolve(__dirname, 'public'),
+          outViewerDir: path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
+        }),
+        patchLibredwgCspPlugin({
           publicDir: path.resolve(__dirname, 'public'),
           outViewerDir: path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
         }),
