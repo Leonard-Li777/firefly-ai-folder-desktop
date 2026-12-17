@@ -54,7 +54,7 @@ describe('保存虚拟目录按钮持久 Tooltip', () => {
     vi.useRealTimers()
   })
 
-  it('done 阶段展示「满意可以保存为虚拟目录」持久提示，点击按钮后持久化关闭', () => {
+  it('done 阶段展示「满意可以保存为虚拟目录，支持随时导出」持久提示，点击按钮后持久化关闭', () => {
     const onSave = vi.fn()
     render(
       <MemoryRouter initialEntries={['/organize']}>
@@ -91,18 +91,18 @@ describe('保存虚拟目录按钮持久 Tooltip', () => {
       vi.advanceTimersByTime(650)
     })
 
-    expect(screen.getByText('满意可以保存为虚拟目录')).toBeTruthy()
+    expect(screen.getByText('满意可以保存为虚拟目录，支持随时导出')).toBeTruthy()
 
     // 超过 10s 仍持久显示（duration=0）
     act(() => {
       vi.advanceTimersByTime(15000)
     })
-    expect(screen.getByText('满意可以保存为虚拟目录')).toBeTruthy()
+    expect(screen.getByText('满意可以保存为虚拟目录，支持随时导出')).toBeTruthy()
 
     // 点击「保存虚拟目录」按钮后触发保存并持久化关闭提示
     fireEvent.click(screen.getByText('保存虚拟目录'))
     expect(onSave).toHaveBeenCalledTimes(1)
     expect(localStorage.getItem('tooltip_dismissed_organize_save_virtual_dir_hint')).toBe('true')
-    expect(screen.queryByText('满意可以保存为虚拟目录')).toBeNull()
+    expect(screen.queryByText('满意可以保存为虚拟目录，支持随时导出')).toBeNull()
   })
 })
