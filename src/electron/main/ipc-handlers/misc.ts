@@ -4,7 +4,7 @@ import { promises as fsp } from 'fs'
 import * as os from 'os'
 import * as path from 'path'
 import { ipcMain, app, shell, BrowserWindow, nativeImage } from 'electron'
-import { existsAsync, mkdirp, safeUnlink, statOrNull } from '../../infra/fs'
+import { createLimiter, existsAsync, mkdirp, safeUnlink, statOrNull } from '../../infra/fs'
 import { safeClipboard } from '../../utils/safe-clipboard'
 import { resolveAppRegion } from '../worktree-env'
 import { iconExtractorClient } from '../icon-extractor-client'
@@ -47,6 +47,165 @@ import {
 import { getDistributionUpdatePolicy } from '../../runtime-services/system/distribution-channel'
 import { MS_STORE_PDP_URI, MS_STORE_WEB_URL } from '../../../shared/types/update-state'
 import { registerSafeIpcHandler } from './safe-ipc-handler'
+
+export const MAX_ICON_EXTRACT_CONCURRENCY = 4
+const FILE_ICON_CACHE_MAX = 500
+const EXT_ICON_CACHE_MAX = 256
+
+/**
+ * 必须保留完整路径级缓存的扩展名集合（严禁走静态扩展名共享缓存）：
+ * - 可执行/快捷方式/图标/应用包：`.exe`/`.lnk`/`.ico`/`.url`/`.app`
+ * - 常见图片与缩略图格式（文件各自拥有独立内容图标）
+ */
+export const PATH_ONLY_ICON_EXTENSIONS: ReadonlySet<string> = new Set([
+  '.exe',
+  '.lnk',
+  '.ico',
+  '.url',
+  '.app',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.bmp',
+  '.svg',
+  '.tif',
+  '.tiff',
+  '.heic',
+  '.heif',
+  '.avif',
+  '.raw',
+  '.cr2',
+  '.nef',
+  '.arw',
+  '.dng',
+  '.psd',
+  '.ai',
+  '.icns',
+  '.cur'
+])
+
+export type FileIconSize = 'small' | 'normal' | 'large'
+
+export interface FileIconResolverDeps {
+  resolveShortcutTarget: (filePath: string) => Promise<string>
+  extractNativeIcon: (targetPath: string) => Promise<string | null>
+  extractElectronIcon: (targetPath: string, size: FileIconSize) => Promise<string | null>
+  onError?: (filePath: string, error: unknown) => void
+  maxConcurrency?: number
+}
+
+export function resolveFileIconCacheMeta(
+  filePath: string,
+  iconSize: FileIconSize
+): { isExtShared: boolean; cacheKey: string } {
+  const ext = path.extname(filePath).toLowerCase()
+  if (ext && !PATH_ONLY_ICON_EXTENSIONS.has(ext)) {
+    return {
+      isExtShared: true,
+      cacheKey: `${ext}\0${iconSize}`
+    }
+  }
+  return {
+    isExtShared: false,
+    cacheKey: `${filePath}\0${iconSize}`
+  }
+}
+
+function getLru(cache: Map<string, string>, key: string): string | undefined {
+  const value = cache.get(key)
+  if (value === undefined) return undefined
+  cache.delete(key)
+  cache.set(key, value)
+  return value
+}
+
+function setLru(cache: Map<string, string>, key: string, value: string, maxSize: number): void {
+  if (cache.has(key)) {
+    cache.delete(key)
+  }
+  cache.set(key, value)
+  if (cache.size > maxSize) {
+    const firstKey = cache.keys().next().value
+    if (firstKey !== undefined) cache.delete(firstKey)
+  }
+}
+
+/**
+ * Spec T3 `get-file-icon` 解析器（独立可单测工厂）：
+ * - 普通静态扩展名走 `ext\0iconSize` 有界 LRU 共享缓存；
+ * - 特殊/图片/无扩展名走 `path\0iconSize` 完整路径缓存；
+ * - 固定嵌套顺序：外层按缓存键挂 `inFlightIconRequests` 单飞去重（`try/finally` 清理，异常或 `null` 不入缓存）
+ *   → 内层经 `createLimiter(MAX_ICON_EXTRACT_CONCURRENCY)` 限流（默认 4）。
+ */
+export function createFileIconResolver(deps: FileIconResolverDeps) {
+  const fileIconCache = new Map<string, string>()
+  const extIconCache = new Map<string, string>()
+  const inFlightIconRequests = new Map<string, Promise<string | null>>()
+  const limiter = createLimiter(deps.maxConcurrency ?? MAX_ICON_EXTRACT_CONCURRENCY)
+
+  const getFileIcon = async (filePath: string, size?: string): Promise<string | null> => {
+    if (!filePath || typeof filePath !== 'string' || filePath.trim() === '') return null
+    const iconSize: FileIconSize =
+      size === 'small' || size === 'normal' || size === 'large' ? size : 'small'
+
+    const { isExtShared, cacheKey } = resolveFileIconCacheMeta(filePath, iconSize)
+    const targetCache = isExtShared ? extIconCache : fileIconCache
+    const targetMax = isExtShared ? EXT_ICON_CACHE_MAX : FILE_ICON_CACHE_MAX
+
+    const cached = getLru(targetCache, cacheKey)
+    if (cached !== undefined) {
+      return cached
+    }
+
+    const existingInFlight = inFlightIconRequests.get(cacheKey)
+    if (existingInFlight) {
+      return existingInFlight
+    }
+
+    const task = (async (): Promise<string | null> => {
+      try {
+        return await limiter(async () => {
+          const targetPath = filePath.toLowerCase().endsWith('.lnk')
+            ? await deps.resolveShortcutTarget(filePath)
+            : filePath
+          if (!targetPath || targetPath.trim() === '') return null
+
+          let dataUrl = await deps.extractNativeIcon(targetPath)
+          if (!dataUrl) {
+            dataUrl = await deps.extractElectronIcon(targetPath, iconSize)
+          }
+          if (dataUrl) {
+            setLru(targetCache, cacheKey, dataUrl, targetMax)
+          }
+          return dataUrl
+        })
+      } catch (error) {
+        deps.onError?.(filePath, error)
+        return null
+      } finally {
+        inFlightIconRequests.delete(cacheKey)
+      }
+    })()
+
+    inFlightIconRequests.set(cacheKey, task)
+    return task
+  }
+
+  return {
+    getFileIcon,
+    clearCaches: () => {
+      fileIconCache.clear()
+      extIconCache.clear()
+    },
+    getStats: () => ({
+      fileIconCacheSize: fileIconCache.size,
+      extIconCacheSize: extIconCache.size,
+      inFlightSize: inFlightIconRequests.size
+    })
+  }
+}
 
 /**
  * 校验 open-external 允许放行的外部链接：
@@ -397,14 +556,7 @@ export function registerMiscIPCHandlers() {
     path.join(basePath, relativePath)
   )
 
-  // 获取系统/文件关联图标（用于无缩略图时展示），主进程缓存避免重复读取
-  const fileIconCache = new Map<string, string>()
-  const FILE_ICON_CACHE_MAX = 500
-
-  /**
-   * 解析 Windows 快捷方式（.lnk）指向的实际目标路径。
-   * 若解析失败或目标不存在，回退到原始 .lnk 路径。
-   */
+  // 获取系统/文件关联图标（用于无缩略图时展示），采用「静态扩展名共享缓存 + 外层单飞 → 内层限流」
   const resolveShortcutTarget = async (filePath: string): Promise<string> => {
     if (process.platform !== 'win32') return filePath
     try {
@@ -421,64 +573,37 @@ export function registerMiscIPCHandlers() {
     return filePath
   }
 
+  const fileIconResolver = createFileIconResolver({
+    resolveShortcutTarget,
+    extractNativeIcon: async (targetPath: string) => {
+      if (!iconExtractorClient.isSupported()) return null
+      const startedAt = Date.now()
+      const pngBuffer = await iconExtractorClient.extractIcon(targetPath)
+      logger.debug(
+        LogCategory.MAIN,
+        `[IPC] extract-file-icon 提取: ${targetPath} bytes=${pngBuffer?.length ?? 0} 耗时=${Date.now() - startedAt}ms`
+      )
+      if (pngBuffer && pngBuffer.length > 0) {
+        return `data:image/png;base64,${pngBuffer.toString('base64')}`
+      }
+      return null
+    },
+    extractElectronIcon: async (targetPath: string, iconSize: 'small' | 'normal' | 'large') => {
+      const icon = await app.getFileIcon(targetPath, { size: iconSize })
+      if (!icon || icon.isEmpty()) return null
+      return icon.toDataURL()
+    },
+    onError: (filePath: string, error: unknown) => {
+      logger.warn(LogCategory.MAIN, `[IPC] 获取文件图标失败: ${filePath}`, error)
+    }
+  })
+
   ipcMain.handle('get-file-icon', async (event, filePath: string, size?: string) => {
-    // 临时调试日志：定位崩溃与图标请求的相对位置
     logger.debug(
       LogCategory.MAIN,
       `[IPC] get-file-icon 调用: ${filePath} size=${size ?? 'undefined'}`
     )
-    try {
-      // 空路径/非字符串路径直接返回 null，避免空路径传入原生模块（extract-file-icon）
-      // 触发底层野指针或崩溃
-      if (!filePath || typeof filePath !== 'string' || filePath.trim() === '') return null
-      const iconSize = ['small', 'normal', 'large'].includes(size || '')
-        ? (size as 'small' | 'normal' | 'large')
-        : 'small'
-      // .lnk 快捷方式先解析目标路径，取目标文件的专属图标（而非通用的快捷方式图标）
-      const targetPath = filePath.toLowerCase().endsWith('.lnk')
-        ? await resolveShortcutTarget(filePath)
-        : filePath
-      // 防御性校验：解析后的目标路径若仍为空，直接返回，不进入原生模块调用
-      if (!targetPath || targetPath.trim() === '') return null
-      const cacheKey = `${targetPath}:${iconSize}`
-      if (fileIconCache.has(cacheKey)) return fileIconCache.get(cacheKey)
-
-      // Windows 下优先使用 extract-file-icon 提取 256x256 高清 PNG 图标。
-      // 该调用涉及 Windows Shell COM API 且为同步阻塞操作，已下沉到独立子进程执行
-      // （见 icon-extractor-client.ts），避免主进程事件循环被阻塞，并规避
-      // "Must be called on Chrome_UIThread" 线程校验崩溃。
-      // 子进程不可用或提取失败时返回 null，降级为 Electron 原生 app.getFileIcon。
-      let dataUrl: string | null = null
-      if (iconExtractorClient.isSupported()) {
-        const startedAt = Date.now()
-        const pngBuffer = await iconExtractorClient.extractIcon(targetPath)
-        // 调试日志：记录高清提取耗时与结果
-        logger.debug(
-          LogCategory.MAIN,
-          `[IPC] extract-file-icon 提取: ${targetPath} bytes=${pngBuffer?.length ?? 0} 耗时=${Date.now() - startedAt}ms`
-        )
-        if (pngBuffer && pngBuffer.length > 0) {
-          dataUrl = `data:image/png;base64,${pngBuffer.toString('base64')}`
-        }
-      }
-
-      if (!dataUrl) {
-        const icon = await app.getFileIcon(targetPath, { size: iconSize })
-        if (!icon || icon.isEmpty()) return null
-        dataUrl = icon.toDataURL()
-      }
-
-      fileIconCache.set(cacheKey, dataUrl)
-      // 简单 LRU 淘汰：缓存超限时删除最早的一项
-      if (fileIconCache.size > FILE_ICON_CACHE_MAX) {
-        const firstKey = fileIconCache.keys().next().value
-        if (firstKey) fileIconCache.delete(firstKey)
-      }
-      return dataUrl
-    } catch (error) {
-      logger.warn(LogCategory.MAIN, `[IPC] 获取文件图标失败: ${filePath}`, error)
-      return null
-    }
+    return await fileIconResolver.getFileIcon(filePath, size)
   })
 
   ipcMain.handle('reset-file-analysis', async (event, fileId: string) => {

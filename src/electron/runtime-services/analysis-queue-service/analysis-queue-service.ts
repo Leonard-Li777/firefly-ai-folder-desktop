@@ -56,7 +56,12 @@ import { AnalysisWriteDispatcher } from './analysis-write-dispatcher'
 import type { AnalysisOrchestratorWorker } from './analysis-orchestrator-worker'
 import { OmniHttpAdapter } from './omni-http-adapter'
 import type { OrphanWatchdog } from './orphan-watchdog'
-import { flushFtsSync } from './fts-sync-hooks'
+import {
+  cancelScheduledBodyFtsReconcile,
+  flushFtsSync,
+  queueBodyFtsSync,
+  scheduleBodyFtsReconcile
+} from './fts-sync-hooks'
 import {
   WriteSetBatchDispatcher,
   type AnalysisDbWriterProcess,
@@ -167,6 +172,7 @@ export class AnalysisQueueService {
   }
 
   constructor() {
+    this.installBodyFtsHooks()
     // 初始化委托组件
     this.writeDispatcher = new AnalysisWriteDispatcher(
       () => this.queueManager,
@@ -460,6 +466,8 @@ export class AnalysisQueueService {
       await this.queueManager.validateQueueConsistency()
       // 启动时清理残留的 processing 状态，保护崩溃后任务安全恢复 (ISS-25 / ISS-37)
       if (db) {
+        this.installBodyFtsHooks()
+        scheduleBodyFtsReconcile()
         try {
           databaseService.resetDanglingVideoSegmentsOnStartup()
         } catch (error) {
@@ -491,6 +499,23 @@ export class AnalysisQueueService {
       if (!this.isInitialized && this.initializePromise === initPromise) {
         this.initializePromise = undefined
       }
+    }
+  }
+
+  private installBodyFtsHooks(): void {
+    if (typeof (databaseService as any).setBodyFtsDirtyHook === 'function') {
+      ;(databaseService as any).setBodyFtsDirtyHook((fingerprint: string, dbEpoch: number) => {
+        queueBodyFtsSync(fingerprint, dbEpoch)
+      })
+    }
+    if (typeof (databaseService as any).setBeforeCloseHook === 'function') {
+      ;(databaseService as any).setBeforeCloseHook(
+        (ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => {
+          panClusterPrecomputeScheduler.cancelAll()
+          cancelScheduledBodyFtsReconcile()
+          flushFtsSync({ reason: ctx?.reason })
+        }
+      )
     }
   }
 
@@ -1202,6 +1227,7 @@ export class AnalysisQueueService {
   public async dispose(): Promise<void> {
     this.running = false
     this.runningWorkspaceStack = []
+    panClusterPrecomputeScheduler.cancelAll()
     if (this.currentAbortController) {
       this.currentAbortController.abort()
       this.currentAbortController = null

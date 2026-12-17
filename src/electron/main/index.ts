@@ -4,7 +4,12 @@
 // 详见 ./worktree-bootstrap.ts 的说明。
 import { worktreeInfo } from './worktree-bootstrap'
 import { mark, setStartupTimelineLogger, flushIfNeeded } from '@pro/perf/startup-timeline'
-import { startEventLoopDelayMonitor, stopEventLoopDelayMonitor } from '@pro/perf/event-loop-monitor'
+import {
+  startEventLoopDelayMonitor,
+  stopEventLoopDelayMonitor,
+  recordMainThreadOpDuration
+} from '@pro/perf/event-loop-monitor'
+import { setTagSaverSlowOpObserver } from '@firefly/core-engine'
 import {
   startIpcDiagnostics,
   stopIpcDiagnostics,
@@ -960,6 +965,7 @@ app.on('ready', async () => {
     createSplash()
   }
   // IO-03 主进程事件循环延迟监控（dev / FF_EVENT_LOOP_MONITOR=1 canary 默认启用；生产构建门禁关闭）
+  setTagSaverSlowOpObserver(recordMainThreadOpDuration)
   startEventLoopDelayMonitor({
     logger: {
       warn: logSystemWarn

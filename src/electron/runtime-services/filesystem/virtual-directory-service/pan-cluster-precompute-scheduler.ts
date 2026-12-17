@@ -1,5 +1,8 @@
 import type { GetDimensionGroupsOptions } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
+import { recordMainThreadOpDuration } from '@pro/perf/event-loop-monitor'
+import { yieldToEventLoop } from '../../../utils/yield-to-event-loop'
+import { databaseService } from '../../database/database-service'
 import { omniService } from '../../system/omni-service'
 import {
   buildDimensionTreeScopeKey,
@@ -36,9 +39,35 @@ export interface PanClusterPrecomputeOutcome {
 export interface PanClusterPrecomputeSchedulerDeps {
   isOmniReady?: () => boolean
   executePrecompute?: (db: any, opts: GetDimensionGroupsOptions) => Promise<unknown>
+  getDbEpoch?: () => number
+  yieldFn?: () => Promise<void>
 }
 
-const DEFAULT_PRECOMPUTE_DEBOUNCE_MS = 1500
+export const DEFAULT_PRECOMPUTE_DEBOUNCE_MS = 5000
+
+interface QueuedPrecomputeEntry {
+  scheduler: PanClusterPrecomputeScheduler
+  req: PanClusterPrecomputeRequest
+  resolve: (outcome: PanClusterPrecomputeOutcome) => void
+}
+
+/** 模块级跨工作区全局串行门控（并发上限 = 1） */
+let globalPrecomputeActive = false
+/** 模块级按 workspaceId 合并的待执行队列（保留每工作区最新请求，防覆盖丢失） */
+const pendingByWorkspace = new Map<number, QueuedPrecomputeEntry>()
+
+function makeYieldedOutcome(
+  workspaceId: number,
+  reason: string,
+  start: number
+): PanClusterPrecomputeOutcome {
+  return {
+    status: 'yielded',
+    workspaceId,
+    reason,
+    durationMs: Math.round(performance.now() - start)
+  }
+}
 
 /**
  * 泛维度标签聚类后台空闲预计算调度器 (#62)
@@ -58,6 +87,7 @@ export class PanClusterPrecomputeScheduler {
   private readonly pendingTimers = new Map<number, ReturnType<typeof setTimeout>>()
   private readonly inFlightWorkspaces = new Set<number>()
   private readonly deps: PanClusterPrecomputeSchedulerDeps
+  private cancelEpoch = 0
 
   constructor(deps: PanClusterPrecomputeSchedulerDeps = {}) {
     this.deps = deps
@@ -66,6 +96,19 @@ export class PanClusterPrecomputeScheduler {
   private isOmniReady(): boolean {
     if (this.deps.isOmniReady) return this.deps.isOmniReady()
     return typeof omniService?.isReady === 'function' && Boolean(omniService.isReady())
+  }
+
+  private getDbEpoch(): number {
+    if (this.deps.getDbEpoch) return this.deps.getDbEpoch()
+    return typeof databaseService?.getDbEpoch === 'function' ? databaseService.getDbEpoch() : 0
+  }
+
+  private async yieldOnce(): Promise<void> {
+    if (this.deps.yieldFn) {
+      await this.deps.yieldFn()
+      return
+    }
+    await yieldToEventLoop()
   }
 
   private async runPrecompute(db: any, opts: GetDimensionGroupsOptions): Promise<unknown> {
@@ -81,14 +124,33 @@ export class PanClusterPrecomputeScheduler {
     }
   }
 
+  private drainGlobalQueue(): void {
+    if (globalPrecomputeActive) return
+    const nextIter = pendingByWorkspace.entries().next()
+    if (nextIter.done) return
+    const [wsId, entry] = nextIter.value
+    pendingByWorkspace.delete(wsId)
+    void entry.scheduler
+      .runSerializedWorkspacePrecompute(entry.req)
+      .then(entry.resolve)
+      .catch(() => {
+        entry.resolve({
+          status: 'error',
+          workspaceId: entry.req.workspaceId,
+          reason: entry.req.reason,
+          durationMs: 0
+        })
+      })
+  }
+
   /**
-   * 立即执行单工作区泛维度聚类与维度树快照预计算（同步供内部定时回调与单测调用）
+   * 立即执行单工作区泛维度聚类与维度树快照预计算（经模块级跨工作区全局串行门控）
    */
   async executeWorkspacePrecomputeNow(
     req: PanClusterPrecomputeRequest
   ): Promise<PanClusterPrecomputeOutcome> {
     const start = performance.now()
-    const { db, workspaceId, workspacePath, language = 'zh-CN', reason, shouldYield } = req
+    const { db, workspaceId, reason } = req
 
     if (!db || typeof db.prepare !== 'function' || !Number.isFinite(workspaceId)) {
       return {
@@ -96,24 +158,6 @@ export class PanClusterPrecomputeScheduler {
         workspaceId,
         reason,
         durationMs: 0
-      }
-    }
-
-    if (shouldYield?.()) {
-      return {
-        status: 'yielded',
-        workspaceId,
-        reason,
-        durationMs: Math.round(performance.now() - start)
-      }
-    }
-
-    if (!this.isOmniReady()) {
-      return {
-        status: 'skipped_omni_not_ready',
-        workspaceId,
-        reason,
-        durationMs: Math.round(performance.now() - start)
       }
     }
 
@@ -126,8 +170,56 @@ export class PanClusterPrecomputeScheduler {
       }
     }
 
+    if (globalPrecomputeActive) {
+      return new Promise<PanClusterPrecomputeOutcome>(resolve => {
+        const prev = pendingByWorkspace.get(workspaceId)
+        if (prev) {
+          prev.resolve(makeYieldedOutcome(workspaceId, prev.req.reason, start))
+        }
+        pendingByWorkspace.set(workspaceId, { scheduler: this, req, resolve })
+      })
+    }
+
+    return this.runSerializedWorkspacePrecompute(req)
+  }
+
+  private async runSerializedWorkspacePrecompute(
+    req: PanClusterPrecomputeRequest
+  ): Promise<PanClusterPrecomputeOutcome> {
+    const start = performance.now()
+    const { db, workspaceId, workspacePath, language = 'zh-CN', reason, shouldYield } = req
+    const startDbEpoch = this.getDbEpoch()
+    const startCancelEpoch = this.cancelEpoch
+
+    const isStaleOrYielded = (): boolean =>
+      Boolean(shouldYield?.()) ||
+      this.cancelEpoch !== startCancelEpoch ||
+      this.getDbEpoch() !== startDbEpoch
+
+    globalPrecomputeActive = true
     this.inFlightWorkspaces.add(workspaceId)
     try {
+      // 1. 入口让路 + shouldYield / dbEpoch / cancelAll 复检
+      await this.yieldOnce()
+      if (isStaleOrYielded()) {
+        return makeYieldedOutcome(workspaceId, reason, start)
+      }
+
+      if (!this.isOmniReady()) {
+        return {
+          status: 'skipped_omni_not_ready',
+          workspaceId,
+          reason,
+          durationMs: Math.round(performance.now() - start)
+        }
+      }
+
+      // 2. buildDimensionTreeScopeKey 前让路与复检
+      await this.yieldOnce()
+      if (isStaleOrYielded()) {
+        return makeYieldedOutcome(workspaceId, reason, start)
+      }
+
       const showMissing = resolveShowMissingFiles()
       const opts: GetDimensionGroupsOptions = {
         workspaceId,
@@ -139,9 +231,19 @@ export class PanClusterPrecomputeScheduler {
         _isIdleWarmup: true
       } as GetDimensionGroupsOptions
 
+      const scopeStart = performance.now()
       const { scopeKey } = buildDimensionTreeScopeKey(db, opts, showMissing, language)
       const currentRev = getCurrentDimensionTreeRev(db)
+      recordMainThreadOpDuration(
+        'pan_cluster.precompute_scope_check',
+        performance.now() - scopeStart
+      )
+
       const existing = await readDimensionTreeSnapshot(db, scopeKey)
+      // 异步段恢复后复检
+      if (isStaleOrYielded()) {
+        return makeYieldedOutcome(workspaceId, reason, start)
+      }
       if (existing && existing.treeRev === currentRev && existing.sourceQuality === 'omni_full') {
         return {
           status: 'up_to_date',
@@ -151,16 +253,18 @@ export class PanClusterPrecomputeScheduler {
         }
       }
 
-      if (shouldYield?.()) {
-        return {
-          status: 'yielded',
-          workspaceId,
-          reason,
-          durationMs: Math.round(performance.now() - start)
-        }
+      // 3. runPrecompute 前让路与复检
+      await this.yieldOnce()
+      if (isStaleOrYielded()) {
+        return makeYieldedOutcome(workspaceId, reason, start)
       }
 
       await this.runPrecompute(db, opts)
+      // 异步段完成后复检：若期间发生切区（dbEpoch 变化）或 cancelAll，丢弃旧段结果
+      if (this.cancelEpoch !== startCancelEpoch || this.getDbEpoch() !== startDbEpoch) {
+        return makeYieldedOutcome(workspaceId, reason, start)
+      }
+
       const durationMs = Math.round(performance.now() - start)
       logger.info(
         LogCategory.VIRTUAL_DIRECTORY,
@@ -173,6 +277,9 @@ export class PanClusterPrecomputeScheduler {
         durationMs
       }
     } catch (err) {
+      if (this.cancelEpoch !== startCancelEpoch || this.getDbEpoch() !== startDbEpoch) {
+        return makeYieldedOutcome(workspaceId, reason, start)
+      }
       logger.warn(
         LogCategory.VIRTUAL_DIRECTORY,
         `[泛维度后台预计算] 工作区 ${workspaceId} 预计算降级失败 (reason=${reason}):`,
@@ -186,6 +293,8 @@ export class PanClusterPrecomputeScheduler {
       }
     } finally {
       this.inFlightWorkspaces.delete(workspaceId)
+      globalPrecomputeActive = false
+      this.drainGlobalQueue()
     }
   }
 
@@ -229,17 +338,33 @@ export class PanClusterPrecomputeScheduler {
       clearTimeout(timer)
       this.pendingTimers.delete(workspaceId)
     }
+    const queued = pendingByWorkspace.get(workspaceId)
+    if (queued && queued.scheduler === this) {
+      pendingByWorkspace.delete(workspaceId)
+      queued.resolve(makeYieldedOutcome(workspaceId, queued.req.reason, performance.now()))
+    }
   }
 
   cancelAll(): void {
+    this.cancelEpoch += 1
     for (const timer of this.pendingTimers.values()) {
       clearTimeout(timer)
     }
     this.pendingTimers.clear()
+    for (const [wsId, queued] of pendingByWorkspace.entries()) {
+      if (queued.scheduler === this) {
+        pendingByWorkspace.delete(wsId)
+        queued.resolve(makeYieldedOutcome(wsId, queued.req.reason, performance.now()))
+      }
+    }
   }
 
   getPendingCount(): number {
-    return this.pendingTimers.size
+    let queuedCount = 0
+    for (const entry of pendingByWorkspace.values()) {
+      if (entry.scheduler === this) queuedCount += 1
+    }
+    return this.pendingTimers.size + queuedCount
   }
 
   isInFlight(workspaceId: number): boolean {

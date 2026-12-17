@@ -66,6 +66,7 @@ import {
   VisualTaggerStateDao
 } from '.././dao'
 import type { AnalysisTaskType } from '.././dao'
+import type { BodyFtsDirtyHook } from '../dao/file-dao/shared'
 import { DeterministicCodeGenerator, configureControlledPreResolver } from '@firefly/core-engine'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { AccessTimeBatchUpdater } from '.././access-time-batch-updater'
@@ -162,6 +163,18 @@ export function scheduleJ10PinyinBackfill(
  * 全部代码自 database-service.ts 原样搬移，仅将跨 mixin 可见成员改为 protected。
  */
 export class DatabaseInitMixin extends DatabaseMigrationMixin {
+  /**
+   * Ticket 02：数据库主连接单调代际号。
+   * 仅在 initialize 建连成功、close 关库或强制重连时自增；quarantine 进出绝不自增。
+   */
+  protected dbEpoch = 0
+  /** Ticket 02：冷正文 FTS 脏指纹回调（由 analysis-queue-service 注入，避免 database-service 反向依赖） */
+  protected bodyFtsDirtyHook: BodyFtsDirtyHook | null = null
+  /** Ticket 02：关库/切区前同步排空钩子（须在 dbEpoch++ 与 _db.close() 之前执行） */
+  protected beforeCloseHook:
+    | ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => void)
+    | null = null
+
   /**
    * 门控早退用只读就绪检查（Spec §2.3）：
    * 未就绪直接返回 false，零文件副作用（严禁触发建库）。
@@ -273,6 +286,7 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         }
 
         this._db = new Database(this.dbPath)
+        this.dbEpoch += 1
         // Spec §2.2 / Ticket 04: 空库（page_count === 0）必须在首次建表与 WAL 模式之前前置 auto_vacuum = INCREMENTAL
         const initialPageCount = Number(this._db.pragma('page_count', { simple: true }) ?? 0)
         if (initialPageCount === 0) {
@@ -289,7 +303,10 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         this.registerIgnoreFunction()
 
         this.workspaceDao = new WorkspaceDao(this._db)
-        this.fileDao = new FileDao(this._db)
+        this.fileDao = new FileDao(this._db, {
+          getDbEpoch: () => this.dbEpoch,
+          getBodyFtsDirtyHook: () => this.bodyFtsDirtyHook
+        })
         this.tagUnitDao = new TagUnitDao(this._db)
         this.queueDao = new QueueDao(this._db)
         this.localWorkflowDao = new LocalWorkflowDao(this._db)

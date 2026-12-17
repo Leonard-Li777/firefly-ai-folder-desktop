@@ -54,6 +54,71 @@ export function dimensionForCode(code: string, viaParentCode?: string | null): s
 
 export const MAX_SEGMENT_ATTEMPTS = 3
 
+/** 冷正文脏指纹通知钩子（Spec §3.2(3)，由队列层注入 DatabaseService，反转依赖） */
+export type BodyFtsDirtyHook = (fingerprint: string, dbEpoch: number) => void
+
+export type StaleWriteReason = 'db_closed' | 'fingerprint_drifted' | 'cas_exhausted'
+
+/**
+ * 两段式 updateFileAnalysisResult 事务落盘前的结构化陈旧写入错误（Spec §2.2 / §3.2(3)）。
+ * - `db_closed`: 异步预计算期间连接关闭/切区；
+ * - `fingerprint_drifted`: 异步预计算期间物理文件内容变更导致指纹漂移；
+ * - `cas_exhausted`: EXIF BLOB CAS 连续重试耗尽（> 2 次）。
+ */
+export class StaleWriteError extends Error {
+  constructor(
+    public readonly reason: StaleWriteReason,
+    message?: string
+  ) {
+    super(message ?? `Stale write aborted: ${reason}`)
+    this.name = 'StaleWriteError'
+  }
+}
+
+export interface CompressedBodyRow {
+  fileId: number
+  fileFingerprint: string
+  content: Buffer | string | null
+  multimodalContent: Buffer | string | null
+  ocr: Buffer | string | null
+  lrc: Buffer | string | null
+  asr: Buffer | string | null
+}
+
+export interface DecodedBodyFtsEntry {
+  fileId: number
+  fileFingerprint: string
+  content: string
+  multimodalContent: string
+  ocr: string
+  lrc: string
+  asr: string
+}
+
+export interface FtsBatchWriteResult {
+  written: number
+  skipped: number
+  abortedReason?: 'db_closed' | 'epoch_mismatch' | 'quarantined'
+}
+
+export interface FileCrudTestHooks {
+  /** 确定性并发测试闸门：在异步预计算之后、进入短同步事务之前触发 */
+  beforeTx?: (ctx: {
+    pathId: string
+    attempt: number
+    fileFingerprint: string
+  }) => Promise<void> | void
+}
+
+export interface FileDaoRuntimeHooks {
+  /** 动态读取当前 DatabaseService 连接代际 */
+  getDbEpoch?: () => number
+  /** 动态读取冷正文 FTS 脏指纹通知钩子（重连自动继承） */
+  getBodyFtsDirtyHook?: () => BodyFtsDirtyHook | null
+  /** 可选确定性测试闸门（默认不启用，零生产路径开销） */
+  beforeTx?: FileCrudTestHooks['beforeTx']
+}
+
 /** 视频全量分析切片覆盖度统计指标 (FIN-05 / FIN-06) */
 export interface VideoCoverageStats {
   file_id: string

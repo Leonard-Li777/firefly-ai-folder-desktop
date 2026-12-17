@@ -26,6 +26,15 @@ import * as path from 'path'
 
 import { FileDao } from '.././dao'
 import type { AnalysisTaskType } from '.././dao'
+import type {
+  BodyFtsDirtyHook,
+  CompressedBodyRow,
+  DecodedBodyFtsEntry,
+  FtsBatchWriteResult
+} from '../dao/file-dao/shared'
+import { FtsProjectionService } from '../fts-projection'
+import { decompressText } from '../../../utils/text-compressor'
+import { recordMainThreadOpDuration } from '@pro/perf/event-loop-monitor'
 import { AccessTimeBatchUpdater } from '.././access-time-batch-updater'
 import type { IIgnoreRule } from '@firefly/types/settings-types'
 import type { IdleTaskHandle } from '@pro/perf/scheduler'
@@ -249,6 +258,291 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     this.assertNotQuarantined()
     if (this.fileDao) {
       this.fileDao.syncFTSTagsBatch(fingerprints)
+    }
+  }
+
+  // --- Ticket 02: Double-Epoch Cold Body FTS Hooks & Batch Proxies ---
+
+  /** 返回当前主库连接单调代际号（quarantine 进出不自增） */
+  getDbEpoch(): number {
+    return this.dbEpoch
+  }
+
+  /** 返回当前是否处于只读隔离态（供 FTS 异步通道判定回插退避） */
+  isDatabaseQuarantined(): boolean {
+    return this.isQuarantined
+  }
+
+  /** 动态注册冷正文 FTS 脏指纹回调（DatabaseService 建连/重连后通过 getter 自动继承） */
+  setBodyFtsDirtyHook(hook: BodyFtsDirtyHook | null): void {
+    this.bodyFtsDirtyHook = hook
+  }
+
+  /** 注册关库/切区前同步排空钩子（在 dbEpoch++ 与 _db.close() 之前执行） */
+  setBeforeCloseHook(
+    hook: ((ctx?: { reason?: 'close' | 'switch' | 'checkpoint' }) => void) | null
+  ): void {
+    this.beforeCloseHook = hook
+  }
+
+  /**
+   * 预查压缩 BLOB 总字节长度（不触发 SQLite 大 BLOB 拷贝），
+   * 供异步 FTS 通道识别 > 2MB 超大单行并拆为单篇独占读。
+   */
+  getCompressedBodySizes(
+    fingerprints: string[],
+    expectedEpoch?: number
+  ): Array<{ fileFingerprint: string; totalBytes: number }> {
+    if (!this._db || fingerprints.length === 0) return []
+    if (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch) return []
+    const placeholders = fingerprints.map(() => '?').join(',')
+    const rows = this._db
+      .prepare(
+        `SELECT file_fingerprint AS fileFingerprint,
+                COALESCE(LENGTH(content), 0)
+              + COALESCE(LENGTH(multimodal_content), 0)
+              + COALESCE(LENGTH(ocr), 0)
+              + COALESCE(LENGTH(lrc), 0)
+              + COALESCE(LENGTH(asr), 0) AS totalBytes
+         FROM file_contents
+         WHERE file_fingerprint IN (${placeholders})`
+      )
+      .all(...fingerprints) as Array<{ fileFingerprint: string; totalBytes: number }>
+    return rows
+  }
+
+  /**
+   * 读取一批文件的压缩正文 BLOB（零主线程同步解压），供异步 FTS 通道在事务外解压采样。
+   */
+  readCompressedBodyRows(fingerprints: string[], expectedEpoch?: number): CompressedBodyRow[] {
+    if (!this._db || fingerprints.length === 0) return []
+    if (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch) return []
+    const placeholders = fingerprints.map(() => '?').join(',')
+    return this._db
+      .prepare(
+        `SELECT f.id AS fileId,
+                f.file_fingerprint AS fileFingerprint,
+                fc.content AS content,
+                fc.multimodal_content AS multimodalContent,
+                fc.ocr AS ocr,
+                fc.lrc AS lrc,
+                fc.asr AS asr
+         FROM files f
+         LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
+         WHERE f.file_fingerprint IN (${placeholders})`
+      )
+      .all(...fingerprints) as CompressedBodyRow[]
+  }
+
+  /**
+   * 短事务写入已解压采样的冷正文 FTS 批次。
+   * 写前复检 quarantine / 连接存活 / dbEpoch；事务内逐行复检 files 存在性，严禁复活已删文件。
+   */
+  syncBodyFtsBatch(entries: DecodedBodyFtsEntry[], expectedEpoch?: number): FtsBatchWriteResult {
+    if (this.isQuarantined) {
+      return { written: 0, skipped: entries.length, abortedReason: 'quarantined' }
+    }
+    if (!this._db) {
+      return { written: 0, skipped: entries.length, abortedReason: 'db_closed' }
+    }
+    if (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch) {
+      return { written: 0, skipped: entries.length, abortedReason: 'epoch_mismatch' }
+    }
+    if (entries.length === 0) {
+      return { written: 0, skipped: 0 }
+    }
+
+    const db = this._db
+    const projection = new FtsProjectionService(db)
+    const checkExistsStmt = db.prepare('SELECT id FROM files WHERE file_fingerprint = ?')
+    let written = 0
+    let skipped = 0
+
+    const txStart = performance.now()
+    const runTx = db.transaction(() => {
+      if (this.isQuarantined) {
+        return 'quarantined' as const
+      }
+      if (this._db !== db || (expectedEpoch !== undefined && this.dbEpoch !== expectedEpoch)) {
+        return 'epoch_mismatch' as const
+      }
+      for (const entry of entries) {
+        const current = checkExistsStmt.get(entry.fileFingerprint) as { id: number } | undefined
+        if (!current) {
+          skipped += 1
+          continue
+        }
+        projection.syncBodyFts(current.id, {
+          fileFingerprint: entry.fileFingerprint,
+          content: entry.content,
+          multimodalContent: entry.multimodalContent,
+          ocr: entry.ocr,
+          lrc: entry.lrc,
+          asr: entry.asr
+        })
+        written += 1
+      }
+      return undefined
+    })
+
+    const abortedReason = runTx()
+    recordMainThreadOpDuration('fts_sync.body_tx', performance.now() - txStart)
+    if (abortedReason) {
+      return { written: 0, skipped: entries.length, abortedReason }
+    }
+    return { written, skipped }
+  }
+
+  /**
+   * 关库 / 切区有界同步排空（使用当前旧连接，绝不等待异步 Promise）。
+   * 逐条同步读取压缩 BLOB → 同步解压 → 写入 files_body_fts；超出 budgetMs 时截断返回剩余指纹。
+   */
+  syncBodyFtsSyncByFingerprints(
+    fingerprints: string[],
+    budgetMs: number
+  ): { processed: string[]; remaining: string[]; failed: string[] } {
+    if (fingerprints.length === 0) {
+      return { processed: [], remaining: [], failed: [] }
+    }
+    if (this.isQuarantined) {
+      return { processed: [], remaining: [...fingerprints], failed: [] }
+    }
+    if (!this._db) {
+      return { processed: [], remaining: [...fingerprints], failed: [] }
+    }
+
+    const db = this._db
+    const projection = new FtsProjectionService(db)
+    const selectStmt = db.prepare(
+      `SELECT f.id AS fileId,
+              f.file_fingerprint AS fileFingerprint,
+              fc.content AS content,
+              fc.multimodal_content AS multimodalContent,
+              fc.ocr AS ocr,
+              fc.lrc AS lrc,
+              fc.asr AS asr
+       FROM files f
+       LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
+       WHERE f.file_fingerprint = ?`
+    )
+
+    const processed: string[] = []
+    const failed: string[] = []
+    const remaining: string[] = []
+    const start = performance.now()
+
+    for (let i = 0; i < fingerprints.length; i++) {
+      if (budgetMs <= 0 || (i > 0 && performance.now() - start >= budgetMs)) {
+        for (let j = i; j < fingerprints.length; j++) {
+          remaining.push(fingerprints[j])
+        }
+        break
+      }
+      const fp = fingerprints[i]
+      try {
+        const row = selectStmt.get(fp) as CompressedBodyRow | undefined
+        if (!row) {
+          processed.push(fp)
+          continue
+        }
+        const content = decompressText(row.content as any) ?? ''
+        const multimodalContent = decompressText(row.multimodalContent as any) ?? ''
+        const ocr = decompressText(row.ocr as any) ?? ''
+        const lrc = decompressText(row.lrc as any) ?? ''
+        const asr = decompressText(row.asr as any) ?? ''
+        db.transaction(() => {
+          projection.syncBodyFts(row.fileId, {
+            fileFingerprint: row.fileFingerprint,
+            content,
+            multimodalContent,
+            ocr,
+            lrc,
+            asr
+          })
+        })()
+        processed.push(fp)
+      } catch (err) {
+        logger.warn(LogCategory.DATABASE_SERVICE, '[BodyFtsSync] 同步排空单行失败，记入坏行:', {
+          fingerprint: fp,
+          error: err
+        })
+        failed.push(fp)
+      }
+    }
+
+    recordMainThreadOpDuration('fts_sync.body_sync_drain', performance.now() - start)
+    return { processed, remaining, failed }
+  }
+
+  /** 记录最近一次冷正文 FTS 清空落盘时间（复用既有 system_config，零 Schema 变更） */
+  recordBodyFtsCleanFlushAt(isoTimestamp: string = new Date().toISOString()): void {
+    if (!this._db || this.isQuarantined) return
+    try {
+      this._db
+        .prepare('INSERT OR REPLACE INTO system_config (key, value) VALUES (?, ?)')
+        .run('fts_body_last_clean_flush_at', isoTimestamp)
+    } catch (err) {
+      logger.warn(LogCategory.DATABASE_SERVICE, '[BodyFtsSync] 记录 lastCleanFlushAt 失败:', err)
+    }
+  }
+
+  /** 读取最近一次冷正文 FTS 清空落盘时间 */
+  getBodyFtsLastCleanFlushAt(): string | null {
+    if (!this._db) return null
+    try {
+      const row = this._db
+        .prepare('SELECT value FROM system_config WHERE key = ?')
+        .get('fts_body_last_clean_flush_at') as { value?: string } | undefined
+      return typeof row?.value === 'string' && row.value.length > 0 ? row.value : null
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * 轨道 B 增量自愈查询（零全表 BLOB 解压）：
+   * 仅查 (缺失 files_body_fts rowid) ∪ (workspace_files.last_analyzed_at >= lastCleanFlushAt)。
+   */
+  queryBodyFtsReconcileCandidates(lastCleanFlushAtIso?: string | null, limit = 500): string[] {
+    if (!this._db) return []
+    const fallbackIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+    const sinceIso = lastCleanFlushAtIso || this.getBodyFtsLastCleanFlushAt() || fallbackIso
+    try {
+      const hasDocsize = Boolean(
+        this._db
+          .prepare(
+            `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'files_body_fts_docsize'`
+          )
+          .get()
+      )
+      const missingClause = hasDocsize
+        ? `NOT EXISTS (SELECT 1 FROM files_body_fts_docsize d WHERE d.id = f.id)`
+        : `NOT EXISTS (SELECT 1 FROM files_body_fts b WHERE b.rowid = f.id)`
+
+      const rows = this._db
+        .prepare(
+          `SELECT DISTINCT f.file_fingerprint AS fp
+           FROM files f
+           LEFT JOIN file_contents fc ON fc.file_fingerprint = f.file_fingerprint
+           WHERE (
+             (
+               (fc.content IS NOT NULL OR fc.multimodal_content IS NOT NULL OR fc.ocr IS NOT NULL OR fc.lrc IS NOT NULL OR fc.asr IS NOT NULL)
+               AND ${missingClause}
+             )
+             OR EXISTS (
+               SELECT 1 FROM workspace_files wf
+               WHERE wf.file_fingerprint = f.file_fingerprint
+                 AND wf.last_analyzed_at IS NOT NULL
+                 AND wf.last_analyzed_at >= ?
+             )
+           )
+           LIMIT ?`
+        )
+        .all(sinceIso, limit) as Array<{ fp: string }>
+      return rows.map(r => r.fp).filter(Boolean)
+    } catch (err) {
+      logger.warn(LogCategory.DATABASE_SERVICE, '[BodyFtsSync] 轨道 B 增量对账查询失败:', err)
+      return []
     }
   }
 
@@ -681,16 +975,22 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   async isConnected() {
     return this._db !== null
   }
-  async close() {
+  async close(options?: { reason?: 'close' | 'switch' }) {
     this.cancelScheduledFtsBodyBackfill()
     this.idleCheckpointHandle?.cancel()
     this.idleCheckpointHandle = null
+    try {
+      this.beforeCloseHook?.({ reason: options?.reason ?? 'close' })
+    } catch (e) {
+      logger.error(LogCategory.DATABASE_SERVICE, '关闭数据库前执行 FTS 同步排空失败:', e)
+    }
     try {
       AccessTimeBatchUpdater.getInstance().flush()
     } catch (e) {
       logger.error(LogCategory.DATABASE_SERVICE, '关闭数据库前刷新 accessed_at 失败:', e)
     }
     if (this._db) {
+      this.dbEpoch += 1
       ;(this._db as any).close()
       this._db = null
       this.initPromise = null
@@ -724,6 +1024,11 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
    * 并发只读游标未清空时 PASSIVE 立即安全放行，杜绝退出卡死。
    */
   async checkpointBeforeClose(): Promise<void> {
+    try {
+      this.beforeCloseHook?.({ reason: 'checkpoint' })
+    } catch (e) {
+      logger.warn(LogCategory.DATABASE_SERVICE, 'checkpointBeforeClose 前执行 FTS 排空失败:', e)
+    }
     return checkpointBeforeCloseImpl(this.getQueryProxyHost())
   }
 

@@ -34,6 +34,12 @@ export interface SqlitePragmaConfig {
   journal_size_limit?: number
 }
 
+/** Phase 1 保持 1000 基线；仅在 E2E 第二组独立 A/B 实验证实收益后变更 */
+export const WAL_AUTOCHECKPOINT_PAGES = 1000
+
+/** WAL 独立 A/B 实验观测告警阈值（页数，非 SQLite 原生截断参数）；实验组超限自动回退 1000 */
+export const WAL_EXPERIMENT_ALERT_PAGES = 8000
+
 /**
  * 标准主库 PRAGMA 套装（单一事实源：database.ts getDatabaseConfig 与
  * AnalysisDbWriterProcess 子进程连接共同引用，严禁两侧各自硬编码）。
@@ -46,9 +52,38 @@ export const DEFAULT_SQLITE_PRAGMAS: SqlitePragmaConfig = {
   temp_store: 'MEMORY',
   foreign_keys: true,
   busy_timeout: 5000,
-  // [Issue 04 Step 5 / R2-8] WAL 自动 checkpoint（1000 页）+ 文件大小上限（64MB），防主库 WAL 无界增长。
-  wal_autocheckpoint: 1000,
+  // [Issue 04 Step 5 / R2-8 & Perf Spec T4] Phase 1 保持 WAL 自动 checkpoint 1000 页基线 + 64MB 上限。
+  wal_autocheckpoint: WAL_AUTOCHECKPOINT_PAGES,
   journal_size_limit: 67108864
+}
+
+/**
+ * WAL 独立 A/B 实验运行时回退护栏：当实验组关闭 autocheckpoint (=0) 且遇长读事务导致
+ * 观测 WAL 页数超过 WAL_EXPERIMENT_ALERT_PAGES (8000) 时，立即恢复为 1000 页基线。
+ */
+export function enforceWalExperimentFallbackIfNeeded(
+  db: Database,
+  observedWalPages: number,
+  experimentEnabled: boolean
+): boolean {
+  if (!experimentEnabled || observedWalPages <= WAL_EXPERIMENT_ALERT_PAGES) {
+    return false
+  }
+  try {
+    db.pragma(`wal_autocheckpoint = ${WAL_AUTOCHECKPOINT_PAGES}`)
+    logger.warn(
+      LogCategory.DATABASE_SERVICE,
+      `[SqliteConnectionSetup] WAL 实验组观测页数 ${observedWalPages} 超过阈值 ${WAL_EXPERIMENT_ALERT_PAGES}，已自动回退 wal_autocheckpoint = ${WAL_AUTOCHECKPOINT_PAGES}`
+    )
+    return true
+  } catch (err) {
+    logger.warn(
+      LogCategory.DATABASE_SERVICE,
+      '[SqliteConnectionSetup] WAL 实验组自动回退失败:',
+      err
+    )
+    return false
+  }
 }
 
 /**

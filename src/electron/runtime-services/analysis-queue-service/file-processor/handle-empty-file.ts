@@ -1,5 +1,7 @@
 import { AnalysisQueueItem } from '@firefly/types'
 import { databaseService } from '../../database/database-service'
+import { StaleWriteError } from '../../database/dao/file-dao'
+import { handleStaleWriteError } from './save-local-cache-result'
 import { queueFtsSync } from '../fts-sync-hooks'
 import { LogCategory, logger, insertTagToDb, normalizeFileExtension } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -68,41 +70,48 @@ export async function handleEmptyFile(item: AnalysisQueueItem, workspaceId: numb
   const wf = db
     .prepare(`SELECT id FROM workspace_files WHERE workspace_id = ? AND path = ?`)
     .get(workspaceId, filePath) as any
-  await databaseService.updateFileAnalysisResult(wf?.id || 0, {
-    contentHash: emptyHash,
-    size: 0,
-    modifiedAt: stats.mtime.toISOString(),
-    accessedAt: stats.atime.toISOString(),
-    smartName: emptySmartName,
-    type: path.extname(filePath).toLowerCase() || 'unknown',
-    description: t('空文件'),
-    content: '',
-    multimodalContent: null,
-    lrc: null,
-    qualityScore: 1,
-    qualityConfidence: 1,
-    qualityReasoning: t('文件大小为0'),
-    qualityCriteria: {},
-    groupingReason: null,
-    groupingConfidence: null,
-    author: null,
-    language: null,
-    metadata: {},
-    thumbnailPath: null,
-    // 空文件无需执行 AI 分析，直接标记完成全部阶段（stage = 4）
-    analysisStats: {
-      analysis_stage: 4,
-      performance: {
-        fresh: {
-          accelerator: 'cpu',
-          durationMs: 0,
-          phases: {}
+  try {
+    await databaseService.updateFileAnalysisResult(wf?.id || 0, {
+      contentHash: emptyHash,
+      size: 0,
+      modifiedAt: stats.mtime.toISOString(),
+      accessedAt: stats.atime.toISOString(),
+      smartName: emptySmartName,
+      type: path.extname(filePath).toLowerCase() || 'unknown',
+      description: t('空文件'),
+      content: '',
+      multimodalContent: null,
+      lrc: null,
+      qualityScore: 1,
+      qualityConfidence: 1,
+      qualityReasoning: t('文件大小为0'),
+      qualityCriteria: {},
+      groupingReason: null,
+      groupingConfidence: null,
+      author: null,
+      language: null,
+      metadata: {},
+      thumbnailPath: null,
+      // 空文件无需执行 AI 分析，直接标记完成全部阶段（stage = 4）
+      analysisStats: {
+        analysis_stage: 4,
+        performance: {
+          fresh: {
+            accelerator: 'cpu',
+            durationMs: 0,
+            phases: {}
+          }
         }
-      }
-    },
-    isHit: false,
-    syncStatus: 0
-  })
+      },
+      isHit: false,
+      syncStatus: 0
+    })
+  } catch (err) {
+    if (err instanceof StaleWriteError) {
+      handleStaleWriteError(err, item)
+    }
+    throw err
+  }
 
   const emptyTagLabel = t('空文件')
   try {

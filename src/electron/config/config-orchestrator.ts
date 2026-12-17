@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import * as fs from 'node:fs'
 import { Conf } from 'electron-conf'
 import { setDisplayLocaleReader } from '../runtime-services/database/database-service/display-locale-seam'
+import { SILENT_INTERNAL_CONFIG_KEYS } from './silent-config-keys'
 import {
   logger,
   LogCategory,
@@ -574,13 +575,59 @@ export class ConfigOrchestrator extends EventEmitter {
   }
 
   /**
+   * 检查嵌套点分路径是否存在于给定对象中（用于 runtimeOverrides 命中校验）
+   */
+  private hasNestedPath(obj: unknown, dotPath: string): boolean {
+    if (!obj || typeof obj !== 'object') return false
+    const segments = dotPath.split('.')
+    let cursor: unknown = obj
+    for (const seg of segments) {
+      if (!cursor || typeof cursor !== 'object' || !(seg in (cursor as Record<string, unknown>))) {
+        return false
+      }
+      cursor = (cursor as Record<string, unknown>)[seg]
+    }
+    return cursor !== undefined
+  }
+
+  /**
+   * 沿嵌套点分路径逐层 Copy-on-Write 浅克隆至叶子节点，绝不就地修改旧快照对象
+   */
+  private setNestedValueCopyOnWrite<T extends Record<string, unknown>>(
+    root: T,
+    dotPath: string,
+    value: unknown
+  ): T {
+    const segments = dotPath.split('.')
+    const cloneLevel = (node: unknown, idx: number): Record<string, unknown> => {
+      const base: Record<string, unknown> =
+        node && typeof node === 'object' && !Array.isArray(node)
+          ? { ...(node as Record<string, unknown>) }
+          : {}
+      const key = segments[idx]
+      if (idx === segments.length - 1) {
+        base[key] = value
+      } else {
+        base[key] = cloneLevel(base[key], idx + 1)
+      }
+      return base
+    }
+    return cloneLevel(root, 0) as T
+  }
+
+  /**
    * 批量更新多个配置项
    */
   async updateValues(
     updates: Partial<Record<ConfigKey, unknown>>,
     options?: UpdateOptions
   ): Promise<void> {
-    const changedKeys: ConfigKey[] = []
+    const pendingEntries: Array<{
+      key: ConfigKey
+      path: string
+      normalized: unknown
+      rendererField?: string | null
+    }> = []
     // 在更新前保存旧值快照，供 flushAndEmitChanges 计算 previousValue
     const previousFlat = new Map(this.cachedFlatValues)
 
@@ -610,29 +657,83 @@ export class ConfigOrchestrator extends EventEmitter {
       const current = this.cachedFlatValues.get(key)
 
       if (!areValuesEqual(current, normalized)) {
-        if (normalized === undefined) {
-          this.unifiedStore.delete(metadata.path)
-        } else {
-          this.unifiedStore.set(metadata.path, normalized as unknown)
-          // 立即覆盖 cachedFlatValues，确保 flushAndEmitChanges 发送的是正确的值
-          // （不能放 flush 后面，因为 flush 内的 rebuildCache 已用 merged 数据发 IPC）
-          this.cachedFlatValues.set(key, normalized as unknown)
-        }
-
-        // 同时更新旧存储以保持兼容性和持久性
-        const rendererField = CONFIG_KEY_TO_RENDERER_FIELD_MAP[key]
-        if (rendererField) {
-          if (normalized === undefined) {
-            this.rendererStore.delete(rendererField as any)
-          } else {
-            this.rendererStore.set(rendererField as any, normalized as any)
-          }
-          this.rendererCache = { ...this.rendererCache, [rendererField]: normalized }
-        }
-
-        changedKeys.push(key)
+        pendingEntries.push({
+          key,
+          path: metadata.path,
+          normalized,
+          rendererField: CONFIG_KEY_TO_RENDERER_FIELD_MAP[key]
+        })
       }
     })
+
+    if (pendingEntries.length === 0) {
+      return
+    }
+
+    // Spec T3 静默直写通道：必须同时满足全部 5 项准入条件，否则回落标准 flushAndEmitChanges
+    const canUseSilentFastPath =
+      this.cachedConfig != null &&
+      this.listenerCount('value-change') === 0 &&
+      pendingEntries.every(
+        entry =>
+          SILENT_INTERNAL_CONFIG_KEYS.has(entry.key) &&
+          !entry.rendererField &&
+          entry.normalized !== undefined &&
+          (this.valueChangeHandlers.get(entry.key)?.size ?? 0) === 0 &&
+          this.listenerCount(`value-change:${entry.key}`) === 0 &&
+          !this.hasNestedPath(this.runtimeOverrides, entry.path)
+      )
+
+    if (canUseSilentFastPath) {
+      // 强制先批量落盘 unifiedStore；落盘抛错时严禁修改 cachedConfig / cachedFlatValues
+      try {
+        for (const entry of pendingEntries) {
+          this.unifiedStore.set(entry.path, entry.normalized as unknown)
+        }
+      } catch (error) {
+        logger.warn(
+          LogCategory.CONFIG,
+          '[ConfigOrchestrator] 静默内部键落盘失败，保持内存缓存不变:',
+          error
+        )
+        throw error
+      }
+
+      let nextConfig = this.cachedConfig as unknown as Record<string, unknown>
+      for (const entry of pendingEntries) {
+        nextConfig = this.setNestedValueCopyOnWrite(nextConfig, entry.path, entry.normalized)
+      }
+      this.cachedConfig = nextConfig as unknown as UnifiedAppConfig
+      for (const entry of pendingEntries) {
+        this.cachedFlatValues.set(entry.key, entry.normalized as unknown)
+      }
+      return
+    }
+
+    const changedKeys: ConfigKey[] = []
+    for (const entry of pendingEntries) {
+      const { key, path: configPath, normalized, rendererField } = entry
+      if (normalized === undefined) {
+        this.unifiedStore.delete(configPath)
+      } else {
+        this.unifiedStore.set(configPath, normalized as unknown)
+        // 立即覆盖 cachedFlatValues，确保 flushAndEmitChanges 发送的是正确的值
+        // （不能放 flush 后面，因为 flush 内的 rebuildCache 已用 merged 数据发 IPC）
+        this.cachedFlatValues.set(key, normalized as unknown)
+      }
+
+      // 同时更新旧存储以保持兼容性和持久性
+      if (rendererField) {
+        if (normalized === undefined) {
+          this.rendererStore.delete(rendererField as any)
+        } else {
+          this.rendererStore.set(rendererField as any, normalized as any)
+        }
+        this.rendererCache = { ...this.rendererCache, [rendererField]: normalized }
+      }
+
+      changedKeys.push(key)
+    }
 
     if (changedKeys.length > 0) {
       await this.flushAndEmitChanges(

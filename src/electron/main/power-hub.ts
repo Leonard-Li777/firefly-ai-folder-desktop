@@ -82,17 +82,9 @@ export function disposePowerEventHub(): void {
   }
 }
 
-/**
- * TM-10 / D-10：已核实 src/renderer 零引用的纯内部持久化键白名单（fail-open：未入表的配置键照常广播）
- */
-export const SILENT_INTERNAL_CONFIG_KEYS: ReadonlySet<string> = new Set([
-  'LAST_RUN_TIME',
-  'LAST_RUN_TIME_HMAC',
-  'LAST_SERVER_CONNECT_TIME',
-  'LAST_SERVER_CONNECT_TIME_HMAC',
-  'CACHE_KEY_DATA',
-  'HAS_EVER_LOGGED_IN'
-])
+import { SILENT_INTERNAL_CONFIG_KEYS } from '../config/silent-config-keys'
+
+export { SILENT_INTERNAL_CONFIG_KEYS }
 
 /** 判定配置变更是否仅涉及静默内部键；若是则跳过 config:change 广播 */
 export function shouldSkipConfigBroadcast(

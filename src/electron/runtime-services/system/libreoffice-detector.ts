@@ -3,7 +3,7 @@ import { promisify } from 'node:util'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import fixPath from 'fix-path'
-import { logger, LogCategory, toShortPathOnWindows } from '@firefly/shared'
+import { logger, LogCategory, toShortPathOnWindowsAsync } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { t } from '@app/languages'
 import { emitRuntimeContextChange } from './workspace-runtime-context-bus'
@@ -172,7 +172,9 @@ export class LibreOfficeDetector {
 
       // 如果找到了路径，且与系统当前配置不一致时才进行保存
       if (libreOfficePath) {
-        libreOfficePath = toShortPathOnWindows(libreOfficePath)
+        libreOfficePath = await toShortPathOnWindowsAsync(libreOfficePath, {
+          pinToToolCache: true
+        })
         const currentConfigValue =
           ConfigOrchestrator.getInstance().getValue<string>('LIBREOFFICE_PATH')
         if (currentConfigValue !== libreOfficePath) {
@@ -230,10 +232,7 @@ export class LibreOfficeDetector {
         const sofficePath = path.join(appPath, 'Contents/MacOS/soffice')
         if (await this.checkFileExists(sofficePath)) {
           // 保存路径到系统设置
-          ConfigOrchestrator.getInstance().updateValue(
-            'LIBREOFFICE_PATH',
-            toShortPathOnWindows(sofficePath)
-          )
+          ConfigOrchestrator.getInstance().updateValue('LIBREOFFICE_PATH', sofficePath)
           logger.debug(
             LogCategory.FILE_PROCESSOR,
             '[LibreOffice检测] 已保存路径到系统设置:',
@@ -262,10 +261,7 @@ export class LibreOfficeDetector {
           const currentConfigValue =
             ConfigOrchestrator.getInstance().getValue<string>('LIBREOFFICE_PATH')
           if (currentConfigValue !== sofficePath) {
-            ConfigOrchestrator.getInstance().updateValue(
-              'LIBREOFFICE_PATH',
-              toShortPathOnWindows(sofficePath)
-            )
+            ConfigOrchestrator.getInstance().updateValue('LIBREOFFICE_PATH', sofficePath)
             logger.debug(
               LogCategory.FILE_PROCESSOR,
               '[LibreOffice检测] 已更新保存路径到系统设置:',
@@ -314,10 +310,7 @@ export class LibreOfficeDetector {
           )
 
           // 保存路径到系统设置
-          ConfigOrchestrator.getInstance().updateValue(
-            'LIBREOFFICE_PATH',
-            toShortPathOnWindows(sofficePath)
-          )
+          ConfigOrchestrator.getInstance().updateValue('LIBREOFFICE_PATH', sofficePath)
           logger.debug(
             LogCategory.FILE_PROCESSOR,
             '[LibreOffice检测] 已保存路径到系统设置:',
@@ -350,10 +343,7 @@ export class LibreOfficeDetector {
               const currentConfigValue =
                 ConfigOrchestrator.getInstance().getValue<string>('LIBREOFFICE_PATH')
               if (currentConfigValue !== libreOfficePath) {
-                ConfigOrchestrator.getInstance().updateValue(
-                  'LIBREOFFICE_PATH',
-                  toShortPathOnWindows(libreOfficePath)
-                )
+                ConfigOrchestrator.getInstance().updateValue('LIBREOFFICE_PATH', libreOfficePath)
                 logger.debug(
                   LogCategory.FILE_PROCESSOR,
                   '[LibreOffice检测] 已更新保存路径到系统设置:',
@@ -392,10 +382,7 @@ export class LibreOfficeDetector {
             const libreOfficePath = whichOutput.trim()
             if (libreOfficePath) {
               // 保存路径到系统设置
-              ConfigOrchestrator.getInstance().updateValue(
-                'LIBREOFFICE_PATH',
-                toShortPathOnWindows(libreOfficePath)
-              )
+              ConfigOrchestrator.getInstance().updateValue('LIBREOFFICE_PATH', libreOfficePath)
               logger.debug(
                 LogCategory.FILE_PROCESSOR,
                 '[LibreOffice检测] 已保存路径到系统设置:',

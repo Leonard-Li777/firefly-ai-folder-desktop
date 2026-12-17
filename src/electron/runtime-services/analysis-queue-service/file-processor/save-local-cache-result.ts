@@ -18,10 +18,92 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { isAnalyzedForMode, resolveEffectiveAnalysisMode } from '../../../config/analysis-mode'
 import { engineBridgeService } from '../../engine-bridge'
 import { databaseService } from '../../database/database-service'
+import { StaleWriteError } from '../../database/dao/file-dao'
 import fs from 'node:fs'
 import path from 'node:path'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import { isBinaryNulPlaceholder } from './quality-scoring-skip-policy'
+
+export const STALE_WRITE_MAX_RETRIES = 3
+
+export interface StaleWriteResolution {
+  action: 'aborted_db_closed' | 'requeued' | 'retry_exhausted'
+  reason: StaleWriteError['reason']
+  retryCount: number
+}
+
+/**
+ * Ticket 02 消费侧 StaleWriteError 统一契约：
+ * - db_closed：静默正常中止（不置 is_analyzed=1、不计失败、不打 error），抛 AbortError 交由外层正常收口；
+ * - fingerprint_drifted / cas_exhausted：受重试上限约束，未超限则归还队列 (pending, 0) 触发重分析，超限则抛回交由终态失败处理。
+ */
+export function handleStaleWriteError(
+  err: StaleWriteError,
+  item: Pick<AnalysisQueueItem, 'id' | 'name'> & { retryCount?: number },
+  onUpdateItemStatus?: (
+    itemId: number,
+    status: 'pending' | 'failed',
+    progress: number,
+    error?: string
+  ) => void
+): never {
+  if (err.reason === 'db_closed') {
+    logger.debug(
+      LogCategory.ANALYSIS_QUEUE,
+      `[StaleWrite] 数据库已关闭，静默中止写入: item=${item.name || item.id}`
+    )
+    const abortErr = new Error(err.message)
+    abortErr.name = 'AbortError'
+    ;(abortErr as any).staleWriteReason = err.reason
+    ;(abortErr as any).staleWriteResolution = {
+      action: 'aborted_db_closed',
+      reason: err.reason,
+      retryCount: item.retryCount ?? 0
+    } satisfies StaleWriteResolution
+    throw abortErr
+  }
+
+  let nextRetryCount = (item.retryCount ?? 0) + 1
+  try {
+    if (typeof (databaseService as any).incrementQueueRetryCount === 'function') {
+      const dbCount = (databaseService as any).incrementQueueRetryCount(item.id)
+      if (typeof dbCount === 'number' && Number.isFinite(dbCount)) {
+        nextRetryCount = dbCount
+      }
+    }
+  } catch (retryErr) {
+    logger.warn(LogCategory.ANALYSIS_QUEUE, '[StaleWrite] 递增队列重试计数失败:', retryErr)
+  }
+
+  if (nextRetryCount <= STALE_WRITE_MAX_RETRIES) {
+    logger.info(
+      LogCategory.ANALYSIS_QUEUE,
+      `[StaleWrite] ${err.reason}，归还队列等待重新分析 (${nextRetryCount}/${STALE_WRITE_MAX_RETRIES}): item=${item.name || item.id}`
+    )
+    onUpdateItemStatus?.(item.id, 'pending', 0)
+    const requeueAbort = new Error(err.message)
+    requeueAbort.name = 'AbortError'
+    ;(requeueAbort as any).staleWriteReason = err.reason
+    ;(requeueAbort as any).staleWriteResolution = {
+      action: 'requeued',
+      reason: err.reason,
+      retryCount: nextRetryCount
+    } satisfies StaleWriteResolution
+    throw requeueAbort
+  }
+
+  logger.warn(
+    LogCategory.ANALYSIS_QUEUE,
+    `[StaleWrite] ${err.reason} 达到重试上限 (${nextRetryCount}/${STALE_WRITE_MAX_RETRIES})，转入失败终态: item=${item.name || item.id}`
+  )
+  onUpdateItemStatus?.(item.id, 'failed', 0, err.message)
+  ;(err as any).staleWriteResolution = {
+    action: 'retry_exhausted',
+    reason: err.reason,
+    retryCount: nextRetryCount
+  } satisfies StaleWriteResolution
+  throw err
+}
 
 /**
  * 将本地分析结果持久化到数据库
@@ -69,7 +151,7 @@ export async function saveLocalAnalysisResult(
     LogCategory.ANALYSIS_QUEUE,
     `[saveLocal] content保存决策: item.name=${item.name} fileType=${fileType} magikaGroup=${magikaCategory ? (typeof magikaCategory === 'string' ? magikaCategory : magikaCategory.group) : 'none'} isReadable=${isReadable} contentLen=${extractedContent?.length ?? 0} cleanedLen=${cleanedContent?.length ?? 0} willSave=${shouldSaveContent}`
   )
-  const stats = fs.statSync(filePath)
+  const stats = await fs.promises.stat(filePath)
 
   // 收集分析统计信息
   const initialStats = await collectAnalysisStats(timer)
@@ -135,6 +217,8 @@ export async function saveLocalAnalysisResult(
   const dirPath = path.dirname(filePath)
   const directoryId = await databaseService.addDirectory(dirPath, currentWorkspaceId)
 
+  // Ticket 02：此处预插入仅建立路径占位行，严禁提前置 is_analyzed = 1；
+  // 真实完成态由下方 updateFileAnalysisResult 事务提交原子落盘，确保 StaleWriteError 绝不遗留伪已完成态。
   db.prepare(
     `
     INSERT INTO workspace_files (
@@ -144,7 +228,6 @@ export async function saveLocalAnalysisResult(
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(workspace_id, path) DO UPDATE SET
       file_fingerprint = excluded.file_fingerprint,
-      is_analyzed = excluded.is_analyzed,
       modified_at = excluded.modified_at,
       accessed_at = ?,
       file_size = CASE WHEN excluded.file_size = 0 THEN workspace_files.file_size ELSE excluded.file_size END,
@@ -159,7 +242,7 @@ export async function saveLocalAnalysisResult(
     new Date(stats.birthtime).toISOString(),
     new Date(stats.mtime).toISOString(),
     new Date(stats.atime).toISOString(),
-    isAnalyzed ? 1 : 0,
+    0,
     stats?.size ?? 0,
     Math.trunc(stats?.mtimeMs ?? Date.now()),
     shouldIgnoreFile(filePath, path.basename(filePath), loadIgnoreRules()) ? 1 : 0,
@@ -174,37 +257,49 @@ export async function saveLocalAnalysisResult(
     throw new Error(t('无法获取文件路径记录'))
   }
 
-  await databaseService.updateFileAnalysisResult(workspaceFile.id, {
-    contentHash: fileFingerprint,
-    size: stats.size,
-    smartName: enhancedSmartName,
-    smartNameSource: smartNameSource ?? null,
-    smartNameTemplateSource: smartNameTemplateSource ?? null,
-    type: fileType,
-    author: processResult.author ?? null,
-    modifiedAt: stats.mtime.toISOString(),
-    accessedAt: stats.atime.toISOString(),
-    category: magikaCategory,
-    content: isReadable ? cleanedContent : null,
-    description: processResult.description || null,
-    multimodalContent: processResult.multimodalContent || null,
-    lrc: processResult.lrc || null,
-    qualityScore: processResult.qualityScore ?? null,
-    qualityConfidence: processResult.qualityConfidence ?? null,
-    qualityReasoning: processResult.qualityReasoning ?? null,
-    qualityCriteria: processResult.qualityCriteria ?? null,
-    clearQuality: processResult?.qualitySkipped === true,
-    groupingReason: groupingReason ?? null,
-    groupingConfidence: groupingConfidence ?? null,
-    thumbnailPath: thumbnailRelativePath || null,
-    metadata: processResult.metadata,
-    rawSmartName: (processResult as any).rawSmartName || null,
-    analysisStats: initialStatsWithBenchmark,
-    // [SLICE-04] 显式传入本次实际生效分析模式，供 isAnalyzedForMode 精确判定，杜绝跨区误标
-    analysisMode: effectiveMode,
-    isHit: false,
-    syncStatus: isBasic ? 4 : 0
-  })
+  try {
+    await databaseService.updateFileAnalysisResult(workspaceFile.id, {
+      contentHash: fileFingerprint,
+      size: stats.size,
+      smartName: enhancedSmartName,
+      smartNameSource: smartNameSource ?? null,
+      smartNameTemplateSource: smartNameTemplateSource ?? null,
+      type: fileType,
+      author: processResult.author ?? null,
+      modifiedAt: stats.mtime.toISOString(),
+      accessedAt: stats.atime.toISOString(),
+      category: magikaCategory,
+      content: isReadable ? cleanedContent : null,
+      description: processResult.description || null,
+      multimodalContent: processResult.multimodalContent || null,
+      lrc: processResult.lrc || null,
+      qualityScore: processResult.qualityScore ?? null,
+      qualityConfidence: processResult.qualityConfidence ?? null,
+      qualityReasoning: processResult.qualityReasoning ?? null,
+      qualityCriteria: processResult.qualityCriteria ?? null,
+      clearQuality: processResult?.qualitySkipped === true,
+      groupingReason: groupingReason ?? null,
+      groupingConfidence: groupingConfidence ?? null,
+      thumbnailPath: thumbnailRelativePath || null,
+      metadata: processResult.metadata,
+      rawSmartName: (processResult as any).rawSmartName || null,
+      analysisStats: initialStatsWithBenchmark,
+      // [SLICE-04] 显式传入本次实际生效分析模式，供 isAnalyzedForMode 精确判定，杜绝跨区误标
+      analysisMode: effectiveMode,
+      isHit: false,
+      syncStatus: isBasic ? 4 : 0
+    })
+  } catch (err) {
+    if (err instanceof StaleWriteError) {
+      handleStaleWriteError(err, item)
+    }
+    throw err
+  }
+
+  // 若 isAnalyzed 为真且 updateFileAnalysisResult 成功提交，确保最终一致（兼容非标模式）
+  if (isAnalyzed) {
+    // updateFileAnalysisResult 事务内已同步维护 is_analyzed，此处仅保留变量语义清晰
+  }
 
   return { workspaceFile, initialStats }
 }
