@@ -126,17 +126,28 @@
     "$id": 38061
   },
   "AI 引擎启动中...": {
-    "en-US": "AI engine starting...",
-    "es-ES": "Motor de IA arrancando...",
-    "ar-EG": "تشغيل محرك الذكاء الاصطناعي...",
-    "pt-PT": "Motor de IA dando partida...",
-    "ru-RU": "Двигатель AI запускается...",
-    "ja-JP": "AIエンジン始動中…",
-    "de-DE": "KI-Engine startet...",
-    "fr-FR": "Le moteur IA démarre...",
+    "en-US": "Starting AI engine...",
+    "es-ES": "Iniciando el motor de IA...",
+    "ar-EG": "جارٍ تشغيل محرك الذكاء الاصطناعي...",
+    "pt-PT": "A iniciar o motor de IA...",
+    "ru-RU": "Запуск ИИ-движка...",
+    "ja-JP": "AIエンジンを起動中...",
+    "de-DE": "KI-Engine wird gestartet...",
+    "fr-FR": "Démarrage du moteur IA...",
     "ko-KR": "AI 엔진 시작 중...",
     "$files": ["src/renderer/App.tsx(68239-68254)"],
-    "$id": 39182
+    "$id": 39182,
+    "$reviewed": {
+      "ar-EG": "4c2faa0a",
+      "de-DE": "c8909570",
+      "en-US": "a16f4ab3",
+      "es-ES": "60ae3048",
+      "fr-FR": "afde1cd8",
+      "ja-JP": "58278317",
+      "ko-KR": "4a4af2c2",
+      "pt-PT": "ebd1c535",
+      "ru-RU": "515aeadc"
+    }
   },
   "应用准备耗时较长": {
     "en-US": "Application preparation is taking longer than expected",
