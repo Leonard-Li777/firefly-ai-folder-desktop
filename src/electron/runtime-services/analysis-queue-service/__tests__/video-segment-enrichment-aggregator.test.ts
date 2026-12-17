@@ -623,6 +623,18 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
     const rootName = nameByCode.get(rootA!) || ''
     const leafName = nameByCode.get(leafC) || '旅行'
 
+    const rootEnName = 'RootCategory'
+    const leafEnName = 'Travel'
+    const helperEnName = 'Food'
+    const insertAlias = db.prepare(
+      `INSERT OR IGNORE INTO tag_aliases (locale, tag_code, lemma, is_canonical) VALUES (?, ?, ?, 1)`
+    )
+    for (const loc of ['en', 'en-US']) {
+      insertAlias.run(loc, rootA!, rootEnName)
+      insertAlias.run(loc, leafC, leafEnName)
+      insertAlias.run(loc, helperTag, helperEnName)
+    }
+
     const fpCross = 'fp_backfill_cross_source_prune'
     db.prepare(
       `INSERT INTO files (
@@ -677,7 +689,9 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
     expect(row.description).toMatch(/^Video scenes include: /)
     expect(row.description).not.toContain('视频画面包含')
     // 跨源合并后经多跳父链补全，祖父 A 已被孙子叶 C 剪除（即使 A 的置信度 0.95 高于 C 的 0.88 且 B 缺席）
+    expect(row.description).not.toContain(rootEnName)
     expect(row.description).not.toContain(rootName)
-    expect(row.raw_smart_name.toLowerCase()).not.toContain(rootName.toLowerCase())
+    expect(row.raw_smart_name).toContain(leafEnName)
+    expect(row.raw_smart_name).not.toContain(rootEnName)
   })
 })
