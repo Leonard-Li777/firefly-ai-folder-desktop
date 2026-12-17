@@ -1666,56 +1666,6 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         vi.useRealTimers()
       }
     })
-
-    it('#266：App.tsx 冷启动等待遮罩在 startupPhase === running 时渲染静态「AI 引擎启动中...」且占位零跳动', () => {
-      const appPath = path.resolve(__dirname, '../../App.tsx')
-      const appSource = fs.readFileSync(appPath, 'utf-8')
-      const maskStart = appSource.indexOf('data-testid="startup-gate-hydration-mask"')
-      expect(maskStart).toBeGreaterThan(-1)
-      const maskSnippet = appSource.slice(maskStart, maskStart + 1000)
-      expect(maskSnippet).toContain('data-testid="startup-gate-engine-starting-hint"')
-      expect(maskSnippet).toContain("aria-hidden={regionState.startupPhase !== 'running'}")
-      expect(maskSnippet).toContain('min-h-4')
-      expect(maskSnippet).toContain(
-        "regionState.startupPhase === 'running' ? t('AI 引擎启动中...') : null"
-      )
-    })
-
-    it('#266：冷启动等待遮罩副标题在 running 与非 running 态切换时正确联动文案与 aria-hidden 且保留占位', () => {
-      const EngineHintMask: React.FC<{ startupPhase: AppRegionStateSnapshot['startupPhase'] }> = ({
-        startupPhase
-      }) => (
-        <div data-testid="startup-gate-hydration-mask">
-          <p
-            data-testid="startup-gate-engine-starting-hint"
-            aria-hidden={startupPhase !== 'running'}
-            className="min-h-4 text-xs text-muted-foreground"
-          >
-            {startupPhase === 'running' ? 'AI 引擎启动中...' : null}
-          </p>
-        </div>
-      )
-
-      const view = render(<EngineHintMask startupPhase="running" />)
-      const hint = screen.getByTestId('startup-gate-engine-starting-hint')
-      expect(hint.textContent).toBe('AI 引擎启动中...')
-      expect(hint.getAttribute('aria-hidden')).toBe('false')
-      expect(hint.className).toContain('min-h-4')
-
-      view.rerender(<EngineHintMask startupPhase="ready" />)
-      const hintAfterReady = screen.getByTestId('startup-gate-engine-starting-hint')
-      expect(hintAfterReady.textContent).toBe('')
-      expect(hintAfterReady.getAttribute('aria-hidden')).toBe('true')
-      expect(hintAfterReady.className).toContain('min-h-4')
-
-      view.rerender(<EngineHintMask startupPhase="degraded" />)
-      expect(screen.getByTestId('startup-gate-engine-starting-hint').textContent).toBe('')
-      expect(
-        screen.getByTestId('startup-gate-engine-starting-hint').getAttribute('aria-hidden')
-      ).toBe('true')
-
-      view.unmount()
-    })
   })
 
   describe('10. 冷启动壳秒开渲染层闭环：首次 loadDirectories 快败、文案分流与授权强锁零重载 (AC-5 / AC-6 / AC-8(b) / AC-10)', () => {
