@@ -342,6 +342,108 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
       expect(mockCreateCode).toHaveBeenCalledWith({ forceRefresh: true })
     })
   })
+
+  it('第 3 步输入无效格式邀请码时在前端拦截并提示，严禁静默降级为跳过激活', async () => {
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    const passcodeInput = await screen.findByTestId('oa-passcode-input')
+    fireEvent.change(passcodeInput, { target: { value: '7394' } })
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    const inviteInput = await screen.findByTestId('cn-invitation-code-input')
+    fireEvent.change(inviteInput, { target: { value: '###无效字符###' } })
+    fireEvent.click(screen.getByTestId('stage3-submit-with-invite-btn'))
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalled()
+    })
+    expect(mockCompleteOaContactBinding).not.toHaveBeenCalled()
+    expect(screen.getByText(/邀请码格式不正确/)).toBeDefined()
+  })
+
+  it('第 3 步提交失败时停留在第 3 步展示错误，用户可改点跳过完成激活', async () => {
+    mockCompleteOaContactBinding
+      .mockResolvedValueOnce({
+        success: false,
+        error_code: 'BIND_FAILED'
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: 'active',
+        seated: true,
+        contact_channel: 'wechat_oa'
+      })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    const passcodeInput = await screen.findByTestId('oa-passcode-input')
+    fireEvent.change(passcodeInput, { target: { value: '7394' } })
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    const inviteInput = await screen.findByTestId('cn-invitation-code-input')
+    fireEvent.change(inviteInput, { target: { value: 'AB3K7MPQ' } })
+    fireEvent.click(screen.getByTestId('stage3-submit-with-invite-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('panel-invite-step')).toBeDefined()
+      expect(mockCompleteOaContactBinding).toHaveBeenCalledTimes(1)
+    })
+
+    // 改点跳过直接激活成功
+    fireEvent.click(screen.getByTestId('stage3-skip-invite-btn'))
+    await waitFor(() => {
+      expect(mockCompleteOaContactBinding).toHaveBeenCalledTimes(2)
+      expect(mockCompleteOaContactBinding).toHaveBeenLastCalledWith({
+        invitationCode: undefined
+      })
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
+  })
+
+  it('第 3 步提交在途时禁用双按钮与返回按钮，防并发重复提交且仅触发方展示 loading', async () => {
+    let resolveBind: ((v: any) => void) | null = null
+    mockCompleteOaContactBinding.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveBind = resolve
+        })
+    )
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    const passcodeInput = await screen.findByTestId('oa-passcode-input')
+    fireEvent.change(passcodeInput, { target: { value: '7394' } })
+    fireEvent.click(screen.getByTestId('stage2-submit-btn'))
+
+    const inviteInput = await screen.findByTestId('cn-invitation-code-input')
+    fireEvent.change(inviteInput, { target: { value: 'AB3K7MPQ' } })
+
+    const submitBtn = screen.getByTestId('stage3-submit-with-invite-btn') as HTMLButtonElement
+    const skipBtn = screen.getByTestId('stage3-skip-invite-btn') as HTMLButtonElement
+    const backBtn = screen.getByTestId('stage3-back-to-oa-btn') as HTMLButtonElement
+
+    fireEvent.click(submitBtn)
+    fireEvent.click(skipBtn)
+
+    await waitFor(() => {
+      expect(submitBtn.disabled).toBe(true)
+      expect(skipBtn.disabled).toBe(true)
+      expect(backBtn.disabled).toBe(true)
+      expect(submitBtn.textContent).toContain('正在激活账号')
+      expect(skipBtn.textContent).toContain('暂无邀请码，跳过并进入软件')
+    })
+    expect(mockCompleteOaContactBinding).toHaveBeenCalledTimes(1)
+
+    resolveBind?.({
+      success: true,
+      status: 'active',
+      seated: true,
+      contact_channel: 'wechat_oa'
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
+  })
 })
 
 describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () => {

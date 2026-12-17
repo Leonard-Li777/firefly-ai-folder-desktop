@@ -200,6 +200,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   const loadBindCode = useCallback(
     async (forceRefresh = false) => {
       const currentRequestId = ++loadRequestIdRef.current
+      isSubmittingRef.current = false
+      setSubmittingAction(null)
       setStep('qr_loading')
       setError(null)
       setOaPasscodeError(false)
@@ -733,7 +735,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                       }`}
                     />
                   )}
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div
+                    className="flex items-center gap-1.5 shrink-0"
+                    aria-current={isCurrent ? 'step' : undefined}
+                  >
                     <span
                       className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${
                         isCompleted
@@ -974,6 +979,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                     onKeyDown={e => {
                       if (
                         e.key === 'Enter' &&
+                        !e.nativeEvent.isComposing &&
                         oaPasscode.trim() &&
                         step !== 'submitting' &&
                         !isRegionSubmitting
@@ -1136,15 +1142,19 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 data-testid="cn-invitation-code-input"
                 placeholder={t('输入好友的 8 位或 16 位邀请码或邀请链接')}
                 value={invitationCode}
-                onChange={e => setInvitationCode(e.target.value)}
+                onChange={e => {
+                  setInvitationCode(e.target.value)
+                  if (inviteFormatError) setInviteFormatError(false)
+                }}
                 onKeyDown={e => {
                   if (
                     e.key === 'Enter' &&
+                    !e.nativeEvent.isComposing &&
                     invitationCode.trim() &&
                     step !== 'submitting' &&
                     !isRegionSubmitting
                   ) {
-                    void submitOaActivation(invitationCode, 'invite_input')
+                    void submitOaActivation(invitationCode, 'invite')
                   }
                 }}
                 disabled={step === 'submitting'}
@@ -1159,11 +1169,11 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               <Button
                 type="button"
                 data-testid="stage3-submit-with-invite-btn"
-                onClick={() => void submitOaActivation(invitationCode, 'invite_input')}
+                onClick={() => void submitOaActivation(invitationCode, 'invite')}
                 disabled={step === 'submitting' || isRegionSubmitting || !invitationCode.trim()}
                 className="w-full h-10 text-xs font-bold"
               >
-                {step === 'submitting' ? (
+                {step === 'submitting' && submittingAction === 'invite' ? (
                   <>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
                     {t('正在激活账号...')}
@@ -1177,11 +1187,18 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 type="button"
                 variant="outline"
                 data-testid="stage3-skip-invite-btn"
-                onClick={() => void submitOaActivation('', 'invite_input')}
+                onClick={() => void submitOaActivation('', 'skip')}
                 disabled={step === 'submitting' || isRegionSubmitting}
                 className="w-full h-9 text-xs font-medium"
               >
-                {t('暂无邀请码，跳过并进入软件')}
+                {step === 'submitting' && submittingAction === 'skip' ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                    {t('正在进入软件...')}
+                  </>
+                ) : (
+                  t('暂无邀请码，跳过并进入软件')
+                )}
               </Button>
             </div>
 
@@ -1194,6 +1211,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 className="text-[11px] text-muted-foreground/80 hover:text-foreground h-7 px-3"
                 onClick={() => {
                   setError(null)
+                  setInviteFormatError(false)
                   setStep('contact_input')
                 }}
                 disabled={step === 'submitting'}
