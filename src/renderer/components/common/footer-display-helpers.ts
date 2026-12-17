@@ -32,11 +32,13 @@ export function getDevBuildLabel(t: (s: string) => string): string {
 }
 
 /**
- * 过滤底层工程术语与英文堆栈串，杜绝将 GGUF / llama-server / ONNX 等技术黑话透传到 Footer
+ * 过滤底层工程术语与英文堆栈串，杜绝将 GGUF / llama-server / ONNX / n_gpu_layers / Step B1 / tok/s / AbortError 等技术黑话透传到 Footer
  */
 export function hasTechnicalJargon(text: string): boolean {
-  return /\b(?:GGUF|llama-server|ONNX\w*|Error|Exception|Errno|ECONN\w*|ETIMEDOUT|panic|stack backtrace)\b/i.test(
-    text
+  return (
+    /\b(?:GGUF|llama-server|ONNX\w*|Error|Exception|Errno|ECONN\w*|ETIMEDOUT|panic|stack backtrace|n_gpu_layers|Step\s*B1|AbortError|REQUEST_TIMEOUT|partial\s+offload|ctx_size)\b/i.test(
+      text
+    ) || /\btok\/s\b/i.test(text)
   )
 }
 

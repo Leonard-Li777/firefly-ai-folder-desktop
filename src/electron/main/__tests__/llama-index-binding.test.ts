@@ -305,7 +305,7 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       status: 'processing',
       current_model: 'qwen3-8b',
       revision: 4,
-      runtime_params: { ctx_size: 8192 }
+      runtime_params: { ctx_size: 8192, n_gpu_layers: -1 }
     })
     expect(bridge.getSnapshot().runtimeContextSize).toBe(8192)
     expect(listener).toHaveBeenCalledTimes(3)
@@ -313,9 +313,19 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       expect.objectContaining({ runtimeContextSize: 8192, revision: 4 })
     )
 
+    // 4b. 同状态/同模型/同 ctx_size 下仅 n_gpu_layers 发生变化（如 Step B1 半卸载回落），必须触发增量广播
+    bridge.applyStatus({
+      status: 'processing',
+      current_model: 'qwen3-8b',
+      revision: 5,
+      runtime_params: { ctx_size: 8192, n_gpu_layers: 12 }
+    })
+    expect(listener).toHaveBeenCalledTimes(4)
+    expect(bridge.getSnapshot().raw?.runtime_params?.n_gpu_layers).toBe(12)
+
     // 5. 过渡态（starting / stopped / error）即使 payload 残留 runtime_params.ctx_size，也必须发布 null
     for (const [idx, transitionStatus] of (['starting', 'stopped', 'error'] as const).entries()) {
-      const rev = 5 + idx
+      const rev = 6 + idx
       bridge.applyStatus({
         status: transitionStatus,
         current_model: 'qwen3-8b',

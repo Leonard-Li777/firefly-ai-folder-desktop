@@ -5,6 +5,7 @@ import {
   parseWorkspaceConfig
 } from '@firefly/types'
 import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import { FooterOffloadHintBadge } from './FooterOffloadHintBadge'
 
 import { MaterialIcon } from '@/renderer/lib/utils'
 import i18nScope from '@app/languages'
@@ -1227,6 +1228,13 @@ export function Footer() {
         ? omniAiServiceInfo
         : effectiveAiServiceInfo
 
+  const showLocalOffloadHint =
+    activeFooterSlot.kind !== 'wemm_overlay' &&
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    !isCpuMode &&
+    Boolean(engineSnapshot?.connected)
+
   // 注：PRD-0043 后"非最佳可用引擎"警告归属引擎应用（firefly-ai-engine）Footer 展示，
   // desktop 不再显示该警告（PRD-0049：BEST_ACCELERATION 记忆服务已清退）。
 
@@ -1297,6 +1305,10 @@ export function Footer() {
                   >
                     {finalAiServiceInfo.text}
                   </button>
+                  <FooterOffloadHintBadge
+                    isLocalMode={showLocalOffloadHint}
+                    engineSnapshot={engineSnapshot}
+                  />
                 </div>
               </div>
             </div>

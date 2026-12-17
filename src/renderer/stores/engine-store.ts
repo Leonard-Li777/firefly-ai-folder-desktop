@@ -62,6 +62,14 @@ export interface EngineBridgeSnapshotUI {
       [key: string]: any
     } | null
     status?: string
+    runtime_params?: {
+      n_gpu_layers?: number
+      threads?: number
+      ctx_size?: number
+      batch_size?: number
+      ubatch_size?: number
+      [key: string]: any
+    } | null
     arbiter?: {
       phase?: 'idle' | 'serving' | 'swapping' | 'cooling_down'
       eta_ms?: number

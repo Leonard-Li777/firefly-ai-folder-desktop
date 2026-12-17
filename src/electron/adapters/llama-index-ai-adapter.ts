@@ -263,6 +263,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
     signal?: AbortSignal
     isSpeedy?: boolean
     disableThinking?: boolean
+    enableThinking?: boolean
     skipJsonParse?: boolean
     /**
      * 频率惩罚（对应 llama.cpp 的 `--repeat-penalty`）。
@@ -542,7 +543,8 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
         signal: request.signal, // 透传中止信号，支持取消请求
         isSpeedy,
         fileFingerprint,
-        disableThinking: request.disableThinking,
+        disableThinking: request.disableThinking || request.enableThinking === false,
+        enableThinking: request.enableThinking,
         // 采样惩罚项原样透传：未传时保持 undefined，交由 service-switch-manager 沿用缺省值（1.1 / 0.3）
         frequency_penalty: request.frequency_penalty,
         presence_penalty: request.presence_penalty

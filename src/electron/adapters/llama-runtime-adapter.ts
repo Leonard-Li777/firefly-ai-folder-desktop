@@ -72,6 +72,7 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
     }>
     signal?: AbortSignal
     disableThinking?: boolean
+    enableThinking?: boolean
     /**
      * 频率惩罚（对应 llama.cpp 的 `--repeat-penalty`）。
      * 缺省不传时由下层沿用既有缺省值 1.1（H2 裁定：只补「可覆盖」能力，不改缺省值）。
@@ -253,7 +254,8 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
           stream: false,
           json_schema: request.json_schema,
           response_format: request.response_format,
-          disableThinking: request.disableThinking
+          disableThinking: request.disableThinking || request.enableThinking === false,
+          enableThinking: request.enableThinking
         },
         request.signal
       )
