@@ -46,6 +46,9 @@ import { BlendPreviewSection } from './FilePreview/BlendPreviewSection'
 import { DesignCoverPreviewSection } from './FilePreview/DesignCoverPreviewSection'
 import { IdmlPreviewSection } from './FilePreview/IdmlPreviewSection'
 import { EpsPreviewSection } from './FilePreview/EpsPreviewSection'
+import { Moc3PreviewSection } from './FilePreview/Moc3PreviewSection'
+import { AtlasPreviewSection } from './FilePreview/AtlasPreviewSection'
+import { LottiePreviewSection } from './FilePreview/LottiePreviewSection'
 
 export { computeMediaMultimodalSideBySide, type ComputeSideBySideParams }
 
@@ -547,6 +550,45 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   if (resolvedExt === 'eps') {
     return (
       <EpsPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (resolvedExt === 'moc3') {
+    return (
+      <Moc3PreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (resolvedExt === 'atlas') {
+    return (
+      <AtlasPreviewSection
+        filePath={filePath}
+        fileName={fileName}
+        isPrivate={isPrivate}
+        multimodalContent={multimodalContent}
+        handleOpenExternal={handleOpenExternal}
+        handleShowInFolder={handleShowInFolder}
+      />
+    )
+  }
+
+  if (resolvedExt === 'lottie') {
+    return (
+      <LottiePreviewSection
         filePath={filePath}
         fileName={fileName}
         isPrivate={isPrivate}

@@ -211,6 +211,16 @@ export function mrCatalogEnsureDefaultSeeds(host: any): void {
           failedRows.map((r: any) => `${r.id}: ${r.error}`).join('; ')
         )
       }
+      // 幂等注册影音深度增强两个独立槽位（不进入 builtin-plugin-catalog.ts 离线总包，但入库 builtin_modules 供插件中心展示与 Tab 6 真值收口）
+      try {
+        const dao: ModularResourceDao | undefined =
+          typeof host.getDao === 'function' ? host.getDao() : undefined
+        if (dao && typeof dao.modules?.registerWeMMMediaEnhanceSlotsSync === 'function') {
+          dao.modules.registerWeMMMediaEnhanceSlotsSync()
+        }
+      } catch (wemmSeedErr) {
+        logger.warn(LogCategory.SYSTEM, '[ModularResource] 注册影音深度增强槽位失败:', wemmSeedErr)
+      }
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[ModularResource] 初始化内置目录种子失败:', err)
     }

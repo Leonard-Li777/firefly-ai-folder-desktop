@@ -33,6 +33,14 @@ export const workspaceApi = {
       reason?: 'invalid_path' | 'not_found' | 'no_cover' | 'error'
       error?: string
     }> => ipcRenderer.invoke('preview:get-design-cover', filePath),
+    saveRendererThumbnail: (
+      filePath: string,
+      dataUrl: string
+    ): Promise<{
+      success: boolean
+      thumbnailPath?: string
+      error?: string
+    }> => ipcRenderer.invoke('preview:save-renderer-thumbnail', filePath, dataUrl),
     getActivePluginPreviewers: (): Promise<PreviewersChangedEvent[]> =>
       ipcRenderer.invoke('preview:get-active-plugin-previewers'),
     onPreviewersChanged: (callback: (event: PreviewersChangedEvent) => void): (() => void) => {

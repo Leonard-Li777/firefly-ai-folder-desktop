@@ -4,7 +4,7 @@
  * 获取高清 WebP 代表图；无内嵌预览时提供友好降级与外部默认应用打开入口。
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
@@ -12,7 +12,12 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
 import { extractCdrThumbnailFromBuffer } from '../../../lib/cdr-thumbnail-extractor'
 import { extractInddXmpMetadata, type InddXmpMetadata } from '../../../lib/indd-xmp-parser'
+import { extractRawEmbeddedJpegFromBuffer } from '../../../lib/raw-jpeg-extractor'
+import { decodeKtx2Buffer, type Ktx2DecodeResult } from '../../../lib/ktx2-decoder'
+import { saveDataUrlThumbnail } from '../../../lib/renderer-thumbnail-capture'
 import { formatPreviewFileSize } from './layout-utils'
+
+const CAMERA_RAW_EXTENSIONS = new Set(['RAF', 'CR2', 'CR3', 'DNG', 'ARW', 'NEF', 'RW2', 'ORF'])
 
 export interface DesignCoverPreviewSectionProps {
   filePath: string
@@ -35,6 +40,9 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
 }) => {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
   const [inddMeta, setInddMeta] = useState<InddXmpMetadata | null>(null)
+  const [ktx2Data, setKtx2Data] = useState<Ktx2DecodeResult | null>(null)
+  const [ktx2LayerIdx, setKtx2LayerIdx] = useState(0)
+  const ktx2CanvasRef = useRef<HTMLCanvasElement>(null)
   const [loading, setLoading] = useState(true)
   const [failureReason, setFailureReason] = useState<string | null>(null)
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null)
@@ -47,12 +55,15 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
     setLoading(true)
     setDataUrl(null)
     setInddMeta(null)
+    setKtx2Data(null)
+    setKtx2LayerIdx(0)
     setFailureReason(null)
     setNaturalSize(null)
 
     const tryLocalFallback = async (): Promise<boolean> => {
+      const isCameraRaw = CAMERA_RAW_EXTENSIONS.has(extLabel)
       if (
-        (extLabel !== 'CDR' && extLabel !== 'INDD') ||
+        (extLabel !== 'CDR' && extLabel !== 'INDD' && extLabel !== 'KTX2' && !isCameraRaw) ||
         !window.electronAPI?.utils?.readFileBuffer
       ) {
         return false
@@ -77,6 +88,29 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
           return true
         }
 
+        if (isCameraRaw) {
+          const extracted = extractRawEmbeddedJpegFromBuffer(bytes, extLabel)
+          if (cancelled || !extracted) return false
+          const blob = new Blob([extracted.bytes as unknown as BlobPart], {
+            type: extracted.mimeType
+          })
+          const url = URL.createObjectURL(blob)
+          objectUrlToRevoke = url
+          setDataUrl(url)
+          return true
+        }
+
+        if (extLabel === 'KTX2') {
+          const decoded = await decodeKtx2Buffer(bytes)
+          if (cancelled || !decoded) return false
+          setKtx2Data(decoded)
+          setKtx2LayerIdx(0)
+          if (decoded.layers[0]?.dataUrl) {
+            void saveDataUrlThumbnail(filePath, decoded.layers[0].dataUrl)
+          }
+          return true
+        }
+
         if (extLabel === 'INDD') {
           const meta = extractInddXmpMetadata(bytes)
           if (cancelled || !meta) return false
@@ -88,7 +122,12 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
           return true
         }
         return false
-      } catch {
+      } catch (fallbackErr) {
+        logger.warn(
+          LogCategory.RENDERER,
+          `[DesignCoverPreview] 本地降级解码失败 (${extLabel}):`,
+          fallbackErr
+        )
         return false
       }
     }
@@ -136,6 +175,20 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
     }
   }, [filePath, extLabel])
 
+  useEffect(() => {
+    if (loading) return
+    const canvas = ktx2CanvasRef.current
+    if (!canvas || !ktx2Data) return
+    const layer = ktx2Data.layers[ktx2LayerIdx] || ktx2Data.layers[0]
+    if (!layer || layer.dataUrl) return
+    canvas.width = layer.width
+    canvas.height = layer.height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const imageData = new ImageData(new Uint8ClampedArray(layer.rgba), layer.width, layer.height)
+    ctx.putImageData(imageData, 0, 0)
+  }, [ktx2Data, ktx2LayerIdx, loading])
+
   if (loading) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-muted-foreground">
@@ -180,6 +233,58 @@ export const DesignCoverPreviewSection: React.FC<DesignCoverPreviewSectionProps>
                   {naturalSize.width} × {naturalSize.height}
                 </span>
               )}
+            </div>
+          </div>
+        </div>
+      ) : ktx2Data ? (
+        <div className="w-full max-w-4xl flex flex-col items-center gap-3">
+          <div className="relative w-full flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-muted/30 p-4 overflow-hidden">
+            {ktx2Data.layers[ktx2LayerIdx]?.dataUrl ? (
+              <img
+                src={ktx2Data.layers[ktx2LayerIdx].dataUrl}
+                alt={`${fileName} (Layer ${ktx2LayerIdx + 1})`}
+                className="max-w-full max-h-[66vh] w-auto h-auto object-contain rounded-lg shadow-sm border border-border/40 bg-slate-950/90"
+              />
+            ) : (
+              <canvas
+                ref={ktx2CanvasRef}
+                className="max-w-full max-h-[66vh] w-auto h-auto rounded-lg shadow-sm border border-border/40 bg-slate-950/90"
+              />
+            )}
+            {ktx2Data.layers.length > 1 && (
+              <div className="mt-3 flex items-center gap-2 text-xs">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2.5 rounded-lg"
+                  onClick={() =>
+                    setKtx2LayerIdx(i => (i - 1 + ktx2Data.layers.length) % ktx2Data.layers.length)
+                  }
+                >
+                  <MaterialIcon icon="chevron_left" className="text-sm" />
+                </Button>
+                <span className="font-mono text-muted-foreground px-1">
+                  Layer {ktx2LayerIdx + 1} / {ktx2Data.layers.length}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2.5 rounded-lg"
+                  onClick={() => setKtx2LayerIdx(i => (i + 1) % ktx2Data.layers.length)}
+                >
+                  <MaterialIcon icon="chevron_right" className="text-sm" />
+                </Button>
+              </div>
+            )}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] text-muted-foreground">
+              <span className="px-2 py-0.5 rounded-md bg-background/80 border border-border/60 font-mono font-medium">
+                .KTX2
+              </span>
+              <span className="font-mono">
+                {ktx2Data.width} × {ktx2Data.height}
+              </span>
+              <span>· {ktx2Data.isUastc ? 'Basis UASTC' : 'Basis ETC1S'}</span>
+              {ktx2Data.layerCount > 1 && <span>· {ktx2Data.layerCount} Layers</span>}
             </div>
           </div>
         </div>

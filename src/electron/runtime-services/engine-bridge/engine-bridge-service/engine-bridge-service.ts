@@ -28,7 +28,7 @@ import type {
 } from './types'
 import type { RuntimeSlotFooterPayload } from './wemm-footer-projection'
 
-import { EngineBridgeLifecycleMixin } from './engine-bridge-lifecycle'
+import { EngineBridgeLifecycleMixin, sanitizeEngineError } from './engine-bridge-lifecycle'
 
 /** 主动停机意图纪元抑制上限（ms）：覆盖 >5s 慢杀/延迟退出，同时防止 kill 失败进程长期存活后真实崩溃被永久抑制 */
 const INTENT_STOP_SUPPRESS_MAX_MS = 60_000
@@ -525,22 +525,22 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
 
   /**
    * 写入最近一次错误信息并同步缓存归一化错误码（避免 getSnapshot 热路径重复正则与日志）
+   * 同步在此处执行 `[I18N:...]` 出口消毒，防止状态流/探活上报的原始受控令牌穿透至桌面端错误弹窗。
    */
   protected setLastError(err: string | null): void {
-    const normalizedText = typeof err === 'string' && err.trim() ? err.trim() : null
-    if (
-      normalizedText === this.lastError &&
-      (normalizedText === null || this.lastErrorCode !== null)
-    ) {
+    const rawText = typeof err === 'string' && err.trim() ? err.trim() : null
+    const displayText =
+      rawText && rawText.includes('[I18N:') ? sanitizeEngineError(rawText) : rawText
+    if (displayText === this.lastError && (displayText === null || this.lastErrorCode !== null)) {
       return
     }
-    this.lastError = normalizedText
-    if (!normalizedText) {
+    this.lastError = displayText
+    if (!rawText) {
       this.lastErrorCode = null
       return
     }
     try {
-      const normalized = ErrorNormalizer.normalize(normalizedText, undefined, 'engine')
+      const normalized = ErrorNormalizer.normalize(rawText, undefined, 'engine')
       this.lastErrorCode = normalized.code ? String(normalized.code) : null
     } catch {
       this.lastErrorCode = null

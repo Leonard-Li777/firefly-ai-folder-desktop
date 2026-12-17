@@ -50,6 +50,8 @@ import {
   readVerifiedSidecar,
   writeVerifiedSidecarAtomic,
   DEFAULT_WEMM_LATEST_URL,
+  DEFAULT_WEMM_LATEST_FALLBACK_URL,
+  buildGithubReleaseRuntimeFallbackUrl,
   WEMM_MODEL_DOWNLOAD_BLOCK_SIZE,
   WEMM_UNINSTALL_FREE_WAIT_TIMEOUT_MS,
   WEMM_UNINSTALL_FREE_POLL_INTERVAL_MS,
@@ -85,9 +87,10 @@ export * from './av-enhance-setup-lock'
 export async function defaultFetchJsonSafe<T>(
   url: string,
   signal?: AbortSignal,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  options?: { allowDevLoopback?: boolean }
 ): Promise<{ ok: boolean; status: number; data?: T; rawText?: string }> {
-  const initialCheck = validateHttpsUrlNoSsrf(url)
+  const initialCheck = validateHttpsUrlNoSsrf(url, options)
   if (!initialCheck.ok || !initialCheck.url) {
     return { ok: false, status: 0 }
   }
@@ -116,7 +119,7 @@ export async function defaultFetchJsonSafe<T>(
         } catch {
           return { ok: false, status: 0 }
         }
-        const nextCheck = validateHttpsUrlNoSsrf(resolvedNext)
+        const nextCheck = validateHttpsUrlNoSsrf(resolvedNext, options)
         if (!nextCheck.ok || !nextCheck.url) {
           return { ok: false, status: 0 }
         }
@@ -135,17 +138,80 @@ export async function defaultFetchJsonSafe<T>(
   }
 }
 
+function resolveDevLatestUrlOverride(): string | undefined {
+  const raw = process.env.FIREFLY_WEMM_LATEST_URL?.trim()
+  if (!raw) return undefined
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const electron = require('electron')
+    if (electron?.app?.isPackaged) {
+      return undefined
+    }
+  } catch {}
+  return raw
+}
+
+async function defaultProbeModelSourceOrder(
+  urls: string[],
+  signal?: AbortSignal
+): Promise<string[]> {
+  if (urls.length <= 1) return urls
+  const PROBE_TIMEOUT_MS = 3500
+  const results = await Promise.all(
+    urls.map(async (url, originalIndex) => {
+      const checked = validateHttpsUrlNoSsrf(url)
+      if (!checked.ok) {
+        return { url, originalIndex, ok: false, elapsedMs: Number.POSITIVE_INFINITY }
+      }
+      const start = Date.now()
+      const probeAc = new AbortController()
+      const onParentAbort = () => probeAc.abort()
+      signal?.addEventListener('abort', onParentAbort, { once: true })
+      const timer = setTimeout(() => probeAc.abort(), PROBE_TIMEOUT_MS)
+      try {
+        const res = await fetch(url, {
+          method: 'HEAD',
+          redirect: 'manual',
+          signal: probeAc.signal
+        })
+        const ok = (res.status >= 200 && res.status < 400) || res.status === 405
+        return {
+          url,
+          originalIndex,
+          ok,
+          elapsedMs: ok ? Date.now() - start : Number.POSITIVE_INFINITY
+        }
+      } catch {
+        return { url, originalIndex, ok: false, elapsedMs: Number.POSITIVE_INFINITY }
+      } finally {
+        clearTimeout(timer)
+        signal?.removeEventListener('abort', onParentAbort)
+      }
+    })
+  )
+  return results
+    .sort((a, b) => {
+      if (a.ok !== b.ok) return a.ok ? -1 : 1
+      if (a.elapsedMs !== b.elapsedMs) return a.elapsedMs - b.elapsedMs
+      return a.originalIndex - b.originalIndex
+    })
+    .map(r => r.url)
+}
+
 export class AvEnhanceSetupService {
   private static instance: AvEnhanceSetupService | null = null
 
   private readonly userDataPath: string
   private readonly latestUrl: string
+  private readonly fallbackLatestUrls: string[]
+  private readonly allowDevLoopback: boolean
   private readonly explicitAppRegion?: 'cn' | 'intl'
   private readonly now: () => number
   private readonly engine: AvEnhanceSetupEngineAdapter
   private readonly dao: AvEnhanceSetupDaoAdapter
   private readonly fetchJson: NonNullable<AvEnhanceSetupServiceDeps['fetchJson']>
   private readonly downloadChunked: NonNullable<AvEnhanceSetupServiceDeps['downloadChunked']>
+  private readonly probeModelSourceOrder?: AvEnhanceSetupServiceDeps['probeModelSourceOrder']
   private readonly extractArchive: NonNullable<AvEnhanceSetupServiceDeps['extractArchive']>
   private readonly checkDiskSpaceFn: NonNullable<AvEnhanceSetupServiceDeps['checkDiskSpaceFn']>
   private readonly reconcileIntentsFn: NonNullable<AvEnhanceSetupServiceDeps['reconcileIntentsFn']>
@@ -167,17 +233,26 @@ export class AvEnhanceSetupService {
   private powerResumeUnsubscribe: (() => void) | null = null
 
   constructor(deps?: AvEnhanceSetupServiceDeps) {
+    const devLatestOverride = deps?.latestUrl ? undefined : resolveDevLatestUrlOverride()
     this.userDataPath = deps?.userDataPath ?? resolveDefaultUserDataPath()
-    this.latestUrl = deps?.latestUrl ?? DEFAULT_WEMM_LATEST_URL
+    this.allowDevLoopback = deps?.allowDevLoopback ?? Boolean(devLatestOverride)
+    this.latestUrl = deps?.latestUrl ?? devLatestOverride ?? DEFAULT_WEMM_LATEST_URL
+    this.fallbackLatestUrls =
+      deps?.fallbackLatestUrls ??
+      (deps?.latestUrl || devLatestOverride ? [] : [DEFAULT_WEMM_LATEST_FALLBACK_URL])
     this.explicitAppRegion = deps?.appRegion
     this.now = deps?.now ?? (() => Date.now())
     this.engine = deps?.engine ?? createDefaultEngineAdapter()
     this.dao = deps?.dao ?? createDefaultDaoAdapter()
     this.fetchJson =
       deps?.fetchJson ??
-      (<T>(url: string, signal?: AbortSignal) => defaultFetchJsonSafe<T>(url, signal))
+      (<T>(url: string, signal?: AbortSignal) =>
+        defaultFetchJsonSafe<T>(url, signal, fetch, { allowDevLoopback: this.allowDevLoopback }))
     this.downloadChunked =
       deps?.downloadChunked ?? (opts => fileDownloadService.downloadWithFixedBlocks(opts))
+    this.probeModelSourceOrder =
+      deps?.probeModelSourceOrder ??
+      (deps?.downloadChunked ? undefined : defaultProbeModelSourceOrder)
     this.extractArchive =
       deps?.extractArchive ??
       (async (zipPath, destDir) => {
@@ -225,6 +300,7 @@ export class AvEnhanceSetupService {
         downloadedBytes: 0,
         totalBytes: 0,
         estimatedTotalBytes: moduleId === 'av_embed' ? 1_625_513_024 : 5_322_645_088,
+        speedBytesPerSec: 0,
         installState: this.dao.getInstallStateSync(toDaoModuleId(moduleId)),
         hasPendingDelete: this.dao.hasPendingDeleteSync(toDaoModuleId(moduleId)),
         updatedAtMs: this.now()
@@ -713,7 +789,8 @@ export class AvEnhanceSetupService {
       const reportProgress = (
         phase: 'downloading_runtime' | 'downloading_model',
         fraction: number,
-        downloadedBytes: number
+        downloadedBytes: number,
+        speedBytesPerSec = 0
       ) => {
         const clamped = Math.max(0, Math.min(100, Math.round(fraction * 100)))
         if (clamped > maxReportedProgress) {
@@ -723,7 +800,8 @@ export class AvEnhanceSetupService {
           phase,
           progress: maxReportedProgress,
           downloadedBytes,
-          totalBytes: estimatedTotalBytes
+          totalBytes: estimatedTotalBytes,
+          speedBytesPerSec: Math.max(0, Math.round(speedBytesPerSec || 0))
         })
       }
 
@@ -737,19 +815,32 @@ export class AvEnhanceSetupService {
           '.downloads',
           snapshot.runtime.name
         )
+        const runtimeUrls = [snapshot.runtime.url]
+        if (!this.allowDevLoopback) {
+          const ghFallback = buildGithubReleaseRuntimeFallbackUrl(
+            snapshot.version,
+            snapshot.runtime.name
+          )
+          if (
+            !runtimeUrls.includes(ghFallback) &&
+            validateModelDownloadUrl(ghFallback, { allowDevLoopback: this.allowDevLoopback })
+          ) {
+            runtimeUrls.push(ghFallback)
+          }
+        }
         const runtimeRes = await this.downloadChunked({
           taskId: `wemm-runtime-${moduleId}-${snapshot.version}`,
-          urls: [snapshot.runtime.url],
+          urls: runtimeUrls,
           destPath: zipDestPath,
           expectedBytes: snapshot.runtime.size,
           expectedSha256: snapshot.runtime.sha256,
           maxRedirects: WEMM_MAX_REDIRECTS,
-          httpsOnly: true,
+          httpsOnly: !this.allowDevLoopback,
           signal: ac.signal,
           onProgress: p => {
             const ratio =
               snapshot.runtime.size > 0 ? p.receivedBytes / snapshot.runtime.size : p.percent / 100
-            reportProgress('downloading_runtime', ratio * runtimeWeight, p.receivedBytes)
+            reportProgress('downloading_runtime', ratio * runtimeWeight, p.receivedBytes, p.speed)
           }
         })
         throwIfAborted()
@@ -803,7 +894,14 @@ export class AvEnhanceSetupService {
           continue
         }
 
-        const candidateUrls = this.buildModelCandidateUrls(snapshot.model, fileEntry.name)
+        let candidateUrls = this.buildModelCandidateUrls(snapshot.model, fileEntry.name)
+        if (!snapshot.model.modelscope && candidateUrls.length > 1 && this.probeModelSourceOrder) {
+          try {
+            candidateUrls = await this.probeModelSourceOrder(candidateUrls, ac.signal)
+          } catch {
+            // 探速失败时沿用默认顺序
+          }
+        }
         let downloadedOk = false
         let lastErrCode: AvEnhanceSetupErrorCode = 'ERR_DOWNLOAD_FAILED'
 
@@ -829,7 +927,8 @@ export class AvEnhanceSetupService {
                 reportProgress(
                   'downloading_model',
                   runtimeWeight + (curBytes / Math.max(1, totalModelBytes)) * modelWeight,
-                  snapshot.runtime.size + curBytes
+                  snapshot.runtime.size + curBytes,
+                  p.speed
                 )
               }
             })
@@ -903,7 +1002,7 @@ export class AvEnhanceSetupService {
       }
 
       // 原子写入 WeMMModelManifestV1（仅含相对 basename）
-      this.emitState(moduleId, { phase: 'committing' })
+      this.emitState(moduleId, { phase: 'committing', speedBytesPerSec: 0 })
       const manifest: WeMMModelManifestV1 = {
         schemaVersion: 1,
         moduleId,
@@ -969,6 +1068,7 @@ export class AvEnhanceSetupService {
         }
         const state = this.emitState(moduleId, {
           phase: 'idle',
+          speedBytesPerSec: 0,
           errorCode: undefined,
           installState: this.dao.getInstallStateSync(daoId)
         })
@@ -1001,14 +1101,45 @@ export class AvEnhanceSetupService {
     profile: WemmEngineProfileSnapshot,
     signal: AbortSignal
   ): Promise<SetupReleaseSnapshot> {
-    if (!validateModelDownloadUrl(this.latestUrl)) {
+    const urlCheckOpts = { allowDevLoopback: this.allowDevLoopback }
+    const manifestCandidates = [this.latestUrl, ...this.fallbackLatestUrls].filter(
+      (u, idx, arr) => Boolean(u) && arr.indexOf(u) === idx
+    )
+    let latest: LatestServersManifest | null = null
+    let sawProxyAuth = false
+
+    for (let i = 0; i < manifestCandidates.length; i++) {
+      const candidateUrl = manifestCandidates[i]
+      if (!validateModelDownloadUrl(candidateUrl, urlCheckOpts)) {
+        continue
+      }
+      const res = await this.fetchJson<LatestServersManifest>(candidateUrl, signal)
+      if (res.ok && res.data) {
+        latest = res.data
+        if (i > 0) {
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[AvEnhanceSetup] 主源 latest.json 拉取失败，已自动回退备用源: ${candidateUrl}`
+          )
+        }
+        break
+      }
+      if (res.status === 407) {
+        sawProxyAuth = true
+        break
+      }
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[AvEnhanceSetup] latest.json 拉取失败 (status=${res.status}, url=${candidateUrl})，尝试下一候选源`
+      )
+    }
+
+    if (sawProxyAuth) {
+      throw new Error('ERR_PROXY_AUTH_REQUIRED')
+    }
+    if (!latest) {
       throw new Error('ERR_RELEASE_INVALID')
     }
-    const latestRes = await this.fetchJson<LatestServersManifest>(this.latestUrl, signal)
-    if (!latestRes.ok || !latestRes.data) {
-      throw new Error(latestRes.status === 407 ? 'ERR_PROXY_AUTH_REQUIRED' : 'ERR_RELEASE_INVALID')
-    }
-    const latest = latestRes.data
     if (
       latest.minEngineVersion &&
       profile.engineVersion &&
@@ -1020,7 +1151,7 @@ export class AvEnhanceSetupService {
       !latest.modelsLock?.url ||
       !latest.modelsLock?.sha256 ||
       !/wemm-models\.[0-9a-f]{8}\.lock\.json$/i.test(latest.modelsLock.url) ||
-      !validateModelDownloadUrl(latest.modelsLock.url)
+      !validateModelDownloadUrl(latest.modelsLock.url, urlCheckOpts)
     ) {
       throw new Error('ERR_RELEASE_INVALID')
     }
@@ -1034,7 +1165,7 @@ export class AvEnhanceSetupService {
     if (
       !selected ||
       selected.entry.serverApi < 1 ||
-      !validateModelDownloadUrl(selected.entry.url)
+      !validateModelDownloadUrl(selected.entry.url, urlCheckOpts)
     ) {
       throw new Error('ERR_RELEASE_INVALID')
     }
@@ -1114,13 +1245,15 @@ export class AvEnhanceSetupService {
     fileName: string
   ): string[] {
     const region = this.resolveAppRegion()
-    const hfBase = region === 'cn' ? 'https://hf-mirror.com' : 'https://huggingface.co'
-    const hfUrl = `${hfBase}/${model.hf.repo}/resolve/${model.hf.revision}/${fileName}`
+    const hfMirrorUrl = `https://hf-mirror.com/${model.hf.repo}/resolve/${model.hf.revision}/${fileName}`
+    const hfOfficialUrl = `https://huggingface.co/${model.hf.repo}/resolve/${model.hf.revision}/${fileName}`
     if (!model.modelscope) {
-      return [hfUrl]
+      return region === 'cn' ? [hfMirrorUrl, hfOfficialUrl] : [hfOfficialUrl, hfMirrorUrl]
     }
     const msUrl = `https://modelscope.cn/models/${model.modelscope.repo}/resolve/${model.modelscope.revision}/${fileName}`
-    return region === 'cn' ? [msUrl, hfUrl] : [hfUrl, msUrl]
+    return region === 'cn'
+      ? [msUrl, hfMirrorUrl, hfOfficialUrl]
+      : [hfOfficialUrl, msUrl, hfMirrorUrl]
   }
 
   private preflightDiskSpace(

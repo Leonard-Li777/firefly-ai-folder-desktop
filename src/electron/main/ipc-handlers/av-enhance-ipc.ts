@@ -21,10 +21,13 @@ import { app, BrowserWindow } from 'electron'
 import { logger, LogCategory } from '@firefly/shared'
 import type {
   AvEnhanceItem,
+  MemoryBudgetSnapshot,
   ResolvedWeMMConfig,
   WeMMExecutionMode,
-  WeMMIpcErrorCode
+  WeMMIpcErrorCode,
+  WeMMVramProfile
 } from '@firefly/types'
+import { resolveWeMMBackfillConfig } from '@firefly/core-engine/av-enhance/wemm-config-resolver'
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { registerSafeIpcHandler, type IpcMainLike } from './safe-ipc-handler'
@@ -201,6 +204,63 @@ export function broadcastAvEnhanceVramRecovered(payload: AvEnhanceVramRecoveredE
   }
 }
 
+async function resolveConfigFallbackFromEngine(): Promise<ResolvedWeMMConfig | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { engineBridgeService } = require('../../runtime-services/engine-bridge') as {
+      engineBridgeService: {
+        fetchWemmProfile: () => Promise<{ ok: boolean; status: number; data?: any }>
+      }
+    }
+    const res = await engineBridgeService.fetchWemmProfile()
+    if (!res.ok || !res.data?.snapshot) return null
+    const raw = res.data
+    const s = raw.snapshot
+    const normalizedPlatform = s.platform === 'windows' ? 'win32' : String(s.platform || '')
+    const budgetMb =
+      typeof s.budgetMb === 'number'
+        ? s.budgetMb
+        : typeof s.budgetBytes === 'number'
+          ? Math.round(s.budgetBytes / (1024 * 1024))
+          : 0
+    const currentUsageMb =
+      typeof s.currentUsageMb === 'number'
+        ? s.currentUsageMb
+        : typeof s.currentUsageBytes === 'number'
+          ? Math.round(s.currentUsageBytes / (1024 * 1024))
+          : 0
+    const snapshot: MemoryBudgetSnapshot = {
+      platform: normalizedPlatform,
+      platformProbeRegistered: Boolean(raw.probeSupported ?? s.probeSupported),
+      isUnifiedMemory: Boolean(s.isUnifiedMemory),
+      budgetMb,
+      currentUsageMb,
+      physicalVramMb: typeof s.physicalVramMb === 'number' ? s.physicalVramMb : 0,
+      physicalRamMb: typeof s.physicalRamMb === 'number' ? s.physicalRamMb : 0,
+      freeRamMb: typeof s.freeRamMb === 'number' ? s.freeRamMb : 0,
+      source: s.source ?? raw.source ?? 'unknown',
+      confidence: s.confidence ?? raw.confidence ?? 'low',
+      sampledAt: typeof s.sampledAtMs === 'number' ? s.sampledAtMs : Date.now(),
+      memoryPressure: s.pressure ?? s.memoryPressure,
+      quarantined: Boolean(raw.quarantined)
+    }
+    return resolveWeMMBackfillConfig(
+      snapshot,
+      'free',
+      { gpuSlotQuarantined: Boolean(raw.quarantined) },
+      raw.profile as Partial<WeMMVramProfile> | undefined
+    )
+  } catch (err) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[AvEnhanceIPC] 引擎 /api/wemm/profile 回退解析失败: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+    return null
+  }
+}
+
 export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void {
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.GET_RESOLVED_CONFIG,
@@ -210,7 +270,13 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
       }
       const rt = requireRuntime()
-      if ('ok' in rt) return rt
+      if ('ok' in rt) {
+        const fallbackConfig = await resolveConfigFallbackFromEngine()
+        if (fallbackConfig) {
+          return { ok: true, config: fallbackConfig }
+        }
+        return rt
+      }
       try {
         const { config } = await rt.orchestrator.resolveConfigForWorkspace(wsId)
         return { ok: true, config }

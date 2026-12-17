@@ -146,5 +146,93 @@ export function registerPreviewIPCHandlers(): void {
     return getActivePluginPreviewerEvents()
   })
 
+  // 接收前端预览面板或后台低并发快照窗口回写的缩略图（PNG/WebP/JPEG DataURL），
+  // 统一压缩为 512px WebP 写入全局 CAS 缩略图目录并回写 workspace_files.thumbnail_path
+  ipcMain.handle(
+    'preview:save-renderer-thumbnail',
+    async (
+      _event,
+      filePath: string,
+      dataUrl: string
+    ): Promise<{ success: boolean; thumbnailPath?: string; error?: string }> => {
+      if (isUnsafePreviewFilePath(filePath)) {
+        return { success: false, error: 'invalid_path' }
+      }
+      if (
+        typeof dataUrl !== 'string' ||
+        !/^data:image\/(png|webp|jpeg);base64,/i.test(dataUrl) ||
+        dataUrl.length > 8 * 1024 * 1024
+      ) {
+        return { success: false, error: 'invalid_data_url' }
+      }
+
+      try {
+        const { databaseService } = await import('../../runtime-services/database/database-service')
+        const { thumbnailService } =
+          await import('../../runtime-services/filesystem/thumbnail-service')
+        const { rendererThumbnailBackfillService } =
+          await import('../../runtime-services/filesystem/renderer-thumbnail-backfill-service')
+        const { BrowserWindow } = await import('electron')
+
+        const db = databaseService.db
+        if (!db) return { success: false, error: 'db_unavailable' }
+
+        const normalizedPath = path.resolve(filePath)
+        const row = db
+          .prepare(
+            `SELECT file_fingerprint FROM workspace_files
+             WHERE path = ? OR LOWER(path) = LOWER(?)
+             ORDER BY id DESC LIMIT 1`
+          )
+          .get(filePath, normalizedPath) as { file_fingerprint: string | null } | undefined
+
+        const fingerprint = row?.file_fingerprint
+        if (!fingerprint) {
+          return { success: false, error: 'fingerprint_not_found' }
+        }
+
+        const base64Body = dataUrl.slice(dataUrl.indexOf(',') + 1)
+        const rawBuf = Buffer.from(base64Body, 'base64')
+        if (rawBuf.byteLength === 0 || rawBuf.byteLength > MAX_DESIGN_COVER_BYTES) {
+          return { success: false, error: 'invalid_image_size' }
+        }
+
+        const outputPath = await thumbnailService.ensureThumbnailPathForFingerprint(fingerprint)
+        const sharpMod = await import('sharp')
+        const sharpFn = ((sharpMod as any).default ?? sharpMod) as any
+        await sharpFn(rawBuf)
+          .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 85 })
+          .toFile(outputPath)
+
+        db.prepare(`UPDATE workspace_files SET thumbnail_path = ? WHERE file_fingerprint = ?`).run(
+          outputPath,
+          fingerprint
+        )
+
+        thumbnailService.clearNegativeCache()
+        rendererThumbnailBackfillService.notifyThumbnailSaved(filePath)
+
+        for (const win of BrowserWindow.getAllWindows()) {
+          if (!win.isDestroyed()) {
+            win.webContents.send('thumbnail-updated', {
+              filePath,
+              fileFingerprint: fingerprint,
+              thumbnailPath: outputPath
+            })
+          }
+        }
+
+        return { success: true, thumbnailPath: outputPath }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[IPC:preview:save-renderer-thumbnail] 保存渲染器缩略图失败 (${filePath}): ${err?.message}`
+        )
+        return { success: false, error: err?.message || String(err) }
+      }
+    }
+  )
+
   logger.info(LogCategory.MAIN, '[IPC] 预览资源 IPC 处理程序注册完成')
 }

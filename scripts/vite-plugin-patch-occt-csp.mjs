@@ -13,6 +13,11 @@ const CRAFT_INVOKER_PATCHED =
 const EMVAL_METHOD_CALLER_ORIGINAL =
   'var __emval_get_method_caller=(argCount,argTypes,kind)=>{var types=emval_lookupTypes(argCount,argTypes);var retType=types.shift();argCount--;var functionBody=`return function (obj, func, destructorsRef, args) {\\n`;var offset=0;var argsList=[];if(kind===0){argsList.push("obj")}var params=["retType"];var args=[retType];for(var i=0;i<argCount;++i){argsList.push("arg"+i);params.push("argType"+i);args.push(types[i]);functionBody+=`  var arg${i} = argType${i}.readValueFromPointer(args${offset?"+"+offset:""});\\n`;offset+=types[i].argPackAdvance}var invoker=kind===1?"new func":"func.call";functionBody+=`  var rv = ${invoker}(${argsList.join(", ")});\\n`;if(!retType.isVoid){params.push("emval_returnValue");args.push(emval_returnValue);functionBody+="  return emval_returnValue(retType, destructorsRef, rv);\\n"}functionBody+="};\\n";params.push(functionBody);var invokerFunction=newFunc(Function,params)(...args);var functionName=`methodCaller<(${types.map(t=>t.name).join(", ")}) => ${retType.name}>`;return emval_addMethodCaller(createNamedFunction(functionName,invokerFunction))};'
 
+const EMVAL_METHOD_CALLER_BRACKET_ORIGINAL = EMVAL_METHOD_CALLER_ORIGINAL.replace(
+  'types[i].argPackAdvance',
+  'types[i]["argPackAdvance"]'
+)
+
 const EMVAL_METHOD_CALLER_PATCHED =
   'var __emval_get_method_caller=(argCount,argTypes,kind)=>{var types=emval_lookupTypes(argCount,argTypes);var retType=types.shift();argCount--;var offsets=new Array(argCount);var offset=0;for(var i=0;i<argCount;++i){offsets[i]=offset;offset+=types[i].argPackAdvance}var invokerFunction=function(obj,func,destructorsRef,args){var callArgs=new Array(argCount);for(var i=0;i<argCount;++i){callArgs[i]=types[i].readValueFromPointer(args+offsets[i])}var rv=kind===0?func.apply(obj,callArgs):kind===1?Reflect.construct(func,callArgs):func.call(...callArgs);if(!retType.isVoid){return emval_returnValue(retType,destructorsRef,rv)}};var functionName=`methodCaller<(${types.map(t=>t.name).join(", ")}) => ${retType.name}>`;return emval_addMethodCaller(createNamedFunction(functionName,invokerFunction))};'
 
@@ -63,12 +68,15 @@ export function patchOcctImportJsSource(source) {
     }
     next = next.replace(CRAFT_INVOKER_ORIGINAL, () => CRAFT_INVOKER_PATCHED)
 
-    if (!next.includes(EMVAL_METHOD_CALLER_ORIGINAL)) {
+    if (next.includes(EMVAL_METHOD_CALLER_ORIGINAL)) {
+      next = next.replace(EMVAL_METHOD_CALLER_ORIGINAL, () => EMVAL_METHOD_CALLER_PATCHED)
+    } else if (next.includes(EMVAL_METHOD_CALLER_BRACKET_ORIGINAL)) {
+      next = next.replace(EMVAL_METHOD_CALLER_BRACKET_ORIGINAL, () => EMVAL_METHOD_CALLER_PATCHED)
+    } else {
       throw new Error(
         '[patch-occt-csp] Upstream occt-import-js.js format changed: __emval_get_method_caller signature not found'
       )
     }
-    next = next.replace(EMVAL_METHOD_CALLER_ORIGINAL, () => EMVAL_METHOD_CALLER_PATCHED)
   }
 
   if (hasDynamicGlobal) {

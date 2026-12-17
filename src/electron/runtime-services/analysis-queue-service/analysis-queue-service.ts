@@ -79,6 +79,7 @@ import {
   type ExtensionMismatchItem
 } from './extension-and-precheck-helpers'
 import { panClusterPrecomputeScheduler } from '../filesystem/virtual-directory-service/pan-cluster-precompute-scheduler'
+import { idleBackfillCoordinator } from '../system/idle-backfill-coordinator'
 import {
   createAnalysisDbWriterProcess,
   createAnalysisOrphanWatchdog,
@@ -266,6 +267,11 @@ export class AnalysisQueueService {
         this.wakeVisualBreakerWaiter()
       },
       getSelf: () => this.videoSegmentBackfillWorker
+    })
+    idleBackfillCoordinator.updateDeps({
+      isMainQueueActive: () =>
+        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason)
     })
     this.orphanWatchdog = createAnalysisOrphanWatchdog({
       isItemActive: itemId =>
@@ -697,6 +703,7 @@ export class AnalysisQueueService {
     }
 
     this.running = true
+    idleBackfillCoordinator.onMainQueueActivated()
     this.videoSegmentBackfillWorker.requestYield()
     this.syncHibernationState(true)
     // Wave 1 闲置门控：仅在显式启用 Stage 2 Worker 切流时拉起 worker_threads，避免零流量空转与心跳开销
@@ -982,10 +989,13 @@ export class AnalysisQueueService {
     this.isProcessingLoopActive = false
     this.lifecyclePhase = 'idle'
     this.warmupHintCode = undefined
-    // 主队列因暂停或自然排空退出主循环后，若不再运行则唤醒独立长视频后台补全（尊重 userPaused / visualBreakerPaused）
+    // 主队列因暂停或自然排空退出主循环后，若不再运行则交由统一空闲级联调度器按 P1->P2->P3->P4 推进
     const mainQueueStopped = !this.running && this.runningWorkspaceStack.length === 0
     if (mainQueueStopped) {
-      this.videoSegmentBackfillWorker.scheduleStart('main_queue_idle')
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(
+        this.activeCycleWorkspaceId,
+        'main_queue_idle'
+      )
     }
     if (mainQueueStopped && !this.videoSegmentBackfillWorker.getSnapshot().running) {
       this.syncHibernationState(false)
@@ -1022,15 +1032,16 @@ export class AnalysisQueueService {
     systemHealthService.updateMonitoringInterval(300000)
     cloudSyncWorker.updateInterval(300000)
     await updateVirtualDirectoriesAfterQueueCompletion()
-    // #62 + Spec §2.3：主队列自然排空后，先执行泛维度标签聚类预计算（轻量 <3s），
-    // 待其落定后再错峰唤醒独立单切片视频后台回填器，避免两者同毫秒并发抢占 Omni 导致 clusterDocuments 30s 超时
+    // #62 + Spec §2.3 + unified-idle-backfill-cascade-scheduler-spec：
+    // 主队列自然排空后，先执行泛维度标签聚类预计算（P0，轻量 <3s），
+    // 待其落定后再由统一空闲级联调度器按 P1(渲染补图) -> P2(能力恢复分批) -> P3(长视频单切片) -> P4(WeMM) 推进
     const scheduled = this.schedulePanClusterPrecomputeAfterDrain(activeWorkspaceId, () => {
       if (!this.running && this.runningWorkspaceStack.length === 0) {
-        this.videoSegmentBackfillWorker.scheduleStart('queue_drained')
+        idleBackfillCoordinator.scheduleOnMainQueueIdle(activeWorkspaceId, 'queue_drained')
       }
     })
     if (!scheduled) {
-      this.videoSegmentBackfillWorker.scheduleStart('queue_drained')
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(activeWorkspaceId, 'queue_drained')
     }
     this.writeDispatcher.emitUpdate()
     return 'break'

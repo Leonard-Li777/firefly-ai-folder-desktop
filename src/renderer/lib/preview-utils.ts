@@ -125,7 +125,12 @@ export const NATIVE_EXTENSIONS = new Set([
   'blend',
   'blend1',
   // EPS 设计文件（内置 Photoshop %ImageData 位图与 XMP 缩略图解码）
-  'eps'
+  'eps',
+  // Live2D Cubism 模型（内置 MOC3 ArtMesh 网格与轮廓交互预览）
+  'moc3',
+  // Spine 纹理图集 & dotLottie 矢量动画
+  'atlas',
+  'lottie'
 ])
 
 export const FLYFISH_EXTENSIONS = new Set([

@@ -935,6 +935,66 @@ export function getInitialPlugins(): PluginModuleItem[] {
       icon: 'KeyRound'
     },
     {
+      id: 'wemm-stage2-omni-0.9b',
+      name: t('音画深度检索增强'),
+      version: '1.0.0',
+      category: 'media_enhance',
+      capability_slot: 'av_embed',
+      slot_policy: 'exclusive_optional',
+      backend_type: 'ai_engine',
+      author_code: 'official',
+      author_name: null,
+      availability: 'approved',
+      delist_reason: null,
+      total_bytes: 1_625_513_024,
+      install_state: 'not_installed',
+      description: t(
+        '【看懂画面又听懂声音的精准检索】深度理解视频画面与背景声音，支持按画面细节、音效与对话精准搜到具体片段。推荐搭配独立显卡使用。'
+      ),
+      hardware_requirement: {
+        level: 'high',
+        text: t('推荐独立显卡（6GB 及以上显存）')
+      },
+      icon: 'Sparkles',
+      contributes: {
+        settings: {
+          scope: 'workspace',
+          componentId: 'pending_backfill',
+          tabTitle: t('影音深度增强')
+        }
+      }
+    },
+    {
+      id: 'wemm-stage3-video-2b',
+      name: t('长视频深度理解与分段摘要'),
+      version: '1.0.0',
+      category: 'media_enhance',
+      capability_slot: 'av_video',
+      slot_policy: 'exclusive_optional',
+      backend_type: 'ai_engine',
+      author_code: 'official',
+      author_name: null,
+      availability: 'approved',
+      delist_reason: null,
+      total_bytes: 5_322_645_088,
+      install_state: 'not_installed',
+      description: t(
+        '【自动拆解长视频重点与精彩章节】深度理解完整视频剧情与关键场景，生成精细分段摘要与精准标签。需要高配独立显卡。'
+      ),
+      hardware_requirement: {
+        level: 'high',
+        text: t('高配独立显卡（12GB 及以上显存）')
+      },
+      icon: 'Layers',
+      contributes: {
+        settings: {
+          scope: 'workspace',
+          componentId: 'pending_backfill',
+          tabTitle: t('影音深度增强')
+        }
+      }
+    },
+    {
       id: 'image_video_enhance',
       name: t('图片视频高清化'),
       version: '0.1.0',

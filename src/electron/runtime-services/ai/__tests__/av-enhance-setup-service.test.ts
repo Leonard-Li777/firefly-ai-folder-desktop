@@ -5,8 +5,11 @@ import * as path from 'node:path'
 import * as crypto from 'node:crypto'
 import {
   AvEnhanceSetupService,
+  DEFAULT_WEMM_LATEST_FALLBACK_URL,
+  DEFAULT_WEMM_LATEST_URL,
   WemmModelsLockManager,
   WEMM_MODEL_DOWNLOAD_BLOCK_SIZE,
+  buildGithubReleaseRuntimeFallbackUrl,
   defaultFetchJsonSafe,
   isPrivateOrLoopbackHost,
   selectRuntimeBackend,
@@ -933,12 +936,214 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
 
     const res = await svc.uninstall('av_embed')
     expect(res.ok).toBe(true)
-    expect(ensureHostCalls).toEqual([
-      { explicit: true },
-      { explicit: true, forceTakeover: true }
-    ])
+    expect(ensureHostCalls).toEqual([{ explicit: true }, { explicit: true, forceTakeover: true }])
     expect(stopFocusCalls).toBe(2)
     expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('not_installed')
+    svc.dispose()
+  })
+
+  it('双源回退: R2 latest.json 404 时自动回退 GitHub Release，且 runtime 下载传入 R2 + GitHub Release 双源 URL', async () => {
+    const dao = createFakeDao()
+    const files = {
+      'language-Q6_K.gguf': Buffer.from('lang-q6k'),
+      'mmproj.gguf': Buffer.from('mmproj'),
+      'audio.gguf': Buffer.from('audio')
+    }
+    const { latest, modelsLockRaw, runtimeZipBuf } = makeFixtureRelease(files)
+    const fetchedUrls: string[] = []
+    const runtimeDownloadUrls: string[][] = []
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: { modelsDir, engineVersion: '1.2.0', focusState: 'free' }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async url => {
+        fetchedUrls.push(url)
+        if (url === DEFAULT_WEMM_LATEST_URL) {
+          return { ok: false, status: 404 }
+        }
+        if (url === DEFAULT_WEMM_LATEST_FALLBACK_URL) {
+          return { ok: true, status: 200, data: latest as any, rawText: JSON.stringify(latest) }
+        }
+        return { ok: true, status: 200, data: JSON.parse(modelsLockRaw), rawText: modelsLockRaw }
+      },
+      downloadChunked: async opts => {
+        await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+        if (opts.taskId.startsWith('wemm-runtime-')) {
+          runtimeDownloadUrls.push(opts.urls)
+          expect(opts.httpsOnly).toBe(true)
+          await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
+          return {
+            success: true,
+            localPath: opts.destPath,
+            downloadedBytes: runtimeZipBuf.length,
+            actualSha256: sha256Of(runtimeZipBuf)
+          }
+        }
+        const matchedName = Object.keys(files).find(k => opts.destPath.endsWith(k))
+        const buf = matchedName ? files[matchedName as keyof typeof files] : Buffer.from('')
+        await fs.promises.writeFile(opts.destPath, buf)
+        return {
+          success: true,
+          localPath: opts.destPath,
+          downloadedBytes: buf.length,
+          actualSha256: sha256Of(buf)
+        }
+      },
+      extractArchive: async (_zip, destDir) => {
+        await fs.promises.mkdir(destDir, { recursive: true })
+        await fs.promises.writeFile(path.join(destDir, 'llama-server.exe'), 'bin')
+      },
+      checkDiskSpaceFn: () => ({
+        sufficient: true,
+        availableBytes: 50 * 1024 ** 3,
+        requiredBytes: 1024
+      })
+    })
+
+    const res = await svc.install('av_embed')
+    expect(res.ok).toBe(true)
+    expect(fetchedUrls[0]).toBe(DEFAULT_WEMM_LATEST_URL)
+    expect(fetchedUrls[1]).toBe(DEFAULT_WEMM_LATEST_FALLBACK_URL)
+    expect(runtimeDownloadUrls).toHaveLength(1)
+    expect(runtimeDownloadUrls[0]).toEqual([
+      latest.servers['wemm-embed-server']['win32-x64-vulkan'].url,
+      buildGithubReleaseRuntimeFallbackUrl(
+        latest.version,
+        latest.servers['wemm-embed-server']['win32-x64-vulkan'].name
+      )
+    ])
+    expect(runtimeDownloadUrls[0][1]).toContain('/releases/download/wemm-servers-v1.0.0/')
+    svc.dispose()
+  })
+
+  it('开发态本地环回校验: 默认严格拒绝 127.0.0.1/localhost，仅 allowDevLoopback=true 放行本地环回且仍拒绝私网 IP', () => {
+    const localUrl = 'http://127.0.0.1:18420/wemm-servers/latest.json'
+    const localhostUrl = 'http://localhost:18420/wemm-servers/latest.json'
+    const lanUrl = 'http://192.168.1.20:18420/wemm-servers/latest.json'
+
+    expect(validateHttpsUrlNoSsrf(localUrl).ok).toBe(false)
+    expect(validateModelDownloadUrl(localUrl)).toBe(false)
+    expect(validateModelDownloadUrl(localhostUrl)).toBe(false)
+
+    expect(validateHttpsUrlNoSsrf(localUrl, { allowDevLoopback: true }).ok).toBe(true)
+    expect(validateModelDownloadUrl(localUrl, { allowDevLoopback: true })).toBe(true)
+    expect(validateModelDownloadUrl(localhostUrl, { allowDevLoopback: true })).toBe(true)
+
+    expect(validateHttpsUrlNoSsrf(lanUrl, { allowDevLoopback: true }).ok).toBe(false)
+    expect(validateModelDownloadUrl(lanUrl, { allowDevLoopback: true })).toBe(false)
+  })
+
+  it('实时速率透传与无 modelscope 时的 HF/hf-mirror 探速择优', async () => {
+    const dao = createFakeDao()
+    const files = {
+      'language-Q6_K.gguf': Buffer.from('lang-q6k'),
+      'mmproj.gguf': Buffer.from('mmproj'),
+      'audio.gguf': Buffer.from('audio')
+    }
+    const { latest, modelsLockRaw, runtimeZipBuf } = makeFixtureRelease(files)
+    const lockObj = JSON.parse(modelsLockRaw)
+    lockObj.models.av_embed.modelscope = null
+    const lockNoMsRaw = JSON.stringify(lockObj)
+    latest.modelsLock.sha256 = sha256Of(lockNoMsRaw)
+
+    const observedSpeeds: number[] = []
+    const probedBatches: string[][] = []
+    const chosenModelUrls: string[] = []
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      appRegion: 'cn',
+      dao,
+      onStateChanged: state => {
+        if (typeof state.speedBytesPerSec === 'number' && state.speedBytesPerSec > 0) {
+          observedSpeeds.push(state.speedBytesPerSec)
+        }
+      },
+      probeModelSourceOrder: async urls => {
+        probedBatches.push(urls)
+        // 模拟 huggingface.co 探速胜出，排到首位
+        return [...urls].reverse()
+      },
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: { modelsDir, engineVersion: '1.2.0', focusState: 'free' }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async url => {
+        if (url.endsWith('latest.json')) {
+          return { ok: true, status: 200, data: latest as any, rawText: JSON.stringify(latest) }
+        }
+        return { ok: true, status: 200, data: lockObj, rawText: lockNoMsRaw }
+      },
+      downloadChunked: async opts => {
+        await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+        if (opts.taskId.startsWith('wemm-runtime-')) {
+          opts.onProgress?.({
+            receivedBytes: runtimeZipBuf.length,
+            totalBytes: runtimeZipBuf.length,
+            percent: 100,
+            speed: 12_500_000
+          })
+          await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
+          return {
+            success: true,
+            localPath: opts.destPath,
+            downloadedBytes: runtimeZipBuf.length,
+            actualSha256: sha256Of(runtimeZipBuf)
+          }
+        }
+        chosenModelUrls.push(opts.urls[0])
+        const matchedName = Object.keys(files).find(k => opts.destPath.endsWith(k))
+        const buf = matchedName ? files[matchedName as keyof typeof files] : Buffer.from('')
+        opts.onProgress?.({
+          receivedBytes: buf.length,
+          totalBytes: buf.length,
+          percent: 100,
+          speed: 8_400_000
+        })
+        await fs.promises.writeFile(opts.destPath, buf)
+        return {
+          success: true,
+          localPath: opts.destPath,
+          downloadedBytes: buf.length,
+          actualSha256: sha256Of(buf)
+        }
+      },
+      extractArchive: async (_zip, destDir) => {
+        await fs.promises.mkdir(destDir, { recursive: true })
+        await fs.promises.writeFile(path.join(destDir, 'llama-server.exe'), 'bin')
+      },
+      checkDiskSpaceFn: () => ({
+        sufficient: true,
+        availableBytes: 50 * 1024 ** 3,
+        requiredBytes: 1024
+      })
+    })
+
+    const res = await svc.install('av_embed')
+    expect(res.ok).toBe(true)
+    expect(probedBatches.length).toBe(3)
+    expect(probedBatches[0][0]).toContain('hf-mirror.com')
+    expect(probedBatches[0][1]).toContain('huggingface.co')
+    expect(chosenModelUrls.every(u => u.includes('huggingface.co'))).toBe(true)
+    expect(observedSpeeds).toContain(12_500_000)
+    expect(observedSpeeds).toContain(8_400_000)
+    expect(svc.getSetupState('av_embed').speedBytesPerSec).toBe(0)
     svc.dispose()
   })
 })

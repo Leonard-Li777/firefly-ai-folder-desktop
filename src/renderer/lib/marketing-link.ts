@@ -157,34 +157,48 @@ export const OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES = [
   'ar-EG'
 ] as const
 
-const OFFLINE_DOWNLOAD_LANG_MAP: Record<string, (typeof OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES)[number]> =
-  {
-    'zh-cn': 'zh-CN',
-    zh: 'zh-CN',
-    'zh-tw': 'zh-CN',
-    'zh-hk': 'zh-CN',
-    'zh-mo': 'zh-CN',
-    'en-us': 'en-US',
-    'en-gb': 'en-US',
-    en: 'en-US',
-    'ja-jp': 'ja-JP',
-    ja: 'ja-JP',
-    'ko-kr': 'ko-KR',
-    ko: 'ko-KR',
-    'fr-fr': 'fr-FR',
-    fr: 'fr-FR',
-    'de-de': 'de-DE',
-    de: 'de-DE',
-    'es-es': 'es-ES',
-    es: 'es-ES',
-    'ru-ru': 'ru-RU',
-    ru: 'ru-RU',
-    'pt-pt': 'pt-PT',
-    'pt-br': 'pt-PT',
-    pt: 'pt-PT',
-    'ar-eg': 'ar-EG',
-    ar: 'ar-EG'
-  }
+const OFFLINE_DOWNLOAD_LANG_MAP: Record<
+  string,
+  (typeof OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES)[number]
+> = {
+  'zh-cn': 'zh-CN',
+  zh: 'zh-CN',
+  'zh-tw': 'zh-CN',
+  'zh-hk': 'zh-CN',
+  'zh-mo': 'zh-CN',
+  'en-us': 'en-US',
+  'en-gb': 'en-US',
+  en: 'en-US',
+  'ja-jp': 'ja-JP',
+  ja: 'ja-JP',
+  'ko-kr': 'ko-KR',
+  ko: 'ko-KR',
+  'fr-fr': 'fr-FR',
+  fr: 'fr-FR',
+  'de-de': 'de-DE',
+  de: 'de-DE',
+  'es-es': 'es-ES',
+  es: 'es-ES',
+  'ru-ru': 'ru-RU',
+  ru: 'ru-RU',
+  'pt-pt': 'pt-PT',
+  'pt-br': 'pt-PT',
+  pt: 'pt-PT',
+  'ar-eg': 'ar-EG',
+  ar: 'ar-EG'
+}
+
+/**
+ * 将渲染进程当前语言归一化为官网 SSG 支持的 10 个完整区域语言码；
+ * 未命中语言表时按区域显式回退默认语言（cn -> zh-CN, intl -> en-US）。
+ */
+function resolveOfficialSiteLanguage(
+  region: AppRegion,
+  activeLanguage?: string | null
+): (typeof OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES)[number] {
+  const key = (activeLanguage ?? '').trim().toLowerCase()
+  return OFFLINE_DOWNLOAD_LANG_MAP[key] ?? (region === 'cn' ? 'zh-CN' : 'en-US')
+}
 
 /**
  * 规范化拼接离线总包官网直链（Spec §2.5 / Ticket 04）：
@@ -196,9 +210,33 @@ export function buildOfflineBundleDownloadUrl(
   activeLanguage?: string | null
 ): string {
   const origin = getOfficialSiteOrigin(region)
-  const key = (activeLanguage ?? '').trim().toLowerCase()
-  const mappedLang = OFFLINE_DOWNLOAD_LANG_MAP[key] ?? (region === 'cn' ? 'zh-CN' : 'en-US')
+  const mappedLang = resolveOfficialSiteLanguage(region, activeLanguage)
   return `${origin}/${mappedLang}/download/offline#offline-bundle`
+}
+
+/**
+ * 规范化拼接官网更新日志直链：
+ * `${origin}/${lang}/updates` 或携带对应版本号锚点 `${origin}/${lang}/updates#v4.2.0`。
+ * - 域名按当前区域分流（cn -> https://aifolder.iocn.cn, intl -> https://www.aifolder.net）；
+ * - 语言码对齐官网 SSG 10 语种，缺省时读取当前 i18nScope.activeLanguage；
+ * - 传入 version 时自动归一为 `#v<version>`（已带 v/V 前缀不重复拼接），与官网 UpdatesTimeline 锚点对齐。
+ */
+export function buildOfficialUpdatesUrl(
+  version?: string | null,
+  options?: {
+    region?: AppRegion
+    activeLanguage?: string | null
+  }
+): string {
+  const region = options?.region ?? getAppRegion()
+  const origin = getOfficialSiteOrigin(region)
+  const lang = resolveOfficialSiteLanguage(
+    region,
+    options?.activeLanguage !== undefined ? options.activeLanguage : i18nScope?.activeLanguage
+  )
+  const normalizedVersion = (version ?? '').trim().replace(/^[vV]+/, '')
+  const hash = normalizedVersion ? `#v${encodeURIComponent(normalizedVersion)}` : ''
+  return `${origin}/${lang}/updates${hash}`
 }
 
 const KNOWN_BLOCKED_PURCHASE_ACTIONS = new Set<string>([
@@ -286,7 +324,9 @@ export async function guardAndOpenPurchaseAction(
   if (options.openLoginModal) {
     options.openLoginModal()
   } else if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('firefly:open-region-login', { detail: { forPurchase: true } }))
+    window.dispatchEvent(
+      new CustomEvent('firefly:open-region-login', { detail: { forPurchase: true } })
+    )
   }
 
   return 'blocked_login_required'
@@ -479,7 +519,11 @@ export async function openMarketingPricingUrl(
           isBound = Boolean(statusRes.bound)
         }
       } catch (err) {
-        logger.warn(LogCategory.RENDERER, '[MarketingLink] 查询设备绑定状态失败，沿用区域快照判定:', err)
+        logger.warn(
+          LogCategory.RENDERER,
+          '[MarketingLink] 查询设备绑定状态失败，沿用区域快照判定:',
+          err
+        )
       }
       if (!isBound) {
         await guardAndOpenPurchaseAction(action, { isBound: false, skipActionCheck: true })

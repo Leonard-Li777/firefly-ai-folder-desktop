@@ -24,6 +24,14 @@ vi.mock('electron-conf', () => ({
 
 const mockAddItems = vi.fn().mockResolvedValue(undefined)
 const mockStartVideoBackfill = vi.fn()
+const mockRendererThumbEnqueue = vi.fn((tasks: any[]) => tasks.length)
+
+vi.mock('../../filesystem/renderer-thumbnail-backfill-service', () => ({
+  rendererThumbnailBackfillService: {
+    enqueue: (...args: any[]) => mockRendererThumbEnqueue(...args),
+    notifyThumbnailSaved: vi.fn()
+  }
+}))
 
 vi.mock('../../analysis-queue-service', () => ({
   analysisQueueService: {
@@ -446,5 +454,64 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
       effectiveVideoLimitSec: 600
     })
     expect(enabledCounts).toEqual({ nonVideoCount: 2, pendingVideoCount: 1, totalCount: 3 })
+  })
+
+  it('应该将缺失缩略图的 3D/BIM/游戏动效文件标为 missing_thumbnail，并在补分析入队时路由到后台低并发渲染补图服务', async () => {
+    // 1. duck.glb 缺失缩略图
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_glb_no_thumb', 'duck.glb', 120000, '.glb')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(901, 'fp_glb_no_thumb', 1, 10, 'D:/ws/duck.glb', 'duck.glb', 120000, null)
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_glb_no_thumb')
+
+    // 2. spiritedaway.ktx2 缺失缩略图
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_ktx2_no_thumb', 'spiritedaway.ktx2', 80000, '.ktx2')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(
+      902,
+      'fp_ktx2_no_thumb',
+      1,
+      10,
+      'D:/ws/spiritedaway.ktx2',
+      'spiritedaway.ktx2',
+      80000,
+      null
+    )
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_ktx2_no_thumb')
+
+    // 3. fzk_haus.ifc 已有缩略图（不应再进入待补列表）
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_ifc_has_thumb', 'fzk_haus.ifc', 900000, '.ifc')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(
+      903,
+      'fp_ifc_has_thumb',
+      1,
+      10,
+      'D:/ws/fzk_haus.ifc',
+      'fzk_haus.ifc',
+      900000,
+      'C:/thumbs/ab/fp_ifc_has_thumb.webp'
+    )
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_ifc_has_thumb')
+
+    const items = scanRecoverableFilesLight(db, 1)
+    expect(items).toHaveLength(2)
+    expect(items.map(item => item.name).sort()).toEqual(['duck.glb', 'spiritedaway.ktx2'])
+    expect(items.every(item => item.missingReasons.includes('missing_thumbnail'))).toBe(true)
+
+    const result = await enqueueRecovery(1, [901, 902])
+    expect(result.queued).toBe(2)
+    expect(mockRendererThumbEnqueue).toHaveBeenCalledTimes(1)
+    expect(mockRendererThumbEnqueue.mock.calls[0][0]).toHaveLength(2)
+    // 仅缺缩略图的文件不应重复触发主分析队列重跑
+    expect(mockAddItems).not.toHaveBeenCalled()
   })
 })

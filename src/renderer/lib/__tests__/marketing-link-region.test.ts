@@ -45,6 +45,7 @@ vi.mock('../../stores/config-store', () => ({
 
 import {
   buildPricingUrlSync,
+  buildOfficialUpdatesUrl,
   getMarketingPricingUrl,
   getOfficialSiteDomain,
   getOfficialSiteOrigin,
@@ -385,6 +386,33 @@ describe('定价页区域域名分流', () => {
         expect(extractInvitationCodeInput('123')).toBeNull() // 太短 (<4)
         expect(extractInvitationCodeInput('A'.repeat(25))).toBeNull() // 太长 (>24)
         expect(extractInvitationCodeInput('!@#$%^&*()')).toBeNull()
+      })
+    })
+
+    describe('buildOfficialUpdatesUrl', () => {
+      it('按区域与语言生成官网更新日志直链，并归一化版本号锚点', () => {
+        setRegion('cn')
+        expect(buildOfficialUpdatesUrl('4.2.0')).toBe(
+          'https://aifolder.iocn.cn/zh-CN/updates#v4.2.0'
+        )
+        expect(buildOfficialUpdatesUrl('v4.2.0')).toBe(
+          'https://aifolder.iocn.cn/zh-CN/updates#v4.2.0'
+        )
+        expect(buildOfficialUpdatesUrl('V4.1.3', { region: 'intl', activeLanguage: 'ja' })).toBe(
+          'https://www.aifolder.net/ja-JP/updates#v4.1.3'
+        )
+      })
+
+      it('版本号为空或非法前缀时省略 hash 锚点，未命中语言按区域回退默认语言', () => {
+        expect(buildOfficialUpdatesUrl('', { region: 'intl', activeLanguage: 'unknown' })).toBe(
+          'https://www.aifolder.net/en-US/updates'
+        )
+        expect(buildOfficialUpdatesUrl('   ', { region: 'cn', activeLanguage: null })).toBe(
+          'https://aifolder.iocn.cn/zh-CN/updates'
+        )
+        expect(buildOfficialUpdatesUrl('v', { region: 'cn', activeLanguage: 'zh-CN' })).toBe(
+          'https://aifolder.iocn.cn/zh-CN/updates'
+        )
       })
     })
   })
