@@ -75,7 +75,7 @@ export function createDefaultEngineAdapter(): AvEnhanceSetupEngineAdapter {
             'Content-Type': 'application/json',
             ...eb.getEngineAuthHeaders()
           },
-          signal: AbortSignal.timeout(5_000)
+          signal: AbortSignal.timeout(10_000)
         })
         return res.ok
       } catch {
