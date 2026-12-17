@@ -145,6 +145,15 @@ export const changeLanguage = (lang: string) => (i18nScope as any).change(lang)
 // 导出其他有用的属性
 export const languages = i18nScope.languages
 
+export {
+  SUPPORTED_LOCALES,
+  normalizeSupportedLocale,
+  loadStaticLocaleMessages,
+  createStaticLocaleTranslator,
+  type SupportedLocale,
+  type StaticLocaleTranslator
+} from './static-locale'
+
 // 简化的命名空间支持
 export const useNamespace = (namespace: string) => {
   return {

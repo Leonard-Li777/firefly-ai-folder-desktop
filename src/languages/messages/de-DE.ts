@@ -15108,6 +15108,7 @@ export default {
   '41148': 'Häufige visuelle Tags',
   '41149': 'Schlüsselabschnitte',
   '41150': 'Videoinhalte umfassen: {tags}',
+  '41151': 'Zusätzliche Videoszenen: {tags}',
   '54185': 'Die Vorbereitung der Anwendung dauert länger als üblich',
   '54186': 'Anwendungsinitialisierung fehlgeschlagen',
   '54187':
