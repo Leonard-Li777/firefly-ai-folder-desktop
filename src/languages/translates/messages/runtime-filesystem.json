@@ -350,6 +350,1080 @@
       "ru-RU": "c419bbff"
     }
   },
+  "智能聚类整理": {
+    "en-US": "Intelligent clustering and sorting",
+    "es-ES": "Agrupación y clasificación inteligentes",
+    "ar-EG": "التجميع والفرز الذكي",
+    "pt-PT": "Clustering e classificação inteligentes",
+    "ru-RU": "Интеллектуальная кластеризация и сортировка",
+    "ja-JP": "インテリジェントなクラスタリングとソート",
+    "de-DE": "Intelligentes Clustering und Sortieren",
+    "fr-FR": "Regroupement et tri intelligents",
+    "ko-KR": "지능형 클러스터링 및 정렬",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(6953-6963)"
+    ],
+    "$id": 21920,
+    "$reviewed": {
+      "ar-EG": "7206f616",
+      "de-DE": "f92e1ad5",
+      "en-US": "a4b1f7bf",
+      "es-ES": "a4bb4c60",
+      "fr-FR": "d9838683",
+      "ja-JP": "b493e406",
+      "ko-KR": "4a6aa568",
+      "pt-PT": "05558cd9",
+      "ru-RU": "d0d88bed"
+    }
+  },
+  "文件扩展名": {
+    "en-US": "File Extensions",
+    "es-ES": "Extensión de archivo",
+    "ar-EG": "امتداد الملف",
+    "pt-PT": "Extensão de arquivo",
+    "ru-RU": "расширение файла",
+    "ja-JP": "ファイル拡張子",
+    "de-DE": "Dateierweiterung",
+    "fr-FR": "Extension de fichier",
+    "ko-KR": "파일 확장자",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24224-24233)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8300-8309)"
+    ],
+    "$id": 35983,
+    "$reviewed": {
+      "ar-EG": "d1883376",
+      "de-DE": "b0d7d258",
+      "en-US": "d346424d",
+      "es-ES": "3330eb7b",
+      "fr-FR": "8b5b4bb4",
+      "ja-JP": "73b93b1a",
+      "ko-KR": "f71430e2",
+      "pt-PT": "61a8f518",
+      "ru-RU": "e870a035"
+    }
+  },
+  "文件数": {
+    "en-US": "File Count",
+    "es-ES": "Número de archivos",
+    "ar-EG": "عدد الملفات",
+    "pt-PT": "Número de ficheiros",
+    "ru-RU": "Количество файлов",
+    "ja-JP": "ファイル数",
+    "de-DE": "Anzahl der Dateien",
+    "fr-FR": "Nombre de fichiers",
+    "ko-KR": "파일 수",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24240-24247)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24723-24730)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8316-8323)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8771-8778)"
+    ],
+    "$id": 35988,
+    "$reviewed": {
+      "ar-EG": "fb6ffdbd",
+      "de-DE": "ed409b88",
+      "en-US": "035bb12c",
+      "es-ES": "2228633a",
+      "fr-FR": "39106b5b",
+      "ja-JP": "95d36d0c",
+      "ko-KR": "03261d26",
+      "pt-PT": "d0bc7e99",
+      "ru-RU": "732867ab"
+    }
+  },
+  "分类维度": {
+    "en-US": "Classification dimension",
+    "es-ES": "Dimensión de clasificación",
+    "ar-EG": "البعد التصنيفي",
+    "pt-PT": "Dimensão de classificação",
+    "ru-RU": "Классификационное измерение",
+    "ja-JP": "分類軸",
+    "de-DE": "Klassifizierungsdimension",
+    "fr-FR": "Dimension de classement",
+    "ko-KR": "분류 차원",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24695-24703)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8743-8751)"
+    ],
+    "$id": 35989,
+    "$reviewed": {
+      "ar-EG": "bae323dd",
+      "de-DE": "ce7f86f7",
+      "en-US": "9747e85d",
+      "es-ES": "223ef5da",
+      "fr-FR": "21b7477b",
+      "ja-JP": "7261fe82",
+      "ko-KR": "795a1f89",
+      "pt-PT": "9f476760",
+      "ru-RU": "800999a0"
+    }
+  },
+  "标签": {
+    "en-US": "Tags",
+    "es-ES": "Etiquetas",
+    "ar-EG": "العلامات",
+    "pt-PT": "Etiquetas",
+    "ru-RU": "Метки",
+    "ja-JP": "タグ",
+    "de-DE": "Tags",
+    "fr-FR": "Étiquettes",
+    "ko-KR": "태그",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24710-24716)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8758-8764)"
+    ],
+    "$id": 35990,
+    "$reviewed": {
+      "ar-EG": "d6ed2a97",
+      "de-DE": "848eed0f",
+      "en-US": "848eed0f",
+      "es-ES": "d830f424",
+      "fr-FR": "e26c690c",
+      "ja-JP": "26fff73d",
+      "ko-KR": "104dbb78",
+      "pt-PT": "d830f424",
+      "ru-RU": "af4ac2ed"
+    }
+  },
+  "核心引擎未初始化，请等待初始化完成后再试": {
+    "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
+    "es-ES": "El motor principal no está inicializado, espere a que la inicialización se complete e inténtelo de nuevo",
+    "ar-EG": "المحرك الأساسي غير مهيأ، يرجى الانتظار حتى يكتمل التهيئة ثم المحاولة مرة أخرى",
+    "pt-PT": "O motor principal não está inicializado. Aguarde a conclusão da inicialização e tente novamente.",
+    "ru-RU": "Основной движок не инициализирован, подождите завершения инициализации и повторите попытку",
+    "ja-JP": "コアエンジンが初期化されていません。初期化が完了するまでお待ちいただいた後、再度お試しください。",
+    "de-DE": "Kern-Engine nicht initialisiert, bitte warten Sie, bis die Initialisierung abgeschlossen ist, und versuchen Sie es erneut",
+    "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
+    "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25924-25948)"
+    ],
+    "$id": 8077,
+    "$reviewed": {
+      "ar-EG": "db7f772c",
+      "de-DE": "41d3ab88",
+      "en-US": "73058c72",
+      "es-ES": "f9368cc5",
+      "fr-FR": "b024ef47",
+      "ja-JP": "87c440d4",
+      "ko-KR": "b5d8fe26",
+      "pt-PT": "39588879",
+      "ru-RU": "6fb36d7d"
+    }
+  },
+  "工作目录不存在: {workspaceDirectoryPath}": {
+    "en-US": "Workspace directory does not exist: {workspaceDirectoryPath}",
+    "es-ES": "El directorio de trabajo no existe: {workspaceDirectoryPath}",
+    "ar-EG": "دليل العمل غير موجود: {workspaceDirectoryPath}",
+    "pt-PT": "Diretório de trabalho não existe: {workspaceDirectoryPath}",
+    "ru-RU": "Рабочая директория не существует: {workspaceDirectoryPath}",
+    "ja-JP": "作業ディレクトリが存在しません: {workspaceDirectoryPath}",
+    "de-DE": "Arbeitsverzeichnis nicht vorhanden: {workspaceDirectoryPath}",
+    "fr-FR": "Le répertoire de travail n'existe pas : {workspaceDirectoryPath}",
+    "ko-KR": "작업 디렉터리가 존재하지 않습니다: {workspaceDirectoryPath}",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/PersistenceManager.ts(1060-1097)"
+    ],
+    "$id": 8136,
+    "$reviewed": {
+      "ar-EG": "1d05881c",
+      "de-DE": "2582cf7a",
+      "en-US": "25b845ae",
+      "es-ES": "8535170e",
+      "fr-FR": "d0df3cbc",
+      "ja-JP": "3e3cb924",
+      "ko-KR": "2f61d925",
+      "pt-PT": "cded8d47",
+      "ru-RU": "864d9ba2"
+    }
+  },
+  "{year}年": {
+    "en-US": "{year}",
+    "es-ES": "Año {year}",
+    "ar-EG": "سنة {year}",
+    "pt-PT": "Ano {year}",
+    "ru-RU": "{year} г.",
+    "ja-JP": "{year}年",
+    "de-DE": "Jahr {year}",
+    "fr-FR": "Année {year}",
+    "ko-KR": "{year}년",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10965-10976)"
+    ],
+    "$id": 33499,
+    "$reviewed": {
+      "ar-EG": "96ecd8b9",
+      "de-DE": "4b146e97",
+      "en-US": "7dd522f9",
+      "es-ES": "4bcf3468",
+      "fr-FR": "69aa18ae",
+      "ko-KR": "d27597e6",
+      "pt-PT": "4b2be7a5",
+      "ru-RU": "3573c889"
+    }
+  },
+  "未知年份": {
+    "en-US": "Unknown year",
+    "es-ES": "Año desconocido",
+    "ar-EG": "سنة غير معروفة",
+    "pt-PT": "Ano desconhecido",
+    "ru-RU": "Неизвестный год",
+    "ja-JP": "不明な年",
+    "de-DE": "Unbekanntes Jahr",
+    "fr-FR": "Année inconnue",
+    "ko-KR": "연도를 알 수 없음",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10990-10998)"
+    ],
+    "$id": 33500,
+    "$reviewed": {
+      "ar-EG": "a7799988",
+      "de-DE": "c0921bf8",
+      "en-US": "cb54d280",
+      "es-ES": "f6d283fc",
+      "fr-FR": "e9e4d374",
+      "ja-JP": "eb5cf806",
+      "ko-KR": "f242230a",
+      "pt-PT": "330bdc79",
+      "ru-RU": "25666626"
+    }
+  },
+  "未知月份": {
+    "en-US": "Unknown month",
+    "es-ES": "Mes desconocido",
+    "ar-EG": "شهر غير معروف",
+    "pt-PT": "Mês desconhecido",
+    "ru-RU": "Неизвестный месяц",
+    "ja-JP": "不明な月",
+    "de-DE": "Unbekannter Monat",
+    "fr-FR": "Mois inconnu",
+    "ko-KR": "알 수 없는 달",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11072-11080)"
+    ],
+    "$id": 33501,
+    "$reviewed": {
+      "ar-EG": "fee10743",
+      "de-DE": "3c8110d5",
+      "en-US": "758907ef",
+      "es-ES": "86a7a6f9",
+      "fr-FR": "6e2427e4",
+      "ja-JP": "cbf84025",
+      "ko-KR": "be76016d",
+      "pt-PT": "f0ca5542",
+      "ru-RU": "ca4211e5"
+    }
+  },
+  "未知作者": {
+    "en-US": "Unknown author",
+    "es-ES": "Autor desconocido",
+    "ar-EG": "مؤلف غير معروف",
+    "pt-PT": "Autor desconhecido",
+    "ru-RU": "Неизвестный автор",
+    "ja-JP": "作者不明",
+    "de-DE": "Unbekannter Autor",
+    "fr-FR": "Auteur inconnu",
+    "ko-KR": "알 수 없는 저자",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11180-11188)"
+    ],
+    "$id": 33502,
+    "$reviewed": {
+      "ar-EG": "72896cb6",
+      "de-DE": "d62023cc",
+      "en-US": "d7600d9a",
+      "es-ES": "bceede82",
+      "fr-FR": "b654d4a2",
+      "ja-JP": "0860331e",
+      "ko-KR": "e27f1429",
+      "pt-PT": "71ff4559",
+      "ru-RU": "e2492866"
+    }
+  },
+  "未知地点": {
+    "en-US": "Unknown location",
+    "es-ES": "Ubicación desconocida",
+    "ar-EG": "مكان غير معروف",
+    "pt-PT": "Localização desconhecida",
+    "ru-RU": "Неизвестное место",
+    "ja-JP": "不明な場所",
+    "de-DE": "Unbekannter Ort",
+    "fr-FR": "Emplacement inconnu",
+    "ko-KR": "알 수 없는 위치",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11286-11294)"
+    ],
+    "$id": 33503,
+    "$reviewed": {
+      "ar-EG": "7e9d7f13",
+      "de-DE": "52cd6210",
+      "en-US": "4f20e4f5",
+      "es-ES": "22e043d6",
+      "fr-FR": "c1f83033",
+      "ja-JP": "a068c0fc",
+      "ko-KR": "298c13c7",
+      "pt-PT": "6587d1ac",
+      "ru-RU": "11327a69"
+    }
+  },
+  "未知色调": {
+    "en-US": "Unknown hue",
+    "es-ES": "Tono desconocido",
+    "ar-EG": "لون غير معروف",
+    "pt-PT": "Matiz desconhecido",
+    "ru-RU": "Неизвестный оттенок",
+    "ja-JP": "不明な色調",
+    "de-DE": "Unbekannter Farbton",
+    "fr-FR": "Teinte inconnue",
+    "ko-KR": "알 수 없는 색조",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11390-11398)"
+    ],
+    "$id": 33504,
+    "$reviewed": {
+      "ar-EG": "06e3ecd1",
+      "de-DE": "efdf6dc1",
+      "en-US": "cb210fc2",
+      "es-ES": "9d52ef74",
+      "fr-FR": "aa0d7b03",
+      "ja-JP": "b5f85d8e",
+      "ko-KR": "6916fb6a",
+      "pt-PT": "8fa9d9ea",
+      "ru-RU": "1caf6101"
+    }
+  },
+  "未知语言": {
+    "en-US": "Unknown language",
+    "es-ES": "Idioma desconocido",
+    "ar-EG": "لغة غير معروفة",
+    "pt-PT": "Idioma desconhecido",
+    "ru-RU": "Неизвестный язык",
+    "ja-JP": "不明な言語",
+    "de-DE": "Unbekannte Sprache",
+    "fr-FR": "Langue inconnue",
+    "ko-KR": "알 수 없는 언어",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11498-11506)"
+    ],
+    "$id": 33505,
+    "$reviewed": {
+      "ar-EG": "e5803d19",
+      "de-DE": "666d21bb",
+      "en-US": "e4f2add9",
+      "es-ES": "e4005241",
+      "fr-FR": "242b80e6",
+      "ja-JP": "64906ad2",
+      "ko-KR": "1108852c",
+      "pt-PT": "eafa3edc",
+      "ru-RU": "3ab5b23e"
+    }
+  },
+  "其他项目": {
+    "en-US": "Other projects",
+    "es-ES": "Otros proyectos",
+    "ar-EG": "مشاريع أخرى",
+    "pt-PT": "Outros projetos",
+    "ru-RU": "Другие проекты",
+    "ja-JP": "その他のプロジェクト",
+    "de-DE": "Andere Projekte",
+    "fr-FR": "Autres projets",
+    "ko-KR": "기타 프로젝트",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12425-12433)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(24433-24441)"
+    ],
+    "$id": 33506,
+    "$reviewed": {
+      "ar-EG": "c2f8ec44",
+      "de-DE": "36797f4c",
+      "en-US": "193c99c1",
+      "es-ES": "77189573",
+      "fr-FR": "81fdd175",
+      "ja-JP": "9b981535",
+      "ko-KR": "a84f220f",
+      "pt-PT": "a21abebb",
+      "ru-RU": "59ba7167"
+    }
+  },
+  "其他": {
+    "en-US": "Other",
+    "es-ES": "Otros",
+    "ar-EG": "أخرى",
+    "pt-PT": "Outro",
+    "ru-RU": "Другое",
+    "ja-JP": "その他",
+    "de-DE": "Sonstiges",
+    "fr-FR": "Autre",
+    "ko-KR": "기타",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12739-12745)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(17814-17820)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(21350-21356)"
+    ],
+    "$id": 33507,
+    "$reviewed": {
+      "ar-EG": "83b4b55a",
+      "de-DE": "aafe0752",
+      "en-US": "6e6a6f20",
+      "es-ES": "addfa495",
+      "fr-FR": "43dacf9e",
+      "ja-JP": "7c2281ce",
+      "ko-KR": "44650a96",
+      "pt-PT": "7c10b180",
+      "ru-RU": "8f96cac0"
+    }
+  },
+  "默认项目": {
+    "en-US": "Default project",
+    "es-ES": "Proyecto predeterminado",
+    "ar-EG": "المشروع الافتراضي",
+    "pt-PT": "Projeto predefinido",
+    "ru-RU": "Проект по умолчанию",
+    "ja-JP": "デフォルトのプロジェクト",
+    "de-DE": "Standardprojekt",
+    "fr-FR": "Projet par défaut",
+    "ko-KR": "기본 프로젝트",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(25163-25171)"
+    ],
+    "$id": 33508,
+    "$reviewed": {
+      "ar-EG": "30a99c6c",
+      "de-DE": "03382181",
+      "en-US": "e96dab2c",
+      "es-ES": "1f329dbc",
+      "fr-FR": "43dff240",
+      "ja-JP": "9db44f6b",
+      "ko-KR": "0fc74618",
+      "pt-PT": "5234a4c9",
+      "ru-RU": "7b472941"
+    }
+  },
+  "全部文件": {
+    "en-US": "All files",
+    "es-ES": "Todos los archivos",
+    "ar-EG": "جميع الملفات",
+    "pt-PT": "Todos os arquivos",
+    "ru-RU": "Все файлы",
+    "ja-JP": "すべてのファイル",
+    "de-DE": "Alle Dateien",
+    "fr-FR": "Tous les fichiers",
+    "ko-KR": "모든 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27256-27264)"
+    ],
+    "$id": 33509,
+    "$reviewed": {
+      "ar-EG": "6c44ff4c",
+      "de-DE": "79fa992f",
+      "en-US": "f7857dcc",
+      "es-ES": "80c078ba",
+      "fr-FR": "656a3db5",
+      "ja-JP": "1df21c7a",
+      "ko-KR": "11c57e37",
+      "pt-PT": "b4f1bf84",
+      "ru-RU": "03940f35"
+    }
+  },
+  "未找到符合条件的文件，已保留全部 {count} 个文件供查看": {
+    "en-US": "No matching files found; all {count} files kept for viewing",
+    "es-ES": "No se encontraron archivos coincidentes; se mantuvieron los {count} archivos para su visualización",
+    "ar-EG": "لم يتم العثور على ملفات مطابقة، وتم الإبقاء على جميع الملفات ({count}) للعرض",
+    "pt-PT": "Nenhum ficheiro correspondente encontrado; todos os {count} ficheiros foram mantidos para visualização",
+    "ru-RU": "Подходящие файлы не найдены; все {count} файлов оставлены для просмотра",
+    "ja-JP": "条件に一致するファイルが見つからなかったため、全 {count} 件のファイルを閲覧用として保持しました",
+    "de-DE": "Keine passenden Dateien gefunden; alle {count} Dateien bleiben zur Ansicht erhalten",
+    "fr-FR": "Aucun fichier correspondant trouvé ; les {count} fichiers ont été conservés pour consultation",
+    "ko-KR": "조건에 맞는 파일을 찾지 못해 전체 {count}개 파일을 보기용으로 유지했습니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27558-27593)"
+    ],
+    "$id": 33510,
+    "$reviewed": {
+      "ar-EG": "c7a0231a",
+      "de-DE": "66212ca4",
+      "en-US": "15e3f5b4",
+      "es-ES": "8d42546f",
+      "fr-FR": "9c54af5d",
+      "ja-JP": "0443172b",
+      "ko-KR": "52c3545c",
+      "pt-PT": "67d8f84a",
+      "ru-RU": "67e9a9b8"
+    }
+  },
+  "筛选结果": {
+    "en-US": "Filter results",
+    "es-ES": "Resultados filtrados",
+    "ar-EG": "نتائج التصفية",
+    "pt-PT": "Resultados filtrados",
+    "ru-RU": "Результаты фильтрации",
+    "ja-JP": "フィルタ結果",
+    "de-DE": "Filterergebnisse",
+    "fr-FR": "Résultats du filtre",
+    "ko-KR": "필터 결과",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28117-28125)"
+    ],
+    "$id": 33511,
+    "$reviewed": {
+      "ar-EG": "3c46067e",
+      "de-DE": "4d2323a1",
+      "en-US": "56f95ae4",
+      "es-ES": "4700a327",
+      "fr-FR": "d3333f03",
+      "ja-JP": "0dd14063",
+      "ko-KR": "b5dc32c4",
+      "pt-PT": "4700a327",
+      "ru-RU": "83529764"
+    }
+  },
+  "其余文件": {
+    "en-US": "Remaining files",
+    "es-ES": "Archivos restantes",
+    "ar-EG": "الملفات المتبقية",
+    "pt-PT": "Ficheiros restantes",
+    "ru-RU": "Остальные файлы",
+    "ja-JP": "残りのファイル",
+    "de-DE": "Verbleibende Dateien",
+    "fr-FR": "Fichiers restants",
+    "ko-KR": "남은 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28418-28426)"
+    ],
+    "$id": 33512,
+    "$reviewed": {
+      "ar-EG": "c4f7a9cc",
+      "de-DE": "dd03b623",
+      "en-US": "0eac8d12",
+      "es-ES": "6e7de562",
+      "fr-FR": "ad7dfc7b",
+      "ja-JP": "87a3c6bd",
+      "ko-KR": "8d4e6152",
+      "pt-PT": "297a46cf",
+      "ru-RU": "a812ed1a"
+    }
+  },
+  "无法创建虚拟目录：名称\"{name}\"及其所有衍生名称均已被占用": {
+    "en-US": "Cannot create virtual directory: name \"{name}\" and all its derived names are already in use",
+    "es-ES": "No se puede crear el directorio virtual: el nombre \"{name}\" y todos sus nombres derivados ya están en uso",
+    "ar-EG": "تعذر إنشاء الدليل الافتراضي: الاسم \"{name}\" وجميع الأسماء المشتقة منه مشغولة",
+    "pt-PT": "Não é possível criar diretório virtual: o nome \"{name}\" e todos os seus nomes derivados já estão em uso",
+    "ru-RU": "Невозможно создать виртуальную директорию: имя \"{name}\" и все его производные имена уже заняты",
+    "ja-JP": "仮想ディレクトリを作成できません：名前「{name}」およびそのすべての派生名は既に使用されています",
+    "de-DE": "Virtuelles Verzeichnis kann nicht erstellt werden: Der Name \"{name}\" und alle abgeleiteten Namen sind bereits vergeben",
+    "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
+    "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11727-11763)"
+    ],
+    "$id": 8137,
+    "$reviewed": {
+      "ar-EG": "b74f43c8",
+      "de-DE": "dfd8c4a4",
+      "en-US": "5754de1e",
+      "es-ES": "6f408dc0",
+      "fr-FR": "5ec9b838",
+      "ja-JP": "a330aeb8",
+      "ko-KR": "62a94406",
+      "pt-PT": "f2b90417",
+      "ru-RU": "92082473"
+    }
+  },
+  "虚拟目录不存在": {
+    "en-US": "Virtual directory does not exist",
+    "es-ES": "El directorio virtual no existe",
+    "ar-EG": "الدليل الافتراضي غير موجود",
+    "pt-PT": "Diretório virtual não existe",
+    "ru-RU": "Виртуальная директория не существует",
+    "ja-JP": "仮想ディレクトリが存在しません",
+    "de-DE": "Virtuelles Verzeichnis nicht vorhanden",
+    "fr-FR": "Le répertoire virtuel n'existe pas",
+    "ko-KR": "가상 디렉터리가 존재하지 않습니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11925-11936)"
+    ],
+    "$id": 8138,
+    "$reviewed": {
+      "ar-EG": "4e863434",
+      "de-DE": "ec821d14",
+      "en-US": "65ac2ff7",
+      "es-ES": "efa03858",
+      "fr-FR": "17243dd6",
+      "ja-JP": "74751ee6",
+      "ko-KR": "166d775e",
+      "pt-PT": "55489d44",
+      "ru-RU": "ff8db40e"
+    }
+  },
+  "无法更新名称：名称\"{name}\"已被占用": {
+    "en-US": "Cannot update name: name \"{name}\" is already in use",
+    "es-ES": "No se puede actualizar el nombre: el nombre \"{name}\" ya está en uso",
+    "ar-EG": "تعذر تحديث الاسم: الاسم \"{name}\" مشغول",
+    "pt-PT": "Não é possível atualizar o nome: o nome \"{name}\" já está em uso",
+    "ru-RU": "Невозможно обновить имя: имя \"{name}\" уже занято",
+    "ja-JP": "名前を更新できません：名前「{name}」は既に使用されています",
+    "de-DE": "Name kann nicht aktualisiert werden: Der Name \"{name}\" ist bereits vergeben",
+    "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
+    "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12749-12774)"
+    ],
+    "$id": 8139,
+    "$reviewed": {
+      "ar-EG": "cdd920c9",
+      "de-DE": "eaceff7f",
+      "en-US": "e9f292e2",
+      "es-ES": "9ed58d95",
+      "fr-FR": "4a1b859d",
+      "ja-JP": "f0c457bc",
+      "ko-KR": "27401422",
+      "pt-PT": "b9f6ae03",
+      "ru-RU": "a80b56db"
+    }
+  },
+  "100% 完全精确一致文件": {
+    "en-US": "100% Exact Duplicate Files",
+    "es-ES": "Archivo con una coincidencia exacta al 100 %",
+    "ar-EG": "ملفات متطابقة بنسبة 100% بشكل دقيق",
+    "pt-PT": "100% de correspondência exata perfeita de ficheiros",
+    "ru-RU": "Документ, на 100 % точно соответствующий оригиналу",
+    "ja-JP": "100%完全に正確で一貫性のある文書",
+    "de-DE": "100% exakt identische Dateien",
+    "fr-FR": "Fichier 100 % identique et parfaitement exact",
+    "ko-KR": "100% 완전 일치는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(370-387)"
+    ],
+    "$id": 19946,
+    "$reviewed": {
+      "ar-EG": "fac993a2",
+      "de-DE": "a37f1fca",
+      "en-US": "ef05301a",
+      "es-ES": "0f6b2a08",
+      "fr-FR": "bd4daa76",
+      "ja-JP": "685a7c5e",
+      "ko-KR": "38544cb4",
+      "pt-PT": "0035b78b",
+      "ru-RU": "edbc74a9"
+    }
+  },
+  "视觉感知相似图像": {
+    "en-US": "Perceptually Similar Images",
+    "es-ES": "Imágenes visualmente similares",
+    "ar-EG": "صور متشابهة بصرياً",
+    "pt-PT": "Imagens com similaridade perceptiva visual",
+    "ru-RU": "Визуально схожие изображения",
+    "ja-JP": "視覚的に似たような画像を知覚する",
+    "de-DE": "Visuell ähnliche Bilder",
+    "fr-FR": "Images visuellement similaires",
+    "ko-KR": "시각적 유사 이미지",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(487-499)"
+    ],
+    "$id": 19947,
+    "$reviewed": {
+      "ar-EG": "f25ddec7",
+      "de-DE": "60156dca",
+      "en-US": "bfd35592",
+      "es-ES": "152f4bda",
+      "fr-FR": "d0dd3ba1",
+      "ja-JP": "a1ae8b3b",
+      "ko-KR": "350188ca",
+      "pt-PT": "d617eac2",
+      "ru-RU": "18711860"
+    }
+  },
+  "同源/声学相似音频文件": {
+    "en-US": "Same Source/Acoustically Similar Audio Files",
+    "es-ES": "Archivos de audio homólogos o acústicamente similares",
+    "ar-EG": "ملفات صوتية متشابهة في المصدر/صوتياً",
+    "pt-PT": "Ficheiros de áudio idênticos/acusticamente similares",
+    "ru-RU": "Одноименные/акустически схожие аудиофайлы",
+    "ja-JP": "相同/音響的に類似したオーディオファイル",
+    "de-DE": "Audiodateien gleichen Ursprungs / akustisch ähnliche Audiodateien",
+    "fr-FR": "Fichiers audio identiques ou similaires sur le plan acoustique",
+    "ko-KR": "동음/음성 유사 오디오 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(594-609)"
+    ],
+    "$id": 19948,
+    "$reviewed": {
+      "ar-EG": "225c7756",
+      "de-DE": "9d444e81",
+      "en-US": "73b189f6",
+      "es-ES": "3cf0b552",
+      "fr-FR": "5e72bf83",
+      "ja-JP": "985eb1bf",
+      "ko-KR": "ae84ef1d",
+      "pt-PT": "51400f0a",
+      "ru-RU": "8b0aa857"
+    }
+  },
+  "同源/画面相似视频文件": {
+    "en-US": "Same Source/Visually Similar Video Files",
+    "es-ES": "Archivos de vídeo de origen idéntico o con imágenes similares",
+    "ar-EG": "ملفات فيديو متشابهة في المصدر/بصرياً",
+    "pt-PT": "Ficheiros de vídeo idênticos/visualmente similares",
+    "ru-RU": "Видеофайлы с одинаковым источником/схожими кадрами",
+    "ja-JP": "同じ起源/同じような映像のビデオファイル",
+    "de-DE": "Videodateien gleichen Ursprungs / visuell ähnliche Videodateien",
+    "fr-FR": "Fichiers vidéo provenant de la même source ou présentant des images similaires",
+    "ko-KR": "동원/화면 유사 비디오 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(709-724)"
+    ],
+    "$id": 19949,
+    "$reviewed": {
+      "ar-EG": "55d8ad95",
+      "de-DE": "ea576f53",
+      "en-US": "62feb50a",
+      "es-ES": "0e74d3b4",
+      "fr-FR": "da24c2ee",
+      "ja-JP": "9203d5c5",
+      "ko-KR": "a6b60cff",
+      "pt-PT": "5cc959f5",
+      "ru-RU": "ea3079a5"
+    }
+  },
+  "扩展名不匹配文件": {
+    "en-US": "Files with Mismatched Extensions",
+    "es-ES": "Archivos con extensión no coincidente",
+    "ar-EG": "ملفات بأسماء امتداد غير متطابقة",
+    "pt-PT": "Ficheiros com extensões não correspondentes",
+    "ru-RU": "Файлы с несовпадающими расширениями",
+    "ja-JP": "拡張子がファイルと一致しません",
+    "de-DE": "Dateien mit nicht übereinstimmenden Erweiterungen",
+    "fr-FR": "Fichiers dont l'extension ne correspond pas",
+    "ko-KR": "확장자 불일치 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(782-794)"
+    ],
+    "$id": 19950,
+    "$reviewed": {
+      "ar-EG": "b2fba1e1",
+      "de-DE": "c74be861",
+      "en-US": "6b8b1e62",
+      "es-ES": "0f2e7f86",
+      "fr-FR": "54d2c1d3",
+      "ja-JP": "9cb30b73",
+      "ko-KR": "f4fe9ae2",
+      "pt-PT": "a31c895f",
+      "ru-RU": "9f1fa64d"
+    }
+  },
+  "空文件夹": {
+    "en-US": "Empty folder",
+    "es-ES": "Carpeta vacia",
+    "ar-EG": "مجلد فارغ",
+    "pt-PT": "Pasta vazia",
+    "ru-RU": "пустая папка",
+    "ja-JP": "空のフォルダ",
+    "de-DE": "Leerer Ordner",
+    "fr-FR": "Dossier vide",
+    "ko-KR": "빈 폴더",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(876-884)"
+    ],
+    "$id": 19951,
+    "$reviewed": {
+      "ar-EG": "1b726ed6",
+      "de-DE": "450687e6",
+      "en-US": "8920b204",
+      "es-ES": "bcd8dea2",
+      "fr-FR": "2df0b68f",
+      "ja-JP": "97a354be",
+      "ko-KR": "d79fcec8",
+      "pt-PT": "9b722b44",
+      "ru-RU": "f117c1ee"
+    }
+  },
+  "占用空间超大文件": {
+    "en-US": "Oversized Files",
+    "es-ES": "Archivos que ocupan mucho espacio",
+    "ar-EG": "ملفات تشغل حيزاً كبيراً",
+    "pt-PT": "Ficheiros que ocupam muito espaço",
+    "ru-RU": "Файлы, занимающие очень много места",
+    "ja-JP": "多くのスペースを占めるファイル",
+    "de-DE": "Dateien mit übermäßigem Speicherplatzbedarf",
+    "fr-FR": "Fichiers très volumineux",
+    "ko-KR": "대용량 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(958-970)"
+    ],
+    "$id": 19952,
+    "$reviewed": {
+      "ar-EG": "6c340b27",
+      "de-DE": "42011f43",
+      "en-US": "d25512da",
+      "es-ES": "e92c5043",
+      "fr-FR": "2027d8b4",
+      "ja-JP": "6a0c714c",
+      "ko-KR": "ab41b52c",
+      "pt-PT": "ebc0a0e2",
+      "ru-RU": "eb17058f"
+    }
+  },
+  "0 字节空文件": {
+    "en-US": "0 byte empty file",
+    "es-ES": "Archivo vacío de 0 bytes.",
+    "ar-EG": "0 بايت ملف فارغ",
+    "pt-PT": "Arquivo vazio de 0 bytes",
+    "ru-RU": "пустой файл размером 0 байт",
+    "ja-JP": "0バイトの空のファイル",
+    "de-DE": "0 Byte leere Datei",
+    "fr-FR": "Fichier vide de 0 octet",
+    "ko-KR": "0바이트의 빈 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1048-1059)"
+    ],
+    "$id": 19953,
+    "$reviewed": {
+      "ar-EG": "38200d9d",
+      "de-DE": "b25d52b2",
+      "en-US": "a16bf75c",
+      "es-ES": "ea2ccd94",
+      "fr-FR": "2033010b",
+      "ja-JP": "361567cc",
+      "ko-KR": "fdad034c",
+      "pt-PT": "ea94e6b5",
+      "ru-RU": "cf4d4f5a"
+    }
+  },
+  "临时与残留缓存文件": {
+    "en-US": "Temporary and Residual Cache Files",
+    "es-ES": "Archivos de caché temporales y residuales",
+    "ar-EG": "ملفات التخزين المؤقت المؤقتة والمتبقية",
+    "pt-PT": "Ficheiros de cache temporários e residuais",
+    "ru-RU": "Временные и остаточные файлы кэша",
+    "ja-JP": "一時キャッシュファイルと残りキャッシュファイル",
+    "de-DE": "Temporäre und verwaiste Cache-Dateien",
+    "fr-FR": "Fichiers de cache temporaires et résiduels",
+    "ko-KR": "임시 및 잔여 캐시 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1140-1153)"
+    ],
+    "$id": 19954,
+    "$reviewed": {
+      "ar-EG": "3d647a01",
+      "de-DE": "e0eb1946",
+      "en-US": "7974f9b6",
+      "es-ES": "4db3d411",
+      "fr-FR": "37cec45c",
+      "ja-JP": "7fad20be",
+      "ko-KR": "6128c737",
+      "pt-PT": "18ac8e36",
+      "ru-RU": "4d4c61cd"
+    }
+  },
+  "无效或断裂的软链接": {
+    "en-US": "Invalid or Broken Symbolic Links",
+    "es-ES": "Enlaces simbólicos inválidos o rotos",
+    "ar-EG": "روابط رمزية غير صالحة أو مقطوعة",
+    "pt-PT": "Links simbólicos inválidos ou partidos",
+    "ru-RU": "Недействительные или неработающие символьные ссылки",
+    "ja-JP": "無効または破損したソフトリンク",
+    "de-DE": "Ungültige oder gebrochene symbolische Links",
+    "fr-FR": "Liens symboliques invalides ou rompus",
+    "ko-KR": "무효하거나 연결이 끊긴 심볼릭 링크",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1241-1254)"
+    ],
+    "$id": 19955,
+    "$reviewed": {
+      "ar-EG": "aafa4417",
+      "de-DE": "27d6ac1e",
+      "en-US": "399bfaf4",
+      "es-ES": "23acc890",
+      "fr-FR": "0e38b0d8",
+      "ja-JP": "577db822",
+      "ko-KR": "603fdd15",
+      "pt-PT": "edbfdb90",
+      "ru-RU": "99df659d"
+    }
+  },
+  "损坏或无法解码的文件": {
+    "en-US": "Corrupted or Undecodable Files",
+    "es-ES": "Archivos dañados o que no se pueden descodificar",
+    "ar-EG": "ملفات تالفة أو لا يمكن فك تشفيرها",
+    "pt-PT": "Ficheiros corrompidos ou não decodificáveis",
+    "ru-RU": "Повреждённые или не поддающиеся декодированию файлы",
+    "ja-JP": "破損したファイルまたはデコード不能なファイル",
+    "de-DE": "Beschädigte oder nicht decodierte Dateien",
+    "fr-FR": "Fichiers endommagés ou impossibles à décoder",
+    "ko-KR": "손상이 있거나 디코딩할 수 없는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1334-1348)"
+    ],
+    "$id": 19956,
+    "$reviewed": {
+      "ar-EG": "8e9d506b",
+      "de-DE": "cf6fc770",
+      "en-US": "0693796f",
+      "es-ES": "578158c4",
+      "fr-FR": "8c6b04db",
+      "ja-JP": "4ee7cac1",
+      "ko-KR": "e1cea52e",
+      "pt-PT": "42f16892",
+      "ru-RU": "0ad1335b"
+    }
+  },
+  "包含异常/不合规字符的文件名": {
+    "en-US": "Filenames with Abnormal/Non-Compliant Characters",
+    "es-ES": "Nombres de archivo que contienen caracteres anómalos o no conformes",
+    "ar-EG": "ملفات بأسماء تحتوي على أحرف غير طبيعية/غير متوافقة",
+    "pt-PT": "Nomes de ficheiros com caracteres anómalos/não conformes",
+    "ru-RU": "Имена файлов, содержащие нестандартные/недопустимые символы",
+    "ja-JP": "異常/不適合文字を含むファイル名",
+    "de-DE": "Dateinamen mit ungewöhnlichen / nicht konformen Zeichen",
+    "fr-FR": "Noms de fichiers contenant des caractères inhabituels ou non conformes",
+    "ko-KR": "비정상/비표준 문자가 포함된 파일 이름",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1422-1440)"
+    ],
+    "$id": 19957,
+    "$reviewed": {
+      "ar-EG": "adb833df",
+      "de-DE": "2834326a",
+      "en-US": "30c64f4f",
+      "es-ES": "cbe1b443",
+      "fr-FR": "2a76253d",
+      "ja-JP": "16204bc4",
+      "ko-KR": "7f837645",
+      "pt-PT": "0b847fae",
+      "ru-RU": "27481117"
+    }
+  },
+  "可清除 Exif 隐私信息的文件": {
+    "en-US": "Files with Removable Exif Privacy Data",
+    "es-ES": "Archivos en los que se puede eliminar la información de privacidad EXIF",
+    "ar-EG": "ملفات يمكن حذف معلومات الخصوصية الخاصة بها (Exif)",
+    "pt-PT": "Ficheiros com informações de privacidade Exif apagáveis",
+    "ru-RU": "Файлы, из которых можно удалить конфиденциальную информацию Exif",
+    "ja-JP": "Exifの個人情報を消去できるファイル",
+    "de-DE": "Dateien mit löschbaren Exif-Privatsphäre-Informationen",
+    "fr-FR": "Fichiers permettant de supprimer les informations de confidentialité Exif",
+    "ko-KR": "Exif 비공개 정보를 제거할 수 있는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1496-1516)"
+    ],
+    "$id": 19958,
+    "$reviewed": {
+      "ar-EG": "24d7753e",
+      "de-DE": "85127987",
+      "en-US": "27fb8b89",
+      "es-ES": "ccba9df1",
+      "fr-FR": "c4e47bc3",
+      "ja-JP": "53656652",
+      "ko-KR": "96f9df62",
+      "pt-PT": "80191212",
+      "ru-RU": "6f47c46c"
+    }
+  },
+  "可转码/优化的高效能视频": {
+    "en-US": "Transcodable/Optimizable High-Efficiency Video",
+    "es-ES": "Vídeos de alto rendimiento que se pueden transcodificar u optimizar",
+    "ar-EG": "فيديو عالي الكفاءة قابل للترميز/التحسين",
+    "pt-PT": "Vídeos de alta eficiência passíveis de transcodificação/otimização",
+    "ru-RU": "Видео с высокой производительностью, поддерживающее транскодирование и оптимизацию",
+    "ja-JP": "トランスコーディング/最適化された高性能ビデオ",
+    "de-DE": "Hoch effiziente Videos zur Transkodierung / Optimierung",
+    "fr-FR": "Vidéos haute performance pouvant être encodées/optimisées",
+    "ko-KR": "변환/최적화가 가능한 고효율 비디오",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1575-1591)"
+    ],
+    "$id": 19959,
+    "$reviewed": {
+      "ar-EG": "dc59b574",
+      "de-DE": "cf15e863",
+      "en-US": "182415b6",
+      "es-ES": "1020dee3",
+      "fr-FR": "f20a1a9b",
+      "ja-JP": "3087ce49",
+      "ko-KR": "461d3aaa",
+      "pt-PT": "d3a8816d",
+      "ru-RU": "f558c18c"
+    }
+  },
+  "多模态特征识别组": {
+    "en-US": "Multimodal Feature Recognition Groups",
+    "es-ES": "Grupo de reconocimiento de características multimodales",
+    "ar-EG": "مجموعات التعرف على السمات متعددة الوسائط",
+    "pt-PT": "Grupo de identificação de características multimodais",
+    "ru-RU": "Группа по распознаванию мультимодальных признаков",
+    "ja-JP": "マルチモーダル特徴認識グループ",
+    "de-DE": "Gruppen mit multimodaler Merkmalserkennung",
+    "fr-FR": "Groupe de reconnaissance des caractéristiques multimodales",
+    "ko-KR": "다중모달 특징 인식 그룹",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1635-1647)"
+    ],
+    "$id": 19960,
+    "$reviewed": {
+      "ar-EG": "5a826c0d",
+      "de-DE": "6277b74f",
+      "en-US": "84ada401",
+      "es-ES": "e5e78aef",
+      "fr-FR": "47cad5cc",
+      "ja-JP": "aa7106c9",
+      "ko-KR": "54b01849",
+      "pt-PT": "39fe2577",
+      "ru-RU": "08c9b066"
+    }
+  },
+  "扫描完成": {
+    "en-US": "Scan Complete",
+    "es-ES": "Escaneo completado",
+    "ar-EG": "اكتمل المسح",
+    "pt-PT": "Digitalização concluída",
+    "ru-RU": "Сканирование завершено",
+    "ja-JP": "スキャン完了",
+    "de-DE": "Scan abgeschlossen",
+    "fr-FR": "La numérisation est terminée",
+    "ko-KR": "스캔 완료",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
+    ],
+    "$id": 19961,
+    "$reviewed": {
+      "ar-EG": "c34b614b",
+      "de-DE": "437ffeb2",
+      "en-US": "dd2be2d5",
+      "es-ES": "31a40e92",
+      "fr-FR": "e655f3c3",
+      "ja-JP": "d056fb83",
+      "ko-KR": "3bdcfd61",
+      "pt-PT": "e1c451b6",
+      "ru-RU": "9677c101"
+    }
+  },
+  "发现重复组": {
+    "en-US": "Find Duplicate Groups",
+    "es-ES": "Detectar grupos duplicados",
+    "ar-EG": "اكتشف مجموعة مكررة",
+    "pt-PT": "Encontrar grupos duplicados",
+    "ru-RU": "Обнаружение повторяющихся групп",
+    "ja-JP": "重複したグループの検出",
+    "de-DE": "Doppelte Gruppen gefunden",
+    "fr-FR": "Détection des groupes en double",
+    "ko-KR": "중복 그룹 발견",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
+    ],
+    "$id": 19962,
+    "$reviewed": {
+      "ar-EG": "a2ae33bd",
+      "de-DE": "153dcb0e",
+      "en-US": "095f6274",
+      "es-ES": "eca1bc87",
+      "fr-FR": "b08fc152",
+      "ja-JP": "12c1f05c",
+      "ko-KR": "38a8687f",
+      "pt-PT": "bc9ad820",
+      "ru-RU": "1ef5bf8a"
+    }
+  },
   "生成新文件名异常": {
     "en-US": "Generate new filename exception",
     "es-ES": "Generar nueva excepción de nombre de archivo",
@@ -1169,1080 +2243,6 @@
       "ko-KR": "ebb3c5ac",
       "pt-PT": "c8ae8e64",
       "ru-RU": "7f992ac8"
-    }
-  },
-  "100% 完全精确一致文件": {
-    "en-US": "100% Exact Duplicate Files",
-    "es-ES": "Archivo con una coincidencia exacta al 100 %",
-    "ar-EG": "ملفات متطابقة بنسبة 100% بشكل دقيق",
-    "pt-PT": "100% de correspondência exata perfeita de ficheiros",
-    "ru-RU": "Документ, на 100 % точно соответствующий оригиналу",
-    "ja-JP": "100%完全に正確で一貫性のある文書",
-    "de-DE": "100% exakt identische Dateien",
-    "fr-FR": "Fichier 100 % identique et parfaitement exact",
-    "ko-KR": "100% 완전 일치는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(370-387)"
-    ],
-    "$id": 19946,
-    "$reviewed": {
-      "ar-EG": "fac993a2",
-      "de-DE": "a37f1fca",
-      "en-US": "ef05301a",
-      "es-ES": "0f6b2a08",
-      "fr-FR": "bd4daa76",
-      "ja-JP": "685a7c5e",
-      "ko-KR": "38544cb4",
-      "pt-PT": "0035b78b",
-      "ru-RU": "edbc74a9"
-    }
-  },
-  "视觉感知相似图像": {
-    "en-US": "Perceptually Similar Images",
-    "es-ES": "Imágenes visualmente similares",
-    "ar-EG": "صور متشابهة بصرياً",
-    "pt-PT": "Imagens com similaridade perceptiva visual",
-    "ru-RU": "Визуально схожие изображения",
-    "ja-JP": "視覚的に似たような画像を知覚する",
-    "de-DE": "Visuell ähnliche Bilder",
-    "fr-FR": "Images visuellement similaires",
-    "ko-KR": "시각적 유사 이미지",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(487-499)"
-    ],
-    "$id": 19947,
-    "$reviewed": {
-      "ar-EG": "f25ddec7",
-      "de-DE": "60156dca",
-      "en-US": "bfd35592",
-      "es-ES": "152f4bda",
-      "fr-FR": "d0dd3ba1",
-      "ja-JP": "a1ae8b3b",
-      "ko-KR": "350188ca",
-      "pt-PT": "d617eac2",
-      "ru-RU": "18711860"
-    }
-  },
-  "同源/声学相似音频文件": {
-    "en-US": "Same Source/Acoustically Similar Audio Files",
-    "es-ES": "Archivos de audio homólogos o acústicamente similares",
-    "ar-EG": "ملفات صوتية متشابهة في المصدر/صوتياً",
-    "pt-PT": "Ficheiros de áudio idênticos/acusticamente similares",
-    "ru-RU": "Одноименные/акустически схожие аудиофайлы",
-    "ja-JP": "相同/音響的に類似したオーディオファイル",
-    "de-DE": "Audiodateien gleichen Ursprungs / akustisch ähnliche Audiodateien",
-    "fr-FR": "Fichiers audio identiques ou similaires sur le plan acoustique",
-    "ko-KR": "동음/음성 유사 오디오 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(594-609)"
-    ],
-    "$id": 19948,
-    "$reviewed": {
-      "ar-EG": "225c7756",
-      "de-DE": "9d444e81",
-      "en-US": "73b189f6",
-      "es-ES": "3cf0b552",
-      "fr-FR": "5e72bf83",
-      "ja-JP": "985eb1bf",
-      "ko-KR": "ae84ef1d",
-      "pt-PT": "51400f0a",
-      "ru-RU": "8b0aa857"
-    }
-  },
-  "同源/画面相似视频文件": {
-    "en-US": "Same Source/Visually Similar Video Files",
-    "es-ES": "Archivos de vídeo de origen idéntico o con imágenes similares",
-    "ar-EG": "ملفات فيديو متشابهة في المصدر/بصرياً",
-    "pt-PT": "Ficheiros de vídeo idênticos/visualmente similares",
-    "ru-RU": "Видеофайлы с одинаковым источником/схожими кадрами",
-    "ja-JP": "同じ起源/同じような映像のビデオファイル",
-    "de-DE": "Videodateien gleichen Ursprungs / visuell ähnliche Videodateien",
-    "fr-FR": "Fichiers vidéo provenant de la même source ou présentant des images similaires",
-    "ko-KR": "동원/화면 유사 비디오 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(709-724)"
-    ],
-    "$id": 19949,
-    "$reviewed": {
-      "ar-EG": "55d8ad95",
-      "de-DE": "ea576f53",
-      "en-US": "62feb50a",
-      "es-ES": "0e74d3b4",
-      "fr-FR": "da24c2ee",
-      "ja-JP": "9203d5c5",
-      "ko-KR": "a6b60cff",
-      "pt-PT": "5cc959f5",
-      "ru-RU": "ea3079a5"
-    }
-  },
-  "扩展名不匹配文件": {
-    "en-US": "Files with Mismatched Extensions",
-    "es-ES": "Archivos con extensión no coincidente",
-    "ar-EG": "ملفات بأسماء امتداد غير متطابقة",
-    "pt-PT": "Ficheiros com extensões não correspondentes",
-    "ru-RU": "Файлы с несовпадающими расширениями",
-    "ja-JP": "拡張子がファイルと一致しません",
-    "de-DE": "Dateien mit nicht übereinstimmenden Erweiterungen",
-    "fr-FR": "Fichiers dont l'extension ne correspond pas",
-    "ko-KR": "확장자 불일치 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(782-794)"
-    ],
-    "$id": 19950,
-    "$reviewed": {
-      "ar-EG": "b2fba1e1",
-      "de-DE": "c74be861",
-      "en-US": "6b8b1e62",
-      "es-ES": "0f2e7f86",
-      "fr-FR": "54d2c1d3",
-      "ja-JP": "9cb30b73",
-      "ko-KR": "f4fe9ae2",
-      "pt-PT": "a31c895f",
-      "ru-RU": "9f1fa64d"
-    }
-  },
-  "空文件夹": {
-    "en-US": "Empty folder",
-    "es-ES": "Carpeta vacia",
-    "ar-EG": "مجلد فارغ",
-    "pt-PT": "Pasta vazia",
-    "ru-RU": "пустая папка",
-    "ja-JP": "空のフォルダ",
-    "de-DE": "Leerer Ordner",
-    "fr-FR": "Dossier vide",
-    "ko-KR": "빈 폴더",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(876-884)"
-    ],
-    "$id": 19951,
-    "$reviewed": {
-      "ar-EG": "1b726ed6",
-      "de-DE": "450687e6",
-      "en-US": "8920b204",
-      "es-ES": "bcd8dea2",
-      "fr-FR": "2df0b68f",
-      "ja-JP": "97a354be",
-      "ko-KR": "d79fcec8",
-      "pt-PT": "9b722b44",
-      "ru-RU": "f117c1ee"
-    }
-  },
-  "占用空间超大文件": {
-    "en-US": "Oversized Files",
-    "es-ES": "Archivos que ocupan mucho espacio",
-    "ar-EG": "ملفات تشغل حيزاً كبيراً",
-    "pt-PT": "Ficheiros que ocupam muito espaço",
-    "ru-RU": "Файлы, занимающие очень много места",
-    "ja-JP": "多くのスペースを占めるファイル",
-    "de-DE": "Dateien mit übermäßigem Speicherplatzbedarf",
-    "fr-FR": "Fichiers très volumineux",
-    "ko-KR": "대용량 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(958-970)"
-    ],
-    "$id": 19952,
-    "$reviewed": {
-      "ar-EG": "6c340b27",
-      "de-DE": "42011f43",
-      "en-US": "d25512da",
-      "es-ES": "e92c5043",
-      "fr-FR": "2027d8b4",
-      "ja-JP": "6a0c714c",
-      "ko-KR": "ab41b52c",
-      "pt-PT": "ebc0a0e2",
-      "ru-RU": "eb17058f"
-    }
-  },
-  "0 字节空文件": {
-    "en-US": "0 byte empty file",
-    "es-ES": "Archivo vacío de 0 bytes.",
-    "ar-EG": "0 بايت ملف فارغ",
-    "pt-PT": "Arquivo vazio de 0 bytes",
-    "ru-RU": "пустой файл размером 0 байт",
-    "ja-JP": "0バイトの空のファイル",
-    "de-DE": "0 Byte leere Datei",
-    "fr-FR": "Fichier vide de 0 octet",
-    "ko-KR": "0바이트의 빈 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1048-1059)"
-    ],
-    "$id": 19953,
-    "$reviewed": {
-      "ar-EG": "38200d9d",
-      "de-DE": "b25d52b2",
-      "en-US": "a16bf75c",
-      "es-ES": "ea2ccd94",
-      "fr-FR": "2033010b",
-      "ja-JP": "361567cc",
-      "ko-KR": "fdad034c",
-      "pt-PT": "ea94e6b5",
-      "ru-RU": "cf4d4f5a"
-    }
-  },
-  "临时与残留缓存文件": {
-    "en-US": "Temporary and Residual Cache Files",
-    "es-ES": "Archivos de caché temporales y residuales",
-    "ar-EG": "ملفات التخزين المؤقت المؤقتة والمتبقية",
-    "pt-PT": "Ficheiros de cache temporários e residuais",
-    "ru-RU": "Временные и остаточные файлы кэша",
-    "ja-JP": "一時キャッシュファイルと残りキャッシュファイル",
-    "de-DE": "Temporäre und verwaiste Cache-Dateien",
-    "fr-FR": "Fichiers de cache temporaires et résiduels",
-    "ko-KR": "임시 및 잔여 캐시 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1140-1153)"
-    ],
-    "$id": 19954,
-    "$reviewed": {
-      "ar-EG": "3d647a01",
-      "de-DE": "e0eb1946",
-      "en-US": "7974f9b6",
-      "es-ES": "4db3d411",
-      "fr-FR": "37cec45c",
-      "ja-JP": "7fad20be",
-      "ko-KR": "6128c737",
-      "pt-PT": "18ac8e36",
-      "ru-RU": "4d4c61cd"
-    }
-  },
-  "无效或断裂的软链接": {
-    "en-US": "Invalid or Broken Symbolic Links",
-    "es-ES": "Enlaces simbólicos inválidos o rotos",
-    "ar-EG": "روابط رمزية غير صالحة أو مقطوعة",
-    "pt-PT": "Links simbólicos inválidos ou partidos",
-    "ru-RU": "Недействительные или неработающие символьные ссылки",
-    "ja-JP": "無効または破損したソフトリンク",
-    "de-DE": "Ungültige oder gebrochene symbolische Links",
-    "fr-FR": "Liens symboliques invalides ou rompus",
-    "ko-KR": "무효하거나 연결이 끊긴 심볼릭 링크",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1241-1254)"
-    ],
-    "$id": 19955,
-    "$reviewed": {
-      "ar-EG": "aafa4417",
-      "de-DE": "27d6ac1e",
-      "en-US": "399bfaf4",
-      "es-ES": "23acc890",
-      "fr-FR": "0e38b0d8",
-      "ja-JP": "577db822",
-      "ko-KR": "603fdd15",
-      "pt-PT": "edbfdb90",
-      "ru-RU": "99df659d"
-    }
-  },
-  "损坏或无法解码的文件": {
-    "en-US": "Corrupted or Undecodable Files",
-    "es-ES": "Archivos dañados o que no se pueden descodificar",
-    "ar-EG": "ملفات تالفة أو لا يمكن فك تشفيرها",
-    "pt-PT": "Ficheiros corrompidos ou não decodificáveis",
-    "ru-RU": "Повреждённые или не поддающиеся декодированию файлы",
-    "ja-JP": "破損したファイルまたはデコード不能なファイル",
-    "de-DE": "Beschädigte oder nicht decodierte Dateien",
-    "fr-FR": "Fichiers endommagés ou impossibles à décoder",
-    "ko-KR": "손상이 있거나 디코딩할 수 없는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1334-1348)"
-    ],
-    "$id": 19956,
-    "$reviewed": {
-      "ar-EG": "8e9d506b",
-      "de-DE": "cf6fc770",
-      "en-US": "0693796f",
-      "es-ES": "578158c4",
-      "fr-FR": "8c6b04db",
-      "ja-JP": "4ee7cac1",
-      "ko-KR": "e1cea52e",
-      "pt-PT": "42f16892",
-      "ru-RU": "0ad1335b"
-    }
-  },
-  "包含异常/不合规字符的文件名": {
-    "en-US": "Filenames with Abnormal/Non-Compliant Characters",
-    "es-ES": "Nombres de archivo que contienen caracteres anómalos o no conformes",
-    "ar-EG": "ملفات بأسماء تحتوي على أحرف غير طبيعية/غير متوافقة",
-    "pt-PT": "Nomes de ficheiros com caracteres anómalos/não conformes",
-    "ru-RU": "Имена файлов, содержащие нестандартные/недопустимые символы",
-    "ja-JP": "異常/不適合文字を含むファイル名",
-    "de-DE": "Dateinamen mit ungewöhnlichen / nicht konformen Zeichen",
-    "fr-FR": "Noms de fichiers contenant des caractères inhabituels ou non conformes",
-    "ko-KR": "비정상/비표준 문자가 포함된 파일 이름",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1422-1440)"
-    ],
-    "$id": 19957,
-    "$reviewed": {
-      "ar-EG": "adb833df",
-      "de-DE": "2834326a",
-      "en-US": "30c64f4f",
-      "es-ES": "cbe1b443",
-      "fr-FR": "2a76253d",
-      "ja-JP": "16204bc4",
-      "ko-KR": "7f837645",
-      "pt-PT": "0b847fae",
-      "ru-RU": "27481117"
-    }
-  },
-  "可清除 Exif 隐私信息的文件": {
-    "en-US": "Files with Removable Exif Privacy Data",
-    "es-ES": "Archivos en los que se puede eliminar la información de privacidad EXIF",
-    "ar-EG": "ملفات يمكن حذف معلومات الخصوصية الخاصة بها (Exif)",
-    "pt-PT": "Ficheiros com informações de privacidade Exif apagáveis",
-    "ru-RU": "Файлы, из которых можно удалить конфиденциальную информацию Exif",
-    "ja-JP": "Exifの個人情報を消去できるファイル",
-    "de-DE": "Dateien mit löschbaren Exif-Privatsphäre-Informationen",
-    "fr-FR": "Fichiers permettant de supprimer les informations de confidentialité Exif",
-    "ko-KR": "Exif 비공개 정보를 제거할 수 있는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1496-1516)"
-    ],
-    "$id": 19958,
-    "$reviewed": {
-      "ar-EG": "24d7753e",
-      "de-DE": "85127987",
-      "en-US": "27fb8b89",
-      "es-ES": "ccba9df1",
-      "fr-FR": "c4e47bc3",
-      "ja-JP": "53656652",
-      "ko-KR": "96f9df62",
-      "pt-PT": "80191212",
-      "ru-RU": "6f47c46c"
-    }
-  },
-  "可转码/优化的高效能视频": {
-    "en-US": "Transcodable/Optimizable High-Efficiency Video",
-    "es-ES": "Vídeos de alto rendimiento que se pueden transcodificar u optimizar",
-    "ar-EG": "فيديو عالي الكفاءة قابل للترميز/التحسين",
-    "pt-PT": "Vídeos de alta eficiência passíveis de transcodificação/otimização",
-    "ru-RU": "Видео с высокой производительностью, поддерживающее транскодирование и оптимизацию",
-    "ja-JP": "トランスコーディング/最適化された高性能ビデオ",
-    "de-DE": "Hoch effiziente Videos zur Transkodierung / Optimierung",
-    "fr-FR": "Vidéos haute performance pouvant être encodées/optimisées",
-    "ko-KR": "변환/최적화가 가능한 고효율 비디오",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1575-1591)"
-    ],
-    "$id": 19959,
-    "$reviewed": {
-      "ar-EG": "dc59b574",
-      "de-DE": "cf15e863",
-      "en-US": "182415b6",
-      "es-ES": "1020dee3",
-      "fr-FR": "f20a1a9b",
-      "ja-JP": "3087ce49",
-      "ko-KR": "461d3aaa",
-      "pt-PT": "d3a8816d",
-      "ru-RU": "f558c18c"
-    }
-  },
-  "多模态特征识别组": {
-    "en-US": "Multimodal Feature Recognition Groups",
-    "es-ES": "Grupo de reconocimiento de características multimodales",
-    "ar-EG": "مجموعات التعرف على السمات متعددة الوسائط",
-    "pt-PT": "Grupo de identificação de características multimodais",
-    "ru-RU": "Группа по распознаванию мультимодальных признаков",
-    "ja-JP": "マルチモーダル特徴認識グループ",
-    "de-DE": "Gruppen mit multimodaler Merkmalserkennung",
-    "fr-FR": "Groupe de reconnaissance des caractéristiques multimodales",
-    "ko-KR": "다중모달 특징 인식 그룹",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1635-1647)"
-    ],
-    "$id": 19960,
-    "$reviewed": {
-      "ar-EG": "5a826c0d",
-      "de-DE": "6277b74f",
-      "en-US": "84ada401",
-      "es-ES": "e5e78aef",
-      "fr-FR": "47cad5cc",
-      "ja-JP": "aa7106c9",
-      "ko-KR": "54b01849",
-      "pt-PT": "39fe2577",
-      "ru-RU": "08c9b066"
-    }
-  },
-  "扫描完成": {
-    "en-US": "Scan Complete",
-    "es-ES": "Escaneo completado",
-    "ar-EG": "اكتمل المسح",
-    "pt-PT": "Digitalização concluída",
-    "ru-RU": "Сканирование завершено",
-    "ja-JP": "スキャン完了",
-    "de-DE": "Scan abgeschlossen",
-    "fr-FR": "La numérisation est terminée",
-    "ko-KR": "스캔 완료",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
-    ],
-    "$id": 19961,
-    "$reviewed": {
-      "ar-EG": "c34b614b",
-      "de-DE": "437ffeb2",
-      "en-US": "dd2be2d5",
-      "es-ES": "31a40e92",
-      "fr-FR": "e655f3c3",
-      "ja-JP": "d056fb83",
-      "ko-KR": "3bdcfd61",
-      "pt-PT": "e1c451b6",
-      "ru-RU": "9677c101"
-    }
-  },
-  "发现重复组": {
-    "en-US": "Find Duplicate Groups",
-    "es-ES": "Detectar grupos duplicados",
-    "ar-EG": "اكتشف مجموعة مكررة",
-    "pt-PT": "Encontrar grupos duplicados",
-    "ru-RU": "Обнаружение повторяющихся групп",
-    "ja-JP": "重複したグループの検出",
-    "de-DE": "Doppelte Gruppen gefunden",
-    "fr-FR": "Détection des groupes en double",
-    "ko-KR": "중복 그룹 발견",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
-    ],
-    "$id": 19962,
-    "$reviewed": {
-      "ar-EG": "a2ae33bd",
-      "de-DE": "153dcb0e",
-      "en-US": "095f6274",
-      "es-ES": "eca1bc87",
-      "fr-FR": "b08fc152",
-      "ja-JP": "12c1f05c",
-      "ko-KR": "38a8687f",
-      "pt-PT": "bc9ad820",
-      "ru-RU": "1ef5bf8a"
-    }
-  },
-  "智能聚类整理": {
-    "en-US": "Intelligent clustering and sorting",
-    "es-ES": "Agrupación y clasificación inteligentes",
-    "ar-EG": "التجميع والفرز الذكي",
-    "pt-PT": "Clustering e classificação inteligentes",
-    "ru-RU": "Интеллектуальная кластеризация и сортировка",
-    "ja-JP": "インテリジェントなクラスタリングとソート",
-    "de-DE": "Intelligentes Clustering und Sortieren",
-    "fr-FR": "Regroupement et tri intelligents",
-    "ko-KR": "지능형 클러스터링 및 정렬",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(6953-6963)"
-    ],
-    "$id": 21920,
-    "$reviewed": {
-      "ar-EG": "7206f616",
-      "de-DE": "f92e1ad5",
-      "en-US": "a4b1f7bf",
-      "es-ES": "a4bb4c60",
-      "fr-FR": "d9838683",
-      "ja-JP": "b493e406",
-      "ko-KR": "4a6aa568",
-      "pt-PT": "05558cd9",
-      "ru-RU": "d0d88bed"
-    }
-  },
-  "文件扩展名": {
-    "en-US": "File Extensions",
-    "es-ES": "Extensión de archivo",
-    "ar-EG": "امتداد الملف",
-    "pt-PT": "Extensão de arquivo",
-    "ru-RU": "расширение файла",
-    "ja-JP": "ファイル拡張子",
-    "de-DE": "Dateierweiterung",
-    "fr-FR": "Extension de fichier",
-    "ko-KR": "파일 확장자",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24224-24233)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8300-8309)"
-    ],
-    "$id": 35983,
-    "$reviewed": {
-      "ar-EG": "d1883376",
-      "de-DE": "b0d7d258",
-      "en-US": "d346424d",
-      "es-ES": "3330eb7b",
-      "fr-FR": "8b5b4bb4",
-      "ja-JP": "73b93b1a",
-      "ko-KR": "f71430e2",
-      "pt-PT": "61a8f518",
-      "ru-RU": "e870a035"
-    }
-  },
-  "文件数": {
-    "en-US": "File Count",
-    "es-ES": "Número de archivos",
-    "ar-EG": "عدد الملفات",
-    "pt-PT": "Número de ficheiros",
-    "ru-RU": "Количество файлов",
-    "ja-JP": "ファイル数",
-    "de-DE": "Anzahl der Dateien",
-    "fr-FR": "Nombre de fichiers",
-    "ko-KR": "파일 수",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24240-24247)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24723-24730)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8316-8323)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8771-8778)"
-    ],
-    "$id": 35988,
-    "$reviewed": {
-      "ar-EG": "fb6ffdbd",
-      "de-DE": "ed409b88",
-      "en-US": "035bb12c",
-      "es-ES": "2228633a",
-      "fr-FR": "39106b5b",
-      "ja-JP": "95d36d0c",
-      "ko-KR": "03261d26",
-      "pt-PT": "d0bc7e99",
-      "ru-RU": "732867ab"
-    }
-  },
-  "分类维度": {
-    "en-US": "Classification dimension",
-    "es-ES": "Dimensión de clasificación",
-    "ar-EG": "البعد التصنيفي",
-    "pt-PT": "Dimensão de classificação",
-    "ru-RU": "Классификационное измерение",
-    "ja-JP": "分類軸",
-    "de-DE": "Klassifizierungsdimension",
-    "fr-FR": "Dimension de classement",
-    "ko-KR": "분류 차원",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24695-24703)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8743-8751)"
-    ],
-    "$id": 35989,
-    "$reviewed": {
-      "ar-EG": "bae323dd",
-      "de-DE": "ce7f86f7",
-      "en-US": "9747e85d",
-      "es-ES": "223ef5da",
-      "fr-FR": "21b7477b",
-      "ja-JP": "7261fe82",
-      "ko-KR": "795a1f89",
-      "pt-PT": "9f476760",
-      "ru-RU": "800999a0"
-    }
-  },
-  "标签": {
-    "en-US": "Tags",
-    "es-ES": "Etiquetas",
-    "ar-EG": "العلامات",
-    "pt-PT": "Etiquetas",
-    "ru-RU": "Метки",
-    "ja-JP": "タグ",
-    "de-DE": "Tags",
-    "fr-FR": "Étiquettes",
-    "ko-KR": "태그",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24710-24716)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8758-8764)"
-    ],
-    "$id": 35990,
-    "$reviewed": {
-      "ar-EG": "d6ed2a97",
-      "de-DE": "848eed0f",
-      "en-US": "848eed0f",
-      "es-ES": "d830f424",
-      "fr-FR": "e26c690c",
-      "ja-JP": "26fff73d",
-      "ko-KR": "104dbb78",
-      "pt-PT": "d830f424",
-      "ru-RU": "af4ac2ed"
-    }
-  },
-  "核心引擎未初始化，请等待初始化完成后再试": {
-    "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
-    "es-ES": "El motor principal no está inicializado, espere a que la inicialización se complete e inténtelo de nuevo",
-    "ar-EG": "المحرك الأساسي غير مهيأ، يرجى الانتظار حتى يكتمل التهيئة ثم المحاولة مرة أخرى",
-    "pt-PT": "O motor principal não está inicializado. Aguarde a conclusão da inicialização e tente novamente.",
-    "ru-RU": "Основной движок не инициализирован, подождите завершения инициализации и повторите попытку",
-    "ja-JP": "コアエンジンが初期化されていません。初期化が完了するまでお待ちいただいた後、再度お試しください。",
-    "de-DE": "Kern-Engine nicht initialisiert, bitte warten Sie, bis die Initialisierung abgeschlossen ist, und versuchen Sie es erneut",
-    "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
-    "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25924-25948)"
-    ],
-    "$id": 8077,
-    "$reviewed": {
-      "ar-EG": "db7f772c",
-      "de-DE": "41d3ab88",
-      "en-US": "73058c72",
-      "es-ES": "f9368cc5",
-      "fr-FR": "b024ef47",
-      "ja-JP": "87c440d4",
-      "ko-KR": "b5d8fe26",
-      "pt-PT": "39588879",
-      "ru-RU": "6fb36d7d"
-    }
-  },
-  "工作目录不存在: {workspaceDirectoryPath}": {
-    "en-US": "Workspace directory does not exist: {workspaceDirectoryPath}",
-    "es-ES": "El directorio de trabajo no existe: {workspaceDirectoryPath}",
-    "ar-EG": "دليل العمل غير موجود: {workspaceDirectoryPath}",
-    "pt-PT": "Diretório de trabalho não existe: {workspaceDirectoryPath}",
-    "ru-RU": "Рабочая директория не существует: {workspaceDirectoryPath}",
-    "ja-JP": "作業ディレクトリが存在しません: {workspaceDirectoryPath}",
-    "de-DE": "Arbeitsverzeichnis nicht vorhanden: {workspaceDirectoryPath}",
-    "fr-FR": "Le répertoire de travail n'existe pas : {workspaceDirectoryPath}",
-    "ko-KR": "작업 디렉터리가 존재하지 않습니다: {workspaceDirectoryPath}",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/PersistenceManager.ts(1060-1097)"
-    ],
-    "$id": 8136,
-    "$reviewed": {
-      "ar-EG": "1d05881c",
-      "de-DE": "2582cf7a",
-      "en-US": "25b845ae",
-      "es-ES": "8535170e",
-      "fr-FR": "d0df3cbc",
-      "ja-JP": "3e3cb924",
-      "ko-KR": "2f61d925",
-      "pt-PT": "cded8d47",
-      "ru-RU": "864d9ba2"
-    }
-  },
-  "{year}年": {
-    "en-US": "{year}",
-    "es-ES": "Año {year}",
-    "ar-EG": "سنة {year}",
-    "pt-PT": "Ano {year}",
-    "ru-RU": "{year} г.",
-    "ja-JP": "{year}年",
-    "de-DE": "Jahr {year}",
-    "fr-FR": "Année {year}",
-    "ko-KR": "{year}년",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10965-10976)"
-    ],
-    "$id": 33499,
-    "$reviewed": {
-      "ar-EG": "96ecd8b9",
-      "de-DE": "4b146e97",
-      "en-US": "7dd522f9",
-      "es-ES": "4bcf3468",
-      "fr-FR": "69aa18ae",
-      "ko-KR": "d27597e6",
-      "pt-PT": "4b2be7a5",
-      "ru-RU": "3573c889"
-    }
-  },
-  "未知年份": {
-    "en-US": "Unknown year",
-    "es-ES": "Año desconocido",
-    "ar-EG": "سنة غير معروفة",
-    "pt-PT": "Ano desconhecido",
-    "ru-RU": "Неизвестный год",
-    "ja-JP": "不明な年",
-    "de-DE": "Unbekanntes Jahr",
-    "fr-FR": "Année inconnue",
-    "ko-KR": "연도를 알 수 없음",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10990-10998)"
-    ],
-    "$id": 33500,
-    "$reviewed": {
-      "ar-EG": "a7799988",
-      "de-DE": "c0921bf8",
-      "en-US": "cb54d280",
-      "es-ES": "f6d283fc",
-      "fr-FR": "e9e4d374",
-      "ja-JP": "eb5cf806",
-      "ko-KR": "f242230a",
-      "pt-PT": "330bdc79",
-      "ru-RU": "25666626"
-    }
-  },
-  "未知月份": {
-    "en-US": "Unknown month",
-    "es-ES": "Mes desconocido",
-    "ar-EG": "شهر غير معروف",
-    "pt-PT": "Mês desconhecido",
-    "ru-RU": "Неизвестный месяц",
-    "ja-JP": "不明な月",
-    "de-DE": "Unbekannter Monat",
-    "fr-FR": "Mois inconnu",
-    "ko-KR": "알 수 없는 달",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11072-11080)"
-    ],
-    "$id": 33501,
-    "$reviewed": {
-      "ar-EG": "fee10743",
-      "de-DE": "3c8110d5",
-      "en-US": "758907ef",
-      "es-ES": "86a7a6f9",
-      "fr-FR": "6e2427e4",
-      "ja-JP": "cbf84025",
-      "ko-KR": "be76016d",
-      "pt-PT": "f0ca5542",
-      "ru-RU": "ca4211e5"
-    }
-  },
-  "未知作者": {
-    "en-US": "Unknown author",
-    "es-ES": "Autor desconocido",
-    "ar-EG": "مؤلف غير معروف",
-    "pt-PT": "Autor desconhecido",
-    "ru-RU": "Неизвестный автор",
-    "ja-JP": "作者不明",
-    "de-DE": "Unbekannter Autor",
-    "fr-FR": "Auteur inconnu",
-    "ko-KR": "알 수 없는 저자",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11180-11188)"
-    ],
-    "$id": 33502,
-    "$reviewed": {
-      "ar-EG": "72896cb6",
-      "de-DE": "d62023cc",
-      "en-US": "d7600d9a",
-      "es-ES": "bceede82",
-      "fr-FR": "b654d4a2",
-      "ja-JP": "0860331e",
-      "ko-KR": "e27f1429",
-      "pt-PT": "71ff4559",
-      "ru-RU": "e2492866"
-    }
-  },
-  "未知地点": {
-    "en-US": "Unknown location",
-    "es-ES": "Ubicación desconocida",
-    "ar-EG": "مكان غير معروف",
-    "pt-PT": "Localização desconhecida",
-    "ru-RU": "Неизвестное место",
-    "ja-JP": "不明な場所",
-    "de-DE": "Unbekannter Ort",
-    "fr-FR": "Emplacement inconnu",
-    "ko-KR": "알 수 없는 위치",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11286-11294)"
-    ],
-    "$id": 33503,
-    "$reviewed": {
-      "ar-EG": "7e9d7f13",
-      "de-DE": "52cd6210",
-      "en-US": "4f20e4f5",
-      "es-ES": "22e043d6",
-      "fr-FR": "c1f83033",
-      "ja-JP": "a068c0fc",
-      "ko-KR": "298c13c7",
-      "pt-PT": "6587d1ac",
-      "ru-RU": "11327a69"
-    }
-  },
-  "未知色调": {
-    "en-US": "Unknown hue",
-    "es-ES": "Tono desconocido",
-    "ar-EG": "لون غير معروف",
-    "pt-PT": "Matiz desconhecido",
-    "ru-RU": "Неизвестный оттенок",
-    "ja-JP": "不明な色調",
-    "de-DE": "Unbekannter Farbton",
-    "fr-FR": "Teinte inconnue",
-    "ko-KR": "알 수 없는 색조",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11390-11398)"
-    ],
-    "$id": 33504,
-    "$reviewed": {
-      "ar-EG": "06e3ecd1",
-      "de-DE": "efdf6dc1",
-      "en-US": "cb210fc2",
-      "es-ES": "9d52ef74",
-      "fr-FR": "aa0d7b03",
-      "ja-JP": "b5f85d8e",
-      "ko-KR": "6916fb6a",
-      "pt-PT": "8fa9d9ea",
-      "ru-RU": "1caf6101"
-    }
-  },
-  "未知语言": {
-    "en-US": "Unknown language",
-    "es-ES": "Idioma desconocido",
-    "ar-EG": "لغة غير معروفة",
-    "pt-PT": "Idioma desconhecido",
-    "ru-RU": "Неизвестный язык",
-    "ja-JP": "不明な言語",
-    "de-DE": "Unbekannte Sprache",
-    "fr-FR": "Langue inconnue",
-    "ko-KR": "알 수 없는 언어",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11498-11506)"
-    ],
-    "$id": 33505,
-    "$reviewed": {
-      "ar-EG": "e5803d19",
-      "de-DE": "666d21bb",
-      "en-US": "e4f2add9",
-      "es-ES": "e4005241",
-      "fr-FR": "242b80e6",
-      "ja-JP": "64906ad2",
-      "ko-KR": "1108852c",
-      "pt-PT": "eafa3edc",
-      "ru-RU": "3ab5b23e"
-    }
-  },
-  "其他项目": {
-    "en-US": "Other projects",
-    "es-ES": "Otros proyectos",
-    "ar-EG": "مشاريع أخرى",
-    "pt-PT": "Outros projetos",
-    "ru-RU": "Другие проекты",
-    "ja-JP": "その他のプロジェクト",
-    "de-DE": "Andere Projekte",
-    "fr-FR": "Autres projets",
-    "ko-KR": "기타 프로젝트",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12425-12433)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(24433-24441)"
-    ],
-    "$id": 33506,
-    "$reviewed": {
-      "ar-EG": "c2f8ec44",
-      "de-DE": "36797f4c",
-      "en-US": "193c99c1",
-      "es-ES": "77189573",
-      "fr-FR": "81fdd175",
-      "ja-JP": "9b981535",
-      "ko-KR": "a84f220f",
-      "pt-PT": "a21abebb",
-      "ru-RU": "59ba7167"
-    }
-  },
-  "其他": {
-    "en-US": "Other",
-    "es-ES": "Otros",
-    "ar-EG": "أخرى",
-    "pt-PT": "Outro",
-    "ru-RU": "Другое",
-    "ja-JP": "その他",
-    "de-DE": "Sonstiges",
-    "fr-FR": "Autre",
-    "ko-KR": "기타",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12739-12745)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(17814-17820)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(21350-21356)"
-    ],
-    "$id": 33507,
-    "$reviewed": {
-      "ar-EG": "83b4b55a",
-      "de-DE": "aafe0752",
-      "en-US": "6e6a6f20",
-      "es-ES": "addfa495",
-      "fr-FR": "43dacf9e",
-      "ja-JP": "7c2281ce",
-      "ko-KR": "44650a96",
-      "pt-PT": "7c10b180",
-      "ru-RU": "8f96cac0"
-    }
-  },
-  "默认项目": {
-    "en-US": "Default project",
-    "es-ES": "Proyecto predeterminado",
-    "ar-EG": "المشروع الافتراضي",
-    "pt-PT": "Projeto predefinido",
-    "ru-RU": "Проект по умолчанию",
-    "ja-JP": "デフォルトのプロジェクト",
-    "de-DE": "Standardprojekt",
-    "fr-FR": "Projet par défaut",
-    "ko-KR": "기본 프로젝트",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(25163-25171)"
-    ],
-    "$id": 33508,
-    "$reviewed": {
-      "ar-EG": "30a99c6c",
-      "de-DE": "03382181",
-      "en-US": "e96dab2c",
-      "es-ES": "1f329dbc",
-      "fr-FR": "43dff240",
-      "ja-JP": "9db44f6b",
-      "ko-KR": "0fc74618",
-      "pt-PT": "5234a4c9",
-      "ru-RU": "7b472941"
-    }
-  },
-  "全部文件": {
-    "en-US": "All files",
-    "es-ES": "Todos los archivos",
-    "ar-EG": "جميع الملفات",
-    "pt-PT": "Todos os arquivos",
-    "ru-RU": "Все файлы",
-    "ja-JP": "すべてのファイル",
-    "de-DE": "Alle Dateien",
-    "fr-FR": "Tous les fichiers",
-    "ko-KR": "모든 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27256-27264)"
-    ],
-    "$id": 33509,
-    "$reviewed": {
-      "ar-EG": "6c44ff4c",
-      "de-DE": "79fa992f",
-      "en-US": "f7857dcc",
-      "es-ES": "80c078ba",
-      "fr-FR": "656a3db5",
-      "ja-JP": "1df21c7a",
-      "ko-KR": "11c57e37",
-      "pt-PT": "b4f1bf84",
-      "ru-RU": "03940f35"
-    }
-  },
-  "未找到符合条件的文件，已保留全部 {count} 个文件供查看": {
-    "en-US": "No matching files found; all {count} files kept for viewing",
-    "es-ES": "No se encontraron archivos coincidentes; se mantuvieron los {count} archivos para su visualización",
-    "ar-EG": "لم يتم العثور على ملفات مطابقة، وتم الإبقاء على جميع الملفات ({count}) للعرض",
-    "pt-PT": "Nenhum ficheiro correspondente encontrado; todos os {count} ficheiros foram mantidos para visualização",
-    "ru-RU": "Подходящие файлы не найдены; все {count} файлов оставлены для просмотра",
-    "ja-JP": "条件に一致するファイルが見つからなかったため、全 {count} 件のファイルを閲覧用として保持しました",
-    "de-DE": "Keine passenden Dateien gefunden; alle {count} Dateien bleiben zur Ansicht erhalten",
-    "fr-FR": "Aucun fichier correspondant trouvé ; les {count} fichiers ont été conservés pour consultation",
-    "ko-KR": "조건에 맞는 파일을 찾지 못해 전체 {count}개 파일을 보기용으로 유지했습니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27558-27593)"
-    ],
-    "$id": 33510,
-    "$reviewed": {
-      "ar-EG": "c7a0231a",
-      "de-DE": "66212ca4",
-      "en-US": "15e3f5b4",
-      "es-ES": "8d42546f",
-      "fr-FR": "9c54af5d",
-      "ja-JP": "0443172b",
-      "ko-KR": "52c3545c",
-      "pt-PT": "67d8f84a",
-      "ru-RU": "67e9a9b8"
-    }
-  },
-  "筛选结果": {
-    "en-US": "Filter results",
-    "es-ES": "Resultados filtrados",
-    "ar-EG": "نتائج التصفية",
-    "pt-PT": "Resultados filtrados",
-    "ru-RU": "Результаты фильтрации",
-    "ja-JP": "フィルタ結果",
-    "de-DE": "Filterergebnisse",
-    "fr-FR": "Résultats du filtre",
-    "ko-KR": "필터 결과",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28117-28125)"
-    ],
-    "$id": 33511,
-    "$reviewed": {
-      "ar-EG": "3c46067e",
-      "de-DE": "4d2323a1",
-      "en-US": "56f95ae4",
-      "es-ES": "4700a327",
-      "fr-FR": "d3333f03",
-      "ja-JP": "0dd14063",
-      "ko-KR": "b5dc32c4",
-      "pt-PT": "4700a327",
-      "ru-RU": "83529764"
-    }
-  },
-  "其余文件": {
-    "en-US": "Remaining files",
-    "es-ES": "Archivos restantes",
-    "ar-EG": "الملفات المتبقية",
-    "pt-PT": "Ficheiros restantes",
-    "ru-RU": "Остальные файлы",
-    "ja-JP": "残りのファイル",
-    "de-DE": "Verbleibende Dateien",
-    "fr-FR": "Fichiers restants",
-    "ko-KR": "남은 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28418-28426)"
-    ],
-    "$id": 33512,
-    "$reviewed": {
-      "ar-EG": "c4f7a9cc",
-      "de-DE": "dd03b623",
-      "en-US": "0eac8d12",
-      "es-ES": "6e7de562",
-      "fr-FR": "ad7dfc7b",
-      "ja-JP": "87a3c6bd",
-      "ko-KR": "8d4e6152",
-      "pt-PT": "297a46cf",
-      "ru-RU": "a812ed1a"
-    }
-  },
-  "无法创建虚拟目录：名称\"{name}\"及其所有衍生名称均已被占用": {
-    "en-US": "Cannot create virtual directory: name \"{name}\" and all its derived names are already in use",
-    "es-ES": "No se puede crear el directorio virtual: el nombre \"{name}\" y todos sus nombres derivados ya están en uso",
-    "ar-EG": "تعذر إنشاء الدليل الافتراضي: الاسم \"{name}\" وجميع الأسماء المشتقة منه مشغولة",
-    "pt-PT": "Não é possível criar diretório virtual: o nome \"{name}\" e todos os seus nomes derivados já estão em uso",
-    "ru-RU": "Невозможно создать виртуальную директорию: имя \"{name}\" и все его производные имена уже заняты",
-    "ja-JP": "仮想ディレクトリを作成できません：名前「{name}」およびそのすべての派生名は既に使用されています",
-    "de-DE": "Virtuelles Verzeichnis kann nicht erstellt werden: Der Name \"{name}\" und alle abgeleiteten Namen sind bereits vergeben",
-    "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
-    "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11727-11763)"
-    ],
-    "$id": 8137,
-    "$reviewed": {
-      "ar-EG": "b74f43c8",
-      "de-DE": "dfd8c4a4",
-      "en-US": "5754de1e",
-      "es-ES": "6f408dc0",
-      "fr-FR": "5ec9b838",
-      "ja-JP": "a330aeb8",
-      "ko-KR": "62a94406",
-      "pt-PT": "f2b90417",
-      "ru-RU": "92082473"
-    }
-  },
-  "虚拟目录不存在": {
-    "en-US": "Virtual directory does not exist",
-    "es-ES": "El directorio virtual no existe",
-    "ar-EG": "الدليل الافتراضي غير موجود",
-    "pt-PT": "Diretório virtual não existe",
-    "ru-RU": "Виртуальная директория не существует",
-    "ja-JP": "仮想ディレクトリが存在しません",
-    "de-DE": "Virtuelles Verzeichnis nicht vorhanden",
-    "fr-FR": "Le répertoire virtuel n'existe pas",
-    "ko-KR": "가상 디렉터리가 존재하지 않습니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11925-11936)"
-    ],
-    "$id": 8138,
-    "$reviewed": {
-      "ar-EG": "4e863434",
-      "de-DE": "ec821d14",
-      "en-US": "65ac2ff7",
-      "es-ES": "efa03858",
-      "fr-FR": "17243dd6",
-      "ja-JP": "74751ee6",
-      "ko-KR": "166d775e",
-      "pt-PT": "55489d44",
-      "ru-RU": "ff8db40e"
-    }
-  },
-  "无法更新名称：名称\"{name}\"已被占用": {
-    "en-US": "Cannot update name: name \"{name}\" is already in use",
-    "es-ES": "No se puede actualizar el nombre: el nombre \"{name}\" ya está en uso",
-    "ar-EG": "تعذر تحديث الاسم: الاسم \"{name}\" مشغول",
-    "pt-PT": "Não é possível atualizar o nome: o nome \"{name}\" já está em uso",
-    "ru-RU": "Невозможно обновить имя: имя \"{name}\" уже занято",
-    "ja-JP": "名前を更新できません：名前「{name}」は既に使用されています",
-    "de-DE": "Name kann nicht aktualisiert werden: Der Name \"{name}\" ist bereits vergeben",
-    "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
-    "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(12749-12774)"
-    ],
-    "$id": 8139,
-    "$reviewed": {
-      "ar-EG": "cdd920c9",
-      "de-DE": "eaceff7f",
-      "en-US": "e9f292e2",
-      "es-ES": "9ed58d95",
-      "fr-FR": "4a1b859d",
-      "ja-JP": "f0c457bc",
-      "ko-KR": "27401422",
-      "pt-PT": "b9f6ae03",
-      "ru-RU": "a80b56db"
     }
   }
 }

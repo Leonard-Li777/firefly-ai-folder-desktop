@@ -44,14 +44,24 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
     })
   })
 
-  it('应当正确渲染 5 种整理模式卡片', () => {
+  it('应当正确渲染 5 种整理模式卡片，并将身份蓝图与智能聚类置于醒目推荐区', () => {
     render(<ModeSelectView onSelectMode={mockOnSelectMode} />)
 
-    expect(screen.getByText('身份蓝图')).toBeDefined()
-    expect(screen.getByText('外部AI生成目录结构')).toBeDefined()
-    expect(screen.getByText('智能聚类')).toBeDefined()
-    expect(screen.getByText('由文件推导目录树')).toBeDefined()
-    expect(screen.getByText('自定义目录树')).toBeDefined()
+    const recommendedGrid = screen.getByTestId('recommended-modes-grid')
+    const otherGrid = screen.getByTestId('other-modes-grid')
+
+    expect(recommendedGrid.textContent).toContain('身份蓝图')
+    expect(recommendedGrid.textContent).toContain('推荐 · 角色模板')
+    expect(recommendedGrid.textContent).toContain('智能聚类')
+    expect(recommendedGrid.textContent).toContain('推荐 · 秒级归类')
+    expect(screen.getAllByText('立即开始')).toHaveLength(2)
+    expect(screen.getByText('更多整理方式')).toBeDefined()
+
+    expect(otherGrid.textContent).toContain('外部AI生成目录结构')
+    expect(otherGrid.textContent).toContain('由文件推导目录树')
+    expect(otherGrid.textContent).toContain('自定义目录树')
+    expect(otherGrid.textContent).not.toContain('身份蓝图')
+    expect(otherGrid.textContent).not.toContain('智能聚类')
   })
 
   it('点击【身份蓝图】应当触发 identity-blueprint 回调', () => {
@@ -131,12 +141,7 @@ describe('ModeSelectView 2+3 结构化网格与高级 AI 门禁', () => {
       ]
     }
 
-    render(
-      <ModeSelectView
-        onSelectMode={mockOnSelectMode}
-        boundWorkflow={mockBoundWorkflow}
-      />
-    )
+    render(<ModeSelectView onSelectMode={mockOnSelectMode} boundWorkflow={mockBoundWorkflow} />)
 
     expect(screen.getByText('工作流预置目录树')).toBeDefined()
     expect(screen.getByText('专业摄影底片管理')).toBeDefined()
