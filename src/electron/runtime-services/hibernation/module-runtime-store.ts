@@ -84,7 +84,9 @@ export class ModuleRuntimeStore implements IModuleRuntimeStore {
           : 'hibernated'
         state.modelGeneration = row.model_generation
         state.residentBytes = row.resident_bytes
-        state.lastReleasedBytes = row.last_released_bytes ?? undefined
+        // 跨会话冷启动不恢复上次会话残留的 last_released_bytes，
+        // 避免引擎尚未在本次会话运行/休眠时被误判为「节能休眠中」并吞掉未启动引导
+        state.lastReleasedBytes = undefined
         state.crashStreak = row.crash_streak
         state.unloadFailStreak = row.unload_fail_streak
         state.blockedUnloadNoHandle = row.blocked_unload_no_handle === 1 ? 1 : 0

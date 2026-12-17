@@ -155,10 +155,12 @@ describe('resolveFooterEnginePresentation', () => {
     expect(setupStillShown.isCurrentGuideDismissed).toBe(false)
     expect(setupStillShown.topBanner).toBe('first_run_guide')
 
-    // gpu_recommendation 在 24h 内静默，到期后重新展示
+    // gpu_recommendation 在 24h 内静默，到期后重新展示（真实运行时仅在引擎已就绪 IDLE 时触发推荐）
     const recDismissed = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'ready',
+        effectiveStatus: AIServiceStatus.IDLE,
+        serviceStatus: AIServiceStatus.IDLE,
         showRecommendation: true,
         engineGuideDismissedMap: dismissedMap,
         nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS - 1000
@@ -170,6 +172,8 @@ describe('resolveFooterEnginePresentation', () => {
     const recExpired = resolveFooterEnginePresentation(
       makeInput({
         setupState: 'ready',
+        effectiveStatus: AIServiceStatus.IDLE,
+        serviceStatus: AIServiceStatus.IDLE,
         showRecommendation: true,
         engineGuideDismissedMap: dismissedMap,
         nowMs: now + ENGINE_GUIDE_DISMISS_TTL_MS
@@ -376,6 +380,54 @@ describe('resolveFooterEnginePresentation', () => {
     expect(realError.topBanner).toBe('error')
     expect(realError.showAiError).toBe(true)
     expect(realError.hibernationDisplay).toBe('none')
+  })
+
+  it('AC-10: 引擎宿主在线（setupState=ready）但推理服务未启动（effectiveStatus=STOPPED）时，应展示 engine_offline 引导；若处于节能休眠/唤醒态则抑制引导', () => {
+    const connectedStopped = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        effectiveStatus: AIServiceStatus.STOPPED,
+        serviceStatus: AIServiceStatus.STOPPED
+      })
+    )
+    expect(connectedStopped.guideVariant).toBe('engine_offline')
+    expect(connectedStopped.topBanner).toBe('first_run_guide')
+    expect(connectedStopped.showAiError).toBe(false)
+    expect(connectedStopped.hibernationDisplay).toBe('none')
+
+    const connectedStoppedHibernated = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        effectiveStatus: AIServiceStatus.STOPPED,
+        serviceStatus: AIServiceStatus.STOPPED,
+        isEngineHibernated: true
+      })
+    )
+    expect(connectedStoppedHibernated.guideVariant).toBe('none')
+    expect(connectedStoppedHibernated.topBanner).toBe('none')
+    expect(connectedStoppedHibernated.hibernationDisplay).toBe('hibernated')
+
+    const connectedStoppedWaking = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        effectiveStatus: AIServiceStatus.STOPPED,
+        serviceStatus: AIServiceStatus.STOPPED,
+        isEngineWaking: true
+      })
+    )
+    expect(connectedStoppedWaking.guideVariant).toBe('none')
+    expect(connectedStoppedWaking.topBanner).toBe('none')
+    expect(connectedStoppedWaking.hibernationDisplay).toBe('waking')
+
+    const connectedReady = resolveFooterEnginePresentation(
+      makeInput({
+        setupState: 'ready',
+        effectiveStatus: AIServiceStatus.IDLE,
+        serviceStatus: AIServiceStatus.IDLE
+      })
+    )
+    expect(connectedReady.guideVariant).toBe('none')
+    expect(connectedReady.topBanner).toBe('none')
   })
 })
 

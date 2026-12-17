@@ -736,4 +736,46 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
     expect(container.textContent).not.toContain('生成式引擎节能休眠中')
   })
+
+  it('引擎宿主已连接（setupState=ready）但推理服务未启动（raw.status=stopped）时展示未启动通栏，点击知道了后不误清静默，直到真正就绪（raw.status=ready）才清零', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        setupState: 'ready',
+        hasInstalledEngines: true,
+        modelCount: 1,
+        backend: 'cuda',
+        modelName: 'Qwen3-4B',
+        raw: { status: 'stopped' }
+      } as any
+    })
+
+    render(<Footer />)
+
+    const guideBar = screen.getByTestId('engine-guide-bar')
+    expect(guideBar.textContent).toContain(
+      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果'
+    )
+    expect(screen.getByTestId('footer-enable-engine-cta').textContent).toContain('立即启用')
+    expect(screen.getByTestId('footer-dismiss-engine-guide').textContent).toContain('知道了')
+
+    // 点击「知道了」后应保持静默，不得被 connected && setupState==='ready' 误判为已就绪而立即清零
+    fireEvent.click(screen.getByTestId('footer-dismiss-engine-guide'))
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toContain(
+      'engine_offline'
+    )
+
+    // 引擎真正进入 ready（effectiveStatus === IDLE）后，才自动清零静默记录
+    act(() => {
+      useEngineStore.setState({
+        snapshot: {
+          ...useEngineStore.getState().snapshot!,
+          raw: { status: 'ready' }
+        } as any
+      })
+    })
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toBeNull()
+  })
 })

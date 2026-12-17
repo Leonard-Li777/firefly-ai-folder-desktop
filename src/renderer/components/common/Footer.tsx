@@ -795,7 +795,7 @@ export function Footer() {
     }
   }, [currentErrorKey, dismissedErrorKey])
 
-  // 引擎进入真实就绪态（已连接且非探测态且无任何引导子态）后，自动清零三个引擎引导子态的 24h 静默记录（保留推荐子态）
+  // 引擎进入真实就绪态（已连接且推理服务运行中、非探测态且无任何引导子态）后，自动清零三个引擎引导子态的 24h 静默记录（保留推荐子态）
   useEffect(() => {
     const hasEngineGuideDismiss =
       'install_engine' in engineGuideDismissedMap ||
@@ -809,6 +809,8 @@ export function Footer() {
       derivedSetupState === 'ready' &&
       guideVariant === 'none' &&
       engineSnapshot?.connected === true &&
+      (effectiveStatus === AIServiceStatus.IDLE ||
+        effectiveStatus === AIServiceStatus.PROCESSING) &&
       hasEngineGuideDismiss
     ) {
       const next = clearEngineGuideDismissVariants(
@@ -828,6 +830,7 @@ export function Footer() {
     derivedSetupState,
     guideVariant,
     engineSnapshot?.connected,
+    effectiveStatus,
     engineGuideDismissedMap
   ])
 
