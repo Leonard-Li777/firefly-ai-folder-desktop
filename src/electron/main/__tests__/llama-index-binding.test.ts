@@ -180,7 +180,15 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       | ((snap: {
           runtimeContextSize: number | null
           revision?: number
-          raw?: { revision?: number } | null
+          backend?: string | null
+          raw?: {
+            revision?: number
+            instance_id?: string
+            status?: string
+            active_backend?: string
+            backend?: string
+            runtime_params?: { ctx_size?: number; n_gpu_layers?: number }
+          } | null
         }) => void)
       | null = null
     const mockSubscribe = vi.fn(fn => {
@@ -188,8 +196,19 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       return () => {}
     })
     const mockGetRuntimeContextSize = vi.fn(() => 8192)
-    const mockGetSnapshot = vi.fn(() => ({ runtimeContextSize: 8192, revision: 3 }))
+    const mockGetSnapshot = vi.fn(() => ({
+      runtimeContextSize: 8192,
+      revision: 3,
+      backend: 'cuda',
+      raw: {
+        revision: 3,
+        instance_id: 'inst-0',
+        status: 'ready',
+        runtime_params: { ctx_size: 8192, n_gpu_layers: -1 }
+      }
+    }))
     const mockSetContextSize = vi.fn()
+    const mockSetOffloadModeFromRuntimeParams = vi.fn()
 
     vi.doMock('../../runtime-services/engine-bridge', () => ({
       engineBridgeService: {
@@ -206,7 +225,8 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
         ...actual,
         llamaServerService: {
           ...actual.llamaServerService,
-          setContextSize: mockSetContextSize
+          setContextSize: mockSetContextSize,
+          setOffloadModeFromRuntimeParams: mockSetOffloadModeFromRuntimeParams
         }
       }
     })
@@ -226,18 +246,36 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     expect(mockGetRuntimeContextSize).toHaveBeenCalledTimes(1)
     expect(mockSubscribe).toHaveBeenCalledTimes(1)
     expect(mockSetContextSize).toHaveBeenCalledTimes(1)
-    expect(mockSetContextSize).toHaveBeenCalledWith(8192, 3, null)
+    expect(mockSetContextSize).toHaveBeenCalledWith(8192, 3, 'inst-0')
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenCalledTimes(1)
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenCalledWith(
+      { ctx_size: 8192, n_gpu_layers: -1 },
+      'cuda',
+      3,
+      'inst-0'
+    )
 
     expect(capturedSubscriber).toBeTypeOf('function')
     capturedSubscriber!({
       runtimeContextSize: 16384,
       revision: 4,
-      raw: { instance_id: 'inst-A', status: 'ready' }
+      backend: 'cuda',
+      raw: {
+        instance_id: 'inst-A',
+        status: 'ready',
+        runtime_params: { ctx_size: 16384, n_gpu_layers: 12 }
+      }
     })
     expect(mockSetContextSize).toHaveBeenCalledTimes(2)
     expect(mockSetContextSize).toHaveBeenLastCalledWith(16384, 4, 'inst-A')
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenLastCalledWith(
+      { ctx_size: 16384, n_gpu_layers: 12 },
+      'cuda',
+      4,
+      'inst-A'
+    )
 
-    // 离线/过渡态 null 与 revision、instance_id 必须完整透传至 setContextSize(null, revision, instanceId) 触发清除
+    // 离线/过渡态 null 与 revision、instance_id 必须完整透传至 setContextSize 与 setOffloadModeFromRuntimeParams
     capturedSubscriber!({
       runtimeContextSize: null,
       revision: 5,
@@ -245,20 +283,38 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     })
     expect(mockSetContextSize).toHaveBeenCalledTimes(3)
     expect(mockSetContextSize).toHaveBeenLastCalledWith(null, 5, 'inst-A')
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenLastCalledWith(null, null, 5, 'inst-A')
 
     // 彻底离线（revision 为 undefined）同样透传 null
     capturedSubscriber!({ runtimeContextSize: null, revision: undefined, raw: null })
     expect(mockSetContextSize).toHaveBeenCalledTimes(4)
     expect(mockSetContextSize).toHaveBeenLastCalledWith(null, undefined, null)
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenLastCalledWith(
+      null,
+      null,
+      undefined,
+      null
+    )
 
     // 同端口新引擎实例换代（instance_id: inst-B, revision: 1）完整透传 instanceId
     capturedSubscriber!({
       runtimeContextSize: 60416,
       revision: 1,
-      raw: { instance_id: 'inst-B', status: 'ready' }
+      backend: 'cuda',
+      raw: {
+        instance_id: 'inst-B',
+        status: 'ready',
+        runtime_params: { ctx_size: 60416, n_gpu_layers: -1 }
+      }
     })
     expect(mockSetContextSize).toHaveBeenCalledTimes(5)
     expect(mockSetContextSize).toHaveBeenLastCalledWith(60416, 1, 'inst-B')
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenLastCalledWith(
+      { ctx_size: 60416, n_gpu_layers: -1 },
+      'cuda',
+      1,
+      'inst-B'
+    )
   })
 
   it('ensureEngineCtxSyncBound 首次订阅异常复位后，同 service 实例重入 ensureLlamaIndexServiceBound 可自愈重试订阅', async () => {
