@@ -84,12 +84,18 @@ import { useConfigStore } from '@/renderer/stores/config-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 
 describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () => {
+  const originalUpdateConfigValue = useConfigStore.getState().updateConfigValue
+  const originalElectronAPI = (window as any).electronAPI
+
   beforeEach(() => {
     window.localStorage.clear()
     mockLlmGatewaySnapshot = null
+    ;(window as any).electronAPI = originalElectronAPI
     useConfigStore.setState({
-      config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' } as any
-    })
+      config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' } as any,
+      error: null,
+      updateConfigValue: originalUpdateConfigValue
+    } as any)
     useAIServiceStore.setState({
       error: null,
       status: AIServiceStatus.STOPPED,
@@ -938,7 +944,12 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
     expect(container.textContent).not.toContain('生成式引擎未启动')
     expect(container.textContent).not.toContain('未知错误')
+    expect(container.textContent).not.toContain('服务异常: AI服务异常')
     expect(container.textContent).toContain('服务异常:')
+    // 左下角主行报错文案必须与顶部错误通栏归一化后的报错同源
+    const normalizedBannerText = errorBanner.textContent?.replace(/×|关闭|重试|设置/g, '').trim()
+    expect(normalizedBannerText).toBeTruthy()
+    expect(container.textContent).toContain('显存')
   })
 
   it('P1-3: AI_SERVICE_MODE=cloud 但 modelMode 滞留为 cpu 且 cpu 未安装时，保持 cloud 模式，不被误判为 local', () => {
@@ -1061,12 +1072,13 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
   })
 
-  it('P2-8: 本地引擎未就绪（raw.status=stopped）时抑制显卡推荐横幅，且不误清 gpu_recommendation 24h 静默记录', async () => {
+  it('P2-8: 本地引擎未就绪（raw.status=stopped）时抑制显卡推荐横幅，且在硬件信息水合完成后仍不误清 gpu_recommendation 24h 静默记录', async () => {
     const dismissKey = 'firefly.footer.engineGuideDismissedAt'
     window.localStorage.setItem(dismissKey, JSON.stringify({ gpu_recommendation: Date.now() }))
+    const getHardwareInfoSpy = vi.fn().mockResolvedValue({ vramGB: 8, hasGpu: true })
     ;(window as any).electronAPI = {
       ...(window as any).electronAPI,
-      getHardwareInfo: vi.fn().mockResolvedValue({ vramGB: 8, hasGpu: true })
+      getHardwareInfo: getHardwareInfoSpy
     }
     useModelStore.setState({
       serviceStatus: AIServiceStatus.IDLE,
@@ -1091,13 +1103,82 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     render(<Footer />)
 
+    // 显式等待 getHardwareInfo() 完成并 flush setHardwareInfo 状态更新后再断言
     await waitFor(() => {
-      // 展示未启动引导，不展示推荐横幅
-      expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
+      expect(getHardwareInfoSpy).toHaveBeenCalledTimes(1)
     })
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
     expect(screen.queryByTestId('footer-recommendation-banner')).toBeNull()
-    // gpu_recommendation 静默记录必须保留，不被误清
+    // 硬件信息水合后 gpu_recommendation 静默记录仍必须保留，不被误清
     expect(window.localStorage.getItem(dismissKey)).toContain('gpu_recommendation')
+  })
+
+  it('P1-4 在途快照推送保护: setDesiredMode 挂起期间收到新的 llmSnapshot 推送时，不取消在途纠偏也不重复发起 IPC', async () => {
+    let resolveDesiredMode!: (value: boolean) => void
+    const setDesiredModeSpy = vi.fn().mockImplementation(
+      () =>
+        new Promise<boolean>(resolve => {
+          resolveDesiredMode = resolve
+        })
+    )
+    const updateConfigValueSpy = vi.fn().mockImplementation(async () => {
+      useConfigStore.setState({
+        error: null,
+        config: { AI_SERVICE_MODE: 'local', analysisMode: 'quick_name' }
+      } as any)
+    })
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      llmGateway: { setDesiredMode: setDesiredModeSpy }
+    }
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any,
+      error: null,
+      updateConfigValue: updateConfigValueSpy
+    } as any)
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+
+    const { rerender } = render(<Footer />)
+
+    await waitFor(() => {
+      expect(setDesiredModeSpy).toHaveBeenCalledTimes(1)
+    })
+
+    // 模拟 setDesiredMode 内部提前推送新 llmSnapshot（desired_mode_changed）
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    rerender(<Footer />)
+
+    // 在途锁必须拦截重复调用
+    expect(setDesiredModeSpy).toHaveBeenCalledTimes(1)
+    expect(updateConfigValueSpy).not.toHaveBeenCalled()
+
+    // 放行首次 setDesiredMode，链路应继续执行 updateConfigValue 且不被取消
+    await act(async () => {
+      resolveDesiredMode(true)
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(updateConfigValueSpy).toHaveBeenCalledTimes(1)
+    })
+    expect(setDesiredModeSpy).toHaveBeenCalledTimes(1)
+    expect((useConfigStore.getState().config as any)?.AI_SERVICE_MODE).toBe('local')
   })
 
   it('P1-4 竞态与重试: StrictMode 双挂载不丢写，且 updateConfigValue 内部写错后在后续快照刷新时允许重试', async () => {

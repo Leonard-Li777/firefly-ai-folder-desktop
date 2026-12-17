@@ -124,6 +124,14 @@ export function Footer() {
   const autoCorrectedCpuModeRef = useRef(false)
   const autoCorrectInFlightRef = useRef(false)
   const autoCorrectRunIdRef = useRef(0)
+  // 仅在组件卸载（含 StrictMode 双挂载卸载）时作废在途纠偏并释放锁，
+  // 避免运行期间 llmSnapshot 推送误取消正在执行的 setDesiredMode -> updateConfigValue 链路。
+  useEffect(() => {
+    return () => {
+      autoCorrectRunIdRef.current += 1
+      autoCorrectInFlightRef.current = false
+    }
+  }, [])
   useEffect(() => {
     if (!isStaleUninstalledCpuMode) {
       autoCorrectedCpuModeRef.current = false
@@ -151,8 +159,12 @@ export function Footer() {
         await useConfigStore.getState().updateConfigValue('AI_SERVICE_MODE', 'local')
         if (autoCorrectRunIdRef.current !== runId) return
         // config-store.updateConfigValue 内部会捕获异常并写入 error 而不 rethrow，
-        // 仅在无写入错误时才标记已完成，否则保留重试机会。
-        if (!useConfigStore.getState().error) {
+        // 同时校验无写入错误且目标字段已落盘为 'local' 后才标记完成，防止并发配置写入串扰。
+        const latestConfigState = useConfigStore.getState()
+        if (
+          !latestConfigState.error &&
+          (latestConfigState.config as any)?.AI_SERVICE_MODE === 'local'
+        ) {
           autoCorrectedCpuModeRef.current = true
         }
       } catch {
@@ -163,12 +175,6 @@ export function Footer() {
         }
       }
     })()
-    return () => {
-      if (autoCorrectRunIdRef.current === runId) {
-        autoCorrectRunIdRef.current += 1
-        autoCorrectInFlightRef.current = false
-      }
-    }
   }, [isStaleUninstalledCpuMode, rawAiServiceMode, llmSnapshot])
 
   // Tier 2 引擎在线状态（PRD-0043 下载引导流）：共用 useEngineStore 统一快照与广播订阅
@@ -265,7 +271,7 @@ export function Footer() {
   // 统一归一化错误文案与结构化错误码：
   // 无论 candidate 是含泛化码（SERVER_START_FAILED）的对象还是纯字符串，都先经 ErrorNormalizer 细化，
   // 确保 effectiveErrorCode 与 errorMessageDisplay 同源，杜绝 offline 态红字穿透或术语泄露。
-  const { errorMessageDisplay, effectiveErrorCode } = useMemo(() => {
+  const { errorMessageDisplay, normalizedErrorMessage, effectiveErrorCode } = useMemo(() => {
     const candidate = error || lastError
     let normalizedCode: string | null = null
     let displayMsg: string | null = null
@@ -319,6 +325,7 @@ export function Footer() {
 
     return {
       errorMessageDisplay: displayMsg || t('AI服务异常'),
+      normalizedErrorMessage: displayMsg,
       effectiveErrorCode: finalCode
     }
   }, [error, lastError, currentAiServiceMode, engineSnapshot, activeLanguage])
@@ -675,20 +682,7 @@ export function Footer() {
         }
 
       case AIServiceStatus.ERROR: {
-        const safeErrorStr =
-          errorMessageDisplay ||
-          (typeof lastError === 'string'
-            ? lastError
-            : (lastError as any)?.message ||
-              (lastError as any)?.details ||
-              (error
-                ? ErrorNormalizer.normalize(
-                    error,
-                    (error.code || (error as any).type) as any,
-                    'Footer'
-                  ).message
-                : '')) ||
-          t('未知错误')
+        const safeErrorStr = normalizedErrorMessage || t('未知错误')
         return {
           text: t('{modelInfo} 服务异常: {error}', {
             modelInfo,
