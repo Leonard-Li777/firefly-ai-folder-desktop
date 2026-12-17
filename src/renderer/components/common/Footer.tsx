@@ -919,22 +919,27 @@ export function Footer() {
     runtimeVisibilityTickMs
   ])
 
-  // 影音增强错误态本机 15s TTL 自动淡出定时器
+  // 影音增强错误态本机 15s TTL 自动淡出定时器（收敛为标量依赖，避免无关重渲染重置计时）
+  const isErrorOverlay =
+    activeFooterSlot.kind === 'wemm_overlay' && activeFooterSlot.state === 'error'
+  const errorSlotId = isErrorOverlay ? activeFooterSlot.slotId : null
+  const errorObservedAtMs = errorSlotId
+    ? (runtimeErrorObservedBySlot[errorSlotId]?.observedAtMs ?? null)
+    : null
+
   useEffect(() => {
-    if (activeFooterSlot.kind !== 'wemm_overlay' || activeFooterSlot.state !== 'error') return
-    const slotId = activeFooterSlot.slotId
-    const obs = slotId ? runtimeErrorObservedBySlot[slotId] : undefined
-    if (!obs) return
-    const remainingMs = obs.observedAtMs + WEMM_FOOTER_ERROR_TTL_MS - Date.now()
+    if (!isErrorOverlay || !errorSlotId || errorObservedAtMs === null) return
+    const expireAtMs = errorObservedAtMs + WEMM_FOOTER_ERROR_TTL_MS
+    const remainingMs = expireAtMs - Date.now()
     if (remainingMs <= 0) {
-      useWemmRuntimeStore.getState().bumpVisibilityTick()
+      useWemmRuntimeStore.getState().bumpVisibilityTick(Math.max(Date.now(), expireAtMs))
       return
     }
     const timer = setTimeout(() => {
-      useWemmRuntimeStore.getState().bumpVisibilityTick()
+      useWemmRuntimeStore.getState().bumpVisibilityTick(Math.max(Date.now(), expireAtMs))
     }, remainingMs + 50)
     return () => clearTimeout(timer)
-  }, [activeFooterSlot, runtimeErrorObservedBySlot])
+  }, [isErrorOverlay, errorSlotId, errorObservedAtMs])
 
   const baseEffectiveAiServiceInfo =
     hibernationDisplay === 'waking'

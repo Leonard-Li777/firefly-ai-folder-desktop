@@ -150,9 +150,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [downloadSessionActive, setDownloadSessionActive] = useState(false)
   const [downloadPaused, setDownloadPaused] = useState(false)
+  const [setupActionBusy, setSetupActionBusy] = useState(false)
   const [avMoodFilterEnabled, setAvMoodFilterEnabled] = useState(false)
   const mountedRef = useRef(true)
   const pauseRequestedRef = useRef(false)
+  const setupActionBusyRef = useRef(false)
+  const installLoopRunningRef = useRef(false)
 
   useEffect(() => {
     mountedRef.current = true
@@ -369,28 +372,41 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     : null
 
   const handleInstallAllRequired = useCallback(async () => {
-    if (hasInsufficientDiskSpace || isHardwareBlocked) return
+    if (
+      hasInsufficientDiskSpace ||
+      isHardwareBlocked ||
+      setupActionBusyRef.current ||
+      installLoopRunningRef.current
+    )
+      return
+    installLoopRunningRef.current = true
     pauseRequestedRef.current = false
     setDownloadSessionActive(true)
     setDownloadPaused(false)
-    for (const mod of requiredModulesStatus) {
-      if (mod.installState !== 'active') {
-        useWemmRuntimeStore
-          .getState()
-          .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
-        const res = await installSetupModule(mod.setupId)
-        if (!res.ok) {
-          if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
+    try {
+      for (const mod of requiredModulesStatus) {
+        if (mod.installState !== 'active') {
+          useWemmRuntimeStore
+            .getState()
+            .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
+          const res = await installSetupModule(mod.setupId)
+          if (!mountedRef.current) return
+          if (!res.ok) {
+            if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
+              break
+            }
+            setDownloadSessionActive(false)
+            const hint = resolveSetupErrorHint(res.errorCode)
+            if (hint) toast.error(hint)
             break
           }
-          setDownloadSessionActive(false)
-          const hint = resolveSetupErrorHint(res.errorCode)
-          if (hint) toast.error(hint)
-          break
         }
       }
+      await loadModules()
+      if (!mountedRef.current) return
+    } finally {
+      installLoopRunningRef.current = false
     }
-    await loadModules()
   }, [
     hasInsufficientDiskSpace,
     isHardwareBlocked,
@@ -401,28 +417,48 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   ])
 
   const handlePauseDownload = useCallback(async () => {
+    if (setupActionBusyRef.current) return
+    setupActionBusyRef.current = true
+    setSetupActionBusy(true)
     pauseRequestedRef.current = true
-    for (const mod of requiredModulesStatus) {
-      await cancelSetupModule(mod.setupId)
+    try {
+      for (const mod of requiredModulesStatus) {
+        await cancelSetupModule(mod.setupId)
+        if (!mountedRef.current) return
+      }
+      setDownloadPaused(true)
+      toast.info(t('已暂停组件下载，可随时继续'))
+    } finally {
+      setupActionBusyRef.current = false
+      if (mountedRef.current) setSetupActionBusy(false)
     }
-    setDownloadPaused(true)
-    toast.info(t('已暂停组件下载，可随时继续'))
   }, [requiredModulesStatus, cancelSetupModule])
 
   const handleResumeDownload = useCallback(async () => {
+    if (setupActionBusyRef.current || installLoopRunningRef.current) return
     setDownloadPaused(false)
     await handleInstallAllRequired()
   }, [handleInstallAllRequired])
 
   const handleCancelDownload = useCallback(async () => {
+    if (setupActionBusyRef.current) return
+    setupActionBusyRef.current = true
+    setSetupActionBusy(true)
     pauseRequestedRef.current = false
-    for (const mod of requiredModulesStatus) {
-      await cancelSetupModule(mod.setupId)
+    try {
+      for (const mod of requiredModulesStatus) {
+        await cancelSetupModule(mod.setupId)
+        if (!mountedRef.current) return
+      }
+      setDownloadSessionActive(false)
+      setDownloadPaused(false)
+      await loadModules()
+      if (!mountedRef.current) return
+      toast.info(t('已取消本次组件配置'))
+    } finally {
+      setupActionBusyRef.current = false
+      if (mountedRef.current) setSetupActionBusy(false)
     }
-    setDownloadSessionActive(false)
-    setDownloadPaused(false)
-    await loadModules()
-    toast.info(t('已取消本次组件配置'))
   }, [requiredModulesStatus, cancelSetupModule, loadModules])
 
   const handleStart = useCallback(async () => {
@@ -621,6 +657,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         freeDiskBytes={freeDiskBytes}
         hasInsufficientDiskSpace={hasInsufficientDiskSpace}
         loadingConfig={loadingConfig}
+        setupActionBusy={setupActionBusy}
         avHardwareSummary={avHardwareSummary}
         resolveSetupErrorHint={resolveSetupErrorHint}
         onInstallAllRequired={() => void handleInstallAllRequired()}
@@ -632,6 +669,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     return (
       <AvEnhanceDownloadingView
         downloadPaused={downloadPaused}
+        setupActionBusy={setupActionBusy}
         requiredModulesStatus={requiredModulesStatus}
         onResume={() => void handleResumeDownload()}
         onPause={() => void handlePauseDownload()}

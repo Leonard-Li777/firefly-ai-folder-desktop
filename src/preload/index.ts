@@ -219,7 +219,9 @@ export interface IAvEnhanceBridge {
     | IAvEnhanceErrorEnvelope
   >
   installModule: (moduleId: AvEnhanceModuleId) => Promise<AvEnhanceSetupResult>
-  cancelSetup: (moduleId: AvEnhanceModuleId) => Promise<{ ok: true }>
+  cancelSetup: (
+    moduleId: AvEnhanceModuleId
+  ) => Promise<{ ok: true } | { ok: false; errorCode: string }>
   uninstallModule: (moduleId: AvEnhanceModuleId) => Promise<AvEnhanceSetupResult>
   onSetupStateChanged: (callback: (state: AvEnhanceModuleSetupState) => void) => () => void
 }

@@ -336,7 +336,20 @@ export abstract class EngineBridgeBase {
       return
     }
     if (res.ok && res.data) {
-      this.wemmFooterProjection.hydrateFromProfile(res.data as WemmProfileHydrationInput)
+      const profileData = res.data as WemmProfileHydrationInput & {
+        snapshot?: { currentUsageBytes?: unknown }
+      }
+      const hydratedVramMb =
+        typeof profileData.vramMb === 'number'
+          ? profileData.vramMb
+          : typeof profileData.snapshot?.currentUsageBytes === 'number' &&
+              Number.isFinite(profileData.snapshot.currentUsageBytes)
+            ? Math.round(profileData.snapshot.currentUsageBytes / (1024 * 1024))
+            : undefined
+      this.wemmFooterProjection.hydrateFromProfile({
+        ...profileData,
+        ...(hydratedVramMb !== undefined ? { vramMb: hydratedVramMb } : {})
+      })
       return
     }
     // 水合请求失败时立即检查宿主存活，不可达则复位 idle

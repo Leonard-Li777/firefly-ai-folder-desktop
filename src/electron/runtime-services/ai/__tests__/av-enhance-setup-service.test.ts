@@ -686,4 +686,259 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
     await externalMgr.release(externalHandle!)
     svc.dispose()
   })
+
+  it('downloadChunked 抛网络异常时自动切换备用源成功，抛 407 异常时立即快败不切源', async () => {
+    const files = {
+      'language-Q6_K.gguf': Buffer.from('lang-q6k-fallback'),
+      'mmproj.gguf': Buffer.from('mmproj-fallback'),
+      'audio.gguf': Buffer.from('audio-fallback')
+    }
+    const { latest, modelsLockRaw, runtimeZipBuf } = makeFixtureRelease(files)
+
+    // 1) 首选源（modelscope）抛出网络超时异常 -> 自动切换备用源（hf-mirror）成功
+    const dao1 = createFakeDao()
+    const attemptedModelUrls: string[] = []
+    const svc1 = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      appRegion: 'cn',
+      dao: dao1,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: { modelsDir, engineVersion: '1.2.0', focusState: 'free' }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async url => {
+        if (url.endsWith('latest.json')) {
+          return { ok: true, status: 200, data: latest as any, rawText: JSON.stringify(latest) }
+        }
+        return {
+          ok: true,
+          status: 200,
+          data: JSON.parse(modelsLockRaw),
+          rawText: modelsLockRaw
+        }
+      },
+      downloadChunked: async opts => {
+        const targetUrl = opts.urls[0]
+        if (opts.taskId.startsWith('wemm-runtime-')) {
+          await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+          await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
+          return {
+            success: true,
+            filePath: opts.destPath,
+            bytesDownloaded: runtimeZipBuf.length,
+            sha256: opts.expectedSha256 || ''
+          }
+        }
+        attemptedModelUrls.push(targetUrl)
+        if (targetUrl.includes('modelscope.cn')) {
+          throw new Error('ECONNRESET: socket hang up')
+        }
+        const fileName = path.basename(opts.destPath) as keyof typeof files
+        const buf = files[fileName]
+        await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+        await fs.promises.writeFile(opts.destPath, buf)
+        return {
+          success: true,
+          filePath: opts.destPath,
+          bytesDownloaded: buf.length,
+          sha256: sha256Of(buf)
+        }
+      },
+      extractArchive: async (_zip, destDir) => {
+        await fs.promises.mkdir(destDir, { recursive: true })
+      },
+      checkDiskSpaceFn: () => ({
+        sufficient: true,
+        availableBytes: 50 * 1024 ** 3,
+        requiredBytes: 1024
+      })
+    })
+
+    const res1 = await svc1.install('av_embed')
+    expect(res1.ok).toBe(true)
+    expect(dao1.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+    expect(attemptedModelUrls.some(u => u.includes('modelscope.cn'))).toBe(true)
+    expect(attemptedModelUrls.some(u => u.includes('hf-mirror.com'))).toBe(true)
+    svc1.dispose()
+
+    // 2) 首选源抛出 HTTP 407 代理鉴权异常 -> 立即快败 ERR_PROXY_AUTH_REQUIRED，绝不切换备用源
+    const dao2 = createFakeDao()
+    const attempted407Urls: string[] = []
+    const svc2 = new AvEnhanceSetupService({
+      userDataPath: path.join(tmpRoot, 'userdata-407'),
+      appRegion: 'cn',
+      dao: dao2,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: { modelsDir, engineVersion: '1.2.0', focusState: 'free' }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async url => {
+        if (url.endsWith('latest.json')) {
+          return { ok: true, status: 200, data: latest as any, rawText: JSON.stringify(latest) }
+        }
+        return {
+          ok: true,
+          status: 200,
+          data: JSON.parse(modelsLockRaw),
+          rawText: modelsLockRaw
+        }
+      },
+      downloadChunked: async opts => {
+        if (opts.taskId.startsWith('wemm-runtime-')) {
+          await fs.promises.mkdir(path.dirname(opts.destPath), { recursive: true })
+          await fs.promises.writeFile(opts.destPath, runtimeZipBuf)
+          return {
+            success: true,
+            filePath: opts.destPath,
+            bytesDownloaded: runtimeZipBuf.length,
+            sha256: opts.expectedSha256 || ''
+          }
+        }
+        attempted407Urls.push(opts.urls[0])
+        const err407: any = new Error('HTTP_407_PROXY_AUTH_REQUIRED')
+        err407.errorCode = 'HTTP_407'
+        throw err407
+      },
+      extractArchive: async (_zip, destDir) => {
+        await fs.promises.mkdir(destDir, { recursive: true })
+      },
+      checkDiskSpaceFn: () => ({
+        sufficient: true,
+        availableBytes: 50 * 1024 ** 3,
+        requiredBytes: 1024
+      })
+    })
+
+    const res2 = await svc2.install('av_embed')
+    expect(res2.ok).toBe(false)
+    expect(res2.errorCode).toBe('ERR_PROXY_AUTH_REQUIRED')
+    expect(attempted407Urls).toHaveLength(1)
+    expect(attempted407Urls[0]).toContain('modelscope.cn')
+    svc2.dispose()
+  })
+
+  it('reconcileOnStartup: 跳过在途任务、清理崩溃残留 downloading 并清扫可删的 pending_delete', async () => {
+    const dao = createFakeDao()
+    const stalePendingDir = path.join(tmpRoot, 'stale-runtime-dir')
+    await fs.promises.mkdir(stalePendingDir, { recursive: true })
+
+    // av_embed 处于在途任务（应被跳过），av_video 残留 downloading + pending_delete（应被清扫复位）
+    dao.states.set('wemm-stage2-omni-0.9b', 'downloading')
+    dao.states.set('wemm-stage3-video-2b', 'downloading')
+    dao.markPendingDeleteSync('wemm-stage3-video-2b', stalePendingDir)
+
+    let releaseInFlight: (() => void) | null = null
+    const inFlightGate = new Promise<void>(resolve => {
+      releaseInFlight = resolve
+    })
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async opts => {
+          if (opts.explicit) {
+            await inFlightGate
+            return { ok: false, code: 'start_failed' }
+          }
+          return { ok: true }
+        },
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir,
+            engineVersion: '1.2.0',
+            embedRuntimeReady: false,
+            embedModelReady: false,
+            videoRuntimeReady: false,
+            videoModelReady: false
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      removeDirFn: async dirPath => {
+        await fs.promises.rm(dirPath, { recursive: true, force: true })
+        return true
+      }
+    })
+
+    // 启动一个在途 av_embed 安装任务
+    const inFlightInstall = svc.install('av_embed')
+    await svc.reconcileOnStartup()
+
+    // av_embed 在途，未被 reconcile 覆写
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('downloading')
+    // av_video 残留 downloading 已复位为 not_installed，且 pending_delete 目录与记录均已清空
+    expect(dao.states.get('wemm-stage3-video-2b')).toBe('not_installed')
+    expect(dao.hasPendingDeleteSync('wemm-stage3-video-2b')).toBe(false)
+    expect(fs.existsSync(stalePendingDir)).toBe(false)
+    expect(svc.getSetupState('av_video').hasPendingDelete).toBe(false)
+
+    releaseInFlight?.()
+    await inFlightInstall
+    svc.dispose()
+  })
+
+  it('runUninstallPipeline: 轮询遇 401 触发 forceTakeover 自愈并重发 requestStopWeMMFocus 后成功卸载', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'active')
+
+    const ensureHostCalls: Array<{ explicit: boolean; forceTakeover?: boolean }> = []
+    let stopFocusCalls = 0
+    let profileCalls = 0
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      uninstallFreePollIntervalMs: 5,
+      uninstallFreeWaitTimeoutMs: 500,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async opts => {
+          ensureHostCalls.push(opts)
+          return { ok: true }
+        },
+        requestStopWeMMFocus: async () => {
+          stopFocusCalls++
+          return true
+        },
+        fetchWemmProfile: async () => {
+          profileCalls++
+          if (profileCalls === 1) {
+            return { ok: false, status: 401 }
+          }
+          return {
+            ok: true,
+            status: 200,
+            data: { modelsDir, engineVersion: '1.2.0', focusState: 'free' }
+          }
+        },
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    const res = await svc.uninstall('av_embed')
+    expect(res.ok).toBe(true)
+    expect(ensureHostCalls).toEqual([
+      { explicit: true },
+      { explicit: true, forceTakeover: true }
+    ])
+    expect(stopFocusCalls).toBe(2)
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('not_installed')
+    svc.dispose()
+  })
 })

@@ -386,6 +386,7 @@ export async function executeFixedBlockDownload(
 
             if (manualNetRedirect && typeof (req as any).on === 'function') {
               let redirectCount = 0
+              let currentUrl = requestUrl
               const redirectLimit = Math.max(0, maxRedirects ?? 5)
               ;(req as any).on(
                 'redirect',
@@ -403,7 +404,7 @@ export async function executeFixedBlockDownload(
                     return
                   }
                   try {
-                    const parsedNext = new URL(redirectUrl, requestUrl)
+                    const parsedNext = new URL(redirectUrl, currentUrl)
                     if (
                       httpsOnly &&
                       (parsedNext.protocol !== 'https:' ||
@@ -421,6 +422,7 @@ export async function executeFixedBlockDownload(
                       rejectNet(err)
                       return
                     }
+                    currentUrl = parsedNext.toString()
                   } catch {
                     if (clearWorkerWatchdogs) clearWorkerWatchdogs()
                     try {
