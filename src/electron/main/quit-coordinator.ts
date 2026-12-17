@@ -32,6 +32,7 @@ import { processReaper } from './process-reaper'
 import { iconExtractorClient } from './icon-extractor-client'
 import { disposePowerEventHub } from './power-hub'
 import { clearSessionSentinelsSync } from '../runtime-services/database/dirty-exit-sentinel'
+import { hasPendingBodyFtsTruncation } from '../runtime-services/analysis-queue-service/fts-sync-hooks'
 
 export interface QuitCoordinatorDeps {
   trayService: { setQuitting: (quitting: boolean) => void }
@@ -103,9 +104,11 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
     flushLogsBeforeExit
   } = deps
 
-  // Windows 关机/注销 session-end 同步清理双哨兵（Spec §2.3 / Ticket 05）
+  // Windows 关机/注销 session-end 同步清理双哨兵（Spec §2.3 / Ticket 05；若冷正文 FTS 排空截断则保留 .session.alive.checking）
   app.on('session-end' as any, () => {
-    clearSessionSentinelsSync()
+    clearSessionSentinelsSync(undefined, {
+      preserveCheckingSentinel: hasPendingBodyFtsTruncation()
+    })
   })
 
   app.on('before-quit', event => {
@@ -304,8 +307,10 @@ export function registerQuitCoordinator(deps: QuitCoordinatorDeps): void {
           restoreAutoInstallOnQuit = null
         }
         // 清理失败以非零码退出，禁止用 exit(0) 掩盖 R2-8 时序故障
-        // Spec §2.3 / Ticket 05：正常退出同步清理双哨兵 (.session.alive + .session.alive.checking)
-        clearSessionSentinelsSync()
+        // Spec §2.3 / Ticket 05 / Ticket 02：正常退出同步清理哨兵；若冷正文 FTS 排空截断则保留 .session.alive.checking
+        clearSessionSentinelsSync(undefined, {
+          preserveCheckingSentinel: hasPendingBodyFtsTruncation()
+        })
         flushLogsBeforeExit()
         if (isRegionRelaunch) {
           executeSingleFlightRelaunch()

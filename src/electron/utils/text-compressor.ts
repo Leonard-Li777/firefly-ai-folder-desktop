@@ -10,7 +10,78 @@
  * 5. 纯同步执行，可安全嵌入 SQLite 自定义函数与触发器
  */
 
-import { deflateSync, inflateSync } from 'node:zlib'
+import { deflate, deflateSync, inflate, inflateSync } from 'node:zlib'
+import { promisify } from 'node:util'
+
+const deflateAsyncDefault = promisify(deflate)
+const inflateAsyncDefault = promisify(inflate)
+
+/** 进入 libuv 线程池的异步 zlib 并发上限（4 线程默认池硬保留 50% 余量给 fs.promises 与 T1 探测） */
+export const ZLIB_ASYNC_MAX_CONCURRENCY = 2
+
+interface ZlibAsyncOps {
+  deflate: (buf: Buffer, options: { level: number }) => Promise<Buffer>
+  inflate: (buf: Buffer) => Promise<Buffer>
+}
+
+let zlibAsyncOpsOverride: ZlibAsyncOps | null = null
+
+/** 仅供单测注入可控异步 zlib 实现以确定性验证并发上限 */
+export function setZlibAsyncOpsForTest(ops: ZlibAsyncOps | null): void {
+  zlibAsyncOpsOverride = ops
+}
+
+let activeZlibTasks = 0
+const zlibWaitQueue: Array<() => void> = []
+
+function acquireZlibSlot(): Promise<void> | null {
+  if (activeZlibTasks < ZLIB_ASYNC_MAX_CONCURRENCY) {
+    activeZlibTasks += 1
+    return null
+  }
+  return new Promise<void>(resolve => {
+    zlibWaitQueue.push(resolve)
+  })
+}
+
+function releaseZlibSlot(): void {
+  const next = zlibWaitQueue.shift()
+  if (next) {
+    // 槽位直接移交队头等待者，activeZlibTasks 保持不变，彻底杜绝唤醒间隙超发
+    next()
+  } else {
+    activeZlibTasks -= 1
+  }
+}
+
+async function runWithZlibLimit<T>(fn: () => Promise<T>): Promise<T> {
+  const wait = acquireZlibSlot()
+  if (wait) {
+    await wait
+  }
+  try {
+    return await fn()
+  } finally {
+    releaseZlibSlot()
+  }
+}
+
+function runDeflateAsync(rawBuffer: Buffer): Promise<Buffer> {
+  const op = zlibAsyncOpsOverride?.deflate ?? deflateAsyncDefault
+  return runWithZlibLimit(() => op(rawBuffer, { level: 6 }) as Promise<Buffer>)
+}
+
+function runInflateAsync(payload: Buffer): Promise<Buffer> {
+  const op = zlibAsyncOpsOverride?.inflate ?? inflateAsyncDefault
+  return runWithZlibLimit(() => op(payload) as Promise<Buffer>)
+}
+
+function wrapWithFormatHeader(format: CompressionFormat, payload: Buffer): Buffer {
+  const out = Buffer.allocUnsafe(1 + payload.length)
+  out[0] = format
+  payload.copy(out, 1)
+  return out
+}
 
 /**
  * Stage2 S-B（ADR 0063）：本模块被 utilityProcess 写进程子入口经
@@ -227,5 +298,102 @@ export function decompressJson<T>(data: Buffer | string | null | undefined): T |
     return JSON.parse(text) as T
   } catch {
     return undefined
+  }
+}
+
+/**
+ * 异步无损文本压缩（Spec §2.2 / §3.2(2)）：
+ * - null / undefined / 空串 / 开发模式 / < 64B 短文本同步短路，零 zlib 调用、零线程池 hop；
+ * - 其余经模块级并发上限 ZLIB_ASYNC_MAX_CONCURRENCY(2) 信号量限流调用异步 deflate(level: 6)；
+ * - 输出与同步 compressText 保持 0x00/0x01 魔数头与字节逐位等价。
+ */
+export function compressTextAsync(text: string | null | undefined): Promise<Buffer | null> {
+  if (text === null || text === undefined) {
+    return Promise.resolve(null)
+  }
+  if (typeof text !== 'string') {
+    text = String(text)
+  }
+  if (text.trim().length === 0) {
+    return Promise.resolve(null)
+  }
+
+  const rawBuffer = Buffer.from(text, 'utf-8')
+
+  // 1) 开发模式或短文本同步短路：仅拼 0x00 魔数头，零 zlib 调用、零线程池 hop
+  if (isCompressionDisabled() || rawBuffer.length < COMPRESSION_THRESHOLD_BYTES) {
+    return Promise.resolve(wrapWithFormatHeader(CompressionFormat.RAW_UTF8, rawBuffer))
+  }
+
+  // 2) 有界 libuv 线程池异步 Zlib Deflate
+  return runDeflateAsync(rawBuffer)
+    .then(compressed => {
+      if (compressed.length >= rawBuffer.length) {
+        return wrapWithFormatHeader(CompressionFormat.RAW_UTF8, rawBuffer)
+      }
+      return wrapWithFormatHeader(CompressionFormat.ZLIB_DEFLATE, compressed)
+    })
+    .catch(() => wrapWithFormatHeader(CompressionFormat.RAW_UTF8, rawBuffer))
+}
+
+/**
+ * 异步无损压缩 JSON 对象为 Buffer (BLOB)
+ */
+export function compressJsonAsync<T>(obj: T | null | undefined): Promise<Buffer | null> {
+  if (obj === null || obj === undefined) {
+    return Promise.resolve(null)
+  }
+  try {
+    const jsonStr = typeof obj === 'string' ? obj : JSON.stringify(obj)
+    return compressTextAsync(jsonStr)
+  } catch {
+    return Promise.resolve(null)
+  }
+}
+
+/**
+ * 异步将 Buffer 或兼容数据解压为原始字符串（Spec §2.2 / §3.2(2)）：
+ * - null / undefined / string / 空 Buffer / 0x00 RAW_UTF8 同步短路，零线程池 hop；
+ * - 0x01 ZLIB_DEFLATE 经并发上限 2 信号量限流调用异步 inflate；
+ * - 默认与同步 decompressText 保持容错逐位等价；传入 `{ strict: true }` 时对损坏 ZLIB 抛错供死信隔离。
+ */
+export function decompressTextAsync(
+  data: Buffer | string | null | undefined,
+  options?: { strict?: boolean }
+): Promise<string> {
+  if (data === null || data === undefined) {
+    return Promise.resolve('')
+  }
+  if (typeof data === 'string') {
+    return Promise.resolve(data)
+  }
+  if (!Buffer.isBuffer(data)) {
+    return Promise.resolve(String(data))
+  }
+  if (data.length === 0) {
+    return Promise.resolve('')
+  }
+
+  const format = data[0]
+  const payload = data.subarray(1)
+
+  switch (format) {
+    case CompressionFormat.RAW_UTF8:
+      return Promise.resolve(payload.toString('utf-8'))
+
+    case CompressionFormat.ZLIB_DEFLATE:
+      return runInflateAsync(payload)
+        .then(inflated => inflated.toString('utf-8'))
+        .catch(err => {
+          if (options?.strict) {
+            throw err
+          }
+          return payload.toString('utf-8')
+        })
+
+    default:
+      return runInflateAsync(data)
+        .then(inflated => inflated.toString('utf-8'))
+        .catch(() => data.toString('utf-8'))
   }
 }

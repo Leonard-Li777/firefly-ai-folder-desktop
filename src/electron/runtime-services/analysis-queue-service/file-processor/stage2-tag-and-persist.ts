@@ -22,7 +22,8 @@ import { shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import { queueFtsSync } from '../fts-sync-hooks'
 import { cloudSyncWorker } from '../../ai/cloud-sync-worker'
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
-import { saveLocalAnalysisResult } from './save-local-cache-result'
+import { StaleWriteError } from '../../database/dao/file-dao'
+import { handleStaleWriteError, saveLocalAnalysisResult } from './save-local-cache-result'
 import { shouldPersistStage2TagsBeforePhaseReturn } from './stage2-tag-persistence-policy'
 import { preResolveAndReconcileTags } from './pre-resolve-candidates'
 import { getFallbackLyrics } from './fallback-lyrics'
@@ -345,13 +346,25 @@ export async function runStage2TagAndPersist(
         .prepare(`SELECT id FROM workspace_files WHERE workspace_id = ? AND path = ?`)
         .get(currentWorkspaceId, filePath) as { id?: number } | undefined
       if (wsFileRow?.id) {
-        await databaseService.updateFileAnalysisResult(String(wsFileRow.id), {
-          contentHash: fileFingerprint,
-          analysisStats: cpuStatsWithBenchmark,
-          thumbnailPath: thumbnailRelativePath || undefined
-        })
+        try {
+          await databaseService.updateFileAnalysisResult(String(wsFileRow.id), {
+            contentHash: fileFingerprint,
+            analysisStats: cpuStatsWithBenchmark,
+            thumbnailPath: thumbnailRelativePath || undefined
+          })
+        } catch (err) {
+          if (err instanceof StaleWriteError) {
+            handleStaleWriteError(err, item, (id, status, progress, errorMsg) =>
+              host.updateItemStatus(id, status, progress, errorMsg)
+            )
+          }
+          throw err
+        }
       }
     } catch (saveCpuError) {
+      if (saveCpuError instanceof StaleWriteError || (saveCpuError as any)?.name === 'AbortError') {
+        throw saveCpuError
+      }
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 实时保存 CPU 阶段耗时失败:', saveCpuError)
     }
     // 关键防护：仅在任务未被完成时置为 pending 等待 GPU；
@@ -515,10 +528,19 @@ export async function runStage2TagAndPersist(
       ocrEmpty: effectiveParams.enableImageOcr && !hadOcrTextSimple,
       asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrTextSimple
     }
-    await databaseService.updateFileAnalysisResult(workspaceFile.id, {
-      analysisStats: analysisStatsWithBenchmark,
-      syncStatus: 4
-    })
+    try {
+      await databaseService.updateFileAnalysisResult(workspaceFile.id, {
+        analysisStats: analysisStatsWithBenchmark,
+        syncStatus: 4
+      })
+    } catch (err) {
+      if (err instanceof StaleWriteError) {
+        handleStaleWriteError(err, item, (id, status, progress, errorMsg) =>
+          host.updateItemStatus(id, status, progress, errorMsg)
+        )
+      }
+      throw err
+    }
 
     timer.printSummary()
     host.updateItemStatus(item.id, 'completed', 100, undefined, {

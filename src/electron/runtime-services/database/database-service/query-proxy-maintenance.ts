@@ -4,6 +4,7 @@ import { t } from '@app/languages'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import type { IIgnoreRule } from '@firefly/types/settings-types'
 import { getSchedulerService } from '@pro/perf/scheduler'
+import { recordMainThreadOpDuration } from '@pro/perf/event-loop-monitor'
 import type { DatabaseQueryProxyHost, IdleCheckpointRecord } from './query-proxy-host'
 import {
   FTS_BODY_REBUILD_CURSOR_KEY,
@@ -298,7 +299,9 @@ export function runIdleCheckpointNow(host: DatabaseQueryProxyHost, reason: strin
   const db = host.db
   if (!db) return
   try {
+    const checkpointStart = performance.now()
     const raw = db.pragma('wal_checkpoint(PASSIVE)') as unknown
+    recordMainThreadOpDuration('wal.checkpoint.passive', performance.now() - checkpointStart)
     const row = (Array.isArray(raw) ? raw[0] : raw) as
       | { busy?: number | bigint; log?: number | bigint; checkpointed?: number | bigint }
       | undefined

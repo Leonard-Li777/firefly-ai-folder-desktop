@@ -132,7 +132,7 @@ export function initSessionSentinelsOnStartup(
  */
 export function clearSessionSentinelsSync(
   userDataDir?: string,
-  options?: { singleInstanceLockHeld?: boolean }
+  options?: { singleInstanceLockHeld?: boolean; preserveCheckingSentinel?: boolean }
 ): void {
   const lockHeld = options?.singleInstanceLockHeld ?? activeSingleInstanceLockHeld
   if (!lockHeld) return
@@ -146,7 +146,9 @@ export function clearSessionSentinelsSync(
   }
 
   const { alivePath, checkingPath } = getSessionSentinelPaths(targetDir)
-  for (const filePath of [alivePath, checkingPath]) {
+  const filesToRemove = options?.preserveCheckingSentinel ? [alivePath] : [alivePath, checkingPath]
+
+  for (const filePath of filesToRemove) {
     try {
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath)
@@ -161,6 +163,30 @@ export function clearSessionSentinelsSync(
       }
     }
   }
+
+  if (options?.preserveCheckingSentinel) {
+    try {
+      if (!fs.existsSync(checkingPath)) {
+        fs.mkdirSync(targetDir, { recursive: true })
+        fs.writeFileSync(
+          checkingPath,
+          JSON.stringify({
+            pid: process.pid,
+            preservedAt: new Date().toISOString(),
+            reason: 'fts_body_flush_truncated'
+          }),
+          'utf8'
+        )
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.DATABASE_SERVICE,
+        `[DirtyExitSentinel] 保留 .session.alive.checking 失败: ${checkingPath}`,
+        err
+      )
+    }
+  }
+
   pendingDirtyExitCheck = false
 }
 

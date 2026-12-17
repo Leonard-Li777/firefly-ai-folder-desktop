@@ -15,10 +15,37 @@ import { FileVideoMixin } from './file-dao/file-video'
  * 与外部导入路径完全不变，属「移动不改逻辑」重构。
  */
 
-export { MAX_SEGMENT_ATTEMPTS, type VideoCoverageStats } from './file-dao/shared'
+import {
+  MAX_SEGMENT_ATTEMPTS,
+  StaleWriteError,
+  type BodyFtsDirtyHook,
+  type CompressedBodyRow,
+  type DecodedBodyFtsEntry,
+  type FileCrudTestHooks,
+  type FileDaoRuntimeHooks,
+  type FtsBatchWriteResult,
+  type StaleWriteReason,
+  type VideoCoverageStats
+} from './file-dao/shared'
+
+export {
+  MAX_SEGMENT_ATTEMPTS,
+  StaleWriteError,
+  type BodyFtsDirtyHook,
+  type CompressedBodyRow,
+  type DecodedBodyFtsEntry,
+  type FileCrudTestHooks,
+  type FileDaoRuntimeHooks,
+  type FtsBatchWriteResult,
+  type StaleWriteReason,
+  type VideoCoverageStats
+}
 
 export class FileDao extends FileVideoMixin {
-  constructor(db: Database) {
+  constructor(db: Database, runtimeHooks?: FileDaoRuntimeHooks) {
     super(db)
+    if (runtimeHooks) {
+      this.setRuntimeHooks(runtimeHooks)
+    }
   }
 }

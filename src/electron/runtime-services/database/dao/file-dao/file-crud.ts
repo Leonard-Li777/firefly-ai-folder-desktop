@@ -25,15 +25,47 @@ import {
   compressText,
   decompressText,
   compressJson,
-  decompressJson
+  decompressJson,
+  compressTextAsync,
+  compressJsonAsync,
+  decompressTextAsync
 } from '../../../../utils/text-compressor'
 import { sanitizePureFileExif } from '../../../../utils/exif-sanitizer'
 import { buildPinyinIndexRow, computePinyinSrcHash } from '../../../utils/pinyin-text'
+import { recordMainThreadOpDuration } from '@pro/perf/event-loop-monitor'
 
-import { FileDaoSharedBase } from './shared'
-import { readableCode, dimensionForCode } from './shared'
+import {
+  FileDaoSharedBase,
+  readableCode,
+  dimensionForCode,
+  StaleWriteError,
+  type BodyFtsDirtyHook,
+  type FileCrudTestHooks,
+  type FileDaoRuntimeHooks
+} from './shared'
 import { resolveUniqueSmartNameWithDb } from './smart-name-unique'
 import { FtsProjectionService } from '../../fts-projection'
+
+export { StaleWriteError }
+
+const MAX_EXIF_CAS_RETRIES = 2
+
+function toComparableBuffer(val: unknown): Buffer | null {
+  if (val === null || val === undefined) return null
+  if (Buffer.isBuffer(val)) return val
+  return Buffer.from(String(val), 'utf-8')
+}
+
+function buffersEqual(a: Buffer | null, b: Buffer | null): boolean {
+  if (a === null && b === null) return true
+  if (a === null || b === null) return false
+  return a.equals(b)
+}
+
+function isDbClosedSqliteError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '')
+  return /database connection is not open|database is closed/i.test(msg)
+}
 
 /**
  * FileDao 基础 CRUD mixin（Ticket 10 · 大文件模块化拆分）。
@@ -46,10 +78,31 @@ import { FtsProjectionService } from '../../fts-projection'
 export class FileCrudMixin extends FileDaoSharedBase {
   /** Issue 03：冷正文 FTS 投影唯一入口（与拼音投影实例分离，避免继承链字段冲突） */
   private readonly bodyFtsProjection: FtsProjectionService
+  /** T2：按 pathId 前置尾节点校验串行锁（Spec §2.2 / §3.2(3)） */
+  private readonly inFlightUpdatesByPathId = new Map<string, Promise<void>>()
+  private runtimeHooks: FileDaoRuntimeHooks | null = null
+  private testHooks: FileCrudTestHooks | null = null
+  private warnedMissingBodyFtsHook = false
 
   constructor(db: Database) {
     super(db)
     this.bodyFtsProjection = new FtsProjectionService(db)
+  }
+
+  setRuntimeHooks(hooks: FileDaoRuntimeHooks | null): void {
+    this.runtimeHooks = hooks
+  }
+
+  setTestHooks(hooks: FileCrudTestHooks | null): void {
+    this.testHooks = hooks
+  }
+
+  private getCurrentDbEpoch(): number {
+    return this.runtimeHooks?.getDbEpoch ? this.runtimeHooks.getDbEpoch() : 0
+  }
+
+  private getCurrentBodyFtsDirtyHook(): BodyFtsDirtyHook | null {
+    return this.runtimeHooks?.getBodyFtsDirtyHook ? this.runtimeHooks.getBodyFtsDirtyHook() : null
   }
 
   async getFileAnalysisResult(idOrPath: string | number): Promise<any> {
@@ -477,265 +530,364 @@ export class FileCrudMixin extends FileDaoSharedBase {
   }
 
   async updateFileAnalysisResult(pathId: string, result: any): Promise<void> {
-    const wf = this.db
-      .prepare('SELECT file_fingerprint, workspace_id FROM workspace_files WHERE id = ?')
-      .get(pathId) as any
-    if (!wf) throw new Error(t('文件路径记录不存在'))
-
-    const fileFingerprint = result.contentHash || wf.file_fingerprint
-
-    // 智能文件名落盘前进行重名检测：同工作区内重名时自动追加编号后缀
-    const finalSmartName =
-      result.smartName && wf.workspace_id
-        ? this.resolveUniqueSmartName(result.smartName, fileFingerprint, wf.workspace_id)
-        : result.smartName
-
-    // 两个来源字段（核心名来源 / 模板套用来源）的刷新与「本次是否写入核心名」严格耦合：
-    // - 写入新核心名时：一并刷新 smart_name_source 与 smart_name_template_source（未提供即置 NULL，
-    //   因为新名重新决定了它的来源与是否被套模板，旧值已失效）；
-    // - 未写入核心名时（如仅更新 metadata / description）：保留库中既有来源，避免误清空。
-    const writeNameFlag = finalSmartName ? 1 : 0
-    const smartNameSourceValue = finalSmartName ? (result.smartNameSource ?? null) : null
-    const smartNameTemplateSourceValue = finalSmartName
-      ? (result.smartNameTemplateSource ?? null)
-      : null
-
-    this.db.transaction(() => {
-      const now = new Date().toISOString()
-      this.db
-        .prepare(
-          `
-        INSERT INTO files (
-          file_fingerprint, smart_name, raw_smart_name, smart_name_source, smart_name_template_source,
-          size, extension, file_group,
-          author, language, is_hit, last_hit_at, description, sync_status, created_at, modified_at, accessed_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(file_fingerprint) DO UPDATE SET
-          smart_name = COALESCE(?, smart_name),
-          raw_smart_name = COALESCE(?, raw_smart_name),
-          smart_name_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_source END,
-          smart_name_template_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_template_source END,
-          size = COALESCE(?, size),
-          extension = COALESCE(?, extension),
-          file_group = COALESCE(?, file_group),
-          author = COALESCE(?, author),
-          language = COALESCE(?, language),
-          sync_status = COALESCE(?, sync_status),
-          modified_at = COALESCE(?, modified_at),
-          accessed_at = COALESCE(?, accessed_at),
-          is_hit = COALESCE(?, is_hit),
-          description = COALESCE(?, description),
-          last_hit_at = CASE WHEN ? = 1 THEN ? ELSE last_hit_at END
-      `
-        )
-        .run(
-          fileFingerprint,
-          finalSmartName || null,
-          result.rawSmartName || null,
-          smartNameSourceValue,
-          smartNameTemplateSourceValue,
-          result.size || 0,
-          normalizeFileExtension(result.extension || (wf ? wf.path : '')),
-          result.fileGroup || null,
-          result.author || null,
-          result.language || null,
-          result.isHit ? 1 : 0,
-          result.isHit ? result.lastHitAt || now : null,
-          result.description || null,
-          result.syncStatus ?? 0,
-          now,
-          now,
-          now,
-          finalSmartName || null,
-          result.rawSmartName || null,
-          writeNameFlag,
-          smartNameSourceValue,
-          writeNameFlag,
-          smartNameTemplateSourceValue,
-          result.size || null,
-          result.extension !== undefined ? normalizeFileExtension(result.extension) : null,
-          result.fileGroup || null,
-          result.author || null,
-          result.language || null,
-          result.syncStatus ?? 0,
-          result.modifiedAt || null,
-          result.accessedAt || null,
-          result.isHit !== undefined ? (result.isHit ? 1 : 0) : null,
-          result.description || null,
-          result.isHit !== undefined ? (result.isHit ? 1 : 0) : null,
-          result.isHit ? result.lastHitAt || now : null
-        )
-
-      // 安全深度合并 metadata：保留数据库中已提取的 Exif/媒体全量元数据，防止被后续阶段的局部 metadata 冲掉
-      let finalMetadata = result.metadata
-      if (finalMetadata !== undefined) {
-        const oldContentRow = this.db
-          .prepare('SELECT exif FROM file_contents WHERE file_fingerprint = ?')
-          .get(fileFingerprint) as { exif?: string } | undefined
-        if (oldContentRow?.exif) {
-          try {
-            // exif 列是 BLOB（compressText 压缩），需先解压再 JSON.parse
-            const oldMeta = JSON.parse(
-              decompressText(oldContentRow.exif as unknown as Buffer | string)
-            )
-            if (oldMeta && typeof oldMeta === 'object' && Object.keys(oldMeta).length > 0) {
-              finalMetadata = {
-                ...oldMeta,
-                ...(result.metadata || {})
-              }
-            }
-          } catch (exifErr) {
-            logger.warn(
-              LogCategory.DATABASE_SERVICE,
-              `[FileCrud] 解压历史 file_contents.exif 失败，跳过旧元数据合并: ${fileFingerprint}`,
-              exifErr
-            )
-          }
-        }
-        if (finalMetadata && typeof finalMetadata === 'object') {
-          // 纯净化守卫：统一由 sanitizePureFileExif 展平原生容器、移除非 exiftool 包装键，
-          // 并彻底剥离所有 AI / Omni 分析产物与向量，确保 file_contents.exif 仅保留文件原生元数据
-          finalMetadata = sanitizePureFileExif(finalMetadata) || {}
-        }
+    const lockKey = String(pathId)
+    const prev = this.inFlightUpdatesByPathId.get(lockKey) ?? Promise.resolve()
+    const run = prev.catch(() => {}).then(() => this.updateFileAnalysisResultLocked(pathId, result))
+    const tail = run.catch(() => {})
+    this.inFlightUpdatesByPathId.set(lockKey, tail)
+    try {
+      return await run
+    } finally {
+      if (this.inFlightUpdatesByPathId.get(lockKey) === tail) {
+        this.inFlightUpdatesByPathId.delete(lockKey)
       }
+    }
+  }
 
-      // 如果传入了新的 analysisStats，进行 fresh 与 archive 的深度合并与保存
-      let newStatsJson: string | null = null
-      if (result.analysisStats) {
-        const oldRow = this.db
-          .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
-          .get(fileFingerprint) as { analysis_stats?: string } | undefined
+  private async updateFileAnalysisResultLocked(pathId: string, result: any): Promise<void> {
+    const capturedDb = this.db
+    const capturedDbEpoch = this.getCurrentDbEpoch()
+    if (!capturedDb || !capturedDb.open) {
+      throw new StaleWriteError('db_closed')
+    }
 
-        let existingStats: any = {}
-        if (oldRow?.analysis_stats) {
-          try {
-            existingStats = JSON.parse(oldRow.analysis_stats) || {}
-          } catch {
-            existingStats = {}
+    let initialWf:
+      | { file_fingerprint: string | null; workspace_id: number | null; path?: string }
+      | undefined
+    try {
+      initialWf = capturedDb
+        .prepare('SELECT file_fingerprint, workspace_id, path FROM workspace_files WHERE id = ?')
+        .get(pathId) as any
+    } catch (err) {
+      if (!capturedDb.open || isDbClosedSqliteError(err)) {
+        throw new StaleWriteError('db_closed')
+      }
+      throw err
+    }
+    if (!initialWf) throw new Error(t('文件路径记录不存在'))
+
+    const initialWfFingerprint = initialWf.file_fingerprint
+    const fileFingerprint = result.contentHash || initialWf.file_fingerprint
+
+    const hasContent = result.content !== undefined
+    const hasMultimodal = result.multimodalContent !== undefined
+    const hasOcr = (result as any).ocr !== undefined
+    const hasLrc = result.lrc !== undefined
+    const hasAsr = (result as any).asr !== undefined
+    const hasAnyBodyField = hasContent || hasMultimodal || hasOcr || hasLrc || hasAsr
+    const hasMetadata = result.metadata !== undefined
+
+    // Step 1（事务外 · 有界 libuv 线程池）：仅对非 undefined 正文字段执行受限异步压缩，
+    // 保留既有 COALESCE(?, col) 语义；EXIF CAS 重试时直接复用这 5 路已压缩 Buffer。
+    const [compressedContent, compressedMultimodal, compressedOcr, compressedLrc, compressedAsr] =
+      await Promise.all([
+        hasContent ? compressTextAsync(result.content ?? null) : Promise.resolve(null),
+        hasMultimodal ? compressTextAsync(result.multimodalContent ?? null) : Promise.resolve(null),
+        hasOcr ? compressTextAsync((result as any).ocr ?? null) : Promise.resolve(null),
+        hasLrc ? compressTextAsync(result.lrc ?? null) : Promise.resolve(null),
+        hasAsr ? compressTextAsync((result as any).asr ?? null) : Promise.resolve(null)
+      ])
+
+    const computeCompressedExifOutsideTx = async (oldExifRaw: unknown): Promise<Buffer | null> => {
+      let finalMetadata = result.metadata
+      if (oldExifRaw !== null && oldExifRaw !== undefined && oldExifRaw !== '') {
+        try {
+          const oldExifText = await decompressTextAsync(oldExifRaw as Buffer | string)
+          const oldMeta = JSON.parse(oldExifText)
+          if (oldMeta && typeof oldMeta === 'object' && Object.keys(oldMeta).length > 0) {
+            finalMetadata = {
+              ...oldMeta,
+              ...(result.metadata || {})
+            }
           }
-        }
-
-        const incomingStats = result.analysisStats
-        const hardware = incomingStats.hardware ||
-          existingStats.hardware || { platform: process.platform }
-        const analysisStage = incomingStats.analysis_stage ?? existingStats.analysis_stage ?? 0
-
-        // 「本次分析实际采用的模式」必须与 analysis_stage 一同落库。
-        //
-        // 存在的必要性：quick_name 与 full 的终态 stage 都是 4，仅凭 stage 无法区分。
-        // 若此前用 quick_name 分析过（跳过质量评分），切到 full 后必须重跑以补上质量评分；
-        // 反之 full 的产物对 quick_name / simple 向下兼容，无需重跑。
-        //
-        // 注意：下方 finalStatsObj 是白名单重建，未列入此处的字段会被静默丢弃。
-        const completedMode = normalizeAnalysisMode(
-          incomingStats.completed_mode ?? existingStats.completed_mode
-        )
-
-        const existingPerf = existingStats.performance || {}
-        const incomingPerf = incomingStats.performance || {}
-        const incomingFresh =
-          incomingPerf.fresh ||
-          (incomingStats.phases
-            ? {
-                accelerator: incomingStats.accelerator || 'cpu',
-                durationMs: incomingStats.durationMs || 0,
-                phases: incomingStats.phases || {},
-                stage1Breakdown: incomingStats.stage1Breakdown,
-                contentExtractionBreakdown: incomingStats.contentExtractionBreakdown,
-                model: incomingStats.model
-              }
-            : undefined)
-
-        let finalFresh =
-          existingPerf.fresh ||
-          (existingStats.phases
-            ? {
-                accelerator: existingStats.accelerator || 'cpu',
-                durationMs: existingStats.durationMs || 0,
-                phases: existingStats.phases || {},
-                stage1Breakdown: existingStats.stage1Breakdown,
-                contentExtractionBreakdown: existingStats.contentExtractionBreakdown,
-                model: existingStats.model
-              }
-            : undefined)
-        let finalArchive =
-          existingPerf.archive ||
-          (existingStats.phases
-            ? {
-                durationMs: existingStats.durationMs || 0,
-                phases: existingStats.phases || {},
-                stage1Breakdown: existingStats.stage1Breakdown,
-                contentExtractionBreakdown: existingStats.contentExtractionBreakdown,
-                model: existingStats.model
-              }
-            : undefined)
-
-        // 规则判定：是否包含 CPU 阶段指标 (MarkitdownServer 或 哈希与类型识别)
-        const hasCpuPhases = (item?: any) => {
-          if (!item?.phases) return false
-          const keys = Object.keys(item.phases)
-          return keys.some(
-            k =>
-              k === 'hashAndTypeIdentification' ||
-              k === 'markitdownServerExtraction' ||
-              k === 'textAndThumbnailExtractionSimple' ||
-              k === 'contentExtraction' ||
-              k.includes('Markitdown') ||
-              k.includes('内容提取') ||
-              k.includes('哈希') ||
-              k.includes('指纹')
+        } catch (exifErr) {
+          logger.warn(
+            LogCategory.DATABASE_SERVICE,
+            `[FileCrud] 解压历史 file_contents.exif 失败，跳过旧元数据合并: ${fileFingerprint}`,
+            exifErr
           )
         }
+      }
+      if (finalMetadata && typeof finalMetadata === 'object') {
+        finalMetadata = sanitizePureFileExif(finalMetadata) || {}
+      }
+      return compressJsonAsync(finalMetadata ?? null)
+    }
 
-        const isCpuTask = incomingFresh ? hasCpuPhases(incomingFresh) : false
+    // Step 2：事务外 CAS 重试闭环（严禁在 db.transaction() 闭包内 try/catch 重试）
+    let attempt = 0
+    while (attempt <= MAX_EXIF_CAS_RETRIES) {
+      if (
+        this.db !== capturedDb ||
+        !capturedDb.open ||
+        this.getCurrentDbEpoch() !== capturedDbEpoch
+      ) {
+        throw new StaleWriteError('db_closed')
+      }
 
-        // 安全合并 breakdown，过滤 undefined/null，以防将 archive 的有效值覆盖为 undefined
-        const mergeBreakdown = (base: any, incoming: any) => {
-          const res = { ...(base || {}) }
-          if (incoming) {
-            for (const [k, v] of Object.entries(incoming)) {
-              if (v !== undefined && v !== null) {
-                res[k] = v
+      let expectedExifBuf: Buffer | null = null
+      let compressedExif: Buffer | null = null
+      if (hasMetadata) {
+        let oldContentRow: { exif?: unknown } | undefined
+        try {
+          oldContentRow = capturedDb
+            .prepare('SELECT exif FROM file_contents WHERE file_fingerprint = ?')
+            .get(fileFingerprint) as { exif?: unknown } | undefined
+        } catch (err) {
+          if (!capturedDb.open || isDbClosedSqliteError(err)) {
+            throw new StaleWriteError('db_closed')
+          }
+          throw err
+        }
+        expectedExifBuf = toComparableBuffer(oldContentRow?.exif)
+        compressedExif = await computeCompressedExifOutsideTx(oldContentRow?.exif)
+      }
+
+      const beforeTx = this.testHooks?.beforeTx ?? this.runtimeHooks?.beforeTx
+      if (beforeTx) {
+        await beforeTx({ pathId: String(pathId), attempt, fileFingerprint })
+      }
+
+      if (
+        this.db !== capturedDb ||
+        !capturedDb.open ||
+        this.getCurrentDbEpoch() !== capturedDbEpoch
+      ) {
+        throw new StaleWriteError('db_closed')
+      }
+
+      const dirtyHook = this.getCurrentBodyFtsDirtyHook()
+      let txOutcome: 'committed' | 'row_deleted' | 'exif_mismatch' = 'committed'
+      let txBodyMs = 0
+
+      const runTx = capturedDb.transaction(() => {
+        const txBodyStart = performance.now()
+        try {
+          // 校验 1：连接一致性与存活
+          if (
+            this.db !== capturedDb ||
+            !capturedDb.open ||
+            this.getCurrentDbEpoch() !== capturedDbEpoch
+          ) {
+            throw new StaleWriteError('db_closed')
+          }
+
+          // 校验 2：重查 workspace_files 行存在性与指纹一致性
+          const currentWf = capturedDb
+            .prepare(
+              'SELECT file_fingerprint, workspace_id, path FROM workspace_files WHERE id = ?'
+            )
+            .get(pathId) as
+            | { file_fingerprint: string | null; workspace_id: number | null; path?: string }
+            | undefined
+          if (!currentWf) {
+            logger.debug(
+              LogCategory.DATABASE_SERVICE,
+              `[FileCrud] updateFileAnalysisResult 事务前记录已删除，合法放弃不复活: pathId=${pathId}`
+            )
+            txOutcome = 'row_deleted'
+            return
+          }
+          if (
+            currentWf.file_fingerprint !== initialWfFingerprint &&
+            currentWf.file_fingerprint !== fileFingerprint
+          ) {
+            throw new StaleWriteError(
+              'fingerprint_drifted',
+              `Fingerprint drifted for pathId=${pathId}: expected=${initialWfFingerprint ?? 'null'}, current=${currentWf.file_fingerprint ?? 'null'}`
+            )
+          }
+
+          // 校验 3：EXIF BLOB CAS（失配立即中止本次事务，零写入，回事务外仅重算 exif）
+          if (hasMetadata) {
+            const currentExifRow = capturedDb
+              .prepare('SELECT exif FROM file_contents WHERE file_fingerprint = ?')
+              .get(fileFingerprint) as { exif?: unknown } | undefined
+            const currentExifBuf = toComparableBuffer(currentExifRow?.exif)
+            if (!buffersEqual(expectedExifBuf, currentExifBuf)) {
+              txOutcome = 'exif_mismatch'
+              return
+            }
+          }
+
+          // 智能文件名重名检测保留在事务内，彻底消除并发重名 TOCTOU
+          const finalSmartName =
+            result.smartName && currentWf.workspace_id
+              ? this.resolveUniqueSmartName(
+                  result.smartName,
+                  fileFingerprint,
+                  currentWf.workspace_id
+                )
+              : result.smartName
+
+          const writeNameFlag = finalSmartName ? 1 : 0
+          const smartNameSourceValue = finalSmartName ? (result.smartNameSource ?? null) : null
+          const smartNameTemplateSourceValue = finalSmartName
+            ? (result.smartNameTemplateSource ?? null)
+            : null
+
+          const now = new Date().toISOString()
+          capturedDb
+            .prepare(
+              `
+            INSERT INTO files (
+              file_fingerprint, smart_name, raw_smart_name, smart_name_source, smart_name_template_source,
+              size, extension, file_group,
+              author, language, is_hit, last_hit_at, description, sync_status, created_at, modified_at, accessed_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(file_fingerprint) DO UPDATE SET
+              smart_name = COALESCE(?, smart_name),
+              raw_smart_name = COALESCE(?, raw_smart_name),
+              smart_name_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_source END,
+              smart_name_template_source = CASE WHEN ? = 1 THEN ? ELSE smart_name_template_source END,
+              size = COALESCE(?, size),
+              extension = COALESCE(?, extension),
+              file_group = COALESCE(?, file_group),
+              author = COALESCE(?, author),
+              language = COALESCE(?, language),
+              sync_status = COALESCE(?, sync_status),
+              modified_at = COALESCE(?, modified_at),
+              accessed_at = COALESCE(?, accessed_at),
+              is_hit = COALESCE(?, is_hit),
+              description = COALESCE(?, description),
+              last_hit_at = CASE WHEN ? = 1 THEN ? ELSE last_hit_at END
+          `
+            )
+            .run(
+              fileFingerprint,
+              finalSmartName || null,
+              result.rawSmartName || null,
+              smartNameSourceValue,
+              smartNameTemplateSourceValue,
+              result.size || 0,
+              normalizeFileExtension(result.extension || (currentWf ? currentWf.path : '')),
+              result.fileGroup || null,
+              result.author || null,
+              result.language || null,
+              result.isHit ? 1 : 0,
+              result.isHit ? result.lastHitAt || now : null,
+              result.description || null,
+              result.syncStatus ?? 0,
+              now,
+              now,
+              now,
+              finalSmartName || null,
+              result.rawSmartName || null,
+              writeNameFlag,
+              smartNameSourceValue,
+              writeNameFlag,
+              smartNameTemplateSourceValue,
+              result.size || null,
+              result.extension !== undefined ? normalizeFileExtension(result.extension) : null,
+              result.fileGroup || null,
+              result.author || null,
+              result.language || null,
+              result.syncStatus ?? 0,
+              result.modifiedAt || null,
+              result.accessedAt || null,
+              result.isHit !== undefined ? (result.isHit ? 1 : 0) : null,
+              result.description || null,
+              result.isHit !== undefined ? (result.isHit ? 1 : 0) : null,
+              result.isHit ? result.lastHitAt || now : null
+            )
+
+          // 如果传入了新的 analysisStats，进行 fresh 与 archive 的深度合并与保存，并复用结果省略尾部二次 SELECT + JSON.parse
+          let newStatsJson: string | null = null
+          let resolvedStageFromMerge: number | null = null
+          let resolvedCompletedModeFromMerge: AnalysisMode | undefined
+          if (result.analysisStats) {
+            const oldRow = capturedDb
+              .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
+              .get(fileFingerprint) as { analysis_stats?: string } | undefined
+
+            let existingStats: any = {}
+            if (oldRow?.analysis_stats) {
+              try {
+                existingStats = JSON.parse(oldRow.analysis_stats) || {}
+              } catch {
+                existingStats = {}
               }
             }
-          }
-          return res
-        }
 
-        if (isCpuTask) {
-          // 1 & 2: CPU 阶段开始/执行
-          if (finalFresh) {
-            // 如果已有 fresh，先将 fresh 归档 merge 到 archive
-            const mergedArchivePhases = {
-              ...(finalArchive?.phases || {}),
-              ...(finalFresh.phases || {})
-            }
-            const mergedBreakdown = mergeBreakdown(
-              finalArchive?.contentExtractionBreakdown,
-              finalFresh.contentExtractionBreakdown
+            const incomingStats = result.analysisStats
+            const hardware = incomingStats.hardware ||
+              existingStats.hardware || { platform: process.platform }
+            const analysisStage = incomingStats.analysis_stage ?? existingStats.analysis_stage ?? 0
+            const completedMode = normalizeAnalysisMode(
+              incomingStats.completed_mode ?? existingStats.completed_mode
             )
-            const mergedStage1 = mergeBreakdown(
-              finalArchive?.stage1Breakdown,
-              finalFresh.stage1Breakdown
-            )
-            finalArchive = {
-              accelerator: finalFresh.accelerator || finalArchive?.accelerator,
-              durationMs: (finalArchive?.durationMs || 0) + (finalFresh.durationMs || 0),
-              phases: mergedArchivePhases,
-              stage1Breakdown: Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
-              contentExtractionBreakdown:
-                Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
-              model: finalFresh.model || finalArchive?.model
+
+            const existingPerf = existingStats.performance || {}
+            const incomingPerf = incomingStats.performance || {}
+            const incomingFresh =
+              incomingPerf.fresh ||
+              (incomingStats.phases
+                ? {
+                    accelerator: incomingStats.accelerator || 'cpu',
+                    durationMs: incomingStats.durationMs || 0,
+                    phases: incomingStats.phases || {},
+                    stage1Breakdown: incomingStats.stage1Breakdown,
+                    contentExtractionBreakdown: incomingStats.contentExtractionBreakdown,
+                    model: incomingStats.model
+                  }
+                : undefined)
+
+            let finalFresh =
+              existingPerf.fresh ||
+              (existingStats.phases
+                ? {
+                    accelerator: existingStats.accelerator || 'cpu',
+                    durationMs: existingStats.durationMs || 0,
+                    phases: existingStats.phases || {},
+                    stage1Breakdown: existingStats.stage1Breakdown,
+                    contentExtractionBreakdown: existingStats.contentExtractionBreakdown,
+                    model: existingStats.model
+                  }
+                : undefined)
+            let finalArchive =
+              existingPerf.archive ||
+              (existingStats.phases
+                ? {
+                    durationMs: existingStats.durationMs || 0,
+                    phases: existingStats.phases || {},
+                    stage1Breakdown: existingStats.stage1Breakdown,
+                    contentExtractionBreakdown: existingStats.contentExtractionBreakdown,
+                    model: existingStats.model
+                  }
+                : undefined)
+
+            const hasCpuPhases = (item?: any) => {
+              if (!item?.phases) return false
+              const keys = Object.keys(item.phases)
+              return keys.some(
+                k =>
+                  k === 'hashAndTypeIdentification' ||
+                  k === 'markitdownServerExtraction' ||
+                  k === 'textAndThumbnailExtractionSimple' ||
+                  k === 'contentExtraction' ||
+                  k.includes('Markitdown') ||
+                  k.includes('内容提取') ||
+                  k.includes('哈希') ||
+                  k.includes('指纹')
+              )
             }
-          }
-          // 新建 fresh
-          finalFresh = incomingFresh
-        } else {
-          // 3: GPU 阶段（本次未执行 CPU，CPU 提取被复用跳过）：按 cpuSkipped 判定 fresh 重建
-          if (incomingFresh) {
-            if (finalFresh) {
-              if (incomingFresh.cpuSkipped) {
-                // CPU 被复用跳过：历史 fresh 归档 merge 至 archive，避免历史 CPU 指标残留在"本次分析耗时"中
+
+            const isCpuTask = incomingFresh ? hasCpuPhases(incomingFresh) : false
+
+            const mergeBreakdown = (base: any, incoming: any) => {
+              const res = { ...(base || {}) }
+              if (incoming) {
+                for (const [k, v] of Object.entries(incoming)) {
+                  if (v !== undefined && v !== null) {
+                    res[k] = v
+                  }
+                }
+              }
+              return res
+            }
+
+            if (isCpuTask) {
+              if (finalFresh) {
                 const mergedArchivePhases = {
                   ...(finalArchive?.phases || {}),
                   ...(finalFresh.phases || {})
@@ -757,268 +909,338 @@ export class FileCrudMixin extends FileDaoSharedBase {
                     Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
                   model: finalFresh.model || finalArchive?.model
                 }
-                // 用本次 GPU-only 指标重建 fresh，历史 CPU 指标已全部归档
-                finalFresh = incomingFresh
-              } else {
-                // 并行流水线 GPU 阶段：直接追加到本次 CPU 已写入的 fresh
-                const mergedFreshPhases = {
-                  ...(finalFresh.phases || {}),
-                  ...(incomingFresh.phases || {})
-                }
-                const mergedBreakdown = mergeBreakdown(
-                  finalFresh.contentExtractionBreakdown,
-                  incomingFresh.contentExtractionBreakdown
-                )
-                const mergedStage1 = mergeBreakdown(
-                  finalFresh.stage1Breakdown,
-                  incomingFresh.stage1Breakdown
-                )
-                // 物理耗时修正：如果 incoming 属于重复或覆盖分析，fresh.durationMs 应该精准等于更新后的 fresh.phases 各阶段之和
-                const freshSumMs = Object.values(mergedFreshPhases).reduce(
-                  (sum: number, v: any) => sum + (Number(v) || 0),
-                  0
-                )
-                finalFresh = {
-                  accelerator: incomingFresh.accelerator || finalFresh.accelerator,
-                  durationMs: freshSumMs,
-                  phases: mergedFreshPhases,
-                  stage1Breakdown: Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
-                  contentExtractionBreakdown:
-                    Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
-                  model: incomingFresh.model || finalFresh.model
+              }
+              finalFresh = incomingFresh
+            } else {
+              if (incomingFresh) {
+                if (finalFresh) {
+                  if (incomingFresh.cpuSkipped) {
+                    const mergedArchivePhases = {
+                      ...(finalArchive?.phases || {}),
+                      ...(finalFresh.phases || {})
+                    }
+                    const mergedBreakdown = mergeBreakdown(
+                      finalArchive?.contentExtractionBreakdown,
+                      finalFresh.contentExtractionBreakdown
+                    )
+                    const mergedStage1 = mergeBreakdown(
+                      finalArchive?.stage1Breakdown,
+                      finalFresh.stage1Breakdown
+                    )
+                    finalArchive = {
+                      accelerator: finalFresh.accelerator || finalArchive?.accelerator,
+                      durationMs: (finalArchive?.durationMs || 0) + (finalFresh.durationMs || 0),
+                      phases: mergedArchivePhases,
+                      stage1Breakdown:
+                        Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
+                      contentExtractionBreakdown:
+                        Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
+                      model: finalFresh.model || finalArchive?.model
+                    }
+                    finalFresh = incomingFresh
+                  } else {
+                    const mergedFreshPhases = {
+                      ...(finalFresh.phases || {}),
+                      ...(incomingFresh.phases || {})
+                    }
+                    const mergedBreakdown = mergeBreakdown(
+                      finalFresh.contentExtractionBreakdown,
+                      incomingFresh.contentExtractionBreakdown
+                    )
+                    const mergedStage1 = mergeBreakdown(
+                      finalFresh.stage1Breakdown,
+                      incomingFresh.stage1Breakdown
+                    )
+                    const freshSumMs = Object.values(mergedFreshPhases).reduce(
+                      (sum: number, v: any) => sum + (Number(v) || 0),
+                      0
+                    )
+                    finalFresh = {
+                      accelerator: incomingFresh.accelerator || finalFresh.accelerator,
+                      durationMs: freshSumMs,
+                      phases: mergedFreshPhases,
+                      stage1Breakdown:
+                        Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
+                      contentExtractionBreakdown:
+                        Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
+                      model: incomingFresh.model || finalFresh.model
+                    }
+                  }
+                } else {
+                  finalFresh = incomingFresh
                 }
               }
-            } else {
-              finalFresh = incomingFresh
+            }
+
+            if (finalFresh) {
+              const mergedArchivePhases = {
+                ...(finalArchive?.phases || {}),
+                ...(finalFresh.phases || {})
+              }
+              const mergedBreakdown = mergeBreakdown(
+                finalArchive?.contentExtractionBreakdown,
+                finalFresh.contentExtractionBreakdown
+              )
+              const mergedStage1 = mergeBreakdown(
+                finalArchive?.stage1Breakdown,
+                finalFresh.stage1Breakdown
+              )
+              finalArchive = {
+                accelerator: finalFresh.accelerator || finalArchive?.accelerator,
+                durationMs: Math.max(finalArchive?.durationMs || 0, finalFresh.durationMs || 0),
+                phases: mergedArchivePhases,
+                stage1Breakdown: Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
+                contentExtractionBreakdown:
+                  Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
+                model: finalFresh.model || finalArchive?.model
+              }
+            }
+
+            if (finalFresh) delete finalFresh.cpuSkipped
+
+            const finalStatsObj: Record<string, any> = {
+              hardware,
+              analysis_stage: analysisStage,
+              performance: {
+                fresh: finalFresh,
+                archive: finalArchive
+              }
+            }
+            if (completedMode) {
+              finalStatsObj.completed_mode = completedMode
+            }
+            const attemptedEmpty = incomingStats.attempted_empty ?? existingStats.attempted_empty
+            if (attemptedEmpty !== undefined) {
+              finalStatsObj.attempted_empty = attemptedEmpty
+            }
+            const incomingEpoch =
+              typeof incomingStats.retag_epoch === 'number' &&
+              Number.isFinite(incomingStats.retag_epoch)
+                ? incomingStats.retag_epoch
+                : 0
+            const existingEpoch =
+              typeof existingStats.retag_epoch === 'number' &&
+              Number.isFinite(existingStats.retag_epoch)
+                ? existingStats.retag_epoch
+                : 0
+            const maxRetagEpoch = Math.max(incomingEpoch, existingEpoch)
+            if (maxRetagEpoch > 0) {
+              finalStatsObj.retag_epoch = maxRetagEpoch
+            }
+            const mergedAppliedCapabilities =
+              incomingStats.appliedCapabilities || existingStats.appliedCapabilities
+                ? {
+                    ...(existingStats.appliedCapabilities &&
+                    typeof existingStats.appliedCapabilities === 'object'
+                      ? existingStats.appliedCapabilities
+                      : {}),
+                    ...(incomingStats.appliedCapabilities &&
+                    typeof incomingStats.appliedCapabilities === 'object'
+                      ? incomingStats.appliedCapabilities
+                      : {})
+                  }
+                : undefined
+            if (mergedAppliedCapabilities && Object.keys(mergedAppliedCapabilities).length > 0) {
+              finalStatsObj.appliedCapabilities = mergedAppliedCapabilities
+            }
+
+            newStatsJson = JSON.stringify(finalStatsObj)
+            resolvedStageFromMerge = Number(analysisStage ?? 0)
+            resolvedCompletedModeFromMerge = completedMode
+          }
+
+          const clearQuality = result.clearQuality === true
+          const clearQualityFlag = clearQuality ? 1 : 0
+          const qualityScoreVal = clearQuality ? null : (result.qualityScore ?? null)
+          const qualityConfidenceVal = clearQuality ? null : (result.qualityConfidence ?? null)
+          const qualityReasoningVal = clearQuality ? null : (result.qualityReasoning ?? null)
+          const qualityCriteriaVal = clearQuality
+            ? null
+            : result.qualityCriteria
+              ? JSON.stringify(result.qualityCriteria)
+              : null
+
+          capturedDb
+            .prepare(
+              `
+            INSERT INTO file_contents (
+              file_fingerprint, content, multimodal_content, ocr, lrc, asr, exif, analysis_stats,
+              quality_score, quality_confidence, quality_criteria, quality_reasoning,
+              grouping_reason, grouping_confidence, meta
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(file_fingerprint) DO UPDATE SET
+              content = COALESCE(?, content),
+              multimodal_content = COALESCE(?, multimodal_content),
+              ocr = COALESCE(?, ocr),
+              lrc = COALESCE(?, lrc),
+              asr = COALESCE(?, asr),
+              exif = COALESCE(?, exif),
+              quality_score = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_score) END,
+              quality_confidence = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_confidence) END,
+              quality_reasoning = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_reasoning) END,
+              quality_criteria = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_criteria) END,
+              grouping_reason = COALESCE(?, grouping_reason),
+              grouping_confidence = COALESCE(?, grouping_confidence),
+              meta = COALESCE(?, meta),
+              analysis_stats = COALESCE(?, analysis_stats)
+          `
+            )
+            .run(
+              fileFingerprint,
+              compressedContent,
+              compressedMultimodal,
+              compressedOcr,
+              compressedLrc,
+              compressedAsr,
+              compressedExif,
+              newStatsJson || (result.analysisStats ? JSON.stringify(result.analysisStats) : null),
+              qualityScoreVal,
+              qualityConfidenceVal,
+              qualityCriteriaVal,
+              qualityReasoningVal,
+              result.groupingReason ?? null,
+              result.groupingConfidence ?? null,
+              (result as any).meta ? JSON.stringify((result as any).meta) : '{}',
+              compressedContent,
+              compressedMultimodal,
+              compressedOcr,
+              compressedLrc,
+              compressedAsr,
+              compressedExif,
+              clearQualityFlag,
+              qualityScoreVal,
+              clearQualityFlag,
+              qualityConfidenceVal,
+              clearQualityFlag,
+              qualityReasoningVal,
+              clearQualityFlag,
+              qualityCriteriaVal,
+              result.groupingReason ?? null,
+              result.groupingConfidence ?? null,
+              (result as any).meta ? JSON.stringify((result as any).meta) : null,
+              newStatsJson || (result.analysisStats ? JSON.stringify(result.analysisStats) : null)
+            )
+
+          // 冷正文 FTS：若未注册异步脏指纹钩子则回落同步直写（兼容直连 FileDao 单测与启动早期兜底）
+          if (!dirtyHook) {
+            if (this.runtimeHooks?.getBodyFtsDirtyHook && !this.warnedMissingBodyFtsHook) {
+              this.warnedMissingBodyFtsHook = true
+              logger.warn(
+                LogCategory.DATABASE_SERVICE,
+                '[FileCrud] 未注册冷正文 FTS 脏指纹钩子，本次回落同步直写 files_body_fts'
+              )
+            }
+            if (hasAnyBodyField) {
+              this.bodyFtsProjection.syncBodyFtsByFingerprint(fileFingerprint, {
+                content: result.content ?? '',
+                multimodalContent: result.multimodalContent ?? '',
+                ocr: (result as any).ocr ?? '',
+                lrc: result.lrc ?? '',
+                asr: (result as any).asr ?? ''
+              })
             }
           }
-        }
 
-        // 实时同步 archive
-        if (finalFresh) {
-          const mergedArchivePhases = {
-            ...(finalArchive?.phases || {}),
-            ...(finalFresh.phases || {})
-          }
-          const mergedBreakdown = mergeBreakdown(
-            finalArchive?.contentExtractionBreakdown,
-            finalFresh.contentExtractionBreakdown
-          )
-          const mergedStage1 = mergeBreakdown(
-            finalArchive?.stage1Breakdown,
-            finalFresh.stage1Breakdown
-          )
-          finalArchive = {
-            accelerator: finalFresh.accelerator || finalArchive?.accelerator,
-            durationMs: Math.max(finalArchive?.durationMs || 0, finalFresh.durationMs || 0),
-            phases: mergedArchivePhases,
-            stage1Breakdown: Object.keys(mergedStage1).length > 0 ? mergedStage1 : undefined,
-            contentExtractionBreakdown:
-              Object.keys(mergedBreakdown).length > 0 ? mergedBreakdown : undefined,
-            model: finalFresh.model || finalArchive?.model
-          }
-        }
-
-        // cpuSkipped 仅为 fresh 重建的临时批次信号，不持久化
-        if (finalFresh) delete finalFresh.cpuSkipped
-
-        // 历史遗留根级字段（durationMs/phases/contentExtractionBreakdown/model）只读不写，
-        // 新数据仅写入 analysis_stage、completed_mode、hardware、performance，
-        // 根级读取由各消费方 fallback 兼容旧数据。
-        //
-        // ⚠️ 这是白名单重建：任何未在此列出的字段都不会落库。
-        // 新增分析状态字段时必须同步补充，否则会像 completed_mode 一样被静默丢弃。
-        const finalStatsObj: Record<string, any> = {
-          hardware,
-          analysis_stage: analysisStage,
-          performance: {
-            fresh: finalFresh,
-            archive: finalArchive
-          }
-        }
-        if (completedMode) {
-          finalStatsObj.completed_mode = completedMode
-        }
-        // [SLICE-06] 白名单必须保留增量完整性能力履历、retag_epoch 与空尝试记录，否则会被静默丢弃导致无限重跑与 ABA 失效。
-        const attemptedEmpty = incomingStats.attempted_empty ?? existingStats.attempted_empty
-        if (attemptedEmpty !== undefined) {
-          finalStatsObj.attempted_empty = attemptedEmpty
-        }
-        const incomingEpoch =
-          typeof incomingStats.retag_epoch === 'number' &&
-          Number.isFinite(incomingStats.retag_epoch)
-            ? incomingStats.retag_epoch
-            : 0
-        const existingEpoch =
-          typeof existingStats.retag_epoch === 'number' &&
-          Number.isFinite(existingStats.retag_epoch)
-            ? existingStats.retag_epoch
-            : 0
-        const maxRetagEpoch = Math.max(incomingEpoch, existingEpoch)
-        if (maxRetagEpoch > 0) {
-          finalStatsObj.retag_epoch = maxRetagEpoch
-        }
-        const mergedAppliedCapabilities =
-          incomingStats.appliedCapabilities || existingStats.appliedCapabilities
-            ? {
-                ...(existingStats.appliedCapabilities &&
-                typeof existingStats.appliedCapabilities === 'object'
-                  ? existingStats.appliedCapabilities
-                  : {}),
-                ...(incomingStats.appliedCapabilities &&
-                typeof incomingStats.appliedCapabilities === 'object'
-                  ? incomingStats.appliedCapabilities
-                  : {})
+          // 复用事务内最新 analysisStats，仅在未传入 analysisStats 时回读一次
+          let currentStage = 0
+          let currentCompletedMode: AnalysisMode | undefined
+          if (resolvedStageFromMerge !== null) {
+            currentStage = resolvedStageFromMerge
+            currentCompletedMode = resolvedCompletedModeFromMerge
+          } else {
+            try {
+              const row = capturedDb
+                .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
+                .get(fileFingerprint) as { analysis_stats?: string } | undefined
+              if (row?.analysis_stats) {
+                const stats = JSON.parse(row.analysis_stats)
+                currentStage = Number(stats?.analysis_stage ?? 0)
+                currentCompletedMode = normalizeAnalysisMode(stats?.completed_mode)
               }
-            : undefined
-        if (mergedAppliedCapabilities && Object.keys(mergedAppliedCapabilities).length > 0) {
-          finalStatsObj.appliedCapabilities = mergedAppliedCapabilities
-        }
+            } catch {
+              currentStage = 0
+              currentCompletedMode = undefined
+            }
+          }
 
-        newStatsJson = JSON.stringify(finalStatsObj)
-      }
+          const isTargetStageReached = isAnalyzedForMode({
+            stage: currentStage,
+            completedMode: currentCompletedMode,
+            mode: normalizeAnalysisMode(result.analysisMode)
+          })
 
-      // 5 大文本字段透明单行无损压缩存为 BLOB（Task #683）
-      const compressedContent = compressText(result.content ?? null)
-      const compressedMultimodal = compressText(result.multimodalContent ?? null)
-      const compressedOcr = compressText((result as any).ocr ?? null)
-      const compressedLrc = compressText(result.lrc ?? null)
-      const compressedAsr = compressText((result as any).asr ?? null)
-      const compressedExif = compressJson(finalMetadata ?? null)
-
-      const clearQuality = result.clearQuality === true
-      const clearQualityFlag = clearQuality ? 1 : 0
-      const qualityScoreVal = clearQuality ? null : (result.qualityScore ?? null)
-      const qualityConfidenceVal = clearQuality ? null : (result.qualityConfidence ?? null)
-      const qualityReasoningVal = clearQuality ? null : (result.qualityReasoning ?? null)
-      const qualityCriteriaVal = clearQuality
-        ? null
-        : result.qualityCriteria
-          ? JSON.stringify(result.qualityCriteria)
-          : null
-
-      this.db
-        .prepare(
+          capturedDb
+            .prepare(
+              `
+            UPDATE workspace_files SET 
+              file_fingerprint = ?,
+              is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
+              last_analyzed_at = ?,
+              thumbnail_path = COALESCE(?, thumbnail_path),
+              modified_at = COALESCE(?, modified_at),
+              accessed_at = COALESCE(?, accessed_at)
+            WHERE id = ?
           `
-        INSERT INTO file_contents (
-          file_fingerprint, content, multimodal_content, ocr, lrc, asr, exif, analysis_stats,
-          quality_score, quality_confidence, quality_criteria, quality_reasoning,
-          grouping_reason, grouping_confidence, meta
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(file_fingerprint) DO UPDATE SET
-          content = COALESCE(?, content),
-          multimodal_content = COALESCE(?, multimodal_content),
-          ocr = COALESCE(?, ocr),
-          lrc = COALESCE(?, lrc),
-          asr = COALESCE(?, asr),
-          exif = COALESCE(?, exif),
-          quality_score = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_score) END,
-          quality_confidence = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_confidence) END,
-          quality_reasoning = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_reasoning) END,
-          quality_criteria = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, quality_criteria) END,
-          grouping_reason = COALESCE(?, grouping_reason),
-          grouping_confidence = COALESCE(?, grouping_confidence),
-          meta = COALESCE(?, meta),
-          analysis_stats = COALESCE(?, analysis_stats)
-      `
-        )
-        .run(
-          fileFingerprint,
-          compressedContent,
-          compressedMultimodal,
-          compressedOcr,
-          compressedLrc,
-          compressedAsr,
-          compressedExif,
-          newStatsJson || (result.analysisStats ? JSON.stringify(result.analysisStats) : null),
-          qualityScoreVal,
-          qualityConfidenceVal,
-          qualityCriteriaVal,
-          qualityReasoningVal,
-          result.groupingReason ?? null,
-          result.groupingConfidence ?? null,
-          // meta 列恢复纯弹性数据，不再混入扩展元数据
-          (result as any).meta ? JSON.stringify((result as any).meta) : '{}',
-          compressedContent,
-          compressedMultimodal,
-          compressedOcr,
-          compressedLrc,
-          compressedAsr,
-          compressedExif,
-          clearQualityFlag,
-          qualityScoreVal,
-          clearQualityFlag,
-          qualityConfidenceVal,
-          clearQualityFlag,
-          qualityReasoningVal,
-          clearQualityFlag,
-          qualityCriteriaVal,
-          result.groupingReason ?? null,
-          result.groupingConfidence ?? null,
-          (result as any).meta ? JSON.stringify((result as any).meta) : null,
-          newStatsJson || (result.analysisStats ? JSON.stringify(result.analysisStats) : null)
-        )
-
-      // Issue 03 Step 2：同事务冷正文投影（直写调用方持有的明文，绝不反读解压 BLOB）
-      this.bodyFtsProjection.syncBodyFtsByFingerprint(fileFingerprint, {
-        content: result.content ?? '',
-        multimodalContent: result.multimodalContent ?? '',
-        ocr: (result as any).ocr ?? '',
-        lrc: result.lrc ?? '',
-        asr: (result as any).asr ?? ''
+            )
+            .run(
+              fileFingerprint,
+              isTargetStageReached ? 1 : 0,
+              new Date().toISOString(),
+              result.thumbnailPath || null,
+              result.modifiedAt || null,
+              result.accessedAt || null,
+              pathId
+            )
+          txOutcome = 'committed'
+        } finally {
+          txBodyMs = performance.now() - txBodyStart
+        }
       })
 
-      // 获取当前最新的 analysis_stage 与 completed_mode，判断是否达到目标阶段
-      let currentStage = 0
-      let currentCompletedMode: AnalysisMode | undefined
+      const txTotalStart = performance.now()
       try {
-        const row = this.db
-          .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
-          .get(fileFingerprint) as { analysis_stats?: string } | undefined
-        if (row?.analysis_stats) {
-          const stats = JSON.parse(row.analysis_stats)
-          currentStage = Number(stats?.analysis_stage ?? 0)
-          currentCompletedMode = normalizeAnalysisMode(stats?.completed_mode)
+        runTx()
+      } catch (err) {
+        if (err instanceof StaleWriteError) {
+          throw err
         }
-      } catch {
-        currentStage = 0
-        currentCompletedMode = undefined
+        if (!capturedDb.open || isDbClosedSqliteError(err)) {
+          throw new StaleWriteError('db_closed')
+        }
+        throw err
+      }
+      const txTotalMs = performance.now() - txTotalStart
+      const txCommitMs = Math.max(0, txTotalMs - txBodyMs)
+
+      const outcome = txOutcome as 'committed' | 'row_deleted' | 'exif_mismatch'
+      if (outcome === 'row_deleted') {
+        return
       }
 
-      // 统一通过「分析模式单一事实来源」判定，避免与 save-local-cache-result 口径漂移。
-      // 必须同时校验 completed_mode：quick_name 与 full 的终态 stage 都是 4，
-      // 但 quick_name 跳过质量评分，仅凭 stage 无法区分。
-      // 采用等级覆盖口径：高级模式的产物对低级模式依然有效（无需重跑）。
-      // [SLICE-04] 显式传入本次分析实际生效模式：防跨区 stage=2 误标或漏标 is_analyzed。
-      // 未提供时由 isAnalyzedForMode 内部回退全局解析（向后兼容）。
-      const isTargetStageReached = isAnalyzedForMode({
-        stage: currentStage,
-        completedMode: currentCompletedMode,
-        mode: normalizeAnalysisMode(result.analysisMode)
-      })
+      if (outcome === 'exif_mismatch') {
+        attempt += 1
+        if (attempt > MAX_EXIF_CAS_RETRIES) {
+          logger.warn(
+            LogCategory.DATABASE_SERVICE,
+            `[FileCrud] updateFileAnalysisResult EXIF BLOB CAS 重试耗尽 (pathId=${pathId}, fp=${fileFingerprint}, attempts=${attempt})`
+          )
+          throw new StaleWriteError(
+            'cas_exhausted',
+            `EXIF CAS retry exhausted after ${MAX_EXIF_CAS_RETRIES} retries for pathId=${pathId}`
+          )
+        }
+        continue
+      }
 
-      this.db
-        .prepare(
-          `
-        UPDATE workspace_files SET 
-          file_fingerprint = ?,
-          is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
-          last_analyzed_at = ?,
-          thumbnail_path = COALESCE(?, thumbnail_path),
-          modified_at = COALESCE(?, modified_at),
-          accessed_at = COALESCE(?, accessed_at)
-        WHERE id = ?
-      `
-        )
-        .run(
-          fileFingerprint,
-          isTargetStageReached ? 1 : 0,
-          new Date().toISOString(),
-          result.thumbnailPath || null,
-          result.modifiedAt || null,
-          result.accessedAt || null,
-          pathId
-        )
-    })()
+      recordMainThreadOpDuration('file_crud.update_analysis.tx_body', txBodyMs)
+      recordMainThreadOpDuration('file_crud.update_analysis.tx_commit', txCommitMs)
+      recordMainThreadOpDuration('file_crud.update_analysis.tx_total', txTotalMs)
+
+      // Step 3（事务提交后 · 依赖反转）：仅当 5 个正文字段至少有 1 项 !== undefined 时通知脏指纹
+      if (dirtyHook && hasAnyBodyField) {
+        dirtyHook(fileFingerprint, capturedDbEpoch)
+      }
+      return
+    }
   }
 }

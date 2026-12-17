@@ -15,6 +15,17 @@ export const DEFAULT_EVENT_LOOP_WINDOW_MS = 10_000
 export const DEFAULT_EVENT_LOOP_THRESHOLD_MS = 50
 /** 上报事件名（与真实实现保持一致） */
 export const EVENT_LOOP_DELAY_EXCEEDED_EVENT = 'perf:event_loop_delay_exceeded'
+/** 单窗口最多独立追踪的操作键数（与真实实现保持一致） */
+export const MAX_TRACKED_OPS = 32
+/** 超出 MAX_TRACKED_OPS 后的聚合溢出桶键名（与真实实现保持一致） */
+export const OVERFLOW_OP_KEY = '__other__'
+
+export interface MainThreadOpSummary {
+  op: string
+  count: number
+  maxMs: number
+  totalMs: number
+}
 
 export interface EventLoopMonitorLoggerLike {
   warn(message: string, error?: unknown): void
@@ -53,6 +64,10 @@ export interface EventLoopDelaySample {
   meanMs: number
   thresholdMs: number
   exceeded: boolean
+  topSlowOps?: MainThreadOpSummary[]
+  topTotalOp?: MainThreadOpSummary
+  processCpuUserDeltaMs?: number
+  processCpuSystemDeltaMs?: number
 }
 
 export interface EventLoopMonitorStatus {
@@ -64,21 +79,21 @@ export interface EventLoopMonitorStatus {
 }
 
 /** 社区版无事件循环延迟上报监控能力 */
-export function startEventLoopDelayMonitor(
-  _options: EventLoopDelayMonitorOptions = {}
-): boolean {
+export function startEventLoopDelayMonitor(_options: EventLoopDelayMonitorOptions = {}): boolean {
   return false
 }
 
 /** 社区版不提供静默采样器 */
-export function ensureEventLoopDelaySampler(
-  _options: EventLoopDelayMonitorOptions = {}
-): boolean {
+export function ensureEventLoopDelaySampler(_options: EventLoopDelayMonitorOptions = {}): boolean {
   return false
 }
 
 export function stopEventLoopDelayMonitor(): void {
   // 无采样器可停止
+}
+
+export function recordMainThreadOpDuration(_op: string, _durationMs: number): void {
+  // 社区版无采样器，零开销空操作
 }
 
 /** 社区版无观测数据：明确返回 null，调用方据此按未知态降级 */
