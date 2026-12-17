@@ -13820,32 +13820,11 @@ export default {
   '38561': 'Enviar',
   '38563': 'Aderir',
   '38564': 'Digitalize para comprar online',
-  '38575': '[Otimização de desempenho] O desempenho de arranque e de IA foi novamente acelerado',
-  '38576':
-    '[Atualização de agrupamento inteligente] Suporta a definição de dimensões de organização em linguagem natural, otimização de nomes de diretórios por IA num clique e classificação automática de novos ficheiros em categorias existentes.',
   '38577': 'Bytedance · Doubao',
-  '38578':
-    '[Etiquetas de linha temporal de vídeo] Novas etiquetas de linha temporal visual na pré-visualização de vídeo. Clique para ir diretamente ao segmento correspondente. A conclusão em segundo plano de vídeos longos está mais inteligente.',
   '38579': 'Lado Negro da Lua · Kimi',
   '38580': 'Pesquisa Profunda · DeepSeek',
   '38581': '- Tags de recursos de alta frequência:',
   '38582': 'Você pode ajustar a árvore de diretórios',
-  '38583':
-    '[Acelere pesquisas e tags] Clique em tags e pesquisas por palavras-chave para serem exibidas em segundos, com novo pinyin e destaque de tags e suporte para recuperação de conteúdo de videoclipe.',
-  '38584':
-    '[Personalização independente de políticas de diretório] Permite configurar o foco de análise e as regras de nomenclatura por diretório de trabalho, com mais fluxos de trabalho predefinidos e anonimização de prompts.',
-  '38585':
-    '[Transferências ultrarrápidas e atualizações a quente] Instalação, atualizações e melhorias do motor de plug-ins com transferências multithread aceleradas. A barra inferior mostra o progresso contínuo e suporta atualizações silenciosas do motor em segundo plano.',
-  '38586':
-    '[Experiência de início de sessão e conta] Suporta experimentar antes de iniciar sessão, unificando pacotes de instalação nacionais e internacionais. A versão internacional suporta início de sessão rápido, verificação por e-mail e resgate de códigos de convite.',
-  '38587':
-    '[Visualização de documentos e vídeos] Barra de ferramentas de leitura de voz residente com visualização de texto puro, corrige problema de troca de Markdown, otimiza vídeo local e fluência de visualização de coluna',
-  '38588':
-    '[Precisão de reconhecimento aprimorada] Reduz significativamente a taxa de erro de julgamento de documentos longos e romances, atualiza a verificação dupla de conteúdo confidencial e corrige problemas com extensões de nomenclatura inteligentes e nomes duplicados',
-  '38589':
-    '[Melhoria abrangente em vários idiomas] Adaptado à composição tipográfica árabe, sincronização de idioma em tempo real entre a área de trabalho e o mecanismo de IA local e calibração de rótulos e layouts de interface em 10 idiomas',
-  '38590':
-    '[Reforço de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-ins offline e suporte de distribuição em lojas multiplataforma.',
   '38592': 'Ocupação total: aproximadamente {size}',
   '38593': '[Atribuição comercial]_[Nome da entidade]',
   '38594': '[Título Do Trabalho]_[Volume Capítulo]',
@@ -13873,8 +13852,6 @@ export default {
   '38612': 'Escolher um novo fluxo de trabalho e substituir o plano atual',
   '38613': 'Abrir o assistente para escolher um plano de organização adequado para esta pasta',
   '38614': 'Vincular novamente o fluxo de trabalho',
-  '38615':
-    '[Estabilidade da interface e do mecanismo] Integre barras de atualização de mecanismo e prompt de status, otimize totalmente as descrições de erros e corrija problemas de inicialização do mecanismo de IA em sistemas Windows mais antigos.',
   '38616': 'Pacote de expansão de ativos de design profissional',
   '38617':
     '[Não precisa de instalar software profissional para pesquisar e ver projetos de design] Compreenda projetos de design gráfico, imagens originais de câmaras, desenhos de engenharia, modelos 3D e materiais de efeitos de movimento, pesquise por conteúdo e texto em segundos e execute sem problemas em computadores comuns.',
@@ -14210,6 +14187,16 @@ export default {
     'Foi detetado que o ambiente de rede atual não coincide com a região desta versão. Pode mudar de versão acima antes de iniciar sessão.',
   '39231':
     'Três conjuntos completos de propostas de pastas são planeados diretamente por um modelo local ou na nuvem para comparar e escolher num só passo.',
+  '39235':
+    '[Aprimoramento de áudio e vídeo recém-lançado] Adicionado novo modo de compreensão e aprimoramento aprofundado de áudio e vídeo, suporta troca rápida inferior e migração gratuita de diretórios de modelo, tornando a pesquisa de conteúdo de áudio e vídeo mais precisa',
+  '39236':
+    '[Duração da análise de vídeo desbloqueada] Remova o limite de análise de vídeo de 300 segundos da versão gratuita, e vídeos longos também podem gerar rótulos de linha do tempo de tela e resumos de conteúdo em vários idiomas',
+  '39237':
+    '[Suporte de material de design profissional] Adicionada identificação de material de design profissional e visualização de miniaturas extremamente rápida, suportando abertura separada e estratégias de organização personalizadas por diretório de trabalho',
+  '39238':
+    '[Aceleração abrangente de inicialização e análise] Reconstrua o processo de inicialização a frio para realizar a abertura da interface principal em segundos e otimize a experiência de análise em lote de pastas grandes, carregamento de imagens grandes e análise de prioridade do diretório atual',
+  '39239':
+    '[Atualização da experiência de organização e orientação] A página do modo de organização destaca "Identity Blueprint" e "Smart Clustering", salta automaticamente após a primeira análise e suporta a exportação de diretórios virtuais a qualquer momento.',
   '39240': 'Ocorreu uma falha no serviço interno',
   '39241': 'Arquivo completo do planejamento do casamento',
   '39242':
@@ -14354,6 +14341,8 @@ export default {
   '39375': 'Licença de BGM',
   '39376': '04 – Transcrição e notas do episódio',
   '39377': 'Legendas da linha do tempo',
+  '39378':
+    '[Otimização de login e resgate de benefícios] O login da versão da China Continental foi atualizado para um guia claro de três etapas e o código QR da conta oficial foi ampliado, e uma nova entrada para resgate de códigos de desconto e códigos de convite foi adicionada.',
   '39379': '05 – Imagem da capa',
   '39380': 'Capa do episódio',
   '39381': 'Imagem principal do programa',
@@ -14428,6 +14417,8 @@ export default {
   '39447': 'Parâmetros da semente',
   '39448': '04-Modelo e fluxo de trabalho',
   '39449': 'Grande peso do modelo',
+  '39450':
+    '[Adaptação de configuração inteligente e anti-interrupção] Adapta e analisa automaticamente o consumo de tempo com base no desempenho do computador, fornece avisos vernáculos quando dispositivos de baixo custo funcionam lentamente e reverte de forma automática e segura se a placa gráfica acelerar de forma anormal',
   '39451': 'Configuração do fluxo de trabalho',
   '39452': '05-Colecção De Obras Seleccionadas',
   '39453': 'Atlas Em Destaque',
@@ -14449,7 +14440,11 @@ export default {
   '39468': 'Ativar som',
   '39469': 'Sem som',
   '39470': 'Volume',
+  '39471':
+    '[Reforço preciso de nomenclatura e tags] Padronize de forma abrangente extensões de nomenclatura inteligentes para evitar duplicação e cobertura acidental e otimize a limpeza de tags em chinês e inglês, classificação hierárquica e identificação de localização de fotos.',
   '39472': 'Reproduzindo no modo de compatibilidade',
+  '39473':
+    '[Atualização estável e melhoria em vários idiomas] A atualização de instalação adiciona uma fonte de download alternativa e verificação de integridade e oferece suporte à distribuição da Microsoft App Store, corrige alarmes falsos de hibernação e status e calibra traduções de 10 idiomas',
   '39474': 'Compatibilidade',
   '39476': 'Ficheiros Smart find',
   '39477':

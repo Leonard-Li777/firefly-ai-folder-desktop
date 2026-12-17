@@ -2,17 +2,17 @@
   "nextVersion": {
     "version": "4.1.0",
     "releaseNotes": [
-      "[Otimização de desempenho] ​​O desempenho da inicialização e da IA ​​são acelerados novamente",
-      "[Atualização de cluster inteligente] Suporta designação de linguagem natural de dimensões de organização, polimento de nomes de diretórios por IA com um clique e novos arquivos podem ser classificados automaticamente em categorias existentes.",
-      "[Rótulo da linha do tempo do vídeo] Um novo rótulo da linha do tempo da tela é adicionado à visualização do vídeo. Clique para ir diretamente para o clipe correspondente. A conclusão em segundo plano de vídeos longos é mais inteligente.",
+      "[Otimização de desempenho] O desempenho de arranque e de IA foi novamente acelerado",
+      "[Atualização de agrupamento inteligente] Suporta a definição de dimensões de organização em linguagem natural, otimização de nomes de diretórios por IA num clique e classificação automática de novos ficheiros em categorias existentes.",
+      "[Etiquetas de linha temporal de vídeo] Novas etiquetas de linha temporal visual na pré-visualização de vídeo. Clique para ir diretamente ao segmento correspondente. A conclusão em segundo plano de vídeos longos está mais inteligente.",
       "[Acelere pesquisas e tags] Clique em tags e pesquisas por palavras-chave para serem exibidas em segundos, com novo pinyin e destaque de tags e suporte para recuperação de conteúdo de videoclipe.",
-      "[Personalização independente de políticas de diretório] suporta configuração independente de foco de análise e regras de nomenclatura de acordo com o diretório de trabalho e adiciona mais fluxos de trabalho predefinidos e dessensibilização imediata de palavras",
-      "[Downloads extremamente rápidos e atualizações quentes] A instalação, as atualizações e as atualizações do mecanismo de plug-in são multithread para acelerar os downloads. A barra inferior apresenta o progresso da atualização permanente e oferece suporte a atualizações silenciosas do mecanismo em segundo plano.",
-      "[Experiência de login e conta] Suporta primeiro teste e depois login, unificando pacotes de instalação no país e no exterior. A versão internacional suporta login rápido, verificação de e-mail e resgate de código de convite.",
+      "[Personalização independente de políticas de diretório] Permite configurar o foco de análise e as regras de nomenclatura por diretório de trabalho, com mais fluxos de trabalho predefinidos e anonimização de prompts.",
+      "[Transferências ultrarrápidas e atualizações a quente] Instalação, atualizações e melhorias do motor de plug-ins com transferências multithread aceleradas. A barra inferior mostra o progresso contínuo e suporta atualizações silenciosas do motor em segundo plano.",
+      "[Experiência de início de sessão e conta] Suporta experimentar antes de iniciar sessão, unificando pacotes de instalação nacionais e internacionais. A versão internacional suporta início de sessão rápido, verificação por e-mail e resgate de códigos de convite.",
       "[Visualização de documentos e vídeos] Barra de ferramentas de leitura de voz residente com visualização de texto puro, corrige problema de troca de Markdown, otimiza vídeo local e fluência de visualização de coluna",
       "[Precisão de reconhecimento aprimorada] Reduz significativamente a taxa de erro de julgamento de documentos longos e romances, atualiza a verificação dupla de conteúdo confidencial e corrige problemas com extensões de nomenclatura inteligentes e nomes duplicados",
       "[Melhoria abrangente em vários idiomas] Adaptado à composição tipográfica árabe, sincronização de idioma em tempo real entre a área de trabalho e o mecanismo de IA local e calibração de rótulos e layouts de interface em 10 idiomas",
-      "[Aprimoramento de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-in off-line e suporte de distribuição de loja multiplataforma",
+      "[Reforço de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-ins offline e suporte de distribuição em lojas multiplataforma.",
       "[Estabilidade da interface e do mecanismo] Integre barras de atualização de mecanismo e prompt de status, otimize totalmente as descrições de erros e corrija problemas de inicialização do mecanismo de IA em sistemas Windows mais antigos."
     ],
     "forceUpdate": false

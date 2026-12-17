@@ -13915,33 +13915,11 @@ export default {
   '38561': 'Enviar',
   '38563': 'Unirse',
   '38564': 'Escanear para comprar en línea',
-  '38575':
-    '[Optimización del rendimiento] El rendimiento del inicio y el rendimiento de la IA se aceleran nuevamente',
-  '38576':
-    '[Actualización de agrupación en clústeres inteligente] Admite la designación en lenguaje natural de las dimensiones de organización, el pulido de nombres de directorios con IA con un solo clic y los archivos nuevos se pueden clasificar automáticamente en categorías existentes.',
   '38577': 'Bytedance · Doubao',
-  '38578':
-    '[Etiqueta de la línea de tiempo del video] Se agrega una nueva etiqueta de la línea de tiempo de la pantalla a la vista previa del video. Haga clic para ir directamente al clip correspondiente. La finalización en segundo plano de vídeos largos es más inteligente.',
   '38579': 'El lado oscuro de la luna · Kimi',
   '38580': 'Búsqueda profunda · DeepSeek',
   '38581': '- Etiquetas de funciones de alta frecuencia:',
   '38582': 'Puede ajustar el árbol de directorios',
-  '38583':
-    '[Acelere la búsqueda y las etiquetas] Haga clic en las etiquetas y las búsquedas de palabras clave para que se muestren en segundos, con nuevo pinyin y resaltado de etiquetas, y soporte para la recuperación de contenido de videoclips.',
-  '38584':
-    '[Personalización independiente de políticas de directorio] Configura el enfoque de análisis y las reglas de nomenclatura por directorio de trabajo, con más flujos predefinidos y anonimización de prompts.',
-  '38585':
-    '[Descargas extremadamente rápidas y actualizaciones en caliente] La instalación, las actualizaciones y las actualizaciones del motor de complementos son multiproceso para acelerar las descargas. La barra inferior tiene un progreso de actualización permanente y admite actualizaciones silenciosas del motor en segundo plano.',
-  '38586':
-    '[Experiencia de inicio de sesión y cuenta] Admite la prueba primero y luego el inicio de sesión, unificando los paquetes de instalación en el país y en el extranjero. La versión internacional admite inicio de sesión rápido, verificación de correo electrónico y canje de códigos de invitación.',
-  '38587':
-    '[Vista previa de documentos y videos] Barra de herramientas de lectura de voz residente con vista previa de texto puro, soluciona el problema de cambio de Markdown, optimiza la fluidez de la vista previa de columnas y videos locales',
-  '38588':
-    '[Precisión de reconocimiento mejorada] Reduce significativamente la tasa de errores de valoración de novelas y documentos extensos, actualiza la doble verificación de contenido confidencial y soluciona problemas con extensiones de nombres inteligentes y nombres duplicados.',
-  '38589':
-    '[Mejora integral en varios idiomas] Adaptado a la tipografía árabe, sincronización de idiomas en tiempo real entre el escritorio y el motor de IA local, y calibración de etiquetas y diseños de interfaz en 10 idiomas',
-  '38590':
-    '[Mejora de seguridad y estabilidad] Se agregó autocomprobación de salida anormal y entrada de mantenimiento de datos, verificación de importación de complementos fuera de línea reforzada y soporte de distribución de tiendas multiplataforma',
   '38592': 'Ocupación total: aproximadamente {size}',
   '38593': '[Atribución comercial]_[Nombre del sujeto]',
   '38594': '[Título de la obra]_[Capítulo del volumen]',
@@ -13969,8 +13947,6 @@ export default {
   '38612': 'Elegir un nuevo flujo de trabajo y reemplazar el plan actual',
   '38613': 'Abrir el asistente para elegir un plan de organización adecuado para esta carpeta',
   '38614': 'Volver a vincular el flujo de trabajo',
-  '38615':
-    '[Estabilidad de la interfaz y del motor] Integre el motor de actualización y las barras de mensajes de estado, optimice completamente las descripciones de errores y solucione los problemas de inicio del motor de IA en sistemas Windows más antiguos.',
   '38616': 'Paquete de expansión de activos de diseño profesional',
   '38617':
     '[No necesita instalar software profesional para buscar y ver borradores de diseño] Comprenda borradores de diseño gráfico, imágenes originales de cámaras, dibujos de ingeniería, modelos 3D y materiales de efectos de movimiento, busque por contenido y texto en segundos y ejecute sin problemas en computadoras comunes.',
@@ -14308,6 +14284,16 @@ export default {
     'Se detecta que el entorno de red actual no coincide con el área de la versión actual. Puede cambiar la versión anterior e iniciar sesión nuevamente.',
   '39231':
     'El modelo grande local o en la nube planifica directamente para usted tres conjuntos completos de soluciones de carpetas, y puede compararlos y seleccionarlos en un solo paso.',
+  '39235':
+    '[Mejora de audio y video recientemente lanzada] Se agregó un nuevo modo de mejora y comprensión profunda de audio y video, admite cambio rápido desde abajo y migración gratuita de directorios de modelos, lo que hace que la búsqueda de contenido de audio y video sea más precisa',
+  '39236':
+    '[Duración del análisis de video desbloqueada] Elimine el límite de análisis de video de 300 segundos de la versión gratuita, y los videos largos también pueden generar completamente etiquetas de línea de tiempo en pantalla y resúmenes de contenido en varios idiomas.',
+  '39237':
+    '[Soporte de material de diseño profesional] Se agregó identificación de material de diseño profesional y vista previa en miniatura extremadamente rápida, lo que admite estrategias de organización personalizadas y de apertura separada por directorio de trabajo.',
+  '39238':
+    '[Aceleración integral de inicio y análisis] Reconstruya el proceso de inicio en frío para realizar la apertura de la interfaz principal en segundos y optimice la experiencia de análisis por lotes de carpetas grandes, carga de imágenes grandes y análisis de prioridad del directorio actual',
+  '39239':
+    '[Actualización de la experiencia de organización y orientación] La página del modo de organización resalta "Identity Blueprint" y "Smart Clustering", salta automáticamente después del primer análisis y admite la exportación de directorios virtuales en cualquier momento.',
   '39240': 'Error interno del servicio',
   '39241': 'Dossier completo de organización de bodas',
   '39242':
@@ -14452,6 +14438,8 @@ export default {
   '39375': 'Licencia de música de fondo',
   '39376': '04-Transcripción y notas del episodio',
   '39377': 'Subtítulos de la línea temporal',
+  '39378':
+    '[Optimización del inicio de sesión y canje de beneficios] El inicio de sesión en la versión de China continental se actualizó a una guía clara de tres pasos y se amplió el código QR de la cuenta oficial y se agregó una nueva entrada para canjear códigos de descuento y códigos de invitación.',
   '39379': '05-Imagen de portada',
   '39380': 'Portada del episodio',
   '39381': 'Imagen principal del programa',
@@ -14526,6 +14514,8 @@ export default {
   '39447': 'Parámetros de semilla',
   '39448': '04-Modelo y flujo de trabajo',
   '39449': 'Peso del modelo grande',
+  '39450':
+    '[Adaptación de configuración inteligente y anti-tartamudeo] Adapta y analiza automáticamente el consumo de tiempo según el rendimiento de la computadora, proporciona indicaciones vernáculas cuando los dispositivos de gama baja funcionan lentamente y retrocede de forma automática y segura si la tarjeta gráfica acelera de manera anormal',
   '39451': 'Configuración del flujo de trabajo',
   '39452': '05-Colección de Obras Seleccionadas',
   '39453': 'Atlas Destacado',
@@ -14547,7 +14537,11 @@ export default {
   '39468': 'Activar sonido',
   '39469': 'Silenciar',
   '39470': 'Volumen',
+  '39471':
+    '[Refuerzo preciso de nombres y etiquetas] Estandarice completamente las extensiones de nombres inteligentes para evitar la duplicación y la cobertura accidental, y optimice la limpieza de etiquetas en chino e inglés, la clasificación jerárquica y la identificación de la ubicación de las fotografías.',
   '39472': 'Reproduciendo en modo de compatibilidad',
+  '39473':
+    '[Actualización estable y mejora en varios idiomas] La actualización de instalación agrega una fuente de descarga alternativa y verificación de integridad y admite la distribución de Microsoft App Store, corrige falsas alarmas de estado y hibernación, y calibra traducciones de 10 idiomas',
   '39474': 'Grado de compatibilidad',
   '39476': 'Búsqueda inteligente de archivos',
   '39477':
