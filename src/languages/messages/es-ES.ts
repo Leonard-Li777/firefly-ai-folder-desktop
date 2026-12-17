@@ -14283,6 +14283,12 @@ export default {
   '39205': '更多整理方式',
   '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
   '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39221': 'Modo lento (ahorro de memoria)',
+  '39222':
+    'La memoria de vídeo disponible es limitada, por lo que el modelo se ejecuta en modo lento para ahorrar memoria y el análisis de cada archivo tardará más de lo habitual. El sistema ha ampliado automáticamente el tiempo de espera. Si necesita mayor velocidad, puede cambiar a un modelo más ligero en Gestión de modelos.',
+  '39223': 'Modo lento del procesador',
+  '39224':
+    'La aceleración gráfica no está activada actualmente, por lo que el modelo se ejecuta lentamente en el procesador y el análisis de cada archivo tardará más de lo habitual. El sistema ha ampliado automáticamente el tiempo de espera. Si necesita mayor velocidad, puede cambiar a un modelo más ligero en Gestión de modelos o comprobar el controlador gráfico.',
   '39240': 'Error interno del servicio',
   '39241': 'Dossier completo de organización de bodas',
   '39242':

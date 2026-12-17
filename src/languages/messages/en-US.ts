@@ -14005,6 +14005,12 @@ export default {
   '39205': '更多整理方式',
   '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
   '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39221': 'Memory-saving slow mode',
+  '39222':
+    'Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.',
+  '39223': 'Slow processor mode',
+  '39224':
+    'Graphics acceleration is currently disabled, so the model is running slowly on the processor and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management or check your graphics driver.',
   '39240': 'Internal service error',
   '39241': 'Complete Wedding Planning File',
   '39242':

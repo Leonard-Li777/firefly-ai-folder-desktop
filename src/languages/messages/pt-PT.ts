@@ -14184,6 +14184,12 @@ export default {
   '39205': '更多整理方式',
   '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
   '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39221': 'Modo lento (poupança de memória)',
+  '39222':
+    'A memória de vídeo disponível está limitada, pelo que o modelo está a funcionar em modo lento para poupar memória e a análise de cada ficheiro demorará mais do que o habitual. O sistema alargou automaticamente o tempo de espera. Para acelerar, pode mudar para um modelo mais leve na Gestão de modelos.',
+  '39223': 'Modo lento do processador',
+  '39224':
+    'A aceleração gráfica não está ativada neste momento, pelo que o modelo está a funcionar lentamente no processador e a análise de cada ficheiro demorará mais do que o habitual. O sistema alargou automaticamente o tempo de espera. Para acelerar, pode mudar para um modelo mais leve na Gestão de modelos ou verificar o controlador gráfico.',
   '39240': 'Ocorreu uma falha no serviço interno',
   '39241': 'Arquivo completo do planejamento do casamento',
   '39242':

@@ -14324,6 +14324,12 @@ export default {
   '39205': '更多整理方式',
   '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
   '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39221': 'Mode lent (économie de mémoire vidéo)',
+  '39222':
+    "La mémoire vidéo disponible est actuellement limitée ; le modèle fonctionne donc en mode lent pour économiser la mémoire vidéo et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles.",
+  '39223': 'Mode lent sur processeur',
+  '39224':
+    "L'accélération graphique n'est pas activée actuellement ; le modèle fonctionne donc lentement sur le processeur et l'analyse d'un fichier peut prendre plus de temps que d'habitude. Le système a automatiquement prolongé le délai d'attente. Pour accélérer l'analyse, vous pouvez passer à un modèle plus léger dans la Gestion des modèles ou vérifier le pilote graphique.",
   '39240': 'Anomalie du service interne',
   '39241': 'Dossier complet de planification de mariage',
   '39242':
