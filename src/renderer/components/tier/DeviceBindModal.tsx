@@ -358,14 +358,19 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   loadBindCodeRef.current = loadBindCode
 
   useEffect(() => {
+    let cancelled = false
     if (open) {
       checkInitialSession().then(resumed => {
-        if (!resumed) {
+        if (!cancelled && !resumed) {
           void loadBindCodeRef.current()
         }
       })
     } else {
       stopPolling()
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
       loadRequestIdRef.current += 1
       isSubmittingRef.current = false
       setBindData(null)
@@ -380,6 +385,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       setInvitationCode('')
     }
     return () => {
+      cancelled = true
       stopPolling()
     }
   }, [open, stopPolling, checkInitialSession])
@@ -447,7 +453,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       | undefined,
     cleanInvite: string,
     _successPrefix: string,
-    returnStep: 'contact_input' | 'invite_input'
+    returnStep: 'contact_input' | 'invite_input',
+    requestGen: number
   ) => {
     if (res?.success && res.status === 'need_evict') {
       setSubmittingAction(null)
@@ -462,7 +469,9 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       onPhaseChange?.('submitting')
       if (onAuthCompleted) {
         const outcome = await onAuthCompleted()
+        if (requestGen !== loadRequestIdRef.current) return
         if (outcome === 'switching') {
+          setSubmittingAction(null)
           return
         }
         if (outcome === 'degraded') {
@@ -512,6 +521,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       await syncFromCloud().catch(syncErr => {
         console.warn('[DeviceBindModal] 激活后同步云端权益失败:', syncErr)
       })
+      if (requestGen !== loadRequestIdRef.current) return
       closeTimerRef.current = setTimeout(() => {
         onLoginSuccess?.()
         onOpenChange(false)
@@ -530,6 +540,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       if (window.electronAPI?.deviceBind?.resetToQr) {
         await window.electronAPI.deviceBind.resetToQr()
       }
+      if (requestGen !== loadRequestIdRef.current) return
       loadBindCode(true)
       onPhaseChange?.('editing')
       return
@@ -546,7 +557,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   // 返回重新扫码（重置会话并刷新二维码）
   const handleResetToQr = async () => {
     stopPolling()
-    loadRequestIdRef.current += 1
+    const resetGen = ++loadRequestIdRef.current
     isSubmittingRef.current = false
     setError(null)
     setOaPasscodeError(false)
@@ -558,6 +569,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     if (window.electronAPI?.deviceBind?.resetToQr) {
       await window.electronAPI.deviceBind.resetToQr()
     }
+    if (resetGen !== loadRequestIdRef.current) return
     loadBindCode(true)
   }
 
@@ -590,7 +602,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         invitationCode: cleanInvite || undefined
       })
       if (requestGen !== loadRequestIdRef.current) return
-      await finishStage2Activation(res, cleanInvite, t('公众号验证成功！'), originStep)
+      await finishStage2Activation(res, cleanInvite, t('公众号验证成功！'), originStep, requestGen)
     } catch {
       if (requestGen !== loadRequestIdRef.current) return
       setSubmittingAction(null)
@@ -660,7 +672,13 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         invitationCode: cleanInvite || undefined
       })
       if (requestGen !== loadRequestIdRef.current) return
-      await finishStage2Activation(res, cleanInvite, t('邮箱绑定成功！'), 'contact_input')
+      await finishStage2Activation(
+        res,
+        cleanInvite,
+        t('邮箱绑定成功！'),
+        'contact_input',
+        requestGen
+      )
     } catch {
       if (requestGen !== loadRequestIdRef.current) return
       setSubmittingAction(null)
@@ -1109,7 +1127,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 data-testid="back-to-qr-btn"
                 className="text-[11px] text-muted-foreground/75 hover:text-foreground h-7 px-3"
                 onClick={handleResetToQr}
-                disabled={step === 'submitting'}
+                disabled={step === 'submitting' || isRegionSubmitting}
               >
                 {t('更换其他微信账号')}
               </Button>
@@ -1214,7 +1232,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                   setInviteFormatError(false)
                   setStep('contact_input')
                 }}
-                disabled={step === 'submitting'}
+                disabled={step === 'submitting' || isRegionSubmitting}
               >
                 <ArrowLeft className="w-3.5 h-3.5 mr-1" />
                 {t('返回上一步')}
@@ -1225,7 +1243,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 
         {switchingNotice}
 
-        {/* 阶段三：激活成功过渡 */}
+        {/* 激活成功过渡 */}
         {step === 'success' && !switchingNotice && (
           <div
             data-testid="bind-success-badge"
