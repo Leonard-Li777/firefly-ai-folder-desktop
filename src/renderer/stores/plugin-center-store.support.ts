@@ -256,7 +256,8 @@ const ORT_EP_INTERCEPT_PATTERNS: readonly RegExp[] = [
   /non-zero status code/i,
   /status message:/i,
   /internal_inference_error/i,
-  /dml_runtime_failed/i,
+  /hardware_ep_runtime_failed/i,
+  /dml_runtime_failed/i, // 兼容双读旧码，V4.2.0 起删除（ADR-0091 / BACKLOG #286）
   /\b(?:ort|dml|coreml)[_-][a-z0-9_-]+\b/i,
   /modelunavailable\s*[:(]/i
 ]
