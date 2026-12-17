@@ -129,7 +129,12 @@ import { logger, LogCategory, ErrorNormalizer, PluginPathResolver } from '@firef
 import { loggingService } from '../runtime-services/system/logging-service'
 // 逆地理编码适配器注册：将 omniService 能力注入 core-engine（模块求值即注册，须早于任何维度分析）
 import '../runtime-services/system/geo-adapter'
-import { touchActiveWorktree, isRegionConfirmed, requireConfirmedRegion } from './worktree-env'
+import {
+  touchActiveWorktree,
+  isRegionConfirmed,
+  requireConfirmedRegion,
+  isQuittingForRegionSwitch
+} from './worktree-env'
 import {
   isDatabaseGateReady,
   bootRegion,
@@ -536,7 +541,10 @@ import {
   initializeLlamaServer,
   initDatabaseCore,
   runDeferredStartupChain,
-  initDatabaseAndDependentServices
+  initDatabaseAndDependentServices,
+  requestLocalStackCancelAndWait,
+  resetLocalStackCancelFlag,
+  resumeLocalStackWarmup
 } from './initialization'
 import { trayService } from '../runtime-services/system/tray-service'
 import { setupIPCHandlers } from './ipc-handlers'
@@ -834,6 +842,8 @@ ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', as
   }
 })
 
+let languageSwitchTail: Promise<void> = Promise.resolve()
+
 ConfigOrchestrator.getInstance().onValueChange<string>(
   'DEFAULT_LANGUAGE',
   async (newLanguage, oldLanguage) => {
@@ -846,76 +856,104 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
     }
 
     if (newLanguage !== oldLanguage) {
-      logger.debug(
-        LogCategory.MAIN,
-        `语言由 ${oldLanguage} 切换为 ${newLanguage}，基于当前区域主库动态刷新多语言展示与服务...`
-      )
-      try {
-        // Ticket 03 时机 ③：切语种即刻递增单调 localeEpoch 并向常驻写进程广播 SET_DISPLAY_LOCALE
-        const { bumpDisplayLocaleEpoch } =
-          await import('../runtime-services/database/database-service/display-locale-seam')
-        const nextLocaleEpoch = bumpDisplayLocaleEpoch()
-        analysisQueueService.getDbWriterProcess().updateDisplayLocale(newLanguage, nextLocaleEpoch)
+      const runSwitch = async () => {
+        logger.debug(
+          LogCategory.MAIN,
+          `语言由 ${oldLanguage} 切换为 ${newLanguage}，基于当前区域主库动态刷新多语言展示与服务...`
+        )
+        let cancelledWarmup = false
+        let rebuildSucceeded = false
+        try {
+          // 协作取消在途 Phase 2 Lane B，避免关库重建与后台预热并发撞车
+          cancelledWarmup = await requestLocalStackCancelAndWait()
+          if (isQuittingForRegionSwitch()) {
+            logger.debug(LogCategory.MAIN, '[LanguageSwitch] 正在切区退出，中止切语种重建')
+            return
+          }
 
-        await initDatabaseAndDependentServices(newLanguage as any, true, requireConfirmedRegion())
-        await analysisQueueService.reloadDatabase()
+          // Ticket 03 时机 ③：切语种即刻递增单调 localeEpoch 并向常驻写进程广播 SET_DISPLAY_LOCALE
+          const { bumpDisplayLocaleEpoch } =
+            await import('../runtime-services/database/database-service/display-locale-seam')
+          const nextLocaleEpoch = bumpDisplayLocaleEpoch()
+          analysisQueueService.getDbWriterProcess().updateDisplayLocale(newLanguage, nextLocaleEpoch)
 
-        // 切语种后触发活跃受控码全量差集补译（支持在途期间 trailing dirty 续跑 + zh-* 拼音对账）
-        ConfigDbManager.getInstance().requestActiveControlledCodesHydration(newLanguage)
+          await initDatabaseAndDependentServices(newLanguage as any, true, requireConfirmedRegion())
+          await analysisQueueService.reloadDatabase()
+          rebuildSucceeded = true
 
-        // 核心：多语言切换完成后，按新语言重建动态调试视图（v_* 只读视图，零数据行写入）。
-        // 模型 B 下 name_path 物化已退役，展示名由 code_path 按段实时译名，无需再回写物化路径。
-        if (databaseService.db) {
-          try {
-            databaseService.rebuildDebugTagViewsForLanguage(newLanguage)
-            logger.debug(
-              LogCategory.MAIN,
-              `[LanguageSwitch] 已按 ${newLanguage} 重建调试视图 v_tag_paths_readable / v_file_tags_readable`
+          // 切语种后触发活跃受控码全量差集补译（支持在途期间 trailing dirty 续跑 + zh-* 拼音对账）
+          ConfigDbManager.getInstance().requestActiveControlledCodesHydration(newLanguage)
+
+          // 核心：多语言切换完成后，按新语言重建动态调试视图（v_* 只读视图，零数据行写入）。
+          // 模型 B 下 name_path 物化已退役，展示名由 code_path 按段实时译名，无需再回写物化路径。
+          if (databaseService.db) {
+            try {
+              databaseService.rebuildDebugTagViewsForLanguage(newLanguage)
+              logger.debug(
+                LogCategory.MAIN,
+                `[LanguageSwitch] 已按 ${newLanguage} 重建调试视图 v_tag_paths_readable / v_file_tags_readable`
+              )
+            } catch (rebuildErr) {
+              logger.error(LogCategory.MAIN, '[LanguageSwitch] 重建调试视图失败:', rebuildErr)
+            }
+          }
+
+          // 清理 Desktop 客户端分类树内存缓存，保证后续标签树渲染即刻拉取新语言树
+          omniClient.clearTaxonomyTreeCache()
+
+          // 数据库重建后，重新同步 UserTierDataManager
+          const { userTierService } = await import('../runtime-services/user-tier/user-tier-service')
+          const { SystemIdentityService } =
+            await import('../runtime-services/system/system-identity-service')
+          const machineId = await SystemIdentityService.getInstance().getMachineId()
+          userTierService.syncToCache(machineId).catch(err => {
+            logger.error(LogCategory.MAIN, '语言切换后同步失败:', err)
+          })
+          // 重新同步云端对应语言的配置（forceFull=true：单主库 system_config 为多语种共享表，
+          // 切回历史曾同步过的语言时必须忽略旧水位全量重拉，避免 LATEST_NEWS 等停留在上一语种）
+          ConfigDbManager.getInstance()
+            .syncFromCloud({ forceFull: true })
+            .catch(err => {
+              logger.error(LogCategory.MAIN, '语言切换后同步云端配置失败:', err)
+            })
+
+          // 通知 Omni 热重连新语言的只读 SQLite (ADR-0035 §8.4 双消费者架构)
+          omniService.reconnect(databaseService.getDbPath()).catch(err => {
+            logger.warn(LogCategory.MAIN, 'Omni 语言切换热重连失败:', err)
+          })
+
+          // 刷新引擎桥接多语言模型目录并广播最新快照，避免设置页「当前模型」残留旧语种名称
+          import('../runtime-services/engine-bridge')
+            .then(({ engineBridgeService }) =>
+              engineBridgeService.refreshLocalizedModelCatalog(newLanguage)
             )
-          } catch (rebuildErr) {
-            logger.error(LogCategory.MAIN, '[LanguageSwitch] 重建调试视图失败:', rebuildErr)
+            .catch(err => {
+              logger.warn(LogCategory.MAIN, '语言切换后刷新引擎模型目录失败:', err)
+            })
+
+          BrowserWindow.getAllWindows().forEach(win => {
+            win.webContents.send('database-switched', { language: newLanguage })
+          })
+        } catch (error) {
+          logger.error(LogCategory.MAIN, '切换数据库失败:', error)
+        } finally {
+          const interruptedDuringRebuild = resetLocalStackCancelFlag(rebuildSucceeded)
+          if (
+            (cancelledWarmup || interruptedDuringRebuild) &&
+            rebuildSucceeded &&
+            !isQuittingForRegionSwitch()
+          ) {
+            void resumeLocalStackWarmup()
           }
         }
-
-        // 清理 Desktop 客户端分类树内存缓存，保证后续标签树渲染即刻拉取新语言树
-        omniClient.clearTaxonomyTreeCache()
-
-        // 数据库重建后，重新同步 UserTierDataManager
-        const { userTierService } = await import('../runtime-services/user-tier/user-tier-service')
-        const { SystemIdentityService } =
-          await import('../runtime-services/system/system-identity-service')
-        const machineId = await SystemIdentityService.getInstance().getMachineId()
-        userTierService.syncToCache(machineId).catch(err => {
-          logger.error(LogCategory.MAIN, '语言切换后同步失败:', err)
-        })
-        // 重新同步云端对应语言的配置（forceFull=true：单主库 system_config 为多语种共享表，
-        // 切回历史曾同步过的语言时必须忽略旧水位全量重拉，避免 LATEST_NEWS 等停留在上一语种）
-        ConfigDbManager.getInstance()
-          .syncFromCloud({ forceFull: true })
-          .catch(err => {
-            logger.error(LogCategory.MAIN, '语言切换后同步云端配置失败:', err)
-          })
-
-        // 通知 Omni 热重连新语言的只读 SQLite (ADR-0035 §8.4 双消费者架构)
-        omniService.reconnect(databaseService.getDbPath()).catch(err => {
-          logger.warn(LogCategory.MAIN, 'Omni 语言切换热重连失败:', err)
-        })
-
-        // 刷新引擎桥接多语言模型目录并广播最新快照，避免设置页「当前模型」残留旧语种名称
-        import('../runtime-services/engine-bridge')
-          .then(({ engineBridgeService }) =>
-            engineBridgeService.refreshLocalizedModelCatalog(newLanguage)
-          )
-          .catch(err => {
-            logger.warn(LogCategory.MAIN, '语言切换后刷新引擎模型目录失败:', err)
-          })
-
-        BrowserWindow.getAllWindows().forEach(win => {
-          win.webContents.send('database-switched', { language: newLanguage })
-        })
-      } catch (error) {
-        logger.error(LogCategory.MAIN, '切换数据库失败:', error)
       }
+
+      const queued = languageSwitchTail.then(runSwitch, runSwitch)
+      languageSwitchTail = queued.then(
+        () => undefined,
+        () => undefined
+      )
+      await queued
     }
   }
 )

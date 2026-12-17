@@ -42,7 +42,11 @@ import { dataMigrationService } from '../runtime-services/system/data-migration-
 import { createModelCapabilityAdapter } from '../adapters/model-capability-adapter'
 import * as path from 'path'
 import * as fs from 'fs'
-import { requireConfirmedRegion, setDeferredStartupPhase } from './worktree-env'
+import {
+  requireConfirmedRegion,
+  setDeferredStartupPhase,
+  isQuittingForRegionSwitch
+} from './worktree-env'
 import { isDatabaseGateReady, bootRegion } from './region-lifecycle'
 import {
   globalLlamaIndexService,
@@ -76,7 +80,8 @@ import {
   initDatabaseCore,
   startDatabaseRuntimeWatchers,
   initDatabaseAndDependentServices,
-  registerServiceHealthChecks
+  registerServiceHealthChecks,
+  resetServiceHealthChecksForTest
 } from './initialization/database-bootstrap'
 
 export {
@@ -255,6 +260,22 @@ export function ensureLlamaIndexServiceBound(
         )
         void (async () => {
           try {
+            await waitForQueueReady(15_000)
+            if (isQuittingForRegionSwitch() || rebuildInFlightCount > 0) {
+              logger.info(
+                LogCategory.MAIN,
+                '[initialization] 等待队列就绪期间处于切区退出或数据库重建中，跳过拉起'
+              )
+              return
+            }
+            const currentMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+            if (currentMode !== 'local') {
+              logger.info(
+                LogCategory.MAIN,
+                `[initialization] 等待队列就绪期间引擎模式已变更为 ${currentMode}，跳过拉起`
+              )
+              return
+            }
             const { engineBridgeService } = await import('../runtime-services/engine-bridge')
             const targetMode = analysisQueueService.determineIntentMode()
             if (targetMode) {
@@ -586,7 +607,6 @@ export async function initializeMinimalServices(options?: {
         language,
         cause: 'confirmed_cold_start'
       })
-      await startDatabaseRuntimeWatchers()
       await dataMigrationService.migrate()
       logger.debug(LogCategory.MAIN, '数据库服务初始化成功')
     } else {
@@ -638,109 +658,385 @@ export async function initializeMinimalServices(options?: {
   }
 }
 
-/**
- * 延后启动链唯一编排器（Spec §2.3 / Ticket 02）：
- * - 门控 `isDatabaseGateReady()` 严格置于 `setInitializationPhaseStarted(true)` 之前早退；
- * - 共享单飞 `deferredStartupPromise` + 四态 `DeferredStartupPhase`，失败清空以便重试重入。
- */
-export async function initializeFullServices(): Promise<void> {
-  if (!isDatabaseGateReady()) {
-    logger.debug(
-      LogCategory.MAIN,
-      '[Initialization] 数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，延后 initializeFullServices'
-    )
-    return
-  }
-  if (deferredStartupPromise) {
-    return deferredStartupPromise
-  }
-  if (initializationPhaseStarted) {
-    logger.warn(LogCategory.MAIN, '完整初始化已启动，忽略重复调用')
-    return
-  }
-  setInitializationPhaseStarted(true)
-  setDeferredStartupPhase('running')
+export type BackgroundWarmupState = 'idle' | 'running' | 'completed' | 'aborted'
 
-  deferredStartupPromise = (async () => {
-    try {
-      // 1. 数据库后台监听器、云端设备注册与在线授权校验（原 runDeferredStartupChain 合并收口）
-      await startDatabaseRuntimeWatchers().catch(err => {
-        logger.warn(LogCategory.MAIN, '[Deferred] 数据库后台监听器启动异常:', err)
+export interface BackgroundWarmupStatus {
+  state: BackgroundWarmupState
+  failedSteps: string[]
+}
+
+interface SignalHandle {
+  promise: Promise<void>
+  resolve: () => void
+  settled: boolean
+}
+
+function createSignalHandle(): SignalHandle {
+  let resolveFn!: () => void
+  const promise = new Promise<void>(resolve => {
+    resolveFn = resolve
+  })
+  const handle: SignalHandle = {
+    promise,
+    settled: false,
+    resolve: () => {
+      if (!handle.settled) {
+        handle.settled = true
+        resolveFn()
+      }
+    }
+  }
+  return handle
+}
+
+/** Phase 2 后台预热单飞句柄与状态（Spec §3.2） */
+let backgroundWarmupPromise: Promise<void> | null = null
+let backgroundWarmupState: BackgroundWarmupState = 'idle'
+let laneAFailedSteps: string[] = []
+let laneBFailedSteps: string[] = []
+let warmupEpoch = 0
+let laneBEpoch = 0
+let rebuildInFlightCount = 0
+let laneAInFlight = false
+let laneBInFlight = false
+let laneBInterruptedByRebuild = false
+let aiSkillApiHooksRegistered = false
+let tierReadySignal: SignalHandle | null = null
+let queueReadySignal: SignalHandle | null = null
+let localStackReadySignal: SignalHandle | null = null
+
+function settleAllPendingSignals(): void {
+  tierReadySignal?.resolve()
+  queueReadySignal?.resolve()
+  localStackReadySignal?.resolve()
+}
+
+function recordWarmupFailure(
+  epoch: number,
+  lane: 'A' | 'B',
+  step: string,
+  err: unknown
+): void {
+  logger.warn(LogCategory.MAIN, `[BackgroundWarmup] ${step} 失败:`, err)
+  if (epoch !== warmupEpoch) {
+    return
+  }
+  const bucket = lane === 'A' ? laneAFailedSteps : laneBFailedSteps
+  if (!bucket.includes(step)) {
+    bucket.push(step)
+  }
+}
+
+function markWarmupAborted(epoch: number): void {
+  if (epoch !== warmupEpoch) {
+    return
+  }
+  backgroundWarmupPromise = null
+  backgroundWarmupState = 'aborted'
+}
+
+async function waitForSignalWithTimeout(
+  signal: SignalHandle | null,
+  label: string,
+  timeoutMs: number
+): Promise<void> {
+  if (backgroundWarmupState !== 'running' || !signal || signal.settled) {
+    return
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let timedOut = false
+  try {
+    await Promise.race([
+      signal.promise,
+      new Promise<void>(resolve => {
+        timer = setTimeout(() => {
+          timedOut = true
+          resolve()
+        }, timeoutMs)
       })
+    ])
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer)
+    }
+  }
+  if (timedOut) {
+    logger.warn(
+      LogCategory.MAIN,
+      `[BackgroundWarmup] 等待 ${label} 超时 (${timeoutMs}ms)，继续执行后续逻辑`
+    )
+  }
+}
 
-      try {
-        const machineId = SystemIdentityService.getInstance().getMachineId()
-        const supabaseClient = createSupabaseClient(
-          WORKSPACE_CONSTANTS.SUPABASE_URL,
-          WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
-          machineId
-        )
-        cloudAnalysisService.setSupabaseClient(supabaseClient)
-        cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
-        await cloudAnalysisService.initialize()
+export function getBackgroundWarmupPromise(): Promise<void> | null {
+  return backgroundWarmupPromise
+}
+
+export function getBackgroundWarmupStatus(): BackgroundWarmupStatus {
+  const merged: string[] = []
+  for (const step of laneAFailedSteps) {
+    if (!merged.includes(step)) merged.push(step)
+  }
+  for (const step of laneBFailedSteps) {
+    if (!merged.includes(step)) merged.push(step)
+  }
+  return {
+    state: backgroundWarmupState,
+    failedSteps: merged
+  }
+}
+
+export function waitForTierReady(timeoutMs: number): Promise<void> {
+  return waitForSignalWithTimeout(tierReadySignal, 'tierReady', timeoutMs)
+}
+
+export function waitForQueueReady(timeoutMs: number): Promise<void> {
+  return waitForSignalWithTimeout(queueReadySignal, 'queueReady', timeoutMs)
+}
+
+/**
+ * 协作取消在途 Phase 2 Lane B 并等待其收口（供 DEFAULT_LANGUAGE 切语种等关库重建入口调用）。
+ * 使用引用计数支持并发切语种安全互斥；返回是否实际中断了在途 Lane B。
+ */
+export async function requestLocalStackCancelAndWait(): Promise<boolean> {
+  rebuildInFlightCount += 1
+  const signal = localStackReadySignal
+  if (!laneBInFlight && (backgroundWarmupState !== 'running' || !signal || signal.settled)) {
+    return false
+  }
+  if (signal && !signal.settled) {
+    await signal.promise
+  }
+  return laneBInterruptedByRebuild
+}
+
+/**
+ * 切语种重建 finally 必调，递减重建引用计数并原子返回重建窗口内是否曾中断过 Lane B，
+ * 防止 Phase 1→2 边界被误杀永不补跑或污染后续 retryDeferredStartup。
+ */
+export function resetLocalStackCancelFlag(rebuildSucceeded = true): boolean {
+  rebuildInFlightCount = Math.max(0, rebuildInFlightCount - 1)
+  if (rebuildInFlightCount > 0) {
+    return false
+  }
+  const interrupted = laneBInterruptedByRebuild
+  laneBInterruptedByRebuild = false
+  if (interrupted && !rebuildSucceeded && backgroundWarmupState === 'running') {
+    backgroundWarmupState = 'aborted'
+    backgroundWarmupPromise = null
+  }
+  return interrupted
+}
+
+/** 单测专用状态复位：推进 epoch 前先 settle 全部未决句柄，防止旧用例异步微任务串台或永挂 */
+export function resetInitializationStateForTest(): void {
+  settleAllPendingSignals()
+  warmupEpoch += 1
+  laneBEpoch += 1
+  deferredStartupPromise = null
+  backgroundWarmupPromise = null
+  backgroundWarmupState = 'idle'
+  laneAFailedSteps = []
+  laneBFailedSteps = []
+  rebuildInFlightCount = 0
+  laneAInFlight = false
+  laneBInFlight = false
+  laneBInterruptedByRebuild = false
+  aiSkillApiHooksRegistered = false
+  tierReadySignal = null
+  queueReadySignal = null
+  localStackReadySignal = null
+  setInitializationPhaseStarted(false)
+  resetServiceHealthChecksForTest()
+}
+
+/**
+ * Phase 2 Lane A（联网、权益与授权泳道）：
+ * 严格按序执行 userTierService.initialize → checkLicenseStatus(true) → cloudAnalysisService.initialize(15s) → hardwareDetection。
+ */
+async function runLaneA(epoch: number): Promise<void> {
+  const myTierSignal = tierReadySignal
+  const shouldAbort = (): boolean => {
+    if (epoch !== warmupEpoch) return true
+    if (isQuittingForRegionSwitch()) {
+      markWarmupAborted(epoch)
+      return true
+    }
+    return false
+  }
+
+  laneAInFlight = true
+  try {
+    // 1. userTierService.initialize()（保持第 1 步确保 onLicenseConfirmed 已绑定，无论成败均 resolve tierReady）
+    try {
+      if (shouldAbort()) return
+      await userTierService.initialize()
+    } catch (err) {
+      recordWarmupFailure(epoch, 'A', 'userTierService.initialize', err)
+    } finally {
+      myTierSignal?.resolve()
+    }
+
+  // 2. LicenseService.checkLicenseStatus(true)（前置到云端注册前，避免断网被 15s 云端超时拖累）
+  if (shouldAbort()) return
+  try {
+    const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
+    if (epoch === warmupEpoch) {
+      mark('license:online')
+    }
+    if (licenseResult.status === LicenseStatus.AUTHORIZED) {
+      await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
+      void initializeLlamaServer().catch(err => {
+        logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
+      })
+    }
+  } catch (err) {
+    recordWarmupFailure(epoch, 'A', 'licenseService.checkLicenseStatus', err)
+  }
+
+  // 3. 云端设备注册（仅在 !isGateSettled('cloudReady') 时执行，15s 超时保护）
+  if (shouldAbort()) return
+  if (!isGateSettled('cloudReady')) {
+    let cloudTimeoutTimer: ReturnType<typeof setTimeout> | null = null
+    try {
+      const machineId = SystemIdentityService.getInstance().getMachineId()
+      const supabaseClient = createSupabaseClient(
+        WORKSPACE_CONSTANTS.SUPABASE_URL,
+        WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
+        machineId
+      )
+      cloudAnalysisService.setSupabaseClient(supabaseClient)
+      cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
+      const timeoutErr = new Error('cloudAnalysisService.initialize timeout (15000ms)')
+      const cloudInitPromise = cloudAnalysisService.initialize()
+      // 防止超时后晚到的 reject 触发 unhandledRejection
+      void cloudInitPromise.catch(() => {})
+      await Promise.race([
+        cloudInitPromise,
+        new Promise<never>((_, reject) => {
+          cloudTimeoutTimer = setTimeout(() => reject(timeoutErr), 15_000)
+        })
+      ])
+      if (epoch === warmupEpoch) {
         mark('cloud:registered')
         settleGateOk('cloudReady')
-      } catch (err) {
+      }
+    } catch (err) {
+      if (epoch === warmupEpoch) {
         settleGateFailed('cloudReady', err)
-        logger.warn(LogCategory.MAIN, '[Deferred] 系统身份 Supabase 注册未完成 (可能离线):', err)
       }
-
-      try {
-        const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
-        mark('license:online')
-        if (licenseResult.status === LicenseStatus.AUTHORIZED) {
-          await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
-          void initializeLlamaServer().catch(err => {
-            logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
-          })
-        }
-      } catch (err) {
-        logger.warn(LogCategory.MAIN, '[Deferred] 后台授权校验异常:', err)
+      recordWarmupFailure(epoch, 'A', 'cloudAnalysisService.initialize', err)
+    } finally {
+      if (cloudTimeoutTimer !== null) {
+        clearTimeout(cloudTimeoutTimer)
       }
+    }
+  }
 
-      await ffmpegService.initialize().catch(err => {
-        logger.warn(LogCategory.MAIN, '[Deferred] FFmpeg 服务初始化异常:', err)
-      })
+  // 4. 非首次运行后台硬件探测
+  if (shouldAbort()) return
+  if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
+    try {
+      void initializeHardwareDetection(false)
+    } catch (err) {
+      recordWarmupFailure(epoch, 'A', 'initializeHardwareDetection', err)
+    }
+  }
+  } finally {
+    if (epoch === warmupEpoch) {
+      laneAInFlight = false
+    }
+  }
+}
 
-      if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
-        void initializeHardwareDetection(false)
-      }
+/**
+ * Phase 2 Lane B（本地重服务泳道，支持切语种重建后独立补跑）：
+ * 逐项 try/catch 故障隔离、绝不回滚 startupPhase、不等 Lane A 独立收口健康检查与 localStackReady。
+ */
+async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
+  const myQueueSignal = queueReadySignal
+  const myLocalStackSignal = localStackReadySignal
+  const shouldStop = (): 'stale' | 'quitting' | 'rebuild' | null => {
+    if (epoch !== warmupEpoch || myLaneBEpoch !== laneBEpoch) {
+      return 'stale'
+    }
+    if (isQuittingForRegionSwitch()) {
+      markWarmupAborted(epoch)
+      return 'quitting'
+    }
+    if (rebuildInFlightCount > 0) {
+      laneBInterruptedByRebuild = true
+      return 'rebuild'
+    }
+    return null
+  }
 
-      logger.debug(LogCategory.MAIN, '进入初始化阶段，开始完整服务初始化...')
-      logger.debug(LogCategory.MAIN, '正在初始化统一AI服务...')
+  laneBInFlight = true
+  laneBInterruptedByRebuild = false
+  try {
+    // 1. FFmpeg 服务初始化
+    if (shouldStop()) return
+    try {
+      await ffmpegService.initialize()
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'ffmpegService.initialize', err)
+    }
 
-      // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
+    // 2. 外部 AI 引擎桥接、模型迁移与 LlamaIndexAIService.initialize()
+    if (shouldStop()) return
+    // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
+    try {
+      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'engineBridgeService.bindHibernation', err)
+    }
+
+    if (shouldStop()) return
+    const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+    if (isExternalEngineDisabledMode(fullInitMode)) {
+      markEngineSkippedIfUnset()
+      logger.debug(LogCategory.MAIN, `当前为 ${fullInitMode} 模式，跳过本地 AI 引擎初始化`)
+    } else if (shouldSkipAIServiceInTest()) {
+      markEngineSkippedIfUnset()
+    } else {
       try {
         const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-        moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-      } catch {}
-
-      const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-
-      if (isExternalEngineDisabledMode(fullInitMode)) {
-        markEngineSkippedIfUnset()
-        logger.debug(LogCategory.MAIN, `当前为 ${fullInitMode} 模式，跳过本地 AI 引擎初始化`)
-      } else {
-        logger.debug(LogCategory.MAIN, '本地模式：启动阶段自适应拉起 Tier 2 引擎模型推理服务')
-        // 启动阶段在初始化 AI 服务前，确保外部 Tier 2 引擎与模型推理服务就绪（避免 waitForModelReady 超时）
-        if (shouldSkipAIServiceInTest()) {
+        const targetMode = analysisQueueService.determineIntentMode()
+        if (!targetMode) {
           markEngineSkippedIfUnset()
+          logger.debug(
+            LogCategory.MAIN,
+            '[EngineBridge] 启动阶段判定当前无需拉起引擎模型（分析模式为标准分析且无高维修正需求）'
+          )
         } else {
-          try {
-            const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-            const targetMode = analysisQueueService.determineIntentMode()
-            if (!targetMode) {
-              markEngineSkippedIfUnset()
-              logger.debug(
+          // 执行前二次核对 AI_SERVICE_MODE，若窗口内已切禁用/云端则跳过拉起
+          const modeBeforeLaunch =
+            ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+          if (isExternalEngineDisabledMode(modeBeforeLaunch)) {
+            markEngineSkippedIfUnset()
+            logger.debug(
+              LogCategory.MAIN,
+              `[EngineBridge] 拉起前检测到模式已切为 ${modeBeforeLaunch}，跳过拉起`
+            )
+          } else {
+            logger.debug(
+              LogCategory.MAIN,
+              `[EngineBridge] 启动阶段自适应拉起 Tier 2 引擎模型，目标意图: ${targetMode}`
+            )
+            const res = await engineBridgeService.ensureMode(targetMode)
+            // 返回后二次核对 AI_SERVICE_MODE 与切区退出态，若窗口内已切禁用/云端或切区退出则补调 shutdown()
+            const modeAfterLaunch =
+              ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+            if (isExternalEngineDisabledMode(modeAfterLaunch) || isQuittingForRegionSwitch()) {
+              logger.info(
                 LogCategory.MAIN,
-                '[EngineBridge] 启动阶段判定当前无需拉起引擎模型（分析模式为标准分析且无高维修正需求）'
+                `[EngineBridge] 拉起返回后检测到模式已切为 ${modeAfterLaunch} 或正在切区退出，补调 shutdown()`
               )
+              await engineBridgeService.shutdown().catch(shutdownErr => {
+                logger.warn(LogCategory.MAIN, '[EngineBridge] 补调 shutdown 失败:', shutdownErr)
+              })
             } else {
-              logger.debug(
-                LogCategory.MAIN,
-                `[EngineBridge] 启动阶段自适应拉起 Tier 2 引擎模型，目标意图: ${targetMode}`
-              )
-              const res = await engineBridgeService.ensureMode(targetMode)
               mark(res.ok ? 'engine:ready' : 'engine:failed')
               if (res.ok) {
                 logger.debug(
@@ -756,268 +1052,250 @@ export async function initializeFullServices(): Promise<void> {
                 logger.warn(LogCategory.MAIN, `[EngineBridge] 引擎模型服务拉起告警: ${res.error}`)
               }
             }
-          } catch (err) {
-            mark('engine:failed')
-            logger.warn(LogCategory.MAIN, '[EngineBridge] 启动阶段拉起引擎模型服务失败:', err)
           }
         }
+      } catch (err) {
+        mark('engine:failed')
+        recordWarmupFailure(epoch, 'B', 'engineBridgeService.ensureMode', err)
       }
+    }
 
-      // PRD-0044：MODEL_STORAGE_PATH 配置键删除；内置元数据底座迁移按默认底座目录（userData/models）静默执行
-      // （迁移进度 IPC 已随「内置模型迁移链」清退，服务仅做文件迁移并写日志）
+    if (shouldStop()) return
+    // PRD-0044：MODEL_STORAGE_PATH 配置键删除；内置元数据底座迁移按默认底座目录（userData/models）静默执行
+    try {
       const modelStoragePath = unifiedModelManager.getModelBaseDir()
+      await modelMigrationService.migrateModels(modelStoragePath)
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'modelMigrationService.migrateModels', err)
+    }
+
+    if (shouldStop()) return
+    if (globalLlamaIndexService) {
       try {
-        await modelMigrationService.migrateModels(modelStoragePath)
-      } catch (err) {
-        logger.error(LogCategory.MAIN, '内置模型后台静默迁移失败:', err)
-      }
-
-      // Inject ModelManager into multiModalModelService
-      multiModalModelService.setModelManager(unifiedModelManager)
-
-      if (!globalLlamaIndexService) {
-        const service = LlamaIndexAIService.getInstance(
-          ConfigOrchestrator.getInstance(),
-          llamaServerService,
-          ConfigOrchestrator.getInstance()
-        )
-
-        if (!service) {
-          logger.error(LogCategory.MAIN, '无法获取 LlamaIndexAIService 实例')
-          throw new Error('无法获取 LlamaIndexAIService 实例')
-        }
-
-        setGlobalLlamaIndexService(service)
-      }
-
-      if (globalLlamaIndexService) {
-        ensureLlamaIndexServiceBound(globalLlamaIndexService)
-      }
-
-      if (globalLlamaIndexService) {
-        try {
-          if (!globalLlamaIndexService.isInitialized()) {
-            // 单元/集成测试环境下跳过 AI 服务初始化（使用 mock 数据），E2E 端到端测试不跳过真实 AI 初始化
-            if (shouldSkipAIServiceInTest()) {
-              logger.debug(LogCategory.MAIN, '[Test] 集成测试环境跳过 AI 服务初始化')
-            } else {
-              await globalLlamaIndexService.initialize()
-            }
-          }
-          logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
-        } catch (error) {
-          const errCode = (error as any)?.code
-          let targetError = ErrorNormalizer.normalize(
-            error,
-            AIErrorType.SERVER_START_FAILED,
-            'main:initializeFullServices'
-          )
-          const isNoEngineOrDegraded =
-            errCode === 'no_engine_installed' ||
-            errCode === 'no_model_installed' ||
-            targetError.code === AIErrorType.ENGINE_NOT_FOUND ||
-            targetError.code === AIErrorType.MODEL_NOT_FOUND
-
-          if (isNoEngineOrDegraded) {
-            logger.info(
-              LogCategory.MAIN,
-              `[initialization] 本地生成式引擎或模型尚未安装 (${targetError.code || errCode})，系统转由基础 AI 引擎全程保底，不广播错误弹窗`
-            )
+        if (!globalLlamaIndexService.isInitialized()) {
+          if (shouldSkipAIServiceInTest()) {
+            logger.debug(LogCategory.MAIN, '[Test] 集成测试环境跳过 AI 服务初始化')
           } else {
-            logger.error(LogCategory.MAIN, '统一AI服务初始化失败，等待用户手动重试:', error)
-            try {
-              const service = LlamaIndexAIService.getInstance() as any
+            await globalLlamaIndexService.initialize()
+          }
+        }
+        logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
+      } catch (error) {
+        const errCode = (error as any)?.code
+        let targetError = ErrorNormalizer.normalize(
+          error,
+          AIErrorType.SERVER_START_FAILED,
+          'main:initializeFullServices'
+        )
+        const isNoEngineOrDegraded =
+          errCode === 'no_engine_installed' ||
+          errCode === 'no_model_installed' ||
+          targetError.code === AIErrorType.ENGINE_NOT_FOUND ||
+          targetError.code === AIErrorType.MODEL_NOT_FOUND
 
-              if (service && service.lastInitError) {
-                const priorityMap: Record<string, number> = {
-                  GPU_DRIVER_OUTDATED: 1,
-                  INSUFFICIENT_VRAM: 1,
-                  MODEL_OUT_OF_MEMORY: 1,
-                  INSUFFICIENT_MEMORY: 2,
-                  GPU_NOT_AVAILABLE: 2,
-                  MODEL_LOAD_FAILED: 3,
-                  MODEL_NOT_FOUND: 3,
-                  MODEL_CORRUPTED: 3,
-                  FREQUENT_CRASH: 3,
-                  SERVER_START_FAILED: 4,
-                  SERVICE_SWITCH_FAILED: 4,
-                  MODEL_SWITCH_FAILED: 4,
-                  CONFIG_INVALID: 5,
-                  CONNECTION_FAILED: 5,
-                  NETWORK_ERROR: 5,
-                  SERVER_CRASHED: 5
-                }
-                const existingPriority = priorityMap[service.lastInitError.code || ''] ?? 99
-                const incomingPriority = priorityMap[targetError.code || ''] ?? 99
-                if (existingPriority < incomingPriority) {
-                  targetError = service.lastInitError
-                }
+        if (isNoEngineOrDegraded) {
+          logger.info(
+            LogCategory.MAIN,
+            `[initialization] 本地生成式引擎或模型尚未安装 (${targetError.code || errCode})，系统转由基础 AI 引擎全程保底，不广播错误弹窗`
+          )
+        } else {
+          recordWarmupFailure(epoch, 'B', 'llamaIndexAIService.initialize', error)
+          try {
+            const service = LlamaIndexAIService.getInstance() as any
+
+            if (service && service.lastInitError) {
+              const priorityMap: Record<string, number> = {
+                GPU_DRIVER_OUTDATED: 1,
+                INSUFFICIENT_VRAM: 1,
+                MODEL_OUT_OF_MEMORY: 1,
+                INSUFFICIENT_MEMORY: 2,
+                GPU_NOT_AVAILABLE: 2,
+                MODEL_LOAD_FAILED: 3,
+                MODEL_NOT_FOUND: 3,
+                MODEL_CORRUPTED: 3,
+                FREQUENT_CRASH: 3,
+                SERVER_START_FAILED: 4,
+                SERVICE_SWITCH_FAILED: 4,
+                MODEL_SWITCH_FAILED: 4,
+                CONFIG_INVALID: 5,
+                CONNECTION_FAILED: 5,
+                NETWORK_ERROR: 5,
+                SERVER_CRASHED: 5
               }
-
-              BrowserWindow.getAllWindows().forEach(win => {
-                if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
-                  win.webContents.send('ai-service:error', targetError)
-                }
-              })
-            } catch (normalizeError) {
-              logger.error(LogCategory.MAIN, '规范化或广播AI初始化错误失败:', normalizeError)
+              const existingPriority = priorityMap[service.lastInitError.code || ''] ?? 99
+              const incomingPriority = priorityMap[targetError.code || ''] ?? 99
+              if (existingPriority < incomingPriority) {
+                targetError = service.lastInitError
+              }
             }
-          }
-        } finally {
-          // 保证无论 AI 引擎是否就绪，工作区目录上下文服务 100% 成功注入
-          if (databaseService.db && !directoryContextService) {
-            setDirectoryContextService(new DirectoryContextService(globalLlamaIndexService))
-            logger.debug(LogCategory.MAIN, '目录上下文服务已初始化')
-          }
-        }
-      }
 
-      // 启动时序铁律 (§3.1): 先执行 DB 绑定同步对账、冷启动回收自愈与 200ms 域 B 快路径校验，再拉起 Omni
-      try {
-        const { modularResourceService } =
-          await import('../runtime-services/system/modular-resource-service')
-        modularResourceService.reconcileBuiltinModuleBindingsSync()
-        await modularResourceService.reconcileOnStartup()
-        const fastReadyResult = await modularResourceService.runFastReadyBarrier(200)
-        logger.info(
-          LogCategory.MAIN,
-          `[ModularResource] 启动期绑定对账与快路径校验完成 (root=${fastReadyResult.rootStatus}, timedOut=${fastReadyResult.timedOut})`
-        )
-      } catch (modInitErr) {
-        logger.error(
-          LogCategory.MAIN,
-          '[ModularResource] 启动期数据库或插件对账发生致命异常，中止 Omni 拉起:',
-          modInitErr
-        )
-        throw modInitErr
-      }
-
-      // 初始化常驻微服务 (Omni 原生微服务) —— 必须在对账与快路径校验之后启动
-      const { omniService } = await import('../runtime-services/system/omni-service')
-      await omniService.start().catch(err => {
-        logger.error(LogCategory.MAIN, '[OmniService] 原生微服务启动失败:', err)
-      })
-      mark('omni:ready')
-      // 延迟绑定 ConfigDbManager Push/Pull 双通道自愈（不阻塞启动关键路径）
-      void registerConfigDbTaxonomySelfHeal()
-
-      logger.debug(LogCategory.MAIN, '正在初始化核心引擎...')
-      try {
-        const adapters = await createCoreEngineAdapters()
-        const resourcesPath = ResourceLocator.getBaseResourceDir()
-
-        const rendererConfig = ConfigOrchestrator.getInstance().getConfig()
-        const defaultLanguage = (rendererConfig.language ||
-          ConfigOrchestrator.getInstance().getValue<LanguageCode>('DEFAULT_LANGUAGE') ||
-          'zh-CN') as LanguageCode
-        const queueConcurrency =
-          ConfigOrchestrator.getInstance().getValue<number>('QUEUE_MAX_CONCURRENCY') ?? 3
-        const queueBatchSize =
-          ConfigOrchestrator.getInstance().getValue<number>('QUEUE_BATCH_SIZE') ?? 10
-        const aiTemperature =
-          ConfigOrchestrator.getInstance().getValue<number>('MODEL_TEMPERATURE') ?? 0.2
-        const aiMaxTokens =
-          ConfigOrchestrator.getInstance().getValue<number>('MODEL_MAX_TOKENS') ?? 2048
-        const aiTimeout =
-          ConfigOrchestrator.getInstance().getValue<number>('AI_REQUEST_TIMEOUT') ?? 300000
-        const errorMaxRetries =
-          ConfigOrchestrator.getInstance().getValue<number>('ERROR_MAX_RETRIES') ?? 3
-        const errorRetryDelay =
-          ConfigOrchestrator.getInstance().getValue<number>('ERROR_RETRY_DELAY') ?? 1000
-
-        const engine = createCoreEngine(adapters, {
-          language: defaultLanguage,
-          resourcesPath,
-          errorRecovery: {
-            maxRetries: errorMaxRetries,
-            retryDelay: errorRetryDelay,
-            fileProcessingTimeout: aiTimeout,
-            aiRequestTimeout: aiTimeout,
-            unitRecognitionTimeout: 5000
-          },
-          queue: {
-            maxConcurrency: queueConcurrency,
-            batchSize: queueBatchSize,
-            enableAutoRetry: true
-          },
-          ai: {
-            temperature: aiTemperature,
-            maxTokens: aiMaxTokens,
-            timeout: aiTimeout,
-            enableMultimodal: true
-          }
-        })
-        setCoreEngine(engine)
-
-        if (coreEngine) {
-          await coreEngine.initialize()
-          coreEngine.on('event', (event: unknown) => {
-            const allWindows = BrowserWindow.getAllWindows()
-            allWindows.forEach(win => {
-              win.webContents.send('core-engine-event', event)
+            BrowserWindow.getAllWindows().forEach(win => {
+              if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+                win.webContents.send('ai-service:error', targetError)
+              }
             })
+          } catch (normalizeError) {
+            logger.error(LogCategory.MAIN, '规范化或广播AI初始化错误失败:', normalizeError)
+          }
+        }
+      } finally {
+        if (databaseService.db && !directoryContextService) {
+          setDirectoryContextService(new DirectoryContextService(globalLlamaIndexService))
+          logger.debug(LogCategory.MAIN, '目录上下文服务已初始化')
+        }
+      }
+    }
+
+    // 3. Omni 原生微服务启动、CoreEngine、分析队列与文件监听
+    if (shouldStop()) return
+    try {
+      const { omniService: omniRuntime } = await import('../runtime-services/system/omni-service')
+      await omniRuntime.start()
+      if (epoch === warmupEpoch) {
+        mark('omni:ready')
+      }
+      // 切区退出二次检查：若 start() 返回时已进入切区退出则立即 stop() 防僵尸子进程
+      if (isQuittingForRegionSwitch()) {
+        markWarmupAborted(epoch)
+        await omniRuntime.stop().catch(() => {})
+        return
+      }
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'omniService.start', err)
+    }
+
+    if (shouldStop()) return
+    // 延迟绑定 ConfigDbManager Push/Pull 双通道自愈（不阻塞启动关键路径）
+    void registerConfigDbTaxonomySelfHeal().catch(err => {
+      recordWarmupFailure(epoch, 'B', 'registerConfigDbTaxonomySelfHeal', err)
+    })
+
+    if (shouldStop()) return
+    logger.debug(LogCategory.MAIN, '正在初始化核心引擎...')
+    try {
+      const adapters = await createCoreEngineAdapters()
+      const resourcesPath = ResourceLocator.getBaseResourceDir()
+
+      const rendererConfig = ConfigOrchestrator.getInstance().getConfig()
+      const defaultLanguage = (rendererConfig.language ||
+        ConfigOrchestrator.getInstance().getValue<LanguageCode>('DEFAULT_LANGUAGE') ||
+        'zh-CN') as LanguageCode
+      const queueConcurrency =
+        ConfigOrchestrator.getInstance().getValue<number>('QUEUE_MAX_CONCURRENCY') ?? 3
+      const queueBatchSize =
+        ConfigOrchestrator.getInstance().getValue<number>('QUEUE_BATCH_SIZE') ?? 10
+      const aiTemperature =
+        ConfigOrchestrator.getInstance().getValue<number>('MODEL_TEMPERATURE') ?? 0.2
+      const aiMaxTokens =
+        ConfigOrchestrator.getInstance().getValue<number>('MODEL_MAX_TOKENS') ?? 2048
+      const aiTimeout =
+        ConfigOrchestrator.getInstance().getValue<number>('AI_REQUEST_TIMEOUT') ?? 300000
+      const errorMaxRetries =
+        ConfigOrchestrator.getInstance().getValue<number>('ERROR_MAX_RETRIES') ?? 3
+      const errorRetryDelay =
+        ConfigOrchestrator.getInstance().getValue<number>('ERROR_RETRY_DELAY') ?? 1000
+
+      const engine = createCoreEngine(adapters, {
+        language: defaultLanguage,
+        resourcesPath,
+        errorRecovery: {
+          maxRetries: errorMaxRetries,
+          retryDelay: errorRetryDelay,
+          fileProcessingTimeout: aiTimeout,
+          aiRequestTimeout: aiTimeout,
+          unitRecognitionTimeout: 5000
+        },
+        queue: {
+          maxConcurrency: queueConcurrency,
+          batchSize: queueBatchSize,
+          enableAutoRetry: true
+        },
+        ai: {
+          temperature: aiTemperature,
+          maxTokens: aiMaxTokens,
+          timeout: aiTimeout,
+          enableMultimodal: true
+        }
+      })
+      setCoreEngine(engine)
+
+      if (coreEngine) {
+        await coreEngine.initialize()
+        coreEngine.on('event', (event: unknown) => {
+          const allWindows = BrowserWindow.getAllWindows()
+          allWindows.forEach(win => {
+            if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+              win.webContents.send('core-engine-event', event)
+            }
           })
-        }
-
-        logger.info(LogCategory.MAIN, '核心引擎初始化成功')
-      } catch (error) {
-        logger.error(LogCategory.MAIN, '核心引擎初始化失败:', error)
+        })
       }
 
-      logger.debug(LogCategory.MAIN, '正在初始化文件监听服务...')
-      try {
-        await fileWatcherService.initialize()
-        logger.debug(LogCategory.MAIN, '文件监听服务初始化成功')
-      } catch (error) {
-        logger.error(LogCategory.MAIN, '文件监听服务初始化失败:', error)
+      logger.info(LogCategory.MAIN, '核心引擎初始化成功')
+    } catch (error) {
+      recordWarmupFailure(epoch, 'B', 'coreEngine.initialize', error)
+    }
+
+    // 严格先初始化分析队列，再初始化文件监听服务（Spec §2.1 / AC-3）
+    if (shouldStop()) return
+    logger.debug(LogCategory.MAIN, '正在初始化分析队列服务...')
+    try {
+      await analysisQueueService.initialize()
+      logger.debug(LogCategory.MAIN, '分析队列服务初始化成功')
+    } catch (error) {
+      recordWarmupFailure(epoch, 'B', 'analysisQueueService.initialize', error)
+    } finally {
+      myQueueSignal?.resolve()
+    }
+
+    if (shouldStop()) return
+    logger.debug(LogCategory.MAIN, '正在初始化文件监听服务...')
+    try {
+      await fileWatcherService.initialize()
+      logger.debug(LogCategory.MAIN, '文件监听服务初始化成功')
+    } catch (error) {
+      recordWarmupFailure(epoch, 'B', 'fileWatcherService.initialize', error)
+    }
+
+    if (shouldStop()) return
+    // 应用启动时，等待 Lane A tierReady（5s 超时）后，若用户是 Pro/VIP 会员，自动唤醒待续作长视频 (ISS-66)
+    await waitForTierReady(5_000)
+    if (shouldStop()) return
+    try {
+      const tierData = userTierService.getCachedData()
+      if (tierData?.tier && tierData.tier !== UserTier.FREE) {
+        await analysisQueueService.requeueIncompleteVideos()
       }
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'analysisQueueService.requeueIncompleteVideos', err)
+    }
 
-      logger.debug(LogCategory.MAIN, '正在初始化分析队列服务...')
-      try {
-        await analysisQueueService.initialize()
-        logger.debug(LogCategory.MAIN, '分析队列服务初始化成功')
-      } catch (error) {
-        logger.error(LogCategory.MAIN, '[analysis-queue] 分析队列服务初始化失败:', error)
+    if (shouldStop()) return
+    // 队列初始化完成后，若存在待办任务且处于可用模式，自动启动分析队列循环
+    try {
+      const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+      if (mode !== 'disabled' && analysisQueueService.hasPendingItems()) {
+        logger.info(LogCategory.MAIN, '[analysis-queue] 检测到待办任务，自动启动分析队列循环')
+        void analysisQueueService.start()
       }
+    } catch (err) {
+      recordWarmupFailure(epoch, 'B', 'analysisQueueService.autoStart', err)
+    }
 
-      // 应用启动时，若用户是 Pro/VIP 会员，自动唤醒待续作长视频 (ISS-66)
-      try {
-        const tierData = userTierService.getCachedData()
-        if (tierData?.tier && tierData.tier !== UserTier.FREE) {
-          analysisQueueService.requeueIncompleteVideos().catch(err => {
-            logger.warn(
-              LogCategory.ANALYSIS_QUEUE,
-              '[analysis-queue] 启动时唤醒待续作长视频失败:',
-              err
-            )
-          })
-        }
-      } catch {}
+    // 4. 启动 AI Skill API 协调器（配进程级幂等钩子守卫 + 初始化后重读配置消除窗口丢失）
+    if (shouldStop()) return
+    const orchestrator = ConfigOrchestrator.getInstance()
+    try {
+      const { aiSkillApiReconciler } =
+        await import('../runtime-services/system/ai-skill-reconciler')
+      const { aiSkillApiService } = await import('../runtime-services/ai-skill-api-service')
+      const initialEnabled = Boolean(
+        orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false
+      )
+      await aiSkillApiReconciler.initialize(initialEnabled)
 
-      // 队列初始化完成后，若存在待办任务且处于可用模式，自动启动分析队列循环
-      try {
-        const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-        if (mode !== 'disabled' && analysisQueueService.hasPendingItems()) {
-          logger.info(LogCategory.MAIN, '[analysis-queue] 检测到待办任务，自动启动分析队列循环')
-          void analysisQueueService.start()
-        }
-      } catch (err) {
-        logger.warn(LogCategory.MAIN, '[analysis-queue] 自动启动分析队列失败:', err)
-      }
-
-      registerServiceHealthChecks()
-      const orchestrator = ConfigOrchestrator.getInstance()
-
-      // 启动 AI Skill API 协调器 (由全局配置 ENABLE_AI_SKILL_API 与设置页驱动)
-      try {
-        const { aiSkillApiReconciler } =
-          await import('../runtime-services/system/ai-skill-reconciler')
-        const { aiSkillApiService } = await import('../runtime-services/ai-skill-api-service')
-        const initialEnabled = Boolean(
-          orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false
-        )
-        await aiSkillApiReconciler.initialize(initialEnabled)
-
+      if (!aiSkillApiHooksRegistered) {
+        aiSkillApiHooksRegistered = true
         orchestrator.onValueChange<boolean>('ENABLE_AI_SKILL_API', enabled => {
           aiSkillApiReconciler.setDesired(Boolean(enabled)).catch(err => {
             logger.warn(LogCategory.SYSTEM, '[AISkillApiReconciler] setDesired 失败:', err)
@@ -1040,14 +1318,278 @@ export async function initializeFullServices(): Promise<void> {
             aiSkillApiService.syncCleanupOnExit()
           } catch {}
         })
-      } catch (skillErr) {
-        logger.warn(LogCategory.SYSTEM, '[AISkillApiReconciler] 初始化启动失败:', skillErr)
       }
 
-      logger.info(LogCategory.MAIN, '初始化阶段完成，所有服务已初始化')
-      logger.debug(LogCategory.MAIN, '开始同步云端配置...')
+      const latestEnabled = Boolean(
+        orchestrator.getValue<boolean>('ENABLE_AI_SKILL_API') ?? false
+      )
+      if (latestEnabled !== initialEnabled) {
+        await aiSkillApiReconciler.setDesired(latestEnabled)
+      }
+    } catch (skillErr) {
+      recordWarmupFailure(epoch, 'B', 'aiSkillApiReconciler.initialize', skillErr)
+    }
 
-      // 挂载自动更新服务 (支持双轨寻路与探针快速故障转移，与最小阶段共享单飞锁)
+    if (shouldStop()) return
+    // ST-P1-8：将更新缓存清理与差分基线播种延后至 SchedulerService.runWhenIdle，不阻塞启动关键路径；
+    // 商店托管分发（MSIX / Flatpak）跳过 updaterCacheDir 清理与 seedBaselineInstaller。
+    const updatePolicy = getDistributionUpdatePolicy()
+    if (updatePolicy.managedByStore) {
+      logger.info(
+        LogCategory.MAIN,
+        `[BaselineSeeder] 商店托管分发 (${updatePolicy.channel})，跳过更新缓存清理与差分基线播种`
+      )
+    } else {
+      void import('@pro/perf/scheduler')
+        .then(({ getSchedulerService }) => {
+          getSchedulerService().runWhenIdle(
+            'initialization:updater-cleanup-and-baseline-seed',
+            async () => {
+              try {
+                const { computeUpdaterCacheDir, seedBaselineInstaller } =
+                  await import('../runtime-services/system/installer-baseline-seeder')
+                const localAppData =
+                  process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
+                const updaterCacheDir = computeUpdaterCacheDir(localAppData)
+
+                if (
+                  await fs.promises.access(updaterCacheDir).then(
+                    () => true,
+                    () => false
+                  )
+                ) {
+                  const files = await fs.promises.readdir(updaterCacheDir)
+                  for (const f of files) {
+                    const isTemp =
+                      (f.startsWith('temp-') || f.endsWith('.tmp')) &&
+                      f !== 'installer.exe' &&
+                      f !== 'pending'
+                    if (isTemp) {
+                      try {
+                        await fs.promises.unlink(path.join(updaterCacheDir, f))
+                      } catch (unlinkErr: any) {
+                        logger.warn(
+                          LogCategory.MAIN,
+                          '[Initialization] 清理更新临时文件失败:',
+                          unlinkErr?.message
+                        )
+                      }
+                    }
+                  }
+                }
+
+                if (app.isPackaged) {
+                  await seedBaselineInstaller({
+                    currentVersion: app.getVersion(),
+                    localAppDataDir: localAppData,
+                    programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
+                    installDir: path.dirname(app.getPath('exe'))
+                  })
+                } else {
+                  logger.debug(
+                    LogCategory.MAIN,
+                    '[BaselineSeeder] 非打包开发环境，跳过差分基线播种'
+                  )
+                }
+              } catch (cleanupErr: any) {
+                logger.warn(
+                  LogCategory.MAIN,
+                  '[Initialization] 空闲期更新缓存清理/基线播种失败:',
+                  cleanupErr?.message
+                )
+              }
+            },
+            { priority: 'normal' }
+          )
+        })
+        .catch(err => {
+          logger.warn(LogCategory.MAIN, '[Initialization] 调度空闲期基线播种失败:', err)
+        })
+    }
+
+    // 5. Lane B 独立收口（不等 Lane A）：非切区短路且未被取消时注册健康检查
+    if (!shouldStop()) {
+      registerServiceHealthChecks()
+    }
+  } finally {
+    if (epoch === warmupEpoch && myLaneBEpoch === laneBEpoch) {
+      laneBInFlight = false
+    }
+    myQueueSignal?.resolve()
+    myLocalStackSignal?.resolve()
+  }
+}
+
+/**
+ * 切语种重建完成后仅补跑 Lane B（不重跑 Lane A、不重复打点 full:done、保留首轮 Lane A 失败记录）。
+ */
+export function resumeLocalStackWarmup(): Promise<void> {
+  if (isQuittingForRegionSwitch() || rebuildInFlightCount > 0) {
+    return Promise.resolve()
+  }
+  const epoch = warmupEpoch
+  // 先结算上一代未决的本地栈句柄，防止旧等待方永挂
+  queueReadySignal?.resolve()
+  localStackReadySignal?.resolve()
+
+  const myLaneBEpoch = ++laneBEpoch
+  laneBFailedSteps = []
+  queueReadySignal = createSignalHandle()
+  localStackReadySignal = createSignalHandle()
+  const myQueueSignal = queueReadySignal
+  const myLocalStackSignal = localStackReadySignal
+  backgroundWarmupState = 'running'
+
+  const resumeRun = (async () => {
+    try {
+      await runLaneB(epoch, myLaneBEpoch)
+      if (
+        epoch === warmupEpoch &&
+        myLaneBEpoch === laneBEpoch &&
+        !laneAInFlight &&
+        backgroundWarmupState !== 'aborted' &&
+        !isQuittingForRegionSwitch() &&
+        rebuildInFlightCount === 0
+      ) {
+        backgroundWarmupState = 'completed'
+      }
+    } finally {
+      myQueueSignal.resolve()
+      myLocalStackSignal.resolve()
+    }
+  })()
+
+  backgroundWarmupPromise = resumeRun
+  return resumeRun
+}
+
+/**
+ * Phase 2 后台双泳道预热单飞编排器（Spec §2.1 / §3.2）。
+ * 绝不回滚 startupPhase 为 'degraded'，绝不触发 unhandledRejection。
+ */
+function runBackgroundWarmup(epoch: number): Promise<void> {
+  if (backgroundWarmupPromise) {
+    return backgroundWarmupPromise
+  }
+
+  const myLaneBEpoch = ++laneBEpoch
+  const myTierSignal = tierReadySignal
+  const myQueueSignal = queueReadySignal
+  const myLocalStackSignal = localStackReadySignal
+
+  const warmupRun = (async () => {
+    try {
+      await Promise.allSettled([runLaneA(epoch), runLaneB(epoch, myLaneBEpoch)])
+      if (
+        epoch === warmupEpoch &&
+        !laneBInFlight &&
+        backgroundWarmupState !== 'aborted' &&
+        !isQuittingForRegionSwitch() &&
+        rebuildInFlightCount === 0
+      ) {
+        backgroundWarmupState = 'completed'
+      }
+      logger.info(LogCategory.MAIN, '后台重服务预热链收口完成')
+    } finally {
+      myTierSignal?.resolve()
+      myQueueSignal?.resolve()
+      myLocalStackSignal?.resolve()
+      if (epoch === warmupEpoch) {
+        if (isStartupGatesInitialized() && !isGateSettled('cloudReady')) {
+          settleGateFailed(
+            'cloudReady',
+            new Error('background warmup exited without settling cloudReady')
+          )
+        }
+        mark('full:done')
+      }
+    }
+  })()
+
+  backgroundWarmupPromise = warmupRun
+  return warmupRun
+}
+
+/**
+ * 延后启动链唯一编排器（两阶段解耦：Phase 1 核心壳就绪链 + Phase 2 后台双泳道预热链）：
+ * - 门控 `isDatabaseGateReady()` 严格置于 `setInitializationPhaseStarted(true)` 之前早退；
+ * - Phase 1 仅执行核心壳就绪所需的 4 项轻量/强依赖步骤（<1s），完成后立即同步建句柄、置 `startupPhase='ready'`
+ *   并广播，随后异步派发 Phase 2 后台预热；
+ * - 仅 Phase 1 致命异常（插件对账或 LlamaIndexAIService.getInstance 失败）回退为 `'degraded'` 并清空单飞锁，
+ *   绝不启动 Phase 2。
+ */
+export async function initializeFullServices(): Promise<void> {
+  if (!isDatabaseGateReady()) {
+    logger.debug(
+      LogCategory.MAIN,
+      '[Initialization] 数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，延后 initializeFullServices'
+    )
+    return
+  }
+  if (deferredStartupPromise) {
+    return deferredStartupPromise
+  }
+  if (initializationPhaseStarted) {
+    logger.warn(LogCategory.MAIN, '完整初始化已启动，忽略重复调用')
+    return
+  }
+  setInitializationPhaseStarted(true)
+  setDeferredStartupPhase('running')
+
+  deferredStartupPromise = (async () => {
+    try {
+      // Phase 1.1（非致命）：数据库轻量运行态绑定（startWatchers=false，不含多目录监听与 userTierService）
+      await startDatabaseRuntimeWatchers({ startWatchers: false }).catch(err => {
+        logger.warn(LogCategory.MAIN, '[Deferred] 数据库后台监听器启动异常:', err)
+      })
+
+      // Phase 1.2（致命）：DB 绑定同步对账、唯一一次冷启动回收自愈与 200ms 域 B 快路径校验（严格早于 Phase 2 Omni 启动）
+      try {
+        const { modularResourceService } =
+          await import('../runtime-services/system/modular-resource-service')
+        modularResourceService.reconcileBuiltinModuleBindingsSync()
+        await modularResourceService.reconcileOnStartup()
+        const fastReadyResult = await modularResourceService.runFastReadyBarrier(200)
+        logger.info(
+          LogCategory.MAIN,
+          `[ModularResource] 启动期绑定对账与快路径校验完成 (root=${fastReadyResult.rootStatus}, timedOut=${fastReadyResult.timedOut})`
+        )
+      } catch (modInitErr) {
+        logger.error(
+          LogCategory.MAIN,
+          '[ModularResource] 启动期数据库或插件对账发生致命异常，中止 Omni 拉起:',
+          modInitErr
+        )
+        throw modInitErr
+      }
+
+      // Phase 1.3（致命）：模型管理器与 LlamaIndexAIService 同步对象装配（不 await initialize()），确保 DirectoryContextService 零空指针
+      multiModalModelService.setModelManager(unifiedModelManager)
+
+      if (!globalLlamaIndexService) {
+        const service = LlamaIndexAIService.getInstance(
+          ConfigOrchestrator.getInstance(),
+          llamaServerService,
+          ConfigOrchestrator.getInstance()
+        )
+
+        if (!service) {
+          logger.error(LogCategory.MAIN, '无法获取 LlamaIndexAIService 实例')
+          throw new Error('无法获取 LlamaIndexAIService 实例')
+        }
+
+        setGlobalLlamaIndexService(service)
+      }
+
+      if (globalLlamaIndexService) {
+        ensureLlamaIndexServiceBound(globalLlamaIndexService)
+        if (databaseService.db && !directoryContextService) {
+          setDirectoryContextService(new DirectoryContextService(globalLlamaIndexService))
+          logger.debug(LogCategory.MAIN, '目录上下文服务已初始化')
+        }
+      }
+
+      // Phase 1.4（非致命）：轻量更新器挂载（保留 updatePolicy.managedByStore 守卫，不阻塞网络）
       const updatePolicy = getDistributionUpdatePolicy()
       try {
         const { autoUpdateService } = await import('../runtime-services/system/auto-update-service')
@@ -1057,85 +1599,28 @@ export async function initializeFullServices(): Promise<void> {
         }
         logger.debug(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化成功')
       } catch (updateErr: any) {
-        logger.warn(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化失败:', updateErr.message)
-      }
-
-      // ST-P1-8：将更新缓存清理与差分基线播种延后至 SchedulerService.runWhenIdle，不阻塞启动关键路径；
-      // 商店托管分发（MSIX / Flatpak）跳过 updaterCacheDir 清理与 seedBaselineInstaller。
-      if (updatePolicy.managedByStore) {
-        logger.info(
+        logger.warn(
           LogCategory.MAIN,
-          `[BaselineSeeder] 商店托管分发 (${updatePolicy.channel})，跳过更新缓存清理与差分基线播种`
+          '[AutoUpdate] 自动更新服务初始化失败:',
+          updateErr?.message ?? updateErr
         )
-      } else {
-        void import('@pro/perf/scheduler')
-          .then(({ getSchedulerService }) => {
-            getSchedulerService().runWhenIdle(
-              'initialization:updater-cleanup-and-baseline-seed',
-              async () => {
-                try {
-                  const { computeUpdaterCacheDir, seedBaselineInstaller } =
-                    await import('../runtime-services/system/installer-baseline-seeder')
-                  const localAppData =
-                    process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
-                  const updaterCacheDir = computeUpdaterCacheDir(localAppData)
-
-                  if (
-                    await fs.promises.access(updaterCacheDir).then(
-                      () => true,
-                      () => false
-                    )
-                  ) {
-                    const files = await fs.promises.readdir(updaterCacheDir)
-                    for (const f of files) {
-                      const isTemp =
-                        (f.startsWith('temp-') || f.endsWith('.tmp')) &&
-                        f !== 'installer.exe' &&
-                        f !== 'pending'
-                      if (isTemp) {
-                        try {
-                          await fs.promises.unlink(path.join(updaterCacheDir, f))
-                        } catch (unlinkErr: any) {
-                          logger.warn(
-                            LogCategory.MAIN,
-                            '[Initialization] 清理更新临时文件失败:',
-                            unlinkErr?.message
-                          )
-                        }
-                      }
-                    }
-                  }
-
-                  if (app.isPackaged) {
-                    await seedBaselineInstaller({
-                      currentVersion: app.getVersion(),
-                      localAppDataDir: localAppData,
-                      programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
-                      installDir: path.dirname(app.getPath('exe'))
-                    })
-                  } else {
-                    logger.debug(
-                      LogCategory.MAIN,
-                      '[BaselineSeeder] 非打包开发环境，跳过差分基线播种'
-                    )
-                  }
-                } catch (cleanupErr: any) {
-                  logger.warn(
-                    LogCategory.MAIN,
-                    '[Initialization] 空闲期更新缓存清理/基线播种失败:',
-                    cleanupErr?.message
-                  )
-                }
-              },
-              { priority: 'normal' }
-            )
-          })
-          .catch(err => {
-            logger.warn(LogCategory.MAIN, '[Initialization] 调度空闲期基线播种失败:', err)
-          })
       }
 
-      logger.info(LogCategory.MAIN, '完整服务初始化完成')
+      // Phase 1 收口：在置 'ready' 与广播前同步推进 epoch、置预热状态为 'running' 并建立三个就绪句柄（消除 'idle' 空隙）
+      settleAllPendingSignals()
+      warmupEpoch += 1
+      const currentEpoch = warmupEpoch
+      backgroundWarmupPromise = null
+      laneAInFlight = false
+      laneBInFlight = false
+      laneAFailedSteps = []
+      laneBFailedSteps = []
+      backgroundWarmupState = 'running'
+      tierReadySignal = createSignalHandle()
+      queueReadySignal = createSignalHandle()
+      localStackReadySignal = createSignalHandle()
+
+      logger.info(LogCategory.MAIN, '核心壳就绪链（Phase 1）完成，放行主界面并转入后台预热')
       setDeferredStartupPhase('ready')
       try {
         const { regionIpcController } = await import('./ipc-handlers/region')
@@ -1143,7 +1628,10 @@ export async function initializeFullServices(): Promise<void> {
       } catch (broadcastErr) {
         logger.warn(LogCategory.MAIN, '[Initialization] 广播 ready 区域状态失败:', broadcastErr)
       }
-      mark('full:done')
+      mark('shell:ready')
+
+      // 异步派发 Phase 2 后台双泳道预热，不阻塞主界面放行
+      void runBackgroundWarmup(currentEpoch)
     } catch (error) {
       deferredStartupPromise = null
       setInitializationPhaseStarted(false)
@@ -1153,6 +1641,9 @@ export async function initializeFullServices(): Promise<void> {
         regionIpcController.broadcastRegionState()
       } catch (broadcastErr) {
         logger.warn(LogCategory.MAIN, '[Initialization] 广播 degraded 区域状态失败:', broadcastErr)
+      }
+      if (isStartupGatesInitialized() && !isGateSettled('cloudReady')) {
+        settleGateFailed('cloudReady', error)
       }
       logger.error(LogCategory.MAIN, '服务初始化失败:', error)
       mark('full:done')

@@ -155,22 +155,21 @@ export async function initDatabaseCore(
 }
 
 /**
- * Deferred 链 1：数据库就绪后的后台监听器、对账与云端配置同步（ST-P0-2 / ST-P1-5 / J-11）。
- * 在 recoverPendingFsJournals 与 reloadDatabase 之后执行，切语言与向导首启共用本入口。
+ * Deferred 链 1（Phase 1 轻量项）：数据库就绪后的轻量上下文绑定、Tombstone 路径配置、工作区准入对账与云端同步订阅。
+ * 默认 startWatchers = false（冷启动文件监听与 userTierService.initialize 已移至 Phase 2）；
+ * 切语种等运行期重建入口按 fileWatcherService.isReady() 显式透传。
  */
-export async function startDatabaseRuntimeWatchers(): Promise<void> {
+export async function startDatabaseRuntimeWatchers(options?: {
+  startWatchers?: boolean
+}): Promise<void> {
   if (!databaseService.db) return
 
-  // J-11 第 2 步：在 journal 自愈与 reloadDatabase 之后串行启动文件监听
-  await fileWatcherService.startAllAutoWatchers().catch(err => {
-    logger.error(LogCategory.MAIN, '启动文件监听失败:', err)
-  })
-
-  setImmediate(() => {
-    void workspaceAdmissionService.reconcileAllWorkspacesOnStartup().catch(err => {
-      logger.warn(LogCategory.MAIN, '启动期工作区准入对账自愈异常:', err)
+  if (options?.startWatchers === true) {
+    // 切语种等运行期重建入口在文件监听服务已就绪时恢复自动监听
+    await fileWatcherService.startAllAutoWatchers().catch(err => {
+      logger.warn(LogCategory.MAIN, '启动文件监听失败:', err)
     })
-  })
+  }
 
   try {
     const { workspaceRuntimeContextService } =
@@ -188,42 +187,42 @@ export async function startDatabaseRuntimeWatchers(): Promise<void> {
   try {
     const { tombstoneGCService } =
       await import('../../runtime-services/modular-resource/tombstone-gc')
-    const { modularResourceService } =
-      await import('../../runtime-services/system/modular-resource-service')
     const persistenceFile = path.join(
       app.getPath('userData'),
       'modules',
       '_pending_tombstones.json'
     )
     tombstoneGCService.setPersistenceFile(persistenceFile)
-    setImmediate(() => {
-      modularResourceService.reconcileOnStartup().catch(err => {
-        logger.warn(LogCategory.MAIN, '[Initialization] 插件模块启动期对账自愈异常:', err)
-      })
-    })
   } catch (err) {
     logger.warn(LogCategory.MAIN, '[Initialization] 配置 Tombstone 持久化异常:', err)
   }
 
   try {
-    const { userTierService } = await import('../../runtime-services/user-tier/user-tier-service')
-    await userTierService.initialize()
-  } catch (e) {
-    logger.error(LogCategory.MAIN, '[Initialization] tier 服务初始化失败:', e)
+    setImmediate(() => {
+      void workspaceAdmissionService.reconcileAllWorkspacesOnStartup().catch(err => {
+        logger.warn(LogCategory.MAIN, '启动期工作区准入对账自愈异常:', err)
+      })
+    })
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[Initialization] 调度工作区准入对账异常:', err)
   }
 
   // 云端依赖（cloudSyncWorker + ConfigDbManager.syncFromCloud）严格等待 cloudReady 门闸后再触发
-  void import('../startup-gates').then(async ({ gate }) => {
-    const cloudSettlement = await gate('cloudReady')
-    if (cloudSettlement.ok) {
-      cloudSyncWorker.start()
-      ConfigDbManager.getInstance()
-        .syncFromCloud()
-        .catch(err => {
-          logger.error(LogCategory.CONFIG, '数据库初始化后同步云端配置失败:', err)
-        })
-    }
-  })
+  void import('../startup-gates')
+    .then(async ({ gate }) => {
+      const cloudSettlement = await gate('cloudReady')
+      if (cloudSettlement.ok) {
+        cloudSyncWorker.start()
+        ConfigDbManager.getInstance()
+          .syncFromCloud()
+          .catch(err => {
+            logger.error(LogCategory.CONFIG, '数据库初始化后同步云端配置失败:', err)
+          })
+      }
+    })
+    .catch(err => {
+      logger.warn(LogCategory.MAIN, '[Initialization] 订阅 cloudReady 门闸异常:', err)
+    })
 }
 
 export async function initDatabaseAndDependentServices(
@@ -232,8 +231,15 @@ export async function initDatabaseAndDependentServices(
   region?: AppRegion
 ): Promise<void> {
   await initDatabaseCore(language, force, region)
-  await startDatabaseRuntimeWatchers()
+  await startDatabaseRuntimeWatchers({ startWatchers: fileWatcherService.isReady() })
   logger.debug(LogCategory.MAIN, '依赖数据库的业务服务初始化完成')
+}
+
+/** 模块级健康检查注册幂等守卫：全进程仅注册 1 次（切语种补跑 Lane B 不重复注册） */
+let healthChecksRegistered = false
+
+export function resetServiceHealthChecksForTest(): void {
+  healthChecksRegistered = false
 }
 
 /**
@@ -243,6 +249,10 @@ export async function initDatabaseAndDependentServices(
  * 可用性由各能力用时检查与按需拉起保证，保留以下注册代码作命名防腐。
  */
 export function registerServiceHealthChecks(): void {
+  if (healthChecksRegistered) {
+    return
+  }
+  healthChecksRegistered = true
   systemHealthService.registerServiceHealthCheck('database', async () => {
     try {
       const isConnected = await databaseService.isConnected()

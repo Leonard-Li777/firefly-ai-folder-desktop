@@ -381,7 +381,15 @@ export function registerSettingsIPCHandlers(): void {
         }
 
         if (autoWatch && directory.isActive) {
-          await fileWatcherService.startWatching(workspaceId, directory.path)
+          if (fileWatcherService.isReady()) {
+            await fileWatcherService.startWatching(workspaceId, directory.path)
+          } else {
+            logger.debug(
+              LogCategory.SETTING,
+              '[AutoWatch] 文件监听服务尚未完成初始化，跳过提前 startWatching（稍后由后台预热统一按库启动）',
+              { workspaceId }
+            )
+          }
         } else {
           await fileWatcherService.stopWatching(workspaceId)
         }
