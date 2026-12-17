@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12283-12295)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12399-12411)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
     ],
@@ -380,9 +380,9 @@
     "fr-FR": "Base de données non initialisée",
     "ko-KR": "데이터베이스가 초기화되지 않았습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(691-702)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(819-830)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3417-3428)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(1692-1703)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(4434-4445)"
     ],
     "$id": 8130,
     "$reviewed": {
@@ -408,7 +408,7 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(900-908)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(1028-1036)"
     ],
     "$id": 8969,
     "$reviewed": {
@@ -434,9 +434,9 @@
     "fr-FR": "Fichier vide",
     "ko-KR": "빈 파일",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(1124-1131)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(2974-2981)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3583-3590)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(1252-1259)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3126-3133)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3912-3919)"
     ],
     "$id": 8970,
     "$reviewed": {
@@ -462,7 +462,7 @@
     "fr-FR": "Taille du fichier égale à zéro",
     "ko-KR": "파일 크기가 0임",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3114-3124)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3278-3288)"
     ],
     "$id": 8971,
     "$reviewed": {
@@ -567,7 +567,7 @@
     "fr-FR": "Impossible d'obtenir l'enregistrement du chemin du fichier",
     "ko-KR": "파일 경로 레코드를 조회할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(6609-6623)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(9433-9447)"
     ],
     "$id": 8132,
     "$reviewed": {

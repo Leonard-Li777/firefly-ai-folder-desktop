@@ -11,7 +11,7 @@
     "ko-KR": "엔터프라이즈 에디션",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(7890-7897)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39725-39732)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(42589-42596)",
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5770-5777)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3317-3324)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(3696-3703)",
@@ -525,7 +525,7 @@
     "ko-KR": "무료 버전",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(10282-10289)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39562-39569)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(42426-42433)",
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(5675-5682)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(5139-5146)",
       "src/renderer/components/tier/UserTierBadge.tsx(1459-1466)"
@@ -2035,7 +2035,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(38616-38625)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(38797-38806)"
     ],
     "$id": 35363,
     "$reviewed": {
@@ -2062,7 +2062,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(38977-38984)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(39158-39165)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -2113,7 +2113,7 @@
     "ko-KR": "선택한 지역 버전으로 전환 중입니다. 앱이 곧 자동으로 재시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39405-39434)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(39586-39615)"
     ],
     "$id": 35366,
     "$reviewed": {
@@ -2140,7 +2140,7 @@
     "ko-KR": "오랫동안 자동으로 재시작되지 않으면 앱을 수동으로 닫고 다시 열어 주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(39509-39537)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(39690-39718)"
     ],
     "$id": 35367,
     "$reviewed": {
@@ -3070,6 +3070,139 @@
       "ru-RU": "fd99e62c"
     }
   },
+  "联名福利已到账！已获得 {days} 天 Pro 会员与 {firecores} 萤火奖励": {
+    "en-US": "The joint benefits have arrived! Received {days} days of Pro membership and {firecores} Firefly rewards",
+    "es-ES": "¡Llegaron los beneficios conjuntos! Recibí {days} días de membresía Pro y {firecores} recompensas Firefly",
+    "ar-EG": "لقد وصلت الفوائد المشتركة! حصلت على {days} يوم من العضوية الاحترافية و{firecores} مكافآت Firefly",
+    "pt-PT": "Os benefícios conjuntos chegaram! Recebeu {days} dias de assinatura Pro e {firecores} recompensas Firefly",
+    "ru-RU": "Совместная выгода пришла! Получили {days} дней подписки Pro и {firecores} наград Firefly.",
+    "ja-JP": "共同特典が到着しました！ {days} 日間の Pro メンバーシップと {firecores} 個の Firefly 特典を受け取りました",
+    "de-DE": "Die gemeinsamen Vorteile sind da! {days} Tage Pro-Mitgliedschaft und {firecores} Firefly-Prämien erhalten",
+    "fr-FR": "Les avantages communs sont arrivés ! Vous avez reçu {days} jours d'abonnement Pro et {firecores} récompenses Firefly",
+    "ko-KR": "공동 혜택이 도착했습니다! {days}일 간의 Pro 멤버십과 {firecores} Firefly 보상을 받았습니다.",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(806-855)"],
+    "$id": 39022
+  },
+  "联名福利已到账！已获得 {days} 天 Pro 会员": {
+    "en-US": "The joint benefits have arrived! Obtained {days} days of Pro membership",
+    "es-ES": "¡Llegaron los beneficios conjuntos! Obtuvo {days} días de membresía Pro",
+    "ar-EG": "لقد وصلت الفوائد المشتركة! تم الحصول على {days} يوم من عضوية Pro",
+    "pt-PT": "Os benefícios conjuntos chegaram! Obteve {days} dias de assinatura Pro",
+    "ru-RU": "Совместная выгода пришла! Получено {days} дней членства Pro.",
+    "ja-JP": "共同特典が到着しました！ {days} 日間の Pro メンバーシップを取得しました",
+    "de-DE": "Die gemeinsamen Vorteile sind da! {days} Tage Pro-Mitgliedschaft erhalten",
+    "fr-FR": "Les avantages communs sont arrivés ! Vous avez obtenu {days} jours d'abonnement Pro",
+    "ko-KR": "공동 혜택이 도착했습니다! {days}일간 Pro 멤버십을 획득했습니다",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(951-982)"],
+    "$id": 39023
+  },
+  "联名福利已到账！已获得 {firecores} 萤火奖励": {
+    "en-US": "The joint benefits have arrived! Received {firecores} firefly reward",
+    "es-ES": "¡Llegaron los beneficios conjuntos! Recibiste {firecores} recompensa de luciérnaga",
+    "ar-EG": "لقد وصلت الفوائد المشتركة! حصلت على {firecores} مكافأة اليراع",
+    "pt-PT": "Os benefícios conjuntos chegaram! Recebeu {firecores} recompensa vaga-lume",
+    "ru-RU": "Совместная выгода пришла! Получено {firecores} награда Firefly",
+    "ja-JP": "共同特典が到着しました！ {firecores} 個のホタル報酬を受け取りました",
+    "de-DE": "Die gemeinsamen Vorteile sind da! {firecores} Glühwürmchen-Belohnung erhalten",
+    "fr-FR": "Les avantages communs sont arrivés ! Vous avez reçu {firecores} récompense de luciole",
+    "ko-KR": "공동 혜택이 도착했습니다! {firecores} 반딧불 보상을 받았습니다.",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1047-1079)"],
+    "$id": 39024
+  },
+  "联名福利已到账！": {
+    "en-US": "The joint benefits have arrived!",
+    "es-ES": "¡Llegaron los beneficios conjuntos!",
+    "ar-EG": "لقد وصلت الفوائد المشتركة!",
+    "pt-PT": "Os benefícios conjuntos chegaram!",
+    "ru-RU": "Совместная выгода пришла!",
+    "ja-JP": "共同特典が到着しました！",
+    "de-DE": "Die gemeinsamen Vorteile sind da!",
+    "fr-FR": "Les avantages communs sont arrivés !",
+    "ko-KR": "공동 혜택이 도착했습니다!",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1113-1125)"],
+    "$id": 39025
+  },
+  "本次联名活动加赠名额已领完，已为您发放常规邀请奖励": {
+    "en-US": "The bonus quota for this joint event has been used up, and regular invitation rewards have been issued to you.",
+    "es-ES": "La cuota de bonificación para este evento conjunto se ha agotado y se le han otorgado recompensas de invitación regulares.",
+    "ar-EG": "تم استنفاد الحصة الإضافية لهذا الحدث المشترك، وتم إصدار مكافآت دعوة منتظمة لك.",
+    "pt-PT": "A cota de bônus para este evento conjunto se esgotou e recompensas regulares por convite foram emitidas para você.",
+    "ru-RU": "Бонусная квота на это совместное мероприятие исчерпана, и вам выданы очередные награды за приглашения.",
+    "ja-JP": "今回の共同イベントのボーナス枠は全てなくなり、通常の招待報酬が発行されました。",
+    "de-DE": "Das Bonuskontingent für diese gemeinsame Veranstaltung ist ausgeschöpft und es wurden regelmäßige Einladungsprämien an Sie ausgezahlt.",
+    "fr-FR": "Le quota de bonus pour cet événement commun a été épuisé et des récompenses d'invitation régulières vous ont été décernées.",
+    "ko-KR": "이번 합동 이벤트의 보너스 할당량이 모두 소진되어 정기 초대 보상이 지급되었습니다.",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1189-1218)"],
+    "$id": 39026
+  },
+  "联名活动暂未生效，已为您发放常规邀请奖励": {
+    "en-US": "The joint activity has not taken effect yet. Regular invitation rewards have been issued to you.",
+    "es-ES": "La actividad conjunta aún no ha entrado en vigor. Se le han otorgado recompensas de invitación regulares.",
+    "ar-EG": "ولم يدخل النشاط المشترك حيز التنفيذ بعد. تم إصدار مكافآت دعوة منتظمة لك.",
+    "pt-PT": "A atividade conjunta ainda não entrou em vigor. Recompensas regulares de convite foram emitidas para você.",
+    "ru-RU": "Совместная деятельность пока не вступила в силу. Вам выданы регулярные награды за приглашение.",
+    "ja-JP": "この共同活動はまだ発効していない。定期的に招待特典が発行されています。",
+    "de-DE": "Die gemeinsame Aktion hat noch keine Wirkung gezeigt. Ihnen wurden regelmäßig Einladungsprämien zugeteilt.",
+    "fr-FR": "L'activité commune n'a pas encore pris effet. Des récompenses d'invitation régulières vous ont été décernées.",
+    "ko-KR": "공동 활동은 아직 발효되지 않았습니다. 정기 초대 보상이 지급되었습니다.",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1322-1346)"],
+    "$id": 39027
+  },
+  "福利码兑换成功！": {
+    "en-US": "The welfare code was redeemed successfully!",
+    "es-ES": "¡El código de bienestar se canjeó con éxito!",
+    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح!",
+    "pt-PT": "O código de bem-estar foi resgatado com sucesso!",
+    "ru-RU": "Код благосостояния успешно погашен!",
+    "ja-JP": "福利厚生コードは正常に引き換えられました。",
+    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst!",
+    "fr-FR": "Le code social a été utilisé avec succès !",
+    "ko-KR": "복지 코드가 성공적으로 사용되었습니다!",
+    "$files": [
+      "src/renderer/components/tier/campaign-benefit-toast.ts(1559-1571)",
+      "src/renderer/components/tier/campaign-benefit-toast.ts(1941-1953)"
+    ],
+    "$id": 39028
+  },
+  "福利码兑换成功！已为您开通终身 Pro 会员": {
+    "en-US": "The welfare code was redeemed successfully! Lifetime Pro membership has been opened for you",
+    "es-ES": "¡El código de bienestar se canjeó con éxito! Se ha abierto la membresía Lifetime Pro para usted",
+    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تم فتح عضوية Lifetime Pro لك",
+    "pt-PT": "O código de bem-estar foi resgatado com sucesso! A assinatura Lifetime Pro foi aberta para você",
+    "ru-RU": "Код благосостояния успешно погашен! Для вас открыто членство Lifetime Pro",
+    "ja-JP": "福利厚生コードは正常に引き換えられました。ライフタイム プロ メンバーシップが開設されました",
+    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! Die Lifetime Pro-Mitgliedschaft wurde für Sie eröffnet",
+    "fr-FR": "Le code social a été utilisé avec succès ! L'adhésion Lifetime Pro a été ouverte pour vous",
+    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! 귀하를 위한 Lifetime Pro 멤버십이 개설되었습니다",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1631-1657)"],
+    "$id": 39029
+  },
+  "福利码兑换成功！已到账 {days} 天 Pro 会员": {
+    "en-US": "The welfare code was redeemed successfully! Pro membership has been received for {days} days",
+    "es-ES": "¡El código de bienestar se canjeó con éxito! Se ha recibido la membresía Pro durante {days} días",
+    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تم استلام العضوية الاحترافية لمدة {days} يوم",
+    "pt-PT": "O código de bem-estar foi resgatado com sucesso! A assinatura Pro foi recebida há {days} dias",
+    "ru-RU": "Код благосостояния успешно погашен! Членство Pro получено на {days} дн.",
+    "ja-JP": "福利厚生コードは正常に引き換えられました。プロ メンバーシップを受け取ってから {days} 日間が経過しました",
+    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! Die Pro-Mitgliedschaft besteht seit {days} Tagen",
+    "fr-FR": "Le code social a été utilisé avec succès ! L'adhésion Pro a été reçue depuis {days} jours",
+    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! {days}일 동안 Pro 멤버십을 받았습니다",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1717-1748)"],
+    "$id": 39030
+  },
+  "福利码兑换成功！已到账 {amount} 萤火": {
+    "en-US": "The welfare code was redeemed successfully! Received {amount} Yinghuo",
+    "es-ES": "¡El código de bienestar se canjeó con éxito! Recibido {amount} Yinghuo",
+    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تلقى {amount} Yinghuo",
+    "pt-PT": "O código de bem-estar foi resgatado com sucesso! Recebeu {amount} Yinghuo",
+    "ru-RU": "Код благосостояния успешно погашен! Получено {amount} Инхо",
+    "ja-JP": "福利厚生コードは正常に引き換えられました。 {amount} 英火を受け取りました",
+    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! {amount} Yinghuo erhalten",
+    "fr-FR": "Le code social a été utilisé avec succès ! Reçu {amount} Yinghuo",
+    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! {amount} Yinghuo를 받았습니다.",
+    "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1853-1880)"],
+    "$id": 39031
+  },
   "口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令": {
     "en-US": "The password is incorrect. Please scan the QR code to follow the public account \"{name}\" and enter the 4-digit password in the automatic reply.",
     "es-ES": "La contraseña es incorrecta. Escanee el código QR para seguir la cuenta pública \"{name}\" e ingrese la contraseña de 4 dígitos en la respuesta automática.",
@@ -3080,7 +3213,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte scannen Sie den QR-Code, um dem öffentlichen Konto „{name}“ zu folgen, und geben Sie das 4-stellige Passwort in die automatische Antwort ein.",
     "fr-FR": "Le mot de passe est incorrect. Veuillez scanner le code QR pour suivre le compte public \"{name}\" et saisir le mot de passe à 4 chiffres dans la réponse automatique.",
     "ko-KR": "비밀번호가 올바르지 않습니다. 공개 계정 \"{name}\"을 팔로우하려면 QR 코드를 스캔하고 자동 회신에 비밀번호 4자리를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3330-3373)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3402-3445)"],
     "$id": 32121,
     "$reviewed": {
       "ar-EG": "c6dd3f52",
@@ -3104,7 +3237,7 @@
     "de-DE": "WeChat-Gerätebindung erfolgreich!",
     "fr-FR": "Liaison de l'appareil WeChat réussie !",
     "ko-KR": "WeChat 장치 바인딩이 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9318-9331)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9390-9403)"],
     "$id": 32112,
     "$reviewed": {
       "ar-EG": "63670946",
@@ -3128,7 +3261,7 @@
     "de-DE": "Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir une adresse e-mail correctement formatée",
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12343-12359)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12415-12431)"],
     "$id": 32114,
     "$reviewed": {
       "ar-EG": "4b3d0920",
@@ -3153,8 +3286,8 @@
     "fr-FR": "Le code de vérification a été envoyé à votre adresse e-mail, veuillez le vérifier attentivement",
     "ko-KR": "인증번호가 귀하의 이메일로 전송되었습니다. 잘 확인해주세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(12603-12624)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15106-15127)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(12675-12696)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15279-15300)"
     ],
     "$id": 32115,
     "$reviewed": {
@@ -3179,7 +3312,7 @@
     "de-DE": "Kontoaktivierung erfolgreich! Die Freundschaftseinladungsbelohnung wurde an Ihr Konto gesendet",
     "fr-FR": "Activation du compte réussie ! La récompense de l'invitation d'ami a été envoyée sur votre compte",
     "ko-KR": "계정 활성화가 완료되었습니다! 친구 초대 보상이 귀하의 계정으로 전송되었습니다",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15222-15247)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15294-15319)"],
     "$id": 32117,
     "$reviewed": {
       "ar-EG": "f50680e6",
@@ -3203,7 +3336,7 @@
     "de-DE": "Die Kontoaktivierung war erfolgreich, aber {msg}",
     "fr-FR": "L'activation du compte a réussi, mais {msg}",
     "ko-KR": "계정 활성화에 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15482-15499)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15554-15571)"],
     "$id": 32119,
     "$reviewed": {
       "ar-EG": "60651573",
@@ -3227,7 +3360,7 @@
     "de-DE": "Kontoaktivierung und Gerätebindung erfolgreich!",
     "fr-FR": "Activation du compte et liaison de l'appareil réussies !",
     "ko-KR": "계정 활성화 및 장치 바인딩이 완료되었습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15566-15582)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15638-15654)"],
     "$id": 32120,
     "$reviewed": {
       "ar-EG": "8b2a5e48",
@@ -3251,7 +3384,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
     "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
     "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17464-17484)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17536-17556)"],
     "$id": 32122,
     "$reviewed": {
       "ar-EG": "68ee5cdf",
@@ -3275,7 +3408,7 @@
     "de-DE": "Offizielle Kontobestätigung erfolgreich!",
     "fr-FR": "Vérification du compte officiel réussie !",
     "ko-KR": "공식 계정 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17819-17831)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17891-17903)"],
     "$id": 32123,
     "$reviewed": {
       "ar-EG": "e9e9523b",
@@ -3299,7 +3432,7 @@
     "de-DE": "Bitte geben Sie die korrekte gemeinsame E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir l'adresse e-mail commune correcte",
     "ko-KR": "올바른 일반 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18256-18270)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18328-18342)"],
     "$id": 32124,
     "$reviewed": {
       "ar-EG": "da95a4ec",
@@ -3323,7 +3456,7 @@
     "de-DE": "Bitte geben Sie den 6-stelligen E-Mail-Bestätigungscode ein",
     "fr-FR": "Veuillez saisir le code de vérification de l'e-mail à 6 chiffres",
     "ko-KR": "이메일 인증번호 6자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18354-18370)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18426-18442)"],
     "$id": 32125,
     "$reviewed": {
       "ar-EG": "2273b043",
@@ -3347,7 +3480,7 @@
     "de-DE": "E-Mail-Bindung erfolgreich!",
     "fr-FR": "Liaison par e-mail réussie !",
     "ko-KR": "이메일 바인딩에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18752-18763)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18824-18835)"],
     "$id": 32126,
     "$reviewed": {
       "ar-EG": "0ebb100b",
@@ -3371,7 +3504,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto oder binden Sie Ihre E-Mail. · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivez le compte officiel ou liez votre email · Terminez l'activation du compte",
     "ko-KR": "공식 계정을 팔로우하거나 이메일을 연결하세요 · 계정 활성화를 완료하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20320-20343)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20392-20415)"],
     "$id": 32127,
     "$reviewed": {
       "ar-EG": "e3683d6c",
@@ -3395,7 +3528,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivre le compte officiel · Activation complète du compte",
     "ko-KR": "공식 계정 팔로우 · 계정 활성화 완료",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20363-20381)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20435-20453)"],
     "$id": 32128,
     "$reviewed": {
       "ar-EG": "ec1e7e4e",
@@ -3419,7 +3552,7 @@
     "de-DE": "Scannen Sie den WeChat-QR-Code, um sich anzumelden. · An den aktuellen Computer binden",
     "fr-FR": "Scannez le code QR WeChat pour vous connecter · Connectez-vous à l'ordinateur actuel",
     "ko-KR": "WeChat QR 코드를 스캔하여 로그인 · 현재 컴퓨터에 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20399-20418)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20471-20490)"],
     "$id": 32129,
     "$reviewed": {
       "ar-EG": "4d6e0b54",
@@ -3443,7 +3576,7 @@
     "de-DE": "Wählen Sie eine beliebige Methode zum Aufrufen der Software und verpassen Sie keine weiteren wichtigen Upgrades und Vorteilsbenachrichtigungen",
     "fr-FR": "Choisissez n’importe quelle méthode pour accéder au logiciel et ne manquez aucune mise à niveau importante et notification d’avantages ultérieures",
     "ko-KR": "소프트웨어에 들어갈 방법을 선택하고 이후의 중요한 업그레이드 및 혜택 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20636-20667)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20708-20739)"],
     "$id": 32130,
     "$reviewed": {
       "ar-EG": "c53118e0",
@@ -3467,7 +3600,7 @@
     "de-DE": "Folgen Sie dem offiziellen öffentlichen Konto, um das 4-stellige Passwort zu erhalten, und verpassen Sie keine wichtigen Upgrades und Wohlfahrtsbenachrichtigungen",
     "fr-FR": "Suivez le compte public officiel pour obtenir le mot de passe à 4 chiffres et ne manquez pas les mises à niveau importantes et les notifications d'assistance sociale",
     "ko-KR": "공식 공개 계정을 팔로우하여 4자리 비밀번호를 획득하고, 중요한 업그레이드 및 복지 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20687-20721)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20759-20793)"],
     "$id": 32131,
     "$reviewed": {
       "ar-EG": "d7f25312",
@@ -3491,7 +3624,7 @@
     "de-DE": "Verwenden Sie WeChat, um den Miniprogrammcode zu scannen, und dasselbe Konto unterstützt die gemeinsame Nutzung von Vorteilen auf mehreren Geräten.",
     "fr-FR": "Utilisez WeChat pour scanner le code du mini-programme, et le même compte prend en charge le partage des avantages entre plusieurs appareils.",
     "ko-KR": "WeChat을 사용하여 미니 프로그램 코드를 스캔하면 동일한 계정으로 여러 장치 간에 혜택을 공유할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20739-20770)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20811-20842)"],
     "$id": 32132,
     "$reviewed": {
       "ar-EG": "450a61b5",
@@ -3515,7 +3648,7 @@
     "de-DE": "Generieren eines exklusiven WeChat-QR-Codes...",
     "fr-FR": "Génération d'un code QR exclusif WeChat...",
     "ko-KR": "위챗 전용 QR코드 생성중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21427-21445)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21499-21517)"],
     "$id": 32133,
     "$reviewed": {
       "ar-EG": "25f59a62",
@@ -3539,7 +3672,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22085-22091)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22157-22163)"],
     "$id": 32134,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -3563,7 +3696,7 @@
     "de-DE": "Bindung des WeChat-Scancodes",
     "fr-FR": "Liaison du code de numérisation WeChat",
     "ko-KR": "WeChat 스캔 코드 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22482-22492)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22554-22564)"],
     "$id": 32135,
     "$reviewed": {
       "ar-EG": "5176c88a",
@@ -3587,7 +3720,7 @@
     "de-DE": "Gerätebestätigungscode:",
     "fr-FR": "Code de vérification de l'appareil :",
     "ko-KR": "기기 인증 코드:",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23028-23038)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23100-23110)"],
     "$id": 32136,
     "$reviewed": {
       "ar-EG": "81745ea3",
@@ -3611,7 +3744,7 @@
     "de-DE": "Aktuellen Computer",
     "fr-FR": "Ordinateur actuel",
     "ko-KR": "현재 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23624-23632)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23696-23704)"],
     "$id": 32137,
     "$reviewed": {
       "ar-EG": "25939407",
@@ -3636,7 +3769,7 @@
     "fr-FR": "Numéro de queue : ...",
     "ko-KR": "꼬리번호: ...",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(23713-23724)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(23785-23796)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(17119-17130)"
     ],
     "$id": 32138,
@@ -3662,7 +3795,7 @@
     "de-DE": "QR-Code aktualisieren",
     "fr-FR": "Actualiser le code QR",
     "ko-KR": "QR 코드 새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24460-24469)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24532-24541)"],
     "$id": 32139,
     "$reviewed": {
       "ar-EG": "4374c441",
@@ -3686,7 +3819,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
     "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
     "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25873-25885)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25945-25957)"],
     "$id": 32140,
     "$reviewed": {
       "ar-EG": "1c9ebac9",
@@ -3711,9 +3844,9 @@
     "fr-FR": "Code de vérification de l'e-mail",
     "ko-KR": "이메일 인증 코드",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(26524-26533)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(29777-29786)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(25958-25967)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(26596-26605)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(29849-29858)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(26131-26140)"
     ],
     "$id": 32141,
     "$reviewed": {
@@ -3738,7 +3871,7 @@
     "de-DE": "Das Laden des QR-Codes ist fehlgeschlagen. Bitte suchen und folgen Sie „{name}“ auf WeChat",
     "fr-FR": "Échec du chargement du code QR, veuillez rechercher et suivre \"{name}\" sur WeChat",
     "ko-KR": "QR 코드 로드에 실패했습니다. WeChat에서 \"{name}\"를 검색하고 팔로우하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27177-27205)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27249-27277)"],
     "$id": 32142,
     "$reviewed": {
       "ar-EG": "89fa9e3d",
@@ -3762,7 +3895,7 @@
     "de-DE": "{name} Offizieller Konto-QR-Code",
     "fr-FR": "{name} Code QR du compte officiel",
     "ko-KR": "{name} 공식 계정 QR 코드",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27389-27405)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27461-27477)"],
     "$id": 32143,
     "$reviewed": {
       "ar-EG": "e87518d9",
@@ -3786,7 +3919,7 @@
     "de-DE": "Scannen Sie den QR-Code auf WeChat, um „{name}“ zu folgen",
     "fr-FR": "Scannez le code QR sur WeChat pour suivre \"{name}\"",
     "ko-KR": "\"{name}\"를 팔로우하려면 WeChat에서 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27854-27872)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27926-27944)"],
     "$id": 32144,
     "$reviewed": {
       "ar-EG": "228f335b",
@@ -3810,7 +3943,7 @@
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können es auch erhalten, indem Sie im offiziellen Konto auf „Passwort“ antworten).",
     "fr-FR": "Après avoir suivi, cliquez sur : Message privé pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également l'obtenir en répondant « mot de passe » dans le compte officiel)",
     "ko-KR": "팔로우 후 비공개 메시지를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. (공식 계정에서 \"비밀번호\"라고 답하여 비밀번호를 확인할 수도 있습니다.)",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28022-28093)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28094-28165)"],
     "$id": 32145,
     "$reviewed": {
       "ar-EG": "5d3ecf1a",
@@ -3834,7 +3967,7 @@
     "de-DE": "4-stelliges Passwort",
     "fr-FR": "Mot de passe à 4 chiffres",
     "ko-KR": "비밀번호 4자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28334-28345)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28406-28417)"],
     "$id": 32146,
     "$reviewed": {
       "ar-EG": "9ce8d600",
@@ -3858,7 +3991,7 @@
     "de-DE": "Geben Sie das 4-stellige Passwort für die offizielle Kontoantwort ein",
     "fr-FR": "Entrez le mot de passe à 4 chiffres pour la réponse du compte officiel",
     "ko-KR": "공식계정 답글 비밀번호 4자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28591-28611)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28663-28683)"],
     "$id": 32147,
     "$reviewed": {
       "ar-EG": "beadfef0",
@@ -3882,7 +4015,7 @@
     "de-DE": "Häufig verwendete E-Mails",
     "fr-FR": "E-mails couramment utilisés",
     "ko-KR": "자주 사용되는 이메일",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29240-29248)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29312-29320)"],
     "$id": 32148,
     "$reviewed": {
       "ar-EG": "eb738a90",
@@ -3906,7 +4039,7 @@
     "de-DE": "Zum Beispiel IhrName@qq.com / 163.com",
     "fr-FR": "Par exemple votrenom@qq.com / 163.com",
     "ko-KR": "예를 들어 yourname@qq.com / 163.com",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29350-29382)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29422-29454)"],
     "$id": 32149,
     "$reviewed": {
       "ar-EG": "dc504ab7",
@@ -3930,7 +4063,7 @@
     "de-DE": "6 Ziffern",
     "fr-FR": "6 chiffres",
     "ko-KR": "6자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29976-29985)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30048-30057)"],
     "$id": 32150,
     "$reviewed": {
       "ar-EG": "f925ca41",
@@ -3955,8 +4088,8 @@
     "fr-FR": "Renvoyer dans {count} secondes",
     "ko-KR": "{count}초 후에 다시 보내기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30782-30798)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27201-27217)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(30854-30870)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27374-27390)"
     ],
     "$id": 32151,
     "$reviewed": {
@@ -3982,8 +4115,8 @@
     "fr-FR": "Obtenir le code de vérification",
     "ko-KR": "인증 코드 받기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30873-30882)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27296-27305)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(30945-30954)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27469-27478)"
     ],
     "$id": 32152,
     "$reviewed": {
@@ -4009,8 +4142,8 @@
     "fr-FR": "Code d'invitation d'un ami (facultatif)",
     "ko-KR": "친구 초대 코드(선택)",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(31379-31393)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28610-28624)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(31451-31465)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28783-28797)"
     ],
     "$id": 32153,
     "$reviewed": {
@@ -4035,7 +4168,7 @@
     "de-DE": "Diese Einheit hat bereits teilgenommen",
     "fr-FR": "Cette unité a déjà participé",
     "ko-KR": "이 단위는 이미 참여했습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31538-31548)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31610-31620)"],
     "$id": 32154,
     "$reviewed": {
       "ar-EG": "3ec853f7",
@@ -4059,7 +4192,7 @@
     "de-DE": "Füllen Sie das Formular aus, um exklusive Prämien zu erhalten",
     "fr-FR": "Remplissez pour recevoir des récompenses exclusives",
     "ko-KR": "독점 보상을 받으려면 작성하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31675-31689)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31747-31761)"],
     "$id": 32155,
     "$reviewed": {
       "ar-EG": "107749bc",
@@ -4083,7 +4216,7 @@
     "de-DE": "Diese Maschine hat bereits an der Freundschaftseinladung teilgenommen, sodass Sie diese nicht erneut ausfüllen müssen.",
     "fr-FR": "Cette machine a déjà participé à l'invitation d'ami, il n'est donc pas nécessaire de la remplir à nouveau.",
     "ko-KR": "이 기계는 이미 친구 초대에 참여했기 때문에 다시 입력할 필요가 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31957-31978)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32029-32050)"],
     "$id": 32156,
     "$reviewed": {
       "ar-EG": "d547a88a",
@@ -4108,8 +4241,8 @@
     "fr-FR": "Facultatif : saisissez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami.",
     "ko-KR": "선택사항: 친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(32002-32032)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28785-28815)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(32074-32104)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28958-28988)"
     ],
     "$id": 32157,
     "$reviewed": {
@@ -4135,8 +4268,8 @@
     "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
     "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(32448-32472)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(29149-29173)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(32520-32544)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(29322-29346)"
     ],
     "$id": 32280,
     "$reviewed": {
@@ -4161,7 +4294,7 @@
     "de-DE": "Konto wird aktiviert...",
     "fr-FR": "Activation du compte...",
     "ko-KR": "계정 활성화 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33360-33373)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33432-33445)"],
     "$id": 32159,
     "$reviewed": {
       "ar-EG": "d48ae76e",
@@ -4185,7 +4318,7 @@
     "de-DE": "Schließen Sie die Bindung ab und geben Sie die Software ein",
     "fr-FR": "Terminez la liaison et entrez dans le logiciel",
     "ko-KR": "바인딩 완료 및 소프트웨어 입력",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33432-33445)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(33504-33517)"],
     "$id": 32160,
     "$reviewed": {
       "ar-EG": "289bd039",
@@ -4209,7 +4342,7 @@
     "de-DE": "Gehen Sie zurück und scannen Sie den Code erneut",
     "fr-FR": "Revenez en arrière et scannez à nouveau le code",
     "ko-KR": "돌아가서 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34013-34023)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34085-34095)"],
     "$id": 32161,
     "$reviewed": {
       "ar-EG": "b3cdff6d",
@@ -4233,7 +4366,7 @@
     "de-DE": "Bindung und Kontoaktivierung erfolgreich",
     "fr-FR": "Liaison et activation du compte réussies",
     "ko-KR": "바인딩 및 계정 활성화 성공",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34523-34536)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34595-34608)"],
     "$id": 32162,
     "$reviewed": {
       "ar-EG": "04fe3e99",
@@ -4257,7 +4390,7 @@
     "de-DE": "Mitgliedervermögen synchronisieren und in die Software eingeben...",
     "fr-FR": "Synchronisation des actifs des membres et saisie du logiciel...",
     "ko-KR": "회원 자산 동기화 및 소프트웨어 진입 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34622-34642)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34694-34714)"],
     "$id": 32163,
     "$reviewed": {
       "ar-EG": "fb2a6bf8",
@@ -4282,9 +4415,9 @@
     "fr-FR": "Remplacement de l'appareil réussi, connexion terminée !",
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(35820-35837)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(35892-35909)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(10021-10038)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(33143-33160)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(33316-33333)"
     ],
     "$id": 32164,
     "$reviewed": {
@@ -4310,8 +4443,8 @@
     "fr-FR": "La récompense de l'invitation d'ami a été utilisée avec succès !",
     "ko-KR": "친구 초대 보상이 성공적으로 사용되었습니다!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(36385-36400)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(9291-9306)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36566-36581)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(9464-9479)"
     ],
     "$id": 32165,
     "$reviewed": {
@@ -4336,7 +4469,7 @@
     "de-DE": "Die Bindungsänderung war erfolgreich, aber {msg}",
     "fr-FR": "Le changement de liaison a réussi, mais {msg}",
     "ko-KR": "바인딩 변경이 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36700-36715)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36881-36896)"],
     "$id": 32167,
     "$reviewed": {
       "ar-EG": "58998219",
@@ -4360,7 +4493,7 @@
     "de-DE": "Später anmelden",
     "fr-FR": "Se connecter plus tard",
     "ko-KR": "나중에 로그인",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40225-40233)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40406-40414)"],
     "$id": 35369,
     "$reviewed": {
       "ar-EG": "729d563d",
@@ -4384,7 +4517,7 @@
     "de-DE": "Mit Offline-Unternehmenslizenz aktivieren",
     "fr-FR": "Activer avec une clé de licence entreprise hors ligne",
     "ko-KR": "기업용 오프라인 라이선스 코드로 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40708-40723)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(40889-40904)"],
     "$id": 35370,
     "$reviewed": {
       "ar-EG": "45233c58",
@@ -4821,7 +4954,7 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/tier/DeviceEvictDialog.tsx(19692-19698)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(30607-30613)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(30780-30786)"
     ],
     "$id": 32190,
     "$reviewed": {
@@ -4966,7 +5099,7 @@
     "de-DE": "Einladungslink wurde kopiert",
     "fr-FR": "Lien d'invitation copié",
     "ko-KR": "초대 링크가 복사되었습니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(4809-4820)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5092-5103)"],
     "$id": 10919,
     "$reviewed": {
       "ar-EG": "9e10591b",
@@ -4990,7 +5123,7 @@
     "de-DE": "Kopieren fehlgeschlagen",
     "fr-FR": "Échec de la copie",
     "ko-KR": "복사 실패",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(4959-4967)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5242-5250)"],
     "$id": 10920,
     "$reviewed": {
       "ar-EG": "fbe75f9e",
@@ -5004,29 +5137,18 @@
       "ru-RU": "9fb3f32b"
     }
   },
-  "请输入有效的 8位或16位邀请码": {
-    "en-US": "Please enter a valid 8-digit or 16-digit invitation code",
-    "es-ES": "Ingrese un código de invitación válido de 8 o 16 dígitos",
-    "ar-EG": "الرجاء إدخال رمز دعوة صالح مكون من 8 أرقام أو 16 رقمًا",
-    "pt-PT": "Insira um código de convite válido de 8 ou 16 dígitos",
-    "ru-RU": "Пожалуйста, введите действительный 8-значный или 16-значный код приглашения.",
-    "ja-JP": "有効な 8 桁または 16 桁の招待コードを入力してください",
-    "de-DE": "Bitte geben Sie einen gültigen 8-stelligen oder 16-stelligen Einladungscode ein",
-    "fr-FR": "Veuillez saisir un code d'invitation valide à 8 ou 16 chiffres",
-    "ko-KR": "유효한 8자리 또는 16자리 초대 코드를 입력하세요.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5164-5184)"],
-    "$id": 31714,
-    "$reviewed": {
-      "ar-EG": "d4d1016f",
-      "de-DE": "f8e421a6",
-      "en-US": "5e9567f1",
-      "es-ES": "8b50b96e",
-      "fr-FR": "deedc310",
-      "ja-JP": "89bd82ee",
-      "ko-KR": "431fb63e",
-      "pt-PT": "5b1c35d2",
-      "ru-RU": "00c85aac"
-    }
+  "请输入有效的邀请码、博主专属码或邀请链接": {
+    "en-US": "Please enter a valid invitation code, blogger exclusive code or invitation link",
+    "es-ES": "Ingrese un código de invitación válido, un código exclusivo de blogger o un enlace de invitación",
+    "ar-EG": "الرجاء إدخال رمز دعوة صالح أو رمز حصري لمدونة أو رابط دعوة",
+    "pt-PT": "Insira um código de convite válido, um código exclusivo do blogger ou um link de convite",
+    "ru-RU": "Введите действительный код приглашения, эксклюзивный код блоггера или ссылку-приглашение.",
+    "ja-JP": "有効な招待コード、ブロガー限定コード、または招待リンクを入力してください",
+    "de-DE": "Bitte geben Sie einen gültigen Einladungscode, Blogger-Exklusivcode oder Einladungslink ein",
+    "fr-FR": "Veuillez saisir un code d'invitation valide, un code exclusif de blogueur ou un lien d'invitation.",
+    "ko-KR": "유효한 초대 코드, 블로거 전용 코드 또는 초대 링크를 입력하세요.",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5447-5471)"],
+    "$id": 39032
   },
   "兑换成功！已增加 {amount} 个文件分析额度": {
     "en-US": "Redemption successful! Added {amount} file analysis credits.",
@@ -5038,7 +5160,7 @@
     "de-DE": "Erfolgreich eingelöst! Das Kontingent für die Dateianalyse wurde um {amount} Dateien erhöht",
     "fr-FR": "Échange réussi ! {amount} crédits d'analyse de fichiers ont été ajoutés",
     "ko-KR": "교환 성공! 파일 분석 한도가 {amount} 개 증가했습니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5362-5391)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5767-5796)"],
     "$id": 10922,
     "$reviewed": {
       "ar-EG": "16226508",
@@ -5062,7 +5184,7 @@
     "de-DE": "Unbegrenztes Kontingent an privaten Verzeichnissen freigeschaltet",
     "fr-FR": "Quota illimité débloqué de répertoires privés",
     "ko-KR": "개인 디렉토리의 무제한 할당량 잠금 해제",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(6273-6288)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(7605-7620)"],
     "$id": 11451,
     "$reviewed": {
       "ar-EG": "491829b0",
@@ -5086,7 +5208,7 @@
     "de-DE": "Entsperren fehlgeschlagen",
     "fr-FR": "Échec du déverrouillage",
     "ko-KR": "잠금해제 실패",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(6344-6352)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(7676-7684)"],
     "$id": 11452,
     "$reviewed": {
       "ar-EG": "6ba6a938",
@@ -5110,7 +5232,7 @@
     "de-DE": "Die Entsperranforderung ist fehlgeschlagen",
     "fr-FR": "La demande de déverrouillage a échoué",
     "ko-KR": "잠금해제 요청 실패",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(6395-6405)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(7727-7737)"],
     "$id": 11454,
     "$reviewed": {
       "ar-EG": "21552dfa",
@@ -5134,7 +5256,7 @@
     "de-DE": "Firecores-Regeln",
     "fr-FR": "Règles du Firecores",
     "ko-KR": "파이어빈 규칙",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(6748-6756)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(8080-8088)"],
     "$id": 10926,
     "$reviewed": {
       "ar-EG": "ac087b83",
@@ -5158,7 +5280,7 @@
     "de-DE": "Erfahre, wie du Firecores erhältst, und prüfe Transaktionen sowie Regeln zum Freischalten von Verzeichniskontingenten",
     "fr-FR": "Consultez comment obtenir des Firecores, l'historique des transactions et les règles de déblocage des quotas de répertoires",
     "ko-KR": "Firecores 획득 방법, 입출금 내역 및 디렉터리 한도 해제 규칙 보기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(6840-6866)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(8172-8198)"],
     "$id": 33649,
     "$reviewed": {
       "ar-EG": "76a57d74",
@@ -5183,8 +5305,8 @@
     "fr-FR": "Obtenez des Firecores",
     "ko-KR": "Firecores을 얻으세요",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(7345-7353)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(7916-7924)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(8677-8685)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(9248-9256)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(6699-6707)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(8440-8448)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(24221-24229)",
@@ -5214,8 +5336,8 @@
     "fr-FR": "Flux de revenus et de dépenses",
     "ko-KR": "수입과 지출의 흐름",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(8066-8074)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(8648-8656)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(9398-9406)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(9980-9988)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(22595-22603)"
     ],
     "$id": 10930,
@@ -5242,8 +5364,8 @@
     "fr-FR": "Règles de consommation",
     "ko-KR": "소비 규칙",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(8792-8800)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(9377-9385)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(10124-10132)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(10709-10717)"
     ],
     "$id": 10931,
     "$reviewed": {
@@ -5268,7 +5390,7 @@
     "de-DE": "Freunde einladen und Preise für beide Seiten gewinnen · Unbegrenztes Kontingent für 4 Freunde",
     "fr-FR": "Invitez des amis et gagnez des prix pour les deux parties · Quota illimité pour 4 amis",
     "ko-KR": "친구를 초대하고 양측 모두 상품을 받으세요. · 친구 4명까지 무제한 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(10787-10813)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(12119-12145)"],
     "$id": 22355,
     "$reviewed": {
       "ar-EG": "6811d55b",
@@ -5293,8 +5415,8 @@
     "fr-FR": "Limite illimitée débloquée",
     "ko-KR": "무제한 한도 잠금 해제됨",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(11138-11149)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(27907-27918)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(12470-12481)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(29239-29250)"
     ],
     "$id": 11564,
     "$reviewed": {
@@ -5319,7 +5441,7 @@
     "de-DE": "Pro 100 Glühwürmchen-Stufen",
     "fr-FR": "Tous les 100 points d'avancement « Luciole »",
     "ko-KR": "100 Firecores마다 업그레이드",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(11594-11606)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(12926-12938)"],
     "$id": 11565,
     "$reviewed": {
       "ar-EG": "69c82c32",
@@ -5343,7 +5465,7 @@
     "de-DE": "Jedes Mal, wenn Sie eine Person einladen, erhalten Sie {firecores} Fireflies + {bonus} Kontingent. Sammeln Sie 400 Glühwürmchen und Sie können sie dauerhaft gegen ein unbegrenztes Kontingent eintauschen.",
     "fr-FR": "Chaque fois que vous invitez une personne, vous obtiendrez un quota de {firecores} lucioles + {bonus}. Collectez 400 lucioles et vous pourrez les échanger en permanence contre un quota illimité.",
     "ko-KR": "1명을 초대할 때마다 {firecores} Firecores + {bonus} 할당량을 드립니다. 400 Firecores를 모으면 영구 무제한 할당량으로 교환할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(11822-11909)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(13154-13241)"],
     "$id": 22356,
     "$reviewed": {
       "ar-EG": "1af4985e",
@@ -5367,7 +5489,7 @@
     "de-DE": "Derzeit im Besitz von",
     "fr-FR": "Possède actuellement",
     "ko-KR": "현재 보유 중인",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(12647-12655)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(13979-13987)"],
     "$id": 11567,
     "$reviewed": {
       "ar-EG": "1e4df3b0",
@@ -5392,11 +5514,11 @@
     "fr-FR": "Firecores",
     "ko-KR": "Firecores",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(12990-12996)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(32137-32143)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40698-40704)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41164-41170)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41794-41800)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(14322-14328)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(33469-33475)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(43562-43568)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(44028-44034)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(44658-44664)",
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(22283-22289)",
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(25170-25176)",
       "src/renderer/components/tier/FirecoresRulesDialog/ConsumptionDetailTab.tsx(27879-27885)",
@@ -5426,7 +5548,7 @@
     "de-DE": "Unbegrenzte Möglichkeiten erschließen",
     "fr-FR": "Débloquer l'infini",
     "ko-KR": "무한 해금",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(17117-17125)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(18449-18457)"],
     "$id": 11568,
     "$reviewed": {
       "ar-EG": "f6fe2404",
@@ -5450,7 +5572,7 @@
     "de-DE": "Bester Freund Nr. 1",
     "fr-FR": "1er ami",
     "ko-KR": "1번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(18572-18581)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(19904-19913)"],
     "$id": 11569,
     "$reviewed": {
       "ar-EG": "b46dca6a",
@@ -5475,9 +5597,9 @@
     "fr-FR": "Atteindre",
     "ko-KR": "성취하다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(18907-18913)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21561-21567)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24243-24249)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(20239-20245)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22893-22899)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(25575-25581)"
     ],
     "$id": 31715,
     "$reviewed": {
@@ -5503,9 +5625,9 @@
     "fr-FR": "Vous obtenez des Firecores",
     "ko-KR": "당신은 Firecores을 얻습니다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19351-19359)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22019-22027)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24701-24709)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(20683-20691)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(23351-23359)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(26033-26041)"
     ],
     "$id": 10945,
     "$reviewed": {
@@ -5531,9 +5653,9 @@
     "fr-FR": "Chacune des deux parties a obtenu un quota",
     "ko-KR": "양측이 각각 할당량을 배정받았다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19717-19727)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22399-22409)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(25081-25091)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21049-21059)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(23731-23741)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(26413-26423)"
     ],
     "$id": 11572,
     "$reviewed": {
@@ -5558,7 +5680,7 @@
     "de-DE": "Der zweite beste Freund",
     "fr-FR": "2e ami",
     "ko-KR": "두 번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(21204-21213)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(22536-22545)"],
     "$id": 11573,
     "$reviewed": {
       "ar-EG": "e2571a3c",
@@ -5583,10 +5705,10 @@
     "fr-FR": "Cumulé",
     "ko-KR": "누적",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21981-21987)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22365-22371)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24663-24669)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(25047-25053)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(23313-23319)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(23697-23703)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(25995-26001)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(26379-26385)"
     ],
     "$id": 11575,
     "$reviewed": {
@@ -5611,7 +5733,7 @@
     "de-DE": "Der dritte Freund",
     "fr-FR": "3e ami",
     "ko-KR": "3번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(23886-23895)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(25218-25227)"],
     "$id": 11576,
     "$reviewed": {
       "ar-EG": "1c85765a",
@@ -5635,7 +5757,7 @@
     "de-DE": "4. Freund",
     "fr-FR": "4ème ami",
     "ko-KR": "네 번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(26864-26873)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(28196-28205)"],
     "$id": 22357,
     "$reviewed": {
       "ar-EG": "a9a094ef",
@@ -5659,7 +5781,7 @@
     "de-DE": "Der Hauptpreis",
     "fr-FR": "Le gros lot",
     "ko-KR": "최종 대박",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(27253-27261)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(28585-28593)"],
     "$id": 11577,
     "$reviewed": {
       "ar-EG": "8b4dc0b2",
@@ -5683,7 +5805,7 @@
     "de-DE": "Verbrauchen {cost} Firefly, schalte das unbegrenzte Analysekontingent des privaten Verzeichnisses dauerhaft frei",
     "fr-FR": "Consommez {cost} Firefly, débloquez définitivement le quota d'analyse illimité du répertoire privé",
     "ko-KR": "{cost} Firecores를 사용하여 개인 디렉터리 무제한 분석 할당량을 영구 잠금 해제",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(28441-28472)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29773-29804)"],
     "$id": 11462,
     "$reviewed": {
       "ar-EG": "0da2adcf",
@@ -5708,8 +5830,8 @@
     "fr-FR": "Vous pouvez acheter le plus petit pack de lucioles pour le compléter",
     "ko-KR": "최소 Firecores 팩을 구매하여 부족분을 채울 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(28611-28625)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(30396-30410)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(29943-29957)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(31728-31742)"
     ],
     "$id": 31716,
     "$reviewed": {
@@ -5735,7 +5857,7 @@
     "fr-FR": "Traitement...",
     "ko-KR": "처리 중...",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(29512-29522)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(30844-30854)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(6358-6368)"
     ],
     "$id": 10916,
@@ -5761,7 +5883,7 @@
     "de-DE": "Unbegrenzter Betrag einlösen ({cost} Firefly)",
     "fr-FR": "Échangez un montant illimité ({cost} Firefly)",
     "ko-KR": "무제한 할당량 교환 ({cost} Firecores)",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29614-29635)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(30946-30967)"],
     "$id": 11470,
     "$reviewed": {
       "ar-EG": "99168181",
@@ -5785,7 +5907,7 @@
     "de-DE": "Brauche auch {needed} Firefly kann ausgetauscht werden",
     "fr-FR": "Aussi besoin de {needed} Firefly peut être échangé",
     "ko-KR": "교환까지 {needed} Firecores가 더 필요합니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29702-29723)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31034-31055)"],
     "$id": 11471,
     "$reviewed": {
       "ar-EG": "cab50ecd",
@@ -5809,7 +5931,7 @@
     "de-DE": "Auch Freunde profitieren von exklusiven Vorteilen",
     "fr-FR": "Vos amis bénéficient également d'avantages exclusifs",
     "ko-KR": "친구도 전용 혜택을 누리세요",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31563-31575)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32895-32907)"],
     "$id": 11580,
     "$reviewed": {
       "ar-EG": "3ffe8b4d",
@@ -5833,7 +5955,7 @@
     "de-DE": "Beide Seiten erhalten einen Preis",
     "fr-FR": "Des récompenses pour les deux parties",
     "ko-KR": "양측 모두에게 상이 주어집니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31775-31784)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33107-33116)"],
     "$id": 11581,
     "$reviewed": {
       "ar-EG": "0d0b44a7",
@@ -5857,7 +5979,7 @@
     "de-DE": "Wenn ein Freund Ihren Einladungscode oder Link nutzt, erhält dieser sofort",
     "fr-FR": "Lorsqu'un ami utilise votre code d'invitation ou votre lien, il reçoit immédiatement",
     "ko-KR": "친구가 귀하의 초대 코드나 링크를 사용하면, 친구는 즉시",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31949-31971)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33281-33303)"],
     "$id": 11582,
     "$reviewed": {
       "ar-EG": "3e1eee0b",
@@ -5881,7 +6003,7 @@
     "de-DE": ", und beide Seiten erhielten sofort jeweils",
     "fr-FR": ", et les deux parties ont immédiatement reçu chacune",
     "ko-KR": ", 또한 양측은 즉시 각각",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32207-32220)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33539-33552)"],
     "$id": 11583,
     "$reviewed": {
       "ar-EG": "ac8559ca",
@@ -5905,7 +6027,7 @@
     "de-DE": "Kontingent für die Analyse von Dateien in privaten Verzeichnissen",
     "fr-FR": "Quota d'analyse des fichiers des répertoires privés",
     "ko-KR": "비공개 디렉터리 파일 분석 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32351-32365)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33683-33697)"],
     "$id": 11584,
     "$reviewed": {
       "ar-EG": "191e0d16",
@@ -5929,7 +6051,7 @@
     "de-DE": "Nach Abschluss der Kontoanmeldung und Gerätebindung kann Ihr exklusiver Einladungslink generiert werden.",
     "fr-FR": "Après avoir terminé la connexion au compte et la liaison de l'appareil, votre lien d'invitation exclusif peut être généré.",
     "ko-KR": "계정 로그인 및 장치 바인딩을 완료하면 전용 초대 링크가 생성될 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33172-33201)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34504-34533)"],
     "$id": 31560,
     "$reviewed": {
       "ar-EG": "3a9156b3",
@@ -5953,7 +6075,7 @@
     "de-DE": "Teilen Sie Ihren exklusiven Einladungslink",
     "fr-FR": "Partagez votre lien d'invitation exclusif",
     "ko-KR": "독점 초대 링크를 공유하세요",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33696-33710)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35028-35042)"],
     "$id": 10948,
     "$reviewed": {
       "ar-EG": "36623030",
@@ -5977,7 +6099,7 @@
     "de-DE": "Sie können den obigen Text direkt kopieren und an Ihre Freunde senden.",
     "fr-FR": "Vous pouvez copier directement le texte ci-dessus et l'envoyer à vos amis.",
     "ko-KR": "위의 문구를 그대로 복사하여 친구에게 보낼 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33859-33877)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35191-35209)"],
     "$id": 11585,
     "$reviewed": {
       "ar-EG": "9ed64ea6",
@@ -6001,7 +6123,7 @@
     "de-DE": "Der gesamte Text wurde kopiert",
     "fr-FR": "Le texte a été copié dans son intégralité",
     "ko-KR": "전체 내용을 복사했습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34439-34448)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35771-35780)"],
     "$id": 11586,
     "$reviewed": {
       "ar-EG": "7fd2b7f8",
@@ -6025,7 +6147,7 @@
     "de-DE": "Empfehlungstext und Link kopieren",
     "fr-FR": "Copier le texte de présentation et le lien",
     "ko-KR": "추천 문구와 링크 복사하기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34629-34641)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35961-35973)"],
     "$id": 11587,
     "$reviewed": {
       "ar-EG": "12430dae",
@@ -6049,7 +6171,7 @@
     "de-DE": "Ich habe einen Einladungscode/Einladungslink",
     "fr-FR": "J'ai un code d'invitation/un lien d'invitation",
     "ko-KR": "초대 코드/초대 링크가 있습니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35308-35324)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36640-36656)"],
     "$id": 10952,
     "$reviewed": {
       "ar-EG": "1974869a",
@@ -6063,29 +6185,18 @@
       "ru-RU": "83d12b4d"
     }
   },
-  "8位或16位邀请码或邀请链接": {
-    "en-US": "8-digit or 16-digit invitation code or invitation link",
-    "es-ES": "Código de invitación de 8 o 16 dígitos o enlace de invitación",
-    "ar-EG": "رمز الدعوة المكون من 8 أرقام أو 16 رقمًا أو رابط الدعوة",
-    "pt-PT": "Código de convite de 8 ou 16 dígitos ou link de convite",
-    "ru-RU": "8-значный или 16-значный код приглашения или ссылка для приглашения",
-    "ja-JP": "8桁または16桁の招待コードまたは招待リンク",
-    "de-DE": "8-stelliger oder 16-stelliger Einladungscode oder Einladungslink",
-    "fr-FR": "Code d'invitation à 8 ou 16 chiffres ou lien d'invitation",
-    "ko-KR": "8자리 또는 16자리 초대코드 또는 초대링크",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35497-35515)"],
-    "$id": 31717,
-    "$reviewed": {
-      "ar-EG": "54d1aa16",
-      "de-DE": "d3a87e15",
-      "en-US": "271e98fa",
-      "es-ES": "d99d7908",
-      "fr-FR": "09de5dfd",
-      "ja-JP": "52869e70",
-      "ko-KR": "c65cfb75",
-      "pt-PT": "5d51071b",
-      "ru-RU": "bc162139"
-    }
+  "4–24 位邀请码、博主专属码或邀请链接": {
+    "en-US": "4–24 digit invitation code, blogger exclusive code or invitation link",
+    "es-ES": "Código de invitación de 4 a 24 dígitos, código exclusivo de blogger o enlace de invitación",
+    "ar-EG": "رمز الدعوة المكون من 4 إلى 24 رقمًا أو الرمز الحصري لمدونة أو رابط الدعوة",
+    "pt-PT": "Código de convite de 4 a 24 dígitos, código exclusivo do blogger ou link de convite",
+    "ru-RU": "4–24-значный код приглашения, эксклюзивный код блоггера или ссылка для приглашения.",
+    "ja-JP": "4 ～ 24 桁の招待コード、ブロガー専用コード、または招待リンク",
+    "de-DE": "4–24-stelliger Einladungscode, exklusiver Blogger-Code oder Einladungslink",
+    "fr-FR": "Code d'invitation de 4 à 24 chiffres, code exclusif de blogueur ou lien d'invitation",
+    "ko-KR": "4~24자리 초대코드, 블로거 전용코드 또는 초대링크",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36829-36853)"],
+    "$id": 39033
   },
   "立即领取": {
     "en-US": "Claim Now",
@@ -6097,7 +6208,7 @@
     "de-DE": "Sofort abrufen",
     "fr-FR": "Réclamer maintenant",
     "ko-KR": "즉시 받기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36231-36239)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37569-37577)"],
     "$id": 10954,
     "$reviewed": {
       "ar-EG": "5968e3ed",
@@ -6121,7 +6232,7 @@
     "de-DE": "Wenn Sie den Einladungscode oder Link einer anderen Person kennen, können beide Parteien nach der Eingabe sofort {bonus} Analyseguthabenprämien erhalten, und Sie können auch {firecores} Glühwürmchen erhalten.",
     "fr-FR": "Si vous connaissez le code d'invitation ou le lien de quelqu'un d'autre, après l'avoir saisi, les deux parties peuvent immédiatement obtenir {bonus} récompenses en crédits d'analyse, et vous pouvez également obtenir {firecores} lucioles.",
     "ko-KR": "다른 사람의 초대 코드나 링크를 입력하면 양측 모두 즉시 {bonus}개 분석 할당량 보상을 받으며, 추가로 {firecores} Firecores를 획득할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36406-36499)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37744-37837)"],
     "$id": 8251,
     "$reviewed": {
       "ar-EG": "e4b03fcf",
@@ -6135,6 +6246,58 @@
       "ru-RU": "b49781cd"
     }
   },
+  "我有福利码 / 抽奖码": {
+    "en-US": "I have a welfare code / lottery code",
+    "es-ES": "Tengo un código de bienestar/código de lotería",
+    "ar-EG": "لدي رمز الرعاية الاجتماعية/رمز اليانصيب",
+    "pt-PT": "Eu tenho um código de bem-estar/código de loteria",
+    "ru-RU": "У меня есть код благосостояния/код лотереи",
+    "ja-JP": "福利厚生コード/宝くじコードを持っています",
+    "de-DE": "Ich habe einen Wohlfahrtscode / Lotteriecode",
+    "fr-FR": "J'ai un code d'assistance sociale/un code de loterie",
+    "ko-KR": "복지코드/복권코드가 있어요",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38422-38437)"],
+    "$id": 39034
+  },
+  "输入一次性活动福利码或抽奖码": {
+    "en-US": "Enter the one-time event benefit code or lottery code",
+    "es-ES": "Ingrese el código de beneficio del evento único o el código de lotería",
+    "ar-EG": "أدخل رمز فائدة الحدث لمرة واحدة أو رمز اليانصيب",
+    "pt-PT": "Insira o código de benefício do evento único ou código de loteria",
+    "ru-RU": "Введите код единоразовой выгоды или код лотереи.",
+    "ja-JP": "1回限りのイベント特典コードまたは抽選コードを入力してください",
+    "de-DE": "Geben Sie den einmaligen Event-Vorteilscode oder Lotteriecode ein",
+    "fr-FR": "Entrez le code d'avantage unique de l'événement ou le code de loterie",
+    "ko-KR": "일회성 이벤트 혜택코드 또는 추첨코드를 입력하세요.",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38600-38618)"],
+    "$id": 39035
+  },
+  "兑换福利码": {
+    "en-US": "Redeem benefit code",
+    "es-ES": "Canjear código de beneficio",
+    "ar-EG": "استرداد رمز الفائدة",
+    "pt-PT": "Resgatar código de benefício",
+    "ru-RU": "Активировать код преимущества",
+    "ja-JP": "特典コードを引き換える",
+    "de-DE": "Vorteilscode einlösen",
+    "fr-FR": "Utiliser le code avantage",
+    "ko-KR": "혜택 코드 사용",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39293-39302)"],
+    "$id": 39036
+  },
+  "输入活动赠送的一次性福利码后，对应会员天数或萤火奖励将立即同步到您的账号。": {
+    "en-US": "After entering the one-time benefit code given by the event, the corresponding membership days or Firefly rewards will be synchronized to your account immediately.",
+    "es-ES": "Después de ingresar el código de beneficio único proporcionado por el evento, los días de membresía correspondientes o las recompensas de Firefly se sincronizarán con su cuenta de inmediato.",
+    "ar-EG": "بعد إدخال رمز الميزة لمرة واحدة الذي يقدمه الحدث، ستتم مزامنة أيام العضوية المقابلة أو مكافآت Firefly مع حسابك على الفور.",
+    "pt-PT": "Após inserir o código de benefício único fornecido pelo evento, os dias de associação ou recompensas Firefly correspondentes serão sincronizados com sua conta imediatamente.",
+    "ru-RU": "После ввода кода одноразовой выгоды, предоставленного мероприятием, соответствующие дни членства или награды Firefly будут немедленно синхронизированы с вашей учетной записью.",
+    "ja-JP": "イベントで付与される 1 回限りの特典コードを入力すると、対応するメンバーシップデーまたは Firefly 特典がすぐにアカウントに同期されます。",
+    "de-DE": "Nach Eingabe des bei der Veranstaltung vergebenen einmaligen Vorteilscodes werden die entsprechenden Mitgliedschaftstage bzw. Firefly-Prämien sofort mit Ihrem Konto synchronisiert.",
+    "fr-FR": "Après avoir saisi le code avantage unique donné par l'événement, les jours d'adhésion ou les récompenses Firefly correspondants seront immédiatement synchronisés avec votre compte.",
+    "ko-KR": "이벤트에서 제공되는 일회성 혜택 코드를 입력하면 해당 멤버십 기간 또는 Firefly 보상이 귀하의 계정에 즉시 동기화됩니다.",
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39461-39502)"],
+    "$id": 39037
+  },
   "需要更多萤火？支持按需随心充值": {
     "en-US": "Need more Fireflies? Top up anytime, any amount",
     "es-ES": "¿Necesitas más «luces de luciérnaga»? Recarga cuando quieras y según tus necesidades.",
@@ -6145,7 +6308,7 @@
     "de-DE": "Brauchst du mehr „Glühwürmchen“? Lade dein Guthaben ganz nach Bedarf auf.",
     "fr-FR": "Besoin de plus de « lucioles » ? Rechargez à la demande, quand vous le souhaitez",
     "ko-KR": "더 많은 Firecores가 필요하신가요? 필요에 따라 자유롭게 충전할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37804-37823)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(40668-40687)"],
     "$id": 11588,
     "$reviewed": {
       "ar-EG": "24bf9d18",
@@ -6169,7 +6332,7 @@
     "de-DE": "Unbegrenzt gültig · Sofort einsatzbereit",
     "fr-FR": "Valable à vie · Prêt à l'emploi dès l'achat",
     "ko-KR": "영구적으로 유효 · 구매 즉시 사용 가능",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38059-38074)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(40923-40938)"],
     "$id": 11589,
     "$reviewed": {
       "ar-EG": "72c808a6",
@@ -6193,7 +6356,7 @@
     "de-DE": "Sie können „Firefly“-Punkte-Aufladepakete ohne Abonnement nach Bedarf erwerben, um jederzeit Speicherplätze einzulösen und weitere erweiterte Funktionen zu nutzen.",
     "fr-FR": "Achetez des packs de points Firefly à la demande, sans abonnement, pour débloquer des emplacements de stockage et accéder à davantage de fonctionnalités avancées à tout moment.",
     "ko-KR": "구독 없이 필요에 따라 Firecores 충전 팩을 구매하여 언제든 슬롯과 고급 기능으로 교환할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38255-38322)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(41119-41186)"],
     "$id": 11590,
     "$reviewed": {
       "ar-EG": "1168058f",
@@ -6217,7 +6380,7 @@
     "de-DE": "Zum Kauf von „Glühwürmchen“",
     "fr-FR": "Acheter « Luciole »",
     "ko-KR": "Firecores 구매하기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38872-38882)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(41736-41746)"],
     "$id": 11591,
     "$reviewed": {
       "ar-EG": "d128361b",
@@ -6241,7 +6404,7 @@
     "de-DE": "Operationstyp",
     "fr-FR": "Type d'opération",
     "ko-KR": "작업 유형",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39495-39503)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(42359-42367)"],
     "$id": 10956,
     "$reviewed": {
       "ar-EG": "f564c796",
@@ -6266,7 +6429,7 @@
     "fr-FR": "Version professionnelle",
     "ko-KR": "프로페셔널 버전",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39643-39650)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(42507-42514)",
       "src/renderer/components/tier/UserTierBadge.tsx(1298-1305)"
     ],
     "$id": 10958,
@@ -6292,7 +6455,7 @@
     "de-DE": "Dauerhaft",
     "fr-FR": "Permanent",
     "ko-KR": "영구적인",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(40344-40350)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(43208-43214)"],
     "$id": 10960,
     "$reviewed": {
       "ar-EG": "8c05f2fb",
@@ -6317,9 +6480,9 @@
     "fr-FR": "Gratuit",
     "ko-KR": "무료",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40855-40861)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41433-41439)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(42063-42069)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(43719-43725)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(44297-44303)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(44927-44933)"
     ],
     "$id": 10962,
     "$reviewed": {
@@ -6344,7 +6507,7 @@
     "de-DE": "Der Konsum von Yingdu folgt dem Prinzip „Zuerst abziehen, später verwenden“. Einige Funktionen sind nach der Freischaltung dauerhaft gültig",
     "fr-FR": "La consommation de Yingdu suit le principe « déduire d'abord, utiliser plus tard ». Certaines fonctions sont valables en permanence après avoir été déverrouillées",
     "ko-KR": "잉두(Yingdu)의 소비는 \"선 공제 후 사용\" 원칙을 따릅니다. 일부 기능은 잠금 해제 후에도 영구적으로 유효합니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(42530-42564)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45394-45428)"],
     "$id": 10963,
     "$reviewed": {
       "ar-EG": "9208142f",
@@ -6368,7 +6531,7 @@
     "de-DE": "Anmeldung erfolgreich, aber das Format des Einladungscodes ist ungültig. Du kannst ihn unter „Firecores-Regeln“ erneut eingeben.",
     "fr-FR": "Connexion réussie, mais le format du code d'invitation est invalide. Vous pouvez le saisir à nouveau dans les Règles Firecores.",
     "ko-KR": "로그인에 성공했지만 초대 코드 형식이 잘못되었습니다. Firecores 규칙에서 다시 입력할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(8881-8912)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(8953-8984)"],
     "$id": 35639,
     "$reviewed": {
       "ar-EG": "91468903",
@@ -6392,7 +6555,7 @@
     "de-DE": "Anmeldung erfolgreich!",
     "fr-FR": "Connexion réussie !",
     "ko-KR": "로그인 성공!",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(10672-10681)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(10845-10854)"],
     "$id": 33349,
     "$reviewed": {
       "ar-EG": "57104382",
@@ -6416,7 +6579,7 @@
     "de-DE": "Bei Konto anmelden",
     "fr-FR": "Connexion au compte",
     "ko-KR": "계정 로그인",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19431-19439)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19604-19612)"],
     "$id": 33352,
     "$reviewed": {
       "ar-EG": "04a11aa3",
@@ -6440,7 +6603,7 @@
     "de-DE": "Melde dich an, um deine Vorteile geräteübergreifend zu synchronisieren",
     "fr-FR": "Connectez-vous pour synchroniser vos avantages sur plusieurs appareils",
     "ko-KR": "로그인하여 혜택과 여러 기기를 동기화하세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19541-19559)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19714-19732)"],
     "$id": 33353,
     "$reviewed": {
       "ar-EG": "39194400",
@@ -6464,7 +6627,7 @@
     "de-DE": "Mit Google fortfahren",
     "fr-FR": "Continuer avec Google",
     "ko-KR": "Google 계정으로 계속",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(21620-21638)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(21793-21811)"],
     "$id": 33354,
     "$reviewed": {
       "ar-EG": "69e21be3",
@@ -6488,7 +6651,7 @@
     "de-DE": "Mit Microsoft fortfahren",
     "fr-FR": "Continuer avec Microsoft",
     "ko-KR": "Microsoft 계정으로 계속",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22538-22559)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22711-22732)"],
     "$id": 33355,
     "$reviewed": {
       "ar-EG": "d286e14f",
@@ -6512,7 +6675,7 @@
     "de-DE": "Mit GitHub fortfahren",
     "fr-FR": "Continuer avec GitHub",
     "ko-KR": "GitHub 계정으로 계속",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24156-24174)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24329-24347)"],
     "$id": 33356,
     "$reviewed": {
       "ar-EG": "89db078c",
@@ -6536,7 +6699,7 @@
     "de-DE": "Falls du erneut im vorherigen Konto landest, melde dich im Browser ab oder verwende einen anderen Browser",
     "fr-FR": "Si vous revenez sur le compte précédent, déconnectez-vous dans votre navigateur ou utilisez un autre navigateur",
     "ko-KR": "기존 계정으로 다시 로그인되는 경우 브라우저에서 해당 계정을 로그아웃하거나 다른 브라우저를 사용해 주세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24447-24477)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24620-24650)"],
     "$id": 33357,
     "$reviewed": {
       "ar-EG": "d7643551",
@@ -6560,7 +6723,7 @@
     "de-DE": "Mit E-Mail-Bestätigungscode anmelden",
     "fr-FR": "Se connecter avec un code de vérification par e-mail",
     "ko-KR": "이메일 인증 코드로 로그인",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24929-24942)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25102-25115)"],
     "$id": 33358,
     "$reviewed": {
       "ar-EG": "b7fc740f",
@@ -6584,7 +6747,7 @@
     "de-DE": "E-Mail-Adresse",
     "fr-FR": "Adresse e-mail",
     "ko-KR": "이메일 주소",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25365-25373)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25538-25546)"],
     "$id": 33359,
     "$reviewed": {
       "ar-EG": "b2d5b46d",
@@ -6608,7 +6771,7 @@
     "de-DE": "Gib deine E-Mail-Adresse ein",
     "fr-FR": "Saisissez votre adresse e-mail habituelle",
     "ko-KR": "자주 사용하는 이메일 주소를 입력하세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25555-25568)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25728-25741)"],
     "$id": 33360,
     "$reviewed": {
       "ar-EG": "b50c5702",
@@ -6632,7 +6795,7 @@
     "de-DE": "6-stelliger Bestätigungscode",
     "fr-FR": "Code de vérification à 6 chiffres",
     "ko-KR": "6자리 인증 코드",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26285-26297)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26458-26470)"],
     "$id": 33361,
     "$reviewed": {
       "ar-EG": "0ef677dd",
@@ -6657,8 +6820,8 @@
     "fr-FR": "Réseau lent, confirmation du résultat de connexion en cours",
     "ko-KR": "네트워크가 느려 로그인 결과를 확인하는 중입니다",
     "$files": [
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28078-28095)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(29737-29754)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28251-28268)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(29910-29927)"
     ],
     "$id": 33362,
     "$reviewed": {
@@ -6683,7 +6846,7 @@
     "de-DE": "Anmeldung läuft...",
     "fr-FR": "Connexion en cours...",
     "ko-KR": "로그인 중...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28099-28110)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28272-28283)"],
     "$id": 33363,
     "$reviewed": {
       "ar-EG": "7c14e3e4",
@@ -6707,7 +6870,7 @@
     "de-DE": "Anmelden",
     "fr-FR": "Se connecter",
     "ko-KR": "로그인",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28187-28193)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28360-28366)"],
     "$id": 33364,
     "$reviewed": {
       "ar-EG": "8c6117b6",
@@ -6731,7 +6894,7 @@
     "de-DE": "Anmeldung wird verarbeitet, bitte warten",
     "fr-FR": "Traitement de la connexion en cours, veuillez patienter",
     "ko-KR": "로그인을 처리 중입니다. 잠시만 기다려 주세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29821-29834)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29994-30007)"],
     "$id": 33340,
     "$reviewed": {
       "ar-EG": "4234edf6",
@@ -6755,7 +6918,7 @@
     "de-DE": "Warten auf Abschluss der Anmeldung im Browser...",
     "fr-FR": "En attente de la fin de connexion dans le navigateur...",
     "ko-KR": "브라우저에서 로그인이 완료되기를 기다리는 중...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29858-29876)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30031-30049)"],
     "$id": 33365,
     "$reviewed": {
       "ar-EG": "0e84a02b",
@@ -6779,7 +6942,7 @@
     "de-DE": "Bitte warten, dein Anmeldestatus wird automatisch bestätigt...",
     "fr-FR": "Veuillez patienter, confirmation automatique de votre état de connexion...",
     "ko-KR": "잠시만 기다려 주세요. 로그인 상태를 자동으로 확인하는 중입니다...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30017-30040)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30190-30213)"],
     "$id": 33366,
     "$reviewed": {
       "ar-EG": "5b09447d",
@@ -6803,7 +6966,7 @@
     "de-DE": "Browser-Autorisierung erhalten. Kontoanmeldung wird abgeschlossen...",
     "fr-FR": "Autorisation du navigateur reçue, finalisation de la connexion...",
     "ko-KR": "브라우저 인증을 수신했습니다. 계정 로그인을 완료하는 중입니다...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30107-30131)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30280-30304)"],
     "$id": 33367,
     "$reviewed": {
       "ar-EG": "0c090d1a",
@@ -6827,7 +6990,7 @@
     "de-DE": "Schließe die Autorisierung im geöffneten Browserfenster ab. Danach kehrst du automatisch zur App zurück.",
     "fr-FR": "Terminez l'autorisation dans la fenêtre de navigateur ouverte. Vous reviendrez automatiquement dans l'application une fois terminé.",
     "ko-KR": "열린 브라우저 창에서 인증을 완료해 주세요. 완료되면 자동으로 앱으로 돌아갑니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30155-30186)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(30328-30359)"],
     "$id": 33368,
     "$reviewed": {
       "ar-EG": "c0816046",
@@ -6851,7 +7014,7 @@
     "de-DE": "Browser erneut öffnen",
     "fr-FR": "Rouvrir le navigateur",
     "ko-KR": "브라우저 다시 열기",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31021-31032)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31194-31205)"],
     "$id": 33369,
     "$reviewed": {
       "ar-EG": "e30a9a20",
@@ -6875,7 +7038,7 @@
     "de-DE": "Anmeldung erfolgreich",
     "fr-FR": "Connexion réussie",
     "ko-KR": "로그인 성공",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31505-31513)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31678-31686)"],
     "$id": 33370,
     "$reviewed": {
       "ar-EG": "d4778541",
@@ -6899,7 +7062,7 @@
     "de-DE": "Deine Vorteile werden synchronisiert und die App wird gestartet...",
     "fr-FR": "Synchronisation de vos avantages et ouverture de l'application...",
     "ko-KR": "혜택을 동기화하고 앱을 시작하는 중...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31599-31619)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(31772-31792)"],
     "$id": 33371,
     "$reviewed": {
       "ar-EG": "6d9e3861",

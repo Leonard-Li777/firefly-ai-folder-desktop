@@ -10406,10 +10406,8 @@ export default {
   '31709': 'The machine has been successfully unbound',
   '31712': 'Unbinding...',
   '31713': 'Unbind this machine',
-  '31714': 'Please enter a valid 8-digit or 16-digit invitation code',
   '31715': 'Achieve',
   '31716': 'You can purchase the smallest firefly pack to complete it',
-  '31717': '8-digit or 16-digit invitation code or invitation link',
   '31718': 'How to install the plug-in?',
   '31720': 'Selected, continue to the next step',
   '31721': 'Click this card to select it',
@@ -11432,7 +11430,6 @@ export default {
   '35714': 'Direct via current engine',
   '35719': 'Network error. Please try again later.',
   '35720': 'Login authorization is incomplete or access is denied. Please try again.',
-  '35721': 'Pending commission must reach {min_amount} yuan before you can request a withdrawal.',
   '35722': 'Pending commission has not reached the minimum withdrawal threshold.',
   '35723':
     'Your agent permission is not activated or has been suspended. Please contact the administrator.',
@@ -12927,8 +12924,8 @@ export default {
   '37636': '01-Project Docs & Reports',
   '37637': 'Office Docs & PDFs',
   '37638': 'Spreadsheets & Slides',
-  '37639': '02-Chat Screenshot & Recordings',
-  '37640': 'Chat Screenshot',
+  '37639': '02-Chat Screenshots & Recordings',
+  '37640': 'Chat Screenshots',
   '37641': 'Demo Videos',
   '37642': '03-Project Delivery Archives',
   '37643': 'Group Shared Packages',
@@ -13108,12 +13105,12 @@ export default {
   '37940': 'Images & Design Assets',
   '37941': 'NVIDIA / Medal / Outplayed Gaming Highlight Clip Library',
   '37942':
-    'Built for game capture folders from NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed, and Radeon ReLive. Automatically excludes metadata and cache fragments to focus on organizing epic kill replays and game screenshot.',
+    'Built for game capture folders from NVIDIA ShadowPlay, GeForce Experience, Medal, Outplayed, and Radeon ReLive. Automatically excludes metadata and cache fragments to focus on organizing epic kill replays and game screenshots.',
   '37943': 'Gamers, esports video editors, and stream clip curators',
   '37944': '01-Epic Kills & Highlight Clips',
   '37945': 'Teamfight & Pentakill Replays',
   '37946': 'Funny & Meme Moments',
-  '37947': '02-Game Screenshot & Match Stats',
+  '37947': '02-Game Screenshots & Match Stats',
   '37948': 'Post-Match Scoreboard Screenshots',
   '37949': 'Scenery & Character Screenshots',
   '37950': '03-To Edit & Share',
@@ -13936,6 +13933,49 @@ export default {
   '38929':
     "The actual effective setting value based on your computer's performance and current membership level.",
   '38930': 'Explanation of Final Settlement Value',
+  '39009':
+    'The commission that can be withdrawn must exceed {min_amount} yuan (currently {matured_amount} yuan can be withdrawn, and another {immature_amount} yuan is within the confirmation period)',
+  '39010':
+    'There are {immature_amount} yuan commissions still within the {cooling_days} day confirmation period, and it is expected to be withdrawn after {earliest_mature_at}',
+  '39011':
+    'The current commission is still within the confirmation period, please apply for withdrawal after expiration.',
+  '39012':
+    'The configuration of the milestone reward rules is illegal, please check and try again.',
+  '39013':
+    'The activity code conflicts with an existing activity code or invitation code. Please try another one.',
+  '39014':
+    'The event is online. The existing unlocking rules and bloggers cannot modify them. Only new rules can be added.',
+  '39015': "The system's internal verification failed, please try again later.",
+  '39016': 'This redemption code has already been used',
+  '39017': 'Each account is limited to 1 welfare code for the same activity.',
+  '39018': 'This redemption code has expired or been invalidated',
+  '39019':
+    'The number of collision retries for redemption code generation has been exhausted. Please change the prefix and try again.',
+  '39020':
+    'You are already a lifelong member. I will keep this code for you and can give it to your friends.',
+  '39021': 'This redemption code does not exist, please check and re-enter it.',
+  '39022':
+    'The joint benefits have arrived! Received {days} days of Pro membership and {firecores} Firefly rewards',
+  '39023': 'The joint benefits have arrived! Obtained {days} days of Pro membership',
+  '39024': 'The joint benefits have arrived! Received {firecores} firefly reward',
+  '39025': 'The joint benefits have arrived!',
+  '39026':
+    'The bonus quota for this joint event has been used up, and regular invitation rewards have been issued to you.',
+  '39027':
+    'The joint activity has not taken effect yet. Regular invitation rewards have been issued to you.',
+  '39028': 'The welfare code was redeemed successfully!',
+  '39029':
+    'The welfare code was redeemed successfully! Lifetime Pro membership has been opened for you',
+  '39030':
+    'The welfare code was redeemed successfully! Pro membership has been received for {days} days',
+  '39031': 'The welfare code was redeemed successfully! Received {amount} Yinghuo',
+  '39032': 'Please enter a valid invitation code, blogger exclusive code or invitation link',
+  '39033': '4–24 digit invitation code, blogger exclusive code or invitation link',
+  '39034': 'I have a welfare code / lottery code',
+  '39035': 'Enter the one-time event benefit code or lottery code',
+  '39036': 'Redeem benefit code',
+  '39037':
+    'After entering the one-time benefit code given by the event, the corresponding membership days or Firefly rewards will be synchronized to your account immediately.',
   '39240': 'Internal service error',
   '39241': 'Complete Wedding Planning File',
   '39242':
