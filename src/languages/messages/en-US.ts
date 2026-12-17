@@ -1539,7 +1539,6 @@ export default {
   '8569': 'Filtered previously organized files',
   '8571': 'There are no files to be organized yet',
   '8572': 'Please go to the real directory to select files for analysis first.',
-  '8573': 'Return to real directory',
   '8574': 'Stop sorting and go back?',
   '8575':
     'AI file classification is in progress. Returning to the previous level will stop the current classification process. Do you want to continue?',
@@ -10664,10 +10663,6 @@ export default {
   '32127': 'Follow the official account or bind your email · Complete account activation',
   '32128': 'Follow the official account · Complete account activation',
   '32129': 'Scan the WeChat QR code to log in · Bind to the current computer',
-  '32130':
-    'Choose any method to enter the software, and don’t miss any subsequent important upgrades and benefit notifications',
-  '32131':
-    'Follow the official public account to obtain the 4-digit password, and don’t miss important upgrades and welfare notifications',
   '32132':
     'Use WeChat to scan the mini program code, and the same account supports sharing benefits among multiple devices.',
   '32133': 'Generating WeChat exclusive QR code...',
@@ -10680,10 +10675,6 @@ export default {
   '32141': 'Email verification code',
   '32142': 'QR code loading failed, please search and follow "{name}" on WeChat',
   '32143': '{name} Official account QR code',
-  '32144': 'Scan the QR code on WeChat to follow "{name}"',
-  '32145':
-    'After following, click: Private message to view the 4-digit password in the welcome message (you can also get it by replying "password" in the official account)',
-  '32146': '4 digit password',
   '32147': 'Enter the 4-digit password for the official account reply',
   '32148': 'Commonly used emails',
   '32149': 'For example yourname@qq.com / 163.com',
@@ -10698,7 +10689,6 @@ export default {
   '32157': 'Optional: Enter your friend’s 8-digit or 16-digit invitation code or invitation link',
   '32159': 'Activating account...',
   '32160': 'Complete binding and enter the software',
-  '32161': 'Go back and scan the code again',
   '32162': 'Binding and account activation successful',
   '32163': 'Synchronizing member assets and entering the software...',
   '32164': 'Device replacement successful, login completed!',
@@ -13976,6 +13966,37 @@ export default {
   '39036': 'Redeem benefit code',
   '39037':
     'After entering the one-time benefit code given by the event, the corresponding membership days or Firefly rewards will be synchronized to your account immediately.',
+  '39085':
+    'The first file has been analyzed and you have been switched to "Analyzed" to view the results.',
+  '39086': 'Return to real directory',
+  '39087':
+    'The invitation code format is incorrect. Please enter a valid 8-digit or 16-digit invitation code or invitation link.',
+  '39088': 'WeChat scan code',
+  '39089': 'Follow the public account',
+  '39090': 'Friend invitation',
+  '39091': 'Verify email',
+  '39092': 'Fill in the friend invitation code · Receive Firefly rewards',
+  '39093':
+    'The official account password has been verified! Fill in the friend invitation code and both parties will receive additional Firefly rewards',
+  '39094':
+    'The WeChat code has been scanned successfully! Choose any method to complete the activation, and don’t miss out on subsequent upgrades and benefits.',
+  '39095':
+    'The WeChat code has been scanned successfully! Please scan the QR code and follow the official public account to obtain the 4-digit password',
+  '39096': 'Scan and follow "{name}" on WeChat',
+  '39097':
+    'After following, click "Private Message" to view the 4-digit password in the welcome message (you can also reply "Password" to obtain it)',
+  '39098': 'Enter 4-digit password',
+  '39100': 'Change other WeChat account',
+  '39101': 'Friend invitation code (optional)',
+  '39102': 'Both parties can receive Firefly rewards',
+  '39103': 'Enter your friend’s 8-digit or 16-digit invitation code or invitation link',
+  '39104':
+    'Supports directly pasting invitation links shared by friends, and the system will automatically extract the invitation code',
+  '39105': 'Use the invitation code and enter the software',
+  '39106': 'Entering software...',
+  '39107': 'There is no invitation code yet, skip and enter the software',
+  '39108': 'Return to previous step',
+  '39123': 'Satisfied content can be saved as a virtual directory and can be exported at any time.',
   '39240': 'Internal service error',
   '39241': 'Complete Wedding Planning File',
   '39242':
