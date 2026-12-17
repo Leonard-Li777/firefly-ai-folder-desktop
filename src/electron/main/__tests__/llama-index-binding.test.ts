@@ -382,6 +382,46 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
     expect(mockSubscribe).toHaveBeenCalledTimes(2)
   })
 
+  it('ensureEngineCtxSyncBound 落地时若首帧快照为非服务态（stopped），主动推送 null 清除旧窗口与卸载档位', async () => {
+    vi.resetModules()
+
+    const mockSetContextSize = vi.fn()
+    const mockSetOffloadModeFromRuntimeParams = vi.fn()
+    const mockSubscribe = vi.fn(() => () => {})
+
+    vi.doMock('../../runtime-services/engine-bridge', () => ({
+      engineBridgeService: {
+        getRuntimeContextSize: vi.fn().mockReturnValue(null),
+        getSnapshot: vi.fn().mockReturnValue({
+          runtimeContextSize: null,
+          revision: 6,
+          raw: { status: 'stopped', instance_id: 'inst-S', revision: 6 }
+        }),
+        subscribe: mockSubscribe
+      }
+    }))
+
+    vi.doMock('@firefly/electron-llamaIndex-service', async importOriginal => {
+      const actual = await importOriginal<any>()
+      return {
+        ...actual,
+        llamaServerService: {
+          ...actual.llamaServerService,
+          setContextSize: mockSetContextSize,
+          setOffloadModeFromRuntimeParams: mockSetOffloadModeFromRuntimeParams
+        }
+      }
+    })
+
+    const { ensureLlamaIndexServiceBound: freshEnsureBound } = await import('../initialization')
+    freshEnsureBound(createStubLlamaIndexService() as any)
+    await new Promise(resolve => setImmediate(resolve))
+
+    expect(mockSetContextSize).toHaveBeenCalledWith(null, 6, 'inst-S')
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenCalledWith(null, null, 6, 'inst-S')
+    expect(mockSubscribe).toHaveBeenCalledTimes(1)
+  })
+
   it('EngineBridgeService.getSnapshot() 仅在 ready/processing 返回 ctx_size，过渡态/离线态返回 null，applyStatus 变化触发广播', async () => {
     const { EngineBridgeService } =
       await import('../../runtime-services/engine-bridge/engine-bridge-service/engine-bridge-service')

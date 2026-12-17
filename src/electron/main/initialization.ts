@@ -124,16 +124,24 @@ function ensureEngineCtxSyncBound(): void {
       const initialCtx = engineBridgeService.getRuntimeContextSize?.()
       const initialRev = initialSnap?.revision ?? initialSnap?.raw?.revision
       const initialInstanceId = initialSnap?.raw?.instance_id ?? null
+      const initialIsServing =
+        initialSnap?.raw?.status === 'ready' || initialSnap?.raw?.status === 'processing'
       if (initialCtx) {
         llamaServerService?.setContextSize?.(initialCtx, initialRev, initialInstanceId)
+      } else if (initialSnap?.raw && !initialIsServing) {
+        llamaServerService?.setContextSize?.(null, initialRev, initialInstanceId)
       }
-      if (
-        initialSnap &&
-        (initialSnap.raw?.status === 'ready' || initialSnap.raw?.status === 'processing')
-      ) {
+      if (initialSnap && initialIsServing) {
         llamaServerService?.setOffloadModeFromRuntimeParams?.(
           initialSnap.raw?.runtime_params ?? undefined,
           initialSnap.backend ?? initialSnap.raw?.active_backend ?? initialSnap.raw?.backend,
+          initialRev,
+          initialInstanceId
+        )
+      } else if (initialSnap?.raw && !initialIsServing) {
+        llamaServerService?.setOffloadModeFromRuntimeParams?.(
+          null,
+          null,
           initialRev,
           initialInstanceId
         )
