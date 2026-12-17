@@ -116,10 +116,25 @@ export class WriteSetBatchDispatcher {
   private readonly statFile: (filePath: string) => Promise<{ size: number; mtimeMs: number }>
 
   constructor(private readonly deps: WriteSetBatchDispatcherDeps) {
-    this.maxBatchSize =
-      typeof deps.maxBatchSize === 'number' && Number.isFinite(deps.maxBatchSize)
-        ? Math.max(1, Math.trunc(deps.maxBatchSize))
-        : MAX_WRITE_BATCH_SIZE
+    if (deps.maxBatchSize === undefined) {
+      this.maxBatchSize = MAX_WRITE_BATCH_SIZE
+    } else if (typeof deps.maxBatchSize === 'number' && Number.isFinite(deps.maxBatchSize)) {
+      const truncated = Math.trunc(deps.maxBatchSize)
+      const clamped = Math.min(MAX_WRITE_BATCH_SIZE, Math.max(1, truncated))
+      if (clamped !== truncated) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[WriteSetDispatcher] maxBatchSize=${deps.maxBatchSize} 超出合法区间 [1, ${MAX_WRITE_BATCH_SIZE}]，已夹取为 ${clamped}`
+        )
+      }
+      this.maxBatchSize = clamped
+    } else {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[WriteSetDispatcher] maxBatchSize=${String(deps.maxBatchSize)} 非有限数值，已回退默认值 ${MAX_WRITE_BATCH_SIZE}`
+      )
+      this.maxBatchSize = MAX_WRITE_BATCH_SIZE
+    }
     this.coalesceWindowMs = deps.coalesceWindowMs ?? COALESCE_WINDOW_MS
     this.tailHookDebounceMs = deps.tailHookDebounceMs ?? TAIL_HOOK_DEBOUNCE_MS
     this.statFile = deps.statFile ?? (p => fs.stat(p))
@@ -988,6 +1003,9 @@ export class WriteSetBatchDispatcher {
     const segControlledCodes = new Set<string>()
     let minIdx = Infinity
     let maxIdx = -Infinity
+    let invalidMetaCount = 0
+    let firstInvalidChunkIndex: number | null = null
+    let firstParseErr: unknown = null
     for (const chunk of seg.chunks) {
       if (chunk.chunkIndex < minIdx) minIdx = chunk.chunkIndex
       if (chunk.chunkIndex > maxIdx) maxIdx = chunk.chunkIndex
@@ -1002,13 +1020,20 @@ export class WriteSetBatchDispatcher {
             }
           }
         } catch (parseErr) {
-          logger.warn(
-            LogCategory.ANALYSIS_QUEUE,
-            `[WriteSetDispatcher] 视频切片 meta JSON 解析失败，跳过受控码提取 (fp=${seg.fileFingerprint}, chunkIndex=${chunk.chunkIndex}):`,
-            parseErr
-          )
+          invalidMetaCount++
+          if (firstInvalidChunkIndex === null) {
+            firstInvalidChunkIndex = chunk.chunkIndex
+            firstParseErr = parseErr
+          }
         }
       }
+    }
+    if (invalidMetaCount > 0) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[WriteSetDispatcher] 视频切片 meta JSON 解析失败 ${invalidMetaCount} 条，已跳过受控码提取 (fp=${seg.fileFingerprint}, firstChunkIndex=${firstInvalidChunkIndex}):`,
+        firstParseErr
+      )
     }
 
     try {
