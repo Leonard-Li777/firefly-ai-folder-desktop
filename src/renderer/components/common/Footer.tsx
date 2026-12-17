@@ -112,34 +112,51 @@ export function Footer() {
 
   // 是否开启高级AI引擎（AI_SERVICE_MODE）：disabled / none = 仅基础AI引擎（Omni）生效
   const rawAiServiceMode = (config as any)?.AI_SERVICE_MODE
+  const configuredMode = rawAiServiceMode || modelMode || 'local'
   // 存量老用户若历史配置停留在已下架的 cpu（pocket-cpu-int8-onnx）且物理资产未安装，
   // 无需等待打开设置页，直接按 local 处理并静默纠偏配置，避免卡死在「[轻量CPU引擎] 已停止」且吞掉未启动引导。
   const isStaleUninstalledCpuMode =
-    (rawAiServiceMode === 'cpu' || modelMode === 'cpu') &&
-    llmSnapshot?.installation?.cpu === 'not_installed'
+    configuredMode === 'cpu' && llmSnapshot?.installation?.cpu === 'not_installed'
   const isAdvancedAiEnabled = rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none'
-  const currentAiServiceMode = isStaleUninstalledCpuMode
-    ? 'local'
-    : rawAiServiceMode || modelMode || 'local'
-  const isCpuMode =
-    !isStaleUninstalledCpuMode && (currentAiServiceMode === 'cpu' || modelMode === 'cpu')
+  const currentAiServiceMode = isStaleUninstalledCpuMode ? 'local' : configuredMode
+  const isCpuMode = !isStaleUninstalledCpuMode && currentAiServiceMode === 'cpu'
 
   const autoCorrectedCpuModeRef = useRef(false)
+  const autoCorrectingCpuModeRef = useRef(false)
   useEffect(() => {
+    if (!isStaleUninstalledCpuMode) {
+      autoCorrectedCpuModeRef.current = false
+      return
+    }
     if (
-      !isStaleUninstalledCpuMode ||
       rawAiServiceMode !== 'cpu' ||
-      autoCorrectedCpuModeRef.current
+      autoCorrectedCpuModeRef.current ||
+      autoCorrectingCpuModeRef.current
     ) {
       return
     }
-    autoCorrectedCpuModeRef.current = true
-    void useConfigStore
-      .getState()
-      .updateConfigValue('AI_SERVICE_MODE', 'local')
-      .catch(() => {})
-    if (window.electronAPI?.llmGateway?.setDesiredMode) {
-      void window.electronAPI.llmGateway.setDesiredMode('local').catch(() => {})
+    let cancelled = false
+    autoCorrectingCpuModeRef.current = true
+    void (async () => {
+      try {
+        // 先经网关落盘期望模式（同步更新 AI_SERVICE_MODE 与 AI_SERVICE_LAST_ENABLED_MODE），
+        // 再同步渲染层 config store，避免双写竞态或失败后永久锁死不再重试。
+        if (window.electronAPI?.llmGateway?.setDesiredMode) {
+          await window.electronAPI.llmGateway.setDesiredMode('local')
+        }
+        if (cancelled) return
+        await useConfigStore.getState().updateConfigValue('AI_SERVICE_MODE', 'local')
+        if (!cancelled) {
+          autoCorrectedCpuModeRef.current = true
+        }
+      } catch {
+        // 失败时不置位 autoCorrectedCpuModeRef，允许后续状态刷新时安全重试
+      } finally {
+        autoCorrectingCpuModeRef.current = false
+      }
+    })()
+    return () => {
+      cancelled = true
     }
   }, [isStaleUninstalledCpuMode, rawAiServiceMode])
 
@@ -393,6 +410,13 @@ export function Footer() {
   }, [])
 
   // 服务切换/初始化等过渡状态：此期间模型信息可能仍是旧模型，不应展示推荐提示
+  const isLocalEngineNotReady =
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    !isCpuMode &&
+    engineSnapshot !== null &&
+    (!engineSnapshot.connected ||
+      (engineSnapshot.raw?.status !== 'ready' && engineSnapshot.raw?.status !== 'processing'))
   const isModelTransitioning =
     serviceStatus === AIServiceStatus.RESTARTING ||
     serviceStatus === AIServiceStatus.INITIALIZING ||
@@ -400,7 +424,8 @@ export function Footer() {
     serviceStatus === AIServiceStatus.CONNECTING ||
     serviceStatus === AIServiceStatus.STOPPED ||
     serviceStatus === AIServiceStatus.PENDING ||
-    serviceStatus === AIServiceStatus.CONFIGURING
+    serviceStatus === AIServiceStatus.CONFIGURING ||
+    isLocalEngineNotReady
 
   const shouldShowRecommendation = useMemo(() => {
     // 仅在已开启高级AI引擎且选择萤核AI引擎（本地模式）时才检测推荐；
@@ -434,6 +459,14 @@ export function Footer() {
 
   function getFooterDisplay(status: AIServiceStatus) {
     if (isCpuMode) {
+      // 网关快照尚未首次水合时，不提前闪烁「[轻量CPU引擎] 已停止」，避免老配置冷启动抖动
+      if (llmSnapshot === null && status !== AIServiceStatus.PROCESSING) {
+        return {
+          text: t('AI 服务未就绪'),
+          icon: 'radio_button_unchecked',
+          color: 'text-gray-400'
+        }
+      }
       const cpuHeader = `[${t('轻量CPU引擎')}]`
       const cpuRuntime = llmSnapshot?.runtime?.cpu || 'stopped'
       const unavailableReason = llmSnapshot?.unavailableReason
@@ -728,6 +761,9 @@ export function Footer() {
         if (engineSnapshot.raw?.status === 'starting') {
           return AIServiceStatus.INITIALIZING
         }
+        if (engineSnapshot.raw?.status === 'error') {
+          return AIServiceStatus.ERROR
+        }
         // 引擎已连接但 AI 推理服务未启动（status: "stopped"）
         return AIServiceStatus.STOPPED
       }
@@ -828,6 +864,9 @@ export function Footer() {
       'install_engine' in engineGuideDismissedMap ||
       'setup_model' in engineGuideDismissedMap ||
       'engine_offline' in engineGuideDismissedMap
+    // 必须校验本地生成式引擎真实运行态，不能依赖会被 Omni 队列分析置为 PROCESSING 的 effectiveStatus
+    const isLocalEngineRunning =
+      engineSnapshot?.raw?.status === 'ready' || engineSnapshot?.raw?.status === 'processing'
     if (
       !isProbing &&
       currentAiServiceMode === 'local' &&
@@ -836,8 +875,7 @@ export function Footer() {
       derivedSetupState === 'ready' &&
       guideVariant === 'none' &&
       engineSnapshot?.connected === true &&
-      (effectiveStatus === AIServiceStatus.IDLE ||
-        effectiveStatus === AIServiceStatus.PROCESSING) &&
+      isLocalEngineRunning &&
       hasEngineGuideDismiss
     ) {
       const next = clearEngineGuideDismissVariants(
@@ -857,7 +895,7 @@ export function Footer() {
     derivedSetupState,
     guideVariant,
     engineSnapshot?.connected,
-    effectiveStatus,
+    engineSnapshot?.raw?.status,
     engineGuideDismissedMap
   ])
 
@@ -1218,21 +1256,24 @@ export function Footer() {
     }
   }, [isQueueAnalyzing, lifecyclePhase, omniStatus, activeLanguage])
 
-  // 本地生成式引擎当前明确不可用（如未安装模型/未装后端/离线/报错，或已停止且无任何可用模型）时，
-  // 队列文件分析实际由内置检索式引擎（Omni）执行，不得误报「[本地] cuda AI 分析进行中...」。
+  // 本地生成式引擎当前明确不可用（如未安装模型/未装后端/离线/报错，或推理服务处于 stopped）时，
+  // 队列文件分析实际由内置检索式引擎（Omni）执行，不得误报「[本地] ... AI 分析进行中...」。
   const isLocalEngineNotAnalyzing =
     currentAiServiceMode === 'local' &&
     isAdvancedAiEnabled &&
     !isCpuMode &&
     (isLocalGenerativeEngineUnavailable(engineSnapshot, effectiveErrorCode) ||
-      (engineSnapshot?.connected === true &&
-        engineSnapshot.raw?.status === 'stopped' &&
-        !engineSnapshot.modelName &&
-        (!modelName || modelName === 'unknown')))
+      (engineSnapshot?.connected === true && engineSnapshot.raw?.status === 'stopped'))
 
-  // 轻量CPU引擎模式但未实际参与生成式推理（serviceStatus !== PROCESSING）时，
+  // 轻量CPU引擎模式但未实际参与生成式推理且非启动中时，
   // 队列文件分析同样由内置检索式引擎（Omni）执行，不得误报「[轻量CPU引擎] 已停止」。
-  const isCpuEngineNotAnalyzing = isCpuMode && serviceStatus !== AIServiceStatus.PROCESSING
+  const cpuRuntime = llmSnapshot?.runtime?.cpu || 'stopped'
+  const isCpuEngineStarting =
+    cpuRuntime === 'loading' ||
+    serviceStatus === AIServiceStatus.LOADING ||
+    serviceStatus === AIServiceStatus.INITIALIZING
+  const isCpuEngineNotAnalyzing =
+    isCpuMode && serviceStatus !== AIServiceStatus.PROCESSING && !isCpuEngineStarting
 
   const isLocalEngineAnalyzing =
     currentAiServiceMode === 'local' &&

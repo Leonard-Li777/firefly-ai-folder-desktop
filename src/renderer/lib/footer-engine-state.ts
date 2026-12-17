@@ -405,7 +405,17 @@ export function resolveFooterEnginePresentation(
     }
   }
 
-  // 3. 计算本地首次安装/配置引导子态（过渡/分析态隐藏引导，保留主进度反馈）
+  // 3. 计算真实故障展示（提前计算，确保存在未抑制的真实故障时不被 engine_offline 引导子态覆写左下角报错文案）
+  const hasRawError = input.isCpuMode
+    ? input.hasCpuError
+    : (input.serviceStatus === AIServiceStatus.ERROR ||
+        input.hasStoreError ||
+        (isLocalAdvancedMode && input.engineReportedError)) &&
+      !(input.currentAiServiceMode !== 'cloud' && input.isCloudApiKeyError)
+
+  const showAiError = hasRawError && !suppressError
+
+  // 4. 计算本地首次安装/配置引导子态（过渡/分析态隐藏引导，保留主进度反馈；存在真实故障时不进入 engine_offline）
   let guideVariant: FooterGuideVariant = 'none'
   if (
     isLocalAdvancedMode &&
@@ -423,6 +433,7 @@ export function resolveFooterEnginePresentation(
     ) {
       guideVariant = 'setup_model'
     } else if (
+      !showAiError &&
       (input.setupState === 'offline' ||
         (input.setupState === 'ready' && input.effectiveStatus === AIServiceStatus.STOPPED)) &&
       !input.isEngineHibernated &&
@@ -431,16 +442,6 @@ export function resolveFooterEnginePresentation(
       guideVariant = 'engine_offline'
     }
   }
-
-  // 4. 计算真实故障展示（已配置态涵盖 engineReportedError，避免 raw.status === 'error' 静默丢失）
-  const hasRawError = input.isCpuMode
-    ? input.hasCpuError
-    : (input.serviceStatus === AIServiceStatus.ERROR ||
-        input.hasStoreError ||
-        (isLocalAdvancedMode && input.engineReportedError)) &&
-      !(input.currentAiServiceMode !== 'cloud' && input.isCloudApiKeyError)
-
-  const showAiError = hasRawError && !suppressError
 
   // 5. 按子态判定当前引导与高性能显卡推荐是否处于 24h 静默期
   const isCurrentGuideDismissed =

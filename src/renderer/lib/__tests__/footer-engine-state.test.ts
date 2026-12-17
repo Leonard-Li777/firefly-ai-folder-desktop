@@ -633,3 +633,51 @@ describe('isLocalGenerativeEngineUnavailable', () => {
     ).toBe(false)
   })
 })
+
+describe('resolveFooterEnginePresentation — 真实故障与 engine_offline 互斥（P0-2）', () => {
+  it('setupState=ready + effectiveStatus=STOPPED 但存在未抑制真实故障（engineReportedError / hasStoreError）时，不进入 engine_offline，确保 error 优先', () => {
+    const res = resolveFooterEnginePresentation({
+      currentAiServiceMode: 'local',
+      isAdvancedAiEnabled: true,
+      isCpuMode: false,
+      setupState: 'ready',
+      effectiveStatus: AIServiceStatus.STOPPED,
+      serviceStatus: AIServiceStatus.STOPPED,
+      effectiveErrorCode: null,
+      hasStoreError: false,
+      hasCpuError: false,
+      engineReportedError: true,
+      isCloudApiKeyError: false,
+      showRecommendation: false,
+      engineGuideDismissedMap: {},
+      nowMs: 1_700_000_000_000
+    })
+
+    expect(res.showAiError).toBe(true)
+    expect(res.topBanner).toBe('error')
+    expect(res.guideVariant).toBe('none')
+  })
+
+  it('setupState=ready + effectiveStatus=ERROR 时直接展示 error，不进入 engine_offline', () => {
+    const res = resolveFooterEnginePresentation({
+      currentAiServiceMode: 'local',
+      isAdvancedAiEnabled: true,
+      isCpuMode: false,
+      setupState: 'ready',
+      effectiveStatus: AIServiceStatus.ERROR,
+      serviceStatus: AIServiceStatus.ERROR,
+      effectiveErrorCode: AIErrorType.GPU_DRIVER_OUTDATED,
+      hasStoreError: true,
+      hasCpuError: false,
+      engineReportedError: true,
+      isCloudApiKeyError: false,
+      showRecommendation: false,
+      engineGuideDismissedMap: {},
+      nowMs: 1_700_000_000_000
+    })
+
+    expect(res.showAiError).toBe(true)
+    expect(res.topBanner).toBe('error')
+    expect(res.guideVariant).toBe('none')
+  })
+})
