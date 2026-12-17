@@ -101,6 +101,10 @@ vi.mock('electron', () => ({
     isPackaged: false,
     getPath: vi.fn(() => os.tmpdir())
   },
+  powerMonitor: {
+    on: vi.fn(),
+    removeListener: vi.fn()
+  },
   dialog: {},
   shell: {}
 }))
@@ -156,6 +160,7 @@ describe('延迟建库前冷启动门控与 PostHog 严格 CSP 防御回归', ()
       __PosthogExtensions__: phExtensions,
       electronAPI: {
         isPackaged: true,
+        getMachineId: vi.fn(async () => 'machine-test-1'),
         getHardwareInfo: vi.fn(async () => ({
           isSessionRecordingEligible: true,
           sessionRecordingReason: 'RTX 3060'

@@ -55,6 +55,18 @@ export const QuotaWarningBar: React.FC<QuotaWarningBarProps> = ({
     }
   }, [currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
 
+  // 订阅工作目录就绪/变更广播：防止建库前已命中缓存 quota（hasQuota 初始即 true）时漏补拉真实计数
+  useEffect(() => {
+    if (currentWorkspaceDirectory?.type === 'SPEEDY' || !hasQuota) return
+    const handleWorkspaceUpdated = () => {
+      fetchAnalyzedCount()
+    }
+    window.addEventListener('workspace-directories-updated', handleWorkspaceUpdated)
+    return () => {
+      window.removeEventListener('workspace-directories-updated', handleWorkspaceUpdated)
+    }
+  }, [currentWorkspaceDirectory?.type, hasQuota, fetchAnalyzedCount])
+
   // 监听分析队列变化，自动刷新计数
   useEffect(() => {
     if (currentWorkspaceDirectory?.type === 'SPEEDY') return
