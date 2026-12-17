@@ -132,7 +132,7 @@ function ensureEngineCtxSyncBound(): void {
         (initialSnap.raw?.status === 'ready' || initialSnap.raw?.status === 'processing')
       ) {
         llamaServerService?.setOffloadModeFromRuntimeParams?.(
-          initialSnap.raw?.runtime_params,
+          initialSnap.raw?.runtime_params ?? undefined,
           initialSnap.backend ?? initialSnap.raw?.active_backend ?? initialSnap.raw?.backend,
           initialRev,
           initialInstanceId
@@ -147,7 +147,7 @@ function ensureEngineCtxSyncBound(): void {
           llamaServerService?.setContextSize?.(snap.runtimeContextSize, rev, instanceId)
           const isServing = snap.raw?.status === 'ready' || snap.raw?.status === 'processing'
           llamaServerService?.setOffloadModeFromRuntimeParams?.(
-            isServing ? snap.raw?.runtime_params : null,
+            isServing ? (snap.raw?.runtime_params ?? undefined) : null,
             isServing ? (snap.backend ?? snap.raw?.active_backend ?? snap.raw?.backend) : null,
             rev,
             instanceId

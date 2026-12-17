@@ -187,7 +187,7 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
             status?: string
             active_backend?: string
             backend?: string
-            runtime_params?: { ctx_size?: number; n_gpu_layers?: number }
+            runtime_params?: { ctx_size?: number; n_gpu_layers?: number } | null
           } | null
         }) => void)
       | null = null
@@ -313,6 +313,25 @@ describe('AC-3: 宿主跨实例单例上下文窗口订阅与 EngineBridgeSnapsh
       { ctx_size: 60416, n_gpu_layers: -1 },
       'cuda',
       1,
+      'inst-B'
+    )
+
+    // 服务态 runtime_params 为 null 但 backend 为 cpu：必须归一化为 undefined（而非离线 null）再传入
+    capturedSubscriber!({
+      runtimeContextSize: null,
+      revision: 2,
+      backend: 'cpu',
+      raw: {
+        instance_id: 'inst-B',
+        status: 'ready',
+        active_backend: 'cpu',
+        runtime_params: null
+      }
+    })
+    expect(mockSetOffloadModeFromRuntimeParams).toHaveBeenLastCalledWith(
+      undefined,
+      'cpu',
+      2,
       'inst-B'
     )
   })
