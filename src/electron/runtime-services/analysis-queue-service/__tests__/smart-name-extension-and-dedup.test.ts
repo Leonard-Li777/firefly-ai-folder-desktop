@@ -93,6 +93,8 @@ describe('ensureSmartNameExtension', () => {
   it('防御仅含扩展名或尾随点号的非法词干输入', () => {
     expect(ensureSmartNameExtension('.png', '.png', 'fallback.png')).toBe('fallback.png')
     expect(ensureSmartNameExtension('报告.', '.pdf', 'report.pdf')).toBe('报告.pdf')
+    expect(ensureSmartNameExtension('算法笔记', '.c++', 'main.c++')).toBe('算法笔记.c++')
+    expect(ensureSmartNameExtension('算法笔记.C++', '.c++', 'main.c++')).toBe('算法笔记.c++')
   })
 })
 

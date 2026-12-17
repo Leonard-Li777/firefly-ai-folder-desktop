@@ -8,7 +8,6 @@ import {
   isCategory,
   isDecodableImage,
   sanitizeFilename,
-  cleanSmartName,
   sanitizeAITagValue,
   isControlledCodeLeak,
   isValidAITag,
@@ -39,6 +38,10 @@ import { preResolveControlledCandidates } from '@pro'
 const CONTENT_TAGS_NAME = CANONICAL_NAMES.CONTENT_TAGS
 import { DeterministicCodeGenerator, stripXmlWrapperTags } from '@firefly/core-engine'
 import { databaseService } from '../../database/database-service'
+import {
+  ensureSmartNameExtension,
+  resolveUniqueSmartNameWithDb
+} from '../../database/dao/file-dao/smart-name-unique'
 import { readDisplayLocale } from '../../database/database-service/display-locale-seam'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -189,21 +192,22 @@ export async function saveCloudResult(
     const isHit = isCloudCache ? 1 : 0
     const lastHitAt = isHit ? new Date().toISOString() : null
 
-    // 智能文件名落盘前进行重名检测：同工作区内重名时自动追加编号后缀，并清洗无意义前缀（rawSmartName 不需要带扩展名）
-    const itemExt = path.extname(item.name || '').replace(/^\./, '')
-    let rawSmartName = cleanSmartName(data.smart_name || data.smartName || item.name, item.name)
-    if (itemExt) {
-      rawSmartName = rawSmartName.replace(new RegExp(`\\.${itemExt}$`, 'i'), '')
-    }
-    rawSmartName = rawSmartName.replace(/\.[a-zA-Z0-9]{1,10}$/i, '').trim()
-    if (!rawSmartName) {
-      rawSmartName = path.basename(item.name || '', path.extname(item.name || ''))
-    }
-    const smartName = await databaseService.resolveUniqueSmartName(
-      rawSmartName,
-      fileFingerprint,
-      workspaceId
+    // 智能文件名规范化：保留原始扩展名（防止目录树缺失后缀）并安全剥离纯词干落 raw_smart_name；
+    // 重名去重延后至同步事务内执行，彻底消除与 addDirectory/ensureCodesHydrated/compress 之间的 TOCTOU 竞态
+    const fallbackFileName = item.name || path.basename(filePath)
+    const effectiveExt = normalizeFileExtension(fileType || path.extname(fallbackFileName))
+    const normalizedSmartName = ensureSmartNameExtension(
+      data.smart_name || data.smartName || fallbackFileName,
+      effectiveExt,
+      fallbackFileName
     )
+    const normalizedExt = path.extname(normalizedSmartName)
+    const rawSmartName =
+      (normalizedExt
+        ? normalizedSmartName.slice(0, -normalizedExt.length)
+        : normalizedSmartName
+      ).trim() || path.basename(fallbackFileName, path.extname(fallbackFileName))
+    let smartName = normalizedSmartName
     const description = data.description || data.summary || null
     const content = data.content || data.textContent || null
     // 云端多模态描述同样可能携带小模型输出的 XML 包装标记（<response><description> 等），落库前统一清洗
@@ -287,16 +291,42 @@ export async function saveCloudResult(
     // 本次回灌是否造成文件标签集合增删（供事务末尾置 files.pinyin_state=0 脏标记）
     let tagsChanged = false
     const runTransaction = db.transaction(() => {
+      const existingFile = db
+        .prepare(`SELECT smart_name, smart_name_source FROM files WHERE file_fingerprint = ?`)
+        .get(fileFingerprint) as
+        | { smart_name?: string | null; smart_name_source?: string | null }
+        | undefined
+      if (existingFile?.smart_name_source === 'user' && existingFile.smart_name?.trim()) {
+        smartName = existingFile.smart_name
+      } else {
+        smartName = resolveUniqueSmartNameWithDb(
+          db,
+          normalizedSmartName,
+          fileFingerprint,
+          workspaceId
+        )
+      }
+      fileData.smartName = smartName
       db.prepare(
         `
         INSERT INTO files (
-          file_fingerprint, smart_name, smart_name_source, description, size, extension, file_group,
+          file_fingerprint, smart_name, raw_smart_name, smart_name_source, description, size, extension, file_group,
           author, language, is_hit, last_hit_at, sync_status,
           created_at, modified_at, accessed_at
-        ) VALUES (?, ?, 'ai', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, 'ai', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(file_fingerprint) DO UPDATE SET
-          smart_name = excluded.smart_name,
-          smart_name_source = 'ai',
+          smart_name = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name
+            ELSE excluded.smart_name
+          END,
+          raw_smart_name = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.raw_smart_name
+            ELSE COALESCE(excluded.raw_smart_name, files.raw_smart_name)
+          END,
+          smart_name_source = CASE
+            WHEN COALESCE(files.smart_name_source, '') = 'user' THEN files.smart_name_source
+            ELSE 'ai'
+          END,
           description = excluded.description,
           extension = excluded.extension,
           file_group = excluded.file_group,
@@ -310,6 +340,7 @@ export async function saveCloudResult(
       ).run(
         fileFingerprint,
         smartName,
+        rawSmartName,
         description,
         stats.size,
         normalizeFileExtension(fileType),
