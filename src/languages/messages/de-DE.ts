@@ -14315,6 +14315,12 @@ export default {
   '39205': '更多整理方式',
   '39206': '按需选用外部 AI、本地大模型或自定义目录大纲',
   '39207': '直接手写或粘贴目录大纲，右侧实时预览结构，快速把文件归入指定文件夹。',
+  '39221': 'Langsamer Modus (Videospeicher sparen)',
+  '39222':
+    'Der verfügbare Videospeicher ist derzeit knapp, daher läuft das Modell im langsamen Modus zum Sparen von Videospeicher und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln.',
+  '39223': 'Langsamer Prozessormodus',
+  '39224':
+    'Die Grafikkartenbeschleunigung ist derzeit nicht aktiviert, daher läuft das Modell langsam über den Prozessor und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln oder den Grafikkartentreiber überprüfen.',
   '39240': 'Interner Dienstfehler',
   '39241': 'Vollständige Unterlagen zur Hochzeitsplanung',
   '39242':
