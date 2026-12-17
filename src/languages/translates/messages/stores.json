@@ -280,7 +280,7 @@
     "de-DE": "Fehler beim Abrufen eines Ruhezustand-Snapshots",
     "fr-FR": "Impossible d'obtenir un instantané d'hibernation",
     "ko-KR": "최대 절전 모드 스냅샷을 가져오지 못했습니다.",
-    "$files": ["src/renderer/stores/hibernation-store.ts(1650-1662)"],
+    "$files": ["src/renderer/stores/hibernation-store.ts(1793-1805)"],
     "$id": 38286,
     "$reviewed": {
       "ar-EG": "eeacafa9",
@@ -304,7 +304,7 @@
     "de-DE": "Modulspeicher konnte nicht freigegeben werden",
     "fr-FR": "Échec de la libération de la mémoire du module",
     "ko-KR": "모듈 메모리를 해제하지 못했습니다.",
-    "$files": ["src/renderer/stores/hibernation-store.ts(2191-2203)"],
+    "$files": ["src/renderer/stores/hibernation-store.ts(2334-2346)"],
     "$id": 38287,
     "$reviewed": {
       "ar-EG": "931f7320",
@@ -328,7 +328,7 @@
     "de-DE": "Modul zurücksetzen {{targetId}} fehlgeschlagen",
     "fr-FR": "La réinitialisation du module {{targetId}} a échoué",
     "ko-KR": "모듈 재설정{{targetId}}실패",
-    "$files": ["src/renderer/stores/hibernation-store.ts(2566-2590)"],
+    "$files": ["src/renderer/stores/hibernation-store.ts(2709-2733)"],
     "$id": 38288,
     "$reviewed": {
       "ar-EG": "bf74d8fc",
@@ -352,7 +352,7 @@
     "de-DE": "Wiederholungsmodul {{targetId}} fehlgeschlagen",
     "fr-FR": "Échec de la nouvelle tentative du module {{targetId}}",
     "ko-KR": "다시 시도 모듈{{targetId}}실패",
-    "$files": ["src/renderer/stores/hibernation-store.ts(2933-2957)"],
+    "$files": ["src/renderer/stores/hibernation-store.ts(3076-3100)"],
     "$id": 38289,
     "$reviewed": {
       "ar-EG": "ee37197b",
@@ -3307,18 +3307,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(33531-33538)"],
-    "$id": 35592,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 35592
   },
   "下载失败": {
     "en-US": "Download failed",

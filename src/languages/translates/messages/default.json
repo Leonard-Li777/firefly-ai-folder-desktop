@@ -147,30 +147,6 @@
       "ru-RU": "2111ddf1"
     }
   },
-  "AI 引擎启动中...": {
-    "en-US": "Starting AI engine...",
-    "es-ES": "Iniciando el motor de IA...",
-    "ar-EG": "جارٍ تشغيل محرك الذكاء الاصطناعي...",
-    "pt-PT": "A iniciar o motor de IA...",
-    "ru-RU": "Запуск ИИ-движка...",
-    "ja-JP": "AIエンジンを起動中...",
-    "de-DE": "KI-Engine wird gestartet...",
-    "fr-FR": "Démarrage du moteur IA...",
-    "ko-KR": "AI 엔진 시작 중...",
-    "$files": ["src/renderer/App.tsx(69046-69061)"],
-    "$id": 39182,
-    "$reviewed": {
-      "ar-EG": "4c2faa0a",
-      "de-DE": "c8909570",
-      "en-US": "a16f4ab3",
-      "es-ES": "60ae3048",
-      "fr-FR": "afde1cd8",
-      "ja-JP": "58278317",
-      "ko-KR": "4a4af2c2",
-      "pt-PT": "ebd1c535",
-      "ru-RU": "515aeadc"
-    }
-  },
   "应用准备耗时较长": {
     "en-US": "Application preparation is taking longer than expected",
     "es-ES": "La preparación de la aplicación está tardando más de lo habitual",
@@ -181,7 +157,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(69619-69631)"],
+    "$files": ["src/renderer/App.tsx(69285-69297)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -205,7 +181,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(69635-69646)"],
+    "$files": ["src/renderer/App.tsx(69301-69312)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -229,7 +205,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(69802-69843)"],
+    "$files": ["src/renderer/App.tsx(69468-69509)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -253,7 +229,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(69865-69890)"],
+    "$files": ["src/renderer/App.tsx(69531-69556)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -277,7 +253,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(70392-70405)"],
+    "$files": ["src/renderer/App.tsx(70058-70071)"],
     "$id": 38064,
     "$reviewed": {
       "ar-EG": "f445040f",
@@ -301,7 +277,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(70409-70417)"],
+    "$files": ["src/renderer/App.tsx(70075-70083)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -325,7 +301,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(70949-70965)"],
+    "$files": ["src/renderer/App.tsx(70615-70631)"],
     "$id": 38066,
     "$reviewed": {
       "ar-EG": "a5a34444",
@@ -349,7 +325,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(71050-71090)"],
+    "$files": ["src/renderer/App.tsx(70716-70756)"],
     "$id": 38067,
     "$reviewed": {
       "ar-EG": "a09b0b6c",
@@ -373,7 +349,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(71629-71640)"],
+    "$files": ["src/renderer/App.tsx(71295-71306)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -397,7 +373,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(71644-71650)"],
+    "$files": ["src/renderer/App.tsx(71310-71316)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -421,7 +397,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(72481-72489)"],
+    "$files": ["src/renderer/App.tsx(72147-72155)"],
     "$id": 38072,
     "$reviewed": {
       "ar-EG": "2c3f94f8",
@@ -445,7 +421,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(73302-73310)"],
+    "$files": ["src/renderer/App.tsx(72968-72976)"],
     "$id": 38073,
     "$reviewed": {
       "ar-EG": "0c2b2845",
@@ -925,6 +901,30 @@
       "ru-RU": "8a80b445"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -1303,28 +1303,28 @@
       "ru-RU": "26362a58"
     }
   },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
-    "$id": 22920,
+  "正在处理中，请等待当前任务完成": {
+    "en-US": "Processing, please wait for the current task to be completed",
+    "es-ES": "Procesando, espere a que se complete la tarea actual",
+    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
+    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
+    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
+    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
+    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
+    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
+    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
+    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
+    "$id": 7661,
     "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
+      "ar-EG": "c74bf58a",
+      "de-DE": "c39adba5",
+      "en-US": "122668f1",
+      "es-ES": "2df91ab2",
+      "fr-FR": "9fb007d7",
+      "ja-JP": "227603b9",
+      "ko-KR": "5841ca18",
+      "pt-PT": "7e395997",
+      "ru-RU": "ec45c3a1"
     }
   },
   "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
@@ -1349,30 +1349,6 @@
       "ko-KR": "65f096cf",
       "pt-PT": "77aa09dd",
       "ru-RU": "e5830b9e"
-    }
-  },
-  "正在处理中，请等待当前任务完成": {
-    "en-US": "Processing, please wait for the current task to be completed",
-    "es-ES": "Procesando, espere a que se complete la tarea actual",
-    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
-    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
-    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
-    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
-    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
-    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
-    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
-    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
-    "$id": 7661,
-    "$reviewed": {
-      "ar-EG": "c74bf58a",
-      "de-DE": "c39adba5",
-      "en-US": "122668f1",
-      "es-ES": "2df91ab2",
-      "fr-FR": "9fb007d7",
-      "ja-JP": "227603b9",
-      "ko-KR": "5841ca18",
-      "pt-PT": "7e395997",
-      "ru-RU": "ec45c3a1"
     }
   },
   "云端执行失败": {

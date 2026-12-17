@@ -1587,7 +1587,7 @@
       "src/renderer/components/settings/unit-recognition-settings.tsx(19704-19715)",
       "src/renderer/components/settings/unit-recognition-settings.tsx(21866-21877)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(18900-18911)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38586-38597)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38680-38691)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(9891-9902)",
       "src/renderer/components/settings/workspace/TriStateCustomFieldsTable.tsx(4880-4891)",
       "src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(10809-10820)",
@@ -4031,7 +4031,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -4876,7 +4875,7 @@
     "ko-KR": "인덱스 상태를 읽는 중...",
     "$files": [
       "src/renderer/components/settings/basic-ai-engine-config-settings.tsx(6694-6707)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(52100-52113)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(52194-52207)"
     ],
     "$id": 22060,
     "$reviewed": {
@@ -4951,7 +4950,7 @@
     "ko-KR": "의미론적 인덱스 재구축",
     "$files": [
       "src/renderer/components/settings/basic-ai-engine-config-settings.tsx(7605-7615)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(53160-53170)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(53254-53264)"
     ],
     "$id": 22063,
     "$reviewed": {
@@ -5485,7 +5484,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6191,7 +6189,7 @@
       "src/renderer/components/settings/m5-tts-settings.tsx(25390-25396)",
       "src/renderer/components/settings/tts-settings.tsx(20966-20972)",
       "src/renderer/components/settings/tts-settings.tsx(34018-34024)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(25775-25781)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(25869-25875)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(29235-29241)"
     ],
     "$id": 20586,
@@ -6273,7 +6271,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9054,18 +9051,7 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2107-2114)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(941-948)"
     ],
-    "$id": 38632,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 38632
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12621,7 +12607,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13155,7 +13140,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -15897,7 +15881,7 @@
     "ko-KR": "현재 기본 의미 검색 엔진",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(25614-25628)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(27823-27837)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(27917-27931)"
     ],
     "$id": 31578,
     "$reviewed": {
@@ -15924,7 +15908,7 @@
     "ko-KR": "스위치",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(26073-26079)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(28460-28466)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(28554-28560)"
     ],
     "$id": 31579,
     "$reviewed": {
@@ -16910,7 +16894,7 @@
     "$files": [
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(29217-29227)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(18933-18943)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38601-38611)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(38695-38705)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(9924-9934)",
       "src/renderer/components/settings/workspace/TriStateCustomFieldsTable.tsx(4895-4905)",
       "src/renderer/components/settings/workspace/TriStateFieldFeedback.tsx(10824-10834)",
@@ -19736,7 +19720,7 @@
     "ko-KR": "단일 동영상의 최대 스크린샷 수",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(2731-2744)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(39941-39954)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40035-40048)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2029-2042)"
     ],
     "$id": 23176,
@@ -19764,7 +19748,7 @@
     "ko-KR": "렌즈 전환으로 선명도 포착",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(2791-2804)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41541-41554)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41635-41648)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2089-2102)"
     ],
     "$id": 23180,
@@ -19792,7 +19776,7 @@
     "ko-KR": "영상 인식 정밀도",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(2852-2863)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43858-43869)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43952-43963)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2150-2161)"
     ],
     "$id": 23186,
@@ -19849,7 +19833,7 @@
     "ko-KR": "비디오 오디오 회선 인식 상한",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(2975-2989)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48411-48425)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48505-48519)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2273-2287)"
     ],
     "$id": 23189,
@@ -19877,7 +19861,7 @@
     "ko-KR": "순수 오디오 받아쓰기 시간의 상한",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3041-3054)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48902-48915)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48996-49009)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2339-2352)"
     ],
     "$id": 38416,
@@ -19905,8 +19889,8 @@
     "ko-KR": "텍스트는 직접 사진을 찾을 수 있습니다",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3097-3107)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50456-50466)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51105-51115)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50550-50560)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51199-51209)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(2395-2405)"
     ],
     "$id": 38417,
@@ -19966,7 +19950,7 @@
     "ko-KR": "표준 분석",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3485-3493)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(22387-22395)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(22481-22489)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3802-3810)"
     ],
     "$id": 20581,
@@ -19994,7 +19978,7 @@
     "ko-KR": "향상된 분석",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3536-3544)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24184-24192)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24278-24286)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3853-3861)"
     ],
     "$id": 20584,
@@ -20022,7 +20006,7 @@
     "ko-KR": "전체 분석",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3585-3593)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(26450-26458)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(26544-26552)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(3902-3910)"
     ],
     "$id": 20587,
@@ -20050,9 +20034,9 @@
     "ko-KR": "일반",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3692-3698)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37180-37186)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41722-41728)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(42804-42810)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37274-37280)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41816-41822)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(42898-42904)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4009-4015)"
     ],
     "$id": 23169,
@@ -20080,8 +20064,8 @@
     "ko-KR": "민감함(권장)",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3737-3748)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41792-41803)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(42896-42907)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41886-41897)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(42990-43001)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4054-4065)"
     ],
     "$id": 23181,
@@ -20109,8 +20093,8 @@
     "ko-KR": "매우 높음(삼킴 방지)",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3789-3801)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41865-41877)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(42943-42955)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41959-41971)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43037-43049)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4106-4118)"
     ],
     "$id": 23182,
@@ -20138,8 +20122,8 @@
     "ko-KR": "부드럽고 매우 빠릅니다.",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3971-3979)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44038-44046)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44793-44801)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44132-44140)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44887-44895)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4288-4296)"
     ],
     "$id": 22152,
@@ -20167,8 +20151,8 @@
     "ko-KR": "HD 벌금",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3983-3991)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44050-44058)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(45610-45618)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44144-44152)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(45704-45712)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4300-4308)"
     ],
     "$id": 22158,
@@ -20196,7 +20180,7 @@
     "ko-KR": "열려 있는",
     "$files": [
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(4128-4133)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40208-40213)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40302-40307)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3398-3403)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(4445-4450)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5441-5446)"
@@ -20266,7 +20250,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -21452,7 +21435,7 @@
     "de-DE": "Extreme Geschwindigkeit",
     "fr-FR": "Ultra-rapide",
     "ko-KR": "초고속",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(21754-21760)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(21848-21854)"],
     "$id": 20580,
     "$reviewed": {
       "ar-EG": "b05148c4",
@@ -21476,7 +21459,7 @@
     "de-DE": "Schnelle Erfassung von Datei-Tags, intelligenten Dateinamen und Zusammenfassungen basierend auf der Suchmaschine",
     "fr-FR": "Acquisition à grande vitesse de balises de fichiers, de noms de fichiers intelligents et de résumés basés sur un moteur de recherche",
     "ko-KR": "검색 엔진을 기반으로 파일 태그, 지능형 파일 이름 및 요약을 고속으로 획득",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(22541-22569)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(22635-22663)"],
     "$id": 28433,
     "$reviewed": {
       "ar-EG": "852d8bb6",
@@ -21500,7 +21483,7 @@
     "de-DE": "Gleichgewicht",
     "fr-FR": "Équilibre",
     "ko-KR": "균형",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(23497-23503)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(23591-23597)"],
     "$id": 38422,
     "$reviewed": {
       "ar-EG": "77aecf0a",
@@ -21524,7 +21507,7 @@
     "de-DE": "[Standardanalyse] + Die generative Engine optimiert intelligente Dateinamen und Beschreibungen sowie zusätzliche Tags",
     "fr-FR": "[Analyse standard] + Le moteur génératif peaufine les noms et descriptions de fichiers intelligents et les balises supplémentaires",
     "ko-KR": "[표준 분석] + 생성 엔진이 스마트 파일 이름과 설명, 보조 태그를 다듬습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24482-24515)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24576-24609)"],
     "$id": 28434,
     "$reviewed": {
       "ar-EG": "3f4853d1",
@@ -21549,8 +21532,8 @@
     "fr-FR": "Le moteur génératif doit être activé dans les paramètres système",
     "ko-KR": "시스템 설정에서 생성 엔진을 활성화해야 합니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24793-24810)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(27070-27087)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(24887-24904)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(27164-27181)"
     ],
     "$id": 28435,
     "$reviewed": {
@@ -21575,7 +21558,7 @@
     "de-DE": "[Erweiterte Analyse] + Umfassende KI-Analyse, einschließlich Qualitätsbewertungen und detaillierter Bilder, Beschreibungen von Audioinhalten und weiteren Tags",
     "fr-FR": "[Analyse améliorée] + Analyse complète de l'IA, comprenant des scores de qualité et des images détaillées, des descriptions de contenu audio et plus de balises",
     "ko-KR": "[분석 강화] + 품질 점수, 상세 사진, 오디오 콘텐츠 설명 등 종합적인 AI 분석",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(26748-26792)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(26842-26886)"],
     "$id": 23147,
     "$reviewed": {
       "ar-EG": "51155631",
@@ -21599,7 +21582,7 @@
     "de-DE": "Die semantische Indizierung wird von einer systemweit einheitlichen Basis gesteuert, und andere offizielle und Community-Datenbanken können im Plug-in-Center frei installiert oder gewechselt werden.",
     "fr-FR": "L'indexation sémantique est pilotée par une base unifiée à l'échelle du système, et d'autres bases officielles et communautaires peuvent être librement installées ou commutées dans le centre de plug-ins.",
     "ko-KR": "시맨틱 인덱싱은 시스템 전체의 통합 기반으로 구동되며, 기타 공식 및 커뮤니티 기반은 플러그인 센터에서 자유롭게 설치하거나 전환할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(28107-28149)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(28201-28243)"],
     "$id": 31580,
     "$reviewed": {
       "ar-EG": "c5557500",
@@ -21623,7 +21606,7 @@
     "de-DE": "Analyse- und Abrufmodus für Videobildschirme",
     "fr-FR": "Mode d'analyse et de récupération d'écran vidéo",
     "ko-KR": "비디오 화면 분석 및 검색 모드",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(28990-29005)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29084-29099)"],
     "$id": 23151,
     "$reviewed": {
       "ar-EG": "34520fbf",
@@ -21647,7 +21630,7 @@
     "de-DE": "Es bestimmt die Analysegeschwindigkeit, wenn die Datei zum ersten Mal importiert und sortiert wird, und ob die bestimmte Szene, die in der Mitte des Videos „vorbeiflitzt“, in der Suchleiste genau gesucht werden kann. Die Suchantwort erfolgt immer sofort in Millisekunden.",
     "fr-FR": "Il détermine la vitesse d'analyse lorsque le fichier est importé et trié pour la première fois, et si la scène spécifique qui « défile » au milieu de la vidéo peut être recherchée avec précision dans la barre de recherche. La réponse à la recherche est toujours instantanée en millisecondes.",
     "ko-KR": "처음 파일을 가져와서 정렬할 때의 분석 속도, 영상 중간에 '깜박이는' 특정 장면을 검색창에서 정확하게 검색할 수 있는지 여부를 결정합니다. 검색 응답은 항상 밀리초 단위로 즉각적입니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29089-29175)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29183-29269)"],
     "$id": 23152,
     "$reviewed": {
       "ar-EG": "c28e4df0",
@@ -21672,8 +21655,8 @@
     "fr-FR": "Personnalisé",
     "ko-KR": "맞춤형",
     "$files": [
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29466-29474)",
-      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36414-36422)"
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29560-29568)",
+      "src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36508-36516)"
     ],
     "$id": 23153,
     "$reviewed": {
@@ -21698,7 +21681,7 @@
     "de-DE": "Abdeckung der Bildschirmtiefenanalyse",
     "fr-FR": "Couverture de l'analyse de la profondeur de l'écran",
     "ko-KR": "화면 깊이 분석 범위",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(29981-29995)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(30075-30089)"],
     "$id": 23154,
     "$reviewed": {
       "ar-EG": "44eb6169",
@@ -21722,7 +21705,7 @@
     "de-DE": "Allen Versionen gemeinsam · Bis zu 3 Stunden",
     "fr-FR": "Commun à toutes les versions · Jusqu'à 3 heures",
     "ko-KR": "모든 버전 공통 · 최대 3시간",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(30215-30234)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(30309-30328)"],
     "$id": 54193,
     "$reviewed": {
       "ar-EG": "9d9bb231",
@@ -21746,7 +21729,7 @@
     "de-DE": "Die Obergrenze der Basis-Videobildschirmanalysezeit steht allen Versionen offen und kann im Folgenden frei auf bis zu 3 Stunden angepasst werden; Wenn Sie den gesamten Ton und das Video des Films gemeinsam abrufen und ein detailliertes Verständnis des Originalvideos benötigen, können Sie die Verbesserung der Audio- und Videotiefe in der „Ausstehenden Analysedatei“ aktivieren.",
     "fr-FR": "La limite supérieure du temps d'analyse de base de l'écran vidéo est ouverte à toutes les versions et peut être ajustée librement jusqu'à 3 heures ; si vous avez besoin d'une récupération conjointe de l'audio et de la vidéo de l'intégralité du film et d'une compréhension approfondie de la vidéo originale, vous pouvez activer l'amélioration de la profondeur audio et vidéo dans le « Fichier d'analyse en attente ».",
     "ko-KR": "기본 영상 화면 분석 시간의 상한은 모든 버전에 공개되어 있으며 최대 3시간 이하에서 자유롭게 조정 가능합니다. 전체 영화의 오디오 및 비디오에 대한 공동 검색과 원본 비디오에 대한 심층적인 이해가 필요한 경우 \"보류 중인 분석 파일\"에서 오디오 및 비디오 깊이 향상을 켤 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(30386-30491)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(30480-30585)"],
     "$id": 54194,
     "$reviewed": {
       "ar-EG": "de8511c5",
@@ -21770,7 +21753,7 @@
     "de-DE": "Extrem schnelle Archivierung",
     "fr-FR": "Archivage extrêmement rapide",
     "ko-KR": "매우 빠른 아카이빙",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31518-31526)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31612-31620)"],
     "$id": 23157,
     "$reviewed": {
       "ar-EG": "a512a4c9",
@@ -21794,7 +21777,7 @@
     "de-DE": "Analyse 3–5 Sekunden/Film",
     "fr-FR": "Analyse 3 à 5 secondes/film",
     "ko-KR": "분석 3~5초/필름",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31726-31740)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31820-31834)"],
     "$id": 23158,
     "$reviewed": {
       "ar-EG": "46c18aa7",
@@ -21818,7 +21801,7 @@
     "de-DE": "Es werden nur intelligente Dateinamen und Klassifizierungs-Tags extrahiert und es werden nur 8 Standbilder erfasst, was keine Rechenleistung verbraucht.",
     "fr-FR": "Seuls les noms de fichiers intelligents et les balises de classification sont extraits, et seules 8 images figées sont capturées, ce qui ne consomme pas de puissance de calcul.",
     "ko-KR": "지능형 파일 이름과 분류 태그만 추출되며, 8개의 정지 프레임 이미지만 캡처되므로 컴퓨팅 성능을 소모하지 않습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31897-31931)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(31991-32025)"],
     "$id": 23159,
     "$reviewed": {
       "ar-EG": "7fba7e4d",
@@ -21842,7 +21825,7 @@
     "de-DE": "Tägliche Empfehlungen",
     "fr-FR": "Recommandations quotidiennes",
     "ko-KR": "일일 추천",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(32744-32752)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(32838-32846)"],
     "$id": 23160,
     "$reviewed": {
       "ar-EG": "5d3380df",
@@ -21866,7 +21849,7 @@
     "de-DE": "Ausgewogene Suche",
     "fr-FR": "Recherche équilibrée",
     "ko-KR": "균형 잡힌 검색",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(33055-33063)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(33149-33157)"],
     "$id": 23161,
     "$reviewed": {
       "ar-EG": "e8d30c3d",
@@ -21890,7 +21873,7 @@
     "de-DE": "Es kann normale Bilder durchsuchen, Schlüsselbilder gleichmäßig erfassen und Zeilen extrahieren sowie etwa 15 bis 25 Sekunden pro Film analysieren.",
     "fr-FR": "Il peut rechercher des images régulières, capturer uniformément des images clés et extraire des lignes, et analyser environ 15 à 25 secondes par film.",
     "ko-KR": "일반 사진 검색, 키 프레임 균등 캡쳐, 라인 추출, 영화당 약 15~25초 정도 분석이 가능합니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(33220-33258)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(33314-33352)"],
     "$id": 23162,
     "$reviewed": {
       "ar-EG": "7d398cb8",
@@ -21914,7 +21897,7 @@
     "de-DE": "Tiefenrahmensuche",
     "fr-FR": "Recherche de cadre de profondeur",
     "ko-KR": "깊이 프레임 검색",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34153-34161)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34247-34255)"],
     "$id": 23163,
     "$reviewed": {
       "ar-EG": "5a008888",
@@ -21938,7 +21921,7 @@
     "de-DE": "Analyse 40–60 Sekunden/Film",
     "fr-FR": "Analyse 40~60 secondes/film",
     "ko-KR": "분석 40~60초/필름",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34377-34393)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34471-34487)"],
     "$id": 23164,
     "$reviewed": {
       "ar-EG": "5a4e1b28",
@@ -21962,7 +21945,7 @@
     "de-DE": "Übergangsschutz gegen Fehlerkennung, bildweises hochauflösendes Scannen und Nahaufnahmen, unerlässlich für die professionelle Bearbeitung von Materialien.",
     "fr-FR": "Protection de transition contre la détection manquée, numérisation haute définition plan par plan et capture en gros plan, essentielles pour l'édition professionnelle des documents.",
     "ko-KR": "전문적인 자료 편집에 필수적인 누락 감지, 장면별 고화질 스캐닝 및 클로즈업 캡처에 대한 전환 보호입니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34550-34584)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(34644-34678)"],
     "$id": 23165,
     "$reviewed": {
       "ar-EG": "6aab711a",
@@ -21986,7 +21969,7 @@
     "de-DE": "Erweiterte Feinabstimmung der Parameter",
     "fr-FR": "Ajustement avancé des paramètres",
     "ko-KR": "고급 매개변수 미세 조정",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36119-36129)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36213-36223)"],
     "$id": 23166,
     "$reviewed": {
       "ar-EG": "796c86ad",
@@ -22010,7 +21993,7 @@
     "de-DE": "Befolgen Sie die Standempfehlungen",
     "fr-FR": "Suivez les recommandations de décrochage",
     "ko-KR": "마구간 권장사항을 따르세요.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36659-36669)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36753-36763)"],
     "$id": 23167,
     "$reviewed": {
       "ar-EG": "b4245476",
@@ -22034,7 +22017,7 @@
     "de-DE": "Erfassen Sie {quota} Bilder · {sens} · Zeilen {asr}s",
     "fr-FR": "Capturez {quota} images · {sens} · lignes {asr}s",
     "ko-KR": "{quota} 사진 캡처 · {sens} · 라인 {asr}",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(36969-37006)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37063-37100)"],
     "$id": 23168,
     "$reviewed": {
       "ar-EG": "2646b007",
@@ -22058,7 +22041,7 @@
     "de-DE": "Empfindlich",
     "fr-FR": "Sensible",
     "ko-KR": "예민한",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37287-37293)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37381-37387)"],
     "$id": 23170,
     "$reviewed": {
       "ar-EG": "255a0c00",
@@ -22082,7 +22065,7 @@
     "de-DE": "Extrem hoch",
     "fr-FR": "Très élevé",
     "ko-KR": "매우 높음",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37329-37335)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37423-37429)"],
     "$id": 23171,
     "$reviewed": {
       "ar-EG": "927548af",
@@ -22106,7 +22089,7 @@
     "de-DE": "Klicken Sie hier, um das kostenlose Tuning zu erweitern",
     "fr-FR": "Cliquez pour développer le réglage gratuit",
     "ko-KR": "무료 튜닝을 펼치려면 클릭하세요.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37650-37662)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(37744-37756)"],
     "$id": 23172,
     "$reviewed": {
       "ar-EG": "bf817c5d",
@@ -22130,7 +22113,7 @@
     "de-DE": "Stupser ausblenden",
     "fr-FR": "Masquer le coup de pouce",
     "ko-KR": "넛지 숨기기",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(39224-39232)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(39318-39326)"],
     "$id": 23174,
     "$reviewed": {
       "ar-EG": "f56e895c",
@@ -22154,7 +22137,7 @@
     "de-DE": "Erweitern Sie die Feinabstimmung",
     "fr-FR": "Développer le réglage fin",
     "ko-KR": "미세 조정 확장",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(39236-39244)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(39330-39338)"],
     "$id": 23175,
     "$reviewed": {
       "ar-EG": "3f6f5861",
@@ -22178,7 +22161,7 @@
     "de-DE": "(24 bis 40 Fotos werden für den täglichen Gebrauch empfohlen und können für eine präzise Materialsuche auf 120 bis 240 Fotos angepasst werden.)",
     "fr-FR": "(24 à 40 photos sont recommandées pour un usage quotidien et peuvent être ajustées à 120 à 240 photos pour une recherche précise du matériel)",
     "ko-KR": "(데일리용으로는 24~40장을 권장하며, 정확한 자료 검색을 위해 120~240장까지 조정 가능)",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40352-40389)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40446-40483)"],
     "$id": 37533,
     "$reviewed": {
       "ar-EG": "f63610de",
@@ -22202,7 +22185,7 @@
     "de-DE": "Wie viele Schlüsselbilder können aus einem einzelnen Video extrahiert und zum Verständnis an die KI gesendet werden? Je mehr Screenshots Sie aufnehmen, desto unwahrscheinlicher ist es, dass Ihnen in langen Videos Detailaufnahmen entgehen, aber die Zeit, die zum ersten Sortieren und Analysieren benötigt wird, erhöht sich entsprechend.",
     "fr-FR": "Combien d’images clés peuvent être extraites d’une seule vidéo et envoyées à l’IA pour compréhension. Plus vous capturez de captures d'écran, moins il est probable que vous manquiez des images détaillées dans de longues vidéos, mais le temps nécessaire pour les trier et les analyser pour la première fois augmentera en conséquence.",
     "ko-KR": "단일 비디오에서 몇 개의 키 프레임을 추출하여 이해를 위해 AI로 보낼 수 있습니까? 스크린샷을 많이 캡처할수록 긴 동영상에서 세부적인 장면을 놓칠 가능성이 줄어들지만, 그에 따라 처음으로 이를 정렬하고 분석하는 데 걸리는 시간이 늘어납니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(40988-41076)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(41082-41170)"],
     "$id": 23179,
     "$reviewed": {
       "ar-EG": "4091bb38",
@@ -22226,7 +22209,7 @@
     "de-DE": "Erfassen Sie nur die Kernszenen des gesamten Films",
     "fr-FR": "Capturez uniquement les scènes principales de tout le film",
     "ko-KR": "영화 전체의 핵심 장면만 캡쳐",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43152-43166)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43246-43260)"],
     "$id": 23183,
     "$reviewed": {
       "ar-EG": "910ffea5",
@@ -22250,7 +22233,7 @@
     "de-DE": "Repräsentativer Standardbildschirm für die Segmentauswahl",
     "fr-FR": "Écran représentatif de sélection de segment standard",
     "ko-KR": "표준 세그먼트 선택 대표 화면",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43252-43266)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43346-43360)"],
     "$id": 23184,
     "$reviewed": {
       "ar-EG": "ac2860c8",
@@ -22274,7 +22257,7 @@
     "de-DE": "Geretteter 1,6-Sekunden-Transient-Sportwagen aus nächster Nähe",
     "fr-FR": "Gros plan d'une voiture de sport transitoire de 1,6 seconde sauvée",
     "ko-KR": "구조된 1.6초 순간 스포츠카 클로즈업",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43302-43320)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(43396-43414)"],
     "$id": 23185,
     "$reviewed": {
       "ar-EG": "f314f267",
@@ -22298,7 +22281,7 @@
     "de-DE": "Die Sortier- und Analysegeschwindigkeit wird verdoppelt und eignet sich für die Stapelsortierung sowie für dünne und leichte Notebooks",
     "fr-FR": "La vitesse de tri et d'analyse est doublée, adaptée au tri par lots et aux cahiers fins et légers",
     "ko-KR": "분류 및 분석 속도가 2배 향상되어 일괄 분류 및 얇고 가벼운 노트북에 적합합니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(44920-44943)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(45014-45037)"],
     "$id": 23187,
     "$reviewed": {
       "ar-EG": "72676c70",
@@ -22322,7 +22305,7 @@
     "de-DE": "Der Hauptteil und kleine Details können genauer erkannt werden. Es wird empfohlen, die unabhängige Grafikkarte einzuschalten.",
     "fr-FR": "Le corps principal et les petits détails peuvent être reconnus avec plus de précision. Il est recommandé d'allumer la carte graphique indépendante.",
     "ko-KR": "본체와 세세한 부분까지 더 정확하게 인식할 수 있습니다. 독립 그래픽 카드를 켜는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(45737-45761)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(45831-45855)"],
     "$id": 23188,
     "$reviewed": {
       "ar-EG": "f815907d",
@@ -22346,7 +22329,7 @@
     "de-DE": "Sprachdiktieren und Extrahieren von Audio- und Videozeilen",
     "fr-FR": "Dictée vocale et extraction de lignes audio et vidéo",
     "ko-KR": "음성 받아쓰기 및 오디오 및 비디오 라인 추출",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(46251-46267)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(46345-46361)"],
     "$id": 38425,
     "$reviewed": {
       "ar-EG": "b9c0a8c2",
@@ -22370,7 +22353,7 @@
     "de-DE": "Der aktuelle Workflow enthält derzeit keine Audio- und Videodateien und die folgenden Sprachdiktiereinstellungen werden nicht wirksam.",
     "fr-FR": "Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.",
     "ko-KR": "현재 워크플로에는 현재 오디오 및 비디오 파일이 포함되어 있지 않으며 다음 음성 받아쓰기 설정이 적용되지 않습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(47791-47822)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(47885-47916)"],
     "$id": 33660,
     "$reviewed": {
       "ar-EG": "04fa2239",
@@ -22394,7 +22377,7 @@
     "de-DE": "Zeilen nicht extrahieren",
     "fr-FR": "Ne pas extraire les lignes",
     "ko-KR": "줄 추출 안 함",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48514-48523)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(48608-48617)"],
     "$id": 41042,
     "$reviewed": {
       "ar-EG": "7089e1bd",
@@ -22418,7 +22401,7 @@
     "de-DE": "Kein Diktat",
     "fr-FR": "Pas de dictée",
     "ko-KR": "받아쓰기 없음",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(49009-49016)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(49103-49110)"],
     "$id": 41043,
     "$reviewed": {
       "ar-EG": "28db913f",
@@ -22442,7 +22425,7 @@
     "de-DE": "Verwenden Sie im Lightweight-Modus Text, um das Bild zu beschreiben (z. B. \"Roter Sportwagen\" und \"Sofa links\"), um das Bild direkt zu finden.Geräte mit niedrigem Profil sind ausgeschaltet, um Speicherplatz zu sparen.",
     "fr-FR": "En mode léger, utilisez du texte pour décrire l'image (comme \"Voiture de sport rouge\" et \"canapé à gauche\") pour trouver l'image directement.L'équipement à profil bas est éteint pour économiser de la mémoire.",
     "ko-KR": "경량 모드에서는 텍스트를 사용하여 그림을 설명(예:\"빨간색 스포츠카\"및\"왼쪽 소파\")하여 그림을 직접 찾습니다.로우 프로파일 장비는 메모리를 절약하기 위해 꺼져 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50529-50605)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50623-50699)"],
     "$id": 38427,
     "$reviewed": {
       "ar-EG": "12de3a16",
@@ -22466,7 +22449,7 @@
     "de-DE": "Wenn diese Option aktiviert ist, können Bildbeschreibungen in natürlicher Sprache zum direkten Abrufen von Bildern verwendet werden. Hinweis: Dieser Kanal ruft nur reine Bilder ab und hat keinen Einfluss auf Dokumente, Audio- und Videozeilen sowie Video-Slices.",
     "fr-FR": "Lorsqu'elles sont activées, les descriptions d'images en langage naturel peuvent être utilisées pour récupérer directement des images. Remarque : Ce canal récupère uniquement des images pures et n'affecte pas les documents, les lignes audio et vidéo, ni les tranches vidéo.",
     "ko-KR": "켜져 있으면 자연어 그림 설명을 사용하여 이미지를 직접 검색할 수 있습니다. 참고: 이 채널은 순수한 그림만 검색하며 문서, 오디오 및 비디오 라인, 비디오 조각에는 영향을 주지 않습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50797-50872)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(50891-50966)"],
     "$id": 23211,
     "$reviewed": {
       "ar-EG": "d3a21438",
@@ -22490,7 +22473,7 @@
     "de-DE": "Status und Pflege des semantischen Indexes",
     "fr-FR": "Statut et maintenance de l'index sémantique",
     "ko-KR": "의미 색인 상태 및 유지 관리",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51556-51569)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51650-51663)"],
     "$id": 23212,
     "$reviewed": {
       "ar-EG": "4806ddaf",
@@ -22514,7 +22497,7 @@
     "de-DE": "Das Lesen des Indexstatus ist fehlgeschlagen. Sie können es später noch einmal versuchen oder manuell neu erstellen.",
     "fr-FR": "La lecture de l’état de l’index a échoué. Vous pouvez réessayer plus tard ou reconstruire manuellement.",
     "ko-KR": "인덱스 상태 읽기에 실패했습니다. 나중에 다시 시도하거나 수동으로 다시 빌드할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51742-51766)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51836-51860)"],
     "$id": 22058,
     "$reviewed": {
       "ar-EG": "52e094f3",
@@ -22538,7 +22521,7 @@
     "de-DE": "{pending} Elemente müssen neu erstellt werden · {ready} Elemente sind bereit · {failed} Elemente sind fehlgeschlagen",
     "fr-FR": "{pending} éléments à reconstruire · {ready} éléments prêts · {failed} éléments en échec",
     "ko-KR": "재빌드할 항목 {pending}개 · {ready}개 항목 준비됨 · {failed}개 항목 실패",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51820-51871)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(51914-51965)"],
     "$id": 22059,
     "$reviewed": {
       "ar-EG": "53b29a01",
@@ -22562,7 +22545,7 @@
     "de-DE": "Wenn Sie die Suchmaschine wechseln oder feststellen, dass die Suchergebnisse ungenau sind, können Sie die vollständige Rekonstruktion des Bibliotheksindex manuell auslösen.",
     "fr-FR": "Lorsque vous changez de moteur de recherche ou constatez que les résultats de la recherche sont inexacts, vous pouvez déclencher manuellement la reconstruction complète de l'index de la bibliothèque.",
     "ko-KR": "검색 엔진 기어를 전환하거나 검색 결과가 정확하지 않은 것을 발견하면 전체 라이브러리 인덱스 재구성을 수동으로 트리거할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(52228-52266)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(52322-52360)"],
     "$id": 38428,
     "$reviewed": {
       "ar-EG": "554a513c",
@@ -22586,7 +22569,7 @@
     "de-DE": "Im Umbau…",
     "fr-FR": "En reconstruction…",
     "ko-KR": "재건축 중…",
-    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(53148-53156)"],
+    "$files": ["src/renderer/components/settings/workspace/BasicAIEngineTab.tsx(53242-53250)"],
     "$id": 22062,
     "$reviewed": {
       "ar-EG": "571058f5",
@@ -24094,7 +24077,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
