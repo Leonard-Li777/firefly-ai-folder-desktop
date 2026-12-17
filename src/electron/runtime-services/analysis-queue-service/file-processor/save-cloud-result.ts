@@ -690,7 +690,11 @@ export async function saveCloudResult(
     })
 
     runTransaction()
-    queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
+    const dbEpoch =
+      typeof (databaseService as any).getDbEpoch === 'function'
+        ? (databaseService as any).getDbEpoch()
+        : 0
+    queueBodyFtsSync(fileFingerprint, dbEpoch)
     queueFtsSync(fileFingerprint)
     // Phase 3 写路径增量维护：新落库的内容标签按 O(K) 质心相似度尝试吸附入既有持久化快照簇（零阻塞）
     if (tagsChanged && Array.isArray(data?.tags) && data.tags.length > 0 && workspaceId != null) {

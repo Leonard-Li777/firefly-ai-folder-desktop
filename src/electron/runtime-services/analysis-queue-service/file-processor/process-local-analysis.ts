@@ -340,7 +340,11 @@ export async function processLocalAnalysis(
               lrc = excluded.lrc
             `
             ).run(fileFingerprint, compressedLrc)
-            queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
+            const dbEpoch =
+              typeof (databaseService as any).getDbEpoch === 'function'
+                ? (databaseService as any).getDbEpoch()
+                : 0
+            queueBodyFtsSync(fileFingerprint, dbEpoch)
           }
         } catch (lrcDbErr) {
           logger.error(

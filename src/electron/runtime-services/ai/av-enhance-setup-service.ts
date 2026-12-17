@@ -333,12 +333,12 @@ export class AvEnhanceSetupService {
       av_video: Boolean(d.videoRuntimeReady && d.videoModelReady)
     }
     for (const moduleId of ['av_embed', 'av_video'] as const) {
-      // ???????????????????????????????
+      // 若用户已在启动瞬间发起安装或卸载，严禁对账逻辑覆盖在途任务状态
       if (this.inFlightTasks.has(moduleId)) {
         continue
       }
       const daoId = toDaoModuleId(moduleId)
-      // ?????????? Windows DLL ????? pending_delete Tombstone
+      // 顺带清扫上次重启前因 Windows DLL 占用残留的 pending_delete Tombstone
       if (this.dao.hasPendingDeleteSync(daoId)) {
         const paths = this.dao.getPendingDeletePathsSync(daoId)
         let allCleaned = true

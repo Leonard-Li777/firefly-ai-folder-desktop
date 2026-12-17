@@ -201,7 +201,11 @@ export async function runStage2TagAndPersist(
       nextContentMeta
     )
 
-    queueBodyFtsSync(fileFingerprint, databaseService.getDbEpoch())
+    const dbEpoch =
+      typeof (databaseService as any).getDbEpoch === 'function'
+        ? (databaseService as any).getDbEpoch()
+        : 0
+    queueBodyFtsSync(fileFingerprint, dbEpoch)
 
     await databaseService.updateAnalysisStage(fileFingerprint, cpuCompletionStage)
   } catch (dbError) {
