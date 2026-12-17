@@ -41,7 +41,11 @@ import {
 import { omniClient } from '../../../services/omni-client'
 
 import Database from 'better-sqlite3'
-import { calculateFileFingerprint, normalizeFileExtension, loadPromptParagraph } from '@firefly/shared'
+import {
+  calculateFileFingerprint,
+  normalizeFileExtension,
+  loadPromptParagraph
+} from '@firefly/shared'
 import * as fs from 'fs'
 import * as path from 'path'
 import { i18nScope, t } from '@app/languages'
@@ -57,7 +61,7 @@ import { ConfigDbManager } from '../../config/config-db-manager'
 /**
  * DatabaseService 迁移执行 mixin（Ticket 07）。
  * 承载 runMigrationsWithBackup / runMigrations / 迁移错误 UI。
- * migrations 数组仍来自 ../database，保持创世基线仅 version: 1，未新增 ALTER TABLE。
+ * migrations 数组来自 ../database；V4 已正式上线（ADR-0090），任何本地 Schema 变更均通过递增 migrations 版本执行向后兼容的幂等平滑升级。
  */
 export class DatabaseMigrationMixin extends DatabaseSharedBase {
   /**
@@ -286,10 +290,14 @@ export class DatabaseMigrationMixin extends DatabaseSharedBase {
       const backupPath = this.getBackupPath()
 
       const detail =
-        (await loadPromptParagraph('db-migration-failed-detail', i18nScope.activeLanguage || 'zh-CN', {
-          error: errorMessage,
-          path: backupPath
-        })) || `${t('数据库升级失败')}: ${errorMessage}`
+        (await loadPromptParagraph(
+          'db-migration-failed-detail',
+          i18nScope.activeLanguage || 'zh-CN',
+          {
+            error: errorMessage,
+            path: backupPath
+          }
+        )) || `${t('数据库升级失败')}: ${errorMessage}`
 
       let attempts = 0
       while (BrowserWindow.getAllWindows().length === 0 && attempts < 50) {

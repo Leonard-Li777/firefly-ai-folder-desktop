@@ -26,9 +26,9 @@ import {
  * - 首次扫描入库、尚未首次分析（`file_fingerprint` 为空）的文件只是「待分析」，
  *   归分析队列负责，严禁计入待补清单与横幅计数，否则重新添加目录会立刻复现整张旧列表。
  *
- * 落库纪律（严格遵循创世基线零兼容原则）：
+ * 落库纪律（轻量复用弹性元数据列）：
  * - 清除标记存 workspace_files.meta（弹性 JSON，行级），横幅静默时间戳存
- *   virtual_directories.meta，均零 ALTER TABLE、零新表、零迁移脚本。
+ *   virtual_directories.meta，直接复用既有列，本需求不涉及表结构变更（后续若需变更 Schema 须遵循 ADR-0090 平滑迁移）。
  * - 严禁写入 app_config（该表为云端 SSOT，会被 syncFromCloud 下行覆盖）。
  *
  * 性能取舍：
@@ -551,7 +551,8 @@ export function clearRecoverableFiles(
 /** 读取横幅静默时间戳；null = 未静默或已过 24h */
 function readBannerSilencedAt(db: any, workspaceId: number): number | null {
   const row = db.prepare(`SELECT meta FROM workspaces WHERE workspace_id = ?`).get(workspaceId) as
-    { meta: string } | undefined
+    | { meta: string }
+    | undefined
   if (!row?.meta) return null
   try {
     const meta = JSON.parse(row.meta)
