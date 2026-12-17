@@ -103,4 +103,9 @@ export function registerEngineBridgeIPCHandlers() {
     engineBridgeService.broadcastStatus()
     return result
   })
+
+  // Spec v1.11.1 §3.3：WeMM Footer 单一 SSE 运行态投影 Pull 通道（仅返回投影枚举，零 token 泄露）
+  ipcMain.handle('runtime-slot:get-footer-state', async () => {
+    return engineBridgeService.getRuntimeSlotFooterState()
+  })
 }

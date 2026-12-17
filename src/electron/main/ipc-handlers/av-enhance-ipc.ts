@@ -17,7 +17,7 @@
  * 契约：所有错误返回稳定错误 key（`av_enhance.error.*`），严禁将原始 stack trace 透传给渲染层。
  */
 
-import { BrowserWindow } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { logger, LogCategory } from '@firefly/shared'
 import type {
   AvEnhanceItem,
@@ -28,6 +28,13 @@ import type {
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
 import { registerSafeIpcHandler, type IpcMainLike } from './safe-ipc-handler'
+import {
+  AvEnhanceSetupService,
+  toSetupModuleId,
+  type AvEnhanceModuleId,
+  type AvEnhanceModuleSetupState,
+  type AvEnhanceSetupResult
+} from '../../runtime-services/ai/av-enhance-setup-service'
 
 export const AV_ENHANCE_CHANNELS = {
   GET_RESOLVED_CONFIG: 'av-enhance:get-resolved-config',
@@ -36,12 +43,17 @@ export const AV_ENHANCE_CHANNELS = {
   PAUSE: 'av-enhance:pause',
   RETRY: 'av-enhance:retry',
   CLEAR_DEGRADATION: 'av-enhance:clear-degradation',
-  PRIORITIZE: 'av-enhance:prioritize'
+  PRIORITIZE: 'av-enhance:prioritize',
+  SETUP_GET_STATE: 'av-enhance:setup-get-state',
+  SETUP_INSTALL: 'av-enhance:setup-install',
+  SETUP_CANCEL: 'av-enhance:setup-cancel',
+  SETUP_UNINSTALL: 'av-enhance:setup-uninstall'
 } as const
 
 export const AV_ENHANCE_EVENTS = {
   CONFIG_CHANGED: 'av-enhance:config-changed',
-  VRAM_RECOVERED: 'av-enhance:vram-recovered'
+  VRAM_RECOVERED: 'av-enhance:vram-recovered',
+  SETUP_STATE: 'av-enhance:setup-state'
 } as const
 
 export interface AvEnhanceListFilter {
@@ -81,9 +93,7 @@ export type AvEnhanceStartResult =
 
 export type AvEnhanceSimpleResult = { ok: true } | AvEnhanceIpcError
 
-export type AvEnhancePrioritizeIpcResult =
-  | { ok: true; version: number }
-  | AvEnhanceIpcError
+export type AvEnhancePrioritizeIpcResult = { ok: true; version: number } | AvEnhanceIpcError
 
 export interface AvEnhanceIpcRuntime {
   dao: VideoAvEnhancementDao
@@ -97,6 +107,7 @@ export interface AvEnhanceIpcRuntime {
 }
 
 let activeRuntime: AvEnhanceIpcRuntime | null = null
+let setupBeforeQuitRegistered = false
 
 export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): void {
   activeRuntime = runtime
@@ -254,7 +265,11 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
 
   registerSafeIpcHandler(
     AV_ENHANCE_CHANNELS.START,
-    async (_event, workspaceId: string, filter?: AvEnhanceListFilter): Promise<AvEnhanceStartResult> => {
+    async (
+      _event,
+      workspaceId: string,
+      filter?: AvEnhanceListFilter
+    ): Promise<AvEnhanceStartResult> => {
       const wsId = normalizeWorkspaceId(workspaceId)
       if (!wsId) {
         return { ok: false, code: 'ERR_NOT_FOUND', message: stableErrorKey('ERR_NOT_FOUND') }
@@ -394,6 +409,118 @@ export function registerAvEnhanceIPCHandlers(targetIpcMain?: IpcMainLike): void 
         )
         return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
       }
+    },
+    targetIpcMain
+  )
+
+  setImmediate(() => {
+    void AvEnhanceSetupService.getInstance()
+      .reconcileOnStartup()
+      .catch(err => {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] 启动静默对账 reconcileOnStartup 失败: ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+      })
+  })
+
+  if (!setupBeforeQuitRegistered && app && typeof app.once === 'function') {
+    setupBeforeQuitRegistered = true
+    app.once('before-quit', () => {
+      AvEnhanceSetupService.getInstance().dispose()
+    })
+  }
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.SETUP_GET_STATE,
+    async (
+      _event,
+      rawModuleId?: string
+    ): Promise<
+      | { ok: true; states: Record<AvEnhanceModuleId, AvEnhanceModuleSetupState> }
+      | { ok: true; state: AvEnhanceModuleSetupState }
+      | { ok: false; errorCode: 'ERR_NOT_FOUND'; code: 'ERR_NOT_FOUND'; message: string }
+      | AvEnhanceIpcError
+    > => {
+      try {
+        const setupService = AvEnhanceSetupService.getInstance()
+        if (rawModuleId !== undefined && rawModuleId !== null) {
+          const moduleId = toSetupModuleId(String(rawModuleId))
+          if (!moduleId) {
+            return {
+              ok: false,
+              errorCode: 'ERR_NOT_FOUND',
+              code: 'ERR_NOT_FOUND',
+              message: stableErrorKey('ERR_NOT_FOUND')
+            }
+          }
+          return { ok: true, state: setupService.getSetupState(moduleId) }
+        }
+        return { ok: true, states: setupService.getAllSetupStates() }
+      } catch (err) {
+        logger.warn(
+          LogCategory.MAIN,
+          `[AvEnhanceIPC] setup-get-state 失败: ${err instanceof Error ? err.message : String(err)}`
+        )
+        return { ok: false, code: 'ERR_INTERNAL', message: stableErrorKey('ERR_INTERNAL') }
+      }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.SETUP_INSTALL,
+    async (
+      _event,
+      rawModuleId: string
+    ): Promise<AvEnhanceSetupResult | { ok: false; errorCode: 'ERR_NOT_FOUND' }> => {
+      const moduleId = toSetupModuleId(String(rawModuleId ?? ''))
+      if (!moduleId) {
+        return {
+          ok: false,
+          errorCode: 'ERR_NOT_FOUND'
+        }
+      }
+      return AvEnhanceSetupService.getInstance().install(moduleId)
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.SETUP_CANCEL,
+    async (
+      _event,
+      rawModuleId: string
+    ): Promise<{ ok: true } | { ok: false; errorCode: 'ERR_NOT_FOUND' }> => {
+      const moduleId = toSetupModuleId(String(rawModuleId ?? ''))
+      if (!moduleId) {
+        return {
+          ok: false,
+          errorCode: 'ERR_NOT_FOUND'
+        }
+      }
+      AvEnhanceSetupService.getInstance().cancel(moduleId)
+      return { ok: true }
+    },
+    targetIpcMain
+  )
+
+  registerSafeIpcHandler(
+    AV_ENHANCE_CHANNELS.SETUP_UNINSTALL,
+    async (
+      _event,
+      rawModuleId: string
+    ): Promise<AvEnhanceSetupResult | { ok: false; errorCode: 'ERR_NOT_FOUND' }> => {
+      const moduleId = toSetupModuleId(String(rawModuleId ?? ''))
+      if (!moduleId) {
+        return {
+          ok: false,
+          errorCode: 'ERR_NOT_FOUND'
+        }
+      }
+      return AvEnhanceSetupService.getInstance().uninstall(moduleId)
     },
     targetIpcMain
   )

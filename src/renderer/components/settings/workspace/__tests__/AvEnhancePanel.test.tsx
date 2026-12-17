@@ -16,6 +16,17 @@ const mockUninstallPlugin = vi.fn().mockResolvedValue(undefined)
 const mockSubscribeProgress = vi.fn(() => () => undefined)
 const mockOpenUpgradeDialog = vi.fn()
 const mockJumpToTimestamp = vi.fn()
+const mockToastError = vi.fn()
+const mockToastInfo = vi.fn()
+const mockToastSuccess = vi.fn()
+
+vi.mock('../../../common/Toast', () => ({
+  toast: {
+    error: (...args: any[]) => mockToastError(...args),
+    info: (...args: any[]) => mockToastInfo(...args),
+    success: (...args: any[]) => mockToastSuccess(...args)
+  }
+}))
 
 let mockPluginState: {
   modules: any[]
@@ -69,8 +80,7 @@ vi.mock('../../../../stores/engine-store', () => ({
 }))
 
 vi.mock('../../../../stores/analysis-queue-store', () => ({
-  useAnalysisQueueStore: (selector: any) =>
-    selector({ snapshot: { running: false, items: [] } })
+  useAnalysisQueueStore: (selector: any) => selector({ snapshot: { running: false, items: [] } })
 }))
 
 /** AC-2 严格禁止泄露给用户的工程黑话与原始错误码正则清单 */
@@ -204,13 +214,25 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     mockAvEnhanceBridge = {
       getResolvedConfig: vi.fn().mockResolvedValue({ ok: true, config: makeConfig() }),
       listPendingVideos: vi.fn().mockResolvedValue({ ok: true, items: [] }),
-      start: vi.fn().mockResolvedValue({ ok: true, jobId: 'job-1', mode: 'wave_batched_swap', pendingCount: 1 }),
+      start: vi
+        .fn()
+        .mockResolvedValue({
+          ok: true,
+          jobId: 'job-1',
+          mode: 'wave_batched_swap',
+          pendingCount: 1
+        }),
       pause: vi.fn().mockResolvedValue({ ok: true }),
       retry: vi.fn().mockResolvedValue({ ok: true }),
       clearDegradation: vi.fn().mockResolvedValue({ ok: true }),
       prioritize: vi.fn().mockResolvedValue({ ok: true, version: 4 }),
       onConfigChanged: vi.fn(() => () => undefined),
-      onVramRecovered: vi.fn(() => () => undefined)
+      onVramRecovered: vi.fn(() => () => undefined),
+      getSetupState: vi.fn().mockResolvedValue({ ok: true, states: {} }),
+      installModule: vi.fn().mockResolvedValue({ ok: true }),
+      cancelSetup: vi.fn().mockResolvedValue({ ok: true }),
+      uninstallModule: vi.fn().mockResolvedValue({ ok: true }),
+      onSetupStateChanged: vi.fn(() => () => undefined)
     }
     ;(window as any).electronAPI = {
       platform: 'win32',
@@ -337,18 +359,19 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     await waitFor(() => {
       expect(screen.getByTestId('av-enhance-downloading')).toBeTruthy()
     })
-    expect(screen.getAllByText(/0% · 0 KB\/s/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('0%').length).toBeGreaterThanOrEqual(1)
+    expect(container.textContent || '').not.toContain('0 KB/s')
     expect(screen.queryByTestId('av-enhance-ready')).toBeNull()
 
     fireEvent.click(screen.getByTestId('av-enhance-pause-download-btn'))
     await waitFor(() => {
-      expect(mockAbortAll).toHaveBeenCalledTimes(1)
+      expect(mockAvEnhanceBridge.cancelSetup).toHaveBeenCalledWith('av_embed')
       expect(screen.getByTestId('av-enhance-resume-download-btn')).toBeTruthy()
     })
 
     fireEvent.click(screen.getByTestId('av-enhance-cancel-download-btn'))
     await waitFor(() => {
-      expect(mockAbortAll).toHaveBeenCalledTimes(2)
+      expect(mockAvEnhanceBridge.cancelSetup).toHaveBeenCalledTimes(4)
     })
     assertZeroForbiddenJargon(container.textContent || '', 'DOWNLOADING')
   })
@@ -404,7 +427,9 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       directoryPrefix: undefined,
       maxDurationSec: 600
     })
-    expect((screen.getByTestId('av-enhance-duration-filter') as HTMLSelectElement).value).toBe('600')
+    expect((screen.getByTestId('av-enhance-duration-filter') as HTMLSelectElement).value).toBe(
+      '600'
+    )
 
     // Quarantined 提醒与重启引擎入口
     expect(screen.getByTestId('av-enhance-quarantined-alert')).toBeTruthy()
@@ -432,7 +457,9 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     fireEvent.click(screen.getByTestId('av-enhance-manage-modules-btn'))
     expect(screen.getByTestId('av-enhance-module-drawer')).toBeTruthy()
     fireEvent.click(screen.getByTestId('av-enhance-uninstall-stage3-btn'))
-    await waitFor(() => expect(mockUninstallPlugin).toHaveBeenCalledWith('wemm-stage3-video-2b'))
+    await waitFor(() =>
+      expect(mockAvEnhanceBridge.uninstallModule).toHaveBeenCalledWith('av_video')
+    )
 
     assertZeroForbiddenJargon(container.textContent || '', 'READY')
   })
@@ -485,5 +512,99 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     })
     expect(diag).toContain('影音深度增强状态')
     assertZeroForbiddenJargon(diag, 'DIAGNOSTIC_SUMMARY')
+  })
+
+  it('T-06: 暂停下载触发 ERR_CANCELLED 时不弹错误、不回退未安装态并保留「继续」按钮', async () => {
+    let resolveInstall!: (val: any) => void
+    mockAvEnhanceBridge.installModule.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveInstall = resolve
+        })
+    )
+    let setupListener: ((s: any) => void) | null = null
+    mockAvEnhanceBridge.onSetupStateChanged.mockImplementation((cb: any) => {
+      setupListener = cb
+      return () => {
+        setupListener = null
+      }
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-download-btn')).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByTestId('av-enhance-download-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-pause-download-btn')).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByTestId('av-enhance-pause-download-btn'))
+    setupListener?.({
+      moduleId: 'av_embed',
+      phase: 'error',
+      progress: 35,
+      downloadedBytes: 0,
+      totalBytes: 100,
+      estimatedTotalBytes: 100,
+      errorCode: 'ERR_CANCELLED',
+      installState: 'not_installed',
+      updatedAtMs: Date.now()
+    })
+    resolveInstall({ ok: false, moduleId: 'av_embed', errorCode: 'ERR_CANCELLED' })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-downloading')).toBeTruthy()
+      expect(screen.getByTestId('av-enhance-resume-download-btn')).toBeTruthy()
+    })
+    expect(mockToastError).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('av-enhance-setup-error-banner')).toBeNull()
+  })
+
+  it('T-07: handleUninstallAll 任一模块卸载失败时弹错误提示、不关闭抽屉且不误报卸载成功', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 2_072_321_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_347_233_792 }
+    ]
+    mockAvEnhanceBridge.uninstallModule.mockResolvedValueOnce({
+      ok: false,
+      moduleId: 'av_video',
+      errorCode: 'ERR_UNINSTALL_BUSY'
+    })
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('av-enhance-ready')).toBeTruthy()
+    })
+
+    fireEvent.click(screen.getByTestId('av-enhance-manage-modules-btn'))
+    expect(screen.getByTestId('av-enhance-module-drawer')).toBeTruthy()
+
+    fireEvent.click(screen.getByTestId('av-enhance-uninstall-all-btn'))
+    await waitFor(() => {
+      expect(mockAvEnhanceBridge.uninstallModule).toHaveBeenCalledWith('av_video')
+      expect(mockToastError).toHaveBeenCalledWith('增强组件正在运行中，请先暂停分析任务后再卸载。')
+    })
+    expect(screen.getByTestId('av-enhance-module-drawer')).toBeTruthy()
+    expect(mockToastInfo).not.toHaveBeenCalledWith(
+      '已彻底卸载影音深度增强组件，相关空间将在安全清理后释放'
+    )
   })
 })

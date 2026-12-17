@@ -161,6 +161,12 @@ export const hibernationPreloadBridge: IHibernationBridge = {
   }
 }
 
+import type {
+  AvEnhanceModuleId,
+  AvEnhanceModuleSetupState,
+  AvEnhanceSetupResult
+} from '../electron/runtime-services/ai/av-enhance-setup-lock'
+
 export interface IAvEnhanceListFilter {
   directoryPrefix?: string
   maxDurationSec?: number
@@ -205,6 +211,17 @@ export interface IAvEnhanceBridge {
   ) => Promise<{ ok: true; version: number } | IAvEnhanceErrorEnvelope>
   onConfigChanged: (callback: (payload: IAvEnhanceConfigEvent) => void) => () => void
   onVramRecovered: (callback: (payload: IAvEnhanceConfigEvent) => void) => () => void
+  getSetupState: (
+    moduleId?: AvEnhanceModuleId
+  ) => Promise<
+    | { ok: true; states: Record<AvEnhanceModuleId, AvEnhanceModuleSetupState> }
+    | { ok: true; state: AvEnhanceModuleSetupState }
+    | IAvEnhanceErrorEnvelope
+  >
+  installModule: (moduleId: AvEnhanceModuleId) => Promise<AvEnhanceSetupResult>
+  cancelSetup: (moduleId: AvEnhanceModuleId) => Promise<{ ok: true }>
+  uninstallModule: (moduleId: AvEnhanceModuleId) => Promise<AvEnhanceSetupResult>
+  onSetupStateChanged: (callback: (state: AvEnhanceModuleSetupState) => void) => () => void
 }
 
 export const avEnhancePreloadBridge: IAvEnhanceBridge = {
@@ -218,12 +235,8 @@ export const avEnhancePreloadBridge: IAvEnhanceBridge = {
   retry: (workspaceId: string) => ipcRenderer.invoke('av-enhance:retry', workspaceId),
   clearDegradation: (workspaceId: string) =>
     ipcRenderer.invoke('av-enhance:clear-degradation', workspaceId),
-  prioritize: (
-    workspaceId: string,
-    fileFingerprint: string,
-    segIndex: number,
-    version: number
-  ) => ipcRenderer.invoke('av-enhance:prioritize', workspaceId, fileFingerprint, segIndex, version),
+  prioritize: (workspaceId: string, fileFingerprint: string, segIndex: number, version: number) =>
+    ipcRenderer.invoke('av-enhance:prioritize', workspaceId, fileFingerprint, segIndex, version),
   onConfigChanged: (callback: (payload: IAvEnhanceConfigEvent) => void) => {
     const handler = (_event: unknown, payload: IAvEnhanceConfigEvent) => callback(payload)
     ipcRenderer.on('av-enhance:config-changed', handler as any)
@@ -236,6 +249,21 @@ export const avEnhancePreloadBridge: IAvEnhanceBridge = {
     ipcRenderer.on('av-enhance:vram-recovered', handler as any)
     return () => {
       ipcRenderer.removeListener('av-enhance:vram-recovered', handler as any)
+    }
+  },
+  getSetupState: (moduleId?: AvEnhanceModuleId) =>
+    ipcRenderer.invoke('av-enhance:setup-get-state', moduleId),
+  installModule: (moduleId: AvEnhanceModuleId) =>
+    ipcRenderer.invoke('av-enhance:setup-install', moduleId),
+  cancelSetup: (moduleId: AvEnhanceModuleId) =>
+    ipcRenderer.invoke('av-enhance:setup-cancel', moduleId),
+  uninstallModule: (moduleId: AvEnhanceModuleId) =>
+    ipcRenderer.invoke('av-enhance:setup-uninstall', moduleId),
+  onSetupStateChanged: (callback: (state: AvEnhanceModuleSetupState) => void) => {
+    const handler = (_event: unknown, state: AvEnhanceModuleSetupState) => callback(state)
+    ipcRenderer.on('av-enhance:setup-state', handler as any)
+    return () => {
+      ipcRenderer.removeListener('av-enhance:setup-state', handler as any)
     }
   }
 }

@@ -2,7 +2,10 @@
 
 import type { AIClassificationResult } from '@firefly/types'
 import type { GenerativeEngineSnapshot } from '@firefly/shared'
-import type { EngineBridgeSnapshot } from '../runtime-services/engine-bridge'
+import type {
+  EngineBridgeSnapshot,
+  RuntimeSlotFooterPayload
+} from '../runtime-services/engine-bridge'
 import { ipcRenderer } from 'electron'
 import { logger } from './shared-context'
 
@@ -73,6 +76,18 @@ export const aiEngineApi = {
         callback(payload)
       ipcRenderer.on('tier2:status-changed', handler)
       return () => ipcRenderer.removeListener('tier2:status-changed', handler)
+    }
+  },
+
+  // WeMM 单一 SSE 运行态 Footer 投影桥（Spec v1.11.1 §3.3，仅只读投影，零令牌暴露）
+  runtimeSlot: {
+    getFooterState: (): Promise<RuntimeSlotFooterPayload> =>
+      ipcRenderer.invoke('runtime-slot:get-footer-state'),
+    onFooterStateChanged: (callback: (payload: RuntimeSlotFooterPayload) => void) => {
+      const handler = (_event: Electron.IpcRendererEvent, payload: RuntimeSlotFooterPayload) =>
+        callback(payload)
+      ipcRenderer.on('runtime-slot:footer-state', handler)
+      return () => ipcRenderer.removeListener('runtime-slot:footer-state', handler)
     }
   },
 

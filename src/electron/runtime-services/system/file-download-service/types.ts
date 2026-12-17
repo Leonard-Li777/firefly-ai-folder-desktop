@@ -41,6 +41,12 @@ export interface ChunkDownloadOptions {
   expectedSha256: string
   /** 可选 Base64 SHA-512 完整性摘要（供 electron-updater 整包加速复用） */
   expectedSha512?: string
+  /** 可选自定义固定分块大小（默认 4MiB；对 1.5~5.3GB 大文件可显式透传 32MiB 防 HF 429 限流） */
+  blockSize?: number
+  /** 可选最大重定向跳数上限（如 WeMM 下载强制 <= 5） */
+  maxRedirects?: number
+  /** 可选强制仅允许 HTTPS 且禁止重定向至私网/环回地址 */
+  httpsOnly?: boolean
   maxConcurrency?: number
   maxInflightBlocks?: number
   maxRedownloadRetries?: number

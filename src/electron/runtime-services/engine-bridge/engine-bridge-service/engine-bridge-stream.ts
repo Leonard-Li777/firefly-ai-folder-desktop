@@ -420,6 +420,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     // 被 healthCheck / SSE 重新采纳时命中 `revision <= lastAppliedRevision` 导致永久无法恢复在线
     this.lastAppliedRevision = 0
     this.lastAppliedInstanceId = null
+    this.wemmFooterProjection.resetToIdle('dormant')
     if (wasOnline && !this.isStopping) {
       this.broadcastStatus()
     }
@@ -482,6 +483,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
       return
     }
     const myEpoch = ++this.connectionEpoch
+    this.wemmFooterProjection.bindConnectionEpoch(myEpoch)
     this.activeLoopEpoch = myEpoch
     void this.runStreamLoop(myEpoch, this.stopEpoch)
   }
@@ -521,6 +523,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     this.reconnectAbortController?.abort()
     this.connectedTarget = null
     const myEpoch = ++this.connectionEpoch
+    this.wemmFooterProjection.bindConnectionEpoch(myEpoch)
     this.activeLoopEpoch = myEpoch
     void this.runStreamLoop(myEpoch, this.stopEpoch, options?.expectedTarget)
   }
@@ -559,12 +562,29 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           break
         }
 
-        // 引擎已发送 stopping 终帧后优雅闭合：不盲目无限重连，直接判定离线转 Dormant
-        if (outcome === 'stopping') {
-          if (this.isCurrentOwner(myEpoch, myStopEpoch) && !this.isStopping) {
-            this.applyOffline()
+        // 401 鉴权失败：立即复位 Footer 运行态投影为 idle 并退出重试循环
+        if (outcome === 'unauthorized') {
+          if (this.isCurrentOwner(myEpoch, myStopEpoch)) {
+            this.wemmFooterProjection.resetToIdle('unauthorized_401')
           }
           break
+        }
+
+        // 引擎已发送 stopping 终帧后优雅闭合：不盲目无限重连，直接判定离线转 Dormant
+        if (outcome === 'stopping') {
+          if (this.isCurrentOwner(myEpoch, myStopEpoch)) {
+            this.wemmFooterProjection.resetToIdle('stopping')
+            if (!this.isStopping) {
+              this.applyOffline()
+            }
+          }
+          break
+        }
+
+        // 瞬态断连（eof / failed）：先标记 connectionState='stale'（保留上一稳定态最多 20s 宽限），
+        // 后续若进入 Dormant 或确认离线会由 applyOffline 复位 idle
+        if (this.isCurrentOwner(myEpoch, myStopEpoch)) {
+          this.wemmFooterProjection.markTransientDisconnect(myEpoch)
         }
 
         this.consecutiveFailures++
@@ -643,7 +663,7 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
     myEpoch: number,
     myStopEpoch: number,
     target: ConnectedTargetIdentity
-  ): Promise<'aborted' | 'eof' | 'failed' | 'stopping'> {
+  ): Promise<'aborted' | 'eof' | 'failed' | 'stopping' | 'unauthorized'> {
     if (!this.isCurrentOwner(myEpoch, myStopEpoch)) {
       return 'aborted'
     }
@@ -679,6 +699,13 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
           void res.body.cancel().catch(() => {})
         }
         return 'aborted'
+      }
+
+      if (res.status === 401) {
+        if (res.body) {
+          void res.body.cancel().catch(() => {})
+        }
+        return 'unauthorized'
       }
 
       if (!res.ok || !res.body) {
@@ -742,6 +769,8 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
 
           if (!firstFrameValidated) {
             firstFrameValidated = true
+            const wasStale = this.wemmFooterProjection.isStale()
+            this.wemmFooterProjection.bindConnectionEpoch(myEpoch)
             this.connectedTarget = {
               baseUrl: target.baseUrl,
               pid: typeof statusData.pid === 'number' ? statusData.pid : target.pid,
@@ -753,10 +782,19 @@ export abstract class EngineBridgeStreamMixin extends EngineBridgeBase {
             this.consecutiveFailures = 0
             // 保留熔断器 open-circuit 豁免语义：首帧通过同源校验后复位熔断器
             this.circuitBreaker.recordSuccess()
+            // 瞬态断连重连成功且本帧未携带 wemm 摘要时，立即通过 /api/wemm/profile 水合恢复 live
+            if (wasStale && !statusData.wemm) {
+              void this.rehydrateWemmProjectionAfterReconnect(myEpoch, myStopEpoch)
+            }
+          }
+
+          if (statusData.wemm) {
+            this.wemmFooterProjection.applySseSummary(myEpoch, statusData.wemm)
           }
 
           this.applyStatus(statusData)
           if (statusData.status === 'stopping') {
+            this.wemmFooterProjection.resetToIdle('stopping')
             receivedStoppingFrame = true
           }
         }

@@ -1,10 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AlertTriangle, CheckCircle2, Download, HardDrive, Info, Pause,
-  Play, RefreshCw, Settings2, Sparkles, Trash2, VolumeX, X
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  HardDrive,
+  Info,
+  Pause,
+  Play,
+  RefreshCw,
+  Settings2,
+  Sparkles,
+  Trash2,
+  VolumeX,
+  X
 } from 'lucide-react'
 import type {
-  AvEnhanceItem, ResolvedWeMMConfig, WeMMModuleId, WeMMStageErrorCode, WorkspaceDirectory
+  AvEnhanceItem,
+  ResolvedWeMMConfig,
+  WeMMModuleId,
+  WorkspaceDirectory
 } from '@firefly/types'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
@@ -13,18 +27,35 @@ import { toast } from '../../common/Toast'
 import { cn } from '../../../lib/utils'
 import { VramArbiterMeterCard } from '../VramArbiterMeterCard'
 import { useEngineStore } from '../../../stores/engine-store'
-import { usePluginCenterStore, type PluginModuleItem } from '../../../stores/plugin-center-store'
+import { usePluginCenterStore } from '../../../stores/plugin-center-store'
+import { useWemmRuntimeStore } from '../../../stores/wemm-runtime-store'
+import { useAvEnhanceSetup } from '../../../hooks/useAvEnhanceSetup'
+import {
+  STAGE2_MODULE_ID,
+  STAGE3_MODULE_ID,
+  toSetupModuleId,
+  resolveAvEnhanceErrorMessage,
+  resolveAvEnhanceStageErrorLabel,
+  resolveExecutionModeLabel,
+  buildPlainLanguageDiagnosticSummary,
+  resolveModulePlainName,
+  resolveModulePlainDescription,
+  getModuleManifestBytes,
+  formatBytesToGb,
+  formatSpeed,
+  formatSecToTimestamp,
+  detectNonWindowsPlatform,
+  type AvEnhanceGuideState
+} from './av-enhance-panel-helpers'
 
-/** 内部模块 ID 常量（仅用于后端 IPC / 插件通道，严禁渲染至用户界面） */
-const STAGE2_MODULE_ID: WeMMModuleId = 'wemm-stage2-omni-0.9b'
-const STAGE3_MODULE_ID: WeMMModuleId = 'wemm-stage3-video-2b'
-const FALLBACK_MODULE_BYTES: Record<WeMMModuleId, number> = {
-  'wemm-stage2-omni-0.9b': 2_072_321_024,
-  'wemm-stage3-video-2b': 5_347_233_792
+export {
+  resolveAvEnhanceErrorMessage,
+  resolveAvEnhanceStageErrorLabel,
+  buildPlainLanguageDiagnosticSummary,
+  type AvEnhanceGuideState
 }
-const DEFAULT_MAX_DURATION_SEC = 600
 
-export type AvEnhanceGuideState = 'HARDWARE_BLOCKED' | 'NOT_INSTALLED' | 'DOWNLOADING' | 'READY'
+const DEFAULT_MAX_DURATION_SEC = 600
 
 export interface AvEnhanceTabSummary {
   pendingVideoCount: number
@@ -91,132 +122,6 @@ function getAvEnhanceBridge(): AvEnhanceBridgeLike | null {
   return (win.electronAPI?.avEnhance ?? win.avEnhance ?? null) as AvEnhanceBridgeLike | null
 }
 
-/** IPC 错误 key → 显式内联静态 t('...') 大白话映射（严禁动态 t(变量) 或顶层静态对象） */
-export function resolveAvEnhanceErrorMessage(errorKey: string | null | undefined): string {
-  switch (errorKey) {
-    case 'av_enhance.error.pro_required': return t('当前为免费版体验范围，升级 Pro 后可解锁整部视频的影音深度增强与优先处理。')
-    case 'av_enhance.error.vram_busy': return t('当前显卡显存占用较高，已自动暂停，显存释放后将自动恢复，也可稍后手动重试。')
-    case 'av_enhance.error.hardware_unsupported': return t('当前系统或显卡硬件暂不支持影音深度增强。')
-    case 'av_enhance.error.module_missing': return t('尚未完成影音深度增强组件配置，请先一键配置所需组件。')
-    case 'av_enhance.error.engine_busy': return t('本地计算引擎正在处理其他任务，请稍候片刻再试。')
-    case 'av_enhance.error.job_already_running': return t('当前目录正在执行影音深度增强，请等待本轮完成或先暂停。')
-    case 'av_enhance.error.stale_version': return t('任务状态刚刚发生变化，已为您刷新最新列表，请重新操作。')
-    case 'av_enhance.error.not_found': return t('未找到对应的视频增强任务，可能已完成或被移除。')
-    case 'av_enhance.error.chunk_out_of_order': return t('视频片段进度出现偏差，系统将自动校正，请稍后重试。')
-    case 'av_enhance.error.not_initialized': return t('影音深度增强服务正在准备中，请稍候再试。')
-    case 'av_enhance.error.internal':
-    default: return t('影音深度增强操作未能完成，请稍后重试。')
-  }
-}
-
-/** 内部阶段错误码 → 显式内联静态 t('...') 大白话映射 */
-export function resolveAvEnhanceStageErrorLabel(errorCode: WeMMStageErrorCode): string {
-  switch (errorCode) {
-    case 'codec_error': return t('视频编码格式暂不支持，已自动跳过')
-    case 'io_error': return t('视频文件读取异常，请检查磁盘连接')
-    case 'disk_full': return t('磁盘剩余空间不足，已暂停以保护系统盘')
-    case 'oom_error': return t('可用内存不足，已暂停处理')
-    case 'vram_overflow': return t('显存占用过高，已自动降级保护')
-    case 'timeout_recoverable': return t('当前片段处理超时，可点击重试')
-    case 'process_crash': return t('本地分析进程意外中断，可点击重试')
-    case 'module_uninstalled': return t('所需增强组件已卸载')
-    case 'entitlement_downgraded': return t('超出当前版本体验范围')
-    case 'cancelled': return t('已取消处理')
-    case 'none':
-    default: return ''
-  }
-}
-
-/** 生成用户可见大白话诊断摘要（严禁泄露任何工程黑话或内部错误码） */
-export function buildPlainLanguageDiagnosticSummary(params: {
-  guideState: AvEnhanceGuideState
-  executionMode?: ResolvedWeMMConfig['executionMode']
-  isQuarantined?: boolean
-  degradedSingleRouteCount?: number
-  pendingVideoCount?: number
-}): string {
-  const parts: string[] = [
-    t('影音深度增强状态：{mode}', { mode: resolveExecutionModeLabel(params.executionMode) }),
-    t('待增强视频数：{count}', { count: params.pendingVideoCount ?? 0 })
-  ]
-  if (params.isQuarantined) {
-    parts.push(t('显卡加速通道当前处于安全保护隔离状态，建议重启本地计算引擎'))
-  }
-  if ((params.degradedSingleRouteCount ?? 0) > 0) {
-    parts.push(t('近期检索降级保护触发次数：{count}', { count: params.degradedSingleRouteCount ?? 0 }))
-  }
-  return parts.join('；')
-}
-
-function resolveExecutionModeLabel(mode: ResolvedWeMMConfig['executionMode'] | undefined): string {
-  switch (mode) {
-    case 'wave_batched_swap': return t('双阶段全量增强模式')
-    case 'stage2_only_gpu': return t('音画联合检索模式')
-    case 'paused_vram_busy': return t('显存紧张等待恢复')
-    case 'cpu_stage2_only': return t('低功耗兼容模式')
-    case 'unsupported':
-    default: return t('当前设备暂不支持')
-  }
-}
-
-function resolveModulePlainName(moduleId: WeMMModuleId): string {
-  switch (moduleId) {
-    case STAGE2_MODULE_ID: return t('音画联合检索组件')
-    case STAGE3_MODULE_ID: return t('原生视频理解组件')
-    default: return t('影音增强组件')
-  }
-}
-
-function resolveModulePlainDescription(moduleId: WeMMModuleId): string {
-  switch (moduleId) {
-    case STAGE2_MODULE_ID: return t('支持按画面氛围、背景音乐、音效与口播内容联合搜索视频片段')
-    case STAGE3_MODULE_ID: return t('深度理解视频镜头运动、情绪氛围与完整剧情，生成精细内容摘要')
-    default: return t('提升视频画面与声音的综合检索理解能力')
-  }
-}
-
-function getModuleManifestBytes(moduleId: WeMMModuleId, modules: PluginModuleItem[]): number {
-  const found = modules.find(m => m.id === moduleId)
-  if (found) {
-    if (Array.isArray(found.resources) && found.resources.length > 0) {
-      const sum = found.resources.reduce(
-        (acc, r) => acc + (typeof r.expected_bytes === 'number' && r.expected_bytes > 0 ? r.expected_bytes : 0),
-        0
-      )
-      if (sum > 0) return sum
-    }
-    if (typeof found.total_bytes === 'number' && found.total_bytes > 0) return found.total_bytes
-  }
-  return FALLBACK_MODULE_BYTES[moduleId] ?? 0
-}
-
-function formatBytesToGb(bytes: number): string {
-  return !Number.isFinite(bytes) || bytes <= 0 ? '0.00 GB' : `${(bytes / 1024 ** 3).toFixed(2)} GB`
-}
-
-function formatSpeed(bytesPerSec: number): string {
-  if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return '0 KB/s'
-  return bytesPerSec >= 1024 * 1024
-    ? `${(bytesPerSec / (1024 * 1024)).toFixed(1)} MB/s`
-    : `${Math.round(bytesPerSec / 1024)} KB/s`
-}
-
-function formatSecToTimestamp(sec: number): string {
-  const safe = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0))
-  return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`
-}
-
-function detectNonWindowsPlatform(platformOverride?: string): boolean {
-  if (typeof platformOverride === 'string' && platformOverride.trim().length > 0) {
-    return platformOverride.toLowerCase() !== 'win32'
-  }
-  if (typeof window !== 'undefined') {
-    const p = (window as any).electronAPI?.platform
-    if (typeof p === 'string' && p.length > 0) return p.toLowerCase() !== 'win32'
-  }
-  return false
-}
-
 export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   workspace,
   isActive = true,
@@ -234,10 +139,15 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const dirInfo = usePluginCenterStore(s => s.dirInfo)
   const loadModules = usePluginCenterStore(s => s.loadModules)
   const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
-  const installPlugin = usePluginCenterStore(s => s.installPlugin)
-  const uninstallPlugin = usePluginCenterStore(s => s.uninstallPlugin)
   const subscribeProgress = usePluginCenterStore(s => s.subscribeProgress)
   const engineSnapshot = useEngineStore(s => s.snapshot)
+  const {
+    states: setupStates,
+    install: installSetupModule,
+    cancel: cancelSetupModule,
+    uninstall: uninstallSetupModule,
+    resolveErrorHint: resolveSetupErrorHint
+  } = useAvEnhanceSetup(isActive)
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
   const [items, setItems] = useState<AvEnhanceItem[]>([])
@@ -252,6 +162,7 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const [downloadPaused, setDownloadPaused] = useState(false)
   const [avMoodFilterEnabled, setAvMoodFilterEnabled] = useState(false)
   const mountedRef = useRef(true)
+  const pauseRequestedRef = useRef(false)
 
   useEffect(() => {
     mountedRef.current = true
@@ -285,7 +196,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       if (listRes.ok) {
         setItems(listRes.items)
         setIsRunning(
-          listRes.items.some(it => it.stage2Status === 'processing' || it.stage3Status === 'processing')
+          listRes.items.some(
+            it => it.stage2Status === 'processing' || it.stage3Status === 'processing'
+          )
         )
       }
     } finally {
@@ -335,16 +248,45 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     () =>
       requiredModuleIds.map(id => {
         const mod = moduleMap.get(id)
+        const setup = setupStates[toSetupModuleId(id)]
+        const isSetupRunning =
+          setup?.phase === 'waking_engine' ||
+          setup?.phase === 'preflight' ||
+          setup?.phase === 'downloading_runtime' ||
+          setup?.phase === 'downloading_model' ||
+          setup?.phase === 'committing'
+        const effectiveInstallState =
+          setup?.installState === 'active' || mod?.install_state === 'active'
+            ? 'active'
+            : isSetupRunning
+              ? 'downloading'
+              : (mod?.install_state ?? setup?.installState ?? 'not_installed')
+        const estimatedBytes =
+          typeof setup?.estimatedTotalBytes === 'number' && setup.estimatedTotalBytes > 0
+            ? setup.estimatedTotalBytes
+            : getModuleManifestBytes(id, modules)
         return {
           id,
+          setupId: toSetupModuleId(id),
           name: resolveModulePlainName(id),
           description: resolveModulePlainDescription(id),
-          manifestBytes: getModuleManifestBytes(id, modules),
-          installState: mod?.install_state ?? 'not_installed',
-          progress: mod?.download_progress ?? { percentage: 0, speed_bytes_per_sec: 0, is_resumed: false }
+          manifestBytes: estimatedBytes,
+          installState: effectiveInstallState,
+          setupErrorCode:
+            setup?.phase === 'error' &&
+            !((pauseRequestedRef.current || downloadPaused) && setup.errorCode === 'ERR_CANCELLED')
+              ? setup.errorCode
+              : undefined,
+          progress: isSetupRunning
+            ? { percentage: setup?.progress ?? 0, speed_bytes_per_sec: 0, is_resumed: false }
+            : (mod?.download_progress ?? {
+                percentage: 0,
+                speed_bytes_per_sec: 0,
+                is_resumed: false
+              })
         }
       }),
-    [requiredModuleIds, moduleMap, modules]
+    [requiredModuleIds, moduleMap, modules, setupStates, downloadPaused]
   )
 
   const totalRequiredBytes = useMemo(
@@ -361,7 +303,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   // 严禁乐观置 active，仅由后端权威状态进入 READY
   const allRequiredActive =
-    requiredModulesStatus.length > 0 && requiredModulesStatus.every(m => m.installState === 'active')
+    requiredModulesStatus.length > 0 &&
+    requiredModulesStatus.every(m => m.installState === 'active')
   const anyRequiredDownloading =
     requiredModulesStatus.some(m => m.installState === 'downloading') ||
     (downloadSessionActive && !allRequiredActive)
@@ -374,7 +317,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }, [allRequiredActive, downloadSessionActive])
 
   const isHardwareBlocked =
-    isNonWindows || Boolean(config && (config.executionMode === 'unsupported' || !config.pluginRequirements?.canInstall))
+    isNonWindows ||
+    Boolean(
+      config && (config.executionMode === 'unsupported' || !config.pluginRequirements?.canInstall)
+    )
 
   const guideState: AvEnhanceGuideState = isHardwareBlocked
     ? 'HARDWARE_BLOCKED'
@@ -390,10 +336,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     if (raw?.arbiter?.phase === 'quarantined' || raw?.quarantined === true) return true
     return Boolean(
       config &&
-        config.pluginRequirements?.canInstall &&
-        !config.pluginRequirements?.canStart &&
-        config.executionMode !== 'paused_vram_busy' &&
-        config.executionMode !== 'unsupported'
+      config.pluginRequirements?.canInstall &&
+      !config.pluginRequirements?.canStart &&
+      config.executionMode !== 'paused_vram_busy' &&
+      config.executionMode !== 'unsupported'
     )
   }, [isQuarantinedOverride, engineSnapshot, config])
 
@@ -404,7 +350,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     let rem = 0
     let failed = false
     for (const item of items) {
-      if (item.stage2Status !== 'done' || item.stage3Status === 'failed') files.add(item.fileFingerprint)
+      if (item.stage2Status !== 'done' || item.stage3Status === 'failed')
+        files.add(item.fileFingerprint)
       const ratio =
         item.stage2ChunkCount > 0
           ? Math.min(1, item.stage2CommittedChunkCount / item.stage2ChunkCount)
@@ -433,33 +380,60 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   const handleInstallAllRequired = useCallback(async () => {
     if (hasInsufficientDiskSpace || isHardwareBlocked) return
+    pauseRequestedRef.current = false
     setDownloadSessionActive(true)
     setDownloadPaused(false)
     for (const mod of requiredModulesStatus) {
-      if (mod.installState !== 'active') await installPlugin(mod.id)
+      if (mod.installState !== 'active') {
+        useWemmRuntimeStore
+          .getState()
+          .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
+        const res = await installSetupModule(mod.setupId)
+        if (!res.ok) {
+          if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
+            break
+          }
+          setDownloadSessionActive(false)
+          const hint = resolveSetupErrorHint(res.errorCode)
+          if (hint) toast.error(hint)
+          break
+        }
+      }
     }
-  }, [hasInsufficientDiskSpace, isHardwareBlocked, requiredModulesStatus, installPlugin])
+    await loadModules()
+  }, [
+    hasInsufficientDiskSpace,
+    isHardwareBlocked,
+    requiredModulesStatus,
+    installSetupModule,
+    resolveSetupErrorHint,
+    loadModules
+  ])
 
   const handlePauseDownload = useCallback(async () => {
-    await (window as any).electronAPI?.modularResource?.abortAll?.()
+    pauseRequestedRef.current = true
+    for (const mod of requiredModulesStatus) {
+      await cancelSetupModule(mod.setupId)
+    }
     setDownloadPaused(true)
     toast.info(t('已暂停组件下载，可随时继续'))
-  }, [])
+  }, [requiredModulesStatus, cancelSetupModule])
 
   const handleResumeDownload = useCallback(async () => {
     setDownloadPaused(false)
-    for (const mod of requiredModulesStatus) {
-      if (mod.installState !== 'active') await installPlugin(mod.id)
-    }
-  }, [requiredModulesStatus, installPlugin])
+    await handleInstallAllRequired()
+  }, [handleInstallAllRequired])
 
   const handleCancelDownload = useCallback(async () => {
-    await (window as any).electronAPI?.modularResource?.abortAll?.()
+    pauseRequestedRef.current = false
+    for (const mod of requiredModulesStatus) {
+      await cancelSetupModule(mod.setupId)
+    }
     setDownloadSessionActive(false)
     setDownloadPaused(false)
     await loadModules()
     toast.info(t('已取消本次组件配置'))
-  }, [loadModules])
+  }, [requiredModulesStatus, cancelSetupModule, loadModules])
 
   const handleStart = useCallback(async () => {
     const bridge = getAvEnhanceBridge()
@@ -484,85 +458,175 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   const runBusy = useCallback(async (fn: () => Promise<void>) => {
     setBusyAction(true)
-    try { await fn() } finally { setBusyAction(false) }
+    try {
+      await fn()
+    } finally {
+      setBusyAction(false)
+    }
   }, [])
 
-  const handlePause = useCallback(() => runBusy(async () => {
-    const bridge = getAvEnhanceBridge()
-    if (!bridge) return
-    setIsPausing(true)
-    try {
-      const res = await bridge.pause(workspaceIdStr)
-      if (res.ok) {
-        setIsRunning(false)
-        toast.info(t('已暂停影音深度增强，已处理的片段进度已保留'))
+  const handlePause = useCallback(
+    () =>
+      runBusy(async () => {
+        const bridge = getAvEnhanceBridge()
+        if (!bridge) return
+        setIsPausing(true)
+        try {
+          const res = await bridge.pause(workspaceIdStr)
+          if (res.ok) {
+            setIsRunning(false)
+            toast.info(t('已暂停影音深度增强，已处理的片段进度已保留'))
+            await loadConfigAndItems()
+          } else toast.error(resolveAvEnhanceErrorMessage(res.message))
+        } finally {
+          setIsPausing(false)
+        }
+      }),
+    [runBusy, workspaceIdStr, loadConfigAndItems]
+  )
+
+  const handleRetry = useCallback(
+    () =>
+      runBusy(async () => {
+        const bridge = getAvEnhanceBridge()
+        if (!bridge) return
+        const res = await bridge.retry(workspaceIdStr)
+        if (res.ok) {
+          toast.success(t('已重新启动影音深度增强'))
+          await loadConfigAndItems()
+        } else toast.error(resolveAvEnhanceErrorMessage(res.message))
+      }),
+    [runBusy, workspaceIdStr, loadConfigAndItems]
+  )
+
+  const handleClearDegradation = useCallback(
+    () =>
+      runBusy(async () => {
+        const bridge = getAvEnhanceBridge()
+        if (!bridge) return
+        const res = await bridge.clearDegradation(workspaceIdStr)
+        if (res.ok) {
+          toast.success(t('已恢复完整增强模式检测'))
+          await loadConfigAndItems()
+        } else toast.error(resolveAvEnhanceErrorMessage(res.message))
+      }),
+    [runBusy, workspaceIdStr, loadConfigAndItems]
+  )
+
+  const handlePrioritize = useCallback(
+    (item: AvEnhanceItem) =>
+      runBusy(async () => {
+        const bridge = getAvEnhanceBridge()
+        if (!bridge) return
+        const res = await bridge.prioritize(
+          workspaceIdStr,
+          item.fileFingerprint,
+          item.segIndex,
+          item.version
+        )
+        if (res.ok) {
+          toast.success(t('已置顶优先增强此视频'))
+          await loadConfigAndItems()
+        } else {
+          toast.error(resolveAvEnhanceErrorMessage(res.message))
+          if (res.code === 'ERR_STALE_VERSION') await loadConfigAndItems()
+        }
+      }),
+    [runBusy, workspaceIdStr, loadConfigAndItems]
+  )
+
+  const handleRestartEngine = useCallback(
+    () =>
+      runBusy(async () => {
+        const eb = (window as any).electronAPI?.engineBridge
+        if (typeof eb?.start === 'function') await eb.start()
+        else if (typeof eb?.startService === 'function') await eb.startService()
+        toast.success(t('正在重启本地计算引擎，请稍候片刻'))
         await loadConfigAndItems()
-      } else toast.error(resolveAvEnhanceErrorMessage(res.message))
-    } finally { setIsPausing(false) }
-  }), [runBusy, workspaceIdStr, loadConfigAndItems])
+      }),
+    [runBusy, loadConfigAndItems]
+  )
 
-  const handleRetry = useCallback(() => runBusy(async () => {
-    const bridge = getAvEnhanceBridge()
-    if (!bridge) return
-    const res = await bridge.retry(workspaceIdStr)
-    if (res.ok) { toast.success(t('已重新启动影音深度增强')); await loadConfigAndItems() }
-    else toast.error(resolveAvEnhanceErrorMessage(res.message))
-  }), [runBusy, workspaceIdStr, loadConfigAndItems])
+  const handleUninstallStage3Only = useCallback(
+    () =>
+      runBusy(async () => {
+        const res = await uninstallSetupModule('av_video')
+        if (res.ok) toast.info(t('已单独卸载原生视频理解组件，音画联合检索能力保持可用'))
+        else
+          toast.error(
+            resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
+          )
+        await loadModules()
+        await loadConfigAndItems()
+      }),
+    [runBusy, uninstallSetupModule, resolveSetupErrorHint, loadModules, loadConfigAndItems]
+  )
 
-  const handleClearDegradation = useCallback(() => runBusy(async () => {
-    const bridge = getAvEnhanceBridge()
-    if (!bridge) return
-    const res = await bridge.clearDegradation(workspaceIdStr)
-    if (res.ok) { toast.success(t('已恢复完整增强模式检测')); await loadConfigAndItems() }
-    else toast.error(resolveAvEnhanceErrorMessage(res.message))
-  }), [runBusy, workspaceIdStr, loadConfigAndItems])
+  const stage3Installed =
+    moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active' ||
+    setupStates.av_video?.installState === 'active'
+  const stage2Installed =
+    moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active' ||
+    setupStates.av_embed?.installState === 'active'
 
-  const handlePrioritize = useCallback((item: AvEnhanceItem) => runBusy(async () => {
-    const bridge = getAvEnhanceBridge()
-    if (!bridge) return
-    const res = await bridge.prioritize(workspaceIdStr, item.fileFingerprint, item.segIndex, item.version)
-    if (res.ok) { toast.success(t('已置顶优先增强此视频')); await loadConfigAndItems() }
-    else {
-      toast.error(resolveAvEnhanceErrorMessage(res.message))
-      if (res.code === 'ERR_STALE_VERSION') await loadConfigAndItems()
-    }
-  }), [runBusy, workspaceIdStr, loadConfigAndItems])
-
-  const handleRestartEngine = useCallback(() => runBusy(async () => {
-    const eb = (window as any).electronAPI?.engineBridge
-    if (typeof eb?.start === 'function') await eb.start()
-    else if (typeof eb?.startService === 'function') await eb.startService()
-    toast.success(t('正在重启本地计算引擎，请稍候片刻'))
-    await loadConfigAndItems()
-  }), [runBusy, loadConfigAndItems])
-
-  const handleUninstallStage3Only = useCallback(() => runBusy(async () => {
-    await uninstallPlugin(STAGE3_MODULE_ID)
-    toast.info(t('已单独卸载原生视频理解组件，音画联合检索能力保持可用'))
-    await loadConfigAndItems()
-  }), [runBusy, uninstallPlugin, loadConfigAndItems])
-
-  const handleUninstallAll = useCallback(() => runBusy(async () => {
-    if (moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active') await uninstallPlugin(STAGE3_MODULE_ID)
-    if (moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active') await uninstallPlugin(STAGE2_MODULE_ID)
-    setDrawerOpen(false)
-    toast.info(t('已彻底卸载影音深度增强组件，相关空间将在安全清理后释放'))
-    await loadConfigAndItems()
-  }), [runBusy, moduleMap, uninstallPlugin, loadConfigAndItems])
-
-  const stage3Installed = moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active'
-  const stage2Installed = moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active'
+  const handleUninstallAll = useCallback(
+    () =>
+      runBusy(async () => {
+        if (stage3Installed) {
+          const res = await uninstallSetupModule('av_video')
+          if (!res.ok) {
+            toast.error(
+              resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
+            )
+            await loadModules()
+            await loadConfigAndItems()
+            return
+          }
+        }
+        if (stage2Installed) {
+          const res = await uninstallSetupModule('av_embed')
+          if (!res.ok) {
+            toast.error(
+              resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
+            )
+            await loadModules()
+            await loadConfigAndItems()
+            return
+          }
+        }
+        setDrawerOpen(false)
+        toast.info(t('已彻底卸载影音深度增强组件，相关空间将在安全清理后释放'))
+        await loadModules()
+        await loadConfigAndItems()
+      }),
+    [
+      runBusy,
+      stage3Installed,
+      stage2Installed,
+      uninstallSetupModule,
+      resolveSetupErrorHint,
+      loadModules,
+      loadConfigAndItems
+    ]
+  )
 
   if (guideState === 'HARDWARE_BLOCKED') {
     return (
-      <div data-testid="av-enhance-hardware-blocked" className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1">
+      <div
+        data-testid="av-enhance-hardware-blocked"
+        className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1"
+      >
         <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1 min-w-0 flex-1">
-            <div className="text-sm font-semibold text-foreground">{t('当前系统暂不支持影音深度增强')}</div>
+            <div className="text-sm font-semibold text-foreground">
+              {t('当前系统暂不支持影音深度增强')}
+            </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isNonWindows
-                ? t('影音深度增强目前仅支持在具备独立显卡加速能力的 Windows 电脑上运行，当前系统暂未开放此功能。')
+                ? t(
+                    '影音深度增强目前仅支持在具备独立显卡加速能力的 Windows 电脑上运行，当前系统暂未开放此功能。'
+                  )
                 : t('检测到当前设备的可用显存未达到运行要求，已自动关闭增强功能以避免画面卡顿。')}
             </p>
           </div>
@@ -579,22 +643,33 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   if (guideState === 'NOT_INSTALLED') {
     return (
-      <div data-testid="av-enhance-not-installed" className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1">
+      <div
+        data-testid="av-enhance-not-installed"
+        className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1"
+      >
         <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />
               <h3 className="text-sm font-bold text-foreground">{t('一键配置影音深度增强')}</h3>
             </div>
-            <Badge variant="outline" data-testid="av-enhance-mode-badge" className="text-xs bg-primary/10 text-primary border-primary/25">
+            <Badge
+              variant="outline"
+              data-testid="av-enhance-mode-badge"
+              className="text-xs bg-primary/10 text-primary border-primary/25"
+            >
               {resolveExecutionModeLabel(config?.executionMode)}
             </Badge>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed">
             {config?.hardwareTier === 'STAGE2_ONLY'
-              ? t('已根据本机显卡显存自动为您匹配音画联合检索方案，仅需配置轻量化检索组件，无需下载大型视频理解包。')
-              : t('已根据本机显卡性能为您匹配完整增强方案，配置完成后可同时解锁音画联合检索与原生视频深度理解。')}
+              ? t(
+                  '已根据本机显卡显存自动为您匹配音画联合检索方案，仅需配置轻量化检索组件，无需下载大型视频理解包。'
+                )
+              : t(
+                  '已根据本机显卡性能为您匹配完整增强方案，配置完成后可同时解锁音画联合检索与原生视频深度理解。'
+                )}
           </p>
 
           <div className="space-y-2.5" data-testid="av-enhance-component-checklist">
@@ -608,10 +683,14 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-foreground">{mod.name}</div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">{mod.description}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                      {mod.description}
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs font-mono text-muted-foreground shrink-0">{formatBytesToGb(mod.manifestBytes)}</span>
+                <span className="text-xs font-mono text-muted-foreground shrink-0">
+                  {formatBytesToGb(mod.manifestBytes)}
+                </span>
               </div>
             ))}
           </div>
@@ -635,13 +714,26 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
               </span>
             </div>
             {freeDiskBytes !== null && (
-              <span className="font-mono">{t('当前可用：{freeGb}', { freeGb: formatBytesToGb(freeDiskBytes) })}</span>
+              <span className="font-mono">
+                {t('当前可用：{freeGb}', { freeGb: formatBytesToGb(freeDiskBytes) })}
+              </span>
             )}
           </div>
 
           {hasInsufficientDiskSpace && (
             <div className="text-xs text-rose-600 dark:text-rose-400 font-medium">
               {t('磁盘剩余空间不足，请先清理空间后再开始配置。')}
+            </div>
+          )}
+
+          {requiredModulesStatus.some(m => m.setupErrorCode) && (
+            <div
+              data-testid="av-enhance-setup-error-banner"
+              className="text-xs text-rose-600 dark:text-rose-400 font-medium"
+            >
+              {resolveSetupErrorHint(
+                requiredModulesStatus.find(m => m.setupErrorCode)?.setupErrorCode
+              )}
             </div>
           )}
 
@@ -654,7 +746,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
               onClick={() => void handleInstallAllRequired()}
             >
               <Download className="h-3.5 w-3.5 mr-1.5" />
-              {t('一键配置影音深度增强')}
+              {requiredModulesStatus.some(m => m.setupErrorCode)
+                ? t('重试配置')
+                : t('一键配置影音深度增强')}
             </Button>
           </div>
         </div>
@@ -665,7 +759,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   if (guideState === 'DOWNLOADING') {
     return (
-      <div data-testid="av-enhance-downloading" className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1">
+      <div
+        data-testid="av-enhance-downloading"
+        className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto pr-1"
+      >
         <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm font-bold text-foreground">
@@ -673,26 +770,55 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             </div>
             <div className="flex items-center gap-2">
               {downloadPaused ? (
-                <Button type="button" size="sm" data-testid="av-enhance-resume-download-btn" onClick={() => void handleResumeDownload()}>
-                  <Play className="h-3.5 w-3.5 mr-1" />{t('继续')}
+                <Button
+                  type="button"
+                  size="sm"
+                  data-testid="av-enhance-resume-download-btn"
+                  onClick={() => void handleResumeDownload()}
+                >
+                  <Play className="h-3.5 w-3.5 mr-1" />
+                  {t('继续')}
                 </Button>
               ) : (
-                <Button type="button" size="sm" variant="outline" data-testid="av-enhance-pause-download-btn" onClick={() => void handlePauseDownload()}>
-                  <Pause className="h-3.5 w-3.5 mr-1" />{t('暂停')}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="av-enhance-pause-download-btn"
+                  onClick={() => void handlePauseDownload()}
+                >
+                  <Pause className="h-3.5 w-3.5 mr-1" />
+                  {t('暂停')}
                 </Button>
               )}
-              <Button type="button" size="sm" variant="ghost" data-testid="av-enhance-cancel-download-btn" onClick={() => void handleCancelDownload()}>
-                <X className="h-3.5 w-3.5 mr-1" />{t('取消')}
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                data-testid="av-enhance-cancel-download-btn"
+                onClick={() => void handleCancelDownload()}
+              >
+                <X className="h-3.5 w-3.5 mr-1" />
+                {t('取消')}
               </Button>
             </div>
           </div>
 
           <div className="space-y-3">
             {requiredModulesStatus.map(mod => {
-              const pct = mod.installState === 'active' ? 100 : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
-              const speed = mod.installState === 'active' || downloadPaused ? 0 : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
+              const pct =
+                mod.installState === 'active'
+                  ? 100
+                  : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
+              const speed =
+                mod.installState === 'active' || downloadPaused
+                  ? 0
+                  : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
               return (
-                <div key={mod.id} className="p-3 rounded-lg border border-border/60 bg-muted/15 space-y-2">
+                <div
+                  key={mod.id}
+                  className="p-3 rounded-lg border border-border/60 bg-muted/15 space-y-2"
+                >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-foreground">{mod.name}</span>
                     <span className="font-mono text-muted-foreground">
@@ -700,11 +826,16 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                         ? t('已就绪')
                         : pct >= 100
                           ? t('校验与准备中…')
-                          : `${pct}% · ${formatSpeed(speed)}`}
+                          : speed > 0
+                            ? `${pct}% · ${formatSpeed(speed)}`
+                            : `${pct}%`}
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-muted/70 overflow-hidden">
-                    <div className="h-full bg-primary rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                 </div>
               )
@@ -719,7 +850,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }
 
   return (
-    <div data-testid="av-enhance-ready" className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden relative">
+    <div
+      data-testid="av-enhance-ready"
+      className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden relative"
+    >
       {effectiveQuarantined && (
         <div
           data-testid="av-enhance-quarantined-alert"
@@ -727,7 +861,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{t('显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。')}</span>
+            <span>
+              {t('显卡加速通道当前处于保护隔离状态，影音深度增强已暂停，请重启引擎后恢复。')}
+            </span>
           </div>
           <Button
             type="button"
@@ -738,7 +874,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             className="h-7 text-xs border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 shrink-0"
             onClick={() => void handleRestartEngine()}
           >
-            <RefreshCw className="h-3.5 w-3.5 mr-1" />{t('重启引擎')}
+            <RefreshCw className="h-3.5 w-3.5 mr-1" />
+            {t('重启引擎')}
           </Button>
         </div>
       )}
@@ -755,67 +892,128 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Badge variant="outline" data-testid="av-enhance-ready-mode-badge" className="text-xs bg-primary/10 text-primary border-primary/25">
+          <Badge
+            variant="outline"
+            data-testid="av-enhance-ready-mode-badge"
+            className="text-xs bg-primary/10 text-primary border-primary/25"
+          >
             {resolveExecutionModeLabel(config?.executionMode)}
           </Badge>
           {config?.degradationReason === 'vram_stage3_disabled' && (
-            <Button type="button" size="sm" variant="ghost" className="h-6 text-[11px] px-2" disabled={busyAction} onClick={() => void handleClearDegradation()}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-6 text-[11px] px-2"
+              disabled={busyAction}
+              onClick={() => void handleClearDegradation()}
+            >
               {t('重新检测完整模式')}
             </Button>
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {isRunning ? (
-            <Button type="button" size="sm" variant="outline" data-testid="av-enhance-pause-btn" disabled={busyAction || isPausing} onClick={() => void handlePause()}>
-              <Pause className="h-3.5 w-3.5 mr-1" />{isPausing ? t('正在暂停…') : t('暂停增强')}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="av-enhance-pause-btn"
+              disabled={busyAction || isPausing}
+              onClick={() => void handlePause()}
+            >
+              <Pause className="h-3.5 w-3.5 mr-1" />
+              {isPausing ? t('正在暂停…') : t('暂停增强')}
             </Button>
           ) : (
             <Button
               type="button"
               size="sm"
               data-testid="av-enhance-start-btn"
-              disabled={busyAction || effectiveQuarantined || config?.pluginRequirements?.canStart === false}
+              disabled={
+                busyAction || effectiveQuarantined || config?.pluginRequirements?.canStart === false
+              }
               onClick={() => void handleStart()}
             >
-              <Play className="h-3.5 w-3.5 mr-1" />{t('开始深度增强')}
+              <Play className="h-3.5 w-3.5 mr-1" />
+              {t('开始深度增强')}
             </Button>
           )}
           {(config?.executionMode === 'paused_vram_busy' || hasFailedItems) && (
-            <Button type="button" size="sm" variant="outline" data-testid="av-enhance-retry-btn" disabled={busyAction || effectiveQuarantined} onClick={() => void handleRetry()}>
-              <RefreshCw className="h-3.5 w-3.5 mr-1" />{t('重试')}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="av-enhance-retry-btn"
+              disabled={busyAction || effectiveQuarantined}
+              onClick={() => void handleRetry()}
+            >
+              <RefreshCw className="h-3.5 w-3.5 mr-1" />
+              {t('重试')}
             </Button>
           )}
-          <Button type="button" size="sm" variant="ghost" data-testid="av-enhance-manage-modules-btn" onClick={() => setDrawerOpen(prev => !prev)}>
-            <Settings2 className="h-3.5 w-3.5 mr-1" />{t('组件管理')}
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            data-testid="av-enhance-manage-modules-btn"
+            onClick={() => setDrawerOpen(prev => !prev)}
+          >
+            <Settings2 className="h-3.5 w-3.5 mr-1" />
+            {t('组件管理')}
           </Button>
         </div>
       </div>
 
       {isPausing && (
-        <div data-testid="av-enhance-pausing-status" className="shrink-0 text-xs text-amber-600 dark:text-amber-400 px-3 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/25">
+        <div
+          data-testid="av-enhance-pausing-status"
+          className="shrink-0 text-xs text-amber-600 dark:text-amber-400 px-3 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/25"
+        >
           {t('正在暂停… 请稍候当前片段安全落盘')}
         </div>
       )}
 
       {drawerOpen && (
-        <div data-testid="av-enhance-module-drawer" className="shrink-0 rounded-xl border border-border bg-card p-4 shadow-sm space-y-3">
+        <div
+          data-testid="av-enhance-module-drawer"
+          className="shrink-0 rounded-xl border border-border bg-card p-4 shadow-sm space-y-3"
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-foreground">{t('影音深度增强组件管理')}</span>
-            <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setDrawerOpen(false)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-6 w-6 p-0"
+              onClick={() => setDrawerOpen(false)}
+            >
               <X className="h-3.5 w-3.5" />
             </Button>
           </div>
           <div className="space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
               <span>{t('音画联合检索组件')}</span>
-              <span className="text-muted-foreground">{stage2Installed ? t('已安装') : t('未安装')}</span>
+              <span className="text-muted-foreground">
+                {stage2Installed ? t('已安装') : t('未安装')}
+              </span>
             </div>
             <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
               <span>{t('原生视频理解组件')}</span>
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">{stage3Installed ? t('已安装') : t('未安装')}</span>
+                <span className="text-muted-foreground">
+                  {stage3Installed ? t('已安装') : t('未安装')}
+                </span>
                 {stage3Installed && (
-                  <Button type="button" size="sm" variant="outline" data-testid="av-enhance-uninstall-stage3-btn" className="h-6 text-[11px] px-2" disabled={busyAction} onClick={() => void handleUninstallStage3Only()}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    data-testid="av-enhance-uninstall-stage3-btn"
+                    className="h-6 text-[11px] px-2"
+                    disabled={busyAction}
+                    onClick={() => void handleUninstallStage3Only()}
+                  >
                     {t('单独卸载视频理解组件')}
                   </Button>
                 )}
@@ -823,15 +1021,27 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
             </div>
           </div>
           <div className="flex justify-end">
-            <Button type="button" size="sm" variant="destructive" data-testid="av-enhance-uninstall-all-btn" className="h-7 text-xs" disabled={busyAction} onClick={() => void handleUninstallAll()}>
-              <Trash2 className="h-3.5 w-3.5 mr-1" />{t('彻底卸载全部增强组件')}
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              data-testid="av-enhance-uninstall-all-btn"
+              className="h-7 text-xs"
+              disabled={busyAction}
+              onClick={() => void handleUninstallAll()}
+            >
+              <Trash2 className="h-3.5 w-3.5 mr-1" />
+              {t('彻底卸载全部增强组件')}
             </Button>
           </div>
         </div>
       )}
 
       {!tierReady ? (
-        <div data-testid="av-enhance-tier-skeleton" className="shrink-0 h-14 rounded-xl bg-muted/50 animate-pulse border border-border/40" />
+        <div
+          data-testid="av-enhance-tier-skeleton"
+          className="shrink-0 h-14 rounded-xl bg-muted/50 animate-pulse border border-border/40"
+        />
       ) : !isPro ? (
         <div
           data-testid="av-enhance-free-upgrade-banner"
@@ -857,7 +1067,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         </div>
       ) : null}
 
-      <div data-testid="av-enhance-filter-bar" className="shrink-0 flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg border border-border/60 bg-muted/15 text-xs">
+      <div
+        data-testid="av-enhance-filter-bar"
+        className="shrink-0 flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg border border-border/60 bg-muted/15 text-xs"
+      >
         <input
           type="text"
           value={directoryPrefix}
@@ -881,7 +1094,10 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
           </select>
         </label>
         <label
-          className={cn('flex items-center gap-1.5', effectiveSearchDegraded ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer')}
+          className={cn(
+            'flex items-center gap-1.5',
+            effectiveSearchDegraded ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+          )}
           title={effectiveSearchDegraded ? t('深度检索将在本轮增强完成后恢复') : undefined}
         >
           <input
@@ -897,16 +1113,25 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
       <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--surface-band-border)] bg-card">
         {items.length === 0 ? (
-          <div data-testid="av-enhance-empty-list" className="p-8 text-center space-y-1 text-xs text-muted-foreground">
-            <div className="font-semibold text-foreground">{t('当前筛选条件下暂无待增强视频。')}</div>
+          <div
+            data-testid="av-enhance-empty-list"
+            className="p-8 text-center space-y-1 text-xs text-muted-foreground"
+          >
+            <div className="font-semibold text-foreground">
+              {t('当前筛选条件下暂无待增强视频。')}
+            </div>
             <p>{t('可调整时长范围或子目录筛选条件查看更多视频。')}</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--surface-band-border)]/70">
             {items.map(item => {
               const totalChunks = Math.max(1, item.stage2ChunkCount)
-              const pct = item.stage2Status === 'done' ? 100 : Math.min(100, Math.round((item.stage2CommittedChunkCount / totalChunks) * 100))
-              const isLockedPro = !isPro && (item.segIndex > 0 || item.stage2Status === 'locked_pro')
+              const pct =
+                item.stage2Status === 'done'
+                  ? 100
+                  : Math.min(100, Math.round((item.stage2CommittedChunkCount / totalChunks) * 100))
+              const isLockedPro =
+                !isPro && (item.segIndex > 0 || item.stage2Status === 'locked_pro')
               const noEffectiveAudio = !item.hasAudioStream || !item.hasEffectiveAudio
               const stageErrText =
                 item.stage2Status === 'failed'
@@ -914,16 +1139,24 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                   : item.stage3Status === 'failed'
                     ? resolveAvEnhanceStageErrorLabel(item.stage3ErrorCode)
                     : ''
-              const latestAnchorSec = item.startSec + Math.max(0, item.stage2CommittedChunkCount - 1) * 20
+              const latestAnchorSec =
+                item.startSec + Math.max(0, item.stage2CommittedChunkCount - 1) * 20
 
               return (
-                <div key={`${item.fileFingerprint}-${item.segIndex}`} data-testid={`av-enhance-row-${item.fileFingerprint}-${item.segIndex}`} className="px-4 py-3 space-y-2 hover:bg-muted/30 transition-colors">
+                <div
+                  key={`${item.fileFingerprint}-${item.segIndex}`}
+                  data-testid={`av-enhance-row-${item.fileFingerprint}-${item.segIndex}`}
+                  className="px-4 py-3 space-y-2 hover:bg-muted/30 transition-colors"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-foreground truncate">{item.fileFingerprint}</span>
+                        <span className="text-xs font-semibold text-foreground truncate">
+                          {item.fileFingerprint}
+                        </span>
                         <span className="text-[11px] font-mono text-muted-foreground">
-                          {formatSecToTimestamp(item.startSec)} – {formatSecToTimestamp(item.endSec)}
+                          {formatSecToTimestamp(item.startSec)} –{' '}
+                          {formatSecToTimestamp(item.endSec)}
                         </span>
                         {item.stage2Status === 'processing' && (
                           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
@@ -947,21 +1180,47 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                           <span>{t('未检测到有效音轨，已跳过音频分析')}</span>
                         </div>
                       )}
-                      {stageErrText && <div className="text-[11px] text-rose-600 dark:text-rose-400">{stageErrText}</div>}
+                      {stageErrText && (
+                        <div className="text-[11px] text-rose-600 dark:text-rose-400">
+                          {stageErrText}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                       {onJumpToTimestamp && item.stage2CommittedChunkCount > 0 && (
-                        <Button type="button" size="sm" variant="ghost" data-testid={`av-enhance-jump-${item.fileFingerprint}-${item.segIndex}`} className="h-7 text-xs" onClick={() => onJumpToTimestamp(item.fileFingerprint, latestAnchorSec)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          data-testid={`av-enhance-jump-${item.fileFingerprint}-${item.segIndex}`}
+                          className="h-7 text-xs"
+                          onClick={() => onJumpToTimestamp(item.fileFingerprint, latestAnchorSec)}
+                        >
                           {t('跳转至 {time}', { time: formatSecToTimestamp(latestAnchorSec) })}
                         </Button>
                       )}
                       {isLockedPro ? (
-                        <Button type="button" size="sm" variant="outline" data-testid={`av-enhance-unlock-${item.fileFingerprint}-${item.segIndex}`} className="h-7 text-xs border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold" onClick={onOpenUpgradeDialog}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-testid={`av-enhance-unlock-${item.fileFingerprint}-${item.segIndex}`}
+                          className="h-7 text-xs border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold"
+                          onClick={onOpenUpgradeDialog}
+                        >
                           {t('👑 解锁整片增强')}
                         </Button>
                       ) : item.stage2Status !== 'done' ? (
-                        <Button type="button" size="sm" variant="outline" data-testid={`av-enhance-prioritize-${item.fileFingerprint}-${item.segIndex}`} className="h-7 text-xs" disabled={busyAction} onClick={() => void handlePrioritize(item)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-testid={`av-enhance-prioritize-${item.fileFingerprint}-${item.segIndex}`}
+                          className="h-7 text-xs"
+                          disabled={busyAction}
+                          onClick={() => void handlePrioritize(item)}
+                        >
                           {t('置顶优先')}
                         </Button>
                       ) : null}
@@ -971,7 +1230,11 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
                     <div
                       className={cn(
                         'h-full rounded-full transition-all duration-300',
-                        item.stage2Status === 'processing' ? 'bg-cyan-500' : isLockedPro ? 'bg-amber-500/50' : 'bg-emerald-500'
+                        item.stage2Status === 'processing'
+                          ? 'bg-cyan-500'
+                          : isLockedPro
+                            ? 'bg-amber-500/50'
+                            : 'bg-emerald-500'
                       )}
                       style={{ width: `${pct}%` }}
                     />

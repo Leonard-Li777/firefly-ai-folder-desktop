@@ -23,6 +23,14 @@ export const ENGINE_SWITCH_PATH = '/api/engine/switch'
 export const ENGINE_THINKING_PATH = '/api/engine/thinking'
 /** 统一引擎运行时与 Worker 显存指标端点 (Ticket 3) */
 export const ENGINE_METRICS_PATH = '/v1/engine/metrics'
+/** WeMM 硬件画像与就绪探针端点（需携带 X-Firefly-Engine-Token） */
+export const ENGINE_WEMM_PROFILE_PATH = '/api/wemm/profile'
+/** 主进程与 Engine 子进程间环回鉴权请求头与环境变量名 */
+export const ENGINE_TOKEN_HEADER = 'X-Firefly-Engine-Token'
+export const ENGINE_TOKEN_ENV_KEY = 'FIREFLY_ENGINE_TOKEN'
+/** 外部无令牌宿主接管：shutdown 后轮询确认离线超时与间隔 */
+export const EXTERNAL_HOST_OFFLINE_POLL_TIMEOUT_MS = 8_000
+export const EXTERNAL_HOST_OFFLINE_POLL_INTERVAL_MS = 250
 
 /** 桥接请求超时（毫秒） */
 export const STATUS_TIMEOUT_MS = 1500

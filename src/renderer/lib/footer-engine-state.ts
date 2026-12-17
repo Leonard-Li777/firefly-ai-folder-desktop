@@ -1,6 +1,10 @@
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import type { EngineBridgeSnapshotUI, EngineSetupStateUI } from '../stores/engine-store'
 import type { HibernationSnapshot } from '../../electron/runtime-services/hibernation/types'
+import type {
+  RuntimeSlotFooterPayload,
+  RuntimeSlotId
+} from '../../electron/runtime-services/engine-bridge/engine-bridge-service/wemm-footer-projection'
 
 /**
  * 本地生成式引擎（firefly-ai-engine）的节能休眠派生状态
@@ -478,4 +482,153 @@ export function resolveFooterEnginePresentation(
     showAiError,
     hibernationDisplay
   }
+}
+
+/** 影音增强错误态在 Footer 停留的本机观测 TTL：15 秒 */
+export const WEMM_FOOTER_ERROR_TTL_MS = 15_000
+
+export interface FooterRuntimeSlotErrorObservation {
+  errorSeq: number
+  observedAtMs: number
+}
+
+export interface FooterRuntimeSlotInput {
+  payload: RuntimeSlotFooterPayload | null
+  lastConsumedErrorSeq: number
+  lastLlmInteractionAtMs: number
+  errorObservedBySlot: Partial<Record<RuntimeSlotId, FooterRuntimeSlotErrorObservation>>
+}
+
+export type FooterActiveSlotOverlayState =
+  | 'swapping'
+  | 'cooling_down'
+  | 'starting'
+  | 'serving'
+  | 'error'
+
+export type FooterActiveSlotSelection =
+  | {
+      kind: 'passthrough'
+      enginePresentation: FooterEnginePresentation
+    }
+  | {
+      kind: 'wemm_overlay'
+      state: FooterActiveSlotOverlayState
+      slotId: RuntimeSlotId | null
+      swappingTo: RuntimeSlotId | null
+      cooldownRemainingSec: number
+      errorSeq?: number
+      enginePresentation: FooterEnginePresentation
+    }
+
+function isWemmSlot(slot: RuntimeSlotId | undefined | null): slot is 'wemm_embed' | 'wemm_video' {
+  return slot === 'wemm_embed' || slot === 'wemm_video'
+}
+
+/**
+ * 纯函数：裁决 Footer 左侧主状态栏是否应显示影音增强热切换覆盖层，或 100% 透传既有 LLM 状态。
+ *
+ * 确定性优先级 (Spec v1.11.1 §2.3 / Ticket 06)：
+ * 1. `swapping` / `cooling_down` / `starting`（`starting` 仅限活动影音增强槽位，绝不覆盖前台 LLM serving）
+ * 2. `serving`（影音增强槽位服务中）
+ * 3. `error`（本机观测 15s TTL 内、errorSeq 未被消费、且未发生更新的 LLM 交互）
+ * 4. `idle`（`kind: 'passthrough'`，100% 原样透传 enginePresentation，含 hibernationDisplay 与 topBanner）
+ */
+export function selectActiveFooterSlot(
+  enginePresentation: FooterEnginePresentation,
+  runtimeSlots: FooterRuntimeSlotInput | null | undefined,
+  nowMs: number = Date.now()
+): FooterActiveSlotSelection {
+  const payload = runtimeSlots?.payload
+  if (!payload) {
+    return { kind: 'passthrough', enginePresentation }
+  }
+
+  // 1a. 显式热切换（含 LLM 抢占过渡 swappingTo='llm'）
+  if (payload.phase === 'swapping') {
+    const slotId = isWemmSlot(payload.swappingTo)
+      ? payload.swappingTo
+      : isWemmSlot(payload.slot)
+        ? payload.slot
+        : null
+    return {
+      kind: 'wemm_overlay',
+      state: 'swapping',
+      slotId,
+      swappingTo: payload.swappingTo ?? null,
+      cooldownRemainingSec: 0,
+      enginePresentation
+    }
+  }
+
+  // 1b. 显存释放冷却态
+  if (payload.phase === 'cooling_down') {
+    const cooldownSec =
+      typeof payload.etaMs === 'number' && Number.isFinite(payload.etaMs) && payload.etaMs > 0
+        ? Math.ceil(payload.etaMs / 1000)
+        : 0
+    return {
+      kind: 'wemm_overlay',
+      state: 'cooling_down',
+      slotId: isWemmSlot(payload.slot) ? payload.slot : null,
+      swappingTo: payload.swappingTo ?? null,
+      cooldownRemainingSec: cooldownSec,
+      enginePresentation
+    }
+  }
+
+  // 1c. starting：仅限活动影音增强槽位（wemm_embed / wemm_video），绝不覆盖前台 LLM
+  if (payload.phase === 'starting' && isWemmSlot(payload.slot)) {
+    return {
+      kind: 'wemm_overlay',
+      state: 'starting',
+      slotId: payload.slot,
+      swappingTo: payload.swappingTo ?? null,
+      cooldownRemainingSec: 0,
+      enginePresentation
+    }
+  }
+
+  // 2. serving（影音增强运行中；LLM serving 透传）
+  if (payload.phase === 'serving' && isWemmSlot(payload.slot)) {
+    return {
+      kind: 'wemm_overlay',
+      state: 'serving',
+      slotId: payload.slot,
+      swappingTo: null,
+      cooldownRemainingSec: 0,
+      enginePresentation
+    }
+  }
+
+  // 3. error（本机观测 15s TTL 内 + 未消费 errorSeq + 未发生更新的 LLM 交互）
+  if (
+    payload.phase === 'error' &&
+    typeof payload.errorSeq === 'number' &&
+    payload.errorSeq > 0 &&
+    payload.errorSeq > runtimeSlots.lastConsumedErrorSeq
+  ) {
+    const obs = runtimeSlots.errorObservedBySlot[payload.slot]
+    if (
+      obs &&
+      obs.errorSeq === payload.errorSeq &&
+      !(runtimeSlots.lastLlmInteractionAtMs > obs.observedAtMs)
+    ) {
+      const elapsed = nowMs - obs.observedAtMs
+      if (elapsed >= 0 && elapsed < WEMM_FOOTER_ERROR_TTL_MS) {
+        return {
+          kind: 'wemm_overlay',
+          state: 'error',
+          slotId: payload.slot,
+          swappingTo: null,
+          cooldownRemainingSec: 0,
+          errorSeq: payload.errorSeq,
+          enginePresentation
+        }
+      }
+    }
+  }
+
+  // 4. idle 或非影音增强槽位：100% 透传既有 LLM 状态
+  return { kind: 'passthrough', enginePresentation }
 }

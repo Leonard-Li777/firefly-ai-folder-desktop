@@ -16,6 +16,7 @@ import { useConfigStore } from '@/renderer/stores/config-store'
 import { useShallow } from 'zustand/react/shallow'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
+import { useWemmRuntimeStore } from '@/renderer/stores/wemm-runtime-store'
 import { useHibernationStore } from '@/renderer/stores/hibernation-store'
 import {
   clearEngineGuideDismissVariants,
@@ -27,7 +28,10 @@ import {
   readEngineGuideDismissMap,
   recordEngineGuideDismiss,
   resolveFooterEnginePresentation,
-  type EngineGuideDismissMap
+  selectActiveFooterSlot,
+  WEMM_FOOTER_ERROR_TTL_MS,
+  type EngineGuideDismissMap,
+  type FooterActiveSlotSelection
 } from '@/renderer/lib/footer-engine-state'
 import { formatBackendLabel } from '@/renderer/lib/engine-status-badge'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
@@ -110,9 +114,18 @@ export function Footer() {
   const engineSnapshot = useEngineStore(s => s.snapshot)
   // 细粒度订阅本地生成式引擎节能休眠态（返回原始枚举字符串，仅状态跃迁时触发重渲染）
   const engineHibernationState = useHibernationStore(s => deriveEngineHibernationState(s.snapshot))
+  const runtimeSlotPayload = useWemmRuntimeStore(s => s.payload)
+  const runtimeLastConsumedErrorSeq = useWemmRuntimeStore(s => s.lastConsumedErrorSeq)
+  const runtimeLastLlmInteractionAtMs = useWemmRuntimeStore(s => s.lastLlmInteractionAtMs)
+  const runtimeErrorObservedBySlot = useWemmRuntimeStore(s => s.errorObservedBySlot)
+  const runtimeVisibilityTickMs = useWemmRuntimeStore(s => s.visibilityTickMs)
   useEffect(() => {
-    const unsub = useEngineStore.getState().subscribe()
-    return () => unsub?.()
+    const unsubEngine = useEngineStore.getState().subscribe()
+    const unsubRuntime = useWemmRuntimeStore.getState().subscribe()
+    return () => {
+      unsubEngine?.()
+      unsubRuntime?.()
+    }
   }, [])
   const engineOnline = engineSnapshot ? !!engineSnapshot.connected : null
 
@@ -884,7 +897,46 @@ export function Footer() {
     [currentErrorKey]
   )
 
-  const effectiveAiServiceInfo =
+  const activeFooterSlot: FooterActiveSlotSelection = useMemo(() => {
+    const now =
+      runtimeVisibilityTickMs > 0 ? Math.max(Date.now(), runtimeVisibilityTickMs) : Date.now()
+    return selectActiveFooterSlot(
+      enginePresentation,
+      {
+        payload: runtimeSlotPayload,
+        lastConsumedErrorSeq: runtimeLastConsumedErrorSeq,
+        lastLlmInteractionAtMs: runtimeLastLlmInteractionAtMs,
+        errorObservedBySlot: runtimeErrorObservedBySlot
+      },
+      now
+    )
+  }, [
+    enginePresentation,
+    runtimeSlotPayload,
+    runtimeLastConsumedErrorSeq,
+    runtimeLastLlmInteractionAtMs,
+    runtimeErrorObservedBySlot,
+    runtimeVisibilityTickMs
+  ])
+
+  // 影音增强错误态本机 15s TTL 自动淡出定时器
+  useEffect(() => {
+    if (activeFooterSlot.kind !== 'wemm_overlay' || activeFooterSlot.state !== 'error') return
+    const slotId = activeFooterSlot.slotId
+    const obs = slotId ? runtimeErrorObservedBySlot[slotId] : undefined
+    if (!obs) return
+    const remainingMs = obs.observedAtMs + WEMM_FOOTER_ERROR_TTL_MS - Date.now()
+    if (remainingMs <= 0) {
+      useWemmRuntimeStore.getState().bumpVisibilityTick()
+      return
+    }
+    const timer = setTimeout(() => {
+      useWemmRuntimeStore.getState().bumpVisibilityTick()
+    }, remainingMs + 50)
+    return () => clearTimeout(timer)
+  }, [activeFooterSlot, runtimeErrorObservedBySlot])
+
+  const baseEffectiveAiServiceInfo =
     hibernationDisplay === 'waking'
       ? {
           text: t('正在唤醒生成式引擎...'),
@@ -923,6 +975,55 @@ export function Footer() {
                     color: 'text-emerald-600 dark:text-emerald-400'
                   }
                 : aiServiceInfo
+
+  // 影音增强单行热切换覆盖层（显式 switch + 内联静态 t('...') 字面量，严禁动态 t() 与内部术语）
+  const effectiveAiServiceInfo = useMemo(() => {
+    if (activeFooterSlot.kind !== 'wemm_overlay') {
+      return baseEffectiveAiServiceInfo
+    }
+    switch (activeFooterSlot.state) {
+      case 'swapping': {
+        const text =
+          activeFooterSlot.swappingTo === 'llm'
+            ? t('正在切换回通用 AI 助手...')
+            : activeFooterSlot.slotId === 'wemm_video'
+              ? t('正在切换至原生视频理解引擎...')
+              : t('正在切换至音画联合检索引擎...')
+        return { text, icon: 'sync', color: 'text-blue-500', animate: 'animate-spin' }
+      }
+      case 'cooling_down': {
+        const text =
+          activeFooterSlot.cooldownRemainingSec > 0
+            ? t('正在释放显存缓冲（约 {sec} 秒）...', {
+                sec: activeFooterSlot.cooldownRemainingSec
+              })
+            : t('正在释放显存缓冲...')
+        return { text, icon: 'hourglass_top', color: 'text-amber-500' }
+      }
+      case 'starting': {
+        const text =
+          activeFooterSlot.slotId === 'wemm_video'
+            ? t('正在准备原生视频理解引擎...')
+            : t('正在准备音画联合检索引擎...')
+        return { text, icon: 'sync', color: 'text-blue-500', animate: 'animate-spin' }
+      }
+      case 'serving': {
+        const text =
+          activeFooterSlot.slotId === 'wemm_video'
+            ? t('原生视频理解引擎运行中')
+            : t('音画联合检索引擎运行中')
+        return { text, icon: 'auto_awesome', color: 'text-emerald-600 dark:text-emerald-400' }
+      }
+      case 'error':
+        return {
+          text: t('影音深度增强暂时不可用，请前往设置查看'),
+          icon: 'error_outline',
+          color: 'text-amber-600 dark:text-amber-400'
+        }
+      default:
+        return baseEffectiveAiServiceInfo
+    }
+  }, [activeFooterSlot, baseEffectiveAiServiceInfo, activeLanguage])
 
   // Footer 上方统一 AI 提示通栏（严格互斥：AI 报错 > 高性能显卡推荐 > 生成式引擎未就绪引导）
   // 全部共用 FooterNoticeBanner，确保 Footer 内部左下角始终保持单行不拥挤
@@ -1091,16 +1192,35 @@ export function Footer() {
         !engineSnapshot.modelName &&
         (!modelName || modelName === 'unknown')))
 
+  const isLocalEngineAnalyzing =
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    !isCpuMode &&
+    !isLocalEngineNotAnalyzing &&
+    (isQueueAnalyzing || effectiveStatus === AIServiceStatus.PROCESSING)
+  const prevLocalEngineAnalyzingRef = useRef(isLocalEngineAnalyzing)
+
+  useEffect(() => {
+    const wasAnalyzing = prevLocalEngineAnalyzingRef.current
+    prevLocalEngineAnalyzingRef.current = isLocalEngineAnalyzing
+    if (!wasAnalyzing && isLocalEngineAnalyzing) {
+      useWemmRuntimeStore.getState().markLlmInteraction()
+    }
+  }, [isLocalEngineAnalyzing])
+
   // 最终展示状态：
-  // 1) 高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
+  // 1) 影音增强单行热切换覆盖层生效时优先展示，不被基础AI引擎（Omni）覆盖；
+  // 2) 高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
   //    杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」；
-  // 2) 本地生成式引擎不可用（如未安装任何模型）但分析队列正在运行/预热时，同样归属检索式引擎（Omni）分析中。
+  // 3) 本地生成式引擎不可用（如未安装任何模型）但分析队列正在运行/预热时，同样归属检索式引擎（Omni）分析中。
   const finalAiServiceInfo =
-    (!isAdvancedAiEnabled &&
-      (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)) ||
-    (isLocalEngineNotAnalyzing && (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
-      ? omniAiServiceInfo
-      : effectiveAiServiceInfo
+    activeFooterSlot.kind === 'wemm_overlay'
+      ? effectiveAiServiceInfo
+      : (!isAdvancedAiEnabled &&
+            (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)) ||
+          (isLocalEngineNotAnalyzing && (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
+        ? omniAiServiceInfo
+        : effectiveAiServiceInfo
 
   // 注：PRD-0043 后"非最佳可用引擎"警告归属引擎应用（firefly-ai-engine）Footer 展示，
   // desktop 不再显示该警告（PRD-0049：BEST_ACCELERATION 记忆服务已清退）。
@@ -1158,7 +1278,16 @@ export function Footer() {
                     className={`${
                       finalAiServiceInfo.color
                     } transition-all duration-200 hover:underline cursor-pointer text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
-                    onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                    onClick={() => {
+                      if (
+                        activeFooterSlot.kind === 'wemm_overlay' &&
+                        activeFooterSlot.state === 'error' &&
+                        activeFooterSlot.slotId
+                      ) {
+                        useWemmRuntimeStore.getState().consumeSlotError(activeFooterSlot.slotId)
+                      }
+                      openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                    }}
                     title={finalAiServiceInfo.text}
                   >
                     {finalAiServiceInfo.text}

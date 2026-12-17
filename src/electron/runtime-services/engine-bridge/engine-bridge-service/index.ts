@@ -4,4 +4,5 @@
  */
 export * from './constants'
 export * from './types'
+export * from './wemm-footer-projection'
 export * from './engine-bridge-service'

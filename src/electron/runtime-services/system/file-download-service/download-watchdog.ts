@@ -204,8 +204,65 @@ export interface MultiSocketHttpTransport extends IDownloadTransport {
  * - 支持 301/302/303/307/308 自动重定向并透传 Range 头（兼容 GitHub Releases -> objects.githubusercontent.com）；
  * - 完整透传 socket / response / error / abort 事件，无缝兼容三重看门狗。
  */
+export function isPrivateOrLoopbackHostForDownload(hostname: string): boolean {
+  if (!hostname || typeof hostname !== 'string') return true
+  let h = hostname.trim().toLowerCase()
+  if (h.startsWith('[') && h.endsWith(']')) {
+    h = h.slice(1, -1)
+  }
+  h = h.replace(/\.$/, '')
+  if (!h) return true
+  if (
+    h === 'localhost' ||
+    h.endsWith('.localhost') ||
+    h === 'ip6-localhost' ||
+    h === 'ip6-loopback' ||
+    h === '0.0.0.0' ||
+    h === '::1' ||
+    h === '::' ||
+    h === '0:0:0:0:0:0:0:1' ||
+    h === '0:0:0:0:0:0:0:0'
+  ) {
+    return true
+  }
+  if (h.startsWith('::ffff:')) {
+    const mapped = h.slice(7)
+    if (mapped.includes('.')) return isPrivateOrLoopbackHostForDownload(mapped)
+    const parts = mapped.split(':')
+    if (parts.length === 2) {
+      const hi = Number.parseInt(parts[0], 16)
+      const lo = Number.parseInt(parts[1], 16)
+      if (!Number.isNaN(hi) && !Number.isNaN(lo)) {
+        return isPrivateOrLoopbackHostForDownload(
+          `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`
+        )
+      }
+    }
+    return true
+  }
+  if (h.includes(':')) {
+    const firstHextet = h.split(':')[0] || ''
+    if (/^f[cd][0-9a-f]{0,2}$/.test(firstHextet)) return true
+    if (/^fe[89ab][0-9a-f]$/.test(firstHextet)) return true
+    return false
+  }
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h)
+  if (m) {
+    const a = Number(m[1])
+    const b = Number(m[2])
+    const c = Number(m[3])
+    const d = Number(m[4])
+    if (a > 255 || b > 255 || c > 255 || d > 255) return true
+    if (a === 0 || a === 10 || a === 127) return true
+    if (a === 169 && b === 254) return true
+    if (a === 172 && b >= 16 && b <= 31) return true
+    if (a === 192 && b === 168) return true
+  }
+  return false
+}
+
 export function createMultiSocketHttpTransport(
-  opts: { maxSockets?: number; maxRedirects?: number } = {}
+  opts: { maxSockets?: number; maxRedirects?: number; httpsOnly?: boolean } = {}
 ): MultiSocketHttpTransport {
   const http = require('node:http')
   const https = require('node:https')
@@ -213,6 +270,7 @@ export function createMultiSocketHttpTransport(
 
   const maxSockets = Math.max(1, opts.maxSockets ?? 8)
   const maxRedirects = Math.max(0, opts.maxRedirects ?? 5)
+  const httpsOnly = Boolean(opts.httpsOnly)
   const httpAgent = new http.Agent({
     keepAlive: true,
     maxSockets,
@@ -245,6 +303,13 @@ export function createMultiSocketHttpTransport(
           return
         }
         const isHttps = urlObj.protocol === 'https:'
+        if (httpsOnly && (!isHttps || isPrivateOrLoopbackHostForDownload(urlObj.hostname))) {
+          const err: any = new Error(`ERR_UNSAFE_REDIRECT: blocked URL ${targetUrl}`)
+          err.errorCode = 'ERR_UNSAFE_REDIRECT'
+          err.nonRetryable = true
+          emitter.emit('error', err)
+          return
+        }
         const client = isHttps ? https : http
         const agent = isHttps ? httpsAgent : httpAgent
 
@@ -269,14 +334,17 @@ export function createMultiSocketHttpTransport(
           const status = res.statusCode || 0
           const locationHeader = res.headers?.location
           const location = Array.isArray(locationHeader) ? locationHeader[0] : locationHeader
-          if (
-            [301, 302, 303, 307, 308].includes(status) &&
-            location &&
-            redirectDepth < maxRedirects
-          ) {
+          if ([301, 302, 303, 307, 308].includes(status) && location) {
             try {
               res.resume()
             } catch {}
+            if (redirectDepth >= maxRedirects) {
+              const err: any = new Error(`ERR_TOO_MANY_REDIRECTS: exceeded ${maxRedirects}`)
+              err.errorCode = 'ERR_TOO_MANY_REDIRECTS'
+              err.nonRetryable = true
+              emitter.emit('error', err)
+              return
+            }
             let nextUrl: string
             try {
               nextUrl = new URL(location, targetUrl).toString()

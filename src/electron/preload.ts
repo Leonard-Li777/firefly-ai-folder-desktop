@@ -25,7 +25,11 @@ import { regionApi } from './preload/region'
 import { appRegion } from './preload/shared-context'
 
 // 模块化资源与插件中心生命周期桥
-import { modularResourcePreloadBridge, hibernationPreloadBridge } from '../preload'
+import {
+  modularResourcePreloadBridge,
+  hibernationPreloadBridge,
+  avEnhancePreloadBridge
+} from '../preload'
 
 /**
  * 暴露给渲染进程的安全API（由 preload/<domain>.ts 各分片组合）
@@ -44,7 +48,8 @@ const electronAPI = {
   database: {
     ...workspaceApi.database,
     ...systemApi.database
-  }
+  },
+  avEnhance: avEnhancePreloadBridge
 }
 
 // 类型定义
@@ -62,6 +67,7 @@ contextBridge.exposeInMainWorld('__APP_REGION__', appRegion)
 contextBridge.exposeInMainWorld('electronAPI', electronAPI)
 contextBridge.exposeInMainWorld('modularResource', modularResourcePreloadBridge)
 contextBridge.exposeInMainWorld('hibernation', hibernationPreloadBridge)
+contextBridge.exposeInMainWorld('avEnhance', avEnhancePreloadBridge)
 
 // 暴露 AI 功能到渲染进程
 // 注意：通过 IPC 调用主进程的 llama-server 服务

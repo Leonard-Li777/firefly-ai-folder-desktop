@@ -26,6 +26,7 @@ import type {
   EngineBridgeServiceOptions,
   EngineSetupState
 } from './types'
+import type { RuntimeSlotFooterPayload } from './wemm-footer-projection'
 
 import { EngineBridgeLifecycleMixin } from './engine-bridge-lifecycle'
 
@@ -439,6 +440,27 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
   }
 
   /**
+   * 广播 WeMM 单一 SSE Footer 运行态投影至所有渲染窗口（runtime-slot:footer-state）
+   * 与既有 tier2:status-changed 完全解耦并行，绝不修改后者语义。
+   */
+  protected broadcastRuntimeSlotFooterState(payload: RuntimeSlotFooterPayload): void {
+    try {
+      if (
+        typeof BrowserWindow !== 'undefined' &&
+        typeof BrowserWindow?.getAllWindows === 'function'
+      ) {
+        for (const win of BrowserWindow.getAllWindows()) {
+          if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+            win.webContents.send('runtime-slot:footer-state', payload)
+          }
+        }
+      }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[EngineBridge] 向渲染窗口广播运行态投影失败:', err)
+    }
+  }
+
+  /**
    * 停止服务同步前置段（供 stop() 与 SIGINT/SIGTERM stopSyncForSignal() 共同复用）：
    * ① 首步局部捕获 childPid 与 lastInstanceId（严禁清空 connectedTarget 后再读）
    * ② 置 isStopping = true
@@ -475,6 +497,7 @@ export class EngineBridgeService extends EngineBridgeLifecycleMixin {
     }
     this.activeLoopEpoch = null
     this.connectedTarget = null
+    this.wemmFooterProjection.resetToIdle('stop')
     for (const resolve of this.readySignalResolvers) {
       resolve()
     }
