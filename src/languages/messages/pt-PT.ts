@@ -14987,10 +14987,10 @@ export default {
   '54194':
     '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
   '54195':
-    'A sua rede e o seu fuso hor?rio atuais s?o mais adequados para a edi??o internacional. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da edi??o internacional para iniciar sess?o.',
+    'A sua rede e o seu fuso horário atuais são mais adequados para a edição internacional. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da edição internacional para iniciar sessão.',
   '54196':
-    'A sua rede e o seu fuso hor?rio atuais s?o mais adequados para a edi??o da China Continental. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da China Continental para iniciar sess?o.',
+    'A sua rede e o seu fuso horário atuais são mais adequados para a edição da China Continental. Se transferiu o instalador errado, pode mudar diretamente acima para uma conta da China Continental para iniciar sessão.',
   '54197':
-    'O seu ambiente de rede atual n?o corresponde ? regi?o desta edi??o. Pode mudar de edi??o acima antes de iniciar sess?o.',
-  '54198': 'Falha na verifica??o da mudan?a de regi?o. Tente novamente.'
+    'O seu ambiente de rede atual não corresponde à região desta edição. Pode mudar de edição acima antes de iniciar sessão.',
+  '54198': 'Falha na verificação da mudança de região. Tente novamente.'
 }
