@@ -22,6 +22,7 @@ const FORBIDDEN_JARGON = [
   'HTTP/1.1',
   'HTTP/2',
   'internal_inference_error',
+  'hardware_ep_runtime_failed',
   'dml_runtime_failed',
   'ORT_INIT_FAILED',
   'UND_ERR_SOCKET',
@@ -122,6 +123,7 @@ describe('plugin-center-store.support / formatPluginErrorMessage 四级零黑话
         'AbortError: The operation was aborted',
         "Error invoking remote method 'modular-resource:smoke-test': Error: unexpected native failure",
         'ORT_INIT_FAILED: failed to initialize session',
+        'hardware_ep_runtime_failed',
         'dml_runtime_failed'
       ]
 
