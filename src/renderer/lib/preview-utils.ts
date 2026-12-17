@@ -31,6 +31,43 @@ export function resolvePreviewExtension(params: {
   return getExtFromSmartName(params.fileName || '')
 }
 
+/**
+ * 专业设计 / 相机 RAW / 游戏纹理与像素画扩展名集合（25 种新支持格式）。
+ * 依托 Omni Tier 0（内嵌预览提取）与 Tier 1（纯 Rust 原生解码）经 GET /api/cover 生成高清代表图，
+ * 无需安装 Tier 2 插件包即可由内置 DesignCoverPreviewSection 开箱预览；
+ * 当用户启用 pack-pro-design 插件时，PreviewRouter 会优先使用插件交互预览并保留内置降级链。
+ */
+export const DESIGN_COVER_EXTENSIONS = new Set([
+  // 平面 / UI / 矢量设计工程
+  'psb',
+  'cdr',
+  'indd',
+  'idml',
+  'sketch',
+  'fig',
+  'xd',
+  'afdesign',
+  'afphoto',
+  'afpub',
+  'af',
+  // 相机 RAW
+  'cr2',
+  'cr3',
+  'dng',
+  'arw',
+  'nef',
+  'raf',
+  'rw2',
+  'orf',
+  // 游戏 TA / HDR / 像素画
+  'dds',
+  'ktx2',
+  'exr',
+  'hdr',
+  'ase',
+  'aseprite'
+])
+
 export const NATIVE_EXTENSIONS = new Set([
   'jpg',
   'jpeg',
@@ -83,7 +120,12 @@ export const NATIVE_EXTENSIONS = new Set([
   'sgml',
   'vtt',
   'webvtt',
-  'gitignore'
+  'gitignore',
+  // 3D 工程文件（内置头部/DNA 块摘要与 TEST 缩略图预览）
+  'blend',
+  'blend1',
+  // EPS 设计文件（内置 Photoshop %ImageData 位图与 XMP 缩略图解码）
+  'eps'
 ])
 
 export const FLYFISH_EXTENSIONS = new Set([
@@ -296,7 +338,6 @@ export const FLYFISH_EXTENSIONS = new Set([
   'woff2',
   'psd',
   'ai',
-  'eps',
   'sqlite',
   'wasm',
   'parquet',
@@ -364,7 +405,7 @@ export function getPreviewRouteType(extension?: string): PreviewRouteType {
   }
 
   // 兜底回退静态集合判定
-  if (NATIVE_EXTENSIONS.has(ext)) return 'native'
+  if (NATIVE_EXTENSIONS.has(ext) || DESIGN_COVER_EXTENSIONS.has(ext)) return 'native'
   if (FLYFISH_EXTENSIONS.has(ext)) return 'flyfish'
   return 'unsupported'
 }

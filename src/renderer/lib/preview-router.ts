@@ -5,7 +5,7 @@
 
 import { PreviewCandidate, PreviewContext, PreviewRouteType } from './preview-types'
 import type { PreviewersChangedEvent } from '@firefly/types'
-import { FLYFISH_EXTENSIONS, NATIVE_EXTENSIONS } from './preview-utils'
+import { DESIGN_COVER_EXTENSIONS, FLYFISH_EXTENSIONS, NATIVE_EXTENSIONS } from './preview-utils'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 
@@ -143,6 +143,10 @@ export class PreviewRouter {
   private userOffsets = new Map<string, number>()
   private pluginGenerations = new Map<string, number>()
   private previewersChangedListeners = new Set<(event: PreviewersChangedEvent) => void>()
+  private isBridgeListenerAttached = false
+  private isBridgeHydrated = false
+  private bridgeHydrationInFlight = false
+  private bridgeUnsubscribe: (() => void) | null = null
 
   constructor() {
     this.initDefaultProviders()
@@ -152,7 +156,73 @@ export class PreviewRouter {
     if (!PreviewRouter.instance) {
       PreviewRouter.instance = new PreviewRouter()
     }
+    PreviewRouter.instance.ensurePluginPreviewerBridge()
     return PreviewRouter.instance
+  }
+
+  /**
+   * 幂等绑定主进程 plugin:previewers-changed 广播与启动期活跃插件预览器水合
+   * 拆分监听绑定与异步水合状态：若预加载 API 尚未就绪或首次水合失败，后续调用可安全重试
+   */
+  public ensurePluginPreviewerBridge(): void {
+    if (typeof window === 'undefined') return
+    const previewApi = (window as any)?.electronAPI?.preview
+    if (!previewApi) return
+
+    if (!this.isBridgeListenerAttached && typeof previewApi.onPreviewersChanged === 'function') {
+      try {
+        const unsub = previewApi.onPreviewersChanged((event: PreviewersChangedEvent) => {
+          this.applyPreviewersChangedEvent(event)
+        })
+        this.bridgeUnsubscribe = typeof unsub === 'function' ? unsub : null
+        this.isBridgeListenerAttached = true
+      } catch (err) {
+        logger.warn(
+          LogCategory.RENDERER,
+          `[PreviewRouter] 绑定 plugin:previewers-changed 监听失败: ${String(err)}`
+        )
+      }
+    }
+
+    if (
+      !this.isBridgeHydrated &&
+      !this.bridgeHydrationInFlight &&
+      typeof previewApi.getActivePluginPreviewers === 'function'
+    ) {
+      this.bridgeHydrationInFlight = true
+      Promise.resolve()
+        .then(() => previewApi.getActivePluginPreviewers())
+        .then((events: PreviewersChangedEvent[]) => {
+          this.isBridgeHydrated = true
+          if (Array.isArray(events)) {
+            for (const ev of events) {
+              this.applyPreviewersChangedEvent(ev)
+            }
+          }
+        })
+        .catch((err: unknown) => {
+          logger.warn(
+            LogCategory.RENDERER,
+            `[PreviewRouter] 水合活跃插件预览器失败，将在后续重试: ${String(err)}`
+          )
+        })
+        .finally(() => {
+          this.bridgeHydrationInFlight = false
+        })
+    }
+  }
+
+  /**
+   * 仅用于单元测试重置桥接状态
+   */
+  public resetBridgeForTest(): void {
+    try {
+      this.bridgeUnsubscribe?.()
+    } catch {}
+    this.bridgeUnsubscribe = null
+    this.isBridgeListenerAttached = false
+    this.isBridgeHydrated = false
+    this.bridgeHydrationInFlight = false
   }
 
   /**
@@ -179,6 +249,18 @@ export class PreviewRouter {
       supportedExtensions: Array.from(FLYFISH_EXTENSIONS),
       declaredPriority: 10,
       effectivePriority: 10,
+      isOfficialCertified: true,
+      isTrustedForPrivate: true
+    })
+
+    // 2.5 内置专业设计/RAW/纹理代表图预览器 (priority 40 < pack-pro-design 60，插件启用时自动让位，停用或故障时无缝回退)
+    this.registerProvider({
+      id: 'builtin_design_cover_previewer',
+      name: t('内置设计代表图预览器'),
+      kind: 'builtin_react',
+      supportedExtensions: Array.from(DESIGN_COVER_EXTENSIONS),
+      declaredPriority: 40,
+      effectivePriority: 40,
       isOfficialCertified: true,
       isTrustedForPrivate: true
     })
@@ -326,15 +408,15 @@ export class PreviewRouter {
 
     // 先移除该插件旧代际的全部 external_iframe 预览器
     const prefix = `${event.pluginId}:`
-    this.providers = this.providers.filter(
-      p => p.id !== event.pluginId && !p.id.startsWith(prefix)
-    )
+    this.providers = this.providers.filter(p => p.id !== event.pluginId && !p.id.startsWith(prefix))
     this.circuitBreaker.resetPlugin(event.pluginId)
 
     // 若为启用或更新，注册新代际预览器（PRIVATE 目录仅允许官方认证且显式授权者）
     if (event.action === 'enabled' || event.action === 'updated') {
       for (const contrib of event.previewers) {
-        const candidateId = contrib.id.startsWith(prefix) ? contrib.id : `${event.pluginId}:${contrib.id}`
+        const candidateId = contrib.id.startsWith(prefix)
+          ? contrib.id
+          : `${event.pluginId}:${contrib.id}`
         const entryClean = contrib.entryHtml.replace(/^\/+/, '')
         this.registerProvider({
           id: candidateId,
@@ -344,7 +426,9 @@ export class PreviewRouter {
           declaredPriority: contrib.declaredPriority ?? 50,
           effectivePriority: contrib.declaredPriority ?? 50,
           isOfficialCertified: Boolean(contrib.isOfficialCertified),
-          isTrustedForPrivate: Boolean(contrib.isOfficialCertified && contrib.allowPrivateWorkspace),
+          isTrustedForPrivate: Boolean(
+            contrib.isOfficialCertified && contrib.allowPrivateWorkspace
+          ),
           entryHtmlUrl: `ff-preview://plugin/${encodeURIComponent(event.pluginId)}/${entryClean}?gen=${event.generation}`
         })
       }

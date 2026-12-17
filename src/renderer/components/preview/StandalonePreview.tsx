@@ -5,12 +5,10 @@
  */
 import React, { useCallback } from 'react'
 import { t } from '@app/languages'
-import { MaterialIcon, cn } from '../../lib/utils'
-import { getPreviewRouteType, resolvePreviewExtension } from '../../lib/preview-utils'
+import { MaterialIcon } from '../../lib/utils'
+import { resolvePreviewExtension } from '../../lib/preview-utils'
 import { usePreviewContent } from '../file-explorer/hooks/usePreviewContent'
-import { FlyfishPreview } from '../file-explorer/FlyfishPreview'
-import { FilePreview } from '../file-explorer/FilePreview'
-import { SupportedFormats } from '../common/SupportedFormats'
+import { PreviewContent } from '../file-explorer/PreviewContent'
 import { ErrorBoundary } from '../common/ErrorBoundary'
 import { Label } from '../ui/label'
 import { Switch } from '../ui/switch'
@@ -22,7 +20,6 @@ const StandalonePreview: React.FC = () => {
   const fileName = filePath.split(/[\\/]/).pop() || ''
   const ext = resolvePreviewExtension({ filePath, fileName })
 
-  const routeType = getPreviewRouteType(ext)
   const isPrivate = useIsPrivateFile({ filePath })
 
   const {
@@ -93,55 +90,19 @@ const StandalonePreview: React.FC = () => {
         </div>
       </div>
 
-      {/* 预览内容 */}
+      {/* 预览内容：复用 PreviewContent，确保独立窗口同样遵守 PreviewRouter 优先级链与插件沙箱路由 */}
       <div className="flex-1 overflow-hidden relative">
         <ErrorBoundary>
-          {(showRawText && isTextCapable) || needsFallbackRawText ? (
-            isTextLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-              </div>
-            ) : rawTextContent !== null ? (
-              /* 预览内容的正文区 */
-              <div
-                className={cn(
-                  'h-full w-full overflow-auto p-4 bg-muted/20',
-                  isPrivate && 'ph-no-capture'
-                )}
-              >
-                <pre className="text-[15px] whitespace-pre-wrap break-words text-foreground/90 dark:text-foreground/70 leading-8 tracking-wide font-sans selection:bg-primary/20">
-                  {rawTextContent}
-                </pre>
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-full text-muted-foreground">
-                {t('无法读取文件内容')}
-              </div>
-            )
-          ) : routeType === 'flyfish' ? (
-            <FlyfishPreview
-              filePath={filePath}
-              fileName={fileName}
-              extension={ext}
-              isPrivate={isPrivate}
-            />
-          ) : routeType === 'native' ? (
-            <FilePreview
-              filePath={filePath}
-              fileName={fileName}
-              extension={ext}
-              isPrivate={isPrivate}
-            />
-          ) : (
-            <div className="h-full flex flex-col items-center justify-start text-muted-foreground p-6 overflow-y-auto pt-8 select-none">
-              <MaterialIcon icon="visibility_off" className="text-5xl mb-3 opacity-20 shrink-0" />
-              <p className="text-sm font-medium mb-1 shrink-0">{t('当前文件类型暂不支持预览')}</p>
-              <p className="text-xs text-muted-foreground/70 mb-5 shrink-0">
-                {t('文件扩展名')}：.{ext}
-              </p>
-              <SupportedFormats />
-            </div>
-          )}
+          <PreviewContent
+            filePath={filePath}
+            fileName={fileName}
+            extension={ext}
+            showRawText={showRawText || needsFallbackRawText}
+            rawTextContent={rawTextContent}
+            isTextLoading={isTextLoading}
+            isTextCapable={isTextCapable || needsFallbackRawText}
+            isPrivate={isPrivate}
+          />
         </ErrorBoundary>
       </div>
     </div>

@@ -1610,6 +1610,26 @@ export async function initializeFullServices(): Promise<void> {
           await import('../runtime-services/system/modular-resource-service')
         modularResourceService.reconcileBuiltinModuleBindingsSync()
         await modularResourceService.reconcileOnStartup()
+        try {
+          const { hydrateActivePluginPreviewers } =
+            await import('../runtime-services/preview/plugin-previewer-bridge')
+          const hydratedPreviewers = hydrateActivePluginPreviewers(
+            modularResourceService.listModules(),
+            modularResourceService.getPluginsRootDir()
+          )
+          if (hydratedPreviewers > 0) {
+            logger.info(
+              LogCategory.MAIN,
+              `[ModularResource] 启动期已水合 ${hydratedPreviewers} 个活跃插件预览器`
+            )
+          }
+        } catch (previewHydrateErr) {
+          logger.warn(
+            LogCategory.MAIN,
+            '[ModularResource] 启动期水合插件预览器失败（非致命）:',
+            previewHydrateErr
+          )
+        }
         const fastReadyResult = await modularResourceService.runFastReadyBarrier(200)
         logger.info(
           LogCategory.MAIN,

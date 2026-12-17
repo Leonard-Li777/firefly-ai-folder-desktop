@@ -38,6 +38,38 @@ export const SupportedFormats: React.FC<SupportedFormatsProps> = ({
           {
             name: t('纯文本'),
             formats: ['txt', 'log', 'bat', 'cmd', 'ps1', 'toml', 'gitignore']
+          },
+          {
+            name: t('专业设计 / RAW / 纹理'),
+            formats: [
+              'psb',
+              'cdr',
+              'indd',
+              'idml',
+              'sketch',
+              'fig',
+              'xd',
+              'afdesign',
+              'afphoto',
+              'afpub',
+              'af',
+              'cr2',
+              'cr3',
+              'dng',
+              'arw',
+              'nef',
+              'raf',
+              'rw2',
+              'orf',
+              'dds',
+              'ktx2',
+              'exr',
+              'hdr',
+              'ase',
+              'aseprite',
+              'blend',
+              'blend1'
+            ]
           }
         ]
       },
