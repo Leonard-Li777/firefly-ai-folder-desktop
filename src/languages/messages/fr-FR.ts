@@ -15115,6 +15115,7 @@ export default {
   '41148': 'Étiquettes visuelles fréquentes',
   '41149': 'Séquences clés',
   '41150': 'Les images de la vidéo incluent : {tags}',
+  '41151': 'Scènes vidéo supplémentaires : {tags}',
   '54185': "La préparation de l'application prend plus de temps que prévu",
   '54186': "Échec de l'initialisation de l'application",
   '54187':
