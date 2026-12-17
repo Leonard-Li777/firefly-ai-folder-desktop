@@ -146,12 +146,22 @@ function createMemoryFallbackDaoAdapter(): AvEnhanceSetupDaoAdapter {
   }
 }
 
+const seededLiveDaos = new WeakSet<ModularResourceDao>()
+
 function tryGetLiveDao(): ModularResourceDao | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { getModularResourceDao } = require('../database/dao/modular-resource-dao')
-    const dao = getModularResourceDao()
+    const dao = getModularResourceDao() as ModularResourceDao | null
     if (dao && dao.modules && dao.resources) {
+      if (!seededLiveDaos.has(dao)) {
+        seededLiveDaos.add(dao)
+        if (typeof dao.modules.registerWeMMMediaEnhanceSlotsSync === 'function') {
+          try {
+            dao.modules.registerWeMMMediaEnhanceSlotsSync()
+          } catch {}
+        }
+      }
       return dao
     }
   } catch {}

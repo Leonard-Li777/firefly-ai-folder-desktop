@@ -73,7 +73,25 @@ export function sanitizeEngineError(
     return t('未检测到可用的本地 AI 引擎，请在模型管理中安装')
   }
   const trimmed = typeof rawError === 'string' ? rawError.trim() : ''
-  if (!trimmed || trimmed.includes('[I18N:')) {
+  if (!trimmed) {
+    return t('本地 AI 引擎启动失败，请稍后重试或查看日志')
+  }
+  if (trimmed.includes('[I18N:')) {
+    if (trimmed.includes('[I18N:GUARD_RUNTIME_EXIT')) {
+      return t('本地 AI 引擎运行中意外中断，正在尝试自动恢复，请稍后重试')
+    }
+    if (trimmed.includes('[I18N:GUARD_VRAM_OOM') || trimmed.includes('[I18N:GUARD_VULKAN_OOM')) {
+      return t('显存不足，本地 AI 引擎正在尝试降级恢复')
+    }
+    if (trimmed.includes('[I18N:GUARD_NVIDIA_DRIVER_LOW')) {
+      return t('显卡驱动版本过低，建议更新驱动后重试')
+    }
+    if (trimmed.includes('[I18N:GUARD_MISSING_DLL')) {
+      return t('本地 AI 引擎缺少必要运行组件，请重新安装或修复引擎')
+    }
+    if (trimmed.includes('[I18N:GUARD_ILLEGAL_INSTRUCTION')) {
+      return t('当前处理器不支持所选引擎版本，系统将尝试切换兼容引擎')
+    }
     return t('本地 AI 引擎启动失败，请稍后重试或查看日志')
   }
   return trimmed

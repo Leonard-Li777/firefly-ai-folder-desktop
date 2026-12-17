@@ -45,6 +45,21 @@ import { AIEngineConfigSettings } from '../settings/ai-engine-config-settings'
 import { TTSSettings } from '../settings/tts-settings'
 import { M5TTSSettings } from '../settings/m5-tts-settings'
 import { toast } from '../common/Toast'
+import { useAvEnhanceSetup } from '../../hooks/useAvEnhanceSetup'
+
+function resolveAvEnhanceSetupId(moduleId: string): 'av_embed' | 'av_video' | null {
+  if (moduleId === 'wemm-stage2-omni-0.9b') return 'av_embed'
+  if (moduleId === 'wemm-stage3-video-2b') return 'av_video'
+  return null
+}
+
+const AV_ENHANCE_ACTIVE_SETUP_PHASES = new Set([
+  'waking_engine',
+  'preflight',
+  'downloading_runtime',
+  'downloading_model',
+  'committing'
+])
 
 export interface PluginCenterOverlayProps {
   className?: string
@@ -119,6 +134,20 @@ function getSlotDefinition(
         badgeText: t('选配感知 · 原生插槽'),
         description: t('自动识别私密照片和敏感内容并打标，防止当众投屏或查看时尴尬。'),
         order: 40
+      }
+    case 'av_enhance':
+    case 'av_embed':
+    case 'av_video':
+      return {
+        key: 'av_enhance',
+        name: t('影音深度增强'),
+        policy: 'exclusive_optional',
+        icon: '🎬',
+        badgeText: t('选配扩展 · 专注模式'),
+        description: t(
+          '深度理解视频画面、声音与剧情重点，按需独立拉起并在工作区「影音深度增强」中一键管理。'
+        ),
+        order: 48
       }
     case 'parser':
       return {
@@ -216,6 +245,62 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const pickAndImportLocalPlugin = usePluginCenterStore(s => s.pickAndImportLocalPlugin)
   const dirPhase = usePluginCenterStore(s => s.dirPhase)
   const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
+  const avEnhanceSetup = useAvEnhanceSetup(isOverlayOpen)
+
+  // 将主进程 AvEnhanceSetupService 的实时安装进度/终态叠加到对应影音深度增强卡片
+  const displayModules = useMemo(() => {
+    return modules.map(m => {
+      const setupId = resolveAvEnhanceSetupId(m.id)
+      if (!setupId) return m
+      const live = avEnhanceSetup.states[setupId]
+      if (!live) return m
+      if (AV_ENHANCE_ACTIVE_SETUP_PHASES.has(live.phase)) {
+        return {
+          ...m,
+          install_state: 'downloading' as const,
+          error_message: null,
+          download_progress: {
+            percentage: Math.max(0, Math.min(100, Math.round(live.progress ?? 0))),
+            speed_bytes_per_sec: Math.max(0, Math.round(live.speedBytesPerSec ?? 0)),
+            is_resumed: false
+          }
+        }
+      }
+      if (live.hasPendingDelete) {
+        return {
+          ...m,
+          install_state: 'not_installed' as const,
+          can_install: false,
+          error_message: t('旧版文件清理等待重启应用，重启后可重新安装'),
+          download_progress: undefined
+        }
+      }
+      if (live.phase === 'completed' || live.installState === 'active') {
+        return {
+          ...m,
+          install_state:
+            m.install_state === 'installed_inactive'
+              ? ('installed_inactive' as const)
+              : ('active' as const),
+          error_message: null,
+          download_progress: undefined
+        }
+      }
+      if (live.phase === 'error' || live.installState === 'error') {
+        return {
+          ...m,
+          install_state: 'error' as const,
+          error_message: avEnhanceSetup.resolveErrorHint(live.errorCode),
+          download_progress: undefined
+        }
+      }
+      return {
+        ...m,
+        install_state: live.installState ?? m.install_state,
+        download_progress: undefined
+      }
+    })
+  }, [modules, avEnhanceSetup.states, avEnhanceSetup.resolveErrorHint, t])
 
   // 订阅后端实时下载进度与环境可见性变更，支持双挂载安全清理
   useEffect(() => {
@@ -336,7 +421,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
 
   // 过滤后的插件列表（兼顾源码原名、多语言展示名与插件 ID）
   const filteredModules = useMemo(() => {
-    return modules.filter(m => {
+    return displayModules.filter(m => {
       // 范围筛选：若为已安装视图，排除未安装模块
       if (scope === 'installed' && m.install_state === 'not_installed') {
         return false
@@ -364,7 +449,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       }
       return true
     })
-  }, [modules, scope, isDeveloperMode, selectedCategory, searchKeyword, t])
+  }, [displayModules, scope, isDeveloperMode, selectedCategory, searchKeyword, t])
 
   // 槽位聚类分组 (Slot Grouping)
   const slotGroups = useMemo(() => {
@@ -375,7 +460,12 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
 
     filteredModules.forEach(mod => {
       const normalizedSlot = normalizeCapabilitySlot(mod.capability_slot)
-      const slotKey = normalizedSlot === 'tool' ? 'general' : normalizedSlot
+      const slotKey =
+        normalizedSlot === 'tool'
+          ? 'general'
+          : normalizedSlot === 'av_embed' || normalizedSlot === 'av_video'
+            ? 'av_enhance'
+            : normalizedSlot
 
       if (!slotMap.has(slotKey)) {
         const def = getSlotDefinition(slotKey, mod, t)
@@ -466,15 +556,39 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
         openOptionalAuth({ kind: 'login' })
         return
       }
+      const avSetupId = resolveAvEnhanceSetupId(id)
+      if (avSetupId) {
+        const res = await avEnhanceSetup.install(avSetupId)
+        await loadModules().catch(() => undefined)
+        if (!res.ok) {
+          toast.error(avEnhanceSetup.resolveErrorHint(res.errorCode))
+        } else {
+          toast.success(t('影音深度增强组件已安装就绪'))
+        }
+        return
+      }
       await installPlugin(id)
     },
-    [installPlugin, isGuestPreviewAllowed, openOptionalAuth]
+    [installPlugin, isGuestPreviewAllowed, openOptionalAuth, avEnhanceSetup, loadModules, t]
   )
 
   const handleUninstallPlugin = useCallback(
     async (id: string) => {
       if (isGuestPreviewAllowed) {
         openOptionalAuth({ kind: 'login' })
+        return
+      }
+      const avSetupId = resolveAvEnhanceSetupId(id)
+      if (avSetupId) {
+        const res = await avEnhanceSetup.uninstall(avSetupId)
+        await loadModules().catch(() => undefined)
+        if (!res.ok) {
+          toast.error(avEnhanceSetup.resolveErrorHint(res.errorCode))
+        } else if (res.state?.hasPendingDelete) {
+          toast.info(t('已清理主要文件，剩余占用文件将在重启应用后自动释放'))
+        } else {
+          toast.success(t('插件卸载成功'))
+        }
         return
       }
       try {
@@ -484,7 +598,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
         toast.error(formatPluginErrorMessage(err))
       }
     },
-    [isGuestPreviewAllowed, openOptionalAuth, uninstallPlugin, t]
+    [isGuestPreviewAllowed, openOptionalAuth, uninstallPlugin, avEnhanceSetup, loadModules, t]
   )
 
   // 卡片配置一键直达系统设置对应 Tab

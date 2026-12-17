@@ -384,6 +384,38 @@ export async function executeFixedBlockDownload(
               }
             )
 
+            let settled = false
+            const onAbort = () => {
+              if (settled) return
+              settled = true
+              if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+              try {
+                if (typeof req.abort === 'function') req.abort()
+              } catch {}
+              rejectNet(new Error('DOWNLOAD_ABORTED'))
+            }
+            const safeResolve = (buf: Buffer) => {
+              if (settled) return
+              settled = true
+              signal?.removeEventListener('abort', onAbort)
+              if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+              resolveNet(buf)
+            }
+            const safeReject = (err: unknown) => {
+              if (settled) return
+              settled = true
+              signal?.removeEventListener('abort', onAbort)
+              if (clearWorkerWatchdogs) clearWorkerWatchdogs()
+              rejectNet(err)
+            }
+            if (signal) {
+              if (signal.aborted) {
+                onAbort()
+                return
+              }
+              signal.addEventListener('abort', onAbort, { once: true })
+            }
+
             if (manualNetRedirect && typeof (req as any).on === 'function') {
               let redirectCount = 0
               let currentUrl = requestUrl
@@ -393,14 +425,13 @@ export async function executeFixedBlockDownload(
                 (_statusCode: number, _method: string, redirectUrl: string) => {
                   redirectCount++
                   if (redirectCount > redirectLimit) {
-                    if (clearWorkerWatchdogs) clearWorkerWatchdogs()
                     try {
                       if (typeof req.abort === 'function') req.abort()
                     } catch {}
                     const err: any = new Error(`ERR_TOO_MANY_REDIRECTS: exceeded ${redirectLimit}`)
                     err.errorCode = 'ERR_TOO_MANY_REDIRECTS'
                     err.nonRetryable = true
-                    rejectNet(err)
+                    safeReject(err)
                     return
                   }
                   try {
@@ -490,17 +521,14 @@ export async function executeFixedBlockDownload(
                 emitProgressThrottled(false)
               })
               res.on('end', () => {
-                if (clearWorkerWatchdogs) clearWorkerWatchdogs()
-                resolveNet(Buffer.concat(chunks))
+                safeResolve(Buffer.concat(chunks))
               })
               res.on('error', err => {
-                if (clearWorkerWatchdogs) clearWorkerWatchdogs()
-                rejectNet(err)
+                safeReject(err)
               })
             })
             req.on('error', err => {
-              if (clearWorkerWatchdogs) clearWorkerWatchdogs()
-              rejectNet(err)
+              safeReject(err)
             })
             req.end()
           })

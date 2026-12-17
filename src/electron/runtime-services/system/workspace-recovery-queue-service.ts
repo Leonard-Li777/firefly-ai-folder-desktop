@@ -1,3 +1,4 @@
+import { isRendererThumbnailCapable } from '../filesystem/renderer-thumbnail-extensions'
 import { LogCategory, logger, getFileCategory, FileCategory } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
@@ -347,6 +348,16 @@ export function scanRecoverableFilesLight(
       }
     }
 
+    // 3D / CAD / BIM / 游戏动效 / 矢量设计等支持前端渲染补图的格式：若尚无缩略图，纳入待补队列「缩略图」缺口
+    if (
+      !row.thumbnail_path &&
+      !missingReasons.includes('missing_thumbnail') &&
+      !missingReasons.includes('missing_office_cover') &&
+      isRendererThumbnailCapable(row.path)
+    ) {
+      missingReasons.push('missing_thumbnail')
+    }
+
     if (missingReasons.length > 0) {
       items.push({
         workspaceFileId: row.id,
@@ -604,10 +615,30 @@ export function dismissRecoveryBanner(workspaceId: number): { success: boolean; 
  * - 复用既有 addItems（队列内部按需重新跑 checkBasicDataCompleteness 决定补哪些阶段）。
  * - 仅入队未被清除的文件；清除的文件即使传入也被忽略。
  */
+export interface EnqueueRecoveryOptions {
+  /** 触发来源：手动点击（默认，无批次上限且忽略冷却）或空闲级联自动触发 */
+  source?: 'manual' | 'auto_idle'
+  /** 自动触发时单批回流主队列的推理型文件上限 */
+  batchLimit?: number
+  /** 自动触发时的跳过回调（如冷却表拦截） */
+  shouldSkipItem?: (item: RecoverableFileItem) => boolean
+  /** 本批实际派发到主队列的推理型条目回调 */
+  onAutoDispatched?: (items: RecoverableFileItem[]) => void
+  /** 是否跳过长视频回填启动（由 IdleBackfillCoordinator 统一按 P2 -> P3 级联控制） */
+  skipVideoBackfillStart?: boolean
+}
+
 export async function enqueueRecovery(
   workspaceId: number,
-  workspaceFileIds?: number[]
-): Promise<{ success: boolean; queued?: number; error?: string }> {
+  workspaceFileIds?: number[],
+  options?: EnqueueRecoveryOptions
+): Promise<{
+  success: boolean
+  queued?: number
+  rendererThumbQueued?: number
+  nonVideoQueued?: number
+  error?: string
+}> {
   const db = databaseService.db
   if (!db || !Number.isFinite(workspaceId)) {
     return { success: false, error: 'INVALID_WORKSPACE_OR_DB' }
@@ -673,9 +704,51 @@ export async function enqueueRecovery(
     // 纯长视频待补切片禁止入主队列 addItems；免费版横幅/手动恢复不触发后台补齐空跑。
     const cachedTier = userTierService.getCachedData?.()
     const isFreeTier = !cachedTier || cachedTier.tier === 'free'
-    const nonVideoItems = items.filter(it => it.missingReasons.some(r => r !== 'pending_video'))
-    const videoItems = isFreeTier ? [] : items.filter(it => it.isPendingVideo)
+
+    // 支持前端渲染补图且缺少缩略图的文件：分流到低并发（concurrency=1）后台渲染补图服务
+    const rendererThumbItems = items.filter(
+      it => it.missingReasons.includes('missing_thumbnail') && isRendererThumbnailCapable(it.path)
+    )
+    const rendererThumbIdSet = new Set(rendererThumbItems.map(it => it.workspaceFileId))
+
+    // 仅缺缩略图且已由后台渲染补图承接的文件不再重复进主分析队列；含其它缺口（OCR/正文/向量等）的文件仍进主队列
+    let nonVideoItems = items.filter(it => {
+      const otherReasons = it.missingReasons.filter(
+        r =>
+          r !== 'pending_video' &&
+          !(r === 'missing_thumbnail' && rendererThumbIdSet.has(it.workspaceFileId))
+      )
+      return otherReasons.length > 0
+    })
+
+    if (options?.source === 'auto_idle') {
+      if (options.shouldSkipItem) {
+        nonVideoItems = nonVideoItems.filter(it => !options.shouldSkipItem!(it))
+      }
+      const batchLimit = Math.max(1, options.batchLimit ?? 30)
+      if (nonVideoItems.length > batchLimit) {
+        nonVideoItems = nonVideoItems.slice(0, batchLimit)
+      }
+    }
+
+    const videoItems =
+      isFreeTier || options?.skipVideoBackfillStart ? [] : items.filter(it => it.isPendingVideo)
+
+    let rendererThumbQueued = 0
+    if (rendererThumbItems.length > 0) {
+      const { rendererThumbnailBackfillService } =
+        await import('../filesystem/renderer-thumbnail-backfill-service')
+      rendererThumbQueued = rendererThumbnailBackfillService.enqueue(
+        rendererThumbItems.map(it => ({
+          filePath: it.path,
+          fileFingerprint: it.fileFingerprint,
+          workspaceId
+        }))
+      )
+    }
+
     if (nonVideoItems.length > 0) {
+      options?.onAutoDispatched?.(nonVideoItems)
       await analysisQueueService.addItems(
         nonVideoItems.map(it => ({
           path: it.path,
@@ -689,8 +762,17 @@ export async function enqueueRecovery(
     if (videoItems.length > 0) {
       analysisQueueService.startVideoBackfill('manual_recovery')
     }
-    const queuedCount = nonVideoItems.length + videoItems.length
-    return { success: true, queued: queuedCount }
+    const queuedCount = new Set([
+      ...rendererThumbItems.map(i => i.workspaceFileId),
+      ...nonVideoItems.map(i => i.workspaceFileId),
+      ...videoItems.map(i => i.workspaceFileId)
+    ]).size
+    return {
+      success: true,
+      queued: queuedCount,
+      rendererThumbQueued,
+      nonVideoQueued: nonVideoItems.length
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     logger.warn(LogCategory.SYSTEM, '[RecoveryQueue] 触发补全入队失败:', error)

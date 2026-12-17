@@ -156,6 +156,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const pauseRequestedRef = useRef(false)
   const setupActionBusyRef = useRef(false)
   const installLoopRunningRef = useRef(false)
+  const pendingInstallPromiseRef = useRef<Promise<void> | null>(null)
+  const installRunIdRef = useRef(0)
 
   useEffect(() => {
     mountedRef.current = true
@@ -271,7 +273,11 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
               ? setup.errorCode
               : undefined,
           progress: isSetupRunning
-            ? { percentage: setup?.progress ?? 0, speed_bytes_per_sec: 0, is_resumed: false }
+            ? {
+                percentage: setup?.progress ?? 0,
+                speed_bytes_per_sec: Math.max(0, Math.round(setup?.speedBytesPerSec ?? 0)),
+                is_resumed: false
+              }
             : (mod?.download_progress ?? {
                 percentage: 0,
                 speed_bytes_per_sec: 0,
@@ -379,34 +385,45 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       installLoopRunningRef.current
     )
       return
+    const runId = ++installRunIdRef.current
     installLoopRunningRef.current = true
     pauseRequestedRef.current = false
     setDownloadSessionActive(true)
     setDownloadPaused(false)
-    try {
-      for (const mod of requiredModulesStatus) {
-        if (mod.installState !== 'active') {
-          useWemmRuntimeStore
-            .getState()
-            .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
-          const res = await installSetupModule(mod.setupId)
-          if (!mountedRef.current) return
-          if (!res.ok) {
-            if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
+    const loopPromise = (async () => {
+      try {
+        for (const mod of requiredModulesStatus) {
+          if (installRunIdRef.current !== runId) break
+          if (mod.installState !== 'active') {
+            useWemmRuntimeStore
+              .getState()
+              .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
+            const res = await installSetupModule(mod.setupId)
+            if (!mountedRef.current || installRunIdRef.current !== runId) return
+            if (!res.ok) {
+              if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
+                break
+              }
+              setDownloadSessionActive(false)
+              const hint = resolveSetupErrorHint(res.errorCode)
+              if (hint) toast.error(hint)
               break
             }
-            setDownloadSessionActive(false)
-            const hint = resolveSetupErrorHint(res.errorCode)
-            if (hint) toast.error(hint)
-            break
           }
         }
+        if (installRunIdRef.current === runId) {
+          await loadModules()
+        }
+        if (!mountedRef.current) return
+      } finally {
+        if (installRunIdRef.current === runId) {
+          installLoopRunningRef.current = false
+          pendingInstallPromiseRef.current = null
+        }
       }
-      await loadModules()
-      if (!mountedRef.current) return
-    } finally {
-      installLoopRunningRef.current = false
-    }
+    })()
+    pendingInstallPromiseRef.current = loopPromise
+    await loopPromise
   }, [
     hasInsufficientDiskSpace,
     isHardwareBlocked,
@@ -435,7 +452,24 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   }, [requiredModulesStatus, cancelSetupModule])
 
   const handleResumeDownload = useCallback(async () => {
-    if (setupActionBusyRef.current || installLoopRunningRef.current) return
+    if (setupActionBusyRef.current) return
+    // 若上一次中止中的下载循环尚未收尾，先短暂等待其释放单飞锁，避免点“继续”无响应
+    if (installLoopRunningRef.current && pendingInstallPromiseRef.current) {
+      setupActionBusyRef.current = true
+      setSetupActionBusy(true)
+      try {
+        await Promise.race([
+          pendingInstallPromiseRef.current.catch(() => {}),
+          new Promise<void>(resolve => setTimeout(resolve, 1500))
+        ])
+      } finally {
+        setupActionBusyRef.current = false
+        if (mountedRef.current) setSetupActionBusy(false)
+      }
+      if (!mountedRef.current) return
+      installLoopRunningRef.current = false
+      pendingInstallPromiseRef.current = null
+    }
     setDownloadPaused(false)
     await handleInstallAllRequired()
   }, [handleInstallAllRequired])

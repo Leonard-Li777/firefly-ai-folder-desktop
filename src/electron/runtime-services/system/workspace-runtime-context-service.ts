@@ -28,6 +28,7 @@ import {
   type LightScanCapabilityOptions,
   type RecoveryQueueResult
 } from './workspace-recovery-queue-service'
+import { idleBackfillCoordinator } from './idle-backfill-coordinator'
 
 export const WORKSPACE_RUNTIME_CONTEXT_CHANNEL = 'workspace-runtime-context-updated'
 export const WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_CHANNEL = 'workspace-runtime-context:get-snapshot'
@@ -297,8 +298,10 @@ export class WorkspaceRuntimeContextService {
         _event,
         workspaceId: number,
         workspaceFileIds?: number[]
-      ): Promise<{ success: boolean; queued?: number; error?: string }> =>
-        enqueueRecovery(workspaceId, workspaceFileIds)
+      ): Promise<{ success: boolean; queued?: number; error?: string }> => {
+        idleBackfillCoordinator.clearRecoveryCooldown(workspaceId, workspaceFileIds)
+        return enqueueRecovery(workspaceId, workspaceFileIds)
+      }
     )
 
     // 长视频空闲单切片补全 5 通道（Spec §3.5）
@@ -412,6 +415,7 @@ export class WorkspaceRuntimeContextService {
 
   /** 触发指定工作区的环境恢复存量缺口增量补齐入队（统一收口至 enqueueRecovery，禁止把 pending 视频灌回主队列）。 */
   async triggerIncrementalRecovery(workspaceId: number): Promise<number> {
+    idleBackfillCoordinator.clearRecoveryCooldown(workspaceId)
     const res = await enqueueRecovery(workspaceId)
     return res.queued ?? 0
   }

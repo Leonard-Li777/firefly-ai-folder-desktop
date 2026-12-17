@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
 import {
   LogCategory,
   logger,
@@ -1223,6 +1224,16 @@ function evaluateRowCompleteness(ctx: {
     ) {
       missingReasons.push('missing_audio_transcript')
     }
+  }
+
+  // 与 workspace-recovery-queue-service 同源对齐：3D/CAD/BIM/游戏动效/矢量设计格式缺失缩略图时记入 missing_thumbnail
+  if (
+    !row?.thumbnail_path &&
+    !missingReasons.includes('missing_thumbnail') &&
+    !missingReasons.includes('missing_office_cover') &&
+    isRendererThumbnailCapable(filePath)
+  ) {
+    missingReasons.push('missing_thumbnail')
   }
 
   for (const r of hasVisualOrNsfwCapabilitySatisfied(

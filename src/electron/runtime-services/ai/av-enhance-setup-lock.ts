@@ -24,6 +24,18 @@ export const WEMM_UNINSTALL_FREE_WAIT_TIMEOUT_MS = 10_000
 export const WEMM_UNINSTALL_FREE_POLL_INTERVAL_MS = 250
 export const WEMM_MAX_REDIRECTS = 5
 export const DEFAULT_WEMM_LATEST_URL = 'https://download.iocn.cn/wemm-servers/latest.json'
+export const DEFAULT_WEMM_LATEST_FALLBACK_URL =
+  'https://github.com/Leonard-Li777/firefly-ai-engine/releases/latest/download/latest.json'
+export const WEMM_GITHUB_RELEASE_BASE_URL =
+  'https://github.com/Leonard-Li777/firefly-ai-engine/releases/download'
+
+export function buildGithubReleaseRuntimeFallbackUrl(version: string, fileName: string): string {
+  const trimmedVer = String(version || '').trim()
+  const normalizedVer = trimmedVer && !trimmedVer.startsWith('v') ? `v${trimmedVer}` : trimmedVer
+  const safeVer = encodeURIComponent(normalizedVer)
+  const safeName = encodeURIComponent(String(fileName || '').trim())
+  return `${WEMM_GITHUB_RELEASE_BASE_URL}/wemm-servers-${safeVer}/${safeName}`
+}
 
 const ALLOWED_MODEL_DOWNLOAD_HOSTS = new Set([
   'huggingface.co',
@@ -93,6 +105,7 @@ export interface AvEnhanceModuleSetupState {
   downloadedBytes: number
   totalBytes: number
   estimatedTotalBytes: number
+  speedBytesPerSec?: number
   errorCode?: AvEnhanceSetupErrorCode
   missingDiskBytes?: number
   installState: ModuleInstallState
@@ -274,6 +287,8 @@ export interface AvEnhanceSetupEngineAdapter {
 export interface AvEnhanceSetupServiceDeps {
   userDataPath?: string
   latestUrl?: string
+  fallbackLatestUrls?: string[]
+  allowDevLoopback?: boolean
   appRegion?: 'cn' | 'intl'
   now?: () => number
   engine?: AvEnhanceSetupEngineAdapter
@@ -283,6 +298,7 @@ export interface AvEnhanceSetupServiceDeps {
     signal?: AbortSignal
   ) => Promise<{ ok: boolean; status: number; data?: T; rawText?: string }>
   downloadChunked?: (options: ChunkDownloadOptions) => Promise<VerifiedDownloadResult>
+  probeModelSourceOrder?: (urls: string[], signal?: AbortSignal) => Promise<string[]>
   extractArchive?: (zipPath: string, destDir: string) => Promise<void>
   checkDiskSpaceFn?: (dirPath: string, requiredBytes: number) => DiskSpaceCheckResult
   reconcileIntentsFn?: (intentsDir: string) => Promise<number>
@@ -675,7 +691,10 @@ export function isPrivateOrLoopbackHost(hostname: string): boolean {
 /**
  * 校验 URL 必须为 HTTPS 且目标主机非私网/环回地址（防 HTTP 降级与 SSRF）
  */
-export function validateHttpsUrlNoSsrf(rawUrl: string): {
+export function validateHttpsUrlNoSsrf(
+  rawUrl: string,
+  options?: { allowDevLoopback?: boolean }
+): {
   ok: boolean
   url?: URL
   reason?: string
@@ -685,6 +704,14 @@ export function validateHttpsUrlNoSsrf(rawUrl: string): {
     parsed = new URL(rawUrl)
   } catch {
     return { ok: false, reason: 'invalid_url' }
+  }
+  const host = parsed.hostname.toLowerCase()
+  if (
+    options?.allowDevLoopback &&
+    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+    (host === '127.0.0.1' || host === 'localhost')
+  ) {
+    return { ok: true, url: parsed }
   }
   if (parsed.protocol !== 'https:') {
     return { ok: false, reason: 'https_required' }
@@ -698,10 +725,16 @@ export function validateHttpsUrlNoSsrf(rawUrl: string): {
 /**
  * 校验模型/元数据/运行时下载首跳 URL：强制 HTTPS + 防 SSRF + 域名白名单
  */
-export function validateModelDownloadUrl(rawUrl: string): boolean {
-  const checked = validateHttpsUrlNoSsrf(rawUrl)
+export function validateModelDownloadUrl(
+  rawUrl: string,
+  options?: { allowDevLoopback?: boolean }
+): boolean {
+  const checked = validateHttpsUrlNoSsrf(rawUrl, options)
   if (!checked.ok || !checked.url) return false
   const host = checked.url.hostname.toLowerCase()
+  if (options?.allowDevLoopback && (host === '127.0.0.1' || host === 'localhost')) {
+    return true
+  }
   if (ALLOWED_MODEL_DOWNLOAD_HOSTS.has(host)) return true
   if (ALLOWED_MODEL_DOWNLOAD_SUFFIXES.some(suffix => host.endsWith(suffix))) return true
   if (

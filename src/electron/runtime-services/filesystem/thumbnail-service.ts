@@ -295,6 +295,256 @@ export class ThumbnailService {
   }
 
   /**
+   * 为 Spine Texture Atlas (.atlas) 生成缩略图：
+   * 1. 若同目录下存在其引用的位图贴图（如 spineboy.png），直接用 Sharp 缩放该贴图；
+   * 2. 否则解析全部精灵区域边界，生成深色高对比度 SVG 排布图并由 Sharp 栅格化为 WebP。
+   */
+  private async generateAtlasThumbnailWithSharp(
+    filePath: string,
+    outputPath: string,
+    size?: number
+  ): Promise<boolean> {
+    try {
+      const stat = await fs.stat(filePath)
+      if (stat.size <= 0 || stat.size > 4 * 1024 * 1024) return false
+      const text = await fs.readFile(filePath, 'utf-8')
+      const lines = text.split(/\r?\n/)
+
+      let pageImage = ''
+      let pageW = 0
+      let pageH = 0
+      const regions: Array<{ x: number; y: number; w: number; h: number; rotate: number }> = []
+      let inFirstPage = false
+      let curRegion: { x: number; y: number; w: number; h: number; rotate: number } | null = null
+
+      const parseNums = (v: string) =>
+        v
+          .split(',')
+          .map(s => Number(s.trim()))
+          .filter(n => Number.isFinite(n))
+
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim()
+        if (!trimmed) {
+          if (curRegion) {
+            regions.push(curRegion)
+            curRegion = null
+          }
+          if (inFirstPage) break
+          continue
+        }
+        const isIndented = rawLine.startsWith(' ') || rawLine.startsWith('\t')
+        const colonIdx = trimmed.indexOf(':')
+        if (!isIndented && colonIdx < 0) {
+          if (!inFirstPage) {
+            inFirstPage = true
+            pageImage = trimmed
+          } else {
+            if (curRegion) regions.push(curRegion)
+            curRegion = { x: 0, y: 0, w: 0, h: 0, rotate: 0 }
+          }
+          continue
+        }
+        if (colonIdx > 0 && inFirstPage) {
+          const key = trimmed.slice(0, colonIdx).trim().toLowerCase()
+          const val = trimmed.slice(colonIdx + 1).trim()
+          if (!curRegion) {
+            if (key === 'size') {
+              const [w, h] = parseNums(val)
+              if (w > 0 && h > 0) {
+                pageW = w
+                pageH = h
+              }
+            }
+          } else {
+            if (key === 'bounds') {
+              const [x, y, w, h] = parseNums(val)
+              if ([x, y, w, h].every(n => Number.isFinite(n))) {
+                curRegion.x = x
+                curRegion.y = y
+                curRegion.w = w
+                curRegion.h = h
+              }
+            } else if (key === 'xy') {
+              const [x, y] = parseNums(val)
+              if (Number.isFinite(x) && Number.isFinite(y)) {
+                curRegion.x = x
+                curRegion.y = y
+              }
+            } else if (key === 'size') {
+              const [w, h] = parseNums(val)
+              if (Number.isFinite(w) && Number.isFinite(h)) {
+                curRegion.w = w
+                curRegion.h = h
+              }
+            } else if (key === 'rotate') {
+              if (val === 'true') curRegion.rotate = 90
+              else {
+                const deg = Number(val)
+                if (Number.isFinite(deg)) curRegion.rotate = deg
+              }
+            }
+          }
+        }
+      }
+      if (curRegion) regions.push(curRegion)
+      if (!inFirstPage) return false
+
+      // 优先复用同目录同名贴图
+      if (pageImage && /\.(png|jpg|jpeg|webp)$/i.test(pageImage)) {
+        const siblingPath = path.join(path.dirname(filePath), path.basename(pageImage))
+        try {
+          await fs.access(siblingPath)
+          const ok = await this.generateThumbnailWithSharp(siblingPath, outputPath, size)
+          if (ok) return true
+        } catch {
+          // 同目录无贴图，继续走纯 SVG 精灵边界图
+        }
+      }
+
+      if (pageW <= 0 || pageH <= 0) {
+        for (const r of regions) {
+          const dw = r.rotate === 90 || r.rotate === 270 ? r.h : r.w
+          const dh = r.rotate === 90 || r.rotate === 270 ? r.w : r.h
+          pageW = Math.max(pageW, r.x + dw + 8)
+          pageH = Math.max(pageH, r.y + dh + 8)
+        }
+      }
+      if (pageW <= 0 || pageH <= 0) return false
+
+      const palette = [
+        '#38bdf8',
+        '#34d399',
+        '#a78bfa',
+        '#fbbf24',
+        '#f472b6',
+        '#fb7185',
+        '#22d3ee',
+        '#818cf8'
+      ]
+      const rects = regions
+        .slice(0, 600)
+        .map((r, idx) => {
+          const dw = Math.max(1, r.rotate === 90 || r.rotate === 270 ? r.h : r.w)
+          const dh = Math.max(1, r.rotate === 90 || r.rotate === 270 ? r.w : r.h)
+          const color = palette[idx % palette.length]
+          return `<rect x="${r.x}" y="${r.y}" width="${dw}" height="${dh}" fill="${color}" fill-opacity="0.28" stroke="${color}" stroke-width="${Math.max(1.5, Math.min(pageW, pageH) / 180)}"/>`
+        })
+        .join('')
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pageW}" height="${pageH}" viewBox="0 0 ${pageW} ${pageH}"><rect width="${pageW}" height="${pageH}" fill="#0f172a"/>${rects}</svg>`
+      const maxSize = Math.max(64, size || 512)
+      const sharp = await this.getSharp()
+      await sharp(Buffer.from(svg))
+        .resize(maxSize, maxSize, { fit: 'inside', withoutEnlargement: false })
+        .webp({ quality: 90 })
+        .toFile(outputPath)
+      return true
+    } catch (error) {
+      logger.debug(
+        LogCategory.FILE_PROCESSOR,
+        `[缩略图服务] .atlas SVG 缩略图生成失败: ${filePath}`,
+        error
+      )
+      return false
+    }
+  }
+
+  /**
+   * 为 Adobe InDesign IDML (.idml) 生成首页矢量缩略图：
+   * 解析 IDML ZIP 容器内的首页尺寸、矢量图形与文本框，直接拼装纯 SVG 并由 Sharp 栅格化为 WebP。
+   */
+  private async generateIdmlThumbnailWithSharp(
+    filePath: string,
+    outputPath: string,
+    size?: number
+  ): Promise<boolean> {
+    try {
+      const stat = await fs.stat(filePath)
+      if (stat.size <= 0 || stat.size > 32 * 1024 * 1024) return false
+      const raw = await fs.readFile(filePath)
+      const { parseIdmlBuffer } = await import('../../../renderer/lib/idml-parser')
+      const doc = await parseIdmlBuffer(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength))
+      const page = doc?.pages?.[0]
+      if (!page || page.widthPt <= 0 || page.heightPt <= 0) return false
+
+      const escapeXml = (s: string) =>
+        s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+      const parts: string[] = [
+        `<rect x="0" y="0" width="${page.widthPt}" height="${page.heightPt}" fill="#ffffff"/>`
+      ]
+
+      for (const shape of page.shapes.slice(0, 400)) {
+        const fill = shape.fillColor && shape.fillColor !== 'none' ? shape.fillColor : 'none'
+        const stroke =
+          shape.strokeColor && shape.strokeColor !== 'none' ? shape.strokeColor : 'none'
+        const sw = shape.strokeWeight > 0 ? shape.strokeWeight : 0
+        if (shape.pathData) {
+          parts.push(
+            `<path d="${escapeXml(shape.pathData)}" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="${sw}"/>`
+          )
+        }
+      }
+
+      for (const tf of page.textFrames.slice(0, 120)) {
+        if (tf.fillColor && tf.fillColor !== 'none') {
+          parts.push(
+            `<rect x="${tf.x}" y="${tf.y}" width="${tf.width}" height="${tf.height}" fill="${escapeXml(tf.fillColor)}"/>`
+          )
+        }
+        if (tf.strokeColor && tf.strokeColor !== 'none' && tf.strokeWeight > 0) {
+          parts.push(
+            `<rect x="${tf.x}" y="${tf.y}" width="${tf.width}" height="${tf.height}" fill="none" stroke="${escapeXml(tf.strokeColor)}" stroke-width="${tf.strokeWeight}"/>`
+          )
+        }
+        const paragraphs = tf.story?.paragraphs ?? []
+        let cursorY = tf.y
+        for (const p of paragraphs) {
+          const lineText = p.runs
+            .map(r => r.text)
+            .join('')
+            .trim()
+          const firstRun = p.runs[0]
+          const fontSize = Math.max(4, Math.min(72, firstRun?.pointSize ?? 10))
+          cursorY += fontSize * 1.25
+          if (cursorY > tf.y + tf.height + fontSize) break
+          if (!lineText) continue
+          const fillColor =
+            firstRun?.fillColor && firstRun.fillColor !== 'none' ? firstRun.fillColor : '#111827'
+          const anchor =
+            p.justification === 'center' ? 'middle' : p.justification === 'right' ? 'end' : 'start'
+          const textX =
+            p.justification === 'center'
+              ? tf.x + tf.width / 2
+              : p.justification === 'right'
+                ? tf.x + tf.width - 2
+                : tf.x + 2
+          parts.push(
+            `<text x="${textX}" y="${cursorY}" text-anchor="${anchor}" fill="${escapeXml(fillColor)}" font-size="${fontSize}" font-family="sans-serif">${escapeXml(lineText.slice(0, 80))}</text>`
+          )
+        }
+      }
+
+      const maxSize = Math.max(64, size || 512)
+      const scale = maxSize / Math.max(page.widthPt, page.heightPt)
+      const outW = Math.max(1, Math.round(page.widthPt * scale))
+      const outH = Math.max(1, Math.round(page.heightPt * scale))
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}" viewBox="0 0 ${page.widthPt} ${page.heightPt}">${parts.join('')}</svg>`
+      const sharp = await this.getSharp()
+      await sharp(Buffer.from(svg)).webp({ quality: 90 }).toFile(outputPath)
+      return true
+    } catch (error) {
+      logger.debug(
+        LogCategory.FILE_PROCESSOR,
+        `[缩略图服务] .idml SVG 缩略图生成失败: ${filePath}`,
+        error
+      )
+      return false
+    }
+  }
+
+  /**
    * 优先级2：使用 Omni 原生微服务引擎生成文档/多媒体预览缩略图
    */
   public async generateThumbnailFallback(
@@ -420,6 +670,38 @@ export class ThumbnailService {
           thumbnailSize
         )
         if (sharpSuccess) {
+          return {
+            success: true,
+            relativePath,
+            absolutePath: thumbnailAbsPath,
+            method: 'sharp'
+          }
+        }
+      }
+
+      // 优先级0.5: 轻量纯矢量/结构化设计资产（.atlas / .idml）直接由 Sharp SVG 栅格化极速出图（零 BrowserWindow）
+      const lowerExt = path.extname(filePath).toLowerCase()
+      if (lowerExt === '.atlas') {
+        const atlasSuccess = await this.generateAtlasThumbnailWithSharp(
+          filePath,
+          thumbnailAbsPath,
+          thumbnailSize
+        )
+        if (atlasSuccess) {
+          return {
+            success: true,
+            relativePath,
+            absolutePath: thumbnailAbsPath,
+            method: 'sharp'
+          }
+        }
+      } else if (lowerExt === '.idml') {
+        const idmlSuccess = await this.generateIdmlThumbnailWithSharp(
+          filePath,
+          thumbnailAbsPath,
+          thumbnailSize
+        )
+        if (idmlSuccess) {
           return {
             success: true,
             relativePath,

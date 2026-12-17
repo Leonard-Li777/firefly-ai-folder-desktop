@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
-import { getOfficialSiteDomain } from '../../lib/marketing-link'
+import { buildOfficialUpdatesUrl, getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
 import {
   canUseStandaloneUpdater,
@@ -239,6 +239,10 @@ export const UpdateNotification: React.FC = () => {
     return null
   }
 
+  const handleViewChangelog = () => {
+    void openExternalLink(buildOfficialUpdatesUrl(latestVersion))
+  }
+
   return (
     <div className="fixed bottom-6 right-6 z-50 w-84 rounded-xl border border-border/80 bg-card/95 backdrop-blur-md p-4 shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
       <div className="flex items-start justify-between space-x-3">
@@ -291,8 +295,31 @@ export const UpdateNotification: React.FC = () => {
       )}
 
       {/* 按钮操作 */}
+      {status === 'downloading' && (
+        <div className="mt-3 flex items-center justify-end">
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs h-7 px-2.5"
+            onClick={handleViewChangelog}
+          >
+            <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
+            {t('查看更新')}
+          </Button>
+        </div>
+      )}
+
       {status === 'downloaded' && (
-        <div className="mt-4 flex items-center justify-end space-x-2">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-xs h-7 px-2 text-muted-foreground hover:text-foreground mr-auto"
+            onClick={handleViewChangelog}
+          >
+            <MaterialIcon icon="open_in_new" className="mr-1 text-sm" />
+            {t('查看更新')}
+          </Button>
           <Button
             size="sm"
             variant="outline"
