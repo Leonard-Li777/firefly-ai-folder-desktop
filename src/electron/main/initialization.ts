@@ -109,10 +109,66 @@ const boundLlamaIndexServices = new WeakSet<object>()
 let engineCtxSyncBound = false
 let engineCtxSyncUnsubscribe: (() => void) | null = null
 
+/**
+ * 进程级单例订阅：零耦合同步引擎真实运行时上下文窗口与卸载档位至 llamaServerService / HttpClient。
+ * 独立于 boundLlamaIndexServices 实例集合执行，确保首次动态 import 失败复位后，同实例重入仍可重试恢复。
+ */
+function ensureEngineCtxSyncBound(): void {
+  if (engineCtxSyncBound) {
+    return
+  }
+  engineCtxSyncBound = true
+  void import('../runtime-services/engine-bridge')
+    .then(({ engineBridgeService }) => {
+      const initialSnap = engineBridgeService.getSnapshot?.()
+      const initialCtx = engineBridgeService.getRuntimeContextSize?.()
+      const initialRev = initialSnap?.revision ?? initialSnap?.raw?.revision
+      const initialInstanceId = initialSnap?.raw?.instance_id ?? null
+      if (initialCtx) {
+        llamaServerService?.setContextSize?.(initialCtx, initialRev, initialInstanceId)
+      }
+      if (
+        initialSnap &&
+        (initialSnap.raw?.status === 'ready' || initialSnap.raw?.status === 'processing')
+      ) {
+        llamaServerService?.setOffloadModeFromRuntimeParams?.(
+          initialSnap.raw?.runtime_params,
+          initialSnap.backend ?? initialSnap.raw?.active_backend ?? initialSnap.raw?.backend,
+          initialRev,
+          initialInstanceId
+        )
+      }
+      if (typeof engineBridgeService.subscribe === 'function') {
+        engineCtxSyncUnsubscribe?.()
+        const unsub = engineBridgeService.subscribe(snap => {
+          if (!snap) return
+          const rev = snap.revision ?? snap.raw?.revision
+          const instanceId = snap.raw?.instance_id ?? null
+          llamaServerService?.setContextSize?.(snap.runtimeContextSize, rev, instanceId)
+          const isServing = snap.raw?.status === 'ready' || snap.raw?.status === 'processing'
+          llamaServerService?.setOffloadModeFromRuntimeParams?.(
+            isServing ? snap.raw?.runtime_params : null,
+            isServing ? (snap.backend ?? snap.raw?.active_backend ?? snap.raw?.backend) : null,
+            rev,
+            instanceId
+          )
+        })
+        engineCtxSyncUnsubscribe = typeof unsub === 'function' ? unsub : null
+      }
+    })
+    .catch(() => {
+      engineCtxSyncBound = false
+    })
+}
+
 export function ensureLlamaIndexServiceBound(
   service: ILlamaIndexAIService | LlamaIndexAIService | null | undefined
 ): void {
-  if (!service || boundLlamaIndexServices.has(service as unknown as object)) {
+  if (!service) {
+    return
+  }
+  ensureEngineCtxSyncBound()
+  if (boundLlamaIndexServices.has(service as unknown as object)) {
     return
   }
   boundLlamaIndexServices.add(service as unknown as object)
@@ -358,49 +414,6 @@ export function ensureLlamaIndexServiceBound(
 
   // PRD-0044（S5）：模型未下载通知链（onModelNotDownloaded → model-not-downloaded IPC）
   // 随「内置模型下载链」清退删除：渲染侧强制跳转监听器已下线，模型存在性归萤核AI引擎自管
-
-  // 进程级单例订阅：零耦合同步引擎真实运行时上下文窗口至 llamaServerService / HttpClient
-  if (!engineCtxSyncBound) {
-    engineCtxSyncBound = true
-    void import('../runtime-services/engine-bridge')
-      .then(({ engineBridgeService }) => {
-        const initialSnap = engineBridgeService.getSnapshot?.()
-        const initialCtx = engineBridgeService.getRuntimeContextSize?.()
-        if (initialCtx) {
-          const initialRev = initialSnap?.revision ?? initialSnap?.raw?.revision
-          llamaServerService?.setContextSize?.(initialCtx, initialRev)
-        }
-        if (
-          initialSnap &&
-          (initialSnap.raw?.status === 'ready' || initialSnap.raw?.status === 'processing')
-        ) {
-          const initialRev = initialSnap.revision ?? initialSnap.raw?.revision
-          llamaServerService?.setOffloadModeFromRuntimeParams?.(
-            initialSnap.raw?.runtime_params,
-            initialSnap.backend ?? initialSnap.raw?.active_backend ?? initialSnap.raw?.backend,
-            initialRev
-          )
-        }
-        if (typeof engineBridgeService.subscribe === 'function') {
-          engineCtxSyncUnsubscribe?.()
-          const unsub = engineBridgeService.subscribe(snap => {
-            if (!snap) return
-            const rev = snap.revision ?? snap.raw?.revision
-            llamaServerService?.setContextSize?.(snap.runtimeContextSize, rev)
-            const isServing = snap.raw?.status === 'ready' || snap.raw?.status === 'processing'
-            llamaServerService?.setOffloadModeFromRuntimeParams?.(
-              isServing ? snap.raw?.runtime_params : null,
-              isServing ? (snap.backend ?? snap.raw?.active_backend ?? snap.raw?.backend) : null,
-              rev
-            )
-          })
-          engineCtxSyncUnsubscribe = typeof unsub === 'function' ? unsub : null
-        }
-      })
-      .catch(() => {
-        engineCtxSyncBound = false
-      })
-  }
 }
 
 /**
