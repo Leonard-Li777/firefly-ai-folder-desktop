@@ -1664,6 +1664,19 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         vi.useRealTimers()
       }
     })
+
+    it('#266：App.tsx 冷启动等待遮罩在 startupPhase === running 时渲染静态「AI 引擎启动中...」且占位零跳动', () => {
+      const appPath = path.resolve(__dirname, '../../App.tsx')
+      const appSource = fs.readFileSync(appPath, 'utf-8')
+      const maskStart = appSource.indexOf('data-testid="startup-gate-hydration-mask"')
+      expect(maskStart).toBeGreaterThan(-1)
+      const maskSnippet = appSource.slice(maskStart, maskStart + 1000)
+      expect(maskSnippet).toContain('data-testid="startup-gate-engine-starting-hint"')
+      expect(maskSnippet).toContain('min-h-4')
+      expect(maskSnippet).toContain(
+        "regionState.startupPhase === 'running' ? t('AI 引擎启动中...') : null"
+      )
+    })
   })
 
   describe('10. 冷启动壳秒开渲染层闭环：首次 loadDirectories 快败、文案分流与授权强锁零重载 (AC-5 / AC-6 / AC-8(b) / AC-10)', () => {

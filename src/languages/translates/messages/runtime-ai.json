@@ -9,7 +9,7 @@
     "de-DE": "Doppelter Fehler, ignoriert",
     "fr-FR": "Erreur en double, ignorée",
     "ko-KR": "중복 오류, 무시됨",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11074-11087)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11448-11461)"],
     "$id": 4436,
     "$reviewed": {
       "ar-EG": "60575049",
@@ -33,7 +33,7 @@
     "de-DE": "KI-Fehler: {type} - {message}",
     "fr-FR": "Erreur IA : {type} - {message}",
     "ko-KR": "AI 오류: {type} - {message}",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11327-11355)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11716-11744)"],
     "$id": 4512,
     "$reviewed": {
       "ar-EG": "bc329b83",
@@ -57,7 +57,7 @@
     "de-DE": "Der Fehler ist nicht behebbar oder wird behoben",
     "fr-FR": "L'erreur est irrécupérable ou en cours de récupération",
     "ko-KR": "오류가 복구 불가능하거나 복구 중입니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11955-11971)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(12367-12383)"],
     "$id": 4513,
     "$reviewed": {
       "ar-EG": "f7bc30c8",
@@ -81,7 +81,7 @@
     "de-DE": "Keine Wiederherstellungsrichtlinie für {type} gefunden",
     "fr-FR": "Aucune politique de récupération trouvée pour {type}",
     "ko-KR": "{type}에 대한 복구 정책을 찾을 수 없습니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(12701-12725)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(13146-13170)"],
     "$id": 4514,
     "$reviewed": {
       "ar-EG": "0d2a4478",
@@ -105,7 +105,7 @@
     "de-DE": "Keine Wiederherstellungsstrategie verfügbar",
     "fr-FR": "Aucune stratégie de récupération disponible",
     "ko-KR": "사용 가능한 복구 전략이 없습니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(12828-12841)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(13277-13290)"],
     "$id": 4515,
     "$reviewed": {
       "ar-EG": "d81ad044",
@@ -129,7 +129,7 @@
     "de-DE": "Mit Richtlinie „{name}“ erfolgreich wiederhergestellt",
     "fr-FR": "Restauré avec succès à l'aide de la stratégie \"{name}\"",
     "ko-KR": "\"{name}\" 정책을 사용하여 성공적으로 복원되었습니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(13652-13674)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(14129-14151)"],
     "$id": 4516,
     "$reviewed": {
       "ar-EG": "c47d35e9",
@@ -154,8 +154,8 @@
     "fr-FR": "Toutes les stratégies de récupération échouent",
     "ko-KR": "모든 복구 전략이 실패함",
     "$files": [
-      "src/electron/runtime-services/ai/ai-error-handler.ts(14148-14161)",
-      "src/electron/runtime-services/ai/ai-error-handler.ts(14277-14290)"
+      "src/electron/runtime-services/ai/ai-error-handler.ts(14641-14654)",
+      "src/electron/runtime-services/ai/ai-error-handler.ts(14775-14788)"
     ],
     "$id": 4517,
     "$reviewed": {
@@ -180,7 +180,7 @@
     "de-DE": "AI-Fehlerhistorie gelöscht",
     "fr-FR": "L'historique des erreurs de l'IA a été effacé",
     "ko-KR": "AI 오류 내역이 삭제되었습니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(17803-17816)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(18440-18453)"],
     "$id": 4518,
     "$reviewed": {
       "ar-EG": "42ee5179",
@@ -204,7 +204,7 @@
     "de-DE": "Die Wiederherstellung ist bereits im Gange",
     "fr-FR": "La reprise est déjà en cours",
     "ko-KR": "복구가 이미 진행 중입니다.",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(18376-18387)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(19039-19050)"],
     "$id": 4519,
     "$reviewed": {
       "ar-EG": "392ab196",
@@ -228,7 +228,7 @@
     "de-DE": "Gehen Sie zu den Einstellungen",
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(20111-20119)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(20840-20848)"],
     "$id": 4520,
     "$reviewed": {
       "ar-EG": "ef78f2b8",
@@ -252,7 +252,7 @@
     "de-DE": "Fehler an Frontend übertragen: {type}",
     "fr-FR": "Erreur transmise au frontend : {type}",
     "ko-KR": "프런트엔드로 푸시된 오류: {type}",
-    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(22510-22530)"],
+    "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(23314-23334)"],
     "$id": 4467,
     "$reviewed": {
       "ar-EG": "efb18381",
