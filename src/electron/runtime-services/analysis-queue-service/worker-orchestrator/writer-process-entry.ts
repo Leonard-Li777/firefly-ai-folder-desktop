@@ -26,7 +26,11 @@ import {
   applyDisplayLocaleSnapshot,
   setDisplayLocaleReader
 } from '../../database/database-service/display-locale-seam'
-import { WriteSetBatchDispatcher, type WriteAckItem } from './write-set-batch-dispatcher'
+import {
+  MAX_WRITE_BATCH_SIZE,
+  WriteSetBatchDispatcher,
+  type WriteAckItem
+} from './write-set-batch-dispatcher'
 import type {
   WriterInMessage,
   WriterOutMessage,
@@ -142,6 +146,8 @@ function handleInit(msg: Extract<WriterInMessage, { type: 'INIT' }>): void {
 
   dispatcher = new WriteSetBatchDispatcher({
     getDb: () => db,
+    // ADR-0092：独立 utilityProcess 写进程保持 32 项攒批上限，避免误伤写进程吞吐
+    maxBatchSize: MAX_WRITE_BATCH_SIZE,
     coalesceWindowMs: msg.coalesceWindowMs,
     onWriteAck: (ack: WriteAckItem) => {
       parentPort?.postMessage({ type: 'WRITE_ACK', ack })

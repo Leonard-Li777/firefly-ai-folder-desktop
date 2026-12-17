@@ -190,6 +190,8 @@ export class AnalysisQueueService {
     // Stage 2 Worker 写微事务执行器 + 独立 worker_threads 托管桥（B1~B7 全链路接线）
     this.writeSetBatchDispatcher = new WriteSetBatchDispatcher({
       getDb: () => databaseService.db,
+      // ADR-0092 / OBS-4 Phase 1：主进程本地执行器收紧单批上限为 4，压降事件循环峰值阻塞
+      maxBatchSize: 4,
       onWriteAck: ack => this.workerBridge.sendWriteAck(ack),
       onWakeCanonicalMaintenance: () => {
         void canonicalMaintenanceService.runMaintenance('stage2_write_set')
