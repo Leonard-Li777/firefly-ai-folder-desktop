@@ -1,7 +1,12 @@
 import os from 'node:os'
 import Database from 'better-sqlite3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DIMENSION_CODES, concept } from '@firefly/shared'
+import {
+  CONTROLLED_CONCEPTS,
+  CONTROLLED_CONCEPT_DETAILS,
+  DIMENSION_CODES,
+  concept
+} from '@firefly/shared'
 
 vi.mock('electron', () => ({
   app: {
@@ -576,5 +581,103 @@ describe('aggregateVideoSegmentEnrichmentAfterCompletion (#44)', () => {
     expect(row2.smart_name).not.toBe('a1b2c3d4e5f67890.mp4')
     expect(row2.smart_name_source).toBe('machine')
     expect(row2.description).toBe('首段已有完整视觉描述')
+  })
+
+  it('P2-5 & P2-6: 跨源合并（timelineEvidence + stagedSignals）在 3 层继承中间节点缺席时完成父子剪枝，且 backfillDescription 遵循 input.language', async () => {
+    const parentByCode = new Map<string, string>()
+    const nameByCode = new Map<string, string>()
+    for (const [name, detail] of Object.entries(CONTROLLED_CONCEPT_DETAILS)) {
+      if (!detail?.code) continue
+      const lower = detail.code.toLowerCase()
+      nameByCode.set(lower, name)
+      if (!detail.parentName) continue
+      const parentCode = (CONTROLLED_CONCEPTS as Record<string, string>)[detail.parentName]
+      if (parentCode && parentCode !== detail.code) {
+        parentByCode.set(lower, parentCode.toLowerCase())
+      }
+    }
+
+    // 真实受控本体中找一对非排除的 (rootA <- midB)，叠加 stagedSignals 中的具体孙子叶 leafC (via_parent_code = midB，中间节点 midB 缺席)
+    const leafC = concept('旅行')
+    const helperTag = concept('美食')
+    expect(leafC).toBeDefined()
+    expect(helperTag).toBeDefined()
+    let midB: string | undefined
+    let rootA: string | undefined
+    for (const [child, parent] of parentByCode.entries()) {
+      if (child === leafC || parent === leafC || child === helperTag || parent === helperTag) {
+        continue
+      }
+      const rName = nameByCode.get(parent) || ''
+      const cName = nameByCode.get(child) || ''
+      if (!rName || !cName) continue
+      if (/色情|血腥|涉政|违规|R-18|情色|分级|打码|敏感|画幅|水印|清晰度/.test(rName + cName)) {
+        continue
+      }
+      midB = child
+      rootA = parent
+      break
+    }
+    expect(midB).toBeDefined()
+    expect(rootA).toBeDefined()
+    const rootName = nameByCode.get(rootA!) || ''
+    const leafName = nameByCode.get(leafC) || '旅行'
+
+    const fpCross = 'fp_backfill_cross_source_prune'
+    db.prepare(
+      `INSERT INTO files (
+         file_fingerprint, smart_name, raw_smart_name, smart_name_source,
+         description, size, extension, file_group, pinyin_state
+       ) VALUES (?, 'a1b2c3d4e5f67890.mp4', NULL, NULL, '', 204800, '.mp4', 'video', 1)`
+    ).run(fpCross)
+    db.prepare(`INSERT INTO file_contents (file_fingerprint, meta) VALUES (?, ?)`).run(
+      fpCross,
+      JSON.stringify({ perception: {} })
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (
+         id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+       ) VALUES (?, ?, 0, 0, 300, 'completed', 'h', 1000, 1000), (?, ?, 1, 300, 600, 'completed', 'h', 1000, 1000)`
+    ).run(`${fpCross}:0`, fpCross, `${fpCross}:1`, fpCross)
+
+    // timelineEvidence (file_video_chunks) 仅含祖父节点 A + 辅助标签「美食」
+    db.prepare(
+      `INSERT INTO file_video_chunks (file_fingerprint, chunk_index, start_sec, end_sec, meta)
+       VALUES (?, 0, 0, 10, ?)`
+    ).run(
+      fpCross,
+      JSON.stringify({
+        degenerate_blank: false,
+        visual_tags: [
+          { code: rootA!, confidence: 0.95 },
+          { code: helperTag, confidence: 0.72 }
+        ]
+      })
+    )
+
+    // stagedSignals（segment 1）携带孙子叶 C（仅带直接父码 via_parent_code=midB，中间节点 midB 缺席）
+    const res = await aggregateVideoSegmentEnrichmentAfterCompletion({
+      db,
+      fileFingerprint: fpCross,
+      segmentIndex: 1,
+      effectiveLimitSec: 600,
+      language: 'en-US',
+      perception: {
+        visual_tags: [{ tag: leafName, code: leafC, confidence: 0.88, via_parent_code: midB }]
+      } as any
+    })
+
+    expect(res.smartNameBackfilled).toBe(true)
+    expect(res.descriptionEnriched).toBe(true)
+    const row = db
+      .prepare('SELECT raw_smart_name, description FROM files WHERE file_fingerprint = ?')
+      .get(fpCross) as { raw_smart_name: string; description: string }
+
+    // 英文 input.language 下 backfillDescription 必须输出英文口径而非中文硬编码
+    expect(row.description).toMatch(/^Video scenes include: /)
+    expect(row.description).not.toContain('视频画面包含')
+    // 跨源合并后经多跳父链补全，祖父 A 已被孙子叶 C 剪除（即使 A 的置信度 0.95 高于 C 的 0.88 且 B 缺席）
+    expect(row.description).not.toContain(rootName)
+    expect(row.raw_smart_name.toLowerCase()).not.toContain(rootName.toLowerCase())
   })
 })

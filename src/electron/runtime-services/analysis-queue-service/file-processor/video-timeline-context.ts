@@ -173,6 +173,66 @@ function getControlledParentCodeMap(): Map<string, string> {
 }
 
 /**
+ * 沿受控本体父映射向上递归收集完整祖先链（带 visited 防环，不含自身）。
+ */
+export function collectControlledAncestorCodes(
+  code: string,
+  initialParents?: Array<string | undefined>,
+  parentMapOverride?: ReadonlyMap<string, string>
+): string[] {
+  const selfCode = code.trim().toLowerCase()
+  if (!selfCode) return []
+  const controlledParentMap = parentMapOverride ?? getControlledParentCodeMap()
+  const visited = new Set<string>([selfCode])
+  const ancestors: string[] = []
+  const queue: string[] = []
+
+  const enqueue = (raw?: string) => {
+    if (typeof raw !== 'string') return
+    const normalized = raw.trim().toLowerCase()
+    if (!normalized || visited.has(normalized)) return
+    visited.add(normalized)
+    ancestors.push(normalized)
+    queue.push(normalized)
+  }
+
+  if (Array.isArray(initialParents)) {
+    for (const parent of initialParents) {
+      enqueue(parent)
+    }
+  }
+  enqueue(controlledParentMap.get(selfCode))
+
+  let head = 0
+  while (head < queue.length) {
+    const curr = queue[head++]
+    enqueue(controlledParentMap.get(curr))
+  }
+
+  return ancestors
+}
+
+/**
+ * 为候选标签沿受控本体父映射递归补全完整多跳祖先链（保留原有父链并防环）。
+ */
+export function enrichCandidateControlledAncestors<
+  T extends { code: string; viaParentCode?: string; parentCodes?: string[] }
+>(candidate: T): T {
+  const existingParents: Array<string | undefined> = [
+    candidate.viaParentCode,
+    ...(Array.isArray(candidate.parentCodes) ? candidate.parentCodes : [])
+  ]
+  const ancestors = collectControlledAncestorCodes(candidate.code, existingParents)
+  if (ancestors.length > 0) {
+    if (!candidate.viaParentCode) {
+      candidate.viaParentCode = ancestors[0]
+    }
+    candidate.parentCodes = ancestors
+  }
+  return candidate
+}
+
+/**
  * 截断前 BFS 传递闭包父子祖先剪枝（与 Rust `collect_pruned_ancestors` 100% 同构）：
  * 支持多跳 `A -> B -> C` 且对任意 2+/3+ 节点环路防互杀，剔除宽泛上位词保留具体子标签。
  */
@@ -288,7 +348,7 @@ export function meetsVideoVisualEvidenceThreshold(
 /**
  * 共享视频核心名合成函数（供 Backfill 与测试复用，与 Rust §3.1.2 同口径）：
  * - 按序整标签贪心纳入 Top 1..=2 项，绝不从词中腰斩；
- * - CJK 语种（zh/ja/ko）直连上限 14 码点；空格语种空格连接上限 48 码点；
+ * - CJK 语种（zh/ja）直连上限 14 码点；空格语种空格连接上限 48 码点；
  * - 不主动拼接孤立“视频/录影”泛词，避免与模板前缀叠加重复。
  */
 export function synthesizeVideoCoreNameFromTags(displayNames: string[], language: string): string {
@@ -559,16 +619,11 @@ export function buildVideoTimelineNamingEvidence(params: {
   }
 
   // 补全缺失父链：perceive.rs 落盘 chunk.meta 时 via_parent_code 常为 null，
-  // 通过 O(1) 内存受控本体映射补齐直接父码（零 DB 开销），确保真实切片数据也能触发安全过滤与 BFS 父子剪枝
+  // 沿内存受控本体映射向上递归收集完整多跳 parentCodes（带 visited 防环，零 DB 开销），
+  // 确保真实切片数据即使缺少中间节点也能触发安全过滤与 BFS 多跳父子剪枝
   if (scoredCandidates.length > 0) {
-    const controlledParentMap = getControlledParentCodeMap()
     for (const cand of scoredCandidates) {
-      if (!cand.viaParentCode && (!cand.parentCodes || cand.parentCodes.length === 0)) {
-        const parentCode = controlledParentMap.get(cand.code)
-        if (parentCode) {
-          cand.viaParentCode = parentCode
-        }
-      }
+      enrichCandidateControlledAncestors(cand)
     }
   }
 
@@ -600,7 +655,8 @@ export function buildVideoTimelineNamingEvidence(params: {
       if (typeof raw !== 'string') continue
       const normalized = raw.trim().toLowerCase()
       if (!normalized || seenCodes.has(normalized)) continue
-      if (isExcludedVideoNamingCode(normalized)) continue
+      const ancestorCodes = collectControlledAncestorCodes(normalized)
+      if (isExcludedVideoNamingCode(normalized, ancestorCodes[0], ancestorCodes)) continue
       seenCodes.add(normalized)
       supplementaryCodes.push(normalized)
     }

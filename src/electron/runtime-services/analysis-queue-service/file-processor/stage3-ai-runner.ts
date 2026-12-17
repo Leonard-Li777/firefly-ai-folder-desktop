@@ -297,64 +297,21 @@ export async function runStage3SerialAiPhase(params: {
   // 端侧模型把提示词「【形态】主体」模板逐字回吐成"[形态]主体(n)"）。
   // 命中 cleanSmartName 失败检测（[领域]/【形态】/主体(n) 等）即视为 AI 未产出
   // 可用核心名，回落机器命名或原文件名，核心名来源同步降级。
-  const originalStemNameMain = path.basename(filePath, path.extname(filePath))
-  const aiSmartNameCleanedMain = dimResult?.smartName
-    ? cleanSmartName(dimResult.smartName, path.basename(filePath))
-        .replace(/\.[a-zA-Z0-9]{1,10}$/i, '')
-        .trim()
-    : ''
-  const hasUsableAiSmartNameMain =
-    Boolean(aiSmartNameCleanedMain) && aiSmartNameCleanedMain !== originalStemNameMain
-  const hasSubstantiveMain = hasSubstantiveContent(fileInfo.content)
-  const isCopiedMain = isSmartNameCopied(aiSmartNameCleanedMain, originalStemNameMain)
-  const hasValid5WMain = Boolean(enhancedSmartName) && cpuNameIsMachine
-
-  let finalTargetSmartName = ''
-  let finalTargetSmartNameSource: SmartNameSource | null = null
-
-  if (!isCopiedMain && hasUsableAiSmartNameMain) {
-    finalTargetSmartName = aiSmartNameCleanedMain
-    finalTargetSmartNameSource = 'ai'
-  } else if (hasSubstantiveMain && hasValid5WMain) {
-    logger.debug(
-      LogCategory.ANALYSIS_QUEUE,
-      '[智能命名仲裁] 主流程大模型偷懒照抄原名，回落采纳 CPU 5W 机械名',
-      {
-        aiSmartNameCleanedMain,
-        originalStemNameMain,
-        fallback5W: enhancedSmartName
-      }
-    )
-    finalTargetSmartName = enhancedSmartName
-    finalTargetSmartNameSource = 'machine'
-  } else if (aiSmartNameCleanedMain) {
-    // 兜底 1: 正文不足但 AI 给出了规范化包装（若照抄原名则来源为 null）
-    finalTargetSmartName = aiSmartNameCleanedMain
-    finalTargetSmartNameSource = isCopiedMain ? null : 'ai'
-  } else if (hasValid5WMain) {
-    // 兜底 2: 无可用 AI 产出，回落 CPU 5W 机械名
-    finalTargetSmartName = enhancedSmartName
-    finalTargetSmartNameSource = 'machine'
-  } else {
-    // 兜底 3: 全无，保留原文件名
-    finalTargetSmartName = originalStemNameMain
-    finalTargetSmartNameSource = null
-  }
+  const {
+    coreSmartName: serialCoreSmartName,
+    finalSmartName: serialFinalSmartName,
+    origExt: serialOrigExt,
+    coreNameSource: finalTargetSmartNameSource
+  } = resolveArbitratedSmartName({
+    filePath,
+    aiSmartName: dimResult?.smartName,
+    content: fileInfo.content,
+    fallback5WName: enhancedSmartName,
+    hasValid5W: Boolean(enhancedSmartName) && cpuNameIsMachine
+  })
 
   // 持久化 raw_smart_name（无扩展名的核心智能名），与并行 GPU 分支保持同口径
-  const serialCoreSmartName = finalTargetSmartName || originalStemNameMain
   ;(processResult as any).rawSmartName = serialCoreSmartName
-
-  const serialOrigExt = path.extname(filePath)
-  const serialDotExt = serialOrigExt.startsWith('.')
-    ? serialOrigExt
-    : serialOrigExt
-      ? `.${serialOrigExt}`
-      : ''
-  const serialFinalSmartName =
-    serialDotExt && !serialCoreSmartName.toLowerCase().endsWith(serialDotExt.toLowerCase())
-      ? `${serialCoreSmartName}${serialDotExt}`
-      : serialCoreSmartName
 
   // ========== 保存本地分析结果 ==========
   const serialCompletionStage = analysisMode === 'quick_name' ? 3 : 4

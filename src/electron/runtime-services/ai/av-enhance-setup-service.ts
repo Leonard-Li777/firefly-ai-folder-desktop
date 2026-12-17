@@ -140,7 +140,7 @@ export class AvEnhanceSetupService {
 
   private readonly userDataPath: string
   private readonly latestUrl: string
-  private readonly appRegion: 'cn' | 'intl'
+  private readonly explicitAppRegion?: 'cn' | 'intl'
   private readonly now: () => number
   private readonly engine: AvEnhanceSetupEngineAdapter
   private readonly dao: AvEnhanceSetupDaoAdapter
@@ -169,7 +169,7 @@ export class AvEnhanceSetupService {
   constructor(deps?: AvEnhanceSetupServiceDeps) {
     this.userDataPath = deps?.userDataPath ?? resolveDefaultUserDataPath()
     this.latestUrl = deps?.latestUrl ?? DEFAULT_WEMM_LATEST_URL
-    this.appRegion = deps?.appRegion ?? 'cn'
+    this.explicitAppRegion = deps?.appRegion
     this.now = deps?.now ?? (() => Date.now())
     this.engine = deps?.engine ?? createDefaultEngineAdapter()
     this.dao = deps?.dao ?? createDefaultDaoAdapter()
@@ -328,8 +328,29 @@ export class AvEnhanceSetupService {
       return
     }
     const d = profileRes.data
-    const syncOne = (moduleId: AvEnhanceModuleId, ready: boolean) => {
+    const syncOne = async (moduleId: AvEnhanceModuleId, ready: boolean) => {
+      // 若用户已在启动瞬间发起安装或卸载，严禁对账逻辑覆盖在途任务状态
+      if (this.inFlightTasks.has(moduleId)) {
+        return
+      }
       const daoId = toDaoModuleId(moduleId)
+      // 顺带清扫上次重启前因 Windows DLL 占用残留的 pending_delete Tombstone
+      if (this.dao.hasPendingDeleteSync(daoId)) {
+        const paths = this.dao.getPendingDeletePathsSync(daoId)
+        let allCleaned = true
+        for (const p of paths) {
+          if (fs.existsSync(p)) {
+            const ok = await this.removeDirFn(p)
+            if (!ok) allCleaned = false
+          }
+        }
+        if (allCleaned) {
+          this.dao.clearPendingDeleteSync(daoId)
+        }
+      }
+      if (this.inFlightTasks.has(moduleId)) {
+        return
+      }
       const current = this.dao.getInstallStateSync(daoId)
       if (ready && current !== 'active') {
         this.dao.activateExclusiveModuleSync(daoId)
@@ -341,8 +362,8 @@ export class AvEnhanceSetupService {
         hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
       })
     }
-    syncOne('av_embed', Boolean(d.embedRuntimeReady && d.embedModelReady))
-    syncOne('av_video', Boolean(d.videoRuntimeReady && d.videoModelReady))
+    await syncOne('av_embed', Boolean(d.embedRuntimeReady && d.embedModelReady))
+    await syncOne('av_video', Boolean(d.videoRuntimeReady && d.videoModelReady))
   }
 
   /**
@@ -613,9 +634,10 @@ export class AvEnhanceSetupService {
       const estimatedTotalBytes = snapshot.runtime.size + totalModelBytes
       this.emitState(moduleId, { estimatedTotalBytes, totalBytes: estimatedTotalBytes })
 
-      // 先锁后扫：WAL 意图日志恢复 + 清理非当前快照的陈旧 staging
+      // 先锁后扫：WAL 意图日志恢复（模型目录 + 运行时目录）+ 清理非当前快照的陈旧 staging
       const intentsDir = path.join(wemmRootDir, '.intents')
       await this.reconcileIntentsFn(intentsDir)
+      await this.reconcileIntentsFn(path.join(this.userDataPath, 'wemm-runtimes', '.intents'))
       const stagingRoot = path.join(wemmRootDir, '.staging')
       const currentStagingName = `${moduleId}.${snapshot.model.digest16}`
       activeStagingDir = path.join(stagingRoot, currentStagingName)
@@ -703,9 +725,19 @@ export class AvEnhanceSetupService {
         if (!runtimeRes.success) {
           throw new Error(this.classifyDownloadError(runtimeRes))
         }
-        await this.extractArchive(zipDestPath, runtimeDir)
-        await this.writeRuntimeCheckpoint(runtimeDir, snapshot)
-        await fs.promises.unlink(zipDestPath).catch(() => {})
+        // 隔离解压至同盘临时目录后再原子切换，避免 cuda/vulkan 跨后端升级残留旧 DLL 污染目录
+        const runtimeIntentsDir = path.join(this.userDataPath, 'wemm-runtimes', '.intents')
+        const tmpRuntimeDir = `${runtimeDir}.tmp-${crypto.randomUUID().slice(0, 8)}`
+        try {
+          await this.extractArchive(zipDestPath, tmpRuntimeDir)
+          await this.writeRuntimeCheckpoint(tmpRuntimeDir, snapshot)
+          await this.atomicSwitchFn(tmpRuntimeDir, runtimeDir, runtimeIntentsDir)
+        } catch (extractErr) {
+          await fs.promises.rm(tmpRuntimeDir, { recursive: true, force: true }).catch(() => {})
+          throw extractErr
+        } finally {
+          await fs.promises.unlink(zipDestPath).catch(() => {})
+        }
       }
       reportProgress('downloading_runtime', runtimeWeight, snapshot.runtime.size)
       throwIfAborted()
@@ -1016,17 +1048,23 @@ export class AvEnhanceSetupService {
     })
   }
 
+  private resolveAppRegion(): 'cn' | 'intl' {
+    if (this.explicitAppRegion) return this.explicitAppRegion
+    return process.env.APP_REGION === 'intl' ? 'intl' : 'cn'
+  }
+
   private buildModelCandidateUrls(
     model: SetupReleaseSnapshot['model'],
     fileName: string
   ): string[] {
-    const hfBase = this.appRegion === 'cn' ? 'https://hf-mirror.com' : 'https://huggingface.co'
+    const region = this.resolveAppRegion()
+    const hfBase = region === 'cn' ? 'https://hf-mirror.com' : 'https://huggingface.co'
     const hfUrl = `${hfBase}/${model.hf.repo}/resolve/${model.hf.revision}/${fileName}`
     if (!model.modelscope) {
       return [hfUrl]
     }
     const msUrl = `https://modelscope.cn/models/${model.modelscope.repo}/resolve/${model.modelscope.revision}/${fileName}`
-    return this.appRegion === 'cn' ? [msUrl, hfUrl] : [hfUrl, msUrl]
+    return region === 'cn' ? [msUrl, hfUrl] : [hfUrl, msUrl]
   }
 
   private preflightDiskSpace(
