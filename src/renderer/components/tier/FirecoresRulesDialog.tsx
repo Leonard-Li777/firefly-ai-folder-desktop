@@ -1,29 +1,33 @@
-import React,{ useState,useEffect,useMemo } from 'react'
-import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from '../ui/dialog'
-import { Tabs,TabsContent,TabsList,TabsTrigger } from '../ui/tabs'
+import React, { useState, useEffect, useMemo } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { i18nScope } from '@app/languages'
 import { useI18nParagraph } from '../../hooks/useI18nParagraph'
 import {
-Check,
-Info,
-Flame as Firecores,
-ReceiptIndianRupee,Gift,
-FolderPlus,Copy,ArrowRight,Unlock,CheckCircle2,
-Trophy,Zap
+  Check,
+  Info,
+  Flame as Firecores,
+  ReceiptIndianRupee,
+  Gift,
+  FolderPlus,
+  Copy,
+  ArrowRight,
+  Unlock,
+  CheckCircle2,
+  Trophy,
+  Zap
 } from 'lucide-react'
-import { MaterialIcon,cn } from '../../lib/utils'
+import { MaterialIcon, cn } from '../../lib/utils'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
-import {
-API_ERROR_CODES
-} from '@firefly/shared'
+import { API_ERROR_CODES } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
 import { getFirecoreRules } from '../../constants/tier-rules'
-import { UserTier,TierConstants } from '@firefly/types'
+import { UserTier, TierConstants } from '@firefly/types'
 import { UpgradeAccountDialog } from './UpgradeAccountDialog'
 import { translateApiError } from '../../constants/api-error-i18n'
 import {
@@ -31,9 +35,9 @@ import {
   formatPromoRedeemSuccessMessage
 } from './campaign-benefit-toast'
 import {
-openMarketingPricingUrl,
-getInviteLink,
-extractInvitationCodeInput
+  openMarketingPricingUrl,
+  getInviteLink,
+  extractInvitationCodeInput
 } from '../../lib/marketing-link'
 
 import { ConsumptionDetailTab } from './FirecoresRulesDialog/ConsumptionDetailTab'
@@ -181,10 +185,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
 
     setIsRedeemingPromo(true)
     try {
-      const result = await (
-        (window.electronAPI as any)?.invitation?.redeemPromoCode?.(cleanCode) ??
-        (window.electronAPI as any)?.userTier?.redeemPromoCode?.(cleanCode)
-      )
+      const result = await ((window.electronAPI as any)?.invitation?.redeemPromoCode?.(cleanCode) ??
+        (window.electronAPI as any)?.userTier?.redeemPromoCode?.(cleanCode))
       if (result?.success) {
         await syncFromCloud().catch(() => {})
         toast.success(formatPromoRedeemSuccessMessage(result, t))
@@ -816,7 +818,9 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    {t('输入活动赠送的一次性福利码后，对应会员天数或萤火奖励将立即同步到您的账号。')}
+                    {t(
+                      '输入活动赠送的一次性福利码后，对应会员天数或萤火奖励将立即同步到您的账号。'
+                    )}
                   </p>
                 </div>
 
@@ -925,7 +929,11 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
 
                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg flex gap-3 text-xs text-blue-700 dark:text-blue-300">
                   <Info className="w-4 h-4 flex-shrink-0" />
-                  <p>{t('萤火消费遵循"先扣除、后使用"的原则。部分功能解锁后永久有效')}</p>
+                  <p>
+                    {t(
+                      '萤火消费遵循"先扣除、后使用"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。'
+                    )}
+                  </p>
                 </div>
               </div>
             </TabsContent>

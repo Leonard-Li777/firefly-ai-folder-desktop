@@ -480,7 +480,9 @@ export const WorkspaceConfigPanel: React.FC<WorkspaceConfigPanelProps> = ({
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-primary/5 border border-primary/20 text-xs text-muted-foreground mt-2">
             <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>
-              {t('免费版支持搜索每个视频前 60% 的画面（最长 5 分钟），升级 Pro 自动补齐剩余画面')}
+              {t(
+                '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片音画联合检索'
+              )}
             </span>
           </div>
         )}

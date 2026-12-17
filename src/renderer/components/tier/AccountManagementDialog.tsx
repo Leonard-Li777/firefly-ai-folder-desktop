@@ -261,7 +261,9 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
             'bg-gradient-to-br from-amber-500/[0.12] via-orange-500/[0.04] to-transparent border-amber-500/30',
           accentText: 'text-amber-600 dark:text-amber-400',
           features: [
-            t('视频全片深度分析（支持最长 3 小时整片检索，免费版限前 60% 且最长 5 分钟）'),
+            t(
+              '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）'
+            ),
             t('无限文件分析额度'),
             t('无限极速目录槽位'),
             t('无限私有目录槽位'),
@@ -284,6 +286,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
           features: [
             t('极速目录无限文件分析'),
             t('私有目录有限文件分析'),
+            t('支持最长 3 小时视频基础分析'),
             t('有限极速/私有/虚拟目录槽位'),
             t('有限导出'),
             t('收集萤火获取等同Pro的权益'),

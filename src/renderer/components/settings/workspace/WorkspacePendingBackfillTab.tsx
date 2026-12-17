@@ -139,9 +139,7 @@ interface VideoRowContext {
   currentFingerprint?: string
   currentCompletedSlices?: number
   currentProgressPct?: number
-  isPro: boolean
   busyAction: boolean
-  onOpenUpgradeDialog: () => void
   onPrioritizeVideo: (fileFingerprint: string) => void
   onClearVideo: (workspaceFileId: number) => void
 }
@@ -221,28 +219,13 @@ const VideoBackfillVirtualRow = memo(function VideoBackfillVirtualRow({
                         total: totalMins
                       })}
                 </span>
-                {!data.isPro && (
-                  <span className="text-amber-600/90 dark:text-amber-400/90 font-medium shrink-0">
-                    · {t('超出部分未建立索引无法检索')}
-                  </span>
-                )}
               </div>
             </div>
           </div>
 
-          {/* 单卡操作栏（绝无假优先按钮） */}
+          {/* 单卡操作栏 */}
           <div className="flex items-center gap-2 shrink-0">
-            {!data.isPro ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs shrink-0 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold"
-                onClick={data.onOpenUpgradeDialog}
-              >
-                {t('👑 解锁整片分析')}
-              </Button>
-            ) : !isCurrent ? (
+            {!isCurrent && (
               <Button
                 type="button"
                 size="sm"
@@ -252,7 +235,7 @@ const VideoBackfillVirtualRow = memo(function VideoBackfillVirtualRow({
               >
                 {t('优先补全此文件')}
               </Button>
-            ) : null}
+            )}
             {v.workspaceFileId != null && (
               <Button
                 type="button"
@@ -345,13 +328,12 @@ const EnvRecoveryVirtualRow = memo(function EnvRecoveryVirtualRow({
 
 /**
  * 目录设置 · 待补分析文件（方案 A 英雄卡片双栏工作台，Spec v2.1）
- * - 卡片 Tab 1：长视频深度分析（★ PRO 徽章、大字指标、盲区透视与转化闭环）
+ * - 卡片 Tab 1：长视频分段补全（全版本普惠中性展示）
  * - 卡片 Tab 2：其它文件待补全（能力恢复徽章、大字指标与受控彩色标签）
  */
 export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabProps> = ({
   workspace,
-  isActive = true,
-  onNavigateTab
+  isActive = true
 }) => {
   const videoBackfill = useAnalysisQueueStore(s => s.snapshot?.videoBackfill)
   const mainQueueRunning = useAnalysisQueueStore(s => s.snapshot?.running === true)
@@ -364,7 +346,6 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   const isPro = runtimeSnapshot?.isProTier ?? (storeTier ?? UserTier.FREE) !== UserTier.FREE
 
   const [videoItems, setVideoItems] = useState<WorkspacePendingBackfillVideoItem[]>([])
-  const [effectiveLimitSec, setEffectiveLimitSec] = useState<number>(300)
   const [envItems, setEnvItems] = useState<RecoverableFileItem[]>([])
   const [avSummary, setAvSummary] = useState<AvEnhanceTabSummary>({
     pendingVideoCount: 0,
@@ -401,7 +382,6 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
       ])
       if (videoRes?.success) {
         setVideoItems(videoRes.items || [])
-        setEffectiveLimitSec(videoRes.effectiveLimitSec || 300)
       }
       if (envRes?.success) {
         setEnvItems((envRes.items || []).filter(it => !it.isPendingVideo))
@@ -566,9 +546,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
       currentFingerprint: videoBackfill?.current?.fileFingerprint,
       currentCompletedSlices: videoBackfill?.current?.completedSlices,
       currentProgressPct: videoBackfill?.current?.progressPct,
-      isPro,
       busyAction,
-      onOpenUpgradeDialog: handleOpenUpgradeDialog,
       onPrioritizeVideo: fp => void handlePrioritizeVideo(fp),
       onClearVideo: handleClearSingleVideo
     }),
@@ -578,9 +556,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
       videoBackfill?.current?.fileFingerprint,
       videoBackfill?.current?.completedSlices,
       videoBackfill?.current?.progressPct,
-      isPro,
       busyAction,
-      handleOpenUpgradeDialog,
       handlePrioritizeVideo,
       handleClearSingleVideo
     ]
@@ -793,240 +769,189 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
           </TabsTrigger>
         </TabsList>
 
-          {/* 选项卡内容 1：长视频 */}
-          <TabsContent
-            value="videos"
-            forceMount
-            data-testid="pending-backfill-videos-tab"
-            className={cn(
-              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-              activeTab !== 'videos' && 'hidden'
-            )}
-          >
-            {hasVideos ? (
-              <div
-                className="flex-1 min-h-0 flex flex-col gap-3"
-                data-testid="pending-backfill-video-section"
-              >
-                {/* 视频操作控制栏 */}
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
-                  <div>
-                    <div className="text-xs font-semibold text-foreground">
-                      {t('待补全长视频清单')}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      {t('支持优先补全单部视频，或一键重试失败片段')}
-                    </p>
+        {/* 选项卡内容 1：长视频 */}
+        <TabsContent
+          value="videos"
+          forceMount
+          data-testid="pending-backfill-videos-tab"
+          className={cn(
+            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
+            activeTab !== 'videos' && 'hidden'
+          )}
+        >
+          {hasVideos ? (
+            <div
+              className="flex-1 min-h-0 flex flex-col gap-3"
+              data-testid="pending-backfill-video-section"
+            >
+              {/* 视频操作控制栏 */}
+              <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
+                <div>
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('待补全长视频清单')}
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {!isPro ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-semibold shadow-xs"
-                        onClick={handleOpenUpgradeDialog}
-                      >
-                        {t('👑 升级 Pro 立即补全')}
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={canStartBackfill ? 'default' : 'outline'}
-                        disabled={busyAction}
-                        onClick={() => void handleToggleBackfill()}
-                      >
-                        {canStartBackfill ? t('立即补全全部长视频') : t('暂停后台补全')}
-                      </Button>
-                    )}
-                    {isPro && totalFailedSlices > 0 && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={busyAction}
-                        onClick={() => void handleRetryAllFailed()}
-                      >
-                        {t('重试全部失败片段')} ({totalFailedSlices})
-                      </Button>
-                    )}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={busyAction}
-                      onClick={() => void handleClearAllItems()}
-                    >
-                      {t('清除待补列表')}
-                    </Button>
-                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {t('支持优先补全单部视频，或一键重试失败片段')}
+                  </p>
                 </div>
-
-                {/* 免费用户 Pro 权益升级横幅（对齐 UI 定稿 pending-backfill-redesign.html） */}
-                {!isPro && (
-                  <div
-                    data-testid="pending-backfill-free-upgrade-banner"
-                    className="shrink-0 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-orange-500/5 to-transparent p-4 flex items-center justify-between gap-3 flex-wrap"
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={canStartBackfill ? 'default' : 'outline'}
+                    disabled={busyAction}
+                    onClick={() => void handleToggleBackfill()}
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base shrink-0 font-bold shadow-xs">
-                        👑
-                      </div>
-                      <div className="text-xs leading-relaxed">
-                        <div className="font-bold text-amber-800 dark:text-amber-200 text-sm">
-                          {t('免费版已为您完成每个视频前 60%（最长 5 分钟）的画面分析与检索')}
-                        </div>
-                        <div className="text-muted-foreground mt-0.5">
-                          {useSecondsForRemaining
-                            ? t(
-                                '升级 Pro 可自动补齐剩余 {seconds} 秒画面（无需重头分析），支持整片任意画面秒级检索。',
-                                { seconds: remainingRoundedSec }
-                              )
-                            : t(
-                                '升级 Pro 可自动补齐剩余 {minutes} 分钟全量画面（无需重头分析），支持最长 3 小时整部视频任意画面找图。',
-                                { minutes: remainingMinutes }
-                              )}
-                        </div>
-                      </div>
-                    </div>
+                    {canStartBackfill ? t('立即补全全部长视频') : t('暂停后台补全')}
+                  </Button>
+                  {totalFailedSlices > 0 && (
                     <Button
                       type="button"
                       size="sm"
-                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-sm shrink-0"
-                      onClick={handleOpenUpgradeDialog}
-                    >
-                      {t('立即升级 Pro 解锁 →')}
-                    </Button>
-                  </div>
-                )}
-
-                {/* 视频待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
-                <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
-                  <VirtualList
-                    data-testid="pending-backfill-video-virtual-list"
-                    className="flex-1 min-h-0"
-                    defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                    rowCount={videoItems.length}
-                    rowHeight={VIDEO_ROW_HEIGHT}
-                    overscanCount={5}
-                    rowData={videoRowData}
-                    rowComponent={VideoBackfillVirtualRow}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div
-                data-testid="pending-backfill-video-empty"
-                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
-              >
-                <div className="text-xs font-semibold text-foreground">
-                  {t('当前目录暂无待续跑的长视频片段。')}
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('导入视频后，未完成全片分析的剩余画面会自动在此排队等待补齐。')}
-                </p>
-              </div>
-            )}
-          </TabsContent>
-
-          {/* 选项卡内容 2：其它待补全文件 */}
-          <TabsContent
-            value="env"
-            forceMount
-            data-testid="pending-backfill-env-tab"
-            className={cn(
-              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-              activeTab !== 'env' && 'hidden'
-            )}
-          >
-            {hasEnv ? (
-              <div
-                className="flex-1 min-h-0 flex flex-col gap-3"
-                data-testid="pending-backfill-env-section"
-              >
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-foreground">
-                      {t('其它待补全文件（能力恢复）')}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-                      {t('补齐图片文字识别、文档封面或语音转文字后，将自动重新整理标签与描述。')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap shrink-0">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
+                      variant="outline"
                       disabled={busyAction}
-                      onClick={() =>
-                        void handleRecoverEnvItems(envItems.map(i => i.workspaceFileId))
-                      }
+                      onClick={() => void handleRetryAllFailed()}
                     >
-                      {t('立即补全全部')}
+                      {t('重试全部失败片段')} ({totalFailedSlices})
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={busyAction}
-                      onClick={() => void handleClearAllItems()}
-                    >
-                      {t('清除待补列表')}
-                    </Button>
-                  </div>
-                </div>
-
-                {/* 其它文件待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
-                <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
-                  <VirtualList
-                    data-testid="pending-backfill-env-virtual-list"
-                    className="flex-1 min-h-0"
-                    defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                    rowCount={envItems.length}
-                    rowHeight={ENV_ROW_HEIGHT}
-                    overscanCount={5}
-                    rowData={envRowData}
-                    rowComponent={EnvRecoveryVirtualRow}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div
-                data-testid="pending-backfill-env-empty"
-                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
-              >
-                <div className="text-xs font-semibold text-foreground">
-                  {t('当前目录暂无其它环境恢复或缺失正文/OCR/转录的待补文件。')}
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {t(
-                    '若环境恢复（如补全模型、安装依赖组件）后发现缺口，会自动在此列出以便一键补齐。'
                   )}
-                </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={busyAction}
+                    onClick={() => void handleClearAllItems()}
+                  >
+                    {t('清除待补列表')}
+                  </Button>
+                </div>
               </div>
-            )}
-          </TabsContent>
-          {/* 选项卡内容 3：★ PRO 影音深度增强 */}
-          <TabsContent
-            value="av_enhance"
-            forceMount
-            data-testid="pending-backfill-av-enhance-tab"
-            className={cn(
-              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
-              activeTab !== 'av_enhance' && 'hidden'
-            )}
-          >
-            <AvEnhancePanel
-              workspace={workspace}
-              isActive={isActive}
-              isPro={isPro}
-              tierReady={tierReady}
-              onOpenUpgradeDialog={handleOpenUpgradeDialog}
-              onSummaryChange={setAvSummary}
-            />
-          </TabsContent>
-        </Tabs>
+
+              {/* 视频待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
+              <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
+                <VirtualList
+                  data-testid="pending-backfill-video-virtual-list"
+                  className="flex-1 min-h-0"
+                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                  rowCount={videoItems.length}
+                  rowHeight={VIDEO_ROW_HEIGHT}
+                  overscanCount={5}
+                  rowData={videoRowData}
+                  rowComponent={VideoBackfillVirtualRow}
+                />
+              </div>
+            </div>
+          ) : (
+            <div
+              data-testid="pending-backfill-video-empty"
+              className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
+            >
+              <div className="text-xs font-semibold text-foreground">
+                {t('当前目录暂无待续跑的长视频片段。')}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {t('导入视频后，未完成全片分析的剩余画面会自动在此排队等待补齐。')}
+              </p>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* 选项卡内容 2：其它待补全文件 */}
+        <TabsContent
+          value="env"
+          forceMount
+          data-testid="pending-backfill-env-tab"
+          className={cn(
+            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
+            activeTab !== 'env' && 'hidden'
+          )}
+        >
+          {hasEnv ? (
+            <div
+              className="flex-1 min-h-0 flex flex-col gap-3"
+              data-testid="pending-backfill-env-section"
+            >
+              <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-foreground">
+                    {t('其它待补全文件（能力恢复）')}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                    {t('补齐图片文字识别、文档封面或语音转文字后，将自动重新整理标签与描述。')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={busyAction}
+                    onClick={() => void handleRecoverEnvItems(envItems.map(i => i.workspaceFileId))}
+                  >
+                    {t('立即补全全部')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={busyAction}
+                    onClick={() => void handleClearAllItems()}
+                  >
+                    {t('清除待补列表')}
+                  </Button>
+                </div>
+              </div>
+
+              {/* 其它文件待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
+              <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
+                <VirtualList
+                  data-testid="pending-backfill-env-virtual-list"
+                  className="flex-1 min-h-0"
+                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                  rowCount={envItems.length}
+                  rowHeight={ENV_ROW_HEIGHT}
+                  overscanCount={5}
+                  rowData={envRowData}
+                  rowComponent={EnvRecoveryVirtualRow}
+                />
+              </div>
+            </div>
+          ) : (
+            <div
+              data-testid="pending-backfill-env-empty"
+              className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
+            >
+              <div className="text-xs font-semibold text-foreground">
+                {t('当前目录暂无其它环境恢复或缺失正文/OCR/转录的待补文件。')}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {t(
+                  '若环境恢复（如补全模型、安装依赖组件）后发现缺口，会自动在此列出以便一键补齐。'
+                )}
+              </p>
+            </div>
+          )}
+        </TabsContent>
+        {/* 选项卡内容 3：★ PRO 影音深度增强 */}
+        <TabsContent
+          value="av_enhance"
+          forceMount
+          data-testid="pending-backfill-av-enhance-tab"
+          className={cn(
+            'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
+            activeTab !== 'av_enhance' && 'hidden'
+          )}
+        >
+          <AvEnhancePanel
+            workspace={workspace}
+            isActive={isActive}
+            isPro={isPro}
+            tierReady={tierReady}
+            onOpenUpgradeDialog={handleOpenUpgradeDialog}
+            onSummaryChange={setAvSummary}
+          />
+        </TabsContent>
+      </Tabs>
 
       {/* 双区全空态（仅当用户未切至影音深度增强且无待补项时提供补充提示） */}
       {!loading && !hasVideos && !hasEnv && activeTab !== 'av_enhance' && (

@@ -97,7 +97,7 @@ describe('SLICE-08: TriStateFieldFeedback & 15 条法定大白话', () => {
     expect(onRestore).toHaveBeenCalledTimes(1)
   })
 
-  it('degraded：全部 9 种降级根因均渲染大白话且不含工程黑话', () => {
+  it('degraded：全部 8 种降级根因均渲染大白话且不含工程黑话', () => {
     const reasons: DegradationReasonCode[] = [
       'generative_ai_disabled',
       'gemma_unified_not_active',
@@ -106,7 +106,6 @@ describe('SLICE-08: TriStateFieldFeedback & 15 条法定大白话', () => {
       'global_plugin_error',
       'libreoffice_missing',
       'cpu_hardware_clamp',
-      'free_tier_video_limit',
       'ocr_disabled_cascade'
     ]
 
@@ -232,7 +231,7 @@ describe('SLICE-08: WorkspacePluginsTab 目录插件双分区与补丁提交', (
     expect(text).toContain('图片视频去打码')
     expect(text).toContain('图片视频去水印')
     expect(text).toContain('文件AI封面图')
-    expect(text).toContain('设计稿透视与深度解析器')
+    expect(text).toContain('专业设计资产扩展包')
     // 未绑定工作流时不得误提「当前工作流主题」
     expect(text).not.toContain('当前工作流主题')
     expect(text).not.toContain('本主题推荐')
@@ -828,9 +827,11 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
     // 1. 验证彻底删除了滑块旁的「解锁更长」
     expect(screen.queryByText('解锁更长')).toBeNull()
 
-    // 2. 验证彻底删除了黄色营销大横幅
+    // 2. 验证彻底删除了旧免费版前 60% / 最长 5 分钟体验标尺与黄色营销大横幅
     expect(screen.queryByText(/免费版每个视频分析精彩前 5 分钟/)).toBeNull()
+    expect(screen.queryByText(/智能比例体验 \(前 60% · 最长 5 分钟\)/)).toBeNull()
     expect(screen.queryByText('立即升级 Pro')).toBeNull()
+    expect(screen.getByText('全版本通用 · 最长 3 小时')).toBeTruthy()
 
     // 3. 验证删除了「当前你是免费用户，最终结算值为5分钟」提示
     expect(screen.queryByText(/最终结算值为5分钟/)).toBeNull()
