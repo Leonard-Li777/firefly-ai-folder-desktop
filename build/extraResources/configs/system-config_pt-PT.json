@@ -1,23 +1,20 @@
 {
   "nextVersion": {
-    "version": "4.1.0",
+    "version": "4.2.0",
     "releaseNotes": [
-      "[Otimização de desempenho] O desempenho de arranque e de IA foi novamente acelerado",
-      "[Atualização de agrupamento inteligente] Suporta a definição de dimensões de organização em linguagem natural, otimização de nomes de diretórios por IA num clique e classificação automática de novos ficheiros em categorias existentes.",
-      "[Etiquetas de linha temporal de vídeo] Novas etiquetas de linha temporal visual na pré-visualização de vídeo. Clique para ir diretamente ao segmento correspondente. A conclusão em segundo plano de vídeos longos está mais inteligente.",
-      "[Acelere pesquisas e tags] Clique em tags e pesquisas por palavras-chave para serem exibidas em segundos, com novo pinyin e destaque de tags e suporte para recuperação de conteúdo de videoclipe.",
-      "[Personalização independente de políticas de diretório] Permite configurar o foco de análise e as regras de nomenclatura por diretório de trabalho, com mais fluxos de trabalho predefinidos e anonimização de prompts.",
-      "[Transferências ultrarrápidas e atualizações a quente] Instalação, atualizações e melhorias do motor de plug-ins com transferências multithread aceleradas. A barra inferior mostra o progresso contínuo e suporta atualizações silenciosas do motor em segundo plano.",
-      "[Experiência de início de sessão e conta] Suporta experimentar antes de iniciar sessão, unificando pacotes de instalação nacionais e internacionais. A versão internacional suporta início de sessão rápido, verificação por e-mail e resgate de códigos de convite.",
-      "[Visualização de documentos e vídeos] Barra de ferramentas de leitura de voz residente com visualização de texto puro, corrige problema de troca de Markdown, otimiza vídeo local e fluência de visualização de coluna",
-      "[Precisão de reconhecimento aprimorada] Reduz significativamente a taxa de erro de julgamento de documentos longos e romances, atualiza a verificação dupla de conteúdo confidencial e corrige problemas com extensões de nomenclatura inteligentes e nomes duplicados",
-      "[Melhoria abrangente em vários idiomas] Adaptado à composição tipográfica árabe, sincronização de idioma em tempo real entre a área de trabalho e o mecanismo de IA local e calibração de rótulos e layouts de interface em 10 idiomas",
-      "[Reforço de segurança e estabilidade] Adicionada autoverificação de saída anormal e entrada de manutenção de dados, verificação reforçada de importação de plug-ins offline e suporte de distribuição em lojas multiplataforma.",
-      "[Estabilidade da interface e do mecanismo] Integre barras de atualização de mecanismo e prompt de status, otimize totalmente as descrições de erros e corrija problemas de inicialização do mecanismo de IA em sistemas Windows mais antigos."
+      "[Aprimoramento de áudio e vídeo recém-lançado] Adicionado novo modo de compreensão e aprimoramento aprofundado de áudio e vídeo, suporta troca rápida inferior e migração gratuita de diretórios de modelo, tornando a pesquisa de conteúdo de áudio e vídeo mais precisa",
+      "[Duração da análise de vídeo desbloqueada] Remova o limite de análise de vídeo de 300 segundos da versão gratuita, e vídeos longos também podem gerar rótulos de linha do tempo de tela e resumos de conteúdo em vários idiomas",
+      "[Suporte de material de design profissional] Adicionada identificação de material de design profissional e visualização de miniaturas extremamente rápida, suportando abertura separada e estratégias de organização personalizadas por diretório de trabalho",
+      "[Aceleração abrangente de inicialização e análise] Reconstrua o processo de inicialização a frio para realizar a abertura da interface principal em segundos e otimize a experiência de análise em lote de pastas grandes, carregamento de imagens grandes e análise de prioridade do diretório atual",
+      "[Atualização da experiência de organização e orientação] A página do modo de organização destaca \"Identity Blueprint\" e \"Smart Clustering\", salta automaticamente após a primeira análise e suporta a exportação de diretórios virtuais a qualquer momento.",
+      "[Otimização de login e resgate de benefícios] O login da versão da China Continental foi atualizado para um guia claro de três etapas e o código QR da conta oficial foi ampliado, e uma nova entrada para resgate de códigos de desconto e códigos de convite foi adicionada.",
+      "[Adaptação de configuração inteligente e anti-interrupção] Adapta e analisa automaticamente o consumo de tempo com base no desempenho do computador, fornece avisos vernáculos quando dispositivos de baixo custo funcionam lentamente e reverte de forma automática e segura se a placa gráfica acelerar de forma anormal",
+      "[Reforço preciso de nomenclatura e tags] Padronize de forma abrangente extensões de nomenclatura inteligentes para evitar duplicação e cobertura acidental e otimize a limpeza de tags em chinês e inglês, classificação hierárquica e identificação de localização de fotos.",
+      "[Atualização estável e melhoria em vários idiomas] A atualização de instalação adiciona uma fonte de download alternativa e verificação de integridade e oferece suporte à distribuição da Microsoft App Store, corrige alarmes falsos de hibernação e status e calibra traduções de 10 idiomas"
     ],
     "forceUpdate": false
   },
-  "lastUpdated": "2026-11-01T08:00:00.000Z",
+  "lastUpdated": "2026-12-17T08:00:00.000Z",
   "latestNews": [
     {
       "text": "V4 Lançamento importante, pesquisa de vídeo e áudio de IA, síntese de fala, mecanismo de IA mais forte, etc."
