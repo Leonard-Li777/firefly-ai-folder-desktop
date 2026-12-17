@@ -59,11 +59,19 @@ export function createDefaultEngineAdapter(): AvEnhanceSetupEngineAdapter {
     isBinaryAvailable: () => getEngineBridgeServiceLazy().getSnapshot().available,
     ensureManagedTokenHost: options => getEngineBridgeServiceLazy().ensureManagedTokenHost(options),
     fetchWemmProfile: async () => {
-      const res = await getEngineBridgeServiceLazy().fetchWemmProfile()
+      const eb = getEngineBridgeServiceLazy()
+      const res = await eb.fetchWemmProfile()
+      const data = res.data as WemmEngineProfileSnapshot | undefined
       return {
         ok: res.ok,
         status: res.status,
-        data: res.data as WemmEngineProfileSnapshot | undefined
+        data:
+          res.ok && data
+            ? {
+                ...data,
+                engineVersion: data.engineVersion ?? eb.getSnapshot().version ?? undefined
+              }
+            : data
       }
     },
     requestStopWeMMFocus: async () => {

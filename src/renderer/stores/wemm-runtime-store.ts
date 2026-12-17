@@ -102,13 +102,24 @@ export const useWemmRuntimeStore = create<WemmRuntimeStoreState>((set, get) => (
 
   consumeSlotError: slotId => {
     const prev = get()
-    const slotSeq =
+    const observedSeq = prev.errorObservedBySlot[slotId]?.errorSeq ?? 0
+    const payloadSeq =
       prev.payload?.slot === slotId && typeof prev.payload.errorSeq === 'number'
         ? prev.payload.errorSeq
         : 0
-    if (slotSeq > prev.lastConsumedErrorSeq) {
-      set({ lastConsumedErrorSeq: slotSeq })
+    const slotSeq = Math.max(observedSeq, payloadSeq)
+    const hasObserved = Object.prototype.hasOwnProperty.call(prev.errorObservedBySlot, slotId)
+    if (slotSeq <= prev.lastConsumedErrorSeq && !hasObserved) return
+    const nextObserved = hasObserved
+      ? { ...prev.errorObservedBySlot }
+      : prev.errorObservedBySlot
+    if (hasObserved) {
+      delete nextObserved[slotId]
     }
+    set({
+      lastConsumedErrorSeq: Math.max(prev.lastConsumedErrorSeq, slotSeq),
+      errorObservedBySlot: nextObserved
+    })
   },
 
   bumpVisibilityTick: (nowMs = Date.now()) => {

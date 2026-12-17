@@ -223,6 +223,39 @@ describe('selectActiveFooterSlot & useWemmRuntimeStore (Ticket 06)', () => {
     expect(useWemmRuntimeStore.getState().payload?.phase).toBe('swapping')
   })
 
+  it('payload 已切回 llm/idle 时调用 consumeSlotError 仍可基于 errorObservedBySlot 推进 lastConsumedErrorSeq 并清除观测记录', () => {
+    const store = useWemmRuntimeStore.getState()
+    store.applyPayload(
+      makePayload({
+        projectionRevision: 10,
+        engineBootId: 'boot-1',
+        slot: 'wemm_embed',
+        phase: 'error',
+        errorCode: 'WEMM_START_FAILED',
+        errorSeq: 7
+      }),
+      1_000
+    )
+    // payload 切回 llm/idle，不清除 wemm_embed 的错误观测记录
+    store.applyPayload(
+      makePayload({
+        projectionRevision: 11,
+        engineBootId: 'boot-1',
+        slot: 'llm',
+        phase: 'idle'
+      }),
+      2_000
+    )
+    expect(useWemmRuntimeStore.getState().errorObservedBySlot.wemm_embed?.errorSeq).toBe(7)
+    expect(useWemmRuntimeStore.getState().lastConsumedErrorSeq).toBe(0)
+
+    store.consumeSlotError('wemm_embed')
+
+    const after = useWemmRuntimeStore.getState()
+    expect(after.lastConsumedErrorSeq).toBe(7)
+    expect(after.errorObservedBySlot.wemm_embed).toBeUndefined()
+  })
+
   it('静态文案守卫：useAvEnhanceSetup 行数 < 80、AvEnhancePanel < 1000 且无 installPlugin 残留、14 个禁用术语出现次数为 0、Footer 100% 静态 t() 字面量', () => {
     const rendererRoot = path.resolve(__dirname, '../..')
     const hookPath = path.join(rendererRoot, 'hooks', 'useAvEnhanceSetup.ts')

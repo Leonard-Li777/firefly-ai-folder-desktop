@@ -214,7 +214,7 @@ export class AvEnhanceSetupService {
         progress: 0,
         downloadedBytes: 0,
         totalBytes: 0,
-        estimatedTotalBytes: moduleId === 'av_embed' ? 1_625_513_024 : 5_347_233_792,
+        estimatedTotalBytes: moduleId === 'av_embed' ? 1_625_513_024 : 5_322_645_088,
         installState: this.dao.getInstallStateSync(toDaoModuleId(moduleId)),
         hasPendingDelete: this.dao.hasPendingDeleteSync(toDaoModuleId(moduleId)),
         updatedAtMs: this.now()
@@ -328,13 +328,7 @@ export class AvEnhanceSetupService {
       return
     }
     const d = profileRes.data
-    const syncOne = async (moduleId: AvEnhanceModuleId, ready: boolean) => {
-      // 若用户已在启动瞬间发起安装或卸载，严禁对账逻辑覆盖在途任务状态
-      if (this.inFlightTasks.has(moduleId)) {
-        return
-      }
-      const daoId = toDaoModuleId(moduleId)
-      // 顺带清扫上次重启前因 Windows DLL 占用残留的 pending_delete Tombstone
+
       if (this.dao.hasPendingDeleteSync(daoId)) {
         const paths = this.dao.getPendingDeletePathsSync(daoId)
         let allCleaned = true
@@ -349,12 +343,11 @@ export class AvEnhanceSetupService {
         }
       }
       if (this.inFlightTasks.has(moduleId)) {
-        return
-      }
+
       const current = this.dao.getInstallStateSync(daoId)
       if (ready && current !== 'active') {
         this.dao.activateExclusiveModuleSync(daoId)
-      } else if (!ready && current === 'active') {
+      } else if (!ready && (current === 'active' || current === 'downloading')) {
         this.dao.updateInstallStateSync(daoId, 'not_installed')
       }
       this.emitState(moduleId, {
@@ -362,8 +355,7 @@ export class AvEnhanceSetupService {
         hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
       })
     }
-    await syncOne('av_embed', Boolean(d.embedRuntimeReady && d.embedModelReady))
-    await syncOne('av_video', Boolean(d.videoRuntimeReady && d.videoModelReady))
+
   }
 
   /**
@@ -407,8 +399,25 @@ export class AvEnhanceSetupService {
     // 轮询等待 focusState === 'free'（上限 10s）
     const deadline = this.now() + this.uninstallFreeWaitTimeoutMs
     let isFree = false
+    let retriedAuth = false
     while (this.now() <= deadline) {
       const profile = await this.engine.fetchWemmProfile()
+      if (profile.status === 401 && !retriedAuth) {
+        retriedAuth = true
+        const retryHost = await this.engine.ensureManagedTokenHost({
+          explicit: true,
+          forceTakeover: true
+        })
+        if (!retryHost.ok) {
+          const errCode: AvEnhanceSetupErrorCode =
+            retryHost.code === 'busy_processing' ? 'ERR_ENGINE_BUSY' : 'ERR_ENGINE_START_FAILED'
+          return this.failResult(moduleId, errCode)
+        }
+        if (this.engine.requestStopWeMMFocus) {
+          await this.engine.requestStopWeMMFocus().catch(() => false)
+        }
+        continue
+      }
       if (profile.ok && (!profile.data?.focusState || profile.data.focusState === 'free')) {
         isFree = true
         break
@@ -440,12 +449,20 @@ export class AvEnhanceSetupService {
       }
 
       // Engine 删除模型并释放锁后，重新持锁清理运行时目录与 DAO 状态
+      const runtimeDir = this.getRuntimeDir(moduleId)
       lockHandle = await this.lockManager.acquire('download')
       if (!lockHandle) {
-        return this.failResult(moduleId, 'ERR_LOCK_HELD')
+        // 磁盘模型已物理删除：先置 not_installed 并登记未清理的 runtimeDir，防 DB 仍显示 active 的状态分裂
+        this.dao.updateInstallStateSync(daoId, 'not_installed')
+        if (fs.existsSync(runtimeDir)) {
+          this.dao.markPendingDeleteSync(daoId, runtimeDir)
+        }
+        return this.failResult(moduleId, 'ERR_LOCK_HELD', {
+          installState: 'not_installed',
+          hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
+        })
       }
 
-      const runtimeDir = this.getRuntimeDir(moduleId)
       let lockedByOs = false
       if (fs.existsSync(runtimeDir)) {
         const deleted = await this.removeDirFn(runtimeDir)
@@ -651,12 +668,11 @@ export class AvEnhanceSetupService {
       )
       const remainingModelBytes = Math.max(0, totalModelBytes - verifiedStagingBytes)
       const targetModelDir = path.join(wemmRootDir, moduleId)
-      const existingModelBytes = fs.existsSync(targetModelDir) ? totalModelBytes : 0
       const runtimeDir = this.getRuntimeDir(moduleId)
       const runtimeNeedBytes = Math.ceil(
         (snapshot.runtime.size + snapshot.runtime.unpackedSize) * 1.1
       )
-      const modelNeedBytes = Math.ceil((remainingModelBytes + existingModelBytes) * 1.1)
+      const modelNeedBytes = Math.ceil(remainingModelBytes * 1.1)
 
       const spaceErr = this.preflightDiskSpace(
         runtimeDir,
@@ -781,25 +797,50 @@ export class AvEnhanceSetupService {
           if (!validateModelDownloadUrl(url)) {
             throw new Error('ERR_RELEASE_INVALID')
           }
-          const dlRes = await this.downloadChunked({
-            taskId: `wemm-model-${moduleId}-${fileEntry.name}`,
-            urls: [url],
-            destPath: destFilePath,
-            expectedBytes: fileEntry.size,
-            expectedSha256: fileEntry.sha256,
-            blockSize: WEMM_MODEL_DOWNLOAD_BLOCK_SIZE,
-            maxRedirects: WEMM_MAX_REDIRECTS,
-            httpsOnly: true,
-            signal: ac.signal,
-            onProgress: p => {
-              const curBytes = completedModelBytes + p.receivedBytes
-              reportProgress(
-                'downloading_model',
-                runtimeWeight + (curBytes / Math.max(1, totalModelBytes)) * modelWeight,
-                snapshot.runtime.size + curBytes
-              )
+          let dlRes: VerifiedDownloadResult
+          try {
+            dlRes = await this.downloadChunked({
+              taskId: `wemm-model-${moduleId}-${fileEntry.name}`,
+              urls: [url],
+              destPath: destFilePath,
+              expectedBytes: fileEntry.size,
+              expectedSha256: fileEntry.sha256,
+              blockSize: WEMM_MODEL_DOWNLOAD_BLOCK_SIZE,
+              maxRedirects: WEMM_MAX_REDIRECTS,
+              httpsOnly: true,
+              signal: ac.signal,
+              onProgress: p => {
+                const curBytes = completedModelBytes + p.receivedBytes
+                reportProgress(
+                  'downloading_model',
+                  runtimeWeight + (curBytes / Math.max(1, totalModelBytes)) * modelWeight,
+                  snapshot.runtime.size + curBytes
+                )
+              }
+            })
+          } catch (err: any) {
+            throwIfAborted()
+            const normalized = this.normalizeErrorCode(err)
+            const errMsg = err instanceof Error ? err.message : String(err ?? '')
+            const rawErrorCode = typeof err?.errorCode === 'string' ? err.errorCode : ''
+            if (
+              normalized === 'ERR_CANCELLED' ||
+              normalized === 'ERR_LOCK_LOST' ||
+              normalized === 'ERR_PROXY_AUTH_REQUIRED' ||
+              rawErrorCode === 'HTTP_407' ||
+              errMsg.includes('407')
+            ) {
+              throw normalized === 'ERR_CANCELLED' || normalized === 'ERR_LOCK_LOST'
+                ? new Error(normalized)
+                : new Error('ERR_PROXY_AUTH_REQUIRED')
             }
-          })
+            lastErrCode = normalized
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[AvEnhanceSetup] 模型源下载抛出异常 (${lastErrCode})，尝试切换下一个候选源 (${fileEntry.name}): ${errMsg}`
+            )
+            continue
+          }
           throwIfAborted()
 
           if (dlRes.success) {

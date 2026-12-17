@@ -72,7 +72,7 @@ export const WEMM_MEDIA_ENHANCE_SLOT_SPECS: readonly WeMMMediaEnhanceSlotSpec[] 
     quantization: 'Q4_K_M',
     version: '1.0.0',
     catalogVersion: 1,
-    totalBytes: 5_347_233_792
+    totalBytes: 5_322_645_088
   }
 ])
 

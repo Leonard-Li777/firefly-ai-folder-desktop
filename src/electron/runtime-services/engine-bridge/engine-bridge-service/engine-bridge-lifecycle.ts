@@ -24,6 +24,7 @@ import {
 } from '../../system/engine-hot-update-service'
 import {
   TIER2_ENGINE_PORT,
+  ENGINE_STATUS_PATH,
   ENGINE_OPEN_UI_PATH,
   ENGINE_SHUTDOWN_PATH,
   ENGINE_MODELS_PATH,
@@ -85,6 +86,12 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
   protected intentStopEpoch = 0
   /** 最近一次主动停机意图写入时间戳（ms，配合 60s 上限兜底） */
   protected intentStopAt = 0
+  /** 在途的外部无令牌宿主接管单飞 Promise（并发调用复用同一个在途接管流程） */
+  protected ensureManagedTokenHostPromise: Promise<{
+    ok: boolean
+    code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
+    error?: string
+  }> | null = null
 
   protected abstract markIntentionalStop(epoch?: number): void
   protected abstract scheduleCrashHeal(
@@ -786,6 +793,28 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
     error?: string
   }> {
+    if (this.ensureManagedTokenHostPromise) {
+      return this.ensureManagedTokenHostPromise
+    }
+    const task = this.doEnsureManagedTokenHost(options).finally(() => {
+      if (this.ensureManagedTokenHostPromise === task) {
+        this.ensureManagedTokenHostPromise = null
+      }
+    })
+    this.ensureManagedTokenHostPromise = task
+    return task
+  }
+
+  protected async doEnsureManagedTokenHost(options: {
+    explicit: boolean
+    forceTakeover?: boolean
+    offlinePollTimeoutMs?: number
+    offlinePollIntervalMs?: number
+  }): Promise<{
+    ok: boolean
+    code?: 'busy_processing' | 'takeover_timeout' | 'start_failed' | 'unmanaged_skipped'
+    error?: string
+  }> {
     const isManagedProcessAlive = this.process !== null && !this.process.killed
     if (isManagedProcessAlive && !options.forceTakeover) {
       const alive = await this.healthCheck({ recordFailure: false })
@@ -832,9 +861,10 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       }
     }
 
+    const targetPort = this.activePort
     logger.info(
       LogCategory.SYSTEM,
-      '[EngineBridge] 显式操作触发外部无令牌宿主空闲接管：发送优雅关闭并轮询确认离线'
+      `[EngineBridge] 显式操作触发外部无令牌宿主空闲接管：发送优雅关闭 (port=${targetPort}) 并轮询确认离线`
     )
     await this.shutdown()
 
@@ -844,8 +874,17 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     let offlineConfirmed = false
 
     while (Date.now() <= deadline) {
-      const probe = await this.healthCheck({ recordFailure: false })
-      if (!probe) {
+      let reachable = false
+      try {
+        const res = await fetch(`http://127.0.0.1:${targetPort}${ENGINE_STATUS_PATH}`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(Math.min(STATUS_TIMEOUT_MS, 1000))
+        })
+        reachable = res.ok
+      } catch {
+        reachable = false
+      }
+      if (!reachable) {
         offlineConfirmed = true
         break
       }
@@ -855,7 +894,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
     if (!offlineConfirmed) {
       logger.warn(
         LogCategory.SYSTEM,
-        '[EngineBridge] 外部宿主在优雅关闭超时窗口内未离线，取消重启以防强杀外部进程'
+        `[EngineBridge] 外部宿主在优雅关闭超时窗口内未离线 (port=${targetPort})，取消重启以防强杀外部进程`
       )
       return {
         ok: false,
@@ -864,6 +903,7 @@ export abstract class EngineBridgeLifecycleMixin extends EngineBridgeStreamMixin
       }
     }
 
+    this.activePort = TIER2_ENGINE_PORT
     const started = await this.start()
     return started
       ? { ok: true }

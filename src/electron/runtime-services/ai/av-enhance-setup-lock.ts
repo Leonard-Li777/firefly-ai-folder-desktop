@@ -472,16 +472,37 @@ export class WemmModelsLockManager {
       heartbeatAtMs: nextTs
     }
     const tmpPath = `${this.lockPath}.hb-${crypto.randomUUID()}`
+    const transientRetryDelaysMs = [50, 100, 200]
     try {
       await fs.promises.writeFile(tmpPath, JSON.stringify(updated, null, 2), 'utf8')
-      // rename 前再次校验所有权，防止覆盖并发新锁
-      if (!(await this.verifyOwnership(handle))) {
-        await fs.promises.unlink(tmpPath).catch(() => {})
-        return false
+      for (let attempt = 0; attempt <= transientRetryDelaysMs.length; attempt++) {
+        if (this.now() - handle.lastHeartbeatAtMs > this.staleTimeoutMs) {
+          await fs.promises.unlink(tmpPath).catch(() => {})
+          handle.lost = true
+          return false
+        }
+        // rename 前再次校验所有权，防止覆盖并发新锁
+        if (!(await this.verifyOwnership(handle))) {
+          await fs.promises.unlink(tmpPath).catch(() => {})
+          return false
+        }
+        try {
+          await fs.promises.rename(tmpPath, this.lockPath)
+          handle.lastHeartbeatAtMs = nextTs
+          return true
+        } catch (err: any) {
+          const code = err?.code
+          const isTransientLock = code === 'EPERM' || code === 'EBUSY' || code === 'EACCES'
+          if (isTransientLock && attempt < transientRetryDelaysMs.length) {
+            await new Promise<void>(resolve => setTimeout(resolve, transientRetryDelaysMs[attempt]))
+            continue
+          }
+          throw err
+        }
       }
-      await fs.promises.rename(tmpPath, this.lockPath)
-      handle.lastHeartbeatAtMs = nextTs
-      return true
+      await fs.promises.unlink(tmpPath).catch(() => {})
+      handle.lost = true
+      return false
     } catch {
       await fs.promises.unlink(tmpPath).catch(() => {})
       handle.lost = true
@@ -490,13 +511,20 @@ export class WemmModelsLockManager {
   }
 
   public startHeartbeat(handle: WemmLockHandle, onLost: () => void): () => void {
+    let renewing = false
     const timer = setInterval(() => {
-      void this.renewHeartbeat(handle).then(ok => {
-        if (!ok) {
-          clearInterval(timer)
-          onLost()
-        }
-      })
+      if (renewing) return
+      renewing = true
+      void this.renewHeartbeat(handle)
+        .then(ok => {
+          if (!ok) {
+            clearInterval(timer)
+            onLost()
+          }
+        })
+        .finally(() => {
+          renewing = false
+        })
     }, this.heartbeatIntervalMs)
     if (typeof (timer as NodeJS.Timeout).unref === 'function') {
       ;(timer as NodeJS.Timeout).unref()

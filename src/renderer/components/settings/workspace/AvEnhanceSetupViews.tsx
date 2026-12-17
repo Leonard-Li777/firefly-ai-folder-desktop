@@ -93,6 +93,7 @@ export function AvEnhanceNotInstalledView({
   freeDiskBytes,
   hasInsufficientDiskSpace,
   loadingConfig,
+  setupActionBusy = false,
   avHardwareSummary,
   resolveSetupErrorHint,
   onInstallAllRequired
@@ -104,6 +105,7 @@ export function AvEnhanceNotInstalledView({
   freeDiskBytes: number | null
   hasInsufficientDiskSpace: boolean
   loadingConfig: boolean
+  setupActionBusy?: boolean
   avHardwareSummary: AvEnhanceHardwareSummary | null
   resolveSetupErrorHint: (code: AvEnhanceSetupErrorCode | undefined) => string
   onInstallAllRequired: () => void
@@ -206,7 +208,7 @@ export function AvEnhanceNotInstalledView({
             type="button"
             size="sm"
             data-testid="av-enhance-download-btn"
-            disabled={hasInsufficientDiskSpace || loadingConfig}
+            disabled={hasInsufficientDiskSpace || loadingConfig || setupActionBusy}
             onClick={onInstallAllRequired}
           >
             <Download className="h-3.5 w-3.5 mr-1.5" />
@@ -223,12 +225,14 @@ export function AvEnhanceNotInstalledView({
 
 export function AvEnhanceDownloadingView({
   downloadPaused,
+  setupActionBusy = false,
   requiredModulesStatus,
   onResume,
   onPause,
   onCancel
 }: {
   downloadPaused: boolean
+  setupActionBusy?: boolean
   requiredModulesStatus: AvEnhanceRequiredModuleStatus[]
   onResume: () => void
   onPause: () => void
@@ -250,6 +254,7 @@ export function AvEnhanceDownloadingView({
                 type="button"
                 size="sm"
                 data-testid="av-enhance-resume-download-btn"
+                disabled={setupActionBusy}
                 onClick={onResume}
               >
                 <Play className="h-3.5 w-3.5 mr-1" />
@@ -261,6 +266,7 @@ export function AvEnhanceDownloadingView({
                 size="sm"
                 variant="outline"
                 data-testid="av-enhance-pause-download-btn"
+                disabled={setupActionBusy}
                 onClick={onPause}
               >
                 <Pause className="h-3.5 w-3.5 mr-1" />
@@ -272,6 +278,7 @@ export function AvEnhanceDownloadingView({
               size="sm"
               variant="ghost"
               data-testid="av-enhance-cancel-download-btn"
+              disabled={setupActionBusy}
               onClick={onCancel}
             >
               <X className="h-3.5 w-3.5 mr-1" />

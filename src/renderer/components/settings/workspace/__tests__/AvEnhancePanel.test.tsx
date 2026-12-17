@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import type { AvEnhanceItem, ResolvedWeMMConfig, WeMMStageErrorCode } from '@firefly/types'
 import {
   AvEnhancePanel,
@@ -549,18 +549,20 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
     })
 
     fireEvent.click(screen.getByTestId('av-enhance-pause-download-btn'))
-    setupListener?.({
-      moduleId: 'av_embed',
-      phase: 'error',
-      progress: 35,
-      downloadedBytes: 0,
-      totalBytes: 100,
-      estimatedTotalBytes: 100,
-      errorCode: 'ERR_CANCELLED',
-      installState: 'not_installed',
-      updatedAtMs: Date.now()
+    await act(async () => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'error',
+        progress: 35,
+        downloadedBytes: 0,
+        totalBytes: 100,
+        estimatedTotalBytes: 100,
+        errorCode: 'ERR_CANCELLED',
+        installState: 'not_installed',
+        updatedAtMs: Date.now()
+      })
+      resolveInstall({ ok: false, moduleId: 'av_embed', errorCode: 'ERR_CANCELLED' })
     })
-    resolveInstall({ ok: false, moduleId: 'av_embed', errorCode: 'ERR_CANCELLED' })
 
     await waitFor(() => {
       expect(screen.getByTestId('av-enhance-downloading')).toBeTruthy()

@@ -32,7 +32,7 @@ export function useAvEnhanceSetup(enabled = true) {
             res.states as Record<string, AvEnhanceModuleSetupState>
           )) {
             const cur = prev[k as AvEnhanceModuleId]
-            if (s && (!cur || s.updatedAtMs >= cur.updatedAtMs)) next[k as AvEnhanceModuleId] = s
+            if (s && (!cur || s.updatedAtMs > cur.updatedAtMs)) next[k as AvEnhanceModuleId] = s
           }
           return next
         })
