@@ -346,7 +346,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       model: {
         runtimeUrl: `${assetBaseUrl}wasm/model/occt-import-js.js`,
         wasmUrl: `${assetBaseUrl}wasm/model/occt-import-js.wasm`,
-        workerUrl: `${assetBaseUrl}wasm/model/occt-worker.js`
+        workerUrl: `${assetBaseUrl}wasm/model/occt-worker.js`,
+        dracoDecoderPath: `${assetBaseUrl}wasm/model/draco/`
       },
       data: {
         sqlWasmUrl: `${assetBaseUrl}wasm/data/sql-wasm.wasm`
