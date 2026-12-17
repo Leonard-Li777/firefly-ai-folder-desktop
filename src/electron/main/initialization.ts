@@ -261,10 +261,10 @@ export function ensureLlamaIndexServiceBound(
         void (async () => {
           try {
             await waitForQueueReady(15_000)
-            if (isQuittingForRegionSwitch() || rebuildInFlightCount > 0) {
+            if (isQuittingForRegionSwitch() || rebuildInFlightCount > 0 || laneBNeedsRecovery) {
               logger.info(
                 LogCategory.MAIN,
-                '[initialization] 等待队列就绪期间处于切区退出或数据库重建中，跳过拉起'
+                '[initialization] 等待队列就绪期间处于切区退出、数据库重建或待恢复态，跳过拉起'
               )
               return
             }
@@ -700,6 +700,7 @@ let rebuildInFlightCount = 0
 let laneAInFlight = false
 let laneBInFlight = false
 let laneBInterruptedByRebuild = false
+let laneBNeedsRecovery = false
 let aiSkillApiHooksRegistered = false
 let tierReadySignal: SignalHandle | null = null
 let queueReadySignal: SignalHandle | null = null
@@ -816,11 +817,19 @@ export function resetLocalStackCancelFlag(rebuildSucceeded = true): boolean {
   }
   const interrupted = laneBInterruptedByRebuild
   laneBInterruptedByRebuild = false
-  if (interrupted && !rebuildSucceeded && backgroundWarmupState === 'running') {
-    backgroundWarmupState = 'aborted'
-    backgroundWarmupPromise = null
+  if (!rebuildSucceeded) {
+    if (interrupted) {
+      laneBNeedsRecovery = true
+      if (backgroundWarmupState === 'running') {
+        backgroundWarmupState = 'aborted'
+        backgroundWarmupPromise = null
+      }
+    }
+    return interrupted
   }
-  return interrupted
+  const shouldResume = interrupted || laneBNeedsRecovery
+  laneBNeedsRecovery = false
+  return shouldResume
 }
 
 /** 单测专用状态复位：推进 epoch 前先 settle 全部未决句柄，防止旧用例异步微任务串台或永挂 */
@@ -837,6 +846,7 @@ export function resetInitializationStateForTest(): void {
   laneAInFlight = false
   laneBInFlight = false
   laneBInterruptedByRebuild = false
+  laneBNeedsRecovery = false
   aiSkillApiHooksRegistered = false
   tierReadySignal = null
   queueReadySignal = null
@@ -876,11 +886,13 @@ async function runLaneA(epoch: number): Promise<void> {
     if (shouldAbort()) return
     try {
       const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
+      if (shouldAbort()) return
       if (epoch === warmupEpoch) {
         mark('license:online')
       }
       if (licenseResult.status === LicenseStatus.AUTHORIZED) {
         await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
+        if (shouldAbort()) return
         void initializeLlamaServer().catch(err => {
           logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
         })
@@ -968,6 +980,8 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
 
   laneBInFlight = true
   laneBInterruptedByRebuild = false
+  let engineStartedByRun = false
+  let omniStartedByRun = false
   try {
     // 1. FFmpeg 服务初始化
     if (shouldStop()) return
@@ -1020,6 +1034,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
               `[EngineBridge] 启动阶段自适应拉起 Tier 2 引擎模型，目标意图: ${targetMode}`
             )
             const res = await engineBridgeService.ensureMode(targetMode)
+            engineStartedByRun = true
             // 返回后二次核对 AI_SERVICE_MODE 与切区退出态，若窗口内已切禁用/云端或切区退出则补调 shutdown()
             const modeAfterLaunch =
               ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
@@ -1028,6 +1043,7 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
                 LogCategory.MAIN,
                 `[EngineBridge] 拉起返回后检测到模式已切为 ${modeAfterLaunch} 或正在切区退出，补调 shutdown()`
               )
+              engineStartedByRun = false
               await engineBridgeService.shutdown().catch(shutdownErr => {
                 logger.warn(LogCategory.MAIN, '[EngineBridge] 补调 shutdown 失败:', shutdownErr)
               })
@@ -1146,12 +1162,14 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
     try {
       const { omniService: omniRuntime } = await import('../runtime-services/system/omni-service')
       await omniRuntime.start()
+      omniStartedByRun = true
       if (epoch === warmupEpoch) {
         mark('omni:ready')
       }
       // 切区退出二次检查：若 start() 返回时已进入切区退出则立即 stop() 防僵尸子进程
       if (isQuittingForRegionSwitch()) {
         markWarmupAborted(epoch)
+        omniStartedByRun = false
         await omniRuntime.stop().catch(() => {})
         return
       }
@@ -1403,6 +1421,20 @@ async function runLaneB(epoch: number, myLaneBEpoch: number): Promise<void> {
       registerServiceHealthChecks()
     }
   } finally {
+    if (isQuittingForRegionSwitch()) {
+      if (engineStartedByRun) {
+        engineStartedByRun = false
+        await import('../runtime-services/engine-bridge')
+          .then(({ engineBridgeService }) => engineBridgeService.shutdown())
+          .catch(() => {})
+      }
+      if (omniStartedByRun) {
+        omniStartedByRun = false
+        await import('../runtime-services/system/omni-service')
+          .then(({ omniService: omniRuntime }) => omniRuntime.stop())
+          .catch(() => {})
+      }
+    }
     if (epoch === warmupEpoch && myLaneBEpoch === laneBEpoch) {
       laneBInFlight = false
     }
@@ -1604,6 +1636,7 @@ export async function initializeFullServices(): Promise<void> {
       backgroundWarmupPromise = null
       laneAInFlight = false
       laneBInFlight = false
+      laneBNeedsRecovery = false
       laneAFailedSteps = []
       laneBFailedSteps = []
       backgroundWarmupState = 'running'

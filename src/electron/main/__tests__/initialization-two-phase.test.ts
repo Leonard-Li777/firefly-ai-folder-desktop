@@ -924,4 +924,73 @@ describe('initializeFullServices 两阶段解耦与后台双泳道预热', () =>
     expect(mocks.omniStart).toHaveBeenCalledTimes(1)
     expect(getBackgroundWarmupStatus().state).toBe('completed')
   })
+
+  it('复审加固 P0-1 & P1-3: checkLicenseStatus 返回时已切区退出不写注册/不启 LlamaServer，Lane B finally 统一回收已启引擎', async () => {
+    const licenseStarted = createDeferred<void>()
+    const licenseDeferred = createDeferred<{ status: string }>()
+    const coreStarted = createDeferred<void>()
+    const coreDeferred = createDeferred<void>()
+
+    mocks.checkLicenseStatus.mockImplementation(() => {
+      licenseStarted.resolve()
+      return licenseDeferred.promise
+    })
+    mocks.coreEngineInitialize.mockImplementation(() => {
+      coreStarted.resolve()
+      return coreDeferred.promise
+    })
+
+    await initializeFullServices()
+    const warmupPromise = getBackgroundWarmupPromise()!
+
+    // 等 Lane A 进入 checkLicenseStatus 且 Lane B 已拉起 engineBridge 与 omni 并进入 coreEngine
+    await Promise.all([licenseStarted.promise, coreStarted.promise])
+    mocks.quittingForRegionSwitch = true
+    licenseDeferred.resolve({ status: 'AUTHORIZED' })
+    coreDeferred.resolve()
+    await warmupPromise
+
+    // Lane A 返回后命中 shouldAbort，禁止写 MACHINE_REGISTERED、禁止拉起 LlamaServer、禁止云端注册
+    expect(mocks.updateValue).not.toHaveBeenCalledWith('MACHINE_REGISTERED', true)
+    expect(mocks.initializeLlamaServer).not.toHaveBeenCalled()
+    expect(mocks.cloudInitialize).not.toHaveBeenCalled()
+    // Lane B finally 统一回收本轮已启动的 engineBridge 与 omni
+    expect(mocks.engineShutdown).toHaveBeenCalledTimes(1)
+    expect(mocks.omniStop).toHaveBeenCalledTimes(1)
+    expect(getBackgroundWarmupStatus().state).toBe('aborted')
+  })
+
+  it('复审加固 P0-2: 切语种重建失败后进入 aborted 并记住待恢复态，后续重建成功可恢复补跑 Lane B', async () => {
+    const ffmpegStarted = createDeferred<void>()
+    const ffmpegDeferred = createDeferred<void>()
+    let ffmpegCount = 0
+    mocks.ffmpegInitialize.mockImplementation(() => {
+      ffmpegCount += 1
+      if (ffmpegCount === 1) {
+        ffmpegStarted.resolve()
+        return ffmpegDeferred.promise
+      }
+      return Promise.resolve()
+    })
+
+    await initializeFullServices()
+    await ffmpegStarted.promise
+
+    // 首次切语种中断 Lane B，但 DB 重建失败（rebuildSucceeded = false）
+    const cancel1 = requestLocalStackCancelAndWait()
+    ffmpegDeferred.resolve()
+    expect(await cancel1).toBe(true)
+    resetLocalStackCancelFlag(false)
+    expect(getBackgroundWarmupStatus().state).toBe('aborted')
+    expect(mocks.omniStart).not.toHaveBeenCalled()
+
+    // 再次切语种成功：即使此次未打断在途 Lane B，resetLocalStackCancelFlag(true) 仍返回 true 触发恢复补跑
+    expect(await requestLocalStackCancelAndWait()).toBe(false)
+    expect(resetLocalStackCancelFlag(true)).toBe(true)
+
+    await resumeLocalStackWarmup()
+    expect(mocks.omniStart).toHaveBeenCalledTimes(1)
+    expect(mocks.fileWatcherReady).toBe(true)
+    expect(getBackgroundWarmupStatus().state).toBe('completed')
+  })
 })
