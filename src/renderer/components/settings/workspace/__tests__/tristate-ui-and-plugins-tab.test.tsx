@@ -1664,30 +1664,38 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
     })
 
     it('未配置生成式引擎（isGenerativeAiEnabled=false）时：默认选中标准分析并锁定增强/全面分析，与最终结算值一致', () => {
-      const { container } = render(
-        <BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={false} />
-      )
+      vi.useFakeTimers()
+      try {
+        const { container } = render(
+          <BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={false} />
+        )
 
-      const modeCard = container.querySelector('[data-audit-field="analysisMode"]') as HTMLElement
-      expect(modeCard).toBeTruthy()
+        const modeCard = container.querySelector('[data-audit-field="analysisMode"]') as HTMLElement
+        expect(modeCard).toBeTruthy()
 
-      const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
-      const enhancedCard = screen.getByText('增强分析').closest('.rounded-xl') as HTMLElement
-      const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
+        const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
+        const enhancedCard = screen.getByText('增强分析').closest('.rounded-xl') as HTMLElement
+        const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
 
-      // 标准分析处于选中态，增强/全面分析处于锁定态且未被选中
-      expect(simpleCard.classList.contains('border-primary')).toBe(true)
-      expect(enhancedCard.classList.contains('cursor-not-allowed')).toBe(true)
-      expect(enhancedCard.classList.contains('border-primary')).toBe(false)
-      expect(fullCard.classList.contains('cursor-not-allowed')).toBe(true)
-      expect(fullCard.classList.contains('border-primary')).toBe(false)
-      expect(screen.getAllByText('需在系统设置开启生成式引擎')).toHaveLength(2)
+        // 标准分析处于选中态，增强/全面分析处于锁定态且未被选中
+        expect(simpleCard.classList.contains('border-primary')).toBe(true)
+        expect(enhancedCard.classList.contains('cursor-not-allowed')).toBe(true)
+        expect(enhancedCard.classList.contains('border-primary')).toBe(false)
+        expect(fullCard.classList.contains('cursor-not-allowed')).toBe(true)
+        expect(fullCard.classList.contains('border-primary')).toBe(false)
+        expect(screen.getAllByText('需在系统设置开启生成式引擎')).toHaveLength(2)
 
-      // 点击已锁定的全面分析或已因降级高亮的标准分析，均不触发写入（避免误写入永久 user_custom 覆盖）
-      expect(simpleCard.classList.contains('cursor-default')).toBe(true)
-      fireEvent.click(fullCard)
-      fireEvent.click(simpleCard)
-      expect(mockApplyMutation).not.toHaveBeenCalled()
+        // 点击已锁定的全面分析或已因降级高亮的标准分析，跨过 500ms 防抖窗口后仍不触发写入（避免误写入永久 user_custom 覆盖）
+        expect(simpleCard.classList.contains('cursor-default')).toBe(true)
+        fireEvent.click(fullCard)
+        fireEvent.click(simpleCard)
+        act(() => {
+          vi.advanceTimersByTime(600)
+        })
+        expect(mockApplyMutation).not.toHaveBeenCalled()
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('未传 isGenerativeAiEnabled 但三态仲裁降级为 generative_ai_disabled 时：同样选中标准分析并锁定增强/全面分析', () => {
@@ -1717,21 +1725,40 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
       expect(fullCard.classList.contains('border-primary')).toBe(false)
     })
 
-    it('生成式引擎已就绪（isGenerativeAiEnabled=true）时：按工作区配置选中全面分析', () => {
-      render(<BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={true} />)
+    it('生成式引擎已就绪（isGenerativeAiEnabled=true）时：按工作区配置选中全面分析', async () => {
+      vi.useFakeTimers()
+      try {
+        render(
+          <BasicAIEngineTab workspace={makeFullModeWorkspace()} isGenerativeAiEnabled={true} />
+        )
 
-      const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
-      const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
+        const simpleCard = screen.getByText('标准分析').closest('.rounded-xl') as HTMLElement
+        const fullCard = screen.getByText('全面分析').closest('.rounded-xl') as HTMLElement
 
-      expect(fullCard.classList.contains('border-primary')).toBe(true)
-      expect(fullCard.classList.contains('cursor-not-allowed')).toBe(false)
-      expect(simpleCard.classList.contains('border-primary')).toBe(false)
-      expect(simpleCard.classList.contains('cursor-pointer')).toBe(true)
+        expect(fullCard.classList.contains('border-primary')).toBe(true)
+        expect(fullCard.classList.contains('cursor-not-allowed')).toBe(false)
+        expect(simpleCard.classList.contains('border-primary')).toBe(false)
+        expect(simpleCard.classList.contains('cursor-pointer')).toBe(true)
 
-      // 引擎已就绪时，点击标准分析可正常切换选中态
-      fireEvent.click(simpleCard)
-      expect(simpleCard.classList.contains('border-primary')).toBe(true)
-      expect(fullCard.classList.contains('border-primary')).toBe(false)
+        // 引擎已就绪时，点击标准分析可正常切换选中态并在防抖窗口后下发 overridePatch 落盘
+        fireEvent.click(simpleCard)
+        expect(simpleCard.classList.contains('border-primary')).toBe(true)
+        expect(fullCard.classList.contains('border-primary')).toBe(false)
+
+        await act(async () => {
+          vi.advanceTimersByTime(600)
+          await Promise.resolve()
+        })
+        expect(mockApplyMutation).toHaveBeenCalledTimes(1)
+        expect(mockApplyMutation).toHaveBeenCalledWith(
+          99,
+          expect.objectContaining({
+            overridePatch: { analysisMode: 'simple' }
+          })
+        )
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 })
