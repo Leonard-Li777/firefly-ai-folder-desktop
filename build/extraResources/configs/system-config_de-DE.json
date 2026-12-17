@@ -1,23 +1,20 @@
 {
   "nextVersion": {
-    "version": "4.1.0",
+    "version": "4.2.0",
     "releaseNotes": [
-      "[Leistungsoptimierung] Startleistung und KI-Leistung werden nochmals beschleunigt",
-      "[Intelligentes Clustering-Upgrade] Unterstützt die Bezeichnung von Organisationsdimensionen in natürlicher Sprache, die KI-Bereinigung von Verzeichnisnamen mit einem Klick und neue Dateien können automatisch in bestehende Kategorien klassifiziert werden.",
-      "[Video-Timeline-Beschriftung] Der Videovorschau wird eine neue Bildschirm-Timeline-Beschriftung hinzugefügt. Klicken Sie hier, um direkt zum entsprechenden Clip zu gelangen. Die Hintergrundvervollständigung langer Videos ist intelligenter.",
-      "[Suche und Tags beschleunigen] Klicken Sie auf Tags und Stichwortsuchen, um sie in Sekundenschnelle anzuzeigen, mit neuer Pinyin- und Tag-Hervorhebung und Unterstützung für das Abrufen von Videoclip-Inhalten.",
-      "[Individuelle Verzeichnisrichtlinien] Unabhängige Konfiguration von Analysefokus und Benennungsregeln pro Arbeitsverzeichnis sowie weitere vorgefertigte Workflows und Prompt-Anonymisierung.",
-      "[Extrem schnelle Downloads und Hot-Updates] Installation, Updates und Plug-in-Engine-Upgrades erfolgen über mehrere Threads, um Downloads zu beschleunigen. Die untere Leiste zeigt den permanenten Update-Fortschritt an und unterstützt stille Engine-Updates im Hintergrund.",
-      "[Anmelde- und Kontoerfahrung] Unterstützt zuerst die Testversion und dann die Anmeldung, wodurch Installationspakete im In- und Ausland vereinheitlicht werden. Die internationale Version unterstützt Schnellanmeldung, E-Mail-Verifizierung und Einlösung von Einladungscodes.",
-      "[Dokument- und Videovorschau] Residente Sprachlese-Symbolleiste für reine Textvorschau, Behebung des Markdown-Umschaltproblems, Optimierung der lokalen Video- und Spaltenvorschau-Flüssigkeit",
-      "[Verbesserte Erkennungsgenauigkeit] Reduziert die Fehleinschätzungsrate langer Dokumente und Romane erheblich, verbessert die doppelte Überprüfung vertraulicher Inhalte und behebt Probleme mit intelligenten Namenserweiterungen und doppelten Namen",
-      "[Umfassende Mehrsprachenverbesserung] Angepasst an arabischen Schriftsatz, Echtzeit-Sprachsynchronisierung zwischen dem Desktop und der lokalen KI-Engine sowie Kalibrierung von Beschriftungen und Schnittstellenlayouts in 10 Sprachen",
-      "[Sicherheits- und Stabilitätsverbesserung] Hinzugefügt: Selbstprüfung bei abnormalem Beenden und Datenverwaltungseingang, verbesserte Offline-Plug-in-Importüberprüfung und Unterstützung für die Verteilung von Geschäften auf mehreren Plattformen",
-      "[Schnittstellen- und Engine-Stabilität] Integrieren Sie aktualisierte Engine- und Status-Eingabeaufforderungsleisten, optimieren Sie Fehlerbeschreibungen vollständig und beheben Sie Startprobleme der KI-Engine in älteren Windows-Systemen."
+      "[Neu eingeführte Audio- und Videoverbesserung] Neuer Audio- und Video-Vertiefungs- und Verbesserungsmodus hinzugefügt, unterstützt den schnellen Wechsel von unten und die kostenlose Migration von Modellverzeichnissen, wodurch die Suche nach Audio- und Videoinhalten genauer wird",
+      "[Videoanalysedauer freigeschaltet] Entfernen Sie das 300-Sekunden-Videoanalyselimit der kostenlosen Version, und lange Videos können auch vollständig Bildschirm-Timeline-Beschriftungen und mehrsprachige Inhaltszusammenfassungen generieren",
+      "[Unterstützung für professionelles Designmaterial] Professionelle Identifizierung von Designmaterial und extrem schnelle Vorschau von Miniaturansichten hinzugefügt, wodurch separate Öffnungs- und benutzerdefinierte Organisationsstrategien nach Arbeitsverzeichnis unterstützt werden",
+      "[Umfassende Beschleunigung von Start und Analyse] Rekonstruieren Sie den Kaltstartprozess, um das Öffnen der Hauptschnittstelle in Sekundenschnelle zu realisieren und das Erlebnis der Stapelanalyse großer Ordner, des Ladens großer Bilder und der Prioritätsanalyse des aktuellen Verzeichnisses zu optimieren",
+      "[Upgrade der Organisations- und Führungserfahrung] Die Organisationsmodusseite hebt „Identity Blueprint“ und „Smart Clustering“ hervor, springt automatisch nach der ersten Analyse und unterstützt jederzeit den Export virtueller Verzeichnisse.",
+      "[Optimierung der Anmeldung und Einlösung von Vorteilen] Die Anmeldung in der Version für Festlandchina wurde auf eine klare dreistufige Anleitung aktualisiert, der offizielle QR-Code des Kontos wurde vergrößert und ein neuer Eingang zum Einlösen von Rabattcodes und Einladungscodes wurde hinzugefügt.",
+      "[Intelligente Konfigurationsanpassung und Anti-Stuttering] Passt den Zeitverbrauch automatisch an die Computerleistung an und analysiert ihn, gibt volkssprachliche Hinweise, wenn Low-End-Geräte langsam laufen, und führt automatisch und sicher einen Rollback durch, wenn die Grafikkarte ungewöhnlich beschleunigt",
+      "[Präzise Verstärkung von Benennungen und Tags] Umfassende Standardisierung intelligenter Benennungserweiterungen, um Duplikate und versehentliche Abdeckungen zu verhindern und die Bereinigung chinesischer und englischer Tags, die hierarchische Klassifizierung und die Identifizierung von Fotostandorten zu optimieren.",
+      "[Stabiles Update und mehrsprachige Verbesserung] Das Installationsupdate fügt eine alternative Downloadquelle und Integritätsprüfung hinzu und unterstützt die Microsoft App Store-Verteilung, behebt Ruhezustands- und Status-Fehlalarme und kalibriert 10 Sprachübersetzungen"
     ],
     "forceUpdate": false
   },
-  "lastUpdated": "2026-11-01T08:00:00.000Z",
+  "lastUpdated": "2026-12-17T08:00:00.000Z",
   "latestNews": [
     {
       "text": "V4 Große Einführung, KI-Video- und Audiosuche, Sprachsynthese, stärkere KI-Engine usw."
