@@ -9,6 +9,10 @@ import {
   type AnalysisMode
 } from '@app/electron/config/analysis-mode'
 import { databaseService } from '../database/database-service'
+import {
+  ensureSmartNameExtension,
+  resolveUniqueSmartNameWithDb
+} from '../database/dao/file-dao/smart-name-unique'
 import { isRenameProtectedExtension } from '../../utils/extension-rename-whitelist'
 
 export interface ExtensionMismatchItem {
@@ -166,12 +170,28 @@ export async function batchFixFileExtensions(
           }
 
           if (row) {
-            const oldSmartName = row.smart_name || ''
+            const oldSmartName = (row.smart_name || '').trim()
             const newExt = chosenExtension.startsWith('.') ? chosenExtension : `.${chosenExtension}`
             const currentExt = path.extname(oldSmartName)
-            const newSmartName = currentExt
-              ? oldSmartName.slice(0, -currentExt.length) + newExt
-              : oldSmartName + newExt
+            const baseStem = currentExt
+              ? oldSmartName.slice(0, -currentExt.length).trim()
+              : oldSmartName
+            const fallbackName = oldSmartName || `${fileFingerprint.slice(0, 8)}${newExt}`
+            const normalizedSmartName = ensureSmartNameExtension(baseStem, newExt, fallbackName)
+            const wsRow = db
+              .prepare(
+                `SELECT workspace_id FROM workspace_files WHERE file_fingerprint = ? LIMIT 1`
+              )
+              .get(fileFingerprint) as { workspace_id?: number } | undefined
+            const newSmartName =
+              wsRow?.workspace_id != null
+                ? resolveUniqueSmartNameWithDb(
+                    db,
+                    normalizedSmartName,
+                    fileFingerprint,
+                    wsRow.workspace_id
+                  )
+                : normalizedSmartName
 
             db.prepare(
               'UPDATE files SET extension = ?, smart_name = ? WHERE file_fingerprint = ?'

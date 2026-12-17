@@ -3,6 +3,10 @@ import path from 'node:path'
 import { CONTROLLED_CONCEPTS, LogCategory, logger, normalizeFileExtension } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { databaseService } from '../../database/database-service'
+import {
+  ensureSmartNameExtension,
+  resolveUniqueSmartNameWithDb
+} from '../../database/dao/file-dao/smart-name-unique'
 import { decompressText } from '../../../utils/text-compressor'
 import { sanitizePureFileExif, readPerceptionFromContentMeta } from '../../../utils/exif-sanitizer'
 import { NamingDSLEngine } from '../../filesystem/naming-dsl-engine'
@@ -284,13 +288,27 @@ export async function applyEffectiveNamingTemplatePostReconciliation(params: {
 
     const rendered = NamingDSLEngine.renderTemplate(template, fileRenameContext, 1, true)
     if (rendered && rendered.trim()) {
-      const dotExt = origExt.startsWith('.') ? origExt : origExt ? `.${origExt}` : ''
-      let finalTemplatedName = rendered.trim()
-      if (dotExt && !finalTemplatedName.toLowerCase().endsWith(dotExt.toLowerCase())) {
-        finalTemplatedName = `${finalTemplatedName}${dotExt}`
-      }
+      const normalizedTemplatedName = ensureSmartNameExtension(
+        rendered,
+        origExt,
+        path.basename(filePath)
+      )
+      const wsRow = db
+        .prepare(`SELECT workspace_id FROM workspace_files WHERE file_fingerprint = ? LIMIT 1`)
+        .get(fileFingerprint) as { workspace_id?: number } | undefined
+      const finalTemplatedName =
+        wsRow?.workspace_id != null
+          ? resolveUniqueSmartNameWithDb(
+              db,
+              normalizedTemplatedName,
+              fileFingerprint,
+              wsRow.workspace_id
+            )
+          : normalizedTemplatedName
       db.prepare(
-        'UPDATE files SET smart_name = ?, smart_name_template_source = ?, modified_at = CURRENT_TIMESTAMP WHERE file_fingerprint = ?'
+        `UPDATE files
+         SET smart_name = ?, smart_name_template_source = ?, modified_at = CURRENT_TIMESTAMP
+         WHERE file_fingerprint = ? AND COALESCE(smart_name_source, '') != 'user'`
       ).run(finalTemplatedName, 'template', fileFingerprint)
     }
   } catch (templateErr) {
