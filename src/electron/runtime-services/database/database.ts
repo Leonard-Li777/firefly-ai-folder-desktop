@@ -443,7 +443,7 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
   db.transaction(() => {
     if (hasStalePanClusterSchema) {
       // pan_cluster_snapshots 为纯派生聚类 SWR 缓存表（用户覆盖意图独立存于 user_cluster_overrides）；
-      // 旧库缺 cluster_path_json 列时直接按创世 DDL 原子重建，严禁编写 ALTER TABLE 迁移脚本。
+      // 旧库缺 cluster_path_json 列时按当前 DDL 原子重建纯派生缓存表（V4 已上线，常规业务表 Schema 变更须遵循 ADR-0090 递增 migrations 编写幂等平滑迁移，严禁仅改基线或删库重建）。
       db.exec('DROP TABLE IF EXISTS pan_cluster_snapshots;')
       if (existing.some(row => row.name === 'dimension_tree_snapshots')) {
         db.exec('DELETE FROM dimension_tree_snapshots;')
@@ -568,7 +568,7 @@ export const GENESIS_V1_SCHEMA = `
     last_hit_at DATETIME,                        -- 最后一次缓存命中时间
     sync_status INTEGER NOT NULL DEFAULT 0,      -- 同步状态: 0-待同步, 1-同步中, 2-已同步
     meta TEXT NOT NULL DEFAULT '{}',              -- 弹性元数据 (JSON)
-    -- canonical 语义文本三列（vector-semantic-text-unified-scheme §3.2，应用未上线直接进创世基线，禁止 ALTER TABLE）
+    -- canonical 语义文本三列（vector-semantic-text-unified-scheme §3.2，已合入新装建库基线；后续 Schema 变更须遵循 ADR-0090 平滑迁移）
     -- 本地派生数据，不参与云端同步（AC12）；canonical_text 亦不写入 FTS 投影
     canonical_text TEXT,                         -- 统一语义文本（embedding 唯一输入）；NULL=未计算
     canonical_text_hash TEXT,                    -- sha256(profile|dim|ver|text)；skipped 行为 NULL
@@ -1558,7 +1558,8 @@ export function runV4WemmAvEnhancementMigration(
 
 /**
  * 数据库迁移列表
- * 创世建库期（ADR-0038）：直接采用精简基线，不做历史热迁移
+ * V4 已正式上线（ADR-0090）：任何本地 Schema 变更必须在此数组递增 version 编写幂等平滑迁移脚本，
+ * 并同步更新 GENESIS_V1_SCHEMA，保证新装建库与老库逐版本升级结构一致；严禁仅改基线或要求删库重建。
  */
 export const migrations: IMigrationConfig[] = [
   {
@@ -1567,7 +1568,7 @@ export const migrations: IMigrationConfig[] = [
     description:
       '一步到位初始化 Genesis V1 创世基线架构（ADR-0038：剔除 OMW/HowNet/file_vectors，标签软外键解耦）',
     up: GENESIS_V1_SCHEMA,
-    // down 仅供开发期手动回滚参考；创世建库期（ADR-0038）直接删除数据库文件重建，不执行此脚本
+    // down 仅供纯隔离测试/开发回滚参考；V4 已上线（ADR-0090），生产存量库严禁删库重建，须通过递增 version 幂等平滑升级
     down: `
       DROP TABLE IF EXISTS dimension_tree_snapshots;
       DROP TABLE IF EXISTS user_cluster_overrides;

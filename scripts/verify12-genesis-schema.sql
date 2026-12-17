@@ -103,7 +103,7 @@
     last_hit_at DATETIME,                        -- 最后一次缓存命中时间
     sync_status INTEGER NOT NULL DEFAULT 0,      -- 同步状态: 0-待同步, 1-同步中, 2-已同步
     meta TEXT NOT NULL DEFAULT '{}',              -- 弹性元数据 (JSON)
-    -- canonical 语义文本三列（vector-semantic-text-unified-scheme §3.2，应用未上线直接进创世基线，禁止 ALTER TABLE）
+    -- canonical 语义文本三列（vector-semantic-text-unified-scheme §3.2，已合入新装建库基线；后续 Schema 变更须遵循 ADR-0090 平滑迁移）
     -- 本地派生数据，不参与云端同步（AC12）；canonical_text 亦不写入 FTS 投影
     canonical_text TEXT,                         -- 统一语义文本（embedding 唯一输入）；NULL=未计算
     canonical_text_hash TEXT,                    -- sha256(profile|dim|ver|text)；skipped 行为 NULL
@@ -664,7 +664,9 @@
       'perception_nsfw',
       'perception_face',
       'ai_engine_cpu',
-      'advanced_ai_engine'
+      'advanced_ai_engine',
+      'av_embed',
+      'av_video'
     );
 
   -- 复合索引：支持市场主视图按 availability、category 与 install_state 复合过滤
@@ -1147,3 +1149,89 @@
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_cursor', '0');
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_rebuild_done', '1');
   INSERT OR IGNORE INTO system_config (key, value) VALUES ('fts_body_vacuum_pending', '0');
+
+  -- WeMM 影音深度增强核心表与单段摘要视图（与 V4 平滑迁移共享 GENESIS_WEMM_AV_ENHANCE_DDL 单源）
+  
+  -- 工作区级影音深度增强暂停与粘滞 OOM 降档控制表
+  CREATE TABLE IF NOT EXISTS workspace_av_control (
+    workspace_id TEXT PRIMARY KEY,
+    user_paused INTEGER NOT NULL DEFAULT 0,
+    sticky_stage3_preset TEXT CHECK (sticky_stage3_preset IS NULL OR sticky_stage3_preset IN ('standard', 'stage2_only')),
+    sticky_oom_count_24h INTEGER NOT NULL DEFAULT 0,
+    sticky_expires_at INTEGER,
+    profile_ver TEXT,
+    updated_at INTEGER NOT NULL
+  );
+
+  -- 账号级本地权益快照表（fail-closed：缺失或登出默认 free；事务外异步更新、事务内只读）
+  CREATE TABLE IF NOT EXISTS entitlement_snapshot (
+    account_id TEXT PRIMARY KEY,
+    tier TEXT NOT NULL CHECK (tier IN ('free', 'pro')),
+    revision INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+
+  -- 视频影音深度增强任务与断点状态表（主键防多工作区权益串用）
+  CREATE TABLE IF NOT EXISTS video_av_enhancements (
+    workspace_id TEXT NOT NULL,
+    file_fingerprint TEXT NOT NULL,
+    seg_index INTEGER NOT NULL,
+    video_duration_sec REAL NOT NULL,
+    start_sec REAL NOT NULL,
+    end_sec REAL NOT NULL,
+    has_audio_stream INTEGER NOT NULL DEFAULT 1,
+    has_effective_audio INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 0,
+    active_job_id TEXT,
+    stage2_status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (stage2_status IN ('pending', 'processing', 'done', 'skipped', 'failed', 'locked_pro')),
+    stage2_chunk_count INTEGER NOT NULL DEFAULT 0,
+    stage2_committed_chunk_count INTEGER NOT NULL DEFAULT 0,
+    stage2_retry_count INTEGER NOT NULL DEFAULT 0,
+    stage2_error_code TEXT NOT NULL DEFAULT 'none'
+      CHECK (stage2_error_code IN ('none', 'codec_error', 'io_error', 'disk_full', 'oom_error', 'vram_overflow', 'timeout_recoverable', 'process_crash', 'module_uninstalled', 'entitlement_downgraded', 'cancelled')),
+    stage3_status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (stage3_status IN ('pending', 'processing', 'done', 'skipped', 'failed', 'locked_pro')),
+    stage3_summary_schema_ver INTEGER NOT NULL DEFAULT 1,
+    stage3_summary_json TEXT,
+    stage3_retry_count INTEGER NOT NULL DEFAULT 0,
+    stage3_error_code TEXT NOT NULL DEFAULT 'none'
+      CHECK (stage3_error_code IN ('none', 'codec_error', 'io_error', 'disk_full', 'oom_error', 'vram_overflow', 'timeout_recoverable', 'process_crash', 'module_uninstalled', 'entitlement_downgraded', 'cancelled')),
+    pending_reason TEXT CHECK (pending_reason IS NULL OR pending_reason IN ('wemm_pro_cap', 'vram_busy', 'disk_full')),
+    stage2_model_ver TEXT NOT NULL DEFAULT '',
+    stage3_model_ver TEXT NOT NULL DEFAULT '',
+    version INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, file_fingerprint, seg_index)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_vae_workspace_stage2
+    ON video_av_enhancements(workspace_id, stage2_status, priority DESC, updated_at ASC);
+  CREATE INDEX IF NOT EXISTS idx_vae_workspace_stage3
+    ON video_av_enhancements(workspace_id, stage2_status, stage3_status, priority DESC, updated_at ASC);
+  CREATE INDEX IF NOT EXISTS idx_vae_active_job
+    ON video_av_enhancements(active_job_id) WHERE active_job_id IS NOT NULL;
+
+  -- 单段摘要视图：Pro 与 Free 可分析区均严格收敛于 seg_0，直接输出 seg_0 最新有效摘要（无双段合并死代码）
+  CREATE VIEW IF NOT EXISTS v_video_av_summary AS
+  SELECT
+    workspace_id,
+    file_fingerprint,
+    video_duration_sec,
+    start_sec,
+    end_sec,
+    has_audio_stream,
+    has_effective_audio,
+    stage2_status,
+    stage2_chunk_count,
+    stage2_committed_chunk_count,
+    stage3_status,
+    stage3_summary_schema_ver,
+    stage3_summary_json,
+    stage3_model_ver,
+    updated_at
+  FROM video_av_enhancements
+  WHERE seg_index = 0
+    AND stage3_status = 'done'
+    AND stage3_summary_json IS NOT NULL;
+

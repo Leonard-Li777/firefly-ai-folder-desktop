@@ -207,7 +207,7 @@ export function mrCatalogEnsureDefaultSeeds(host: any): void {
         logger.warn(
           LogCategory.SYSTEM,
           `[catalog_seed_rows_rejected] ${failedRows.length} 行种子被存量表约束拒绝（自愈重建未生效或失败），` +
-            '请删除本地数据库文件后重建（应用未上线无迁移兼容，GENESIS_V1_SCHEMA 已更新）:',
+            '请排查 builtin_modules 表约束与平滑迁移脚本（ADR-0090：V4 已上线，严禁要求用户删库重建）:',
           failedRows.map((r: any) => `${r.id}: ${r.error}`).join('; ')
         )
       }
@@ -242,7 +242,8 @@ export function mrCatalogIsBuiltinModulesCategoryGateDrifted(host: any, tableSql
  * builtin_modules 为纯派生表（种子元数据 + 本地安装状态），检测到 category 白名单漂移时：
  * 备份本地状态行 → 临时关闭外键（防 DROP 级联清空 resource_downloads 等引用行）→
  * DROP 后按 GENESIS_V1_SCHEMA 全量重建 + 本地状态行回灌（单事务原子，失败整体回滚）→
- * 外键恢复。应用未上线无迁移兼容，GENESIS_V1_SCHEMA 为唯一创世基线。
+ * 外键恢复。注：V4 已正式上线（ADR-0090），此处仅为 builtin_modules 纯派生表 CHECK 约束自愈兜底，
+ * 严禁扩作通用迁移路径，常规 Schema 变更须递增 database.ts migrations 执行向后兼容的平滑升级。
  *
  * 幂等性由业务结果保证：重建并重试补灌成功后种子行全部在库，下次启动 upsert 不再被拒，
  * failedRows 为空即不会再次进入本方法，无需额外持久化「已自愈」标记。
