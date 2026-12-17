@@ -620,7 +620,7 @@ export const Organize: React.FC = () => {
             {stage === 'smart-clustering' && (
               <PersistentTooltip
                 id="organize_save_virtual_dir_hint"
-                content={t('满意可以保存为虚拟目录')}
+                content={t('满意可以保存为虚拟目录，支持随时导出')}
                 visible={smartClusterSaveState.canSave}
                 position="bottom"
                 delay={600}
@@ -817,7 +817,7 @@ export const Organize: React.FC = () => {
             {stage === 'done' && !isSavedVDirOrganize && (
               <PersistentTooltip
                 id="organize_save_virtual_dir_hint"
-                content={t('满意可以保存为虚拟目录')}
+                content={t('满意可以保存为虚拟目录，支持随时导出')}
                 position="bottom"
                 delay={600}
                 duration={0}
