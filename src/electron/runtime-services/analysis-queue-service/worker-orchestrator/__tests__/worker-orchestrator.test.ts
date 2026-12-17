@@ -18,6 +18,7 @@ import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import Database from 'better-sqlite3'
+import { logger } from '@firefly/shared'
 import { decompressText } from '../../../../utils/text-compressor'
 import { GENESIS_V1_SCHEMA } from '../../../database/database'
 import { addFilesFromPathsBatch } from '../../../database/database-service/query-proxy-batch-ingest'
@@ -632,7 +633,7 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
         { input: 0, sampleCount: 2, expected: [1, 1] },
         { input: -3, sampleCount: 2, expected: [1, 1] },
         { input: 3.9, sampleCount: 5, expected: [3, 2] },
-        { input: Number.NaN, sampleCount: 5, expected: [5] },
+        { input: Number.NaN, sampleCount: 34, expected: [32, 2] },
         { input: 999, sampleCount: 34, expected: [32, 2] }
       ]
       for (let idx = 0; idx < clampCases.length; idx++) {
@@ -810,6 +811,35 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
       .get(emptySegId) as { status: string }
     expect(emptySegRow.status).toBe('completed')
 
+    // 坏 meta JSON 聚合告警路径：2 条损坏 meta 仅输出 1 条汇总 logger.warn，不阻断落库
+    const badMetaSegId = 'seg-b7-bad-meta'
+    db.prepare(
+      `INSERT INTO file_video_segments
+         (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, 2, 120, 180, 'processing', 'hash-v1', ?, ?)`
+    ).run(badMetaSegId, fp, nowMs, nowMs)
+    const warnSpy = vi.spyOn(logger, 'warn')
+    try {
+      const badMetaAck = dispatcher.commitVideoSegment({
+        queueId: 9003,
+        fileFingerprint: fp,
+        segmentId: badMetaSegId,
+        chunks: [
+          { chunkIndex: 10, startSec: 120, endSec: 150, summary: '坏 meta 1', meta: '{bad-json-1' },
+          { chunkIndex: 11, startSec: 150, endSec: 180, summary: '坏 meta 2', meta: '{bad-json-2' }
+        ]
+      })
+      expect(badMetaAck.result).toBe('ok')
+      const badMetaWarns = warnSpy.mock.calls.filter(
+        call => typeof call[1] === 'string' && call[1].includes('视频切片 meta JSON 解析失败')
+      )
+      expect(badMetaWarns).toHaveLength(1)
+      expect(badMetaWarns[0][1]).toContain('2 条')
+      expect(badMetaWarns[0][1]).toContain('firstChunkIndex=10')
+    } finally {
+      warnSpy.mockRestore()
+    }
+
     dispatcher.dispose()
   })
 
@@ -867,6 +897,7 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
 
       expect(setImmediateSpy).toHaveBeenCalled()
       expect(yieldCalls).toHaveLength(2)
+      expect(new Set(yieldCalls).size).toBe(2)
       expect(resumeCalls).toEqual(yieldCalls)
       expect(lockWaitSamples).toHaveLength(2)
       expect(lockWaitSamples.every(ms => Number.isFinite(ms) && ms >= 0)).toBe(true)
@@ -947,6 +978,65 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
         expect(Number.isFinite(errLockWaits[0]) && errLockWaits[0] >= 0).toBe(true)
       } finally {
         db.exec(`DROP TRIGGER IF EXISTS trg_test_fail_wf_insert;`)
+      }
+
+      // 异常路径 3：BEGIN IMMEDIATE 本身因 SQLITE_BUSY 失败（lockAcquired === false 分支），
+      // 仍须上报写锁等待耗时并成对释放租约
+      const busyDbPath = path.join(tmpDir, 'busy-lock.db')
+      const busyDb = new Database(busyDbPath)
+      const blockerDb = new Database(busyDbPath)
+      try {
+        busyDb.pragma('journal_mode = WAL')
+        busyDb.pragma('foreign_keys = ON')
+        busyDb.pragma('busy_timeout = 0')
+        busyDb.exec(GENESIS_V1_SCHEMA)
+        busyDb
+          .prepare(`INSERT INTO workspaces (name, path, is_active) VALUES ('busy-ws', ?, 1)`)
+          .run(wsPath)
+        const busyWsRow = busyDb
+          .prepare(`SELECT workspace_id FROM workspaces WHERE path = ?`)
+          .get(wsPath) as { workspace_id: number }
+
+        const busyYields: string[] = []
+        const busyResumes: string[] = []
+        const busyLockWaits: number[] = []
+        setWriterLeaseHandshake({
+          isWriterProcessActive: () => true,
+          sendYieldAndWaitAck: async leaseId => {
+            busyYields.push(leaseId)
+            return true
+          },
+          resumeLease: leaseId => {
+            busyResumes.push(leaseId)
+          },
+          observeWriteLockWaitMs: ms => {
+            busyLockWaits.push(ms)
+          }
+        })
+        const busyHost = {
+          db: busyDb,
+          scheduleIdleCheckpoint: () => {}
+        } as unknown as Parameters<typeof addFilesFromPathsBatch>[0]
+
+        blockerDb.exec('BEGIN IMMEDIATE')
+        try {
+          await expect(
+            addFilesFromPathsBatch(
+              busyHost,
+              [{ filePath: path.join(wsPath, 'locked.txt'), stats: fakeStats }],
+              busyWsRow.workspace_id
+            )
+          ).rejects.toThrow(/database is locked|SQLITE_BUSY/i)
+        } finally {
+          if (blockerDb.inTransaction) blockerDb.exec('ROLLBACK')
+        }
+        expect(busyYields).toHaveLength(1)
+        expect(busyResumes).toEqual(busyYields)
+        expect(busyLockWaits).toHaveLength(1)
+        expect(Number.isFinite(busyLockWaits[0]) && busyLockWaits[0] >= 0).toBe(true)
+      } finally {
+        blockerDb.close()
+        busyDb.close()
       }
     } finally {
       setImmediateSpy.mockRestore()

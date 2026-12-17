@@ -370,7 +370,7 @@ export async function addFilesFromPathsBatch(
 
   // OBS-4 Phase 1：复用同文件 J-13 既有的分片短事务 + setImmediate 让出 + YIELD_FOR_UI 租约握手模式，
   // 防止大批量路径入库在单个长事务内独占主线程事件循环与 SQLite 写锁。
-  const leaseId = `main-ingest-paths:${workspaceId}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`
+  const baseLeaseId = `main-ingest-paths:${workspaceId}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`
   let lockAcquiredAt = 0
   let lockAcquired = false
 
@@ -448,6 +448,8 @@ export async function addFilesFromPathsBatch(
       await new Promise<void>(resolve => setImmediate(resolve))
     }
     const chunk = fileInfos.slice(offset, offset + chunkSize)
+    // 每批派生独立 leaseId，防止前一批超时后的迟到 YIELD_ACK 误满足下一批的握手等待
+    const chunkLeaseId = `${baseLeaseId}:c${offset}`
     // 每批动态获取当前活跃的写进程握手句柄，避免批间 setImmediate 让出期间写进程启停/换代导致陈旧引用
     const chunkHandshake = getWriterLeaseHandshake()
     const chunkNeedHandshake = chunkHandshake?.isWriterProcessActive() ?? false
@@ -455,21 +457,21 @@ export async function addFilesFromPathsBatch(
       let acked = true
       try {
         acked = await chunkHandshake.sendYieldAndWaitAck(
-          leaseId,
+          chunkLeaseId,
           DB_WRITE_CONCURRENCY_BOUNDARIES.yieldForUiTimeoutMs
         )
       } catch (error) {
         acked = false
         logger.warn(
           LogCategory.DATABASE_SERVICE,
-          `[addFilesFromPathsBatch] lease=${leaseId} YIELD_FOR_UI 握手异常，尽力而为继续:`,
+          `[addFilesFromPathsBatch] lease=${chunkLeaseId} YIELD_FOR_UI 握手异常，尽力而为继续:`,
           error
         )
       }
       if (!acked) {
         logger.warn(
           LogCategory.DATABASE_SERVICE,
-          `[addFilesFromPathsBatch] lease=${leaseId} 未收到 YIELD_ACK（尽力而为继续，写锁等待 p99 兜底）`
+          `[addFilesFromPathsBatch] lease=${chunkLeaseId} 未收到 YIELD_ACK（尽力而为继续，写锁等待 p99 兜底）`
         )
       }
     }
@@ -480,30 +482,31 @@ export async function addFilesFromPathsBatch(
     try {
       runChunk.immediate(chunk)
     } finally {
-      // 无论事务成功、块内抛错或等待写锁超时（SQLITE_BUSY），均在 finally 中隔离上报写锁等待耗时，
-      // 确保高争用失败样本不脱离 p99 监控，且可观测性回调异常绝不阻断核心入库或租约释放。
-      if (chunkHandshake) {
+      // 无论事务成功、块内抛错或等待写锁超时（SQLITE_BUSY），均在 finally 中隔离上报写锁等待耗时；
+      // 遥测优先上报当前活跃握手句柄（防止 await 期间写进程换代丢样本），resumeLease 仍与 chunkHandshake 成对释放。
+      const telemetryHandshake = getWriterLeaseHandshake() ?? chunkHandshake
+      if (telemetryHandshake) {
         try {
           const lockWaitMs = Math.max(
             0,
             (lockAcquired ? lockAcquiredAt : performance.now()) - waitStart
           )
-          chunkHandshake.observeWriteLockWaitMs(lockWaitMs)
+          telemetryHandshake.observeWriteLockWaitMs(lockWaitMs)
         } catch (error) {
           logger.warn(
             LogCategory.DATABASE_SERVICE,
-            `[addFilesFromPathsBatch] lease=${leaseId} 写锁等待耗时上报失败:`,
+            `[addFilesFromPathsBatch] lease=${chunkLeaseId} 写锁等待耗时上报失败:`,
             error
           )
         }
       }
       if (chunkNeedHandshake && chunkHandshake) {
         try {
-          chunkHandshake.resumeLease(leaseId)
+          chunkHandshake.resumeLease(chunkLeaseId)
         } catch (error) {
           logger.warn(
             LogCategory.DATABASE_SERVICE,
-            `[addFilesFromPathsBatch] lease=${leaseId} RESUME 失败:`,
+            `[addFilesFromPathsBatch] lease=${chunkLeaseId} RESUME 失败:`,
             error
           )
         }
