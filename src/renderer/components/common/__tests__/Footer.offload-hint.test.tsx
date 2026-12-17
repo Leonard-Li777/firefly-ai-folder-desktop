@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { AIServiceStatus } from '@firefly/types'
 import { hasTechnicalJargon } from '../footer-display-helpers'
 ;(globalThis as any).__APP_VERSION__ = '1.0.0'
@@ -190,20 +190,22 @@ describe('Footer 低速/半卸载零黑话提示与术语防泄漏', () => {
     const { rerender } = render(<Footer />)
     expect(screen.queryByTestId('footer-offload-slow-badge')).toBeNull()
 
-    useEngineStore.setState({
-      snapshot: {
-        connected: true,
-        available: true,
-        backend: 'cuda',
-        modelName: 'qwen3-8b',
-        modelCount: 1,
-        hasInstalledEngines: true,
-        setupState: 'ready',
-        raw: {
-          status: 'stopped',
-          runtime_params: { ctx_size: 4096, n_gpu_layers: 12 }
+    act(() => {
+      useEngineStore.setState({
+        snapshot: {
+          connected: true,
+          available: true,
+          backend: 'cuda',
+          modelName: 'qwen3-8b',
+          modelCount: 1,
+          hasInstalledEngines: true,
+          setupState: 'ready',
+          raw: {
+            status: 'stopped',
+            runtime_params: { ctx_size: 4096, n_gpu_layers: 12 }
+          }
         }
-      }
+      })
     })
     rerender(<Footer />)
     expect(screen.queryByTestId('footer-offload-slow-badge')).toBeNull()

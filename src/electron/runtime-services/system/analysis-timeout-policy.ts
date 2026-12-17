@@ -230,7 +230,8 @@ export function resolveAnalysisTimeoutBudget(
   offloadMode: OffloadMode = getOffloadMode()
 ): AnalysisTimeoutBudget {
   const kind = detectAnalysisFileKind(filePath, isMediaHint, mimeType)
-  let totalMs = Math.max(0, baseMs) + KIND_EXTRA_TIMEOUT_MS[kind]
+  const safeBaseMs = Number.isFinite(baseMs) ? Math.max(0, baseMs) : 0
+  let totalMs = safeBaseMs + KIND_EXTRA_TIMEOUT_MS[kind]
 
   // 视频分析动态看门狗水位上浮：若用户配置了高配额抓图，自动同步撑大总超时与 CPU 上限 (Spec §9)
   if (kind === 'video') {
