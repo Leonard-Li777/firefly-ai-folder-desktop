@@ -39,6 +39,13 @@ export function ModeSelectView({
   const aiServiceMode = useSettingsStore(s => s.config?.aiServiceMode) ?? 'local'
   const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
 
+  const handleCardKeyDown = (action: () => void) => (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      action()
+    }
+  }
+
   return (
     <div className="flex-1 overflow-y-auto w-full h-full">
       <div className="w-full max-w-5xl mx-auto px-6 py-6 md:py-8 space-y-6">
@@ -73,8 +80,11 @@ export function ModeSelectView({
             {Boolean(boundWorkflow) && (
               <div
                 data-testid="mode-card-workflow-preset"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectMode('workflow-preset')}
-                className="group relative cursor-pointer rounded-xl p-4 border-2 bg-card/90 backdrop-blur-xs border-emerald-500/40 hover:border-emerald-500/80 hover:bg-emerald-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-200 flex items-center justify-between gap-4 select-none overflow-hidden"
+                onKeyDown={handleCardKeyDown(() => onSelectMode('workflow-preset'))}
+                className="group relative cursor-pointer rounded-xl p-4 border-2 bg-card/90 backdrop-blur-xs border-emerald-500/40 hover:border-emerald-500/80 hover:bg-emerald-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 transition-all duration-200 flex items-center justify-between gap-4 select-none overflow-hidden"
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center border transition-all duration-200 bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
@@ -118,8 +128,11 @@ export function ModeSelectView({
               {/* 1. 身份蓝图 (醒目主推 · 琥珀金) */}
               <div
                 data-testid="mode-card-identity-blueprint"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectMode('identity-blueprint')}
-                className="group relative cursor-pointer rounded-2xl p-5 border-2 bg-card/95 backdrop-blur-xs border-amber-500/45 hover:border-amber-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-500/15 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden shadow-sm"
+                onKeyDown={handleCardKeyDown(() => onSelectMode('identity-blueprint'))}
+                className="group relative cursor-pointer rounded-2xl p-5 border-2 bg-card/95 backdrop-blur-xs border-amber-500/45 hover:border-amber-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden shadow-sm"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/12 via-orange-500/5 to-transparent opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
@@ -138,7 +151,7 @@ export function ModeSelectView({
                   </div>
 
                   <div className="min-w-0">
-                    <h4 className="text-base font-extrabold text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors flex items-center gap-1.5 min-w-0 break-words">
+                    <h4 className="block text-base font-extrabold text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors min-w-0 break-words">
                       {t('身份蓝图')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
@@ -173,8 +186,11 @@ export function ModeSelectView({
               {/* 2. 智能聚类 (醒目主推 · 科技蓝) */}
               <div
                 data-testid="mode-card-smart-clustering"
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectMode('smart-clustering')}
-                className="group relative cursor-pointer rounded-2xl p-5 border-2 bg-card/95 backdrop-blur-xs border-blue-500/45 hover:border-blue-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/15 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden shadow-sm"
+                onKeyDown={handleCardKeyDown(() => onSelectMode('smart-clustering'))}
+                className="group relative cursor-pointer rounded-2xl p-5 border-2 bg-card/95 backdrop-blur-xs border-blue-500/45 hover:border-blue-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden shadow-sm"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-500/12 via-cyan-500/5 to-transparent opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
@@ -193,7 +209,7 @@ export function ModeSelectView({
                   </div>
 
                   <div className="min-w-0">
-                    <h4 className="text-base font-extrabold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center gap-1.5 min-w-0 break-words">
+                    <h4 className="block text-base font-extrabold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors min-w-0 break-words">
                       {t('智能聚类')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
@@ -247,8 +263,11 @@ export function ModeSelectView({
               >
                 {/* 3. 外部AI生成目录结构 (借力外部AI · 青色) */}
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onSelectMode('external-ai')}
-                  className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-cyan-500/60 hover:bg-cyan-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/5 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
+                  onKeyDown={handleCardKeyDown(() => onSelectMode('external-ai'))}
+                  className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-cyan-500/60 hover:bg-cyan-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
                 >
                   <div className="space-y-2.5 min-w-0">
                     <div className="flex items-center justify-between gap-2 min-w-0">
@@ -277,6 +296,9 @@ export function ModeSelectView({
 
                 {/* 4. 由文件推导目录树 (高级 AI · 紫色) */}
                 <div
+                  role="button"
+                  tabIndex={isAdvancedAiEnabled ? 0 : -1}
+                  aria-disabled={!isAdvancedAiEnabled}
                   onClick={() => {
                     if (!isAdvancedAiEnabled) {
                       toast.info(
@@ -286,8 +308,17 @@ export function ModeSelectView({
                     }
                     onSelectMode('fine-organize')
                   }}
+                  onKeyDown={handleCardKeyDown(() => {
+                    if (!isAdvancedAiEnabled) {
+                      toast.info(
+                        t('由文件推导目录树需要生成式引擎支持，请前往“设置 -> 生成式引擎”开启')
+                      )
+                      return
+                    }
+                    onSelectMode('fine-organize')
+                  })}
                   className={cn(
-                    'group relative rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between select-none overflow-hidden',
+                    'group relative rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/60',
                     isAdvancedAiEnabled
                       ? 'cursor-pointer bg-card/80 backdrop-blur-xs border-border/60 hover:border-purple-500/60 hover:bg-purple-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/5'
                       : 'cursor-not-allowed opacity-60 bg-muted/20 border-border/40'
@@ -336,9 +367,7 @@ export function ModeSelectView({
                         {t('由文件推导目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t(
-                          '由大模型端到端深度规划 3 套最终完整的层级目录树方案，无需繁琐步骤直接比选。'
-                        )}
+                        {t('由本地或云端大模型直接为你规划 3 套完整文件夹方案，一步到位对比选用。')}
                       </p>
                       {isAdvancedAiEnabled && (
                         <p
@@ -357,8 +386,11 @@ export function ModeSelectView({
 
                 {/* 5. 自定义目录树 (灵活自由 · 翡翠绿) */}
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onSelectMode('custom-tree')}
-                  className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-emerald-500/60 hover:bg-emerald-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/5 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
+                  onKeyDown={handleCardKeyDown(() => onSelectMode('custom-tree'))}
+                  className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-emerald-500/60 hover:bg-emerald-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
                 >
                   <div className="space-y-2.5 min-w-0">
                     <div className="flex items-center justify-between gap-2 min-w-0">
@@ -391,10 +423,10 @@ export function ModeSelectView({
           {/* ==================== 分组 2：修改已有目录 (编辑/更新组，轻量紧凑) ==================== */}
           <div className="pt-4 border-t border-border/50 space-y-3">
             <div className="flex items-center justify-between px-0.5 min-w-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0 whitespace-nowrap">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0 max-w-full">
                   <MaterialIcon icon="edit_document" className="text-xs shrink-0" />
-                  {t('修改/更新')}
+                  <span className="truncate">{t('修改/更新')}</span>
                 </span>
                 <h3
                   className="text-xs font-bold text-foreground/80 truncate min-w-0"
