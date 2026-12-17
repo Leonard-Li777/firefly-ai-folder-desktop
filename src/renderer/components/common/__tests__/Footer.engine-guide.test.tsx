@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
 import {
   _resetAppRegionStoreForTesting,
@@ -808,9 +808,15 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
   })
 
-  it('存量配置停留在 AI_SERVICE_MODE=cpu 且 llmSnapshot.installation.cpu=not_installed 时，Footer 直接按 local 展示未启动引导并自动纠偏配置', () => {
-    const updateConfigValueSpy = vi.fn().mockResolvedValue(undefined)
-    const setDesiredModeSpy = vi.fn().mockResolvedValue(true)
+  it('存量配置停留在 AI_SERVICE_MODE=cpu 且 llmSnapshot.installation.cpu=not_installed 时，Footer 直接按 local 展示未启动引导并串行自动纠偏配置', async () => {
+    const callOrder: string[] = []
+    const updateConfigValueSpy = vi.fn().mockImplementation(async () => {
+      callOrder.push('updateConfigValue')
+    })
+    const setDesiredModeSpy = vi.fn().mockImplementation(async () => {
+      callOrder.push('setDesiredMode')
+      return true
+    })
     ;(window as any).electronAPI = {
       ...(window as any).electronAPI,
       llmGateway: { setDesiredMode: setDesiredModeSpy }
@@ -843,7 +849,180 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(screen.getByTestId('engine-guide-bar')).toBeTruthy()
     expect(screen.getByTestId('engine-guide-bar').textContent).toContain('生成式引擎未启动')
     expect(container.textContent).not.toContain('[轻量CPU引擎] 已停止')
-    expect(updateConfigValueSpy).toHaveBeenCalledWith('AI_SERVICE_MODE', 'local')
-    expect(setDesiredModeSpy).toHaveBeenCalledWith('local')
+    await waitFor(() => {
+      expect(setDesiredModeSpy).toHaveBeenCalledWith('local')
+      expect(updateConfigValueSpy).toHaveBeenCalledWith('AI_SERVICE_MODE', 'local')
+    })
+    expect(callOrder).toEqual(['setDesiredMode', 'updateConfigValue'])
+  })
+
+  it('P0-1: setupState=ready && raw.status=stopped 静默后，Omni 队列分析文件不得误清 engine_offline 24h 静默记录', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        setupState: 'ready',
+        hasInstalledEngines: true,
+        modelCount: 1,
+        backend: 'cuda',
+        modelName: 'Qwen3-4B',
+        raw: { status: 'stopped' }
+      } as any
+    })
+
+    render(<Footer />)
+
+    // 点击「知道了」写入 engine_offline 24h 静默
+    fireEvent.click(screen.getByTestId('footer-dismiss-engine-guide'))
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toContain(
+      'engine_offline'
+    )
+
+    // 触发 Omni 队列分析（此时本地引擎仍为 stopped）
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          analyzing: { id: 2, fileName: 'slides.pptx', workspaceId: 1 },
+          waiting: 1,
+          isPaused: false,
+          lifecyclePhase: 'running',
+          items: [{ id: 2, fileName: 'slides.pptx', status: 'analyzing', workspaceId: 1 }]
+        } as any
+      })
+    })
+
+    // 静默记录必须保留，分析结束后也不得重新弹出
+    expect(window.localStorage.getItem('firefly.footer.engineGuideDismissedAt')).toContain(
+      'engine_offline'
+    )
+
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          analyzing: null,
+          waiting: 0,
+          isPaused: false,
+          lifecyclePhase: 'idle',
+          items: []
+        } as any
+      })
+    })
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+  })
+
+  it('P0-2: setupState=ready 且 raw.status=error 时，Footer 展示错误通栏且左下角不被「生成式引擎未启动」覆写', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        setupState: 'ready',
+        hasInstalledEngines: true,
+        modelCount: 1,
+        backend: 'cuda',
+        modelName: 'Qwen3-4B',
+        raw: { status: 'error', error: 'CUDA out of memory' }
+      } as any
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(screen.getByTestId('footer-error-banner')).toBeTruthy()
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+    expect(container.textContent).not.toContain('生成式引擎未启动')
+  })
+
+  it('P1-3: AI_SERVICE_MODE=cloud 但 modelMode 滞留为 cpu 且 cpu 未安装时，保持 cloud 模式，不被误判为 local', () => {
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'not_installed', local: 'not_installed' },
+      runtime: { cpu: 'stopped', local: 'stopped' }
+    }
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cloud', analysisMode: 'quick_name' } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.IDLE,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: 'gpt-4o-mini'
+    })
+    useEngineStore.setState({
+      snapshot: {
+        connected: false,
+        available: false,
+        setupState: 'needs_binary',
+        raw: null
+      } as any
+    })
+
+    render(<Footer />)
+
+    // 云端模式下绝不弹出本地生成式引擎引导横幅
+    expect(screen.queryByTestId('engine-guide-bar')).toBeNull()
+  })
+
+  it('P1-5: 轻量CPU引擎启动中（cpuRuntime=loading）遇队列分析时，保留「[轻量CPU引擎] 启动中」而非被检索式引擎覆盖', () => {
+    mockLlmGatewaySnapshot = {
+      installation: { cpu: 'installed', local: 'not_installed' },
+      runtime: { cpu: 'loading', local: 'stopped' }
+    }
+    useConfigStore.setState({
+      config: { AI_SERVICE_MODE: 'cpu', analysisMode: 'quick_name' } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.LOADING,
+      modelMode: 'cpu',
+      lastError: null,
+      modelName: null
+    })
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        analyzing: { id: 3, fileName: 'note.md', workspaceId: 1 },
+        waiting: 0,
+        isPaused: false,
+        lifecyclePhase: 'running',
+        items: [{ id: 3, fileName: 'note.md', status: 'analyzing', workspaceId: 1 }]
+      } as any
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('[轻量CPU引擎] 启动中')
+    expect(container.textContent).not.toContain('[检索式引擎] AI 分析进行中...')
+  })
+
+  it('P1-6: setupState=ready 且 raw.status=stopped 即使带有 modelName，队列分析时也应显示「[检索式引擎] AI 分析进行中...」而非「[本地] ... AI 分析进行中...」', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: true,
+        setupState: 'ready',
+        hasInstalledEngines: true,
+        modelCount: 1,
+        backend: 'cuda',
+        modelName: 'Qwen3-4B',
+        raw: { status: 'stopped' }
+      } as any
+    })
+    useModelStore.setState({
+      serviceStatus: AIServiceStatus.STOPPED,
+      modelMode: 'local',
+      lastError: null,
+      modelName: 'Qwen3-4B'
+    })
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        analyzing: { id: 4, fileName: 'contract.pdf', workspaceId: 1 },
+        waiting: 2,
+        isPaused: false,
+        lifecyclePhase: 'running',
+        items: [{ id: 4, fileName: 'contract.pdf', status: 'analyzing', workspaceId: 1 }]
+      } as any
+    })
+
+    const { container } = render(<Footer />)
+
+    expect(container.textContent).toContain('[检索式引擎] AI 分析进行中...')
+    expect(container.textContent).not.toContain('[本地]')
   })
 })
