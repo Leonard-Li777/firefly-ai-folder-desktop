@@ -1,23 +1,20 @@
 {
   "nextVersion": {
-    "version": "4.1.0",
+    "version": "4.2.0",
     "releaseNotes": [
-      "[Performance Optimization] Startup performance and AI performance are accelerated again",
-      "[Intelligent Clustering Upgrade] Supports natural language designation of organizing dimensions, one-click AI polishing of directory names, and new files can be automatically classified into existing categories.",
-      "[Video timeline label] A new screen timeline label is added to the video preview. Click to go directly to the corresponding clip. The background completion of long videos is more intelligent.",
-      "[Faster search and tags] Tag clicks and keyword searches appear in seconds, with new Pinyin and tag highlighting plus video clip content search.",
-      "[Per-directory policy customization] Configure analysis focus and naming rules independently per working directory, with more preset workflows and prompt redaction.",
-      "[Extremely fast downloads and hot updates] Installation, updates and plug-in engine upgrades are multi-threaded to accelerate downloads. The bottom bar has permanent update progress and supports silent engine updates in the background.",
-      "[Login and Account Experience] Supports trial first and then login, unifying installation packages at home and abroad. The international version supports quick login, email verification and invitation code redemption.",
-      "[Document and video preview] Pure text preview resident voice reading toolbar, fix Markdown switching problem, optimize local video and column preview fluency",
-      "[Improved recognition accuracy] Significantly reduces the misjudgment rate of long documents and novels, upgrades double verification of sensitive content, and fixes problems with smart naming extensions and duplicate names",
-      "[Comprehensive multi-language improvement] Adapted to Arabic typesetting, real-time language synchronization between the desktop and the local AI engine, and calibration of labels and interface layouts in 10 languages",
-      "[Security and Stability Enhancement] Added abnormal exit self-check and data maintenance entrance, strengthened offline plug-in import verification and multi-platform store distribution support",
-      "[Interface and Engine Stability] Integrate refreshing engine and status prompt bars, fully optimize error descriptions, and fix AI engine startup issues in older Windows systems."
+      "[Newly launched audio and video enhancement] Added new audio and video in-depth understanding and enhancement mode, supports bottom quick switching and free migration of model directories, making audio and video content search more accurate",
+      "[Video Analysis Duration Unlocked] Remove the 300-second video analysis limit of the free version, and long videos can also fully generate screen timeline labels and multi-language content summaries",
+      "[Professional design material support] Added professional design material identification and extremely fast thumbnail preview, supporting separate opening and custom organization strategies by working directory",
+      "[Comprehensive acceleration of startup and analysis] Reconstruct the cold start process to realize the main interface opening in seconds, and optimize the experience of batch analysis of large folders, loading of large images, and priority analysis of the current directory",
+      "[Organization and guidance experience upgrade] The organization mode page highlights \"Identity Blueprint\" and \"Smart Clustering\", automatically jumps after the first analysis and supports exporting virtual directories at any time.",
+      "[Optimization of login and benefit redemption] Mainland China version login has been upgraded to a clear three-step guide and the official account QR code has been enlarged, and a new entrance for redeeming discount codes and invitation codes has been added.",
+      "[Intelligent configuration adaptation and anti-stuttering] Automatically adapts and analyzes time consumption based on computer performance, provides vernacular prompts when low-end devices run slowly, and automatically and safely rolls back if the graphics card accelerates abnormally",
+      "[Accurate reinforcement of naming and tags] Comprehensively standardize intelligent naming extensions to prevent duplication and accidental coverage, and optimize Chinese and English tag cleaning, hierarchical classification, and photo location identification.",
+      "[Stable update and multi-language improvement] The installation update adds an alternate download source and integrity check and supports Microsoft App Store distribution, fixes hibernation and status false alarms, and calibrates 10 language translations"
     ],
     "forceUpdate": false
   },
-  "lastUpdated": "2026-11-01T08:00:00.000Z",
+  "lastUpdated": "2026-12-17T08:00:00.000Z",
   "latestNews": [
     {
       "text": "V4 Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc."
