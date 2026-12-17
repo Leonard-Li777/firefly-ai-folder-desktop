@@ -388,7 +388,7 @@ const EnterpriseActivationFlow: React.FC<{
       if (result.success) {
         if (onConfirmRegion) {
           const regionOutcome = await onConfirmRegion()
-          if (regionOutcome === 'switching') {
+          if (regionOutcome === 'switching' || regionOutcome === 'degraded') {
             return
           }
           if (regionOutcome === 'error') {

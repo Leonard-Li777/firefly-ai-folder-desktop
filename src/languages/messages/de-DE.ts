@@ -15125,10 +15125,10 @@ export default {
   '54194':
     '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
   '54195':
-    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser f?r die internationale Version. Falls Sie das falsche Installationspaket heruntergeladen haben, k?nnen Sie oben direkt zu einem internationalen Konto wechseln und sich anmelden.',
+    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die internationale Version. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem internationalen Konto wechseln und sich anmelden.',
   '54196':
-    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser f?r die Version f?r Festlandchina. Falls Sie das falsche Installationspaket heruntergeladen haben, k?nnen Sie oben direkt zu einem Konto f?r Festlandchina wechseln und sich anmelden.',
+    'Ihr aktuelles Netzwerk und Ihre Zeitzone eignen sich besser für die Version für Festlandchina. Falls Sie das falsche Installationspaket heruntergeladen haben, können Sie oben direkt zu einem Konto für Festlandchina wechseln und sich anmelden.',
   '54197':
-    'Ihre aktuelle Netzwerkumgebung stimmt nicht mit der Region dieser Version ?berein. Sie k?nnen oben die Version wechseln, bevor Sie sich anmelden.',
-  '54198': '?berpr?fung des Regionswechsels fehlgeschlagen. Bitte versuchen Sie es erneut.'
+    'Ihre aktuelle Netzwerkumgebung stimmt nicht mit der Region dieser Version überein. Sie können oben die Version wechseln, bevor Sie sich anmelden.',
+  '54198': 'Überprüfung des Regionswechsels fehlgeschlagen. Bitte versuchen Sie es erneut.'
 }

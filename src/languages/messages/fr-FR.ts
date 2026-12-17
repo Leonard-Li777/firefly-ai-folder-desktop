@@ -15132,10 +15132,10 @@ export default {
   '54194':
     '基础视频画面分析时长上限对所有版本统一开放，可在下方自由调节最长至 3 小时；如需整片音画联合检索与原生视频深度理解，可在「待补分析文件」开启影音深度增强。',
   '54195':
-    "Votre r?seau et votre fuseau horaire actuels conviennent mieux ? l'?dition internationale. Si vous avez t?l?charg? le mauvais programme d'installation, vous pouvez basculer directement vers un compte international ci-dessus pour vous connecter.",
+    "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition internationale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte international ci-dessus pour vous connecter.",
   '54196':
-    "Votre r?seau et votre fuseau horaire actuels conviennent mieux ? l'?dition Chine continentale. Si vous avez t?l?charg? le mauvais programme d'installation, vous pouvez basculer directement vers un compte Chine continentale ci-dessus pour vous connecter.",
+    "Votre réseau et votre fuseau horaire actuels conviennent mieux à l'édition Chine continentale. Si vous avez téléchargé le mauvais programme d'installation, vous pouvez basculer directement vers un compte Chine continentale ci-dessus pour vous connecter.",
   '54197':
-    "Votre environnement r?seau actuel ne correspond pas ? la r?gion de cette ?dition. Vous pouvez changer d'?dition ci-dessus avant de vous connecter.",
-  '54198': '?chec de la v?rification du changement de r?gion. Veuillez r?essayer.'
+    "Votre environnement réseau actuel ne correspond pas à la région de cette édition. Vous pouvez changer d'édition ci-dessus avant de vous connecter.",
+  '54198': 'Échec de la vérification du changement de région. Veuillez réessayer.'
 }
