@@ -363,7 +363,18 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10008-10076)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2865-2929)"
     ],
-    "$id": 54189
+    "$id": 54189,
+    "$reviewed": {
+      "ar-EG": "26a73ba7",
+      "de-DE": "1f554623",
+      "en-US": "fb75c102",
+      "es-ES": "2774b5b0",
+      "fr-FR": "b64d9ce2",
+      "ja-JP": "b7f709f3",
+      "ko-KR": "ea7f2d29",
+      "pt-PT": "5df83bc1",
+      "ru-RU": "12d90a7d"
+    }
   },
   "无限极速目录槽位": {
     "en-US": "Unlimited fast directory slots",
@@ -621,7 +632,18 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10877-10896)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2331-2350)"
     ],
-    "$id": 54190
+    "$id": 54190,
+    "$reviewed": {
+      "ar-EG": "520bb1ba",
+      "de-DE": "9d72bef6",
+      "en-US": "5b1ef534",
+      "es-ES": "7cf19c1c",
+      "fr-FR": "cfd207be",
+      "ja-JP": "4bb5dd44",
+      "ko-KR": "2c32d9b0",
+      "pt-PT": "1484e98c",
+      "ru-RU": "af7c15a0"
+    }
   },
   "有限极速/私有/虚拟目录槽位": {
     "en-US": "Limited High-Speed/Private/Virtual Directory Slots",
@@ -2446,7 +2468,18 @@
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(16005-16021)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(18580-18596)"
     ],
-    "$id": 39226
+    "$id": 39226,
+    "$reviewed": {
+      "ar-EG": "742c00ee",
+      "de-DE": "6997de01",
+      "en-US": "ca16c3d5",
+      "es-ES": "7aff57b8",
+      "fr-FR": "995691f3",
+      "ja-JP": "badfe67a",
+      "ko-KR": "b34e4349",
+      "pt-PT": "52d4319a",
+      "ru-RU": "9d02a880"
+    }
   },
   "企业版授权激活成功！": {
     "en-US": "Enterprise version license activation successful!",
@@ -3098,7 +3131,7 @@
   },
   "联名福利已到账！已获得 {days} 天 Pro 会员与 {firecores} 萤火奖励": {
     "en-US": "The joint benefits have arrived! Received {days} days of Pro membership and {firecores} Firefly rewards",
-    "es-ES": "¡Llegaron los beneficios conjuntos! Recibí {days} días de membresía Pro y {firecores} recompensas Firefly",
+    "es-ES": "¡Beneficios conjuntos acreditados! Has recibido {days} días de membresía Pro y {firecores} Firecores",
     "ar-EG": "لقد وصلت الفوائد المشتركة! حصلت على {days} يوم من العضوية الاحترافية و{firecores} مكافآت Firefly",
     "pt-PT": "Os benefícios conjuntos chegaram! Recebeu {days} dias de assinatura Pro e {firecores} recompensas Firefly",
     "ru-RU": "Совместная выгода пришла! Получили {days} дней подписки Pro и {firecores} наград Firefly.",
@@ -3107,7 +3140,18 @@
     "fr-FR": "Les avantages communs sont arrivés ! Vous avez reçu {days} jours d'abonnement Pro et {firecores} récompenses Firefly",
     "ko-KR": "공동 혜택이 도착했습니다! {days}일 간의 Pro 멤버십과 {firecores} Firefly 보상을 받았습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(806-855)"],
-    "$id": 39022
+    "$id": 39022,
+    "$reviewed": {
+      "ar-EG": "856d1ac2",
+      "de-DE": "3c5927da",
+      "en-US": "3ab11e37",
+      "es-ES": "895b0063",
+      "fr-FR": "ba0b1a73",
+      "ja-JP": "7e2fe217",
+      "ko-KR": "a0cd727e",
+      "pt-PT": "8afbfdbe",
+      "ru-RU": "6f881f37"
+    }
   },
   "联名福利已到账！已获得 {days} 天 Pro 会员": {
     "en-US": "The joint benefits have arrived! Obtained {days} days of Pro membership",
@@ -3120,20 +3164,42 @@
     "fr-FR": "Les avantages communs sont arrivés ! Vous avez obtenu {days} jours d'abonnement Pro",
     "ko-KR": "공동 혜택이 도착했습니다! {days}일간 Pro 멤버십을 획득했습니다",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(951-982)"],
-    "$id": 39023
+    "$id": 39023,
+    "$reviewed": {
+      "ar-EG": "7ee63fc1",
+      "de-DE": "608f9cb4",
+      "en-US": "f07a93ec",
+      "es-ES": "cb200359",
+      "fr-FR": "6d32469f",
+      "ja-JP": "3be25dd5",
+      "ko-KR": "f7781c5e",
+      "pt-PT": "8b17c8fc",
+      "ru-RU": "cd49126f"
+    }
   },
   "联名福利已到账！已获得 {firecores} 萤火奖励": {
-    "en-US": "The joint benefits have arrived! Received {firecores} firefly reward",
-    "es-ES": "¡Llegaron los beneficios conjuntos! Recibiste {firecores} recompensa de luciérnaga",
-    "ar-EG": "لقد وصلت الفوائد المشتركة! حصلت على {firecores} مكافأة اليراع",
-    "pt-PT": "Os benefícios conjuntos chegaram! Recebeu {firecores} recompensa vaga-lume",
-    "ru-RU": "Совместная выгода пришла! Получено {firecores} награда Firefly",
-    "ja-JP": "共同特典が到着しました！ {firecores} 個のホタル報酬を受け取りました",
-    "de-DE": "Die gemeinsamen Vorteile sind da! {firecores} Glühwürmchen-Belohnung erhalten",
-    "fr-FR": "Les avantages communs sont arrivés ! Vous avez reçu {firecores} récompense de luciole",
-    "ko-KR": "공동 혜택이 도착했습니다! {firecores} 반딧불 보상을 받았습니다.",
+    "en-US": "Joint benefits credited! Received {firecores} Firecores",
+    "es-ES": "¡Beneficios conjuntos acreditados! Has recibido {firecores} Firecores",
+    "ar-EG": "تمت إضافة المزايا المشتركة! حصلت على {firecores} Firecores",
+    "pt-PT": "Benefícios conjuntos creditados! Recebeu {firecores} Firecores",
+    "ru-RU": "Совместные бонусы зачислены! Получено {firecores} Firecores",
+    "ja-JP": "コラボ特典が付与されました！{firecores} Firecores を獲得しました",
+    "de-DE": "Gemeinsame Vorteile gutgeschrieben! {firecores} Firecores erhalten",
+    "fr-FR": "Avantages conjoints crédités ! Vous avez reçu {firecores} Firecores",
+    "ko-KR": "제휴 혜택이 지급되었습니다! {firecores} Firecores를 받았습니다",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1047-1079)"],
-    "$id": 39024
+    "$id": 39024,
+    "$reviewed": {
+      "ar-EG": "71bd0e8a",
+      "de-DE": "834f5ae6",
+      "en-US": "c1ec7784",
+      "es-ES": "d888d27d",
+      "fr-FR": "1a8511a1",
+      "ja-JP": "997e786c",
+      "ko-KR": "f10ccf10",
+      "pt-PT": "14eee8c1",
+      "ru-RU": "56159b40"
+    }
   },
   "联名福利已到账！": {
     "en-US": "The joint benefits have arrived!",
@@ -3146,88 +3212,165 @@
     "fr-FR": "Les avantages communs sont arrivés !",
     "ko-KR": "공동 혜택이 도착했습니다!",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1113-1125)"],
-    "$id": 39025
+    "$id": 39025,
+    "$reviewed": {
+      "ar-EG": "481a5a4f",
+      "de-DE": "8b052289",
+      "en-US": "fc6704e1",
+      "es-ES": "1262061b",
+      "fr-FR": "8b3571de",
+      "ja-JP": "94acdb88",
+      "ko-KR": "760c7959",
+      "pt-PT": "79051c92",
+      "ru-RU": "6636911a"
+    }
   },
   "本次联名活动加赠名额已领完，已为您发放常规邀请奖励": {
     "en-US": "The bonus quota for this joint event has been used up, and regular invitation rewards have been issued to you.",
     "es-ES": "La cuota de bonificación para este evento conjunto se ha agotado y se le han otorgado recompensas de invitación regulares.",
     "ar-EG": "تم استنفاد الحصة الإضافية لهذا الحدث المشترك، وتم إصدار مكافآت دعوة منتظمة لك.",
-    "pt-PT": "A cota de bônus para este evento conjunto se esgotou e recompensas regulares por convite foram emitidas para você.",
+    "pt-PT": "A quota de bónus desta campanha conjunta esgotou-se e foram-lhe atribuídas as recompensas de convite habituais.",
     "ru-RU": "Бонусная квота на это совместное мероприятие исчерпана, и вам выданы очередные награды за приглашения.",
     "ja-JP": "今回の共同イベントのボーナス枠は全てなくなり、通常の招待報酬が発行されました。",
     "de-DE": "Das Bonuskontingent für diese gemeinsame Veranstaltung ist ausgeschöpft und es wurden regelmäßige Einladungsprämien an Sie ausgezahlt.",
     "fr-FR": "Le quota de bonus pour cet événement commun a été épuisé et des récompenses d'invitation régulières vous ont été décernées.",
     "ko-KR": "이번 합동 이벤트의 보너스 할당량이 모두 소진되어 정기 초대 보상이 지급되었습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1189-1218)"],
-    "$id": 39026
+    "$id": 39026,
+    "$reviewed": {
+      "ar-EG": "56581d22",
+      "de-DE": "f6348ec5",
+      "en-US": "48afd7e8",
+      "es-ES": "7192656d",
+      "fr-FR": "4bdfb31e",
+      "ja-JP": "f48a9e5d",
+      "ko-KR": "021320d6",
+      "pt-PT": "3a5b2723",
+      "ru-RU": "f7ab1e93"
+    }
   },
   "联名活动暂未生效，已为您发放常规邀请奖励": {
     "en-US": "The joint activity has not taken effect yet. Regular invitation rewards have been issued to you.",
     "es-ES": "La actividad conjunta aún no ha entrado en vigor. Se le han otorgado recompensas de invitación regulares.",
     "ar-EG": "ولم يدخل النشاط المشترك حيز التنفيذ بعد. تم إصدار مكافآت دعوة منتظمة لك.",
-    "pt-PT": "A atividade conjunta ainda não entrou em vigor. Recompensas regulares de convite foram emitidas para você.",
+    "pt-PT": "A campanha conjunta ainda não entrou em vigor. Foram-lhe atribuídas as recompensas de convite habituais.",
     "ru-RU": "Совместная деятельность пока не вступила в силу. Вам выданы регулярные награды за приглашение.",
     "ja-JP": "この共同活動はまだ発効していない。定期的に招待特典が発行されています。",
     "de-DE": "Die gemeinsame Aktion hat noch keine Wirkung gezeigt. Ihnen wurden regelmäßig Einladungsprämien zugeteilt.",
     "fr-FR": "L'activité commune n'a pas encore pris effet. Des récompenses d'invitation régulières vous ont été décernées.",
     "ko-KR": "공동 활동은 아직 발효되지 않았습니다. 정기 초대 보상이 지급되었습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1322-1346)"],
-    "$id": 39027
+    "$id": 39027,
+    "$reviewed": {
+      "ar-EG": "9c931e9f",
+      "de-DE": "4900d468",
+      "en-US": "6faf8021",
+      "es-ES": "63a6dd04",
+      "fr-FR": "1bc290b9",
+      "ja-JP": "f5098812",
+      "ko-KR": "e7803672",
+      "pt-PT": "fc0eeb63",
+      "ru-RU": "08b9bd3c"
+    }
   },
   "福利码兑换成功！": {
-    "en-US": "The welfare code was redeemed successfully!",
-    "es-ES": "¡El código de bienestar se canjeó con éxito!",
-    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح!",
-    "pt-PT": "O código de bem-estar foi resgatado com sucesso!",
-    "ru-RU": "Код благосостояния успешно погашен!",
-    "ja-JP": "福利厚生コードは正常に引き換えられました。",
-    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst!",
-    "fr-FR": "Le code social a été utilisé avec succès !",
-    "ko-KR": "복지 코드가 성공적으로 사용되었습니다!",
+    "en-US": "Promo code redeemed successfully!",
+    "es-ES": "¡Código promocional canjeado con éxito!",
+    "ar-EG": "تم استرداد الرمز الترويجي بنجاح!",
+    "pt-PT": "Código promocional resgatado com sucesso!",
+    "ru-RU": "Промокод успешно активирован!",
+    "ja-JP": "特典コードの引き換えに成功しました！",
+    "de-DE": "Aktionscode erfolgreich eingelöst!",
+    "fr-FR": "Code promotionnel utilisé avec succès !",
+    "ko-KR": "혜택 코드가 성공적으로 등록되었습니다!",
     "$files": [
       "src/renderer/components/tier/campaign-benefit-toast.ts(1559-1571)",
       "src/renderer/components/tier/campaign-benefit-toast.ts(1941-1953)"
     ],
-    "$id": 39028
+    "$id": 39028,
+    "$reviewed": {
+      "ar-EG": "8ca6ad83",
+      "de-DE": "b8795afa",
+      "en-US": "2e4c5ff1",
+      "es-ES": "fc974648",
+      "fr-FR": "40f4d994",
+      "ja-JP": "45fbe3ce",
+      "ko-KR": "ba9291ed",
+      "pt-PT": "9d45440f",
+      "ru-RU": "a81a4c12"
+    }
   },
   "福利码兑换成功！已为您开通终身 Pro 会员": {
-    "en-US": "The welfare code was redeemed successfully! Lifetime Pro membership has been opened for you",
-    "es-ES": "¡El código de bienestar se canjeó con éxito! Se ha abierto la membresía Lifetime Pro para usted",
-    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تم فتح عضوية Lifetime Pro لك",
-    "pt-PT": "O código de bem-estar foi resgatado com sucesso! A assinatura Lifetime Pro foi aberta para você",
-    "ru-RU": "Код благосостояния успешно погашен! Для вас открыто членство Lifetime Pro",
-    "ja-JP": "福利厚生コードは正常に引き換えられました。ライフタイム プロ メンバーシップが開設されました",
-    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! Die Lifetime Pro-Mitgliedschaft wurde für Sie eröffnet",
-    "fr-FR": "Le code social a été utilisé avec succès ! L'adhésion Lifetime Pro a été ouverte pour vous",
-    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! 귀하를 위한 Lifetime Pro 멤버십이 개설되었습니다",
+    "en-US": "Promo code redeemed! Lifetime Pro membership has been activated for you.",
+    "es-ES": "¡Código promocional canjeado! Se ha activado tu membresía Pro vitalicia.",
+    "ar-EG": "تم استرداد الرمز الترويجي بنجاح! تم تفعيل عضوية Pro مدى الحياة لك.",
+    "pt-PT": "Código promocional resgatado com sucesso! A assinatura Pro vitalícia foi ativada na sua conta.",
+    "ru-RU": "Промокод успешно активирован! Для вас активирована пожизненная подписка Pro.",
+    "ja-JP": "特典コードの引き換えに成功しました！永久 Pro メンバーシップが有効になりました。",
+    "de-DE": "Aktionscode erfolgreich eingelöst! Die lebenslange Pro-Mitgliedschaft wurde für Sie aktiviert.",
+    "fr-FR": "Code promotionnel utilisé avec succès ! L'abonnement Pro à vie a été activé pour vous.",
+    "ko-KR": "혜택 코드가 등록되었습니다! 평생 Pro 멤버십이 활성화되었습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1631-1657)"],
-    "$id": 39029
+    "$id": 39029,
+    "$reviewed": {
+      "ar-EG": "9d237ace",
+      "de-DE": "f91f994e",
+      "en-US": "75790baa",
+      "es-ES": "de518b25",
+      "fr-FR": "84e82cdf",
+      "ja-JP": "44c96e7b",
+      "ko-KR": "3d8701f5",
+      "pt-PT": "29574423",
+      "ru-RU": "2bb250c4"
+    }
   },
   "福利码兑换成功！已到账 {days} 天 Pro 会员": {
-    "en-US": "The welfare code was redeemed successfully! Pro membership has been received for {days} days",
-    "es-ES": "¡El código de bienestar se canjeó con éxito! Se ha recibido la membresía Pro durante {days} días",
-    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تم استلام العضوية الاحترافية لمدة {days} يوم",
-    "pt-PT": "O código de bem-estar foi resgatado com sucesso! A assinatura Pro foi recebida há {days} dias",
-    "ru-RU": "Код благосостояния успешно погашен! Членство Pro получено на {days} дн.",
-    "ja-JP": "福利厚生コードは正常に引き換えられました。プロ メンバーシップを受け取ってから {days} 日間が経過しました",
-    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! Die Pro-Mitgliedschaft besteht seit {days} Tagen",
-    "fr-FR": "Le code social a été utilisé avec succès ! L'adhésion Pro a été reçue depuis {days} jours",
-    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! {days}일 동안 Pro 멤버십을 받았습니다",
+    "en-US": "Promo code redeemed! {days} days of Pro membership have been credited.",
+    "es-ES": "¡Código promocional canjeado! Se han acreditado {days} días de membresía Pro.",
+    "ar-EG": "تم استرداد الرمز الترويجي بنجاح! تمت إضافة {days} يومًا من عضوية Pro.",
+    "pt-PT": "Código promocional resgatado com sucesso! Foram creditados {days} dias de assinatura Pro.",
+    "ru-RU": "Промокод успешно активирован! Начислено {days} дн. подписки Pro.",
+    "ja-JP": "特典コードの引き換えに成功しました！{days} 日分の Pro メンバーシップが付与されました。",
+    "de-DE": "Aktionscode erfolgreich eingelöst! {days} Tage Pro-Mitgliedschaft wurden gutgeschrieben.",
+    "fr-FR": "Code promotionnel utilisé avec succès ! {days} jours d'abonnement Pro ont été crédités.",
+    "ko-KR": "혜택 코드가 등록되었습니다! Pro 멤버십 {days}일이 지급되었습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1717-1748)"],
-    "$id": 39030
+    "$id": 39030,
+    "$reviewed": {
+      "ar-EG": "0b073dea",
+      "de-DE": "428489d0",
+      "en-US": "9d9470f1",
+      "es-ES": "befcf63b",
+      "fr-FR": "17c7981c",
+      "ja-JP": "713da6e1",
+      "ko-KR": "4d3a6c24",
+      "pt-PT": "6f8b46ae",
+      "ru-RU": "f04e0503"
+    }
   },
   "福利码兑换成功！已到账 {amount} 萤火": {
-    "en-US": "The welfare code was redeemed successfully! Received {amount} Yinghuo",
-    "es-ES": "¡El código de bienestar se canjeó con éxito! Recibido {amount} Yinghuo",
-    "ar-EG": "تم استرداد رمز الرعاية الاجتماعية بنجاح! تلقى {amount} Yinghuo",
-    "pt-PT": "O código de bem-estar foi resgatado com sucesso! Recebeu {amount} Yinghuo",
-    "ru-RU": "Код благосостояния успешно погашен! Получено {amount} Инхо",
-    "ja-JP": "福利厚生コードは正常に引き換えられました。 {amount} 英火を受け取りました",
-    "de-DE": "Der Sozialcode wurde erfolgreich eingelöst! {amount} Yinghuo erhalten",
-    "fr-FR": "Le code social a été utilisé avec succès ! Reçu {amount} Yinghuo",
-    "ko-KR": "복지 코드가 성공적으로 사용되었습니다! {amount} Yinghuo를 받았습니다.",
+    "en-US": "Promo code redeemed! {amount} Firecores have been credited.",
+    "es-ES": "¡Código promocional canjeado! Se han acreditado {amount} Firecores.",
+    "ar-EG": "تم استرداد الرمز الترويجي بنجاح! تمت إضافة {amount} Firecores.",
+    "pt-PT": "Código promocional resgatado com sucesso! Foram creditados {amount} Firecores.",
+    "ru-RU": "Промокод успешно активирован! Начислено {amount} Firecores.",
+    "ja-JP": "特典コードの引き換えに成功しました！{amount} Firecores が付与されました。",
+    "de-DE": "Aktionscode erfolgreich eingelöst! {amount} Firecores wurden gutgeschrieben.",
+    "fr-FR": "Code promotionnel utilisé avec succès ! {amount} Firecores ont été crédités.",
+    "ko-KR": "혜택 코드가 등록되었습니다! {amount} Firecores가 지급되었습니다.",
     "$files": ["src/renderer/components/tier/campaign-benefit-toast.ts(1853-1880)"],
-    "$id": 39031
+    "$id": 39031,
+    "$reviewed": {
+      "ar-EG": "e0c7fbe4",
+      "de-DE": "636dd027",
+      "en-US": "f05e775d",
+      "es-ES": "7ef7b9b2",
+      "fr-FR": "54569818",
+      "ja-JP": "8b28e5a9",
+      "ko-KR": "ec20be0e",
+      "pt-PT": "c9e96f45",
+      "ru-RU": "5d55bd9e"
+    }
   },
   "邀请码格式不正确，请输入有效的 8 位或 16 位邀请码或邀请链接": {
     "en-US": "The invitation code format is incorrect. Please enter a valid 8-digit or 16-digit invitation code or invitation link.",
@@ -3243,7 +3386,18 @@
       "src/renderer/components/tier/DeviceBindModal.tsx(20123-20160)",
       "src/renderer/components/tier/DeviceBindModal.tsx(3828-3865)"
     ],
-    "$id": 39087
+    "$id": 39087,
+    "$reviewed": {
+      "ar-EG": "fd901cf6",
+      "de-DE": "a5b5ea43",
+      "en-US": "90d30626",
+      "es-ES": "dc5ed5b0",
+      "fr-FR": "e2261f68",
+      "ja-JP": "e8f95936",
+      "ko-KR": "e583546a",
+      "pt-PT": "eea3e754",
+      "ru-RU": "2f40e610"
+    }
   },
   "口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令": {
     "en-US": "The password is incorrect. Please scan the QR code to follow the public account \"{name}\" and enter the 4-digit password in the automatic reply.",
@@ -3550,7 +3704,18 @@
       "src/renderer/components/tier/DeviceBindModal.tsx(24531-24539)",
       "src/renderer/components/tier/DeviceBindModal.tsx(24661-24669)"
     ],
-    "$id": 39088
+    "$id": 39088,
+    "$reviewed": {
+      "ar-EG": "357cf8ee",
+      "de-DE": "e8949f31",
+      "en-US": "ba3f4822",
+      "es-ES": "f7bbce96",
+      "fr-FR": "d370269c",
+      "ja-JP": "22c09e50",
+      "ko-KR": "d0046c7f",
+      "pt-PT": "229e1b8c",
+      "ru-RU": "411853be"
+    }
   },
   "关注公众号": {
     "en-US": "Follow the public account",
@@ -3566,7 +3731,18 @@
       "src/renderer/components/tier/DeviceBindModal.tsx(24569-24578)",
       "src/renderer/components/tier/DeviceBindModal.tsx(24713-24722)"
     ],
-    "$id": 39089
+    "$id": 39089,
+    "$reviewed": {
+      "ar-EG": "98f6af36",
+      "de-DE": "699e2aed",
+      "en-US": "749b7a34",
+      "es-ES": "82f08690",
+      "fr-FR": "4482d08e",
+      "ja-JP": "3e36f630",
+      "ko-KR": "e22a33f4",
+      "pt-PT": "38bfb4fe",
+      "ru-RU": "14bddf52"
+    }
   },
   "好友邀请": {
     "en-US": "Friend invitation",
@@ -3579,7 +3755,18 @@
     "fr-FR": "Invitation d'un ami",
     "ko-KR": "친구 초대",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24608-24616)"],
-    "$id": 39090
+    "$id": 39090,
+    "$reviewed": {
+      "ar-EG": "74a3fcb9",
+      "de-DE": "cd0a2ea3",
+      "en-US": "2aa562b9",
+      "es-ES": "4fdf6233",
+      "fr-FR": "ac54d59b",
+      "ja-JP": "2c5d5d80",
+      "ko-KR": "bf6a1063",
+      "pt-PT": "666358fd",
+      "ru-RU": "a9c5e7b1"
+    }
   },
   "验证邮箱": {
     "en-US": "Verify email",
@@ -3592,7 +3779,18 @@
     "fr-FR": "Vérifier l'e-mail",
     "ko-KR": "이메일 확인",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24726-24734)"],
-    "$id": 39091
+    "$id": 39091,
+    "$reviewed": {
+      "ar-EG": "497eeedf",
+      "de-DE": "9125276b",
+      "en-US": "eb57dd1d",
+      "es-ES": "6863eb58",
+      "fr-FR": "b6f15455",
+      "ja-JP": "eaeb0cbe",
+      "ko-KR": "b3ceab58",
+      "pt-PT": "a681c2d4",
+      "ru-RU": "ce619093"
+    }
   },
   "填写好友邀请码 · 领取萤火奖励": {
     "en-US": "Fill in the friend invitation code · Receive Firefly rewards",
@@ -3603,9 +3801,20 @@
     "ja-JP": "友達招待コードを入力してください · Firefly 報酬を受け取ります",
     "de-DE": "Geben Sie den Einladungscode für Freunde ein. · Erhalten Sie Firefly-Prämien",
     "fr-FR": "Remplissez le code d'invitation d'un ami · Recevez des récompenses Firefly",
-    "ko-KR": "친구초대코드 입력 · 반딧불 보상받기",
+    "ko-KR": "친구 초대 코드 입력 · Firefly 보상 받기",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28331-28351)"],
-    "$id": 39092
+    "$id": 39092,
+    "$reviewed": {
+      "ar-EG": "c7f36039",
+      "de-DE": "7a8e5871",
+      "en-US": "ea5f4ac0",
+      "es-ES": "a7b73605",
+      "fr-FR": "00370a3f",
+      "ja-JP": "9781a40c",
+      "ko-KR": "1a095d21",
+      "pt-PT": "e974b56d",
+      "ru-RU": "411fcd56"
+    }
   },
   "关注公众号或绑定邮箱 · 完成账号激活": {
     "en-US": "Follow the official account or bind your email · Complete account activation",
@@ -3690,7 +3899,18 @@
     "fr-FR": "Le mot de passe du compte officiel a été vérifié ! Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
     "ko-KR": "공식 계정 비밀번호가 확인되었습니다! 친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28686-28721)"],
-    "$id": 39093
+    "$id": 39093,
+    "$reviewed": {
+      "ar-EG": "853d01a9",
+      "de-DE": "fa6fa7cd",
+      "en-US": "097119d8",
+      "es-ES": "4dc8b2d8",
+      "fr-FR": "0ce8618b",
+      "ja-JP": "57aea0b1",
+      "ko-KR": "e79710a7",
+      "pt-PT": "e6198858",
+      "ru-RU": "e658504a"
+    }
   },
   "微信已扫码成功！任选一种方式即可完成激活，后续升级与福利不错过": {
     "en-US": "The WeChat code has been scanned successfully! Choose any method to complete the activation, and don’t miss out on subsequent upgrades and benefits.",
@@ -3703,7 +3923,18 @@
     "fr-FR": "Le code WeChat a été scanné avec succès ! Choisissez n’importe quelle méthode pour terminer l’activation et ne manquez pas les mises à niveau et les avantages ultérieurs.",
     "ko-KR": "WeChat 코드가 성공적으로 스캔되었습니다! 활성화를 완료하려면 어떤 방법을 선택하세요. 후속 업그레이드와 혜택을 놓치지 마세요.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28812-28847)"],
-    "$id": 39094
+    "$id": 39094,
+    "$reviewed": {
+      "ar-EG": "6c46c46e",
+      "de-DE": "ce6b4ae9",
+      "en-US": "cb5324ec",
+      "es-ES": "36dd108e",
+      "fr-FR": "e3713688",
+      "ja-JP": "df044dd9",
+      "ko-KR": "f77159c5",
+      "pt-PT": "bd84d3d2",
+      "ru-RU": "f7c46222"
+    }
   },
   "微信已扫码成功！请扫码关注官方公众号获取 4 位数字口令": {
     "en-US": "The WeChat code has been scanned successfully! Please scan the QR code and follow the official public account to obtain the 4-digit password",
@@ -3716,7 +3947,18 @@
     "fr-FR": "Le code WeChat a été scanné avec succès ! Veuillez scanner le code QR et suivre le compte public officiel pour obtenir le mot de passe à 4 chiffres",
     "ko-KR": "WeChat 코드가 성공적으로 스캔되었습니다! QR 코드를 스캔하고 공식 공개 계정을 따라 4자리 비밀번호를 받으세요.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28869-28901)"],
-    "$id": 39095
+    "$id": 39095,
+    "$reviewed": {
+      "ar-EG": "f4aca88a",
+      "de-DE": "f3f78f8d",
+      "en-US": "e70b572c",
+      "es-ES": "37de025e",
+      "fr-FR": "9ef8535a",
+      "ja-JP": "10849a3b",
+      "ko-KR": "0970f6ca",
+      "pt-PT": "06fa121f",
+      "ru-RU": "f2e06fac"
+    }
   },
   "使用微信扫描小程序码，同一账号支持在多台设备间共享权益": {
     "en-US": "Use WeChat to scan the mini program code, and the same account supports sharing benefits among multiple devices.",
@@ -4024,20 +4266,42 @@
     "fr-FR": "Scannez et suivez « {name} » sur WeChat",
     "ko-KR": "WeChat에서 \"{name}\"를 스캔하고 팔로우하세요.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36082-36101)"],
-    "$id": 39096
+    "$id": 39096,
+    "$reviewed": {
+      "ar-EG": "149164a7",
+      "de-DE": "7c12af78",
+      "en-US": "127672c3",
+      "es-ES": "a817373f",
+      "fr-FR": "ed225ada",
+      "ja-JP": "39bba37a",
+      "ko-KR": "71bd9e92",
+      "pt-PT": "c2cb93a7",
+      "ru-RU": "1d717c47"
+    }
   },
   "关注后点「私信」查看欢迎语中的 4 位数字口令（也可回复“口令”获取）": {
     "en-US": "After following, click \"Private Message\" to view the 4-digit password in the welcome message (you can also reply \"Password\" to obtain it)",
     "es-ES": "Después de seguir, haga clic en \"Mensaje privado\" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder \"Contraseña\" para obtenerla)",
     "ar-EG": "بعد المتابعة اضغط على \"رسالة خاصة\" لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الرد بكلمة المرور للحصول عليها)",
-    "pt-PT": "Após seguir, clique em “Mensagem Privada” para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode responder “Senha” para obtê-la)",
+    "pt-PT": "Após seguir, clique em \"Mensagem privada\" para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder \"口令\" para o obter)",
     "ru-RU": "После этого нажмите «Личное сообщение», чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете ответить «Пароль», чтобы получить его).",
     "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
     "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
-    "ko-KR": "팔로우 후 '비밀번호'를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. ('비밀번호'라고 답장하여 비밀번호를 얻을 수도 있습니다.)",
+    "ko-KR": "팔로우 후 '개인 메시지'를 클릭하면 환영 메시지에 포함된 4자리 인증 코드를 확인할 수 있습니다('口令'이라고 답장하여 받을 수도 있습니다).",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36267-36306)"],
-    "$id": 39097
+    "$id": 39097,
+    "$reviewed": {
+      "ar-EG": "8ea6ae40",
+      "de-DE": "b72ef60b",
+      "en-US": "de23d3b6",
+      "es-ES": "4f481bf6",
+      "fr-FR": "c2d3afca",
+      "ja-JP": "ef8fabe8",
+      "ko-KR": "7a8168a9",
+      "pt-PT": "8fd2567e",
+      "ru-RU": "227b696e"
+    }
   },
   "输入 4 位数字口令": {
     "en-US": "Enter 4-digit password",
@@ -4050,7 +4314,18 @@
     "fr-FR": "Entrez le mot de passe à 4 chiffres",
     "ko-KR": "비밀번호 4자리를 입력하세요",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36526-36540)"],
-    "$id": 39098
+    "$id": 39098,
+    "$reviewed": {
+      "ar-EG": "6c168908",
+      "de-DE": "2cfc8010",
+      "en-US": "453cbf52",
+      "es-ES": "926b550c",
+      "fr-FR": "bdfb379b",
+      "ja-JP": "708a295b",
+      "ko-KR": "ec9bdb6b",
+      "pt-PT": "94f4e296",
+      "ru-RU": "fedd2bcb"
+    }
   },
   "输入公众号回复的 4 位数字口令": {
     "en-US": "Enter the 4-digit password for the official account reply",
@@ -4373,6 +4648,7 @@
       "en-US": "5500eef9",
       "es-ES": "fec96c97",
       "fr-FR": "992dbd53",
+      "ja-JP": "a676f3c1",
       "ko-KR": "cd6f9480",
       "pt-PT": "12219b82",
       "ru-RU": "3164c0ab"
@@ -4413,7 +4689,18 @@
     "fr-FR": "Changer un autre compte WeChat",
     "ko-KR": "다른 WeChat 계정 변경",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(42683-42695)"],
-    "$id": 39100
+    "$id": 39100,
+    "$reviewed": {
+      "ar-EG": "280be72d",
+      "de-DE": "b63b9dc5",
+      "en-US": "4e13d80d",
+      "es-ES": "25878fd2",
+      "fr-FR": "4d778553",
+      "ja-JP": "b1c91937",
+      "ko-KR": "4d82f7eb",
+      "pt-PT": "545a97e9",
+      "ru-RU": "57356a81"
+    }
   },
   "好友邀请码（选填）": {
     "en-US": "Friend invitation code (optional)",
@@ -4426,7 +4713,18 @@
     "fr-FR": "Code d'invitation d'un ami (facultatif)",
     "ko-KR": "친구 초대 코드(선택)",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(43626-43639)"],
-    "$id": 39101
+    "$id": 39101,
+    "$reviewed": {
+      "ar-EG": "c016281a",
+      "de-DE": "84d70d66",
+      "en-US": "144bbbeb",
+      "es-ES": "30b96953",
+      "fr-FR": "da5f99b3",
+      "ja-JP": "7cd8ce9d",
+      "ko-KR": "be6e7be0",
+      "pt-PT": "05ac89cc",
+      "ru-RU": "3986b61b"
+    }
   },
   "双方均可获赠萤火奖励": {
     "en-US": "Both parties can receive Firefly rewards",
@@ -4439,7 +4737,18 @@
     "fr-FR": "Les deux parties peuvent recevoir des récompenses Firefly",
     "ko-KR": "양측 모두 Firefly 보상을 받을 수 있습니다.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(43797-43811)"],
-    "$id": 39102
+    "$id": 39102,
+    "$reviewed": {
+      "ar-EG": "26b91fc0",
+      "de-DE": "3776019d",
+      "en-US": "afbbc82e",
+      "es-ES": "48ffca8a",
+      "fr-FR": "59fd9f4e",
+      "ja-JP": "8ca8e2bf",
+      "ko-KR": "47ce54b8",
+      "pt-PT": "ca10399a",
+      "ru-RU": "306a3ffd"
+    }
   },
   "输入好友的 8 位或 16 位邀请码或邀请链接": {
     "en-US": "Enter your friend’s 8-digit or 16-digit invitation code or invitation link",
@@ -4452,7 +4761,18 @@
     "fr-FR": "Entrez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami",
     "ko-KR": "친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(43992-44019)"],
-    "$id": 39103
+    "$id": 39103,
+    "$reviewed": {
+      "ar-EG": "fd17870f",
+      "de-DE": "a146e2e7",
+      "en-US": "c6560280",
+      "es-ES": "df88c41d",
+      "fr-FR": "82d5497a",
+      "ja-JP": "b7d85417",
+      "ko-KR": "c88801a7",
+      "pt-PT": "9818a8c5",
+      "ru-RU": "789d9f79"
+    }
   },
   "支持直接粘贴好友分享的邀请链接，系统会自动提取邀请码": {
     "en-US": "Supports directly pasting invitation links shared by friends, and the system will automatically extract the invitation code",
@@ -4465,7 +4785,18 @@
     "fr-FR": "Prend en charge le collage direct des liens d'invitation partagés par des amis, et le système extraira automatiquement le code d'invitation",
     "ko-KR": "친구가 공유한 초대 링크를 직접 붙여넣는 기능을 지원하며 시스템이 자동으로 초대 코드를 추출합니다.",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(44871-44901)"],
-    "$id": 39104
+    "$id": 39104,
+    "$reviewed": {
+      "ar-EG": "2adf03c1",
+      "de-DE": "12808418",
+      "en-US": "52398940",
+      "es-ES": "25e0c4af",
+      "fr-FR": "d544cbcb",
+      "ja-JP": "ff60db1c",
+      "ko-KR": "6195fa30",
+      "pt-PT": "56f91ceb",
+      "ru-RU": "d4ba22c9"
+    }
   },
   "使用邀请码并进入软件": {
     "en-US": "Use the invitation code and enter the software",
@@ -4474,37 +4805,70 @@
     "pt-PT": "Use o código de convite e entre no software",
     "ru-RU": "Используйте код приглашения и войдите в программное обеспечение",
     "ja-JP": "招待コードを使用してソフトウェアに入る",
-    "de-DE": "Verwenden Sie den Einladungscode und geben Sie die Software ein",
+    "de-DE": "Einladungscode verwenden und App öffnen",
     "fr-FR": "Utilisez le code d'invitation et entrez dans le logiciel",
     "ko-KR": "초대 코드를 사용하여 소프트웨어에 들어가십시오",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(45622-45636)"],
-    "$id": 39105
+    "$id": 39105,
+    "$reviewed": {
+      "ar-EG": "129e7292",
+      "de-DE": "de13d892",
+      "en-US": "236e924c",
+      "es-ES": "7cfe9b15",
+      "fr-FR": "29cb32db",
+      "ja-JP": "a9e6e7fd",
+      "ko-KR": "42cf2218",
+      "pt-PT": "81f6b863",
+      "ru-RU": "87e158fe"
+    }
   },
   "正在进入软件...": {
     "en-US": "Entering software...",
     "es-ES": "Entrando al software...",
     "ar-EG": "دخول البرامج...",
-    "pt-PT": "Entrando no software...",
-    "ru-RU": "Ввод программного обеспечения...",
-    "ja-JP": "ソフトウェアを入力中...",
-    "de-DE": "Software eingeben...",
-    "fr-FR": "Saisie du logiciel...",
-    "ko-KR": "소프트웨어를 입력하는 중...",
+    "pt-PT": "A entrar na aplicação...",
+    "ru-RU": "Вход в приложение...",
+    "ja-JP": "アプリを起動しています...",
+    "de-DE": "App wird geöffnet...",
+    "fr-FR": "Ouverture de l'application...",
+    "ko-KR": "앱에 진입하는 중...",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(46229-46242)"],
-    "$id": 39106
+    "$id": 39106,
+    "$reviewed": {
+      "ar-EG": "4e1e40f4",
+      "de-DE": "891731de",
+      "en-US": "88fa0732",
+      "es-ES": "3404bfb8",
+      "fr-FR": "cc4d27ea",
+      "ja-JP": "ec679aab",
+      "ko-KR": "1781cc3d",
+      "pt-PT": "4b834d62",
+      "ru-RU": "56e97e53"
+    }
   },
   "暂无邀请码，跳过并进入软件": {
     "en-US": "There is no invitation code yet, skip and enter the software",
     "es-ES": "Aún no hay código de invitación, omita e ingrese al software.",
     "ar-EG": "لا يوجد رمز دعوة بعد، قم بالتخطي والدخول إلى البرنامج",
     "pt-PT": "Ainda não há código de convite, pule e entre no software",
-    "ru-RU": "Кода приглашения пока нет, пропустите и введите программное обеспечение",
+    "ru-RU": "Нет кода приглашения — пропустить и открыть приложение",
     "ja-JP": "招待コードはまだありません。スキップしてソフトウェアに入ります",
-    "de-DE": "Es gibt noch keinen Einladungscode, überspringen Sie ihn und geben Sie die Software ein",
+    "de-DE": "Kein Einladungscode vorhanden — überspringen und App öffnen",
     "fr-FR": "Il n'y a pas encore de code d'invitation, ignorez et entrez dans le logiciel",
-    "ko-KR": "아직 초대 코드가 없습니다. 건너뛰고 소프트웨어를 입력하세요.",
+    "ko-KR": "초대 코드가 없습니다. 건너뛰고 앱으로 이동",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(46307-46324)"],
-    "$id": 39107
+    "$id": 39107,
+    "$reviewed": {
+      "ar-EG": "92d871a5",
+      "de-DE": "5e34d8e0",
+      "en-US": "fe76a912",
+      "es-ES": "bac0856d",
+      "fr-FR": "a9b45b9c",
+      "ja-JP": "b36dbebb",
+      "ko-KR": "3f4a21b7",
+      "pt-PT": "475b7e01",
+      "ru-RU": "85882394"
+    }
   },
   "返回上一步": {
     "en-US": "Return to previous step",
@@ -4517,7 +4881,18 @@
     "fr-FR": "Revenir à l'étape précédente",
     "ko-KR": "이전 단계로 돌아가기",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(47047-47056)"],
-    "$id": 39108
+    "$id": 39108,
+    "$reviewed": {
+      "ar-EG": "98986e4d",
+      "de-DE": "db69974d",
+      "en-US": "a9268891",
+      "es-ES": "bf56cdc9",
+      "fr-FR": "94e916ba",
+      "ja-JP": "6604652c",
+      "ko-KR": "34ac7517",
+      "pt-PT": "8f787b89",
+      "ru-RU": "ae0fa2f7"
+    }
   },
   "绑定与账号激活成功": {
     "en-US": "Binding and account activation successful",
@@ -5311,7 +5686,18 @@
     "fr-FR": "Veuillez saisir un code d'invitation valide, un code exclusif de blogueur ou un lien d'invitation.",
     "ko-KR": "유효한 초대 코드, 블로거 전용 코드 또는 초대 링크를 입력하세요.",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(5495-5519)"],
-    "$id": 39032
+    "$id": 39032,
+    "$reviewed": {
+      "ar-EG": "323c50cf",
+      "de-DE": "6056d0ae",
+      "en-US": "a27775bf",
+      "es-ES": "05a4a2b0",
+      "fr-FR": "ecd3d5c8",
+      "ja-JP": "6e8788af",
+      "ko-KR": "b64c9f4b",
+      "pt-PT": "44030d48",
+      "ru-RU": "b1a26e8e"
+    }
   },
   "兑换成功！已增加 {amount} 个文件分析额度": {
     "en-US": "Redemption successful! Added {amount} file analysis credits.",
@@ -6359,7 +6745,18 @@
     "fr-FR": "Code d'invitation de 4 à 24 chiffres, code exclusif de blogueur ou lien d'invitation",
     "ko-KR": "4~24자리 초대코드, 블로거 전용코드 또는 초대링크",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36861-36885)"],
-    "$id": 39033
+    "$id": 39033,
+    "$reviewed": {
+      "ar-EG": "fde5c0fd",
+      "de-DE": "8793be21",
+      "en-US": "579a0eb1",
+      "es-ES": "23ac83a3",
+      "fr-FR": "30ce72c1",
+      "ja-JP": "c2f21eca",
+      "ko-KR": "de237a45",
+      "pt-PT": "38ecd747",
+      "ru-RU": "0c731281"
+    }
   },
   "立即领取": {
     "en-US": "Claim Now",
@@ -6410,17 +6807,28 @@
     }
   },
   "我有福利码 / 抽奖码": {
-    "en-US": "I have a welfare code / lottery code",
-    "es-ES": "Tengo un código de bienestar/código de lotería",
-    "ar-EG": "لدي رمز الرعاية الاجتماعية/رمز اليانصيب",
-    "pt-PT": "Eu tenho um código de bem-estar/código de loteria",
-    "ru-RU": "У меня есть код благосостояния/код лотереи",
-    "ja-JP": "福利厚生コード/宝くじコードを持っています",
-    "de-DE": "Ich habe einen Wohlfahrtscode / Lotteriecode",
-    "fr-FR": "J'ai un code d'assistance sociale/un code de loterie",
-    "ko-KR": "복지코드/복권코드가 있어요",
+    "en-US": "I have a promo / giveaway code",
+    "es-ES": "Tengo un código promocional / de sorteo",
+    "ar-EG": "لدي رمز ترويجي / رمز سحب",
+    "pt-PT": "Tenho um código promocional / de sorteio",
+    "ru-RU": "У меня есть промокод / код розыгрыша",
+    "ja-JP": "特典コード / 抽選コードを持っています",
+    "de-DE": "Ich habe einen Aktions- / Gewinnspielcode",
+    "fr-FR": "J'ai un code promotionnel / de tirage au sort",
+    "ko-KR": "혜택 코드 / 추첨 코드가 있습니다",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38454-38469)"],
-    "$id": 39034
+    "$id": 39034,
+    "$reviewed": {
+      "ar-EG": "839e01ee",
+      "de-DE": "c652fb73",
+      "en-US": "79ce6144",
+      "es-ES": "5412a7b0",
+      "fr-FR": "dcfe74cb",
+      "ja-JP": "4ed0e10b",
+      "ko-KR": "d264cb34",
+      "pt-PT": "3daf693a",
+      "ru-RU": "15745e2d"
+    }
   },
   "输入一次性活动福利码或抽奖码": {
     "en-US": "Enter the one-time event benefit code or lottery code",
@@ -6433,7 +6841,18 @@
     "fr-FR": "Entrez le code d'avantage unique de l'événement ou le code de loterie",
     "ko-KR": "일회성 이벤트 혜택코드 또는 추첨코드를 입력하세요.",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38632-38650)"],
-    "$id": 39035
+    "$id": 39035,
+    "$reviewed": {
+      "ar-EG": "32df9a11",
+      "de-DE": "92beb41c",
+      "en-US": "4e2be047",
+      "es-ES": "3f668270",
+      "fr-FR": "a7414dad",
+      "ja-JP": "141a71f5",
+      "ko-KR": "2f89c9f0",
+      "pt-PT": "0a3b8546",
+      "ru-RU": "7112dbf7"
+    }
   },
   "兑换福利码": {
     "en-US": "Redeem benefit code",
@@ -6446,7 +6865,18 @@
     "fr-FR": "Utiliser le code avantage",
     "ko-KR": "혜택 코드 사용",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39325-39334)"],
-    "$id": 39036
+    "$id": 39036,
+    "$reviewed": {
+      "ar-EG": "40d0bf22",
+      "de-DE": "8b375773",
+      "en-US": "d73ed249",
+      "es-ES": "a5622626",
+      "fr-FR": "459d6539",
+      "ja-JP": "4d04754c",
+      "ko-KR": "233a8024",
+      "pt-PT": "ce5c7741",
+      "ru-RU": "ce3493c8"
+    }
   },
   "输入活动赠送的一次性福利码后，对应会员天数或萤火奖励将立即同步到您的账号。": {
     "en-US": "After entering the one-time benefit code given by the event, the corresponding membership days or Firefly rewards will be synchronized to your account immediately.",
@@ -6459,7 +6889,18 @@
     "fr-FR": "Après avoir saisi le code avantage unique donné par l'événement, les jours d'adhésion ou les récompenses Firefly correspondants seront immédiatement synchronisés avec votre compte.",
     "ko-KR": "이벤트에서 제공되는 일회성 혜택 코드를 입력하면 해당 멤버십 기간 또는 Firefly 보상이 귀하의 계정에 즉시 동기화됩니다.",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39493-39557)"],
-    "$id": 39037
+    "$id": 39037,
+    "$reviewed": {
+      "ar-EG": "a7ed9320",
+      "de-DE": "f30c99dc",
+      "en-US": "31fe71f7",
+      "es-ES": "172772a5",
+      "fr-FR": "5a5641f9",
+      "ja-JP": "d315ca56",
+      "ko-KR": "3b87a514",
+      "pt-PT": "c0d48758",
+      "ru-RU": "33d6eb7c"
+    }
   },
   "需要更多萤火？支持按需随心充值": {
     "en-US": "Need more Fireflies? Top up anytime, any amount",
@@ -6661,17 +7102,28 @@
     }
   },
   "萤火消费遵循\"先扣除、后使用\"的原则，支持兑换目录槽位、私有目录无限额度与导出等权益（部分功能解锁后永久有效）；全片影音深度增强属于 Pro 专业版专属权益，免费版可体验每部视频前 60%（最长 5 分钟）。": {
-    "en-US": "Firefly consumption follows the principle of \"deduct first, use later\" and supports rights such as redeeming catalog slots, unlimited private catalogs, and exporting (some functions are permanently valid after being unlocked); in-depth enhancement of full-length video and audio is an exclusive benefit of the Pro version, and the free version can experience the first 60% of each video (up to 5 minutes).",
-    "es-ES": "El consumo de Firefly sigue el principio de \"deducir primero, usar después\" y admite derechos como canjear espacios en el catálogo, catálogos privados ilimitados y exportar (algunas funciones son válidas permanentemente después de desbloquearse); La mejora en profundidad de vídeo y audio completos es un beneficio exclusivo de la versión Pro, y la versión gratuita puede experimentar el primer 60% de cada vídeo (hasta 5 minutos).",
-    "ar-EG": "يتبع استهلاك Firefly مبدأ \"الخصم أولاً، الاستخدام لاحقًا\" ويدعم الحقوق مثل استرداد فتحات الكتالوج، وكتالوجات خاصة غير محدودة، والتصدير (بعض الوظائف صالحة بشكل دائم بعد فتحها)؛ يعد التحسين المتعمق للفيديو والصوت الكامل ميزة حصرية للإصدار الاحترافي، ويمكن للإصدار المجاني تجربة أول 60% من كل فيديو (حتى 5 دقائق).",
-    "pt-PT": "O consumo do Firefly segue o princípio de “deduzir primeiro, usar depois” e suporta direitos como resgate de slots de catálogo, catálogos privados ilimitados e exportação (algumas funções são permanentemente válidas após serem desbloqueadas); o aprimoramento profundo de vídeo e áudio completos é um benefício exclusivo da versão Pro, e a versão gratuita pode experimentar os primeiros 60% de cada vídeo (até 5 minutos).",
-    "ru-RU": "Потребление Firefly следует принципу «сначала вычитай, потом используй» и поддерживает такие права, как погашение слотов каталога, неограниченное количество частных каталогов и экспорт (некоторые функции действительны постоянно после разблокировки); глубокое улучшение полноформатного видео и аудио является эксклюзивным преимуществом версии Pro, а бесплатная версия может воспроизводить первые 60% каждого видео (до 5 минут).",
-    "ja-JP": "Firefly の消費は、「最初に控除し、後で使用する」の原則に従い、カタログ スロットの引き換え、無制限のプライベート カタログ、エクスポートなどの権利をサポートします (一部の機能はロック解除後は永続的に有効です)。フルレングスのビデオとオーディオの徹底的な強化は Pro バージョンだけの特典であり、無料バージョンでは各ビデオの最初の 60% (最大 5 分) を体験できます。",
-    "de-DE": "Der Firefly-Verbrauch folgt dem Prinzip „Zuerst abziehen, später verwenden“ und unterstützt Rechte wie das Einlösen von Katalogslots, unbegrenzte private Kataloge und das Exportieren (einige Funktionen bleiben nach der Freischaltung dauerhaft gültig); Die umfassende Verbesserung von Video und Audio in voller Länge ist ein exklusiver Vorteil der Pro-Version, und mit der kostenlosen Version können Sie die ersten 60 % jedes Videos (bis zu 5 Minuten) erleben.",
-    "fr-FR": "La consommation de Firefly suit le principe « déduire d'abord, utiliser plus tard » et prend en charge des droits tels que l'utilisation d'emplacements de catalogue, des catalogues privés illimités et l'exportation (certaines fonctions sont valables en permanence après avoir été déverrouillées) ; L'amélioration en profondeur de la vidéo et de l'audio complets est un avantage exclusif de la version Pro, et la version gratuite permet de découvrir les premiers 60 % de chaque vidéo (jusqu'à 5 minutes).",
-    "ko-KR": "Firefly 소비는 \"먼저 공제하고 나중에 사용\"하는 원칙을 따르며 카탈로그 슬롯 상환, 무제한 개인 카탈로그 및 내보내기와 같은 권리를 지원합니다(일부 기능은 잠금 해제된 후 영구적으로 유효합니다). 전체 길이의 비디오 및 오디오를 심층적으로 향상시키는 것은 Pro 버전의 독점 혜택이며, 무료 버전은 각 비디오의 처음 60%(최대 5분)를 경험할 수 있습니다.",
+    "en-US": "Firecores consumption follows a \"deduct first, use after\" principle, supporting perks such as directory slots, unlimited private directories, and exports (some features remain permanently unlocked). Full-length deep audio/video enhancement is exclusive to Pro; the free version lets you try the first 60% of each video (up to 5 minutes).",
+    "es-ES": "El consumo de Firecores sigue el principio de \"deducir primero y usar después\", y permite canjear ranuras de directorio, directorios privados ilimitados y exportación (algunas funciones quedan desbloqueadas de forma permanente). La mejora profunda de audio y vídeo completos es exclusiva de Pro; la versión gratuita permite probar el primer 60 % de cada vídeo (hasta 5 minutos).",
+    "ar-EG": "يتبع استهلاك Firecores مبدأ \"الخصم أولاً ثم الاستخدام\"، ويدعم مزايا مثل فتحات الأدلة والأدلة الخاصة غير المحدودة والتصدير (تبقى بعض الميزات مفتوحة بشكل دائم بعد تفعيلها). يعد التحسين العميق لكامل الصوت والفيديو ميزة حصرية لإصدار Pro، بينما يتيح الإصدار المجاني تجربة أول 60% من كل فيديو (حتى 5 دقائق).",
+    "pt-PT": "O consumo de Firecores segue o princípio \"deduzir primeiro, utilizar depois\" e permite resgatar espaços de diretórios, diretórios privados ilimitados e exportação (algumas funcionalidades permanecem desbloqueadas permanentemente). O melhoramento profundo de áudio e vídeo completos é exclusivo da versão Pro; a versão gratuita permite experimentar os primeiros 60% de cada vídeo (até 5 minutos).",
+    "ru-RU": "Списание Firecores работает по принципу «сначала списание, затем использование» и позволяет открывать слоты каталогов, безлимитные приватные каталоги и экспорт (часть функций остаётся доступной навсегда). Глубокое улучшение всего аудио и видео доступно только в версии Pro; в бесплатной версии можно опробовать первые 60% каждого видео (до 5 минут).",
+    "ja-JP": "Firecores の消費は「先引き・後利用」の原則に従い、ディレクトリスロット、プライベートディレクトリの無制限枠、エクスポートなどの特典と交換できます（一部機能は解除後永久に有効）。全編の音声・映像ディープ拡張は Pro 版限定特典で、無料版では各動画の最初の 60%（最大 5 分）を体験できます。",
+    "de-DE": "Der Verbrauch von Firecores folgt dem Prinzip „erst abziehen, dann nutzen“ und unterstützt Vorteile wie Verzeichnis-Slots, unbegrenzte private Verzeichnisse und Exporte (einige Funktionen bleiben nach Freischaltung dauerhaft aktiv). Die tiefgehende Audio-/Video-Erweiterung in voller Länge ist Pro-exklusiv; in der kostenlosen Version können die ersten 60 % jedes Videos (bis zu 5 Minuten) getestet werden.",
+    "fr-FR": "La consommation de Firecores suit le principe « déduire d'abord, utiliser ensuite » et permet de débloquer des emplacements de répertoires, des répertoires privés illimités et l'exportation (certaines fonctionnalités restent actives en permanence). L'amélioration approfondie audio/vidéo intégrale est exclusive à la version Pro ; la version gratuite permet d'essayer les 60 % initiaux de chaque vidéo (jusqu'à 5 minutes).",
+    "ko-KR": "Firecores 소비는 \"선차감 후사용\" 원칙을 따르며 디렉터리 슬롯, 개인 디렉터리 무제한 할당량 및 내보내기 등의 혜택을 교환할 수 있습니다(일부 기능은 잠금 해제 후 영구 유효). 전체 길이 오디오/비디오 심층 향상은 Pro 전용 혜택이며, 무료 버전에서는 각 동영상의 처음 60%(최대 5분)를 체험할 수 있습니다.",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45491-45622)"],
-    "$id": 54191
+    "$id": 54191,
+    "$reviewed": {
+      "ar-EG": "005d379d",
+      "de-DE": "6d4120d8",
+      "en-US": "2cdd9828",
+      "es-ES": "b061f0ca",
+      "fr-FR": "1f27cabf",
+      "ja-JP": "153e0aef",
+      "ko-KR": "c2147acc",
+      "pt-PT": "88e1f77b",
+      "ru-RU": "2eb43eb9"
+    }
   },
   "登录成功，但邀请码格式无效，您可以在萤火规则中重新输入": {
     "en-US": "Signed in, but the referral code format is invalid. You can re-enter it in Firecores Rules.",
@@ -7637,59 +8089,114 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(132-139)"],
-    "$id": 39227
+    "$id": 39227,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.",
     "es-ES": "Se detecta que su red y zona horaria actuales son más adecuadas para utilizar la versión internacional. Si descargó el paquete de instalación incorrecto, puede cambiar directamente a la cuenta de la versión internacional para iniciar sesión arriba.",
     "ar-EG": "تم اكتشاف أن شبكتك الحالية ومنطقتك الزمنية أكثر ملاءمة لاستخدام الإصدار الدولي. إذا قمت بتنزيل حزمة التثبيت الخاطئة، فيمكنك التبديل مباشرةً إلى حساب الإصدار الدولي لتسجيل الدخول أعلاه.",
-    "pt-PT": "Foi detectado que sua rede e fuso horário atuais são mais adequados para usar a versão internacional. Se você baixou o pacote de instalação errado, você pode mudar diretamente para a conta da versão internacional para fazer login acima.",
+    "pt-PT": "Foi detetado que a sua rede e fuso horário atuais são mais adequados para a versão internacional. Se transferiu o pacote de instalação errado, pode mudar diretamente para a conta da versão internacional acima para iniciar sessão.",
     "ru-RU": "Обнаружено, что ваша текущая сеть и часовой пояс больше подходят для использования международной версии. Если вы загрузили неправильный установочный пакет, вы можете напрямую переключиться на учетную запись международной версии, чтобы войти в систему выше.",
     "ja-JP": "現在のネットワークとタイムゾーンは国際版の使用に適していることが検出されました。間違ったインストール パッケージをダウンロードした場合は、上記の国際版アカウントに直接切り替えてログインできます。",
     "de-DE": "Es wurde festgestellt, dass Ihr aktuelles Netzwerk und Ihre Zeitzone besser für die Verwendung der internationalen Version geeignet sind. Wenn Sie das falsche Installationspaket heruntergeladen haben, können Sie direkt zum Konto der internationalen Version wechseln, um sich oben anzumelden.",
     "fr-FR": "Il est détecté que votre réseau et votre fuseau horaire actuels sont plus adaptés à l'utilisation de la version internationale. Si vous avez téléchargé le mauvais package d'installation, vous pouvez directement passer au compte de la version internationale pour vous connecter ci-dessus.",
     "ko-KR": "현재 네트워크와 시간대가 국제 버전을 사용하는 데 더 적합한 것으로 감지되었습니다. 잘못된 설치 패키지를 다운로드한 경우 해외 버전 계정으로 바로 전환하여 위에서 로그인할 수 있습니다.",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(747-808)"],
-    "$id": 39228
+    "$id": 39228,
+    "$reviewed": {
+      "ar-EG": "9b4d7fd7",
+      "de-DE": "3f9758b7",
+      "en-US": "75904114",
+      "es-ES": "eba0215e",
+      "fr-FR": "a9b5d820",
+      "ja-JP": "653496cb",
+      "ko-KR": "d63d2a31",
+      "pt-PT": "f4e9ed5b",
+      "ru-RU": "587c4066"
+    }
   },
   "检测到您当前网络与时区更适合使用中国大陆版。若下载错了安装包，可直接在上方切换至中国大陆版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the Mainland China version. If you download the wrong installation package, you can directly switch to the mainland China version account to log in above.",
     "es-ES": "Se detecta que su red y zona horaria actuales son más adecuadas para utilizar la versión de China continental. Si descarga el paquete de instalación incorrecto, puede cambiar directamente a la cuenta de la versión de China continental para iniciar sesión arriba.",
     "ar-EG": "تم اكتشاف أن شبكتك الحالية ومنطقتك الزمنية أكثر ملاءمة لاستخدام إصدار البر الرئيسي للصين. إذا قمت بتنزيل حزمة التثبيت الخاطئة، فيمكنك التبديل مباشرة إلى حساب إصدار البر الرئيسي للصين لتسجيل الدخول أعلاه.",
-    "pt-PT": "Foi detectado que a sua rede e fuso horário atuais são mais adequados para usar a versão da China Continental. Se você baixar o pacote de instalação errado, poderá mudar diretamente para a conta da versão da China continental para fazer login acima.",
+    "pt-PT": "Foi detetado que a sua rede e fuso horário atuais são mais adequados para a versão da China Continental. Se transferiu o pacote de instalação errado, pode mudar diretamente para a conta da versão da China Continental acima para iniciar sessão.",
     "ru-RU": "Обнаружено, что ваша текущая сеть и часовой пояс больше подходят для использования версии для материкового Китая. Если вы загрузили неправильный установочный пакет, вы можете напрямую переключиться на учетную запись версии для материкового Китая, чтобы войти в систему выше.",
     "ja-JP": "現在のネットワークとタイムゾーンは、中国本土バージョンの使用により適していることが検出されました。間違ったインストール パッケージをダウンロードした場合は、中国本土バージョンのアカウントに直接切り替えて上記のログインを行うことができます。",
     "de-DE": "Es wurde festgestellt, dass Ihr aktuelles Netzwerk und Ihre Zeitzone besser für die Verwendung der Version für Festlandchina geeignet sind. Wenn Sie das falsche Installationspaket herunterladen, können Sie oben direkt zum Konto der Festland-China-Version wechseln und sich anmelden.",
     "fr-FR": "Il est détecté que votre réseau et votre fuseau horaire actuels sont plus adaptés à l'utilisation de la version de Chine continentale. Si vous téléchargez le mauvais package d'installation, vous pouvez passer directement au compte de la version Chine continentale pour vous connecter ci-dessus.",
     "ko-KR": "현재 네트워크와 시간대가 중국 본토 버전을 사용하는 데 더 적합한 것으로 확인되었습니다. 잘못된 설치 패키지를 다운로드한 경우 중국 본토 버전 계정으로 직접 전환하여 위에서 로그인할 수 있습니다.",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(862-929)"],
-    "$id": 39229
+    "$id": 39229,
+    "$reviewed": {
+      "ar-EG": "97d262a1",
+      "de-DE": "c96b8eb9",
+      "en-US": "964f7fc0",
+      "es-ES": "35a596a6",
+      "fr-FR": "db2802a8",
+      "ja-JP": "a29d05cc",
+      "ko-KR": "3482acfe",
+      "pt-PT": "523b419b",
+      "ru-RU": "3e4729c1"
+    }
   },
   "检测到当前网络环境与当前版本区域不一致，您可在上方切换版本后再登录。": {
     "en-US": "It is detected that the current network environment is inconsistent with the current version area. You can switch the version above and log in again.",
     "es-ES": "Se detecta que el entorno de red actual no coincide con el área de la versión actual. Puede cambiar la versión anterior e iniciar sesión nuevamente.",
     "ar-EG": "تم اكتشاف أن بيئة الشبكة الحالية غير متوافقة مع منطقة الإصدار الحالي. يمكنك تبديل الإصدار أعلاه وتسجيل الدخول مرة أخرى.",
-    "pt-PT": "É detectado que o ambiente de rede atual é inconsistente com a área da versão atual. Você pode mudar a versão acima e fazer login novamente.",
+    "pt-PT": "Foi detetado que o ambiente de rede atual não coincide com a região desta versão. Pode mudar de versão acima antes de iniciar sessão.",
     "ru-RU": "Обнаружено, что текущая сетевая среда не соответствует области текущей версии. Вы можете переключить версию выше и снова войти в систему.",
     "ja-JP": "現在のネットワーク環境が現在のバージョン領域と矛盾していることが検出されました。上記のバージョンに切り替えて再度ログインしてください。",
     "de-DE": "Es wurde festgestellt, dass die aktuelle Netzwerkumgebung nicht mit dem aktuellen Versionsbereich übereinstimmt. Sie können oben die Version wechseln und sich erneut anmelden.",
     "fr-FR": "Il est détecté que l'environnement réseau actuel est incohérent avec la zone de version actuelle. Vous pouvez changer la version ci-dessus et vous reconnecter.",
     "ko-KR": "현재 네트워크 환경이 현재 버전 영역과 일치하지 않는 것으로 감지됩니다. 위의 버전으로 전환하신 후 다시 로그인하시면 됩니다.",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(952-990)"],
-    "$id": 39230
+    "$id": 39230,
+    "$reviewed": {
+      "ar-EG": "4fc5a6ca",
+      "de-DE": "06825cb1",
+      "en-US": "25941db7",
+      "es-ES": "889667da",
+      "fr-FR": "25883457",
+      "ja-JP": "1227f4d9",
+      "ko-KR": "bf2aedbd",
+      "pt-PT": "8cfc368a",
+      "ru-RU": "e97390b7"
+    }
   },
   "扫码联系官方主账号，或前往国际频道底部「Discuss」进入交流群 Firefly_AI_Folder Chat": {
     "en-US": "Scan the QR code to contact the official main account, or go to \"Discuss\" at the bottom of the international channel to enter the communication group Firefly_AI_Folder Chat",
     "es-ES": "Escanee el código QR para comunicarse con la cuenta principal oficial, o vaya a \"Discutir\" en la parte inferior del canal internacional para ingresar al grupo de comunicación Firefly_AI_Folder Chat",
     "ar-EG": "قم بمسح رمز QR للتواصل مع الحساب الرئيسي الرسمي، أو انتقل إلى \"مناقشة\" أسفل القناة الدولية للدخول إلى مجموعة التواصل Firefly_AI_Folder Chat",
-    "pt-PT": "Digitalize o código QR para entrar em contato com a conta principal oficial ou vá em \"Discutir\" na parte inferior do canal internacional para entrar no grupo de comunicação Firefly_AI_Folder Chat",
+    "pt-PT": "Digitalize o código QR para contactar a conta principal oficial ou aceda a \"Discuss\" na parte inferior do canal internacional para entrar no grupo Firefly_AI_Folder Chat",
     "ru-RU": "Отсканируйте QR-код, чтобы связаться с официальным основным аккаунтом, или перейдите в раздел «Обсудить» внизу международного канала, чтобы войти в группу общения Firefly_AI_Folder Chat.",
     "ja-JP": "QR コードをスキャンして公式メイン アカウントに連絡するか、国際チャネルの下部にある「ディスカッション」に移動してコミュニケーション グループ Firefly_AI_Folder Chat に入ります。",
     "de-DE": "Scannen Sie den QR-Code, um Kontakt zum offiziellen Hauptkonto aufzunehmen, oder gehen Sie unten im internationalen Kanal auf „Diskutieren“, um der Kommunikationsgruppe Firefly_AI_Folder Chat beizutreten",
     "fr-FR": "Scannez le code QR pour contacter le compte principal officiel, ou allez dans « Discuter » en bas de la chaîne internationale pour accéder au groupe de communication Firefly_AI_Folder Chat",
     "ko-KR": "QR 코드를 스캔하여 공식 메인 계정으로 연락하거나, 국제 채널 하단의 \"토론\"으로 이동하여 커뮤니케이션 그룹 Firefly_AI_Folder Chat에 들어갑니다.",
     "$files": ["src/renderer/components/tier/TelegramQRDialog.tsx(1531-1591)"],
-    "$id": 37702
+    "$id": 37702,
+    "$reviewed": {
+      "ar-EG": "f6f94a0e",
+      "de-DE": "dce9d3fc",
+      "en-US": "f3df5c41",
+      "es-ES": "df9ff641",
+      "fr-FR": "34160971",
+      "ja-JP": "9bc7f0f5",
+      "ko-KR": "83eebab2",
+      "pt-PT": "3a826c77",
+      "ru-RU": "e6c8a842"
+    }
   },
   "严禁广告或发邀请码": {
     "en-US": "Advertising or sending invitation codes is strictly prohibited",
@@ -8140,27 +8647,49 @@
     "en-US": "Not logged in",
     "es-ES": "No iniciado sesión",
     "ar-EG": "لم يتم تسجيل الدخول",
-    "pt-PT": "Não logado",
+    "pt-PT": "Sem sessão iniciada",
     "ru-RU": "Не авторизован",
     "ja-JP": "ログインしていません",
     "de-DE": "Nicht angemeldet",
     "fr-FR": "Non connecté",
     "ko-KR": "로그인되지 않음",
     "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(13500-13507)"],
-    "$id": 38319
+    "$id": 38319,
+    "$reviewed": {
+      "ar-EG": "a1450a85",
+      "de-DE": "b7c9b203",
+      "en-US": "53802e67",
+      "es-ES": "f0a440c2",
+      "fr-FR": "35a6550b",
+      "ja-JP": "04aec14e",
+      "ko-KR": "6efafac9",
+      "pt-PT": "14bbcf87",
+      "ru-RU": "88545329"
+    }
   },
   "立即登录": {
     "en-US": "Log in now",
     "es-ES": "Inicia sesión ahora",
     "ar-EG": "قم بتسجيل الدخول الآن",
-    "pt-PT": "Faça login agora",
+    "pt-PT": "Iniciar sessão agora",
     "ru-RU": "Войти сейчас",
     "ja-JP": "今すぐログインしてください",
     "de-DE": "Melden Sie sich jetzt an",
     "fr-FR": "Connectez-vous maintenant",
     "ko-KR": "지금 로그인하세요",
     "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(14429-14437)"],
-    "$id": 38320
+    "$id": 38320,
+    "$reviewed": {
+      "ar-EG": "55382363",
+      "de-DE": "389b7942",
+      "en-US": "399747f5",
+      "es-ES": "bc25d7be",
+      "fr-FR": "cc3269ac",
+      "ja-JP": "b4ed6a97",
+      "ko-KR": "a9907127",
+      "pt-PT": "0961a615",
+      "ru-RU": "3e10ab98"
+    }
   },
   "退出登录": {
     "en-US": "Log out",
@@ -8685,14 +9214,25 @@
     "en-US": "Go to the Telegram Chinese channel (you can enter the communication group through \"Discussion\" at the bottom of the channel)",
     "es-ES": "Vaya al canal chino de Telegram (puede ingresar al grupo de comunicación a través de \"Discusión\" en la parte inferior del canal)",
     "ar-EG": "انتقل إلى قناة التليجرام الصينية (يمكنك الدخول لمجموعة التواصل من خلال \"مناقشة\" في أسفل القناة)",
-    "pt-PT": "Acesse o canal chinês do Telegram (você pode entrar no grupo de comunicação através de “Discussão” na parte inferior do canal)",
+    "pt-PT": "Aceda ao canal chinês do Telegram (pode entrar no grupo de discussão através de \"Discussão\" na parte inferior do canal)",
     "ru-RU": "Зайти на китайский канал Telegram (вступить в группу общения можно через \"Обсуждение\" внизу канала)",
     "ja-JP": "Telegram 中国語チャンネルに移動します (チャンネルの下部にある「ディスカッション」からコミュニケーション グループに参加できます)",
     "de-DE": "Gehen Sie zum Telegram-Chinesisch-Kanal (Sie können der Kommunikationsgruppe über „Diskussion“ unten im Kanal beitreten)",
     "fr-FR": "Accédez à la chaîne chinoise Telegram (vous pouvez accéder au groupe de communication via « Discussion » en bas de la chaîne)",
     "ko-KR": "텔레그램 중국어 채널에 접속하세요. (채널 하단 '토론'을 통해 소통그룹에 입장하실 수 있습니다.)",
     "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(34146-34182)"],
-    "$id": 37703
+    "$id": 37703,
+    "$reviewed": {
+      "ar-EG": "f5dfa451",
+      "de-DE": "bb13b506",
+      "en-US": "fbbc0f19",
+      "es-ES": "5493c610",
+      "fr-FR": "41f5839f",
+      "ja-JP": "c8cf74ec",
+      "ko-KR": "b1b5edc6",
+      "pt-PT": "adf909bf",
+      "ru-RU": "858a874a"
+    }
   },
   "Telegram 中文频道": {
     "en-US": "Telegram Chinese channel",
@@ -8700,12 +9240,23 @@
     "ar-EG": "قناة التليجرام الصينية",
     "pt-PT": "Canal chinês do Telegram",
     "ru-RU": "Telegram китайский канал",
-    "ja-JP": "電報中国語チャンネル",
+    "ja-JP": "Telegram 中国語チャンネル",
     "de-DE": "Chinesischer Telegram-Kanal",
     "fr-FR": "Chaîne chinoise Telegram",
     "ko-KR": "텔레그램 중국어 채널",
     "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(35094-35111)"],
-    "$id": 37704
+    "$id": 37704,
+    "$reviewed": {
+      "ar-EG": "3ecc84d9",
+      "de-DE": "751f69fe",
+      "en-US": "52ac2059",
+      "es-ES": "c628825f",
+      "fr-FR": "204c6ceb",
+      "ja-JP": "0c9be734",
+      "ko-KR": "c52d4677",
+      "pt-PT": "586b1c28",
+      "ru-RU": "c6154b91"
+    }
   },
   "关于萤核": {
     "en-US": "About Firefly",

@@ -114,13 +114,18 @@ export const useHibernationStore = create<HibernationStoreState>((set, get) => (
     const bridge = getBridge()
     if (!bridge?.onSnapshotChanged) return () => {}
 
-    // 若底层 bridge 实例已切换（例如测试替换 mock 或热重载），先安全清理旧订阅避免跨实例串扰
+    // 若底层 bridge 实例已切换（例如测试替换 mock 或热重载），先作废旧代际并安全清理旧订阅
     if (activeSubscriberCount > 0 && activeBridge !== bridge) {
       const staleTeardown = activeTeardown
+      activeSubscriptionEpoch += 1
       activeTeardown = null
       activeBridge = null
       activeSubscriberCount = 0
-      staleTeardown?.()
+      try {
+        staleTeardown?.()
+      } catch {
+        // 忽略已失效旧 bridge 的解绑异常，确保新 bridge 订阅正常注册
+      }
     }
 
     if (activeSubscriberCount === 0) {

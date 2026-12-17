@@ -384,6 +384,33 @@ describe('Ticket 11: IPC 通道集成与渲染层快照响应式订阅', () => {
       unsubNew()
       expect(newUnsubSpy).toHaveBeenCalledTimes(1)
       expect(useHibernationStore.getState().isSubscribed).toBe(false)
+
+      // 3. 旧 bridge 的 unsubscribe 抛错时，切换至新 bridge 仍能正常完成注册与解绑
+      const throwingBridge = {
+        ...mockBridge,
+        onSnapshotChanged: vi.fn().mockReturnValue(() => {
+          throw new Error('stale bridge disposed')
+        })
+      }
+      ;(window as any).hibernation = throwingBridge
+      const unsubThrowing = useHibernationStore.getState().subscribe()
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      const recoveredUnsubSpy = vi.fn()
+      const recoveredBridge = {
+        ...mockBridge,
+        onSnapshotChanged: vi.fn().mockReturnValue(recoveredUnsubSpy)
+      }
+      ;(window as any).hibernation = recoveredBridge
+      const unsubRecovered = useHibernationStore.getState().subscribe()
+      expect(recoveredBridge.onSnapshotChanged).toHaveBeenCalledTimes(1)
+      expect(useHibernationStore.getState().isSubscribed).toBe(true)
+
+      unsubThrowing()
+      expect(recoveredUnsubSpy).not.toHaveBeenCalled()
+      unsubRecovered()
+      expect(recoveredUnsubSpy).toHaveBeenCalledTimes(1)
+      expect(useHibernationStore.getState().isSubscribed).toBe(false)
     })
 
     it('selectHibernationGauges 选择器纯函数派生', () => {
