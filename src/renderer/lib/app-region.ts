@@ -31,6 +31,8 @@ export interface AppRegionStateSnapshot {
   offlineLicenseEvidence: boolean
   hasEverLoggedIn: boolean
   startupDegraded: boolean
+  hasAppEnvProbeConflict: boolean
+  suggestedRegion: AppRegion | null
   hydrated: boolean
 }
 
@@ -57,6 +59,8 @@ function createInitialSnapshot(): AppRegionStateSnapshot {
     offlineLicenseEvidence: false,
     hasEverLoggedIn: false,
     startupDegraded: false,
+    hasAppEnvProbeConflict: false,
+    suggestedRegion: null,
     hydrated: false
   }
 }
@@ -77,6 +81,8 @@ function isSameRegionState(a: AppRegionStateSnapshot, b: AppRegionStateSnapshot)
     a.offlineLicenseEvidence === b.offlineLicenseEvidence &&
     a.hasEverLoggedIn === b.hasEverLoggedIn &&
     a.startupDegraded === b.startupDegraded &&
+    a.hasAppEnvProbeConflict === b.hasAppEnvProbeConflict &&
+    a.suggestedRegion === b.suggestedRegion &&
     a.hydrated === b.hydrated
   )
 }
@@ -106,24 +112,28 @@ function updateSnapshotIfChanged(
       : Boolean(next.offlineLicenseEvidence)
   const nextActivationEstablished =
     next.activationEstablished === undefined
-      ? cachedSnapshot.activationEstablished ||
-        nextHasEverLoggedIn ||
-        nextOfflineLicenseEvidence
+      ? cachedSnapshot.activationEstablished || nextHasEverLoggedIn || nextOfflineLicenseEvidence
       : Boolean(next.activationEstablished)
   const nextStartupDegraded =
     next.startupDegraded === undefined
       ? nextActivationEstablished && nextStartupPhase === 'degraded'
       : Boolean(next.startupDegraded)
   const merged: AppRegionStateSnapshot = {
-    activeRegion: next.activeRegion ? normalizeAppRegion(next.activeRegion) : cachedSnapshot.activeRegion,
+    activeRegion: next.activeRegion
+      ? normalizeAppRegion(next.activeRegion)
+      : cachedSnapshot.activeRegion,
     pendingAuthRegion:
-      next.pendingAuthRegion === undefined ? cachedSnapshot.pendingAuthRegion : next.pendingAuthRegion,
+      next.pendingAuthRegion === undefined
+        ? cachedSnapshot.pendingAuthRegion
+        : next.pendingAuthRegion,
     confirmed: next.confirmed === undefined ? cachedSnapshot.confirmed : Boolean(next.confirmed),
     source: next.source ?? cachedSnapshot.source,
     confirmedBy: nextConfirmedBy,
     accountLinked: nextAccountLinked,
     canSwitchInAuth:
-      next.canSwitchInAuth === undefined ? cachedSnapshot.canSwitchInAuth : Boolean(next.canSwitchInAuth),
+      next.canSwitchInAuth === undefined
+        ? cachedSnapshot.canSwitchInAuth
+        : Boolean(next.canSwitchInAuth),
     mountedDbRegion:
       next.mountedDbRegion === undefined ? cachedSnapshot.mountedDbRegion : next.mountedDbRegion,
     startupPhase: nextStartupPhase,
@@ -132,7 +142,17 @@ function updateSnapshotIfChanged(
     offlineLicenseEvidence: nextOfflineLicenseEvidence,
     hasEverLoggedIn: nextHasEverLoggedIn,
     startupDegraded: nextStartupDegraded,
-    hydrated: markHydrated ? true : next.hydrated ?? cachedSnapshot.hydrated
+    hasAppEnvProbeConflict:
+      next.hasAppEnvProbeConflict === undefined
+        ? cachedSnapshot.hasAppEnvProbeConflict
+        : Boolean(next.hasAppEnvProbeConflict),
+    suggestedRegion:
+      next.suggestedRegion === undefined
+        ? cachedSnapshot.suggestedRegion
+        : next.suggestedRegion
+          ? normalizeAppRegion(next.suggestedRegion)
+          : null,
+    hydrated: markHydrated ? true : (next.hydrated ?? cachedSnapshot.hydrated)
   }
 
   if (isSameRegionState(cachedSnapshot, merged)) {
@@ -149,7 +169,9 @@ function updateSnapshotIfChanged(
   })
 }
 
-export function applyAppRegionStateSnapshot(next: Partial<AppRegionStateSnapshot> | null | undefined): void {
+export function applyAppRegionStateSnapshot(
+  next: Partial<AppRegionStateSnapshot> | null | undefined
+): void {
   updateSnapshotIfChanged(next, true)
 }
 

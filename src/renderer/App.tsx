@@ -34,7 +34,7 @@ import {
   computeStartupGateFlags,
   deriveAuthGateProps,
   nextHydrationFailedReason,
-  probeRegionWithTimeout,
+  runSharedRegionProbe,
   reduceAuthGateSession,
   resetAuthGateRuntime,
   resolveHydrationTimeoutMs,
@@ -283,21 +283,31 @@ const App: React.FC = () => {
           : (preferredView ?? (probeOutcome?.online === false ? 'offline' : 'online'))
       dispatchAuthGate({ type: 'OPEN_OPTIONAL', intent, view: initialView })
 
-      // 探索态点击建目录：非 env 锁定且尚无探针缓存时后台探测，仅在 editing && online 时平滑切至 offline
-      if (
+      // 探索态点击建目录：非 env 锁定且尚无探针缓存时后台探测；
+      // 未激活 app_env_file 放开全 intent.kind（login / purchase / create_workspace）在无缓存或上次超时/离线时补发非阻断探针
+      // （仅 create_workspace 保留离线切 offline 视图语义）
+      const isUnactivatedAppEnv =
+        regionState.source === 'app_env_file' && !regionState.activationEstablished
+      const shouldProbeUnconfirmedWorkspace =
         intent.kind === 'create_workspace' &&
         !regionState.confirmed &&
         regionState.source !== 'env_override' &&
-        probeOutcome == null &&
+        probeOutcome == null
+      const shouldProbeUnactivatedAppEnv =
+        isUnactivatedAppEnv &&
+        (probeOutcome == null || probeOutcome.timedOut || !probeOutcome.online)
+
+      if (
+        (shouldProbeUnconfirmedWorkspace || shouldProbeUnactivatedAppEnv) &&
         window.electronAPI?.region?.probe
       ) {
         const probeApi = window.electronAPI.region.probe
-        void probeRegionWithTimeout(() => probeApi(), {
+        void runSharedRegionProbe(() => probeApi(), {
           timeoutMs: RENDERER_PROBE_TIMEOUT_MS
         }).then(outcome => {
           if (!isAppMountedRef.current) return
           setProbeOutcome(outcome)
-          if (!outcome.online) {
+          if (!outcome.online && intent.kind === 'create_workspace') {
             dispatchAuthGate({
               type: 'SWITCH_VIEW',
               view: 'offline',
@@ -308,7 +318,13 @@ const App: React.FC = () => {
         })
       }
     },
-    [dispatchAuthGate, probeOutcome, regionState.confirmed, regionState.source]
+    [
+      dispatchAuthGate,
+      probeOutcome,
+      regionState.activationEstablished,
+      regionState.confirmed,
+      regionState.source
+    ]
   )
 
   useEffect(() => {
@@ -1125,16 +1141,16 @@ const App: React.FC = () => {
 
   const { setTheme } = useTheme()
 
-  // Spec §2.4 / Ticket 04：欢迎向导完成且启动阶段判定落定、区域未确认时执行一次性带 2000ms 超时兜底的网络探测分流
+  // Spec §2.4 / Ticket 04：欢迎向导完成且启动阶段判定落定、区域未确认（或未激活 app_env_file）时执行一次性带 2000ms 超时兜底的网络探测
   // 必须等待 hasDeterminedPhase === true，防止冷启抢跑锁死 hasStartedProbeRef 导致欢迎向导退出后漏探或误入离线页
   useEffect(() => {
-    if (regionState.confirmed) {
-      return
-    }
+    const allowAppEnvConflictProbe =
+      regionState.source === 'app_env_file' && !regionState.activationEstablished
     if (
       !shouldTriggerStartupProbe({
         hasDeterminedPhase,
         regionConfirmed: regionState.confirmed,
+        allowAppEnvConflictProbe,
         startupPhase,
         hasStartedProbe: hasStartedProbeRef.current
       })
@@ -1146,14 +1162,20 @@ const App: React.FC = () => {
       return
     }
     hasStartedProbeRef.current = true
-    void probeRegionWithTimeout(() => probeApi(), {
+    void runSharedRegionProbe(() => probeApi(), {
       timeoutMs: RENDERER_PROBE_TIMEOUT_MS
     }).then(outcome => {
       if (isAppMountedRef.current) {
         setProbeOutcome(outcome)
       }
     })
-  }, [regionState.confirmed, startupPhase, hasDeterminedPhase])
+  }, [
+    regionState.confirmed,
+    regionState.source,
+    regionState.activationEstablished,
+    startupPhase,
+    hasDeterminedPhase
+  ])
   // R-11：startupMessage 死状态与 renderStartupScreen 已删除（从未渲染，消除启动期整树重渲染）
   const forceConfigFlagConsumedRef = useRef(false)
   // PRD-0044（S5 提前摘除）：模型下载完成"立即激活"确认弹窗链删除，模型激活归萤核AI引擎独占

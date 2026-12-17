@@ -31,7 +31,10 @@ import {
 } from '../../lib/marketing-link'
 import { openExternalLink } from '../../lib/external-link'
 import type { AppRegion } from '../../lib/app-region'
-import type { RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
+import type {
+  PendingRegionSyncResult,
+  RegionConfirmOutcome
+} from '../../hooks/useRegionAuthSwitcher'
 import { useTierStore } from '../../stores/tier-store'
 
 const staticWechatQrSrc = new URL('../../../../assets/wechat-qr.jpg', import.meta.url).href
@@ -49,6 +52,7 @@ export interface EnterpriseLicenseFormProps {
   onDraftChange: (draft: string) => void
   onBack: () => void
   onActivated?: () => void
+  onBeforeActivate?: () => Promise<PendingRegionSyncResult>
   onConfirmRegion?: () => Promise<RegionConfirmOutcome>
   isRegionSubmitting?: boolean
   skipSuccessDelay?: boolean
@@ -69,6 +73,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   onDraftChange,
   onBack,
   onActivated,
+  onBeforeActivate,
   onConfirmRegion,
   isRegionSubmitting = false,
   skipSuccessDelay = false,
@@ -255,6 +260,16 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
     onPhaseChange?.('submitting')
 
     try {
+      if (onBeforeActivate) {
+        const syncRes = await onBeforeActivate()
+        if (syncRes.status !== 'ok') {
+          if (syncRes.status === 'failed') {
+            setError(t('区域切换校验失败，请重试'))
+          }
+          onPhaseChange?.('editing')
+          return
+        }
+      }
       const result = await window.electronAPI!.license.activate(cleanCode)
       if (result.success) {
         const regionOutcome = await onConfirmRegion?.()

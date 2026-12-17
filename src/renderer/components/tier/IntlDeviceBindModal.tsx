@@ -14,7 +14,10 @@ import { formatCampaignBenefitMessage } from './campaign-benefit-toast'
 import { i18nScope } from '@app/languages'
 import { translateApiError } from '../../constants/api-error-i18n'
 
-import type { RegionConfirmOutcome } from '../../hooks/useRegionAuthSwitcher'
+import type {
+  PendingRegionSyncResult,
+  RegionConfirmOutcome
+} from '../../hooks/useRegionAuthSwitcher'
 
 export type { RegionConfirmOutcome }
 
@@ -29,6 +32,7 @@ export interface IntlDeviceBindModalProps {
   footerExtra?: React.ReactNode
   switchingNotice?: React.ReactNode
   isRegionSubmitting?: boolean
+  onBeforeAuthRequest?: () => Promise<PendingRegionSyncResult>
   onAuthCompleted?: () => Promise<RegionConfirmOutcome> | RegionConfirmOutcome
 }
 
@@ -76,9 +80,7 @@ interface IntlDeviceBindBridge {
     message?: string
   }>
   cancelIntlOAuth?: () => Promise<{ success: boolean }>
-  sendIntlEmailOtp?: (payload: {
-    email: string
-  }) => Promise<{
+  sendIntlEmailOtp?: (payload: { email: string }) => Promise<{
     success: boolean
     cooldown_seconds?: number
     error_code?: string
@@ -106,6 +108,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
   footerExtra,
   switchingNotice,
   isRegionSubmitting = false,
+  onBeforeAuthRequest,
   onAuthCompleted
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
@@ -377,6 +380,21 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     const shouldForcePicker = forceAccountPicker && (provider === 'google' || provider === 'azure')
 
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (seq !== clientSeqRef.current) {
+          return
+        }
+        if (syncRes.status !== 'ok') {
+          setStep('select')
+          setPhase('idle')
+          if (syncRes.status === 'failed') {
+            setError({ code: syncRes.code || API_ERROR_CODES.INTERNAL_ERROR })
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await bridge.startIntlOAuth(
         shouldForcePicker ? { provider, forceAccountPicker: true } : { provider }
       )
@@ -484,12 +502,23 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     setSendingOtp(true)
     setError(null)
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (syncRes.status !== 'ok') {
+          if (syncRes.status === 'failed') {
+            setError({ code: syncRes.code || API_ERROR_CODES.INTERNAL_ERROR })
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await bridge.sendIntlEmailOtp({ email: cleanEmail })
       if (res?.success) {
         toast.success(t('验证码已发送至您的邮箱，请注意查收'))
         setCooldown(res.cooldown_seconds || 60)
       } else {
-        const errCode = (res?.error_code || '').trim().toUpperCase() || API_ERROR_CODES.SEND_OTP_FAILED
+        const errCode =
+          (res?.error_code || '').trim().toUpperCase() || API_ERROR_CODES.SEND_OTP_FAILED
         const cooldownSeconds =
           typeof res?.cooldown_seconds === 'number'
             ? res.cooldown_seconds
@@ -540,6 +569,21 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     onPhaseChange?.('submitting')
     setError(null)
     try {
+      if (onBeforeAuthRequest) {
+        const syncRes = await onBeforeAuthRequest()
+        if (seq !== clientSeqRef.current) {
+          onPhaseChange?.('editing')
+          return
+        }
+        if (syncRes.status !== 'ok') {
+          onPhaseChange?.('editing')
+          if (syncRes.status === 'failed') {
+            setError({ code: syncRes.code || API_ERROR_CODES.INTERNAL_ERROR })
+            toast.error(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const res = await bridge.verifyIntlEmailOtp({ email: cleanEmail, code: cleanOtp })
       if (res?.status === 'superseded' || seq !== clientSeqRef.current) {
         onPhaseChange?.('editing')

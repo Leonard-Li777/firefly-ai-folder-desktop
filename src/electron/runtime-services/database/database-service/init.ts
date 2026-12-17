@@ -48,6 +48,7 @@ import {
   setMountedDbRegion,
   type AppRegion
 } from '../../../main/worktree-env'
+import { isActivationEstablishedSync, isDatabaseGateReady } from '../../../main/region-lifecycle'
 import { omniClient } from '../../../services/omni-client'
 
 import Database from 'better-sqlite3'
@@ -189,15 +190,17 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
       await this.initPromise
       return
     }
-    const isLanguageConfirmed =
-      ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
-    if (!isLanguageConfirmed || !isRegionConfirmed()) {
+    if (!isDatabaseGateReady()) {
+      const isLanguageConfirmed =
+        ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
+      const regionConfirmed = isRegionConfirmed()
+      const activationEstablished = isActivationEstablishedSync()
       logger.debug(
         LogCategory.DATABASE_SERVICE,
-        `数据库门控未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${isRegionConfirmed()})，拒绝建库并抛 DatabaseNotReadyError`
+        `数据库门控未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${regionConfirmed}, ACTIVATION_ESTABLISHED=${activationEstablished})，拒绝建库并抛 DatabaseNotReadyError`
       )
       throw new DatabaseNotReadyError(
-        `数据库尚未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${isRegionConfirmed()})`
+        `数据库尚未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${regionConfirmed}, ACTIVATION_ESTABLISHED=${activationEstablished})`
       )
     }
     const currentLang = ConfigOrchestrator.getInstance().getValue<LanguageCode>('DEFAULT_LANGUAGE')

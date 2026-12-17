@@ -3,6 +3,7 @@ import { app } from 'electron'
 import type { UnifiedAppConfig } from '@firefly/types/config-types'
 
 import { DEFAULT_UNIFIED_CONFIG } from '@firefly/shared'
+import { getRegionHint, resolveDefaultLanguageForRegion } from '../main/worktree-env'
 
 function deepMerge<T extends Record<string, any>>(target: T, source: any): T {
   const output = { ...target } as any
@@ -53,7 +54,9 @@ export function getDefaultUnifiedConfig(): UnifiedAppConfig {
   return deepMerge(DEFAULT_UNIFIED_CONFIG, {
     app: {
       VERSION: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '3.3.2', // 注入当前真实应用版本号
-      DOWNLOAD_MIRROR: 'cn' // 默认为官方原版，后面会动态探测
+      DOWNLOAD_MIRROR: 'cn', // 默认为官方原版，后面会动态探测
+      // 按区域提示动态派生底层默认语言（intl -> en-US，cn -> zh-CN），仅作 deepMerge 底层缺省，绝不覆写安装器选语或已确认语言
+      DEFAULT_LANGUAGE: resolveDefaultLanguageForRegion(getRegionHint())
     },
     ui: {
       // PRD-0044：SELECTED_MODEL_ID / SELECTED_MODEL_SOURCE 默认值随配置键删除（模型身份真相 = 萤核AI引擎桥接快照）

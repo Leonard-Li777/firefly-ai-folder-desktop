@@ -33,10 +33,11 @@ describe('Ticket 03 · AC 5 渲染层 useAppRegion() 响应式同步与引用稳
         offlineLicenseEvidence: false,
         hasEverLoggedIn: true,
         startupDegraded: false,
+        hasAppEnvProbeConflict: false,
+        suggestedRegion: null,
         hydrated: true
       } satisfies AppRegionStateSnapshot
     })
-
     ;(window as any).__APP_REGION__ = 'intl'
     ;(window as any).electronAPI = {
       getAppRegion: () => 'intl',
@@ -98,15 +99,19 @@ describe('Ticket 03 · AC 5 渲染层 useAppRegion() 响应式同步与引用稳
     expect(result.current.peerDataStatus).toBe('present')
     expect(renderCount).toBe(renderCountAfterInit + 1)
 
-    // 推送区域切换事件：activeRegion -> intl
+    // 推送区域切换事件：activeRegion -> intl 及冲突态字段演进
     act(() => {
       pushStateChanged?.({
         ...result.current,
         activeRegion: 'intl',
-        mountedDbRegion: 'intl'
+        mountedDbRegion: 'intl',
+        hasAppEnvProbeConflict: true,
+        suggestedRegion: 'cn'
       })
     })
     expect(result.current.activeRegion).toBe('intl')
+    expect(result.current.hasAppEnvProbeConflict).toBe(true)
+    expect(result.current.suggestedRegion).toBe('cn')
     expect(getAppRegion()).toBe('intl')
   })
 })

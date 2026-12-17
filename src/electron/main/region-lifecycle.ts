@@ -5,9 +5,11 @@ import type { LanguageCode } from '@firefly/types'
 import { logger, LogCategory, createRegionUnresolvedError } from '@firefly/shared'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
 import {
+  getRegionConfirmedBy,
+  getRegionSource,
   isRegionConfirmed,
+  registerActivationEstablishedReader,
   requireConfirmedRegion,
-  resolveAppRegionState,
   setDeferredStartupPhase,
   setMountedDbRegion,
   setRegionSwitchQuitting,
@@ -53,8 +55,7 @@ function resolveUserDataDirSafe(): string {
  * 严禁缓存 fs.existsSync 结果，确保首次激活或清理文件后实时反映真实磁盘状态。
  */
 export function hasOfflineLicenseEvidenceSync(userDataDir?: string): boolean {
-  const state = resolveAppRegionState()
-  if (state.confirmedBy === 'offline_license') {
+  if (getRegionConfirmedBy() === 'offline_license') {
     return true
   }
   try {
@@ -97,8 +98,7 @@ export function hasExistingRegionalDbFileSync(userDataDir?: string): boolean {
  * 开发态 env_override 或非真实门禁测试豁免判定（Spec v1.8 §2.1）
  */
 export function isEnvOverrideOrTestSync(): boolean {
-  const state = resolveAppRegionState()
-  if (state.source === 'env_override') {
+  if (getRegionSource() === 'env_override') {
     return true
   }
   return process.env.NODE_ENV === 'test' && process.env.FIREFLY_TEST_REAL_AUTH_GATE !== '1'
@@ -131,7 +131,11 @@ export function isActivationEstablishedSync(userDataDir?: string): boolean {
       Promise.resolve()
         .then(() => config.updateValue('HAS_EVER_LOGGED_IN', true))
         .catch(err => {
-          logger.warn(LogCategory.MAIN, '[RegionLifecycle] 存量老用户回填 HAS_EVER_LOGGED_IN 失败:', err)
+          logger.warn(
+            LogCategory.MAIN,
+            '[RegionLifecycle] 存量老用户回填 HAS_EVER_LOGGED_IN 失败:',
+            err
+          )
         })
         .finally(() => {
           backfillHasEverLoggedInInFlight = false
@@ -157,6 +161,9 @@ export function isDatabaseGateReady(): boolean {
     ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
   return isLanguageConfirmed && isRegionConfirmed() && isActivationEstablishedSync()
 }
+
+// 模块初始化期一次性注册只读激活态读取器，供 worktree-env 零耦合判定激活状态
+registerActivationEstablishedReader(() => isActivationEstablishedSync())
 
 let bootRegionMutex: Promise<void> = Promise.resolve()
 

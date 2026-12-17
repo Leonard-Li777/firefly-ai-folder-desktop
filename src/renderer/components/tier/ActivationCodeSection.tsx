@@ -30,10 +30,12 @@ import {
   buildPricingUrlSync
 } from '../../lib/marketing-link'
 import { useTierStore } from '../../stores/tier-store'
+import type { PendingRegionSyncResult } from '../../hooks/useRegionAuthSwitcher'
 
 interface ActivationCodeSectionProps {
   tier: 'pro' | 'enterprise'
   onActivated?: () => void
+  onBeforeActivate?: () => Promise<PendingRegionSyncResult>
   onConfirmRegion?: () => Promise<'ok' | 'switching' | 'degraded' | 'error'>
   disabled?: boolean
 }
@@ -41,6 +43,7 @@ interface ActivationCodeSectionProps {
 export const ActivationCodeSection: React.FC<ActivationCodeSectionProps> = ({
   tier,
   onActivated,
+  onBeforeActivate,
   onConfirmRegion,
   disabled = false
 }) => {
@@ -50,6 +53,7 @@ export const ActivationCodeSection: React.FC<ActivationCodeSectionProps> = ({
   return (
     <EnterpriseActivationFlow
       onActivated={onActivated}
+      onBeforeActivate={onBeforeActivate}
       onConfirmRegion={onConfirmRegion}
       disabled={disabled}
     />
@@ -136,9 +140,10 @@ const ProActivationCode: React.FC<{ onActivated?: () => void }> = ({ onActivated
 
 const EnterpriseActivationFlow: React.FC<{
   onActivated?: () => void
+  onBeforeActivate?: () => Promise<PendingRegionSyncResult>
   onConfirmRegion?: () => Promise<'ok' | 'switching' | 'degraded' | 'error'>
   disabled?: boolean
-}> = ({ onActivated, onConfirmRegion, disabled = false }) => {
+}> = ({ onActivated, onBeforeActivate, onConfirmRegion, disabled = false }) => {
   const [identCode, setIdentCode] = useState<string>('')
   const [licenseCode, setLicenseCode] = useState<string>('')
   const [isActivating, setIsActivating] = useState(false)
@@ -370,6 +375,15 @@ const EnterpriseActivationFlow: React.FC<{
     setError(null)
 
     try {
+      if (onBeforeActivate) {
+        const syncRes = await onBeforeActivate()
+        if (syncRes.status !== 'ok') {
+          if (syncRes.status === 'failed') {
+            setError(t('区域切换校验失败，请重试'))
+          }
+          return
+        }
+      }
       const result = await window.electronAPI!.license.activate(target)
       if (result.success) {
         if (onConfirmRegion) {

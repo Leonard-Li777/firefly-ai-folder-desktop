@@ -16,9 +16,11 @@ import type { LanguageCode } from '@firefly/types'
 import { logger, LogCategory } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import {
+  getRegionHint,
   isRegionConfirmed,
   isPersistedRegionAccountLinked,
   resolveAppRegionState,
+  resolveDefaultLanguageForRegion,
   clearPendingAuthRegionInternal,
   setPendingAuthRegion,
   setRegionConfirmInProgress,
@@ -170,7 +172,7 @@ export class RegionIpcController {
   private getDefaultLanguage(): LanguageCode {
     if (this.deps.getDefaultLanguage) return this.deps.getDefaultLanguage()
     return (ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
-      'zh-CN') as LanguageCode
+      resolveDefaultLanguageForRegion(getRegionHint())) as LanguageCode
   }
 
   private isAccountBound(): boolean {
@@ -294,7 +296,7 @@ export class RegionIpcController {
    */
   private async reconcileAccountLinkedIfNeeded(): Promise<void> {
     const bound = this.isAccountBound()
-    const state = resolveAppRegionState({ isAccountBound: bound })
+    const state = this.buildAppRegionState()
     if (!bound || state.confirmedBy !== 'offline_license' || isPersistedRegionAccountLinked()) {
       return
     }
@@ -319,15 +321,30 @@ export class RegionIpcController {
   public async probe(options?: {
     force?: boolean
   }): Promise<{ ok: true; result: RegionProbeResult }> {
+    const before = this.buildAppRegionState()
     const probeFn = this.deps.probeRegion ?? (opts => regionDetectionService.probe(opts))
     const result = await probeFn(options)
+    const after = this.buildAppRegionState()
+    if (
+      after.hasAppEnvProbeConflict !== before.hasAppEnvProbeConflict ||
+      after.suggestedRegion !== before.suggestedRegion ||
+      after.canSwitchInAuth !== before.canSwitchInAuth
+    ) {
+      this.broadcastState()
+    }
     return { ok: true, result }
   }
 
   public setPendingAuthRegion(
     region: AppRegion | null
   ): { ok: true } | { ok: false; code: 'ERR_IN_PROGRESS' | 'ERR_QUITTING' | 'ERR_REGION_LOCKED' } {
-    const res = setPendingAuthRegion(region, { isAccountBound: this.isAccountBound() })
+    const isAccountBound = this.isAccountBound()
+    const activationEstablished = this.getActivationEstablished(
+      isAccountBound,
+      this.getHasEverLoggedIn(),
+      this.getOfflineLicenseEvidence()
+    )
+    const res = setPendingAuthRegion(region, { isAccountBound, activationEstablished })
     if (!res.ok && res.code === 'ERR_IN_PROGRESS' && region === null) {
       // 卸载 cleanup 遇确认中单飞锁时登记补清，单飞释放后自动清空 pendingAuthRegion
       this.pendingClearAuthRegionAfterConfirm = true
@@ -368,7 +385,13 @@ export class RegionIpcController {
       setRegionConfirmInProgress(false)
       if (this.pendingClearAuthRegionAfterConfirm && !isQuittingForRegionSwitch()) {
         this.pendingClearAuthRegionAfterConfirm = false
-        setPendingAuthRegion(null, { isAccountBound: this.isAccountBound() })
+        const isAccountBound = this.isAccountBound()
+        const activationEstablished = this.getActivationEstablished(
+          isAccountBound,
+          this.getHasEverLoggedIn(),
+          this.getOfflineLicenseEvidence()
+        )
+        setPendingAuthRegion(null, { isAccountBound, activationEstablished })
       }
     })
 
@@ -383,7 +406,7 @@ export class RegionIpcController {
     const { region, confirmedBy, attemptId } = payload
     const nowFn = this.deps.now ?? Date.now
     const userDataDir = this.getUserDataDir()
-    const currentState = resolveAppRegionState({ isAccountBound: this.isAccountBound() })
+    const currentState = this.buildAppRegionState()
     const mountedRegion = getMountedDbRegion()
     const activeAttempt = getCurrentAuthAttempt()
 
@@ -400,8 +423,28 @@ export class RegionIpcController {
     }
 
     const isCrossRegionSwitch = mountedRegion !== null && mountedRegion !== region
+    // 防 TOCTOU：存在 activeAttempt 时仅认启动期冻结的 startedWhileSwitchAllowed && targetRegion === region；
+    // 离线授权路径在 confirmAndActivate 前刚落盘 license.dat 会使 activationEstablished 翻为 true，
+    // 只要此前已通过 setPendingAuthRegion 打开合法冲突纠偏（activeAttempt 或 pendingAuthRegion === region），
+    // 仍应按合法冲突纠偏写入 overrideAppEnv: true；无预先切区意图时才检查 !activationEstablished && hasAppEnvProbeConflict
+    const hasValidConflictAttempt = Boolean(
+      activeAttempt &&
+      activeAttempt.startedWhileSwitchAllowed &&
+      activeAttempt.targetRegion === region
+    )
+    const hasPendingOfflineConflictSwitch =
+      confirmedBy === 'offline_license' && currentState.pendingAuthRegion === region
+    const isConflictOverride =
+      currentState.source === 'app_env_file' &&
+      region !== currentState.activeRegion &&
+      (activeAttempt
+        ? hasValidConflictAttempt &&
+          (!currentState.activationEstablished || confirmedBy === 'offline_license')
+        : hasPendingOfflineConflictSwitch ||
+          (!currentState.activationEstablished && currentState.hasAppEnvProbeConflict))
     const isLockedByEnv =
-      currentState.source === 'app_env_file' || currentState.source === 'env_override'
+      (currentState.source === 'app_env_file' && !isConflictOverride) ||
+      currentState.source === 'env_override'
 
     if (isLockedByEnv && region !== currentState.activeRegion) {
       return { ok: false, code: 'ERR_REGION_LOCKED' }
@@ -410,7 +453,7 @@ export class RegionIpcController {
     if (isCrossRegionSwitch) {
       const allowedBySnapshot = activeAttempt
         ? activeAttempt.startedWhileSwitchAllowed
-        : currentState.canSwitchInAuth
+        : currentState.canSwitchInAuth || isConflictOverride
       if (!allowedBySnapshot) {
         return { ok: false, code: 'ERR_REGION_LOCKED' }
       }
@@ -493,7 +536,8 @@ export class RegionIpcController {
       region,
       confirmedAt: new Date(nowFn()).toISOString(),
       confirmedBy,
-      accountLinked: confirmedBy === 'login'
+      accountLinked: confirmedBy === 'login',
+      ...(isConflictOverride ? { overrideAppEnv: true } : {})
     }
 
     try {

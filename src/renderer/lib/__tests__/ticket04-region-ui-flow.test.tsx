@@ -112,6 +112,8 @@ function createRegionState(
     offlineLicenseEvidence: false,
     hasEverLoggedIn: false,
     startupDegraded: false,
+    hasAppEnvProbeConflict: false,
+    suggestedRegion: null,
     hydrated: true,
     ...overrides
   }
@@ -2382,6 +2384,72 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       expect(onUnauthorizedMatch![0]).toContain(
         "dispatchAuthGate({ type: 'LICENSE_HARD_BLOCK', view: 'offline' })"
       )
+    })
+
+    it('Ticket 04 (v1.7): shouldTriggerStartupProbe 支持未激活 app_env_file 放开探针，且三处弹窗在冲突态统一渲染零术语 RegionConflictNotice', async () => {
+      // 1. shouldTriggerStartupProbe: regionConfirmed=true 默认阻断，allowAppEnvConflictProbe=true 时放行
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: true,
+          startupPhase: 'ready',
+          hasStartedProbe: false
+        })
+      ).toBe(false)
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: true,
+          allowAppEnvConflictProbe: true,
+          startupPhase: 'ready',
+          hasStartedProbe: false
+        })
+      ).toBe(true)
+
+      const conflictState = createRegionState({
+        activeRegion: 'cn',
+        confirmed: true,
+        source: 'app_env_file',
+        activationEstablished: false,
+        canSwitchInAuth: true,
+        hasAppEnvProbeConflict: true,
+        suggestedRegion: 'intl'
+      })
+
+      const assertNoJargon = (el: HTMLElement) => {
+        const text = el.textContent || ''
+        expect(text.length).toBeGreaterThan(0)
+        expect(text).not.toMatch(/app_env\.json|RegionProbe|overrideAppEnv/i)
+      }
+
+      // 2. DeviceBindModal 冲突态渲染 data-testid="region-conflict-notice"
+      installRegionBridge(conflictState)
+      const view1 = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} allowClose={true} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
+      })
+      assertNoJargon(screen.getByTestId('region-conflict-notice'))
+      view1.unmount()
+
+      // 3. LicenseGateway 冲突态渲染 data-testid="region-conflict-notice"
+      _resetAppRegionStoreForTesting()
+      installRegionBridge(conflictState)
+      const view2 = render(<LicenseGateway status="UNAUTHORIZED" onActivated={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
+      })
+      assertNoJargon(screen.getByTestId('region-conflict-notice'))
+      view2.unmount()
+
+      // 4. ActivationCodeDialog 冲突态渲染 data-testid="region-conflict-notice"
+      _resetAppRegionStoreForTesting()
+      installRegionBridge(conflictState)
+      const view3 = render(<ActivationCodeDialog open={true} onOpenChange={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
+      })
+      assertNoJargon(screen.getByTestId('region-conflict-notice'))
+      view3.unmount()
     })
   })
 })
