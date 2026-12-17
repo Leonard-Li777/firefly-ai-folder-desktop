@@ -15,7 +15,6 @@ import {
   type NormalizedPipelineTagInput,
   type PipelineTagInput
 } from '@firefly/core-engine'
-import { t } from '@app/languages'
 import { resolveTagDisplayNamesSSOT } from '../../database/database-service/tag-display-ssot'
 import type { OmniPerceptionResponse, OmniTagChainItem } from '../../system/omni-service/types'
 import {
@@ -24,6 +23,7 @@ import {
 } from '../../../utils/exif-sanitizer'
 import {
   buildVideoTimelineNamingEvidence,
+  enrichCandidateControlledAncestors,
   isExcludedVideoNamingCode,
   meetsVideoVisualEvidenceThreshold,
   pruneAncestorTimelineTags,
@@ -478,16 +478,18 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
         }
       }
 
-      const prunedCandidates = pruneAncestorTimelineTags(Array.from(mergedByCode.values())).sort(
-        (a, b) => {
-          const scoreDiff = Math.round(b.rankingScore * 10000) - Math.round(a.rankingScore * 10000)
-          if (scoreDiff !== 0) return scoreDiff
-          if (b.sliceHits !== a.sliceHits) return b.sliceHits - a.sliceHits
-          const meanDiff = Math.round(b.meanConf * 10000) - Math.round(a.meanConf * 10000)
-          if (meanDiff !== 0) return meanDiff
-          return a.code < b.code ? -1 : a.code > b.code ? 1 : 0
-        }
-      )
+      const enrichedCandidates = Array.from(mergedByCode.values())
+        .map(cand => enrichCandidateControlledAncestors(cand))
+        .filter(cand => !isExcludedVideoNamingCode(cand.code, cand.viaParentCode, cand.parentCodes))
+
+      const prunedCandidates = pruneAncestorTimelineTags(enrichedCandidates).sort((a, b) => {
+        const scoreDiff = Math.round(b.rankingScore * 10000) - Math.round(a.rankingScore * 10000)
+        if (scoreDiff !== 0) return scoreDiff
+        if (b.sliceHits !== a.sliceHits) return b.sliceHits - a.sliceHits
+        const meanDiff = Math.round(b.meanConf * 10000) - Math.round(a.meanConf * 10000)
+        if (meanDiff !== 0) return meanDiff
+        return a.code < b.code ? -1 : a.code > b.code ? 1 : 0
+      })
 
       if (meetsVideoVisualEvidenceThreshold(prunedCandidates)) {
         const displayNames = prunedCandidates.map(item => item.displayName)
@@ -499,11 +501,13 @@ export async function aggregateVideoSegmentEnrichmentAfterCompletion(
             dotExt && !coreName.toLowerCase().endsWith(dotExt.toLowerCase())
               ? `${coreName}${dotExt}`
               : coreName
-          const summaryTags = displayNames.slice(0, MAX_DESCRIPTION_ENRICH_TAGS).join(' / ')
-          const backfillDescription = t('视频画面包含：{tags}', { tags: summaryTags }).slice(
-            0,
-            MAX_DESCRIPTION_TOTAL_LENGTH
-          )
+          const isEnglish = language.toLowerCase().startsWith('en')
+          const summaryTags = displayNames
+            .slice(0, MAX_DESCRIPTION_ENRICH_TAGS)
+            .join(isEnglish ? ', ' : '、')
+          const backfillDescription = (
+            isEnglish ? `Video scenes include: ${summaryTags}` : `视频画面包含：${summaryTags}`
+          ).slice(0, MAX_DESCRIPTION_TOTAL_LENGTH)
 
           try {
             const updRes = db

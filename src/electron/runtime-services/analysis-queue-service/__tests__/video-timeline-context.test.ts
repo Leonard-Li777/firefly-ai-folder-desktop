@@ -3,7 +3,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DIMENSION_CODES, concept } from '@firefly/shared'
+import {
+  CONTROLLED_CONCEPTS,
+  CONTROLLED_CONCEPT_DETAILS,
+  DIMENSION_CODES,
+  concept
+} from '@firefly/shared'
 
 vi.mock('electron', () => ({
   app: {
@@ -29,7 +34,10 @@ vi.mock('@app/languages', () => ({
 
 import { GENESIS_V1_SCHEMA } from '../../database/database'
 import {
+  SAFETY_OWNED_DIMENSION_CODES,
   buildVideoTimelineNamingEvidence,
+  collectControlledAncestorCodes,
+  isExcludedVideoNamingCode,
   prepareVideoNamingContext,
   pruneAncestorTimelineTags,
   synthesizeVideoCoreNameFromTags
@@ -494,5 +502,91 @@ describe('video-timeline-context (AC-6 / AC-10 / AC-11 / AC-13)', () => {
     expect(synthesizeVideoCoreNameFromTags(['cave', '典', '山洞'], 'zh-CN')).toBe('cave 山洞')
     expect(synthesizeVideoCoreNameFromTags(['swimming hole', '典'], 'zh-CN')).toBe('swimming hole')
     expect(synthesizeVideoCoreNameFromTags(['海滩', 'vlog'], 'zh-CN')).toBe('海滩 vlog')
+  })
+
+  it('P2-5 & P2-8: 受控本体 3 层继承（A -> B -> C 且中间节点 B 缺席）多跳剪枝与防环，且 supplementaryCodes 阻断敏感子叶子绕过', () => {
+    // 1. 直接验证 collectControlledAncestorCodes 3 层多跳收集（A <- B <- C）及环路防死循环
+    const syntheticParentMap = new Map<string, string>([
+      ['omw.leaf_c.n', 'omw.mid_b.n'],
+      ['omw.mid_b.n', 'omw.root_a.n'],
+      ['omw.cycle_1.n', 'omw.cycle_2.n'],
+      ['omw.cycle_2.n', 'omw.cycle_1.n']
+    ])
+    expect(collectControlledAncestorCodes('omw.leaf_c.n', undefined, syntheticParentMap)).toEqual([
+      'omw.mid_b.n',
+      'omw.root_a.n'
+    ])
+    expect(collectControlledAncestorCodes('omw.cycle_1.n', undefined, syntheticParentMap)).toEqual([
+      'omw.cycle_2.n'
+    ])
+
+    // 2. 在真实受控本体中找一对非排除的 (rootA <- midB)，并构造 3 层链 A <- B <- C（中间节点 B 缺席，C 仅带 via_parent_code=B）
+    const parentByCode = new Map<string, string>()
+    for (const detail of Object.values(CONTROLLED_CONCEPT_DETAILS)) {
+      if (!detail?.code || !detail.parentName) continue
+      const parentCode = (CONTROLLED_CONCEPTS as Record<string, string>)[detail.parentName]
+      if (parentCode && parentCode !== detail.code) {
+        parentByCode.set(detail.code.toLowerCase(), parentCode.toLowerCase())
+      }
+    }
+
+    const leafC = concept('旅行')
+    const helperTag = concept('美食')
+    expect(leafC).toBeDefined()
+    expect(helperTag).toBeDefined()
+    let midB: string | undefined
+    let rootA: string | undefined
+    for (const [child, parent] of parentByCode.entries()) {
+      if (child === leafC || parent === leafC || child === helperTag || parent === helperTag) {
+        continue
+      }
+      if (!isExcludedVideoNamingCode(child) && !isExcludedVideoNamingCode(parent)) {
+        midB = child
+        rootA = parent
+        break
+      }
+    }
+    expect(midB).toBeDefined()
+    expect(rootA).toBeDefined()
+
+    // 3. 寻找真实存在且自身不在 SAFETY_OWNED_DIMENSION_CODES 直列白名单、但父链在安全维度的敏感子叶子（如 色情细分 子叶子）
+    let sensitiveSubLeaf: string | undefined
+    for (const [code] of parentByCode.entries()) {
+      if (SAFETY_OWNED_DIMENSION_CODES.has(code)) continue
+      const ancestors = collectControlledAncestorCodes(code)
+      if (ancestors.some(a => SAFETY_OWNED_DIMENSION_CODES.has(a))) {
+        sensitiveSubLeaf = code
+        break
+      }
+    }
+    expect(sensitiveSubLeaf).toBeDefined()
+
+    const fp = 'fp_3hop_and_supp_safety'
+    seedFile(db, fp)
+    // 切片中仅存在祖父节点 A 与孙子节点 C（中间节点 B 缺席；C 仅携带直接父码 via_parent_code=B）
+    for (let i = 0; i < 2; i++) {
+      insertChunk(db, fp, i, i * 10, (i + 1) * 10, {
+        degenerate_blank: false,
+        visual_tags: [
+          { code: rootA!, confidence: 0.95 },
+          { code: leafC, confidence: 0.8, via_parent_code: midB }
+        ]
+      })
+    }
+
+    const evidence = buildVideoTimelineNamingEvidence({
+      db,
+      fileFingerprint: fp,
+      language: 'zh-CN',
+      stage2VisualTagCodes: [sensitiveSubLeaf!, helperTag]
+    })
+    const codes = evidence.topTags.map(t => t.code)
+
+    // A -> B -> C 在 B 缺席时，多跳父链补全应沿 B 追到 A 并剪除祖父 A、保留具体子叶 C
+    expect(codes).toContain(leafC)
+    expect(codes).not.toContain(rootA!)
+    // supplementaryCodes 路径应沿完整祖先链拦截敏感子叶子，同时保留普通补充标签
+    expect(codes).not.toContain(sensitiveSubLeaf!)
+    expect(codes).toContain(helperTag)
   })
 })
