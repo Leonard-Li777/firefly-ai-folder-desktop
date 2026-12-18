@@ -51,7 +51,12 @@ export interface TanStackVirtualScrollShellProps {
   reanchorConfig?: GridReanchorConfig
   /** Phase 3 预留：吸顶分组头索引（在 200 行熔断裁剪后豁免注入，仍受总量约束） */
   stickyIndexes?: number[]
-  renderItems: (virtualItems: VirtualItem[]) => React.ReactNode
+  /** 是否启用按行 DOM 实测动态行高（如 search-list 卡片折行与展开） */
+  dynamicRowHeight?: boolean
+  renderItems: (
+    virtualItems: VirtualItem[],
+    measureElement?: (node: Element | null) => void
+  ) => React.ReactNode
 }
 
 interface ScrollAnchorSnapshot {
@@ -140,7 +145,8 @@ export function useFileListVirtualizer(
     onVerticalScrollbarWidthChange,
     onBeforeLayoutReanchor,
     reanchorConfig,
-    stickyIndexes
+    stickyIndexes,
+    dynamicRowHeight = false
   } = props
 
   const scrollerRef = useRef<HTMLDivElement | null>(null)
@@ -152,6 +158,7 @@ export function useFileListVirtualizer(
   const hasWarnedUnboundedRef = useRef(false)
   const prevMeasureKeyRef = useRef<string | number>(measureKey)
   const anchorRef = useRef<ScrollAnchorSnapshot | null>(null)
+  const mountedDynamicNodesRef = useRef<Set<Element>>(new Set())
 
   const [scrollPaddingEnd, setScrollPaddingEnd] = useState(0)
 
@@ -162,7 +169,8 @@ export function useFileListVirtualizer(
     onVerticalScrollbarWidthChange,
     onBeforeLayoutReanchor,
     reanchorConfig,
-    stickyIndexes
+    stickyIndexes,
+    dynamicRowHeight
   })
   latestRef.current = {
     rowLayout,
@@ -171,7 +179,8 @@ export function useFileListVirtualizer(
     onVerticalScrollbarWidthChange,
     onBeforeLayoutReanchor,
     reanchorConfig,
-    stickyIndexes
+    stickyIndexes,
+    dynamicRowHeight
   }
 
   const setScrollerNode = useCallback(
@@ -184,6 +193,21 @@ export function useFileListVirtualizer(
     [outerRef]
   )
 
+  const remeasureMountedDynamicNodes = useCallback(
+    (instance: Virtualizer<HTMLDivElement, Element>) => {
+      if (!latestRef.current.dynamicRowHeight) return
+      const nodes = mountedDynamicNodesRef.current
+      for (const node of Array.from(nodes)) {
+        if (!node.isConnected) {
+          nodes.delete(node)
+          continue
+        }
+        instance.measureElement(node)
+      }
+    },
+    []
+  )
+
   const observeRect = useCallback(
     (instance: Virtualizer<HTMLDivElement, Element>, cb: (rect: Rect) => void) => {
       const wrappedCb = (rect: Rect) => {
@@ -192,13 +216,14 @@ export function useFileListVirtualizer(
           if (pendingMeasureRef.current && rect.width > 0) {
             pendingMeasureRef.current = false
             instance.measure()
+            remeasureMountedDynamicNodes(instance)
           }
         }
         cb(rect)
       }
       return observeElementRect(instance, wrappedCb)
     },
-    []
+    [remeasureMountedDynamicNodes]
   )
 
   const rangeExtractor = useCallback((range: Range) => {
@@ -220,6 +245,13 @@ export function useFileListVirtualizer(
     [estimateSize]
   )
 
+  const measureElementSafe = useCallback((element: Element) => {
+    const measured = Math.round(element.getBoundingClientRect().height)
+    if (measured > 0) return measured
+    const idx = Number(element.getAttribute('data-index'))
+    return Number.isFinite(idx) ? latestRef.current.rowLayout.heightAt(idx) : 0
+  }, [])
+
   const virtualizer = useVirtualizer<HTMLDivElement, Element>({
     count: rowLayout.rowCount,
     getScrollElement: () => scrollerRef.current,
@@ -230,8 +262,25 @@ export function useFileListVirtualizer(
     scrollPaddingEnd,
     initialRect: hasMeasuredRef.current ? undefined : initialRect,
     observeElementRect: observeRect,
+    measureElement: dynamicRowHeight ? measureElementSafe : undefined,
     rangeExtractor
   })
+
+  const trackedMeasureElement = useCallback(
+    (node: Element | null) => {
+      if (node) {
+        mountedDynamicNodesRef.current.add(node)
+      } else {
+        for (const existing of Array.from(mountedDynamicNodesRef.current)) {
+          if (!existing.isConnected) {
+            mountedDynamicNodesRef.current.delete(existing)
+          }
+        }
+      }
+      virtualizer.measureElement(node)
+    },
+    [virtualizer]
+  )
 
   // 测量水平/垂直滚动条厚度：仅在厚度变化时更新 Shell 局部 scrollPaddingEnd，并直写表头槽宽
   useLayoutEffect(() => {
@@ -259,6 +308,7 @@ export function useFileListVirtualizer(
     if (isVisible) {
       pendingMeasureRef.current = false
       virtualizer.measure()
+      remeasureMountedDynamicNodes(virtualizer)
       // 同步刷新画布高度，确保紧随其后的 scrollTop 写入绝不被旧画布高度静默 clamp
       if (canvasRef.current) {
         canvasRef.current.style.height = `${virtualizer.getTotalSize()}px`
@@ -366,17 +416,43 @@ export function useFileListVirtualizer(
       getScrollElement() {
         return scrollerRef.current
       },
+      getRowIndexAtOffset(offset: number) {
+        const safeOffset = Math.max(0, Number.isFinite(offset) ? offset : 0)
+        const cache = virtualizer.measurementsCache
+        if (latestRef.current.dynamicRowHeight && cache.length > 0) {
+          if (safeOffset >= cache[cache.length - 1].end) {
+            return cache.length
+          }
+          let lo = 0
+          let hi = cache.length - 1
+          while (lo <= hi) {
+            const mid = (lo + hi) >>> 1
+            const item = cache[mid]
+            if (safeOffset < item.start) {
+              hi = mid - 1
+            } else if (safeOffset >= item.end) {
+              lo = mid + 1
+            } else {
+              return item.index
+            }
+          }
+          return Math.max(0, Math.min(cache.length, lo))
+        }
+        return latestRef.current.rowLayout.rowAt(safeOffset)
+      },
       measure() {
         virtualizer.measure()
+        remeasureMountedDynamicNodes(virtualizer)
       }
     }),
-    [virtualizer]
+    [virtualizer, remeasureMountedDynamicNodes]
   )
 
   return {
     virtualizer,
     setScrollerNode,
-    canvasRef
+    canvasRef,
+    trackedMeasureElement
   }
 }
 
@@ -384,12 +460,15 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
   'use no memo'
 
   const { listClassName, contentWidth, renderItems, ...hookProps } = props
-  const { virtualizer, setScrollerNode, canvasRef } = useFileListVirtualizer({
-    ...hookProps,
-    contentWidth
-  })
+  const { virtualizer, setScrollerNode, canvasRef, trackedMeasureElement } = useFileListVirtualizer(
+    {
+      ...hookProps,
+      contentWidth
+    }
+  )
   const virtualItems = virtualizer.getVirtualItems()
   const totalSize = virtualizer.getTotalSize()
+  const measureElement = hookProps.dynamicRowHeight ? trackedMeasureElement : undefined
 
   return (
     <div
@@ -413,7 +492,7 @@ export const TanStackVirtualScrollShell: React.FC<TanStackVirtualScrollShellProp
             : { width: '100%' })
         }}
       >
-        {renderItems(virtualItems)}
+        {renderItems(virtualItems, measureElement)}
       </div>
     </div>
   )

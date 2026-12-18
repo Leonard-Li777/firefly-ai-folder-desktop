@@ -14,8 +14,11 @@ export interface TanStackVirtualListProps<TData = any> {
     index: number
     style: React.CSSProperties
     data: TData
+    measureRef?: (node: Element | null) => void
   }>
   viewMode?: 'list' | 'search-list'
+  /** 是否启用按行动态 DOM 测高（search-list 默认开启以支持折行与展开，list 默认关闭保持定高零开销） */
+  dynamicRowHeight?: boolean
   contentWidth?: number
   containerWidth?: number
   overscan?: number
@@ -40,6 +43,7 @@ export function TanStackVirtualList<TData = any>(props: TanStackVirtualListProps
     rowData,
     rowComponent: RowComponent,
     viewMode = 'list',
+    dynamicRowHeight,
     contentWidth,
     containerWidth,
     overscan = 10,
@@ -54,6 +58,7 @@ export function TanStackVirtualList<TData = any>(props: TanStackVirtualListProps
   } = props
 
   const isSearchList = viewMode === 'search-list'
+  const useDynamicHeight = dynamicRowHeight ?? isSearchList
   const resolvedClassName = cn(listClassName, isSearchList && 'overflow-x-hidden')
 
   return (
@@ -73,16 +78,18 @@ export function TanStackVirtualList<TData = any>(props: TanStackVirtualListProps
       onBeforeLayoutReanchor={onBeforeLayoutReanchor}
       listRef={listRef}
       outerRef={outerRef}
-      renderItems={virtualItems =>
+      dynamicRowHeight={useDynamicHeight}
+      renderItems={(virtualItems, measureElement) =>
         virtualItems.map(vRow => (
           <RowComponent
             key={vRow.key}
             index={vRow.index}
+            measureRef={useDynamicHeight ? measureElement : undefined}
             style={{
               position: 'absolute',
               top: 0,
               insetInlineStart: 0,
-              height: vRow.size,
+              ...(useDynamicHeight ? {} : { height: vRow.size }),
               transform: `translateY(${vRow.start}px)`
             }}
             data={rowData}

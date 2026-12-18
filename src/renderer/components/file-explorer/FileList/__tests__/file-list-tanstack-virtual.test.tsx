@@ -609,4 +609,53 @@ describe('FileList TanStack Virtual Migration Acceptance Suite', () => {
     })
     expect(onScrollSpy).toHaveBeenCalledWith(0, -180, scroller)
   })
+
+  it('enables dynamicRowHeight with measureRef and getRowIndexAtOffset in search-list mode', () => {
+    const rowLayout = createUniformRowLayout({
+      viewMode: 'search-list',
+      itemCount: 20,
+      containerWidth: 720,
+      columnCount: 1,
+      columnWidth: 720,
+      rowHeight: 104,
+      density: 180
+    })
+
+    const observedStyles: React.CSSProperties[] = []
+    let sawMeasureRef = false
+    const DynamicRow = ({ index, style, measureRef }: any) => {
+      observedStyles.push(style)
+      if (typeof measureRef === 'function') sawMeasureRef = true
+      return (
+        <div ref={measureRef} data-index={index} style={style}>
+          card-{index}
+        </div>
+      )
+    }
+
+    const listRef = React.createRef<VirtualListHandle>()
+    render(
+      <TanStackVirtualList
+        viewMode="search-list"
+        rowLayout={rowLayout}
+        rowCount={20}
+        measureKey={rowLayout.layoutVersion}
+        rowData={{}}
+        rowComponent={DynamicRow}
+        containerWidth={720}
+        getItemKey={i => `s:${i}`}
+        initialRect={{ width: 720, height: 400 }}
+        listRef={listRef}
+      />
+    )
+
+    expect(sawMeasureRef).toBe(true)
+    expect(observedStyles.length).toBeGreaterThan(0)
+    // 动态行高模式下不锁死 style.height，让卡片按折行与展开内容自然撑开
+    expect(observedStyles[0].height).toBeUndefined()
+    expect(listRef.current?.getRowIndexAtOffset?.(0)).toBe(0)
+    expect(listRef.current?.getRowIndexAtOffset?.(250)).toBe(2)
+    // 末行下方空白区域应返回越界哨兵 rowCount，防止框选空白处误选末行
+    expect(listRef.current?.getRowIndexAtOffset?.(20 * 104 + 50)).toBe(20)
+  })
 })

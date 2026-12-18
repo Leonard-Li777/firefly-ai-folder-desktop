@@ -209,10 +209,13 @@ export const useFileListSelection = ({
           if (item?.path) newlySelectedPaths.add(item.path)
         }
       } else if (currentViewMode === 'search-list') {
-        // 搜索列表模式：专属三行式卡片定高渲染 (88~220px，缺省 SEARCH_LIST_ROW_HEIGHT 104px)，无表头偏移
+        // 搜索列表模式：支持可变高卡片（优先走 VirtualListHandle 的 O(log N) 实测偏移二分，缺省回退基准行高）
         const searchRowHeight = computeSearchListRowHeight(currentCardWidth, SEARCH_LIST_ROW_HEIGHT)
-        const startIdx = Math.max(0, Math.floor(y1 / searchRowHeight))
-        const endIdx = Math.min(currentItems.length - 1, Math.floor(y2 / searchRowHeight))
+        const lookupRow = listRef?.current?.getRowIndexAtOffset
+        const rawStart = lookupRow ? lookupRow(y1) : Math.floor(y1 / searchRowHeight)
+        const rawEnd = lookupRow ? lookupRow(y2) : Math.floor(y2 / searchRowHeight)
+        const startIdx = Math.max(0, rawStart)
+        const endIdx = Math.min(currentItems.length - 1, rawEnd)
 
         for (let i = startIdx; i <= endIdx; i++) {
           const item = currentItems[i]
