@@ -1113,6 +1113,8 @@ describe('SearchListCard Component', () => {
       ) as HTMLButtonElement
       expect(toggleBtn).not.toBeNull()
       expect(toggleBtn.textContent).toContain('16')
+      expect(toggleBtn.className).toContain('absolute')
+      expect(toggleBtn.className).toContain('right-0')
 
       // 点击“展开全部”解除 3 行上限，且不冒泡触发卡片点击选中
       fireEvent.click(toggleBtn)
@@ -1156,6 +1158,9 @@ describe('SearchListCard Component', () => {
       ) as HTMLButtonElement
       expect(toggleTagsBtn).not.toBeNull()
       expect(toggleTagsBtn.textContent).toContain('28')
+      expect(toggleTagsBtn.className).toContain('absolute')
+      expect(toggleTagsBtn.className).toContain('right-0')
+      expect(toggleTagsBtn.className).toContain('bottom-0')
       const tagsContainer = toggleTagsBtn.previousElementSibling as HTMLElement
       expect(tagsContainer.style.maxHeight).toBe('40px')
 

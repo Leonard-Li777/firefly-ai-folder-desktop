@@ -906,10 +906,10 @@ export const SearchListCardPure = React.memo(
           </div>
 
           {/* ------------------------------------------------------ */}
-          {/* 第二行 (Row 2)：真实文件名 (Hover 显路径) + 可折行标签序列（默认最多 2 行） */}
+          {/* 第二行 (Row 2)：真实文件名 (Hover 显路径) + 可折行标签序列（默认最多 2 行，按钮固定右下角不单独占行） */}
           {/* ------------------------------------------------------ */}
           {(secondaryName || organizedTags.length > 0) && (
-            <div className="flex flex-col min-w-0">
+            <div className="relative min-w-0">
               <div
                 ref={tagsContainerRef}
                 className="flex flex-wrap items-center gap-1 min-w-0 overflow-hidden"
@@ -954,7 +954,7 @@ export const SearchListCardPure = React.memo(
                 <button
                   type="button"
                   data-testid="search-card-toggle-tags"
-                  className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                  className="absolute right-0 bottom-0 z-10 h-[18px] inline-flex items-center gap-0.5 px-1.5 rounded border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[10px] leading-none font-medium text-primary hover:bg-primary/10 shadow-xs cursor-pointer select-none"
                   onClick={e => {
                     e.stopPropagation()
                     setIsTagsExpanded(prev => !prev)
@@ -974,12 +974,12 @@ export const SearchListCardPure = React.memo(
           )}
 
           {/* ------------------------------------------------------ */}
-          {/* 第三行 (Row 3)：类型化专有内容（视频/音频切片自动折行最多 3 行 + 展开全部） */}
+          {/* 第三行 (Row 3)：类型化专有内容（视频/音频切片自动折行最多 3 行，按钮固定右下角不单独占行） */}
           {/* ------------------------------------------------------ */}
           <div className="w-full flex-1 min-h-0 flex flex-col justify-center min-w-0">
             {/* 分支 1: 视频微缩抽帧序列（自动折行，默认最多 3 行） */}
             {isVideo && videoChunks.length > 0 ? (
-              <div className="w-full flex flex-col min-w-0">
+              <div className="relative w-full min-w-0">
                 <div
                   ref={chunksContainerRef}
                   data-testid="search-card-video-chunks"
@@ -1007,7 +1007,7 @@ export const SearchListCardPure = React.memo(
                   <button
                     type="button"
                     data-testid="search-card-toggle-chunks"
-                    className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
                     onClick={e => {
                       e.stopPropagation()
                       setIsChunksExpanded(prev => !prev)
@@ -1026,7 +1026,7 @@ export const SearchListCardPure = React.memo(
               </div>
             ) : isAudio && audioChunks.length > 0 ? (
               /* 分支 2: 音频时序 ASR 命名切片芯片序列（自动折行，默认最多 3 行） */
-              <div className="w-full flex flex-col min-w-0">
+              <div className="relative w-full min-w-0">
                 <div
                   ref={chunksContainerRef}
                   data-testid="search-card-audio-chunks"
@@ -1055,7 +1055,7 @@ export const SearchListCardPure = React.memo(
                   <button
                     type="button"
                     data-testid="search-card-toggle-chunks"
-                    className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                    className="absolute right-0 bottom-0.5 z-10 h-[22px] inline-flex items-center gap-0.5 px-2 rounded-full border border-primary/25 bg-background/95 dark:bg-card/95 backdrop-blur-sm text-[11px] leading-none font-medium text-primary hover:bg-primary/10 shadow-sm cursor-pointer select-none"
                     onClick={e => {
                       e.stopPropagation()
                       setIsChunksExpanded(prev => !prev)
