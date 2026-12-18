@@ -64,15 +64,23 @@ export const useFileListScroll = ({
     let offset = 0
     let targetEl: HTMLElement | null = null
     if (params) {
-      if (typeof params === 'number') offset = params
-      else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
-      else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
-      else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
-        offset = Number(params.currentTarget.scrollTop)
-        targetEl = params.currentTarget
-      } else if (params.target && params.target.scrollTop !== undefined) {
-        offset = Number(params.target.scrollTop)
-        targetEl = params.target
+      if (typeof params === 'number') {
+        offset = params
+      } else {
+        // 独立提取真实滚动 DOM 元素，避免 scrollTop/scrollOffset 提前命中导致 targetEl 被短路置空
+        if (params.scrollElement instanceof HTMLElement || params.scrollElement?.scrollHeight !== undefined) {
+          targetEl = params.scrollElement
+        } else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
+          targetEl = params.currentTarget
+        } else if (params.target && params.target.scrollTop !== undefined) {
+          targetEl = params.target
+        }
+
+        if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
+        else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
+        else if (targetEl && typeof targetEl.scrollTop === 'number') {
+          offset = Number(targetEl.scrollTop)
+        }
       }
     }
     if (isNaN(offset)) offset = 0
@@ -115,15 +123,23 @@ export const useFileListScroll = ({
     let offset = 0
     let targetEl: HTMLElement | null = null
     if (params) {
-      if (typeof params === 'number') offset = params
-      else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
-      else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
-      else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
-        offset = Number(params.currentTarget.scrollTop)
-        targetEl = params.currentTarget
-      } else if (params.target && params.target.scrollTop !== undefined) {
-        offset = Number(params.target.scrollTop)
-        targetEl = params.target
+      if (typeof params === 'number') {
+        offset = params
+      } else {
+        // 独立提取真实滚动 DOM 元素，确保真实 DOM 精准触底检测与数学兜底双路径均生效
+        if (params.scrollElement instanceof HTMLElement || params.scrollElement?.scrollHeight !== undefined) {
+          targetEl = params.scrollElement
+        } else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
+          targetEl = params.currentTarget
+        } else if (params.target && params.target.scrollTop !== undefined) {
+          targetEl = params.target
+        }
+
+        if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
+        else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
+        else if (targetEl && typeof targetEl.scrollTop === 'number') {
+          offset = Number(targetEl.scrollTop)
+        }
       }
     }
     if (isNaN(offset)) offset = 0

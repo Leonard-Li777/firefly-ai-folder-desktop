@@ -484,7 +484,20 @@ interface GridCellProps {
 const gridCellAreEqual = (prevProps: GridCellProps, nextProps: GridCellProps): boolean => {
   if (prevProps.columnIndex !== nextProps.columnIndex) return false
   if (prevProps.rowIndex !== nextProps.rowIndex) return false
-  if (prevProps.style !== nextProps.style) return false
+  if (prevProps.style !== nextProps.style) {
+    const prevStyle = prevProps.style || {}
+    const nextStyle = nextProps.style || {}
+    if (
+      prevStyle.position !== nextStyle.position ||
+      prevStyle.top !== nextStyle.top ||
+      prevStyle.left !== nextStyle.left ||
+      prevStyle.width !== nextStyle.width ||
+      prevStyle.height !== nextStyle.height ||
+      prevStyle.transform !== nextStyle.transform
+    ) {
+      return false
+    }
+  }
 
   const prevData = prevProps.data
   const nextData = nextProps.data

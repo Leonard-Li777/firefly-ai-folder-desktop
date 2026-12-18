@@ -545,6 +545,7 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   const prevStyle = prevProps.style || {}
   const nextStyle = nextProps.style || {}
   if (
+    prevStyle.position !== nextStyle.position ||
     prevStyle.top !== nextStyle.top ||
     prevStyle.transform !== nextStyle.transform ||
     prevStyle.height !== nextStyle.height ||
@@ -712,7 +713,8 @@ export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendere
   const tags = fileItem?.tags || []
   const safeItemName = item.name || t('未知文件')
   const isSearchList = data.viewMode === 'search-list'
-  const effectiveWidth = isSearchList ? '100%' : totalWidth
+  // 相对画布包含块 max(totalWidth, clientWidth) 自动铺满宽/窄双态，杜绝占位式滚动条诱发幽灵横滚
+  const effectiveWidth = '100%'
 
   // react-window 默认给虚拟行注入内联 left: 0；在 RTL 下当 totalWidth 小于容器宽时
   // 会把整行钉在物理左侧导致与右对齐表头错位，改用 insetInlineStart 实现 LTR/RTL 自动对齐
