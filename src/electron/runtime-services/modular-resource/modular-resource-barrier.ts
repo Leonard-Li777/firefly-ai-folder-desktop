@@ -589,13 +589,41 @@ export async function mrBarrierProcessBackgroundVerification(
 
         if (valid) {
           try {
+            let visualFailureReason: 'missing' | 'stale' | 'corrupt' | 'cli_unavailable' | undefined
             const marked = await host.writeReadyMarkerGuardedForVisual(
               targetDir,
               resourceId,
-              sharedSubDir
+              sharedSubDir,
+              {
+                onFailure: (reason: 'missing' | 'stale' | 'corrupt' | 'cli_unavailable') => {
+                  visualFailureReason = reason
+                }
+              }
             )
             if (!marked) {
               await invalidateReadyMarkers(targetDir).catch(() => {})
+              if (visualFailureReason === 'stale' || visualFailureReason === 'cli_unavailable') {
+                logger.warn(
+                  LogCategory.SYSTEM,
+                  `[ModularResource] 视觉词表后台校验处于 ${visualFailureReason} 状态，保留现存目录等待更新而非隔离: ${resourceId}`
+                )
+                host.fastReadySnapshot.set(resourceId, {
+                  resourceId,
+                  sharedSubDir,
+                  physicalDir: null,
+                  status: 'pending_repair',
+                  validationLevel: 'full',
+                  reason:
+                    visualFailureReason === 'stale'
+                      ? 'visual_vocab_stale'
+                      : 'visual_vocab_cli_unavailable',
+                  checkedAt: Date.now()
+                })
+                if (prevStatus === 'legacy_heal' || prevStatus === 'ready_fast') {
+                  topologyNeedsRefresh = true
+                }
+                continue
+              }
               await host.isolateCorruptDirectory(targetDir)
               continue
             }

@@ -630,5 +630,165 @@ describe('FileList Phase 3 Sticky Groups', () => {
           Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
       }
     })
+    it('re-measures mounted search-list cards after measureKey / group switch without stale estimateSize gaps', () => {
+      const origGetRect = Element.prototype.getBoundingClientRect
+      const origOffsetHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'offsetHeight'
+      )
+      const origOffsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+      const origClientHeight = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'clientHeight'
+      )
+      const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 600 : 140
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 800
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 600 : 140
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+        configurable: true,
+        get() {
+          return this.getAttribute?.('data-virtual-scroller') === 'true' ? 800 : 800
+        }
+      })
+      Element.prototype.getBoundingClientRect = function () {
+        if (this.getAttribute?.('data-virtual-scroller') === 'true') {
+          return {
+            x: 0,
+            y: 0,
+            width: 800,
+            height: 600,
+            top: 0,
+            left: 0,
+            right: 800,
+            bottom: 600,
+            toJSON: () => {}
+          } as DOMRect
+        }
+        const cardId = this.getAttribute?.('data-card-height')
+        const h = cardId ? Number(cardId) : 140
+        return {
+          x: 0,
+          y: 0,
+          width: 800,
+          height: h,
+          top: 0,
+          left: 0,
+          right: 800,
+          bottom: h,
+          toJSON: () => {}
+        } as DOMRect
+      }
+
+      try {
+        const files = [
+          makeFile({ name: 'card1.png', path: '/card1.png', modifiedAt: '2026-06-18T09:00:00Z' }),
+          makeFile({ name: 'card2.png', path: '/card2.png', modifiedAt: '2026-06-18T08:00:00Z' })
+        ]
+        const heightsByPath: Record<string, number> = {
+          '/card1.png': 140,
+          '/card2.png': 180
+        }
+
+        const Harness: React.FC<{ grouped: boolean }> = ({ grouped }) => {
+          const layout = useMemo(
+            () =>
+              createGroupedRowLayout({
+                viewMode: 'search-list',
+                groups: grouped
+                  ? [{ id: 'date:today', itemCount: 2, collapsed: false }]
+                  : [{ id: 'all', itemCount: 2, collapsed: false }],
+                containerWidth: 800,
+                columnCount: 1,
+                columnWidth: 800,
+                rowHeight: 220,
+                groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+                density: 220,
+                groupVersion: grouped ? 'date#today:2' : 'none#all:2'
+              }),
+            [grouped]
+          )
+
+          const RowComp: React.FC<any> = ({ index, virtualRowIndex, style, measureRef }) => {
+            const f = files[index]
+            const h = heightsByPath[f.path] ?? 140
+            return (
+              <div
+                ref={measureRef}
+                data-index={virtualRowIndex ?? index}
+                data-card-height={String(h)}
+                data-testid={`dynamic-card-${index}`}
+                style={style}
+              >
+                {f.name}
+              </div>
+            )
+          }
+
+          return (
+            <TanStackVirtualList
+              viewMode="search-list"
+              rowLayout={layout}
+              rowCount={layout.rowCount}
+              itemCount={files.length}
+              measureKey={layout.layoutVersion}
+              rowData={{ files }}
+              rowComponent={RowComp}
+              stickyGroupHeaderRows={layout.groupHeaderRows}
+              stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+              renderGroupHeader={(rIdx, style) => (
+                <StickyGroupHeaderRow
+                  label="今天"
+                  count={2}
+                  collapsed={false}
+                  style={style}
+                  onToggleCollapse={() => {}}
+                />
+              )}
+              getItemKey={rIdx => {
+                if (layout.rowKind(rIdx) === 'group-header') return `grp:${rIdx}`
+                const itemIdx = layout.rowToItem(rIdx, 0)
+                return `f:${files[itemIdx]?.path}`
+              }}
+              initialRect={{ width: 800, height: 600 }}
+            />
+          )
+        }
+
+        const { rerender, getByTestId } = render(<Harness grouped={false} />)
+        // 首次渲染：card0 在 y=36 (组头高 36)，实测高 140 -> card1 应紧贴在 y=176，而非 estimateSize 的 y=256
+        expect(getByTestId('dynamic-card-1').style.transform).toBe('translateY(176px)')
+
+        // 切换分组（measureKey 变更，DOM 节点因稳定 key 复用）：card1 仍必须紧贴 y=176，不能回退到 y=256
+        rerender(<Harness grouped={true} />)
+        expect(getByTestId('dynamic-card-1').style.transform).toBe('translateY(176px)')
+      } finally {
+        Element.prototype.getBoundingClientRect = origGetRect
+        if (origOffsetHeight)
+          Object.defineProperty(HTMLElement.prototype, 'offsetHeight', origOffsetHeight)
+        if (origOffsetWidth)
+          Object.defineProperty(HTMLElement.prototype, 'offsetWidth', origOffsetWidth)
+        if (origClientHeight)
+          Object.defineProperty(HTMLElement.prototype, 'clientHeight', origClientHeight)
+        if (origClientWidth)
+          Object.defineProperty(HTMLElement.prototype, 'clientWidth', origClientWidth)
+      }
+    })
   })
 })

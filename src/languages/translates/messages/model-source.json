@@ -28,17 +28,28 @@
     }
   },
   "LFM3-VL-2B 端侧轻量多模态模型（总计 1.21GB），支持文本、图像与视频理解及逐步思考推理，擅长文档 OCR、图表与界面识别，128K 上下文。": {
-    "en-US": "LFM3-VL-2B end-side lightweight multi-modal model (total 1.21GB), supports text, image and video understanding and step-by-step thinking and reasoning, and is good at document OCR, chart and interface recognition, 128K context.",
-    "es-ES": "Modelo multimodal liviano de extremo LFM3-VL-2B (total 1,21 GB), admite comprensión de texto, imágenes y videos y pensamiento y razonamiento paso a paso, y es bueno en OCR de documentos, reconocimiento de gráficos e interfaces, contexto de 128K.",
-    "ar-EG": "طراز LFM3-VL-2B خفيف الوزن ومتعدد الوسائط (إجمالي 1.21 جيجابايت)، يدعم فهم النصوص والصور والفيديو والتفكير والاستدلال خطوة بخطوة، كما أنه جيد في التعرف الضوئي على الحروف للمستندات، والتعرف على المخططات والواجهة، وسياق 128 كيلو بايت.",
-    "pt-PT": "Modelo multimodal leve LFM3-VL-2B (total de 1,21 GB), suporta compreensão de texto, imagem e vídeo e pensamento e raciocínio passo a passo, e é bom em OCR de documentos, reconhecimento de gráficos e interface, contexto de 128K.",
-    "ru-RU": "Легкая мультимодальная модель LFM3-VL-2B (всего 1,21 ГБ), поддерживает понимание текста, изображений и видео, а также пошаговое мышление и рассуждение, а также хорошо справляется с распознаванием документов, распознаванием диаграмм и интерфейса, контекстом 128K.",
-    "ja-JP": "LFM3-VL-2B エンドサイド軽量マルチモーダル モデル (合計 1.21 GB) は、テキスト、画像、ビデオの理解と段階的な思考と推論をサポートし、ドキュメント OCR、チャートおよびインターフェイスの認識、128K コンテキストに優れています。",
-    "de-DE": "Das endseitige, leichte multimodale Modell LFM3-VL-2B (insgesamt 1,21 GB) unterstützt das Text-, Bild- und Videoverständnis sowie das schrittweise Denken und Denken und eignet sich gut für Dokument-OCR, Diagramm- und Schnittstellenerkennung sowie 128K-Kontext.",
-    "fr-FR": "Le modèle multimodal léger d'extrémité LFM3-VL-2B (total 1,21 Go), prend en charge la compréhension du texte, des images et des vidéos, ainsi que la réflexion et le raisonnement étape par étape, et est bon pour l'OCR de documents, la reconnaissance de graphiques et d'interfaces, le contexte 128K.",
-    "ko-KR": "LFM3-VL-2B 엔드측 경량 멀티모달 모델(총 1.21GB)은 텍스트, 이미지 및 비디오 이해와 단계별 사고 및 추론을 지원하며 문서 OCR, 차트 및 인터페이스 인식, 128K 컨텍스트에 능숙합니다.",
+    "en-US": "LFM3-VL-2B lightweight on-device multimodal model (1.21 GB total), supporting text, image, and video understanding with step-by-step reasoning; excels at document OCR, chart and UI recognition, 128K context.",
+    "es-ES": "Modelo multimodal ligero en dispositivo LFM3-VL-2B (1,21 GB en total), compatible con comprensión de texto, imagen y vídeo y razonamiento paso a paso; destaca en OCR de documentos y reconocimiento de gráficos e interfaces, contexto de 128K.",
+    "ar-EG": "نموذج LFM3-VL-2B متعدد الوسائط خفيف الوزن على الجهاز (بإجمالي 1.21 جيجابايت)، يدعم فهم النصوص والصور والفيديو والتفكير والاستدلال خطوة بخطوة، ويتميّز في OCR للمستندات والتعرف على المخططات والواجهات، بسياق 128K.",
+    "pt-PT": "Modelo multimodal leve no dispositivo LFM3-VL-2B (total de 1,21 GB), com suporte para compreensão de texto, imagem e vídeo e raciocínio passo a passo; destaca-se em OCR de documentos e reconhecimento de gráficos e interfaces, contexto de 128K.",
+    "ru-RU": "Лёгкая локальная мультимодальная модель LFM3-VL-2B (всего 1,21 ГБ): поддерживает понимание текста, изображений и видео, пошаговое рассуждение, отлично справляется с OCR документов, распознаванием графиков и интерфейсов, контекст 128K.",
+    "ja-JP": "LFM3-VL-2B オンデバイス軽量マルチモーダルモデル（合計 1.21GB）。テキスト・画像・動画の理解と段階的推論に対応し、文書 OCR やグラフ・UI 認識に優れ、128K コンテキストを備えています。",
+    "de-DE": "LFM3-VL-2B leichtes lokales multimodales Modell (insgesamt 1,21 GB), unterstützt Text-, Bild- und Videoverständnis sowie schrittweises Denken und Schlussfolgern; stark bei Dokumenten-OCR, Diagramm- und UI-Erkennung, 128K-Kontext.",
+    "fr-FR": "Modèle multimodal léger local LFM3-VL-2B (1,21 Go au total), prenant en charge la compréhension de texte, d'images et de vidéos ainsi que le raisonnement étape par étape ; excellent en OCR de documents et reconnaissance de graphiques et d'interfaces, contexte 128K.",
+    "ko-KR": "LFM3-VL-2B 온디바이스 경량 멀티모달 모델(총 1.21GB)로 텍스트·이미지·동영상 이해 및 단계별 추론을 지원하며, 문서 OCR과 차트·UI 인식에 강점이 있고 128K 컨텍스트를 제공합니다.",
     "$files": ["src/electron/config/model-source.ts(721-812)"],
-    "$id": 39718
+    "$id": 39718,
+    "$reviewed": {
+      "ar-EG": "bb3f8d8e",
+      "de-DE": "28c7cee9",
+      "en-US": "1cb64e80",
+      "es-ES": "c3d07eb7",
+      "fr-FR": "725ad394",
+      "ja-JP": "ef505491",
+      "ko-KR": "045cd4f0",
+      "pt-PT": "652b97b7",
+      "ru-RU": "30602fb1"
+    }
   },
   "轻量": {
     "en-US": "Lightweight",
@@ -153,7 +164,7 @@
     "ar-EG": "بحث",
     "pt-PT": "considerar",
     "ru-RU": "обдумывать",
-    "ja-JP": "考える",
+    "ja-JP": "思考",
     "de-DE": "überlegen",
     "fr-FR": "considérer",
     "ko-KR": "생각하다",
@@ -165,6 +176,7 @@
       "en-US": "9cef6dd4",
       "es-ES": "be08e92b",
       "fr-FR": "2298ae80",
+      "ja-JP": "a6c14992",
       "ko-KR": "f2be3141",
       "pt-PT": "be08e92b",
       "ru-RU": "b39542c8"

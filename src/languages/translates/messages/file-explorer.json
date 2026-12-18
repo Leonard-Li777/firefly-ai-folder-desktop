@@ -34,8 +34,8 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/renderer/components/file-explorer/RealDirectory.tsx(18636-18644)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(31603-31611)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(18700-18708)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(31667-31675)",
       "src/renderer/components/file-explorer/batch-analyze.ts(3740-3748)"
     ],
     "$id": 3972,
@@ -181,7 +181,7 @@
     "de-DE": "Laden der Dateiliste fehlgeschlagen, bitte versuchen Sie es erneut",
     "fr-FR": "Le chargement de la liste de fichiers a échoué, veuillez réessayer",
     "ko-KR": "파일 목록 로드 실패,다시 시도하십시오",
-    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(9006-9022)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(9070-9086)"],
     "$id": 33022,
     "$reviewed": {
       "ar-EG": "6b9de9ef",
@@ -205,7 +205,7 @@
     "de-DE": "Alle analysierten Dateien",
     "fr-FR": "Tous les fichiers analysés",
     "ko-KR": "모든 분석된 파일",
-    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(20565-20576)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(20629-20640)"],
     "$id": 4111,
     "$reviewed": {
       "ar-EG": "e7bd9e26",
@@ -230,8 +230,8 @@
     "fr-FR": "Veuillez vérifier l'étiquette à gauche...",
     "ko-KR": "왼쪽 라벨을 확인해주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(21798-21813)",
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(22055-22070)"
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(21862-21877)",
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(22119-22134)"
     ],
     "$id": 4303,
     "$reviewed": {
@@ -257,10 +257,10 @@
     "fr-FR": "Tout sélectionner",
     "ko-KR": "전체 선택",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25561-25567)",
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25728-25734)",
       "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(33055-33061)",
       "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(33590-33596)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(38376-38382)"
+      "src/renderer/components/file-explorer/RealDirectory.tsx(38536-38542)"
     ],
     "$id": 3290,
     "$reviewed": {
@@ -285,7 +285,7 @@
     "de-DE": "Stapelsortierung ({count})",
     "fr-FR": "Tri par lots ({count})",
     "ko-KR": "일괄 정렬({count})",
-    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26054-26072)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26221-26239)"],
     "$id": 9897,
     "$reviewed": {
       "ar-EG": "fcdcd0c8",
@@ -310,8 +310,8 @@
     "fr-FR": "Tri par lots",
     "ko-KR": "일괄 정렬",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26133-26141)",
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26687-26695)"
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26300-26308)",
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26854-26862)"
     ],
     "$id": 9899,
     "$reviewed": {
@@ -336,7 +336,7 @@
     "de-DE": "Geladene {loaded} / Gesamtzahl {total} Dateien",
     "fr-FR": "Fichiers {loaded} / Total {total} chargés",
     "ko-KR": "로드 된{loaded}/총{total}파일",
-    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27274-27306)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27441-27473)"],
     "$id": 11640,
     "$reviewed": {
       "ar-EG": "d4a6d5bf",
@@ -361,8 +361,8 @@
     "fr-FR": "{count} fichiers",
     "ko-KR": "{count}개 파일",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27442-27457)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(52109-52124)"
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27609-27624)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(52269-52284)"
     ],
     "$id": 10333,
     "$reviewed": {
@@ -388,8 +388,8 @@
     "fr-FR": "Page {current} / {total}",
     "ko-KR": "{current} / {total} 페이지",
     "$files": [
-      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27788-27815)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(5414-5441)"
+      "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27955-27982)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(5521-5548)"
     ],
     "$id": 11641,
     "$reviewed": {
@@ -414,7 +414,7 @@
     "de-DE": "Ausgewählte {count} Dateien",
     "fr-FR": "Fichiers {count} sélectionnés",
     "ko-KR": "선택한{count}파일",
-    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(28427-28446)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(28594-28613)"],
     "$id": 11642,
     "$reviewed": {
       "ar-EG": "f8a8f1ab",
@@ -1550,7 +1550,7 @@
     "fr-FR": "Suspendre",
     "ko-KR": "일시 중지",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6731-6737)",
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6838-6844)",
       "src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(8987-8993)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(2621-2627)"
     ],
@@ -1699,8 +1699,8 @@
     "ko-KR": "다중 모드 설명",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(16305-16314)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(10496-10505)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(14577-14586)",
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(10603-10612)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(14684-14693)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(12262-12271)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(5220-5229)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(7659-7668)",
@@ -2312,7 +2312,7 @@
     "de-DE": "Verzeichnis konnte nicht gelesen werden: {message}",
     "fr-FR": "Échec de la lecture du répertoire : {message}",
     "ko-KR": "디렉터리를 읽지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(18664-18685)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(18728-18749)"],
     "$id": 3321,
     "$reviewed": {
       "ar-EG": "7052d841",
@@ -2336,7 +2336,7 @@
     "de-DE": "Das Arbeitsverzeichnis konnte nicht abgerufen werden",
     "fr-FR": "Impossible d'obtenir le répertoire de travail",
     "ko-KR": "작업 디렉터리를 가져오지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(20529-20541)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(20593-20605)"],
     "$id": 3322,
     "$reviewed": {
       "ar-EG": "6808b57c",
@@ -2360,7 +2360,7 @@
     "de-DE": "Das aktuelle Arbeitsverzeichnis konnte nicht festgelegt werden",
     "fr-FR": "Échec de la définition du répertoire de travail actuel",
     "ko-KR": "현재 작업 디렉터리를 설정하지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(26022-26036)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(26086-26100)"],
     "$id": 3327,
     "$reviewed": {
       "ar-EG": "716dccc1",
@@ -2384,7 +2384,7 @@
     "de-DE": "Dateiliste konnte nicht aktualisiert werden: {message}",
     "fr-FR": "Échec de l'actualisation de la liste des fichiers : {message}",
     "ko-KR": "파일 목록을 새로 고치지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(31631-31654)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(31695-31718)"],
     "$id": 3328,
     "$reviewed": {
       "ar-EG": "153ca9b6",
@@ -2408,7 +2408,7 @@
     "de-DE": "Zurück (Alt+Links/Rücktaste)",
     "fr-FR": "Retour (Alt+Gauche / Retour arrière)",
     "ko-KR": "뒤로(Alt+왼쪽/백스페이스)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33027-33056)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33091-33120)"],
     "$id": 4297,
     "$reviewed": {
       "ar-EG": "3b74862a",
@@ -2432,7 +2432,7 @@
     "de-DE": "Vorwärts (Alt+Rechts)",
     "fr-FR": "Suivant (Alt+Droite)",
     "ko-KR": "앞으로(Alt+오른쪽)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33537-33555)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33601-33619)"],
     "$id": 4298,
     "$reviewed": {
       "ar-EG": "9ecd8315",
@@ -2456,7 +2456,7 @@
     "de-DE": "Nach oben (Alt+Nach oben)",
     "fr-FR": "Haut (Alt+Haut)",
     "ko-KR": "위쪽(Alt+위쪽)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(34003-34018)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(34067-34082)"],
     "$id": 4299,
     "$reviewed": {
       "ar-EG": "daeae5c9",
@@ -2480,7 +2480,7 @@
     "de-DE": "Verzeichnis kann nicht geöffnet werden: {message}",
     "fr-FR": "Impossible d'ouvrir le répertoire : {message}",
     "ko-KR": "디렉터리를 열 수 없습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(35374-35395)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(35438-35459)"],
     "$id": 3329,
     "$reviewed": {
       "ar-EG": "895d0609",
@@ -2504,7 +2504,7 @@
     "de-DE": "Im System-Dateibrowser öffnen",
     "fr-FR": "Ouvrir dans l'explorateur de fichiers du système",
     "ko-KR": "시스템 파일 탐색기에서 열기",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(35480-35495)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(35544-35559)"],
     "$id": 3435,
     "$reviewed": {
       "ar-EG": "2994c753",
@@ -2528,7 +2528,7 @@
     "de-DE": "Keine Dateien",
     "fr-FR": "Aucun fichier",
     "ko-KR": "파일 없음",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37704-37712)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37864-37872)"],
     "$id": 3289,
     "$reviewed": {
       "ar-EG": "a0b89d9d",
@@ -2552,7 +2552,7 @@
     "de-DE": "Alle abwählen",
     "fr-FR": "Désélectionner tout",
     "ko-KR": "전체 선택 취소",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37770-37778)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37930-37938)"],
     "$id": 4052,
     "$reviewed": {
       "ar-EG": "ddcf6780",
@@ -2576,7 +2576,7 @@
     "de-DE": "Alles auf der aktuellen Seite auswählen (Strg+A)",
     "fr-FR": "Sélectionner tout sur la page actuelle (Ctrl+A)",
     "ko-KR": "현재 페이지 전체 선택 (Ctrl+A)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37802-37821)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(37962-37981)"],
     "$id": 11231,
     "$reviewed": {
       "ar-EG": "db3b66ea",
@@ -2600,7 +2600,7 @@
     "de-DE": "Alle ausgewählt ({count})",
     "fr-FR": "Tout sélectionné ({count})",
     "ko-KR": "전체 선택됨 ({count})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38440-38457)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38600-38617)"],
     "$id": 11232,
     "$reviewed": {
       "ar-EG": "b1da7503",
@@ -2625,9 +2625,9 @@
     "fr-FR": "{count} élément(s) sélectionné(s)",
     "ko-KR": "{count}개 선택됨",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41919-41935)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(38514-38530)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(52954-52970)"
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42060-42076)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(38674-38690)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(53114-53130)"
     ],
     "$id": 11233,
     "$reviewed": {
@@ -2652,7 +2652,7 @@
     "de-DE": "Klicken Sie auf „Stapelanalyse“, damit die KI Ihre Dateien automatisch analysiert und organisiert",
     "fr-FR": "Cliquez sur « Analyse par lots » pour laisser l'IA analyser et organiser automatiquement vos fichiers",
     "ko-KR": "「일괄 분석」을 클릭하면 AI가 파일을 자동으로 분석하고 정리합니다",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38989-39015)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39149-39175)"],
     "$id": 34981,
     "$reviewed": {
       "ar-EG": "82733fa5",
@@ -2676,7 +2676,7 @@
     "de-DE": "Bitte markieren Sie zunächst die zu analysierenden Dateien durch Anklicken oder durch Markieren.",
     "fr-FR": "Veuillez d'abord cocher ou entourer les fichiers à analyser",
     "ko-KR": "먼저 분석할 파일을 체크하거나 드래그로 선택해 주세요",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39884-39901)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40044-40061)"],
     "$id": 11234,
     "$reviewed": {
       "ar-EG": "6c4c6cca",
@@ -2700,7 +2700,7 @@
     "de-DE": "Ausgewählte {count} Dateien im Stapelverfahren analysieren",
     "fr-FR": "Analyser en lot les {count} fichiers sélectionnés",
     "ko-KR": "선택된 {count}개 파일 일괄 분석",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39925-39948)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40085-40108)"],
     "$id": 11235,
     "$reviewed": {
       "ar-EG": "8024e0c3",
@@ -2724,7 +2724,7 @@
     "de-DE": "Chargenanalyse",
     "fr-FR": "Analyse par lots",
     "ko-KR": "배치 분석",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40216-40224)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40376-40384)"],
     "$id": 3330,
     "$reviewed": {
       "ar-EG": "7188feb0",
@@ -2748,7 +2748,7 @@
     "de-DE": "Anzeigen und Verwalten des Dateianalysefortschritts.",
     "fr-FR": "Afficher et gérer la progression de l'analyse des fichiers",
     "ko-KR": "파일 분석 진행 상황을 확인하고 관리할 수 있습니다",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40722-40737)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40882-40897)"],
     "$id": 4351,
     "$reviewed": {
       "ar-EG": "17f38a87",
@@ -2772,7 +2772,7 @@
     "de-DE": "Warteschlange angehalten ({length}/{snapshotLength})",
     "fr-FR": "File d'attente suspendue ({length}/{snapshotLength})",
     "ko-KR": "큐가 일시 중지됨({length}/{snapshotLength})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(41847-41884)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42007-42044)"],
     "$id": 4632,
     "$reviewed": {
       "ar-EG": "99331009",
@@ -2796,7 +2796,7 @@
     "de-DE": "Warteschlange ({length}/{snapshotLength})",
     "fr-FR": "File d'attente ({length}/{snapshotLength})",
     "ko-KR": "대기줄 ({length}/{snapshotLength})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42106-42140)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42266-42300)"],
     "$id": 4637,
     "$reviewed": {
       "ar-EG": "2c51733d",
@@ -2820,7 +2820,7 @@
     "de-DE": "Duplikate, temporäre Dateien und große Dateien scannen und bereinigen, um die KI-Analyse schlanker und schneller zu machen",
     "fr-FR": "Scannez et nettoyez les doublons, fichiers temporaires et fichiers volumineux pour accélérer l’analyse par IA et optimiser le débit",
     "ko-KR": "중복, 임시 및 대용량 파일을 스캔하여 정리함으로써 AI 분석을 슬림화하고 속도를 높입니다",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(43106-43136)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(43266-43296)"],
     "$id": 11432,
     "$reviewed": {
       "ar-EG": "ef9fcc3b",
@@ -2844,7 +2844,7 @@
     "de-DE": "Ordner schlank halten",
     "fr-FR": "RÉDUCION DE DOSSIER",
     "ko-KR": "디렉터리 슬림화",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(43257-43265)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(43417-43425)"],
     "$id": 11392,
     "$reviewed": {
       "ar-EG": "e2772dfb",
@@ -2868,7 +2868,7 @@
     "de-DE": "Nach Thema gefiltert: {tag}",
     "fr-FR": "Filtré par sujet : {tag}",
     "ko-KR": "주제별 필터링됨: {tag}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(45890-45906)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46050-46066)"],
     "$id": 35669,
     "$reviewed": {
       "ar-EG": "b029866a",
@@ -2892,7 +2892,7 @@
     "de-DE": "Maximal 500 Einträge angezeigt (insgesamt {total} Treffer)",
     "fr-FR": "Affichage limité à 500 éléments ({total} correspondances au total)",
     "ko-KR": "최대 500개 항목 표시 (총 {total}개 일치)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46123-46152)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46283-46312)"],
     "$id": 35670,
     "$reviewed": {
       "ar-EG": "1185cc31",
@@ -2916,7 +2916,7 @@
     "de-DE": "Alle in der analysierten Ansicht anzeigen",
     "fr-FR": "Tout afficher dans la vue Analysés",
     "ko-KR": "분석됨 보기에서 모두 보기",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(47264-47279)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(47424-47439)"],
     "$id": 35671,
     "$reviewed": {
       "ar-EG": "9734de72",
@@ -2940,7 +2940,7 @@
     "de-DE": "Filter zurücksetzen",
     "fr-FR": "Effacer les filtres",
     "ko-KR": "필터 초기화",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(47668-47676)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(47828-47836)"],
     "$id": 35672,
     "$reviewed": {
       "ar-EG": "b1f85c72",
@@ -2964,7 +2964,7 @@
     "de-DE": "{count} Ordner",
     "fr-FR": "{count} dossier",
     "ko-KR": "{count}개 폴더",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(51733-51749)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(51893-51909)"],
     "$id": 11447,
     "$reviewed": {
       "ar-EG": "ff23bb8b",
@@ -2988,7 +2988,7 @@
     "de-DE": "Suche...",
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52559-52569)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52719-52729)"],
     "$id": 11448,
     "$reviewed": {
       "ar-EG": "6d4c4204",
@@ -3012,7 +3012,7 @@
     "de-DE": "Verzeichnisübergreifende Suche nach Stichworten",
     "fr-FR": "Recherche croisée par mot-clé",
     "ko-KR": "키워드로 디렉토리 간 검색",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52573-52587)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52733-52747)"],
     "$id": 11449,
     "$reviewed": {
       "ar-EG": "6bca5e0a",
@@ -3036,8 +3036,19 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
+    "$id": 32275,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -3050,8 +3061,8 @@
     "fr-FR": "L'interface est bloquée. La file d’attente d’analyse des fichiers peut consommer plus de puissance de calcul. Le mettre en pause peut rendre l’opération en cours plus fluide.",
     "ko-KR": "인터페이스가 멈췄습니다. 파일 분석 대기열이 더 많은 컴퓨팅 성능을 차지할 수 있습니다. 일시 중지하면 현재 작업이 더 원활하게 수행될 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2359-2399)",
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(3046-3086)"
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2348-2388)",
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(3019-3059)"
     ],
     "$id": 32276,
     "$reviewed": {
@@ -3076,7 +3087,7 @@
     "de-DE": "Dateianalyse pausieren",
     "fr-FR": "Mettre en pause l'analyse de fichiers",
     "ko-KR": "파일 분석 일시정지",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2948-2958)"],
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2926-2936)"],
     "$id": 22314,
     "$reviewed": {
       "ar-EG": "f201345e",
@@ -3197,7 +3208,7 @@
     "fr-FR": "Jouer",
     "ko-KR": "놀다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6741-6747)",
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(6848-6854)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(2631-2637)"
     ],
     "$id": 39467,
@@ -4049,7 +4060,7 @@
     "en-US": "File preview",
     "es-ES": "Vista previa del archivo",
     "ar-EG": "معاينة الملف",
-    "pt-PT": "Visualização do arquivo",
+    "pt-PT": "Pré-visualização de ficheiro",
     "ru-RU": "Предварительный просмотр файла",
     "ja-JP": "ファイルのプレビュー",
     "de-DE": "Dateivorschau",
@@ -4058,7 +4069,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileExplorerLayout/LayoutPanelFlightOverlay.tsx(4905-4913)"
     ],
-    "$id": 39766
+    "$id": 39766,
+    "$reviewed": {
+      "ar-EG": "14a4d25a",
+      "de-DE": "6040de30",
+      "en-US": "f2808459",
+      "es-ES": "972517f4",
+      "fr-FR": "449f690a",
+      "ja-JP": "4eca72a5",
+      "ko-KR": "ff4e5366",
+      "pt-PT": "5b541bdb",
+      "ru-RU": "25a3ad5d"
+    }
   },
   "文件属性": {
     "en-US": "File Properties",
@@ -4087,49 +4109,82 @@
     }
   },
   "未解析到有效的图集页信息": {
-    "en-US": "No valid album page information was parsed.",
-    "es-ES": "No se analizó información válida de la página del álbum.",
-    "ar-EG": "لم يتم تحليل أي معلومات صالحة لصفحة الألبوم.",
-    "pt-PT": "Nenhuma informação válida da página do álbum foi analisada.",
-    "ru-RU": "Никакая действительная информация о странице альбома не была проанализирована.",
-    "ja-JP": "有効なアルバム ページ情報が解析されませんでした。",
-    "de-DE": "Es wurden keine gültigen Informationen zur Albumseite geparst.",
-    "fr-FR": "Aucune information valide sur la page de l'album n'a été analysée.",
-    "ko-KR": "유효한 앨범 페이지 정보가 구문 분석되지 않았습니다.",
+    "en-US": "No valid atlas page information parsed",
+    "es-ES": "No se analizó información válida de página de atlas",
+    "ar-EG": "لم يتم تحليل أي معلومات صالحة لصفحة الأطلس",
+    "pt-PT": "Não foi analisada nenhuma informação válida da página de atlas",
+    "ru-RU": "Не удалось получить корректные данные страницы атласа",
+    "ja-JP": "有効なアトラスページ情報が解析されませんでした",
+    "de-DE": "Keine gültigen Atlas-Seiteninformationen geparst",
+    "fr-FR": "Aucune information valide de page d'atlas n'a été analysée",
+    "ko-KR": "유효한 아틀라스 페이지 정보를 구문 분석하지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(2325-2341)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(2358-2374)"
     ],
-    "$id": 39768
+    "$id": 39768,
+    "$reviewed": {
+      "ar-EG": "a4e6a98b",
+      "de-DE": "76d4179f",
+      "en-US": "40068789",
+      "es-ES": "5250fb84",
+      "fr-FR": "539d4956",
+      "ja-JP": "5d1ce0c1",
+      "ko-KR": "7afa1de6",
+      "pt-PT": "e81ea21c",
+      "ru-RU": "63062623"
+    }
   },
   "无法解析 Spine 图集文件": {
     "en-US": "Unable to parse Spine atlas file",
-    "es-ES": "No se puede analizar el archivo de atlas de Spine",
-    "ar-EG": "غير قادر على تحليل ملف أطلس العمود الفقري",
-    "pt-PT": "Não é possível analisar o arquivo atlas do Spine",
-    "ru-RU": "Невозможно проанализировать файл атласа Spine.",
-    "ja-JP": "脊椎アトラス ファイルを解析できません",
-    "de-DE": "Die Spine-Atlas-Datei kann nicht geparst werden",
-    "fr-FR": "Impossible d'analyser le fichier Atlas de la colonne vertébrale",
+    "es-ES": "No se puede analizar el archivo atlas de Spine",
+    "ar-EG": "تعذر تحليل ملف أطلس Spine",
+    "pt-PT": "Não é possível analisar o ficheiro atlas do Spine",
+    "ru-RU": "Не удалось разобрать файл атласа Spine",
+    "ja-JP": "Spine アトラスファイルを解析できません",
+    "de-DE": "Spine-Atlas-Datei konnte nicht geparst werden",
+    "fr-FR": "Impossible d'analyser le fichier atlas Spine",
     "ko-KR": "Spine 아틀라스 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(2565-2584)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(2601-2620)"
     ],
-    "$id": 39769
+    "$id": 39769,
+    "$reviewed": {
+      "ar-EG": "50444ab7",
+      "de-DE": "f99593cb",
+      "en-US": "57e5524f",
+      "es-ES": "d9edeabb",
+      "fr-FR": "0dab2dd1",
+      "ja-JP": "a4cf24b8",
+      "ko-KR": "30aba46c",
+      "pt-PT": "dd1dbde1",
+      "ru-RU": "cf6c0889"
+    }
   },
   "正在解析 Spine 图集...": {
-    "en-US": "Parsing Spine Atlas...",
-    "es-ES": "Analizando el Atlas de la columna vertebral...",
-    "ar-EG": "تحليل أطلس العمود الفقري...",
-    "pt-PT": "Analisando Spine Atlas...",
-    "ru-RU": "Разбор Атласа позвоночника...",
-    "ja-JP": "脊椎アトラスを解析中...",
-    "de-DE": "Analysieren des Wirbelsäulenatlas...",
-    "fr-FR": "Analyse de l'Atlas de la colonne vertébrale...",
-    "ko-KR": "Spine Atlas 구문 분석 중...",
+    "en-US": "Parsing Spine atlas...",
+    "es-ES": "Analizando atlas de Spine...",
+    "ar-EG": "جارٍ تحليل أطلس Spine...",
+    "pt-PT": "A analisar o atlas do Spine...",
+    "ru-RU": "Разбор атласа Spine...",
+    "ja-JP": "Spine アトラスを解析中...",
+    "de-DE": "Spine-Atlas wird geparst...",
+    "fr-FR": "Analyse de l'atlas Spine...",
+    "ko-KR": "Spine 아틀라스 구문 분석 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(3011-3031)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(3118-3138)"
     ],
-    "$id": 39770
+    "$id": 39770,
+    "$reviewed": {
+      "ar-EG": "a02fb6a0",
+      "de-DE": "0f3539a6",
+      "en-US": "78032e58",
+      "es-ES": "abd0b564",
+      "fr-FR": "181f768d",
+      "ja-JP": "dedff559",
+      "ko-KR": "4bfd1a61",
+      "pt-PT": "0b6f38a7",
+      "ru-RU": "5b4de16e"
+    }
   },
   "用系统默认程序打开": {
     "en-US": "Open with system default program",
@@ -4142,15 +4197,15 @@
     "fr-FR": "Ouvrir avec le programme par défaut du système",
     "ko-KR": "시스템 기본 프로그램으로 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(3876-3889)",
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4719-4732)",
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(3983-3996)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4967-4980)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15611-15624)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4665-4678)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8362-8375)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4340-4353)",
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(5258-5271)",
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4772-4785)",
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8469-8482)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4447-4460)",
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(5365-5378)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(1313-1326)",
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(9199-9212)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(9306-9319)"
     ],
     "$id": 10250,
     "$reviewed": {
@@ -4176,15 +4231,15 @@
     "fr-FR": "Localiser dans le dossier",
     "ko-KR": "폴더에서 찾기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(4099-4110)",
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4942-4953)",
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(4206-4217)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5190-5201)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15842-15853)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4888-4899)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8680-8691)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4563-4574)",
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(5481-5492)",
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4995-5006)",
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8787-8798)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4670-4681)",
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(5588-5599)",
       "src/renderer/components/file-explorer/FilePreview/MediaPreviewSections.tsx(1528-1539)",
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(9422-9433)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(9529-9540)"
     ],
     "$id": 10251,
     "$reviewed": {
@@ -4200,49 +4255,82 @@
     }
   },
   "图集尺寸": {
-    "en-US": "Album size",
-    "es-ES": "Tamaño del álbum",
-    "ar-EG": "حجم الألبوم",
-    "pt-PT": "Tamanho do álbum",
-    "ru-RU": "Размер альбома",
-    "ja-JP": "アルバムサイズ",
-    "de-DE": "Albumgröße",
-    "fr-FR": "Taille de l'album",
-    "ko-KR": "앨범 크기",
+    "en-US": "Atlas size",
+    "es-ES": "Tamaño del atlas",
+    "ar-EG": "حجم الأطلس",
+    "pt-PT": "Tamanho do atlas",
+    "ru-RU": "Размер атласа",
+    "ja-JP": "アトラスサイズ",
+    "de-DE": "Atlasgröße",
+    "fr-FR": "Taille de l'atlas",
+    "ko-KR": "아틀라스 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8397-8405)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8504-8512)"
     ],
-    "$id": 39771
+    "$id": 39771,
+    "$reviewed": {
+      "ar-EG": "2d66b3f0",
+      "de-DE": "b8da79f4",
+      "en-US": "d4b19fc5",
+      "es-ES": "ab0f5308",
+      "fr-FR": "a11fa13c",
+      "ja-JP": "c4b049e6",
+      "ko-KR": "527a6830",
+      "pt-PT": "58a306a6",
+      "ru-RU": "c58bf0c2"
+    }
   },
   "精灵切片": {
-    "en-US": "Elf slice",
-    "es-ES": "Rebanada de elfo",
-    "ar-EG": "شريحة العفريت",
-    "pt-PT": "Fatia de elfo",
-    "ru-RU": "Эльфийский кусочек",
-    "ja-JP": "エルフスライス",
-    "de-DE": "Elfenscheibe",
-    "fr-FR": "Tranche d'elfe",
-    "ko-KR": "엘프 슬라이스",
+    "en-US": "Sprite slices",
+    "es-ES": "Recortes de sprites",
+    "ar-EG": "شرائح السبرايت",
+    "pt-PT": "Recortes de sprites",
+    "ru-RU": "Срезы спрайтов",
+    "ja-JP": "スプライトスライス",
+    "de-DE": "Sprite-Slices",
+    "fr-FR": "Découpes de sprites",
+    "ko-KR": "스프라이트 슬라이스",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8693-8701)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8800-8808)"
     ],
-    "$id": 39772
+    "$id": 39772,
+    "$reviewed": {
+      "ar-EG": "6b9fdcbf",
+      "de-DE": "9214f71d",
+      "en-US": "e4f298d3",
+      "es-ES": "ff1ee629",
+      "fr-FR": "719117f4",
+      "ja-JP": "71cafdc5",
+      "ko-KR": "452f6d84",
+      "pt-PT": "ff1ee629",
+      "ru-RU": "843ce95d"
+    }
   },
   "个区域": {
-    "en-US": "Areas",
-    "es-ES": "áreas",
-    "ar-EG": "المناطق",
-    "pt-PT": "áreas",
-    "ru-RU": "области",
-    "ja-JP": "地域",
+    "en-US": "regions",
+    "es-ES": "regiones",
+    "ar-EG": "مناطق",
+    "pt-PT": "regiões",
+    "ru-RU": "областей",
+    "ja-JP": "個のリージョン",
     "de-DE": "Bereiche",
-    "fr-FR": "Domaines",
-    "ko-KR": "지역",
+    "fr-FR": "régions",
+    "ko-KR": "개 영역",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8814-8821)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8921-8928)"
     ],
-    "$id": 39773
+    "$id": 39773,
+    "$reviewed": {
+      "ar-EG": "69761283",
+      "de-DE": "c8c9283a",
+      "en-US": "7ff078f2",
+      "es-ES": "7e4c07ae",
+      "fr-FR": "5c61a2e0",
+      "ja-JP": "6d874159",
+      "ko-KR": "44a8b695",
+      "pt-PT": "ba061c94",
+      "ru-RU": "360cd011"
+    }
   },
   "采样过滤": {
     "en-US": "Sampling filter",
@@ -4251,13 +4339,24 @@
     "pt-PT": "Filtro de amostragem",
     "ru-RU": "Фильтр выборки",
     "ja-JP": "サンプリングフィルター",
-    "de-DE": "Probenahmefilter",
+    "de-DE": "Sampling-Filter",
     "fr-FR": "Filtre d'échantillonnage",
     "ko-KR": "샘플링 필터",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(8983-8991)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(9090-9098)"
     ],
-    "$id": 39774
+    "$id": 39774,
+    "$reviewed": {
+      "ar-EG": "83e69077",
+      "de-DE": "e0774a07",
+      "en-US": "326236a4",
+      "es-ES": "89ce94fe",
+      "fr-FR": "497f4b12",
+      "ja-JP": "aab33cb5",
+      "ko-KR": "27775111",
+      "pt-PT": "b384ff24",
+      "ru-RU": "7ed89355"
+    }
   },
   "缩放比例": {
     "en-US": "Zoom ratio",
@@ -4270,84 +4369,150 @@
     "fr-FR": "Taux de zoom",
     "ko-KR": "줌 비율",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(9275-9283)"
+      "src/renderer/components/file-explorer/FilePreview/AtlasPreviewSection.tsx(9382-9390)"
     ],
-    "$id": 39775
+    "$id": 39775,
+    "$reviewed": {
+      "ar-EG": "e82d54b2",
+      "de-DE": "a7938ead",
+      "en-US": "26b9b064",
+      "es-ES": "298b8f61",
+      "fr-FR": "57350493",
+      "ja-JP": "c1286ad1",
+      "ko-KR": "a8a94d4e",
+      "pt-PT": "d36b602d",
+      "ru-RU": "36896193"
+    }
   },
   "无法解析 Blender 文件": {
     "en-US": "Unable to parse Blender file",
     "es-ES": "No se puede analizar el archivo de Blender",
     "ar-EG": "غير قادر على تحليل ملف Blender",
-    "pt-PT": "Não foi possível analisar o arquivo do Blender",
+    "pt-PT": "Não é possível analisar o ficheiro do Blender",
     "ru-RU": "Невозможно проанализировать файл Blender",
     "ja-JP": "Blender ファイルを解析できません",
     "de-DE": "Die Blender-Datei kann nicht geparst werden",
     "fr-FR": "Impossible d'analyser le fichier Blender",
-    "ko-KR": "블렌더 파일을 구문 분석할 수 없습니다.",
+    "ko-KR": "Blender 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(2759-2778)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(2876-2895)"
     ],
-    "$id": 39776
+    "$id": 39776,
+    "$reviewed": {
+      "ar-EG": "1b3ec868",
+      "de-DE": "9d9f38ee",
+      "en-US": "b4a359f8",
+      "es-ES": "a42a48f1",
+      "fr-FR": "67d787e6",
+      "ja-JP": "7e9d7e5a",
+      "ko-KR": "59e7472b",
+      "pt-PT": "c5f473af",
+      "ru-RU": "4170a3aa"
+    }
   },
   "正在解析 Blender 场景文件...": {
     "en-US": "Parsing Blender scene file...",
     "es-ES": "Analizando el archivo de escena de Blender...",
     "ar-EG": "جارٍ تحليل ملف مشهد Blender...",
-    "pt-PT": "Analisando arquivo de cena do Blender...",
+    "pt-PT": "A analisar ficheiro de cena do Blender...",
     "ru-RU": "Разбор файла сцены Blender...",
     "ja-JP": "Blender シーン ファイルを解析中...",
     "de-DE": "Blender-Szenendatei wird analysiert...",
     "fr-FR": "Analyse du fichier de scène Blender...",
-    "ko-KR": "블렌더 장면 파일을 구문 분석하는 중...",
+    "ko-KR": "Blender 장면 파일을 구문 분석하는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(3792-3816)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4040-4064)"
     ],
-    "$id": 39777
+    "$id": 39777,
+    "$reviewed": {
+      "ar-EG": "3a124be9",
+      "de-DE": "455c8149",
+      "en-US": "94b37f30",
+      "es-ES": "e4dc5744",
+      "fr-FR": "a40959f0",
+      "ja-JP": "5aefc737",
+      "ko-KR": "b1982d1d",
+      "pt-PT": "eecfa34e",
+      "ru-RU": "0242decc"
+    }
   },
   "无法解析该 Blender 文件内容，建议使用外部默认应用打开查看。": {
     "en-US": "The contents of the Blender file cannot be parsed. It is recommended to use an external default application to open and view it.",
     "es-ES": "El contenido del archivo Blender no se puede analizar. Se recomienda utilizar una aplicación externa predeterminada para abrirlo y verlo.",
     "ar-EG": "لا يمكن تحليل محتويات ملف Blender. يوصى باستخدام تطبيق افتراضي خارجي لفتحه وعرضه.",
-    "pt-PT": "O conteúdo do arquivo Blender não pode ser analisado. Recomenda-se usar um aplicativo externo padrão para abri-lo e visualizá-lo.",
+    "pt-PT": "Não foi possível analisar o conteúdo deste ficheiro do Blender. Recomenda-se utilizar uma aplicação externa predefinida para o abrir e visualizar.",
     "ru-RU": "Содержимое файла Blender невозможно проанализировать. Для его открытия и просмотра рекомендуется использовать внешнее приложение по умолчанию.",
     "ja-JP": "Blender ファイルの内容を解析できません。外部のデフォルト アプリケーションを開いて表示することをお勧めします。",
     "de-DE": "Der Inhalt der Blender-Datei kann nicht analysiert werden. Es wird empfohlen, zum Öffnen und Anzeigen eine externe Standardanwendung zu verwenden.",
     "fr-FR": "Le contenu du fichier Blender ne peut pas être analysé. Il est recommandé d'utiliser une application externe par défaut pour l'ouvrir et l'afficher.",
     "ko-KR": "Blender 파일의 내용을 구문 분석할 수 없습니다. 열어서 보려면 외부 기본 애플리케이션을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4409-4447)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(4657-4695)"
     ],
-    "$id": 39778
+    "$id": 39778,
+    "$reviewed": {
+      "ar-EG": "8ae03904",
+      "de-DE": "cef99201",
+      "en-US": "ed33d743",
+      "es-ES": "3320723e",
+      "fr-FR": "60f3bfc0",
+      "ja-JP": "3c0ce2cd",
+      "ko-KR": "3b146bcf",
+      "pt-PT": "2f50b95c",
+      "ru-RU": "0228651e"
+    }
   },
   "未压缩": {
     "en-US": "Uncompressed",
     "es-ES": "Sin comprimir",
     "ar-EG": "غير مضغوط",
-    "pt-PT": "Descompactado",
-    "ru-RU": "несжатый",
+    "pt-PT": "Não comprimido",
+    "ru-RU": "Без сжатия",
     "ja-JP": "非圧縮",
     "de-DE": "Unkomprimiert",
     "fr-FR": "Non compressé",
-    "ko-KR": "압축되지 않은",
+    "ko-KR": "압축 안 됨",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5128-5135)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(5376-5383)"
     ],
-    "$id": 39779
+    "$id": 39779,
+    "$reviewed": {
+      "ar-EG": "a865da6f",
+      "de-DE": "dfb88469",
+      "en-US": "a66349f4",
+      "es-ES": "2a2107b7",
+      "fr-FR": "d1d4c799",
+      "ja-JP": "b2c12098",
+      "ko-KR": "3c0f4c10",
+      "pt-PT": "0b13674a",
+      "ru-RU": "9bd41391"
+    }
   },
   "内嵌预览缩略图": {
-    "en-US": "Inline preview thumbnail",
-    "es-ES": "Miniatura de vista previa en línea",
-    "ar-EG": "الصورة المصغرة للمعاينة المضمنة",
-    "pt-PT": "Miniatura de visualização embutida",
-    "ru-RU": "Миниатюра встроенного предварительного просмотра",
-    "ja-JP": "インライン プレビューのサムネイル",
-    "de-DE": "Miniaturansicht der Inline-Vorschau",
-    "fr-FR": "Miniature d'aperçu en ligne",
-    "ko-KR": "인라인 미리보기 썸네일",
+    "en-US": "Embedded preview thumbnail",
+    "es-ES": "Miniatura de vista previa incrustada",
+    "ar-EG": "صورة مصغرة للمعاينة المضمنة",
+    "pt-PT": "Miniatura de pré-visualização incorporada",
+    "ru-RU": "Встроенная миниатюра предпросмотра",
+    "ja-JP": "埋め込みプレビューサムネイル",
+    "de-DE": "Eingebettetes Vorschau-Miniaturbild",
+    "fr-FR": "Vignette d'aperçu intégrée",
+    "ko-KR": "내장 미리보기 썸네일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6124-6135)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6392-6403)"
     ],
-    "$id": 39780
+    "$id": 39780,
+    "$reviewed": {
+      "ar-EG": "e7f2cfdf",
+      "de-DE": "3a515981",
+      "en-US": "3d194cf7",
+      "es-ES": "1781fd60",
+      "fr-FR": "a01f0e33",
+      "ja-JP": "5c7ee48b",
+      "ko-KR": "365b03d1",
+      "pt-PT": "a2ce70e1",
+      "ru-RU": "ad98486e"
+    }
   },
   "场景文件": {
     "en-US": "Scene file",
@@ -4360,7 +4525,7 @@
     "fr-FR": "Fichier de scène",
     "ko-KR": "장면 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6722-6730)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6990-6998)"
     ],
     "$id": 39781,
     "$reviewed": {
@@ -4379,46 +4544,79 @@
     "en-US": "The .blend file does not have embedded preview thumbnails. The following is the parsed project structure and scene summary.",
     "es-ES": "El archivo .blend no tiene miniaturas de vista previa incrustadas. A continuación se muestra la estructura del proyecto analizada y el resumen de la escena.",
     "ar-EG": "لا يحتوي ملف .blend على صور مصغرة للمعاينة مضمنة. فيما يلي هيكل المشروع الذي تم تحليله وملخص المشهد.",
-    "pt-PT": "O arquivo .blend não possui miniaturas de visualização incorporadas. A seguir está a estrutura do projeto analisada e o resumo da cena.",
+    "pt-PT": "Este ficheiro .blend não contém miniaturas de pré-visualização incorporadas. Segue-se a estrutura do projeto analisada e o resumo da cena.",
     "ru-RU": "В файле .blend нет встроенных миниатюр предварительного просмотра. Ниже приводится проанализированная структура проекта и краткое описание сцены.",
     "ja-JP": ".blend ファイルにはプレビュー サムネイルが埋め込まれていません。以下は、解析されたプロジェクトの構造とシーンの概要です。",
     "de-DE": "Die .blend-Datei verfügt nicht über eingebettete Vorschau-Miniaturansichten. Das Folgende ist die analysierte Projektstruktur und Szenenzusammenfassung.",
     "fr-FR": "Le fichier .blend ne contient pas de vignettes d'aperçu intégrées. Ce qui suit est la structure du projet analysée et le résumé de la scène.",
     "ko-KR": ".blend 파일에는 미리보기 축소판이 포함되어 있지 않습니다. 다음은 파싱된 프로젝트 구조와 장면 요약입니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(6908-6949)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7176-7217)"
     ],
-    "$id": 39782
+    "$id": 39782,
+    "$reviewed": {
+      "ar-EG": "f7d98d1b",
+      "de-DE": "a7e16025",
+      "en-US": "7ea63559",
+      "es-ES": "d57f95a5",
+      "fr-FR": "d6bbeb7e",
+      "ja-JP": "27488de5",
+      "ko-KR": "b2d372e8",
+      "pt-PT": "83aa9e96",
+      "ru-RU": "967f7588"
+    }
   },
   "Blender 版本": {
     "en-US": "Blender version",
-    "es-ES": "Versión licuadora",
-    "ar-EG": "نسخة الخلاط",
-    "pt-PT": "Versão do liquidificador",
-    "ru-RU": "Версия блендера",
-    "ja-JP": "ブレンダーのバージョン",
-    "de-DE": "Mixer-Version",
-    "fr-FR": "Version mixeur",
-    "ko-KR": "블렌더 버전",
+    "es-ES": "Versión de Blender",
+    "ar-EG": "إصدار Blender",
+    "pt-PT": "Versão do Blender",
+    "ru-RU": "Версия Blender",
+    "ja-JP": "Blender バージョン",
+    "de-DE": "Blender-Version",
+    "fr-FR": "Version Blender",
+    "ko-KR": "Blender 버전",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7278-7292)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7546-7560)"
     ],
-    "$id": 39783
+    "$id": 39783,
+    "$reviewed": {
+      "ar-EG": "4316b75c",
+      "de-DE": "c63a86de",
+      "en-US": "2534d322",
+      "es-ES": "c2163cd3",
+      "fr-FR": "a4dcca13",
+      "ja-JP": "b39e98d0",
+      "ko-KR": "3d541c70",
+      "pt-PT": "b2796d78",
+      "ru-RU": "6688e112"
+    }
   },
   "架构 / 字节序": {
-    "en-US": "Architecture/Endianness",
-    "es-ES": "Arquitectura/Endianidad",
-    "ar-EG": "العمارة / Endianness",
-    "pt-PT": "Arquitetura/Endianness",
-    "ru-RU": "Архитектура/Endianness",
-    "ja-JP": "アーキテクチャ/エンディアンネス",
-    "de-DE": "Architektur/Endianness",
-    "fr-FR": "Architecture/Endianité",
-    "ko-KR": "아키텍처/엔디안",
+    "en-US": "Architecture / Endianness",
+    "es-ES": "Arquitectura / Endianness",
+    "ar-EG": "المعمارية / ترتيب البايتات",
+    "pt-PT": "Arquitetura / Ordem de bytes",
+    "ru-RU": "Архитектура / Порядок байтов",
+    "ja-JP": "アーキテクチャ / エンディアン",
+    "de-DE": "Architektur / Byte-Reihenfolge",
+    "fr-FR": "Architecture / Boutisme",
+    "ko-KR": "아키텍처 / 엔디안",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7531-7543)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7799-7811)"
     ],
-    "$id": 39784
+    "$id": 39784,
+    "$reviewed": {
+      "ar-EG": "5c801ce4",
+      "de-DE": "3b435e2d",
+      "en-US": "b1d5b59c",
+      "es-ES": "a5015947",
+      "fr-FR": "dc0ef42e",
+      "ja-JP": "fdf80c07",
+      "ko-KR": "d01d081b",
+      "pt-PT": "18131aff",
+      "ru-RU": "3cd0efb6"
+    }
   },
   "压缩方式": {
     "en-US": "Compression method",
@@ -4431,9 +4629,20 @@
     "fr-FR": "Méthode de compression",
     "ko-KR": "압축방식",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(7833-7841)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8101-8109)"
     ],
-    "$id": 39785
+    "$id": 39785,
+    "$reviewed": {
+      "ar-EG": "986491ea",
+      "de-DE": "0c6f1637",
+      "en-US": "9d0a4081",
+      "es-ES": "5493d3d7",
+      "fr-FR": "87a5e1a3",
+      "ja-JP": "49a2b2ae",
+      "ko-KR": "ef9c3a65",
+      "pt-PT": "2bb405e9",
+      "ru-RU": "65286390"
+    }
   },
   "文件大小": {
     "en-US": "File size",
@@ -4446,11 +4655,11 @@
     "fr-FR": "Taille du fichier",
     "ko-KR": "파일 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8081-8089)",
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8349-8357)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(13030-13038)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9894-9902)",
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8584-8592)",
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12537-12545)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(10001-10009)",
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8691-8699)",
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12644-12652)"
     ],
     "$id": 39786,
     "$reviewed": {
@@ -4466,8 +4675,8 @@
     }
   },
   "场景结构摘要": {
-    "en-US": "Summary of scene structure",
-    "es-ES": "Resumen de la estructura de la escena.",
+    "en-US": "Scene structure summary",
+    "es-ES": "Resumen de la estructura de la escena",
     "ar-EG": "ملخص هيكل المشهد",
     "pt-PT": "Resumo da estrutura da cena",
     "ru-RU": "Краткое описание структуры сцены",
@@ -4476,14 +4685,25 @@
     "fr-FR": "Résumé de la structure de la scène",
     "ko-KR": "장면 구조 요약",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8757-8767)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9025-9035)"
     ],
-    "$id": 39787
+    "$id": 39787,
+    "$reviewed": {
+      "ar-EG": "cd50e42f",
+      "de-DE": "0de73e24",
+      "en-US": "fdaeb9a5",
+      "es-ES": "2aa48fa7",
+      "fr-FR": "88d9bab0",
+      "ja-JP": "17a20278",
+      "ko-KR": "ee1f9f4c",
+      "pt-PT": "15216baf",
+      "ru-RU": "a4fedce7"
+    }
   },
   "共 {count} 个数据块": {
     "en-US": "{count} data blocks in total",
     "es-ES": "{count} bloques de datos en total",
-    "ar-EG": "{count} كتل البيانات في المجموع",
+    "ar-EG": "إجمالي {count} كتلة بيانات",
     "pt-PT": "{count} blocos de dados no total",
     "ru-RU": "Всего {count} блоков данных",
     "ja-JP": "合計 {count} 個のデータ ブロック",
@@ -4491,14 +4711,25 @@
     "fr-FR": "{count} blocs de données au total",
     "ko-KR": "총 {count}개의 데이터 블록",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8811-8829)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9079-9097)"
     ],
-    "$id": 39788
+    "$id": 39788,
+    "$reviewed": {
+      "ar-EG": "59922a70",
+      "de-DE": "5a35a9ff",
+      "en-US": "10fe943f",
+      "es-ES": "b35fcc03",
+      "fr-FR": "e67309d8",
+      "ja-JP": "7301857c",
+      "ko-KR": "1a9600d0",
+      "pt-PT": "f909c196",
+      "ru-RU": "55ff12d9"
+    }
   },
   "已按内存上限截断": {
     "en-US": "Truncated by memory limit",
     "es-ES": "Truncado por límite de memoria",
-    "ar-EG": "اقتطاعها بواسطة حد الذاكرة",
+    "ar-EG": "تم الاقتطاع وفقًا لحد الذاكرة",
     "pt-PT": "Truncado por limite de memória",
     "ru-RU": "Усечено из-за ограничения памяти",
     "ja-JP": "メモリ制限により切り捨てられました",
@@ -4506,9 +4737,20 @@
     "fr-FR": "Tronqué par limite de mémoire",
     "ko-KR": "메모리 제한으로 인해 잘림",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(8902-8914)"
+      "src/renderer/components/file-explorer/FilePreview/BlendPreviewSection.tsx(9170-9182)"
     ],
-    "$id": 39789
+    "$id": 39789,
+    "$reviewed": {
+      "ar-EG": "6027d560",
+      "de-DE": "bfde56ed",
+      "en-US": "bbadc93f",
+      "es-ES": "4af8b789",
+      "fr-FR": "c02bbe1d",
+      "ja-JP": "9afcc571",
+      "ko-KR": "83539dcd",
+      "pt-PT": "4e64895e",
+      "ru-RU": "760856b1"
+    }
   },
   "实体": {
     "en-US": "Shaded",
@@ -4521,7 +4763,7 @@
     "fr-FR": "Rendu",
     "ko-KR": "솔리드",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(15625-15631)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(15785-15791)"
     ],
     "$id": 39790,
     "$reviewed": {
@@ -4547,9 +4789,20 @@
     "fr-FR": "Superposition filaire",
     "ko-KR": "와이어프레임 오버레이",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(15966-15974)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16126-16134)"
     ],
-    "$id": 39791
+    "$id": 39791,
+    "$reviewed": {
+      "ar-EG": "d9ca0f11",
+      "de-DE": "4ae74ac4",
+      "en-US": "e852afd2",
+      "es-ES": "05429084",
+      "fr-FR": "fa826677",
+      "ja-JP": "38a02f21",
+      "ko-KR": "4a849bf5",
+      "pt-PT": "22795136",
+      "ru-RU": "ac05079b"
+    }
   },
   "线框": {
     "en-US": "Wireframe",
@@ -4562,7 +4815,7 @@
     "fr-FR": "Filaire",
     "ko-KR": "와이어프레임",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16307-16313)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16467-16473)"
     ],
     "$id": 39792,
     "$reviewed": {
@@ -4578,19 +4831,30 @@
     }
   },
   "重置视角": {
-    "en-US": "Reset perspective",
-    "es-ES": "Restablecer perspectiva",
-    "ar-EG": "إعادة تعيين المنظور",
-    "pt-PT": "Redefinir perspectiva",
-    "ru-RU": "Сбросить перспективу",
-    "ja-JP": "視点をリセットする",
-    "de-DE": "Perspektive zurücksetzen",
-    "fr-FR": "Réinitialiser la perspective",
-    "ko-KR": "관점 재설정",
+    "en-US": "Reset view",
+    "es-ES": "Restablecer vista",
+    "ar-EG": "إعادة تعيين العرض",
+    "pt-PT": "Repor vista",
+    "ru-RU": "Сбросить вид",
+    "ja-JP": "視点をリセット",
+    "de-DE": "Ansicht zurücksetzen",
+    "fr-FR": "Réinitialiser la vue",
+    "ko-KR": "시점 초기화",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16423-16431)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16583-16591)"
     ],
-    "$id": 39793
+    "$id": 39793,
+    "$reviewed": {
+      "ar-EG": "feb78596",
+      "de-DE": "bc231de1",
+      "en-US": "80d8db7a",
+      "es-ES": "ae1aa7e8",
+      "fr-FR": "3edccbcc",
+      "ja-JP": "a2ec237b",
+      "ko-KR": "89a7d85a",
+      "pt-PT": "ea93ad46",
+      "ru-RU": "0f0d5971"
+    }
   },
   "网格": {
     "en-US": "Grid",
@@ -4603,7 +4867,7 @@
     "fr-FR": "Grille",
     "ko-KR": "그리드",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16948-16954)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17108-17114)"
     ],
     "$id": 39794,
     "$reviewed": {
@@ -4619,56 +4883,89 @@
     }
   },
   "顶点": {
-    "en-US": "Vertex",
-    "es-ES": "Vértice",
-    "ar-EG": "قمة الرأس",
-    "pt-PT": "Vértice",
-    "ru-RU": "вершина",
+    "en-US": "Vertices",
+    "es-ES": "Vértices",
+    "ar-EG": "رؤوس هندسية",
+    "pt-PT": "Vértices",
+    "ru-RU": "Вершины",
     "ja-JP": "頂点",
-    "de-DE": "Scheitel",
-    "fr-FR": "Sommet",
-    "ko-KR": "꼭지점",
+    "de-DE": "Eckpunkte",
+    "fr-FR": "Sommets",
+    "ko-KR": "정점",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(16997-17003)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17157-17163)"
     ],
-    "$id": 39795
+    "$id": 39795,
+    "$reviewed": {
+      "ar-EG": "7585dc9e",
+      "de-DE": "552df0d0",
+      "en-US": "b3a01503",
+      "es-ES": "da4febe6",
+      "fr-FR": "4b77581e",
+      "ja-JP": "c9419f0d",
+      "ko-KR": "747575ea",
+      "pt-PT": "da4febe6",
+      "ru-RU": "96942a82"
+    }
   },
   "三角面": {
-    "en-US": "Triangular surface",
-    "es-ES": "Superficie triangular",
-    "ar-EG": "سطح مثلث",
-    "pt-PT": "Superfície triangular",
-    "ru-RU": "треугольная поверхность",
-    "ja-JP": "三角形の表面",
-    "de-DE": "Dreieckige Fläche",
-    "fr-FR": "Surface triangulaire",
-    "ko-KR": "삼각형 표면",
+    "en-US": "Triangles",
+    "es-ES": "Triángulos",
+    "ar-EG": "مثلثات",
+    "pt-PT": "Triângulos",
+    "ru-RU": "Треугольники",
+    "ja-JP": "三角形ポリゴン",
+    "de-DE": "Dreiecke",
+    "fr-FR": "Triangles",
+    "ko-KR": "삼각형 면",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17063-17070)",
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12015-12022)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17223-17230)",
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12122-12129)"
     ],
-    "$id": 39796
+    "$id": 39796,
+    "$reviewed": {
+      "ar-EG": "024ce546",
+      "de-DE": "c2670a09",
+      "en-US": "9af595ff",
+      "es-ES": "f61cbb54",
+      "fr-FR": "9af595ff",
+      "ja-JP": "67dc5354",
+      "ko-KR": "7ae9c62c",
+      "pt-PT": "b8c9b883",
+      "ru-RU": "1aa9f1ec"
+    }
   },
   "拖拽旋转 / 滚轮缩放": {
-    "en-US": "Drag to rotate/Scroll wheel to zoom",
-    "es-ES": "Arrastre para rotar/Desplace la rueda para hacer zoom",
-    "ar-EG": "اسحب للتدوير/التمرير عجلة للتكبير",
-    "pt-PT": "Arraste para girar/role para ampliar",
-    "ru-RU": "Перетащите, чтобы повернуть/прокрутите колесо, чтобы увеличить масштаб",
-    "ja-JP": "ドラッグして回転/ホイールをスクロールしてズーム",
-    "de-DE": "Zum Drehen ziehen/Scrollrad zum Zoomen",
-    "fr-FR": "Faites glisser pour faire pivoter/faites défiler la molette pour zoomer",
-    "ko-KR": "드래그하여 회전/휠을 스크롤하여 확대/축소",
+    "en-US": "Drag to rotate / Scroll to zoom",
+    "es-ES": "Arrastrar para rotar / Rueda para zoom",
+    "ar-EG": "اسحب للتدوير / مرر للتكبير",
+    "pt-PT": "Arraste para rodar / Roda para zoom",
+    "ru-RU": "Перетащите для вращения / Колесо для масштабирования",
+    "ja-JP": "ドラッグで回転 / ホイールでズーム",
+    "de-DE": "Ziehen zum Drehen / Scrollen zum Zoomen",
+    "fr-FR": "Glisser pour pivoter / Molette pour zoomer",
+    "ko-KR": "드래그하여 회전 / 휠로 확대/축소",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17213-17228)"
+      "src/renderer/components/file-explorer/FilePreview/BlendViewport3D.tsx(17373-17388)"
     ],
-    "$id": 39797
+    "$id": 39797,
+    "$reviewed": {
+      "ar-EG": "bb0bd723",
+      "de-DE": "02ac1886",
+      "en-US": "f416d35e",
+      "es-ES": "d8ab7ba2",
+      "fr-FR": "038e0201",
+      "ja-JP": "3a96c700",
+      "ko-KR": "1d18735e",
+      "pt-PT": "3e73f68c",
+      "ru-RU": "932c8833"
+    }
   },
   "正在生成设计文件预览...": {
     "en-US": "Generating design file preview...",
     "es-ES": "Generando vista previa del archivo de diseño...",
     "ar-EG": "جارٍ إنشاء معاينة ملف التصميم...",
-    "pt-PT": "Gerando visualização do arquivo de design...",
+    "pt-PT": "A gerar pré-visualização do ficheiro de design...",
     "ru-RU": "Создание предварительного просмотра файла дизайна...",
     "ja-JP": "デザイン ファイルのプレビューを生成しています...",
     "de-DE": "Vorschau der Designdatei wird erstellt...",
@@ -4677,76 +4974,131 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(6722-6739)"
     ],
-    "$id": 39798
+    "$id": 39798,
+    "$reviewed": {
+      "ar-EG": "1bc27744",
+      "de-DE": "7aa23ba2",
+      "en-US": "205874a8",
+      "es-ES": "0ee835da",
+      "fr-FR": "6cb578d4",
+      "ja-JP": "38d7f798",
+      "ko-KR": "f471b739",
+      "pt-PT": "a7f4b6c3",
+      "ru-RU": "4bff53c6"
+    }
   },
   "高清代表图预览": {
-    "en-US": "High-definition representative picture preview",
-    "es-ES": "Vista previa de imagen representativa de alta definición",
-    "ar-EG": "معاينة صورة تمثيلية عالية الوضوح",
-    "pt-PT": "Pré-visualização de imagem representativa em alta definição",
-    "ru-RU": "Предварительный просмотр репрезентативного изображения в высоком разрешении",
-    "ja-JP": "高精細代表画像プレビュー",
-    "de-DE": "Hochauflösende, repräsentative Bildvorschau",
-    "fr-FR": "Aperçu d'image représentative haute définition",
-    "ko-KR": "고화질 대표사진 미리보기",
+    "en-US": "HD preview image",
+    "es-ES": "Vista previa en alta definición",
+    "ar-EG": "معاينة صورة عالية الدقة",
+    "pt-PT": "Pré-visualização de imagem em alta definição",
+    "ru-RU": "Предпросмотр изображения в высоком разрешении",
+    "ja-JP": "高画質プレビュー画像",
+    "de-DE": "HD-Vorschaubild",
+    "fr-FR": "Aperçu haute définition",
+    "ko-KR": "고화질 대표 이미지 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(8110-8121)"
     ],
-    "$id": 39799
+    "$id": 39799,
+    "$reviewed": {
+      "ar-EG": "3a39c39f",
+      "de-DE": "725ad3d7",
+      "en-US": "20164ec6",
+      "es-ES": "d7fb248e",
+      "fr-FR": "5ea30c4d",
+      "ja-JP": "c09f1ec0",
+      "ko-KR": "81a9ba58",
+      "pt-PT": "ccbcd4da",
+      "ru-RU": "2bedda21"
+    }
   },
   "排版文档": {
-    "en-US": "Formatting documents",
-    "es-ES": "Formatear documentos",
-    "ar-EG": "تنسيق المستندات",
-    "pt-PT": "Formatando documentos",
-    "ru-RU": "Форматирование документов",
-    "ja-JP": "文書の書式設定",
-    "de-DE": "Dokumente formatieren",
-    "fr-FR": "Formatage des documents",
-    "ko-KR": "문서 서식 지정",
+    "en-US": "Layout document",
+    "es-ES": "Documento de maquetación",
+    "ar-EG": "مستند تخطيط",
+    "pt-PT": "Documento de paginação",
+    "ru-RU": "Документ вёрстки",
+    "ja-JP": "レイアウトドキュメント",
+    "de-DE": "Layoutdokument",
+    "fr-FR": "Document de mise en page",
+    "ko-KR": "레이아웃 문서",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(11532-11540)"
     ],
-    "$id": 39800
+    "$id": 39800,
+    "$reviewed": {
+      "ar-EG": "0d13a82d",
+      "de-DE": "72de4b0a",
+      "en-US": "dfacc8c0",
+      "es-ES": "306a0c3c",
+      "fr-FR": "1e216b75",
+      "ja-JP": "2c4fa5d3",
+      "ko-KR": "470f4e25",
+      "pt-PT": "512258ed",
+      "ru-RU": "ea91cf43"
+    }
   },
   "该 .indd 文件保存时未勾选内嵌预览图，以下为解析出的文档元数据与色板信息。": {
     "en-US": "The .indd file was saved without the embedded preview checked. The following is the parsed document metadata and color palette information.",
     "es-ES": "El archivo .indd se guardó sin marcar la vista previa incrustada. A continuación se muestran los metadatos del documento analizado y la información de la paleta de colores.",
-    "ar-EG": "تم حفظ ملف .indd دون التحقق من المعاينة المضمنة. فيما يلي بيانات تعريف المستند التي تم تحليلها ومعلومات لوحة الألوان.",
-    "pt-PT": "O arquivo .indd foi salvo sem a visualização incorporada marcada. A seguir estão os metadados do documento analisado e as informações da paleta de cores.",
-    "ru-RU": "Файл .indd был сохранен без проверки встроенного предварительного просмотра. Ниже приведены проанализированные метаданные документа и информация о цветовой палитре.",
+    "ar-EG": "تم حفظ ملف .indd هذا دون تفعيل خيار تضمين صورة المعاينة. فيما يلي البيانات الوصفية للمستند ومعلومات لوحة الألوان التي تم تحليلها.",
+    "pt-PT": "Este ficheiro .indd foi guardado sem a opção de pré-visualização incorporada marcada. Seguem-se os metadados do documento e as informações da paleta de cores analisados.",
+    "ru-RU": "Этот файл .indd был сохранён без встроенного предпросмотра. Ниже приведены извлечённые метаданные документа и сведения о цветовой палитре.",
     "ja-JP": ".indd ファイルは、埋め込みプレビューがチェックされずに保存されました。以下は、解析されたドキュメントのメタデータとカラー パレット情報です。",
-    "de-DE": "Die .indd-Datei wurde ohne Überprüfung der eingebetteten Vorschau gespeichert. Im Folgenden finden Sie die analysierten Dokumentmetadaten und Informationen zur Farbpalette.",
-    "fr-FR": "Le fichier .indd a été enregistré sans que l'aperçu intégré soit vérifié. Voici les métadonnées du document analysées et les informations sur la palette de couleurs.",
-    "ko-KR": "포함된 미리보기를 확인하지 않고 .indd 파일이 저장되었습니다. 다음은 구문 분석된 문서 메타데이터 및 색상 팔레트 정보입니다.",
+    "de-DE": "Diese .indd-Datei wurde ohne aktivierte eingebettete Vorschau gespeichert. Im Folgenden finden Sie die analysierten Dokumentmetadaten und Farbfeldinformationen.",
+    "fr-FR": "Ce fichier .indd a été enregistré sans activer l'aperçu intégré. Voici les métadonnées du document et les informations sur les nuanciers analysées.",
+    "ko-KR": "이 .indd 파일은 미리보기 이미지 포함 옵션이 선택되지 않은 상태로 저장되었습니다. 아래는 구문 분석된 문서 메타데이터와 색상 견본 정보입니다.",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(11650-11694)"
     ],
-    "$id": 39801
+    "$id": 39801,
+    "$reviewed": {
+      "ar-EG": "1e7237f8",
+      "de-DE": "9c47e08b",
+      "en-US": "60d1bfef",
+      "es-ES": "74ea6d47",
+      "fr-FR": "faa38418",
+      "ja-JP": "686770f9",
+      "ko-KR": "81792e0e",
+      "pt-PT": "0706d7ca",
+      "ru-RU": "79f94683"
+    }
   },
   "创建软件": {
-    "en-US": "Create software",
-    "es-ES": "Crear software",
-    "ar-EG": "إنشاء البرمجيات",
-    "pt-PT": "Criar software",
-    "ru-RU": "Создать программное обеспечение",
-    "ja-JP": "ソフトウェアを作成する",
-    "de-DE": "Erstellen Sie Software",
-    "fr-FR": "Créer un logiciel",
-    "ko-KR": "소프트웨어 만들기",
+    "en-US": "Created with",
+    "es-ES": "Creado con",
+    "ar-EG": "برنامج الإنشاء",
+    "pt-PT": "Criado com",
+    "ru-RU": "Создано в",
+    "ja-JP": "作成ソフト",
+    "de-DE": "Erstellt mit",
+    "fr-FR": "Créé avec",
+    "ko-KR": "작성 소프트웨어",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(11994-12002)",
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9022-9030)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(12905-12913)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9129-9137)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13012-13020)"
     ],
-    "$id": 39802
+    "$id": 39802,
+    "$reviewed": {
+      "ar-EG": "8f3721ce",
+      "de-DE": "ee59da4f",
+      "en-US": "f9f4d11d",
+      "es-ES": "7792f61c",
+      "fr-FR": "808ea3b0",
+      "ja-JP": "6eb7af21",
+      "ko-KR": "d025f659",
+      "pt-PT": "b2169d91",
+      "ru-RU": "44e8371b"
+    }
   },
   "最后修改": {
     "en-US": "Last modified",
-    "es-ES": "última modificación",
+    "es-ES": "Última modificación",
     "ar-EG": "آخر تعديل",
-    "pt-PT": "última modificação",
-    "ru-RU": "последнее изменение",
+    "pt-PT": "Última modificação",
+    "ru-RU": "Последнее изменение",
     "ja-JP": "最終更新日",
     "de-DE": "Zuletzt geändert",
     "fr-FR": "Dernière modification",
@@ -4754,60 +5106,104 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(12391-12399)"
     ],
-    "$id": 39803
+    "$id": 39803,
+    "$reviewed": {
+      "ar-EG": "2d56dc0a",
+      "de-DE": "c1ea35bf",
+      "en-US": "42a3d4a5",
+      "es-ES": "51690d66",
+      "fr-FR": "76b7837a",
+      "ja-JP": "4456c594",
+      "ko-KR": "82462f24",
+      "pt-PT": "c4e0704e",
+      "ru-RU": "cf0efc15"
+    }
   },
   "文档色板": {
-    "en-US": "Document Swatches",
-    "es-ES": "Muestras de documentos",
-    "ar-EG": "عينات الوثيقة",
-    "pt-PT": "Amostras de documentos",
-    "ru-RU": "Образцы документов",
-    "ja-JP": "ドキュメント見本",
-    "de-DE": "Dokumentmuster",
-    "fr-FR": "Échantillons de documents",
-    "ko-KR": "문서 견본",
+    "en-US": "Document swatches",
+    "es-ES": "Muestras del documento",
+    "ar-EG": "عينات ألوان المستند",
+    "pt-PT": "Amostras de cor do documento",
+    "ru-RU": "Образцы цветов документа",
+    "ja-JP": "ドキュメントスウォッチ",
+    "de-DE": "Dokument-Farbfelder",
+    "fr-FR": "Nuancier du document",
+    "ko-KR": "문서 색상 견본",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(12723-12731)",
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(13435-13443)"
     ],
-    "$id": 39804
+    "$id": 39804,
+    "$reviewed": {
+      "ar-EG": "56fb10a5",
+      "de-DE": "c035718a",
+      "en-US": "ca3bbe30",
+      "es-ES": "58dd7ffb",
+      "fr-FR": "13b96e39",
+      "ja-JP": "1c9979c4",
+      "ko-KR": "28e6d262",
+      "pt-PT": "1f53d015",
+      "ru-RU": "c6ccf629"
+    }
   },
   "种色板": {
-    "en-US": "Color palette",
-    "es-ES": "Paleta de colores",
-    "ar-EG": "لوحة الألوان",
-    "pt-PT": "Paleta de cores",
-    "ru-RU": "цветовая палитра",
-    "ja-JP": "カラーパレット",
-    "de-DE": "Farbpalette",
-    "fr-FR": "Palette de couleurs",
-    "ko-KR": "색상 팔레트",
+    "en-US": "swatches",
+    "es-ES": "muestras",
+    "ar-EG": "عينات ألوان",
+    "pt-PT": "amostras",
+    "ru-RU": "образцов",
+    "ja-JP": "種のスウォッチ",
+    "de-DE": "Farbfelder",
+    "fr-FR": "nuances",
+    "ko-KR": "개 색상 견본",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(12853-12860)"
     ],
-    "$id": 39805
+    "$id": 39805,
+    "$reviewed": {
+      "ar-EG": "cb550540",
+      "de-DE": "c58ecb60",
+      "en-US": "83971ed1",
+      "es-ES": "5f384a2e",
+      "fr-FR": "e0cfffd3",
+      "ja-JP": "d2e7fce7",
+      "ko-KR": "e046ce23",
+      "pt-PT": "b3735033",
+      "ru-RU": "0d66982d"
+    }
   },
   "使用字体": {
-    "en-US": "Use fonts",
-    "es-ES": "Usar fuentes",
-    "ar-EG": "استخدم الخطوط",
-    "pt-PT": "Usar fontes",
-    "ru-RU": "Используйте шрифты",
-    "ja-JP": "フォントを使用する",
-    "de-DE": "Verwenden Sie Schriftarten",
-    "fr-FR": "Utiliser des polices",
-    "ko-KR": "글꼴 사용",
+    "en-US": "Fonts used",
+    "es-ES": "Fuentes utilizadas",
+    "ar-EG": "الخطوط المستخدمة",
+    "pt-PT": "Tipos de letra utilizados",
+    "ru-RU": "Используемые шрифты",
+    "ja-JP": "使用フォント",
+    "de-DE": "Verwendete Schriftarten",
+    "fr-FR": "Polices utilisées",
+    "ko-KR": "사용된 글꼴",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(14475-14483)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13874-13882)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13981-13989)"
     ],
-    "$id": 39806
+    "$id": 39806,
+    "$reviewed": {
+      "ar-EG": "9a3804e8",
+      "de-DE": "1d884bc6",
+      "en-US": "b3430601",
+      "es-ES": "70c8377c",
+      "fr-FR": "daa7a11e",
+      "ja-JP": "7f199428",
+      "ko-KR": "b737b904",
+      "pt-PT": "ebbbe192",
+      "ru-RU": "fc288e70"
+    }
   },
   "文件不存在或无法访问。": {
     "en-US": "The file does not exist or is inaccessible.",
     "es-ES": "El archivo no existe o es inaccesible.",
     "ar-EG": "الملف غير موجود أو لا يمكن الوصول إليه.",
-    "pt-PT": "O arquivo não existe ou está inacessível.",
+    "pt-PT": "O ficheiro não existe ou está inacessível.",
     "ru-RU": "Файл не существует или недоступен.",
     "ja-JP": "ファイルが存在しないか、アクセスできません。",
     "de-DE": "Die Datei existiert nicht oder ist nicht zugänglich.",
@@ -4816,13 +5212,24 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15252-15267)"
     ],
-    "$id": 39807
+    "$id": 39807,
+    "$reviewed": {
+      "ar-EG": "c240886d",
+      "de-DE": "ba149117",
+      "en-US": "91f34cf6",
+      "es-ES": "0635ccc2",
+      "fr-FR": "02a0f951",
+      "ja-JP": "73adbc5f",
+      "ko-KR": "4a431653",
+      "pt-PT": "a4e2f9b2",
+      "ru-RU": "a323f45e"
+    }
   },
   "该设计文件未内嵌预览图或暂不支持直接解码，建议使用外部默认应用打开查看。": {
     "en-US": "This design file does not have an embedded preview or does not support direct decoding. It is recommended to use an external default application to open and view it.",
     "es-ES": "Este archivo de diseño no tiene una vista previa integrada o no admite decodificación directa. Se recomienda utilizar una aplicación externa predeterminada para abrirlo y verlo.",
     "ar-EG": "لا يحتوي ملف التصميم هذا على معاينة مضمنة أو لا يدعم فك التشفير المباشر. يوصى باستخدام تطبيق افتراضي خارجي لفتحه وعرضه.",
-    "pt-PT": "Este arquivo de design não possui uma visualização incorporada ou não suporta decodificação direta. Recomenda-se usar um aplicativo externo padrão para abri-lo e visualizá-lo.",
+    "pt-PT": "Este ficheiro de design não contém uma pré-visualização incorporada ou ainda não suporta descodificação direta. Recomenda-se utilizar uma aplicação externa predefinida para o abrir e visualizar.",
     "ru-RU": "Этот файл дизайна не имеет встроенного предварительного просмотра или не поддерживает прямое декодирование. Для его открытия и просмотра рекомендуется использовать внешнее приложение по умолчанию.",
     "ja-JP": "このデザイン ファイルにはプレビューが埋め込まれていないか、直接デコードがサポートされていません。外部のデフォルト アプリケーションを開いて表示することをお勧めします。",
     "de-DE": "Diese Designdatei verfügt nicht über eine eingebettete Vorschau oder unterstützt keine direkte Dekodierung. Es wird empfohlen, zum Öffnen und Anzeigen eine externe Standardanwendung zu verwenden.",
@@ -4831,188 +5238,331 @@
     "$files": [
       "src/renderer/components/file-explorer/FilePreview/DesignCoverPreviewSection.tsx(15287-15327)"
     ],
-    "$id": 39808
+    "$id": 39808,
+    "$reviewed": {
+      "ar-EG": "a30e83ab",
+      "de-DE": "6684a155",
+      "en-US": "a0096813",
+      "es-ES": "26faaa3b",
+      "fr-FR": "db04af1d",
+      "ja-JP": "feb4f615",
+      "ko-KR": "baa8d930",
+      "pt-PT": "100bfd4f",
+      "ru-RU": "f9690064"
+    }
   },
   "无法解析 EPS 文件": {
     "en-US": "Unable to parse EPS file",
     "es-ES": "No se puede analizar el archivo EPS",
     "ar-EG": "غير قادر على تحليل ملف EPS",
-    "pt-PT": "Não é possível analisar o arquivo EPS",
+    "pt-PT": "Não é possível analisar o ficheiro EPS",
     "ru-RU": "Невозможно проанализировать файл EPS.",
     "ja-JP": "EPS ファイルを解析できません",
     "de-DE": "EPS-Datei kann nicht analysiert werden",
     "fr-FR": "Impossible d'analyser le fichier EPS",
     "ko-KR": "EPS 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(2135-2150)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(2171-2186)"
     ],
-    "$id": 39809
+    "$id": 39809,
+    "$reviewed": {
+      "ar-EG": "5dd6d525",
+      "de-DE": "d5a32114",
+      "en-US": "2fc9b87b",
+      "es-ES": "98d74910",
+      "fr-FR": "6148b08e",
+      "ja-JP": "8f676518",
+      "ko-KR": "f8b55338",
+      "pt-PT": "3ca31234",
+      "ru-RU": "21da58b2"
+    }
   },
   "正在解析 EPS 图像...": {
     "en-US": "Parsing EPS image...",
     "es-ES": "Analizando la imagen EPS...",
     "ar-EG": "جارٍ تحليل صورة EPS...",
-    "pt-PT": "Analisando imagem EPS...",
+    "pt-PT": "A analisar imagem EPS...",
     "ru-RU": "Анализ EPS-изображения...",
     "ja-JP": "EPS 画像を解析中...",
     "de-DE": "EPS-Bild wird analysiert...",
     "fr-FR": "Analyse d'une image EPS...",
     "ko-KR": "EPS 이미지를 구문 분석하는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(3745-3763)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(3852-3870)"
     ],
-    "$id": 39810
+    "$id": 39810,
+    "$reviewed": {
+      "ar-EG": "2aba93e7",
+      "de-DE": "1a2d78ff",
+      "en-US": "99e35bb2",
+      "es-ES": "4bfd55ba",
+      "fr-FR": "bfa54b94",
+      "ja-JP": "a6e698b6",
+      "ko-KR": "dc012b45",
+      "pt-PT": "b7f9de4a",
+      "ru-RU": "9e87f51f"
+    }
   },
   "无法解析该 EPS 文件，建议使用外部默认应用打开查看。": {
     "en-US": "The EPS file cannot be parsed. It is recommended to use an external default application to open and view it.",
     "es-ES": "El archivo EPS no se puede analizar. Se recomienda utilizar una aplicación externa predeterminada para abrirlo y verlo.",
     "ar-EG": "لا يمكن تحليل ملف EPS. يوصى باستخدام تطبيق افتراضي خارجي لفتحه وعرضه.",
-    "pt-PT": "O arquivo EPS não pode ser analisado. Recomenda-se usar um aplicativo externo padrão para abri-lo e visualizá-lo.",
+    "pt-PT": "Não foi possível analisar este ficheiro EPS. Recomenda-se utilizar uma aplicação externa predefinida para o abrir e visualizar.",
     "ru-RU": "Файл EPS не может быть проанализирован. Для его открытия и просмотра рекомендуется использовать внешнее приложение по умолчанию.",
     "ja-JP": "EPS ファイルを解析できません。外部のデフォルト アプリケーションを開いて表示することをお勧めします。",
     "de-DE": "Die EPS-Datei kann nicht analysiert werden. Es wird empfohlen, zum Öffnen und Anzeigen eine externe Standardanwendung zu verwenden.",
     "fr-FR": "Le fichier EPS ne peut pas être analysé. Il est recommandé d'utiliser une application externe par défaut pour l'ouvrir et l'afficher.",
     "ko-KR": "EPS 파일을 구문 분석할 수 없습니다. 열어서 보려면 외부 기본 애플리케이션을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4361-4393)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(4468-4500)"
     ],
-    "$id": 39811
+    "$id": 39811,
+    "$reviewed": {
+      "ar-EG": "4a250e62",
+      "de-DE": "912bf3d8",
+      "en-US": "f05daa29",
+      "es-ES": "06faa8a5",
+      "fr-FR": "13480275",
+      "ja-JP": "958feeb3",
+      "ko-KR": "5d12a5ec",
+      "pt-PT": "6adda58b",
+      "ru-RU": "e3f464e6"
+    }
   },
   "个矢量图层": {
-    "en-US": "Vector layers",
-    "es-ES": "Capas vectoriales",
-    "ar-EG": "طبقات المتجهات",
-    "pt-PT": "Camadas vetoriais",
-    "ru-RU": "векторные слои",
-    "ja-JP": "ベクターレイヤー",
+    "en-US": "vector layers",
+    "es-ES": "capas vectoriales",
+    "ar-EG": "طبقات متجهة",
+    "pt-PT": "camadas vetoriais",
+    "ru-RU": "векторных слоёв",
+    "ja-JP": "個のベクターレイヤー",
     "de-DE": "Vektorebenen",
-    "fr-FR": "Couches vectorielles",
-    "ko-KR": "벡터 레이어",
+    "fr-FR": "calques vectoriels",
+    "ko-KR": "개 벡터 레이어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(6532-6541)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(6639-6648)"
     ],
-    "$id": 39812
+    "$id": 39812,
+    "$reviewed": {
+      "ar-EG": "e1cebe17",
+      "de-DE": "1dd78078",
+      "en-US": "92e5fc4d",
+      "es-ES": "60ded7a2",
+      "fr-FR": "65b41aa2",
+      "ja-JP": "2fff5fe2",
+      "ko-KR": "5744ef5d",
+      "pt-PT": "67bf33e1",
+      "ru-RU": "d64d4b8a"
+    }
   },
   "内嵌代表图预览": {
     "en-US": "Embedded representative image preview",
     "es-ES": "Vista previa de imagen representativa integrada",
     "ar-EG": "معاينة الصورة التمثيلية المضمنة",
-    "pt-PT": "Visualização de imagem representativa incorporada",
+    "pt-PT": "Pré-visualização de imagem representativa incorporada",
     "ru-RU": "Предварительный просмотр встроенного репрезентативного изображения",
     "ja-JP": "埋め込まれた代表画像のプレビュー",
     "de-DE": "Eingebettete repräsentative Bildvorschau",
     "fr-FR": "Aperçu de l'image représentative intégrée",
     "ko-KR": "내장된 대표 이미지 미리보기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(7329-7340)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(7436-7447)"
     ],
-    "$id": 39813
+    "$id": 39813,
+    "$reviewed": {
+      "ar-EG": "4784269f",
+      "de-DE": "f756ba26",
+      "en-US": "a42b78c9",
+      "es-ES": "7f8b3046",
+      "fr-FR": "acc7a3cc",
+      "ja-JP": "82d924b2",
+      "ko-KR": "5c7b2979",
+      "pt-PT": "3e7d421a",
+      "ru-RU": "93edac5e"
+    }
   },
   "该纯 PostScript EPS 文件未内嵌位图预览，以下为文件元信息。": {
     "en-US": "This pure PostScript EPS file does not have an embedded bitmap preview. The following is the file meta information.",
     "es-ES": "Este archivo EPS PostScript puro no tiene una vista previa de mapa de bits incrustada. La siguiente es la metainformación del archivo.",
     "ar-EG": "لا يحتوي ملف PostScript EPS النقي هذا على معاينة نقطية مضمنة. فيما يلي معلومات تعريف الملف.",
-    "pt-PT": "Este arquivo PostScript EPS puro não possui uma visualização de bitmap incorporada. A seguir estão as meta informações do arquivo.",
+    "pt-PT": "Este ficheiro EPS PostScript puro não contém uma pré-visualização bitmap incorporada. Seguem-se os metadados do ficheiro.",
     "ru-RU": "Этот чистый файл PostScript EPS не имеет встроенного предварительного просмотра растрового изображения. Ниже приводится метаинформация файла.",
     "ja-JP": "この純粋な PostScript EPS ファイルには、ビットマップ プレビューが埋め込まれていません。以下はファイルのメタ情報です。",
     "de-DE": "Diese reine PostScript-EPS-Datei verfügt nicht über eine eingebettete Bitmap-Vorschau. Im Folgenden finden Sie die Metainformationen der Datei.",
     "fr-FR": "Ce fichier EPS PostScript pur n'a pas d'aperçu bitmap intégré. Voici les méta-informations du fichier.",
     "ko-KR": "이 순수 PostScript EPS 파일에는 비트맵 미리 보기가 포함되어 있지 않습니다. 다음은 파일 메타 정보입니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(7962-8003)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(8069-8110)"
     ],
-    "$id": 39814
+    "$id": 39814,
+    "$reviewed": {
+      "ar-EG": "20acc12a",
+      "de-DE": "8d4fac36",
+      "en-US": "a032b6da",
+      "es-ES": "71b5481c",
+      "fr-FR": "1fd32244",
+      "ja-JP": "1c941bfa",
+      "ko-KR": "ae90e703",
+      "pt-PT": "9f0e0213",
+      "ru-RU": "bf4acec3"
+    }
   },
   "画板尺寸": {
     "en-US": "Artboard size",
     "es-ES": "Tamaño de la mesa de trabajo",
     "ar-EG": "حجم لوح الرسم",
     "pt-PT": "Tamanho da prancheta",
-    "ru-RU": "размер артборда",
+    "ru-RU": "Размер артборда",
     "ja-JP": "アートボードのサイズ",
     "de-DE": "Zeichenflächengröße",
     "fr-FR": "Taille du plan de travail",
     "ko-KR": "대지 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9367-9375)",
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13233-13241)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9474-9482)",
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13340-13348)"
     ],
-    "$id": 39815
+    "$id": 39815,
+    "$reviewed": {
+      "ar-EG": "e4ecc754",
+      "de-DE": "335780bb",
+      "en-US": "2ebb4a1d",
+      "es-ES": "a273d7ae",
+      "fr-FR": "d2acb2cf",
+      "ja-JP": "cbf63561",
+      "ko-KR": "986d39b2",
+      "pt-PT": "c3346c53",
+      "ru-RU": "24477554"
+    }
   },
   "色彩模式": {
     "en-US": "Color mode",
     "es-ES": "Modo de color",
     "ar-EG": "وضع اللون",
     "pt-PT": "Modo de cor",
-    "ru-RU": "цветовой режим",
+    "ru-RU": "Цветовой режим",
     "ja-JP": "カラーモード",
     "de-DE": "Farbmodus",
     "fr-FR": "Mode couleur",
     "ko-KR": "색상 모드",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9606-9614)"
+      "src/renderer/components/file-explorer/FilePreview/EpsPreviewSection.tsx(9713-9721)"
     ],
-    "$id": 39816
+    "$id": 39816,
+    "$reviewed": {
+      "ar-EG": "6a401159",
+      "de-DE": "fda3c385",
+      "en-US": "588a2981",
+      "es-ES": "8fb876f3",
+      "fr-FR": "96e881be",
+      "ja-JP": "cceb5c4f",
+      "ko-KR": "438b196d",
+      "pt-PT": "a1875ce1",
+      "ru-RU": "a14fae14"
+    }
   },
   "无法解析 InDesign IDML 文件": {
     "en-US": "Unable to parse InDesign IDML file",
     "es-ES": "No se puede analizar el archivo IDML de InDesign",
     "ar-EG": "غير قادر على تحليل ملف InDesign IDML",
-    "pt-PT": "Não é possível analisar o arquivo IDML do InDesign",
+    "pt-PT": "Não é possível analisar o ficheiro IDML do InDesign",
     "ru-RU": "Невозможно проанализировать IDML-файл InDesign.",
     "ja-JP": "InDesign IDML ファイルを解析できません",
     "de-DE": "Die InDesign-IDML-Datei kann nicht analysiert werden",
     "fr-FR": "Impossible d'analyser le fichier IDML InDesign",
     "ko-KR": "InDesign IDML 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(2903-2928)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(2939-2964)"
     ],
-    "$id": 39817
+    "$id": 39817,
+    "$reviewed": {
+      "ar-EG": "2710f39b",
+      "de-DE": "0489b725",
+      "en-US": "bad58417",
+      "es-ES": "9bed6030",
+      "fr-FR": "dfc72f09",
+      "ja-JP": "1156ea13",
+      "ko-KR": "fa0a8053",
+      "pt-PT": "cdab6a35",
+      "ru-RU": "bdd96362"
+    }
   },
   "正在解析 InDesign 排版文档...": {
     "en-US": "Parsing InDesign layout document...",
     "es-ES": "Analizando el documento de diseño de InDesign...",
     "ar-EG": "جارٍ تحليل مستند تخطيط InDesign...",
-    "pt-PT": "Analisando documento de layout do InDesign...",
+    "pt-PT": "A analisar documento de paginação do InDesign...",
     "ru-RU": "Анализ документа макета InDesign...",
     "ja-JP": "InDesign レイアウト ドキュメントを解析しています...",
     "de-DE": "InDesign-Layoutdokument wird analysiert...",
     "fr-FR": "Analyse du document de mise en page InDesign...",
     "ko-KR": "InDesign 레이아웃 문서를 구문 분석하는 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(3376-3401)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(3483-3508)"
     ],
-    "$id": 39818
+    "$id": 39818,
+    "$reviewed": {
+      "ar-EG": "f903262d",
+      "de-DE": "5db69a89",
+      "en-US": "a4dfd816",
+      "es-ES": "2f7d028e",
+      "fr-FR": "69bcbde3",
+      "ja-JP": "c4a20a7c",
+      "ko-KR": "967544e4",
+      "pt-PT": "4a639cef",
+      "ru-RU": "a0aae622"
+    }
   },
   "未能从该 IDML 文档中解析出页面内容，建议使用外部默认应用打开查看。": {
     "en-US": "The page content could not be parsed from the IDML document. It is recommended to use an external default application to open and view it.",
     "es-ES": "No se pudo analizar el contenido de la página desde el documento IDML. Se recomienda utilizar una aplicación externa predeterminada para abrirlo y verlo.",
     "ar-EG": "لا يمكن تحليل محتوى الصفحة من مستند IDML. يوصى باستخدام تطبيق افتراضي خارجي لفتحه وعرضه.",
-    "pt-PT": "O conteúdo da página não pôde ser analisado no documento IDML. Recomenda-se usar um aplicativo externo padrão para abri-lo e visualizá-lo.",
+    "pt-PT": "Não foi possível analisar o conteúdo das páginas deste documento IDML. Recomenda-se utilizar uma aplicação externa predefinida para o abrir e visualizar.",
     "ru-RU": "Не удалось проанализировать содержимое страницы из документа IDML. Для его открытия и просмотра рекомендуется использовать внешнее приложение по умолчанию.",
     "ja-JP": "ページのコンテンツを IDML ドキュメントから解析できませんでした。外部のデフォルト アプリケーションを開いて表示することをお勧めします。",
     "de-DE": "Der Seiteninhalt konnte nicht aus dem IDML-Dokument geparst werden. Es wird empfohlen, zum Öffnen und Anzeigen eine externe Standardanwendung zu verwenden.",
     "fr-FR": "Le contenu de la page n'a pas pu être analysé à partir du document IDML. Il est recommandé d'utiliser une application externe par défaut pour l'ouvrir et l'afficher.",
     "ko-KR": "IDML 문서에서 페이지 콘텐츠를 구문 분석할 수 없습니다. 열어서 보려면 외부 기본 애플리케이션을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4028-4068)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(4135-4175)"
     ],
-    "$id": 39827
+    "$id": 39827,
+    "$reviewed": {
+      "ar-EG": "ad2b19f6",
+      "de-DE": "06776781",
+      "en-US": "8694b3f4",
+      "es-ES": "c9e4a755",
+      "fr-FR": "9a61e5e2",
+      "ja-JP": "06ba6515",
+      "ko-KR": "a06f77df",
+      "pt-PT": "eab652ee",
+      "ru-RU": "b8ba4305"
+    }
   },
   "上一页": {
     "en-US": "Previous page",
-    "es-ES": "Pagina anterior",
+    "es-ES": "Página anterior",
     "ar-EG": "الصفحة السابقة",
     "pt-PT": "Página anterior",
     "ru-RU": "Предыдущая страница",
-    "ja-JP": "前のページへ",
+    "ja-JP": "前のページ",
     "de-DE": "Vorherige Seite",
     "fr-FR": "Page précédente",
     "ko-KR": "이전 페이지",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(6313-6320)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(6420-6427)"
     ],
-    "$id": 39843
+    "$id": 39843,
+    "$reviewed": {
+      "ar-EG": "f42b4ef4",
+      "de-DE": "f6bc60bc",
+      "en-US": "81f54719",
+      "es-ES": "07072817",
+      "fr-FR": "9e15ded9",
+      "ja-JP": "a849dd7d",
+      "ko-KR": "b5f6e8ae",
+      "pt-PT": "07072817",
+      "ru-RU": "558fb2d3"
+    }
   },
   "下一页": {
     "en-US": "Next page",
@@ -5025,175 +5575,307 @@
     "fr-FR": "Page suivante",
     "ko-KR": "다음 페이지",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(6718-6725)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(6825-6832)"
     ],
-    "$id": 39845
+    "$id": 39845,
+    "$reviewed": {
+      "ar-EG": "daebc81b",
+      "de-DE": "d3e6a4a4",
+      "en-US": "4bfc194b",
+      "es-ES": "9c289d69",
+      "fr-FR": "86b1be40",
+      "ja-JP": "d87dd927",
+      "ko-KR": "b2aa104e",
+      "pt-PT": "70205736",
+      "ru-RU": "881773b9"
+    }
   },
   "参考线": {
-    "en-US": "Reference line",
-    "es-ES": "Línea de referencia",
-    "ar-EG": "الخط المرجعي",
-    "pt-PT": "Linha de referência",
-    "ru-RU": "опорная линия",
-    "ja-JP": "基準線",
-    "de-DE": "Referenzlinie",
-    "fr-FR": "Ligne de référence",
-    "ko-KR": "참조선",
+    "en-US": "Guides",
+    "es-ES": "Guías",
+    "ar-EG": "خطوط إرشادية",
+    "pt-PT": "Guias",
+    "ru-RU": "Направляющие",
+    "ja-JP": "ガイド",
+    "de-DE": "Hilfslinien",
+    "fr-FR": "Repères",
+    "ko-KR": "안내선",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(7222-7229)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(7329-7336)"
     ],
-    "$id": 39846
+    "$id": 39846,
+    "$reviewed": {
+      "ar-EG": "110a35f9",
+      "de-DE": "df31c55b",
+      "en-US": "929a28d2",
+      "es-ES": "0017eb27",
+      "fr-FR": "1bbb6100",
+      "ja-JP": "c25ce8ea",
+      "ko-KR": "ebe64cdb",
+      "pt-PT": "88107dc6",
+      "ru-RU": "9479fe39"
+    }
   },
   "版面元素": {
     "en-US": "Layout elements",
     "es-ES": "Elementos de diseño",
     "ar-EG": "عناصر التخطيط",
     "pt-PT": "Elementos de layout",
-    "ru-RU": "элементы макета",
+    "ru-RU": "Элементы макета",
     "ja-JP": "レイアウト要素",
     "de-DE": "Layout-Elemente",
-    "fr-FR": "éléments de mise en page",
+    "fr-FR": "Éléments de mise en page",
     "ko-KR": "레이아웃 요소",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13554-13562)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13661-13669)"
     ],
-    "$id": 39850
+    "$id": 39850,
+    "$reviewed": {
+      "ar-EG": "35256db4",
+      "de-DE": "49e03e4b",
+      "en-US": "d4d44245",
+      "es-ES": "38611cad",
+      "fr-FR": "4cc778ee",
+      "ja-JP": "11d179a6",
+      "ko-KR": "b60660fd",
+      "pt-PT": "ff6c8338",
+      "ru-RU": "63162bb3"
+    }
   },
   "文本框": {
     "en-US": "Text box",
     "es-ES": "Cuadro de texto",
     "ar-EG": "مربع النص",
     "pt-PT": "Caixa de texto",
-    "ru-RU": "текстовое поле",
+    "ru-RU": "Текстовое поле",
     "ja-JP": "テキストボックス",
     "de-DE": "Textfeld",
     "fr-FR": "Zone de texte",
     "ko-KR": "텍스트 상자",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13675-13682)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13782-13789)"
     ],
-    "$id": 39851
+    "$id": 39851,
+    "$reviewed": {
+      "ar-EG": "ac92cb68",
+      "de-DE": "5c843dbb",
+      "en-US": "fd2d7f0a",
+      "es-ES": "b24a39f1",
+      "fr-FR": "e5d83eba",
+      "ja-JP": "bfe56d72",
+      "ko-KR": "7dd2a70d",
+      "pt-PT": "4f39bcde",
+      "ru-RU": "19201ab0"
+    }
   },
   "图形": {
     "en-US": "Graphics",
     "es-ES": "Gráficos",
     "ar-EG": "الرسومات",
     "pt-PT": "Gráficos",
-    "ru-RU": "графика",
+    "ru-RU": "Графика",
     "ja-JP": "グラフィックス",
     "de-DE": "Grafik",
     "fr-FR": "Graphique",
-    "ko-KR": "제도법",
+    "ko-KR": "그래픽",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13706-13712)"
+      "src/renderer/components/file-explorer/FilePreview/IdmlPreviewSection.tsx(13813-13819)"
     ],
-    "$id": 39854
+    "$id": 39854,
+    "$reviewed": {
+      "ar-EG": "b71bfca0",
+      "de-DE": "40f75da9",
+      "en-US": "ab255c27",
+      "es-ES": "9522a3df",
+      "fr-FR": "fad32c3f",
+      "ja-JP": "f5b3e498",
+      "ko-KR": "a2c6b4fe",
+      "pt-PT": "9522a3df",
+      "ru-RU": "3cc3b5d1"
+    }
   },
   "无效或无法解码的 Lottie 动画文件": {
     "en-US": "Invalid or undecodable Lottie animation file",
     "es-ES": "Archivo de animación de Lottie no válido o no decodificable",
     "ar-EG": "ملف الرسوم المتحركة Lottie غير صالح أو غير قابل للفك",
-    "pt-PT": "Arquivo de animação Lottie inválido ou incodificável",
+    "pt-PT": "Ficheiro de animação Lottie inválido ou impossível de descodificar",
     "ru-RU": "Неверный или недекодируемый файл анимации Lottie.",
     "ja-JP": "Lottie アニメーション ファイルが無効またはデコードできません",
-    "de-DE": "Ungültige oder nicht kodierbare Lottie-Animationsdatei",
+    "de-DE": "Ungültige oder nicht dekodierbare Lottie-Animationsdatei",
     "fr-FR": "Fichier d'animation Lottie invalide ou non décodable",
     "ko-KR": "유효하지 않거나 디코딩할 수 없는 Lottie 애니메이션 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(2218-2242)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(2251-2275)"
     ],
-    "$id": 39855
+    "$id": 39855,
+    "$reviewed": {
+      "ar-EG": "402fe323",
+      "de-DE": "96cc2b43",
+      "en-US": "8d57d16c",
+      "es-ES": "ec194a12",
+      "fr-FR": "d80efb9c",
+      "ja-JP": "b733aefc",
+      "ko-KR": "f026f208",
+      "pt-PT": "001d53cd",
+      "ru-RU": "51b79216"
+    }
   },
   "无法解析 Lottie 动画文件": {
     "en-US": "Unable to parse Lottie animation file",
     "es-ES": "No se puede analizar el archivo de animación de Lottie",
     "ar-EG": "غير قادر على تحليل ملف الرسوم المتحركة Lottie",
-    "pt-PT": "Não foi possível analisar o arquivo de animação Lottie",
-    "ru-RU": "Невозможно проанализировать файл анимации Лотти.",
+    "pt-PT": "Não é possível analisar o ficheiro de animação Lottie",
+    "ru-RU": "Невозможно проанализировать файл анимации Lottie.",
     "ja-JP": "Lottie アニメーション ファイルを解析できません",
     "de-DE": "Lottie-Animationsdatei kann nicht analysiert werden",
     "fr-FR": "Impossible d'analyser le fichier d'animation Lottie",
     "ko-KR": "Lottie 애니메이션 파일을 구문 분석할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(2570-2590)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(2606-2626)"
     ],
-    "$id": 39856
+    "$id": 39856,
+    "$reviewed": {
+      "ar-EG": "e1db9b69",
+      "de-DE": "5a000e29",
+      "en-US": "99aa9944",
+      "es-ES": "eb7288fb",
+      "fr-FR": "4c205ed5",
+      "ja-JP": "0a90ffee",
+      "ko-KR": "291defb3",
+      "pt-PT": "c6dad989",
+      "ru-RU": "70affd9c"
+    }
   },
   "正在加载 Lottie 动画...": {
     "en-US": "Loading Lottie animation...",
     "es-ES": "Cargando animación de Lottie...",
-    "ar-EG": "جارٍ تحميل الرسوم المتحركة لوتي...",
-    "pt-PT": "Carregando animação de Lottie...",
-    "ru-RU": "Загрузка анимации Лотти...",
-    "ja-JP": "ロッティのアニメーションを読み込んでいます...",
+    "ar-EG": "جارٍ تحميل رسوم Lottie المتحركة...",
+    "pt-PT": "A carregar animação Lottie...",
+    "ru-RU": "Загрузка анимации Lottie...",
+    "ja-JP": "Lottie アニメーションを読み込み中...",
     "de-DE": "Lottie-Animation wird geladen...",
-    "fr-FR": "Chargement de l'animation de Lottie...",
-    "ko-KR": "로티 애니메이션 로드 중...",
+    "fr-FR": "Chargement de l'animation Lottie...",
+    "ko-KR": "Lottie 애니메이션 로드 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(4392-4413)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(4499-4520)"
     ],
-    "$id": 39857
+    "$id": 39857,
+    "$reviewed": {
+      "ar-EG": "1210696a",
+      "de-DE": "79cb5a20",
+      "en-US": "2a71d046",
+      "es-ES": "03e75bf9",
+      "fr-FR": "6c35be98",
+      "ja-JP": "ed9c642e",
+      "ko-KR": "b3223a65",
+      "pt-PT": "5f6d8e48",
+      "ru-RU": "b44e3eb2"
+    }
   },
   "画布尺寸": {
     "en-US": "Canvas size",
     "es-ES": "Tamaño del lienzo",
-    "ar-EG": "حجم القماش",
-    "pt-PT": "Tamanho da tela",
-    "ru-RU": "размер холста",
+    "ar-EG": "حجم لوحة الرسم",
+    "pt-PT": "Tamanho da área de desenho",
+    "ru-RU": "Размер холста",
     "ja-JP": "キャンバスサイズ",
     "de-DE": "Leinwandgröße",
     "fr-FR": "Taille de la toile",
     "ko-KR": "캔버스 크기",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(7703-7711)",
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(11522-11530)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(7810-7818)",
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(11629-11637)"
     ],
-    "$id": 39858
+    "$id": 39858,
+    "$reviewed": {
+      "ar-EG": "5c05ab18",
+      "de-DE": "82cc7e52",
+      "en-US": "e48166eb",
+      "es-ES": "0b1f9295",
+      "fr-FR": "d899546f",
+      "ja-JP": "3acaa76f",
+      "ko-KR": "028e4ee9",
+      "pt-PT": "ee7b64e7",
+      "ru-RU": "b5c2d128"
+    }
   },
   "帧率 / 时长": {
-    "en-US": "Frame rate / duration",
-    "es-ES": "Velocidad de fotogramas/duración",
+    "en-US": "Frame rate / Duration",
+    "es-ES": "Fotogramas por segundo / Duración",
     "ar-EG": "معدل الإطار / المدة",
-    "pt-PT": "Taxa de quadros/duração",
-    "ru-RU": "Частота кадров/продолжительность",
-    "ja-JP": "フレームレート/持続時間",
-    "de-DE": "Bildrate/Dauer",
-    "fr-FR": "Fréquence d'images/durée",
-    "ko-KR": "프레임 속도/지속 시간",
+    "pt-PT": "Taxa de fotogramas / Duração",
+    "ru-RU": "Частота кадров / Длительность",
+    "ja-JP": "フレームレート / 長さ",
+    "de-DE": "Bildrate / Dauer",
+    "fr-FR": "Fréquence d'images / Durée",
+    "ko-KR": "프레임 속도 / 재생 시간",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(7990-8001)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8097-8108)"
     ],
-    "$id": 39859
+    "$id": 39859,
+    "$reviewed": {
+      "ar-EG": "ed5e6f6e",
+      "de-DE": "562175df",
+      "en-US": "b70824da",
+      "es-ES": "8d6aa404",
+      "fr-FR": "fcffdff3",
+      "ja-JP": "b2fdfdf2",
+      "ko-KR": "e25a6cd5",
+      "pt-PT": "1d2bf5b6",
+      "ru-RU": "8b00981b"
+    }
   },
   "动画图层": {
-    "en-US": "Animation layer",
+    "en-US": "Animation layers",
     "es-ES": "Capa de animación",
     "ar-EG": "طبقة الرسوم المتحركة",
     "pt-PT": "Camada de animação",
-    "ru-RU": "слой анимации",
+    "ru-RU": "Слои анимации",
     "ja-JP": "アニメーションレイヤー",
     "de-DE": "Animationsebene",
-    "fr-FR": "Couche d'animation",
+    "fr-FR": "Calques d'animation",
     "ko-KR": "애니메이션 레이어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8291-8299)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8398-8406)"
     ],
-    "$id": 39860
+    "$id": 39860,
+    "$reviewed": {
+      "ar-EG": "d2eea1c2",
+      "de-DE": "07c91426",
+      "en-US": "53a4a79d",
+      "es-ES": "8154aec1",
+      "fr-FR": "3549104d",
+      "ja-JP": "ae2aa013",
+      "ko-KR": "9cabfde9",
+      "pt-PT": "e99188b6",
+      "ru-RU": "c2981c1d"
+    }
   },
   "层": {
     "en-US": "Layer",
     "es-ES": "Capa",
     "ar-EG": "طبقة",
     "pt-PT": "Camada",
-    "ru-RU": "слой",
-    "ja-JP": "層",
-    "de-DE": "Schicht",
-    "fr-FR": "Couche",
-    "ko-KR": "층",
+    "ru-RU": "Слой",
+    "ja-JP": "レイヤー",
+    "de-DE": "Ebene",
+    "fr-FR": "Calque",
+    "ko-KR": "레이어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8417-8422)"
+      "src/renderer/components/file-explorer/FilePreview/LottiePreviewSection.tsx(8524-8529)"
     ],
-    "$id": 39868
+    "$id": 39868,
+    "$reviewed": {
+      "ar-EG": "e4820ff7",
+      "de-DE": "12651719",
+      "en-US": "4343635c",
+      "es-ES": "be00c454",
+      "fr-FR": "556b94e8",
+      "ja-JP": "5387a4dd",
+      "ko-KR": "3e916a61",
+      "pt-PT": "04322536",
+      "ru-RU": "07b8e851"
+    }
   },
   "当前文件类型（.{ext}）暂不支持预览": {
     "en-US": "The current file type (.{ext}) does not currently support preview",
@@ -5381,151 +6063,261 @@
     "en-US": "Invalid or corrupt Live2D MOC3 file",
     "es-ES": "Archivo Live2D MOC3 no válido o corrupto",
     "ar-EG": "ملف Live2D MOC3 غير صالح أو تالف",
-    "pt-PT": "Arquivo Live2D MOC3 inválido ou corrompido",
+    "pt-PT": "Ficheiro Live2D MOC3 inválido ou corrompido",
     "ru-RU": "Неверный или поврежденный файл Live2D MOC3.",
     "ja-JP": "Live2D MOC3 ファイルが無効または破損しています",
     "de-DE": "Ungültige oder beschädigte Live2D MOC3-Datei",
     "fr-FR": "Fichier Live2D MOC3 invalide ou corrompu",
     "ko-KR": "잘못되거나 손상된 Live2D MOC3 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(2368-2393)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(2401-2426)"
     ],
-    "$id": 39871
+    "$id": 39871,
+    "$reviewed": {
+      "ar-EG": "718ba1cd",
+      "de-DE": "deb2c6c3",
+      "en-US": "5432651f",
+      "es-ES": "c2669b60",
+      "fr-FR": "fd845a71",
+      "ja-JP": "35dfb361",
+      "ko-KR": "7319eee4",
+      "pt-PT": "56e79275",
+      "ru-RU": "6833d594"
+    }
   },
   "无法解析 Live2D 模型文件": {
     "en-US": "Unable to parse Live2D model file",
     "es-ES": "No se puede analizar el archivo de modelo Live2D",
     "ar-EG": "غير قادر على تحليل ملف نموذج Live2D",
-    "pt-PT": "Não é possível analisar o arquivo do modelo Live2D",
+    "pt-PT": "Não é possível analisar o ficheiro do modelo Live2D",
     "ru-RU": "Невозможно проанализировать файл модели Live2D.",
     "ja-JP": "Live2D モデル ファイルを解析できません",
     "de-DE": "Die Live2D-Modelldatei kann nicht analysiert werden",
     "fr-FR": "Impossible d'analyser le fichier de modèle Live2D",
     "ko-KR": "Live2D 모델 파일을 구문 분석할 수 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(2617-2637)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(2653-2673)"
     ],
-    "$id": 39872
+    "$id": 39872,
+    "$reviewed": {
+      "ar-EG": "45f2ee60",
+      "de-DE": "4604f718",
+      "en-US": "a1e2d207",
+      "es-ES": "18821844",
+      "fr-FR": "5ec64940",
+      "ja-JP": "2a395ead",
+      "ko-KR": "7b091291",
+      "pt-PT": "c928ff3b",
+      "ru-RU": "f135de9e"
+    }
   },
   "正在解析 Live2D MOC3 网格...": {
     "en-US": "Parsing Live2D MOC3 mesh...",
     "es-ES": "Analizando la malla Live2D MOC3...",
     "ar-EG": "تحليل شبكة Live2D MOC3...",
-    "pt-PT": "Analisando malha Live2D MOC3...",
+    "pt-PT": "A analisar malha Live2D MOC3...",
     "ru-RU": "Разбор сетки Live2D MOC3...",
     "ja-JP": "Live2D MOC3 メッシュを解析しています...",
-    "de-DE": "Analysieren des Live2D MOC3-Netzes...",
+    "de-DE": "Live2D-MOC3-Netz wird analysiert...",
     "fr-FR": "Analyse du maillage Live2D MOC3...",
     "ko-KR": "Live2D MOC3 메시 구문 분석 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(8261-8287)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(8368-8394)"
     ],
-    "$id": 39873
+    "$id": 39873,
+    "$reviewed": {
+      "ar-EG": "b9d40c2e",
+      "de-DE": "77e7b9f8",
+      "en-US": "44e1e8ac",
+      "es-ES": "8857c4fb",
+      "fr-FR": "d20b7659",
+      "ja-JP": "fff50241",
+      "ko-KR": "c2947817",
+      "pt-PT": "dda06096",
+      "ru-RU": "422bcefd"
+    }
   },
   "无法解析该 Live2D 模型文件，建议使用外部默认应用打开查看。": {
     "en-US": "The Live2D model file cannot be parsed. It is recommended to use an external default application to open and view it.",
     "es-ES": "El archivo del modelo Live2D no se puede analizar. Se recomienda utilizar una aplicación externa predeterminada para abrirlo y verlo.",
     "ar-EG": "لا يمكن تحليل ملف نموذج Live2D. يوصى باستخدام تطبيق افتراضي خارجي لفتحه وعرضه.",
-    "pt-PT": "O arquivo do modelo Live2D não pode ser analisado. Recomenda-se usar um aplicativo externo padrão para abri-lo e visualizá-lo.",
+    "pt-PT": "Não foi possível analisar este ficheiro de modelo Live2D. Recomenda-se utilizar uma aplicação externa predefinida para o abrir e visualizar.",
     "ru-RU": "Файл модели Live2D не может быть проанализирован. Для его открытия и просмотра рекомендуется использовать внешнее приложение по умолчанию.",
     "ja-JP": "Live2D モデルファイルを解析できません。外部のデフォルト アプリケーションを開いて表示することをお勧めします。",
     "de-DE": "Die Live2D-Modelldatei kann nicht analysiert werden. Es wird empfohlen, zum Öffnen und Anzeigen eine externe Standardanwendung zu verwenden.",
     "fr-FR": "Le fichier de modèle Live2D ne peut pas être analysé. Il est recommandé d'utiliser une application externe par défaut pour l'ouvrir et l'afficher.",
     "ko-KR": "Live2D 모델 파일을 해석할 수 없습니다. 열어서 보려면 외부 기본 애플리케이션을 사용하는 것이 좋습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(8890-8927)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(8997-9034)"
     ],
-    "$id": 39874
+    "$id": 39874,
+    "$reviewed": {
+      "ar-EG": "106fa076",
+      "de-DE": "30be4d2d",
+      "en-US": "b6acaefc",
+      "es-ES": "2b3eb734",
+      "fr-FR": "34352180",
+      "ja-JP": "a2210408",
+      "ko-KR": "3124688a",
+      "pt-PT": "cab03439",
+      "ru-RU": "6b3d5d88"
+    }
   },
   "拖拽平移 · 滚轮缩放 · 双击重置": {
-    "en-US": "Drag and pan · Scroll wheel to zoom · Double click to reset",
-    "es-ES": "Arrastrar y desplazar · Rueda de desplazamiento para hacer zoom · Haga doble clic para restablecer",
-    "ar-EG": "السحب والتحريك · قم بتمرير العجلة للتكبير · انقر نقرًا مزدوجًا لإعادة التعيين",
-    "pt-PT": "Arrastar e deslocar · Roda de rolagem para ampliar · Clique duas vezes para redefinir",
-    "ru-RU": "Перетаскивание · Колесо прокрутки для масштабирования · Двойной щелчок для сброса",
-    "ja-JP": "ドラッグしてパン · ホイールをスクロールしてズーム · ダブルクリックしてリセット",
-    "de-DE": "Ziehen und schwenken · Scrollrad zum Zoomen · Doppelklick zum Zurücksetzen",
-    "fr-FR": "Faites glisser et déplacez · Molette de défilement pour zoomer · Double-cliquez pour réinitialiser",
-    "ko-KR": "드래그 앤 팬 · 확대/축소하려면 휠 스크롤 · 재설정하려면 두 번 클릭",
+    "en-US": "Drag to pan · Scroll to zoom · Double-click to reset",
+    "es-ES": "Arrastrar para desplazar · Rueda para zoom · Doble clic para restablecer",
+    "ar-EG": "اسحب للتحريك · مرر للتكبير · انقر نقرًا مزدوجًا لإعادة التعيين",
+    "pt-PT": "Arraste para mover · Roda para zoom · Duplo clique para repor",
+    "ru-RU": "Перетащите для панорамирования · Колесо для масштабирования · Двойной клик для сброса",
+    "ja-JP": "ドラッグでパン · ホイールでズーム · ダブルクリックでリセット",
+    "de-DE": "Ziehen zum Verschieben · Scrollen zum Zoomen · Doppelklick zum Zurücksetzen",
+    "fr-FR": "Glisser pour déplacer · Molette pour zoomer · Double-clic pour réinitialiser",
+    "ko-KR": "드래그하여 이동 · 휠로 확대/축소 · 더블클릭으로 초기화",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10331-10353)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10438-10460)"
     ],
-    "$id": 39875
+    "$id": 39875,
+    "$reviewed": {
+      "ar-EG": "314a96f7",
+      "de-DE": "b7f9f2f7",
+      "en-US": "6c0918cf",
+      "es-ES": "99a5544c",
+      "fr-FR": "875bfb90",
+      "ja-JP": "7a013028",
+      "ko-KR": "7202d9c7",
+      "pt-PT": "b1f55d4c",
+      "ru-RU": "a86c89e3"
+    }
   },
   "轮廓+线框": {
     "en-US": "Outline + Wireframe",
-    "es-ES": "Esquema + estructura alámbrica",
-    "ar-EG": "مخطط تفصيلي + إطار سلكي",
-    "pt-PT": "Esboço + Wireframe",
+    "es-ES": "Contorno + Estructura alámbrica",
+    "ar-EG": "حدود خارجية + إطار سلكي",
+    "pt-PT": "Contorno + Wireframe",
     "ru-RU": "Контур + Каркас",
     "ja-JP": "アウトライン + ワイヤーフレーム",
     "de-DE": "Umriss + Drahtmodell",
     "fr-FR": "Contour + Filaire",
-    "ko-KR": "개요 + 와이어프레임",
+    "ko-KR": "윤곽선 + 와이어프레임",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10609-10618)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10716-10725)"
     ],
-    "$id": 39876
+    "$id": 39876,
+    "$reviewed": {
+      "ar-EG": "ee0727ce",
+      "de-DE": "dd4aad2e",
+      "en-US": "0933bfcf",
+      "es-ES": "dd915aee",
+      "fr-FR": "f6c9211c",
+      "ja-JP": "c717758c",
+      "ko-KR": "2e5000c3",
+      "pt-PT": "c9b4e986",
+      "ru-RU": "9b356a3f"
+    }
   },
   "纯线框": {
-    "en-US": "Pure wireframe",
-    "es-ES": "Estructura alámbrica pura",
-    "ar-EG": "إطار سلكي نقي",
-    "pt-PT": "Estrutura de arame pura",
-    "ru-RU": "Чистый каркас",
-    "ja-JP": "純粋なワイヤーフレーム",
-    "de-DE": "Reines Wireframe",
-    "fr-FR": "Filaire pur",
-    "ko-KR": "순수 와이어프레임",
+    "en-US": "Wireframe only",
+    "es-ES": "Solo estructura alámbrica",
+    "ar-EG": "إطار سلكي فقط",
+    "pt-PT": "Apenas wireframe",
+    "ru-RU": "Только каркас",
+    "ja-JP": "ワイヤーフレームのみ",
+    "de-DE": "Nur Drahtgitter",
+    "fr-FR": "Filaire uniquement",
+    "ko-KR": "와이어프레임만",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10663-10670)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10770-10777)"
     ],
-    "$id": 39877
+    "$id": 39877,
+    "$reviewed": {
+      "ar-EG": "d67ed5bc",
+      "de-DE": "a2c1ccfb",
+      "en-US": "f68ff4a0",
+      "es-ES": "32636411",
+      "fr-FR": "3b2bb160",
+      "ja-JP": "09ac4f7e",
+      "ko-KR": "b4056694",
+      "pt-PT": "ed83b86e",
+      "ru-RU": "d9728b56"
+    }
   },
   "轮廓分层": {
-    "en-US": "Contour layering",
+    "en-US": "Outline layers",
     "es-ES": "Capas de contorno",
-    "ar-EG": "طبقات كفاف",
+    "ar-EG": "طبقات الحدود الخارجية",
     "pt-PT": "Camadas de contorno",
-    "ru-RU": "Контурное наложение",
-    "ja-JP": "輪郭レイヤリング",
-    "de-DE": "Konturschichtung",
-    "fr-FR": "Superposition de contours",
-    "ko-KR": "윤곽 레이어링",
+    "ru-RU": "Слои контуров",
+    "ja-JP": "輪郭レイヤー分け",
+    "de-DE": "Konturebenen",
+    "fr-FR": "Calques de contour",
+    "ko-KR": "윤곽선 레이어",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10712-10720)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(10819-10827)"
     ],
-    "$id": 39878
+    "$id": 39878,
+    "$reviewed": {
+      "ar-EG": "f2736672",
+      "de-DE": "3243758c",
+      "en-US": "72c59266",
+      "es-ES": "49539ab0",
+      "fr-FR": "5843437a",
+      "ja-JP": "247e03b3",
+      "ko-KR": "902a594f",
+      "pt-PT": "5acda449",
+      "ru-RU": "6090e06e"
+    }
   },
   "网格统计": {
-    "en-US": "Grid statistics",
-    "es-ES": "Estadísticas de la cuadrícula",
-    "ar-EG": "إحصائيات الشبكة",
-    "pt-PT": "Estatísticas de grade",
-    "ru-RU": "статистика сетки",
-    "ja-JP": "グリッド統計",
-    "de-DE": "Gitterstatistiken",
-    "fr-FR": "Statistiques de grille",
-    "ko-KR": "그리드 통계",
+    "en-US": "Mesh statistics",
+    "es-ES": "Estadísticas de malla",
+    "ar-EG": "إحصائيات الشبكة المجسمة",
+    "pt-PT": "Estatísticas de malha",
+    "ru-RU": "Статистика сетки",
+    "ja-JP": "メッシュ統計",
+    "de-DE": "Mesh-Statistiken",
+    "fr-FR": "Statistiques de maillage",
+    "ko-KR": "메시 통계",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(11846-11854)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(11953-11961)"
     ],
-    "$id": 39879
+    "$id": 39879,
+    "$reviewed": {
+      "ar-EG": "64346f67",
+      "de-DE": "f8cdb47c",
+      "en-US": "419e5eca",
+      "es-ES": "c2fe075b",
+      "fr-FR": "bba54d79",
+      "ja-JP": "18fc0535",
+      "ko-KR": "0a4aa136",
+      "pt-PT": "8259316b",
+      "ru-RU": "1051248e"
+    }
   },
   "骨架与参数": {
     "en-US": "Skeleton and parameters",
-    "es-ES": "Esqueleto y parámetros.",
+    "es-ES": "Esqueleto y parámetros",
     "ar-EG": "الهيكل العظمي والمعلمات",
     "pt-PT": "Esqueleto e parâmetros",
     "ru-RU": "Скелет и параметры",
     "ja-JP": "スケルトンとパラメータ",
     "de-DE": "Skelett und Parameter",
     "fr-FR": "Squelette et paramètres",
-    "ko-KR": "뼈대와 매개변수",
+    "ko-KR": "스켈레톤 및 파라미터",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12174-12183)"
+      "src/renderer/components/file-explorer/FilePreview/Moc3PreviewSection.tsx(12281-12290)"
     ],
-    "$id": 39880
+    "$id": 39880,
+    "$reviewed": {
+      "ar-EG": "2cda563c",
+      "de-DE": "1444ba4f",
+      "en-US": "bbef7885",
+      "es-ES": "7479b263",
+      "fr-FR": "f4c66e0e",
+      "ja-JP": "1395e421",
+      "ko-KR": "7a2aee4e",
+      "pt-PT": "b7c50a3c",
+      "ru-RU": "ca8a4604"
+    }
   },
   "推荐": {
     "en-US": "Recommend",
@@ -5537,7 +6329,7 @@
     "de-DE": "Empfehlen",
     "fr-FR": "Recommander",
     "ko-KR": "추천하다",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3838-3844)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3905-3911)"],
     "$id": 33024,
     "$reviewed": {
       "ar-EG": "29fa8269",
@@ -5561,7 +6353,7 @@
     "de-DE": "Breit",
     "fr-FR": "Large",
     "ko-KR": "넓은",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3877-3883)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3944-3950)"],
     "$id": 33025,
     "$reviewed": {
       "ar-EG": "9d8955d8",
@@ -5585,7 +6377,7 @@
     "de-DE": "Präzise",
     "fr-FR": "Précis",
     "ko-KR": "정확한",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3887-3893)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3954-3960)"],
     "$id": 33026,
     "$reviewed": {
       "ar-EG": "2d85d0e8",
@@ -5609,7 +6401,7 @@
     "de-DE": "Das visuelle Suchmodell wird geladen. Zugehörige Bilder werden später angehängt ...",
     "fr-FR": "Chargement du modèle de recherche visuelle, les images associées seront ajoutées plus tard...",
     "ko-KR": "시각적 검색 모델 로딩 중, 관련 사진은 추후 첨부하겠습니다...",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(34087-34111)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(34154-34178)"],
     "$id": 22052,
     "$reviewed": {
       "ar-EG": "56411655",
@@ -5633,7 +6425,7 @@
     "de-DE": "Die tiefe semantische Suche ist vorübergehend nicht verfügbar. Es wurden Ihnen grundlegende Literal-Matching-Ergebnisse angezeigt.",
     "fr-FR": "La recherche sémantique approfondie est temporairement indisponible. Les résultats de base de la correspondance littérale vous ont été présentés.",
     "ko-KR": "심층 의미 검색을 일시적으로 사용할 수 없습니다. 기본 리터럴 일치 결과가 표시되었습니다.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(34616-34645)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(34683-34712)"],
     "$id": 31635,
     "$reviewed": {
       "ar-EG": "08a3efc9",
@@ -5657,7 +6449,7 @@
     "de-DE": "Kein Arbeitsverzeichnis ausgewählt",
     "fr-FR": "Aucun répertoire de travail sélectionné",
     "ko-KR": "선택한 작업 디렉터리 없음",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35084-35095)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35151-35162)"],
     "$id": 21036,
     "$reviewed": {
       "ar-EG": "4052f09d",
@@ -5681,7 +6473,7 @@
     "de-DE": "Bitte wählen Sie ein gültiges Arbeitsverzeichnis in der oberen Navigationsleiste aus, um eine globale Hybridsuche zu starten",
     "fr-FR": "Veuillez sélectionner un répertoire de travail valide dans la barre de navigation supérieure pour lancer une recherche hybride globale",
     "ko-KR": "글로벌 하이브리드 검색을 시작하려면 상단 탐색 모음에서 유효한 작업 디렉터리를 선택하십시오",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35123-35155)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35190-35222)"],
     "$id": 21037,
     "$reviewed": {
       "ar-EG": "c5bfa541",
@@ -5705,7 +6497,7 @@
     "de-DE": "Globale Suche:",
     "fr-FR": "Recherche globale:",
     "ko-KR": "글로벌 검색:",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36521-36530)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36588-36597)"],
     "$id": 21229,
     "$reviewed": {
       "ar-EG": "e4891afd",
@@ -5729,7 +6521,7 @@
     "de-DE": "Tiefe semantische Ausrichtung...",
     "fr-FR": "Alignement sémantique profond...",
     "ko-KR": "깊은 의미 정렬...",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37194-37208)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37261-37275)"],
     "$id": 21856,
     "$reviewed": {
       "ar-EG": "12069449",
@@ -5753,7 +6545,7 @@
     "de-DE": "Top 500 Artikel",
     "fr-FR": "Top 500 des articles",
     "ko-KR": "상위 500 개 항목",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37513-37524)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37580-37591)"],
     "$id": 21231,
     "$reviewed": {
       "ar-EG": "5398a738",
@@ -5777,7 +6569,7 @@
     "de-DE": "Passende Gradeinstellung (grün 28% ~ 42% ist der empfohlene optimale Bereich, der Standardwert ist 30%): Drehen Sie nach links, um Farben zu finden oder verwandte Bilder zu verwischen, und drehen Sie nach rechts, um genauere Ergebnisse zu erhalten",
     "fr-FR": "Ajustement du degré correspondant (vert 28%~42% est la plage optimale recommandée, la valeur par défaut est de 30%): Tournez vers la gauche pour trouver les couleurs ou flouter les images associées, et tournez vers la droite pour obtenir des résultats plus précis",
     "ko-KR": "일치하는 정도 조정(녹색 28%~42%는 권장 최적의 범위,기본값은 30%):색상을 찾거나 관련 사진을 흐리게하려면 왼쪽으로 아래로 돌리고 더 정확한 결과를 얻으려면 오른쪽으로 돌립니다",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37926-38013)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37993-38080)"],
     "$id": 33027,
     "$reviewed": {
       "ar-EG": "47db3dc1",
@@ -5802,8 +6594,8 @@
     "fr-FR": "Degré de correspondance",
     "ko-KR": "매칭도",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38171-38178)",
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38653-38660)"
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38238-38245)",
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38720-38727)"
     ],
     "$id": 39474,
     "$reviewed": {
@@ -5829,8 +6621,8 @@
     "fr-FR": "Restaurer les valeurs par défaut",
     "ko-KR": "기본값 복원",
     "$files": [
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40175-40183)",
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40337-40345)"
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40242-40250)",
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(40404-40412)"
     ],
     "$id": 39475,
     "$reviewed": {
@@ -5855,7 +6647,7 @@
     "de-DE": "Passende Dateien: {count} pcs",
     "fr-FR": "Fichiers correspondants: {count} pcs",
     "ko-KR": "일치하는 파일:{count}개",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41472-41491)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41613-41632)"],
     "$id": 21038,
     "$reviewed": {
       "ar-EG": "dfa14b78",
@@ -5879,7 +6671,7 @@
     "de-DE": "(Einschließlich nicht analysierter und analysierter Dateien)",
     "fr-FR": "(Y compris les fichiers non analysés et analysés)",
     "ko-KR": "(분석되지 않은 파일 및 분석 된 파일 포함)",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41656-41673)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(41797-41814)"],
     "$id": 41005,
     "$reviewed": {
       "ar-EG": "eaf84265",
@@ -5903,7 +6695,7 @@
     "de-DE": "Erinnerung: Das Ergebnis hat das maximale Einzelanzeigelimit (500 Elemente) erreicht",
     "fr-FR": "Rappel: Le résultat a atteint la limite maximale d'affichage unique (500 éléments)",
     "ko-KR": "알림:결과가 최대 단일 디스플레이 제한(500 개 항목)에 도달했습니다.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42280-42307)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42421-42448)"],
     "$id": 21039,
     "$reviewed": {
       "ar-EG": "a32b8b14",
@@ -5927,7 +6719,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42551-42564)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42692-42705)"],
     "$id": 41006,
     "$reviewed": {
       "ar-EG": "5b7140e5",
@@ -5951,7 +6743,7 @@
     "de-DE": "Versuchen Sie, den passenden Schieberegler in der oberen rechten Ecke zu senken oder zu einem kürzeren Schlüsselwort zu wechseln.",
     "fr-FR": "Essayez d'abaisser le curseur correspondant dans le coin supérieur droit ou de passer à un mot clé plus court.",
     "ko-KR": "오른쪽 상단 모서리에 있는 일치하는 슬라이더를 낮추거나 더 짧은 키워드로 변경해 보십시오.",
-    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42596-42626)"],
+    "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(42737-42767)"],
     "$id": 41007,
     "$reviewed": {
       "ar-EG": "fb88945f",
@@ -5963,6 +6755,30 @@
       "ko-KR": "84a997a9",
       "pt-PT": "3af180ad",
       "ru-RU": "d4611f98"
+    }
+  },
+  "系统图标与元数据": {
+    "en-US": "System icons and metadata",
+    "es-ES": "Iconos y metadatos del sistema",
+    "ar-EG": "أيقونات النظام وبيانات التعريف",
+    "pt-PT": "Ícones e metadados do sistema",
+    "ru-RU": "Системные значки и метаданные",
+    "ja-JP": "システムアイコンとメタデータ",
+    "de-DE": "Systemsymbole und Metadaten",
+    "fr-FR": "Icônes système et métadonnées",
+    "ko-KR": "시스템 아이콘 및 메타데이터",
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
     }
   },
   "无法打开链接": {
@@ -6035,54 +6851,6 @@
       "ko-KR": "1f77045b",
       "pt-PT": "83807fcb",
       "ru-RU": "ca6e7e05"
-    }
-  },
-  "系统图标与元数据": {
-    "en-US": "System icons and metadata",
-    "es-ES": "Iconos y metadatos del sistema",
-    "ar-EG": "أيقونات النظام وبيانات التعريف",
-    "pt-PT": "Ícones e metadados do sistema",
-    "ru-RU": "Системные значки и метаданные",
-    "ja-JP": "システムアイコンとメタデータ",
-    "de-DE": "Systemsymbole und Metadaten",
-    "fr-FR": "Icônes système et métadonnées",
-    "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
-    "$id": 38323,
-    "$reviewed": {
-      "ar-EG": "1e58e501",
-      "de-DE": "5adf410d",
-      "en-US": "de199ed5",
-      "es-ES": "783f5734",
-      "fr-FR": "b841bdf8",
-      "ja-JP": "e2515977",
-      "ko-KR": "f85043b7",
-      "pt-PT": "e2a5db57",
-      "ru-RU": "5dc820e3"
-    }
-  },
-  "打开文件失败: {message}": {
-    "en-US": "Failed to open file: {message}",
-    "es-ES": "No se pudo abrir el archivo: {message}",
-    "ar-EG": "فشل في فتح الملف: {message}",
-    "pt-PT": "Falha ao abrir o arquivo: {message}",
-    "ru-RU": "Не удалось открыть файл: {message}",
-    "ja-JP": "ファイルを開けませんでした: {message}",
-    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
-    "fr-FR": "Échec de l'ouverture du fichier : {message}",
-    "ko-KR": "파일을 열지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
-    "$id": 37478,
-    "$reviewed": {
-      "ar-EG": "66e3c1f8",
-      "de-DE": "230402ff",
-      "en-US": "39987501",
-      "es-ES": "620c4de8",
-      "fr-FR": "015b29bd",
-      "ja-JP": "c3ca944b",
-      "ko-KR": "171a69ce",
-      "pt-PT": "2b59a44c",
-      "ru-RU": "6f23ff84"
     }
   },
   "仅列表": {
@@ -6456,6 +7224,30 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
+    }
+  },
+  "打开文件失败: {message}": {
+    "en-US": "Failed to open file: {message}",
+    "es-ES": "No se pudo abrir el archivo: {message}",
+    "ar-EG": "فشل في فتح الملف: {message}",
+    "pt-PT": "Falha ao abrir o arquivo: {message}",
+    "ru-RU": "Не удалось открыть файл: {message}",
+    "ja-JP": "ファイルを開けませんでした: {message}",
+    "de-DE": "Datei konnte nicht geöffnet werden: {message}",
+    "fr-FR": "Échec de l'ouverture du fichier : {message}",
+    "ko-KR": "파일을 열지 못했습니다: {message}",
+    "$files": ["src/renderer/components/file-explorer/utils/open-file-externally.ts(709-730)"],
+    "$id": 37478,
+    "$reviewed": {
+      "ar-EG": "66e3c1f8",
+      "de-DE": "230402ff",
+      "en-US": "39987501",
+      "es-ES": "620c4de8",
+      "fr-FR": "015b29bd",
+      "ja-JP": "c3ca944b",
+      "ko-KR": "171a69ce",
+      "pt-PT": "2b59a44c",
+      "ru-RU": "6f23ff84"
     }
   }
 }

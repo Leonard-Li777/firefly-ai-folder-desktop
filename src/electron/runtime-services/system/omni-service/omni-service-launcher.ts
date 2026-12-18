@@ -1179,10 +1179,18 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     })
 
     child.on('exit', (code, signal) => {
-      logger.warn(
-        LogCategory.SYSTEM,
-        `[OmniService] 子进程退出 (gen=${launchCtx.generation}, pid=${launchCtx.pid}, code=${code}, signal=${signal})`
-      )
+      const wasIntentional = launchCtx.intentionalKill || host.isIntentionalStopping
+      if (wasIntentional) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[OmniService] 受控终止子进程退出 (gen=${launchCtx.generation}, pid=${launchCtx.pid}, code=${code}, signal=${signal})`
+        )
+      } else {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniService] 子进程退出 (gen=${launchCtx.generation}, pid=${launchCtx.pid}, code=${code}, signal=${signal})`
+        )
+      }
       try {
         const { processReaper } = require('../../../main/process-reaper')
         processReaper.unregisterChild(child.pid)
@@ -1325,8 +1333,20 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         child.exitCode !== null ||
         child.killed ||
         host.process !== child ||
-        host.isIntentionalStopping
+        host.isIntentionalStopping ||
+        launchCtx.intentionalKill
       ) {
+        const wasIntentional =
+          launchCtx.intentionalKill ||
+          host.isIntentionalStopping ||
+          host.restartPhase === 'stopping'
+        if (wasIntentional) {
+          logger.debug(
+            LogCategory.SYSTEM,
+            `[OmniService] firefly-omni 子进程在就绪前因受控停机/重启中止 (gen=${launchCtx.generation}, exitCode=${child.exitCode}, killed=${child.killed}, intentionalKill=${launchCtx.intentionalKill}, stopping=${host.isIntentionalStopping})`
+          )
+          return false
+        }
         const stderrSnippet = host.getLaunchStderrTail(launchCtx).trim().slice(-300)
         host.lastMountValidationError = `firefly-omni 子进程在就绪前退出或中止 (exitCode=${child.exitCode}, killed=${child.killed}, stopping=${host.isIntentionalStopping})${stderrSnippet ? `: ${stderrSnippet}` : ''}`
         logger.warn(LogCategory.SYSTEM, `[OmniService] ${host.lastMountValidationError}`)

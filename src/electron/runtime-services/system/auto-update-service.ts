@@ -84,8 +84,20 @@ export class AutoUpdateService {
   private initPromise: Promise<void> | null = null
   private hasExplicitFeedConfig = false
   private isChecking = false
-  // A6 · 并发复用锁：在飞的更新检查 Promise，三路并发（5s 首检/4h 轮询/手动）复用同一任务
+  // A6 · 并发复用锁：在飞的更新检查 Promise，三路并发（5s 首检/4h 轮询/手动）复用同一任务；
+  // 记录来源与代际元数据，避免旧代际 enable-transition 在探针在途被 stale guard 中止时吞掉新代际或手动检查
   private inFlightCheck: Promise<UpdateState> | null = null
+  private inFlightCheckMeta: {
+    manual: boolean
+    origin: UpdateCheckOrigin
+    intentGeneration?: number
+    abortedAsStale: boolean
+  } | null = null
+  private pendingFollowUpCheck: {
+    manual: boolean
+    origin: UpdateCheckOrigin
+    intentGeneration?: number
+  } | null = null
   // Spec §2.1：未确认态（allowDifferentialCache: false）与确认后（true）共用首检单飞锁，防双下载/双提示
   private initialCheckPromise: Promise<UpdateState> | null = null
   private allowDifferentialCache = true
@@ -839,6 +851,40 @@ export class AutoUpdateService {
     })
   }
 
+  private recordPendingFollowUpCheck(next: {
+    manual: boolean
+    origin: UpdateCheckOrigin
+    intentGeneration?: number
+  }): void {
+    const existing = this.pendingFollowUpCheck
+    if (!existing) {
+      this.pendingFollowUpCheck = next
+      return
+    }
+    // 手动检查优先级最高（含重置降级源语义）；同为非手动时保留最新请求/代际
+    if (existing.manual && !next.manual) {
+      return
+    }
+    this.pendingFollowUpCheck = next
+  }
+
+  private drainPendingFollowUpCheck(): Promise<UpdateState> {
+    const pending = this.pendingFollowUpCheck
+    this.pendingFollowUpCheck = null
+    if (!pending) {
+      return this.inFlightCheck ?? Promise.resolve(this.getState())
+    }
+    if (
+      pending.origin === 'enable-transition' &&
+      (this.state.status === 'downloading' ||
+        this.state.status === 'downloaded' ||
+        this.state.status === 'installing')
+    ) {
+      return Promise.resolve(this.getState())
+    }
+    return this.checkForUpdates(pending.manual, pending.origin, pending.intentGeneration)
+  }
+
   /**
    * 触发更新检查
    * @param manual 是否为用户主动点击触发（手动触发会在界面显示 loading 与明确提示）
@@ -863,17 +909,45 @@ export class AutoUpdateService {
       )
       return this.getState()
     }
-    // A6 · 并发复用锁：5s 首检 / 4h 轮询 / 手动检查三路并发时复用进行中任务，避免状态机跳变
+    // A6 · 并发复用锁：5s 首检 / 4h 轮询 / 手动检查三路并发时复用进行中任务，避免状态机跳变；
+    // 若在途任务为已过期的 enable-transition（可能在探针或检查前被 stale guard 中止），
+    // 则记录待补发请求并在旧任务结束后按结果决定重发，避免新代际或手动检查被吞。
     if (this.inFlightCheck) {
-      return this.inFlightCheck
+      const inFlightMeta = this.inFlightCheckMeta
+      const inFlightMayAbortAsStale =
+        inFlightMeta?.origin === 'enable-transition' &&
+        !this.isEnableTransitionValid(inFlightMeta.intentGeneration)
+      if (!inFlightMayAbortAsStale) {
+        return this.inFlightCheck
+      }
+      this.recordPendingFollowUpCheck({ manual, origin, intentGeneration })
+      const settledInFlight = this.inFlightCheck
+      return settledInFlight.then(() => {
+        if (inFlightMeta.abortedAsStale) {
+          return this.drainPendingFollowUpCheck()
+        }
+        this.pendingFollowUpCheck = null
+        return this.getState()
+      })
     }
 
-    this.inFlightCheck = this.runCheckForUpdates(manual, origin, intentGeneration)
-    try {
-      return await this.inFlightCheck
-    } finally {
-      this.inFlightCheck = null
+    const meta = {
+      manual,
+      origin,
+      intentGeneration,
+      abortedAsStale: false
     }
+    this.inFlightCheckMeta = meta
+    const runPromise = this.runCheckForUpdates(manual, origin, intentGeneration, meta).finally(
+      () => {
+        if (this.inFlightCheck === runPromise) {
+          this.inFlightCheck = null
+          this.inFlightCheckMeta = null
+        }
+      }
+    )
+    this.inFlightCheck = runPromise
+    return runPromise
   }
 
   /**
@@ -882,7 +956,8 @@ export class AutoUpdateService {
   private async runCheckForUpdates(
     manual: boolean,
     origin: UpdateCheckOrigin,
-    intentGeneration?: number
+    intentGeneration?: number,
+    meta?: { abortedAsStale: boolean }
   ): Promise<UpdateState> {
     const invalidFeedError = this.getInvalidTestFeedOverrideError()
     if (invalidFeedError) {
@@ -909,6 +984,9 @@ export class AutoUpdateService {
       }
       const updater = await this.getAutoUpdater()
       if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+        if (meta) {
+          meta.abortedAsStale = true
+        }
         logger.debug(
           LogCategory.SYSTEM,
           `[AutoUpdater] enable-transition 检查意图已过期（探针前中止），gen=${intentGeneration}`
@@ -1017,6 +1095,9 @@ export class AutoUpdateService {
         }
         if (decision.action === 'hot-engine-only') {
           if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+            if (meta) {
+              meta.abortedAsStale = true
+            }
             logger.debug(
               LogCategory.SYSTEM,
               `[AutoUpdater] enable-transition 检查意图已过期（跳过双引擎热更新检查），gen=${intentGeneration}`
@@ -1041,6 +1122,9 @@ export class AutoUpdateService {
       }
 
       if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+        if (meta) {
+          meta.abortedAsStale = true
+        }
         logger.debug(
           LogCategory.SYSTEM,
           `[AutoUpdater] enable-transition 检查意图已过期（发起检查前中止），gen=${intentGeneration}`

@@ -398,7 +398,10 @@ export abstract class ModularResourceServiceBase {
     targetDir: string,
     resourceId: string,
     sharedSubDir: string,
-    opts?: { skipDigest?: boolean }
+    opts?: {
+      skipDigest?: boolean
+      onFailure?: (reason: 'missing' | 'stale' | 'corrupt' | 'cli_unavailable') => void
+    }
   ): Promise<boolean> {
     const isVisual = isVisualVocabPluginResource(resourceId)
     const hasLocalVocab = hasLocalVisualVocabFiles(targetDir)
@@ -412,11 +415,15 @@ export abstract class ModularResourceServiceBase {
       return true
     }
 
+    const targetEncoderId =
+      getVisualVocabEncoderId(resourceId) ??
+      (typeof catalogEntry?.encoderId === 'number' ? catalogEntry.encoderId : undefined)
     const vMeta = getVisualVocabCatalogMeta(resourceId)
     if (vMeta) {
       const matrixPath = path.join(targetDir, vMeta.matrixFileName)
       const metaPath = path.join(targetDir, vMeta.metaFileName)
       if (!fs.existsSync(matrixPath) || !fs.existsSync(metaPath)) {
+        opts?.onFailure?.('missing')
         logger.warn(
           LogCategory.SYSTEM,
           `[ModularResource] 视觉词表文件缺失，拒绝写 .ready.json: ${resourceId}`
@@ -424,25 +431,92 @@ export abstract class ModularResourceServiceBase {
         return false
       }
       try {
-        if (
-          computeFileSha256Sync(matrixPath).toLowerCase() !== vMeta.matrixSha256.toLowerCase() ||
-          computeFileSha256Sync(metaPath).toLowerCase() !== vMeta.metaSha256.toLowerCase()
-        ) {
-          logger.warn(
+        const actualMatrixSha = computeFileSha256Sync(matrixPath).toLowerCase()
+        const actualMetaSha = computeFileSha256Sync(metaPath).toLowerCase()
+        const expectedMatrixSha = vMeta.matrixSha256.toLowerCase()
+        const expectedMetaSha = vMeta.metaSha256.toLowerCase()
+
+        if (actualMatrixSha !== expectedMatrixSha || actualMetaSha !== expectedMetaSha) {
+          // 对齐 visual-vocab-txn.ts 滑窗兼容契约（minBakeRevision..bakeRevision）：
+          // 旧版修订在滑窗内且矩阵自洽时允许继续交由同源 CLI 校验放行，不强等最新版 metaSha256
+          let parsedMeta: Record<string, unknown>
+          try {
+            const rawMeta = await fs.promises.readFile(metaPath, 'utf-8')
+            parsedMeta = JSON.parse(rawMeta) as Record<string, unknown>
+          } catch {
+            opts?.onFailure?.('corrupt')
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[ModularResource] 视觉词表元数据损坏，拒绝写 .ready.json: ${resourceId}`
+            )
+            return false
+          }
+
+          const schemaVersion = Number(parsedMeta.schema_version)
+          const domainOrderVersion =
+            parsedMeta.domain_order_version !== undefined
+              ? Number(parsedMeta.domain_order_version)
+              : 2
+          const diskDigest =
+            typeof parsedMeta.encoder_digest === 'string'
+              ? parsedMeta.encoder_digest.toLowerCase()
+              : ''
+          const diskBakeRevision = Number(parsedMeta.bake_revision)
+          const diskEncoderId =
+            parsedMeta.encoder_id !== undefined ? Number(parsedMeta.encoder_id) : undefined
+          const declaredMatrixSha =
+            typeof parsedMeta.matrix_sha256 === 'string'
+              ? parsedMeta.matrix_sha256.toLowerCase()
+              : ''
+
+          if (declaredMatrixSha && actualMatrixSha !== declaredMatrixSha) {
+            opts?.onFailure?.('corrupt')
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[ModularResource] 视觉词表矩阵 SHA-256 与元数据声明失配，拒绝写 .ready.json: ${resourceId}`
+            )
+            return false
+          }
+
+          if (
+            schemaVersion !== 2 ||
+            domainOrderVersion !== 2 ||
+            !diskDigest.startsWith(vMeta.encoderDigestPrefix.toLowerCase()) ||
+            (targetEncoderId !== undefined &&
+              diskEncoderId !== undefined &&
+              diskEncoderId !== targetEncoderId) ||
+            !Number.isInteger(diskBakeRevision) ||
+            diskBakeRevision < vMeta.minBakeRevision
+          ) {
+            opts?.onFailure?.('stale')
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[ModularResource] 视觉词表版本超出滑窗兼容范围 (stale)，拒绝写 .ready.json: ${resourceId} (diskBakeRevision=${String(parsedMeta.bake_revision)}, min=${vMeta.minBakeRevision}, expected=${vMeta.bakeRevision})`
+            )
+            return false
+          }
+
+          if (diskBakeRevision === vMeta.bakeRevision) {
+            opts?.onFailure?.('corrupt')
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[ModularResource] 视觉词表同修订 SHA-256 与 catalog 失配，拒绝写 .ready.json: ${resourceId} (bakeRevision=${diskBakeRevision})`
+            )
+            return false
+          }
+
+          logger.debug(
             LogCategory.SYSTEM,
-            `[ModularResource] 视觉词表 SHA-256 与 catalog 失配，拒绝写 .ready.json: ${resourceId}`
+            `[ModularResource] 视觉词表处于滑窗兼容态，交由同源校验放行: ${resourceId} (diskBakeRevision=${diskBakeRevision}, expected=${vMeta.bakeRevision}, min=${vMeta.minBakeRevision})`
           )
-          return false
         }
       } catch {
+        opts?.onFailure?.('corrupt')
         return false
       }
     }
 
     const verifyFn = this.resolveDefaultVerifyVisualVocabFn()
-    const targetEncoderId =
-      getVisualVocabEncoderId(resourceId) ??
-      (typeof catalogEntry?.encoderId === 'number' ? catalogEntry.encoderId : undefined)
     if (verifyFn) {
       const verifyRes = await verifyFn(targetDir, targetEncoderId)
       if (verifyRes.ok) {
@@ -455,6 +529,13 @@ export abstract class ModularResourceServiceBase {
         return true
       }
       if (verifyRes.code !== 'OMNI_BINARY_UNAVAILABLE') {
+        const failReason =
+          verifyRes.status === 'incompatible' || verifyRes.code === 'VISUAL_VOCAB_STALE'
+            ? 'stale'
+            : verifyRes.status === 'missing' || verifyRes.code === 'ASSET_MISSING'
+              ? 'missing'
+              : 'corrupt'
+        opts?.onFailure?.(failReason)
         logger.warn(
           LogCategory.SYSTEM,
           `[ModularResource] 视觉词表 CLI 同源校验失败，拒绝写 .ready.json (${resourceId}): ${verifyRes.error || verifyRes.code}`
@@ -470,6 +551,7 @@ export abstract class ModularResourceServiceBase {
       isPackaged = false
     }
     if (isPackaged) {
+      opts?.onFailure?.('cli_unavailable')
       logger.warn(
         LogCategory.SYSTEM,
         `[ModularResource] 打包环境缺少视觉校验程序，fail-closed 拒绝写 .ready.json: ${resourceId}`

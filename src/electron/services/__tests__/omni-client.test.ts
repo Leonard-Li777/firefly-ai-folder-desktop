@@ -413,4 +413,49 @@ describe('OmniClient searchFastFs API 契约测试', () => {
       })
     })
   })
+
+  describe('getVectors 启动期未就绪防告警风暴守卫', () => {
+    it('Omni 未就绪时 getVectors 应直接短路返回 null，不发起 HTTP 请求且不输出 WARN', async () => {
+      const { logger } = await import('@firefly/shared')
+      const { omniService } = await import('../../runtime-services/system/omni-service')
+      ;(omniService.isReady as any).mockReturnValueOnce(false)
+      const fetchSpy = vi.fn()
+      global.fetch = fetchSpy as any
+      const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+      try {
+        const client = OmniClient.getInstance()
+        const res = await client.getVectors(['fp-1', 'fp-2'], 384, 5000)
+        expect(res).toBeNull()
+        expect(fetchSpy).not.toHaveBeenCalled()
+        expect(warnSpy).not.toHaveBeenCalled()
+      } finally {
+        warnSpy.mockRestore()
+      }
+    })
+
+    it('getVectors 在途时若 Omni 变为未就绪导致 fetch failed 应降级为 debug，就绪态真实异常仍输出 WARN', async () => {
+      const { logger } = await import('@firefly/shared')
+      const { omniService } = await import('../../runtime-services/system/omni-service')
+      const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+      try {
+        const client = OmniClient.getInstance()
+
+        // 1. 入口就绪、在途期间变为未就绪 -> 降级为 debug，不输出 WARN
+        ;(omniService.isReady as any).mockReturnValueOnce(true).mockReturnValueOnce(false)
+        global.fetch = vi.fn().mockRejectedValueOnce(new TypeError('fetch failed')) as any
+        expect(await client.getVectors(['fp-1'], 384, 5000)).toBeNull()
+        expect(warnSpy).not.toHaveBeenCalled()
+
+        // 2. 全程就绪态下真实异常 -> 保留 WARN 告警
+        ;(omniService.isReady as any).mockReturnValue(true)
+        global.fetch = vi.fn().mockRejectedValueOnce(new TypeError('fetch failed')) as any
+        expect(await client.getVectors(['fp-1'], 384, 5000)).toBeNull()
+        expect(warnSpy).toHaveBeenCalledTimes(1)
+      } finally {
+        warnSpy.mockRestore()
+      }
+    })
+  })
 })

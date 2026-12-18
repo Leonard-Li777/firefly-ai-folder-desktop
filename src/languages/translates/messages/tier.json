@@ -353,7 +353,7 @@
     "en-US": "Full-video Deep Audio-Visual Enhancement (unlocks full-video audio-visual search & native video understanding; Free includes first {percent}% · up to {minutes} min)",
     "es-ES": "Mejora audiovisual profunda de vídeo completo (desbloquea búsqueda audiovisual completa y comprensión nativa de vídeo; gratis: primer {percent}% · hasta {minutes} min)",
     "ar-EG": "تحسين الصوت والصورة العميق للفيديو كاملًا (يفتح البحث الصوتي والمرئي الشامل والفهم الأصلي للفيديو؛ المجانية تتيح أول {percent}% · حتى {minutes} دقيقة)",
-    "pt-PT": "Aprimoramento audiovisual profundo de vídeo completo (desbloqueia pesquisa audiovisual completa e compreensão nativa de vídeo; grátis: primeiros {percent}% · até {minutes} min)",
+    "pt-PT": "Melhoria audiovisual profunda de vídeo completo (desbloqueia pesquisa audiovisual completa e compreensão nativa de vídeo; grátis: primeiros {percent}% · até {minutes} min)",
     "ru-RU": "Полное глубокое аудиовизуальное улучшение видео (аудиовизуальный поиск по всему ролику и нативное понимание видео; бесплатно: первые {percent}% · до {minutes} мин)",
     "ja-JP": "全編ディープ音声・映像強化（全編の音声・映像統合検索とネイティブ動画理解を解放。無料版は先頭 {percent}%・最大 {minutes} 分まで体験可能）",
     "de-DE": "Vollständige tiefgehende Audio-Video-Verbesserung (schaltet ganzheitliche Audio-Video-Suche & natives Videoverständnis frei; kostenlos: erste {percent}% · bis zu {minutes} Min.)",
@@ -363,7 +363,18 @@
       "src/renderer/components/tier/AccountManagementDialog.tsx(10140-10223)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2997-3076)"
     ],
-    "$id": 54197
+    "$id": 54197,
+    "$reviewed": {
+      "ar-EG": "020907f9",
+      "de-DE": "2f5e619f",
+      "en-US": "298f3286",
+      "es-ES": "311a098a",
+      "fr-FR": "6900f4f5",
+      "ja-JP": "11f20d94",
+      "ko-KR": "2ec68706",
+      "pt-PT": "4a867b3a",
+      "ru-RU": "8d49d2c8"
+    }
   },
   "无限极速目录槽位": {
     "en-US": "Unlimited fast directory slots",
@@ -4272,12 +4283,12 @@
     "en-US": "After following, click \"Private Message\" to view the 4-digit password in the welcome message (you can also reply \"Password\" to obtain it)",
     "es-ES": "Después de seguir, haga clic en \"Mensaje privado\" para ver la contraseña de 4 dígitos en el mensaje de bienvenida (también puede responder \"Contraseña\" para obtenerla)",
     "ar-EG": "بعد المتابعة اضغط على \"رسالة خاصة\" لعرض كلمة المرور المكونة من 4 أرقام في رسالة الترحيب (يمكنك أيضًا الرد بكلمة المرور للحصول عليها)",
-    "pt-PT": "Após seguir, clique em “Mensagem Privada” para visualizar a senha de 4 dígitos na mensagem de boas-vindas (você também pode responder “Senha” para obtê-la)",
+    "pt-PT": "Após seguir, clique em «Mensagem Privada» para ver o código de 4 dígitos na mensagem de boas-vindas (também pode responder «Código» para o obter)",
     "ru-RU": "После этого нажмите «Личное сообщение», чтобы просмотреть 4-значный пароль в приветственном сообщении (вы также можете ответить «Пароль», чтобы получить его).",
     "ja-JP": "フォロー後、「プライベートメッセージ」をクリックするとウェルカムメッセージ内の4桁のパスワードが表示されます（「パスワード」と返信して取得することもできます）",
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können auch auf „Passwort“ antworten, um es zu erhalten).",
     "fr-FR": "Après avoir suivi, cliquez sur « Message privé » pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également répondre « Mot de passe » pour l'obtenir)",
-    "ko-KR": "팔로우 후 '비밀번호'를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. ('비밀번호'라고 답장하여 비밀번호를 얻을 수도 있습니다.)",
+    "ko-KR": "팔로우 후 '메시지'를 클릭하여 환영 메시지의 4자리 숫자를 확인하세요('口令'이라고 답장하여 받을 수도 있습니다)",
     "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(36267-36306)"],
     "$id": 39097,
     "$reviewed": {
@@ -4287,6 +4298,8 @@
       "es-ES": "4f481bf6",
       "fr-FR": "c2d3afca",
       "ja-JP": "ef8fabe8",
+      "ko-KR": "dc554ed8",
+      "pt-PT": "5e38914e",
       "ru-RU": "227b696e"
     }
   },
@@ -7092,14 +7105,25 @@
     "en-US": "Firecores follow a \"deduct first, use after\" rule and can redeem directory slots, unlimited private directory quota, exports, and more (some unlocked features stay permanent); full-video Deep Audio-Visual Enhancement is exclusive to Pro, while Free includes the first {percent}% of each video (up to {minutes} min).",
     "es-ES": "El consumo de Firecores sigue la regla \"primero deducir, luego usar\" para canjear ranuras de directorios, cuota ilimitada de directorios privados y exportaciones (algunas funciones desbloqueadas son permanentes); la mejora audiovisual profunda de vídeo completo es exclusiva de Pro y el plan gratuito incluye el primer {percent}% de cada vídeo (hasta {minutes} min).",
     "ar-EG": "يتبع استهلاك Firecores مبدأ \"الخصم أولًا ثم الاستخدام\" لاستبدال فتحات المجلدات والحصة غير المحدودة للمجلدات الخاصة والتصدير وغيرها (بعض الميزات المفتوحة دائمة)؛ أما تحسين الصوت والصورة العميق للفيديو كاملًا فحصري لـ Pro، بينما تتيح الخطة المجانية أول {percent}% من كل فيديو (بحد أقصى {minutes} دقيقة).",
-    "pt-PT": "O consumo de Firecores segue o princípio \"deduzir primeiro, usar depois\", permitindo resgatar espaços de diretórios, quota ilimitada para diretórios privados e exportações (alguns recursos desbloqueados são permanentes); o aprimoramento audiovisual profundo de vídeo completo é exclusivo do Pro, enquanto o plano gratuito inclui os primeiros {percent}% de cada vídeo (até {minutes} min).",
+    "pt-PT": "O consumo de Firecores segue o princípio \"deduzir primeiro, usar depois\", permitindo resgatar espaços de diretórios, quota ilimitada para diretórios privados e exportações (algumas funcionalidades desbloqueadas são permanentes); a melhoria audiovisual profunda de vídeo completo é exclusiva do Pro, enquanto o plano gratuito inclui os primeiros {percent}% de cada vídeo (até {minutes} min).",
     "ru-RU": "Списание Firecores работает по принципу «сначала списание, затем использование» и позволяет открывать слоты каталогов, безлимит для приватных каталогов и экспорт (часть функций остаётся навсегда); полное глубокое аудиовизуальное улучшение доступно только в Pro, а в бесплатном тарифе — первые {percent}% каждого видео (до {minutes} мин).",
     "ja-JP": "Firecores の消費は「先に控除、後で利用」の原則に従い、ディレクトリスロット、プライベートディレクトリ無制限枠、エクスポートなどの特典と交換できます（一部機能は解放後永久有効）。全編ディープ音声・映像強化は Pro 専用特典で、無料版では各動画の先頭 {percent}%（最大 {minutes} 分）まで体験できます。",
     "de-DE": "Firecores folgen dem Prinzip „erst abziehen, dann nutzen“ und lassen sich für Verzeichnis-Slots, unbegrenztes Privatverzeichnis-Kontingent und Exporte einlösen (einige Freischaltungen gelten dauerhaft); die vollständige Audio-Video-Verbesserung ist exklusiv für Pro, während der kostenlose Tarif die ersten {percent}% pro Video (bis zu {minutes} Min.) abdeckt.",
     "fr-FR": "L'utilisation des Firecores suit le principe « déduire d'abord, utiliser ensuite » pour débloquer des emplacements de dossiers, un quota privé illimité et l'exportation (certaines options débloquées restent permanentes) ; l'amélioration audiovisuelle approfondie intégrale est réservée à Pro, et l'offre gratuite couvre les {percent}% initiaux de chaque vidéo (jusqu'à {minutes} min).",
     "ko-KR": "Firecores 사용은 '선차감 후사용' 원칙을 따르며 디렉터리 슬롯, 비공개 디렉터리 무제한 할당량, 내보내기 등의 혜택으로 교환할 수 있습니다(일부 기능은 잠금 해제 후 영구 유지). 전체 영상 심층 오디오·비디오 향상은 Pro 전용 혜택이며, 무료 플랜에서는 각 동영상의 앞부분 {percent}%(최대 {minutes}분)까지 체험할 수 있습니다.",
     "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45623-45769)"],
-    "$id": 54198
+    "$id": 54198,
+    "$reviewed": {
+      "ar-EG": "9396162e",
+      "de-DE": "90ef838c",
+      "en-US": "131b1b27",
+      "es-ES": "60b8606f",
+      "fr-FR": "66801cbb",
+      "ja-JP": "e6f05ba3",
+      "ko-KR": "0c552de3",
+      "pt-PT": "38205702",
+      "ru-RU": "7da446b4"
+    }
   },
   "登录成功，但邀请码格式无效，您可以在萤火规则中重新输入": {
     "en-US": "Signed in, but the referral code format is invalid. You can re-enter it in Firecores Rules.",
@@ -8065,7 +8089,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/tier/RegionConflictNotice.tsx(132-139)"],
-    "$id": 39227
+    "$id": 39227,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到您当前网络与时区更适合使用国际版。若下载错了安装包，可直接在上方切换至国际版账号登录。": {
     "en-US": "It is detected that your current network and time zone are more suitable for using the international version. If you downloaded the wrong installation package, you can directly switch to the international version account to log in above.",

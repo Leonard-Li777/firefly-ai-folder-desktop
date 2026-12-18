@@ -1593,20 +1593,31 @@
     }
   },
   "不分组": {
-    "en-US": "Not grouped",
-    "es-ES": "No agrupado",
-    "ar-EG": "غير مجمعة",
-    "pt-PT": "Não agrupado",
-    "ru-RU": "Не сгруппировано",
-    "ja-JP": "グループ化されていない",
-    "de-DE": "Nicht gruppiert",
-    "fr-FR": "Non groupé",
-    "ko-KR": "그룹화되지 않음",
+    "en-US": "Ungrouped",
+    "es-ES": "Sin agrupar",
+    "ar-EG": "بدون تجميع",
+    "pt-PT": "Sem agrupamento",
+    "ru-RU": "Без группировки",
+    "ja-JP": "グループ化しない",
+    "de-DE": "Nicht gruppieren",
+    "fr-FR": "Aucun regroupement",
+    "ko-KR": "그룹화 안 함",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2656-2663)",
       "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21894-21901)"
     ],
-    "$id": 40103
+    "$id": 40103,
+    "$reviewed": {
+      "ar-EG": "fa510b9d",
+      "de-DE": "67a4c937",
+      "en-US": "a7746fee",
+      "es-ES": "646ac104",
+      "fr-FR": "7596103e",
+      "ja-JP": "aed194ac",
+      "ko-KR": "292b5041",
+      "pt-PT": "ffd45f6e",
+      "ru-RU": "22ea7002"
+    }
   },
   "修改时间": {
     "en-US": "Modification Time",
@@ -1614,7 +1625,7 @@
     "ar-EG": "وقت التعديل",
     "pt-PT": "Hora da modificação",
     "ru-RU": "время модификации",
-    "ja-JP": "修正時間",
+    "ja-JP": "更新日時",
     "de-DE": "Änderungszeit",
     "fr-FR": "Heure de modification",
     "ko-KR": "수정 시간",
@@ -1629,6 +1640,7 @@
       "en-US": "8811111a",
       "es-ES": "068587da",
       "fr-FR": "75d4a490",
+      "ja-JP": "504d4c11",
       "ko-KR": "2dbc35a4",
       "pt-PT": "edfd20d9",
       "ru-RU": "78e523fd"
@@ -1655,6 +1667,7 @@
       "en-US": "94b240d4",
       "es-ES": "fe7c1566",
       "fr-FR": "d86a8af0",
+      "ja-JP": "21f534df",
       "ko-KR": "27ef1878",
       "pt-PT": "de20a20b",
       "ru-RU": "2f7a94d5"
@@ -1693,7 +1706,7 @@
     "ar-EG": "حالة التحليل",
     "pt-PT": "Estado de análise",
     "ru-RU": "Состояние анализа",
-    "ja-JP": "分析状況",
+    "ja-JP": "分析ステータス",
     "de-DE": "Analysestatus",
     "fr-FR": "Statut d'analyse",
     "ko-KR": "분석 상태",
@@ -1708,58 +1721,92 @@
       "en-US": "3d0661fa",
       "es-ES": "2664d5a0",
       "fr-FR": "3fb72e57",
+      "ja-JP": "f93b43c5",
       "ko-KR": "01ebd034",
       "pt-PT": "af58130e",
       "ru-RU": "dcb74033"
     }
   },
   "AI 主题": {
-    "en-US": "AI theme",
+    "en-US": "AI Topic",
     "es-ES": "Tema de IA",
-    "ar-EG": "موضوع منظمة العفو الدولية",
-    "pt-PT": "Tema de IA",
-    "ru-RU": "AI-тема",
-    "ja-JP": "AIのテーマ",
+    "ar-EG": "موضوع الذكاء الاصطناعي",
+    "pt-PT": "Tópico de IA",
+    "ru-RU": "Тема ИИ",
+    "ja-JP": "AI トピック",
     "de-DE": "KI-Thema",
     "fr-FR": "Thème IA",
-    "ko-KR": "AI 테마",
+    "ko-KR": "AI 주제",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2899-2908)",
       "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22237-22246)"
     ],
-    "$id": 40108
+    "$id": 40108,
+    "$reviewed": {
+      "ar-EG": "e8cb0e1e",
+      "de-DE": "021d0d24",
+      "en-US": "f5f3e2c9",
+      "es-ES": "9a1f97a4",
+      "fr-FR": "004ebdd6",
+      "ja-JP": "735c6c23",
+      "ko-KR": "67a633de",
+      "pt-PT": "1f63ccae",
+      "ru-RU": "98ec24db"
+    }
   },
   "聚类分组": {
     "en-US": "Cluster grouping",
-    "es-ES": "Agrupación de clústeres",
-    "ar-EG": "التجمع العنقودي",
-    "pt-PT": "Agrupamento de clusters",
-    "ru-RU": "группировка кластеров",
-    "ja-JP": "クラスタのグループ化",
+    "es-ES": "Agrupación por clústeres",
+    "ar-EG": "التجميع العنقودي",
+    "pt-PT": "Agrupamento por clusters",
+    "ru-RU": "Кластерная группировка",
+    "ja-JP": "クラスターグループ化",
     "de-DE": "Cluster-Gruppierung",
-    "fr-FR": "Regroupement de clusters",
+    "fr-FR": "Regroupement par clusters",
     "ko-KR": "클러스터 그룹화",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(2952-2960)",
       "src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(22310-22318)"
     ],
-    "$id": 40109
+    "$id": 40109,
+    "$reviewed": {
+      "ar-EG": "a967b902",
+      "de-DE": "830de548",
+      "en-US": "79bda8df",
+      "es-ES": "d7986027",
+      "fr-FR": "f20dee16",
+      "ja-JP": "a80f787a",
+      "ko-KR": "93dc60fe",
+      "pt-PT": "3a92fc25",
+      "ru-RU": "20fde43c"
+    }
   },
   "列表吸顶分组": {
-    "en-US": "List ceiling grouping",
-    "es-ES": "Lista de agrupación de techo",
-    "ar-EG": "قائمة تجميع السقف",
-    "pt-PT": "Listar agrupamento de teto",
-    "ru-RU": "Список группировок потолков",
-    "ja-JP": "リスト天井グループ化",
-    "de-DE": "Deckengruppierung auflisten",
-    "fr-FR": "Regroupement de plafonds de liste",
-    "ko-KR": "목록 천장 그룹화",
+    "en-US": "Sticky group headers",
+    "es-ES": "Encabezados de grupo fijos",
+    "ar-EG": "رؤوس المجموعات المثبتة",
+    "pt-PT": "Cabeçalhos de grupo fixos",
+    "ru-RU": "Закреплённые заголовки групп",
+    "ja-JP": "固定グループヘッダー",
+    "de-DE": "Fixierte Gruppenköpfe",
+    "fr-FR": "En-têtes de groupe épinglés",
+    "ko-KR": "고정 그룹 헤더",
     "$files": [
       "src/renderer/components/common/FileGroupByButton.tsx(3339-3349)",
       "src/renderer/components/common/FileGroupByButton.tsx(4627-4637)"
     ],
-    "$id": 40110
+    "$id": 40110,
+    "$reviewed": {
+      "ar-EG": "dbba91d8",
+      "de-DE": "02e7bacb",
+      "en-US": "1f794509",
+      "es-ES": "d8f07333",
+      "fr-FR": "befe7c55",
+      "ja-JP": "895082ff",
+      "ko-KR": "583b7730",
+      "pt-PT": "a0495ff5",
+      "ru-RU": "7a417c1f"
+    }
   },
   "分组": {
     "en-US": "Group",
@@ -1775,7 +1822,18 @@
       "src/renderer/components/common/FileGroupByButton.tsx(3870-3876)",
       "src/renderer/components/common/FileGroupByButton.tsx(3905-3911)"
     ],
-    "$id": 40111
+    "$id": 40111,
+    "$reviewed": {
+      "ar-EG": "2b9d0957",
+      "de-DE": "f4e8075c",
+      "en-US": "171a0606",
+      "es-ES": "dd18fd86",
+      "fr-FR": "1026d22e",
+      "ja-JP": "7769eea4",
+      "ko-KR": "32280569",
+      "pt-PT": "dd18fd86",
+      "ru-RU": "ae8ad7b5"
+    }
   },
   "...": {
     "en-US": "...",
@@ -1791,7 +1849,18 @@
       "src/renderer/components/common/Footer.tsx(38982-38989)",
       "src/renderer/components/common/footer-display-helpers.ts(464-471)"
     ],
-    "$id": 32269
+    "$id": 32269,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -3230,17 +3299,28 @@
     }
   },
   "未安装生成式引擎：安装后才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "The generative engine is not installed: Only after installation can you get more natural and complete intelligent file names and text and image descriptions.",
-    "es-ES": "El motor generativo no está instalado: solo después de la instalación podrá obtener nombres de archivos inteligentes y descripciones de texto e imágenes más naturales y completos.",
-    "ar-EG": "لم يتم تثبيت المحرك التوليدي: فقط بعد التثبيت يمكنك الحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية.",
-    "pt-PT": "O mecanismo generativo não está instalado: Somente após a instalação você poderá obter nomes de arquivos inteligentes e descrições de texto e imagens mais naturais e completos.",
-    "ru-RU": "Генеративный движок не установлен: только после установки вы сможете получить более естественные и полные интеллектуальные имена файлов, а также текстовые и графические описания.",
-    "ja-JP": "生成エンジンがインストールされていません。インストール後にのみ、より自然で完全なインテリジェントなファイル名とテキストと画像の説明を取得できます。",
-    "de-DE": "Die generative Engine ist nicht installiert: Erst nach der Installation erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
-    "fr-FR": "Le moteur génératif n'est pas installé : ce n'est qu'après l'installation que vous pourrez obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets.",
-    "ko-KR": "생성 엔진이 설치되어 있지 않습니다. 설치 후에만 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Generative engine not installed: install it for more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Motor generativo no instalado: instálalo para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "المحرك التوليدي غير مثبت: قم بتثبيته للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Motor generativo não instalado: instale-o para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Генеративный движок не установлен: установите его, чтобы получать более естественные и полные умные имена файлов, а также описания текстов и изображений.",
+    "ja-JP": "生成エンジンが未インストールです：インストールすると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Generative Engine nicht installiert: Nach der Installation erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
+    "fr-FR": "Moteur génératif non installé : installez-le pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "생성형 엔진이 설치되지 않았습니다. 설치해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(42387-42427)"],
-    "$id": 39741
+    "$id": 39741,
+    "$reviewed": {
+      "ar-EG": "461227b7",
+      "de-DE": "394bd753",
+      "en-US": "9f5b3b33",
+      "es-ES": "0f23b774",
+      "fr-FR": "e19a24d5",
+      "ja-JP": "3dbca9d4",
+      "ko-KR": "732ca047",
+      "pt-PT": "40cc1bc7",
+      "ru-RU": "02f63d62"
+    }
   },
   "立即安装": {
     "en-US": "Install now",
@@ -3267,17 +3347,28 @@
     }
   },
   "安装生成式引擎后才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "Only after installing the generative engine can you get more natural and complete intelligent file names and text and image descriptions.",
-    "es-ES": "Solo después de instalar el motor generativo podrá obtener nombres de archivos inteligentes y descripciones de texto e imágenes más naturales y completos.",
-    "ar-EG": "فقط بعد تثبيت المحرك التوليدي، يمكنك الحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية أكثر.",
-    "pt-PT": "Somente depois de instalar o mecanismo generativo você poderá obter nomes de arquivos inteligentes e descrições de texto e imagens mais naturais e completos.",
-    "ru-RU": "Только после установки генеративного движка вы сможете получить более естественные и полные интеллектуальные имена файлов, а также текстовые и графические описания.",
-    "ja-JP": "生成エンジンをインストールした後でのみ、より自然で完全なインテリジェントなファイル名とテキストと画像の説明を取得できます。",
-    "de-DE": "Erst nach der Installation der generativen Engine erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
-    "fr-FR": "Ce n'est qu'après avoir installé le moteur génératif que vous pourrez obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets.",
-    "ko-KR": "생성 엔진을 설치한 후에만 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Install the generative engine to get more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Instala el motor generativo para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "قم بتثبيت المحرك التوليدي للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Instale o motor generativo para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Установите генеративный движок, чтобы получать более естественные и полные умные имена файлов, а также описания текстов и изображений.",
+    "ja-JP": "生成エンジンをインストールすると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Installieren Sie die generative Engine, um natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen zu erhalten.",
+    "fr-FR": "Installez le moteur génératif pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "생성형 엔진을 설치해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(42487-42523)"],
-    "$id": 39742
+    "$id": 39742,
+    "$reviewed": {
+      "ar-EG": "2a8921f4",
+      "de-DE": "ffb04157",
+      "en-US": "fc6133ec",
+      "es-ES": "abb73150",
+      "fr-FR": "3c70941a",
+      "ja-JP": "2b1cbe6b",
+      "ko-KR": "8fafae6f",
+      "pt-PT": "c3b9c7e3",
+      "ru-RU": "50260202"
+    }
   },
   "收起提示，24 小时内不再提醒当前状态": {
     "en-US": "Hide the reminder and no longer remind you of the current status within 24 hours",
@@ -3308,17 +3399,28 @@
     }
   },
   "生成式引擎待配置：配置后才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "The generative engine needs to be configured: after configuration, more natural and complete intelligent file names, text and image descriptions can be obtained",
-    "es-ES": "Es necesario configurar el motor generativo: después de la configuración, se pueden obtener nombres de archivos inteligentes, descripciones de texto e imágenes más naturales y completos.",
-    "ar-EG": "يحتاج المحرك التوليدي إلى التهيئة: بعد التهيئة، يمكن الحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية أكثر",
-    "pt-PT": "O mecanismo generativo precisa ser configurado: após a configuração, nomes de arquivos inteligentes mais naturais e completos, descrições de texto e imagens podem ser obtidos",
-    "ru-RU": "Генеративный движок необходимо настроить: после настройки можно получить более естественные и полные интеллектуальные имена файлов, текстовые и графические описания.",
-    "ja-JP": "生成エンジンを構成する必要があります。構成後は、より自然で完全なインテリジェントなファイル名、テキスト、および画像の説明を取得できます。",
-    "de-DE": "Die generative Engine muss konfiguriert werden: Nach der Konfiguration können natürlichere und vollständigere intelligente Dateinamen, Text- und Bildbeschreibungen erhalten werden",
-    "fr-FR": "Le moteur génératif doit être configuré : après la configuration, des noms de fichiers intelligents, des descriptions de texte et d'image plus naturels et plus complets peuvent être obtenus",
-    "ko-KR": "생성 엔진을 구성해야 합니다. 구성 후에는 보다 자연스럽고 완전한 지능형 파일 이름, 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Generative engine needs configuration: configure it for more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Motor generativo sin configurar: configúralo para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "المحرك التوليدي بحاجة إلى تهيئة: قم بتهيئته للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Motor generativo por configurar: configure-o para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Генеративный движок требует настройки: настройте его, чтобы получать более естественные и полные умные имена файлов, а также описания текстов и изображений.",
+    "ja-JP": "生成エンジンが未設定です：設定すると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Generative Engine muss konfiguriert werden: Nach der Konfiguration erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
+    "fr-FR": "Moteur génératif à configurer : configurez-le pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "생성형 엔진 설정이 필요합니다. 설정해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(43049-43089)"],
-    "$id": 39743
+    "$id": 39743,
+    "$reviewed": {
+      "ar-EG": "efdb08ab",
+      "de-DE": "e30ff7bb",
+      "en-US": "db467f2f",
+      "es-ES": "63f42eaf",
+      "fr-FR": "91290fda",
+      "ja-JP": "d6727923",
+      "ko-KR": "c391c5da",
+      "pt-PT": "879dfc5a",
+      "ru-RU": "f2c64815"
+    }
   },
   "立即启用": {
     "en-US": "Enable now",
@@ -3348,43 +3450,76 @@
     }
   },
   "可选增强功能：配置后才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "Optional enhancements: After configuration, more natural and complete intelligent file names and text and image descriptions can be obtained",
-    "es-ES": "Mejoras opcionales: después de la configuración, se pueden obtener nombres de archivos inteligentes y descripciones de texto e imágenes más naturales y completos.",
-    "ar-EG": "تحسينات اختيارية: بعد التكوين، يمكن الحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية أكثر",
-    "pt-PT": "Aprimoramentos opcionais: Após a configuração, nomes de arquivos inteligentes mais naturais e completos e descrições de texto e imagem podem ser obtidos",
-    "ru-RU": "Дополнительные улучшения: после настройки можно получить более естественные и полные интеллектуальные имена файлов, а также текстовые и графические описания.",
-    "ja-JP": "オプションの機能拡張: 構成後、より自然で完全なインテリジェントなファイル名、テキストおよび画像の説明を取得できます。",
-    "de-DE": "Optionale Verbesserungen: Nach der Konfiguration können natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen erhalten werden",
-    "fr-FR": "Améliorations facultatives : après la configuration, des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets peuvent être obtenus",
-    "ko-KR": "선택적 개선 사항: 구성 후 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Optional enhancement: configure it for more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Mejora opcional: configúrala para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "تحسين اختياري: قم بالتهيئة للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Melhoria opcional: configure para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Дополнительное улучшение: настройте для получения более естественных и полных умных имён файлов, а также описаний текстов и изображений.",
+    "ja-JP": "オプション機能：設定すると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Optionale Erweiterung: Nach der Konfiguration erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
+    "fr-FR": "Amélioration facultative : configurez-la pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "선택적 향상 기능: 설정해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(43149-43187)"],
-    "$id": 39744
+    "$id": 39744,
+    "$reviewed": {
+      "ar-EG": "6811534f",
+      "de-DE": "9243ccc8",
+      "en-US": "eddab99f",
+      "es-ES": "f3baf35d",
+      "fr-FR": "ef598954",
+      "ja-JP": "25a95b81",
+      "ko-KR": "e7c01489",
+      "pt-PT": "7e19cedd",
+      "ru-RU": "4c347509"
+    }
   },
   "生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "The generative engine is not started: the built-in basic engine is currently used. Enable the generative engine to obtain more natural and complete intelligent file names, text and image descriptions.",
-    "es-ES": "El motor generativo no se pone en marcha: actualmente se utiliza el motor básico incorporado. Habilite el motor generativo para obtener nombres de archivos, textos e imágenes inteligentes más naturales y completos.",
-    "ar-EG": "لم يتم تشغيل المحرك التوليدي: المحرك الأساسي المدمج قيد الاستخدام حاليًا. تمكين المحرك التوليدي من الحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية أكثر.",
-    "pt-PT": "O motor generativo não é iniciado: o motor básico integrado é usado atualmente. Habilite o mecanismo generativo para obter nomes de arquivos, textos e descrições de imagens mais naturais e completos e inteligentes.",
-    "ru-RU": "Генеративный двигатель не запущен: в данный момент используется встроенный базовый двигатель. Включите генеративный механизм, чтобы получить более естественные и полные интеллектуальные имена файлов, текстовые описания и описания изображений.",
-    "ja-JP": "生成エンジンは開始されていません。現在、組み込みの基本エンジンが使用されています。生成エンジンを有効にして、より自然で完全なインテリジェントなファイル名、テキスト、画像の説明を取得します。",
-    "de-DE": "Die generative Engine ist nicht gestartet: Die eingebaute Basis-Engine wird derzeit verwendet. Aktivieren Sie die generative Engine, um natürlichere und vollständigere intelligente Dateinamen, Text- und Bildbeschreibungen zu erhalten.",
-    "fr-FR": "Le moteur génératif n'est pas démarré : le moteur de base intégré est actuellement utilisé. Activez le moteur génératif pour obtenir des noms de fichiers, des descriptions de texte et d’images plus naturels et plus complets.",
-    "ko-KR": "생성 엔진이 시작되지 않았습니다. 현재 내장된 기본 엔진이 사용됩니다. 생성 엔진을 활성화하면 보다 자연스럽고 완전한 지능형 파일 이름, 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Generative engine not running: currently using the built-in basic engine. Enable the generative engine for more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Motor generativo detenido: actualmente se usa el motor básico integrado. Activa el motor generativo para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "المحرك التوليدي غير قيد التشغيل: يُستخدم حاليًا المحرك الأساسي المدمج. قم بتفعيل المحرك التوليدي للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Motor generativo não iniciado: a utilizar o motor básico integrado. Ative o motor generativo para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Генеративный движок не запущен: сейчас используется встроенный базовый движок. Включите генеративный движок, чтобы получать более естественные и полные умные имена файлов, а также описания текстов и изображений.",
+    "ja-JP": "生成エンジンが起動していません：現在は内蔵の基本エンジンを使用しています。生成エンジンを有効にすると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Generative Engine nicht gestartet: Derzeit wird die integrierte Basis-Engine verwendet. Aktivieren Sie die generative Engine für natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
+    "fr-FR": "Moteur génératif non démarré : le moteur de base intégré est actuellement utilisé. Activez le moteur génératif pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "생성형 엔진이 시작되지 않았습니다. 현재 내장 기본 엔진을 사용 중이며, 생성형 엔진을 활성화해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(43708-43776)"],
-    "$id": 39745
+    "$id": 39745,
+    "$reviewed": {
+      "ar-EG": "7cfe2851",
+      "de-DE": "29f58047",
+      "en-US": "e1c8683b",
+      "es-ES": "0cdb422c",
+      "fr-FR": "ada71a3e",
+      "ja-JP": "ea1165a7",
+      "ko-KR": "a1479fdc",
+      "pt-PT": "035793b6",
+      "ru-RU": "4f7f1647"
+    }
   },
   "可选项：启用后才能获得更自然且完整的智能文件名和文本、图片描述": {
-    "en-US": "Optional: Enable to get more natural and complete intelligent file names and text and image descriptions",
-    "es-ES": "Opcional: Habilite para obtener nombres de archivos inteligentes y descripciones de texto e imágenes más naturales y completos.",
-    "ar-EG": "اختياري: قم بالتمكين للحصول على أسماء ملفات ذكية وطبيعية وكاملة وأوصاف نصية وصورية",
-    "pt-PT": "Opcional: Ative para obter nomes de arquivos inteligentes mais naturais e completos e descrições de texto e imagem",
-    "ru-RU": "Необязательно: включите, чтобы получить более естественные и полные интеллектуальные имена файлов, а также текстовые и графические описания.",
-    "ja-JP": "オプション: より自然で完全なインテリジェントなファイル名とテキストと画像の説明を取得できるようにします。",
-    "de-DE": "Optional: Aktivieren Sie diese Option, um natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen zu erhalten",
-    "fr-FR": "Facultatif : Activez l'obtention de noms de fichiers intelligents et de descriptions de texte et d'images plus naturels et plus complets.",
-    "ko-KR": "선택 사항: 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
+    "en-US": "Optional: enable for more natural, complete smart file names and text/image descriptions.",
+    "es-ES": "Opcional: actívalo para obtener nombres de archivo inteligentes y descripciones de texto e imagen más naturales y completos.",
+    "ar-EG": "اختياري: قم بالتفعيل للحصول على أسماء ملفات ذكية وأوصاف نصوص وصور أكثر طبيعية واكتمالاً.",
+    "pt-PT": "Opcional: ative para obter nomes de ficheiros inteligentes e descrições de texto e imagens mais naturais e completos.",
+    "ru-RU": "Необязательно: включите, чтобы получать более естественные и полные умные имена файлов, а также описания текстов и изображений.",
+    "ja-JP": "オプション：有効にすると、より自然で完全なスマートファイル名やテキスト・画像の説明が生成されます。",
+    "de-DE": "Optional: Aktivieren Sie diese Option für natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
+    "fr-FR": "Facultatif : activez cette option pour obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et complets.",
+    "ko-KR": "선택 사항: 활성화해야 더 자연스럽고 완전한 스마트 파일 이름과 텍스트·이미지 설명을 얻을 수 있습니다.",
     "$files": ["src/renderer/components/common/Footer.tsx(43847-43882)"],
-    "$id": 39746
+    "$id": 39746,
+    "$reviewed": {
+      "ar-EG": "d0f17daa",
+      "de-DE": "76059ee7",
+      "en-US": "2cbe0a0a",
+      "es-ES": "91a882d0",
+      "fr-FR": "979b74b3",
+      "ja-JP": "a140003d",
+      "ko-KR": "74a1583c",
+      "pt-PT": "2a4a382d",
+      "ru-RU": "efcd1d9f"
+    }
   },
   "检索式引擎": {
     "en-US": "Search engine",
@@ -3464,7 +3599,7 @@
     "ar-EG": "نبذة عن «Firefly»",
     "pt-PT": "Sobre a Firefly",
     "ru-RU": "О «Светлячковом ядре»",
-    "ja-JP": "ファイアコアについて",
+    "ja-JP": "Firecores について",
     "de-DE": "Über Firefly",
     "fr-FR": "À propos de Firefly",
     "ko-KR": "‘잉허’에 대하여",
@@ -3476,6 +3611,7 @@
       "en-US": "019a6966",
       "es-ES": "27f9a394",
       "fr-FR": "6e765ad7",
+      "ja-JP": "e1447f1c",
       "ko-KR": "4c487353",
       "pt-PT": "ebb5b2d7",
       "ru-RU": "1bcffbb7"
@@ -3671,6 +3807,7 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
+      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -4043,48 +4180,81 @@
     }
   },
   "长视频补全": {
-    "en-US": "Long video completion",
-    "es-ES": "Finalización de vídeo largo",
-    "ar-EG": "استكمال الفيديو الطويل",
-    "pt-PT": "Conclusão de vídeo longo",
-    "ru-RU": "Завершение длинного видео",
-    "ja-JP": "長いビデオの完成",
-    "de-DE": "Lange Videovervollständigung",
-    "fr-FR": "Fin de la longue vidéo",
-    "ko-KR": "긴 동영상 완성",
+    "en-US": "Long video backfill",
+    "es-ES": "Completado de vídeo largo",
+    "ar-EG": "استكمال تحليل الفيديو الطويل",
+    "pt-PT": "Conclusão de análise de vídeo longo",
+    "ru-RU": "Дополнение анализа длинного видео",
+    "ja-JP": "長尺動画の補完分析",
+    "de-DE": "Langvideo-Nachanalyse",
+    "fr-FR": "Complément d'analyse de vidéo longue",
+    "ko-KR": "긴 동영상 보완 분석",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6615-6624)"],
-    "$id": 40112
+    "$id": 40112,
+    "$reviewed": {
+      "ar-EG": "656ec14f",
+      "de-DE": "9ea3ae3e",
+      "en-US": "ca59ad7e",
+      "es-ES": "3c8050a7",
+      "fr-FR": "7d623d9c",
+      "ja-JP": "b2ff8b64",
+      "ko-KR": "07917b0d",
+      "pt-PT": "f5556991",
+      "ru-RU": "c4caf34f"
+    }
   },
   "{count} 部": {
-    "en-US": "{count} department",
-    "es-ES": "{count} departamento",
-    "ar-EG": "{count} قسم",
-    "pt-PT": "{count} departamento",
-    "ru-RU": "{count} отделение",
-    "ja-JP": "{count} 部門",
-    "de-DE": "{count} Abteilung",
-    "fr-FR": "{count} département",
-    "ko-KR": "{count} 부서",
+    "en-US": "{count} videos",
+    "es-ES": "{count} vídeos",
+    "ar-EG": "{count} فيديو",
+    "pt-PT": "{count} vídeos",
+    "ru-RU": "{count} видео",
+    "ja-JP": "{count} 本",
+    "de-DE": "{count} Videos",
+    "fr-FR": "{count} vidéos",
+    "ko-KR": "{count}개",
     "$files": [
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(6642-6655)",
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(7289-7302)",
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(8879-8892)",
       "src/renderer/components/common/FooterPendingBackfillTicker.tsx(9009-9022)"
     ],
-    "$id": 40113
+    "$id": 40113,
+    "$reviewed": {
+      "ar-EG": "01d05473",
+      "de-DE": "60fa3570",
+      "en-US": "41fdf6a6",
+      "es-ES": "df35fd33",
+      "fr-FR": "8b72350d",
+      "ja-JP": "df2f085b",
+      "ko-KR": "a320fd80",
+      "pt-PT": "df35fd33",
+      "ru-RU": "1d729168"
+    }
   },
   "其它待补": {
-    "en-US": "Others to be filled",
-    "es-ES": "Otros por llenar",
-    "ar-EG": "أخرى ليتم ملؤها",
-    "pt-PT": "Outros a serem preenchidos",
-    "ru-RU": "Другие, которые необходимо заполнить",
-    "ja-JP": "その他記入予定",
-    "de-DE": "Andere müssen besetzt werden",
-    "fr-FR": "D'autres à combler",
-    "ko-KR": "그 외 채워야 할 것",
+    "en-US": "Others pending backfill",
+    "es-ES": "Otros pendientes",
+    "ar-EG": "ملفات أخرى بانتظار الاستكمال",
+    "pt-PT": "Outros por concluir",
+    "ru-RU": "Другие на дополнение",
+    "ja-JP": "その他の補完待ち",
+    "de-DE": "Weitere ausstehend",
+    "fr-FR": "Autres en attente",
+    "ko-KR": "기타 보완 대기",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(6939-6947)"],
-    "$id": 40114
+    "$id": 40114,
+    "$reviewed": {
+      "ar-EG": "9f5382b6",
+      "de-DE": "f94ba8a7",
+      "en-US": "3f64262c",
+      "es-ES": "f2a67100",
+      "fr-FR": "ebae7ec6",
+      "ja-JP": "59b81199",
+      "ko-KR": "76318778",
+      "pt-PT": "84776238",
+      "ru-RU": "2df8dadc"
+    }
   },
   "{count} 个": {
     "en-US": "{count} pcs",
@@ -4092,7 +4262,7 @@
     "ar-EG": "{count} جهاز كمبيوتر شخصى",
     "pt-PT": "{count} pcs",
     "ru-RU": "{count} этот",
-    "ja-JP": "{count}個人",
+    "ja-JP": "{count} 件",
     "de-DE": "{count} PC",
     "fr-FR": "{count} pièces",
     "ko-KR": "{count}개",
@@ -4107,62 +4277,107 @@
       "en-US": "c804aecd",
       "es-ES": "3812c2dc",
       "fr-FR": "821701b2",
+      "ja-JP": "bac756f2",
       "ko-KR": "a320fd80",
       "pt-PT": "c804aecd",
       "ru-RU": "5f9ca956"
     }
   },
   "影音增强": {
-    "en-US": "Audio and video enhancement",
+    "en-US": "Audio & video enhancement",
     "es-ES": "Mejora de audio y vídeo",
     "ar-EG": "تحسين الصوت والفيديو",
-    "pt-PT": "Aprimoramento de áudio e vídeo",
-    "ru-RU": "Улучшение звука и видео",
-    "ja-JP": "オーディオとビデオの強化",
+    "pt-PT": "Melhoria de áudio e vídeo",
+    "ru-RU": "Улучшение аудио и видео",
+    "ja-JP": "音声・動画の強化",
     "de-DE": "Audio- und Videoverbesserung",
     "fr-FR": "Amélioration audio et vidéo",
     "ko-KR": "오디오 및 비디오 향상",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(7263-7271)"],
-    "$id": 40116
+    "$id": 40116,
+    "$reviewed": {
+      "ar-EG": "14f5a0a4",
+      "de-DE": "9abd58e1",
+      "en-US": "14114a46",
+      "es-ES": "0801f578",
+      "fr-FR": "d980753b",
+      "ja-JP": "9e6c7dfc",
+      "ko-KR": "db0b0ef6",
+      "pt-PT": "663f597b",
+      "ru-RU": "f1d847ca"
+    }
   },
   "点击打开待补分析文件": {
-    "en-US": "Click to open the pending analysis file",
-    "es-ES": "Haga clic para abrir el archivo de análisis pendiente",
-    "ar-EG": "انقر لفتح ملف التحليل المعلق",
-    "pt-PT": "Clique para abrir o arquivo de análise pendente",
-    "ru-RU": "Нажмите, чтобы открыть файл ожидающего анализа",
-    "ja-JP": "クリックして保留中の分析ファイルを開きます",
-    "de-DE": "Klicken Sie hier, um die ausstehende Analysedatei zu öffnen",
-    "fr-FR": "Cliquez pour ouvrir le fichier d'analyse en attente",
-    "ko-KR": "보류 중인 분석 파일을 열려면 클릭하세요.",
+    "en-US": "Click to open file pending analysis",
+    "es-ES": "Haz clic para abrir el archivo pendiente de análisis",
+    "ar-EG": "انقر لفتح الملف بانتظار استكمال التحليل",
+    "pt-PT": "Clique para abrir o ficheiro com análise pendente",
+    "ru-RU": "Нажмите, чтобы открыть файл, ожидающий дополнения анализа",
+    "ja-JP": "クリックして補完待ちの分析ファイルを開く",
+    "de-DE": "Klicken Sie, um die Datei mit ausstehender Analyse zu öffnen",
+    "fr-FR": "Cliquez pour ouvrir le fichier en attente d'analyse",
+    "ko-KR": "클릭하여 보완 분석 대기 파일 열기",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8532-8546)"],
-    "$id": 40117
+    "$id": 40117,
+    "$reviewed": {
+      "ar-EG": "8ec74f32",
+      "de-DE": "9523027c",
+      "en-US": "f4aa18d2",
+      "es-ES": "834f9b5d",
+      "fr-FR": "4aad9d23",
+      "ja-JP": "748fb67f",
+      "ko-KR": "c3ad2bbd",
+      "pt-PT": "6cea69c6",
+      "ru-RU": "2fc423f4"
+    }
   },
   "待补文件": {
-    "en-US": "Documents to be supplemented",
-    "es-ES": "Documentos a complementar",
-    "ar-EG": "المستندات المطلوب استكمالها",
-    "pt-PT": "Documentos a serem complementados",
-    "ru-RU": "Документы, подлежащие дополнению",
-    "ja-JP": "補足する書類",
-    "de-DE": "Zu ergänzende Dokumente",
-    "fr-FR": "Documents à compléter",
-    "ko-KR": "보완서류",
+    "en-US": "Files pending backfill",
+    "es-ES": "Archivos pendientes",
+    "ar-EG": "ملفات بانتظار الاستكمال",
+    "pt-PT": "Ficheiros por concluir",
+    "ru-RU": "Файлы на дополнение",
+    "ja-JP": "補完待ちファイル",
+    "de-DE": "Ausstehende Dateien",
+    "fr-FR": "Fichiers à compléter",
+    "ko-KR": "보완 대기 파일",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8665-8673)"],
-    "$id": 40118
+    "$id": 40118,
+    "$reviewed": {
+      "ar-EG": "7ebdf165",
+      "de-DE": "227ae065",
+      "en-US": "4bcc6203",
+      "es-ES": "bbd3044f",
+      "fr-FR": "a37920b8",
+      "ja-JP": "505b5792",
+      "ko-KR": "ef80f54f",
+      "pt-PT": "fd2fa02a",
+      "ru-RU": "556f818b"
+    }
   },
   "待补分析文件：{name}": {
-    "en-US": "Analysis files to be supplemented: {name}",
-    "es-ES": "Archivos de análisis que se complementarán: {name}",
-    "ar-EG": "ملفات التحليل المراد استكمالها: {name}",
-    "pt-PT": "Arquivos de análise a serem complementados: {name}",
-    "ru-RU": "Файлы анализа подлежат дополнению: {name}",
-    "ja-JP": "補足する分析ファイル: {name}",
-    "de-DE": "Zu ergänzende Analysedateien: {name}",
-    "fr-FR": "Dossiers d'analyse à compléter : {name}",
-    "ko-KR": "보완할 분석 파일: {name}",
+    "en-US": "File pending analysis: {name}",
+    "es-ES": "Archivo pendiente de análisis: {name}",
+    "ar-EG": "ملف بانتظار استكمال التحليل: {name}",
+    "pt-PT": "Ficheiro com análise pendente: {name}",
+    "ru-RU": "Файл на дополнение анализа: {name}",
+    "ja-JP": "補完待ちの分析ファイル：{name}",
+    "de-DE": "Datei mit ausstehender Analyse: {name}",
+    "fr-FR": "Fichier en attente d'analyse : {name}",
+    "ko-KR": "보완 분석 대기 파일: {name}",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(8803-8820)"],
-    "$id": 40119
+    "$id": 40119,
+    "$reviewed": {
+      "ar-EG": "bb00cd15",
+      "de-DE": "9e4ccd82",
+      "en-US": "0b68a1be",
+      "es-ES": "43a68c77",
+      "fr-FR": "b522fe84",
+      "ja-JP": "af259f03",
+      "ko-KR": "a6cf7d21",
+      "pt-PT": "22729e78",
+      "ru-RU": "ef544cc8"
+    }
   },
   "长视频分段补全": {
     "en-US": "Long video segment completion",
@@ -4170,7 +4385,7 @@
     "ar-EG": "إكمال مقطع الفيديو الطويل",
     "pt-PT": "Conclusão de segmento de vídeo longo",
     "ru-RU": "Завершение длинного видеосегмента",
-    "ja-JP": "長いビデオセグメントの完了",
+    "ja-JP": "長尺動画の分割補完分析",
     "de-DE": "Fertigstellung eines langen Videosegments",
     "fr-FR": "Achèvement d'un long segment vidéo",
     "ko-KR": "긴 비디오 세그먼트 완성",
@@ -4182,6 +4397,7 @@
       "en-US": "7f0f4e8c",
       "es-ES": "1534ea9e",
       "fr-FR": "d159f2ae",
+      "ja-JP": "408eaab2",
       "ko-KR": "6d212aa7",
       "pt-PT": "182a6820",
       "ru-RU": "5b861c6d"
@@ -4193,7 +4409,7 @@
     "ar-EG": "وثائق أخرى يتعين استكمالها",
     "pt-PT": "Outros documentos a preencher",
     "ru-RU": "Другие документы, которые необходимо заполнить",
-    "ja-JP": "その他の必要書類",
+    "ja-JP": "その他の補完待ちファイル",
     "de-DE": "Andere auszufüllende Dokumente",
     "fr-FR": "Autres documents à compléter",
     "ko-KR": "기타 완료해야 할 서류",
@@ -4205,6 +4421,7 @@
       "en-US": "886bc9a5",
       "es-ES": "8139afae",
       "fr-FR": "53f44319",
+      "ja-JP": "1c4a6615",
       "ko-KR": "f936fd4e",
       "pt-PT": "b54944c8",
       "ru-RU": "cbc59b82"
@@ -4216,7 +4433,7 @@
     "ar-EG": "تحسين عمق الصوت والفيديو",
     "pt-PT": "Aprimoramento de profundidade de áudio e vídeo",
     "ru-RU": "Улучшение глубины звука и видео",
-    "ja-JP": "オーディオとビデオの奥行きの強化",
+    "ja-JP": "音声・動画のディープ強化",
     "de-DE": "Verbesserung der Audio- und Videotiefe",
     "fr-FR": "Amélioration de la profondeur audio et vidéo",
     "ko-KR": "오디오 및 비디오 깊이 향상",
@@ -4228,23 +4445,35 @@
       "en-US": "c970ff73",
       "es-ES": "ea47fb22",
       "fr-FR": "63b6da22",
+      "ja-JP": "1240aba7",
       "ko-KR": "cd1af48e",
       "pt-PT": "2a3ab0d0",
       "ru-RU": "ecfbdcf0"
     }
   },
   "点击直达待补分析文件": {
-    "en-US": "Click to go directly to the analysis file to be supplemented",
-    "es-ES": "Haga clic para ir directamente al archivo de análisis que se complementará.",
-    "ar-EG": "انقر للانتقال مباشرة إلى ملف التحليل المراد استكماله",
-    "pt-PT": "Clique para ir diretamente ao arquivo de análise a ser complementado",
-    "ru-RU": "Нажмите, чтобы перейти непосредственно к файлу анализа, который необходимо дополнить.",
-    "ja-JP": "クリックすると、補足する分析ファイルに直接移動します",
-    "de-DE": "Klicken Sie hier, um direkt zur zu ergänzenden Analysedatei zu gelangen",
-    "fr-FR": "Cliquez pour accéder directement au fichier d'analyse à compléter",
-    "ko-KR": "클릭 시 보완할 분석 파일로 바로 이동",
+    "en-US": "Click to jump to file pending analysis",
+    "es-ES": "Haz clic para ir al archivo pendiente de análisis",
+    "ar-EG": "انقر للانتقال مباشرة إلى الملف بانتظار استكمال التحليل",
+    "pt-PT": "Clique para aceder diretamente ao ficheiro com análise pendente",
+    "ru-RU": "Нажмите, чтобы перейти к файлу, ожидающему дополнения анализа",
+    "ja-JP": "クリックして補完待ちの分析ファイルへ移動",
+    "de-DE": "Klicken Sie, um direkt zur Datei mit ausstehender Analyse zu gelangen",
+    "fr-FR": "Cliquez pour accéder directement au fichier en attente d'analyse",
+    "ko-KR": "클릭하여 보완 분석 대기 파일로 바로 이동",
     "$files": ["src/renderer/components/common/FooterPendingBackfillTicker.tsx(9060-9074)"],
-    "$id": 40123
+    "$id": 40123,
+    "$reviewed": {
+      "ar-EG": "acbf8875",
+      "de-DE": "4f977406",
+      "en-US": "b81c5212",
+      "es-ES": "01ebe5aa",
+      "fr-FR": "b8cf91f1",
+      "ja-JP": "83ce0a9b",
+      "ko-KR": "e88bb6ee",
+      "pt-PT": "3f364f6a",
+      "ru-RU": "c6252697"
+    }
   },
   "正在安装插件 {percent}%": {
     "en-US": "Installing plugin {percent}%",
@@ -4632,6 +4861,7 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -4830,20 +5060,31 @@
     }
   },
   "未找到安装包，请重新下载": {
-    "en-US": "Installation package not found, please download again",
-    "es-ES": "No se encontró el paquete de instalación, descárguelo nuevamente",
+    "en-US": "Installer package not found, please download again",
+    "es-ES": "No se encontró el paquete de instalación, vuelve a descargarlo",
     "ar-EG": "لم يتم العثور على حزمة التثبيت، يرجى التنزيل مرة أخرى",
-    "pt-PT": "Pacote de instalação não encontrado, faça download novamente",
-    "ru-RU": "Установочный пакет не найден, загрузите еще раз",
-    "ja-JP": "インストール パッケージが見つかりません。もう一度ダウンロードしてください",
+    "pt-PT": "Pacote de instalação não encontrado, transfira novamente",
+    "ru-RU": "Установочный пакет не найден, загрузите его снова",
+    "ja-JP": "インストールパッケージが見つかりません。再度ダウンロードしてください",
     "de-DE": "Installationspaket nicht gefunden, bitte erneut herunterladen",
-    "fr-FR": "Package d'installation introuvable, veuillez le télécharger à nouveau",
-    "ko-KR": "설치 패키지를 찾을 수 없습니다. 다시 다운로드하십시오.",
+    "fr-FR": "Paquet d'installation introuvable, veuillez le télécharger à nouveau",
+    "ko-KR": "설치 패키지를 찾을 수 없습니다. 다시 다운로드하세요.",
     "$files": [
       "src/renderer/components/common/FooterUpdateStatus.tsx(9466-9482)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(9725-9741)"
     ],
-    "$id": 40125
+    "$id": 40125,
+    "$reviewed": {
+      "ar-EG": "12211563",
+      "de-DE": "47d939fc",
+      "en-US": "202035cf",
+      "es-ES": "0d63ccb9",
+      "fr-FR": "0f31f241",
+      "ja-JP": "201286f5",
+      "ko-KR": "2db2db23",
+      "pt-PT": "d9c20c60",
+      "ru-RU": "464c84f1"
+    }
   },
   "新版本已就绪": {
     "en-US": "New version is ready",
@@ -4851,7 +5092,7 @@
     "ar-EG": "الإصدار الجديد جاهز",
     "pt-PT": "Nova versão disponível",
     "ru-RU": "Новая версия готова",
-    "ja-JP": "新しいバージョンが完成しました",
+    "ja-JP": "新しいバージョンの準備ができました",
     "de-DE": "Neue Version bereit",
     "fr-FR": "Nouvelle version prête",
     "ko-KR": "새 버전이 준비되었습니다",
@@ -4866,6 +5107,7 @@
       "en-US": "ba5df973",
       "es-ES": "78f000c1",
       "fr-FR": "df0bf016",
+      "ja-JP": "c89f5d3b",
       "ko-KR": "6e489d98",
       "pt-PT": "7862eb56",
       "ru-RU": "da04bb29"
@@ -4905,7 +5147,7 @@
     "ar-EG": "تم تنزيل Firefly AI Folder v{version} بنجاح، يمكنك إعادة التشغيل الآن للتحديث أو سيتم تطبيقه تلقائيًا عند الإقلاع التالي.",
     "pt-PT": "A Firefly AI Folder v{version} foi descarregada com sucesso; pode reiniciar agora para atualizar ou a aplicação será aplicada automaticamente na próxima arrancar.",
     "ru-RU": "Firefly AI Folder v{version} успешно загружен. Можно перезапустить для обновления сейчас или применить автоматически при следующем запуске.",
-    "ja-JP": "Firefly スマート フォルダ v{version} がダウンロードされており、すぐに再起動することも、次回起動時に自動的に適用することもできます。",
+    "ja-JP": "Firefly AI Folder v{version} のダウンロードが完了しました。今すぐ再起動して更新するか、次回起動時に自動適用できます。",
     "de-DE": "Firefly AI Folder v{version} wurde erfolgreich heruntergeladen. Sie können sofort neu starten, um das Update anzuwenden, oder es beim nächsten Start automatisch anwenden.",
     "fr-FR": "Le téléchargement de Firefly AI Folder v{version} est terminé. Vous pouvez redémarrer immédiatement pour mettre à jour ou appliquer automatiquement la mise à jour au prochain démarrage.",
     "ko-KR": "Firefly AI Folder v{version} 다운로드 완료. 즉시 재시작하여 업데이트하거나 다음 시작 시 자동 적용할 수 있습니다.",
@@ -4917,6 +5159,7 @@
       "en-US": "57a71062",
       "es-ES": "cb5ecd6a",
       "fr-FR": "1faff652",
+      "ja-JP": "91ed40c1",
       "ko-KR": "35a152b7",
       "pt-PT": "a5a0afb4",
       "ru-RU": "8b19809c"
@@ -4928,7 +5171,7 @@
     "ar-EG": "جارٍ استرداد أحدث إصدار v{version} لحزمة التحديث التفاضلي...",
     "pt-PT": "A obter a versão mais recente v{version} do pacote de atualização diferencial incremental...",
     "ru-RU": "Запрашиваем пакет инкрементного дифференциального обновления последней версии v{version}...",
-    "ja-JP": "最新バージョンの増分差分アップデート パッケージを取得しています...{version}",
+    "ja-JP": "最新バージョン v{version} の差分アップデートパッケージを取得しています...",
     "de-DE": "Erstelle nun das inkrementelle Delta-Updatepaket für die neueste Version v{version} für Sie...",
     "fr-FR": "Téléchargement du paquet de mise à jour différentielle incrémentielle v{version}...",
     "ko-KR": "최신 버전 v{version} 증분 차등 업데이트 패키지를 가져오는 중...",
@@ -4940,6 +5183,7 @@
       "en-US": "448e287d",
       "es-ES": "5da709c0",
       "fr-FR": "aa68460e",
+      "ja-JP": "17072a83",
       "ko-KR": "0f7868ea",
       "pt-PT": "6f760359",
       "ru-RU": "f6c72efc"
@@ -4959,7 +5203,18 @@
       "src/renderer/components/common/FooterUpdateStatus.tsx(13078-13086)",
       "src/renderer/components/common/FooterUpdateStatus.tsx(13574-13582)"
     ],
-    "$id": 40017
+    "$id": 40017,
+    "$reviewed": {
+      "ar-EG": "775e2479",
+      "de-DE": "7bc5e4fa",
+      "en-US": "19ea20c0",
+      "es-ES": "c073520d",
+      "fr-FR": "cbb70514",
+      "ja-JP": "089df16a",
+      "ko-KR": "85447556",
+      "pt-PT": "a330b5b5",
+      "ru-RU": "aee789be"
+    }
   },
   "下次启动生效": {
     "en-US": "Takes effect on next startup",
@@ -4979,6 +5234,7 @@
       "en-US": "b7cf7647",
       "es-ES": "70c1eab1",
       "fr-FR": "59dc139a",
+      "ja-JP": "9c5c6a97",
       "ko-KR": "3a822821",
       "pt-PT": "b3eddabc",
       "ru-RU": "5052544e"
@@ -4990,7 +5246,7 @@
     "ar-EG": "افتح حزمة التثبيت لإكمال التحديث",
     "pt-PT": "Abra o pacote de instalação para concluir a atualização",
     "ru-RU": "Откройте установочный пакет, чтобы завершить обновление",
-    "ja-JP": "インストールパッケージを開いてアップデートを完了します",
+    "ja-JP": "インストールパッケージを開いて更新を完了",
     "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
@@ -5002,6 +5258,7 @@
       "en-US": "5f89b665",
       "es-ES": "8fbd67e7",
       "fr-FR": "8806e5fc",
+      "ja-JP": "10428612",
       "ko-KR": "5b34ac39",
       "pt-PT": "373962f6",
       "ru-RU": "fed79b71"
@@ -5744,20 +6001,42 @@
     "fr-FR": "Regroupement de listes",
     "ko-KR": "목록 그룹화",
     "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21507-21515)"],
-    "$id": 40126
+    "$id": 40126,
+    "$reviewed": {
+      "ar-EG": "5e2431a8",
+      "de-DE": "739fd893",
+      "en-US": "7bf67bb5",
+      "es-ES": "87a34eb2",
+      "fr-FR": "a6c30536",
+      "ja-JP": "d8c8be3f",
+      "ko-KR": "1703eea1",
+      "pt-PT": "a4be4049",
+      "ru-RU": "66425a49"
+    }
   },
   "吸顶折叠": {
-    "en-US": "Ceiling folding",
-    "es-ES": "Techo plegable",
-    "ar-EG": "طي السقف",
-    "pt-PT": "Teto dobrável",
-    "ru-RU": "потолок складной",
-    "ja-JP": "天井折りたたみ",
-    "de-DE": "Deckenfaltung",
-    "fr-FR": "Pliage au plafond",
-    "ko-KR": "천장 접기",
+    "en-US": "Sticky header collapse",
+    "es-ES": "Plegado de encabezados fijos",
+    "ar-EG": "طي الرؤوس المثبتة",
+    "pt-PT": "Recolher cabeçalhos fixos",
+    "ru-RU": "Сворачивание закреплённых заголовков",
+    "ja-JP": "固定ヘッダーの折りたたみ",
+    "de-DE": "Fixierte Köpfe einklappen",
+    "fr-FR": "Repli des en-têtes épinglés",
+    "ko-KR": "고정 헤더 접기",
     "$files": ["src/renderer/components/common/MiniViewDisplaySettingsPopover.tsx(21666-21674)"],
-    "$id": 40127
+    "$id": 40127,
+    "$reviewed": {
+      "ar-EG": "b63c574c",
+      "de-DE": "11f9a930",
+      "en-US": "9c9cfed7",
+      "es-ES": "373e3885",
+      "fr-FR": "39d506fe",
+      "ja-JP": "2fc03e18",
+      "ko-KR": "0c9ff333",
+      "pt-PT": "1982fc37",
+      "ru-RU": "9f87e0f0"
+    }
   },
   "显示完整文件名": {
     "en-US": "Show Full Filename",
@@ -7293,17 +7572,28 @@
     }
   },
   "专业设计 / RAW / 纹理": {
-    "en-US": "Professional Design / RAW / Texture",
-    "es-ES": "Diseño Profesional / RAW / Textura",
-    "ar-EG": "تصميم احترافي / RAW / نسيج",
-    "pt-PT": "Design Profissional / RAW / Textura",
-    "ru-RU": "Профессиональный дизайн/RAW/текстура",
-    "ja-JP": "プロフェッショナルなデザイン / RAW / テクスチャ",
-    "de-DE": "Professionelles Design / RAW / Textur",
-    "fr-FR": "Conception professionnelle / RAW / Texture",
-    "ko-KR": "전문적인 디자인 / RAW / 텍스처",
+    "en-US": "Pro Design / RAW / Textures",
+    "es-ES": "Diseño profesional / RAW / Texturas",
+    "ar-EG": "تصميم احترافي / RAW / خامات",
+    "pt-PT": "Design Profissional / RAW / Texturas",
+    "ru-RU": "Профессиональный дизайн / RAW / Текстуры",
+    "ja-JP": "プロデザイン / RAW / テクスチャ",
+    "de-DE": "Profi-Design / RAW / Texturen",
+    "fr-FR": "Design pro / RAW / Textures",
+    "ko-KR": "전문 디자인 / RAW / 텍스처",
     "$files": ["src/renderer/components/common/SupportedFormats.tsx(1242-1261)"],
-    "$id": 39748
+    "$id": 39748,
+    "$reviewed": {
+      "ar-EG": "577cfe71",
+      "de-DE": "1b161226",
+      "en-US": "989e5184",
+      "es-ES": "6a45e7be",
+      "fr-FR": "e8b359ea",
+      "ja-JP": "11134b51",
+      "ko-KR": "8557cec2",
+      "pt-PT": "dac6597b",
+      "ru-RU": "5c1db44b"
+    }
   },
   "高级预览": {
     "en-US": "Advanced preview",
@@ -8153,23 +8443,45 @@
     "ru-RU": "Модель не содержит визуализируемой сцены.",
     "ja-JP": "モデルにはレンダリング可能なシーンが含まれていません",
     "de-DE": "Das Modell enthält keine renderbare Szene",
-    "fr-FR": "Le modèle ne contient pas de scène rendu",
+    "fr-FR": "Le modèle ne contient aucune scène rendable",
     "ko-KR": "모델에 렌더링 가능한 장면이 포함되어 있지 않습니다.",
     "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(3946-3961)"],
-    "$id": 39749
+    "$id": 39749,
+    "$reviewed": {
+      "ar-EG": "b06fe51f",
+      "de-DE": "a97920a0",
+      "en-US": "e863e8ca",
+      "es-ES": "5ba3332b",
+      "fr-FR": "26919c60",
+      "ja-JP": "4eb6ffda",
+      "ko-KR": "3cbc5670",
+      "pt-PT": "5209092e",
+      "ru-RU": "dc4c0af6"
+    }
   },
   "GLB Draco 解码失败": {
     "en-US": "GLB Draco decoding failed",
     "es-ES": "Falló la decodificación de GLB Draco",
     "ar-EG": "فشل فك تشفير GLB Draco",
-    "pt-PT": "Falha na decodificação GLB Draco",
+    "pt-PT": "Falha na descodificação GLB Draco",
     "ru-RU": "Не удалось декодировать GLB Draco.",
-    "ja-JP": "GLB ドラコのデコードに失敗しました",
+    "ja-JP": "GLB Draco のデコードに失敗しました",
     "de-DE": "GLB Draco-Dekodierung fehlgeschlagen",
     "fr-FR": "Le décodage GLB Draco a échoué",
     "ko-KR": "GLB Draco 디코딩 실패",
     "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(6507-6525)"],
-    "$id": 39750
+    "$id": 39750,
+    "$reviewed": {
+      "ar-EG": "329945fa",
+      "de-DE": "7c32ad32",
+      "en-US": "12ba981a",
+      "es-ES": "724eceef",
+      "fr-FR": "d557ef14",
+      "ja-JP": "a67e931f",
+      "ko-KR": "50119fa0",
+      "pt-PT": "4c9818c0",
+      "ru-RU": "111ca071"
+    }
   },
   "网格": {
     "en-US": "Grid",
@@ -8196,36 +8508,58 @@
     }
   },
   "三角面": {
-    "en-US": "Triangular surface",
-    "es-ES": "Superficie triangular",
-    "ar-EG": "سطح مثلث",
-    "pt-PT": "Superfície triangular",
-    "ru-RU": "треугольная поверхность",
-    "ja-JP": "三角形の表面",
-    "de-DE": "Dreieckige Fläche",
-    "fr-FR": "Surface triangulaire",
-    "ko-KR": "삼각형 표면",
+    "en-US": "Triangles",
+    "es-ES": "Triángulos",
+    "ar-EG": "مثلثات",
+    "pt-PT": "Triângulos",
+    "ru-RU": "Треугольники",
+    "ja-JP": "三角形ポリゴン",
+    "de-DE": "Dreiecke",
+    "fr-FR": "Triangles",
+    "ko-KR": "삼각형 면",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9078-9085)",
       "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7271-7278)"
     ],
-    "$id": 39752
+    "$id": 39752,
+    "$reviewed": {
+      "ar-EG": "024ce546",
+      "de-DE": "c2670a09",
+      "en-US": "9af595ff",
+      "es-ES": "f61cbb54",
+      "fr-FR": "9af595ff",
+      "ja-JP": "67dc5354",
+      "ko-KR": "7ae9c62c",
+      "pt-PT": "b8c9b883",
+      "ru-RU": "1aa9f1ec"
+    }
   },
   "切换线框模式": {
-    "en-US": "Switch wireframe mode",
-    "es-ES": "Cambiar el modo de estructura alámbrica",
+    "en-US": "Toggle wireframe mode",
+    "es-ES": "Alternar modo de malla",
     "ar-EG": "تبديل وضع الإطار السلكي",
-    "pt-PT": "Alternar modo de wireframe",
+    "pt-PT": "Alternar modo wireframe",
     "ru-RU": "Переключить каркасный режим",
-    "ja-JP": "ワイヤーフレームモードを切り替える",
-    "de-DE": "Drahtgittermodus wechseln",
-    "fr-FR": "Changer de mode filaire",
+    "ja-JP": "ワイヤーフレーム表示を切り替え",
+    "de-DE": "Drahtgittermodus umschalten",
+    "fr-FR": "Basculer en mode filaire",
     "ko-KR": "와이어프레임 모드 전환",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9661-9671)",
       "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7841-7851)"
     ],
-    "$id": 39753
+    "$id": 39753,
+    "$reviewed": {
+      "ar-EG": "e0ce067a",
+      "de-DE": "381f5d78",
+      "en-US": "35ba27d6",
+      "es-ES": "c3990262",
+      "fr-FR": "8b25ca91",
+      "ja-JP": "d168119c",
+      "ko-KR": "bf938ca0",
+      "pt-PT": "1067d2fe",
+      "ru-RU": "bac63be6"
+    }
   },
   "线框": {
     "en-US": "Wireframe",
@@ -8255,87 +8589,153 @@
     }
   },
   "重置视角": {
-    "en-US": "Reset perspective",
-    "es-ES": "Restablecer perspectiva",
-    "ar-EG": "إعادة تعيين المنظور",
-    "pt-PT": "Redefinir perspectiva",
-    "ru-RU": "Сбросить перспективу",
-    "ja-JP": "視点をリセットする",
-    "de-DE": "Perspektive zurücksetzen",
-    "fr-FR": "Réinitialiser la perspective",
-    "ko-KR": "관점 재설정",
+    "en-US": "Reset view",
+    "es-ES": "Restablecer vista",
+    "ar-EG": "إعادة تعيين العرض",
+    "pt-PT": "Repor vista",
+    "ru-RU": "Сбросить вид",
+    "ja-JP": "視点をリセット",
+    "de-DE": "Ansicht zurücksetzen",
+    "fr-FR": "Réinitialiser la vue",
+    "ko-KR": "시점 초기화",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(9940-9948)",
       "src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(8120-8128)"
     ],
-    "$id": 39755
+    "$id": 39755,
+    "$reviewed": {
+      "ar-EG": "feb78596",
+      "de-DE": "bc231de1",
+      "en-US": "80d8db7a",
+      "es-ES": "ae1aa7e8",
+      "fr-FR": "3edccbcc",
+      "ja-JP": "a2ec237b",
+      "ko-KR": "89a7d85a",
+      "pt-PT": "ea93ad46",
+      "ru-RU": "0f0d5971"
+    }
   },
   "正在解码 Draco 3D 网格...": {
     "en-US": "Decoding Draco 3D mesh...",
-    "es-ES": "Decodificando Draco malla 3D...",
-    "ar-EG": "فك تشفير شبكة دراكو ثلاثية الأبعاد...",
-    "pt-PT": "Decodificando a malha Draco 3D...",
-    "ru-RU": "Расшифровка 3D-сетки Драко...",
-    "ja-JP": "Draco 3D メッシュをデコードしています...",
-    "de-DE": "Dekodierung des Draco 3D-Netzes...",
-    "fr-FR": "Décoder le maillage Draco 3D...",
-    "ko-KR": "Draco 3D 메시 디코딩...",
+    "es-ES": "Decodificando malla 3D Draco...",
+    "ar-EG": "جارٍ فك تشفير شبكة Draco ثلاثية الأبعاد...",
+    "pt-PT": "A descodificar malha 3D Draco...",
+    "ru-RU": "Декодирование 3D-сетки Draco...",
+    "ja-JP": "Draco 3D メッシュをデコード中...",
+    "de-DE": "Draco-3D-Netz wird dekodiert...",
+    "fr-FR": "Décodage du maillage 3D Draco...",
+    "ko-KR": "Draco 3D 메시 디코딩 중...",
     "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10197-10220)"],
-    "$id": 39756
+    "$id": 39756,
+    "$reviewed": {
+      "ar-EG": "29044afb",
+      "de-DE": "04b624cb",
+      "en-US": "06dd34a6",
+      "es-ES": "13df10a0",
+      "fr-FR": "73df9967",
+      "ja-JP": "169cce2e",
+      "ko-KR": "ebabbabc",
+      "pt-PT": "1616c93c",
+      "ru-RU": "e6d03eb0"
+    }
   },
   "3D 模型解码失败": {
     "en-US": "3D model decoding failed",
     "es-ES": "Falló la decodificación del modelo 3D",
     "ar-EG": "فشل فك تشفير النموذج ثلاثي الأبعاد",
-    "pt-PT": "Falha na decodificação do modelo 3D",
+    "pt-PT": "Falha na descodificação do modelo 3D",
     "ru-RU": "Не удалось декодировать 3D-модель.",
     "ja-JP": "3D モデルのデコードに失敗しました",
     "de-DE": "Die Dekodierung des 3D-Modells ist fehlgeschlagen",
     "fr-FR": "Échec du décodage du modèle 3D",
     "ko-KR": "3D 모델 디코딩 실패",
     "$files": ["src/renderer/components/common/FlyfishPreview/GlbThreeViewport.tsx(10555-10568)"],
-    "$id": 39757
+    "$id": 39757,
+    "$reviewed": {
+      "ar-EG": "4e1e6ff4",
+      "de-DE": "300fb94e",
+      "en-US": "3b0674f6",
+      "es-ES": "9f111541",
+      "fr-FR": "a45fe0fe",
+      "ja-JP": "8439b412",
+      "ko-KR": "00651831",
+      "pt-PT": "99453e3f",
+      "ru-RU": "9e1caa21"
+    }
   },
   "层": {
     "en-US": "Layer",
     "es-ES": "Capa",
     "ar-EG": "طبقة",
     "pt-PT": "Camada",
-    "ru-RU": "слой",
-    "ja-JP": "層",
-    "de-DE": "Schicht",
-    "fr-FR": "Couche",
-    "ko-KR": "층",
+    "ru-RU": "Слой",
+    "ja-JP": "レイヤー",
+    "de-DE": "Ebene",
+    "fr-FR": "Calque",
+    "ko-KR": "레이어",
     "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7168-7173)"],
-    "$id": 39758
+    "$id": 39758,
+    "$reviewed": {
+      "ar-EG": "e4820ff7",
+      "de-DE": "12651719",
+      "en-US": "4343635c",
+      "es-ES": "be00c454",
+      "fr-FR": "556b94e8",
+      "ja-JP": "5387a4dd",
+      "ko-KR": "3e916a61",
+      "pt-PT": "04322536",
+      "ru-RU": "07b8e851"
+    }
   },
   "构件": {
-    "en-US": "Member",
-    "es-ES": "Miembro",
-    "ar-EG": "عضو",
-    "pt-PT": "Membro",
-    "ru-RU": "член",
-    "ja-JP": "メンバー",
-    "de-DE": "Mitglied",
-    "fr-FR": "Membre",
-    "ko-KR": "회원",
+    "en-US": "Components",
+    "es-ES": "Componentes",
+    "ar-EG": "مكونات",
+    "pt-PT": "Componentes",
+    "ru-RU": "Компоненты",
+    "ja-JP": "コンポーネント",
+    "de-DE": "Komponenten",
+    "fr-FR": "Composants",
+    "ko-KR": "구성 요소",
     "$files": ["src/renderer/components/common/FlyfishPreview/IfcThreeViewport.tsx(7225-7231)"],
-    "$id": 39759
+    "$id": 39759,
+    "$reviewed": {
+      "ar-EG": "681fd84d",
+      "de-DE": "778aab83",
+      "en-US": "9289473e",
+      "es-ES": "47577906",
+      "fr-FR": "00081a3a",
+      "ja-JP": "3d1e1e5b",
+      "ko-KR": "486b95b5",
+      "pt-PT": "47577906",
+      "ru-RU": "e8affcf3"
+    }
   },
   "拖拽旋转 · 滚轮缩放 · 双击重置": {
-    "en-US": "Drag to rotate·Scroll wheel to zoom·Double click to reset",
-    "es-ES": "Arrastre para rotar·Desplace la rueda para hacer zoom·Haga doble clic para restablecer",
-    "ar-EG": "اسحب للتدوير · قم بتمرير العجلة للتكبير · انقر نقرًا مزدوجًا لإعادة التعيين",
-    "pt-PT": "Arraste para girar·Roda de rolagem para ampliar·Clique duas vezes para redefinir",
-    "ru-RU": "Перетащите, чтобы повернуть · Колесо прокрутки для масштабирования · Дважды щелкните, чтобы сбросить настройки.",
-    "ja-JP": "ドラッグして回転・スクロールホイールでズーム・ダブルクリックしてリセット",
-    "de-DE": "Zum Drehen ziehen · Scrollrad zum Zoomen · Zum Zurücksetzen doppelklicken",
-    "fr-FR": "Faites glisser pour faire pivoter · Molette de défilement pour zoomer · Double-cliquez pour réinitialiser",
-    "ko-KR": "드래그하여 회전·스크롤 휠을 확대/축소·두 번 클릭하여 재설정",
+    "en-US": "Drag to rotate · Scroll to zoom · Double-click to reset",
+    "es-ES": "Arrastrar para rotar · Rueda para zoom · Doble clic para restablecer",
+    "ar-EG": "اسحب للتدوير · مرر للتكبير · انقر نقرًا مزدوجًا لإعادة التعيين",
+    "pt-PT": "Arraste para rodar · Roda para zoom · Duplo clique para repor",
+    "ru-RU": "Перетащите для вращения · Колесо для масштабирования · Двойной клик для сброса",
+    "ja-JP": "ドラッグで回転 · ホイールでズーム · ダブルクリックでリセット",
+    "de-DE": "Ziehen zum Drehen · Scrollen zum Zoomen · Doppelklick zum Zurücksetzen",
+    "fr-FR": "Glisser pour pivoter · Molette pour zoomer · Double-clic pour réinitialiser",
+    "ko-KR": "드래그하여 회전 · 휠로 확대/축소 · 더블클릭으로 초기화",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10406-10428)"
     ],
-    "$id": 39760
+    "$id": 39760,
+    "$reviewed": {
+      "ar-EG": "3b677b9d",
+      "de-DE": "8b716718",
+      "en-US": "e797792a",
+      "es-ES": "aa971170",
+      "fr-FR": "cd95335e",
+      "ja-JP": "7db3fede",
+      "ko-KR": "9080498a",
+      "pt-PT": "53bd8818",
+      "ru-RU": "145ddbcb"
+    }
   },
   "几何实体": {
     "en-US": "Geometric entities",
@@ -8346,47 +8746,80 @@
     "ja-JP": "幾何学的エンティティ",
     "de-DE": "Geometrische Einheiten",
     "fr-FR": "Entités géométriques",
-    "ko-KR": "기하학적 실체",
+    "ko-KR": "기하 엔티티",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10714-10722)"
     ],
-    "$id": 39761
+    "$id": 39761,
+    "$reviewed": {
+      "ar-EG": "31d3e046",
+      "de-DE": "a6ebd33a",
+      "en-US": "ebb6585e",
+      "es-ES": "49fa1e4b",
+      "fr-FR": "dee7f511",
+      "ja-JP": "8408f54c",
+      "ko-KR": "924d43d3",
+      "pt-PT": "49fa1e4b",
+      "ru-RU": "ba875377"
+    }
   },
   "条曲线": {
-    "en-US": "Curve",
-    "es-ES": "Curva",
-    "ar-EG": "منحنى",
-    "pt-PT": "Curva",
-    "ru-RU": "изгиб",
-    "ja-JP": "曲線",
-    "de-DE": "Kurve",
-    "fr-FR": "Courbe",
-    "ko-KR": "곡선",
+    "en-US": "curves",
+    "es-ES": "curvas",
+    "ar-EG": "منحنيات",
+    "pt-PT": "curvas",
+    "ru-RU": "кривых",
+    "ja-JP": "本の曲線",
+    "de-DE": "Kurven",
+    "fr-FR": "courbes",
+    "ko-KR": "개 곡선",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(10833-10840)"
     ],
-    "$id": 39762
+    "$id": 39762,
+    "$reviewed": {
+      "ar-EG": "bc464345",
+      "de-DE": "d24bac9c",
+      "en-US": "eda4f857",
+      "es-ES": "d58e9d62",
+      "fr-FR": "e5a68e47",
+      "ja-JP": "2197d40e",
+      "ko-KR": "32458bd4",
+      "pt-PT": "d58e9d62",
+      "ru-RU": "f61494a0"
+    }
   },
   "包络尺寸": {
-    "en-US": "Envelope size",
-    "es-ES": "Tamaño del sobre",
-    "ar-EG": "حجم المغلف",
-    "pt-PT": "Tamanho do envelope",
-    "ru-RU": "размер конверта",
-    "ja-JP": "封筒サイズ",
-    "de-DE": "Umschlaggröße",
-    "fr-FR": "Taille de l'enveloppe",
-    "ko-KR": "봉투 크기",
+    "en-US": "Bounding box",
+    "es-ES": "Dimensiones envolventes",
+    "ar-EG": "أبعاد الإطار المحيط",
+    "pt-PT": "Dimensões envolventes",
+    "ru-RU": "Габаритные размеры",
+    "ja-JP": "バウンディングサイズ",
+    "de-DE": "Hüllmaß",
+    "fr-FR": "Dimensions d'encombrement",
+    "ko-KR": "외곽 치수",
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11012-11020)"
     ],
-    "$id": 39763
+    "$id": 39763,
+    "$reviewed": {
+      "ar-EG": "7d1cb811",
+      "de-DE": "76545b51",
+      "en-US": "732530b7",
+      "es-ES": "d9abb562",
+      "fr-FR": "a8ecf2fb",
+      "ja-JP": "5a176ebe",
+      "ko-KR": "37c96025",
+      "pt-PT": "5e094430",
+      "ru-RU": "d9703c2b"
+    }
   },
   "来源软件": {
     "en-US": "Source software",
-    "es-ES": "Software fuente",
-    "ar-EG": "البرمجيات المصدر",
-    "pt-PT": "Software fonte",
+    "es-ES": "Software de origen",
+    "ar-EG": "البرنامج المصدر",
+    "pt-PT": "Software de origem",
     "ru-RU": "Исходное программное обеспечение",
     "ja-JP": "ソースソフトウェア",
     "de-DE": "Quellsoftware",
@@ -8395,7 +8828,18 @@
     "$files": [
       "src/renderer/components/common/FlyfishPreview/IgesWireframeViewport.tsx(11339-11347)"
     ],
-    "$id": 39764
+    "$id": 39764,
+    "$reviewed": {
+      "ar-EG": "b09fba75",
+      "de-DE": "2be47170",
+      "en-US": "314600d5",
+      "es-ES": "a2c74798",
+      "fr-FR": "7f013736",
+      "ja-JP": "0cdff6e4",
+      "ko-KR": "3370d6af",
+      "pt-PT": "cdf025e2",
+      "ru-RU": "7e6204a0"
+    }
   },
   "文件": {
     "en-US": "File",

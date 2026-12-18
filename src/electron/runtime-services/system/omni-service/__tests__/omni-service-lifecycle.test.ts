@@ -164,6 +164,12 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     mockAlivePids.add(51001)
     mockAlivePids.add(51002)
     mockConfigListeners.clear()
+    // 隔离防污染护栏：禁止单测默认穿透真实 fetch 访问本机运行中的开发态 firefly-omni (127.0.0.1:38200)
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })
+      ) as any
   })
 
   afterEach(() => {
@@ -984,6 +990,12 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     mockAlivePids.clear()
     mockAlivePids.add(51000)
     mockConfigListeners.clear()
+    // 隔离防污染护栏：禁止单测默认穿透真实 fetch 访问本机运行中的开发态 firefly-omni (127.0.0.1:38200)
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })
+      ) as any
   })
 
   afterEach(() => {
@@ -1442,5 +1454,60 @@ describe('V4.1.3 Ticket 01: Omni 双配置 80ms 防抖与阶段感知单飞重�
     await vi.advanceTimersByTimeAsync(200)
     await flushMicrotasks()
     expect(restartSpy5).toHaveBeenCalledTimes(0)
+  })
+
+  it('就绪前受控停机/重启终止子进程时，exit 与就绪等待循环降级为 debug 且不污染 lastMountValidationError', async () => {
+    const { logger } = await import('@firefly/shared')
+    const svc = resetOmniSingleton()
+    const fakeExe = path.join(mockAppState.userDataDir, 'firefly-omni.exe')
+    fs.writeFileSync(fakeExe, 'fake-binary')
+
+    vi.spyOn(svc as any, 'resolveContractCompatibleExecutable').mockResolvedValue({
+      exePath: fakeExe,
+      contractMismatch: null
+    })
+    vi.spyOn(svc as any, 'verifyOmniInstance').mockResolvedValue({
+      ok: false,
+      portRefused: true,
+      explicitNonTimeoutFailure: true
+    })
+    vi.spyOn(svc, 'checkHealth').mockResolvedValue(false)
+    vi.spyOn(svc, 'waitForPortReleased').mockResolvedValue(true)
+    vi.spyOn(svc as any, 'pushStatus').mockResolvedValue(undefined)
+
+    const child = createFakeChild(51001)
+    child.kill = vi.fn((signal?: any) => {
+      child.killed = true
+      child.signalCode = signal ?? 'SIGTERM'
+      child.emit('exit', null, child.signalCode)
+      child.emit('close', null, child.signalCode)
+      return true
+    })
+    mockSpawn.mockReturnValueOnce(child)
+
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    try {
+      const startP = svc.start()
+      // 等 spawn 挂上 host.process 并进入就绪等待循环
+      for (let i = 0; i < 20 && (svc as any).process !== child; i++) {
+        await new Promise(r => setTimeout(r, 10))
+      }
+      expect((svc as any).process).toBe(child)
+
+      // 模拟启动期受控重启：内部停机结束并复位 isIntentionalStopping=false 后，旧 start() 循环再唤醒
+      await svc.stop({ internal: true })
+      expect((svc as any).isIntentionalStopping).toBe(false)
+
+      const started = await startP
+      expect(started).toBe(false)
+      expect((svc as any).lastMountValidationError).toBeNull()
+
+      const warnMessages = warnSpy.mock.calls.map(args => String(args[1] ?? ''))
+      expect(
+        warnMessages.some(m => m.includes('子进程退出') || m.includes('子进程在就绪前退出或中止'))
+      ).toBe(false)
+    } finally {
+      warnSpy.mockRestore()
+    }
   })
 })

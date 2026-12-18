@@ -663,10 +663,10 @@
     }
   },
   "外部 AI 已生成目录结构，下一步": {
-    "en-US": "The external AI has generated the directory structure, next step",
+    "en-US": "External AI has generated the directory structure — Next step",
     "es-ES": "La IA externa ha generado la estructura del directorio, siguiente paso",
     "ar-EG": "لقد أنشأ الذكاء الاصطناعي الخارجي بنية الدليل، وهي الخطوة التالية",
-    "pt-PT": "A IA externa gerou a estrutura de diretórios, próxima etapa",
+    "pt-PT": "A IA externa gerou a estrutura de diretórios — Próximo passo",
     "ru-RU": "Внешний ИИ сгенерировал структуру каталогов, следующий шаг",
     "ja-JP": "外部 AI がディレクトリ構造を生成しました。次のステップ",
     "de-DE": "Die externe KI hat die Verzeichnisstruktur generiert, nächster Schritt",
@@ -678,7 +678,18 @@
       "src/renderer/components/file-explorer/Organize/index.tsx(25979-26000)",
       "src/renderer/components/file-explorer/Organize/index.tsx(26146-26167)"
     ],
-    "$id": 39925
+    "$id": 39925,
+    "$reviewed": {
+      "ar-EG": "ba469622",
+      "de-DE": "59d6229d",
+      "en-US": "90427d7a",
+      "es-ES": "1fe269da",
+      "fr-FR": "252d73a2",
+      "ja-JP": "6fb62256",
+      "ko-KR": "c776281b",
+      "pt-PT": "15a6b85c",
+      "ru-RU": "aa7e9e34"
+    }
   },
   "下一步：微调目录结构": {
     "en-US": "Next step: Fine-tune the directory structure",
@@ -6651,6 +6662,7 @@
       "en-US": "fcb08da0",
       "es-ES": "22d64fb3",
       "fr-FR": "ca590947",
+      "ja-JP": "291e6123",
       "ko-KR": "42c1a6a4",
       "pt-PT": "0e79e8a7",
       "ru-RU": "74fa4604"
@@ -7579,11 +7591,11 @@
     }
   },
   "开启生成式AI引擎后，可自动将未归类文件归入合适目录": {
-    "en-US": "After turning on the generative AI engine, unclassified files can be automatically classified into appropriate directories.",
+    "en-US": "After enabling the generative AI engine, unclassified files can be automatically sorted into appropriate directories.",
     "es-ES": "Después de encender el motor de IA generativa, los archivos no clasificados se pueden clasificar automáticamente en los directorios apropiados.",
     "ar-EG": "بعد تشغيل محرك الذكاء الاصطناعي التوليدي، يمكن تصنيف الملفات غير المصنفة تلقائيًا إلى الأدلة المناسبة.",
-    "pt-PT": "Depois de ativar o mecanismo de IA generativo, os arquivos não classificados podem ser classificados automaticamente nos diretórios apropriados.",
-    "ru-RU": "После включения генеративного механизма искусственного интеллекта несекретные файлы можно автоматически классифицировать по соответствующим каталогам.",
+    "pt-PT": "Após ativar o motor de IA generativa, os ficheiros não classificados podem ser organizados automaticamente nos diretórios adequados.",
+    "ru-RU": "После включения генеративного ИИ-движка нерассортированные файлы будут автоматически распределяться по подходящим каталогам.",
     "ja-JP": "生成 AI エンジンをオンにすると、未分類のファイルが自動的に適切なディレクトリに分類されます。",
     "de-DE": "Nach dem Einschalten der generativen KI-Engine können nicht klassifizierte Dateien automatisch in entsprechende Verzeichnisse klassifiziert werden.",
     "fr-FR": "Après avoir activé le moteur d'IA générative, les fichiers non classifiés peuvent être automatiquement classés dans les répertoires appropriés.",
@@ -7591,7 +7603,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/DoneView.tsx(26687-26717)"
     ],
-    "$id": 39926
+    "$id": 39926,
+    "$reviewed": {
+      "ar-EG": "19ac05ff",
+      "de-DE": "d51f1c8c",
+      "en-US": "e519a5e0",
+      "es-ES": "aa70a8fa",
+      "fr-FR": "a2735b09",
+      "ja-JP": "9e82a5f1",
+      "ko-KR": "e9ea62aa",
+      "pt-PT": "a4747041",
+      "ru-RU": "9c1cd189"
+    }
   },
   "去开启": {
     "en-US": "Enable",
@@ -8253,19 +8276,30 @@
     }
   },
   "复制目录整理提示词": {
-    "en-US": "Copy directory organization prompt words",
-    "es-ES": "Copiar palabras clave de organización del directorio",
-    "ar-EG": "انسخ كلمات المطالبة الخاصة بتنظيم الدليل",
-    "pt-PT": "Copiar palavras de prompt da organização do diretório",
-    "ru-RU": "Скопировать слова подсказки организации каталога",
-    "ja-JP": "ディレクトリ構成のプロンプトワードをコピーする",
-    "de-DE": "Eingabeaufforderungswörter der Verzeichnisorganisation kopieren",
-    "fr-FR": "Copier les mots d'invite de l'organisation de l'annuaire",
-    "ko-KR": "디렉터리 구성 프롬프트 단어 복사",
+    "en-US": "Copy directory organization prompt",
+    "es-ES": "Copiar prompt de organización de directorios",
+    "ar-EG": "نسخ موجّه تنظيم الدليل",
+    "pt-PT": "Copiar prompt de organização de diretórios",
+    "ru-RU": "Скопировать промпт для организации каталогов",
+    "ja-JP": "ディレクトリ整理プロンプトをコピー",
+    "de-DE": "Prompt für die Verzeichnisorganisation kopieren",
+    "fr-FR": "Copier le prompt d'organisation des répertoires",
+    "ko-KR": "디렉터리 정리 프롬프트 복사",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(6080-6093)"
     ],
-    "$id": 39927
+    "$id": 39927,
+    "$reviewed": {
+      "ar-EG": "2f2c581e",
+      "de-DE": "6a7ccc2f",
+      "en-US": "02cb0635",
+      "es-ES": "48837dac",
+      "fr-FR": "6dd35817",
+      "ja-JP": "6326faf1",
+      "ko-KR": "bce551f6",
+      "pt-PT": "53453736",
+      "ru-RU": "254b0449"
+    }
   },
   "个待整理文件": {
     "en-US": "Files to be sorted out",
@@ -8399,19 +8433,30 @@
     }
   },
   "当前文件画像提示词预览": {
-    "en-US": "Current document portrait prompt word preview",
-    "es-ES": "Vista previa de Word del mensaje de retrato del documento actual",
-    "ar-EG": "صورة الوثيقة الحالية معاينة كلمة سريعة",
-    "pt-PT": "Visualização da palavra do prompt de retrato do documento atual",
-    "ru-RU": "Предварительный просмотр слова подсказки к портрету текущего документа",
-    "ja-JP": "現在のドキュメントの縦向きのプロンプトワードプレビュー",
-    "de-DE": "Aktuelle Word-Vorschau im Porträt des Dokuments",
-    "fr-FR": "Aperçu du mot d'invite du portrait du document actuel",
-    "ko-KR": "현재 문서 세로 프롬프트 단어 미리보기",
+    "en-US": "Current file profile prompt preview",
+    "es-ES": "Vista previa del prompt de perfil de archivos actual",
+    "ar-EG": "معاينة موجّه ملف تعريف الملفات الحالي",
+    "pt-PT": "Pré-visualização do prompt do perfil de ficheiros atual",
+    "ru-RU": "Предпросмотр промпта профиля текущих файлов",
+    "ja-JP": "現在のファイルプロファイルのプロンプトプレビュー",
+    "de-DE": "Vorschau des Prompts für das aktuelle Dateiprofil",
+    "fr-FR": "Aperçu du prompt du profil de fichiers actuel",
+    "ko-KR": "현재 파일 프로필 프롬프트 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(8299-8314)"
     ],
-    "$id": 39928
+    "$id": 39928,
+    "$reviewed": {
+      "ar-EG": "71695ad8",
+      "de-DE": "191b9138",
+      "en-US": "40fc189b",
+      "es-ES": "751a1ddd",
+      "fr-FR": "fdc7a069",
+      "ja-JP": "c6149e6b",
+      "ko-KR": "d9cbbca4",
+      "pt-PT": "2ad46b30",
+      "ru-RU": "4bdb39ea"
+    }
   },
   "提示词加载中...": {
     "en-US": "The prompt word is loading...",
@@ -8469,16 +8514,27 @@
     "en-US": "Open external AI assistant",
     "es-ES": "Abrir asistente de IA externo",
     "ar-EG": "افتح مساعد الذكاء الاصطناعي الخارجي",
-    "pt-PT": "Abra o assistente externo de IA",
+    "pt-PT": "Abrir assistente de IA externo",
     "ru-RU": "Открыть внешний AI-помощник",
     "ja-JP": "外部 AI アシスタントを開く",
-    "de-DE": "Öffnen Sie den externen KI-Assistenten",
+    "de-DE": "Externen KI-Assistenten öffnen",
     "fr-FR": "Ouvrir l'assistant IA externe",
     "ko-KR": "외부 AI 도우미 열기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(9580-9594)"
     ],
-    "$id": 39929
+    "$id": 39929,
+    "$reviewed": {
+      "ar-EG": "ceedbafa",
+      "de-DE": "8aae773d",
+      "en-US": "8e71b2a1",
+      "es-ES": "d9dccba9",
+      "fr-FR": "ff231531",
+      "ja-JP": "c550eec0",
+      "ko-KR": "792c58b6",
+      "pt-PT": "587e91d0",
+      "ru-RU": "2fdcd6ba"
+    }
   },
   "点击在默认浏览器打开": {
     "en-US": "Click to open in the default browser",
@@ -8507,49 +8563,82 @@
     }
   },
   "打开常用外部大模型对话窗口，粘贴提示词发送并等待生成目录结构方案：": {
-    "en-US": "Open the common external large model dialogue window, paste the prompt word to send and wait for the directory structure plan to be generated:",
-    "es-ES": "Abra la ventana de diálogo de modelo grande externo común, pegue la palabra de aviso para enviar y espere a que se genere el plan de estructura del directorio:",
-    "ar-EG": "افتح نافذة حوار النموذج الكبير الخارجي المشترك، والصق كلمة المطالبة للإرسال وانتظر حتى يتم إنشاء خطة بنية الدليل:",
-    "pt-PT": "Abra a janela de diálogo do modelo externo comum grande, cole a palavra de prompt para enviar e aguarde a geração do plano de estrutura de diretórios:",
-    "ru-RU": "Откройте общее диалоговое окно внешней большой модели, вставьте слово-подсказку для отправки и дождитесь создания плана структуры каталогов:",
-    "ja-JP": "共通の外部大規模モデル ダイアログ ウィンドウを開き、送信するプロンプト ワードを貼り付け、ディレクトリ構造計画が生成されるのを待ちます。",
-    "de-DE": "Öffnen Sie das allgemeine Dialogfenster für externe große Modelle, fügen Sie das zu sendende Eingabeaufforderungswort ein und warten Sie, bis der Verzeichnisstrukturplan generiert wird:",
-    "fr-FR": "Ouvrez la fenêtre de dialogue grand modèle externe commun, collez le mot d'invite à envoyer et attendez que le plan de structure de répertoire soit généré :",
-    "ko-KR": "공통 외부 대형 모델 대화 창을 열고 메시지 메시지를 붙여넣고 디렉터리 구조 계획이 생성될 때까지 기다립니다.",
+    "en-US": "Open your preferred external LLM chat window, paste and send the prompt, and wait for the directory structure plan to be generated:",
+    "es-ES": "Abre la ventana de chat de tu modelo de lenguaje externo habitual, pega y envía el prompt y espera a que se genere el plan de estructura de directorios:",
+    "ar-EG": "افتح نافذة المحادثة لنموذج الذكاء الاصطناعي الخارجي المعتاد، والصق الموجّه وأرسله، ثم انتظر إنشاء خطة بنية الدليل:",
+    "pt-PT": "Abra a janela de conversação do seu modelo externo habitual, cole e envie o prompt e aguarde a geração do plano de estrutura de diretórios:",
+    "ru-RU": "Откройте окно чата с привычной внешней языковой моделью, вставьте и отправьте промпт и дождитесь создания плана структуры каталогов:",
+    "ja-JP": "普段利用している外部 LLM のチャット画面を開き、プロンプトを貼り付けて送信し、ディレクトリ構造案が生成されるのを待ちます：",
+    "de-DE": "Öffnen Sie das Chatfenster Ihres bevorzugten externen Sprachmodells, fügen Sie den Prompt ein, senden Sie ihn ab und warten Sie auf den generierten Verzeichnisstrukturplan:",
+    "fr-FR": "Ouvrez la fenêtre de discussion de votre modèle d'IA externe habituel, collez et envoyez le prompt, puis attendez la génération du plan de structure des répertoires :",
+    "ko-KR": "자주 사용하는 외부 LLM 대화 창을 열고 프롬프트를 붙여넣어 전송한 뒤 디렉터리 구조 방안이 생성될 때까지 기다리세요:",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(9865-9902)"
     ],
-    "$id": 39930
+    "$id": 39930,
+    "$reviewed": {
+      "ar-EG": "06d273bf",
+      "de-DE": "490cb4f7",
+      "en-US": "f70ff35f",
+      "es-ES": "75339e73",
+      "fr-FR": "6253bd08",
+      "ja-JP": "7f46f6d6",
+      "ko-KR": "595fbaea",
+      "pt-PT": "0095860a",
+      "ru-RU": "311fd56c"
+    }
   },
   "免登录": {
-    "en-US": "No need to log in",
-    "es-ES": "No es necesario iniciar sesión",
-    "ar-EG": "لا حاجة لتسجيل الدخول",
-    "pt-PT": "Não há necessidade de fazer login",
-    "ru-RU": "Нет необходимости входить в систему",
-    "ja-JP": "ログインする必要はありません",
-    "de-DE": "Eine Anmeldung ist nicht erforderlich",
-    "fr-FR": "Pas besoin de se connecter",
-    "ko-KR": "로그인할 필요가 없습니다.",
+    "en-US": "No login required",
+    "es-ES": "Sin inicio de sesión",
+    "ar-EG": "دون تسجيل دخول",
+    "pt-PT": "Sem início de sessão",
+    "ru-RU": "Без входа",
+    "ja-JP": "ログイン不要",
+    "de-DE": "Ohne Anmeldung",
+    "fr-FR": "Sans connexion",
+    "ko-KR": "로그인 불필요",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(11379-11386)"
     ],
-    "$id": 39931
+    "$id": 39931,
+    "$reviewed": {
+      "ar-EG": "67bc7539",
+      "de-DE": "9b6e8273",
+      "en-US": "8d1d0dc7",
+      "es-ES": "843ac3e9",
+      "fr-FR": "bf3e572d",
+      "ja-JP": "616335ef",
+      "ko-KR": "596d88e9",
+      "pt-PT": "83cd475d",
+      "ru-RU": "a758a7c3"
+    }
   },
   "收起更多": {
-    "en-US": "Hide more",
-    "es-ES": "Ocultar más",
-    "ar-EG": "إخفاء المزيد",
-    "pt-PT": "Ocultar mais",
-    "ru-RU": "Скрыть больше",
-    "ja-JP": "もっと隠す",
-    "de-DE": "Mehr ausblenden",
-    "fr-FR": "Masquer davantage",
-    "ko-KR": "더 숨기기",
+    "en-US": "Show less",
+    "es-ES": "Mostrar menos",
+    "ar-EG": "عرض أقل",
+    "pt-PT": "Mostrar menos",
+    "ru-RU": "Свернуть",
+    "ja-JP": "折りたたむ",
+    "de-DE": "Weniger anzeigen",
+    "fr-FR": "Afficher moins",
+    "ko-KR": "접기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(12433-12441)"
     ],
-    "$id": 39932
+    "$id": 39932,
+    "$reviewed": {
+      "ar-EG": "002a14bc",
+      "de-DE": "34a01cec",
+      "en-US": "4c852b26",
+      "es-ES": "ef6b2a81",
+      "fr-FR": "efdc8c79",
+      "ja-JP": "74aadbf7",
+      "ko-KR": "0d2c2495",
+      "pt-PT": "ef6b2a81",
+      "ru-RU": "4faa82f5"
+    }
   },
   "更多服务商": {
     "en-US": "More service providers",
@@ -8564,28 +8653,50 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(12468-12477)"
     ],
-    "$id": 39933
+    "$id": 39933,
+    "$reviewed": {
+      "ar-EG": "3cacc946",
+      "de-DE": "d6102962",
+      "en-US": "bdff2415",
+      "es-ES": "06f55d71",
+      "fr-FR": "6ae0372e",
+      "ja-JP": "16b61fd5",
+      "ko-KR": "15e718df",
+      "pt-PT": "b312cbb1",
+      "ru-RU": "09b68b1f"
+    }
   },
   "导入生成的目录结构": {
     "en-US": "Import the generated directory structure",
     "es-ES": "Importar la estructura de directorio generada",
     "ar-EG": "استيراد بنية الدليل الذي تم إنشاؤه",
-    "pt-PT": "Importe a estrutura de diretórios gerada",
-    "ru-RU": "Импортируйте созданную структуру каталогов.",
+    "pt-PT": "Importar a estrutura de diretórios gerada",
+    "ru-RU": "Импортировать созданную структуру каталогов",
     "ja-JP": "生成されたディレクトリ構造をインポートする",
-    "de-DE": "Importieren Sie die generierte Verzeichnisstruktur",
+    "de-DE": "Generierte Verzeichnisstruktur importieren",
     "fr-FR": "Importer la structure de répertoires générée",
     "ko-KR": "생성된 디렉터리 구조 가져오기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(13305-13318)"
     ],
-    "$id": 39934
+    "$id": 39934,
+    "$reviewed": {
+      "ar-EG": "139f2722",
+      "de-DE": "65d150e7",
+      "en-US": "bdf7804e",
+      "es-ES": "437b1f4b",
+      "fr-FR": "20f9d7a0",
+      "ja-JP": "3cd3786b",
+      "ko-KR": "807a057b",
+      "pt-PT": "c172f185",
+      "ru-RU": "954fb1ae"
+    }
   },
   "复制外部 AI 返回的满意目录结构后，点击下方按钮进入下一步导入并完成快速归类。": {
     "en-US": "After copying the satisfactory directory structure returned by the external AI, click the button below to enter the next step of import and complete quick classification.",
     "es-ES": "Después de copiar la estructura de directorio satisfactoria devuelta por la IA externa, haga clic en el botón a continuación para ingresar al siguiente paso de importación y completar la clasificación rápida.",
     "ar-EG": "بعد نسخ بنية الدليل المُرضية التي تم إرجاعها بواسطة الذكاء الاصطناعي الخارجي، انقر فوق الزر أدناه للدخول إلى الخطوة التالية للاستيراد وإكمال التصنيف السريع.",
-    "pt-PT": "Após copiar a estrutura de diretórios satisfatória retornada pela IA externa, clique no botão abaixo para entrar na próxima etapa de importação e concluir a classificação rápida.",
+    "pt-PT": "Após copiar a estrutura de diretórios devolvida pela IA externa, clique no botão abaixo para avançar para a importação e concluir a classificação rápida.",
     "ru-RU": "После копирования удовлетворительной структуры каталогов, возвращенной внешним искусственным интеллектом, нажмите кнопку ниже, чтобы перейти к следующему этапу импорта и завершить быструю классификацию.",
     "ja-JP": "外部 AI によって返された満足のいくディレクトリ構造をコピーした後、下のボタンをクリックしてインポートの次のステップに入り、簡単な分類を完了します。",
     "de-DE": "Nachdem Sie die von der externen KI zurückgegebene zufriedenstellende Verzeichnisstruktur kopiert haben, klicken Sie auf die Schaltfläche unten, um mit dem nächsten Schritt des Imports fortzufahren und die Schnellklassifizierung abzuschließen.",
@@ -8594,7 +8705,18 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ExternalAiGuideView.tsx(13457-13501)"
     ],
-    "$id": 39935
+    "$id": 39935,
+    "$reviewed": {
+      "ar-EG": "8811a0cb",
+      "de-DE": "d3a7d252",
+      "en-US": "b28c4bc3",
+      "es-ES": "34cc6fe4",
+      "fr-FR": "752cae30",
+      "ja-JP": "67cc5e04",
+      "ko-KR": "a4a0160e",
+      "pt-PT": "e6dea5ca",
+      "ru-RU": "660166de"
+    }
   },
   "资产分类": {
     "en-US": "Asset Classification",
@@ -14590,6 +14712,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -17570,6 +17693,7 @@
       "en-US": "a8df2fec",
       "es-ES": "7ceb8869",
       "fr-FR": "a8df2fec",
+      "ja-JP": "ed690ebb",
       "ko-KR": "d45df3e9",
       "pt-PT": "7ceb8869",
       "ru-RU": "dbb2ae9a"

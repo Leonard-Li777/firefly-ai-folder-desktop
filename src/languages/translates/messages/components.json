@@ -426,7 +426,7 @@
     "ar-EG": "تحسين عمق الصوت والفيديو",
     "pt-PT": "Aprimoramento de profundidade de áudio e vídeo",
     "ru-RU": "Улучшение глубины звука и видео",
-    "ja-JP": "オーディオとビデオの奥行きの強化",
+    "ja-JP": "オーディオ・ビデオ高度強化",
     "de-DE": "Verbesserung der Audio- und Videotiefe",
     "fr-FR": "Amélioration de la profondeur audio et vidéo",
     "ko-KR": "오디오 및 비디오 깊이 향상",
@@ -438,6 +438,7 @@
       "en-US": "c970ff73",
       "es-ES": "ea47fb22",
       "fr-FR": "63b6da22",
+      "ja-JP": "30a003f2",
       "ko-KR": "cd1af48e",
       "pt-PT": "2a3ab0d0",
       "ru-RU": "ecfbdcf0"
@@ -449,25 +450,47 @@
     "ar-EG": "ملحقات اختيارية · وضع التركيز",
     "pt-PT": "Extensões opcionais · Modo de foco",
     "ru-RU": "Дополнительные расширения · Режим фокусировки",
-    "ja-JP": "オプションの拡張機能・フォーカスモード",
+    "ja-JP": "オプション拡張機能 · フォーカスモード",
     "de-DE": "Optionale Erweiterungen · Fokusmodus",
     "fr-FR": "Extensions optionnelles · Mode Focus",
-    "ko-KR": "선택적 확장 · 집중 모드",
+    "ko-KR": "선택 확장 기능 · 집중 모드",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3693-3708)"],
-    "$id": 39882
+    "$id": 39882,
+    "$reviewed": {
+      "ar-EG": "0ab8d015",
+      "de-DE": "d3fcefec",
+      "en-US": "d66f5f88",
+      "es-ES": "629f7182",
+      "fr-FR": "7734e352",
+      "ja-JP": "7f1c8204",
+      "ko-KR": "e134941a",
+      "pt-PT": "3b25a3a2",
+      "ru-RU": "b6cb866b"
+    }
   },
   "深度理解视频画面、声音与剧情重点，按需独立拉起并在工作区「影音深度增强」中一键管理。": {
-    "en-US": "Deeply understand the key points of video images, sounds and plots, pull them up independently on demand and manage them with one click in the \"Audio and Video Deep Enhancement\" workspace.",
-    "es-ES": "Comprenda en profundidad los puntos clave de las imágenes, los sonidos y las tramas de los vídeos, extráigalos de forma independiente según demanda y adminístrelos con un solo clic en el espacio de trabajo \"Mejora profunda de audio y vídeo\".",
-    "ar-EG": "افهم بعمق النقاط الرئيسية لصور الفيديو والأصوات والمؤامرات، واسحبها بشكل مستقل عند الطلب وقم بإدارتها بنقرة واحدة في مساحة عمل \"التحسين العميق للصوت والفيديو\".",
-    "pt-PT": "Entenda profundamente os pontos-chave das imagens de vídeo, sons e gráficos, extraia-os de forma independente sob demanda e gerencie-os com um clique na área de trabalho \"Audio and Video Deep Enhancement\".",
-    "ru-RU": "Глубоко разбирайтесь в ключевых моментах видеоизображений, звуков и сюжетов, подтягивайте их самостоятельно по требованию и управляйте ими одним щелчком мыши в рабочей области «Audio and Video Deep Enhancement».",
-    "ja-JP": "ビデオ画像、サウンド、プロットの重要なポイントを深く理解し、それらをオンデマンドで個別に取得し、「オーディオとビデオの詳細な拡張」ワークスペースでワンクリックで管理します。",
-    "de-DE": "Verstehen Sie die Kernpunkte von Videobildern, -tönen und -handlungen genau, rufen Sie sie bei Bedarf unabhängig auf und verwalten Sie sie mit einem Klick im Arbeitsbereich „Audio and Video Deep Enhancement“.",
-    "fr-FR": "Comprenez en profondeur les points clés des images, des sons et des intrigues vidéo, extrayez-les indépendamment à la demande et gérez-les en un seul clic dans l'espace de travail « Audio and Video Deep Enhancement ».",
-    "ko-KR": "비디오 이미지, 사운드 및 플롯의 핵심 사항을 깊이 이해하고, 필요에 따라 독립적으로 끌어와 \"오디오 및 비디오 심층 향상\" 작업 공간에서 한 번의 클릭으로 관리할 수 있습니다.",
+    "en-US": "Deeply understand key video visuals, audio, and storyline highlights; launch independently on demand and manage with one click in the \"Deep Audio & Video Enhancement\" workspace.",
+    "es-ES": "Comprende en profundidad los puntos clave de las imágenes, el sonido y la trama del vídeo; actívalo de forma independiente bajo demanda y gestiónalo con un clic en el espacio de trabajo «Mejora profunda de audio y vídeo».",
+    "ar-EG": "فهم عميق لأهم تفاصيل الصورة والصوت والأحداث في الفيديو، مع تشغيل مستقل عند الحاجة وإدارة بنقرة واحدة من مساحة عمل «التحسين العميق للصوت والفيديو».",
+    "pt-PT": "Compreenda em profundidade os pontos-chave das imagens, do som e do enredo do vídeo; inicie de forma independente conforme necessário e gira com um clique na área de trabalho «Melhoria Profunda de Áudio e Vídeo».",
+    "ru-RU": "Глубокий анализ ключевых сцен, звука и сюжета видео: запускайте отдельно по требованию и управляйте в один клик в разделе «Глубокое улучшение аудио и видео».",
+    "ja-JP": "動画の映像・音声・ストーリーの要点を深く理解し、必要に応じて個別に起動でき、ワークスペースの「オーディオ・ビデオ高度強化」でワンクリック管理できます。",
+    "de-DE": "Verstehen Sie wichtige Bild-, Ton- und Handlungspunkte von Videos im Detail, starten Sie die Funktion bei Bedarf unabhängig und verwalten Sie sie mit einem Klick im Arbeitsbereich „Tiefenverbesserung für Audio & Video“.",
+    "fr-FR": "Analysez en profondeur les points clés des images, du son et du scénario de vos vidéos, lancez l'outil indépendamment à la demande et gérez-le en un clic dans l'espace de travail « Amélioration approfondie audio et vidéo ».",
+    "ko-KR": "영상의 화면, 소리 및 스토리 핵심을 깊이 이해하고 필요할 때 독립적으로 실행하며, 작업 공간의 「오디오 및 비디오 심층 향상」에서 원클릭으로 관리할 수 있습니다.",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(3732-3789)"],
-    "$id": 39883
+    "$id": 39883,
+    "$reviewed": {
+      "ar-EG": "970f3ede",
+      "de-DE": "46cd0050",
+      "en-US": "7e3415e0",
+      "es-ES": "2457873f",
+      "fr-FR": "bdb9f175",
+      "ja-JP": "e49ae284",
+      "ko-KR": "30313ada",
+      "pt-PT": "dc228aae",
+      "ru-RU": "b7544cc9"
+    }
   },
   "专用格式解析切槽": {
     "en-US": "Special format parsing and grooving",
@@ -987,30 +1010,52 @@
     }
   },
   "影音深度增强组件已安装就绪": {
-    "en-US": "The audio and video depth enhancement component is installed",
-    "es-ES": "El componente de mejora de profundidad de audio y video está instalado.",
-    "ar-EG": "تم تثبيت مكون تحسين عمق الصوت والفيديو",
-    "pt-PT": "O componente de aprimoramento de profundidade de áudio e vídeo está instalado",
-    "ru-RU": "Установлен компонент улучшения глубины звука и видео.",
-    "ja-JP": "オーディオとビデオの深度強化コンポーネントがインストールされています",
-    "de-DE": "Die Komponente zur Verbesserung der Audio- und Videotiefe ist installiert",
-    "fr-FR": "Le composant d'amélioration de la profondeur audio et vidéo est installé",
-    "ko-KR": "오디오 및 비디오 깊이 향상 구성 요소가 설치되었습니다.",
+    "en-US": "Deep Audio & Video Enhancement component is installed and ready",
+    "es-ES": "El componente de Mejora profunda de audio y vídeo está instalado y listo",
+    "ar-EG": "تم تثبيت مكون التحسين العميق للصوت والفيديو وهو جاهز للاستخدام",
+    "pt-PT": "O componente de Melhoria Profunda de Áudio e Vídeo está instalado e pronto",
+    "ru-RU": "Компонент глубокого улучшения аудио и видео установлен и готов к работе",
+    "ja-JP": "オーディオ・ビデオ高度強化コンポーネントのインストールが完了し、使用可能です",
+    "de-DE": "Die Komponente „Tiefenverbesserung für Audio & Video“ ist installiert und einsatzbereit",
+    "fr-FR": "Le composant d'amélioration approfondie audio et vidéo est installé et prêt",
+    "ko-KR": "오디오 및 비디오 심층 향상 구성 요소가 설치되어 준비되었습니다",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17027-17044)"],
-    "$id": 39885
+    "$id": 39885,
+    "$reviewed": {
+      "ar-EG": "5a980d13",
+      "de-DE": "12f59c15",
+      "en-US": "f21b5a42",
+      "es-ES": "1caea439",
+      "fr-FR": "85b80518",
+      "ja-JP": "273a0cdd",
+      "ko-KR": "b1d75513",
+      "pt-PT": "4c06cb60",
+      "ru-RU": "f11db883"
+    }
   },
   "已清理主要文件，剩余占用文件将在重启应用后自动释放": {
-    "en-US": "The main files have been cleaned up, and the remaining occupied files will be automatically released after restarting the application.",
-    "es-ES": "Los archivos principales se han limpiado y los archivos ocupados restantes se liberarán automáticamente después de reiniciar la aplicación.",
-    "ar-EG": "تم تنظيف الملفات الرئيسية، وسيتم تحرير الملفات المشغولة المتبقية تلقائيًا بعد إعادة تشغيل التطبيق.",
-    "pt-PT": "Os arquivos principais foram limpos e os arquivos ocupados restantes serão liberados automaticamente após reiniciar o aplicativo.",
+    "en-US": "Main files have been cleaned up; remaining files in use will be released automatically after restarting the app.",
+    "es-ES": "Se han limpiado los archivos principales; los archivos aún en uso se liberarán automáticamente al reiniciar la aplicación.",
+    "ar-EG": "تم تنظيف الملفات الرئيسية، وسيتم تحرير الملفات المستخدمة المتبقية تلقائيًا بعد إعادة تشغيل التطبيق.",
+    "pt-PT": "Os ficheiros principais foram limpos; os ficheiros restantes em utilização serão libertados automaticamente após reiniciar a aplicação.",
     "ru-RU": "Основные файлы очищены, а оставшиеся занятые файлы будут автоматически освобождены после перезапуска приложения.",
-    "ja-JP": "メインファイルはクリーンアップされており、残りの占有ファイルはアプリケーションの再起動後に自動的に解放されます。",
-    "de-DE": "Die Hauptdateien wurden bereinigt und die verbleibenden belegten Dateien werden nach dem Neustart der Anwendung automatisch freigegeben.",
-    "fr-FR": "Les fichiers principaux ont été nettoyés et les fichiers occupés restants seront automatiquement libérés après le redémarrage de l'application.",
-    "ko-KR": "주요 파일은 정리되었으며, 나머지 점유 파일은 응용 프로그램을 다시 시작한 후 자동으로 해제됩니다.",
+    "ja-JP": "主なファイルはクリーンアップされました。使用中の残りのファイルはアプリの再起動後に自動的に解放されます。",
+    "de-DE": "Die Hauptdateien wurden bereinigt. Verbleibende belegte Dateien werden nach dem Neustart der App automatisch freigegeben.",
+    "fr-FR": "Les fichiers principaux ont été nettoyés ; les fichiers encore utilisés seront automatiquement libérés après le redémarrage de l'application.",
+    "ko-KR": "주요 파일이 정리되었습니다. 사용 중인 나머지 파일은 앱을 다시 시작한 후 자동으로 해제됩니다.",
     "$files": ["src/renderer/components/plugin-center/PluginCenterOverlay.tsx(17742-17771)"],
-    "$id": 39886
+    "$id": 39886,
+    "$reviewed": {
+      "ar-EG": "bbea840d",
+      "de-DE": "b8c5554b",
+      "en-US": "9982210e",
+      "es-ES": "74c92bc8",
+      "fr-FR": "ec310f45",
+      "ja-JP": "35116c29",
+      "ko-KR": "3de6c0f7",
+      "pt-PT": "43ccdf3c",
+      "ru-RU": "1f4cb51b"
+    }
   },
   "插件卸载成功": {
     "en-US": "Plug-in uninstalled successfully",
@@ -3048,6 +3093,7 @@
       "en-US": "20716e92",
       "es-ES": "b21d78a4",
       "fr-FR": "084a5e54",
+      "ja-JP": "e6aa2cbd",
       "ko-KR": "2394e1a2",
       "pt-PT": "17a43d27",
       "ru-RU": "9f3efd0e"
@@ -3475,7 +3521,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/plugins/PluginNoviceDecisionCard.tsx(95-102)"],
-    "$id": 38619
+    "$id": 38619,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "普通办公电脑即可流畅运行，无需独立显卡": {
     "en-US": "An ordinary office computer can run smoothly without a separate graphics card",
@@ -3765,6 +3822,299 @@
       "ru-RU": "e6aea7a1"
     }
   },
+  "开启自动更新失败，请稍后重试": {
+    "en-US": "Failed to enable automatic updates, please try again later.",
+    "es-ES": "No se pudieron habilitar las actualizaciones automáticas. Vuelva a intentarlo más tarde.",
+    "ar-EG": "فشل تمكين التحديثات التلقائية، يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "Falha ao ativar as atualizações automáticas. Tente novamente mais tarde.",
+    "ru-RU": "Не удалось включить автоматическое обновление. Повторите попытку позже.",
+    "ja-JP": "自動更新を有効にできませんでした。後でもう一度お試しください。",
+    "de-DE": "Automatische Updates konnten nicht aktiviert werden. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Échec de l'activation des mises à jour automatiques, veuillez réessayer plus tard.",
+    "ko-KR": "자동 업데이트를 사용 설정할 수 없습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(2676-2694)"],
+    "$id": 40128,
+    "$reviewed": {
+      "ar-EG": "eea47eef",
+      "de-DE": "db82ea98",
+      "en-US": "b916f76b",
+      "es-ES": "62c3a07f",
+      "fr-FR": "80bf00fa",
+      "ja-JP": "b21dfa18",
+      "ko-KR": "458bff5f",
+      "pt-PT": "ab54e84a",
+      "ru-RU": "43eeaa01"
+    }
+  },
+  "萤核智能文件夹 - 更新日志": {
+    "en-US": "Firefly AI Folder - Release Notes",
+    "es-ES": "Firefly AI Folder - Registro de cambios",
+    "ar-EG": "Firefly AI Folder - سجل التحديث",
+    "pt-PT": "Pasta Inteligente Firefly - Registo de Alterações",
+    "ru-RU": "Интеллектуальная папка Firefly - журнал изменений",
+    "ja-JP": "Firefly AI Folder - 更新ログ",
+    "de-DE": "Firefly AI Folder - Änderungsprotokoll",
+    "fr-FR": "Firefly AI Folder - Notes de mise à jour",
+    "ko-KR": "형광석 스마트 폴더 - 업데이트 로그",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4032-4050)"],
+    "$id": 40129,
+    "$reviewed": {
+      "ar-EG": "fdfff8e6",
+      "de-DE": "9f0b67e8",
+      "en-US": "04f499d7",
+      "es-ES": "6fb816d0",
+      "fr-FR": "98fa5d5e",
+      "ja-JP": "8bbdf411",
+      "ko-KR": "1d6fc823",
+      "pt-PT": "3b9e8c4b",
+      "ru-RU": "f6f040ec"
+    }
+  },
+  "最新版本: v{version}": {
+    "en-US": "Latest version: v{version}",
+    "es-ES": "Última versión: v{version}",
+    "ar-EG": "أحدث إصدار: v{version}",
+    "pt-PT": "Versão mais recente: v{version}",
+    "ru-RU": "Последняя версия: v{version}",
+    "ja-JP": "最新バージョン: v{version}",
+    "de-DE": "Neueste Version: v{version}",
+    "fr-FR": "Dernière version : v{version}",
+    "ko-KR": "최신 버전: v{version}",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4121-4141)"],
+    "$id": 40130,
+    "$reviewed": {
+      "ar-EG": "d621e98d",
+      "de-DE": "ba450ec1",
+      "en-US": "8ab8b381",
+      "es-ES": "0139b142",
+      "fr-FR": "fc96f905",
+      "ja-JP": "26652ca9",
+      "ko-KR": "566555a2",
+      "pt-PT": "a1d078fb",
+      "ru-RU": "0be32a48"
+    }
+  },
+  "应用商店已发布新版本，请前往商店查看更新说明并升级": {
+    "en-US": "A new version is available in the app store. Please go to the store to view the release notes and upgrade.",
+    "es-ES": "La tienda de aplicaciones ha publicado una nueva versión. Ve a la tienda para consultar las notas de actualización y actualizar.",
+    "ar-EG": "أصدر متجر التطبيقات إصدارًا جديدًا، يرجى الانتقال إلى المتجر للتحقق من تعليمات التحديث والترقية",
+    "pt-PT": "A loja de aplicações lançou uma nova versão. Aceda à loja para consultar as notas de atualização e atualizar.",
+    "ru-RU": "В магазине приложений выпущена новая версия. Пожалуйста, зайдите в магазин, чтобы проверить инструкции по обновлению и выполнить обновление.",
+    "ja-JP": "App Store で新しいバージョンがリリースされました。ストアにアクセスして更新手順を確認し、アップグレードしてください。",
+    "de-DE": "Der App Store hat eine neue Version veröffentlicht. Bitte gehen Sie zum Store, um die Aktualisierungsanweisungen zu lesen und ein Upgrade durchzuführen",
+    "fr-FR": "L'App Store a publié une nouvelle version, veuillez vous rendre sur l'App Store pour vérifier les instructions de mise à jour et effectuer la mise à niveau.",
+    "ko-KR": "앱 스토어에서 새 버전이 출시되었습니다. 스토어에 가서 업데이트 지침을 확인하고 업그레이드하세요.",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4789-4818)"],
+    "$id": 40131,
+    "$reviewed": {
+      "ar-EG": "fe81a1f5",
+      "de-DE": "da7a8f8b",
+      "en-US": "c195d433",
+      "es-ES": "5866a663",
+      "fr-FR": "20b2f00c",
+      "ja-JP": "73b581e0",
+      "ko-KR": "3d74f09b",
+      "pt-PT": "9359f7a1",
+      "ru-RU": "842cfa14"
+    }
+  },
+  "包含多项性能优化与问题修复": {
+    "en-US": "Contains multiple performance optimizations and bug fixes",
+    "es-ES": "Contiene múltiples optimizaciones de rendimiento y correcciones de errores.",
+    "ar-EG": "يحتوي على تحسينات متعددة للأداء وإصلاحات للأخطاء",
+    "pt-PT": "Contém várias otimizações de desempenho e correções de erros",
+    "ru-RU": "Содержит множество оптимизаций производительности и исправления ошибок.",
+    "ja-JP": "複数のパフォーマンスの最適化とバグ修正が含まれています",
+    "de-DE": "Enthält mehrere Leistungsoptimierungen und Fehlerbehebungen",
+    "fr-FR": "Contient plusieurs optimisations de performances et corrections de bugs",
+    "ko-KR": "여러 성능 최적화 및 버그 수정이 포함되어 있습니다.",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(4840-4857)"],
+    "$id": 40132,
+    "$reviewed": {
+      "ar-EG": "e391406c",
+      "de-DE": "21e81f31",
+      "en-US": "f8afdd88",
+      "es-ES": "8a871119",
+      "fr-FR": "acda8604",
+      "ja-JP": "10a77e0c",
+      "ko-KR": "5fa4dc4a",
+      "pt-PT": "9fd0a08e",
+      "ru-RU": "126b174d"
+    }
+  },
+  "请通过系统软件中心或 Flatpak 获取此版本更新": {
+    "en-US": "Please get this version update through System Software Center or Flatpak",
+    "es-ES": "Obtenga esta actualización de versión a través del Centro de software del sistema o Flatpak",
+    "ar-EG": "يرجى الحصول على تحديث هذا الإصدار من خلال System Software Center أو Flatpak",
+    "pt-PT": "Obtenha esta atualização de versão através do System Software Center ou Flatpak",
+    "ru-RU": "Загрузите это обновление версии через Центр системного программного обеспечения или Flatpak.",
+    "ja-JP": "このバージョン アップデートは、システム ソフトウェア センターまたは Flatpak から入手してください。",
+    "de-DE": "Bitte beziehen Sie dieses Versionsupdate über das System Software Center oder Flatpak",
+    "fr-FR": "Veuillez obtenir cette mise à jour de version via System Software Center ou Flatpak",
+    "ko-KR": "시스템 소프트웨어 센터 또는 Flatpak을 통해 이 버전 업데이트를 받으십시오.",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(5048-5078)"],
+    "$id": 40133,
+    "$reviewed": {
+      "ar-EG": "d4c3aa8c",
+      "de-DE": "ccc2fcbb",
+      "en-US": "a8939cef",
+      "es-ES": "78c75231",
+      "fr-FR": "409e186d",
+      "ja-JP": "1ae58bb6",
+      "ko-KR": "d3e7b676",
+      "pt-PT": "2aed2c5d",
+      "ru-RU": "8f384d41"
+    }
+  },
+  "关闭": {
+    "en-US": "Close",
+    "es-ES": "Cerrar",
+    "ar-EG": "إغلاق",
+    "pt-PT": "Fechar",
+    "ru-RU": "Закрыть",
+    "ja-JP": "閉じる",
+    "de-DE": "Schließen",
+    "fr-FR": "Fermer",
+    "ko-KR": "닫기",
+    "$files": [
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(5633-5639)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(6407-6413)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(7430-7436)",
+      "src/renderer/components/update/UpdateChangelogDialog.tsx(7571-7577)"
+    ],
+    "$id": 40134,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
+  },
+  "前往 Microsoft Store 更新": {
+    "en-US": "Go to Microsoft Store to update",
+    "es-ES": "Vaya a Microsoft Store para actualizar",
+    "ar-EG": "انتقل إلى متجر Microsoft للتحديث",
+    "pt-PT": "Aceder à Microsoft Store para atualizar",
+    "ru-RU": "Перейдите в Microsoft Store для обновления.",
+    "ja-JP": "Microsoft Storeにアクセスしてアップデートしてください",
+    "de-DE": "Gehen Sie zum Aktualisieren zum Microsoft Store",
+    "fr-FR": "Accédez au Microsoft Store pour mettre à jour",
+    "ko-KR": "업데이트하려면 Microsoft Store로 이동하세요.",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(5927-5952)"],
+    "$id": 40135,
+    "$reviewed": {
+      "ar-EG": "2668f4e9",
+      "de-DE": "1a0f3471",
+      "en-US": "595b6282",
+      "es-ES": "77fd6e48",
+      "fr-FR": "9113868d",
+      "ja-JP": "e60ee6d8",
+      "ko-KR": "42627100",
+      "pt-PT": "3a8968d0",
+      "ru-RU": "8f8efff4"
+    }
+  },
+  "知道了": {
+    "en-US": "Got it",
+    "es-ES": "Entendido",
+    "ar-EG": "فهمت",
+    "pt-PT": "Entendido",
+    "ru-RU": "Понятно",
+    "ja-JP": "わかりました",
+    "de-DE": "Verstanden",
+    "fr-FR": "Compris",
+    "ko-KR": "확인",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6129-6136)"],
+    "$id": 40136,
+    "$reviewed": {
+      "ar-EG": "659d0fe5",
+      "de-DE": "5e8d360b",
+      "en-US": "5b8027fa",
+      "es-ES": "ee24e6fe",
+      "fr-FR": "2cf4d865",
+      "ja-JP": "e3738025",
+      "ko-KR": "468266d6",
+      "pt-PT": "ee24e6fe",
+      "ru-RU": "f127f2a1"
+    }
+  },
+  "无法打开下载页面": {
+    "en-US": "Unable to open download page",
+    "es-ES": "No se puede abrir la página de descarga",
+    "ar-EG": "غير قادر على فتح صفحة التحميل",
+    "pt-PT": "Não foi possível abrir a página de download",
+    "ru-RU": "Невозможно открыть страницу загрузки",
+    "ja-JP": "ダウンロードページを開けません",
+    "de-DE": "Download-Seite kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir la page de téléchargement",
+    "ko-KR": "다운로드 페이지를 열 수 없습니다",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6649-6661)"],
+    "$id": 40137,
+    "$reviewed": {
+      "ar-EG": "f5b326f9",
+      "de-DE": "128a8b6a",
+      "en-US": "c162a541",
+      "es-ES": "45786302",
+      "fr-FR": "609d5959",
+      "ja-JP": "a4755349",
+      "ko-KR": "0251c517",
+      "pt-PT": "c4845b69",
+      "ru-RU": "2eb9bfdf"
+    }
+  },
+  "去官网下载新版": {
+    "en-US": "Download new version from official website",
+    "es-ES": "Ir al sitio web oficial para descargar la nueva versión",
+    "ar-EG": "تحميل الإصدار الجديد من الموقع الرسمي",
+    "pt-PT": "Transferir nova versão no sítio web oficial",
+    "ru-RU": "Перейти на официальный сайт для загрузки новой версии",
+    "ja-JP": "公式サイトから最新版をダウンロード",
+    "de-DE": "Neue Version von der offiziellen Website herunterladen",
+    "fr-FR": "Télécharger la nouvelle version sur le site officiel",
+    "ko-KR": "공식 홈페이지에서 새 버전 다운로드",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(6852-6863)"],
+    "$id": 40138,
+    "$reviewed": {
+      "ar-EG": "aa183dbc",
+      "de-DE": "f135dd8b",
+      "en-US": "87fed147",
+      "es-ES": "60e85e46",
+      "fr-FR": "6e6c04b5",
+      "ja-JP": "e4cd04d5",
+      "ko-KR": "a211c221",
+      "pt-PT": "cf3b63dd",
+      "ru-RU": "c78a2376"
+    }
+  },
+  "启动自动更新": {
+    "en-US": "Start automatic updates",
+    "es-ES": "Iniciar actualizaciones automáticas",
+    "ar-EG": "ابدأ التحديثات التلقائية",
+    "pt-PT": "Iniciar atualizações automáticas",
+    "ru-RU": "Запустить автоматические обновления",
+    "ja-JP": "自動アップデートを開始する",
+    "de-DE": "Automatische Updates starten",
+    "fr-FR": "Démarrer les mises à jour automatiques",
+    "ko-KR": "자동 업데이트 시작",
+    "$files": ["src/renderer/components/update/UpdateChangelogDialog.tsx(7202-7212)"],
+    "$id": 40139,
+    "$reviewed": {
+      "ar-EG": "0137eba6",
+      "de-DE": "362d110f",
+      "en-US": "8a008980",
+      "es-ES": "ed87cdfc",
+      "fr-FR": "364b3431",
+      "ja-JP": "90b8979d",
+      "ko-KR": "7d30f781",
+      "pt-PT": "6fa3424a",
+      "ru-RU": "226622c4"
+    }
+  },
   "重要版本更新提示": {
     "en-US": "Important version update notice",
     "es-ES": "Aviso de actualización de versión importante",
@@ -3775,7 +4125,7 @@
     "de-DE": "Wichtige Versionshinweise",
     "fr-FR": "Avis de mise à jour majeure",
     "ko-KR": "중요 버전 업데이트 알림",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(2974-2986)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3108-3120)"],
     "$id": 21098,
     "$reviewed": {
       "ar-EG": "6a8c9403",
@@ -3799,7 +4149,7 @@
     "de-DE": "Es wurde eine wesentliche architektonische oder protokollbezogene Weiterentwicklung der App festgestellt. Die aktuelle Version kann die Basisservices nicht mehr bereitstellen; ein Upgrade auf v{version} ist erforderlich, um die Nutzung wieder aufzunehmen.",
     "fr-FR": "Une évolution importante de l'architecture ou du protocole a été détectée ; la version actuelle ne peut plus fournir les services de base. Il est impératif de mettre à niveau vers v{version} pour rétablir le fonctionnement.",
     "ko-KR": "앱에 중대한 아키텍처 또는 프로토콜 변경이 감지되어 현재 버전에서는 기본 서비스를 더 이상 제공할 수 없습니다. v{version}으로 업그레이드해야 사용을 재개할 수 있습니다.",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3111-3189)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3245-3323)"],
     "$id": 21099,
     "$reviewed": {
       "ar-EG": "72e62dc7",
@@ -3823,7 +4173,7 @@
     "de-DE": "Neueste Version",
     "fr-FR": "Dernière version",
     "ko-KR": "최신 버전",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3253-3261)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3387-3395)"],
     "$id": 38326,
     "$reviewed": {
       "ar-EG": "cbeeb1b3",
@@ -3847,7 +4197,7 @@
     "de-DE": "Differenzielle Zuzugsübertragung wird geladen...",
     "fr-FR": "Téléchargement incrémental par différences en cours...",
     "ko-KR": "차등 증분 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3789-3804)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(3923-3938)"],
     "$id": 21100,
     "$reviewed": {
       "ar-EG": "172ebf61",
@@ -3871,7 +4221,7 @@
     "de-DE": "Geschwindigkeit: {speed}/s",
     "fr-FR": "Vitesse : {speed}/s",
     "ko-KR": "속도: {speed}/s",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4401-4418)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4535-4552)"],
     "$id": 21101,
     "$reviewed": {
       "ar-EG": "4c25c475",
@@ -3879,6 +4229,7 @@
       "en-US": "877bde6b",
       "es-ES": "2a93023e",
       "fr-FR": "9eb8f88a",
+      "ja-JP": "ac43b9d4",
       "ko-KR": "4f975b29",
       "pt-PT": "4200bec7",
       "ru-RU": "d3c91491"
@@ -3894,7 +4245,7 @@
     "de-DE": "Netzwerkausfall beim Herunterladen des Update-Pakets",
     "fr-FR": "Obstacle réseau rencontré lors du téléchargement du paquet de mise à jour",
     "ko-KR": "업데이트 패키지 다운로드 중 네트워크 장애 발생",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4880-4895)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5014-5029)"],
     "$id": 21102,
     "$reviewed": {
       "ar-EG": "3c9cd8d8",
@@ -3918,7 +4269,7 @@
     "de-DE": "Netzwerkzeitüberschreitung oder nicht erreichbar",
     "fr-FR": "Délai d'attente d'expiration de la connexion ou réseau inatteignable",
     "ko-KR": "네트워크 연결 시간 초과 또는 접근 불가",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(4961-4975)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5095-5109)"],
     "$id": 21103,
     "$reviewed": {
       "ar-EG": "82309d1e",
@@ -3932,6 +4283,33 @@
       "ru-RU": "5b8b98fc"
     }
   },
+  "未找到安装包，请重新下载": {
+    "en-US": "Installation package not found, please download again",
+    "es-ES": "No se encontró el paquete de instalación, descárguelo nuevamente",
+    "ar-EG": "لم يتم العثور على حزمة التثبيت، يرجى التنزيل مرة أخرى",
+    "pt-PT": "Pacote de instalação não encontrado. Transfira-o novamente.",
+    "ru-RU": "Установочный пакет не найден, загрузите еще раз",
+    "ja-JP": "インストール パッケージが見つかりません。もう一度ダウンロードしてください",
+    "de-DE": "Installationspaket nicht gefunden, bitte erneut herunterladen",
+    "fr-FR": "Package d'installation introuvable, veuillez le télécharger à nouveau",
+    "ko-KR": "설치 패키지를 찾을 수 없습니다. 다시 다운로드하십시오.",
+    "$files": [
+      "src/renderer/components/update/UpdateNotification.tsx(6855-6871)",
+      "src/renderer/components/update/UpdateNotification.tsx(7314-7330)"
+    ],
+    "$id": 40140,
+    "$reviewed": {
+      "ar-EG": "12211563",
+      "de-DE": "47d939fc",
+      "en-US": "47824d27",
+      "es-ES": "8beb08b4",
+      "fr-FR": "31f72fb7",
+      "ja-JP": "84cc6c76",
+      "ko-KR": "f5031600",
+      "pt-PT": "07e3b920",
+      "ru-RU": "a5eff197"
+    }
+  },
   "打开安装包完成更新": {
     "en-US": "Open the installation package to complete the update",
     "es-ES": "Abra el paquete de instalación para completar la actualización.",
@@ -3942,7 +4320,7 @@
     "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
     "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
     "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(5825-5838)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7484-7497)"],
     "$id": 38600,
     "$reviewed": {
       "ar-EG": "230d0dd8",
@@ -3966,7 +4344,7 @@
     "de-DE": "Aufbereiten des Überlagerungshinweises...",
     "fr-FR": "Préparation de l'installation par écrasement en cours...",
     "ko-KR": "자동 덮어쓰기 설치 준비 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6321-6336)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7980-7995)"],
     "$id": 21104,
     "$reviewed": {
       "ar-EG": "b07f18db",
@@ -3990,7 +4368,7 @@
     "de-DE": "Sofort neu starten und aktivieren",
     "fr-FR": "Redémarrer immédiatement pour appliquer les changements",
     "ko-KR": "즉시 재시작하여 적용",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6340-6351)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7999-8010)"],
     "$id": 21105,
     "$reviewed": {
       "ar-EG": "c84d4911",
@@ -4014,7 +4392,7 @@
     "de-DE": "Neuer Suchvorgang läuft...",
     "fr-FR": "Nouvelle détection en cours...",
     "ko-KR": "재탐색 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6951-6964)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8610-8623)"],
     "$id": 21106,
     "$reviewed": {
       "ar-EG": "2ff50898",
@@ -4038,7 +4416,7 @@
     "de-DE": "Verbindung erneut herstellen",
     "fr-FR": "Tenter de reconnecter",
     "ko-KR": "연결 재시도",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(6968-6976)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8627-8635)"],
     "$id": 21107,
     "$reviewed": {
       "ar-EG": "0465e950",
@@ -4062,7 +4440,7 @@
     "de-DE": "Update-Paket wird mit hoher Geschwindigkeit heruntergeladen...",
     "fr-FR": "Téléchargement accéléré du paquet de mise à jour en cours...",
     "ko-KR": "고속으로 업데이트 패키지 다운로드 중...",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7202-7218)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8861-8877)"],
     "$id": 21108,
     "$reviewed": {
       "ar-EG": "81e013d4",
@@ -4086,7 +4464,7 @@
     "de-DE": "Website manuell herunterladen",
     "fr-FR": "Téléchargement manuel depuis le site officiel",
     "ko-KR": "공식 웹사이트에서 수동으로 다운로드",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(7555-7565)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9214-9224)"],
     "$id": 21109,
     "$reviewed": {
       "ar-EG": "1dcc6fa8",
@@ -4110,7 +4488,7 @@
     "de-DE": "App beenden",
     "fr-FR": "Quitter l'application",
     "ko-KR": "앱에서 종료",
-    "$files": ["src/renderer/components/update/UpdateNotification.tsx(8215-8223)"],
+    "$files": ["src/renderer/components/update/UpdateNotification.tsx(9874-9882)"],
     "$id": 21110,
     "$reviewed": {
       "ar-EG": "25069110",

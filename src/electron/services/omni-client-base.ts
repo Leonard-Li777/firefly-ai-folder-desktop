@@ -858,6 +858,20 @@ export class OmniClientBase {
   ): Promise<OmniVectorGetResponse | null> {
     if (!fileFingerprints.length) return { vectors: [], count: 0 }
     if (options?.signal?.aborted) return null
+    if (processReaper.isQuittingState()) {
+      logger.debug(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] 应用正在退出，短路 /api/v1/vector/get 请求'
+      )
+      return null
+    }
+    if (typeof omniService?.isReady === 'function' && !omniService.isReady()) {
+      logger.debug(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] Omni 尚未就绪，短路 /api/v1/vector/get 请求'
+      )
+      return null
+    }
     try {
       const includeVectors = options?.includeVectors ?? true
       const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/vector/get`, {
@@ -881,10 +895,22 @@ export class OmniClientBase {
       }
       return (await res.json()) as OmniVectorGetResponse
     } catch (err) {
-      logger.warn(
-        LogCategory.DIMENSION_SERVICE,
-        `[OmniClient] /api/v1/vector/get 请求异常: ${err instanceof Error ? err.message : String(err)}`
-      )
+      const errMsg = err instanceof Error ? err.message : String(err)
+      if (
+        options?.signal?.aborted ||
+        processReaper.isQuittingState() ||
+        (typeof omniService?.isReady === 'function' && !omniService.isReady())
+      ) {
+        logger.debug(
+          LogCategory.DIMENSION_SERVICE,
+          `[OmniClient] /api/v1/vector/get 请求中止或 Omni 未就绪，已降级返回 null: ${errMsg}`
+        )
+      } else {
+        logger.warn(
+          LogCategory.DIMENSION_SERVICE,
+          `[OmniClient] /api/v1/vector/get 请求异常: ${errMsg}`
+        )
+      }
       return null
     }
   }

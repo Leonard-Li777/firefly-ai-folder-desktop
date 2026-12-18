@@ -1859,19 +1859,30 @@
     }
   },
   "有两项配置需要开启生成式引擎。": {
-    "en-US": "There are two configurations required to enable the generative engine.",
-    "es-ES": "Se requieren dos configuraciones para habilitar el motor generativo.",
-    "ar-EG": "هناك نوعان من التكوينات المطلوبة لتمكين المحرك التوليدي.",
-    "pt-PT": "Existem duas configurações necessárias para ativar o mecanismo generativo.",
-    "ru-RU": "Для включения генеративного механизма необходимы две конфигурации.",
-    "ja-JP": "生成エンジンを有効にするには 2 つの構成が必要です。",
-    "de-DE": "Zur Aktivierung der generativen Engine sind zwei Konfigurationen erforderlich.",
-    "fr-FR": "Deux configurations sont requises pour activer le moteur génératif.",
-    "ko-KR": "생성 엔진을 활성화하려면 두 가지 구성이 필요합니다.",
+    "en-US": "Two settings require enabling the generative engine.",
+    "es-ES": "Dos ajustes requieren activar el motor generativo.",
+    "ar-EG": "يتطلب إعدادان تفعيل المحرك التوليدي.",
+    "pt-PT": "Existem duas definições que requerem a ativação do motor generativo.",
+    "ru-RU": "Для двух параметров требуется включить генеративный движок.",
+    "ja-JP": "2つの設定で生成エンジンを有効にする必要があります。",
+    "de-DE": "Für zwei Einstellungen muss die generative Engine aktiviert werden.",
+    "fr-FR": "Deux paramètres nécessitent d'activer le moteur génératif.",
+    "ko-KR": "두 가지 설정에 생성형 엔진 활성화가 필요합니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(12371-12390)"
     ],
-    "$id": 39912
+    "$id": 39912,
+    "$reviewed": {
+      "ar-EG": "165b26fc",
+      "de-DE": "68a831db",
+      "en-US": "0df2e5b2",
+      "es-ES": "a3929e92",
+      "fr-FR": "d82312ed",
+      "ja-JP": "c8f691f4",
+      "ko-KR": "a7d5a26b",
+      "pt-PT": "967dafc8",
+      "ru-RU": "b3e7d970"
+    }
   },
   "去开启": {
     "en-US": "Enable",
@@ -1879,7 +1890,7 @@
     "ar-EG": "تفعيل",
     "pt-PT": "Ativar",
     "ru-RU": "Включить",
-    "ja-JP": "開く",
+    "ja-JP": "有効にする",
     "de-DE": "Aktivieren",
     "fr-FR": "Activer",
     "ko-KR": "활성화",
@@ -1893,6 +1904,7 @@
       "en-US": "20063ad9",
       "es-ES": "87c84fec",
       "fr-FR": "b96fa78d",
+      "ja-JP": "3a2bb8c3",
       "ko-KR": "bbf831ad",
       "pt-PT": "dbb3d05d",
       "ru-RU": "66be7e0c"
@@ -1973,6 +1985,7 @@
       "en-US": "3b47e8ba",
       "es-ES": "46b8693e",
       "fr-FR": "3d7ea88c",
+      "ja-JP": "d85ba709",
       "ko-KR": "150ca00b",
       "pt-PT": "1666765b",
       "ru-RU": "3b1ef730"
@@ -2078,6 +2091,7 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -2556,19 +2570,30 @@
     }
   },
   "未能识别有效的规则内容，请确认外部AI回复了正确的规则块": {
-    "en-US": "Unable to identify valid rule content, please confirm that the external AI replied to the correct rule block",
-    "es-ES": "No se puede identificar el contenido válido de la regla. Confirme que la IA externa respondió al bloque de reglas correcto.",
-    "ar-EG": "غير قادر على تحديد محتوى القاعدة الصالحة، يرجى التأكد من أن الذكاء الاصطناعي الخارجي قد رد على مجموعة القاعدة الصحيحة",
-    "pt-PT": "Não foi possível identificar o conteúdo válido da regra. Confirme se a IA externa respondeu ao bloco de regras correto",
-    "ru-RU": "Не удалось определить допустимое содержание правила. Подтвердите, что внешний ИИ ответил на правильный блок правил.",
-    "ja-JP": "有効なルールの内容を識別できません。外部 AI が正しいルール ブロックに応答したことを確認してください。",
-    "de-DE": "Es konnte kein gültiger Regelinhalt identifiziert werden. Bitte bestätigen Sie, dass die externe KI auf den richtigen Regelblock geantwortet hat",
-    "fr-FR": "Impossible d'identifier le contenu d'une règle valide. Veuillez confirmer que l'IA externe a répondu au bon bloc de règles.",
-    "ko-KR": "유효한 규칙 콘텐츠를 식별할 수 없습니다. 외부 AI가 올바른 규칙 블록에 응답했는지 확인하세요.",
+    "en-US": "Unable to recognize valid rule content. Please confirm that the external AI replied with the correct rule block.",
+    "es-ES": "No se pudo reconocer un contenido de regla válido. Confirma que la IA externa respondió con el bloque de reglas correcto.",
+    "ar-EG": "تعذر التعرف على محتوى قاعدة صالح. يرجى التأكد من أن الذكاء الاصطناعي الخارجي رد بكتلة القواعد الصحيحة.",
+    "pt-PT": "Não foi possível reconhecer conteúdo de regra válido. Confirme que a IA externa respondeu com o bloco de regras correto.",
+    "ru-RU": "Не удалось распознать корректное содержимое правил. Убедитесь, что внешний ИИ вернул правильный блок правил.",
+    "ja-JP": "有効なルール内容を認識できませんでした。外部 AI が正しいルールブロックを返したか確認してください。",
+    "de-DE": "Kein gültiger Regelinhalt erkannt. Bitte prüfen Sie, ob die externe KI den richtigen Regelblock zurückgegeben hat.",
+    "fr-FR": "Impossible de reconnaître un contenu de règle valide. Veuillez vérifier que l'IA externe a renvoyé le bon bloc de règles.",
+    "ko-KR": "유효한 규칙 내용을 인식할 수 없습니다. 외부 AI가 올바른 규칙 블록을 반환했는지 확인하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(8763-8795)"
     ],
-    "$id": 39915
+    "$id": 39915,
+    "$reviewed": {
+      "ar-EG": "c23b4859",
+      "de-DE": "bac0b1db",
+      "en-US": "80c435f6",
+      "es-ES": "28387c80",
+      "fr-FR": "3d4dcb53",
+      "ja-JP": "7cd7b286",
+      "ko-KR": "e9de0ec7",
+      "pt-PT": "4a496f59",
+      "ru-RU": "279ebc21"
+    }
   },
   "提示：命名格式与附加属性模板似乎都包含日期，可能导致文件名出现重复日期。": {
     "en-US": "Tip: Both the naming format and attribute template appear to include a date, which may cause duplicate dates in filenames.",
@@ -2661,7 +2686,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(12972-12982)"
     ],
-    "$id": 39916
+    "$id": 39916,
+    "$reviewed": {
+      "ar-EG": "706d2c16",
+      "de-DE": "b033dae1",
+      "en-US": "d429a93a",
+      "es-ES": "849b6ef9",
+      "fr-FR": "bb922d3e",
+      "ja-JP": "7b28d1b3",
+      "ko-KR": "121b81f4",
+      "pt-PT": "9abaa8e2",
+      "ru-RU": "6c4a7207"
+    }
   },
   "外部助手生成": {
     "en-US": "External assistant",
@@ -2716,20 +2752,31 @@
     }
   },
   "复制目录概览与提示词": {
-    "en-US": "Copy catalog overview and prompt words",
-    "es-ES": "Copiar descripción general del catálogo y palabras clave",
-    "ar-EG": "انسخ نظرة عامة على الكتالوج والكلمات السريعة",
-    "pt-PT": "Copie a visão geral do catálogo e as palavras de alerta",
-    "ru-RU": "Скопируйте обзор каталога и подсказки",
-    "ja-JP": "カタログの概要とプロンプトの言葉をコピーする",
-    "de-DE": "Kopieren Sie die Katalogübersicht und die Aufforderungswörter",
-    "fr-FR": "Copier l'aperçu du catalogue et les mots d'invite",
-    "ko-KR": "카탈로그 개요 및 프롬프트 단어 복사",
+    "en-US": "Copy directory overview and prompt",
+    "es-ES": "Copiar resumen del directorio y el prompt",
+    "ar-EG": "نسخ نظرة عامة على الدليل والموجّه (Prompt)",
+    "pt-PT": "Copiar visão geral do diretório e prompt",
+    "ru-RU": "Скопировать обзор каталога и промпт",
+    "ja-JP": "ディレクトリ概要とプロンプトをコピー",
+    "de-DE": "Verzeichnisübersicht und Prompt kopieren",
+    "fr-FR": "Copier l'aperçu du répertoire et le prompt",
+    "ko-KR": "디렉터리 개요 및 프롬프트 복사",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14569-14583)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(14868-14882)"
     ],
-    "$id": 39917
+    "$id": 39917,
+    "$reviewed": {
+      "ar-EG": "d19226b9",
+      "de-DE": "3f0cba81",
+      "en-US": "e9d4779e",
+      "es-ES": "40d82419",
+      "fr-FR": "717083f1",
+      "ja-JP": "8175b6c0",
+      "ko-KR": "e18fd5e7",
+      "pt-PT": "b2b05327",
+      "ru-RU": "1004d7a9"
+    }
   },
   "已复制": {
     "en-US": "Copied",
@@ -2811,19 +2858,30 @@
     }
   },
   "目录概览与提示词预览": {
-    "en-US": "Table of Contents Overview and Prompt Word Preview",
-    "es-ES": "Descripción general de la tabla de contenidos y vista previa rápida de Word",
-    "ar-EG": "نظرة عامة على جدول المحتويات ومعاينة Word السريعة",
-    "pt-PT": "Visão geral do índice e visualização do prompt do Word",
-    "ru-RU": "Обзор оглавления и предварительный просмотр в Word",
-    "ja-JP": "目次の概要とプロンプトワードプレビュー",
-    "de-DE": "Übersicht über das Inhaltsverzeichnis und Prompt-Word-Vorschau",
-    "fr-FR": "Présentation de la table des matières et aperçu rapide de Word",
-    "ko-KR": "목차 개요 및 프롬프트 단어 미리보기",
+    "en-US": "Directory overview and prompt preview",
+    "es-ES": "Vista previa del resumen del directorio y del prompt",
+    "ar-EG": "معاينة نظرة عامة على الدليل والموجّه",
+    "pt-PT": "Pré-visualização da visão geral do diretório e do prompt",
+    "ru-RU": "Предпросмотр обзора каталога и промпта",
+    "ja-JP": "ディレクトリ概要とプロンプトのプレビュー",
+    "de-DE": "Vorschau von Verzeichnisübersicht und Prompt",
+    "fr-FR": "Aperçu du répertoire et du prompt",
+    "ko-KR": "디렉터리 개요 및 프롬프트 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16422-16436)"
     ],
-    "$id": 39918
+    "$id": 39918,
+    "$reviewed": {
+      "ar-EG": "ce4d72d4",
+      "de-DE": "2267bb90",
+      "en-US": "19df992b",
+      "es-ES": "9aa05f2e",
+      "fr-FR": "0f043b02",
+      "ja-JP": "1e388232",
+      "ko-KR": "dd64b4f7",
+      "pt-PT": "fd0c9834",
+      "ru-RU": "597c8618"
+    }
   },
   "正在准备目录概览说明…": {
     "en-US": "Preparing directory overview instructions…",
@@ -2949,6 +3007,7 @@
       "en-US": "0803865a",
       "es-ES": "1fc1f538",
       "fr-FR": "29ad8981",
+      "ja-JP": "5f192ca9",
       "ko-KR": "2f910c93",
       "pt-PT": "1f0e233b",
       "ru-RU": "66bfe600"
@@ -3036,62 +3095,106 @@
     "en-US": "Open external AI assistant",
     "es-ES": "Abrir asistente de IA externo",
     "ar-EG": "افتح مساعد الذكاء الاصطناعي الخارجي",
-    "pt-PT": "Abra o assistente externo de IA",
+    "pt-PT": "Abrir assistente de IA externo",
     "ru-RU": "Открыть внешний AI-помощник",
     "ja-JP": "外部 AI アシスタントを開く",
-    "de-DE": "Öffnen Sie den externen KI-Assistenten",
+    "de-DE": "Externen KI-Assistenten öffnen",
     "fr-FR": "Ouvrir l'assistant IA externe",
     "ko-KR": "외부 AI 도우미 열기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(20699-20713)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21008-21022)"
     ],
-    "$id": 39919
+    "$id": 39919,
+    "$reviewed": {
+      "ar-EG": "ceedbafa",
+      "de-DE": "8aae773d",
+      "en-US": "8e71b2a1",
+      "es-ES": "d9dccba9",
+      "fr-FR": "ff231531",
+      "ja-JP": "c550eec0",
+      "ko-KR": "792c58b6",
+      "pt-PT": "587e91d0",
+      "ru-RU": "2fdcd6ba"
+    }
   },
   "选择任意外部助手，粘贴发送并沟通你的命名与整理想法：": {
     "en-US": "Choose any external assistant, paste to send and communicate your naming and organization ideas:",
-    "es-ES": "Elige cualquier asistente externo, pégalo para enviar y comunicar tus ideas de naming y organización:",
+    "es-ES": "Elige cualquier asistente externo, pega para enviar y comparte tus ideas de nomenclatura y organización:",
     "ar-EG": "اختر أي مساعد خارجي، والصقه لإرسال وتوصيل أفكارك المتعلقة بالتسمية والتنظيم:",
-    "pt-PT": "Escolha qualquer assistente externo, cole para enviar e comunicar suas ideias de nomenclatura e organização:",
+    "pt-PT": "Escolha qualquer assistente externo, cole para enviar e partilhe as suas ideias de nomenclatura e organização:",
     "ru-RU": "Выберите любого внешнего помощника, вставьте его, чтобы отправить и сообщить свои идеи по названию и организации:",
     "ja-JP": "外部アシスタントを選択し、貼り付けて名前付けや編成のアイデアを送信し、伝えます。",
     "de-DE": "Wählen Sie einen beliebigen externen Assistenten, fügen Sie ihn zum Senden ein und kommunizieren Sie Ihre Namens- und Organisationsideen:",
     "fr-FR": "Choisissez n'importe quel assistant externe, collez-le pour envoyer et communiquez vos idées de dénomination et d'organisation :",
-    "ko-KR": "외부 보조자를 선택하고 붙여넣어 이름 지정 및 조직 아이디어를 보내고 전달하세요.",
+    "ko-KR": "외부 어시스턴트를 선택하고 붙여넣어 전송한 뒤 이름 지정 및 정리 아이디어를 논의하세요:",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(21188-21218)"
     ],
-    "$id": 39920
+    "$id": 39920,
+    "$reviewed": {
+      "ar-EG": "57c948ed",
+      "de-DE": "c6997237",
+      "en-US": "6a668e62",
+      "es-ES": "4e84e469",
+      "fr-FR": "e91eae24",
+      "ja-JP": "bdc963c0",
+      "ko-KR": "ecc665b5",
+      "pt-PT": "539409fe",
+      "ru-RU": "0b4dde07"
+    }
   },
   "免登录": {
-    "en-US": "No need to log in",
-    "es-ES": "No es necesario iniciar sesión",
-    "ar-EG": "لا حاجة لتسجيل الدخول",
-    "pt-PT": "Não há necessidade de fazer login",
-    "ru-RU": "Нет необходимости входить в систему",
-    "ja-JP": "ログインする必要はありません",
-    "de-DE": "Eine Anmeldung ist nicht erforderlich",
-    "fr-FR": "Pas besoin de se connecter",
-    "ko-KR": "로그인할 필요가 없습니다.",
+    "en-US": "No login required",
+    "es-ES": "Sin inicio de sesión",
+    "ar-EG": "دون تسجيل دخول",
+    "pt-PT": "Sem início de sessão",
+    "ru-RU": "Без входа",
+    "ja-JP": "ログイン不要",
+    "de-DE": "Ohne Anmeldung",
+    "fr-FR": "Sans connexion",
+    "ko-KR": "로그인 불필요",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(22329-22336)"
     ],
-    "$id": 39921
+    "$id": 39921,
+    "$reviewed": {
+      "ar-EG": "67bc7539",
+      "de-DE": "9b6e8273",
+      "en-US": "8d1d0dc7",
+      "es-ES": "843ac3e9",
+      "fr-FR": "bf3e572d",
+      "ja-JP": "616335ef",
+      "ko-KR": "596d88e9",
+      "pt-PT": "83cd475d",
+      "ru-RU": "a758a7c3"
+    }
   },
   "收起更多": {
-    "en-US": "Hide more",
-    "es-ES": "Ocultar más",
-    "ar-EG": "إخفاء المزيد",
-    "pt-PT": "Ocultar mais",
-    "ru-RU": "Скрыть больше",
-    "ja-JP": "もっと隠す",
-    "de-DE": "Mehr ausblenden",
-    "fr-FR": "Masquer davantage",
-    "ko-KR": "더 숨기기",
+    "en-US": "Show less",
+    "es-ES": "Mostrar menos",
+    "ar-EG": "عرض أقل",
+    "pt-PT": "Mostrar menos",
+    "ru-RU": "Свернуть",
+    "ja-JP": "折りたたむ",
+    "de-DE": "Weniger anzeigen",
+    "fr-FR": "Afficher moins",
+    "ko-KR": "접기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23326-23334)"
     ],
-    "$id": 39922
+    "$id": 39922,
+    "$reviewed": {
+      "ar-EG": "002a14bc",
+      "de-DE": "34a01cec",
+      "en-US": "4c852b26",
+      "es-ES": "ef6b2a81",
+      "fr-FR": "efdc8c79",
+      "ja-JP": "74aadbf7",
+      "ko-KR": "0d2c2495",
+      "pt-PT": "ef6b2a81",
+      "ru-RU": "4faa82f5"
+    }
   },
   "更多服务商": {
     "en-US": "More service providers",
@@ -3106,7 +3209,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(23367-23376)"
     ],
-    "$id": 39923
+    "$id": 39923,
+    "$reviewed": {
+      "ar-EG": "3cacc946",
+      "de-DE": "d6102962",
+      "en-US": "bdff2415",
+      "es-ES": "06f55d71",
+      "fr-FR": "6ae0372e",
+      "ja-JP": "16b61fd5",
+      "ko-KR": "15e718df",
+      "pt-PT": "b312cbb1",
+      "ru-RU": "09b68b1f"
+    }
   },
   "粘贴外部助手的回复": {
     "en-US": "Paste results & preview",
@@ -3140,16 +3254,27 @@
     "en-US": "Paste the rule results returned by the external assistant into the input box below, preview and check Save",
     "es-ES": "Pegue los resultados de la regla devueltos por el asistente externo en el cuadro de entrada a continuación, obtenga una vista previa y marque Guardar",
     "ar-EG": "الصق نتائج القاعدة التي أرجعها المساعد الخارجي في مربع الإدخال أدناه، ثم عاينها وحدد حفظ",
-    "pt-PT": "Cole os resultados da regra retornados pelo assistente externo na caixa de entrada abaixo, visualize e marque Salvar",
+    "pt-PT": "Cole os resultados das regras devolvidos pelo assistente externo na caixa de entrada abaixo, pré-visualize e marque para guardar",
     "ru-RU": "Вставьте результаты правила, возвращенные внешним помощником, в поле ввода ниже, просмотрите и установите флажок «Сохранить».",
     "ja-JP": "外部アシスタントから返されたルールの結果を下の入力ボックスに貼り付け、プレビューして [保存] をオンにします。",
     "de-DE": "Fügen Sie die vom externen Assistenten zurückgegebenen Regelergebnisse in das Eingabefeld unten ein, zeigen Sie eine Vorschau an und aktivieren Sie Speichern",
     "fr-FR": "Collez les résultats de la règle renvoyés par l'assistant externe dans la zone de saisie ci-dessous, prévisualisez et cochez Enregistrer",
-    "ko-KR": "외부 보조자가 반환한 규칙 결과를 아래 입력 상자에 붙여넣고 미리보기한 후 저장을 선택하세요.",
+    "ko-KR": "외부 어시스턴트가 반환한 규칙 결과를 아래 입력 상자에 붙여넣고 미리보기한 후 선택하여 저장하세요",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(24581-24613)"
     ],
-    "$id": 39924
+    "$id": 39924,
+    "$reviewed": {
+      "ar-EG": "966ef1a7",
+      "de-DE": "de72e7d4",
+      "en-US": "1ffcd8ea",
+      "es-ES": "3efa8a99",
+      "fr-FR": "53f2068c",
+      "ja-JP": "958036a7",
+      "ko-KR": "de8eaff9",
+      "pt-PT": "c5e88a7a",
+      "ru-RU": "f20429c3"
+    }
   },
   "在此粘贴助手返回的规则文本…": {
     "en-US": "Paste the rule text returned by the assistant here…",
@@ -4667,7 +4792,18 @@
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11154-11162)",
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11644-11652)"
     ],
-    "$id": 40145
+    "$id": 40145,
+    "$reviewed": {
+      "ar-EG": "07bfe3fb",
+      "de-DE": "6d34b877",
+      "en-US": "ee80fbfc",
+      "es-ES": "c9d7caa9",
+      "fr-FR": "353fb04c",
+      "ja-JP": "32fea6ae",
+      "ko-KR": "12a72c80",
+      "pt-PT": "00f0b000",
+      "ru-RU": "e61b44b5"
+    }
   },
   "这段视频没有声音": {
     "en-US": "This video has no sound",
@@ -4682,7 +4818,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11855-11867)"
     ],
-    "$id": 40146
+    "$id": 40146,
+    "$reviewed": {
+      "ar-EG": "22253e7a",
+      "de-DE": "70b540db",
+      "en-US": "eac5583b",
+      "es-ES": "2c8e97e8",
+      "fr-FR": "b878dc52",
+      "ja-JP": "4063cb67",
+      "ko-KR": "53545125",
+      "pt-PT": "1ad97f6d",
+      "ru-RU": "c028b5a7"
+    }
   },
   "语音内容": {
     "en-US": "Voice content",
@@ -4697,14 +4844,25 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(13426-13434)"
     ],
-    "$id": 40147
+    "$id": 40147,
+    "$reviewed": {
+      "ar-EG": "e9d6f8f7",
+      "de-DE": "3f93a44a",
+      "en-US": "8513498b",
+      "es-ES": "e61861a0",
+      "fr-FR": "f96713bf",
+      "ja-JP": "ecb28535",
+      "ko-KR": "a8a9b713",
+      "pt-PT": "78e9be2d",
+      "ru-RU": "24121497"
+    }
   },
   "背景音乐": {
     "en-US": "Background music",
     "es-ES": "Música de fondo",
     "ar-EG": "موسيقى خلفية",
     "pt-PT": "Música de fundo",
-    "ru-RU": "фоновая музыка",
+    "ru-RU": "Фоновая музыка",
     "ja-JP": "バックグラウンドミュージック",
     "de-DE": "Hintergrundmusik",
     "fr-FR": "Musique de fond",
@@ -4712,7 +4870,18 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(14011-14019)"
     ],
-    "$id": 40148
+    "$id": 40148,
+    "$reviewed": {
+      "ar-EG": "45727015",
+      "de-DE": "725ccc8d",
+      "en-US": "ef0e5d39",
+      "es-ES": "c47b99c9",
+      "fr-FR": "c2ed1a2f",
+      "ja-JP": "a5e60b84",
+      "ko-KR": "845f43f4",
+      "pt-PT": "18525edc",
+      "ru-RU": "14a6f52a"
+    }
   },
   "文件标签": {
     "en-US": "File label",
@@ -6882,6 +7051,7 @@
       "en-US": "77b96fe8",
       "es-ES": "f006792c",
       "fr-FR": "90196a1f",
+      "ja-JP": "579f280b",
       "ko-KR": "5834eda8",
       "pt-PT": "9f1a5c10",
       "ru-RU": "8a1424f7"
