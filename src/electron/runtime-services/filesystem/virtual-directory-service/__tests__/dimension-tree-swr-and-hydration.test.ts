@@ -697,16 +697,27 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
     const db = createTestDb()
     try {
       const wsId = 1
+      const dirId = 1
       db.prepare(`INSERT INTO workspaces (workspace_id, name, path) VALUES (?, 'Desktop', ?)`).run(
         wsId,
         'D:\\ws_color'
       )
       db.prepare(
-        `INSERT INTO workspace_files (file_fingerprint, workspace_id, path, name, is_analyzed, is_ignored, status)
-         VALUES ('fp_red_1', ?, 'D:\\ws_color\\a.png', 'a.png', 1, 0, 1),
-                ('fp_red_2', ?, 'D:\\ws_color\\b.png', 'b.png', 1, 0, 1),
-                ('fp_blue_1', ?, 'D:\\ws_color\\c.png', 'c.png', 1, 0, 1)`
-      ).run(wsId, wsId, wsId)
+        `INSERT INTO workspace_directories (id, workspace_id, path, name) VALUES (?, ?, 'D:\\ws_color', 'ws_color')`
+      ).run(dirId, wsId)
+      for (const [fp, name, fpath] of [
+        ['fp_red_1', 'a.png', 'D:\\ws_color\\a.png'],
+        ['fp_red_2', 'b.png', 'D:\\ws_color\\b.png'],
+        ['fp_blue_1', 'c.png', 'D:\\ws_color\\c.png']
+      ]) {
+        db.prepare(
+          `INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, 10, '.png')`
+        ).run(fp, name)
+        db.prepare(
+          `INSERT INTO workspace_files (workspace_id, directory_id, path, name, file_fingerprint, is_analyzed, is_ignored, status)
+           VALUES (?, ?, ?, ?, ?, 1, 0, 1)`
+        ).run(wsId, dirId, fpath, name, fp)
+      }
 
       // 物理 tag_paths 存储副码 omw.04962784.n（红色）与正统码 omw.00370869.s（蓝色）
       const redRawPath = '/builtin.file_type/omw.03234306.n/builtin.main_color/omw.04962784.n'
@@ -726,12 +737,13 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
           .run(blueRawPath).lastInsertRowid
       )
       db.prepare(
-        `INSERT INTO file_tag_relations (file_fingerprint, tag_code, path_id) VALUES
-         ('fp_red_1', 'omw.04962784.n', ?),
-         ('fp_red_2', 'omw.04962784.n', ?),
-         ('fp_blue_1', 'omw.00370869.s', ?)`
+        `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, created_at, updated_at) VALUES
+         ('fp_red_1', 'omw.04962784.n', 'builtin.main_color', ?, 1, 1),
+         ('fp_red_2', 'omw.04962784.n', 'builtin.main_color', ?, 1, 1),
+         ('fp_blue_1', 'omw.00370869.s', 'builtin.main_color', ?, 1, 1)`
       ).run(redPathId, redPathId, bluePathId)
 
+      const { TagTreeQuery } = await import('../TagTreeQuery')
       const query = new TagTreeQuery(db as any)
       const resp = await (query as any).buildResponseFromOmniTree(
         [

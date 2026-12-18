@@ -15155,6 +15155,17 @@ export default {
   '40548': 'Acceptation',
   '40549': "Formulaire d'acceptation",
   '40555': 'Autres sujets',
+  '40565':
+    'La nouvelle version a été téléchargée et peut être redémarrée immédiatement ou appliquée automatiquement au prochain démarrage.',
+  '40566':
+    'Extraction de la dernière version du package de mise à jour différentielle incrémentielle pour vous...',
+  '40567': "Le composant en cours d'exécution d'amélioration audio et vidéo a été mis à jour",
+  '40568':
+    "Une nouvelle version du composant en cours d'amélioration audio et vidéo ({{version}}) a été détectée et la mise à jour ne nécessite pas de retélécharger le modèle.",
+  '40569':
+    "Il est détecté qu'il existe une nouvelle version du composant en cours d'amélioration audio et vidéo, et la mise à jour ne nécessite pas de retélécharger le modèle.",
+  '40570': 'Mise à jour…',
+  '40571': 'Mettre à jour maintenant',
   '40886': 'Liste uniquement',
   '40887': 'Liste + aperçu',
   '40888': 'Liste + attributs',
