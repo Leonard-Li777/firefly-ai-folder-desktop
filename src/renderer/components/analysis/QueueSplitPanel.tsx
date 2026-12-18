@@ -20,11 +20,6 @@ const OPEN_DURATION_MS = 420
 const CLOSE_DURATION_MS = 380
 const CLOSE_LANDING_PULSE_MS = 300
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 function computeFlightTransform(panelRect: PanelRectSnapshot): string {
   const anchorEl =
     typeof document !== 'undefined' ? document.querySelector(FOOTER_QUEUE_ANCHOR_SELECTOR) : null
@@ -89,25 +84,14 @@ export function QueueSplitPanel() {
     if (shouldShow) {
       if (phase === 'closed' || phase === 'closing') {
         setClosingRect(null)
-        if (prefersReducedMotion()) {
-          clearFlightInlineStyles(panelRef.current)
-          setPhase('open')
-        } else {
-          dispatchQueueAnchorPulse('open')
-          setPhase('opening')
-        }
+        dispatchQueueAnchorPulse('open')
+        setPhase('opening')
       }
       return
     }
 
     // shouldShow === false（且仍在 split 模式）：触发飞入 Footer 锚点动画
     if (phase === 'open' || phase === 'opening') {
-      if (prefersReducedMotion()) {
-        clearFlightInlineStyles(panelRef.current)
-        setClosingRect(null)
-        setPhase('closed')
-        return
-      }
       const rect = panelRef.current?.getBoundingClientRect()
       if (rect && rect.width > 0 && rect.height > 0) {
         setClosingRect({
