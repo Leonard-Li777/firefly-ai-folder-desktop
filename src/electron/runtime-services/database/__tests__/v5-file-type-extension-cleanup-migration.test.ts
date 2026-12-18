@@ -478,4 +478,76 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
       { file_fingerprint: 'fp-no-path-unknown-json', tag_code: docCode }
     ])
   })
+
+  it('Round3 回归：开放内容标签合法回落（.pdf 挂音乐、.jpg 挂小说）100% 保留，而 .pdf 挂非法「有水印」或 doc 仍被清理', () => {
+    const musicCode = concept('音乐')
+    const novelCode = concept('小说')
+    const watermarkCode = concept('有水印')
+    const docCode = concept('doc')
+
+    insertFile(db, 'fp-pdf-r3', '.pdf', 'document', ['D:/ws/古典音乐赏析.pdf'])
+    insertFile(db, 'fp-jpg-r3', '.jpg', 'image', ['D:/ws/小说封面.jpg'])
+
+    insertRelation(
+      db,
+      'fp-pdf-r3',
+      musicCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      `/${DIMENSION_CODES.CONTENT_TAGS}/${musicCode}`,
+      'ai',
+      'ai'
+    )
+    insertRelation(
+      db,
+      'fp-jpg-r3',
+      novelCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      `/${DIMENSION_CODES.CONTENT_TAGS}/${novelCode}`,
+      'ai',
+      'ai'
+    )
+    insertRelation(
+      db,
+      'fp-pdf-r3',
+      watermarkCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      `/${DIMENSION_CODES.CONTENT_TAGS}/${watermarkCode}`,
+      'ai',
+      'ai'
+    )
+    insertRelation(
+      db,
+      'fp-pdf-r3',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      `/${DIMENSION_CODES.CONTENT_TAGS}/${docCode}`,
+      'ai',
+      'ai'
+    )
+
+    const res = runV5FileTypeExtensionCleanupMigration(db)
+    expect(res.migrated).toBe(true)
+    expect(res.deletedPhase0).toBe(1) // .pdf 下非 fact 的 builtin.doc 被 Phase 0 清理
+    expect(res.deletedPhase2).toBe(1) // .pdf 下封闭受控标签「有水印」被 Phase 2 清理
+
+    const remaining = db
+      .prepare(
+        `SELECT file_fingerprint, tag_code, via_parent_code, tag_group FROM file_tag_relations ORDER BY file_fingerprint, tag_code`
+      )
+      .all()
+    expect(remaining).toEqual([
+      {
+        file_fingerprint: 'fp-jpg-r3',
+        tag_code: novelCode,
+        via_parent_code: DIMENSION_CODES.CONTENT_TAGS,
+        tag_group: 'ai'
+      },
+      {
+        file_fingerprint: 'fp-pdf-r3',
+        tag_code: musicCode,
+        via_parent_code: DIMENSION_CODES.CONTENT_TAGS,
+        tag_group: 'ai'
+      }
+    ])
+  })
 })
