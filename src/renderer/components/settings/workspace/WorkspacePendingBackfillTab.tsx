@@ -27,6 +27,7 @@ import { AvEnhancePanel, type AvEnhanceTabSummary } from './AvEnhancePanel'
 export interface WorkspacePendingBackfillTabProps {
   workspace: WorkspaceDirectory
   isActive?: boolean
+  initialSubTab?: 'videos' | 'env' | 'av_enhance'
   onNavigateTab?: (tabId: 'basic_ai_engine') => void
 }
 
@@ -333,7 +334,8 @@ const EnvRecoveryVirtualRow = memo(function EnvRecoveryVirtualRow({
  */
 export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabProps> = ({
   workspace,
-  isActive = true
+  isActive = true,
+  initialSubTab
 }) => {
   const videoBackfill = useAnalysisQueueStore(s => s.snapshot?.videoBackfill)
   const mainQueueRunning = useAnalysisQueueStore(s =>
@@ -356,8 +358,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   })
   const [loading, setLoading] = useState<boolean>(false)
   const [busyAction, setBusyAction] = useState<boolean>(false)
-  const [activeTab, setActiveTab] = useState<'videos' | 'env' | 'av_enhance'>('videos')
-  const userSwitchedRef = useRef<boolean>(false)
+  const [activeTab, setActiveTab] = useState<'videos' | 'env' | 'av_enhance'>(
+    initialSubTab ?? 'videos'
+  )
+  const userSwitchedRef = useRef<boolean>(Boolean(initialSubTab))
+
+  useEffect(() => {
+    if (initialSubTab) {
+      userSwitchedRef.current = true
+      setActiveTab(initialSubTab)
+    }
+  }, [initialSubTab])
 
   const handleTabChange = (val: string) => {
     userSwitchedRef.current = true
