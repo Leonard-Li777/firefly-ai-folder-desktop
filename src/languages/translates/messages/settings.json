@@ -4234,7 +4234,6 @@
       "en-US": "efc007a3",
       "es-ES": "a0b626d6",
       "fr-FR": "f7c8bcd8",
-      "ja-JP": "fadf24db",
       "ko-KR": "1f1712ac",
       "pt-PT": "a0b626d6",
       "ru-RU": "4864057d"
@@ -5687,7 +5686,6 @@
       "en-US": "46905d35",
       "es-ES": "f6edc015",
       "fr-FR": "71df7821",
-      "ja-JP": "0d3bc6b0",
       "ko-KR": "63948d05",
       "pt-PT": "b3e27c94",
       "ru-RU": "71df7821"
@@ -6476,7 +6474,6 @@
       "en-US": "01cd4c6f",
       "es-ES": "eadb52f2",
       "fr-FR": "830c8133",
-      "ja-JP": "41739e03",
       "ko-KR": "2c2ac0bc",
       "pt-PT": "b1d8fc01",
       "ru-RU": "208231c1"
@@ -9257,18 +9254,7 @@
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(2107-2114)",
       "src/renderer/components/settings/workspace/av-enhance-panel-helpers.ts(941-948)"
     ],
-    "$id": 38632,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 38632
   },
   "平面设计与摄影深度支持": {
     "en-US": "Graphic design and photography in-depth support",
@@ -12824,7 +12810,6 @@
       "en-US": "b2f030f8",
       "es-ES": "11d4dac9",
       "fr-FR": "47bf23be",
-      "ja-JP": "459388d3",
       "ko-KR": "b8998856",
       "pt-PT": "268b6776",
       "ru-RU": "4991cf06"
@@ -13352,7 +13337,6 @@
       "en-US": "ae7e8875",
       "es-ES": "c6387126",
       "fr-FR": "9bf1058a",
-      "ja-JP": "d70d4250",
       "ko-KR": "5d687060",
       "pt-PT": "f8321813",
       "ru-RU": "a91a7e3f"
@@ -20342,7 +20326,6 @@
       "en-US": "5fb1db52",
       "es-ES": "6de9df82",
       "fr-FR": "c255ffab",
-      "ja-JP": "eb6aaba1",
       "ko-KR": "3845248e",
       "pt-PT": "6de9df82",
       "ru-RU": "0be9aa07"
@@ -24170,7 +24153,6 @@
       "en-US": "a1fdaa6b",
       "es-ES": "3fe7bc7b",
       "fr-FR": "8d02bd5b",
-      "ja-JP": "f3ea6d34",
       "ko-KR": "9d9bf438",
       "pt-PT": "05b44040",
       "ru-RU": "aa0afc4b"
@@ -31294,8 +31276,8 @@
     "fr-FR": "Effacer la liste à remplir",
     "ko-KR": "채울 목록 지우기",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32753-32763)",
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35828-35838)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(32883-32893)",
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(36086-36096)"
     ],
     "$id": 40899,
     "$reviewed": {
@@ -31321,7 +31303,7 @@
     "fr-FR": "Il n'y a pas de longs clips vidéo à poursuivre dans le répertoire actuel.",
     "ko-KR": "현재 디렉토리에 계속 될 긴 비디오 클립이 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33834-33854)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33964-33984)"
     ],
     "$id": 40902,
     "$reviewed": {
@@ -31347,7 +31329,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film seront automatiquement mises en file d'attente ici pour être remplies.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진은 자동으로 여기에 대기하여 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(33959-33993)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34089-34123)"
     ],
     "$id": 32802,
     "$reviewed": {
@@ -31373,7 +31355,7 @@
     "fr-FR": "Autres documents à compléter (récupération de capacité)",
     "ko-KR": "보충해야 할 기타 서류(능력 회복)",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(34880-34897)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35010-35027)"
     ],
     "$id": 39865,
     "$reviewed": {
@@ -31399,7 +31381,7 @@
     "fr-FR": "Après avoir terminé la reconnaissance du texte de l'image, la couverture du document ou la synthèse vocale, les étiquettes et les descriptions seront automatiquement réorganisées.",
     "ko-KR": "그림 텍스트 인식,문서 표지 또는 음성 텍스트 변환을 완료하면 레이블과 설명이 자동으로 재구성됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35037-35075)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35167-35205)"
     ],
     "$id": 39866,
     "$reviewed": {
@@ -31425,7 +31407,7 @@
     "fr-FR": "Complétez tout immédiatement",
     "ko-KR": "즉시 모두 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35515-35525)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(35643-35653)"
     ],
     "$id": 39867,
     "$reviewed": {
@@ -31451,7 +31433,7 @@
     "fr-FR": "Il n'y a pas de fichiers à restaurer dans d'autres environnements ou de texte/OCR/transcription manquant dans le répertoire actuel.",
     "ko-KR": "다른 환경에서 복원 할 파일이 없거나 현재 디렉토리에 텍스트/오커/전사가 누락되었습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(36899-36933)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37157-37191)"
     ],
     "$id": 40904,
     "$reviewed": {
@@ -31477,7 +31459,7 @@
     "fr-FR": "Si une lacune est détectée après la restauration de l'environnement (par exemple, terminer le modèle, installer des composants dépendants), elle sera automatiquement répertoriée ici pour une complétion en un clic.",
     "ko-KR": "환경이 복원된 후(모델 완료,종속 구성 요소 설치 등)간격이 발견되면 한 번의 클릭으로 완료하기 위해 여기에 자동으로 나열됩니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37038-37100)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(37296-37358)"
     ],
     "$id": 40905,
     "$reviewed": {
@@ -31503,7 +31485,7 @@
     "fr-FR": "Tous les documents du catalogue actuel ont été analysés selon les normes établies, et il n'y a aucun document à compléter.",
     "ko-KR": "현재 카탈로그의 모든 문서는 설정된 표준에 따라 분석되었으며 보충 할 문서가 없습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38219-38251)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38477-38509)"
     ],
     "$id": 39870,
     "$reviewed": {
@@ -31529,7 +31511,7 @@
     "fr-FR": "Après l'importation de la vidéo, les images restantes qui n'ont pas terminé l'analyse complète du film apparaîtront automatiquement ici et seront remplies lorsqu'elles seront libres.",
     "ko-KR": "비디오를 가져온 후 전체 필름 분석을 완료하지 않은 나머지 사진이 자동으로 여기에 표시되고 무료일 때 채워집니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38340-38378)"
+      "src/renderer/components/settings/workspace/WorkspacePendingBackfillTab.tsx(38598-38636)"
     ],
     "$id": 32803,
     "$reviewed": {
