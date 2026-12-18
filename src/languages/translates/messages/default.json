@@ -58,9 +58,9 @@
     "fr-FR": "Échec de la nouvelle tentative de démarrage. Veuillez réessayer plus tard.",
     "ko-KR": "다시 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/App.tsx(29987-30003)",
-      "src/renderer/App.tsx(30557-30573)",
-      "src/renderer/App.tsx(33283-33299)"
+      "src/renderer/App.tsx(30201-30217)",
+      "src/renderer/App.tsx(30771-30787)",
+      "src/renderer/App.tsx(33497-33513)"
     ],
     "$id": 35247,
     "$reviewed": {
@@ -85,7 +85,7 @@
     "de-DE": "Die Arbeitsverzeichnisliste konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut",
     "fr-FR": "Échec de la restauration de la liste des répertoires de travail, veuillez réessayer",
     "ko-KR": "작업 디렉터리 목록을 복원하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(30347-30365)"],
+    "$files": ["src/renderer/App.tsx(30561-30579)"],
     "$id": 38060,
     "$reviewed": {
       "ar-EG": "b4637bc8",
@@ -109,7 +109,7 @@
     "de-DE": "Bitte melden Sie sich zuerst bei Ihrem Konto an, um Artikel zu kaufen",
     "fr-FR": "Veuillez vous connecter à votre compte avant d'acheter des articles",
     "ko-KR": "아이템을 구매하려면 먼저 계정에 로그인하세요",
-    "$files": ["src/renderer/App.tsx(34035-34050)"],
+    "$files": ["src/renderer/App.tsx(34249-34264)"],
     "$id": 35248,
     "$reviewed": {
       "ar-EG": "7e519a31",
@@ -133,7 +133,7 @@
     "de-DE": "Anwendungsumgebung wird vorbereitet, bitte warten...",
     "fr-FR": "Préparation de l'environnement d'application, veuillez patienter...",
     "ko-KR": "애플리케이션 환경을 준비 중입니다. 잠시 기다려 주십시오...",
-    "$files": ["src/renderer/App.tsx(72052-72071)"],
+    "$files": ["src/renderer/App.tsx(72562-72581)"],
     "$id": 38061,
     "$reviewed": {
       "ar-EG": "bcfc8e62",
@@ -157,7 +157,7 @@
     "de-DE": "Die Vorbereitung der Anwendung dauert länger als üblich",
     "fr-FR": "La préparation de l'application prend plus de temps que prévu",
     "ko-KR": "앱 준비에 시간이 오래 걸리고 있습니다",
-    "$files": ["src/renderer/App.tsx(72622-72634)"],
+    "$files": ["src/renderer/App.tsx(73132-73144)"],
     "$id": 54185,
     "$reviewed": {
       "ar-EG": "744a4ef8",
@@ -181,7 +181,7 @@
     "de-DE": "Anwendungsinitialisierung fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation de l'application",
     "ko-KR": "앱 초기화에 실패했습니다",
-    "$files": ["src/renderer/App.tsx(72638-72649)"],
+    "$files": ["src/renderer/App.tsx(73148-73159)"],
     "$id": 54186,
     "$reviewed": {
       "ar-EG": "88cb9bcb",
@@ -205,7 +205,7 @@
     "de-DE": "Die Anwendungsumgebung wird noch im Hintergrund vorbereitet. Bitte warten Sie (der Start erfolgt automatisch, sobald alles bereit ist), oder klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "L'environnement de l'application est toujours en cours de préparation en arrière-plan. Veuillez patienter (l'ouverture se fera automatiquement une fois prêt) ou cliquez sur le bouton ci-dessous pour recharger.",
     "ko-KR": "백그라운드에서 앱 환경을 계속 준비 중입니다. 잠시 기다려 주시거나(준비가 완료되면 자동으로 진입합니다) 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(72805-72846)"],
+    "$files": ["src/renderer/App.tsx(73315-73356)"],
     "$id": 54187,
     "$reviewed": {
       "ar-EG": "7b73e1fa",
@@ -229,7 +229,7 @@
     "de-DE": "Der Startstatus konnte nicht gelesen werden. Klicken Sie auf die Schaltfläche unten, um neu zu laden.",
     "fr-FR": "Impossible de lire l'état de démarrage. Veuillez cliquer sur le bouton ci-dessous pour recharger.",
     "ko-KR": "시작 상태를 읽지 못했습니다. 아래 버튼을 클릭해 다시 불러와 주세요.",
-    "$files": ["src/renderer/App.tsx(72868-72893)"],
+    "$files": ["src/renderer/App.tsx(73378-73403)"],
     "$id": 54188,
     "$reviewed": {
       "ar-EG": "6bb3275f",
@@ -253,7 +253,7 @@
     "de-DE": "Neuladen...",
     "fr-FR": "Rechargement...",
     "ko-KR": "새로고침 중...",
-    "$files": ["src/renderer/App.tsx(73395-73408)"],
+    "$files": ["src/renderer/App.tsx(73905-73918)"],
     "$id": 38064,
     "$reviewed": {
       "ar-EG": "f445040f",
@@ -277,7 +277,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/App.tsx(73412-73420)"],
+    "$files": ["src/renderer/App.tsx(73922-73930)"],
     "$id": 38065,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -301,7 +301,7 @@
     "de-DE": "Der lokale Dienst konnte den Start vorübergehend nicht abschließen.",
     "fr-FR": "Le service local n'a temporairement pas réussi à terminer le démarrage.",
     "ko-KR": "로컬 서비스가 일시적으로 시작을 완료하지 못했습니다.",
-    "$files": ["src/renderer/App.tsx(73952-73968)"],
+    "$files": ["src/renderer/App.tsx(74462-74478)"],
     "$id": 38066,
     "$reviewed": {
       "ar-EG": "a5a34444",
@@ -325,7 +325,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen, oder das Konto wechseln und die Überprüfung erneut durchführen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités, ou changer de compte et revérifier.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하여 전체 기능을 복원하거나 계정을 전환하고 다시 인증할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(74053-74093)"],
+    "$files": ["src/renderer/App.tsx(74563-74603)"],
     "$id": 38067,
     "$reviewed": {
       "ar-EG": "a09b0b6c",
@@ -349,7 +349,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(74632-74643)"],
+    "$files": ["src/renderer/App.tsx(75142-75153)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -373,7 +373,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/App.tsx(74647-74653)"],
+    "$files": ["src/renderer/App.tsx(75157-75163)"],
     "$id": 38068,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -397,7 +397,7 @@
     "de-DE": "Melden Sie sich erneut an",
     "fr-FR": "Connectez-vous à nouveau",
     "ko-KR": "다시 로그인하세요",
-    "$files": ["src/renderer/App.tsx(75484-75492)"],
+    "$files": ["src/renderer/App.tsx(75994-76002)"],
     "$id": 38072,
     "$reviewed": {
       "ar-EG": "2c3f94f8",
@@ -421,7 +421,7 @@
     "de-DE": "Offline-Aktivierung",
     "fr-FR": "Activation hors ligne",
     "ko-KR": "오프라인 활성화",
-    "$files": ["src/renderer/App.tsx(76305-76313)"],
+    "$files": ["src/renderer/App.tsx(76815-76823)"],
     "$id": 38073,
     "$reviewed": {
       "ar-EG": "0c2b2845",
@@ -1289,7 +1289,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(50283-50297)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(50370-50384)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",

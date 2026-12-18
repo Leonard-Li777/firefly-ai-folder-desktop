@@ -3679,7 +3679,7 @@
     "de-DE": "Firefly AI Folder",
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
-    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5514-5525)"],
+    "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5630-5641)"],
     "$id": 2978,
     "$reviewed": {
       "ar-EG": "b33198ce",

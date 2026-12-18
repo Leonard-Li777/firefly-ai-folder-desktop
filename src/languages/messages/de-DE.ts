@@ -15155,6 +15155,17 @@ export default {
   '40548': 'Annahme',
   '40549': 'Annahmeformular',
   '40555': 'Andere Themen',
+  '40565':
+    'Die neue Version wurde heruntergeladen und kann sofort neu gestartet oder beim nächsten Start automatisch angewendet werden.',
+  '40566':
+    'Wir laden für Sie die neueste Version des inkrementellen differenziellen Update-Pakets herunter ...',
+  '40567': 'Die laufende Komponente für die Audio- und Videoverbesserung wurde aktualisiert',
+  '40568':
+    'Es wurde eine neue Version der Audio- und Videoverbesserungskomponente ({{version}}) erkannt, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
+  '40569':
+    'Es wurde festgestellt, dass eine neue Version der Audio- und Videoverbesserungskomponente ausgeführt wird, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
+  '40570': 'Aktualisierung…',
+  '40571': 'Jetzt aktualisieren',
   '40886': 'Nur Liste',
   '40887': 'Liste + Vorschau',
   '40888': 'Liste + Attribute',

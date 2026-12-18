@@ -414,6 +414,20 @@ describe('定价页区域域名分流', () => {
           'https://aifolder.iocn.cn/zh-CN/updates'
         )
       })
+
+      it('开发模式下经 resolveDevMarketingUrl 拦截到本地营销站并保留语言前缀与版本锚点', () => {
+        ;(window as any).electronAPI = { isPackaged: false }
+        setRegion('cn')
+        expect(buildOfficialUpdatesUrl('4.2.0', { activeLanguage: 'ja-JP' })).toBe(
+          'http://192.168.3.123:38800/ja-JP/updates#v4.2.0'
+        )
+        expect(
+          buildOfficialUpdatesUrl('4.2.0', {
+            activeLanguage: 'ja-JP',
+            forceProductionDomain: true
+          })
+        ).toBe('https://aifolder.iocn.cn/ja-JP/updates#v4.2.0')
+      })
     })
   })
 })

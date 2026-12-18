@@ -15015,6 +15015,17 @@ export default {
   '40548': 'Aceitação',
   '40549': 'Formulário de aceitação',
   '40555': 'Outros tópicos',
+  '40565':
+    'A nova versão foi baixada e pode ser reiniciada imediatamente ou aplicada automaticamente na próxima inicialização.',
+  '40566':
+    'Extraindo o pacote de atualização diferencial incremental da versão mais recente para você...',
+  '40567': 'O componente de execução de aprimoramento de áudio e vídeo foi atualizado',
+  '40568':
+    'Uma nova versão do componente de execução de aprimoramento de áudio e vídeo ({{version}}) foi detectada e a atualização não requer novo download do modelo.',
+  '40569':
+    'Foi detectado que há uma nova versão do componente em execução de aprimoramento de áudio e vídeo, e a atualização não requer o download novamente do modelo.',
+  '40570': 'Atualizando…',
+  '40571': 'Atualizar agora',
   '40886': 'Apenas lista',
   '40887': 'Lista + pré-visualização',
   '40888': 'Lista + Atributos',
