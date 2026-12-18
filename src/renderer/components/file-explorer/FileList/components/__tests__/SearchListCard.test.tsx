@@ -1125,7 +1125,7 @@ describe('SearchListCard Component', () => {
       expect(chunksWrap.style.maxHeight).not.toBe('')
     })
 
-    it('wraps tags with flex-wrap, caps at 3 rows, and toggles expand/collapse when tags exceed 3 rows', () => {
+    it('wraps tags with flex-wrap, caps at 2 rows (40px), and toggles expand/collapse when tags exceed 2 rows', () => {
       const onItemClick = vi.fn()
       const manyTags = Array.from({ length: 28 }, (_, idx) => `多模态测试标签${idx + 1}`)
       const docItem: FileType = {
@@ -1156,12 +1156,16 @@ describe('SearchListCard Component', () => {
       ) as HTMLButtonElement
       expect(toggleTagsBtn).not.toBeNull()
       expect(toggleTagsBtn.textContent).toContain('28')
+      const tagsContainer = toggleTagsBtn.previousElementSibling as HTMLElement
+      expect(tagsContainer.style.maxHeight).toBe('40px')
 
       fireEvent.click(toggleTagsBtn)
       expect(onItemClick).not.toHaveBeenCalled()
+      expect(tagsContainer.style.maxHeight).toBe('')
 
       fireEvent.click(toggleTagsBtn)
       expect(onItemClick).not.toHaveBeenCalled()
+      expect(tagsContainer.style.maxHeight).toBe('40px')
     })
 
     it('does not show expand-all button when tags and video chunks fit within 3 rows', () => {

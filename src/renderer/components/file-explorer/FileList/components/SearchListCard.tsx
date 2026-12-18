@@ -317,13 +317,15 @@ const AudioChunkChip: React.FC<{
   )
 }
 
-/** 折叠态标签栏与切片区最大可见行数（超出提供“展开全部”按钮） */
+/** 折叠态标签栏最大可见行数（超出提供“展开全部”按钮） */
+const MAX_COLLAPSED_TAG_ROWS = 2
+/** 折叠态切片区最大可见行数（超出提供“展开全部”按钮） */
 const MAX_COLLAPSED_WRAP_ROWS = 3
-/** 单枚标签高度 18px + 行间距 4px (gap-1) => 3 行总高 62px */
+/** 单枚标签高度 18px + 行间距 4px (gap-1) => 2 行总高 40px */
 const TAG_ROW_HEIGHT_PX = 18
 const TAG_ROW_GAP_PX = 4
 const TAGS_MAX_COLLAPSED_HEIGHT =
-  MAX_COLLAPSED_WRAP_ROWS * TAG_ROW_HEIGHT_PX + (MAX_COLLAPSED_WRAP_ROWS - 1) * TAG_ROW_GAP_PX
+  MAX_COLLAPSED_TAG_ROWS * TAG_ROW_HEIGHT_PX + (MAX_COLLAPSED_TAG_ROWS - 1) * TAG_ROW_GAP_PX
 /** 音频切片芯片高度 34px + 行间距 8px (gap-2) + py-0.5 (4px) => 3 行总高 122px */
 const AUDIO_CHUNK_ROW_HEIGHT_PX = 34
 const CHUNK_ROW_GAP_PX = 8
@@ -634,7 +636,7 @@ export const SearchListCardPure = React.memo(
       (MAX_COLLAPSED_WRAP_ROWS - 1) * CHUNK_ROW_GAP_PX +
       CHUNK_CONTAINER_VPAD_PX
 
-    // 检测标签栏是否超过 3 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
+    // 检测标签栏是否超过 2 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
     useLayoutEffect(() => {
       const el = tagsContainerRef.current
       if (!el || organizedTags.length === 0) {
@@ -657,7 +659,7 @@ export const SearchListCardPure = React.memo(
         for (const tagItem of organizedTags) {
           totalEstWidth += Math.min(140, Math.max(36, (tagItem.name.length + 1) * 11 + 14)) + 4
         }
-        overflow = Math.ceil(totalEstWidth / availWidth) > MAX_COLLAPSED_WRAP_ROWS
+        overflow = Math.ceil(totalEstWidth / availWidth) > MAX_COLLAPSED_TAG_ROWS
       }
       setHasTagsOverflow(overflow)
       if (!overflow && isTagsExpanded) {
@@ -904,7 +906,7 @@ export const SearchListCardPure = React.memo(
           </div>
 
           {/* ------------------------------------------------------ */}
-          {/* 第二行 (Row 2)：真实文件名 (Hover 显路径) + 可折行标签序列（默认最多 3 行） */}
+          {/* 第二行 (Row 2)：真实文件名 (Hover 显路径) + 可折行标签序列（默认最多 2 行） */}
           {/* ------------------------------------------------------ */}
           {(secondaryName || organizedTags.length > 0) && (
             <div className="flex flex-col min-w-0">
