@@ -11,6 +11,7 @@ import {
 } from '@firefly/types'
 import { mapIntentToParameters } from '@firefly/shared'
 import { useTierStore } from '../../stores/tier-store'
+import { useAvEnhanceQuotaDisplay } from '../../utils/av-enhance-quota-display'
 import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { resolveLocalizedPluginDisplay } from '../../stores/plugin-center-store.support'
@@ -115,6 +116,7 @@ export const WorkspaceConfigPanel: React.FC<WorkspaceConfigPanelProps> = ({
   onConfigSaved,
   onResetRequested
 }) => {
+  const avEnhanceQuota = useAvEnhanceQuotaDisplay()
   // 1. 本地状态与嗅探数据
   const [profileResult, setProfileResult] = useState<any | null>(null)
   const [isProbing, setIsProbing] = useState(false)
@@ -481,7 +483,11 @@ export const WorkspaceConfigPanel: React.FC<WorkspaceConfigPanelProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>
               {t(
-                '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 60%（最长 5 分钟），升级 Pro 解锁整片音画联合检索'
+                '基础长视频画面分析已对所有版本开放；进阶「影音深度增强」免费版可体验每部视频前 {percent}%（最长 {minutes} 分钟），升级 Pro 解锁整片音画联合检索',
+                {
+                  percent: avEnhanceQuota.freeCapPercent,
+                  minutes: avEnhanceQuota.freeMaxMinutes
+                }
               )}
             </span>
           </div>

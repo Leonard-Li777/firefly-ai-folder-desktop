@@ -9,8 +9,21 @@
  */
 
 import type { Database } from 'better-sqlite3'
-import { isPathEqual, isSubPath, logger, LogCategory } from '@firefly/shared'
-import type { AvEnhanceItem, WeMMCapabilitySlot } from '@firefly/types'
+import {
+  isPathEqual,
+  isSubPath,
+  logger,
+  LogCategory,
+  normalizeWeMMQuotaPolicy
+} from '@firefly/shared'
+import {
+  DEFAULT_WEMM_QUOTA_POLICY,
+  UserTier,
+  type AvEnhanceItem,
+  type WeMMCapabilitySlot,
+  type WeMMQuotaPolicy,
+  type WeMMUserTier
+} from '@firefly/types'
 import {
   VideoAvEnhancementDao,
   type AccountBindingResolver
@@ -33,6 +46,527 @@ import {
   setAvEnhanceIpcRuntime,
   type AvEnhanceIpcRuntime
 } from '../../main/ipc-handlers/av-enhance-ipc'
+import { setRegisteredWeMMPolicyReader } from './av-enhance-runtime-registry'
+import { subscribeRuntimeContextChange } from '../system/workspace-runtime-context-bus'
+
+export type WeMMEntitlementDecisionStatus = 'UNINITIALIZED' | 'FREE' | 'PRO'
+
+export interface WeMMEntitlementResolution {
+  status: WeMMEntitlementDecisionStatus
+  tier: WeMMUserTier
+  authSessionEpoch: number
+}
+
+export interface WeMMPolicyProvider {
+  getQuotaPolicy: () => WeMMQuotaPolicy
+  getCanonicalPolicyHash: (policy?: WeMMQuotaPolicy) => string
+  resolveEffectiveWeMMTier: () => WeMMEntitlementResolution
+  getAuthSessionEpoch: () => number
+  resolveCurrentAccountId: () => string | null
+}
+
+/**
+ * 权威解析当前设备级 account_id（machineId）。
+ * 异常/未就绪时读路径 Fail-Closed 为 null（-> free），写路径判定为 UNINITIALIZED 跳过落库。
+ */
+export function resolveCurrentAccountId(): string | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { SystemIdentityService } = require('../system/system-identity-service') as {
+      SystemIdentityService: { getInstance: () => { getMachineId: () => string } }
+    }
+    const id = SystemIdentityService.getInstance().getMachineId()
+    return typeof id === 'string' && id.trim().length > 0 ? id.trim() : null
+  } catch {
+    return null
+  }
+}
+
+export function computeCanonicalPolicyHash(policy: WeMMQuotaPolicy): string {
+  return `${policy.freeCapRatio}:${policy.freeMaxCapSec}:${policy.shortVideoExemptSec}`
+}
+
+let hydratingStartedAt: number | null = null
+let hydratingWarned = false
+const HYDRATING_WARN_THRESHOLD_MS = 10_000
+
+export function createDefaultWeMMPolicyProvider(): WeMMPolicyProvider {
+  const getQuotaPolicy = (): WeMMQuotaPolicy => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { ConfigOrchestrator } = require('../../config/config-orchestrator') as {
+        ConfigOrchestrator: {
+          getInstance: () => {
+            getTierConstants: () => { tierLimits?: { free?: Record<string, unknown> } } | undefined
+          }
+        }
+      }
+      const freeLimits = ConfigOrchestrator.getInstance().getTierConstants()?.tierLimits?.free
+      return normalizeWeMMQuotaPolicy(freeLimits)
+    } catch {
+      return { ...DEFAULT_WEMM_QUOTA_POLICY }
+    }
+  }
+
+  const getAuthSessionEpoch = (): number => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { DeviceBindService } = require('../system/device-bind-service') as {
+        DeviceBindService: { getInstance: () => { getAuthSessionEpoch: () => number } }
+      }
+      return DeviceBindService.getInstance().getAuthSessionEpoch()
+    } catch {
+      return 0
+    }
+  }
+
+  const resolveEffectiveWeMMTier = (): WeMMEntitlementResolution => {
+    const authSessionEpoch = getAuthSessionEpoch()
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { UserTierService } = require('../user-tier/user-tier-service') as {
+        UserTierService: {
+          getInstance: () => {
+            getVerifiedOfflineLicense: () => { valid: boolean; tier?: UserTier } | null
+            getOfflineLicenseState: () => 'LOADING' | 'SETTLED'
+            getRawCloudTier: () => UserTier | null
+            getCachedData: () => { tier?: UserTier } | null
+          }
+        }
+      }
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const { DeviceBindService } = require('../system/device-bind-service') as {
+        DeviceBindService: {
+          getInstance: () => {
+            getCredentialState: () => 'HYDRATING' | 'CONFIRMED_ABSENT' | 'PRESENT'
+          }
+        }
+      }
+
+      const tierService = UserTierService.getInstance()
+      // Priority 1: 有效未过期设备级离线证书直接放行 PRO
+      const offlineLic = tierService.getVerifiedOfflineLicense()
+      if (offlineLic && offlineLic.valid && offlineLic.tier && offlineLic.tier !== UserTier.FREE) {
+        hydratingStartedAt = null
+        hydratingWarned = false
+        return { status: 'PRO', tier: 'pro', authSessionEpoch }
+      }
+
+      // Priority 2: 组合水合门禁（离线证书未定态 OR 凭据水合中 -> UNINITIALIZED，严禁假降级）
+      const offlineState = tierService.getOfflineLicenseState()
+      const credState = DeviceBindService.getInstance().getCredentialState()
+      if (offlineState === 'LOADING' || credState === 'HYDRATING') {
+        const now = Date.now()
+        if (hydratingStartedAt === null) {
+          hydratingStartedAt = now
+        } else if (!hydratingWarned && now - hydratingStartedAt >= HYDRATING_WARN_THRESHOLD_MS) {
+          hydratingWarned = true
+          logger.warn(
+            LogCategory.AI_SERVICE,
+            `[WeMMPolicyProvider] 权益水合超过 10s 仍处于等待态 (offlineState=${offlineState}, credState=${credState})`
+          )
+        }
+        return { status: 'UNINITIALIZED', tier: 'free', authSessionEpoch }
+      }
+
+      hydratingStartedAt = null
+      hydratingWarned = false
+
+      // Priority 3: 已确认无本地凭据 -> 明确 FREE
+      if (credState === 'CONFIRMED_ABSENT') {
+        return { status: 'FREE', tier: 'free', authSessionEpoch }
+      }
+
+      // Priority 4: 凭据存在 -> 检查未烘焙云端缓存是否已水合
+      const rawCloudTier = tierService.getRawCloudTier() ?? tierService.getCachedData()?.tier ?? null
+      if (!rawCloudTier) {
+        return { status: 'UNINITIALIZED', tier: 'free', authSessionEpoch }
+      }
+      if (rawCloudTier !== UserTier.FREE) {
+        return { status: 'PRO', tier: 'pro', authSessionEpoch }
+      }
+      return { status: 'FREE', tier: 'free', authSessionEpoch }
+    } catch {
+      return { status: 'UNINITIALIZED', tier: 'free', authSessionEpoch }
+    }
+  }
+
+  return {
+    getQuotaPolicy,
+    getCanonicalPolicyHash: (policy?: WeMMQuotaPolicy) =>
+      computeCanonicalPolicyHash(policy ?? getQuotaPolicy()),
+    resolveEffectiveWeMMTier,
+    getAuthSessionEpoch,
+    resolveCurrentAccountId
+  }
+}
+
+let activePolicyProvider: WeMMPolicyProvider = createDefaultWeMMPolicyProvider()
+setRegisteredWeMMPolicyReader(activePolicyProvider)
+
+export function getActiveWeMMPolicyProvider(): WeMMPolicyProvider {
+  return activePolicyProvider
+}
+
+export function setActiveWeMMPolicyProviderForTest(provider: WeMMPolicyProvider | null): void {
+  activePolicyProvider = provider ?? createDefaultWeMMPolicyProvider()
+  setRegisteredWeMMPolicyReader(activePolicyProvider)
+}
+
+export interface AvEnhanceEntitlementActorOptions {
+  dao: VideoAvEnhancementDao
+  orchestrator: WeMMWaveOrchestrator
+  policyProvider: WeMMPolicyProvider
+  batchSize?: number
+  backoffMs?: readonly number[]
+  upgradeLowFreqRetryMs?: number
+  onConfigBroadcast?: (workspaceId: string) => Promise<void> | void
+}
+
+const DEFAULT_POISON_BACKOFF_MS = [5_000, 15_000, 45_000] as const
+const DEFAULT_UPGRADE_LOW_FREQ_RETRY_MS = 5 * 60 * 1000
+
+/**
+ * 单 Actor 两级优先切片收敛器（Spec v1.6.3 §2.2 / §2.3 / AC-3b / AC-3e）：
+ * - P0 降级止血可抢占 P1 升级/配额重排，被打断工作区自动回写 dirtyScope；
+ * - Mutex 仅锁单批 <=200 行 SQLite 事务，不阻塞主进程事件循环；
+ * - workspaceAppliedConvergenceMap 键 `${accountId}:${revision}:${tier==='pro'?'PRO':policyHash}`：
+ *   写入前删键、游标扫完且 epoch 未变才置已收敛；
+ * - 毒丸退避：5s -> 15s -> 45s；降级 3 次熔断，升级转 5 分钟低频重试；
+ * - dispose 拒绝新入队并 await 当前单批排空。
+ */
+export class AvEnhanceEntitlementActor {
+  private readonly dao: VideoAvEnhancementDao
+  private readonly orchestrator: WeMMWaveOrchestrator
+  private readonly policyProvider: WeMMPolicyProvider
+  private readonly batchSize: number
+  private readonly backoffMs: readonly number[]
+  private readonly upgradeLowFreqRetryMs: number
+  private readonly onConfigBroadcast?: (workspaceId: string) => Promise<void> | void
+
+  private readonly workspaceAppliedConvergenceMap = new Map<string, string>()
+  private readonly dirtyScope = new Set<string>()
+  private readonly retryCounts = new Map<string, number>()
+  private readonly retryTimers = new Map<string, NodeJS.Timeout>()
+
+  private p0DowngradePending = false
+  private disposed = false
+  private activeDrainPromise: Promise<void> | null = null
+  private lastSnapshotTier: WeMMUserTier | null = null
+
+  constructor(options: AvEnhanceEntitlementActorOptions) {
+    this.dao = options.dao
+    this.orchestrator = options.orchestrator
+    this.policyProvider = options.policyProvider
+    this.batchSize = Math.max(1, options.batchSize ?? 200)
+    this.backoffMs = options.backoffMs ?? DEFAULT_POISON_BACKOFF_MS
+    this.upgradeLowFreqRetryMs = options.upgradeLowFreqRetryMs ?? DEFAULT_UPGRADE_LOW_FREQ_RETRY_MS
+    this.onConfigBroadcast = options.onConfigBroadcast
+  }
+
+  /**
+   * 同步 O(1) 单行快照对齐（供 IPC 与事件入口调用，严禁在此执行大工作区批量改写 SQL）
+   */
+  syncSnapshotO1(): {
+    accountId: string | null
+    status: WeMMEntitlementDecisionStatus
+    tier: WeMMUserTier
+    revision: number
+    changed: boolean
+    authSessionEpoch: number
+  } {
+    const accountId = this.policyProvider.resolveCurrentAccountId()
+    const decision = this.policyProvider.resolveEffectiveWeMMTier()
+    if (!accountId || decision.status === 'UNINITIALIZED') {
+      return {
+        accountId,
+        status: 'UNINITIALIZED',
+        tier: 'free',
+        revision: 0,
+        changed: false,
+        authSessionEpoch: decision.authSessionEpoch
+      }
+    }
+
+    const existing = this.dao.getAccountEntitlement(accountId)
+    if (existing.revision > 0 && existing.tier === decision.tier) {
+      this.lastSnapshotTier = existing.tier
+      return {
+        accountId,
+        status: decision.status,
+        tier: existing.tier,
+        revision: existing.revision,
+        changed: false,
+        authSessionEpoch: decision.authSessionEpoch
+      }
+    }
+
+    const nextRev = existing.revision + 1
+    const res = this.dao.upsertAccountEntitlement(accountId, decision.tier, nextRev)
+    const changed = res.applied && this.lastSnapshotTier !== decision.tier
+    this.lastSnapshotTier = res.current.tier
+    return {
+      accountId,
+      status: decision.status,
+      tier: res.current.tier,
+      revision: res.current.revision,
+      changed,
+      authSessionEpoch: decision.authSessionEpoch
+    }
+  }
+
+  /**
+   * 投递异步收敛请求（非阻塞；若判定为降级自动升级为 P0 抢占优先）
+   */
+  enqueueConvergence(options: {
+    reason: string
+    workspaceIds?: readonly string[]
+    forceP0?: boolean
+  }): Promise<void> {
+    if (this.disposed) {
+      return Promise.resolve()
+    }
+
+    const prevTier = this.lastSnapshotTier
+    const snap = this.syncSnapshotO1()
+    if (snap.status === 'UNINITIALIZED' || !snap.accountId) {
+      return Promise.resolve()
+    }
+
+    if (options.workspaceIds) {
+      for (const wsId of options.workspaceIds) {
+        if (wsId) this.dirtyScope.add(String(wsId))
+      }
+    }
+
+    const isDowngrade =
+      Boolean(options.forceP0) || (prevTier === 'pro' && snap.tier === 'free')
+    if (isDowngrade) {
+      this.p0DowngradePending = true
+    }
+
+    if (!this.activeDrainPromise) {
+      this.activeDrainPromise = this.drainLoop().finally(() => {
+        this.activeDrainPromise = null
+        if (!this.disposed && (this.p0DowngradePending || this.dirtyScope.size > 0)) {
+          void this.enqueueConvergence({ reason: 'trailing_dirty_scope' })
+        }
+      })
+    }
+    return this.activeDrainPromise
+  }
+
+  /** 暴露已收敛映射只读视图（用于单测断言） */
+  getAppliedConvergenceKey(workspaceId: string): string | undefined {
+    return this.workspaceAppliedConvergenceMap.get(String(workspaceId))
+  }
+
+  private schedulePoisonRetry(wsId: string, isDowngrade: boolean): void {
+    if (this.disposed) return
+    const key = `${isDowngrade ? 'P0' : 'P1'}:${wsId}`
+    const attempts = (this.retryCounts.get(key) ?? 0) + 1
+    this.retryCounts.set(key, attempts)
+
+    if (attempts > this.backoffMs.length) {
+      if (isDowngrade) {
+        logger.error(
+          LogCategory.AI_SERVICE,
+          `[AvEnhanceEntitlementActor] P0 降级止血连续失败 ${attempts} 次，触发毒丸熔断 (workspace=${wsId})`
+        )
+        return
+      }
+      // 升级/配额重排超过 3 次后转 5 分钟低频重试
+      const existing = this.retryTimers.get(key)
+      if (existing) clearTimeout(existing)
+      const timer = setTimeout(() => {
+        this.retryTimers.delete(key)
+        if (!this.disposed) {
+          void this.enqueueConvergence({ reason: 'upgrade_low_freq_retry', workspaceIds: [wsId] })
+        }
+      }, this.upgradeLowFreqRetryMs)
+      this.retryTimers.set(key, timer)
+      return
+    }
+
+    const delayMs = this.backoffMs[attempts - 1]
+    const existing = this.retryTimers.get(key)
+    if (existing) clearTimeout(existing)
+    const timer = setTimeout(() => {
+      this.retryTimers.delete(key)
+      if (!this.disposed) {
+        void this.enqueueConvergence({
+          reason: isDowngrade ? 'p0_poison_retry' : 'p1_poison_retry',
+          workspaceIds: [wsId],
+          forceP0: isDowngrade
+        })
+      }
+    }, delayMs)
+    this.retryTimers.set(key, timer)
+  }
+
+  private async drainLoop(): Promise<void> {
+    while (!this.disposed) {
+      // P0 降级止血绝对抢占优先
+      if (this.p0DowngradePending) {
+        this.p0DowngradePending = false
+        await this.runP0DowngradePass()
+        continue
+      }
+
+      const nextWs = this.dirtyScope.values().next().value as string | undefined
+      if (!nextWs) {
+        break
+      }
+      this.dirtyScope.delete(nextWs)
+      await this.runP1WorkspacePass(nextWs)
+    }
+  }
+
+  private async runP0DowngradePass(): Promise<void> {
+    const snap = this.syncSnapshotO1()
+    if (snap.status !== 'FREE' || !snap.accountId) return
+
+    const policy = this.policyProvider.getQuotaPolicy()
+    const targetWorkspaces = new Set<string>([
+      ...this.orchestrator.getActiveJobWorkspaceIds(),
+      ...this.dao.listWorkspacesWithActiveJobs(),
+      ...this.dirtyScope
+    ])
+
+    for (const wsId of targetWorkspaces) {
+      if (this.disposed) return
+      try {
+        const res = this.dao.downgradeWorkspaceToFree(wsId, {
+          expectedEpoch: snap.authSessionEpoch,
+          verifyEpoch: expected => this.policyProvider.getAuthSessionEpoch() === expected,
+          enforceExpectedTier: true,
+          policy
+        })
+        if (res.cancelledJobIds.length > 0) {
+          await this.orchestrator.abortJobs(wsId, res.cancelledJobIds, 'entitlement_downgraded')
+        }
+        this.retryCounts.delete(`P0:${wsId}`)
+        await this.onConfigBroadcast?.(wsId)
+      } catch (err) {
+        logger.warn(
+          LogCategory.AI_SERVICE,
+          `[AvEnhanceEntitlementActor] P0 降级止血异常 (workspace=${wsId}): ${
+            err instanceof Error ? err.message : String(err)
+          }`
+        )
+        this.schedulePoisonRetry(wsId, true)
+      }
+    }
+  }
+
+  private async runP1WorkspacePass(wsId: string): Promise<void> {
+    const snap = this.syncSnapshotO1()
+    if (snap.status === 'UNINITIALIZED' || !snap.accountId) return
+
+    const policy = this.policyProvider.getQuotaPolicy()
+    const targetKey = `${snap.accountId}:${snap.revision}:${
+      snap.tier === 'pro' ? 'PRO' : this.policyProvider.getCanonicalPolicyHash(policy)
+    }`
+
+    if (this.workspaceAppliedConvergenceMap.get(wsId) === targetKey) {
+      return
+    }
+
+    // 写入前必须先清除已收敛标记，防止中途翻转或中断造成误短路
+    this.workspaceAppliedConvergenceMap.delete(wsId)
+
+    let cursor: string | null = null
+    let finishedCleanly = false
+
+    try {
+      while (!this.disposed) {
+        if (this.p0DowngradePending) {
+          // 被 P0 抢占：将当前工作区回写 dirtyScope 以便后续续跑
+          this.dirtyScope.add(wsId)
+          return
+        }
+
+        if (snap.tier === 'pro') {
+          const batch = this.dao.upgradeWorkspaceToProBatch(wsId, {
+            batchSize: this.batchSize,
+            cursorAfterFileFingerprint: cursor,
+            expectedEpoch: snap.authSessionEpoch,
+            verifyEpoch: expected => this.policyProvider.getAuthSessionEpoch() === expected,
+            enforceExpectedTier: true
+          })
+          if (batch.abortedByStaleState) {
+            return
+          }
+          if (batch.cancelledJobIds.length > 0) {
+            await this.orchestrator.abortJobs(wsId, batch.cancelledJobIds, 'entitlement_upgraded')
+          }
+          if (batch.done) {
+            finishedCleanly = true
+            break
+          }
+          cursor = batch.nextCursor
+        } else {
+          const batch = this.dao.reconcileFreeSegmentsForPolicyChange(wsId, policy, {
+            batchSize: this.batchSize,
+            cursorAfterFileFingerprint: cursor,
+            expectedEpoch: snap.authSessionEpoch,
+            verifyEpoch: expected => this.policyProvider.getAuthSessionEpoch() === expected,
+            enforceExpectedTier: true
+          })
+          if (batch.abortedByStaleState) {
+            return
+          }
+          if (batch.cancelledJobIds.length > 0) {
+            await this.orchestrator.abortJobs(wsId, batch.cancelledJobIds, 'policy_reconciled')
+          }
+          if (batch.done) {
+            finishedCleanly = true
+            break
+          }
+          cursor = batch.nextCursor
+        }
+
+        // 让出事件循环，允许 P0 降级或其他高优 IPC 穿插
+        await new Promise<void>(resolve => setImmediate(resolve))
+      }
+
+      if (
+        finishedCleanly &&
+        !this.disposed &&
+        this.policyProvider.getAuthSessionEpoch() === snap.authSessionEpoch
+      ) {
+        this.workspaceAppliedConvergenceMap.set(wsId, targetKey)
+        this.retryCounts.delete(`P1:${wsId}`)
+        await this.onConfigBroadcast?.(wsId)
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.AI_SERVICE,
+        `[AvEnhanceEntitlementActor] P1 收敛异常 (workspace=${wsId}): ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      )
+      this.schedulePoisonRetry(wsId, false)
+    }
+  }
+
+  /** 拒绝新入队、清理定时器并等待当前单批事务排空 */
+  async dispose(): Promise<void> {
+    this.disposed = true
+    for (const timer of this.retryTimers.values()) {
+      clearTimeout(timer)
+    }
+    this.retryTimers.clear()
+    this.dirtyScope.clear()
+    if (this.activeDrainPromise) {
+      try {
+        await this.activeDrainPromise
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
 
 export interface AvEnhanceRuntimeBootstrapDeps {
   getBaseUrl?: () => string
@@ -43,6 +577,7 @@ export interface AvEnhanceRuntimeBootstrapDeps {
   mainQueue?: WeMMMainQueueAdapter
   vectorStore?: WeMMVectorStoreAdapter
   resolveBoundAccountId?: AccountBindingResolver
+  policyProvider?: WeMMPolicyProvider
   onConfigChanged?: (
     workspaceId: string,
     config: Parameters<typeof broadcastAvEnhanceConfigChanged>[0]['config']
@@ -324,8 +859,10 @@ export function createAvEnhanceIpcRuntime(
     ? deps.fetchImpl
     : createDynamicOriginFetch(getBaseUrl, rawFetch)
 
+  const policyProvider = deps.policyProvider ?? activePolicyProvider
   const dao = new VideoAvEnhancementDao(db, {
-    resolveBoundAccountId: deps.resolveBoundAccountId
+    resolveBoundAccountId: deps.resolveBoundAccountId ?? (() => policyProvider.resolveCurrentAccountId()),
+    getQuotaPolicy: () => policyProvider.getQuotaPolicy()
   })
 
   const engineClient = new WeMMEngineClient({
@@ -421,14 +958,62 @@ export function createAvEnhanceIpcRuntime(
     }
   })
 
-  return {
+  const entitlementActor = new AvEnhanceEntitlementActor({
     dao,
     orchestrator,
+    policyProvider,
+    onConfigBroadcast: async workspaceId => {
+      try {
+        const { config } = await orchestrator.resolveConfigForWorkspace(workspaceId)
+        if (deps.onConfigChanged) {
+          deps.onConfigChanged(workspaceId, config)
+        } else {
+          broadcastAvEnhanceConfigChanged({ workspaceId, config })
+        }
+      } catch {
+        // 引擎离线或尚未探测时忽略广播异常
+      }
+    }
+  })
+
+  return {
+    db,
+    dao,
+    orchestrator,
+    policyProvider,
+    entitlementActor,
+    ensureEntitlementSynced: (workspaceId?: string) => {
+      void entitlementActor.enqueueConvergence({
+        reason: 'ipc_lazy_align',
+        workspaceIds: workspaceId ? [workspaceId] : undefined
+      })
+    },
     filterItemsByDirectoryPrefix
   }
 }
 
 let initializedDb: Database | null = null
+let activeSubscriptionCleanups: Array<() => void> = []
+let activeEntitlementActor: AvEnhanceEntitlementActor | null = null
+
+/**
+ * 释放运行时权益与配置订阅并排空单批收敛任务
+ */
+export async function disposeAvEnhanceRuntimeSubscriptions(): Promise<void> {
+  for (const cleanup of activeSubscriptionCleanups) {
+    try {
+      cleanup()
+    } catch {
+      // ignore
+    }
+  }
+  activeSubscriptionCleanups = []
+  if (activeEntitlementActor) {
+    const actor = activeEntitlementActor
+    activeEntitlementActor = null
+    await actor.dispose()
+  }
+}
 
 /**
  * 幂等初始化主进程 AvEnhance IPC 运行时。
@@ -443,14 +1028,49 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
   if (existing && initializedDb === targetDb) {
     return existing
   }
+  void disposeAvEnhanceRuntimeSubscriptions()
   const runtime = createAvEnhanceIpcRuntime(targetDb)
   setAvEnhanceIpcRuntime(runtime)
   initializedDb = targetDb
+  activeEntitlementActor = runtime.entitlementActor ?? null
+
+  // 订阅 user_tier_changed 与 TIER_CONSTANTS 变更，驱动单 Actor 自动收敛
+  const unsubContext = subscribeRuntimeContextChange(reason => {
+    if (reason === 'user_tier_changed' && runtime.entitlementActor) {
+      void runtime.entitlementActor.enqueueConvergence({ reason })
+    }
+  })
+  activeSubscriptionCleanups.push(unsubContext)
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { ConfigOrchestrator } = require('../../config/config-orchestrator') as {
+      ConfigOrchestrator: {
+        getInstance: () => {
+          onConfigChange?: (cb: (changes: Record<string, unknown>) => void) => () => void
+        }
+      }
+    }
+    const orchestratorCfg = ConfigOrchestrator.getInstance()
+    if (typeof orchestratorCfg.onConfigChange === 'function') {
+      const unsubConfig = orchestratorCfg.onConfigChange(changes => {
+        if ('TIER_CONSTANTS' in changes && runtime.entitlementActor) {
+          void runtime.entitlementActor.enqueueConvergence({ reason: 'tier_constants_changed' })
+        }
+      })
+      activeSubscriptionCleanups.push(unsubConfig)
+    }
+  } catch {
+    // isolated unit test environment
+  }
+
   logger.info(LogCategory.AI_SERVICE, '[AvEnhanceRuntime] 已完成 WeMM 影音深度增强主进程运行时装配')
   return runtime
 }
 
 export function resetAvEnhanceRuntimeForTest(): void {
+  void disposeAvEnhanceRuntimeSubscriptions()
   initializedDb = null
   setAvEnhanceIpcRuntime(null)
+  activePolicyProvider = createDefaultWeMMPolicyProvider()
 }

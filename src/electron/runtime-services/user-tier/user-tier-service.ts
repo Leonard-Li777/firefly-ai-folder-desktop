@@ -31,12 +31,17 @@ export class UserTierService {
   private dataManager: UserTierDataManager | null = null
   /** 已校验的本机离线授权摘要，供 DataManager 执行本地优先仲裁 */
   private verifiedOfflineLicense: LocalOfflineLicenseInfo | null = null
+  /** 离线证书水合状态（LOADING / SETTLED） */
+  private offlineLicenseState: 'LOADING' | 'SETTLED' = 'LOADING'
   /** 防重：记录最近消费的 txId，防止重复扣费 */
   private recentSpendTxIds: Set<string> = new Set()
   /** 云端流水后台拉取飞行中句柄：并发入口复用同一次请求，杜绝同一份流水被推送两次导致列表重绘 */
   private cloudTransactionsInFlight: Promise<void> | null = null
   /** 本地缓存同步单飞句柄：并发入口共享同一 Promise，防重复重置与并发同步 */
   private syncInFlight: Promise<void> | null = null
+  /** 在途同步期间若再次触发同步，记录一次尾随重拉避免调用方拿到旧快照 */
+  private syncPendingTrailing = false
+  private syncPendingMachineId: string | null = null
   /** TIER_CONSTANTS 未就绪限频日志标记：仅首次记录 info，门控通过后同步复位 */
   private tierConstantsSkipLogged = false
   /** 上次已广播的运行时权益快照（#92 去重闸口：仅 tier / isProTier 实际变化时广播 user_tier_changed） */
@@ -60,8 +65,11 @@ export class UserTierService {
     if (UserTierService.instance) {
       UserTierService.instance.dataManager = null
       UserTierService.instance.verifiedOfflineLicense = null
+      UserTierService.instance.offlineLicenseState = 'LOADING'
       UserTierService.instance.lastBroadcastEntitlementSnapshot = null
       UserTierService.instance.syncInFlight = null
+      UserTierService.instance.syncPendingTrailing = false
+      UserTierService.instance.syncPendingMachineId = null
       UserTierService.instance.tierConstantsSkipLogged = false
     }
   }
@@ -90,7 +98,16 @@ export class UserTierService {
         configSet: (key: string, value: any, options?: any) =>
           orchestrator.updateValue(key as any, value, options),
         isOnline: () => (typeof net.isOnline === 'function' ? net.isOnline() : true),
-        getLocalOfflineLicense: () => this.verifiedOfflineLicense,
+        getLocalOfflineLicense: () => this.getVerifiedOfflineLicense(),
+        getAuthSessionEpoch: () => {
+          try {
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { DeviceBindService } = require('../system/device-bind-service')
+            return DeviceBindService.getInstance().getAuthSessionEpoch()
+          } catch {
+            return 0
+          }
+        },
         onDataChanged: () => {
           this.notifyProfileChanged()
           this.emitRuntimeContextIfTierChanged()
@@ -102,6 +119,8 @@ export class UserTierService {
         },
         onDeviceUnbound: () => {
           void (async () => {
+            // 被动解绑设备席位：立即失效设备级离线证书并清空本地凭据与云端缓存
+            this.verifiedOfflineLicense = null
             try {
               const { DeviceBindService } = await import('../system/device-bind-service')
               await DeviceBindService.getInstance().clearAllTokens()
@@ -742,14 +761,73 @@ export class UserTierService {
     )
   }
 
+  /** 获取离线证书加载状态（LOADING / SETTLED） */
+  getOfflineLicenseState(): 'LOADING' | 'SETTLED' {
+    return this.offlineLicenseState
+  }
+
+  /**
+   * 实时读取设备级离线证书：若运行期检测到 expires_at <= now 立即失效并递增 authSessionEpoch
+   */
+  getVerifiedOfflineLicense(): LocalOfflineLicenseInfo | null {
+    if (!this.verifiedOfflineLicense) return null
+    if (
+      this.verifiedOfflineLicense.expires_at &&
+      new Date(this.verifiedOfflineLicense.expires_at).getTime() <= Date.now()
+    ) {
+      this.verifiedOfflineLicense = null
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { DeviceBindService } = require('../system/device-bind-service')
+        DeviceBindService.getInstance().bumpAuthSessionEpoch()
+      } catch {
+        // ignore in isolated unit tests
+      }
+      return null
+    }
+    return this.verifiedOfflineLicense
+  }
+
+  /** 读取未烘焙离线地板的原始云端会员等级（尚未水合返回 null） */
+  getRawCloudTier(): UserTier | null {
+    if (!this.dataManager) return null
+    try {
+      return this.dataManager.getRawCloudTier()
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * 凭据写入/清理边界调用：无论是否存在设备级离线证书，一律清空云端内存与磁盘缓存，
+   * 严禁清空设备席位级 verifiedOfflineLicense！
+   */
+  async clearCloudTierCacheOnCredentialChange(): Promise<void> {
+    try {
+      if (this.dataManager) {
+        await this.dataManager.clearCloudCache()
+      } else {
+        await ConfigOrchestrator.getInstance().updateValue('USER_TIER_CACHE_DATA' as any, '', {
+          source: 'runtime'
+        })
+      }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[UserTierService] 清理云端权益缓存异常:', err)
+    } finally {
+      this.lastBroadcastEntitlementSnapshot = null
+    }
+  }
+
   reloadServices(): void {
     this.tierService = null
     UserTierDataManager.resetInstance()
     this.dataManager = null
-    this.verifiedOfflineLicense = null
+    // 严禁在此清空设备席位级 verifiedOfflineLicense（logout/reloadServices 仅清理账号会话，不撤销物理机离线授权）
     this.recentSpendTxIds.clear()
     this.cloudTransactionsInFlight = null
     this.syncInFlight = null
+    this.syncPendingTrailing = false
+    this.syncPendingMachineId = null
     this.tierConstantsSkipLogged = false
     logger.info(LogCategory.SYSTEM, 'UserTierService services reloaded')
   }
@@ -780,6 +858,8 @@ export class UserTierService {
       }
     } catch {
       // 单测 mock 或授权服务未就绪时不覆写已有 verifiedOfflineLicense
+    } finally {
+      this.offlineLicenseState = 'SETTLED'
     }
   }
 
@@ -956,15 +1036,33 @@ export class UserTierService {
       return Promise.resolve()
     }
 
-    if (this.syncInFlight) return this.syncInFlight
+    if (this.syncInFlight) {
+      // 尾随重拉：在途期间再次触发同步，待本轮结束后立即补拉一次避免拿到旧结果
+      this.syncPendingTrailing = true
+      this.syncPendingMachineId = machineId
+      return this.syncInFlight
+    }
     this.syncInFlight = this.doSyncLocalCacheAndNotify(machineId).finally(() => {
       this.syncInFlight = null
+      if (this.syncPendingTrailing) {
+        const nextMachineId = this.syncPendingMachineId ?? machineId
+        this.syncPendingTrailing = false
+        this.syncPendingMachineId = null
+        void this.syncLocalCacheAndNotify(nextMachineId)
+      }
     })
     return this.syncInFlight
   }
 
   private async doSyncLocalCacheAndNotify(machineId: string): Promise<void> {
     try {
+      let startEpoch: number | undefined
+      try {
+        const { DeviceBindService } = await import('../system/device-bind-service')
+        startEpoch = DeviceBindService.getInstance().getAuthSessionEpoch()
+      } catch {
+        startEpoch = undefined
+      }
       logger.debug(
         LogCategory.SYSTEM,
         '[UserTierService] syncLocalCacheAndNotify 开始, machineId:',
@@ -984,6 +1082,20 @@ export class UserTierService {
         await this.getDataManager().trySync()
       } catch (e) {
         logger.warn(LogCategory.SYSTEM, '[UserTierService] syncLocalCacheAndNotify 同步失败:', e)
+      }
+      if (startEpoch !== undefined) {
+        try {
+          const { DeviceBindService } = await import('../system/device-bind-service')
+          if (DeviceBindService.getInstance().getAuthSessionEpoch() !== startEpoch) {
+            logger.info(
+              LogCategory.SYSTEM,
+              `[UserTierService] 会话世代号已变更，跳过过时同步结果的广播与后续副作用 (startEpoch=${startEpoch})`
+            )
+            return
+          }
+        } catch {
+          // ignore
+        }
       }
       this.notifyProfileChanged()
       // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算（经去重闸口防重复广播）

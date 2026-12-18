@@ -34,10 +34,13 @@ setPendingDeviceToken,
 type AppRegion
 } from '../../../main/worktree-env'
 
+import { emitRuntimeContextChange } from '../workspace-runtime-context-bus'
 import type {
 DeviceBindStatus,
 UnseatedSessionStatus
 } from './types'
+
+export type CredentialState = 'HYDRATING' | 'CONFIRMED_ABSENT' | 'PRESENT'
 
 export abstract class DeviceBindServiceBase {
   /**
@@ -47,8 +50,74 @@ export abstract class DeviceBindServiceBase {
    */
   protected unseatedDeviceToken: string | null = null
   protected unseatedTokenLoaded = false
+  protected credentialState: CredentialState = 'HYDRATING'
+  protected authSessionEpoch = 0
 
   protected constructor() {}
+
+  /** 获取单调递增的认证会话世代号（每次凭据写入/清理/切号/被动解绑均递增） */
+  public getAuthSessionEpoch(): number {
+    return this.authSessionEpoch
+  }
+
+  /** 主动递增会话世代号（供离线证书过期或被动解绑失效时作废在途云端响应与收敛批次） */
+  public bumpAuthSessionEpoch(): number {
+    this.authSessionEpoch += 1
+    return this.authSessionEpoch
+  }
+
+  /**
+   * 获取本地凭据水合状态：
+   * - HYDRATING: 配置源尚未就绪，严禁将未加载误判为明确登出
+   * - PRESENT: 存在可解密的非空 DEVICE_AUTH_TOKEN（不含本地 TTL 过期判定）
+   * - CONFIRMED_ABSENT: 已确认无本地凭据
+   */
+  public getCredentialState(): CredentialState {
+    if (this.credentialState === 'HYDRATING') {
+      try {
+        const config = ConfigOrchestrator.getInstance()
+        const isReady =
+          typeof (config as any).isInitialized === 'function'
+            ? Boolean((config as any).isInitialized())
+            : true
+        if (!isReady) {
+          return 'HYDRATING'
+        }
+        const token = config.getValue('DEVICE_AUTH_TOKEN') as string | undefined
+        this.credentialState =
+          typeof token === 'string' && token.trim().length > 0 ? 'PRESENT' : 'CONFIRMED_ABSENT'
+      } catch {
+        return 'HYDRATING'
+      }
+    }
+    return this.credentialState
+  }
+
+  /**
+   * 凭据唯一写入/清理边界回调：
+   * 无论是否存在设备级离线证书，一律清空云端缓存、递增 authSessionEpoch 并广播 user_tier_changed。
+   */
+  protected async onCredentialBoundaryMutated(
+    nextState: 'PRESENT' | 'CONFIRMED_ABSENT'
+  ): Promise<void> {
+    this.credentialState = nextState
+    this.authSessionEpoch += 1
+    try {
+      const { UserTierService } = await import('../user-tier/user-tier-service')
+      await UserTierService.getInstance().clearCloudTierCacheOnCredentialChange()
+    } catch (err) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[DeviceBindService] 凭据变更清理云端权益缓存失败（已继续）:',
+        err
+      )
+    }
+    try {
+      emitRuntimeContextChange('user_tier_changed')
+    } catch {
+      // ignore in isolated unit tests
+    }
+  }
 
 
   protected getClient(): SupabaseClient {
@@ -209,11 +278,19 @@ export abstract class DeviceBindServiceBase {
   public async setDeviceToken(token: string): Promise<void> {
     try {
       const config = ConfigOrchestrator.getInstance()
-      await config.updateValue('DEVICE_AUTH_TOKEN', token)
-      if (typeof token === 'string' && token.trim().length > 0) {
+      const prevToken = (config.getValue('DEVICE_AUTH_TOKEN') as string | undefined) ?? ''
+      const nextToken = typeof token === 'string' ? token : ''
+      await config.updateValue('DEVICE_AUTH_TOKEN', nextToken)
+      const hasToken = nextToken.trim().length > 0
+      if (hasToken) {
         if (config.getValue<boolean>('HAS_EVER_LOGGED_IN') !== true) {
           await config.updateValue('HAS_EVER_LOGGED_IN', true)
         }
+      }
+      if (prevToken.trim() !== nextToken.trim()) {
+        await this.onCredentialBoundaryMutated(hasToken ? 'PRESENT' : 'CONFIRMED_ABSENT')
+      } else {
+        this.credentialState = hasToken ? 'PRESENT' : 'CONFIRMED_ABSENT'
       }
     } catch (err) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] 持久化 DEVICE_AUTH_TOKEN 异常:', err)
@@ -296,6 +373,8 @@ export abstract class DeviceBindServiceBase {
       await ConfigOrchestrator.getInstance().updateValue('DEVICE_AUTH_TOKEN', '')
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理 DEVICE_AUTH_TOKEN 异常:', err)
+    } finally {
+      await this.onCredentialBoundaryMutated('CONFIRMED_ABSENT')
     }
   }
 

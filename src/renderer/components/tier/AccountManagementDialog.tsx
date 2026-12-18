@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
+import { useAvEnhanceQuotaDisplay } from '../../utils/av-enhance-quota-display'
 import { API_ERROR_CODES, UserTier, formatDateOnly, encodeMachineIdToBase64 } from '@firefly/shared'
 import { translateApiError } from '../../constants/api-error-i18n'
 import { openExternalLink } from '../../lib/external-link'
@@ -54,6 +55,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
   open,
   onOpenChange
 }) => {
+  const avEnhanceQuota = useAvEnhanceQuotaDisplay()
   const { t } = useVoerkaI18n(i18nScope)
   const { activeRegion } = useAppRegion()
   // R-20：整店订阅改稳定细粒度 selector
@@ -262,7 +264,11 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
           accentText: 'text-amber-600 dark:text-amber-400',
           features: [
             t(
-              '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）'
+              '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 {percent}% · 最长 {minutes} 分钟）',
+              {
+                percent: avEnhanceQuota.freeCapPercent,
+                minutes: avEnhanceQuota.freeMaxMinutes
+              }
             ),
             t('无限文件分析额度'),
             t('无限极速目录槽位'),

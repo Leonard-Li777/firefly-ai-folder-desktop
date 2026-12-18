@@ -8,6 +8,7 @@ import { useTierStore } from '../../stores/tier-store'
 import { UserTier } from '@firefly/types'
 import type { TierConstants, SubscriptionPlan } from '@firefly/types'
 import { useConfigStore } from '../../stores/config-store'
+import { useAvEnhanceQuotaDisplay } from '../../utils/av-enhance-quota-display'
 import { getLocalPrice, formatPrice, formatMonthlyPrice } from '../../lib/utils'
 import { openMarketingPricingUrl } from '../../lib/marketing-link'
 
@@ -23,6 +24,7 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
   // R-20：整店订阅改稳定细粒度 selector
   const tier = useTierStore(s => s.tier)
   const config = useConfigStore(state => state.config)
+  const avEnhanceQuota = useAvEnhanceQuotaDisplay()
   const tierConstants = (config as any)?.TIER_CONSTANTS as TierConstants | undefined
   const operationPrices = (config as any)?.OPERATION_PRICES
 
@@ -77,7 +79,11 @@ export const UpgradeAccountDialog: React.FC<UpgradeAccountDialogProps> = ({
         : t('为生产力而生'),
       features: [
         t(
-          '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 60% · 最长 5 分钟）'
+          '全片影音深度增强（解锁整片音画联合检索与原生视频理解，免费版可体验前 {percent}% · 最长 {minutes} 分钟）',
+          {
+            percent: avEnhanceQuota.freeCapPercent,
+            minutes: avEnhanceQuota.freeMaxMinutes
+          }
         ),
         t('无限文件分析额度'),
         t('无限极速目录槽位'),
