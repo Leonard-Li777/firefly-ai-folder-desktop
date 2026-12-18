@@ -69,6 +69,7 @@ export function Footer() {
   const { error, openErrorDialog } = useAIServiceError()
   const toggleQueue = useAnalysisQueueStore(s => s.toggleQueue)
   const isPaused = useAnalysisQueueStore(s => s.snapshot?.status === 'paused')
+  const isQueueRunning = useAnalysisQueueStore(s => s.snapshot?.status === 'running')
   const lifecyclePhase = useAnalysisQueueStore(s => s.snapshot?.lifecyclePhase)
   const warmupHintCode = useAnalysisQueueStore(s => s.snapshot?.warmupHintCode)
   const analyzing = useAnalysisQueueStore(
@@ -704,16 +705,23 @@ export function Footer() {
   }
 
   const isQueueAnalyzing = analyzing !== null
-  const prevQueueAnalyzingRef = useRef(isQueueAnalyzing)
+  // 队列仍在运行（含单文件完成、切换至下一个文件的间隙）或预热/分析阶段时，统一视为活跃分析中
+  const isQueueActive =
+    !isPaused &&
+    (isQueueAnalyzing ||
+      isQueueRunning ||
+      lifecyclePhase === 'warming_up' ||
+      lifecyclePhase === 'analyzing')
+  const prevQueueActiveRef = useRef(isQueueActive)
 
   // 当分析队列从「分析中」落回「空闲」时，若本地引擎快照仍停在 processing，立即拉取一次实时快照，
   // 防止 SSE 尾帧延迟或丢帧导致 Footer 长时间停留在「AI 分析进行中...」
   useEffect(() => {
-    const wasAnalyzing = prevQueueAnalyzingRef.current
-    prevQueueAnalyzingRef.current = isQueueAnalyzing
+    const wasActive = prevQueueActiveRef.current
+    prevQueueActiveRef.current = isQueueActive
     if (
-      wasAnalyzing &&
-      !isQueueAnalyzing &&
+      wasActive &&
+      !isQueueActive &&
       !isCpuMode &&
       isAdvancedAiEnabled &&
       currentAiServiceMode === 'local' &&
@@ -722,7 +730,7 @@ export function Footer() {
       void useEngineStore.getState().load({ recordFailure: false })
     }
   }, [
-    isQueueAnalyzing,
+    isQueueActive,
     isCpuMode,
     isAdvancedAiEnabled,
     currentAiServiceMode,
@@ -746,8 +754,9 @@ export function Footer() {
       return AIServiceStatus.STOPPED
     }
 
-    // 队列正在分析或预热中：优先展示进行中
-    if (isQueueAnalyzing || lifecyclePhase === 'warming_up') {
+    // 队列正在分析、运行中（文件切换间隙）或预热中：优先展示进行中，
+    // 避免每分析完一个文件在切换下一个文件的间隙瞬间落回 STOPPED 并闪出「生成式引擎待配置」通栏
+    if (isQueueActive) {
       return AIServiceStatus.PROCESSING
     }
 
@@ -783,8 +792,7 @@ export function Footer() {
     }
     return serviceStatus
   }, [
-    isQueueAnalyzing,
-    lifecyclePhase,
+    isQueueActive,
     isCpuMode,
     llmSnapshot,
     currentAiServiceMode,
@@ -1243,7 +1251,7 @@ export function Footer() {
 
   // 高级AI引擎禁用时的基础AI引擎（Omni）状态文案：分析中 → 检索式引擎分析中；空闲时按探活展示就绪/未运行
   const omniAiServiceInfo = useMemo(() => {
-    if (isQueueAnalyzing || lifecyclePhase === 'warming_up') {
+    if (isQueueActive) {
       return {
         text: t('{modelInfo} AI 分析进行中...', { modelInfo: `[${t('检索式引擎')}]` }),
         icon: 'auto_awesome',
@@ -1265,7 +1273,7 @@ export function Footer() {
       color: 'text-gray-400',
       animate: undefined as string | undefined
     }
-  }, [isQueueAnalyzing, lifecyclePhase, omniStatus, activeLanguage])
+  }, [isQueueActive, omniStatus, activeLanguage])
 
   // 本地生成式引擎当前明确不可用（如未安装模型/未装后端/离线/报错，或推理服务处于 stopped）时，
   // 队列文件分析实际由内置检索式引擎（Omni）执行，不得误报「[本地] ... AI 分析进行中...」。
@@ -1291,7 +1299,7 @@ export function Footer() {
     isAdvancedAiEnabled &&
     !isCpuMode &&
     !isLocalEngineNotAnalyzing &&
-    (isQueueAnalyzing || effectiveStatus === AIServiceStatus.PROCESSING)
+    (isQueueActive || effectiveStatus === AIServiceStatus.PROCESSING)
   const prevLocalEngineAnalyzingRef = useRef(isLocalEngineAnalyzing)
 
   useEffect(() => {
@@ -1311,10 +1319,8 @@ export function Footer() {
   const finalAiServiceInfo =
     activeFooterSlot.kind === 'wemm_overlay'
       ? effectiveAiServiceInfo
-      : (!isAdvancedAiEnabled &&
-            (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)) ||
-          ((isLocalEngineNotAnalyzing || isCpuEngineNotAnalyzing) &&
-            (isQueueAnalyzing || lifecyclePhase === 'warming_up'))
+      : (!isAdvancedAiEnabled && (isQueueActive || omniStatus !== null)) ||
+          ((isLocalEngineNotAnalyzing || isCpuEngineNotAnalyzing) && isQueueActive)
         ? omniAiServiceInfo
         : effectiveAiServiceInfo
 
