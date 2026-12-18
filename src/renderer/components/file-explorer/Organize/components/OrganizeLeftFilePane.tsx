@@ -5,6 +5,7 @@ import { MaterialIcon } from '../../../../lib/utils'
 import { PAGE_IDS } from '../../../../constants/page-ids'
 import { FileExplorerLayout } from '../../FileExplorerLayout'
 import { MiniViewDisplaySettingsPopover } from '../../../common/MiniViewDisplaySettingsPopover'
+import { FileGroupByButton } from '../../../common/FileGroupByButton'
 
 export interface OrganizeLeftFilePaneProps {
   files: any[]
@@ -102,8 +103,9 @@ export const OrganizeLeftFilePane: React.FC<OrganizeLeftFilePaneProps> = React.m
                 </span>
               )}
             </div>
-            {/* 视图模式与显示设置 Mini 下拉弹窗 */}
-            <div className="shrink-0">
+            {/* 分组与视图模式快捷设置 */}
+            <div className="shrink-0 flex items-center gap-1.5">
+              <FileGroupByButton viewMode={ctx.viewMode} />
               <MiniViewDisplaySettingsPopover
                 viewMode={ctx.viewMode}
                 onViewModeChange={ctx.setViewMode}
