@@ -2373,29 +2373,48 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         expect(text).not.toMatch(/app_env\.json|RegionProbe|overrideAppEnv/i)
       }
 
-      // 2. DeviceBindModal 冲突态渲染 data-testid="region-conflict-notice"
+      // 2. DeviceBindModal 冲突态：默认落在建议区域（intl）时不重复提示；切到非建议 Tab（cn）后展示零术语提示
       installRegionBridge(conflictState)
       const view1 = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} allowClose={true} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('region-tab-cn')).toBeTruthy()
+      })
+      expect(screen.queryByTestId('region-conflict-notice')).toBeNull()
+      fireEvent.click(screen.getByTestId('region-tab-cn'))
       await waitFor(() => {
         expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
       })
       assertNoJargon(screen.getByTestId('region-conflict-notice'))
+      fireEvent.click(screen.getByTestId('region-tab-intl'))
+      await waitFor(() => {
+        expect(screen.queryByTestId('region-conflict-notice')).toBeNull()
+      })
       view1.unmount()
 
-      // 3. LicenseGateway 冲突态渲染 data-testid="region-conflict-notice"
+      // 3. LicenseGateway 冲突态：仅在非建议 Tab 下渲染 data-testid="region-conflict-notice"
       _resetAppRegionStoreForTesting()
       installRegionBridge(conflictState)
       const view2 = render(<LicenseGateway status="UNAUTHORIZED" onActivated={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('license-region-tab-cn')).toBeTruthy()
+      })
+      expect(screen.queryByTestId('region-conflict-notice')).toBeNull()
+      fireEvent.click(screen.getByTestId('license-region-tab-cn'))
       await waitFor(() => {
         expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
       })
       assertNoJargon(screen.getByTestId('region-conflict-notice'))
       view2.unmount()
 
-      // 4. ActivationCodeDialog 冲突态渲染 data-testid="region-conflict-notice"
+      // 4. ActivationCodeDialog 冲突态：仅在非建议 Tab 下渲染 data-testid="region-conflict-notice"
       _resetAppRegionStoreForTesting()
       installRegionBridge(conflictState)
       const view3 = render(<ActivationCodeDialog open={true} onOpenChange={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('activation-region-tab-cn')).toBeTruthy()
+      })
+      expect(screen.queryByTestId('region-conflict-notice')).toBeNull()
+      fireEvent.click(screen.getByTestId('activation-region-tab-cn'))
       await waitFor(() => {
         expect(screen.getByTestId('region-conflict-notice')).toBeTruthy()
       })

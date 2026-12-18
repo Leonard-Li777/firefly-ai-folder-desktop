@@ -344,6 +344,19 @@ describe('useRegionAuthSwitcher (未确权态显式锁定 & Ticket 04 五项实�
     expect(result.current.showConflictNotice).toBe(true)
     // 严禁静默翻转表单 selectedRegion（仍为 cn）
     expect(result.current.selectedRegion).toBe('cn')
+
+    // 当用户主动切到建议区域 Tab（intl）后，不再重复提示切换到该区域；切回 cn 时恢复提示
+    act(() => {
+      result.current.selectRegionTab('intl')
+    })
+    expect(result.current.selectedRegion).toBe('intl')
+    expect(result.current.showConflictNotice).toBe(false)
+
+    act(() => {
+      result.current.selectRegionTab('cn')
+    })
+    expect(result.current.selectedRegion).toBe('cn')
+    expect(result.current.showConflictNotice).toBe(true)
   })
 
   it('不变量 ⑤：Step 3 隐式补发 setPendingAuthRegion 失败时，回滚 selectedRegion 为 activeRegion、刷新状态并阻断认证', async () => {

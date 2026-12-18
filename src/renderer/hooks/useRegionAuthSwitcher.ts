@@ -72,7 +72,6 @@ export function useRegionAuthSwitcher({
     regionState.canSwitchInAuth === true &&
     ((!regionState.confirmed && regionState.source === 'unconfirmed') || isAppEnvConflict)
 
-  const showConflictNotice = canShowRegionTabs && isAppEnvConflict
   const conflictSuggestedRegion: AppRegion | null =
     regionState.suggestedRegion ?? suggestedRegion ?? null
 
@@ -93,6 +92,13 @@ export function useRegionAuthSwitcher({
   })
   const selectedRegionRef = useRef<AppRegion>(selectedRegion)
   selectedRegionRef.current = selectedRegion
+
+  // 仅当用户当前所处 Tab 与建议区域不一致时才展示跨区切换提示；
+  // 若已位于建议区域 Tab 下，不再重复提示「可切换到该版本」。
+  const showConflictNotice =
+    canShowRegionTabs &&
+    isAppEnvConflict &&
+    (conflictSuggestedRegion == null || selectedRegion !== conflictSuggestedRegion)
 
   const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
   const [isSwitching, setIsSwitching] = useState(false)
