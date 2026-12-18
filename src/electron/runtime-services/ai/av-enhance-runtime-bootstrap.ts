@@ -891,9 +891,27 @@ function createDefaultVramArbiter(
             }),
             signal: AbortSignal.timeout(5_000)
           })
-          if (!res.ok) return false
+          if (!res.ok) {
+            if (
+              res.status === 409 &&
+              (mutatingLease ||
+                (activeLease?.jobId === jobId &&
+                  (activeLease.leaseId !== sentLeaseId ||
+                    activeLease.leaseSeq?.bootId !== sentLeaseSeq?.bootId ||
+                    activeLease.leaseSeq?.seq !== sentLeaseSeq?.seq)))
+            ) {
+              return true
+            }
+            return false
+          }
         }
-        if (activeLease && activeLease.jobId === jobId && activeLease.leaseId === sentLeaseId) {
+        if (
+          activeLease &&
+          activeLease.jobId === jobId &&
+          activeLease.leaseId === sentLeaseId &&
+          activeLease.leaseSeq?.bootId === sentLeaseSeq?.bootId &&
+          activeLease.leaseSeq?.seq === sentLeaseSeq?.seq
+        ) {
           activeLease.expiresAt = Date.now() + Math.max(10, ttlSec) * 1000
           return true
         }
