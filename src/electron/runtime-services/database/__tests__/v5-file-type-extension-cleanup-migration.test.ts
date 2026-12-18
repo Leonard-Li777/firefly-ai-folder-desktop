@@ -410,4 +410,72 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
       { file_fingerprint: 'fp-only-fallback-doc', via_parent_code: DIMENSION_CODES.CONTENT_TAGS }
     ])
   })
+
+  it('Round2 回归：跨分页（pageSize=1）下第 2 页非法兄弟行被删时，第 1 页唯一合法 fact content_tags 行 100% 保留', () => {
+    const docCode = concept('doc')
+    const videoExtDim = concept('视频扩展名')
+    const contentDocPath = `/${DIMENSION_CODES.CONTENT_TAGS}/${docCode}`
+    const illegalVideoDocPath = `/${concept('文件类型')}/${concept('视频')}/${videoExtDim}/${docCode}`
+
+    // 按主键 (file_fingerprint, tag_code, via_parent_code) 升序：
+    // 第 1 页: (fp-cross-page, builtin.doc, builtin.content_tags) -> 合法 fact 兜底行
+    // 第 2 页: (fp-cross-page, builtin.doc, builtin.video_extensions) -> 非法跨类脏行
+    insertFile(db, 'fp-cross-page', '.doc', 'document', ['D:/ws/cross.doc'])
+    insertRelation(
+      db,
+      'fp-cross-page',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      contentDocPath,
+      'fact',
+      'rule'
+    )
+    insertRelation(db, 'fp-cross-page', docCode, videoExtDim, illegalVideoDocPath, 'fact', 'rule')
+
+    const res = runV5FileTypeExtensionCleanupMigration(db, { pageSize: 1 })
+    expect(res.migrated).toBe(true)
+    expect(res.deletedPhase0).toBe(0)
+    expect(res.deletedPhase2).toBe(1)
+
+    const remaining = db
+      .prepare(
+        `SELECT file_fingerprint, tag_code, via_parent_code, tag_group FROM file_tag_relations WHERE file_fingerprint = 'fp-cross-page'`
+      )
+      .all()
+    expect(remaining).toEqual([
+      {
+        file_fingerprint: 'fp-cross-page',
+        tag_code: docCode,
+        via_parent_code: DIMENSION_CODES.CONTENT_TAGS,
+        tag_group: 'fact'
+      }
+    ])
+  })
+
+  it('Round2 回归：无路径 + 空扩展名 + unknown Magika JSON 或截断 JSON file_group 100% 保守保留不误删', () => {
+    const docCode = concept('doc')
+    const docExtDim = concept('文档扩展名')
+    const docPath = `/${concept('文件类型')}/${concept('文档')}/${docExtDim}/${docCode}`
+
+    insertFile(db, 'fp-no-path-unknown-json', '', '{"group":"unknown","label":"lnk"}', [])
+    insertRelation(db, 'fp-no-path-unknown-json', docCode, docExtDim, docPath, 'fact', 'rule')
+
+    insertFile(db, 'fp-no-path-broken-json', '', '{broken', [])
+    insertRelation(db, 'fp-no-path-broken-json', docCode, docExtDim, docPath, 'fact', 'rule')
+
+    const res = runV5FileTypeExtensionCleanupMigration(db)
+    expect(res.migrated).toBe(true)
+    expect(res.deletedPhase0).toBe(0)
+    expect(res.deletedPhase2).toBe(0)
+
+    const remaining = db
+      .prepare(
+        `SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`
+      )
+      .all()
+    expect(remaining).toEqual([
+      { file_fingerprint: 'fp-no-path-broken-json', tag_code: docCode },
+      { file_fingerprint: 'fp-no-path-unknown-json', tag_code: docCode }
+    ])
+  })
 })
