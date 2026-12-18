@@ -1451,4 +1451,257 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
     expect(svc.getSetupState('av_embed').speedBytesPerSec).toBe(0)
     svc.dispose()
   })
+
+  it('启动期版本比对：本地 .checkpoint.json 与远端 latest.json 版本不一致时标记 runtimeUpdateAvailable=true，一致时为 false', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wemm-update-check-'))
+    const embedDir = path.join(tmpDir, 'wemm-runtimes', 'wemm-embed-server')
+    const videoDir = path.join(tmpDir, 'wemm-runtimes', 'wemm-video-server')
+    fs.mkdirSync(embedDir, { recursive: true })
+    fs.mkdirSync(videoDir, { recursive: true })
+
+    fs.writeFileSync(
+      path.join(embedDir, '.checkpoint.json'),
+      JSON.stringify({
+        zipSha256: 'a'.repeat(64),
+        version: 'v1.0.0',
+        serverApi: 1,
+        backend: 'vulkan',
+        unpackedSize: 1024
+      }),
+      'utf8'
+    )
+    fs.writeFileSync(
+      path.join(videoDir, '.checkpoint.json'),
+      JSON.stringify({
+        zipSha256: 'b'.repeat(64),
+        version: 'v1.1.0',
+        serverApi: 1,
+        backend: 'vulkan',
+        unpackedSize: 2048
+      }),
+      'utf8'
+    )
+
+    const dao = createFakeDao()
+    dao.updateInstallStateSync('wemm-stage2-omni-0.9b', 'active')
+    dao.updateInstallStateSync('wemm-stage3-video-2b', 'active')
+    const svc = new AvEnhanceSetupService({
+      userDataPath: tmpDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir: path.join(tmpDir, 'models'),
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: true,
+            videoModelReady: true
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async () => ({
+        ok: true,
+        status: 200,
+        data: {
+          schemaVersion: 1,
+          version: 'v1.1.0',
+          updatedAt: new Date().toISOString(),
+          modelsLock: {
+            url: 'https://download.iocn.cn/wemm-servers/wemm-models.12345678.lock.json',
+            sha256: 'c'.repeat(64)
+          },
+          servers: {
+            'wemm-embed-server': {
+              'win32-x64-vulkan': {
+                name: 'wemm-embed-server-v1.1.0-win32-vulkan-x64.zip',
+                serverApi: 1,
+                size: 512,
+                unpackedSize: 1024,
+                sha256: 'd'.repeat(64),
+                url: 'https://download.iocn.cn/wemm-servers/v1.1.0/wemm-embed-server-v1.1.0-win32-vulkan-x64.zip'
+              }
+            },
+            'wemm-video-server': {
+              'win32-x64-vulkan': {
+                name: 'wemm-video-server-v1.1.0-win32-vulkan-x64.zip',
+                serverApi: 1,
+                size: 1024,
+                unpackedSize: 2048,
+                sha256: 'b'.repeat(64),
+                url: 'https://download.iocn.cn/wemm-servers/v1.1.0/wemm-video-server-v1.1.0-win32-vulkan-x64.zip'
+              }
+            }
+          }
+        } as any
+      })
+    })
+
+    await svc.checkForRuntimeUpdates()
+
+    const embedState = svc.getSetupState('av_embed')
+    expect(embedState.installedRuntimeVersion).toBe('v1.0.0')
+    expect(embedState.latestRuntimeVersion).toBe('v1.1.0')
+    expect(embedState.runtimeUpdateAvailable).toBe(true)
+
+    const videoState = svc.getSetupState('av_video')
+    expect(videoState.installedRuntimeVersion).toBe('v1.1.0')
+    expect(videoState.latestRuntimeVersion).toBe('v1.1.0')
+    expect(videoState.runtimeUpdateAvailable).toBe(false)
+
+    svc.dispose()
+  })
+
+  it('checkForRuntimeUpdates: 引擎版本低于 minEngineVersion 时不置更新提示，缺失 sha256 不阻断后续模块检测', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wemm-ver-guard-'))
+    const embedDir = path.join(tmpDir, 'wemm-runtimes', 'wemm-embed-server')
+    const videoDir = path.join(tmpDir, 'wemm-runtimes', 'wemm-video-server')
+    fs.mkdirSync(embedDir, { recursive: true })
+    fs.mkdirSync(videoDir, { recursive: true })
+    fs.writeFileSync(
+      path.join(embedDir, '.checkpoint.json'),
+      JSON.stringify({
+        zipSha256: 'a'.repeat(64),
+        version: 'v1.0.0',
+        serverApi: 1,
+        backend: 'vulkan',
+        unpackedSize: 1024
+      }),
+      'utf8'
+    )
+    fs.writeFileSync(
+      path.join(videoDir, '.checkpoint.json'),
+      JSON.stringify({
+        zipSha256: 'b'.repeat(64),
+        version: 'v1.0.0',
+        serverApi: 1,
+        backend: 'vulkan',
+        unpackedSize: 2048
+      }),
+      'utf8'
+    )
+
+    const dao = createFakeDao()
+    dao.updateInstallStateSync('wemm-stage2-omni-0.9b', 'active')
+    dao.updateInstallStateSync('wemm-stage3-video-2b', 'active')
+
+    // 1. minEngineVersion 高于当前引擎版本 -> runtimeUpdateAvailable 必须为 false
+    const svcLowEngine = new AvEnhanceSetupService({
+      userDataPath: tmpDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir: path.join(tmpDir, 'models'),
+            engineVersion: '4.1.0',
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: true,
+            videoModelReady: true
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async () => ({
+        ok: true,
+        status: 200,
+        data: {
+          schemaVersion: 1,
+          version: 'v2.0.0',
+          minEngineVersion: '5.0.0',
+          updatedAt: new Date().toISOString(),
+          modelsLock: {
+            url: 'https://download.iocn.cn/wemm-servers/wemm-models.12345678.lock.json',
+            sha256: 'c'.repeat(64)
+          },
+          servers: {
+            'wemm-embed-server': {
+              'win32-x64-vulkan': {
+                name: 'wemm-embed-server-v2.0.0-win32-vulkan-x64.zip',
+                serverApi: 1,
+                size: 512,
+                unpackedSize: 1024,
+                sha256: 'd'.repeat(64),
+                url: 'https://download.iocn.cn/wemm-servers/v2.0.0/wemm-embed-server-v2.0.0-win32-vulkan-x64.zip'
+              }
+            }
+          }
+        } as any
+      })
+    })
+    await svcLowEngine.checkForRuntimeUpdates()
+    expect(svcLowEngine.getSetupState('av_embed').runtimeUpdateAvailable).toBe(false)
+    svcLowEngine.dispose()
+
+    // 2. embed 条目缺失 sha256 不抛 TypeError，仍正常检测第二个模块 av_video
+    const svcPartialSha = new AvEnhanceSetupService({
+      userDataPath: tmpDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir: path.join(tmpDir, 'models'),
+            engineVersion: '5.0.0',
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: true,
+            videoModelReady: true
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      },
+      fetchJson: async () => ({
+        ok: true,
+        status: 200,
+        data: {
+          schemaVersion: 1,
+          version: 'v1.2.0',
+          updatedAt: new Date().toISOString(),
+          modelsLock: {
+            url: 'https://download.iocn.cn/wemm-servers/wemm-models.12345678.lock.json',
+            sha256: 'c'.repeat(64)
+          },
+          servers: {
+            'wemm-embed-server': {
+              'win32-x64-vulkan': {
+                name: 'wemm-embed-server-v1.2.0-win32-vulkan-x64.zip',
+                serverApi: 1,
+                size: 512,
+                unpackedSize: 1024,
+                sha256: undefined,
+                url: 'https://download.iocn.cn/wemm-servers/v1.2.0/wemm-embed-server-v1.2.0-win32-vulkan-x64.zip'
+              }
+            },
+            'wemm-video-server': {
+              'win32-x64-vulkan': {
+                name: 'wemm-video-server-v1.2.0-win32-vulkan-x64.zip',
+                serverApi: 1,
+                size: 1024,
+                unpackedSize: 2048,
+                sha256: 'e'.repeat(64),
+                url: 'https://download.iocn.cn/wemm-servers/v1.2.0/wemm-video-server-v1.2.0-win32-vulkan-x64.zip'
+              }
+            }
+          }
+        } as any
+      })
+    })
+    await svcPartialSha.checkForRuntimeUpdates()
+    expect(svcPartialSha.getSetupState('av_embed').runtimeUpdateAvailable).not.toBe(true)
+    expect(svcPartialSha.getSetupState('av_video').runtimeUpdateAvailable).toBe(true)
+    svcPartialSha.dispose()
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  })
 })

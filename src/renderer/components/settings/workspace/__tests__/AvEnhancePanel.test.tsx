@@ -661,4 +661,111 @@ describe('AvEnhancePanel (Spec v1.10.0 §2.3 & AC-2 4 态引导与大白话脱�
       'fp_hash_fallback_03'
     )
   })
+
+  it('T-09: 检测到运行组件新版本时展示无禁词更新提示横幅，点击立即更新触发安装升级', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    mockAvEnhanceBridge.getSetupState.mockResolvedValue({
+      ok: true,
+      states: {
+        av_embed: {
+          moduleId: 'av_embed',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 1_625_513_024,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.0',
+          latestRuntimeVersion: 'v1.1.0',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        }
+      }
+    })
+    const installModule = vi.fn().mockResolvedValue({ ok: true, moduleId: 'av_embed' })
+    ;(mockAvEnhanceBridge as any).installModule = installModule
+
+    const { container } = render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    const banner = await screen.findByTestId('av-enhance-runtime-update-banner')
+    expect(banner.textContent).toContain('v1.1.0')
+    assertZeroForbiddenJargon(container.textContent || '', 'RUNTIME_UPDATE_BANNER')
+
+    fireEvent.click(screen.getByTestId('av-enhance-runtime-update-btn'))
+    await waitFor(() => {
+      expect(installModule).toHaveBeenCalledWith('av_embed')
+    })
+  })
+
+  it('T-10: 一键更新过程中用户取消（ERR_CANCELLED）立即中止后续模块更新且不误报成功', async () => {
+    mockPluginState.modules = [
+      { id: 'wemm-stage2-omni-0.9b', install_state: 'active', total_bytes: 1_625_513_024 },
+      { id: 'wemm-stage3-video-2b', install_state: 'active', total_bytes: 5_322_645_088 }
+    ]
+    mockAvEnhanceBridge.getSetupState.mockResolvedValue({
+      ok: true,
+      states: {
+        av_embed: {
+          moduleId: 'av_embed',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 1_625_513_024,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.0',
+          latestRuntimeVersion: 'v1.1.0',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        },
+        av_video: {
+          moduleId: 'av_video',
+          phase: 'idle',
+          progress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          estimatedTotalBytes: 5_322_645_088,
+          installState: 'active',
+          installedRuntimeVersion: 'v1.0.0',
+          latestRuntimeVersion: 'v1.1.0',
+          runtimeUpdateAvailable: true,
+          updatedAtMs: Date.now()
+        }
+      }
+    })
+    const installModule = vi.fn().mockResolvedValue({
+      ok: false,
+      moduleId: 'av_embed',
+      errorCode: 'ERR_CANCELLED'
+    })
+    ;(mockAvEnhanceBridge as any).installModule = installModule
+
+    render(
+      <AvEnhancePanel
+        workspace={workspace}
+        isPro={true}
+        tierReady={true}
+        onOpenUpgradeDialog={mockOpenUpgradeDialog}
+      />
+    )
+
+    await screen.findByTestId('av-enhance-runtime-update-banner')
+    fireEvent.click(screen.getByTestId('av-enhance-runtime-update-btn'))
+
+    await waitFor(() => {
+      expect(installModule).toHaveBeenCalledTimes(1)
+    })
+    expect(installModule).toHaveBeenCalledWith('av_embed')
+    expect(installModule).not.toHaveBeenCalledWith('av_video')
+  })
 })

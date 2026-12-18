@@ -110,6 +110,9 @@ export interface AvEnhanceModuleSetupState {
   missingDiskBytes?: number
   installState: ModuleInstallState
   hasPendingDelete?: boolean
+  installedRuntimeVersion?: string
+  latestRuntimeVersion?: string
+  runtimeUpdateAvailable?: boolean
   updatedAtMs: number
 }
 

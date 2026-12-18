@@ -1379,13 +1379,21 @@ export function initializeAvEnhanceRuntime(db?: Database | null): AvEnhanceIpcRu
       }
       lastAutoIdleAttemptByWs.set(wsKey, { attemptedAt: nowTs, pendingKey })
 
-      const res = await runtime.orchestrator.startWorkspaceWave(wsKey)
-      if (res.ok) {
-        logger.info(
+      try {
+        const res = await runtime.orchestrator.startWorkspaceWave(wsKey)
+        if (res.ok) {
+          logger.info(
+            LogCategory.ANALYSIS_QUEUE,
+            `[IdleBackfill] 工作区 ${workspaceId} 已自动触发 WeMM 影音深度增强波次 (P4, stage2=${stage2Pending.length}, stage3=${stage3Pending.length})`
+          )
+          return true
+        }
+      } catch (err) {
+        logger.warn(
           LogCategory.ANALYSIS_QUEUE,
-          `[IdleBackfill] 工作区 ${workspaceId} 已自动触发 WeMM 影音深度增强波次 (P4, stage2=${stage2Pending.length}, stage3=${stage3Pending.length})`
+          `[IdleBackfill] 工作区 ${workspaceId} 自动触发 WeMM 波次异常，已跳过本轮:`,
+          err
         )
-        return true
       }
       return false
     }
