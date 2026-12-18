@@ -16,6 +16,10 @@ import {
   CONTROLLED_CONCEPT_DETAILS,
   classifyDimensionMutexScope,
   resolveMediaDomain,
+  resolveEffectiveFileCategory,
+  normalizePhysicalExtension,
+  hasDomainContext,
+  extensionFromFileName,
   getFileCategory,
   CONTROLLED_CODE_TO_CANONICAL_NAME,
   normalizeLocaleTag,
@@ -786,15 +790,21 @@ export async function batchApplyTags(
           // 门禁依赖 filePath，故过滤与分组必须逐文件进行（时效性：filePath 是本文件解析结果）。
           // ADR-0045：本路径为用户手动批量打标，来源分组固定落 'user'，source 固定落 'user'。
           let fileCategory: string | undefined = filePath ? getFileCategory(filePath) : undefined
-          let fileExtension: string | undefined = filePath ? path.extname(filePath) : undefined
-          if (!fileCategory && fp) {
+          let fileExtension: string | undefined = filePath
+            ? extensionFromFileName(filePath, { withDot: true }) || undefined
+            : undefined
+          if ((!fileCategory || fileCategory === 'unknown') && fp) {
             try {
               const fRow = selectFilesByFpStmt.get(fp) as
                 | { extension?: string; file_group?: string }
                 | undefined
               if (fRow) {
-                fileCategory = fRow.file_group
-                fileExtension = fRow.extension
+                if (fRow.file_group) {
+                  fileCategory = fRow.file_group
+                }
+                if (!fileExtension && fRow.extension) {
+                  fileExtension = fRow.extension
+                }
               }
             } catch {}
           }
@@ -805,9 +815,18 @@ export async function batchApplyTags(
             extension: fileExtension
           }
           const fileDomain = resolveMediaDomain(fileCtx)
+          const hasCtx = hasDomainContext(fileCtx) ? '1' : '0'
+          const hasPath = Boolean(typeof filePath === 'string' && filePath.trim().length > 0)
+          const effectiveCategory = resolveEffectiveFileCategory(fileCtx) || 'unknown'
+          const normalizedExt = normalizePhysicalExtension(fileCtx) || ''
+          const extCacheToken =
+            normalizedExt ||
+            (hasPath
+              ? `file:${(filePath.trim().replace(/\\/g, '/').split('/').pop() || '').toLowerCase()}`
+              : '')
 
           const materializeOf = (tagCode: string, viaParentCode: string, tagName: string) => {
-            const cacheKey = `${fileDomain}:${viaParentCode}:${tagCode}`
+            const cacheKey = `${hasCtx}:${hasPath ? '1' : '0'}:${effectiveCategory}:${fileDomain}:${extCacheToken}:${viaParentCode || ''}:${tagCode}`
             let materialized = materializedMap.get(cacheKey)
             if (!materialized) {
               materialized = resolveRuntimeMaterializedPath({
