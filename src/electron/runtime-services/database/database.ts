@@ -20,10 +20,22 @@ export {
   TAG_ALIASES_FALLBACK_LOCALE
 } from './database-service/locale-whitelist'
 import {
+  concept,
+  DIMENSION_APPLICABLE_FILE_TYPES_GENERATED,
+  DIMENSION_CODES,
   detectTagLanguage,
+  getFileCategory,
+  hasDomainContext,
+  isControlledDimensionApplicableInDomain,
+  isExclusiveDimension,
+  isPhysicalFileTypeOrExtensionCode,
   isValidControlledAliasTagCode,
   LogCategory,
-  logger
+  logger,
+  PHYSICAL_FILE_TYPE_AND_EXTENSION_CODES,
+  resolveDisplaySegment,
+  validateControlledMaterializedPath,
+  type TopologyContext
 } from '@firefly/shared'
 import type { Database } from 'better-sqlite3'
 import { requireConfirmedRegion, type AppRegion } from '../../main/worktree-env'
@@ -74,6 +86,8 @@ export interface IMigrationConfig {
   description?: string
   up: string
   down: string
+  /** 可选程序化数据自愈迁移钩子（零 Schema 变更，保持 foreign_keys = ON） */
+  run?: (db: Database) => void
 }
 
 /**
@@ -1556,6 +1570,522 @@ export function runV4WemmAvEnhancementMigration(
   return tx.immediate()
 }
 
+export const V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION = 5
+
+const V5_PURE_SEMANTIC_ASSERTION_CODES: readonly string[] = [
+  DIMENSION_CODES.CONTENT_TAGS,
+  concept('小说'),
+  concept('音乐'),
+  concept('影视'),
+  concept('原创'),
+  concept('作者'),
+  DIMENSION_CODES.SECURITY_LEVEL,
+  DIMENSION_CODES.PROCESSING_STATUS
+]
+
+const V5_FATAL_PATH_ISSUE_REASONS = new Set<string>([
+  'media-carrier-mismatch',
+  'multi-carrier',
+  'domain-exclusive-violation'
+])
+
+const V5_KEYSET_PAGE_SIZE = 5000
+const V5_MULTI_PATH_EVIDENCE_LIMIT = 32
+
+function isV5CandidateTagPath(codePath: string, leafCode: string, viaParentCode: string): boolean {
+  if (
+    viaParentCode === DIMENSION_CODES.CONTENT_TAGS &&
+    isPhysicalFileTypeOrExtensionCode(leafCode)
+  ) {
+    return true
+  }
+  const segs = (codePath || '')
+    .split('/')
+    .map(s => s.trim())
+    .filter(Boolean)
+  for (const seg of segs) {
+    if (isPhysicalFileTypeOrExtensionCode(seg)) return true
+    if (isExclusiveDimension(seg)) return true
+    const applicable = DIMENSION_APPLICABLE_FILE_TYPES_GENERATED[seg]
+    if (applicable && applicable.length > 0 && !applicable.includes('*')) return true
+  }
+  return false
+}
+
+function isV5RelationValidUnderContext(
+  row: {
+    tag_code: string
+    via_parent_code: string
+    code_path: string
+  },
+  ctx: TopologyContext
+): boolean {
+  if (!isControlledDimensionApplicableInDomain(row.tag_code, ctx)) {
+    return false
+  }
+  if (row.via_parent_code && !isControlledDimensionApplicableInDomain(row.via_parent_code, ctx)) {
+    return false
+  }
+  const synthesizedNamePath =
+    '/' +
+    (row.code_path || '')
+      .split('/')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .map(seg => resolveDisplaySegment(seg))
+      .join('/')
+  const issue = validateControlledMaterializedPath(row.code_path, synthesizedNamePath, ctx)
+  if (issue && V5_FATAL_PATH_ISSUE_REASONS.has(issue.reason)) {
+    return false
+  }
+  return true
+}
+
+/**
+ * 本地 V4 平滑数据自愈迁移（Migration v5，Spec §5.2 / AC-7，零 Schema 变更）：
+ * 1. 临时表洁净生命周期管理 + 物理码纯度断言；
+ * 2. Phase 0 纯 SQL 双分支直删（AI 物理码 + 非 fact 的 content_tags 物理码回弹），双列护 user 且永不触碰 fact；
+ * 3. Phase 1 扫描 tag_paths 预筛严格超集候选 path_id；
+ * 4. Phase 2 确定性复合主键 Keyset 分页（每页 5,000 行，禁止 .iterate() 边读边删）+
+ *    workspace_files LIMIT 33 完整性与「任一合法即保留」不变量；
+ * 5. 仅针对本次删除波及的 _v5_touched_paths 定向回收孤立 tag_paths（级联 tag_path_ancestors）并失效快照，
+ *    落账 schema_migrations(version=5) 与 PRAGMA user_version = 5，重复执行 100% 幂等。
+ */
+export function runV5FileTypeExtensionCleanupMigration(
+  db: Database,
+  options?: { pageSize?: number }
+): {
+  migrated: boolean
+  deletedPhase0: number
+  deletedPhase2: number
+  prunedTagPaths: number
+} {
+  const effectivePageSize =
+    options?.pageSize && Number.isInteger(options.pageSize) && options.pageSize > 0
+      ? options.pageSize
+      : V5_KEYSET_PAGE_SIZE
+  // 启动期纯度断言：物理文件类型/扩展名码集严禁与纯语义/内容码存在任何交集
+  for (const semanticCode of V5_PURE_SEMANTIC_ASSERTION_CODES) {
+    if (PHYSICAL_FILE_TYPE_AND_EXTENSION_CODES.has(semanticCode)) {
+      throw new Error(
+        `[V5Migration] 物理码集合纯度断言失败：纯语义码 ${semanticCode} 意外混入 PHYSICAL_FILE_TYPE_AND_EXTENSION_CODES`
+      )
+    }
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      version INTEGER PRIMARY KEY,
+      name TEXT NOT NULL,
+      applied_at INTEGER NOT NULL
+    );
+  `)
+
+  const existing = db
+    .prepare('SELECT version FROM schema_migrations WHERE version = ?')
+    .get(V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION) as { version: number } | undefined
+  const currentUserVersion = Number(db.pragma('user_version', { simple: true }) ?? 0)
+  if (existing && currentUserVersion >= V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION) {
+    return { migrated: false, deletedPhase0: 0, deletedPhase2: 0, prunedTagPaths: 0 }
+  }
+
+  const hasFtr = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'file_tag_relations'")
+    .get()
+  const hasTagPaths = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tag_paths'")
+    .get()
+
+  if (!hasFtr || !hasTagPaths) {
+    const finishEmptyTx = db.transaction(() => {
+      db.prepare(
+        `INSERT OR REPLACE INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)`
+      ).run(
+        V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION,
+        'v5_file_type_extension_cleanup',
+        Date.now()
+      )
+      if (currentUserVersion < V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION) {
+        db.pragma(`user_version = ${V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION}`)
+      }
+    })
+    finishEmptyTx.immediate()
+    return { migrated: true, deletedPhase0: 0, deletedPhase2: 0, prunedTagPaths: 0 }
+  }
+
+  const dropTempTables = () => {
+    db.exec(`
+      DROP TABLE IF EXISTS temp._v5_physical_codes;
+      DROP TABLE IF EXISTS temp._v5_candidate_paths;
+      DROP TABLE IF EXISTS temp._v5_touched_paths;
+    `)
+  }
+
+  let deletedPhase0 = 0
+  let deletedPhase2 = 0
+  let prunedTagPaths = 0
+
+  dropTempTables()
+  try {
+    db.exec(`
+      CREATE TEMP TABLE _v5_physical_codes (code TEXT PRIMARY KEY);
+      CREATE TEMP TABLE _v5_candidate_paths (path_id INTEGER PRIMARY KEY);
+      CREATE TEMP TABLE _v5_touched_paths (path_id INTEGER PRIMARY KEY);
+    `)
+
+    const insertPhysicalCodeStmt = db.prepare(
+      `INSERT OR IGNORE INTO temp._v5_physical_codes (code) VALUES (?)`
+    )
+    const populatePhysicalTx = db.transaction(() => {
+      for (const code of PHYSICAL_FILE_TYPE_AND_EXTENSION_CODES) {
+        insertPhysicalCodeStmt.run(code)
+      }
+    })
+    populatePhysicalTx()
+
+    // Phase 0：纯 SQL 双分支直删（双列护 user + 关系一致性守卫 + 永不触碰 fact）
+    const phase0Tx = db.transaction(() => {
+      const contentTagsCode = DIMENSION_CODES.CONTENT_TAGS
+      db.prepare(
+        `INSERT OR IGNORE INTO temp._v5_touched_paths (path_id)
+         SELECT DISTINCT ftr.path_id
+         FROM file_tag_relations ftr
+         JOIN tag_paths tp ON tp.path_id = ftr.path_id
+         WHERE COALESCE(ftr.source, '') != 'user'
+           AND COALESCE(ftr.tag_group, '') != 'user'
+           AND ftr.tag_code = tp.leaf_code
+           AND ftr.via_parent_code = tp.via_parent_code
+           AND tp.leaf_code IN (SELECT code FROM temp._v5_physical_codes)
+           AND (
+             ftr.tag_group = 'ai'
+             OR (ftr.via_parent_code = ? AND COALESCE(ftr.tag_group, '') != 'fact')
+           )`
+      ).run(contentTagsCode)
+
+      const delInfo = db
+        .prepare(
+          `DELETE FROM file_tag_relations
+           WHERE COALESCE(source, '') != 'user'
+             AND COALESCE(tag_group, '') != 'user'
+             AND EXISTS (
+               SELECT 1
+               FROM tag_paths tp
+               WHERE tp.path_id = file_tag_relations.path_id
+                 AND file_tag_relations.tag_code = tp.leaf_code
+                 AND file_tag_relations.via_parent_code = tp.via_parent_code
+                 AND tp.leaf_code IN (SELECT code FROM temp._v5_physical_codes)
+                 AND (
+                   file_tag_relations.tag_group = 'ai'
+                   OR (file_tag_relations.via_parent_code = ? AND COALESCE(file_tag_relations.tag_group, '') != 'fact')
+                 )
+             )`
+        )
+        .run(contentTagsCode)
+      deletedPhase0 = Number(delInfo.changes ?? 0)
+    })
+    phase0Tx.immediate()
+
+    // Phase 1：扫描小表 tag_paths，预筛严格超集候选 path_id
+    const allTagPaths = db
+      .prepare(`SELECT path_id, code_path, leaf_code, via_parent_code FROM tag_paths`)
+      .all() as Array<{
+      path_id: number
+      code_path: string
+      leaf_code: string
+      via_parent_code: string
+    }>
+
+    const candidateIds: number[] = []
+    for (const tp of allTagPaths) {
+      if (isV5CandidateTagPath(tp.code_path, tp.leaf_code, tp.via_parent_code)) {
+        candidateIds.push(tp.path_id)
+      }
+    }
+
+    if (candidateIds.length > 0) {
+      const insertCandidateStmt = db.prepare(
+        `INSERT OR IGNORE INTO temp._v5_candidate_paths (path_id) VALUES (?)`
+      )
+      const populateCandidatesTx = db.transaction(() => {
+        for (const id of candidateIds) {
+          insertCandidateStmt.run(id)
+        }
+      })
+      populateCandidatesTx()
+
+      const hasFilesTable = Boolean(
+        db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'files'").get()
+      )
+      const hasWorkspaceFilesTable = Boolean(
+        db
+          .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'workspace_files'")
+          .get()
+      )
+
+      // Phase 2：确定性复合主键 Keyset 分页（默认每页 5,000 行，.all() 读完后再事务批删）
+      const pageSql = hasFilesTable
+        ? `SELECT
+             ftr.file_fingerprint,
+             ftr.tag_code,
+             ftr.via_parent_code,
+             ftr.path_id,
+             ftr.tag_group,
+             ftr.source,
+             tp.code_path,
+             f.extension,
+             f.file_group
+           FROM file_tag_relations ftr
+           JOIN temp._v5_candidate_paths cp ON cp.path_id = ftr.path_id
+           JOIN tag_paths tp ON tp.path_id = ftr.path_id
+           LEFT JOIN files f ON f.file_fingerprint = ftr.file_fingerprint
+           WHERE COALESCE(ftr.source, '') != 'user'
+             AND COALESCE(ftr.tag_group, '') != 'user'
+             AND (
+               ? = 1
+               OR (ftr.file_fingerprint, ftr.tag_code, ftr.via_parent_code) > (?, ?, ?)
+             )
+           ORDER BY ftr.file_fingerprint ASC, ftr.tag_code ASC, ftr.via_parent_code ASC
+           LIMIT ${effectivePageSize}`
+        : `SELECT
+             ftr.file_fingerprint,
+             ftr.tag_code,
+             ftr.via_parent_code,
+             ftr.path_id,
+             ftr.tag_group,
+             ftr.source,
+             tp.code_path,
+             NULL AS extension,
+             NULL AS file_group
+           FROM file_tag_relations ftr
+           JOIN temp._v5_candidate_paths cp ON cp.path_id = ftr.path_id
+           JOIN tag_paths tp ON tp.path_id = ftr.path_id
+           WHERE COALESCE(ftr.source, '') != 'user'
+             AND COALESCE(ftr.tag_group, '') != 'user'
+             AND (
+               ? = 1
+               OR (ftr.file_fingerprint, ftr.tag_code, ftr.via_parent_code) > (?, ?, ?)
+             )
+           ORDER BY ftr.file_fingerprint ASC, ftr.tag_code ASC, ftr.via_parent_code ASC
+           LIMIT ${effectivePageSize}`
+
+      const stmtPage = db.prepare(pageSql)
+      const stmtWfPaths = hasWorkspaceFilesTable
+        ? db.prepare(
+            `SELECT path FROM workspace_files WHERE file_fingerprint = ? ORDER BY path ASC LIMIT ${V5_MULTI_PATH_EVIDENCE_LIMIT + 1}`
+          )
+        : null
+      const stmtInsertTouched = db.prepare(
+        `INSERT OR IGNORE INTO temp._v5_touched_paths (path_id) VALUES (?)`
+      )
+      const stmtDeleteRel = db.prepare(
+        `DELETE FROM file_tag_relations
+         WHERE file_fingerprint = ? AND tag_code = ? AND via_parent_code = ?`
+      )
+
+      let isFirstPage = 1
+      let lastFp = ''
+      let lastTagCode = ''
+      let lastViaParent = ''
+
+      for (;;) {
+        const pageRows = stmtPage.all(isFirstPage, lastFp, lastTagCode, lastViaParent) as Array<{
+          file_fingerprint: string
+          tag_code: string
+          via_parent_code: string
+          path_id: number
+          tag_group: string | null
+          source: string | null
+          code_path: string
+          extension: string | null
+          file_group: string | null
+        }>
+
+        if (pageRows.length === 0) break
+
+        const lastRow = pageRows[pageRows.length - 1]
+        isFirstPage = 0
+        lastFp = lastRow.file_fingerprint
+        lastTagCode = lastRow.tag_code
+        lastViaParent = lastRow.via_parent_code
+
+        // 按指纹分组，每指纹至多懒查一次 workspace_files
+        const byFp = new Map<string, typeof pageRows>()
+        for (const r of pageRows) {
+          let group = byFp.get(r.file_fingerprint)
+          if (!group) {
+            group = []
+            byFp.set(r.file_fingerprint, group)
+          }
+          group.push(r)
+        }
+
+        const toDelete: Array<{
+          fp: string
+          tagCode: string
+          viaParent: string
+          pathId: number
+        }> = []
+
+        for (const [fp, rows] of byFp) {
+          let wfPathsCache: string[] | null = null
+          let wfTruncated = false
+
+          const ensureWfPaths = (): { paths: string[]; truncated: boolean } => {
+            if (wfPathsCache !== null) {
+              return { paths: wfPathsCache, truncated: wfTruncated }
+            }
+            if (!stmtWfPaths) {
+              wfPathsCache = []
+              wfTruncated = false
+              return { paths: wfPathsCache, truncated: wfTruncated }
+            }
+            const rawPaths = stmtWfPaths.all(fp) as Array<{ path?: string }>
+            wfTruncated = rawPaths.length > V5_MULTI_PATH_EVIDENCE_LIMIT
+            wfPathsCache = rawPaths
+              .slice(0, V5_MULTI_PATH_EVIDENCE_LIMIT)
+              .map(r => (typeof r.path === 'string' ? r.path.trim() : ''))
+              .filter(Boolean)
+            return { paths: wfPathsCache, truncated: wfTruncated }
+          }
+
+          for (const row of rows) {
+            const rawExt = typeof row.extension === 'string' ? row.extension.trim() : ''
+            const rawGroup = typeof row.file_group === 'string' ? row.file_group.trim() : ''
+            const fileLevelCtx: TopologyContext = {
+              ...(rawGroup ? { category: rawGroup, fileCategory: rawGroup } : {}),
+              ...(rawExt ? { extension: rawExt } : {})
+            }
+
+            // 优先使用 f.extension + f.file_group 校验：若明确合法且非空扩展名，直接保留免查 workspace_files
+            if (rawExt && isV5RelationValidUnderContext(row, fileLevelCtx)) {
+              continue
+            }
+
+            // 疑似违规或 f.extension 为空时，懒查 workspace_files 多路径证据集（LIMIT 33）
+            const { paths, truncated } = ensureWfPaths()
+            // 证据集截断（>32 条路径）一律保守保留
+            if (truncated) {
+              continue
+            }
+
+            if (paths.length > 0) {
+              // 任一路径证据合法即保留；仅当全部路径均冲突时才删除
+              // 逐路径独立构造上下文：仅当单条路径无法推断分类（空/unknown）时回退非 unknown 的 files.file_group，不透传 files.extension
+              let anyValid = false
+              for (const p of paths) {
+                const pathCat = getFileCategory(p)
+                const fallbackGroup =
+                  (!pathCat || pathCat === 'unknown') &&
+                  rawGroup &&
+                  rawGroup.toLowerCase() !== 'unknown'
+                    ? rawGroup
+                    : undefined
+                const pathCtx: TopologyContext = {
+                  filePath: p,
+                  ...(fallbackGroup
+                    ? { category: fallbackGroup, fileCategory: fallbackGroup }
+                    : {})
+                }
+                if (isV5RelationValidUnderContext(row, pathCtx)) {
+                  anyValid = true
+                  break
+                }
+              }
+              if (!anyValid) {
+                toDelete.push({
+                  fp: row.file_fingerprint,
+                  tagCode: row.tag_code,
+                  viaParent: row.via_parent_code,
+                  pathId: row.path_id
+                })
+              }
+            } else {
+              // 无 workspace_files 路径：若 files 也无有效上下文（空证据或无扩展名且 file_group 为空/unknown）一律保守保留；否则按 fileLevelCtx 裁决
+              if (
+                !hasDomainContext(fileLevelCtx) ||
+                (!rawExt && (!rawGroup || rawGroup.toLowerCase() === 'unknown'))
+              ) {
+                continue
+              }
+              if (!isV5RelationValidUnderContext(row, fileLevelCtx)) {
+                toDelete.push({
+                  fp: row.file_fingerprint,
+                  tagCode: row.tag_code,
+                  viaParent: row.via_parent_code,
+                  pathId: row.path_id
+                })
+              }
+            }
+          }
+        }
+
+        if (toDelete.length > 0) {
+          const deletePageTx = db.transaction(() => {
+            for (const item of toDelete) {
+              stmtInsertTouched.run(item.pathId)
+              const info = stmtDeleteRel.run(item.fp, item.tagCode, item.viaParent)
+              deletedPhase2 += Number(info.changes ?? 0)
+            }
+          })
+          deletePageTx.immediate()
+        }
+
+        if (pageRows.length < effectivePageSize) {
+          break
+        }
+      }
+    }
+
+    // 定向孤立路径回收、分类树快照失效与幂等落账
+    const finalizeTx = db.transaction(() => {
+      if (deletedPhase0 + deletedPhase2 > 0) {
+        const pruneInfo = db
+          .prepare(
+            `DELETE FROM tag_paths
+             WHERE path_id IN (SELECT path_id FROM temp._v5_touched_paths)
+               AND NOT EXISTS (
+                 SELECT 1 FROM file_tag_relations ftr WHERE ftr.path_id = tag_paths.path_id
+               )`
+          )
+          .run()
+        prunedTagPaths = Number(pruneInfo.changes ?? 0)
+
+        const hasSnapshots = db
+          .prepare(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dimension_tree_snapshots'"
+          )
+          .get()
+        if (hasSnapshots) {
+          db.prepare('DELETE FROM dimension_tree_snapshots').run()
+        }
+      }
+
+      db.prepare(
+        `INSERT OR REPLACE INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)`
+      ).run(
+        V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION,
+        'v5_file_type_extension_cleanup',
+        Date.now()
+      )
+
+      const curVer = Number(db.pragma('user_version', { simple: true }) ?? 0)
+      if (curVer < V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION) {
+        db.pragma(`user_version = ${V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION}`)
+      }
+    })
+    finalizeTx.immediate()
+
+    return {
+      migrated: true,
+      deletedPhase0,
+      deletedPhase2,
+      prunedTagPaths
+    }
+  } finally {
+    dropTempTables()
+  }
+}
+
 /**
  * 数据库迁移列表
  * V4 已正式上线（ADR-0090）：任何本地 Schema 变更必须在此数组递增 version 编写幂等平滑迁移脚本，
@@ -1621,6 +2151,17 @@ export const migrations: IMigrationConfig[] = [
       'V4 平滑迁移：创建 WeMM 影音深度增强三表与 v_video_av_summary 单段视图，更新 av_embed/av_video 独占槽位索引，并幂等清理 file_video_segments 历史 ADR-0079 Free 锁态',
     up: V4_WEMM_AV_ENHANCEMENT_UP_SQL,
     down: V4_WEMM_AV_ENHANCEMENT_DOWN_SQL
+  },
+  {
+    version: V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION,
+    name: 'v5_file_type_extension_cleanup',
+    description:
+      'V5 平滑数据自愈迁移（零 Schema 变更）：清理跨介质/异扩展名/AI 物理码脏关联并定向回收孤立 tag_paths 与失效分类树快照',
+    up: '',
+    down: `DELETE FROM schema_migrations WHERE version = ${V5_FILE_TYPE_EXTENSION_CLEANUP_MIGRATION_VERSION};`,
+    run: (db: Database) => {
+      runV5FileTypeExtensionCleanupMigration(db)
+    }
   }
 ]
 

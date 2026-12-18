@@ -151,15 +151,20 @@ export class DatabaseMigrationMixin extends DatabaseSharedBase {
             })
           )
 
-          // 关键修正：在执行 migration 前，在事务外将 foreign_keys 关闭以防级联修改外键表名！
-          this._db.pragma('foreign_keys = OFF')
+          if (typeof migration.run === 'function') {
+            // 程序化数据自愈迁移（零 Schema 变更）：保持 foreign_keys = ON，确保 ON DELETE CASCADE 生效
+            migration.run(this._db)
+          } else {
+            // 关键修正：在执行 DDL migration 前，在事务外将 foreign_keys 关闭以防级联修改外键表名！
+            this._db.pragma('foreign_keys = OFF')
 
-          try {
-            // 单条执行迁移 SQL，便于定位具体出错语句
-            this.executeMigrationSql(migration.up, migration.version)
-          } finally {
-            // 无论迁移执行是否成功，都必须在事务外重新开启外键约束
-            this._db.pragma('foreign_keys = ON')
+            try {
+              // 单条执行迁移 SQL，便于定位具体出错语句
+              this.executeMigrationSql(migration.up, migration.version)
+            } finally {
+              // 无论迁移执行是否成功，都必须在事务外重新开启外键约束
+              this._db.pragma('foreign_keys = ON')
+            }
           }
 
           this._db.pragma(`user_version = ${migration.version}`)
