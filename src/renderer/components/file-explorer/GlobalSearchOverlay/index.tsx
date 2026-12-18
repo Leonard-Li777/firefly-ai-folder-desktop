@@ -20,6 +20,7 @@ import {
 } from '@firefly/shared'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
 import { MiniViewDisplaySettingsPopover } from '../../common/MiniViewDisplaySettingsPopover'
+import { FileGroupByButton } from '../../common/FileGroupByButton'
 import { Slider } from '../../ui/slider'
 import type { SliderAccent } from '../../ui/slider'
 
@@ -1062,6 +1063,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                       </button>
                     )}
                   </div>
+                  <FileGroupByButton viewMode={layoutContext.viewMode} />
                   <MiniViewDisplaySettingsPopover
                     viewMode={layoutContext.viewMode}
                     onViewModeChange={newMode => {
