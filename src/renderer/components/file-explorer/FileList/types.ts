@@ -21,6 +21,8 @@ export interface VirtualListHandle {
   bumpScrollEpoch: () => void
   getScrollOffset: () => number
   getScrollElement: () => HTMLElement | null
+  /** 动态行高模式下按滚动偏移 O(log N) 二分查询命中行索引（供框选命中复用） */
+  getRowIndexAtOffset?: (offset: number) => number
   measure: () => void
 }
 

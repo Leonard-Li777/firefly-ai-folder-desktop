@@ -152,6 +152,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
     viewMode,
     onFileDoubleClick,
     workspaceDirectoryPath,
+    containerWidth,
     searchListRowHeight,
     searchKeyword,
     searchTokens,
@@ -219,7 +220,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
     }
 
     return (
-      <div className="w-full h-full overflow-hidden" data-path={fileItem.path}>
+      <div className="w-full" data-path={fileItem.path}>
         <SearchListCardPure
           item={fileItem}
           safeItemName={safeItemName}
@@ -236,6 +237,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
           isFreeTier={isFreeTier ?? true}
           workspaceDirectoryPath={workspaceDirectoryPath}
           cardHeight={searchListRowHeight}
+          containerWidth={containerWidth}
           swapFileNameDisplay={swapFileNameDisplay}
           onFileDragStart={e =>
             handleNativeFileDragStart(e, fileItem, getLatestSelectedFiles(), isPathEqual)
@@ -537,10 +539,12 @@ interface RowRendererProps {
   index: number
   style: React.CSSProperties
   data: any
+  measureRef?: (node: Element | null) => void
 }
 
 const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRendererProps) => {
   if (prevProps.index !== nextProps.index) return false
+  if (prevProps.measureRef !== nextProps.measureRef) return false
 
   const prevStyle = prevProps.style || {}
   const nextStyle = nextProps.style || {}
@@ -667,113 +671,118 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   return true
 }
 
-export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendererProps) => {
-  const {
-    items,
-    selectedFiles,
-    activeItem,
-    onFileSelect,
-    getSelectedFiles,
-    onDirectoryChange,
-    showsmartName,
-    swapFileNameDisplay: swapFileNameDisplayRaw,
-    shouldShowField,
-    showAnalysisStatus,
-    getAllFilesInDirectory,
-    onContextMenu,
-    formatFileSize,
-    onItemClick,
-    columnWidths,
-    totalWidth,
-    selectionEnabled,
-    pageId,
-    viewMode,
-    onFileDoubleClick,
-    workspaceDirectoryPath
-  } = data
-  const swapFileNameDisplay = swapFileNameDisplayRaw ?? false
+export const VirtualRowRenderer = React.memo(
+  ({ index, style, data, measureRef }: RowRendererProps) => {
+    const {
+      items,
+      selectedFiles,
+      activeItem,
+      onFileSelect,
+      getSelectedFiles,
+      onDirectoryChange,
+      showsmartName,
+      swapFileNameDisplay: swapFileNameDisplayRaw,
+      shouldShowField,
+      showAnalysisStatus,
+      getAllFilesInDirectory,
+      onContextMenu,
+      formatFileSize,
+      onItemClick,
+      columnWidths,
+      totalWidth,
+      selectionEnabled,
+      pageId,
+      viewMode,
+      onFileDoubleClick,
+      workspaceDirectoryPath
+    } = data
+    const swapFileNameDisplay = swapFileNameDisplayRaw ?? false
 
-  const item = items && items.length > index ? items[index] : null
-  const itemPath = item?.path ?? ''
-  // 拖拽框选高亮：通过 selector 订阅 store，仅当本行进入/退出框选时才重渲染
-  const isDragSelected = useDragSelectStore(s => s.dragSelectionPaths.has(itemPath))
-  if (!item) return <div style={style} />
+    const item = items && items.length > index ? items[index] : null
+    const itemPath = item?.path ?? ''
+    // 拖拽框选高亮：通过 selector 订阅 store，仅当本行进入/退出框选时才重渲染
+    const isDragSelected = useDragSelectStore(s => s.dragSelectionPaths.has(itemPath))
+    if (!item) return <div style={style} />
 
-  const { isPathEqual } = window.electronAPI!.utils
+    const { isPathEqual } = window.electronAPI!.utils
 
-  // selectedPathsSet 使用归一化路径作为键，查找前需对 itemPath 做同样归一化
-  const normalizedItemPath = itemPath ? (data.normalizeForCache?.(itemPath) ?? itemPath) : ''
-  const isSelected =
-    (normalizedItemPath ? (data.selectedPathsSet?.has(normalizedItemPath) ?? false) : false) ||
-    isDragSelected
+    // selectedPathsSet 使用归一化路径作为键，查找前需对 itemPath 做同样归一化
+    const normalizedItemPath = itemPath ? (data.normalizeForCache?.(itemPath) ?? itemPath) : ''
+    const isSelected =
+      (normalizedItemPath ? (data.selectedPathsSet?.has(normalizedItemPath) ?? false) : false) ||
+      isDragSelected
 
-  const isActive = activeItem?.path && isPathEqual(itemPath, activeItem.path)
-  const isDirectory = item && 'isDirectory' in item && item.isDirectory
-  const fileItem = !isDirectory ? (item as FileType) : null
-  const tags = fileItem?.tags || []
-  const safeItemName = item.name || t('未知文件')
-  const isSearchList = data.viewMode === 'search-list'
-  // 相对画布包含块 max(totalWidth, clientWidth) 自动铺满宽/窄双态，杜绝占位式滚动条诱发幽灵横滚
-  const effectiveWidth = '100%'
+    const isActive = activeItem?.path && isPathEqual(itemPath, activeItem.path)
+    const isDirectory = item && 'isDirectory' in item && item.isDirectory
+    const fileItem = !isDirectory ? (item as FileType) : null
+    const tags = fileItem?.tags || []
+    const safeItemName = item.name || t('未知文件')
+    const isSearchList = data.viewMode === 'search-list'
+    // 相对画布包含块 max(totalWidth, clientWidth) 自动铺满宽/窄双态，杜绝占位式滚动条诱发幽灵横滚
+    const effectiveWidth = '100%'
 
-  // react-window 默认给虚拟行注入内联 left: 0；在 RTL 下当 totalWidth 小于容器宽时
-  // 会把整行钉在物理左侧导致与右对齐表头错位，改用 insetInlineStart 实现 LTR/RTL 自动对齐
-  const { left: styleLeft, right: styleRight, ...restStyle } = style || {}
-  const inlineStart = styleLeft ?? styleRight
+    // react-window 默认给虚拟行注入内联 left: 0；在 RTL 下当 totalWidth 小于容器宽时
+    // 会把整行钉在物理左侧导致与右对齐表头错位，改用 insetInlineStart 实现 LTR/RTL 自动对齐
+    const { left: styleLeft, right: styleRight, ...restStyle } = style || {}
+    const inlineStart = styleLeft ?? styleRight
 
-  return (
-    <div
-      style={{
-        ...restStyle,
-        top: restStyle.top ?? 0,
-        ...(inlineStart !== undefined ? { insetInlineStart: inlineStart } : {}),
-        width: effectiveWidth,
-        maxWidth: isSearchList ? '100%' : undefined,
-        overflow: isSearchList ? 'hidden' : undefined
-      }}
-    >
-      <VirtualRowRendererInner
-        item={item}
-        index={index}
-        isSelected={isSelected}
-        isActive={isActive}
-        isDirectory={isDirectory}
-        fileItem={fileItem}
-        safeItemName={safeItemName}
-        showsmartName={showsmartName}
-        swapFileNameDisplay={swapFileNameDisplay}
-        shouldShowField={shouldShowField}
-        showAnalysisStatus={showAnalysisStatus}
-        formatFileSize={formatFileSize}
-        onItemClick={onItemClick}
-        onContextMenu={onContextMenu}
-        onDirectoryChange={onDirectoryChange}
-        onFileSelect={onFileSelect}
-        getSelectedFiles={getSelectedFiles}
-        getAllFilesInDirectory={getAllFilesInDirectory}
-        selectedFiles={selectedFiles}
-        itemPath={itemPath}
-        isPathEqual={isPathEqual}
-        tags={tags}
-        columnWidths={columnWidths}
-        totalWidth={isSearchList ? data.containerWidth || totalWidth : totalWidth}
-        selectionEnabled={selectionEnabled}
-        pageId={pageId}
-        gridCardWidth={data.gridCardWidth}
-        listFontSize={data.listFontSize}
-        // search-list 模式必须透传给 Inner，否则 SearchListCard 分支永不触发
-        viewMode={data.viewMode}
-        onFileDoubleClick={onFileDoubleClick}
-        containerWidth={data.containerWidth}
-        workspaceDirectoryPath={workspaceDirectoryPath}
-        searchListRowHeight={data.searchListRowHeight}
-        searchKeyword={data.searchKeyword}
-        searchTokens={data.searchTokens}
-        isFreeTier={data.isFreeTier}
-      />
-    </div>
-  )
-}, areVirtualRowPropsEqual)
+    return (
+      <div
+        ref={measureRef}
+        data-index={measureRef ? index : undefined}
+        style={{
+          ...restStyle,
+          top: restStyle.top ?? 0,
+          ...(inlineStart !== undefined ? { insetInlineStart: inlineStart } : {}),
+          width: effectiveWidth,
+          maxWidth: isSearchList ? '100%' : undefined,
+          overflowX: isSearchList ? 'hidden' : undefined
+        }}
+      >
+        <VirtualRowRendererInner
+          item={item}
+          index={index}
+          isSelected={isSelected}
+          isActive={isActive}
+          isDirectory={isDirectory}
+          fileItem={fileItem}
+          safeItemName={safeItemName}
+          showsmartName={showsmartName}
+          swapFileNameDisplay={swapFileNameDisplay}
+          shouldShowField={shouldShowField}
+          showAnalysisStatus={showAnalysisStatus}
+          formatFileSize={formatFileSize}
+          onItemClick={onItemClick}
+          onContextMenu={onContextMenu}
+          onDirectoryChange={onDirectoryChange}
+          onFileSelect={onFileSelect}
+          getSelectedFiles={getSelectedFiles}
+          getAllFilesInDirectory={getAllFilesInDirectory}
+          selectedFiles={selectedFiles}
+          itemPath={itemPath}
+          isPathEqual={isPathEqual}
+          tags={tags}
+          columnWidths={columnWidths}
+          totalWidth={isSearchList ? data.containerWidth || totalWidth : totalWidth}
+          selectionEnabled={selectionEnabled}
+          pageId={pageId}
+          gridCardWidth={data.gridCardWidth}
+          listFontSize={data.listFontSize}
+          // search-list 模式必须透传给 Inner，否则 SearchListCard 分支永不触发
+          viewMode={data.viewMode}
+          onFileDoubleClick={onFileDoubleClick}
+          containerWidth={data.containerWidth}
+          workspaceDirectoryPath={workspaceDirectoryPath}
+          searchListRowHeight={data.searchListRowHeight}
+          searchKeyword={data.searchKeyword}
+          searchTokens={data.searchTokens}
+          isFreeTier={data.isFreeTier}
+        />
+      </div>
+    )
+  },
+  areVirtualRowPropsEqual
+)
 
 VirtualRowRenderer.displayName = 'VirtualRowRenderer'
 VirtualRowRendererInner.displayName = 'VirtualRowRendererInner'

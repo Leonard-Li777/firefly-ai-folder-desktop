@@ -1067,4 +1067,133 @@ describe('SearchListCard Component', () => {
       ).not.toBeNull()
     })
   })
+
+  describe('Variable-height wrapping and 3-row collapse with expand-all toggle', () => {
+    it('wraps video chunks with flex-wrap, caps at 3 rows, and toggles expand/collapse without selecting card', () => {
+      const onItemClick = vi.fn()
+      const manyChunks = Array.from({ length: 16 }, (_, idx) => ({
+        chunkIndex: idx,
+        startSec: idx * 10,
+        endSec: idx * 10 + 8,
+        similarity: 0.85
+      }))
+      const videoItem: FileType = {
+        id: 'video-wrap-1',
+        path: 'F:/videos/wrap-demo.mp4',
+        parentPath: 'F:/videos',
+        name: 'wrap-demo.mp4',
+        extension: 'mp4',
+        size: 1024 * 1024 * 120,
+        modifiedAt: new Date('2026-12-18T06:00:00Z'),
+        matchedChunks: manyChunks
+      }
+
+      const { container } = render(
+        <SearchListCard
+          item={videoItem}
+          safeItemName="wrap-demo.mp4"
+          formatFileSize={defaultFormatSize}
+          onItemClick={onItemClick}
+          onContextMenu={mockContextMenu}
+          containerWidth={460}
+          cardHeight={140}
+          index={0}
+        />
+      )
+
+      const chunksWrap = container.querySelector(
+        '[data-testid="search-card-video-chunks"]'
+      ) as HTMLElement
+      expect(chunksWrap).not.toBeNull()
+      expect(chunksWrap.className).toContain('flex-wrap')
+      expect(chunksWrap.style.maxHeight).not.toBe('')
+
+      const toggleBtn = container.querySelector(
+        '[data-testid="search-card-toggle-chunks"]'
+      ) as HTMLButtonElement
+      expect(toggleBtn).not.toBeNull()
+      expect(toggleBtn.textContent).toContain('16')
+
+      // 点击“展开全部”解除 3 行上限，且不冒泡触发卡片点击选中
+      fireEvent.click(toggleBtn)
+      expect(onItemClick).not.toHaveBeenCalled()
+      expect(chunksWrap.style.maxHeight).toBe('')
+
+      // 再次点击“收起”恢复 3 行上限
+      fireEvent.click(toggleBtn)
+      expect(onItemClick).not.toHaveBeenCalled()
+      expect(chunksWrap.style.maxHeight).not.toBe('')
+    })
+
+    it('wraps tags with flex-wrap, caps at 3 rows, and toggles expand/collapse when tags exceed 3 rows', () => {
+      const onItemClick = vi.fn()
+      const manyTags = Array.from({ length: 28 }, (_, idx) => `多模态测试标签${idx + 1}`)
+      const docItem: FileType = {
+        id: 'doc-tags-wrap-1',
+        path: 'F:/docs/tags-wrap.pdf',
+        parentPath: 'F:/docs',
+        name: 'tags-wrap.pdf',
+        extension: 'pdf',
+        size: 1024 * 512,
+        modifiedAt: new Date('2026-12-18T06:00:00Z'),
+        tags: manyTags
+      }
+
+      const { container } = render(
+        <SearchListCard
+          item={docItem}
+          safeItemName="tags-wrap.pdf"
+          formatFileSize={defaultFormatSize}
+          onItemClick={onItemClick}
+          onContextMenu={mockContextMenu}
+          containerWidth={460}
+          index={0}
+        />
+      )
+
+      const toggleTagsBtn = container.querySelector(
+        '[data-testid="search-card-toggle-tags"]'
+      ) as HTMLButtonElement
+      expect(toggleTagsBtn).not.toBeNull()
+      expect(toggleTagsBtn.textContent).toContain('28')
+
+      fireEvent.click(toggleTagsBtn)
+      expect(onItemClick).not.toHaveBeenCalled()
+
+      fireEvent.click(toggleTagsBtn)
+      expect(onItemClick).not.toHaveBeenCalled()
+    })
+
+    it('does not show expand-all button when tags and video chunks fit within 3 rows', () => {
+      const smallVideo: FileType = {
+        id: 'video-short-1',
+        path: 'F:/videos/short.mp4',
+        parentPath: 'F:/videos',
+        name: 'short.mp4',
+        extension: 'mp4',
+        size: 1024 * 1024 * 5,
+        modifiedAt: new Date('2026-12-18T06:00:00Z'),
+        tags: ['标签一', '标签二'],
+        matchedChunks: [
+          { chunkIndex: 0, startSec: 0, endSec: 5, similarity: 0.9 },
+          { chunkIndex: 1, startSec: 10, endSec: 15, similarity: 0.85 }
+        ]
+      }
+
+      const { container } = render(
+        <SearchListCard
+          item={smallVideo}
+          safeItemName="short.mp4"
+          formatFileSize={defaultFormatSize}
+          onItemClick={mockItemClick}
+          onContextMenu={mockContextMenu}
+          containerWidth={900}
+          index={0}
+        />
+      )
+
+      expect(container.querySelector('[data-testid="search-card-toggle-tags"]')).toBeNull()
+      expect(container.querySelector('[data-testid="search-card-toggle-chunks"]')).toBeNull()
+    })
+  })
 })

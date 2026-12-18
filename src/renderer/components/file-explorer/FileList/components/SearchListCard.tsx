@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   formatDateTimeShort,
   logger,
@@ -317,6 +317,22 @@ const AudioChunkChip: React.FC<{
   )
 }
 
+/** 折叠态标签栏与切片区最大可见行数（超出提供“展开全部”按钮） */
+const MAX_COLLAPSED_WRAP_ROWS = 3
+/** 单枚标签高度 18px + 行间距 4px (gap-1) => 3 行总高 62px */
+const TAG_ROW_HEIGHT_PX = 18
+const TAG_ROW_GAP_PX = 4
+const TAGS_MAX_COLLAPSED_HEIGHT =
+  MAX_COLLAPSED_WRAP_ROWS * TAG_ROW_HEIGHT_PX + (MAX_COLLAPSED_WRAP_ROWS - 1) * TAG_ROW_GAP_PX
+/** 音频切片芯片高度 34px + 行间距 8px (gap-2) + py-0.5 (4px) => 3 行总高 122px */
+const AUDIO_CHUNK_ROW_HEIGHT_PX = 34
+const CHUNK_ROW_GAP_PX = 8
+const CHUNK_CONTAINER_VPAD_PX = 4
+const AUDIO_CHUNKS_MAX_COLLAPSED_HEIGHT =
+  MAX_COLLAPSED_WRAP_ROWS * AUDIO_CHUNK_ROW_HEIGHT_PX +
+  (MAX_COLLAPSED_WRAP_ROWS - 1) * CHUNK_ROW_GAP_PX +
+  CHUNK_CONTAINER_VPAD_PX
+
 interface SearchListCardProps {
   item: FileType
   safeItemName: string
@@ -335,8 +351,10 @@ interface SearchListCardProps {
   searchTokens?: string[]
   /** 工作目录绝对路径（用于将缩略图相对路径转换为真实物理路径） */
   workspaceDirectoryPath?: string | null
-  /** 卡片动态行高（88~220px，默认 104px） */
+  /** 卡片基准最小行高（88~220px，默认 104px；内容折行或展开时自动向下撑开） */
   cardHeight?: number
+  /** 容器宽度（用于窗口缩放时重新检测标签与切片是否超过 3 行溢出） */
+  containerWidth?: number
   /** 是否主副文件名互换显示（true: 真实文件名为主，智能名为辅；false: 智能名为主，真实名为辅） */
   swapFileNameDisplay?: boolean
   /** 是否免费档（由 FileList 顶层透传，避免每张卡片订阅 useTierStore） */
@@ -364,6 +382,7 @@ export const SearchListCardPure = React.memo(
     searchTokens = [],
     workspaceDirectoryPath,
     cardHeight,
+    containerWidth,
     swapFileNameDisplay = false,
     isFreeTier = true,
     onFileDragStart
@@ -371,6 +390,14 @@ export const SearchListCardPure = React.memo(
     const [isQueueSubmitting, setIsQueueSubmitting] = useState(false)
     const [useFallbackImg, setUseFallbackImg] = useState(false)
     const [imgError, setImgError] = useState(false)
+    const [isTagsExpanded, setIsTagsExpanded] = useState(false)
+    const [hasTagsOverflow, setHasTagsOverflow] = useState(false)
+    const [isChunksExpanded, setIsChunksExpanded] = useState(false)
+    const [hasChunksOverflow, setHasChunksOverflow] = useState(false)
+    const [observedContentWidth, setObservedContentWidth] = useState(0)
+    const contentColRef = useRef<HTMLDivElement | null>(null)
+    const tagsContainerRef = useRef<HTMLDivElement | null>(null)
+    const chunksContainerRef = useRef<HTMLDivElement | null>(null)
 
     const effectiveKeyword = searchKeyword
     const effectiveTokens = searchTokens
@@ -404,11 +431,28 @@ export const SearchListCardPure = React.memo(
       item.id
     ])
 
-    // 虚拟行复用保护：路径变更时重置图片加载错误状态，防状态穿透
+    // 虚拟行复用保护：路径或切片行身份变更时重置图片加载错误与展开状态，防状态穿透
     useEffect(() => {
       setUseFallbackImg(false)
       setImgError(false)
-    }, [item.path, item.thumbnailPath])
+      setIsTagsExpanded(false)
+      setIsChunksExpanded(false)
+    }, [item.path, item.thumbnailPath, item.virtualRowKey])
+
+    // 独立挂载（未传 containerWidth）时通过宽度级 ResizeObserver 响应父容器缩放（仅追踪宽度，避免高度震荡）
+    useEffect(() => {
+      if (containerWidth !== undefined || typeof ResizeObserver === 'undefined') return
+      const el = contentColRef.current
+      if (!el) return
+      const observer = new ResizeObserver(entries => {
+        const nextWidth = Math.round(entries[0]?.contentRect?.width ?? 0)
+        if (nextWidth > 0) {
+          setObservedContentWidth(prev => (prev === nextWidth ? prev : nextWidth))
+        }
+      })
+      observer.observe(el)
+      return () => observer.disconnect()
+    }, [containerWidth])
 
     const isUnanalyzed = Boolean(item.isUnanalyzed || item.matchType === 'unanalyzed')
     const hasMatchedChunks = Boolean(item.matchedChunks && item.matchedChunks.length > 0)
@@ -584,17 +628,106 @@ export const SearchListCardPure = React.memo(
     // 图片多模态描述内容
     const imageDesc = item.multimodalContent || item.description || ''
 
+    // 视频切片折叠态 3 行上限高度（随 chunkFrameHeight 联动）
+    const videoChunksMaxCollapsedHeight =
+      MAX_COLLAPSED_WRAP_ROWS * chunkFrameHeight +
+      (MAX_COLLAPSED_WRAP_ROWS - 1) * CHUNK_ROW_GAP_PX +
+      CHUNK_CONTAINER_VPAD_PX
+
+    // 检测标签栏是否超过 3 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
+    useLayoutEffect(() => {
+      const el = tagsContainerRef.current
+      if (!el || organizedTags.length === 0) {
+        setHasTagsOverflow(false)
+        setIsTagsExpanded(false)
+        return
+      }
+      let overflow = false
+      if (el.scrollHeight > 0 && el.clientHeight > 0) {
+        overflow = isTagsExpanded
+          ? el.scrollHeight > TAGS_MAX_COLLAPSED_HEIGHT + 2
+          : el.scrollHeight > el.clientHeight + 2
+      } else {
+        // jsdom 无布局引擎兜底估算
+        const availWidth = Math.max(
+          180,
+          (containerWidth || observedContentWidth || 720) - mediaSize - 44
+        )
+        let totalEstWidth = secondaryName ? Math.min(240, secondaryName.length * 7) + 8 : 0
+        for (const tagItem of organizedTags) {
+          totalEstWidth += Math.min(140, Math.max(36, (tagItem.name.length + 1) * 11 + 14)) + 4
+        }
+        overflow = Math.ceil(totalEstWidth / availWidth) > MAX_COLLAPSED_WRAP_ROWS
+      }
+      setHasTagsOverflow(overflow)
+      if (!overflow && isTagsExpanded) {
+        setIsTagsExpanded(false)
+      }
+    }, [
+      organizedTags,
+      secondaryName,
+      containerWidth,
+      observedContentWidth,
+      mediaSize,
+      isTagsExpanded
+    ])
+
+    // 检测视频/音频切片区是否超过 3 行上限（兼容真实 DOM 实测与 jsdom 无布局兜底）
+    const activeChunksCount = isVideo ? videoChunks.length : isAudio ? audioChunks.length : 0
+    const chunksMaxCollapsedHeight = isVideo
+      ? videoChunksMaxCollapsedHeight
+      : AUDIO_CHUNKS_MAX_COLLAPSED_HEIGHT
+    useLayoutEffect(() => {
+      const el = chunksContainerRef.current
+      if (!el || activeChunksCount === 0) {
+        setHasChunksOverflow(false)
+        setIsChunksExpanded(false)
+        return
+      }
+      let overflow = false
+      if (el.scrollHeight > 0 && el.clientHeight > 0) {
+        overflow = isChunksExpanded
+          ? el.scrollHeight > chunksMaxCollapsedHeight + 2
+          : el.scrollHeight > el.clientHeight + 2
+      } else {
+        // jsdom 无布局引擎兜底估算
+        const availWidth = Math.max(
+          160,
+          (containerWidth || observedContentWidth || 720) - mediaSize - 44
+        )
+        const itemWidth = isVideo ? Math.round(chunkFrameHeight * (16 / 9)) : 180
+        const perRow = Math.max(
+          1,
+          Math.floor((availWidth + CHUNK_ROW_GAP_PX) / (itemWidth + CHUNK_ROW_GAP_PX))
+        )
+        overflow = Math.ceil(activeChunksCount / perRow) > MAX_COLLAPSED_WRAP_ROWS
+      }
+      setHasChunksOverflow(overflow)
+      if (!overflow && isChunksExpanded) {
+        setIsChunksExpanded(false)
+      }
+    }, [
+      activeChunksCount,
+      isVideo,
+      chunkFrameHeight,
+      chunksMaxCollapsedHeight,
+      containerWidth,
+      observedContentWidth,
+      mediaSize,
+      isChunksExpanded
+    ])
+
     return (
       <div
         className={cn(
-          'w-full box-border px-4 py-2 flex items-center gap-3 border-b border-border/30 select-none transition-colors duration-150',
-          'search-list-card overflow-hidden',
+          'w-full box-border px-4 py-2 flex items-start gap-3 border-b border-border/30 select-none transition-colors duration-150',
+          'search-list-card overflow-x-hidden',
           isUnanalyzed && 'bg-amber-500/[0.02] dark:bg-amber-950/10',
           isRowActive
             ? 'bg-primary/10 dark:bg-primary/20 border-l-[3px] border-l-primary pl-[13px]'
             : 'hover:bg-accent/40 dark:hover:bg-accent/30'
         )}
-        style={{ height: `${effectiveCardHeight}px` }}
+        style={{ minHeight: `${effectiveCardHeight}px` }}
         data-index={index}
         data-path={item.path}
         onClick={e => onItemClick(index, e)}
@@ -642,11 +775,12 @@ export const SearchListCardPure = React.memo(
         </div>
 
         {/* ======================================================== */}
-        {/* 右侧：高度定准 87px，严格三行式信息流 */}
+        {/* 右侧：弹性三行式信息流（标签与切片支持自动折行，最多 3 行可展开） */}
         {/* ======================================================== */}
         <div
-          style={{ height: `${effectiveCardHeight - 16}px` }}
-          className="flex-1 min-w-0 flex flex-col justify-between overflow-hidden"
+          ref={contentColRef}
+          style={{ minHeight: `${effectiveCardHeight - 16}px` }}
+          className="flex-1 min-w-0 flex flex-col gap-1.5"
         >
           {/* ------------------------------------------------------ */}
           {/* 第一行 (Row 1, 22px)：主文件名 + 双层 Flex 绝对右对齐度量列 */}
@@ -770,24 +904,26 @@ export const SearchListCardPure = React.memo(
           </div>
 
           {/* ------------------------------------------------------ */}
-          {/* 第二行 (Row 2, 20px)：真实文件名 (Hover 显路径) + 标签序列 */}
+          {/* 第二行 (Row 2)：真实文件名 (Hover 显路径) + 可折行标签序列（默认最多 3 行） */}
           {/* ------------------------------------------------------ */}
-          <div className="flex items-center gap-2 min-w-0 h-[20px]">
-            {secondaryName ? (
-              <span
-                className="text-[11px] font-mono text-muted-foreground/80 max-w-[240px] truncate shrink-0 cursor-default hover:text-foreground transition-colors"
-                title={item.path}
-              >
-                <HighlightTextPure text={secondaryName} tokens={activeTagHighlightTokens} />
-              </span>
-            ) : null}
-
-            {/* 标签微胶囊序列（三级梯队排序：关键词命中 > 融合标签 > 其它随机；过滤全年龄/已归档） */}
-            {organizedTags.length > 0 && (
+          {(secondaryName || organizedTags.length > 0) && (
+            <div className="flex flex-col min-w-0">
               <div
-                className="flex items-center gap-1 shrink i18n-truncate"
+                ref={tagsContainerRef}
+                className="flex flex-wrap items-center gap-1 min-w-0 overflow-hidden"
+                style={isTagsExpanded ? undefined : { maxHeight: `${TAGS_MAX_COLLAPSED_HEIGHT}px` }}
                 title={organizedTags.map(t => `#${t.name}`).join(' ')}
               >
+                {secondaryName ? (
+                  <span
+                    className="h-[18px] inline-flex items-center text-[11px] font-mono text-muted-foreground/80 max-w-[240px] truncate shrink-0 mr-1 cursor-default hover:text-foreground transition-colors"
+                    title={item.path}
+                  >
+                    <HighlightTextPure text={secondaryName} tokens={activeTagHighlightTokens} />
+                  </span>
+                ) : null}
+
+                {/* 标签微胶囊序列（三级梯队排序：关键词命中 > 融合标签 > 其它随机；过滤全年龄/已归档） */}
                 {organizedTags.map((tagItem, tIdx) => {
                   const tagHighlightTokens = resolveTagHighlightTokens(
                     tagItem.name,
@@ -801,7 +937,7 @@ export const SearchListCardPure = React.memo(
                       tokens={tagHighlightTokens}
                       title={`#${tagItem.name}`}
                       className={cn(
-                        'inline-block text-[10px] leading-tight px-1.5 py-0.2 rounded border shrink-0 truncate max-w-[120px]',
+                        'h-[18px] inline-flex items-center text-[10px] leading-none px-1.5 rounded border shrink-0 truncate max-w-[140px]',
                         tagItem.isKeywordMatch
                           ? 'bg-primary/15 text-primary border-primary/35 font-medium'
                           : tagItem.isFused
@@ -812,45 +948,127 @@ export const SearchListCardPure = React.memo(
                   )
                 })}
               </div>
-            )}
-          </div>
+              {(hasTagsOverflow || isTagsExpanded) && (
+                <button
+                  type="button"
+                  data-testid="search-card-toggle-tags"
+                  className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                  onClick={e => {
+                    e.stopPropagation()
+                    setIsTagsExpanded(prev => !prev)
+                  }}
+                  onDoubleClick={e => e.stopPropagation()}
+                >
+                  <span>
+                    {isTagsExpanded ? t('收起') : `${t('展开全部')} (${organizedTags.length})`}
+                  </span>
+                  <MaterialIcon
+                    icon={isTagsExpanded ? 'expand_less' : 'expand_more'}
+                    className="text-xs"
+                  />
+                </button>
+              )}
+            </div>
+          )}
 
           {/* ------------------------------------------------------ */}
-          {/* 第三行 (Row 3, 42px)：类型化专有内容（文本/图片/视频/音频） */}
+          {/* 第三行 (Row 3)：类型化专有内容（视频/音频切片自动折行最多 3 行 + 展开全部） */}
           {/* ------------------------------------------------------ */}
-          <div className="w-full flex-1 min-h-0 flex items-center min-w-0 overflow-hidden">
-            {/* 分支 1: 视频微缩抽帧序列 */}
+          <div className="w-full flex-1 min-h-0 flex flex-col justify-center min-w-0">
+            {/* 分支 1: 视频微缩抽帧序列（自动折行，默认最多 3 行） */}
             {isVideo && videoChunks.length > 0 ? (
-              <div className="w-full h-full flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5">
-                {videoChunks.map((chunk, cIdx) => (
-                  <VideoChunkFrame
-                    key={cIdx}
-                    chunk={chunk}
-                    filePath={item.path}
-                    workspaceDirectoryPath={workspaceDirectoryPath}
-                    category={(item as any).category}
-                    frameHeight={chunkFrameHeight}
-                    onPreviewSeek={handlePreviewSeek}
-                    onItemSelect={handleChunkSelect}
-                  />
-                ))}
+              <div className="w-full flex flex-col min-w-0">
+                <div
+                  ref={chunksContainerRef}
+                  data-testid="search-card-video-chunks"
+                  className="w-full flex flex-wrap items-start gap-2 py-0.5 overflow-hidden"
+                  style={
+                    isChunksExpanded
+                      ? undefined
+                      : { maxHeight: `${videoChunksMaxCollapsedHeight}px` }
+                  }
+                >
+                  {videoChunks.map((chunk, cIdx) => (
+                    <VideoChunkFrame
+                      key={cIdx}
+                      chunk={chunk}
+                      filePath={item.path}
+                      workspaceDirectoryPath={workspaceDirectoryPath}
+                      category={(item as any).category}
+                      frameHeight={chunkFrameHeight}
+                      onPreviewSeek={handlePreviewSeek}
+                      onItemSelect={handleChunkSelect}
+                    />
+                  ))}
+                </div>
+                {(hasChunksOverflow || isChunksExpanded) && (
+                  <button
+                    type="button"
+                    data-testid="search-card-toggle-chunks"
+                    className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                    onClick={e => {
+                      e.stopPropagation()
+                      setIsChunksExpanded(prev => !prev)
+                    }}
+                    onDoubleClick={e => e.stopPropagation()}
+                  >
+                    <span>
+                      {isChunksExpanded ? t('收起') : `${t('展开全部')} (${videoChunks.length})`}
+                    </span>
+                    <MaterialIcon
+                      icon={isChunksExpanded ? 'expand_less' : 'expand_more'}
+                      className="text-xs"
+                    />
+                  </button>
+                )}
               </div>
             ) : isAudio && audioChunks.length > 0 ? (
-              /* 分支 2: 音频时序 ASR 命名切片芯片序列 */
-              <div className="w-full h-full flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5">
-                {audioChunks.map((chunk, cIdx) => (
-                  <AudioChunkChip
-                    key={cIdx}
-                    chunk={{
-                      ...chunk,
-                      text: (chunk as any).text || item.snippet || item.description
+              /* 分支 2: 音频时序 ASR 命名切片芯片序列（自动折行，默认最多 3 行） */
+              <div className="w-full flex flex-col min-w-0">
+                <div
+                  ref={chunksContainerRef}
+                  data-testid="search-card-audio-chunks"
+                  className="w-full flex flex-wrap items-start gap-2 py-0.5 overflow-hidden"
+                  style={
+                    isChunksExpanded
+                      ? undefined
+                      : { maxHeight: `${AUDIO_CHUNKS_MAX_COLLAPSED_HEIGHT}px` }
+                  }
+                >
+                  {audioChunks.map((chunk, cIdx) => (
+                    <AudioChunkChip
+                      key={cIdx}
+                      chunk={{
+                        ...chunk,
+                        text: (chunk as any).text || item.snippet || item.description
+                      }}
+                      filePath={item.path}
+                      category={(item as any).category}
+                      onPreviewSeek={handlePreviewSeek}
+                      onItemSelect={handleChunkSelect}
+                    />
+                  ))}
+                </div>
+                {(hasChunksOverflow || isChunksExpanded) && (
+                  <button
+                    type="button"
+                    data-testid="search-card-toggle-chunks"
+                    className="mt-1 inline-flex items-center gap-0.5 text-[11px] text-primary hover:underline cursor-pointer select-none w-fit"
+                    onClick={e => {
+                      e.stopPropagation()
+                      setIsChunksExpanded(prev => !prev)
                     }}
-                    filePath={item.path}
-                    category={(item as any).category}
-                    onPreviewSeek={handlePreviewSeek}
-                    onItemSelect={handleChunkSelect}
-                  />
-                ))}
+                    onDoubleClick={e => e.stopPropagation()}
+                  >
+                    <span>
+                      {isChunksExpanded ? t('收起') : `${t('展开全部')} (${audioChunks.length})`}
+                    </span>
+                    <MaterialIcon
+                      icon={isChunksExpanded ? 'expand_less' : 'expand_more'}
+                      className="text-xs"
+                    />
+                  </button>
+                )}
               </div>
             ) : isImage && imageDesc ? (
               /* 分支 3: 图片多模态 AI 描述 */
