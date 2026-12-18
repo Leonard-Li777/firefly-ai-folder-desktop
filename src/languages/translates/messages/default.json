@@ -1289,7 +1289,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(49848-49862)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(50283-50297)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
@@ -1301,30 +1301,6 @@
       "ko-KR": "38b0b6fb",
       "pt-PT": "f0f47c04",
       "ru-RU": "2fa6a640"
-    }
-  },
-  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
-    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
-    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
-    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
-    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
-    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
-    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
-    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
-    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
-    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4562-4636)"],
-    "$id": 7662,
-    "$reviewed": {
-      "ar-EG": "6cb9f8a8",
-      "de-DE": "aa126957",
-      "en-US": "a702684b",
-      "es-ES": "48ebd7ce",
-      "fr-FR": "86f538cc",
-      "ja-JP": "42090805",
-      "ko-KR": "65f096cf",
-      "pt-PT": "77aa09dd",
-      "ru-RU": "e5830b9e"
     }
   },
   "正在处理中，请等待当前任务完成": {
@@ -1349,6 +1325,30 @@
       "ko-KR": "5841ca18",
       "pt-PT": "7e395997",
       "ru-RU": "ec45c3a1"
+    }
+  },
+  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
+    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
+    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
+    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
+    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
+    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
+    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
+    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
+    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
+    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
+    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4562-4636)"],
+    "$id": 7662,
+    "$reviewed": {
+      "ar-EG": "6cb9f8a8",
+      "de-DE": "aa126957",
+      "en-US": "a702684b",
+      "es-ES": "48ebd7ce",
+      "fr-FR": "86f538cc",
+      "ja-JP": "42090805",
+      "ko-KR": "65f096cf",
+      "pt-PT": "77aa09dd",
+      "ru-RU": "e5830b9e"
     }
   },
   "云端执行失败": {
@@ -2060,7 +2060,7 @@
     "de-DE": "Migrationsversion {version} abgeschlossen",
     "fr-FR": "Version de migration {version} terminée",
     "ko-KR": "마이그레이션 버전 {version}이(가) 완료되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5156-5177)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5381-5402)"],
     "$id": 7644,
     "$reviewed": {
       "ar-EG": "ac2b7826",
@@ -2084,7 +2084,7 @@
     "de-DE": "Die Datenbankmigration konnte nicht durchgeführt werden",
     "fr-FR": "Échec de la migration de la base de données",
     "ko-KR": "데이터베이스 마이그레이션을 수행하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5312-5325)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5537-5550)"],
     "$id": 7645,
     "$reviewed": {
       "ar-EG": "5e7bcd9a",
@@ -2109,9 +2109,9 @@
     "fr-FR": "La mise à niveau de la base de données a échoué",
     "ko-KR": "데이터베이스 업그레이드 실패",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(9156-9167)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9530-9541)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9561-9572)"
+      "src/electron/runtime-services/database/database-service/migration.ts(9381-9392)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9755-9766)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9786-9797)"
     ],
     "$id": 7647,
     "$reviewed": {
@@ -2136,7 +2136,7 @@
     "de-DE": "Neustart",
     "fr-FR": "Redémarrage",
     "ko-KR": "다시 시작",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9617-9625)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9842-9850)"],
     "$id": 7648,
     "$reviewed": {
       "ar-EG": "54ae0cbd",
@@ -2161,8 +2161,8 @@
     "fr-FR": "Quitter l'application",
     "ko-KR": "애플리케이션 종료",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(11010-11018)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9628-9636)"
+      "src/electron/runtime-services/database/database-service/migration.ts(11235-11243)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9853-9861)"
     ],
     "$id": 7649,
     "$reviewed": {
@@ -2188,8 +2188,8 @@
     "fr-FR": "La version de la base de données est incompatible",
     "ko-KR": "데이터베이스 버전이 호환되지 않습니다",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(10580-10592)",
-      "src/electron/runtime-services/database/database-service/migration.ts(10921-10933)"
+      "src/electron/runtime-services/database/database-service/migration.ts(10805-10817)",
+      "src/electron/runtime-services/database/database-service/migration.ts(11146-11158)"
     ],
     "$id": 7651,
     "$reviewed": {
@@ -2214,7 +2214,7 @@
     "de-DE": "Die Datenbankversion ist zu alt",
     "fr-FR": "La version de la base de données est trop ancienne",
     "ko-KR": "데이터베이스 버전이 너무 오래되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10953-10964)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(11178-11189)"],
     "$id": 7652,
     "$reviewed": {
       "ar-EG": "3fd824d7",

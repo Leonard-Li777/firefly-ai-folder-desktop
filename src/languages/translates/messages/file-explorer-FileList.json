@@ -805,7 +805,7 @@
     "ko-KR": "분석 완료",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(675-682)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4983-4990)"
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(5052-5059)"
     ],
     "$id": 8529,
     "$reviewed": {
@@ -858,7 +858,7 @@
     "ko-KR": "분석 중",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/AnalysisStatusBadge.tsx(1294-1301)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4474-4481)"
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4543-4550)"
     ],
     "$id": 8531,
     "$reviewed": {
@@ -867,7 +867,6 @@
       "en-US": "696002c4",
       "es-ES": "260e251b",
       "fr-FR": "8e644db4",
-      "ja-JP": "2c2a1493",
       "ko-KR": "dbd274e0",
       "pt-PT": "3fc4baae",
       "ru-RU": "0267f32a"
@@ -1700,7 +1699,7 @@
     "fr-FR": "{done} Analyse rapide avant la fin, les images restantes (total {total}) seront automatiquement remplies lorsqu'elles sont inactives",
     "ko-KR": "{done}완료 전에 빠른 분석,나머지 사진(총{total})은 유휴 상태 일 때 자동으로 채워집니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30087-30132)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(29939-29984)"
     ],
     "$id": 32836,
     "$reviewed": {
@@ -1726,7 +1725,7 @@
     "fr-FR": "La version gratuite a analysé les {done} premières secondes (60%), et la mise à niveau Pro complétera automatiquement les {total} secondes complètes",
     "ko-KR": "무료 버전은 첫 번째{done}초(60%)를 분석했으며 업그레이드 프로는 자동으로 전체{total}초를 완료합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30375-30424)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30227-30276)"
     ],
     "$id": 32837,
     "$reviewed": {
@@ -1752,7 +1751,7 @@
     "fr-FR": "La version gratuite a été analysée avant {done}, et le Pro mis à niveau terminera automatiquement la récupération complète du film complet {total}",
     "ko-KR": "무료 버전은{done}전에 분석되었으며 업그레이드 된 프로가 자동으로 전체{total}전체 필름 검색을 완료합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30647-30692)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(30499-30544)"
     ],
     "$id": 32838,
     "$reviewed": {
@@ -1778,7 +1777,7 @@
     "fr-FR": "Lorsque l'arrière-plan est inactif, les écrans vidéo restants seront automatiquement remplis",
     "ko-KR": "배경이 유휴 상태이면 나머지 비디오 화면이 자동으로 채워집니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(32612-32632)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(32464-32484)"
     ],
     "$id": 32839,
     "$reviewed": {
@@ -1804,7 +1803,7 @@
     "fr-FR": "Développement pinyin: {cand}",
     "ko-KR": "병음 확장:{cand}",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(33656-33672)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(33508-33524)"
     ],
     "$id": 21866,
     "$reviewed": {
@@ -1830,7 +1829,7 @@
     "fr-FR": "Rappel sémantique vectoriel",
     "ko-KR": "벡터 시맨틱 리콜",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34294-34304)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34146-34156)"
     ],
     "$id": 21283,
     "$reviewed": {
@@ -1856,9 +1855,9 @@
     "fr-FR": "Replier",
     "ko-KR": "접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38386-38392)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40950-40956)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43245-43251)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38238-38244)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40758-40764)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43053-43059)"
     ],
     "$id": 40149,
     "$reviewed": {
@@ -1884,9 +1883,9 @@
     "fr-FR": "Tout afficher",
     "ko-KR": "전체 펼치기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38399-38407)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40963-40971)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43258-43266)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(38251-38259)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(40771-40779)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(43066-43074)"
     ],
     "$id": 40150,
     "$reviewed": {
@@ -1912,7 +1911,7 @@
     "fr-FR": "Description de l'IA",
     "ko-KR": "AI 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44292-44300)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44100-44108)"
     ],
     "$id": 22003,
     "$reviewed": {
@@ -1938,7 +1937,7 @@
     "fr-FR": "L'analyse approfondie de l'IA n'a pas été effectuée, appuyez sur le nom du fichier",
     "ko-KR": "인공 지능에 대한 심층 분석이 수행되지 않은,파일 이름을 누르십시오",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44672-44694)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44480-44502)"
     ],
     "$id": 20126,
     "$reviewed": {
@@ -1964,7 +1963,7 @@
     "fr-FR": "Soumis",
     "ko-KR": "제출",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(45164-45171)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44972-44979)"
     ],
     "$id": 21282,
     "$reviewed": {
@@ -1990,7 +1989,7 @@
     "fr-FR": "Analyser immédiatement",
     "ko-KR": "즉시 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(45175-45183)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(44983-44991)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
     ],
     "$id": 8544,
@@ -2017,7 +2016,7 @@
     "fr-FR": "Aucune information contextuelle supplémentaire",
     "ko-KR": "추가 상황 정보 없음",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(46732-46744)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(46540-46552)"
     ],
     "$id": 22004,
     "$reviewed": {
@@ -2174,11 +2173,11 @@
     "ko-KR": "폴더",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(19591-19598)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2532-2539)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3225-3232)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4042-4049)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(6302-6309)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(8768-8775)"
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(12746-12753)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2601-2608)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3294-3301)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4111-4118)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9153-9160)"
     ],
     "$id": 8533,
     "$reviewed": {
@@ -2217,359 +2216,6 @@
       "ko-KR": "68b8eecb",
       "pt-PT": "0835d9eb",
       "ru-RU": "94b8df93"
-    }
-  },
-  "今天": {
-    "en-US": "Today",
-    "es-ES": "Hoy",
-    "ar-EG": "اليوم",
-    "pt-PT": "Hoje",
-    "ru-RU": "Сегодня",
-    "ja-JP": "今日",
-    "de-DE": "Heute",
-    "fr-FR": "Aujourd'hui",
-    "ko-KR": "오늘",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2005-2011)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2688-2694)"
-    ],
-    "$id": 40155,
-    "$reviewed": {
-      "ar-EG": "b76444a3",
-      "de-DE": "1ab33097",
-      "en-US": "24345a14",
-      "es-ES": "565e9824",
-      "fr-FR": "baca97f6",
-      "ja-JP": "574cd4fb",
-      "ko-KR": "2bdce5e8",
-      "pt-PT": "ba008427",
-      "ru-RU": "5d5d2ea2"
-    }
-  },
-  "本周": {
-    "en-US": "This week",
-    "es-ES": "Esta semana",
-    "ar-EG": "هذا الأسبوع",
-    "pt-PT": "Esta semana",
-    "ru-RU": "На этой неделе",
-    "ja-JP": "今週",
-    "de-DE": "Diese Woche",
-    "fr-FR": "Cette semaine",
-    "ko-KR": "이번 주",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2087-2093)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2779-2785)"
-    ],
-    "$id": 40156,
-    "$reviewed": {
-      "ar-EG": "e97122ce",
-      "de-DE": "3973f6e2",
-      "en-US": "7b72883e",
-      "es-ES": "cc74a23b",
-      "fr-FR": "af7dc0a9",
-      "ja-JP": "6a4d15ef",
-      "ko-KR": "89ea2d72",
-      "pt-PT": "cc74a23b",
-      "ru-RU": "9d2b4022"
-    }
-  },
-  "本月": {
-    "en-US": "This month",
-    "es-ES": "Este mes",
-    "ar-EG": "هذا الشهر",
-    "pt-PT": "Este mês",
-    "ru-RU": "В этом месяце",
-    "ja-JP": "今月",
-    "de-DE": "Dieser Monat",
-    "fr-FR": "Ce mois-ci",
-    "ko-KR": "이번 달",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2171-2177)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2872-2878)"
-    ],
-    "$id": 40157,
-    "$reviewed": {
-      "ar-EG": "b7523863",
-      "de-DE": "6705d423",
-      "en-US": "1b478533",
-      "es-ES": "4032ee61",
-      "fr-FR": "3004283c",
-      "ja-JP": "a5c45c77",
-      "ko-KR": "fa72e1d8",
-      "pt-PT": "58aededb",
-      "ru-RU": "d508092a"
-    }
-  },
-  "更早": {
-    "en-US": "Earlier",
-    "es-ES": "Anteriores",
-    "ar-EG": "سابقًا",
-    "pt-PT": "Anteriormente",
-    "ru-RU": "Ранее",
-    "ja-JP": "以前",
-    "de-DE": "Früher",
-    "fr-FR": "Plus ancien",
-    "ko-KR": "이전",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2233-2239)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2941-2947)"
-    ],
-    "$id": 40158,
-    "$reviewed": {
-      "ar-EG": "fab81601",
-      "de-DE": "05b76eab",
-      "en-US": "13f7aee7",
-      "es-ES": "e859e9dd",
-      "fr-FR": "ea06a6e9",
-      "ja-JP": "2642a9da",
-      "ko-KR": "dc03452e",
-      "pt-PT": "b6648fb7",
-      "ru-RU": "ac4ab460"
-    }
-  },
-  "未分析": {
-    "en-US": "Not Analyzed",
-    "es-ES": "No analizado",
-    "ar-EG": "لم يتم تحليلها",
-    "pt-PT": "Não analisado",
-    "ru-RU": "Не проанализировано",
-    "ja-JP": "未分析",
-    "de-DE": "Nicht analysiert",
-    "fr-FR": "Non analysé",
-    "ko-KR": "분석되지 않음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3015-3022)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4322-4329)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(5051-5058)",
-      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9588-9595)"
-    ],
-    "$id": 40159,
-    "$reviewed": {
-      "ar-EG": "249fc4db",
-      "de-DE": "e4451866",
-      "en-US": "e7031e47",
-      "es-ES": "24a6f26d",
-      "fr-FR": "711d41b5",
-      "ja-JP": "182f47a0",
-      "ko-KR": "d1119f06",
-      "pt-PT": "e09cb262",
-      "ru-RU": "e858feaf"
-    }
-  },
-  "图片": {
-    "en-US": "Picture",
-    "es-ES": "Imagen",
-    "ar-EG": "صورة",
-    "pt-PT": "Foto",
-    "ru-RU": "картина",
-    "ja-JP": "画像",
-    "de-DE": "Bild",
-    "fr-FR": "Image",
-    "ko-KR": "그림",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3430-3436)"],
-    "$id": 40160,
-    "$reviewed": {
-      "ar-EG": "b9419568",
-      "de-DE": "d4248534",
-      "en-US": "61852524",
-      "es-ES": "100f9979",
-      "fr-FR": "50e19fda",
-      "ja-JP": "8ba657d6",
-      "ko-KR": "8a512aa8",
-      "pt-PT": "0f5e4f08",
-      "ru-RU": "4e4cc5c9"
-    }
-  },
-  "视频": {
-    "en-US": "Video",
-    "es-ES": "Video",
-    "ar-EG": "فيديو",
-    "pt-PT": "Vídeo",
-    "ru-RU": "видео",
-    "ja-JP": "ビデオ",
-    "de-DE": "Video",
-    "fr-FR": "Vidéo",
-    "ko-KR": "동영상",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3539-3545)"],
-    "$id": 40161,
-    "$reviewed": {
-      "ar-EG": "17daa024",
-      "de-DE": "bc17c1f0",
-      "en-US": "bc17c1f0",
-      "es-ES": "bc17c1f0",
-      "fr-FR": "304f6ca4",
-      "ja-JP": "6f08bb70",
-      "ko-KR": "6f2757b6",
-      "pt-PT": "03e7e13e",
-      "ru-RU": "be5983f0"
-    }
-  },
-  "音频": {
-    "en-US": "Audio",
-    "es-ES": "Audio",
-    "ar-EG": "صوتي",
-    "pt-PT": "Áudio",
-    "ru-RU": "Аудио",
-    "ja-JP": "オーディオ",
-    "de-DE": "Audio",
-    "fr-FR": "Audio",
-    "ko-KR": "오디오",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3648-3654)"],
-    "$id": 40162,
-    "$reviewed": {
-      "ar-EG": "50987639",
-      "de-DE": "acdac205",
-      "en-US": "acdac205",
-      "es-ES": "acdac205",
-      "fr-FR": "acdac205",
-      "ja-JP": "3518c34d",
-      "ko-KR": "295e3a86",
-      "pt-PT": "54a83df6",
-      "ru-RU": "24321cb5"
-    }
-  },
-  "文档": {
-    "en-US": "Document",
-    "es-ES": "Documentos",
-    "ar-EG": "مستند",
-    "pt-PT": "Documento",
-    "ru-RU": "Документы",
-    "ja-JP": "ドキュメント",
-    "de-DE": "Dokument",
-    "fr-FR": "Document",
-    "ko-KR": "문서",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3763-3769)"],
-    "$id": 40163,
-    "$reviewed": {
-      "ar-EG": "d9381107",
-      "de-DE": "2ccbe166",
-      "en-US": "e214b8a2",
-      "es-ES": "364da6cb",
-      "fr-FR": "e214b8a2",
-      "ja-JP": "427e87e1",
-      "ko-KR": "19e4eb25",
-      "pt-PT": "8ae11c99",
-      "ru-RU": "9b19ad0c"
-    }
-  },
-  "其他文件": {
-    "en-US": "Other file",
-    "es-ES": "Otros ficheros",
-    "ar-EG": "ملفات أخرى",
-    "pt-PT": "Outros ficheiros",
-    "ru-RU": "Другой файл",
-    "ja-JP": "その他のファイル",
-    "de-DE": "Andere Datei",
-    "fr-FR": "Autre fichier",
-    "ko-KR": "기타 파일",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3823-3831)"],
-    "$id": 40164,
-    "$reviewed": {
-      "ar-EG": "28c79092",
-      "de-DE": "b028ce1b",
-      "en-US": "9b96f362",
-      "es-ES": "47e26373",
-      "fr-FR": "77f8cf58",
-      "ja-JP": "3822b5c4",
-      "ko-KR": "9a97ab07",
-      "pt-PT": "de5e0d26",
-      "ru-RU": "b34e0976"
-    }
-  },
-  "分析失败": {
-    "en-US": "Analysis Failed",
-    "es-ES": "El análisis falló",
-    "ar-EG": "فشل التحليل",
-    "pt-PT": "Falha na análise",
-    "ru-RU": "Анализ не выполнен",
-    "ja-JP": "分析に失敗しました",
-    "de-DE": "Die Analyse ist fehlgeschlagen",
-    "fr-FR": "L'analyse a échoué",
-    "ko-KR": "분석 실패",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4591-4599)"],
-    "$id": 40165,
-    "$reviewed": {
-      "ar-EG": "486d9210",
-      "de-DE": "18d7a0b9",
-      "en-US": "ed120bd8",
-      "es-ES": "92ef4a40",
-      "fr-FR": "14b05060",
-      "ja-JP": "ee689c84",
-      "ko-KR": "15b661c9",
-      "pt-PT": "7ff86e83",
-      "ru-RU": "2406e2af"
-    }
-  },
-  "未分类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin clasificar",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Não classificado",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht klassifiziert",
-    "fr-FR": "Non classifié",
-    "ko-KR": "분류되지 않음",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(6698-6705)"],
-    "$id": 40166,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "cd0f2a61",
-      "en-US": "4ef7d73c",
-      "es-ES": "297326f2",
-      "fr-FR": "fc86ba34",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "7083d2cb",
-      "ru-RU": "5aaa8a16"
-    }
-  },
-  "正在聚类分组…": {
-    "en-US": "Clustering into groups…",
-    "es-ES": "Agrupando en clústeres…",
-    "ar-EG": "جارٍ التجميع في مجموعات…",
-    "pt-PT": "A agrupar em conjuntos…",
-    "ru-RU": "Кластеризация по группам…",
-    "ja-JP": "クラスタリング中…",
-    "de-DE": "Wird gruppiert…",
-    "fr-FR": "Regroupement en cours…",
-    "ko-KR": "그룹으로 클러스터링 중…",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9443-9454)"],
-    "$id": 40167,
-    "$reviewed": {
-      "ar-EG": "002844f6",
-      "de-DE": "496b7a34",
-      "en-US": "183b66bf",
-      "es-ES": "d68604c8",
-      "fr-FR": "f603a760",
-      "ja-JP": "63eb8300",
-      "ko-KR": "847cd78b",
-      "pt-PT": "7a4d60e9",
-      "ru-RU": "9b9f090b"
-    }
-  },
-  "未归类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin categoría",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Sem categoria",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht kategorisiert",
-    "fr-FR": "Non classé",
-    "ko-KR": "분류되지 않음",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9659-9666)"],
-    "$id": 40168,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "c86f3b28",
-      "en-US": "4ef7d73c",
-      "es-ES": "0849d01e",
-      "fr-FR": "2ae22fc1",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "de2bff85",
-      "ru-RU": "5aaa8a16"
     }
   },
   "未能确定待整理文件，请重新选择后再试": {
@@ -2989,5 +2635,376 @@
       "pt-PT": "0e49b11d",
       "ru-RU": "50445b7d"
     }
+  },
+  "今天": {
+    "en-US": "Today",
+    "es-ES": "Hoy",
+    "ar-EG": "اليوم",
+    "pt-PT": "Hoje",
+    "ru-RU": "Сегодня",
+    "ja-JP": "今日",
+    "de-DE": "Heute",
+    "fr-FR": "Aujourd'hui",
+    "ko-KR": "오늘",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2074-2080)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2757-2763)"
+    ],
+    "$id": 40155,
+    "$reviewed": {
+      "ar-EG": "b76444a3",
+      "de-DE": "1ab33097",
+      "en-US": "24345a14",
+      "es-ES": "565e9824",
+      "fr-FR": "baca97f6",
+      "ja-JP": "574cd4fb",
+      "ko-KR": "2bdce5e8",
+      "pt-PT": "ba008427",
+      "ru-RU": "5d5d2ea2"
+    }
+  },
+  "本周": {
+    "en-US": "This week",
+    "es-ES": "Esta semana",
+    "ar-EG": "هذا الأسبوع",
+    "pt-PT": "Esta semana",
+    "ru-RU": "На этой неделе",
+    "ja-JP": "今週",
+    "de-DE": "Diese Woche",
+    "fr-FR": "Cette semaine",
+    "ko-KR": "이번 주",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2156-2162)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2848-2854)"
+    ],
+    "$id": 40156,
+    "$reviewed": {
+      "ar-EG": "e97122ce",
+      "de-DE": "3973f6e2",
+      "en-US": "7b72883e",
+      "es-ES": "cc74a23b",
+      "fr-FR": "af7dc0a9",
+      "ja-JP": "6a4d15ef",
+      "ko-KR": "89ea2d72",
+      "pt-PT": "cc74a23b",
+      "ru-RU": "9d2b4022"
+    }
+  },
+  "本月": {
+    "en-US": "This month",
+    "es-ES": "Este mes",
+    "ar-EG": "هذا الشهر",
+    "pt-PT": "Este mês",
+    "ru-RU": "В этом месяце",
+    "ja-JP": "今月",
+    "de-DE": "Dieser Monat",
+    "fr-FR": "Ce mois-ci",
+    "ko-KR": "이번 달",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2240-2246)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2941-2947)"
+    ],
+    "$id": 40157,
+    "$reviewed": {
+      "ar-EG": "b7523863",
+      "de-DE": "6705d423",
+      "en-US": "1b478533",
+      "es-ES": "4032ee61",
+      "fr-FR": "3004283c",
+      "ja-JP": "a5c45c77",
+      "ko-KR": "fa72e1d8",
+      "pt-PT": "58aededb",
+      "ru-RU": "d508092a"
+    }
+  },
+  "更早": {
+    "en-US": "Earlier",
+    "es-ES": "Anteriores",
+    "ar-EG": "سابقًا",
+    "pt-PT": "Anteriormente",
+    "ru-RU": "Ранее",
+    "ja-JP": "以前",
+    "de-DE": "Früher",
+    "fr-FR": "Plus ancien",
+    "ko-KR": "이전",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(2302-2308)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3010-3016)"
+    ],
+    "$id": 40158,
+    "$reviewed": {
+      "ar-EG": "fab81601",
+      "de-DE": "05b76eab",
+      "en-US": "13f7aee7",
+      "es-ES": "e859e9dd",
+      "fr-FR": "ea06a6e9",
+      "ja-JP": "2642a9da",
+      "ko-KR": "dc03452e",
+      "pt-PT": "b6648fb7",
+      "ru-RU": "ac4ab460"
+    }
+  },
+  "未分析": {
+    "en-US": "Not Analyzed",
+    "es-ES": "No analizado",
+    "ar-EG": "لم يتم تحليلها",
+    "pt-PT": "Não analisado",
+    "ru-RU": "Не проанализировано",
+    "ja-JP": "未分析",
+    "de-DE": "Nicht analysiert",
+    "fr-FR": "Non analysé",
+    "ko-KR": "분석되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13566-13573)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3084-3091)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4391-4398)",
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(5120-5127)"
+    ],
+    "$id": 40159,
+    "$reviewed": {
+      "ar-EG": "249fc4db",
+      "de-DE": "e4451866",
+      "en-US": "e7031e47",
+      "es-ES": "24a6f26d",
+      "fr-FR": "711d41b5",
+      "ko-KR": "d1119f06",
+      "pt-PT": "e09cb262",
+      "ru-RU": "e858feaf"
+    }
+  },
+  "图片": {
+    "en-US": "Picture",
+    "es-ES": "Imagen",
+    "ar-EG": "صورة",
+    "pt-PT": "Foto",
+    "ru-RU": "картина",
+    "ja-JP": "画像",
+    "de-DE": "Bild",
+    "fr-FR": "Image",
+    "ko-KR": "그림",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3499-3505)"],
+    "$id": 40160,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "61852524",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ja-JP": "8ba657d6",
+      "ko-KR": "8a512aa8",
+      "pt-PT": "0f5e4f08",
+      "ru-RU": "4e4cc5c9"
+    }
+  },
+  "视频": {
+    "en-US": "Video",
+    "es-ES": "Video",
+    "ar-EG": "فيديو",
+    "pt-PT": "Vídeo",
+    "ru-RU": "видео",
+    "ja-JP": "ビデオ",
+    "de-DE": "Video",
+    "fr-FR": "Vidéo",
+    "ko-KR": "동영상",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3608-3614)"],
+    "$id": 40161,
+    "$reviewed": {
+      "ar-EG": "17daa024",
+      "de-DE": "bc17c1f0",
+      "en-US": "bc17c1f0",
+      "es-ES": "bc17c1f0",
+      "fr-FR": "304f6ca4",
+      "ja-JP": "6f08bb70",
+      "ko-KR": "6f2757b6",
+      "pt-PT": "03e7e13e",
+      "ru-RU": "be5983f0"
+    }
+  },
+  "音频": {
+    "en-US": "Audio",
+    "es-ES": "Audio",
+    "ar-EG": "صوتي",
+    "pt-PT": "Áudio",
+    "ru-RU": "Аудио",
+    "ja-JP": "オーディオ",
+    "de-DE": "Audio",
+    "fr-FR": "Audio",
+    "ko-KR": "오디오",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3717-3723)"],
+    "$id": 40162,
+    "$reviewed": {
+      "ar-EG": "50987639",
+      "de-DE": "acdac205",
+      "en-US": "acdac205",
+      "es-ES": "acdac205",
+      "fr-FR": "acdac205",
+      "ja-JP": "3518c34d",
+      "ko-KR": "295e3a86",
+      "pt-PT": "54a83df6",
+      "ru-RU": "24321cb5"
+    }
+  },
+  "文档": {
+    "en-US": "Document",
+    "es-ES": "Documentos",
+    "ar-EG": "مستند",
+    "pt-PT": "Documento",
+    "ru-RU": "Документы",
+    "ja-JP": "ドキュメント",
+    "de-DE": "Dokument",
+    "fr-FR": "Document",
+    "ko-KR": "문서",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3832-3838)"],
+    "$id": 40163,
+    "$reviewed": {
+      "ar-EG": "d9381107",
+      "de-DE": "2ccbe166",
+      "en-US": "e214b8a2",
+      "es-ES": "364da6cb",
+      "fr-FR": "e214b8a2",
+      "ja-JP": "427e87e1",
+      "ko-KR": "19e4eb25",
+      "pt-PT": "8ae11c99",
+      "ru-RU": "9b19ad0c"
+    }
+  },
+  "其他文件": {
+    "en-US": "Other file",
+    "es-ES": "Otros ficheros",
+    "ar-EG": "ملفات أخرى",
+    "pt-PT": "Outros ficheiros",
+    "ru-RU": "Другой файл",
+    "ja-JP": "その他のファイル",
+    "de-DE": "Andere Datei",
+    "fr-FR": "Autre fichier",
+    "ko-KR": "기타 파일",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(3892-3900)"],
+    "$id": 40164,
+    "$reviewed": {
+      "ar-EG": "28c79092",
+      "de-DE": "b028ce1b",
+      "en-US": "9b96f362",
+      "es-ES": "47e26373",
+      "fr-FR": "77f8cf58",
+      "ja-JP": "3822b5c4",
+      "ko-KR": "9a97ab07",
+      "pt-PT": "de5e0d26",
+      "ru-RU": "b34e0976"
+    }
+  },
+  "分析失败": {
+    "en-US": "Analysis Failed",
+    "es-ES": "El análisis falló",
+    "ar-EG": "فشل التحليل",
+    "pt-PT": "Falha na análise",
+    "ru-RU": "Анализ не выполнен",
+    "ja-JP": "分析に失敗しました",
+    "de-DE": "Die Analyse ist fehlgeschlagen",
+    "fr-FR": "L'analyse a échoué",
+    "ko-KR": "분석 실패",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(4660-4668)"],
+    "$id": 40165,
+    "$reviewed": {
+      "ar-EG": "486d9210",
+      "de-DE": "18d7a0b9",
+      "en-US": "ed120bd8",
+      "es-ES": "92ef4a40",
+      "fr-FR": "14b05060",
+      "ja-JP": "ee689c84",
+      "ko-KR": "15b661c9",
+      "pt-PT": "7ff86e83",
+      "ru-RU": "2406e2af"
+    }
+  },
+  "未分类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin clasificar",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Não classificado",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht klassifiziert",
+    "fr-FR": "Non classifié",
+    "ko-KR": "분류되지 않음",
+    "$files": ["src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(9353-9360)"],
+    "$id": 40166,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "cd0f2a61",
+      "en-US": "4ef7d73c",
+      "es-ES": "297326f2",
+      "fr-FR": "fc86ba34",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "7083d2cb",
+      "ru-RU": "5aaa8a16"
+    }
+  },
+  "正在聚类分组…": {
+    "en-US": "Clustering into groups…",
+    "es-ES": "Agrupando en clústeres…",
+    "ar-EG": "جارٍ التجميع في مجموعات…",
+    "pt-PT": "A agrupar em conjuntos…",
+    "ru-RU": "Кластеризация по группам…",
+    "ja-JP": "クラスタリング中…",
+    "de-DE": "Wird gruppiert…",
+    "fr-FR": "Regroupement en cours…",
+    "ko-KR": "그룹으로 클러스터링 중…",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13421-13432)"
+    ],
+    "$id": 40167,
+    "$reviewed": {
+      "ar-EG": "002844f6",
+      "de-DE": "496b7a34",
+      "en-US": "183b66bf",
+      "es-ES": "d68604c8",
+      "fr-FR": "f603a760",
+      "ja-JP": "63eb8300",
+      "ko-KR": "847cd78b",
+      "pt-PT": "7a4d60e9",
+      "ru-RU": "9b9f090b"
+    }
+  },
+  "未归类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin categoría",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Sem categoria",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht kategorisiert",
+    "fr-FR": "Non classé",
+    "ko-KR": "분류되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(13637-13644)"
+    ],
+    "$id": 40168,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "c86f3b28",
+      "en-US": "4ef7d73c",
+      "es-ES": "0849d01e",
+      "fr-FR": "2ae22fc1",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "de2bff85",
+      "ru-RU": "5aaa8a16"
+    }
+  },
+  "其他主题": {
+    "en-US": "Other topics",
+    "es-ES": "Otros temas",
+    "ar-EG": "مواضيع أخرى",
+    "pt-PT": "Outros tópicos",
+    "ru-RU": "Другие темы",
+    "ja-JP": "その他のトピック",
+    "de-DE": "Andere Themen",
+    "fr-FR": "Autres sujets",
+    "ko-KR": "其他主题",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/utils/file-grouping.ts(15974-15982)"
+    ],
+    "$id": 40555
   }
 }
