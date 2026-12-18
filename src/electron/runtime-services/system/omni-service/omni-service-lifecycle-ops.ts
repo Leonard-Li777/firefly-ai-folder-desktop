@@ -475,7 +475,10 @@ export async function omniLifecycleSyncConfigFromDesktop(host: any): Promise<boo
     const res = await host.omniFetch(`${host.baseUrl}/api/config`, {
       kind: 'call',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Omni-Caller': 'desktop-main'
+      },
       body: payload,
       timeoutMs: 3000,
       internal: true
