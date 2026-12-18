@@ -5,9 +5,18 @@ vi.mock('electron', () => ({
   ipcMain: { handle: vi.fn(), on: vi.fn() }
 }))
 
+vi.mock('electron-conf', () => ({
+  Conf: class {
+    get() {
+      return undefined
+    }
+    set() {}
+  }
+}))
+
 import Database from 'better-sqlite3'
 import { concept } from '@firefly/shared'
-import { GENESIS_V1_SCHEMA } from '../database'
+import { GENESIS_V1_SCHEMA } from '../../database'
 import { batchApplyTags } from '../query-proxy-tag-batch'
 
 function createDb(): Database.Database {
@@ -85,7 +94,9 @@ describe('AC-5: query-proxy-tag-batch 批处理缓存键与复合后缀/unknown 
     expect(res.successCount).toBe(2)
 
     const rels = db
-      .prepare(`SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`)
+      .prepare(
+        `SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`
+      )
       .all()
     expect(rels).toEqual([{ file_fingerprint: 'fp-doc', tag_code: docCode }])
   })
@@ -129,7 +140,9 @@ describe('AC-5: query-proxy-tag-batch 批处理缓存键与复合后缀/unknown 
     })
 
     const rels = db
-      .prepare(`SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`)
+      .prepare(
+        `SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`
+      )
       .all()
     expect(rels).toEqual([
       { file_fingerprint: 'fp-empty', tag_code: docCode },
@@ -182,7 +195,9 @@ describe('AC-5: query-proxy-tag-batch 批处理缓存键与复合后缀/unknown 
     })
 
     const rels = db
-      .prepare(`SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`)
+      .prepare(
+        `SELECT file_fingerprint, tag_code FROM file_tag_relations ORDER BY file_fingerprint`
+      )
       .all()
     expect(rels).toEqual([
       { file_fingerprint: 'fp-nopath-gz', tag_code: tarCode },
