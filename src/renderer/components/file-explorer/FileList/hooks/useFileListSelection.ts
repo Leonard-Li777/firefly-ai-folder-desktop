@@ -8,7 +8,8 @@ import { useDragSelectStore } from '../../../../stores/drag-select-store'
 import {
   computeGridLayout,
   computeListRowHeight,
-  computeSearchListRowHeight
+  computeSearchListRowHeight,
+  type RowLayout
 } from '@pro/perf/file-list-layout-math'
 import { VirtualMasonryLayout, queryMasonryItemsInRect } from '@pro/perf/virtual-masonry-engine'
 import { tryTriggerSplitPreview, useFileListKeyboardNav } from './useFileListKeyboardNav'
@@ -52,6 +53,8 @@ interface UseFileListSelectionProps {
   gridShowFullFileName?: boolean
   /** 归一化路径 → 列表索引映射表，使键盘导航达 O(1) */
   pathToIndexMap?: Map<string, number>
+  /** 当前激活视图的 RowLayout 真源（支持分组头跳过与确定变高偏移查询） */
+  rowLayout?: RowLayout
   /** 虚拟 Masonry 布局引用，供瀑布流拖拽框选执行零 Reflow 区间相交查询 */
   masonryLayoutRef?: React.RefObject<VirtualMasonryLayout | null>
 }
@@ -78,6 +81,7 @@ export const useFileListSelection = ({
   gridCardWidth = 200,
   gridShowFullFileName = false,
   pathToIndexMap,
+  rowLayout,
   masonryLayoutRef
 }: UseFileListSelectionProps) => {
   const lastSelectedIndexRef = useRef<number | null>(null)
@@ -113,7 +117,8 @@ export const useFileListSelection = ({
     onDirectoryChange,
     onFileDoubleClick,
     gridCardWidth,
-    gridShowFullFileName
+    gridShowFullFileName,
+    rowLayout
   })
 
   useEffect(() => {
@@ -131,7 +136,8 @@ export const useFileListSelection = ({
       onDirectoryChange,
       onFileDoubleClick,
       gridCardWidth,
-      gridShowFullFileName
+      gridShowFullFileName,
+      rowLayout
     }
   }, [
     items,
@@ -147,7 +153,8 @@ export const useFileListSelection = ({
     onDirectoryChange,
     onFileDoubleClick,
     gridCardWidth,
-    gridShowFullFileName
+    gridShowFullFileName,
+    rowLayout
   ])
 
   const readCurrentScrollOffset = useCallback(() => {
@@ -195,30 +202,59 @@ export const useFileListSelection = ({
 
       const currentCardWidth = propsRef.current.gridCardWidth || gridCardWidth || 200
       const currentShowFullFileName = propsRef.current.gridShowFullFileName ?? gridShowFullFileName
+      const currentRowLayout = propsRef.current.rowLayout
 
       if (currentViewMode === 'list' || !currentViewMode) {
-        const listRowHeight = computeListRowHeight(currentCardWidth)
-        const startIdx = Math.max(0, Math.floor((y1 - HEADER_HEIGHT) / listRowHeight))
-        const endIdx = Math.min(
-          currentItems.length - 1,
-          Math.floor((y2 - HEADER_HEIGHT) / listRowHeight)
-        )
+        if (currentRowLayout && currentRowLayout.rowCount > 0) {
+          const adjY1 = y1 - HEADER_HEIGHT
+          const adjY2 = y2 - HEADER_HEIGHT
+          if (adjY2 >= 0) {
+            const startRow = currentRowLayout.rowAt(Math.max(0, adjY1))
+            const endRow = currentRowLayout.rowAt(Math.max(0, adjY2))
+            for (let r = startRow; r <= endRow; r++) {
+              const itemIdx = currentRowLayout.rowToItem(r, 0)
+              if (itemIdx < 0) continue
+              const item = currentItems[itemIdx]
+              if (item?.path) newlySelectedPaths.add(item.path)
+            }
+          }
+        } else {
+          const listRowHeight = computeListRowHeight(currentCardWidth)
+          const startIdx = Math.max(0, Math.floor((y1 - HEADER_HEIGHT) / listRowHeight))
+          const endIdx = Math.min(
+            currentItems.length - 1,
+            Math.floor((y2 - HEADER_HEIGHT) / listRowHeight)
+          )
 
-        for (let i = startIdx; i <= endIdx; i++) {
-          const item = currentItems[i]
-          if (item?.path) newlySelectedPaths.add(item.path)
+          for (let i = startIdx; i <= endIdx; i++) {
+            const item = currentItems[i]
+            if (item?.path) newlySelectedPaths.add(item.path)
+          }
         }
       } else if (currentViewMode === 'search-list') {
-        // 搜索列表模式：支持可变高卡片（优先走 VirtualListHandle 的 O(log N) 实测偏移二分，缺省回退基准行高）
+        // 搜索列表模式：支持可变高卡片与吸顶分组（优先走 VirtualListHandle 的 O(log N) 实测偏移二分，缺省回退基准行高）
         const searchRowHeight = computeSearchListRowHeight(currentCardWidth, SEARCH_LIST_ROW_HEIGHT)
         const lookupRow = listRef?.current?.getRowIndexAtOffset
-        const rawStart = lookupRow ? lookupRow(y1) : Math.floor(y1 / searchRowHeight)
-        const rawEnd = lookupRow ? lookupRow(y2) : Math.floor(y2 / searchRowHeight)
-        const startIdx = Math.max(0, rawStart)
-        const endIdx = Math.min(currentItems.length - 1, rawEnd)
+        const rawStart = lookupRow
+          ? lookupRow(y1)
+          : currentRowLayout
+            ? currentRowLayout.rowAt(y1)
+            : Math.floor(y1 / searchRowHeight)
+        const rawEnd = lookupRow
+          ? lookupRow(y2)
+          : currentRowLayout
+            ? currentRowLayout.rowAt(y2)
+            : Math.floor(y2 / searchRowHeight)
+        const maxRowIndex = currentRowLayout
+          ? currentRowLayout.rowCount - 1
+          : currentItems.length - 1
+        const startRow = Math.max(0, rawStart)
+        const endRow = Math.min(maxRowIndex, rawEnd)
 
-        for (let i = startIdx; i <= endIdx; i++) {
-          const item = currentItems[i]
+        for (let r = startRow; r <= endRow; r++) {
+          const itemIdx = currentRowLayout ? currentRowLayout.rowToItem(r, 0) : r
+          if (itemIdx < 0) continue
+          const item = currentItems[itemIdx]
           if (item?.path) newlySelectedPaths.add(item.path)
         }
       } else if (currentViewMode === 'grid') {
@@ -232,30 +268,53 @@ export const useFileListSelection = ({
 
         const adjX1 = Math.max(0, x1 - offsetLeft)
         const adjX2 = Math.max(0, x2 - offsetLeft)
-        const startRow = Math.max(0, Math.floor(y1 / rowHeight))
-        const endRow = Math.min(
-          Math.ceil(currentItems.length / columnCount) - 1,
-          Math.floor(y2 / rowHeight)
-        )
         const startCol = Math.max(0, Math.floor(adjX1 / columnWidth))
         const endCol = Math.min(columnCount - 1, Math.floor(adjX2 / columnWidth))
 
-        for (let r = startRow; r <= endRow; r++) {
-          for (let c = startCol; c <= endCol; c++) {
-            const index = r * columnCount + c
-            const item = currentItems[index]
-            if (!item?.path) continue
+        if (currentRowLayout && currentRowLayout.rowCount > 0) {
+          const startRow = currentRowLayout.rowAt(Math.max(0, y1))
+          const endRow = currentRowLayout.rowAt(Math.max(0, y2))
+          for (let r = startRow; r <= endRow; r++) {
+            if (currentRowLayout.rowKind(r) === 'group-header') continue
+            const itemTop = currentRowLayout.offsetAt(r)
+            const itemBottom = itemTop + currentRowLayout.heightAt(r)
+            if (!(y2 > itemTop && y1 < itemBottom)) continue
+            for (let c = startCol; c <= endCol; c++) {
+              const index = currentRowLayout.rowToItem(r, c)
+              if (index < 0) continue
+              const item = currentItems[index]
+              if (!item?.path) continue
+              const itemLeft = c * columnWidth
+              const itemRight = (c + 1) * columnWidth
+              if (adjX2 > itemLeft && adjX1 < itemRight) {
+                newlySelectedPaths.add(item.path)
+              }
+            }
+          }
+        } else {
+          const startRow = Math.max(0, Math.floor(y1 / rowHeight))
+          const endRow = Math.min(
+            Math.ceil(currentItems.length / columnCount) - 1,
+            Math.floor(y2 / rowHeight)
+          )
 
-            const itemLeft = c * columnWidth
-            const itemRight = (c + 1) * columnWidth
-            const itemTop = r * rowHeight
-            const itemBottom = (r + 1) * rowHeight
+          for (let r = startRow; r <= endRow; r++) {
+            for (let c = startCol; c <= endCol; c++) {
+              const index = r * columnCount + c
+              const item = currentItems[index]
+              if (!item?.path) continue
 
-            const isOverlapping =
-              adjX2 > itemLeft && adjX1 < itemRight && y2 > itemTop && y1 < itemBottom
+              const itemLeft = c * columnWidth
+              const itemRight = (c + 1) * columnWidth
+              const itemTop = r * rowHeight
+              const itemBottom = (r + 1) * rowHeight
 
-            if (isOverlapping) {
-              newlySelectedPaths.add(item.path)
+              const isOverlapping =
+                adjX2 > itemLeft && adjX1 < itemRight && y2 > itemTop && y1 < itemBottom
+
+              if (isOverlapping) {
+                newlySelectedPaths.add(item.path)
+              }
             }
           }
         }
@@ -638,8 +697,9 @@ export const useFileListSelection = ({
 
       const {
         items: currentItems,
-        onFileSelect: currentOnFileSelect,
-        getLatestSelectedFiles: getCurrentSelection
+        getLatestSelectedFiles: getCurrentSelection,
+        rowLayout: currentRowLayout,
+        viewMode: currentViewMode
       } = propsRef.current
       const item = currentItems[index]
       if (!item) return
@@ -650,7 +710,18 @@ export const useFileListSelection = ({
       if (isShift && lastSelectedIndexRef.current !== null) {
         const start = Math.min(lastSelectedIndexRef.current, index)
         const end = Math.max(lastSelectedIndexRef.current, index)
-        const rangeItems = currentItems.slice(start, end + 1)
+        const rangeItems: (FileType | DirectoryItem)[] = []
+        for (let idx = start; idx <= end; idx++) {
+          if (
+            currentRowLayout &&
+            currentViewMode !== 'waterfall' &&
+            currentRowLayout.itemToRow(idx) < 0
+          ) {
+            continue
+          }
+          const candidate = currentItems[idx]
+          if (candidate) rangeItems.push(candidate)
+        }
 
         let finalSelection: (FileType | DirectoryItem)[]
         const currentSelected = getCurrentSelection()

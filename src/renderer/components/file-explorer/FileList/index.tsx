@@ -1,5 +1,5 @@
 import { DEFAULT_COLUMN_WIDTHS, GRID_MIN_COLUMN_WIDTH } from './constants'
-import { FileListProps, VirtualListHandle } from './types'
+import { FileListProps, StickyGroupMode, VirtualListHandle } from './types'
 import { GridCell } from './components/GridCell'
 import { SEARCH_LIST_ROW_HEIGHT } from './components/SearchListCard'
 import { LogCategory, logger } from '@firefly/shared'
@@ -35,8 +35,13 @@ import {
   computeListRowHeight,
   computeSearchListRowHeight,
   computeSearchListWidth,
-  createUniformRowLayout
+  createGroupedRowLayout,
+  createUniformRowLayout,
+  type GroupedRowLayout,
+  type RowLayout
 } from '@pro/perf/file-list-layout-math'
+import { computeGroupVersion, STICKY_GROUP_HEADER_HEIGHT } from './utils/file-grouping'
+import { StickyGroupHeaderRow } from './components/StickyGroupHeaderRow'
 import { FloatingSelectionDock } from '@pro/perf/floating-selection-dock'
 import { FloatingVideoPreviewHost } from '@pro/perf/floating-video-preview'
 import type { VirtualMasonryLayout } from '@pro/perf/virtual-masonry-engine'
@@ -84,7 +89,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     selectionEnabled = true,
     pageId,
     forceShowAllFields = false,
-    gridCardWidth = 200
+    gridCardWidth = 200,
+    groupBy: propGroupBy
   } = props
 
   const [isFirstRenderComplete, setIsFirstRenderComplete] = useState(false)
@@ -144,8 +150,29 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   // 时 selector 少调用一次，会抛 "Rendered fewer hooks than expected"，整棵 FileList 被 ErrorBoundary 重建。
   const storeSortBy = useFileExplorerStore(s => s.sortBy)
   const storeSortOrder = useFileExplorerStore(s => s.sortOrder)
+  const storeGroupBy = useFileExplorerStore(s => s.groupBy)
   const sortBy = propSortBy || storeSortBy
   const sortOrder = propSortOrder || storeSortOrder
+  const activeGroupBy: StickyGroupMode =
+    viewMode === 'waterfall' ? 'none' : (propGroupBy ?? storeGroupBy ?? 'none')
+
+  // Phase 3 吸顶分组折叠态（按目录或分组维度切换自动复位）
+  const [collapsedGroupIds, setCollapsedGroupIds] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    setCollapsedGroupIds(prev => (prev.size === 0 ? prev : new Set()))
+  }, [activeGroupBy, currentPath])
+
+  const handleToggleGroupCollapse = useCallback((groupId: string) => {
+    setCollapsedGroupIds(prev => {
+      const next = new Set(prev)
+      if (next.has(groupId)) {
+        next.delete(groupId)
+      } else {
+        next.add(groupId)
+      }
+      return next
+    })
+  }, [])
 
   // 订阅工作目录信息用于真实目录排障
   const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
@@ -165,6 +192,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
 
   const {
     items,
+    groups,
     searchListItems,
     effectiveItems,
     targetWorkspace,
@@ -182,6 +210,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     disableClientSort,
     sortBy,
     sortOrder,
+    groupBy: activeGroupBy,
     isRealDirectory,
     workspaceDirectoryPath,
     workspaceDirectories,
@@ -256,6 +285,137 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     GRID_MIN_COLUMN_WIDTH
   )
 
+  const isGrouped = activeGroupBy !== 'none' && groups.length > 0
+  const groupVersion = useMemo(
+    () => computeGroupVersion(activeGroupBy, groups, collapsedGroupIds),
+    [activeGroupBy, groups, collapsedGroupIds]
+  )
+  const layoutGroups = useMemo(
+    () =>
+      isGrouped
+        ? groups.map(g => ({
+            id: g.id,
+            itemCount: g.itemCount,
+            collapsed: collapsedGroupIds.has(g.id)
+          }))
+        : [],
+    [isGrouped, groups, collapsedGroupIds]
+  )
+
+  // 纯函数 RowLayout 布局映射真源（供 list / search-list / grid 隔离壳与框选共享）
+  const listRowLayout = useMemo(
+    () =>
+      isGrouped
+        ? createGroupedRowLayout({
+            viewMode: 'list',
+            groups: layoutGroups,
+            containerWidth: containerSize.width,
+            columnCount: 1,
+            columnWidth: totalWidth,
+            rowHeight: listRowHeight,
+            groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+            density: gridCardWidth,
+            groupVersion
+          })
+        : createUniformRowLayout({
+            viewMode: 'list',
+            itemCount: items.length,
+            containerWidth: containerSize.width,
+            columnCount: 1,
+            columnWidth: totalWidth,
+            rowHeight: listRowHeight,
+            density: gridCardWidth
+          }),
+    [
+      isGrouped,
+      layoutGroups,
+      groupVersion,
+      items.length,
+      containerSize.width,
+      totalWidth,
+      listRowHeight,
+      gridCardWidth
+    ]
+  )
+
+  const searchListRowLayout = useMemo(
+    () =>
+      isGrouped
+        ? createGroupedRowLayout({
+            viewMode: 'search-list',
+            groups: layoutGroups,
+            containerWidth: containerSize.width,
+            columnCount: 1,
+            columnWidth: effectiveSearchListWidth || containerSize.width,
+            rowHeight: effectiveSearchListRowHeight,
+            groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+            density: gridCardWidth,
+            groupVersion
+          })
+        : createUniformRowLayout({
+            viewMode: 'search-list',
+            itemCount: searchListItems.length,
+            containerWidth: containerSize.width,
+            columnCount: 1,
+            columnWidth: effectiveSearchListWidth || containerSize.width,
+            rowHeight: effectiveSearchListRowHeight,
+            density: gridCardWidth
+          }),
+    [
+      isGrouped,
+      layoutGroups,
+      groupVersion,
+      searchListItems.length,
+      containerSize.width,
+      effectiveSearchListWidth,
+      effectiveSearchListRowHeight,
+      gridCardWidth
+    ]
+  )
+
+  const gridRowLayout = useMemo(
+    () =>
+      isGrouped
+        ? createGroupedRowLayout({
+            viewMode: 'grid',
+            groups: layoutGroups,
+            containerWidth: containerSize.width,
+            columnCount: gridMetrics.columnCount,
+            columnWidth: gridMetrics.columnWidth,
+            rowHeight: gridMetrics.rowHeight,
+            groupHeaderHeight: STICKY_GROUP_HEADER_HEIGHT,
+            density: gridCardWidth,
+            groupVersion
+          })
+        : createUniformRowLayout({
+            viewMode: 'grid',
+            itemCount: items.length,
+            containerWidth: containerSize.width,
+            columnCount: gridMetrics.columnCount,
+            columnWidth: gridMetrics.columnWidth,
+            rowHeight: gridMetrics.rowHeight,
+            density: gridCardWidth
+          }),
+    [
+      isGrouped,
+      layoutGroups,
+      groupVersion,
+      items.length,
+      containerSize.width,
+      gridMetrics.columnCount,
+      gridMetrics.columnWidth,
+      gridMetrics.rowHeight,
+      gridCardWidth
+    ]
+  )
+
+  const activeRowLayout =
+    viewMode === 'grid'
+      ? gridRowLayout
+      : viewMode === 'search-list'
+        ? searchListRowLayout
+        : listRowLayout
+
   // 桥接拖拽滚动联动：handleScroll 在拖拽激活时同步通知 useFileListSelection 重算选区，无需 scrollOffset state
   const syncDragScrollRef = useRef<(scrollTop: number) => void>(() => {})
   const handleDragScrollBridge = useCallback((scrollTop: number) => {
@@ -280,6 +440,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     viewMode,
     sortBy,
     sortOrder,
+    groupBy: activeGroupBy,
     navigationTrigger,
     activeItemPath: activeItem?.path ?? null,
     pathToIndexMap,
@@ -367,7 +528,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       gridCardWidth,
       gridShowFullFileName,
       pathToIndexMap,
-      masonryLayoutRef
+      masonryLayoutRef,
+      rowLayout: activeRowLayout
     })
 
   syncDragScrollRef.current = syncDragSelectionOnScroll
@@ -567,92 +729,173 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     persistColumnWidths(next)
   }, [persistColumnWidths])
 
-  // 纯函数 RowLayout 布局映射真源（供 list / search-list / grid 隔离壳消费）
-  const listRowLayout = useMemo(
-    () =>
-      createUniformRowLayout({
-        viewMode: 'list',
-        itemCount: items.length,
-        containerWidth: containerSize.width,
-        columnCount: 1,
-        columnWidth: totalWidth,
-        rowHeight: listRowHeight,
-        density: gridCardWidth
-      }),
-    [items.length, containerSize.width, totalWidth, listRowHeight, gridCardWidth]
+  const handleToggleSelectGroup = useCallback(
+    (groupId: string) => {
+      if (selectionEnabled === false) return
+      const group = groups.find(g => g.id === groupId)
+      if (!group || group.items.length === 0) return
+
+      const currentSelected = stableGetSelectedFiles()
+      const currentSet = new Set<string>()
+      for (const f of currentSelected) {
+        const p = typeof f === 'string' ? f : f?.path
+        if (p) currentSet.add(normalizeForCache(p))
+      }
+
+      const groupKeys = new Set<string>()
+      for (const item of group.items) {
+        if (item.path) groupKeys.add(normalizeForCache(item.path))
+      }
+
+      const isAllGroupSelected =
+        groupKeys.size > 0 && Array.from(groupKeys).every(key => currentSet.has(key))
+
+      if (isAllGroupSelected) {
+        const next = currentSelected.filter(f => {
+          const p = typeof f === 'string' ? f : f?.path
+          return !p || !groupKeys.has(normalizeForCache(p))
+        })
+        stableOnFileSelect(next, true)
+      } else {
+        const next: any[] = [...currentSelected]
+        for (const item of group.items) {
+          const key = item.path ? normalizeForCache(item.path) : ''
+          if (key && !currentSet.has(key)) {
+            currentSet.add(key)
+            next.push(item)
+          }
+        }
+        stableOnFileSelect(next, true)
+      }
+    },
+    [selectionEnabled, groups, stableGetSelectedFiles, stableOnFileSelect, normalizeForCache]
   )
 
-  const searchListRowLayout = useMemo(
-    () =>
-      createUniformRowLayout({
-        viewMode: 'search-list',
-        itemCount: searchListItems.length,
-        containerWidth: containerSize.width,
-        columnCount: 1,
-        columnWidth: effectiveSearchListWidth || containerSize.width,
-        rowHeight: effectiveSearchListRowHeight,
-        density: gridCardWidth
-      }),
+  const renderGroupHeaderForLayout = useCallback(
+    (
+      layout: RowLayout,
+      rowIndex: number,
+      style: React.CSSProperties,
+      isStickyPinned?: boolean
+    ) => {
+      if (!('rowToGroupIndex' in layout)) return null
+      const gIdx = (layout as GroupedRowLayout).rowToGroupIndex(rowIndex)
+      const group = gIdx >= 0 ? groups[gIdx] : undefined
+      if (!group) return null
+      const isCollapsed = collapsedGroupIds.has(group.id)
+      const isAllGroupSelected =
+        group.items.length > 0 &&
+        group.items.every(item => item.path && selectedPathsSet.has(normalizeForCache(item.path)))
+      return (
+        <StickyGroupHeaderRow
+          groupId={group.id}
+          label={group.label}
+          itemCount={group.itemCount}
+          isCollapsed={isCollapsed}
+          isStickyPinned={isStickyPinned}
+          isAllGroupSelected={isAllGroupSelected}
+          selectionEnabled={selectionEnabled !== false}
+          style={style}
+          onToggleCollapse={handleToggleGroupCollapse}
+          onToggleSelectGroup={handleToggleSelectGroup}
+        />
+      )
+    },
     [
-      searchListItems.length,
-      containerSize.width,
-      effectiveSearchListWidth,
-      effectiveSearchListRowHeight,
-      gridCardWidth
+      groups,
+      collapsedGroupIds,
+      selectedPathsSet,
+      normalizeForCache,
+      selectionEnabled,
+      handleToggleGroupCollapse,
+      handleToggleSelectGroup
     ]
   )
 
-  const gridRowLayout = useMemo(
+  const renderListGroupHeader = useMemo(
     () =>
-      createUniformRowLayout({
-        viewMode: 'grid',
-        itemCount: items.length,
-        containerWidth: containerSize.width,
-        columnCount: gridMetrics.columnCount,
-        columnWidth: gridMetrics.columnWidth,
-        rowHeight: gridMetrics.rowHeight,
-        density: gridCardWidth
-      }),
-    [
-      items.length,
-      containerSize.width,
-      gridMetrics.columnCount,
-      gridMetrics.columnWidth,
-      gridMetrics.rowHeight,
-      gridCardWidth
-    ]
+      isGrouped
+        ? (rowIndex: number, style: React.CSSProperties, isStickyPinned?: boolean) =>
+            renderGroupHeaderForLayout(listRowLayout, rowIndex, style, isStickyPinned)
+        : undefined,
+    [isGrouped, listRowLayout, renderGroupHeaderForLayout]
+  )
+
+  const renderSearchListGroupHeader = useMemo(
+    () =>
+      isGrouped
+        ? (rowIndex: number, style: React.CSSProperties, isStickyPinned?: boolean) =>
+            renderGroupHeaderForLayout(searchListRowLayout, rowIndex, style, isStickyPinned)
+        : undefined,
+    [isGrouped, searchListRowLayout, renderGroupHeaderForLayout]
+  )
+
+  const renderGridGroupHeader = useMemo(
+    () =>
+      isGrouped
+        ? (rowIndex: number, style: React.CSSProperties, isStickyPinned?: boolean) =>
+            renderGroupHeaderForLayout(gridRowLayout, rowIndex, style, isStickyPinned)
+        : undefined,
+    [isGrouped, gridRowLayout, renderGroupHeaderForLayout]
   )
 
   const getListItemKey = useCallback(
     (rowIndex: number) => {
-      const it = items[rowIndex]
+      if (isGrouped && listRowLayout.rowKind(rowIndex) === 'group-header') {
+        const gIdx =
+          'rowToGroupIndex' in listRowLayout
+            ? (listRowLayout as GroupedRowLayout).rowToGroupIndex(rowIndex)
+            : -1
+        const grp = gIdx >= 0 ? groups[gIdx] : undefined
+        return grp ? `grp:${grp.id}` : `grp:row:${rowIndex}`
+      }
+      const itemIdx = isGrouped ? listRowLayout.rowToItem(rowIndex, 0) : rowIndex
+      const it = itemIdx >= 0 ? items[itemIdx] : undefined
       if (!it) return `idx:${rowIndex}`
       const prefix = 'isDirectory' in it && it.isDirectory ? 'd' : 'f'
       const stableKey = (it as any).virtualRowKey || it.path
       return stableKey ? `${prefix}:${stableKey}` : `idx:${rowIndex}`
     },
-    [items]
+    [isGrouped, listRowLayout, groups, items]
   )
 
   const getSearchListItemKey = useCallback(
     (rowIndex: number) => {
-      const it = searchListItems[rowIndex]
+      if (isGrouped && searchListRowLayout.rowKind(rowIndex) === 'group-header') {
+        const gIdx =
+          'rowToGroupIndex' in searchListRowLayout
+            ? (searchListRowLayout as GroupedRowLayout).rowToGroupIndex(rowIndex)
+            : -1
+        const grp = gIdx >= 0 ? groups[gIdx] : undefined
+        return grp ? `grp:${grp.id}` : `grp:row:${rowIndex}`
+      }
+      const itemIdx = isGrouped ? searchListRowLayout.rowToItem(rowIndex, 0) : rowIndex
+      const it = itemIdx >= 0 ? searchListItems[itemIdx] : undefined
       if (!it) return `idx:${rowIndex}`
       const prefix = 'isDirectory' in it && it.isDirectory ? 'd' : 'f'
       const stableKey = (it as any).virtualRowKey || it.path
       return stableKey ? `${prefix}:${stableKey}` : `idx:${rowIndex}`
     },
-    [searchListItems]
+    [isGrouped, searchListRowLayout, groups, searchListItems]
   )
 
   const getGridRowKey = useCallback(
     (rowIndex: number) => {
       const cols = Math.max(1, gridMetrics.columnCount)
-      const firstItem = items[rowIndex * cols]
+      if (isGrouped && gridRowLayout.rowKind(rowIndex) === 'group-header') {
+        const gIdx =
+          'rowToGroupIndex' in gridRowLayout
+            ? (gridRowLayout as GroupedRowLayout).rowToGroupIndex(rowIndex)
+            : -1
+        const grp = gIdx >= 0 ? groups[gIdx] : undefined
+        return grp ? `g:${cols}:grp:${grp.id}` : `g:${cols}:grp:row:${rowIndex}`
+      }
+      const firstIdx = isGrouped ? gridRowLayout.rowToItem(rowIndex, 0) : rowIndex * cols
+      const firstItem = firstIdx >= 0 ? items[firstIdx] : undefined
       const stableKey = (firstItem as any)?.virtualRowKey || firstItem?.path
       return stableKey ? `g:${cols}:${stableKey}` : `g:${cols}:row:${rowIndex}`
     },
-    [items, gridMetrics.columnCount]
+    [isGrouped, gridRowLayout, groups, items, gridMetrics.columnCount]
   )
 
   const gridReanchorConfig = useMemo(
@@ -787,10 +1030,18 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
             <TanStackVirtualList
               viewMode="search-list"
               rowLayout={searchListRowLayout}
-              rowCount={searchListItems.length}
+              rowCount={searchListRowLayout.rowCount}
+              itemCount={searchListItems.length}
               measureKey={searchListRowLayout.layoutVersion}
               rowData={searchListData}
               rowComponent={VirtualRowRenderer}
+              stickyGroupHeaderRows={
+                isGrouped && 'groupHeaderRows' in searchListRowLayout
+                  ? (searchListRowLayout as GroupedRowLayout).groupHeaderRows
+                  : undefined
+              }
+              stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+              renderGroupHeader={renderSearchListGroupHeader}
               containerWidth={effectiveSearchListWidth || containerSize.width}
               getItemKey={getSearchListItemKey}
               initialRect={{
@@ -946,6 +1197,13 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
               measureKey={gridRowLayout.layoutVersion}
               gridData={gridData}
               cellComponent={GridCell}
+              stickyGroupHeaderRows={
+                isGrouped && 'groupHeaderRows' in gridRowLayout
+                  ? (gridRowLayout as GroupedRowLayout).groupHeaderRows
+                  : undefined
+              }
+              stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+              renderGroupHeader={renderGridGroupHeader}
               getRowKey={getGridRowKey}
               containerWidth={gridWidth}
               initialRect={{
@@ -1047,10 +1305,18 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           <TanStackVirtualList
             viewMode="list"
             rowLayout={listRowLayout}
-            rowCount={items.length}
+            rowCount={listRowLayout.rowCount}
+            itemCount={items.length}
             measureKey={listRowLayout.layoutVersion}
             rowData={itemData}
             rowComponent={VirtualRowRenderer}
+            stickyGroupHeaderRows={
+              isGrouped && 'groupHeaderRows' in listRowLayout
+                ? (listRowLayout as GroupedRowLayout).groupHeaderRows
+                : undefined
+            }
+            stickyGroupHeaderHeight={STICKY_GROUP_HEADER_HEIGHT}
+            renderGroupHeader={renderListGroupHeader}
             contentWidth={totalWidth}
             containerWidth={containerSize.width}
             getItemKey={getListItemKey}

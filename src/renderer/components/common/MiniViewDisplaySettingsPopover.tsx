@@ -5,8 +5,9 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { t } from '@app/languages'
 import { createPortal } from 'react-dom'
 import { useSettingsStore, useConfigValue } from '../../stores/settings-store'
+import { useFileExplorerStore } from '../../stores/app-store'
 import { Check, Sparkles, FileText } from 'lucide-react'
-import type { FileListViewMode } from '../file-explorer/FileList/types'
+import type { FileListViewMode, StickyGroupMode } from '../file-explorer/FileList/types'
 
 /** 可展示的视图模式：含搜索临时态 search-list（弹窗内仍只提供 4 种常驻模式） */
 type ViewMode = FileListViewMode
@@ -46,6 +47,8 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
       const swapFileNameDisplay = useConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY') ?? false
       const gridShowFullFileName = useConfigValue<boolean>('GRID_SHOW_FULL_FILE_NAME') ?? false
       const showMissingFiles = useConfigValue<boolean>('SHOW_MISSING_FILES') ?? true
+      const groupBy = useFileExplorerStore(s => s.groupBy)
+      const setGroupBy = useFileExplorerStore(s => s.setGroupBy)
 
       // 计算 Popover 定位
       const updatePosition = useCallback(() => {
@@ -495,6 +498,49 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                     })}
                   </div>
                 </div>
+
+                {/* 3.5 列表吸顶分组 (Phase 3 Sticky Groups，瀑布流不适用) */}
+                {viewMode !== 'waterfall' && (
+                  <div className="space-y-1.5 pt-1 border-t border-border/50">
+                    <div className="flex items-center justify-between gap-1 px-0.5">
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider i18n-wrap-text">
+                        {t('列表分组')}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/70 i18n-wrap-text">
+                        {t('吸顶折叠')}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { value: 'none', label: t('不分组') },
+                          { value: 'date', label: t('修改时间') },
+                          { value: 'file-type', label: t('文件类型') },
+                          { value: 'analysis-status', label: t('分析状态') },
+                          { value: 'ai-topic', label: t('AI 主题') }
+                        ] as Array<{ value: StickyGroupMode; label: string }>
+                      ).map(opt => {
+                        const isSelected = groupBy === opt.value
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            data-testid={`group-mode-option-${opt.value}`}
+                            onClick={() => setGroupBy(opt.value)}
+                            className={cn(
+                              'px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-all',
+                              isSelected
+                                ? 'border-primary/60 bg-primary/10 text-primary font-semibold'
+                                : 'border-border/60 bg-background/50 hover:bg-accent/40 text-muted-foreground'
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* 4. 开关设置项 */}
                 <div className="space-y-1.5 pt-1 border-t border-border/50">

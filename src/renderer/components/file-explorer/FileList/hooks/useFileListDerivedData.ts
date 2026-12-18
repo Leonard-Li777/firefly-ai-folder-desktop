@@ -3,7 +3,14 @@ import { DirectoryItem, WorkspaceDirectory } from '@firefly/types'
 import { t } from '@app/languages'
 import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { GRID_MIN_COLUMN_WIDTH } from '../constants'
-import { FileListProps, FileListViewMode, FileType, ListItemData } from '../types'
+import {
+  FileListProps,
+  FileListViewMode,
+  FileType,
+  ListItemData,
+  StickyGroupMode
+} from '../types'
+import { FileGroupDescriptor, groupFileListItems } from '../utils/file-grouping'
 import { formatDate, isImageFile } from '../utils'
 import { formatFileSize, getFileIcon } from '../../FileItem'
 import { PageId } from '../../../../constants/page-ids'
@@ -35,6 +42,7 @@ export interface UseFileListDerivedDataParams {
   disableClientSort: boolean
   sortBy?: FileListProps['sortBy']
   sortOrder?: FileListProps['sortOrder']
+  groupBy?: StickyGroupMode
   isRealDirectory: boolean
   workspaceDirectoryPath?: string
   workspaceDirectories: WorkspaceDirectory[]
@@ -55,6 +63,7 @@ export interface UseFileListDerivedDataParams {
 
 export interface UseFileListDerivedDataResult {
   items: (DirectoryItem | FileType)[]
+  groups: FileGroupDescriptor<DirectoryItem | FileType>[]
   searchListItems: (DirectoryItem | FileType)[]
   effectiveItems: (DirectoryItem | FileType)[]
   targetWorkspace: WorkspaceDirectory | null
@@ -80,6 +89,7 @@ export function useFileListDerivedData({
   disableClientSort,
   sortBy,
   sortOrder,
+  groupBy,
   isRealDirectory,
   workspaceDirectoryPath,
   workspaceDirectories,
@@ -97,7 +107,7 @@ export function useFileListDerivedData({
   stripTrailingSlash,
   isSubPath
 }: UseFileListDerivedDataParams): UseFileListDerivedDataResult {
-  const items: (DirectoryItem | FileType)[] = useMemo(() => {
+  const sortedItems: (DirectoryItem | FileType)[] = useMemo(() => {
     const validFiles = Array.isArray(files) ? files : []
     const validDirs = Array.isArray(directories) ? directories : []
     const dirs = isRealDirectory
@@ -206,6 +216,19 @@ export function useFileListDerivedData({
 
     return decorated.map(d => d.item)
   }, [directories, files, currentPath, disableClientSort, sortBy, sortOrder, isRealDirectory])
+
+  // 分组聚合（保持组内相对排序不变，waterfall 视图强制不分组）
+  const { groupedItems: items, groups } = useMemo(() => {
+    const effectiveMode: StickyGroupMode =
+      !groupBy || groupBy === 'none' || viewMode === 'waterfall' ? 'none' : groupBy
+    if (effectiveMode === 'none') {
+      return {
+        groupedItems: sortedItems,
+        groups: [] as FileGroupDescriptor<DirectoryItem | FileType>[]
+      }
+    }
+    return groupFileListItems(sortedItems, effectiveMode)
+  }, [sortedItems, groupBy, viewMode])
 
   // 搜索列表模式下 1:1 对齐物理文件，无需展平多行，卡片第三行以横向画廊呈现多切片
   const searchListItems: (DirectoryItem | FileType)[] = items
@@ -348,6 +371,7 @@ export function useFileListDerivedData({
 
   return {
     items,
+    groups,
     searchListItems,
     effectiveItems,
     targetWorkspace,

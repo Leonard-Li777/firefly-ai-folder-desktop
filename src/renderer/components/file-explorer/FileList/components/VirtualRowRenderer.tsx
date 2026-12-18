@@ -537,6 +537,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
 
 interface RowRendererProps {
   index: number
+  virtualRowIndex?: number
   style: React.CSSProperties
   data: any
   measureRef?: (node: Element | null) => void
@@ -544,6 +545,7 @@ interface RowRendererProps {
 
 const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRendererProps) => {
   if (prevProps.index !== nextProps.index) return false
+  if (prevProps.virtualRowIndex !== nextProps.virtualRowIndex) return false
   if (prevProps.measureRef !== nextProps.measureRef) return false
 
   const prevStyle = prevProps.style || {}
@@ -672,7 +674,7 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
 }
 
 export const VirtualRowRenderer = React.memo(
-  ({ index, style, data, measureRef }: RowRendererProps) => {
+  ({ index, virtualRowIndex, style, data, measureRef }: RowRendererProps) => {
     const {
       items,
       selectedFiles,
@@ -729,7 +731,7 @@ export const VirtualRowRenderer = React.memo(
     return (
       <div
         ref={measureRef}
-        data-index={measureRef ? index : undefined}
+        data-index={measureRef ? (virtualRowIndex ?? index) : undefined}
         style={{
           ...restStyle,
           top: restStyle.top ?? 0,

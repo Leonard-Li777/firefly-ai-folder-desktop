@@ -6,8 +6,8 @@ export type FileListViewMode = 'list' | 'grid' | 'waterfall' | 'search-list'
 
 export type VirtualListAlign = 'auto' | 'start' | 'center' | 'end'
 
-/** Phase 3 吸顶分组模式预留 */
-export type StickyGroupMode = 'none' | 'date' | 'file-type'
+/** Phase 3 吸顶分组模式 */
+export type StickyGroupMode = 'none' | 'date' | 'file-type' | 'analysis-status' | 'ai-topic'
 
 /**
  * FileList 统一命令式虚拟列表句柄契约（面向业务文件索引 itemIndex）
@@ -112,6 +112,8 @@ export interface FileListProps {
   pageId?: PageId
   forceShowAllFields?: boolean
   gridCardWidth?: number
+  /** 显式指定分组模式（缺省订阅 useFileExplorerStore.groupBy） */
+  groupBy?: StickyGroupMode
 }
 
 export interface ListItemData {

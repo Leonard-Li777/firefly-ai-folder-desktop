@@ -47,6 +47,29 @@ export interface UniformRowLayoutOptions {
   groupVersion?: string | number
 }
 
+export interface GroupedRowLayoutGroup {
+  id: string
+  itemCount: number
+  collapsed?: boolean
+}
+
+export interface GroupedRowLayoutOptions {
+  viewMode: string
+  groups: GroupedRowLayoutGroup[]
+  containerWidth: number
+  rowHeight: number
+  groupHeaderHeight: number
+  columnCount?: number
+  columnWidth?: number
+  density?: string | number
+  groupVersion?: string | number
+}
+
+export interface GroupedRowLayout extends RowLayout {
+  readonly groupHeaderRows: readonly number[]
+  rowToGroupIndex(rowIndex: number): number
+}
+
 export function createUniformRowLayout(options: UniformRowLayoutOptions): RowLayout {
   const safeItemCount = Number.isFinite(options.itemCount)
     ? Math.max(0, Math.floor(options.itemCount))
@@ -101,6 +124,160 @@ export function createUniformRowLayout(options: UniformRowLayoutOptions): RowLay
       }
       const idx = rowIndex * safeColumnCount + columnIndex
       return idx < safeItemCount ? idx : -1
+    }
+  }
+}
+
+export function createGroupedRowLayout(options: GroupedRowLayoutOptions): GroupedRowLayout {
+  const safeColumnCount = Number.isFinite(options.columnCount)
+    ? Math.max(1, Math.floor(options.columnCount as number))
+    : 1
+  const safeRowHeight = Number.isFinite(options.rowHeight)
+    ? Math.max(1, Math.round(options.rowHeight))
+    : 1
+  const safeHeaderHeight = Number.isFinite(options.groupHeaderHeight)
+    ? Math.max(1, Math.round(options.groupHeaderHeight))
+    : 36
+  const safeContainerWidth = Number.isFinite(options.containerWidth)
+    ? Math.round(options.containerWidth)
+    : 0
+  const safeColumnWidth = Number.isFinite(options.columnWidth)
+    ? Math.round(options.columnWidth as number)
+    : 0
+
+  const rowKinds: RowKind[] = []
+  const rowHeights: number[] = []
+  const rowOffsets: number[] = [0]
+  const rowGroupIndex: number[] = []
+  const rowItemStart: number[] = []
+  const rowItemCount: number[] = []
+  const groupHeaderRows: number[] = []
+  const itemToRowArr: number[] = []
+  const itemToColArr: number[] = []
+  const groupSigParts: string[] = []
+
+  let runningOffset = 0
+  let globalItemCursor = 0
+
+  for (let gIdx = 0; gIdx < options.groups.length; gIdx++) {
+    const group = options.groups[gIdx]
+    const count = Number.isFinite(group.itemCount) ? Math.max(0, Math.floor(group.itemCount)) : 0
+    if (count === 0) continue
+    const collapsed = Boolean(group.collapsed)
+    groupSigParts.push(`${group.id}:${count}:${collapsed ? 1 : 0}`)
+
+    const headerRowIndex = rowKinds.length
+    groupHeaderRows.push(headerRowIndex)
+    rowKinds.push('group-header')
+    rowHeights.push(safeHeaderHeight)
+    runningOffset += safeHeaderHeight
+    rowOffsets.push(runningOffset)
+    rowGroupIndex.push(gIdx)
+    rowItemStart.push(-1)
+    rowItemCount.push(0)
+
+    if (collapsed) {
+      for (let i = 0; i < count; i++) {
+        itemToRowArr.push(-1)
+        itemToColArr.push(-1)
+      }
+      globalItemCursor += count
+      continue
+    }
+
+    const groupDataRows = Math.ceil(count / safeColumnCount)
+    for (let r = 0; r < groupDataRows; r++) {
+      const virtualRowIdx = rowKinds.length
+      const startInGroup = r * safeColumnCount
+      const inRowCount = Math.min(safeColumnCount, count - startInGroup)
+      rowKinds.push('items')
+      rowHeights.push(safeRowHeight)
+      runningOffset += safeRowHeight
+      rowOffsets.push(runningOffset)
+      rowGroupIndex.push(gIdx)
+      rowItemStart.push(globalItemCursor + startInGroup)
+      rowItemCount.push(inRowCount)
+
+      for (let c = 0; c < inRowCount; c++) {
+        itemToRowArr.push(virtualRowIdx)
+        itemToColArr.push(c)
+      }
+    }
+    globalItemCursor += count
+  }
+
+  const rowCount = rowKinds.length
+  const totalItemCount = itemToRowArr.length
+  const layoutVersion = [
+    options.viewMode,
+    safeContainerWidth,
+    safeColumnCount,
+    safeColumnWidth,
+    safeRowHeight,
+    safeHeaderHeight,
+    options.density ?? 'default',
+    options.groupVersion ?? 0,
+    groupSigParts.join(',')
+  ].join(':')
+
+  return {
+    rowCount,
+    layoutVersion,
+    groupHeaderRows,
+    rowKind: (rowIndex: number) => {
+      if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= rowCount) return 'items'
+      return rowKinds[rowIndex]
+    },
+    heightAt: (rowIndex: number) => {
+      if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= rowCount) return safeRowHeight
+      return rowHeights[rowIndex]
+    },
+    offsetAt: (rowIndex: number) => {
+      if (rowCount === 0) return 0
+      const clamped = Number.isFinite(rowIndex)
+        ? Math.max(0, Math.min(rowCount, Math.floor(rowIndex)))
+        : 0
+      return rowOffsets[clamped]
+    },
+    rowAt: (offset: number) => {
+      if (rowCount === 0) return -1
+      if (!Number.isFinite(offset) || offset <= 0) return 0
+      if (offset >= runningOffset) return rowCount - 1
+      let lo = 0
+      let hi = rowCount - 1
+      while (lo <= hi) {
+        const mid = (lo + hi) >>> 1
+        const start = rowOffsets[mid]
+        const end = rowOffsets[mid + 1]
+        if (offset < start) {
+          hi = mid - 1
+        } else if (offset >= end) {
+          lo = mid + 1
+        } else {
+          return mid
+        }
+      }
+      return Math.max(0, Math.min(rowCount - 1, lo))
+    },
+    itemToRow: (itemIndex: number) => {
+      if (!Number.isInteger(itemIndex) || itemIndex < 0 || itemIndex >= totalItemCount) return -1
+      return itemToRowArr[itemIndex]
+    },
+    itemToColumn: (itemIndex: number) => {
+      if (!Number.isInteger(itemIndex) || itemIndex < 0 || itemIndex >= totalItemCount) return -1
+      return itemToColArr[itemIndex]
+    },
+    rowToItem: (rowIndex: number, columnIndex = 0) => {
+      if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= rowCount) return -1
+      if (rowKinds[rowIndex] !== 'items') return -1
+      if (!Number.isInteger(columnIndex) || columnIndex < 0 || columnIndex >= rowItemCount[rowIndex]) {
+        return -1
+      }
+      return rowItemStart[rowIndex] + columnIndex
+    },
+    rowToGroupIndex: (rowIndex: number) => {
+      if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= rowCount) return -1
+      return rowGroupIndex[rowIndex]
     }
   }
 }
