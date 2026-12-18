@@ -366,6 +366,7 @@ export interface DevRegionSimulationConfig {
   peerDataStatus?: PeerDataStatus
   peerProbeDelayMs?: number
   probeSequence?: DevRegionProbeSimStep[]
+  userDataDir?: string
 }
 
 /**
@@ -409,6 +410,9 @@ export function getDevRegionSimulationConfig(): DevRegionSimulationConfig | null
     }
     if (typeof parsed.peerProbeDelayMs === 'number' && parsed.peerProbeDelayMs >= 0) {
       cfg.peerProbeDelayMs = Math.min(parsed.peerProbeDelayMs, 10000)
+    }
+    if (typeof parsed.userDataDir === 'string' && parsed.userDataDir.trim()) {
+      cfg.userDataDir = parsed.userDataDir.trim()
     }
     if (Array.isArray(parsed.probeSequence) && parsed.probeSequence.length > 0) {
       cfg.probeSequence = parsed.probeSequence
@@ -1358,6 +1362,7 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
   let userDataDir: string
   const customUserDataArg = process.argv.find(arg => arg.startsWith('--user-data-dir='))
   const customUserDataPath = customUserDataArg ? customUserDataArg.split('=')[1]?.trim() : ''
+  const simUserDataPath = !isPackaged ? getDevRegionSimulationConfig()?.userDataDir : undefined
   const allowCustomUserData =
     (process.env.FF_E2E_MODE === '1' ||
       (!isPackaged && process.env.IS_INTEGRATION_TEST === 'true')) &&
@@ -1365,6 +1370,8 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
 
   if (allowCustomUserData) {
     userDataDir = path.resolve(customUserDataPath)
+  } else if (simUserDataPath) {
+    userDataDir = path.resolve(simUserDataPath)
   } else {
     userDataDir = path.join(appDataDir, appName)
   }
