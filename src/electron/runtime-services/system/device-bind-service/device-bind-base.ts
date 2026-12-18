@@ -114,6 +114,29 @@ export abstract class DeviceBindServiceBase {
     } catch {
       // ignore in isolated unit tests
     }
+    if (nextState === 'PRESENT') {
+      try {
+        const machineId = SystemIdentityService.getInstance().getMachineId()
+        if (machineId) {
+          const { UserTierService } = await import('../../user-tier/user-tier-service')
+          void UserTierService.getInstance()
+            .syncLocalCacheAndNotify(machineId)
+            .catch(err => {
+              logger.warn(
+                LogCategory.SYSTEM,
+                '[DeviceBindService] 凭据就绪后主动同步云端用户权益失败:',
+                err
+              )
+            })
+        }
+      } catch (err) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[DeviceBindService] 凭据就绪后触发云端用户权益同步异常（已继续）:',
+          err
+        )
+      }
+    }
   }
 
   protected getClient(): SupabaseClient {

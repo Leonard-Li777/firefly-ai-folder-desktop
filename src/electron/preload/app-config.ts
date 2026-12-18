@@ -211,7 +211,7 @@ export const appConfigApi = {
     return () => ipcRenderer.removeListener('app:fs-access-denied', handler)
   },
 
-  getStartupFlags: (): Promise<{ forceConfigStage: boolean }> =>
+  getStartupFlags: (): Promise<{ forceConfigStage: boolean; skipPluginGate?: boolean }> =>
     ipcRenderer.invoke('startup/get-flags'),
 
   initializeAppPhase: (): Promise<void> => ipcRenderer.invoke('startup/initialize-phase'),

@@ -15154,6 +15154,7 @@ export default {
   '40545': 'Titelleiste',
   '40548': 'Annahme',
   '40549': 'Annahmeformular',
+  '40555': 'Andere Themen',
   '40886': 'Nur Liste',
   '40887': 'Liste + Vorschau',
   '40888': 'Liste + Attribute',

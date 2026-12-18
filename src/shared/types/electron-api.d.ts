@@ -300,6 +300,7 @@ interface AIServiceModelChangeResult {
 // 启动标志接口
 interface StartupFlags {
   forceConfigStage: boolean
+  skipPluginGate?: boolean
 }
 
 // 文件系统读取结果接口
@@ -1221,7 +1222,13 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
           user?: {
             id: string
             ref_code?: string
@@ -1246,7 +1253,13 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
           user?: {
             id: string
             ref_code?: string

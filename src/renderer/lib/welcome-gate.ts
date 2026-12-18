@@ -32,7 +32,9 @@ export type WelcomeGateDecision =
 /**
  * 判断模块记录是否为已安装且可用的基础 AI 引擎
  */
-export function isInstalledBaseEngineModule(mod: WelcomeGateModuleLike | null | undefined): boolean {
+export function isInstalledBaseEngineModule(
+  mod: WelcomeGateModuleLike | null | undefined
+): boolean {
   if (!mod) return false
   const isBaseSlot =
     mod.capability_slot === 'base_embedding' ||
@@ -57,8 +59,16 @@ export function resolveWelcomeGateState(params: {
   installedModules?: WelcomeGateModuleLike[] | null
   ignoreFirstRunFlag?: boolean
   forceConfigStage?: boolean
+  /** 仅开发环境区域仿真传入：语言确认后跳过插件装配门禁，直达主界面/登录流程 */
+  skipPluginGate?: boolean
 }): WelcomeGateDecision {
-  const { config, installedModules, ignoreFirstRunFlag = false, forceConfigStage = false } = params
+  const {
+    config,
+    installedModules,
+    ignoreFirstRunFlag = false,
+    forceConfigStage = false,
+    skipPluginGate = false
+  } = params
   const languageConfirmed = config.languageConfirmed ?? false
   const isFirstRun = config.isFirstRun ?? true
 
@@ -76,6 +86,10 @@ export function resolveWelcomeGateState(params: {
       step: 1,
       reason: 'language_unconfirmed'
     }
+  }
+
+  if (skipPluginGate) {
+    return { completed: true }
   }
 
   const hasInstalledBaseEngine = Array.isArray(installedModules)
