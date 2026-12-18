@@ -1162,12 +1162,15 @@ export function createAvEnhanceIpcRuntime(
     try {
       const wsParam = toWorkspaceNumericOrText(workspaceId)
       const stmt = db.prepare(
-        'SELECT path FROM workspace_files WHERE workspace_id = ? AND file_fingerprint = ? LIMIT 1'
+        'SELECT path FROM workspace_files WHERE workspace_id = ? AND file_fingerprint = ?'
       )
       return items.filter(item => {
-        const row = stmt.get(wsParam, item.fileFingerprint) as { path?: string } | undefined
-        if (!row?.path) return false
-        return isPathEqual(row.path, trimmedPrefix) || isSubPath(trimmedPrefix, row.path)
+        const rows = stmt.all(wsParam, item.fileFingerprint) as Array<{ path?: string }>
+        return rows.some(
+          row =>
+            Boolean(row?.path) &&
+            (isPathEqual(row.path!, trimmedPrefix) || isSubPath(trimmedPrefix, row.path!))
+        )
       })
     } catch {
       return items

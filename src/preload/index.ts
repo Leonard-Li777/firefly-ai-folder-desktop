@@ -185,6 +185,12 @@ export interface IAvEnhanceConfigEvent {
   config: ResolvedWeMMConfig
 }
 
+export interface IAvEnhanceDisplayItem extends AvEnhanceItem {
+  smartName?: string | null
+  fileName?: string | null
+  filePath?: string | null
+}
+
 export interface IAvEnhanceBridge {
   getResolvedConfig: (
     workspaceId: string
@@ -192,7 +198,7 @@ export interface IAvEnhanceBridge {
   listPendingVideos: (
     workspaceId: string,
     filter?: IAvEnhanceListFilter
-  ) => Promise<{ ok: true; items: AvEnhanceItem[] } | IAvEnhanceErrorEnvelope>
+  ) => Promise<{ ok: true; items: IAvEnhanceDisplayItem[] } | IAvEnhanceErrorEnvelope>
   start: (
     workspaceId: string,
     filter?: IAvEnhanceListFilter
