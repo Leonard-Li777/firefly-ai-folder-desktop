@@ -15,7 +15,10 @@ import {
 } from '../../../lib/lottie-player'
 import { formatPreviewFileSize } from './layout-utils'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
-import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  captureCanvasThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface LottiePreviewSectionProps {
   filePath: string
@@ -74,7 +77,9 @@ export const LottiePreviewSection: React.FC<LottiePreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[LottiePreview] 解析 .lottie 失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 Lottie 动画文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 Lottie 动画文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) setLoading(false)
       }

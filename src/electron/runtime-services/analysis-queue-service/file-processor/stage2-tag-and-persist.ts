@@ -27,6 +27,12 @@ import { shouldPersistStage2TagsBeforePhaseReturn } from './stage2-tag-persisten
 import { preResolveAndReconcileTags } from './pre-resolve-candidates'
 import { getFallbackLyrics } from './fallback-lyrics'
 import { getPersistedAnalysisStatsFromDB } from './db-analysis-state'
+import {
+  isRendererThumbnailCapable,
+  isThumbnailVisualAnalysisCapable
+} from '../../filesystem/renderer-thumbnail-extensions'
+import { computeVisualCapabilityFingerprint } from '../../system/workspace-analysis-context'
+import { hasStage2ThumbnailVisualOutput } from './stage2-thumbnail-visual-enrichment'
 import { getMimeType } from '@firefly/core-engine'
 import {
   type CpuPhaseOutcome,
@@ -293,6 +299,23 @@ export async function runStage2TagAndPersist(
       }
       const hadOcrText = Boolean((anydocResult as any)?.ocrText)
       const hadAsrText = Boolean((anydocResult as any)?.audioTranscript)
+      const hasThumbVisualOutput = hasStage2ThumbnailVisualOutput({
+        filePath,
+        isImage,
+        isVideo,
+        hasThumbnail: Boolean(thumbnailRelativePath),
+        anydocResult
+      })
+      const isSimpleTerminalMode = analysisMode !== 'full' && analysisMode !== 'quick_name'
+      const shouldRecordSimpleVisualEmpty =
+        isSimpleTerminalMode &&
+        !isImage &&
+        !isVideo &&
+        isThumbnailVisualAnalysisCapable(filePath) &&
+        Boolean(thumbnailRelativePath) &&
+        !hasThumbVisualOutput &&
+        !signal?.aborted &&
+        !(anydocResult as any)?.degraded
       ;(cpuStatsWithBenchmark as any).analysisMode = effectiveParams.analysisMode
       ;(cpuStatsWithBenchmark as any).appliedCapabilities = buildAppliedCapabilities({
         ocrModelSize: effectiveParams.ocrModelSize,
@@ -303,7 +326,8 @@ export async function runStage2TagAndPersist(
         isVideo,
         videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
         nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
-        hasThumbnail: Boolean(thumbnailRelativePath)
+        hasThumbnail: Boolean(thumbnailRelativePath),
+        hasRendererThumbnailVisualOutput: hasThumbVisualOutput
       })
       ;(cpuStatsWithBenchmark as any).attempted_empty = {
         fileFingerprint,
@@ -312,7 +336,13 @@ export async function runStage2TagAndPersist(
           ? effectiveParams.videoAsrDurationSec
           : effectiveParams.audioAnalysisDurationSec,
         ocrEmpty: effectiveParams.enableImageOcr && !hadOcrText,
-        asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrText
+        asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrText,
+        ...(shouldRecordSimpleVisualEmpty
+          ? {
+              visualEmpty: true,
+              visualEmptyFp: computeVisualCapabilityFingerprint(workspaceCtx.effectiveConfig)
+            }
+          : {})
       }
       cpuStatsToPush = cpuStatsWithBenchmark
 
@@ -359,6 +389,38 @@ export async function runStage2TagAndPersist(
             analysisStats: cpuStatsWithBenchmark,
             thumbnailPath: thumbnailRelativePath || undefined
           })
+          // 后端 Sharp/Omni 无法出图的 3D/CAD/设计/字体格式（如 .step/.igs/.blend/.ttf 等）：
+          // 阶段 2 落库后若仍无缩略图，立即投递到单并发隐藏窗口渲染补图队列（重新分析时强制清除历史失败黑名单），
+          // 避免受 IdleBackfill 冷却阻塞导致「重新分析后一直无缩图」。
+          if (
+            !thumbnailRelativePath &&
+            !process.env.VITEST &&
+            isRendererThumbnailCapable(filePath)
+          ) {
+            void import('../../filesystem/renderer-thumbnail-backfill-service')
+              .then(({ rendererThumbnailBackfillService }) => {
+                rendererThumbnailBackfillService.enqueue(
+                  [
+                    {
+                      filePath,
+                      fileFingerprint,
+                      workspaceId: currentWorkspaceId,
+                      workspaceFileId: wsFileRow.id,
+                      origin: item.forceReanalyze ? 'manual' : 'auto',
+                      missingReasons: ['missing_thumbnail']
+                    }
+                  ],
+                  { forceRetry: Boolean(item.forceReanalyze) }
+                )
+              })
+              .catch(err => {
+                logger.warn(
+                  LogCategory.ANALYSIS_QUEUE,
+                  `[分析队列] 投递后台渲染补图失败 (${item.name}):`,
+                  err?.message || err
+                )
+              })
+          }
         } catch (err) {
           if (err instanceof StaleWriteError) {
             handleStaleWriteError(err, item, (id, status, progress, errorMsg) =>
@@ -516,6 +578,21 @@ export async function runStage2TagAndPersist(
     analysisStatsWithBenchmark.analysis_stage = cpuCompletionStage
     const hadOcrTextSimple = Boolean((anydocResult as any)?.ocrText)
     const hadAsrTextSimple = Boolean((anydocResult as any)?.audioTranscript)
+    const hasThumbVisualOutputSimple = hasStage2ThumbnailVisualOutput({
+      filePath,
+      isImage,
+      isVideo,
+      hasThumbnail: Boolean(thumbnailRelativePath),
+      anydocResult
+    })
+    const shouldRecordSimpleVisualEmptySerial =
+      !isImage &&
+      !isVideo &&
+      isThumbnailVisualAnalysisCapable(filePath) &&
+      Boolean(thumbnailRelativePath) &&
+      !hasThumbVisualOutputSimple &&
+      !signal?.aborted &&
+      !(anydocResult as any)?.degraded
     ;(analysisStatsWithBenchmark as any).analysisMode = effectiveParams.analysisMode
     ;(analysisStatsWithBenchmark as any).appliedCapabilities = buildAppliedCapabilities({
       ocrModelSize: effectiveParams.ocrModelSize,
@@ -526,7 +603,8 @@ export async function runStage2TagAndPersist(
       isVideo,
       videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
       nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
-      hasThumbnail: Boolean(thumbnailRelativePath)
+      hasThumbnail: Boolean(thumbnailRelativePath),
+      hasRendererThumbnailVisualOutput: hasThumbVisualOutputSimple
     })
     ;(analysisStatsWithBenchmark as any).attempted_empty = {
       fileFingerprint,
@@ -535,13 +613,45 @@ export async function runStage2TagAndPersist(
         ? effectiveParams.videoAsrDurationSec
         : effectiveParams.audioAnalysisDurationSec,
       ocrEmpty: effectiveParams.enableImageOcr && !hadOcrTextSimple,
-      asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrTextSimple
+      asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrTextSimple,
+      ...(shouldRecordSimpleVisualEmptySerial
+        ? {
+            visualEmpty: true,
+            visualEmptyFp: computeVisualCapabilityFingerprint(workspaceCtx.effectiveConfig)
+          }
+        : {})
     }
     try {
       await databaseService.updateFileAnalysisResult(workspaceFile.id, {
         analysisStats: analysisStatsWithBenchmark,
         syncStatus: 4
       })
+      if (!thumbnailRelativePath && !process.env.VITEST && isRendererThumbnailCapable(filePath)) {
+        const wsIdNum = Number(workspaceFile.id)
+        void import('../../filesystem/renderer-thumbnail-backfill-service')
+          .then(({ rendererThumbnailBackfillService }) => {
+            rendererThumbnailBackfillService.enqueue(
+              [
+                {
+                  filePath,
+                  fileFingerprint,
+                  workspaceId: currentWorkspaceId,
+                  workspaceFileId: Number.isFinite(wsIdNum) ? wsIdNum : undefined,
+                  origin: item.forceReanalyze ? 'manual' : 'auto',
+                  missingReasons: ['missing_thumbnail']
+                }
+              ],
+              { forceRetry: Boolean(item.forceReanalyze) }
+            )
+          })
+          .catch(err => {
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[分析队列] 投递后台渲染补图失败 (${item.name}):`,
+              err?.message || err
+            )
+          })
+      }
     } catch (err) {
       if (err instanceof StaleWriteError) {
         handleStaleWriteError(err, item, (id, status, progress, errorMsg) =>

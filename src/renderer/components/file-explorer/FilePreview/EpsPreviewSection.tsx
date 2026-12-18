@@ -12,7 +12,10 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import { parseEpsBuffer, type EpsParseResult } from '../../../lib/eps-parser'
 import { formatPreviewFileSize } from './layout-utils'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
-import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  captureCanvasThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface EpsPreviewSectionProps {
   filePath: string
@@ -59,7 +62,9 @@ export const EpsPreviewSection: React.FC<EpsPreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[EpsPreview] 解析 .eps 文件失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 EPS 文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 EPS 文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) {
           setLoading(false)

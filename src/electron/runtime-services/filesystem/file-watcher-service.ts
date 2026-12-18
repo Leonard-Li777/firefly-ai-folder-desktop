@@ -487,12 +487,29 @@ class FileWatcherService {
         logger.debug(LogCategory.FILE_WATCHER, `批量写入数据库完成`)
       }
 
-      // 处理删除（仅处理当前目录下已不存在的文件）
+      // 处理删除（仅处理当前目录下物理磁盘上确实已不存在的文件；
+      // 被白名单/忽略规则过滤掉、未进入 diskFileMap 但磁盘仍存在的文件，以及权限/占用等非 ENOENT I/O 错误，
+      // 绝不能误标为 status=0「原文件丢失」）
       for (const [pathInDb, dbFile] of dbFileMap.entries()) {
         if (isSubPath(dirPath, pathInDb)) {
           if (!diskFileMap.has(pathInDb)) {
-            await this.handleFileDeleted(workspace.id, dirPath, pathInDb, true)
-            deleted++
+            let confirmedMissing = false
+            try {
+              await fs.promises.access(pathInDb)
+            } catch (accessErr: any) {
+              if (accessErr?.code === 'ENOENT' || accessErr?.code === 'ENOTDIR') {
+                confirmedMissing = true
+              } else {
+                logger.warn(
+                  LogCategory.FILE_WATCHER,
+                  `[FileWatcher] 跳过非 ENOENT 删除判定 (${accessErr?.code || 'UNKNOWN'}): ${pathInDb}`
+                )
+              }
+            }
+            if (confirmedMissing) {
+              await this.handleFileDeleted(workspace.id, dirPath, pathInDb, true)
+              deleted++
+            }
           }
         }
       }

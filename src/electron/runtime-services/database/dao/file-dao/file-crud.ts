@@ -1210,6 +1210,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
               `
             UPDATE workspace_files SET 
               file_fingerprint = ?,
+              status = 1,
               is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
               last_analyzed_at = ?,
               thumbnail_path = COALESCE(?, thumbnail_path),

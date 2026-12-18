@@ -15,6 +15,10 @@ import {
 } from '../../../lib/blend-parser'
 import { formatPreviewFileSize } from './layout-utils'
 import { BlendViewport3D } from './BlendViewport3D'
+import {
+  captureCanvasThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface BlendPreviewSectionProps {
   filePath: string
@@ -80,7 +84,9 @@ export const BlendPreviewSection: React.FC<BlendPreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[BlendPreview] 解析 .blend 文件失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 Blender 文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 Blender 文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) {
           setLoading(false)
@@ -104,7 +110,8 @@ export const BlendPreviewSection: React.FC<BlendPreviewSectionProps> = ({
     if (!ctx) return
     const imageData = new ImageData(new Uint8ClampedArray(thumb.rgba), thumb.width, thumb.height)
     ctx.putImageData(imageData, 0, 0)
-  }, [result])
+    void captureCanvasThumbnail(filePath, canvas)
+  }, [result, filePath])
 
   const nonZeroBlocks = useMemo(() => {
     if (!result) return []
@@ -161,7 +168,7 @@ export const BlendPreviewSection: React.FC<BlendPreviewSectionProps> = ({
       {/* 3D 交互视口 / 缩略图 / 无缩略图卡片 */}
       <div className="w-full max-w-2xl rounded-2xl border border-border/60 bg-muted/30 overflow-hidden">
         {result.scene3d ? (
-          <BlendViewport3D scene={result.scene3d} />
+          <BlendViewport3D scene={result.scene3d} filePath={filePath} />
         ) : result.thumbnail ? (
           <div className="relative flex flex-col items-center justify-center p-6 bg-muted/40">
             <canvas

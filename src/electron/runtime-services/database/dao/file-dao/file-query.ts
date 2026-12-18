@@ -765,8 +765,9 @@ export class FileQueryMixin extends FilePinyinFtsSyncMixin {
           `
           UPDATE workspace_files
           SET is_analyzed = 1,
+              status = 1,
               last_analyzed_at = COALESCE(last_analyzed_at, ?)
-          WHERE workspace_id = ? AND path = ? AND (is_analyzed IS NULL OR is_analyzed = 0)
+          WHERE workspace_id = ? AND path = ? AND (is_analyzed IS NULL OR is_analyzed = 0 OR status = 0)
         `
         )
         .run(new Date().toISOString(), workspaceId, filePath)

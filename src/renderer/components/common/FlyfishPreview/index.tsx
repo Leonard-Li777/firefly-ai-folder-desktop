@@ -18,6 +18,8 @@ import { parseIfcModel, type IfcParseResult } from '../../../lib/ifc-parser'
 import { IfcThreeViewport } from './IfcThreeViewport'
 import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
+import { markThumbnailSnapshotStatus } from '../../../lib/renderer-thumbnail-capture'
+import { captureFontThumbnail, isFontThumbnailExtension } from '../../../lib/font-thumbnail-capture'
 import './styles.css'
 
 // 定义非常见/专业格式的动态按需 import 映射表（Vite 会自动代码分割为独立异步 Chunk）
@@ -368,7 +370,9 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         logger.error(LogCategory.RENDERER, '准备预览数据或动态加载渲染器失败:', e)
         if (isMounted) {
           setIsLoading(false)
-          setError(t('无法加载文件预览，请检查文件权限或格式。'))
+          const msg = t('无法加载文件预览，请检查文件权限或格式。')
+          setError(msg)
+          markThumbnailSnapshotStatus('error', msg)
         }
       }
     })()
@@ -378,52 +382,80 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     }
   }, [filePath, fileName, extension])
 
+  const filePathRef = useRef(filePath)
+  const fileNameRef = useRef(fileName)
+  filePathRef.current = filePath
+  fileNameRef.current = fileName
+
   // 2. 事件处理
-  const handleEvent = useCallback((event: { type: string; payload?: unknown }) => {
-    const { type } = event
-    logger.debug(LogCategory.RENDERER, `[FlyfishPreview] ⏱️ 接收到渲染器事件: ${type}`)
-    if (type === 'load-complete') {
-      setIsLoading(false)
-      logger.info(
-        LogCategory.RENDERER,
-        `[FlyfishPreview] ⏱️ 渲染总耗时 (自开始加载起): ${(performance.now() - timeRef.current).toFixed(2)}ms`
-      )
-    } else if (type === 'error') {
-      const payload = event.payload as { message?: string } | undefined
-      const ext = currentExtRef.current
-      // 纯曲线/线框 IGES 文件无 B-Rep 三角网格，occt-import-js 报错时自动降级到 3D 线框视口
-      if ((ext === 'igs' || ext === 'iges') && fileBufferRef.current) {
-        try {
-          const text = new TextDecoder('latin1').decode(fileBufferRef.current)
-          const parsed = parseIgesCurves(text)
-          if (parsed.polylines.length > 0) {
-            logger.info(
-              LogCategory.RENDERER,
-              `[FlyfishPreview] IGES 无实体网格，已切换至内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
-            )
-            setIsLoading(false)
-            setIgesFallback(parsed)
-            return
-          }
-        } catch (fallbackErr) {
-          logger.warn(LogCategory.RENDERER, '[FlyfishPreview] IGES 线框降级解析失败:', fallbackErr)
+  const handleEvent = useCallback(
+    (event: { type: string; payload?: unknown }) => {
+      const { type } = event
+      logger.debug(LogCategory.RENDERER, `[FlyfishPreview] ⏱️ 接收到渲染器事件: ${type}`)
+      if (type === 'load-complete') {
+        setIsLoading(false)
+        const extNow = currentExtRef.current
+        if (isFontThumbnailExtension(extNow)) {
+          void captureFontThumbnail(filePathRef.current, fileNameRef.current, extNow)
+            .then(ok => {
+              if (!ok) {
+                markThumbnailSnapshotStatus('ready')
+              }
+            })
+            .catch(() => {
+              markThumbnailSnapshotStatus('ready')
+            })
+        } else {
+          markThumbnailSnapshotStatus('ready')
         }
-      }
-      // GLB/glTF 若 Flyfish 渲染器报错（如 Draco 扩展），降级至内置 Three.js + DRACOLoader 视口
-      if ((ext === 'glb' || ext === 'gltf') && fileBufferRef.current) {
         logger.info(
           LogCategory.RENDERER,
-          `[FlyfishPreview] ${ext.toUpperCase()} 默认渲染失败，切换至内置 Three.js DRACOLoader 视口`
+          `[FlyfishPreview] ⏱️ 渲染总耗时 (自开始加载起): ${(performance.now() - timeRef.current).toFixed(2)}ms`
         )
+      } else if (type === 'error') {
+        const payload = event.payload as { message?: string } | undefined
+        const ext = currentExtRef.current
+        // 纯曲线/线框 IGES 文件无 B-Rep 三角网格，occt-import-js 报错时自动降级到 3D 线框视口
+        if ((ext === 'igs' || ext === 'iges') && fileBufferRef.current) {
+          try {
+            const text = new TextDecoder('latin1').decode(fileBufferRef.current)
+            const parsed = parseIgesCurves(text)
+            if (parsed.polylines.length > 0) {
+              logger.info(
+                LogCategory.RENDERER,
+                `[FlyfishPreview] IGES 无实体网格，已切换至内置 3D 线框渲染 (${parsed.polylines.length} 条曲线)`
+              )
+              setIsLoading(false)
+              setIgesFallback(parsed)
+              return
+            }
+          } catch (fallbackErr) {
+            logger.warn(
+              LogCategory.RENDERER,
+              '[FlyfishPreview] IGES 线框降级解析失败:',
+              fallbackErr
+            )
+          }
+        }
+        // GLB/glTF 若 Flyfish 渲染器报错（如 Draco 扩展），降级至内置 Three.js + DRACOLoader 视口
+        if ((ext === 'glb' || ext === 'gltf') && fileBufferRef.current) {
+          logger.info(
+            LogCategory.RENDERER,
+            `[FlyfishPreview] ${ext.toUpperCase()} 默认渲染失败，切换至内置 Three.js DRACOLoader 视口`
+          )
+          setIsLoading(false)
+          setGlbDracoFallback({ buffer: fileBufferRef.current, ext })
+          return
+        }
+        logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
         setIsLoading(false)
-        setGlbDracoFallback({ buffer: fileBufferRef.current, ext })
-        return
+        const errMsg = payload?.message || t('无法加载预览，请检查文件格式或重试。')
+        setError(errMsg)
+        markThumbnailSnapshotStatus('error', errMsg)
       }
-      logger.error(LogCategory.RENDERER, 'FileViewer preview failed:', event)
-      setIsLoading(false)
-      setError(payload?.message || t('无法加载预览，请检查文件格式或重试。'))
-    }
-  }, [])
+    },
+    [filePath, fileName]
+  )
 
   // 3. memoize options 避免每次渲染创建新对象引用
   //    FileViewer 内部通过 useMemo 依赖 options 引用判断是否需要 update
@@ -489,7 +521,12 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   if (igesFallback) {
     return (
       <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
-        <IgesWireframeViewport data={igesFallback} fileName={fileName} theme={theme} />
+        <IgesWireframeViewport
+          data={igesFallback}
+          fileName={fileName}
+          filePath={filePath}
+          theme={theme}
+        />
       </div>
     )
   }

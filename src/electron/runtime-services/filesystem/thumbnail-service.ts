@@ -596,6 +596,25 @@ export class ThumbnailService {
   }
 
   /**
+   * 供 Stage 2 分析流水线直接调用：对轻量纯矢量/结构化设计资产（.atlas / .idml）
+   * 走 Sharp SVG 栅格化极速出图，无需退化到隐藏 BrowserWindow 截帧。
+   */
+  public async generateVectorAssetThumbnail(
+    filePath: string,
+    outputPath: string,
+    size?: number
+  ): Promise<boolean> {
+    const lowerExt = path.extname(filePath).toLowerCase()
+    if (lowerExt === '.atlas') {
+      return this.generateAtlasThumbnailWithSharp(filePath, outputPath, size)
+    }
+    if (lowerExt === '.idml') {
+      return this.generateIdmlThumbnailWithSharp(filePath, outputPath, size)
+    }
+    return false
+  }
+
+  /**
    * 生成缩略图(主入口)
    */
   async generateThumbnail(options: ThumbnailGenerationOptions): Promise<ThumbnailResult> {

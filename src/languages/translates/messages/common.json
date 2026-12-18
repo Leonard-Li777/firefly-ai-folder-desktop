@@ -843,7 +843,9 @@
       "src/renderer/components/common/EnergyTransparencyBadge.tsx(10652-10658)",
       "src/renderer/components/common/FooterConfigTicker.tsx(5476-5482)",
       "src/renderer/components/common/FooterNoticeBanner.tsx(4824-4830)",
-      "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)"
+      "src/renderer/components/common/FooterNoticeBanner.tsx(4848-4854)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(7119-7125)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(7152-7158)"
     ],
     "$id": 39465,
     "$reviewed": {
@@ -2427,7 +2429,7 @@
     "ko-KR": "{modelInfo} AI 분석 진행 중...",
     "$files": [
       "src/renderer/components/common/Footer.tsx(26600-26627)",
-      "src/renderer/components/common/Footer.tsx(45138-45165)"
+      "src/renderer/components/common/Footer.tsx(45066-45093)"
     ],
     "$id": 3905,
     "$reviewed": {
@@ -3052,7 +3054,7 @@
     "de-DE": "Die generative Engine ist nicht installiert: Erst nach der Installation erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Le moteur génératif n'est pas installé : ce n'est qu'après l'installation que vous pourrez obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets.",
     "ko-KR": "생성 엔진이 설치되어 있지 않습니다. 설치 후에만 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(41881-41934)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41881-41921)"],
     "$id": 39741
   },
   "立即安装": {
@@ -3065,7 +3067,7 @@
     "de-DE": "Jetzt installieren",
     "fr-FR": "Installer maintenant",
     "ko-KR": "지금 설치",
-    "$files": ["src/renderer/components/common/Footer.tsx(41971-41979)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41947-41955)"],
     "$id": 35098,
     "$reviewed": {
       "ar-EG": "64541088",
@@ -3089,7 +3091,7 @@
     "de-DE": "Erst nach der Installation der generativen Engine erhalten Sie natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen.",
     "fr-FR": "Ce n'est qu'après avoir installé le moteur génératif que vous pourrez obtenir des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets.",
     "ko-KR": "생성 엔진을 설치한 후에만 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(42005-42041)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(41981-42017)"],
     "$id": 39742
   },
   "收起提示，24 小时内不再提醒当前状态": {
@@ -3103,9 +3105,9 @@
     "fr-FR": "Masquez le rappel et ne vous rappelez plus l'état actuel dans les 24 heures",
     "ko-KR": "알림을 숨기고 더 이상 24시간 이내에 현재 상태를 알려주지 않습니다.",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(42184-42207)",
-      "src/renderer/components/common/Footer.tsx(42896-42919)",
-      "src/renderer/components/common/Footer.tsx(43591-43614)"
+      "src/renderer/components/common/Footer.tsx(42160-42183)",
+      "src/renderer/components/common/Footer.tsx(42824-42847)",
+      "src/renderer/components/common/Footer.tsx(43519-43542)"
     ],
     "$id": 38058,
     "$reviewed": {
@@ -3130,7 +3132,7 @@
     "de-DE": "Die generative Engine muss konfiguriert werden: Nach der Konfiguration können natürlichere und vollständigere intelligente Dateinamen, Text- und Bildbeschreibungen erhalten werden",
     "fr-FR": "Le moteur génératif doit être configuré : après la configuration, des noms de fichiers intelligents, des descriptions de texte et d'image plus naturels et plus complets peuvent être obtenus",
     "ko-KR": "생성 엔진을 구성해야 합니다. 구성 후에는 보다 자연스럽고 완전한 지능형 파일 이름, 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(42567-42620)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42543-42583)"],
     "$id": 39743
   },
   "立即启用": {
@@ -3144,8 +3146,8 @@
     "fr-FR": "Activer maintenant",
     "ko-KR": "지금 활성화",
     "$files": [
-      "src/renderer/components/common/Footer.tsx(42657-42665)",
-      "src/renderer/components/common/Footer.tsx(43379-43387)"
+      "src/renderer/components/common/Footer.tsx(42609-42617)",
+      "src/renderer/components/common/Footer.tsx(43307-43315)"
     ],
     "$id": 33515,
     "$reviewed": {
@@ -3170,7 +3172,7 @@
     "de-DE": "Optionale Verbesserungen: Nach der Konfiguration können natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen erhalten werden",
     "fr-FR": "Améliorations facultatives : après la configuration, des noms de fichiers intelligents et des descriptions de texte et d'image plus naturels et plus complets peuvent être obtenus",
     "ko-KR": "선택적 개선 사항: 구성 후 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(42691-42742)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(42643-42681)"],
     "$id": 39744
   },
   "生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更自然且完整的智能文件名和文本、图片描述": {
@@ -3183,7 +3185,7 @@
     "de-DE": "Die generative Engine ist nicht gestartet: Die eingebaute Basis-Engine wird derzeit verwendet. Aktivieren Sie die generative Engine, um natürlichere und vollständigere intelligente Dateinamen, Text- und Bildbeschreibungen zu erhalten.",
     "fr-FR": "Le moteur génératif n'est pas démarré : le moteur de base intégré est actuellement utilisé. Activez le moteur génératif pour obtenir des noms de fichiers, des descriptions de texte et d’images plus naturels et plus complets.",
     "ko-KR": "생성 엔진이 시작되지 않았습니다. 현재 내장된 기본 엔진이 사용됩니다. 생성 엔진을 활성화하면 보다 자연스럽고 완전한 지능형 파일 이름, 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43274-43342)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43202-43270)"],
     "$id": 39745
   },
   "可选项：启用后才能获得更自然且完整的智能文件名和文本、图片描述": {
@@ -3196,7 +3198,7 @@
     "de-DE": "Optional: Aktivieren Sie diese Option, um natürlichere und vollständigere intelligente Dateinamen sowie Text- und Bildbeschreibungen zu erhalten",
     "fr-FR": "Facultatif : Activez l'obtention de noms de fichiers intelligents et de descriptions de texte et d'images plus naturels et plus complets.",
     "ko-KR": "선택 사항: 보다 자연스럽고 완전한 지능형 파일 이름과 텍스트 및 이미지 설명을 얻을 수 있습니다.",
-    "$files": ["src/renderer/components/common/Footer.tsx(43413-43448)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(43341-43376)"],
     "$id": 39746
   },
   "检索式引擎": {
@@ -3209,7 +3211,7 @@
     "de-DE": "Suchmaschine",
     "fr-FR": "Moteur de recherche",
     "ko-KR": "검색 엔진",
-    "$files": ["src/renderer/components/common/Footer.tsx(45184-45193)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(45112-45121)"],
     "$id": 33659,
     "$reviewed": {
       "ar-EG": "65efafeb",
@@ -3233,7 +3235,7 @@
     "de-DE": "[Suchmaschine] Bereit für den Omni-Service",
     "fr-FR": "[Moteur de recherche] Prêt pour le service Omni",
     "ko-KR": "[검색엔진] 옴니 서비스 준비 완료",
-    "$files": ["src/renderer/components/common/Footer.tsx(45373-45394)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(45301-45322)"],
     "$id": 28307,
     "$reviewed": {
       "ar-EG": "34d8e561",
@@ -3257,7 +3259,7 @@
     "de-DE": "[Suchmaschine] Der Omni-Dienst wird nicht ausgeführt",
     "fr-FR": "[Moteur de recherche] Le service Omni ne fonctionne pas",
     "ko-KR": "[검색엔진] 옴니 서비스가 실행되지 않습니다",
-    "$files": ["src/renderer/components/common/Footer.tsx(45548-45570)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(45476-45498)"],
     "$id": 28308,
     "$reviewed": {
       "ar-EG": "c4b8bc91",
@@ -3281,7 +3283,7 @@
     "de-DE": "Über Firefly",
     "fr-FR": "À propos de Firefly",
     "ko-KR": "‘잉허’에 대하여",
-    "$files": ["src/renderer/components/common/Footer.tsx(53176-53184)"],
+    "$files": ["src/renderer/components/common/Footer.tsx(53104-53112)"],
     "$id": 39747,
     "$reviewed": {
       "ar-EG": "34e7c7df",
@@ -3865,7 +3867,7 @@
     "de-DE": "Plugin wird installiert {percent}%",
     "fr-FR": "Installation du plugin {percent}%",
     "ko-KR": "플러그인 설치 중 {percent}%",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(2825-2846)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(3273-3294)"],
     "$id": 37350,
     "$reviewed": {
       "ar-EG": "8067014b",
@@ -3889,7 +3891,7 @@
     "de-DE": "Installiere {count} Plugins {percent}%",
     "fr-FR": "Installation de {count} plugins {percent} %",
     "ko-KR": "{count}개 플러그인 설치 중 {percent}%",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(2883-2914)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(3331-3362)"],
     "$id": 37351,
     "$reviewed": {
       "ar-EG": "c32a20db",
@@ -3913,7 +3915,7 @@
     "de-DE": "Das optionale Plug-in wird im Hintergrund installiert. Klicken Sie hier, um das Plug-in-Center zu öffnen und den Fortschritt anzuzeigen.",
     "fr-FR": "Le plug-in optionnel est installé en arrière-plan. Cliquez pour ouvrir le centre de plug-ins pour voir la progression.",
     "ko-KR": "선택적 플러그인이 백그라운드에서 설치되고 있습니다. 진행 상황을 보려면 클릭하여 플러그인 센터를 엽니다.",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(3534-3561)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(3982-4009)"],
     "$id": 37352,
     "$reviewed": {
       "ar-EG": "e24ec4c4",
@@ -3937,7 +3939,7 @@
     "de-DE": "Es gibt optionale Plug-Ins, die nicht installiert wurden. Klicken Sie hier, um das Plug-in-Center zu öffnen, und versuchen Sie es erneut.",
     "fr-FR": "Certains plug-ins facultatifs n'ont pas été installés. Cliquez pour ouvrir le centre de plug-ins et réessayez.",
     "ko-KR": "설치되지 않은 선택적 플러그인이 있습니다. 클릭하여 플러그인 센터를 열고 다시 시도하세요.",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(4480-4505)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(4928-4953)"],
     "$id": 37353,
     "$reviewed": {
       "ar-EG": "66e133c4",
@@ -3961,7 +3963,7 @@
     "de-DE": "Plug-in-Installation nicht abgeschlossen",
     "fr-FR": "L'installation du plug-in n'est pas terminée",
     "ko-KR": "플러그인 설치가 완료되지 않았습니다.",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(4611-4622)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(5059-5070)"],
     "$id": 37354,
     "$reviewed": {
       "ar-EG": "bca51804",
@@ -3986,8 +3988,8 @@
     "fr-FR": "Masquer le rappel",
     "ko-KR": "알림 숨기기",
     "$files": [
-      "src/renderer/components/common/FooterPluginInstallStatus.tsx(4924-4932)",
-      "src/renderer/components/common/FooterPluginInstallStatus.tsx(4959-4967)"
+      "src/renderer/components/common/FooterPluginInstallStatus.tsx(5372-5380)",
+      "src/renderer/components/common/FooterPluginInstallStatus.tsx(5407-5415)"
     ],
     "$id": 37355,
     "$reviewed": {
@@ -4012,7 +4014,7 @@
     "de-DE": "Das optionale Plug-in wurde installiert. Klicken Sie hier, um das Plug-in-Center anzuzeigen",
     "fr-FR": "Le plug-in optionnel a été installé, cliquez pour afficher le centre des plug-ins",
     "ko-KR": "옵션 플러그인이 설치되었습니다. 플러그인 센터를 보려면 클릭하세요.",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(5584-5606)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(6032-6054)"],
     "$id": 37356,
     "$reviewed": {
       "ar-EG": "4d643969",
@@ -4036,7 +4038,7 @@
     "de-DE": "Plug-in ist installiert",
     "fr-FR": "Le plug-in est installé",
     "ko-KR": "플러그인이 설치되었습니다",
-    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(5703-5714)"],
+    "$files": ["src/renderer/components/common/FooterPluginInstallStatus.tsx(6151-6162)"],
     "$id": 37357,
     "$reviewed": {
       "ar-EG": "81bf8cc0",
@@ -4414,28 +4416,30 @@
       "ru-RU": "3a7a3cd2"
     }
   },
-  "正在后台下载新版本 v{version}": {
-    "en-US": "Downloading new version v{version} in the background",
-    "es-ES": "Descargando la nueva versión v{version} en segundo plano",
-    "ar-EG": "جارٍ تنزيل الإصدار الجديد v{version} في الخلفية",
-    "pt-PT": "A transferir a nova versão v{version} em segundo plano",
-    "ru-RU": "Загрузка новой версии v{version} в фоновом режиме",
-    "ja-JP": "新しいバージョン v{version} をバックグラウンドでダウンロード中",
-    "de-DE": "Neue Version v{version} wird im Hintergrund heruntergeladen",
-    "fr-FR": "Téléchargement de la nouvelle version v{version} en arrière-plan",
-    "ko-KR": "백그라운드에서 새 버전 v{version} 다운로드 중",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2649-2673)"],
-    "$id": 35045,
+  "新版本已就绪": {
+    "en-US": "New version is ready",
+    "es-ES": "La nueva versión está lista",
+    "ar-EG": "الإصدار الجديد جاهز",
+    "pt-PT": "Nova versão disponível",
+    "ru-RU": "Новая версия готова",
+    "ja-JP": "新しいバージョンが完成しました",
+    "de-DE": "Neue Version bereit",
+    "fr-FR": "Nouvelle version prête",
+    "ko-KR": "새 버전이 준비되었습니다",
+    "$files": [
+      "src/renderer/components/common/FooterUpdateStatus.tsx(6030-6040)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(6837-6847)"
+    ],
+    "$id": 40014,
     "$reviewed": {
-      "ar-EG": "fe69e08a",
-      "de-DE": "3f7d2b9d",
-      "en-US": "77ce8d59",
-      "es-ES": "a9c9de58",
-      "fr-FR": "794eee44",
-      "ja-JP": "ef60d2f3",
-      "ko-KR": "7d23fbd8",
-      "pt-PT": "ca8d6026",
-      "ru-RU": "d7651d10"
+      "ar-EG": "bba784b9",
+      "de-DE": "46d0779a",
+      "en-US": "ba5df973",
+      "es-ES": "78f000c1",
+      "fr-FR": "df0bf016",
+      "ko-KR": "6e489d98",
+      "pt-PT": "7862eb56",
+      "ru-RU": "da04bb29"
     }
   },
   "正在后台下载新版本": {
@@ -4448,7 +4452,11 @@
     "de-DE": "Neue Version wird im Hintergrund heruntergeladen",
     "fr-FR": "Téléchargement de la nouvelle version en arrière-plan",
     "ko-KR": "백그라운드로 새 버전 다운로드 중",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2734-2747)"],
+    "$files": [
+      "src/renderer/components/common/FooterUpdateStatus.tsx(11764-11777)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(6044-6057)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(6851-6864)"
+    ],
     "$id": 35046,
     "$reviewed": {
       "ar-EG": "55e640da",
@@ -4462,6 +4470,165 @@
       "ru-RU": "08c05b75"
     }
   },
+  "萤核智能文件夹 v{version} 已下载完成，可立即重启更新或在下次启动时自动应用。": {
+    "en-US": "Firefly AI Folder v{version} has been downloaded successfully. You can restart to apply the update immediately or it will be automatically applied on the next startup.",
+    "es-ES": "La descarga de Firefly AI Folder v{version} se ha completado. Puede reiniciar ahora para actualizar o se aplicará automáticamente en el próximo inicio.",
+    "ar-EG": "تم تنزيل Firefly AI Folder v{version} بنجاح، يمكنك إعادة التشغيل الآن للتحديث أو سيتم تطبيقه تلقائيًا عند الإقلاع التالي.",
+    "pt-PT": "A Firefly AI Folder v{version} foi descarregada com sucesso; pode reiniciar agora para atualizar ou a aplicação será aplicada automaticamente na próxima arrancar.",
+    "ru-RU": "Firefly AI Folder v{version} успешно загружен. Можно перезапустить для обновления сейчас или применить автоматически при следующем запуске.",
+    "ja-JP": "Firefly スマート フォルダ v{version} がダウンロードされており、すぐに再起動することも、次回起動時に自動的に適用することもできます。",
+    "de-DE": "Firefly AI Folder v{version} wurde erfolgreich heruntergeladen. Sie können sofort neu starten, um das Update anzuwenden, oder es beim nächsten Start automatisch anwenden.",
+    "fr-FR": "Le téléchargement de Firefly AI Folder v{version} est terminé. Vous pouvez redémarrer immédiatement pour mettre à jour ou appliquer automatiquement la mise à jour au prochain démarrage.",
+    "ko-KR": "Firefly AI Folder v{version} 다운로드 완료. 즉시 재시작하여 업데이트하거나 다음 시작 시 자동 적용할 수 있습니다.",
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(7420-7468)"],
+    "$id": 40015,
+    "$reviewed": {
+      "ar-EG": "44c9fa06",
+      "de-DE": "2463c6b9",
+      "en-US": "57a71062",
+      "es-ES": "cb5ecd6a",
+      "fr-FR": "1faff652",
+      "ko-KR": "35a152b7",
+      "pt-PT": "a5a0afb4",
+      "ru-RU": "8b19809c"
+    }
+  },
+  "正在为您拉取最新版本 v{version} 增量差分更新包...": {
+    "en-US": "Fetching the latest incremental differential update package v{version} for you...",
+    "es-ES": "Obteniendo el paquete de actualización diferencial incremental de la última versión v{version}...",
+    "ar-EG": "جارٍ استرداد أحدث إصدار v{version} لحزمة التحديث التفاضلي...",
+    "pt-PT": "A obter a versão mais recente v{version} do pacote de atualização diferencial incremental...",
+    "ru-RU": "Запрашиваем пакет инкрементного дифференциального обновления последней версии v{version}...",
+    "ja-JP": "最新バージョンの増分差分アップデート パッケージを取得しています...{version}",
+    "de-DE": "Erstelle nun das inkrementelle Delta-Updatepaket für die neueste Version v{version} für Sie...",
+    "fr-FR": "Téléchargement du paquet de mise à jour différentielle incrémentielle v{version}...",
+    "ko-KR": "최신 버전 v{version} 증분 차등 업데이트 패키지를 가져오는 중...",
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(7599-7635)"],
+    "$id": 40016,
+    "$reviewed": {
+      "ar-EG": "ecffab1e",
+      "de-DE": "986a80ae",
+      "en-US": "448e287d",
+      "es-ES": "5da709c0",
+      "fr-FR": "aa68460e",
+      "ko-KR": "0f7868ea",
+      "pt-PT": "6f760359",
+      "ru-RU": "f6c72efc"
+    }
+  },
+  "查看更新": {
+    "en-US": "View updates",
+    "es-ES": "Ver actualizaciones",
+    "ar-EG": "عرض التحديثات",
+    "pt-PT": "Ver atualizações",
+    "ru-RU": "Просмотр обновлений",
+    "ja-JP": "更新情報を表示",
+    "de-DE": "Aktualisierungen anzeigen",
+    "fr-FR": "Afficher les mises à jour",
+    "ko-KR": "업데이트 보기",
+    "$files": [
+      "src/renderer/components/common/FooterUpdateStatus.tsx(8785-8793)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(9281-9289)"
+    ],
+    "$id": 40017
+  },
+  "下次启动生效": {
+    "en-US": "Takes effect on next startup",
+    "es-ES": "Se aplicará en el próximo inicio",
+    "ar-EG": "سيصبح فعالاً عند الإقلاع التالي",
+    "pt-PT": "Vale na próxima arrancar",
+    "ru-RU": "Стиранет при следующем запуске",
+    "ja-JP": "次回起動時に有効になります",
+    "de-DE": "Wirkt beim nächsten Start",
+    "fr-FR": "Prise d'effet au prochain démarrage",
+    "ko-KR": "다음 시작 시 적용",
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(9507-9517)"],
+    "$id": 40018,
+    "$reviewed": {
+      "ar-EG": "fc88f1d5",
+      "de-DE": "89b53845",
+      "en-US": "b7cf7647",
+      "es-ES": "70c1eab1",
+      "fr-FR": "59dc139a",
+      "ko-KR": "3a822821",
+      "pt-PT": "b3eddabc",
+      "ru-RU": "5052544e"
+    }
+  },
+  "打开安装包完成更新": {
+    "en-US": "Open the installation package to complete the update",
+    "es-ES": "Abra el paquete de instalación para completar la actualización.",
+    "ar-EG": "افتح حزمة التثبيت لإكمال التحديث",
+    "pt-PT": "Abra o pacote de instalação para concluir a atualização",
+    "ru-RU": "Откройте установочный пакет, чтобы завершить обновление",
+    "ja-JP": "インストールパッケージを開いてアップデートを完了します",
+    "de-DE": "Öffnen Sie das Installationspaket, um das Update abzuschließen",
+    "fr-FR": "Ouvrez le package d'installation pour terminer la mise à jour",
+    "ko-KR": "설치 패키지를 열어 업데이트를 완료합니다",
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(10163-10176)"],
+    "$id": 40019,
+    "$reviewed": {
+      "ar-EG": "230d0dd8",
+      "de-DE": "e161df5f",
+      "en-US": "5f89b665",
+      "es-ES": "8fbd67e7",
+      "fr-FR": "8806e5fc",
+      "ko-KR": "5b34ac39",
+      "pt-PT": "373962f6",
+      "ru-RU": "fed79b71"
+    }
+  },
+  "立即重启更新": {
+    "en-US": "Restart and Update Now",
+    "es-ES": "Reiniciar ahora para actualizar",
+    "ar-EG": "إعادة التشغيل الآن للتحديث",
+    "pt-PT": "Reiniciar agora para atualizar",
+    "ru-RU": "Перезапустить для обновления",
+    "ja-JP": "今すぐ再起動して更新",
+    "de-DE": "Sofort neu starten",
+    "fr-FR": "Redémarrer immédiatement pour mettre à jour",
+    "ko-KR": "즉시 재시작하여 업데이트",
+    "$files": [
+      "src/renderer/components/common/FooterUpdateStatus.tsx(10709-10719)",
+      "src/renderer/components/common/FooterUpdateStatus.tsx(12956-12966)"
+    ],
+    "$id": 35049,
+    "$reviewed": {
+      "ar-EG": "7dbdacae",
+      "de-DE": "118b6d9f",
+      "en-US": "25dea183",
+      "es-ES": "c9fffbae",
+      "fr-FR": "75112e6c",
+      "ja-JP": "6999c70c",
+      "ko-KR": "27c90e83",
+      "pt-PT": "82e68fdf",
+      "ru-RU": "80508f14"
+    }
+  },
+  "正在后台下载新版本 v{version}": {
+    "en-US": "Downloading new version v{version} in the background",
+    "es-ES": "Descargando la nueva versión v{version} en segundo plano",
+    "ar-EG": "جارٍ تنزيل الإصدار الجديد v{version} في الخلفية",
+    "pt-PT": "A transferir a nova versão v{version} em segundo plano",
+    "ru-RU": "Загрузка новой версии v{version} в фоновом режиме",
+    "ja-JP": "新しいバージョン v{version} をバックグラウンドでダウンロード中",
+    "de-DE": "Neue Version v{version} wird im Hintergrund heruntergeladen",
+    "fr-FR": "Téléchargement de la nouvelle version v{version} en arrière-plan",
+    "ko-KR": "백그라운드에서 새 버전 v{version} 다운로드 중",
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(11679-11703)"],
+    "$id": 35045,
+    "$reviewed": {
+      "ar-EG": "fe69e08a",
+      "de-DE": "3f7d2b9d",
+      "en-US": "77ce8d59",
+      "es-ES": "a9c9de58",
+      "fr-FR": "794eee44",
+      "ja-JP": "ef60d2f3",
+      "ko-KR": "7d23fbd8",
+      "pt-PT": "ca8d6026",
+      "ru-RU": "d7651d10"
+    }
+  },
   "下载更新中{percent}%": {
     "en-US": "Downloading update {percent}%",
     "es-ES": "Descargando actualización {percent}%",
@@ -4472,7 +4639,7 @@
     "de-DE": "Update wird heruntergeladen {percent}%",
     "fr-FR": "Téléchargement de la mise à jour {percent}%",
     "ko-KR": "업데이트 다운로드 중 {percent}%",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(2881-2900)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(11911-11930)"],
     "$id": 35047,
     "$reviewed": {
       "ar-EG": "9dd9381f",
@@ -4496,7 +4663,7 @@
     "de-DE": "Installation wird vorbereitet...",
     "fr-FR": "Préparation de l'installation...",
     "ko-KR": "설치 준비 중...",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(3995-4008)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(12939-12952)"],
     "$id": 35048,
     "$reviewed": {
       "ar-EG": "0f70069e",
@@ -4510,30 +4677,6 @@
       "ru-RU": "055c4945"
     }
   },
-  "立即重启更新": {
-    "en-US": "Restart and Update Now",
-    "es-ES": "Reiniciar ahora para actualizar",
-    "ar-EG": "إعادة التشغيل الآن للتحديث",
-    "pt-PT": "Reiniciar agora para atualizar",
-    "ru-RU": "Перезапустить для обновления",
-    "ja-JP": "今すぐ再起動して更新",
-    "de-DE": "Sofort neu starten",
-    "fr-FR": "Redémarrer immédiatement pour mettre à jour",
-    "ko-KR": "즉시 재시작하여 업데이트",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(4012-4022)"],
-    "$id": 35049,
-    "$reviewed": {
-      "ar-EG": "7dbdacae",
-      "de-DE": "118b6d9f",
-      "en-US": "25dea183",
-      "es-ES": "c9fffbae",
-      "fr-FR": "75112e6c",
-      "ja-JP": "6999c70c",
-      "ko-KR": "27c90e83",
-      "pt-PT": "82e68fdf",
-      "ru-RU": "80508f14"
-    }
-  },
   "发现新版本 v{version}": {
     "en-US": "New version v{version} available",
     "es-ES": "Nueva versión encontrada v{version}",
@@ -4544,7 +4687,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(4752-4772)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(13720-13740)"],
     "$id": 3263,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -4568,7 +4711,7 @@
     "de-DE": "Firefly AI Folder - Änderungsprotokoll",
     "fr-FR": "Firefly AI Folder - Notes de mise à jour",
     "ko-KR": "형광석 스마트 폴더 - 업데이트 로그",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5254-5272)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(14314-14332)"],
     "$id": 3278,
     "$reviewed": {
       "ar-EG": "fdfff8e6",
@@ -4592,7 +4735,7 @@
     "de-DE": "Neueste Version: v{version}",
     "fr-FR": "Dernière version : v{version}",
     "ko-KR": "최신 버전: v{version}",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(5349-5369)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(14409-14429)"],
     "$id": 3279,
     "$reviewed": {
       "ar-EG": "d621e98d",
@@ -4616,7 +4759,7 @@
     "de-DE": "Später",
     "fr-FR": "Plus tard",
     "ko-KR": "나중에 하기",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6164-6172)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(15224-15232)"],
     "$id": 3280,
     "$reviewed": {
       "ar-EG": "eb821f4b",
@@ -4640,7 +4783,7 @@
     "de-DE": "Download-Seite kann nicht geöffnet werden",
     "fr-FR": "Impossible d'ouvrir la page de téléchargement",
     "ko-KR": "다운로드 페이지를 열 수 없습니다",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6431-6443)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(15491-15503)"],
     "$id": 4526,
     "$reviewed": {
       "ar-EG": "f5b326f9",
@@ -4664,7 +4807,7 @@
     "de-DE": "Neue Version von der offiziellen Website herunterladen",
     "fr-FR": "Télécharger la nouvelle version sur le site officiel",
     "ko-KR": "공식 홈페이지에서 새 버전 다운로드",
-    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(6624-6635)"],
+    "$files": ["src/renderer/components/common/FooterUpdateStatus.tsx(15684-15695)"],
     "$id": 3283,
     "$reviewed": {
       "ar-EG": "aa183dbc",

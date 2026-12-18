@@ -350,448 +350,6 @@
       "ru-RU": "c419bbff"
     }
   },
-  "100% 完全精确一致文件": {
-    "en-US": "100% Exact Duplicate Files",
-    "es-ES": "Archivo con una coincidencia exacta al 100 %",
-    "ar-EG": "ملفات متطابقة بنسبة 100% بشكل دقيق",
-    "pt-PT": "100% de correspondência exata perfeita de ficheiros",
-    "ru-RU": "Документ, на 100 % точно соответствующий оригиналу",
-    "ja-JP": "100%完全に正確で一貫性のある文書",
-    "de-DE": "100% exakt identische Dateien",
-    "fr-FR": "Fichier 100 % identique et parfaitement exact",
-    "ko-KR": "100% 완전 일치는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(370-387)"
-    ],
-    "$id": 19946,
-    "$reviewed": {
-      "ar-EG": "fac993a2",
-      "de-DE": "a37f1fca",
-      "en-US": "ef05301a",
-      "es-ES": "0f6b2a08",
-      "fr-FR": "bd4daa76",
-      "ja-JP": "685a7c5e",
-      "ko-KR": "38544cb4",
-      "pt-PT": "0035b78b",
-      "ru-RU": "edbc74a9"
-    }
-  },
-  "视觉感知相似图像": {
-    "en-US": "Perceptually Similar Images",
-    "es-ES": "Imágenes visualmente similares",
-    "ar-EG": "صور متشابهة بصرياً",
-    "pt-PT": "Imagens com similaridade perceptiva visual",
-    "ru-RU": "Визуально схожие изображения",
-    "ja-JP": "視覚的に似たような画像を知覚する",
-    "de-DE": "Visuell ähnliche Bilder",
-    "fr-FR": "Images visuellement similaires",
-    "ko-KR": "시각적 유사 이미지",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(487-499)"
-    ],
-    "$id": 19947,
-    "$reviewed": {
-      "ar-EG": "f25ddec7",
-      "de-DE": "60156dca",
-      "en-US": "bfd35592",
-      "es-ES": "152f4bda",
-      "fr-FR": "d0dd3ba1",
-      "ja-JP": "a1ae8b3b",
-      "ko-KR": "350188ca",
-      "pt-PT": "d617eac2",
-      "ru-RU": "18711860"
-    }
-  },
-  "同源/声学相似音频文件": {
-    "en-US": "Same Source/Acoustically Similar Audio Files",
-    "es-ES": "Archivos de audio homólogos o acústicamente similares",
-    "ar-EG": "ملفات صوتية متشابهة في المصدر/صوتياً",
-    "pt-PT": "Ficheiros de áudio idênticos/acusticamente similares",
-    "ru-RU": "Одноименные/акустически схожие аудиофайлы",
-    "ja-JP": "相同/音響的に類似したオーディオファイル",
-    "de-DE": "Audiodateien gleichen Ursprungs / akustisch ähnliche Audiodateien",
-    "fr-FR": "Fichiers audio identiques ou similaires sur le plan acoustique",
-    "ko-KR": "동음/음성 유사 오디오 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(594-609)"
-    ],
-    "$id": 19948,
-    "$reviewed": {
-      "ar-EG": "225c7756",
-      "de-DE": "9d444e81",
-      "en-US": "73b189f6",
-      "es-ES": "3cf0b552",
-      "fr-FR": "5e72bf83",
-      "ja-JP": "985eb1bf",
-      "ko-KR": "ae84ef1d",
-      "pt-PT": "51400f0a",
-      "ru-RU": "8b0aa857"
-    }
-  },
-  "同源/画面相似视频文件": {
-    "en-US": "Same Source/Visually Similar Video Files",
-    "es-ES": "Archivos de vídeo de origen idéntico o con imágenes similares",
-    "ar-EG": "ملفات فيديو متشابهة في المصدر/بصرياً",
-    "pt-PT": "Ficheiros de vídeo idênticos/visualmente similares",
-    "ru-RU": "Видеофайлы с одинаковым источником/схожими кадрами",
-    "ja-JP": "同じ起源/同じような映像のビデオファイル",
-    "de-DE": "Videodateien gleichen Ursprungs / visuell ähnliche Videodateien",
-    "fr-FR": "Fichiers vidéo provenant de la même source ou présentant des images similaires",
-    "ko-KR": "동원/화면 유사 비디오 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(709-724)"
-    ],
-    "$id": 19949,
-    "$reviewed": {
-      "ar-EG": "55d8ad95",
-      "de-DE": "ea576f53",
-      "en-US": "62feb50a",
-      "es-ES": "0e74d3b4",
-      "fr-FR": "da24c2ee",
-      "ja-JP": "9203d5c5",
-      "ko-KR": "a6b60cff",
-      "pt-PT": "5cc959f5",
-      "ru-RU": "ea3079a5"
-    }
-  },
-  "扩展名不匹配文件": {
-    "en-US": "Files with Mismatched Extensions",
-    "es-ES": "Archivos con extensión no coincidente",
-    "ar-EG": "ملفات بأسماء امتداد غير متطابقة",
-    "pt-PT": "Ficheiros com extensões não correspondentes",
-    "ru-RU": "Файлы с несовпадающими расширениями",
-    "ja-JP": "拡張子がファイルと一致しません",
-    "de-DE": "Dateien mit nicht übereinstimmenden Erweiterungen",
-    "fr-FR": "Fichiers dont l'extension ne correspond pas",
-    "ko-KR": "확장자 불일치 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(782-794)"
-    ],
-    "$id": 19950,
-    "$reviewed": {
-      "ar-EG": "b2fba1e1",
-      "de-DE": "c74be861",
-      "en-US": "6b8b1e62",
-      "es-ES": "0f2e7f86",
-      "fr-FR": "54d2c1d3",
-      "ja-JP": "9cb30b73",
-      "ko-KR": "f4fe9ae2",
-      "pt-PT": "a31c895f",
-      "ru-RU": "9f1fa64d"
-    }
-  },
-  "空文件夹": {
-    "en-US": "Empty folder",
-    "es-ES": "Carpeta vacia",
-    "ar-EG": "مجلد فارغ",
-    "pt-PT": "Pasta vazia",
-    "ru-RU": "пустая папка",
-    "ja-JP": "空のフォルダ",
-    "de-DE": "Leerer Ordner",
-    "fr-FR": "Dossier vide",
-    "ko-KR": "빈 폴더",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(876-884)"
-    ],
-    "$id": 19951,
-    "$reviewed": {
-      "ar-EG": "1b726ed6",
-      "de-DE": "450687e6",
-      "en-US": "8920b204",
-      "es-ES": "bcd8dea2",
-      "fr-FR": "2df0b68f",
-      "ja-JP": "97a354be",
-      "ko-KR": "d79fcec8",
-      "pt-PT": "9b722b44",
-      "ru-RU": "f117c1ee"
-    }
-  },
-  "占用空间超大文件": {
-    "en-US": "Oversized Files",
-    "es-ES": "Archivos que ocupan mucho espacio",
-    "ar-EG": "ملفات تشغل حيزاً كبيراً",
-    "pt-PT": "Ficheiros que ocupam muito espaço",
-    "ru-RU": "Файлы, занимающие очень много места",
-    "ja-JP": "多くのスペースを占めるファイル",
-    "de-DE": "Dateien mit übermäßigem Speicherplatzbedarf",
-    "fr-FR": "Fichiers très volumineux",
-    "ko-KR": "대용량 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(958-970)"
-    ],
-    "$id": 19952,
-    "$reviewed": {
-      "ar-EG": "6c340b27",
-      "de-DE": "42011f43",
-      "en-US": "d25512da",
-      "es-ES": "e92c5043",
-      "fr-FR": "2027d8b4",
-      "ja-JP": "6a0c714c",
-      "ko-KR": "ab41b52c",
-      "pt-PT": "ebc0a0e2",
-      "ru-RU": "eb17058f"
-    }
-  },
-  "0 字节空文件": {
-    "en-US": "0 byte empty file",
-    "es-ES": "Archivo vacío de 0 bytes.",
-    "ar-EG": "0 بايت ملف فارغ",
-    "pt-PT": "Arquivo vazio de 0 bytes",
-    "ru-RU": "пустой файл размером 0 байт",
-    "ja-JP": "0バイトの空のファイル",
-    "de-DE": "0 Byte leere Datei",
-    "fr-FR": "Fichier vide de 0 octet",
-    "ko-KR": "0바이트의 빈 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1048-1059)"
-    ],
-    "$id": 19953,
-    "$reviewed": {
-      "ar-EG": "38200d9d",
-      "de-DE": "b25d52b2",
-      "en-US": "a16bf75c",
-      "es-ES": "ea2ccd94",
-      "fr-FR": "2033010b",
-      "ja-JP": "361567cc",
-      "ko-KR": "fdad034c",
-      "pt-PT": "ea94e6b5",
-      "ru-RU": "cf4d4f5a"
-    }
-  },
-  "临时与残留缓存文件": {
-    "en-US": "Temporary and Residual Cache Files",
-    "es-ES": "Archivos de caché temporales y residuales",
-    "ar-EG": "ملفات التخزين المؤقت المؤقتة والمتبقية",
-    "pt-PT": "Ficheiros de cache temporários e residuais",
-    "ru-RU": "Временные и остаточные файлы кэша",
-    "ja-JP": "一時キャッシュファイルと残りキャッシュファイル",
-    "de-DE": "Temporäre und verwaiste Cache-Dateien",
-    "fr-FR": "Fichiers de cache temporaires et résiduels",
-    "ko-KR": "임시 및 잔여 캐시 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1140-1153)"
-    ],
-    "$id": 19954,
-    "$reviewed": {
-      "ar-EG": "3d647a01",
-      "de-DE": "e0eb1946",
-      "en-US": "7974f9b6",
-      "es-ES": "4db3d411",
-      "fr-FR": "37cec45c",
-      "ja-JP": "7fad20be",
-      "ko-KR": "6128c737",
-      "pt-PT": "18ac8e36",
-      "ru-RU": "4d4c61cd"
-    }
-  },
-  "无效或断裂的软链接": {
-    "en-US": "Invalid or Broken Symbolic Links",
-    "es-ES": "Enlaces simbólicos inválidos o rotos",
-    "ar-EG": "روابط رمزية غير صالحة أو مقطوعة",
-    "pt-PT": "Links simbólicos inválidos ou partidos",
-    "ru-RU": "Недействительные или неработающие символьные ссылки",
-    "ja-JP": "無効または破損したソフトリンク",
-    "de-DE": "Ungültige oder gebrochene symbolische Links",
-    "fr-FR": "Liens symboliques invalides ou rompus",
-    "ko-KR": "무효하거나 연결이 끊긴 심볼릭 링크",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1241-1254)"
-    ],
-    "$id": 19955,
-    "$reviewed": {
-      "ar-EG": "aafa4417",
-      "de-DE": "27d6ac1e",
-      "en-US": "399bfaf4",
-      "es-ES": "23acc890",
-      "fr-FR": "0e38b0d8",
-      "ja-JP": "577db822",
-      "ko-KR": "603fdd15",
-      "pt-PT": "edbfdb90",
-      "ru-RU": "99df659d"
-    }
-  },
-  "损坏或无法解码的文件": {
-    "en-US": "Corrupted or Undecodable Files",
-    "es-ES": "Archivos dañados o que no se pueden descodificar",
-    "ar-EG": "ملفات تالفة أو لا يمكن فك تشفيرها",
-    "pt-PT": "Ficheiros corrompidos ou não decodificáveis",
-    "ru-RU": "Повреждённые или не поддающиеся декодированию файлы",
-    "ja-JP": "破損したファイルまたはデコード不能なファイル",
-    "de-DE": "Beschädigte oder nicht decodierte Dateien",
-    "fr-FR": "Fichiers endommagés ou impossibles à décoder",
-    "ko-KR": "손상이 있거나 디코딩할 수 없는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1334-1348)"
-    ],
-    "$id": 19956,
-    "$reviewed": {
-      "ar-EG": "8e9d506b",
-      "de-DE": "cf6fc770",
-      "en-US": "0693796f",
-      "es-ES": "578158c4",
-      "fr-FR": "8c6b04db",
-      "ja-JP": "4ee7cac1",
-      "ko-KR": "e1cea52e",
-      "pt-PT": "42f16892",
-      "ru-RU": "0ad1335b"
-    }
-  },
-  "包含异常/不合规字符的文件名": {
-    "en-US": "Filenames with Abnormal/Non-Compliant Characters",
-    "es-ES": "Nombres de archivo que contienen caracteres anómalos o no conformes",
-    "ar-EG": "ملفات بأسماء تحتوي على أحرف غير طبيعية/غير متوافقة",
-    "pt-PT": "Nomes de ficheiros com caracteres anómalos/não conformes",
-    "ru-RU": "Имена файлов, содержащие нестандартные/недопустимые символы",
-    "ja-JP": "異常/不適合文字を含むファイル名",
-    "de-DE": "Dateinamen mit ungewöhnlichen / nicht konformen Zeichen",
-    "fr-FR": "Noms de fichiers contenant des caractères inhabituels ou non conformes",
-    "ko-KR": "비정상/비표준 문자가 포함된 파일 이름",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1422-1440)"
-    ],
-    "$id": 19957,
-    "$reviewed": {
-      "ar-EG": "adb833df",
-      "de-DE": "2834326a",
-      "en-US": "30c64f4f",
-      "es-ES": "cbe1b443",
-      "fr-FR": "2a76253d",
-      "ja-JP": "16204bc4",
-      "ko-KR": "7f837645",
-      "pt-PT": "0b847fae",
-      "ru-RU": "27481117"
-    }
-  },
-  "可清除 Exif 隐私信息的文件": {
-    "en-US": "Files with Removable Exif Privacy Data",
-    "es-ES": "Archivos en los que se puede eliminar la información de privacidad EXIF",
-    "ar-EG": "ملفات يمكن حذف معلومات الخصوصية الخاصة بها (Exif)",
-    "pt-PT": "Ficheiros com informações de privacidade Exif apagáveis",
-    "ru-RU": "Файлы, из которых можно удалить конфиденциальную информацию Exif",
-    "ja-JP": "Exifの個人情報を消去できるファイル",
-    "de-DE": "Dateien mit löschbaren Exif-Privatsphäre-Informationen",
-    "fr-FR": "Fichiers permettant de supprimer les informations de confidentialité Exif",
-    "ko-KR": "Exif 비공개 정보를 제거할 수 있는 파일",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1496-1516)"
-    ],
-    "$id": 19958,
-    "$reviewed": {
-      "ar-EG": "24d7753e",
-      "de-DE": "85127987",
-      "en-US": "27fb8b89",
-      "es-ES": "ccba9df1",
-      "fr-FR": "c4e47bc3",
-      "ja-JP": "53656652",
-      "ko-KR": "96f9df62",
-      "pt-PT": "80191212",
-      "ru-RU": "6f47c46c"
-    }
-  },
-  "可转码/优化的高效能视频": {
-    "en-US": "Transcodable/Optimizable High-Efficiency Video",
-    "es-ES": "Vídeos de alto rendimiento que se pueden transcodificar u optimizar",
-    "ar-EG": "فيديو عالي الكفاءة قابل للترميز/التحسين",
-    "pt-PT": "Vídeos de alta eficiência passíveis de transcodificação/otimização",
-    "ru-RU": "Видео с высокой производительностью, поддерживающее транскодирование и оптимизацию",
-    "ja-JP": "トランスコーディング/最適化された高性能ビデオ",
-    "de-DE": "Hoch effiziente Videos zur Transkodierung / Optimierung",
-    "fr-FR": "Vidéos haute performance pouvant être encodées/optimisées",
-    "ko-KR": "변환/최적화가 가능한 고효율 비디오",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1575-1591)"
-    ],
-    "$id": 19959,
-    "$reviewed": {
-      "ar-EG": "dc59b574",
-      "de-DE": "cf15e863",
-      "en-US": "182415b6",
-      "es-ES": "1020dee3",
-      "fr-FR": "f20a1a9b",
-      "ja-JP": "3087ce49",
-      "ko-KR": "461d3aaa",
-      "pt-PT": "d3a8816d",
-      "ru-RU": "f558c18c"
-    }
-  },
-  "多模态特征识别组": {
-    "en-US": "Multimodal Feature Recognition Groups",
-    "es-ES": "Grupo de reconocimiento de características multimodales",
-    "ar-EG": "مجموعات التعرف على السمات متعددة الوسائط",
-    "pt-PT": "Grupo de identificação de características multimodais",
-    "ru-RU": "Группа по распознаванию мультимодальных признаков",
-    "ja-JP": "マルチモーダル特徴認識グループ",
-    "de-DE": "Gruppen mit multimodaler Merkmalserkennung",
-    "fr-FR": "Groupe de reconnaissance des caractéristiques multimodales",
-    "ko-KR": "다중모달 특징 인식 그룹",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1635-1647)"
-    ],
-    "$id": 19960,
-    "$reviewed": {
-      "ar-EG": "5a826c0d",
-      "de-DE": "6277b74f",
-      "en-US": "84ada401",
-      "es-ES": "e5e78aef",
-      "fr-FR": "47cad5cc",
-      "ja-JP": "aa7106c9",
-      "ko-KR": "54b01849",
-      "pt-PT": "39fe2577",
-      "ru-RU": "08c9b066"
-    }
-  },
-  "扫描完成": {
-    "en-US": "Scan Complete",
-    "es-ES": "Escaneo completado",
-    "ar-EG": "اكتمل المسح",
-    "pt-PT": "Digitalização concluída",
-    "ru-RU": "Сканирование завершено",
-    "ja-JP": "スキャン完了",
-    "de-DE": "Scan abgeschlossen",
-    "fr-FR": "La numérisation est terminée",
-    "ko-KR": "스캔 완료",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
-    ],
-    "$id": 19961,
-    "$reviewed": {
-      "ar-EG": "c34b614b",
-      "de-DE": "437ffeb2",
-      "en-US": "dd2be2d5",
-      "es-ES": "31a40e92",
-      "fr-FR": "e655f3c3",
-      "ja-JP": "d056fb83",
-      "ko-KR": "3bdcfd61",
-      "pt-PT": "e1c451b6",
-      "ru-RU": "9677c101"
-    }
-  },
-  "发现重复组": {
-    "en-US": "Find Duplicate Groups",
-    "es-ES": "Detectar grupos duplicados",
-    "ar-EG": "اكتشف مجموعة مكررة",
-    "pt-PT": "Encontrar grupos duplicados",
-    "ru-RU": "Обнаружение повторяющихся групп",
-    "ja-JP": "重複したグループの検出",
-    "de-DE": "Doppelte Gruppen gefunden",
-    "fr-FR": "Détection des groupes en double",
-    "ko-KR": "중복 그룹 발견",
-    "$files": [
-      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
-    ],
-    "$id": 19962,
-    "$reviewed": {
-      "ar-EG": "a2ae33bd",
-      "de-DE": "153dcb0e",
-      "en-US": "095f6274",
-      "es-ES": "eca1bc87",
-      "fr-FR": "b08fc152",
-      "ja-JP": "12c1f05c",
-      "ko-KR": "38a8687f",
-      "pt-PT": "bc9ad820",
-      "ru-RU": "1ef5bf8a"
-    }
-  },
   "生成新文件名异常": {
     "en-US": "Generate new filename exception",
     "es-ES": "Generar nueva excepción de nombre de archivo",
@@ -1611,6 +1169,448 @@
       "ko-KR": "ebb3c5ac",
       "pt-PT": "c8ae8e64",
       "ru-RU": "7f992ac8"
+    }
+  },
+  "100% 完全精确一致文件": {
+    "en-US": "100% Exact Duplicate Files",
+    "es-ES": "Archivo con una coincidencia exacta al 100 %",
+    "ar-EG": "ملفات متطابقة بنسبة 100% بشكل دقيق",
+    "pt-PT": "100% de correspondência exata perfeita de ficheiros",
+    "ru-RU": "Документ, на 100 % точно соответствующий оригиналу",
+    "ja-JP": "100%完全に正確で一貫性のある文書",
+    "de-DE": "100% exakt identische Dateien",
+    "fr-FR": "Fichier 100 % identique et parfaitement exact",
+    "ko-KR": "100% 완전 일치는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(370-387)"
+    ],
+    "$id": 19946,
+    "$reviewed": {
+      "ar-EG": "fac993a2",
+      "de-DE": "a37f1fca",
+      "en-US": "ef05301a",
+      "es-ES": "0f6b2a08",
+      "fr-FR": "bd4daa76",
+      "ja-JP": "685a7c5e",
+      "ko-KR": "38544cb4",
+      "pt-PT": "0035b78b",
+      "ru-RU": "edbc74a9"
+    }
+  },
+  "视觉感知相似图像": {
+    "en-US": "Perceptually Similar Images",
+    "es-ES": "Imágenes visualmente similares",
+    "ar-EG": "صور متشابهة بصرياً",
+    "pt-PT": "Imagens com similaridade perceptiva visual",
+    "ru-RU": "Визуально схожие изображения",
+    "ja-JP": "視覚的に似たような画像を知覚する",
+    "de-DE": "Visuell ähnliche Bilder",
+    "fr-FR": "Images visuellement similaires",
+    "ko-KR": "시각적 유사 이미지",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(487-499)"
+    ],
+    "$id": 19947,
+    "$reviewed": {
+      "ar-EG": "f25ddec7",
+      "de-DE": "60156dca",
+      "en-US": "bfd35592",
+      "es-ES": "152f4bda",
+      "fr-FR": "d0dd3ba1",
+      "ja-JP": "a1ae8b3b",
+      "ko-KR": "350188ca",
+      "pt-PT": "d617eac2",
+      "ru-RU": "18711860"
+    }
+  },
+  "同源/声学相似音频文件": {
+    "en-US": "Same Source/Acoustically Similar Audio Files",
+    "es-ES": "Archivos de audio homólogos o acústicamente similares",
+    "ar-EG": "ملفات صوتية متشابهة في المصدر/صوتياً",
+    "pt-PT": "Ficheiros de áudio idênticos/acusticamente similares",
+    "ru-RU": "Одноименные/акустически схожие аудиофайлы",
+    "ja-JP": "相同/音響的に類似したオーディオファイル",
+    "de-DE": "Audiodateien gleichen Ursprungs / akustisch ähnliche Audiodateien",
+    "fr-FR": "Fichiers audio identiques ou similaires sur le plan acoustique",
+    "ko-KR": "동음/음성 유사 오디오 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(594-609)"
+    ],
+    "$id": 19948,
+    "$reviewed": {
+      "ar-EG": "225c7756",
+      "de-DE": "9d444e81",
+      "en-US": "73b189f6",
+      "es-ES": "3cf0b552",
+      "fr-FR": "5e72bf83",
+      "ja-JP": "985eb1bf",
+      "ko-KR": "ae84ef1d",
+      "pt-PT": "51400f0a",
+      "ru-RU": "8b0aa857"
+    }
+  },
+  "同源/画面相似视频文件": {
+    "en-US": "Same Source/Visually Similar Video Files",
+    "es-ES": "Archivos de vídeo de origen idéntico o con imágenes similares",
+    "ar-EG": "ملفات فيديو متشابهة في المصدر/بصرياً",
+    "pt-PT": "Ficheiros de vídeo idênticos/visualmente similares",
+    "ru-RU": "Видеофайлы с одинаковым источником/схожими кадрами",
+    "ja-JP": "同じ起源/同じような映像のビデオファイル",
+    "de-DE": "Videodateien gleichen Ursprungs / visuell ähnliche Videodateien",
+    "fr-FR": "Fichiers vidéo provenant de la même source ou présentant des images similaires",
+    "ko-KR": "동원/화면 유사 비디오 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(709-724)"
+    ],
+    "$id": 19949,
+    "$reviewed": {
+      "ar-EG": "55d8ad95",
+      "de-DE": "ea576f53",
+      "en-US": "62feb50a",
+      "es-ES": "0e74d3b4",
+      "fr-FR": "da24c2ee",
+      "ja-JP": "9203d5c5",
+      "ko-KR": "a6b60cff",
+      "pt-PT": "5cc959f5",
+      "ru-RU": "ea3079a5"
+    }
+  },
+  "扩展名不匹配文件": {
+    "en-US": "Files with Mismatched Extensions",
+    "es-ES": "Archivos con extensión no coincidente",
+    "ar-EG": "ملفات بأسماء امتداد غير متطابقة",
+    "pt-PT": "Ficheiros com extensões não correspondentes",
+    "ru-RU": "Файлы с несовпадающими расширениями",
+    "ja-JP": "拡張子がファイルと一致しません",
+    "de-DE": "Dateien mit nicht übereinstimmenden Erweiterungen",
+    "fr-FR": "Fichiers dont l'extension ne correspond pas",
+    "ko-KR": "확장자 불일치 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(782-794)"
+    ],
+    "$id": 19950,
+    "$reviewed": {
+      "ar-EG": "b2fba1e1",
+      "de-DE": "c74be861",
+      "en-US": "6b8b1e62",
+      "es-ES": "0f2e7f86",
+      "fr-FR": "54d2c1d3",
+      "ja-JP": "9cb30b73",
+      "ko-KR": "f4fe9ae2",
+      "pt-PT": "a31c895f",
+      "ru-RU": "9f1fa64d"
+    }
+  },
+  "空文件夹": {
+    "en-US": "Empty folder",
+    "es-ES": "Carpeta vacia",
+    "ar-EG": "مجلد فارغ",
+    "pt-PT": "Pasta vazia",
+    "ru-RU": "пустая папка",
+    "ja-JP": "空のフォルダ",
+    "de-DE": "Leerer Ordner",
+    "fr-FR": "Dossier vide",
+    "ko-KR": "빈 폴더",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(876-884)"
+    ],
+    "$id": 19951,
+    "$reviewed": {
+      "ar-EG": "1b726ed6",
+      "de-DE": "450687e6",
+      "en-US": "8920b204",
+      "es-ES": "bcd8dea2",
+      "fr-FR": "2df0b68f",
+      "ja-JP": "97a354be",
+      "ko-KR": "d79fcec8",
+      "pt-PT": "9b722b44",
+      "ru-RU": "f117c1ee"
+    }
+  },
+  "占用空间超大文件": {
+    "en-US": "Oversized Files",
+    "es-ES": "Archivos que ocupan mucho espacio",
+    "ar-EG": "ملفات تشغل حيزاً كبيراً",
+    "pt-PT": "Ficheiros que ocupam muito espaço",
+    "ru-RU": "Файлы, занимающие очень много места",
+    "ja-JP": "多くのスペースを占めるファイル",
+    "de-DE": "Dateien mit übermäßigem Speicherplatzbedarf",
+    "fr-FR": "Fichiers très volumineux",
+    "ko-KR": "대용량 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(958-970)"
+    ],
+    "$id": 19952,
+    "$reviewed": {
+      "ar-EG": "6c340b27",
+      "de-DE": "42011f43",
+      "en-US": "d25512da",
+      "es-ES": "e92c5043",
+      "fr-FR": "2027d8b4",
+      "ja-JP": "6a0c714c",
+      "ko-KR": "ab41b52c",
+      "pt-PT": "ebc0a0e2",
+      "ru-RU": "eb17058f"
+    }
+  },
+  "0 字节空文件": {
+    "en-US": "0 byte empty file",
+    "es-ES": "Archivo vacío de 0 bytes.",
+    "ar-EG": "0 بايت ملف فارغ",
+    "pt-PT": "Arquivo vazio de 0 bytes",
+    "ru-RU": "пустой файл размером 0 байт",
+    "ja-JP": "0バイトの空のファイル",
+    "de-DE": "0 Byte leere Datei",
+    "fr-FR": "Fichier vide de 0 octet",
+    "ko-KR": "0바이트의 빈 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1048-1059)"
+    ],
+    "$id": 19953,
+    "$reviewed": {
+      "ar-EG": "38200d9d",
+      "de-DE": "b25d52b2",
+      "en-US": "a16bf75c",
+      "es-ES": "ea2ccd94",
+      "fr-FR": "2033010b",
+      "ja-JP": "361567cc",
+      "ko-KR": "fdad034c",
+      "pt-PT": "ea94e6b5",
+      "ru-RU": "cf4d4f5a"
+    }
+  },
+  "临时与残留缓存文件": {
+    "en-US": "Temporary and Residual Cache Files",
+    "es-ES": "Archivos de caché temporales y residuales",
+    "ar-EG": "ملفات التخزين المؤقت المؤقتة والمتبقية",
+    "pt-PT": "Ficheiros de cache temporários e residuais",
+    "ru-RU": "Временные и остаточные файлы кэша",
+    "ja-JP": "一時キャッシュファイルと残りキャッシュファイル",
+    "de-DE": "Temporäre und verwaiste Cache-Dateien",
+    "fr-FR": "Fichiers de cache temporaires et résiduels",
+    "ko-KR": "임시 및 잔여 캐시 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1140-1153)"
+    ],
+    "$id": 19954,
+    "$reviewed": {
+      "ar-EG": "3d647a01",
+      "de-DE": "e0eb1946",
+      "en-US": "7974f9b6",
+      "es-ES": "4db3d411",
+      "fr-FR": "37cec45c",
+      "ja-JP": "7fad20be",
+      "ko-KR": "6128c737",
+      "pt-PT": "18ac8e36",
+      "ru-RU": "4d4c61cd"
+    }
+  },
+  "无效或断裂的软链接": {
+    "en-US": "Invalid or Broken Symbolic Links",
+    "es-ES": "Enlaces simbólicos inválidos o rotos",
+    "ar-EG": "روابط رمزية غير صالحة أو مقطوعة",
+    "pt-PT": "Links simbólicos inválidos ou partidos",
+    "ru-RU": "Недействительные или неработающие символьные ссылки",
+    "ja-JP": "無効または破損したソフトリンク",
+    "de-DE": "Ungültige oder gebrochene symbolische Links",
+    "fr-FR": "Liens symboliques invalides ou rompus",
+    "ko-KR": "무효하거나 연결이 끊긴 심볼릭 링크",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1241-1254)"
+    ],
+    "$id": 19955,
+    "$reviewed": {
+      "ar-EG": "aafa4417",
+      "de-DE": "27d6ac1e",
+      "en-US": "399bfaf4",
+      "es-ES": "23acc890",
+      "fr-FR": "0e38b0d8",
+      "ja-JP": "577db822",
+      "ko-KR": "603fdd15",
+      "pt-PT": "edbfdb90",
+      "ru-RU": "99df659d"
+    }
+  },
+  "损坏或无法解码的文件": {
+    "en-US": "Corrupted or Undecodable Files",
+    "es-ES": "Archivos dañados o que no se pueden descodificar",
+    "ar-EG": "ملفات تالفة أو لا يمكن فك تشفيرها",
+    "pt-PT": "Ficheiros corrompidos ou não decodificáveis",
+    "ru-RU": "Повреждённые или не поддающиеся декодированию файлы",
+    "ja-JP": "破損したファイルまたはデコード不能なファイル",
+    "de-DE": "Beschädigte oder nicht decodierte Dateien",
+    "fr-FR": "Fichiers endommagés ou impossibles à décoder",
+    "ko-KR": "손상이 있거나 디코딩할 수 없는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1334-1348)"
+    ],
+    "$id": 19956,
+    "$reviewed": {
+      "ar-EG": "8e9d506b",
+      "de-DE": "cf6fc770",
+      "en-US": "0693796f",
+      "es-ES": "578158c4",
+      "fr-FR": "8c6b04db",
+      "ja-JP": "4ee7cac1",
+      "ko-KR": "e1cea52e",
+      "pt-PT": "42f16892",
+      "ru-RU": "0ad1335b"
+    }
+  },
+  "包含异常/不合规字符的文件名": {
+    "en-US": "Filenames with Abnormal/Non-Compliant Characters",
+    "es-ES": "Nombres de archivo que contienen caracteres anómalos o no conformes",
+    "ar-EG": "ملفات بأسماء تحتوي على أحرف غير طبيعية/غير متوافقة",
+    "pt-PT": "Nomes de ficheiros com caracteres anómalos/não conformes",
+    "ru-RU": "Имена файлов, содержащие нестандартные/недопустимые символы",
+    "ja-JP": "異常/不適合文字を含むファイル名",
+    "de-DE": "Dateinamen mit ungewöhnlichen / nicht konformen Zeichen",
+    "fr-FR": "Noms de fichiers contenant des caractères inhabituels ou non conformes",
+    "ko-KR": "비정상/비표준 문자가 포함된 파일 이름",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1422-1440)"
+    ],
+    "$id": 19957,
+    "$reviewed": {
+      "ar-EG": "adb833df",
+      "de-DE": "2834326a",
+      "en-US": "30c64f4f",
+      "es-ES": "cbe1b443",
+      "fr-FR": "2a76253d",
+      "ja-JP": "16204bc4",
+      "ko-KR": "7f837645",
+      "pt-PT": "0b847fae",
+      "ru-RU": "27481117"
+    }
+  },
+  "可清除 Exif 隐私信息的文件": {
+    "en-US": "Files with Removable Exif Privacy Data",
+    "es-ES": "Archivos en los que se puede eliminar la información de privacidad EXIF",
+    "ar-EG": "ملفات يمكن حذف معلومات الخصوصية الخاصة بها (Exif)",
+    "pt-PT": "Ficheiros com informações de privacidade Exif apagáveis",
+    "ru-RU": "Файлы, из которых можно удалить конфиденциальную информацию Exif",
+    "ja-JP": "Exifの個人情報を消去できるファイル",
+    "de-DE": "Dateien mit löschbaren Exif-Privatsphäre-Informationen",
+    "fr-FR": "Fichiers permettant de supprimer les informations de confidentialité Exif",
+    "ko-KR": "Exif 비공개 정보를 제거할 수 있는 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1496-1516)"
+    ],
+    "$id": 19958,
+    "$reviewed": {
+      "ar-EG": "24d7753e",
+      "de-DE": "85127987",
+      "en-US": "27fb8b89",
+      "es-ES": "ccba9df1",
+      "fr-FR": "c4e47bc3",
+      "ja-JP": "53656652",
+      "ko-KR": "96f9df62",
+      "pt-PT": "80191212",
+      "ru-RU": "6f47c46c"
+    }
+  },
+  "可转码/优化的高效能视频": {
+    "en-US": "Transcodable/Optimizable High-Efficiency Video",
+    "es-ES": "Vídeos de alto rendimiento que se pueden transcodificar u optimizar",
+    "ar-EG": "فيديو عالي الكفاءة قابل للترميز/التحسين",
+    "pt-PT": "Vídeos de alta eficiência passíveis de transcodificação/otimização",
+    "ru-RU": "Видео с высокой производительностью, поддерживающее транскодирование и оптимизацию",
+    "ja-JP": "トランスコーディング/最適化された高性能ビデオ",
+    "de-DE": "Hoch effiziente Videos zur Transkodierung / Optimierung",
+    "fr-FR": "Vidéos haute performance pouvant être encodées/optimisées",
+    "ko-KR": "변환/최적화가 가능한 고효율 비디오",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1575-1591)"
+    ],
+    "$id": 19959,
+    "$reviewed": {
+      "ar-EG": "dc59b574",
+      "de-DE": "cf15e863",
+      "en-US": "182415b6",
+      "es-ES": "1020dee3",
+      "fr-FR": "f20a1a9b",
+      "ja-JP": "3087ce49",
+      "ko-KR": "461d3aaa",
+      "pt-PT": "d3a8816d",
+      "ru-RU": "f558c18c"
+    }
+  },
+  "多模态特征识别组": {
+    "en-US": "Multimodal Feature Recognition Groups",
+    "es-ES": "Grupo de reconocimiento de características multimodales",
+    "ar-EG": "مجموعات التعرف على السمات متعددة الوسائط",
+    "pt-PT": "Grupo de identificação de características multimodais",
+    "ru-RU": "Группа по распознаванию мультимодальных признаков",
+    "ja-JP": "マルチモーダル特徴認識グループ",
+    "de-DE": "Gruppen mit multimodaler Merkmalserkennung",
+    "fr-FR": "Groupe de reconnaissance des caractéristiques multimodales",
+    "ko-KR": "다중모달 특징 인식 그룹",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1635-1647)"
+    ],
+    "$id": 19960,
+    "$reviewed": {
+      "ar-EG": "5a826c0d",
+      "de-DE": "6277b74f",
+      "en-US": "84ada401",
+      "es-ES": "e5e78aef",
+      "fr-FR": "47cad5cc",
+      "ja-JP": "aa7106c9",
+      "ko-KR": "54b01849",
+      "pt-PT": "39fe2577",
+      "ru-RU": "08c9b066"
+    }
+  },
+  "扫描完成": {
+    "en-US": "Scan Complete",
+    "es-ES": "Escaneo completado",
+    "ar-EG": "اكتمل المسح",
+    "pt-PT": "Digitalização concluída",
+    "ru-RU": "Сканирование завершено",
+    "ja-JP": "スキャン完了",
+    "de-DE": "Scan abgeschlossen",
+    "fr-FR": "La numérisation est terminée",
+    "ko-KR": "스캔 완료",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
+    ],
+    "$id": 19961,
+    "$reviewed": {
+      "ar-EG": "c34b614b",
+      "de-DE": "437ffeb2",
+      "en-US": "dd2be2d5",
+      "es-ES": "31a40e92",
+      "fr-FR": "e655f3c3",
+      "ja-JP": "d056fb83",
+      "ko-KR": "3bdcfd61",
+      "pt-PT": "e1c451b6",
+      "ru-RU": "9677c101"
+    }
+  },
+  "发现重复组": {
+    "en-US": "Find Duplicate Groups",
+    "es-ES": "Detectar grupos duplicados",
+    "ar-EG": "اكتشف مجموعة مكررة",
+    "pt-PT": "Encontrar grupos duplicados",
+    "ru-RU": "Обнаружение повторяющихся групп",
+    "ja-JP": "重複したグループの検出",
+    "de-DE": "Doppelte Gruppen gefunden",
+    "fr-FR": "Détection des groupes en double",
+    "ko-KR": "중복 그룹 발견",
+    "$files": [
+      "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
+    ],
+    "$id": 19962,
+    "$reviewed": {
+      "ar-EG": "a2ae33bd",
+      "de-DE": "153dcb0e",
+      "en-US": "095f6274",
+      "es-ES": "eca1bc87",
+      "fr-FR": "b08fc152",
+      "ja-JP": "12c1f05c",
+      "ko-KR": "38a8687f",
+      "pt-PT": "bc9ad820",
+      "ru-RU": "1ef5bf8a"
     }
   },
   "智能聚类整理": {

@@ -14,13 +14,31 @@
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs/promises'
+import fsSync from 'node:fs'
 import { logger, LogCategory } from '@firefly/shared'
 import { buildAppProtocolUrl } from '../../main/app-protocol-service'
 import { getWorktreeInfo } from '../../main/worktree-env'
 import { getCachedPerfFlagsArguments } from '../../main/perf-flags'
 import { thumbnailService } from './thumbnail-service'
 import { databaseService } from '../database/database-service'
-import { isRendererThumbnailCapable } from './renderer-thumbnail-extensions'
+import {
+  isRendererThumbnailCapable,
+  evaluateSnapshotProbe,
+  isCaptureLikelyBlank,
+  resolveSnapshotPreloadPath,
+  DEFAULT_CAPTURE_SETTLE_MS,
+  type SnapshotDomProbe,
+  type SnapshotMediaRect,
+  type SnapshotProbeDecision
+} from './renderer-thumbnail-extensions'
+
+export {
+  evaluateSnapshotProbe,
+  isCaptureLikelyBlank,
+  resolveSnapshotPreloadPath,
+  type SnapshotDomProbe,
+  type SnapshotProbeDecision
+}
 
 export interface RendererThumbnailBackfillTask {
   filePath: string
@@ -44,7 +62,9 @@ export interface RendererThumbnailRuntimeDeps {
 }
 
 const PER_FILE_TIMEOUT_MS = 12_000
-const CAPTURE_SETTLE_MS = 3_500
+const CAPTURE_SETTLE_MS = DEFAULT_CAPTURE_SETTLE_MS
+const SNAPSHOT_PROBE_INTERVAL_MS = 250
+const SNAPSHOT_READY_PAINT_DELAY_MS = 800
 const IDLE_DESTROY_MS = 5_000
 const SNAPSHOT_SIZE = 512
 
@@ -203,6 +223,14 @@ class RendererThumbnailBackfillService {
       return this.hiddenWin
     }
 
+    const preloadPath = resolveSnapshotPreloadPath(__dirname)
+    if (!fsSync.existsSync(preloadPath)) {
+      logger.error(
+        LogCategory.FILE_PROCESSOR,
+        `[RendererThumbBackfill] 隐藏窗口 preload 脚本不存在: ${preloadPath}`
+      )
+    }
+
     const win = new BrowserWindow({
       width: 640,
       height: 640,
@@ -212,7 +240,7 @@ class RendererThumbnailBackfillService {
       skipTaskbar: true,
       focusable: false,
       webPreferences: {
-        preload: path.join(__dirname, '../../preload/preload.js'),
+        preload: preloadPath,
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
@@ -461,8 +489,9 @@ class RendererThumbnailBackfillService {
     })
 
     let timeoutTimer: NodeJS.Timeout | null = null
-    let settleTimer: NodeJS.Timeout | null = null
+    let probeStopped = false
     try {
+      const startedAt = Date.now()
       const timeoutPromise = new Promise<'timeout'>(resolve => {
         timeoutTimer = setTimeout(() => resolve('timeout'), PER_FILE_TIMEOUT_MS)
       })
@@ -476,18 +505,85 @@ class RendererThumbnailBackfillService {
         return { succeeded: false }
       }
 
-      // 等待渲染器主动回写，或在加载稳定后使用 capturePage 兜底截帧
-      const settlePromise = new Promise<'settle'>(resolve => {
-        settleTimer = setTimeout(() => resolve('settle'), CAPTURE_SETTLE_MS)
-      })
+      const sharpMod = await import('sharp')
+      const sharpFn = ((sharpMod as any).default ?? sharpMod) as any
+
+      // 优先等待渲染器主动回写；同时轮询 DOM 就绪/错误状态，并对候选截帧做像素方差/熵校验，
+      // 严禁对加载中、报错占位页或 WASM 尚未绘出模型的空白 <canvas> 落盘。
+      const readinessPromise = (async (): Promise<{
+        outcome: 'ready_for_capture' | 'abort_error'
+        detail?: string
+        pngBuffer?: Buffer
+      }> => {
+        while (!probeStopped && !win.isDestroyed()) {
+          const probe = await this.probeSnapshotDom(win)
+          const elapsed = Date.now() - startedAt
+          const decision = evaluateSnapshotProbe(probe, elapsed)
+          if (decision === 'abort_error') {
+            return {
+              outcome: 'abort_error',
+              detail:
+                probe?.detail || (probe?.hasErrorText ? 'error UI detected' : 'renderer error')
+            }
+          }
+          if (decision === 'capture') {
+            await new Promise(r => setTimeout(r, SNAPSHOT_READY_PAINT_DELAY_MS))
+            if (probeStopped || win.isDestroyed()) {
+              return { outcome: 'abort_error', detail: 'stopped' }
+            }
+            const recheck = await this.probeSnapshotDom(win)
+            if (recheck && (recheck.status === 'error' || recheck.hasErrorText)) {
+              return { outcome: 'abort_error', detail: recheck.detail || 'late error UI' }
+            }
+            if (recheck && (recheck.hasSpinner || !recheck.hasRenderableMedia)) {
+              continue
+            }
+            const rect = recheck?.mediaRect ?? probe?.mediaRect ?? null
+            const captureRect =
+              rect && rect.width >= 64 && rect.height >= 64
+                ? {
+                    x: Math.max(0, Math.floor(rect.x)),
+                    y: Math.max(0, Math.floor(rect.y)),
+                    width: Math.max(64, Math.floor(rect.width)),
+                    height: Math.max(64, Math.floor(rect.height))
+                  }
+                : undefined
+            const captured = captureRect
+              ? await win.webContents.capturePage(captureRect)
+              : await win.webContents.capturePage()
+            if (!captured || captured.isEmpty()) {
+              await new Promise(r => setTimeout(r, 500))
+              continue
+            }
+            const candidatePng = captured.toPNG()
+            try {
+              const stats = await sharpFn(candidatePng).stats()
+              if (isCaptureLikelyBlank(stats)) {
+                // 画布尚为空白/纯底色（如 occt-import-js WASM 仍在三角化 STEP 模型），继续等待
+                await new Promise(r => setTimeout(r, 500))
+                continue
+              }
+            } catch {
+              // stats 读取异常时继续走落盘流程
+            }
+            return {
+              outcome: 'ready_for_capture',
+              pngBuffer: candidatePng
+            }
+          }
+          await new Promise(r => setTimeout(r, SNAPSHOT_PROBE_INTERVAL_MS))
+        }
+        return { outcome: 'abort_error', detail: 'window destroyed' }
+      })()
 
       const raceFirst = await Promise.race([
-        savedByRendererPromise.then(() => 'saved' as const),
-        settlePromise,
-        timeoutPromise
+        savedByRendererPromise.then(() => ({ outcome: 'saved' as const })),
+        readinessPromise,
+        timeoutPromise.then(() => ({ outcome: 'timeout' as const }))
       ])
+      probeStopped = true
 
-      if (raceFirst === 'saved') {
+      if (raceFirst.outcome === 'saved') {
         if (!verifyFingerprintStillMatches()) {
           logger.debug(
             LogCategory.FILE_PROCESSOR,
@@ -502,14 +598,27 @@ class RendererThumbnailBackfillService {
         return { succeeded: true, workspaceId, workspaceFileId }
       }
 
-      if (raceFirst === 'timeout' || win.isDestroyed()) {
+      if (raceFirst.outcome === 'abort_error') {
+        logger.warn(
+          LogCategory.FILE_PROCESSOR,
+          `[RendererThumbBackfill] 渲染失败，已拦截错误页截帧: ${path.basename(task.filePath)} (${raceFirst.detail || 'unknown'})`
+        )
         this.failedKeys.add(key)
         return { succeeded: false }
       }
 
-      // 兜底：对 Flyfish 3D/CAD 等通用预览页面执行 capturePage 截帧并压缩落盘
-      const captured = await win.webContents.capturePage()
-      if (!captured || captured.isEmpty()) {
+      if (raceFirst.outcome === 'timeout' || win.isDestroyed()) {
+        logger.warn(
+          LogCategory.FILE_PROCESSOR,
+          `[RendererThumbBackfill] 渲染超时未就绪，放弃截帧避免保存空白/加载页: ${path.basename(task.filePath)}`
+        )
+        this.failedKeys.add(key)
+        return { succeeded: false }
+      }
+
+      // 兜底：使用已通过空白帧校验的画布截帧压缩落盘
+      const pngBuffer = raceFirst.outcome === 'ready_for_capture' ? raceFirst.pngBuffer : undefined
+      if (!pngBuffer || pngBuffer.length === 0) {
         this.failedKeys.add(key)
         return { succeeded: false }
       }
@@ -520,9 +629,6 @@ class RendererThumbnailBackfillService {
         )
         return { succeeded: false }
       }
-      const pngBuffer = captured.toPNG()
-      const sharpMod = await import('sharp')
-      const sharpFn = ((sharpMod as any).default ?? sharpMod) as any
       const outputPath = await thumbnailService.ensureThumbnailPathForFingerprint(fingerprint)
       await sharpFn(pngBuffer)
         .resize(SNAPSHOT_SIZE, SNAPSHOT_SIZE, { fit: 'inside', withoutEnlargement: true })
@@ -550,8 +656,97 @@ class RendererThumbnailBackfillService {
       )
       return { succeeded: true, workspaceId, workspaceFileId }
     } finally {
+      probeStopped = true
       if (timeoutTimer) clearTimeout(timeoutTimer)
-      if (settleTimer) clearTimeout(settleTimer)
+    }
+  }
+
+  private async probeSnapshotDom(win: BrowserWindow): Promise<SnapshotDomProbe | null> {
+    if (win.isDestroyed()) return null
+    try {
+      const res = await win.webContents.executeJavaScript(
+        `(() => {
+          const status = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.snapshotStatus) || '';
+          const detail = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.snapshotDetail) || '';
+          const isVisible = (el) => {
+            if (!el || !el.getBoundingClientRect) return false;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return false;
+            const style = window.getComputedStyle(el);
+            return style.display !== 'none' && style.visibility !== 'hidden' && parseFloat(style.opacity || '1') > 0.05;
+          };
+          const detectSpinner = (root) => {
+            if (!root || !root.querySelectorAll) return false;
+            const candidates = root.querySelectorAll('.animate-spin, [role="progressbar"], [class*="spinner"], [class*="Spinner"], [class*="loading"], [class*="Loading"]');
+            for (const el of candidates) {
+              if (!isVisible(el)) continue;
+              const cls = String(el.className || '');
+              const rect = el.getBoundingClientRect();
+              if (
+                cls.includes('animate-spin') ||
+                el.getAttribute('role') === 'progressbar' ||
+                (rect.width <= 120 && rect.height <= 120)
+              ) {
+                return true;
+              }
+            }
+            const all = root.querySelectorAll('*');
+            for (const node of all) {
+              if (node.shadowRoot && detectSpinner(node.shadowRoot)) return true;
+            }
+            return false;
+          };
+          const hasSpinner = detectSpinner(document);
+          const collectText = (root) => {
+            if (!root) return '';
+            let out = root.body ? (root.body.innerText || '') : (root.textContent || '');
+            if (root.querySelectorAll) {
+              for (const node of root.querySelectorAll('*')) {
+                if (node.shadowRoot) out += ' ' + collectText(node.shadowRoot);
+              }
+            }
+            return out;
+          };
+          const bodyText = collectText(document);
+          // 仅检测纯技术型桥接故障标识，禁止在业务逻辑中匹配自然语言中文错误文案；
+          // 各预览组件已统一通过 documentElement.dataset.snapshotStatus = 'error' 上报结构化错误态。
+          const hasErrorText = bodyText.includes('IPC unavailable');
+          let bestRect = null;
+          let bestArea = 0;
+          const findLargestMedia = (root) => {
+            if (!root || !root.querySelectorAll) return;
+            const els = root.querySelectorAll('canvas, svg, img');
+            for (const el of els) {
+              if (!isVisible(el)) continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width >= 64 && rect.height >= 64) {
+                const area = rect.width * rect.height;
+                if (area > bestArea) {
+                  bestArea = area;
+                  bestRect = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+                }
+              }
+            }
+            const all = root.querySelectorAll('*');
+            for (const node of all) {
+              if (node.shadowRoot) findLargestMedia(node.shadowRoot);
+            }
+          };
+          findLargestMedia(document);
+          return {
+            status,
+            detail,
+            hasSpinner,
+            hasErrorText,
+            hasRenderableMedia: bestArea > 0,
+            mediaRect: bestRect
+          };
+        })()`,
+        true
+      )
+      return res as SnapshotDomProbe
+    } catch {
+      return null
     }
   }
 

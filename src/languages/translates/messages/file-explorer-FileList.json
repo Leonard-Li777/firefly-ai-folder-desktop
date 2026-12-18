@@ -9,7 +9,7 @@
     "de-DE": "Derzeit sind keine Dateien zum Anzeigen vorhanden. Haben Sie die Dateieinschlussregeln falsch eingestellt?",
     "fr-FR": "Il n'y a actuellement aucun fichier à afficher. Avez-vous mal défini les règles d'inclusion de fichiers ?",
     "ko-KR": "현재 표시할 파일이 없습니다. 파일 포함 규칙을 잘못 설정하셨나요?",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8194-8222)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8316-8344)"],
     "$id": 31896,
     "$reviewed": {
       "ar-EG": "fae72364",
@@ -33,7 +33,7 @@
     "de-DE": "Die Whitelist zum Einschließen von Dateien wurde im aktuellen Arbeitsverzeichnis aktiviert und Dateien, die nicht in der Whitelist enthalten sind, wurden automatisch ausgeblendet.",
     "fr-FR": "La liste blanche d'inclusion de fichiers a été activée dans le répertoire de travail actuel et les fichiers ne figurant pas dans la liste blanche ont été automatiquement masqués.",
     "ko-KR": "현재 작업 디렉터리에서 파일 포함 화이트리스트가 활성화되었으며 화이트리스트에 없는 파일은 자동으로 숨겨졌습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8250-8286)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8372-8408)"],
     "$id": 31897,
     "$reviewed": {
       "ar-EG": "c6e538ee",
@@ -57,7 +57,7 @@
     "de-DE": "Sehen Sie sich jetzt die Dateizulassungs-, Einschluss- und Ausschlusskonfigurationen an",
     "fr-FR": "Afficher les configurations d'admission et d'inclusion et d'exclusion de fichiers maintenant",
     "ko-KR": "지금 파일 허용, 포함 및 제외 구성 보기",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8624-8643)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8746-8765)"],
     "$id": 31898,
     "$reviewed": {
       "ar-EG": "4a0c63a0",
@@ -81,7 +81,7 @@
     "de-DE": "Verzeichnis ist leer",
     "fr-FR": "Le répertoire est vide",
     "ko-KR": "디렉터리가 비어 있습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8761-8769)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(8883-8891)"],
     "$id": 8509,
     "$reviewed": {
       "ar-EG": "6c39f5e4",
@@ -105,7 +105,7 @@
     "de-DE": "{count} Elemente ausgewählt",
     "fr-FR": "{count} éléments sélectionnés",
     "ko-KR": "{count}개 항목이 선택됨",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14611-14630)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14775-14794)"],
     "$id": 33535,
     "$reviewed": {
       "ar-EG": "8df95676",
@@ -131,7 +131,7 @@
     "ko-KR": "배치 재분석",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5406-5416)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(14686-14696)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14850-14860)"
     ],
     "$id": 22250,
     "$reviewed": {
@@ -158,7 +158,7 @@
     "ko-KR": "배치 이름 변경",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5691-5699)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(14718-14726)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14882-14890)"
     ],
     "$id": 22251,
     "$reviewed": {
@@ -185,7 +185,7 @@
     "ko-KR": "대량 라벨",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5885-5893)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(14745-14753)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14909-14917)"
     ],
     "$id": 22252,
     "$reviewed": {
@@ -212,7 +212,7 @@
     "ko-KR": "일괄 정렬",
     "$files": [
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(6056-6064)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(14777-14785)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14941-14949)"
     ],
     "$id": 22253,
     "$reviewed": {
@@ -237,7 +237,7 @@
     "de-DE": "Auswahl aufheben",
     "fr-FR": "Effacer la sélection",
     "ko-KR": "선택 해제",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14806-14814)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14970-14978)"],
     "$id": 33536,
     "$reviewed": {
       "ar-EG": "ee6697f6",
@@ -262,8 +262,8 @@
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(21376-21387)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(23778-23789)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(24525-24536)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(27116-27127)"
     ],
     "$id": 20123,
     "$reviewed": {
@@ -288,7 +288,7 @@
     "de-DE": "Dateien werden geladen...",
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(21391-21404)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24540-24553)"],
     "$id": 22204,
     "$reviewed": {
       "ar-EG": "4d7e3424",
@@ -313,8 +313,8 @@
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(21486-21513)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(23821-23848)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(24635-24662)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(27159-27186)"
     ],
     "$id": 22205,
     "$reviewed": {
@@ -339,7 +339,7 @@
     "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(21531-21552)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24680-24701)"],
     "$id": 22206,
     "$reviewed": {
       "ar-EG": "e9fe57d6",
@@ -363,7 +363,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24011-24024)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(27349-27362)"],
     "$id": 20124,
     "$reviewed": {
       "ar-EG": "5b7140e5",
@@ -387,7 +387,7 @@
     "de-DE": "Es wurden keine passenden Dokumente gefunden. Versuchen Sie bitte, die Schlüsselwörter zu ändern",
     "fr-FR": "Aucun document correspondant n'a été récupéré, veuillez essayer de modifier les mots-clés",
     "ko-KR": "일치하는 문서가 검색되지 않았습니다. 키워드를 변경해 보세요.",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24054-24078)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(27392-27416)"],
     "$id": 22207,
     "$reviewed": {
       "ar-EG": "39b3672c",
@@ -411,7 +411,7 @@
     "de-DE": "Suchliste wird vorbereitet...",
     "fr-FR": "Préparation de la liste de recherche...",
     "ko-KR": "검색 목록 준비 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24157-24172)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(27495-27510)"],
     "$id": 22208,
     "$reviewed": {
       "ar-EG": "1adab4ec",
@@ -436,8 +436,8 @@
     "fr-FR": "Préparation de la grille...",
     "ko-KR": "그리드 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(28028-28041)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(29323-29336)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(31353-31366)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(32457-32470)"
     ],
     "$id": 8512,
     "$reviewed": {
@@ -463,8 +463,8 @@
     "fr-FR": "Préparation de la liste...",
     "ko-KR": "목록 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(31928-31941)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(32449-32462)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(35139-35152)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(35956-35969)"
     ],
     "$id": 8510,
     "$reviewed": {
@@ -1014,7 +1014,7 @@
     "fr-FR": "Niveau de qualité",
     "ko-KR": "품질평가점수",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2274-2282)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2350-2358)"
     ],
     "$id": 33537,
     "$reviewed": {
@@ -1040,7 +1040,7 @@
     "fr-FR": "Décrire",
     "ko-KR": "설명하다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2324-2330)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2400-2406)"
     ],
     "$id": 33538,
     "$reviewed": {
@@ -1066,7 +1066,7 @@
     "fr-FR": "Étiquettes",
     "ko-KR": "태그",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2365-2371)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2441-2447)"
     ],
     "$id": 33539,
     "$reviewed": {
@@ -1092,7 +1092,7 @@
     "fr-FR": "Auteur",
     "ko-KR": "작가",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2408-2414)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2484-2490)"
     ],
     "$id": 33540,
     "$reviewed": {
@@ -1118,7 +1118,7 @@
     "fr-FR": "Langue",
     "ko-KR": "언어",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2453-2459)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2529-2535)"
     ],
     "$id": 33541,
     "$reviewed": {
@@ -1144,7 +1144,7 @@
     "fr-FR": "Date d'analyse",
     "ko-KR": "분석일자",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2500-2508)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(2576-2584)"
     ],
     "$id": 33542,
     "$reviewed": {
@@ -1170,7 +1170,7 @@
     "fr-FR": "Restaurer la largeur de colonne par défaut",
     "ko-KR": "기본 열 너비 복원",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(3117-3127)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(3193-3203)"
     ],
     "$id": 33543,
     "$reviewed": {
@@ -1196,7 +1196,7 @@
     "fr-FR": "Nom de fichier intelligent",
     "ko-KR": "스마트 파일 이름",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(6334-6343)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(6488-6497)"
     ],
     "$id": 8503,
     "$reviewed": {
@@ -1222,7 +1222,7 @@
     "fr-FR": "Nom",
     "ko-KR": "이름",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(6347-6353)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(6501-6507)"
     ],
     "$id": 8504,
     "$reviewed": {
@@ -1248,7 +1248,7 @@
     "fr-FR": "Statut d'analyse",
     "ko-KR": "분석 상태",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(9791-9799)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(9945-9953)"
     ],
     "$id": 8505,
     "$reviewed": {
@@ -1274,7 +1274,7 @@
     "fr-FR": "Date de modification",
     "ko-KR": "수정 날짜",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(10954-10962)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(11108-11116)"
     ],
     "$id": 8506,
     "$reviewed": {
@@ -1300,7 +1300,7 @@
     "fr-FR": "Type",
     "ko-KR": "유형",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(11436-11442)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(11590-11596)"
     ],
     "$id": 8507,
     "$reviewed": {
@@ -1326,7 +1326,7 @@
     "fr-FR": "Taille",
     "ko-KR": "크기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(11912-11918)"
+      "src/renderer/components/file-explorer/FileList/components/FileListListHeader.tsx(12066-12072)"
     ],
     "$id": 8508,
     "$reviewed": {
@@ -1427,9 +1427,9 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23647-23655)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(24047-24055)",
       "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11764-11772)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(26839-26847)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(26939-26947)"
     ],
     "$id": 8511,
     "$reviewed": {

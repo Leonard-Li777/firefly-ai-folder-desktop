@@ -39,6 +39,8 @@ export async function resolveStage2ThumbTask(params: {
   existingThumbCheck: { exists: boolean; absolutePath: string }
   rootWorkspaceDir: { path: string }
   existingWorkspaceFile: any
+  /** 用户主动点击“重新分析”时跳过旧 CAS 缩略图复用并清理旧缓存，允许重建修复受损封面 */
+  forceReanalyze?: boolean
 }): Promise<string | undefined> {
   const {
     itemName,
@@ -52,14 +54,35 @@ export async function resolveStage2ThumbTask(params: {
     existingThumbnailPath,
     existingThumbCheck,
     rootWorkspaceDir,
-    existingWorkspaceFile
+    existingWorkspaceFile,
+    forceReanalyze = false
   } = params
 
-  if (existingThumbnailPath) return existingThumbnailPath
+  const lowerExt = path.extname(filePath).toLowerCase()
+  const isSharpVectorAsset = lowerExt === '.idml' || lowerExt === '.atlas'
 
-  // 物理磁盘优先复用检查：若全局 CAS 或历史目录已存在该文件指纹的缩略图，直接复用，不重复生成
-  if (existingThumbCheck.exists) {
-    return existingThumbCheck.absolutePath
+  // 仅当 Stage 2 自身具备确定性重绘能力（.idml/.atlas Sharp 矢量直出）且用户触发 forceReanalyze 时跳过旧缓存重绘；
+  // 其他前端渲染器补图格式（.blend/.igs/.step/.glb/.ttf 等）在 D1 视觉回流时也会带 forceReanalyze=true，
+  // 必须保留当前指纹刚生成好的 CAS 缩略图供 Stage 3/4 视觉分析，严禁在此删除！
+  // 优先校验按当前 fileFingerprint 命中的 CAS 缩略图，仅当指纹未变化时才回退复用 DB 旧 existingThumbnailPath，
+  // 防止文件就地修改后新指纹误沿用旧版本的陈旧缩略图。
+  if (!(forceReanalyze && isSharpVectorAsset)) {
+    if (existingThumbCheck.exists) {
+      return existingThumbCheck.absolutePath
+    }
+    const fingerprintUnchanged =
+      !fileFingerprint ||
+      !existingWorkspaceFile?.file_fingerprint ||
+      existingWorkspaceFile.file_fingerprint === fileFingerprint
+    if (existingThumbnailPath && fingerprintUnchanged) {
+      const resolvedExisting = resolveThumbnailAbsolutePath(
+        rootWorkspaceDir?.path,
+        existingThumbnailPath
+      )
+      if (!resolvedExisting || fs.existsSync(resolvedExisting)) {
+        return existingThumbnailPath
+      }
+    }
   }
 
   if (isNativeImage) {
@@ -87,15 +110,19 @@ export async function resolveStage2ThumbTask(params: {
     }
   }
 
-  // PDF/Office/视频/多媒体等：统一通过 Omni 微服务获取封面缩略图，落盘至全局 CAS 目录
+  // PDF/Office/视频/多媒体/矢量设计资产等：优先 Sharp 矢量出图（.idml/.atlas），再走 Omni 微服务，落盘至全局 CAS 目录
   if (fileFingerprint) {
     try {
       const outPath = await thumbnailService.ensureThumbnailPathForFingerprint(fileFingerprint)
+      const vectorSuccess = await thumbnailService.generateVectorAssetThumbnail(filePath, outPath)
+      if (vectorSuccess) {
+        return outPath
+      }
       const success = await (thumbnailService as any).generateThumbnailFallback(
         filePath,
         outPath,
         String(existingWorkspaceFile?.id || ''),
-        { skipIfExists: existingThumbCheck.exists, enableOfficeCover }
+        { skipIfExists: !forceReanalyze && existingThumbCheck.exists, enableOfficeCover }
       )
       if (success) {
         return outPath

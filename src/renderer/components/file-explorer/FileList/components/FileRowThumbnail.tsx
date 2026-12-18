@@ -40,10 +40,10 @@ export const FileRowThumbnail: React.FC<FileRowThumbnailProps> = React.memo(
 
     useEffect(() => {
       setImgError(false)
-    }, [url])
+    }, [url, refreshKey])
 
     const finalUrl =
-      url && refreshKey
+      url && refreshKey && !url.startsWith('data:') && !url.startsWith('blob:')
         ? url.includes('?')
           ? `${url}&t=${refreshKey}`
           : `${url}?t=${refreshKey}`

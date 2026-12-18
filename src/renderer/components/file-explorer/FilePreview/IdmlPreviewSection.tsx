@@ -11,7 +11,10 @@ import { Button } from '../../ui/button'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { parseIdmlBuffer, type IdmlDocument } from '../../../lib/idml-parser'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
-import { captureSvgThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  captureSvgThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface IdmlPreviewSectionProps {
   filePath: string
@@ -81,7 +84,9 @@ export const IdmlPreviewSection: React.FC<IdmlPreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[IdmlPreview] 解析 .idml 文件失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 InDesign IDML 文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 InDesign IDML 文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) {
           setLoading(false)

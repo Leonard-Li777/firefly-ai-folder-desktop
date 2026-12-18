@@ -24,6 +24,7 @@ export interface LightweightFileItem {
   extension: string | null
   size?: number
   author?: string | null
+  thumbnailPath?: string | null
   qualityScore?: number | null
   isAnalyzed?: boolean
   is_analyzed?: number
@@ -261,6 +262,7 @@ export class DatabaseHelper {
               f.extension,
               f.size,
               f.author,
+              wf.thumbnail_path as thumbnailPath,
               wf.is_analyzed as isAnalyzed,
               wf.is_analyzed
             FROM workspace_files wf
@@ -291,6 +293,7 @@ export class DatabaseHelper {
               f.extension,
               f.size,
               f.author,
+              wf.thumbnail_path as thumbnailPath,
               wf.is_analyzed as isAnalyzed,
               wf.is_analyzed
             FROM workspace_files wf
@@ -321,6 +324,7 @@ export class DatabaseHelper {
           f.extension,
           f.size,
           f.author,
+          wf.thumbnail_path as thumbnailPath,
           wf.is_analyzed as isAnalyzed,
           wf.is_analyzed
         FROM workspace_files wf
@@ -349,6 +353,7 @@ export class DatabaseHelper {
           f.extension,
           f.size,
           f.author,
+          wf.thumbnail_path as thumbnailPath,
           wf.is_analyzed as isAnalyzed,
           wf.is_analyzed
         FROM workspace_files wf
