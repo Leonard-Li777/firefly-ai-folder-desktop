@@ -95,6 +95,7 @@ import {
   queryNameMap as queryNameMapImpl,
   type BuildRankedCandidatesOptions
 } from './hybrid-ranking-and-assembly'
+import { tryAugmentVecRankMapWithWeMMRoute5 } from './wemm-search-integration'
 
 export * from './hybrid-search-constants'
 export * from './clip-gate'
@@ -400,7 +401,8 @@ function resolveSharedAvEnhanceDao(
   }
 
   const defaultResolver: (workspaceId: string) => string | null =
-    resolveBoundAccountId ?? (() => getRegisteredWeMMPolicyReader()?.resolveCurrentAccountId() ?? null)
+    resolveBoundAccountId ??
+    (() => getRegisteredWeMMPolicyReader()?.resolveCurrentAccountId() ?? null)
   const getQuotaPolicy = () =>
     getRegisteredWeMMPolicyReader()?.getQuotaPolicy() ?? {
       freeCapRatio: 0.6,
@@ -416,6 +418,40 @@ function resolveSharedAvEnhanceDao(
     fallbackAvEnhanceDaoCache.set(db, dao)
   }
   return dao
+}
+
+/**
+ * 读路径 Stage 3 摘要权益门控独立入口（供 `HybridSearchArbiter.getStage3SummaryForRead` 与 IPC 详情页复用）
+ */
+export function readStage3SummaryForFile(
+  db: Database.Database,
+  workspaceId: string | number,
+  fileFingerprint: string,
+  dao?: VideoAvEnhancementDao
+): Stage3Summary | null {
+  const wsId = String(workspaceId)
+  const effectiveDao = resolveSharedAvEnhanceDao(db, dao)
+  const segments = effectiveDao.getVideoSegments(wsId, fileFingerprint)
+  const seg0 = segments.find(s => s.seg_index === 0)
+  if (!seg0 || !seg0.stage3_summary_json) return null
+  try {
+    const parsed = JSON.parse(seg0.stage3_summary_json) as Stage3Summary
+    const tier = effectiveDao.getWorkspaceEffectiveTier(wsId)
+    return filterStage3SummaryForTier(
+      parsed,
+      seg0.video_duration_sec,
+      tier,
+      effectiveDao.getCurrentQuotaPolicy()
+    )
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[HybridSearchArbiter] 解析 stage3_summary_json 失败 (${fileFingerprint}): ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    )
+    return null
+  }
 }
 
 export class HybridSearchArbiter {
@@ -920,7 +956,6 @@ export class HybridSearchArbiter {
         )
       })
     }
-    if (vectorResult === null && !pinyinHit) failures.vector = true
     const vecRankMap = new Map<
       string,
       {
@@ -938,6 +973,25 @@ export class HybridSearchArbiter {
         matchedChunks: v.matchedChunks
       })
     }
+
+    // WeMM Route 5 双路增强融合（仅工作区检索且非拼音命中时，0ms 门控无 v5 向量/冷态/Wave 占用直接跳过）
+    if (!pinyinHit && shortHanWorkspaceId != null) {
+      await tryAugmentVecRankMapWithWeMMRoute5({
+        db: this.db,
+        workspaceId: shortHanWorkspaceId,
+        keyword,
+        poolSize,
+        thresholds,
+        vectorResult,
+        vecRankMap,
+        whereClauses,
+        queryParams,
+        filterMembersFromBase: (fps, clauses, paramsList) =>
+          this.filterMembersFromBase(fps, clauses, paramsList),
+        searchWeMMDualRoute: req => this.searchWeMMDualRoute(req)
+      })
+    }
+    if (vectorResult === null && vecRankMap.size === 0 && !pinyinHit) failures.vector = true
 
     // 工单 12：CLIP 命中转成 rankMap（null = 本路熔断/失败，空数组 = 门禁未过或无命中）
     const clipRankMap = new Map<string, { rank: number; score: number }>()
@@ -1096,7 +1150,12 @@ export class HybridSearchArbiter {
       if (parsedKey && parsedKey.workspaceId !== wsId) continue
       const fileFingerprint = parsedKey?.fileFingerprint ?? raw.fileFingerprint
       const chunkIdx = parsedKey?.chunkIdx ?? raw.chunkIdx
-      if (!fileFingerprint || typeof chunkIdx !== 'number' || !Number.isFinite(chunkIdx) || chunkIdx < 0) {
+      if (
+        !fileFingerprint ||
+        typeof chunkIdx !== 'number' ||
+        !Number.isFinite(chunkIdx) ||
+        chunkIdx < 0
+      ) {
         continue
       }
       parsedRoute5.push({
@@ -1174,29 +1233,7 @@ export class HybridSearchArbiter {
     fileFingerprint: string,
     dao?: VideoAvEnhancementDao
   ): Stage3Summary | null {
-    const wsId = String(workspaceId)
-    const effectiveDao = resolveSharedAvEnhanceDao(this.db, dao)
-    const segments = effectiveDao.getVideoSegments(wsId, fileFingerprint)
-    const seg0 = segments.find(s => s.seg_index === 0)
-    if (!seg0 || !seg0.stage3_summary_json) return null
-    try {
-      const parsed = JSON.parse(seg0.stage3_summary_json) as Stage3Summary
-      const tier = effectiveDao.getWorkspaceEffectiveTier(wsId)
-      return filterStage3SummaryForTier(
-        parsed,
-        seg0.video_duration_sec,
-        tier,
-        effectiveDao.getCurrentQuotaPolicy()
-      )
-    } catch (err) {
-      logger.warn(
-        LogCategory.VIRTUAL_DIRECTORY,
-        `[HybridSearchArbiter] 解析 stage3_summary_json 失败 (${fileFingerprint}): ${
-          err instanceof Error ? err.message : String(err)
-        }`
-      )
-      return null
-    }
+    return readStage3SummaryForFile(this.db, workspaceId, fileFingerprint, dao)
   }
 
   /**

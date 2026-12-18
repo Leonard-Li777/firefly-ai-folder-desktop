@@ -31,6 +31,7 @@ import { resolveWeMMBackfillConfig } from '@firefly/core-engine/av-enhance/wemm-
 import type { Database } from 'better-sqlite3'
 import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import type { WeMMWaveOrchestrator } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
+import type { WeMMEngineClient } from '@firefly/core-engine/av-enhance/wemm-engine-client'
 import type {
   AvEnhanceEntitlementActor,
   WeMMPolicyProvider
@@ -109,6 +110,8 @@ export interface AvEnhanceIpcRuntime {
   db?: Database
   dao: VideoAvEnhancementDao
   orchestrator: WeMMWaveOrchestrator
+  engineClient?: WeMMEngineClient
+  isWeMMWarmResident?: () => boolean
   policyProvider?: WeMMPolicyProvider
   entitlementActor?: AvEnhanceEntitlementActor
   /** 非阻塞 O(1) 单行快照对齐 + 投递异步收敛（严禁在 IPC 同步路径批量改写大表） */
@@ -128,7 +131,19 @@ let setupBeforeQuitRegistered = false
 export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): void {
   activeRuntime = runtime
   runtimeExplicitlyCleared = runtime === null
-  setRegisteredAvEnhanceRuntime(runtime ? { db: runtime.db, dao: runtime.dao } : null)
+  setRegisteredAvEnhanceRuntime(
+    runtime
+      ? {
+          db: runtime.db,
+          dao: runtime.dao,
+          isWaveActive: () => runtime.orchestrator.isWaveActive(),
+          isWeMMWarmResident: runtime.isWeMMWarmResident,
+          embedQueryText: runtime.engineClient
+            ? req => runtime.engineClient!.embedQueryText(req)
+            : undefined
+        }
+      : null
+  )
 }
 
 export function getAvEnhanceIpcRuntime(): AvEnhanceIpcRuntime | null {

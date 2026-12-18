@@ -9,6 +9,9 @@ import type { VideoAvEnhancementDao } from '@firefly/core-engine/av-enhance/vide
 export interface RegisteredAvEnhanceDaoRuntime {
   db?: Database
   dao: VideoAvEnhancementDao
+  isWaveActive?: () => boolean
+  isWeMMWarmResident?: () => boolean
+  embedQueryText?: (req: { text: string; workspaceId?: string }) => Promise<{ embedding: number[] }>
 }
 
 export interface RegisteredWeMMPolicyReader {
@@ -19,9 +22,7 @@ export interface RegisteredWeMMPolicyReader {
 let registeredRuntime: RegisteredAvEnhanceDaoRuntime | null = null
 let registeredPolicyReader: RegisteredWeMMPolicyReader | null = null
 
-export function setRegisteredAvEnhanceRuntime(
-  runtime: RegisteredAvEnhanceDaoRuntime | null
-): void {
+export function setRegisteredAvEnhanceRuntime(runtime: RegisteredAvEnhanceDaoRuntime | null): void {
   registeredRuntime = runtime
 }
 

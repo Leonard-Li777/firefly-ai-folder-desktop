@@ -148,7 +148,12 @@ function isLeaseOwner(wsKey: string, leaseToken: number): boolean {
   return inFlightLeases.get(wsKey)?.leaseToken === leaseToken
 }
 
-function releaseLeaseIfOwner(wsKey: string, leaseToken: number, markCompleted: boolean, nowMs: number): void {
+function releaseLeaseIfOwner(
+  wsKey: string,
+  leaseToken: number,
+  markCompleted: boolean,
+  nowMs: number
+): void {
   if (!isLeaseOwner(wsKey, leaseToken)) {
     return
   }
@@ -184,7 +189,10 @@ export async function backfillWorkspaceVideosForAvEnhance(
     }
   }
 
-  const batchSize = Math.max(1, Math.min(500, Math.floor(options.batchSize ?? DEFAULT_BACKFILL_BATCH_SIZE)))
+  const batchSize = Math.max(
+    1,
+    Math.min(500, Math.floor(options.batchSize ?? DEFAULT_BACKFILL_BATCH_SIZE))
+  )
   const leaseMs = Math.max(1, options.leaseMs ?? DEFAULT_BACKFILL_LEASE_MS)
   const ttlMs = Math.max(0, options.ttlMs ?? DEFAULT_BACKFILL_TTL_MS)
   const nowFn = options.nowFn ?? Date.now
@@ -237,86 +245,99 @@ export async function backfillWorkspaceVideosForAvEnhance(
          AND wf.id > ?
          AND wf.file_fingerprint IS NOT NULL
          AND wf.file_fingerprint <> ''
-         AND f.file_group = 'video'
+         AND (
+           LOWER(TRIM(f.file_group)) = 'video'
+           OR (
+             LTRIM(f.file_group) LIKE '{%'
+             AND CASE
+               WHEN json_valid(f.file_group) = 1
+                 THEN LOWER(TRIM(CAST(json_extract(f.file_group, '$.group') AS TEXT)))
+             END = 'video'
+           )
+         )
        ORDER BY wf.id ASC
        LIMIT ?`
     )
 
-    const runSingleBatch = async (batchIndex: number): Promise<{ hasMore: boolean; enqueued: number }> => {
-    const rows = step1Stmt.all(wfWorkspaceBind, cursorId, batchSize) as Array<{
-      wf_id: number
-      file_fingerprint: string
-      exif: unknown
-      meta: unknown
-    }>
+    const runSingleBatch = async (
+      batchIndex: number
+    ): Promise<{ hasMore: boolean; enqueued: number }> => {
+      const rows = step1Stmt.all(wfWorkspaceBind, cursorId, batchSize) as Array<{
+        wf_id: number
+        file_fingerprint: string
+        exif: unknown
+        meta: unknown
+      }>
 
-    if (rows.length === 0) {
-      return { hasMore: false, enqueued: 0 }
-    }
-
-    cursorId = rows[rows.length - 1].wf_id
-
-    // 同批内去重（同工作区下可能有多份副本指向同一 file_fingerprint）
-    const candidateByFp = new Map<string, number>()
-    for (const row of rows) {
-      const fp = row.file_fingerprint?.trim()
-      if (!fp || candidateByFp.has(fp)) continue
-      const durationSec = extractVideoDurationSecFromRow(row)
-      if (Number.isFinite(durationSec) && durationSec > 0) {
-        candidateByFp.set(fp, durationSec)
+      if (rows.length === 0) {
+        return { hasMore: false, enqueued: 0 }
       }
-    }
 
-    let enqueuedThisBatch = 0
-    if (candidateByFp.size > 0) {
-      const fps = Array.from(candidateByFp.keys())
-      const placeholders = fps.map(() => '?').join(',')
-      const existingRows = db
-        .prepare(
-          `SELECT file_fingerprint FROM video_av_enhancements
-           WHERE workspace_id = ? AND seg_index = 0 AND file_fingerprint IN (${placeholders})`
-        )
-        .all(wsKey, ...fps) as Array<{ file_fingerprint: string }>
-      const existingSet = new Set(existingRows.map(r => r.file_fingerprint))
+      cursorId = rows[rows.length - 1].wf_id
 
-      const toInsert: Array<{ fp: string; durationSec: number }> = []
-      for (const [fp, durationSec] of candidateByFp) {
-        if (!existingSet.has(fp)) {
-          toInsert.push({ fp, durationSec })
+      // 同批内去重（同工作区下可能有多份副本指向同一 file_fingerprint）
+      const candidateByFp = new Map<string, number>()
+      for (const row of rows) {
+        const fp = row.file_fingerprint?.trim()
+        if (!fp || candidateByFp.has(fp)) continue
+        const durationSec = extractVideoDurationSecFromRow(row)
+        if (Number.isFinite(durationSec) && durationSec > 0) {
+          candidateByFp.set(fp, durationSec)
         }
       }
 
-      if (options.onBeforeBatchCommit) {
-        await options.onBeforeBatchCommit(batchIndex, leaseToken)
-      }
+      let enqueuedThisBatch = 0
+      if (candidateByFp.size > 0) {
+        const fps = Array.from(candidateByFp.keys())
+        const placeholders = fps.map(() => '?').join(',')
+        const existingRows = db
+          .prepare(
+            `SELECT file_fingerprint FROM video_av_enhancements
+           WHERE workspace_id = ? AND seg_index = 0 AND file_fingerprint IN (${placeholders})`
+          )
+          .all(wsKey, ...fps) as Array<{ file_fingerprint: string }>
+        const existingSet = new Set(existingRows.map(r => r.file_fingerprint))
 
-      // 围栏校验：提交前确认 leaseToken 仍为当前持有者，失配即退
-      if (!isLeaseOwner(wsKey, leaseToken)) {
-        abortedByLeaseLoss = true
-        return { hasMore: false, enqueued: 0 }
-      }
-
-      if (toInsert.length > 0) {
-        const commitBatch = db.transaction((items: Array<{ fp: string; durationSec: number }>) => {
-          for (const item of items) {
-            dao.enqueueVideoForEnhancement(wsKey, item.fp, item.durationSec)
+        const toInsert: Array<{ fp: string; durationSec: number }> = []
+        for (const [fp, durationSec] of candidateByFp) {
+          if (!existingSet.has(fp)) {
+            toInsert.push({ fp, durationSec })
           }
-        })
-        commitBatch(toInsert)
-        enqueuedThisBatch = toInsert.length
-      }
-    } else if (options.onBeforeBatchCommit) {
-      await options.onBeforeBatchCommit(batchIndex, leaseToken)
-      if (!isLeaseOwner(wsKey, leaseToken)) {
-        abortedByLeaseLoss = true
-        return { hasMore: false, enqueued: 0 }
-      }
-    }
+        }
 
-    batchesExecuted += 1
-    totalEnqueued += enqueuedThisBatch
-    return { hasMore: rows.length >= batchSize, enqueued: enqueuedThisBatch }
-  }
+        if (options.onBeforeBatchCommit) {
+          await options.onBeforeBatchCommit(batchIndex, leaseToken)
+        }
+
+        // 围栏校验：提交前确认 leaseToken 仍为当前持有者，失配即退
+        if (!isLeaseOwner(wsKey, leaseToken)) {
+          abortedByLeaseLoss = true
+          return { hasMore: false, enqueued: 0 }
+        }
+
+        if (toInsert.length > 0) {
+          const commitBatch = db.transaction(
+            (items: Array<{ fp: string; durationSec: number }>) => {
+              for (const item of items) {
+                dao.enqueueVideoForEnhancement(wsKey, item.fp, item.durationSec)
+              }
+            }
+          )
+          commitBatch(toInsert)
+          enqueuedThisBatch = toInsert.length
+        }
+      } else if (options.onBeforeBatchCommit) {
+        await options.onBeforeBatchCommit(batchIndex, leaseToken)
+        if (!isLeaseOwner(wsKey, leaseToken)) {
+          abortedByLeaseLoss = true
+          return { hasMore: false, enqueued: 0 }
+        }
+      }
+
+      batchesExecuted += 1
+      totalEnqueued += enqueuedThisBatch
+      return { hasMore: rows.length >= batchSize, enqueued: enqueuedThisBatch }
+    }
 
     const first = await runSingleBatch(0)
     const firstBatchEnqueued = first.enqueued
