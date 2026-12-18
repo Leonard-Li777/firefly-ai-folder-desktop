@@ -171,8 +171,8 @@ export function useFileListSmartCluster({
       })
       sigParts.push(
         useScopedIds
-          ? `${wsKey}#ids:${sortedIds.length}:${sortedIds[0]}:${sortedIds[sortedIds.length - 1]}`
-          : `${wsKey}#all:${bucket.fileCount}`
+          ? `v2:${wsKey}#ids:${sortedIds.length}:${sortedIds[0]}:${sortedIds[sortedIds.length - 1]}`
+          : `v2:${wsKey}#all:${bucket.fileCount}`
       )
     }
 
@@ -235,7 +235,13 @@ export function useFileListSmartCluster({
               workspaceId: batch.workspaceId,
               workspaceDirectoryPath: batch.workspaceDirectoryPath,
               fileIds: batch.fileIds,
-              maxDepth: 1
+              // 使用 2 层精细语义聚类并在前端展平取叶子语义簇，避免 maxDepth: 1 过粗退化为「纯文本 / 图片 / 快捷方式指向」等文件格式大类
+              maxDepth: 2,
+              maxRootDirectories: Math.min(16, Math.max(6, Math.ceil(Math.sqrt(batch.fileCount)))),
+              maxSubdirectories: 8,
+              maxLeafSize: 20,
+              similarityThreshold: 0.65,
+              clusteringMode: 'precise'
             }).catch(err => {
               logger.warn(LogCategory.RENDERER, '[FileList] 一级聚类分组 IPC 调用失败:', err)
               return null
