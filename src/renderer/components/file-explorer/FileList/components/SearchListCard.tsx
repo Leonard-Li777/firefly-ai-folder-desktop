@@ -619,8 +619,11 @@ export const SearchListCardPure = React.memo(
     }, [hasMatchedChunks, item.matchedChunks, item.matchedChunk])
 
     const effectiveCardHeight = cardHeight && cardHeight >= 80 ? Math.min(220, cardHeight) : 104
-    // 左侧缩略图尺寸随行高弹性放大（行高 104 时为 64px，最大 140px）
-    const mediaSize = Math.max(56, Math.min(140, Math.round(effectiveCardHeight * 0.65)))
+    const hasPreviewMedia = Boolean(activeImageUrl && !imgError)
+    // 左侧缩略图尺寸：有真实图片/3D 预览时随滑块弹性放大（64~140px），纯文件图标卡片保持紧凑方框（48~68px）避免空旷留白
+    const mediaSize = hasPreviewMedia
+      ? Math.max(56, Math.min(140, Math.round(effectiveCardHeight * 0.65)))
+      : Math.max(48, Math.min(68, Math.round(effectiveCardHeight * 0.55)))
     // 视频抽帧高度：按 16:9 比例等比变大变清晰（基准 38px，最大 80px）
     const chunkFrameHeight = Math.max(
       34,
@@ -729,7 +732,6 @@ export const SearchListCardPure = React.memo(
             ? 'bg-primary/10 dark:bg-primary/20 border-l-[3px] border-l-primary pl-[13px]'
             : 'hover:bg-accent/40 dark:hover:bg-accent/30'
         )}
-        style={{ minHeight: `${effectiveCardHeight}px` }}
         data-index={index}
         data-path={item.path}
         onClick={e => onItemClick(index, e)}
@@ -779,11 +781,7 @@ export const SearchListCardPure = React.memo(
         {/* ======================================================== */}
         {/* 右侧：弹性三行式信息流（标签与切片支持自动折行，最多 3 行可展开） */}
         {/* ======================================================== */}
-        <div
-          ref={contentColRef}
-          style={{ minHeight: `${effectiveCardHeight - 16}px` }}
-          className="flex-1 min-w-0 flex flex-col gap-1.5"
-        >
+        <div ref={contentColRef} className="flex-1 min-w-0 flex flex-col gap-1.5">
           {/* ------------------------------------------------------ */}
           {/* 第一行 (Row 1, 22px)：主文件名 + 双层 Flex 绝对右对齐度量列 */}
           {/* ------------------------------------------------------ */}
@@ -974,9 +972,9 @@ export const SearchListCardPure = React.memo(
           )}
 
           {/* ------------------------------------------------------ */}
-          {/* 第三行 (Row 3)：类型化专有内容（视频/音频切片自动折行最多 3 行，按钮固定右下角不单独占行） */}
+          {/* 第三行 (Row 3)：类型化专有内容（紧贴标签行自适应紧凑排布，视频/音频切片自动折行最多 3 行） */}
           {/* ------------------------------------------------------ */}
-          <div className="w-full flex-1 min-h-0 flex flex-col justify-center min-w-0">
+          <div className="w-full min-w-0">
             {/* 分支 1: 视频微缩抽帧序列（自动折行，默认最多 3 行） */}
             {isVideo && videoChunks.length > 0 ? (
               <div className="relative w-full min-w-0">
