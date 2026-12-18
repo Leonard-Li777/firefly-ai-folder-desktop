@@ -241,6 +241,15 @@ export const Organize: React.FC = () => {
     setInspectedFile(null)
   }, [])
 
+  const handleExternalAiNextStep = useCallback(() => {
+    setDraft({
+      name: '',
+      strategy: '',
+      source: 'external-ai'
+    })
+    setStage('custom-tree')
+  }, [])
+
   const isReadOnly = stage === 'organizing' || stage === 'done'
 
   const dropdownRef = useRef<HTMLDivElement>(null!)
@@ -690,19 +699,12 @@ export const Organize: React.FC = () => {
             {stage === 'external-ai' && (
               <Button
                 size="sm"
-                onClick={() => {
-                  setDraft({
-                    name: '',
-                    strategy: '',
-                    source: 'external-ai'
-                  })
-                  setStage('custom-tree')
-                }}
+                onClick={handleExternalAiNextStep}
                 className="text-xs gap-1.5 bg-primary hover:bg-primary/90 px-4 font-bold shadow-md shadow-primary/10 h-8 shrink-0"
-                title={t('第三方 AI 已生成目录结构，下一步')}
+                title={t('外部 AI 已生成目录结构，下一步')}
               >
                 <MaterialIcon icon="file_download" className="text-sm shrink-0" />
-                <span className="truncate">{t('第三方 AI 已生成目录结构，下一步')}</span>
+                <span className="truncate">{t('外部 AI 已生成目录结构，下一步')}</span>
               </Button>
             )}
 
@@ -1045,6 +1047,7 @@ export const Organize: React.FC = () => {
                             files={toOrganizeFiles}
                             highFrequencyTags={highFrequencyTags}
                             workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
+                            onNextStep={handleExternalAiNextStep}
                           />
                         )}
 

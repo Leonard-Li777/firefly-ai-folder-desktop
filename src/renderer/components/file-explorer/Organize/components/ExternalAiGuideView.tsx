@@ -10,6 +10,7 @@ interface ExternalAiGuideViewProps {
   files: any[]
   highFrequencyTags?: any
   workspaceDirectoryPath?: string
+  onNextStep?: () => void
 }
 
 const getAiPlatforms = () => [
@@ -45,7 +46,8 @@ const getAiPlatforms = () => [
 
 export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   files = [],
-  highFrequencyTags
+  highFrequencyTags,
+  onNextStep
 }) => {
   const [promptText, setPromptText] = useState('')
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true)
@@ -154,23 +156,30 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
         </div>
       </div>
 
-      {/* 主体左右双栏（自适应） */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-5 overflow-hidden">
-        {/* 左侧：文件画像提示词与一键复制 (55%) */}
-        <div className="flex-1 lg:max-w-[55%] flex flex-col h-full bg-card rounded-2xl border border-border/60 p-5 shadow-xs overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40 shrink-0">
+      {/* 主体左右双栏三步统一引导（左 1 -> 右上 2 -> 右下 3） */}
+      <div className="flex-1 min-h-0 rounded-2xl border border-border/60 bg-card shadow-xs overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
+        {/* 左栏：第 1 步 复制提示词 */}
+        <section
+          data-testid="external-ai-step-1"
+          className="lg:col-span-7 p-5 flex flex-col gap-3 min-h-0 lg:overflow-hidden"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 min-h-8 shrink-0">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <MaterialIcon icon="description" className="text-primary text-base shrink-0" />
-              <h3 className="text-sm font-bold text-foreground i18n-truncate">
-                {t('当前文件画像提示词')}
+              <h3 className="flex items-center gap-2 text-sm font-bold text-foreground min-w-0">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                  1
+                </span>
+                <span className="truncate i18n-truncate">{t('复制目录整理提示词')}</span>
               </h3>
-              <span className="text-[10px] text-muted-foreground font-mono bg-muted/50 px-2 py-0.5 rounded i18n-expand-fit">
+              <span className="text-[10px] text-muted-foreground font-mono bg-muted/60 px-2 py-0.5 rounded i18n-expand-fit">
                 {files.length} {t('个待整理文件')}
               </span>
             </div>
 
             <Button
+              type="button"
               size="sm"
+              data-testid="external-ai-copy-btn"
               onClick={handleCopy}
               disabled={isLoadingPrompt || !promptText}
               className={cn(
@@ -185,8 +194,12 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
             </Button>
           </div>
 
+          <p className="text-xs text-muted-foreground leading-relaxed shrink-0">
+            {t('点击「一键复制提示词」获取当前文件特征与目录规划说明（不含本地绝对路径）')}
+          </p>
+
           <label
-            className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 mb-2.5 shrink-0"
+            className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
             title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
           >
             <input
@@ -199,7 +212,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
             <span className="truncate">{t('脱敏，移除文件名（会降低AI对工作目录的理解）')}</span>
           </label>
 
-          <div className="flex-1 min-h-0 relative rounded-xl border border-border/40 bg-muted/20 overflow-hidden flex flex-col">
+          <div className="flex-1 min-h-[220px] lg:min-h-0 relative rounded-xl border border-border/60 bg-background/90 overflow-hidden flex flex-col">
             {isLoadingPrompt ? (
               <div className="flex-1 flex flex-col items-center justify-center gap-2 text-muted-foreground">
                 <MaterialIcon icon="sync" className="text-2xl animate-spin text-primary" />
@@ -208,102 +221,98 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
             ) : (
               <textarea
                 readOnly
+                aria-label={t('当前文件画像提示词预览')}
                 value={promptText}
                 className="flex-1 w-full p-4 font-mono text-xs leading-relaxed text-foreground bg-transparent resize-none focus:outline-hidden custom-scrollbar"
                 placeholder={t('提示词加载中...')}
               />
             )}
           </div>
-          <p className="text-[11px] text-muted-foreground/80 mt-2 px-1 shrink-0">
+          <p className="text-[11px] text-muted-foreground/80 px-0.5 shrink-0">
             {t('提示词中已明确约束外部 AI 首行输出【虚拟目录名称：xxxx】，导入时将自动识别。')}
           </p>
-        </div>
+        </section>
 
-        {/* 右侧：操作指引与外部 AI 快捷入口 (45%) */}
-        <div className="flex-1 lg:max-w-[45%] flex flex-col h-full justify-between gap-4 overflow-y-auto pr-0.5 custom-scrollbar">
-          {/* 操作步骤 */}
-          <div className="bg-card rounded-2xl border border-border/60 p-5 shadow-xs space-y-3.5 shrink-0">
-            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-              <MaterialIcon icon="format_list_numbered" className="text-cyan-600 text-base" />
-              <span>{t('操作流程 (极简4步)')}</span>
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              {[
-                {
-                  step: 1,
-                  title: t('复制定制提示词'),
-                  desc: t('点击左侧上方【一键复制提示词】按钮，内容已自动写入剪贴板。')
-                },
-                {
-                  step: 2,
-                  title: t('发送给外部 AI'),
-                  desc: t('打开常用的外部大模型对话窗口，直接粘贴并发送给 AI。')
-                },
-                {
-                  step: 3,
-                  title: t('等待外部 AI 规划生成'),
-                  desc: t('AI 将规划出 3 组带有虚拟目录名和完整层级的 Markdown 目录树。')
-                },
-                {
-                  step: 4,
-                  title: t('导入并极速智能归类'),
-                  desc: t('复制满意方案的代码块，点击右上角【已生成，下一步】导入完成秒级归类。')
-                }
-              ].map(item => (
-                <div key={item.step} className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 border border-cyan-500/20">
-                    {item.step}
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-foreground">{item.title}</h4>
-                    <p className="text-muted-foreground text-[11px] mt-0.5 leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 常用外部 AI 快捷直达 */}
-          <div className="bg-card rounded-2xl border border-border/60 p-5 shadow-xs space-y-3 shrink-0">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <MaterialIcon icon="open_in_new" className="text-primary text-base" />
-                <span>{t('常用外部 AI 快捷入口')}</span>
+        {/* 右栏：第 2 步 打开外部 AI + 第 3 步 进入下一步导入 */}
+        <div className="lg:col-span-5 p-5 flex flex-col gap-5 min-h-0 lg:overflow-y-auto custom-scrollbar">
+          {/* 第 2 步：打开外部 AI 助手 */}
+          <section
+            data-testid="external-ai-step-2"
+            className="flex flex-col gap-3 pb-5 border-b border-border/60 shrink-0"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 min-h-8">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-foreground min-w-0">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                  2
+                </span>
+                <span className="truncate i18n-truncate">{t('打开外部 AI 助手')}</span>
               </h3>
-              <span className="text-[11px] text-muted-foreground">{t('点击在默认浏览器打开')}</span>
+              <span className="text-[11px] text-muted-foreground shrink-0">
+                {t('点击在默认浏览器打开')}
+              </span>
             </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('打开常用外部大模型对话窗口，粘贴提示词发送并等待生成目录结构方案：')}
+            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {getAiPlatforms().map(p => (
-                <div
+                <button
                   key={p.name}
+                  type="button"
                   onClick={() => openExternalLink(p.url)}
-                  className="group cursor-pointer rounded-xl p-3 border border-border/50 bg-muted/15 hover:bg-muted/40 hover:border-cyan-500/40 transition-all flex items-center justify-between select-none"
+                  title={p.url}
+                  className="group cursor-pointer rounded-xl p-3 border border-border/60 bg-muted/15 hover:bg-muted/40 hover:border-primary/40 transition-all flex items-center justify-between text-left select-none"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 border border-cyan-500/20 group-hover:scale-105 transition-transform">
+                    <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-105 transition-transform">
                       <MaterialIcon icon={p.icon} className="text-sm" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-foreground group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors truncate">
-                          {p.name}
-                        </span>
+                      <div className="text-xs font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                        {p.name}
                       </div>
                       <p className="text-[10px] text-muted-foreground truncate">{p.desc}</p>
                     </div>
                   </div>
                   <MaterialIcon
                     icon="launch"
-                    className="text-xs text-muted-foreground/60 group-hover:text-cyan-500 transition-colors shrink-0 ml-1"
+                    className="text-xs text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0 ml-1"
                   />
-                </div>
+                </button>
               ))}
             </div>
-          </div>
+          </section>
+
+          {/* 第 3 步：确认已生成并进入下一步导入 */}
+          <section data-testid="external-ai-step-3" className="flex flex-col gap-3 shrink-0">
+            <div className="flex items-center gap-2 min-h-8">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-foreground min-w-0">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                  3
+                </span>
+                <span className="truncate i18n-truncate">{t('导入生成的目录结构')}</span>
+              </h3>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('复制外部 AI 返回的满意目录结构后，点击下方按钮进入下一步导入并完成快速归类。')}
+            </p>
+
+            <Button
+              type="button"
+              data-testid="external-ai-next-step-btn"
+              onClick={onNextStep}
+              disabled={!onNextStep}
+              title={t('外部 AI 已生成目录结构，下一步')}
+              className="w-full min-h-10 h-auto py-2.5 px-4 rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/15 whitespace-normal text-center leading-snug"
+            >
+              <MaterialIcon icon="file_download" className="text-base shrink-0" />
+              <span>{t('外部 AI 已生成目录结构，下一步')}</span>
+              <MaterialIcon icon="arrow_forward" className="text-sm shrink-0" />
+            </Button>
+          </section>
         </div>
       </div>
     </div>

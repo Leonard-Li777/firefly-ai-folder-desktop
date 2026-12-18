@@ -59,7 +59,6 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
 - 办公文件
   - 项目汇报
   - 财务预算`)
-
     ;(window as any).electronAPI = {
       virtualDirectory: {
         generateExternalDirectoryPlanPrompt: mockGeneratePrompt
@@ -151,5 +150,41 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
         fileStructurePreview: ''
       })
     )
+  })
+
+  it('应当按左 1 → 右上 2 → 右下 3 渲染三步引导布局，点击第 3 步按钮触发 onNextStep', async () => {
+    const onNextStep = vi.fn()
+    render(
+      <ExternalAiGuideView
+        files={sampleFiles}
+        highFrequencyTags={['文档', '办公']}
+        onNextStep={onNextStep}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue(/虚拟目录名称：办公规划/)).toBeDefined()
+    })
+
+    const step1 = screen.getByTestId('external-ai-step-1')
+    const step2 = screen.getByTestId('external-ai-step-2')
+    const step3 = screen.getByTestId('external-ai-step-3')
+
+    expect(step1.contains(screen.getByTestId('external-ai-copy-btn'))).toBe(true)
+    expect(step1.contains(screen.getByTestId('external-ai-anonymize-checkbox'))).toBe(true)
+    expect(step2.contains(screen.getByText('字节跳动 · 豆包'))).toBe(true)
+    expect(step2.contains(screen.getByText('OpenAI · ChatGPT'))).toBe(true)
+
+    const nextBtn = screen.getByTestId('external-ai-next-step-btn') as HTMLButtonElement
+    expect(step3.contains(nextBtn)).toBe(true)
+    expect(nextBtn.textContent).toContain('外部 AI 已生成目录结构，下一步')
+    expect(nextBtn.disabled).toBe(false)
+
+    // 验证 DOM 顺序：第 1 步 -> 第 2 步 -> 第 3 步
+    expect(step1.compareDocumentPosition(step2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(step2.compareDocumentPosition(step3) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    fireEvent.click(nextBtn)
+    expect(onNextStep).toHaveBeenCalledTimes(1)
   })
 })
