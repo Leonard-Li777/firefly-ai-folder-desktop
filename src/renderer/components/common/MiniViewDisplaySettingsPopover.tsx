@@ -515,9 +515,11 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                         [
                           { value: 'none', label: t('不分组') },
                           { value: 'date', label: t('修改时间') },
+                          { value: 'analyzed-date', label: t('分析时间') },
                           { value: 'file-type', label: t('文件类型') },
                           { value: 'analysis-status', label: t('分析状态') },
-                          { value: 'ai-topic', label: t('AI 主题') }
+                          { value: 'ai-topic', label: t('AI 主题') },
+                          { value: 'smart-cluster', label: t('聚类分组') }
                         ] as Array<{ value: StickyGroupMode; label: string }>
                       ).map(opt => {
                         const isSelected = groupBy === opt.value

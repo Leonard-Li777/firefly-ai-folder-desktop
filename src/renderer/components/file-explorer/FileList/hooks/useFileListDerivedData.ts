@@ -3,13 +3,7 @@ import { DirectoryItem, WorkspaceDirectory } from '@firefly/types'
 import { t } from '@app/languages'
 import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { GRID_MIN_COLUMN_WIDTH } from '../constants'
-import {
-  FileListProps,
-  FileListViewMode,
-  FileType,
-  ListItemData,
-  StickyGroupMode
-} from '../types'
+import { FileListProps, FileListViewMode, FileType, ListItemData, StickyGroupMode } from '../types'
 import { FileGroupDescriptor, groupFileListItems } from '../utils/file-grouping'
 import { formatDate, isImageFile } from '../utils'
 import { formatFileSize, getFileIcon } from '../../FileItem'
@@ -43,6 +37,8 @@ export interface UseFileListDerivedDataParams {
   sortBy?: FileListProps['sortBy']
   sortOrder?: FileListProps['sortOrder']
   groupBy?: StickyGroupMode
+  smartClusterMap?: ReadonlyMap<string, string>
+  smartClusterLoading?: boolean
   isRealDirectory: boolean
   workspaceDirectoryPath?: string
   workspaceDirectories: WorkspaceDirectory[]
@@ -90,6 +86,8 @@ export function useFileListDerivedData({
   sortBy,
   sortOrder,
   groupBy,
+  smartClusterMap,
+  smartClusterLoading,
   isRealDirectory,
   workspaceDirectoryPath,
   workspaceDirectories,
@@ -227,8 +225,12 @@ export function useFileListDerivedData({
         groups: [] as FileGroupDescriptor<DirectoryItem | FileType>[]
       }
     }
-    return groupFileListItems(sortedItems, effectiveMode)
-  }, [sortedItems, groupBy, viewMode])
+    return groupFileListItems(sortedItems, effectiveMode, Date.now(), {
+      smartClusterMap,
+      smartClusterLoading,
+      normalizePath: normalizeForCache
+    })
+  }, [sortedItems, groupBy, viewMode, smartClusterMap, smartClusterLoading, normalizeForCache])
 
   // 搜索列表模式下 1:1 对齐物理文件，无需展平多行，卡片第三行以横向画廊呈现多切片
   const searchListItems: (DirectoryItem | FileType)[] = items

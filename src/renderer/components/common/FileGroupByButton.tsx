@@ -14,7 +14,7 @@ export interface FileGroupByButtonProps {
 
 /**
  * 列表吸顶分组快捷下拉按钮（同步 useFileExplorerStore.groupBy）
- * 可直接置于搜索页或文件列表顶部工具栏，一键切换「不分组 / 修改时间 / 文件类型 / 分析状态 / AI 主题」。
+ * 可直接置于搜索页或文件列表顶部工具栏，一键切换「不分组 / 修改时间 / 分析时间 / 文件类型 / 分析状态 / AI 主题 / 聚类分组」。
  */
 export const FileGroupByButton: React.FC<FileGroupByButtonProps> = React.memo(
   ({ viewMode, className }) => {
@@ -74,9 +74,11 @@ export const FileGroupByButton: React.FC<FileGroupByButtonProps> = React.memo(
     const options: Array<{ value: StickyGroupMode; label: string }> = [
       { value: 'none', label: t('不分组') },
       { value: 'date', label: t('修改时间') },
+      { value: 'analyzed-date', label: t('分析时间') },
       { value: 'file-type', label: t('文件类型') },
       { value: 'analysis-status', label: t('分析状态') },
-      { value: 'ai-topic', label: t('AI 主题') }
+      { value: 'ai-topic', label: t('AI 主题') },
+      { value: 'smart-cluster', label: t('聚类分组') }
     ]
     const activeOption = options.find(o => o.value === groupBy) ?? options[0]
     const isActive = groupBy !== 'none'
