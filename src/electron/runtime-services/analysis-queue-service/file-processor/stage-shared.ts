@@ -140,7 +140,7 @@ export interface FileProcessorHost {
     error?: string,
     extra?: any
   ) => void
-  pause: () => void
+  pause: (options?: { byUser?: boolean; byQuota?: boolean }) => void
   collectAnalysisStats: (
     timer: PerformanceTimer,
     effectiveAnalysisMode?: AnalysisMode
@@ -287,10 +287,15 @@ export function buildAppliedCapabilities(params: {
   isVideo: boolean
   videoVisualAnalysisEnabled: boolean
   nsfwEffectivelyEnabled: boolean
+  /** 仅当渲染补图文件实际产出了视觉描述或维度标签时置 true（防假阳跳过后续补全） */
+  hasRendererThumbnailVisualOutput?: boolean
 }) {
   const embeddingProfile =
     ConfigOrchestrator.getInstance().getValue<string>('AI_EMBEDDING_PROFILE') || 'gemma_unified'
-  const visualTagsApplied = params.isImage || (params.isVideo && params.videoVisualAnalysisEnabled)
+  const visualTagsApplied =
+    params.isImage ||
+    (params.isVideo && params.videoVisualAnalysisEnabled) ||
+    Boolean(params.hasRendererThumbnailVisualOutput)
   return {
     ocrSize: params.ocrModelSize,
     asrApplied: params.asrEffectivelyEnabled,

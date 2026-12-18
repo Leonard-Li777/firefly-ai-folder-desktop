@@ -160,6 +160,9 @@ export function createAnalysisDbWriterProcess(deps: {
  */
 export function createVideoSegmentBackfillWorker(deps: {
   isMainQueueActive: () => boolean
+  isUserPaused?: () => boolean
+  isSystemQuotaPaused?: () => boolean
+  onDrained?: (workspaceId: number | null, info: { workDone: boolean }) => void
   emitSnapshotUpdate: () => void
   onHibernationChange: (active: boolean) => void
   wakeVisualBreakerWaiter: () => void
@@ -167,6 +170,9 @@ export function createVideoSegmentBackfillWorker(deps: {
 }): VideoSegmentBackfillWorker {
   return new VideoSegmentBackfillWorker({
     isMainQueueActive: deps.isMainQueueActive,
+    isUserPaused: deps.isUserPaused,
+    isSystemQuotaPaused: deps.isSystemQuotaPaused,
+    onDrained: deps.onDrained,
     emitSnapshotUpdate: deps.emitSnapshotUpdate,
     onHibernationChange: deps.onHibernationChange,
     resolveWorkspaceContext: async workspaceId => {
@@ -406,7 +412,7 @@ export function createAnalysisProcessorsBundle(deps: {
   aiServiceManager: AIServiceManager
   statsCollector: AnalysisStatsCollector
   writeDispatcher: AnalysisWriteDispatcher
-  pause: () => Promise<void>
+  pause: (options?: { byUser?: boolean; byQuota?: boolean }) => Promise<void>
   addItems: (inputs: EnqueueInput[], forceReanalyze?: boolean) => Promise<void>
   reinitFromAdapters: (adapters: any) => void
 }): {

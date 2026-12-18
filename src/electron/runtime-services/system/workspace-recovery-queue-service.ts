@@ -3,6 +3,8 @@ import { LogCategory, logger, getFileCategory, FileCategory } from '@firefly/sha
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
 import {
+  computeCapabilityFingerprintFromResolved,
+  computeVisualCapabilityFingerprint,
   resolveWorkspaceEffectiveConfig,
   type EffectiveWorkspaceAIConfigResult
 } from './workspace-analysis-context'
@@ -123,6 +125,8 @@ function readAttemptedEmpty(
 ): {
   ocrEmpty?: boolean
   asrEmpty?: boolean
+  visualEmpty?: boolean
+  visualEmptyFp?: string
   ocrModelSize?: 'tiny' | 'small'
   asrDurationSec?: number
   fileFingerprint?: string
@@ -142,6 +146,21 @@ function readAttemptedEmpty(
     )
   }
   return {}
+}
+
+/** 读取 analysis_stats.appliedCapabilities.visualTagsApplied 标记 */
+function hasVisualTagsApplied(statsRaw: string | null): boolean {
+  if (!statsRaw || !statsRaw.includes('visualTagsApplied')) return false
+  try {
+    const stats = JSON.parse(statsRaw)
+    return (
+      stats?.appliedCapabilities?.visualTagsApplied === true ||
+      stats?.applied_capabilities?.visualTagsApplied === true ||
+      stats?.visualTagsApplied === true
+    )
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -191,6 +210,8 @@ export interface LightScanCapabilityOptions {
   videoVisualAnalysisEnabled?: boolean
   /** 有效视频分析时长上限（秒）；传入有限值时仅统计 start_pts_sec < effectiveVideoLimitSec 的切片 */
   effectiveVideoLimitSec?: number
+  /** 当前工作区视觉能力指纹（用于渲染补图后 visualEmptyFp 失效比对，未传时兼容旧单测） */
+  visualCapabilityFingerprint?: string
 }
 
 /** 从工作区生效配置抽取轻量扫描门控参数（缺省字段保持 undefined，交由调用侧兜底） */
@@ -223,7 +244,8 @@ export function buildLightScanOptionsFromEffectiveConfig(
       typeof caps?.videoVisualAnalysisEnabled === 'boolean'
         ? caps.videoVisualAnalysisEnabled
         : undefined,
-    effectiveVideoLimitSec
+    effectiveVideoLimitSec,
+    visualCapabilityFingerprint: computeVisualCapabilityFingerprint(effectiveConfig)
   }
 }
 
@@ -348,14 +370,28 @@ export function scanRecoverableFilesLight(
       }
     }
 
-    // 3D / CAD / BIM / 游戏动效 / 矢量设计等支持前端渲染补图的格式：若尚无缩略图，纳入待补队列「缩略图」缺口
-    if (
-      !row.thumbnail_path &&
-      !missingReasons.includes('missing_thumbnail') &&
-      !missingReasons.includes('missing_office_cover') &&
-      isRendererThumbnailCapable(row.path)
-    ) {
-      missingReasons.push('missing_thumbnail')
+    // 3D / CAD / BIM / 游戏动效 / 矢量设计等支持前端渲染补图的格式：
+    // 1) 若尚无缩略图，纳入待补队列「缩略图」缺口；
+    // 2) 若已有缩略图，按三态判定（visualTagsApplied / attempted_empty.visualEmpty + visualEmptyFp）决定是否需回流补视觉分析。
+    if (isRendererThumbnailCapable(row.path)) {
+      if (
+        !row.thumbnail_path &&
+        !missingReasons.includes('missing_thumbnail') &&
+        !missingReasons.includes('missing_office_cover')
+      ) {
+        missingReasons.push('missing_thumbnail')
+      } else if (row.thumbnail_path && !hasVisualTagsApplied(row.analysis_stats)) {
+        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+        const currentVisualFp = options?.visualCapabilityFingerprint
+        const isVisualEmptyValid =
+          attempted.visualEmpty === true &&
+          (!currentVisualFp ||
+            (typeof attempted.visualEmptyFp === 'string' &&
+              attempted.visualEmptyFp === currentVisualFp))
+        if (!isVisualEmptyValid) {
+          missingReasons.push('missing_visual_analysis')
+        }
+      }
     }
 
     if (missingReasons.length > 0) {
@@ -620,10 +656,12 @@ export interface EnqueueRecoveryOptions {
   source?: 'manual' | 'auto_idle'
   /** 自动触发时单批回流主队列的推理型文件上限 */
   batchLimit?: number
-  /** 自动触发时的跳过回调（如冷却表拦截） */
-  shouldSkipItem?: (item: RecoverableFileItem) => boolean
-  /** 本批实际派发到主队列的推理型条目回调 */
-  onAutoDispatched?: (items: RecoverableFileItem[]) => void
+  /** 自动触发时的跳过回调（如冷却表拦截，传入工作区当前能力指纹用于懒失效判定） */
+  shouldSkipItem?: (item: RecoverableFileItem, capabilityFingerprint?: string) => boolean
+  /** 本批实际派发到主队列或 D1 的条目回调 */
+  onAutoDispatched?: (items: RecoverableFileItem[], capabilityFingerprint?: string) => void
+  /** 异步落盘/入队前二次核验资格（防 evalEpoch 漂移与 TOCTOU） */
+  isStillEligible?: () => boolean
   /** 是否跳过长视频回填启动（由 IdleBackfillCoordinator 统一按 P2 -> P3 级联控制） */
   skipVideoBackfillStart?: boolean
 }
@@ -645,18 +683,23 @@ export async function enqueueRecovery(
   }
   try {
     let scanOptions: LightScanCapabilityOptions | undefined
+    let capabilityFingerprint: string | undefined
     try {
       const effectiveConfig = await resolveWorkspaceEffectiveConfig(workspaceId)
       scanOptions = buildLightScanOptionsFromEffectiveConfig(
         effectiveConfig,
         userTierService.getCachedData?.()?.computed_limits
       )
+      capabilityFingerprint = computeCapabilityFingerprintFromResolved(effectiveConfig)
     } catch (cfgErr) {
       logger.warn(
         LogCategory.SYSTEM,
         `[RecoveryQueue] enqueueRecovery 解析工作区 ${workspaceId} 有效配置失败，回退默认轻量扫描口径:`,
         cfgErr
       )
+    }
+    if (options?.isStillEligible && !options.isStillEligible()) {
+      return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
     }
     let items = scanRecoverableFilesLight(db, workspaceId, scanOptions)
     if (workspaceFileIds && workspaceFileIds.length > 0) {
@@ -706,7 +749,7 @@ export async function enqueueRecovery(
     const isFreeTier = !cachedTier || cachedTier.tier === 'free'
 
     // 支持前端渲染补图且缺少缩略图的文件：分流到低并发（concurrency=1）后台渲染补图服务
-    const rendererThumbItems = items.filter(
+    let rendererThumbItems = items.filter(
       it => it.missingReasons.includes('missing_thumbnail') && isRendererThumbnailCapable(it.path)
     )
     const rendererThumbIdSet = new Set(rendererThumbItems.map(it => it.workspaceFileId))
@@ -723,7 +766,12 @@ export async function enqueueRecovery(
 
     if (options?.source === 'auto_idle') {
       if (options.shouldSkipItem) {
-        nonVideoItems = nonVideoItems.filter(it => !options.shouldSkipItem!(it))
+        rendererThumbItems = rendererThumbItems.filter(
+          it => !options.shouldSkipItem!(it, capabilityFingerprint)
+        )
+        nonVideoItems = nonVideoItems.filter(
+          it => !options.shouldSkipItem!(it, capabilityFingerprint)
+        )
       }
       const batchLimit = Math.max(1, options.batchLimit ?? 30)
       if (nonVideoItems.length > batchLimit) {
@@ -734,22 +782,39 @@ export async function enqueueRecovery(
     const videoItems =
       isFreeTier || options?.skipVideoBackfillStart ? [] : items.filter(it => it.isPendingVideo)
 
+    if (options?.isStillEligible && !options.isStillEligible()) {
+      return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+    }
+
+    const origin: 'auto' | 'manual' = options?.source === 'auto_idle' ? 'auto' : 'manual'
     let rendererThumbQueued = 0
     if (rendererThumbItems.length > 0) {
       const { rendererThumbnailBackfillService } =
         await import('../filesystem/renderer-thumbnail-backfill-service')
+      if (options?.isStillEligible && !options.isStillEligible()) {
+        return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+      }
       rendererThumbQueued = rendererThumbnailBackfillService.enqueue(
         rendererThumbItems.map(it => ({
           filePath: it.path,
           fileFingerprint: it.fileFingerprint,
-          workspaceId
+          workspaceId,
+          workspaceFileId: it.workspaceFileId,
+          origin,
+          missingReasons: it.missingReasons
         })),
         { forceRetry: options?.source !== 'auto_idle' }
       )
+      if (options?.source === 'auto_idle' && rendererThumbQueued > 0) {
+        options.onAutoDispatched?.(rendererThumbItems, capabilityFingerprint)
+      }
     }
 
     if (nonVideoItems.length > 0) {
-      options?.onAutoDispatched?.(nonVideoItems)
+      if (options?.isStillEligible && !options.isStillEligible()) {
+        return { success: true, queued: rendererThumbQueued, rendererThumbQueued, nonVideoQueued: 0 }
+      }
+      options?.onAutoDispatched?.(nonVideoItems, capabilityFingerprint)
       await analysisQueueService.addItems(
         nonVideoItems.map(it => ({
           path: it.path,

@@ -1,13 +1,16 @@
 /**
  * 统一空闲后台补全级联调度器 (IdleBackfillCoordinator)
  *
- * 对应规格书：`docs/specs/unified-idle-backfill-cascade-scheduler-spec.md`
+ * 对应规格书：`docs/specs/unified-idle-backfill-cascade-scheduler-spec.md` (v1.5 FINAL LOCKED)
  *
  * 职责：
- * - 在主分析队列进入空闲态（queue_drained / main_queue_idle / main_queue_paused）后，
- *   经 2500ms 防抖按 P1(渲染补图) → P2(能力恢复分批自动入队) → P3(长视频单切片) → P4(WeMM 影音增强) 顺序级联推进。
- * - 通过会话级复合键冷却表 (`workspaceId:fileId:sortedReasons`) + 单批上限 (30 条) 彻底杜绝自动回流死循环。
- * - 主队列一激活立即取消防抖让位；WeMM 持有显存租约期间自动暂停 P1 新窗口派发并在租约释放后恢复。
+ * - 在主分析队列进入空闲态（queue_drained / main_queue_idle / renderer_thumb_drained / 暂停恢复）后，
+ *   经 2500ms 防抖按 A/C 单来源轮换（≤ 30）→ B（长视频单切片）→ D3（WeMM 影音增强）顺序级联推进。
+ * - 通过会话级复合键冷却表 (`workspaceId:fileId:sortedReasons`) + 独立固定窗口失效计数表
+ *   `invalidationCapMap`（3 次上限，锚定 `firstInvalidatedAt + 30min`）+ 能力/源文件指纹懒失效，
+ *   兼顾防死循环与能力升级自动重评。
+ * - 严格维护三类正交否决门禁：`isUserPaused()`、`isSystemQuotaPaused()`、`isWeMMWaveActive()`，
+ *   以及 `evalEpoch` 单飞防 TOCTOU 与 A↔B 双向 CPU 互斥。
  */
 
 import { logger, LogCategory } from '@firefly/shared'
@@ -18,6 +21,8 @@ import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbna
 export type IdleBackfillTriggerReason =
   | 'queue_drained'
   | 'main_queue_idle'
+  | 'renderer_thumb_drained'
+  /** 历史兼容/诊断保留字段；DEC-9 已移除暂停绕过唤醒入口 */
   | 'main_queue_paused'
   | 'video_backfill_drained'
   | 'wemm_wave_finalized'
@@ -26,16 +31,45 @@ export type IdleBackfillTriggerReason =
 export type IdleBackfillPhase =
   | 'inactive'
   | 'debouncing'
-  | 'p0_pan_cluster'
   | 'p1_renderer_thumbnail'
   | 'p2_env_recovery'
   | 'p3_video_backfill'
   | 'p4_wemm_enhance'
 
+export interface CooldownEntry {
+  attemptedAt: number
+  capabilityFingerprint?: string
+  sourceFileFingerprint?: string | null
+}
+
+export interface InvalidationCapEntry {
+  count: number
+  /** 固定 30 分钟窗口到期时间戳（锚定首次懒失效时刻 `firstInvalidatedAt + ttl`，不滑动续期） */
+  expiresAt: number
+  /** 冗余记录源文件指纹：即使 cooldownMap 条目先过期/删除，源文件替换仍能清零旧版本 cap */
+  sourceFileFingerprint?: string | null
+  capLogged?: boolean
+}
+
+export interface RuntimeResourceProfile {
+  /** 运行时 DirectML 是否已降级禁用（与 ort_runtime.rs HardwareAllowlist -> EpKind::Cpu 同源） */
+  directmlDisabled: boolean
+  /** B 类长视频回填是否允许启动（B ⊥ D3 无条件保守互斥，不受 DML 开关放宽） */
+  videoBackfillAllowed: boolean
+  /** 视觉编码运行时路径可观测标签 */
+  videoVisualBackend: 'dml' | 'cpu_fallback'
+}
+
+export interface ClearRecoveryCooldownOptions {
+  /** 精确逗号拆段匹配的单个缺口原因（如 'missing_thumbnail'），禁止裸子串匹配 */
+  reasonFilter?: string
+}
+
 export interface IdleBackfillCoordinatorSnapshot {
   phase: IdleBackfillPhase
   activeWorkspaceId: number | null
   cooldownEntryCount: number
+  invalidationCapEntryCount: number
   rendererThumbQueued: number
   rendererThumbPausedByVram: boolean
   lastTriggerReason: IdleBackfillTriggerReason | null
@@ -44,9 +78,15 @@ export interface IdleBackfillCoordinatorSnapshot {
 
 export interface IdleBackfillCoordinatorDeps {
   isMainQueueActive: () => boolean
+  isUserPaused?: () => boolean
+  isSystemQuotaPaused?: () => boolean
+  isVideoBackfillRunning?: () => boolean
   startVideoBackfill: (reason: string) => boolean
+  /** 协调器驱动的 C 类游标续跑入口，返回本轮实际入队条数（≤ maxBatch） */
+  resumeCanonicalIfPending?: (workspaceId: number, maxBatch: number) => Promise<number>
   isWeMMWaveActive?: () => boolean
   tryStartWeMMAutoIdle?: (workspaceId: number) => Promise<boolean>
+  isDirectMLDisabled?: () => boolean
   enqueueAutoRecovery?: typeof enqueueRecovery
   setRendererThumbPausedByVram?: (paused: boolean) => void
   getRendererThumbPendingCount?: () => number
@@ -59,10 +99,39 @@ export interface IdleBackfillCoordinatorDeps {
 const DEFAULT_DEBOUNCE_MS = 2_500
 const DEFAULT_COOLDOWN_MS = 30 * 60 * 1000 // 30 分钟
 const DEFAULT_AUTO_RECOVERY_BATCH_LIMIT = 30
+const MAX_LAZY_INVALIDATION_ATTEMPTS = 3
 
-function buildCooldownKey(workspaceId: number, item: RecoverableFileItem): string {
+export function buildCooldownKey(
+  workspaceId: number,
+  item: Pick<RecoverableFileItem, 'workspaceFileId' | 'missingReasons'>
+): string {
   const reasons = [...item.missingReasons].sort().join(',')
   return `${workspaceId}:${item.workspaceFileId}:${reasons}`
+}
+
+/**
+ * 运行时资源画像纯函数（Slice D / TC-14）：
+ * 收敛为服务 B 类 `videoBackfillAllowed` 守卫与运行时 DML 降级可观测性；
+ * 绝不降级主队列 Stage 3/4 外部生成式 LLM/VLM 的 `isParallel`。
+ * `B ⊥ D3` 为无条件保守互斥：即使 `directmlDisabled` 下 B 退回纯 CPU，WeMM 独占波次期间仍禁止并发启动 B。
+ */
+export function resolveRuntimeResourceProfile(params: {
+  directmlDisabled: boolean
+  isWeMMWaveActive: boolean
+}): RuntimeResourceProfile {
+  return {
+    directmlDisabled: params.directmlDisabled,
+    videoBackfillAllowed: !params.isWeMMWaveActive,
+    videoVisualBackend: params.directmlDisabled ? 'cpu_fallback' : 'dml'
+  }
+}
+
+interface BatchInvalidationSummary {
+  capabilityChangedCount: number
+  sourceFileChangedCount: number
+  capBlockedCount: number
+  samplePrevFp?: string
+  sampleNextFp?: string
 }
 
 export class IdleBackfillCoordinator {
@@ -72,8 +141,19 @@ export class IdleBackfillCoordinator {
   private lastTriggerReason: IdleBackfillTriggerReason | null = null
   private updatedAt = Date.now()
   private debounceTimer: ReturnType<typeof setTimeout> | null = null
-  private cooldownMap = new Map<string, number>()
+  private cooldownMap = new Map<string, CooldownEntry>()
+  private invalidationCapMap = new Map<string, InvalidationCapEntry>()
+  private nextSourceByWorkspace = new Map<number, 'A' | 'C'>()
   private evaluating = false
+  private dispatching = false
+  private evalEpoch = 0
+  private pendingReevaluate = false
+  private pendingReevaluateReason: IdleBackfillTriggerReason | null = null
+  private pendingReevaluateSkipVideoStart = false
+  /** 当前评估轮次内剩余的 C 类空闲配额（仅在协调器驱动的评估窗口内非 0） */
+  private currentEvalCanonicalQuota = 0
+  private inCanonicalEvalWindow = false
+  private lastDmlLogged: boolean | null = null
 
   constructor(deps: IdleBackfillCoordinatorDeps) {
     this.deps = deps
@@ -87,9 +167,28 @@ export class IdleBackfillCoordinator {
     return this.deps.now ? this.deps.now() : Date.now()
   }
 
+  private getCooldownTtl(): number {
+    return this.deps.cooldownMs ?? DEFAULT_COOLDOWN_MS
+  }
+
   private setPhase(phase: IdleBackfillPhase): void {
     this.phase = phase
     this.updatedAt = this.now()
+  }
+
+  public getRuntimeResourceProfile(): RuntimeResourceProfile {
+    const profile = resolveRuntimeResourceProfile({
+      directmlDisabled: Boolean(this.deps.isDirectMLDisabled?.()),
+      isWeMMWaveActive: Boolean(this.deps.isWeMMWaveActive?.())
+    })
+    if (this.lastDmlLogged !== profile.directmlDisabled) {
+      this.lastDmlLogged = profile.directmlDisabled
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[IdleBackfill] 运行时资源画像更新: directmlDisabled=${profile.directmlDisabled}, videoVisualBackend=${profile.videoVisualBackend}, videoBackfillAllowed=${profile.videoBackfillAllowed}`
+      )
+    }
+    return profile
   }
 
   public getSnapshot(): IdleBackfillCoordinatorSnapshot {
@@ -97,6 +196,7 @@ export class IdleBackfillCoordinator {
       phase: this.phase,
       activeWorkspaceId: this.activeWorkspaceId,
       cooldownEntryCount: this.cooldownMap.size,
+      invalidationCapEntryCount: this.invalidationCapMap.size,
       rendererThumbQueued: this.deps.getRendererThumbPendingCount
         ? this.deps.getRendererThumbPendingCount()
         : rendererThumbnailBackfillService.getPendingCount(),
@@ -107,9 +207,35 @@ export class IdleBackfillCoordinator {
   }
 
   /**
+   * 仅约束协调器驱动的 `resumeCanonicalIfPending` / 空闲评估路径；
+   * 评估外 / 用户暂停 / 配额硬停 / B 在途时恒返回 0。
+   */
+  public acquireIdleReanalysisQuota(requested: number): number {
+    if (
+      !this.inCanonicalEvalWindow ||
+      requested <= 0 ||
+      this.deps.isUserPaused?.() ||
+      this.deps.isSystemQuotaPaused?.() ||
+      this.deps.isVideoBackfillRunning?.() ||
+      this.deps.isMainQueueActive()
+    ) {
+      return 0
+    }
+    const granted = Math.min(Math.floor(requested), this.currentEvalCanonicalQuota)
+    if (granted > 0) {
+      this.currentEvalCanonicalQuota -= granted
+    }
+    return granted
+  }
+
+  /**
    * 主队列开始活跃时立即取消待触发防抖定时器，确保绝对优先权。
+   * 若并非本协调器 `dispatching` 自激活，递增 `evalEpoch` 以拦截在途评估 TOCTOU。
    */
   public onMainQueueActivated(): void {
+    if (!this.dispatching) {
+      this.evalEpoch++
+    }
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
       this.debounceTimer = null
@@ -119,7 +245,42 @@ export class IdleBackfillCoordinator {
     }
   }
 
+  /**
+   * 暂停/恢复状态翻转事件回调（覆盖 `isUserPaused` 与 `isSystemQuotaPaused`）：
+   * - `paused === true`：递增 `evalEpoch`、取消待触发防抖；
+   * - `paused === false`：仅当两类暂停均已解除、主队列为空且非 WeMM 活跃时，补发一次空闲评估。
+   */
+  public onPauseStateChanged(paused: boolean, workspaceId?: number | null): void {
+    if (paused) {
+      this.evalEpoch++
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer)
+        this.debounceTimer = null
+      }
+      if (this.phase === 'debouncing') {
+        this.setPhase('inactive')
+      }
+      return
+    }
+    if (
+      this.deps.isUserPaused?.() ||
+      this.deps.isSystemQuotaPaused?.() ||
+      this.deps.isMainQueueActive() ||
+      this.deps.isWeMMWaveActive?.()
+    ) {
+      return
+    }
+    const targetWs = workspaceId ?? this.activeWorkspaceId
+    if (targetWs != null && Number.isFinite(targetWs)) {
+      this.scheduleOnMainQueueIdle(targetWs, 'main_queue_idle')
+    }
+  }
+
   public dispose(): void {
+    this.evalEpoch++
+    this.pendingReevaluate = false
+    this.pendingReevaluateReason = null
+    this.pendingReevaluateSkipVideoStart = false
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
       this.debounceTimer = null
@@ -128,16 +289,25 @@ export class IdleBackfillCoordinator {
   }
 
   /**
-   * 主队列排空/空闲/暂停出口调用：防抖后按 P1 → P2 → P3 → P4 级联评估。
+   * 主队列排空/空闲/D1 排空出口调用：防抖后按 A/C 单来源轮换 → B → D3 级联评估。
    */
   public scheduleOnMainQueueIdle(
     workspaceId: number | null,
-    reason: IdleBackfillTriggerReason
+    reason: IdleBackfillTriggerReason,
+    options?: { skipVideoStart?: boolean }
   ): void {
     if (workspaceId !== null && Number.isFinite(workspaceId)) {
       this.activeWorkspaceId = workspaceId
     }
     this.lastTriggerReason = reason
+
+    if (this.deps.isUserPaused?.() || this.deps.isSystemQuotaPaused?.()) {
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer)
+        this.debounceTimer = null
+      }
+      return
+    }
 
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
@@ -145,17 +315,18 @@ export class IdleBackfillCoordinator {
     }
 
     const delay = this.deps.debounceMs ?? DEFAULT_DEBOUNCE_MS
+    const skipVideoStart = Boolean(options?.skipVideoStart)
     this.setPhase('debouncing')
     this.debounceTimer = setTimeout(() => {
       this.debounceTimer = null
-      void this.runCascadeEvaluation(reason)
+      void this.runCascadeEvaluation(reason, skipVideoStart)
     }, delay)
     const timerAny = this.debounceTimer as unknown as { unref?: () => void }
     timerAny.unref?.()
   }
 
   /**
-   * WeMM 影音深度增强租约状态同步：拿锁时暂停 P1 新渲染窗口，释放后恢复。
+   * WeMM 影音深度增强租约状态同步：拿锁时暂停 D1 新渲染窗口，释放后恢复。
    */
   public onWeMMWaveStateChanged(active: boolean, workspaceId?: number): void {
     const setPaused =
@@ -173,65 +344,310 @@ export class IdleBackfillCoordinator {
   }
 
   /**
-   * 长视频单切片回填器排空回调：推进检查 P4 或回到 inactive。
+   * 长视频单切片回填器排空回调：
+   * - `workDone === false`（空退出）0 次唤醒，防空转重启环；
+   * - `workDone === true` 时带 `skipVideoStart = true` 推进后续评估或直接检查 D3 WeMM。
    */
-  public async onVideoBackfillDrained(workspaceId?: number): Promise<void> {
-    if (this.deps.isMainQueueActive()) return
-    const targetWs = workspaceId ?? this.activeWorkspaceId
-    if (targetWs != null && this.deps.tryStartWeMMAutoIdle) {
-      this.setPhase('p4_wemm_enhance')
-      const started = await this.deps.tryStartWeMMAutoIdle(targetWs)
-      if (started) return
-    }
-    this.setPhase('inactive')
-  }
-
-  /**
-   * 清空指定工作区（或指定文件）的自动恢复冷却记录（用户手动补全或工作区能力变更时调用）。
-   */
-  public clearRecoveryCooldown(workspaceId: number, workspaceFileIds?: number[]): void {
-    const wsPrefix = `${workspaceId}:`
-    if (!workspaceFileIds || workspaceFileIds.length === 0) {
-      for (const key of Array.from(this.cooldownMap.keys())) {
-        if (key.startsWith(wsPrefix)) {
-          this.cooldownMap.delete(key)
-        }
+  public async onVideoBackfillDrained(
+    workspaceId?: number | null,
+    options?: { workDone?: boolean }
+  ): Promise<void> {
+    if (
+      this.deps.isMainQueueActive() ||
+      this.deps.isUserPaused?.() ||
+      this.deps.isSystemQuotaPaused?.()
+    ) {
+      if (this.phase === 'p3_video_backfill') {
+        this.setPhase('inactive')
       }
       return
     }
-    const idSet = new Set(workspaceFileIds)
-    for (const key of Array.from(this.cooldownMap.keys())) {
-      if (!key.startsWith(wsPrefix)) continue
-      const parts = key.split(':')
-      const fileId = Number(parts[1])
-      if (idSet.has(fileId)) {
-        this.cooldownMap.delete(key)
+    const targetWs = workspaceId ?? this.activeWorkspaceId
+    if (targetWs != null && Number.isFinite(targetWs)) {
+      if (this.deps.tryStartWeMMAutoIdle) {
+        this.setPhase('p4_wemm_enhance')
+        try {
+          const started = await this.deps.tryStartWeMMAutoIdle(targetWs)
+          if (started) return
+        } catch (err) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[IdleBackfill] onVideoBackfillDrained 尝试启动 WeMM 失败:`,
+            err
+          )
+        }
       }
+      if (options?.workDone === true) {
+        this.scheduleOnMainQueueIdle(targetWs, 'video_backfill_drained', {
+          skipVideoStart: true
+        })
+        return
+      }
+    }
+    if (
+      !this.debounceTimer &&
+      (this.phase === 'p3_video_backfill' || this.phase === 'p4_wemm_enhance')
+    ) {
+      this.setPhase('inactive')
     }
   }
 
-  private isInCooldown(workspaceId: number, item: RecoverableFileItem): boolean {
-    const key = buildCooldownKey(workspaceId, item)
-    const ts = this.cooldownMap.get(key)
-    if (ts == null) return false
-    const ttl = this.deps.cooldownMs ?? DEFAULT_COOLDOWN_MS
-    if (this.now() - ts >= ttl) {
-      this.cooldownMap.delete(key)
-      return false
+  /**
+   * 清空指定工作区（或指定文件 / 全局）的自动恢复冷却记录与对应失效计数。
+   * - 省略 `workspaceId` 且省略 `workspaceFileIds`：清空全部工作区并返回条数；
+   * - 传入 `workspaceFileIds` 但省略 `workspaceId`：非法参数组合，返回 0 并 `logger.warn`；
+   * - 传入 `options.reasonFilter`：按逗号精确拆段匹配（禁止裸 `.includes()`）——
+   *   单缺口键同步删两表，多缺口键重建余下缺口键并同步迁移 `invalidationCapMap` 条目。
+   */
+  public clearRecoveryCooldown(
+    workspaceId?: number,
+    workspaceFileIds?: number[],
+    options?: ClearRecoveryCooldownOptions
+  ): number {
+    if (workspaceId == null && workspaceFileIds && workspaceFileIds.length > 0) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        '[IdleBackfill] clearRecoveryCooldown 收到非法参数组合：省略 workspaceId 时禁止传 workspaceFileIds'
+      )
+      return 0
+    }
+
+    const reasonFilter = options?.reasonFilter?.trim() || undefined
+    const idSet = workspaceFileIds && workspaceFileIds.length > 0 ? new Set(workspaceFileIds) : null
+    const wsPrefix = workspaceId != null ? `${workspaceId}:` : null
+
+    if (wsPrefix == null && !reasonFilter) {
+      const removed = this.cooldownMap.size
+      this.cooldownMap.clear()
+      this.invalidationCapMap.clear()
+      if (removed > 0) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[IdleBackfill] 已清空全部工作区恢复冷却记录: ${removed} 条`
+        )
+      }
+      return removed
+    }
+
+    let affected = 0
+    const allKeys = new Set<string>([...this.cooldownMap.keys(), ...this.invalidationCapMap.keys()])
+    for (const key of allKeys) {
+      if (wsPrefix != null && !key.startsWith(wsPrefix)) continue
+      const firstColon = key.indexOf(':')
+      const secondColon = firstColon >= 0 ? key.indexOf(':', firstColon + 1) : -1
+      if (firstColon < 0 || secondColon < 0) continue
+
+      const fileId = Number(key.slice(firstColon + 1, secondColon))
+      if (idSet && !idSet.has(fileId)) continue
+
+      if (!reasonFilter) {
+        const hadCooldown = this.cooldownMap.delete(key)
+        const hadCap = this.invalidationCapMap.delete(key)
+        if (hadCooldown || hadCap) affected++
+        continue
+      }
+
+      if (this.stripReasonAndMigrateKey(key, firstColon, secondColon, reasonFilter)) {
+        affected++
+      }
+    }
+
+    if (affected > 0) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        `[IdleBackfill] 已清理恢复冷却记录: workspaceId=${workspaceId ?? 'ALL'}, reasonFilter=${reasonFilter ?? 'ALL'}, 条数=${affected}`
+      )
+    }
+    return affected
+  }
+
+  /**
+   * 原子执行多缺口键剥离与 `invalidationCapMap` 同步迁键：
+   * 单缺口直接删除两表条目；多缺口剔除命中片段重建剩余键并将两表条目合并迁移至新键（防目标键碰撞覆盖）。
+   */
+  private stripReasonAndMigrateKey(
+    key: string,
+    firstColon: number,
+    secondColon: number,
+    reasonFilter: string
+  ): boolean {
+    const reasonsStr = key.slice(secondColon + 1)
+    const reasons = reasonsStr.split(',').filter(Boolean)
+    if (!reasons.includes(reasonFilter)) return false
+
+    const entry = this.cooldownMap.get(key)
+    const capEntry = this.invalidationCapMap.get(key)
+    this.cooldownMap.delete(key)
+    this.invalidationCapMap.delete(key)
+
+    const remaining = reasons.filter(r => r !== reasonFilter)
+    if (remaining.length > 0) {
+      const prefix = key.slice(0, secondColon + 1)
+      const newKey = `${prefix}${remaining.join(',')}`
+      if (entry) {
+        const existing = this.cooldownMap.get(newKey)
+        if (!existing || entry.attemptedAt >= existing.attemptedAt) {
+          this.cooldownMap.set(newKey, entry)
+        }
+      }
+      if (capEntry) {
+        const existingCap = this.invalidationCapMap.get(newKey)
+        if (existingCap) {
+          this.invalidationCapMap.set(newKey, {
+            count: Math.max(existingCap.count, capEntry.count),
+            expiresAt: Math.max(existingCap.expiresAt, capEntry.expiresAt),
+            sourceFileFingerprint: capEntry.sourceFileFingerprint ?? existingCap.sourceFileFingerprint,
+            capLogged: existingCap.capLogged || capEntry.capLogged
+          })
+        } else {
+          this.invalidationCapMap.set(newKey, capEntry)
+        }
+      }
     }
     return true
   }
 
-  private markCooldown(workspaceId: number, items: RecoverableFileItem[]): void {
-    const ts = this.now()
-    for (const item of items) {
-      this.cooldownMap.set(buildCooldownKey(workspaceId, item), ts)
+  private sweepExpiredEntries(nowTs: number): void {
+    const ttl = this.getCooldownTtl()
+    for (const [key, entry] of this.cooldownMap.entries()) {
+      if (nowTs - entry.attemptedAt >= ttl) {
+        this.cooldownMap.delete(key)
+      }
+    }
+    for (const [key, cap] of this.invalidationCapMap.entries()) {
+      if (nowTs >= cap.expiresAt) {
+        this.invalidationCapMap.delete(key)
+      }
     }
   }
 
-  private async runCascadeEvaluation(reason: IdleBackfillTriggerReason): Promise<void> {
-    if (this.evaluating) return
-    if (this.deps.isMainQueueActive()) {
+  private isInCooldown(
+    workspaceId: number,
+    item: RecoverableFileItem,
+    currentCapabilityFingerprint?: string,
+    summary?: BatchInvalidationSummary
+  ): boolean {
+    const key = buildCooldownKey(workspaceId, item)
+    const entry = this.cooldownMap.get(key)
+    const existingCap = this.invalidationCapMap.get(key)
+
+    // D-7：源文件指纹变更（文件内容被替换）优先于 TTL 检查，即使 cooldownMap 先过期/被删也清零旧版本 cap
+    const trackedFileFp = entry?.sourceFileFingerprint ?? existingCap?.sourceFileFingerprint
+    if (trackedFileFp && item.fileFingerprint && trackedFileFp !== item.fileFingerprint) {
+      this.cooldownMap.delete(key)
+      this.invalidationCapMap.delete(key)
+      if (summary) summary.sourceFileChangedCount++
+      return false
+    }
+
+    if (!entry) return false
+
+    const nowTs = this.now()
+    const ttl = this.getCooldownTtl()
+    if (nowTs - entry.attemptedAt >= ttl) {
+      this.cooldownMap.delete(key)
+      return false
+    }
+
+    // G-6：能力指纹懒失效
+    if (currentCapabilityFingerprint !== undefined) {
+      if (entry.capabilityFingerprint === undefined) {
+        // adopt-on-read：补写当前指纹、保留原 attemptedAt 不清冷却
+        entry.capabilityFingerprint = currentCapabilityFingerprint
+        return true
+      }
+
+      if (entry.capabilityFingerprint !== currentCapabilityFingerprint) {
+        let cap = this.invalidationCapMap.get(key)
+        if (cap && nowTs >= cap.expiresAt) {
+          this.invalidationCapMap.delete(key)
+          cap = undefined
+        }
+
+        const currentCount = cap?.count ?? 0
+        if (currentCount >= MAX_LAZY_INVALIDATION_ATTEMPTS) {
+          if (cap && !cap.capLogged) {
+            cap.capLogged = true
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[IdleBackfill] attempt_cap_reached: 工作区 ${workspaceId} 键 ${key} 在固定 30 分钟窗口内能力指纹懒失效已达 ${MAX_LAZY_INVALIDATION_ATTEMPTS} 次上限，暂停自动失效`
+            )
+          }
+          if (summary) summary.capBlockedCount++
+          return true
+        }
+
+        // 命中懒失效：删除旧冷却条目，并在固定窗口（firstInvalidatedAt + ttl）内递增计数
+        const prevFp = entry.capabilityFingerprint
+        this.cooldownMap.delete(key)
+        if (cap) {
+          cap.count += 1
+          if (item.fileFingerprint) cap.sourceFileFingerprint = item.fileFingerprint
+        } else {
+          this.invalidationCapMap.set(key, {
+            count: 1,
+            expiresAt: nowTs + ttl,
+            sourceFileFingerprint: item.fileFingerprint ?? null
+          })
+        }
+        if (summary) {
+          summary.capabilityChangedCount++
+          if (!summary.samplePrevFp) {
+            summary.samplePrevFp = prevFp
+            summary.sampleNextFp = currentCapabilityFingerprint
+          }
+        }
+        return false
+      }
+    }
+
+    return true
+  }
+
+  private markCooldown(
+    workspaceId: number,
+    items: RecoverableFileItem[],
+    capabilityFingerprint?: string
+  ): void {
+    const nowTs = this.now()
+    this.sweepExpiredEntries(nowTs)
+    for (const item of items) {
+      this.cooldownMap.set(buildCooldownKey(workspaceId, item), {
+        attemptedAt: nowTs,
+        capabilityFingerprint,
+        sourceFileFingerprint: item.fileFingerprint ?? null
+      })
+    }
+  }
+
+  private isStillEligible(expectedEpoch: number): boolean {
+    return (
+      expectedEpoch === this.evalEpoch &&
+      !this.deps.isMainQueueActive() &&
+      !this.deps.isUserPaused?.() &&
+      !this.deps.isSystemQuotaPaused?.() &&
+      !this.deps.isVideoBackfillRunning?.() &&
+      !this.deps.isWeMMWaveActive?.()
+    )
+  }
+
+  private async runCascadeEvaluation(
+    reason: IdleBackfillTriggerReason,
+    skipVideoStart = false
+  ): Promise<void> {
+    if (this.evaluating) {
+      this.pendingReevaluate = true
+      this.pendingReevaluateReason = reason
+      this.pendingReevaluateSkipVideoStart =
+        this.pendingReevaluateSkipVideoStart || skipVideoStart
+      return
+    }
+    if (
+      this.deps.isMainQueueActive() ||
+      this.deps.isUserPaused?.() ||
+      this.deps.isSystemQuotaPaused?.() ||
+      this.deps.isVideoBackfillRunning?.()
+    ) {
       this.setPhase('inactive')
       return
     }
@@ -241,57 +657,136 @@ export class IdleBackfillCoordinator {
     }
 
     this.evaluating = true
+    const myEpoch = ++this.evalEpoch
+    let madeProgress = false
+
     try {
       const wsId = this.activeWorkspaceId
+      const batchLimit = Math.max(
+        1,
+        this.deps.autoRecoveryBatchLimit ?? DEFAULT_AUTO_RECOVERY_BATCH_LIMIT
+      )
 
-      // P1 + P2：用户手动暂停主队列 (main_queue_paused) 时不往主队列倒回 P2 推理任务，跳过 P1/P2 自动入队并仅评估独立 P3/P4
+      // A / C 单来源轮换（每轮至多派发一个推理来源 ≤ 30，按 workspaceId 独立指针交替防饿死）
       if (wsId != null && Number.isFinite(wsId) && reason !== 'main_queue_paused') {
-        this.setPhase('p2_env_recovery')
-        const doEnqueue = this.deps.enqueueAutoRecovery ?? enqueueRecovery
-        const res = await doEnqueue(wsId, undefined, {
-          source: 'auto_idle',
-          batchLimit: this.deps.autoRecoveryBatchLimit ?? DEFAULT_AUTO_RECOVERY_BATCH_LIMIT,
-          skipVideoBackfillStart: true,
-          shouldSkipItem: item => this.isInCooldown(wsId, item),
-          onAutoDispatched: dispatched => this.markCooldown(wsId, dispatched)
-        })
+        const primary: 'A' | 'C' = this.nextSourceByWorkspace.get(wsId) ?? 'A'
+        const secondary: 'A' | 'C' = primary === 'A' ? 'C' : 'A'
+        const order: Array<'A' | 'C'> = this.deps.resumeCanonicalIfPending
+          ? [primary, secondary]
+          : ['A']
 
-        if ((res.rendererThumbQueued ?? 0) > 0) {
-          logger.info(
-            LogCategory.ANALYSIS_QUEUE,
-            `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${res.rendererThumbQueued} 个后台渲染补图任务 (P1)`
-          )
-        }
+        for (const source of order) {
+          if (!this.isStillEligible(myEpoch)) {
+            this.setPhase('inactive')
+            return
+          }
 
-        // 若本批有推理型待补文件回流主队列，本轮停止向下推进，等主队列消化完排空后再自然进入 P3
-        if ((res.nonVideoQueued ?? 0) > 0) {
-          logger.info(
-            LogCategory.ANALYSIS_QUEUE,
-            `[IdleBackfill] 工作区 ${wsId} 已自动分批回流 ${res.nonVideoQueued} 个能力恢复任务至主队列 (P2)`
-          )
-          this.setPhase('p2_env_recovery')
-          return
+          if (source === 'A') {
+            this.setPhase('p2_env_recovery')
+            const summary: BatchInvalidationSummary = {
+              capabilityChangedCount: 0,
+              sourceFileChangedCount: 0,
+              capBlockedCount: 0
+            }
+            const doEnqueue = this.deps.enqueueAutoRecovery ?? enqueueRecovery
+            let res
+            this.dispatching = true
+            try {
+              res = await doEnqueue(wsId, undefined, {
+                source: 'auto_idle',
+                batchLimit,
+                skipVideoBackfillStart: true,
+                isStillEligible: () => this.isStillEligible(myEpoch),
+                shouldSkipItem: (item, currentFp) =>
+                  this.isInCooldown(wsId, item, currentFp, summary),
+                onAutoDispatched: (dispatched, currentFp) =>
+                  this.markCooldown(wsId, dispatched, currentFp)
+              })
+            } finally {
+              this.dispatching = false
+            }
+
+            if (summary.capabilityChangedCount > 0 || summary.sourceFileChangedCount > 0) {
+              logger.info(
+                LogCategory.ANALYSIS_QUEUE,
+                `[IdleBackfill] 工作区 ${wsId} 冷却懒失效汇总: capability_fingerprint_changed=${summary.capabilityChangedCount}, source_file_changed=${summary.sourceFileChangedCount}, cap_blocked=${summary.capBlockedCount}` +
+                  (summary.samplePrevFp
+                    ? ` (${summary.samplePrevFp} -> ${summary.sampleNextFp})`
+                    : '')
+              )
+            }
+
+            if ((res.rendererThumbQueued ?? 0) > 0) {
+              madeProgress = true
+              logger.info(
+                LogCategory.ANALYSIS_QUEUE,
+                `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${res.rendererThumbQueued} 个后台渲染补图任务 (D1)`
+              )
+            }
+
+            if ((res.nonVideoQueued ?? 0) > 0) {
+              madeProgress = true
+              this.nextSourceByWorkspace.set(wsId, 'C')
+              logger.info(
+                LogCategory.ANALYSIS_QUEUE,
+                `[IdleBackfill] 工作区 ${wsId} 已自动分批回流 ${res.nonVideoQueued} 个能力恢复任务至主队列 (A)`
+              )
+              this.setPhase('p2_env_recovery')
+              return
+            }
+          } else if (source === 'C' && this.deps.resumeCanonicalIfPending) {
+            this.setPhase('p2_env_recovery')
+            this.inCanonicalEvalWindow = true
+            this.currentEvalCanonicalQuota = batchLimit
+            let canonicalQueued = 0
+            this.dispatching = true
+            try {
+              canonicalQueued = await this.deps.resumeCanonicalIfPending(wsId, batchLimit)
+            } finally {
+              this.dispatching = false
+              this.inCanonicalEvalWindow = false
+              this.currentEvalCanonicalQuota = 0
+            }
+
+            if (canonicalQueued > 0) {
+              madeProgress = true
+              this.nextSourceByWorkspace.set(wsId, 'A')
+              logger.info(
+                LogCategory.ANALYSIS_QUEUE,
+                `[IdleBackfill] 工作区 ${wsId} 已自动派发 ${canonicalQueued} 个语义索引维护任务至主队列 (C)`
+              )
+              this.setPhase('p2_env_recovery')
+              return
+            }
+          }
         }
       }
 
-      // 再次检查主队列是否已被抢占
-      if (this.deps.isMainQueueActive()) {
+      // 再次检查抢占与门禁
+      if (!this.isStillEligible(myEpoch)) {
         this.setPhase('inactive')
         return
       }
 
-      // P3：长视频单切片后台回填
-      this.setPhase('p3_video_backfill')
-      const videoStarted = this.deps.startVideoBackfill(reason)
-      if (videoStarted) {
-        return
+      // B：长视频单切片后台回填（受 runtimeResourceProfile.videoBackfillAllowed 与 skipVideoStart 守卫）
+      const resourceProfile = this.getRuntimeResourceProfile()
+      if (!skipVideoStart && resourceProfile.videoBackfillAllowed) {
+        this.setPhase('p3_video_backfill')
+        const videoStarted = this.deps.startVideoBackfill(reason)
+        if (videoStarted) {
+          madeProgress = true
+          return
+        }
       }
 
-      // P4：WeMM 影音深度增强（若外部注入了空闲自动触发器）
+      // D3：WeMM 影音深度增强（若外部注入了空闲自动触发器）
       if (wsId != null && this.deps.tryStartWeMMAutoIdle) {
         this.setPhase('p4_wemm_enhance')
         const wemmStarted = await this.deps.tryStartWeMMAutoIdle(wsId)
-        if (wemmStarted) return
+        if (wemmStarted) {
+          madeProgress = true
+          return
+        }
       }
 
       if (!this.debounceTimer) {
@@ -304,6 +799,17 @@ export class IdleBackfillCoordinator {
       }
     } finally {
       this.evaluating = false
+      const shouldReplay = this.pendingReevaluate && (madeProgress || myEpoch !== this.evalEpoch)
+      const replayReason = this.pendingReevaluateReason
+      const replaySkipVideo = this.pendingReevaluateSkipVideoStart
+      this.pendingReevaluate = false
+      this.pendingReevaluateReason = null
+      this.pendingReevaluateSkipVideoStart = false
+      if (shouldReplay && replayReason && !this.debounceTimer) {
+        this.scheduleOnMainQueueIdle(this.activeWorkspaceId, replayReason, {
+          skipVideoStart: replaySkipVideo
+        })
+      }
     }
   }
 }

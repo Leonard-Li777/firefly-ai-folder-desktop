@@ -42,6 +42,8 @@ export interface QualityScoringSkipInput {
   extractedContent: string | null | undefined
   /** isImage || isVideo || isAudio */
   isMedia: boolean
+  /** 非媒体但已通过前端渲染补图具备缩略图（如 3D/CAD/IDML/Lottie 等），允许走视觉评分 */
+  hasRendererThumbnail?: boolean
 }
 
 export interface QualityScoringSkipDecision {
@@ -88,8 +90,8 @@ export function shouldSkipQualityScoring(
 ): QualityScoringSkipDecision {
   const { filePath, magikaCategory, extractedContent, isMedia } = params
 
-  // 护栏 1：媒体类文件（图片/视频/音频）严禁跳过
-  if (isMedia === true) {
+  // 护栏 1：媒体类文件（图片/视频/音频）或已补齐前端渲染缩略图的 3D/CAD/矢量等文件严禁跳过
+  if (isMedia === true || params.hasRendererThumbnail === true) {
     return { skip: false }
   }
 

@@ -5,6 +5,7 @@ import { DimensionAnalyzer, type FileInfoInput } from '@firefly/core-engine'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { IErrorRecoveryConfig } from '../types'
 import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
+import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
 
 /**
  * 处理快速命名模式下的本地 AI 分析任务
@@ -62,11 +63,14 @@ export async function processQuickNameAnalysis(
   const filePath = fileInfo.path
   const fileType = fileInfo.type
   const isVideo = fileType === 'video' || isCategory(filePath || '', FileCategory.VIDEO)
+  const isRendererThumbCapable = !isVideo && isRendererThumbnailCapable(filePath || '')
   const resolvedVideoCoverPath = isVideo
     ? options.videoCoverPrechecked
       ? options.videoCoverPath
       : resolveThumbnailAbsolutePath(rootWorkspaceDirPath, thumbnailRelativePath)
-    : undefined
+    : isRendererThumbCapable
+      ? resolveThumbnailAbsolutePath(rootWorkspaceDirPath, thumbnailRelativePath)
+      : undefined
 
   const processResult = {
     content: fileInfo.content || '',
@@ -97,10 +101,10 @@ export async function processQuickNameAnalysis(
     options.tagGenerationPrompt,
     options.directoryContextAnchor,
     options.supportsComplexContextExamples,
-    isVideo
+    isVideo || (isRendererThumbCapable && Boolean(resolvedVideoCoverPath))
       ? {
           visualCoverPath: resolvedVideoCoverPath,
-          videoTimelineContext: options.videoTimelineContext,
+          videoTimelineContext: isVideo ? options.videoTimelineContext : undefined,
           hasValidStage3Visual: false
         }
       : undefined

@@ -310,7 +310,7 @@ export async function runStage1IdentityAndCache(params: {
     } catch (error: any) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, `[配额限制] 文件无法分析：${filePath}`, error.message)
       host.updateItemStatus(item.id, 'failed', 0, error.message)
-      host.pause() // 配额超限，立即暂停队列
+      host.pause({ byQuota: true }) // 配额超限，立即暂停队列并立 systemQuotaPaused 门禁
       return {
         kind: 'terminal',
         cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'failed' } : undefined

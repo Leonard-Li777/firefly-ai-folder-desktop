@@ -89,7 +89,7 @@ export function registerAnalysisQueueIPCHandlers() {
   })
   registerSafeIpcHandler('analysis-queue/start', async (event, workspaceId?: number) => {
     try {
-      await analysisQueueService.start(workspaceId)
+      await analysisQueueService.start(workspaceId, { byUser: true })
     } catch (error) {
       logger.error(LogCategory.MAIN, '[IPC] 启动分析队列失败:', error)
       throw error
@@ -97,7 +97,7 @@ export function registerAnalysisQueueIPCHandlers() {
   })
   registerSafeIpcHandler('analysis-queue/pause', async (event, workspaceId?: number) => {
     try {
-      await analysisQueueService.pause(workspaceId)
+      await analysisQueueService.pause(workspaceId, { byUser: true })
     } catch (error) {
       logger.error(LogCategory.MAIN, '[IPC] 暂停分析队列失败:', error)
       throw error

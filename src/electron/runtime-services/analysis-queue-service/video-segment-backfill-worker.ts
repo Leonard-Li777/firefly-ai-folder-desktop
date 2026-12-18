@@ -61,6 +61,12 @@ export interface VideoBackfillWorkspaceContext {
 
 export interface VideoSegmentBackfillWorkerDeps {
   isMainQueueActive: () => boolean
+  /** DEC-9: 主分析队列用户暂停门禁（与 worker 内置 userPaused 正交） */
+  isUserPaused?: () => boolean
+  /** 硬账单/配额暂停门禁 */
+  isSystemQuotaPaused?: () => boolean
+  /** 后台回填循环退出后回调，传递本轮是否实际完成过切片工作（workDone: false 时不重调度，防 B→idle 乒乓） */
+  onDrained?: (workspaceId: number | null, info: { workDone: boolean }) => void
   emitSnapshotUpdate: () => void
   onHibernationChange?: (active: boolean) => void
   resolveWorkspaceContext: (workspaceId: number) => Promise<VideoBackfillWorkspaceContext | null>
@@ -162,11 +168,22 @@ export class VideoSegmentBackfillWorker {
     }
   }
 
+  public isRunning(): boolean {
+    return this.running
+  }
+
   /**
    * 尝试启动后台单切片补全（幂等、防重入）
    */
   public scheduleStart(reason: string): boolean {
     if (this.running || this.userPaused || this.visualBreakerPaused) {
+      return false
+    }
+    if (this.deps.isSystemQuotaPaused?.()) {
+      return false
+    }
+    const isManual = reason === 'user_resume' || reason === 'manual_recovery'
+    if (!isManual && this.deps.isUserPaused?.()) {
       return false
     }
     if (this.deps.isMainQueueActive()) {
@@ -181,6 +198,15 @@ export class VideoSegmentBackfillWorker {
     })
     this.activeLoopPromise = loop
     return true
+  }
+
+  /**
+   * D-9 安全边界让出：不硬中断正在执行的切片，仅标记在当前切片结束后自然退出循环
+   */
+  public requestSafeBoundaryYield(): void {
+    if (this.running) {
+      this.yieldRequested = true
+    }
   }
 
   /**
@@ -489,9 +515,18 @@ export class VideoSegmentBackfillWorker {
     this.deps.onHibernationChange?.(true)
     const yieldDelayMs = this.deps.sliceYieldDelayMs ?? SLICE_YIELD_DELAY_MS
     const creepIntervalMs = this.deps.creepIntervalMs ?? CREEP_INTERVAL_MS
+    const isManualStart = reason === 'user_resume' || reason === 'manual_recovery'
+    let workDone = false
+    let lastWorkspaceId: number | null = null
 
     try {
-      while (!this.yieldRequested && !this.userPaused && !this.visualBreakerPaused) {
+      while (
+        !this.yieldRequested &&
+        !this.userPaused &&
+        !this.visualBreakerPaused &&
+        (isManualStart || !this.deps.isUserPaused?.()) &&
+        !this.deps.isSystemQuotaPaused?.()
+      ) {
         // 1. 抢占让路检查：主队列忙碌或有待办则立即退出让位
         if (this.deps.isMainQueueActive()) {
           logger.debug(LogCategory.ANALYSIS_QUEUE, '[视频补全] 主队列有新任务，后台回填暂停让路')
@@ -585,6 +620,8 @@ export class VideoSegmentBackfillWorker {
 
         // 5. 更新切片完成进度
         if (result.outcome === 'completed') {
+          workDone = true
+          lastWorkspaceId = segment.workspaceId
           const nextDone = completedSlices + 1
           const donePct =
             nextDone >= targetSlices
@@ -610,6 +647,8 @@ export class VideoSegmentBackfillWorker {
         } else if (result.outcome === 'aborted') {
           break
         } else if (result.outcome === 'degraded') {
+          workDone = true
+          lastWorkspaceId = segment.workspaceId
           // 终态降级切片已由执行器直落 failed（不回滚 pending），此处仅记日志并推进 UI 快照
           logger.info(
             LogCategory.ANALYSIS_QUEUE,
@@ -636,10 +675,23 @@ export class VideoSegmentBackfillWorker {
       this.current = undefined
       this.currentAbortController = null
       await this.refreshPendingCounts()
-      if (!this.deps.isMainQueueActive()) {
+      const mainActive = this.deps.isMainQueueActive()
+      const yielded = this.yieldRequested
+      this.yieldRequested = false
+      if (!mainActive) {
         this.deps.onHibernationChange?.(false)
       }
       this.deps.emitSnapshotUpdate()
+      if (
+        !mainActive &&
+        !yielded &&
+        !this.userPaused &&
+        !this.visualBreakerPaused &&
+        !this.deps.isUserPaused?.() &&
+        !this.deps.isSystemQuotaPaused?.()
+      ) {
+        this.deps.onDrained?.(lastWorkspaceId, { workDone })
+      }
     }
   }
 }

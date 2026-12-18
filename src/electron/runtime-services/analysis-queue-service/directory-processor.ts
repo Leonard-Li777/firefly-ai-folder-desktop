@@ -40,7 +40,7 @@ export class DirectoryProcessor {
       progress: number,
       error?: string
     ) => void,
-    private pause: () => void,
+    private pause: (options?: { byUser?: boolean; byQuota?: boolean }) => void,
     private addItems: (inputs: EnqueueInput[], forceReanalyze: boolean) => Promise<void>,
     private reinitAdapters: (adapters: any) => void,
     private onDirectoryCompleted?: (directoryPath: string) => void
@@ -115,7 +115,7 @@ export class DirectoryProcessor {
             error.message
           )
           this.updateItemStatus(item.id, 'failed', 0, error.message)
-          this.pause() // 配额超限，立即暂停队列
+          this.pause({ byQuota: true }) // 配额超限，立即暂停队列并立 systemQuotaPaused 门禁
           return
         }
       }
