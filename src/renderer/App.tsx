@@ -1606,7 +1606,19 @@ const App: React.FC = () => {
     return false
   }, [])
 
+  const initAppRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const initAppRetryCountRef = useRef(0)
+  const initAppInFlightRef = useRef(false)
+  const initAppFirstErrorRef = useRef<string | null>(null)
+  const initializeApplicationRef = useRef<() => Promise<void>>(async () => {})
+
   const initializeApplication = useCallback(async () => {
+    if (initAppInFlightRef.current) return
+    if (initAppRetryTimerRef.current) {
+      clearTimeout(initAppRetryTimerRef.current)
+      initAppRetryTimerRef.current = null
+    }
+    initAppInFlightRef.current = true
     try {
       if (window.electronAPI?.initializeAppPhase) {
         await window.electronAPI.initializeAppPhase()
@@ -1621,15 +1633,76 @@ const App: React.FC = () => {
       }
 
       await checkAIStatus()
+      initAppRetryCountRef.current = 0
+      initAppFirstErrorRef.current = null
       // 关键修复：只有当前阶段仍是 initializing 时才设为 ready，
       // 防止 determineStartupPhase 已将阶段改为 licensing 后被覆盖
       setStartupPhase(prev => (prev === 'initializing' ? 'ready' : prev))
     } catch (error) {
       logger.error(LogCategory.RENDERER, '应用初始化失败:', error)
+      let errMessage = 'Unknown error'
+      try {
+        errMessage = error instanceof Error ? error.stack || error.message : String(error)
+      } catch {
+        errMessage = '[unserializable error]'
+      }
+      const currentRetryCount = initAppRetryCountRef.current
+      if (currentRetryCount === 0) {
+        initAppFirstErrorRef.current = errMessage
+      }
+      try {
+        const payload = JSON.stringify({
+          timestamp: new Date().toISOString(),
+          stage: 'initializeApplication',
+          startupPhase: startupPhaseRef.current,
+          retryCount: currentRetryCount,
+          ...(currentRetryCount > 0 && initAppFirstErrorRef.current
+            ? { firstError: initAppFirstErrorRef.current }
+            : {}),
+          error: errMessage
+        })
+        void window.electronAPI
+          ?.writeDiagnosticLog?.('renderer-startup-error.log', payload)
+          ?.catch(logErr => {
+            logger.warn(LogCategory.RENDERER, '写入 renderer-startup-error.log 失败:', logErr)
+          })
+      } catch (logErr) {
+        logger.warn(LogCategory.RENDERER, '序列化 renderer-startup-error.log 失败:', logErr)
+      }
+      // 若仍停留在 initializing 阶段且未超过单次有界重试上限，延时自愈重试一次，避免永久滞留漏发 renderer:phase:ready
+      if (
+        isAppMountedRef.current &&
+        startupPhaseRef.current === 'initializing' &&
+        initAppRetryCountRef.current < 1
+      ) {
+        initAppRetryCountRef.current += 1
+        if (initAppRetryTimerRef.current) {
+          clearTimeout(initAppRetryTimerRef.current)
+        }
+        initAppRetryTimerRef.current = setTimeout(() => {
+          initAppRetryTimerRef.current = null
+          if (isAppMountedRef.current && startupPhaseRef.current === 'initializing') {
+            void initializeApplicationRef.current()
+          }
+        }, 500)
+      }
       // 如果初始化过程中发现授权丢失，由 determineStartupPhase 或 onUnauthorized 监听器处理
       // 此处不再强制设为 ready，而是保留当前状态
+    } finally {
+      initAppInFlightRef.current = false
     }
   }, [checkAIStatus])
+
+  initializeApplicationRef.current = initializeApplication
+
+  useEffect(() => {
+    return () => {
+      if (initAppRetryTimerRef.current) {
+        clearTimeout(initAppRetryTimerRef.current)
+        initAppRetryTimerRef.current = null
+      }
+    }
+  }, [])
 
   // 监听授权失效通知 (Security Enforcement)
   useEffect(() => {
@@ -1678,9 +1751,20 @@ const App: React.FC = () => {
     determineStartupPhase()
   }, [determineStartupPhase])
 
+  const prevInitPhaseRef = useRef<StartupPhase | null>(null)
   useEffect(() => {
+    const enteredInitializing =
+      startupPhase === 'initializing' && prevInitPhaseRef.current !== 'initializing'
+    prevInitPhaseRef.current = startupPhase
+    if (enteredInitializing) {
+      initAppRetryCountRef.current = 0
+      initAppFirstErrorRef.current = null
+    }
     if (startupPhase === 'initializing') {
-      initializeApplication()
+      void initializeApplication()
+    } else if (initAppRetryTimerRef.current) {
+      clearTimeout(initAppRetryTimerRef.current)
+      initAppRetryTimerRef.current = null
     }
   }, [initializeApplication, startupPhase])
 

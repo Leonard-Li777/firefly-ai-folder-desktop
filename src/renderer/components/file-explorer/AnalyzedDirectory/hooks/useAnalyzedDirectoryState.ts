@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   WorkspaceDirectory,
@@ -9,6 +9,7 @@ import {
 } from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
 import { performanceTracker } from '../../../../lib/performance-metrics'
+import { reportRendererStartupMarkAfterPaint } from '../../../../lib/startup-timeline'
 import { toast } from '../../../common/Toast'
 import { t } from '@app/languages'
 import { useAnalyzedDirectoryStore } from '../../../../stores/analyzed-directory-store'
@@ -68,6 +69,28 @@ export const useAnalyzedDirectoryState = (
   const navigate = useNavigate()
   const location = useLocation()
   const currentPath = location.pathname
+  const currentPathRef = useRef(currentPath)
+  currentPathRef.current = currentPath
+  const cancelFirstListMarkRef = useRef<(() => void) | null>(null)
+  const scheduleFirstListPaintedMark = useCallback(() => {
+    if (currentPathRef.current !== '/analyzed-directory') return
+    cancelFirstListMarkRef.current?.()
+    cancelFirstListMarkRef.current = reportRendererStartupMarkAfterPaint(
+      'renderer:first-list-painted'
+    )
+  }, [])
+  useEffect(() => {
+    if (currentPath !== '/analyzed-directory') {
+      cancelFirstListMarkRef.current?.()
+      cancelFirstListMarkRef.current = null
+    }
+  }, [currentPath])
+  useEffect(() => {
+    return () => {
+      cancelFirstListMarkRef.current?.()
+      cancelFirstListMarkRef.current = null
+    }
+  }, [])
   // R-20：整店订阅改稳定细粒度 selector，无关 store 字段更新不再触发本页重渲染
   const currentWorkspaceDirectory = useAnalyzedDirectoryStore(s => s.currentWorkspaceDirectory)
   const setCurrentWorkspaceDirectory = useAnalyzedDirectoryStore(
@@ -262,6 +285,7 @@ export const useAnalyzedDirectoryState = (
       setDimensionGroups([])
       setAnalyzedFilesCount(0)
       setFilteredFiles([])
+      scheduleFirstListPaintedMark()
     }
   }, [currentWorkspaceDirectory, config.language])
 
@@ -626,6 +650,9 @@ export const useAnalyzedDirectoryState = (
       setDimensionGroups(groups)
       setPathCountMap(response.pathCountMap)
       setAnalyzedFilesCount(count)
+      if (count === 0) {
+        scheduleFirstListPaintedMark()
+      }
       if (currentWorkspaceDirectory?.path) {
         cacheDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang, {
           dimensionGroups: groups,
@@ -648,6 +675,7 @@ export const useAnalyzedDirectoryState = (
         logger.error(LogCategory.RENDERER, 'Failed to load dimension groups:', error)
         toast.error(t('加载维度分组失败'))
         setAnalyzedFilesCount(0)
+        scheduleFirstListPaintedMark()
       }
     } finally {
       // 仅最新一次请求有权结束 loading，避免并发请求互相踩踏
@@ -690,9 +718,15 @@ export const useAnalyzedDirectoryState = (
         }
       }
       setTotalFilesCount(result.total || 0)
+      if (!isLoadMore) {
+        scheduleFirstListPaintedMark()
+      }
     } catch (error) {
       logger.error(LogCategory.RENDERER, 'Failed to load filtered files:', error)
       toast.error(t('加载文件列表失败'))
+      if (!isLoadMore) {
+        scheduleFirstListPaintedMark()
+      }
     } finally {
       setIsLoading(false)
       performanceTracker.end(perfKey)

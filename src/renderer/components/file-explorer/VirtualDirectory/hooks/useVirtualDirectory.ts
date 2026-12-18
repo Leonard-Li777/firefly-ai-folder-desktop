@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useAnalyzedDirectoryStore } from '../../../../stores/analyzed-directory-store'
 import { resolveTargetId } from '../../../../lib/virtual-directory-utils'
+import { reportRendererStartupMarkAfterPaint } from '../../../../lib/startup-timeline'
 import {
   VirtualDirectory as VirtualDirectoryType,
   VirtualDirectoryNode,
@@ -27,6 +28,9 @@ import { getUniqueVirtualDirectoryName } from '../utils/vdir-naming-utils'
 import { normalizeVirtualDirectoryFile } from '../utils/vdir-file-normalize'
 import { useVirtualNavigation } from './useVirtualNavigation'
 import { useSearchViewAutoSwitch } from '../../FileList/hooks/useSearchViewAutoSwitch'
+
+const isVirtualDirectoryPath = (pathname: string): boolean =>
+  pathname === '/virtual-directory' || pathname.startsWith('/virtual-directory/')
 
 export const useVirtualDirectory = () => {
   const [virtualDirectories, setVirtualDirectories] = useState<VirtualDirectoryType[]>([])
@@ -94,6 +98,28 @@ export const useVirtualDirectory = () => {
 
   const navigate = useNavigate()
   const location = useLocation()
+  const pathnameRef = useRef(location.pathname)
+  pathnameRef.current = location.pathname
+  const cancelFirstListMarkRef = useRef<(() => void) | null>(null)
+  const scheduleFirstListPaintedMark = useCallback(() => {
+    if (!isVirtualDirectoryPath(pathnameRef.current)) return
+    cancelFirstListMarkRef.current?.()
+    cancelFirstListMarkRef.current = reportRendererStartupMarkAfterPaint(
+      'renderer:first-list-painted'
+    )
+  }, [])
+  useEffect(() => {
+    if (!isVirtualDirectoryPath(location.pathname)) {
+      cancelFirstListMarkRef.current?.()
+      cancelFirstListMarkRef.current = null
+    }
+  }, [location.pathname])
+  useEffect(() => {
+    return () => {
+      cancelFirstListMarkRef.current?.()
+      cancelFirstListMarkRef.current = null
+    }
+  }, [])
   const isExportMode = location.pathname === '/virtual-directory/export'
   const queryId = useMemo(() => {
     const params = new URLSearchParams(location.search)
@@ -259,6 +285,7 @@ export const useVirtualDirectory = () => {
           })
         } else {
           setSelectedId(null)
+          scheduleFirstListPaintedMark()
         }
       } catch (e) {
         if (seq !== vdirListSeqRef.current) return
@@ -266,13 +293,20 @@ export const useVirtualDirectory = () => {
         logger.error(LogCategory.VIRTUAL_DIRECTORY, '加载虚拟目录列表失败:', e)
         setVirtualDirectories([])
         setSelectedId(null)
+        scheduleFirstListPaintedMark()
       }
     } else {
       staleSelectedIdRef.current = null
       setVirtualDirectories([])
       setSelectedId(null)
+      scheduleFirstListPaintedMark()
     }
-  }, [currentWorkspaceDirectory?.id, currentWorkspaceDirectory?.path, queryId])
+  }, [
+    currentWorkspaceDirectory?.id,
+    currentWorkspaceDirectory?.path,
+    queryId,
+    scheduleFirstListPaintedMark
+  ])
 
   const loadTree = useCallback(async () => {
     const seq = ++treeLoadSeqRef.current
@@ -296,18 +330,20 @@ export const useVirtualDirectory = () => {
       const tree = Array.isArray(res) ? res : res?.tree || []
       setTreeData(tree)
       setRootNode(res?.rootNode || null)
+      scheduleFirstListPaintedMark()
     } catch (e) {
       if (seq !== treeLoadSeqRef.current) return
       logger.error(LogCategory.VIRTUAL_DIRECTORY, '[前端] 获取目录树快照失败:', e)
       setTreeData([])
       setRootNode(null)
+      scheduleFirstListPaintedMark()
     }
     if (seq !== treeLoadSeqRef.current) return
     setSelectedNode(null)
     setActiveItem(null)
     setSelectedFileListFiles([])
     lastSelectedFileRef.current = null
-  }, [selectedId])
+  }, [selectedId, scheduleFirstListPaintedMark])
 
   const loadVdirDimensions = useCallback(
     async (options?: { forceRefresh?: boolean }) => {
