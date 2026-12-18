@@ -396,14 +396,17 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
         setIsLoading(false)
         const extNow = currentExtRef.current
         if (isFontThumbnailExtension(extNow)) {
-          void captureFontThumbnail(filePathRef.current, fileNameRef.current, extNow)
+          const targetPath = filePathRef.current
+          void captureFontThumbnail(targetPath, fileNameRef.current, extNow)
             .then(ok => {
-              if (!ok) {
+              if (!ok && filePathRef.current === targetPath) {
                 markThumbnailSnapshotStatus('ready')
               }
             })
             .catch(() => {
-              markThumbnailSnapshotStatus('ready')
+              if (filePathRef.current === targetPath) {
+                markThumbnailSnapshotStatus('ready')
+              }
             })
         } else {
           markThumbnailSnapshotStatus('ready')
