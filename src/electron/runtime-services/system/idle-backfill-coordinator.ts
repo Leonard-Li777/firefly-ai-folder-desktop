@@ -339,10 +339,44 @@ export class IdleBackfillCoordinator {
       this.setPhase('p4_wemm_enhance')
     } else if (this.phase === 'p4_wemm_enhance') {
       this.setPhase('inactive')
-      if (workspaceId != null && Number.isFinite(workspaceId)) {
-        this.scheduleOnMainQueueIdle(workspaceId, 'wemm_wave_finalized')
+      const resumeWsId = this.activeWorkspaceId ?? workspaceId
+      if (resumeWsId != null && Number.isFinite(resumeWsId)) {
+        this.scheduleOnMainQueueIdle(resumeWsId, 'wemm_wave_finalized')
       }
     }
+  }
+
+  /**
+   * 构建去重后的候选工作区列表：当前活跃工作区优先，其余工作区按 listAllWorkspaceIds 顺延。
+   */
+  private async resolveCandidateWorkspaceIds(primaryWsId: number | null): Promise<number[]> {
+    const candidateWorkspaceIds: number[] = []
+    if (primaryWsId != null && Number.isFinite(primaryWsId)) {
+      candidateWorkspaceIds.push(primaryWsId)
+    }
+    if (this.deps.listAllWorkspaceIds) {
+      try {
+        const extraIds = await this.deps.listAllWorkspaceIds()
+        if (Array.isArray(extraIds)) {
+          for (const id of extraIds) {
+            if (
+              typeof id === 'number' &&
+              Number.isFinite(id) &&
+              !candidateWorkspaceIds.includes(id)
+            ) {
+              candidateWorkspaceIds.push(id)
+            }
+          }
+        }
+      } catch (listErr) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          '[IdleBackfill] 获取全量工作区列表失败，仅评估当前激活工作区:',
+          listErr
+        )
+      }
+    }
+    return candidateWorkspaceIds
   }
 
   /**
@@ -365,26 +399,35 @@ export class IdleBackfillCoordinator {
       return
     }
     const targetWs = workspaceId ?? this.activeWorkspaceId
-    if (targetWs != null && Number.isFinite(targetWs)) {
-      if (this.deps.tryStartWeMMAutoIdle) {
+    if (this.deps.tryStartWeMMAutoIdle) {
+      const candidateWorkspaceIds = await this.resolveCandidateWorkspaceIds(targetWs)
+      for (const wsId of candidateWorkspaceIds) {
+        if (
+          this.deps.isMainQueueActive() ||
+          this.deps.isUserPaused?.() ||
+          this.deps.isSystemQuotaPaused?.()
+        ) {
+          this.setPhase('inactive')
+          return
+        }
         this.setPhase('p4_wemm_enhance')
         try {
-          const started = await this.deps.tryStartWeMMAutoIdle(targetWs)
+          const started = await this.deps.tryStartWeMMAutoIdle(wsId)
           if (started) return
         } catch (err) {
           logger.warn(
             LogCategory.ANALYSIS_QUEUE,
-            `[IdleBackfill] onVideoBackfillDrained 尝试启动 WeMM 失败:`,
+            `[IdleBackfill] onVideoBackfillDrained 尝试启动工作区 ${wsId} WeMM 失败:`,
             err
           )
         }
       }
-      if (options?.workDone === true) {
-        this.scheduleOnMainQueueIdle(targetWs, 'video_backfill_drained', {
-          skipVideoStart: true
-        })
-        return
-      }
+    }
+    if (targetWs != null && Number.isFinite(targetWs) && options?.workDone === true) {
+      this.scheduleOnMainQueueIdle(targetWs, 'video_backfill_drained', {
+        skipVideoStart: true
+      })
+      return
     }
     if (
       !this.debounceTimer &&
@@ -664,32 +707,7 @@ export class IdleBackfillCoordinator {
 
     try {
       const primaryWsId = this.activeWorkspaceId
-      const candidateWorkspaceIds: number[] = []
-      if (primaryWsId != null && Number.isFinite(primaryWsId)) {
-        candidateWorkspaceIds.push(primaryWsId)
-      }
-      if (this.deps.listAllWorkspaceIds) {
-        try {
-          const extraIds = await this.deps.listAllWorkspaceIds()
-          if (Array.isArray(extraIds)) {
-            for (const id of extraIds) {
-              if (
-                typeof id === 'number' &&
-                Number.isFinite(id) &&
-                !candidateWorkspaceIds.includes(id)
-              ) {
-                candidateWorkspaceIds.push(id)
-              }
-            }
-          }
-        } catch (listErr) {
-          logger.warn(
-            LogCategory.ANALYSIS_QUEUE,
-            '[IdleBackfill] 获取全量工作区列表失败，仅评估当前激活工作区:',
-            listErr
-          )
-        }
-      }
+      const candidateWorkspaceIds = await this.resolveCandidateWorkspaceIds(primaryWsId)
 
       const batchLimit = Math.max(
         1,

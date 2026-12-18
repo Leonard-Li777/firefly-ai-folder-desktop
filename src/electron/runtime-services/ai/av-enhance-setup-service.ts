@@ -239,6 +239,9 @@ export class AvEnhanceSetupService {
   private reconcileInFlight: Promise<void> | null = null
   private reconcilePending = false
   private lastReconcileSkippedAt = 0
+  private runtimeUpdateCheckInFlight: Promise<void> | null = null
+  private runtimeUpdateCheckAbortController: AbortController | null = null
+  private runtimeUpdateChecked = false
   private disposed = false
   private readonly reconciledModules = new Set<AvEnhanceModuleId>()
 
@@ -375,6 +378,10 @@ export class AvEnhanceSetupService {
       ac.abort(new Error('ERR_CANCELLED'))
     }
     this.abortControllers.clear()
+    if (this.runtimeUpdateCheckAbortController) {
+      this.runtimeUpdateCheckAbortController.abort(new Error('ERR_CANCELLED'))
+      this.runtimeUpdateCheckAbortController = null
+    }
   }
 
   public hasReconciledStartup(moduleId?: AvEnhanceModuleId): boolean {
@@ -578,9 +585,158 @@ export class AvEnhanceSetupService {
         this.dao.updateInstallStateSync(daoId, 'not_installed')
       }
       this.reconciledModules.add(moduleId)
+      const nextInstallState = this.dao.getInstallStateSync(daoId)
+      const serverDirName = moduleId === 'av_embed' ? 'wemm-embed-server' : 'wemm-video-server'
+      const runtimeDir = path.join(this.userDataPath, 'wemm-runtimes', serverDirName)
+      const ckpt =
+        nextInstallState === 'active' ? await this.readRuntimeCheckpoint(runtimeDir) : null
       this.emitState(moduleId, {
-        installState: this.dao.getInstallStateSync(daoId),
-        hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
+        installState: nextInstallState,
+        hasPendingDelete: this.dao.hasPendingDeleteSync(daoId),
+        ...(nextInstallState === 'active'
+          ? { installedRuntimeVersion: ckpt?.version }
+          : {
+              installedRuntimeVersion: undefined,
+              latestRuntimeVersion: undefined,
+              runtimeUpdateAvailable: false
+            })
+      })
+    }
+
+    // 启动期非阻塞远端版本比对：仅在至少有一个已安装模块且本次启动尚未比对时静默拉取 latest.json
+    const hasActiveModule = (['av_embed', 'av_video'] as const).some(
+      id => this.dao.getInstallStateSync(toDaoModuleId(id)) === 'active'
+    )
+    if (!this.disposed && hasActiveModule && !this.runtimeUpdateChecked) {
+      void this.checkForRuntimeUpdates(d).catch(() => {})
+    }
+  }
+
+  /**
+   * 启动期静默比对本地 .checkpoint.json 与远端 latest.json 版本/哈希：
+   * - 单飞去重，离线或远端不可达时静默降级，绝不阻塞启动或覆盖安装状态；
+   * - 发现新版本或同版本哈希变化时仅置 runtimeUpdateAvailable=true，由 UI 引导用户一键更新运行组件（模型权重自动复用）。
+   */
+  public checkForRuntimeUpdates(profileOverride?: WemmEngineProfileSnapshot): Promise<void> {
+    if (this.disposed) {
+      return Promise.resolve()
+    }
+    if (this.runtimeUpdateCheckInFlight) {
+      return this.runtimeUpdateCheckInFlight
+    }
+    const run = this.runCheckForRuntimeUpdates(profileOverride).finally(() => {
+      if (this.runtimeUpdateCheckInFlight === run) {
+        this.runtimeUpdateCheckInFlight = null
+      }
+    })
+    this.runtimeUpdateCheckInFlight = run
+    return run
+  }
+
+  private async runCheckForRuntimeUpdates(
+    profileOverride?: WemmEngineProfileSnapshot
+  ): Promise<void> {
+    if (this.disposed) return
+    const activeModules = (['av_embed', 'av_video'] as const).filter(
+      id =>
+        !this.inFlightTasks.has(id) && this.dao.getInstallStateSync(toDaoModuleId(id)) === 'active'
+    )
+    if (activeModules.length === 0) {
+      return
+    }
+
+    let profile = profileOverride
+    if (!profile) {
+      const profileRes = await this.engine
+        .fetchWemmProfile()
+        .catch(() => ({ ok: false as const, status: 0, data: undefined }))
+      if (this.disposed || !profileRes.ok || !profileRes.data) {
+        return
+      }
+      profile = profileRes.data
+    }
+
+    const urlCheckOpts = { allowDevLoopback: this.allowDevLoopback }
+    const manifestCandidates = [this.latestUrl, ...this.fallbackLatestUrls].filter(
+      (u, idx, arr) => Boolean(u) && arr.indexOf(u) === idx
+    )
+    let latest: LatestServersManifest | null = null
+    for (const candidateUrl of manifestCandidates) {
+      if (this.disposed) return
+      if (!validateModelDownloadUrl(candidateUrl, urlCheckOpts)) continue
+      const ac = new AbortController()
+      this.runtimeUpdateCheckAbortController = ac
+      const timer = setTimeout(() => ac.abort(), 8_000)
+      try {
+        const res = await this.fetchJson<LatestServersManifest>(candidateUrl, ac.signal).catch(
+          () => ({
+            ok: false,
+            status: 0 as number,
+            data: undefined as LatestServersManifest | undefined
+          })
+        )
+        if (res.ok && res.data && typeof res.data.version === 'string' && res.data.servers) {
+          latest = res.data
+          break
+        }
+      } finally {
+        clearTimeout(timer)
+        if (this.runtimeUpdateCheckAbortController === ac) {
+          this.runtimeUpdateCheckAbortController = null
+        }
+      }
+    }
+
+    if (this.disposed || !latest) {
+      return
+    }
+    this.runtimeUpdateChecked = true
+
+    const engineTooLow = Boolean(
+      latest.minEngineVersion &&
+      profile.engineVersion &&
+      compareDottedVersion(profile.engineVersion, latest.minEngineVersion) < 0
+    )
+
+    for (const moduleId of activeModules) {
+      if (this.disposed || this.inFlightTasks.has(moduleId)) continue
+      const daoId = toDaoModuleId(moduleId)
+      if (this.dao.getInstallStateSync(daoId) !== 'active') continue
+
+      const serverKey = moduleId === 'av_embed' ? 'wemm-embed-server' : 'wemm-video-server'
+      const serverEntries = latest.servers?.[serverKey]
+      if (!serverEntries) continue
+      const selected = selectRuntimeBackend(serverEntries, profile)
+      if (
+        !selected ||
+        selected.entry.serverApi < 1 ||
+        typeof selected.entry.sha256 !== 'string' ||
+        selected.entry.sha256.length === 0
+      ) {
+        continue
+      }
+
+      const runtimeDir = path.join(this.userDataPath, 'wemm-runtimes', serverKey)
+      const ckpt = await this.readRuntimeCheckpoint(runtimeDir)
+      if (
+        this.disposed ||
+        this.inFlightTasks.has(moduleId) ||
+        this.dao.getInstallStateSync(daoId) !== 'active'
+      ) {
+        continue
+      }
+
+      const updateAvailable = engineTooLow
+        ? false
+        : !ckpt ||
+          ckpt.version !== latest.version ||
+          ckpt.zipSha256.toLowerCase() !== selected.entry.sha256.toLowerCase() ||
+          ckpt.serverApi < selected.entry.serverApi
+
+      this.emitState(moduleId, {
+        installedRuntimeVersion: ckpt?.version,
+        latestRuntimeVersion: latest.version,
+        runtimeUpdateAvailable: updateAvailable
       })
     }
   }
@@ -686,7 +842,10 @@ export class AvEnhanceSetupService {
         }
         return this.failResult(moduleId, 'ERR_LOCK_HELD', {
           installState: 'not_installed',
-          hasPendingDelete: this.dao.hasPendingDeleteSync(daoId)
+          hasPendingDelete: this.dao.hasPendingDeleteSync(daoId),
+          installedRuntimeVersion: undefined,
+          latestRuntimeVersion: undefined,
+          runtimeUpdateAvailable: false
         })
       }
 
@@ -713,7 +872,10 @@ export class AvEnhanceSetupService {
         totalBytes: 0,
         errorCode: undefined,
         installState: 'not_installed',
-        hasPendingDelete: lockedByOs
+        hasPendingDelete: lockedByOs,
+        installedRuntimeVersion: undefined,
+        latestRuntimeVersion: undefined,
+        runtimeUpdateAvailable: false
       })
       return { ok: true, moduleId, state }
     } finally {
@@ -1189,7 +1351,10 @@ export class AvEnhanceSetupService {
         totalBytes: estimatedTotalBytes,
         errorCode: undefined,
         installState: 'active',
-        hasPendingDelete: false
+        hasPendingDelete: false,
+        installedRuntimeVersion: snapshot.version,
+        latestRuntimeVersion: snapshot.version,
+        runtimeUpdateAvailable: false
       })
       return { ok: true, moduleId, state: finalState }
     } catch (err: any) {
@@ -1448,24 +1613,33 @@ export class AvEnhanceSetupService {
     return sum
   }
 
-  private async isRuntimeCheckpointValid(
-    runtimeDir: string,
-    snapshot: SetupReleaseSnapshot
-  ): Promise<boolean> {
+  private async readRuntimeCheckpoint(runtimeDir: string): Promise<RuntimeCheckpointMeta | null> {
     const ckptPath = path.join(runtimeDir, '.checkpoint.json')
     try {
       const raw = await fs.promises.readFile(ckptPath, 'utf8')
       const ckpt = JSON.parse(raw) as RuntimeCheckpointMeta
-      return (
-        ckpt.zipSha256 === snapshot.runtime.sha256 &&
-        ckpt.version === snapshot.version &&
-        ckpt.serverApi === snapshot.serverApi &&
-        ckpt.backend === snapshot.runtime.backend &&
-        ckpt.unpackedSize === snapshot.runtime.unpackedSize
-      )
+      if (!ckpt || typeof ckpt.version !== 'string' || typeof ckpt.zipSha256 !== 'string') {
+        return null
+      }
+      return ckpt
     } catch {
-      return false
+      return null
     }
+  }
+
+  private async isRuntimeCheckpointValid(
+    runtimeDir: string,
+    snapshot: SetupReleaseSnapshot
+  ): Promise<boolean> {
+    const ckpt = await this.readRuntimeCheckpoint(runtimeDir)
+    if (!ckpt) return false
+    return (
+      ckpt.zipSha256 === snapshot.runtime.sha256 &&
+      ckpt.version === snapshot.version &&
+      ckpt.serverApi === snapshot.serverApi &&
+      ckpt.backend === snapshot.runtime.backend &&
+      ckpt.unpackedSize === snapshot.runtime.unpackedSize
+    )
   }
 
   private async writeRuntimeCheckpoint(

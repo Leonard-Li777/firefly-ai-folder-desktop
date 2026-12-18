@@ -128,7 +128,12 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const subscribeProgress = usePluginCenterStore(s => s.subscribeProgress)
   const openPluginCenter = usePluginCenterStore(s => s.openOverlay)
   const engineSnapshot = useEngineStore(s => s.snapshot)
-  const { states: setupStates } = useAvEnhanceSetup(isActive)
+  const {
+    states: setupStates,
+    install: installSetupModule,
+    resolveErrorHint: resolveSetupErrorHint
+  } = useAvEnhanceSetup(isActive)
+  const [updatingRuntime, setUpdatingRuntime] = useState(false)
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
   const avEnhanceQuota = useAvEnhanceQuotaDisplay(config)
@@ -497,6 +502,52 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     }
   }, [guideState, stage2Installed, stage3Installed])
 
+  const updatableModules = useMemo(() => {
+    const ids: Array<'av_embed' | 'av_video'> = ['av_embed', 'av_video']
+    return ids.filter(id => {
+      const s = setupStates[id]
+      if (!s || s.installState !== 'active' || !s.runtimeUpdateAvailable) return false
+      return !isSetupPhaseRunning(s.phase) && s.phase !== 'uninstalling'
+    })
+  }, [setupStates])
+
+  const latestRuntimeVersionLabel = useMemo(() => {
+    for (const id of updatableModules) {
+      const v = setupStates[id]?.latestRuntimeVersion
+      if (v) return v
+    }
+    return ''
+  }, [updatableModules, setupStates])
+
+  const handleUpdateRuntimeComponents = useCallback(async () => {
+    if (updatingRuntime || updatableModules.length === 0) return
+    setUpdatingRuntime(true)
+    let anySucceeded = false
+    try {
+      for (const id of updatableModules) {
+        const res = await installSetupModule(id)
+        if (!res.ok) {
+          if (anySucceeded && mountedRef.current) {
+            await loadModules()
+          }
+          if (res.errorCode !== 'ERR_CANCELLED' && mountedRef.current) {
+            toast.error(resolveSetupErrorHint(res.errorCode))
+          }
+          return
+        }
+        anySucceeded = true
+      }
+      if (mountedRef.current) {
+        await loadModules()
+        toast.success(t('影音增强运行组件已更新完成'))
+      }
+    } finally {
+      if (mountedRef.current) {
+        setUpdatingRuntime(false)
+      }
+    }
+  }, [updatingRuntime, updatableModules, installSetupModule, resolveSetupErrorHint, loadModules])
+
   if (guideState === 'HARDWARE_BLOCKED') {
     return (
       <AvEnhanceHardwareBlockedView
@@ -566,6 +617,36 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         >
           <Info className="h-3.5 w-3.5 shrink-0" />
           <span>{t('深度检索将在本轮增强完成后恢复')}</span>
+        </div>
+      )}
+
+      {updatableModules.length > 0 && (
+        <div
+          data-testid="av-enhance-runtime-update-banner"
+          className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs"
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              {latestRuntimeVersionLabel
+                ? t('检测到影音增强运行组件新版本（{{version}}），更新无需重新下载模型。', {
+                    version: latestRuntimeVersionLabel
+                  })
+                : t('检测到影音增强运行组件有新版本，更新无需重新下载模型。')}
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="av-enhance-runtime-update-btn"
+            disabled={updatingRuntime || isRunning || busyAction}
+            className="h-7 text-xs border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 shrink-0"
+            onClick={() => void handleUpdateRuntimeComponents()}
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5 mr-1', updatingRuntime && 'animate-spin')} />
+            {updatingRuntime ? t('正在更新…') : t('立即更新')}
+          </Button>
         </div>
       )}
 
