@@ -34,6 +34,7 @@ import {
   logger,
   PHYSICAL_FILE_TYPE_AND_EXTENSION_CODES,
   resolveDisplaySegment,
+  unpackFileGroupCategory,
   validateControlledMaterializedPath,
   type TopologyContext
 } from '@firefly/shared'
@@ -1890,6 +1891,12 @@ export function runV5FileTypeExtensionCleanupMigration(
       let lastFp = ''
       let lastTagCode = ''
       let lastViaParent = ''
+      const crossPageRetainedFactContentExtRows: Array<{
+        fp: string
+        tagCode: string
+        viaParent: string
+        pathId: number
+      }> = []
 
       for (;;) {
         const pageRows = stmtPage.all(isFirstPage, lastFp, lastTagCode, lastViaParent) as Array<{
@@ -1952,10 +1959,7 @@ export function runV5FileTypeExtensionCleanupMigration(
             return { paths: wfPathsCache, truncated: wfTruncated }
           }
 
-          const deletedKeysForFp = new Set<string>()
-          const retainedFactContentExtRows: typeof rows = []
           const markDelete = (row: (typeof rows)[number]) => {
-            deletedKeysForFp.add(`${row.tag_code}::${row.via_parent_code}`)
             toDelete.push({
               fp: row.file_fingerprint,
               tagCode: row.tag_code,
@@ -1969,15 +1973,21 @@ export function runV5FileTypeExtensionCleanupMigration(
               row.via_parent_code === DIMENSION_CODES.CONTENT_TAGS &&
               isPhysicalFileTypeOrExtensionCode(row.tag_code)
             ) {
-              retainedFactContentExtRows.push(row)
+              crossPageRetainedFactContentExtRows.push({
+                fp: row.file_fingerprint,
+                tagCode: row.tag_code,
+                viaParent: row.via_parent_code,
+                pathId: row.path_id
+              })
             }
           }
 
           for (const row of rows) {
             const rawExt = typeof row.extension === 'string' ? row.extension.trim() : ''
             const rawGroup = typeof row.file_group === 'string' ? row.file_group.trim() : ''
+            const unpackedGroup = unpackFileGroupCategory(rawGroup) ?? ''
             const fileLevelCtx: TopologyContext = {
-              ...(rawGroup ? { category: rawGroup, fileCategory: rawGroup } : {}),
+              ...(unpackedGroup ? { category: unpackedGroup, fileCategory: unpackedGroup } : {}),
               ...(rawExt ? { extension: rawExt } : {})
             }
 
@@ -2003,9 +2013,9 @@ export function runV5FileTypeExtensionCleanupMigration(
                 const pathCat = getFileCategory(p)
                 const fallbackGroup =
                   (!pathCat || pathCat === 'unknown') &&
-                  rawGroup &&
-                  rawGroup.toLowerCase() !== 'unknown'
-                    ? rawGroup
+                  unpackedGroup &&
+                  unpackedGroup.toLowerCase() !== 'unknown'
+                    ? unpackedGroup
                     : undefined
                 const pathCtx: TopologyContext = {
                   filePath: p,
@@ -2025,7 +2035,7 @@ export function runV5FileTypeExtensionCleanupMigration(
               // 无 workspace_files 路径：若 files 也无有效上下文（空证据或无扩展名且 file_group 为空/unknown）一律保守保留；否则按 fileLevelCtx 裁决
               if (
                 !hasDomainContext(fileLevelCtx) ||
-                (!rawExt && (!rawGroup || rawGroup.toLowerCase() === 'unknown'))
+                (!rawExt && (!unpackedGroup || unpackedGroup.toLowerCase() === 'unknown'))
               ) {
                 trackRetained(row)
                 continue
@@ -2035,21 +2045,6 @@ export function runV5FileTypeExtensionCleanupMigration(
               } else {
                 trackRetained(row)
               }
-            }
-          }
-
-          // P2-2 兜底副本去重：对同指纹已保留的非 content_tags 正路副本（Phase 0 已清尽 ai 物理码），清理冗余的 fact content_tags 物理码行
-          for (const factRow of retainedFactContentExtRows) {
-            const siblings = stmtOtherNonContentParents.all(
-              fp,
-              factRow.tag_code,
-              DIMENSION_CODES.CONTENT_TAGS
-            ) as Array<{ via_parent_code: string }>
-            const hasRetainedNormalSibling = siblings.some(
-              s => !deletedKeysForFp.has(`${factRow.tag_code}::${s.via_parent_code}`)
-            )
-            if (hasRetainedNormalSibling) {
-              markDelete(factRow)
             }
           }
         }
@@ -2068,6 +2063,25 @@ export function runV5FileTypeExtensionCleanupMigration(
         if (pageRows.length < effectivePageSize) {
           break
         }
+      }
+
+      // P2-2 跨分页兜底副本去重：待全部分页的非法行均已提交删除后，再统一检查库中存活的非 content_tags 正路兄弟行
+      if (crossPageRetainedFactContentExtRows.length > 0) {
+        const dedupeRetainedTx = db.transaction(() => {
+          for (const factRow of crossPageRetainedFactContentExtRows) {
+            const siblings = stmtOtherNonContentParents.all(
+              factRow.fp,
+              factRow.tagCode,
+              DIMENSION_CODES.CONTENT_TAGS
+            ) as Array<{ via_parent_code: string }>
+            if (siblings.length > 0) {
+              stmtInsertTouched.run(factRow.pathId)
+              const info = stmtDeleteRel.run(factRow.fp, factRow.tagCode, factRow.viaParent)
+              deletedPhase2 += Number(info.changes ?? 0)
+            }
+          }
+        })
+        dedupeRetainedTx.immediate()
       }
     }
 
