@@ -14,7 +14,7 @@
       "mmprojSize": "194MB",
       "totalSize": "1.21GB",
       "recommended": true,
-      "description": "Das endseitige, leichte multimodale Modell LFM3-VL-2B (insgesamt 1,21 GB) unterstützt das Text-, Bild- und Videoverständnis sowie das schrittweise Denken und Denken und eignet sich gut für Dokument-OCR, Diagramm- und Schnittstellenerkennung sowie 128K-Kontext.",
+      "description": "LFM3-VL-2B leichtes lokales multimodales Modell (insgesamt 1,21 GB), unterstützt Text-, Bild- und Videoverständnis sowie schrittweises Denken und Schlussfolgern; stark bei Dokumenten-OCR, Diagramm- und UI-Erkennung, 128K-Kontext.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,

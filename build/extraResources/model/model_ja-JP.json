@@ -14,7 +14,7 @@
       "mmprojSize": "194MB",
       "totalSize": "1.21GB",
       "recommended": true,
-      "description": "LFM3-VL-2B エンドサイド軽量マルチモーダル モデル (合計 1.21 GB) は、テキスト、画像、ビデオの理解と段階的な思考と推論をサポートし、ドキュメント OCR、チャートおよびインターフェイスの認識、128K コンテキストに優れています。",
+      "description": "LFM3-VL-2B オンデバイス軽量マルチモーダルモデル（合計 1.21GB）。テキスト・画像・動画の理解と段階的推論に対応し、文書 OCR やグラフ・UI 認識に優れ、128K コンテキストを備えています。",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
