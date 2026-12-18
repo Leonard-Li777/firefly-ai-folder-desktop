@@ -28,6 +28,7 @@ import {
 import {
   BaseAIConfig,
   DEFAULT_UNBOUND_AI_CONFIG,
+  DirectoryContextAnalysis,
   IIgnoreRule,
   parseWorkspaceConfig,
   TechnicalEngineParameters,
@@ -55,6 +56,8 @@ import {
   AUDIT_BASIC_AI_KEYS,
   AUDIT_CONTENT_EXTRACTION_KEYS,
   AUDIT_CUSTOM_PROMPTS_KEYS,
+  AUDIT_DIRECTORY_ANALYSIS_STRATEGY_KEY,
+  AUDIT_DIRECTORY_NAMING_PATTERN_KEY,
   AUDIT_UNIT_RECOGNITION_KEYS,
   formatAuditCellValue,
   formatGlobalPluginStateLabel,
@@ -63,6 +66,7 @@ import {
   getShortDegradationBadge,
   getShortInactiveBadge,
   type AuditFilterMode,
+  type AuditGroup,
   type AuditTargetTab
 } from './workspace-audit-helpers'
 
@@ -82,7 +86,7 @@ export interface WorkspaceConfigAuditTabProps {
 
 interface AuditRowItem {
   key: string
-  group: AuditTargetTab
+  group: AuditGroup
   label: string
   globalSettingText: string
   workflowDefaultText?: string
@@ -97,7 +101,7 @@ interface AuditRowItem {
   restoreKind?: 'ai_field' | 'plugin'
 }
 
-function getGroupTitle(group: AuditTargetTab): string {
+function getGroupTitle(group: AuditGroup): string {
   switch (group) {
     case 'basic_ai_engine':
       return t('检索式引擎')
@@ -107,6 +111,8 @@ function getGroupTitle(group: AuditTargetTab): string {
       return t('生成式提示词')
     case 'unit_recognition':
       return t('最小单元识别')
+    case 'directory_policy':
+      return t('目录分析规则')
     case 'workspace_plugins':
       return t('目录插件配置')
     case 'ignore_rules':
@@ -114,7 +120,7 @@ function getGroupTitle(group: AuditTargetTab): string {
   }
 }
 
-function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
+function GroupIcon({ group }: { group: AuditGroup }): React.ReactNode {
   switch (group) {
     case 'basic_ai_engine':
       return <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -124,6 +130,8 @@ function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
       return <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'unit_recognition':
       return <GitFork className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+    case 'directory_policy':
+      return <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'workspace_plugins':
       return <Puzzle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'ignore_rules':
@@ -131,11 +139,12 @@ function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
   }
 }
 
-const GROUP_ORDER: readonly AuditTargetTab[] = [
+const GROUP_ORDER: readonly AuditGroup[] = [
   'basic_ai_engine',
   'content_extraction',
   'advanced_ai_prompts',
   'unit_recognition',
+  'directory_policy',
   'workspace_plugins',
   'ignore_rules'
 ]
@@ -157,6 +166,31 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
   const [workflowDefaultIncludeExts, setWorkflowDefaultIncludeExts] = useState<string[] | null>(
     null
   )
+  const [directoryPolicyConfig, setDirectoryPolicyConfig] =
+    useState<DirectoryContextAnalysis | null>(null)
+
+  // 加载当前工作区根目录的「目录分析规则」（智能文件名格式、分析重点）用于配置审计呈现
+  useEffect(() => {
+    const dirPath = workspace.path
+    const getEffectiveDirectoryConfig = (window as any)?.electronAPI?.getEffectiveDirectoryConfig
+    if (!dirPath || typeof getEffectiveDirectoryConfig !== 'function') {
+      setDirectoryPolicyConfig(null)
+      return
+    }
+    let cancelled = false
+    void getEffectiveDirectoryConfig(dirPath)
+      .then((res: DirectoryContextAnalysis | null | undefined) => {
+        if (!cancelled) {
+          setDirectoryPolicyConfig(res ?? null)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDirectoryPolicyConfig(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [workspace.path])
 
   const parsedConfig = useMemo(
     () => parseWorkspaceConfig(workspace.workspace_config),
@@ -404,6 +438,57 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
       })
     }
 
+    // 2.7 目录分析规则（智能文件名格式、分析重点均依赖生成式引擎才能生效）
+    const isGenerativeAiEnabled =
+      runtimeSnapshot?.generativeAiEnabled ??
+      fields.analysisMode?.degradationReason !== 'generative_ai_disabled'
+    const truncateRuleText = (raw?: string | null): string | null => {
+      const trimmed = typeof raw === 'string' ? raw.trim() : ''
+      if (!trimmed) return null
+      return trimmed.length > 24 ? `${trimmed.slice(0, 24)}…` : trimmed
+    }
+    const rawNamingPattern = directoryPolicyConfig?.namingPattern?.trim() || ''
+    const truncatedNamingPattern = truncateRuleText(rawNamingPattern)
+    rows.push({
+      key: AUDIT_DIRECTORY_NAMING_PATTERN_KEY,
+      group: 'directory_policy',
+      label: getAuditFieldLabel(AUDIT_DIRECTORY_NAMING_PATTERN_KEY),
+      globalSettingText: t('默认智能命名'),
+      workflowDefaultText: hasBoundWorkflow ? t('默认智能命名') : undefined,
+      customText: truncatedNamingPattern,
+      finalText: !isGenerativeAiEnabled
+        ? t('未生效')
+        : (truncatedNamingPattern ?? t('默认智能命名')),
+      finalTooltip: rawNamingPattern || undefined,
+      origin: rawNamingPattern ? 'user_custom' : 'system_default',
+      applicability: !isGenerativeAiEnabled ? 'degraded' : 'active',
+      shortStatusBadge: !isGenerativeAiEnabled
+        ? getShortDegradationBadge('generative_ai_disabled')
+        : undefined,
+      fixAction: !isGenerativeAiEnabled ? 'open_generative_engine' : undefined
+    })
+
+    const rawAnalysisStrategy = directoryPolicyConfig?.analysisStrategy?.trim() || ''
+    const truncatedAnalysisStrategy = truncateRuleText(rawAnalysisStrategy)
+    rows.push({
+      key: AUDIT_DIRECTORY_ANALYSIS_STRATEGY_KEY,
+      group: 'directory_policy',
+      label: getAuditFieldLabel(AUDIT_DIRECTORY_ANALYSIS_STRATEGY_KEY),
+      globalSettingText: t('默认分析策略'),
+      workflowDefaultText: hasBoundWorkflow ? t('默认分析策略') : undefined,
+      customText: truncatedAnalysisStrategy,
+      finalText: !isGenerativeAiEnabled
+        ? t('未生效')
+        : (truncatedAnalysisStrategy ?? t('默认分析策略')),
+      finalTooltip: rawAnalysisStrategy || undefined,
+      origin: rawAnalysisStrategy ? 'user_custom' : 'system_default',
+      applicability: !isGenerativeAiEnabled ? 'degraded' : 'active',
+      shortStatusBadge: !isGenerativeAiEnabled
+        ? getShortDegradationBadge('generative_ai_disabled')
+        : undefined,
+      fixAction: !isGenerativeAiEnabled ? 'open_generative_engine' : undefined
+    })
+
     // 3. 目录插件配置（仅已上线可用插件，排除即将上线预告插件）
     for (const pluginId of WORKSPACE_AVAILABLE_PLUGIN_IDS) {
       const plugin = plugins[pluginId]
@@ -544,7 +629,8 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
     baseDerived,
     whitelistExts,
     workflowDefaultIncludeExts,
-    activeCustomExcludeRules
+    activeCustomExcludeRules,
+    directoryPolicyConfig
   ])
 
   const counts = useMemo(() => {
@@ -564,7 +650,7 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
   }, [allRows, filterMode])
 
   const groupedRows = useMemo(() => {
-    const map = new Map<AuditTargetTab, AuditRowItem[]>()
+    const map = new Map<AuditGroup, AuditRowItem[]>()
     for (const row of filteredRows) {
       const list = map.get(row.group) ?? []
       list.push(row)
@@ -924,15 +1010,19 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
                                 </button>
                               )}
 
-                              <button
-                                type="button"
-                                data-testid={`audit-goto-${row.key}`}
-                                onClick={() => onNavigateToField(row.group, row.key)}
-                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-                              >
-                                <span>{t('去配置')}</span>
-                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                              </button>
+                              {row.group !== 'directory_policy' && (
+                                <button
+                                  type="button"
+                                  data-testid={`audit-goto-${row.key}`}
+                                  onClick={() =>
+                                    onNavigateToField(row.group as AuditTargetTab, row.key)
+                                  }
+                                  className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                                >
+                                  <span>{t('去配置')}</span>
+                                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
