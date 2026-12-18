@@ -651,7 +651,7 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
     })
 
     // 1) 用户暂停期间触发探活：0 条入队，游标保留断点，hasPendingResumeWork() 为 true
-    await svc.runFullMaintenance('startup')
+    await svc.runMaintenance('startup')
     expect(enqueuedPaths).toEqual([])
     expect(svc.hasPendingResumeWork()).toBe(true)
 

@@ -229,13 +229,11 @@ export class IdleBackfillCoordinator {
   }
 
   /**
-   * 主队列开始活跃时立即取消待触发防抖定时器，确保绝对优先权。
-   * 若并非本协调器 `dispatching` 自激活，递增 `evalEpoch` 以拦截在途评估 TOCTOU。
+   * 主队列开始活跃时立即取消待触发防抖定时器并递增 `evalEpoch`，
+   * 确保绝对优先权并拦截在途异步评估 TOCTOU。
    */
   public onMainQueueActivated(): void {
-    if (!this.dispatching) {
-      this.evalEpoch++
-    }
+    this.evalEpoch++
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer)
       this.debounceTimer = null
