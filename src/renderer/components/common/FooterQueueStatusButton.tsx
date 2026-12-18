@@ -8,6 +8,20 @@ import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-
 import { getStageLabel } from '@/renderer/components/analysis/AnalysisQueueContent'
 import { LogCategory, logger } from '@firefly/shared'
 
+/** Footer 分析队列状态按钮 DOM 锚点属性（供分栏开关飞入/飞出动画定位） */
+export const FOOTER_QUEUE_ANCHOR_ATTR = 'footer-queue-status'
+export const FOOTER_QUEUE_ANCHOR_SELECTOR = `[data-queue-anchor="${FOOTER_QUEUE_ANCHOR_ATTR}"]`
+export const QUEUE_ANCHOR_PULSE_EVENT = 'firefly:queue-anchor-pulse'
+
+export function dispatchQueueAnchorPulse(direction: 'open' | 'close'): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(
+    new CustomEvent<{ direction: 'open' | 'close' }>(QUEUE_ANCHOR_PULSE_EVENT, {
+      detail: { direction }
+    })
+  )
+}
+
 /**
  * stage2 进度条目标值：非简单模式下，把视频切片完成比例（done/total）线性映射进
  * 进度条的 [0.01, 0.25] 区间，使 Footer 在长视频 stage2 内部随切片平滑推进，
@@ -91,6 +105,7 @@ export function FooterQueueStatusButton({
   const [displayedProgress, setDisplayedProgress] = useState(0)
   const [animScale, setAnimScale] = useState(0)
   const [enableTransition, setEnableTransition] = useState(true)
+  const [anchorPulse, setAnchorPulse] = useState<'open' | 'close' | null>(null)
   const [displayItem, setDisplayItem] = useState<{
     id: number
     name: string
@@ -100,6 +115,25 @@ export function FooterQueueStatusButton({
   } | null>(null)
 
   const lastIdRef = useRef<number | null>(null)
+
+  // 监听队列面板飞入/飞出事件，对 Footer 按钮触发一次引导性高亮脉冲
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const handlePulse = (event: Event) => {
+      const direction = (event as CustomEvent<{ direction?: 'open' | 'close' }>).detail?.direction
+      setAnchorPulse(direction === 'open' ? 'open' : 'close')
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        setAnchorPulse(null)
+        timer = null
+      }, 520)
+    }
+    window.addEventListener(QUEUE_ANCHOR_PULSE_EVENT, handlePulse)
+    return () => {
+      window.removeEventListener(QUEUE_ANCHOR_PULSE_EVENT, handlePulse)
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
 
   useEffect(() => {
     if (isPaused) {
@@ -293,7 +327,13 @@ export function FooterQueueStatusButton({
 
   return (
     <button
-      className="relative overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all border border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40 shadow-xs flex items-center group"
+      data-queue-anchor={FOOTER_QUEUE_ANCHOR_ATTR}
+      data-anchor-pulse={anchorPulse ?? undefined}
+      className={`relative overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all duration-300 border shadow-xs flex items-center group ${
+        anchorPulse
+          ? 'border-primary/70 bg-primary/15 dark:bg-primary/20 ring-2 ring-primary/60 scale-[1.04] shadow-[0_0_14px_rgba(59,130,246,0.35)]'
+          : 'border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40'
+      }`}
       onClick={handleQueueButtonClick}
       title={
         !isPaused && displayItem
