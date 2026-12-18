@@ -105,18 +105,19 @@ describe('AIEngineConfigSettings - 萤核AI引擎首次无模型初始化引导'
 
     render(<AIEngineConfigSettings />)
 
-    // 引导卡与优化文案可见
+    // 引导卡与优化文案可见（首要特性 + 4 项次要特性）
     expect(screen.getByTestId('engine-initial-setup-guide')).toBeDefined()
-    expect(screen.getByText('首次使用，请先安装模型与运行组件')).toBeDefined()
-    expect(
-      screen.getByText(
-        '请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。'
-      )
-    ).toBeDefined()
+    expect(screen.getByText('配置引擎可解锁')).toBeDefined()
+    expect(screen.getByText('更自然且完整的智能文件名和描述')).toBeDefined()
+    expect(screen.getByText('告别单词拼凑和机械感')).toBeDefined()
+    expect(screen.getByText('扩充更多文件标签')).toBeDefined()
+    expect(screen.getByText('图片与视觉内容的自然语言深度描述')).toBeDefined()
+    expect(screen.getByText('文件质量按专业维度智能评分')).toBeDefined()
+    expect(screen.getByText('由文件推导目录树，生成多套文件整理方案供自由选择')).toBeDefined()
     expect(screen.getByText('已安装模型：0 / 27 个可用')).toBeDefined()
 
     // 大号主按钮存在且自动获得焦点
-    const manageBtn = screen.getByRole('button', { name: /在萤核AI引擎中管理模型/ })
+    const manageBtn = screen.getByRole('button', { name: /配置萤核AI引擎/ })
     expect(document.activeElement).toBe(manageBtn)
 
     // 隐藏易误导的顶部「启动服务」按钮及空白 4 格指标
@@ -175,7 +176,7 @@ describe('AIEngineConfigSettings - 萤核AI引擎首次无模型初始化引导'
     expect(screen.queryByTestId('engine-initial-setup-guide')).toBeNull()
     expect(screen.getByText('2 / 27 个可用')).toBeDefined()
     expect(screen.getByRole('button', { name: /启动服务/ })).toBeDefined()
-    expect(screen.getByRole('button', { name: /在萤核AI引擎中管理模型/ })).toBeDefined()
+    expect(screen.getByRole('button', { name: /配置萤核AI引擎/ })).toBeDefined()
   })
 
   it('推理服务已运行（ready）时，即使 modelCount === 0 也不切换回首次初始化引导卡', () => {
