@@ -22,6 +22,8 @@ export type IdleBackfillTriggerReason =
   | 'queue_drained'
   | 'main_queue_idle'
   | 'renderer_thumb_drained'
+  | 'workspace_switched'
+  | 'startup_idle'
   /** 历史兼容/诊断保留字段；DEC-9 已移除暂停绕过唤醒入口 */
   | 'main_queue_paused'
   | 'video_backfill_drained'
@@ -494,7 +496,8 @@ export class IdleBackfillCoordinator {
           this.invalidationCapMap.set(newKey, {
             count: Math.max(existingCap.count, capEntry.count),
             expiresAt: Math.max(existingCap.expiresAt, capEntry.expiresAt),
-            sourceFileFingerprint: capEntry.sourceFileFingerprint ?? existingCap.sourceFileFingerprint,
+            sourceFileFingerprint:
+              capEntry.sourceFileFingerprint ?? existingCap.sourceFileFingerprint,
             capLogged: existingCap.capLogged || capEntry.capLogged
           })
         } else {
@@ -636,8 +639,7 @@ export class IdleBackfillCoordinator {
     if (this.evaluating) {
       this.pendingReevaluate = true
       this.pendingReevaluateReason = reason
-      this.pendingReevaluateSkipVideoStart =
-        this.pendingReevaluateSkipVideoStart || skipVideoStart
+      this.pendingReevaluateSkipVideoStart = this.pendingReevaluateSkipVideoStart || skipVideoStart
       return
     }
     if (

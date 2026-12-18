@@ -506,7 +506,9 @@ export function createCoreEngineServicesFromAdapters(
 /**
  * 工单 06：注册档位/维度变更监听，并启动一次「启动后有界回填」。
  */
-export function installAnalysisCanonicalMaintenance(): (() => void) | undefined {
+export function installAnalysisCanonicalMaintenance(options?: {
+  onStartupBackfillSettled?: () => void
+}): (() => void) | undefined {
   let unsubscribe: (() => void) | undefined
   try {
     unsubscribe = installCanonicalMaintenanceListener(canonicalMaintenanceService)
@@ -532,6 +534,15 @@ export function installAnalysisCanonicalMaintenance(): (() => void) | undefined 
         LogCategory.ANALYSIS_QUEUE,
         `[CanonicalMaintenance] 启动后回填异常（不影响分析队列）: ${err?.message ?? err}`
       )
+    } finally {
+      try {
+        options?.onStartupBackfillSettled?.()
+      } catch (cbErr: any) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 启动后空闲回调异常: ${cbErr?.message ?? cbErr}`
+        )
+      }
     }
   })()
   return unsubscribe

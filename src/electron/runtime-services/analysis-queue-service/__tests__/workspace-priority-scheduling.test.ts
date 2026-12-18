@@ -36,6 +36,7 @@ vi.mock('@app/languages', () => ({
 
 import { AnalysisQueueService } from '../analysis-queue-service'
 import { databaseService } from '../../database/database-service'
+import { idleBackfillCoordinator } from '../../system/idle-backfill-coordinator'
 
 describe('AnalysisQueueService: 当前工作目录优先调度与跨工作区抢占', () => {
   let service: AnalysisQueueService
@@ -190,9 +191,81 @@ describe('AnalysisQueueService: 当前工作目录优先调度与跨工作区抢
     // 若队列已暂停，切换目录绝不擅自启动
     abortSpy.mockClear()
     internal.running = false
+    internal.isProcessingLoopActive = false
+    internal.userPaused = true
     internal.runningWorkspaceStack = []
     const startSpy = vi.spyOn(service, 'start')
+    const idleSpy = vi
+      .spyOn(idleBackfillCoordinator, 'scheduleOnMainQueueIdle')
+      .mockImplementation(() => {})
     await service.prioritizeWorkspaceIfRunning(1)
     expect(startSpy).not.toHaveBeenCalled()
+    expect(idleSpy).not.toHaveBeenCalled()
+
+    // 若队列空闲且未暂停，切换目录仍不拉起主队列，但应按防抖调度新激活工作区的空闲补全
+    internal.userPaused = false
+    vi.spyOn(databaseService, 'getCurrentWorkspaceDirectory').mockResolvedValue({
+      id: 5,
+      path: 'D:\\ws5',
+      name: 'ws5',
+      isActive: true
+    } as any)
+    await service.prioritizeWorkspaceIfRunning(5)
+    expect(startSpy).not.toHaveBeenCalled()
+    expect(idleSpy).toHaveBeenCalledWith(5, 'workspace_switched')
+  })
+
+  it('多工作区队列自然排空：空闲级联调度目标工作区应取当前激活工作区而非栈底工作区', async () => {
+    const internal = service as any
+    internal.running = true
+    internal.runningWorkspaceStack = [1]
+    vi.spyOn(databaseService, 'getCurrentWorkspaceDirectory').mockResolvedValue({
+      id: 4,
+      path: 'G:\\ws4',
+      name: 'ws4',
+      isActive: true
+    } as any)
+    vi.spyOn(internal, 'schedulePanClusterPrecomputeAfterDrain').mockImplementation(
+      (_wsId: number, onSettled?: () => void) => {
+        onSettled?.()
+        return true
+      }
+    )
+    const idleSpy = vi
+      .spyOn(idleBackfillCoordinator, 'scheduleOnMainQueueIdle')
+      .mockImplementation(() => {})
+
+    const res = await internal.advanceOrStopWorkspaceQueue(1)
+    expect(res).toBe('break')
+    expect(idleSpy).toHaveBeenCalledTimes(1)
+    expect(idleSpy).toHaveBeenCalledWith(4, 'queue_drained')
+  })
+
+  it('冷启动空队列兜底：未运行且未暂停时触发 startup_idle，运行或暂停时静默跳过', async () => {
+    const internal = service as any
+    internal.running = false
+    internal.isProcessingLoopActive = false
+    internal.runningWorkspaceStack = []
+    internal.userPaused = false
+    internal.systemQuotaPaused = false
+
+    vi.spyOn(databaseService, 'getCurrentWorkspaceDirectory').mockResolvedValue({
+      id: 4,
+      path: 'G:\\ws4',
+      name: 'ws4',
+      isActive: true
+    } as any)
+    const idleSpy = vi
+      .spyOn(idleBackfillCoordinator, 'scheduleOnMainQueueIdle')
+      .mockImplementation(() => {})
+
+    await internal.scheduleStartupIdleBackfillIfIdle()
+    expect(idleSpy).toHaveBeenCalledTimes(1)
+    expect(idleSpy).toHaveBeenCalledWith(4, 'startup_idle')
+
+    idleSpy.mockClear()
+    internal.userPaused = true
+    await internal.scheduleStartupIdleBackfillIfIdle()
+    expect(idleSpy).not.toHaveBeenCalled()
   })
 })

@@ -559,7 +559,50 @@ export class AnalysisQueueService {
   }
 
   private installCanonicalMaintenance(): void {
-    this.canonicalMaintenanceUnsubscribe = installAnalysisCanonicalMaintenance()
+    this.canonicalMaintenanceUnsubscribe = installAnalysisCanonicalMaintenance({
+      onStartupBackfillSettled: () => {
+        void this.scheduleStartupIdleBackfillIfIdle()
+      }
+    })
+  }
+
+  /**
+   * 解析空闲级联调度应优先评估的目标工作区：
+   * 始终优先采用当前激活工作区（避免多工作区排空后被栈底工作区污染），仅在无法获取时回退到传入值或 lastActiveWorkspaceId。
+   */
+  private async resolveIdleBackfillWorkspaceId(
+    fallbackWsId?: number | null
+  ): Promise<number | null> {
+    try {
+      if (typeof databaseService.getCurrentWorkspaceDirectory === 'function') {
+        const currentWs = await databaseService.getCurrentWorkspaceDirectory()
+        if (typeof currentWs?.id === 'number' && Number.isFinite(currentWs.id)) {
+          return currentWs.id
+        }
+      }
+    } catch {
+      // 忽略数据库未就绪或查询异常，安全回退
+    }
+    if (typeof fallbackWsId === 'number' && Number.isFinite(fallbackWsId)) {
+      return fallbackWsId
+    }
+    return this.lastActiveWorkspaceId
+  }
+
+  private async scheduleStartupIdleBackfillIfIdle(): Promise<void> {
+    if (
+      this.running ||
+      this.isProcessingLoopActive ||
+      this.runningWorkspaceStack.length > 0 ||
+      this.userPaused ||
+      this.systemQuotaPaused
+    ) {
+      return
+    }
+    const targetWsId = await this.resolveIdleBackfillWorkspaceId(null)
+    if (targetWsId != null) {
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(targetWsId, 'startup_idle')
+    }
   }
 
   private reinitFromAdapters(adapters: any): void {
@@ -650,11 +693,26 @@ export class AnalysisQueueService {
   }
 
   /**
-   * 切换当前工作目录时调用：仅当分析队列已经在运行中，且目标工作目录存在待分析任务
-   * （或已在运行栈中）时，将其置顶并抢占切换；绝不擅自拉起已暂停或空闲的队列。
+   * 切换当前工作目录时调用：
+   * - 若分析队列运行中且目标工作目录存在待分析任务（或已在运行栈中），将其置顶并抢占切换；
+   * - 若主队列处于非暂停空闲态，则仅通知统一空闲级联调度器按防抖评估新激活工作区的待补项，绝不擅自拉起主队列。
    */
   async prioritizeWorkspaceIfRunning(workspaceId?: number): Promise<void> {
-    if (!this.running || this.runningWorkspaceStack.length === 0) return
+    if (!this.running || this.runningWorkspaceStack.length === 0) {
+      if (
+        !this.running &&
+        !this.isProcessingLoopActive &&
+        this.runningWorkspaceStack.length === 0 &&
+        !this.userPaused &&
+        !this.systemQuotaPaused
+      ) {
+        const targetWsId = await this.resolveIdleBackfillWorkspaceId(workspaceId)
+        if (targetWsId != null) {
+          idleBackfillCoordinator.scheduleOnMainQueueIdle(targetWsId, 'workspace_switched')
+        }
+      }
+      return
+    }
     let targetWsId = workspaceId
     if (!targetWsId && typeof databaseService.getCurrentWorkspaceDirectory === 'function') {
       const currentWs = await databaseService.getCurrentWorkspaceDirectory()
@@ -763,6 +821,7 @@ export class AnalysisQueueService {
     this.orphanWatchdog.start()
 
     this.writeDispatcher.emitUpdate()
+    let drainedNaturally = false
 
     while (this.running && this.runningWorkspaceStack.length > 0) {
       const localController = new AbortController()
@@ -810,6 +869,7 @@ export class AnalysisQueueService {
           if ((await this.advanceOrStopWorkspaceQueue(activeWorkspaceId)) === 'continue') {
             continue
           }
+          drainedNaturally = true
           break
         }
 
@@ -955,6 +1015,7 @@ export class AnalysisQueueService {
             if ((await this.advanceOrStopWorkspaceQueue(activeWorkspaceId)) === 'continue') {
               continue
             }
+            drainedNaturally = true
             break
           }
 
@@ -1027,10 +1088,12 @@ export class AnalysisQueueService {
     this.isProcessingLoopActive = false
     this.lifecyclePhase = 'idle'
     this.warmupHintCode = undefined
-    // 主队列因暂停或自然排空退出主循环后，若不再运行则交由统一空闲级联调度器按 P1->P2->P3->P4 推进
+    // 主队列因非自然排空（如中断/停止）退出主循环后，若不再运行则交由统一空闲级联调度器按 P1->P2->P3->P4 推进；
+    // 自然排空路径已由 advanceOrStopWorkspaceQueue 在 P0 泛维度预计算落定后统一派发 queue_drained，避免双触发。
     const mainQueueStopped = !this.running && this.runningWorkspaceStack.length === 0
-    if (mainQueueStopped) {
-      idleBackfillCoordinator.scheduleOnMainQueueIdle(this.lastActiveWorkspaceId, 'main_queue_idle')
+    if (mainQueueStopped && !drainedNaturally) {
+      const idleTargetWsId = await this.resolveIdleBackfillWorkspaceId(this.lastActiveWorkspaceId)
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(idleTargetWsId, 'main_queue_idle')
     }
     if (mainQueueStopped && !this.videoSegmentBackfillWorker.getSnapshot().running) {
       this.syncHibernationState(false)
@@ -1069,14 +1132,16 @@ export class AnalysisQueueService {
     await updateVirtualDirectoriesAfterQueueCompletion()
     // #62 + Spec §2.3 + unified-idle-backfill-cascade-scheduler-spec：
     // 主队列自然排空后，先执行泛维度标签聚类预计算（P0，轻量 <3s），
-    // 待其落定后再由统一空闲级联调度器按 P1(渲染补图) -> P2(能力恢复分批) -> P3(长视频单切片) -> P4(WeMM) 推进
+    // 待其落定后再由统一空闲级联调度器按 P1(渲染补图) -> P2(能力恢复分批) -> P3(长视频单切片) -> P4(WeMM) 推进；
+    // 目标工作区优先取当前激活工作区，避免多工作区排空时被栈底工作区污染。
+    const idleTargetWsId = await this.resolveIdleBackfillWorkspaceId(activeWorkspaceId)
     const scheduled = this.schedulePanClusterPrecomputeAfterDrain(activeWorkspaceId, () => {
       if (!this.running && this.runningWorkspaceStack.length === 0) {
-        idleBackfillCoordinator.scheduleOnMainQueueIdle(activeWorkspaceId, 'queue_drained')
+        idleBackfillCoordinator.scheduleOnMainQueueIdle(idleTargetWsId, 'queue_drained')
       }
     })
     if (!scheduled) {
-      idleBackfillCoordinator.scheduleOnMainQueueIdle(activeWorkspaceId, 'queue_drained')
+      idleBackfillCoordinator.scheduleOnMainQueueIdle(idleTargetWsId, 'queue_drained')
     }
     this.writeDispatcher.emitUpdate()
     return 'break'
@@ -1139,7 +1204,12 @@ export class AnalysisQueueService {
   clearSystemQuotaPause(): void {
     if (!this.systemQuotaPaused) return
     this.systemQuotaPaused = false
-    if (!this.userPaused && !this.running && !this.isProcessingLoopActive && this.runningWorkspaceStack.length === 0) {
+    if (
+      !this.userPaused &&
+      !this.running &&
+      !this.isProcessingLoopActive &&
+      this.runningWorkspaceStack.length === 0
+    ) {
       idleBackfillCoordinator.onPauseStateChanged(false, this.lastActiveWorkspaceId)
     }
   }
