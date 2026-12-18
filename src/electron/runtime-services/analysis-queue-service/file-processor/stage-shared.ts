@@ -287,13 +287,17 @@ export function buildAppliedCapabilities(params: {
   isVideo: boolean
   videoVisualAnalysisEnabled: boolean
   nsfwEffectivelyEnabled: boolean
-  /** 仅当渲染补图文件实际产出了视觉描述或维度标签时置 true（防假阳跳过后续补全） */
+  /** 调用方显式告知当前阶段是否存在缩略图（如 .dwg/.dxf/.stl 在 Stage 2/3 尚未补图时为 false，防止误置 visualTagsApplied=true） */
+  hasThumbnail: boolean
+  /** 视觉运行是否有效且有实质产出（未传时兼容 Stage 2 默认按 true 处理；Stage 3 串行路径传入 isVisualRunValid && hasVisualOutput，与 GPU 路径对称） */
+  visualRunValid?: boolean
+  /** 仅当渲染补图/设计视觉资产文件实际产出了视觉描述或维度标签时置 true（防假阳跳过后续补全） */
   hasRendererThumbnailVisualOutput?: boolean
 }) {
   const embeddingProfile =
     ConfigOrchestrator.getInstance().getValue<string>('AI_EMBEDDING_PROFILE') || 'gemma_unified'
   const visualTagsApplied =
-    params.isImage ||
+    (params.isImage && params.hasThumbnail && params.visualRunValid !== false) ||
     (params.isVideo && params.videoVisualAnalysisEnabled) ||
     Boolean(params.hasRendererThumbnailVisualOutput)
   return {

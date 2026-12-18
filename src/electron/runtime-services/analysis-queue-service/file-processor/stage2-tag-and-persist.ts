@@ -302,7 +302,8 @@ export async function runStage2TagAndPersist(
         isImage,
         isVideo,
         videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
-        nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled
+        nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
+        hasThumbnail: Boolean(thumbnailRelativePath)
       })
       ;(cpuStatsWithBenchmark as any).attempted_empty = {
         fileFingerprint,
@@ -524,7 +525,8 @@ export async function runStage2TagAndPersist(
       isImage,
       isVideo,
       videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
-      nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled
+      nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
+      hasThumbnail: Boolean(thumbnailRelativePath)
     })
     ;(analysisStatsWithBenchmark as any).attempted_empty = {
       fileFingerprint,

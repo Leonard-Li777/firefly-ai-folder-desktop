@@ -1,4 +1,7 @@
-import { isRendererThumbnailCapable } from '../filesystem/renderer-thumbnail-extensions'
+import {
+  isRendererThumbnailCapable,
+  isThumbnailVisualAnalysisCapable
+} from '../filesystem/renderer-thumbnail-extensions'
 import { LogCategory, logger, getFileCategory, FileCategory } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
@@ -370,27 +373,30 @@ export function scanRecoverableFilesLight(
       }
     }
 
-    // 3D / CAD / BIM / 游戏动效 / 矢量设计等支持前端渲染补图的格式：
-    // 1) 若尚无缩略图，纳入待补队列「缩略图」缺口；
-    // 2) 若已有缩略图，按三态判定（visualTagsApplied / attempted_empty.visualEmpty + visualEmptyFp）决定是否需回流补视觉分析。
-    if (isRendererThumbnailCapable(row.path)) {
-      if (
-        !row.thumbnail_path &&
-        !missingReasons.includes('missing_thumbnail') &&
-        !missingReasons.includes('missing_office_cover')
-      ) {
-        missingReasons.push('missing_thumbnail')
-      } else if (row.thumbnail_path && !hasVisualTagsApplied(row.analysis_stats)) {
-        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
-        const currentVisualFp = options?.visualCapabilityFingerprint
-        const isVisualEmptyValid =
-          attempted.visualEmpty === true &&
-          (!currentVisualFp ||
-            (typeof attempted.visualEmptyFp === 'string' &&
-              attempted.visualEmptyFp === currentVisualFp))
-        if (!isVisualEmptyValid) {
-          missingReasons.push('missing_visual_analysis')
-        }
+    // 3D / CAD / BIM / 游戏动效 / 平面UI / RAW 等视觉设计资产：
+    // 1) 属前端可渲染补图清单且尚无缩略图 → 纳入待补队列「缩略图」缺口；
+    // 2) 属视觉设计资产（含 Omni 提图的 .fig/.sketch/.xd/.af* 及全部 RAW/3D/动效）且已有缩略图 → 按三态判定是否需回流补视觉分析。
+    if (
+      isRendererThumbnailCapable(row.path) &&
+      !row.thumbnail_path &&
+      !missingReasons.includes('missing_thumbnail') &&
+      !missingReasons.includes('missing_office_cover')
+    ) {
+      missingReasons.push('missing_thumbnail')
+    } else if (
+      isThumbnailVisualAnalysisCapable(row.path) &&
+      row.thumbnail_path &&
+      !hasVisualTagsApplied(row.analysis_stats)
+    ) {
+      const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+      const currentVisualFp = options?.visualCapabilityFingerprint
+      const isVisualEmptyValid =
+        attempted.visualEmpty === true &&
+        (!currentVisualFp ||
+          (typeof attempted.visualEmptyFp === 'string' &&
+            attempted.visualEmptyFp === currentVisualFp))
+      if (!isVisualEmptyValid) {
+        missingReasons.push('missing_visual_analysis')
       }
     }
 
@@ -812,7 +818,12 @@ export async function enqueueRecovery(
 
     if (nonVideoItems.length > 0) {
       if (options?.isStillEligible && !options.isStillEligible()) {
-        return { success: true, queued: rendererThumbQueued, rendererThumbQueued, nonVideoQueued: 0 }
+        return {
+          success: true,
+          queued: rendererThumbQueued,
+          rendererThumbQueued,
+          nonVideoQueued: 0
+        }
       }
       options?.onAutoDispatched?.(nonVideoItems, capabilityFingerprint)
       await analysisQueueService.addItems(

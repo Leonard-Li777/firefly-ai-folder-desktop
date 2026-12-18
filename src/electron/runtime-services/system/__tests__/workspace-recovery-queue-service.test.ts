@@ -61,7 +61,8 @@ import {
   enqueueRecovery,
   clearRecoverableFiles
 } from '../workspace-recovery-queue-service'
-import { logger } from '@firefly/shared'
+import { FileCategory, getFileCategory, logger } from '@firefly/shared'
+import { buildAppliedCapabilities } from '../../analysis-queue-service/file-processor/stage-shared'
 import { databaseService } from '../../database/database-service'
 import { GENESIS_FILE_VIDEO_SEGMENTS_DDL } from '../../database/database'
 
@@ -484,7 +485,7 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     )
     db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_ktx2_no_thumb')
 
-    // 3. fzk_haus.ifc 已有缩略图（不应再进入待补列表）
+    // 3. fzk_haus.ifc 已有缩略图且已完成视觉分析（不应再进入待补列表）
     db.prepare(
       'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
     ).run('fp_ifc_has_thumb', 'fzk_haus.ifc', 900000, '.ifc')
@@ -500,7 +501,10 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
       900000,
       'C:/thumbs/ab/fp_ifc_has_thumb.webp'
     )
-    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_ifc_has_thumb')
+    db.prepare('INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)').run(
+      'fp_ifc_has_thumb',
+      JSON.stringify({ appliedCapabilities: { visualTagsApplied: true } })
+    )
 
     const items = scanRecoverableFilesLight(db, 1)
     expect(items).toHaveLength(2)
@@ -513,5 +517,80 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     expect(mockRendererThumbEnqueue.mock.calls[0][0]).toHaveLength(2)
     // 仅缺缩略图的文件不应重复触发主分析队列重跑
     expect(mockAddItems).not.toHaveBeenCalled()
+  })
+
+  it('设计巡检回归: RAW(.cr3/.raf/.orf/.rw2)归属IMAGE、Omni提图设计稿(.fig/.sketch/.xd/.af*)命中missing_visual_analysis、.indd无图不误报、无缩略图图片不误写visualTagsApplied', () => {
+    // 1. 校验 4 种 RAW 格式已纳入 FileCategory.IMAGE
+    for (const ext of ['.cr3', '.raf', '.orf', '.rw2']) {
+      expect(getFileCategory(`D:/ws/sample${ext}`)).toBe(FileCategory.IMAGE)
+    }
+
+    // 2. 校验 .dwg/.dxf/.stl 等 IMAGE 分类文件在无缩略图时不会误写 visualTagsApplied: true
+    const noThumbCaps = buildAppliedCapabilities({
+      isVideo: false,
+      isAudio: false,
+      isImage: true,
+      hasThumbnail: false,
+      isDocument: false,
+      hasContent: false,
+      hasOcr: false,
+      hasLrc: false,
+      hasAsr: false,
+      hasVideoVisual: false
+    })
+    expect(noThumbCaps.visualTagsApplied).toBe(false)
+
+    const withThumbCaps = buildAppliedCapabilities({
+      isVideo: false,
+      isAudio: false,
+      isImage: true,
+      hasThumbnail: true,
+      isDocument: false,
+      hasContent: false,
+      hasOcr: false,
+      hasLrc: false,
+      hasAsr: false,
+      hasVideoVisual: false
+    })
+    expect(withThumbCaps.visualTagsApplied).toBe(true)
+
+    // 3. 写入数据库：Omni 提图设计稿（有缩略图但缺视觉分析）+ RAW（有缩略图但缺视觉分析）+ .indd（无内嵌预览，非前端可补图）
+    const samples = [
+      { id: 911, fp: 'fp_fig_1', name: 'ui.fig', ext: '.fig', thumb: 'thumb/fig.webp' },
+      {
+        id: 912,
+        fp: 'fp_sketch_1',
+        name: 'kit.sketch',
+        ext: '.sketch',
+        thumb: 'thumb/sketch.webp'
+      },
+      {
+        id: 913,
+        fp: 'fp_afdesign_1',
+        name: 'logo.afdesign',
+        ext: '.afdesign',
+        thumb: 'thumb/af.webp'
+      },
+      { id: 914, fp: 'fp_cr3_1', name: 'canon.cr3', ext: '.cr3', thumb: 'thumb/cr3.webp' },
+      { id: 915, fp: 'fp_indd_1', name: 'book.indd', ext: '.indd', thumb: null }
+    ]
+    for (const s of samples) {
+      db.prepare(
+        'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+      ).run(s.fp, s.name, 4096, s.ext)
+      db.prepare(
+        'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).run(s.id, s.fp, 1, 10, `D:/ws/${s.name}`, s.name, 4096, s.thumb)
+      db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run(s.fp)
+    }
+
+    const items = scanRecoverableFilesLight(db, 1, { enableImageOcr: false })
+    const byName = new Map(items.map(it => [it.name, it.missingReasons]))
+    expect(byName.get('ui.fig')).toContain('missing_visual_analysis')
+    expect(byName.get('kit.sketch')).toContain('missing_visual_analysis')
+    expect(byName.get('logo.afdesign')).toContain('missing_visual_analysis')
+    expect(byName.get('canon.cr3')).toContain('missing_visual_analysis')
+    // .indd 无内嵌预览且不在前端补图清单，不应误判为 missing_thumbnail
+    expect(byName.has('book.indd')).toBe(false)
   })
 })

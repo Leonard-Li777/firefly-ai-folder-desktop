@@ -5,7 +5,7 @@ import { DimensionAnalyzer, type FileInfoInput } from '@firefly/core-engine'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { IErrorRecoveryConfig } from '../types'
 import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
-import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import { isThumbnailVisualAnalysisCapable } from '../../filesystem/renderer-thumbnail-extensions'
 
 /**
  * 处理快速命名模式下的本地 AI 分析任务
@@ -63,7 +63,7 @@ export async function processQuickNameAnalysis(
   const filePath = fileInfo.path
   const fileType = fileInfo.type
   const isVideo = fileType === 'video' || isCategory(filePath || '', FileCategory.VIDEO)
-  const isRendererThumbCapable = !isVideo && isRendererThumbnailCapable(filePath || '')
+  const isRendererThumbCapable = !isVideo && isThumbnailVisualAnalysisCapable(filePath || '')
   const resolvedVideoCoverPath = isVideo
     ? options.videoCoverPrechecked
       ? options.videoCoverPath

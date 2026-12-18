@@ -1,5 +1,8 @@
 import path from 'node:path'
-import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import {
+  isRendererThumbnailCapable,
+  isThumbnailVisualAnalysisCapable
+} from '../../filesystem/renderer-thumbnail-extensions'
 import {
   LogCategory,
   logger,
@@ -1232,29 +1235,32 @@ function evaluateRowCompleteness(ctx: {
   }
 
   // 与 workspace-recovery-queue-service 同源对齐：
-  // 3D/CAD/BIM/游戏动效/矢量设计格式缺失缩略图时记入 missing_thumbnail；
-  // 已有缩略图时按三态（visualTagsApplied / attempted_empty.visualEmpty + visualEmptyFp）判定是否需补视觉分析。
-  if (isRendererThumbnailCapable(filePath)) {
-    if (
-      !row?.thumbnail_path &&
-      !missingReasons.includes('missing_thumbnail') &&
-      !missingReasons.includes('missing_office_cover')
-    ) {
-      missingReasons.push('missing_thumbnail')
-    } else if (row?.thumbnail_path && applied?.visualTagsApplied !== true) {
-      const currentVisualFp = computeVisualCapabilityFingerprint(effectiveConfig)
-      const isSameFileFp =
-        !attemptedEmpty?.fileFingerprint ||
-        !row?.file_fingerprint ||
-        attemptedEmpty.fileFingerprint === row.file_fingerprint
-      const isVisualEmptyValid =
-        isSameFileFp &&
-        attemptedEmpty?.visualEmpty === true &&
-        typeof attemptedEmpty?.visualEmptyFp === 'string' &&
-        attemptedEmpty.visualEmptyFp === currentVisualFp
-      if (!isVisualEmptyValid && !missingReasons.includes('missing_visual_analysis')) {
-        missingReasons.push('missing_visual_analysis')
-      }
+  // 1) 3D/CAD/BIM/游戏动效/矢量设计格式缺失缩略图时记入 missing_thumbnail（仅限前端可渲染补图清单）；
+  // 2) 全部视觉设计/3D/CAD/RAW 资产已有缩略图但视觉分析未闭环时，按三态（visualTagsApplied / attempted_empty.visualEmpty + visualEmptyFp）判定是否需补视觉分析。
+  if (
+    isRendererThumbnailCapable(filePath) &&
+    !row?.thumbnail_path &&
+    !missingReasons.includes('missing_thumbnail') &&
+    !missingReasons.includes('missing_office_cover')
+  ) {
+    missingReasons.push('missing_thumbnail')
+  } else if (
+    isThumbnailVisualAnalysisCapable(filePath) &&
+    row?.thumbnail_path &&
+    applied?.visualTagsApplied !== true
+  ) {
+    const currentVisualFp = computeVisualCapabilityFingerprint(effectiveConfig)
+    const isSameFileFp =
+      !attemptedEmpty?.fileFingerprint ||
+      !row?.file_fingerprint ||
+      attemptedEmpty.fileFingerprint === row.file_fingerprint
+    const isVisualEmptyValid =
+      isSameFileFp &&
+      attemptedEmpty?.visualEmpty === true &&
+      typeof attemptedEmpty?.visualEmptyFp === 'string' &&
+      attemptedEmpty.visualEmptyFp === currentVisualFp
+    if (!isVisualEmptyValid && !missingReasons.includes('missing_visual_analysis')) {
+      missingReasons.push('missing_visual_analysis')
     }
   }
 
