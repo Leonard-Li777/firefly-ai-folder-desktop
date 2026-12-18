@@ -1135,6 +1135,30 @@ app.on('ready', async () => {
 
   const orchestrator = ConfigOrchestrator.getInstance()
 
+  // Spec v1.9.1：冷启动对侧 V4 数据库只读探测 happens-before 门禁
+  // 严格位于 setupIPCHandlers() / ConfigOrchestrator 之后、首个 createMainWindow() 之前：
+  // 已激活用户 0ms 同步早退；未激活 app_env_file 场景外层 500ms 限时 Promise.race 兜底不阻塞建窗，
+  // 晚归结果仍受 snapshotRegion 二次校验守卫且绝不伪造 absent。
+  try {
+    const { regionIpcController } = await import('./ipc-handlers/region')
+    let coldStartPeerTimer: ReturnType<typeof setTimeout> | null = null
+    try {
+      await Promise.race([
+        regionIpcController.probePeerDataOnColdStartIfNeeded(),
+        new Promise<void>(resolve => {
+          coldStartPeerTimer = setTimeout(resolve, 500)
+          coldStartPeerTimer.unref?.()
+        })
+      ])
+    } finally {
+      if (coldStartPeerTimer) {
+        clearTimeout(coldStartPeerTimer)
+      }
+    }
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[App] 冷启动对侧区域数据库探测门禁异常（已放行建窗）:', err)
+  }
+
   // 1. 探测启动状态（首次运行或版本升级）
   const isFirstRun = orchestrator.getValue<boolean>('IS_FIRST_RUN')
   const storedVersion = orchestrator.getValue<string>('VERSION')

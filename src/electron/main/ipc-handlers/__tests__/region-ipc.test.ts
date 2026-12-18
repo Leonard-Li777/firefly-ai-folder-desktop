@@ -587,5 +587,87 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
       expect(resolveAppRegionState().source).toBe('user_preference')
       expect(resolveAppRegionState().activeRegion).toBe('intl')
     })
+
+    it('Ticket 05 (v1.9.1): probePeerDataOnColdStartIfNeeded 已激活 0ms 早退、未激活检出对侧库广播冲突、晚归回调被二次校验拦截', async () => {
+      const installRoot = path.join(tmpDir, 'install-cold-peer')
+      const resourcesDir = path.join(installRoot, 'resources')
+      fs.mkdirSync(resourcesDir, { recursive: true })
+      fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'intl' }))
+
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'America/Los_Angeles',
+        getLocale: () => 'en-US'
+      })
+      refreshRegionResolution(tmpDir)
+
+      // 1. 已激活用户：0ms 同步早退，零磁盘扫描
+      const activatedCheck = vi.fn()
+      const activatedBroadcast = vi.fn()
+      const activatedController = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => true,
+        checkPeerDataFn: activatedCheck,
+        broadcastStateFn: activatedBroadcast
+      })
+      await activatedController.probePeerDataOnColdStartIfNeeded()
+      expect(activatedCheck).not.toHaveBeenCalled()
+      expect(activatedBroadcast).not.toHaveBeenCalled()
+
+      // 2. 未激活 app_env=intl 检出对侧库 present -> 广播 hasAppEnvProbeConflict=true, suggestedRegion='cn'
+      const presentCheck = vi.fn().mockResolvedValue({ peerRegion: 'cn', status: 'present' })
+      const presentBroadcast = vi.fn()
+      const unactivatedController = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => false,
+        checkPeerDataFn: presentCheck,
+        broadcastStateFn: presentBroadcast
+      })
+      await unactivatedController.probePeerDataOnColdStartIfNeeded()
+      expect(presentCheck).toHaveBeenCalledWith('intl', tmpDir)
+      expect(presentBroadcast).toHaveBeenCalledTimes(1)
+      const broadcastedState = presentBroadcast.mock.calls[0][0]
+      expect(broadcastedState.peerDataStatus).toBe('present')
+      expect(broadcastedState.hasAppEnvProbeConflict).toBe(true)
+      expect(broadcastedState.canSwitchInAuth).toBe(true)
+      expect(broadcastedState.suggestedRegion).toBe('cn')
+
+      // 3. 晚归回调前用户已激活 -> 二次校验拦截，绝不广播或污染状态
+      _resetCachedInfoForTesting()
+      _setRegionTestHooksForTesting({
+        getResourcesDir: () => resourcesDir,
+        getTimeZone: () => 'America/Los_Angeles',
+        getLocale: () => 'en-US'
+      })
+      refreshRegionResolution(tmpDir)
+
+      let activationFlag = false
+      let resolveLatePeer!: (val: {
+        peerRegion: 'cn'
+        status: 'present' | 'absent' | 'unknown'
+      }) => void
+      const lateCheck = vi.fn(
+        () =>
+          new Promise<{ peerRegion: 'cn'; status: 'present' | 'absent' | 'unknown' }>(resolve => {
+            resolveLatePeer = resolve
+          })
+      )
+      const lateBroadcast = vi.fn()
+      const lateController = new RegionIpcController({
+        getUserDataDir: () => tmpDir,
+        isActivationEstablished: () => activationFlag,
+        checkPeerDataFn: lateCheck,
+        broadcastStateFn: lateBroadcast
+      })
+
+      const probePromise = lateController.probePeerDataOnColdStartIfNeeded()
+      // 探测在途时用户已完成激活
+      activationFlag = true
+      resolveLatePeer({ peerRegion: 'cn', status: 'present' })
+      await probePromise
+
+      expect(lateBroadcast).not.toHaveBeenCalled()
+      expect(resolveAppRegionState({ activationEstablished: true }).peerDataStatus).toBe('unknown')
+    })
   })
 })

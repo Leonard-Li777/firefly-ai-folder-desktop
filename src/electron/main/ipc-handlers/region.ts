@@ -275,6 +275,38 @@ export class RegionIpcController {
     }
   }
 
+  /**
+   * 冷启动对侧 V4 数据库只读探测门禁（Spec v1.9.1）：
+   * - 已激活用户或非 app_env_file 场景 0ms 同步早退，零磁盘扫描；
+   * - 未激活 app_env_file 场景先捕获 snapshotRegion，异步探测对侧 V4 库并在写回前二次校验
+   *   source === 'app_env_file' && !activationEstablished && activeRegion === snapshotRegion，
+   *   防晚归异步结果污染已激活/已切区状态。
+   */
+  public async probePeerDataOnColdStartIfNeeded(): Promise<void> {
+    const initialState = this.buildAppRegionState()
+    if (initialState.source !== 'app_env_file' || initialState.activationEstablished) {
+      return
+    }
+    const userDataDir = this.getUserDataDir()
+    if (!userDataDir) return
+    const snapshotRegion = initialState.activeRegion
+    const checkFn = this.deps.checkPeerDataFn ?? checkPeerRegionDataPresenceAsync
+    try {
+      const res = await checkFn(snapshotRegion, userDataDir)
+      const latestState = this.buildAppRegionState()
+      if (
+        latestState.source === 'app_env_file' &&
+        !latestState.activationEstablished &&
+        latestState.activeRegion === snapshotRegion
+      ) {
+        setPeerDataStatus(res.status)
+        this.broadcastState()
+      }
+    } catch (err) {
+      logger.warn(LogCategory.MAIN, '[RegionIPC] 冷启动对侧区域数据库探测失败:', err)
+    }
+  }
+
   private refreshPeerDataStatusAsync(activeRegion: AppRegion): void {
     const userDataDir = this.getUserDataDir()
     if (!userDataDir) return

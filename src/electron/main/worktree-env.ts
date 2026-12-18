@@ -31,6 +31,8 @@ export interface RegionProbeSnapshot {
   rawTimeZone: string
   probedAt: number
   timeoutOccurred?: boolean
+  cnTimedOut?: boolean
+  intlTimedOut?: boolean
 }
 
 export interface AppRegionState {
@@ -735,14 +737,25 @@ export function allocateProbeSeq(): number {
 }
 
 /**
- * 唯一冲突准入判定纯函数（Spec v1.7 §2.3）：
- * 严格要求原始时区有效（非空且非 UTC / GMT / Etc/*），且同时满足「时区归属相反 + 对侧网络可达」。
+ * 唯一冲突准入判定纯函数（Spec v1.9.1 §2.3）：
+ * ① 严格单向对侧库直通：仅 appEnvRegion === 'intl' && options?.peerDataStatus === 'present' 直接返回 true（app_env=cn 严禁直通）；
+ * ② 严格校验原始时区有效（非空且非 UTC / GMT / Etc/*）；
+ * ③ 非对称网络放宽：
+ *    - app_env=cn：要求 probe.online && timezoneRegion === 'intl' && intlReachable === true；
+ *    - app_env=intl：要求 timezoneRegion === 'cn' && (cnReachable || probe.online || cnTimedOut)。
  */
 export function evaluateAppEnvProbeConflict(
   appEnvRegion: AppRegion | null,
-  probe: RegionProbeSnapshot | null
+  probe: RegionProbeSnapshot | null,
+  options?: { peerDataStatus?: PeerDataStatus }
 ): boolean {
-  if (!appEnvRegion || !probe || !probe.online) {
+  if (!appEnvRegion) {
+    return false
+  }
+  if (appEnvRegion === 'intl' && options?.peerDataStatus === 'present') {
+    return true
+  }
+  if (!probe) {
     return false
   }
   const rawTz = (probe.rawTimeZone ?? '').trim()
@@ -754,16 +767,20 @@ export function evaluateAppEnvProbeConflict(
     return false
   }
   if (appEnvRegion === 'cn') {
-    return probe.timezoneRegion === 'intl' && probe.intlReachable === true
+    return probe.online === true && probe.timezoneRegion === 'intl' && probe.intlReachable === true
   }
   if (appEnvRegion === 'intl') {
-    return probe.timezoneRegion === 'cn' && probe.cnReachable === true
+    return (
+      probe.timezoneRegion === 'cn' &&
+      (probe.cnReachable === true || probe.online === true || probe.cnTimedOut === true)
+    )
   }
   return false
 }
 
 /**
- * 写入最新探针结果快照（唯一以单调 probeSeq 判新旧：拒绝 seq < lastAcceptedProbeSeq，相等幂等接受）
+ * 写入最新探针结果快照（纯状态槽写入器：唯一以单调 probeSeq 判新旧，拒绝 seq < lastAcceptedProbeSeq，相等幂等接受；
+ * 严禁在此计算冲突、读取 activationEstablishedReader 或写入 appEnvProbeConflictLatched）
  */
 export function setLatestRegionProbeResult(result: RegionProbeSnapshot, probeSeq: number): boolean {
   if (!Number.isInteger(probeSeq) || probeSeq < lastAcceptedProbeSeq) {
@@ -772,13 +789,6 @@ export function setLatestRegionProbeResult(result: RegionProbeSnapshot, probeSeq
   lastAcceptedProbeSeq = probeSeq
   latestRegionProbeResult = { ...result }
   regionSuggested = result.suggestedRegion
-  if (
-    regionSource === 'app_env_file' &&
-    confirmedRegion !== null &&
-    evaluateAppEnvProbeConflict(confirmedRegion, latestRegionProbeResult)
-  ) {
-    appEnvProbeConflictLatched = true
-  }
   return true
 }
 
@@ -883,6 +893,14 @@ export function resolveAppRegionState(options?: {
     Boolean(options?.hasEverLoggedIn) || regionConfirmedBy === 'login' || regionAccountLinked
   const offlineLicenseEvidence =
     Boolean(options?.offlineLicenseEvidence) || regionConfirmedBy === 'offline_license'
+  const readActivationEstablishedFailClosed = (): boolean => {
+    if (!activationEstablishedReader) return true
+    try {
+      return Boolean(activationEstablishedReader())
+    } catch {
+      return true
+    }
+  }
   const activationEstablished =
     options?.activationEstablished !== undefined
       ? Boolean(options.activationEstablished)
@@ -890,11 +908,13 @@ export function resolveAppRegionState(options?: {
         hasEverLoggedIn ||
         offlineLicenseEvidence ||
         regionSource === 'env_override' ||
-        Boolean(activationEstablishedReader?.())
+        readActivationEstablishedFailClosed()
 
   let hasAppEnvProbeConflict = false
   if (regionSource === 'app_env_file' && !activationEstablished) {
-    const liveConflict = evaluateAppEnvProbeConflict(confirmedRegion, latestRegionProbeResult)
+    const liveConflict = evaluateAppEnvProbeConflict(confirmedRegion, latestRegionProbeResult, {
+      peerDataStatus
+    })
     if (liveConflict) {
       appEnvProbeConflictLatched = true
     }
@@ -915,8 +935,15 @@ export function resolveAppRegionState(options?: {
       : activationEstablished && deferredStartupPhase === 'degraded'
   const effectiveAccountLinked =
     options?.isAccountBound !== undefined ? isAccountBound : regionAccountLinked
+  const activeRegion = getRegionHint()
+  const effectiveSuggestedRegion: AppRegion | null =
+    regionSource === 'app_env_file' && hasAppEnvProbeConflict
+      ? (confirmedRegion ?? activeRegion) === 'cn'
+        ? 'intl'
+        : 'cn'
+      : regionSuggested
   return {
-    activeRegion: getRegionHint(),
+    activeRegion,
     pendingAuthRegion,
     confirmed: isRegionConfirmed(),
     source: regionSource,
@@ -931,7 +958,7 @@ export function resolveAppRegionState(options?: {
     hasEverLoggedIn,
     startupDegraded,
     hasAppEnvProbeConflict,
-    suggestedRegion: regionSuggested
+    suggestedRegion: effectiveSuggestedRegion
   }
 }
 

@@ -302,8 +302,10 @@ const App: React.FC = () => {
         window.electronAPI?.region?.probe
       ) {
         const probeApi = window.electronAPI.region.probe
-        void runSharedRegionProbe(() => probeApi(), {
-          timeoutMs: RENDERER_PROBE_TIMEOUT_MS
+        const forceProbe = shouldProbeUnactivatedAppEnv
+        void runSharedRegionProbe(() => (forceProbe ? probeApi({ force: true }) : probeApi()), {
+          timeoutMs: RENDERER_PROBE_TIMEOUT_MS,
+          force: forceProbe
         }).then(outcome => {
           if (!isAppMountedRef.current) return
           setProbeOutcome(outcome)

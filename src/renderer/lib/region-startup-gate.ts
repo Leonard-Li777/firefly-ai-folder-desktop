@@ -15,20 +15,31 @@ export interface RendererProbeOutcome {
   timedOut: boolean
 }
 
-export const RENDERER_PROBE_TIMEOUT_MS = 2_000
+export const RENDERER_PROBE_TIMEOUT_MS = 4_000
 export const AUTH_SYNC_PROBE_WAIT_MS = 1_500
 
-let inFlightRegionProbePromise: Promise<RendererProbeOutcome> | null = null
+interface InFlightRegionProbeSlot {
+  generation: number
+  forced: boolean
+  promise: Promise<RendererProbeOutcome>
+}
+
+let latestProbeGeneration = 0
+let inFlightRegionProbe: InFlightRegionProbeSlot | null = null
+const generationChangeListeners = new Set<() => void>()
 
 /**
  * 获取当前渲染层正在进行的 region:probe single-flight Promise（若有）
  */
 export function getInFlightRegionProbe(): Promise<RendererProbeOutcome> | null {
-  return inFlightRegionProbePromise
+  return inFlightRegionProbe?.promise ?? null
 }
 
 /**
- * 以 single-flight 方式发起渲染层区域探测：若已有在途探针则直接复用，避免并发重复探测
+ * 以代次隔离的 single-flight 方式发起渲染层区域探测（Spec v1.9.1）：
+ * - (non-force, non-force) -> 复用当前在途 Promise；
+ * - (non-force, force) -> 递增 probeGeneration 并替换活跃槽，旧代次落定不触发 onSettled 且不误清当前槽；
+ * - (force, any) -> 复用当前 force Promise，避免同帧多处入口重复触发。
  */
 export function runSharedRegionProbe(
   probeFn: () => Promise<
@@ -36,49 +47,84 @@ export function runSharedRegionProbe(
   >,
   options?: {
     timeoutMs?: number
+    force?: boolean
     onSettled?: (outcome: RendererProbeOutcome) => void
   }
 ): Promise<RendererProbeOutcome> {
-  if (inFlightRegionProbePromise) {
-    return inFlightRegionProbePromise
+  const force = Boolean(options?.force)
+  if (inFlightRegionProbe && (!force || inFlightRegionProbe.forced)) {
+    return inFlightRegionProbe.promise
   }
-  const promise = probeRegionWithTimeout(probeFn, options).finally(() => {
-    if (inFlightRegionProbePromise === promise) {
-      inFlightRegionProbePromise = null
+
+  const myGen = ++latestProbeGeneration
+  const onSettled = options?.onSettled
+  const promise = probeRegionWithTimeout(probeFn, {
+    timeoutMs: options?.timeoutMs,
+    onSettled: onSettled
+      ? outcome => {
+          if (myGen === latestProbeGeneration) {
+            onSettled(outcome)
+          }
+        }
+      : undefined
+  }).finally(() => {
+    if (inFlightRegionProbe?.generation === myGen && myGen === latestProbeGeneration) {
+      inFlightRegionProbe = null
     }
   })
-  inFlightRegionProbePromise = promise
+
+  inFlightRegionProbe = {
+    generation: myGen,
+    forced: force,
+    promise
+  }
+  for (const listener of Array.from(generationChangeListeners)) {
+    listener()
+  }
   return promise
 }
 
 /**
- * 认证前对齐屏障 Step 1：若存在在途探针则最多等待 timeoutMs（默认 1500ms）后返回
+ * 认证前对齐屏障 Step 1：若存在在途探针则在总预算（默认 1500ms）内等待完成；
+ * 若等待期间发生代次替换（如 non-force -> force），自动在剩余预算内循环跟随最新代次。
  */
-export function waitForInFlightRegionProbe(
+export async function waitForInFlightRegionProbe(
   timeoutMs: number = AUTH_SYNC_PROBE_WAIT_MS
 ): Promise<boolean> {
-  const active = inFlightRegionProbePromise
-  if (!active) {
-    return Promise.resolve(false)
+  if (!inFlightRegionProbe) {
+    return false
   }
-  return new Promise<boolean>(resolve => {
-    let done = false
-    const finish = (waited: boolean) => {
-      if (done) return
-      done = true
-      clearTimeout(timer)
-      resolve(waited)
+  const deadline = Date.now() + Math.max(0, timeoutMs)
+  while (inFlightRegionProbe) {
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) {
+      return true
     }
-    const timer = setTimeout(() => finish(true), timeoutMs)
-    void active.then(
-      () => finish(true),
-      () => finish(true)
-    )
-  })
+    const observedSlot = inFlightRegionProbe
+    await new Promise<void>(resolve => {
+      let done = false
+      const finish = () => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        generationChangeListeners.delete(finish)
+        resolve()
+      }
+      generationChangeListeners.add(finish)
+      const timer = setTimeout(finish, remaining)
+      void observedSlot.promise.then(finish, finish)
+    })
+    if (!inFlightRegionProbe || inFlightRegionProbe.generation === observedSlot.generation) {
+      break
+    }
+  }
+  return true
 }
 
 export function _resetInFlightRegionProbeForTesting(): void {
-  inFlightRegionProbePromise = null
+  inFlightRegionProbe = null
+  latestProbeGeneration = 0
+  generationChangeListeners.clear()
 }
 
 /**
