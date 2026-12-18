@@ -47,6 +47,7 @@ import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTic
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
+import { AboutDialog } from '@/renderer/components/settings/about-dialog'
 import { pickFriendlyErrorText } from './footer-display-helpers'
 
 /**
@@ -55,6 +56,7 @@ import { pickFriendlyErrorText } from './footer-display-helpers'
 export function Footer() {
   const regionState = useAppRegion()
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const [isAboutOpen, setIsAboutOpen] = useState(false)
   // R-20：整店订阅改稳定细粒度 selector，无关 store 字段更新不再触发状态栏重渲染
   const modelName = useModelStore(s => s.modelName)
   const serviceStatus = useModelStore(s => s.serviceStatus)
@@ -1148,7 +1150,9 @@ export function Footer() {
         return {
           tone: 'amber' as const,
           testId: 'engine-initial-setup-bar',
-          message: t('未安装生成式引擎：安装后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
+          message: t(
+            '未安装生成式引擎：安装后才能获得更准确且完整的智能文件名、文本描述、图片描述'
+          ),
           actionLabel: t('立即安装'),
           actionTitle: t('安装生成式引擎后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionTestId: 'footer-enable-engine-cta',
@@ -1163,9 +1167,13 @@ export function Footer() {
         return {
           tone: 'amber' as const,
           testId: 'engine-initial-setup-bar',
-          message: t('生成式引擎待配置：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
+          message: t(
+            '生成式引擎待配置：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'
+          ),
           actionLabel: t('立即启用'),
-          actionTitle: t('可选增强功能：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
+          actionTitle: t(
+            '可选增强功能：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'
+          ),
           actionTestId: 'footer-enable-engine-cta',
           dismissTextTestId: 'footer-dismiss-engine-guide',
           dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
@@ -1434,11 +1442,20 @@ export function Footer() {
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <EnergyTransparencyBadge />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <span className="text-xs text-muted-foreground opacity-50 pr-2">v{__APP_VERSION__}</span>
+          <button
+            type="button"
+            data-testid="footer-version-button"
+            title={t('关于萤核')}
+            onClick={() => setIsAboutOpen(true)}
+            className="text-xs text-muted-foreground opacity-50 hover:opacity-100 hover:text-foreground transition-opacity pr-2 cursor-pointer"
+          >
+            v{__APP_VERSION__}
+          </button>
           <FooterPluginInstallStatus />
           <FooterUpdateStatus nextVersion={nextVersion} activeRegion={regionState.activeRegion} />
         </div>
       </footer>
+      {isAboutOpen && <AboutDialog open={isAboutOpen} onOpenChange={setIsAboutOpen} />}
     </>
   )
 }

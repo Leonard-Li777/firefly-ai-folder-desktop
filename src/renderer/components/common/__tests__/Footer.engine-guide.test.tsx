@@ -55,6 +55,24 @@ vi.mock('../EnvRecoveryBanner', () => ({
   EnvRecoveryBanner: () => null
 }))
 
+vi.mock('@/renderer/components/settings/about-dialog', () => ({
+  AboutDialog: ({
+    open,
+    onOpenChange
+  }: {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+  }) =>
+    open ? (
+      <div role="dialog" data-testid="mock-about-dialog">
+        <span>关于萤核智能文件夹</span>
+        <button type="button" onClick={() => onOpenChange(false)}>
+          关闭关于
+        </button>
+      </div>
+    ) : null
+}))
+
 let mockLlmGatewaySnapshot: any = null
 
 vi.mock('@/renderer/hooks/useLlmGatewaySnapshot', () => ({
@@ -764,7 +782,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const guideBar = screen.getByTestId('engine-guide-bar')
     expect(guideBar.textContent).toContain(
-      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确的智能文件名和描述'
+      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确且完整的智能文件名、文本描述、图片描述'
     )
     expect(screen.getByTestId('footer-enable-engine-cta').textContent).toContain('立即启用')
     expect(screen.getByTestId('footer-dismiss-engine-guide').textContent).toContain('知道了')
@@ -1241,5 +1259,21 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       expect(updateConfigValueSpy).toHaveBeenCalledTimes(2)
     })
     expect((useConfigStore.getState().config as any)?.AI_SERVICE_MODE).toBe('local')
+  })
+
+  it('点击右侧版本号按钮可打开关于弹窗，关闭后卸载', () => {
+    render(<Footer />)
+
+    expect(screen.queryByTestId('mock-about-dialog')).toBeNull()
+
+    const versionButton = screen.getByTestId('footer-version-button')
+    expect(versionButton.textContent).toBe('v1.0.0')
+
+    fireEvent.click(versionButton)
+    expect(screen.getByTestId('mock-about-dialog')).toBeTruthy()
+    expect(screen.getByText('关于萤核智能文件夹')).toBeTruthy()
+
+    fireEvent.click(screen.getByText('关闭关于'))
+    expect(screen.queryByTestId('mock-about-dialog')).toBeNull()
   })
 })
