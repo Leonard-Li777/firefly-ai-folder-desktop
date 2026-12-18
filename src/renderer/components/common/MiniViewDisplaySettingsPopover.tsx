@@ -308,7 +308,7 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                   left: `${coords.left}px`,
                   zIndex: 9999
                 }}
-                className="w-64 p-3 bg-popover/98 backdrop-blur-md text-popover-foreground border border-border/80 rounded-2xl shadow-2xl animate-in fade-in-50 zoom-in-95 duration-150 select-none space-y-3"
+                className="w-64 max-h-[calc(100vh-32px)] overflow-y-auto p-3 bg-popover/98 backdrop-blur-md text-popover-foreground border border-border/80 rounded-2xl shadow-2xl animate-in fade-in-50 zoom-in-95 duration-150 select-none space-y-3"
               >
                 {/* 1. 视图模式三选一 (大卡片直观微缩图展示，不显示文字名称) */}
                 <div className="space-y-1.5">
