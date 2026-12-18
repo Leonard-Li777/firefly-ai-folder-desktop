@@ -7,6 +7,7 @@ import { Breadcrumbs } from '../../Breadcrumbs'
 import { PersistentTooltip } from '../../../common/PersistentTooltip'
 import { CardSizePopover } from '../../../common/CardSizePopover'
 import { MiniViewDisplaySettingsPopover } from '../../../common/MiniViewDisplaySettingsPopover'
+import { FileGroupByButton } from '../../../common/FileGroupByButton'
 import { PAGE_IDS } from '../../../../constants/page-ids'
 import { useNavigate } from 'react-router-dom'
 
@@ -155,6 +156,8 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
             </div>
 
             <div className="flex items-center space-x-2 text-foreground dark:text-foreground ml-auto">
+              {/* 列表吸顶分组快捷切换 */}
+              <FileGroupByButton viewMode={layoutContext.viewMode} />
               {/* 视图模式与显示设置 Mini 下拉弹窗 */}
               <MiniViewDisplaySettingsPopover
                 viewMode={layoutContext.viewMode}

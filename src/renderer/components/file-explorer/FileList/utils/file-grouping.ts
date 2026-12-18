@@ -110,6 +110,41 @@ function resolveAnalysisStatusBucket(item: FileType | DirectoryItem): {
   return { id: 'status:unanalyzed', label: t('未分析'), order: 3 }
 }
 
+function extractFirstTag(raw: unknown): string {
+  if (!raw) return ''
+  if (Array.isArray(raw)) {
+    for (const entry of raw) {
+      if (typeof entry === 'string' && entry.trim()) return entry.trim()
+      if (entry && typeof entry === 'object' && typeof (entry as any).name === 'string') {
+        const name = (entry as any).name.trim()
+        if (name) return name
+      }
+    }
+    return ''
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim()
+    if (!trimmed) return ''
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        return extractFirstTag(parsed)
+      } catch {
+        // 忽略非法 JSON，回退逗号切分
+      }
+    }
+    const first = trimmed.split(/[,，;；]/).find(part => Boolean(part.trim()))
+    return first ? first.trim() : ''
+  }
+  return ''
+}
+
+function extractSmartNameCategory(smartName?: string): string {
+  if (!smartName || typeof smartName !== 'string') return ''
+  const match = smartName.trim().match(/^\[([^\[\]]{1,24})\]/)
+  return match?.[1]?.trim() || ''
+}
+
 function resolveAiTopicBucket(item: FileType | DirectoryItem): {
   id: string
   label: string
@@ -119,10 +154,12 @@ function resolveAiTopicBucket(item: FileType | DirectoryItem): {
     return { id: 'topic:folder', label: t('文件夹'), order: 0 }
   }
   const file = item as FileType
+  const rawFile = file as any
   const rawTopic =
-    (Array.isArray(file.fusedTags) && file.fusedTags.find(tag => Boolean(tag?.trim()))) ||
-    (Array.isArray(file.tags) && file.tags.find(tag => Boolean(tag?.trim()))) ||
-    ''
+    extractFirstTag(file.fusedTags) ||
+    extractFirstTag(file.tags) ||
+    (typeof rawFile.category === 'string' ? rawFile.category.trim() : '') ||
+    extractSmartNameCategory(file.smartName)
   const topic = rawTopic.trim()
   if (!topic) {
     return { id: 'topic:uncategorized', label: t('未分类'), order: 2 }

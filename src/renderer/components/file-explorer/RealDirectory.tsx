@@ -29,6 +29,7 @@ import { useOrganizeStore } from '../../stores/organize-store'
 import { PersistentTooltip } from '../common/PersistentTooltip'
 import { CardSizePopover } from '../common/CardSizePopover'
 import { MiniViewDisplaySettingsPopover } from '../common/MiniViewDisplaySettingsPopover'
+import { FileGroupByButton } from '../common/FileGroupByButton'
 import { usePreviewOverlayStore } from '../../stores/preview-overlay-store'
 import { getPreviewRouteType, getExtFromSmartName } from '../../lib/preview-utils'
 import { SplitPreviewPanel } from './SplitPreviewPanel'
@@ -987,6 +988,9 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
 
         {/* 右侧：视图设置、一体化全选分析胶囊及工具 */}
         <div className="flex items-center gap-2 text-foreground dark:text-foreground ml-auto">
+          {/* 列表吸顶分组快捷切换 */}
+          <FileGroupByButton viewMode={layoutContext.viewMode} />
+
           {/* 视图模式与显示设置 Mini 下拉弹窗 */}
           <MiniViewDisplaySettingsPopover
             viewMode={layoutContext.viewMode}

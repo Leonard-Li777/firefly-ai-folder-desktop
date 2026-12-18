@@ -132,6 +132,34 @@ describe('FileList Phase 3 Sticky Groups', () => {
       expect(res.groups[1].itemCount).toBe(1)
     })
 
+    it('extracts AI topic from smartName [prefix] or JSON string tags when tags array is absent', () => {
+      const files = [
+        makeFile({
+          name: 'app.lnk',
+          path: '/app.lnk',
+          smartName: '[应用数据]程序_20260223.lnk'
+        }),
+        makeFile({
+          name: 'render.webp',
+          path: '/render.webp',
+          smartName: '[图片]3D渲染_白色几何走廊.webp'
+        }),
+        makeFile({
+          name: 'doc.txt',
+          path: '/doc.txt',
+          tags: '["架构设计","文档"]' as any
+        }),
+        makeFile({ name: 'raw.bin', path: '/raw.bin' })
+      ]
+      const res = groupFileListItems(files, 'ai-topic')
+      expect(res.groups.map(g => g.id)).toEqual([
+        'topic:架构设计',
+        'topic:图片',
+        'topic:应用数据',
+        'topic:uncategorized'
+      ])
+    })
+
     it('changes computeGroupVersion whenever collapsed state changes', () => {
       const files = [makeFile({ name: 'a.jpg', path: '/a.jpg', extension: '.jpg' })]
       const { groups } = groupFileListItems(files, 'file-type')
