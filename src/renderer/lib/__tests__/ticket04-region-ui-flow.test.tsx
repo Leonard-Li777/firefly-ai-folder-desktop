@@ -19,6 +19,7 @@ import {
   reduceAuthGateSession,
   resolveGateRoutingDecision,
   resolveHydrationTimeoutMs,
+  runSharedRegionProbe,
   shouldAutoRecoverHydrationFailure,
   shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
@@ -2426,10 +2427,10 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       )
 
       // 模拟 openOptionalAuth 同帧发起 { force: true } 补探
-      const sharedFromOpenOptional = runSharedRegionProbe(
-        () => regionMock.probe({ force: true }),
-        { timeoutMs: RENDERER_PROBE_TIMEOUT_MS, force: true }
-      )
+      const sharedFromOpenOptional = runSharedRegionProbe(() => regionMock.probe({ force: true }), {
+        timeoutMs: RENDERER_PROBE_TIMEOUT_MS,
+        force: true
+      })
 
       const view = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} allowClose={true} />)
       await waitFor(() => {
