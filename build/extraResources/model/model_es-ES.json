@@ -14,7 +14,7 @@
       "mmprojSize": "194MB",
       "totalSize": "1.21GB",
       "recommended": true,
-      "description": "Modelo multimodal liviano de extremo LFM3-VL-2B (total 1,21 GB), admite comprensión de texto, imágenes y videos y pensamiento y razonamiento paso a paso, y es bueno en OCR de documentos, reconocimiento de gráficos e interfaces, contexto de 128K.",
+      "description": "Modelo multimodal ligero en dispositivo LFM3-VL-2B (1,21 GB en total), compatible con comprensión de texto, imagen y vídeo y razonamiento paso a paso; destaca en OCR de documentos y reconocimiento de gráficos e interfaces, contexto de 128K.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,

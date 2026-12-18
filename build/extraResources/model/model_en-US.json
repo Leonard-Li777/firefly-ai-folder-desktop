@@ -14,7 +14,7 @@
       "mmprojSize": "194MB",
       "totalSize": "1.21GB",
       "recommended": true,
-      "description": "LFM3-VL-2B end-side lightweight multi-modal model (total 1.21GB), supports text, image and video understanding and step-by-step thinking and reasoning, and is good at document OCR, chart and interface recognition, 128K context.",
+      "description": "LFM3-VL-2B lightweight on-device multimodal model (1.21 GB total), supporting text, image, and video understanding with step-by-step reasoning; excels at document OCR, chart and UI recognition, 128K context.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
