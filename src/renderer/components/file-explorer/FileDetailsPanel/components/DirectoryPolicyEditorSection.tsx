@@ -52,6 +52,11 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   const { snapshot: llmSnapshot } = useLlmGatewaySnapshot()
   const rawAiServiceMode = useConfigStore(s => (s.config as any)?.AI_SERVICE_MODE)
   const openSettings = useSettingsStore(s => s.openSettings)
+  // 用户在全局设置中明确关闭生成式引擎（AI_SERVICE_MODE = disabled / none）
+  const isGenerativeAiExplicitlyDisabled =
+    rawAiServiceMode !== undefined
+      ? rawAiServiceMode === 'disabled' || rawAiServiceMode === 'none'
+      : llmSnapshot?.desiredMode === 'disabled'
   const effectiveIsGenerativeAiEnabled =
     isGenerativeAiEnabled ??
     (llmSnapshot !== null
@@ -305,17 +310,15 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         </PersistentTooltip>
       </div>
 
-      {/* 生成式引擎未开启提示（明确告知智能文件名格式与分析重点需开启生成式引擎后生效） */}
-      {!effectiveIsGenerativeAiEnabled && (
+      {/* 生成式引擎未开启提示（仅在未明确关闭时显示；用户明确关闭后不再打扰） */}
+      {!effectiveIsGenerativeAiEnabled && !isGenerativeAiExplicitlyDisabled && (
         <div
           data-testid="generative-ai-disabled-hint"
           className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed flex items-start justify-between gap-2"
         >
           <span className="flex items-start gap-1.5 min-w-0">
             <MaterialIcon icon="lock" className="text-xs shrink-0 mt-0.5" />
-            <span>
-              {t('「智能文件名格式」与「分析重点」需开启生成式引擎后生效，附加属性模板仍有效。')}
-            </span>
+            <span>{t('有两项配置需要开启生成式引擎。')}</span>
           </span>
           <button
             type="button"
@@ -338,89 +341,97 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         </div>
       )}
 
-      {/* 1. 智能文件名格式 */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
-            <span
-              className="text-muted-foreground font-medium truncate"
-              title={t('智能文件名格式')}
-            >
-              {t('智能文件名格式')}
-            </span>
-            {!effectiveIsGenerativeAiEnabled && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
-                <MaterialIcon icon="lock" className="text-[11px]" />
-                {t('需开启生成式引擎')}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {renderInheritSelector('namingPattern')}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              title={t('编辑智能文件名格式')}
-              onClick={() => setEditingPattern(v => !v)}
-              className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
-            >
-              <MaterialIcon icon={editingPattern ? 'close' : 'edit'} className="text-sm" />
-            </Button>
-          </div>
-        </div>
-
-        {editingPattern ? (
-          <div className="space-y-2 pt-0.5">
-            <Input
-              data-testid="naming-pattern-input"
-              type="text"
-              value={patternDraft}
-              onChange={e => setPatternDraft(e.target.value)}
-              onPaste={e => {
-                const pasted = e.clipboardData.getData('text')
-                if (shouldAutoOpenPolicyImportModal(pasted)) {
-                  e.preventDefault()
-                  onOpenImportModal(pasted)
-                }
-              }}
-              placeholder={t('例如：[项目]主体_内容描述')}
-              className="h-8 text-xs bg-background"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <button
-                type="button"
-                onClick={() => onOpenImportModal()}
-                className="text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+      {/* 1. 智能文件名格式（明确关闭生成式引擎时隐藏，减少属性面板干扰） */}
+      {!isGenerativeAiExplicitlyDisabled && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+              <span
+                className="text-muted-foreground font-medium truncate"
+                title={t('智能文件名格式')}
               >
-                <MaterialIcon icon="auto_awesome" className="text-xs" />
-                {t('让外部助手帮生成格式')}
-              </button>
+                {t('智能文件名格式')}
+              </span>
+              {!effectiveIsGenerativeAiEnabled && (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
+                  <MaterialIcon icon="lock" className="text-[11px]" />
+                  {t('需开启生成式引擎')}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {renderInheritSelector('namingPattern')}
               <Button
                 type="button"
-                size="sm"
-                disabled={saving}
-                onClick={async () => {
-                  await handleSaveField({ namingPattern: patternDraft })
-                  setEditingPattern(false)
-                }}
-                className="h-7 px-3 text-[11px]"
+                variant="ghost"
+                size="icon"
+                title={t('编辑智能文件名格式')}
+                onClick={() => setEditingPattern(v => !v)}
+                className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
               >
-                {t('保存')}
+                <MaterialIcon icon={editingPattern ? 'close' : 'edit'} className="text-sm" />
               </Button>
             </div>
           </div>
-        ) : (
-          <div className="text-[11px] text-foreground/90 bg-background/70 rounded-lg px-2.5 py-2 border border-border/40 break-all">
-            {effectiveConfig?.namingPattern || (
-              <span className="text-muted-foreground/70">{t('未设置（使用默认智能命名）')}</span>
-            )}
-          </div>
-        )}
-      </div>
+
+          {editingPattern ? (
+            <div className="space-y-2 pt-0.5">
+              <Input
+                data-testid="naming-pattern-input"
+                type="text"
+                value={patternDraft}
+                onChange={e => setPatternDraft(e.target.value)}
+                onPaste={e => {
+                  const pasted = e.clipboardData.getData('text')
+                  if (shouldAutoOpenPolicyImportModal(pasted)) {
+                    e.preventDefault()
+                    onOpenImportModal(pasted)
+                  }
+                }}
+                placeholder={t('例如：[项目]主体_内容描述')}
+                className="h-8 text-xs bg-background"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenImportModal()}
+                  className="text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  <MaterialIcon icon="auto_awesome" className="text-xs" />
+                  {t('让外部助手帮生成格式')}
+                </button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={saving}
+                  onClick={async () => {
+                    await handleSaveField({ namingPattern: patternDraft })
+                    setEditingPattern(false)
+                  }}
+                  className="h-7 px-3 text-[11px]"
+                >
+                  {t('保存')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-[11px] text-foreground/90 bg-background/70 rounded-lg px-2.5 py-2 border border-border/40 break-all">
+              {effectiveConfig?.namingPattern || (
+                <span className="text-muted-foreground/70">{t('未设置（使用默认智能命名）')}</span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. 附加属性模板 */}
-      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+      <div
+        className={
+          isGenerativeAiExplicitlyDisabled
+            ? 'space-y-1.5'
+            : 'space-y-1.5 pt-2.5 border-t border-border/40'
+        }
+      >
         <div className="flex items-center justify-between gap-2 min-w-0">
           <span
             className="text-muted-foreground font-medium truncate min-w-0 flex-1"
@@ -494,49 +505,51 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         )}
       </div>
 
-      {/* 3. 分析重点（多行控件） */}
-      <div className="space-y-1.5 pt-2.5 border-t border-border/40">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
-            <span className="text-muted-foreground font-medium truncate" title={t('分析重点')}>
-              {t('分析重点')}
-            </span>
-            {!effectiveIsGenerativeAiEnabled && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
-                <MaterialIcon icon="lock" className="text-[11px]" />
-                {t('需开启生成式引擎')}
+      {/* 3. 分析重点（多行控件；明确关闭生成式引擎时隐藏） */}
+      {!isGenerativeAiExplicitlyDisabled && (
+        <div className="space-y-1.5 pt-2.5 border-t border-border/40">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+              <span className="text-muted-foreground font-medium truncate" title={t('分析重点')}>
+                {t('分析重点')}
               </span>
-            )}
+              {!effectiveIsGenerativeAiEnabled && (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
+                  <MaterialIcon icon="lock" className="text-[11px]" />
+                  {t('需开启生成式引擎')}
+                </span>
+              )}
+            </div>
+            {renderInheritSelector('analysisStrategy')}
           </div>
-          {renderInheritSelector('analysisStrategy')}
+          <Textarea
+            data-testid="analysis-strategy-input"
+            value={strategyDraft}
+            onChange={e => setStrategyDraft(e.target.value)}
+            rows={3}
+            maxLength={200}
+            placeholder={t(
+              '告诉助手分析此类文件时重点关注什么，例如：优先识别项目名、签约方与文档阶段'
+            )}
+            className="text-xs leading-relaxed bg-background resize-y min-h-[72px]"
+          />
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] text-muted-foreground/70">
+              {Array.from(strategyDraft).length} / 200
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={saving}
+              onClick={() => handleSaveField({ analysisStrategy: strategyDraft })}
+              className="h-7 px-3 text-[11px]"
+            >
+              {t('保存')}
+            </Button>
+          </div>
         </div>
-        <Textarea
-          data-testid="analysis-strategy-input"
-          value={strategyDraft}
-          onChange={e => setStrategyDraft(e.target.value)}
-          rows={3}
-          maxLength={200}
-          placeholder={t(
-            '告诉助手分析此类文件时重点关注什么，例如：优先识别项目名、签约方与文档阶段'
-          )}
-          className="text-xs leading-relaxed bg-background resize-y min-h-[72px]"
-        />
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground/70">
-            {Array.from(strategyDraft).length} / 200
-          </span>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={saving}
-            onClick={() => handleSaveField({ analysisStrategy: strategyDraft })}
-            className="h-7 px-3 text-[11px]"
-          >
-            {t('保存')}
-          </Button>
-        </div>
-      </div>
+      )}
     </div>
   )
 }
