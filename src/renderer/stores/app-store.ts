@@ -6,9 +6,11 @@ const FILE_LIST_GROUP_BY_STORAGE_KEY = 'file_list_group_by_mode'
 const VALID_GROUP_MODES: ReadonlySet<StickyGroupMode> = new Set([
   'none',
   'date',
+  'analyzed-date',
   'file-type',
   'analysis-status',
-  'ai-topic'
+  'ai-topic',
+  'smart-cluster'
 ])
 
 function readPersistedGroupBy(): StickyGroupMode {

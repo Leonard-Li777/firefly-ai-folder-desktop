@@ -26,6 +26,7 @@ import { useFileDisplaySettings } from '../../../hooks/useFileDisplaySettings'
 import { useFileExplorerStore } from '../../../stores/app-store'
 import { useFileListContextMenu } from './hooks/useFileListContextMenu'
 import { useFileListDerivedData, useFileListItemData } from './hooks/useFileListDerivedData'
+import { useFileListSmartCluster } from './hooks/useFileListSmartCluster'
 import { useFileListScroll } from './hooks/useFileListScroll'
 import { useFileListSelection } from './hooks/useFileListSelection'
 import { useScrollRestoration } from './hooks/useScrollRestoration'
@@ -190,6 +191,17 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   const effectiveSearchKeyword =
     storeGlobalKeyword || storeAnalyzedKeyword || storeVirtualKeyword || storeRealKeyword || ''
 
+  const { smartClusterMap, smartClusterLoading } = useFileListSmartCluster({
+    activeGroupBy,
+    files,
+    workspaceDirectoryPath,
+    workspaceDirectories,
+    currentWorkspaceDirectory,
+    isPathEqual,
+    isSubPath,
+    normalizeForCache
+  })
+
   const {
     items,
     groups,
@@ -211,6 +223,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     sortBy,
     sortOrder,
     groupBy: activeGroupBy,
+    smartClusterMap,
+    smartClusterLoading,
     isRealDirectory,
     workspaceDirectoryPath,
     workspaceDirectories,
@@ -507,30 +521,29 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     handleKeyDown,
     syncDragSelectionOnScroll,
     abortDragSelection
-  } =
-    useFileListSelection({
-      items: effectiveItems,
-      selectedFiles,
-      getSelectedFiles: stableGetSelectedFiles,
-      activeItem,
-      onFileSelect: stableOnFileSelect,
-      viewMode,
-      containerSize,
-      getScrollOffset,
-      containerRef,
-      onBack: onBack ? wrappedOnBack : undefined,
-      onUp: onUp ? wrappedOnUp : undefined,
-      onForward: onForward ? wrappedOnForward : undefined,
-      onDirectoryChange: stableOnDirectoryChange,
-      onFileDoubleClick,
-      listRef,
-      pageId,
-      gridCardWidth,
-      gridShowFullFileName,
-      pathToIndexMap,
-      masonryLayoutRef,
-      rowLayout: activeRowLayout
-    })
+  } = useFileListSelection({
+    items: effectiveItems,
+    selectedFiles,
+    getSelectedFiles: stableGetSelectedFiles,
+    activeItem,
+    onFileSelect: stableOnFileSelect,
+    viewMode,
+    containerSize,
+    getScrollOffset,
+    containerRef,
+    onBack: onBack ? wrappedOnBack : undefined,
+    onUp: onUp ? wrappedOnUp : undefined,
+    onForward: onForward ? wrappedOnForward : undefined,
+    onDirectoryChange: stableOnDirectoryChange,
+    onFileDoubleClick,
+    listRef,
+    pageId,
+    gridCardWidth,
+    gridShowFullFileName,
+    pathToIndexMap,
+    masonryLayoutRef,
+    rowLayout: activeRowLayout
+  })
 
   syncDragScrollRef.current = syncDragSelectionOnScroll
 
@@ -772,12 +785,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   )
 
   const renderGroupHeaderForLayout = useCallback(
-    (
-      layout: RowLayout,
-      rowIndex: number,
-      style: React.CSSProperties,
-      isStickyPinned?: boolean
-    ) => {
+    (layout: RowLayout, rowIndex: number, style: React.CSSProperties, isStickyPinned?: boolean) => {
       if (!('rowToGroupIndex' in layout)) return null
       const gIdx = (layout as GroupedRowLayout).rowToGroupIndex(rowIndex)
       const group = gIdx >= 0 ? groups[gIdx] : undefined

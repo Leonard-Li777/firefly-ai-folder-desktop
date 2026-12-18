@@ -1,10 +1,19 @@
-import { FileCategory, isCategory } from '@firefly/shared'
+import { FileCategory, isCategory, SENTINEL_NAMES } from '@firefly/shared'
 import type { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
 import type { FileType, StickyGroupMode } from '../types'
 
 /** 吸顶分组头统一固定高度（px） */
 export const STICKY_GROUP_HEADER_HEIGHT = 36
+
+export interface GroupFileListOptions {
+  /** 聚类分组结果映射：归一化路径（或 id:<fileId>）→ 一级聚类目录名 */
+  smartClusterMap?: ReadonlyMap<string, string>
+  /** 路径归一化函数（默认统一正斜杠并小写） */
+  normalizePath?: (path: string) => string
+  /** 聚类分组计算中标志 */
+  smartClusterLoading?: boolean
+}
 
 export interface FileGroupDescriptor<T = FileType | DirectoryItem> {
   id: string
@@ -23,8 +32,7 @@ function isDirectoryEntry(item: FileType | DirectoryItem): item is DirectoryItem
   return 'isDirectory' in item && Boolean(item.isDirectory)
 }
 
-function resolveModifiedMs(item: FileType | DirectoryItem): number | null {
-  const raw = (item as any).modifiedAt
+function parseTimestampMs(raw: unknown): number | null {
   if (!raw) return null
   if (raw instanceof Date) {
     const ms = raw.getTime()
@@ -32,6 +40,19 @@ function resolveModifiedMs(item: FileType | DirectoryItem): number | null {
   }
   const ms = typeof raw === 'number' ? raw : Date.parse(String(raw))
   return Number.isFinite(ms) ? ms : null
+}
+
+function resolveModifiedMs(item: FileType | DirectoryItem): number | null {
+  return parseTimestampMs((item as any).modifiedAt)
+}
+
+function resolveAnalyzedMs(item: FileType | DirectoryItem): number | null {
+  const raw = (item as any).lastAnalyzedAt || (item as any).analyzedAt
+  return parseTimestampMs(raw)
+}
+
+function defaultNormalizePath(p: string): string {
+  return p.replace(/\\/g, '/').toLowerCase()
 }
 
 function resolveDateBucket(
@@ -47,6 +68,25 @@ function resolveDateBucket(
     if (ms >= startOfMonthMs) return { id: 'date:month', label: t('本月'), order: 2 }
   }
   return { id: 'date:earlier', label: t('更早'), order: 3 }
+}
+
+function resolveAnalyzedDateBucket(
+  item: FileType | DirectoryItem,
+  startOfTodayMs: number,
+  startOfWeekMs: number,
+  startOfMonthMs: number
+): { id: string; label: string; order: number } {
+  if (isDirectoryEntry(item)) {
+    return { id: 'analyzed-date:folder', label: t('文件夹'), order: 0 }
+  }
+  const ms = resolveAnalyzedMs(item)
+  if (ms !== null) {
+    if (ms >= startOfTodayMs) return { id: 'analyzed-date:today', label: t('今天'), order: 1 }
+    if (ms >= startOfWeekMs) return { id: 'analyzed-date:week', label: t('本周'), order: 2 }
+    if (ms >= startOfMonthMs) return { id: 'analyzed-date:month', label: t('本月'), order: 3 }
+    return { id: 'analyzed-date:earlier', label: t('更早'), order: 4 }
+  }
+  return { id: 'analyzed-date:unanalyzed', label: t('未分析'), order: 5 }
 }
 
 function resolveFileTypeBucket(item: FileType | DirectoryItem): {
@@ -168,13 +208,99 @@ function resolveAiTopicBucket(item: FileType | DirectoryItem): {
 }
 
 /**
+ * 将系统智能聚类（HAC）返回的目录树展平为一级聚类映射（归一化路径 / id:<fileId> → 一级目录名）。
+ * 若后端返回多层嵌套目录，子目录内的所有文件统归到对应顶层一级聚类下。
+ */
+export function flattenSmartClusterDirectoriesToMap(
+  directories: ReadonlyArray<any> | null | undefined,
+  normalizePath: (path: string) => string = defaultNormalizePath
+): Map<string, string> {
+  const map = new Map<string, string>()
+  if (!Array.isArray(directories) || directories.length === 0) {
+    return map
+  }
+
+  const collectNodeFiles = (node: any, topLevelLabel: string) => {
+    if (!node || typeof node !== 'object') return
+    const lists = [node.files, node.rootFiles]
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue
+      for (const file of list) {
+        if (!file || typeof file !== 'object') continue
+        const rawPath = file.path || file.originalPath
+        if (typeof rawPath === 'string' && rawPath.trim()) {
+          map.set(normalizePath(rawPath), topLevelLabel)
+        }
+        const fid = file.fileId ?? file.id ?? file.file_id
+        if (fid !== undefined && fid !== null && String(fid).trim() !== '') {
+          map.set(`id:${String(fid)}`, topLevelLabel)
+        }
+      }
+    }
+    if (Array.isArray(node.subdirectories)) {
+      for (const sub of node.subdirectories) {
+        collectNodeFiles(sub, topLevelLabel)
+      }
+    }
+  }
+
+  for (const rootDir of directories) {
+    if (!rootDir || typeof rootDir !== 'object') continue
+    const rawName = String(rootDir.name || '').trim()
+    const rawId = String(rootDir.id || '').trim()
+    if (
+      !rawName ||
+      rawId === '__unclassified__' ||
+      rawName === '__UNCLASSIFIED__' ||
+      rawName === SENTINEL_NAMES.UNCLASSIFIED
+    ) {
+      continue
+    }
+    collectNodeFiles(rootDir, rawName)
+  }
+
+  return map
+}
+
+function resolveSmartClusterBucket(
+  item: FileType | DirectoryItem,
+  options?: GroupFileListOptions
+): { id: string; label: string; order: number } {
+  if (isDirectoryEntry(item)) {
+    return { id: 'cluster:folder', label: t('文件夹'), order: 0 }
+  }
+  const file = item as FileType
+  const clusterMap = options?.smartClusterMap
+  if (clusterMap && clusterMap.size > 0) {
+    const norm = options?.normalizePath || defaultNormalizePath
+    const byPath = file.path ? clusterMap.get(norm(file.path)) : undefined
+    const byId =
+      !byPath && file.id !== undefined && file.id !== null
+        ? clusterMap.get(`id:${String(file.id)}`)
+        : undefined
+    const clusterName = (byPath || byId || '').trim()
+    if (clusterName) {
+      return { id: `cluster:${clusterName}`, label: clusterName, order: 1 }
+    }
+  }
+  if (options?.smartClusterLoading) {
+    return { id: 'cluster:loading', label: t('正在聚类分组…'), order: 2 }
+  }
+  if (resolveAnalysisStatusBucket(item).id === 'status:unanalyzed') {
+    return { id: 'cluster:unanalyzed', label: t('未分析'), order: 3 }
+  }
+  return { id: 'cluster:unclassified', label: t('未归类'), order: 2 }
+}
+
+/**
  * 纯函数分组引擎：按指定 StickyGroupMode 将文件/目录切分为连续分组并保持组内原有顺序。
  * mode === 'none' 时零拷贝原样返回。
  */
 export function groupFileListItems<T extends FileType | DirectoryItem>(
   items: T[],
   mode: StickyGroupMode,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  options?: GroupFileListOptions
 ): GroupedFileListResult<T> {
   if (mode === 'none' || items.length === 0) {
     return { groupedItems: items, groups: [] }
@@ -191,11 +317,15 @@ export function groupFileListItems<T extends FileType | DirectoryItem>(
     const meta =
       mode === 'date'
         ? resolveDateBucket(item, startOfTodayMs, startOfWeekMs, startOfMonthMs)
-        : mode === 'file-type'
-          ? resolveFileTypeBucket(item)
-          : mode === 'analysis-status'
-            ? resolveAnalysisStatusBucket(item)
-            : resolveAiTopicBucket(item)
+        : mode === 'analyzed-date'
+          ? resolveAnalyzedDateBucket(item, startOfTodayMs, startOfWeekMs, startOfMonthMs)
+          : mode === 'file-type'
+            ? resolveFileTypeBucket(item)
+            : mode === 'analysis-status'
+              ? resolveAnalysisStatusBucket(item)
+              : mode === 'smart-cluster'
+                ? resolveSmartClusterBucket(item, options)
+                : resolveAiTopicBucket(item)
 
     let bucket = buckets.get(meta.id)
     if (!bucket) {
@@ -207,8 +337,8 @@ export function groupFileListItems<T extends FileType | DirectoryItem>(
 
   const sortedBuckets = Array.from(buckets.values()).sort((a, b) => {
     if (a.order !== b.order) return a.order - b.order
-    // AI 主题按组内文件数降序排列，同数量按名称字典序
-    if (mode === 'ai-topic' && b.items.length !== a.items.length) {
+    // AI 主题与聚类分组按组内文件数降序排列，同数量按名称字典序
+    if ((mode === 'ai-topic' || mode === 'smart-cluster') && b.items.length !== a.items.length) {
       return b.items.length - a.items.length
     }
     return a.label.localeCompare(b.label)

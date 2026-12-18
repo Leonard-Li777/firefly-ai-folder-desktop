@@ -4,6 +4,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import { createGroupedRowLayout } from '@pro/perf/file-list-layout-math'
 import {
   computeGroupVersion,
+  flattenSmartClusterDirectoriesToMap,
   groupFileListItems,
   STICKY_GROUP_HEADER_HEIGHT
 } from '../utils/file-grouping'
@@ -158,6 +159,105 @@ describe('FileList Phase 3 Sticky Groups', () => {
         'topic:应用数据',
         'topic:uncategorized'
       ])
+    })
+
+    it('groups by analyzed-date buckets (folder -> today -> week -> month -> earlier -> unanalyzed)', () => {
+      const now = new Date('2026-06-18T12:00:00.000Z').getTime()
+      const items = [
+        makeFile({ name: 'unanalyzed.txt', path: '/unanalyzed.txt' }),
+        makeFile({
+          name: 'old.txt',
+          path: '/old.txt',
+          analyzedAt: '2025-12-01T10:00:00.000Z'
+        }),
+        { name: 'SubDir', path: '/SubDir', isDirectory: true } as any,
+        makeFile({
+          name: 'today.txt',
+          path: '/today.txt',
+          lastAnalyzedAt: '2026-06-18T08:30:00.000Z'
+        } as any),
+        makeFile({
+          name: 'month.txt',
+          path: '/month.txt',
+          analyzedAt: '2026-06-02T10:00:00.000Z'
+        }),
+        makeFile({
+          name: 'week.txt',
+          path: '/week.txt',
+          lastAnalyzedAt: '2026-06-15T10:00:00.000Z'
+        } as any)
+      ]
+      const res = groupFileListItems(items, 'analyzed-date', now)
+      expect(res.groups.map(g => g.id)).toEqual([
+        'analyzed-date:folder',
+        'analyzed-date:today',
+        'analyzed-date:week',
+        'analyzed-date:month',
+        'analyzed-date:earlier',
+        'analyzed-date:unanalyzed'
+      ])
+      expect(res.groupedItems.map(i => i.name)).toEqual([
+        'SubDir',
+        'today.txt',
+        'week.txt',
+        'month.txt',
+        'old.txt',
+        'unanalyzed.txt'
+      ])
+    })
+
+    it('flattens HAC smart cluster trees to 1 top-level layer and groups by smart-cluster', () => {
+      const clusterMap = flattenSmartClusterDirectoriesToMap([
+        {
+          id: 'dir-design',
+          name: '界面设计',
+          files: [{ id: 1, path: 'D:\\work\\a.fig' }],
+          subdirectories: [
+            {
+              id: 'dir-design-sub',
+              name: '图标规范',
+              files: [{ id: 2, path: 'D:\\work\\b.svg' }]
+            }
+          ]
+        },
+        {
+          id: 'dir-finance',
+          name: '财务报表',
+          files: [{ id: 3, path: 'D:\\work\\c.xlsx' }]
+        },
+        {
+          id: '__unclassified__',
+          name: '未归类',
+          files: [{ id: 4, path: 'D:\\work\\d.pdf' }]
+        }
+      ])
+
+      const items = [
+        { name: 'Archive', path: 'D:\\work\\Archive', isDirectory: true } as any,
+        makeFile({ id: '3' as any, name: 'c.xlsx', path: 'D:\\work\\c.xlsx', isAnalyzed: true }),
+        makeFile({ id: '1' as any, name: 'a.fig', path: 'D:\\work\\a.fig', isAnalyzed: true }),
+        makeFile({ id: '2' as any, name: 'b.svg', path: 'D:\\work\\b.svg', isAnalyzed: true }),
+        makeFile({ id: '4' as any, name: 'd.pdf', path: 'D:\\work\\d.pdf', isAnalyzed: true }),
+        makeFile({ id: '5' as any, name: 'e.tmp', path: 'D:\\work\\e.tmp' })
+      ]
+
+      const res = groupFileListItems(items, 'smart-cluster', Date.now(), {
+        smartClusterMap: clusterMap
+      })
+      expect(res.groups.map(g => g.id)).toEqual([
+        'cluster:folder',
+        'cluster:界面设计',
+        'cluster:财务报表',
+        'cluster:unclassified',
+        'cluster:unanalyzed'
+      ])
+      expect(res.groups[1].itemCount).toBe(2)
+      expect(res.groups[2].itemCount).toBe(1)
+
+      const loadingRes = groupFileListItems([items[1]], 'smart-cluster', Date.now(), {
+        smartClusterLoading: true
+      })
+      expect(loadingRes.groups.map(g => g.id)).toEqual(['cluster:loading'])
     })
 
     it('changes computeGroupVersion whenever collapsed state changes', () => {
