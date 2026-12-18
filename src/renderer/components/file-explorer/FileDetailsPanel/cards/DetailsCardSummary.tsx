@@ -9,6 +9,21 @@ import { openExternalLink } from '../../../../lib/external-link'
 import { useSearchStore } from '../../../../stores/search-store'
 import { useSettingsStore } from '../../../../stores/settings-store'
 
+import type { Stage3Summary } from '@firefly/types'
+
+function formatStage3TimeRange(startSec: number, endSec: number): string {
+  const fmt = (sec: number): string => {
+    const safe = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0))
+    const h = Math.floor(safe / 3600)
+    const m = Math.floor((safe % 3600) / 60)
+    const s = safe % 60
+    const mm = String(m).padStart(2, '0')
+    const ss = String(s).padStart(2, '0')
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
+  }
+  return `${fmt(startSec)} - ${fmt(endSec)}`
+}
+
 function extractAnchorMap(content: string): Map<string, string> {
   const map = new Map<string, string>()
   const linkRe = /\[([^\]]+)\]\(#([^)]+)\)/g
@@ -247,6 +262,115 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
                 </div>
               </div>
             )}
+
+            {/* 影音摘要：Stage 3 分段画面摘要、语音内容、背景音乐与情绪/运镜 */}
+            {(() => {
+              const avSummary = analysisResult.avStage3Summary as Stage3Summary | undefined
+              if (
+                !avSummary ||
+                !Array.isArray(avSummary.segments) ||
+                avSummary.segments.length === 0
+              ) {
+                return null
+              }
+              const visibleSegments = avSummary.segments.filter(seg => {
+                const hasSummary = Boolean(seg.summary?.trim())
+                const hasSpeech = Boolean(seg.speechText?.trim())
+                const hasBgm = Boolean(seg.bgmDescription?.trim())
+                const hasMood = Array.isArray(seg.moodTags) && seg.moodTags.some(Boolean)
+                const hasCam = Array.isArray(seg.cameraMovement) && seg.cameraMovement.some(Boolean)
+                return hasSummary || hasSpeech || hasBgm || hasMood || hasCam
+              })
+              if (visibleSegments.length === 0) {
+                return null
+              }
+              return (
+                <div
+                  className="flex items-start gap-2 min-w-0 pt-1.5 border-t border-border/40"
+                  data-testid="av-stage3-summary-section"
+                  title={t('影音摘要')}
+                >
+                  <MaterialIcon
+                    icon="movie_filter"
+                    className="text-sm text-violet-500/80 shrink-0 mt-0.5"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1.5 max-h-[220px] overflow-y-auto no-scrollbar">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-foreground/90">
+                        {t('影音摘要')}
+                      </span>
+                      {avSummary.hasEffectiveAudio === false && (
+                        <span className="text-[10px] text-muted-foreground">
+                          {t('这段视频没有声音')}
+                        </span>
+                      )}
+                    </div>
+                    {visibleSegments.map((seg, idx) => {
+                      const moodAndCam = [
+                        ...(Array.isArray(seg.moodTags) ? seg.moodTags : []),
+                        ...(Array.isArray(seg.cameraMovement) ? seg.cameraMovement : [])
+                      ].filter(Boolean)
+                      return (
+                        <div
+                          key={`${seg.startSec}-${seg.endSec}-${idx}`}
+                          className="space-y-1 text-left text-xs text-foreground/85 leading-relaxed"
+                        >
+                          {visibleSegments.length > 1 && seg.endSec > seg.startSec && (
+                            <div className="text-[10px] font-mono text-muted-foreground">
+                              {formatStage3TimeRange(seg.startSec, seg.endSec)}
+                            </div>
+                          )}
+                          {seg.summary && (
+                            <p className={cn('break-words', maskClass)}>{seg.summary}</p>
+                          )}
+                          {seg.speechText && (
+                            <p
+                              className={cn(
+                                'text-[11px] text-muted-foreground break-words',
+                                maskClass
+                              )}
+                            >
+                              <span className="font-medium text-foreground/75">
+                                {t('语音内容')}：
+                              </span>
+                              {seg.speechText}
+                            </p>
+                          )}
+                          {seg.bgmDescription && (
+                            <p
+                              className={cn(
+                                'text-[11px] text-muted-foreground break-words',
+                                maskClass
+                              )}
+                            >
+                              <span className="font-medium text-foreground/75">
+                                {t('背景音乐')}：
+                              </span>
+                              {seg.bgmDescription}
+                            </p>
+                          )}
+                          {moodAndCam.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-0.5">
+                              {moodAndCam.map((chip, cIdx) => (
+                                <span
+                                  key={`${chip}-${cIdx}`}
+                                  className={cn(
+                                    'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-violet-500/10 text-violet-600 dark:text-violet-300',
+                                    maskClass
+                                  )}
+                                >
+                                  {chip}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })()}
           </>
         ) : item && !isDirectory ? (
           <div className="flex items-start gap-2 min-w-0" title={t('原文件名')}>

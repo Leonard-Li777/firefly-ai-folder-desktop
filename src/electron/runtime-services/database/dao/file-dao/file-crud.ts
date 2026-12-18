@@ -122,7 +122,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
         .prepare(
           `
         SELECT
-          wf.id, wf.file_fingerprint, wf.path, wf.name, wf.is_analyzed, wf.last_analyzed_at, wf.thumbnail_path,
+          wf.id, wf.workspace_id, wf.file_fingerprint, wf.path, wf.name, wf.is_analyzed, wf.last_analyzed_at, wf.thumbnail_path,
           wf.created_at, wf.modified_at, wf.accessed_at
         FROM workspace_files wf
         WHERE wf.id = ?`
@@ -135,7 +135,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
         .prepare(
           `
         SELECT
-          wf.id, wf.file_fingerprint, wf.path, wf.name, wf.is_analyzed, wf.last_analyzed_at, wf.thumbnail_path,
+          wf.id, wf.workspace_id, wf.file_fingerprint, wf.path, wf.name, wf.is_analyzed, wf.last_analyzed_at, wf.thumbnail_path,
           wf.created_at, wf.modified_at, wf.accessed_at
         FROM workspace_files wf
         WHERE wf.path = ?`
@@ -372,6 +372,7 @@ export class FileCrudMixin extends FileDaoSharedBase {
 
     return {
       id: workspaceFile.id,
+      workspaceId: workspaceFile.workspace_id,
       path: workspaceFile.path,
       name: workspaceFile.name,
       fileFingerprint: fingerprint,

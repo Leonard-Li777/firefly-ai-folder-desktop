@@ -37,9 +37,11 @@ import {
 import {
   WeMMWaveOrchestrator,
   type WeMMMainQueueAdapter,
+  type WeMMOrchestratorCallbacks,
   type WeMMVectorStoreAdapter,
   type WeMMVramArbiterAdapter
 } from '@firefly/core-engine/av-enhance/wemm-wave-orchestrator'
+import { persistStage3ControlledEgress } from './av-enhance-stage3-persistence'
 import {
   broadcastAvEnhanceConfigChanged,
   broadcastAvEnhanceVramRecovered,
@@ -574,6 +576,8 @@ export interface AvEnhanceRuntimeBootstrapDeps {
   getAuthToken?: () => string | null | undefined
   fetchImpl?: typeof fetch
   serviceLifecycle?: WeMMServiceLifecycleAdapter
+  isWeMMWarmResident?: () => boolean
+  onStage3EgressCompleted?: WeMMOrchestratorCallbacks['onStage3EgressCompleted']
   vramArbiter?: WeMMVramArbiterAdapter
   mainQueue?: WeMMMainQueueAdapter
   vectorStore?: WeMMVectorStoreAdapter
@@ -1090,11 +1094,23 @@ export function createAvEnhanceIpcRuntime(
     getQuotaPolicy: () => policyProvider.getQuotaPolicy()
   })
 
+  const serviceLifecycle = deps.serviceLifecycle ?? createDefaultServiceLifecycle()
+  const isWeMMWarmResident =
+    deps.isWeMMWarmResident ??
+    (() => {
+      try {
+        const status = serviceLifecycle.getStatus()
+        return status === 'ready' || status === 'processing'
+      } catch {
+        return false
+      }
+    })
+
   const engineClient = new WeMMEngineClient({
     baseUrl: getBaseUrl(),
     getAuthToken,
     fetchImpl: dynamicFetch,
-    serviceLifecycle: deps.serviceLifecycle ?? createDefaultServiceLifecycle()
+    serviceLifecycle
   })
 
   const vramArbiter =
@@ -1179,6 +1195,19 @@ export function createAvEnhanceIpcRuntime(
         } else {
           broadcastAvEnhanceVramRecovered({ workspaceId, config })
         }
+      },
+      onStage3EgressCompleted: async payload => {
+        if (deps.onStage3EgressCompleted) {
+          await deps.onStage3EgressCompleted(payload)
+          return
+        }
+        persistStage3ControlledEgress({
+          db,
+          workspaceId: payload.workspaceId,
+          fileFingerprint: payload.fileFingerprint,
+          segIndex: payload.segIndex,
+          egress: payload.egress
+        })
       }
     }
   })
@@ -1205,6 +1234,8 @@ export function createAvEnhanceIpcRuntime(
     db,
     dao,
     orchestrator,
+    engineClient,
+    isWeMMWarmResident,
     policyProvider,
     entitlementActor,
     ensureEntitlementSynced: (workspaceId?: string) => {

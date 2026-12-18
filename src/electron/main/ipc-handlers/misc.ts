@@ -469,6 +469,35 @@ export function registerMiscIPCHandlers() {
         )
       }
 
+      // WeMM Stage 3 影音摘要读路径接入（按账号权益实时门控，不删库内数据）
+      if (
+        result &&
+        result.fileFingerprint &&
+        result.workspaceId != null &&
+        typeof result.fileGroup === 'string' &&
+        result.fileGroup.trim().toLowerCase() === 'video' &&
+        databaseService.db
+      ) {
+        try {
+          const { readStage3SummaryForFile } =
+            await import('../../runtime-services/filesystem/virtual-directory-service/HybridSearchArbiter')
+          const avStage3Summary = readStage3SummaryForFile(
+            databaseService.db,
+            result.workspaceId,
+            result.fileFingerprint
+          )
+          if (avStage3Summary) {
+            result.avStage3Summary = avStage3Summary
+          }
+        } catch (stage3Err) {
+          logger.warn(
+            LogCategory.MAIN,
+            '[IPC] 读取 WeMM Stage 3 深度影音摘要失败，已跳过:',
+            stage3Err
+          )
+        }
+      }
+
       return result
     } catch (error) {
       logger.error(LogCategory.MAIN, '[IPC] 获取文件分析结果失败:', error)
