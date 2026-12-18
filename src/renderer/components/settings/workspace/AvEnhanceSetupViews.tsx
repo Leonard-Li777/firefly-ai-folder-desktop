@@ -1,15 +1,5 @@
 import React from 'react'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  HardDrive,
-  Pause,
-  Play,
-  Sparkles,
-  VolumeX,
-  X
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ExternalLink, Sparkles, VolumeX, X } from 'lucide-react'
 import type { AvEnhanceItem, ResolvedWeMMConfig, WeMMModuleId } from '@firefly/types'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
@@ -87,29 +77,16 @@ export function AvEnhanceHardwareBlockedView({
 
 export function AvEnhanceNotInstalledView({
   config,
-  requiredModulesStatus,
-  totalRequiredBytes,
-  requiredDiskBytes,
-  freeDiskBytes,
-  hasInsufficientDiskSpace,
-  loadingConfig,
-  setupActionBusy = false,
+  allModulesStatus,
   avHardwareSummary,
-  resolveSetupErrorHint,
-  onInstallAllRequired
+  onOpenPluginCenter
 }: {
   config: ResolvedWeMMConfig | null
-  requiredModulesStatus: AvEnhanceRequiredModuleStatus[]
-  totalRequiredBytes: number
-  requiredDiskBytes: number
-  freeDiskBytes: number | null
-  hasInsufficientDiskSpace: boolean
-  loadingConfig: boolean
-  setupActionBusy?: boolean
+  allModulesStatus: AvEnhanceRequiredModuleStatus[]
   avHardwareSummary: AvEnhanceHardwareSummary | null
-  resolveSetupErrorHint: (code: AvEnhanceSetupErrorCode | undefined) => string
-  onInstallAllRequired: () => void
+  onOpenPluginCenter: () => void
 }) {
+  const isStage2Only = config?.hardwareTier === 'STAGE2_ONLY'
   return (
     <div
       data-testid="av-enhance-not-installed"
@@ -119,7 +96,7 @@ export function AvEnhanceNotInstalledView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />
-            <h3 className="text-sm font-bold text-foreground">{t('一键配置影音深度增强')}</h3>
+            <h3 className="text-sm font-bold text-foreground">{t('影音深度增强组件状态')}</h3>
           </div>
           <Badge
             variant="outline"
@@ -131,90 +108,77 @@ export function AvEnhanceNotInstalledView({
         </div>
 
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {config?.hardwareTier === 'STAGE2_ONLY'
-            ? t(
-                '已根据本机显卡显存自动为您匹配音画联合检索方案，仅需配置轻量化检索组件，无需下载大型视频理解包。'
-              )
-            : t(
-                '已根据本机显卡性能为您匹配完整增强方案，配置完成后可同时解锁音画联合检索与原生视频深度理解。'
-              )}
+          {t(
+            '尚未完成所需增强组件安装。组件的下载、安装与卸载均在「插件中心 → 影音深度增强」中统一管理。'
+          )}
         </p>
 
         <div className="space-y-2.5" data-testid="av-enhance-component-checklist">
-          {requiredModulesStatus.map(mod => (
-            <div
-              key={mod.id}
-              data-testid={`av-enhance-module-item-${mod.id === STAGE2_MODULE_ID ? 'stage2' : 'stage3'}`}
-              className="flex items-start justify-between gap-3 p-3 rounded-lg border border-border/60 bg-muted/20"
-            >
-              <div className="flex items-start gap-2.5 min-w-0">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">{mod.name}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{mod.description}</div>
+          {allModulesStatus.map(mod => {
+            const isStage2 = mod.id === STAGE2_MODULE_ID
+            const isOptional = !isStage2 && isStage2Only
+            const pct = Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
+            const speed = Math.max(0, mod.progress.speed_bytes_per_sec || 0)
+            return (
+              <div
+                key={mod.id}
+                data-testid={`av-enhance-module-item-${isStage2 ? 'stage2' : 'stage3'}`}
+                className="flex items-start justify-between gap-3 p-3 rounded-lg border border-border/60 bg-muted/20"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <CheckCircle2
+                    className={cn(
+                      'h-4 w-4 shrink-0 mt-0.5',
+                      mod.installState === 'active'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-muted-foreground/50'
+                    )}
+                  />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-foreground">
+                        {isStage2 ? mod.name : t('长视频深度理解与分段摘要')}
+                      </span>
+                      {isOptional && (
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                          {t('可选扩展')}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                      {mod.description}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-mono text-muted-foreground">
+                    {formatBytesToGb(mod.manifestBytes)}
+                  </span>
+                  <Badge
+                    variant={mod.installState === 'active' ? 'secondary' : 'outline'}
+                    className="text-[11px] font-mono"
+                  >
+                    {mod.installState === 'active'
+                      ? t('已安装')
+                      : mod.installState === 'downloading'
+                        ? `${pct}%${speed > 0 ? ` · ${formatSpeed(speed)}` : ''}`
+                        : t('未安装')}
+                  </Badge>
                 </div>
               </div>
-              <span className="text-xs font-mono text-muted-foreground shrink-0">
-                {formatBytesToGb(mod.manifestBytes)}
-              </span>
-            </div>
-          ))}
+            )
+          })}
         </div>
-
-        <div
-          data-testid="av-enhance-disk-precheck"
-          className={cn(
-            'flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-xs',
-            hasInsufficientDiskSpace
-              ? 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300'
-              : 'bg-muted/25 border-border/50 text-muted-foreground'
-          )}
-        >
-          <div className="flex items-center gap-2">
-            <HardDrive className="h-4 w-4 shrink-0" />
-            <span>
-              {t('预计下载 {downloadGb}，需预留至少 {requiredGb} 磁盘空间（含解压缓冲）', {
-                downloadGb: formatBytesToGb(totalRequiredBytes),
-                requiredGb: formatBytesToGb(requiredDiskBytes)
-              })}
-            </span>
-          </div>
-          {freeDiskBytes !== null && (
-            <span className="font-mono">
-              {t('当前可用：{freeGb}', { freeGb: formatBytesToGb(freeDiskBytes) })}
-            </span>
-          )}
-        </div>
-
-        {hasInsufficientDiskSpace && (
-          <div className="text-xs text-rose-600 dark:text-rose-400 font-medium">
-            {t('磁盘剩余空间不足，请先清理空间后再开始配置。')}
-          </div>
-        )}
-
-        {requiredModulesStatus.some(m => m.setupErrorCode) && (
-          <div
-            data-testid="av-enhance-setup-error-banner"
-            className="text-xs text-rose-600 dark:text-rose-400 font-medium"
-          >
-            {resolveSetupErrorHint(
-              requiredModulesStatus.find(m => m.setupErrorCode)?.setupErrorCode
-            )}
-          </div>
-        )}
 
         <div className="flex items-center justify-end gap-2 pt-1">
           <Button
             type="button"
             size="sm"
-            data-testid="av-enhance-download-btn"
-            disabled={hasInsufficientDiskSpace || loadingConfig || setupActionBusy}
-            onClick={onInstallAllRequired}
+            data-testid="av-enhance-open-plugin-center-btn"
+            onClick={onOpenPluginCenter}
           >
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            {requiredModulesStatus.some(m => m.setupErrorCode)
-              ? t('重试配置')
-              : t('一键配置影音深度增强')}
+            <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+            {t('前往插件中心安装')}
           </Button>
         </div>
       </div>
@@ -224,19 +188,11 @@ export function AvEnhanceNotInstalledView({
 }
 
 export function AvEnhanceDownloadingView({
-  downloadPaused,
-  setupActionBusy = false,
-  requiredModulesStatus,
-  onResume,
-  onPause,
-  onCancel
+  allModulesStatus,
+  onOpenPluginCenter
 }: {
-  downloadPaused: boolean
-  setupActionBusy?: boolean
-  requiredModulesStatus: AvEnhanceRequiredModuleStatus[]
-  onResume: () => void
-  onPause: () => void
-  onCancel: () => void
+  allModulesStatus: AvEnhanceRequiredModuleStatus[]
+  onOpenPluginCenter: () => void
 }) {
   return (
     <div
@@ -246,72 +202,48 @@ export function AvEnhanceDownloadingView({
       <div className="rounded-xl border border-border/80 bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-bold text-foreground">
-            {downloadPaused ? t('组件配置已暂停') : t('正在下载并校验增强组件')}
+            {t('正在插件中心下载并校验增强组件')}
           </div>
-          <div className="flex items-center gap-2">
-            {downloadPaused ? (
-              <Button
-                type="button"
-                size="sm"
-                data-testid="av-enhance-resume-download-btn"
-                disabled={setupActionBusy}
-                onClick={onResume}
-              >
-                <Play className="h-3.5 w-3.5 mr-1" />
-                {t('继续')}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                data-testid="av-enhance-pause-download-btn"
-                disabled={setupActionBusy}
-                onClick={onPause}
-              >
-                <Pause className="h-3.5 w-3.5 mr-1" />
-                {t('暂停')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              data-testid="av-enhance-cancel-download-btn"
-              disabled={setupActionBusy}
-              onClick={onCancel}
-            >
-              <X className="h-3.5 w-3.5 mr-1" />
-              {t('取消')}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="av-enhance-open-plugin-center-btn"
+            onClick={onOpenPluginCenter}
+          >
+            <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+            {t('前往插件中心查看')}
+          </Button>
         </div>
 
         <div className="space-y-3">
-          {requiredModulesStatus.map(mod => {
+          {allModulesStatus.map(mod => {
+            const isStage2 = mod.id === STAGE2_MODULE_ID
             const pct =
               mod.installState === 'active'
                 ? 100
                 : Math.max(0, Math.min(100, Math.round(mod.progress.percentage || 0)))
             const speed =
-              mod.installState === 'active' || downloadPaused
-                ? 0
-                : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
+              mod.installState === 'active' ? 0 : Math.max(0, mod.progress.speed_bytes_per_sec || 0)
             return (
               <div
                 key={mod.id}
                 className="p-3 rounded-lg border border-border/60 bg-muted/15 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-foreground">{mod.name}</span>
+                  <span className="font-semibold text-foreground">
+                    {isStage2 ? mod.name : t('长视频深度理解与分段摘要')}
+                  </span>
                   <span className="font-mono text-muted-foreground">
                     {mod.installState === 'active'
                       ? t('已就绪')
-                      : pct >= 100
-                        ? t('校验与准备中…')
-                        : speed > 0
-                          ? `${pct}% · ${formatSpeed(speed)}`
-                          : `${pct}%`}
+                      : mod.installState !== 'downloading'
+                        ? t('未安装')
+                        : pct >= 100
+                          ? t('校验与准备中…')
+                          : speed > 0
+                            ? `${pct}% · ${formatSpeed(speed)}`
+                            : `${pct}%`}
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-muted/70 overflow-hidden">
@@ -325,7 +257,7 @@ export function AvEnhanceDownloadingView({
           })}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          {t('组件下载完成后将自动完成完整性校验并由后台激活，请耐心等待。')}
+          {t('组件下载完成后将自动完成完整性校验并激活，请耐心等待。')}
         </p>
       </div>
     </div>
@@ -477,6 +409,95 @@ export function AvEnhanceVideoItemList({
           })}
         </div>
       )}
+    </div>
+  )
+}
+
+export function AvEnhanceModuleDrawer({
+  stage2Installed,
+  stage3Installed,
+  stage2Downloading,
+  stage3Downloading,
+  stage2ProgressPct,
+  stage3ProgressPct,
+  stage2SpeedBytesPerSec = 0,
+  stage3SpeedBytesPerSec = 0,
+  onClose,
+  onOpenPluginCenter
+}: {
+  stage2Installed: boolean
+  stage3Installed: boolean
+  stage2Downloading: boolean
+  stage3Downloading: boolean
+  stage2ProgressPct: number
+  stage3ProgressPct: number
+  stage2SpeedBytesPerSec?: number
+  stage3SpeedBytesPerSec?: number
+  onClose: () => void
+  onOpenPluginCenter: () => void
+}) {
+  const hasMissingComponent = !stage2Installed || !stage3Installed
+
+  return (
+    <div
+      data-testid="av-enhance-module-drawer"
+      className="shrink-0 rounded-xl border border-border bg-card p-4 shadow-sm space-y-3"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-foreground">{t('影音深度增强组件状态')}</span>
+        <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={onClose}>
+          <X className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+      {hasMissingComponent && (
+        <div
+          data-testid="av-enhance-missing-component-hint"
+          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"
+        >
+          {t(
+            '检测到仍有未安装的增强组件，可前往「插件中心 → 影音深度增强」进行下载、安装或卸载管理。'
+          )}
+        </div>
+      )}
+      <div className="space-y-2 text-xs">
+        <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
+          <span>{t('音画联合检索组件')}</span>
+          <span className="text-muted-foreground font-mono">
+            {stage2Downloading
+              ? `${t('正在安装（{percent}%）', { percent: stage2ProgressPct })}${
+                  stage2SpeedBytesPerSec > 0 ? ` · ${formatSpeed(stage2SpeedBytesPerSec)}` : ''
+                }`
+              : stage2Installed
+                ? t('已安装')
+                : t('未安装')}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
+          <span>{t('长视频深度理解与分段摘要')}</span>
+          <span className="text-muted-foreground font-mono">
+            {stage3Downloading
+              ? `${t('正在安装（{percent}%）', { percent: stage3ProgressPct })}${
+                  stage3SpeedBytesPerSec > 0 ? ` · ${formatSpeed(stage3SpeedBytesPerSec)}` : ''
+                }`
+              : stage3Installed
+                ? t('已安装')
+                : t('未安装')}
+          </span>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          size="sm"
+          variant="default"
+          data-testid="av-enhance-open-plugin-center-btn"
+          className="h-7 text-xs"
+          onClick={onOpenPluginCenter}
+        >
+          <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+          {t('前往插件中心管理')}
+        </Button>
+      </div>
     </div>
   )
 }

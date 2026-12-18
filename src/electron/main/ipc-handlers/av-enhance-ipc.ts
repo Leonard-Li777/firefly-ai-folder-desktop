@@ -110,10 +110,12 @@ export interface AvEnhanceIpcRuntime {
 }
 
 let activeRuntime: AvEnhanceIpcRuntime | null = null
+let runtimeExplicitlyCleared = false
 let setupBeforeQuitRegistered = false
 
 export function setAvEnhanceIpcRuntime(runtime: AvEnhanceIpcRuntime | null): void {
   activeRuntime = runtime
+  runtimeExplicitlyCleared = runtime === null
 }
 
 export function getAvEnhanceIpcRuntime(): AvEnhanceIpcRuntime | null {
@@ -147,8 +149,26 @@ function stableErrorKey(code: WeMMIpcErrorCode | 'ERR_NOT_INITIALIZED' | 'ERR_IN
   }
 }
 
+function tryLazyInitializeRuntime(): AvEnhanceIpcRuntime | null {
+  if (runtimeExplicitlyCleared) return null
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { initializeAvEnhanceRuntime } =
+      require('../../runtime-services/ai/av-enhance-runtime-bootstrap') as {
+        initializeAvEnhanceRuntime: () => AvEnhanceIpcRuntime | null
+      }
+    return initializeAvEnhanceRuntime()
+  } catch {
+    return null
+  }
+}
+
 function requireRuntime(): AvEnhanceIpcRuntime | AvEnhanceIpcError {
   if (!activeRuntime) {
+    const initialized = tryLazyInitializeRuntime()
+    if (initialized) {
+      return initialized
+    }
     return {
       ok: false,
       code: 'ERR_NOT_INITIALIZED',

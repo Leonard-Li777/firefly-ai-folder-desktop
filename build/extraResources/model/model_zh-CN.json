@@ -4,6 +4,43 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL-2B (轻量识图)",
+      "company": "LiquidAI",
+      "parameterSize": "2B",
+      "intelligenceLevel": 2,
+      "modelSize": "1.02GB",
+      "mmproj": "Q8_0",
+      "mmprojSize": "194MB",
+      "totalSize": "1.21GB",
+      "recommended": true,
+      "description": "LFM3-VL-2B 端侧轻量多模态模型（总计 1.21GB），支持文本、图像与视频理解及逐步思考推理，擅长文档 OCR、图表与界面识别，128K 上下文。",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "轻量",
+        "多模态",
+        "识图",
+        "OCR",
+        "思考",
+        "中文更佳"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
       "name": "Qwen 3.5 0.8B (轻量识图)",
       "company": "unsloth",

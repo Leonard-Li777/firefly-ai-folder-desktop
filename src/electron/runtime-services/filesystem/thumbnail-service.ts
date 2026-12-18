@@ -432,13 +432,13 @@ export class ThumbnailService {
         })
         .join('')
 
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pageW}" height="${pageH}" viewBox="0 0 ${pageW} ${pageH}"><rect width="${pageW}" height="${pageH}" fill="#0f172a"/>${rects}</svg>`
       const maxSize = Math.max(64, size || 512)
+      const scale = maxSize / Math.max(pageW, pageH)
+      const outW = Math.max(1, Math.round(pageW * scale))
+      const outH = Math.max(1, Math.round(pageH * scale))
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}" viewBox="0 0 ${pageW} ${pageH}"><rect width="${pageW}" height="${pageH}" fill="#0f172a"/>${rects}</svg>`
       const sharp = await this.getSharp()
-      await sharp(Buffer.from(svg))
-        .resize(maxSize, maxSize, { fit: 'inside', withoutEnlargement: false })
-        .webp({ quality: 90 })
-        .toFile(outputPath)
+      await sharp(Buffer.from(svg)).webp({ quality: 90 }).toFile(outputPath)
       return true
     } catch (error) {
       logger.debug(
@@ -469,7 +469,13 @@ export class ThumbnailService {
       if (!page || page.widthPt <= 0 || page.heightPt <= 0) return false
 
       const escapeXml = (s: string) =>
-        s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        s
+          // eslint-disable-next-line no-control-regex
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
 
       const parts: string[] = [
         `<rect x="0" y="0" width="${page.widthPt}" height="${page.heightPt}" fill="#ffffff"/>`

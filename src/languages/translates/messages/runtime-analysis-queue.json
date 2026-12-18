@@ -167,7 +167,7 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12506-12518)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(12957-12969)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3909-3921)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(7149-7161)"
     ],

@@ -70,7 +70,9 @@ vi.mock('@/renderer/lib/external-link', () => ({
 }))
 
 vi.mock('@/renderer/lib/marketing-link', () => ({
-  getOfficialSiteOrigin: () => 'https://aifolder.iocn.cn'
+  getOfficialSiteOrigin: () => 'https://aifolder.iocn.cn',
+  buildOfficialUpdatesUrl: (version?: string | null) =>
+    `https://aifolder.iocn.cn/zh-CN/updates${version ? `#v${version}` : ''}`
 }))
 
 import { Footer } from '@/renderer/components/common/Footer'

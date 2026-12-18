@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Info, Pause, Play, RefreshCw, Settings2, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Info, Pause, Play, RefreshCw, Settings2 } from 'lucide-react'
 import type {
   AvEnhanceItem,
   ResolvedWeMMConfig,
@@ -14,7 +14,7 @@ import { cn } from '../../../lib/utils'
 import { VramArbiterMeterCard } from '../VramArbiterMeterCard'
 import { useEngineStore } from '../../../stores/engine-store'
 import { usePluginCenterStore } from '../../../stores/plugin-center-store'
-import { useWemmRuntimeStore } from '../../../stores/wemm-runtime-store'
+import { useSettingsStore } from '../../../stores/settings-store'
 import { useAvEnhanceSetup } from '../../../hooks/useAvEnhanceSetup'
 import {
   STAGE2_MODULE_ID,
@@ -35,7 +35,8 @@ import {
   AvEnhanceHardwareBlockedView,
   AvEnhanceNotInstalledView,
   AvEnhanceDownloadingView,
-  AvEnhanceVideoItemList
+  AvEnhanceVideoItemList,
+  AvEnhanceModuleDrawer
 } from './AvEnhanceSetupViews'
 
 export {
@@ -126,18 +127,11 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 }) => {
   const workspaceIdStr = String(workspace.id)
   const modules = usePluginCenterStore(s => s.modules)
-  const dirInfo = usePluginCenterStore(s => s.dirInfo)
   const loadModules = usePluginCenterStore(s => s.loadModules)
-  const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
   const subscribeProgress = usePluginCenterStore(s => s.subscribeProgress)
+  const openPluginCenter = usePluginCenterStore(s => s.openOverlay)
   const engineSnapshot = useEngineStore(s => s.snapshot)
-  const {
-    states: setupStates,
-    install: installSetupModule,
-    cancel: cancelSetupModule,
-    uninstall: uninstallSetupModule,
-    resolveErrorHint: resolveSetupErrorHint
-  } = useAvEnhanceSetup(isActive)
+  const { states: setupStates } = useAvEnhanceSetup(isActive)
 
   const [config, setConfig] = useState<ResolvedWeMMConfig | null>(null)
   const [items, setItems] = useState<AvEnhanceItem[]>([])
@@ -148,16 +142,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   const [isPausing, setIsPausing] = useState(false)
   const [busyAction, setBusyAction] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [downloadSessionActive, setDownloadSessionActive] = useState(false)
-  const [downloadPaused, setDownloadPaused] = useState(false)
-  const [setupActionBusy, setSetupActionBusy] = useState(false)
+  const autoExpandedDrawerRef = useRef(false)
   const [avMoodFilterEnabled, setAvMoodFilterEnabled] = useState(false)
   const mountedRef = useRef(true)
-  const pauseRequestedRef = useRef(false)
-  const setupActionBusyRef = useRef(false)
-  const installLoopRunningRef = useRef(false)
-  const pendingInstallPromiseRef = useRef<Promise<void> | null>(null)
-  const installRunIdRef = useRef(0)
 
   useEffect(() => {
     mountedRef.current = true
@@ -170,9 +157,13 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     if (!isActive) return
     const unsub = subscribeProgress()
     void loadModules()
-    void loadDirInfo()
     return () => unsub()
-  }, [isActive, subscribeProgress, loadModules, loadDirInfo])
+  }, [isActive, subscribeProgress, loadModules])
+
+  const handleOpenPluginCenter = useCallback(() => {
+    void useSettingsStore.getState().closeWorkspaceSettings()
+    void openPluginCenter?.({ focusSlot: 'av_enhance' })
+  }, [openPluginCenter])
 
   const loadConfigAndItems = useCallback(async () => {
     const bridge = getAvEnhanceBridge()
@@ -239,81 +230,64 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
 
   const moduleMap = useMemo(() => new Map(modules.map(m => [m.id, m])), [modules])
 
-  const requiredModulesStatus = useMemo(
-    () =>
-      requiredModuleIds.map(id => {
-        const mod = moduleMap.get(id)
-        const setup = setupStates[toSetupModuleId(id)]
-        const isSetupRunning =
-          setup?.phase === 'waking_engine' ||
-          setup?.phase === 'preflight' ||
-          setup?.phase === 'downloading_runtime' ||
-          setup?.phase === 'downloading_model' ||
-          setup?.phase === 'committing'
-        const effectiveInstallState =
-          setup?.installState === 'active' || mod?.install_state === 'active'
-            ? 'active'
-            : isSetupRunning
-              ? 'downloading'
-              : (mod?.install_state ?? setup?.installState ?? 'not_installed')
-        const estimatedBytes =
-          typeof setup?.estimatedTotalBytes === 'number' && setup.estimatedTotalBytes > 0
-            ? setup.estimatedTotalBytes
-            : getModuleManifestBytes(id, modules)
-        return {
-          id,
-          setupId: toSetupModuleId(id),
-          name: resolveModulePlainName(id),
-          description: resolveModulePlainDescription(id),
-          manifestBytes: estimatedBytes,
-          installState: effectiveInstallState,
-          setupErrorCode:
-            setup?.phase === 'error' &&
-            !((pauseRequestedRef.current || downloadPaused) && setup.errorCode === 'ERR_CANCELLED')
-              ? setup.errorCode
-              : undefined,
-          progress: isSetupRunning
-            ? {
-                percentage: setup?.progress ?? 0,
-                speed_bytes_per_sec: Math.max(0, Math.round(setup?.speedBytesPerSec ?? 0)),
-                is_resumed: false
-              }
-            : (mod?.download_progress ?? {
-                percentage: 0,
-                speed_bytes_per_sec: 0,
-                is_resumed: false
-              })
-        }
-      }),
-    [requiredModuleIds, moduleMap, modules, setupStates, downloadPaused]
+  const buildModuleStatus = useCallback(
+    (id: WeMMModuleId) => {
+      const mod = moduleMap.get(id)
+      const setup = setupStates[toSetupModuleId(id)]
+      const isSetupRunning =
+        setup?.phase === 'waking_engine' ||
+        setup?.phase === 'preflight' ||
+        setup?.phase === 'downloading_runtime' ||
+        setup?.phase === 'downloading_model' ||
+        setup?.phase === 'committing'
+      const effectiveInstallState =
+        setup?.installState === 'active' || mod?.install_state === 'active'
+          ? 'active'
+          : isSetupRunning
+            ? 'downloading'
+            : (mod?.install_state ?? setup?.installState ?? 'not_installed')
+      const estimatedBytes =
+        typeof setup?.estimatedTotalBytes === 'number' && setup.estimatedTotalBytes > 0
+          ? setup.estimatedTotalBytes
+          : getModuleManifestBytes(id, modules)
+      return {
+        id,
+        setupId: toSetupModuleId(id),
+        name: resolveModulePlainName(id),
+        description: resolveModulePlainDescription(id),
+        manifestBytes: estimatedBytes,
+        installState: effectiveInstallState,
+        setupErrorCode: setup?.phase === 'error' ? setup.errorCode : undefined,
+        progress: isSetupRunning
+          ? {
+              percentage: setup?.progress ?? 0,
+              speed_bytes_per_sec: Math.max(0, Math.round(setup?.speedBytesPerSec ?? 0)),
+              is_resumed: false
+            }
+          : (mod?.download_progress ?? {
+              percentage: 0,
+              speed_bytes_per_sec: 0,
+              is_resumed: false
+            })
+      }
+    },
+    [moduleMap, modules, setupStates]
   )
 
-  const totalRequiredBytes = useMemo(
-    () => requiredModulesStatus.reduce((sum, m) => sum + m.manifestBytes, 0),
-    [requiredModulesStatus]
+  const requiredModulesStatus = useMemo(
+    () => requiredModuleIds.map(buildModuleStatus),
+    [requiredModuleIds, buildModuleStatus]
   )
-  const requiredDiskBytes = Math.ceil(totalRequiredBytes * 1.5)
-  const freeDiskBytes: number | null =
-    typeof dirInfo?.freeBytes === 'number' && Number.isFinite(dirInfo.freeBytes)
-      ? dirInfo.freeBytes
-      : null
-  const hasInsufficientDiskSpace =
-    freeDiskBytes !== null && requiredDiskBytes > 0 && freeDiskBytes < requiredDiskBytes
+  const allModulesStatus = useMemo(
+    () => [STAGE2_MODULE_ID, STAGE3_MODULE_ID].map(buildModuleStatus),
+    [buildModuleStatus]
+  )
 
   // 严禁乐观置 active，仅由后端权威状态进入 READY
   const allRequiredActive =
     requiredModulesStatus.length > 0 &&
     requiredModulesStatus.every(m => m.installState === 'active')
-  const anyRequiredDownloading =
-    requiredModulesStatus.some(m => m.installState === 'downloading') ||
-    (downloadSessionActive && !allRequiredActive)
-
-  useEffect(() => {
-    if (allRequiredActive && downloadSessionActive) {
-      setDownloadSessionActive(false)
-      setDownloadPaused(false)
-    }
-  }, [allRequiredActive, downloadSessionActive])
+  const anyRequiredDownloading = requiredModulesStatus.some(m => m.installState === 'downloading')
 
   const isHardwareBlocked =
     isNonWindows ||
@@ -377,127 +351,17 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       }
     : null
 
-  const handleInstallAllRequired = useCallback(async () => {
-    if (
-      hasInsufficientDiskSpace ||
-      isHardwareBlocked ||
-      setupActionBusyRef.current ||
-      installLoopRunningRef.current
-    )
-      return
-    const runId = ++installRunIdRef.current
-    installLoopRunningRef.current = true
-    pauseRequestedRef.current = false
-    setDownloadSessionActive(true)
-    setDownloadPaused(false)
-    const loopPromise = (async () => {
-      try {
-        for (const mod of requiredModulesStatus) {
-          if (installRunIdRef.current !== runId) break
-          if (mod.installState !== 'active') {
-            useWemmRuntimeStore
-              .getState()
-              .consumeSlotError(mod.setupId === 'av_video' ? 'wemm_video' : 'wemm_embed')
-            const res = await installSetupModule(mod.setupId)
-            if (!mountedRef.current || installRunIdRef.current !== runId) return
-            if (!res.ok) {
-              if (res.errorCode === 'ERR_CANCELLED' && pauseRequestedRef.current) {
-                break
-              }
-              setDownloadSessionActive(false)
-              const hint = resolveSetupErrorHint(res.errorCode)
-              if (hint) toast.error(hint)
-              break
-            }
-          }
-        }
-        if (installRunIdRef.current === runId) {
-          await loadModules()
-        }
-        if (!mountedRef.current) return
-      } finally {
-        if (installRunIdRef.current === runId) {
-          installLoopRunningRef.current = false
-          pendingInstallPromiseRef.current = null
-        }
-      }
-    })()
-    pendingInstallPromiseRef.current = loopPromise
-    await loopPromise
-  }, [
-    hasInsufficientDiskSpace,
-    isHardwareBlocked,
-    requiredModulesStatus,
-    installSetupModule,
-    resolveSetupErrorHint,
-    loadModules
-  ])
-
-  const handlePauseDownload = useCallback(async () => {
-    if (setupActionBusyRef.current) return
-    setupActionBusyRef.current = true
-    setSetupActionBusy(true)
-    pauseRequestedRef.current = true
-    try {
-      for (const mod of requiredModulesStatus) {
-        await cancelSetupModule(mod.setupId)
-        if (!mountedRef.current) return
-      }
-      setDownloadPaused(true)
-      toast.info(t('已暂停组件下载，可随时继续'))
-    } finally {
-      setupActionBusyRef.current = false
-      if (mountedRef.current) setSetupActionBusy(false)
-    }
-  }, [requiredModulesStatus, cancelSetupModule])
-
-  const handleResumeDownload = useCallback(async () => {
-    if (setupActionBusyRef.current) return
-    // 若上一次中止中的下载循环尚未收尾，先短暂等待其释放单飞锁，避免点“继续”无响应
-    if (installLoopRunningRef.current && pendingInstallPromiseRef.current) {
-      setupActionBusyRef.current = true
-      setSetupActionBusy(true)
-      try {
-        await Promise.race([
-          pendingInstallPromiseRef.current.catch(() => {}),
-          new Promise<void>(resolve => setTimeout(resolve, 1500))
-        ])
-      } finally {
-        setupActionBusyRef.current = false
-        if (mountedRef.current) setSetupActionBusy(false)
-      }
-      if (!mountedRef.current) return
-      installLoopRunningRef.current = false
-      pendingInstallPromiseRef.current = null
-    }
-    setDownloadPaused(false)
-    await handleInstallAllRequired()
-  }, [handleInstallAllRequired])
-
-  const handleCancelDownload = useCallback(async () => {
-    if (setupActionBusyRef.current) return
-    setupActionBusyRef.current = true
-    setSetupActionBusy(true)
-    pauseRequestedRef.current = false
-    try {
-      for (const mod of requiredModulesStatus) {
-        await cancelSetupModule(mod.setupId)
-        if (!mountedRef.current) return
-      }
-      setDownloadSessionActive(false)
-      setDownloadPaused(false)
-      await loadModules()
-      if (!mountedRef.current) return
-      toast.info(t('已取消本次组件配置'))
-    } finally {
-      setupActionBusyRef.current = false
-      if (mountedRef.current) setSetupActionBusy(false)
-    }
-  }, [requiredModulesStatus, cancelSetupModule, loadModules])
-
   const handleStart = useCallback(async () => {
     const bridge = getAvEnhanceBridge()
     if (!bridge) return
+    const stage2Ready =
+      moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active' ||
+      setupStates.av_embed?.installState === 'active'
+    if (!stage2Ready) {
+      setDrawerOpen(true)
+      toast.warning(t('尚未安装音画联合检索组件，请先前往「插件中心」完成安装。'))
+      return
+    }
     setBusyAction(true)
     try {
       const res = await bridge.start(workspaceIdStr, {
@@ -509,12 +373,13 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
         toast.success(t('已开始影音深度增强'))
         await loadConfigAndItems()
       } else {
+        if (res.code === 'ERR_MODULE_MISSING') setDrawerOpen(true)
         toast.error(resolveAvEnhanceErrorMessage(res.message))
       }
     } finally {
       setBusyAction(false)
     }
-  }, [workspaceIdStr, directoryPrefix, maxDurationSec, loadConfigAndItems])
+  }, [workspaceIdStr, directoryPrefix, maxDurationSec, loadConfigAndItems, moduleMap, setupStates])
 
   const runBusy = useCallback(async (fn: () => Promise<void>) => {
     setBusyAction(true)
@@ -607,21 +472,6 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     [runBusy, loadConfigAndItems]
   )
 
-  const handleUninstallStage3Only = useCallback(
-    () =>
-      runBusy(async () => {
-        const res = await uninstallSetupModule('av_video')
-        if (res.ok) toast.info(t('已单独卸载原生视频理解组件，音画联合检索能力保持可用'))
-        else
-          toast.error(
-            resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
-          )
-        await loadModules()
-        await loadConfigAndItems()
-      }),
-    [runBusy, uninstallSetupModule, resolveSetupErrorHint, loadModules, loadConfigAndItems]
-  )
-
   const stage3Installed =
     moduleMap.get(STAGE3_MODULE_ID)?.install_state === 'active' ||
     setupStates.av_video?.installState === 'active'
@@ -629,46 +479,25 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     moduleMap.get(STAGE2_MODULE_ID)?.install_state === 'active' ||
     setupStates.av_embed?.installState === 'active'
 
-  const handleUninstallAll = useCallback(
-    () =>
-      runBusy(async () => {
-        if (stage3Installed) {
-          const res = await uninstallSetupModule('av_video')
-          if (!res.ok) {
-            toast.error(
-              resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
-            )
-            await loadModules()
-            await loadConfigAndItems()
-            return
-          }
-        }
-        if (stage2Installed) {
-          const res = await uninstallSetupModule('av_embed')
-          if (!res.ok) {
-            toast.error(
-              resolveSetupErrorHint(res.errorCode) || t('影音深度增强操作未能完成，请稍后重试。')
-            )
-            await loadModules()
-            await loadConfigAndItems()
-            return
-          }
-        }
-        setDrawerOpen(false)
-        toast.info(t('已彻底卸载影音深度增强组件，相关空间将在安全清理后释放'))
-        await loadModules()
-        await loadConfigAndItems()
-      }),
-    [
-      runBusy,
-      stage3Installed,
-      stage2Installed,
-      uninstallSetupModule,
-      resolveSetupErrorHint,
-      loadModules,
-      loadConfigAndItems
-    ]
-  )
+  const isSetupPhaseRunning = (phase?: string) =>
+    phase === 'waking_engine' ||
+    phase === 'preflight' ||
+    phase === 'downloading_runtime' ||
+    phase === 'downloading_model' ||
+    phase === 'committing'
+  const stage2Downloading = isSetupPhaseRunning(setupStates.av_embed?.phase)
+  const stage3Downloading = isSetupPhaseRunning(setupStates.av_video?.phase)
+
+  useEffect(() => {
+    if (
+      guideState === 'READY' &&
+      (!stage2Installed || !stage3Installed) &&
+      !autoExpandedDrawerRef.current
+    ) {
+      autoExpandedDrawerRef.current = true
+      setDrawerOpen(true)
+    }
+  }, [guideState, stage2Installed, stage3Installed])
 
   if (guideState === 'HARDWARE_BLOCKED') {
     return (
@@ -685,16 +514,9 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
     return (
       <AvEnhanceNotInstalledView
         config={config}
-        requiredModulesStatus={requiredModulesStatus}
-        totalRequiredBytes={totalRequiredBytes}
-        requiredDiskBytes={requiredDiskBytes}
-        freeDiskBytes={freeDiskBytes}
-        hasInsufficientDiskSpace={hasInsufficientDiskSpace}
-        loadingConfig={loadingConfig}
-        setupActionBusy={setupActionBusy}
+        allModulesStatus={allModulesStatus}
         avHardwareSummary={avHardwareSummary}
-        resolveSetupErrorHint={resolveSetupErrorHint}
-        onInstallAllRequired={() => void handleInstallAllRequired()}
+        onOpenPluginCenter={handleOpenPluginCenter}
       />
     )
   }
@@ -702,12 +524,8 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
   if (guideState === 'DOWNLOADING') {
     return (
       <AvEnhanceDownloadingView
-        downloadPaused={downloadPaused}
-        setupActionBusy={setupActionBusy}
-        requiredModulesStatus={requiredModulesStatus}
-        onResume={() => void handleResumeDownload()}
-        onPause={() => void handlePauseDownload()}
-        onCancel={() => void handleCancelDownload()}
+        allModulesStatus={allModulesStatus}
+        onOpenPluginCenter={handleOpenPluginCenter}
       />
     )
   }
@@ -838,66 +656,30 @@ export const AvEnhancePanel: React.FC<AvEnhancePanelProps> = ({
       )}
 
       {drawerOpen && (
-        <div
-          data-testid="av-enhance-module-drawer"
-          className="shrink-0 rounded-xl border border-border bg-card p-4 shadow-sm space-y-3"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-foreground">{t('影音深度增强组件管理')}</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-6 w-6 p-0"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
-              <span>{t('音画联合检索组件')}</span>
-              <span className="text-muted-foreground">
-                {stage2Installed ? t('已安装') : t('未安装')}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
-              <span>{t('原生视频理解组件')}</span>
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">
-                  {stage3Installed ? t('已安装') : t('未安装')}
-                </span>
-                {stage3Installed && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    data-testid="av-enhance-uninstall-stage3-btn"
-                    className="h-6 text-[11px] px-2"
-                    disabled={busyAction}
-                    onClick={() => void handleUninstallStage3Only()}
-                  >
-                    {t('单独卸载视频理解组件')}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              size="sm"
-              variant="destructive"
-              data-testid="av-enhance-uninstall-all-btn"
-              className="h-7 text-xs"
-              disabled={busyAction}
-              onClick={() => void handleUninstallAll()}
-            >
-              <Trash2 className="h-3.5 w-3.5 mr-1" />
-              {t('彻底卸载全部增强组件')}
-            </Button>
-          </div>
-        </div>
+        <AvEnhanceModuleDrawer
+          stage2Installed={stage2Installed}
+          stage3Installed={stage3Installed}
+          stage2Downloading={stage2Downloading}
+          stage3Downloading={stage3Downloading}
+          stage2ProgressPct={Math.max(
+            0,
+            Math.min(100, Math.round(setupStates.av_embed?.progress ?? 0))
+          )}
+          stage3ProgressPct={Math.max(
+            0,
+            Math.min(100, Math.round(setupStates.av_video?.progress ?? 0))
+          )}
+          stage2SpeedBytesPerSec={Math.max(
+            0,
+            Math.round(setupStates.av_embed?.speedBytesPerSec ?? 0)
+          )}
+          stage3SpeedBytesPerSec={Math.max(
+            0,
+            Math.round(setupStates.av_video?.speedBytesPerSec ?? 0)
+          )}
+          onClose={() => setDrawerOpen(false)}
+          onOpenPluginCenter={handleOpenPluginCenter}
+        />
       )}
 
       {!tierReady ? (

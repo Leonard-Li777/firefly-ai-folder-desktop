@@ -35,11 +35,22 @@ export async function saveDataUrlThumbnail(
 
   try {
     const res = await saveFn(filePath, dataUrl)
-    return Boolean(res?.success)
+    if (!res?.success) {
+      capturedPaths.delete(key)
+      return false
+    }
+    return true
   } catch {
     capturedPaths.delete(key)
     return false
   }
+}
+
+function shouldSkipCapture(filePath: string): boolean {
+  const saveFn = (window as any)?.electronAPI?.preview?.saveRendererThumbnail
+  if (typeof saveFn !== 'function') return true
+  const key = normalizeKey(filePath)
+  return !isThumbnailSnapshotMode() && capturedPaths.has(key)
 }
 
 export async function captureCanvasThumbnail(
@@ -47,6 +58,7 @@ export async function captureCanvasThumbnail(
   canvas: HTMLCanvasElement | null
 ): Promise<boolean> {
   if (!filePath || !canvas || canvas.width === 0 || canvas.height === 0) return false
+  if (shouldSkipCapture(filePath)) return false
   try {
     const dataUrl = canvas.toDataURL('image/png')
     return await saveDataUrlThumbnail(filePath, dataUrl)
@@ -61,8 +73,12 @@ export async function captureSvgThumbnail(
   bgColor = '#0f172a'
 ): Promise<boolean> {
   if (!filePath || !svgEl) return false
+  if (shouldSkipCapture(filePath)) return false
   try {
-    const serialized = new XMLSerializer().serializeToString(svgEl)
+    let serialized = new XMLSerializer().serializeToString(svgEl)
+    if (!serialized.includes('xmlns="http://www.w3.org/2000/svg"')) {
+      serialized = serialized.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
+    }
     const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     try {

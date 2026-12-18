@@ -188,4 +188,302 @@ describe('FooterPluginInstallStatus (#4 后台选配插件安装状态轻量指�
     unsub2()
     expect(rawUnsub).toHaveBeenCalledTimes(1)
   })
+
+  it('影音深度增强（AvEnhance）下载进度实时同步到 Footer，且 loadModules 刷新不会回退为 0%', async () => {
+    let setupListener: ((next: any) => void) | null = null
+    const rawAvUnsub = vi.fn()
+    let daoInstallState: 'downloading' | 'active' | 'not_installed' = 'downloading'
+    const listMock = vi.fn().mockImplementation(async () => [
+      {
+        id: 'wemm-stage2-omni-0.9b',
+        name: '影音深度检索模型',
+        install_state: daoInstallState,
+        download_progress:
+          daoInstallState === 'downloading'
+            ? { percentage: 0, speed_bytes_per_sec: 0, is_resumed: false }
+            : undefined
+      }
+    ])
+
+    Object.assign(window, {
+      electronAPI: {
+        modularResource: {
+          list: listMock,
+          onProgress: vi.fn(() => vi.fn())
+        },
+        avEnhance: {
+          getSetupState: vi.fn().mockResolvedValue({ ok: true, states: {} }),
+          onSetupStateChanged: vi.fn((cb: any) => {
+            setupListener = cb
+            return rawAvUnsub
+          })
+        }
+      }
+    })
+
+    usePluginCenterStore.setState({
+      modules: [
+        makeModule({
+          id: 'wemm-stage2-omni-0.9b',
+          name: '影音深度检索模型',
+          install_state: 'downloading',
+          download_progress: undefined
+        })
+      ]
+    })
+
+    const { unmount } = render(<FooterPluginInstallStatus />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 0%'
+    )
+
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'downloading_model',
+        progress: 64,
+        speedBytesPerSec: 11219763,
+        installState: 'downloading',
+        updatedAtMs: Date.now()
+      })
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 64%'
+    )
+
+    // 模拟打开插件中心触发 loadModules()，即使 DAO 返回 0% 也必须保留 64%
+    await act(async () => {
+      await usePluginCenterStore.getState().loadModules()
+    })
+    expect(listMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 64%'
+    )
+
+    // 下载完成后过渡到「插件已安装就绪」
+    daoInstallState = 'active'
+    await act(async () => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'completed',
+        progress: 100,
+        speedBytesPerSec: 0,
+        installState: 'active',
+        updatedAtMs: Date.now() + 100
+      })
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('footer-plugin-install-done').textContent).toContain('插件已安装就绪')
+
+    // 后续卸载后 loadModules() 不得被已完成的旧缓存覆盖回 active
+    daoInstallState = 'not_installed'
+    await act(async () => {
+      await usePluginCenterStore.getState().loadModules()
+    })
+    expect(
+      usePluginCenterStore.getState().modules.find(m => m.id === 'wemm-stage2-omni-0.9b')
+        ?.install_state
+    ).toBe('not_installed')
+
+    unmount()
+    expect(rawAvUnsub).toHaveBeenCalledTimes(1)
+  })
+
+  it('挂载时通过 avEnhance.getSetupState 补全正在进行的影音插件下载百分比', async () => {
+    Object.assign(window, {
+      electronAPI: {
+        avEnhance: {
+          getSetupState: vi.fn().mockResolvedValue({
+            ok: true,
+            states: {
+              av_video: {
+                moduleId: 'av_video',
+                phase: 'downloading_model',
+                progress: 37,
+                speedBytesPerSec: 5242880,
+                installState: 'downloading',
+                updatedAtMs: 1000
+              }
+            }
+          }),
+          onSetupStateChanged: vi.fn(() => vi.fn())
+        }
+      }
+    })
+
+    usePluginCenterStore.setState({
+      modules: [
+        makeModule({
+          id: 'wemm-stage3-video-2b',
+          name: '视频理解深度增强',
+          install_state: 'not_installed',
+          download_progress: undefined
+        })
+      ]
+    })
+
+    render(<FooterPluginInstallStatus />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 37%'
+    )
+  })
+
+  it('中途取消下载不误弹「插件已安装就绪」，NaN 进度安全钳制为 0%，且 scope=installed 下仍可展示影音进度', async () => {
+    let setupListener: ((next: any) => void) | null = null
+    Object.assign(window, {
+      electronAPI: {
+        avEnhance: {
+          getSetupState: vi.fn().mockResolvedValue({ ok: true, states: {} }),
+          onSetupStateChanged: vi.fn((cb: any) => {
+            setupListener = cb
+            return vi.fn()
+          })
+        }
+      }
+    })
+
+    // 模拟 scope === 'installed' 时 modules 中尚未包含 wemm-stage2-omni-0.9b
+    usePluginCenterStore.setState({
+      scope: 'installed',
+      modules: [makeModule({ id: 'plugin_regular', install_state: 'active', is_active: true })]
+    })
+
+    render(<FooterPluginInstallStatus />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    // NaN / Infinity 进度安全钳制为 0%
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'downloading_model',
+        progress: Number.NaN,
+        speedBytesPerSec: Number.POSITIVE_INFINITY,
+        installState: 'downloading',
+        updatedAtMs: 100
+      })
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 0%'
+    )
+    const mod = usePluginCenterStore.getState().modules.find(m => m.id === 'wemm-stage2-omni-0.9b')
+    expect(mod?.download_progress?.percentage).toBe(0)
+    expect(mod?.download_progress?.speed_bytes_per_sec).toBe(0)
+
+    // 正常推进到 52%
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'downloading_model',
+        progress: 52,
+        speedBytesPerSec: 1024,
+        installState: 'downloading',
+        updatedAtMs: 200
+      })
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装插件 52%'
+    )
+
+    // 中途取消 -> idle + not_installed，不得弹出「插件已安装就绪」
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'idle',
+        progress: 0,
+        speedBytesPerSec: 0,
+        installState: 'not_installed',
+        updatedAtMs: 300
+      })
+    })
+    expect(screen.queryByTestId('footer-plugin-install-status')).toBeNull()
+    expect(screen.queryByTestId('footer-plugin-install-done')).toBeNull()
+  })
+
+  it('5 秒就绪提示期间若出现新错误并被收起，就绪提示不会复活常驻；混合插件并发进度正确取均值', async () => {
+    vi.useFakeTimers()
+    let setupListener: ((next: any) => void) | null = null
+    Object.assign(window, {
+      electronAPI: {
+        avEnhance: {
+          getSetupState: vi.fn().mockResolvedValue({ ok: true, states: {} }),
+          onSetupStateChanged: vi.fn((cb: any) => {
+            setupListener = cb
+            return vi.fn()
+          })
+        }
+      }
+    })
+
+    usePluginCenterStore.setState({
+      modules: [
+        makeModule({
+          id: 'plugin_asr',
+          name: '语音识别',
+          install_state: 'downloading',
+          download_progress: { percentage: 20, speed_bytes_per_sec: 0, is_resumed: false }
+        }),
+        makeModule({
+          id: 'wemm-stage2-omni-0.9b',
+          name: '影音深度检索模型',
+          install_state: 'not_installed',
+          download_progress: undefined
+        })
+      ]
+    })
+
+    render(<FooterPluginInstallStatus />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'downloading_model',
+        progress: 80,
+        speedBytesPerSec: 2048,
+        installState: 'downloading',
+        updatedAtMs: 100
+      })
+    })
+    expect(screen.getByTestId('footer-plugin-install-status').textContent).toContain(
+      '正在安装 2 个插件 50%'
+    )
+
+    // 全部完成 -> 显示就绪提示
+    act(() => {
+      usePluginCenterStore.setState({
+        modules: [
+          makeModule({ id: 'plugin_asr', install_state: 'active', is_active: true }),
+          makeModule({ id: 'wemm-stage2-omni-0.9b', install_state: 'active', is_active: true })
+        ]
+      })
+    })
+    expect(screen.getByTestId('footer-plugin-install-done')).toBeDefined()
+
+    // 5 秒内出现错误 -> 就绪提示应立即清除，收起错误胶囊后不得复活
+    act(() => {
+      setupListener?.({
+        moduleId: 'av_embed',
+        phase: 'error',
+        errorCode: 'ERR_NETWORK',
+        installState: 'error',
+        updatedAtMs: 200
+      })
+    })
+    expect(screen.queryByTestId('footer-plugin-install-done')).toBeNull()
+    expect(screen.getByTestId('footer-plugin-install-error')).toBeDefined()
+
+    fireEvent.click(screen.getByTestId('footer-plugin-install-error-dismiss'))
+    expect(screen.queryByTestId('footer-plugin-install-error')).toBeNull()
+    expect(screen.queryByTestId('footer-plugin-install-done')).toBeNull()
+  })
 })

@@ -88,6 +88,14 @@ export function useScrollRestoration({
               list.scrollTo({ scrollLeft: 0, scrollTop: safeTop })
               return
             }
+            if (list.element && typeof list.element.scrollTop === 'number') {
+              list.element.scrollTop = safeTop
+              return
+            }
+            if (safeTop === 0 && typeof list.scrollToCell === 'function') {
+              list.scrollToCell({ columnIndex: 0, rowIndex: 0 })
+              return
+            }
             if (safeTop === 0 && typeof list.scrollToItem === 'function') {
               list.scrollToItem({ columnIndex: 0, rowIndex: 0 })
               return
@@ -95,6 +103,14 @@ export function useScrollRestoration({
           } else {
             if (typeof list.scrollTo === 'function') {
               list.scrollTo(safeTop)
+              return
+            }
+            if (list.element && typeof list.element.scrollTop === 'number') {
+              list.element.scrollTop = safeTop
+              return
+            }
+            if (safeTop === 0 && typeof list.scrollToRow === 'function') {
+              list.scrollToRow({ index: 0, align: 'start' })
               return
             }
             if (safeTop === 0 && typeof list.scrollToItem === 'function') {
@@ -135,17 +151,29 @@ export function useScrollRestoration({
 
       try {
         const list = listRef.current
-        if (list && typeof list.scrollToItem === 'function') {
+        if (list) {
           if (mode === 'grid') {
             const safeCols = Math.max(1, cols)
-            list.scrollToItem({
-              columnIndex: idx % safeCols,
-              rowIndex: Math.floor(idx / safeCols)
-            })
-            return true
+            const columnIndex = idx % safeCols
+            const rowIndex = Math.floor(idx / safeCols)
+            if (typeof list.scrollToCell === 'function') {
+              list.scrollToCell({ columnIndex, rowIndex, columnAlign: 'smart', rowAlign: 'smart' })
+              return true
+            }
+            if (typeof list.scrollToItem === 'function') {
+              list.scrollToItem({ columnIndex, rowIndex })
+              return true
+            }
+          } else {
+            if (typeof list.scrollToRow === 'function') {
+              list.scrollToRow({ index: idx, align: 'smart' })
+              return true
+            }
+            if (typeof list.scrollToItem === 'function') {
+              list.scrollToItem(idx)
+              return true
+            }
           }
-          list.scrollToItem(idx)
-          return true
         }
       } catch (error) {
         logger.warn(LogCategory.RENDERER, '[useScrollRestoration] 定位焦点项失败:', error)

@@ -32,6 +32,7 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import {
   usePluginCenterStore,
   formatPluginErrorMessage,
+  resolveAvEnhanceSetupId,
   type PluginModuleItem
 } from '../../stores/plugin-center-store'
 import { useAuthGateRuntime } from '../../lib/region-startup-gate'
@@ -46,20 +47,6 @@ import { TTSSettings } from '../settings/tts-settings'
 import { M5TTSSettings } from '../settings/m5-tts-settings'
 import { toast } from '../common/Toast'
 import { useAvEnhanceSetup } from '../../hooks/useAvEnhanceSetup'
-
-function resolveAvEnhanceSetupId(moduleId: string): 'av_embed' | 'av_video' | null {
-  if (moduleId === 'wemm-stage2-omni-0.9b') return 'av_embed'
-  if (moduleId === 'wemm-stage3-video-2b') return 'av_video'
-  return null
-}
-
-const AV_ENHANCE_ACTIVE_SETUP_PHASES = new Set([
-  'waking_engine',
-  'preflight',
-  'downloading_runtime',
-  'downloading_model',
-  'committing'
-])
 
 export interface PluginCenterOverlayProps {
   className?: string
@@ -245,62 +232,8 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
   const pickAndImportLocalPlugin = usePluginCenterStore(s => s.pickAndImportLocalPlugin)
   const dirPhase = usePluginCenterStore(s => s.dirPhase)
   const loadDirInfo = usePluginCenterStore(s => s.loadDirInfo)
-  const avEnhanceSetup = useAvEnhanceSetup(isOverlayOpen)
-
-  // 将主进程 AvEnhanceSetupService 的实时安装进度/终态叠加到对应影音深度增强卡片
-  const displayModules = useMemo(() => {
-    return modules.map(m => {
-      const setupId = resolveAvEnhanceSetupId(m.id)
-      if (!setupId) return m
-      const live = avEnhanceSetup.states[setupId]
-      if (!live) return m
-      if (AV_ENHANCE_ACTIVE_SETUP_PHASES.has(live.phase)) {
-        return {
-          ...m,
-          install_state: 'downloading' as const,
-          error_message: null,
-          download_progress: {
-            percentage: Math.max(0, Math.min(100, Math.round(live.progress ?? 0))),
-            speed_bytes_per_sec: Math.max(0, Math.round(live.speedBytesPerSec ?? 0)),
-            is_resumed: false
-          }
-        }
-      }
-      if (live.hasPendingDelete) {
-        return {
-          ...m,
-          install_state: 'not_installed' as const,
-          can_install: false,
-          error_message: t('旧版文件清理等待重启应用，重启后可重新安装'),
-          download_progress: undefined
-        }
-      }
-      if (live.phase === 'completed' || live.installState === 'active') {
-        return {
-          ...m,
-          install_state:
-            m.install_state === 'installed_inactive'
-              ? ('installed_inactive' as const)
-              : ('active' as const),
-          error_message: null,
-          download_progress: undefined
-        }
-      }
-      if (live.phase === 'error' || live.installState === 'error') {
-        return {
-          ...m,
-          install_state: 'error' as const,
-          error_message: avEnhanceSetup.resolveErrorHint(live.errorCode),
-          download_progress: undefined
-        }
-      }
-      return {
-        ...m,
-        install_state: live.installState ?? m.install_state,
-        download_progress: undefined
-      }
-    })
-  }, [modules, avEnhanceSetup.states, avEnhanceSetup.resolveErrorHint, t])
+  // 实时安装进度已由 plugin-center-store.subscribeProgress() 统一单点订阅并投影，此处仅复用操作方法与错误文案映射，避免重复注册 IPC 监听
+  const avEnhanceSetup = useAvEnhanceSetup(false)
 
   // 订阅后端实时下载进度与环境可见性变更，支持双挂载安全清理
   useEffect(() => {
@@ -421,7 +354,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
 
   // 过滤后的插件列表（兼顾源码原名、多语言展示名与插件 ID）
   const filteredModules = useMemo(() => {
-    return displayModules.filter(m => {
+    return modules.filter(m => {
       // 范围筛选：若为已安装视图，排除未安装模块
       if (scope === 'installed' && m.install_state === 'not_installed') {
         return false
@@ -449,7 +382,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       }
       return true
     })
-  }, [displayModules, scope, isDeveloperMode, selectedCategory, searchKeyword, t])
+  }, [modules, scope, isDeveloperMode, selectedCategory, searchKeyword, t])
 
   // 槽位聚类分组 (Slot Grouping)
   const slotGroups = useMemo(() => {

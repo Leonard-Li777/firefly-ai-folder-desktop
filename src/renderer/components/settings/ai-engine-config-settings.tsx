@@ -1146,7 +1146,7 @@ export const AIEngineConfigSettings: React.FC = () => {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-sm font-semibold text-foreground">
-                                  {t('更自然且完整的智能文件名和描述')}
+                                  {t('更自然且完整的智能文件名和文本、图片描述')}
                                 </span>
                                 <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-medium">
                                   {t('核心提升')}
@@ -1182,7 +1182,7 @@ export const AIEngineConfigSettings: React.FC = () => {
                           <div className="flex items-start gap-2 rounded-lg bg-muted/30 border border-border/50 px-3 py-2">
                             <FolderTree className="h-3.5 w-3.5 text-primary/80 shrink-0 mt-0.5" />
                             <span className="text-xs text-foreground/90 leading-snug">
-                              {t('由文件推导目录树，生成多套文件整理方案供自由选择')}
+                              {t('由文件推导目录树，生成多套文件整理方案')}
                             </span>
                           </div>
                         </div>

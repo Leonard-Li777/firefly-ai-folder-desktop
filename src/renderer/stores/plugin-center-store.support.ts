@@ -494,6 +494,8 @@ export interface IModularResourceBridge {
   onCrash?: (callback: (event: any) => void) => () => void
 }
 
+export type PluginCenterFocusSlot = import('@firefly/types').ExternalApiPluginSlot | 'av_enhance'
+
 export interface PluginCenterState {
   isOverlayOpen: boolean
   configuringModuleId: string | null
@@ -507,13 +509,11 @@ export interface PluginCenterState {
   isExportingBundle: boolean
   isImportingBundle: boolean
   isTogglingSlot: boolean
-  focusSlot: import('@firefly/types').ExternalApiPluginSlot | null
+  focusSlot: PluginCenterFocusSlot | null
 
   // 弹层开关动作
   setOverlayOpen: (open: boolean) => void | Promise<void>
-  openOverlay: (options?: {
-    focusSlot?: import('@firefly/types').ExternalApiPluginSlot
-  }) => void | Promise<void>
+  openOverlay: (options?: { focusSlot?: PluginCenterFocusSlot }) => void | Promise<void>
   clearFocusSlot: () => void
   closeOverlay: () => void
   toggleOverlay: () => void | Promise<void>
@@ -979,11 +979,11 @@ export function getInitialPlugins(): PluginModuleItem[] {
       total_bytes: 5_322_645_088,
       install_state: 'not_installed',
       description: t(
-        '【自动拆解长视频重点与精彩章节】深度理解完整视频剧情与关键场景，生成精细分段摘要与精准标签。需要高配独立显卡。'
+        '【自动拆解长视频重点与精彩章节】深度理解完整视频剧情与关键场景，生成精细分段摘要与精准标签。需 8GB 及以上独立显卡（推荐 12GB+）。'
       ),
       hardware_requirement: {
         level: 'high',
-        text: t('高配独立显卡（12GB 及以上显存）')
+        text: t('独立显卡（8GB 及以上显存，推荐 12GB+）')
       },
       icon: 'Layers',
       contributes: {

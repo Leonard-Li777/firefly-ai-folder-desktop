@@ -4,6 +4,43 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "LiquidAI/LFM3-VL-2B-GGUF:Q4_K_M",
+      "name": "LFM3-VL-2B (التعرف الخفيف على الصور)",
+      "company": "LiquidAI",
+      "parameterSize": "2B",
+      "intelligenceLevel": 2,
+      "modelSize": "1.02GB",
+      "mmproj": "Q8_0",
+      "mmprojSize": "194MB",
+      "totalSize": "1.21GB",
+      "recommended": true,
+      "description": "طراز LFM3-VL-2B خفيف الوزن ومتعدد الوسائط (إجمالي 1.21 جيجابايت)، يدعم فهم النصوص والصور والفيديو والتفكير والاستدلال خطوة بخطوة، كما أنه جيد في التعرف الضوئي على الحروف للمستندات، والتعرف على المخططات والواجهة، وسياق 128 كيلو بايت.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": true,
+      "contextLength": 131072,
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
+      "performance": {
+        "speed": "very_fast",
+        "quality": "high"
+      },
+      "tags": [
+        "خفيفة الوزن",
+        "الوسائط المتعددة",
+        "التعرف على الصور",
+        "OCR",
+        "بحث",
+        "الصينية أفضل"
+      ],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "unsloth/Qwen3.5-0.8B-GGUF:Q4_K_XL",
       "name": "Qwen 3.5 0.8B (التعرف الخفيف على الصور)",
       "company": "unsloth",

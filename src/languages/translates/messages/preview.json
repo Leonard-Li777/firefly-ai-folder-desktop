@@ -11,7 +11,7 @@
     "ko-KR": "미리보기",
     "$files": [
       "src/renderer/components/preview/PreviewWindow.tsx(708-714)",
-      "src/renderer/components/preview/StandalonePreview.tsx(2842-2848)"
+      "src/renderer/components/preview/StandalonePreview.tsx(2651-2657)"
     ],
     "$id": 10530,
     "$reviewed": {
@@ -183,7 +183,7 @@
     "de-DE": "Original",
     "fr-FR": "Original",
     "ko-KR": "원문",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(2384-2390)"],
+    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(2193-2199)"],
     "$id": 10529,
     "$reviewed": {
       "ar-EG": "503e56ad",
@@ -207,8 +207,8 @@
     "fr-FR": "Ouvrir avec l'application par défaut",
     "ko-KR": "기본 앱으로 열기",
     "$files": [
-      "src/renderer/components/preview/StandalonePreview.tsx(3135-3145)",
-      "src/renderer/components/preview/StandalonePreview.tsx(3289-3299)"
+      "src/renderer/components/preview/StandalonePreview.tsx(2944-2954)",
+      "src/renderer/components/preview/StandalonePreview.tsx(3098-3108)"
     ],
     "$id": 10531,
     "$reviewed": {
@@ -233,7 +233,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(3525-3531)"],
+    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(3334-3340)"],
     "$id": 10532,
     "$reviewed": {
       "ar-EG": "5bf826c5",
@@ -245,78 +245,6 @@
       "ko-KR": "94b7dba1",
       "pt-PT": "7b2006fd",
       "ru-RU": "4ae50d30"
-    }
-  },
-  "无法读取文件内容": {
-    "en-US": "Unable to read file contents",
-    "es-ES": "No se puede leer el contenido del archivo",
-    "ar-EG": "غير قادر على قراءة محتويات الملف",
-    "pt-PT": "Não é possível ler o conteúdo do arquivo",
-    "ru-RU": "Невозможно прочитать содержимое файла",
-    "ja-JP": "ファイルの内容を読み取れません",
-    "de-DE": "Dateiinhalt kann nicht gelesen werden",
-    "fr-FR": "Impossible de lire le contenu du fichier",
-    "ko-KR": "파일 내용을 읽을 수 없습니다.",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(4702-4714)"],
-    "$id": 10533,
-    "$reviewed": {
-      "ar-EG": "e6cfce1a",
-      "de-DE": "05b2a633",
-      "en-US": "905ce356",
-      "es-ES": "bb489611",
-      "fr-FR": "1e0a9765",
-      "ja-JP": "007baeda",
-      "ko-KR": "b621d5c4",
-      "pt-PT": "bc9a65cb",
-      "ru-RU": "5fc715e5"
-    }
-  },
-  "当前文件类型暂不支持预览": {
-    "en-US": "The current file type does not support preview yet",
-    "es-ES": "El tipo de archivo actual aún no admite la vista previa",
-    "ar-EG": "نوع الملف الحالي لا يدعم المعاينة حتى الآن",
-    "pt-PT": "O tipo de arquivo atual ainda não suporta visualização",
-    "ru-RU": "Текущий тип файла пока не поддерживает предварительный просмотр.",
-    "ja-JP": "現在のファイル タイプはプレビューをまだサポートしていません",
-    "de-DE": "Der aktuelle Dateityp unterstützt noch keine Vorschau",
-    "fr-FR": "Le type de fichier actuel ne prend pas encore en charge l'aperçu",
-    "ko-KR": "현재 파일 형식은 아직 미리보기를 지원하지 않습니다.",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(5502-5518)"],
-    "$id": 10534,
-    "$reviewed": {
-      "ar-EG": "18377e16",
-      "de-DE": "bb3f9837",
-      "en-US": "82b620ab",
-      "es-ES": "05be79aa",
-      "fr-FR": "0488399b",
-      "ja-JP": "02ee16cd",
-      "ko-KR": "a40d60f1",
-      "pt-PT": "6d46193e",
-      "ru-RU": "cbaed04b"
-    }
-  },
-  "文件扩展名": {
-    "en-US": "File extension",
-    "es-ES": "Extensión de archivo",
-    "ar-EG": "امتداد الملف",
-    "pt-PT": "Extensão de arquivo",
-    "ru-RU": "расширение файла",
-    "ja-JP": "ファイル拡張子",
-    "de-DE": "Dateierweiterung",
-    "fr-FR": "Extension de fichier",
-    "ko-KR": "파일 확장자",
-    "$files": ["src/renderer/components/preview/StandalonePreview.tsx(5619-5628)"],
-    "$id": 10535,
-    "$reviewed": {
-      "ar-EG": "d1883376",
-      "de-DE": "b0d7d258",
-      "en-US": "3f77fbf0",
-      "es-ES": "3330eb7b",
-      "fr-FR": "8b5b4bb4",
-      "ja-JP": "73b93b1a",
-      "ko-KR": "f71430e2",
-      "pt-PT": "61a8f518",
-      "ru-RU": "e870a035"
     }
   }
 }

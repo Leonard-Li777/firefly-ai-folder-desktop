@@ -269,6 +269,56 @@ export const useFileListSelection = ({
     [containerSize.width, containerRef, masonryLayoutRef]
   )
 
+  /**
+   * 判断点击坐标是否落在某个可滚动容器的原生垂直/水平滚动条条带上。
+   * 若命中滚动条，handleMouseDown 必须立即放行（不得 preventDefault 或进入框选拖拽），
+   * 防止点击/拖动滚动条定位时被误判为框选、挂起 is-drag-selecting 或篡改多选状态。
+   */
+  function isClickOnNativeScrollbar(
+    target: HTMLElement | null,
+    clientX: number,
+    clientY: number,
+    boundary: HTMLElement | null
+  ): boolean {
+    let el: HTMLElement | null = target
+    while (el) {
+      const hasVerticalScrollbar =
+        el.scrollHeight > el.clientHeight && el.offsetWidth > el.clientWidth
+      const hasHorizontalScrollbar =
+        el.scrollWidth > el.clientWidth && el.offsetHeight > el.clientHeight
+
+      if (hasVerticalScrollbar || hasHorizontalScrollbar) {
+        const rect = el.getBoundingClientRect()
+        if (hasVerticalScrollbar) {
+          const isRtl =
+            typeof window !== 'undefined' &&
+            typeof window.getComputedStyle === 'function' &&
+            window.getComputedStyle(el).direction === 'rtl'
+          if (isRtl) {
+            const scrollbarWidth = el.offsetWidth - el.clientWidth
+            if (clientX >= rect.left && clientX <= rect.left + el.clientLeft + scrollbarWidth) {
+              return true
+            }
+          } else if (
+            clientX >= rect.left + el.clientLeft + el.clientWidth &&
+            clientX <= rect.right
+          ) {
+            return true
+          }
+        }
+        if (hasHorizontalScrollbar) {
+          if (clientY >= rect.top + el.clientTop + el.clientHeight && clientY <= rect.bottom) {
+            return true
+          }
+        }
+      }
+
+      if (el === boundary) break
+      el = el.parentElement
+    }
+    return false
+  }
+
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (e.button !== 0) return
@@ -280,6 +330,11 @@ export const useFileListSelection = ({
         target.closest('.checkbox-cell') ||
         target.closest('[data-drag-handle="file"]')
       ) {
+        return
+      }
+
+      // 原生滚动条点击/拖动直接交还浏览器，禁止 preventDefault 与启动框选
+      if (isClickOnNativeScrollbar(target, e.clientX, e.clientY, containerRef.current)) {
         return
       }
 
@@ -630,11 +685,20 @@ export const useFileListSelection = ({
           )
           const rowIndex = Math.floor(index / columnCount)
           const columnIndex = index % columnCount
-          if (typeof listRef.current.scrollToItem === 'function') {
+          if (typeof listRef.current.scrollToCell === 'function') {
+            listRef.current.scrollToCell({
+              columnIndex,
+              rowIndex,
+              columnAlign: 'auto',
+              rowAlign: 'auto'
+            })
+          } else if (typeof listRef.current.scrollToItem === 'function') {
             listRef.current.scrollToItem({ columnIndex, rowIndex })
           }
         } else {
-          if (typeof listRef.current.scrollToItem === 'function') {
+          if (typeof listRef.current.scrollToRow === 'function') {
+            listRef.current.scrollToRow({ index, align: 'auto' })
+          } else if (typeof listRef.current.scrollToItem === 'function') {
             listRef.current.scrollToItem(index)
           }
         }

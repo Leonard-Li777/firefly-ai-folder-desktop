@@ -14,15 +14,123 @@ import {
   DownloadProgress,
   EnvironmentVisibilityEnvelope,
   PluginCenterState,
+  PluginModuleItem,
   getInitialPlugins,
   getModularResourceBridge,
   normalizeRemoteModuleItem,
   syncDevModeFromBridge
 } from './plugin-center-store.support'
+import { resolveSetupErrorPlainHint } from '../components/settings/workspace/av-enhance-panel-helpers'
 
 // 全局进度订阅引用计数，避免 Footer 与 PluginCenterOverlay 同时挂载时重复注册 IPC 监听
 let progressSubRefCount = 0
 let progressUnsubscribe: (() => void) | null = null
+let avEnhanceUnsubscribe: (() => void) | null = null
+let avEnhanceSubGeneration = 0
+let loadModulesSeq = 0
+
+export type AvEnhanceSetupId = 'av_embed' | 'av_video'
+
+export interface AvEnhanceLiveSnapshot {
+  moduleId: AvEnhanceSetupId
+  phase?: string
+  progress?: number
+  speedBytesPerSec?: number
+  installState?: PluginModuleItem['install_state']
+  errorCode?: string | null
+  hasPendingDelete?: boolean
+  updatedAtMs?: number
+}
+
+const AV_ENHANCE_SETUP_TO_DAO_ID: Record<AvEnhanceSetupId, string> = {
+  av_embed: 'wemm-stage2-omni-0.9b',
+  av_video: 'wemm-stage3-video-2b'
+}
+
+const AV_ENHANCE_DAO_TO_SETUP_ID: Record<string, AvEnhanceSetupId> = {
+  'wemm-stage2-omni-0.9b': 'av_embed',
+  'wemm-stage3-video-2b': 'av_video'
+}
+
+export const AV_ENHANCE_ACTIVE_SETUP_PHASES = new Set([
+  'waking_engine',
+  'preflight',
+  'downloading_runtime',
+  'downloading_model',
+  'committing'
+])
+
+export function resolveAvEnhanceSetupId(moduleId: string): AvEnhanceSetupId | null {
+  return AV_ENHANCE_DAO_TO_SETUP_ID[moduleId] ?? null
+}
+
+let avEnhanceLiveStates: Partial<Record<AvEnhanceSetupId, AvEnhanceLiveSnapshot>> = {}
+
+function getAvEnhanceSetupBridge(): any {
+  const win = typeof window !== 'undefined' ? (window as any) : null
+  return win?.electronAPI?.avEnhance ?? win?.avEnhance ?? null
+}
+
+function clampFiniteProgress(value: unknown): number {
+  const num = typeof value === 'number' && Number.isFinite(value) ? value : 0
+  return Math.max(0, Math.min(100, Math.round(num)))
+}
+
+function clampFiniteSpeed(value: unknown): number {
+  const num = typeof value === 'number' && Number.isFinite(value) ? value : 0
+  return Math.max(0, Math.round(num))
+}
+
+export function applyAvEnhanceSnapshotToModule(
+  m: PluginModuleItem,
+  live: AvEnhanceLiveSnapshot | undefined
+): PluginModuleItem {
+  if (!live) return m
+  if (live.phase && AV_ENHANCE_ACTIVE_SETUP_PHASES.has(live.phase)) {
+    return {
+      ...m,
+      install_state: 'downloading',
+      error_message: null,
+      download_progress: {
+        percentage: clampFiniteProgress(live.progress),
+        speed_bytes_per_sec: clampFiniteSpeed(live.speedBytesPerSec),
+        is_resumed: false
+      }
+    }
+  }
+  if (live.hasPendingDelete) {
+    return {
+      ...m,
+      install_state: 'not_installed',
+      can_install: false,
+      error_message: t('旧版文件清理等待重启应用，重启后可重新安装'),
+      download_progress: undefined
+    }
+  }
+  if (live.phase === 'completed' || live.installState === 'active') {
+    return {
+      ...m,
+      install_state: m.install_state === 'installed_inactive' ? 'installed_inactive' : 'active',
+      error_message: null,
+      download_progress: undefined
+    }
+  }
+  if (live.phase === 'error' || live.installState === 'error') {
+    return {
+      ...m,
+      install_state: 'error',
+      error_message: live.errorCode
+        ? resolveSetupErrorPlainHint(live.errorCode as any)
+        : m.error_message,
+      download_progress: undefined
+    }
+  }
+  return {
+    ...m,
+    install_state: live.installState ?? m.install_state,
+    download_progress: undefined
+  }
+}
 
 export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
   isOverlayOpen: false,
@@ -202,6 +310,7 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
     if (!bridge || typeof bridge.list !== 'function') {
       return get().modules
     }
+    const reqSeq = ++loadModulesSeq
     set({ isLoading: true })
     try {
       const filter = {
@@ -209,8 +318,50 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
         includeDraft: get().isDeveloperMode
       }
       const list = await bridge.list(filter)
+      if (reqSeq !== loadModulesSeq) {
+        return get().modules
+      }
       if (Array.isArray(list)) {
-        const normalized = list.map(normalizeRemoteModuleItem)
+        const prevById = new Map(get().modules.map(m => [m.id, m]))
+        const normalized = list.map(raw => {
+          const item = normalizeRemoteModuleItem(raw)
+          const avSetupId = AV_ENHANCE_DAO_TO_SETUP_ID[item.id]
+          const liveAv = avSetupId ? avEnhanceLiveStates[avSetupId] : undefined
+          // 仅在活跃下载/安装期或待重启清理期叠加实时快照；终态/空闲态以最新 DAO 权威记录为准并清理旧缓存
+          if (avSetupId && liveAv) {
+            if (
+              (liveAv.phase && AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) ||
+              liveAv.hasPendingDelete
+            ) {
+              return applyAvEnhanceSnapshotToModule(item, liveAv)
+            }
+            delete avEnhanceLiveStates[avSetupId]
+          }
+          // 防止 loadModules 刷新期间因 DAO 尚未落盘实时字节而将下载中百分比瞬间回退为 0%
+          const prev = prevById.get(item.id)
+          if (
+            item.install_state === 'downloading' &&
+            prev?.install_state === 'downloading' &&
+            (prev.download_progress?.percentage ?? 0) > (item.download_progress?.percentage ?? 0)
+          ) {
+            return { ...item, download_progress: prev.download_progress }
+          }
+          return item
+        })
+        // 若当前为 scope === 'installed' 等过滤视图，仍保留处于活跃下载期的 AvEnhance 条目供 Footer 显示进度
+        for (const [setupId, liveAv] of Object.entries(avEnhanceLiveStates) as [
+          AvEnhanceSetupId,
+          AvEnhanceLiveSnapshot | undefined
+        ][]) {
+          if (!liveAv?.phase || !AV_ENHANCE_ACTIVE_SETUP_PHASES.has(liveAv.phase)) continue
+          const daoId = AV_ENHANCE_SETUP_TO_DAO_ID[setupId]
+          if (!normalized.some(m => m.id === daoId)) {
+            const fallback = prevById.get(daoId) ?? getInitialPlugins().find(m => m.id === daoId)
+            if (fallback) {
+              normalized.push(applyAvEnhanceSnapshotToModule(fallback, liveAv))
+            }
+          }
+        }
         set({ modules: normalized, isLoading: false })
         get()
           .checkPendingTombstones()
@@ -220,7 +371,9 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
       set({ isLoading: false })
       return get().modules
     } catch {
-      set({ isLoading: false })
+      if (reqSeq === loadModulesSeq) {
+        set({ isLoading: false })
+      }
       return get().modules
     }
   },
@@ -410,11 +563,60 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
 
   subscribeProgress: () => {
     const bridge = getModularResourceBridge()
-    if (!bridge || typeof bridge.onProgress !== 'function') {
+    const avBridge = getAvEnhanceSetupBridge()
+    const hasModularProgress = Boolean(bridge && typeof bridge.onProgress === 'function')
+    const hasAvSetup = Boolean(
+      avBridge &&
+      (typeof avBridge.onSetupStateChanged === 'function' ||
+        typeof avBridge.getSetupState === 'function')
+    )
+    if (!hasModularProgress && !hasAvSetup) {
       return () => undefined
     }
+
+    const applyAvState = (next: AvEnhanceLiveSnapshot, fromHydration = false) => {
+      if (!next?.moduleId) return
+      const daoId = AV_ENHANCE_SETUP_TO_DAO_ID[next.moduleId]
+      if (!daoId) return
+      const prevCached = avEnhanceLiveStates[next.moduleId]
+      if (
+        fromHydration &&
+        prevCached?.updatedAtMs !== undefined &&
+        next.updatedAtMs !== undefined &&
+        next.updatedAtMs <= prevCached.updatedAtMs
+      ) {
+        return
+      }
+      avEnhanceLiveStates = { ...avEnhanceLiveStates, [next.moduleId]: next }
+      const wasDownloading =
+        get().modules.find(m => m.id === daoId)?.install_state === 'downloading'
+      const isActivePhase = Boolean(next.phase && AV_ENHANCE_ACTIVE_SETUP_PHASES.has(next.phase))
+      set(state => {
+        const exists = state.modules.some(m => m.id === daoId)
+        if (!exists) {
+          if (!isActivePhase) return state
+          const seed = getInitialPlugins().find(m => m.id === daoId)
+          if (!seed) return state
+          return { modules: [...state.modules, applyAvEnhanceSnapshotToModule(seed, next)] }
+        }
+        return {
+          modules: state.modules.map(m =>
+            m.id === daoId ? applyAvEnhanceSnapshotToModule(m, next) : m
+          )
+        }
+      })
+      if (!fromHydration && wasDownloading && next.phase === 'completed') {
+        void get().loadModules()
+      }
+    }
+
     if (progressSubRefCount === 0) {
-      progressUnsubscribe = bridge.onProgress(evt => {
+      avEnhanceSubGeneration += 1
+    }
+    const currentGen = avEnhanceSubGeneration
+
+    if (hasModularProgress && !progressUnsubscribe) {
+      progressUnsubscribe = bridge.onProgress((evt: any) => {
         if (evt.state === 'failed') {
           set(state => ({
             modules: state.modules.map(m =>
@@ -440,11 +642,34 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
           return
         }
         get().updateDownloadProgress(evt.moduleId, {
-          percentage: evt.percentage,
-          speed_bytes_per_sec: evt.speedBytesPerSec,
-          is_resumed: evt.isResumed
+          percentage: clampFiniteProgress(evt.percentage),
+          speed_bytes_per_sec: clampFiniteSpeed(evt.speedBytesPerSec),
+          is_resumed: Boolean(evt.isResumed)
         })
       })
+    }
+
+    if (hasAvSetup && !avEnhanceUnsubscribe) {
+      if (typeof avBridge.getSetupState === 'function') {
+        avBridge
+          .getSetupState()
+          .then((res: any) => {
+            if (currentGen !== avEnhanceSubGeneration || !res?.ok || !res.states) return
+            for (const state of Object.values(
+              res.states as Record<string, AvEnhanceLiveSnapshot>
+            )) {
+              applyAvState(state, true)
+            }
+          })
+          .catch(() => undefined)
+      }
+      if (typeof avBridge.onSetupStateChanged === 'function') {
+        const unsub = avBridge.onSetupStateChanged((next: AvEnhanceLiveSnapshot) => {
+          if (currentGen !== avEnhanceSubGeneration) return
+          applyAvState(next, false)
+        })
+        avEnhanceUnsubscribe = typeof unsub === 'function' ? unsub : () => undefined
+      }
     }
     progressSubRefCount += 1
     let released = false
@@ -452,9 +677,17 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
       if (released) return
       released = true
       progressSubRefCount = Math.max(0, progressSubRefCount - 1)
-      if (progressSubRefCount === 0 && progressUnsubscribe) {
-        progressUnsubscribe()
+      if (progressSubRefCount === 0) {
+        avEnhanceSubGeneration += 1
+        avEnhanceLiveStates = {}
+        if (typeof progressUnsubscribe === 'function') {
+          progressUnsubscribe()
+        }
         progressUnsubscribe = null
+        if (typeof avEnhanceUnsubscribe === 'function') {
+          avEnhanceUnsubscribe()
+        }
+        avEnhanceUnsubscribe = null
       }
     }
   },
@@ -653,10 +886,17 @@ export const usePluginCenterStore = create<PluginCenterState>((set, get) => ({
   },
 
   resetForTest: () => {
-    if (progressUnsubscribe) {
+    avEnhanceSubGeneration += 1
+    loadModulesSeq += 1
+    if (typeof progressUnsubscribe === 'function') {
       progressUnsubscribe()
-      progressUnsubscribe = null
     }
+    progressUnsubscribe = null
+    if (typeof avEnhanceUnsubscribe === 'function') {
+      avEnhanceUnsubscribe()
+    }
+    avEnhanceUnsubscribe = null
+    avEnhanceLiveStates = {}
     progressSubRefCount = 0
     set({
       isOverlayOpen: false,

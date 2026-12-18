@@ -54,7 +54,7 @@ export const IdmlPreviewSection: React.FC<IdmlPreviewSectionProps> = ({
 
   useEffect(() => {
     if (!doc || pageIndex !== 0 || !svgRef.current) return
-    captureSvgThumbnail(filePath, svgRef.current)
+    captureSvgThumbnail(filePath, svgRef.current, '#ffffff')
   }, [doc, pageIndex, filePath])
 
   useEffect(() => {

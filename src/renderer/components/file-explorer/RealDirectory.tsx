@@ -1063,7 +1063,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
             {/* 2. 批量分析行动按钮（首次进入应用持久引导，仅主动点击「知道了」或「批量分析」后消失） */}
             <PersistentTooltip
               id="real_dir_batch_analyze_hint"
-              content={t('点击「批量分析」，让 AI 自动分析并整理你的文件')}
+              content={t('点击「批量分析」，让 AI 自动分析你的文件')}
               visible={Boolean(currentWorkspaceDirectory?.path)}
               position="bottom"
               delay={500}
