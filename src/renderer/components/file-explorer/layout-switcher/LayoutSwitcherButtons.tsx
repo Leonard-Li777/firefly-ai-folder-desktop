@@ -18,6 +18,20 @@ import { useLayoutSwitcherStore } from '../../../stores/layout-switcher-store'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 
+/** 布局切换按钮组 DOM 锚点属性（供布局区域开关飞入/飞出动画定位） */
+export const LAYOUT_SWITCHER_ANCHOR_ATTR = 'layout-switcher-group'
+export const LAYOUT_SWITCHER_ANCHOR_SELECTOR = `[data-layout-anchor="${LAYOUT_SWITCHER_ANCHOR_ATTR}"]`
+export const LAYOUT_ANCHOR_PULSE_EVENT = 'firefly:layout-anchor-pulse'
+
+export function dispatchLayoutAnchorPulse(direction: 'open' | 'close'): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(
+    new CustomEvent<{ direction: 'open' | 'close' }>(LAYOUT_ANCHOR_PULSE_EVENT, {
+      detail: { direction }
+    })
+  )
+}
+
 export interface LayoutSwitcherButtonsProps {
   activePageId?: string
   layoutPageId?: string
@@ -55,6 +69,7 @@ export const LayoutSwitcherButtons: React.FC<LayoutSwitcherButtonsProps> = ({
   const setPageLayout = useLayoutSwitcherStore(s => s.setPageLayout)
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [anchorPulse, setAnchorPulse] = useState<'open' | 'close' | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number }>({
@@ -103,6 +118,25 @@ export const LayoutSwitcherButtons: React.FC<LayoutSwitcherButtonsProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside, true)
   }, [isDropdownOpen])
 
+  // 监听布局区域飞入/飞出事件，对布局按钮组触发一次引导性高亮脉冲
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const handlePulse = (event: Event) => {
+      const direction = (event as CustomEvent<{ direction?: 'open' | 'close' }>).detail?.direction
+      setAnchorPulse(direction === 'open' ? 'open' : 'close')
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        setAnchorPulse(null)
+        timer = null
+      }, 650)
+    }
+    window.addEventListener(LAYOUT_ANCHOR_PULSE_EVENT, handlePulse)
+    return () => {
+      window.removeEventListener(LAYOUT_ANCHOR_PULSE_EVENT, handlePulse)
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
+
   if (!isEnabled) {
     return null
   }
@@ -110,10 +144,15 @@ export const LayoutSwitcherButtons: React.FC<LayoutSwitcherButtonsProps> = ({
   return (
     <div
       data-testid="layout-switcher-group"
+      data-layout-anchor={LAYOUT_SWITCHER_ANCHOR_ATTR}
+      data-anchor-pulse={anchorPulse ?? undefined}
       role="radiogroup"
       aria-label={t('布局切换')}
       className={cn(
-        'inline-flex items-center gap-0.5 p-0.5 rounded-full border border-border/40 bg-muted/20 backdrop-blur-sm shadow-2xs',
+        'inline-flex items-center gap-0.5 p-0.5 rounded-full border backdrop-blur-sm shadow-2xs transition-all duration-300',
+        anchorPulse
+          ? 'border-primary/70 bg-primary/15 dark:bg-primary/20 ring-2 ring-primary/60 scale-[1.04] shadow-[0_0_14px_rgba(59,130,246,0.35)]'
+          : 'border-border/40 bg-muted/20',
         'no-drag select-none',
         className
       )}
