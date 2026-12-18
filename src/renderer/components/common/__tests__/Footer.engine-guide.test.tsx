@@ -48,7 +48,11 @@ vi.mock('@/renderer/components/common/EnergyTransparencyBadge', () => ({
 }))
 
 vi.mock('@/renderer/components/common/FooterConfigTicker', () => ({
-  FooterConfigTicker: () => null
+  FooterConfigTicker: () => <span data-testid="mock-footer-config-ticker" />
+}))
+
+vi.mock('@/renderer/components/common/FooterPendingBackfillTicker', () => ({
+  FooterPendingBackfillTicker: () => <span data-testid="mock-footer-pending-backfill-ticker" />
 }))
 
 vi.mock('../EnvRecoveryBanner', () => ({
@@ -1358,5 +1362,23 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(queueBtn?.textContent).toContain('分析中')
     expect(queueBtn?.textContent).toContain('等待: 3')
     expect(queueBtn?.textContent).not.toContain('空闲')
+  })
+
+  it('待补文件轮播区块渲染在分析进度区块之后、配置审计区块之前', () => {
+    render(<Footer />)
+
+    const queueEl = document.querySelector('[data-queue-anchor="footer-queue-status"]')
+    const pendingEl = screen.getByTestId('mock-footer-pending-backfill-ticker')
+    const configEl = screen.getByTestId('mock-footer-config-ticker')
+
+    expect(queueEl).toBeTruthy()
+    expect(
+      Boolean(
+        queueEl && queueEl.compareDocumentPosition(pendingEl) & Node.DOCUMENT_POSITION_FOLLOWING
+      )
+    ).toBe(true)
+    expect(
+      Boolean(pendingEl.compareDocumentPosition(configEl) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ).toBe(true)
   })
 })

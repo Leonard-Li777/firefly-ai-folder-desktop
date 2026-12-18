@@ -132,9 +132,12 @@ const WorkspaceTabSkeleton: React.FC = () => (
   </div>
 )
 
+type PendingBackfillSubTab = 'videos' | 'env' | 'av_enhance'
+
 function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined): {
   tab: WorkspaceTabId
   auditFilterMode: AuditFilterMode
+  pendingBackfillSubTab?: PendingBackfillSubTab
   isWizard: boolean
 } {
   if (!targetWorkspaceTab) {
@@ -151,6 +154,30 @@ function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined)
   }
   if (targetWorkspaceTab === 'config_audit') {
     return { tab: 'config_audit', auditFilterMode: 'all', isWizard: false }
+  }
+  if (targetWorkspaceTab === 'pending_backfill:videos') {
+    return {
+      tab: 'pending_backfill',
+      auditFilterMode: 'all',
+      pendingBackfillSubTab: 'videos',
+      isWizard: false
+    }
+  }
+  if (targetWorkspaceTab === 'pending_backfill:env') {
+    return {
+      tab: 'pending_backfill',
+      auditFilterMode: 'all',
+      pendingBackfillSubTab: 'env',
+      isWizard: false
+    }
+  }
+  if (targetWorkspaceTab === 'pending_backfill:av_enhance') {
+    return {
+      tab: 'pending_backfill',
+      auditFilterMode: 'all',
+      pendingBackfillSubTab: 'av_enhance',
+      isWizard: false
+    }
   }
   const tabKey =
     targetWorkspaceTab === 'admission' || targetWorkspaceTab === 'admission_rules'
@@ -1201,6 +1228,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           key={activeWorkspace.id}
                           workspace={activeWorkspace}
                           isActive={activeTab === 'pending_backfill'}
+                          initialSubTab={routeState.pendingBackfillSubTab}
                           onNavigateTab={tabId => handleTabChange(tabId)}
                         />
                       </Suspense>

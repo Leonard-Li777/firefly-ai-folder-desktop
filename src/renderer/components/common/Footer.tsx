@@ -44,6 +44,7 @@ import { FooterNoticeBanner } from './FooterNoticeBanner'
 import { ErrorNormalizer } from '@firefly/shared'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
 import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
+import { FooterPendingBackfillTicker } from '@/renderer/components/common/FooterPendingBackfillTicker'
 import { FooterUpdateStatus } from '@/renderer/components/common/FooterUpdateStatus'
 import { FooterPluginInstallStatus } from '@/renderer/components/common/FooterPluginInstallStatus'
 import { FooterQueueStatusButton } from '@/renderer/components/common/FooterQueueStatusButton'
@@ -1427,6 +1428,18 @@ export function Footer() {
             globalAnalysisMode={config?.analysisMode}
             resolveEffectiveAnalysisMode={resolveEffectiveAnalysisMode}
             onToggleQueue={toggleQueue}
+          />
+          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+          <FooterPendingBackfillTicker
+            currentWorkspace={currentWorkspaceDirectory}
+            runtimeSnapshot={runtimeSnapshot}
+            isQueueRunning={isQueueRunning}
+            onOpenPendingBackfill={targetTab => {
+              void openWorkspaceSettings({
+                workspaceId: currentWorkspaceDirectory?.id,
+                targetTab
+              })
+            }}
           />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <FooterConfigTicker
