@@ -1,6 +1,7 @@
 import { FileCategory, isCategory, SENTINEL_NAMES } from '@firefly/shared'
 import type { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
+import { isPervasiveTag } from '../components/search-list-tag-utils'
 import type { FileType, StickyGroupMode } from '../types'
 
 /** 吸顶分组头统一固定高度（px） */
@@ -150,33 +151,76 @@ function resolveAnalysisStatusBucket(item: FileType | DirectoryItem): {
   return { id: 'status:unanalyzed', label: t('未分析'), order: 3 }
 }
 
-function extractFirstTag(raw: unknown): string {
-  if (!raw) return ''
+/** 低区分度系统维度/属性噪声词，不作为 AI 主题聚合主词 */
+const AI_TOPIC_NOISE_TAGS: ReadonlySet<string> = new Set([
+  '文件来源',
+  '文件用途',
+  '文件类型',
+  '文件质量',
+  '内容标签',
+  '内容分级',
+  '安全等级',
+  '语言细分',
+  '处理状态',
+  '本地创建',
+  '网络下载',
+  '高质量',
+  '中等质量',
+  '低质量',
+  '画质等级',
+  '打码程度',
+  '水印程度',
+  '有水印',
+  '无水印',
+  '缩略图'
+])
+
+function extractAllTags(raw: unknown): string[] {
+  if (!raw) return []
+  const result: string[] = []
+  const pushClean = (val: string) => {
+    const trimmed = val.trim().replace(/^#+/, '').trim()
+    if (trimmed) result.push(trimmed)
+  }
   if (Array.isArray(raw)) {
     for (const entry of raw) {
-      if (typeof entry === 'string' && entry.trim()) return entry.trim()
-      if (entry && typeof entry === 'object' && typeof (entry as any).name === 'string') {
-        const name = (entry as any).name.trim()
-        if (name) return name
+      if (typeof entry === 'string') {
+        pushClean(entry)
+      } else if (entry && typeof entry === 'object' && typeof (entry as any).name === 'string') {
+        pushClean((entry as any).name)
       }
     }
-    return ''
+    return result
   }
   if (typeof raw === 'string') {
     const trimmed = raw.trim()
-    if (!trimmed) return ''
+    if (!trimmed) return []
     if (trimmed.startsWith('[')) {
       try {
-        const parsed = JSON.parse(trimmed)
-        return extractFirstTag(parsed)
+        return extractAllTags(JSON.parse(trimmed))
       } catch {
-        // 忽略非法 JSON，回退逗号切分
+        // 忽略非法 JSON，回退分隔符切分
       }
     }
-    const first = trimmed.split(/[,，;；]/).find(part => Boolean(part.trim()))
-    return first ? first.trim() : ''
+    for (const part of trimmed.split(/[,，;；]/)) {
+      pushClean(part)
+    }
   }
-  return ''
+  return result
+}
+
+function extractParentPathSegments(filePath?: string): Set<string> {
+  const segs = new Set<string>()
+  if (!filePath || typeof filePath !== 'string') return segs
+  const parts = filePath.replace(/\\/g, '/').split('/').filter(Boolean)
+  // 排除最后一段（文件名），仅保留父目录/用户名路径段用于过滤路径泄漏标签（如 #lilun）
+  for (let i = 0; i < parts.length - 1; i++) {
+    const seg = parts[i].trim().toLowerCase()
+    if (seg && !seg.endsWith(':')) {
+      segs.add(seg)
+    }
+  }
+  return segs
 }
 
 function extractSmartNameCategory(smartName?: string): string {
@@ -185,7 +229,73 @@ function extractSmartNameCategory(smartName?: string): string {
   return match?.[1]?.trim() || ''
 }
 
-function resolveAiTopicBucket(item: FileType | DirectoryItem): {
+function collectCandidateTopicTags(file: FileType): {
+  tags: string[]
+  fusedSet: Set<string>
+} {
+  const rawFile = file as any
+  const parentSegs = extractParentPathSegments(file.path)
+  const fusedList = extractAllTags(file.fusedTags)
+  const regularList = extractAllTags(file.tags)
+  const fusedSet = new Set(fusedList)
+  const seen = new Set<string>()
+  const filtered: string[] = []
+
+  const tryPush = (tag: string) => {
+    const lower = tag.toLowerCase()
+    if (!tag || seen.has(lower)) return
+    if (isPervasiveTag(tag) || AI_TOPIC_NOISE_TAGS.has(tag)) return
+    if (parentSegs.has(lower)) return
+    seen.add(lower)
+    filtered.push(tag)
+  }
+
+  for (const tag of fusedList) tryPush(tag)
+  for (const tag of regularList) tryPush(tag)
+
+  if (filtered.length === 0) {
+    if (typeof rawFile.category === 'string' && rawFile.category.trim()) {
+      tryPush(rawFile.category.trim())
+    }
+    const prefix = extractSmartNameCategory(file.smartName)
+    if (prefix) tryPush(prefix)
+  }
+
+  return { tags: filtered, fusedSet }
+}
+
+interface AiTopicContext {
+  docFreq: Map<string, number>
+  candidatesByItem: Map<FileType | DirectoryItem, { tags: string[]; fusedSet: Set<string> }>
+  maxCoverage: number
+}
+
+function buildAiTopicContext<T extends FileType | DirectoryItem>(items: T[]): AiTopicContext {
+  const docFreq = new Map<string, number>()
+  const candidatesByItem = new Map<
+    FileType | DirectoryItem,
+    { tags: string[]; fusedSet: Set<string> }
+  >()
+  let fileCount = 0
+
+  for (const item of items) {
+    if (isDirectoryEntry(item)) continue
+    fileCount += 1
+    const cands = collectCandidateTopicTags(item as FileType)
+    candidatesByItem.set(item, cands)
+    for (const tag of cands.tags) {
+      docFreq.set(tag, (docFreq.get(tag) || 0) + 1)
+    }
+  }
+
+  const maxCoverage = fileCount >= 6 ? Math.max(3, Math.floor(fileCount * 0.45)) : fileCount
+  return { docFreq, candidatesByItem, maxCoverage }
+}
+
+function resolveAiTopicBucket(
+  item: FileType | DirectoryItem,
+  ctx?: AiTopicContext
+): {
   id: string
   label: string
   order: number
@@ -193,18 +303,46 @@ function resolveAiTopicBucket(item: FileType | DirectoryItem): {
   if (isDirectoryEntry(item)) {
     return { id: 'topic:folder', label: t('文件夹'), order: 0 }
   }
-  const file = item as FileType
-  const rawFile = file as any
-  const rawTopic =
-    extractFirstTag(file.fusedTags) ||
-    extractFirstTag(file.tags) ||
-    (typeof rawFile.category === 'string' ? rawFile.category.trim() : '') ||
-    extractSmartNameCategory(file.smartName)
-  const topic = rawTopic.trim()
-  if (!topic) {
-    return { id: 'topic:uncategorized', label: t('未分类'), order: 2 }
+  const cands = ctx?.candidatesByItem.get(item) ?? collectCandidateTopicTags(item as FileType)
+  if (cands.tags.length === 0) {
+    return { id: 'topic:uncategorized', label: t('未分类'), order: 3 }
   }
-  return { id: `topic:${topic}`, label: `#${topic}`, order: 1 }
+
+  let bestTag = cands.tags[0]
+  if (ctx) {
+    // 优先挑选在当前列表中高频共现（DF >= 2 且不超过覆盖上限）的主题词，避免盲取 tags[0] 导致过度分散
+    let bestInRange: { tag: string; df: number; isFused: boolean } | null = null
+    let bestAboveCap: { tag: string; df: number; isFused: boolean } | null = null
+
+    for (const tag of cands.tags) {
+      const df = ctx.docFreq.get(tag) || 1
+      if (df < 2) continue
+      const isFused = cands.fusedSet.has(tag)
+      if (df <= ctx.maxCoverage) {
+        if (
+          !bestInRange ||
+          df > bestInRange.df ||
+          (df === bestInRange.df && isFused && !bestInRange.isFused)
+        ) {
+          bestInRange = { tag, df, isFused }
+        }
+      } else if (
+        !bestAboveCap ||
+        df < bestAboveCap.df ||
+        (df === bestAboveCap.df && isFused && !bestAboveCap.isFused)
+      ) {
+        bestAboveCap = { tag, df, isFused }
+      }
+    }
+
+    if (bestInRange) {
+      bestTag = bestInRange.tag
+    } else if (bestAboveCap) {
+      bestTag = bestAboveCap.tag
+    }
+  }
+
+  return { id: `topic:${bestTag}`, label: `#${bestTag}`, order: 1 }
 }
 
 /**
@@ -322,6 +460,7 @@ export function groupFileListItems<T extends FileType | DirectoryItem>(
   const startOfMonthMs = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
 
   const buckets = new Map<string, { id: string; label: string; order: number; items: T[] }>()
+  const aiTopicCtx = mode === 'ai-topic' ? buildAiTopicContext(items) : undefined
 
   for (const item of items) {
     const meta =
@@ -335,7 +474,7 @@ export function groupFileListItems<T extends FileType | DirectoryItem>(
               ? resolveAnalysisStatusBucket(item)
               : mode === 'smart-cluster'
                 ? resolveSmartClusterBucket(item, options)
-                : resolveAiTopicBucket(item)
+                : resolveAiTopicBucket(item, aiTopicCtx)
 
     let bucket = buckets.get(meta.id)
     if (!bucket) {
@@ -343,6 +482,34 @@ export function groupFileListItems<T extends FileType | DirectoryItem>(
       buckets.set(meta.id, bucket)
     }
     bucket.items.push(item)
+  }
+
+  // AI 主题长尾收口：当存在 >= 4 个仅含 1 个文件的孤立主题时，统一归并到「其他主题」，避免单文件吸顶头刷屏
+  if (mode === 'ai-topic') {
+    const singletonKeys: string[] = []
+    for (const [key, bucket] of buckets.entries()) {
+      if (bucket.order === 1 && bucket.items.length === 1) {
+        singletonKeys.push(key)
+      }
+    }
+    if (singletonKeys.length >= 4) {
+      const otherItems: T[] = []
+      for (const key of singletonKeys) {
+        const b = buckets.get(key)
+        if (b) {
+          otherItems.push(...b.items)
+          buckets.delete(key)
+        }
+      }
+      if (otherItems.length > 0) {
+        buckets.set('topic:other', {
+          id: 'topic:other',
+          label: t('其他主题'),
+          order: 2,
+          items: otherItems
+        })
+      }
+    }
   }
 
   const sortedBuckets = Array.from(buckets.values()).sort((a, b) => {
