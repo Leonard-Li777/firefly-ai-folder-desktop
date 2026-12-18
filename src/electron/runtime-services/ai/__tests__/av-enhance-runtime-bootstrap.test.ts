@@ -170,6 +170,21 @@ describe('av-enhance-runtime-bootstrap', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
       }
+      if (url.endsWith('/api/wemm/focus/acquire')) {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            lease_id: 'lease_test_1',
+            lease_seq: { bootId: 'boot_test', seq: 1 },
+            wave_idx: 0,
+            workspace_id: '1'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      if (url.endsWith('/api/wemm/focus/heartbeat')) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 })
+      }
       if (url.endsWith('/api/wemm/focus/release')) {
         return new Response(JSON.stringify({ ok: true }), { status: 200 })
       }

@@ -30,6 +30,7 @@ import {
 } from '@firefly/core-engine/av-enhance/video-av-enhancement-dao'
 import {
   WeMMEngineClient,
+  type WeMMLeaseSeq,
   type WeMMServerStatus,
   type WeMMServiceLifecycleAdapter
 } from '@firefly/core-engine/av-enhance/wemm-engine-client'
@@ -178,7 +179,8 @@ export function createDefaultWeMMPolicyProvider(): WeMMPolicyProvider {
       }
 
       // Priority 4: 凭据存在 -> 检查未烘焙云端缓存是否已水合
-      const rawCloudTier = tierService.getRawCloudTier() ?? tierService.getCachedData()?.tier ?? null
+      const rawCloudTier =
+        tierService.getRawCloudTier() ?? tierService.getCachedData()?.tier ?? null
       if (!rawCloudTier) {
         return { status: 'UNINITIALIZED', tier: 'free', authSessionEpoch }
       }
@@ -339,8 +341,7 @@ export class AvEnhanceEntitlementActor {
       }
     }
 
-    const isDowngrade =
-      Boolean(options.forceP0) || (prevTier === 'pro' && snap.tier === 'free')
+    const isDowngrade = Boolean(options.forceP0) || (prevTier === 'pro' && snap.tier === 'free')
     if (isDowngrade) {
       this.p0DowngradePending = true
     }
@@ -591,6 +592,8 @@ export interface AvEnhanceRuntimeBootstrapDeps {
 interface ActiveVramLease {
   workspaceId: string
   jobId: string
+  leaseId?: string
+  leaseSeq?: WeMMLeaseSeq
   expiresAt: number
 }
 
@@ -718,23 +721,87 @@ function createDefaultServiceLifecycle(): WeMMServiceLifecycleAdapter {
   }
 }
 
+function parseEngineLeasePayload(raw: unknown): { leaseId: string; leaseSeq: WeMMLeaseSeq } | null {
+  if (!raw || typeof raw !== 'object') return null
+  const rec = raw as Record<string, unknown>
+  const leaseId =
+    typeof rec.lease_id === 'string'
+      ? rec.lease_id
+      : typeof rec.leaseId === 'string'
+        ? rec.leaseId
+        : null
+  const rawSeq = (rec.lease_seq ?? rec.leaseSeq) as Record<string, unknown> | undefined
+  if (!leaseId || !rawSeq || typeof rawSeq !== 'object') return null
+  const bootId =
+    typeof rawSeq.bootId === 'string'
+      ? rawSeq.bootId
+      : typeof rawSeq.boot_id === 'string'
+        ? rawSeq.boot_id
+        : null
+  const seq = typeof rawSeq.seq === 'number' && Number.isFinite(rawSeq.seq) ? rawSeq.seq : null
+  if (!bootId || seq === null) return null
+  return { leaseId, leaseSeq: { bootId, seq } }
+}
+
+function extractEngineErrorReason(raw: unknown, fallback: string): string {
+  if (!raw || typeof raw !== 'object') return fallback
+  const rec = raw as Record<string, unknown>
+  if (rec.error && typeof rec.error === 'object') {
+    const errObj = rec.error as Record<string, unknown>
+    if (typeof errObj.code === 'string' && errObj.code.length > 0) return errObj.code
+    if (typeof errObj.message === 'string' && errObj.message.length > 0) return errObj.message
+  }
+  if (typeof rec.error === 'string' && rec.error.length > 0) return rec.error
+  return fallback
+}
+
 function createDefaultVramArbiter(
   getBaseUrl: () => string,
   getAuthToken: () => string | null | undefined,
   fetchImpl: typeof fetch
 ): WeMMVramArbiterAdapter {
   let activeLease: ActiveVramLease | null = null
+  let opChain: Promise<void> = Promise.resolve()
+  let mutatingLease = false
+  let renewInFlight = false
 
-  const postFocusRelease = async (timeoutMs: number): Promise<{ ok: boolean; status: number }> => {
+  const enqueueOp = <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = opChain.then(fn, fn)
+    opChain = run.then(
+      () => undefined,
+      () => undefined
+    )
+    return run
+  }
+
+  const buildHeaders = (requestId?: string): Record<string, string> => {
+    const token = getAuthToken()
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (requestId) {
+      headers['X-Request-Id'] = requestId
+    }
+    if (token) {
+      headers['X-Firefly-Engine-Token'] = token
+    }
+    return headers
+  }
+
+  const postFocusRelease = async (
+    timeoutMs: number,
+    lease?: { leaseId?: string; leaseSeq?: WeMMLeaseSeq; requestId?: string }
+  ): Promise<{ ok: boolean; status: number }> => {
     try {
-      const token = getAuthToken()
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      if (token) {
-        headers['X-Firefly-Engine-Token'] = token
-      }
+      const hasBody = Boolean(lease?.leaseId && lease?.leaseSeq)
       const res = await fetchImpl(`${getBaseUrl()}/api/wemm/focus/release`, {
         method: 'POST',
-        headers,
+        headers: buildHeaders(lease?.requestId),
+        body: hasBody
+          ? JSON.stringify({
+              request_id: lease?.requestId,
+              lease_id: lease?.leaseId,
+              lease_seq: lease?.leaseSeq
+            })
+          : undefined,
         signal: AbortSignal.timeout(Math.max(timeoutMs, 5_000))
       })
       return { ok: res.ok, status: res.status }
@@ -744,36 +811,175 @@ function createDefaultVramArbiter(
   }
 
   return {
-    acquireLease: async (workspaceId, jobId, ttlSec) => {
-      const now = Date.now()
-      if (activeLease && activeLease.expiresAt <= now) {
-        activeLease = null
-      }
-      if (activeLease && activeLease.jobId !== jobId) {
-        return {
-          granted: false,
-          holdingWorkspaceId: activeLease.workspaceId,
-          reason: 'lease_held'
+    acquireLease: (workspaceId, jobId, ttlSec) =>
+      enqueueOp(async () => {
+        mutatingLease = true
+        try {
+          const now = Date.now()
+          if (activeLease && activeLease.expiresAt <= now) {
+            activeLease = null
+          }
+          if (activeLease && activeLease.jobId !== jobId) {
+            return {
+              granted: false,
+              holdingWorkspaceId: activeLease.workspaceId,
+              reason: 'lease_held'
+            }
+          }
+          const reqId = `${jobId}-acquire`
+          try {
+            const res = await fetchImpl(`${getBaseUrl()}/api/wemm/focus/acquire`, {
+              method: 'POST',
+              headers: buildHeaders(reqId),
+              body: JSON.stringify({
+                request_id: reqId,
+                workspace_id: workspaceId,
+                wave_idx: 0
+              }),
+              signal: AbortSignal.timeout(10_000)
+            })
+            const data = await res.json().catch(() => null)
+            if (!res.ok) {
+              return {
+                granted: false,
+                reason: extractEngineErrorReason(data, `http_${res.status}`)
+              }
+            }
+            const parsed = parseEngineLeasePayload(data)
+            if (!parsed) {
+              return { granted: false, reason: 'invalid_lease_payload' }
+            }
+            activeLease = {
+              workspaceId,
+              jobId,
+              leaseId: parsed.leaseId,
+              leaseSeq: parsed.leaseSeq,
+              expiresAt: Date.now() + Math.max(10, ttlSec) * 1000
+            }
+            return {
+              granted: true,
+              leaseId: parsed.leaseId,
+              leaseSeq: parsed.leaseSeq
+            }
+          } catch (err) {
+            return {
+              granted: false,
+              reason: err instanceof Error ? err.message : 'acquire_failed'
+            }
+          }
+        } finally {
+          mutatingLease = false
         }
-      }
-      activeLease = {
-        workspaceId,
-        jobId,
-        expiresAt: now + Math.max(10, ttlSec) * 1000
-      }
-      return { granted: true }
-    },
+      }),
     renewLease: async (jobId, ttlSec) => {
-      if (!activeLease || activeLease.jobId !== jobId) return false
-      activeLease.expiresAt = Date.now() + Math.max(10, ttlSec) * 1000
-      return true
-    },
-    releaseLease: async jobId => {
-      if (activeLease && activeLease.jobId === jobId) {
-        activeLease = null
+      if (mutatingLease || renewInFlight) return true
+      const current = activeLease
+      if (!current || current.jobId !== jobId) return false
+      const sentLeaseId = current.leaseId
+      const sentLeaseSeq = current.leaseSeq
+      renewInFlight = true
+      try {
+        if (sentLeaseId && sentLeaseSeq) {
+          const reqId = `${jobId}-hb`
+          const res = await fetchImpl(`${getBaseUrl()}/api/wemm/focus/heartbeat`, {
+            method: 'POST',
+            headers: buildHeaders(reqId),
+            body: JSON.stringify({
+              request_id: reqId,
+              lease_id: sentLeaseId,
+              lease_seq: sentLeaseSeq
+            }),
+            signal: AbortSignal.timeout(5_000)
+          })
+          if (!res.ok) return false
+        }
+        if (activeLease && activeLease.jobId === jobId && activeLease.leaseId === sentLeaseId) {
+          activeLease.expiresAt = Date.now() + Math.max(10, ttlSec) * 1000
+          return true
+        }
+        return false
+      } catch {
+        return false
+      } finally {
+        renewInFlight = false
       }
-      await postFocusRelease(8_000)
     },
+    swapWave: (workspaceId, jobId, toWaveIdx, barrierMs) =>
+      enqueueOp(async () => {
+        mutatingLease = true
+        try {
+          const current = activeLease
+          if (!current || current.jobId !== jobId || !current.leaseId || !current.leaseSeq) {
+            return { reclaimed: false, reason: 'stale_lease' }
+          }
+          const prevLeaseId = current.leaseId
+          const reqId = `${jobId}-swap-${toWaveIdx}`
+          try {
+            const res = await fetchImpl(`${getBaseUrl()}/api/wemm/focus/swap`, {
+              method: 'POST',
+              headers: buildHeaders(reqId),
+              body: JSON.stringify({
+                request_id: reqId,
+                workspace_id: workspaceId,
+                lease_id: current.leaseId,
+                lease_seq: current.leaseSeq,
+                to_wave_idx: toWaveIdx
+              }),
+              signal: AbortSignal.timeout(Math.max(barrierMs + 5_000, 15_000))
+            })
+            const data = await res.json().catch(() => null)
+            if (!res.ok) {
+              return {
+                reclaimed: false,
+                reason: extractEngineErrorReason(data, `http_${res.status}`)
+              }
+            }
+            const parsed = parseEngineLeasePayload(data)
+            if (!parsed) {
+              return { reclaimed: false, reason: 'invalid_lease_payload' }
+            }
+            if (activeLease && activeLease.jobId === jobId && activeLease.leaseId === prevLeaseId) {
+              activeLease.leaseId = parsed.leaseId
+              activeLease.leaseSeq = parsed.leaseSeq
+            }
+            return {
+              reclaimed: true,
+              leaseId: parsed.leaseId,
+              leaseSeq: parsed.leaseSeq
+            }
+          } catch (err) {
+            return {
+              reclaimed: false,
+              reason: err instanceof Error ? err.message : 'swap_failed'
+            }
+          }
+        } finally {
+          mutatingLease = false
+        }
+      }),
+    releaseLease: jobId =>
+      enqueueOp(async () => {
+        mutatingLease = true
+        try {
+          const current = activeLease
+          if (!current || current.jobId !== jobId) {
+            return
+          }
+          try {
+            await postFocusRelease(8_000, {
+              requestId: `${jobId}-release`,
+              leaseId: current.leaseId,
+              leaseSeq: current.leaseSeq
+            })
+          } finally {
+            if (activeLease && activeLease.jobId === jobId) {
+              activeLease = null
+            }
+          }
+        } finally {
+          mutatingLease = false
+        }
+      }),
     evictAndAwaitReclaim: async (_slot, barrierMs) => {
       const res = await postFocusRelease(barrierMs)
       return res.ok ? { reclaimed: true } : { reclaimed: false, reason: `http_${res.status}` }
@@ -861,7 +1067,8 @@ export function createAvEnhanceIpcRuntime(
 
   const policyProvider = deps.policyProvider ?? activePolicyProvider
   const dao = new VideoAvEnhancementDao(db, {
-    resolveBoundAccountId: deps.resolveBoundAccountId ?? (() => policyProvider.resolveCurrentAccountId()),
+    resolveBoundAccountId:
+      deps.resolveBoundAccountId ?? (() => policyProvider.resolveCurrentAccountId()),
     getQuotaPolicy: () => policyProvider.getQuotaPolicy()
   })
 
