@@ -172,6 +172,7 @@
     "@supabase/realtime-js": "2.90.1",
     "@supabase/storage-js": "2.90.1",
     "@supabase/supabase-js": "2.90.1",
+    "@tanstack/react-virtual": "3.14.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@voerkai18n/formatters": "3.0.22",

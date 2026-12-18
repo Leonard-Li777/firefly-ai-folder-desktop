@@ -10,6 +10,7 @@ import { useSettingsStore } from '../../../../stores/settings-store'
 
 interface FileListListHeaderProps {
   headerRef: React.RefObject<HTMLDivElement | null>
+  headerOuterRef?: React.RefObject<HTMLDivElement | null>
   totalWidth: number
   selectionEnabled: boolean
   columnWidths: Record<string, number>
@@ -37,6 +38,7 @@ interface FileListListHeaderProps {
  */
 export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
   headerRef,
+  headerOuterRef,
   totalWidth,
   selectionEnabled,
   columnWidths,
@@ -119,9 +121,8 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
 
   return (
     <div
-      ref={headerRef}
-      className="overflow-x-auto overflow-y-hidden bg-muted/50 border-b border-border/50 flex-shrink-0 scrollbar-none"
-      style={{ scrollbarWidth: 'none' }}
+      ref={headerOuterRef}
+      className="bg-muted/50 border-b border-border/50 flex-shrink-0"
       onContextMenu={e => {
         if (headerMenuItems.length === 0) return
         e.preventDefault()
@@ -138,9 +139,14 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
         />
       )}
       <div
-        className="flex items-center text-xs font-medium text-foreground/70 select-none uppercase tracking-wider h-10"
-        style={{ width: totalWidth }}
+        ref={headerRef}
+        className="overflow-x-auto overflow-y-hidden scrollbar-none"
+        style={{ scrollbarWidth: 'none' }}
       >
+        <div
+          className="flex items-center text-xs font-medium text-foreground/70 select-none uppercase tracking-wider h-10"
+          style={{ width: totalWidth }}
+        >
         {selectionEnabled !== false && (
           <div
             className="flex-shrink-0 flex justify-center items-center border-r border-border/50 h-full relative"
@@ -324,6 +330,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             onResetWidth={() => onResetColumnWidth?.('size')}
             currentWidth={columnWidths.size}
           />
+        </div>
         </div>
       </div>
     </div>

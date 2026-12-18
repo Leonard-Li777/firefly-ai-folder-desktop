@@ -1,10 +1,10 @@
 import { DEFAULT_COLUMN_WIDTHS, GRID_MIN_COLUMN_WIDTH } from './constants'
-import { FileListProps } from './types'
+import { FileListProps, VirtualListHandle } from './types'
 import { GridCell } from './components/GridCell'
 import { SEARCH_LIST_ROW_HEIGHT } from './components/SearchListCard'
 import { LogCategory, logger } from '@firefly/shared'
 import { cn } from '../../../lib/utils'
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { isImageFile } from './utils'
 import { formatFileSize, getFileIcon } from '../FileItem'
 
@@ -34,7 +34,8 @@ import {
   computeListFontSize,
   computeListRowHeight,
   computeSearchListRowHeight,
-  computeSearchListWidth
+  computeSearchListWidth,
+  createUniformRowLayout
 } from '@pro/perf/file-list-layout-math'
 import { FloatingSelectionDock } from '@pro/perf/floating-selection-dock'
 import { FloatingVideoPreviewHost } from '@pro/perf/floating-video-preview'
@@ -46,13 +47,8 @@ import { useTierStore } from '../../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 import { UserTier } from '@firefly/types'
 import { observeElementResize } from '../../common/SplitPane/resize-state'
-
-import {
-  VirtualList,
-  isReactWindowV2,
-  ReactWindowList as ListComponent,
-  ReactWindowGrid as GridComponent
-} from '../../common/VirtualList'
+import { TanStackVirtualList } from './components/TanStackVirtualList'
+import { TanStackVirtualGrid } from './components/TanStackVirtualGrid'
 
 export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> = props => {
   const {
@@ -118,8 +114,9 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     return { ...DEFAULT_COLUMN_WIDTHS }
   })
   const containerRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<any>(null)
+  const listRef = useRef<VirtualListHandle | null>(null)
   const headerRef = useRef<HTMLDivElement>(null)
+  const headerOuterRef = useRef<HTMLDivElement>(null)
   const activeOuterRef = useRef<HTMLDivElement | null>(null)
   const listWrapperRef = useRef<HTMLDivElement>(null)
   const masonryLayoutRef = useRef<VirtualMasonryLayout | null>(null)
@@ -343,7 +340,13 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     onDirectoryChangeRef.current?.(path)
   }, [])
 
-  const { handleMouseDown, handleItemClick, handleKeyDown, syncDragSelectionOnScroll } =
+  const {
+    handleMouseDown,
+    handleItemClick,
+    handleKeyDown,
+    syncDragSelectionOnScroll,
+    abortDragSelection
+  } =
     useFileListSelection({
       items: effectiveItems,
       selectedFiles,
@@ -564,61 +567,148 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     persistColumnWidths(next)
   }, [persistColumnWidths])
 
-  // 同步滚动
-  const onListScroll = useCallback(
-    (params: any) => {
-      handleScroll(params)
+  // 纯函数 RowLayout 布局映射真源（供 list / search-list / grid 隔离壳消费）
+  const listRowLayout = useMemo(
+    () =>
+      createUniformRowLayout({
+        viewMode: 'list',
+        itemCount: items.length,
+        containerWidth: containerSize.width,
+        columnCount: 1,
+        columnWidth: totalWidth,
+        rowHeight: listRowHeight,
+        density: gridCardWidth
+      }),
+    [items.length, containerSize.width, totalWidth, listRowHeight, gridCardWidth]
+  )
+
+  const searchListRowLayout = useMemo(
+    () =>
+      createUniformRowLayout({
+        viewMode: 'search-list',
+        itemCount: searchListItems.length,
+        containerWidth: containerSize.width,
+        columnCount: 1,
+        columnWidth: effectiveSearchListWidth || containerSize.width,
+        rowHeight: effectiveSearchListRowHeight,
+        density: gridCardWidth
+      }),
+    [
+      searchListItems.length,
+      containerSize.width,
+      effectiveSearchListWidth,
+      effectiveSearchListRowHeight,
+      gridCardWidth
+    ]
+  )
+
+  const gridRowLayout = useMemo(
+    () =>
+      createUniformRowLayout({
+        viewMode: 'grid',
+        itemCount: items.length,
+        containerWidth: containerSize.width,
+        columnCount: gridMetrics.columnCount,
+        columnWidth: gridMetrics.columnWidth,
+        rowHeight: gridMetrics.rowHeight,
+        density: gridCardWidth
+      }),
+    [
+      items.length,
+      containerSize.width,
+      gridMetrics.columnCount,
+      gridMetrics.columnWidth,
+      gridMetrics.rowHeight,
+      gridCardWidth
+    ]
+  )
+
+  const getListItemKey = useCallback(
+    (rowIndex: number) => {
+      const it = items[rowIndex]
+      if (!it) return `idx:${rowIndex}`
+      const prefix = 'isDirectory' in it && it.isDirectory ? 'd' : 'f'
+      const stableKey = (it as any).virtualRowKey || it.path
+      return stableKey ? `${prefix}:${stableKey}` : `idx:${rowIndex}`
+    },
+    [items]
+  )
+
+  const getSearchListItemKey = useCallback(
+    (rowIndex: number) => {
+      const it = searchListItems[rowIndex]
+      if (!it) return `idx:${rowIndex}`
+      const prefix = 'isDirectory' in it && it.isDirectory ? 'd' : 'f'
+      const stableKey = (it as any).virtualRowKey || it.path
+      return stableKey ? `${prefix}:${stableKey}` : `idx:${rowIndex}`
+    },
+    [searchListItems]
+  )
+
+  const getGridRowKey = useCallback(
+    (rowIndex: number) => {
+      const cols = Math.max(1, gridMetrics.columnCount)
+      const firstItem = items[rowIndex * cols]
+      const stableKey = (firstItem as any)?.virtualRowKey || firstItem?.path
+      return stableKey ? `g:${cols}:${stableKey}` : `g:${cols}:row:${rowIndex}`
+    },
+    [items, gridMetrics.columnCount]
+  )
+
+  const gridReanchorConfig = useMemo(
+    () => ({
+      enabled: true,
+      getItemKeyByIndex: (idx: number) => {
+        const it = items[idx]
+        return it?.path ? normalizeForCache(it.path) : null
+      },
+      findItemIndexByKey: (key: string) => pathToIndexMap.get(key) ?? -1
+    }),
+    [items, normalizeForCache, pathToIndexMap]
+  )
+
+  // List 视图滚动回调：单向原生 DOM 直写表头 scrollLeft（兼容 RTL 负值禁取绝对值），0 React setState
+  const handleListShellScroll = useCallback(
+    (scrollTop: number, scrollLeft: number, scrollElement: HTMLElement) => {
+      if (headerRef.current) {
+        headerRef.current.scrollLeft = scrollLeft
+      }
+      handleScroll({ scrollTop, scrollOffset: scrollTop, scrollElement })
     },
     [handleScroll]
   )
 
-  // 双向横向滚动同步：列表容器 ↔ 表头容器
+  const handleSearchListShellScroll = useCallback(
+    (scrollTop: number, _scrollLeft: number, scrollElement: HTMLElement) => {
+      handleScroll({ scrollTop, scrollOffset: scrollTop, scrollElement })
+    },
+    [handleScroll]
+  )
+
+  const handleGridShellScroll = useCallback(
+    (scrollTop: number, _scrollLeft: number, scrollElement: HTMLElement) => {
+      handleGridScroll({ scrollTop, scrollOffset: scrollTop, scrollElement })
+    },
+    [handleGridScroll]
+  )
+
+  // 表头外层非滚动条带动态留出垂直滚动条槽宽，保证 headerRef.clientWidth === scroller.clientWidth（0 setState）
+  const handleVerticalScrollbarWidthChange = useCallback((widthPx: number) => {
+    if (headerOuterRef.current) {
+      headerOuterRef.current.style.paddingInlineEnd = widthPx > 0 ? `${widthPx}px` : ''
+    }
+  }, [])
+
+  // 列表表头初始横滚同步（通过 VirtualListHandle.getScrollElement 单一确定性获取真实滚动容器）
+  const hasListViewport = containerSize.height > 40
   useEffect(() => {
-    const wrapperEl = listWrapperRef.current
+    if (viewMode !== 'list' || !hasListViewport) return
     const headerEl = headerRef.current
-    if (!wrapperEl || !headerEl || viewMode !== 'list') return
-
-    let isSyncingFromList = false
-    let isSyncingFromHeader = false
-
-    const syncFromList = (e: Event) => {
-      if (isSyncingFromHeader) return
-      const target = e.target as HTMLElement
-      // 忽略非列表自身的滚动
-      if (!target || target === wrapperEl) return
-
-      isSyncingFromList = true
-      headerEl.scrollLeft = target.scrollLeft
-      isSyncingFromList = false
+    const scrollerEl = listRef.current?.getScrollElement?.()
+    if (headerEl && scrollerEl) {
+      headerEl.scrollLeft = scrollerEl.scrollLeft
     }
-
-    const syncFromHeader = () => {
-      if (isSyncingFromList) return
-      // 动态获取当前的 react-window 容器
-      const targetList = wrapperEl.firstElementChild as HTMLElement
-      if (!targetList) return
-
-      isSyncingFromHeader = true
-      targetList.scrollLeft = headerEl.scrollLeft
-      isSyncingFromHeader = false
-    }
-
-    // 初始同步
-    const initialList = wrapperEl.firstElementChild as HTMLElement
-    if (initialList) {
-      headerEl.scrollLeft = initialList.scrollLeft
-    }
-
-    // 利用捕获阶段监听内部组件的滚动事件（由于 scroll 不冒泡）
-    wrapperEl.addEventListener('scroll', syncFromList, { capture: true, passive: true })
-    headerEl.addEventListener('scroll', syncFromHeader, { passive: true })
-    return () => {
-      wrapperEl.removeEventListener('scroll', syncFromList, {
-        capture: true
-      } as EventListenerOptions)
-      headerEl.removeEventListener('scroll', syncFromHeader)
-    }
-  }, [viewMode, totalWidth])
+  }, [viewMode, totalWidth, hasListViewport])
 
   const handleHeaderClick = (column: any) => {
     if (onSortChange) {
@@ -688,24 +778,29 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           />
         )}
 
-        <div className="flex-1 min-h-0 overflow-hidden mr-1.5" ref={listWrapperRef}>
-          {ListComponent && listHeight > 0 && searchListItems.length > 0 ? (
-            <VirtualList
-              height={listHeight}
-              width={effectiveSearchListWidth || '100%'}
+        <div
+          className="flex-1 min-h-0 overflow-hidden mr-1.5"
+          ref={listWrapperRef}
+          data-scroll-container="virtual-file-list"
+        >
+          {listHeight > 0 && searchListItems.length > 0 ? (
+            <TanStackVirtualList
+              viewMode="search-list"
+              rowLayout={searchListRowLayout}
               rowCount={searchListItems.length}
-              rowHeight={effectiveSearchListRowHeight}
-              listClassName="scrollbar-thin overflow-x-hidden"
-              listRef={listRef}
-              outerRef={activeOuterRef}
-              itemKey={(index: number) =>
-                (searchListItems[index] as any)?.virtualRowKey ||
-                searchListItems[index]?.path ||
-                index
-              }
+              measureKey={searchListRowLayout.layoutVersion}
               rowData={searchListData}
               rowComponent={VirtualRowRenderer}
-              onScroll={onListScroll}
+              containerWidth={effectiveSearchListWidth || containerSize.width}
+              getItemKey={getSearchListItemKey}
+              initialRect={{
+                width: effectiveSearchListWidth || containerSize.width,
+                height: listHeight
+              }}
+              listRef={listRef}
+              outerRef={activeOuterRef}
+              onScroll={handleSearchListShellScroll}
+              onBeforeLayoutReanchor={abortDragSelection}
             />
           ) : loading && searchListItems.length === 0 ? (
             <div className="w-full h-full flex flex-col items-center justify-center relative file-list-loading animate-fade-in">
@@ -806,7 +901,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
 
   if (viewMode === 'grid') {
     const { gridWidth, columnWidth, rowHeight } = gridMetrics
-    const rowCount = Math.ceil(items.length / columnCount)
 
     return (
       <div
@@ -838,38 +932,32 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         <SelectionBox viewMode={viewMode} containerRef={containerRef} />
         {items.length === 0 ? (
           renderEmptyState(t('正在准备网格...'))
-        ) : GridComponent && containerSize.width > 0 && containerSize.height > 0 ? (
-          <div className="flex-1 min-h-0 overflow-hidden p-2">
-            {isReactWindowV2 ? (
-              <GridComponent
-                columnCount={columnCount}
-                columnWidth={columnWidth}
-                height={containerSize.height - 16}
-                rowCount={rowCount}
-                rowHeight={rowHeight}
-                width={gridWidth}
-                gridRef={listRef}
-                cellProps={{ data: gridData }}
-                cellComponent={GridCell}
-                style={{ overflowX: 'hidden' }}
-                onScroll={handleGridScroll}
-              />
-            ) : (
-              <GridComponent
-                columnCount={columnCount}
-                columnWidth={columnWidth}
-                height={containerSize.height - 16}
-                rowCount={rowCount}
-                rowHeight={rowHeight}
-                width={gridWidth}
-                itemData={gridData}
-                ref={listRef}
-                style={{ overflowX: 'hidden' }}
-                onScroll={handleGridScroll}
-              >
-                {GridCell}
-              </GridComponent>
-            )}
+        ) : containerSize.width > 0 && containerSize.height > 0 ? (
+          <div
+            className="flex-1 min-h-0 overflow-hidden p-2"
+            data-scroll-container="virtual-file-list"
+          >
+            <TanStackVirtualGrid
+              rowLayout={gridRowLayout}
+              itemCount={items.length}
+              columnCount={columnCount}
+              columnWidth={columnWidth}
+              rowHeight={rowHeight}
+              measureKey={gridRowLayout.layoutVersion}
+              gridData={gridData}
+              cellComponent={GridCell}
+              getRowKey={getGridRowKey}
+              containerWidth={gridWidth}
+              initialRect={{
+                width: gridWidth,
+                height: Math.max(0, containerSize.height - 16)
+              }}
+              listRef={listRef}
+              outerRef={activeOuterRef}
+              onScroll={handleGridShellScroll}
+              onBeforeLayoutReanchor={abortDragSelection}
+              reanchorConfig={gridReanchorConfig}
+            />
           </div>
         ) : (
           renderEmptyState(t('正在准备网格...'))
@@ -919,9 +1007,10 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         />
       )}
 
-      {/* 表头行 — 独立横向滚动容器，与列表共享同步 */}
+      {/* 表头行 — 独立横向滚动容器，由 Shell 原生 DOM 单向直写同步 */}
       <FileListListHeader
         headerRef={headerRef}
+        headerOuterRef={headerOuterRef}
         totalWidth={totalWidth}
         selectionEnabled={selectionEnabled}
         columnWidths={columnWidths}
@@ -954,18 +1043,23 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       >
         {items.length === 0 ? (
           renderEmptyState(t('正在准备列表...'))
-        ) : ListComponent && listHeight > 0 ? (
-          <VirtualList
-            height={listHeight}
-            width={containerSize.width || '100%'}
+        ) : listHeight > 0 ? (
+          <TanStackVirtualList
+            viewMode="list"
+            rowLayout={listRowLayout}
             rowCount={items.length}
-            rowHeight={listRowHeight}
-            listClassName="scrollbar-thin"
-            listRef={listRef}
-            outerRef={activeOuterRef}
+            measureKey={listRowLayout.layoutVersion}
             rowData={itemData}
             rowComponent={VirtualRowRenderer}
-            onScroll={onListScroll}
+            contentWidth={totalWidth}
+            containerWidth={containerSize.width}
+            getItemKey={getListItemKey}
+            initialRect={{ width: containerSize.width, height: listHeight }}
+            listRef={listRef}
+            outerRef={activeOuterRef}
+            onScroll={handleListShellScroll}
+            onVerticalScrollbarWidthChange={handleVerticalScrollbarWidthChange}
+            onBeforeLayoutReanchor={abortDragSelection}
           />
         ) : (
           renderEmptyState(t('正在准备列表...'))

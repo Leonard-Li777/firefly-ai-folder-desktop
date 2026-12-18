@@ -4,6 +4,26 @@ import { PageId } from '../../../constants/page-ids'
 /** FileList 支持的视图模式；search-list 为搜索临时态，清空关键词后恢复原模式 */
 export type FileListViewMode = 'list' | 'grid' | 'waterfall' | 'search-list'
 
+export type VirtualListAlign = 'auto' | 'start' | 'center' | 'end'
+
+/** Phase 3 吸顶分组模式预留 */
+export type StickyGroupMode = 'none' | 'date' | 'file-type'
+
+/**
+ * FileList 统一命令式虚拟列表句柄契约（面向业务文件索引 itemIndex）
+ */
+export interface VirtualListHandle {
+  scrollToItem: (
+    itemIndex: number,
+    options?: { align?: VirtualListAlign; behavior?: 'auto' | 'smooth' }
+  ) => void
+  scrollToOffset: (offset: number, options?: { behavior?: 'auto' | 'smooth' }) => void
+  bumpScrollEpoch: () => void
+  getScrollOffset: () => number
+  getScrollElement: () => HTMLElement | null
+  measure: () => void
+}
+
 export interface FileType extends BaseFileType {
   relativePathPrefix?: string
   thumbnailPath?: string

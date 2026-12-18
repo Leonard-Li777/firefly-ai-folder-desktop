@@ -22,6 +22,89 @@ export interface WaterfallLayoutMetrics {
   padding: number
 }
 
+export type RowKind = 'items' | 'group-header'
+
+export interface RowLayout {
+  readonly rowCount: number
+  readonly layoutVersion: string
+  rowKind(rowIndex: number): RowKind
+  heightAt(rowIndex: number): number
+  offsetAt(rowIndex: number): number
+  rowAt(offset: number): number
+  itemToRow(itemIndex: number): number
+  itemToColumn(itemIndex: number): number
+  rowToItem(rowIndex: number, columnIndex?: number): number
+}
+
+export interface UniformRowLayoutOptions {
+  viewMode: string
+  itemCount: number
+  containerWidth: number
+  rowHeight: number
+  columnCount?: number
+  columnWidth?: number
+  density?: string | number
+  groupVersion?: string | number
+}
+
+export function createUniformRowLayout(options: UniformRowLayoutOptions): RowLayout {
+  const safeItemCount = Number.isFinite(options.itemCount)
+    ? Math.max(0, Math.floor(options.itemCount))
+    : 0
+  const safeColumnCount = Number.isFinite(options.columnCount)
+    ? Math.max(1, Math.floor(options.columnCount as number))
+    : 1
+  const safeRowHeight = Number.isFinite(options.rowHeight)
+    ? Math.max(1, Math.round(options.rowHeight))
+    : 1
+  const safeContainerWidth = Number.isFinite(options.containerWidth)
+    ? Math.round(options.containerWidth)
+    : 0
+  const safeColumnWidth = Number.isFinite(options.columnWidth)
+    ? Math.round(options.columnWidth as number)
+    : 0
+  const rowCount = safeItemCount === 0 ? 0 : Math.ceil(safeItemCount / safeColumnCount)
+  const layoutVersion = [
+    options.viewMode,
+    safeContainerWidth,
+    safeColumnCount,
+    safeColumnWidth,
+    safeRowHeight,
+    options.density ?? 'default',
+    options.groupVersion ?? 0
+  ].join(':')
+
+  return {
+    rowCount,
+    layoutVersion,
+    rowKind: () => 'items',
+    heightAt: () => safeRowHeight,
+    offsetAt: (rowIndex: number) =>
+      (Number.isFinite(rowIndex) ? Math.max(0, Math.floor(rowIndex)) : 0) * safeRowHeight,
+    rowAt: (offset: number) => {
+      if (rowCount === 0) return -1
+      if (!Number.isFinite(offset) || offset <= 0) return 0
+      return Math.min(rowCount - 1, Math.floor(offset / safeRowHeight))
+    },
+    itemToRow: (itemIndex: number) => {
+      if (!Number.isInteger(itemIndex) || itemIndex < 0 || itemIndex >= safeItemCount) return -1
+      return Math.floor(itemIndex / safeColumnCount)
+    },
+    itemToColumn: (itemIndex: number) => {
+      if (!Number.isInteger(itemIndex) || itemIndex < 0 || itemIndex >= safeItemCount) return -1
+      return itemIndex % safeColumnCount
+    },
+    rowToItem: (rowIndex: number, columnIndex = 0) => {
+      if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= rowCount) return -1
+      if (!Number.isInteger(columnIndex) || columnIndex < 0 || columnIndex >= safeColumnCount) {
+        return -1
+      }
+      const idx = rowIndex * safeColumnCount + columnIndex
+      return idx < safeItemCount ? idx : -1
+    }
+  }
+}
+
 export const computeListRowHeight = (_gridCardWidth = 200): number => 48
 export const computeListFontSize = (_gridCardWidth = 200): number => 14
 export const computeSearchListRowHeight = (

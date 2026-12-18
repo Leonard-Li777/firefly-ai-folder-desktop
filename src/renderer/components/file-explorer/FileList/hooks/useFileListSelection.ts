@@ -82,6 +82,10 @@ export const useFileListSelection = ({
 }: UseFileListSelectionProps) => {
   const lastSelectedIndexRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
+  const abortActiveDragRef = useRef<(() => void) | null>(null)
+  const abortDragSelection = useCallback(() => {
+    abortActiveDragRef.current?.()
+  }, [])
   const currentMousePosRef = useRef({ x: 0, y: 0 })
   const rafRef = useRef<number | null>(null)
   const syncDragSelectionOnScrollRef = useRef<(scrollTop: number) => void>(() => {})
@@ -410,6 +414,8 @@ export const useFileListSelection = ({
         const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
         const nextScroll = Math.max(0, Math.min(maxScroll, scroller.scrollTop + delta))
         if (nextScroll !== scroller.scrollTop) {
+          // 边缘自动滚动写入前递增 scrollEpochRef，作废并发的程序化 scrollToItem / scrollToOffset
+          listRef?.current?.bumpScrollEpoch?.()
           scroller.scrollTop = nextScroll
           syncDragSelectionOnScrollRef.current(nextScroll)
           edgeAutoScrollRafId = requestAnimationFrame(stepEdgeAutoScroll)
@@ -486,21 +492,34 @@ export const useFileListSelection = ({
         })
       }
 
-      const handleMouseUp = (upEvent: MouseEvent) => {
+      const cleanupDragListeners = () => {
         stopEdgeAutoScroll()
         window.removeEventListener('mousemove', handleMouseMove)
         window.removeEventListener('mouseup', handleMouseUp)
-        window.removeEventListener('blur', handleWindowBlur)
-
+        window.removeEventListener('pointerup', handleMouseUp)
+        window.removeEventListener('pointercancel', handleAbortDrag)
+        window.removeEventListener('lostpointercapture', handleAbortDrag)
+        window.removeEventListener('dragend', handleAbortDrag)
+        window.removeEventListener('contextmenu', handleAbortDrag)
+        window.removeEventListener('blur', handleAbortDrag)
+        window.removeEventListener('keydown', handleEscapeKey)
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+        if (abortActiveDragRef.current === handleAbortDrag) {
+          abortActiveDragRef.current = null
+        }
         if (originalUserSelect !== null) {
           document.body.style.userSelect = originalUserSelect
+          originalUserSelect = null
         }
         containerRef.current?.classList.remove('is-drag-selecting')
-
         if (rafRef.current !== null) {
           cancelAnimationFrame(rafRef.current)
           rafRef.current = null
         }
+      }
+
+      const handleMouseUp = (upEvent: MouseEvent) => {
+        cleanupDragListeners()
 
         let finalSelectionPaths = new Set<string>()
         const upDx = Math.abs(upEvent.clientX - startClientX)
@@ -575,30 +594,39 @@ export const useFileListSelection = ({
         }
       }
 
-      const handleWindowBlur = () => {
-        stopEdgeAutoScroll()
-        window.removeEventListener('mousemove', handleMouseMove)
-        window.removeEventListener('mouseup', handleMouseUp)
-        window.removeEventListener('blur', handleWindowBlur)
-        if (originalUserSelect !== null) {
-          document.body.style.userSelect = originalUserSelect
-        }
-        containerRef.current?.classList.remove('is-drag-selecting')
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
-        if (isDraggingRef.current) {
+      const handleAbortDrag = () => {
+        cleanupDragListeners()
+        if (isDraggingRef.current || useDragSelectStore.getState().isDragging) {
           useDragSelectStore.getState().endDrag()
           isDraggingRef.current = false
         }
       }
 
+      const handleEscapeKey = (keyEvent: KeyboardEvent) => {
+        if (keyEvent.key === 'Escape') {
+          handleAbortDrag()
+        }
+      }
+
+      const handleVisibilityChange = () => {
+        if (document.hidden) {
+          handleAbortDrag()
+        }
+      }
+
+      abortActiveDragRef.current = handleAbortDrag
       window.addEventListener('mousemove', handleMouseMove)
       window.addEventListener('mouseup', handleMouseUp)
-      window.addEventListener('blur', handleWindowBlur)
+      window.addEventListener('pointerup', handleMouseUp)
+      window.addEventListener('pointercancel', handleAbortDrag)
+      window.addEventListener('lostpointercapture', handleAbortDrag)
+      window.addEventListener('dragend', handleAbortDrag)
+      window.addEventListener('contextmenu', handleAbortDrag)
+      window.addEventListener('blur', handleAbortDrag)
+      window.addEventListener('keydown', handleEscapeKey)
+      document.addEventListener('visibilitychange', handleVisibilityChange)
     },
-    [calculateDragSelection, containerSize.width, containerRef, isPathEqual, emitSelection]
+    [calculateDragSelection, containerSize.width, containerRef, isPathEqual, emitSelection, listRef]
   )
 
   const handleItemClick = useCallback(
@@ -666,47 +694,28 @@ export const useFileListSelection = ({
 
   const scrollToIndex = useCallback(
     (index: number) => {
-      if (containerRef.current) {
-        const el = containerRef.current.querySelector(`[data-index="${index}"]`)
-        if (el) {
-          el.scrollIntoView({ block: 'nearest' })
-          return
+      // 整段 DOM 查询 + scrollIntoView 严格门控为仅 waterfall 视图执行，
+      // 避免 list/search-list/grid 宽表模式下 overscan 离屏行触发横向跳动
+      if (viewMode === 'waterfall') {
+        if (containerRef.current) {
+          const el = containerRef.current.querySelector(`[data-index="${index}"]`)
+          if (el) {
+            el.scrollIntoView({ block: 'nearest' })
+          }
         }
+        return
       }
 
       if (!listRef?.current) return
       try {
-        if (viewMode === 'grid') {
-          const { columnCount } = computeGridLayout(
-            containerSize.width,
-            gridCardWidth,
-            gridShowFullFileName,
-            GRID_MIN_COLUMN_WIDTH
-          )
-          const rowIndex = Math.floor(index / columnCount)
-          const columnIndex = index % columnCount
-          if (typeof listRef.current.scrollToCell === 'function') {
-            listRef.current.scrollToCell({
-              columnIndex,
-              rowIndex,
-              columnAlign: 'auto',
-              rowAlign: 'auto'
-            })
-          } else if (typeof listRef.current.scrollToItem === 'function') {
-            listRef.current.scrollToItem({ columnIndex, rowIndex })
-          }
-        } else {
-          if (typeof listRef.current.scrollToRow === 'function') {
-            listRef.current.scrollToRow({ index, align: 'auto' })
-          } else if (typeof listRef.current.scrollToItem === 'function') {
-            listRef.current.scrollToItem(index)
-          }
+        if (typeof listRef.current.scrollToItem === 'function') {
+          listRef.current.scrollToItem(index, { align: 'auto', behavior: 'auto' })
         }
       } catch (err) {
         logger.warn(LogCategory.RENDERER, '[useFileListSelection] scrollToIndex 失败:', err)
       }
     },
-    [listRef, viewMode, containerSize.width, containerRef]
+    [listRef, viewMode, containerRef]
   )
 
   const { handleKeyDown } = useFileListKeyboardNav({
@@ -770,6 +779,7 @@ export const useFileListSelection = ({
     handleItemClick,
     handleKeyDown,
     syncDragSelectionOnScroll,
+    abortDragSelection,
     isDraggingRef
   }
 }
