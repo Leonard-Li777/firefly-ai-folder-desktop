@@ -10,6 +10,7 @@
 
 import * as path from 'node:path'
 import * as crypto from 'node:crypto'
+import { logger, LogCategory } from '@firefly/shared'
 import type { ModularResourceDao, ModuleInstallState } from '../database/dao/modular-resource-dao'
 import type { EngineBridgeService } from '../engine-bridge'
 import type {
@@ -110,6 +111,32 @@ export function createDefaultEngineAdapter(): AvEnhanceSetupEngineAdapter {
   }
 }
 
+export function createDefaultEngineReadySubscriber(): (cb: () => void) => () => void {
+  return cb => {
+    try {
+      const eb = getEngineBridgeServiceLazy()
+      if (typeof eb.subscribe !== 'function') {
+        return () => {}
+      }
+      let wasConnected = Boolean(eb.getSnapshot?.()?.connected)
+      return eb.subscribe(snapshot => {
+        const isConnected = Boolean(snapshot?.connected)
+        const shouldFire = !wasConnected && isConnected
+        wasConnected = isConnected
+        if (shouldFire) {
+          cb()
+        }
+      })
+    } catch (err) {
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[AvEnhanceSetup] 订阅引擎就绪事件失败: ${err instanceof Error ? err.message : String(err)}`
+      )
+      return () => {}
+    }
+  }
+}
+
 export function createDefaultPowerResumeSubscriber(): (cb: () => void) => () => void {
   return cb => {
     try {
@@ -178,6 +205,7 @@ export function createDefaultDaoAdapter(): AvEnhanceSetupDaoAdapter {
   const fallback = createMemoryFallbackDaoAdapter()
 
   return {
+    isReadySync: () => tryGetLiveDao() !== null,
     getInstallStateSync: id => {
       const dao = tryGetLiveDao()
       if (!dao) return fallback.getInstallStateSync(id)

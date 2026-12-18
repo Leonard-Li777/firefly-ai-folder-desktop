@@ -43,6 +43,7 @@ import {
 } from '@firefly/shared'
 import {
   ModularResourceDao,
+  WEMM_MEDIA_ENHANCE_SLOT_SPECS,
   type BuiltinModuleRecord,
   type ResourceDownloadRecord,
   type ModuleKind,
@@ -514,8 +515,16 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
   }
 
   // 2. 对账模块状态（严守 engine_classic_light 对 mobile-clip 缺失的业务连续性保活）
+  const wemmManagedModuleIds = new Set<string>(
+    WEMM_MEDIA_ENHANCE_SLOT_SPECS.map(spec => spec.moduleId)
+  )
   const allModules = dao.modules.listAllSync()
   for (const mod of allModules) {
+    // WeMM 影音深度增强槽位（与 WEMM_MEDIA_ENHANCE_SLOT_SPECS 单一事实源 1:1 对齐）
+    // 由 AvEnhanceSetupService 独立对账，无 module_resource_downloads 绑定记录，严禁在此误重置。
+    if (wemmManagedModuleIds.has(mod.id)) {
+      continue
+    }
     if (
       mod.install_state === 'active' ||
       mod.install_state === 'installed_inactive' ||
@@ -741,6 +750,22 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
 
   if (resetModules.length > 0 || resetDownloads.length > 0) {
     host.persistOnboardingStateIfStaging?.()
+  }
+
+  // 5. DB 延迟就绪兜底：若引擎早于主库上线导致初始边沿回调被跳过，此处非阻塞补触发一次 WeMM 对账
+  const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+  if (!isTestEnv) {
+    void import('../ai/av-enhance-setup-service')
+      .then(({ AvEnhanceSetupService }) => {
+        const svc = AvEnhanceSetupService.getInstance()
+        if (!svc.hasReconciledStartup()) {
+          return svc.reconcileOnStartup({ force: true })
+        }
+        return undefined
+      })
+      .catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[ModularResource] 触发 WeMM 启动补对账失败:', err)
+      })
   }
 
   return {

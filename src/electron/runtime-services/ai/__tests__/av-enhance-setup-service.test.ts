@@ -896,6 +896,311 @@ describe('AvEnhanceSetupService & WemmModelsLockManager (Ticket 05)', () => {
     svc.dispose()
   })
 
+  it('reconcileOnStartup: 引擎滞后就绪与延迟开库时自动补跑并自愈为 active，且支持单飞去重与 dispose 退订', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'not_installed')
+    dao.states.set('wemm-stage3-video-2b', 'downloading')
+
+    let daoReady = false
+    let engineOnline = false
+    let profileCalls = 0
+    let engineReadyCb: (() => void) | null = null
+    let unsubscribed = false
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao: {
+        ...dao,
+        isReadySync: () => daoReady
+      },
+      subscribeEngineReady: cb => {
+        engineReadyCb = cb
+        return () => {
+          unsubscribed = true
+          engineReadyCb = null
+        }
+      },
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () =>
+          engineOnline ? { ok: true } : { ok: false, code: 'engine_offline' },
+        fetchWemmProfile: async () => {
+          profileCalls++
+          return {
+            ok: true,
+            status: 200,
+            data: {
+              modelsDir,
+              engineVersion: '1.2.0',
+              embedRuntimeReady: true,
+              embedModelReady: true,
+              videoRuntimeReady: true,
+              videoModelReady: true
+            }
+          }
+        },
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    // 1. 启动瞬间：库未就绪且引擎未就绪 -> 静默跳过，不标记已对账
+    await svc.reconcileOnStartup()
+    expect(svc.hasReconciledStartup()).toBe(false)
+    expect(profileCalls).toBe(0)
+
+    // 2. 库已开但引擎尚未在线 -> 仍跳过，不标记已对账
+    daoReady = true
+    await svc.reconcileOnStartup()
+    expect(svc.hasReconciledStartup()).toBe(false)
+    expect(profileCalls).toBe(0)
+
+    // 3. 引擎上线触发 subscribeEngineReady 回调（并发重入时单飞去重）
+    engineOnline = true
+    engineReadyCb?.()
+    await Promise.all([svc.reconcileOnStartup(), svc.reconcileOnStartup()])
+
+    expect(svc.hasReconciledStartup()).toBe(true)
+    expect(profileCalls).toBe(1)
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+    expect(dao.states.get('wemm-stage3-video-2b')).toBe('active')
+
+    svc.dispose()
+    expect(unsubscribed).toBe(true)
+  })
+
+  it('reconcileOnStartup: 在途失败对账期间触发 engineReady 时不丢唤醒，自动补跑并自愈为 active', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'not_installed')
+    dao.states.set('wemm-stage3-video-2b', 'downloading')
+
+    let engineReadyCb: (() => void) | null = null
+    let attempt = 0
+    let releaseFirstAttempt: (() => void) | null = null
+    const firstAttemptGate = new Promise<void>(resolve => {
+      releaseFirstAttempt = resolve
+    })
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      subscribeEngineReady: cb => {
+        engineReadyCb = cb
+        return () => {
+          engineReadyCb = null
+        }
+      },
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => {
+          attempt++
+          if (attempt === 1) {
+            await firstAttemptGate
+            return { ok: false, code: 'engine_offline' }
+          }
+          return { ok: true }
+        },
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir,
+            engineVersion: '1.2.0',
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: true,
+            videoModelReady: true
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    // 首次对账在途且即将返回失败
+    const firstRun = svc.reconcileOnStartup()
+    await Promise.resolve()
+
+    // 在途期间引擎上线触发上升沿 -> 登记 reconcilePending，不丢唤醒
+    engineReadyCb?.()
+    releaseFirstAttempt?.()
+    await firstRun
+    // 不再手动调用 reconcileOnStartup，等待 finally 自动拉起的补跑自行收敛
+    await vi.waitFor(() => {
+      expect(svc.hasReconciledStartup()).toBe(true)
+    })
+
+    expect(attempt).toBe(2)
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+    expect(dao.states.get('wemm-stage3-video-2b')).toBe('active')
+    svc.dispose()
+  })
+
+  it('reconcileOnStartup: 失败冷却期内跳过非强制重试，force=true 可穿透冷却', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'not_installed')
+    dao.states.set('wemm-stage3-video-2b', 'not_installed')
+
+    let ensureCalls = 0
+    let shouldSucceed = false
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => {
+          ensureCalls++
+          return shouldSucceed ? { ok: true } : { ok: false, code: 'engine_offline' }
+        },
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir,
+            engineVersion: '1.2.0',
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: false,
+            videoModelReady: false
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    // 首次失败 -> 进入 5s 冷却期
+    await svc.reconcileOnStartup()
+    expect(ensureCalls).toBe(1)
+    expect(svc.hasReconciledStartup()).toBe(false)
+
+    // 冷却期内非强制重试 -> 直接短路，不重复探活
+    shouldSucceed = true
+    await svc.reconcileOnStartup()
+    expect(ensureCalls).toBe(1)
+
+    // force: true 穿透冷却并自愈
+    await svc.reconcileOnStartup({ force: true })
+    expect(ensureCalls).toBe(2)
+    expect(svc.hasReconciledStartup('av_embed')).toBe(true)
+    expect(svc.hasReconciledStartup('av_video')).toBe(true)
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+    svc.dispose()
+  })
+
+  it('reconcileOnStartup: 探测抛异常 reject 时同样进入 5s 冷却期，force=true 可穿透恢复', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'not_installed')
+    dao.states.set('wemm-stage3-video-2b', 'not_installed')
+
+    let ensureCalls = 0
+    let shouldThrow = true
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => {
+          ensureCalls++
+          if (shouldThrow) {
+            throw new Error('ECONNREFUSED')
+          }
+          return { ok: true }
+        },
+        fetchWemmProfile: async () => ({
+          ok: true,
+          status: 200,
+          data: {
+            modelsDir,
+            engineVersion: '1.2.0',
+            embedRuntimeReady: true,
+            embedModelReady: true,
+            videoRuntimeReady: true,
+            videoModelReady: true
+          }
+        }),
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    await expect(svc.reconcileOnStartup()).rejects.toThrow('ECONNREFUSED')
+    expect(ensureCalls).toBe(1)
+
+    // 冷却期内非强制重试直接短路，不重复抛错
+    shouldThrow = false
+    await svc.reconcileOnStartup()
+    expect(ensureCalls).toBe(1)
+
+    // force: true 穿透冷却并完成自愈
+    await svc.reconcileOnStartup({ force: true })
+    expect(ensureCalls).toBe(2)
+    expect(svc.hasReconciledStartup()).toBe(true)
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('active')
+    expect(dao.states.get('wemm-stage3-video-2b')).toBe('active')
+    svc.dispose()
+  })
+
+  it('dispose: 在途对账被 disposed 守卫截断不写 DAO，且退订回调抛错相互隔离', async () => {
+    const dao = createFakeDao()
+    dao.states.set('wemm-stage2-omni-0.9b', 'not_installed')
+    dao.states.set('wemm-stage3-video-2b', 'not_installed')
+
+    let releaseProfile: (() => void) | null = null
+    const profileGate = new Promise<void>(resolve => {
+      releaseProfile = resolve
+    })
+    let powerUnsubCalled = false
+    let engineUnsubCalled = false
+
+    const svc = new AvEnhanceSetupService({
+      userDataPath: userDataDir,
+      dao,
+      subscribePowerResume: () => () => {
+        powerUnsubCalled = true
+        throw new Error('power unsub boom')
+      },
+      subscribeEngineReady: () => () => {
+        engineUnsubCalled = true
+        throw new Error('engine unsub boom')
+      },
+      engine: {
+        isBinaryAvailable: () => true,
+        ensureManagedTokenHost: async () => ({ ok: true }),
+        fetchWemmProfile: async () => {
+          await profileGate
+          return {
+            ok: true,
+            status: 200,
+            data: {
+              modelsDir,
+              engineVersion: '1.2.0',
+              embedRuntimeReady: true,
+              embedModelReady: true,
+              videoRuntimeReady: true,
+              videoModelReady: true
+            }
+          }
+        },
+        deleteWeMMModels: async () => ({ ok: true, status: 200 })
+      }
+    })
+
+    const inFlightReconcile = svc.reconcileOnStartup()
+    await Promise.resolve()
+
+    // 在途对账尚未返回时调用 dispose：不抛错且两边退订均被执行
+    expect(() => svc.dispose()).not.toThrow()
+    expect(powerUnsubCalled).toBe(true)
+    expect(engineUnsubCalled).toBe(true)
+
+    releaseProfile?.()
+    await inFlightReconcile
+
+    // disposed 后不得覆写 DAO 也不得标记已对账
+    expect(dao.states.get('wemm-stage2-omni-0.9b')).toBe('not_installed')
+    expect(dao.states.get('wemm-stage3-video-2b')).toBe('not_installed')
+    expect(svc.hasReconciledStartup()).toBe(false)
+  })
+
   it('runUninstallPipeline: 轮询遇 401 触发 forceTakeover 自愈并重发 requestStopWeMMFocus 后成功卸载', async () => {
     const dao = createFakeDao()
     dao.states.set('wemm-stage2-omni-0.9b', 'active')
