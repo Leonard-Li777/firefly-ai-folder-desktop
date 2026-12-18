@@ -130,6 +130,69 @@ export async function resolveWorkspaceEffectiveConfig(
   }
 }
 
+/**
+ * 从已解析的有效配置与全局 embedding 档位纯计算工作区能力指纹（无副作用单源）。
+ * 聚合 9 个能力相关字段，不含 userTier / hardwareInfo / globalEnableUnitRecognition 等无关字段。
+ */
+export function computeCapabilityFingerprintFromResolved(
+  effectiveConfig: EffectiveWorkspaceAIConfigResult,
+  globalEmbeddingProfile?: WorkspaceRuntimeContext['globalEmbeddingProfile']
+): string {
+  const ep = effectiveConfig.effectiveParams
+  const resolvedProfile =
+    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+  return [
+    ep.analysisMode,
+    ep.ocrModelSize,
+    ep.enableImageOcr,
+    ep.enableOfficeCover,
+    ep.videoAsrDurationSec,
+    ep.audioAnalysisDurationSec,
+    effectiveConfig.capabilities.asrEffectivelyEnabled,
+    effectiveConfig.capabilities.videoVisualAnalysisEnabled,
+    resolvedProfile
+  ].join('|')
+}
+
+/**
+ * 持久化进 `analysis_stats.attempted_empty.visualEmptyFp` 的收窄视觉子集指纹（带版本前缀 `v1:`），
+ * 仅随视觉能力变化翻转，避免调整 OCR/音频时长等无关配置引发全库视觉空标误复活。
+ */
+export function computeVisualCapabilityFingerprint(
+  effectiveConfig: EffectiveWorkspaceAIConfigResult,
+  globalEmbeddingProfile?: WorkspaceRuntimeContext['globalEmbeddingProfile']
+): string {
+  const ep = effectiveConfig.effectiveParams
+  const resolvedProfile =
+    globalEmbeddingProfile ?? workspaceRuntimeContextService.getRuntimeContext().globalEmbeddingProfile
+  return `v1:${ep.analysisMode}|${effectiveConfig.capabilities.videoVisualAnalysisEnabled}|${resolvedProfile}`
+}
+
+/**
+ * 无副作用纯函数：计算指定工作区当前的能力指纹。
+ * 配置解析失败时返回 `undefined`（调用方不得据此触发冷却表懒失效，防误清）。
+ */
+export async function computeCapabilityFingerprint(
+  workspaceId: number | null,
+  hasInstalledAiEngine?: boolean | null
+): Promise<string | undefined> {
+  try {
+    const effectiveConfig = await resolveWorkspaceEffectiveConfig(workspaceId, hasInstalledAiEngine)
+    const runtimeContext = workspaceRuntimeContextService.getRuntimeContext()
+    return computeCapabilityFingerprintFromResolved(
+      effectiveConfig,
+      runtimeContext.globalEmbeddingProfile
+    )
+  } catch (error) {
+    logger.warn(
+      LogCategory.ANALYSIS_QUEUE,
+      `[WorkspaceAnalysisContext] 计算工作区 ${workspaceId} 能力指纹失败:`,
+      error
+    )
+    return undefined
+  }
+}
+
 /** 在文件入口单次锁定工作区分析上下文（OBS-02）：消费已同步升级 `presetVersion: 2` 的最新 `policyVersion`。 */
 export async function lockWorkspaceAnalysisContext(
   workspaceId: number | null,
@@ -176,18 +239,10 @@ export async function lockWorkspaceAnalysisContext(
     }
   }
 
-  const ep = effectiveConfig.effectiveParams
-  const capabilityFingerprint = [
-    ep.analysisMode,
-    ep.ocrModelSize,
-    ep.enableImageOcr,
-    ep.enableOfficeCover,
-    ep.videoAsrDurationSec,
-    ep.audioAnalysisDurationSec,
-    effectiveConfig.capabilities.asrEffectivelyEnabled,
-    effectiveConfig.capabilities.videoVisualAnalysisEnabled,
+  const capabilityFingerprint = computeCapabilityFingerprintFromResolved(
+    effectiveConfig,
     runtimeContext.globalEmbeddingProfile
-  ].join('|')
+  )
 
   return {
     workspaceId,

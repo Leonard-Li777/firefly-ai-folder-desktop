@@ -107,7 +107,7 @@ export class FileProcessor {
       error?: string,
       extra?: any
     ) => void,
-    private pause: () => void,
+    private pause: (options?: { byUser?: boolean; byQuota?: boolean }) => void,
     private collectAnalysisStats: (
       timer: PerformanceTimer,
       effectiveAnalysisMode?: AnalysisMode
@@ -127,7 +127,7 @@ export class FileProcessor {
       getDependencies: () => this.getDependencies(),
       updateItemStatus: (itemId, status, progress, error, extra) =>
         this.updateItemStatus(itemId, status, progress, error, extra),
-      pause: () => this.pause(),
+      pause: options => this.pause(options),
       collectAnalysisStats: (timer, effectiveAnalysisMode) =>
         this.collectAnalysisStats(timer, effectiveAnalysisMode),
       getModelName: (modelId, mode) => this.getModelName(modelId, mode),

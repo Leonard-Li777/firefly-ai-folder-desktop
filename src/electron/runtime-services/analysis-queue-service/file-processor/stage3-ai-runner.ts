@@ -33,6 +33,8 @@ import {
   applyEffectiveNamingTemplatePostReconciliation
 } from './stage-persistence-helpers'
 import { prepareVideoNamingContext } from './video-timeline-context'
+import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import { computeVisualCapabilityFingerprint } from '../../system/workspace-analysis-context'
 
 export { runStage3GpuPhase } from './stage3-gpu-runner'
 
@@ -315,6 +317,15 @@ export async function runStage3SerialAiPhase(params: {
 
   // ========== 保存本地分析结果 ==========
   const serialCompletionStage = analysisMode === 'quick_name' ? 3 : 4
+  const isRendererThumbFile =
+    !isImage && !isVideo && isRendererThumbnailCapable(filePath) && Boolean(thumbnailRelativePath)
+  const hasRendererThumbVisualOutput =
+    isRendererThumbFile &&
+    Boolean(
+      (typeof processResult.multimodalContent === 'string' &&
+        processResult.multimodalContent.trim().length > 0) ||
+        (Array.isArray(dimResult?.tags) && dimResult.tags.length > 0)
+    )
   ;(processResult as any).effectiveAnalysisMode = analysisMode
   ;(processResult as any).appliedCapabilities = buildAppliedCapabilities({
     ocrModelSize: effectiveParams.ocrModelSize,
@@ -324,8 +335,28 @@ export async function runStage3SerialAiPhase(params: {
     isImage,
     isVideo,
     videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
-    nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled
+    nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
+    hasRendererThumbnailVisualOutput: hasRendererThumbVisualOutput
   })
+  // 三态闭环：渲染补图文件已尝试视觉分析但本轮无实质产出（且非取消/瞬态错误）时，写入 visualEmpty + visualEmptyFp 退出当前能力下的自动循环；
+  // 一旦视觉能力指纹变化（如切回全面分析或切换视觉编码配置），自动失效重评。
+  if (
+    isRendererThumbFile &&
+    !hasRendererThumbVisualOutput &&
+    !signal?.aborted &&
+    !(dimResult as any)?.error
+  ) {
+    const prevAttempted =
+      (processResult as any).attemptedEmpty && typeof (processResult as any).attemptedEmpty === 'object'
+        ? (processResult as any).attemptedEmpty
+        : {}
+    ;(processResult as any).attemptedEmpty = {
+      ...prevAttempted,
+      fileFingerprint,
+      visualEmpty: true,
+      visualEmptyFp: computeVisualCapabilityFingerprint(effectiveConfig)
+    }
+  }
 
   const { workspaceFile } = await saveLocalAnalysisResult(
     item,

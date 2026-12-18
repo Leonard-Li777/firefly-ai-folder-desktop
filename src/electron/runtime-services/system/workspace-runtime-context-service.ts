@@ -492,7 +492,7 @@ export class WorkspaceRuntimeContextService {
         globalEmbeddingProfile = 'classic_light'
       } else {
         const cfgProfile = ConfigOrchestrator.getInstance().getValue<string>(
-          'EMBEDDING_PROFILE' as any
+          'AI_EMBEDDING_PROFILE' as any
         )
         globalEmbeddingProfile = cfgProfile === 'gemma_unified' ? 'gemma_unified' : 'classic_light'
       }

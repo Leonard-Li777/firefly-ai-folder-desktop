@@ -17,7 +17,10 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { isAiStageEnabled, resolveEffectiveAnalysisMode } from '../../../config/analysis-mode'
 import { omniClient } from '../../../services/omni-client'
 import { decompressText } from '../../../utils/text-compressor'
-import type { EffectiveWorkspaceAIConfigResult } from '../../system/workspace-analysis-context'
+import {
+  computeVisualCapabilityFingerprint,
+  type EffectiveWorkspaceAIConfigResult
+} from '../../system/workspace-analysis-context'
 import { isDegenerateBlankMeta } from './omni-vector-persistence'
 
 const PLAN_CHUNK_SIZE = 256
@@ -306,6 +309,8 @@ function parseAnalysisStatsSafe(raw: string | null | undefined): {
     asrDurationSec?: number
     ocrEmpty?: boolean
     asrEmpty?: boolean
+    visualEmpty?: boolean
+    visualEmptyFp?: string
   }
 } {
   if (!raw) return { analysisStage: 0 }
@@ -1226,14 +1231,31 @@ function evaluateRowCompleteness(ctx: {
     }
   }
 
-  // 与 workspace-recovery-queue-service 同源对齐：3D/CAD/BIM/游戏动效/矢量设计格式缺失缩略图时记入 missing_thumbnail
-  if (
-    !row?.thumbnail_path &&
-    !missingReasons.includes('missing_thumbnail') &&
-    !missingReasons.includes('missing_office_cover') &&
-    isRendererThumbnailCapable(filePath)
-  ) {
-    missingReasons.push('missing_thumbnail')
+  // 与 workspace-recovery-queue-service 同源对齐：
+  // 3D/CAD/BIM/游戏动效/矢量设计格式缺失缩略图时记入 missing_thumbnail；
+  // 已有缩略图时按三态（visualTagsApplied / attempted_empty.visualEmpty + visualEmptyFp）判定是否需补视觉分析。
+  if (isRendererThumbnailCapable(filePath)) {
+    if (
+      !row?.thumbnail_path &&
+      !missingReasons.includes('missing_thumbnail') &&
+      !missingReasons.includes('missing_office_cover')
+    ) {
+      missingReasons.push('missing_thumbnail')
+    } else if (row?.thumbnail_path && applied?.visualTagsApplied !== true) {
+      const currentVisualFp = computeVisualCapabilityFingerprint(effectiveConfig)
+      const isSameFileFp =
+        !attemptedEmpty?.fileFingerprint ||
+        !row?.file_fingerprint ||
+        attemptedEmpty.fileFingerprint === row.file_fingerprint
+      const isVisualEmptyValid =
+        isSameFileFp &&
+        attemptedEmpty?.visualEmpty === true &&
+        typeof attemptedEmpty?.visualEmptyFp === 'string' &&
+        attemptedEmpty.visualEmptyFp === currentVisualFp
+      if (!isVisualEmptyValid && !missingReasons.includes('missing_visual_analysis')) {
+        missingReasons.push('missing_visual_analysis')
+      }
+    }
   }
 
   for (const r of hasVisualOrNsfwCapabilitySatisfied(

@@ -206,13 +206,42 @@ describe('AnalysisQueueService: getQueueStatus 与 getProgress', () => {
       .mockReturnValue(true)
     const abortSpy = vi.spyOn(internal.videoSegmentBackfillWorker, 'abortCurrent')
 
-    await service.pause(1)
+    await service.pause(1, { byUser: true })
 
-    // 主队列已暂停且无活跃主循环：通过公开 getSnapshot() 验证不再报 main_queue，且应主动唤醒后台补全而非中止
+    // DEC-9：主队列被用户暂停后不再绕过统一空闲调度器直接唤醒后台补全，而是置位 userPaused 门禁并安全让出
     expect(internal.running).toBe(false)
-    expect(service.getSnapshot().videoBackfill?.pauseReason).toBeUndefined()
+    expect(service.isUserPaused()).toBe(true)
+    expect(service.isSystemQuotaPaused()).toBe(false)
     expect(abortSpy).not.toHaveBeenCalled()
-    expect(scheduleSpy).toHaveBeenCalledWith('main_queue_paused')
+    expect(scheduleSpy).not.toHaveBeenCalled()
+  })
+
+  it('程序性 pause() 不置位 userPaused；配额 pause({ byQuota: true }) 置位 systemQuotaPaused 且不启动后台补全', async () => {
+    const internal = service as any
+    internal.queueManager = {
+      getSnapshot: () => ({ items: [], running: false }),
+      resetAnalyzingToPending: vi.fn()
+    }
+    internal.running = true
+    internal.runningWorkspaceStack = [1]
+    internal.isProcessingLoopActive = false
+
+    const scheduleSpy = vi
+      .spyOn(internal.videoSegmentBackfillWorker, 'scheduleStart')
+      .mockReturnValue(true)
+
+    await service.pause(1)
+    expect(service.isUserPaused()).toBe(false)
+    expect(service.isSystemQuotaPaused()).toBe(false)
+    expect(scheduleSpy).not.toHaveBeenCalled()
+
+    await service.pause(1, { byQuota: true })
+    expect(service.isSystemQuotaPaused()).toBe(true)
+    expect(service.isUserPaused()).toBe(false)
+    expect(scheduleSpy).not.toHaveBeenCalled()
+
+    service.clearSystemQuotaPause()
+    expect(service.isSystemQuotaPaused()).toBe(false)
   })
 
   it('用户已手动暂停后台补全时，暂停主队列不会强制启动补全且保持 pauseReason=user', async () => {

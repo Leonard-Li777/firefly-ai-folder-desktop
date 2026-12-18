@@ -80,6 +80,7 @@ import {
 } from './extension-and-precheck-helpers'
 import { panClusterPrecomputeScheduler } from '../filesystem/virtual-directory-service/pan-cluster-precompute-scheduler'
 import { idleBackfillCoordinator } from '../system/idle-backfill-coordinator'
+import { rendererThumbnailBackfillService } from '../filesystem/renderer-thumbnail-backfill-service'
 import {
   createAnalysisDbWriterProcess,
   createAnalysisOrphanWatchdog,
@@ -157,6 +158,10 @@ export class AnalysisQueueService {
   private activeCycleWorkspaceId: number | null = null
   /** 最近一次主循环执行过的工作区 ID（用于 main_queue_idle 时传递目标工作区） */
   private lastActiveWorkspaceId: number | null = null
+  /** DEC-9: 用户主动暂停主分析队列标记（与程序性 pause、系统配额硬停正交） */
+  private userPaused = false
+  /** 硬账单/配额门禁：私有目录配额用尽触发，与 userPaused 正交，防止后台补全绕过硬配额 */
+  private systemQuotaPaused = false
   private lifecyclePhase: QueueLifecyclePhase = 'idle'
   private warmupHintCode: WarmupHintCode | undefined = undefined
   private backoffMs = 50
@@ -255,10 +260,13 @@ export class AnalysisQueueService {
 
     this.statsCollector = new AnalysisStatsCollector()
     this.videoSegmentBackfillWorker = createVideoSegmentBackfillWorker({
-      // 仅当主分析队列处于活跃运行态（运行中/主循环未退出/运行栈非空）时让路；
-      // 主队列被用户暂停后虽仍有 pending 项，但并未在分析新文件，应放行后台长视频补全。
       isMainQueueActive: () =>
         this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      isUserPaused: () => this.userPaused,
+      isSystemQuotaPaused: () => this.systemQuotaPaused,
+      onDrained: (wsId, info) => {
+        idleBackfillCoordinator.onVideoBackfillDrained(wsId ?? this.lastActiveWorkspaceId, info)
+      },
       emitSnapshotUpdate: () => {
         this.writeDispatcher.emitUpdate()
       },
@@ -273,7 +281,21 @@ export class AnalysisQueueService {
     idleBackfillCoordinator.updateDeps({
       isMainQueueActive: () =>
         this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
-      startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason)
+      isUserPaused: () => this.userPaused,
+      isSystemQuotaPaused: () => this.systemQuotaPaused,
+      isVideoBackfillRunning: () => this.videoSegmentBackfillWorker.isRunning(),
+      startVideoBackfill: reason => this.videoSegmentBackfillWorker.scheduleStart(reason),
+      resumeCanonicalIfPending: (wsId, maxBatch) =>
+        canonicalMaintenanceService.resumeCanonicalIfPending(wsId, maxBatch)
+    })
+    rendererThumbnailBackfillService.setRuntimeDeps({
+      isUserPaused: () => this.userPaused,
+      isMainQueueActive: () =>
+        this.running || this.isProcessingLoopActive || this.runningWorkspaceStack.length > 0,
+      clearRecoveryCooldown: (wsId, ids, options) =>
+        idleBackfillCoordinator.clearRecoveryCooldown(wsId, ids, options),
+      scheduleOnMainQueueIdle: (wsId, reason) =>
+        idleBackfillCoordinator.scheduleOnMainQueueIdle(wsId, reason)
     })
     this.orphanWatchdog = createAnalysisOrphanWatchdog({
       isItemActive: itemId =>
@@ -302,7 +324,7 @@ export class AnalysisQueueService {
       aiServiceManager: this.aiServiceManager,
       statsCollector: this.statsCollector,
       writeDispatcher: this.writeDispatcher,
-      pause: () => this.pause(),
+      pause: options => this.pause(undefined, options),
       addItems: async (inputs, forceReanalyze) => {
         await this.addItems(inputs, forceReanalyze)
       },
@@ -675,7 +697,14 @@ export class AnalysisQueueService {
     }
   }
 
-  async start(workspaceId?: number): Promise<void> {
+  async start(workspaceId?: number, options?: { byUser?: boolean }): Promise<void> {
+    if (this.systemQuotaPaused && !options?.byUser) {
+      logger.info(
+        LogCategory.ANALYSIS_QUEUE,
+        '[分析队列] 处于系统配额硬停状态，拒绝非用户显式发起的 start()'
+      )
+      return
+    }
     if (workspaceId) {
       if (!(await this.ensureWorkspaceConfigReadyOrBrake(workspaceId, false))) return
       // 步骤 1：指定了工作空间，先置顶运行栈
@@ -704,6 +733,10 @@ export class AnalysisQueueService {
       }
     }
 
+    this.userPaused = false
+    if (options?.byUser) {
+      this.systemQuotaPaused = false
+    }
     this.running = true
     idleBackfillCoordinator.onMainQueueActivated()
     this.videoSegmentBackfillWorker.requestYield()
@@ -1095,13 +1128,44 @@ export class AnalysisQueueService {
     }
   }
 
-  async pause(workspaceId?: number): Promise<void> {
+  isUserPaused(): boolean {
+    return this.userPaused
+  }
+
+  isSystemQuotaPaused(): boolean {
+    return this.systemQuotaPaused
+  }
+
+  clearSystemQuotaPause(): void {
+    if (!this.systemQuotaPaused) return
+    this.systemQuotaPaused = false
+    if (!this.userPaused && !this.running && !this.isProcessingLoopActive && this.runningWorkspaceStack.length === 0) {
+      idleBackfillCoordinator.onPauseStateChanged(false, this.lastActiveWorkspaceId)
+    }
+  }
+
+  async pause(
+    workspaceId?: number,
+    options?: { byUser?: boolean; byQuota?: boolean }
+  ): Promise<void> {
     let targetWsId = workspaceId
     if (!targetWsId) {
       const currentWs = await databaseService.getCurrentWorkspaceDirectory()
       if (currentWs?.id) {
         targetWsId = currentWs.id
       }
+    }
+
+    if (options?.byUser) {
+      this.userPaused = true
+    }
+    if (options?.byQuota) {
+      this.systemQuotaPaused = true
+    }
+    if (options?.byUser || options?.byQuota) {
+      idleBackfillCoordinator.onPauseStateChanged(true, targetWsId ?? this.lastActiveWorkspaceId)
+      // D-9 安全边界让出：不硬中断在途长视频切片，仅在安全边界停止继续取新切片
+      this.videoSegmentBackfillWorker.requestSafeBoundaryYield()
     }
 
     if (targetWsId) {
@@ -1140,11 +1204,8 @@ export class AnalysisQueueService {
       this.runningWorkspaceStack.length === 0 ? undefined : targetWsId
     )
 
-    // 主队列已暂停且主循环已退出时，立即唤醒独立长视频后台补全（尊重 userPaused / visualBreakerPaused）；
-    // 若主循环仍在收尾退出中，将在主循环退出点（isProcessingLoopActive = false 后）无缝唤醒。
-    if (!this.running && this.runningWorkspaceStack.length === 0 && !this.isProcessingLoopActive) {
-      this.videoSegmentBackfillWorker.scheduleStart('main_queue_paused')
-    }
+    // DEC-9：移除原 scheduleStart('main_queue_paused') 绕过入口；
+    // 用户暂停与配额硬停由统一空闲级联调度器门禁拦截，恢复后经主队列空闲信号重新触发级联评估。
     this.wakeVisualBreakerWaiter()
 
     this.writeDispatcher.emitUpdate()

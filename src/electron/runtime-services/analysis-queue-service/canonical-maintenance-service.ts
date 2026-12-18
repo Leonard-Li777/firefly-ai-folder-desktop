@@ -136,6 +136,12 @@ export interface CanonicalMaintenanceDeps {
   enqueueReanalysis(
     inputs: Array<{ path: string; name: string; size: number; type: string }>
   ): Promise<void>
+  /** DEC-9: 用户主动暂停主队列门禁（可选，未注入时默认 false） */
+  isUserPaused?: () => boolean
+  /** 硬配额/账单暂停门禁（可选，未注入时默认 false） */
+  isSystemQuotaPaused?: () => boolean
+  /** 共享空闲重析 30 条配额申请器（可选，未注入时不限流） */
+  acquireIdleReanalysisQuota?: (requested: number) => number
   /** 时钟（测试可注入） */
   now(): number
 }
@@ -182,6 +188,38 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
         inputs.map(i => ({ ...i, forceReanalyze: true })),
         true
       )
+    },
+    isUserPaused: () => {
+      try {
+        // 惰性读取避免循环依赖
+        const mod = require('./index') as { analysisQueueService?: { isUserPaused?: () => boolean } }
+        return Boolean(mod?.analysisQueueService?.isUserPaused?.())
+      } catch {
+        return false
+      }
+    },
+    isSystemQuotaPaused: () => {
+      try {
+        const mod = require('./index') as {
+          analysisQueueService?: { isSystemQuotaPaused?: () => boolean }
+        }
+        return Boolean(mod?.analysisQueueService?.isSystemQuotaPaused?.())
+      } catch {
+        return false
+      }
+    },
+    acquireIdleReanalysisQuota: requested => {
+      try {
+        const mod = require('../system/idle-backfill-coordinator') as {
+          idleBackfillCoordinator?: { acquireIdleReanalysisQuota?: (n: number) => number }
+        }
+        if (mod?.idleBackfillCoordinator?.acquireIdleReanalysisQuota) {
+          return mod.idleBackfillCoordinator.acquireIdleReanalysisQuota(requested)
+        }
+      } catch {
+        // ignore in isolated test env
+      }
+      return requested
     },
     now: () => Date.now()
   }
@@ -283,8 +321,72 @@ export class CanonicalMaintenanceService {
   private pendingMaintenanceReason: string | null = null
   /** 最近一次维护摘要（供设置页与测试观测） */
   private lastMaintenance: CanonicalRebuildCounts['lastMaintenance'] = null
+  /** 探活是否因暂停门控或 30 条共享配额耗尽而挂起（供 resumeCanonicalIfPending 断点续跑） */
+  private suspendedByGateOrQuota = false
 
   constructor(private readonly deps: CanonicalMaintenanceDeps) {}
+
+  /** 是否有被门控/配额挂起待续跑的探活游标 */
+  hasPendingResumeWork(): boolean {
+    if (this.suspendedByGateOrQuota) return true
+    for (const cursor of this.probeCursors.values()) {
+      if (cursor !== null) return true
+    }
+    return false
+  }
+
+  /**
+   * 统一空闲级联调度器（Slice C）驱动的 C 类游标续跑入口：
+   * 仅在存在挂起/未完结探活游标且未触发暂停/配额门禁时执行，单轮入队严格 ≤ maxBatch。
+   */
+  async resumeCanonicalIfPending(_workspaceId: number, maxBatch: number): Promise<number> {
+    if (maxBatch <= 0) return 0
+    if (this.maintenanceRunning) return 0
+    if (this.deps.isUserPaused?.() || this.deps.isSystemQuotaPaused?.()) {
+      return 0
+    }
+    if (!this.hasPendingResumeWork()) {
+      return 0
+    }
+    this.maintenanceRunning = true
+    try {
+      const profile = await this.deps.resolveProfile()
+      const gemmaDim = this.deps.resolveGemmaDim()
+      const specs = [
+        ...resolveActiveSlotSpecs(profile, gemmaDim, this.deps.isClipEnabled()),
+        ...resolveSwitchSlotSpecs(profile, gemmaDim)
+      ]
+      const seen = new Set<string>()
+      let totalRequeued = 0
+      let anySuspended = false
+      for (const spec of specs) {
+        const remaining = maxBatch - totalRequeued
+        if (remaining <= 0) {
+          anySuspended = true
+          break
+        }
+        const res = await this.probeSlotWithControl(spec, CANONICAL_MAINTENANCE_BATCH_SIZE, seen, {
+          isManual: false,
+          maxBatch: remaining
+        })
+        totalRequeued += res.requeued
+        if (res.suspended) {
+          anySuspended = true
+          break
+        }
+      }
+      this.suspendedByGateOrQuota = anySuspended
+      return totalRequeued
+    } catch (err: any) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[CanonicalMaintenance] 协调器续跑探活异常: ${err?.message ?? err}`
+      )
+      return 0
+    } finally {
+      this.maintenanceRunning = false
+    }
+  }
 
   /**
    * 档位/维度切换后的完整维护任务（工单 06 主入口）。
@@ -354,9 +456,19 @@ export class CanonicalMaintenanceService {
         ...resolveActiveSlotSpecs(profile, gemmaDim, this.deps.isClipEnabled()),
         ...resolveSwitchSlotSpecs(profile, gemmaDim)
       ]
+      const isManual = reason === 'manual_rebuild' || reason.startsWith('manual')
+      let anySuspended = false
       for (const spec of specs) {
-        requeued += await this.probeSlot(spec, CANONICAL_MAINTENANCE_BATCH_SIZE, seen)
+        const res = await this.probeSlotWithControl(spec, CANONICAL_MAINTENANCE_BATCH_SIZE, seen, {
+          isManual
+        })
+        requeued += res.requeued
+        if (res.suspended) {
+          anySuspended = true
+          break
+        }
       }
+      this.suspendedByGateOrQuota = anySuspended
       await this.runBackfill()
     } catch (err: any) {
       // 维护任务整体失败只 warn：绝不影响分析队列与调用方
@@ -412,18 +524,30 @@ export class CanonicalMaintenanceService {
     batchSize = CANONICAL_MAINTENANCE_BATCH_SIZE,
     seen?: Set<string>
   ): Promise<number> {
+    const res = await this.probeSlotWithControl(spec, batchSize, seen, { isManual: false })
+    return res.requeued
+  }
+
+  private async probeSlotWithControl(
+    spec: SlotProbeSpec,
+    batchSize = CANONICAL_MAINTENANCE_BATCH_SIZE,
+    seen?: Set<string>,
+    control?: { isManual?: boolean; maxBatch?: number }
+  ): Promise<{ requeued: number; suspended: boolean }> {
     let requeued = 0
+    let suspended = false
+    const isManual = control?.isManual === true
     for (let batch = 0; batch < PROBE_MAX_BATCHES_PER_SLOT; batch++) {
       const dao = this.deps.resolveDao()
-      const cursor = this.probeCursors.get(spec.label) ?? null
+      const prevCursor = this.probeCursors.get(spec.label) ?? null
       const fingerprints =
         spec.source === 'image'
           ? dao.listAnalyzedFingerprintsByFileGroup({
               fileGroups: ['image'],
               batchSize,
-              afterFingerprint: cursor
+              afterFingerprint: prevCursor
             })
-          : dao.listAnalyzedFingerprints({ batchSize, afterFingerprint: cursor })
+          : dao.listAnalyzedFingerprints({ batchSize, afterFingerprint: prevCursor })
 
       if (fingerprints.length === 0) {
         this.probeCursors.set(spec.label, null)
@@ -442,8 +566,6 @@ export class CanonicalMaintenanceService {
         )
         break
       }
-      // 只有探活成功才推进游标：失败批次必须留待下一轮重试
-      this.probeCursors.set(spec.label, fingerprints[fingerprints.length - 1])
 
       const byFingerprint = new Map<string, OmniVectorGetItem>()
       for (const item of res.vectors) byFingerprint.set(item.fileFingerprint, item)
@@ -488,11 +610,34 @@ export class CanonicalMaintenanceService {
       if (toRequeue.length > 0) {
         // 单次维护任务内去重：同一文件被多个槽位判异空间时只入队一次
         const fresh = seen ? toRequeue.filter(fp => !seen.has(fp)) : toRequeue
-        for (const fp of fresh) seen?.add(fp)
         if (fresh.length > 0) {
-          requeued += await this.requeueForReanalysis(dao, fresh, spec.label, reasons)
+          const remainingBudget =
+            control?.maxBatch !== undefined
+              ? Math.max(0, control.maxBatch - requeued)
+              : undefined
+          const outcome = await this.requeueForReanalysis(dao, fresh, spec.label, reasons, {
+            isManual,
+            maxBatch: remainingBudget
+          })
+          for (const fp of outcome.enqueuedFingerprints) {
+            seen?.add(fp)
+          }
+          requeued += outcome.enqueuedCount
+          if (outcome.suspended) {
+            suspended = true
+            this.suspendedByGateOrQuota = true
+            // 统一游标挂起协议：若部分入队则推进至最后已入队指纹，若 0 条入队则保留 prevCursor 断点不推进
+            if (outcome.lastEnqueuedFingerprint) {
+              this.probeCursors.set(spec.label, outcome.lastEnqueuedFingerprint)
+            } else {
+              this.probeCursors.set(spec.label, prevCursor)
+            }
+            break
+          }
         }
       }
+      // 本批未挂起，安全推进游标
+      this.probeCursors.set(spec.label, fingerprints[fingerprints.length - 1])
       logger.debug(
         LogCategory.ANALYSIS_QUEUE,
         `[CanonicalMaintenance] 槽位探活 ${spec.label}（dim=${spec.dim}）：匹配=${matched}, ` +
@@ -503,38 +648,90 @@ export class CanonicalMaintenanceService {
         break
       }
     }
-    return requeued
+    return { requeued, suspended }
   }
 
-  /** 把异空间/缺失指纹送入重析队列（forceReanalyze），失败只 warn */
+  /** 把异空间/缺失指纹送入重析队列（forceReanalyze），受双门禁与 30 条共享配额约束 */
   private async requeueForReanalysis(
     dao: CanonicalDao,
     fingerprints: string[],
     label: string,
-    reasons: string[]
-  ): Promise<number> {
+    reasons: string[],
+    options?: { isManual?: boolean; maxBatch?: number }
+  ): Promise<{
+    enqueuedCount: number
+    suspended: boolean
+    enqueuedFingerprints: string[]
+    lastEnqueuedFingerprint?: string
+  }> {
     try {
+      const isManual = options?.isManual === true
+      const systemQuotaPaused = Boolean(this.deps.isSystemQuotaPaused?.())
+      const userPaused = Boolean(this.deps.isUserPaused?.())
+      // 硬账单门禁（systemQuotaPaused）任何路径禁止绕过；用户暂停门禁拦截全部非手动自主路径
+      if (systemQuotaPaused || (!isManual && userPaused)) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 槽位 ${label} 探活挂起 (reason=suspended_by_pause_gate, userPaused=${userPaused}, systemQuotaPaused=${systemQuotaPaused}, pending=${fingerprints.length})，保留游标断点待恢复续跑`
+        )
+        return { enqueuedCount: 0, suspended: true, enqueuedFingerprints: [] }
+      }
+
       const inputs = dao.listReanalysisInputs(fingerprints)
       if (inputs.length === 0) {
         logger.warn(
           LogCategory.ANALYSIS_QUEUE,
           `[CanonicalMaintenance] 槽位 ${label} 有 ${fingerprints.length} 个异空间指纹但解析不到物理路径，跳过入队`
         )
-        return 0
+        return { enqueuedCount: 0, suspended: false, enqueuedFingerprints: [] }
       }
-      await this.deps.enqueueReanalysis(inputs)
+
+      let allowed = inputs.length
+      if (options?.maxBatch !== undefined) {
+        allowed = Math.min(allowed, Math.max(0, options.maxBatch))
+      }
+      if (!isManual && this.deps.acquireIdleReanalysisQuota) {
+        allowed = Math.min(allowed, this.deps.acquireIdleReanalysisQuota(allowed))
+      }
+
+      if (allowed <= 0) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 槽位 ${label} 探活挂起 (reason=suspended_by_shared_quota, pending=${inputs.length})，保留游标断点待下轮空闲波次续跑`
+        )
+        return { enqueuedCount: 0, suspended: true, enqueuedFingerprints: [] }
+      }
+
+      const slicedInputs = allowed < inputs.length ? inputs.slice(0, allowed) : inputs
+      const suspended = allowed < inputs.length
+      // 使用 listReanalysisInputs 返回项自带的精确 fileFingerprint，避免孤儿指纹跳过导致数组下标错位
+      const slicedFps = slicedInputs.map(it => it.fileFingerprint).filter(Boolean)
+
+      await this.deps.enqueueReanalysis(slicedInputs)
       const reasonSummary = Array.from(new Set(reasons)).join(',')
-      logger.warn(
-        LogCategory.ANALYSIS_QUEUE,
-        `[CanonicalMaintenance] 槽位 ${label} 检出异空间/缺失 ${inputs.length} 个文件（${reasonSummary}），已入重析队列`
-      )
-      return inputs.length
+      if (suspended) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 槽位 ${label} 命中共享配额上限 (reason=suspended_by_shared_quota)，本批仅入队 ${slicedInputs.length}/${inputs.length} 个文件，剩余保留游标续跑`
+        )
+      } else {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[CanonicalMaintenance] 槽位 ${label} 检出异空间/缺失 ${slicedInputs.length} 个文件（${reasonSummary}），已入重析队列`
+        )
+      }
+      return {
+        enqueuedCount: slicedInputs.length,
+        suspended,
+        enqueuedFingerprints: slicedFps,
+        lastEnqueuedFingerprint: slicedFps[slicedFps.length - 1]
+      }
     } catch (err: any) {
       logger.warn(
         LogCategory.ANALYSIS_QUEUE,
         `[CanonicalMaintenance] 槽位 ${label} 重析入队失败（不影响分析队列）: 原因=${err?.message ?? err}`
       )
-      return 0
+      return { enqueuedCount: 0, suspended: false, enqueuedFingerprints: [] }
     }
   }
 
@@ -552,6 +749,13 @@ export class CanonicalMaintenanceService {
     }
     this.backfillRunning = true
     try {
+      if (this.deps.isUserPaused?.() || this.deps.isSystemQuotaPaused?.()) {
+        logger.info(
+          LogCategory.ANALYSIS_QUEUE,
+          '[CanonicalMaintenance] 用户暂停或配额硬停门禁激活，canonical 回填暂停（保留游标断点待恢复续跑）'
+        )
+        return { candidates: 0, solidified: 0, paused: true, nextCursor: this.backfillCursor }
+      }
       if (await this.deps.isQueueBusy()) {
         logger.debug(
           LogCategory.ANALYSIS_QUEUE,
@@ -576,7 +780,11 @@ export class CanonicalMaintenanceService {
       let solidified = 0
       for (let i = 0; i < fingerprints.length; i++) {
         const fp = fingerprints[i]
-        if (await this.deps.isQueueBusy()) {
+        if (
+          this.deps.isUserPaused?.() ||
+          this.deps.isSystemQuotaPaused?.() ||
+          (await this.deps.isQueueBusy())
+        ) {
           // 游标只推进到**已处理**的最后一个指纹：未处理的必须留给下次续跑，
           // 否则会静默跳过整批剩余候选（切档后这部分行永不重算）。
           this.backfillCursor = i > 0 ? fingerprints[i - 1] : this.backfillCursor
@@ -708,6 +916,7 @@ export class CanonicalMaintenanceService {
     this.probeCursors.clear()
     this.backfillCursor = null
     this.lastMaintenance = null
+    this.suspendedByGateOrQuota = false
   }
 }
 

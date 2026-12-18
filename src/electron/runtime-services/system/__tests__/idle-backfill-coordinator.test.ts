@@ -27,9 +27,17 @@ vi.mock('electron-conf', () => ({
   }
 }))
 
-import { IdleBackfillCoordinator } from '../idle-backfill-coordinator'
+import {
+  IdleBackfillCoordinator,
+  buildCooldownKey,
+  resolveRuntimeResourceProfile
+} from '../idle-backfill-coordinator'
 import type { RecoverableFileItem } from '../workspace-recovery-queue-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
+import { shouldSkipQualityScoring } from '../../analysis-queue-service/file-processor/quality-scoring-skip-policy'
+import { buildAppliedCapabilities } from '../../analysis-queue-service/file-processor/stage-shared'
+import { rendererThumbnailBackfillService } from '../../filesystem/renderer-thumbnail-backfill-service'
+import { CanonicalMaintenanceService } from '../../analysis-queue-service/canonical-maintenance-service'
 
 describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
   beforeEach(() => {
@@ -162,6 +170,504 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
 
     coordinator.onWeMMWaveStateChanged(false, 1)
     expect(setPaused).toHaveBeenCalledWith(false)
+  })
+
+  it('TC-07: 用户暂停与系统配额硬停正交否决 A/B/C/D3，恢复后自动重新评估', async () => {
+    let userPaused = true
+    let quotaPaused = false
+    const enqueueAutoRecovery = vi.fn().mockResolvedValue({
+      success: true,
+      queued: 0,
+      rendererThumbQueued: 0,
+      nonVideoQueued: 0
+    })
+    const startVideoBackfill = vi.fn(() => false)
+    const resumeCanonicalIfPending = vi.fn().mockResolvedValue(0)
+    const tryStartWeMMAutoIdle = vi.fn().mockResolvedValue(false)
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      isUserPaused: () => userPaused,
+      isSystemQuotaPaused: () => quotaPaused,
+      startVideoBackfill,
+      enqueueAutoRecovery,
+      resumeCanonicalIfPending,
+      tryStartWeMMAutoIdle,
+      debounceMs: 50
+    })
+
+    // 用户暂停态：全链拦截
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(100)
+    expect(enqueueAutoRecovery).not.toHaveBeenCalled()
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+    expect(resumeCanonicalIfPending).not.toHaveBeenCalled()
+    expect(tryStartWeMMAutoIdle).not.toHaveBeenCalled()
+
+    // 切换到系统配额硬停：仍全链拦截
+    userPaused = false
+    quotaPaused = true
+    coordinator.onPauseStateChanged(false, 1)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(enqueueAutoRecovery).not.toHaveBeenCalled()
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+
+    // 解除配额硬停并通知暂停态解除：自动补发一次评估
+    quotaPaused = false
+    coordinator.onPauseStateChanged(false, 1)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(enqueueAutoRecovery).toHaveBeenCalledTimes(1)
+    expect(startVideoBackfill).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-11: 能力指纹变化触发冷却懒失效并受固定 30 分钟窗口 3 次上限保护；源文件指纹变更清零上限', async () => {
+    let nowMs = 1_000_000
+    let currentFp = 'v1:fp_A'
+    let currentFileFp = 'file_fp_1'
+
+    const makeItem = (): RecoverableFileItem => ({
+      workspaceFileId: 101,
+      fileFingerprint: currentFileFp,
+      path: 'D:/ws/doc.png',
+      name: 'doc.png',
+      fileSize: 2048,
+      missingReasons: ['missing_image_ocr'],
+      isPendingVideo: false
+    })
+
+    const skippedLog: boolean[] = []
+    const enqueueAutoRecovery = vi.fn(async (_wsId, _ids, opts) => {
+      const item = makeItem()
+      const skipped = opts?.shouldSkipItem ? opts.shouldSkipItem(item, currentFp) : false
+      skippedLog.push(skipped)
+      if (!skipped) {
+        opts?.onAutoDispatched?.([item], currentFp)
+        return { success: true, queued: 1, rendererThumbQueued: 0, nonVideoQueued: 1 }
+      }
+      return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+    })
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill: () => false,
+      enqueueAutoRecovery,
+      now: () => nowMs,
+      debounceMs: 20,
+      cooldownMs: 30 * 60 * 1000
+    })
+
+    // 第 1 次派发写入冷却表（fp_A）
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(skippedLog).toEqual([false])
+
+    // 3 次能力指纹震荡（fp_B / fp_C / fp_D）均触发懒失效放行（count: 1, 2, 3）
+    for (const fp of ['v1:fp_B', 'v1:fp_C', 'v1:fp_D']) {
+      nowMs += 1000
+      currentFp = fp
+      coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+      await vi.advanceTimersByTimeAsync(30)
+    }
+    expect(skippedLog).toEqual([false, false, false, false])
+
+    // 第 4 次能力指纹变化（fp_E）命中固定窗口 3 次上限，强制冷却拦截
+    nowMs += 1000
+    currentFp = 'v1:fp_E'
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(skippedLog).toEqual([false, false, false, false, true])
+
+    // 源文件被用户真实替换（fileFingerprint 变化）→ 立即放行并清零 cap
+    nowMs += 1000
+    currentFileFp = 'file_fp_2'
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(skippedLog).toEqual([false, false, false, false, true, false])
+  })
+
+  it('TC-12: evalEpoch 防 TOCTOU（异步期间主队列激活或暂停则 isStillEligible 返回 false）', async () => {
+    let eligibleDuringAsync: boolean | undefined
+    let releaseAsync!: () => void
+    const asyncGate = new Promise<void>(resolve => {
+      releaseAsync = resolve
+    })
+
+    const enqueueAutoRecovery = vi.fn(async (_wsId, _ids, opts) => {
+      await asyncGate
+      eligibleDuringAsync = opts?.isStillEligible?.()
+      return { success: true, queued: 0, rendererThumbQueued: 0, nonVideoQueued: 0 }
+    })
+
+    const startVideoBackfill = vi.fn(() => false)
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill,
+      enqueueAutoRecovery,
+      debounceMs: 20
+    })
+
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(25)
+    expect(enqueueAutoRecovery).toHaveBeenCalledTimes(1)
+
+    // 异步恢复扫描期间，主队列被用户激活 → evalEpoch 递增
+    coordinator.onMainQueueActivated()
+    releaseAsync()
+    await vi.advanceTimersByTimeAsync(10)
+
+    expect(eligibleDuringAsync).toBe(false)
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+  })
+
+  it('TC-13: A/C 按 workspaceId 单来源轮换与 30 条共享配额，防互相饿死', async () => {
+    const order: string[] = []
+    let quotaInsideWindow: number[] = []
+    const enqueueAutoRecovery = vi.fn(async () => {
+      order.push('A')
+      return { success: true, queued: 10, rendererThumbQueued: 0, nonVideoQueued: 10 }
+    })
+    const resumeCanonicalIfPending = vi.fn(async (_wsId: number, maxBatch: number) => {
+      order.push(`C:${maxBatch}`)
+      quotaInsideWindow = [
+        coordinator.acquireIdleReanalysisQuota(20),
+        coordinator.acquireIdleReanalysisQuota(20),
+        coordinator.acquireIdleReanalysisQuota(5)
+      ]
+      return 5
+    })
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill: () => false,
+      enqueueAutoRecovery,
+      resumeCanonicalIfPending,
+      debounceMs: 20,
+      autoRecoveryBatchLimit: 30
+    })
+
+    // 评估窗口外申请共享配额必须恒返回 0
+    expect(coordinator.acquireIdleReanalysisQuota(10)).toBe(0)
+
+    // 第 1 轮：工作区 1 默认先 A
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    // 第 2 轮：工作区 1 轮换至 C（不饿死 C），且单波次共享配额上限严格 ≤ 30
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    // 第 3 轮：工作区 1 再轮换回 A
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+
+    expect(order).toEqual(['A', 'C:30', 'A'])
+    expect(quotaInsideWindow).toEqual([20, 10, 0])
+    expect(coordinator.acquireIdleReanalysisQuota(5)).toBe(0)
+  })
+
+  it('TC-14: resolveRuntimeResourceProfile 严格维持 B ⊥ D3 无条件保守互斥且映射 DML 可观测标签', () => {
+    expect(
+      resolveRuntimeResourceProfile({ directmlDisabled: false, isWeMMWaveActive: false })
+    ).toEqual({
+      directmlDisabled: false,
+      videoBackfillAllowed: true,
+      videoVisualBackend: 'dml'
+    })
+
+    expect(
+      resolveRuntimeResourceProfile({ directmlDisabled: true, isWeMMWaveActive: false })
+    ).toEqual({
+      directmlDisabled: true,
+      videoBackfillAllowed: true,
+      videoVisualBackend: 'cpu_fallback'
+    })
+
+    // 即使 directmlDisabled === true（B 退回纯 CPU），WeMM 波次激活期间仍禁止并发启动 B
+    expect(
+      resolveRuntimeResourceProfile({ directmlDisabled: true, isWeMMWaveActive: true })
+    ).toEqual({
+      directmlDisabled: true,
+      videoBackfillAllowed: false,
+      videoVisualBackend: 'cpu_fallback'
+    })
+  })
+
+  it('TC-15: A ↔ B 双向互斥；B 空排空 (workDone=false) 零唤醒防乒乓，workDone=true 跳过重复启动 B', async () => {
+    let videoRunning = true
+    const enqueueAutoRecovery = vi.fn().mockResolvedValue({
+      success: true,
+      queued: 0,
+      rendererThumbQueued: 0,
+      nonVideoQueued: 0
+    })
+    const startVideoBackfill = vi.fn(() => false)
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      isVideoBackfillRunning: () => videoRunning,
+      startVideoBackfill,
+      enqueueAutoRecovery,
+      debounceMs: 20
+    })
+
+    // B 正在运行时，A 不应启动
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(enqueueAutoRecovery).not.toHaveBeenCalled()
+
+    // B 结束但 workDone=false：零唤醒，不触发防抖乒乓
+    videoRunning = false
+    coordinator.onVideoBackfillDrained(1, { workDone: false })
+    await vi.advanceTimersByTimeAsync(50)
+    expect(enqueueAutoRecovery).not.toHaveBeenCalled()
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+
+    // B 结束且 workDone=true：触发下一轮评估（允许 A/C 跑，但跳过同轮重复启动 B）
+    coordinator.onVideoBackfillDrained(1, { workDone: true })
+    await vi.advanceTimersByTimeAsync(30)
+    expect(enqueueAutoRecovery).toHaveBeenCalledTimes(1)
+    expect(startVideoBackfill).not.toHaveBeenCalled()
+  })
+
+  it('TC-16: clearRecoveryCooldown 精确逗号拆段 reasonFilter 与防误伤契约', async () => {
+    const itemSingle: RecoverableFileItem = {
+      workspaceFileId: 10,
+      fileFingerprint: 'fp_10',
+      path: 'D:/ws/a.glb',
+      name: 'a.glb',
+      fileSize: 100,
+      missingReasons: ['missing_thumbnail'],
+      isPendingVideo: false
+    }
+    const itemMulti: RecoverableFileItem = {
+      workspaceFileId: 11,
+      fileFingerprint: 'fp_11',
+      path: 'D:/ws/b.glb',
+      name: 'b.glb',
+      fileSize: 100,
+      missingReasons: ['missing_thumbnail', 'missing_image_ocr'],
+      isPendingVideo: false
+    }
+    const itemSimilarReason: RecoverableFileItem = {
+      workspaceFileId: 12,
+      fileFingerprint: 'fp_12',
+      path: 'D:/ws/c.glb',
+      name: 'c.glb',
+      fileSize: 100,
+      missingReasons: ['missing_thumbnail_v2'],
+      isPendingVideo: false
+    }
+
+    const coordinator = new IdleBackfillCoordinator({
+      isMainQueueActive: () => false,
+      startVideoBackfill: () => false,
+      enqueueAutoRecovery: vi.fn(async (_wsId, _ids, opts) => {
+        opts?.onAutoDispatched?.([itemSingle, itemMulti, itemSimilarReason], 'fp1')
+        return { success: true, queued: 3, rendererThumbQueued: 2, nonVideoQueued: 1 }
+      }),
+      debounceMs: 20
+    })
+
+    coordinator.scheduleOnMainQueueIdle(1, 'queue_drained')
+    await vi.advanceTimersByTimeAsync(30)
+    expect(coordinator.getSnapshot().cooldownEntryCount).toBe(3)
+
+    // 非法组合 (undefined, [10]) 必须返回 0 且不清空冷却表
+    expect(coordinator.clearRecoveryCooldown(undefined, [10])).toBe(0)
+    expect(coordinator.getSnapshot().cooldownEntryCount).toBe(3)
+
+    // 精确逗号拆段清除 missing_thumbnail：
+    // - itemSingle(10) 被直接删除
+    // - itemMulti(11) 重建键为 1:11:missing_image_ocr（保留其余缺口冷却）
+    // - itemSimilarReason(12) 的 missing_thumbnail_v2 不受裸子串误伤
+    const affected = coordinator.clearRecoveryCooldown(1, [10, 11, 12], {
+      reasonFilter: 'missing_thumbnail'
+    })
+    expect(affected).toBe(2)
+    expect(coordinator.getSnapshot().cooldownEntryCount).toBe(2)
+    expect(buildCooldownKey(1, itemMulti)).toBe('1:11:missing_image_ocr,missing_thumbnail')
+  })
+
+  it('TC-10: 渲染补图四段视觉闭环（质量评分豁免 + visualTagsApplied 真实产出才置 true）', () => {
+    // 无缩略图的二进制 .glb 仍跳过质量评分
+    const skippedWithoutThumb = shouldSkipQualityScoring({
+      filePath: 'D:/ws/scene.glb',
+      magikaCategory: { group: 'application', label: 'glb', is_text: false } as any,
+      extractedContent: '',
+      isMedia: false,
+      hasRendererThumbnail: false
+    })
+    expect(skippedWithoutThumb.skip).toBe(true)
+
+    // 补图后携带 hasRendererThumbnail: true 放行进入 Stage 3 视觉评分
+    const allowedWithThumb = shouldSkipQualityScoring({
+      filePath: 'D:/ws/scene.glb',
+      magikaCategory: { group: 'application', label: 'glb', is_text: false } as any,
+      extractedContent: '',
+      isMedia: false,
+      hasRendererThumbnail: true
+    })
+    expect(allowedWithThumb.skip).toBe(false)
+
+    // buildAppliedCapabilities 仅在 hasRendererThumbnailVisualOutput === true 时对非媒体置 visualTagsApplied: true
+    const noOutputCaps = buildAppliedCapabilities({
+      ocrModelSize: 'small',
+      asrEffectivelyEnabled: false,
+      enableOfficeCover: false,
+      analysisStage: 4,
+      isImage: false,
+      isVideo: false,
+      videoVisualAnalysisEnabled: false,
+      nsfwEffectivelyEnabled: false,
+      hasRendererThumbnailVisualOutput: false
+    })
+    expect(noOutputCaps.visualTagsApplied).toBe(false)
+
+    const withOutputCaps = buildAppliedCapabilities({
+      ocrModelSize: 'small',
+      asrEffectivelyEnabled: false,
+      enableOfficeCover: false,
+      analysisStage: 4,
+      isImage: false,
+      isVideo: false,
+      videoVisualAnalysisEnabled: false,
+      nsfwEffectivelyEnabled: false,
+      hasRendererThumbnailVisualOutput: true
+    })
+    expect(withOutputCaps.visualTagsApplied).toBe(true)
+  })
+
+  it('TC-08: D1 暂停丢弃 auto 任务精确清冷却且零触发 renderer_thumb_drained，manual 升级防误丢弃', async () => {
+    const clearCooldownSpy = vi.fn(() => 1)
+    const scheduleIdleSpy = vi.fn()
+    rendererThumbnailBackfillService.dispose()
+    rendererThumbnailBackfillService.setRuntimeDeps({
+      isUserPaused: () => true,
+      isMainQueueActive: () => false,
+      clearRecoveryCooldown: clearCooldownSpy,
+      scheduleOnMainQueueIdle: scheduleIdleSpy
+    })
+
+    // 暂停态入队 auto 任务：微任务排空时同步丢弃、精确清 missing_thumbnail 冷却，且不发 renderer_thumb_drained
+    const added = rendererThumbnailBackfillService.enqueue([
+      {
+        filePath: 'D:/ws/nonexistent_model.glb',
+        fileFingerprint: 'fp_glb_1',
+        workspaceId: 1,
+        workspaceFileId: 101,
+        origin: 'auto',
+        missingReasons: ['missing_thumbnail']
+      }
+    ])
+    expect(added).toBe(1)
+    await vi.advanceTimersByTimeAsync(10)
+
+    expect(clearCooldownSpy).toHaveBeenCalledWith(1, [101], {
+      reasonFilter: 'missing_thumbnail'
+    })
+    expect(scheduleIdleSpy).not.toHaveBeenCalled()
+
+    // 验证同文件在队列中时 manual 覆盖升级 auto -> manual（VRAM 暂停期间挂在队列里检验）
+    rendererThumbnailBackfillService.setPausedByVramLease(true)
+    rendererThumbnailBackfillService.enqueue([
+      {
+        filePath: 'D:/ws/upgrade_model.glb',
+        fileFingerprint: 'fp_glb_2',
+        workspaceId: 1,
+        workspaceFileId: 102,
+        origin: 'auto'
+      }
+    ])
+    const dupAdded = rendererThumbnailBackfillService.enqueue([
+      {
+        filePath: 'D:/ws/upgrade_model.glb',
+        fileFingerprint: 'fp_glb_2',
+        workspaceId: 1,
+        workspaceFileId: 102,
+        origin: 'manual'
+      }
+    ])
+    expect(dupAdded).toBe(0)
+    const internalQueue = (rendererThumbnailBackfillService as any).queue as Array<{ origin?: string }>
+    expect(internalQueue[0]?.origin).toBe('manual')
+    rendererThumbnailBackfillService.setPausedByVramLease(false)
+    rendererThumbnailBackfillService.dispose()
+  })
+
+  it('TC-09: Slice C 暂停门控与共享配额挂起 probeCursors，恢复后 resumeCanonicalIfPending 断点续跑', async () => {
+    let userPaused = true
+    let quotaRemaining = 1
+    const enqueuedPaths: string[] = []
+    const allFps = ['fp_1', 'fp_2', 'fp_3']
+
+    const mockDao = {
+      listAnalyzedFingerprints: vi.fn(
+        ({ afterFingerprint }: { batchSize: number; afterFingerprint: string | null }) => {
+          if (!afterFingerprint) return allFps
+          const idx = allFps.indexOf(afterFingerprint)
+          return idx >= 0 ? allFps.slice(idx + 1) : []
+        }
+      ),
+      listAnalyzedFingerprintsByFileGroup: vi.fn(() => []),
+      listReanalysisInputs: vi.fn((fps: string[]) =>
+        fps.map(fp => ({
+          fileFingerprint: fp,
+          path: `D:/ws/${fp}.txt`,
+          name: `${fp}.txt`,
+          size: 10,
+          type: 'txt'
+        }))
+      ),
+      invalidateStaleCanonicalStates: vi.fn(() => 0),
+      listCanonicalFingerprintsByState: vi.fn(() => []),
+      getCanonicalRebuildCounts: vi.fn(() => ({
+        pending: 0,
+        uncomputed: 0,
+        ready: 0,
+        failed: 0,
+        skipped: 0,
+        visualOnly: 0
+      }))
+    }
+
+    const svc = new CanonicalMaintenanceService({
+      resolveDao: () => mockDao as any,
+      resolveProfile: async () => 'classic_light',
+      resolveGemmaDim: () => 512,
+      isClipEnabled: () => false,
+      getVectors: async () => ({ vectors: [] }),
+      loadSourceData: () => null,
+      isQueueBusy: async () => false,
+      solidifyOne: async () => true,
+      enqueueReanalysis: async inputs => {
+        for (const it of inputs) enqueuedPaths.push(it.path)
+      },
+      isUserPaused: () => userPaused,
+      isSystemQuotaPaused: () => false,
+      acquireIdleReanalysisQuota: req => {
+        const granted = Math.min(req, quotaRemaining)
+        quotaRemaining -= granted
+        return granted
+      },
+      now: () => 1_700_000_000_000
+    })
+
+    // 1) 用户暂停期间触发探活：0 条入队，游标保留断点，hasPendingResumeWork() 为 true
+    await svc.runFullMaintenance('startup')
+    expect(enqueuedPaths).toEqual([])
+    expect(svc.hasPendingResumeWork()).toBe(true)
+
+    // 2) 解除暂停但本轮共享配额仅 1 条：仅入队 fp_1，游标推进至 fp_1 后挂起
+    userPaused = false
+    const q1 = await svc.resumeCanonicalIfPending(1, 30)
+    expect(q1).toBe(1)
+    expect(enqueuedPaths).toEqual(['D:/ws/fp_1.txt'])
+    expect(svc.hasPendingResumeWork()).toBe(true)
+
+    // 3) 下轮配额恢复充足：从 fp_1 断点续跑 fp_2, fp_3 后完结清零
+    quotaRemaining = 30
+    const q2 = await svc.resumeCanonicalIfPending(1, 30)
+    expect(q2).toBe(2)
+    expect(enqueuedPaths).toEqual(['D:/ws/fp_1.txt', 'D:/ws/fp_2.txt', 'D:/ws/fp_3.txt'])
+    expect(svc.hasPendingResumeWork()).toBe(false)
   })
 })
 

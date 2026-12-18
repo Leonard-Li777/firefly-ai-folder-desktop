@@ -19,6 +19,7 @@ import {
 } from '../../system/analysis-timeout-policy'
 import { shouldSkipQualityScoring } from './quality-scoring-skip-policy'
 import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
+import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
 
 /**
  * 处理本地 AI 分析任务（质量评分 + 维度标签）
@@ -145,11 +146,16 @@ export async function processLocalAnalysis(
     fileInfo.content ||
     (existingQuality?.content ? decompressText(existingQuality.content) || '' : '')
 
+  const hasRendererThumbnail = Boolean(
+    !isMedia && isRendererThumbnailCapable(filePath) && resolvedThumbnailPath
+  )
+
   const skipDecision = shouldSkipQualityScoring({
     filePath,
     magikaCategory,
     extractedContent: effectiveExtractedContent,
-    isMedia
+    isMedia,
+    hasRendererThumbnail
   })
   if (skipDecision.skip) {
     logger.info(
@@ -272,13 +278,14 @@ export async function processLocalAnalysis(
   timer.start('dimensionAnalysis')
   const rawMultimodalContent = processResult.multimodalContent?.trim() || ''
   const hasValidStage3Visual = Boolean(
-    isVideo &&
+    (isVideo || hasRendererThumbnail) &&
     resolvedThumbnailPath &&
     rawMultimodalContent &&
     !isHollowDescription(rawMultimodalContent)
   )
   const usableMultimodalForNaming =
-    rawMultimodalContent && !(isVideo && isHollowDescription(rawMultimodalContent))
+    rawMultimodalContent &&
+    !((isVideo || hasRendererThumbnail) && isHollowDescription(rawMultimodalContent))
       ? rawMultimodalContent
       : ''
   const namingContent =
@@ -304,10 +311,10 @@ export async function processLocalAnalysis(
     options.tagGenerationPrompt,
     options.directoryContextAnchor,
     options.supportsComplexContextExamples,
-    isVideo
+    isVideo || hasRendererThumbnail
       ? {
           visualCoverPath: hasValidStage3Visual ? undefined : resolvedThumbnailPath,
-          videoTimelineContext: options.videoTimelineContext,
+          videoTimelineContext: isVideo ? options.videoTimelineContext : undefined,
           hasValidStage3Visual
         }
       : undefined,
