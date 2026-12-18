@@ -95,13 +95,13 @@ describe('QueueSplitPanel 开关飞入/飞出 Footer 动画与锚点脉冲', () 
 
     // 动画完成后稳定为 open
     act(() => {
-      vi.advanceTimersByTime(400)
+      vi.advanceTimersByTime(480)
     })
     expect(panel.getAttribute('data-flight-phase')).toBe('open')
 
-    // 等 open 脉冲自然复位
+    // 等 open 脉冲自然复位（650ms）
     act(() => {
-      vi.advanceTimersByTime(200)
+      vi.advanceTimersByTime(220)
     })
     expect(anchorBtn?.getAttribute('data-anchor-pulse')).toBeNull()
 
@@ -125,15 +125,15 @@ describe('QueueSplitPanel 开关飞入/飞出 Footer 动画与锚点脉冲', () 
       'closing'
     )
 
-    // 落点脉冲在关闭动画中后段触发
+    // 落点脉冲在关闭动画中后段（300ms）触发
     act(() => {
-      vi.advanceTimersByTime(220)
+      vi.advanceTimersByTime(310)
     })
     expect(anchorBtn?.getAttribute('data-anchor-pulse')).toBe('close')
 
     // 关闭动画结束后彻底卸载
     act(() => {
-      vi.advanceTimersByTime(120)
+      vi.advanceTimersByTime(150)
     })
     expect(screen.queryByTestId('queue-split-panel')).toBeNull()
   })

@@ -16,9 +16,9 @@ interface PanelRectSnapshot {
   height: number
 }
 
-const OPEN_DURATION_MS = 320
-const CLOSE_DURATION_MS = 280
-const CLOSE_LANDING_PULSE_MS = 210
+const OPEN_DURATION_MS = 420
+const CLOSE_DURATION_MS = 380
+const CLOSE_LANDING_PULSE_MS = 300
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
@@ -70,6 +70,8 @@ export function QueueSplitPanel() {
   const [closingRect, setClosingRect] = useState<PanelRectSnapshot | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
+  const splitHeightRef = useRef(splitHeight)
+  splitHeightRef.current = splitHeight
   const panelRef = useRef<HTMLDivElement | null>(null)
   const isDraggingRef = useRef(false)
   const startYRef = useRef(0)
@@ -121,14 +123,32 @@ export function QueueSplitPanel() {
     }
   }, [viewMode, shouldShow, phase])
 
-  // 播放飞出 / 飞入关键帧（纯 GPU transform + opacity，零布局回流抖动）
+  // 播放飞出 / 飞入关键帧（Web Animations API 直送合成线程，杜绝 Chromium 同帧样式合并导致无动画）
   useLayoutEffect(() => {
     const el = panelRef.current
     if (!el) return
 
-    let rafId: number | null = null
+    let animation: Animation | null = null
     let finishTimer: ReturnType<typeof setTimeout> | null = null
     let pulseTimer: ReturnType<typeof setTimeout> | null = null
+    let finished = false
+
+    const finishOpen = () => {
+      if (finished) return
+      finished = true
+      animation?.cancel()
+      clearFlightInlineStyles(panelRef.current)
+      setPhase('open')
+    }
+
+    const finishClose = () => {
+      if (finished) return
+      finished = true
+      animation?.cancel()
+      clearFlightInlineStyles(panelRef.current)
+      setClosingRect(null)
+      setPhase('closed')
+    }
 
     if (phase === 'opening') {
       const rect = el.getBoundingClientRect()
@@ -136,69 +156,91 @@ export function QueueSplitPanel() {
         top: rect.top,
         left: rect.left,
         width: rect.width || window.innerWidth,
-        height: rect.height || splitHeight
+        height: rect.height || splitHeightRef.current
       })
 
-      el.style.transition = 'none'
       el.style.transformOrigin = 'center center'
-      el.style.transform = startTransform
-      el.style.opacity = '0.18'
-      el.style.borderRadius = '12px'
       el.style.willChange = 'transform, opacity'
-      void el.offsetHeight
 
-      rafId = window.requestAnimationFrame(() => {
-        el.style.transition = `transform ${OPEN_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out, border-radius ${OPEN_DURATION_MS}ms ease-out`
-        el.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1)'
-        el.style.opacity = '1'
-        el.style.borderRadius = '0px'
-      })
+      if (typeof el.animate === 'function') {
+        animation = el.animate(
+          [
+            {
+              transform: startTransform,
+              opacity: 0.35,
+              borderRadius: '14px',
+              boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.5), 0 16px 40px rgba(0, 0, 0, 0.25)'
+            },
+            {
+              transform: 'translate3d(0px, 0px, 0) scale(1, 1)',
+              opacity: 1,
+              borderRadius: '0px',
+              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)'
+            }
+          ],
+          {
+            duration: OPEN_DURATION_MS,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }
+        )
+        animation.onfinish = finishOpen
+      }
 
-      finishTimer = setTimeout(() => {
-        clearFlightInlineStyles(panelRef.current)
-        setPhase('open')
-      }, OPEN_DURATION_MS + 30)
+      // 兜底定时器（jsdom 或合成器异常时保证必然落定为 open）
+      finishTimer = setTimeout(finishOpen, OPEN_DURATION_MS + 40)
     } else if (phase === 'closing') {
       const rect = closingRect ?? el.getBoundingClientRect()
       const endTransform = computeFlightTransform({
         top: rect.top,
         left: rect.left,
         width: rect.width || window.innerWidth,
-        height: rect.height || splitHeight
+        height: rect.height || splitHeightRef.current
       })
 
-      el.style.transition = 'none'
       el.style.transformOrigin = 'center center'
-      el.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1)'
-      el.style.opacity = '1'
-      el.style.borderRadius = '0px'
       el.style.willChange = 'transform, opacity'
-      void el.offsetHeight
 
-      rafId = window.requestAnimationFrame(() => {
-        el.style.transition = `transform ${CLOSE_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1), opacity 240ms ease-in, border-radius ${CLOSE_DURATION_MS}ms ease-out`
-        el.style.transform = endTransform
-        el.style.opacity = '0.08'
-        el.style.borderRadius = '12px'
-      })
+      if (typeof el.animate === 'function') {
+        animation = el.animate(
+          [
+            {
+              transform: 'translate3d(0px, 0px, 0) scale(1, 1)',
+              opacity: 1,
+              borderRadius: '0px',
+              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.18)'
+            },
+            {
+              transform: endTransform,
+              opacity: 0.22,
+              borderRadius: '14px',
+              boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.55), 0 8px 24px rgba(59, 130, 246, 0.25)'
+            }
+          ],
+          {
+            duration: CLOSE_DURATION_MS,
+            easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
+            fill: 'forwards'
+          }
+        )
+        animation.onfinish = finishClose
+      }
 
       pulseTimer = setTimeout(() => {
         dispatchQueueAnchorPulse('close')
       }, CLOSE_LANDING_PULSE_MS)
 
-      finishTimer = setTimeout(() => {
-        clearFlightInlineStyles(panelRef.current)
-        setClosingRect(null)
-        setPhase('closed')
-      }, CLOSE_DURATION_MS + 30)
+      // 兜底定时器（jsdom 或合成器异常时保证必然卸载）
+      finishTimer = setTimeout(finishClose, CLOSE_DURATION_MS + 40)
     }
 
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      finished = true
+      animation?.cancel()
       if (pulseTimer) clearTimeout(pulseTimer)
       if (finishTimer) clearTimeout(finishTimer)
     }
-  }, [phase, closingRect, splitHeight])
+  }, [phase, closingRect])
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -240,12 +282,16 @@ export function QueueSplitPanel() {
         left: `${closingRect.left}px`,
         width: `${closingRect.width}px`,
         height: `${closingRect.height}px`,
-        zIndex: 60,
+        zIndex: 9999,
         pointerEvents: 'none'
       }
     : isSplitMinimized
-      ? {}
-      : { height: `${splitHeight}px` }
+      ? phase === 'opening'
+        ? { zIndex: 9999 }
+        : {}
+      : phase === 'opening'
+        ? { height: `${splitHeight}px`, zIndex: 9999 }
+        : { height: `${splitHeight}px` }
 
   return (
     <div
