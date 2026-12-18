@@ -342,6 +342,66 @@ describe('WorkspaceConfigAuditTab 配置审计', () => {
       expect(within(includeRow).getAllByText('仅 3 类格式')).toHaveLength(2)
     })
   })
+
+  it('生成式引擎未开启时，最小单元识别提示词与目录分析规则（智能文件名格式、分析重点）均纳入受限降级', async () => {
+    ;(window as any).electronAPI.getEffectiveDirectoryConfig = vi.fn().mockResolvedValue({
+      namingPattern: '[项目名]_[日期]_[主题]',
+      analysisStrategy: '重点识别合同金额与签署方'
+    })
+
+    const ws = makeReadyWorkspace({
+      enableUnitRecognition: false,
+      unitRecognitionPrompt: ''
+    })
+    const snapshot = makeRuntimeSnapshot({
+      generativeAiEnabled: false
+    })
+    const resolved = computeLocalEffectiveConfig({
+      parsedConfig: JSON.parse(ws.workspace_config),
+      runtimeSnapshot: snapshot
+    })
+    const onFixAction = vi.fn()
+
+    render(
+      <WorkspaceConfigAuditTab
+        workspace={ws}
+        resolvedEffectiveConfig={resolved}
+        runtimeSnapshot={snapshot}
+        hasBoundWorkflow={false}
+        filterMode="degraded"
+        onFilterModeChange={vi.fn()}
+        onNavigateToField={vi.fn()}
+        onFixAction={onFixAction}
+        onRerunWizard={vi.fn()}
+        onApplyDefaultReady={vi.fn()}
+        onMutationSuccess={vi.fn()}
+      />
+    )
+
+    // 等待目录分析规则异步加载完成（避免 act 警告）
+    const namingRow = await screen.findByTestId('audit-row-directory_naming_pattern')
+    const strategyRow = screen.getByTestId('audit-row-directory_analysis_strategy')
+
+    // 1. 最小单元识别提示词即使为空且未开启开关，也应被纳入受限降级
+    const unitPromptRow = screen.getByTestId('audit-row-unitRecognitionPrompt')
+    expect(within(unitPromptRow).getByText('最小单元识别提示词')).toBeInTheDocument()
+    expect(within(unitPromptRow).getByText(/生成式引擎未开/)).toBeInTheDocument()
+    fireEvent.click(within(unitPromptRow).getByRole('button', { name: '去修复' }))
+    expect(onFixAction).toHaveBeenCalledWith('open_generative_engine', undefined)
+
+    // 2. 目录分析规则：智能文件名格式 & 分析重点 纳入受限降级，且无「去配置」按钮
+    expect(within(namingRow).getByText('智能文件名格式')).toBeInTheDocument()
+    expect(within(namingRow).getByText(/生成式引擎未开/)).toBeInTheDocument()
+    expect(within(namingRow).queryByRole('button', { name: '去配置' })).not.toBeInTheDocument()
+
+    expect(within(strategyRow).getByText('分析重点')).toBeInTheDocument()
+    expect(within(strategyRow).getByText(/生成式引擎未开/)).toBeInTheDocument()
+    expect(within(strategyRow).queryByRole('button', { name: '去配置' })).not.toBeInTheDocument()
+
+    onFixAction.mockClear()
+    fireEvent.click(within(namingRow).getByRole('button', { name: '去修复' }))
+    expect(onFixAction).toHaveBeenCalledWith('open_generative_engine', undefined)
+  })
 })
 
 describe('FooterConfigTicker Footer 动态配置状态栏', () => {

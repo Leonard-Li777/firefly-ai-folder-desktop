@@ -1148,9 +1148,9 @@ export function Footer() {
         return {
           tone: 'amber' as const,
           testId: 'engine-initial-setup-bar',
-          message: t('未安装生成式引擎：安装后才能获得更准确的智能文件名和描述'),
+          message: t('未安装生成式引擎：安装后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionLabel: t('立即安装'),
-          actionTitle: t('安装生成式引擎后才能获得更准确的智能文件名和描述'),
+          actionTitle: t('安装生成式引擎后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionTestId: 'footer-enable-engine-cta',
           dismissTextTestId: 'footer-dismiss-engine-guide',
           dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
@@ -1163,9 +1163,9 @@ export function Footer() {
         return {
           tone: 'amber' as const,
           testId: 'engine-initial-setup-bar',
-          message: t('生成式引擎待配置：下载模型后才能获得更准确的智能文件名和描述'),
+          message: t('生成式引擎待配置：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionLabel: t('立即启用'),
-          actionTitle: t('可选增强功能：下载模型后才能获得更准确的智能文件名和描述'),
+          actionTitle: t('可选增强功能：下载模型后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionTestId: 'footer-enable-engine-cta',
           dismissTextTestId: 'footer-dismiss-engine-guide',
           dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),
@@ -1179,10 +1179,10 @@ export function Footer() {
           tone: 'amber' as const,
           testId: 'engine-guide-bar',
           message: t(
-            '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确的智能文件名和描述'
+            '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确且完整的智能文件名、文本描述、图片描述'
           ),
           actionLabel: t('立即启用'),
-          actionTitle: t('可选项：启用后才能获得更准确的智能文件名和描述'),
+          actionTitle: t('可选项：启用后才能获得更准确且完整的智能文件名、文本描述、图片描述'),
           actionTestId: 'footer-enable-engine-cta',
           dismissTextTestId: 'footer-dismiss-engine-guide',
           dismissTextTitle: t('收起提示，24 小时内不再提醒当前状态'),

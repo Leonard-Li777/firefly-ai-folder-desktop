@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import type { ConfigInheritMode, DirectoryContextAnalysis } from '@firefly/types'
+import {
+  SettingsCategory,
+  type ConfigInheritMode,
+  type DirectoryContextAnalysis
+} from '@firefly/types'
 import {
   isPathEqual,
   isSubPath,
@@ -20,12 +24,17 @@ import { Textarea } from '../../../ui/textarea'
 import { Badge } from '../../../ui/badge'
 import { toast } from '../../../common/Toast'
 import { PersistentTooltip } from '../../../common/PersistentTooltip'
+import { useLlmGatewaySnapshot } from '../../../../hooks/useLlmGatewaySnapshot'
+import { useConfigStore } from '../../../../stores/config-store'
+import { useSettingsStore } from '../../../../stores/settings-store'
 
 export interface DirectoryPolicyEditorSectionProps {
   dirPath: string
   contextAnalysis?: DirectoryContextAnalysis | null
   isRootDirectory?: boolean
   isLightweightModel?: boolean
+  /** 生成式 AI 引擎是否已开启可用（未传时自动对齐网关快照与配置） */
+  isGenerativeAiEnabled?: boolean
   onSaved?: () => void
   onOpenImportModal: (initialText?: string) => void
 }
@@ -35,10 +44,19 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   contextAnalysis,
   isRootDirectory = false,
   isLightweightModel = false,
+  isGenerativeAiEnabled,
   onSaved,
   onOpenImportModal
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const { snapshot: llmSnapshot } = useLlmGatewaySnapshot()
+  const rawAiServiceMode = useConfigStore(s => (s.config as any)?.AI_SERVICE_MODE)
+  const openSettings = useSettingsStore(s => s.openSettings)
+  const effectiveIsGenerativeAiEnabled =
+    isGenerativeAiEnabled ??
+    (llmSnapshot !== null
+      ? llmSnapshot.effectiveMode !== 'disabled'
+      : rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none')
   const aliasMapRef = useRef<Record<string, string>>({})
   // 将受控 code（如 {TAG:builtin.file_type}）按当前语言 tag_aliases 映射为本地化维度名，并剥离末尾扩展名占位符
   const localizeTemplateSlots = (raw: string, aliasMap?: Record<string, string>): string =>
@@ -287,8 +305,31 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         </PersistentTooltip>
       </div>
 
+      {/* 生成式引擎未开启提示（明确告知智能文件名格式与分析重点需开启生成式引擎后生效） */}
+      {!effectiveIsGenerativeAiEnabled && (
+        <div
+          data-testid="generative-ai-disabled-hint"
+          className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed flex items-start justify-between gap-2"
+        >
+          <span className="flex items-start gap-1.5 min-w-0">
+            <MaterialIcon icon="lock" className="text-xs shrink-0 mt-0.5" />
+            <span>
+              {t('「智能文件名格式」与「分析重点」需开启生成式引擎后生效，附加属性模板仍有效。')}
+            </span>
+          </span>
+          <button
+            type="button"
+            data-testid="directory-policy-enable-ai-btn"
+            onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+            className="shrink-0 font-medium underline underline-offset-2 hover:opacity-80 cursor-pointer"
+          >
+            {t('去开启')}
+          </button>
+        </div>
+      )}
+
       {/* 轻量模型大白话提示 */}
-      {isLightweightModel && (
+      {effectiveIsGenerativeAiEnabled && isLightweightModel && (
         <div
           data-testid="lightweight-model-hint"
           className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed"
@@ -300,12 +341,20 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       {/* 1. 智能文件名格式 */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span
-            className="text-muted-foreground font-medium truncate min-w-0 flex-1"
-            title={t('智能文件名格式')}
-          >
-            {t('智能文件名格式')}
-          </span>
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+            <span
+              className="text-muted-foreground font-medium truncate"
+              title={t('智能文件名格式')}
+            >
+              {t('智能文件名格式')}
+            </span>
+            {!effectiveIsGenerativeAiEnabled && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
+                <MaterialIcon icon="lock" className="text-[11px]" />
+                {t('需开启生成式引擎')}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1 shrink-0">
             {renderInheritSelector('namingPattern')}
             <Button
@@ -448,12 +497,17 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       {/* 3. 分析重点（多行控件） */}
       <div className="space-y-1.5 pt-2.5 border-t border-border/40">
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span
-            className="text-muted-foreground font-medium truncate min-w-0 flex-1"
-            title={t('分析重点')}
-          >
-            {t('分析重点')}
-          </span>
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+            <span className="text-muted-foreground font-medium truncate" title={t('分析重点')}>
+              {t('分析重点')}
+            </span>
+            {!effectiveIsGenerativeAiEnabled && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-full shrink-0">
+                <MaterialIcon icon="lock" className="text-[11px]" />
+                {t('需开启生成式引擎')}
+              </span>
+            )}
+          </div>
           {renderInheritSelector('analysisStrategy')}
         </div>
         <Textarea

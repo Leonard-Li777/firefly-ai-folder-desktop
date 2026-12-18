@@ -23,6 +23,9 @@ export type AuditTargetTab =
   | 'workspace_plugins'
   | 'ignore_rules'
 
+/** 配置审计分组（含不可跨 Tab 跳转的目录分析规则组） */
+export type AuditGroup = AuditTargetTab | 'directory_policy'
+
 export type AuditFilterMode = 'all' | 'custom' | 'degraded'
 
 /** 检索式引擎 Tab 纳入审计的参数键（reuseBasicAnalysisData 去重归属「文件内容萃取」） */
@@ -59,6 +62,10 @@ export const AUDIT_UNIT_RECOGNITION_KEYS: readonly (keyof BaseAIConfig)[] = [
   'enableUnitRecognition',
   'unitRecognitionPrompt'
 ]
+
+/** 目录分析规则摘要行键（仅生成式引擎开启后生效） */
+export const AUDIT_DIRECTORY_NAMING_PATTERN_KEY = 'directory_naming_pattern'
+export const AUDIT_DIRECTORY_ANALYSIS_STRATEGY_KEY = 'directory_analysis_strategy'
 
 /** 准入规则摘要行键 */
 export const AUDIT_ADMISSION_INCLUDE_KEY = 'admission_include_rules'
@@ -109,6 +116,11 @@ export function getAuditFieldLabel(key: string): string {
       return t('启用最小单元识别')
     case 'unitRecognitionPrompt':
       return t('最小单元识别提示词')
+    // 目录分析规则
+    case AUDIT_DIRECTORY_NAMING_PATTERN_KEY:
+      return t('智能文件名格式')
+    case AUDIT_DIRECTORY_ANALYSIS_STRATEGY_KEY:
+      return t('分析重点')
     // 准入规则
     case AUDIT_ADMISSION_INCLUDE_KEY:
       return t('文件包含规则')

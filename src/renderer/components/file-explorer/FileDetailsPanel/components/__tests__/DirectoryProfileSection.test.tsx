@@ -10,6 +10,7 @@ const mockUpdateDirectoryContextAnalysis = vi.fn().mockResolvedValue(undefined)
 const mockGetDirectoryProfileView = vi.fn()
 const mockGetEffectiveDirectoryConfig = vi.fn().mockResolvedValue(null)
 const mockCountTargets = vi.fn().mockResolvedValue(3)
+const mockOpenSettings = vi.fn()
 
 ;(window as any).electronAPI = {
   utils: {
@@ -77,11 +78,13 @@ vi.mock('../../../../../stores/settings-store', () => ({
   useSettingsStore: (selector: (s: any) => any) =>
     selector({
       getConfigValue: () => 'quick_name',
-      openSettings: vi.fn()
+      openSettings: mockOpenSettings
     })
 }))
 
+import { SettingsCategory } from '@firefly/types'
 import { DirectoryProfileSection } from '../DirectoryProfileSection'
+import { DirectoryPolicyEditorSection } from '../DirectoryPolicyEditorSection'
 import { DetailsCardMetrics } from '../../cards/DetailsCardMetrics'
 
 describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗', () => {
@@ -459,5 +462,28 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
         namingTemplate: '[{TAG:builtin.file_purpose}]{SMART_NAME}_{MOD:YYYYMMDD}'
       })
     })
+  })
+
+  it('生成式引擎未开启时，目录分析规则明确提示「智能文件名格式」与「分析重点」需开启生成式引擎后生效并支持直达开启', async () => {
+    render(
+      <MemoryRouter>
+        <DirectoryPolicyEditorSection
+          dirPath={'D:\\docs'}
+          isGenerativeAiEnabled={false}
+          isLightweightModel={true}
+          onOpenImportModal={vi.fn()}
+        />
+      </MemoryRouter>
+    )
+
+    const banner = await screen.findByTestId('generative-ai-disabled-hint')
+    expect(banner.textContent).toContain('「智能文件名格式」与「分析重点」需开启生成式引擎后生效')
+    // 轻量模型提示与未开启提示互斥
+    expect(screen.queryByTestId('lightweight-model-hint')).toBeNull()
+    // 两个受限字段标题旁均有「需开启生成式引擎」胶囊提示
+    expect(screen.getAllByText('需开启生成式引擎')).toHaveLength(2)
+
+    fireEvent.click(screen.getByTestId('directory-policy-enable-ai-btn'))
+    expect(mockOpenSettings).toHaveBeenCalledWith(SettingsCategory.AI_ENGINE_CONFIG)
   })
 })
