@@ -23,6 +23,36 @@ export function registerUpdateIPCHandlers(): void {
     return autoUpdateService.getState()
   })
 
+  ipcMain.handle(
+    'update:set-auto-update-enabled',
+    async (_, enabled: unknown, options?: unknown) => {
+      if (typeof enabled !== 'boolean') {
+        throw new TypeError(
+          `[IPC:update:set-auto-update-enabled] enabled 必须为 boolean，实际收到: ${typeof enabled}`
+        )
+      }
+      let normalizedOptions: { triggerCheck?: boolean } | undefined
+      if (options !== undefined) {
+        if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+          throw new TypeError('[IPC:update:set-auto-update-enabled] options 必须为对象或 undefined')
+        }
+        const triggerCheck = (options as Record<string, unknown>).triggerCheck
+        if (triggerCheck !== undefined && typeof triggerCheck !== 'boolean') {
+          throw new TypeError(
+            `[IPC:update:set-auto-update-enabled] options.triggerCheck 必须为 boolean，实际收到: ${typeof triggerCheck}`
+          )
+        }
+        normalizedOptions = triggerCheck === undefined ? {} : { triggerCheck }
+      }
+      logger.info(
+        LogCategory.SYSTEM,
+        `[IPC:update:set-auto-update-enabled] 收到自动更新开关变更请求 (enabled=${enabled}, triggerCheck=${Boolean(normalizedOptions?.triggerCheck)})`
+      )
+      const autoUpdateService = await getAutoUpdateService()
+      return await autoUpdateService.setAutoUpdateEnabled(enabled, normalizedOptions)
+    }
+  )
+
   // 正典下载通道（工单 09 · P1-1/A9）：统一下载入口为 update:download，preload 暴露名 download。
   // 旧 update:start-download 别名通道已删除（@deprecated）。
   ipcMain.handle('update:download', async () => {

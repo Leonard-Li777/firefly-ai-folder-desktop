@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { UpdateNotification, UpdateStatePayload } from '../UpdateNotification'
 
 // 确保在导入依赖模块前 window.electronAPI 存在
@@ -60,6 +60,7 @@ function makeState(overrides: Partial<UpdateStatePayload> = {}): UpdateStatePayl
     releaseDate: null,
     distributionChannel: 'standalone',
     managedByStore: false,
+    autoUpdateEnabled: true,
     ...overrides
   }
 }
@@ -283,5 +284,113 @@ describe('工单04 · UpdateNotification 渲染层', () => {
   it('V4.1 Store Gate: 首帧 updateState=null（Fail-Closed）时不渲染任何更新浮窗', () => {
     const { container } = render(<UpdateNotification />)
     expect(container.firstChild).toBeNull()
+  })
+
+  it('动作时反拉: mac/linux 广播 downloadedFilePath=null 时点击「打开安装包完成更新」通过 getState() 反拉并打开', async () => {
+    const openMock = vi.fn()
+    ;(window as any).electronAPI.utils = {
+      getPlatform: () => 'darwin',
+      openFileWithDefaultApp: openMock
+    }
+
+    let listener: ((state: UpdateStatePayload) => void) | null = null
+    onStatusChangedMock.mockImplementation((cb: any) => {
+      listener = cb
+      return () => {
+        listener = null
+      }
+    })
+    getStateMock
+      .mockResolvedValueOnce(
+        makeState({
+          isMandatory: true,
+          status: 'downloading',
+          downloadedFilePath: null
+        })
+      )
+      .mockResolvedValueOnce(
+        makeState({
+          isMandatory: true,
+          status: 'downloaded',
+          downloadedFilePath: '/tmp/firefly-fetched.dmg'
+        })
+      )
+
+    render(<UpdateNotification />)
+
+    await waitFor(() => {
+      expect(screen.getByText('重要版本更新提示')).toBeInTheDocument()
+    })
+
+    // 广播跃迁到 downloaded（脱敏空路径）
+    act(() => {
+      listener?.(
+        makeState({
+          isMandatory: true,
+          status: 'downloaded',
+          downloadedFilePath: null
+        })
+      )
+    })
+
+    const openBtn = await waitFor(() => screen.getByText('打开安装包完成更新'))
+    fireEvent.click(openBtn)
+
+    await waitFor(() => {
+      expect(openMock).toHaveBeenCalledWith('/tmp/firefly-fetched.dmg')
+    })
+  })
+
+  it('动作时反拉兜底: getState() 抛错或仍返回空路径时绝不调用 openFileWithDefaultApp 并提示未找到安装包', async () => {
+    const openMock = vi.fn()
+    ;(window as any).electronAPI.utils = {
+      getPlatform: () => 'linux',
+      openFileWithDefaultApp: openMock
+    }
+
+    let listener: ((state: UpdateStatePayload) => void) | null = null
+    onStatusChangedMock.mockImplementation((cb: any) => {
+      listener = cb
+      return () => {
+        listener = null
+      }
+    })
+    getStateMock
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new Error('ipc failed'))
+      .mockResolvedValueOnce(
+        makeState({
+          isMandatory: true,
+          status: 'downloaded',
+          downloadedFilePath: null
+        })
+      )
+
+    render(<UpdateNotification />)
+
+    act(() => {
+      listener?.(
+        makeState({
+          isMandatory: true,
+          status: 'downloaded',
+          downloadedFilePath: null
+        })
+      )
+    })
+
+    const openBtn = await waitFor(() => screen.getByText('打开安装包完成更新'))
+    // 1. 反拉抛错
+    fireEvent.click(openBtn)
+    await waitFor(() => {
+      expect(screen.getByText('未找到安装包，请重新下载')).toBeInTheDocument()
+    })
+    expect(openMock).not.toHaveBeenCalled()
+
+    // 2. 反拉返回仍为 null
+    fireEvent.click(openBtn)
+    await waitFor(() => {
+      expect(screen.getByText('未找到安装包，请重新下载')).toBeInTheDocument()
+    })
+    expect(openMock).not.toHaveBeenCalled()
   })
 })

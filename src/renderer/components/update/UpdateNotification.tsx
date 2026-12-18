@@ -4,6 +4,7 @@ import { MaterialIcon } from '../../lib/utils'
 import { openExternalLink } from '../../lib/external-link'
 import { getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
+import { LogCategory, logger } from '@firefly/shared'
 import {
   canUseStandaloneUpdater,
   type UpdateStatePayload
@@ -22,6 +23,7 @@ function formatBytes(bytes: number): string {
 export const UpdateNotification: React.FC = () => {
   const [updateState, setUpdateState] = useState<UpdateStatePayload | null>(null)
   const [isRetrying, setIsRetrying] = useState(false)
+  const [openPackageError, setOpenPackageError] = useState<string | null>(null)
   // 工单04 AC4.3：跨平台引导覆盖 —— macOS/Linux 下载就绪后走「打开安装包完成更新」
   const [downloadPlatform, setDownloadPlatform] = useState<string>('win32')
   // 是否为需覆盖安装引导的平台（macOS .dmg / Linux .deb/.rpm/.AppImage）
@@ -131,6 +133,19 @@ export const UpdateNotification: React.FC = () => {
             </div>
           )}
 
+          {/* 安装包路径缺失提示 */}
+          {openPackageError && (
+            <div
+              role="alert"
+              className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive flex items-start space-x-2"
+            >
+              <MaterialIcon icon="error" className="text-base shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="font-medium">{openPackageError}</p>
+              </div>
+            </div>
+          )}
+
           {/* 交互按钮与逃生通道 */}
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
             {isDownloaded ? (
@@ -138,12 +153,36 @@ export const UpdateNotification: React.FC = () => {
                 <Button
                   className="w-full sm:flex-1 bg-primary text-primary-foreground font-semibold"
                   size="lg"
-                  onClick={() => {
-                    // 工单04 AC4.3：macOS/Linux 走覆盖安装引导，打开已下载安装包
-                    if (updateState?.downloadedFilePath) {
-                      window.electronAPI?.utils?.openFileWithDefaultApp?.(
-                        updateState.downloadedFilePath
+                  onClick={async () => {
+                    // 工单04 AC4.3 + 动作时反拉：macOS/Linux 走覆盖安装引导，广播空路径时按需反拉权威状态
+                    setOpenPackageError(null)
+                    let filePath = updateState?.downloadedFilePath ?? null
+                    if (!filePath) {
+                      try {
+                        const latest = await window.electronAPI?.update?.getState?.()
+                        if (latest) {
+                          setUpdateState(latest)
+                          filePath = latest.downloadedFilePath ?? null
+                        }
+                      } catch (err) {
+                        logger.warn(
+                          LogCategory.RENDERER,
+                          '[UpdateNotification] 反拉安装包路径失败:',
+                          err
+                        )
+                        setOpenPackageError(t('未找到安装包，请重新下载'))
+                        return
+                      }
+                    }
+
+                    if (filePath) {
+                      window.electronAPI?.utils?.openFileWithDefaultApp?.(filePath)
+                    } else {
+                      logger.warn(
+                        LogCategory.RENDERER,
+                        '[UpdateNotification] 未找到已下载安装包路径，跳过打开操作'
                       )
+                      setOpenPackageError(t('未找到安装包，请重新下载'))
                     }
                   }}
                 >

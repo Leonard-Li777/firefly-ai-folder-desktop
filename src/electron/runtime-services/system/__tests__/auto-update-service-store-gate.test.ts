@@ -270,6 +270,7 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
         const state = svc.getState()
         expect(state.distributionChannel).toBe(channel)
         expect(state.managedByStore).toBe(true)
+        expect(state.autoUpdateEnabled).toBe(false)
         expect(state.status).toBe('idle')
         expect(state.isMandatory).toBe(false)
       })
@@ -321,6 +322,7 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
       const state = svc.getState()
       expect(state.distributionChannel).toBe('standalone')
       expect(state.managedByStore).toBe(false)
+      expect(state.autoUpdateEnabled).toBe(true)
     })
   })
 
@@ -539,7 +541,8 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
         releaseNotes: null,
         releaseDate: null,
         distributionChannel: 'msix',
-        managedByStore: true
+        managedByStore: true,
+        autoUpdateEnabled: false
       }
       expect(isStoreManagedState(base)).toBe(true)
       expect(canUseStandaloneUpdater(base)).toBe(false)
@@ -547,7 +550,8 @@ describe('V4.1 免费版商店渠道更新闸门与权限降级（工单 01）',
       const standalone: UpdateStatePayload = {
         ...base,
         distributionChannel: 'standalone',
-        managedByStore: false
+        managedByStore: false,
+        autoUpdateEnabled: true
       }
       expect(isStoreManagedState(standalone)).toBe(false)
       expect(canUseStandaloneUpdater(standalone)).toBe(true)

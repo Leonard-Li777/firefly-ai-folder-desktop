@@ -35,6 +35,23 @@ export type { DistributionChannel, UpdateProgress, UpdateStatePayload, UpdateSta
 
 export interface UpdateState extends UpdateStatePayload {}
 
+export interface AutoUpdatePreferenceStore {
+  getAutoUpdateEnabled(): boolean
+  setAutoUpdateEnabled(enabled: boolean): Promise<void>
+}
+
+export type UpdateCheckOrigin = 'manual' | 'background' | 'enable-transition'
+
+function createInMemoryPreferenceStore(initialValue = true): AutoUpdatePreferenceStore {
+  let value = initialValue
+  return {
+    getAutoUpdateEnabled: () => value,
+    setAutoUpdateEnabled: async (enabled: boolean) => {
+      value = enabled
+    }
+  }
+}
+
 export class AutoUpdateService {
   private static instance: AutoUpdateService | null = null
 
@@ -51,10 +68,15 @@ export class AutoUpdateService {
     releaseNotes: null,
     releaseDate: null,
     managedByStore: false,
-    distributionChannel: 'standalone'
+    distributionChannel: 'standalone',
+    autoUpdateEnabled: true
   }
 
   private readonly updatePolicy: Readonly<DistributionUpdatePolicy>
+  private preferenceStore: AutoUpdatePreferenceStore
+  private autoUpdateEnabled: boolean
+  private preferenceMutationChain: Promise<void> = Promise.resolve()
+  private preferenceGeneration = 0
 
   private isInitialized = false
   private cachedAutoUpdater: AppUpdater | null = null
@@ -129,6 +151,9 @@ export class AutoUpdateService {
 
   private pollTimer: NodeJS.Timeout | null = null
   private readonly POLL_INTERVAL_MS = 4 * 60 * 60 * 1000 // 4 小时轮询一次
+  private initialDelayTimer: NodeJS.Timeout | null = null
+  private resumeDelayTimer: NodeJS.Timeout | null = null
+  private powerResumeUnsubscribe: (() => void) | null = null
 
   // P2-5：系统唤醒补检的 resume 监听句柄（用于注销）
   private resumeHandler: (() => void) | null = null
@@ -149,10 +174,16 @@ export class AutoUpdateService {
    */
   private beforeQuitHooks: Array<{ name: string; fn: () => void | Promise<void> }> = []
 
-  public constructor(updatePolicy: DistributionUpdatePolicy = getDistributionUpdatePolicy()) {
+  public constructor(
+    updatePolicy: DistributionUpdatePolicy = getDistributionUpdatePolicy(),
+    preferenceStore?: AutoUpdatePreferenceStore
+  ) {
     this.updatePolicy = updatePolicy
+    this.preferenceStore = preferenceStore ?? createInMemoryPreferenceStore(true)
+    this.autoUpdateEnabled = this.readPreferenceSafely(this.preferenceStore)
     this.state.distributionChannel = this.updatePolicy.channel
     this.state.managedByStore = this.updatePolicy.managedByStore
+    this.state.autoUpdateEnabled = this.updatePolicy.managedByStore ? false : this.autoUpdateEnabled
 
     try {
       this.state.currentVersion = app.getVersion()
@@ -162,6 +193,57 @@ export class AutoUpdateService {
 
     const region = resolveAppRegion()
     this.state.currentTrack = region === 'intl' ? 'github' : 'r2'
+  }
+
+  private readPreferenceSafely(store: AutoUpdatePreferenceStore): boolean {
+    if (this.updatePolicy.managedByStore) {
+      return false
+    }
+    try {
+      const raw = store.getAutoUpdateEnabled() as unknown
+      if (raw === undefined) {
+        return true
+      }
+      if (typeof raw !== 'boolean') {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[AutoUpdater] 读取自动更新偏好返回非布尔脏值，内存态回退 true:',
+          raw
+        )
+        return true
+      }
+      return raw
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 读取自动更新偏好异常，内存态回退 true:', err)
+      return true
+    }
+  }
+
+  /**
+   * 组合根依赖反转注入入口：注入持久化偏好适配器并同步内存态。
+   * 仅在已初始化且开关值或后台调度态发生变化时协调运行态并广播，未初始化前不触发无意义广播。
+   */
+  public setPreferenceStore(store: AutoUpdatePreferenceStore): void {
+    this.preferenceStore = store
+    const prevEnabled = this.autoUpdateEnabled
+    const nextEnabled = this.readPreferenceSafely(store)
+    this.autoUpdateEnabled = nextEnabled
+    this.state = this.normalizeState(this.state)
+
+    const hasActiveSchedulers = Boolean(
+      this.pollTimer ||
+      this.initialDelayTimer ||
+      this.resumeDelayTimer ||
+      this.powerResumeUnsubscribe
+    )
+    const shouldRunSchedulers =
+      !isTestEnvironment() && !this.updatePolicy.managedByStore && this.autoUpdateEnabled
+    const schedulerMismatch = !isTestEnvironment() && hasActiveSchedulers !== shouldRunSchedulers
+
+    if (this.isInitialized && (prevEnabled !== nextEnabled || schedulerMismatch)) {
+      this.reconcileUpdateRuntime({ includeInitialDelayCheck: false })
+      this.emitState()
+    }
   }
 
   public static getInstance(): AutoUpdateService {
@@ -266,16 +348,7 @@ export class AutoUpdateService {
 
     this.ensureUpdaterInitialized()
 
-    // 延迟 5 秒后通过单飞 scheduleInitialCheck 触发首次更新检查，避免与最小阶段重复检查或抢占冷启动资源
-    setTimeout(() => {
-      this.scheduleInitialCheck({ allowDifferentialCache: this.allowDifferentialCache }).catch(
-        err => {
-          logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 启动时静默检查更新失败:', err)
-        }
-      )
-    }, 5000)
-
-    // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）并执行桌面升版槽位对账
+    // 执行纯本地桌面升版槽位对账（0 网络请求，无论自动更新开关真假均执行）
     // 严禁回退 '0.0.0'：build-identity.json 缺失或版本非法时由 reconcileAfterDesktopUpgrade 内部跳过并告警
     const localId = this.loadLocalBuildIdentity()
     engineHotUpdateService.reconcileAfterDesktopUpgrade({
@@ -285,32 +358,116 @@ export class AutoUpdateService {
         'firefly-ai-engine': (localId as any)?.bundledEngines?.['firefly-ai-engine'] ?? null
       }
     })
+
+    // 统一经唯一协调入口按 autoUpdateEnabled 决定是否启动后台调度与双引擎轮询
+    this.reconcileUpdateRuntime({ includeInitialDelayCheck: true })
+  }
+
+  /**
+   * 幂等启动全部后台自动更新调度（5s 首检、4h 轮询、系统唤醒补检、双引擎热更新轮询）
+   */
+  private startBackgroundSchedulers(options: { includeInitialDelayCheck: boolean }): void {
+    if (this.initialDelayTimer) {
+      clearTimeout(this.initialDelayTimer)
+      this.initialDelayTimer = null
+    }
+    if (this.resumeDelayTimer) {
+      clearTimeout(this.resumeDelayTimer)
+      this.resumeDelayTimer = null
+    }
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
+
+    if (options.includeInitialDelayCheck) {
+      // 延迟 5 秒后通过单飞 scheduleInitialCheck 触发首次更新检查，避免与最小阶段重复检查或抢占冷启动资源
+      this.initialDelayTimer = setTimeout(() => {
+        this.initialDelayTimer = null
+        this.scheduleInitialCheck({ allowDifferentialCache: this.allowDifferentialCache }).catch(
+          err => {
+            logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 启动时静默检查更新失败:', err)
+          }
+        )
+      }, 5000)
+    }
+
+    // 对称恢复双引擎独立热更新后台轮询（原生幂等）
     engineHotUpdateService.startBackgroundPolling()
 
     // 启动 4 小时周期性静默轮询更新 (Spec L74/L218)
-    if (this.pollTimer) {
-      clearInterval(this.pollTimer)
-    }
     this.pollTimer = setInterval(() => {
       logger.debug(LogCategory.SYSTEM, '[AutoUpdater] 触发周期性静默更新检查 (4小时间隔)...')
-      this.checkForUpdates(false).catch(err => {
+      this.checkForUpdates(false, 'background').catch(err => {
         logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 周期性静默检查更新失败:', err)
       })
     }, this.POLL_INTERVAL_MS)
 
-    // P2-5：系统从休眠/待机恢复后经 PowerEventHub 错峰 2000ms 再静默补检
-    this.resumeHandler = () => {
-      logger.debug(LogCategory.SYSTEM, '[AutoUpdater] 系统唤醒，30s 后静默补检更新 (P2-5)...')
-      setTimeout(() => {
-        this.checkForUpdates(false).catch(err => {
-          logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 唤醒后补检更新失败:', err)
-        })
-      }, 30 * 1000)
+    // P2-5：系统从休眠/待机恢复后经 PowerEventHub 错峰 2000ms 再静默补检（防止重复订阅）
+    if (!this.powerResumeUnsubscribe) {
+      this.resumeHandler = () => {
+        logger.debug(LogCategory.SYSTEM, '[AutoUpdater] 系统唤醒，30s 后静默补检更新 (P2-5)...')
+        if (this.resumeDelayTimer) {
+          clearTimeout(this.resumeDelayTimer)
+          this.resumeDelayTimer = null
+        }
+        this.resumeDelayTimer = setTimeout(() => {
+          this.resumeDelayTimer = null
+          this.checkForUpdates(false, 'background').catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 唤醒后补检更新失败:', err)
+          })
+        }, 30 * 1000)
+      }
+      this.powerResumeUnsubscribe = subscribePowerEvent('resume', this.resumeHandler, {
+        id: 'auto-update-service',
+        resumeOffsetMs: 2000
+      })
     }
-    subscribePowerEvent('resume', this.resumeHandler, {
-      id: 'auto-update-service',
-      resumeOffsetMs: 2000
-    })
+  }
+
+  /**
+   * 停止全部后台自动更新调度（不强行中止已启动的本轮在途下载）
+   */
+  private stopBackgroundSchedulers(): void {
+    if (this.initialDelayTimer) {
+      clearTimeout(this.initialDelayTimer)
+      this.initialDelayTimer = null
+    }
+    if (this.resumeDelayTimer) {
+      clearTimeout(this.resumeDelayTimer)
+      this.resumeDelayTimer = null
+    }
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
+    if (this.powerResumeUnsubscribe) {
+      this.powerResumeUnsubscribe()
+      this.powerResumeUnsubscribe = null
+    }
+    this.resumeHandler = null
+    engineHotUpdateService.stopBackgroundPolling()
+  }
+
+  /**
+   * 唯一运行态协调入口：同步 autoInstallOnAppQuit 并按策略幂等启停后台调度。
+   */
+  private reconcileUpdateRuntime(options?: { includeInitialDelayCheck?: boolean }): void {
+    const updater = this.getLoadedAutoUpdater()
+    if (updater) {
+      const loopbackActive = Boolean(this.resolveLocalFeedOverride())
+      updater.autoInstallOnAppQuit =
+        !loopbackActive && !this.updatePolicy.managedByStore && this.autoUpdateEnabled
+    }
+    if (!isTestEnvironment() && this.isInitialized) {
+      if (this.updatePolicy.managedByStore || !this.autoUpdateEnabled) {
+        this.stopBackgroundSchedulers()
+      } else {
+        this.startBackgroundSchedulers({
+          includeInitialDelayCheck: Boolean(options?.includeInitialDelayCheck)
+        })
+      }
+    }
   }
 
   private ensureUpdaterInitialized(): Promise<void> {
@@ -325,9 +482,10 @@ export class AutoUpdateService {
   private async initializeUpdaterAsync(): Promise<void> {
     const updater = await this.getAutoUpdater()
     const loopbackActive = Boolean(this.resolveLocalFeedOverride())
-    // 配置 electron-updater 基础选项（单点赋值：生产态保持 true，回环测试态强制 false 防止退出时触发覆盖安装）
+    // 配置 electron-updater 基础选项（单点赋值：生产态随 autoUpdateEnabled 同步，回环测试态强制 false 防止退出时触发覆盖安装）
     updater.autoDownload = false // 静默发现后由状态机控制下载
-    updater.autoInstallOnAppQuit = !loopbackActive
+    updater.autoInstallOnAppQuit =
+      !loopbackActive && !this.updatePolicy.managedByStore && this.autoUpdateEnabled
     updater.disableWebInstaller = true
     ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
     updater.allowPrerelease = false // 路线 B 硬门禁：严禁正式/测试客户端跨通道消费 -dev 预发布包
@@ -351,13 +509,95 @@ export class AutoUpdateService {
     return this.normalizeState(this.state)
   }
 
+  /**
+   * 统一脱敏公开状态出口：downloadedFilePath 强制置 null，供 emitState() 与 setAutoUpdateEnabled() 复用
+   */
+  public getPublicState(): UpdateStatePayload {
+    return {
+      ...this.normalizeState(this.state),
+      downloadedFilePath: null
+    }
+  }
+
   private normalizeState(state: UpdateState): UpdateState {
     return {
       ...state,
       managedByStore: this.updatePolicy.managedByStore,
       distributionChannel: this.updatePolicy.channel,
-      isMandatory: this.updatePolicy.managedByStore ? false : state.isMandatory
+      isMandatory: this.updatePolicy.managedByStore ? false : state.isMandatory,
+      autoUpdateEnabled: this.updatePolicy.managedByStore ? false : this.autoUpdateEnabled
     }
+  }
+
+  private isEnableTransitionValid(intentGeneration?: number): boolean {
+    if (!this.autoUpdateEnabled) {
+      return false
+    }
+    if (intentGeneration !== undefined && intentGeneration !== this.preferenceGeneration) {
+      return false
+    }
+    return true
+  }
+
+  /**
+   * 动态切换自动更新开关（FIFO 串行锁 + 代际守卫 + 同值去重 + 锁内非阻塞派发）
+   */
+  public setAutoUpdateEnabled(
+    enabled: boolean,
+    options?: { triggerCheck?: boolean }
+  ): Promise<UpdateStatePayload> {
+    if (this.updatePolicy.managedByStore) {
+      return Promise.resolve(this.getPublicState())
+    }
+
+    const run = async (): Promise<UpdateStatePayload> => {
+      if (this.autoUpdateEnabled !== enabled) {
+        await this.preferenceStore.setAutoUpdateEnabled(enabled)
+        this.autoUpdateEnabled = enabled
+        this.preferenceGeneration += 1
+        this.state = this.normalizeState(this.state)
+        this.reconcileUpdateRuntime({ includeInitialDelayCheck: false })
+        this.emitState()
+      }
+
+      if (this.autoUpdateEnabled) {
+        const gen = this.preferenceGeneration
+        if (this.state.status === 'available') {
+          void this.startDownloadForAutoTransition(gen).catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 开启自动更新后自动续传下载失败:', err)
+          })
+        } else if (
+          options?.triggerCheck === true &&
+          this.state.status !== 'downloading' &&
+          this.state.status !== 'downloaded' &&
+          this.state.status !== 'installing'
+        ) {
+          void this.checkForUpdates(false, 'enable-transition', gen).catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 开启自动更新后触发检查失败:', err)
+          })
+        }
+      }
+
+      return this.getPublicState()
+    }
+
+    const resultPromise = this.preferenceMutationChain.then(run)
+    this.preferenceMutationChain = resultPromise.then(
+      () => undefined,
+      () => undefined
+    )
+    return resultPromise
+  }
+
+  private async startDownloadForAutoTransition(intentGeneration: number): Promise<void> {
+    if (this.updatePolicy.managedByStore || !this.isEnableTransitionValid(intentGeneration)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[AutoUpdater] 自动更新启用过渡下载意图已过期，跳过 (gen=${intentGeneration}, current=${this.preferenceGeneration}, enabled=${this.autoUpdateEnabled})`
+      )
+      return
+    }
+    await this.startDownload()
   }
 
   /**
@@ -602,9 +842,25 @@ export class AutoUpdateService {
   /**
    * 触发更新检查
    * @param manual 是否为用户主动点击触发（手动触发会在界面显示 loading 与明确提示）
+   * @param origin 检查来源：manual / background / enable-transition
+   * @param intentGeneration 仅 enable-transition 使用的代际号，用于阻断过期副作用
    */
-  public async checkForUpdates(manual = false): Promise<UpdateState> {
+  public async checkForUpdates(
+    manual = false,
+    origin: UpdateCheckOrigin = manual ? 'manual' : 'background',
+    intentGeneration?: number
+  ): Promise<UpdateState> {
     if (this.updatePolicy.managedByStore) {
+      return this.getState()
+    }
+    if (origin === 'background' && !this.autoUpdateEnabled) {
+      return this.getState()
+    }
+    if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[AutoUpdater] enable-transition 检查意图已过期，跳过 (gen=${intentGeneration}, current=${this.preferenceGeneration})`
+      )
       return this.getState()
     }
     // A6 · 并发复用锁：5s 首检 / 4h 轮询 / 手动检查三路并发时复用进行中任务，避免状态机跳变
@@ -612,7 +868,7 @@ export class AutoUpdateService {
       return this.inFlightCheck
     }
 
-    this.inFlightCheck = this.runCheckForUpdates(manual)
+    this.inFlightCheck = this.runCheckForUpdates(manual, origin, intentGeneration)
     try {
       return await this.inFlightCheck
     } finally {
@@ -623,7 +879,11 @@ export class AutoUpdateService {
   /**
    * 执行一次完整的更新检查流程（供 checkForUpdates 串接，见 A6 并发复用锁）
    */
-  private async runCheckForUpdates(manual: boolean): Promise<UpdateState> {
+  private async runCheckForUpdates(
+    manual: boolean,
+    origin: UpdateCheckOrigin,
+    intentGeneration?: number
+  ): Promise<UpdateState> {
     const invalidFeedError = this.getInvalidTestFeedOverrideError()
     if (invalidFeedError) {
       logger.error(LogCategory.SYSTEM, `[AutoUpdater] ${invalidFeedError}`)
@@ -636,6 +896,7 @@ export class AutoUpdateService {
       return this.getState()
     }
 
+    const prevStatus = this.state.status
     this.isChecking = true
     this.updateState({
       status: 'checking',
@@ -647,6 +908,19 @@ export class AutoUpdateService {
         await this.initPromise
       }
       const updater = await this.getAutoUpdater()
+      if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[AutoUpdater] enable-transition 检查意图已过期（探针前中止），gen=${intentGeneration}`
+        )
+        if (this.state.status === 'checking') {
+          this.updateState({
+            status: prevStatus === 'checking' ? 'idle' : prevStatus,
+            error: null
+          })
+        }
+        return this.getState()
+      }
       ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
       // 每次检查前清空上次缓存的远端指针元数据，避免复用过期版本信息
       this.lastRemotePointer = null
@@ -742,6 +1016,14 @@ export class AutoUpdateService {
           return this.getState()
         }
         if (decision.action === 'hot-engine-only') {
+          if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+            logger.debug(
+              LogCategory.SYSTEM,
+              `[AutoUpdater] enable-transition 检查意图已过期（跳过双引擎热更新检查），gen=${intentGeneration}`
+            )
+            this.updateState({ status: 'not-available', isMandatory: false, error: null })
+            return this.getState()
+          }
           logger.info(
             LogCategory.SYSTEM,
             '[AutoUpdater] 分平台复合短路命中 (same_shell_and_private_content)，跳过整包安装并触发双引擎热更新检查'
@@ -756,6 +1038,20 @@ export class AutoUpdateService {
           LogCategory.SYSTEM,
           `[AutoUpdater] 复合短路裁决为整包升级 (reason=${decision.reason})，继续执行 electron-updater`
         )
+      }
+
+      if (origin === 'enable-transition' && !this.isEnableTransitionValid(intentGeneration)) {
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[AutoUpdater] enable-transition 检查意图已过期（发起检查前中止），gen=${intentGeneration}`
+        )
+        if (this.state.status === 'checking') {
+          this.updateState({
+            status: prevStatus === 'checking' ? 'idle' : prevStatus,
+            error: null
+          })
+        }
+        return this.getState()
       }
 
       // 复用已解析实例：严禁二次 getAutoUpdater() 再解构，避免沿用未校验的 undefined 实例
@@ -849,11 +1145,14 @@ export class AutoUpdateService {
     if (this.cachedAutoUpdater) {
       ;(this.cachedAutoUpdater as any).disableDifferentialDownload = !this.allowDifferentialCache
     }
+    if (!this.autoUpdateEnabled) {
+      return Promise.resolve(this.getState())
+    }
     if (this.initialCheckPromise) {
       return this.initialCheckPromise
     }
     this.ensureUpdaterInitialized()
-    this.initialCheckPromise = this.checkForUpdates(false).catch(err => {
+    this.initialCheckPromise = this.checkForUpdates(false, 'background').catch(err => {
       this.initialCheckPromise = null
       logger.warn(LogCategory.SYSTEM, '[AutoUpdater] scheduleInitialCheck 执行异常:', err)
       return this.getState()
@@ -1410,10 +1709,17 @@ export class AutoUpdateService {
         error: null
       })
 
-      // 无论常规或强制，均在后台静默启动下载
-      this.startDownload().catch(err => {
-        logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 静默启动下载失败:', err)
-      })
+      // 仅当开启自动更新或命中强制更新门禁时才自动启动下载；关闭态常规新版停留在 available 等待用户手动触发
+      if (this.autoUpdateEnabled || isMandatory) {
+        this.startDownload().catch(err => {
+          logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 静默启动下载失败:', err)
+        })
+      } else {
+        logger.info(
+          LogCategory.SYSTEM,
+          '[AutoUpdater] 自动更新已关闭且非强制更新，保持 available 状态等待用户手动下载'
+        )
+      }
     })
 
     updater.on('update-not-available', (info: UpdateInfo) => {
@@ -1508,10 +1814,7 @@ export class AutoUpdateService {
    * 且 downloadedFilePath 仅留在 Main 进程使用，不下发渲染层（避免泄漏本地文件系统路径）。
    */
   private emitState(): void {
-    const stateDTO: UpdateStatePayload = {
-      ...this.normalizeState(this.state),
-      downloadedFilePath: null
-    }
+    const stateDTO: UpdateStatePayload = this.getPublicState()
     try {
       const wins = BrowserWindow.getAllWindows()
       for (const win of wins) {
