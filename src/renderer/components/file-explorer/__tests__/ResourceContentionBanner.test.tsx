@@ -83,7 +83,9 @@ describe('ResourceContentionBanner (算力争抢提示条)', () => {
       })
 
       renderBanner('/')
-      expect(screen.getByText('检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅')).toBeDefined()
+      expect(
+        screen.getByText('检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅')
+      ).toBeDefined()
       expect(screen.getByText('暂停文件分析')).toBeDefined()
     })
 
@@ -235,6 +237,28 @@ describe('ResourceContentionBanner (算力争抢提示条)', () => {
         </MemoryRouter>
       )
       expect(screen.getByText('暂停文件分析')).toBeDefined()
+    })
+
+    it('跨工作区后台运行队列（snapshot.running=false 但 status=running）发生卡顿时，仍显示提示条并暂停后台活跃工作区', () => {
+      const pauseSpy = vi.fn().mockResolvedValue(undefined)
+      act(() => {
+        useAnalysisQueueStore.setState({
+          snapshot: {
+            running: false,
+            status: 'running',
+            activeRunningWorkspaceId: 99,
+            items: []
+          } as any,
+          pause: pauseSpy
+        })
+        useTTSAudioStore.setState({ isSynthesizing: true })
+      })
+
+      renderBanner('/')
+      const pauseBtn = screen.getByText('暂停文件分析')
+      fireEvent.click(pauseBtn)
+
+      expect(pauseSpy).toHaveBeenCalledWith(99)
     })
   })
 })

@@ -1417,6 +1417,7 @@ export function Footer() {
             analyzing={analyzing}
             waiting={waiting}
             isPaused={isPaused}
+            isQueueRunning={isQueueRunning}
             lifecyclePhase={lifecyclePhase}
             warmupHintCode={warmupHintCode}
             videoBackfill={videoBackfill}

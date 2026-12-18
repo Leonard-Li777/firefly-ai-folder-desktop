@@ -336,7 +336,9 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   isActive = true
 }) => {
   const videoBackfill = useAnalysisQueueStore(s => s.snapshot?.videoBackfill)
-  const mainQueueRunning = useAnalysisQueueStore(s => s.snapshot?.running === true)
+  const mainQueueRunning = useAnalysisQueueStore(s =>
+    Boolean(s.snapshot?.running || s.snapshot?.status === 'running')
+  )
   const refreshRuntimeContext = useWorkspaceRuntimeContext(s => s.refresh)
   const runtimeSnapshot = useWorkspaceRuntimeContext(s => s.snapshot)
 

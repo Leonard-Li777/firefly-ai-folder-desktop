@@ -1339,4 +1339,24 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     })
     expect(screen.getByTestId('engine-initial-setup-bar')).toBeTruthy()
   })
+
+  it('队列运行中但暂无 currentAnalyzingItem（文件交接间隙）时，Footer 右侧队列按钮显示「分析中」而非「空闲」', () => {
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        status: 'running',
+        lifecyclePhase: 'analyzing',
+        globalPendingCount: 3,
+        currentAnalyzingItem: null,
+        items: []
+      } as any
+    })
+
+    render(<Footer />)
+
+    const queueBtn = document.querySelector('[data-queue-anchor="footer-queue-status"]')
+    expect(queueBtn).toBeTruthy()
+    expect(queueBtn?.textContent).toContain('分析中')
+    expect(queueBtn?.textContent).toContain('等待: 3')
+    expect(queueBtn?.textContent).not.toContain('空闲')
+  })
 })

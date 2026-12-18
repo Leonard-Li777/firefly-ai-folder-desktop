@@ -53,6 +53,7 @@ export interface FooterQueueStatusButtonProps {
   analyzing: FooterAnalyzingItem | null
   waiting: number
   isPaused: boolean
+  isQueueRunning?: boolean
   lifecyclePhase?: string
   warmupHintCode?: string | null
   videoBackfill?: {
@@ -89,6 +90,7 @@ export function FooterQueueStatusButton({
   analyzing,
   waiting,
   isPaused,
+  isQueueRunning = false,
   lifecyclePhase,
   warmupHintCode,
   videoBackfill,
@@ -284,8 +286,13 @@ export function FooterQueueStatusButton({
   // 使用独立 backfillScale + 0.4s 缓动，避免与主队列 animScale / 800ms 定时器冲突闪烁。
   const activeDisplayItem = isPaused ? undefined : displayItem
   const activeAnalyzing = isPaused ? undefined : analyzing
+  const activeQueueRunning = !isPaused && isQueueRunning
   const backfillCurrent =
-    !activeDisplayItem && !activeAnalyzing && videoBackfill?.running && videoBackfill.current
+    !activeDisplayItem &&
+    !activeAnalyzing &&
+    !activeQueueRunning &&
+    videoBackfill?.running &&
+    videoBackfill.current
       ? videoBackfill.current
       : undefined
   const backfillWorkspaceName =
@@ -417,7 +424,7 @@ export function FooterQueueStatusButton({
         {/* 状态指示小圆点 */}
         <span
           className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
-            !isPaused && displayItem
+            !isPaused && (displayItem || activeQueueRunning || lifecyclePhase === 'warming_up')
               ? 'bg-blue-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.6)]'
               : backfillCurrent
                 ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
@@ -445,6 +452,16 @@ export function FooterQueueStatusButton({
               {warmupHintCode === 'loading_models'
                 ? t('正在加载识别模型，首次准备稍慢…')
                 : t('正在准备分析引擎，完成后自动开始')}
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="text-muted-foreground font-normal">
+              {t('等待: {count}', { count: waiting })}
+            </span>
+          </>
+        ) : activeQueueRunning ? (
+          <>
+            <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight animate-pulse">
+              {t('分析中')}
             </span>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-muted-foreground font-normal">
