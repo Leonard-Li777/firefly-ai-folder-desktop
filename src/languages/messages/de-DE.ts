@@ -14205,24 +14205,10 @@ export default {
     'Nutzen Sie je nach Bedarf externe KI, lokale große Modelle oder eine benutzerdefinierte Verzeichnisstruktur',
   '39207':
     'Schreiben Sie die Verzeichnisgliederung direkt von Hand oder fügen Sie sie ein, sehen Sie sich rechts in Echtzeit eine Vorschau der Struktur an und legen Sie Dateien schnell in den angegebenen Ordnern ab.',
-  '39209':
-    '[Großes Update: Audio-Video-Verbesserung] Brandneues natives tiefgehendes Audio-Video-Verständnis und kombinierte Bild-Ton-Suche mit Ein-Klick-Umschaltung unten und flexibler Verlegung des Modellverzeichnisses für schnellere, präzisere Clipsuchen.',
   '39210':
     '[Kostenlose Benutzervorteile] Schalten Sie die grundlegende Analyse von Videos mit einer Länge von bis zu 3 Stunden frei und erstellen Sie ganz einfach Bildschirm-Timeline-Beschriftungen und mehrsprachige Zusammenfassungen für Filme, Online-Kurse und Bildschirmaufzeichnungen',
-  '39211':
-    '[Upgrade der Designer-Effizienz] Neu hinzugefügte professionelle Identifizierung von Designmaterialien und extrem schnelle Vorschau von Miniaturansichten, umfangreiche Designentwürfe sind auf einen Blick sichtbar und unterstützen flexibles Öffnen und Sortieren nach Verzeichnis',
-  '39212':
-    '[Start in Sekunden nach dem Öffnen] Optimieren Sie das Start- und Analyseerlebnis vollständig. Die Hauptschnittstelle wird in Sekundenschnelle ohne Wartezeit geöffnet. Die Stapelanalyse großer Ordner, das Laden großer Bilder und die Prioritätsverarbeitung des aktuellen Verzeichnisses erfolgen reibungsloser',
-  '39213':
-    '[Der Einstieg in die Organisation ist einfacher] Auf der Seite „Organisationsmodus“ werden die Empfehlungen „Identity Blueprint“ und „Intelligent Clustering“ hervorgehoben. Die erste Analyse springt nach Abschluss automatisch. Das virtuelle Verzeichnis kann jederzeit exportiert werden.',
   '39214':
     '[Upgrade für Anmeldung & Aktionscodes] Die Anmeldung für Festlandchina wurde auf eine klare 3-Schritte-Anleitung mit vergrößertem QR-Code des offiziellen Kontos vereinfacht; Einlösung von Aktions- und Einladungscodes mit sofortiger Gutschrift von Mitgliedschaft und Firecores hinzugefügt.',
-  '39215':
-    '[Computer mit niedriger Konfiguration sind benutzerfreundlicher] Die intelligente Anpassung analysiert die Wartezeit entsprechend der Computerkonfiguration. Wenn der Vorgang langsam ist, gibt die untere Leiste eine aufmerksame Erinnerung. Wenn die Grafikkarte ungewöhnlich beschleunigt, fällt sie automatisch sicher zurück.',
-  '39216':
-    '[Intelligente Benennung und Beschriftung sind zuverlässiger] Standardisieren Sie Dateisuffixe vollständig, um Duplikate und versehentliches Überschreiben Ihrer benutzerdefinierten Namen zu verhindern, optimieren Sie die Reinigung chinesischer und englischer Etiketten, die hierarchische Klassifizierung und die Identifizierung des Fotostandorts',
-  '39217':
-    '[Der Download ist stabiler, mehrsprachig und umfassender] Das Installationsupdate fügt eine alternative Downloadquelle und Integritätsprüfung hinzu, unterstützt den Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert die Übersetzungen in 10 Sprachen vollständig',
   '39221': 'Langsamer Modus (Videospeicher sparen)',
   '39222':
     'Der verfügbare Videospeicher ist derzeit knapp, daher läuft das Modell im langsamen Modus zum Sparen von Videospeicher und die Analyse einzelner Dateien dauert etwas länger als üblich. Das System hat die maximale Wartezeit automatisch verlängert. Für eine höhere Geschwindigkeit können Sie in der Modellverwaltung auf ein leichteres Modell wechseln.',
@@ -15166,6 +15152,22 @@ export default {
     'Es wurde festgestellt, dass eine neue Version der Audio- und Videoverbesserungskomponente ausgeführt wird, und für die Aktualisierung ist kein erneutes Herunterladen des Modells erforderlich.',
   '40570': 'Aktualisierung…',
   '40571': 'Jetzt aktualisieren',
+  '40580':
+    '[Audio- und Videoverbesserung wird eingeführt] Brandneues, tiefgreifendes Verständnis von nativem Audio und Video und gemeinsame Suche von Audio und Video, Unterstützung des Umschaltens mit einem Klick unten und der kostenlosen Migration von Modellverzeichnissen. Mit der kostenlosen Version können Sie die ersten 60 % jedes Videos (bis zu 5 Minuten) erleben, und aktualisierte Mitglieder vervollständigen automatisch das gesamte Video',
+  '40581':
+    '[Gruppierung der Listenobergrenze und Aktualisierung der Ansicht] Der Datei- und Suchseite wird eine neue Symbolleiste für die Gruppierung mit einem Klick hinzugefügt. Es unterstützt das Durchsuchen der Obergrenze nach Änderungszeit, Analysezeit, Dateityp, Analysestatus, KI-Thema und Clustering. Das Layout der Suchkarte ist kompakter und übersichtlicher.',
+  '40582':
+    '[Upgrade der Designer-Effizienz] 25 Arten professioneller Designs, Kamera-RAW-, Textur- und 3D-Konstruktionsdateien mit hochauflösender Vorschau und intelligenter Erkennung hinzugefügt, CAD- und 3D-Modell-Vorschauprobleme behoben und umfangreiche Designentwürfe auf einen Blick klar und flexibel nach Verzeichnis organisiert.',
+  '40583':
+    '[Start in Sekunden nach dem Öffnen] Vollständig optimierter Start, großes Verzeichnis-Scrolling und Analyseerlebnis, die Hauptschnittstelle wird in Sekundenschnelle ohne Wartezeit geöffnet; Die neue automatische Vervollständigung im Leerlauf wurde hinzugefügt. Der Computer führt im Stillen eine hochauflösende Vorschau und eine detaillierte Analyse alter Videos und Designentwürfe durch, wenn der Computer im Leerlauf ist, und der Fortschritt wird in Echtzeit in der unteren Leiste angezeigt',
+  '40584':
+    '[Organisation ist einfacher zu starten] Die Organisationsmodusseite hebt die Empfehlung von „Identity Blueprint“ und „Smart Clustering“ hervor, optimiert die Klassifizierung externer KI-Dienstleister und die dreistufige Verzeichnisführung, springt automatisch nach der ersten Analyse und exportiert das virtuelle Verzeichnis jederzeit',
+  '40585':
+    '[Computer mit niedriger Konfiguration sind benutzerfreundlicher] Die intelligente Anpassung analysiert die Wartezeit entsprechend der Computerkonfiguration. Wenn der Vorgang langsam ist, gibt die untere Leiste ausführliche Tipps. Die Grafikkarte fällt automatisch und sicher zurück, wenn die Beschleunigung ungewöhnlich ist. Es behebt außerdem das Absturzproblem einiger Heimcomputerprozessoren beim Ausführen von Audio- und Videoverbesserungen.',
+  '40586':
+    '[Intelligente Benennung und Kennzeichnung sind zuverlässiger] Standardisieren Sie Dateisuffixe gründlich, um Duplikate und versehentliches Überschreiben benutzerdefinierter Namen zu verhindern, bereinigen Sie automatisch redundante Erweiterungen und doppelte Tags, optimieren Sie die genaue Klassifizierung von Comics, Codes usw., bereinigen Sie chinesische und englische Tags und identifizieren Sie Fotostandorte',
+  '40587':
+    '[Stabilere Downloads in mehreren Sprachen und vollständiger] Automatischer Update-Schalter und Update-Protokoll-Popup-Fenster hinzugefügt (klicken Sie auf die Versionsnummer in der unteren Leiste, um es jederzeit anzuzeigen), unterstützt alternative Downloadquellen, Integritätsüberprüfung und Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert Übersetzungen in 10 Sprachen vollständig',
   '40886': 'Nur Liste',
   '40887': 'Liste + Vorschau',
   '40888': 'Liste + Attribute',

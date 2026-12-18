@@ -1,27 +1,16 @@
 {
-  "【影音增强重磅上线】全新原生影音深度理解与音画联合搜索，支持底部一键切换与模型目录自由迁移，找视频片段更准更快": {
-    "en-US": "[Major Launch: Audio-Visual Enhancement] Brand-new native deep audio-visual understanding and joint audio-visual search, with one-click bottom switching and flexible model directory migration for faster, more accurate clip lookup.",
-    "es-ES": "[Gran lanzamiento: Mejora audiovisual] Nueva comprensión audiovisual nativa profunda y búsqueda conjunta de audio y vídeo, con cambio en un clic en la barra inferior y migración flexible del directorio de modelos para encontrar fragmentos de vídeo con mayor precisión y rapidez.",
-    "ar-EG": "[إطلاق كبير: تحسين الصوت والفيديو] فهم أصلي عميق جديد للصوت والفيديو وبحث مشترك بالصوت والصورة، مع تبديل بنقرة واحدة في الأسفل ونقل مرن لمجلد النماذج للعثور على مقاطع الفيديو بدقة وسرعة أكبر.",
-    "pt-PT": "[Grande lançamento: Melhoria audiovisual] Nova compreensão audiovisual nativa profunda e pesquisa conjunta de áudio e vídeo, com alternância num clique na barra inferior e migração flexível do diretório de modelos para encontrar excertos de vídeo com mais precisão e rapidez.",
-    "ru-RU": "[Крупное обновление: аудиовизуальное улучшение] Новое нативное глубокое понимание аудио и видео и совместный поиск по изображению и звуку, переключение в один клик в нижней панели и свободный перенос каталога моделей для более точного и быстрого поиска фрагментов.",
-    "ja-JP": "【音声・映像強化が大型リリース】新しいネイティブ音声・映像ディープ理解と音画統合検索を搭載。下部バーからのワンクリック切替やモデル保存先ディレクトリの自由な移行に対応し、動画クリップをより正確かつ高速に検索できます。",
-    "de-DE": "[Großes Update: Audio-Video-Verbesserung] Brandneues natives tiefgehendes Audio-Video-Verständnis und kombinierte Bild-Ton-Suche mit Ein-Klick-Umschaltung unten und flexibler Verlegung des Modellverzeichnisses für schnellere, präzisere Clipsuchen.",
-    "fr-FR": "[Lancement majeur : amélioration audiovisuelle] Nouvelle compréhension audiovisuelle native approfondie et recherche conjointe son et image, avec bascule en un clic en bas et migration libre du répertoire des modèles pour trouver vos extraits vidéo plus vite et plus précisément.",
-    "ko-KR": "[오디오·비디오 향상 대규모 출시] 새로운 네이티브 심층 오디오·비디오 이해 및 음향·화면 통합 검색을 지원하며, 하단 원클릭 전환과 모델 디렉터리 자유 이전으로 동영상 구간을 더 정확하고 빠르게 찾을 수 있습니다.",
-    "$files": ["src/electron/config/system-config-source.ts(395-463)"],
-    "$id": 39209,
-    "$reviewed": {
-      "ar-EG": "f2a21fdb",
-      "de-DE": "29bdedf5",
-      "en-US": "8a51bf9e",
-      "es-ES": "946fa438",
-      "fr-FR": "aa6980c1",
-      "ja-JP": "91b6847e",
-      "ko-KR": "746cde20",
-      "pt-PT": "38223d95",
-      "ru-RU": "b88669e3"
-    }
+  "【影音增强重磅上线】全新原生影音深度理解与音画联合搜索，支持底部一键切换与模型目录自由迁移，免费版可体验每部视频前60%（最长5分钟），升级会员自动补齐整片": {
+    "en-US": "[Audio and video enhancement is launched] Brand-new in-depth understanding of native audio and video and joint search of audio and video, supporting one-click switching at the bottom and free migration of model directories. The free version can experience the first 60% of each video (up to 5 minutes), and upgraded members will automatically complete the entire video",
+    "es-ES": "[Se lanza la mejora de audio y video] Nueva comprensión profunda del audio y video nativo y búsqueda conjunta de audio y video, que admite cambio con un solo clic en la parte inferior y migración gratuita de directorios de modelos. La versión gratuita puede ver el primer 60 % de cada vídeo (hasta 5 minutos) y los miembros actualizados completarán automáticamente el vídeo completo.",
+    "ar-EG": "[تم إطلاق تحسين الصوت والفيديو] فهم متعمق جديد تمامًا للصوت والفيديو الأصليين والبحث المشترك للصوت والفيديو، ودعم التبديل بنقرة واحدة في الأسفل والترحيل المجاني لأدلة النماذج. يمكن للنسخة المجانية تجربة أول 60% من كل فيديو (ما يصل إلى 5 دقائق)، وسيقوم الأعضاء الذين تمت ترقيتهم بإكمال الفيديو بالكامل تلقائيًا",
+    "pt-PT": "[Lançamento do aprimoramento de áudio e vídeo] Compreensão aprofundada totalmente nova de áudio e vídeo nativos e pesquisa conjunta de áudio e vídeo, suportando alternância com um clique na parte inferior e migração gratuita de diretórios de modelo. A versão gratuita pode assistir aos primeiros 60% de cada vídeo (até 5 minutos), e os membros atualizados concluirão automaticamente o vídeo inteiro",
+    "ru-RU": "[Запущено улучшение аудио и видео] Совершенно новое глубокое понимание собственного аудио и видео и совместный поиск аудио и видео, поддержка переключения одним щелчком мыши внизу и свободная миграция каталогов моделей. В бесплатной версии можно просмотреть первые 60% каждого видео (до 5 минут), а участники с более высокой версией автоматически просматривают все видео.",
+    "ja-JP": "[オーディオとビデオの機能強化が開始されました] ネイティブ オーディオとビデオのまったく新しい深い理解とオーディオとビデオの共同検索。下部のワンクリック切り替えとモデル ディレクトリの自由な移行をサポートします。無料版では各ビデオの最初の 60% (最大 5 分) を体験でき、アップグレードされたメンバーはビデオ全体を自動的に完了します。",
+    "de-DE": "[Audio- und Videoverbesserung wird eingeführt] Brandneues, tiefgreifendes Verständnis von nativem Audio und Video und gemeinsame Suche von Audio und Video, Unterstützung des Umschaltens mit einem Klick unten und der kostenlosen Migration von Modellverzeichnissen. Mit der kostenlosen Version können Sie die ersten 60 % jedes Videos (bis zu 5 Minuten) erleben, und aktualisierte Mitglieder vervollständigen automatisch das gesamte Video",
+    "fr-FR": "[L'amélioration audio et vidéo est lancée] Nouvelle compréhension approfondie de l'audio et de la vidéo natifs et recherche conjointe de l'audio et de la vidéo, prenant en charge la commutation en un clic en bas et la migration gratuite des répertoires de modèles. La version gratuite peut découvrir les premiers 60 % de chaque vidéo (jusqu'à 5 minutes), et les membres mis à niveau termineront automatiquement la vidéo entière.",
+    "ko-KR": "[오디오 및 비디오 개선 출시] 네이티브 오디오 및 비디오에 대한 새로운 심층 이해 및 오디오 및 비디오 공동 검색, 하단의 원클릭 전환 및 모델 디렉토리의 무료 마이그레이션을 지원합니다. 무료 버전은 각 영상의 처음 60%(최대 5분)를 체험할 수 있으며, 업그레이드 회원은 자동으로 전체 영상을 완성합니다.",
+    "$files": ["src/electron/config/system-config-source.ts(395-486)"],
+    "$id": 40580
   },
   "【免费用户福利】解锁最长3小时长视频基础分析，电影、网课、录屏也能轻松生成画面时间轴标签与多语言摘要": {
     "en-US": "[Free user benefits] Unlock basic analysis of videos up to 3 hours long, and easily generate screen timeline labels and multi-language summaries for movies, online classes, and screen recordings",
@@ -33,7 +22,7 @@
     "de-DE": "[Kostenlose Benutzervorteile] Schalten Sie die grundlegende Analyse von Videos mit einer Länge von bis zu 3 Stunden frei und erstellen Sie ganz einfach Bildschirm-Timeline-Beschriftungen und mehrsprachige Zusammenfassungen für Filme, Online-Kurse und Bildschirmaufzeichnungen",
     "fr-FR": "[Avantages utilisateur gratuits] Débloquez une analyse de base de vidéos d'une durée maximale de 3 heures et générez facilement des étiquettes de chronologie d'écran et des résumés multilingues pour les films, les cours en ligne et les enregistrements d'écran.",
     "ko-KR": "[무료 사용자 혜택] 최대 3시간 길이의 비디오에 대한 기본 분석을 잠금 해제하고 영화, 온라인 수업 및 화면 녹화에 대한 화면 타임라인 라벨 및 다국어 요약을 쉽게 생성합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(479-542)"],
+    "$files": ["src/electron/config/system-config-source.ts(502-565)"],
     "$id": 39210,
     "$reviewed": {
       "ar-EG": "3eb22f8c",
@@ -47,77 +36,57 @@
       "ru-RU": "19ece9fd"
     }
   },
-  "【设计师效率升级】新增专业设计素材识别与极速缩略图预览，海量设计稿一目了然，支持按目录灵活开启整理": {
-    "en-US": "[Designer efficiency upgrade] Newly added professional design material identification and extremely fast thumbnail preview, massive design drafts can be seen at a glance, and support flexible opening and sorting by directory",
-    "es-ES": "[Actualización de eficiencia del diseñador] Identificación de materiales de diseño profesional recientemente agregada y vista previa en miniatura extremadamente rápida, se pueden ver borradores de diseño masivos de un vistazo y admite apertura y clasificación flexibles por directorio",
-    "ar-EG": "[ترقية كفاءة المصمم] تمت إضافة تعريف مواد التصميم الاحترافي حديثًا ومعاينة الصور المصغرة السريعة للغاية، ويمكن رؤية مسودات التصميم الضخمة في لمحة، ودعم الفتح المرن والفرز حسب الدليل",
-    "pt-PT": "[Melhoria de eficiência para designers] Novo reconhecimento de recursos de design profissional e pré-visualização ultrarrápida de miniaturas: consulte grandes volumes de projetos num relance e ative a organização de forma flexível por diretório.",
-    "ru-RU": "[Повышение эффективности для дизайнеров] Добавлено распознавание профессиональных дизайн-материалов и сверхбыстрый предпросмотр миниатюр: большие коллекции макетов видны с первого взгляда, с гибким включением организации по каталогам.",
-    "ja-JP": "[デザイナーの効率のアップグレード] 新たに追加されたプロフェッショナルなデザイン素材の識別と非常に高速なサムネイル プレビュー、大量のデザイン ドラフトを一目で確認でき、ディレクトリによる柔軟なオープンと並べ替えをサポートします。",
-    "de-DE": "[Upgrade der Designer-Effizienz] Neu hinzugefügte professionelle Identifizierung von Designmaterialien und extrem schnelle Vorschau von Miniaturansichten, umfangreiche Designentwürfe sind auf einen Blick sichtbar und unterstützen flexibles Öffnen und Sortieren nach Verzeichnis",
-    "fr-FR": "[Mise à niveau de l'efficacité du concepteur] Identification professionnelle des matériaux de conception nouvellement ajoutée et aperçu miniature extrêmement rapide, les brouillons de conception massifs peuvent être vus en un coup d'œil et prennent en charge l'ouverture et le tri flexibles par répertoire",
-    "ko-KR": "[디자이너 효율성 업그레이드] 새로 추가된 전문적인 디자인 자료 식별 및 매우 빠른 썸네일 미리보기, 대규모 디자인 초안을 한 눈에 볼 수 있으며 디렉토리별 유연한 열기 및 정렬 지원",
-    "$files": ["src/electron/config/system-config-source.ts(558-620)"],
-    "$id": 39211,
-    "$reviewed": {
-      "ar-EG": "84203da5",
-      "de-DE": "a6da6ae1",
-      "en-US": "373a0d99",
-      "es-ES": "4fa2cfd8",
-      "fr-FR": "cf05fe30",
-      "ja-JP": "603b6d67",
-      "ko-KR": "fbee910d",
-      "pt-PT": "469dd229",
-      "ru-RU": "cf374f99"
-    }
+  "【列表吸顶分组与视图升级】文件与搜索页新增工具栏一键分组，支持按修改时间、分析时间、文件类型、分析状态、AI主题与聚类分组吸顶浏览，搜索卡片排版更紧凑清晰": {
+    "en-US": "[List ceiling grouping and view upgrade] A new toolbar is added to the file and search page for one-click grouping. It supports ceiling browsing by modification time, analysis time, file type, analysis status, AI theme and clustering. The search card layout is more compact and clear.",
+    "es-ES": "[Listar agrupación de techo y ver actualización] Se agrega una nueva barra de herramientas al archivo y a la página de búsqueda para agrupación con un solo clic. Admite navegación máxima por tiempo de modificación, tiempo de análisis, tipo de archivo, estado de análisis, tema de IA y agrupación. El diseño de la tarjeta de búsqueda es más compacto y claro.",
+    "ar-EG": "[تجميع سقف القائمة وترقية العرض] تتم إضافة شريط أدوات جديد إلى صفحة الملف والبحث للتجميع بنقرة واحدة. وهو يدعم تصفح السقف حسب وقت التعديل ووقت التحليل ونوع الملف وحالة التحليل وموضوع الذكاء الاصطناعي والتجميع. أصبح تخطيط بطاقة البحث أكثر إحكاما ووضوحا.",
+    "pt-PT": "[Listar agrupamento de teto e atualização de visualização] Uma nova barra de ferramentas é adicionada ao arquivo e à página de pesquisa para agrupamento com um clique. Ele suporta navegação no teto por hora de modificação, hora de análise, tipo de arquivo, status de análise, tema de IA e clustering. O layout do cartão de pesquisa é mais compacto e claro.",
+    "ru-RU": "[Потолочная группировка списка и обновление вида] На страницу файлов и поиска добавляется новая панель инструментов для группировки одним щелчком мыши. Он поддерживает просмотр потолка по времени модификации, времени анализа, типу файла, статусу анализа, теме AI и кластеризации. Расположение карточки поиска более компактное и понятное.",
+    "ja-JP": "[天井グループ化のリストとビューのアップグレード] ワンクリックでグループ化できる新しいツールバーがファイルと検索ページに追加されました。変更時間、分析時間、ファイルタイプ、分析ステータス、AI テーマ、クラスタリングによる上限ブラウジングをサポートします。検索カードのレイアウトがよりコンパクトかつ明確になりました。",
+    "de-DE": "[Gruppierung der Listenobergrenze und Aktualisierung der Ansicht] Der Datei- und Suchseite wird eine neue Symbolleiste für die Gruppierung mit einem Klick hinzugefügt. Es unterstützt das Durchsuchen der Obergrenze nach Änderungszeit, Analysezeit, Dateityp, Analysestatus, KI-Thema und Clustering. Das Layout der Suchkarte ist kompakter und übersichtlicher.",
+    "fr-FR": "[Liste des regroupements de plafonds et mise à niveau de la vue] Une nouvelle barre d'outils est ajoutée à la page de fichiers et de recherche pour un regroupement en un clic. Il prend en charge la navigation au plafond par heure de modification, heure d'analyse, type de fichier, état d'analyse, thème IA et clustering. La disposition de la carte de recherche est plus compacte et claire.",
+    "ko-KR": "[목록 천장 그룹화 및 뷰 업그레이드] 원클릭 그룹화를 위한 파일 및 검색 페이지에 새로운 도구 모음이 추가됩니다. 수정시간, 분석시간, 파일형식, 분석상태, AI테마, 클러스터링별 천장 브라우징을 지원합니다. 검색 카드 레이아웃이 더 작고 명확해졌습니다.",
+    "$files": ["src/electron/config/system-config-source.ts(581-671)"],
+    "$id": 40581
   },
-  "【打开即用秒启动】全面优化启动与分析体验，主界面秒开不等待，大文件夹批量分析、大图加载与当前目录优先处理更流畅": {
-    "en-US": "[Start in seconds after opening] Fully optimize the startup and analysis experience, the main interface opens in seconds without waiting, batch analysis of large folders, loading of large images and priority processing of the current directory are smoother",
-    "es-ES": "[Comience en segundos después de abrir] Optimice completamente la experiencia de inicio y análisis, la interfaz principal se abre en segundos sin esperar, el análisis por lotes de carpetas grandes, la carga de imágenes grandes y el procesamiento prioritario del directorio actual son más fluidos",
-    "ar-EG": "[البدء في ثوانٍ بعد الفتح] تحسين تجربة بدء التشغيل والتحليل بالكامل، ويتم فتح الواجهة الرئيسية في ثوانٍ دون انتظار، ويكون التحليل المجمع للمجلدات الكبيرة وتحميل الصور الكبيرة ومعالجة الأولوية للدليل الحالي أكثر سلاسة",
-    "pt-PT": "[Arranque instantâneo] Experiência de arranque e análise totalmente otimizada: a interface principal abre em segundos sem espera, com análise em lote de pastas grandes, carregamento de imagens grandes e processamento prioritário do diretório atual mais fluidos.",
-    "ru-RU": "[Запуск через несколько секунд после открытия] Полностью оптимизируйте запуск и анализ, основной интерфейс открывается за секунды без ожидания, пакетный анализ больших папок, загрузка больших изображений и приоритетная обработка текущего каталога становятся более плавными.",
-    "ja-JP": "[開いてから数秒で開始] 起動と分析エクスペリエンスが完全に最適化され、メインインターフェイスは待つことなく数秒で開き、大きなフォルダーのバッチ分析、大きな画像の読み込み、および現在のディレクトリの優先処理がよりスムーズになります。",
-    "de-DE": "[Start in Sekunden nach dem Öffnen] Optimieren Sie das Start- und Analyseerlebnis vollständig. Die Hauptschnittstelle wird in Sekundenschnelle ohne Wartezeit geöffnet. Die Stapelanalyse großer Ordner, das Laden großer Bilder und die Prioritätsverarbeitung des aktuellen Verzeichnisses erfolgen reibungsloser",
-    "fr-FR": "[Démarrer en quelques secondes après l'ouverture] Optimisez pleinement l'expérience de démarrage et d'analyse, l'interface principale s'ouvre en quelques secondes sans attendre, l'analyse par lots de gros dossiers, le chargement de grandes images et le traitement prioritaire du répertoire actuel sont plus fluides.",
-    "ko-KR": "[열린 후 몇 초 만에 시작] 시작 및 분석 경험을 완전히 최적화하고, 메인 인터페이스가 기다리지 않고 몇 초 만에 열리고, 대용량 폴더의 일괄 분석, 대용량 이미지 로딩 및 현재 디렉터리의 우선 처리가 더 원활해집니다.",
-    "$files": ["src/electron/config/system-config-source.ts(636-704)"],
-    "$id": 39212,
-    "$reviewed": {
-      "ar-EG": "b4de1227",
-      "de-DE": "57d48bf9",
-      "en-US": "5929d169",
-      "es-ES": "24ebe092",
-      "fr-FR": "5841ecd9",
-      "ja-JP": "a48a1bdc",
-      "ko-KR": "935c43b8",
-      "pt-PT": "dbe7dbf8",
-      "ru-RU": "b3fd5258"
-    }
+  "【设计师效率升级】新增25种专业设计、相机RAW、纹理与3D工程文件高清预览及智能识别，修复CAD与3D模型预览问题，海量设计稿一目了然、按目录灵活整理": {
+    "en-US": "[Designer efficiency upgrade] Added 25 types of professional designs, camera RAW, texture and 3D engineering files with high-definition preview and intelligent recognition, repaired CAD and 3D model preview problems, and made massive design drafts clear at a glance and flexibly organized by directory.",
+    "es-ES": "[Actualización de eficiencia del diseñador] Se agregaron 25 tipos de diseños profesionales, cámara RAW, texturas y archivos de ingeniería 3D con vista previa de alta definición y reconocimiento inteligente, se repararon problemas de vista previa de modelos CAD y 3D, y se hicieron borradores de diseño masivos claros de un vistazo y organizados de manera flexible por directorio.",
+    "ar-EG": "[ترقية كفاءة المصمم] تمت إضافة 25 نوعًا من التصميمات الاحترافية وملفات RAW للكاميرا والملمس والملفات الهندسية ثلاثية الأبعاد مع معاينة عالية الدقة والتعرف الذكي، وإصلاح مشكلات معاينة النماذج ثلاثية الأبعاد والCAD، وجعل مسودات التصميم الضخمة واضحة في لمحة وتنظيمها بمرونة حسب الدليل.",
+    "pt-PT": "[Atualização de eficiência do designer] Adicionados 25 tipos de designs profissionais, arquivos de câmera RAW, textura e engenharia 3D com visualização em alta definição e reconhecimento inteligente, reparou problemas de visualização de modelos CAD e 3D e tornou grandes rascunhos de design claros de relance e organizados de maneira flexível por diretório.",
+    "ru-RU": "[Повышение эффективности дизайнера] Добавлено 25 типов профессиональных проектов, RAW-файлы камеры, текстуры и инженерные 3D-файлы с предварительным просмотром высокой четкости и интеллектуальным распознаванием, устранены проблемы с предварительным просмотром CAD и 3D-моделей, а также сделаны крупные проекты проектов понятными с первого взгляда и гибко организованными по каталогам.",
+    "ja-JP": "[デザイナー効率のアップグレード] 高解像度プレビューとインテリジェント認識を備えた 25 種類のプロフェッショナルなデザイン、カメラ RAW、テクスチャ、および 3D エンジニアリング ファイルが追加され、CAD と 3D モデルのプレビューの問題が修正され、大量のデザイン ドラフトが一目で明確になり、ディレクトリごとに柔軟に整理されました。",
+    "de-DE": "[Upgrade der Designer-Effizienz] 25 Arten professioneller Designs, Kamera-RAW-, Textur- und 3D-Konstruktionsdateien mit hochauflösender Vorschau und intelligenter Erkennung hinzugefügt, CAD- und 3D-Modell-Vorschauprobleme behoben und umfangreiche Designentwürfe auf einen Blick klar und flexibel nach Verzeichnis organisiert.",
+    "fr-FR": "[Mise à niveau de l'efficacité du concepteur] Ajout de 25 types de conceptions professionnelles, de fichiers RAW de caméra, de textures et d'ingénierie 3D avec aperçu haute définition et reconnaissance intelligente, réparation des problèmes de prévisualisation des modèles CAO et 3D, et rendu les brouillons de conception massifs clairs en un coup d'œil et organisés de manière flexible par répertoire.",
+    "ko-KR": "[디자이너 효율성 업그레이드] 고화질 미리보기 및 지능형 인식 기능을 갖춘 25가지 유형의 전문 디자인, 카메라 RAW, 텍스처 및 3D 엔지니어링 파일을 추가하고 CAD 및 3D 모델 미리보기 문제를 수정했으며 대규모 디자인 초안을 한 눈에 명확하게 만들고 디렉토리별로 유연하게 구성했습니다.",
+    "$files": ["src/electron/config/system-config-source.ts(687-776)"],
+    "$id": 40582
   },
-  "【整理上手更轻松】整理模式页突出推荐「身份蓝图」与「智能聚类」，首次分析完成自动跳转，虚拟目录支持随时导出": {
-    "en-US": "[It’s easier to get started with organization] The organization mode page highlights the recommendations of “Identity Blueprint” and “Intelligent Clustering”. The first analysis will automatically jump after completion. The virtual directory can be exported at any time.",
-    "es-ES": "[Es más fácil comenzar con la organización] La página del modo de organización destaca las recomendaciones de \"Identity Blueprint\" y \"Intelligent Clustering\". El primer análisis saltará automáticamente una vez finalizado. El directorio virtual se puede exportar en cualquier momento.",
-    "ar-EG": "[من الأسهل البدء بالتنظيم] تسلط صفحة وضع التنظيم الضوء على توصيات \"مخطط الهوية\" و\"التجميع الذكي\". سوف يقفز التحليل الأول تلقائيًا بعد الانتهاء. يمكن تصدير الدليل الظاهري في أي وقت.",
-    "pt-PT": "[Mais fácil começar a organizar] A página do modo de organização destaca as recomendações «Plano de Identidade» e «Agrupamento Inteligente», avança automaticamente após a primeira análise e permite exportar o diretório virtual a qualquer momento.",
-    "ru-RU": "[Проще начать организацию] На странице режима организации выделены рекомендации «План по роли» и «Умная кластеризация», после завершения первого анализа выполняется автоматический переход, а виртуальный каталог можно экспортировать в любой момент.",
-    "ja-JP": "[組織化を始めるのが簡単です] 組織化モードのページでは、「アイデンティティ ブループリント」と「インテリジェント クラスタリング」の推奨事項が強調表示されています。最初の分析は完了後に自動的にジャンプします。仮想ディレクトリはいつでもエクスポートできます。",
-    "de-DE": "[Der Einstieg in die Organisation ist einfacher] Auf der Seite „Organisationsmodus“ werden die Empfehlungen „Identity Blueprint“ und „Intelligent Clustering“ hervorgehoben. Die erste Analyse springt nach Abschluss automatisch. Das virtuelle Verzeichnis kann jederzeit exportiert werden.",
-    "fr-FR": "[Il est plus facile de démarrer avec l'organisation] La page du mode d'organisation met en évidence les recommandations de « Identity Blueprint » et « Intelligent Clustering ». La première analyse sautera automatiquement une fois terminée. Le répertoire virtuel peut être exporté à tout moment.",
-    "ko-KR": "[조직을 시작하는 것이 더 쉽습니다.] 조직 모드 페이지에는 \"Identity Blueprint\" 및 \"Intelligent Clustering\" 권장 사항이 강조되어 있습니다. 첫 번째 분석은 완료 후 자동으로 이동됩니다. 가상 디렉터리는 언제든지 내보낼 수 있습니다.",
-    "$files": ["src/electron/config/system-config-source.ts(720-786)"],
-    "$id": 39213,
-    "$reviewed": {
-      "ar-EG": "594d681a",
-      "de-DE": "6a272086",
-      "en-US": "d07b4151",
-      "es-ES": "74739418",
-      "fr-FR": "a2948c36",
-      "ja-JP": "e4030dac",
-      "ko-KR": "12084748",
-      "pt-PT": "a2ee9840",
-      "ru-RU": "c8f9fa56"
-    }
+  "【打开即用秒启动】全面优化启动、大目录滚动与分析体验，主界面秒开不等待；新增空闲自动补全，电脑闲时默默为旧视频与设计稿补齐高清预览和深度分析，底栏实时可见进度": {
+    "en-US": "[Start in seconds after opening] Fully optimize startup, large directory scrolling and analysis experience, the main interface opens in seconds without waiting; new idle auto-completion is added, the computer silently completes high-definition preview and in-depth analysis of old videos and design drafts when the computer is idle, and the progress is visible in real time in the bottom bar",
+    "es-ES": "[Comience en segundos después de abrir] Optimice completamente el inicio, la experiencia de análisis y desplazamiento de directorios grandes, la interfaz principal se abre en segundos sin esperar; Se agrega un nuevo autocompletado inactivo, la computadora completa silenciosamente la vista previa de alta definición y el análisis en profundidad de videos antiguos y borradores de diseño cuando la computadora está inactiva, y el progreso es visible en tiempo real en la barra inferior.",
+    "ar-EG": "[البدء في ثوانٍ بعد الفتح] تحسين بدء التشغيل بالكامل، وتجربة التمرير والتحليل للدليل الكبير، وفتح الواجهة الرئيسية في ثوانٍ دون انتظار؛ تمت إضافة الإكمال التلقائي الخامل الجديد، حيث يكمل الكمبيوتر بصمت المعاينة عالية الوضوح والتحليل المتعمق لمقاطع الفيديو القديمة ومسودات التصميم عندما يكون الكمبيوتر خاملاً، ويكون التقدم مرئيًا في الوقت الفعلي في الشريط السفلي",
+    "pt-PT": "[Iniciar em segundos após a abertura] Otimize totalmente a inicialização, grande rolagem de diretório e experiência de análise, a interface principal abre em segundos sem esperar; novo preenchimento automático ocioso é adicionado, o computador conclui silenciosamente a visualização em alta definição e a análise aprofundada de vídeos antigos e rascunhos de design quando o computador está ocioso, e o progresso é visível em tempo real na barra inferior",
+    "ru-RU": "[Запуск через несколько секунд после открытия] Полностью оптимизированный запуск, большая прокрутка каталогов и анализ, основной интерфейс открывается за считанные секунды без ожидания; добавлено новое автозаполнение в режиме ожидания, компьютер автоматически выполняет предварительный просмотр в высоком разрешении и углубленный анализ старых видеороликов и эскизов дизайна, когда компьютер находится в режиме ожидания, а прогресс виден в реальном времени на нижней панели",
+    "ja-JP": "[開いてから数秒で開始] 起動、大規模なディレクトリのスクロール、分析エクスペリエンスが完全に最適化され、メイン インターフェイスは待つことなく数秒で開きます。新しいアイドル オートコンプリートが追加され、コンピューターがアイドル状態のときに、高解像度のプレビューと古いビデオとデザイン ドラフトの詳細な分析がサイレントに完了し、進行状況が下部のバーにリアルタイムで表示されます。",
+    "de-DE": "[Start in Sekunden nach dem Öffnen] Vollständig optimierter Start, großes Verzeichnis-Scrolling und Analyseerlebnis, die Hauptschnittstelle wird in Sekundenschnelle ohne Wartezeit geöffnet; Die neue automatische Vervollständigung im Leerlauf wurde hinzugefügt. Der Computer führt im Stillen eine hochauflösende Vorschau und eine detaillierte Analyse alter Videos und Designentwürfe durch, wenn der Computer im Leerlauf ist, und der Fortschritt wird in Echtzeit in der unteren Leiste angezeigt",
+    "fr-FR": "[Démarrer en quelques secondes après l'ouverture] Optimisez entièrement le démarrage, le défilement de grands répertoires et l'expérience d'analyse, l'interface principale s'ouvre en quelques secondes sans attendre ; une nouvelle saisie semi-automatique inactive est ajoutée, l'ordinateur effectue silencieusement un aperçu haute définition et une analyse approfondie des anciennes vidéos et des brouillons de conception lorsque l'ordinateur est inactif, et la progression est visible en temps réel dans la barre inférieure",
+    "ko-KR": "[열린 후 몇 초 만에 시작] 시작, 대규모 디렉터리 스크롤 및 분석 환경을 완전히 최적화하고 기본 인터페이스가 기다리지 않고 몇 초 만에 열립니다. 새로운 유휴 자동 완성 기능이 추가되고, 컴퓨터가 유휴 상태일 때 컴퓨터가 자동으로 고화질 미리보기와 이전 비디오 및 디자인 초안에 대한 심층 분석을 완료하고 진행 상황이 하단 표시줄에 실시간으로 표시됩니다.",
+    "$files": ["src/electron/config/system-config-source.ts(792-884)"],
+    "$id": 40583
+  },
+  "【整理上手更轻松】整理模式页突出推荐「身份蓝图」与「智能聚类」，优化外部AI服务商分类与三步目录引导，首次分析完成自动跳转，虚拟目录随时导出": {
+    "en-US": "[Organization is easier to get started] The organization mode page highlights the recommendation of \"Identity Blueprint\" and \"Smart Clustering\", optimizes the classification of external AI service providers and three-step directory guidance, automatically jumps after the first analysis, and exports the virtual directory at any time",
+    "es-ES": "[La organización es más fácil de comenzar] La página del modo de organización destaca la recomendación de \"Identity Blueprint\" y \"Smart Clustering\", optimiza la clasificación de proveedores de servicios de IA externos y la guía de directorio de tres pasos, salta automáticamente después del primer análisis y exporta el directorio virtual en cualquier momento.",
+    "ar-EG": "[البدء في التنظيم أسهل] تسلط صفحة وضع التنظيم الضوء على توصية \"مخطط الهوية\" و\"التجميع الذكي\"، وتحسن تصنيف موفري خدمات الذكاء الاصطناعي الخارجيين وإرشادات الدليل المكونة من ثلاث خطوات، وتقفز تلقائيًا بعد التحليل الأول، وتصدر الدليل الظاهري في أي وقت",
+    "pt-PT": "[Organização é mais fácil de começar] A página do modo de organização destaca a recomendação de \"Identity Blueprint\" e \"Smart Clustering\", otimiza a classificação de provedores de serviços externos de IA e orientação de diretório em três etapas, salta automaticamente após a primeira análise e exporta o diretório virtual a qualquer momento",
+    "ru-RU": "[Организацию легче начать] На странице режима организации отображаются рекомендации «Identity Blueprint» и «Интеллектуальная кластеризация», оптимизируется классификация внешних поставщиков услуг искусственного интеллекта и трехэтапное руководство по каталогу, автоматически выполняется переход после первого анализа и экспортируется виртуальный каталог в любое время.",
+    "ja-JP": "[組織を簡単に始めることができます] 組織モード ページでは、「アイデンティティ ブループリント」と「スマート クラスタリング」の推奨事項が強調表示され、外部 AI サービス プロバイダーの分類と 3 段階のディレクトリ ガイダンスが最適化され、最初の分析後に自動的にジャンプし、いつでも仮想ディレクトリをエクスポートできます。",
+    "de-DE": "[Organisation ist einfacher zu starten] Die Organisationsmodusseite hebt die Empfehlung von „Identity Blueprint“ und „Smart Clustering“ hervor, optimiert die Klassifizierung externer KI-Dienstleister und die dreistufige Verzeichnisführung, springt automatisch nach der ersten Analyse und exportiert das virtuelle Verzeichnis jederzeit",
+    "fr-FR": "[L'organisation est plus facile à démarrer] La page du mode d'organisation met en évidence les recommandations de « Identity Blueprint » et « Smart Clustering », optimise la classification des fournisseurs de services d'IA externes et le guidage du répertoire en trois étapes, saute automatiquement après la première analyse et exporte le répertoire virtuel à tout moment.",
+    "ko-KR": "[조직을 시작하기가 더 쉽습니다.] 조직 모드 페이지는 \"Identity Blueprint\" 및 \"Smart Clustering\" 권장 사항을 강조하고, 외부 AI 서비스 공급자 분류 및 3단계 디렉터리 안내를 최적화하고, 첫 번째 분석 후 자동으로 점프하고, 언제든지 가상 디렉터리를 내보냅니다.",
+    "$files": ["src/electron/config/system-config-source.ts(900-983)"],
+    "$id": 40584
   },
   "【登录与福利码升级】中国大陆版登录精简为清晰三步引导并放大公众号二维码，新增福利码与邀请码兑换，会员与萤火秒到账": {
     "en-US": "[Login & Promo Code Upgrade] Mainland China login is streamlined into a clear 3-step guide with a larger WeChat Official Account QR code; added promo code and invite code redemption with instant membership and Firecores delivery.",
@@ -129,7 +98,7 @@
     "de-DE": "[Upgrade für Anmeldung & Aktionscodes] Die Anmeldung für Festlandchina wurde auf eine klare 3-Schritte-Anleitung mit vergrößertem QR-Code des offiziellen Kontos vereinfacht; Einlösung von Aktions- und Einladungscodes mit sofortiger Gutschrift von Mitgliedschaft und Firecores hinzugefügt.",
     "fr-FR": "[Amélioration de la connexion et des codes promo] La connexion pour la Chine continentale est simplifiée en un guide clair en 3 étapes avec un QR code de compte officiel agrandi ; ajout de l'utilisation des codes promo et d'invitation avec crédit instantané de l'abonnement et des Firecores.",
     "ko-KR": "[로그인 및 혜택 코드 업그레이드] 중국 본토 버전 로그인을 명확한 3단계 안내로 간소화하고 공식 계정 QR 코드를 확대했습니다. 혜택 코드 및 초대 코드 교환 기능이 추가되어 멤버십과 Firecores가 즉시 지급됩니다.",
-    "$files": ["src/electron/config/system-config-source.ts(802-871)"],
+    "$files": ["src/electron/config/system-config-source.ts(999-1068)"],
     "$id": 39214,
     "$reviewed": {
       "ar-EG": "6dd01401",
@@ -143,77 +112,44 @@
       "ru-RU": "42979fed"
     }
   },
-  "【低配电脑更友好】根据电脑配置智能适配分析等待时间，运行较慢时底栏给出贴心提示，显卡加速异常自动安全回退": {
-    "en-US": "[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give a thoughtful reminder. If the graphics card accelerates abnormally, it will automatically fall back safely.",
-    "es-ES": "[Las computadoras de baja configuración son más amigables] La adaptación inteligente analiza el tiempo de espera según la configuración de la computadora. Cuando la operación es lenta, la barra inferior le dará un recordatorio atento. Si la tarjeta gráfica acelera de manera anormal, retrocederá automáticamente de manera segura.",
-    "ar-EG": "[أجهزة الكمبيوتر ذات التكوين المنخفض أكثر ودية] يقوم التكيف الذكي بتحليل وقت الانتظار وفقًا لتكوين الكمبيوتر. عندما تكون العملية بطيئة، سيعطي الشريط السفلي تذكيرًا مدروسًا. إذا تسارعت بطاقة الرسومات بشكل غير طبيعي، فسوف تعود تلقائيًا بأمان.",
-    "pt-PT": "[Mais amigo de computadores de gama baixa] Adapta de forma inteligente o tempo de espera da análise à configuração do computador, mostra avisos úteis na barra inferior quando o processamento é lento e reverte automaticamente em segurança em caso de anomalia na aceleração gráfica.",
-    "ru-RU": "[Компьютеры с низкой конфигурацией более дружелюбны] Интеллектуальная адаптация анализирует время ожидания в соответствии с конфигурацией компьютера. Если операция выполняется медленно, нижняя панель будет содержать вдумчивое напоминание. Если видеокарта ускоряется ненормально, она автоматически безопасно откатится назад.",
-    "ja-JP": "[低構成のコンピューターはより使いやすい] インテリジェントな適応により、コンピューターの構成に応じて待ち時間が分析されます。操作が遅い場合、下部のバーが注意を促すメッセージを表示します。グラフィックス カードが異常に加速した場合、自動的に安全にフォールバックします。",
-    "de-DE": "[Computer mit niedriger Konfiguration sind benutzerfreundlicher] Die intelligente Anpassung analysiert die Wartezeit entsprechend der Computerkonfiguration. Wenn der Vorgang langsam ist, gibt die untere Leiste eine aufmerksame Erinnerung. Wenn die Grafikkarte ungewöhnlich beschleunigt, fällt sie automatisch sicher zurück.",
-    "fr-FR": "[Les ordinateurs à faible configuration sont plus conviviaux] L'adaptation intelligente analyse le temps d'attente en fonction de la configuration de l'ordinateur. Lorsque l'opération est lente, la barre inférieure vous rappellera de manière réfléchie. Si la carte graphique accélère anormalement, elle retombera automatiquement en toute sécurité.",
-    "ko-KR": "[낮은 구성의 컴퓨터가 더 친숙합니다.] 지능형 적응은 컴퓨터 구성에 따른 대기 시간을 분석합니다. 작업이 느린 경우 하단 표시줄에 사려 깊은 알림이 표시됩니다. 그래픽 카드가 비정상적으로 가속되면 자동으로 안전하게 되돌아갑니다.",
-    "$files": ["src/electron/config/system-config-source.ts(887-952)"],
-    "$id": 39215,
-    "$reviewed": {
-      "ar-EG": "d9f77b94",
-      "de-DE": "e57bc950",
-      "en-US": "89086e37",
-      "es-ES": "0d41f93d",
-      "fr-FR": "6de9cebf",
-      "ja-JP": "28073591",
-      "ko-KR": "981061d9",
-      "pt-PT": "8d7c9e7f",
-      "ru-RU": "34ffb165"
-    }
+  "【低配电脑更友好】根据电脑配置智能适配分析等待时间，运行较慢时底栏给出贴心提示，显卡加速异常自动安全回退，并修复部分家用电脑处理器运行影音增强闪退问题": {
+    "en-US": "[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give intimate tips. The graphics card will automatically and safely fall back when the acceleration is abnormal. It also fixes the crash problem of some home computer processors when running audio and video enhancements.",
+    "es-ES": "[Las computadoras de baja configuración son más amigables] La adaptación inteligente analiza el tiempo de espera según la configuración de la computadora. Cuando la operación es lenta, la barra inferior le dará consejos íntimos. La tarjeta gráfica retrocederá de forma automática y segura cuando la aceleración sea anormal. También soluciona el problema de bloqueo de algunos procesadores de computadoras domésticas cuando se ejecutan mejoras de audio y video.",
+    "ar-EG": "[أجهزة الكمبيوتر ذات التكوين المنخفض أكثر ودية] يقوم التكيف الذكي بتحليل وقت الانتظار وفقًا لتكوين الكمبيوتر. عندما تكون العملية بطيئة، سيعطي الشريط السفلي نصائح حميمة. سوف تتراجع بطاقة الرسومات تلقائيًا وأمان عندما يكون التسارع غير طبيعي. كما أنه يعمل على إصلاح مشكلة تعطل بعض معالجات الكمبيوتر المنزلي عند تشغيل تحسينات الصوت والفيديو.",
+    "pt-PT": "[Computadores de baixa configuração são mais amigáveis] A adaptação inteligente analisa o tempo de espera de acordo com a configuração do computador. Quando a operação for lenta, a barra inferior dará dicas íntimas. A placa gráfica irá recuar automaticamente e com segurança quando a aceleração for anormal. Ele também corrige o problema de travamento de alguns processadores de computadores domésticos ao executar aprimoramentos de áudio e vídeo.",
+    "ru-RU": "[Компьютеры с низкой конфигурацией более дружелюбны] Интеллектуальная адаптация анализирует время ожидания в соответствии с конфигурацией компьютера. Когда операция выполняется медленно, нижняя панель будет давать интимные подсказки. Видеокарта автоматически и безопасно отступит назад при ненормальном ускорении. Он также устраняет проблему сбоя некоторых процессоров домашних компьютеров при выполнении улучшений звука и видео.",
+    "ja-JP": "[低構成のコンピューターはより使いやすい] インテリジェントな適応により、コンピューターの構成に応じて待ち時間が分析されます。操作が遅い場合は、下部のバーに詳しいヒントが表示されます。加速が異常な場合、グラフィックス カードは自動的かつ安全にフォールバックします。また、オーディオとビデオの拡張機能を実行するときに一部の家庭用コンピューターのプロセッサがクラッシュする問題も修正されます。",
+    "de-DE": "[Computer mit niedriger Konfiguration sind benutzerfreundlicher] Die intelligente Anpassung analysiert die Wartezeit entsprechend der Computerkonfiguration. Wenn der Vorgang langsam ist, gibt die untere Leiste ausführliche Tipps. Die Grafikkarte fällt automatisch und sicher zurück, wenn die Beschleunigung ungewöhnlich ist. Es behebt außerdem das Absturzproblem einiger Heimcomputerprozessoren beim Ausführen von Audio- und Videoverbesserungen.",
+    "fr-FR": "[Les ordinateurs à faible configuration sont plus conviviaux] L'adaptation intelligente analyse le temps d'attente en fonction de la configuration de l'ordinateur. Lorsque l'opération est lente, la barre inférieure donnera des conseils intimes. La carte graphique retombera automatiquement et en toute sécurité lorsque l'accélération est anormale. Il résout également le problème de plantage de certains processeurs d'ordinateurs personnels lors de l'exécution d'améliorations audio et vidéo.",
+    "ko-KR": "[낮은 구성의 컴퓨터가 더 친숙합니다.] 지능형 적응은 컴퓨터 구성에 따른 대기 시간을 분석합니다. 작업이 느린 경우 하단 표시줄이 친밀한 팁을 제공합니다. 가속이 비정상적일 경우 그래픽 카드는 자동으로 안전하게 뒤로 물러납니다. 또한 오디오 및 비디오 향상 기능을 실행할 때 일부 가정용 컴퓨터 프로세서의 충돌 문제를 해결합니다.",
+    "$files": ["src/electron/config/system-config-source.ts(1084-1172)"],
+    "$id": 40585
   },
-  "【智能命名与标签更靠谱】彻底规范文件后缀防重复、防误覆盖你的自定义名称，优化中英文标签清洗、层级归类与照片地点识别": {
-    "en-US": "[Intelligent naming and labeling are more reliable] Completely standardize file suffixes to prevent duplication and accidental overwriting of your custom names, optimize Chinese and English label cleaning, hierarchical classification and photo location identification",
-    "es-ES": "[La denominación y el etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de sus nombres personalizados, optimice la limpieza de etiquetas en chino e inglés, la clasificación jerárquica y la identificación de la ubicación de las fotografías.",
-    "ar-EG": "[التسمية الذكية ووضع العلامات أكثر موثوقية] توحيد لاحقات الملفات بشكل كامل لمنع التكرار والكتابة فوق غير المقصودة لأسماءك المخصصة، وتحسين تنظيف الملصقات الصينية والإنجليزية، والتصنيف الهرمي وتحديد موقع الصورة",
-    "pt-PT": "[Nomeação e etiquetagem inteligentes mais fiáveis] Padroniza por completo as extensões de ficheiros para evitar duplicação e substituição acidental dos seus nomes personalizados, otimizando a limpeza de etiquetas em chinês e inglês, a classificação hierárquica e o reconhecimento de localização de fotos.",
-    "ru-RU": "[Интеллектуальное именование и маркировка более надежны] Полностью стандартизируйте суффиксы файлов, чтобы предотвратить дублирование и случайную перезапись ваших пользовательских имен, оптимизируйте очистку этикеток на китайском и английском языках, иерархическую классификацию и идентификацию местоположения фотографий.",
-    "ja-JP": "[インテリジェントな名前付けとラベル付けの信頼性が向上] ファイルのサフィックスを完全に標準化して、カスタム名の重複や誤って上書きを防ぎ、中国語と英語のラベルのクリーニング、階層分類、写真の場所の識別を最適化します。",
-    "de-DE": "[Intelligente Benennung und Beschriftung sind zuverlässiger] Standardisieren Sie Dateisuffixe vollständig, um Duplikate und versehentliches Überschreiben Ihrer benutzerdefinierten Namen zu verhindern, optimieren Sie die Reinigung chinesischer und englischer Etiketten, die hierarchische Klassifizierung und die Identifizierung des Fotostandorts",
-    "fr-FR": "[La dénomination et l'étiquetage intelligents sont plus fiables] Standardisez complètement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel de vos noms personnalisés, optimisez le nettoyage des étiquettes en chinois et en anglais, la classification hiérarchique et l'identification de l'emplacement des photos.",
-    "ko-KR": "[지능형 이름 지정 및 라벨링이 더욱 안정적입니다] 파일 접미사를 완전히 표준화하여 사용자 정의 이름의 중복 및 실수로 덮어쓰는 것을 방지하고 중국어 및 영어 라벨 정리, 계층적 분류 및 사진 위치 식별을 최적화합니다.",
-    "$files": ["src/electron/config/system-config-source.ts(968-1038)"],
-    "$id": 39216,
-    "$reviewed": {
-      "ar-EG": "c4204f8d",
-      "de-DE": "8e5bce33",
-      "en-US": "76e10e38",
-      "es-ES": "b3deee18",
-      "fr-FR": "74d066a9",
-      "ja-JP": "4689f7fc",
-      "ko-KR": "a1021be1",
-      "pt-PT": "1145bc98",
-      "ru-RU": "06496d50"
-    }
+  "【智能命名与标签更靠谱】彻底规范文件后缀防重复、防误覆盖自定义名称，自动清理冗余扩展名与重复标签，优化漫画、代码等精准归类、中英文标签清洗与照片地点识别": {
+    "en-US": "[Intelligent naming and tagging are more reliable] Thoroughly standardize file suffixes to prevent duplication and accidental overwriting of custom names, automatically clean up redundant extensions and duplicate tags, optimize accurate classification of comics, codes, etc., clean Chinese and English tags, and identify photo locations",
+    "es-ES": "[Los nombres y etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de nombres personalizados, limpie automáticamente extensiones redundantes y etiquetas duplicadas, optimice la clasificación precisa de cómics, códigos, etc., limpie etiquetas en chino e inglés e identifique ubicaciones de fotografías",
+    "ar-EG": "[التسمية الذكية ووضع العلامات أكثر موثوقية] توحيد لاحقات الملفات بشكل كامل لمنع التكرار والكتابة فوق غير المقصودة للأسماء المخصصة، وتنظيف الامتدادات الزائدة عن الحاجة والعلامات المكررة تلقائيًا، وتحسين التصنيف الدقيق للرسوم الهزلية، والأكواد، وما إلى ذلك، وتنظيف العلامات الصينية والإنجليزية، وتحديد مواقع الصور",
+    "pt-PT": "[Nomeação e marcação inteligentes são mais confiáveis] Padronize completamente os sufixos de arquivo para evitar duplicação e substituição acidental de nomes personalizados, limpe automaticamente extensões redundantes e tags duplicadas, otimize a classificação precisa de quadrinhos, códigos, etc., limpe tags em chinês e inglês e identifique locais de fotos",
+    "ru-RU": "[Интеллектуальное именование и маркировка более надежны] Тщательно стандартизируйте суффиксы файлов, чтобы предотвратить дублирование и случайную перезапись пользовательских имен, автоматически очищайте избыточные расширения и повторяющиеся теги, оптимизируйте точную классификацию комиксов, кодов и т. д., очищайте китайские и английские теги и определяйте места фотографий.",
+    "ja-JP": "[インテリジェントな名前付けとタグ付けの信頼性が向上] ファイルのサフィックスを徹底的に標準化してカスタム名の重複や誤って上書きを防ぎ、冗長な拡張子や重複したタグを自動的にクリーンアップし、コミックやコードなどの正確な分類を最適化し、中国語と英語のタグをクリーンアップし、写真の場所を識別します。",
+    "de-DE": "[Intelligente Benennung und Kennzeichnung sind zuverlässiger] Standardisieren Sie Dateisuffixe gründlich, um Duplikate und versehentliches Überschreiben benutzerdefinierter Namen zu verhindern, bereinigen Sie automatisch redundante Erweiterungen und doppelte Tags, optimieren Sie die genaue Klassifizierung von Comics, Codes usw., bereinigen Sie chinesische und englische Tags und identifizieren Sie Fotostandorte",
+    "fr-FR": "[La dénomination et le marquage intelligents sont plus fiables] Standardisez soigneusement les suffixes de fichiers pour éviter la duplication et l'écrasement accidentel des noms personnalisés, nettoyez automatiquement les extensions redondantes et les balises en double, optimisez la classification précise des bandes dessinées, des codes, etc., nettoyez les balises chinoises et anglaises et identifiez les emplacements des photos.",
+    "ko-KR": "[지능형 네이밍 및 태깅이 더욱 안정적입니다] 사용자 정의 이름의 중복 및 실수로 덮어쓰는 것을 방지하기 위해 파일 접미사를 철저히 표준화하고, 중복 확장자 및 중복 태그를 자동으로 정리하고, 만화, 코드 등의 정확한 분류를 최적화하고, 중국어 및 영어 태그를 정리하고, 사진 위치를 식별합니다.",
+    "$files": ["src/electron/config/system-config-source.ts(1188-1277)"],
+    "$id": 40586
   },
-  "【下载更稳多语言更全】安装更新新增备用下载源与完整性校验并支持微软应用商店，修复休眠状态误报，全面校准10种语言翻译": {
-    "en-US": "[More reliable downloads & fuller multilingual support] Installer updates add a backup download mirror and integrity verification, support Microsoft Store, fix false sleep-state alerts, and thoroughly calibrate translations across 10 languages.",
-    "es-ES": "[La descarga es más estable, en múltiples idiomas y más completa] La actualización de instalación agrega una fuente de descarga alternativa y verificación de integridad y es compatible con Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente las traducciones en 10 idiomas",
-    "ar-EG": "[تنزيل أكثر استقرارًا ودعم لغات أشمل] يضيف تحديث التثبيت مصدر تنزيل احتياطيًا وفحصًا للسلامة مع دعم Microsoft Store، ويصلح الإنذارات الخاطئة لحالة السكون، ويعاير الترجمات بالكامل عبر 10 لغات.",
-    "pt-PT": "[Transferências mais estáveis e mais idiomas] As atualizações de instalação adicionam uma fonte de transferência alternativa e verificação de integridade, suportam a Microsoft Store, corrigem falsos alertas de hibernação e calibram integralmente as traduções em 10 idiomas.",
-    "ru-RU": "[Загрузка более стабильна, на нескольких языках и более полна] Обновление установки добавляет альтернативный источник загрузки и проверку целостности, а также поддерживает Microsoft App Store, исправляет ложные срабатывания неактивного состояния и полностью калибрует переводы на 10 языках.",
-    "ja-JP": "[ダウンロードがより安定し、多言語でより包括的になりました] インストール アップデートにより、代替ダウンロード ソースと整合性チェックが追加され、Microsoft App Store がサポートされ、休止状態の誤ったアラームが修正され、10 か国語での翻訳が完全に調整されます",
-    "de-DE": "[Der Download ist stabiler, mehrsprachig und umfassender] Das Installationsupdate fügt eine alternative Downloadquelle und Integritätsprüfung hinzu, unterstützt den Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert die Übersetzungen in 10 Sprachen vollständig",
-    "fr-FR": "[Le téléchargement est plus stable, plusieurs langues et plus complet] La mise à jour d'installation ajoute une source de téléchargement alternative et un contrôle d'intégrité et prend en charge le Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
-    "ko-KR": "[다운로드가 더 안정적이고 다국어이며 더 포괄적입니다] 설치 업데이트는 대체 다운로드 소스 및 무결성 검사를 추가하고 Microsoft App Store를 지원하고 휴면 상태의 잘못된 경보를 수정하며 10개 언어로 번역을 완전히 보정합니다",
-    "$files": ["src/electron/config/system-config-source.ts(1054-1125)"],
-    "$id": 39217,
-    "$reviewed": {
-      "ar-EG": "a7a4cb5f",
-      "de-DE": "fa2659a6",
-      "en-US": "24d2aa9f",
-      "es-ES": "9457df88",
-      "fr-FR": "61917b62",
-      "ja-JP": "52ca7d4a",
-      "ko-KR": "b700c407",
-      "pt-PT": "e63e80c5",
-      "ru-RU": "f97ba1b0"
-    }
+  "【下载更稳多语言更全】新增自动更新开关与更新日志弹窗（点击底栏版本号可随时查看），支持备用下载源、完整性校验与微软应用商店，修复休眠状态误报并全面校准10种语言翻译": {
+    "en-US": "[More stable downloads in multiple languages ​​and more complete] Added automatic update switch and update log pop-up window (click the version number in the bottom bar to view it at any time), supports alternate download sources, integrity verification and Microsoft App Store, fixes dormant state false alarms and fully calibrates 10 language translations",
+    "es-ES": "[Descargas más estables en varios idiomas y más completas] Se agregó interruptor de actualización automática y ventana emergente de registro de actualización (haga clic en el número de versión en la barra inferior para verlo en cualquier momento), admite fuentes de descarga alternativas, verificación de integridad y Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente traducciones de 10 idiomas",
+    "ar-EG": "[تنزيلات أكثر استقرارًا بلغات متعددة وأكثر اكتمالًا] تمت إضافة مفتاح التحديث التلقائي ونافذة سجل التحديث المنبثقة (انقر فوق رقم الإصدار في الشريط السفلي لمشاهدته في أي وقت)، ويدعم مصادر التنزيل البديلة، والتحقق من التكامل ومتجر Microsoft App Store، ويصلح الإنذارات الكاذبة للحالة الخاملة ويمعايرة 10 ترجمات لغة بشكل كامل",
+    "pt-PT": "[Downloads mais estáveis ​​​​em vários idiomas e mais completos] Adicionado interruptor de atualização automática e janela pop-up de registro de atualização (clique no número da versão na barra inferior para visualizá-lo a qualquer momento), suporta fontes alternativas de download, verificação de integridade e Microsoft App Store, corrige alarmes falsos de estado inativo e calibra totalmente traduções de 10 idiomas",
+    "ru-RU": "[Более стабильные загрузки на нескольких языках и более полные] Добавлен автоматический переключатель обновлений и всплывающее окно журнала обновлений (щелкните номер версии в нижней панели, чтобы просмотреть его в любое время), поддерживаются альтернативные источники загрузки, проверка целостности и Microsoft App Store, исправляются ложные сигналы тревоги в неактивном состоянии и полностью калибруется перевод на 10 языков.",
+    "ja-JP": "[多言語でのより安定したダウンロードとより完全な] 自動更新スイッチと更新ログ ポップアップ ウィンドウを追加 (下部バーのバージョン番号をクリックするといつでも表示できます)、代替ダウンロード ソース、整合性検証、Microsoft App Store をサポート、休止状態の誤ったアラームを修正し、10 言語の翻訳を完全に調整します",
+    "de-DE": "[Stabilere Downloads in mehreren Sprachen und vollständiger] Automatischer Update-Schalter und Update-Protokoll-Popup-Fenster hinzugefügt (klicken Sie auf die Versionsnummer in der unteren Leiste, um es jederzeit anzuzeigen), unterstützt alternative Downloadquellen, Integritätsüberprüfung und Microsoft App Store, behebt Fehlalarme im Ruhezustand und kalibriert Übersetzungen in 10 Sprachen vollständig",
+    "fr-FR": "[Téléchargements plus stables dans plusieurs langues et plus complets] Ajout d'un commutateur de mise à jour automatique et d'une fenêtre contextuelle du journal de mise à jour (cliquez sur le numéro de version dans la barre inférieure pour l'afficher à tout moment), prend en charge les sources de téléchargement alternatives, la vérification de l'intégrité et Microsoft App Store, corrige les fausses alarmes d'état dormant et calibre entièrement les traductions en 10 langues",
+    "ko-KR": "[다국어 다운로드가 더욱 안정적이고 더욱 완벽해졌습니다] 자동 업데이트 스위치 및 업데이트 로그 팝업 창 추가(하단 표시줄에서 버전 번호를 클릭하면 언제든지 볼 수 있음), 대체 다운로드 소스 지원, 무결성 확인 및 Microsoft App Store 지원, 휴면 상태 오경보 수정 및 10개 언어 번역 완벽 보정",
+    "$files": ["src/electron/config/system-config-source.ts(1293-1388)"],
+    "$id": 40587
   },
   "重磅上线，AI视频音频搜索，语音合成，更强AI引擎等": {
     "en-US": "Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc.",
@@ -225,7 +161,7 @@
     "de-DE": "Große Einführung, KI-Video- und Audiosuche, Sprachsynthese, stärkere KI-Engine usw.",
     "fr-FR": "Lancement majeur, recherche vidéo et audio IA, synthèse vocale, moteur IA plus puissant, etc.",
     "ko-KR": "주요 출시, AI 영상 및 음성 검색, 음성 합성, 더욱 강력해진 AI 엔진 등",
-    "$files": ["src/electron/config/system-config-source.ts(1252-1282)"],
+    "$files": ["src/electron/config/system-config-source.ts(1515-1545)"],
     "$id": 22189,
     "$reviewed": {
       "ar-EG": "7704176a",
@@ -249,7 +185,7 @@
     "de-DE": "Neuer Cloud-Dienst Agnes AI hinzugefügt, dauerhaft kostenlose API, aus dem Landesinneren erreichbar",
     "fr-FR": "Nouveau fournisseur cloud ajouté  Agnes AI, API gratuite à vie, accessible normalement sur les réseaux chinois",
     "ko-KR": "Agnes AI 신규 클라우드 서비스 제공, 영구 무료 API, 중국 내 네트워크에서 정상적으로 접속 가능",
-    "$files": ["src/electron/config/system-config-source.ts(1311-1349)"],
+    "$files": ["src/electron/config/system-config-source.ts(1574-1612)"],
     "$id": 9895,
     "$reviewed": {
       "ar-EG": "99d72767",
@@ -273,7 +209,7 @@
     "de-DE": "Fragen zu Funktionen, Produktaustausch – willkommen im offiziellen Firefly AI Folder Zhihu Community-Forum zur Teilnahme an Diskussionen",
     "fr-FR": "Pour des questions fonctionnelles et des échanges produits, rejoignez notre communauté officielle Firefly AI Folder sur Zhihu pour participer aux discussions",
     "ko-KR": "기능 문의 및 제품 교류는 Firefly AI Folder Zhihu 공식 커뮤니티에서 참여해 주세요",
-    "$files": ["src/electron/config/system-config-source.ts(1415-1445)"],
+    "$files": ["src/electron/config/system-config-source.ts(1678-1708)"],
     "$id": 9898,
     "$reviewed": {
       "ar-EG": "a54abc59",
@@ -297,7 +233,7 @@
     "de-DE": "Für Veröffentlichungsankündigungen und Produktaustausch können Sie gerne dem offiziellen Telegram-Kanal folgen (klicken Sie unten im Kanal auf „Diskussion“, um der Gruppe beizutreten).",
     "fr-FR": "Pour les annonces de sorties et les échanges de produits, n'hésitez pas à suivre la chaîne Telegram officielle (cliquez sur « Discussion » en bas de la chaîne pour rejoindre le groupe)",
     "ko-KR": "출시 발표 및 제품 교환을 위해 공식 텔레그램 채널을 팔로우하는 것을 환영합니다. (그룹에 가입하려면 채널 하단의 \"토론\"을 클릭하세요)",
-    "$files": ["src/electron/config/system-config-source.ts(1533-1579)"],
+    "$files": ["src/electron/config/system-config-source.ts(1796-1842)"],
     "$id": 37661,
     "$reviewed": {
       "ar-EG": "7233d2f5",

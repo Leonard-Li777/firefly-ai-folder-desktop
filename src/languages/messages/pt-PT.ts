@@ -14074,24 +14074,10 @@ export default {
     'Utilize IA externa, modelos locais ou um esquema de diretórios personalizado conforme necessário',
   '39207':
     'Escreva ou cole diretamente o esquema de diretórios, pré-visualize a estrutura em tempo real à direita e organize rapidamente os ficheiros nas pastas designadas.',
-  '39209':
-    '[Grande lançamento: Melhoria audiovisual] Nova compreensão audiovisual nativa profunda e pesquisa conjunta de áudio e vídeo, com alternância num clique na barra inferior e migração flexível do diretório de modelos para encontrar excertos de vídeo com mais precisão e rapidez.',
   '39210':
     '[Benefícios para utilizadores gratuitos] Desbloqueie a análise básica de vídeos até 3 horas e gere facilmente etiquetas de linha temporal visual e resumos multilingues para filmes, aulas online e gravações de ecrã.',
-  '39211':
-    '[Melhoria de eficiência para designers] Novo reconhecimento de recursos de design profissional e pré-visualização ultrarrápida de miniaturas: consulte grandes volumes de projetos num relance e ative a organização de forma flexível por diretório.',
-  '39212':
-    '[Arranque instantâneo] Experiência de arranque e análise totalmente otimizada: a interface principal abre em segundos sem espera, com análise em lote de pastas grandes, carregamento de imagens grandes e processamento prioritário do diretório atual mais fluidos.',
-  '39213':
-    '[Mais fácil começar a organizar] A página do modo de organização destaca as recomendações «Plano de Identidade» e «Agrupamento Inteligente», avança automaticamente após a primeira análise e permite exportar o diretório virtual a qualquer momento.',
   '39214':
     '[Melhoria no início de sessão e códigos promocionais] O início de sessão da versão para a China continental foi simplificado num guia claro de 3 passos com código QR ampliado da conta oficial; adicionado resgate de códigos promocionais e de convite com entrega imediata da subscrição e de Firecores.',
-  '39215':
-    '[Mais amigo de computadores de gama baixa] Adapta de forma inteligente o tempo de espera da análise à configuração do computador, mostra avisos úteis na barra inferior quando o processamento é lento e reverte automaticamente em segurança em caso de anomalia na aceleração gráfica.',
-  '39216':
-    '[Nomeação e etiquetagem inteligentes mais fiáveis] Padroniza por completo as extensões de ficheiros para evitar duplicação e substituição acidental dos seus nomes personalizados, otimizando a limpeza de etiquetas em chinês e inglês, a classificação hierárquica e o reconhecimento de localização de fotos.',
-  '39217':
-    '[Transferências mais estáveis e mais idiomas] As atualizações de instalação adicionam uma fonte de transferência alternativa e verificação de integridade, suportam a Microsoft Store, corrigem falsos alertas de hibernação e calibram integralmente as traduções em 10 idiomas.',
   '39221': 'Modo lento (poupança de memória)',
   '39222':
     'A memória de vídeo disponível está limitada, pelo que o modelo está a funcionar em modo lento para poupar memória e a análise de cada ficheiro demorará mais do que o habitual. O sistema alargou automaticamente o tempo de espera. Para acelerar, pode mudar para um modelo mais leve na Gestão de modelos.',
@@ -15026,6 +15012,22 @@ export default {
     'Foi detectado que há uma nova versão do componente em execução de aprimoramento de áudio e vídeo, e a atualização não requer o download novamente do modelo.',
   '40570': 'Atualizando…',
   '40571': 'Atualizar agora',
+  '40580':
+    '[Lançamento do aprimoramento de áudio e vídeo] Compreensão aprofundada totalmente nova de áudio e vídeo nativos e pesquisa conjunta de áudio e vídeo, suportando alternância com um clique na parte inferior e migração gratuita de diretórios de modelo. A versão gratuita pode assistir aos primeiros 60% de cada vídeo (até 5 minutos), e os membros atualizados concluirão automaticamente o vídeo inteiro',
+  '40581':
+    '[Listar agrupamento de teto e atualização de visualização] Uma nova barra de ferramentas é adicionada ao arquivo e à página de pesquisa para agrupamento com um clique. Ele suporta navegação no teto por hora de modificação, hora de análise, tipo de arquivo, status de análise, tema de IA e clustering. O layout do cartão de pesquisa é mais compacto e claro.',
+  '40582':
+    '[Atualização de eficiência do designer] Adicionados 25 tipos de designs profissionais, arquivos de câmera RAW, textura e engenharia 3D com visualização em alta definição e reconhecimento inteligente, reparou problemas de visualização de modelos CAD e 3D e tornou grandes rascunhos de design claros de relance e organizados de maneira flexível por diretório.',
+  '40583':
+    '[Iniciar em segundos após a abertura] Otimize totalmente a inicialização, grande rolagem de diretório e experiência de análise, a interface principal abre em segundos sem esperar; novo preenchimento automático ocioso é adicionado, o computador conclui silenciosamente a visualização em alta definição e a análise aprofundada de vídeos antigos e rascunhos de design quando o computador está ocioso, e o progresso é visível em tempo real na barra inferior',
+  '40584':
+    '[Organização é mais fácil de começar] A página do modo de organização destaca a recomendação de "Identity Blueprint" e "Smart Clustering", otimiza a classificação de provedores de serviços externos de IA e orientação de diretório em três etapas, salta automaticamente após a primeira análise e exporta o diretório virtual a qualquer momento',
+  '40585':
+    '[Computadores de baixa configuração são mais amigáveis] A adaptação inteligente analisa o tempo de espera de acordo com a configuração do computador. Quando a operação for lenta, a barra inferior dará dicas íntimas. A placa gráfica irá recuar automaticamente e com segurança quando a aceleração for anormal. Ele também corrige o problema de travamento de alguns processadores de computadores domésticos ao executar aprimoramentos de áudio e vídeo.',
+  '40586':
+    '[Nomeação e marcação inteligentes são mais confiáveis] Padronize completamente os sufixos de arquivo para evitar duplicação e substituição acidental de nomes personalizados, limpe automaticamente extensões redundantes e tags duplicadas, otimize a classificação precisa de quadrinhos, códigos, etc., limpe tags em chinês e inglês e identifique locais de fotos',
+  '40587':
+    '[Downloads mais estáveis ​​​​em vários idiomas e mais completos] Adicionado interruptor de atualização automática e janela pop-up de registro de atualização (clique no número da versão na barra inferior para visualizá-lo a qualquer momento), suporta fontes alternativas de download, verificação de integridade e Microsoft App Store, corrige alarmes falsos de estado inativo e calibra totalmente traduções de 10 idiomas',
   '40886': 'Apenas lista',
   '40887': 'Lista + pré-visualização',
   '40888': 'Lista + Atributos',

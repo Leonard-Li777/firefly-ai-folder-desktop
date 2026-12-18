@@ -13892,24 +13892,10 @@ export default {
   '39206': 'Use external AI, local large models, or a custom directory outline as needed',
   '39207':
     'Directly handwrite or paste the directory outline, preview the structure in real time on the right, and quickly put files into designated folders.',
-  '39209':
-    '[Major Launch: Audio-Visual Enhancement] Brand-new native deep audio-visual understanding and joint audio-visual search, with one-click bottom switching and flexible model directory migration for faster, more accurate clip lookup.',
   '39210':
     '[Free user benefits] Unlock basic analysis of videos up to 3 hours long, and easily generate screen timeline labels and multi-language summaries for movies, online classes, and screen recordings',
-  '39211':
-    '[Designer efficiency upgrade] Newly added professional design material identification and extremely fast thumbnail preview, massive design drafts can be seen at a glance, and support flexible opening and sorting by directory',
-  '39212':
-    '[Start in seconds after opening] Fully optimize the startup and analysis experience, the main interface opens in seconds without waiting, batch analysis of large folders, loading of large images and priority processing of the current directory are smoother',
-  '39213':
-    '[It’s easier to get started with organization] The organization mode page highlights the recommendations of “Identity Blueprint” and “Intelligent Clustering”. The first analysis will automatically jump after completion. The virtual directory can be exported at any time.',
   '39214':
     '[Login & Promo Code Upgrade] Mainland China login is streamlined into a clear 3-step guide with a larger WeChat Official Account QR code; added promo code and invite code redemption with instant membership and Firecores delivery.',
-  '39215':
-    '[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give a thoughtful reminder. If the graphics card accelerates abnormally, it will automatically fall back safely.',
-  '39216':
-    '[Intelligent naming and labeling are more reliable] Completely standardize file suffixes to prevent duplication and accidental overwriting of your custom names, optimize Chinese and English label cleaning, hierarchical classification and photo location identification',
-  '39217':
-    '[More reliable downloads & fuller multilingual support] Installer updates add a backup download mirror and integrity verification, support Microsoft Store, fix false sleep-state alerts, and thoroughly calibrate translations across 10 languages.',
   '39221': 'Memory-saving slow mode',
   '39222':
     'Video memory is currently tight, so the model is running in memory-saving slow mode and single-file analysis may take longer than usual. The system has automatically extended the wait limit. To speed things up, you can switch to a lighter model in Model Management.',
@@ -14838,6 +14824,22 @@ export default {
     'It is detected that there is a new version of the audio and video enhancement running component, and the update does not require re-downloading the model.',
   '40570': 'Updating…',
   '40571': 'Update now',
+  '40580':
+    '[Audio and video enhancement is launched] Brand-new in-depth understanding of native audio and video and joint search of audio and video, supporting one-click switching at the bottom and free migration of model directories. The free version can experience the first 60% of each video (up to 5 minutes), and upgraded members will automatically complete the entire video',
+  '40581':
+    '[List ceiling grouping and view upgrade] A new toolbar is added to the file and search page for one-click grouping. It supports ceiling browsing by modification time, analysis time, file type, analysis status, AI theme and clustering. The search card layout is more compact and clear.',
+  '40582':
+    '[Designer efficiency upgrade] Added 25 types of professional designs, camera RAW, texture and 3D engineering files with high-definition preview and intelligent recognition, repaired CAD and 3D model preview problems, and made massive design drafts clear at a glance and flexibly organized by directory.',
+  '40583':
+    '[Start in seconds after opening] Fully optimize startup, large directory scrolling and analysis experience, the main interface opens in seconds without waiting; new idle auto-completion is added, the computer silently completes high-definition preview and in-depth analysis of old videos and design drafts when the computer is idle, and the progress is visible in real time in the bottom bar',
+  '40584':
+    '[Organization is easier to get started] The organization mode page highlights the recommendation of "Identity Blueprint" and "Smart Clustering", optimizes the classification of external AI service providers and three-step directory guidance, automatically jumps after the first analysis, and exports the virtual directory at any time',
+  '40585':
+    '[Low-configuration computers are more friendly] Intelligent adaptation analyzes the waiting time according to the computer configuration. When the operation is slow, the bottom bar will give intimate tips. The graphics card will automatically and safely fall back when the acceleration is abnormal. It also fixes the crash problem of some home computer processors when running audio and video enhancements.',
+  '40586':
+    '[Intelligent naming and tagging are more reliable] Thoroughly standardize file suffixes to prevent duplication and accidental overwriting of custom names, automatically clean up redundant extensions and duplicate tags, optimize accurate classification of comics, codes, etc., clean Chinese and English tags, and identify photo locations',
+  '40587':
+    '[More stable downloads in multiple languages ​​and more complete] Added automatic update switch and update log pop-up window (click the version number in the bottom bar to view it at any time), supports alternate download sources, integrity verification and Microsoft App Store, fixes dormant state false alarms and fully calibrates 10 language translations',
   '40886': 'List only',
   '40887': 'List + preview',
   '40888': 'List + attributes',

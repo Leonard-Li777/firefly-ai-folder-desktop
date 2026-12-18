@@ -14171,24 +14171,10 @@ export default {
     'Utiliza IA externa, modelos locales o un esquema de directorios personalizado según necesites',
   '39207':
     'Escriba o pegue directamente a mano el esquema del directorio, obtenga una vista previa de la estructura en tiempo real a la derecha y coloque rápidamente los archivos en las carpetas designadas.',
-  '39209':
-    '[Gran lanzamiento: Mejora audiovisual] Nueva comprensión audiovisual nativa profunda y búsqueda conjunta de audio y vídeo, con cambio en un clic en la barra inferior y migración flexible del directorio de modelos para encontrar fragmentos de vídeo con mayor precisión y rapidez.',
   '39210':
     '[Beneficios gratuitos para el usuario] Desbloquee análisis básicos de videos de hasta 3 horas de duración y genere fácilmente etiquetas de línea de tiempo en pantalla y resúmenes en varios idiomas para películas, clases en línea y grabaciones de pantalla',
-  '39211':
-    '[Actualización de eficiencia del diseñador] Identificación de materiales de diseño profesional recientemente agregada y vista previa en miniatura extremadamente rápida, se pueden ver borradores de diseño masivos de un vistazo y admite apertura y clasificación flexibles por directorio',
-  '39212':
-    '[Comience en segundos después de abrir] Optimice completamente la experiencia de inicio y análisis, la interfaz principal se abre en segundos sin esperar, el análisis por lotes de carpetas grandes, la carga de imágenes grandes y el procesamiento prioritario del directorio actual son más fluidos',
-  '39213':
-    '[Es más fácil comenzar con la organización] La página del modo de organización destaca las recomendaciones de "Identity Blueprint" y "Intelligent Clustering". El primer análisis saltará automáticamente una vez finalizado. El directorio virtual se puede exportar en cualquier momento.',
   '39214':
     '[Mejora de inicio de sesión y códigos de regalo] El inicio de sesión para China continental se simplifica en una guía clara de 3 pasos con un código QR más grande de la cuenta oficial; se añade el canje de códigos promocionales y de invitación con acreditación instantánea de membresía y Firecores.',
-  '39215':
-    '[Las computadoras de baja configuración son más amigables] La adaptación inteligente analiza el tiempo de espera según la configuración de la computadora. Cuando la operación es lenta, la barra inferior le dará un recordatorio atento. Si la tarjeta gráfica acelera de manera anormal, retrocederá automáticamente de manera segura.',
-  '39216':
-    '[La denominación y el etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de sus nombres personalizados, optimice la limpieza de etiquetas en chino e inglés, la clasificación jerárquica y la identificación de la ubicación de las fotografías.',
-  '39217':
-    '[La descarga es más estable, en múltiples idiomas y más completa] La actualización de instalación agrega una fuente de descarga alternativa y verificación de integridad y es compatible con Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente las traducciones en 10 idiomas',
   '39221': 'Modo lento (ahorro de memoria)',
   '39222':
     'La memoria de vídeo disponible es limitada, por lo que el modelo se ejecuta en modo lento para ahorrar memoria y el análisis de cada archivo tardará más de lo habitual. El sistema ha ampliado automáticamente el tiempo de espera. Si necesita mayor velocidad, puede cambiar a un modelo más ligero en Gestión de modelos.',
@@ -15126,6 +15112,22 @@ export default {
     'Se detecta que hay una nueva versión del componente de mejora de audio y video en ejecución y la actualización no requiere volver a descargar el modelo.',
   '40570': 'Actualizando…',
   '40571': 'Actualizar ahora',
+  '40580':
+    '[Se lanza la mejora de audio y video] Nueva comprensión profunda del audio y video nativo y búsqueda conjunta de audio y video, que admite cambio con un solo clic en la parte inferior y migración gratuita de directorios de modelos. La versión gratuita puede ver el primer 60 % de cada vídeo (hasta 5 minutos) y los miembros actualizados completarán automáticamente el vídeo completo.',
+  '40581':
+    '[Listar agrupación de techo y ver actualización] Se agrega una nueva barra de herramientas al archivo y a la página de búsqueda para agrupación con un solo clic. Admite navegación máxima por tiempo de modificación, tiempo de análisis, tipo de archivo, estado de análisis, tema de IA y agrupación. El diseño de la tarjeta de búsqueda es más compacto y claro.',
+  '40582':
+    '[Actualización de eficiencia del diseñador] Se agregaron 25 tipos de diseños profesionales, cámara RAW, texturas y archivos de ingeniería 3D con vista previa de alta definición y reconocimiento inteligente, se repararon problemas de vista previa de modelos CAD y 3D, y se hicieron borradores de diseño masivos claros de un vistazo y organizados de manera flexible por directorio.',
+  '40583':
+    '[Comience en segundos después de abrir] Optimice completamente el inicio, la experiencia de análisis y desplazamiento de directorios grandes, la interfaz principal se abre en segundos sin esperar; Se agrega un nuevo autocompletado inactivo, la computadora completa silenciosamente la vista previa de alta definición y el análisis en profundidad de videos antiguos y borradores de diseño cuando la computadora está inactiva, y el progreso es visible en tiempo real en la barra inferior.',
+  '40584':
+    '[La organización es más fácil de comenzar] La página del modo de organización destaca la recomendación de "Identity Blueprint" y "Smart Clustering", optimiza la clasificación de proveedores de servicios de IA externos y la guía de directorio de tres pasos, salta automáticamente después del primer análisis y exporta el directorio virtual en cualquier momento.',
+  '40585':
+    '[Las computadoras de baja configuración son más amigables] La adaptación inteligente analiza el tiempo de espera según la configuración de la computadora. Cuando la operación es lenta, la barra inferior le dará consejos íntimos. La tarjeta gráfica retrocederá de forma automática y segura cuando la aceleración sea anormal. También soluciona el problema de bloqueo de algunos procesadores de computadoras domésticas cuando se ejecutan mejoras de audio y video.',
+  '40586':
+    '[Los nombres y etiquetado inteligentes son más confiables] Estandarice completamente los sufijos de archivos para evitar la duplicación y la sobrescritura accidental de nombres personalizados, limpie automáticamente extensiones redundantes y etiquetas duplicadas, optimice la clasificación precisa de cómics, códigos, etc., limpie etiquetas en chino e inglés e identifique ubicaciones de fotografías',
+  '40587':
+    '[Descargas más estables en varios idiomas y más completas] Se agregó interruptor de actualización automática y ventana emergente de registro de actualización (haga clic en el número de versión en la barra inferior para verlo en cualquier momento), admite fuentes de descarga alternativas, verificación de integridad y Microsoft App Store, corrige falsas alarmas de estado inactivo y calibra completamente traducciones de 10 idiomas',
   '40886': 'Solo lista',
   '40887': 'Lista + vista previa',
   '40888': 'Lista + atributos',
