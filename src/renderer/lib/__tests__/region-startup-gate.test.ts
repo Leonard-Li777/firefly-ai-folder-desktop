@@ -25,8 +25,14 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
   })
 
   it('三态合并规则：(non-force, non-force) 复用，(non-force, force) 替换，(force, any) 复用', async () => {
-    let resolveP1!: (val: { ok: boolean; result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' } }) => void
-    let resolveP2!: (val: { ok: boolean; result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' } }) => void
+    let resolveP1!: (val: {
+      ok: boolean
+      result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' }
+    }) => void
+    let resolveP2!: (val: {
+      ok: boolean
+      result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' }
+    }) => void
 
     const fn1 = vi.fn(
       () =>
@@ -61,6 +67,7 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
     expect(runSharedRegionProbe(fn3, { timeoutMs: 4_000, force: true })).toBe(p2)
     expect(fn3).not.toHaveBeenCalled()
 
+    await Promise.resolve()
     resolveP2({ ok: true, result: { online: true, suggestedRegion: 'cn' } })
     resolveP1({ ok: true, result: { online: false } })
     await Promise.all([p1, p2])
@@ -68,8 +75,14 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
   })
 
   it('旧代次无论早于还是晚于新代次落定，均不得触发 onSettled 且不得误清活跃槽', async () => {
-    let resolveOld!: (val: { ok: boolean; result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' } }) => void
-    let resolveNew!: (val: { ok: boolean; result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' } }) => void
+    let resolveOld!: (val: {
+      ok: boolean
+      result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' }
+    }) => void
+    let resolveNew!: (val: {
+      ok: boolean
+      result?: { online: boolean; suggestedRegion?: 'cn' | 'intl' }
+    }) => void
     const oldOnSettled = vi.fn()
     const newOnSettled = vi.fn()
 
@@ -89,6 +102,7 @@ describe('region-startup-gate (Ticket 06 · v1.9.1 probeGeneration 代次隔离)
       { timeoutMs: 4_000, force: true, onSettled: newOnSettled }
     )
 
+    await Promise.resolve()
     // 旧代次先于新代次落定：不触发 oldOnSettled，且活跃槽仍为 newPromise
     resolveOld({ ok: true, result: { online: false } })
     await oldPromise
