@@ -83,18 +83,29 @@ function resolveAnalysisStatusBucket(item: FileType | DirectoryItem): {
     return { id: 'status:folder', label: t('文件夹'), order: 0 }
   }
   const file = item as FileType
-  const status = String((file as any).status || '').toLowerCase()
+  const rawFile = file as any
+  const status = String(rawFile.analysisStatus || rawFile.status || '').toLowerCase()
   if (file.isUnanalyzed || file.matchType === 'unanalyzed') {
     return { id: 'status:unanalyzed', label: t('未分析'), order: 3 }
-  }
-  if (status === 'analyzed' || status === 'completed' || Boolean(file.analyzedAt)) {
-    return { id: 'status:analyzed', label: t('已分析'), order: 1 }
   }
   if (status === 'analyzing' || status === 'processing' || status === 'pending') {
     return { id: 'status:analyzing', label: t('分析中'), order: 2 }
   }
   if (status === 'failed' || status === 'error') {
     return { id: 'status:failed', label: t('分析失败'), order: 4 }
+  }
+  const hasAiMetadata =
+    Boolean(file.smartName) ||
+    Boolean(file.description) ||
+    (Array.isArray(file.tags) && file.tags.length > 0)
+  if (
+    status === 'analyzed' ||
+    status === 'completed' ||
+    file.isAnalyzed === true ||
+    Boolean(file.analyzedAt || rawFile.lastAnalyzedAt) ||
+    hasAiMetadata
+  ) {
+    return { id: 'status:analyzed', label: t('已分析'), order: 1 }
   }
   return { id: 'status:unanalyzed', label: t('未分析'), order: 3 }
 }
