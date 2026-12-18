@@ -2401,5 +2401,57 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       assertNoJargon(screen.getByTestId('region-conflict-notice'))
       view3.unmount()
     })
+
+    it('Ticket 06 (v1.9.1): 同帧 openOptionalAuth 与 DeviceBindModal 均传 { force: true } 共享单次 force 探针并动态露出冲突 Tab', async () => {
+      const initialNoConflict = createRegionState({
+        activeRegion: 'intl',
+        confirmed: true,
+        source: 'app_env_file',
+        activationEstablished: false,
+        canSwitchInAuth: false,
+        hasAppEnvProbeConflict: false,
+        suggestedRegion: 'intl'
+      })
+      const { regionMock, emitState } = installRegionBridge(initialNoConflict)
+
+      let resolveForceProbe!: (val: {
+        ok: true
+        result: { online: boolean; suggestedRegion: 'cn' | 'intl' }
+      }) => void
+      regionMock.probe.mockImplementation(
+        () =>
+          new Promise(resolve => {
+            resolveForceProbe = resolve
+          })
+      )
+
+      // 模拟 openOptionalAuth 同帧发起 { force: true } 补探
+      const sharedFromOpenOptional = runSharedRegionProbe(
+        () => regionMock.probe({ force: true }),
+        { timeoutMs: RENDERER_PROBE_TIMEOUT_MS, force: true }
+      )
+
+      const view = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} allowClose={true} />)
+      await waitFor(() => {
+        expect(screen.getByTestId('device-bind-modal')).toBeTruthy()
+      })
+      // 同帧双入口共享同一个 force Promise，主进程 probe({ force: true }) 仅触发 1 次
+      expect(regionMock.probe).toHaveBeenCalledTimes(1)
+      expect(regionMock.probe).toHaveBeenCalledWith({ force: true })
+
+      // 补探返回并触发主进程 region:stateChanged 广播冲突
+      resolveForceProbe({ ok: true, result: { online: true, suggestedRegion: 'cn' } })
+      await sharedFromOpenOptional
+      emitState({
+        ...initialNoConflict,
+        canSwitchInAuth: true,
+        hasAppEnvProbeConflict: true,
+        suggestedRegion: 'cn'
+      })
+
+      expect(await screen.findByTestId('region-tabs')).toBeTruthy()
+      expect(await screen.findByTestId('region-conflict-notice')).toBeTruthy()
+      view.unmount()
+    })
   })
 })

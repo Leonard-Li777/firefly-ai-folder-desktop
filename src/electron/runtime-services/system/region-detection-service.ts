@@ -28,6 +28,8 @@ export interface RegionProbeResult {
   rawTimeZone: string
   probedAt: number
   timeoutOccurred?: boolean
+  cnTimedOut?: boolean
+  intlTimedOut?: boolean
 }
 
 export interface ProbeResponseLike {
@@ -53,7 +55,7 @@ export interface RegionProbeDeps {
   intlEndpoints?: string[]
 }
 
-const DEFAULT_PROBE_TIMEOUT_MS = 1_500
+const DEFAULT_PROBE_TIMEOUT_MS = 3_500
 const DEFAULT_ONLINE_CACHE_TTL_MS = 60_000
 
 /** 中国大陆时区白名单（Spec §3.2）：仅以下 5 个时区归 'cn'，其余含港澳台/海外/UTC 一律归 'intl' */
@@ -68,7 +70,10 @@ const CN_MAINLAND_TIMEZONES = new Set<string>([
 /** 港澳台 locale 纠偏集合（修正 Windows 港澳默认中国标准时间 Asia/Shanghai 偏差） */
 const HK_MO_TW_LOCALE_RE = /^zh-(hk|mo|tw)\b/i
 
-const DEFAULT_CN_ENDPOINTS = ['https://download.iocn.cn/firefly-ai-folder/latest.json']
+const DEFAULT_CN_ENDPOINTS = [
+  'https://download.iocn.cn/firefly-ai-folder/latest.json',
+  'https://aifolder.iocn.cn/robots.txt'
+]
 
 const DEFAULT_INTL_ENDPOINTS = ['https://api.github.com']
 
@@ -96,6 +101,8 @@ export function arbitrateRegionProbe(params: {
   rawTimeZone?: string
   probedAt: number
   timeoutOccurred: boolean
+  cnTimedOut?: boolean
+  intlTimedOut?: boolean
 }): RegionProbeResult {
   const online = params.cnReachable || params.intlReachable
   const suggestedRegion: AppRegion =
@@ -113,7 +120,9 @@ export function arbitrateRegionProbe(params: {
     suggestedRegion,
     rawTimeZone: params.rawTimeZone ?? '',
     probedAt: params.probedAt,
-    timeoutOccurred: params.timeoutOccurred
+    timeoutOccurred: params.timeoutOccurred,
+    ...(params.cnTimedOut !== undefined ? { cnTimedOut: params.cnTimedOut } : {}),
+    ...(params.intlTimedOut !== undefined ? { intlTimedOut: params.intlTimedOut } : {})
   }
 }
 
@@ -182,6 +191,9 @@ export function isAuthenticEndpointResponse(requestUrl: string, res: ProbeRespon
     getHeaderCaseInsensitive(res, 'cf-ray') ||
     getHeaderCaseInsensitive(res, 'x-amz-request-id') ||
     getHeaderCaseInsensitive(res, 'x-oss-request-id') ||
+    getHeaderCaseInsensitive(res, 'eo-log-uuid') ||
+    getHeaderCaseInsensitive(res, 'eo-cache-status') ||
+    getHeaderCaseInsensitive(res, 'x-nws-log-uuid') ||
     server.includes('github') ||
     server.includes('cloudflare') ||
     server.includes('kong') ||
@@ -257,7 +269,7 @@ function buildDefaultCnEndpoints(): string[] {
     endpoints.push(`${cnSupabase.replace(/\/+$/, '')}/rest/v1/`)
   }
   endpoints.push(...DEFAULT_CN_ENDPOINTS)
-  return Array.from(new Set(endpoints))
+  return Array.from(new Set(endpoints)).slice(0, 3)
 }
 
 function buildDefaultIntlEndpoints(): string[] {
@@ -274,6 +286,7 @@ function buildDefaultIntlEndpoints(): string[] {
 interface SideProbeOutcome {
   reachable: boolean
   timedOut: boolean
+  hitHost?: string
 }
 
 export class RegionDetectionService {
@@ -282,6 +295,7 @@ export class RegionDetectionService {
   private cachedOnlineResult: RegionProbeResult | null = null
   private lastProbeResult: RegionProbeResult | null = null
   private inFlightProbe: Promise<RegionProbeResult> | null = null
+  private latestProbeSeq = 0
 
   constructor(deps: RegionProbeDeps = {}) {
     this.deps = deps
@@ -302,6 +316,7 @@ export class RegionDetectionService {
     this.cachedOnlineResult = null
     this.lastProbeResult = null
     this.inFlightProbe = null
+    this.latestProbeSeq = 0
   }
 
   /**
@@ -361,6 +376,7 @@ export class RegionDetectionService {
 
   private async executeRealProbe(): Promise<RegionProbeResult> {
     const probeSeq = allocateProbeSeq()
+    this.latestProbeSeq = Math.max(this.latestProbeSeq, probeSeq)
     const nowFn = this.deps.now ?? Date.now
     const timeoutMs = this.deps.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS
     const fetchFn = this.deps.fetchFn ?? defaultFetch
@@ -393,23 +409,30 @@ export class RegionDetectionService {
         rawTimeZone: tz,
         probedAt,
         // 仅当双侧均未返回且因超时终止时置 timeoutOccurred = true
-        timeoutOccurred: cnOutcome.timedOut && intlOutcome.timedOut
+        timeoutOccurred: cnOutcome.timedOut && intlOutcome.timedOut,
+        cnTimedOut: cnOutcome.timedOut,
+        intlTimedOut: intlOutcome.timedOut
       })
 
       this.lastProbeResult = result
-      if (result.online) {
-        this.cachedOnlineResult = result
-      } else {
-        // 离线结果 TTL = 0，强制清空缓存避免后续断网恢复误命中旧离线态
-        this.cachedOnlineResult = null
+      const isOwnTimezoneSideTimedOut =
+        (result.timezoneRegion === 'cn' && Boolean(result.cnTimedOut)) ||
+        (result.timezoneRegion === 'intl' && Boolean(result.intlTimedOut))
+      if (probeSeq >= this.latestProbeSeq) {
+        if (result.online && !isOwnTimezoneSideTimedOut) {
+          this.cachedOnlineResult = result
+        } else {
+          // 离线或本时区侧超时降级结果 TTL = 0，强制清空缓存避免后续误命中旧降级态
+          this.cachedOnlineResult = null
+        }
       }
 
-      // 经单调序号槽回写完整探针快照（同步更新 suggestedRegion 与冲突锁存，绝不写 pendingAuthRegion 或确认态）
+      // 经单调序号槽回写完整探针快照（纯状态槽写入，冲突锁存统一由 resolveAppRegionState 仲裁）
       setLatestRegionProbeResult(result, probeSeq)
 
       logger.info(
         LogCategory.SYSTEM,
-        `[RegionProbe] 并发探测完成: online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}, timeoutOccurred=${result.timeoutOccurred}`
+        `[RegionProbe] 并发探测完成: online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${Boolean(result.cnTimedOut)}, intlTimedOut=${Boolean(result.intlTimedOut)}, cnHitHost=${cnOutcome.hitHost || 'none'}, intlHitHost=${intlOutcome.hitHost || 'none'}, tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}, timeoutOccurred=${result.timeoutOccurred}`
       )
 
       return result
@@ -421,10 +444,14 @@ export class RegionDetectionService {
         timezoneRegion,
         rawTimeZone: tz,
         probedAt,
-        timeoutOccurred: timedOut
+        timeoutOccurred: timedOut,
+        cnTimedOut: timedOut,
+        intlTimedOut: timedOut
       })
       this.lastProbeResult = fallback
-      this.cachedOnlineResult = null
+      if (probeSeq >= this.latestProbeSeq) {
+        this.cachedOnlineResult = null
+      }
       setLatestRegionProbeResult(fallback, probeSeq)
       logger.warn(LogCategory.SYSTEM, '[RegionProbe] 探测异常，降级为离线态:', err)
       return fallback
@@ -439,31 +466,67 @@ export class RegionDetectionService {
   private async probeRegionSide(
     endpoints: string[],
     fetchFn: ProbeFetchFn,
-    signal: AbortSignal,
+    parentSignal: AbortSignal,
     isTimedOut: () => boolean
   ): Promise<SideProbeOutcome> {
     if (endpoints.length === 0) {
       return { reachable: false, timedOut: false }
     }
 
-    let anyTimedOut = false
-    let anyCompleted = false
-
-    const checks = endpoints.map(async url => {
-      const outcome = await this.probeSingleEndpoint(url, fetchFn, signal, isTimedOut)
-      if (outcome.timedOut) {
-        anyTimedOut = true
-      } else {
-        anyCompleted = true
+    const sideController = new AbortController()
+    const onParentAbort = () => {
+      if (!sideController.signal.aborted) {
+        sideController.abort()
       }
-      return outcome.reachable
-    })
+    }
+    if (parentSignal.aborted) {
+      sideController.abort()
+    } else {
+      parentSignal.addEventListener('abort', onParentAbort, { once: true })
+    }
 
-    const results = await Promise.all(checks)
-    const reachable = results.some(Boolean)
-    return {
-      reachable,
-      timedOut: !reachable && !anyCompleted && anyTimedOut
+    try {
+      return await new Promise<SideProbeOutcome>(resolve => {
+        let settled = false
+        let remaining = endpoints.length
+        let anyTimedOut = false
+
+        const finish = (outcome: SideProbeOutcome) => {
+          if (settled) return
+          settled = true
+          resolve(outcome)
+        }
+
+        for (const url of endpoints) {
+          void this.probeSingleEndpoint(url, fetchFn, sideController.signal, isTimedOut)
+            .catch(() => ({ reachable: false, timedOut: isTimedOut() }))
+            .then(outcome => {
+              if (settled) return
+              if (outcome.reachable) {
+                let hitHost: string | undefined
+                try {
+                  hitHost = new URL(url).hostname
+                } catch {
+                  hitHost = url
+                }
+                if (!sideController.signal.aborted) {
+                  sideController.abort()
+                }
+                finish({ reachable: true, timedOut: false, hitHost })
+                return
+              }
+              if (outcome.timedOut) {
+                anyTimedOut = true
+              }
+              remaining -= 1
+              if (remaining === 0) {
+                finish({ reachable: false, timedOut: anyTimedOut })
+              }
+            })
+        }
+      })
+    } finally {
+      parentSignal.removeEventListener('abort', onParentAbort)
     }
   }
 
@@ -488,7 +551,8 @@ export class RegionDetectionService {
       }
       return { reachable: authentic, timedOut: false }
     } catch (err: any) {
-      const abortedByTimeout = isTimedOut() || err?.name === 'AbortError' || signal.aborted
+      // 仅以父级超时标志判定 timedOut，避免同侧首达短路 sideController.abort() 的 AbortError 误标超时
+      const abortedByTimeout = isTimedOut()
       logger.debug(
         LogCategory.SYSTEM,
         `[RegionProbe] 探测 ${url} 失败 (timedOut=${abortedByTimeout}): ${err?.message || err}`

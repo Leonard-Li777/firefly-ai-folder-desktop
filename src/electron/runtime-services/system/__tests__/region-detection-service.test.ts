@@ -320,5 +320,168 @@ describe('Ticket 03 · RegionDetectionService 并发网络探针', () => {
       expect(res1).toBe(res2)
       expect(res1.online).toBe(true)
     })
+
+    it('Ticket 05 (v1.9.1): EdgeOne 响应头验真放行 200 text/plain，并拦截 text/html、5xx 与跨域 302', () => {
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(200, { 'content-type': 'text/plain', 'eo-log-uuid': 'eo-123' })
+        )
+      ).toBe(true)
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(200, { 'content-type': 'text/plain', 'eo-cache-status': 'HIT' })
+        )
+      ).toBe(true)
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(200, { 'content-type': 'text/plain', 'x-nws-log-uuid': 'nws-456' })
+        )
+      ).toBe(true)
+      // Captive Portal text/html 即使携带 EdgeOne 头也必须拦截
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(200, { 'content-type': 'text/html; charset=utf-8', 'eo-log-uuid': 'eo-123' })
+        )
+      ).toBe(false)
+      // 5xx 与跨域 302 拦截
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(502, { 'content-type': 'text/plain', 'eo-log-uuid': 'eo-123' })
+        )
+      ).toBe(false)
+      expect(
+        isAuthenticEndpointResponse(
+          'https://aifolder.iocn.cn/robots.txt',
+          makeRes(302, { location: 'https://portal.hotel.example/login' })
+        )
+      ).toBe(false)
+    })
+
+    it('Ticket 05 (v1.9.1): probeRegionSide 首达短路取消同侧在途请求，零 unhandledRejection', async () => {
+      let primaryAborted = false
+      const fetchFn = vi.fn<ProbeFetchFn>((url, init) => {
+        if (url.includes('download.iocn.cn')) {
+          return new Promise<ProbeResponseLike>((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => {
+              primaryAborted = true
+              const err = new Error('aborted')
+              err.name = 'AbortError'
+              reject(err)
+            })
+          })
+        }
+        if (url.includes('aifolder.iocn.cn')) {
+          return Promise.resolve(
+            makeRes(200, { 'content-type': 'text/plain', 'eo-log-uuid': 'eo-hit-1' })
+          )
+        }
+        return Promise.resolve(
+          makeRes(200, { 'content-type': 'application/json', 'x-github-request-id': 'gh-1' })
+        )
+      })
+
+      const svc = new RegionDetectionService({
+        cnEndpoints: [
+          'https://download.iocn.cn/firefly-ai-folder/latest.json',
+          'https://aifolder.iocn.cn/robots.txt'
+        ],
+        intlEndpoints: ['https://api.github.com'],
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN',
+        timeoutMs: 2_000,
+        fetchFn
+      })
+
+      const res = await svc.probe()
+      expect(res.online).toBe(true)
+      expect(res.cnReachable).toBe(true)
+      expect(res.cnTimedOut).toBe(false)
+      expect(primaryAborted).toBe(true)
+    })
+
+    it('Ticket 05 (v1.9.1): 仅本时区侧未超时才写入 60s 缓存（大陆常态缓存保留，Case 3 本侧超时 TTL=0 不缓存）', async () => {
+      let currentTime = 1_000_000
+
+      // 场景 A：大陆常态（tz=cn, cnReachable=true, intlTimedOut=true）-> 应写入 60s 缓存
+      const cnNormalFetch = vi.fn<ProbeFetchFn>((url, init) => {
+        if (url.includes('iocn.cn')) {
+          return Promise.resolve(
+            makeRes(200, { 'content-type': 'application/json', 'eo-log-uuid': 'cn-ok' })
+          )
+        }
+        return new Promise<ProbeResponseLike>((_resolve, reject) => {
+          init.signal.addEventListener('abort', () => {
+            const err = new Error('timeout')
+            err.name = 'AbortError'
+            reject(err)
+          })
+        })
+      })
+      const svcNormal = new RegionDetectionService({
+        cnEndpoints: ['https://download.iocn.cn/firefly-ai-folder/latest.json'],
+        intlEndpoints: ['https://api.github.com'],
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN',
+        now: () => currentTime,
+        timeoutMs: 30,
+        onlineCacheTtlMs: 60_000,
+        fetchFn: cnNormalFetch
+      })
+
+      const normalFirst = await svcNormal.probe()
+      expect(normalFirst.online).toBe(true)
+      expect(normalFirst.cnReachable).toBe(true)
+      expect(normalFirst.intlTimedOut).toBe(true)
+      expect(normalFirst.cnTimedOut).toBe(false)
+      const callsAfterNormalFirst = cnNormalFetch.mock.calls.length
+
+      currentTime += 5_000
+      const normalSecond = await svcNormal.probe()
+      expect(normalSecond).toBe(normalFirst)
+      expect(cnNormalFetch.mock.calls.length).toBe(callsAfterNormalFirst)
+
+      // 场景 B：Case 3 降级（tz=cn, cnReachable=false, cnTimedOut=true, intlReachable=true）-> TTL=0 不缓存
+      const case3Fetch = vi.fn<ProbeFetchFn>((url, init) => {
+        if (url.includes('iocn.cn')) {
+          return new Promise<ProbeResponseLike>((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => {
+              const err = new Error('cn timeout')
+              err.name = 'AbortError'
+              reject(err)
+            })
+          })
+        }
+        return Promise.resolve(
+          makeRes(200, { 'content-type': 'application/json', 'x-github-request-id': 'intl-ok' })
+        )
+      })
+      const svcCase3 = new RegionDetectionService({
+        cnEndpoints: ['https://download.iocn.cn/firefly-ai-folder/latest.json'],
+        intlEndpoints: ['https://api.github.com'],
+        getTimeZone: () => 'Asia/Shanghai',
+        getLocale: () => 'zh-CN',
+        now: () => currentTime,
+        timeoutMs: 30,
+        onlineCacheTtlMs: 60_000,
+        fetchFn: case3Fetch
+      })
+
+      const case3First = await svcCase3.probe()
+      expect(case3First.online).toBe(true)
+      expect(case3First.cnReachable).toBe(false)
+      expect(case3First.cnTimedOut).toBe(true)
+      expect(case3First.intlReachable).toBe(true)
+      const callsAfterCase3First = case3Fetch.mock.calls.length
+
+      currentTime += 5_000
+      await svcCase3.probe()
+      // 必须重测，绝不命中缓存
+      expect(case3Fetch.mock.calls.length).toBeGreaterThan(callsAfterCase3First)
+    })
   })
 })

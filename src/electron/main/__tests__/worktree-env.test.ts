@@ -61,6 +61,7 @@ import {
   withRegionPreferenceWriteLock,
   cleanupOrphanRegionTempFiles,
   setSuggestedRegion,
+  setPeerDataStatus,
   setRegionSwitchQuitting,
   setRegionConfirmInProgress,
   applyConfirmedRegionState,
@@ -873,5 +874,153 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     const afterUpdate = readPersistedRegionPreference(userDataDir)
     expect(afterUpdate?.overrideAppEnv).toBe(true)
     expect(afterUpdate?.accountLinked).toBe(true)
+  })
+
+  it('Ticket 05 (v1.9.1): 对侧库单向直通门控、INTL 非对称 Case 3 放宽与 suggestedRegion 收敛、唯一锁存写入者与 fail-closed', () => {
+    // 1. 纯函数单向门控：仅 app_env=intl && peerDataStatus === 'present' 允许直通（即使 probe=null 或离线）
+    expect(evaluateAppEnvProbeConflict('intl', null, { peerDataStatus: 'present' })).toBe(true)
+    expect(
+      evaluateAppEnvProbeConflict(
+        'intl',
+        {
+          online: false,
+          cnReachable: false,
+          intlReachable: false,
+          timezoneRegion: 'intl',
+          rawTimeZone: 'UTC',
+          suggestedRegion: 'intl',
+          probedAt: Date.now()
+        },
+        { peerDataStatus: 'present' }
+      )
+    ).toBe(true)
+    // 对照组：app_env=cn 严禁走对侧库直通
+    expect(evaluateAppEnvProbeConflict('cn', null, { peerDataStatus: 'present' })).toBe(false)
+    expect(
+      evaluateAppEnvProbeConflict(
+        'cn',
+        {
+          online: true,
+          cnReachable: true,
+          intlReachable: true,
+          timezoneRegion: 'cn',
+          rawTimeZone: 'Asia/Shanghai',
+          suggestedRegion: 'cn',
+          probedAt: Date.now()
+        },
+        { peerDataStatus: 'present' }
+      )
+    ).toBe(false)
+
+    // 2. INTL 侧非对称放宽：Case 3（tz=cn, cnReachable=false, intlReachable=true, cnTimedOut=true）放开
+    expect(
+      evaluateAppEnvProbeConflict('intl', {
+        online: true,
+        cnReachable: false,
+        intlReachable: true,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'intl',
+        probedAt: Date.now(),
+        cnTimedOut: true,
+        intlTimedOut: false
+      })
+    ).toBe(true)
+    // 离线但 CN 超时 + 大陆时区同样放开
+    expect(
+      evaluateAppEnvProbeConflict('intl', {
+        online: false,
+        cnReachable: false,
+        intlReachable: false,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'cn',
+        probedAt: Date.now(),
+        cnTimedOut: true,
+        intlTimedOut: true
+      })
+    ).toBe(true)
+    // 对照组：港澳台纠偏为 intl 或 UTC 时区仍返回 false
+    expect(
+      evaluateAppEnvProbeConflict('intl', {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'intl',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'intl',
+        probedAt: Date.now()
+      })
+    ).toBe(false)
+    expect(
+      evaluateAppEnvProbeConflict('intl', {
+        online: true,
+        cnReachable: true,
+        intlReachable: true,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'UTC',
+        suggestedRegion: 'cn',
+        probedAt: Date.now()
+      })
+    ).toBe(false)
+
+    // 3. resolveAppRegionState() 唯一锁存写入者 + fail-closed + Case 3 对外 suggestedRegion 收敛为 'cn'
+    mockIsPackaged = true
+    fs.writeFileSync(path.join(installRoot, 'app_env.json'), JSON.stringify({ region: 'intl' }))
+    _resetCachedInfoForTesting()
+    delete process.env.WORKTREE_NAME
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'Asia/Shanghai',
+      getLocale: () => 'zh-CN'
+    })
+    initWorktreeEnvironment()
+
+    const seq1 = allocateProbeSeq()
+    setLatestRegionProbeResult(
+      {
+        online: true,
+        cnReachable: false,
+        intlReachable: true,
+        timezoneRegion: 'cn',
+        rawTimeZone: 'Asia/Shanghai',
+        suggestedRegion: 'intl',
+        probedAt: Date.now(),
+        cnTimedOut: true,
+        intlTimedOut: false
+      },
+      seq1
+    )
+
+    // 未显式传 activationEstablished 且未注册 reader 时：fail-closed 视为已激活锁定
+    const failClosedState = resolveAppRegionState()
+    expect(failClosedState.activationEstablished).toBe(true)
+    expect(failClosedState.hasAppEnvProbeConflict).toBe(false)
+    expect(failClosedState.canSwitchInAuth).toBe(false)
+
+    // 显式未激活态：命中 Case 3 冲突，且对外 suggestedRegion 恒收敛为 'cn'
+    const unactivatedState = resolveAppRegionState({ activationEstablished: false })
+    expect(unactivatedState.hasAppEnvProbeConflict).toBe(true)
+    expect(unactivatedState.canSwitchInAuth).toBe(true)
+    expect(unactivatedState.suggestedRegion).toBe('cn')
+
+    // 显式已激活态：恒强制关闭冲突与切区
+    const activatedState = resolveAppRegionState({ activationEstablished: true })
+    expect(activatedState.hasAppEnvProbeConflict).toBe(false)
+    expect(activatedState.canSwitchInAuth).toBe(false)
+
+    // 4. 对侧库 present 在 app_env=intl 未激活且无探针时同样直通并收敛 suggestedRegion='cn'
+    _resetCachedInfoForTesting()
+    _setRegionTestHooksForTesting({
+      getResourcesDir: () => resourcesDir,
+      getTimeZone: () => 'America/Los_Angeles',
+      getLocale: () => 'en-US'
+    })
+    initWorktreeEnvironment()
+    setPeerDataStatus('present')
+    const peerDirectState = resolveAppRegionState({ activationEstablished: false })
+    expect(peerDirectState.hasAppEnvProbeConflict).toBe(true)
+    expect(peerDirectState.canSwitchInAuth).toBe(true)
+    expect(peerDirectState.suggestedRegion).toBe('cn')
   })
 })

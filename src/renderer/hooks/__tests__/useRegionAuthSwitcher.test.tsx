@@ -531,4 +531,103 @@ describe('useRegionAuthSwitcher (未确权态显式锁定 & Ticket 04 五项实�
     expect(syncRes.status).toBe('failed')
     expect(syncRes.code).toBe('ERR_REGION_LOCKED')
   })
+
+  it('Ticket 06 (v1.9.1): 未激活 app_env_file 且无冲突时弹窗打开单次触发 force 补探，重渲染不重复触发，关闭重开可再触发 1 次，且命中冲突不翻转已渲染表单', async () => {
+    const initial = createRegionState({
+      activeRegion: 'intl',
+      pendingAuthRegion: null,
+      confirmed: true,
+      source: 'app_env_file',
+      activationEstablished: false,
+      canSwitchInAuth: false,
+      hasAppEnvProbeConflict: false,
+      suggestedRegion: 'intl'
+    })
+    const { emitState } = installRegionBridge(initial)
+    const probeMock = (window as any).electronAPI.region.probe as ReturnType<typeof vi.fn>
+
+    const { result, rerender } = renderHook(
+      ({ open }: { open: boolean }) =>
+        useRegionAuthSwitcher({ open, logPrefix: '[ModalForceRetry]' }),
+      { initialProps: { open: true } }
+    )
+
+    await waitFor(() => {
+      expect(probeMock).toHaveBeenCalledTimes(1)
+    })
+    expect(probeMock).toHaveBeenCalledWith({ force: true })
+    expect(result.current.selectedRegion).toBe('intl')
+
+    // 同次打开内重渲染不得重复触发
+    rerender({ open: true })
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(probeMock).toHaveBeenCalledTimes(1)
+
+    // 补探命中冲突经 region:stateChanged 回传：动态露出双区 Tab，但严守 ADR-0062 不翻转已渲染 selectedRegion
+    emitState({
+      ...initial,
+      canSwitchInAuth: true,
+      hasAppEnvProbeConflict: true,
+      suggestedRegion: 'cn'
+    })
+    await waitFor(() => {
+      expect(result.current.canShowRegionTabs).toBe(true)
+      expect(result.current.showConflictNotice).toBe(true)
+    })
+    expect(result.current.selectedRegion).toBe('intl')
+
+    // 关闭弹窗后若恢复为无冲突态并再次打开，允许再次触发 1 次
+    emitState(initial)
+    rerender({ open: false })
+    rerender({ open: true })
+    await waitFor(() => {
+      expect(probeMock).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  it('Ticket 06 (v1.9.1): 已激活、已命中冲突或非 app_env_file 场景打开弹窗均不触发 force 补探', async () => {
+    for (const state of [
+      createRegionState({
+        activeRegion: 'intl',
+        confirmed: true,
+        source: 'app_env_file',
+        activationEstablished: true,
+        canSwitchInAuth: false,
+        hasAppEnvProbeConflict: false
+      }),
+      createRegionState({
+        activeRegion: 'intl',
+        confirmed: true,
+        source: 'app_env_file',
+        activationEstablished: false,
+        canSwitchInAuth: true,
+        hasAppEnvProbeConflict: true,
+        suggestedRegion: 'cn'
+      }),
+      createRegionState({
+        activeRegion: 'cn',
+        confirmed: false,
+        source: 'unconfirmed',
+        activationEstablished: false,
+        canSwitchInAuth: true,
+        hasAppEnvProbeConflict: false
+      })
+    ]) {
+      _resetAppRegionStoreForTesting()
+      _resetInFlightRegionProbeForTesting()
+      installRegionBridge(state)
+      const probeMock = (window as any).electronAPI.region.probe as ReturnType<typeof vi.fn>
+      const { unmount } = renderHook(() =>
+        useRegionAuthSwitcher({ open: true, logPrefix: '[NoRetry]' })
+      )
+      await act(async () => {
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+      expect(probeMock).not.toHaveBeenCalled()
+      unmount()
+    }
+  })
 })

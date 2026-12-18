@@ -22,8 +22,10 @@ import {
 } from '../lib/app-region'
 import {
   AUTH_SYNC_PROBE_WAIT_MS,
+  RENDERER_PROBE_TIMEOUT_MS,
   getAuthGateRuntime,
   getInFlightRegionProbe,
+  runSharedRegionProbe,
   waitForInFlightRegionProbe
 } from '../lib/region-startup-gate'
 
@@ -76,6 +78,7 @@ export function useRegionAuthSwitcher({
 
   const userPickedRegionRef = useRef<AppRegion | null>(null)
   const openedHydratedRef = useRef(false)
+  const modalRetryTriggeredRef = useRef(false)
   const submittingRef = useRef(false)
   const lastSyncedPendingRef = useRef<AppRegion | null>(null)
   const syncSeqRef = useRef(0)
@@ -227,12 +230,46 @@ export function useRegionAuthSwitcher({
     syncPendingAuthRegion
   ])
 
+  // Spec v1.9.1：未激活 app_env_file 且尚未命中冲突时，弹窗打开后触发至多一次非阻断 force 补探；
+  // 命中后经主进程 region:stateChanged 动态露出双区 Tab 与提示（遵守 ADR-0062 不静默翻转已渲染表单）
+  useEffect(() => {
+    if (!open) {
+      modalRetryTriggeredRef.current = false
+      return
+    }
+    if (!hasRegionBridge) return
+    if (
+      !regionState.hydrated ||
+      regionState.source !== 'app_env_file' ||
+      regionState.activationEstablished ||
+      regionState.hasAppEnvProbeConflict ||
+      modalRetryTriggeredRef.current
+    ) {
+      return
+    }
+    const probeApi = window.electronAPI?.region?.probe
+    if (!probeApi) return
+    modalRetryTriggeredRef.current = true
+    void runSharedRegionProbe(() => probeApi({ force: true }), {
+      timeoutMs: RENDERER_PROBE_TIMEOUT_MS,
+      force: true
+    })
+  }, [
+    hasRegionBridge,
+    open,
+    regionState.activationEstablished,
+    regionState.hasAppEnvProbeConflict,
+    regionState.hydrated,
+    regionState.source
+  ])
+
   // 关闭或卸载时清理主进程 pendingAuthRegion
   useEffect(() => {
     if (!hasRegionBridge) return
     if (!open) {
       userPickedRegionRef.current = null
       openedHydratedRef.current = false
+      modalRetryTriggeredRef.current = false
       submittingRef.current = false
       lastSyncedPendingRef.current = null
       syncSeqRef.current += 1
