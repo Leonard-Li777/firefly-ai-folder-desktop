@@ -717,6 +717,18 @@ describe('IdleBackfillCoordinator (Unified Idle Cascade Scheduler)', () => {
     expect(startVideoBackfill).toHaveBeenCalledTimes(1)
     expect(probedWeMMWs).toEqual([4, 1, 2])
     expect(coordinator.getSnapshot().phase).toBe('p4_wemm_enhance')
+
+    // 顺延工作区 WS 2 的 WeMM 结束后，不应覆盖当前活跃工作区 WS 4，且重评仍优先从 WS 4 开始
+    probedRecoveryWs.length = 0
+    coordinator.onWeMMWaveStateChanged(false, 2)
+    await vi.advanceTimersByTimeAsync(30)
+    expect(probedRecoveryWs[0]).toBe(4)
+
+    // onVideoBackfillDrained(4, { workDone: false }) 同样支持跨工作区顺延命中 WS 2 的 WeMM
+    probedWeMMWs.length = 0
+    await coordinator.onVideoBackfillDrained(4, { workDone: false })
+    expect(probedWeMMWs).toEqual([4, 1, 2])
+    expect(coordinator.getSnapshot().phase).toBe('p4_wemm_enhance')
   })
 
   it('TC-18: WeMMWaveOrchestrator 与 IdleBackfillCoordinator 显存互斥联动（租约失败不触发；finalizeJob 抛错仍在 finally 释放 D1）', async () => {
