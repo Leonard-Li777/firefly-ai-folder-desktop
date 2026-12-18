@@ -4,6 +4,8 @@ import type { SmartNameSource } from '@firefly/types'
 import {
   LogCategory,
   logger,
+  FileCategory,
+  isCategory,
   cleanSmartName,
   isSmartNameCopied,
   isControlledTagCode,
@@ -53,6 +55,8 @@ import {
 } from './stage-shared'
 import { resolveArbitratedSmartName } from './stage3-ai-runner'
 import { prepareVideoNamingContext } from './video-timeline-context'
+import { isThumbnailVisualAnalysisCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import { computeVisualCapabilityFingerprint } from '../../system/workspace-analysis-context'
 import {
   getExistingBasicData,
   resolveEffectiveDirectoryContextForInference,
@@ -554,9 +558,50 @@ export async function runStage3GpuPhase(
   // 本次 AI 阶段实际达成的阶段：quick_name 完成维度与智能命名（stage 3），full 额外完成质量评分（stage 4）。
   // 取与已有阶段（initialStage）的较大值，避免「曾以更高模式分析过、之后切到较低模式重跑」时把阶段回退。
   const gpuCompletionStage = resolveAchievedStage(getAiTargetStage(analysisMode), initialStage)
+  const isImageFile =
+    gpuMagikaGroup === 'image' ||
+    enhancedInfo.fileType === 'image' ||
+    isCategory(filePath, FileCategory.IMAGE)
+  const hasThumbnail = Boolean(thumbnailRelativePath)
+  const isThumbnailVisualFile =
+    !isImageFile && !isVideoFile && isThumbnailVisualAnalysisCapable(filePath) && hasThumbnail
+  const isVisualTrackable = (isImageFile && hasThumbnail) || isThumbnailVisualFile
+  const hasVisualOutput =
+    isVisualTrackable &&
+    Boolean(
+      (typeof processResult.multimodalContent === 'string' &&
+        processResult.multimodalContent.trim().length > 0) ||
+      (Array.isArray(dimResult?.tags) && dimResult.tags.length > 0)
+    )
+  const isVisualRunValid =
+    analysisMode !== 'quick_name' && !ctx.signal?.aborted && !(dimResult as any)?.error
+  const prevApplied =
+    (processResult as any).appliedCapabilities &&
+    typeof (processResult as any).appliedCapabilities === 'object'
+      ? (processResult as any).appliedCapabilities
+      : {}
   ;(processResult as any).effectiveAnalysisMode = analysisMode
   ;(processResult as any).appliedCapabilities = {
-    analysisStage: gpuCompletionStage
+    ...prevApplied,
+    analysisStage: gpuCompletionStage,
+    ...(isVisualTrackable
+      ? { visualTagsApplied: isVisualRunValid && hasVisualOutput }
+      : isImageFile
+        ? { visualTagsApplied: false }
+        : {})
+  }
+  if (isVisualTrackable && isVisualRunValid && !hasVisualOutput) {
+    const prevAttempted =
+      (processResult as any).attemptedEmpty &&
+      typeof (processResult as any).attemptedEmpty === 'object'
+        ? (processResult as any).attemptedEmpty
+        : {}
+    ;(processResult as any).attemptedEmpty = {
+      ...prevAttempted,
+      fileFingerprint,
+      visualEmpty: true,
+      visualEmptyFp: computeVisualCapabilityFingerprint(workspaceCtx.effectiveConfig)
+    }
   }
 
   // 保存本地分析结果

@@ -19,7 +19,7 @@ import {
 } from '../../system/analysis-timeout-policy'
 import { shouldSkipQualityScoring } from './quality-scoring-skip-policy'
 import { resolveThumbnailAbsolutePath } from './stage2-thumbnail-helper'
-import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import { isThumbnailVisualAnalysisCapable } from '../../filesystem/renderer-thumbnail-extensions'
 
 /**
  * 处理本地 AI 分析任务（质量评分 + 维度标签）
@@ -147,7 +147,7 @@ export async function processLocalAnalysis(
     (existingQuality?.content ? decompressText(existingQuality.content) || '' : '')
 
   const hasRendererThumbnail = Boolean(
-    !isMedia && isRendererThumbnailCapable(filePath) && resolvedThumbnailPath
+    !isMedia && isThumbnailVisualAnalysisCapable(filePath) && resolvedThumbnailPath
   )
 
   const skipDecision = shouldSkipQualityScoring({

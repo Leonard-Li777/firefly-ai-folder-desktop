@@ -33,7 +33,7 @@ import {
   applyEffectiveNamingTemplatePostReconciliation
 } from './stage-persistence-helpers'
 import { prepareVideoNamingContext } from './video-timeline-context'
-import { isRendererThumbnailCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import { isThumbnailVisualAnalysisCapable } from '../../filesystem/renderer-thumbnail-extensions'
 import { computeVisualCapabilityFingerprint } from '../../system/workspace-analysis-context'
 
 export { runStage3GpuPhase } from './stage3-gpu-runner'
@@ -317,15 +317,20 @@ export async function runStage3SerialAiPhase(params: {
 
   // ========== 保存本地分析结果 ==========
   const serialCompletionStage = analysisMode === 'quick_name' ? 3 : 4
+  const hasThumbnail = Boolean(thumbnailRelativePath)
   const isRendererThumbFile =
-    !isImage && !isVideo && isRendererThumbnailCapable(filePath) && Boolean(thumbnailRelativePath)
-  const hasRendererThumbVisualOutput =
-    isRendererThumbFile &&
+    !isImage && !isVideo && isThumbnailVisualAnalysisCapable(filePath) && hasThumbnail
+  const isVisualTrackable = (isImage && hasThumbnail) || isRendererThumbFile
+  const hasVisualOutput =
+    isVisualTrackable &&
     Boolean(
       (typeof processResult.multimodalContent === 'string' &&
         processResult.multimodalContent.trim().length > 0) ||
-        (Array.isArray(dimResult?.tags) && dimResult.tags.length > 0)
+      (Array.isArray(dimResult?.tags) && dimResult.tags.length > 0)
     )
+  const isVisualRunValid =
+    analysisMode !== 'quick_name' && !signal?.aborted && !(dimResult as any)?.error
+  const hasRendererThumbVisualOutput = isRendererThumbFile && isVisualRunValid && hasVisualOutput
   ;(processResult as any).effectiveAnalysisMode = analysisMode
   ;(processResult as any).appliedCapabilities = buildAppliedCapabilities({
     ocrModelSize: effectiveParams.ocrModelSize,
@@ -336,18 +341,16 @@ export async function runStage3SerialAiPhase(params: {
     isVideo,
     videoVisualAnalysisEnabled: capabilities.videoVisualAnalysisEnabled,
     nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
+    hasThumbnail,
+    visualRunValid: isVisualRunValid && hasVisualOutput,
     hasRendererThumbnailVisualOutput: hasRendererThumbVisualOutput
   })
-  // 三态闭环：渲染补图文件已尝试视觉分析但本轮无实质产出（且非取消/瞬态错误）时，写入 visualEmpty + visualEmptyFp 退出当前能力下的自动循环；
+  // 三态闭环：图片或渲染补图文件已尝试视觉分析但本轮无实质产出（且非快速命名/取消/瞬态错误）时，写入 visualEmpty + visualEmptyFp 退出当前能力下的自动循环；
   // 一旦视觉能力指纹变化（如切回全面分析或切换视觉编码配置），自动失效重评。
-  if (
-    isRendererThumbFile &&
-    !hasRendererThumbVisualOutput &&
-    !signal?.aborted &&
-    !(dimResult as any)?.error
-  ) {
+  if (isVisualTrackable && isVisualRunValid && !hasVisualOutput) {
     const prevAttempted =
-      (processResult as any).attemptedEmpty && typeof (processResult as any).attemptedEmpty === 'object'
+      (processResult as any).attemptedEmpty &&
+      typeof (processResult as any).attemptedEmpty === 'object'
         ? (processResult as any).attemptedEmpty
         : {}
     ;(processResult as any).attemptedEmpty = {
