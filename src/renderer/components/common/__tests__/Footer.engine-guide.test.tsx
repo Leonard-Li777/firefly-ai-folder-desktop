@@ -784,7 +784,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     const guideBar = screen.getByTestId('engine-guide-bar')
     expect(guideBar.textContent).toContain(
-      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更准确且完整的智能文件名、文本描述、图片描述'
+      '生成式引擎未启动：当前使用内置基础引擎，启用生成式引擎才能获得更自然且完整的智能文件名和文本、图片描述'
     )
     expect(screen.getByTestId('footer-enable-engine-cta').textContent).toContain('立即启用')
     expect(screen.getByTestId('footer-dismiss-engine-guide').textContent).toContain('知道了')
@@ -1277,5 +1277,66 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     fireEvent.click(screen.getByText('关闭关于'))
     expect(screen.queryByTestId('mock-about-dialog')).toBeNull()
+  })
+
+  it('批量分析期间单个文件完成、切换下一个文件的间隙，不应闪出「生成式引擎待配置」通栏，队列全部空闲后才展示', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        available: false,
+        setupState: 'needs_model',
+        hasInstalledEngines: true,
+        modelCount: 0,
+        raw: { status: 'stopped' }
+      } as any
+    })
+    useAnalysisQueueStore.setState({
+      snapshot: {
+        status: 'running',
+        lifecyclePhase: 'analyzing',
+        globalPendingCount: 2,
+        currentAnalyzingItem: {
+          id: 101,
+          name: 'file-1.pdf',
+          status: 'analyzing',
+          progress: 80,
+          workspaceId: 1
+        },
+        items: [{ id: 101, name: 'file-1.pdf', status: 'analyzing', workspaceId: 1 }]
+      } as any
+    })
+
+    render(<Footer />)
+
+    // 文件 1 分析中：隐藏引导通栏
+    expect(screen.queryByTestId('engine-initial-setup-bar')).toBeNull()
+
+    // 文件 1 刚结束、文件 2 尚未标记 analyzing 的交接间隙：status 仍为 running，不应闪出引导通栏
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          status: 'running',
+          lifecyclePhase: 'analyzing',
+          globalPendingCount: 2,
+          currentAnalyzingItem: null,
+          items: []
+        } as any
+      })
+    })
+    expect(screen.queryByTestId('engine-initial-setup-bar')).toBeNull()
+
+    // 队列全部排空进入空闲后：正常恢复展示引导通栏
+    act(() => {
+      useAnalysisQueueStore.setState({
+        snapshot: {
+          status: 'idle',
+          lifecyclePhase: 'idle',
+          globalPendingCount: 0,
+          currentAnalyzingItem: null,
+          items: []
+        } as any
+      })
+    })
+    expect(screen.getByTestId('engine-initial-setup-bar')).toBeTruthy()
   })
 })
