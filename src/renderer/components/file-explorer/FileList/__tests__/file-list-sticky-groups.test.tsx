@@ -161,6 +161,58 @@ describe('FileList Phase 3 Sticky Groups', () => {
       ])
     })
 
+    it('filters parent path segments & noise tags and groups ai-topic by co-occurrence DF desc', () => {
+      const files = [
+        makeFile({
+          name: 'a.lnk',
+          path: 'F:\\lilun\\Desktop\\aliyun.lnk',
+          tags: ['lilun', '文件来源', '阿里云盘', '云存储']
+        }),
+        makeFile({
+          name: 'b.lnk',
+          path: 'F:\\lilun\\Desktop\\baidu.lnk',
+          tags: ['lilun', '本地创建', '百度网盘', '云存储']
+        }),
+        makeFile({
+          name: 'c.lnk',
+          path: 'F:\\lilun\\Desktop\\quark.lnk',
+          tags: ['Desktop', '夸克网盘', '云存储']
+        }),
+        makeFile({
+          name: 'd.png',
+          path: 'F:\\lilun\\Desktop\\flow1.png',
+          tags: ['全年龄', '流程图A', '架构图']
+        }),
+        makeFile({
+          name: 'e.png',
+          path: 'F:\\lilun\\Desktop\\flow2.png',
+          tags: ['流程图B', '架构图']
+        })
+      ]
+      const res = groupFileListItems(files, 'ai-topic')
+      expect(res.groups.map(g => g.id)).toEqual(['topic:云存储', 'topic:架构图'])
+      expect(res.groups.map(g => g.itemCount)).toEqual([3, 2])
+    })
+
+    it('folds >= 4 singleton ai-topic buckets into topic:other below shared topics and above uncategorized', () => {
+      const files = [
+        makeFile({ name: 's1.txt', path: '/s1.txt', tags: ['独有A', '共享主题'] }),
+        makeFile({ name: 's2.txt', path: '/s2.txt', tags: ['独有B', '共享主题'] }),
+        makeFile({ name: 'o1.txt', path: '/o1.txt', tags: ['孤立1'] }),
+        makeFile({ name: 'o2.txt', path: '/o2.txt', tags: ['孤立2'] }),
+        makeFile({ name: 'o3.txt', path: '/o3.txt', tags: ['孤立3'] }),
+        makeFile({ name: 'o4.txt', path: '/o4.txt', tags: ['孤立4'] }),
+        makeFile({ name: 'u1.bin', path: '/u1.bin' })
+      ]
+      const res = groupFileListItems(files, 'ai-topic')
+      expect(res.groups.map(g => g.id)).toEqual([
+        'topic:共享主题',
+        'topic:other',
+        'topic:uncategorized'
+      ])
+      expect(res.groups.map(g => g.itemCount)).toEqual([2, 4, 1])
+    })
+
     it('groups by analyzed-date buckets (folder -> today -> week -> month -> earlier -> unanalyzed)', () => {
       const now = new Date('2026-06-18T12:00:00.000Z').getTime()
       const items = [
