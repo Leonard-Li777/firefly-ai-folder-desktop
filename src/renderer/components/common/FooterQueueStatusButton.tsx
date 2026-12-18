@@ -126,7 +126,7 @@ export function FooterQueueStatusButton({
       timer = setTimeout(() => {
         setAnchorPulse(null)
         timer = null
-      }, 520)
+      }, 650)
     }
     window.addEventListener(QUEUE_ANCHOR_PULSE_EVENT, handlePulse)
     return () => {
