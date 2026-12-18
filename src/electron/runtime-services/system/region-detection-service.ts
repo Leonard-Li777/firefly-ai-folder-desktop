@@ -15,6 +15,7 @@ import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import { nativeFetch } from '../../utils/native-network'
 import {
   allocateProbeSeq,
+  getDevRegionSimulationConfig,
   setLatestRegionProbeResult,
   type AppRegion
 } from '../../main/worktree-env'
@@ -239,6 +240,8 @@ async function defaultFetch(
 }
 
 function getDefaultTimeZone(): string {
+  const simTz = getDevRegionSimulationConfig()?.timeZone
+  if (simTz) return simTz
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || ''
   } catch {
@@ -247,6 +250,8 @@ function getDefaultTimeZone(): string {
 }
 
 function getDefaultLocale(): string {
+  const simLocale = getDevRegionSimulationConfig()?.locale
+  if (simLocale) return simLocale
   try {
     if (typeof app !== 'undefined' && typeof app.getLocale === 'function') {
       return app.getLocale() || ''
@@ -296,6 +301,7 @@ export class RegionDetectionService {
   private lastProbeResult: RegionProbeResult | null = null
   private inFlightProbe: Promise<RegionProbeResult> | null = null
   private latestProbeSeq = 0
+  private simProbeCursor = 0
 
   constructor(deps: RegionProbeDeps = {}) {
     this.deps = deps
@@ -317,6 +323,7 @@ export class RegionDetectionService {
     this.lastProbeResult = null
     this.inFlightProbe = null
     this.latestProbeSeq = 0
+    this.simProbeCursor = 0
   }
 
   /**
@@ -386,6 +393,47 @@ export class RegionDetectionService {
 
     const cnEndpoints = this.deps.cnEndpoints ?? buildDefaultCnEndpoints()
     const intlEndpoints = this.deps.intlEndpoints ?? buildDefaultIntlEndpoints()
+
+    // 仅非打包开发仿真模式：按序消费 FF_DEV_REGION_SIM.probeSequence，完整走通仲裁/缓存/代次链
+    const sim = !this.deps.fetchFn ? getDevRegionSimulationConfig() : null
+    if (sim?.probeSequence && sim.probeSequence.length > 0) {
+      const stepIdx = Math.min(this.simProbeCursor, sim.probeSequence.length - 1)
+      const step = sim.probeSequence[stepIdx]
+      this.simProbeCursor += 1
+      if (step.delayMs && step.delayMs > 0) {
+        await new Promise<void>(resolve => setTimeout(resolve, step.delayMs))
+      }
+      const probedAt = nowFn()
+      const cnTimedOut = Boolean(step.cnTimedOut)
+      const intlTimedOut = Boolean(step.intlTimedOut)
+      const result = arbitrateRegionProbe({
+        cnReachable: step.cnReachable,
+        intlReachable: step.intlReachable,
+        timezoneRegion,
+        rawTimeZone: tz,
+        probedAt,
+        timeoutOccurred: cnTimedOut && intlTimedOut,
+        cnTimedOut,
+        intlTimedOut
+      })
+      this.lastProbeResult = result
+      const isOwnTimezoneSideTimedOut =
+        (result.timezoneRegion === 'cn' && Boolean(result.cnTimedOut)) ||
+        (result.timezoneRegion === 'intl' && Boolean(result.intlTimedOut))
+      if (probeSeq >= this.latestProbeSeq) {
+        if (result.online && !isOwnTimezoneSideTimedOut) {
+          this.cachedOnlineResult = result
+        } else {
+          this.cachedOnlineResult = null
+        }
+      }
+      setLatestRegionProbeResult(result, probeSeq)
+      logger.info(
+        LogCategory.SYSTEM,
+        `[RegionProbe][DEV-SIM step=${stepIdx + 1}/${sim.probeSequence.length}] online=${result.online}, cn=${result.cnReachable}, intl=${result.intlReachable}, cnTimedOut=${cnTimedOut}, intlTimedOut=${intlTimedOut}, tz=${tz || 'unknown'}(${locale || 'unknown'})->${result.timezoneRegion}, suggested=${result.suggestedRegion}`
+      )
+      return result
+    }
 
     const controller = new AbortController()
     let timedOut = false

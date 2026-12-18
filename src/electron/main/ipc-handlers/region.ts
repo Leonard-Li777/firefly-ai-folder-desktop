@@ -28,6 +28,7 @@ import {
   setPeerDataStatus,
   isQuittingForRegionSwitch,
   getMountedDbRegion,
+  getDevRegionSimulationConfig,
   getCurrentAuthAttempt,
   isCurrentAttempt,
   consumePendingDeviceToken,
@@ -290,7 +291,17 @@ export class RegionIpcController {
     const userDataDir = this.getUserDataDir()
     if (!userDataDir) return
     const snapshotRegion = initialState.activeRegion
-    const checkFn = this.deps.checkPeerDataFn ?? checkPeerRegionDataPresenceAsync
+    const sim = !this.deps.checkPeerDataFn ? getDevRegionSimulationConfig() : null
+    const checkFn =
+      this.deps.checkPeerDataFn ??
+      (sim?.peerDataStatus
+        ? async () => {
+            if (sim.peerProbeDelayMs && sim.peerProbeDelayMs > 0) {
+              await new Promise<void>(resolve => setTimeout(resolve, sim.peerProbeDelayMs))
+            }
+            return { status: sim.peerDataStatus! }
+          }
+        : checkPeerRegionDataPresenceAsync)
     try {
       const res = await checkFn(snapshotRegion, userDataDir)
       const latestState = this.buildAppRegionState()
@@ -310,7 +321,17 @@ export class RegionIpcController {
   private refreshPeerDataStatusAsync(activeRegion: AppRegion): void {
     const userDataDir = this.getUserDataDir()
     if (!userDataDir) return
-    const checkFn = this.deps.checkPeerDataFn ?? checkPeerRegionDataPresenceAsync
+    const sim = !this.deps.checkPeerDataFn ? getDevRegionSimulationConfig() : null
+    const checkFn =
+      this.deps.checkPeerDataFn ??
+      (sim?.peerDataStatus
+        ? async () => {
+            if (sim.peerProbeDelayMs && sim.peerProbeDelayMs > 0) {
+              await new Promise<void>(resolve => setTimeout(resolve, sim.peerProbeDelayMs))
+            }
+            return { status: sim.peerDataStatus! }
+          }
+        : checkPeerRegionDataPresenceAsync)
     void checkFn(activeRegion, userDataDir)
       .then(res => {
         setPeerDataStatus(res.status)
