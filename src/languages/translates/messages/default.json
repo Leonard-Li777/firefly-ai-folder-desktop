@@ -1362,8 +1362,8 @@
     "fr-FR": "L'exécution du cloud a échoué",
     "ko-KR": "클라우드 실행 실패",
     "$files": [
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(12519-12529)",
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(19378-19388)"
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(13383-13393)",
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(20242-20252)"
     ],
     "$id": 7663,
     "$reviewed": {
@@ -1774,6 +1774,30 @@
       "ko-KR": "622c6c62",
       "pt-PT": "3030b4c6",
       "ru-RU": "0a9479be"
+    }
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -2460,30 +2484,6 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "正文摘要": {

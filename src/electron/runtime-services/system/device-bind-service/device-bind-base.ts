@@ -7,15 +7,15 @@
 // @doc-anchor: docs/specs/user-based-invitation-and-mandatory-email-binding-spec.md
 import fs from 'node:fs'
 import path from 'node:path'
-import { app,safeStorage } from 'electron'
+import { app, safeStorage } from 'electron'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import {
-API_ERROR_CODES,
-logger,
-LogCategory,
-getSharedSchemaName,
-parseApiError,
-parseFunctionInvokeError
+  API_ERROR_CODES,
+  logger,
+  LogCategory,
+  getSharedSchemaName,
+  parseApiError,
+  parseFunctionInvokeError
 } from '@firefly/shared'
 import { SystemIdentityService } from '../system-identity-service'
 import { RemoteConfigService } from '../remote-config-service'
@@ -23,22 +23,19 @@ import { createSupabaseClient } from '../supabase-client-factory'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { SupabaseClient } from '@supabase/supabase-js'
 import {
-isRegionConfirmed,
-resolveAppRegion,
-resolveAuthTargetRegion,
-beginAuthAttempt,
-getCurrentAuthAttempt,
-isCurrentAttempt,
-getAuthAbortSignal,
-setPendingDeviceToken,
-type AppRegion
+  isRegionConfirmed,
+  resolveAppRegion,
+  resolveAuthTargetRegion,
+  beginAuthAttempt,
+  getCurrentAuthAttempt,
+  isCurrentAttempt,
+  getAuthAbortSignal,
+  setPendingDeviceToken,
+  type AppRegion
 } from '../../../main/worktree-env'
 
 import { emitRuntimeContextChange } from '../workspace-runtime-context-bus'
-import type {
-DeviceBindStatus,
-UnseatedSessionStatus
-} from './types'
+import type { DeviceBindStatus, UnseatedSessionStatus } from './types'
 
 export type CredentialState = 'HYDRATING' | 'CONFIRMED_ABSENT' | 'PRESENT'
 
@@ -103,7 +100,7 @@ export abstract class DeviceBindServiceBase {
     this.credentialState = nextState
     this.authSessionEpoch += 1
     try {
-      const { UserTierService } = await import('../user-tier/user-tier-service')
+      const { UserTierService } = await import('../../user-tier/user-tier-service')
       await UserTierService.getInstance().clearCloudTierCacheOnCredentialChange()
     } catch (err) {
       logger.warn(
@@ -118,7 +115,6 @@ export abstract class DeviceBindServiceBase {
       // ignore in isolated unit tests
     }
   }
-
 
   protected getClient(): SupabaseClient {
     const sharedClient = RemoteConfigService.getInstance().getSupabaseClient()
@@ -590,5 +586,4 @@ export abstract class DeviceBindServiceBase {
       }
     }
   }
-
 }

@@ -30,8 +30,16 @@ import {
   throwIfAborted,
   sanitizeMagikaCategory
 } from './stage-shared'
-import { resolveStage2ThumbTask, resolveAnydocFallbackCover } from './stage2-thumbnail-helper'
-import { runStage2VideoAndPerceive } from './stage2-video-seg0-runner'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { engineBridgeService } from '../../engine-bridge'
+import { isThumbnailVisualAnalysisCapable } from '../../filesystem/renderer-thumbnail-extensions'
+import {
+  resolveStage2ThumbTask,
+  resolveAnydocFallbackCover,
+  resolveThumbnailAbsolutePath
+} from './stage2-thumbnail-helper'
+import { runStage2VideoAndPerceive, shouldSkip5wSynthesis } from './stage2-video-seg0-runner'
+import { enrichPerceptionFromThumbnailIfNeeded } from './stage2-thumbnail-visual-enrichment'
 
 export type { Stage2Artifact }
 
@@ -58,6 +66,7 @@ export async function runStage2Perception(
     effectiveVirtualPath,
     isImage,
     isNativeImage,
+    language,
     stage1FingerprintMs,
     stage1LocalReuseMs,
     stage1CloudReuseMs
@@ -124,8 +133,8 @@ export async function runStage2Perception(
   if (videoOutcome.kind === 'terminal') {
     return videoOutcome
   }
-  const { anydocResult, anydocDurationMs, seg0ChunksReplaced, canSkipContentExtraction } =
-    videoOutcome
+  const { anydocDurationMs, seg0ChunksReplaced, canSkipContentExtraction } = videoOutcome
+  let anydocResult = videoOutcome.anydocResult
 
   let directoryContext: any = null
   const anydocTextBytes = Buffer.byteLength(
@@ -153,7 +162,8 @@ export async function runStage2Perception(
       existingThumbnailPath: existingBasicData.thumbnailPath,
       existingThumbCheck,
       rootWorkspaceDir,
-      existingWorkspaceFile
+      existingWorkspaceFile,
+      forceReanalyze: item.forceReanalyze === true
     })
   ])
 
@@ -211,7 +221,7 @@ export async function runStage2Perception(
     isCategory(enhancedFileType, FileCategory.AUDIO) ||
     isCategory(enhancedFileType, FileCategory.VIDEO)
   if (!combinedContent.trim()) {
-    if (isImage && anydocResult?.ocrText?.trim()) {
+    if ((isImage || isThumbnailVisualAnalysisCapable(filePath)) && anydocResult?.ocrText?.trim()) {
       combinedContent = anydocResult.ocrText.trim()
       logger.debug(
         LogCategory.ANALYSIS_QUEUE,
@@ -467,6 +477,38 @@ export async function runStage2Perception(
       rootWorkspacePath: rootWorkspaceDir.path
     })
   }
+
+  // 缩略图/封面图反送 Omni 视觉感知补全：
+  // 针对非标准图片/非视频的 3D/CAD/BIM/游戏动效/平面设计/字体等视觉资产，当主文件原生感知未产出视觉标签
+  // 且本地缩略图（前端渲染补图、Sharp 矢量图或 Omni 提图）已落盘时，将缩略图反送 Omni 补齐 visual_tags /
+  // fused_tags / OCR / 5W 视觉命名与描述 / 视觉向量，使 simple 与 full 模式均形成视觉分析闭环。
+  const resolvedThumbAbsPath = resolveThumbnailAbsolutePath(
+    rootWorkspaceDir?.path,
+    thumbnailRelativePath
+  )
+  const thumbEnriched = await enrichPerceptionFromThumbnailIfNeeded({
+    filePath,
+    itemName: item.name,
+    isImage,
+    isVideo,
+    resolvedThumbAbsPath,
+    anydocResult,
+    contentResult,
+    language,
+    enableImageOcr: effectiveParams.enableImageOcr,
+    ocrModelSize: effectiveParams.ocrModelSize,
+    nsfwEffectivelyEnabled: capabilities.nsfwEffectivelyEnabled,
+    faceEffectivelyEnabled: capabilities.faceEffectivelyEnabled,
+    skip5wSynthesis: shouldSkip5wSynthesis({
+      analysisMode: effectiveParams.analysisMode,
+      aiServiceMode: ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE'),
+      hasInstalledEngines: engineBridgeService?.hasInstalledEngines,
+      isCrashHealExhausted: Boolean(engineBridgeService?.isCrashHealExhaustedAndOffline?.())
+    }),
+    signal
+  })
+  anydocResult = thumbEnriched.anydocResult
+  contentResult = thumbEnriched.contentResult
 
   timer.end('markitdownServerExtraction')
   // 记录标准 contentExtraction 阶段耗时 (取 Omni 并行最大耗时或实际耗时)

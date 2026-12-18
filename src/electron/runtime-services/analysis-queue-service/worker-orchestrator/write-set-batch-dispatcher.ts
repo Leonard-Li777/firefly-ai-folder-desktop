@@ -441,7 +441,8 @@ export class WriteSetBatchDispatcher {
           const guardRes = cachedStmt(
             db,
             `UPDATE workspace_files
-             SET is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
+             SET status = 1,
+                 is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
                  last_analyzed_at = CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE last_analyzed_at END,
                  thumbnail_path = CASE WHEN ? IS NOT NULL THEN ? ELSE thumbnail_path END
              WHERE id = ? AND file_size = ? AND ABS(mtime_ms - ?) <= ?`

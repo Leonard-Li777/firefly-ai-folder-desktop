@@ -78,7 +78,9 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
     const count = helper.getWorkspaceAnalyzedFileCount(1)
 
     expect(count).toBe(42)
-    expect(capturedSql).toContain('SELECT COUNT(*) as count FROM workspace_files WHERE workspace_id = ?')
+    expect(capturedSql).toContain(
+      'SELECT COUNT(*) as count FROM workspace_files WHERE workspace_id = ?'
+    )
     expect(capturedSql).toContain('is_analyzed = 1')
     expect(capturedParams).toEqual([1])
   })
@@ -108,6 +110,7 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
     const mainSql = preparedSqls.find(s => s.includes('NULLIF(f.smart_name'))
     expect(mainSql).toBeTruthy()
     expect(mainSql).toContain('wf.is_analyzed = 1')
+    expect(mainSql).toContain('wf.thumbnail_path as thumbnailPath')
     expect(mainSql).not.toContain('exif')
     const mainIdx = preparedSqls.indexOf(mainSql!)
     expect(preparedParamsList[mainIdx]).toEqual([1])
@@ -117,8 +120,18 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
     const { mockDb } = makeMultiSqlMockDb(
       [{ id: 1, path: 'D:\\test\\a.jpg', name: 'a.jpg', smartName: null, extension: 'jpg' }],
       [
-        { file_id: 1, tag_code: 'omw.02084071.n', via_parent_code: 'builtin.subject_type', tag_name: '猫' },
-        { file_id: 1, tag_code: 'builtin.indoor', via_parent_code: 'builtin.scene', tag_name: '室内' }
+        {
+          file_id: 1,
+          tag_code: 'omw.02084071.n',
+          via_parent_code: 'builtin.subject_type',
+          tag_name: '猫'
+        },
+        {
+          file_id: 1,
+          tag_code: 'builtin.indoor',
+          via_parent_code: 'builtin.scene',
+          tag_name: '室内'
+        }
       ]
     )
 
@@ -132,9 +145,15 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
   })
 
   it('getLightweightWorkspaceFiles 传入 selectedFileIds 时，严格使用 json_each 参数化绑定', async () => {
-    const { mockDb, preparedSqls, preparedParamsList } = makeMultiSqlMockDb(
-      [{ id: 101, path: 'D:\\test\\101.txt', name: '101.txt', smartName: '文件101', extension: 'txt' }]
-    )
+    const { mockDb, preparedSqls, preparedParamsList } = makeMultiSqlMockDb([
+      {
+        id: 101,
+        path: 'D:\\test\\101.txt',
+        name: '101.txt',
+        smartName: '文件101',
+        extension: 'txt'
+      }
+    ])
 
     const helper = new DatabaseHelper(mockDb)
     const files = await helper.getLightweightWorkspaceFiles(1, [101, 102])
@@ -149,9 +168,15 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
   })
 
   it('getLightweightWorkspaceFiles 传入未收录工作区路径但在 selectedFileIds 存在时，安全基于主键兜底返回且规避反斜杠 LIKE 查空', async () => {
-    const { mockDb, preparedSqls } = makeMultiSqlMockDb(
-      [{ id: 101, path: 'D:\\test\\101.txt', name: '101.txt', smartName: '文件101', extension: 'txt' }]
-    )
+    const { mockDb, preparedSqls } = makeMultiSqlMockDb([
+      {
+        id: 101,
+        path: 'D:\\test\\101.txt',
+        name: '101.txt',
+        smartName: '文件101',
+        extension: 'txt'
+      }
+    ])
 
     const helper = new DatabaseHelper(mockDb)
     const files = await helper.getLightweightWorkspaceFiles('D:\\not_found_path', [101])
@@ -164,9 +189,9 @@ describe('DatabaseHelper 轻量投影与极速统计回归测试 (ABI-safe Mock)
   })
 
   it('getLightweightWorkspaceFiles 传入 limit 时，正确在 SQL 中追加 LIMIT ? 并参数化绑定', async () => {
-    const { mockDb, preparedSqls, preparedParamsList } = makeMultiSqlMockDb(
-      [{ id: 1, path: 'D:\\test\\1.txt', name: '1.txt', smartName: null, extension: 'txt' }]
-    )
+    const { mockDb, preparedSqls, preparedParamsList } = makeMultiSqlMockDb([
+      { id: 1, path: 'D:\\test\\1.txt', name: '1.txt', smartName: null, extension: 'txt' }
+    ])
 
     const helper = new DatabaseHelper(mockDb)
     const files = await helper.getLightweightWorkspaceFiles(1, undefined, 3000)

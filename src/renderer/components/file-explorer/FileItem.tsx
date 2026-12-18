@@ -223,7 +223,8 @@ export const FileItem: React.FC<ExtendedFileItemProps> = memo(
       if (type !== 'file') return null
       const url = resolveThumbnailUrl(thumbnailPath, path, workspaceDirectoryPath)
       if (!url) return null
-      return refreshKey ? `${url}?t=${refreshKey}` : url
+      if (!refreshKey || url.startsWith('data:') || url.startsWith('blob:')) return url
+      return url.includes('?') ? `${url}&t=${refreshKey}` : `${url}?t=${refreshKey}`
     }, [type, thumbnailPath, path, workspaceDirectoryPath, refreshKey])
 
     if (viewMode === 'list' || viewMode === 'grid') {

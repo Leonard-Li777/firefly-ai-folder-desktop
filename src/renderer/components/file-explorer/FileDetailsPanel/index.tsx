@@ -201,7 +201,8 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
     const lastAnalyzedAt = (analysisResult as any)?.lastAnalyzedAt
     const refreshKey = lastAnalyzedAt ? new Date(lastAnalyzedAt).getTime() : null
 
-    return refreshKey ? `${url}?t=${refreshKey}` : url
+    if (!refreshKey || url.startsWith('data:') || url.startsWith('blob:')) return url
+    return url.includes('?') ? `${url}&t=${refreshKey}` : `${url}?t=${refreshKey}`
   }
 
   // 原图预览 URL

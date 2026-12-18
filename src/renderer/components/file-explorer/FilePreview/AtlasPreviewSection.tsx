@@ -10,7 +10,10 @@ import { Button } from '../../ui/button'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { parseSpineAtlas, type AtlasParseResult } from '../../../lib/atlas-parser'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
-import { captureSvgThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  captureSvgThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface AtlasPreviewSectionProps {
   filePath: string
@@ -79,7 +82,9 @@ export const AtlasPreviewSection: React.FC<AtlasPreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[AtlasPreview] 解析 .atlas 失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 Spine 图集文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 Spine 图集文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) setLoading(false)
       }

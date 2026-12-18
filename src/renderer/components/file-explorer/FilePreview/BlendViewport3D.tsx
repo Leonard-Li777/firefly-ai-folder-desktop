@@ -12,11 +12,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import type { BlendScene3D } from '../../../lib/blend-parser'
+import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
 
 type ShadingMode = 'solid' | 'solid-wire' | 'wireframe'
 
 interface BlendViewport3DProps {
   scene: BlendScene3D
+  filePath?: string
   className?: string
 }
 
@@ -210,7 +212,7 @@ function buildGridBuffers(center: [number, number, number], radius: number, minY
   }
 }
 
-export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, className }) => {
+export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, filePath, className }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [shading, setShading] = useState<ShadingMode>('solid-wire')
@@ -254,7 +256,7 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, classNa
     const gl = canvas.getContext('webgl', {
       antialias: true,
       alpha: false,
-      preserveDrawingBuffer: false
+      preserveDrawingBuffer: true
     })
     if (!gl) {
       setWebglUnavailable(true)
@@ -397,6 +399,7 @@ export const BlendViewport3D: React.FC<BlendViewport3DProps> = ({ scene, classNa
 
     drawRef.current = render
     render()
+    void captureCanvasThumbnail(filePath, canvas)
 
     // 交互控制：左键旋转，右键 / Shift+左键平移，滚轮缩放
     let dragging = false

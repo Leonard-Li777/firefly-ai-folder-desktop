@@ -12,7 +12,10 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import { parseMoc3Buffer, type Moc3ParseResult } from '../../../lib/moc3-parser'
 import { formatPreviewFileSize } from './layout-utils'
 import { TTSActionGroup } from '../../common/TTSActionGroup'
-import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
+import {
+  captureCanvasThumbnail,
+  markThumbnailSnapshotStatus
+} from '../../../lib/renderer-thumbnail-capture'
 
 export interface Moc3PreviewSectionProps {
   filePath: string
@@ -76,7 +79,9 @@ export const Moc3PreviewSection: React.FC<Moc3PreviewSectionProps> = ({
       } catch (err) {
         if (cancelled) return
         logger.warn(LogCategory.RENDERER, '[Moc3Preview] 解析 .moc3 文件失败:', err)
-        setError(err instanceof Error ? err.message : t('无法解析 Live2D 模型文件'))
+        const msg = err instanceof Error ? err.message : t('无法解析 Live2D 模型文件')
+        setError(msg)
+        markThumbnailSnapshotStatus('error', msg)
       } finally {
         if (!cancelled) {
           setLoading(false)

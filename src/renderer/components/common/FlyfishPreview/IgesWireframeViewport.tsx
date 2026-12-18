@@ -7,10 +7,12 @@
 import React, { useEffect, useRef } from 'react'
 import { t } from '@app/languages'
 import type { IgesCurveParseResult, IgesPoint3D } from '../../../lib/iges-curve-parser'
+import { captureCanvasThumbnail } from '../../../lib/renderer-thumbnail-capture'
 
 interface IgesWireframeViewportProps {
   data: IgesCurveParseResult
   fileName: string
+  filePath?: string
   theme: 'light' | 'dark' | 'system'
 }
 
@@ -21,6 +23,7 @@ const CURVE_PALETTE_LIGHT = ['#0284c7', '#059669', '#7c3aed', '#d97706', '#db277
 export const IgesWireframeViewport: React.FC<IgesWireframeViewportProps> = ({
   data,
   fileName,
+  filePath,
   theme
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -281,6 +284,7 @@ export const IgesWireframeViewport: React.FC<IgesWireframeViewportProps> = ({
     const ro = new ResizeObserver(() => render())
     ro.observe(container)
     render()
+    void captureCanvasThumbnail(filePath, canvas)
 
     return () => {
       ro.disconnect()

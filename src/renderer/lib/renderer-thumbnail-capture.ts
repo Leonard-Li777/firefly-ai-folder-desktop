@@ -12,6 +12,21 @@ function normalizeKey(filePath: string): string {
   return filePath.replace(/\\/g, '/').toLowerCase()
 }
 
+export type ThumbnailSnapshotStatus = 'loading' | 'ready' | 'error'
+
+export function markThumbnailSnapshotStatus(
+  status: ThumbnailSnapshotStatus,
+  detail?: string
+): void {
+  if (typeof document === 'undefined' || !document.documentElement) return
+  document.documentElement.dataset.snapshotStatus = status
+  if (detail) {
+    document.documentElement.dataset.snapshotDetail = detail.slice(0, 200)
+  } else {
+    delete document.documentElement.dataset.snapshotDetail
+  }
+}
+
 export function isThumbnailSnapshotMode(): boolean {
   if (typeof window === 'undefined') return false
   try {
@@ -39,6 +54,7 @@ export async function saveDataUrlThumbnail(
       capturedPaths.delete(key)
       return false
     }
+    markThumbnailSnapshotStatus('ready')
     return true
   } catch {
     capturedPaths.delete(key)
