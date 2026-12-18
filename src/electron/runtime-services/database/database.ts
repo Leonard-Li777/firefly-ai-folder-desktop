@@ -27,8 +27,10 @@ import {
   getFileCategory,
   hasDomainContext,
   isControlledDimensionApplicableInDomain,
+  isDimensionNameOrCode,
   isExclusiveDimension,
   isPhysicalFileTypeOrExtensionCode,
+  isStrictNonContentControlledTag,
   isValidControlledAliasTagCode,
   LogCategory,
   logger,
@@ -1596,7 +1598,7 @@ const V5_MULTI_PATH_EVIDENCE_LIMIT = 32
 function isV5CandidateTagPath(codePath: string, leafCode: string, viaParentCode: string): boolean {
   if (
     viaParentCode === DIMENSION_CODES.CONTENT_TAGS &&
-    isPhysicalFileTypeOrExtensionCode(leafCode)
+    (isPhysicalFileTypeOrExtensionCode(leafCode) || isStrictNonContentControlledTag(leafCode))
   ) {
     return true
   }
@@ -1621,6 +1623,14 @@ function isV5RelationValidUnderContext(
   },
   ctx: TopologyContext
 ): boolean {
+  if (
+    row.via_parent_code === DIMENSION_CODES.CONTENT_TAGS &&
+    row.code_path === `/${DIMENSION_CODES.CONTENT_TAGS}/${row.tag_code}` &&
+    !isDimensionNameOrCode(row.tag_code) &&
+    !isStrictNonContentControlledTag(row.tag_code)
+  ) {
+    return true
+  }
   if (!isControlledDimensionApplicableInDomain(row.tag_code, ctx)) {
     return false
   }
