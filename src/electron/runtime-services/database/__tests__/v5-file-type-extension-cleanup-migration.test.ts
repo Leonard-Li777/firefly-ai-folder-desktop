@@ -360,4 +360,54 @@ describe('AC-7: Migration v5 存量脏数据自愈迁移（零 Schema 变更 / �
       prunedTagPaths: 0
     })
   })
+
+  it('Round1 回归：Magika JSON file_group 透明拆包不误删合法文件，且有效 .doc 同时存在正路副本时清理冗余 fact content_tags 物理码', () => {
+    const docCode = concept('doc')
+    const docExtDim = concept('文档扩展名')
+    const validDocPath = `/${concept('文件类型')}/${concept('文档')}/${docExtDim}/${docCode}`
+    const redundantContentDocPath = `/${DIMENSION_CODES.CONTENT_TAGS}/${docCode}`
+
+    // 1. 合法 .doc 的 files.file_group 为 Magika JSON 字符串，同时挂有正路与冗余 fact content_tags 物理码
+    insertFile(db, 'fp-magika-doc', '.doc', '{"group":"document","label":"doc"}', [
+      'D:/ws/spec.doc'
+    ])
+    insertRelation(db, 'fp-magika-doc', docCode, docExtDim, validDocPath, 'fact', 'rule')
+    insertRelation(
+      db,
+      'fp-magika-doc',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      redundantContentDocPath,
+      'fact',
+      'rule'
+    )
+
+    // 2. 合法 .doc 仅剩唯一 fact content_tags 兜底行（无正路副本）时必须保守保留
+    insertFile(db, 'fp-only-fallback-doc', '.doc', '{"group":"document","label":"doc"}', [
+      'D:/ws/only.doc'
+    ])
+    insertRelation(
+      db,
+      'fp-only-fallback-doc',
+      docCode,
+      DIMENSION_CODES.CONTENT_TAGS,
+      redundantContentDocPath,
+      'fact',
+      'rule'
+    )
+
+    const res = runV5FileTypeExtensionCleanupMigration(db)
+    expect(res.deletedPhase0).toBe(0)
+    expect(res.deletedPhase2).toBe(1)
+
+    const remaining = db
+      .prepare(
+        `SELECT file_fingerprint, via_parent_code FROM file_tag_relations ORDER BY file_fingerprint, via_parent_code`
+      )
+      .all()
+    expect(remaining).toEqual([
+      { file_fingerprint: 'fp-magika-doc', via_parent_code: docExtDim },
+      { file_fingerprint: 'fp-only-fallback-doc', via_parent_code: DIMENSION_CODES.CONTENT_TAGS }
+    ])
+  })
 })
